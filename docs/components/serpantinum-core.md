@@ -72,6 +72,23 @@ Screen time counts the focused app once a second into the shell's database, per 
 
 `launcher rank` scores apps from screen time and launches, both decaying by half a week at a time. `launcher log` counts a launch, and `launcher files` searches files, or completes the path when the query is one.
 
+### Plugins
+
+The plugin package manager. It needs no daemon, and every command prints one JSON object. `serpantinum plugin` calls it with the shell's directories, so you rarely run it by hand.
+
+| Command | Does |
+| --- | --- |
+| `plugins list` | The installed plugins with their manifests and problems. |
+| `plugins validate DIR` | Checks a plugin folder. Exits with 1 when it is not valid. |
+| `plugins inspect SOURCE` | Fetches `owner/repo[@REF]` into the staging folder and prints its manifest and validation. |
+| `plugins install SOURCE [--force]` | Installs a valid plugin. `--force` replaces an installed plugin of the same id that came from elsewhere. |
+| `plugins update [ID...] [--check]` | Updates plugins, or only reports the new commits. |
+| `plugins remove ID [--purge]` | Removes a plugin and its cache, and its data with `--purge`. |
+| `plugins link DIR [--force]`, `plugins unlink ID` | Uses a folder in place through a symlink. |
+| `plugins registry [--registry SOURCE]... [--refresh]` | Merges plugin registries into one list. |
+
+Plugins are fetched with `git`, which must be installed, from GitHub or, with `--allow-any-host`, from other HTTPS and file URLs. Git never prompts, runs no hooks and takes no submodules, and gives up after 120 seconds. The options `--plugins-dir`, `--lock`, `--staging-dir`, `--data-dir`, `--cache-dir`, `--serpantinum-version`, `--extra-lock` and `--registry-cache` take a value, and `--force`, `--check`, `--purge`, `--refresh` and `--allow-any-host` do not. The defaults are under the XDG directories. See [Plugins](/plugins) for what it is all for.
+
 ### Clipboard
 
 The clipboard commands read the history from [cliphist](https://github.com/sentriz/cliphist), which must be installed. Decoded images and pins are kept in the directory passed with `--cache-dir`, by default `$XDG_CACHE_HOME/serpantinum/clipboard`.

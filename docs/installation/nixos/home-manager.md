@@ -61,3 +61,27 @@ The `settings` attribute set mirrors `settings.json` one to one: every section a
   };
 }
 ```
+
+## Plugins
+
+Plugins can be declared in Nix with `programs.serpantinum.plugins`, keyed by plugin id. Each one takes a `src` that holds the plugin's `serpantinum-plugin.json`, and optionally `enable`, `revoked` and `settings`.
+
+```nix
+programs.serpantinum.plugins."someone.pomodoro" = {
+  src = pkgs.fetchFromGitHub {
+    owner = "someone";
+    repo = "pomodoro";
+    rev = "v1.2.0";
+    hash = "sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=";
+  };
+  revoked = [ "notifications" ];
+  settings.minutes = 25;
+};
+```
+
+- The attribute name must equal the `id` in the plugin's manifest. The manifest is read when the configuration is evaluated, and a mismatch fails the build with a message that names both.
+- The list of these plugins is written to `$XDG_CONFIG_HOME/serpantinum/plugins.nix.json` and always follows your Nix configuration. In the shell they show with the source `nix`, and cannot be removed.
+- `enable`, `revoked` and `settings` are merged into the default `settings.json`. Like every other setting, they apply when that file is first created, and after that you change them in the settings or in the file.
+- Plugins installed from the shell with `serpantinum plugin install` work next to them. Where an id is in both, the Nix one wins.
+
+See [Plugins](/plugins) for what plugins are and how they are written.

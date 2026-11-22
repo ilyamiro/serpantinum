@@ -17,6 +17,7 @@ declare -A PM_PKG_MAP=(
     [qt6-multimedia]="qt6-qtmultimedia"
     [cliphist]="cliphist"
     [jq]="jq"
+    [git]="git"
     [ddcutil]="ddcutil"
     [bluez]="bluez"
     [networkmanager]="NetworkManager"

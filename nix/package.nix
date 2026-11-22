@@ -11,6 +11,7 @@
 , fastfetch
 , ffmpeg
 , file
+, git
 , gpu-screen-recorder
 , grim
 , imagemagick
@@ -47,6 +48,7 @@ let
     fastfetch
     ffmpeg
     file
+    git
     gpu-screen-recorder
     grim
     imagemagick

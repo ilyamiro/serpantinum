@@ -35,6 +35,21 @@ const sidebars: SidebarsConfig = {
     },
     {
       type: 'category',
+      label: 'Plugins',
+      collapsible: false,
+      items: [
+        'plugins/Overview',
+        'plugins/Getting-started',
+        'plugins/Manifest',
+        'plugins/Permissions',
+        'plugins/SDK',
+        'plugins/IPC',
+        'plugins/Registry',
+        'plugins/Publishing',
+      ],
+    },
+    {
+      type: 'category',
       label: 'Components',
       collapsible: false,
       items: [
