@@ -1309,7 +1309,19 @@
         "add_desc": "JSON फ़ाइल का पथ, या ऐसी GitHub रिपॉजिटरी जिसकी रूट में registry.json हो",
         "add_button": "जोड़ें",
         "add_placeholder": "owner/repo"
-      }
+      },
+      "contributions": "प्रदान करता है",
+      "contrib": {
+        "barModules": "बार मॉड्यूल",
+        "widgets": "विजेट",
+        "windows": "विंडो",
+        "popups": "पॉपअप",
+        "launcher": "लॉन्चर प्रदाता",
+        "quickActions": "त्वरित क्रियाएँ",
+        "menuItems": "मेनू आइटम",
+        "ipc": "IPC मेथड"
+      },
+      "managed_nix": "Nix द्वारा प्रबंधित"
     }
   },
   "sysnotif": {
@@ -2064,7 +2076,8 @@
         "new": "टेम्पलेट से प्लगइन बनाएँ",
         "logs": "किसी प्लगइन का लॉग दिखाएँ",
         "search": "प्लगइन रजिस्ट्री में खोजें",
-        "registry": "रजिस्ट्री स्रोत सूचीबद्ध करें, जोड़ें या हटाएँ"
+        "registry": "रजिस्ट्री स्रोत सूचीबद्ध करें, जोड़ें या हटाएँ",
+        "popup": "प्लगइन पॉपअप खोलें, बंद करें या टॉगल करें"
       },
       "core_missing": "serpantinum-core नहीं मिला।",
       "none": "कोई प्लगइन इंस्टॉल नहीं है।",
@@ -2120,7 +2133,8 @@
       "registry_added": "रजिस्ट्री {SOURCE} जोड़ी गई।",
       "registry_removed": "रजिस्ट्री {SOURCE} हटाई गई।",
       "registry_exists": "रजिस्ट्री {SOURCE} पहले से जोड़ी जा चुकी है।",
-      "registry_missing": "रजिस्ट्री {SOURCE} सूची में नहीं है।"
+      "registry_missing": "रजिस्ट्री {SOURCE} सूची में नहीं है।",
+      "label_contributes": "प्रदान करता है:"
     }
   },
   "daemon": {
@@ -2503,7 +2517,8 @@
       "manifestInvalid": "मैनिफ़ेस्ट मान्य नहीं है",
       "manifestMissing": "मैनिफ़ेस्ट मौजूद नहीं है",
       "newerApi": "Serpantinum का नया संस्करण आवश्यक है",
-      "unknownContribution": "असमर्थित योगदान: {name}"
+      "unknownContribution": "असमर्थित योगदान: {name}",
+      "copyFailed": "लाइव रीलोड के लिए प्लगइन तैयार नहीं किया जा सका: {error}"
     }
   }
 }

@@ -23,6 +23,9 @@ so edits show up after `Reload` in Settings, Plugins.
 | `BarClock.qml` | `BarFace`: a bar module |
 | `WidgetStats.qml` | `Widget`: a desktop widget that reads `plugin.system` |
 | `Panel.qml` | `PluginWindow`: a layer-shell window, toggled from the bar module |
+| `StatsPopup.qml` | `Popup`: a bar-anchored popup, opened with `plugin.popups.toggle("stats")` |
+| `TemplateProvider.qml` | `LauncherProvider`: answers launcher queries that start with `t ` |
+| `CounterTab.qml` | `QuickActionTab`: a tab in the quick actions panel |
 | `Settings.qml` | `SettingsPage`: shown in Settings, Plugins. `PluginSwitch` with `settingKey` saves itself |
 
 ## Things to know
@@ -32,5 +35,7 @@ so edits show up after `Reload` in Settings, Plugins.
 - An API you did not request, or the user revoked, is `null`. Guard for it, as `WidgetStats.qml` does.
 - Methods declared inside `Ipc` are callable with
   `serpantinum plugin ipc yourname.yourplugin <method> [args...]`.
+- Left click on the bar clock toggles the panel, right click toggles the stats popup.
+- The manifest also adds a menu item that opens the panel. It shows in the bar menu module once you add it in the bar menu editor.
 - Open the panel from the terminal with `serpantinum plugin window yourname.yourplugin panel toggle`.
 - The content of a `BarFace` is sized automatically, with `padding` around it. Set `implicitWidth` or `targetLength` only to override that.

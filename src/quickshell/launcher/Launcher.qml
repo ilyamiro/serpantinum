@@ -841,7 +841,146 @@ PanelWindow {
         return i === sub.length;
     }
 
+    property var pluginResults: ({})
+    property var pluginItemMap: ({})
+    property var pluginTargets: []
+    property string pluginQueryText: ""
+    property bool pluginPrefixed: false
+    property int baseCount: 0
+
+    function logPluginError(provider, e) {
+        let ctx = PluginManager.contextFor(provider.pluginId);
+        if (ctx) ctx.log.error("launcher provider " + provider.id + " failed: " + e);
+    }
+
+    function pluginMatch(query) {
+        let lead = String(query).replace(/^\s+/, "");
+        let providers = PluginManager.launcherProviders;
+        for (let p of providers) {
+            if (p.prefix !== "" && lead.startsWith(p.prefix)) return { "prefixed": true, "text": lead.slice(p.prefix.length), "providers": [p] };
+        }
+        return { "prefixed": false, "text": lead.trim(), "providers": providers.filter(p => p.global) };
+    }
+
+    function schedulePluginQuery(match) {
+        pluginResults = ({});
+        pluginItemMap = ({});
+        pluginPrefixed = match.prefixed;
+        pluginQueryText = match.text;
+        pluginTargets = (match.providers.length === 0 || (!match.prefixed && match.text === "")) ? [] : match.providers;
+        if (pluginTargets.length > 0) pluginDebounceTimer.restart();
+        else pluginDebounceTimer.stop();
+    }
+
+    function runPluginQueries() {
+        let text = pluginQueryText;
+        for (let p of pluginTargets) {
+            try {
+                let result = p.obj.query(text);
+                if (result !== undefined && result !== null) acceptPluginItems(p, text, result);
+            } catch (e) {
+                logPluginError(p, e);
+            }
+        }
+    }
+
+    function pluginRow(p, item, index) {
+        let icon = String(item.icon || "");
+        let isGlyph = icon !== "" && !/^[A-Za-z0-9_.-]+$/.test(icon);
+        let path = item.iconPath ? String(item.iconPath) : "";
+        let id = item.id !== undefined && item.id !== null ? String(item.id) : String(index);
+        let map = pluginItemMap;
+        map[p.key + "\u0000" + id] = item;
+        pluginItemMap = map;
+        return {
+            name: String(item.title !== undefined && item.title !== null ? item.title : ""),
+            description: String(item.subtitle !== undefined && item.subtitle !== null ? item.subtitle : ""),
+            desktop_id: "",
+            icon: path !== "" ? path : (isGlyph ? "" : icon),
+            fontIcon: isGlyph ? icon : "",
+            score: 0,
+            isCommand: false,
+            command: "",
+            isCalc: false,
+            isSearch: false,
+            searchUrl: "",
+            calcResult: "",
+            isWidget: false,
+            widgetTarget: "",
+            isFile: false,
+            filePath: "",
+            isDir: false,
+            isPlugin: true,
+            providerKey: p.key,
+            pluginItemId: id
+        };
+    }
+
+    function acceptPluginItems(p, text, items) {
+        if (text !== pluginQueryText || pluginTargets.findIndex(t => t.key === p.key) < 0) return;
+        let list = [];
+        let limit = pluginPrefixed ? 50 : 5;
+        for (let i = 0; i < items.length && list.length < limit; i++) {
+            if (items[i]) list.push(pluginRow(p, items[i], i));
+        }
+        let all = Object.assign({}, pluginResults);
+        all[p.key] = list;
+        pluginResults = all;
+        applyPluginResults();
+    }
+
+    function applyPluginResults() {
+        let tail = [];
+        for (let p of pluginTargets) {
+            if (pluginResults[p.key]) tail = tail.concat(pluginResults[p.key]);
+        }
+        while (appModel.count > baseCount) appModel.remove(appModel.count - 1);
+        for (let row of tail) appModel.append(row);
+        if (appList.currentIndex < 0 && appModel.count > 0) appList.currentIndex = 0;
+    }
+
+    function activatePlugin(item) {
+        let p = PluginManager.launcherProviders.find(x => x.key === item.providerKey);
+        if (!p || !p.obj) {
+            closeLauncher();
+            return;
+        }
+        let keepOpen = false;
+        try {
+            keepOpen = p.obj.activate(pluginItemMap[item.providerKey + "\u0000" + item.pluginItemId]) === false;
+        } catch (e) {
+            logPluginError(p, e);
+        }
+        if (!keepOpen) closeLauncher();
+    }
+
+    Timer {
+        id: pluginDebounceTimer
+        interval: 120
+        repeat: false
+        onTriggered: launcherWindow.runPluginQueries()
+    }
+
+    Instantiator {
+        model: PluginManager.launcherProviders
+        delegate: Connections {
+            required property var modelData
+            target: modelData.obj
+            function onResultsReady(text, items) {
+                launcherWindow.acceptPluginItems(modelData, String(text), items ? Array.from(items) : []);
+            }
+        }
+    }
+
     function applyModelItems(filtered) {
+        launcherWindow.baseCount = filtered.length;
+        for (let f of filtered) {
+            if (f.isPlugin === undefined) {
+                f.isPlugin = false;
+                f.providerKey = "";
+                f.pluginItemId = "";
+            }
+        }
         let minCount = Math.min(appModel.count, filtered.length);
         for (let i = 0; i < minCount; i++) {
             let cur = appModel.get(i);
@@ -862,7 +1001,10 @@ PanelWindow {
                 || cur.widgetTarget !== target.widgetTarget
                 || cur.isFile !== target.isFile
                 || cur.filePath !== target.filePath
-                || cur.isDir !== target.isDir) {
+                || cur.isDir !== target.isDir
+                || cur.isPlugin !== target.isPlugin
+                || cur.providerKey !== target.providerKey
+                || cur.pluginItemId !== target.pluginItemId) {
                 appModel.set(i, target);
             }
         }
@@ -893,6 +1035,13 @@ PanelWindow {
         let rawTrimmed = query.trim();
         let q = query.toLowerCase().trim();
         let filtered = [];
+
+        let pluginQuery = pluginMatch(query);
+        if (pluginQuery.prefixed) {
+            applyModelItems([]);
+            schedulePluginQuery(pluginQuery);
+            return;
+        }
 
         if (rawTrimmed.startsWith(">")) {
             let cmd = rawTrimmed.substring(1).trim();
@@ -964,6 +1113,7 @@ PanelWindow {
                 isDir: false
             });
             applyModelItems(filtered);
+            schedulePluginQuery({ "prefixed": false, "text": "", "providers": [] });
             return;
         }
 
@@ -1056,12 +1206,18 @@ PanelWindow {
         }
 
         applyModelItems(filtered);
+        schedulePluginQuery(pluginQuery);
     }
 
     function activateIndex(index) {
         if (index < 0 || index >= appModel.count) return;
         let item = appModel.get(index);
         if (!item) return;
+
+        if (item.isPlugin) {
+            activatePlugin(item);
+            return;
+        }
 
         if (item.isFile) {
             let script = "p=\"$1\"\n"

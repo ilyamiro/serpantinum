@@ -3,9 +3,11 @@
 bundled="$1"
 plugins_dir="$2"
 lock="$3"
+nix_lock="$4"
 
 emit() {
-    local dir="$1" entry="$2"
+    local dir="$1" entry="$2" real
+    real="$(realpath "$dir" 2>/dev/null)" || real="$dir"
     local manifest_file="$dir/serpantinum-plugin.json"
     local manifest=null error="" catalogue=null i18n
     if [ -f "$manifest_file" ]; then
@@ -30,11 +32,12 @@ emit() {
     [ -n "$catalogue" ] || catalogue=null
     jq -nc \
         --arg dir "$dir" \
+        --arg real "$real" \
         --argjson entry "$entry" \
         --argjson manifest "$manifest" \
         --arg error "$error" \
         --argjson catalogue "$catalogue" \
-        '$entry + {dir: $dir, manifest: $manifest, error: $error, catalogue: $catalogue}'
+        '$entry + {dir: $dir, realDir: $real, manifest: $manifest, error: $error, catalogue: $catalogue}'
 }
 
 {
@@ -57,5 +60,16 @@ emit() {
             [ -f "$plugins_dir/$id/serpantinum-plugin.json" ] || continue
             emit "$plugins_dir/$id" "$entry"
         done < <(jq -c '(.plugins // {}) | to_entries[] | .value + {id: .key}' "$lock" 2>/dev/null)
+    fi
+    if [ -n "$nix_lock" ] && [ -f "$nix_lock" ]; then
+        while IFS= read -r entry; do
+            id="$(jq -r '.id' <<< "$entry")"
+            case "$id" in
+                ""|*/*|.*) continue ;;
+            esac
+            dir="$(jq -r --arg d "$plugins_dir/$id" '.dir // $d' <<< "$entry")"
+            [ -f "$dir/serpantinum-plugin.json" ] || continue
+            emit "${dir%/}" "$(jq -c '. + {source: "nix"}' <<< "$entry")"
+        done < <(jq -c '(.plugins // {}) | to_entries[] | .value + {id: .key}' "$nix_lock" 2>/dev/null)
     fi
 } | jq -cs '{items: .}'

@@ -380,7 +380,18 @@ PanelWindow {
             return null;
         }
 
-        let item = comp.createObject(preloaderContainer);
+        let item = null;
+        if (name.indexOf("p:") === 0) {
+            let slash = name.indexOf("/");
+            let ctx = PluginManager.contextFor(name.substring(2, slash > 0 ? slash : name.length));
+            if (!ctx) return null;
+            item = comp.createObject(preloaderContainer, { "plugin": ctx, "popupId": name.substring(slash + 1) });
+            if (item && item.shown !== undefined) {
+                try { item.shown = Qt.binding(() => masterWindow.currentActive === name && masterWindow.isVisible); } catch (e) {}
+            }
+        } else {
+            item = comp.createObject(preloaderContainer);
+        }
         if (item) {
             item.visible = false;
             widgetCache[name] = item;
@@ -388,7 +399,50 @@ PanelWindow {
         return item;
     }
 
+    function handlePluginPopup(cmd, name) {
+        if (!getLayout(name)) return;
+        let active = masterWindow.targetActive === name;
+        if (cmd === "close") {
+            if (active) switchWidget("hidden", "");
+        } else if (cmd === "open") {
+            if (!active) switchWidget(name, "");
+        } else {
+            switchWidget(active ? "hidden" : name, "");
+        }
+    }
+
+    function dropPluginPopups(pluginId) {
+        let prefix = "p:" + pluginId + "/";
+        let doomed = [];
+        for (let name of Object.keys(widgetCache)) {
+            if (name.indexOf(prefix) !== 0) continue;
+            if (masterWindow.targetActive === name || masterWindow.currentActive === name) switchWidget("hidden", "");
+            doomed.push(widgetCache[name]);
+            delete widgetCache[name];
+        }
+        for (let name of Object.keys(componentCache)) {
+            if (name.indexOf(prefix) === 0) delete componentCache[name];
+        }
+        if (doomed.length > 0) {
+            popupReaper.pending = popupReaper.pending.concat(doomed);
+            popupReaper.restart();
+        }
+    }
+
+    Timer {
+        id: popupReaper
+        interval: 600
+        property var pending: []
+        onTriggered: {
+            for (let it of pending) {
+                if (it) it.destroy();
+            }
+            pending = [];
+        }
+    }
+
     Component.onCompleted: {
+        PluginManager.popupHost = masterWindow;
         applyConfigSettings();
         reportWidgetState();
         Qt.callLater(function() {
@@ -400,6 +454,7 @@ PanelWindow {
     }
 
     Component.onDestruction: {
+        if (PluginManager.popupHost === masterWindow) PluginManager.popupHost = null;
         if (typeof Caching !== "undefined" && Caching.runDir) {
             currentWidgetFile.setText("{\"widget\":\"hidden\",\"screen\":\"\"}\n");
         }

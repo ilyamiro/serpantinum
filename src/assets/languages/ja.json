@@ -751,7 +751,8 @@
         "new": "テンプレートからプラグインを作成",
         "logs": "プラグインのログを表示",
         "search": "プラグインレジストリを検索",
-        "registry": "レジストリのソースを一覧表示、追加、削除"
+        "registry": "レジストリのソースを一覧表示、追加、削除",
+        "popup": "プラグインのポップアップを開く、閉じる、切り替える"
       },
       "core_missing": "serpantinum-core が見つかりません。",
       "none": "インストール済みのプラグインはありません。",
@@ -807,7 +808,8 @@
       "registry_added": "レジストリ {SOURCE} を追加しました。",
       "registry_removed": "レジストリ {SOURCE} を削除しました。",
       "registry_exists": "レジストリ {SOURCE} はすでに追加されています。",
-      "registry_missing": "レジストリ {SOURCE} はリストにありません。"
+      "registry_missing": "レジストリ {SOURCE} はリストにありません。",
+      "label_contributes": "提供するもの:"
     }
   },
   "daemon": {
@@ -2285,7 +2287,19 @@
         "add_desc": "JSON ファイルのパス、またはルートに registry.json がある GitHub リポジトリ",
         "add_button": "追加",
         "add_placeholder": "owner/repo"
-      }
+      },
+      "contributions": "提供するもの",
+      "contrib": {
+        "barModules": "バーモジュール",
+        "widgets": "ウィジェット",
+        "windows": "ウィンドウ",
+        "popups": "ポップアップ",
+        "launcher": "ランチャープロバイダー",
+        "quickActions": "クイックアクション",
+        "menuItems": "メニュー項目",
+        "ipc": "IPC メソッド"
+      },
+      "managed_nix": "Nix で管理"
     }
   },
   "gov_alerts": {
@@ -2503,7 +2517,8 @@
       "manifestInvalid": "マニフェストが無効です",
       "manifestMissing": "マニフェストがありません",
       "newerApi": "より新しい Serpantinum が必要です",
-      "unknownContribution": "サポートされていない拡張: {name}"
+      "unknownContribution": "サポートされていない拡張: {name}",
+      "copyFailed": "ライブリロードのためにプラグインを準備できませんでした: {error}"
     }
   }
 }

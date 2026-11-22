@@ -1309,7 +1309,19 @@
         "add_desc": "JSON 파일 경로 또는 루트에 registry.json이 있는 GitHub 저장소",
         "add_button": "추가",
         "add_placeholder": "owner/repo"
-      }
+      },
+      "contributions": "제공 항목",
+      "contrib": {
+        "barModules": "바 모듈",
+        "widgets": "위젯",
+        "windows": "창",
+        "popups": "팝업",
+        "launcher": "런처 제공자",
+        "quickActions": "빠른 동작",
+        "menuItems": "메뉴 항목",
+        "ipc": "IPC 메서드"
+      },
+      "managed_nix": "Nix로 관리됨"
     }
   },
   "sysnotif": {
@@ -2064,7 +2076,8 @@
         "new": "템플릿에서 플러그인 만들기",
         "logs": "플러그인의 로그 표시",
         "search": "플러그인 레지스트리 검색",
-        "registry": "레지스트리 소스 나열, 추가 또는 제거"
+        "registry": "레지스트리 소스 나열, 추가 또는 제거",
+        "popup": "플러그인 팝업 열기, 닫기 또는 전환"
       },
       "core_missing": "serpantinum-core를 찾을 수 없습니다.",
       "none": "설치된 플러그인이 없습니다.",
@@ -2120,7 +2133,8 @@
       "registry_added": "레지스트리 {SOURCE}을(를) 추가했습니다.",
       "registry_removed": "레지스트리 {SOURCE}을(를) 제거했습니다.",
       "registry_exists": "레지스트리 {SOURCE}은(는) 이미 추가되어 있습니다.",
-      "registry_missing": "레지스트리 {SOURCE}은(는) 목록에 없습니다."
+      "registry_missing": "레지스트리 {SOURCE}은(는) 목록에 없습니다.",
+      "label_contributes": "제공 항목:"
     }
   },
   "daemon": {
@@ -2503,7 +2517,8 @@
       "manifestInvalid": "매니페스트가 올바르지 않습니다",
       "manifestMissing": "매니페스트가 없습니다",
       "newerApi": "더 최신 버전의 Serpantinum이 필요합니다",
-      "unknownContribution": "지원되지 않는 기여 항목: {name}"
+      "unknownContribution": "지원되지 않는 기여 항목: {name}",
+      "copyFailed": "실시간 다시 불러오기를 위해 플러그인을 준비할 수 없습니다: {error}"
     }
   }
 }

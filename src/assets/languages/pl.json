@@ -757,7 +757,8 @@
         "new": "Utwórz wtyczkę z szablonu",
         "logs": "Pokaż dziennik wtyczki",
         "search": "Przeszukaj rejestr wtyczek",
-        "registry": "Wyświetl, dodaj lub usuń źródła rejestru"
+        "registry": "Wyświetl, dodaj lub usuń źródła rejestru",
+        "popup": "Otwórz, zamknij lub przełącz wyskakujące okno wtyczki"
       },
       "core_missing": "Nie znaleziono serpantinum-core.",
       "none": "Nie zainstalowano żadnych wtyczek.",
@@ -813,7 +814,8 @@
       "registry_added": "Dodano rejestr {SOURCE}.",
       "registry_removed": "Usunięto rejestr {SOURCE}.",
       "registry_exists": "Rejestr {SOURCE} został już dodany.",
-      "registry_missing": "Rejestru {SOURCE} nie ma na liście."
+      "registry_missing": "Rejestru {SOURCE} nie ma na liście.",
+      "label_contributes": "Dodaje:"
     }
   },
   "daemon": {
@@ -2285,7 +2287,19 @@
         "add_desc": "Ścieżka do pliku JSON lub repozytorium GitHub z plikiem registry.json w katalogu głównym",
         "add_button": "Dodaj",
         "add_placeholder": "owner/repo"
-      }
+      },
+      "contributions": "Dodaje",
+      "contrib": {
+        "barModules": "Moduły paska",
+        "widgets": "Widżety",
+        "windows": "Okna",
+        "popups": "Wyskakujące okna",
+        "launcher": "Dostawcy launchera",
+        "quickActions": "Szybkie akcje",
+        "menuItems": "Pozycje menu",
+        "ipc": "Metody IPC"
+      },
+      "managed_nix": "Zarządzane przez Nix"
     }
   },
   "gov_alerts": {
@@ -2503,7 +2517,8 @@
       "manifestInvalid": "Manifest jest nieprawidłowy",
       "manifestMissing": "Brak manifestu",
       "newerApi": "Wymaga nowszej wersji Serpantinum",
-      "unknownContribution": "Nieobsługiwany element: {name}"
+      "unknownContribution": "Nieobsługiwany element: {name}",
+      "copyFailed": "Nie udało się przygotować wtyczki do przeładowania na żywo: {error}"
     }
   }
 }

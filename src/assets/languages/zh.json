@@ -1309,7 +1309,19 @@
         "add_desc": "JSON 文件的路径，或根目录包含 registry.json 的 GitHub 仓库",
         "add_button": "添加",
         "add_placeholder": "owner/repo"
-      }
+      },
+      "contributions": "提供",
+      "contrib": {
+        "barModules": "栏模块",
+        "widgets": "小部件",
+        "windows": "窗口",
+        "popups": "弹出窗口",
+        "launcher": "启动器提供者",
+        "quickActions": "快捷操作",
+        "menuItems": "菜单项",
+        "ipc": "IPC 方法"
+      },
+      "managed_nix": "由 Nix 管理"
     }
   },
   "sysnotif": {
@@ -2064,7 +2076,8 @@
         "new": "根据模板创建插件",
         "logs": "显示插件的日志",
         "search": "搜索插件注册表",
-        "registry": "列出、添加或移除注册表来源"
+        "registry": "列出、添加或移除注册表来源",
+        "popup": "打开、关闭或切换插件弹出窗口"
       },
       "core_missing": "未找到 serpantinum-core。",
       "none": "尚未安装任何插件。",
@@ -2120,7 +2133,8 @@
       "registry_added": "已添加注册表 {SOURCE}。",
       "registry_removed": "已移除注册表 {SOURCE}。",
       "registry_exists": "注册表 {SOURCE} 已添加。",
-      "registry_missing": "注册表 {SOURCE} 不在列表中。"
+      "registry_missing": "注册表 {SOURCE} 不在列表中。",
+      "label_contributes": "提供："
     }
   },
   "daemon": {
@@ -2503,7 +2517,8 @@
       "manifestInvalid": "清单无效",
       "manifestMissing": "缺少清单",
       "newerApi": "需要更新版本的 Serpantinum",
-      "unknownContribution": "不支持的贡献项：{name}"
+      "unknownContribution": "不支持的贡献项：{name}",
+      "copyFailed": "无法为实时重载准备插件：{error}"
     }
   }
 }

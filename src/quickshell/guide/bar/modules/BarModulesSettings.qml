@@ -585,7 +585,8 @@ GuideTab {
         if (!list || list.length === 0) return;
         barModulesRoot.menuItems = list;
         let current = Config.getSetting("bar", {});
-        current.menuItems = list;
+        let kept = (Array.isArray(current.menuItems) ? current.menuItems : []).filter(id => String(id).indexOf("p:") === 0 && BarModuleRegistry.pluginMenuItems[id] === undefined && list.indexOf(id) < 0);
+        current.menuItems = list.concat(kept);
         Config.setSetting("bar", current);
     }
 

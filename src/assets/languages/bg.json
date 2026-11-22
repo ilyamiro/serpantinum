@@ -1309,7 +1309,19 @@
         "add_desc": "Път до JSON файл или хранилище в GitHub с registry.json в корена",
         "add_button": "Добави",
         "add_placeholder": "owner/repo"
-      }
+      },
+      "contributions": "Добавя",
+      "contrib": {
+        "barModules": "Модули на лентата",
+        "widgets": "Джаджи",
+        "windows": "Прозорци",
+        "popups": "Изскачащи прозорци",
+        "launcher": "Доставчици на стартера",
+        "quickActions": "Бързи действия",
+        "menuItems": "Елементи на менюто",
+        "ipc": "IPC методи"
+      },
+      "managed_nix": "Управлявано от Nix"
     }
   },
   "sysnotif": {
@@ -2064,7 +2076,8 @@
         "new": "Създаване на добавка от шаблона",
         "logs": "Показване на дневника на добавка",
         "search": "Търсене в регистъра на добавки",
-        "registry": "Списък, добавяне или премахване на източници на регистър"
+        "registry": "Списък, добавяне или премахване на източници на регистър",
+        "popup": "Отваряне, затваряне или превключване на изскачащ прозорец на добавка"
       },
       "core_missing": "serpantinum-core не е намерен.",
       "none": "Няма инсталирани добавки.",
@@ -2120,7 +2133,8 @@
       "registry_added": "Регистърът {SOURCE} е добавен.",
       "registry_removed": "Регистърът {SOURCE} е премахнат.",
       "registry_exists": "Регистърът {SOURCE} вече е добавен.",
-      "registry_missing": "Регистърът {SOURCE} не е в списъка."
+      "registry_missing": "Регистърът {SOURCE} не е в списъка.",
+      "label_contributes": "Добавя:"
     }
   },
   "daemon": {
@@ -2503,7 +2517,8 @@
       "manifestInvalid": "Манифестът не е валиден",
       "manifestMissing": "Липсва манифест",
       "newerApi": "Изисква по-нова версия на Serpantinum",
-      "unknownContribution": "Неподдържан принос: {name}"
+      "unknownContribution": "Неподдържан принос: {name}",
+      "copyFailed": "Добавката не можа да бъде подготвена за презареждане на живо: {error}"
     }
   }
 }

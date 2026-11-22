@@ -1309,7 +1309,19 @@
         "add_desc": "JSON faylına yol və ya kökündə registry.json olan GitHub depozitoriyası",
         "add_button": "Əlavə et",
         "add_placeholder": "owner/repo"
-      }
+      },
+      "contributions": "Təmin edir",
+      "contrib": {
+        "barModules": "Panel modulları",
+        "widgets": "Vidjetlər",
+        "windows": "Pəncərələr",
+        "popups": "Qalxan pəncərələr",
+        "launcher": "Başladıcı provayderləri",
+        "quickActions": "Sürətli əməliyyatlar",
+        "menuItems": "Menyu elementləri",
+        "ipc": "IPC metodları"
+      },
+      "managed_nix": "Nix tərəfindən idarə olunur"
     }
   },
   "sysnotif": {
@@ -2064,7 +2076,8 @@
         "new": "Şablondan plagin yarat",
         "logs": "Plaginin jurnalını göstər",
         "search": "Plagin reyestrində axtar",
-        "registry": "Reyestr mənbələrini siyahıla, əlavə et və ya sil"
+        "registry": "Reyestr mənbələrini siyahıla, əlavə et və ya sil",
+        "popup": "Plagin qalxan pəncərəsini aç, bağla və ya dəyiş"
       },
       "core_missing": "serpantinum-core tapılmadı.",
       "none": "Quraşdırılmış plagin yoxdur.",
@@ -2120,7 +2133,8 @@
       "registry_added": "{SOURCE} reyestri əlavə edildi.",
       "registry_removed": "{SOURCE} reyestri silindi.",
       "registry_exists": "{SOURCE} reyestri artıq əlavə edilib.",
-      "registry_missing": "{SOURCE} reyestri siyahıda yoxdur."
+      "registry_missing": "{SOURCE} reyestri siyahıda yoxdur.",
+      "label_contributes": "Təmin edir:"
     }
   },
   "daemon": {
@@ -2503,7 +2517,8 @@
       "manifestInvalid": "Manifest düzgün deyil",
       "manifestMissing": "Manifest çatışmır",
       "newerApi": "Daha yeni Serpantinum tələb olunur",
-      "unknownContribution": "Dəstəklənməyən töhfə: {name}"
+      "unknownContribution": "Dəstəklənməyən töhfə: {name}",
+      "copyFailed": "Plagini canlı yenidən yükləmə üçün hazırlamaq mümkün olmadı: {error}"
     }
   }
 }

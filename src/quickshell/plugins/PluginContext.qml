@@ -68,6 +68,12 @@ Scope {
         "isOpen": function (win) { return PluginManager.windowIsOpen(root.pluginId, win); }
     })
 
+    readonly property var popups: ({
+        "open": function (popup) { return PluginManager.popupAction(root.pluginId, popup, "open"); },
+        "close": function (popup) { return PluginManager.popupAction(root.pluginId, popup, "close"); },
+        "toggle": function (popup) { return PluginManager.popupAction(root.pluginId, popup, "toggle"); }
+    })
+
     readonly property var facadeTable: ({
         "media": { "prop": "media", "file": "facades/MediaApi.qml" },
         "audio": { "prop": "audio", "file": "facades/AudioApi.qml" },

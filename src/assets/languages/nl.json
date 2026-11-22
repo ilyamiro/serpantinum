@@ -1309,7 +1309,19 @@
         "add_desc": "Een pad naar een JSON-bestand, of een GitHub-repository met een registry.json in de hoofdmap",
         "add_button": "Toevoegen",
         "add_placeholder": "owner/repo"
-      }
+      },
+      "contributions": "Levert",
+      "contrib": {
+        "barModules": "Balkmodules",
+        "widgets": "Widgets",
+        "windows": "Vensters",
+        "popups": "Pop-ups",
+        "launcher": "Launcher-providers",
+        "quickActions": "Snelle acties",
+        "menuItems": "Menu-items",
+        "ipc": "IPC-methoden"
+      },
+      "managed_nix": "Beheerd door Nix"
     }
   },
   "sysnotif": {
@@ -2064,7 +2076,8 @@
         "new": "Een plug-in maken op basis van de sjabloon",
         "logs": "Het logboek van een plug-in tonen",
         "search": "Het plug-inregister doorzoeken",
-        "registry": "Registerbronnen tonen, toevoegen of verwijderen"
+        "registry": "Registerbronnen tonen, toevoegen of verwijderen",
+        "popup": "Een plug-inpop-up openen, sluiten of omschakelen"
       },
       "core_missing": "serpantinum-core is niet gevonden.",
       "none": "Geen plug-ins geïnstalleerd.",
@@ -2120,7 +2133,8 @@
       "registry_added": "Register {SOURCE} toegevoegd.",
       "registry_removed": "Register {SOURCE} verwijderd.",
       "registry_exists": "Register {SOURCE} is al toegevoegd.",
-      "registry_missing": "Register {SOURCE} staat niet in de lijst."
+      "registry_missing": "Register {SOURCE} staat niet in de lijst.",
+      "label_contributes": "Levert:"
     }
   },
   "daemon": {
@@ -2503,7 +2517,8 @@
       "manifestInvalid": "Manifest is ongeldig",
       "manifestMissing": "Manifest ontbreekt",
       "newerApi": "Vereist een nieuwere Serpantinum",
-      "unknownContribution": "Niet-ondersteunde bijdrage: {name}"
+      "unknownContribution": "Niet-ondersteunde bijdrage: {name}",
+      "copyFailed": "De plug-in kon niet worden voorbereid voor live herladen: {error}"
     }
   }
 }

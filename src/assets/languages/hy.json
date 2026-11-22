@@ -1309,7 +1309,19 @@
         "add_desc": "JSON ֆայլի ուղի կամ GitHub պահոց, որի արմատում կա registry.json",
         "add_button": "Ավելացնել",
         "add_placeholder": "owner/repo"
-      }
+      },
+      "contributions": "Տրամադրում է",
+      "contrib": {
+        "barModules": "Վահանակի մոդուլներ",
+        "widgets": "Վիջեթներ",
+        "windows": "Պատուհաններ",
+        "popups": "Ելնող պատուհաններ",
+        "launcher": "Գործարկիչի մատակարարներ",
+        "quickActions": "Արագ գործողություններ",
+        "menuItems": "Ընտրացանկի տարրեր",
+        "ipc": "IPC մեթոդներ"
+      },
+      "managed_nix": "Կառավարվում է Nix-ով"
     }
   },
   "sysnotif": {
@@ -2064,7 +2076,8 @@
         "new": "Ստեղծել պլագին կաղապարից",
         "logs": "Ցուցադրել պլագինի մատյանը",
         "search": "Որոնել պլագինների ռեեստրում",
-        "registry": "Ցուցադրել, ավելացնել կամ հեռացնել ռեեստրի աղբյուրներ"
+        "registry": "Ցուցադրել, ավելացնել կամ հեռացնել ռեեստրի աղբյուրներ",
+        "popup": "Բացել, փակել կամ փոխարկել պլագինի ելնող պատուհանը"
       },
       "core_missing": "serpantinum-core չի գտնվել։",
       "none": "Տեղադրված պլագիններ չկան։",
@@ -2120,7 +2133,8 @@
       "registry_added": "{SOURCE} ռեեստրն ավելացվեց։",
       "registry_removed": "{SOURCE} ռեեստրը հեռացվեց։",
       "registry_exists": "{SOURCE} ռեեստրն արդեն ավելացված է։",
-      "registry_missing": "{SOURCE} ռեեստրը ցանկում չկա։"
+      "registry_missing": "{SOURCE} ռեեստրը ցանկում չկա։",
+      "label_contributes": "Տրամադրում է՝"
     }
   },
   "daemon": {
@@ -2503,7 +2517,8 @@
       "manifestInvalid": "Մանիֆեստը վավեր չէ",
       "manifestMissing": "Մանիֆեստը բացակայում է",
       "newerApi": "Պահանջվում է Serpantinum-ի ավելի նոր տարբերակ",
-      "unknownContribution": "Չաջակցվող ներդրում՝ {name}"
+      "unknownContribution": "Չաջակցվող ներդրում՝ {name}",
+      "copyFailed": "Չհաջողվեց պատրաստել պլագինը կենդանի վերաբեռնման համար՝ {error}"
     }
   }
 }

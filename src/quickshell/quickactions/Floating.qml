@@ -416,7 +416,7 @@ Variants {
 
             property int hoveredBars: 0
 
-            property var tabModules: [
+            readonly property var builtinTabModules: [
                 "actions/DrawAction.qml",
                 "actions/SystemUsage.qml",
                 "actions/Timer.qml",
@@ -424,10 +424,16 @@ Variants {
                 "actions/Calculator.qml"
             ]
 
+            property var tabModules: builtinTabModules.concat(PluginManager.quickActionTabs.map(t => t.key))
+
             property int tabCount: Math.max(1, tabModules.length)
 
             function getTabInfo(index) {
                 let mod = (index >= 0 && index < tabModules.length) ? tabModules[index] : "";
+                if (mod.indexOf("p:") === 0) {
+                    let pluginTab = PluginManager.quickActionTabs.find(t => t.key === mod);
+                    if (pluginTab) return { name: pluginTab.name, icon: pluginTab.icon };
+                }
                 if (mod.indexOf("Draw") !== -1) {
                     return { name: I18n.t("quickactions.tabs.draw"), icon: "󰽉" };
                 } else if (mod.indexOf("SystemUsage") !== -1) {
@@ -515,7 +521,7 @@ Variants {
             function showTab(key, fallbackIndex) {
                 let tabIndex = fallbackIndex;
                 for (let i = 0; i < floatingWidget.tabModules.length; i++) {
-                    if (floatingWidget.tabModules[i].indexOf(key) !== -1) {
+                    if (floatingWidget.tabModules[i].indexOf("p:") !== 0 && floatingWidget.tabModules[i].indexOf(key) !== -1) {
                         tabIndex = i;
                         break;
                     }
@@ -1578,12 +1584,25 @@ Variants {
                                 anchors.leftMargin: floatingWidget.s(4)
                                 anchors.rightMargin: floatingWidget.s(4)
 
-                                readonly property bool isEager: modelData.indexOf("Timer") !== -1
+                                readonly property bool isPluginTab: modelData.indexOf("p:") === 0
+                                readonly property bool isEager: !isPluginTab && modelData.indexOf("Timer") !== -1
 
                                 visible: index === floatingWidget.activeIndex && floatingWidget.expandProgress > 0.01
                                 active: isEager || floatingWidget.modulesWarm || (isCurrentTarget && floatingWidget.isExpanded)
-                                source: modelData
+                                source: isPluginTab ? "" : modelData
                                 asynchronous: !isEager
+
+                                function loadPluginTab() {
+                                    if (!isPluginTab) return;
+                                    let tab = PluginManager.quickActionTabs.find(t => t.key === modelData);
+                                    let ctx = tab ? PluginManager.contextFor(tab.pluginId) : null;
+                                    if (!ctx) return;
+                                    setSource(tab.url, { "plugin": ctx, "tabId": tab.id });
+                                }
+
+                                onActiveChanged: {
+                                    if (active) loadPluginTab();
+                                }
 
                                 property var scaleFunc: floatingWidget.s
                                 property var mochaColors: ThemeBackend
@@ -1615,12 +1634,20 @@ Variants {
                                     }
                                 }
 
-                                onLoaded: updateSizes()
+                                onLoaded: {
+                                    if (isPluginTab && item && item.active !== undefined) {
+                                        try { item.active = Qt.binding(() => contentLoader.visible); } catch (e) {}
+                                    }
+                                    updateSizes();
+                                }
                                 onIsCurrentTargetChanged: updateSizes()
                                 onModWidthChanged: updateSizes()
                                 onModExtChanged: updateSizes()
                                 onModLayoutChanged: updateSizes()
-                                Component.onCompleted: updateSizes()
+                                Component.onCompleted: {
+                                    if (active) loadPluginTab();
+                                    updateSizes();
+                                }
                             }
                         }
 

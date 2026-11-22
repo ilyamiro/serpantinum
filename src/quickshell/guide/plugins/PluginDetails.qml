@@ -28,6 +28,19 @@ Item {
     readonly property bool updatable: info !== null && (info.source === "github" || info.source === "url")
     readonly property string description: (info && info.description && info.description.charAt(0) !== "@") ? info.description : ""
 
+    readonly property var contributionRows: {
+        let rows = [];
+        if (!info || !info.contributions) return rows;
+        let keys = ["barModules", "widgets", "windows", "popups", "launcher", "quickActions", "menuItems", "ipc"];
+        for (let i = 0; i < keys.length; i++) {
+            let list = info.contributions[keys[i]];
+            if (Array.isArray(list) && list.length > 0) {
+                rows.push({ key: keys[i], text: list.join(", ") });
+            }
+        }
+        return rows;
+    }
+
     function s(val) {
         return rootObj ? rootObj.s(val) : Math.round(Scaler.s(val));
     }
@@ -98,6 +111,30 @@ Item {
             visible: root.info !== null && root.info.problems.length > 0
             text: root.info ? (I18n.t("guide.plugins.problems", "Problems") + ":\n" + root.info.problems.join("\n")) : ""
             color: ThemeBackend.red
+        }
+
+        Text {
+            Layout.fillWidth: true
+            visible: root.contributionRows.length > 0
+            text: I18n.t("guide.plugins.contributions", "Contributes")
+            color: ThemeBackend.text
+            font.family: ThemeBackend.fontFamily
+            font.pixelSize: root.s(12)
+            font.bold: true
+        }
+
+        Repeater {
+            model: root.contributionRows
+
+            delegate: DetailText {
+                required property var modelData
+                text: I18n.t("guide.plugins.contrib." + modelData.key, modelData.key) + ": " + modelData.text
+            }
+        }
+
+        DetailText {
+            visible: root.info !== null && root.info.source === "nix"
+            text: I18n.t("guide.plugins.managed_nix", "Managed by Nix")
         }
 
         Text {

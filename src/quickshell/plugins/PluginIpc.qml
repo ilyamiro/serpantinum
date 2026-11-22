@@ -44,6 +44,12 @@ IpcHandler {
         return "ok";
     }
 
+    function popup(plugin: string, popup: string, action: string): string {
+        if (["open", "close", "toggle"].indexOf(action) < 0) return "error: unknown action";
+        if (!PluginManager.contextFor(plugin)) return "error: plugin not loaded";
+        return PluginManager.popupAction(plugin, popup, action) ? "ok" : "error: unknown popup";
+    }
+
     function window(plugin: string, win: string, action: string): string {
         if (["open", "close", "toggle"].indexOf(action) < 0) return "error: unknown action";
         if (!PluginManager.contextFor(plugin)) return "error: plugin not loaded";

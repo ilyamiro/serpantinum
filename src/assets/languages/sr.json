@@ -1318,7 +1318,19 @@
         "add_desc": "Путања до JSON датотеке или GitHub репозиторијум са registry.json у корену",
         "add_button": "Додај",
         "add_placeholder": "owner/repo"
-      }
+      },
+      "contributions": "Доприноси",
+      "contrib": {
+        "barModules": "Модули траке",
+        "widgets": "Виџети",
+        "windows": "Прозори",
+        "popups": "Искачући прозори",
+        "launcher": "Провајдери покретача",
+        "quickActions": "Брзе радње",
+        "menuItems": "Ставке менија",
+        "ipc": "IPC методе"
+      },
+      "managed_nix": "Управља Nix"
     }
   },
   "sysnotif": {
@@ -2073,7 +2085,8 @@
         "new": "Направи додатак од шаблона",
         "logs": "Прикажи дневник додатка",
         "search": "Претражи регистар додатака",
-        "registry": "Прикажи, додај или уклони изворе регистра"
+        "registry": "Прикажи, додај или уклони изворе регистра",
+        "popup": "Отвори, затвори или пребаци искачући прозор додатка"
       },
       "core_missing": "serpantinum-core није пронађен.",
       "none": "Нема инсталираних додатака.",
@@ -2129,7 +2142,8 @@
       "registry_added": "Регистар {SOURCE} је додат.",
       "registry_removed": "Регистар {SOURCE} је уклоњен.",
       "registry_exists": "Регистар {SOURCE} је већ додат.",
-      "registry_missing": "Регистар {SOURCE} није на листи."
+      "registry_missing": "Регистар {SOURCE} није на листи.",
+      "label_contributes": "Доприноси:"
     }
   },
   "daemon": {
@@ -2512,7 +2526,8 @@
       "manifestInvalid": "Манифест није исправан",
       "manifestMissing": "Манифест недостаје",
       "newerApi": "Потребна је новија верзија Serpantinum-а",
-      "unknownContribution": "Неподржан прилог: {name}"
+      "unknownContribution": "Неподржан прилог: {name}",
+      "copyFailed": "Није могуће припремити додатак за поновно учитавање уживо: {error}"
     }
   }
 }

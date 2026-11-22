@@ -14,3 +14,6 @@ PluginSlider 1.0 PluginSlider.qml
 PluginDropdown 1.0 PluginDropdown.qml
 PluginInput 1.0 PluginInput.qml
 PluginCard 1.0 PluginCard.qml
+Popup 1.0 Popup.qml
+LauncherProvider 1.0 LauncherProvider.qml
+QuickActionTab 1.0 QuickActionTab.qml

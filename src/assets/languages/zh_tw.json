@@ -1309,7 +1309,19 @@
         "add_desc": "JSON 檔案的路徑，或根目錄含有 registry.json 的 GitHub 儲存庫",
         "add_button": "新增",
         "add_placeholder": "owner/repo"
-      }
+      },
+      "contributions": "提供",
+      "contrib": {
+        "barModules": "列模組",
+        "widgets": "小工具",
+        "windows": "視窗",
+        "popups": "彈出視窗",
+        "launcher": "啟動器提供者",
+        "quickActions": "快速動作",
+        "menuItems": "選單項目",
+        "ipc": "IPC 方法"
+      },
+      "managed_nix": "由 Nix 管理"
     }
   },
   "sysnotif": {
@@ -2064,7 +2076,8 @@
         "new": "依範本建立外掛",
         "logs": "顯示外掛的記錄檔",
         "search": "搜尋外掛登錄庫",
-        "registry": "列出、新增或移除登錄庫來源"
+        "registry": "列出、新增或移除登錄庫來源",
+        "popup": "開啟、關閉或切換外掛彈出視窗"
       },
       "core_missing": "找不到 serpantinum-core。",
       "none": "尚未安裝任何外掛。",
@@ -2120,7 +2133,8 @@
       "registry_added": "已新增登錄庫 {SOURCE}。",
       "registry_removed": "已移除登錄庫 {SOURCE}。",
       "registry_exists": "登錄庫 {SOURCE} 已新增。",
-      "registry_missing": "登錄庫 {SOURCE} 不在清單中。"
+      "registry_missing": "登錄庫 {SOURCE} 不在清單中。",
+      "label_contributes": "提供："
     }
   },
   "daemon": {
@@ -2503,7 +2517,8 @@
       "manifestInvalid": "資訊清單無效",
       "manifestMissing": "缺少資訊清單",
       "newerApi": "需要較新版本的 Serpantinum",
-      "unknownContribution": "不支援的貢獻項目：{name}"
+      "unknownContribution": "不支援的貢獻項目：{name}",
+      "copyFailed": "無法為即時重新載入準備外掛：{error}"
     }
   }
 }

@@ -1310,7 +1310,19 @@
         "add_desc": "Путь к файлу JSON или репозиторий GitHub с файлом registry.json в корне",
         "add_button": "Добавить",
         "add_placeholder": "owner/repo"
-      }
+      },
+      "contributions": "Добавляет",
+      "contrib": {
+        "barModules": "Модули панели",
+        "widgets": "Виджеты",
+        "windows": "Окна",
+        "popups": "Всплывающие окна",
+        "launcher": "Поставщики лаунчера",
+        "quickActions": "Быстрые действия",
+        "menuItems": "Пункты меню",
+        "ipc": "Методы IPC"
+      },
+      "managed_nix": "Управляется через Nix"
     }
   },
   "sysnotif": {
@@ -2065,7 +2077,8 @@
         "new": "Создать плагин из шаблона",
         "logs": "Показать журнал плагина",
         "search": "Поиск по реестру плагинов",
-        "registry": "Показать, добавить или удалить источники реестра"
+        "registry": "Показать, добавить или удалить источники реестра",
+        "popup": "Открыть, закрыть или переключить всплывающее окно плагина"
       },
       "core_missing": "serpantinum-core не найден.",
       "none": "Плагины не установлены.",
@@ -2121,7 +2134,8 @@
       "registry_added": "Реестр {SOURCE} добавлен.",
       "registry_removed": "Реестр {SOURCE} удалён.",
       "registry_exists": "Реестр {SOURCE} уже добавлен.",
-      "registry_missing": "Реестра {SOURCE} нет в списке."
+      "registry_missing": "Реестра {SOURCE} нет в списке.",
+      "label_contributes": "Добавляет:"
     }
   },
   "daemon": {
@@ -2504,7 +2518,8 @@
       "manifestInvalid": "Манифест недействителен",
       "manifestMissing": "Манифест отсутствует",
       "newerApi": "Требуется более новая версия Serpantinum",
-      "unknownContribution": "Неподдерживаемый элемент: {name}"
+      "unknownContribution": "Неподдерживаемый элемент: {name}",
+      "copyFailed": "Не удалось подготовить плагин к живой перезагрузке: {error}"
     }
   }
 }

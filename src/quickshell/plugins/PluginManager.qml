@@ -5,6 +5,7 @@ import Quickshell.Io
 import "../"
 import "../bar"
 import "../widgets"
+import "../WindowRegistry.js" as WindowRegistry
 import "Permissions.js" as Permissions
 import "PluginUtil.js" as Util
 
@@ -24,6 +25,9 @@ Singleton {
     signal operationFinished(string op, string id, bool ok, string message)
 
     property var windowsHost: null
+    property var popupHost: null
+    property var launcherProviders: []
+    property var quickActionTabs: []
 
     property var _plugins: []
     property var _registry: []
@@ -44,6 +48,13 @@ Singleton {
     property string _version: ""
     property var _ipcExcluded: null
     property var _ctxComponent: null
+    property bool _nixLockExists: false
+    property var _pending: ({})
+    property var _polling: ({})
+    property var _forceReload: ({})
+    property var _justReloaded: ({})
+    property var _revNext: ({})
+    property bool _hasLinked: false
 
     property var _queue: []
     property var _job: null
@@ -158,7 +169,7 @@ Singleton {
             _rediscover = true;
             return;
         }
-        discoverProc.command = ["bash", Util.localPath(Qt.resolvedUrl("discover.sh")), Caching.serpantinumDir ? Caching.serpantinumDir + "/plugins" : "", Caching.pluginsDir, Caching.pluginsLock];
+        discoverProc.command = ["bash", Util.localPath(Qt.resolvedUrl("discover.sh")), Caching.serpantinumDir ? Caching.serpantinumDir + "/plugins" : "", Caching.pluginsDir, Caching.pluginsLock, Caching.pluginsNixLock];
         discoverProc.running = true;
     }
 
@@ -184,6 +195,7 @@ Singleton {
         return {
             "id": id,
             "dir": String(item.dir),
+            "realDir": item.realDir ? String(item.realDir) : String(item.dir),
             "source": item.source ? String(item.source) : "url",
             "repo": item.repo || "",
             "ref": item.ref || "",
@@ -197,7 +209,7 @@ Singleton {
     }
 
     function _emptyContributes() {
-        return { "barModules": [], "widgets": [], "windows": [], "settings": "" };
+        return { "barModules": [], "widgets": [], "windows": [], "popups": [], "launcher": [], "quickActions": [], "menuItems": [], "settings": "" };
     }
 
     function _inspectManifest(item, manifest, id) {
@@ -240,7 +252,7 @@ Singleton {
             return out;
         }
         for (let key in raw) {
-            if (["barModules", "widgets", "windows", "settings"].indexOf(key) < 0) {
+            if (["barModules", "widgets", "windows", "popups", "launcher", "quickActions", "menuItems", "settings"].indexOf(key) < 0) {
                 problems.push(_msg("plugins.problem.unknownContribution", "Unsupported contribution: {name}", { "name": key }));
             }
         }
@@ -311,6 +323,61 @@ Singleton {
             seen[e.id] = true;
             out.windows.push({ "id": e.id, "file": e.file, "autostart": e.autostart === true, "perScreen": e.perScreen === true });
         }
+        seen = {};
+        list = Util.toArray(raw.popups);
+        for (let i = 0; i < list.length; i++) {
+            let e = list[i];
+            if (!e || !_validId(e.id) || seen[e.id] || !_qmlFile(e.file)) {
+                _skip(problems, "popups", i);
+                continue;
+            }
+            seen[e.id] = true;
+            out.popups.push({
+                "id": e.id,
+                "file": e.file,
+                "width": Number(e.width) > 0 ? Number(e.width) : 420,
+                "height": Number(e.height) > 0 ? Number(e.height) : 360,
+                "anchor": e.anchor === "center" ? "center" : "bar"
+            });
+        }
+        seen = {};
+        list = Util.toArray(raw.launcher);
+        for (let i = 0; i < list.length; i++) {
+            let e = list[i];
+            if (!e || !_validId(e.id) || seen[e.id] || !_qmlFile(e.file)) {
+                _skip(problems, "launcher", i);
+                continue;
+            }
+            seen[e.id] = true;
+            out.launcher.push({ "id": e.id, "file": e.file, "name": e.name, "icon": e.icon, "prefix": typeof e.prefix === "string" ? e.prefix : "", "global": e.global === true });
+        }
+        seen = {};
+        list = Util.toArray(raw.quickActions);
+        for (let i = 0; i < list.length; i++) {
+            let e = list[i];
+            if (!e || !_validId(e.id) || seen[e.id] || !_qmlFile(e.file)) {
+                _skip(problems, "quickActions", i);
+                continue;
+            }
+            seen[e.id] = true;
+            out.quickActions.push({ "id": e.id, "file": e.file, "name": e.name, "icon": e.icon });
+        }
+        seen = {};
+        list = Util.toArray(raw.menuItems);
+        for (let i = 0; i < list.length; i++) {
+            let e = list[i];
+            let a = e ? e.action : null;
+            let kinds = a && typeof a === "object" ? ["ipc", "window", "popup"].filter(k => typeof a[k] === "string" && a[k] !== "") : [];
+            if (!e || !_validId(e.id) || seen[e.id] || kinds.length !== 1) {
+                _skip(problems, "menuItems", i);
+                continue;
+            }
+            seen[e.id] = true;
+            let action = {};
+            action[kinds[0]] = a[kinds[0]];
+            if (kinds[0] === "ipc") action.args = Util.toArray(a.args);
+            out.menuItems.push({ "id": e.id, "name": e.name, "icon": e.icon, "action": action });
+        }
         if (raw.settings !== undefined) {
             if (_qmlFile(raw.settings)) out.settings = raw.settings;
             else _skip(problems, "settings", 0);
@@ -371,14 +438,22 @@ Singleton {
                 "barModules": c.barModules.map(x => x.id),
                 "widgets": c.widgets.map(x => x.id),
                 "windows": c.windows.map(x => x.id),
+                "popups": c.popups.map(x => x.id),
+                "launcher": c.launcher.map(x => x.id),
+                "quickActions": c.quickActions.map(x => x.id),
+                "menuItems": c.menuItems.map(x => x.id),
                 "ipc": ipcNames
             },
-            "settingsUrl": c.settings !== "" ? Util.fileUrl(entry.dir + "/" + c.settings) : ""
+            "settingsUrl": c.settings !== "" ? Util.fileUrl(_rootOf(id) + "/" + c.settings) : ""
         };
     }
 
     function _rebuildPlugins() {
         _plugins = Object.keys(_entries).sort().map(id => _buildInfo(_entries[id]));
+    }
+
+    function _rootOf(id) {
+        return _loaded[id] ? _loaded[id].root : _entries[id].dir;
     }
 
     function _entrySig(entry) {
@@ -413,10 +488,19 @@ Singleton {
         do {
             _reconcileAgain = false;
             for (let id of Object.keys(_loaded)) {
-                if (!_wanted(id) || _loaded[id].sig !== _entrySig(_entries[id])) _unload(id);
+                let forced = _forceReload[id] === true;
+                if (!_wanted(id) || _loaded[id].sig !== _entrySig(_entries[id]) || forced) {
+                    if (forced) {
+                        let marks = Object.assign({}, _justReloaded);
+                        marks[id] = true;
+                        _justReloaded = marks;
+                        delete _forceReload[id];
+                    }
+                    _unload(id);
+                }
             }
             for (let id of Object.keys(_entries)) {
-                if (_wanted(id) && !_loaded[id]) _load(id);
+                if (_wanted(id) && !_loaded[id] && !_pending[id]) _load(id);
             }
             for (let id of Object.keys(_loaded)) {
                 let rec = _loaded[id];
@@ -442,6 +526,36 @@ Singleton {
 
     function _load(id) {
         let entry = _entries[id];
+        if (!entry) return;
+        if (entry.source !== "link") {
+            _loadFrom(id, entry.dir);
+            return;
+        }
+        let n = _revNext[id] || 0;
+        _revNext[id] = n + 1;
+        let dest = Caching.pluginRunRoot + "/" + id + "/rev-" + n;
+        let sig = _entrySig(entry);
+        _pending[id] = true;
+        _run(["bash", "-c", 'rm -rf "$2" && mkdir -p "$(dirname "$2")" && cp -r "$1" "$2"', "_", entry.realDir, dest], (code, out, err) => {
+            delete _pending[id];
+            let current = _entries[id];
+            if (code !== 0) {
+                _problem(id, _msg("plugins.problem.copyFailed", "Could not prepare the plugin for live reload: {error}", { "error": err.trim() }));
+                _rebuildPlugins();
+                return;
+            }
+            if (!current || !_wanted(id) || _loaded[id] || _entrySig(current) !== sig) {
+                _reconcile();
+                return;
+            }
+            _loadFrom(id, dest);
+            _rebuildPlugins();
+            _run(["bash", "-c", 'for d in "$1"/rev-*; do [ "$d" = "$2" ] || rm -rf "$d"; done', "_", Caching.pluginRunRoot + "/" + id, dest], null);
+        });
+    }
+
+    function _loadFrom(id, rootPath) {
+        let entry = _entries[id];
         let settings = _entrySettings(id);
         if (!_ctxComponent) _ctxComponent = Qt.createComponent("PluginContext.qml");
         if (_ctxComponent.status !== Component.Ready) {
@@ -451,12 +565,12 @@ Singleton {
         let ctx = _ctxComponent.createObject(host, {
             "pluginId": id,
             "manifest": entry.manifest,
-            "rootPath": entry.dir,
+            "rootPath": rootPath,
             "revoked": _revoked(id),
             "settingsData": settings
         });
         if (!ctx) return;
-        let rec = { "ctx": ctx, "main": null, "bar": [], "widgets": [], "sig": _entrySig(entry), "settingsJson": JSON.stringify(settings) };
+        let rec = { "ctx": ctx, "root": rootPath, "main": null, "bar": [], "widgets": [], "popups": [], "menu": [], "providers": [], "tabs": [], "sig": _entrySig(entry), "settingsJson": JSON.stringify(settings) };
         _loaded[id] = rec;
         let cleared = Object.assign({}, _runtimeProblems);
         delete cleared[id];
@@ -477,8 +591,16 @@ Singleton {
         }
         _register(id);
         _syncWindows(id);
+        _createProviders(id);
         ctx.translationsChanged.connect(() => root._register(id));
+        _rebuildLists();
         _revision++;
+        if (_justReloaded[id]) {
+            ctx.log.info("Reloaded after file change");
+            let marks = Object.assign({}, _justReloaded);
+            delete marks[id];
+            _justReloaded = marks;
+        }
         if (rec.main) {
             try { rec.main.loaded(); } catch (e) { ctx.log.error("loaded handler failed: " + e); }
         }
@@ -493,8 +615,15 @@ Singleton {
         if (windowsHost) windowsHost.removePlugin(id);
         for (let key of rec.bar) BarModuleRegistry.unregisterModule(key);
         for (let key of rec.widgets) WidgetRegistry.unregisterType(key);
+        for (let key of rec.popups) WindowRegistry.unregisterLayout(key);
+        for (let key of rec.menu) BarModuleRegistry.unregisterMenuItem(key);
+        if (popupHost) popupHost.dropPluginPopups(id);
+        for (let provider of rec.providers) {
+            if (provider.obj) provider.obj.destroy();
+        }
         if (rec.main) rec.main.destroy();
         delete _loaded[id];
+        _rebuildLists();
         _revision++;
         let ctx = rec.ctx;
         Qt.callLater(() => Qt.callLater(() => {
@@ -509,7 +638,7 @@ Singleton {
         let entry = _entries[id];
         windowsHost.setPlugin(id, entry.contributes.windows.map(w => ({
             "windowId": w.id,
-            "url": Util.fileUrl(entry.dir + "/" + w.file),
+            "url": Util.fileUrl(rec.root + "/" + w.file),
             "perScreen": w.perScreen,
             "autostart": w.autostart
         })));
@@ -534,7 +663,7 @@ Singleton {
                     "name": ctx._resolve(v.name, vk),
                     "desc": "",
                     "icon": typeof v.icon === "string" ? v.icon : fallbackIcon,
-                    "face": Util.fileUrl(entry.dir + "/" + v.face)
+                    "face": Util.fileUrl(rec.root + "/" + v.face)
                 };
             }
             let defaultVariant = (bm.defaultVariant && variants[bm.defaultVariant]) ? bm.defaultVariant : (Object.keys(variants)[0] || "default");
@@ -542,7 +671,7 @@ Singleton {
                 "name": ctx._resolve(bm.name, bm.id),
                 "icon": typeof bm.icon === "string" ? bm.icon : fallbackIcon,
                 "defaultVariant": defaultVariant,
-                "face": bm.face !== "" ? Util.fileUrl(entry.dir + "/" + bm.face) : "",
+                "face": bm.face !== "" ? Util.fileUrl(rec.root + "/" + bm.face) : "",
                 "variants": variants,
                 "pluginId": id
             });
@@ -557,7 +686,7 @@ Singleton {
                 let v = wd.variants[vk];
                 index++;
                 variants[vk] = {
-                    "file": Util.fileUrl(entry.dir + "/" + v.file),
+                    "file": Util.fileUrl(rec.root + "/" + v.file),
                     "icon": typeof v.icon === "string" && v.icon !== "" ? v.icon : String(index),
                     "label": ctx._resolve(v.label, vk)
                 };
@@ -574,6 +703,133 @@ Singleton {
                 "pluginId": id
             });
             if (rec.widgets.indexOf(key) < 0) rec.widgets.push(key);
+        }
+
+        for (let pd of c.popups) {
+            let key = "p:" + id + "/" + pd.id;
+            let pos = pd.anchor === "center"
+                ? { "top": { "anchor": "center" }, "bottom": { "anchor": "center" }, "left": { "anchor": "center" }, "right": { "anchor": "center" } }
+                : {
+                    "top": { "anchor": "top-right", "mt": 52, "mr": 4 },
+                    "bottom": { "anchor": "bottom-right", "mb": 52, "mr": 4 },
+                    "left": { "anchor": "bottom-left", "ml": 52, "mb": 4 },
+                    "right": { "anchor": "bottom-right", "mr": 52, "mb": 4 }
+                };
+            WindowRegistry.registerLayout(key, { "w": pd.width, "h": pd.height, "comp": Util.fileUrl(rec.root + "/" + pd.file), "pos": pos });
+            if (rec.popups.indexOf(key) < 0) rec.popups.push(key);
+        }
+
+        let tabs = [];
+        for (let qa of c.quickActions) {
+            tabs.push({
+                "key": "p:" + id + "/" + qa.id,
+                "pluginId": id,
+                "id": qa.id,
+                "name": ctx._resolve(qa.name, qa.id),
+                "icon": typeof qa.icon === "string" ? qa.icon : fallbackIcon,
+                "url": Util.fileUrl(rec.root + "/" + qa.file)
+            });
+        }
+        rec.tabs = tabs;
+
+        for (let mi of c.menuItems) {
+            let key = "p:" + id + "/" + mi.id;
+            BarModuleRegistry.registerMenuItem(key, {
+                "name": ctx._resolve(mi.name, mi.id),
+                "icon": typeof mi.icon === "string" ? mi.icon : fallbackIcon,
+                "pluginId": id,
+                "pluginName": ctx.name,
+                "action": mi.action
+            });
+            if (rec.menu.indexOf(key) < 0) rec.menu.push(key);
+        }
+        _rebuildLists();
+    }
+
+    function _createProviders(id) {
+        let rec = _loaded[id];
+        let entry = _entries[id];
+        let ctx = rec.ctx;
+        let fallbackIcon = typeof entry.manifest.icon === "string" ? entry.manifest.icon : "󰏗";
+        for (let lp of entry.contributes.launcher) {
+            let comp = Qt.createComponent(Util.fileUrl(rec.root + "/" + lp.file));
+            let obj = comp.status === Component.Ready ? comp.createObject(host, { "plugin": ctx, "providerId": lp.id }) : null;
+            if (!obj) {
+                ctx.log.error("launcher provider " + lp.id + " failed to load: " + comp.errorString());
+                continue;
+            }
+            rec.providers.push({
+                "key": "p:" + id + "/" + lp.id,
+                "pluginId": id,
+                "id": lp.id,
+                "name": ctx._resolve(lp.name, lp.id),
+                "icon": typeof lp.icon === "string" ? lp.icon : fallbackIcon,
+                "prefix": lp.prefix,
+                "global": lp.global,
+                "obj": obj
+            });
+        }
+    }
+
+    function _rebuildLists() {
+        let providers = [];
+        let tabs = [];
+        for (let id of Object.keys(_loaded).sort()) {
+            providers = providers.concat(_loaded[id].providers);
+            tabs = tabs.concat(_loaded[id].tabs);
+        }
+        launcherProviders = providers;
+        quickActionTabs = tabs;
+        _hasLinked = Object.keys(_loaded).some(id => _entries[id] && _entries[id].source === "link");
+    }
+
+    function popupAction(pluginId, popupId, action) {
+        let rec = _loaded[pluginId];
+        if (!rec || !popupHost) return false;
+        if (["open", "close", "toggle"].indexOf(action) < 0) return false;
+        if (!_entries[pluginId].contributes.popups.some(p => p.id === popupId)) return false;
+        popupHost.handlePluginPopup(action, "p:" + pluginId + "/" + popupId);
+        return true;
+    }
+
+    function runMenuItem(key) {
+        let def = BarModuleRegistry.pluginMenuItems[key];
+        let ctx = def ? contextFor(def.pluginId) : null;
+        if (!ctx) return;
+        let action = def.action;
+        try {
+            if (action.ipc !== undefined) {
+                let ex = ipcExcluded();
+                let handler = ctx.ipcObjects.find(o => typeof o[action.ipc] === "function" && !ex[action.ipc]);
+                if (handler) handler[action.ipc].apply(handler, Util.toArray(action.args));
+                else ctx.log.warn("menu item ipc method not found: " + action.ipc);
+            } else if (action.window !== undefined) {
+                ctx.windows.toggle(action.window);
+            } else if (action.popup !== undefined) {
+                ctx.popups.toggle(action.popup);
+            }
+        } catch (e) {
+            ctx.log.error("menu item failed: " + e);
+        }
+    }
+
+    function _run(argv, cb) {
+        let proc = runComp.createObject(host, { "command": argv, "callback": cb });
+        proc.running = true;
+    }
+
+    function _pollLinked() {
+        for (let id of Object.keys(_loaded)) {
+            let entry = _entries[id];
+            if (!entry || entry.source !== "link" || _polling[id]) continue;
+            _polling[id] = true;
+            _run(["bash", "-c", 'mkdir -p "$(dirname "$2")"; if [ -f "$2" ]; then find -L "$1" -type f -not -path "*/.git/*" -newer "$2" -print -quit; fi; touch "$2"', "_", entry.realDir, Caching.pluginRunRoot + "/" + id + "/.stamp"], (code, out, err) => {
+                delete _polling[id];
+                if (code === 0 && out.trim() !== "" && _loaded[id]) {
+                    _forceReload[id] = true;
+                    discover();
+                }
+            });
         }
     }
 
@@ -639,6 +895,7 @@ Singleton {
         let args = [Caching.coreBinary, "plugins", sub].concat(extra || []);
         args = args.concat(["--plugins-dir", Caching.pluginsDir, "--lock", Caching.pluginsLock, "--staging-dir", Caching.pluginsStaging, "--data-dir", Caching.pluginDataRoot, "--cache-dir", Caching.pluginCacheRoot]);
         if (_version !== "") args = args.concat(["--serpantinum-version", _version]);
+        if (_nixLockExists) args = args.concat(["--extra-lock", Caching.pluginsNixLock]);
         return args;
     }
 
@@ -817,6 +1074,63 @@ Singleton {
     Item {
         id: host
         visible: false
+    }
+
+    Component {
+        id: runComp
+        Process {
+            id: proc
+            property var callback: null
+            property int code: -1
+            property bool exited: false
+            property int streamsDone: 0
+
+            function tryDone() {
+                if (!exited || streamsDone < 2) return;
+                if (callback) callback(code, outCollector.text, errCollector.text);
+                destroy();
+            }
+
+            stdout: StdioCollector {
+                id: outCollector
+                onStreamFinished: {
+                    proc.streamsDone++;
+                    proc.tryDone();
+                }
+            }
+            stderr: StdioCollector {
+                id: errCollector
+                onStreamFinished: {
+                    proc.streamsDone++;
+                    proc.tryDone();
+                }
+            }
+            onExited: (exitCode) => {
+                proc.code = exitCode;
+                proc.exited = true;
+                proc.tryDone();
+            }
+        }
+    }
+
+    Timer {
+        interval: 1500
+        repeat: true
+        running: root._hasLinked
+        onTriggered: root._pollLinked()
+    }
+
+    FileView {
+        id: nixLockFile
+        path: Caching.pluginsNixLock
+        watchChanges: true
+        printErrors: false
+        onFileChanged: reload()
+        onLoaded: {
+            root._nixLockExists = true;
+            root.discover();
+        }
+        onLoadFailed: root._nixLockExists = false
     }
 
     Process {

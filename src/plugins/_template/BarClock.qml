@@ -11,6 +11,7 @@ BarFace {
     tooltip: plugin.t("bar_tooltip", "Toggle the panel")
 
     onClicked: root.toggleWindow("panel")
+    onRightClicked: plugin.popups.toggle("stats")
 
     Timer {
         interval: 1000

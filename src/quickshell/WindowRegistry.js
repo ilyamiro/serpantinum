@@ -1,5 +1,15 @@
 .pragma library
 
+var pluginLayouts = {};
+
+function registerLayout(name, def) {
+    pluginLayouts[name] = def;
+}
+
+function unregisterLayout(name) {
+    delete pluginLayouts[name];
+}
+
 function getScale(mw, mh, userScale) {
     return (userScale !== undefined && userScale !== null) ? userScale : 1.0;
 }
@@ -142,6 +152,7 @@ function getLayout(name, mx, my, mw, mh, userScale, barPosition) {
         }
     };
 
+    if (!base[name] && pluginLayouts[name]) base[name] = pluginLayouts[name];
     if (!base[name]) return null;
     let t = base[name];
     let p = t.pos[barPosition] || t.pos["top"];

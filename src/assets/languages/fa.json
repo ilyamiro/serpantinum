@@ -1309,7 +1309,19 @@
         "add_desc": "مسیر یک فایل JSON، یا یک مخزن GitHub که registry.json در ریشه آن باشد",
         "add_button": "افزودن",
         "add_placeholder": "owner/repo"
-      }
+      },
+      "contributions": "ارائه می‌دهد",
+      "contrib": {
+        "barModules": "ماژول‌های نوار",
+        "widgets": "ویجت‌ها",
+        "windows": "پنجره‌ها",
+        "popups": "پنجره‌های بازشو",
+        "launcher": "ارائه‌دهندگان راه‌انداز",
+        "quickActions": "اقدام‌های سریع",
+        "menuItems": "موارد منو",
+        "ipc": "متدهای IPC"
+      },
+      "managed_nix": "مدیریت‌شده توسط Nix"
     }
   },
   "sysnotif": {
@@ -2064,7 +2076,8 @@
         "new": "ساخت افزونه از روی الگو",
         "logs": "نمایش گزارش یک افزونه",
         "search": "جستجو در فهرست افزونه‌ها",
-        "registry": "نمایش، افزودن یا حذف منابع فهرست"
+        "registry": "نمایش، افزودن یا حذف منابع فهرست",
+        "popup": "باز کردن، بستن یا تغییر وضعیت پنجره بازشوی افزونه"
       },
       "core_missing": "serpantinum-core پیدا نشد.",
       "none": "هیچ افزونه‌ای نصب نشده است.",
@@ -2120,7 +2133,8 @@
       "registry_added": "فهرست {SOURCE} افزوده شد.",
       "registry_removed": "فهرست {SOURCE} حذف شد.",
       "registry_exists": "فهرست {SOURCE} قبلاً افزوده شده است.",
-      "registry_missing": "فهرست {SOURCE} در لیست نیست."
+      "registry_missing": "فهرست {SOURCE} در لیست نیست.",
+      "label_contributes": "ارائه می‌دهد:"
     }
   },
   "daemon": {
@@ -2503,7 +2517,8 @@
       "manifestInvalid": "مانیفست معتبر نیست",
       "manifestMissing": "مانیفست وجود ندارد",
       "newerApi": "به نسخه جدیدتر Serpantinum نیاز دارد",
-      "unknownContribution": "مشارکت پشتیبانی‌نشده: {name}"
+      "unknownContribution": "مشارکت پشتیبانی‌نشده: {name}",
+      "copyFailed": "آماده‌سازی افزونه برای بارگذاری مجدد زنده ممکن نبود: {error}"
     }
   }
 }

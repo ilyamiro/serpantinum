@@ -1309,7 +1309,19 @@
         "add_desc": "Un chemin vers un fichier JSON, ou un dépôt GitHub avec un registry.json à sa racine",
         "add_button": "Ajouter",
         "add_placeholder": "owner/repo"
-      }
+      },
+      "contributions": "Apporte",
+      "contrib": {
+        "barModules": "Modules de barre",
+        "widgets": "Widgets",
+        "windows": "Fenêtres",
+        "popups": "Popups",
+        "launcher": "Fournisseurs du lanceur",
+        "quickActions": "Actions rapides",
+        "menuItems": "Éléments de menu",
+        "ipc": "Méthodes IPC"
+      },
+      "managed_nix": "Géré par Nix"
     }
   },
   "sysnotif": {
@@ -2064,7 +2076,8 @@
         "new": "Créer un plugin à partir du modèle",
         "logs": "Afficher le journal d'un plugin",
         "search": "Rechercher dans le registre des plugins",
-        "registry": "Lister, ajouter ou supprimer des sources de registre"
+        "registry": "Lister, ajouter ou supprimer des sources de registre",
+        "popup": "Ouvrir, fermer ou basculer une popup de plugin"
       },
       "core_missing": "serpantinum-core est introuvable.",
       "none": "Aucun plugin installé.",
@@ -2120,7 +2133,8 @@
       "registry_added": "Registre {SOURCE} ajouté.",
       "registry_removed": "Registre {SOURCE} supprimé.",
       "registry_exists": "Le registre {SOURCE} est déjà ajouté.",
-      "registry_missing": "Le registre {SOURCE} n'est pas dans la liste."
+      "registry_missing": "Le registre {SOURCE} n'est pas dans la liste.",
+      "label_contributes": "Apporte :"
     }
   },
   "daemon": {
@@ -2503,7 +2517,8 @@
       "manifestInvalid": "Le manifeste n'est pas valide",
       "manifestMissing": "Le manifeste est introuvable",
       "newerApi": "Nécessite une version plus récente de Serpantinum",
-      "unknownContribution": "Contribution non prise en charge : {name}"
+      "unknownContribution": "Contribution non prise en charge : {name}",
+      "copyFailed": "Impossible de préparer le plugin pour le rechargement à chaud : {error}"
     }
   }
 }

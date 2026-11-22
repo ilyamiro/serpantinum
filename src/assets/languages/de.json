@@ -1310,7 +1310,19 @@
         "add_desc": "Ein Pfad zu einer JSON-Datei oder ein GitHub-Repository mit einer registry.json im Hauptverzeichnis",
         "add_button": "Hinzufügen",
         "add_placeholder": "owner/repo"
-      }
+      },
+      "contributions": "Stellt bereit",
+      "contrib": {
+        "barModules": "Leistenmodule",
+        "widgets": "Widgets",
+        "windows": "Fenster",
+        "popups": "Popups",
+        "launcher": "Launcher-Anbieter",
+        "quickActions": "Schnellaktionen",
+        "menuItems": "Menüeinträge",
+        "ipc": "IPC-Methoden"
+      },
+      "managed_nix": "Von Nix verwaltet"
     }
   },
   "sysnotif": {
@@ -2065,7 +2077,8 @@
         "new": "Ein Plugin aus der Vorlage erstellen",
         "logs": "Das Protokoll eines Plugins anzeigen",
         "search": "Das Plugin-Verzeichnis durchsuchen",
-        "registry": "Verzeichnisquellen auflisten, hinzufügen oder entfernen"
+        "registry": "Verzeichnisquellen auflisten, hinzufügen oder entfernen",
+        "popup": "Ein Plugin-Popup öffnen, schließen oder umschalten"
       },
       "core_missing": "serpantinum-core wurde nicht gefunden.",
       "none": "Keine Plugins installiert.",
@@ -2121,7 +2134,8 @@
       "registry_added": "Verzeichnis {SOURCE} hinzugefügt.",
       "registry_removed": "Verzeichnis {SOURCE} entfernt.",
       "registry_exists": "Verzeichnis {SOURCE} wurde bereits hinzugefügt.",
-      "registry_missing": "Verzeichnis {SOURCE} steht nicht in der Liste."
+      "registry_missing": "Verzeichnis {SOURCE} steht nicht in der Liste.",
+      "label_contributes": "Stellt bereit:"
     }
   },
   "daemon": {
@@ -2504,7 +2518,8 @@
       "manifestInvalid": "Manifest ist ungültig",
       "manifestMissing": "Manifest fehlt",
       "newerApi": "Erfordert ein neueres Serpantinum",
-      "unknownContribution": "Nicht unterstützter Beitrag: {name}"
+      "unknownContribution": "Nicht unterstützter Beitrag: {name}",
+      "copyFailed": "Das Plugin konnte nicht für das Live-Neuladen vorbereitet werden: {error}"
     }
   }
 }

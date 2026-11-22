@@ -1309,7 +1309,19 @@
         "add_desc": "Um caminho para um arquivo JSON, ou um repositório do GitHub com um registry.json na raiz",
         "add_button": "Adicionar",
         "add_placeholder": "owner/repo"
-      }
+      },
+      "contributions": "Fornece",
+      "contrib": {
+        "barModules": "Módulos da barra",
+        "widgets": "Widgets",
+        "windows": "Janelas",
+        "popups": "Popups",
+        "launcher": "Provedores do lançador",
+        "quickActions": "Ações rápidas",
+        "menuItems": "Itens de menu",
+        "ipc": "Métodos IPC"
+      },
+      "managed_nix": "Gerenciado pelo Nix"
     }
   },
   "sysnotif": {
@@ -2064,7 +2076,8 @@
         "new": "Cria um plugin a partir do modelo",
         "logs": "Mostra o registro de um plugin",
         "search": "Pesquisar no registro de plugins",
-        "registry": "Listar, adicionar ou remover fontes do registro"
+        "registry": "Listar, adicionar ou remover fontes do registro",
+        "popup": "Abre, fecha ou alterna um popup de plugin"
       },
       "core_missing": "serpantinum-core não foi encontrado.",
       "none": "Nenhum plugin instalado.",
@@ -2120,7 +2133,8 @@
       "registry_added": "Registro {SOURCE} adicionado.",
       "registry_removed": "Registro {SOURCE} removido.",
       "registry_exists": "O registro {SOURCE} já foi adicionado.",
-      "registry_missing": "O registro {SOURCE} não está na lista."
+      "registry_missing": "O registro {SOURCE} não está na lista.",
+      "label_contributes": "Fornece:"
     }
   },
   "daemon": {
@@ -2503,7 +2517,8 @@
       "manifestInvalid": "O manifesto não é válido",
       "manifestMissing": "O manifesto está ausente",
       "newerApi": "Requer uma versão mais recente do Serpantinum",
-      "unknownContribution": "Contribuição não suportada: {name}"
+      "unknownContribution": "Contribuição não suportada: {name}",
+      "copyFailed": "Não foi possível preparar o plugin para o recarregamento ao vivo: {error}"
     }
   }
 }

@@ -375,7 +375,32 @@ QtObject {
 
     readonly property var menuItemIds: ["settings", "launcher", "nightlight", "caffeine", "shuffle"]
 
+    property var pluginMenuItems: ({})
+
+    function registerMenuItem(key, def) {
+        if (!key || !def) return;
+        let updated = Object.assign({}, pluginMenuItems);
+        updated[key] = def;
+        pluginMenuItems = updated;
+    }
+
+    function unregisterMenuItem(key) {
+        if (!pluginMenuItems[key]) return;
+        let updated = Object.assign({}, pluginMenuItems);
+        delete updated[key];
+        pluginMenuItems = updated;
+    }
+
+    function pluginMenuItemList() {
+        return Object.keys(pluginMenuItems).map(key => ({
+            id: key,
+            icon: pluginMenuItems[key].icon,
+            label: pluginMenuItems[key].name + " (" + pluginMenuItems[key].pluginName + ")"
+        }));
+    }
+
     function menuItemIcon(id) {
+        if (pluginMenuItems[id]) return pluginMenuItems[id].icon;
         if (id === "settings") return "󰒓";
         if (id === "launcher") return "󰍉";
         if (id === "nightlight") return "󰖔";
@@ -387,7 +412,7 @@ QtObject {
     function menuItemsFromSettings(bs) {
         let res = [];
         if (bs && Array.isArray(bs.menuItems)) {
-            res = bs.menuItems.filter((id, i, arr) => menuItemIds.indexOf(id) !== -1 && arr.indexOf(id) === i);
+            res = bs.menuItems.filter((id, i, arr) => (menuItemIds.indexOf(id) !== -1 || pluginMenuItems[id] !== undefined) && arr.indexOf(id) === i);
         } else {
             if (!bs || bs.menuShowSettings !== false) res.push("settings");
             if (!bs || bs.menuShowLauncher !== false) res.push("launcher");

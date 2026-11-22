@@ -1309,7 +1309,19 @@
         "add_desc": "A path to a JSON file, or a GitHub repository with a registry.json at its root",
         "add_button": "Add",
         "add_placeholder": "owner/repo"
-      }
+      },
+      "contributions": "Contributes",
+      "contrib": {
+        "barModules": "Bar modules",
+        "widgets": "Widgets",
+        "windows": "Windows",
+        "popups": "Popups",
+        "launcher": "Launcher providers",
+        "quickActions": "Quick actions",
+        "menuItems": "Menu items",
+        "ipc": "IPC methods"
+      },
+      "managed_nix": "Managed by Nix"
     }
   },
   "sysnotif": {
@@ -2064,7 +2076,8 @@
         "new": "Create a plugin from the template",
         "logs": "Show the log of a plugin",
         "search": "Search the plugin registry",
-        "registry": "List, add or remove registry sources"
+        "registry": "List, add or remove registry sources",
+        "popup": "Open, close or toggle a plugin popup"
       },
       "core_missing": "serpantinum-core was not found.",
       "none": "No plugins installed.",
@@ -2120,7 +2133,8 @@
       "registry_added": "Added registry {SOURCE}.",
       "registry_removed": "Removed registry {SOURCE}.",
       "registry_exists": "Registry {SOURCE} is already added.",
-      "registry_missing": "Registry {SOURCE} is not in the list."
+      "registry_missing": "Registry {SOURCE} is not in the list.",
+      "label_contributes": "Contributes:"
     }
   },
   "daemon": {
@@ -2503,7 +2517,8 @@
       "manifestInvalid": "Manifest is not valid",
       "manifestMissing": "Manifest is missing",
       "newerApi": "Requires a newer Serpantinum",
-      "unknownContribution": "Unsupported contribution: {name}"
+      "unknownContribution": "Unsupported contribution: {name}",
+      "copyFailed": "Could not prepare the plugin for live reload: {error}"
     }
   }
 }

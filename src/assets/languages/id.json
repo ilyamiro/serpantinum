@@ -1309,7 +1309,19 @@
         "add_desc": "Path ke berkas JSON, atau repositori GitHub dengan registry.json di root-nya",
         "add_button": "Tambah",
         "add_placeholder": "owner/repo"
-      }
+      },
+      "contributions": "Menyediakan",
+      "contrib": {
+        "barModules": "Modul bar",
+        "widgets": "Widget",
+        "windows": "Jendela",
+        "popups": "Popup",
+        "launcher": "Penyedia peluncur",
+        "quickActions": "Aksi cepat",
+        "menuItems": "Item menu",
+        "ipc": "Metode IPC"
+      },
+      "managed_nix": "Dikelola oleh Nix"
     }
   },
   "sysnotif": {
@@ -2064,7 +2076,8 @@
         "new": "Buat plugin dari templat",
         "logs": "Tampilkan log plugin",
         "search": "Cari di registri plugin",
-        "registry": "Tampilkan, tambah, atau hapus sumber registri"
+        "registry": "Tampilkan, tambah, atau hapus sumber registri",
+        "popup": "Buka, tutup, atau alihkan popup plugin"
       },
       "core_missing": "serpantinum-core tidak ditemukan.",
       "none": "Tidak ada plugin terpasang.",
@@ -2120,7 +2133,8 @@
       "registry_added": "Registri {SOURCE} ditambahkan.",
       "registry_removed": "Registri {SOURCE} dihapus.",
       "registry_exists": "Registri {SOURCE} sudah ditambahkan.",
-      "registry_missing": "Registri {SOURCE} tidak ada dalam daftar."
+      "registry_missing": "Registri {SOURCE} tidak ada dalam daftar.",
+      "label_contributes": "Menyediakan:"
     }
   },
   "daemon": {
@@ -2503,7 +2517,8 @@
       "manifestInvalid": "Manifes tidak valid",
       "manifestMissing": "Manifes tidak ada",
       "newerApi": "Memerlukan Serpantinum yang lebih baru",
-      "unknownContribution": "Kontribusi tidak didukung: {name}"
+      "unknownContribution": "Kontribusi tidak didukung: {name}",
+      "copyFailed": "Plugin tidak dapat disiapkan untuk pemuatan ulang langsung: {error}"
     }
   }
 }

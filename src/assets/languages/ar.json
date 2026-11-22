@@ -126,7 +126,8 @@
         "new": "إنشاء إضافة من القالب",
         "logs": "عرض سجل إضافة",
         "search": "البحث في سجل الإضافات",
-        "registry": "عرض مصادر السجل أو إضافتها أو إزالتها"
+        "registry": "عرض مصادر السجل أو إضافتها أو إزالتها",
+        "popup": "فتح نافذة إضافة منبثقة أو إغلاقها أو تبديلها"
       },
       "core_missing": "لم يتم العثور على serpantinum-core.",
       "none": "لا توجد إضافات مثبّتة.",
@@ -182,7 +183,8 @@
       "registry_added": "تمت إضافة السجل {SOURCE}.",
       "registry_removed": "تمت إزالة السجل {SOURCE}.",
       "registry_exists": "السجل {SOURCE} مضاف بالفعل.",
-      "registry_missing": "السجل {SOURCE} غير موجود في القائمة."
+      "registry_missing": "السجل {SOURCE} غير موجود في القائمة.",
+      "label_contributes": "يوفّر:"
     }
   },
   "clipboard": {
@@ -1536,7 +1538,19 @@
         "add_desc": "مسار ملف JSON، أو مستودع GitHub يحتوي registry.json في جذره",
         "add_button": "إضافة",
         "add_placeholder": "owner/repo"
-      }
+      },
+      "contributions": "يوفّر",
+      "contrib": {
+        "barModules": "وحدات الشريط",
+        "widgets": "الأدوات",
+        "windows": "النوافذ",
+        "popups": "النوافذ المنبثقة",
+        "launcher": "موفّرو المشغّل",
+        "quickActions": "الإجراءات السريعة",
+        "menuItems": "عناصر القائمة",
+        "ipc": "طرق IPC"
+      },
+      "managed_nix": "تُدار بواسطة Nix"
     }
   },
   "installer": {
@@ -2504,7 +2518,8 @@
       "manifestInvalid": "الملف التعريفي غير صالح",
       "manifestMissing": "الملف التعريفي مفقود",
       "newerApi": "يتطلب إصدارًا أحدث من Serpantinum",
-      "unknownContribution": "مساهمة غير مدعومة: {name}"
+      "unknownContribution": "مساهمة غير مدعومة: {name}",
+      "copyFailed": "تعذّر تجهيز الإضافة لإعادة التحميل المباشر: {error}"
     }
   }
 }

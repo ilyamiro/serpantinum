@@ -1309,7 +1309,19 @@
         "add_desc": "Bir JSON dosyasının yolu veya kök dizininde registry.json bulunan bir GitHub deposu",
         "add_button": "Ekle",
         "add_placeholder": "owner/repo"
-      }
+      },
+      "contributions": "Sağladıkları",
+      "contrib": {
+        "barModules": "Çubuk modülleri",
+        "widgets": "Widget'lar",
+        "windows": "Pencereler",
+        "popups": "Açılır pencereler",
+        "launcher": "Başlatıcı sağlayıcıları",
+        "quickActions": "Hızlı eylemler",
+        "menuItems": "Menü öğeleri",
+        "ipc": "IPC yöntemleri"
+      },
+      "managed_nix": "Nix tarafından yönetiliyor"
     }
   },
   "sysnotif": {
@@ -2064,7 +2076,8 @@
         "new": "Şablondan eklenti oluştur",
         "logs": "Bir eklentinin günlüğünü göster",
         "search": "Eklenti kayıt defterinde ara",
-        "registry": "Kayıt defteri kaynaklarını listele, ekle veya kaldır"
+        "registry": "Kayıt defteri kaynaklarını listele, ekle veya kaldır",
+        "popup": "Bir eklenti açılır penceresini aç, kapat veya değiştir"
       },
       "core_missing": "serpantinum-core bulunamadı.",
       "none": "Yüklü eklenti yok.",
@@ -2120,7 +2133,8 @@
       "registry_added": "{SOURCE} kayıt defteri eklendi.",
       "registry_removed": "{SOURCE} kayıt defteri kaldırıldı.",
       "registry_exists": "{SOURCE} kayıt defteri zaten eklenmiş.",
-      "registry_missing": "{SOURCE} kayıt defteri listede yok."
+      "registry_missing": "{SOURCE} kayıt defteri listede yok.",
+      "label_contributes": "Sağladıkları:"
     }
   },
   "daemon": {
@@ -2503,7 +2517,8 @@
       "manifestInvalid": "Manifest geçerli değil",
       "manifestMissing": "Manifest eksik",
       "newerApi": "Daha yeni bir Serpantinum gerektirir",
-      "unknownContribution": "Desteklenmeyen katkı: {name}"
+      "unknownContribution": "Desteklenmeyen katkı: {name}",
+      "copyFailed": "Eklenti canlı yeniden yükleme için hazırlanamadı: {error}"
     }
   }
 }

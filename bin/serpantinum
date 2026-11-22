@@ -217,6 +217,7 @@ show_plugin_help() {
     echo "  permissions <id> [grant|revoke <perm>] $(t "cli.plugin.help.permissions")"
     echo "  ipc <id> [<method> [args...]]          $(t "cli.plugin.help.ipc")"
     echo "  window <id> <window> <action>          $(t "cli.plugin.help.window")"
+    echo "  popup <id> <popup> <action>            $(t "cli.plugin.help.popup")"
     echo "  link <dir>                             $(t "cli.plugin.help.link")"
     echo "  unlink <id>                            $(t "cli.plugin.help.unlink")"
     echo "  validate <dir>                         $(t "cli.plugin.help.validate")"
@@ -696,6 +697,9 @@ cli_core_plugins() {
     local data="${XDG_DATA_HOME:-$HOME/.local/share}"
     local cache="${XDG_CACHE_HOME:-$HOME/.cache}"
     local state="${XDG_STATE_HOME:-$HOME/.local/state}"
+    local nix_lock="${SERPANTINUM_PLUGINS_NIX_LOCK:-${XDG_CONFIG_HOME:-$HOME/.config}/serpantinum/plugins.nix.json}"
+    local -a extra=()
+    [ -f "$nix_lock" ] && extra=(--extra-lock "$nix_lock")
     if ! command -v "$core" >/dev/null 2>&1; then
         echo "$(t "cli.plugin.core_missing")" >&2
         return 1
@@ -706,7 +710,8 @@ cli_core_plugins() {
         --staging-dir "$(cli_plugin_staging)" \
         --data-dir "${SERPANTINUM_PLUGIN_DATA:-$data/serpantinum/plugin-data}" \
         --cache-dir "${SERPANTINUM_PLUGIN_CACHE:-$cache/serpantinum/plugins}" \
-        --serpantinum-version "$(get_installed_version)"
+        --serpantinum-version "$(get_installed_version)" \
+        "${extra[@]}"
 }
 
 cli_plugin_entries() {
@@ -831,6 +836,16 @@ cli_plugin_info() {
     value="$(jq -r '.commit // empty | .[0:7]' <<< "$entry")"
     [ -n "$value" ] && printf '%s: %s\n' "$(t "cli.plugin.label_commit")" "$value"
     printf '%s: %s\n' "$(t "cli.plugin.label_dir")" "$dir"
+    local kind
+    local -a contributions=()
+    for kind in barModules widgets windows popups launcher quickActions menuItems; do
+        value="$(jq -r --arg k "$kind" '(.manifest.contributes[$k] // []) | map(.id) | join(", ")' <<< "$entry")"
+        [ -n "$value" ] && contributions+=("  $(t "guide.plugins.contrib.$kind"): $value")
+    done
+    if [ ${#contributions[@]} -gt 0 ]; then
+        echo "$(t "cli.plugin.label_contributes")"
+        printf '%s\n' "${contributions[@]}"
+    fi
     if [ "$(jq -r '(.manifest.permissions // []) | length' <<< "$entry")" -gt 0 ]; then
         echo "$(t "cli.plugin.label_permissions")"
         cli_plugin_perm_lines "$entry"
@@ -1030,6 +1045,16 @@ cli_plugin_window() {
     cli_ipc plugins window "$id" "$win" "$action"
 }
 
+cli_plugin_popup() {
+    local id="$1" name="$2" action="$3"
+    case "$action" in
+        open|close|toggle) ;;
+        *) cli_usage "plugin popup <id> <popup> <open|close|toggle>" ;;
+    esac
+    [ -n "$id" ] && [ -n "$name" ] || cli_usage "plugin popup <id> <popup> <open|close|toggle>"
+    cli_ipc plugins popup "$id" "$name" "$action"
+}
+
 cli_plugin_link() {
     local dir="$1" result id
     [ -n "$dir" ] || cli_usage "plugin link <dir>"
@@ -1194,6 +1219,7 @@ cli_plugin() {
         permissions) cli_plugin_permissions "$@" ;;
         ipc) cli_plugin_ipc "$@" ;;
         window) cli_plugin_window "$@" ;;
+        popup) cli_plugin_popup "$@" ;;
         link) cli_plugin_link "$@" ;;
         unlink) cli_plugin_unlink "$@" ;;
         validate) cli_plugin_validate "$@" ;;

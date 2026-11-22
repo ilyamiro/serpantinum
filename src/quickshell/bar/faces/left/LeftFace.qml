@@ -231,6 +231,7 @@ Item {
                     else if (itemId === "nightlight") root.toggleNightLight();
                     else if (itemId === "caffeine") root.setCaffeine(!root.caffeineActive);
                     else if (itemId === "shuffle") root.shuffleWallpaper(menuItem);
+                    else if (itemId.indexOf("p:") === 0) PluginManager.runMenuItem(itemId);
                 }
             }
         }

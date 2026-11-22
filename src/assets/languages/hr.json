@@ -1309,7 +1309,19 @@
         "add_desc": "Putanja do JSON datoteke ili GitHub repozitorij s registry.json u korijenu",
         "add_button": "Dodaj",
         "add_placeholder": "owner/repo"
-      }
+      },
+      "contributions": "Pruža",
+      "contrib": {
+        "barModules": "Moduli trake",
+        "widgets": "Widgeti",
+        "windows": "Prozori",
+        "popups": "Skočni prozori",
+        "launcher": "Pružatelji pokretača",
+        "quickActions": "Brze radnje",
+        "menuItems": "Stavke izbornika",
+        "ipc": "IPC metode"
+      },
+      "managed_nix": "Upravlja Nix"
     }
   },
   "sysnotif": {
@@ -2064,7 +2076,8 @@
         "new": "Izradi dodatak iz predloška",
         "logs": "Prikaži dnevnik dodatka",
         "search": "Pretraži registar dodataka",
-        "registry": "Prikaži, dodaj ili ukloni izvore registra"
+        "registry": "Prikaži, dodaj ili ukloni izvore registra",
+        "popup": "Otvori, zatvori ili prebaci skočni prozor dodatka"
       },
       "core_missing": "serpantinum-core nije pronađen.",
       "none": "Nema instaliranih dodataka.",
@@ -2120,7 +2133,8 @@
       "registry_added": "Registar {SOURCE} je dodan.",
       "registry_removed": "Registar {SOURCE} je uklonjen.",
       "registry_exists": "Registar {SOURCE} već je dodan.",
-      "registry_missing": "Registar {SOURCE} nije na popisu."
+      "registry_missing": "Registar {SOURCE} nije na popisu.",
+      "label_contributes": "Pruža:"
     }
   },
   "daemon": {
@@ -2503,7 +2517,8 @@
       "manifestInvalid": "Manifest nije ispravan",
       "manifestMissing": "Manifest nedostaje",
       "newerApi": "Potrebna je novija verzija Serpantinuma",
-      "unknownContribution": "Nepodržan prilog: {name}"
+      "unknownContribution": "Nepodržan prilog: {name}",
+      "copyFailed": "Nije moguće pripremiti dodatak za ponovno učitavanje uživo: {error}"
     }
   }
 }

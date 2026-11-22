@@ -1309,7 +1309,19 @@
         "add_desc": "Đường dẫn tới tệp JSON, hoặc kho GitHub có registry.json ở thư mục gốc",
         "add_button": "Thêm",
         "add_placeholder": "owner/repo"
-      }
+      },
+      "contributions": "Cung cấp",
+      "contrib": {
+        "barModules": "Mô-đun thanh",
+        "widgets": "Widget",
+        "windows": "Cửa sổ",
+        "popups": "Cửa sổ bật lên",
+        "launcher": "Nhà cung cấp trình khởi chạy",
+        "quickActions": "Thao tác nhanh",
+        "menuItems": "Mục menu",
+        "ipc": "Phương thức IPC"
+      },
+      "managed_nix": "Do Nix quản lý"
     }
   },
   "sysnotif": {
@@ -2064,7 +2076,8 @@
         "new": "Tạo plugin từ mẫu",
         "logs": "Hiển thị nhật ký của plugin",
         "search": "Tìm trong sổ đăng ký plugin",
-        "registry": "Liệt kê, thêm hoặc xóa nguồn sổ đăng ký"
+        "registry": "Liệt kê, thêm hoặc xóa nguồn sổ đăng ký",
+        "popup": "Mở, đóng hoặc chuyển đổi cửa sổ bật lên của plugin"
       },
       "core_missing": "Không tìm thấy serpantinum-core.",
       "none": "Chưa cài plugin nào.",
@@ -2120,7 +2133,8 @@
       "registry_added": "Đã thêm sổ đăng ký {SOURCE}.",
       "registry_removed": "Đã xóa sổ đăng ký {SOURCE}.",
       "registry_exists": "Sổ đăng ký {SOURCE} đã được thêm.",
-      "registry_missing": "Sổ đăng ký {SOURCE} không có trong danh sách."
+      "registry_missing": "Sổ đăng ký {SOURCE} không có trong danh sách.",
+      "label_contributes": "Cung cấp:"
     }
   },
   "daemon": {
@@ -2503,7 +2517,8 @@
       "manifestInvalid": "Manifest không hợp lệ",
       "manifestMissing": "Thiếu manifest",
       "newerApi": "Cần Serpantinum phiên bản mới hơn",
-      "unknownContribution": "Đóng góp không được hỗ trợ: {name}"
+      "unknownContribution": "Đóng góp không được hỗ trợ: {name}",
+      "copyFailed": "Không thể chuẩn bị plugin để tải lại trực tiếp: {error}"
     }
   }
 }

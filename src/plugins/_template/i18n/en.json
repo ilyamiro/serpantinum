@@ -12,5 +12,16 @@
   "panel_count": "Seconds since load",
   "close": "Close",
   "show_seconds": "Show seconds",
-  "status": "Count"
+  "status": "Count",
+  "popup_title": "Template stats",
+  "launcher_name": "Template items",
+  "item_one": "Template item one",
+  "item_two": "Template item two",
+  "item_three": "Template item three",
+  "item_subtitle": "Sends a notification",
+  "item_notified": "Picked from the launcher",
+  "qa_name": "Template counter",
+  "counter_add": "Add ten",
+  "counter_reset": "Reset",
+  "menu_name": "Template panel"
 }

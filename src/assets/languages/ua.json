@@ -1310,7 +1310,19 @@
         "add_desc": "Шлях до файлу JSON або репозиторій GitHub з файлом registry.json у корені",
         "add_button": "Додати",
         "add_placeholder": "owner/repo"
-      }
+      },
+      "contributions": "Додає",
+      "contrib": {
+        "barModules": "Модулі панелі",
+        "widgets": "Віджети",
+        "windows": "Вікна",
+        "popups": "Спливні вікна",
+        "launcher": "Постачальники лаунчера",
+        "quickActions": "Швидкі дії",
+        "menuItems": "Пункти меню",
+        "ipc": "Методи IPC"
+      },
+      "managed_nix": "Керується через Nix"
     }
   },
   "sysnotif": {
@@ -2065,7 +2077,8 @@
         "new": "Створити плагін із шаблону",
         "logs": "Показати журнал плагіна",
         "search": "Пошук у реєстрі плагінів",
-        "registry": "Показати, додати або видалити джерела реєстру"
+        "registry": "Показати, додати або видалити джерела реєстру",
+        "popup": "Відкрити, закрити або перемкнути спливне вікно плагіна"
       },
       "core_missing": "serpantinum-core не знайдено.",
       "none": "Плагінів не встановлено.",
@@ -2121,7 +2134,8 @@
       "registry_added": "Реєстр {SOURCE} додано.",
       "registry_removed": "Реєстр {SOURCE} видалено.",
       "registry_exists": "Реєстр {SOURCE} уже додано.",
-      "registry_missing": "Реєстру {SOURCE} немає в списку."
+      "registry_missing": "Реєстру {SOURCE} немає в списку.",
+      "label_contributes": "Додає:"
     }
   },
   "daemon": {
@@ -2504,7 +2518,8 @@
       "manifestInvalid": "Маніфест недійсний",
       "manifestMissing": "Маніфест відсутній",
       "newerApi": "Потрібна новіша версія Serpantinum",
-      "unknownContribution": "Непідтримуваний елемент: {name}"
+      "unknownContribution": "Непідтримуваний елемент: {name}",
+      "copyFailed": "Не вдалося підготувати плагін до живого перезавантаження: {error}"
     }
   }
 }

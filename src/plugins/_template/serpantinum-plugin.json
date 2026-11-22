@@ -4,12 +4,16 @@
   "name": "@name",
   "version": "0.1.0",
   "description": "@description",
-  "authors": ["Serpantinum"],
+  "authors": [
+    "Serpantinum"
+  ],
   "license": "MIT",
   "api": 1,
   "icon": "󰏗",
   "i18n": "i18n",
-  "permissions": ["system"],
+  "permissions": [
+    "system"
+  ],
   "main": "Main.qml",
   "contributes": {
     "barModules": [
@@ -29,13 +33,58 @@
         "defaultWidth": 260,
         "defaultHeight": 120,
         "variants": {
-          "default": { "file": "WidgetStats.qml", "label": "@widget_default" }
+          "default": {
+            "file": "WidgetStats.qml",
+            "label": "@widget_default"
+          }
         },
         "defaultVariant": "default"
       }
     ],
     "windows": [
-      { "id": "panel", "file": "Panel.qml", "autostart": false, "perScreen": false }
+      {
+        "id": "panel",
+        "file": "Panel.qml",
+        "autostart": false,
+        "perScreen": false
+      }
+    ],
+    "popups": [
+      {
+        "id": "stats",
+        "file": "StatsPopup.qml",
+        "width": 320,
+        "height": 200,
+        "anchor": "bar"
+      }
+    ],
+    "launcher": [
+      {
+        "id": "items",
+        "name": "@launcher_name",
+        "icon": "󰎞",
+        "prefix": "t ",
+        "file": "TemplateProvider.qml",
+        "global": false
+      }
+    ],
+    "quickActions": [
+      {
+        "id": "counter",
+        "name": "@qa_name",
+        "icon": "󰐕",
+        "file": "CounterTab.qml"
+      }
+    ],
+    "menuItems": [
+      {
+        "id": "panel",
+        "name": "@menu_name",
+        "icon": "󰍜",
+        "action": {
+          "window": "panel"
+        }
+      }
     ],
     "settings": "Settings.qml"
   }
