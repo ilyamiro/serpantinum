@@ -626,7 +626,9 @@ Item {
                     scale: faceLoader.factor
                     transformOrigin: Item.TopLeft
                     opacity: proxy.isSelected ? Math.max(0.35, proxy.pOpacity) : proxy.pOpacity
-                    source: LockElementRegistry.faceSource(proxy.pType, proxy.pVariant)
+                    property url faceUrl: LockElementRegistry.faceSource(proxy.pType, proxy.pVariant)
+                    onFaceUrlChanged: LockElementRegistry.applyFace(faceLoader, proxy.pType, faceUrl)
+                    Component.onCompleted: LockElementRegistry.applyFace(faceLoader, proxy.pType, faceUrl)
 
                     onLoaded: {
                         if (!item) return;

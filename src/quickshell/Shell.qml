@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import "widgets"
+import "plugins"
 import "notifications/weather"
 import "notifications/battery"
 
@@ -64,6 +65,8 @@ ShellRoot {
     }
 
     Idle {}
+    PluginWindows {}
+    PluginIpc {}
     Variants {
         model: performanceMode ? [] : Quickshell.screens
         delegate: WidgetLoader {
@@ -89,5 +92,6 @@ ShellRoot {
         SysNotif.checkBattery();
         WeatherAlerts.isQuietNow();
         GovAlerts.refresh();
+        PluginManager.start();
     }
 }

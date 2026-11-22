@@ -243,6 +243,9 @@ QtObject {
         return t ? t.file : "";
     }
 
+    function applyFace(loader, type, url) {
+        WidgetRegistry.applyFace(loader, registry.isWidget(type) ? registry.widgetKey(type) : "", url);
+    }
     function lockTypeList(scope) {
         return registry.lockTypeIds
             .filter(id => registry.allowedIn(id, scope) && registry.isDeletable(id))

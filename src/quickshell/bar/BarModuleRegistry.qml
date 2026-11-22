@@ -304,6 +304,8 @@ QtObject {
             return "classic";
         }
 
+        if (bs.moduleStyles && bs.moduleStyles[norm]) return bs.moduleStyles[norm];
+
         let t = types[norm];
         return t ? (t.defaultVariant || "default") : "default";
     }
@@ -316,7 +318,7 @@ QtObject {
         let vKey = (variant !== undefined && variant !== null && variant !== "") ? variant : getModuleVariant(norm);
         let v = (t.variants && t.variants[vKey]) ? t.variants[vKey] : null;
 
-        let file = t.face || (v ? v.face : "");
+        let file = (norm.indexOf("p:") === 0 && v && v.face) ? v.face : (t.face || (v ? v.face : ""));
         return file ? Qt.resolvedUrl(file) : "";
     }
 

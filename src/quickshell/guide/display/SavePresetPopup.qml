@@ -293,12 +293,15 @@ Popup {
                                 opacity: modelData.wOpacity !== undefined ? modelData.wOpacity : (modelData.opacity !== undefined ? modelData.opacity : 1.0)
 
                                 Loader {
+                                    id: presetFaceLoader
                                     anchors.centerIn: parent
                                     width: curMiniContainer.resolvedW
                                     height: curMiniContainer.resolvedH
                                     rotation: curMiniContainer.faceRotation
                                     asynchronous: false
-                                    source: savePresetPopup.getFaceUrl(curMiniContainer.typeStr, curMiniContainer.variantStr)
+                                    property url faceUrl: savePresetPopup.getFaceUrl(curMiniContainer.typeStr, curMiniContainer.variantStr)
+                                    onFaceUrlChanged: WidgetRegistry.applyFace(presetFaceLoader, curMiniContainer.typeStr, faceUrl)
+                                    Component.onCompleted: WidgetRegistry.applyFace(presetFaceLoader, curMiniContainer.typeStr, faceUrl)
                                     onLoaded: {
                                         if (item) {
                                             if ("variant" in item) item.variant = curMiniContainer.variantStr;

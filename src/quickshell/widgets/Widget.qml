@@ -162,7 +162,9 @@ PanelWindow {
         property string imagePath: root.wImagePath
         property string path: root.wImagePath
         visible: root.visible
-        source: WidgetRegistry.faceFile(root.wType, root.wVariant)
+        property url faceUrl: WidgetRegistry.faceFile(root.wType, root.wVariant)
+        onFaceUrlChanged: WidgetRegistry.applyFace(faceLoader, root.wType, faceUrl)
+        Component.onCompleted: WidgetRegistry.applyFace(faceLoader, root.wType, faceUrl)
         width: root.effectiveWidth
         height: root.effectiveHeight
         anchors.centerIn: parent

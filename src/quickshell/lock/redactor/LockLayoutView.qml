@@ -72,7 +72,9 @@ Item {
                     scale: slot.scaled && slot.refW > 0 ? rotatable.width / slot.refW : 1
                     transformOrigin: Item.TopLeft
                     opacity: slot.sOpacity
-                    source: LockElementRegistry.faceSource(slot.sType, slot.sVariant)
+                    property url faceUrl: LockElementRegistry.faceSource(slot.sType, slot.sVariant)
+                    onFaceUrlChanged: LockElementRegistry.applyFace(faceLoader, slot.sType, faceUrl)
+                    Component.onCompleted: LockElementRegistry.applyFace(faceLoader, slot.sType, faceUrl)
 
                     onLoaded: {
                         if (!item) return;

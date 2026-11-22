@@ -16,6 +16,12 @@ export QS_STATE_DIR="$HOME/.local/state/serpantinum"
 export QS_RUN_DIR="${XDG_RUNTIME_DIR:-/tmp}/serpantinum"
 export QS_LOG_DIR="$QS_RUN_DIR/logs"
 export QS_SETTINGS="$HOME/.config/serpantinum/settings.json"
+export SERPANTINUM_PLUGINS_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/serpantinum/plugins"
+export SERPANTINUM_PLUGINS_LOCK="${XDG_STATE_HOME:-$HOME/.local/state}/serpantinum/plugins.lock.json"
+export SERPANTINUM_PLUGINS_STAGING="${XDG_CACHE_HOME:-$HOME/.cache}/serpantinum/plugin-staging"
+export SERPANTINUM_PLUGIN_DATA="${XDG_DATA_HOME:-$HOME/.local/share}/serpantinum/plugin-data"
+export SERPANTINUM_PLUGIN_CACHE="${XDG_CACHE_HOME:-$HOME/.cache}/serpantinum/plugins"
+export SERPANTINUM_CORE="${SERPANTINUM_CORE:-serpantinum-core}"
 
 [[ -d "$QS_LOG_DIR" && -d "$QS_CACHE_DIR" && -d "$QS_STATE_DIR" ]] || mkdir -p "$QS_CACHE_DIR" "$QS_STATE_DIR" "$QS_RUN_DIR" "$QS_LOG_DIR"
 

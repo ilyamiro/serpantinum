@@ -822,7 +822,8 @@ QtObject {
         { id: "time", icon: String.fromCodePoint(0xF0150), name: I18n.t("widgets.redactor.category.time", "Time and text") },
         { id: "media", icon: String.fromCodePoint(0xF075A), name: I18n.t("widgets.redactor.category.media", "Media") },
         { id: "system", icon: String.fromCodePoint(0xF061A), name: I18n.t("widgets.redactor.category.system", "System") },
-        { id: "info", icon: String.fromCodePoint(0xF02FD), name: I18n.t("widgets.redactor.category.info", "Info") }
+        { id: "info", icon: String.fromCodePoint(0xF02FD), name: I18n.t("widgets.redactor.category.info", "Info") },
+        { id: "plugins", icon: String.fromCodePoint(0xF03D7), name: I18n.t("widgets.redactor.category.plugins", "Plugins") }
     ]
 
     property var types: ({
@@ -1331,6 +1332,32 @@ QtObject {
         let updated = Object.assign({}, types);
         delete updated[typeId];
         types = updated;
+        let prefix = typeId + "_";
+        for (let key of Object.keys(componentCache)) {
+            if (key.indexOf(prefix) === 0) delete componentCache[key];
+        }
+    }
+
+    function isPluginType(type) {
+        return String(type || "").indexOf("p:") === 0;
+    }
+
+    function faceProps(type) {
+        let t = types[type];
+        if (!t || !t.pluginId) return null;
+        let ctx = PluginManager.contextFor(t.pluginId);
+        return ctx ? { "plugin": ctx } : null;
+    }
+
+    function applyFace(loader, type, url) {
+        if (!url || String(url) === "") {
+            loader.source = "";
+            return;
+        }
+        let props = isPluginType(type) ? faceProps(type) : null;
+        if (props) loader.setSource(url, props);
+        else if (isPluginType(type)) loader.source = "";
+        else loader.source = url;
     }
 
     function toolbarComponent(type) {

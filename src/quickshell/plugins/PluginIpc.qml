@@ -1,0 +1,53 @@
+import QtQuick
+import Quickshell.Io
+import "../"
+
+IpcHandler {
+    id: root
+    target: "plugins"
+
+    function call(plugin: string, method: string, args: string): string {
+        try {
+            let ctx = PluginManager.contextFor(plugin);
+            if (!ctx) return "error: plugin not loaded";
+            let ex = PluginManager.ipcExcluded();
+            if (ex[method] || method.charAt(0) === "_") return "error: unknown method";
+            let handler = ctx.ipcObjects.find(o => typeof o[method] === "function");
+            if (!handler) return "error: unknown method";
+            let result = handler[method].apply(handler, PluginManager.ipcParseArgs(args));
+            if (result === undefined || result === null) return "";
+            return typeof result === "string" ? result : JSON.stringify(result);
+        } catch (e) {
+            return "error: " + (e && e.message ? e.message : String(e));
+        }
+    }
+
+    function list(plugin: string): string {
+        try {
+            if (plugin !== "") {
+                let ctx = PluginManager.contextFor(plugin);
+                return JSON.stringify(ctx ? PluginManager.ipcMethods(ctx) : []);
+            }
+            let all = {};
+            for (let info of PluginManager.plugins) {
+                let ctx = PluginManager.contextFor(info.id);
+                if (ctx) all[info.id] = PluginManager.ipcMethods(ctx);
+            }
+            return JSON.stringify(all);
+        } catch (e) {
+            return "error: " + (e && e.message ? e.message : String(e));
+        }
+    }
+
+    function rescan(): string {
+        PluginManager.discover();
+        return "ok";
+    }
+
+    function window(plugin: string, win: string, action: string): string {
+        if (["open", "close", "toggle"].indexOf(action) < 0) return "error: unknown action";
+        if (!PluginManager.contextFor(plugin)) return "error: plugin not loaded";
+        PluginManager.windowAction(plugin, win, action);
+        return "ok";
+    }
+}

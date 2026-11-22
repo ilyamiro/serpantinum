@@ -435,7 +435,9 @@ Item {
             property string path: widgetProxy.wImagePath
             anchors.fill: parent
             opacity: widgetProxy.isSelected ? Math.max(0.35, widgetProxy.wOpacity) : widgetProxy.wOpacity
-            source: WidgetRegistry.faceFile(widgetProxy.wType, widgetProxy.wVariant)
+            property url faceUrl: WidgetRegistry.faceFile(widgetProxy.wType, widgetProxy.wVariant)
+            onFaceUrlChanged: WidgetRegistry.applyFace(preview, widgetProxy.wType, faceUrl)
+            Component.onCompleted: WidgetRegistry.applyFace(preview, widgetProxy.wType, faceUrl)
             onLoaded: {
                 if (item) {
                     try {

@@ -142,7 +142,17 @@ Rectangle {
         if (!faceWanted) return;
         if (loadedFaceSource === faceSource && faceLoader.item) return;
         loadedFaceSource = faceSource;
-        faceLoader.setSource(faceSource, { "module": root });
+        let props = { "module": root };
+        if (moduleId.indexOf("p:") === 0) {
+            let slash = moduleId.indexOf("/");
+            let ctx = PluginManager.contextFor(moduleId.substring(2, slash > 0 ? slash : moduleId.length));
+            if (!ctx) {
+                faceLoader.source = "";
+                return;
+            }
+            props.plugin = ctx;
+        }
+        faceLoader.setSource(faceSource, props);
     }
 
     onFaceSourceChanged: loadFace()

@@ -16,6 +16,18 @@ QtObject {
     readonly property string runDir: Quickshell.env("QS_RUN_DIR") ? Quickshell.env("QS_RUN_DIR") : ((xdgRuntimeDir !== "" ? xdgRuntimeDir : "/tmp") + "/serpantinum")
     readonly property string logDir: Quickshell.env("QS_LOG_DIR") ? Quickshell.env("QS_LOG_DIR") : (runDir + "/logs")
 
+    readonly property string xdgDataHome: Quickshell.env("XDG_DATA_HOME") ? Quickshell.env("XDG_DATA_HOME") : (home + "/.local/share")
+    readonly property string xdgCacheHome: Quickshell.env("XDG_CACHE_HOME") ? Quickshell.env("XDG_CACHE_HOME") : (home + "/.cache")
+    readonly property string xdgStateHome: Quickshell.env("XDG_STATE_HOME") ? Quickshell.env("XDG_STATE_HOME") : (home + "/.local/state")
+
+    readonly property string pluginsDir: xdgDataHome + "/serpantinum/plugins"
+    readonly property string pluginsLock: xdgStateHome + "/serpantinum/plugins.lock.json"
+    readonly property string pluginsStaging: xdgCacheHome + "/serpantinum/plugin-staging"
+    readonly property string pluginDataRoot: xdgDataHome + "/serpantinum/plugin-data"
+    readonly property string pluginCacheRoot: xdgCacheHome + "/serpantinum/plugins"
+    readonly property string pluginRunRoot: runDir + "/plugins"
+    readonly property string coreBinary: Quickshell.env("SERPANTINUM_CORE") ? Quickshell.env("SERPANTINUM_CORE") : "serpantinum-core"
+
     function getCacheDir(widgetName) {
         if (!widgetName || widgetName === "serpantinum" || cacheDir.endsWith("/" + widgetName)) {
             Quickshell.execDetached(["mkdir", "-p", cacheDir]);
