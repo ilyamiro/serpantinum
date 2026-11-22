@@ -48,7 +48,10 @@
       "theme_wallpapers": "تصاویر پس‌زمینه",
       "general_main": "عمومی",
       "general_presets": "پیش‌تنظیم‌ها",
-      "general_weather": "آب‌وهوا"
+      "general_weather": "آب‌وهوا",
+      "plugins": "افزونه‌ها",
+      "plugins_installed": "نصب‌شده‌ها",
+      "plugins_browse": "مرور"
     },
     "launcher": {
       "position": {
@@ -1242,6 +1245,71 @@
           "desc": "کیفیت ضعیف هوا پیش‌بینی می‌شود"
         }
       }
+    },
+    "plugins": {
+      "install": {
+        "title": "نصب افزونه",
+        "desc": "مخزن GitHub را به شکل owner/repo یا owner/repo@ref وارد کنید",
+        "placeholder": "owner/repo",
+        "button": "نصب",
+        "confirm": "تأیید",
+        "cancel": "لغو",
+        "permissions": "این افزونه دسترسی به این موارد را می‌خواهد",
+        "no_permissions": "این افزونه هیچ مجوزی نمی‌خواهد",
+        "failed": "خواندن افزونه ممکن نبود"
+      },
+      "installed": {
+        "title": "افزونه‌های نصب‌شده",
+        "count": "{count} نصب‌شده",
+        "empty": "هنوز افزونه‌ای نصب نشده است"
+      },
+      "update": {
+        "check": "بررسی به‌روزرسانی‌ها",
+        "none": "همه افزونه‌ها به‌روز هستند",
+        "available": "{count} به‌روزرسانی در دسترس است",
+        "button": "به‌روزرسانی"
+      },
+      "source": {
+        "bundled": "همراه برنامه",
+        "github": "GitHub",
+        "url": "نشانی Git",
+        "link": "پوشه محلی",
+        "nix": "Nix"
+      },
+      "problems_count": "{count} مشکل",
+      "safe": {
+        "title": "غیرفعال کردن همه افزونه‌ها",
+        "desc": "هیچ افزونه‌ای بارگذاری نمی‌شود؛ زمانی که پوسته درست کار نمی‌کند مفید است"
+      },
+      "repo": "مخزن",
+      "commit": "کامیت",
+      "problems": "مشکلات",
+      "permissions": "مجوزها",
+      "unknown_permission": "مجوز ناشناخته",
+      "reload": "بارگذاری مجدد",
+      "open_folder": "باز کردن پوشه",
+      "open_log": "باز کردن گزارش",
+      "remove": "حذف",
+      "remove_data": "حذف همراه با داده‌ها",
+      "confirm_click": "برای تأیید دوباره کلیک کنید",
+      "settings": "تنظیمات افزونه",
+      "settings_unavailable": "برای دیدن تنظیمات، افزونه را فعال کنید",
+      "browse": {
+        "search": "جستجوی افزونه‌ها",
+        "refresh": "تازه‌سازی",
+        "loading": "در حال بارگذاری فهرست",
+        "empty": "هنوز افزونه‌ای در فهرست نیست",
+        "no_results": "هیچ افزونه‌ای با جستجوی شما مطابقت ندارد",
+        "installed": "نصب‌شده",
+        "source_count": "{count} افزونه",
+        "sources_title": "منابع فهرست",
+        "sources_desc": "فهرست افزونه‌ها از کجا می‌آید",
+        "builtin": "داخلی",
+        "add_title": "افزودن فهرست",
+        "add_desc": "مسیر یک فایل JSON، یا یک مخزن GitHub که registry.json در ریشه آن باشد",
+        "add_button": "افزودن",
+        "add_placeholder": "owner/repo"
+      }
     }
   },
   "sysnotif": {
@@ -1796,7 +1864,8 @@
         "media": "رسانه",
         "system": "سیستم",
         "info": "اطلاعات",
-        "other": "سایر"
+        "other": "سایر",
+        "plugins": "افزونه‌ها"
       },
       "search": "جستجوی ابزارک‌ها",
       "results": "نتایج",
@@ -1973,7 +2042,86 @@
     "set_desc": "تغییر یک تنظیم (notifications, idle, dock, sfx, theme, lang, wallpaper)",
     "trigger_desc": "اجرای یک عملیات یک‌باره (idle, notifications, theme, firstlaunch)",
     "settings_desc": "باز کردن پنجره تنظیمات (در صورت نیاز روی یک زبانه مشخص)",
-    "error_unknown_app": "خطا: برنامه ناشناخته '{ID}'."
+    "error_unknown_app": "خطا: برنامه ناشناخته '{ID}'.",
+    "plugin": {
+      "desc": "نصب، مدیریت و توسعه افزونه‌ها",
+      "help": {
+        "usage": "استفاده: serpantinum plugin <دستور> [آرگومان‌ها...]",
+        "description": "نصب، مدیریت و توسعه افزونه‌های پوسته.",
+        "list": "فهرست افزونه‌های نصب‌شده و همراه برنامه",
+        "info": "نمایش جزئیات یک افزونه",
+        "install": "نصب افزونه از GitHub (owner/repo[@ref])",
+        "update": "به‌روزرسانی افزونه‌ها یا بررسی به‌روزرسانی‌ها",
+        "remove": "حذف یک افزونه (--purge داده‌های آن را هم پاک می‌کند)",
+        "enable": "فعال کردن یک افزونه",
+        "disable": "غیرفعال کردن یک افزونه",
+        "permissions": "نمایش، اعطا یا لغو مجوزها",
+        "ipc": "فهرست یا فراخوانی متدهای IPC یک افزونه",
+        "window": "باز کردن، بستن یا تغییر وضعیت پنجره افزونه",
+        "link": "بارگذاری پوشه افزونه محلی در همان مکان",
+        "unlink": "توقف بارگذاری افزونه پیوندشده",
+        "validate": "بررسی مشکلات پوشه افزونه",
+        "new": "ساخت افزونه از روی الگو",
+        "logs": "نمایش گزارش یک افزونه",
+        "search": "جستجو در فهرست افزونه‌ها",
+        "registry": "نمایش، افزودن یا حذف منابع فهرست"
+      },
+      "core_missing": "serpantinum-core پیدا نشد.",
+      "none": "هیچ افزونه‌ای نصب نشده است.",
+      "col_id": "ID",
+      "col_version": "نسخه",
+      "col_source": "منبع",
+      "col_enabled": "فعال",
+      "yes": "بله",
+      "no": "خیر",
+      "label_name": "نام",
+      "label_description": "توضیحات",
+      "label_authors": "سازندگان",
+      "label_homepage": "صفحه اصلی",
+      "label_repo": "مخزن",
+      "label_ref": "مرجع",
+      "label_commit": "کامیت",
+      "label_dir": "پوشه",
+      "label_permissions": "مجوزها:",
+      "label_problems": "مشکلات:",
+      "label_errors": "خطاها:",
+      "label_warnings": "هشدارها:",
+      "granted": "اعطا شده",
+      "revoked": "لغو شده",
+      "not_found": "افزونه '{ID}' پیدا نشد.",
+      "validation_failed": "افزونه اعتبارسنجی را نگذراند:",
+      "permissions_none": "این افزونه هیچ مجوزی نمی‌خواهد.",
+      "confirm": "این افزونه نصب شود؟",
+      "aborted": "نصب لغو شد.",
+      "installed": "{NAME} {VERSION} ({ID}) نصب شد.",
+      "enabled": "{ID} فعال شد.",
+      "disabled": "{ID} غیرفعال شد.",
+      "removed": "{ID} حذف شد.",
+      "linked": "{ID} از {DIR} پیوند شد.",
+      "unlinked": "پیوند {ID} برداشته شد.",
+      "updates_none": "همه افزونه‌ها به‌روز هستند.",
+      "update_available": "{ID}: به‌روزرسانی در دسترس است ({CURRENT} -> {LATEST})",
+      "updated": "{ID} به {VERSION} به‌روزرسانی شد.",
+      "update_failed": "به‌روزرسانی {ID} ممکن نبود: {ERROR}",
+      "valid": "افزونه معتبر: {ID} {VERSION}",
+      "invalid": "افزونه معتبر نیست.",
+      "permission_granted": "مجوز {PERM} به {ID} داده شد.",
+      "permission_revoked": "مجوز {PERM} از {ID} لغو شد.",
+      "unknown_permission": "{ID} مجوز '{PERM}' را نمی‌خواهد.",
+      "invalid_id": "'{ID}' شناسه معتبر افزونه نیست. از حروف کوچک انگلیسی، ارقام و خط تیره استفاده کنید، مثلاً yourname.yourplugin.",
+      "template_missing": "الگوی افزونه وجود ندارد: {DIR}",
+      "dir_exists": "پوشه '{DIR}' از قبل وجود دارد و خالی نیست.",
+      "created": "افزونه {ID} در {DIR} ساخته شد.",
+      "no_logs": "هنوز گزارشی برای {ID} وجود ندارد.",
+      "search_none": "افزونه‌ای پیدا نشد.",
+      "col_installed": "نصب‌شده",
+      "registry_error": "خواندن فهرست {SOURCE} ممکن نبود: {ERROR}",
+      "registry_builtin": "داخلی",
+      "registry_added": "فهرست {SOURCE} افزوده شد.",
+      "registry_removed": "فهرست {SOURCE} حذف شد.",
+      "registry_exists": "فهرست {SOURCE} قبلاً افزوده شده است.",
+      "registry_missing": "فهرست {SOURCE} در لیست نیست."
+    }
   },
   "daemon": {
     "already_running": "دیمن در حال حاضر در حال اجرا است. در حال خروج...",
@@ -2277,5 +2425,85 @@
   },
   "common": {
     "select": "انتخاب..."
+  },
+  "plugins": {
+    "permissions": {
+      "media": {
+        "label": "رسانه",
+        "desc": "خواندن آنچه پخش می‌شود و کنترل پخش‌کننده‌های رسانه"
+      },
+      "audio": {
+        "label": "صدا",
+        "desc": "خواندن و تغییر میزان صدا و دیدن دستگاه‌های صوتی"
+      },
+      "system": {
+        "label": "اطلاعات سیستم",
+        "desc": "خواندن وضعیت پردازنده، حافظه، دما، دیسک و باتری"
+      },
+      "network": {
+        "label": "شبکه",
+        "desc": "دیدن وضعیت شبکه و ارسال درخواست‌های اینترنتی"
+      },
+      "weather": {
+        "label": "آب‌وهوا",
+        "desc": "خواندن آب‌وهوای فعلی"
+      },
+      "location": {
+        "label": "مکان",
+        "desc": "خواندن مکان تقریبی شما"
+      },
+      "compositor": {
+        "label": "پنجره‌ها و فضاهای کاری",
+        "desc": "دیدن پنجره‌ها و فضاهای کاری و جابه‌جایی بین آن‌ها"
+      },
+      "notifications": {
+        "label": "اعلان‌ها",
+        "desc": "خواندن، پاک کردن و بی‌صدا کردن اعلان‌ها"
+      },
+      "clipboard": {
+        "label": "کلیپ‌بورد",
+        "desc": "خواندن تاریخچه کلیپ‌بورد و کپی متن"
+      },
+      "wallpaper": {
+        "label": "تصویر زمینه",
+        "desc": "دیدن و تغییر تصویر زمینه"
+      },
+      "theme-control": {
+        "label": "کنترل پوسته ظاهری",
+        "desc": "تغییر پیش‌تنظیم‌های تم و رنگ‌های Matugen"
+      },
+      "power": {
+        "label": "عملیات توان",
+        "desc": "قفل، تعلیق، راه‌اندازی مجدد، خاموش کردن و خروج از نشست"
+      },
+      "shell-settings": {
+        "label": "تنظیمات پوسته",
+        "desc": "خواندن و تغییر تنظیمات سراسری پوسته"
+      },
+      "ipc": {
+        "label": "IPC پوسته",
+        "desc": "فراخوانی دیگر هدف‌های IPC پوسته"
+      },
+      "exec": {
+        "label": "اجرای دستورها",
+        "desc": "اجرای هر برنامه با دسترسی‌های کاربر شما"
+      },
+      "unknown": {
+        "label": "مجوز ناشناخته"
+      }
+    },
+    "error": {
+      "badArgument": "آرگومان نامعتبر",
+      "core": "اجرای serpantinum-core ممکن نبود"
+    },
+    "problem": {
+      "badEntry": "ورودی نامعتبر {index} در {section} نادیده گرفته شد",
+      "idMismatch": "شناسه مانیفست با پوشه افزونه مطابقت ندارد",
+      "mainFailed": "بارگذاری فایل اصلی ناموفق بود: {error}",
+      "manifestInvalid": "مانیفست معتبر نیست",
+      "manifestMissing": "مانیفست وجود ندارد",
+      "newerApi": "به نسخه جدیدتر Serpantinum نیاز دارد",
+      "unknownContribution": "مشارکت پشتیبانی‌نشده: {name}"
+    }
   }
 }

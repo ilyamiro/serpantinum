@@ -48,7 +48,10 @@
       "theme_wallpapers": "Divar kağızları",
       "general_main": "Ümumi",
       "general_presets": "Hazır ayarlar",
-      "general_weather": "Hava"
+      "general_weather": "Hava",
+      "plugins": "Plaginlər",
+      "plugins_installed": "Quraşdırılmış",
+      "plugins_browse": "Araşdır"
     },
     "launcher": {
       "position": {
@@ -1242,6 +1245,71 @@
           "desc": "Havanın keyfiyyətinin aşağı olacağı proqnozlaşdırılır"
         }
       }
+    },
+    "plugins": {
+      "install": {
+        "title": "Plagin quraşdır",
+        "desc": "GitHub depozitoriyasını owner/repo və ya owner/repo@ref formatında daxil edin",
+        "placeholder": "owner/repo",
+        "button": "Quraşdır",
+        "confirm": "Təsdiqlə",
+        "cancel": "Ləğv et",
+        "permissions": "Bu plagin bunlara giriş istəyir",
+        "no_permissions": "Bu plagin icazə istəmir",
+        "failed": "Plagini oxumaq mümkün olmadı"
+      },
+      "installed": {
+        "title": "Quraşdırılmış plaginlər",
+        "count": "{count} quraşdırılıb",
+        "empty": "Hələ plagin quraşdırılmayıb"
+      },
+      "update": {
+        "check": "Yenilikləri yoxla",
+        "none": "Bütün plaginlər aktualdır",
+        "available": "{count} yenilik mövcuddur",
+        "button": "Yenilə"
+      },
+      "source": {
+        "bundled": "Daxili",
+        "github": "GitHub",
+        "url": "Git URL",
+        "link": "Yerli qovluq",
+        "nix": "Nix"
+      },
+      "problems_count": "{count} problem",
+      "safe": {
+        "title": "Bütün plaginləri söndür",
+        "desc": "Heç bir plagini yükləmir, qabıq düzgün işləmədikdə faydalıdır"
+      },
+      "repo": "Depozitoriya",
+      "commit": "Commit",
+      "problems": "Problemlər",
+      "permissions": "İcazələr",
+      "unknown_permission": "Naməlum icazə",
+      "reload": "Yenidən yüklə",
+      "open_folder": "Qovluğu aç",
+      "open_log": "Jurnalı aç",
+      "remove": "Sil",
+      "remove_data": "Məlumatlarla birlikdə sil",
+      "confirm_click": "Təsdiq üçün yenidən klikləyin",
+      "settings": "Plagin parametrləri",
+      "settings_unavailable": "Parametrlərini görmək üçün plagini aktivləşdirin",
+      "browse": {
+        "search": "Plaginləri axtar",
+        "refresh": "Yenilə",
+        "loading": "Reyestr yüklənir",
+        "empty": "Reyestrdə hələ plagin yoxdur",
+        "no_results": "Axtarışa uyğun plagin yoxdur",
+        "installed": "Quraşdırılıb",
+        "source_count": "{count} plagin",
+        "sources_title": "Reyestr mənbələri",
+        "sources_desc": "Plagin siyahısının haradan gəldiyi",
+        "builtin": "Daxili",
+        "add_title": "Reyestr əlavə et",
+        "add_desc": "JSON faylına yol və ya kökündə registry.json olan GitHub depozitoriyası",
+        "add_button": "Əlavə et",
+        "add_placeholder": "owner/repo"
+      }
     }
   },
   "sysnotif": {
@@ -1796,7 +1864,8 @@
         "media": "Media",
         "system": "Sistem",
         "info": "Məlumat",
-        "other": "Digər"
+        "other": "Digər",
+        "plugins": "Plaginlər"
       },
       "search": "Vidcetləri axtar",
       "results": "Nəticələr",
@@ -1973,7 +2042,86 @@
     "set_desc": "Ayarı dəyişmək (notifications, idle, dock, sfx, theme, lang, wallpaper)",
     "trigger_desc": "Birdəfəlik əməliyyat icra etmək (idle, notifications, theme, firstlaunch)",
     "settings_desc": "Ayarlar pəncərəsini aç (istəyə görə müəyyən tabda)",
-    "error_unknown_app": "Xəta: naməlum tətbiq '{ID}'."
+    "error_unknown_app": "Xəta: naməlum tətbiq '{ID}'.",
+    "plugin": {
+      "desc": "Plaginləri quraşdırın, idarə edin və hazırlayın",
+      "help": {
+        "usage": "İstifadə: serpantinum plugin <əmr> [arqumentlər...]",
+        "description": "Qabıq plaginlərini quraşdırın, idarə edin və hazırlayın.",
+        "list": "Quraşdırılmış və daxili plaginləri siyahıla",
+        "info": "Plaginin təfərrüatlarını göstər",
+        "install": "GitHub-dan plagin quraşdır (owner/repo[@ref])",
+        "update": "Plaginləri yenilə və ya yenilikləri yoxla",
+        "remove": "Plagini sil (--purge məlumatlarını da silir)",
+        "enable": "Plagini aktivləşdir",
+        "disable": "Plagini söndür",
+        "permissions": "İcazələri göstər, ver və ya geri al",
+        "ipc": "Plaginin IPC metodlarını siyahıla və ya çağır",
+        "window": "Plagin pəncərəsini aç, bağla və ya dəyiş",
+        "link": "Yerli plagin qovluğunu yerində yüklə",
+        "unlink": "Əlaqələndirilmiş plagini yükləməyi dayandır",
+        "validate": "Plagin qovluğunda problem olub-olmadığını yoxla",
+        "new": "Şablondan plagin yarat",
+        "logs": "Plaginin jurnalını göstər",
+        "search": "Plagin reyestrində axtar",
+        "registry": "Reyestr mənbələrini siyahıla, əlavə et və ya sil"
+      },
+      "core_missing": "serpantinum-core tapılmadı.",
+      "none": "Quraşdırılmış plagin yoxdur.",
+      "col_id": "ID",
+      "col_version": "Versiya",
+      "col_source": "Mənbə",
+      "col_enabled": "Aktiv",
+      "yes": "bəli",
+      "no": "xeyr",
+      "label_name": "Ad",
+      "label_description": "Təsvir",
+      "label_authors": "Müəlliflər",
+      "label_homepage": "Ana səhifə",
+      "label_repo": "Depozitoriya",
+      "label_ref": "Ref",
+      "label_commit": "Commit",
+      "label_dir": "Qovluq",
+      "label_permissions": "İcazələr:",
+      "label_problems": "Problemlər:",
+      "label_errors": "Xətalar:",
+      "label_warnings": "Xəbərdarlıqlar:",
+      "granted": "verilib",
+      "revoked": "geri alınıb",
+      "not_found": "'{ID}' plagini tapılmadı.",
+      "validation_failed": "Plagin yoxlamadan keçmədi:",
+      "permissions_none": "Bu plagin icazə istəmir.",
+      "confirm": "Bu plagin quraşdırılsın?",
+      "aborted": "Quraşdırma ləğv edildi.",
+      "installed": "{NAME} {VERSION} ({ID}) quraşdırıldı.",
+      "enabled": "{ID} aktivləşdirildi.",
+      "disabled": "{ID} söndürüldü.",
+      "removed": "{ID} silindi.",
+      "linked": "{ID} {DIR} qovluğundan əlaqələndirildi.",
+      "unlinked": "{ID} əlaqəsi kəsildi.",
+      "updates_none": "Bütün plaginlər aktualdır.",
+      "update_available": "{ID}: yenilik mövcuddur ({CURRENT} -> {LATEST})",
+      "updated": "{ID} {VERSION} versiyasına yeniləndi.",
+      "update_failed": "{ID} yenilənə bilmədi: {ERROR}",
+      "valid": "Düzgün plagin: {ID} {VERSION}",
+      "invalid": "Plagin düzgün deyil.",
+      "permission_granted": "{PERM} icazəsi {ID} plaginə verildi.",
+      "permission_revoked": "{PERM} icazəsi {ID} plagindən geri alındı.",
+      "unknown_permission": "{ID} '{PERM}' icazəsini istəmir.",
+      "invalid_id": "'{ID}' düzgün plagin identifikatoru deyil. Kiçik hərflər, rəqəmlər və defislər istifadə edin, məsələn yourname.yourplugin.",
+      "template_missing": "Plagin şablonu çatışmır: {DIR}",
+      "dir_exists": "'{DIR}' qovluğu artıq mövcuddur və boş deyil.",
+      "created": "{ID} plagini {DIR} qovluğunda yaradıldı.",
+      "no_logs": "{ID} üçün hələ jurnal yoxdur.",
+      "search_none": "Plagin tapılmadı.",
+      "col_installed": "Quraşdırılıb",
+      "registry_error": "{SOURCE} reyestrini oxumaq mümkün olmadı: {ERROR}",
+      "registry_builtin": "daxili",
+      "registry_added": "{SOURCE} reyestri əlavə edildi.",
+      "registry_removed": "{SOURCE} reyestri silindi.",
+      "registry_exists": "{SOURCE} reyestri artıq əlavə edilib.",
+      "registry_missing": "{SOURCE} reyestri siyahıda yoxdur."
+    }
   },
   "daemon": {
     "already_running": "Arxa plan xidməti artıq işləyir. Çıxılır...",
@@ -2277,5 +2425,85 @@
   },
   "common": {
     "select": "Seçin..."
+  },
+  "plugins": {
+    "permissions": {
+      "media": {
+        "label": "Media",
+        "desc": "Nə oxunduğunu görmək və media pleyerlərini idarə etmək"
+      },
+      "audio": {
+        "label": "Səs",
+        "desc": "Səs səviyyəsini oxumaq və dəyişmək, səs cihazlarını görmək"
+      },
+      "system": {
+        "label": "Sistem məlumatı",
+        "desc": "CPU, yaddaş, temperatur, disk və batareya vəziyyətini oxumaq"
+      },
+      "network": {
+        "label": "Şəbəkə",
+        "desc": "Şəbəkə vəziyyətini görmək və internet sorğuları göndərmək"
+      },
+      "weather": {
+        "label": "Hava",
+        "desc": "Hazırkı havanı oxumaq"
+      },
+      "location": {
+        "label": "Məkan",
+        "desc": "Təxmini məkanınızı oxumaq"
+      },
+      "compositor": {
+        "label": "Pəncərələr və iş sahələri",
+        "desc": "Pəncərələri və iş sahələrini görmək və aralarında keçid etmək"
+      },
+      "notifications": {
+        "label": "Bildirişlər",
+        "desc": "Bildirişləri oxumaq, təmizləmək və səssizə almaq"
+      },
+      "clipboard": {
+        "label": "Mübadilə buferi",
+        "desc": "Mübadilə buferi tarixçəsini oxumaq və mətn kopyalamaq"
+      },
+      "wallpaper": {
+        "label": "Divar kağızı",
+        "desc": "Divar kağızını görmək və dəyişmək"
+      },
+      "theme-control": {
+        "label": "Tema idarəsi",
+        "desc": "Tema hazır parametrlərini və Matugen rənglərini dəyişmək"
+      },
+      "power": {
+        "label": "Qidalanma əməliyyatları",
+        "desc": "Kilidləmək, yuxu rejimi, yenidən başlatmaq, söndürmək və çıxış etmək"
+      },
+      "shell-settings": {
+        "label": "Qabıq parametrləri",
+        "desc": "Qlobal qabıq parametrlərini oxumaq və dəyişmək"
+      },
+      "ipc": {
+        "label": "Qabıq IPC",
+        "desc": "Qabığın digər IPC hədəflərini çağırmaq"
+      },
+      "exec": {
+        "label": "Əmrləri icra etmək",
+        "desc": "İstənilən proqramı istifadəçi hüquqlarınızla işə salmaq"
+      },
+      "unknown": {
+        "label": "Naməlum icazə"
+      }
+    },
+    "error": {
+      "badArgument": "Yanlış arqument",
+      "core": "serpantinum-core işə salına bilmədi"
+    },
+    "problem": {
+      "badEntry": "{section} bölməsindəki yanlış {index} qeydi buraxıldı",
+      "idMismatch": "Manifest identifikatoru plagin qovluğu ilə üst-üstə düşmür",
+      "mainFailed": "Əsas fayl yüklənə bilmədi: {error}",
+      "manifestInvalid": "Manifest düzgün deyil",
+      "manifestMissing": "Manifest çatışmır",
+      "newerApi": "Daha yeni Serpantinum tələb olunur",
+      "unknownContribution": "Dəstəklənməyən töhfə: {name}"
+    }
   }
 }

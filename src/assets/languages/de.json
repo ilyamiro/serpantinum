@@ -48,7 +48,10 @@
       "theme_wallpapers": "Hintergründe",
       "general_main": "Allgemein",
       "general_presets": "Voreinstellungen",
-      "general_weather": "Wetter"
+      "general_weather": "Wetter",
+      "plugins": "Plugins",
+      "plugins_installed": "Installiert",
+      "plugins_browse": "Entdecken"
     },
     "launcher": {
       "position": {
@@ -1243,6 +1246,71 @@
           "desc": "Schlechte Luftqualität wird vorhergesagt"
         }
       }
+    },
+    "plugins": {
+      "install": {
+        "title": "Plugin installieren",
+        "desc": "GitHub-Repository als owner/repo oder owner/repo@ref eingeben",
+        "placeholder": "owner/repo",
+        "button": "Installieren",
+        "confirm": "Bestätigen",
+        "cancel": "Abbrechen",
+        "permissions": "Dieses Plugin fragt Zugriff an auf",
+        "no_permissions": "Dieses Plugin benötigt keine Berechtigungen",
+        "failed": "Das Plugin konnte nicht gelesen werden"
+      },
+      "installed": {
+        "title": "Installierte Plugins",
+        "count": "{count} installiert",
+        "empty": "Noch keine Plugins installiert"
+      },
+      "update": {
+        "check": "Nach Updates suchen",
+        "none": "Alle Plugins sind aktuell",
+        "available": "{count} Updates verfügbar",
+        "button": "Aktualisieren"
+      },
+      "source": {
+        "bundled": "Mitgeliefert",
+        "github": "GitHub",
+        "url": "Git-URL",
+        "link": "Lokaler Ordner",
+        "nix": "Nix"
+      },
+      "problems_count": "{count} Probleme",
+      "safe": {
+        "title": "Alle Plugins deaktivieren",
+        "desc": "Keine Plugins laden, nützlich wenn sich die Shell seltsam verhält"
+      },
+      "repo": "Repository",
+      "commit": "Commit",
+      "problems": "Probleme",
+      "permissions": "Berechtigungen",
+      "unknown_permission": "Unbekannte Berechtigung",
+      "reload": "Neu laden",
+      "open_folder": "Ordner öffnen",
+      "open_log": "Protokoll öffnen",
+      "remove": "Entfernen",
+      "remove_data": "Mit Daten entfernen",
+      "confirm_click": "Zum Bestätigen erneut klicken",
+      "settings": "Plugin-Einstellungen",
+      "settings_unavailable": "Aktiviere das Plugin, um seine Einstellungen zu sehen",
+      "browse": {
+        "search": "Plugins suchen",
+        "refresh": "Aktualisieren",
+        "loading": "Verzeichnis wird geladen",
+        "empty": "Noch keine Plugins im Verzeichnis",
+        "no_results": "Keine Plugins entsprechen deiner Suche",
+        "installed": "Installiert",
+        "source_count": "{count} Plugins",
+        "sources_title": "Verzeichnisquellen",
+        "sources_desc": "Woher die Plugin-Liste stammt",
+        "builtin": "Integriert",
+        "add_title": "Verzeichnis hinzufügen",
+        "add_desc": "Ein Pfad zu einer JSON-Datei oder ein GitHub-Repository mit einer registry.json im Hauptverzeichnis",
+        "add_button": "Hinzufügen",
+        "add_placeholder": "owner/repo"
+      }
     }
   },
   "sysnotif": {
@@ -1797,7 +1865,8 @@
         "media": "Medien",
         "system": "System",
         "info": "Info",
-        "other": "Sonstiges"
+        "other": "Sonstiges",
+        "plugins": "Plugins"
       },
       "search": "Widgets suchen",
       "results": "Ergebnisse",
@@ -1974,7 +2043,86 @@
     "set_desc": "Eine Einstellung ändern (notifications, idle, dock, sfx, theme, lang, wallpaper)",
     "trigger_desc": "Eine einmalige Aktion ausführen (idle, notifications, theme, firstlaunch)",
     "settings_desc": "Einstellungsfenster öffnen (optional auf einem bestimmten Tab)",
-    "error_unknown_app": "Fehler: Unbekannte App '{ID}'."
+    "error_unknown_app": "Fehler: Unbekannte App '{ID}'.",
+    "plugin": {
+      "desc": "Plugins installieren, verwalten und entwickeln",
+      "help": {
+        "usage": "Verwendung: serpantinum plugin <Befehl> [Argumente...]",
+        "description": "Shell-Plugins installieren, verwalten und entwickeln.",
+        "list": "Installierte und mitgelieferte Plugins auflisten",
+        "info": "Details eines Plugins anzeigen",
+        "install": "Ein Plugin von GitHub installieren (owner/repo[@ref])",
+        "update": "Plugins aktualisieren oder nach Updates suchen",
+        "remove": "Ein Plugin entfernen (--purge löscht auch seine Daten)",
+        "enable": "Ein Plugin aktivieren",
+        "disable": "Ein Plugin deaktivieren",
+        "permissions": "Berechtigungen anzeigen, erteilen oder entziehen",
+        "ipc": "IPC-Methoden eines Plugins auflisten oder aufrufen",
+        "window": "Ein Plugin-Fenster öffnen, schließen oder umschalten",
+        "link": "Einen lokalen Plugin-Ordner direkt einbinden",
+        "unlink": "Ein verknüpftes Plugin nicht mehr laden",
+        "validate": "Einen Plugin-Ordner auf Probleme prüfen",
+        "new": "Ein Plugin aus der Vorlage erstellen",
+        "logs": "Das Protokoll eines Plugins anzeigen",
+        "search": "Das Plugin-Verzeichnis durchsuchen",
+        "registry": "Verzeichnisquellen auflisten, hinzufügen oder entfernen"
+      },
+      "core_missing": "serpantinum-core wurde nicht gefunden.",
+      "none": "Keine Plugins installiert.",
+      "col_id": "ID",
+      "col_version": "Version",
+      "col_source": "Quelle",
+      "col_enabled": "Aktiviert",
+      "yes": "ja",
+      "no": "nein",
+      "label_name": "Name",
+      "label_description": "Beschreibung",
+      "label_authors": "Autoren",
+      "label_homepage": "Webseite",
+      "label_repo": "Repository",
+      "label_ref": "Ref",
+      "label_commit": "Commit",
+      "label_dir": "Verzeichnis",
+      "label_permissions": "Berechtigungen:",
+      "label_problems": "Probleme:",
+      "label_errors": "Fehler:",
+      "label_warnings": "Warnungen:",
+      "granted": "erteilt",
+      "revoked": "entzogen",
+      "not_found": "Plugin '{ID}' wurde nicht gefunden.",
+      "validation_failed": "Das Plugin hat die Prüfung nicht bestanden:",
+      "permissions_none": "Dieses Plugin benötigt keine Berechtigungen.",
+      "confirm": "Dieses Plugin installieren?",
+      "aborted": "Installation abgebrochen.",
+      "installed": "{NAME} {VERSION} ({ID}) installiert.",
+      "enabled": "{ID} aktiviert.",
+      "disabled": "{ID} deaktiviert.",
+      "removed": "{ID} entfernt.",
+      "linked": "{ID} aus {DIR} verknüpft.",
+      "unlinked": "Verknüpfung von {ID} aufgehoben.",
+      "updates_none": "Alle Plugins sind aktuell.",
+      "update_available": "{ID}: Update verfügbar ({CURRENT} -> {LATEST})",
+      "updated": "{ID} auf {VERSION} aktualisiert.",
+      "update_failed": "{ID} konnte nicht aktualisiert werden: {ERROR}",
+      "valid": "Gültiges Plugin: {ID} {VERSION}",
+      "invalid": "Das Plugin ist ungültig.",
+      "permission_granted": "{PERM} für {ID} erteilt.",
+      "permission_revoked": "{PERM} für {ID} entzogen.",
+      "unknown_permission": "{ID} fragt die Berechtigung '{PERM}' nicht an.",
+      "invalid_id": "'{ID}' ist keine gültige Plugin-ID. Verwende Kleinbuchstaben, Ziffern und Bindestriche, zum Beispiel deinname.deinplugin.",
+      "template_missing": "Die Plugin-Vorlage fehlt: {DIR}",
+      "dir_exists": "Das Verzeichnis '{DIR}' existiert bereits und ist nicht leer.",
+      "created": "Plugin {ID} in {DIR} erstellt.",
+      "no_logs": "Für {ID} gibt es noch kein Protokoll.",
+      "search_none": "Keine Plugins gefunden.",
+      "col_installed": "Installiert",
+      "registry_error": "Verzeichnis {SOURCE} konnte nicht gelesen werden: {ERROR}",
+      "registry_builtin": "integriert",
+      "registry_added": "Verzeichnis {SOURCE} hinzugefügt.",
+      "registry_removed": "Verzeichnis {SOURCE} entfernt.",
+      "registry_exists": "Verzeichnis {SOURCE} wurde bereits hinzugefügt.",
+      "registry_missing": "Verzeichnis {SOURCE} steht nicht in der Liste."
+    }
   },
   "daemon": {
     "already_running": "Daemon läuft bereits. Beenden...",
@@ -2278,5 +2426,85 @@
   },
   "common": {
     "select": "Auswählen..."
+  },
+  "plugins": {
+    "permissions": {
+      "media": {
+        "label": "Medien",
+        "desc": "Lesen, was gerade läuft, und Mediaplayer steuern"
+      },
+      "audio": {
+        "label": "Audio",
+        "desc": "Lautstärke lesen und ändern und Audiogeräte sehen"
+      },
+      "system": {
+        "label": "Systeminfo",
+        "desc": "CPU-, Speicher-, Temperatur-, Datenträger- und Akkustatus lesen"
+      },
+      "network": {
+        "label": "Netzwerk",
+        "desc": "Netzwerkstatus sehen und Internetanfragen senden"
+      },
+      "weather": {
+        "label": "Wetter",
+        "desc": "Das aktuelle Wetter lesen"
+      },
+      "location": {
+        "label": "Standort",
+        "desc": "Deinen ungefähren Standort lesen"
+      },
+      "compositor": {
+        "label": "Fenster und Arbeitsbereiche",
+        "desc": "Fenster und Arbeitsbereiche sehen und zwischen ihnen wechseln"
+      },
+      "notifications": {
+        "label": "Benachrichtigungen",
+        "desc": "Benachrichtigungen lesen, löschen und stummschalten"
+      },
+      "clipboard": {
+        "label": "Zwischenablage",
+        "desc": "Den Verlauf der Zwischenablage lesen und Text kopieren"
+      },
+      "wallpaper": {
+        "label": "Hintergrundbild",
+        "desc": "Das Hintergrundbild sehen und ändern"
+      },
+      "theme-control": {
+        "label": "Designsteuerung",
+        "desc": "Design-Voreinstellungen und Matugen-Farben wechseln"
+      },
+      "power": {
+        "label": "Energieaktionen",
+        "desc": "Sperren, Standby, Neustart, Ausschalten und Abmelden"
+      },
+      "shell-settings": {
+        "label": "Shell-Einstellungen",
+        "desc": "Die globalen Shell-Einstellungen lesen und ändern"
+      },
+      "ipc": {
+        "label": "Shell-IPC",
+        "desc": "Andere IPC-Ziele der Shell aufrufen"
+      },
+      "exec": {
+        "label": "Befehle ausführen",
+        "desc": "Beliebige Programme mit deinen Benutzerrechten ausführen"
+      },
+      "unknown": {
+        "label": "Unbekannte Berechtigung"
+      }
+    },
+    "error": {
+      "badArgument": "Ungültiges Argument",
+      "core": "serpantinum-core konnte nicht ausgeführt werden"
+    },
+    "problem": {
+      "badEntry": "Ungültigen Eintrag {index} in {section} übersprungen",
+      "idMismatch": "Die Manifest-ID stimmt nicht mit dem Plugin-Ordner überein",
+      "mainFailed": "Hauptdatei konnte nicht geladen werden: {error}",
+      "manifestInvalid": "Manifest ist ungültig",
+      "manifestMissing": "Manifest fehlt",
+      "newerApi": "Erfordert ein neueres Serpantinum",
+      "unknownContribution": "Nicht unterstützter Beitrag: {name}"
+    }
   }
 }

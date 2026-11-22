@@ -557,7 +557,8 @@
         "media": "Multimedia",
         "system": "System",
         "info": "Informacje",
-        "other": "Inne"
+        "other": "Inne",
+        "plugins": "Wtyczki"
       },
       "search": "Szukaj widżetów",
       "results": "Wyniki",
@@ -734,7 +735,86 @@
     "set_desc": "Zmień ustawienie (notifications, idle, dock, sfx, theme, lang, wallpaper)",
     "trigger_desc": "Uruchom jednorazową akcję (idle, notifications, theme, firstlaunch)",
     "settings_desc": "Otwórz okno ustawień (opcjonalnie na wybranej karcie)",
-    "error_unknown_app": "Błąd: nieznana aplikacja '{ID}'."
+    "error_unknown_app": "Błąd: nieznana aplikacja '{ID}'.",
+    "plugin": {
+      "desc": "Instaluj, zarządzaj i twórz wtyczki",
+      "help": {
+        "usage": "Użycie: serpantinum plugin <polecenie> [argumenty...]",
+        "description": "Instaluj, zarządzaj i twórz wtyczki powłoki.",
+        "list": "Wyświetl zainstalowane i wbudowane wtyczki",
+        "info": "Pokaż szczegóły wtyczki",
+        "install": "Zainstaluj wtyczkę z GitHuba (owner/repo[@ref])",
+        "update": "Zaktualizuj wtyczki lub sprawdź aktualizacje",
+        "remove": "Usuń wtyczkę (--purge usuwa też jej dane)",
+        "enable": "Włącz wtyczkę",
+        "disable": "Wyłącz wtyczkę",
+        "permissions": "Pokaż, nadaj lub cofnij uprawnienia",
+        "ipc": "Wyświetl lub wywołaj metody IPC wtyczki",
+        "window": "Otwórz, zamknij lub przełącz okno wtyczki",
+        "link": "Załaduj lokalny folder wtyczki w miejscu",
+        "unlink": "Przestań ładować powiązaną wtyczkę",
+        "validate": "Sprawdź folder wtyczki pod kątem problemów",
+        "new": "Utwórz wtyczkę z szablonu",
+        "logs": "Pokaż dziennik wtyczki",
+        "search": "Przeszukaj rejestr wtyczek",
+        "registry": "Wyświetl, dodaj lub usuń źródła rejestru"
+      },
+      "core_missing": "Nie znaleziono serpantinum-core.",
+      "none": "Nie zainstalowano żadnych wtyczek.",
+      "col_id": "ID",
+      "col_version": "Wersja",
+      "col_source": "Źródło",
+      "col_enabled": "Włączona",
+      "yes": "tak",
+      "no": "nie",
+      "label_name": "Nazwa",
+      "label_description": "Opis",
+      "label_authors": "Autorzy",
+      "label_homepage": "Strona główna",
+      "label_repo": "Repozytorium",
+      "label_ref": "Ref",
+      "label_commit": "Commit",
+      "label_dir": "Katalog",
+      "label_permissions": "Uprawnienia:",
+      "label_problems": "Problemy:",
+      "label_errors": "Błędy:",
+      "label_warnings": "Ostrzeżenia:",
+      "granted": "nadane",
+      "revoked": "cofnięte",
+      "not_found": "Nie znaleziono wtyczki '{ID}'.",
+      "validation_failed": "Wtyczka nie przeszła walidacji:",
+      "permissions_none": "Ta wtyczka nie prosi o żadne uprawnienia.",
+      "confirm": "Zainstalować tę wtyczkę?",
+      "aborted": "Instalację anulowano.",
+      "installed": "Zainstalowano {NAME} {VERSION} ({ID}).",
+      "enabled": "Włączono {ID}.",
+      "disabled": "Wyłączono {ID}.",
+      "removed": "Usunięto {ID}.",
+      "linked": "Powiązano {ID} z {DIR}.",
+      "unlinked": "Odłączono {ID}.",
+      "updates_none": "Wszystkie wtyczki są aktualne.",
+      "update_available": "{ID}: dostępna aktualizacja ({CURRENT} -> {LATEST})",
+      "updated": "Zaktualizowano {ID} do wersji {VERSION}.",
+      "update_failed": "Nie udało się zaktualizować {ID}: {ERROR}",
+      "valid": "Poprawna wtyczka: {ID} {VERSION}",
+      "invalid": "Wtyczka jest nieprawidłowa.",
+      "permission_granted": "Nadano {PERM} wtyczce {ID}.",
+      "permission_revoked": "Cofnięto {PERM} wtyczce {ID}.",
+      "unknown_permission": "{ID} nie prosi o uprawnienie '{PERM}'.",
+      "invalid_id": "'{ID}' nie jest poprawnym identyfikatorem wtyczki. Użyj małych liter, cyfr i myślników, na przykład twojanazwa.twojawtyczka.",
+      "template_missing": "Brak szablonu wtyczki: {DIR}",
+      "dir_exists": "Katalog '{DIR}' już istnieje i nie jest pusty.",
+      "created": "Utworzono wtyczkę {ID} w {DIR}.",
+      "no_logs": "Dla {ID} nie ma jeszcze dziennika.",
+      "search_none": "Nie znaleziono wtyczek.",
+      "col_installed": "Zainstalowana",
+      "registry_error": "Nie udało się odczytać rejestru {SOURCE}: {ERROR}",
+      "registry_builtin": "wbudowane",
+      "registry_added": "Dodano rejestr {SOURCE}.",
+      "registry_removed": "Usunięto rejestr {SOURCE}.",
+      "registry_exists": "Rejestr {SOURCE} został już dodany.",
+      "registry_missing": "Rejestru {SOURCE} nie ma na liście."
+    }
   },
   "daemon": {
     "already_running": "Demon jest już uruchomiony. Kończenie pracy...",
@@ -944,7 +1024,10 @@
       "theme_wallpapers": "Tapety",
       "general_main": "Ogólne",
       "general_presets": "Presety",
-      "general_weather": "Pogoda"
+      "general_weather": "Pogoda",
+      "plugins": "Wtyczki",
+      "plugins_installed": "Zainstalowane",
+      "plugins_browse": "Przeglądaj"
     },
     "launcher": {
       "position": {
@@ -2138,6 +2221,71 @@
           "desc": "Prognozowana jest zła jakość powietrza"
         }
       }
+    },
+    "plugins": {
+      "install": {
+        "title": "Zainstaluj wtyczkę",
+        "desc": "Wpisz repozytorium GitHub jako owner/repo lub owner/repo@ref",
+        "placeholder": "owner/repo",
+        "button": "Zainstaluj",
+        "confirm": "Potwierdź",
+        "cancel": "Anuluj",
+        "permissions": "Ta wtyczka prosi o dostęp do",
+        "no_permissions": "Ta wtyczka nie prosi o żadne uprawnienia",
+        "failed": "Nie udało się odczytać wtyczki"
+      },
+      "installed": {
+        "title": "Zainstalowane wtyczki",
+        "count": "Zainstalowano: {count}",
+        "empty": "Nie zainstalowano jeszcze żadnych wtyczek"
+      },
+      "update": {
+        "check": "Sprawdź aktualizacje",
+        "none": "Wszystkie wtyczki są aktualne",
+        "available": "Dostępne aktualizacje: {count}",
+        "button": "Aktualizuj"
+      },
+      "source": {
+        "bundled": "Wbudowana",
+        "github": "GitHub",
+        "url": "Adres URL Git",
+        "link": "Folder lokalny",
+        "nix": "Nix"
+      },
+      "problems_count": "Problemy: {count}",
+      "safe": {
+        "title": "Wyłącz wszystkie wtyczki",
+        "desc": "Nie ładuj żadnych wtyczek, przydatne gdy powłoka działa nieprawidłowo"
+      },
+      "repo": "Repozytorium",
+      "commit": "Commit",
+      "problems": "Problemy",
+      "permissions": "Uprawnienia",
+      "unknown_permission": "Nieznane uprawnienie",
+      "reload": "Załaduj ponownie",
+      "open_folder": "Otwórz folder",
+      "open_log": "Otwórz dziennik",
+      "remove": "Usuń",
+      "remove_data": "Usuń razem z danymi",
+      "confirm_click": "Kliknij ponownie, aby potwierdzić",
+      "settings": "Ustawienia wtyczki",
+      "settings_unavailable": "Włącz wtyczkę, aby zobaczyć jej ustawienia",
+      "browse": {
+        "search": "Szukaj wtyczek",
+        "refresh": "Odśwież",
+        "loading": "Wczytywanie rejestru",
+        "empty": "W rejestrze nie ma jeszcze wtyczek",
+        "no_results": "Żadna wtyczka nie pasuje do wyszukiwania",
+        "installed": "Zainstalowana",
+        "source_count": "Wtyczki: {count}",
+        "sources_title": "Źródła rejestru",
+        "sources_desc": "Skąd pochodzi lista wtyczek",
+        "builtin": "Wbudowane",
+        "add_title": "Dodaj rejestr",
+        "add_desc": "Ścieżka do pliku JSON lub repozytorium GitHub z plikiem registry.json w katalogu głównym",
+        "add_button": "Dodaj",
+        "add_placeholder": "owner/repo"
+      }
     }
   },
   "gov_alerts": {
@@ -2277,5 +2425,85 @@
   },
   "common": {
     "select": "Wybierz..."
+  },
+  "plugins": {
+    "permissions": {
+      "media": {
+        "label": "Multimedia",
+        "desc": "Odczytywanie tego, co jest odtwarzane, i sterowanie odtwarzaczami"
+      },
+      "audio": {
+        "label": "Dźwięk",
+        "desc": "Odczytywanie i zmiana głośności oraz podgląd urządzeń audio"
+      },
+      "system": {
+        "label": "Informacje o systemie",
+        "desc": "Odczytywanie stanu procesora, pamięci, temperatury, dysku i baterii"
+      },
+      "network": {
+        "label": "Sieć",
+        "desc": "Podgląd stanu sieci i wysyłanie zapytań internetowych"
+      },
+      "weather": {
+        "label": "Pogoda",
+        "desc": "Odczytywanie aktualnej pogody"
+      },
+      "location": {
+        "label": "Lokalizacja",
+        "desc": "Odczytywanie przybliżonej lokalizacji"
+      },
+      "compositor": {
+        "label": "Okna i obszary robocze",
+        "desc": "Podgląd okien i obszarów roboczych oraz przełączanie między nimi"
+      },
+      "notifications": {
+        "label": "Powiadomienia",
+        "desc": "Odczytywanie, czyszczenie i wyciszanie powiadomień"
+      },
+      "clipboard": {
+        "label": "Schowek",
+        "desc": "Odczytywanie historii schowka i kopiowanie tekstu"
+      },
+      "wallpaper": {
+        "label": "Tapeta",
+        "desc": "Podgląd i zmiana tapety"
+      },
+      "theme-control": {
+        "label": "Sterowanie motywem",
+        "desc": "Przełączanie presetów motywu i kolorów Matugen"
+      },
+      "power": {
+        "label": "Akcje zasilania",
+        "desc": "Blokowanie, uśpienie, restart, wyłączenie i wylogowanie"
+      },
+      "shell-settings": {
+        "label": "Ustawienia powłoki",
+        "desc": "Odczytywanie i zmiana globalnych ustawień powłoki"
+      },
+      "ipc": {
+        "label": "IPC powłoki",
+        "desc": "Wywoływanie innych celów IPC powłoki"
+      },
+      "exec": {
+        "label": "Uruchamianie poleceń",
+        "desc": "Uruchamianie dowolnego programu z Twoimi uprawnieniami"
+      },
+      "unknown": {
+        "label": "Nieznane uprawnienie"
+      }
+    },
+    "error": {
+      "badArgument": "Nieprawidłowy argument",
+      "core": "Nie udało się uruchomić serpantinum-core"
+    },
+    "problem": {
+      "badEntry": "Pominięto nieprawidłowy wpis {index} w {section}",
+      "idMismatch": "Identyfikator w manifeście nie pasuje do folderu wtyczki",
+      "mainFailed": "Nie udało się wczytać głównego pliku: {error}",
+      "manifestInvalid": "Manifest jest nieprawidłowy",
+      "manifestMissing": "Brak manifestu",
+      "newerApi": "Wymaga nowszej wersji Serpantinum",
+      "unknownContribution": "Nieobsługiwany element: {name}"
+    }
   }
 }

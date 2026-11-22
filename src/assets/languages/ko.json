@@ -48,7 +48,10 @@
       "theme_wallpapers": "배경화면",
       "general_main": "일반",
       "general_presets": "프리셋",
-      "general_weather": "날씨"
+      "general_weather": "날씨",
+      "plugins": "플러그인",
+      "plugins_installed": "설치됨",
+      "plugins_browse": "둘러보기"
     },
     "launcher": {
       "position": {
@@ -1242,6 +1245,71 @@
           "desc": "대기질이 나쁠 것으로 예보되어 있습니다"
         }
       }
+    },
+    "plugins": {
+      "install": {
+        "title": "플러그인 설치",
+        "desc": "GitHub 저장소를 owner/repo 또는 owner/repo@ref 형식으로 입력하세요",
+        "placeholder": "owner/repo",
+        "button": "설치",
+        "confirm": "확인",
+        "cancel": "취소",
+        "permissions": "이 플러그인이 접근을 요청하는 항목",
+        "no_permissions": "이 플러그인은 권한을 요청하지 않습니다",
+        "failed": "플러그인을 읽을 수 없습니다"
+      },
+      "installed": {
+        "title": "설치된 플러그인",
+        "count": "{count}개 설치됨",
+        "empty": "아직 설치된 플러그인이 없습니다"
+      },
+      "update": {
+        "check": "업데이트 확인",
+        "none": "모든 플러그인이 최신 상태입니다",
+        "available": "업데이트 {count}개 사용 가능",
+        "button": "업데이트"
+      },
+      "source": {
+        "bundled": "기본 제공",
+        "github": "GitHub",
+        "url": "Git URL",
+        "link": "로컬 폴더",
+        "nix": "Nix"
+      },
+      "problems_count": "문제 {count}개",
+      "safe": {
+        "title": "모든 플러그인 끄기",
+        "desc": "플러그인을 불러오지 않습니다. 셸이 제대로 동작하지 않을 때 유용합니다"
+      },
+      "repo": "저장소",
+      "commit": "커밋",
+      "problems": "문제",
+      "permissions": "권한",
+      "unknown_permission": "알 수 없는 권한",
+      "reload": "다시 불러오기",
+      "open_folder": "폴더 열기",
+      "open_log": "로그 열기",
+      "remove": "제거",
+      "remove_data": "데이터와 함께 제거",
+      "confirm_click": "확인하려면 다시 클릭하세요",
+      "settings": "플러그인 설정",
+      "settings_unavailable": "설정을 보려면 플러그인을 켜세요",
+      "browse": {
+        "search": "플러그인 검색",
+        "refresh": "새로 고침",
+        "loading": "레지스트리 불러오는 중",
+        "empty": "레지스트리에 아직 플러그인이 없습니다",
+        "no_results": "검색과 일치하는 플러그인이 없습니다",
+        "installed": "설치됨",
+        "source_count": "플러그인 {count}개",
+        "sources_title": "레지스트리 소스",
+        "sources_desc": "플러그인 목록을 가져오는 곳",
+        "builtin": "기본 제공",
+        "add_title": "레지스트리 추가",
+        "add_desc": "JSON 파일 경로 또는 루트에 registry.json이 있는 GitHub 저장소",
+        "add_button": "추가",
+        "add_placeholder": "owner/repo"
+      }
     }
   },
   "sysnotif": {
@@ -1796,7 +1864,8 @@
         "media": "미디어",
         "system": "시스템",
         "info": "정보",
-        "other": "기타"
+        "other": "기타",
+        "plugins": "플러그인"
       },
       "search": "위젯 검색",
       "results": "결과",
@@ -1973,7 +2042,86 @@
     "set_desc": "설정 변경 (notifications, idle, dock, sfx, theme, lang, wallpaper)",
     "trigger_desc": "일회성 작업 실행 (idle, notifications, theme, firstlaunch)",
     "settings_desc": "설정 창을 엽니다 (원하는 탭 지정 가능)",
-    "error_unknown_app": "오류: 알 수 없는 앱 '{ID}'."
+    "error_unknown_app": "오류: 알 수 없는 앱 '{ID}'.",
+    "plugin": {
+      "desc": "플러그인 설치, 관리 및 개발",
+      "help": {
+        "usage": "사용법: serpantinum plugin <명령> [인수...]",
+        "description": "셸 플러그인을 설치, 관리 및 개발합니다.",
+        "list": "설치된 플러그인과 기본 제공 플러그인 나열",
+        "info": "플러그인의 자세한 정보 표시",
+        "install": "GitHub에서 플러그인 설치 (owner/repo[@ref])",
+        "update": "플러그인을 업데이트하거나 업데이트 확인",
+        "remove": "플러그인 제거 (--purge는 데이터도 삭제)",
+        "enable": "플러그인 켜기",
+        "disable": "플러그인 끄기",
+        "permissions": "권한 표시, 부여 또는 취소",
+        "ipc": "플러그인의 IPC 메서드 나열 또는 호출",
+        "window": "플러그인 창 열기, 닫기 또는 전환",
+        "link": "로컬 플러그인 폴더를 그 자리에서 불러오기",
+        "unlink": "연결된 플러그인 불러오기 중지",
+        "validate": "플러그인 폴더에 문제가 없는지 확인",
+        "new": "템플릿에서 플러그인 만들기",
+        "logs": "플러그인의 로그 표시",
+        "search": "플러그인 레지스트리 검색",
+        "registry": "레지스트리 소스 나열, 추가 또는 제거"
+      },
+      "core_missing": "serpantinum-core를 찾을 수 없습니다.",
+      "none": "설치된 플러그인이 없습니다.",
+      "col_id": "ID",
+      "col_version": "버전",
+      "col_source": "소스",
+      "col_enabled": "사용",
+      "yes": "예",
+      "no": "아니요",
+      "label_name": "이름",
+      "label_description": "설명",
+      "label_authors": "작성자",
+      "label_homepage": "홈페이지",
+      "label_repo": "저장소",
+      "label_ref": "참조",
+      "label_commit": "커밋",
+      "label_dir": "디렉터리",
+      "label_permissions": "권한:",
+      "label_problems": "문제:",
+      "label_errors": "오류:",
+      "label_warnings": "경고:",
+      "granted": "부여됨",
+      "revoked": "취소됨",
+      "not_found": "플러그인 '{ID}'을(를) 찾을 수 없습니다.",
+      "validation_failed": "플러그인이 검증을 통과하지 못했습니다:",
+      "permissions_none": "이 플러그인은 권한을 요청하지 않습니다.",
+      "confirm": "이 플러그인을 설치할까요?",
+      "aborted": "설치를 취소했습니다.",
+      "installed": "{NAME} {VERSION} ({ID})을(를) 설치했습니다.",
+      "enabled": "{ID}을(를) 켰습니다.",
+      "disabled": "{ID}을(를) 껐습니다.",
+      "removed": "{ID}을(를) 제거했습니다.",
+      "linked": "{DIR}에서 {ID}을(를) 연결했습니다.",
+      "unlinked": "{ID}의 연결을 해제했습니다.",
+      "updates_none": "모든 플러그인이 최신 상태입니다.",
+      "update_available": "{ID}: 업데이트 사용 가능 ({CURRENT} -> {LATEST})",
+      "updated": "{ID}을(를) {VERSION}(으)로 업데이트했습니다.",
+      "update_failed": "{ID}을(를) 업데이트할 수 없습니다: {ERROR}",
+      "valid": "올바른 플러그인: {ID} {VERSION}",
+      "invalid": "플러그인이 올바르지 않습니다.",
+      "permission_granted": "{ID}에 {PERM} 권한을 부여했습니다.",
+      "permission_revoked": "{ID}의 {PERM} 권한을 취소했습니다.",
+      "unknown_permission": "{ID}은(는) '{PERM}' 권한을 요청하지 않습니다.",
+      "invalid_id": "'{ID}'은(는) 올바른 플러그인 ID가 아닙니다. 소문자, 숫자, 하이픈을 사용하세요. 예: yourname.yourplugin.",
+      "template_missing": "플러그인 템플릿이 없습니다: {DIR}",
+      "dir_exists": "디렉터리 '{DIR}'이(가) 이미 있고 비어 있지 않습니다.",
+      "created": "{DIR}에 플러그인 {ID}을(를) 만들었습니다.",
+      "no_logs": "{ID}의 로그가 아직 없습니다.",
+      "search_none": "플러그인을 찾을 수 없습니다.",
+      "col_installed": "설치됨",
+      "registry_error": "레지스트리 {SOURCE}을(를) 읽을 수 없습니다: {ERROR}",
+      "registry_builtin": "기본 제공",
+      "registry_added": "레지스트리 {SOURCE}을(를) 추가했습니다.",
+      "registry_removed": "레지스트리 {SOURCE}을(를) 제거했습니다.",
+      "registry_exists": "레지스트리 {SOURCE}은(는) 이미 추가되어 있습니다.",
+      "registry_missing": "레지스트리 {SOURCE}은(는) 목록에 없습니다."
+    }
   },
   "daemon": {
     "already_running": "데몬이 이미 실행 중입니다. 종료합니다...",
@@ -2277,5 +2425,85 @@
   },
   "common": {
     "select": "선택..."
+  },
+  "plugins": {
+    "permissions": {
+      "media": {
+        "label": "미디어",
+        "desc": "재생 중인 항목을 읽고 미디어 플레이어를 제어"
+      },
+      "audio": {
+        "label": "오디오",
+        "desc": "볼륨을 읽고 변경하며 오디오 장치를 확인"
+      },
+      "system": {
+        "label": "시스템 정보",
+        "desc": "CPU, 메모리, 온도, 디스크 및 배터리 상태를 읽기"
+      },
+      "network": {
+        "label": "네트워크",
+        "desc": "네트워크 상태를 확인하고 인터넷 요청을 보내기"
+      },
+      "weather": {
+        "label": "날씨",
+        "desc": "현재 날씨를 읽기"
+      },
+      "location": {
+        "label": "위치",
+        "desc": "대략적인 위치를 읽기"
+      },
+      "compositor": {
+        "label": "창과 작업 공간",
+        "desc": "창과 작업 공간을 확인하고 서로 전환"
+      },
+      "notifications": {
+        "label": "알림",
+        "desc": "알림을 읽고, 지우고, 음소거"
+      },
+      "clipboard": {
+        "label": "클립보드",
+        "desc": "클립보드 기록을 읽고 텍스트를 복사"
+      },
+      "wallpaper": {
+        "label": "배경화면",
+        "desc": "배경화면을 확인하고 변경"
+      },
+      "theme-control": {
+        "label": "테마 제어",
+        "desc": "테마 프리셋과 Matugen 색상을 전환"
+      },
+      "power": {
+        "label": "전원 동작",
+        "desc": "잠금, 절전, 다시 시작, 전원 끄기 및 로그아웃"
+      },
+      "shell-settings": {
+        "label": "셸 설정",
+        "desc": "전역 셸 설정을 읽고 변경"
+      },
+      "ipc": {
+        "label": "셸 IPC",
+        "desc": "셸의 다른 IPC 대상을 호출"
+      },
+      "exec": {
+        "label": "명령 실행",
+        "desc": "사용자 권한으로 모든 프로그램을 실행"
+      },
+      "unknown": {
+        "label": "알 수 없는 권한"
+      }
+    },
+    "error": {
+      "badArgument": "잘못된 인수",
+      "core": "serpantinum-core를 실행할 수 없습니다"
+    },
+    "problem": {
+      "badEntry": "{section}의 잘못된 항목 {index}을(를) 건너뛰었습니다",
+      "idMismatch": "매니페스트 ID가 플러그인 폴더와 일치하지 않습니다",
+      "mainFailed": "메인 파일을 불러오지 못했습니다: {error}",
+      "manifestInvalid": "매니페스트가 올바르지 않습니다",
+      "manifestMissing": "매니페스트가 없습니다",
+      "newerApi": "더 최신 버전의 Serpantinum이 필요합니다",
+      "unknownContribution": "지원되지 않는 기여 항목: {name}"
+    }
   }
 }

@@ -647,6 +647,17 @@ Item {
         { id: "Screenshot", key: "screenshot", name: "Screenshot", icon: "󰹑", file: "screenshot/ScreenshotTab.qml" },
         { id: "Wellbeing", key: "wellbeing", name: "Wellbeing", icon: "󰄉", separatorBefore: true, file: "wellbeing/DigitalWellbeingTab.qml" },
         { id: "Idle", key: "idle", name: "Idle", icon: "󰒲", file: "IdleTab.qml" },
+        {
+            id: "Plugins",
+            key: "plugins",
+            name: "Plugins",
+            icon: "󰏗",
+            file: "plugins/PluginsTab.qml",
+            subtabs: [
+                { id: "PluginsInstalled", key: "plugins_installed", name: "Installed", icon: "󰏗", file: "plugins/PluginsTab.qml" },
+                { id: "PluginsBrowse", key: "plugins_browse", name: "Browse", icon: "󰀻", file: "plugins/PluginBrowser.qml" }
+            ]
+        },
         { id: "About", key: "about", name: "About", icon: "󰋽", separatorBefore: true, file: "AboutTab.qml" }
     ]
 

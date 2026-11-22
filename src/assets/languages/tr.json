@@ -48,7 +48,10 @@
       "theme_wallpapers": "Duvar kâğıtları",
       "general_main": "Genel",
       "general_presets": "Ön ayarlar",
-      "general_weather": "Hava durumu"
+      "general_weather": "Hava durumu",
+      "plugins": "Eklentiler",
+      "plugins_installed": "Yüklü",
+      "plugins_browse": "Göz at"
     },
     "launcher": {
       "position": {
@@ -1242,6 +1245,71 @@
           "desc": "Kötü hava kalitesi tahmin ediliyor"
         }
       }
+    },
+    "plugins": {
+      "install": {
+        "title": "Eklenti yükle",
+        "desc": "Bir GitHub deposunu owner/repo veya owner/repo@ref biçiminde girin",
+        "placeholder": "owner/repo",
+        "button": "Yükle",
+        "confirm": "Onayla",
+        "cancel": "İptal",
+        "permissions": "Bu eklenti şunlara erişim istiyor",
+        "no_permissions": "Bu eklenti izin istemiyor",
+        "failed": "Eklenti okunamadı"
+      },
+      "installed": {
+        "title": "Yüklü eklentiler",
+        "count": "{count} yüklü",
+        "empty": "Henüz eklenti yüklenmedi"
+      },
+      "update": {
+        "check": "Güncellemeleri denetle",
+        "none": "Tüm eklentiler güncel",
+        "available": "{count} güncelleme var",
+        "button": "Güncelle"
+      },
+      "source": {
+        "bundled": "Dahili",
+        "github": "GitHub",
+        "url": "Git URL'si",
+        "link": "Yerel klasör",
+        "nix": "Nix"
+      },
+      "problems_count": "{count} sorun",
+      "safe": {
+        "title": "Tüm eklentileri devre dışı bırak",
+        "desc": "Hiçbir eklentiyi yüklemez, kabuk düzgün çalışmadığında işe yarar"
+      },
+      "repo": "Depo",
+      "commit": "Commit",
+      "problems": "Sorunlar",
+      "permissions": "İzinler",
+      "unknown_permission": "Bilinmeyen izin",
+      "reload": "Yeniden yükle",
+      "open_folder": "Klasörü aç",
+      "open_log": "Günlüğü aç",
+      "remove": "Kaldır",
+      "remove_data": "Verilerle birlikte kaldır",
+      "confirm_click": "Onaylamak için tekrar tıklayın",
+      "settings": "Eklenti ayarları",
+      "settings_unavailable": "Ayarlarını görmek için eklentiyi etkinleştirin",
+      "browse": {
+        "search": "Eklenti ara",
+        "refresh": "Yenile",
+        "loading": "Kayıt defteri yükleniyor",
+        "empty": "Kayıt defterinde henüz eklenti yok",
+        "no_results": "Aramanızla eşleşen eklenti yok",
+        "installed": "Yüklü",
+        "source_count": "{count} eklenti",
+        "sources_title": "Kayıt defteri kaynakları",
+        "sources_desc": "Eklenti listesinin geldiği yer",
+        "builtin": "Dahili",
+        "add_title": "Kayıt defteri ekle",
+        "add_desc": "Bir JSON dosyasının yolu veya kök dizininde registry.json bulunan bir GitHub deposu",
+        "add_button": "Ekle",
+        "add_placeholder": "owner/repo"
+      }
     }
   },
   "sysnotif": {
@@ -1796,7 +1864,8 @@
         "media": "Medya",
         "system": "Sistem",
         "info": "Bilgi",
-        "other": "Diğer"
+        "other": "Diğer",
+        "plugins": "Eklentiler"
       },
       "search": "Widget ara",
       "results": "Sonuçlar",
@@ -1973,7 +2042,86 @@
     "set_desc": "Bir ayarı değiştir (notifications, idle, dock, sfx, theme, lang, wallpaper)",
     "trigger_desc": "Tek seferlik bir eylem çalıştır (idle, notifications, theme, firstlaunch)",
     "settings_desc": "Ayarlar penceresini aç (isteğe bağlı olarak belirli bir sekmede)",
-    "error_unknown_app": "Hata: bilinmeyen uygulama '{ID}'."
+    "error_unknown_app": "Hata: bilinmeyen uygulama '{ID}'.",
+    "plugin": {
+      "desc": "Eklentileri yükleyin, yönetin ve geliştirin",
+      "help": {
+        "usage": "Kullanım: serpantinum plugin <komut> [argümanlar...]",
+        "description": "Kabuk eklentilerini yükleyin, yönetin ve geliştirin.",
+        "list": "Yüklü ve dahili eklentileri listele",
+        "info": "Bir eklentinin ayrıntılarını göster",
+        "install": "GitHub'dan eklenti yükle (owner/repo[@ref])",
+        "update": "Eklentileri güncelle veya güncellemeleri denetle",
+        "remove": "Bir eklentiyi kaldır (--purge verilerini de siler)",
+        "enable": "Bir eklentiyi etkinleştir",
+        "disable": "Bir eklentiyi devre dışı bırak",
+        "permissions": "İzinleri göster, ver veya geri al",
+        "ipc": "Bir eklentinin IPC yöntemlerini listele veya çağır",
+        "window": "Bir eklenti penceresini aç, kapat veya değiştir",
+        "link": "Yerel bir eklenti klasörünü yerinde yükle",
+        "unlink": "Bağlı bir eklentiyi yüklemeyi bırak",
+        "validate": "Bir eklenti klasöründe sorun olup olmadığını denetle",
+        "new": "Şablondan eklenti oluştur",
+        "logs": "Bir eklentinin günlüğünü göster",
+        "search": "Eklenti kayıt defterinde ara",
+        "registry": "Kayıt defteri kaynaklarını listele, ekle veya kaldır"
+      },
+      "core_missing": "serpantinum-core bulunamadı.",
+      "none": "Yüklü eklenti yok.",
+      "col_id": "ID",
+      "col_version": "Sürüm",
+      "col_source": "Kaynak",
+      "col_enabled": "Etkin",
+      "yes": "evet",
+      "no": "hayır",
+      "label_name": "Ad",
+      "label_description": "Açıklama",
+      "label_authors": "Yazarlar",
+      "label_homepage": "Ana sayfa",
+      "label_repo": "Depo",
+      "label_ref": "Ref",
+      "label_commit": "Commit",
+      "label_dir": "Dizin",
+      "label_permissions": "İzinler:",
+      "label_problems": "Sorunlar:",
+      "label_errors": "Hatalar:",
+      "label_warnings": "Uyarılar:",
+      "granted": "verildi",
+      "revoked": "geri alındı",
+      "not_found": "'{ID}' eklentisi bulunamadı.",
+      "validation_failed": "Eklenti doğrulamayı geçemedi:",
+      "permissions_none": "Bu eklenti izin istemiyor.",
+      "confirm": "Bu eklenti yüklensin mi?",
+      "aborted": "Yükleme iptal edildi.",
+      "installed": "{NAME} {VERSION} ({ID}) yüklendi.",
+      "enabled": "{ID} etkinleştirildi.",
+      "disabled": "{ID} devre dışı bırakıldı.",
+      "removed": "{ID} kaldırıldı.",
+      "linked": "{ID}, {DIR} konumundan bağlandı.",
+      "unlinked": "{ID} bağlantısı kaldırıldı.",
+      "updates_none": "Tüm eklentiler güncel.",
+      "update_available": "{ID}: güncelleme var ({CURRENT} -> {LATEST})",
+      "updated": "{ID}, {VERSION} sürümüne güncellendi.",
+      "update_failed": "{ID} güncellenemedi: {ERROR}",
+      "valid": "Geçerli eklenti: {ID} {VERSION}",
+      "invalid": "Eklenti geçerli değil.",
+      "permission_granted": "{PERM} izni {ID} eklentisine verildi.",
+      "permission_revoked": "{PERM} izni {ID} eklentisinden geri alındı.",
+      "unknown_permission": "{ID}, '{PERM}' iznini istemiyor.",
+      "invalid_id": "'{ID}' geçerli bir eklenti kimliği değil. Küçük harf, rakam ve tire kullanın, örneğin yourname.yourplugin.",
+      "template_missing": "Eklenti şablonu eksik: {DIR}",
+      "dir_exists": "'{DIR}' dizini zaten var ve boş değil.",
+      "created": "{ID} eklentisi {DIR} içinde oluşturuldu.",
+      "no_logs": "{ID} için henüz günlük yok.",
+      "search_none": "Eklenti bulunamadı.",
+      "col_installed": "Yüklü",
+      "registry_error": "{SOURCE} kayıt defteri okunamadı: {ERROR}",
+      "registry_builtin": "dahili",
+      "registry_added": "{SOURCE} kayıt defteri eklendi.",
+      "registry_removed": "{SOURCE} kayıt defteri kaldırıldı.",
+      "registry_exists": "{SOURCE} kayıt defteri zaten eklenmiş.",
+      "registry_missing": "{SOURCE} kayıt defteri listede yok."
+    }
   },
   "daemon": {
     "already_running": "Arka plan programı zaten çalışıyor. Çıkılıyor...",
@@ -2277,5 +2425,85 @@
   },
   "common": {
     "select": "Seç..."
+  },
+  "plugins": {
+    "permissions": {
+      "media": {
+        "label": "Medya",
+        "desc": "Çalan içeriği okuma ve medya oynatıcılarını denetleme"
+      },
+      "audio": {
+        "label": "Ses",
+        "desc": "Ses seviyesini okuma ve değiştirme, ses aygıtlarını görme"
+      },
+      "system": {
+        "label": "Sistem bilgisi",
+        "desc": "CPU, bellek, sıcaklık, disk ve pil durumunu okuma"
+      },
+      "network": {
+        "label": "Ağ",
+        "desc": "Ağ durumunu görme ve internet istekleri yapma"
+      },
+      "weather": {
+        "label": "Hava durumu",
+        "desc": "Güncel hava durumunu okuma"
+      },
+      "location": {
+        "label": "Konum",
+        "desc": "Yaklaşık konumunuzu okuma"
+      },
+      "compositor": {
+        "label": "Pencereler ve çalışma alanları",
+        "desc": "Pencereleri ve çalışma alanlarını görme ve aralarında geçiş yapma"
+      },
+      "notifications": {
+        "label": "Bildirimler",
+        "desc": "Bildirimleri okuma, temizleme ve sessize alma"
+      },
+      "clipboard": {
+        "label": "Pano",
+        "desc": "Pano geçmişini okuma ve metin kopyalama"
+      },
+      "wallpaper": {
+        "label": "Duvar kâğıdı",
+        "desc": "Duvar kâğıdını görme ve değiştirme"
+      },
+      "theme-control": {
+        "label": "Tema denetimi",
+        "desc": "Tema ön ayarlarını ve Matugen renklerini değiştirme"
+      },
+      "power": {
+        "label": "Güç eylemleri",
+        "desc": "Kilitleme, askıya alma, yeniden başlatma, kapatma ve oturumu kapatma"
+      },
+      "shell-settings": {
+        "label": "Kabuk ayarları",
+        "desc": "Genel kabuk ayarlarını okuma ve değiştirme"
+      },
+      "ipc": {
+        "label": "Kabuk IPC'si",
+        "desc": "Kabuğun diğer IPC hedeflerini çağırma"
+      },
+      "exec": {
+        "label": "Komut çalıştırma",
+        "desc": "Kullanıcı haklarınızla herhangi bir programı çalıştırma"
+      },
+      "unknown": {
+        "label": "Bilinmeyen izin"
+      }
+    },
+    "error": {
+      "badArgument": "Geçersiz argüman",
+      "core": "serpantinum-core çalıştırılamadı"
+    },
+    "problem": {
+      "badEntry": "{section} içindeki geçersiz {index}. girdi atlandı",
+      "idMismatch": "Manifest kimliği eklenti klasörüyle eşleşmiyor",
+      "mainFailed": "Ana dosya yüklenemedi: {error}",
+      "manifestInvalid": "Manifest geçerli değil",
+      "manifestMissing": "Manifest eksik",
+      "newerApi": "Daha yeni bir Serpantinum gerektirir",
+      "unknownContribution": "Desteklenmeyen katkı: {name}"
+    }
   }
 }

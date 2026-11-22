@@ -48,7 +48,10 @@
       "theme_wallpapers": "桌布",
       "general_main": "一般",
       "general_presets": "預設集",
-      "general_weather": "天氣"
+      "general_weather": "天氣",
+      "plugins": "外掛",
+      "plugins_installed": "已安裝",
+      "plugins_browse": "瀏覽"
     },
     "launcher": {
       "position": {
@@ -1242,6 +1245,71 @@
           "desc": "預報空氣品質不佳"
         }
       }
+    },
+    "plugins": {
+      "install": {
+        "title": "安裝外掛",
+        "desc": "輸入 GitHub 儲存庫，格式為 owner/repo 或 owner/repo@ref",
+        "placeholder": "owner/repo",
+        "button": "安裝",
+        "confirm": "確認",
+        "cancel": "取消",
+        "permissions": "此外掛要求存取",
+        "no_permissions": "此外掛不需要任何權限",
+        "failed": "無法讀取該外掛"
+      },
+      "installed": {
+        "title": "已安裝的外掛",
+        "count": "已安裝 {count} 個",
+        "empty": "尚未安裝任何外掛"
+      },
+      "update": {
+        "check": "檢查更新",
+        "none": "所有外掛皆為最新",
+        "available": "有 {count} 個可用更新",
+        "button": "更新"
+      },
+      "source": {
+        "bundled": "內建",
+        "github": "GitHub",
+        "url": "Git 網址",
+        "link": "本機資料夾",
+        "nix": "Nix"
+      },
+      "problems_count": "{count} 個問題",
+      "safe": {
+        "title": "停用所有外掛",
+        "desc": "不載入任何外掛，適用於 shell 運作異常時"
+      },
+      "repo": "儲存庫",
+      "commit": "提交",
+      "problems": "問題",
+      "permissions": "權限",
+      "unknown_permission": "未知權限",
+      "reload": "重新載入",
+      "open_folder": "開啟資料夾",
+      "open_log": "開啟記錄檔",
+      "remove": "移除",
+      "remove_data": "連同資料一起移除",
+      "confirm_click": "再次點擊以確認",
+      "settings": "外掛設定",
+      "settings_unavailable": "啟用外掛後才能檢視其設定",
+      "browse": {
+        "search": "搜尋外掛",
+        "refresh": "重新整理",
+        "loading": "正在載入登錄庫",
+        "empty": "登錄庫中尚無外掛",
+        "no_results": "沒有符合搜尋的外掛",
+        "installed": "已安裝",
+        "source_count": "{count} 個外掛",
+        "sources_title": "登錄庫來源",
+        "sources_desc": "外掛清單的來源",
+        "builtin": "內建",
+        "add_title": "新增登錄庫",
+        "add_desc": "JSON 檔案的路徑，或根目錄含有 registry.json 的 GitHub 儲存庫",
+        "add_button": "新增",
+        "add_placeholder": "owner/repo"
+      }
     }
   },
   "sysnotif": {
@@ -1796,7 +1864,8 @@
         "media": "媒體",
         "system": "系統",
         "info": "資訊",
-        "other": "其他"
+        "other": "其他",
+        "plugins": "外掛"
       },
       "search": "搜尋小工具",
       "results": "結果",
@@ -1973,7 +2042,86 @@
     "set_desc": "變更設定 (notifications, idle, dock, sfx, theme, lang, wallpaper)",
     "trigger_desc": "執行一次性操作 (idle, notifications, theme, firstlaunch)",
     "settings_desc": "開啟設定視窗（可指定分頁）",
-    "error_unknown_app": "錯誤：未知的應用程式 '{ID}'。"
+    "error_unknown_app": "錯誤：未知的應用程式 '{ID}'。",
+    "plugin": {
+      "desc": "安裝、管理與開發外掛",
+      "help": {
+        "usage": "用法：serpantinum plugin <指令> [引數...]",
+        "description": "安裝、管理與開發 shell 外掛。",
+        "list": "列出已安裝與內建的外掛",
+        "info": "顯示外掛的詳細資訊",
+        "install": "從 GitHub 安裝外掛 (owner/repo[@ref])",
+        "update": "更新外掛或檢查更新",
+        "remove": "移除外掛（--purge 會一併刪除其資料）",
+        "enable": "啟用外掛",
+        "disable": "停用外掛",
+        "permissions": "顯示、授予或撤銷權限",
+        "ipc": "列出或呼叫外掛的 IPC 方法",
+        "window": "開啟、關閉或切換外掛視窗",
+        "link": "就地載入本機外掛資料夾",
+        "unlink": "停止載入已連結的外掛",
+        "validate": "檢查外掛資料夾是否有問題",
+        "new": "依範本建立外掛",
+        "logs": "顯示外掛的記錄檔",
+        "search": "搜尋外掛登錄庫",
+        "registry": "列出、新增或移除登錄庫來源"
+      },
+      "core_missing": "找不到 serpantinum-core。",
+      "none": "尚未安裝任何外掛。",
+      "col_id": "ID",
+      "col_version": "版本",
+      "col_source": "來源",
+      "col_enabled": "已啟用",
+      "yes": "是",
+      "no": "否",
+      "label_name": "名稱",
+      "label_description": "說明",
+      "label_authors": "作者",
+      "label_homepage": "首頁",
+      "label_repo": "儲存庫",
+      "label_ref": "參照",
+      "label_commit": "提交",
+      "label_dir": "目錄",
+      "label_permissions": "權限：",
+      "label_problems": "問題：",
+      "label_errors": "錯誤：",
+      "label_warnings": "警告：",
+      "granted": "已授予",
+      "revoked": "已撤銷",
+      "not_found": "找不到外掛「{ID}」。",
+      "validation_failed": "外掛未通過驗證：",
+      "permissions_none": "此外掛不需要任何權限。",
+      "confirm": "安裝此外掛？",
+      "aborted": "已取消安裝。",
+      "installed": "已安裝 {NAME} {VERSION} ({ID})。",
+      "enabled": "已啟用 {ID}。",
+      "disabled": "已停用 {ID}。",
+      "removed": "已移除 {ID}。",
+      "linked": "已從 {DIR} 連結 {ID}。",
+      "unlinked": "已取消連結 {ID}。",
+      "updates_none": "所有外掛皆為最新。",
+      "update_available": "{ID}：有可用更新 ({CURRENT} -> {LATEST})",
+      "updated": "已將 {ID} 更新至 {VERSION}。",
+      "update_failed": "無法更新 {ID}：{ERROR}",
+      "valid": "有效的外掛：{ID} {VERSION}",
+      "invalid": "該外掛無效。",
+      "permission_granted": "已向 {ID} 授予 {PERM}。",
+      "permission_revoked": "已撤銷 {ID} 的 {PERM}。",
+      "unknown_permission": "{ID} 未要求「{PERM}」權限。",
+      "invalid_id": "「{ID}」不是有效的外掛 ID。請使用小寫字母、數字與連字號，例如 yourname.yourplugin。",
+      "template_missing": "缺少外掛範本：{DIR}",
+      "dir_exists": "目錄「{DIR}」已存在且不是空的。",
+      "created": "已在 {DIR} 中建立外掛 {ID}。",
+      "no_logs": "{ID} 還沒有記錄檔。",
+      "search_none": "找不到外掛。",
+      "col_installed": "已安裝",
+      "registry_error": "無法讀取登錄庫 {SOURCE}：{ERROR}",
+      "registry_builtin": "內建",
+      "registry_added": "已新增登錄庫 {SOURCE}。",
+      "registry_removed": "已移除登錄庫 {SOURCE}。",
+      "registry_exists": "登錄庫 {SOURCE} 已新增。",
+      "registry_missing": "登錄庫 {SOURCE} 不在清單中。"
+    }
   },
   "daemon": {
     "already_running": "常駐程式已在執行中。正在結束...",
@@ -2277,5 +2425,85 @@
   },
   "common": {
     "select": "選取..."
+  },
+  "plugins": {
+    "permissions": {
+      "media": {
+        "label": "媒體",
+        "desc": "讀取正在播放的內容並控制媒體播放器"
+      },
+      "audio": {
+        "label": "音訊",
+        "desc": "讀取與變更音量，檢視音訊裝置"
+      },
+      "system": {
+        "label": "系統資訊",
+        "desc": "讀取 CPU、記憶體、溫度、磁碟與電池狀態"
+      },
+      "network": {
+        "label": "網路",
+        "desc": "檢視網路狀態並發出網際網路請求"
+      },
+      "weather": {
+        "label": "天氣",
+        "desc": "讀取目前天氣"
+      },
+      "location": {
+        "label": "位置",
+        "desc": "讀取你的大致位置"
+      },
+      "compositor": {
+        "label": "視窗與工作區",
+        "desc": "檢視視窗與工作區並在它們之間切換"
+      },
+      "notifications": {
+        "label": "通知",
+        "desc": "讀取、清除與靜音通知"
+      },
+      "clipboard": {
+        "label": "剪貼簿",
+        "desc": "讀取剪貼簿歷史並複製文字"
+      },
+      "wallpaper": {
+        "label": "桌布",
+        "desc": "檢視並變更桌布"
+      },
+      "theme-control": {
+        "label": "主題控制",
+        "desc": "切換主題預設與 Matugen 色彩"
+      },
+      "power": {
+        "label": "電源操作",
+        "desc": "鎖定、暫停、重新啟動、關機與登出"
+      },
+      "shell-settings": {
+        "label": "Shell 設定",
+        "desc": "讀取並變更全域 shell 設定"
+      },
+      "ipc": {
+        "label": "Shell IPC",
+        "desc": "呼叫 shell 的其他 IPC 目標"
+      },
+      "exec": {
+        "label": "執行指令",
+        "desc": "以你的使用者權限執行任何程式"
+      },
+      "unknown": {
+        "label": "未知權限"
+      }
+    },
+    "error": {
+      "badArgument": "參數無效",
+      "core": "無法執行 serpantinum-core"
+    },
+    "problem": {
+      "badEntry": "已略過 {section} 中無效的第 {index} 項",
+      "idMismatch": "資訊清單中的 ID 與外掛資料夾不符",
+      "mainFailed": "主檔案載入失敗：{error}",
+      "manifestInvalid": "資訊清單無效",
+      "manifestMissing": "缺少資訊清單",
+      "newerApi": "需要較新版本的 Serpantinum",
+      "unknownContribution": "不支援的貢獻項目：{name}"
+    }
   }
 }

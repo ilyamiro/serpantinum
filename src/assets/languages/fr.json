@@ -48,7 +48,10 @@
       "theme_wallpapers": "Fonds d'écran",
       "general_main": "Général",
       "general_presets": "Préréglages",
-      "general_weather": "Météo"
+      "general_weather": "Météo",
+      "plugins": "Plugins",
+      "plugins_installed": "Installés",
+      "plugins_browse": "Parcourir"
     },
     "launcher": {
       "position": {
@@ -1242,6 +1245,71 @@
           "desc": "Une mauvaise qualité de l'air est prévue"
         }
       }
+    },
+    "plugins": {
+      "install": {
+        "title": "Installer un plugin",
+        "desc": "Saisissez un dépôt GitHub sous la forme owner/repo ou owner/repo@ref",
+        "placeholder": "owner/repo",
+        "button": "Installer",
+        "confirm": "Confirmer",
+        "cancel": "Annuler",
+        "permissions": "Ce plugin demande l'accès à",
+        "no_permissions": "Ce plugin ne demande aucune permission",
+        "failed": "Impossible de lire le plugin"
+      },
+      "installed": {
+        "title": "Plugins installés",
+        "count": "{count} installé(s)",
+        "empty": "Aucun plugin installé pour le moment"
+      },
+      "update": {
+        "check": "Rechercher des mises à jour",
+        "none": "Tous les plugins sont à jour",
+        "available": "{count} mise(s) à jour disponible(s)",
+        "button": "Mettre à jour"
+      },
+      "source": {
+        "bundled": "Intégré",
+        "github": "GitHub",
+        "url": "URL Git",
+        "link": "Dossier local",
+        "nix": "Nix"
+      },
+      "problems_count": "{count} problème(s)",
+      "safe": {
+        "title": "Désactiver tous les plugins",
+        "desc": "Ne charger aucun plugin, utile quand le shell se comporte mal"
+      },
+      "repo": "Dépôt",
+      "commit": "Commit",
+      "problems": "Problèmes",
+      "permissions": "Permissions",
+      "unknown_permission": "Permission inconnue",
+      "reload": "Recharger",
+      "open_folder": "Ouvrir le dossier",
+      "open_log": "Ouvrir le journal",
+      "remove": "Supprimer",
+      "remove_data": "Supprimer avec les données",
+      "confirm_click": "Cliquez à nouveau pour confirmer",
+      "settings": "Paramètres du plugin",
+      "settings_unavailable": "Activez le plugin pour voir ses paramètres",
+      "browse": {
+        "search": "Rechercher des plugins",
+        "refresh": "Actualiser",
+        "loading": "Chargement du registre",
+        "empty": "Aucun plugin dans le registre pour le moment",
+        "no_results": "Aucun plugin ne correspond à votre recherche",
+        "installed": "Installé",
+        "source_count": "{count} plugins",
+        "sources_title": "Sources du registre",
+        "sources_desc": "D'où provient la liste des plugins",
+        "builtin": "Intégrée",
+        "add_title": "Ajouter un registre",
+        "add_desc": "Un chemin vers un fichier JSON, ou un dépôt GitHub avec un registry.json à sa racine",
+        "add_button": "Ajouter",
+        "add_placeholder": "owner/repo"
+      }
     }
   },
   "sysnotif": {
@@ -1796,7 +1864,8 @@
         "media": "Médias",
         "system": "Système",
         "info": "Infos",
-        "other": "Autres"
+        "other": "Autres",
+        "plugins": "Plugins"
       },
       "search": "Rechercher des widgets",
       "results": "Résultats",
@@ -1973,7 +2042,86 @@
     "set_desc": "Modifier un réglage (notifications, idle, dock, sfx, theme, lang, wallpaper)",
     "trigger_desc": "Exécuter une action ponctuelle (idle, notifications, theme, firstlaunch)",
     "settings_desc": "Ouvrir la fenêtre des paramètres (éventuellement sur un onglet)",
-    "error_unknown_app": "Erreur : application inconnue '{ID}'."
+    "error_unknown_app": "Erreur : application inconnue '{ID}'.",
+    "plugin": {
+      "desc": "Installer, gérer et développer des plugins",
+      "help": {
+        "usage": "Utilisation : serpantinum plugin <commande> [arguments...]",
+        "description": "Installer, gérer et développer les plugins du shell.",
+        "list": "Lister les plugins installés et intégrés",
+        "info": "Afficher les détails d'un plugin",
+        "install": "Installer un plugin depuis GitHub (owner/repo[@ref])",
+        "update": "Mettre à jour les plugins ou rechercher des mises à jour",
+        "remove": "Supprimer un plugin (--purge supprime aussi ses données)",
+        "enable": "Activer un plugin",
+        "disable": "Désactiver un plugin",
+        "permissions": "Afficher, accorder ou révoquer les permissions",
+        "ipc": "Lister ou appeler les méthodes IPC d'un plugin",
+        "window": "Ouvrir, fermer ou basculer une fenêtre de plugin",
+        "link": "Charger directement un dossier de plugin local",
+        "unlink": "Ne plus charger un plugin lié",
+        "validate": "Vérifier qu'un dossier de plugin ne contient pas de problèmes",
+        "new": "Créer un plugin à partir du modèle",
+        "logs": "Afficher le journal d'un plugin",
+        "search": "Rechercher dans le registre des plugins",
+        "registry": "Lister, ajouter ou supprimer des sources de registre"
+      },
+      "core_missing": "serpantinum-core est introuvable.",
+      "none": "Aucun plugin installé.",
+      "col_id": "ID",
+      "col_version": "Version",
+      "col_source": "Source",
+      "col_enabled": "Activé",
+      "yes": "oui",
+      "no": "non",
+      "label_name": "Nom",
+      "label_description": "Description",
+      "label_authors": "Auteurs",
+      "label_homepage": "Page d'accueil",
+      "label_repo": "Dépôt",
+      "label_ref": "Réf",
+      "label_commit": "Commit",
+      "label_dir": "Répertoire",
+      "label_permissions": "Permissions :",
+      "label_problems": "Problèmes :",
+      "label_errors": "Erreurs :",
+      "label_warnings": "Avertissements :",
+      "granted": "accordée",
+      "revoked": "révoquée",
+      "not_found": "Plugin '{ID}' introuvable.",
+      "validation_failed": "Le plugin n'a pas passé la validation :",
+      "permissions_none": "Ce plugin ne demande aucune permission.",
+      "confirm": "Installer ce plugin ?",
+      "aborted": "Installation annulée.",
+      "installed": "{NAME} {VERSION} ({ID}) installé.",
+      "enabled": "{ID} activé.",
+      "disabled": "{ID} désactivé.",
+      "removed": "{ID} supprimé.",
+      "linked": "{ID} lié depuis {DIR}.",
+      "unlinked": "{ID} délié.",
+      "updates_none": "Tous les plugins sont à jour.",
+      "update_available": "{ID} : mise à jour disponible ({CURRENT} -> {LATEST})",
+      "updated": "{ID} mis à jour vers {VERSION}.",
+      "update_failed": "Impossible de mettre à jour {ID} : {ERROR}",
+      "valid": "Plugin valide : {ID} {VERSION}",
+      "invalid": "Le plugin n'est pas valide.",
+      "permission_granted": "{PERM} accordée à {ID}.",
+      "permission_revoked": "{PERM} révoquée pour {ID}.",
+      "unknown_permission": "{ID} ne demande pas la permission '{PERM}'.",
+      "invalid_id": "'{ID}' n'est pas un identifiant de plugin valide. Utilisez des minuscules, des chiffres et des tirets, par exemple votrenom.votreplugin.",
+      "template_missing": "Le modèle de plugin est introuvable : {DIR}",
+      "dir_exists": "Le répertoire '{DIR}' existe déjà et n'est pas vide.",
+      "created": "Plugin {ID} créé dans {DIR}.",
+      "no_logs": "Il n'y a pas encore de journal pour {ID}.",
+      "search_none": "Aucun plugin trouvé.",
+      "col_installed": "Installé",
+      "registry_error": "Impossible de lire le registre {SOURCE} : {ERROR}",
+      "registry_builtin": "intégrée",
+      "registry_added": "Registre {SOURCE} ajouté.",
+      "registry_removed": "Registre {SOURCE} supprimé.",
+      "registry_exists": "Le registre {SOURCE} est déjà ajouté.",
+      "registry_missing": "Le registre {SOURCE} n'est pas dans la liste."
+    }
   },
   "daemon": {
     "already_running": "Le démon est déjà en cours d'exécution. Arrêt...",
@@ -2277,5 +2425,85 @@
   },
   "common": {
     "select": "Sélectionner..."
+  },
+  "plugins": {
+    "permissions": {
+      "media": {
+        "label": "Médias",
+        "desc": "Lire ce qui est en cours de lecture et contrôler les lecteurs multimédias"
+      },
+      "audio": {
+        "label": "Audio",
+        "desc": "Lire et modifier le volume et voir les périphériques audio"
+      },
+      "system": {
+        "label": "Infos système",
+        "desc": "Lire l'état du processeur, de la mémoire, de la température, du disque et de la batterie"
+      },
+      "network": {
+        "label": "Réseau",
+        "desc": "Voir l'état du réseau et effectuer des requêtes internet"
+      },
+      "weather": {
+        "label": "Météo",
+        "desc": "Lire la météo actuelle"
+      },
+      "location": {
+        "label": "Position",
+        "desc": "Lire votre position approximative"
+      },
+      "compositor": {
+        "label": "Fenêtres et espaces de travail",
+        "desc": "Voir les fenêtres et espaces de travail et passer de l'un à l'autre"
+      },
+      "notifications": {
+        "label": "Notifications",
+        "desc": "Lire, effacer et mettre en sourdine les notifications"
+      },
+      "clipboard": {
+        "label": "Presse-papiers",
+        "desc": "Lire l'historique du presse-papiers et copier du texte"
+      },
+      "wallpaper": {
+        "label": "Fond d'écran",
+        "desc": "Voir et changer le fond d'écran"
+      },
+      "theme-control": {
+        "label": "Contrôle du thème",
+        "desc": "Changer les préréglages de thème et les couleurs Matugen"
+      },
+      "power": {
+        "label": "Actions d'alimentation",
+        "desc": "Verrouiller, mettre en veille, redémarrer, éteindre et se déconnecter"
+      },
+      "shell-settings": {
+        "label": "Paramètres du shell",
+        "desc": "Lire et modifier les paramètres globaux du shell"
+      },
+      "ipc": {
+        "label": "IPC du shell",
+        "desc": "Appeler les autres cibles IPC du shell"
+      },
+      "exec": {
+        "label": "Exécuter des commandes",
+        "desc": "Exécuter n'importe quel programme avec vos droits d'utilisateur"
+      },
+      "unknown": {
+        "label": "Permission inconnue"
+      }
+    },
+    "error": {
+      "badArgument": "Argument invalide",
+      "core": "Impossible d'exécuter serpantinum-core"
+    },
+    "problem": {
+      "badEntry": "Entrée {index} invalide ignorée dans {section}",
+      "idMismatch": "L'identifiant du manifeste ne correspond pas au dossier du plugin",
+      "mainFailed": "Échec du chargement du fichier principal : {error}",
+      "manifestInvalid": "Le manifeste n'est pas valide",
+      "manifestMissing": "Le manifeste est introuvable",
+      "newerApi": "Nécessite une version plus récente de Serpantinum",
+      "unknownContribution": "Contribution non prise en charge : {name}"
+    }
   }
 }

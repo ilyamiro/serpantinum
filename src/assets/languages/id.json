@@ -48,7 +48,10 @@
       "theme_wallpapers": "Wallpaper",
       "general_main": "Umum",
       "general_presets": "Preset",
-      "general_weather": "Cuaca"
+      "general_weather": "Cuaca",
+      "plugins": "Plugin",
+      "plugins_installed": "Terpasang",
+      "plugins_browse": "Jelajahi"
     },
     "launcher": {
       "position": {
@@ -1242,6 +1245,71 @@
           "desc": "Kualitas udara buruk diperkirakan"
         }
       }
+    },
+    "plugins": {
+      "install": {
+        "title": "Pasang plugin",
+        "desc": "Masukkan repositori GitHub sebagai owner/repo atau owner/repo@ref",
+        "placeholder": "owner/repo",
+        "button": "Pasang",
+        "confirm": "Konfirmasi",
+        "cancel": "Batal",
+        "permissions": "Plugin ini meminta akses ke",
+        "no_permissions": "Plugin ini tidak meminta izin",
+        "failed": "Plugin tidak dapat dibaca"
+      },
+      "installed": {
+        "title": "Plugin terpasang",
+        "count": "{count} terpasang",
+        "empty": "Belum ada plugin yang terpasang"
+      },
+      "update": {
+        "check": "Periksa pembaruan",
+        "none": "Semua plugin sudah terbaru",
+        "available": "{count} pembaruan tersedia",
+        "button": "Perbarui"
+      },
+      "source": {
+        "bundled": "Bawaan",
+        "github": "GitHub",
+        "url": "URL Git",
+        "link": "Folder lokal",
+        "nix": "Nix"
+      },
+      "problems_count": "{count} masalah",
+      "safe": {
+        "title": "Nonaktifkan semua plugin",
+        "desc": "Tidak memuat plugin apa pun, berguna saat shell bermasalah"
+      },
+      "repo": "Repositori",
+      "commit": "Commit",
+      "problems": "Masalah",
+      "permissions": "Izin",
+      "unknown_permission": "Izin tidak dikenal",
+      "reload": "Muat ulang",
+      "open_folder": "Buka folder",
+      "open_log": "Buka log",
+      "remove": "Hapus",
+      "remove_data": "Hapus beserta data",
+      "confirm_click": "Klik lagi untuk mengonfirmasi",
+      "settings": "Pengaturan plugin",
+      "settings_unavailable": "Aktifkan plugin untuk melihat pengaturannya",
+      "browse": {
+        "search": "Cari plugin",
+        "refresh": "Segarkan",
+        "loading": "Memuat registri",
+        "empty": "Belum ada plugin di registri",
+        "no_results": "Tidak ada plugin yang cocok dengan pencarian",
+        "installed": "Terpasang",
+        "source_count": "{count} plugin",
+        "sources_title": "Sumber registri",
+        "sources_desc": "Dari mana daftar plugin berasal",
+        "builtin": "Bawaan",
+        "add_title": "Tambah registri",
+        "add_desc": "Path ke berkas JSON, atau repositori GitHub dengan registry.json di root-nya",
+        "add_button": "Tambah",
+        "add_placeholder": "owner/repo"
+      }
     }
   },
   "sysnotif": {
@@ -1796,7 +1864,8 @@
         "media": "Media",
         "system": "Sistem",
         "info": "Info",
-        "other": "Lainnya"
+        "other": "Lainnya",
+        "plugins": "Plugin"
       },
       "search": "Cari widget",
       "results": "Hasil",
@@ -1973,7 +2042,86 @@
     "set_desc": "Ubah pengaturan (notifications, idle, dock, sfx, theme, lang, wallpaper)",
     "trigger_desc": "Jalankan tindakan sekali jalan (idle, notifications, theme, firstlaunch)",
     "settings_desc": "Buka jendela pengaturan (opsional pada tab tertentu)",
-    "error_unknown_app": "Kesalahan: aplikasi tidak dikenal '{ID}'."
+    "error_unknown_app": "Kesalahan: aplikasi tidak dikenal '{ID}'.",
+    "plugin": {
+      "desc": "Pasang, kelola, dan kembangkan plugin",
+      "help": {
+        "usage": "Penggunaan: serpantinum plugin <perintah> [argumen...]",
+        "description": "Pasang, kelola, dan kembangkan plugin shell.",
+        "list": "Tampilkan plugin terpasang dan bawaan",
+        "info": "Tampilkan detail plugin",
+        "install": "Pasang plugin dari GitHub (owner/repo[@ref])",
+        "update": "Perbarui plugin atau periksa pembaruan",
+        "remove": "Hapus plugin (--purge juga menghapus datanya)",
+        "enable": "Aktifkan plugin",
+        "disable": "Nonaktifkan plugin",
+        "permissions": "Tampilkan, berikan, atau cabut izin",
+        "ipc": "Tampilkan atau panggil metode IPC plugin",
+        "window": "Buka, tutup, atau alihkan jendela plugin",
+        "link": "Muat folder plugin lokal di tempatnya",
+        "unlink": "Berhenti memuat plugin yang ditautkan",
+        "validate": "Periksa masalah pada folder plugin",
+        "new": "Buat plugin dari templat",
+        "logs": "Tampilkan log plugin",
+        "search": "Cari di registri plugin",
+        "registry": "Tampilkan, tambah, atau hapus sumber registri"
+      },
+      "core_missing": "serpantinum-core tidak ditemukan.",
+      "none": "Tidak ada plugin terpasang.",
+      "col_id": "ID",
+      "col_version": "Versi",
+      "col_source": "Sumber",
+      "col_enabled": "Aktif",
+      "yes": "ya",
+      "no": "tidak",
+      "label_name": "Nama",
+      "label_description": "Deskripsi",
+      "label_authors": "Penulis",
+      "label_homepage": "Beranda",
+      "label_repo": "Repositori",
+      "label_ref": "Ref",
+      "label_commit": "Commit",
+      "label_dir": "Direktori",
+      "label_permissions": "Izin:",
+      "label_problems": "Masalah:",
+      "label_errors": "Kesalahan:",
+      "label_warnings": "Peringatan:",
+      "granted": "diberikan",
+      "revoked": "dicabut",
+      "not_found": "Plugin '{ID}' tidak ditemukan.",
+      "validation_failed": "Plugin tidak lolos validasi:",
+      "permissions_none": "Plugin ini tidak meminta izin.",
+      "confirm": "Pasang plugin ini?",
+      "aborted": "Pemasangan dibatalkan.",
+      "installed": "{NAME} {VERSION} ({ID}) terpasang.",
+      "enabled": "{ID} diaktifkan.",
+      "disabled": "{ID} dinonaktifkan.",
+      "removed": "{ID} dihapus.",
+      "linked": "{ID} ditautkan dari {DIR}.",
+      "unlinked": "Tautan {ID} dilepas.",
+      "updates_none": "Semua plugin sudah terbaru.",
+      "update_available": "{ID}: pembaruan tersedia ({CURRENT} -> {LATEST})",
+      "updated": "{ID} diperbarui ke {VERSION}.",
+      "update_failed": "Tidak dapat memperbarui {ID}: {ERROR}",
+      "valid": "Plugin valid: {ID} {VERSION}",
+      "invalid": "Plugin tidak valid.",
+      "permission_granted": "{PERM} diberikan ke {ID}.",
+      "permission_revoked": "{PERM} dicabut dari {ID}.",
+      "unknown_permission": "{ID} tidak meminta izin '{PERM}'.",
+      "invalid_id": "'{ID}' bukan id plugin yang valid. Gunakan huruf kecil, angka, dan tanda hubung, misalnya namaanda.pluginanda.",
+      "template_missing": "Templat plugin tidak ada: {DIR}",
+      "dir_exists": "Direktori '{DIR}' sudah ada dan tidak kosong.",
+      "created": "Plugin {ID} dibuat di {DIR}.",
+      "no_logs": "Belum ada log untuk {ID}.",
+      "search_none": "Plugin tidak ditemukan.",
+      "col_installed": "Terpasang",
+      "registry_error": "Registri {SOURCE} tidak dapat dibaca: {ERROR}",
+      "registry_builtin": "bawaan",
+      "registry_added": "Registri {SOURCE} ditambahkan.",
+      "registry_removed": "Registri {SOURCE} dihapus.",
+      "registry_exists": "Registri {SOURCE} sudah ditambahkan.",
+      "registry_missing": "Registri {SOURCE} tidak ada dalam daftar."
+    }
   },
   "daemon": {
     "already_running": "Daemon sudah berjalan. Keluar...",
@@ -2277,5 +2425,85 @@
   },
   "common": {
     "select": "Pilih..."
+  },
+  "plugins": {
+    "permissions": {
+      "media": {
+        "label": "Media",
+        "desc": "Membaca apa yang sedang diputar dan mengontrol pemutar media"
+      },
+      "audio": {
+        "label": "Audio",
+        "desc": "Membaca dan mengubah volume serta melihat perangkat audio"
+      },
+      "system": {
+        "label": "Info sistem",
+        "desc": "Membaca status CPU, memori, suhu, disk, dan baterai"
+      },
+      "network": {
+        "label": "Jaringan",
+        "desc": "Melihat status jaringan dan membuat permintaan internet"
+      },
+      "weather": {
+        "label": "Cuaca",
+        "desc": "Membaca cuaca saat ini"
+      },
+      "location": {
+        "label": "Lokasi",
+        "desc": "Membaca perkiraan lokasi Anda"
+      },
+      "compositor": {
+        "label": "Jendela dan ruang kerja",
+        "desc": "Melihat jendela dan ruang kerja serta beralih di antaranya"
+      },
+      "notifications": {
+        "label": "Notifikasi",
+        "desc": "Membaca, menghapus, dan membisukan notifikasi"
+      },
+      "clipboard": {
+        "label": "Papan klip",
+        "desc": "Membaca riwayat papan klip dan menyalin teks"
+      },
+      "wallpaper": {
+        "label": "Wallpaper",
+        "desc": "Melihat dan mengubah wallpaper"
+      },
+      "theme-control": {
+        "label": "Kontrol tema",
+        "desc": "Beralih preset tema dan warna Matugen"
+      },
+      "power": {
+        "label": "Aksi daya",
+        "desc": "Mengunci, tidur, memulai ulang, mematikan, dan keluar"
+      },
+      "shell-settings": {
+        "label": "Pengaturan shell",
+        "desc": "Membaca dan mengubah pengaturan shell global"
+      },
+      "ipc": {
+        "label": "IPC shell",
+        "desc": "Memanggil target IPC shell lainnya"
+      },
+      "exec": {
+        "label": "Jalankan perintah",
+        "desc": "Menjalankan program apa pun dengan hak pengguna Anda"
+      },
+      "unknown": {
+        "label": "Izin tidak dikenal"
+      }
+    },
+    "error": {
+      "badArgument": "Argumen tidak valid",
+      "core": "serpantinum-core tidak dapat dijalankan"
+    },
+    "problem": {
+      "badEntry": "Entri {index} yang tidak valid di {section} dilewati",
+      "idMismatch": "Id manifes tidak cocok dengan folder plugin",
+      "mainFailed": "Berkas utama gagal dimuat: {error}",
+      "manifestInvalid": "Manifes tidak valid",
+      "manifestMissing": "Manifes tidak ada",
+      "newerApi": "Memerlukan Serpantinum yang lebih baru",
+      "unknownContribution": "Kontribusi tidak didukung: {name}"
+    }
   }
 }

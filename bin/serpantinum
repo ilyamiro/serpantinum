@@ -123,6 +123,7 @@ show_help() {
     echo "  info <topic>                 $(t "cli.info_desc")"
     echo "  set <topic> [value]          $(t "cli.set_desc")"
     echo "  trigger <action> [args]      $(t "cli.trigger_desc")"
+    echo "  plugin <command> [args]      $(t "cli.plugin.desc")"
     echo ""
     echo "$(t "cli.script_commands")"
     echo "  exit                         $(t "cli.scripts.exit")"
@@ -197,6 +198,35 @@ show_ipc_help() {
     echo ""
     echo "$(t "cli.options")"
     echo "  -h, --help               $(t "cli.help_desc")"
+    echo ""
+}
+
+show_plugin_help() {
+    echo "$(t "cli.plugin.help.usage")"
+    echo ""
+    echo "$(t "cli.plugin.help.description")"
+    echo ""
+    echo "$(t "cli.commands")"
+    echo "  list                                   $(t "cli.plugin.help.list")"
+    echo "  info <id>                              $(t "cli.plugin.help.info")"
+    echo "  install <source> [--yes]               $(t "cli.plugin.help.install")"
+    echo "  update [<id>...] [--check]             $(t "cli.plugin.help.update")"
+    echo "  remove <id> [--purge]                  $(t "cli.plugin.help.remove")"
+    echo "  enable <id>                            $(t "cli.plugin.help.enable")"
+    echo "  disable <id>                           $(t "cli.plugin.help.disable")"
+    echo "  permissions <id> [grant|revoke <perm>] $(t "cli.plugin.help.permissions")"
+    echo "  ipc <id> [<method> [args...]]          $(t "cli.plugin.help.ipc")"
+    echo "  window <id> <window> <action>          $(t "cli.plugin.help.window")"
+    echo "  link <dir>                             $(t "cli.plugin.help.link")"
+    echo "  unlink <id>                            $(t "cli.plugin.help.unlink")"
+    echo "  validate <dir>                         $(t "cli.plugin.help.validate")"
+    echo "  new <id> [dir]                         $(t "cli.plugin.help.new")"
+    echo "  logs <id> [-f]                         $(t "cli.plugin.help.logs")"
+    echo "  search [query]                         $(t "cli.plugin.help.search")"
+    echo "  registry list|add <src>|remove <src>   $(t "cli.plugin.help.registry")"
+    echo ""
+    echo "$(t "cli.options")"
+    echo "  -h, --help                             $(t "cli.help_desc")"
     echo ""
 }
 
@@ -655,6 +685,530 @@ cli_trigger() {
     esac
 }
 
+cli_plugin_staging() {
+    printf '%s' "${SERPANTINUM_PLUGINS_STAGING:-${XDG_CACHE_HOME:-$HOME/.cache}/serpantinum/plugin-staging}"
+}
+
+cli_core_plugins() {
+    local sub="$1"
+    shift
+    local core="${SERPANTINUM_CORE:-serpantinum-core}"
+    local data="${XDG_DATA_HOME:-$HOME/.local/share}"
+    local cache="${XDG_CACHE_HOME:-$HOME/.cache}"
+    local state="${XDG_STATE_HOME:-$HOME/.local/state}"
+    if ! command -v "$core" >/dev/null 2>&1; then
+        echo "$(t "cli.plugin.core_missing")" >&2
+        return 1
+    fi
+    "$core" plugins "$sub" "$@" \
+        --plugins-dir "${SERPANTINUM_PLUGINS_DIR:-$data/serpantinum/plugins}" \
+        --lock "${SERPANTINUM_PLUGINS_LOCK:-$state/serpantinum/plugins.lock.json}" \
+        --staging-dir "$(cli_plugin_staging)" \
+        --data-dir "${SERPANTINUM_PLUGIN_DATA:-$data/serpantinum/plugin-data}" \
+        --cache-dir "${SERPANTINUM_PLUGIN_CACHE:-$cache/serpantinum/plugins}" \
+        --serpantinum-version "$(get_installed_version)"
+}
+
+cli_plugin_entries() {
+    local installed bundled="[]" manifest
+    local -a files=()
+    installed="$(cli_core_plugins list)" || return 1
+    for manifest in "$SERPANTINUM_DIR"/plugins/*/serpantinum-plugin.json; do
+        [ -f "$manifest" ] || continue
+        [[ "$(basename "$(dirname "$manifest")")" == _* ]] && continue
+        files+=("$manifest")
+    done
+    if [ ${#files[@]} -gt 0 ]; then
+        bundled="$(jq -c 'select(.id != null) | {id, version, source: "bundled", dir: (input_filename | sub("/[^/]*$"; "")), manifest: ., problems: []}' "${files[@]}" 2>/dev/null | jq -cs '.')"
+        [ -n "$bundled" ] || bundled="[]"
+    fi
+    jq -c --argjson bundled "$bundled" '[.plugins[]] + $bundled' <<< "$installed"
+}
+
+cli_plugin_find() {
+    local entries entry
+    entries="$(cli_plugin_entries)" || return 1
+    entry="$(jq -c --arg id "$1" 'map(select(.id == $id)) | first // empty' <<< "$entries")"
+    if [ -z "$entry" ]; then
+        echo "$(t "cli.plugin.not_found" ID="$1")" >&2
+        return 1
+    fi
+    printf '%s' "$entry"
+}
+
+cli_plugin_text() {
+    local dir="$1" value="$2" key file text
+    if [[ "$value" != @* ]]; then
+        printf '%s' "$value"
+        return
+    fi
+    key="${value#@}"
+    for file in "$dir/i18n/$(get_current_language).json" "$dir/i18n/en.json"; do
+        [ -f "$file" ] || continue
+        text="$(jq -r --arg k "$key" '(.[$k] // (try getpath($k | split(".")) catch null)) | strings' "$file" 2>/dev/null)"
+        if [ -n "$text" ]; then
+            printf '%s' "$text"
+            return
+        fi
+    done
+    printf '%s' "$key"
+}
+
+cli_plugin_perm_label() {
+    local key="plugins.permissions.$1.label" label
+    label="$(t "$key")"
+    [ "$label" = "$key" ] && label="$1"
+    printf '%s' "$label"
+}
+
+cli_plugin_perm_lines() {
+    local entry="$1" id perm revoked state
+    id="$(jq -r '.id' <<< "$entry")"
+    _config_ensure_settings
+    revoked="$(jq -c --arg id "$id" '.plugins[$id].revoked // []' "$CONFIG_SETTINGS_JSON")"
+    while IFS= read -r perm; do
+        if jq -e --arg p "$perm" 'index($p) != null' <<< "$revoked" >/dev/null; then
+            state="revoked"
+        else
+            state="granted"
+        fi
+        printf '  %s (%s): %s\n' "$(cli_plugin_perm_label "$perm")" "$perm" "$(t "cli.plugin.$state")"
+    done < <(jq -r '.manifest.permissions // [] | .[]' <<< "$entry")
+}
+
+cli_plugin_columns() {
+    if command -v column >/dev/null 2>&1; then
+        column -t -s $'\t'
+    else
+        cat
+    fi
+}
+
+cli_plugin_enable_entry() {
+    cli_cfg_apply '.plugins[$id].enabled = true' --arg id "$1"
+}
+
+cli_plugin_list() {
+    local entries settings
+    entries="$(cli_plugin_entries)" || return 1
+    if [ "$(jq 'length' <<< "$entries")" -eq 0 ]; then
+        echo "$(t "cli.plugin.none")"
+        return 0
+    fi
+    _config_ensure_settings
+    settings="$(jq -c '.plugins // {}' "$CONFIG_SETTINGS_JSON" 2>/dev/null)"
+    [ -n "$settings" ] || settings="{}"
+    {
+        printf '%s\t%s\t%s\t%s\n' "$(t "cli.plugin.col_id")" "$(t "cli.plugin.col_version")" "$(t "cli.plugin.col_source")" "$(t "cli.plugin.col_enabled")"
+        jq -r --argjson s "$settings" --arg yes "$(t "cli.plugin.yes")" --arg no "$(t "cli.plugin.no")" \
+            '.[] | [.id, (.version // ""), .source, (if $s[.id].enabled == false then $no else $yes end)] | @tsv' <<< "$entries"
+    } | cli_plugin_columns
+}
+
+cli_plugin_info() {
+    local id="$1" entry dir name desc enabled value
+    [ -n "$id" ] || cli_usage "plugin info <id>"
+    entry="$(cli_plugin_find "$id")" || return 1
+    dir="$(jq -r '.dir // ""' <<< "$entry")"
+    name="$(cli_plugin_text "$dir" "$(jq -r '.manifest.name // .id' <<< "$entry")")"
+    desc="$(cli_plugin_text "$dir" "$(jq -r '.manifest.description // ""' <<< "$entry")")"
+    _config_ensure_settings
+    enabled="$(jq -r --arg id "$id" 'if .plugins[$id].enabled == false then "no" else "yes" end' "$CONFIG_SETTINGS_JSON")"
+    printf '%s: %s\n' "$(t "cli.plugin.col_id")" "$id"
+    printf '%s: %s\n' "$(t "cli.plugin.label_name")" "$name"
+    printf '%s: %s\n' "$(t "cli.plugin.col_version")" "$(jq -r '.version // ""' <<< "$entry")"
+    printf '%s: %s\n' "$(t "cli.plugin.col_source")" "$(jq -r '.source' <<< "$entry")"
+    printf '%s: %s\n' "$(t "cli.plugin.col_enabled")" "$(t "cli.plugin.$enabled")"
+    [ -n "$desc" ] && printf '%s: %s\n' "$(t "cli.plugin.label_description")" "$desc"
+    value="$(jq -r '(.manifest.authors // []) | join(", ")' <<< "$entry")"
+    [ -n "$value" ] && printf '%s: %s\n' "$(t "cli.plugin.label_authors")" "$value"
+    value="$(jq -r '.manifest.homepage // empty' <<< "$entry")"
+    [ -n "$value" ] && printf '%s: %s\n' "$(t "cli.plugin.label_homepage")" "$value"
+    value="$(jq -r '.repo // empty' <<< "$entry")"
+    [ -n "$value" ] && printf '%s: %s\n' "$(t "cli.plugin.label_repo")" "$value"
+    value="$(jq -r '.ref // empty' <<< "$entry")"
+    [ -n "$value" ] && printf '%s: %s\n' "$(t "cli.plugin.label_ref")" "$value"
+    value="$(jq -r '.commit // empty | .[0:7]' <<< "$entry")"
+    [ -n "$value" ] && printf '%s: %s\n' "$(t "cli.plugin.label_commit")" "$value"
+    printf '%s: %s\n' "$(t "cli.plugin.label_dir")" "$dir"
+    if [ "$(jq -r '(.manifest.permissions // []) | length' <<< "$entry")" -gt 0 ]; then
+        echo "$(t "cli.plugin.label_permissions")"
+        cli_plugin_perm_lines "$entry"
+    fi
+    if [ "$(jq -r '(.problems // []) | length' <<< "$entry")" -gt 0 ]; then
+        echo "$(t "cli.plugin.label_problems")"
+        jq -r '.problems[] | "  \(.field): \(.message)"' <<< "$entry"
+    fi
+}
+
+cli_plugin_install() {
+    local source="" yes=false arg
+    for arg in "$@"; do
+        case "$arg" in
+            -y|--yes) yes=true ;;
+            -*) cli_usage "plugin install <source> [--yes]" ;;
+            *) [ -z "$source" ] && source="$arg" || cli_usage "plugin install <source> [--yes]" ;;
+        esac
+    done
+    [ -n "$source" ] || cli_usage "plugin install <source> [--yes]"
+
+    local info id commit dir name version desc perm answer base result
+    info="$(cli_core_plugins inspect "$source")" || return 1
+    if [ "$(jq -r '.validation.ok' <<< "$info")" != "true" ]; then
+        echo "$(t "cli.plugin.validation_failed")" >&2
+        jq -r '.validation.errors[] | "  \(.field): \(.message)"' <<< "$info" >&2
+        return 1
+    fi
+    id="$(jq -r '.id' <<< "$info")"
+    commit="$(jq -r '.commit' <<< "$info")"
+    dir="$(cli_plugin_staging)/$commit"
+    name="$(cli_plugin_text "$dir" "$(jq -r '.manifest.name' <<< "$info")")"
+    version="$(jq -r '.manifest.version' <<< "$info")"
+    desc="$(cli_plugin_text "$dir" "$(jq -r '.manifest.description // ""' <<< "$info")")"
+
+    echo "$name $version ($id)"
+    [ -n "$desc" ] && echo "$desc"
+    echo "$(t "cli.plugin.label_commit"): ${commit:0:7}"
+    echo ""
+    if [ "$(jq -r '(.manifest.permissions // []) | length' <<< "$info")" -gt 0 ]; then
+        echo "$(t "cli.plugin.label_permissions")"
+        while IFS= read -r perm; do
+            echo "  - $(cli_plugin_perm_label "$perm")"
+        done < <(jq -r '.manifest.permissions[]' <<< "$info")
+    else
+        echo "$(t "cli.plugin.permissions_none")"
+    fi
+    echo ""
+
+    if [ "$yes" != true ]; then
+        read -r -p "$(t "cli.plugin.confirm") [y/N] " answer
+        if [[ ! "$answer" =~ ^[Yy]$ ]]; then
+            echo "$(t "cli.plugin.aborted")"
+            return 1
+        fi
+    fi
+
+    base="$source"
+    if [[ "$source" == *@* && "${source##*@}" != */* ]]; then
+        base="${source%@*}"
+    fi
+    result="$(cli_core_plugins install "$base@$commit")" || return 1
+    id="$(jq -r '.installed.id // empty' <<< "$result")"
+    [ -n "$id" ] || return 1
+    cli_plugin_enable_entry "$id"
+    cli_plugin_rescan
+    echo "$(t "cli.plugin.installed" NAME="$name" VERSION="$version" ID="$id")"
+}
+
+cli_plugin_update() {
+    local check=false arg out row
+    local -a ids=()
+    for arg in "$@"; do
+        case "$arg" in
+            --check) check=true ;;
+            -*) cli_usage "plugin update [<id>...] [--check]" ;;
+            *) ids+=("$arg") ;;
+        esac
+    done
+
+    if [ "$check" = true ]; then
+        out="$(cli_core_plugins update --check "${ids[@]}")" || return 1
+        if [ "$(jq '.updates | length' <<< "$out")" -eq 0 ]; then
+            echo "$(t "cli.plugin.updates_none")"
+            return 0
+        fi
+        while IFS= read -r row; do
+            echo "$(t "cli.plugin.update_available" \
+                ID="$(jq -r '.id' <<< "$row")" \
+                CURRENT="$(jq -r '(.current // "") | .[0:7]' <<< "$row")" \
+                LATEST="$(jq -r '(.latest // "") | .[0:7]' <<< "$row")")"
+        done < <(jq -c '.updates[]' <<< "$out")
+        return 0
+    fi
+
+    local failed=0
+    out="$(cli_core_plugins update "${ids[@]}")" || return 1
+    cli_plugin_rescan
+    if [ "$(jq '(.updated | length) + (.failed | length)' <<< "$out")" -eq 0 ]; then
+        echo "$(t "cli.plugin.updates_none")"
+        return 0
+    fi
+    while IFS= read -r row; do
+        echo "$(t "cli.plugin.updated" ID="$(jq -r '.id' <<< "$row")" VERSION="$(jq -r '.version' <<< "$row")")"
+    done < <(jq -c '.updated[]' <<< "$out")
+    while IFS= read -r row; do
+        echo "$(t "cli.plugin.update_failed" ID="$(jq -r '.id' <<< "$row")" ERROR="$(jq -r '.error' <<< "$row")")" >&2
+        failed=1
+    done < <(jq -c '.failed[]' <<< "$out")
+    return $failed
+}
+
+cli_plugin_remove() {
+    local id="" purge=false arg
+    for arg in "$@"; do
+        case "$arg" in
+            --purge) purge=true ;;
+            -*) cli_usage "plugin remove <id> [--purge]" ;;
+            *) id="$arg" ;;
+        esac
+    done
+    [ -n "$id" ] || cli_usage "plugin remove <id> [--purge]"
+    if [ "$purge" = true ]; then
+        cli_core_plugins remove "$id" --purge >/dev/null || return 1
+    else
+        cli_core_plugins remove "$id" >/dev/null || return 1
+    fi
+    cli_cfg_apply 'del(.plugins[$id])' --arg id "$id"
+    cli_plugin_rescan
+    echo "$(t "cli.plugin.removed" ID="$id")"
+}
+
+cli_plugin_set_enabled() {
+    local id="$1" value="$2"
+    [ -n "$id" ] || cli_usage "plugin $([ "$value" = true ] && echo enable || echo disable) <id>"
+    cli_plugin_find "$id" >/dev/null || return 1
+    cli_cfg_apply '.plugins[$id].enabled = $v' --arg id "$id" --argjson v "$value"
+    if [ "$value" = true ]; then
+        echo "$(t "cli.plugin.enabled" ID="$id")"
+    else
+        echo "$(t "cli.plugin.disabled" ID="$id")"
+    fi
+}
+
+cli_plugin_permissions() {
+    local id="$1" action="${2:-}" perm="${3:-}" entry
+    [ -n "$id" ] || cli_usage "plugin permissions <id> [grant|revoke <perm>]"
+    entry="$(cli_plugin_find "$id")" || return 1
+    case "$action" in
+        "")
+            if [ "$(jq -r '(.manifest.permissions // []) | length' <<< "$entry")" -eq 0 ]; then
+                echo "$(t "cli.plugin.permissions_none")"
+            else
+                cli_plugin_perm_lines "$entry"
+            fi
+            ;;
+        grant|revoke)
+            [ -n "$perm" ] || cli_usage "plugin permissions <id> [grant|revoke <perm>]"
+            if ! jq -e --arg p "$perm" '(.manifest.permissions // []) | index($p) != null' <<< "$entry" >/dev/null; then
+                echo "$(t "cli.plugin.unknown_permission" ID="$id" PERM="$perm")" >&2
+                return 1
+            fi
+            if [ "$action" = grant ]; then
+                cli_cfg_apply '.plugins[$id].revoked = ((.plugins[$id].revoked // []) - [$p])' --arg id "$id" --arg p "$perm"
+                echo "$(t "cli.plugin.permission_granted" ID="$id" PERM="$perm")"
+            else
+                cli_cfg_apply '.plugins[$id].revoked = (((.plugins[$id].revoked // []) + [$p]) | unique)' --arg id "$id" --arg p "$perm"
+                echo "$(t "cli.plugin.permission_revoked" ID="$id" PERM="$perm")"
+            fi
+            ;;
+        *)
+            cli_usage "plugin permissions <id> [grant|revoke <perm>]"
+            ;;
+    esac
+}
+
+cli_plugin_ipc() {
+    local id="$1"
+    [ -n "$id" ] || cli_usage "plugin ipc <id> [<method> [args...]]"
+    shift
+    if [ $# -eq 0 ]; then
+        cli_ipc plugins list "$id"
+        return $?
+    fi
+    local method="$1"
+    shift
+    cli_ipc plugins call "$id" "$method" "$(jq -cn '{args: $ARGS.positional}' --args -- "$@")"
+}
+
+cli_plugin_window() {
+    local id="$1" win="$2" action="$3"
+    case "$action" in
+        open|close|toggle) ;;
+        *) cli_usage "plugin window <id> <window> <open|close|toggle>" ;;
+    esac
+    [ -n "$id" ] && [ -n "$win" ] || cli_usage "plugin window <id> <window> <open|close|toggle>"
+    cli_ipc plugins window "$id" "$win" "$action"
+}
+
+cli_plugin_link() {
+    local dir="$1" result id
+    [ -n "$dir" ] || cli_usage "plugin link <dir>"
+    result="$(cli_core_plugins link "$dir")" || return 1
+    id="$(jq -r '.installed.id // empty' <<< "$result")"
+    [ -n "$id" ] || return 1
+    cli_plugin_enable_entry "$id"
+    cli_plugin_rescan
+    echo "$(t "cli.plugin.linked" ID="$id" DIR="$(realpath "$dir")")"
+}
+
+cli_plugin_unlink() {
+    local id="$1"
+    [ -n "$id" ] || cli_usage "plugin unlink <id>"
+    cli_core_plugins unlink "$id" >/dev/null || return 1
+    cli_cfg_apply 'del(.plugins[$id])' --arg id "$id"
+    cli_plugin_rescan
+    echo "$(t "cli.plugin.unlinked" ID="$id")"
+}
+
+cli_plugin_validate() {
+    local dir="$1" out rc
+    [ -n "$dir" ] || cli_usage "plugin validate <dir>"
+    out="$(cli_core_plugins validate "$dir")"
+    rc=$?
+    [ -n "$out" ] || return 1
+    if [ "$(jq -r '.ok' <<< "$out")" = "true" ]; then
+        echo "$(t "cli.plugin.valid" ID="$(jq -r '.manifest.id' <<< "$out")" VERSION="$(jq -r '.manifest.version' <<< "$out")")"
+    else
+        echo "$(t "cli.plugin.invalid")"
+        rc=1
+    fi
+    if [ "$(jq '.errors | length' <<< "$out")" -gt 0 ]; then
+        echo "$(t "cli.plugin.label_errors")"
+        jq -r '.errors[] | "  \(.field): \(.message)"' <<< "$out"
+    fi
+    if [ "$(jq '.warnings | length' <<< "$out")" -gt 0 ]; then
+        echo "$(t "cli.plugin.label_warnings")"
+        jq -r '.warnings[] | "  \(.field): \(.message)"' <<< "$out"
+    fi
+    return $rc
+}
+
+cli_plugin_new() {
+    local id="$1" dir="${2:-./$1}" template="$SERPANTINUM_DIR/plugins/_template" manifest
+    [ -n "$id" ] || cli_usage "plugin new <id> [dir]"
+    if [[ ! "$id" =~ ^[a-z0-9-]+(\.[a-z0-9-]+)+$ ]] || [ ${#id} -lt 3 ] || [ ${#id} -gt 64 ]; then
+        echo "$(t "cli.plugin.invalid_id" ID="$id")" >&2
+        return 1
+    fi
+    if [ ! -d "$template" ]; then
+        echo "$(t "cli.plugin.template_missing" DIR="$template")" >&2
+        return 1
+    fi
+    if [ -e "$dir" ] && [ -n "$(ls -A "$dir" 2>/dev/null)" ]; then
+        echo "$(t "cli.plugin.dir_exists" DIR="$dir")" >&2
+        return 1
+    fi
+    mkdir -p "$dir" && cp -r "$template/." "$dir/" || return 1
+    manifest="$dir/serpantinum-plugin.json"
+    jq --arg id "$id" '.id = $id' "$manifest" > "$manifest.tmp" && mv "$manifest.tmp" "$manifest" || return 1
+    echo "$(t "cli.plugin.created" ID="$id" DIR="$dir")"
+}
+
+cli_plugin_logs() {
+    local id="" follow=false arg file
+    for arg in "$@"; do
+        case "$arg" in
+            -f|--follow) follow=true ;;
+            -*) cli_usage "plugin logs <id> [-f]" ;;
+            *) id="$arg" ;;
+        esac
+    done
+    [ -n "$id" ] || cli_usage "plugin logs <id> [-f]"
+    file="$QS_LOG_DIR/plugins/$id.log"
+    if [ ! -f "$file" ]; then
+        echo "$(t "cli.plugin.no_logs" ID="$id")" >&2
+        return 1
+    fi
+    if [ "$follow" = true ]; then
+        tail -f "$file"
+    else
+        cat "$file"
+    fi
+}
+
+cli_plugin_rescan() {
+    local pid=""
+    [ -f "/tmp/serpantinumd.pid" ] && read -r pid < "/tmp/serpantinumd.pid" 2>/dev/null
+    is_alive "$pid" || return 0
+    quickshell -p "$MAIN_QML" ipc call plugins rescan >/dev/null 2>&1 || true
+}
+
+cli_plugin_search() {
+    local query="$*" src out cache="${XDG_CACHE_HOME:-$HOME/.cache}"
+    local -a args=(--registry "$SERPANTINUM_DIR/plugins/registry.json" --registry-cache "$cache/serpantinum/plugin-registries")
+    _config_ensure_settings
+    while IFS= read -r src; do
+        [ -n "$src" ] && args+=(--registry "$src")
+    done < <(jq -r '.plugins.registries // [] | .[]' "$CONFIG_SETTINGS_JSON" 2>/dev/null)
+    out="$(cli_core_plugins registry "${args[@]}")" || return 1
+    while IFS= read -r src; do
+        echo "$(t "cli.plugin.registry_error" SOURCE="$(jq -r '.source' <<< "$src")" ERROR="$(jq -r '.error // ""' <<< "$src")")" >&2
+    done < <(jq -c '.sources[] | select(.ok == false)' <<< "$out")
+    if [ "$(jq --arg q "$query" '($q | ascii_downcase) as $q | [.plugins[] | select($q == "" or ([.id, .name, (.description // ""), (.tags // [])[]] | join("\n") | ascii_downcase | contains($q)))] | length' <<< "$out")" -eq 0 ]; then
+        echo "$(t "cli.plugin.search_none")"
+        return 0
+    fi
+    {
+        printf '%s\t%s\t%s\t%s\n' "$(t "cli.plugin.col_id")" "$(t "cli.plugin.label_name")" "$(t "cli.plugin.col_version")" "$(t "cli.plugin.col_installed")"
+        jq -r --arg q "$query" --arg yes "$(t "cli.plugin.yes")" --arg no "$(t "cli.plugin.no")" \
+            '($q | ascii_downcase) as $q | .plugins[] | select($q == "" or ([.id, .name, (.description // ""), (.tags // [])[]] | join("\n") | ascii_downcase | contains($q))) | [.id, .name, (.version // ""), (if .installed then $yes else $no end)] | @tsv' <<< "$out"
+    } | cli_plugin_columns
+}
+
+cli_plugin_registry() {
+    local action="${1:-list}" source="${2:-}"
+    _config_ensure_settings
+    case "$action" in
+        list)
+            echo "$(t "cli.plugin.registry_builtin")"
+            jq -r '.plugins.registries // [] | .[]' "$CONFIG_SETTINGS_JSON"
+            ;;
+        add)
+            [ -n "$source" ] || cli_usage "plugin registry add <source>"
+            [ -f "$source" ] && source="$(realpath "$source")"
+            if jq -e --arg s "$source" '(.plugins.registries // []) | index($s) != null' "$CONFIG_SETTINGS_JSON" >/dev/null; then
+                echo "$(t "cli.plugin.registry_exists" SOURCE="$source")" >&2
+                return 1
+            fi
+            cli_cfg_apply '.plugins.registries = ((.plugins.registries // []) + [$s])' --arg s "$source" || return 1
+            echo "$(t "cli.plugin.registry_added" SOURCE="$source")"
+            ;;
+        remove)
+            [ -n "$source" ] || cli_usage "plugin registry remove <source>"
+            [ -f "$source" ] && source="$(realpath "$source")"
+            if ! jq -e --arg s "$source" '(.plugins.registries // []) | index($s) != null' "$CONFIG_SETTINGS_JSON" >/dev/null; then
+                echo "$(t "cli.plugin.registry_missing" SOURCE="$source")" >&2
+                return 1
+            fi
+            cli_cfg_apply '.plugins.registries = ((.plugins.registries // []) - [$s])' --arg s "$source" || return 1
+            echo "$(t "cli.plugin.registry_removed" SOURCE="$source")"
+            ;;
+        *)
+            cli_usage "plugin registry <list|add <source>|remove <source>>"
+            ;;
+    esac
+}
+
+cli_plugin() {
+    local sub="${1:-}"
+    [ $# -gt 0 ] && shift
+    case "$sub" in
+        ""|-h|--help|help) show_plugin_help ;;
+        list|ls) cli_plugin_list ;;
+        info) cli_plugin_info "$@" ;;
+        install) cli_plugin_install "$@" ;;
+        update) cli_plugin_update "$@" ;;
+        remove|rm) cli_plugin_remove "$@" ;;
+        enable) cli_plugin_set_enabled "$1" true ;;
+        disable) cli_plugin_set_enabled "$1" false ;;
+        permissions) cli_plugin_permissions "$@" ;;
+        ipc) cli_plugin_ipc "$@" ;;
+        window) cli_plugin_window "$@" ;;
+        link) cli_plugin_link "$@" ;;
+        unlink) cli_plugin_unlink "$@" ;;
+        validate) cli_plugin_validate "$@" ;;
+        new) cli_plugin_new "$@" ;;
+        logs) cli_plugin_logs "$@" ;;
+        search) cli_plugin_search "$@" ;;
+        registry) cli_plugin_registry "$@" ;;
+        *)
+            echo "$(t "cli.error_unknown_command" CMD="plugin $sub")"
+            show_plugin_help
+            return 1
+            ;;
+    esac
+}
+
 if [[ "$1" == "kill" ]]; then
     stop_daemon
     echo "$(t "cli.daemon_stopped")"
@@ -772,6 +1326,11 @@ case "$1" in
     trigger)
         shift
         cli_trigger "$@"
+        exit $?
+        ;;
+    plugin)
+        shift
+        cli_plugin "$@"
         exit $?
         ;;
     brightness)

@@ -48,7 +48,10 @@
       "theme_wallpapers": "वॉलपेपर",
       "general_main": "सामान्य",
       "general_presets": "प्रीसेट",
-      "general_weather": "मौसम"
+      "general_weather": "मौसम",
+      "plugins": "प्लगइन",
+      "plugins_installed": "इंस्टॉल किए गए",
+      "plugins_browse": "ब्राउज़ करें"
     },
     "launcher": {
       "position": {
@@ -1242,6 +1245,71 @@
           "desc": "खराब वायु गुणवत्ता का पूर्वानुमान है"
         }
       }
+    },
+    "plugins": {
+      "install": {
+        "title": "प्लगइन इंस्टॉल करें",
+        "desc": "GitHub रिपॉजिटरी को owner/repo या owner/repo@ref के रूप में दर्ज करें",
+        "placeholder": "owner/repo",
+        "button": "इंस्टॉल करें",
+        "confirm": "पुष्टि करें",
+        "cancel": "रद्द करें",
+        "permissions": "यह प्लगइन इनकी पहुँच माँगता है",
+        "no_permissions": "यह प्लगइन कोई अनुमति नहीं माँगता",
+        "failed": "प्लगइन पढ़ा नहीं जा सका"
+      },
+      "installed": {
+        "title": "इंस्टॉल किए गए प्लगइन",
+        "count": "{count} इंस्टॉल किए गए",
+        "empty": "अभी तक कोई प्लगइन इंस्टॉल नहीं है"
+      },
+      "update": {
+        "check": "अपडेट जाँचें",
+        "none": "सभी प्लगइन अप टू डेट हैं",
+        "available": "{count} अपडेट उपलब्ध हैं",
+        "button": "अपडेट करें"
+      },
+      "source": {
+        "bundled": "बंडल किया हुआ",
+        "github": "GitHub",
+        "url": "Git URL",
+        "link": "स्थानीय फ़ोल्डर",
+        "nix": "Nix"
+      },
+      "problems_count": "{count} समस्याएँ",
+      "safe": {
+        "title": "सभी प्लगइन बंद करें",
+        "desc": "कोई प्लगइन लोड नहीं करता, शेल के गड़बड़ करने पर उपयोगी"
+      },
+      "repo": "रिपॉजिटरी",
+      "commit": "कमिट",
+      "problems": "समस्याएँ",
+      "permissions": "अनुमतियाँ",
+      "unknown_permission": "अज्ञात अनुमति",
+      "reload": "फिर से लोड करें",
+      "open_folder": "फ़ोल्डर खोलें",
+      "open_log": "लॉग खोलें",
+      "remove": "हटाएँ",
+      "remove_data": "डेटा सहित हटाएँ",
+      "confirm_click": "पुष्टि के लिए फिर से क्लिक करें",
+      "settings": "प्लगइन सेटिंग",
+      "settings_unavailable": "इसकी सेटिंग देखने के लिए प्लगइन चालू करें",
+      "browse": {
+        "search": "प्लगइन खोजें",
+        "refresh": "रीफ़्रेश करें",
+        "loading": "रजिस्ट्री लोड हो रही है",
+        "empty": "रजिस्ट्री में अभी कोई प्लगइन नहीं है",
+        "no_results": "आपकी खोज से कोई प्लगइन मेल नहीं खाता",
+        "installed": "इंस्टॉल किया हुआ",
+        "source_count": "{count} प्लगइन",
+        "sources_title": "रजिस्ट्री स्रोत",
+        "sources_desc": "प्लगइन सूची कहाँ से आती है",
+        "builtin": "अंतर्निहित",
+        "add_title": "रजिस्ट्री जोड़ें",
+        "add_desc": "JSON फ़ाइल का पथ, या ऐसी GitHub रिपॉजिटरी जिसकी रूट में registry.json हो",
+        "add_button": "जोड़ें",
+        "add_placeholder": "owner/repo"
+      }
     }
   },
   "sysnotif": {
@@ -1796,7 +1864,8 @@
         "media": "मीडिया",
         "system": "सिस्टम",
         "info": "जानकारी",
-        "other": "अन्य"
+        "other": "अन्य",
+        "plugins": "प्लगइन"
       },
       "search": "विजेट खोजें",
       "results": "परिणाम",
@@ -1973,7 +2042,86 @@
     "set_desc": "कोई सेटिंग बदलें (notifications, idle, dock, sfx, theme, lang, wallpaper)",
     "trigger_desc": "एक बार की क्रिया चलाएँ (idle, notifications, theme, firstlaunch)",
     "settings_desc": "सेटिंग्स विंडो खोलें (वैकल्पिक रूप से किसी टैब पर)",
-    "error_unknown_app": "त्रुटि: अज्ञात ऐप '{ID}'."
+    "error_unknown_app": "त्रुटि: अज्ञात ऐप '{ID}'.",
+    "plugin": {
+      "desc": "प्लगइन इंस्टॉल, प्रबंधित और विकसित करें",
+      "help": {
+        "usage": "उपयोग: serpantinum plugin <कमांड> [आर्ग्युमेंट...]",
+        "description": "शेल प्लगइन इंस्टॉल, प्रबंधित और विकसित करें।",
+        "list": "इंस्टॉल किए गए और बंडल किए गए प्लगइन की सूची दिखाएँ",
+        "info": "किसी प्लगइन का विवरण दिखाएँ",
+        "install": "GitHub से प्लगइन इंस्टॉल करें (owner/repo[@ref])",
+        "update": "प्लगइन अपडेट करें या अपडेट जाँचें",
+        "remove": "प्लगइन हटाएँ (--purge उसका डेटा भी मिटाता है)",
+        "enable": "प्लगइन चालू करें",
+        "disable": "प्लगइन बंद करें",
+        "permissions": "अनुमतियाँ दिखाएँ, दें या वापस लें",
+        "ipc": "किसी प्लगइन के IPC मेथड सूचीबद्ध करें या कॉल करें",
+        "window": "प्लगइन की विंडो खोलें, बंद करें या टॉगल करें",
+        "link": "स्थानीय प्लगइन फ़ोल्डर को उसी जगह से लोड करें",
+        "unlink": "लिंक किए गए प्लगइन को लोड करना बंद करें",
+        "validate": "प्लगइन फ़ोल्डर में समस्याएँ जाँचें",
+        "new": "टेम्पलेट से प्लगइन बनाएँ",
+        "logs": "किसी प्लगइन का लॉग दिखाएँ",
+        "search": "प्लगइन रजिस्ट्री में खोजें",
+        "registry": "रजिस्ट्री स्रोत सूचीबद्ध करें, जोड़ें या हटाएँ"
+      },
+      "core_missing": "serpantinum-core नहीं मिला।",
+      "none": "कोई प्लगइन इंस्टॉल नहीं है।",
+      "col_id": "ID",
+      "col_version": "संस्करण",
+      "col_source": "स्रोत",
+      "col_enabled": "चालू",
+      "yes": "हाँ",
+      "no": "नहीं",
+      "label_name": "नाम",
+      "label_description": "विवरण",
+      "label_authors": "लेखक",
+      "label_homepage": "होमपेज",
+      "label_repo": "रिपॉजिटरी",
+      "label_ref": "रेफ़",
+      "label_commit": "कमिट",
+      "label_dir": "डायरेक्टरी",
+      "label_permissions": "अनुमतियाँ:",
+      "label_problems": "समस्याएँ:",
+      "label_errors": "त्रुटियाँ:",
+      "label_warnings": "चेतावनियाँ:",
+      "granted": "दी गई",
+      "revoked": "वापस ली गई",
+      "not_found": "प्लगइन '{ID}' नहीं मिला।",
+      "validation_failed": "प्लगइन सत्यापन में विफल रहा:",
+      "permissions_none": "यह प्लगइन कोई अनुमति नहीं माँगता।",
+      "confirm": "यह प्लगइन इंस्टॉल करें?",
+      "aborted": "इंस्टॉल रद्द किया गया।",
+      "installed": "{NAME} {VERSION} ({ID}) इंस्टॉल हो गया।",
+      "enabled": "{ID} चालू किया गया।",
+      "disabled": "{ID} बंद किया गया।",
+      "removed": "{ID} हटाया गया।",
+      "linked": "{ID} को {DIR} से लिंक किया गया।",
+      "unlinked": "{ID} का लिंक हटाया गया।",
+      "updates_none": "सभी प्लगइन अप टू डेट हैं।",
+      "update_available": "{ID}: अपडेट उपलब्ध है ({CURRENT} -> {LATEST})",
+      "updated": "{ID} को {VERSION} पर अपडेट किया गया।",
+      "update_failed": "{ID} को अपडेट नहीं किया जा सका: {ERROR}",
+      "valid": "मान्य प्लगइन: {ID} {VERSION}",
+      "invalid": "प्लगइन मान्य नहीं है।",
+      "permission_granted": "{ID} को {PERM} दी गई।",
+      "permission_revoked": "{ID} से {PERM} वापस ली गई।",
+      "unknown_permission": "{ID} '{PERM}' अनुमति नहीं माँगता।",
+      "invalid_id": "'{ID}' मान्य प्लगइन आईडी नहीं है। अंग्रेज़ी छोटे अक्षर, अंक और हाइफ़न का उपयोग करें, जैसे yourname.yourplugin।",
+      "template_missing": "प्लगइन टेम्पलेट नहीं मिला: {DIR}",
+      "dir_exists": "डायरेक्टरी '{DIR}' पहले से मौजूद है और खाली नहीं है।",
+      "created": "प्लगइन {ID} को {DIR} में बनाया गया।",
+      "no_logs": "{ID} के लिए अभी तक कोई लॉग नहीं है।",
+      "search_none": "कोई प्लगइन नहीं मिला।",
+      "col_installed": "इंस्टॉल किया हुआ",
+      "registry_error": "रजिस्ट्री {SOURCE} पढ़ी नहीं जा सकी: {ERROR}",
+      "registry_builtin": "अंतर्निहित",
+      "registry_added": "रजिस्ट्री {SOURCE} जोड़ी गई।",
+      "registry_removed": "रजिस्ट्री {SOURCE} हटाई गई।",
+      "registry_exists": "रजिस्ट्री {SOURCE} पहले से जोड़ी जा चुकी है।",
+      "registry_missing": "रजिस्ट्री {SOURCE} सूची में नहीं है।"
+    }
   },
   "daemon": {
     "already_running": "डेमन पहले से चल रहा है। बाहर निकल रहे हैं...",
@@ -2277,5 +2425,85 @@
   },
   "common": {
     "select": "चुनें..."
+  },
+  "plugins": {
+    "permissions": {
+      "media": {
+        "label": "मीडिया",
+        "desc": "जो चल रहा है उसे पढ़ें और मीडिया प्लेयर नियंत्रित करें"
+      },
+      "audio": {
+        "label": "ऑडियो",
+        "desc": "वॉल्यूम पढ़ें और बदलें, और ऑडियो उपकरण देखें"
+      },
+      "system": {
+        "label": "सिस्टम जानकारी",
+        "desc": "CPU, मेमोरी, तापमान, डिस्क और बैटरी की स्थिति पढ़ें"
+      },
+      "network": {
+        "label": "नेटवर्क",
+        "desc": "नेटवर्क की स्थिति देखें और इंटरनेट अनुरोध भेजें"
+      },
+      "weather": {
+        "label": "मौसम",
+        "desc": "वर्तमान मौसम पढ़ें"
+      },
+      "location": {
+        "label": "स्थान",
+        "desc": "आपका अनुमानित स्थान पढ़ें"
+      },
+      "compositor": {
+        "label": "विंडो और वर्कस्पेस",
+        "desc": "विंडो और वर्कस्पेस देखें और उनके बीच स्विच करें"
+      },
+      "notifications": {
+        "label": "सूचनाएँ",
+        "desc": "सूचनाएँ पढ़ें, साफ़ करें और म्यूट करें"
+      },
+      "clipboard": {
+        "label": "क्लिपबोर्ड",
+        "desc": "क्लिपबोर्ड इतिहास पढ़ें और टेक्स्ट कॉपी करें"
+      },
+      "wallpaper": {
+        "label": "वॉलपेपर",
+        "desc": "वॉलपेपर देखें और बदलें"
+      },
+      "theme-control": {
+        "label": "थीम नियंत्रण",
+        "desc": "थीम प्रीसेट और Matugen रंग बदलें"
+      },
+      "power": {
+        "label": "पावर क्रियाएँ",
+        "desc": "लॉक, सस्पेंड, रीस्टार्ट, पावर ऑफ़ और लॉग आउट करें"
+      },
+      "shell-settings": {
+        "label": "शेल सेटिंग",
+        "desc": "वैश्विक शेल सेटिंग पढ़ें और बदलें"
+      },
+      "ipc": {
+        "label": "शेल IPC",
+        "desc": "शेल के अन्य IPC लक्ष्यों को कॉल करें"
+      },
+      "exec": {
+        "label": "कमांड चलाएँ",
+        "desc": "अपने उपयोगकर्ता अधिकारों से कोई भी प्रोग्राम चलाएँ"
+      },
+      "unknown": {
+        "label": "अज्ञात अनुमति"
+      }
+    },
+    "error": {
+      "badArgument": "अमान्य आर्ग्युमेंट",
+      "core": "serpantinum-core नहीं चलाया जा सका"
+    },
+    "problem": {
+      "badEntry": "{section} की अमान्य प्रविष्टि {index} छोड़ दी गई",
+      "idMismatch": "मैनिफ़ेस्ट की आईडी प्लगइन फ़ोल्डर से मेल नहीं खाती",
+      "mainFailed": "मुख्य फ़ाइल लोड नहीं हो सकी: {error}",
+      "manifestInvalid": "मैनिफ़ेस्ट मान्य नहीं है",
+      "manifestMissing": "मैनिफ़ेस्ट मौजूद नहीं है",
+      "newerApi": "Serpantinum का नया संस्करण आवश्यक है",
+      "unknownContribution": "असमर्थित योगदान: {name}"
+    }
   }
 }

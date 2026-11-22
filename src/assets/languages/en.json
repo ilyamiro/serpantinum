@@ -48,7 +48,10 @@
       "theme_wallpapers": "Wallpapers",
       "general_main": "General",
       "general_presets": "Presets",
-      "general_weather": "Weather"
+      "general_weather": "Weather",
+      "plugins": "Plugins",
+      "plugins_installed": "Installed",
+      "plugins_browse": "Browse"
     },
     "launcher": {
       "position": {
@@ -1242,6 +1245,71 @@
           "desc": "Poor air quality is forecast"
         }
       }
+    },
+    "plugins": {
+      "install": {
+        "title": "Install plugin",
+        "desc": "Enter a GitHub repository as owner/repo or owner/repo@ref",
+        "placeholder": "owner/repo",
+        "button": "Install",
+        "confirm": "Confirm",
+        "cancel": "Cancel",
+        "permissions": "This plugin asks for access to",
+        "no_permissions": "This plugin asks for no permissions",
+        "failed": "Could not read the plugin"
+      },
+      "installed": {
+        "title": "Installed plugins",
+        "count": "{count} installed",
+        "empty": "No plugins installed yet"
+      },
+      "update": {
+        "check": "Check for updates",
+        "none": "All plugins are up to date",
+        "available": "{count} updates available",
+        "button": "Update"
+      },
+      "source": {
+        "bundled": "Bundled",
+        "github": "GitHub",
+        "url": "Git URL",
+        "link": "Local folder",
+        "nix": "Nix"
+      },
+      "problems_count": "{count} problems",
+      "safe": {
+        "title": "Disable all plugins",
+        "desc": "Load no plugins, useful when the shell misbehaves"
+      },
+      "repo": "Repository",
+      "commit": "Commit",
+      "problems": "Problems",
+      "permissions": "Permissions",
+      "unknown_permission": "Unknown permission",
+      "reload": "Reload",
+      "open_folder": "Open folder",
+      "open_log": "Open log",
+      "remove": "Remove",
+      "remove_data": "Remove with data",
+      "confirm_click": "Click again to confirm",
+      "settings": "Plugin settings",
+      "settings_unavailable": "Enable the plugin to see its settings",
+      "browse": {
+        "search": "Search plugins",
+        "refresh": "Refresh",
+        "loading": "Loading the registry",
+        "empty": "No plugins in the registry yet",
+        "no_results": "No plugins match your search",
+        "installed": "Installed",
+        "source_count": "{count} plugins",
+        "sources_title": "Registry sources",
+        "sources_desc": "Where the plugin list comes from",
+        "builtin": "Built-in",
+        "add_title": "Add a registry",
+        "add_desc": "A path to a JSON file, or a GitHub repository with a registry.json at its root",
+        "add_button": "Add",
+        "add_placeholder": "owner/repo"
+      }
     }
   },
   "sysnotif": {
@@ -1796,7 +1864,8 @@
         "media": "Media",
         "system": "System",
         "info": "Info",
-        "other": "Other"
+        "other": "Other",
+        "plugins": "Plugins"
       },
       "search": "Search widgets",
       "results": "Results",
@@ -1973,7 +2042,86 @@
     "set_desc": "Change a setting (notifications, idle, dock, sfx, theme, lang, wallpaper)",
     "trigger_desc": "Run a one-off action (idle, notifications, theme, firstlaunch)",
     "settings_desc": "Open the settings window, optionally on a given tab",
-    "error_unknown_app": "Error: unknown app '{ID}'."
+    "error_unknown_app": "Error: unknown app '{ID}'.",
+    "plugin": {
+      "desc": "Install, manage and develop plugins",
+      "help": {
+        "usage": "Usage: serpantinum plugin <command> [arguments...]",
+        "description": "Install, manage and develop shell plugins.",
+        "list": "List installed and bundled plugins",
+        "info": "Show the details of a plugin",
+        "install": "Install a plugin from GitHub (owner/repo[@ref])",
+        "update": "Update plugins or check for updates",
+        "remove": "Remove a plugin (--purge also deletes its data)",
+        "enable": "Enable a plugin",
+        "disable": "Disable a plugin",
+        "permissions": "Show, grant or revoke permissions",
+        "ipc": "List or call the IPC methods of a plugin",
+        "window": "Open, close or toggle a plugin window",
+        "link": "Load a local plugin folder in place",
+        "unlink": "Stop loading a linked plugin",
+        "validate": "Check a plugin folder for problems",
+        "new": "Create a plugin from the template",
+        "logs": "Show the log of a plugin",
+        "search": "Search the plugin registry",
+        "registry": "List, add or remove registry sources"
+      },
+      "core_missing": "serpantinum-core was not found.",
+      "none": "No plugins installed.",
+      "col_id": "ID",
+      "col_version": "Version",
+      "col_source": "Source",
+      "col_enabled": "Enabled",
+      "yes": "yes",
+      "no": "no",
+      "label_name": "Name",
+      "label_description": "Description",
+      "label_authors": "Authors",
+      "label_homepage": "Homepage",
+      "label_repo": "Repository",
+      "label_ref": "Ref",
+      "label_commit": "Commit",
+      "label_dir": "Directory",
+      "label_permissions": "Permissions:",
+      "label_problems": "Problems:",
+      "label_errors": "Errors:",
+      "label_warnings": "Warnings:",
+      "granted": "granted",
+      "revoked": "revoked",
+      "not_found": "Plugin '{ID}' was not found.",
+      "validation_failed": "The plugin did not pass validation:",
+      "permissions_none": "This plugin asks for no permissions.",
+      "confirm": "Install this plugin?",
+      "aborted": "Installation cancelled.",
+      "installed": "Installed {NAME} {VERSION} ({ID}).",
+      "enabled": "Enabled {ID}.",
+      "disabled": "Disabled {ID}.",
+      "removed": "Removed {ID}.",
+      "linked": "Linked {ID} from {DIR}.",
+      "unlinked": "Unlinked {ID}.",
+      "updates_none": "All plugins are up to date.",
+      "update_available": "{ID}: update available ({CURRENT} -> {LATEST})",
+      "updated": "Updated {ID} to {VERSION}.",
+      "update_failed": "Could not update {ID}: {ERROR}",
+      "valid": "Valid plugin: {ID} {VERSION}",
+      "invalid": "The plugin is not valid.",
+      "permission_granted": "Granted {PERM} to {ID}.",
+      "permission_revoked": "Revoked {PERM} from {ID}.",
+      "unknown_permission": "{ID} does not ask for the '{PERM}' permission.",
+      "invalid_id": "'{ID}' is not a valid plugin id. Use lowercase letters, digits and hyphens, for example yourname.yourplugin.",
+      "template_missing": "The plugin template is missing: {DIR}",
+      "dir_exists": "The directory '{DIR}' already exists and is not empty.",
+      "created": "Created plugin {ID} in {DIR}.",
+      "no_logs": "There is no log for {ID} yet.",
+      "search_none": "No plugins found.",
+      "col_installed": "Installed",
+      "registry_error": "Could not read registry {SOURCE}: {ERROR}",
+      "registry_builtin": "built-in",
+      "registry_added": "Added registry {SOURCE}.",
+      "registry_removed": "Removed registry {SOURCE}.",
+      "registry_exists": "Registry {SOURCE} is already added.",
+      "registry_missing": "Registry {SOURCE} is not in the list."
+    }
   },
   "daemon": {
     "already_running": "Daemon is already running. Exiting...",
@@ -2276,6 +2424,86 @@
       "title": "Fog",
       "today": "Fog today. High {max}, low {min}.",
       "tomorrow": "Fog tomorrow. High {max}, low {min}."
+    }
+  },
+  "plugins": {
+    "permissions": {
+      "media": {
+        "label": "Media",
+        "desc": "Read what's playing and control media players"
+      },
+      "audio": {
+        "label": "Audio",
+        "desc": "Read and change the volume and see audio devices"
+      },
+      "system": {
+        "label": "System info",
+        "desc": "Read CPU, memory, temperature, disk and battery state"
+      },
+      "network": {
+        "label": "Network",
+        "desc": "See network state and make internet requests"
+      },
+      "weather": {
+        "label": "Weather",
+        "desc": "Read the current weather"
+      },
+      "location": {
+        "label": "Location",
+        "desc": "Read your approximate location"
+      },
+      "compositor": {
+        "label": "Windows and workspaces",
+        "desc": "See windows and workspaces and switch between them"
+      },
+      "notifications": {
+        "label": "Notifications",
+        "desc": "Read, clear and mute notifications"
+      },
+      "clipboard": {
+        "label": "Clipboard",
+        "desc": "Read the clipboard history and copy text"
+      },
+      "wallpaper": {
+        "label": "Wallpaper",
+        "desc": "See and change the wallpaper"
+      },
+      "theme-control": {
+        "label": "Theme control",
+        "desc": "Switch theme presets and the Matugen colors"
+      },
+      "power": {
+        "label": "Power actions",
+        "desc": "Lock, suspend, restart, power off and log out"
+      },
+      "shell-settings": {
+        "label": "Shell settings",
+        "desc": "Read and change the global shell settings"
+      },
+      "ipc": {
+        "label": "Shell IPC",
+        "desc": "Call other IPC targets of the shell"
+      },
+      "exec": {
+        "label": "Run commands",
+        "desc": "Run any program with your user rights"
+      },
+      "unknown": {
+        "label": "Unknown permission"
+      }
+    },
+    "error": {
+      "badArgument": "Invalid argument",
+      "core": "Could not run serpantinum-core"
+    },
+    "problem": {
+      "badEntry": "Skipped invalid {section} entry {index}",
+      "idMismatch": "Manifest id does not match the plugin folder",
+      "mainFailed": "Main file failed to load: {error}",
+      "manifestInvalid": "Manifest is not valid",
+      "manifestMissing": "Manifest is missing",
+      "newerApi": "Requires a newer Serpantinum",
+      "unknownContribution": "Unsupported contribution: {name}"
     }
   }
 }

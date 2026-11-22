@@ -104,7 +104,86 @@
     "set_desc": "تغيير إعداد (notifications, idle, dock, sfx, theme, lang, wallpaper)",
     "trigger_desc": "تشغيل إجراء لمرة واحدة (idle, notifications, theme, firstlaunch)",
     "settings_desc": "فتح نافذة الإعدادات (اختياريًا على تبويب محدد)",
-    "error_unknown_app": "خطأ: تطبيق غير معروف '{ID}'."
+    "error_unknown_app": "خطأ: تطبيق غير معروف '{ID}'.",
+    "plugin": {
+      "desc": "تثبيت الإضافات وإدارتها وتطويرها",
+      "help": {
+        "usage": "الاستخدام: serpantinum plugin <أمر> [وسائط...]",
+        "description": "تثبيت إضافات الصدف وإدارتها وتطويرها.",
+        "list": "عرض الإضافات المثبّتة والمضمّنة",
+        "info": "عرض تفاصيل إضافة",
+        "install": "تثبيت إضافة من GitHub (owner/repo[@ref])",
+        "update": "تحديث الإضافات أو التحقق من التحديثات",
+        "remove": "إزالة إضافة (--purge يحذف بياناتها أيضًا)",
+        "enable": "تفعيل إضافة",
+        "disable": "تعطيل إضافة",
+        "permissions": "عرض الأذونات أو منحها أو سحبها",
+        "ipc": "عرض أو استدعاء طرق IPC الخاصة بإضافة",
+        "window": "فتح نافذة إضافة أو إغلاقها أو تبديلها",
+        "link": "تحميل مجلد إضافة محلي في مكانه",
+        "unlink": "إيقاف تحميل إضافة مرتبطة",
+        "validate": "فحص مجلد إضافة بحثًا عن مشكلات",
+        "new": "إنشاء إضافة من القالب",
+        "logs": "عرض سجل إضافة",
+        "search": "البحث في سجل الإضافات",
+        "registry": "عرض مصادر السجل أو إضافتها أو إزالتها"
+      },
+      "core_missing": "لم يتم العثور على serpantinum-core.",
+      "none": "لا توجد إضافات مثبّتة.",
+      "col_id": "ID",
+      "col_version": "الإصدار",
+      "col_source": "المصدر",
+      "col_enabled": "مفعّلة",
+      "yes": "نعم",
+      "no": "لا",
+      "label_name": "الاسم",
+      "label_description": "الوصف",
+      "label_authors": "المؤلفون",
+      "label_homepage": "الصفحة الرئيسية",
+      "label_repo": "المستودع",
+      "label_ref": "المرجع",
+      "label_commit": "الإيداع",
+      "label_dir": "المجلد",
+      "label_permissions": "الأذونات:",
+      "label_problems": "المشكلات:",
+      "label_errors": "الأخطاء:",
+      "label_warnings": "التحذيرات:",
+      "granted": "ممنوح",
+      "revoked": "مسحوب",
+      "not_found": "لم يتم العثور على الإضافة '{ID}'.",
+      "validation_failed": "لم تجتز الإضافة التحقق:",
+      "permissions_none": "لا تطلب هذه الإضافة أي أذونات.",
+      "confirm": "هل تريد تثبيت هذه الإضافة؟",
+      "aborted": "تم إلغاء التثبيت.",
+      "installed": "تم تثبيت {NAME} {VERSION} ({ID}).",
+      "enabled": "تم تفعيل {ID}.",
+      "disabled": "تم تعطيل {ID}.",
+      "removed": "تمت إزالة {ID}.",
+      "linked": "تم ربط {ID} من {DIR}.",
+      "unlinked": "تم فك ربط {ID}.",
+      "updates_none": "جميع الإضافات محدّثة.",
+      "update_available": "{ID}: يتوفر تحديث ({CURRENT} -> {LATEST})",
+      "updated": "تم تحديث {ID} إلى {VERSION}.",
+      "update_failed": "تعذّر تحديث {ID}: {ERROR}",
+      "valid": "إضافة صالحة: {ID} {VERSION}",
+      "invalid": "الإضافة غير صالحة.",
+      "permission_granted": "تم منح {PERM} للإضافة {ID}.",
+      "permission_revoked": "تم سحب {PERM} من الإضافة {ID}.",
+      "unknown_permission": "لا تطلب {ID} الإذن '{PERM}'.",
+      "invalid_id": "'{ID}' ليس معرّف إضافة صالحًا. استخدم أحرفًا إنجليزية صغيرة وأرقامًا وشرطات، مثل yourname.yourplugin.",
+      "template_missing": "قالب الإضافة مفقود: {DIR}",
+      "dir_exists": "المجلد '{DIR}' موجود بالفعل وليس فارغًا.",
+      "created": "تم إنشاء الإضافة {ID} في {DIR}.",
+      "no_logs": "لا يوجد سجل لـ {ID} بعد.",
+      "search_none": "لم يتم العثور على إضافات.",
+      "col_installed": "مثبّتة",
+      "registry_error": "تعذّرت قراءة السجل {SOURCE}: {ERROR}",
+      "registry_builtin": "مضمّن",
+      "registry_added": "تمت إضافة السجل {SOURCE}.",
+      "registry_removed": "تمت إزالة السجل {SOURCE}.",
+      "registry_exists": "السجل {SOURCE} مضاف بالفعل.",
+      "registry_missing": "السجل {SOURCE} غير موجود في القائمة."
+    }
   },
   "clipboard": {
     "clear": "مسح",
@@ -1003,7 +1082,10 @@
       "theme_wallpapers": "الخلفيات",
       "general_main": "عام",
       "general_presets": "الإعدادات المسبقة",
-      "general_weather": "الطقس"
+      "general_weather": "الطقس",
+      "plugins": "الإضافات",
+      "plugins_installed": "المثبّتة",
+      "plugins_browse": "تصفّح"
     },
     "theme": {
       "colors": {
@@ -1389,6 +1471,71 @@
           "title": "جودة الهواء",
           "desc": "متوقع تدهور جودة الهواء"
         }
+      }
+    },
+    "plugins": {
+      "install": {
+        "title": "تثبيت إضافة",
+        "desc": "أدخل مستودع GitHub بصيغة owner/repo أو owner/repo@ref",
+        "placeholder": "owner/repo",
+        "button": "تثبيت",
+        "confirm": "تأكيد",
+        "cancel": "إلغاء",
+        "permissions": "تطلب هذه الإضافة الوصول إلى",
+        "no_permissions": "لا تطلب هذه الإضافة أي أذونات",
+        "failed": "تعذّرت قراءة الإضافة"
+      },
+      "installed": {
+        "title": "الإضافات المثبّتة",
+        "count": "المثبّت: {count}",
+        "empty": "لا توجد إضافات مثبّتة بعد"
+      },
+      "update": {
+        "check": "التحقق من التحديثات",
+        "none": "جميع الإضافات محدّثة",
+        "available": "تحديثات متاحة: {count}",
+        "button": "تحديث"
+      },
+      "source": {
+        "bundled": "مضمّنة",
+        "github": "GitHub",
+        "url": "عنوان Git",
+        "link": "مجلد محلي",
+        "nix": "Nix"
+      },
+      "problems_count": "المشكلات: {count}",
+      "safe": {
+        "title": "تعطيل جميع الإضافات",
+        "desc": "عدم تحميل أي إضافة، مفيد عندما لا يعمل الصدف بشكل صحيح"
+      },
+      "repo": "المستودع",
+      "commit": "الإيداع",
+      "problems": "المشكلات",
+      "permissions": "الأذونات",
+      "unknown_permission": "إذن غير معروف",
+      "reload": "إعادة التحميل",
+      "open_folder": "فتح المجلد",
+      "open_log": "فتح السجل",
+      "remove": "إزالة",
+      "remove_data": "إزالة مع البيانات",
+      "confirm_click": "انقر مرة أخرى للتأكيد",
+      "settings": "إعدادات الإضافة",
+      "settings_unavailable": "فعّل الإضافة لعرض إعداداتها",
+      "browse": {
+        "search": "البحث عن إضافات",
+        "refresh": "تحديث",
+        "loading": "جارٍ تحميل السجل",
+        "empty": "لا توجد إضافات في السجل بعد",
+        "no_results": "لا توجد إضافات تطابق بحثك",
+        "installed": "مثبّتة",
+        "source_count": "{count} إضافات",
+        "sources_title": "مصادر السجل",
+        "sources_desc": "من أين تأتي قائمة الإضافات",
+        "builtin": "مضمّن",
+        "add_title": "إضافة سجل",
+        "add_desc": "مسار ملف JSON، أو مستودع GitHub يحتوي registry.json في جذره",
+        "add_button": "إضافة",
+        "add_placeholder": "owner/repo"
       }
     }
   },
@@ -2061,7 +2208,8 @@
         "media": "الوسائط",
         "system": "النظام",
         "info": "معلومات",
-        "other": "أخرى"
+        "other": "أخرى",
+        "plugins": "الإضافات"
       },
       "search": "البحث عن الأدوات",
       "results": "النتائج",
@@ -2278,5 +2426,85 @@
   },
   "common": {
     "select": "اختيار..."
+  },
+  "plugins": {
+    "permissions": {
+      "media": {
+        "label": "الوسائط",
+        "desc": "قراءة ما يُشغَّل والتحكم في مشغلات الوسائط"
+      },
+      "audio": {
+        "label": "الصوت",
+        "desc": "قراءة مستوى الصوت وتغييره ورؤية أجهزة الصوت"
+      },
+      "system": {
+        "label": "معلومات النظام",
+        "desc": "قراءة حالة المعالج والذاكرة والحرارة والقرص والبطارية"
+      },
+      "network": {
+        "label": "الشبكة",
+        "desc": "رؤية حالة الشبكة وإرسال طلبات إلى الإنترنت"
+      },
+      "weather": {
+        "label": "الطقس",
+        "desc": "قراءة حالة الطقس الحالية"
+      },
+      "location": {
+        "label": "الموقع",
+        "desc": "قراءة موقعك التقريبي"
+      },
+      "compositor": {
+        "label": "النوافذ ومساحات العمل",
+        "desc": "رؤية النوافذ ومساحات العمل والتبديل بينها"
+      },
+      "notifications": {
+        "label": "الإشعارات",
+        "desc": "قراءة الإشعارات ومسحها وكتم صوتها"
+      },
+      "clipboard": {
+        "label": "الحافظة",
+        "desc": "قراءة سجل الحافظة ونسخ النص"
+      },
+      "wallpaper": {
+        "label": "الخلفية",
+        "desc": "رؤية الخلفية وتغييرها"
+      },
+      "theme-control": {
+        "label": "التحكم بالمظهر",
+        "desc": "تبديل إعدادات المظهر المسبقة وألوان Matugen"
+      },
+      "power": {
+        "label": "إجراءات الطاقة",
+        "desc": "القفل والإسبات وإعادة التشغيل وإيقاف التشغيل وتسجيل الخروج"
+      },
+      "shell-settings": {
+        "label": "إعدادات الصدف",
+        "desc": "قراءة إعدادات الصدف العامة وتغييرها"
+      },
+      "ipc": {
+        "label": "IPC الصدف",
+        "desc": "استدعاء أهداف IPC الأخرى للصدف"
+      },
+      "exec": {
+        "label": "تشغيل الأوامر",
+        "desc": "تشغيل أي برنامج بصلاحيات المستخدم الخاصة بك"
+      },
+      "unknown": {
+        "label": "إذن غير معروف"
+      }
+    },
+    "error": {
+      "badArgument": "وسيط غير صالح",
+      "core": "تعذّر تشغيل serpantinum-core"
+    },
+    "problem": {
+      "badEntry": "تم تخطي الإدخال غير الصالح {index} في {section}",
+      "idMismatch": "معرّف الملف التعريفي لا يطابق مجلد الإضافة",
+      "mainFailed": "فشل تحميل الملف الرئيسي: {error}",
+      "manifestInvalid": "الملف التعريفي غير صالح",
+      "manifestMissing": "الملف التعريفي مفقود",
+      "newerApi": "يتطلب إصدارًا أحدث من Serpantinum",
+      "unknownContribution": "مساهمة غير مدعومة: {name}"
+    }
   }
 }

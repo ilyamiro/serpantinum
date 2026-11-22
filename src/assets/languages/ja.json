@@ -551,7 +551,8 @@
         "media": "メディア",
         "system": "システム",
         "info": "情報",
-        "other": "その他"
+        "other": "その他",
+        "plugins": "プラグイン"
       },
       "search": "ウィジェットを検索",
       "results": "結果",
@@ -728,7 +729,86 @@
     "set_desc": "設定を変更 (notifications, idle, dock, sfx, theme, lang, wallpaper)",
     "trigger_desc": "単発のアクションを実行 (idle, notifications, theme, firstlaunch)",
     "settings_desc": "設定ウィンドウを開く（タブの指定も可能）",
-    "error_unknown_app": "エラー: 不明なアプリ '{ID}'。"
+    "error_unknown_app": "エラー: 不明なアプリ '{ID}'。",
+    "plugin": {
+      "desc": "プラグインのインストール、管理、開発",
+      "help": {
+        "usage": "使い方: serpantinum plugin <コマンド> [引数...]",
+        "description": "シェルプラグインのインストール、管理、開発を行います。",
+        "list": "インストール済みと同梱のプラグインを一覧表示",
+        "info": "プラグインの詳細を表示",
+        "install": "GitHub からプラグインをインストール (owner/repo[@ref])",
+        "update": "プラグインを更新、またはアップデートを確認",
+        "remove": "プラグインを削除 (--purge でデータも削除)",
+        "enable": "プラグインを有効にする",
+        "disable": "プラグインを無効にする",
+        "permissions": "権限の表示、付与、取り消し",
+        "ipc": "プラグインの IPC メソッドを一覧表示または呼び出し",
+        "window": "プラグインのウィンドウを開く、閉じる、切り替える",
+        "link": "ローカルのプラグインフォルダーをそのまま読み込む",
+        "unlink": "リンクしたプラグインの読み込みを止める",
+        "validate": "プラグインフォルダーに問題がないか確認",
+        "new": "テンプレートからプラグインを作成",
+        "logs": "プラグインのログを表示",
+        "search": "プラグインレジストリを検索",
+        "registry": "レジストリのソースを一覧表示、追加、削除"
+      },
+      "core_missing": "serpantinum-core が見つかりません。",
+      "none": "インストール済みのプラグインはありません。",
+      "col_id": "ID",
+      "col_version": "バージョン",
+      "col_source": "ソース",
+      "col_enabled": "有効",
+      "yes": "はい",
+      "no": "いいえ",
+      "label_name": "名前",
+      "label_description": "説明",
+      "label_authors": "作者",
+      "label_homepage": "ホームページ",
+      "label_repo": "リポジトリ",
+      "label_ref": "参照",
+      "label_commit": "コミット",
+      "label_dir": "ディレクトリ",
+      "label_permissions": "権限:",
+      "label_problems": "問題:",
+      "label_errors": "エラー:",
+      "label_warnings": "警告:",
+      "granted": "付与済み",
+      "revoked": "取り消し済み",
+      "not_found": "プラグイン '{ID}' が見つかりません。",
+      "validation_failed": "プラグインの検証に失敗しました:",
+      "permissions_none": "このプラグインは権限を必要としません。",
+      "confirm": "このプラグインをインストールしますか?",
+      "aborted": "インストールをキャンセルしました。",
+      "installed": "{NAME} {VERSION} ({ID}) をインストールしました。",
+      "enabled": "{ID} を有効にしました。",
+      "disabled": "{ID} を無効にしました。",
+      "removed": "{ID} を削除しました。",
+      "linked": "{DIR} から {ID} をリンクしました。",
+      "unlinked": "{ID} のリンクを解除しました。",
+      "updates_none": "すべてのプラグインは最新です。",
+      "update_available": "{ID}: アップデートがあります ({CURRENT} -> {LATEST})",
+      "updated": "{ID} を {VERSION} に更新しました。",
+      "update_failed": "{ID} を更新できませんでした: {ERROR}",
+      "valid": "有効なプラグイン: {ID} {VERSION}",
+      "invalid": "プラグインが無効です。",
+      "permission_granted": "{ID} に {PERM} を付与しました。",
+      "permission_revoked": "{ID} の {PERM} を取り消しました。",
+      "unknown_permission": "{ID} は '{PERM}' 権限を求めていません。",
+      "invalid_id": "'{ID}' は有効なプラグイン ID ではありません。小文字、数字、ハイフンを使ってください (例: yourname.yourplugin)。",
+      "template_missing": "プラグインテンプレートが見つかりません: {DIR}",
+      "dir_exists": "ディレクトリ '{DIR}' はすでに存在し、空ではありません。",
+      "created": "{DIR} にプラグイン {ID} を作成しました。",
+      "no_logs": "{ID} のログはまだありません。",
+      "search_none": "プラグインが見つかりません。",
+      "col_installed": "インストール済み",
+      "registry_error": "レジストリ {SOURCE} を読み取れませんでした: {ERROR}",
+      "registry_builtin": "組み込み",
+      "registry_added": "レジストリ {SOURCE} を追加しました。",
+      "registry_removed": "レジストリ {SOURCE} を削除しました。",
+      "registry_exists": "レジストリ {SOURCE} はすでに追加されています。",
+      "registry_missing": "レジストリ {SOURCE} はリストにありません。"
+    }
   },
   "daemon": {
     "already_running": "デーモンは既に実行中です。終了します...",
@@ -944,7 +1024,10 @@
       "theme_wallpapers": "壁紙",
       "general_main": "一般",
       "general_presets": "プリセット",
-      "general_weather": "天気"
+      "general_weather": "天気",
+      "plugins": "プラグイン",
+      "plugins_installed": "インストール済み",
+      "plugins_browse": "探す"
     },
     "launcher": {
       "position": {
@@ -2138,6 +2221,71 @@
           "desc": "空気質の悪化が予想されます"
         }
       }
+    },
+    "plugins": {
+      "install": {
+        "title": "プラグインをインストール",
+        "desc": "GitHub リポジトリを owner/repo または owner/repo@ref の形式で入力してください",
+        "placeholder": "owner/repo",
+        "button": "インストール",
+        "confirm": "確認",
+        "cancel": "キャンセル",
+        "permissions": "このプラグインは次へのアクセスを求めています",
+        "no_permissions": "このプラグインは権限を必要としません",
+        "failed": "プラグインを読み取れませんでした"
+      },
+      "installed": {
+        "title": "インストール済みのプラグイン",
+        "count": "{count} 件インストール済み",
+        "empty": "インストール済みのプラグインはまだありません"
+      },
+      "update": {
+        "check": "アップデートを確認",
+        "none": "すべてのプラグインは最新です",
+        "available": "{count} 件のアップデートがあります",
+        "button": "更新"
+      },
+      "source": {
+        "bundled": "同梱",
+        "github": "GitHub",
+        "url": "Git URL",
+        "link": "ローカルフォルダー",
+        "nix": "Nix"
+      },
+      "problems_count": "{count} 件の問題",
+      "safe": {
+        "title": "すべてのプラグインを無効にする",
+        "desc": "プラグインを読み込みません。シェルの調子が悪いときに便利です"
+      },
+      "repo": "リポジトリ",
+      "commit": "コミット",
+      "problems": "問題",
+      "permissions": "権限",
+      "unknown_permission": "不明な権限",
+      "reload": "再読み込み",
+      "open_folder": "フォルダーを開く",
+      "open_log": "ログを開く",
+      "remove": "削除",
+      "remove_data": "データごと削除",
+      "confirm_click": "もう一度クリックして確認",
+      "settings": "プラグインの設定",
+      "settings_unavailable": "設定を表示するにはプラグインを有効にしてください",
+      "browse": {
+        "search": "プラグインを検索",
+        "refresh": "更新",
+        "loading": "レジストリを読み込み中",
+        "empty": "レジストリにはまだプラグインがありません",
+        "no_results": "検索に一致するプラグインはありません",
+        "installed": "インストール済み",
+        "source_count": "{count} 個のプラグイン",
+        "sources_title": "レジストリのソース",
+        "sources_desc": "プラグイン一覧の取得元",
+        "builtin": "組み込み",
+        "add_title": "レジストリを追加",
+        "add_desc": "JSON ファイルのパス、またはルートに registry.json がある GitHub リポジトリ",
+        "add_button": "追加",
+        "add_placeholder": "owner/repo"
+      }
     }
   },
   "gov_alerts": {
@@ -2277,5 +2425,85 @@
   },
   "common": {
     "select": "選択..."
+  },
+  "plugins": {
+    "permissions": {
+      "media": {
+        "label": "メディア",
+        "desc": "再生中の内容を読み取り、メディアプレーヤーを操作"
+      },
+      "audio": {
+        "label": "オーディオ",
+        "desc": "音量の読み取りと変更、オーディオデバイスの確認"
+      },
+      "system": {
+        "label": "システム情報",
+        "desc": "CPU、メモリ、温度、ディスク、バッテリーの状態を読み取り"
+      },
+      "network": {
+        "label": "ネットワーク",
+        "desc": "ネットワークの状態を確認し、インターネットへリクエストを送信"
+      },
+      "weather": {
+        "label": "天気",
+        "desc": "現在の天気を読み取り"
+      },
+      "location": {
+        "label": "位置情報",
+        "desc": "おおよその位置を読み取り"
+      },
+      "compositor": {
+        "label": "ウィンドウとワークスペース",
+        "desc": "ウィンドウとワークスペースの確認と切り替え"
+      },
+      "notifications": {
+        "label": "通知",
+        "desc": "通知の読み取り、消去、ミュート"
+      },
+      "clipboard": {
+        "label": "クリップボード",
+        "desc": "クリップボード履歴の読み取りとテキストのコピー"
+      },
+      "wallpaper": {
+        "label": "壁紙",
+        "desc": "壁紙の確認と変更"
+      },
+      "theme-control": {
+        "label": "テーマ制御",
+        "desc": "テーマプリセットと Matugen カラーの切り替え"
+      },
+      "power": {
+        "label": "電源操作",
+        "desc": "ロック、スリープ、再起動、シャットダウン、ログアウト"
+      },
+      "shell-settings": {
+        "label": "シェル設定",
+        "desc": "シェル全体の設定の読み取りと変更"
+      },
+      "ipc": {
+        "label": "シェル IPC",
+        "desc": "シェルの他の IPC ターゲットを呼び出し"
+      },
+      "exec": {
+        "label": "コマンドの実行",
+        "desc": "ユーザー権限で任意のプログラムを実行"
+      },
+      "unknown": {
+        "label": "不明な権限"
+      }
+    },
+    "error": {
+      "badArgument": "無効な引数です",
+      "core": "serpantinum-core を実行できませんでした"
+    },
+    "problem": {
+      "badEntry": "{section} の無効な項目 {index} をスキップしました",
+      "idMismatch": "マニフェストの ID がプラグインのフォルダーと一致しません",
+      "mainFailed": "メインファイルを読み込めませんでした: {error}",
+      "manifestInvalid": "マニフェストが無効です",
+      "manifestMissing": "マニフェストがありません",
+      "newerApi": "より新しい Serpantinum が必要です",
+      "unknownContribution": "サポートされていない拡張: {name}"
+    }
   }
 }

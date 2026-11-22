@@ -48,7 +48,10 @@
       "theme_wallpapers": "Achtergronden",
       "general_main": "Algemeen",
       "general_presets": "Voorinstellingen",
-      "general_weather": "Weer"
+      "general_weather": "Weer",
+      "plugins": "Plug-ins",
+      "plugins_installed": "Geïnstalleerd",
+      "plugins_browse": "Verkennen"
     },
     "launcher": {
       "position": {
@@ -1242,6 +1245,71 @@
           "desc": "Slechte luchtkwaliteit wordt verwacht"
         }
       }
+    },
+    "plugins": {
+      "install": {
+        "title": "Plug-in installeren",
+        "desc": "Voer een GitHub-repository in als owner/repo of owner/repo@ref",
+        "placeholder": "owner/repo",
+        "button": "Installeren",
+        "confirm": "Bevestigen",
+        "cancel": "Annuleren",
+        "permissions": "Deze plug-in vraagt toegang tot",
+        "no_permissions": "Deze plug-in vraagt geen rechten",
+        "failed": "De plug-in kon niet worden gelezen"
+      },
+      "installed": {
+        "title": "Geïnstalleerde plug-ins",
+        "count": "{count} geïnstalleerd",
+        "empty": "Nog geen plug-ins geïnstalleerd"
+      },
+      "update": {
+        "check": "Controleren op updates",
+        "none": "Alle plug-ins zijn up-to-date",
+        "available": "{count} updates beschikbaar",
+        "button": "Bijwerken"
+      },
+      "source": {
+        "bundled": "Meegeleverd",
+        "github": "GitHub",
+        "url": "Git-URL",
+        "link": "Lokale map",
+        "nix": "Nix"
+      },
+      "problems_count": "{count} problemen",
+      "safe": {
+        "title": "Alle plug-ins uitschakelen",
+        "desc": "Laad geen plug-ins, handig als de shell zich vreemd gedraagt"
+      },
+      "repo": "Repository",
+      "commit": "Commit",
+      "problems": "Problemen",
+      "permissions": "Rechten",
+      "unknown_permission": "Onbekend recht",
+      "reload": "Herladen",
+      "open_folder": "Map openen",
+      "open_log": "Logboek openen",
+      "remove": "Verwijderen",
+      "remove_data": "Verwijderen met gegevens",
+      "confirm_click": "Klik nogmaals om te bevestigen",
+      "settings": "Plug-in-instellingen",
+      "settings_unavailable": "Schakel de plug-in in om de instellingen te zien",
+      "browse": {
+        "search": "Plug-ins zoeken",
+        "refresh": "Vernieuwen",
+        "loading": "Register laden",
+        "empty": "Nog geen plug-ins in het register",
+        "no_results": "Geen plug-ins komen overeen met je zoekopdracht",
+        "installed": "Geïnstalleerd",
+        "source_count": "{count} plug-ins",
+        "sources_title": "Registerbronnen",
+        "sources_desc": "Waar de plug-inlijst vandaan komt",
+        "builtin": "Ingebouwd",
+        "add_title": "Een register toevoegen",
+        "add_desc": "Een pad naar een JSON-bestand, of een GitHub-repository met een registry.json in de hoofdmap",
+        "add_button": "Toevoegen",
+        "add_placeholder": "owner/repo"
+      }
     }
   },
   "sysnotif": {
@@ -1796,7 +1864,8 @@
         "media": "Media",
         "system": "Systeem",
         "info": "Info",
-        "other": "Overig"
+        "other": "Overig",
+        "plugins": "Plug-ins"
       },
       "search": "Widgets zoeken",
       "results": "Resultaten",
@@ -1973,7 +2042,86 @@
     "set_desc": "Een instelling wijzigen (notifications, idle, dock, sfx, theme, lang, wallpaper)",
     "trigger_desc": "Een eenmalige actie uitvoeren (idle, notifications, theme, firstlaunch)",
     "settings_desc": "Instellingenvenster openen (optioneel op een bepaald tabblad)",
-    "error_unknown_app": "Fout: onbekende app '{ID}'."
+    "error_unknown_app": "Fout: onbekende app '{ID}'.",
+    "plugin": {
+      "desc": "Plug-ins installeren, beheren en ontwikkelen",
+      "help": {
+        "usage": "Gebruik: serpantinum plugin <opdracht> [argumenten...]",
+        "description": "Shell-plug-ins installeren, beheren en ontwikkelen.",
+        "list": "Geïnstalleerde en meegeleverde plug-ins tonen",
+        "info": "De details van een plug-in tonen",
+        "install": "Een plug-in installeren vanaf GitHub (owner/repo[@ref])",
+        "update": "Plug-ins bijwerken of op updates controleren",
+        "remove": "Een plug-in verwijderen (--purge wist ook de gegevens)",
+        "enable": "Een plug-in inschakelen",
+        "disable": "Een plug-in uitschakelen",
+        "permissions": "Rechten tonen, verlenen of intrekken",
+        "ipc": "De IPC-methoden van een plug-in tonen of aanroepen",
+        "window": "Een plug-invenster openen, sluiten of omschakelen",
+        "link": "Een lokale plug-inmap ter plekke laden",
+        "unlink": "Een gekoppelde plug-in niet meer laden",
+        "validate": "Een plug-inmap op problemen controleren",
+        "new": "Een plug-in maken op basis van de sjabloon",
+        "logs": "Het logboek van een plug-in tonen",
+        "search": "Het plug-inregister doorzoeken",
+        "registry": "Registerbronnen tonen, toevoegen of verwijderen"
+      },
+      "core_missing": "serpantinum-core is niet gevonden.",
+      "none": "Geen plug-ins geïnstalleerd.",
+      "col_id": "ID",
+      "col_version": "Versie",
+      "col_source": "Bron",
+      "col_enabled": "Ingeschakeld",
+      "yes": "ja",
+      "no": "nee",
+      "label_name": "Naam",
+      "label_description": "Beschrijving",
+      "label_authors": "Auteurs",
+      "label_homepage": "Website",
+      "label_repo": "Repository",
+      "label_ref": "Ref",
+      "label_commit": "Commit",
+      "label_dir": "Map",
+      "label_permissions": "Rechten:",
+      "label_problems": "Problemen:",
+      "label_errors": "Fouten:",
+      "label_warnings": "Waarschuwingen:",
+      "granted": "verleend",
+      "revoked": "ingetrokken",
+      "not_found": "Plug-in '{ID}' is niet gevonden.",
+      "validation_failed": "De plug-in heeft de validatie niet doorstaan:",
+      "permissions_none": "Deze plug-in vraagt geen rechten.",
+      "confirm": "Deze plug-in installeren?",
+      "aborted": "Installatie geannuleerd.",
+      "installed": "{NAME} {VERSION} ({ID}) geïnstalleerd.",
+      "enabled": "{ID} ingeschakeld.",
+      "disabled": "{ID} uitgeschakeld.",
+      "removed": "{ID} verwijderd.",
+      "linked": "{ID} gekoppeld vanuit {DIR}.",
+      "unlinked": "{ID} ontkoppeld.",
+      "updates_none": "Alle plug-ins zijn up-to-date.",
+      "update_available": "{ID}: update beschikbaar ({CURRENT} -> {LATEST})",
+      "updated": "{ID} bijgewerkt naar {VERSION}.",
+      "update_failed": "{ID} kon niet worden bijgewerkt: {ERROR}",
+      "valid": "Geldige plug-in: {ID} {VERSION}",
+      "invalid": "De plug-in is niet geldig.",
+      "permission_granted": "{PERM} verleend aan {ID}.",
+      "permission_revoked": "{PERM} ingetrokken voor {ID}.",
+      "unknown_permission": "{ID} vraagt het recht '{PERM}' niet aan.",
+      "invalid_id": "'{ID}' is geen geldige plug-in-id. Gebruik kleine letters, cijfers en koppeltekens, bijvoorbeeld jouwnaam.jouwplugin.",
+      "template_missing": "De plug-insjabloon ontbreekt: {DIR}",
+      "dir_exists": "De map '{DIR}' bestaat al en is niet leeg.",
+      "created": "Plug-in {ID} gemaakt in {DIR}.",
+      "no_logs": "Er is nog geen logboek voor {ID}.",
+      "search_none": "Geen plug-ins gevonden.",
+      "col_installed": "Geïnstalleerd",
+      "registry_error": "Register {SOURCE} kon niet worden gelezen: {ERROR}",
+      "registry_builtin": "ingebouwd",
+      "registry_added": "Register {SOURCE} toegevoegd.",
+      "registry_removed": "Register {SOURCE} verwijderd.",
+      "registry_exists": "Register {SOURCE} is al toegevoegd.",
+      "registry_missing": "Register {SOURCE} staat niet in de lijst."
+    }
   },
   "daemon": {
     "already_running": "Daemon draait al. Afsluiten...",
@@ -2277,5 +2425,85 @@
   },
   "common": {
     "select": "Selecteren..."
+  },
+  "plugins": {
+    "permissions": {
+      "media": {
+        "label": "Media",
+        "desc": "Lezen wat er speelt en mediaspelers bedienen"
+      },
+      "audio": {
+        "label": "Audio",
+        "desc": "Het volume lezen en wijzigen en audioapparaten zien"
+      },
+      "system": {
+        "label": "Systeeminfo",
+        "desc": "De status van cpu, geheugen, temperatuur, schijf en accu lezen"
+      },
+      "network": {
+        "label": "Netwerk",
+        "desc": "De netwerkstatus zien en internetverzoeken doen"
+      },
+      "weather": {
+        "label": "Weer",
+        "desc": "Het huidige weer lezen"
+      },
+      "location": {
+        "label": "Locatie",
+        "desc": "Je geschatte locatie lezen"
+      },
+      "compositor": {
+        "label": "Vensters en werkruimtes",
+        "desc": "Vensters en werkruimtes zien en ertussen wisselen"
+      },
+      "notifications": {
+        "label": "Meldingen",
+        "desc": "Meldingen lezen, wissen en dempen"
+      },
+      "clipboard": {
+        "label": "Klembord",
+        "desc": "De klembordgeschiedenis lezen en tekst kopiëren"
+      },
+      "wallpaper": {
+        "label": "Achtergrond",
+        "desc": "De achtergrond zien en wijzigen"
+      },
+      "theme-control": {
+        "label": "Themabeheer",
+        "desc": "Themavoorinstellingen en Matugen-kleuren wisselen"
+      },
+      "power": {
+        "label": "Energieacties",
+        "desc": "Vergrendelen, slaapstand, herstarten, uitschakelen en afmelden"
+      },
+      "shell-settings": {
+        "label": "Shell-instellingen",
+        "desc": "De globale shell-instellingen lezen en wijzigen"
+      },
+      "ipc": {
+        "label": "Shell-IPC",
+        "desc": "Andere IPC-doelen van de shell aanroepen"
+      },
+      "exec": {
+        "label": "Opdrachten uitvoeren",
+        "desc": "Elk programma uitvoeren met jouw gebruikersrechten"
+      },
+      "unknown": {
+        "label": "Onbekend recht"
+      }
+    },
+    "error": {
+      "badArgument": "Ongeldig argument",
+      "core": "serpantinum-core kon niet worden uitgevoerd"
+    },
+    "problem": {
+      "badEntry": "Ongeldig item {index} in {section} overgeslagen",
+      "idMismatch": "De manifest-id komt niet overeen met de plug-inmap",
+      "mainFailed": "Hoofdbestand kon niet worden geladen: {error}",
+      "manifestInvalid": "Manifest is ongeldig",
+      "manifestMissing": "Manifest ontbreekt",
+      "newerApi": "Vereist een nieuwere Serpantinum",
+      "unknownContribution": "Niet-ondersteunde bijdrage: {name}"
+    }
   }
 }
