@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "id": "example.template",
+  "name": "@name",
+  "version": "0.1.0",
+  "description": "@description",
+  "authors": ["Serpantinum"],
+  "license": "MIT",
+  "api": 1,
+  "icon": "󰏗",
+  "i18n": "i18n",
+  "permissions": ["system"],
+  "main": "Main.qml",
+  "contributes": {
+    "barModules": [
+      {
+        "id": "clock",
+        "name": "@bar_name",
+        "icon": "󰥔",
+        "face": "BarClock.qml"
+      }
+    ],
+    "widgets": [
+      {
+        "id": "stats",
+        "name": "@widget_name",
+        "icon": "󰍛",
+        "category": "system",
+        "defaultWidth": 260,
+        "defaultHeight": 120,
+        "variants": {
+          "default": { "file": "WidgetStats.qml", "label": "@widget_default" }
+        },
+        "defaultVariant": "default"
+      }
+    ],
+    "windows": [
+      { "id": "panel", "file": "Panel.qml", "autostart": false, "perScreen": false }
+    ],
+    "settings": "Settings.qml"
+  }
+}

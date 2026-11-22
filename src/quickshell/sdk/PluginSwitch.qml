@@ -1,0 +1,34 @@
+import QtQuick
+import "../"
+import "../reusables"
+import "SettingsBinding.js" as SettingsBinding
+
+Toggle {
+    id: root
+
+    property var plugin: null
+    property string settingKey: ""
+    property bool defaultValue: false
+    readonly property bool bound: plugin !== null && settingKey !== ""
+
+    function load() {
+        if (bound) checked = plugin.setting(settingKey, defaultValue) === true;
+    }
+
+    onPluginChanged: load()
+    onSettingKeyChanged: load()
+    onToggled: function(value) {
+        if (bound) plugin.setSetting(settingKey, value);
+    }
+
+    Component.onCompleted: {
+        if (plugin === null) plugin = SettingsBinding.ancestorPlugin(root);
+        load();
+    }
+
+    Connections {
+        target: root.plugin
+        ignoreUnknownSignals: true
+        function onSettingsChanged() { root.load(); }
+    }
+}

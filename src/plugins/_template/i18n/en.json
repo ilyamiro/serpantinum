@@ -1,0 +1,16 @@
+{
+  "name": "Template plugin",
+  "description": "A starting point that shows a bar module, a widget, a window, settings and IPC",
+  "bar_name": "Template clock",
+  "bar_tooltip": "Toggle the panel",
+  "widget_name": "Template stats",
+  "widget_default": "Default",
+  "cpu": "CPU",
+  "ram": "RAM",
+  "no_permission": "System access is turned off",
+  "panel_title": "Template panel",
+  "panel_count": "Seconds since load",
+  "close": "Close",
+  "show_seconds": "Show seconds",
+  "status": "Count"
+}
