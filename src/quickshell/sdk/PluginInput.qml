@@ -23,6 +23,11 @@ Input {
     implicitHeight: Math.round(Scaler.s(32))
     fontPixelSize: Math.round(Scaler.s(12))
     cornerRadius: ThemeBackend.borderRadius
+    baseColor: ThemeBackend.surface0
+    accentColor: ThemeBackend.mauve
+    textColor: ThemeBackend.text
+    subTextColor: ThemeBackend.subtext0
+    borderColor: Qt.alpha(ThemeBackend.surface2, 0.6)
 
     onPluginChanged: load()
     onSettingKeyChanged: load()

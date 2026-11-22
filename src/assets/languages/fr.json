@@ -1256,18 +1256,25 @@
         "cancel": "Annuler",
         "permissions": "Ce plugin demande l'accès à",
         "no_permissions": "Ce plugin ne demande aucune permission",
-        "failed": "Impossible de lire le plugin"
+        "failed": "Impossible de lire le plugin",
+        "inspecting": "Lecture des détails du plugin...",
+        "installing": "Installation du plugin...",
+        "retry": "Réessayer"
       },
       "installed": {
         "title": "Plugins installés",
         "count": "{count} installé(s)",
-        "empty": "Aucun plugin installé pour le moment"
+        "empty": "Aucun plugin installé pour le moment",
+        "empty_hint": "Installez un plugin depuis GitHub ci-dessus ou parcourez le registre",
+        "browse": "Parcourir les plugins",
+        "filter": "Filtrer les plugins installés"
       },
       "update": {
         "check": "Rechercher des mises à jour",
         "none": "Tous les plugins sont à jour",
         "available": "{count} mise(s) à jour disponible(s)",
-        "button": "Mettre à jour"
+        "button": "Mettre à jour",
+        "all": "Tout mettre à jour"
       },
       "source": {
         "bundled": "Intégré",
@@ -1279,7 +1286,10 @@
       "problems_count": "{count} problème(s)",
       "safe": {
         "title": "Désactiver tous les plugins",
-        "desc": "Ne charger aucun plugin, utile quand le shell se comporte mal"
+        "desc": "Ne charger aucun plugin, utile quand le shell se comporte mal",
+        "env_notice": "Le mode sans échec est actif via SERPANTINUM_NO_PLUGINS=1",
+        "paused_notice": "Tous les plugins sont en pause",
+        "reenable": "Réactiver"
       },
       "repo": "Dépôt",
       "commit": "Commit",
@@ -1308,7 +1318,12 @@
         "add_title": "Ajouter un registre",
         "add_desc": "Un chemin vers un fichier JSON, ou un dépôt GitHub avec un registry.json à sa racine",
         "add_button": "Ajouter",
-        "add_placeholder": "owner/repo"
+        "add_placeholder": "owner/repo",
+        "all_tags": "Tous",
+        "empty_hint": "Ajoutez une source de registre ci-dessous ou installez un plugin depuis GitHub",
+        "no_results_hint": "Essayez un autre terme de recherche ou effacez le filtre actif",
+        "clear_filters": "Effacer les filtres",
+        "install_github": "Installer depuis GitHub"
       },
       "contributions": "Apporte",
       "contrib": {
@@ -1321,7 +1336,8 @@
         "menuItems": "Éléments de menu",
         "ipc": "Méthodes IPC"
       },
-      "managed_nix": "Géré par Nix"
+      "managed_nix": "Géré par Nix",
+      "live_reload": "Rechargement en direct"
     }
   },
   "sysnotif": {

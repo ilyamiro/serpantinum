@@ -1256,18 +1256,25 @@
         "cancel": "Cancelar",
         "permissions": "Este plugin pede acesso a",
         "no_permissions": "Este plugin não pede permissões",
-        "failed": "Não foi possível ler o plugin"
+        "failed": "Não foi possível ler o plugin",
+        "inspecting": "Lendo detalhes do plugin...",
+        "installing": "Instalando plugin...",
+        "retry": "Tentar novamente"
       },
       "installed": {
         "title": "Plugins instalados",
         "count": "{count} instalados",
-        "empty": "Nenhum plugin instalado ainda"
+        "empty": "Nenhum plugin instalado ainda",
+        "empty_hint": "Instale um plugin do GitHub acima ou explore o registro",
+        "browse": "Explorar plugins",
+        "filter": "Filtrar plugins instalados"
       },
       "update": {
         "check": "Verificar atualizações",
         "none": "Todos os plugins estão atualizados",
         "available": "{count} atualizações disponíveis",
-        "button": "Atualizar"
+        "button": "Atualizar",
+        "all": "Atualizar tudo"
       },
       "source": {
         "bundled": "Incluído",
@@ -1279,7 +1286,10 @@
       "problems_count": "{count} problemas",
       "safe": {
         "title": "Desativar todos os plugins",
-        "desc": "Não carrega nenhum plugin, útil quando o shell se comporta mal"
+        "desc": "Não carrega nenhum plugin, útil quando o shell se comporta mal",
+        "env_notice": "O modo seguro está ativo via SERPANTINUM_NO_PLUGINS=1",
+        "paused_notice": "Todos os plugins estão pausados",
+        "reenable": "Reativar"
       },
       "repo": "Repositório",
       "commit": "Commit",
@@ -1308,7 +1318,12 @@
         "add_title": "Adicionar um registro",
         "add_desc": "Um caminho para um arquivo JSON, ou um repositório do GitHub com um registry.json na raiz",
         "add_button": "Adicionar",
-        "add_placeholder": "owner/repo"
+        "add_placeholder": "owner/repo",
+        "all_tags": "Todos",
+        "empty_hint": "Adicione uma fonte de registro abaixo ou instale um plugin do GitHub",
+        "no_results_hint": "Tente outro termo de busca ou limpe o filtro ativo",
+        "clear_filters": "Limpar filtros",
+        "install_github": "Instalar do GitHub"
       },
       "contributions": "Fornece",
       "contrib": {
@@ -1321,7 +1336,8 @@
         "menuItems": "Itens de menu",
         "ipc": "Métodos IPC"
       },
-      "managed_nix": "Gerenciado pelo Nix"
+      "managed_nix": "Gerenciado pelo Nix",
+      "live_reload": "Recarga ao vivo"
     }
   },
   "sysnotif": {

@@ -1256,18 +1256,25 @@
         "cancel": "Hủy",
         "permissions": "Plugin này yêu cầu quyền truy cập vào",
         "no_permissions": "Plugin này không yêu cầu quyền nào",
-        "failed": "Không thể đọc plugin"
+        "failed": "Không thể đọc plugin",
+        "inspecting": "Đang đọc thông tin plugin...",
+        "installing": "Đang cài đặt plugin...",
+        "retry": "Thử lại"
       },
       "installed": {
         "title": "Plugin đã cài",
         "count": "Đã cài {count}",
-        "empty": "Chưa cài plugin nào"
+        "empty": "Chưa cài plugin nào",
+        "empty_hint": "Cài đặt plugin từ GitHub ở trên hoặc duyệt kho đăng ký",
+        "browse": "Duyệt plugin",
+        "filter": "Lọc plugin đã cài đặt"
       },
       "update": {
         "check": "Kiểm tra bản cập nhật",
         "none": "Tất cả plugin đã được cập nhật",
         "available": "Có {count} bản cập nhật",
-        "button": "Cập nhật"
+        "button": "Cập nhật",
+        "all": "Cập nhật tất cả"
       },
       "source": {
         "bundled": "Đi kèm",
@@ -1279,7 +1286,10 @@
       "problems_count": "{count} vấn đề",
       "safe": {
         "title": "Tắt tất cả plugin",
-        "desc": "Không tải plugin nào, hữu ích khi shell hoạt động bất thường"
+        "desc": "Không tải plugin nào, hữu ích khi shell hoạt động bất thường",
+        "env_notice": "Chế độ an toàn đang bật qua SERPANTINUM_NO_PLUGINS=1",
+        "paused_notice": "Tất cả plugin đang tạm dừng",
+        "reenable": "Bật lại"
       },
       "repo": "Kho",
       "commit": "Commit",
@@ -1308,7 +1318,12 @@
         "add_title": "Thêm sổ đăng ký",
         "add_desc": "Đường dẫn tới tệp JSON, hoặc kho GitHub có registry.json ở thư mục gốc",
         "add_button": "Thêm",
-        "add_placeholder": "owner/repo"
+        "add_placeholder": "owner/repo",
+        "all_tags": "Tất cả",
+        "empty_hint": "Thêm nguồn đăng ký bên dưới hoặc cài đặt plugin từ GitHub",
+        "no_results_hint": "Thử từ khóa khác hoặc xóa bộ lọc đang chọn",
+        "clear_filters": "Xóa bộ lọc",
+        "install_github": "Cài từ GitHub"
       },
       "contributions": "Cung cấp",
       "contrib": {
@@ -1321,7 +1336,8 @@
         "menuItems": "Mục menu",
         "ipc": "Phương thức IPC"
       },
-      "managed_nix": "Do Nix quản lý"
+      "managed_nix": "Do Nix quản lý",
+      "live_reload": "Tải lại trực tiếp"
     }
   },
   "sysnotif": {

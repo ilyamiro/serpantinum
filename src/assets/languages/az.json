@@ -1256,18 +1256,25 @@
         "cancel": "Ləğv et",
         "permissions": "Bu plagin bunlara giriş istəyir",
         "no_permissions": "Bu plagin icazə istəmir",
-        "failed": "Plagini oxumaq mümkün olmadı"
+        "failed": "Plagini oxumaq mümkün olmadı",
+        "inspecting": "Plagin məlumatları oxunur...",
+        "installing": "Plagin quraşdırılır...",
+        "retry": "Yenidən cəhd et"
       },
       "installed": {
         "title": "Quraşdırılmış plaginlər",
         "count": "{count} quraşdırılıb",
-        "empty": "Hələ plagin quraşdırılmayıb"
+        "empty": "Hələ plagin quraşdırılmayıb",
+        "empty_hint": "Yuxarıda GitHub-dan plagin quraşdırın və ya reyestrə baxın",
+        "browse": "Plaginlərə bax",
+        "filter": "Quraşdırılmış plaginləri süz"
       },
       "update": {
         "check": "Yenilikləri yoxla",
         "none": "Bütün plaginlər aktualdır",
         "available": "{count} yenilik mövcuddur",
-        "button": "Yenilə"
+        "button": "Yenilə",
+        "all": "Hamısını yenilə"
       },
       "source": {
         "bundled": "Daxili",
@@ -1279,7 +1286,10 @@
       "problems_count": "{count} problem",
       "safe": {
         "title": "Bütün plaginləri söndür",
-        "desc": "Heç bir plagini yükləmir, qabıq düzgün işləmədikdə faydalıdır"
+        "desc": "Heç bir plagini yükləmir, qabıq düzgün işləmədikdə faydalıdır",
+        "env_notice": "Təhlükəsiz rejim SERPANTINUM_NO_PLUGINS=1 ilə aktivdir",
+        "paused_notice": "Bütün plaginlər dayandırılıb",
+        "reenable": "Yenidən aktiv et"
       },
       "repo": "Depozitoriya",
       "commit": "Commit",
@@ -1308,7 +1318,12 @@
         "add_title": "Reyestr əlavə et",
         "add_desc": "JSON faylına yol və ya kökündə registry.json olan GitHub depozitoriyası",
         "add_button": "Əlavə et",
-        "add_placeholder": "owner/repo"
+        "add_placeholder": "owner/repo",
+        "all_tags": "Hamısı",
+        "empty_hint": "Aşağıda reyestr mənbəyi əlavə edin və ya GitHub-dan plagin quraşdırın",
+        "no_results_hint": "Başqa axtarış sözü sınayın və ya aktiv süzgəci təmizləyin",
+        "clear_filters": "Süzgəcləri təmizlə",
+        "install_github": "GitHub-dan quraşdır"
       },
       "contributions": "Təmin edir",
       "contrib": {
@@ -1321,7 +1336,8 @@
         "menuItems": "Menyu elementləri",
         "ipc": "IPC metodları"
       },
-      "managed_nix": "Nix tərəfindən idarə olunur"
+      "managed_nix": "Nix tərəfindən idarə olunur",
+      "live_reload": "Canlı yeniləmə"
     }
   },
   "sysnotif": {

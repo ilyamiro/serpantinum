@@ -23,6 +23,13 @@ Dropdown {
     implicitHeight: Math.round(Scaler.s(32))
     fontPixelSize: Math.round(Scaler.s(11))
     cornerRadius: ThemeBackend.borderRadius
+    accentColor: ThemeBackend.mauve
+    baseColor: ThemeBackend.surface0
+    hoverColor: ThemeBackend.surface1
+    dropdownColor: ThemeBackend.surface0
+    borderColor: Qt.alpha(ThemeBackend.surface2, 0.6)
+    textColor: ThemeBackend.text
+    activeTextColor: ThemeBackend.crust
 
     onPluginChanged: load()
     onSettingKeyChanged: load()

@@ -1485,18 +1485,25 @@
         "cancel": "إلغاء",
         "permissions": "تطلب هذه الإضافة الوصول إلى",
         "no_permissions": "لا تطلب هذه الإضافة أي أذونات",
-        "failed": "تعذّرت قراءة الإضافة"
+        "failed": "تعذّرت قراءة الإضافة",
+        "inspecting": "جارٍ قراءة تفاصيل الإضافة...",
+        "installing": "جارٍ تثبيت الإضافة...",
+        "retry": "حاول مجددًا"
       },
       "installed": {
         "title": "الإضافات المثبّتة",
         "count": "المثبّت: {count}",
-        "empty": "لا توجد إضافات مثبّتة بعد"
+        "empty": "لا توجد إضافات مثبّتة بعد",
+        "empty_hint": "ثبّت إضافة من GitHub أعلاه أو تصفّح السجل",
+        "browse": "تصفّح الإضافات",
+        "filter": "تصفية الإضافات المثبّتة"
       },
       "update": {
         "check": "التحقق من التحديثات",
         "none": "جميع الإضافات محدّثة",
         "available": "تحديثات متاحة: {count}",
-        "button": "تحديث"
+        "button": "تحديث",
+        "all": "تحديث الكل"
       },
       "source": {
         "bundled": "مضمّنة",
@@ -1508,7 +1515,10 @@
       "problems_count": "المشكلات: {count}",
       "safe": {
         "title": "تعطيل جميع الإضافات",
-        "desc": "عدم تحميل أي إضافة، مفيد عندما لا يعمل الصدف بشكل صحيح"
+        "desc": "عدم تحميل أي إضافة، مفيد عندما لا يعمل الصدف بشكل صحيح",
+        "env_notice": "الوضع الآمن مفعّل عبر SERPANTINUM_NO_PLUGINS=1",
+        "paused_notice": "جميع الإضافات متوقفة مؤقتًا",
+        "reenable": "إعادة التفعيل"
       },
       "repo": "المستودع",
       "commit": "الإيداع",
@@ -1537,7 +1547,12 @@
         "add_title": "إضافة سجل",
         "add_desc": "مسار ملف JSON، أو مستودع GitHub يحتوي registry.json في جذره",
         "add_button": "إضافة",
-        "add_placeholder": "owner/repo"
+        "add_placeholder": "owner/repo",
+        "all_tags": "الكل",
+        "empty_hint": "أضف مصدر سجل أدناه أو ثبّت إضافة من GitHub",
+        "no_results_hint": "جرّب عبارة بحث أخرى أو امسح عامل التصفية النشط",
+        "clear_filters": "مسح الفلاتر",
+        "install_github": "تثبيت من GitHub"
       },
       "contributions": "يوفّر",
       "contrib": {
@@ -1550,7 +1565,8 @@
         "menuItems": "عناصر القائمة",
         "ipc": "طرق IPC"
       },
-      "managed_nix": "تُدار بواسطة Nix"
+      "managed_nix": "تُدار بواسطة Nix",
+      "live_reload": "إعادة تحميل فورية"
     }
   },
   "installer": {

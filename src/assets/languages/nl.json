@@ -1256,18 +1256,25 @@
         "cancel": "Annuleren",
         "permissions": "Deze plug-in vraagt toegang tot",
         "no_permissions": "Deze plug-in vraagt geen rechten",
-        "failed": "De plug-in kon niet worden gelezen"
+        "failed": "De plug-in kon niet worden gelezen",
+        "inspecting": "Plug-ingegevens lezen...",
+        "installing": "Plug-in installeren...",
+        "retry": "Opnieuw proberen"
       },
       "installed": {
         "title": "Geïnstalleerde plug-ins",
         "count": "{count} geïnstalleerd",
-        "empty": "Nog geen plug-ins geïnstalleerd"
+        "empty": "Nog geen plug-ins geïnstalleerd",
+        "empty_hint": "Installeer hierboven een plug-in vanaf GitHub of blader door het register",
+        "browse": "Plug-ins bekijken",
+        "filter": "Geïnstalleerde plug-ins filteren"
       },
       "update": {
         "check": "Controleren op updates",
         "none": "Alle plug-ins zijn up-to-date",
         "available": "{count} updates beschikbaar",
-        "button": "Bijwerken"
+        "button": "Bijwerken",
+        "all": "Alles bijwerken"
       },
       "source": {
         "bundled": "Meegeleverd",
@@ -1279,7 +1286,10 @@
       "problems_count": "{count} problemen",
       "safe": {
         "title": "Alle plug-ins uitschakelen",
-        "desc": "Laad geen plug-ins, handig als de shell zich vreemd gedraagt"
+        "desc": "Laad geen plug-ins, handig als de shell zich vreemd gedraagt",
+        "env_notice": "Veilige modus is actief via SERPANTINUM_NO_PLUGINS=1",
+        "paused_notice": "Alle plug-ins zijn gepauzeerd",
+        "reenable": "Opnieuw inschakelen"
       },
       "repo": "Repository",
       "commit": "Commit",
@@ -1308,7 +1318,12 @@
         "add_title": "Een register toevoegen",
         "add_desc": "Een pad naar een JSON-bestand, of een GitHub-repository met een registry.json in de hoofdmap",
         "add_button": "Toevoegen",
-        "add_placeholder": "owner/repo"
+        "add_placeholder": "owner/repo",
+        "all_tags": "Alle",
+        "empty_hint": "Voeg hieronder een registerbron toe of installeer een plug-in vanaf GitHub",
+        "no_results_hint": "Probeer een andere zoekterm of wis het actieve filter",
+        "clear_filters": "Filters wissen",
+        "install_github": "Installeren vanaf GitHub"
       },
       "contributions": "Levert",
       "contrib": {
@@ -1321,7 +1336,8 @@
         "menuItems": "Menu-items",
         "ipc": "IPC-methoden"
       },
-      "managed_nix": "Beheerd door Nix"
+      "managed_nix": "Beheerd door Nix",
+      "live_reload": "Live herladen"
     }
   },
   "sysnotif": {

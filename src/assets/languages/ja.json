@@ -2234,18 +2234,25 @@
         "cancel": "キャンセル",
         "permissions": "このプラグインは次へのアクセスを求めています",
         "no_permissions": "このプラグインは権限を必要としません",
-        "failed": "プラグインを読み取れませんでした"
+        "failed": "プラグインを読み取れませんでした",
+        "inspecting": "プラグイン情報を読み込み中...",
+        "installing": "プラグインをインストール中...",
+        "retry": "再試行"
       },
       "installed": {
         "title": "インストール済みのプラグイン",
         "count": "{count} 件インストール済み",
-        "empty": "インストール済みのプラグインはまだありません"
+        "empty": "インストール済みのプラグインはまだありません",
+        "empty_hint": "上のGitHub欄からプラグインをインストールするか、レジストリを参照してください",
+        "browse": "プラグインを探す",
+        "filter": "インストール済みプラグインを絞り込む"
       },
       "update": {
         "check": "アップデートを確認",
         "none": "すべてのプラグインは最新です",
         "available": "{count} 件のアップデートがあります",
-        "button": "更新"
+        "button": "更新",
+        "all": "すべて更新"
       },
       "source": {
         "bundled": "同梱",
@@ -2257,7 +2264,10 @@
       "problems_count": "{count} 件の問題",
       "safe": {
         "title": "すべてのプラグインを無効にする",
-        "desc": "プラグインを読み込みません。シェルの調子が悪いときに便利です"
+        "desc": "プラグインを読み込みません。シェルの調子が悪いときに便利です",
+        "env_notice": "SERPANTINUM_NO_PLUGINS=1 によりセーフモードが有効です",
+        "paused_notice": "すべてのプラグインが一時停止中です",
+        "reenable": "再び有効化"
       },
       "repo": "リポジトリ",
       "commit": "コミット",
@@ -2286,7 +2296,12 @@
         "add_title": "レジストリを追加",
         "add_desc": "JSON ファイルのパス、またはルートに registry.json がある GitHub リポジトリ",
         "add_button": "追加",
-        "add_placeholder": "owner/repo"
+        "add_placeholder": "owner/repo",
+        "all_tags": "すべて",
+        "empty_hint": "下にレジストリソースを追加するか、GitHubからインストールしてください",
+        "no_results_hint": "別の検索語を試すか、フィルターを解除してください",
+        "clear_filters": "フィルターを解除",
+        "install_github": "GitHubからインストール"
       },
       "contributions": "提供するもの",
       "contrib": {
@@ -2299,7 +2314,8 @@
         "menuItems": "メニュー項目",
         "ipc": "IPC メソッド"
       },
-      "managed_nix": "Nix で管理"
+      "managed_nix": "Nix で管理",
+      "live_reload": "ライブリロード"
     }
   },
   "gov_alerts": {

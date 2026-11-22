@@ -1256,18 +1256,25 @@
         "cancel": "Batal",
         "permissions": "Plugin ini meminta akses ke",
         "no_permissions": "Plugin ini tidak meminta izin",
-        "failed": "Plugin tidak dapat dibaca"
+        "failed": "Plugin tidak dapat dibaca",
+        "inspecting": "Membaca detail plugin...",
+        "installing": "Memasang plugin...",
+        "retry": "Coba lagi"
       },
       "installed": {
         "title": "Plugin terpasang",
         "count": "{count} terpasang",
-        "empty": "Belum ada plugin yang terpasang"
+        "empty": "Belum ada plugin yang terpasang",
+        "empty_hint": "Pasang plugin dari GitHub di atas atau jelajahi registri",
+        "browse": "Jelajahi plugin",
+        "filter": "Filter plugin terpasang"
       },
       "update": {
         "check": "Periksa pembaruan",
         "none": "Semua plugin sudah terbaru",
         "available": "{count} pembaruan tersedia",
-        "button": "Perbarui"
+        "button": "Perbarui",
+        "all": "Perbarui semua"
       },
       "source": {
         "bundled": "Bawaan",
@@ -1279,7 +1286,10 @@
       "problems_count": "{count} masalah",
       "safe": {
         "title": "Nonaktifkan semua plugin",
-        "desc": "Tidak memuat plugin apa pun, berguna saat shell bermasalah"
+        "desc": "Tidak memuat plugin apa pun, berguna saat shell bermasalah",
+        "env_notice": "Mode aman aktif melalui SERPANTINUM_NO_PLUGINS=1",
+        "paused_notice": "Semua plugin dijeda",
+        "reenable": "Aktifkan kembali"
       },
       "repo": "Repositori",
       "commit": "Commit",
@@ -1308,7 +1318,12 @@
         "add_title": "Tambah registri",
         "add_desc": "Path ke berkas JSON, atau repositori GitHub dengan registry.json di root-nya",
         "add_button": "Tambah",
-        "add_placeholder": "owner/repo"
+        "add_placeholder": "owner/repo",
+        "all_tags": "Semua",
+        "empty_hint": "Tambahkan sumber registri di bawah atau pasang plugin dari GitHub",
+        "no_results_hint": "Coba kata pencarian lain atau hapus filter aktif",
+        "clear_filters": "Hapus filter",
+        "install_github": "Pasang dari GitHub"
       },
       "contributions": "Menyediakan",
       "contrib": {
@@ -1321,7 +1336,8 @@
         "menuItems": "Item menu",
         "ipc": "Metode IPC"
       },
-      "managed_nix": "Dikelola oleh Nix"
+      "managed_nix": "Dikelola oleh Nix",
+      "live_reload": "Muat ulang langsung"
     }
   },
   "sysnotif": {

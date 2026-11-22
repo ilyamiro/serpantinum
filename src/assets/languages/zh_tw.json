@@ -1256,18 +1256,25 @@
         "cancel": "取消",
         "permissions": "此外掛要求存取",
         "no_permissions": "此外掛不需要任何權限",
-        "failed": "無法讀取該外掛"
+        "failed": "無法讀取該外掛",
+        "inspecting": "正在讀取外掛資訊...",
+        "installing": "正在安裝外掛...",
+        "retry": "重試"
       },
       "installed": {
         "title": "已安裝的外掛",
         "count": "已安裝 {count} 個",
-        "empty": "尚未安裝任何外掛"
+        "empty": "尚未安裝任何外掛",
+        "empty_hint": "在上方從 GitHub 安裝外掛，或瀏覽外掛登錄檔",
+        "browse": "瀏覽外掛",
+        "filter": "篩選已安裝的外掛"
       },
       "update": {
         "check": "檢查更新",
         "none": "所有外掛皆為最新",
         "available": "有 {count} 個可用更新",
-        "button": "更新"
+        "button": "更新",
+        "all": "全部更新"
       },
       "source": {
         "bundled": "內建",
@@ -1279,7 +1286,10 @@
       "problems_count": "{count} 個問題",
       "safe": {
         "title": "停用所有外掛",
-        "desc": "不載入任何外掛，適用於 shell 運作異常時"
+        "desc": "不載入任何外掛，適用於 shell 運作異常時",
+        "env_notice": "已透過 SERPANTINUM_NO_PLUGINS=1 啟用安全模式",
+        "paused_notice": "所有外掛皆已暫停",
+        "reenable": "重新啟用"
       },
       "repo": "儲存庫",
       "commit": "提交",
@@ -1308,7 +1318,12 @@
         "add_title": "新增登錄庫",
         "add_desc": "JSON 檔案的路徑，或根目錄含有 registry.json 的 GitHub 儲存庫",
         "add_button": "新增",
-        "add_placeholder": "owner/repo"
+        "add_placeholder": "owner/repo",
+        "all_tags": "全部",
+        "empty_hint": "在下方新增登錄檔來源，或從 GitHub 安裝外掛",
+        "no_results_hint": "嘗試其他搜尋字詞或清除目前的篩選條件",
+        "clear_filters": "清除篩選",
+        "install_github": "從 GitHub 安裝"
       },
       "contributions": "提供",
       "contrib": {
@@ -1321,7 +1336,8 @@
         "menuItems": "選單項目",
         "ipc": "IPC 方法"
       },
-      "managed_nix": "由 Nix 管理"
+      "managed_nix": "由 Nix 管理",
+      "live_reload": "即時重載"
     }
   },
   "sysnotif": {

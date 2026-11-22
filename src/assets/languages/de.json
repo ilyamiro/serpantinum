@@ -1257,18 +1257,25 @@
         "cancel": "Abbrechen",
         "permissions": "Dieses Plugin fragt Zugriff an auf",
         "no_permissions": "Dieses Plugin benötigt keine Berechtigungen",
-        "failed": "Das Plugin konnte nicht gelesen werden"
+        "failed": "Das Plugin konnte nicht gelesen werden",
+        "inspecting": "Plugin-Details werden gelesen...",
+        "installing": "Plugin wird installiert...",
+        "retry": "Erneut versuchen"
       },
       "installed": {
         "title": "Installierte Plugins",
         "count": "{count} installiert",
-        "empty": "Noch keine Plugins installiert"
+        "empty": "Noch keine Plugins installiert",
+        "empty_hint": "Installiere oben ein Plugin von GitHub oder durchsuche die Registry",
+        "browse": "Plugins durchsuchen",
+        "filter": "Installierte Plugins filtern"
       },
       "update": {
         "check": "Nach Updates suchen",
         "none": "Alle Plugins sind aktuell",
         "available": "{count} Updates verfügbar",
-        "button": "Aktualisieren"
+        "button": "Aktualisieren",
+        "all": "Alle aktualisieren"
       },
       "source": {
         "bundled": "Mitgeliefert",
@@ -1280,7 +1287,10 @@
       "problems_count": "{count} Probleme",
       "safe": {
         "title": "Alle Plugins deaktivieren",
-        "desc": "Keine Plugins laden, nützlich wenn sich die Shell seltsam verhält"
+        "desc": "Keine Plugins laden, nützlich wenn sich die Shell seltsam verhält",
+        "env_notice": "Abgesicherter Modus ist über SERPANTINUM_NO_PLUGINS=1 aktiv",
+        "paused_notice": "Alle Plugins sind pausiert",
+        "reenable": "Wieder aktivieren"
       },
       "repo": "Repository",
       "commit": "Commit",
@@ -1309,7 +1319,12 @@
         "add_title": "Verzeichnis hinzufügen",
         "add_desc": "Ein Pfad zu einer JSON-Datei oder ein GitHub-Repository mit einer registry.json im Hauptverzeichnis",
         "add_button": "Hinzufügen",
-        "add_placeholder": "owner/repo"
+        "add_placeholder": "owner/repo",
+        "all_tags": "Alle",
+        "empty_hint": "Füge unten eine Registry-Quelle hinzu oder installiere ein Plugin von GitHub",
+        "no_results_hint": "Versuche einen anderen Suchbegriff oder setze den aktiven Filter zurück",
+        "clear_filters": "Filter zurücksetzen",
+        "install_github": "Von GitHub installieren"
       },
       "contributions": "Stellt bereit",
       "contrib": {
@@ -1322,7 +1337,8 @@
         "menuItems": "Menüeinträge",
         "ipc": "IPC-Methoden"
       },
-      "managed_nix": "Von Nix verwaltet"
+      "managed_nix": "Von Nix verwaltet",
+      "live_reload": "Live-Reload"
     }
   },
   "sysnotif": {

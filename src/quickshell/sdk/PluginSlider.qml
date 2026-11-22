@@ -20,8 +20,8 @@ SliderProgress {
     }
 
     implicitHeight: Math.round(Scaler.s(12))
-    backgroundColor: ThemeBackend.surface0
-    gradColor1: ThemeBackend.blue
+    backgroundColor: ThemeBackend.surface1
+    gradColor1: ThemeBackend.mauve
 
     onPluginChanged: load()
     onSettingKeyChanged: load()

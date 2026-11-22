@@ -11,6 +11,11 @@ Toggle {
     property bool defaultValue: false
     readonly property bool bound: plugin !== null && settingKey !== ""
 
+    accentColor: ThemeBackend.mauve
+    baseColor: ThemeBackend.surface1
+    handleColor: ThemeBackend.crust
+    handleOffColor: ThemeBackend.text
+
     function load() {
         if (bound) checked = plugin.setting(settingKey, defaultValue) === true;
     }

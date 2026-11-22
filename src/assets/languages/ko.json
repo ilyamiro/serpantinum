@@ -1256,18 +1256,25 @@
         "cancel": "취소",
         "permissions": "이 플러그인이 접근을 요청하는 항목",
         "no_permissions": "이 플러그인은 권한을 요청하지 않습니다",
-        "failed": "플러그인을 읽을 수 없습니다"
+        "failed": "플러그인을 읽을 수 없습니다",
+        "inspecting": "플러그인 정보를 읽는 중...",
+        "installing": "플러그인을 설치하는 중...",
+        "retry": "다시 시도"
       },
       "installed": {
         "title": "설치된 플러그인",
         "count": "{count}개 설치됨",
-        "empty": "아직 설치된 플러그인이 없습니다"
+        "empty": "아직 설치된 플러그인이 없습니다",
+        "empty_hint": "위에서 GitHub 플러그인을 설치하거나 레지스트리를 둘러보세요",
+        "browse": "플러그인 둘러보기",
+        "filter": "설치된 플러그인 필터링"
       },
       "update": {
         "check": "업데이트 확인",
         "none": "모든 플러그인이 최신 상태입니다",
         "available": "업데이트 {count}개 사용 가능",
-        "button": "업데이트"
+        "button": "업데이트",
+        "all": "모두 업데이트"
       },
       "source": {
         "bundled": "기본 제공",
@@ -1279,7 +1286,10 @@
       "problems_count": "문제 {count}개",
       "safe": {
         "title": "모든 플러그인 끄기",
-        "desc": "플러그인을 불러오지 않습니다. 셸이 제대로 동작하지 않을 때 유용합니다"
+        "desc": "플러그인을 불러오지 않습니다. 셸이 제대로 동작하지 않을 때 유용합니다",
+        "env_notice": "SERPANTINUM_NO_PLUGINS=1로 안전 모드가 활성화됨",
+        "paused_notice": "모든 플러그인이 일시 중지됨",
+        "reenable": "다시 활성화"
       },
       "repo": "저장소",
       "commit": "커밋",
@@ -1308,7 +1318,12 @@
         "add_title": "레지스트리 추가",
         "add_desc": "JSON 파일 경로 또는 루트에 registry.json이 있는 GitHub 저장소",
         "add_button": "추가",
-        "add_placeholder": "owner/repo"
+        "add_placeholder": "owner/repo",
+        "all_tags": "전체",
+        "empty_hint": "아래에 레지스트리 소스를 추가하거나 GitHub에서 플러그인을 설치하세요",
+        "no_results_hint": "다른 검색어를 시도하거나 활성 필터를 초기화하세요",
+        "clear_filters": "필터 초기화",
+        "install_github": "GitHub에서 설치"
       },
       "contributions": "제공 항목",
       "contrib": {
@@ -1321,7 +1336,8 @@
         "menuItems": "메뉴 항목",
         "ipc": "IPC 메서드"
       },
-      "managed_nix": "Nix로 관리됨"
+      "managed_nix": "Nix로 관리됨",
+      "live_reload": "실시간 새로고침"
     }
   },
   "sysnotif": {

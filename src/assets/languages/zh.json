@@ -1256,18 +1256,25 @@
         "cancel": "取消",
         "permissions": "此插件请求访问",
         "no_permissions": "此插件不需要任何权限",
-        "failed": "无法读取该插件"
+        "failed": "无法读取该插件",
+        "inspecting": "正在读取插件信息...",
+        "installing": "正在安装插件...",
+        "retry": "重试"
       },
       "installed": {
         "title": "已安装的插件",
         "count": "已安装 {count} 个",
-        "empty": "尚未安装任何插件"
+        "empty": "尚未安装任何插件",
+        "empty_hint": "在上方从 GitHub 安装插件，或浏览插件仓库",
+        "browse": "浏览插件",
+        "filter": "筛选已安装的插件"
       },
       "update": {
         "check": "检查更新",
         "none": "所有插件均为最新",
         "available": "有 {count} 个可用更新",
-        "button": "更新"
+        "button": "更新",
+        "all": "全部更新"
       },
       "source": {
         "bundled": "内置",
@@ -1279,7 +1286,10 @@
       "problems_count": "{count} 个问题",
       "safe": {
         "title": "禁用所有插件",
-        "desc": "不加载任何插件，适用于 shell 出现异常时"
+        "desc": "不加载任何插件，适用于 shell 出现异常时",
+        "env_notice": "已通过 SERPANTINUM_NO_PLUGINS=1 启用安全模式",
+        "paused_notice": "所有插件均已暂停",
+        "reenable": "重新启用"
       },
       "repo": "仓库",
       "commit": "提交",
@@ -1308,7 +1318,12 @@
         "add_title": "添加注册表",
         "add_desc": "JSON 文件的路径，或根目录包含 registry.json 的 GitHub 仓库",
         "add_button": "添加",
-        "add_placeholder": "owner/repo"
+        "add_placeholder": "owner/repo",
+        "all_tags": "全部",
+        "empty_hint": "在下方添加仓库源，或从 GitHub 安装插件",
+        "no_results_hint": "尝试其他搜索词或清除当前筛选条件",
+        "clear_filters": "清除筛选",
+        "install_github": "从 GitHub 安装"
       },
       "contributions": "提供",
       "contrib": {
@@ -1321,7 +1336,8 @@
         "menuItems": "菜单项",
         "ipc": "IPC 方法"
       },
-      "managed_nix": "由 Nix 管理"
+      "managed_nix": "由 Nix 管理",
+      "live_reload": "热重载"
     }
   },
   "sysnotif": {

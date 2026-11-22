@@ -1256,18 +1256,25 @@
         "cancel": "İptal",
         "permissions": "Bu eklenti şunlara erişim istiyor",
         "no_permissions": "Bu eklenti izin istemiyor",
-        "failed": "Eklenti okunamadı"
+        "failed": "Eklenti okunamadı",
+        "inspecting": "Eklenti bilgileri okunuyor...",
+        "installing": "Eklenti kuruluyor...",
+        "retry": "Tekrar dene"
       },
       "installed": {
         "title": "Yüklü eklentiler",
         "count": "{count} yüklü",
-        "empty": "Henüz eklenti yüklenmedi"
+        "empty": "Henüz eklenti yüklenmedi",
+        "empty_hint": "Yukarıdan GitHub üzerinden eklenti kurun veya dizine göz atın",
+        "browse": "Eklentilere göz at",
+        "filter": "Kurulu eklentileri filtrele"
       },
       "update": {
         "check": "Güncellemeleri denetle",
         "none": "Tüm eklentiler güncel",
         "available": "{count} güncelleme var",
-        "button": "Güncelle"
+        "button": "Güncelle",
+        "all": "Tümünü güncelle"
       },
       "source": {
         "bundled": "Dahili",
@@ -1279,7 +1286,10 @@
       "problems_count": "{count} sorun",
       "safe": {
         "title": "Tüm eklentileri devre dışı bırak",
-        "desc": "Hiçbir eklentiyi yüklemez, kabuk düzgün çalışmadığında işe yarar"
+        "desc": "Hiçbir eklentiyi yüklemez, kabuk düzgün çalışmadığında işe yarar",
+        "env_notice": "Güvenli mod SERPANTINUM_NO_PLUGINS=1 ile etkin",
+        "paused_notice": "Tüm eklentiler duraklatıldı",
+        "reenable": "Yeniden etkinleştir"
       },
       "repo": "Depo",
       "commit": "Commit",
@@ -1308,7 +1318,12 @@
         "add_title": "Kayıt defteri ekle",
         "add_desc": "Bir JSON dosyasının yolu veya kök dizininde registry.json bulunan bir GitHub deposu",
         "add_button": "Ekle",
-        "add_placeholder": "owner/repo"
+        "add_placeholder": "owner/repo",
+        "all_tags": "Tümü",
+        "empty_hint": "Aşağıdan bir dizin kaynağı ekleyin veya GitHub'dan eklenti kurun",
+        "no_results_hint": "Başka bir arama terimi deneyin veya etkin filtreyi temizleyin",
+        "clear_filters": "Filtreleri temizle",
+        "install_github": "GitHub'dan kur"
       },
       "contributions": "Sağladıkları",
       "contrib": {
@@ -1321,7 +1336,8 @@
         "menuItems": "Menü öğeleri",
         "ipc": "IPC yöntemleri"
       },
-      "managed_nix": "Nix tarafından yönetiliyor"
+      "managed_nix": "Nix tarafından yönetiliyor",
+      "live_reload": "Canlı yenileme"
     }
   },
   "sysnotif": {

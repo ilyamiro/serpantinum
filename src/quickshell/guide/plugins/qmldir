@@ -2,3 +2,4 @@ PluginsTab 1.0 PluginsTab.qml
 PluginBrowser 1.0 PluginBrowser.qml
 PluginInstallFlow 1.0 PluginInstallFlow.qml
 PluginDetails 1.0 PluginDetails.qml
+PluginIconBox 1.0 PluginIconBox.qml

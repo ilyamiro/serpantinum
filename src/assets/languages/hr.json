@@ -1256,18 +1256,25 @@
         "cancel": "Odustani",
         "permissions": "Ovaj dodatak traži pristup za",
         "no_permissions": "Ovaj dodatak ne traži dopuštenja",
-        "failed": "Dodatak nije moguće pročitati"
+        "failed": "Dodatak nije moguće pročitati",
+        "inspecting": "Čitanje pojedinosti dodatka...",
+        "installing": "Instaliranje dodatka...",
+        "retry": "Pokušaj ponovno"
       },
       "installed": {
         "title": "Instalirani dodaci",
         "count": "Instalirano: {count}",
-        "empty": "Još nema instaliranih dodataka"
+        "empty": "Još nema instaliranih dodataka",
+        "empty_hint": "Instaliraj dodatak s GitHuba iznad ili pregledaj registar",
+        "browse": "Pregledaj dodatke",
+        "filter": "Filtriraj instalirane dodatke"
       },
       "update": {
         "check": "Provjeri ažuriranja",
         "none": "Svi su dodaci ažurni",
         "available": "Dostupna ažuriranja: {count}",
-        "button": "Ažuriraj"
+        "button": "Ažuriraj",
+        "all": "Ažuriraj sve"
       },
       "source": {
         "bundled": "Ugrađen",
@@ -1279,7 +1286,10 @@
       "problems_count": "Problema: {count}",
       "safe": {
         "title": "Isključi sve dodatke",
-        "desc": "Ne učitava dodatke, korisno kada ljuska ne radi ispravno"
+        "desc": "Ne učitava dodatke, korisno kada ljuska ne radi ispravno",
+        "env_notice": "Sigurni način je aktivan putem SERPANTINUM_NO_PLUGINS=1",
+        "paused_notice": "Svi dodaci su pauzirani",
+        "reenable": "Ponovno omogući"
       },
       "repo": "Repozitorij",
       "commit": "Commit",
@@ -1308,7 +1318,12 @@
         "add_title": "Dodaj registar",
         "add_desc": "Putanja do JSON datoteke ili GitHub repozitorij s registry.json u korijenu",
         "add_button": "Dodaj",
-        "add_placeholder": "owner/repo"
+        "add_placeholder": "owner/repo",
+        "all_tags": "Sve",
+        "empty_hint": "Dodaj izvor registra ispod ili instaliraj dodatak s GitHuba",
+        "no_results_hint": "Pokušaj s drugim pojmom pretrage ili očisti aktivni filtar",
+        "clear_filters": "Očisti filtre",
+        "install_github": "Instaliraj s GitHuba"
       },
       "contributions": "Pruža",
       "contrib": {
@@ -1321,7 +1336,8 @@
         "menuItems": "Stavke izbornika",
         "ipc": "IPC metode"
       },
-      "managed_nix": "Upravlja Nix"
+      "managed_nix": "Upravlja Nix",
+      "live_reload": "Ponovno učitavanje uživo"
     }
   },
   "sysnotif": {

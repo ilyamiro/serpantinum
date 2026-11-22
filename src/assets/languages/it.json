@@ -1256,18 +1256,25 @@
         "cancel": "Annulla",
         "permissions": "Questo plugin richiede l'accesso a",
         "no_permissions": "Questo plugin non richiede permessi",
-        "failed": "Impossibile leggere il plugin"
+        "failed": "Impossibile leggere il plugin",
+        "inspecting": "Lettura dettagli del plugin...",
+        "installing": "Installazione del plugin...",
+        "retry": "Riprova"
       },
       "installed": {
         "title": "Plugin installati",
         "count": "{count} installati",
-        "empty": "Nessun plugin installato"
+        "empty": "Nessun plugin installato",
+        "empty_hint": "Installa un plugin da GitHub sopra o sfoglia il registro",
+        "browse": "Sfoglia plugin",
+        "filter": "Filtra plugin installati"
       },
       "update": {
         "check": "Cerca aggiornamenti",
         "none": "Tutti i plugin sono aggiornati",
         "available": "{count} aggiornamenti disponibili",
-        "button": "Aggiorna"
+        "button": "Aggiorna",
+        "all": "Aggiorna tutto"
       },
       "source": {
         "bundled": "Incluso",
@@ -1279,7 +1286,10 @@
       "problems_count": "{count} problemi",
       "safe": {
         "title": "Disattiva tutti i plugin",
-        "desc": "Non carica alcun plugin, utile quando la shell si comporta male"
+        "desc": "Non carica alcun plugin, utile quando la shell si comporta male",
+        "env_notice": "La modalità sicura è attiva tramite SERPANTINUM_NO_PLUGINS=1",
+        "paused_notice": "Tutti i plugin sono in pausa",
+        "reenable": "Riattiva"
       },
       "repo": "Repository",
       "commit": "Commit",
@@ -1308,7 +1318,12 @@
         "add_title": "Aggiungi un registro",
         "add_desc": "Un percorso a un file JSON, o un repository GitHub con un registry.json nella radice",
         "add_button": "Aggiungi",
-        "add_placeholder": "owner/repo"
+        "add_placeholder": "owner/repo",
+        "all_tags": "Tutti",
+        "empty_hint": "Aggiungi una sorgente del registro sotto o installa un plugin da GitHub",
+        "no_results_hint": "Prova un altro termine di ricerca o rimuovi il filtro attivo",
+        "clear_filters": "Cancella filtri",
+        "install_github": "Installa da GitHub"
       },
       "contributions": "Fornisce",
       "contrib": {
@@ -1321,7 +1336,8 @@
         "menuItems": "Voci di menu",
         "ipc": "Metodi IPC"
       },
-      "managed_nix": "Gestito da Nix"
+      "managed_nix": "Gestito da Nix",
+      "live_reload": "Ricarica dal vivo"
     }
   },
   "sysnotif": {

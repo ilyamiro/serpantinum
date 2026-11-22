@@ -2234,18 +2234,25 @@
         "cancel": "Anuluj",
         "permissions": "Ta wtyczka prosi o dostęp do",
         "no_permissions": "Ta wtyczka nie prosi o żadne uprawnienia",
-        "failed": "Nie udało się odczytać wtyczki"
+        "failed": "Nie udało się odczytać wtyczki",
+        "inspecting": "Odczytywanie szczegółów wtyczki...",
+        "installing": "Instalowanie wtyczki...",
+        "retry": "Spróbuj ponownie"
       },
       "installed": {
         "title": "Zainstalowane wtyczki",
         "count": "Zainstalowano: {count}",
-        "empty": "Nie zainstalowano jeszcze żadnych wtyczek"
+        "empty": "Nie zainstalowano jeszcze żadnych wtyczek",
+        "empty_hint": "Zainstaluj wtyczkę z GitHub powyżej lub przeglądaj rejestr",
+        "browse": "Przeglądaj wtyczki",
+        "filter": "Filtruj zainstalowane wtyczki"
       },
       "update": {
         "check": "Sprawdź aktualizacje",
         "none": "Wszystkie wtyczki są aktualne",
         "available": "Dostępne aktualizacje: {count}",
-        "button": "Aktualizuj"
+        "button": "Aktualizuj",
+        "all": "Zaktualizuj wszystkie"
       },
       "source": {
         "bundled": "Wbudowana",
@@ -2257,7 +2264,10 @@
       "problems_count": "Problemy: {count}",
       "safe": {
         "title": "Wyłącz wszystkie wtyczki",
-        "desc": "Nie ładuj żadnych wtyczek, przydatne gdy powłoka działa nieprawidłowo"
+        "desc": "Nie ładuj żadnych wtyczek, przydatne gdy powłoka działa nieprawidłowo",
+        "env_notice": "Tryb awaryjny jest aktywny przez SERPANTINUM_NO_PLUGINS=1",
+        "paused_notice": "Wszystkie wtyczki są wstrzymane",
+        "reenable": "Włącz ponownie"
       },
       "repo": "Repozytorium",
       "commit": "Commit",
@@ -2286,7 +2296,12 @@
         "add_title": "Dodaj rejestr",
         "add_desc": "Ścieżka do pliku JSON lub repozytorium GitHub z plikiem registry.json w katalogu głównym",
         "add_button": "Dodaj",
-        "add_placeholder": "owner/repo"
+        "add_placeholder": "owner/repo",
+        "all_tags": "Wszystkie",
+        "empty_hint": "Dodaj źródło rejestru poniżej lub zainstaluj wtyczkę z GitHub",
+        "no_results_hint": "Spróbuj innego hasła lub wyczyść aktywny filtr",
+        "clear_filters": "Wyczyść filtry",
+        "install_github": "Zainstaluj z GitHub"
       },
       "contributions": "Dodaje",
       "contrib": {
@@ -2299,7 +2314,8 @@
         "menuItems": "Pozycje menu",
         "ipc": "Metody IPC"
       },
-      "managed_nix": "Zarządzane przez Nix"
+      "managed_nix": "Zarządzane przez Nix",
+      "live_reload": "Przeładowanie na żywo"
     }
   },
   "gov_alerts": {

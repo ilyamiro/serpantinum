@@ -654,7 +654,7 @@ Item {
             icon: "󰏗",
             file: "plugins/PluginsTab.qml",
             subtabs: [
-                { id: "PluginsInstalled", key: "plugins_installed", name: "Installed", icon: "󰏗", file: "plugins/PluginsTab.qml" },
+                { id: "PluginsInstalled", key: "plugins_installed", name: "Installed", icon: "󰏔", file: "plugins/PluginsTab.qml" },
                 { id: "PluginsBrowse", key: "plugins_browse", name: "Browse", icon: "󰀻", file: "plugins/PluginBrowser.qml" }
             ]
         },

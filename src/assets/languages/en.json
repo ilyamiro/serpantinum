@@ -1256,18 +1256,25 @@
         "cancel": "Cancel",
         "permissions": "This plugin asks for access to",
         "no_permissions": "This plugin asks for no permissions",
-        "failed": "Could not read the plugin"
+        "failed": "Could not read the plugin",
+        "inspecting": "Reading plugin details...",
+        "installing": "Installing plugin...",
+        "retry": "Try again"
       },
       "installed": {
         "title": "Installed plugins",
         "count": "{count} installed",
-        "empty": "No plugins installed yet"
+        "empty": "No plugins installed yet",
+        "empty_hint": "Install a plugin from GitHub above or browse the registry",
+        "browse": "Browse plugins",
+        "filter": "Filter installed plugins"
       },
       "update": {
         "check": "Check for updates",
         "none": "All plugins are up to date",
         "available": "{count} updates available",
-        "button": "Update"
+        "button": "Update",
+        "all": "Update all"
       },
       "source": {
         "bundled": "Bundled",
@@ -1279,7 +1286,10 @@
       "problems_count": "{count} problems",
       "safe": {
         "title": "Disable all plugins",
-        "desc": "Load no plugins, useful when the shell misbehaves"
+        "desc": "Load no plugins, useful when the shell misbehaves",
+        "env_notice": "Safe mode is active via SERPANTINUM_NO_PLUGINS=1",
+        "paused_notice": "All plugins are paused",
+        "reenable": "Re-enable"
       },
       "repo": "Repository",
       "commit": "Commit",
@@ -1308,7 +1318,12 @@
         "add_title": "Add a registry",
         "add_desc": "A path to a JSON file, or a GitHub repository with a registry.json at its root",
         "add_button": "Add",
-        "add_placeholder": "owner/repo"
+        "add_placeholder": "owner/repo",
+        "all_tags": "All",
+        "empty_hint": "Add a registry source below or install a plugin from GitHub",
+        "no_results_hint": "Try another search term or clear the active filter",
+        "clear_filters": "Clear filters",
+        "install_github": "Install from GitHub"
       },
       "contributions": "Contributes",
       "contrib": {
@@ -1321,7 +1336,8 @@
         "menuItems": "Menu items",
         "ipc": "IPC methods"
       },
-      "managed_nix": "Managed by Nix"
+      "managed_nix": "Managed by Nix",
+      "live_reload": "Live reload"
     }
   },
   "sysnotif": {
