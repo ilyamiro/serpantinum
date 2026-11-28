@@ -380,6 +380,7 @@ Item {
                                         if (typeof Sounds !== "undefined" && editor.sfxOut !== "") Sounds.playSfx(editor.sfxOut);
                                     }
                                     onReleased: {
+                                        if (drag.active) floatWrapper.visible = false;
                                         cursorShape = Qt.OpenHandCursor;
                                         if (typeof Sounds !== "undefined" && editor.sfxIn !== "") Sounds.playSfx(editor.sfxIn);
                                         floatWrapper.Drag.drop();
@@ -390,6 +391,7 @@ Item {
                                         floatWrapper.y = 0;
                                     }
                                     onCanceled: {
+                                        if (drag.active) floatWrapper.visible = false;
                                         cursorShape = Qt.OpenHandCursor;
                                         editor.dragging = false;
                                         editor.resetPlaceholder();
