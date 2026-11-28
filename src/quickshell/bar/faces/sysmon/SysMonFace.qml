@@ -16,7 +16,7 @@ BarFaceBase {
     property string circleStyle: String(readSetting("sysmonStyle", "sysmon.style", "wave"))
     readonly property bool isChristmas: circleStyle === "christmas"
     readonly property bool useSineWave: circleStyle !== "circle"
-    readonly property bool christmasRunning: isChristmas && isSysVisible && root.visible && (!barWindow || (barWindow.visible && barWindow.isStartupReady))
+    readonly property bool christmasRunning: isChristmas && isSysVisible && root.visible && (!barWindow || (barWindow.visible !== false && barWindow.isStartupReady !== false))
 
     property var activeStats: {
         if (widget && widget !== root && widget.sysmonStats !== undefined) return widget.sysmonStats;

@@ -30,7 +30,7 @@ BarFaceBase {
     readonly property bool hatOnThumb: isChristmas && showIcon
     readonly property bool hatOnPlay: isChristmas && !showIcon && showControls
     readonly property real christmasUnit: s(isCompact ? 0.7 : 0.8)
-    readonly property bool christmasRunning: isChristmas && isFaceVisible && root.visible && moduleActive && (!barWindow || (barWindow.visible && barWindow.isStartupReady))
+    readonly property bool christmasRunning: isChristmas && isFaceVisible && root.visible && moduleActive && (!barWindow || (barWindow.visible !== false && barWindow.isStartupReady !== false))
     readonly property var progressPlayer: isVertical ? targetPlayer : player
     readonly property real playProgress: {
         if (isPreview) return 0.42;

@@ -391,6 +391,9 @@ BarPillFaceBase {
                         bulbPeriod: root.batLow ? 260 : 1300
                         showHolly: false
                         showSparkle: !root.isVertical
+                        showGarland: false
+                        showHat: false
+                        idleRing: 0
                     }
                 }
             }
@@ -600,6 +603,9 @@ BarPillFaceBase {
                         bulbPeriod: root.batLow ? 260 : 1300
                         showHolly: false
                         showSparkle: !root.isVertical
+                        showGarland: false
+                        showHat: false
+                        idleRing: 0
                     }
                 }
             }

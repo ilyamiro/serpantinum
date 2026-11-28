@@ -8,6 +8,12 @@ BarFaceBase {
     property string pillStyle: "button"
     readonly property bool isTextStyle: pillStyle === "text"
     readonly property bool isChristmasStyle: pillStyle === "christmas"
+
+    function festiveFill(base, active) {
+        if (!isChristmasStyle) return base;
+        if (active) return Qt.tint(Qt.lighter(Festive.red, 1.3), Qt.rgba(base.r, base.g, base.b, 0.18));
+        return Qt.tint(base, Qt.rgba(Festive.green.r, Festive.green.g, Festive.green.b, 0.2));
+    }
     property bool pillVisibleCondition: true
     property bool useImplicitPillLength: false
     property bool previewPadding: true

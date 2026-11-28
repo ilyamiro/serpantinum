@@ -15,6 +15,9 @@ Item {
     property real activeRing: 0.6
     property bool showHolly: true
     property bool showSparkle: true
+    property bool showGarland: true
+    property bool showHat: true
+    property real idleRing: 0.35
     property int seed: 1
     property color bulbColor: Festive.red
     property int bulbPeriod: 1300
@@ -24,7 +27,9 @@ Item {
     readonly property real corner: Math.min(radius, width / 2, height / 2)
     readonly property real bulbX: mirrored ? corner * 0.6 + u : width - corner * 0.6 - u - 5 * bulbU
     readonly property bool roomForHolly: showHolly && !compact && width >= u * 44 && height >= u * 28
-    readonly property real ringTarget: hovered ? 1.0 : (ringAlways ? 1.0 : (active ? activeRing : 0.0))
+    readonly property real ringTarget: hovered ? 1.0 : (ringAlways ? 1.0 : (active ? Math.max(activeRing, idleRing) : idleRing))
+    readonly property real garlandY: height - u * (compact ? 2.4 : 2.8)
+    readonly property real garlandInset: corner * 0.55 + u
 
     enabled: false
 
@@ -158,9 +163,122 @@ Item {
         y: decor.height - height - decor.u * 0.4
     }
 
+    Canvas {
+        id: garland
+        visible: decor.showGarland
+        anchors.fill: parent
+        property color pine: Festive.green
+        onVisibleChanged: if (visible) requestPaint()
+        onWidthChanged: requestPaint()
+        onHeightChanged: requestPaint()
+        onPineChanged: requestPaint()
+        Connections {
+            target: decor
+            function onUChanged() { garland.requestPaint(); }
+            function onRadiusChanged() { garland.requestPaint(); }
+            function onCompactChanged() { garland.requestPaint(); }
+        }
+        onPaint: {
+            let ctx = getContext("2d");
+            ctx.reset();
+            let w = width;
+            if (w <= 0 || !visible) return;
+            let u = decor.u, gy = decor.garlandY, x0 = decor.garlandInset, x1 = w - decor.garlandInset;
+            if (x1 - x0 < u * 6) return;
+            let rnd = Festive.rng(decor.seed * 13 + 5);
+            let sag = u * 0.9;
+            function yAt(x) { let t = (x - x0) / (x1 - x0); return gy - sag + sag * 4 * t * (1 - t) * 0.5; }
+            ctx.lineCap = "round";
+            ctx.strokeStyle = Qt.darker(pine, 1.8);
+            ctx.lineWidth = Math.max(1, u * 1.1);
+            ctx.beginPath();
+            ctx.moveTo(x0, yAt(x0));
+            for (let x = x0; x <= x1; x += 1) ctx.lineTo(x, yAt(x));
+            ctx.stroke();
+            let light = Qt.lighter(pine, 1.35), dark = Qt.darker(pine, 1.4);
+            let n = Math.ceil((x1 - x0) / Math.max(1, u * 0.9));
+            ctx.lineWidth = Math.max(0.7, u * 0.6);
+            for (let k = 0; k <= n; k++) {
+                let x = x0 + (x1 - x0) * k / n;
+                let y = yAt(x);
+                let side = k % 2 === 0 ? 1 : -1;
+                let ang = side * (0.7 + rnd() * 0.6) + (rnd() < 0.5 ? Math.PI : 0);
+                let len = u * (1.3 + rnd() * 0.7);
+                ctx.strokeStyle = k % 3 === 0 ? light : (k % 3 === 1 ? pine : dark);
+                ctx.beginPath();
+                ctx.moveTo(x, y);
+                ctx.lineTo(x + Math.cos(ang) * len, y + Math.sin(ang) * len);
+                ctx.stroke();
+            }
+        }
+    }
+
+    Repeater {
+        model: decor.showGarland ? Math.max(2, Math.min(5, Math.floor((decor.width - 2 * decor.garlandInset) / (decor.u * 9)))) : 0
+
+        Item {
+            id: twinkle
+            required property int index
+            readonly property int count: Math.max(2, Math.min(5, Math.floor((decor.width - 2 * decor.garlandInset) / (decor.u * 9))))
+            readonly property var palette: [Festive.red, Festive.gold, Festive.blue, Festive.green, Festive.red]
+            readonly property color lightColor: palette[(index + decor.seed) % palette.length]
+            readonly property real span: decor.width - 2 * decor.garlandInset
+            readonly property real t: (index + 0.5) / count
+            readonly property real dot: Math.max(2, decor.u * (decor.compact ? 1.7 : 2))
+            property real glow: 1
+            width: dot * 3
+            height: width
+            x: decor.garlandInset + span * t - width / 2
+            y: decor.garlandY - decor.u * 0.9 + decor.u * 0.9 * 4 * t * (1 - t) * 0.5 - height / 2 + dot * 0.35
+
+            SequentialAnimation on glow {
+                running: decor.running && decor.visible
+                loops: Animation.Infinite
+                PauseAnimation { duration: (twinkle.index * 530 + decor.seed * 170) % 1400 }
+                NumberAnimation { to: 0.3; duration: 900 + twinkle.index * 170; easing.type: Easing.InOutSine }
+                NumberAnimation { to: 1; duration: 900 + twinkle.index * 170; easing.type: Easing.InOutSine }
+            }
+
+            Rectangle {
+                anchors.centerIn: parent
+                width: parent.width
+                height: width
+                radius: width / 2
+                color: Qt.alpha(twinkle.lightColor, 0.28 * twinkle.glow)
+            }
+
+            Rectangle {
+                anchors.centerIn: parent
+                width: twinkle.dot
+                height: width
+                radius: width / 2
+                color: Qt.lighter(twinkle.lightColor, 0.75 + 0.45 * twinkle.glow)
+
+                Rectangle {
+                    x: parent.width * 0.2
+                    y: parent.height * 0.15
+                    width: parent.width * 0.4
+                    height: width
+                    radius: width / 2
+                    color: "white"
+                    opacity: 0.3 + 0.45 * twinkle.glow
+                }
+            }
+        }
+    }
+
+    SantaHat {
+        visible: decor.showHat && decor.width >= decor.u * 24
+        u: decor.u * (decor.compact ? 0.3 : 0.34)
+        swaying: decor.running && decor.visible
+        baseRotation: decor.mirrored ? 18 : -18
+        x: decor.mirrored ? decor.width - width * 0.72 - decor.corner * 0.15 : -width * 0.28 + decor.corner * 0.15
+        y: -height * 0.5
+    }
+
     Item {
         id: spark
-        visible: decor.showSparkle && decor.width >= decor.u * 28
+        visible: decor.showSparkle && !decor.showGarland && decor.width >= decor.u * 28
         property real tw: 0
         width: 5 * decor.u
         height: width
