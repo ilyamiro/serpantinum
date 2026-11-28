@@ -127,7 +127,9 @@ BarFaceBase {
             readonly property real d: root.s(root.isCompact ? 19 : 21)
             readonly property real stackH: root.s(5.5) + d
             readonly property var palette: [Festive.red, Festive.green, Festive.blue, Qt.hsva(0.07, 0.85, 0.9, 1.0)]
-            readonly property color baseColor: menuBtn.active ? Festive.gold : palette[Math.max(0, BarModuleRegistry.menuItemIds.indexOf(menuBtn.slotId)) % palette.length]
+            readonly property bool brewing: menuBtn.active && menuBtn.slotId === "caffeine"
+            readonly property bool glowing: menuBtn.active && menuBtn.slotId !== "caffeine"
+            readonly property color baseColor: brewing ? "#7a4524" : (menuBtn.active ? Festive.gold : palette[Math.max(0, BarModuleRegistry.menuItemIds.indexOf(menuBtn.slotId)) % palette.length])
             readonly property color ballColor: pressedNow ? Qt.darker(baseColor, 1.2) : (hot ? Qt.lighter(baseColor, 1.12) : baseColor)
 
             scale: pressedNow ? 0.93 : (hot ? 1.07 : 1.0)
@@ -163,11 +165,43 @@ BarFaceBase {
                 Rectangle {
                     id: halo
                     anchors.centerIn: ball
-                    width: ball.width * 1.55
+                    width: ball.width * (1.4 + 0.2 * pulse)
                     height: width
                     radius: width / 2
-                    color: Qt.rgba(Festive.gold.r, Festive.gold.g, Festive.gold.b, 0.22)
-                    visible: menuBtn.active
+                    color: Qt.rgba(Festive.gold.r, Festive.gold.g, Festive.gold.b, 0.1 + 0.1 * pulse)
+                    visible: xmasBody.glowing
+                    property real pulse: 0
+                    SequentialAnimation on pulse {
+                        running: halo.visible && root.decorActive
+                        loops: Animation.Infinite
+                        NumberAnimation { to: 1; duration: 1100; easing.type: Easing.InOutSine }
+                        NumberAnimation { to: 0; duration: 1100; easing.type: Easing.InOutSine }
+                    }
+                }
+
+                Repeater {
+                    model: xmasBody.brewing ? 2 : 0
+
+                    Rectangle {
+                        id: wisp
+                        required property int index
+                        property real t: 0
+                        readonly property real p: (t + index * 0.5) % 1
+                        width: root.s(2.6)
+                        height: root.s(6)
+                        radius: width / 2
+                        color: Festive.cream
+                        x: ball.x + ball.width * (index === 0 ? 0.24 : 0.68) + Math.sin(p * Math.PI * 2) * root.s(1.4)
+                        y: ball.y - height * 0.3 - p * root.s(7)
+                        opacity: Math.min(1, 1.2 * Math.sin(p * Math.PI))
+                        NumberAnimation on t {
+                            running: root.decorActive
+                            from: 0
+                            to: 1
+                            duration: 1500
+                            loops: Animation.Infinite
+                        }
+                    }
                 }
 
                 Rectangle {
@@ -215,6 +249,15 @@ BarFaceBase {
                     height: width
                     opacity: (menuBtn.active || xmasBody.hot) ? 1 : 0
                     visible: opacity > 0
+                    rotation: spin
+                    property real spin: 0
+                    NumberAnimation on spin {
+                        running: menuBtn.active && root.decorActive
+                        from: 0
+                        to: 360
+                        duration: 9000
+                        loops: Animation.Infinite
+                    }
                     Behavior on opacity { NumberAnimation { duration: 180 } }
                     onWidthChanged: requestPaint()
                     onPaint: {
@@ -241,13 +284,13 @@ BarFaceBase {
                     font.pixelSize: root.s(root.isCompact ? 12 : 13)
                     horizontalAlignment: Text.AlignHCenter
                     verticalAlignment: Text.AlignVCenter
-                    color: menuBtn.active ? "#3a1d0a" : Festive.cream
+                    color: xmasBody.glowing ? "#3a1d0a" : Festive.cream
                 }
             }
 
             Loader {
                 active: root.xmas && menuBtn.slot === 0
-                x: root.s(-1)
+                x: (parent.width - width) / 2 - root.s(2.5)
                 y: root.s(-0.5)
                 sourceComponent: SantaHat {
                     u: root.px * 0.36
@@ -292,6 +335,16 @@ BarFaceBase {
             Behavior on color { ColorAnimation { duration: 150 } }
         }
 
+        Rectangle {
+            visible: root.iconOnly && menuBtn.active
+            anchors.horizontalCenter: parent.horizontalCenter
+            anchors.bottom: parent.bottom
+            width: root.s(4)
+            height: width
+            radius: width / 2
+            color: menuBtn.activeColor
+        }
+
         MouseArea {
             id: iconMouse
             anchors.fill: parent
@@ -327,7 +380,7 @@ BarFaceBase {
                 glyph: BarModuleRegistry.menuItemIcon(itemId)
                 glyphYOffset: itemId === "nightlight" ? -1 : 0
                 active: itemId === "nightlight" ? root.nightLightActive : (itemId === "caffeine" ? root.caffeineActive : false)
-                activeColor: itemId === "caffeine" ? Qt.tint(ThemeBackend.peach, "#5c3016") : ThemeBackend.peach
+                activeColor: itemId === "caffeine" ? Qt.tint(ThemeBackend.peach, "#5c3016") : ThemeBackend.yellow
                 onClicked: {
                     if (root.isPreview) return;
                     if (itemId === "settings") root.togglePanel("settings");
