@@ -413,6 +413,7 @@ html[data-scrolled='true'] .navbar {
 }
 
 .navbar__brand {
+  height: 36px;
   gap: 0.6rem;
   margin-right: 1.75rem;
 }
@@ -421,6 +422,7 @@ html[data-scrolled='true'] .navbar {
   font-family: var(--ifm-font-family-base);
   font-size: 1.15rem;
   font-weight: 700;
+  line-height: 1.2;
   letter-spacing: -0.025em;
   color: var(--ifm-heading-color);
 }
@@ -468,6 +470,7 @@ html[data-scrolled='true'] .navbar {
   border-radius: 10px;
   font-size: var(--text-sm);
   font-weight: 500;
+  line-height: 1.2;
   background-color: transparent;
   color: var(--navbar-link-text);
   border: none;
