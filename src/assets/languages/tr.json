@@ -110,8 +110,13 @@
         "desc": "Gelen uyarılar için çalınacak sesi seçin"
       },
       "empty_graphic": {
-        "title": "Boş merkez animasyonu",
-        "desc": "Bildirim merkezi boşken uyuyan kedi görselini gösterin"
+        "title": "Görsel göster",
+        "desc": "Bildirim merkezi boşken bir görsel göster",
+        "custom": {
+          "title": "Özel görsel",
+          "desc": "Boş bildirim merkezinde gösterilecek görseli seçin",
+          "reset": "Varsayılanı kullan"
+        }
       },
       "right_click_close": {
         "title": "Sağ tıkla kapat",
@@ -334,6 +339,9 @@
           "desc": "Bir JSON dosyasından ön ayar ekleyin. Paylaşılabilir bir kopya kaydetmek için ön ayarın dışa aktar düğmesini kullanın",
           "picker": "Ön ayar dosyası seç",
           "title": "Ön ayarları içe ve dışa aktar"
+        },
+        "system": {
+          "christmas": "Noel"
         }
       }
     },
@@ -974,7 +982,8 @@
         "music": "Müzik",
         "documents": "Belgeler"
       },
-      "done": "Tamam"
+      "done": "Tamam",
+      "default": "Varsayılan"
     },
     "font_picker": {
       "title": "Bir yazı tipi seçin",

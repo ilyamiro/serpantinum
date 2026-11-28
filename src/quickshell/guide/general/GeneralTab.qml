@@ -12,7 +12,6 @@ GuideTab {
         if (!visible) {
             generalCfg.flush();
             if (langDropdown.isOpen) langDropdown.closePopup();
-            if (avatarDropdown.isOpen) avatarDropdown.closePopup();
             if (locationPopupLoader.item) locationPopupLoader.item.close();
             isLocEditOpen = false;
         }
@@ -43,7 +42,6 @@ GuideTab {
     property bool isLocEditOpen: false
 
     property alias langDropdown: profileSection.langDropdown
-    property alias avatarDropdown: profileSection.avatarDropdown
     property alias latInput: locationSection.latInput
     property alias lonInput: locationSection.lonInput
 

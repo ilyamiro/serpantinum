@@ -1118,8 +1118,13 @@
         "desc": "Wybierz dźwięk odtwarzany przy przychodzących powiadomieniach"
       },
       "empty_graphic": {
-        "title": "Animacja pustego centrum",
-        "desc": "Wyświetlaj grafikę śpiącego kota w centrum powiadomień, gdy jest puste"
+        "title": "Pokaż obraz",
+        "desc": "Pokazuj obraz w centrum powiadomień, gdy jest puste",
+        "custom": {
+          "title": "Własny obraz",
+          "desc": "Wybierz obraz wyświetlany w pustym centrum powiadomień",
+          "reset": "Użyj domyślnego"
+        }
       },
       "right_click_close": {
         "title": "Zamykaj prawym przyciskiem",
@@ -1342,6 +1347,9 @@
           "desc": "Dodaj preset z pliku JSON. Użyj przycisku eksportu presetu, aby zapisać kopię do udostępniania",
           "picker": "Wybierz plik presetu",
           "title": "Importuj i eksportuj presety"
+        },
+        "system": {
+          "christmas": "Boże Narodzenie"
         }
       }
     },
@@ -1982,7 +1990,8 @@
         "music": "Muzyka",
         "documents": "Dokumenty"
       },
-      "done": "Gotowe"
+      "done": "Gotowe",
+      "default": "Domyślny"
     },
     "font_picker": {
       "title": "Wybierz czcionkę",

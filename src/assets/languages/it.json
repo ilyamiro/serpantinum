@@ -110,8 +110,13 @@
         "desc": "Scegli il suono da riprodurre per le notifiche in arrivo"
       },
       "empty_graphic": {
-        "title": "Centro notifiche vuoto",
-        "desc": "Mostra il gattino che dorme quando il centro delle notifiche è vuoto"
+        "title": "Mostra immagine",
+        "desc": "Mostra un'immagine nel centro notifiche quando è vuoto",
+        "custom": {
+          "title": "Immagine personalizzata",
+          "desc": "Scegli l'immagine mostrata nel centro notifiche vuoto",
+          "reset": "Usa predefinita"
+        }
       },
       "right_click_close": {
         "title": "Chiudi con clic destro",
@@ -334,6 +339,9 @@
           "desc": "Aggiungi un preset da un file JSON. Usa il pulsante di esportazione di un preset per salvare una copia condivisibile",
           "picker": "Seleziona file preset",
           "title": "Importa ed esporta preset"
+        },
+        "system": {
+          "christmas": "Natale"
         }
       }
     },
@@ -974,7 +982,8 @@
         "music": "Musica",
         "documents": "Documenti"
       },
-      "done": "Fatto"
+      "done": "Fatto",
+      "default": "Predefinito"
     },
     "font_picker": {
       "title": "Seleziona un font",

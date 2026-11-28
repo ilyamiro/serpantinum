@@ -110,8 +110,13 @@
         "desc": "Odaberite zvuk koji će se reproducirati za dolazna upozorenja"
       },
       "empty_graphic": {
-        "title": "Animacija praznog centra",
-        "desc": "Prikaži grafiku mačke koja spava u centru obavijesti kada je prazan"
+        "title": "Prikaži sliku",
+        "desc": "Prikaži sliku u centru obavijesti kada je prazan",
+        "custom": {
+          "title": "Prilagođena slika",
+          "desc": "Odaberi sliku za prazan centar obavijesti",
+          "reset": "Koristi zadano"
+        }
       },
       "right_click_close": {
         "title": "Zatvaranje desnim klikom",
@@ -334,6 +339,9 @@
           "title": "Izvezi predložak",
           "button": "Izvezi",
           "dialog": "Izvezi predložak"
+        },
+        "system": {
+          "christmas": "Božić"
         }
       }
     },
@@ -974,7 +982,8 @@
         "music": "Glazba",
         "documents": "Dokumenti"
       },
-      "done": "Gotovo"
+      "done": "Gotovo",
+      "default": "Zadano"
     },
     "font_picker": {
       "title": "Odaberi font",

@@ -57,6 +57,7 @@ GuideTab {
             "sound": true,
             "soundFile": "",
             "showEmptyGraphic": true,
+            "emptyGraphicPath": "",
             "rightClickClose": true,
             "timeoutLow": 5,
             "timeoutNormal": 5,
@@ -89,6 +90,8 @@ GuideTab {
     readonly property bool soundEnabled: Boolean(notifSettings.sound !== undefined ? notifSettings.sound : true)
     readonly property string selectedSound: String(notifSettings.soundFile !== undefined ? notifSettings.soundFile : "")
     readonly property bool showEmptyGraphic: Boolean(notifSettings.showEmptyGraphic !== undefined ? notifSettings.showEmptyGraphic : true)
+    readonly property string emptyGraphicPath: String(notifSettings.emptyGraphicPath || "").replace(/^file:\/\//, "")
+    readonly property string emptyGraphicSource: emptyGraphicPath !== "" ? ("file://" + emptyGraphicPath) : (Caching.serpantinumDir ? ("file://" + Caching.serpantinumDir + "/assets/pushy.gif") : Qt.resolvedUrl("../../../assets/pushy.gif"))
     readonly property bool rightClickClose: Boolean(notifSettings.rightClickClose !== undefined ? notifSettings.rightClickClose : true)
     readonly property int timeoutLow: Number(notifSettings.timeoutLow !== undefined ? notifSettings.timeoutLow : 5)
     readonly property int timeoutNormal: Number(notifSettings.timeoutNormal !== undefined ? notifSettings.timeoutNormal : 5)
@@ -270,6 +273,22 @@ GuideTab {
         }
     }
 
+    function openEmptyGraphicPicker() {
+        emptyGraphicPickerLoader.active = true;
+        emptyGraphicPickerLoader.item.openPicker(emptyGraphicPath);
+    }
+
+    Loader {
+        id: emptyGraphicPickerLoader
+        active: false
+        sourceComponent: ImagePicker {
+            rootObj: notificationsTabRoot.rootObj
+            onImageSelected: function(filePath, fileName) {
+                notificationsTabRoot.updateNotifSetting("emptyGraphicPath", filePath);
+            }
+        }
+    }
+
     SoundPicker {
         id: soundPickerPopup
         rootObj: notificationsTabRoot.rootObj
@@ -301,6 +320,7 @@ GuideTab {
             reloadSoundsDebounceTimer.stop();
             selectorOpen = false;
             soundPickerPopup.close();
+            if (emptyGraphicPickerLoader.item) emptyGraphicPickerLoader.item.close();
             if (posDropdown.isOpen) posDropdown.closePopup();
             if (soundDropdown.isOpen) soundDropdown.closePopup();
         }

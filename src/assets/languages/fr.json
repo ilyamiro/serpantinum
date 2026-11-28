@@ -110,8 +110,13 @@
         "desc": "Sélectionner le son joué pour les alertes entrantes"
       },
       "empty_graphic": {
-        "title": "Animation du centre vide",
-        "desc": "Afficher l'animation du chat qui dort dans le centre de notifications lorsqu'il est vide"
+        "title": "Afficher une image",
+        "desc": "Afficher une image dans le centre de notifications lorsqu'il est vide",
+        "custom": {
+          "title": "Image personnalisée",
+          "desc": "Choisissez l'image affichée dans le centre de notifications vide",
+          "reset": "Par défaut"
+        }
       },
       "right_click_close": {
         "title": "Fermer avec le clic droit",
@@ -334,6 +339,9 @@
           "desc": "Ajoutez un préréglage depuis un fichier JSON. Utilisez le bouton d'exportation d'un préréglage pour enregistrer une copie partageable",
           "picker": "Sélectionner un fichier de préréglage",
           "title": "Importer et exporter les préréglages"
+        },
+        "system": {
+          "christmas": "Noël"
         }
       }
     },
@@ -974,7 +982,8 @@
         "music": "Musique",
         "documents": "Documents"
       },
-      "done": "Terminé"
+      "done": "Terminé",
+      "default": "Par défaut"
     },
     "font_picker": {
       "title": "Sélectionner une police",

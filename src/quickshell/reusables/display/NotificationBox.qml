@@ -34,6 +34,7 @@ Item {
 
     property bool dndEnabled: Boolean(Config.rawSettings && Config.rawSettings.notifications && Config.rawSettings.notifications.dnd)
     readonly property bool showEmptyGraphic: (Config.rawSettings && Config.rawSettings.notifications && Config.rawSettings.notifications.showEmptyGraphic !== undefined) ? Boolean(Config.rawSettings.notifications.showEmptyGraphic) : true
+    readonly property string emptyGraphicPath: (Config.rawSettings && Config.rawSettings.notifications) ? String(Config.rawSettings.notifications.emptyGraphicPath || "").replace(/^file:\/\//, "") : ""
 
     property bool isClearingNotifs: false
 
@@ -252,8 +253,8 @@ Item {
                         size: root.emptyGraphicSize
                         cornerRadius: root.s(0)
                         imageRadius: root.s(0)
-                        source: Caching.serpantinumDir ? ("file://" + Caching.serpantinumDir + "/assets/pushy.gif") : Qt.resolvedUrl("../../../assets/pushy.gif")
-                        isGif: true
+                        source: root.emptyGraphicPath !== "" ? ("file://" + root.emptyGraphicPath) : (Caching.serpantinumDir ? ("file://" + Caching.serpantinumDir + "/assets/pushy.gif") : Qt.resolvedUrl("../../../assets/pushy.gif"))
+                        isGif: root.emptyGraphicPath === ""
                         playing: true
                         fillMode: Image.PreserveAspectFit
                         interactive: false

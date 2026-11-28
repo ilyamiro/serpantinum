@@ -110,8 +110,13 @@
         "desc": "Selecciona el sonido para alertas entrantes"
       },
       "empty_graphic": {
-        "title": "Animación de centro vacío",
-        "desc": "Mostrar el gráfico del gato durmiendo en el centro de notificaciones cuando esté vacío"
+        "title": "Mostrar imagen",
+        "desc": "Muestra una imagen en el centro de notificaciones cuando está vacío",
+        "custom": {
+          "title": "Imagen personalizada",
+          "desc": "Elige la imagen que se muestra en el centro de notificaciones vacío",
+          "reset": "Usar predeterminada"
+        }
       },
       "right_click_close": {
         "title": "Cerrar con clic derecho",
@@ -334,6 +339,9 @@
           "desc": "Añade un preajuste desde un archivo JSON. Usa el botón de exportar de un preajuste para guardar una copia que puedas compartir",
           "picker": "Seleccionar archivo de preajuste",
           "title": "Importar y exportar preajustes"
+        },
+        "system": {
+          "christmas": "Navidad"
         }
       }
     },
@@ -974,7 +982,8 @@
         "music": "Música",
         "documents": "Documentos"
       },
-      "done": "Listo"
+      "done": "Listo",
+      "default": "Predeterminado"
     },
     "font_picker": {
       "title": "Seleccionar fuente",

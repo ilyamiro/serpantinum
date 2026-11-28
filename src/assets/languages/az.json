@@ -110,8 +110,13 @@
         "desc": "Gələn xəbərdarlıqlar üçün səsləndirilən səsi seçin"
       },
       "empty_graphic": {
-        "title": "Bildiriş olmadıqda göstərilən animasiya",
-        "desc": "Bildiriş mərkəzi boş olduqda yatan pişik təsvirini göstər"
+        "title": "Şəkil göstər",
+        "desc": "Bildiriş mərkəzi boş olduqda şəkil göstər",
+        "custom": {
+          "title": "Xüsusi şəkil",
+          "desc": "Boş bildiriş mərkəzində göstəriləcək şəkli seçin",
+          "reset": "Standartı istifadə et"
+        }
       },
       "right_click_close": {
         "title": "Sağ klikləmə ilə bağla",
@@ -334,6 +339,9 @@
           "desc": "JSON faylından hazır ayar əlavə edin. Paylaşıla bilən nüsxə saxlamaq üçün hazır ayarın ixrac düyməsindən istifadə edin",
           "picker": "Hazır ayar faylını seçin",
           "title": "Hazır ayarları idxal və ixrac et"
+        },
+        "system": {
+          "christmas": "Milad"
         }
       }
     },
@@ -974,7 +982,8 @@
         "music": "Musiqi",
         "documents": "Sənədlər"
       },
-      "done": "Hazırdır"
+      "done": "Hazırdır",
+      "default": "Standart"
     },
     "font_picker": {
       "title": "Yazı növü seç",

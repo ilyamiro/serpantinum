@@ -110,8 +110,13 @@
         "desc": "Select the sound played for incoming alerts"
       },
       "empty_graphic": {
-        "title": "Empty center animation",
-        "desc": "Display the sleeping cat graphic in the notification center when empty"
+        "title": "Show image",
+        "desc": "Show an image in the notification center when it is empty",
+        "custom": {
+          "title": "Custom image",
+          "desc": "Choose the image shown in the empty notification center",
+          "reset": "Use default"
+        }
       },
       "right_click_close": {
         "title": "Close with right click",
@@ -334,6 +339,9 @@
           "title": "Export preset",
           "button": "Export",
           "dialog": "Export preset"
+        },
+        "system": {
+          "christmas": "Christmas"
         }
       }
     },
@@ -974,7 +982,8 @@
         "music": "Music",
         "documents": "Documents"
       },
-      "done": "Done"
+      "done": "Done",
+      "default": "Default"
     },
     "font_picker": {
       "title": "Select a font",

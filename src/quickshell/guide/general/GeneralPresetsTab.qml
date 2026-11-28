@@ -14,14 +14,16 @@ GuideTab {
     id: presetsTabRoot
 
     property var presets: PresetsCache.presets
+    property var systemPresets: PresetsCache.systemPresets
 
     readonly property string presetsDir: Caching.stateDir + "/presets"
+    readonly property string systemPresetsDir: Caching.serpantinumDir ? (Caching.serpantinumDir + "/assets/presets") : (Caching.qsDir ? (Caching.qsDir + "/../assets/presets") : "")
     readonly property string widgetsDir: Caching.stateDir + "/widgets"
 
     property var pendingRuns: []
 
-    readonly property var machineSpecificPaths: [["general", "location"], ["general", "avatarPath"], ["notifications", "soundFile"], ["wallpaperDir"], ["wallpaper_dir"], ["screenshotDir"]]
-    readonly property string stripSettingsFilter: "del(.general.location, .general.avatarPath, .notifications.soundFile, .wallpaperDir, .wallpaper_dir, .screenshotDir)"
+    readonly property var machineSpecificPaths: [["general", "location"], ["general", "avatarPath"], ["notifications", "soundFile"], ["notifications", "emptyGraphicPath"], ["wallpaperDir"], ["wallpaper_dir"], ["screenshotDir"]]
+    readonly property string stripSettingsFilter: "del(.general.location, .general.avatarPath, .notifications.soundFile, .notifications.emptyGraphicPath, .wallpaperDir, .wallpaper_dir, .screenshotDir)"
     readonly property string stripPresetFilter: "del(.wallpapers) | if (.settings | type) == \"object\" then .settings |= " + stripSettingsFilter + " else . end"
 
     function runPresets(args) {
@@ -37,8 +39,18 @@ GuideTab {
         runPresets(["list", presetsDir, widgetsDir]);
     }
 
+    function reloadSystemPresets() {
+        if (systemPresetsDir === "" || systemPresetsProc.running) return;
+        systemPresetsProc.command = ["serpantinum-core", "presets", "list", systemPresetsDir, systemPresetsDir];
+        systemPresetsProc.running = true;
+    }
+
     function presetPath(id) {
         return presetsDir + "/" + id + ".json";
+    }
+
+    function presetDir(preset) {
+        return preset && preset.isSystem ? systemPresetsDir : presetsDir;
     }
 
     function presetIdFor(name) {
@@ -296,10 +308,22 @@ GuideTab {
         return result;
     }
 
+    function mergeSettings(base, patch) {
+        let result = JSON.parse(JSON.stringify(base));
+        for (let key in patch) {
+            let value = patch[key];
+            let current = result[key];
+            let bothObjects = value && typeof value === "object" && !Array.isArray(value) && current && typeof current === "object" && !Array.isArray(current);
+            result[key] = bothObjects ? mergeSettings(current, value) : JSON.parse(JSON.stringify(value));
+        }
+        return result;
+    }
+
     function applyPreset(preset) {
-        preset = presets.find(p => preset && p.id === preset.id) || preset;
+        if (preset && !preset.isSystem) preset = presets.find(p => p.id === preset.id) || preset;
         if (!preset || !preset.settings) return;
-        Config.replaceSettings(withLocalMachineSettings(withInstalledDockApps(preset.settings)));
+        let settings = preset.isSystem ? mergeSettings(Config.rawSettings || {}, preset.settings) : preset.settings;
+        Config.replaceSettings(withLocalMachineSettings(withInstalledDockApps(settings)));
 
         let widgets = preset.widgets || {};
         for (let mon in widgets) {
@@ -321,6 +345,21 @@ GuideTab {
             let path = walls[scr];
             if (path && Wallpaper.getWallpaperPath(scr) !== path) {
                 Wallpaper.setWallpaper(scr, path, "fade");
+            }
+        }
+    }
+
+    Process {
+        id: systemPresetsProc
+        running: false
+        stdout: StdioCollector {
+            onStreamFinished: {
+                try {
+                    let res = JSON.parse(this.text.trim() || "[]");
+                    let list = (Array.isArray(res) ? res : []).map(p => Object.assign({}, p, { isSystem: true }));
+                    presetsTabRoot.systemPresets = list;
+                    PresetsCache.systemPresets = list;
+                } catch (e) {}
             }
         }
     }
@@ -355,6 +394,7 @@ GuideTab {
     onVisibleChanged: {
         if (visible) {
             reloadPresets();
+            reloadSystemPresets();
         } else {
             savePresetPopup.close();
             confirmPopup.close();
@@ -377,7 +417,10 @@ GuideTab {
 
     Component.onCompleted: {
         Quickshell.execDetached(["mkdir", "-p", presetsDir]);
-        if (visible) reloadPresets();
+        if (visible) {
+            reloadPresets();
+            reloadSystemPresets();
+        }
     }
 
     Process {
@@ -394,7 +437,7 @@ GuideTab {
         onFileSelected: function(filePath, fileName) {
             if (!presetsTabRoot.exportTarget) return;
             let dest = /\.json$/i.test(filePath) ? filePath : filePath + ".json";
-            exportProc.command = ["bash", "-c", "jq \"$2\" \"$1\" > \"$3\"", "_", presetsTabRoot.presetPath(presetsTabRoot.exportTarget.id), presetsTabRoot.stripPresetFilter, dest];
+            exportProc.command = ["bash", "-c", "jq \"$2\" \"$1\" > \"$3\"", "_", presetsTabRoot.presetDir(presetsTabRoot.exportTarget) + "/" + presetsTabRoot.exportTarget.id + ".json", presetsTabRoot.stripPresetFilter, dest];
             exportProc.running = true;
         }
     }
@@ -765,6 +808,7 @@ GuideTab {
                 anchors.right: parent.right
                 anchors.top: parent.top
                 anchors.margins: rootObj.s(12)
+                spacing: rootObj.s(10)
 
                 readonly property int gridColumns: Math.min(2, Math.max(1, Math.floor(width / rootObj.s(260))))
                 readonly property real tileWidth: Math.max(0, (width - rootObj.s(8) * (gridColumns - 1)) / gridColumns)
@@ -799,6 +843,29 @@ GuideTab {
                         font.family: ThemeBackend.fontFamily
                         font.pixelSize: rootObj.s(12)
                         color: ThemeBackend.subtext0
+                    }
+                }
+
+                Rectangle {
+                    width: parent.width
+                    height: 1
+                    color: Qt.alpha(ThemeBackend.surface2, 0.35)
+                    visible: presetsTabRoot.presets.length > 0 && presetsTabRoot.systemPresets.length > 0
+                }
+
+                Grid {
+                    width: parent.width
+                    columns: presetsCol.gridColumns
+                    rowSpacing: rootObj.s(8)
+                    columnSpacing: rootObj.s(8)
+                    visible: presetsTabRoot.systemPresets.length > 0
+
+                    Repeater {
+                        model: presetsTabRoot.systemPresets
+                        delegate: SettingsPresetCard {
+                            tab: presetsTabRoot
+                            tileWidth: presetsCol.tileWidth
+                        }
                     }
                 }
             }

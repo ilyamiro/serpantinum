@@ -110,8 +110,13 @@
         "desc": "Chọn âm thanh phát cho các cảnh báo đến"
       },
       "empty_graphic": {
-        "title": "Hoạt ảnh trung tâm trống",
-        "desc": "Hiển thị hình chú mèo đang ngủ trong trung tâm thông báo khi không có thông báo"
+        "title": "Hiển thị hình ảnh",
+        "desc": "Hiển thị hình ảnh trong trung tâm thông báo khi trống",
+        "custom": {
+          "title": "Hình ảnh tùy chỉnh",
+          "desc": "Chọn hình ảnh hiển thị trong trung tâm thông báo trống",
+          "reset": "Dùng mặc định"
+        }
       },
       "right_click_close": {
         "title": "Đóng bằng chuột phải",
@@ -334,6 +339,9 @@
           "desc": "Thêm cấu hình sẵn từ tệp JSON. Dùng nút xuất trên một cấu hình sẵn để lưu bản sao có thể chia sẻ",
           "picker": "Chọn tệp cấu hình sẵn",
           "title": "Nhập và xuất cấu hình sẵn"
+        },
+        "system": {
+          "christmas": "Giáng sinh"
         }
       }
     },
@@ -974,7 +982,8 @@
         "music": "Âm nhạc",
         "documents": "Tài liệu"
       },
-      "done": "Hoàn tất"
+      "done": "Hoàn tất",
+      "default": "Mặc định"
     },
     "font_picker": {
       "title": "Chọn phông chữ",

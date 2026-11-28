@@ -35,10 +35,10 @@ Rectangle {
     }
 
     readonly property var snapshotLayers: snapshot ? [snapshot.dock, snapshot.bar].filter(l => l && l.file) : []
-    readonly property var widgetsLayer: (snapshot && snapshot.widgets) ? snapshot.widgets : (tab.capturedWidgets[modelData.id] || null)
+    readonly property var widgetsLayer: (snapshot && snapshot.widgets) ? snapshot.widgets : (modelData.isSystem ? null : (tab.capturedWidgets[modelData.id] || null))
 
     function layerSource(layer) {
-        return layer ? ("file://" + tab.presetsDir + "/" + layer.file + "?v=" + (modelData.created || 0)) : "";
+        return layer ? ("file://" + tab.presetDir(modelData) + "/" + layer.file + "?v=" + (modelData.created || 0)) : "";
     }
 
     readonly property var primaryScreen: Quickshell.screens.length > 0 ? Quickshell.screens[0] : null
@@ -122,7 +122,7 @@ Rectangle {
         anchors.right: parent.right
         anchors.top: parent.top
         height: Math.round(width * presetCard.previewHeight / presetCard.previewWidth)
-        color: presetCard.paletteColor("mantle", Qt.darker(presetCard.accentColor, 1.15))
+        color: presetCard.modelData.isSystem ? "#404040" : presetCard.paletteColor("mantle", Qt.darker(presetCard.accentColor, 1.15))
 
         layer.enabled: true
         layer.effect: MultiEffect {
@@ -218,7 +218,7 @@ Rectangle {
                 spacing: 0
 
                 Text {
-                    text: presetCard.modelData.name || presetCard.modelData.id || ""
+                    text: presetCard.modelData.isSystem ? I18n.t("guide.general.presets.system." + presetCard.modelData.id, presetCard.modelData.name || presetCard.modelData.id) : (presetCard.modelData.name || presetCard.modelData.id || "")
                     font.family: ThemeBackend.fontFamily
                     font.pixelSize: rootObj.s(12)
                     font.bold: true
@@ -269,6 +269,7 @@ Rectangle {
             }
 
             DeleteButton {
+                visible: !presetCard.modelData.isSystem
                 size: rootObj.s(22)
                 cornerRadius: Math.min(ThemeBackend.borderRadius, rootObj.s(6))
                 iconFontSize: rootObj.s(11)

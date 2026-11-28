@@ -110,8 +110,13 @@
         "desc": "選取收到警示時播放的音效"
       },
       "empty_graphic": {
-        "title": "空白中心動畫",
-        "desc": "當通知中心為空時顯示沉睡貓咪圖案"
+        "title": "顯示圖片",
+        "desc": "通知中心為空時顯示圖片",
+        "custom": {
+          "title": "自訂圖片",
+          "desc": "選擇通知中心為空時顯示的圖片",
+          "reset": "使用預設"
+        }
       },
       "right_click_close": {
         "title": "按右鍵關閉",
@@ -334,6 +339,9 @@
           "desc": "從 JSON 檔案新增預設。使用預設上的匯出按鈕可儲存可分享的副本",
           "picker": "選取預設檔案",
           "title": "匯入與匯出預設"
+        },
+        "system": {
+          "christmas": "聖誕節"
         }
       }
     },
@@ -974,7 +982,8 @@
         "music": "音樂",
         "documents": "文件"
       },
-      "done": "完成"
+      "done": "完成",
+      "default": "預設"
     },
     "font_picker": {
       "title": "選取字型",

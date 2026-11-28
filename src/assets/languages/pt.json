@@ -110,8 +110,13 @@
         "desc": "Selecione o som dos alertas recebidos"
       },
       "empty_graphic": {
-        "title": "Animação de central vazia",
-        "desc": "Exibe o gato dormindo na central quando vazia"
+        "title": "Mostrar imagem",
+        "desc": "Mostrar uma imagem na central de notificações quando estiver vazia",
+        "custom": {
+          "title": "Imagem personalizada",
+          "desc": "Escolha a imagem exibida na central de notificações vazia",
+          "reset": "Usar padrão"
+        }
       },
       "right_click_close": {
         "title": "Fechar com clique direito",
@@ -334,6 +339,9 @@
           "desc": "Adicione uma predefinição a partir de um arquivo JSON. Use o botão de exportar de uma predefinição para salvar uma cópia compartilhável",
           "picker": "Selecionar arquivo de predefinição",
           "title": "Importar e exportar predefinições"
+        },
+        "system": {
+          "christmas": "Natal"
         }
       }
     },
@@ -974,7 +982,8 @@
         "music": "Música",
         "documents": "Documentos"
       },
-      "done": "Concluir"
+      "done": "Concluir",
+      "default": "Padrão"
     },
     "font_picker": {
       "title": "Selecione uma fonte",

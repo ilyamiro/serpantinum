@@ -110,8 +110,13 @@
         "desc": "Selecteer het afgespeelde geluid voor binnenkomende meldingen"
       },
       "empty_graphic": {
-        "title": "Animatie bij leeg meldingencentrum",
-        "desc": "Toon de slapende kat-animatie in het meldingencentrum wanneer dit leeg is"
+        "title": "Afbeelding tonen",
+        "desc": "Toon een afbeelding in het meldingencentrum wanneer het leeg is",
+        "custom": {
+          "title": "Eigen afbeelding",
+          "desc": "Kies de afbeelding voor het lege meldingencentrum",
+          "reset": "Standaard gebruiken"
+        }
       },
       "right_click_close": {
         "title": "Sluiten met rechtsklik",
@@ -334,6 +339,9 @@
           "desc": "Voeg een voorinstelling toe vanuit een JSON-bestand. Gebruik de exportknop van een voorinstelling om een deelbare kopie op te slaan",
           "picker": "Voorinstellingsbestand selecteren",
           "title": "Voorinstellingen importeren en exporteren"
+        },
+        "system": {
+          "christmas": "Kerstmis"
         }
       }
     },
@@ -974,7 +982,8 @@
         "music": "Muziek",
         "documents": "Documenten"
       },
-      "done": "Klaar"
+      "done": "Klaar",
+      "default": "Standaard"
     },
     "font_picker": {
       "title": "Selecteer een lettertype",

@@ -110,8 +110,13 @@
         "desc": "选择新通知到达时播放的声音"
       },
       "empty_graphic": {
-        "title": "空白中心动画",
-        "desc": "通知中心为空时显示打瞌睡的小猫动画"
+        "title": "显示图片",
+        "desc": "通知中心为空时显示图片",
+        "custom": {
+          "title": "自定义图片",
+          "desc": "选择通知中心为空时显示的图片",
+          "reset": "使用默认"
+        }
       },
       "right_click_close": {
         "title": "右键点击关闭",
@@ -334,6 +339,9 @@
           "desc": "从 JSON 文件添加预设。使用预设上的导出按钮可保存可分享的副本",
           "picker": "选择预设文件",
           "title": "导入和导出预设"
+        },
+        "system": {
+          "christmas": "圣诞节"
         }
       }
     },
@@ -974,7 +982,8 @@
         "music": "音乐",
         "documents": "文档"
       },
-      "done": "完成"
+      "done": "完成",
+      "default": "默认"
     },
     "font_picker": {
       "title": "选择字体",

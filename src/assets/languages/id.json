@@ -110,8 +110,13 @@
         "desc": "Pilih efek suara yang diputar untuk peringatan masuk"
       },
       "empty_graphic": {
-        "title": "Animasi pusat kosong",
-        "desc": "Tampilkan grafik kucing tidur di pusat notifikasi saat kosong"
+        "title": "Tampilkan gambar",
+        "desc": "Tampilkan gambar di pusat notifikasi saat kosong",
+        "custom": {
+          "title": "Gambar kustom",
+          "desc": "Pilih gambar yang ditampilkan di pusat notifikasi kosong",
+          "reset": "Gunakan bawaan"
+        }
       },
       "right_click_close": {
         "title": "Tutup dengan klik kanan",
@@ -334,6 +339,9 @@
           "desc": "Tambahkan preset dari file JSON. Gunakan tombol ekspor pada preset untuk menyimpan salinan yang bisa dibagikan",
           "picker": "Pilih file preset",
           "title": "Impor dan ekspor preset"
+        },
+        "system": {
+          "christmas": "Natal"
         }
       }
     },
@@ -974,7 +982,8 @@
         "music": "Musik",
         "documents": "Dokumen"
       },
-      "done": "Selesai"
+      "done": "Selesai",
+      "default": "Default"
     },
     "font_picker": {
       "title": "Pilih huruf",

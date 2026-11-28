@@ -110,8 +110,13 @@
         "desc": "Ton für eingehende Benachrichtigungen auswählen"
       },
       "empty_graphic": {
-        "title": "Animation für leere Benachrichtigungen",
-        "desc": "Zeigt die schlafende Katze im Benachrichtigungszentrum an, wenn keine vorhanden sind"
+        "title": "Bild anzeigen",
+        "desc": "Ein Bild im Benachrichtigungszentrum anzeigen, wenn es leer ist",
+        "custom": {
+          "title": "Eigenes Bild",
+          "desc": "Wähle das Bild für das leere Benachrichtigungszentrum",
+          "reset": "Standard verwenden"
+        }
       },
       "right_click_close": {
         "title": "Mit Rechtsklick schließen",
@@ -334,6 +339,9 @@
           "desc": "Fügt eine Voreinstellung aus einer JSON-Datei hinzu. Nutze die Export-Schaltfläche einer Voreinstellung, um eine teilbare Kopie zu speichern",
           "picker": "Voreinstellungsdatei auswählen",
           "title": "Voreinstellungen importieren und exportieren"
+        },
+        "system": {
+          "christmas": "Weihnachten"
         }
       }
     },
@@ -974,7 +982,8 @@
         "music": "Musik",
         "documents": "Dokumente"
       },
-      "done": "Fertig"
+      "done": "Fertig",
+      "default": "Standard"
     },
     "font_picker": {
       "title": "Schriftart auswählen",

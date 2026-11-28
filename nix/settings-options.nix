@@ -206,7 +206,8 @@ let
     verticalPosition = mkOpt (types.ints.between 0 100) "Vertical position percentage across the screen.";
     sound = mkOpt types.bool "Play a sound on incoming notifications.";
     soundFile = mkOpt types.str "Path to the notification sound file.";
-    showEmptyGraphic = mkOpt types.bool "Show empty illustration graphic when notification history is clear.";
+    showEmptyGraphic = mkOpt types.bool "Show an image in the notification center when notification history is clear.";
+    emptyGraphicPath = mkOpt types.str "Absolute path to a custom image for the empty notification center; empty uses the bundled sleeping cat.";
     timeoutLow = mkOpt types.ints.unsigned "Seconds low urgency popups stay on screen (0 = never expire).";
     timeoutNormal = mkOpt types.ints.unsigned "Seconds normal urgency popups stay on screen (0 = never expire).";
     timeoutCritical = mkOpt types.ints.unsigned "Seconds critical urgency popups stay on screen (0 = never expire).";
