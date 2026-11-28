@@ -429,10 +429,12 @@
               "numbers": "Números",
               "pacman": "Pacman",
               "morph": "Morf",
-              "trace": "Trazo"
+              "trace": "Trazo",
+              "christmas": "Navidad"
             },
             "morph": "Formas expresivas cambiantes",
-            "trace": "Nodos conectados con pulso móvil"
+            "trace": "Nodos conectados con pulso móvil",
+            "christmas": "Guirnalda de bombillas navideñas brillantes"
           },
           "name": "Espacios de trabajo"
         },
@@ -452,8 +454,10 @@
               "classic": "Clásico",
               "material": "Material",
               "badge": "Matriz de puntos",
-              "pill": "Píldora"
-            }
+              "pill": "Píldora",
+              "christmas": "Navidad"
+            },
+            "christmas": "Reloj festivo con acebo y nevada"
           }
         },
         "info": "Grabación/temporizador",
@@ -580,8 +584,10 @@
           "circle": "Anillos de progreso limpios",
           "name": {
             "wave": "Onda",
-            "circle": "Círculo"
-          }
+            "circle": "Círculo",
+            "christmas": "Navidad"
+          },
+          "christmas": "Anillos de bolas navideñas con progreso de bastón de caramelo"
         },
         "items": {
           "title": "Estadísticas",
@@ -608,12 +614,14 @@
             "classic": "Clásico",
             "minimal": "Minimalista",
             "text": "Texto",
-            "button": "Botón"
+            "button": "Botón",
+            "christmas": "Navidad"
           },
           "classic": "Píldora con onda de degradado",
           "minimal": "Cápsula tipo iOS/Android con tapa",
           "text": "Texto e icono limpios sin fondo",
-          "button": "Botón interactivo en forma de píldora con fondo"
+          "button": "Botón interactivo en forma de píldora con fondo",
+          "christmas": "Batería de bastón de caramelo con capa de nieve"
         }
       },
       "wifi": {
@@ -630,10 +638,12 @@
           "desc": "Elige la apariencia visual del módulo de red",
           "name": {
             "button": "Botón",
-            "text": "Texto"
+            "text": "Texto",
+            "christmas": "Navidad"
           },
           "button": "Botón interactivo con fondo",
-          "text": "Texto e icono limpios sin fondo"
+          "text": "Texto e icono limpios sin fondo",
+          "christmas": "Píldora festiva con capa de nieve y acebo"
         }
       },
       "bt": {
@@ -650,10 +660,12 @@
           "desc": "Elige la apariencia visual del módulo de Bluetooth",
           "name": {
             "button": "Botón",
-            "text": "Texto"
+            "text": "Texto",
+            "christmas": "Navidad"
           },
           "button": "Botón interactivo con fondo",
-          "text": "Texto e icono limpios sin fondo"
+          "text": "Texto e icono limpios sin fondo",
+          "christmas": "Píldora festiva con capa de nieve y acebo"
         }
       },
       "vol": {
@@ -670,10 +682,12 @@
           "desc": "Elige la apariencia visual del módulo de volumen",
           "name": {
             "button": "Botón",
-            "text": "Texto"
+            "text": "Texto",
+            "christmas": "Navidad"
           },
           "button": "Botón interactivo con fondo",
-          "text": "Texto e icono limpios sin fondo"
+          "text": "Texto e icono limpios sin fondo",
+          "christmas": "Píldora festiva con capa de nieve y acebo"
         }
       },
       "kb": {
@@ -686,10 +700,12 @@
           "desc": "Elige la apariencia visual del módulo de teclado",
           "name": {
             "button": "Botón",
-            "text": "Texto"
+            "text": "Texto",
+            "christmas": "Navidad"
           },
           "button": "Botón interactivo con fondo",
-          "text": "Texto e icono limpios sin fondo"
+          "text": "Texto e icono limpios sin fondo",
+          "christmas": "Píldora festiva con capa de nieve y acebo"
         }
       },
       "media": {
@@ -724,10 +740,12 @@
           "desc": "Elige la apariencia visual del módulo multimedia",
           "name": {
             "classic": "Clásico",
-            "ambient": "Ambiental"
+            "ambient": "Ambiental",
+            "christmas": "Navidad"
           },
           "classic": "Miniatura del álbum sobre un fondo liso",
-          "ambient": "Portada desenfocada detrás de los controles"
+          "ambient": "Portada desenfocada detrás de los controles",
+          "christmas": "Reproductor nevado con guirnalda y nieve cayendo"
         }
       },
       "thickness": {
@@ -751,10 +769,12 @@
           "desc": "Elige la apariencia visual del módulo de menú",
           "name": {
             "button": "Botón",
-            "icon": "Icono"
+            "icon": "Icono",
+            "christmas": "Navidad"
           },
           "button": "Botones de icono interactivos con fondo",
-          "icon": "Iconos limpios sin fondo"
+          "icon": "Iconos limpios sin fondo",
+          "christmas": "Botones de bolas navideñas con gorro de Papá Noel"
         }
       }
     },

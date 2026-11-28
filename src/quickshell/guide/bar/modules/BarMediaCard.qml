@@ -14,7 +14,7 @@ BarModuleCard {
     styles: card.tab.mediaStyles
     currentStyle: card.tab.mediaStyle
     styleSettingId: "bar_media_style"
-    styleKeywords: "media song track style look visual classic ambient album art blur background"
+    styleKeywords: "media song track style look visual classic ambient album art blur background christmas festive snow"
     styleIcon: "󰝚"
     styleTitle: I18n.t("guide.bar.media.style.title", "Media style")
     styleDescription: I18n.t("guide.bar.media.style.desc", "Choose the visual appearance of the media module")

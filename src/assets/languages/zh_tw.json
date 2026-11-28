@@ -429,10 +429,12 @@
               "numbers": "數字",
               "pacman": "小精靈",
               "morph": "變形",
-              "trace": "軌跡"
+              "trace": "軌跡",
+              "christmas": "聖誕"
             },
             "morph": "富有表現力的變形圖形",
-            "trace": "帶流動脈衝的連接節點"
+            "trace": "帶流動脈衝的連接節點",
+            "christmas": "閃亮聖誕燈泡花環"
           },
           "name": "工作區"
         },
@@ -452,8 +454,10 @@
               "classic": "傳統",
               "material": "Material",
               "badge": "點陣",
-              "pill": "膠囊"
-            }
+              "pill": "膠囊",
+              "christmas": "聖誕"
+            },
+            "christmas": "帶冬青與飄雪的節慶時鐘"
           }
         },
         "info": "錄影/計時器",
@@ -580,8 +584,10 @@
           "circle": "簡潔的進度圓環",
           "name": {
             "wave": "波形",
-            "circle": "圓環"
-          }
+            "circle": "圓環",
+            "christmas": "聖誕"
+          },
+          "christmas": "拐杖糖進度的吊飾圓環"
         },
         "items": {
           "title": "統計",
@@ -608,12 +614,14 @@
             "classic": "傳統",
             "minimal": "極簡",
             "text": "純文字",
-            "button": "按鈕"
+            "button": "按鈕",
+            "christmas": "聖誕"
           },
           "classic": "具漸層波形填滿的膠囊",
           "minimal": "iOS/Android 附端蓋膠囊",
           "text": "簡潔文字與圖示，無背景",
-          "button": "帶背景的互動式膠囊按鈕"
+          "button": "帶背景的互動式膠囊按鈕",
+          "christmas": "帶雪帽的拐杖糖電池"
         }
       },
       "wifi": {
@@ -630,10 +638,12 @@
           "desc": "選擇網路模組的視覺外觀",
           "name": {
             "button": "按鈕",
-            "text": "純文字"
+            "text": "純文字",
+            "christmas": "聖誕"
           },
           "button": "帶有背景的互動式膠囊按鈕",
-          "text": "簡潔文字與圖示，無背景"
+          "text": "簡潔文字與圖示，無背景",
+          "christmas": "帶雪帽與冬青的節慶膠囊"
         }
       },
       "bt": {
@@ -650,10 +660,12 @@
           "desc": "選擇藍牙模組的視覺外觀",
           "name": {
             "button": "按鈕",
-            "text": "純文字"
+            "text": "純文字",
+            "christmas": "聖誕"
           },
           "button": "帶有背景的互動式膠囊按鈕",
-          "text": "簡潔文字與圖示，無背景"
+          "text": "簡潔文字與圖示，無背景",
+          "christmas": "帶雪帽與冬青的節慶膠囊"
         }
       },
       "vol": {
@@ -670,10 +682,12 @@
           "desc": "選擇音量模組的視覺外觀",
           "name": {
             "button": "按鈕",
-            "text": "純文字"
+            "text": "純文字",
+            "christmas": "聖誕"
           },
           "button": "帶有背景的互動式膠囊按鈕",
-          "text": "簡潔文字與圖示，無背景"
+          "text": "簡潔文字與圖示，無背景",
+          "christmas": "帶雪帽與冬青的節慶膠囊"
         }
       },
       "kb": {
@@ -686,10 +700,12 @@
           "desc": "選擇鍵盤模組的視覺外觀",
           "name": {
             "button": "按鈕",
-            "text": "純文字"
+            "text": "純文字",
+            "christmas": "聖誕"
           },
           "button": "帶有背景的互動式膠囊按鈕",
-          "text": "簡潔文字與圖示，無背景"
+          "text": "簡潔文字與圖示，無背景",
+          "christmas": "帶雪帽與冬青的節慶膠囊"
         }
       },
       "media": {
@@ -724,10 +740,12 @@
           "desc": "選擇媒體模組的視覺外觀",
           "name": {
             "classic": "傳統",
-            "ambient": "氛圍"
+            "ambient": "氛圍",
+            "christmas": "聖誕"
           },
           "classic": "純色背景上的專輯縮圖",
-          "ambient": "控制按鈕後方的模糊專輯封面"
+          "ambient": "控制按鈕後方的模糊專輯封面",
+          "christmas": "帶花環與飄雪的雪景播放器"
         }
       },
       "thickness": {
@@ -751,10 +769,12 @@
           "desc": "選擇選單模組的外觀",
           "name": {
             "button": "按鈕",
-            "icon": "圖示"
+            "icon": "圖示",
+            "christmas": "聖誕"
           },
           "button": "帶背景的互動式圖示按鈕",
-          "icon": "無背景的簡潔圖示"
+          "icon": "無背景的簡潔圖示",
+          "christmas": "戴聖誕帽的懸掛吊飾按鈕"
         }
       }
     },

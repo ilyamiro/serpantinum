@@ -12,7 +12,7 @@ BarModuleCard {
     styles: card.tab.sysmonStyles
     currentStyle: card.tab.sysmonStyle
     styleSettingId: "bar_sysmon_style"
-    styleKeywords: "sysmon system monitor circle style wave ring"
+    styleKeywords: "sysmon system monitor circle style wave ring christmas festive snow"
     styleIcon: "󱐋"
     styleTitle: I18n.t("guide.bar.sysmon.style.title", "Circle style")
     styleDescription: I18n.t("guide.bar.sysmon.style.desc", "Visual appearance of the progress rings")

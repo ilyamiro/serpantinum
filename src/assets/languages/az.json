@@ -429,10 +429,12 @@
               "numbers": "Nömrələr",
               "pacman": "Pacman",
               "morph": "Morf",
-              "trace": "İz"
+              "trace": "İz",
+              "christmas": "Milad"
             },
             "morph": "Dəyişən ifadəli formalar",
-            "trace": "Hərəkətli impulslu bağlı düyünlər"
+            "trace": "Hərəkətli impulslu bağlı düyünlər",
+            "christmas": "Parlayan yeni il lampalarından girlyanda"
           },
           "name": "İş sahələri"
         },
@@ -452,8 +454,10 @@
               "classic": "Klassik",
               "material": "Material",
               "badge": "Nöqtəli matris",
-              "pill": "Kapsul"
-            }
+              "pill": "Kapsul",
+              "christmas": "Milad"
+            },
+            "christmas": "Bənövşəyarpaq və qar yağışı ilə bayram saatı"
           }
         },
         "info": "Video çəkilişi/vaxtölçən",
@@ -580,8 +584,10 @@
           "circle": "Sadə irəliləyiş halqaları",
           "name": {
             "wave": "Dalğa",
-            "circle": "Dairə"
-          }
+            "circle": "Dairə",
+            "christmas": "Milad"
+          },
+          "christmas": "Konfet çubuğu irəliləyişli bəzək halqaları"
         },
         "items": {
           "title": "Göstəricilər",
@@ -608,12 +614,14 @@
             "classic": "Klassik",
             "minimal": "Minimal",
             "text": "Mətn",
-            "button": "Düymə"
+            "button": "Düymə",
+            "christmas": "Milad"
           },
           "classic": "Qradiyent dalğalı kapsul",
           "minimal": "iOS/Android tərzində qapaqlı kapsul",
           "text": "Arxa plansız sadə mətn və ikon",
-          "button": "Fonlu interaktiv həb formalı düymə"
+          "button": "Fonlu interaktiv həb formalı düymə",
+          "christmas": "Qar papaqlı konfet çubuğu batareya"
         }
       },
       "wifi": {
@@ -630,10 +638,12 @@
           "desc": "Şəbəkə modulunun vizual görünüşünü seçin",
           "name": {
             "button": "Düymə",
-            "text": "Mətn"
+            "text": "Mətn",
+            "christmas": "Milad"
           },
           "button": "Arxa planlı interaktiv düymə",
-          "text": "Arxa plansız sadə mətn və ikon"
+          "text": "Arxa plansız sadə mətn və ikon",
+          "christmas": "Qar papaqlı və bənövşəyarpaqlı bayram kapsulu"
         }
       },
       "bt": {
@@ -650,10 +660,12 @@
           "desc": "Bluetooth modulunun vizual görünüşünü seçin",
           "name": {
             "button": "Düymə",
-            "text": "Mətn"
+            "text": "Mətn",
+            "christmas": "Milad"
           },
           "button": "Arxa planlı interaktiv düymə",
-          "text": "Arxa plansız sadə mətn və ikon"
+          "text": "Arxa plansız sadə mətn və ikon",
+          "christmas": "Qar papaqlı və bənövşəyarpaqlı bayram kapsulu"
         }
       },
       "vol": {
@@ -670,10 +682,12 @@
           "desc": "Səs modulunun vizual görünüşünü seçin",
           "name": {
             "button": "Düymə",
-            "text": "Mətn"
+            "text": "Mətn",
+            "christmas": "Milad"
           },
           "button": "Arxa planlı interaktiv düymə",
-          "text": "Arxa plansız sadə mətn və ikon"
+          "text": "Arxa plansız sadə mətn və ikon",
+          "christmas": "Qar papaqlı və bənövşəyarpaqlı bayram kapsulu"
         }
       },
       "kb": {
@@ -686,10 +700,12 @@
           "desc": "Klaviatura modulunun vizual görünüşünü seçin",
           "name": {
             "button": "Düymə",
-            "text": "Mətn"
+            "text": "Mətn",
+            "christmas": "Milad"
           },
           "button": "Arxa planlı interaktiv düymə",
-          "text": "Arxa plansız sadə mətn və ikon"
+          "text": "Arxa plansız sadə mətn və ikon",
+          "christmas": "Qar papaqlı və bənövşəyarpaqlı bayram kapsulu"
         }
       },
       "media": {
@@ -724,10 +740,12 @@
           "desc": "Media modulunun vizual görünüşünü seçin",
           "name": {
             "classic": "Klassik",
-            "ambient": "Ambient"
+            "ambient": "Ambient",
+            "christmas": "Milad"
           },
           "classic": "Sadə fonda albom miniatürü",
-          "ambient": "İdarəetmə düymələrinin arxasında bulanıq albom örtüyü"
+          "ambient": "İdarəetmə düymələrinin arxasında bulanıq albom örtüyü",
+          "christmas": "Girlyandalı və yağan qarlı qarlı pleyer"
         }
       },
       "thickness": {
@@ -751,10 +769,12 @@
           "desc": "Menyu modulunun vizual görünüşünü seçin",
           "name": {
             "button": "Düymə",
-            "icon": "İkon"
+            "icon": "İkon",
+            "christmas": "Milad"
           },
           "button": "Fonlu interaktiv ikon düymələri",
-          "icon": "Fonsuz təmiz ikonlar"
+          "icon": "Fonsuz təmiz ikonlar",
+          "christmas": "Şaxta baba papaqlı bəzək düymələri"
         }
       }
     },

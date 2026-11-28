@@ -429,10 +429,12 @@
               "numbers": "Numeri",
               "pacman": "Pacman",
               "morph": "Morph",
-              "trace": "Traccia"
+              "trace": "Traccia",
+              "christmas": "Natale"
             },
             "morph": "Forme espressive mutevoli",
-            "trace": "Nodi collegati con impulso scorrevole"
+            "trace": "Nodi collegati con impulso scorrevole",
+            "christmas": "Ghirlanda di lucine natalizie"
           },
           "name": "Spazi di lavoro"
         },
@@ -452,8 +454,10 @@
               "classic": "Classico",
               "material": "Material",
               "badge": "Matrice di punti",
-              "pill": "Pillola"
-            }
+              "pill": "Pillola",
+              "christmas": "Natale"
+            },
+            "christmas": "Orologio festivo con agrifoglio e neve"
           }
         },
         "info": "Registratore/Timer",
@@ -580,8 +584,10 @@
           "circle": "Anelli di avanzamento essenziali",
           "name": {
             "wave": "Onda",
-            "circle": "Cerchio"
-          }
+            "circle": "Cerchio",
+            "christmas": "Natale"
+          },
+          "christmas": "Anelli a pallina con avanzamento a bastoncino di zucchero"
         },
         "items": {
           "title": "Statistiche",
@@ -608,12 +614,14 @@
             "classic": "Classico",
             "minimal": "Minimale",
             "text": "Testo",
-            "button": "Pulsante"
+            "button": "Pulsante",
+            "christmas": "Natale"
           },
           "classic": "Pillola con onda a gradiente",
           "minimal": "Capsula in stile iOS/Android con cappuccio",
           "text": "Testo e icona puliti senza sfondo",
-          "button": "Pulsante interattivo a pillola con sfondo"
+          "button": "Pulsante interattivo a pillola con sfondo",
+          "christmas": "Batteria a bastoncino di zucchero con cappello di neve"
         }
       },
       "wifi": {
@@ -630,10 +638,12 @@
           "desc": "Scegli l'aspetto visivo del modulo di rete",
           "name": {
             "button": "Pulsante",
-            "text": "Testo"
+            "text": "Testo",
+            "christmas": "Natale"
           },
           "button": "Pulsante interattivo con sfondo",
-          "text": "Testo e icona puliti senza sfondo"
+          "text": "Testo e icona puliti senza sfondo",
+          "christmas": "Pillola festiva con cappello di neve e agrifoglio"
         }
       },
       "bt": {
@@ -650,10 +660,12 @@
           "desc": "Scegli l'aspetto visivo del modulo Bluetooth",
           "name": {
             "button": "Pulsante",
-            "text": "Testo"
+            "text": "Testo",
+            "christmas": "Natale"
           },
           "button": "Pulsante interattivo con sfondo",
-          "text": "Testo e icona puliti senza sfondo"
+          "text": "Testo e icona puliti senza sfondo",
+          "christmas": "Pillola festiva con cappello di neve e agrifoglio"
         }
       },
       "vol": {
@@ -670,10 +682,12 @@
           "desc": "Scegli l'aspetto visivo del modulo volume",
           "name": {
             "button": "Pulsante",
-            "text": "Testo"
+            "text": "Testo",
+            "christmas": "Natale"
           },
           "button": "Pulsante interattivo con sfondo",
-          "text": "Testo e icona puliti senza sfondo"
+          "text": "Testo e icona puliti senza sfondo",
+          "christmas": "Pillola festiva con cappello di neve e agrifoglio"
         }
       },
       "kb": {
@@ -686,10 +700,12 @@
           "desc": "Scegli l'aspetto visivo del modulo tastiera",
           "name": {
             "button": "Pulsante",
-            "text": "Testo"
+            "text": "Testo",
+            "christmas": "Natale"
           },
           "button": "Pulsante interattivo con sfondo",
-          "text": "Testo e icona puliti senza sfondo"
+          "text": "Testo e icona puliti senza sfondo",
+          "christmas": "Pillola festiva con cappello di neve e agrifoglio"
         }
       },
       "media": {
@@ -724,10 +740,12 @@
           "desc": "Scegli l'aspetto visivo del modulo multimediale",
           "name": {
             "classic": "Classico",
-            "ambient": "Ambient"
+            "ambient": "Ambient",
+            "christmas": "Natale"
           },
           "classic": "Miniatura dell'album su sfondo semplice",
-          "ambient": "Copertina sfocata dietro i controlli"
+          "ambient": "Copertina sfocata dietro i controlli",
+          "christmas": "Lettore innevato con ghirlanda e neve che cade"
         }
       },
       "thickness": {
@@ -751,10 +769,12 @@
           "desc": "Scegli l'aspetto visivo del modulo menu",
           "name": {
             "button": "Pulsante",
-            "icon": "Icona"
+            "icon": "Icona",
+            "christmas": "Natale"
           },
           "button": "Pulsanti con icona interattivi e sfondo",
-          "icon": "Icone pulite senza sfondo"
+          "icon": "Icone pulite senza sfondo",
+          "christmas": "Pulsanti a palline di Natale con cappello di Babbo Natale"
         }
       }
     },

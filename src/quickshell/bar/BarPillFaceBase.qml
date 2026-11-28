@@ -7,6 +7,7 @@ BarFaceBase {
 
     property string pillStyle: "button"
     readonly property bool isTextStyle: pillStyle === "text"
+    readonly property bool isChristmasStyle: pillStyle === "christmas"
     property bool pillVisibleCondition: true
     property bool useImplicitPillLength: false
     property bool previewPadding: true

@@ -1437,10 +1437,12 @@
               "numbers": "Numery",
               "pacman": "Pacman",
               "morph": "Morf",
-              "trace": "Ślad"
+              "trace": "Ślad",
+              "christmas": "Boże Narodzenie"
             },
             "morph": "Wyraziste zmieniające się kształty",
-            "trace": "Połączone węzły z wędrującym impulsem"
+            "trace": "Połączone węzły z wędrującym impulsem",
+            "christmas": "Girlanda świecących choinkowych lampek"
           },
           "name": "Obszary robocze"
         },
@@ -1460,8 +1462,10 @@
               "classic": "Klasyczny",
               "material": "Material",
               "badge": "Matryca punktowa",
-              "pill": "Pigułka"
-            }
+              "pill": "Pigułka",
+              "christmas": "Boże Narodzenie"
+            },
+            "christmas": "Świąteczny zegar z ostrokrzewem i śniegiem"
           }
         },
         "info": "Nagrywanie/minutnik",
@@ -1588,8 +1592,10 @@
           "circle": "Proste pierścienie postępu",
           "name": {
             "wave": "Fala",
-            "circle": "Okrąg"
-          }
+            "circle": "Okrąg",
+            "christmas": "Boże Narodzenie"
+          },
+          "christmas": "Pierścienie-bombki z postępem jak laska cukrowa"
         },
         "items": {
           "title": "Statystyki",
@@ -1616,12 +1622,14 @@
             "classic": "Klasyczny",
             "minimal": "Minimalistyczny",
             "text": "Tekst",
-            "button": "Przycisk"
+            "button": "Przycisk",
+            "christmas": "Boże Narodzenie"
           },
           "classic": "Pigułka z gradientowym wypełnieniem fali",
           "minimal": "Kapsułka w stylu iOS/Android",
           "text": "Czysty tekst i ikona bez tła",
-          "button": "Interaktywny przycisk w kształcie pigułki z tłem"
+          "button": "Interaktywny przycisk w kształcie pigułki z tłem",
+          "christmas": "Bateria jak laska cukrowa ze śnieżną czapą"
         }
       },
       "wifi": {
@@ -1638,10 +1646,12 @@
           "desc": "Wybierz wygląd wizualny modułu sieci",
           "name": {
             "button": "Przycisk",
-            "text": "Tekst"
+            "text": "Tekst",
+            "christmas": "Boże Narodzenie"
           },
           "button": "Interaktywny przycisk-pigułka z tłem",
-          "text": "Czysty tekst i ikona bez tła"
+          "text": "Czysty tekst i ikona bez tła",
+          "christmas": "Świąteczna pigułka ze śnieżną czapą i ostrokrzewem"
         }
       },
       "bt": {
@@ -1658,10 +1668,12 @@
           "desc": "Wybierz wygląd wizualny modułu Bluetooth",
           "name": {
             "button": "Przycisk",
-            "text": "Tekst"
+            "text": "Tekst",
+            "christmas": "Boże Narodzenie"
           },
           "button": "Interaktywny przycisk-pigułka z tłem",
-          "text": "Czysty tekst i ikona bez tła"
+          "text": "Czysty tekst i ikona bez tła",
+          "christmas": "Świąteczna pigułka ze śnieżną czapą i ostrokrzewem"
         }
       },
       "vol": {
@@ -1678,10 +1690,12 @@
           "desc": "Wybierz wygląd wizualny modułu głośności",
           "name": {
             "button": "Przycisk",
-            "text": "Tekst"
+            "text": "Tekst",
+            "christmas": "Boże Narodzenie"
           },
           "button": "Interaktywny przycisk-pigułka z tłem",
-          "text": "Czysty tekst i ikona bez tła"
+          "text": "Czysty tekst i ikona bez tła",
+          "christmas": "Świąteczna pigułka ze śnieżną czapą i ostrokrzewem"
         }
       },
       "kb": {
@@ -1694,10 +1708,12 @@
           "desc": "Wybierz wygląd wizualny modułu klawiatury",
           "name": {
             "button": "Przycisk",
-            "text": "Tekst"
+            "text": "Tekst",
+            "christmas": "Boże Narodzenie"
           },
           "button": "Interaktywny przycisk-pigułka z tłem",
-          "text": "Czysty tekst i ikona bez tła"
+          "text": "Czysty tekst i ikona bez tła",
+          "christmas": "Świąteczna pigułka ze śnieżną czapą i ostrokrzewem"
         }
       },
       "media": {
@@ -1732,10 +1748,12 @@
           "desc": "Wybierz wygląd wizualny modułu multimediów",
           "name": {
             "classic": "Klasyczny",
-            "ambient": "Ambient"
+            "ambient": "Ambient",
+            "christmas": "Boże Narodzenie"
           },
           "classic": "Miniatura albumu na zwykłym tle",
-          "ambient": "Rozmyta okładka albumu za przyciskami"
+          "ambient": "Rozmyta okładka albumu za przyciskami",
+          "christmas": "Ośnieżony odtwarzacz z girlandą i padającym śniegiem"
         }
       },
       "thickness": {
@@ -1759,10 +1777,12 @@
           "desc": "Wybierz wygląd modułu menu",
           "name": {
             "button": "Przycisk",
-            "icon": "Ikona"
+            "icon": "Ikona",
+            "christmas": "Boże Narodzenie"
           },
           "button": "Interaktywne przyciski z ikonami i tłem",
-          "icon": "Czyste ikony bez tła"
+          "icon": "Czyste ikony bez tła",
+          "christmas": "Przyciski-bombki z czapką Mikołaja"
         }
       }
     },

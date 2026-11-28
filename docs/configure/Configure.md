@@ -115,35 +115,35 @@ The configuration file is located at `~/.config/serpantinum/settings.json` (or `
 
 | Key | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `bar.workspacesStyle` | `string` | `"pills"` | Workspace indicator style: `"pills"`, `"numbers"`, or `"pacman"`. |
-| `bar.timeStyle` | `string` | `"classic"` | Clock module visual style: `"classic"`, `"material"`, or `"badge"`. |
+| `bar.workspacesStyle` | `string` | `"pills"` | Workspace indicator style: `"pills"`, `"numbers"`, `"pacman"`, `"morph"`, `"trace"`, or `"christmas"`. |
+| `bar.timeStyle` | `string` | `"classic"` | Clock module visual style: `"classic"`, `"material"`, `"badge"`, `"pill"`, or `"christmas"`. |
 | `bar.time.format` | `string` | `"HH:mm:ss"` | Qt time format pattern string (e.g., `"HH:mm:ss"`, `"HH:mm"`, `"hh:mm AP"`). |
 | `bar.timeShowDate` | `boolean` | `true` | Shows calendar date beside time. |
 | `bar.visBarCount` | `number` | `16` | Number of spectrum frequency bars rendered (`4` to `32`). |
 | `bar.visAlignment` | `string` | `"center"` | Visualizer spectrum alignment: `"center"`, `"top"`, `"bottom"`, `"left"`, or `"right"`. |
 | `bar.visContinuous` | `boolean` | `false` | Renders a continuous waveform line instead of discrete frequency bars. |
-| `bar.sysmonStyle` | `string` | `"wave"` | Resource monitor style: `"wave"` or `"circle"`. |
+| `bar.sysmonStyle` | `string` | `"wave"` | Resource monitor style: `"wave"`, `"circle"`, or `"christmas"`. |
 | `bar.sysmonStats` | `array` | `["cpu", "ram", "temp"]` | Monitored resource metrics: subset of `["cpu", "ram", "temp", "disk"]`. |
-| `bar.batStyle` | `string` | `"classic"` | Battery module visual style: `"classic"`, `"minimal"`, `"text"`, or `"button"`. |
+| `bar.batStyle` | `string` | `"classic"` | Battery module visual style: `"classic"`, `"minimal"`, `"text"`, `"button"`, or `"christmas"`. |
 | `bar.batShowPercent` | `boolean` | `true` | Displays numeric percentage charge level. |
 | `bar.batShowIcon` | `boolean` | `true` | Displays battery status glyph. |
-| `bar.wifiStyle` | `string` | `"button"` | Wi-Fi module visual style: `"button"` or `"text"`. |
+| `bar.wifiStyle` | `string` | `"button"` | Wi-Fi module visual style: `"button"`, `"text"`, or `"christmas"`. |
 | `bar.wifiShowIcon` | `boolean` | `true` | Displays wireless signal icon. |
 | `bar.wifiShowName` | `boolean` | `true` | Displays connected network SSID name. |
-| `bar.btStyle` | `string` | `"button"` | Bluetooth module visual style: `"button"` or `"text"`. |
+| `bar.btStyle` | `string` | `"button"` | Bluetooth module visual style: `"button"`, `"text"`, or `"christmas"`. |
 | `bar.btShowIcon` | `boolean` | `true` | Displays Bluetooth status icon. |
 | `bar.btShowName` | `boolean` | `true` | Displays connected Bluetooth device alias. |
-| `bar.volStyle` | `string` | `"button"` | Audio volume module visual style: `"button"` or `"text"`. |
+| `bar.volStyle` | `string` | `"button"` | Audio volume module visual style: `"button"`, `"text"`, or `"christmas"`. |
 | `bar.volShowIcon` | `boolean` | `true` | Displays speaker icon. |
 | `bar.volShowPercent` | `boolean` | `true` | Displays numeric volume percentage. |
-| `bar.kbStyle` | `string` | `"button"` | Keyboard layout module visual style: `"button"` or `"text"`. |
+| `bar.kbStyle` | `string` | `"button"` | Keyboard layout module visual style: `"button"`, `"text"`, or `"christmas"`. |
 | `bar.kbShowIcon` | `boolean` | `true` | Displays keyboard glyph. |
 | `bar.mediaInfoMode` | `string` | `"duration"` | Secondary line of the media module: `"duration"` or `"author"` (top and bottom bars). |
 | `bar.mediaWidth` | `integer` | `120` | Width of the media text area in pixels (top and bottom bars). |
 | `bar.mediaShowIcon` | `boolean` | `true` | Displays album art or music icon. |
 | `bar.mediaShowControls` | `boolean` | `true` | Displays previous, play and next buttons. |
 | `bar.mediaHideWhenIdle` | `boolean` | `false` | Hides the media module while nothing is playing. |
-| `bar.mediaStyle` | `string` | `"classic"` | Media module visual style: `"classic"` or `"ambient"`. |
+| `bar.mediaStyle` | `string` | `"classic"` | Media module visual style: `"classic"`, `"ambient"`, or `"christmas"`. |
 
 ### Launcher
 

@@ -429,10 +429,12 @@
               "numbers": "Zahlen",
               "pacman": "Pacman",
               "morph": "Morph",
-              "trace": "Spur"
+              "trace": "Spur",
+              "christmas": "Weihnachten"
             },
             "morph": "Ausdrucksstarke wandelbare Formen",
-            "trace": "Verbundene Knoten mit wanderndem Impuls"
+            "trace": "Verbundene Knoten mit wanderndem Impuls",
+            "christmas": "Girlande aus leuchtenden Weihnachtslichtern"
           },
           "name": "Arbeitsbereiche"
         },
@@ -452,8 +454,10 @@
               "classic": "Klassisch",
               "material": "Material",
               "badge": "Punktmatrix",
-              "pill": "Pille"
-            }
+              "pill": "Pille",
+              "christmas": "Weihnachten"
+            },
+            "christmas": "Festliche Uhr mit Stechpalme und Schneefall"
           }
         },
         "info": "Aufnahme/Timer",
@@ -580,8 +584,10 @@
           "circle": "Schlichte Fortschrittsringe",
           "name": {
             "wave": "Welle",
-            "circle": "Kreis"
-          }
+            "circle": "Kreis",
+            "christmas": "Weihnachten"
+          },
+          "christmas": "Kugelringe mit Zuckerstangen-Fortschritt"
         },
         "items": {
           "title": "Werte",
@@ -608,12 +614,14 @@
             "classic": "Klassisch",
             "minimal": "Minimal",
             "text": "Text",
-            "button": "Schaltfläche"
+            "button": "Schaltfläche",
+            "christmas": "Weihnachten"
           },
           "classic": "Pille mit Farbverlaufswelle",
           "minimal": "iOS/Android-Kapsel mit Kappe",
           "text": "Kompakter Text und Symbol ohne Hintergrund",
-          "button": "Interaktive Schaltfläche in Pillenform mit Hintergrund"
+          "button": "Interaktive Schaltfläche in Pillenform mit Hintergrund",
+          "christmas": "Zuckerstangen-Akku mit Schneehaube"
         }
       },
       "wifi": {
@@ -630,10 +638,12 @@
           "desc": "Wählen Sie das visuelle Erscheinungsbild des Netzwerkmoduls",
           "name": {
             "button": "Schaltfläche",
-            "text": "Text"
+            "text": "Text",
+            "christmas": "Weihnachten"
           },
           "button": "Interaktive Pillen-Schaltfläche mit Hintergrund",
-          "text": "Kompakter Text und Symbol ohne Hintergrund"
+          "text": "Kompakter Text und Symbol ohne Hintergrund",
+          "christmas": "Festliche Pille mit Schneehaube und Stechpalme"
         }
       },
       "bt": {
@@ -650,10 +660,12 @@
           "desc": "Wählen Sie das visuelle Erscheinungsbild des Bluetooth-Moduls",
           "name": {
             "button": "Schaltfläche",
-            "text": "Text"
+            "text": "Text",
+            "christmas": "Weihnachten"
           },
           "button": "Interaktive Pillen-Schaltfläche mit Hintergrund",
-          "text": "Kompakter Text und Symbol ohne Hintergrund"
+          "text": "Kompakter Text und Symbol ohne Hintergrund",
+          "christmas": "Festliche Pille mit Schneehaube und Stechpalme"
         }
       },
       "vol": {
@@ -670,10 +682,12 @@
           "desc": "Wählen Sie das visuelle Erscheinungsbild des Lautstärkemoduls",
           "name": {
             "button": "Schaltfläche",
-            "text": "Text"
+            "text": "Text",
+            "christmas": "Weihnachten"
           },
           "button": "Interaktive Pillen-Schaltfläche mit Hintergrund",
-          "text": "Kompakter Text und Symbol ohne Hintergrund"
+          "text": "Kompakter Text und Symbol ohne Hintergrund",
+          "christmas": "Festliche Pille mit Schneehaube und Stechpalme"
         }
       },
       "kb": {
@@ -686,10 +700,12 @@
           "desc": "Wählen Sie das visuelle Erscheinungsbild des Tastaturmoduls",
           "name": {
             "button": "Schaltfläche",
-            "text": "Text"
+            "text": "Text",
+            "christmas": "Weihnachten"
           },
           "button": "Interaktive Pillen-Schaltfläche mit Hintergrund",
-          "text": "Kompakter Text und Symbol ohne Hintergrund"
+          "text": "Kompakter Text und Symbol ohne Hintergrund",
+          "christmas": "Festliche Pille mit Schneehaube und Stechpalme"
         }
       },
       "media": {
@@ -724,10 +740,12 @@
           "desc": "Wählen Sie das visuelle Design des Medienmoduls",
           "name": {
             "classic": "Klassisch",
-            "ambient": "Ambient"
+            "ambient": "Ambient",
+            "christmas": "Weihnachten"
           },
           "classic": "Albumvorschau auf schlichtem Hintergrund",
-          "ambient": "Unscharfes Albumcover hinter den Schaltflächen"
+          "ambient": "Unscharfes Albumcover hinter den Schaltflächen",
+          "christmas": "Verschneiter Player mit Girlande und fallendem Schnee"
         }
       },
       "thickness": {
@@ -751,10 +769,12 @@
           "desc": "Wähle das Erscheinungsbild des Menümoduls",
           "name": {
             "button": "Schaltfläche",
-            "icon": "Symbol"
+            "icon": "Symbol",
+            "christmas": "Weihnachten"
           },
           "button": "Interaktive Symbolschaltflächen mit Hintergrund",
-          "icon": "Saubere Symbole ohne Hintergrund"
+          "icon": "Saubere Symbole ohne Hintergrund",
+          "christmas": "Hängende Christbaumkugeln mit Weihnachtsmütze"
         }
       }
     },

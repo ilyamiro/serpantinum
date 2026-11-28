@@ -429,10 +429,12 @@
               "numbers": "Số",
               "pacman": "Pacman",
               "morph": "Biến hình",
-              "trace": "Dấu vết"
+              "trace": "Dấu vết",
+              "christmas": "Giáng sinh"
             },
             "morph": "Hình dạng biến đổi sống động",
-            "trace": "Các nút nối liền với xung chạy"
+            "trace": "Các nút nối liền với xung chạy",
+            "christmas": "Dây đèn Giáng sinh lấp lánh"
           },
           "name": "Không gian làm việc"
         },
@@ -452,8 +454,10 @@
               "classic": "Cổ điển",
               "material": "Material",
               "badge": "Ma trận điểm",
-              "pill": "Viên thuốc"
-            }
+              "pill": "Viên thuốc",
+              "christmas": "Giáng sinh"
+            },
+            "christmas": "Đồng hồ lễ hội với nhựa ruồi và tuyết rơi"
           }
         },
         "info": "Ghi hình/Hẹn giờ",
@@ -580,8 +584,10 @@
           "circle": "Vòng tiến trình gọn gàng",
           "name": {
             "wave": "Sóng",
-            "circle": "Vòng tròn"
-          }
+            "circle": "Vòng tròn",
+            "christmas": "Giáng sinh"
+          },
+          "christmas": "Vòng quả châu với tiến trình kẹo gậy"
         },
         "items": {
           "title": "Chỉ số",
@@ -608,12 +614,14 @@
             "classic": "Cổ điển",
             "minimal": "Tối giản",
             "text": "Văn bản",
-            "button": "Nút"
+            "button": "Nút",
+            "christmas": "Giáng sinh"
           },
           "classic": "Dạng viên thuốc với sóng chuyển màu",
           "minimal": "Dạng thỏi iOS/Android có nắp",
           "text": "Biểu tượng và văn bản không có nền",
-          "button": "Nút tương tác dạng viên thuốc có nền"
+          "button": "Nút tương tác dạng viên thuốc có nền",
+          "christmas": "Pin kẹo gậy với mũ tuyết"
         }
       },
       "wifi": {
@@ -630,10 +638,12 @@
           "desc": "Chọn giao diện trực quan của mô-đun mạng",
           "name": {
             "button": "Nút bấm",
-            "text": "Văn bản"
+            "text": "Văn bản",
+            "christmas": "Giáng sinh"
           },
           "button": "Nút tương tác có nền",
-          "text": "Biểu tượng và văn bản không có nền"
+          "text": "Biểu tượng và văn bản không có nền",
+          "christmas": "Viên lễ hội với mũ tuyết và nhựa ruồi"
         }
       },
       "bt": {
@@ -650,10 +660,12 @@
           "desc": "Chọn giao diện trực quan của mô-đun Bluetooth",
           "name": {
             "button": "Nút bấm",
-            "text": "Văn bản"
+            "text": "Văn bản",
+            "christmas": "Giáng sinh"
           },
           "button": "Nút tương tác có nền",
-          "text": "Biểu tượng và văn bản không có nền"
+          "text": "Biểu tượng và văn bản không có nền",
+          "christmas": "Viên lễ hội với mũ tuyết và nhựa ruồi"
         }
       },
       "vol": {
@@ -670,10 +682,12 @@
           "desc": "Chọn giao diện trực quan của mô-đun âm lượng",
           "name": {
             "button": "Nút bấm",
-            "text": "Văn bản"
+            "text": "Văn bản",
+            "christmas": "Giáng sinh"
           },
           "button": "Nút tương tác có nền",
-          "text": "Biểu tượng và văn bản không có nền"
+          "text": "Biểu tượng và văn bản không có nền",
+          "christmas": "Viên lễ hội với mũ tuyết và nhựa ruồi"
         }
       },
       "kb": {
@@ -686,10 +700,12 @@
           "desc": "Chọn giao diện trực quan của mô-đun bàn phím",
           "name": {
             "button": "Nút bấm",
-            "text": "Văn bản"
+            "text": "Văn bản",
+            "christmas": "Giáng sinh"
           },
           "button": "Nút tương tác có nền",
-          "text": "Biểu tượng và văn bản không có nền"
+          "text": "Biểu tượng và văn bản không có nền",
+          "christmas": "Viên lễ hội với mũ tuyết và nhựa ruồi"
         }
       },
       "media": {
@@ -724,10 +740,12 @@
           "desc": "Chọn giao diện hiển thị của mô-đun phương tiện",
           "name": {
             "classic": "Cổ điển",
-            "ambient": "Ambient"
+            "ambient": "Ambient",
+            "christmas": "Giáng sinh"
           },
           "classic": "Ảnh thu nhỏ album trên nền trơn",
-          "ambient": "Ảnh bìa album mờ phía sau các nút điều khiển"
+          "ambient": "Ảnh bìa album mờ phía sau các nút điều khiển",
+          "christmas": "Trình phát phủ tuyết với dây trang trí và tuyết rơi"
         }
       },
       "thickness": {
@@ -751,10 +769,12 @@
           "desc": "Chọn giao diện của mô-đun menu",
           "name": {
             "button": "Nút bấm",
-            "icon": "Biểu tượng"
+            "icon": "Biểu tượng",
+            "christmas": "Giáng sinh"
           },
           "button": "Nút biểu tượng tương tác có nền",
-          "icon": "Biểu tượng gọn gàng không có nền"
+          "icon": "Biểu tượng gọn gàng không có nền",
+          "christmas": "Nút quả châu treo với mũ ông già Noel"
         }
       }
     },

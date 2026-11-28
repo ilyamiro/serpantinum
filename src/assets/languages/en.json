@@ -429,10 +429,12 @@
               "numbers": "Numbers",
               "pacman": "Pacman",
               "morph": "Morph",
-              "trace": "Trace"
+              "trace": "Trace",
+              "christmas": "Christmas"
             },
             "morph": "Expressive morphing shapes",
-            "trace": "Connected nodes with traveling pulse"
+            "trace": "Connected nodes with traveling pulse",
+            "christmas": "Garland of glowing Christmas bulbs"
           },
           "name": "Workspaces"
         },
@@ -452,8 +454,10 @@
               "classic": "Classic",
               "material": "Material",
               "badge": "Dot Matrix",
-              "pill": "Pill"
-            }
+              "pill": "Pill",
+              "christmas": "Christmas"
+            },
+            "christmas": "Festive clock with holly and snowfall"
           }
         },
         "info": "Recording/timer",
@@ -580,8 +584,10 @@
           "circle": "Clean progress rings",
           "name": {
             "wave": "Wave",
-            "circle": "Circle"
-          }
+            "circle": "Circle",
+            "christmas": "Christmas"
+          },
+          "christmas": "Ornament rings with candy-cane progress"
         },
         "items": {
           "title": "Stats",
@@ -608,12 +614,14 @@
             "classic": "Classic",
             "minimal": "Minimal",
             "text": "Text",
-            "button": "Button"
+            "button": "Button",
+            "christmas": "Christmas"
           },
           "classic": "Pill with gradient wave fill",
           "minimal": "iOS/Android capsule with cap",
           "text": "Clean text and icon without background",
-          "button": "Interactive button pill with background"
+          "button": "Interactive button pill with background",
+          "christmas": "Candy-cane battery with a snow cap"
         }
       },
       "wifi": {
@@ -630,10 +638,12 @@
           "desc": "Choose the visual appearance of the network module",
           "name": {
             "button": "Button",
-            "text": "Text"
+            "text": "Text",
+            "christmas": "Christmas"
           },
           "button": "Interactive button pill with background",
-          "text": "Clean text and icon without background"
+          "text": "Clean text and icon without background",
+          "christmas": "Festive pill with a snow cap and holly"
         }
       },
       "bt": {
@@ -650,10 +660,12 @@
           "desc": "Choose the visual appearance of the bluetooth module",
           "name": {
             "button": "Button",
-            "text": "Text"
+            "text": "Text",
+            "christmas": "Christmas"
           },
           "button": "Interactive button pill with background",
-          "text": "Clean text and icon without background"
+          "text": "Clean text and icon without background",
+          "christmas": "Festive pill with a snow cap and holly"
         }
       },
       "vol": {
@@ -670,10 +682,12 @@
           "desc": "Choose the visual appearance of the volume module",
           "name": {
             "button": "Button",
-            "text": "Text"
+            "text": "Text",
+            "christmas": "Christmas"
           },
           "button": "Interactive button pill with background",
-          "text": "Clean text and icon without background"
+          "text": "Clean text and icon without background",
+          "christmas": "Festive pill with a snow cap and holly"
         }
       },
       "kb": {
@@ -686,10 +700,12 @@
           "desc": "Choose the visual appearance of the keyboard module",
           "name": {
             "button": "Button",
-            "text": "Text"
+            "text": "Text",
+            "christmas": "Christmas"
           },
           "button": "Interactive button pill with background",
-          "text": "Clean text and icon without background"
+          "text": "Clean text and icon without background",
+          "christmas": "Festive pill with a snow cap and holly"
         }
       },
       "media": {
@@ -724,10 +740,12 @@
           "desc": "Choose the visual appearance of the media module",
           "name": {
             "classic": "Classic",
-            "ambient": "Ambient"
+            "ambient": "Ambient",
+            "christmas": "Christmas"
           },
           "classic": "Album thumbnail on a plain background",
-          "ambient": "Blurred album art behind the controls"
+          "ambient": "Blurred album art behind the controls",
+          "christmas": "Snowy player with a garland and falling snow"
         }
       },
       "thickness": {
@@ -751,10 +769,12 @@
           "desc": "Choose the visual appearance of the menu module",
           "name": {
             "button": "Button",
-            "icon": "Icon"
+            "icon": "Icon",
+            "christmas": "Christmas"
           },
           "button": "Interactive icon buttons with background",
-          "icon": "Clean icons without background"
+          "icon": "Clean icons without background",
+          "christmas": "Hanging ornament buttons with a Santa hat"
         }
       }
     },

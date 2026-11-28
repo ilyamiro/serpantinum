@@ -429,10 +429,12 @@
               "numbers": "数字",
               "pacman": "吃豆人",
               "morph": "变形",
-              "trace": "轨迹"
+              "trace": "轨迹",
+              "christmas": "圣诞"
             },
             "morph": "富有表现力的变形图形",
-            "trace": "带流动脉冲的连接节点"
+            "trace": "带流动脉冲的连接节点",
+            "christmas": "闪亮圣诞彩灯花环"
           },
           "name": "工作区"
         },
@@ -452,8 +454,10 @@
               "classic": "经典",
               "material": "Material",
               "badge": "点阵",
-              "pill": "胶囊"
-            }
+              "pill": "胶囊",
+              "christmas": "圣诞"
+            },
+            "christmas": "带冬青和飘雪的节日时钟"
           }
         },
         "info": "录制/计时器",
@@ -580,8 +584,10 @@
           "circle": "简洁的进度圆环",
           "name": {
             "wave": "波浪",
-            "circle": "圆环"
-          }
+            "circle": "圆环",
+            "christmas": "圣诞"
+          },
+          "christmas": "拐杖糖进度的挂饰圆环"
         },
         "items": {
           "title": "统计",
@@ -608,12 +614,14 @@
             "classic": "经典",
             "minimal": "极简",
             "text": "纯文本",
-            "button": "按钮"
+            "button": "按钮",
+            "christmas": "圣诞"
           },
           "classic": "带渐变波浪填充的胶囊",
           "minimal": "带电极端子的 iOS/Android 胶囊",
           "text": "无背景的简洁文本和图标",
-          "button": "带背景的交互式胶囊按钮"
+          "button": "带背景的交互式胶囊按钮",
+          "christmas": "带雪帽的拐杖糖电池"
         }
       },
       "wifi": {
@@ -630,10 +638,12 @@
           "desc": "选择网络模块的视觉外观",
           "name": {
             "button": "按钮",
-            "text": "纯文本"
+            "text": "纯文本",
+            "christmas": "圣诞"
           },
           "button": "带背景的交互式按钮胶囊",
-          "text": "无背景的简洁文本和图标"
+          "text": "无背景的简洁文本和图标",
+          "christmas": "带雪帽和冬青的节日胶囊"
         }
       },
       "bt": {
@@ -650,10 +660,12 @@
           "desc": "选择蓝牙模块的视觉外观",
           "name": {
             "button": "按钮",
-            "text": "纯文本"
+            "text": "纯文本",
+            "christmas": "圣诞"
           },
           "button": "带背景的交互式按钮胶囊",
-          "text": "无背景的简洁文本和图标"
+          "text": "无背景的简洁文本和图标",
+          "christmas": "带雪帽和冬青的节日胶囊"
         }
       },
       "vol": {
@@ -670,10 +682,12 @@
           "desc": "选择音量模块的视觉外观",
           "name": {
             "button": "按钮",
-            "text": "纯文本"
+            "text": "纯文本",
+            "christmas": "圣诞"
           },
           "button": "带背景的交互式按钮胶囊",
-          "text": "无背景的简洁文本和图标"
+          "text": "无背景的简洁文本和图标",
+          "christmas": "带雪帽和冬青的节日胶囊"
         }
       },
       "kb": {
@@ -686,10 +700,12 @@
           "desc": "选择键盘模块的视觉外观",
           "name": {
             "button": "按钮",
-            "text": "纯文本"
+            "text": "纯文本",
+            "christmas": "圣诞"
           },
           "button": "带背景的交互式按钮胶囊",
-          "text": "无背景的简洁文本和图标"
+          "text": "无背景的简洁文本和图标",
+          "christmas": "带雪帽和冬青的节日胶囊"
         }
       },
       "media": {
@@ -724,10 +740,12 @@
           "desc": "选择媒体模块的视觉外观",
           "name": {
             "classic": "经典",
-            "ambient": "氛围"
+            "ambient": "氛围",
+            "christmas": "圣诞"
           },
           "classic": "纯色背景上的专辑缩略图",
-          "ambient": "控制按钮后方的模糊专辑封面"
+          "ambient": "控制按钮后方的模糊专辑封面",
+          "christmas": "带花环和飘雪的雪景播放器"
         }
       },
       "thickness": {
@@ -751,10 +769,12 @@
           "desc": "选择菜单模块的外观",
           "name": {
             "button": "按钮",
-            "icon": "图标"
+            "icon": "图标",
+            "christmas": "圣诞"
           },
           "button": "带背景的交互式图标按钮",
-          "icon": "无背景的简洁图标"
+          "icon": "无背景的简洁图标",
+          "christmas": "戴圣诞帽的悬挂挂饰按钮"
         }
       }
     },

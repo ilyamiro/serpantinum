@@ -9,6 +9,7 @@ import Quickshell.Networking
 import "../../../reusables"
 import "../../../"
 import "../../"
+import "../christmas"
 
 BarPillFaceBase {
     id: root
@@ -297,6 +298,22 @@ BarPillFaceBase {
             Behavior on opacity { NumberAnimation { duration: 400; easing.type: Easing.OutCubic } }
 
             onClicked: root.togglePanel("network", "wifi")
+
+            Loader {
+                anchors.fill: parent
+                active: root.isChristmasStyle
+                sourceComponent: FestivePillDecor {
+                    radius: wifiPill.cornerRadius
+                    u: root.s(1)
+                    compact: root.isCompact
+                    hovered: wifiPill.isHoveredOrHighlighted
+                    active: wifiPill.isActive
+                    running: root.isFaceVisible
+                    mirrored: I18n.rtl
+                    seed: 11
+                    bulbColor: Festive.blue
+                }
+            }
         }
     }
 
@@ -304,6 +321,7 @@ BarPillFaceBase {
         id: sideButtonComponent
 
         ClickButton {
+            id: wifiSide
             width: s(root.isCompact ? 28 : 30)
             height: (root.showIcon || root.showName) ? s(root.isCompact ? 28 : 30) : 0
             cornerRadius: Math.max(0, ThemeBackend.borderRadius - s(2))
@@ -315,6 +333,22 @@ BarPillFaceBase {
             accentColor: root.isActive ? (root.isCompact ? Qt.lighter(ThemeBackend.blue, 1.08) : ThemeBackend.blue) : (root.isCompact ? Qt.lighter(ThemeBackend.surface0, 1.18) : ThemeBackend.surface0)
             textColor: root.isActive ? ThemeBackend.base : (root.isCompact ? Qt.lighter(ThemeBackend.text, 1.05) : ThemeBackend.text)
             onClicked: root.togglePanel("network", "wifi")
+
+            Loader {
+                anchors.fill: parent
+                active: root.isChristmasStyle
+                sourceComponent: FestivePillDecor {
+                    radius: wifiSide.cornerRadius
+                    u: root.s(1)
+                    compact: root.isCompact
+                    hovered: wifiSide.isHoveredOrHighlighted
+                    active: root.isActive
+                    running: root.isFaceVisible
+                    mirrored: I18n.rtl
+                    seed: 11
+                    bulbColor: Festive.blue
+                }
+            }
         }
     }
 }

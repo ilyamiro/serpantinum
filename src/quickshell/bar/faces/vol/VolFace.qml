@@ -10,6 +10,7 @@ import Quickshell.Services.Pipewire
 import "../../../reusables"
 import "../../../"
 import "../../"
+import "../christmas"
 
 BarPillFaceBase {
     id: root
@@ -114,6 +115,22 @@ BarPillFaceBase {
             onClicked: root.togglePanel("volume")
             onRightClicked: if (!root.isPreview && Audio.defaultSink) Audio.toggleMute(Audio.defaultSink)
             onWheel: wheel => volWheel.feed(wheel.angleDelta.y)
+
+            Loader {
+                anchors.fill: parent
+                active: root.isChristmasStyle
+                sourceComponent: FestivePillDecor {
+                    radius: volPill.cornerRadius
+                    u: root.s(1)
+                    compact: root.isCompact
+                    hovered: volPill.isHoveredOrHighlighted
+                    active: volPill.isActive
+                    running: root.isFaceVisible
+                    mirrored: I18n.rtl
+                    seed: 37
+                    bulbColor: Festive.green
+                }
+            }
         }
     }
 
@@ -121,6 +138,7 @@ BarPillFaceBase {
         id: sideButtonComponent
 
         IconButton {
+            id: volSide
             width: s(root.isCompact ? 28 : 30)
             height: (root.showIcon || root.showPercent) ? s(root.isCompact ? 28 : 30) : 0
             cornerRadius: Math.max(0, ThemeBackend.borderRadius - s(2))
@@ -129,6 +147,22 @@ BarPillFaceBase {
             accentColor: root.isSoundActive ? (root.isCompact ? Qt.lighter(ThemeBackend.mauve, 1.08) : ThemeBackend.mauve) : (root.isCompact ? Qt.lighter(ThemeBackend.surface1, 1.12) : ThemeBackend.surface1)
             textColor: root.isSoundActive ? ThemeBackend.base : (root.isCompact ? ThemeBackend.text : ThemeBackend.subtext0)
             onClicked: root.togglePanel("volume")
+
+            Loader {
+                anchors.fill: parent
+                active: root.isChristmasStyle
+                sourceComponent: FestivePillDecor {
+                    radius: volSide.cornerRadius
+                    u: root.s(1)
+                    compact: root.isCompact
+                    hovered: volSide.isHoveredOrHighlighted
+                    active: root.isSoundActive
+                    running: root.isFaceVisible
+                    mirrored: I18n.rtl
+                    seed: 37
+                    bulbColor: Festive.green
+                }
+            }
         }
     }
 }

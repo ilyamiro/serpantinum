@@ -429,10 +429,12 @@
               "numbers": "Nombres",
               "pacman": "Pacman",
               "morph": "Morphe",
-              "trace": "Tracé"
+              "trace": "Tracé",
+              "christmas": "Noël"
             },
             "morph": "Formes expressives évolutives",
-            "trace": "Nœuds reliés avec impulsion mobile"
+            "trace": "Nœuds reliés avec impulsion mobile",
+            "christmas": "Guirlande d'ampoules de Noël lumineuses"
           },
           "name": "Espaces de travail"
         },
@@ -452,8 +454,10 @@
               "classic": "Classique",
               "material": "Material",
               "badge": "Matrice de points",
-              "pill": "Pilule"
-            }
+              "pill": "Pilule",
+              "christmas": "Noël"
+            },
+            "christmas": "Horloge festive avec houx et chute de neige"
           }
         },
         "info": "Enregistrement / minuteur",
@@ -580,8 +584,10 @@
           "circle": "Anneaux de progression épurés",
           "name": {
             "wave": "Onde",
-            "circle": "Cercle"
-          }
+            "circle": "Cercle",
+            "christmas": "Noël"
+          },
+          "christmas": "Anneaux en boules de Noël avec progression sucre d'orge"
         },
         "items": {
           "title": "Statistiques",
@@ -608,12 +614,14 @@
             "classic": "Classique",
             "minimal": "Minimal",
             "text": "Texte",
-            "button": "Bouton"
+            "button": "Bouton",
+            "christmas": "Noël"
           },
           "classic": "Pilule avec remplissage d'onde en dégradé",
           "minimal": "Capsule iOS/Android avec capuchon",
           "text": "Texte épuré et icône sans arrière-plan",
-          "button": "Bouton interactif en forme de pilule avec arrière-plan"
+          "button": "Bouton interactif en forme de pilule avec arrière-plan",
+          "christmas": "Batterie sucre d'orge avec chapeau de neige"
         }
       },
       "wifi": {
@@ -630,10 +638,12 @@
           "desc": "Choisir l'apparence visuelle du module réseau",
           "name": {
             "button": "Bouton",
-            "text": "Texte"
+            "text": "Texte",
+            "christmas": "Noël"
           },
           "button": "Pilule bouton interactive avec arrière-plan",
-          "text": "Texte épuré et icône sans arrière-plan"
+          "text": "Texte épuré et icône sans arrière-plan",
+          "christmas": "Pilule festive avec chapeau de neige et houx"
         }
       },
       "bt": {
@@ -650,10 +660,12 @@
           "desc": "Choisir l'apparence visuelle du module Bluetooth",
           "name": {
             "button": "Bouton",
-            "text": "Texte"
+            "text": "Texte",
+            "christmas": "Noël"
           },
           "button": "Pilule bouton interactive avec arrière-plan",
-          "text": "Texte épuré et icône sans arrière-plan"
+          "text": "Texte épuré et icône sans arrière-plan",
+          "christmas": "Pilule festive avec chapeau de neige et houx"
         }
       },
       "vol": {
@@ -670,10 +682,12 @@
           "desc": "Choisir l'apparence visuelle du module de volume",
           "name": {
             "button": "Bouton",
-            "text": "Texte"
+            "text": "Texte",
+            "christmas": "Noël"
           },
           "button": "Pilule bouton interactive avec arrière-plan",
-          "text": "Texte épuré et icône sans arrière-plan"
+          "text": "Texte épuré et icône sans arrière-plan",
+          "christmas": "Pilule festive avec chapeau de neige et houx"
         }
       },
       "kb": {
@@ -686,10 +700,12 @@
           "desc": "Choisir l'apparence visuelle du module clavier",
           "name": {
             "button": "Bouton",
-            "text": "Texte"
+            "text": "Texte",
+            "christmas": "Noël"
           },
           "button": "Pilule bouton interactive avec arrière-plan",
-          "text": "Texte épuré et icône sans arrière-plan"
+          "text": "Texte épuré et icône sans arrière-plan",
+          "christmas": "Pilule festive avec chapeau de neige et houx"
         }
       },
       "media": {
@@ -724,10 +740,12 @@
           "desc": "Choisir l'apparence visuelle du module média",
           "name": {
             "classic": "Classique",
-            "ambient": "Ambiant"
+            "ambient": "Ambiant",
+            "christmas": "Noël"
           },
           "classic": "Miniature de l'album sur un fond uni",
-          "ambient": "Pochette floutée derrière les commandes"
+          "ambient": "Pochette floutée derrière les commandes",
+          "christmas": "Lecteur enneigé avec guirlande et neige qui tombe"
         }
       },
       "thickness": {
@@ -751,10 +769,12 @@
           "desc": "Choisissez l'apparence du module de menu",
           "name": {
             "button": "Bouton",
-            "icon": "Icône"
+            "icon": "Icône",
+            "christmas": "Noël"
           },
           "button": "Boutons d'icône interactifs avec arrière-plan",
-          "icon": "Icônes épurées sans arrière-plan"
+          "icon": "Icônes épurées sans arrière-plan",
+          "christmas": "Boutons boules de Noël avec un bonnet de Père Noël"
         }
       }
     },

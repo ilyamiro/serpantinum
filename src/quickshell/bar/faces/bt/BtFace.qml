@@ -9,6 +9,7 @@ import Quickshell.Bluetooth
 import "../../../reusables"
 import "../../../"
 import "../../"
+import "../christmas"
 
 BarPillFaceBase {
     id: root
@@ -204,6 +205,22 @@ BarPillFaceBase {
             Behavior on opacity { NumberAnimation { duration: 400; easing.type: Easing.OutCubic } }
 
             onClicked: root.togglePanel("network", "bt")
+
+            Loader {
+                anchors.fill: parent
+                active: root.isChristmasStyle
+                sourceComponent: FestivePillDecor {
+                    radius: btPill.cornerRadius
+                    u: root.s(1)
+                    compact: root.isCompact
+                    hovered: btPill.isHoveredOrHighlighted
+                    active: btPill.isActive
+                    running: root.isFaceVisible
+                    mirrored: I18n.rtl
+                    seed: 23
+                    bulbColor: Festive.gold
+                }
+            }
         }
     }
 
@@ -211,6 +228,7 @@ BarPillFaceBase {
         id: sideButtonComponent
 
         ClickButton {
+            id: btSide
             width: s(root.isCompact ? 28 : 30)
             height: (root.showIcon || root.showName) ? s(root.isCompact ? 28 : 30) : 0
             cornerRadius: Math.max(0, ThemeBackend.borderRadius - s(2))
@@ -222,6 +240,22 @@ BarPillFaceBase {
             accentColor: root.isBtOn ? (root.isCompact ? Qt.lighter(ThemeBackend.mauve, 1.08) : ThemeBackend.mauve) : (root.isCompact ? Qt.lighter(ThemeBackend.surface0, 1.18) : ThemeBackend.surface0)
             textColor: root.isBtOn ? ThemeBackend.base : (root.isCompact ? Qt.lighter(ThemeBackend.text, 1.05) : ThemeBackend.text)
             onClicked: root.togglePanel("network", "bt")
+
+            Loader {
+                anchors.fill: parent
+                active: root.isChristmasStyle
+                sourceComponent: FestivePillDecor {
+                    radius: btSide.cornerRadius
+                    u: root.s(1)
+                    compact: root.isCompact
+                    hovered: btSide.isHoveredOrHighlighted
+                    active: root.isBtOn
+                    running: root.isFaceVisible
+                    mirrored: I18n.rtl
+                    seed: 23
+                    bulbColor: Festive.gold
+                }
+            }
         }
     }
 }

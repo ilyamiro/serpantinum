@@ -11,6 +11,7 @@ import Quickshell.Services.Mpris
 import "../../../reusables"
 import "../../../"
 import "../../"
+import "../christmas"
 
 BarFaceBase {
     id: root
@@ -25,6 +26,17 @@ BarFaceBase {
     readonly property string mediaStyle: String(readSetting("mediaStyle", "", "classic"))
     readonly property bool isAmbient: mediaStyle === "ambient"
     readonly property bool showArtBackground: isAmbient
+    readonly property bool isChristmas: mediaStyle === "christmas"
+    readonly property bool hatOnThumb: isChristmas && showIcon
+    readonly property bool hatOnPlay: isChristmas && !showIcon && showControls
+    readonly property real christmasUnit: s(isCompact ? 0.7 : 0.8)
+    readonly property bool christmasRunning: isChristmas && isFaceVisible && root.visible && moduleActive && (!barWindow || (barWindow.visible && barWindow.isStartupReady))
+    readonly property var progressPlayer: isVertical ? targetPlayer : player
+    readonly property real playProgress: {
+        if (isPreview) return 0.42;
+        if (!progressPlayer || !(progressPlayer.length > 0)) return 0;
+        return Math.max(0, Math.min(1, MprisController.livePosition / progressPlayer.length));
+    }
 
     property var player: MprisController.activePlayer
     readonly property bool hasArt: !isPreview && isMediaActive && !!MprisController.artUrl
@@ -171,8 +183,33 @@ BarFaceBase {
     }
 
     Loader {
+        active: root.isChristmas
+        anchors.fill: parent
+        sourceComponent: Component {
+            MediaChristmasDecor {
+                u: root.christmasUnit
+                running: root.christmasRunning
+                snowVisible: root.isMediaActive
+                snowMoving: root.isPlaying
+                showProgress: root.isMediaActive
+                progress: root.playProgress
+                sideInset: root.s(8)
+            }
+        }
+    }
+
+    Loader {
         anchors.fill: parent
         sourceComponent: root.isVertical ? verticalBody : horizontalBody
+    }
+
+    component ChristmasHat: SantaHat {
+        u: root.christmasUnit * 0.75
+        swaying: root.christmasRunning
+        baseRotation: 14
+        x: -root.s(3)
+        y: -height + root.s(root.isCompact ? 5 : 6)
+        z: 5
     }
 
     Component {
@@ -218,7 +255,7 @@ BarFaceBase {
                                 height: root.s(root.isCompact ? 26 : 28)
                                 radius: root.s(root.isCompact ? 9 : 10)
                                 color: mediaThumbGlass.active ? "transparent" : (root.isCompact ? Qt.lighter(ThemeBackend.surface1, 1.1) : ThemeBackend.surface1)
-                                clip: !mediaThumbGlass.active
+                                clip: !mediaThumbGlass.active && !root.isChristmas
                                 anchors.verticalCenter: parent.verticalCenter
 
                                 GlassFill {
@@ -273,6 +310,12 @@ BarFaceBase {
                                     color: ThemeBackend.surface0
                                     opacity: 0.15
                                     visible: root.hasArt && mediaArtImg.status === Image.Ready
+                                }
+
+                                Loader {
+                                    z: 5
+                                    active: root.hatOnThumb
+                                    sourceComponent: ChristmasHat {}
                                 }
                             }
 
@@ -341,6 +384,12 @@ BarFaceBase {
                             textColor: isHoveredOrHighlighted ? ThemeBackend.green : (root.isCompact ? Qt.lighter(ThemeBackend.text, 1.1) : ThemeBackend.text)
                             anchors.verticalCenter: parent.verticalCenter
                             onClicked: if (player && player.canTogglePlaying) player.togglePlaying()
+
+                            Loader {
+                                z: 5
+                                active: root.hatOnPlay
+                                sourceComponent: ChristmasHat {}
+                            }
                         }
 
                         IconButton {
@@ -398,7 +447,7 @@ BarFaceBase {
                     height: root.s(root.isCompact ? 26 : 28)
                     radius: root.s(root.isCompact ? 7 : 8)
                     color: sideThumbGlass.active ? "transparent" : (root.isCompact ? Qt.lighter(ThemeBackend.surface1, 1.1) : ThemeBackend.surface1)
-                    clip: !sideThumbGlass.active
+                    clip: !sideThumbGlass.active && !root.isChristmas
 
                     GlassFill {
                         id: sideThumbGlass
@@ -459,6 +508,12 @@ BarFaceBase {
                         cursorShape: Qt.PointingHandCursor
                         onClicked: root.togglePanel("music")
                     }
+
+                    Loader {
+                        z: 5
+                        active: root.hatOnThumb
+                        sourceComponent: ChristmasHat {}
+                    }
                 }
 
                 Column {
@@ -490,6 +545,12 @@ BarFaceBase {
                         textColor: isHoveredOrHighlighted ? ThemeBackend.green : (root.isCompact ? Qt.lighter(ThemeBackend.text, 1.1) : ThemeBackend.text)
                         anchors.horizontalCenter: parent.horizontalCenter
                         onClicked: if (targetPlayer && targetPlayer.canTogglePlaying) targetPlayer.togglePlaying()
+
+                        Loader {
+                            z: 5
+                            active: root.hatOnPlay
+                            sourceComponent: ChristmasHat {}
+                        }
                     }
 
                     IconButton {

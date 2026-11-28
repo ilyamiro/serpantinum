@@ -429,10 +429,12 @@
               "numbers": "Nummers",
               "pacman": "Pacman",
               "morph": "Morph",
-              "trace": "Spoor"
+              "trace": "Spoor",
+              "christmas": "Kerst"
             },
             "morph": "Expressieve veranderende vormen",
-            "trace": "Verbonden knooppunten met lopende puls"
+            "trace": "Verbonden knooppunten met lopende puls",
+            "christmas": "Slinger van gloeiende kerstlampjes"
           },
           "name": "Werkbladen"
         },
@@ -452,8 +454,10 @@
               "classic": "Klassiek",
               "material": "Material",
               "badge": "Puntmatrix",
-              "pill": "Pil"
-            }
+              "pill": "Pil",
+              "christmas": "Kerst"
+            },
+            "christmas": "Feestelijke klok met hulst en sneeuwval"
           }
         },
         "info": "Opname/timer",
@@ -580,8 +584,10 @@
           "circle": "Strakke voortgangsringen",
           "name": {
             "wave": "Golf",
-            "circle": "Cirkel"
-          }
+            "circle": "Cirkel",
+            "christmas": "Kerst"
+          },
+          "christmas": "Kerstbalringen met zuurstokvoortgang"
         },
         "items": {
           "title": "Statistieken",
@@ -608,12 +614,14 @@
             "classic": "Klassiek",
             "minimal": "Minimaal",
             "text": "Tekst",
-            "button": "Knop"
+            "button": "Knop",
+            "christmas": "Kerst"
           },
           "classic": "Capsule met verloopgolfvulling",
           "minimal": "iOS/Android-capsule met dopje",
           "text": "Strakke tekst en pictogram zonder achtergrond",
-          "button": "Interactieve knop in pilvorm met achtergrond"
+          "button": "Interactieve knop in pilvorm met achtergrond",
+          "christmas": "Zuurstokbatterij met sneeuwkap"
         }
       },
       "wifi": {
@@ -630,10 +638,12 @@
           "desc": "Kies de visuele weergave van de netwerkmodule",
           "name": {
             "button": "Knop",
-            "text": "Tekst"
+            "text": "Tekst",
+            "christmas": "Kerst"
           },
           "button": "Interactieve capsuleknop met achtergrond",
-          "text": "Strakke tekst en pictogram zonder achtergrond"
+          "text": "Strakke tekst en pictogram zonder achtergrond",
+          "christmas": "Feestelijke pil met sneeuwkap en hulst"
         }
       },
       "bt": {
@@ -650,10 +660,12 @@
           "desc": "Kies de visuele weergave van de bluetooth-module",
           "name": {
             "button": "Knop",
-            "text": "Tekst"
+            "text": "Tekst",
+            "christmas": "Kerst"
           },
           "button": "Interactieve capsuleknop met achtergrond",
-          "text": "Strakke tekst en pictogram zonder achtergrond"
+          "text": "Strakke tekst en pictogram zonder achtergrond",
+          "christmas": "Feestelijke pil met sneeuwkap en hulst"
         }
       },
       "vol": {
@@ -670,10 +682,12 @@
           "desc": "Kies de visuele weergave van de volumemodule",
           "name": {
             "button": "Knop",
-            "text": "Tekst"
+            "text": "Tekst",
+            "christmas": "Kerst"
           },
           "button": "Interactieve capsuleknop met achtergrond",
-          "text": "Strakke tekst en pictogram zonder achtergrond"
+          "text": "Strakke tekst en pictogram zonder achtergrond",
+          "christmas": "Feestelijke pil met sneeuwkap en hulst"
         }
       },
       "kb": {
@@ -686,10 +700,12 @@
           "desc": "Kies de visuele weergave van de toetsenbordmodule",
           "name": {
             "button": "Knop",
-            "text": "Tekst"
+            "text": "Tekst",
+            "christmas": "Kerst"
           },
           "button": "Interactieve capsuleknop met achtergrond",
-          "text": "Strakke tekst en pictogram zonder achtergrond"
+          "text": "Strakke tekst en pictogram zonder achtergrond",
+          "christmas": "Feestelijke pil met sneeuwkap en hulst"
         }
       },
       "media": {
@@ -724,10 +740,12 @@
           "desc": "Kies de visuele weergave van de mediamodule",
           "name": {
             "classic": "Klassiek",
-            "ambient": "Ambient"
+            "ambient": "Ambient",
+            "christmas": "Kerst"
           },
           "classic": "Albumminiatuur op een effen achtergrond",
-          "ambient": "Vervaagde albumhoes achter de knoppen"
+          "ambient": "Vervaagde albumhoes achter de knoppen",
+          "christmas": "Besneeuwde speler met slinger en vallende sneeuw"
         }
       },
       "thickness": {
@@ -751,10 +769,12 @@
           "desc": "Kies het uiterlijk van de menumodule",
           "name": {
             "button": "Knop",
-            "icon": "Pictogram"
+            "icon": "Pictogram",
+            "christmas": "Kerst"
           },
           "button": "Interactieve pictogramknoppen met achtergrond",
-          "icon": "Strakke pictogrammen zonder achtergrond"
+          "icon": "Strakke pictogrammen zonder achtergrond",
+          "christmas": "Hangende kerstbalknoppen met een kerstmuts"
         }
       }
     },

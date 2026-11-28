@@ -429,10 +429,12 @@
               "numbers": "Brojevi",
               "pacman": "Pac-Man",
               "morph": "Morf",
-              "trace": "Trag"
+              "trace": "Trag",
+              "christmas": "Božić"
             },
             "morph": "Izražajni oblici koji se mijenjaju",
-            "trace": "Povezani čvorovi s putujućim impulsom"
+            "trace": "Povezani čvorovi s putujućim impulsom",
+            "christmas": "Girlanda svjetlećih božićnih žaruljica"
           },
           "name": "Radni prostori"
         },
@@ -452,8 +454,10 @@
               "classic": "Klasično",
               "material": "Material",
               "badge": "Točkasta matrica",
-              "pill": "Kapsula"
-            }
+              "pill": "Kapsula",
+              "christmas": "Božić"
+            },
+            "christmas": "Blagdanski sat s božikovinom i snijegom"
           }
         },
         "info": "Snimanje/mjerač vremena",
@@ -580,8 +584,10 @@
           "circle": "Čisti prstenovi napretka",
           "name": {
             "wave": "Val",
-            "circle": "Krug"
-          }
+            "circle": "Krug",
+            "christmas": "Božić"
+          },
+          "christmas": "Prstenovi kuglice s napretkom poput slatkog štapića"
         },
         "items": {
           "title": "Statistika",
@@ -608,12 +614,14 @@
             "classic": "Klasično",
             "minimal": "Minimalno",
             "text": "Tekst",
-            "button": "Gumb"
+            "button": "Gumb",
+            "christmas": "Božić"
           },
           "classic": "Oblačić s valnim gradijentnim ispunom",
           "minimal": "Kapsula u stilu iOS-a/Androida s rubom",
           "text": "Jednostavan tekst i ikona bez pozadine",
-          "button": "Interaktivni gumb u obliku oblačića s pozadinom"
+          "button": "Interaktivni gumb u obliku oblačića s pozadinom",
+          "christmas": "Baterija poput slatkog štapića sa snježnom kapom"
         }
       },
       "wifi": {
@@ -630,10 +638,12 @@
           "desc": "Odaberite vizualni izgled modula mreže",
           "name": {
             "button": "Gumb",
-            "text": "Tekst"
+            "text": "Tekst",
+            "christmas": "Božić"
           },
           "button": "Interaktivni gumb u obliku oblačića s pozadinom",
-          "text": "Jednostavan tekst i ikona bez pozadine"
+          "text": "Jednostavan tekst i ikona bez pozadine",
+          "christmas": "Blagdanska kapsula sa snježnom kapom i božikovinom"
         }
       },
       "bt": {
@@ -650,10 +660,12 @@
           "desc": "Odaberite vizualni izgled Bluetooth modula",
           "name": {
             "button": "Gumb",
-            "text": "Tekst"
+            "text": "Tekst",
+            "christmas": "Božić"
           },
           "button": "Interaktivni gumb u obliku oblačića s pozadinom",
-          "text": "Jednostavan tekst i ikona bez pozadine"
+          "text": "Jednostavan tekst i ikona bez pozadine",
+          "christmas": "Blagdanska kapsula sa snježnom kapom i božikovinom"
         }
       },
       "vol": {
@@ -670,10 +682,12 @@
           "desc": "Odaberite vizualni izgled modula glasnoće",
           "name": {
             "button": "Gumb",
-            "text": "Tekst"
+            "text": "Tekst",
+            "christmas": "Božić"
           },
           "button": "Interaktivni gumb u obliku oblačića s pozadinom",
-          "text": "Jednostavan tekst i ikona bez pozadine"
+          "text": "Jednostavan tekst i ikona bez pozadine",
+          "christmas": "Blagdanska kapsula sa snježnom kapom i božikovinom"
         }
       },
       "kb": {
@@ -686,10 +700,12 @@
           "desc": "Odaberite vizualni izgled modula tipkovnice",
           "name": {
             "button": "Gumb",
-            "text": "Tekst"
+            "text": "Tekst",
+            "christmas": "Božić"
           },
           "button": "Interaktivni gumb u obliku oblačića s pozadinom",
-          "text": "Jednostavan tekst i ikona bez pozadine"
+          "text": "Jednostavan tekst i ikona bez pozadine",
+          "christmas": "Blagdanska kapsula sa snježnom kapom i božikovinom"
         }
       },
       "media": {
@@ -724,10 +740,12 @@
           "desc": "Odaberite vizualni izgled medijskog modula",
           "name": {
             "classic": "Klasično",
-            "ambient": "Ambijentalno"
+            "ambient": "Ambijentalno",
+            "christmas": "Božić"
           },
           "classic": "Minijatura albuma na običnoj pozadini",
-          "ambient": "Zamućeni omot albuma iza kontrola"
+          "ambient": "Zamućeni omot albuma iza kontrola",
+          "christmas": "Snježni player s girlandom i padajućim snijegom"
         }
       },
       "thickness": {
@@ -751,10 +769,12 @@
           "desc": "Odaberite vizualni izgled modula izbornika",
           "name": {
             "button": "Gumb",
-            "icon": "Ikona"
+            "icon": "Ikona",
+            "christmas": "Božić"
           },
           "button": "Interaktivni gumbi s ikonama i pozadinom",
-          "icon": "Jednostavne ikone bez pozadine"
+          "icon": "Jednostavne ikone bez pozadine",
+          "christmas": "Gumbi kuglice s kapom Djeda Božićnjaka"
         }
       }
     },

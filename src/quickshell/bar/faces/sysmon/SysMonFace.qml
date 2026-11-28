@@ -14,7 +14,9 @@ BarFaceBase {
     id: root
 
     property string circleStyle: String(readSetting("sysmonStyle", "sysmon.style", "wave"))
+    readonly property bool isChristmas: circleStyle === "christmas"
     readonly property bool useSineWave: circleStyle !== "circle"
+    readonly property bool christmasRunning: isChristmas && isSysVisible && root.visible && (!barWindow || (barWindow.visible && barWindow.isStartupReady))
 
     property var activeStats: {
         if (widget && widget !== root && widget.sysmonStats !== undefined) return widget.sysmonStats;
@@ -85,6 +87,7 @@ BarFaceBase {
         property color accentColor: root.basePrimary
         property bool showText: textVal !== ""
         property bool useSineWave: root.useSineWave
+        property int sparkleIndex: 0
         property bool initAnimTrigger: (!barWindow || root.isPreview)
 
         property real animValue: initAnimTrigger ? value : 0
@@ -114,8 +117,23 @@ BarFaceBase {
         }
         Behavior on opacity { NumberAnimation { duration: 400; easing.type: Easing.OutCubic } }
 
+        Loader {
+            active: root.isChristmas
+            anchors.fill: parent
+            sourceComponent: Component {
+                SysMonBauble {
+                    value: circleRoot.fillRatio
+                    u: root.s(root.isCompact ? 0.8 : 1)
+                    running: root.christmasRunning
+                    sparkleOffset: (circleRoot.sparkleIndex * 1300) % 3900
+                    sparkleDelay: 3800
+                }
+            }
+        }
+
         ShaderEffect {
             id: circleGauge
+            visible: !root.isChristmas
             anchors.fill: parent
 
             property vector2d itemSize: Qt.vector2d(width, height)
@@ -156,6 +174,7 @@ BarFaceBase {
 
             SysMonCircle {
                 readonly property string statType: modelData
+                sparkleIndex: index
                 value: {
                     if (statType === "cpu") return isNaN(SysData.cpu) ? 0 : SysData.cpu / 100.0;
                     if (statType === "ram") return isNaN(SysData.ramPercent) ? 0 : SysData.ramPercent / 100.0;

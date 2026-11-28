@@ -10,6 +10,7 @@ import Quickshell.Services.UPower
 import "../../../reusables"
 import "../../../"
 import "../../"
+import "../christmas"
 
 BarPillFaceBase {
     id: root
@@ -101,6 +102,12 @@ BarPillFaceBase {
         if (batCap <= 25) return ThemeBackend.peach;
         return ThemeBackend.subtext0;
     }
+
+    readonly property bool batLow: !isDesktop && !isCharging && batCap <= 15
+    readonly property bool batWarn: !isDesktop && !isCharging && batCap > 15 && batCap <= 25
+    readonly property color candyA: batLow ? Festive.red : (isCharging ? Festive.green : (batWarn ? Festive.gold : Festive.red))
+    readonly property color candyB: batLow ? Qt.darker(Festive.red, 2.1) : Festive.cream
+    readonly property color festiveBulb: batLow ? Festive.red : (isCharging ? Festive.green : (batWarn ? Festive.gold : Festive.red))
 
     readonly property var batPill: pillLoader.item ? pillLoader.item.pill : null
     readonly property bool lockLook: activeTarget ? activeTarget.lockLook === true : false
@@ -257,10 +264,25 @@ BarPillFaceBase {
                 }
                 Behavior on opacity { NumberAnimation { duration: 400; easing.type: Easing.OutCubic } }
 
+                Loader {
+                    anchors.fill: parent
+                    active: root.isChristmasStyle
+                    sourceComponent: FestivePillCandy {
+                        visible: !root.isDesktop && batPill.fillRatio > 0.001
+                        radius: batPill.radius
+                        u: root.s(1)
+                        fillRatio: batPill.fillRatio
+                        marching: root.isActivelyCharging && batPill.fillRatio < 0.995 && root.isFaceVisible
+                        colorA: root.candyA
+                        colorB: root.candyB
+                        opacity: batPillGlass.active ? 0.0 : 1.0
+                    }
+                }
+
                 FluidWave {
                     id: pillWave
                     anchors.fill: parent
-                    visible: !root.isDesktop && batPill.fillRatio > 0.001
+                    visible: !root.isChristmasStyle && !root.isDesktop && batPill.fillRatio > 0.001
                     radius: batPill.radius
                     fillLevel: batPill.fillRatio
                     waveAmp: (batPill.fillRatio < 0.99 && batPill.waveAmp > 0) ? Math.min(batPill.waveAmp, Math.min(width * batPill.fillRatio, width * (1.0 - batPill.fillRatio))) : 0
@@ -269,6 +291,15 @@ BarPillFaceBase {
                     color1: (root.batStyle === "minimal") ? root.calmBatFillColor : Qt.lighter(batPill.accentColor, 1.20)
                     color2: (root.batStyle === "minimal") ? root.calmBatFillColor : batPill.accentColor
                     opacity: batPillGlass.active ? 0.0 : 1.0
+                }
+
+                Rectangle {
+                    visible: root.isChristmasStyle && !root.isDesktop && contentRow.width > 0 && batPill.fillRatio > 0.02 && !batPillGlass.active
+                    anchors.centerIn: contentRow
+                    width: contentRow.width + s(7)
+                    height: contentRow.height + s(3)
+                    radius: height / 2
+                    color: Qt.rgba(ThemeBackend.base.r, ThemeBackend.base.g, ThemeBackend.base.b, 0.84)
                 }
 
                 Row {
@@ -305,7 +336,7 @@ BarPillFaceBase {
                     anchors.bottom: parent.bottom
                     width: Math.min(parent.width, Math.max(0, batPill.fillWidth))
                     clip: true
-                    visible: !root.isDesktop && batPill.fillRatio > 0
+                    visible: !root.isChristmasStyle && !root.isDesktop && batPill.fillRatio > 0
 
                     Row {
                         x: contentRow.x
@@ -340,6 +371,27 @@ BarPillFaceBase {
                     enabled: !root.isPreview
                     cursorShape: Qt.PointingHandCursor
                     onClicked: root.togglePanel("system")
+                }
+
+                Loader {
+                    anchors.fill: parent
+                    z: 5
+                    active: root.isChristmasStyle
+                    sourceComponent: FestivePillDecor {
+                        radius: batPill.radius
+                        u: root.s(1)
+                        compact: root.isCompact
+                        hovered: batMouseArea.containsMouse
+                        active: false
+                        ringAlways: root.batLow
+                        running: root.isFaceVisible
+                        mirrored: I18n.rtl
+                        seed: 53
+                        bulbColor: root.festiveBulb
+                        bulbPeriod: root.batLow ? 260 : 1300
+                        showHolly: false
+                        showSparkle: !root.isVertical
+                    }
                 }
             }
 
@@ -446,10 +498,26 @@ BarPillFaceBase {
                 }
                 Behavior on opacity { NumberAnimation { duration: 400; easing.type: Easing.OutCubic } }
 
+                Loader {
+                    anchors.fill: parent
+                    active: root.isChristmasStyle
+                    sourceComponent: FestivePillCandy {
+                        visible: !root.isDesktop && batBtn.fillRatio > 0.001
+                        vertical: true
+                        radius: batBtn.radius
+                        u: root.s(1)
+                        fillRatio: batBtn.fillRatio
+                        marching: root.isActivelyCharging && batBtn.fillRatio < 0.995 && root.isFaceVisible
+                        colorA: root.candyA
+                        colorB: root.candyB
+                        opacity: batBtnGlass.active ? 0.0 : 1.0
+                    }
+                }
+
                 FluidWave {
                     id: sideBatWave
                     anchors.fill: parent
-                    visible: !root.isDesktop && batBtn.fillRatio > 0.001
+                    visible: !root.isChristmasStyle && !root.isDesktop && batBtn.fillRatio > 0.001
                     radius: batBtn.radius
                     fillLevel: batBtn.fillRatio
                     waveAmp: (batBtn.fillRatio < 0.99 && batBtn.waveAmp > 0) ? Math.min(batBtn.waveAmp, Math.min(height * batBtn.fillRatio, height * (1.0 - batBtn.fillRatio))) : 0
@@ -458,6 +526,15 @@ BarPillFaceBase {
                     color1: (root.batStyle === "minimal") ? root.calmBatFillColor : Qt.lighter(batBtn.accentColor, 1.20)
                     color2: (root.batStyle === "minimal") ? root.calmBatFillColor : batBtn.accentColor
                     opacity: batBtnGlass.active ? 0.0 : 1.0
+                }
+
+                Rectangle {
+                    visible: root.isChristmasStyle && !root.isDesktop && root.effectiveShowIcon && batBtn.fillRatio > 0.02 && !batBtnGlass.active
+                    anchors.centerIn: parent
+                    width: sideBatIconText.implicitWidth + s(6)
+                    height: sideBatIconText.implicitHeight + s(3)
+                    radius: Math.min(width, height) / 2
+                    color: Qt.rgba(ThemeBackend.base.r, ThemeBackend.base.g, ThemeBackend.base.b, 0.84)
                 }
 
                 Item {
@@ -484,7 +561,7 @@ BarPillFaceBase {
                     anchors.bottom: parent.bottom
                     height: Math.min(parent.height, Math.max(0, parent.height - batBtn.fillY))
                     clip: true
-                    visible: !root.isDesktop && root.effectiveShowIcon && batBtn.fillRatio > 0
+                    visible: !root.isChristmasStyle && !root.isDesktop && root.effectiveShowIcon && batBtn.fillRatio > 0
 
                     Text {
                         x: sideContentBox.x
@@ -503,6 +580,27 @@ BarPillFaceBase {
                     enabled: !root.isPreview
                     cursorShape: Qt.PointingHandCursor
                     onClicked: root.togglePanel("system")
+                }
+
+                Loader {
+                    anchors.fill: parent
+                    z: 5
+                    active: root.isChristmasStyle
+                    sourceComponent: FestivePillDecor {
+                        radius: batBtn.radius
+                        u: root.s(1)
+                        compact: root.isCompact
+                        hovered: sideBatMouseArea.containsMouse
+                        active: false
+                        ringAlways: root.batLow
+                        running: root.isFaceVisible
+                        mirrored: I18n.rtl
+                        seed: 53
+                        bulbColor: root.festiveBulb
+                        bulbPeriod: root.batLow ? 260 : 1300
+                        showHolly: false
+                        showSparkle: !root.isVertical
+                    }
                 }
             }
         }

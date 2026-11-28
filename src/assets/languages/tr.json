@@ -429,10 +429,12 @@
               "numbers": "Sayılar",
               "pacman": "Pacman",
               "morph": "Morf",
-              "trace": "İz"
+              "trace": "İz",
+              "christmas": "Noel"
             },
             "morph": "Dönüşen ifadeli şekiller",
-            "trace": "Hareketli nabızlı bağlı düğümler"
+            "trace": "Hareketli nabızlı bağlı düğümler",
+            "christmas": "Parlayan Noel ampullerinden çelenk"
           },
           "name": "Çalışma alanları"
         },
@@ -452,8 +454,10 @@
               "classic": "Klasik",
               "material": "Material",
               "badge": "Nokta Matrisi",
-              "pill": "Hap"
-            }
+              "pill": "Hap",
+              "christmas": "Noel"
+            },
+            "christmas": "Çobanpüskülü ve kar yağışlı şenlikli saat"
           }
         },
         "info": "Kayıt/zamanlayıcı",
@@ -580,8 +584,10 @@
           "circle": "Sade ilerleme halkaları",
           "name": {
             "wave": "Dalga",
-            "circle": "Daire"
-          }
+            "circle": "Daire",
+            "christmas": "Noel"
+          },
+          "christmas": "Baston şeker ilerlemeli süs topu halkaları"
         },
         "items": {
           "title": "İstatistikler",
@@ -608,12 +614,14 @@
             "classic": "Klasik",
             "minimal": "Minimal",
             "text": "Metin",
-            "button": "Düğme"
+            "button": "Düğme",
+            "christmas": "Noel"
           },
           "classic": "Degrade dalga dolgulu hap",
           "minimal": "Kapaklı iOS/Android kapsülü",
           "text": "Arka plan olmadan sade metin ve simge",
-          "button": "Arka planlı etkileşimli hap biçiminde düğme"
+          "button": "Arka planlı etkileşimli hap biçiminde düğme",
+          "christmas": "Kar örtülü baston şeker pil"
         }
       },
       "wifi": {
@@ -630,10 +638,12 @@
           "desc": "Ağ modülünün görsel görünümünü seçin",
           "name": {
             "button": "Düğme",
-            "text": "Metin"
+            "text": "Metin",
+            "christmas": "Noel"
           },
           "button": "Arka planlı etkileşimli düğme hapı",
-          "text": "Arka plan olmadan sade metin ve simge"
+          "text": "Arka plan olmadan sade metin ve simge",
+          "christmas": "Kar örtülü ve çobanpüskülü şenlikli hap"
         }
       },
       "bt": {
@@ -650,10 +660,12 @@
           "desc": "Bluetooth modülünün görsel görünümünü seçin",
           "name": {
             "button": "Düğme",
-            "text": "Metin"
+            "text": "Metin",
+            "christmas": "Noel"
           },
           "button": "Arka planlı etkileşimli düğme hapı",
-          "text": "Arka plan olmadan sade metin ve simge"
+          "text": "Arka plan olmadan sade metin ve simge",
+          "christmas": "Kar örtülü ve çobanpüskülü şenlikli hap"
         }
       },
       "vol": {
@@ -670,10 +682,12 @@
           "desc": "Ses modülünün görsel görünümünü seçin",
           "name": {
             "button": "Düğme",
-            "text": "Metin"
+            "text": "Metin",
+            "christmas": "Noel"
           },
           "button": "Arka planlı etkileşimli düğme hapı",
-          "text": "Arka plan olmadan sade metin ve simge"
+          "text": "Arka plan olmadan sade metin ve simge",
+          "christmas": "Kar örtülü ve çobanpüskülü şenlikli hap"
         }
       },
       "kb": {
@@ -686,10 +700,12 @@
           "desc": "Klavye modülünün görsel görünümünü seçin",
           "name": {
             "button": "Düğme",
-            "text": "Metin"
+            "text": "Metin",
+            "christmas": "Noel"
           },
           "button": "Arka planlı etkileşimli düğme hapı",
-          "text": "Arka plan olmadan sade metin ve simge"
+          "text": "Arka plan olmadan sade metin ve simge",
+          "christmas": "Kar örtülü ve çobanpüskülü şenlikli hap"
         }
       },
       "media": {
@@ -724,10 +740,12 @@
           "desc": "Medya modülünün görsel görünümünü seçin",
           "name": {
             "classic": "Klasik",
-            "ambient": "Ambiyans"
+            "ambient": "Ambiyans",
+            "christmas": "Noel"
           },
           "classic": "Sade arka planda albüm küçük resmi",
-          "ambient": "Denetimlerin ardında bulanık albüm kapağı"
+          "ambient": "Denetimlerin ardında bulanık albüm kapağı",
+          "christmas": "Çelenkli ve kar yağışlı karlı oynatıcı"
         }
       },
       "thickness": {
@@ -751,10 +769,12 @@
           "desc": "Menü modülünün görünümünü seçin",
           "name": {
             "button": "Düğme",
-            "icon": "Simge"
+            "icon": "Simge",
+            "christmas": "Noel"
           },
           "button": "Arka planlı etkileşimli simge düğmeleri",
-          "icon": "Arka plansız sade simgeler"
+          "icon": "Arka plansız sade simgeler",
+          "christmas": "Noel Baba şapkalı süs topu düğmeleri"
         }
       }
     },

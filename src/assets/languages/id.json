@@ -429,10 +429,12 @@
               "numbers": "Angka",
               "pacman": "Pacman",
               "morph": "Morf",
-              "trace": "Jejak"
+              "trace": "Jejak",
+              "christmas": "Natal"
             },
             "morph": "Bentuk ekspresif yang berubah",
-            "trace": "Simpul terhubung dengan pulsa bergerak"
+            "trace": "Simpul terhubung dengan pulsa bergerak",
+            "christmas": "Untaian lampu Natal yang menyala"
           },
           "name": "Ruang kerja"
         },
@@ -452,8 +454,10 @@
               "classic": "Klasik",
               "material": "Material",
               "badge": "Dot Matrix",
-              "pill": "Pil"
-            }
+              "pill": "Pil",
+              "christmas": "Natal"
+            },
+            "christmas": "Jam meriah dengan holly dan hujan salju"
           }
         },
         "info": "Perekaman/timer",
@@ -580,8 +584,10 @@
           "circle": "Cincin progres sederhana",
           "name": {
             "wave": "Gelombang",
-            "circle": "Lingkaran"
-          }
+            "circle": "Lingkaran",
+            "christmas": "Natal"
+          },
+          "christmas": "Cincin hiasan dengan progres permen tongkat"
         },
         "items": {
           "title": "Statistik",
@@ -608,12 +614,14 @@
             "classic": "Klasik",
             "minimal": "Minimalis",
             "text": "Teks",
-            "button": "Tombol"
+            "button": "Tombol",
+            "christmas": "Natal"
           },
           "classic": "Kapsul dengan isian gelombang gradien",
           "minimal": "Kapsul gaya iOS/Android dengan tutup",
           "text": "Teks dan ikon bersih tanpa latar belakang",
-          "button": "Tombol interaktif berbentuk pil dengan latar belakang"
+          "button": "Tombol interaktif berbentuk pil dengan latar belakang",
+          "christmas": "Baterai permen tongkat dengan tudung salju"
         }
       },
       "wifi": {
@@ -630,10 +638,12 @@
           "desc": "Pilih tampilan visual untuk modul jaringan",
           "name": {
             "button": "Tombol",
-            "text": "Teks"
+            "text": "Teks",
+            "christmas": "Natal"
           },
           "button": "Tombol kapsul interaktif dengan latar belakang",
-          "text": "Teks dan ikon bersih tanpa latar belakang"
+          "text": "Teks dan ikon bersih tanpa latar belakang",
+          "christmas": "Pil meriah dengan tudung salju dan holly"
         }
       },
       "bt": {
@@ -650,10 +660,12 @@
           "desc": "Pilih tampilan visual untuk modul bluetooth",
           "name": {
             "button": "Tombol",
-            "text": "Teks"
+            "text": "Teks",
+            "christmas": "Natal"
           },
           "button": "Tombol kapsul interaktif dengan latar belakang",
-          "text": "Teks dan ikon bersih tanpa latar belakang"
+          "text": "Teks dan ikon bersih tanpa latar belakang",
+          "christmas": "Pil meriah dengan tudung salju dan holly"
         }
       },
       "vol": {
@@ -670,10 +682,12 @@
           "desc": "Pilih tampilan visual untuk modul volume",
           "name": {
             "button": "Tombol",
-            "text": "Teks"
+            "text": "Teks",
+            "christmas": "Natal"
           },
           "button": "Tombol kapsul interaktif dengan latar belakang",
-          "text": "Teks dan ikon bersih tanpa latar belakang"
+          "text": "Teks dan ikon bersih tanpa latar belakang",
+          "christmas": "Pil meriah dengan tudung salju dan holly"
         }
       },
       "kb": {
@@ -686,10 +700,12 @@
           "desc": "Pilih tampilan visual untuk modul papan ketik",
           "name": {
             "button": "Tombol",
-            "text": "Teks"
+            "text": "Teks",
+            "christmas": "Natal"
           },
           "button": "Tombol kapsul interaktif dengan latar belakang",
-          "text": "Teks dan ikon bersih tanpa latar belakang"
+          "text": "Teks dan ikon bersih tanpa latar belakang",
+          "christmas": "Pil meriah dengan tudung salju dan holly"
         }
       },
       "media": {
@@ -724,10 +740,12 @@
           "desc": "Pilih tampilan visual untuk modul media",
           "name": {
             "classic": "Klasik",
-            "ambient": "Ambien"
+            "ambient": "Ambien",
+            "christmas": "Natal"
           },
           "classic": "Gambar mini album di latar polos",
-          "ambient": "Sampul album buram di balik kontrol"
+          "ambient": "Sampul album buram di balik kontrol",
+          "christmas": "Pemutar bersalju dengan untaian dan salju turun"
         }
       },
       "thickness": {
@@ -751,10 +769,12 @@
           "desc": "Pilih tampilan visual modul menu",
           "name": {
             "button": "Tombol",
-            "icon": "Ikon"
+            "icon": "Ikon",
+            "christmas": "Natal"
           },
           "button": "Tombol ikon interaktif dengan latar belakang",
-          "icon": "Ikon bersih tanpa latar belakang"
+          "icon": "Ikon bersih tanpa latar belakang",
+          "christmas": "Tombol hiasan gantung dengan topi Sinterklas"
         }
       }
     },
