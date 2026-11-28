@@ -20,6 +20,34 @@ Item {
     }
 
     property real sparkle: 0
+    property real phase: 0
+    property real shake: 0
+    property real amp: 1.2 + 4.5 * Math.max(0, Math.min(1, value))
+    Behavior on amp { NumberAnimation { duration: 900; easing.type: Easing.OutCubic } }
+
+    readonly property real swing: !running ? 0 : Math.sin(phase * 2 * Math.PI) * amp + Math.sin(phase * 2 * Math.PI * 9) * 7 * shake
+    readonly property real pivotY: -cap.height + 1.2 * u
+
+    NumberAnimation on phase {
+        running: bauble.running
+        from: 0
+        to: 1
+        duration: 2800 + bauble.sparkleOffset % 700
+        loops: Animation.Infinite
+    }
+
+    NumberAnimation {
+        id: jingle
+        target: bauble
+        property: "shake"
+        from: 1
+        to: 0
+        duration: 1100
+        easing.type: Easing.OutCubic
+    }
+
+    property bool hot: value > 0.85
+    onHotChanged: if (hot && running && !jingle.running) jingle.restart()
 
     SequentialAnimation {
         running: bauble.running

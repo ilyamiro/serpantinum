@@ -46,15 +46,15 @@ void main() {
 
     vec4 col = vec4(0.0);
 
-    float haloR = diameter * 0.65;
-    float halo = clamp(0.5 - (dist - haloR), 0.0, 1.0) * (0.05 + 0.2 * v);
+    float haloR = diameter * 0.58;
+    float halo = clamp(0.5 - (dist - haloR), 0.0, 1.0) * (0.02 + 0.05 * v);
     col = premul(warmColor.rgb, halo);
 
     float inBody = clamp(0.5 - (dist - ir), 0.0, 1.0);
     if (inBody > 0.0) {
         vec2 hl = center + vec2(-ir * 0.35, -ir * 0.4);
         float t = clamp(length(p - hl) / (ir * 1.25), 0.0, 1.0);
-        float bodyA = mix(0.5, 0.16 + 0.22 * v, t);
+        float bodyA = mix(0.34, 0.1 + 0.14 * v, t);
         vec4 body = premul(warmColor.rgb, bodyA * inBody);
 
         float bandW = max(0.7, sw * 0.28) * 0.5;
@@ -102,7 +102,7 @@ void main() {
         vec2 q = abs(p - sc) / max(size, 0.001);
         float star = sqrt(q.x) + sqrt(q.y);
         float starA = clamp((1.0 - star) * size * 0.6 + 0.5, 0.0, 1.0);
-        float glowA = clamp(1.0 - length(p - sc) / (size * 0.9), 0.0, 1.0) * 0.16;
+        float glowA = clamp(1.0 - length(p - sc) / (size * 0.9), 0.0, 1.0) * 0.08;
         col = over(premul(vec3(1.0), max(starA * 0.95, glowA) * sparkle), col);
     }
 

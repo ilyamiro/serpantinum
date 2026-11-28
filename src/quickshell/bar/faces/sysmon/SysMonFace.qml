@@ -113,15 +113,23 @@ BarFaceBase {
         }
 
         opacity: initAnimTrigger ? 1.0 : 0.0
-        transform: Translate {
-            x: (!root.isVertical || initAnimTrigger) ? 0 : root.s(15)
-            y: (root.isVertical || initAnimTrigger) ? 0 : root.s(15)
-            Behavior on x { NumberAnimation { duration: 620; easing.type: Easing.OutQuint } }
-            Behavior on y { NumberAnimation { duration: 620; easing.type: Easing.OutQuint } }
-        }
+        transform: [
+            Rotation {
+                origin.x: circleRoot.width / 2
+                origin.y: baubleLoader.item ? baubleLoader.item.pivotY : 0
+                angle: baubleLoader.item ? baubleLoader.item.swing : 0
+            },
+            Translate {
+                x: (!root.isVertical || initAnimTrigger) ? 0 : root.s(15)
+                y: (root.isVertical || initAnimTrigger) ? 0 : root.s(15)
+                Behavior on x { NumberAnimation { duration: 620; easing.type: Easing.OutQuint } }
+                Behavior on y { NumberAnimation { duration: 620; easing.type: Easing.OutQuint } }
+            }
+        ]
         Behavior on opacity { NumberAnimation { duration: 400; easing.type: Easing.OutCubic } }
 
         Loader {
+            id: baubleLoader
             active: root.isChristmas
             anchors.fill: parent
             sourceComponent: Component {
