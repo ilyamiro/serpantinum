@@ -228,7 +228,8 @@ Item {
         id: kbWatcher
         active: true
         command: ["serpantinum-core", "watch", "locks"]
-        onMessage: locks => {
+        onMessage: json => {
+            let locks = JSON.parse(json);
             let caps = locks.capsLock ? 1 : 0;
             let num = locks.numLock ? 1 : 0;
             if (!controller.kbInitialized) {

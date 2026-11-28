@@ -215,7 +215,8 @@ Item {
         path: Caching.getStateDir("widgets/" + loaderRoot.safeMonitorName) + "/layout.json"
         watchChanges: true
         printErrors: false
-        onLoaded: (data) => {
+        onLoaded: (json) => {
+            let data = JSON.parse(json);
             if (Array.isArray(data)) {
                 loaderRoot.applyWidgetsArray(data, false);
             } else if (data === null) {

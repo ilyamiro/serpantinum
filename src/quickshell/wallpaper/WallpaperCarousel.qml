@@ -96,7 +96,8 @@ Item {
     JsonStateFile {
         id: stateFile
         path: Caching.getStateDir("wallpaper") + "/carousel.json"
-        onLoaded: function(data) {
+        onLoaded: function(json) {
+            let data = JSON.parse(json);
             if (!root.stateLoaded && data && typeof data === "object") {
                 root.active = data.active === true;
                 root.lastChange = Number(data.lastChange) || 0;

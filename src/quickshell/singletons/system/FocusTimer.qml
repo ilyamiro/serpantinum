@@ -205,7 +205,7 @@ Item {
         id: stateFile
         printErrors: false
         path: root.getStorageDir() + "/saved_state.json"
-        onLoaded: function(data) { root.restoreState(data); }
+        onLoaded: function(json) { root.restoreState(JSON.parse(json)); }
         onLoadFailed: root.restoreState(null)
     }
 
