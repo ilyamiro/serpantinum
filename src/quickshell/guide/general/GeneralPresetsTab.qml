@@ -17,7 +17,8 @@ GuideTab {
     property var systemPresets: PresetsCache.systemPresets
 
     readonly property string presetsDir: Caching.stateDir + "/presets"
-    readonly property string systemPresetsDir: Caching.serpantinumDir ? (Caching.serpantinumDir + "/assets/presets") : (Caching.qsDir ? (Caching.qsDir + "/../assets/presets") : "")
+    readonly property string systemAssetsDir: Caching.serpantinumDir ? (Caching.serpantinumDir + "/assets") : (Caching.qsDir ? (Caching.qsDir + "/../assets") : "")
+    readonly property string systemPresetsDir: systemAssetsDir !== "" ? (systemAssetsDir + "/presets") : ""
     readonly property string widgetsDir: Caching.stateDir + "/widgets"
 
     property var pendingRuns: []
@@ -341,6 +342,10 @@ GuideTab {
         }
 
         let walls = preset.wallpapers || {};
+        if (preset.wallpaperFile) {
+            walls = {};
+            Quickshell.screens.forEach(s => walls[s.name] = preset.wallpaperFile);
+        }
         for (let scr in walls) {
             let path = walls[scr];
             if (path && Wallpaper.getWallpaperPath(scr) !== path) {
@@ -356,7 +361,10 @@ GuideTab {
             onStreamFinished: {
                 try {
                     let res = JSON.parse(this.text.trim() || "[]");
-                    let list = (Array.isArray(res) ? res : []).map(p => Object.assign({}, p, { isSystem: true }));
+                    let list = (Array.isArray(res) ? res : []).map(p => Object.assign({}, p, {
+                        isSystem: true,
+                        wallpaperFile: p.wallpaper ? (presetsTabRoot.systemAssetsDir + "/" + p.wallpaper) : ""
+                    }));
                     presetsTabRoot.systemPresets = list;
                     PresetsCache.systemPresets = list;
                 } catch (e) {}

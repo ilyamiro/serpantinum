@@ -29,7 +29,7 @@ Rectangle {
 
     readonly property string wallpaperPath: {
         let walls = modelData.wallpapers || {};
-        let p = walls[previewScreen] || walls[Object.keys(walls)[0]] || "";
+        let p = modelData.wallpaperFile || walls[previewScreen] || walls[Object.keys(walls)[0]] || "";
         if (!p || /\.(mp4|mkv|mov|webm)$/i.test(p)) return "";
         return p.indexOf("://") !== -1 ? p : ("file://" + p);
     }
