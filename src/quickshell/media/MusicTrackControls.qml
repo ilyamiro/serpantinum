@@ -179,7 +179,6 @@ ColumnLayout {
                 active: Festive.decorations
                 sourceComponent: Component {
                     MusicSeekChristmasDecor {
-                        pad: progBar.pad
                         cy: progBar.cy
                         progressX: progBar.progressX
                         handleSize: progBar.handleSize

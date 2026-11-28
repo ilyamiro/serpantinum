@@ -3,62 +3,12 @@ import "../"
 
 Item {
     id: decor
-    property real pad: 8.5
     property real cy: 38
     property real progressX: 8.5
     property real handleSize: 17
     property bool dragging: false
     readonly property real su: handleSize > 0 ? handleSize / 17 : 1
-    readonly property real barH: Math.max(3, 4.4 * su)
-    readonly property real fillW: Math.max(0, progressX - pad)
     enabled: false
-
-    Item {
-        id: candyClip
-        x: decor.pad
-        y: decor.cy - decor.barH / 2
-        width: decor.fillW
-        height: decor.barH
-        visible: width > 1
-        clip: true
-
-        Canvas {
-            id: candyTrack
-            width: Math.max(1, decor.width - decor.pad * 2)
-            height: parent.height
-            property color stripe: Festive.red
-            property color cream: Festive.cream
-            onWidthChanged: requestPaint()
-            onHeightChanged: requestPaint()
-            onStripeChanged: requestPaint()
-            onCreamChanged: requestPaint()
-            onPaint: {
-                let ctx = getContext("2d");
-                ctx.reset();
-                let w = width, h = height;
-                if (w <= 0 || h <= 0) return;
-                let r = h / 2;
-                ctx.save();
-                ctx.beginPath();
-                ctx.roundedRect(0, 0, w, h, r, r);
-                ctx.clip();
-                ctx.fillStyle = cream;
-                ctx.fillRect(0, 0, w, h);
-                ctx.fillStyle = stripe;
-                let step = Math.max(6, h * 2.4);
-                for (let x = -h; x < w + step; x += step) {
-                    ctx.beginPath();
-                    ctx.moveTo(x, h);
-                    ctx.lineTo(x + step * 0.5, h);
-                    ctx.lineTo(x + step * 0.5 + h, 0);
-                    ctx.lineTo(x + h, 0);
-                    ctx.closePath();
-                    ctx.fill();
-                }
-                ctx.restore();
-            }
-        }
-    }
 
     Canvas {
         id: handleCap
