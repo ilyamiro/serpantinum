@@ -51,57 +51,6 @@ Item {
     }
 
     Canvas {
-        id: candyFrame
-        anchors.fill: parent
-        opacity: 0.75
-        property color stripe: Festive.red
-        property color cream: Festive.cream
-        property real rad: decor.cardRadius
-        onWidthChanged: requestPaint()
-        onHeightChanged: requestPaint()
-        onStripeChanged: requestPaint()
-        onCreamChanged: requestPaint()
-        onRadChanged: requestPaint()
-        onPaint: {
-            let ctx = getContext("2d");
-            ctx.reset();
-            let w = width, h = height;
-            if (w <= 0 || h <= 0) return;
-            let u = decor.u;
-            let bw = 2.2 * u;
-            let step = 13 * u;
-            ctx.save();
-            ctx.beginPath();
-            ctx.roundedRect(0, 0, w, h, rad, rad);
-            ctx.clip();
-            ctx.fillStyle = cream;
-            ctx.fillRect(0, 0, w, h);
-            ctx.fillStyle = stripe;
-            for (let x = -h - step; x < w + step; x += step) {
-                ctx.beginPath();
-                ctx.moveTo(x, h);
-                ctx.lineTo(x + h, 0);
-                ctx.lineTo(x + h + step * 0.5, 0);
-                ctx.lineTo(x + step * 0.5, h);
-                ctx.closePath();
-                ctx.fill();
-            }
-            ctx.fillStyle = "#000000";
-            ctx.globalCompositeOperation = "destination-out";
-            ctx.beginPath();
-            ctx.roundedRect(bw, bw, w - 2 * bw, h - 2 * bw, Math.max(0, rad - bw), Math.max(0, rad - bw));
-            ctx.fill();
-            ctx.globalCompositeOperation = "source-over";
-            ctx.lineWidth = Math.max(0.8, 0.7 * u);
-            ctx.strokeStyle = Qt.rgba(0, 0, 0, 0.24);
-            ctx.beginPath();
-            ctx.roundedRect(bw, bw, w - 2 * bw, h - 2 * bw, Math.max(0, rad - bw), Math.max(0, rad - bw));
-            ctx.stroke();
-            ctx.restore();
-        }
-    }
-
-    Canvas {
         id: snowCap
         anchors.fill: parent
         property color snow: Festive.snow

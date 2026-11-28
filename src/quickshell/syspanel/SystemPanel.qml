@@ -454,31 +454,65 @@ HostedPanel {
 
                         Item { Layout.fillWidth: true }
 
-                        ClickButton {
-                            id: logoutBtn
+                        Item {
+                            id: logoutBtnSlot
                             Layout.alignment: Qt.AlignTop | Qt.AlignRight
                             Layout.preferredWidth: root.s(92)
                             Layout.preferredHeight: root.s(34)
-                            horizontalPadding: root.s(10)
-                            cornerRadius: root.s(12)
-                            buttonText: I18n.t("syspanel.user.logout")
-                            textFontSize: root.s(11)
-                            buttonIcon: "󰍃"
-                            iconFontSize: root.s(14)
-                            accentColor: ThemeBackend.surface2
-                            textColor: ThemeBackend.text
+                            implicitWidth: logoutBtn.implicitWidth
+                            implicitHeight: logoutBtn.implicitHeight
 
-                            Timer {
-                                id: logoutOpenTimer
-                                interval: 150
-                                onTriggered: {
-                                    ShellRouter.close("system");
-                                    Quickshell.execDetached(["bash", Caching.serpantinumDir + "/scripts/system/exit.sh"]);
+                            Loader {
+                                anchors.fill: parent
+                                active: Festive.decorations
+                                sourceComponent: Component {
+                                    SystemPanelControlGlow {
+                                        panel: root
+                                        tint: Qt.tint(Festive.red, Qt.rgba(Festive.gold.r, Festive.gold.g, Festive.gold.b, 0.25))
+                                        active: logoutBtn.isHoveredOrHighlighted
+                                        u: logoutBtn.height > 0 ? logoutBtn.height / 34 : 1
+                                        spreadX: 30
+                                        spreadY: 20
+                                    }
                                 }
                             }
 
-                            onTriggered: {
-                                logoutOpenTimer.start();
+                            ClickButton {
+                                id: logoutBtn
+                                anchors.fill: parent
+                                horizontalPadding: root.s(10)
+                                cornerRadius: root.s(12)
+                                buttonText: I18n.t("syspanel.user.logout")
+                                textFontSize: root.s(11)
+                                buttonIcon: "󰍃"
+                                iconFontSize: root.s(14)
+                                accentColor: Festive.decorations ? Qt.darker(Festive.red, 1.65) : ThemeBackend.surface2
+                                textColor: Festive.decorations ? Festive.cream : ThemeBackend.text
+
+                                Timer {
+                                    id: logoutOpenTimer
+                                    interval: 150
+                                    onTriggered: {
+                                        ShellRouter.close("system");
+                                        Quickshell.execDetached(["bash", Caching.serpantinumDir + "/scripts/system/exit.sh"]);
+                                    }
+                                }
+
+                                onTriggered: {
+                                    logoutOpenTimer.start();
+                                }
+                            }
+
+                            Loader {
+                                anchors.fill: parent
+                                active: Festive.decorations
+                                sourceComponent: Component {
+                                    SystemPanelButtonChristmasDecor {
+                                        panel: root
+                                        cornerRadius: logoutBtn.cornerRadius
+                                        hovered: logoutBtn.isHoveredOrHighlighted
+                                    }
+                                }
                             }
                         }
                     }
@@ -641,6 +675,21 @@ HostedPanel {
                             color: Qt.rgba(0, 0, 0, 0.25)
                         }
 
+                        Loader {
+                            anchors.fill: parent
+                            active: Festive.decorations && profileSwitch.width > root.s(20) && profileSwitch.height > root.s(12)
+                            sourceComponent: Component {
+                                SystemPanelControlGlow {
+                                    panel: root
+                                    tint: root.powerProfile === "power-saver" ? Festive.green : (root.powerProfile === "performance" ? Festive.red : Festive.gold)
+                                    active: true
+                                    u: profileSwitch.height > 0 ? profileSwitch.height / 48 : 1
+                                    spreadX: 34
+                                    spreadY: 22
+                                }
+                            }
+                        }
+
                         Switch {
                             id: profileSwitch
                             anchors.fill: parent
@@ -659,10 +708,10 @@ HostedPanel {
                                         : ["󰌪", "󰗑"];
                                 }
                             }
-                            accentColor: root.profileColor
-                            baseColor: ThemeBackend.surface1
-                            textColor: ThemeBackend.text
-                            activeTextColor: ThemeBackend.crust
+                            accentColor: Festive.decorations ? (root.powerProfile === "power-saver" ? Festive.green : (root.powerProfile === "performance" ? Festive.red : Festive.gold)) : root.profileColor
+                            baseColor: Festive.decorations ? Qt.darker(Festive.red, 1.75) : ThemeBackend.surface1
+                            textColor: Festive.decorations ? Festive.cream : ThemeBackend.text
+                            activeTextColor: Festive.decorations ? (root.powerProfile === "balanced" ? Qt.darker(Festive.gold, 3.2) : Festive.cream) : ThemeBackend.crust
                             currentIndex: {
                                 if (PowerProfiles.hasPerformanceProfile) {
                                     if (root.powerProfile === "power-saver") return 0;
@@ -684,29 +733,16 @@ HostedPanel {
                                     else PowerProfiles.profile = PowerProfile.Balanced;
                                 }
                             }
+                        }
 
-                            Loader {
-                                z: 10
-                                anchors.fill: parent
-                                active: Festive.decorations && profileSwitch.width > root.s(20) && profileSwitch.height > root.s(12)
-                                sourceComponent: Component {
-                                    FestivePillDecor {
-                                        radius: profileSwitch.cornerRadius
-                                        u: root.s(1)
-                                        compact: !root.isDesktop
-                                        active: true
-                                        running: root.visible
-                                        mirrored: I18n.rtl
-                                        seed: 29
-                                        bulbColor: root.powerProfile === "power-saver" ? Festive.green : (root.powerProfile === "performance" ? Festive.red : Festive.blue)
-                                        bulbPeriod: 1200
-                                        idleRing: 0.45
-                                        activeRing: 0.65
-                                        showHolly: root.isDesktop
-                                        showGarland: false
-                                        showHat: false
-                                        showSparkle: false
-                                    }
+                        Loader {
+                            z: 10
+                            anchors.fill: parent
+                            active: Festive.decorations && profileSwitch.width > root.s(20) && profileSwitch.height > root.s(12)
+                            sourceComponent: Component {
+                                SystemPanelSwitchChristmasDecor {
+                                    panel: root
+                                    cornerRadius: profileSwitch.cornerRadius
                                 }
                             }
                         }
