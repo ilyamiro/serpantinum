@@ -1004,6 +1004,10 @@
         "title": "Enable christmas decorations",
         "desc": "Decorate the network popup, dashboard, system panel and other shell windows for the holidays"
       },
+      "liquid_blur": {
+        "title": "Liquid glass blur",
+        "desc": "How strongly the liquid glass blurs the wallpaper behind it"
+      },
       "colors": {
         "title": "Color themes",
         "desc": "Select a predefined color palette preset or create your own custom theme.",
