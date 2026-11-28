@@ -1454,6 +1454,17 @@ HostedPanel {
                 bottomLeftRadius: parent.bottomLeftRadius
                 bottomRightRadius: parent.bottomRightRadius
             }
+
+            Loader {
+                z: 0
+                anchors.fill: parent
+                active: Festive.decorations
+                sourceComponent: Component {
+                    NetworkChristmasUnder {
+                        window: popupWindowRoot
+                    }
+                }
+            }
             layer.enabled: popupWindowRoot.visible && popupWindowRoot.introState > 0.001 && popupWindowRoot.introState < 0.4
             layer.smooth: true
             layer.effect: MultiEffect {
@@ -1638,6 +1649,17 @@ HostedPanel {
 
             NetworkControls {
                 window: popupWindowRoot
+            }
+
+            Loader {
+                z: 200
+                anchors.fill: parent
+                active: Festive.decorations
+                sourceComponent: Component {
+                    NetworkChristmasOver {
+                        window: popupWindowRoot
+                    }
+                }
             }
         }
     }

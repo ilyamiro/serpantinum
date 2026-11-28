@@ -519,6 +519,24 @@ Item {
                     duration: 1500 * centralCore.disconnectFill
                     easing.type: Easing.OutQuad
                 }
+
+                Loader {
+                    z: 5
+                    anchors.fill: parent
+                    active: Festive.decorations
+                    sourceComponent: Component {
+                        NetworkCoreChristmasDecor {
+                            window: orbitContainer.window
+                            isPrimary: coreContainer.isPrimary
+                            showConnected: coreContainer.showConnected
+                            showScanning: coreContainer.showScanning
+                            isDangerState: centralCore.isDangerState
+                            isMyDisconnecting: coreContainer.isMyDisconnecting
+                            disconnectFill: centralCore.disconnectFill
+                            coreIndex: index
+                        }
+                    }
+                }
             }
         }
     }
