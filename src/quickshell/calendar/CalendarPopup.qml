@@ -755,12 +755,21 @@ Item {
                         Layout.alignment: Qt.AlignHCenter
                         Layout.preferredHeight: window.s(98)
                         Layout.preferredWidth: window.hourCount * pillStep - window.s(6) + 2 * pad
+
+                    Item {
+                        id: hourClip
+                        readonly property real edgeRoom: window.s(14)
+                        anchors.fill: parent
+                        anchors.topMargin: -edgeRoom
+                        anchors.bottomMargin: -edgeRoom
+                        anchors.leftMargin: -edgeRoom * Math.max(0, Math.min(1, 1 - window.stripPos))
+                        anchors.rightMargin: -edgeRoom * Math.max(0, Math.min(1, window.stripPos - (window.stripSlots.length - window.hourCount) + 1))
                         clip: true
 
                     Row {
                         id: hourRow
-                        y: Math.round((parent.height - height) / 2)
-                        x: hourStrip.pad - window.stripPos * hourStrip.pillStep
+                        y: Math.round((hourStrip.height - height) / 2) - hourClip.y
+                        x: hourStrip.pad - window.stripPos * hourStrip.pillStep - hourClip.x
                         spacing: window.s(6)
 
                         Repeater {
@@ -839,6 +848,7 @@ Item {
                                 MouseArea { id: hrMa; anchors.fill: parent; hoverEnabled: true }
                             }
                         }
+                    }
                     }
                     }
                 }
