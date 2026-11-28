@@ -204,6 +204,8 @@ Item {
         font.family: ThemeBackend.fontFamily
         font.weight: Font.Black
         color: face.inkColor
+        lineHeightMode: Text.ProportionalHeight
+        lineHeight: face.isVertical ? 1.0 : 0.86
     }
 
     Component {
@@ -221,7 +223,7 @@ Item {
 
                 Column {
                     id: bodyCol
-                    spacing: -2
+                    spacing: -face.px * 1.5
 
                     Row {
                         id: timeRow
@@ -230,7 +232,7 @@ Item {
                         TimeText {
                             id: hourText
                             text: face.hours
-                            font.pixelSize: face.px * (face.isCompact ? 14 : 15)
+                            font.pixelSize: face.px * (face.isCompact ? 12.5 : 13.5)
                         }
 
                         Colon {
@@ -279,7 +281,9 @@ Item {
                         text: face.dateStr
                         font.family: ThemeBackend.fontFamily
                         font.weight: Font.Bold
-                        font.pixelSize: face.px * (face.isCompact ? 9 : 10)
+                        font.pixelSize: face.px * (face.isCompact ? 8 : 9)
+                        lineHeightMode: Text.ProportionalHeight
+                        lineHeight: 0.9
                         color: face.mutedColor
                     }
                 }
@@ -296,18 +300,18 @@ Item {
                 Drift {
                     visible: face.showDate
                     x: -face.px * 1
-                    y: parent.height - height + face.px * 2
+                    y: parent.height - height + face.px * 0.5
                     width: Math.max(dateText.width, timeRow.width) + face.px * 2
-                    height: face.px * 3.5
+                    height: face.px * 2.5
                 }
 
                 SantaHat {
                     id: hat
-                    u: face.hatU * 0.9
+                    u: face.hatU * 0.78
                     swaying: face.animate
                     baseRotation: 14
-                    x: -width * 0.38
-                    y: -height + face.px * 4.5
+                    x: -width * 0.36
+                    y: -height + face.px * 5.5
                 }
             }
 
