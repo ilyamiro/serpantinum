@@ -789,7 +789,7 @@ Item {
                                 readonly property real arc: Math.max(-1.3, Math.min(1.3,
                                     (x + width / 2 - (window.stripPos * hourStrip.pillStep + (hourStrip.width / 2 - hourStrip.pad))) / (hourStrip.width / 2)))
                                 readonly property real emphasis: Math.max(0, 1 - Math.abs(index - window.liveHourIndex) / 5)
-                                scale: (isHighlighted ? 1.08 + 0.12 * window.focusStrength : 1.0 - (1.0 - (0.72 + 0.26 * emphasis)) * window.focusStrength) * hoverScale
+                                scale: (isHighlighted ? 1.08 + 0.12 * window.focusStrength : 1.0 - (1.0 - (0.84 + 0.14 * emphasis)) * window.focusStrength) * hoverScale
                                 opacity: isHighlighted ? 1.0 : 0.85 - (0.85 - (0.35 + 0.5 * emphasis)) * window.focusStrength
                                 rotation: -arc * 9 + window.stripSpin
                                 transform: Translate { y: (0.5 - hourPill.arc * hourPill.arc) * window.s(14) }
