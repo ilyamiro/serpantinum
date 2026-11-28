@@ -75,64 +75,6 @@ Item {
     }
 
     Canvas {
-        id: candyFrame
-        anchors.fill: parent
-        opacity: 0.72
-        property color stripe: Festive.red
-        property color cream: Festive.cream
-        property real rTL: decor.rTL
-        property real rTR: decor.rTR
-        property real rBL: decor.rBL
-        property real rBR: decor.rBR
-        onWidthChanged: requestPaint()
-        onHeightChanged: requestPaint()
-        onStripeChanged: requestPaint()
-        onCreamChanged: requestPaint()
-        onRTLChanged: requestPaint()
-        onRTRChanged: requestPaint()
-        onRBLChanged: requestPaint()
-        onRBRChanged: requestPaint()
-        onPaint: {
-            let ctx = getContext("2d");
-            ctx.reset();
-            let w = width, h = height;
-            if (w <= 0 || h <= 0) return;
-            let u = decor.u;
-            let bw = 2.2 * u;
-            let step = 13 * u;
-            ctx.save();
-            decor.traceRoundedRect(ctx, 0, 0, w, h, rTL, rTR, rBR, rBL);
-            ctx.clip();
-            ctx.fillStyle = cream;
-            ctx.fillRect(0, 0, w, h);
-            ctx.fillStyle = stripe;
-            for (let x = -h - step; x < w + step; x += step) {
-                ctx.beginPath();
-                ctx.moveTo(x, h);
-                ctx.lineTo(x + h, 0);
-                ctx.lineTo(x + h + step * 0.5, 0);
-                ctx.lineTo(x + step * 0.5, h);
-                ctx.closePath();
-                ctx.fill();
-            }
-            ctx.fillStyle = "#000000";
-            ctx.globalCompositeOperation = "destination-out";
-            decor.traceRoundedRect(ctx, bw, bw, w - 2 * bw, h - 2 * bw,
-                Math.max(0, rTL - bw), Math.max(0, rTR - bw),
-                Math.max(0, rBR - bw), Math.max(0, rBL - bw));
-            ctx.fill();
-            ctx.globalCompositeOperation = "source-over";
-            ctx.lineWidth = Math.max(0.8, 0.7 * u);
-            ctx.strokeStyle = Qt.rgba(0, 0, 0, 0.24);
-            decor.traceRoundedRect(ctx, bw, bw, w - 2 * bw, h - 2 * bw,
-                Math.max(0, rTL - bw), Math.max(0, rTR - bw),
-                Math.max(0, rBR - bw), Math.max(0, rBL - bw));
-            ctx.stroke();
-            ctx.restore();
-        }
-    }
-
-    Canvas {
         id: snowCap
         anchors.fill: parent
         property color snow: Festive.snow
@@ -159,25 +101,25 @@ Item {
             decor.traceRoundedRect(ctx, 0, 0, w, h, rTL, rTR, rBR, rBL);
             ctx.clip();
             let r = Festive.rng(2537);
-            let base = 3.8 * u;
-            let amp = 1.8 * u;
+            let base = 2.0 * u;
+            let amp = 1.0 * u;
             let edge = [];
             let px = w;
             edge.push([w, base]);
             while (px > 0) {
-                px = Math.max(0, px - 10 * u * (0.7 + r() * 0.8));
+                px = Math.max(0, px - 12 * u * (0.7 + r() * 0.8));
                 edge.push([px, base + (r() - 0.3) * amp]);
             }
             let g = ctx.createLinearGradient(0, 0, 0, base + amp);
-            g.addColorStop(0, snow);
-            g.addColorStop(1, shade);
+            g.addColorStop(0, Qt.rgba(snow.r, snow.g, snow.b, 0.78));
+            g.addColorStop(1, Qt.rgba(shade.r, shade.g, shade.b, 0.62));
             ctx.beginPath();
             ctx.moveTo(0, 0);
             ctx.lineTo(w, 0);
             ctx.lineTo(edge[0][0], edge[0][1]);
             for (let i = 1; i < edge.length; i++) {
                 let a = edge[i - 1], b = edge[i];
-                ctx.quadraticCurveTo((a[0] + b[0]) / 2, Math.max(a[1], b[1]) + amp * 0.85, b[0], b[1]);
+                ctx.quadraticCurveTo((a[0] + b[0]) / 2, Math.max(a[1], b[1]) + amp * 0.75, b[0], b[1]);
             }
             ctx.closePath();
             ctx.fillStyle = g;
@@ -188,21 +130,21 @@ Item {
             ctx.moveTo(edge[0][0], edge[0][1]);
             for (let i = 1; i < edge.length; i++) {
                 let a = edge[i - 1], b = edge[i];
-                ctx.quadraticCurveTo((a[0] + b[0]) / 2, Math.max(a[1], b[1]) + amp * 0.85, b[0], b[1]);
+                ctx.quadraticCurveTo((a[0] + b[0]) / 2, Math.max(a[1], b[1]) + amp * 0.75, b[0], b[1]);
             }
-            ctx.lineWidth = Math.max(0.6, 0.6 * u);
-            ctx.strokeStyle = Qt.rgba(strokeCol.r, strokeCol.g, strokeCol.b, 0.48);
+            ctx.lineWidth = Math.max(0.5, 0.5 * u);
+            ctx.strokeStyle = Qt.rgba(strokeCol.r, strokeCol.g, strokeCol.b, 0.32);
             ctx.stroke();
 
-            let count = Math.floor(w / (26 * u));
+            let count = Math.floor(w / (44 * u));
             for (let i = 0; i < count; i++) {
-                let ix = 16 * u + r() * Math.max(1, w - 32 * u);
-                let iw = (1.0 + r() * 1.0) * u;
-                let il = (3.2 + r() * 5.8) * u;
-                let top = base + 0.5 * u;
+                let ix = 18 * u + r() * Math.max(1, w - 36 * u);
+                let iw = (0.75 + r() * 0.65) * u;
+                let il = (2.0 + r() * 3.2) * u;
+                let top = base + 0.3 * u;
                 let ig = ctx.createLinearGradient(0, top, 0, top + il);
-                ig.addColorStop(0, Qt.rgba(snow.r, snow.g, snow.b, 0.92));
-                ig.addColorStop(1, Qt.rgba(shade.r, shade.g, shade.b, 0.18));
+                ig.addColorStop(0, Qt.rgba(snow.r, snow.g, snow.b, 0.78));
+                ig.addColorStop(1, Qt.rgba(shade.r, shade.g, shade.b, 0.14));
                 ctx.beginPath();
                 ctx.moveTo(ix - iw, top);
                 ctx.quadraticCurveTo(ix - iw * 0.3, top + il * 0.6, ix + iw * 0.15, top + il);
