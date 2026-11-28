@@ -33,6 +33,7 @@ WidgetRedactor 1.0 widgets/redactor/WidgetRedactor.qml
 
 Polkit 1.0 polkit/Polkit.qml
 WellbeingLimitOverlay 1.0 guide/wellbeing/WellbeingLimitOverlay.qml
+WhatsNewPopup 1.0 whatsnew/WhatsNewPopup.qml
 singleton PolkitService 1.0 polkit/PolkitService.qml
 singleton NotificationManager 1.0 notifications/NotificationManager.qml
 
@@ -65,6 +66,7 @@ singleton Connectivity 1.0 singletons/system/Connectivity.qml
 singleton CurrentFocus 1.0 singletons/system/CurrentFocus.qml
 singleton DateTime 1.0 singletons/system/DateTime.qml
 singleton FirstLaunch 1.0 singletons/system/FirstLaunch.qml
+singleton WhatsNew 1.0 singletons/system/WhatsNew.qml
 singleton I18n 1.0 singletons/system/I18n.qml
 singleton KeyboardLayout 1.0 singletons/system/KeyboardLayout.qml
 CompositorStateBase 1.0 singletons/system/CompositorStateBase.qml

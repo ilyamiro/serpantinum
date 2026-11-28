@@ -2491,5 +2491,9 @@
   },
   "osd": {
     "keyboard_layout": "鍵盤配置"
+  },
+  "whatsnew": {
+    "title": "新功能",
+    "exit": "退出"
   }
 }

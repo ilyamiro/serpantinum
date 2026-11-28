@@ -2492,5 +2492,9 @@
   },
   "osd": {
     "keyboard_layout": "Tastaturlayout"
+  },
+  "whatsnew": {
+    "title": "Was ist neu",
+    "exit": "Beenden"
   }
 }

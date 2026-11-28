@@ -149,10 +149,20 @@ write_version_state() {
         tel_id=$(format_uuid "$tel_id")
     fi
 
+    local previous
+    previous=$(get_installed_version)
+    if [[ -z "$previous" || "$previous" == "$version" ]]; then
+        previous=""
+        if [ -f "$VERSION_FILE" ]; then
+            previous=$(awk -F= '/^PREVIOUS_VERSION=/{gsub(/["'\'' ]/, "", $2); print $2}' "$VERSION_FILE")
+        fi
+    fi
+
     mkdir -p "$STATE_DIR"
     local tmp_file="${VERSION_FILE}.tmp.$$"
     cat <<EOF > "$tmp_file"
 SERPANTINUM_VERSION="$version"
+PREVIOUS_VERSION="$previous"
 SERPANTINUM_COMMIT="$commit"
 TELEMETRY_ID="$tel_id"
 ENABLE_TELEMETRY="$tel_enabled"

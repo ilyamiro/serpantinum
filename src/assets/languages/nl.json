@@ -2491,5 +2491,9 @@
   },
   "osd": {
     "keyboard_layout": "Toetsenbordindeling"
+  },
+  "whatsnew": {
+    "title": "Wat is er nieuw",
+    "exit": "Afsluiten"
   }
 }

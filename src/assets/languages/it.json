@@ -2491,5 +2491,9 @@
   },
   "osd": {
     "keyboard_layout": "Layout tastiera"
+  },
+  "whatsnew": {
+    "title": "Novità",
+    "exit": "Esci"
   }
 }

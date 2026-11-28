@@ -2498,5 +2498,9 @@
   },
   "osd": {
     "keyboard_layout": "Keyboard layout"
+  },
+  "whatsnew": {
+    "title": "What's new",
+    "exit": "Exit"
   }
 }

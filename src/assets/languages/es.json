@@ -2492,5 +2492,9 @@
   },
   "osd": {
     "keyboard_layout": "Distribución del teclado"
+  },
+  "whatsnew": {
+    "title": "Novedades",
+    "exit": "Salir"
   }
 }

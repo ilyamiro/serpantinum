@@ -2491,5 +2491,9 @@
   },
   "osd": {
     "keyboard_layout": "키보드 레이아웃"
+  },
+  "whatsnew": {
+    "title": "새로운 기능",
+    "exit": "나가기"
   }
 }

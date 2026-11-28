@@ -76,6 +76,10 @@ ShellRoot {
         Polkit {}
     }
     WellbeingLimitOverlay {}
+    LazyLoader {
+        active: WhatsNew.isOpen
+        WhatsNewPopup {}
+    }
     PopoutManager {}
 
     Loader {

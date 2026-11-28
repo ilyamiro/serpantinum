@@ -2491,5 +2491,9 @@
   },
   "osd": {
     "keyboard_layout": "キーボード配列"
+  },
+  "whatsnew": {
+    "title": "新機能",
+    "exit": "終了"
   }
 }

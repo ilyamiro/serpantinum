@@ -2491,5 +2491,9 @@
   },
   "osd": {
     "keyboard_layout": "Tata letak papan ketik"
+  },
+  "whatsnew": {
+    "title": "Yang baru",
+    "exit": "Keluar"
   }
 }

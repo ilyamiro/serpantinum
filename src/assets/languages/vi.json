@@ -2491,5 +2491,9 @@
   },
   "osd": {
     "keyboard_layout": "Bố cục bàn phím"
+  },
+  "whatsnew": {
+    "title": "Có gì mới",
+    "exit": "Thoát"
   }
 }
