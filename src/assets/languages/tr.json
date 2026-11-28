@@ -776,6 +776,22 @@
           "icon": "Arka plansız sade simgeler",
           "christmas": "Noel Baba şapkalı süs topu düğmeleri"
         }
+      },
+      "weather": {
+        "style": {
+          "title": "Hava durumu stili",
+          "desc": "Hava durumu modülünün görünümünü seçin",
+          "name": {
+            "default": "Varsayılan",
+            "christmas": "Noel"
+          },
+          "default": "Güncel sıcaklıkla hava durumu simgesi",
+          "christmas": "Kar yağışlı ve Noel Baba şapkalı buzlu sıcaklık"
+        },
+        "show_icon": {
+          "title": "Simgeyi göster",
+          "desc": "Hava durumu simgesini sıcaklığın yanında göster"
+        }
       }
     },
     "theme": {

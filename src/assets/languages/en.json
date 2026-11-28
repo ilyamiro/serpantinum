@@ -776,6 +776,22 @@
           "icon": "Clean icons without background",
           "christmas": "Hanging ornament buttons with a Santa hat"
         }
+      },
+      "weather": {
+        "style": {
+          "title": "Weather style",
+          "desc": "Choose the visual appearance of the weather module",
+          "name": {
+            "default": "Default",
+            "christmas": "Christmas"
+          },
+          "default": "Weather icon with the current temperature",
+          "christmas": "Frosted temperature with snowfall and a Santa hat"
+        },
+        "show_icon": {
+          "title": "Show icon",
+          "desc": "Display the weather condition icon next to the temperature"
+        }
       }
     },
     "theme": {

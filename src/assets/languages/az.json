@@ -776,6 +776,22 @@
           "icon": "Fonsuz təmiz ikonlar",
           "christmas": "Şaxta baba papaqlı bəzək düymələri"
         }
+      },
+      "weather": {
+        "style": {
+          "title": "Hava stili",
+          "desc": "Hava modulunun görünüşünü seçin",
+          "name": {
+            "default": "Standart",
+            "christmas": "Milad"
+          },
+          "default": "Cari temperaturla hava nişanı",
+          "christmas": "Qar yağışı və Şaxta baba papağı ilə şaxtalı temperatur"
+        },
+        "show_icon": {
+          "title": "İkonu göstər",
+          "desc": "Hava nişanını temperaturun yanında göstər"
+        }
       }
     },
     "theme": {

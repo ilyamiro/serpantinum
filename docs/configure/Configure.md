@@ -144,6 +144,8 @@ The configuration file is located at `~/.config/serpantinum/settings.json` (or `
 | `bar.mediaShowControls` | `boolean` | `true` | Displays previous, play and next buttons. |
 | `bar.mediaHideWhenIdle` | `boolean` | `false` | Hides the media module while nothing is playing. |
 | `bar.mediaStyle` | `string` | `"classic"` | Media module visual style: `"classic"`, `"ambient"`, or `"christmas"`. |
+| `bar.weatherStyle` | `string` | `"default"` | Weather module visual style: `"default"` or `"christmas"`. |
+| `bar.weatherShowIcon` | `boolean` | `true` | Displays the weather condition icon next to the temperature. |
 
 ### Launcher
 

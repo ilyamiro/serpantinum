@@ -776,6 +776,22 @@
           "icon": "Biểu tượng gọn gàng không có nền",
           "christmas": "Nút quả châu treo với mũ ông già Noel"
         }
+      },
+      "weather": {
+        "style": {
+          "title": "Kiểu thời tiết",
+          "desc": "Chọn giao diện của mô-đun thời tiết",
+          "name": {
+            "default": "Mặc định",
+            "christmas": "Giáng sinh"
+          },
+          "default": "Biểu tượng thời tiết với nhiệt độ hiện tại",
+          "christmas": "Nhiệt độ băng giá với tuyết rơi và mũ ông già Noel"
+        },
+        "show_icon": {
+          "title": "Hiển thị biểu tượng",
+          "desc": "Hiển thị biểu tượng thời tiết cạnh nhiệt độ"
+        }
       }
     },
     "theme": {

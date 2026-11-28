@@ -8,9 +8,9 @@ import "modules"
 
 BarModulesSettings {
     id: barModulesRoot
-    deferredStages: 10
+    deferredStages: 11
 
-    readonly property var configurableModules: ["left", "workspaces", "timedate", "vis", "sysmon", "bat", "wifi", "bt", "vol", "kb", "media"]
+    readonly property var configurableModules: ["left", "workspaces", "timedate", "vis", "sysmon", "bat", "wifi", "bt", "vol", "kb", "media", "weather"]
     readonly property var moduleOrder: {
         let regIds = BarModuleRegistry.moduleIds();
         return configurableModules.filter(id => regIds.indexOf(id) !== -1);
@@ -300,5 +300,29 @@ BarModulesSettings {
             }
         }
         ModuleSlot { moduleId: "media"; stage: 10; sourceComponent: BarMediaCard { tab: barModulesRoot } }
+        ModuleSlot {
+            moduleId: "weather"
+            stage: 11
+            sourceComponent: BarToggleModuleCard {
+                tab: barModulesRoot
+                moduleId: "weather"
+                title: I18n.t("guide.bar.modules.weather", "Weather")
+                styleSettingId: "bar_weather_style"
+                styleKeywords: "weather temperature forecast style look default christmas festive snow"
+                styleIcon: "󰖐"
+                styleTitle: I18n.t("guide.bar.weather.style.title", "Weather style")
+                styleDescription: I18n.t("guide.bar.weather.style.desc", "Choose the visual appearance of the weather module")
+                toggles: [
+                    {
+                        key: "weatherShowIcon",
+                        settingId: "bar_weather_show_icon",
+                        keywords: "weather icon symbol condition sun cloud rain",
+                        icon: "󰖐",
+                        title: I18n.t("guide.bar.weather.show_icon.title", "Show icon"),
+                        desc: I18n.t("guide.bar.weather.show_icon.desc", "Display the weather condition icon next to the temperature")
+                    }
+                ]
+            }
+        }
     }
 }

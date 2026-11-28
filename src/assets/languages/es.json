@@ -776,6 +776,22 @@
           "icon": "Iconos limpios sin fondo",
           "christmas": "Botones de bolas navideñas con gorro de Papá Noel"
         }
+      },
+      "weather": {
+        "style": {
+          "title": "Estilo del clima",
+          "desc": "Elige la apariencia del módulo del clima",
+          "name": {
+            "default": "Predeterminado",
+            "christmas": "Navidad"
+          },
+          "default": "Icono del clima con la temperatura actual",
+          "christmas": "Temperatura escarchada con nevada y gorro de Papá Noel"
+        },
+        "show_icon": {
+          "title": "Mostrar icono",
+          "desc": "Mostrar el icono del clima junto a la temperatura"
+        }
       }
     },
     "theme": {

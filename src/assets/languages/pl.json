@@ -1784,6 +1784,22 @@
           "icon": "Czyste ikony bez tła",
           "christmas": "Przyciski-bombki z czapką Mikołaja"
         }
+      },
+      "weather": {
+        "style": {
+          "title": "Styl pogody",
+          "desc": "Wybierz wygląd modułu pogody",
+          "name": {
+            "default": "Domyślny",
+            "christmas": "Boże Narodzenie"
+          },
+          "default": "Ikona pogody z aktualną temperaturą",
+          "christmas": "Mroźna temperatura ze śniegiem i czapką Mikołaja"
+        },
+        "show_icon": {
+          "title": "Pokaż ikonę",
+          "desc": "Pokazuj ikonę pogody obok temperatury"
+        }
       }
     },
     "theme": {

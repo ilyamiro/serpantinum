@@ -776,6 +776,22 @@
           "icon": "无背景的简洁图标",
           "christmas": "戴圣诞帽的悬挂挂饰按钮"
         }
+      },
+      "weather": {
+        "style": {
+          "title": "天气样式",
+          "desc": "选择天气模块的外观",
+          "name": {
+            "default": "默认",
+            "christmas": "圣诞"
+          },
+          "default": "天气图标与当前温度",
+          "christmas": "带飘雪和圣诞帽的冰霜温度"
+        },
+        "show_icon": {
+          "title": "显示图标",
+          "desc": "在温度旁显示天气图标"
+        }
       }
     },
     "theme": {

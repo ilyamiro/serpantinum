@@ -46,7 +46,9 @@ GuideTab {
             "mediaStyle": "classic",
             "batStyle": "classic",
             "batShowPercent": true,
-            "batShowIcon": true
+            "batShowIcon": true,
+            "weatherStyle": "default",
+            "weatherShowIcon": true
         })
     }
 
@@ -60,7 +62,8 @@ GuideTab {
         "bt": "btStyle",
         "vol": "volStyle",
         "kb": "kbStyle",
-        "media": "mediaStyle"
+        "media": "mediaStyle",
+        "weather": "weatherStyle"
     })
 
     function styleKeyFor(moduleId) {
@@ -135,6 +138,7 @@ GuideTab {
     readonly property var kbStyles: BarModuleRegistry.variantList("kb")
     readonly property var sysmonStyles: BarModuleRegistry.variantList("sysmon")
     readonly property var mediaStyles: BarModuleRegistry.variantList("media")
+    readonly property var weatherStyles: BarModuleRegistry.variantList("weather")
 
     readonly property string menuStyle: String(barValues.menuStyle || "button")
     readonly property var menuItems: BarModuleRegistry.menuItemsFromSettings(barValues)
@@ -164,6 +168,9 @@ GuideTab {
     readonly property string batStyle: String(barValues.batStyle || "classic")
     readonly property bool batShowPercent: Boolean(barValues.batShowPercent !== undefined ? barValues.batShowPercent : true)
     readonly property bool batShowIcon: (!batShowPercent) ? true : Boolean(barValues.batShowIcon !== undefined ? barValues.batShowIcon : true)
+
+    readonly property string weatherStyle: String(barValues.weatherStyle || "default")
+    readonly property bool weatherShowIcon: Boolean(barValues.weatherShowIcon !== undefined ? barValues.weatherShowIcon : true)
 
     property real barOpacity: ThemeBackend.elementOpacity
 

@@ -776,6 +776,22 @@
           "icon": "Icone pulite senza sfondo",
           "christmas": "Pulsanti a palline di Natale con cappello di Babbo Natale"
         }
+      },
+      "weather": {
+        "style": {
+          "title": "Stile meteo",
+          "desc": "Scegli l'aspetto del modulo meteo",
+          "name": {
+            "default": "Predefinito",
+            "christmas": "Natale"
+          },
+          "default": "Icona meteo con la temperatura attuale",
+          "christmas": "Temperatura gelata con neve e cappello di Babbo Natale"
+        },
+        "show_icon": {
+          "title": "Mostra icona",
+          "desc": "Mostra l'icona meteo accanto alla temperatura"
+        }
       }
     },
     "theme": {

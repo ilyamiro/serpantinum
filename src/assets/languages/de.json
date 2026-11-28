@@ -776,6 +776,22 @@
           "icon": "Saubere Symbole ohne Hintergrund",
           "christmas": "Hängende Christbaumkugeln mit Weihnachtsmütze"
         }
+      },
+      "weather": {
+        "style": {
+          "title": "Wetterstil",
+          "desc": "Wähle das Aussehen des Wettermoduls",
+          "name": {
+            "default": "Standard",
+            "christmas": "Weihnachten"
+          },
+          "default": "Wettersymbol mit aktueller Temperatur",
+          "christmas": "Frostige Temperatur mit Schneefall und Weihnachtsmütze"
+        },
+        "show_icon": {
+          "title": "Symbol anzeigen",
+          "desc": "Wettersymbol neben der Temperatur anzeigen"
+        }
       }
     },
     "theme": {

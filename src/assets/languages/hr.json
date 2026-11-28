@@ -776,6 +776,22 @@
           "icon": "Jednostavne ikone bez pozadine",
           "christmas": "Gumbi kuglice s kapom Djeda Božićnjaka"
         }
+      },
+      "weather": {
+        "style": {
+          "title": "Stil vremena",
+          "desc": "Odaberite izgled modula vremenske prognoze",
+          "name": {
+            "default": "Zadano",
+            "christmas": "Božić"
+          },
+          "default": "Ikona vremena s trenutnom temperaturom",
+          "christmas": "Ledena temperatura sa snijegom i kapom Djeda Božićnjaka"
+        },
+        "show_icon": {
+          "title": "Prikaži ikonu",
+          "desc": "Prikaži ikonu vremena pokraj temperature"
+        }
       }
     },
     "theme": {

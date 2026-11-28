@@ -776,6 +776,22 @@
           "icon": "Icônes épurées sans arrière-plan",
           "christmas": "Boutons boules de Noël avec un bonnet de Père Noël"
         }
+      },
+      "weather": {
+        "style": {
+          "title": "Style météo",
+          "desc": "Choisissez l'apparence du module météo",
+          "name": {
+            "default": "Par défaut",
+            "christmas": "Noël"
+          },
+          "default": "Icône météo avec la température actuelle",
+          "christmas": "Température givrée avec chute de neige et bonnet de Père Noël"
+        },
+        "show_icon": {
+          "title": "Afficher l'icône",
+          "desc": "Afficher l'icône météo à côté de la température"
+        }
       }
     },
     "theme": {

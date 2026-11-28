@@ -247,13 +247,29 @@ QtObject {
             name: typeof I18n !== "undefined" ? I18n.t("guide.bar.modules.weather", "Weather") : "Weather",
             icon: "󰖐",
             defaultVariant: "default",
-            styleKey: "",
+            styleKey: "weatherStyle",
             z: 10,
             aliases: [],
             groupable: true,
             defaultZone: "center",
             expandGroupCross: false,
-            face: "faces/weather/WeatherFace.qml"
+            face: "faces/weather/WeatherFace.qml",
+            variants: {
+                "default": {
+                    id: "default",
+                    name: typeof I18n !== "undefined" ? I18n.t("guide.bar.weather.style.name.default", "Default") : "Default",
+                    desc: typeof I18n !== "undefined" ? I18n.t("guide.bar.weather.style.default", "Weather icon with the current temperature") : "Weather icon with the current temperature",
+                    icon: "󰖐",
+                    face: "faces/weather/WeatherFace.qml"
+                },
+                "christmas": {
+                    id: "christmas",
+                    name: typeof I18n !== "undefined" ? I18n.t("guide.bar.weather.style.name.christmas", "Christmas") : "Christmas",
+                    desc: typeof I18n !== "undefined" ? I18n.t("guide.bar.weather.style.christmas", "Frosted temperature with snowfall and a Santa hat") : "Frosted temperature with snowfall and a Santa hat",
+                    icon: "󰼶",
+                    face: "faces/weather/WeatherFace.qml"
+                }
+            }
         },
         "sysmon": {
             name: typeof I18n !== "undefined" ? I18n.t("guide.bar.modules.sysmon", "System monitor") : "System monitor",

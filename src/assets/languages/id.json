@@ -776,6 +776,22 @@
           "icon": "Ikon bersih tanpa latar belakang",
           "christmas": "Tombol hiasan gantung dengan topi Sinterklas"
         }
+      },
+      "weather": {
+        "style": {
+          "title": "Gaya cuaca",
+          "desc": "Pilih tampilan modul cuaca",
+          "name": {
+            "default": "Bawaan",
+            "christmas": "Natal"
+          },
+          "default": "Ikon cuaca dengan suhu saat ini",
+          "christmas": "Suhu beku dengan salju turun dan topi Sinterklas"
+        },
+        "show_icon": {
+          "title": "Tampilkan ikon",
+          "desc": "Tampilkan ikon cuaca di samping suhu"
+        }
       }
     },
     "theme": {

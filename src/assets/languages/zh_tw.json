@@ -776,6 +776,22 @@
           "icon": "無背景的簡潔圖示",
           "christmas": "戴聖誕帽的懸掛吊飾按鈕"
         }
+      },
+      "weather": {
+        "style": {
+          "title": "天氣樣式",
+          "desc": "選擇天氣模組的外觀",
+          "name": {
+            "default": "預設",
+            "christmas": "聖誕"
+          },
+          "default": "天氣圖示與目前溫度",
+          "christmas": "帶飄雪與聖誕帽的冰霜溫度"
+        },
+        "show_icon": {
+          "title": "顯示圖示",
+          "desc": "在溫度旁顯示天氣圖示"
+        }
       }
     },
     "theme": {
