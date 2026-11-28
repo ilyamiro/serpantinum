@@ -103,6 +103,20 @@ Rectangle {
                         Audio.setVolumeAndUnmute(Audio.effectiveSink, pct, true);
                     }
                 }
+
+                Loader {
+                    anchors.fill: parent
+                    active: Festive.decorations
+                    sourceComponent: Component {
+                        SystemPanelSliderChristmasDecor {
+                            panel: slidersBox.panel
+                            slider: volSlider
+                            stripeColor: Festive.red
+                            creamColor: Festive.cream
+                            muted: slidersBox.panel.sysMuted
+                        }
+                    }
+                }
             }
         }
 
@@ -158,6 +172,19 @@ Rectangle {
                     let pct = Math.max(0, Math.min(100, Math.round(val)));
                     briSlider.value = pct;
                     Brightness.set(pct);
+                }
+
+                Loader {
+                    anchors.fill: parent
+                    active: Festive.decorations
+                    sourceComponent: Component {
+                        SystemPanelSliderChristmasDecor {
+                            panel: slidersBox.panel
+                            slider: briSlider
+                            stripeColor: Festive.gold
+                            creamColor: Festive.cream
+                        }
+                    }
                 }
             }
         }

@@ -5,6 +5,7 @@ import "../"
 import "../reusables"
 
 RowLayout {
+    id: powerRow
     required property var panel
 
     Layout.fillWidth: true
@@ -30,6 +31,7 @@ RowLayout {
 
             property bool isHibernate: cmd === "hibernate"
             property bool isDisabled: isHibernate && !panel.canHibernate
+            property bool isDanger: danger
             property bool showError: false
             property int chargingSoundHandle: -1
 
@@ -134,6 +136,22 @@ RowLayout {
                 property real lift: (actionCapsule.fillLevel > 0.001 && actionCapsule.fillLevel < 0.999) ? 1.0 : 0.0
                 Behavior on lift { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
                 scale: 1.0 + 0.07 * lift
+            }
+
+            Loader {
+                anchors.fill: parent
+                active: Festive.decorations
+                sourceComponent: Component {
+                    SystemPanelPowerChristmasDecor {
+                        panel: powerRow.panel
+                        cornerRadius: actionCapsule.radius
+                        hovered: actionMa.containsMouse
+                        disabled: actionCapsule.isDisabled
+                        danger: actionCapsule.isDanger
+                        fillLevel: actionCapsule.fillLevel
+                        glassActive: capsuleGlass.active
+                    }
+                }
             }
 
             Rectangle {

@@ -24,6 +24,11 @@ Item {
         readonly property bool isHovered: qaMa.containsMouse
         property real customFontSize: 0
         property string customFontFamily: ""
+        property string actionId: ""
+        property color festiveBulbColor: Festive.gold
+        property int festiveSeed: 1
+        property bool festiveShowHat: false
+        property bool festiveShowHolly: false
 
         property real togglePulse: 0.0
 
@@ -65,6 +70,55 @@ Item {
             NumberAnimation { duration: 250; easing.type: Easing.OutQuart }
         }
 
+        Loader {
+            anchors.fill: parent
+            active: Festive.decorations
+            sourceComponent: Component {
+                Item {
+                    id: qaUnder
+                    anchors.fill: parent
+                    enabled: false
+                    readonly property bool running: view.panel.visible && visible
+                    readonly property bool glowing: qaBtn.actionId === "nightlight" && qaBtn.isActive
+                    readonly property bool brewing: qaBtn.actionId === "caffeine" && qaBtn.isActive
+
+                    Rectangle {
+                        anchors.fill: parent
+                        radius: qaBtn.radius
+                        visible: !qaBtn.isActive
+                        color: Qt.rgba(Festive.green.r, Festive.green.g, Festive.green.b, qaGlass.active ? 0.08 : 0.1)
+                    }
+
+                    Rectangle {
+                        id: nightHalo
+                        anchors.centerIn: parent
+                        property real pulse: 0
+                        width: Math.min(parent.width, parent.height) * (0.62 + 0.16 * pulse)
+                        height: width
+                        radius: width / 2
+                        visible: qaUnder.glowing
+                        color: Qt.rgba(Festive.gold.r, Festive.gold.g, Festive.gold.b, 0.18 + 0.14 * pulse)
+
+                        SequentialAnimation on pulse {
+                            running: nightHalo.visible && qaUnder.running
+                            loops: Animation.Infinite
+                            NumberAnimation { to: 1; duration: 1100; easing.type: Easing.InOutSine }
+                            NumberAnimation { to: 0; duration: 1100; easing.type: Easing.InOutSine }
+                        }
+                    }
+
+                    Rectangle {
+                        anchors.centerIn: parent
+                        width: Math.min(parent.width, parent.height) * 0.64
+                        height: width
+                        radius: width / 2
+                        visible: qaUnder.brewing
+                        color: Qt.rgba(Festive.gold.r, Festive.gold.g, Festive.gold.b, 0.18)
+                    }
+                }
+            }
+        }
+
         Text {
             anchors.centerIn: parent
             font.family: qaBtn.customFontFamily !== "" ? qaBtn.customFontFamily : ThemeBackend.iconFont
@@ -89,6 +143,25 @@ Item {
                 else qaBtn.leftClicked();
             }
         }
+
+        Loader {
+            z: 3
+            anchors.fill: parent
+            active: Festive.decorations
+            sourceComponent: Component {
+                SystemPanelQuickActionChristmasDecor {
+                    panel: view.panel
+                    actionId: qaBtn.actionId
+                    isActive: qaBtn.isActive
+                    isHovered: qaBtn.isHovered
+                    cornerRadius: qaBtn.radius
+                    bulbColor: qaBtn.festiveBulbColor
+                    seed: qaBtn.festiveSeed
+                    showHat: qaBtn.festiveShowHat
+                    showHolly: qaBtn.festiveShowHolly
+                }
+            }
+        }
     }
 
     z: 5
@@ -104,6 +177,10 @@ Item {
 
         QuickActionBtn {
             id: nightLightBtn
+            actionId: "nightlight"
+            festiveBulbColor: Festive.gold
+            festiveSeed: 3
+            festiveShowHat: true
             iconText: "󰖔"
             activeColor: ThemeBackend.peach
             isActive: Gamma.anyEnabled
@@ -120,6 +197,9 @@ Item {
 
         QuickActionBtn {
             id: coffeeBtn
+            actionId: "caffeine"
+            festiveBulbColor: Festive.green
+            festiveSeed: 7
             activeColor: Qt.tint(ThemeBackend.peach, "#5c3016")
 
             isActive: view.idleService ? view.idleService.caffeineActive : false
@@ -154,6 +234,9 @@ Item {
         }
 
         QuickActionBtn {
+            actionId: "wifi"
+            festiveBulbColor: Festive.blue
+            festiveSeed: 11
             iconText: isActive ? "󰤨" : "󰤮"
             activeColor: ThemeBackend.blue
             isActive: Connectivity.wifiEnabled
@@ -167,6 +250,9 @@ Item {
         }
 
         QuickActionBtn {
+            actionId: "bluetooth"
+            festiveBulbColor: Festive.gold
+            festiveSeed: 23
             iconText: isActive ? "󰂯" : "󰂲"
             activeColor: ThemeBackend.mauve
             isActive: Connectivity.bluetoothEnabled
@@ -180,6 +266,10 @@ Item {
         }
 
         QuickActionBtn {
+            actionId: "airplane"
+            festiveBulbColor: Festive.red
+            festiveSeed: 31
+            festiveShowHolly: true
             iconText: "󰀝"
             activeColor: ThemeBackend.red
             isActive: Connectivity.airplaneMode
