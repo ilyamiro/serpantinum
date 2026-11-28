@@ -410,6 +410,17 @@ MusicEqualizerState {
                 }
             }
 
+            Loader {
+                z: 0
+                anchors.fill: parent
+                active: Festive.decorations
+                sourceComponent: Component {
+                    MusicChristmasUnder {
+                        root: popupRoot
+                    }
+                }
+            }
+
             ColumnLayout {
                 anchors.fill: parent
                 anchors.margins: popupRoot.s(18)
@@ -434,11 +445,56 @@ MusicEqualizerState {
                     Layout.preferredHeight: popupRoot.s(2)
                     Layout.topMargin: popupRoot.s(16)
                     Layout.bottomMargin: popupRoot.s(16)
-                    color: "#1AFFFFFF"
+                    color: Festive.decorations ? "transparent" : "#1AFFFFFF"
                     radius: popupRoot.s(1)
 
                     opacity: popupRoot.introSeparator
                     transform: Translate { y: popupRoot.s(12) * (1 - popupRoot.introSeparator) }
+
+                    Loader {
+                        anchors.verticalCenter: parent.verticalCenter
+                        anchors.left: parent.left
+                        anchors.right: parent.right
+                        height: Math.max(2, popupRoot.s(2.4))
+                        active: Festive.decorations
+                        sourceComponent: Component {
+                            Canvas {
+                                enabled: false
+                                opacity: 0.55
+                                property color stripe: Festive.red
+                                property color cream: Festive.cream
+                                onWidthChanged: requestPaint()
+                                onHeightChanged: requestPaint()
+                                onStripeChanged: requestPaint()
+                                onCreamChanged: requestPaint()
+                                onPaint: {
+                                    let ctx = getContext("2d");
+                                    ctx.reset();
+                                    let w = width, h = height;
+                                    if (w <= 0 || h <= 0) return;
+                                    let r = h / 2;
+                                    ctx.save();
+                                    ctx.beginPath();
+                                    ctx.roundedRect(0, 0, w, h, r, r);
+                                    ctx.clip();
+                                    ctx.fillStyle = cream;
+                                    ctx.fillRect(0, 0, w, h);
+                                    ctx.fillStyle = stripe;
+                                    let step = Math.max(6, h * 3.5);
+                                    for (let x = -h; x < w + step; x += step) {
+                                        ctx.beginPath();
+                                        ctx.moveTo(x, h);
+                                        ctx.lineTo(x + step * 0.5, h);
+                                        ctx.lineTo(x + step * 0.5 + h, 0);
+                                        ctx.lineTo(x + h, 0);
+                                        ctx.closePath();
+                                        ctx.fill();
+                                    }
+                                    ctx.restore();
+                                }
+                            }
+                        }
+                    }
                 }
 
                 ColumnLayout {
@@ -468,6 +524,17 @@ MusicEqualizerState {
                             root: popupRoot
                         }
                     }
+                }
+            }
+        }
+
+        Loader {
+            z: 200
+            anchors.fill: parent
+            active: Festive.decorations
+            sourceComponent: Component {
+                MusicChristmasOver {
+                    root: popupRoot
                 }
             }
         }
