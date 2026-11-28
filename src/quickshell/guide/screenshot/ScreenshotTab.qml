@@ -349,6 +349,7 @@ GuideTab {
                 }
 
                 ScrollBar.vertical: StyledScrollBar {
+                    policy: ScrollBar.AlwaysOff
                     rootObj: screenshotTabRoot.rootObj
                     hoveredActive: listHover.hovered
                 }
