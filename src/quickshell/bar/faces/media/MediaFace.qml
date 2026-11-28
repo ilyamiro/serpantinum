@@ -199,6 +199,7 @@ BarFaceBase {
                 showProgress: root.isMediaActive && !root.isVertical
                 showGarland: !root.isVertical
                 progress: root.playProgress
+                cornerInset: Math.min(root.height / 2, (root.module && root.module.radius !== undefined) ? root.module.radius : ThemeBackend.borderRadius) * 0.8
                 sideInset: root.s(8)
             }
         }

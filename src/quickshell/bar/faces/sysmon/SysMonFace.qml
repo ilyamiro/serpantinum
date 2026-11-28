@@ -39,7 +39,11 @@ BarFaceBase {
     }
 
     property bool showLayout: (!barWindow || isPreview) ? true : false
-    property int circleSize: s(isCompact ? 22 : 28)
+    property int circleSize: {
+        let base = s(isCompact ? 22 : 28);
+        if (!isChristmas || isVertical || height <= 0) return base;
+        return Math.min(base, Math.floor((height - s(2)) / 1.2));
+    }
 
     property bool isSysVisible: moduleActive && showLayout
     property color basePrimary: (ThemeBackend.primary !== undefined && ThemeBackend.primary !== "") ? ThemeBackend.primary : ThemeBackend.mauve
@@ -166,6 +170,7 @@ BarFaceBase {
         id: sysLayout
         vertical: root.isVertical
         anchors.centerIn: parent
+        anchors.verticalCenterOffset: (root.isChristmas && !root.isVertical) ? root.circleSize * 0.1 : 0
         spacing: root.s(root.isCompact ? 5 : 6)
         property int circleSize: root.circleSize
 

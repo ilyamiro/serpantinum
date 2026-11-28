@@ -37,10 +37,22 @@ Item {
         return Qt.rgba(a.r + (b.r - a.r) * t, a.g + (b.g - a.g) * t, a.b + (b.b - a.b) * t, a.a + (b.a - a.a) * t);
     }
 
+    readonly property bool animating: Boolean(face.visible && face.widget && face.widget.moduleActive
+        && face.activeIdx >= 0
+        && (!face.widget.barWindow || face.widget.barWindow.isStartupReady !== false))
+
+    property real rise: 0
+
+    NumberAnimation on rise {
+        running: face.animating
+        from: 0
+        to: 1
+        duration: 2400
+        loops: Animation.Infinite
+    }
+
     SequentialAnimation {
-        running: Boolean(face.visible && face.widget && face.widget.moduleActive
-            && face.activeIdx >= 0
-            && (!face.widget.barWindow || face.widget.barWindow.isStartupReady !== false))
+        running: face.animating
         loops: Animation.Infinite
         NumberAnimation { target: face; property: "twinkle"; to: 1; duration: 1300; easing.type: Easing.InOutSine }
         NumberAnimation { target: face; property: "twinkle"; to: 0; duration: 1300; easing.type: Easing.InOutSine }
@@ -89,11 +101,46 @@ Item {
 
                     Rectangle {
                         anchors.centerIn: body
-                        width: face.box * 1.9
+                        width: face.box * 1.35
                         height: width
                         radius: width / 2
-                        color: Qt.alpha(slot.wrap, 0.16 + 0.12 * face.twinkle)
+                        color: Qt.alpha(slot.wrap, 0.05 + 0.04 * face.twinkle)
                         visible: slot.isActive
+                    }
+
+                    Item {
+                        id: spill
+                        width: face.box * 0.66
+                        height: face.box * 0.55
+                        x: (gift.width - width) / 2
+                        y: face.lidH - height + face.u
+                        opacity: slot.isActive ? 1 : 0
+                        visible: opacity > 0
+                        Behavior on opacity { NumberAnimation { duration: 380; easing.type: Easing.OutCubic } }
+
+                        Rectangle {
+                            anchors.fill: parent
+                            radius: width / 2
+                            gradient: Gradient {
+                                GradientStop { position: 0.0; color: Qt.alpha(Festive.gold, 0) }
+                                GradientStop { position: 1.0; color: Qt.alpha(Festive.gold, 0.32 + 0.16 * face.twinkle) }
+                            }
+                        }
+
+                        Repeater {
+                            model: 3
+                            Rectangle {
+                                required property int index
+                                readonly property real p: (face.rise + index / 3) % 1
+                                width: Math.max(1.5, face.u * (index === 1 ? 1.8 : 1.4))
+                                height: width
+                                radius: width / 2
+                                color: index === 1 ? Festive.snow : Festive.gold
+                                x: spill.width * (0.3 + 0.2 * index) - width / 2 + Math.sin((p + index * 0.4) * 6.283) * face.u * 1.2
+                                y: spill.height - p * face.box * 0.62
+                                opacity: Math.sin(p * Math.PI)
+                            }
+                        }
                     }
 
                     Rectangle {

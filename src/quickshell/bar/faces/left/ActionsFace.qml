@@ -139,7 +139,7 @@ BarFaceBase {
                 id: swing
                 width: parent.width
                 height: xmasBody.stackH
-                y: (parent.height - height) / 2
+                y: (parent.height - height) / 2 - root.s(1.5)
                 transformOrigin: Item.Top
                 property real sway: 0
                 rotation: sway * 3
