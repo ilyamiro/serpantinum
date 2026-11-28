@@ -107,6 +107,8 @@ BarPillFaceBase {
     readonly property bool batWarn: !isDesktop && !isCharging && batCap > 15 && batCap <= 25
     readonly property color candyA: batLow ? Festive.red : (isCharging ? Festive.green : (batWarn ? Festive.gold : Festive.red))
     readonly property color candyB: batLow ? Qt.darker(Festive.red, 2.1) : Festive.cream
+    readonly property color festiveInk: batLow ? Festive.cream : Qt.darker(candyA, 3.2)
+    readonly property color festiveHalo: batLow ? Qt.alpha(Qt.darker(Festive.red, 2.6), 0.9) : Qt.alpha(Festive.cream, 0.85)
     readonly property color festiveBulb: batLow ? Festive.red : (isCharging ? Festive.green : (batWarn ? Festive.gold : Festive.red))
 
     readonly property var batPill: pillLoader.item ? pillLoader.item.pill : null
@@ -305,9 +307,9 @@ BarPillFaceBase {
                         text: (!root.isDesktop && root.batStyle === "minimal" && root.isCharging) ? "󱐋" : root.batIcon
                         font.family: ThemeBackend.fontFamily
                         font.pixelSize: root.isDesktop ? s(root.isCompact ? 15 : 16) : s(root.isCompact ? 12 : 13.5)
-                        color: contentRow.festive ? Festive.snow : (root.isDesktop ? ThemeBackend.red : (root.isCompact ? ThemeBackend.text : ThemeBackend.subtext0))
+                        color: contentRow.festive ? root.festiveInk : (root.isDesktop ? ThemeBackend.red : (root.isCompact ? ThemeBackend.text : ThemeBackend.subtext0))
                         style: contentRow.festive ? Text.Outline : Text.Normal
-                        styleColor: Qt.alpha(Qt.darker(root.candyA, 2.6), 0.9)
+                        styleColor: root.festiveHalo
                         anchors.verticalCenter: parent.verticalCenter
                     }
 
@@ -318,9 +320,9 @@ BarPillFaceBase {
                         font.family: ThemeBackend.fontFamily
                         font.pixelSize: s(root.isCompact ? 11 : 12.6)
                         font.bold: true
-                        color: contentRow.festive ? Festive.snow : ThemeBackend.text
+                        color: contentRow.festive ? root.festiveInk : ThemeBackend.text
                         style: contentRow.festive ? Text.Outline : Text.Normal
-                        styleColor: Qt.alpha(Qt.darker(root.candyA, 2.6), 0.9)
+                        styleColor: root.festiveHalo
                         anchors.verticalCenter: parent.verticalCenter
                     }
                 }
@@ -541,9 +543,9 @@ BarPillFaceBase {
                         font.family: ThemeBackend.fontFamily
                         font.pixelSize: root.isDesktop ? s(root.isCompact ? 15 : 16) : s(root.isCompact ? 12 : 13)
                         readonly property bool festive: root.isChristmasStyle && !root.isDesktop && !batBtnGlass.active
-                        color: festive ? Festive.snow : (root.isDesktop ? ThemeBackend.red : (root.isCompact ? ThemeBackend.text : ThemeBackend.subtext0))
+                        color: festive ? root.festiveInk : (root.isDesktop ? ThemeBackend.red : (root.isCompact ? ThemeBackend.text : ThemeBackend.subtext0))
                         style: festive ? Text.Outline : Text.Normal
-                        styleColor: Qt.alpha(Qt.darker(root.candyA, 2.6), 0.9)
+                        styleColor: root.festiveHalo
                     }
                 }
 
