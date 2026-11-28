@@ -498,16 +498,28 @@ html[data-scrolled='true'] .navbar {
 .navbar__item.navbar__link.navbar-kofi-link,
 .menu__link.navbar-kofi-link {
   gap: 0.4rem;
-  background-color: rgba(var(--theme-primary-rgb), 0.12);
-  color: var(--ifm-color-primary);
+  background-color: rgba(229, 72, 77, 0.1);
+  color: #d63b40;
   font-weight: 600;
   padding: 0 0.9rem;
 }
 
+[data-theme='dark'] .navbar__item.navbar__link.navbar-kofi-link,
+[data-theme='dark'] .menu__link.navbar-kofi-link {
+  background-color: rgba(255, 138, 135, 0.1);
+  color: #ff9a97;
+}
+
 .navbar__item.navbar__link.navbar-kofi-link:hover,
 .menu__link.navbar-kofi-link:hover {
-  background-color: rgba(var(--theme-primary-rgb), 0.2);
-  color: var(--ifm-heading-color);
+  background-color: rgba(229, 72, 77, 0.2);
+  color: #d63b40;
+}
+
+[data-theme='dark'] .navbar__item.navbar__link.navbar-kofi-link:hover,
+[data-theme='dark'] .menu__link.navbar-kofi-link:hover {
+  background-color: rgba(255, 138, 135, 0.2);
+  color: #ffb3b1;
 }
 
 .navbar-kofi-link::before {
@@ -532,12 +544,14 @@ html[data-scrolled='true'] .navbar {
   padding: 0;
   font-size: 0;
   line-height: 0;
+  background-color: rgba(var(--theme-primary-rgb), 0.08);
   color: var(--text-muted);
 }
 
 .navbar__item.navbar-github-link:hover,
 .navbar__item.navbar-reddit-link:hover,
 .navbar__item.navbar-telegram-link:hover {
+  background-color: rgba(var(--theme-primary-rgb), 0.16);
   color: var(--ifm-heading-color);
 }
 
