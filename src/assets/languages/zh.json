@@ -438,11 +438,13 @@
               "pacman": "吃豆人",
               "morph": "变形",
               "trace": "轨迹",
-              "christmas": "圣诞"
+              "christmas": "圣诞",
+              "christmas_2": "圣诞礼物"
             },
             "morph": "富有表现力的变形图形",
             "trace": "带流动脉冲的连接节点",
-            "christmas": "闪亮圣诞彩灯花环"
+            "christmas": "闪亮圣诞彩灯花环",
+            "christmas_2": "在当前工作区打开的包装礼物"
           },
           "name": "工作区"
         },
@@ -799,6 +801,18 @@
         "show_icon": {
           "title": "显示图标",
           "desc": "在温度旁显示天气图标"
+        }
+      },
+      "tray": {
+        "style": {
+          "title": "托盘样式",
+          "desc": "选择系统托盘的外观",
+          "name": {
+            "default": "默认",
+            "christmas": "圣诞"
+          },
+          "default": "普通托盘图标",
+          "christmas": "每个应用都有专属的节日装饰"
         }
       }
     },

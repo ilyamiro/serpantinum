@@ -438,11 +438,13 @@
               "pacman": "Pacman",
               "morph": "Morph",
               "trace": "Spur",
-              "christmas": "Weihnachten"
+              "christmas": "Weihnachten",
+              "christmas_2": "Weihnachtsgeschenke"
             },
             "morph": "Ausdrucksstarke wandelbare Formen",
             "trace": "Verbundene Knoten mit wanderndem Impuls",
-            "christmas": "Girlande aus leuchtenden Weihnachtslichtern"
+            "christmas": "Girlande aus leuchtenden Weihnachtslichtern",
+            "christmas_2": "Verpackte Geschenke, die sich auf dem aktiven Arbeitsbereich öffnen"
           },
           "name": "Arbeitsbereiche"
         },
@@ -799,6 +801,18 @@
         "show_icon": {
           "title": "Symbol anzeigen",
           "desc": "Wettersymbol neben der Temperatur anzeigen"
+        }
+      },
+      "tray": {
+        "style": {
+          "title": "Tray-Stil",
+          "desc": "Wähle das Aussehen des Systemtrays",
+          "name": {
+            "default": "Standard",
+            "christmas": "Weihnachten"
+          },
+          "default": "Schlichte Tray-Symbole",
+          "christmas": "Jede App bekommt ihre eigene festliche Dekoration"
         }
       }
     },

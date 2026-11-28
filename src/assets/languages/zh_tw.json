@@ -438,11 +438,13 @@
               "pacman": "小精靈",
               "morph": "變形",
               "trace": "軌跡",
-              "christmas": "聖誕"
+              "christmas": "聖誕",
+              "christmas_2": "聖誕禮物"
             },
             "morph": "富有表現力的變形圖形",
             "trace": "帶流動脈衝的連接節點",
-            "christmas": "閃亮聖誕燈泡花環"
+            "christmas": "閃亮聖誕燈泡花環",
+            "christmas_2": "在目前工作區打開的包裝禮物"
           },
           "name": "工作區"
         },
@@ -799,6 +801,18 @@
         "show_icon": {
           "title": "顯示圖示",
           "desc": "在溫度旁顯示天氣圖示"
+        }
+      },
+      "tray": {
+        "style": {
+          "title": "系統匣樣式",
+          "desc": "選擇系統匣的外觀",
+          "name": {
+            "default": "預設",
+            "christmas": "聖誕"
+          },
+          "default": "一般系統匣圖示",
+          "christmas": "每個應用程式都有專屬的節日裝飾"
         }
       }
     },

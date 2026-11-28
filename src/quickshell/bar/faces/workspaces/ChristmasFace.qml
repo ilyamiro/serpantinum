@@ -27,6 +27,8 @@ Item {
     readonly property real sag: s(3.4)
     readonly property real wireW: s(compact ? 1.8 : 2.2)
     readonly property real length: shownCount * pitch
+    readonly property real strandAmp: s(compact ? 2.4 : 2.8)
+    readonly property real strandTilt: 28
 
     readonly property var palette: [Festive.red, Festive.gold, Festive.green, Festive.blue]
 
@@ -48,6 +50,7 @@ Item {
     function attachA(slot) { return (slot + 0.5) * pitch; }
 
     function wireCAt(a) {
+        if (isVertical) return cross / 2 + strandAmp * Math.sin(Math.PI * a / pitch);
         if (shownCount <= 0) return hook;
         const clamped = Math.max(0, Math.min(length, a));
         const k = Math.floor(clamped / pitch - 0.5);
@@ -59,7 +62,7 @@ Item {
         return hook + sag * Math.min(1, span / pitch) * 4 * t * (1 - t);
     }
 
-    function mapX(a, c) { return isVertical ? (onRight ? cross - c : c) : a; }
+    function mapX(a, c) { return isVertical ? c : a; }
     function mapY(a, c) { return isVertical ? a : c; }
 
     function snapSpark() {
@@ -132,7 +135,7 @@ Item {
         visible: face.shownCount > 0
 
         readonly property var signature: [face.shownCount, face.pitch, face.cross, face.hook, face.sag,
-            face.wireW, face.isVertical, face.onRight, Festive.green, Festive.red, Festive.gold, width, height]
+            face.wireW, face.strandAmp, face.isVertical, face.onRight, Festive.green, Festive.red, Festive.gold, width, height]
         onSignatureChanged: requestPaint()
 
         onPaint: {
@@ -202,7 +205,7 @@ Item {
             const pins = [0, L];
             for (let i = 0; i < pins.length; i++) {
                 ctx.beginPath();
-                ctx.arc(face.mapX(pins[i], face.hook), face.mapY(pins[i], face.hook), face.s(1.5), 0, Math.PI * 2);
+                ctx.arc(face.mapX(pins[i], face.wireCAt(pins[i])), face.mapY(pins[i], face.wireCAt(pins[i])), face.s(1.5), 0, Math.PI * 2);
                 ctx.fill();
             }
         }
@@ -251,12 +254,11 @@ Item {
                     height: face.bulbH
                     transformOrigin: Item.Top
                     readonly property real swing: slot.lamp ? face.flash * 14 * Math.sin((1 - face.flash) * 15) : 0
-                    rotation: (face.isVertical ? (face.onRight ? 90 : -90) : 0) + swing
+                    readonly property real strandX: face.wireCAt(slot.y + slot.height / 2)
+                    rotation: (face.isVertical ? (strandX > face.cross / 2 ? -face.strandTilt : face.strandTilt) : 0) + swing
                     scale: slot.pressed ? 0.92 : (slot.lamp ? 1.14 : (slot.isHovered ? 1.1 : 1.0))
                     Behavior on scale { NumberAnimation { duration: 260; easing.type: Easing.OutBack } }
-                    x: face.isVertical
-                        ? (face.onRight ? face.cross - face.hook : face.hook) - width / 2
-                        : (slot.width - width) / 2
+                    x: face.isVertical ? strandX - width / 2 : (slot.width - width) / 2
                     y: face.isVertical ? slot.height / 2 : face.hook
 
                     Rectangle {

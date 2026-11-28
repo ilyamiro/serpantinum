@@ -438,11 +438,13 @@
               "pacman": "Pacman",
               "morph": "Morph",
               "trace": "Trace",
-              "christmas": "Christmas"
+              "christmas": "Christmas",
+              "christmas_2": "Christmas gifts"
             },
             "morph": "Expressive morphing shapes",
             "trace": "Connected nodes with traveling pulse",
-            "christmas": "Garland of glowing Christmas bulbs"
+            "christmas": "Garland of glowing Christmas bulbs",
+            "christmas_2": "Wrapped gifts that open on the active workspace"
           },
           "name": "Workspaces"
         },
@@ -799,6 +801,18 @@
         "show_icon": {
           "title": "Show icon",
           "desc": "Display the weather condition icon next to the temperature"
+        }
+      },
+      "tray": {
+        "style": {
+          "title": "Tray style",
+          "desc": "Choose the visual appearance of the system tray",
+          "name": {
+            "default": "Default",
+            "christmas": "Christmas"
+          },
+          "default": "Plain tray icons",
+          "christmas": "Each app gets its own festive decoration"
         }
       }
     },

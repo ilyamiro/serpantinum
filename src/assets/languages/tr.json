@@ -438,11 +438,13 @@
               "pacman": "Pacman",
               "morph": "Morf",
               "trace": "İz",
-              "christmas": "Noel"
+              "christmas": "Noel",
+              "christmas_2": "Noel hediyeleri"
             },
             "morph": "Dönüşen ifadeli şekiller",
             "trace": "Hareketli nabızlı bağlı düğümler",
-            "christmas": "Parlayan Noel ampullerinden çelenk"
+            "christmas": "Parlayan Noel ampullerinden çelenk",
+            "christmas_2": "Etkin çalışma alanında açılan paketli hediyeler"
           },
           "name": "Çalışma alanları"
         },
@@ -799,6 +801,18 @@
         "show_icon": {
           "title": "Simgeyi göster",
           "desc": "Hava durumu simgesini sıcaklığın yanında göster"
+        }
+      },
+      "tray": {
+        "style": {
+          "title": "Tepsi stili",
+          "desc": "Sistem tepsisinin görünümünü seçin",
+          "name": {
+            "default": "Varsayılan",
+            "christmas": "Noel"
+          },
+          "default": "Sade tepsi simgeleri",
+          "christmas": "Her uygulama kendine özel bir bayram süsü alır"
         }
       }
     },

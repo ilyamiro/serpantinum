@@ -7,6 +7,7 @@ Item {
     id: face
     property var widget: null
 
+    readonly property bool isVertical: widget ? widget.orientation === "vertical" : false
     readonly property bool compact: widget ? Boolean(widget.isCompact) : false
 
     function s(v) { return widget ? widget.s(v) : v; }
@@ -19,14 +20,16 @@ Item {
     readonly property real box: s(compact ? 14 : 16)
     readonly property real bodyH: box * 0.72
     readonly property real lidH: box * 0.3
-    readonly property real pitch: s(compact ? 23 : 26)
+    readonly property real pitch: isVertical ? s(compact ? 23 : 26) : s(compact ? 20 : 23)
     readonly property real cross: s(compact ? 24 : 28)
 
     readonly property var wrapPalette: [Festive.red, Festive.green, Festive.blue, Festive.gold]
     readonly property var ribbonPalette: [Festive.gold, Festive.red, Festive.snow, Festive.red]
 
-    implicitWidth: cross
-    implicitHeight: shownCount * pitch
+    readonly property real length: shownCount * pitch
+
+    implicitWidth: isVertical ? cross : length
+    implicitHeight: isVertical ? length : cross
 
     property real twinkle: 0
 
@@ -45,7 +48,7 @@ Item {
 
     AxisFlow {
         id: wsLayout
-        vertical: true
+        vertical: face.isVertical
 
         Repeater {
             model: face.widget ? (face.widget.slotModel || face.widget.workspaceCount) : 0
@@ -53,15 +56,16 @@ Item {
             delegate: WorkspaceSlot {
                 id: slot
                 widget: face.widget
-                isVertical: true
+                isVertical: face.isVertical
                 cascadeBaseDelay: 0
                 cascadeStepDelay: 55
                 slideDuration: 500
                 slideEasing: Easing.OutBack
                 opacityDuration: 450
 
-                width: face.cross
-                height: shown ? face.pitch : 0
+                readonly property real len: shown ? face.pitch : 0
+                width: face.isVertical ? face.cross : len
+                height: face.isVertical ? len : face.cross
 
                 readonly property color wrap: face.wrapPalette[index % 4]
                 readonly property color ribbon: face.ribbonPalette[index % 4]

@@ -20,6 +20,28 @@ BarFaceBase {
 
     property bool showLayout: false
 
+    readonly property string trayStyle: String(readSetting("trayStyle", "", "default"))
+    readonly property bool isChristmas: trayStyle === "christmas"
+    readonly property bool christmasRunning: isChristmas && showLayout && root.visible && moduleActive && (!barWindow || barWindow.visible !== false)
+    readonly property var decorKinds: ["hat", "holly", "snow", "bow", "star", "bell"]
+    readonly property var decorTints: [Festive.red, Festive.gold, Festive.blue, Festive.green]
+
+    function itemHash(text) {
+        let h = 7;
+        for (let i = 0; i < text.length; i++) h = (h * 31 + text.charCodeAt(i)) % 1000003;
+        return h;
+    }
+
+    function decorKindFor(text, hash) {
+        let t = text.toLowerCase();
+        if (/spotify|music|player|audio|rhythmbox|mpd|easyeffects|pavucontrol|volume/.test(t)) return "bell";
+        if (/discord|vesktop|telegram|slack|signal|whatsapp|element|mail|thunderbird|chat|teams|zapzap/.test(t)) return "bow";
+        if (/steam|game|lutris|heroic|bottles|prism|minecraft/.test(t)) return "hat";
+        if (/network|nm-applet|wifi|bluetooth|blueman|vpn|syncthing|cloud|dropbox|drive/.test(t)) return "snow";
+        if (/update|pamac|package|octopi|flatpak|store/.test(t)) return "star";
+        return decorKinds[hash % decorKinds.length];
+    }
+
     readonly property real iconSize: s(isCompact ? 15 : 16)
     readonly property real itemSpacing: s(isCompact ? 8 : 10)
     readonly property real iconPadding: s(isCompact ? 10 : 12)
@@ -114,20 +136,39 @@ BarFaceBase {
                 }
             }
 
-            delegate: Image {
+            delegate: Item {
                 id: trayIcon
-                source: modelData.icon || ""
-                fillMode: Image.PreserveAspectFit
-
-                sourceSize: Qt.size(root.iconSize, root.iconSize)
                 width: root.iconSize
                 height: root.iconSize
 
-                layer.enabled: true
-                layer.smooth: true
-                layer.effect: ShaderEffect {
-                    property color accentColor: ThemeBackend.mauve
-                    fragmentShader: "file://" + Caching.serpantinumDir + "/assets/shaders/ui/icon_recolor.frag.qsb"
+                readonly property string identity: modelData ? String(modelData.id || "") + " " + String(modelData.title || "") + " " + String(modelData.icon || "") : ""
+                readonly property int identityHash: root.itemHash(identity)
+
+                Image {
+                    anchors.fill: parent
+                    source: modelData.icon || ""
+                    fillMode: Image.PreserveAspectFit
+                    sourceSize: Qt.size(root.iconSize, root.iconSize)
+
+                    layer.enabled: true
+                    layer.smooth: true
+                    layer.effect: ShaderEffect {
+                        property color accentColor: ThemeBackend.mauve
+                        fragmentShader: "file://" + Caching.serpantinumDir + "/assets/shaders/ui/icon_recolor.frag.qsb"
+                    }
+                }
+
+                Loader {
+                    active: root.isChristmas
+                    sourceComponent: TrayChristmasDecor {
+                        kind: root.decorKindFor(trayIcon.identity, trayIcon.identityHash)
+                        u: root.s(1)
+                        iconSize: root.iconSize
+                        running: root.christmasRunning
+                        hovered: trayIcon.isHovered
+                        seed: trayIcon.identityHash
+                        tint: root.decorTints[(trayIcon.identityHash >> 3) % root.decorTints.length]
+                    }
                 }
 
                 property bool isHovered: trayMouse.containsMouse

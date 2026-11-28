@@ -438,11 +438,13 @@
               "pacman": "Pacman",
               "morph": "Morph",
               "trace": "Traço",
-              "christmas": "Natal"
+              "christmas": "Natal",
+              "christmas_2": "Presentes de Natal"
             },
             "morph": "Formas expressivas mutáveis",
             "trace": "Nós conectados com pulso deslizante",
-            "christmas": "Guirlanda de lâmpadas natalinas brilhantes"
+            "christmas": "Guirlanda de lâmpadas natalinas brilhantes",
+            "christmas_2": "Presentes embrulhados que se abrem no espaço de trabalho ativo"
           },
           "name": "Espaços de trabalho"
         },
@@ -799,6 +801,18 @@
         "show_icon": {
           "title": "Mostrar ícone",
           "desc": "Mostrar o ícone do clima ao lado da temperatura"
+        }
+      },
+      "tray": {
+        "style": {
+          "title": "Estilo da bandeja",
+          "desc": "Escolha a aparência da bandeja do sistema",
+          "name": {
+            "default": "Padrão",
+            "christmas": "Natal"
+          },
+          "default": "Ícones simples da bandeja",
+          "christmas": "Cada aplicativo ganha sua própria decoração festiva"
         }
       }
     },

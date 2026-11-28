@@ -35,6 +35,7 @@ BarModuleCard {
             property bool kbShowIcon: tab.kbShowIcon
             property string weatherStyle: variantId !== "" ? variantId : tab.weatherStyle
             property bool weatherShowIcon: tab.weatherShowIcon
+            property string trayStyle: variantId !== "" ? variantId : tab.trayStyle
         }
     }
 

@@ -438,11 +438,13 @@
               "pacman": "Pacman",
               "morph": "Morph",
               "trace": "Spoor",
-              "christmas": "Kerst"
+              "christmas": "Kerst",
+              "christmas_2": "Kerstcadeaus"
             },
             "morph": "Expressieve veranderende vormen",
             "trace": "Verbonden knooppunten met lopende puls",
-            "christmas": "Slinger van gloeiende kerstlampjes"
+            "christmas": "Slinger van gloeiende kerstlampjes",
+            "christmas_2": "Ingepakte cadeaus die opengaan op de actieve werkruimte"
           },
           "name": "Werkbladen"
         },
@@ -799,6 +801,18 @@
         "show_icon": {
           "title": "Pictogram tonen",
           "desc": "Toon het weericoon naast de temperatuur"
+        }
+      },
+      "tray": {
+        "style": {
+          "title": "Systeemvakstijl",
+          "desc": "Kies het uiterlijk van het systeemvak",
+          "name": {
+            "default": "Standaard",
+            "christmas": "Kerst"
+          },
+          "default": "Eenvoudige systeemvakpictogrammen",
+          "christmas": "Elke app krijgt een eigen feestelijke versiering"
         }
       }
     },

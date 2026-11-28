@@ -84,7 +84,8 @@
       "wifiStyle": "christmas",
       "btStyle": "christmas",
       "volStyle": "christmas",
-      "batStyle": "christmas"
+      "batStyle": "christmas",
+      "trayStyle": "christmas"
     },
     "notifications": {
       "defaultStyle": "christmas",

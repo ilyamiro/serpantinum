@@ -48,7 +48,8 @@ GuideTab {
             "batShowPercent": true,
             "batShowIcon": true,
             "weatherStyle": "default",
-            "weatherShowIcon": true
+            "weatherShowIcon": true,
+            "trayStyle": "default"
         })
     }
 
@@ -63,7 +64,8 @@ GuideTab {
         "vol": "volStyle",
         "kb": "kbStyle",
         "media": "mediaStyle",
-        "weather": "weatherStyle"
+        "weather": "weatherStyle",
+        "tray": "trayStyle"
     })
 
     function styleKeyFor(moduleId) {
@@ -171,6 +173,7 @@ GuideTab {
 
     readonly property string weatherStyle: String(barValues.weatherStyle || "default")
     readonly property bool weatherShowIcon: Boolean(barValues.weatherShowIcon !== undefined ? barValues.weatherShowIcon : true)
+    readonly property string trayStyle: String(barValues.trayStyle || "default")
 
     property real barOpacity: ThemeBackend.elementOpacity
 

@@ -108,6 +108,13 @@ QtObject {
                     desc: typeof I18n !== "undefined" ? I18n.t("guide.bar.modules.workspaces.style.christmas", "Garland of glowing Christmas bulbs") : "Garland of glowing Christmas bulbs",
                     icon: "󰮯",
                     face: "faces/workspaces/ChristmasFace.qml"
+                },
+                "christmas-2": {
+                    id: "christmas-2",
+                    name: typeof I18n !== "undefined" ? I18n.t("guide.bar.modules.workspaces.style.name.christmas_2", "Christmas gifts") : "Christmas gifts",
+                    desc: typeof I18n !== "undefined" ? I18n.t("guide.bar.modules.workspaces.style.christmas_2", "Wrapped gifts that open on the active workspace") : "Wrapped gifts that open on the active workspace",
+                    icon: "󰜝",
+                    face: "faces/workspaces/ChristmasGiftsFace.qml"
                 }
             }
         },
@@ -174,13 +181,29 @@ QtObject {
             name: typeof I18n !== "undefined" ? I18n.t("guide.bar.modules.tray", "System tray") : "System tray",
             icon: "󱊞",
             defaultVariant: "default",
-            styleKey: "",
+            styleKey: "trayStyle",
             z: 1,
             aliases: [],
             groupable: true,
             defaultZone: "right",
             expandGroupCross: true,
-            face: "faces/tray/TrayFace.qml"
+            face: "faces/tray/TrayFace.qml",
+            variants: {
+                "default": {
+                    id: "default",
+                    name: typeof I18n !== "undefined" ? I18n.t("guide.bar.tray.style.name.default", "Default") : "Default",
+                    desc: typeof I18n !== "undefined" ? I18n.t("guide.bar.tray.style.default", "Plain tray icons") : "Plain tray icons",
+                    icon: "󱊞",
+                    face: "faces/tray/TrayFace.qml"
+                },
+                "christmas": {
+                    id: "christmas",
+                    name: typeof I18n !== "undefined" ? I18n.t("guide.bar.tray.style.name.christmas", "Christmas") : "Christmas",
+                    desc: typeof I18n !== "undefined" ? I18n.t("guide.bar.tray.style.christmas", "Each app gets its own festive decoration") : "Each app gets its own festive decoration",
+                    icon: "󰜝",
+                    face: "faces/tray/TrayFace.qml"
+                }
+            }
         },
         "timedate": {
             name: typeof I18n !== "undefined" ? I18n.t("guide.bar.modules.timedate.name", "Time & date") : "Time & date",

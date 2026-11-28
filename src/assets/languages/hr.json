@@ -438,11 +438,13 @@
               "pacman": "Pac-Man",
               "morph": "Morf",
               "trace": "Trag",
-              "christmas": "Božić"
+              "christmas": "Božić",
+              "christmas_2": "Božićni pokloni"
             },
             "morph": "Izražajni oblici koji se mijenjaju",
             "trace": "Povezani čvorovi s putujućim impulsom",
-            "christmas": "Girlanda svjetlećih božićnih žaruljica"
+            "christmas": "Girlanda svjetlećih božićnih žaruljica",
+            "christmas_2": "Zamotani pokloni koji se otvaraju na aktivnom radnom prostoru"
           },
           "name": "Radni prostori"
         },
@@ -799,6 +801,18 @@
         "show_icon": {
           "title": "Prikaži ikonu",
           "desc": "Prikaži ikonu vremena pokraj temperature"
+        }
+      },
+      "tray": {
+        "style": {
+          "title": "Stil programske trake",
+          "desc": "Odaberite izgled sistemske trake",
+          "name": {
+            "default": "Zadano",
+            "christmas": "Božić"
+          },
+          "default": "Obične ikone trake",
+          "christmas": "Svaka aplikacija dobiva vlastiti blagdanski ukras"
         }
       }
     },

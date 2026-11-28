@@ -438,11 +438,13 @@
               "pacman": "Pacman",
               "morph": "Morf",
               "trace": "Jejak",
-              "christmas": "Natal"
+              "christmas": "Natal",
+              "christmas_2": "Hadiah Natal"
             },
             "morph": "Bentuk ekspresif yang berubah",
             "trace": "Simpul terhubung dengan pulsa bergerak",
-            "christmas": "Untaian lampu Natal yang menyala"
+            "christmas": "Untaian lampu Natal yang menyala",
+            "christmas_2": "Hadiah terbungkus yang terbuka di ruang kerja aktif"
           },
           "name": "Ruang kerja"
         },
@@ -799,6 +801,18 @@
         "show_icon": {
           "title": "Tampilkan ikon",
           "desc": "Tampilkan ikon cuaca di samping suhu"
+        }
+      },
+      "tray": {
+        "style": {
+          "title": "Gaya baki sistem",
+          "desc": "Pilih tampilan visual baki sistem",
+          "name": {
+            "default": "Bawaan",
+            "christmas": "Natal"
+          },
+          "default": "Ikon baki polos",
+          "christmas": "Setiap aplikasi mendapat dekorasi meriahnya sendiri"
         }
       }
     },

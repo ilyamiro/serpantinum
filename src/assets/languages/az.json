@@ -438,11 +438,13 @@
               "pacman": "Pacman",
               "morph": "Morf",
               "trace": "İz",
-              "christmas": "Milad"
+              "christmas": "Milad",
+              "christmas_2": "Milad hədiyyələri"
             },
             "morph": "Dəyişən ifadəli formalar",
             "trace": "Hərəkətli impulslu bağlı düyünlər",
-            "christmas": "Parlayan yeni il lampalarından girlyanda"
+            "christmas": "Parlayan yeni il lampalarından girlyanda",
+            "christmas_2": "Aktiv iş sahəsində açılan bükülmüş hədiyyələr"
           },
           "name": "İş sahələri"
         },
@@ -799,6 +801,18 @@
         "show_icon": {
           "title": "İkonu göstər",
           "desc": "Hava nişanını temperaturun yanında göstər"
+        }
+      },
+      "tray": {
+        "style": {
+          "title": "Sistem lövhəsi üslubu",
+          "desc": "Sistem lövhəsinin görünüşünü seçin",
+          "name": {
+            "default": "Standart",
+            "christmas": "Milad"
+          },
+          "default": "Sadə lövhə ikonları",
+          "christmas": "Hər tətbiq öz bayram bəzəyini alır"
         }
       }
     },

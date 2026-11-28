@@ -438,11 +438,13 @@
               "pacman": "Pacman",
               "morph": "Morph",
               "trace": "Traccia",
-              "christmas": "Natale"
+              "christmas": "Natale",
+              "christmas_2": "Regali di Natale"
             },
             "morph": "Forme espressive mutevoli",
             "trace": "Nodi collegati con impulso scorrevole",
-            "christmas": "Ghirlanda di lucine natalizie"
+            "christmas": "Ghirlanda di lucine natalizie",
+            "christmas_2": "Regali incartati che si aprono sull'area di lavoro attiva"
           },
           "name": "Spazi di lavoro"
         },
@@ -799,6 +801,18 @@
         "show_icon": {
           "title": "Mostra icona",
           "desc": "Mostra l'icona meteo accanto alla temperatura"
+        }
+      },
+      "tray": {
+        "style": {
+          "title": "Stile della tray",
+          "desc": "Scegli l'aspetto della tray di sistema",
+          "name": {
+            "default": "Predefinito",
+            "christmas": "Natale"
+          },
+          "default": "Icone della tray semplici",
+          "christmas": "Ogni app riceve la propria decorazione festiva"
         }
       }
     },

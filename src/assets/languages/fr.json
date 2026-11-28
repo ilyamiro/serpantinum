@@ -438,11 +438,13 @@
               "pacman": "Pacman",
               "morph": "Morphe",
               "trace": "Tracé",
-              "christmas": "Noël"
+              "christmas": "Noël",
+              "christmas_2": "Cadeaux de Noël"
             },
             "morph": "Formes expressives évolutives",
             "trace": "Nœuds reliés avec impulsion mobile",
-            "christmas": "Guirlande d'ampoules de Noël lumineuses"
+            "christmas": "Guirlande d'ampoules de Noël lumineuses",
+            "christmas_2": "Cadeaux emballés qui s'ouvrent sur l'espace de travail actif"
           },
           "name": "Espaces de travail"
         },
@@ -799,6 +801,18 @@
         "show_icon": {
           "title": "Afficher l'icône",
           "desc": "Afficher l'icône météo à côté de la température"
+        }
+      },
+      "tray": {
+        "style": {
+          "title": "Style de la zone de notification",
+          "desc": "Choisissez l'apparence de la zone de notification",
+          "name": {
+            "default": "Par défaut",
+            "christmas": "Noël"
+          },
+          "default": "Icônes de zone de notification simples",
+          "christmas": "Chaque application reçoit sa propre décoration festive"
         }
       }
     },

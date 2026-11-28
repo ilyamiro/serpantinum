@@ -8,7 +8,7 @@ import "modules"
 
 BarModulesSettings {
     id: barModulesRoot
-    deferredStages: 11
+    deferredStages: 12
 
     readonly property var configurableModules: ["left", "workspaces", "timedate", "vis", "sysmon", "bat", "wifi", "bt", "vol", "kb", "media", "weather"]
     readonly property var moduleOrder: {
@@ -322,6 +322,20 @@ BarModulesSettings {
                         desc: I18n.t("guide.bar.weather.show_icon.desc", "Display the weather condition icon next to the temperature")
                     }
                 ]
+            }
+        }
+        ModuleSlot {
+            moduleId: "tray"
+            stage: 12
+            sourceComponent: BarToggleModuleCard {
+                tab: barModulesRoot
+                moduleId: "tray"
+                title: I18n.t("guide.bar.modules.tray", "System tray")
+                styleSettingId: "bar_tray_style"
+                styleKeywords: "tray system icons apps style look default christmas festive decorations"
+                styleIcon: "󱊞"
+                styleTitle: I18n.t("guide.bar.tray.style.title", "Tray style")
+                styleDescription: I18n.t("guide.bar.tray.style.desc", "Choose the visual appearance of the system tray")
             }
         }
     }

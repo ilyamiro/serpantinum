@@ -438,11 +438,13 @@
               "pacman": "Pacman",
               "morph": "Biến hình",
               "trace": "Dấu vết",
-              "christmas": "Giáng sinh"
+              "christmas": "Giáng sinh",
+              "christmas_2": "Quà Giáng sinh"
             },
             "morph": "Hình dạng biến đổi sống động",
             "trace": "Các nút nối liền với xung chạy",
-            "christmas": "Dây đèn Giáng sinh lấp lánh"
+            "christmas": "Dây đèn Giáng sinh lấp lánh",
+            "christmas_2": "Những món quà được gói sẽ mở ra ở không gian làm việc đang hoạt động"
           },
           "name": "Không gian làm việc"
         },
@@ -799,6 +801,18 @@
         "show_icon": {
           "title": "Hiển thị biểu tượng",
           "desc": "Hiển thị biểu tượng thời tiết cạnh nhiệt độ"
+        }
+      },
+      "tray": {
+        "style": {
+          "title": "Kiểu khay hệ thống",
+          "desc": "Chọn giao diện của khay hệ thống",
+          "name": {
+            "default": "Mặc định",
+            "christmas": "Giáng sinh"
+          },
+          "default": "Biểu tượng khay đơn giản",
+          "christmas": "Mỗi ứng dụng có một món trang trí lễ hội riêng"
         }
       }
     },
