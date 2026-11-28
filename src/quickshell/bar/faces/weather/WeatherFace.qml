@@ -206,7 +206,7 @@ BarFaceBase {
             visible: root.isChristmas && !root.isWeatherLoading && perch.visible
             swaying: root.animateDecor
             baseRotation: 14
-            x: perchPos.x - width * 0.3
+            x: perchPos.x + perch.width * 0.3 - width * 0.3
             y: perchPos.y - height + root.decorU * (root.iconShown ? 5 : 4)
         }
     }
