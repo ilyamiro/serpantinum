@@ -50,6 +50,7 @@ GuideTab {
         section: "notifications"
         defaults: ({
             "dnd": false,
+            "defaultStyle": "classic",
             "position": "top right",
             "horizontalPosition": notificationsTabRoot.presetRightH,
             "verticalPosition": notificationsTabRoot.presetTopV,
@@ -84,6 +85,7 @@ GuideTab {
         if (notifSettings.verticalPosition !== undefined) return Number(notifSettings.verticalPosition);
         return presetTopV;
     }
+    readonly property string defaultStyle: String(notifSettings.defaultStyle !== undefined ? notifSettings.defaultStyle : "classic")
     readonly property bool soundEnabled: Boolean(notifSettings.sound !== undefined ? notifSettings.sound : true)
     readonly property string selectedSound: String(notifSettings.soundFile !== undefined ? notifSettings.soundFile : "")
     readonly property bool showEmptyGraphic: Boolean(notifSettings.showEmptyGraphic !== undefined ? notifSettings.showEmptyGraphic : true)

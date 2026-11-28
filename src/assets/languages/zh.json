@@ -48,7 +48,9 @@
       "theme_wallpapers": "壁纸",
       "general_main": "通用",
       "general_presets": "预设",
-      "general_weather": "天气"
+      "general_weather": "天气",
+      "notifications_main": "通知",
+      "notifications_styles": "样式"
     },
     "launcher": {
       "position": {
@@ -133,7 +135,47 @@
       },
       "timeout_never": "从不",
       "test": "测试通知",
-      "test_desc": "这是一条测试通知"
+      "test_desc": "这是一条测试通知",
+      "style": {
+        "classic": "经典",
+        "material": "Material",
+        "christmas": "圣诞",
+        "preview_summary": "新消息",
+        "preview_body": "今天晚点一起喝杯咖啡吧",
+        "default": {
+          "title": "普通通知",
+          "desc": "选择普通应用通知的外观"
+        },
+        "screenshot": {
+          "title": "截图通知",
+          "desc": "选择已保存截图通知的外观"
+        },
+        "weather": {
+          "title": "天气通知",
+          "desc": "选择天气预警和预报的外观"
+        },
+        "battery": {
+          "title": "电池通知",
+          "desc": "选择电池警告的外观"
+        },
+        "update": {
+          "title": "更新通知",
+          "desc": "选择 Serpantinum 更新通知的外观"
+        },
+        "preview_weather_summary": "即将有大雨",
+        "preview_weather_body": "大约 20 分钟后开始下雨",
+        "preview_battery_summary": "电量不足",
+        "preview_battery_body": "剩余 15%",
+        "preview_update_summary": "有可用更新",
+        "preview_update_body": "Serpantinum 新版本已就绪",
+        "tab": {
+          "default": "普通",
+          "screenshot": "截图",
+          "weather": "天气",
+          "battery": "电池",
+          "update": "更新"
+        }
+      }
     },
     "idle": {
       "enabled": {

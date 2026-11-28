@@ -48,7 +48,9 @@
       "theme_wallpapers": "Wallpaper",
       "general_main": "Umum",
       "general_presets": "Preset",
-      "general_weather": "Cuaca"
+      "general_weather": "Cuaca",
+      "notifications_main": "Notifikasi",
+      "notifications_styles": "Gaya"
     },
     "launcher": {
       "position": {
@@ -133,7 +135,47 @@
       },
       "timeout_never": "Tidak pernah",
       "test": "Uji notifikasi",
-      "test_desc": "Ini adalah notifikasi uji coba"
+      "test_desc": "Ini adalah notifikasi uji coba",
+      "style": {
+        "classic": "Klasik",
+        "material": "Material",
+        "christmas": "Natal",
+        "preview_summary": "Pesan baru",
+        "preview_body": "Ngopi nanti, yuk",
+        "default": {
+          "title": "Notifikasi biasa",
+          "desc": "Pilih tampilan notifikasi aplikasi biasa"
+        },
+        "screenshot": {
+          "title": "Notifikasi tangkapan layar",
+          "desc": "Pilih tampilan notifikasi tangkapan layar yang disimpan"
+        },
+        "weather": {
+          "title": "Notifikasi cuaca",
+          "desc": "Pilih tampilan peringatan dan prakiraan cuaca"
+        },
+        "battery": {
+          "title": "Notifikasi baterai",
+          "desc": "Pilih tampilan peringatan baterai"
+        },
+        "update": {
+          "title": "Notifikasi pembaruan",
+          "desc": "Pilih tampilan pemberitahuan pembaruan Serpantinum"
+        },
+        "preview_weather_summary": "Segera hujan lebat",
+        "preview_weather_body": "Hujan dimulai sekitar 20 menit lagi",
+        "preview_battery_summary": "Baterai lemah",
+        "preview_battery_body": "Tersisa 15%",
+        "preview_update_summary": "Pembaruan tersedia",
+        "preview_update_body": "Versi baru Serpantinum sudah siap",
+        "tab": {
+          "default": "Biasa",
+          "screenshot": "Tangkapan layar",
+          "weather": "Cuaca",
+          "battery": "Baterai",
+          "update": "Pembaruan"
+        }
+      }
     },
     "idle": {
       "enabled": {

@@ -48,7 +48,9 @@
       "theme_wallpapers": "배경화면",
       "general_main": "일반",
       "general_presets": "프리셋",
-      "general_weather": "날씨"
+      "general_weather": "날씨",
+      "notifications_main": "알림",
+      "notifications_styles": "스타일"
     },
     "launcher": {
       "position": {
@@ -133,7 +135,47 @@
       },
       "timeout_never": "사용 안 함",
       "test": "알림 테스트",
-      "test_desc": "이것은 테스트 알림입니다"
+      "test_desc": "이것은 테스트 알림입니다",
+      "style": {
+        "classic": "클래식",
+        "material": "머티리얼",
+        "christmas": "크리스마스",
+        "preview_summary": "새 메시지",
+        "preview_body": "오늘 이따가 커피 한잔해요",
+        "default": {
+          "title": "일반 알림",
+          "desc": "일반 앱 알림의 모양을 선택합니다"
+        },
+        "screenshot": {
+          "title": "스크린샷 알림",
+          "desc": "저장된 스크린샷 알림의 모양을 선택합니다"
+        },
+        "weather": {
+          "title": "날씨 알림",
+          "desc": "날씨 경보와 예보의 모양을 선택합니다"
+        },
+        "battery": {
+          "title": "배터리 알림",
+          "desc": "배터리 경고의 모양을 선택합니다"
+        },
+        "update": {
+          "title": "업데이트 알림",
+          "desc": "Serpantinum 업데이트 알림의 모양을 선택합니다"
+        },
+        "preview_weather_summary": "곧 폭우",
+        "preview_weather_body": "약 20분 후 비가 시작됩니다",
+        "preview_battery_summary": "배터리 부족",
+        "preview_battery_body": "15% 남음",
+        "preview_update_summary": "업데이트 가능",
+        "preview_update_body": "Serpantinum 새 버전이 준비되었습니다",
+        "tab": {
+          "default": "일반",
+          "screenshot": "스크린샷",
+          "weather": "날씨",
+          "battery": "배터리",
+          "update": "업데이트"
+        }
+      }
     },
     "idle": {
       "enabled": {

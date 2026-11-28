@@ -48,7 +48,9 @@
       "theme_wallpapers": "Hintergründe",
       "general_main": "Allgemein",
       "general_presets": "Voreinstellungen",
-      "general_weather": "Wetter"
+      "general_weather": "Wetter",
+      "notifications_main": "Benachrichtigungen",
+      "notifications_styles": "Stile"
     },
     "launcher": {
       "position": {
@@ -133,7 +135,47 @@
       },
       "timeout_never": "Nie",
       "test": "Benachrichtigung testen",
-      "test_desc": "Dies ist eine Testbenachrichtigung"
+      "test_desc": "Dies ist eine Testbenachrichtigung",
+      "style": {
+        "classic": "Klassisch",
+        "material": "Material",
+        "christmas": "Weihnachten",
+        "preview_summary": "Neue Nachricht",
+        "preview_body": "Lass uns heute später einen Kaffee trinken",
+        "default": {
+          "title": "Normale Benachrichtigungen",
+          "desc": "Wähle das Aussehen normaler App-Benachrichtigungen"
+        },
+        "screenshot": {
+          "title": "Screenshot-Benachrichtigungen",
+          "desc": "Wähle das Aussehen von Benachrichtigungen zu gespeicherten Screenshots"
+        },
+        "weather": {
+          "title": "Wetter-Benachrichtigungen",
+          "desc": "Wähle das Aussehen von Wetterwarnungen und Vorhersagen"
+        },
+        "battery": {
+          "title": "Akku-Benachrichtigungen",
+          "desc": "Wähle das Aussehen von Akkuwarnungen"
+        },
+        "update": {
+          "title": "Update-Benachrichtigungen",
+          "desc": "Wähle das Aussehen von Serpantinum-Updatehinweisen"
+        },
+        "preview_weather_summary": "Bald starker Regen",
+        "preview_weather_body": "Regen beginnt in etwa 20 Minuten",
+        "preview_battery_summary": "Akku schwach",
+        "preview_battery_body": "15 % verbleibend",
+        "preview_update_summary": "Update verfügbar",
+        "preview_update_body": "Eine neue Version von Serpantinum ist bereit",
+        "tab": {
+          "default": "Normal",
+          "screenshot": "Screenshot",
+          "weather": "Wetter",
+          "battery": "Akku",
+          "update": "Update"
+        }
+      }
     },
     "idle": {
       "enabled": {

@@ -48,7 +48,9 @@
       "theme_wallpapers": "Тапети",
       "general_main": "Общи",
       "general_presets": "Предварителни настройки",
-      "general_weather": "Време"
+      "general_weather": "Време",
+      "notifications_main": "Известия",
+      "notifications_styles": "Стилове"
     },
     "launcher": {
       "position": {
@@ -133,7 +135,47 @@
       },
       "timeout_never": "Никога",
       "test": "Тестово известие",
-      "test_desc": "Това е тестово известие"
+      "test_desc": "Това е тестово известие",
+      "style": {
+        "classic": "Класически",
+        "material": "Материал",
+        "christmas": "Коледа",
+        "preview_summary": "Ново съобщение",
+        "preview_body": "Да пием кафе по-късно днес",
+        "default": {
+          "title": "Обикновени известия",
+          "desc": "Изберете вида на обикновените известия от приложения"
+        },
+        "screenshot": {
+          "title": "Известия за екранни снимки",
+          "desc": "Изберете вида на известията за запазени снимки"
+        },
+        "weather": {
+          "title": "Известия за времето",
+          "desc": "Изберете вида на предупрежденията и прогнозите за времето"
+        },
+        "battery": {
+          "title": "Известия за батерията",
+          "desc": "Изберете вида на предупрежденията за батерията"
+        },
+        "update": {
+          "title": "Известия за обновления",
+          "desc": "Изберете вида на известията за обновления на Serpantinum"
+        },
+        "preview_weather_summary": "Скоро силен дъжд",
+        "preview_weather_body": "Дъждът започва след около 20 минути",
+        "preview_battery_summary": "Изтощена батерия",
+        "preview_battery_body": "Остават 15%",
+        "preview_update_summary": "Налично обновление",
+        "preview_update_body": "Нова версия на Serpantinum е готова",
+        "tab": {
+          "default": "Обикновени",
+          "screenshot": "Екранна снимка",
+          "weather": "Времето",
+          "battery": "Батерия",
+          "update": "Обновление"
+        }
+      }
     },
     "idle": {
       "enabled": {

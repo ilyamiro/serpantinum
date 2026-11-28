@@ -975,7 +975,47 @@
         "title": "المؤثر الصوتي"
       },
       "test": "إرسال إشعار تجريبي",
-      "test_desc": "هذا إشعار تجريبي لاختبار الصوت والموقع البصري"
+      "test_desc": "هذا إشعار تجريبي لاختبار الصوت والموقع البصري",
+      "style": {
+        "classic": "كلاسيكي",
+        "material": "ماتيريال",
+        "christmas": "عيد الميلاد",
+        "preview_summary": "رسالة جديدة",
+        "preview_body": "لنشرب القهوة لاحقًا اليوم",
+        "default": {
+          "title": "الإشعارات العادية",
+          "desc": "اختر مظهر إشعارات التطبيقات العادية"
+        },
+        "screenshot": {
+          "title": "إشعارات لقطات الشاشة",
+          "desc": "اختر مظهر إشعارات اللقطات المحفوظة"
+        },
+        "weather": {
+          "title": "إشعارات الطقس",
+          "desc": "اختر مظهر تنبيهات الطقس والتوقعات"
+        },
+        "battery": {
+          "title": "إشعارات البطارية",
+          "desc": "اختر مظهر تحذيرات البطارية"
+        },
+        "update": {
+          "title": "إشعارات التحديث",
+          "desc": "اختر مظهر إشعارات تحديث Serpantinum"
+        },
+        "preview_weather_summary": "أمطار غزيرة قريبًا",
+        "preview_weather_body": "يبدأ المطر خلال 20 دقيقة تقريبًا",
+        "preview_battery_summary": "البطارية منخفضة",
+        "preview_battery_body": "متبقٍ 15%",
+        "preview_update_summary": "يتوفر تحديث",
+        "preview_update_body": "إصدار جديد من Serpantinum جاهز",
+        "tab": {
+          "default": "عادية",
+          "screenshot": "لقطة شاشة",
+          "weather": "الطقس",
+          "battery": "البطارية",
+          "update": "تحديث"
+        }
+      }
     },
     "osd": {
       "airplane": {
@@ -1056,7 +1096,9 @@
       "theme_wallpapers": "الخلفيات",
       "general_main": "عام",
       "general_presets": "الإعدادات المسبقة",
-      "general_weather": "الطقس"
+      "general_weather": "الطقس",
+      "notifications_main": "الإشعارات",
+      "notifications_styles": "الأنماط"
     },
     "theme": {
       "colors": {

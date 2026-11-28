@@ -48,7 +48,9 @@
       "theme_wallpapers": "Sfondi",
       "general_main": "Generale",
       "general_presets": "Preimpostazioni",
-      "general_weather": "Meteo"
+      "general_weather": "Meteo",
+      "notifications_main": "Notifiche",
+      "notifications_styles": "Stili"
     },
     "launcher": {
       "position": {
@@ -133,7 +135,47 @@
       },
       "timeout_never": "Mai",
       "test": "Prova notifica",
-      "test_desc": "Questa è una notifica di prova"
+      "test_desc": "Questa è una notifica di prova",
+      "style": {
+        "classic": "Classico",
+        "material": "Material",
+        "christmas": "Natale",
+        "preview_summary": "Nuovo messaggio",
+        "preview_body": "Prendiamo un caffè più tardi",
+        "default": {
+          "title": "Notifiche normali",
+          "desc": "Scegli l'aspetto delle notifiche delle app"
+        },
+        "screenshot": {
+          "title": "Notifiche degli screenshot",
+          "desc": "Scegli l'aspetto delle notifiche degli screenshot salvati"
+        },
+        "weather": {
+          "title": "Notifiche meteo",
+          "desc": "Scegli l'aspetto di avvisi e previsioni meteo"
+        },
+        "battery": {
+          "title": "Notifiche della batteria",
+          "desc": "Scegli l'aspetto degli avvisi della batteria"
+        },
+        "update": {
+          "title": "Notifiche di aggiornamento",
+          "desc": "Scegli l'aspetto degli avvisi di aggiornamento di Serpantinum"
+        },
+        "preview_weather_summary": "Pioggia intensa in arrivo",
+        "preview_weather_body": "La pioggia inizia tra circa 20 minuti",
+        "preview_battery_summary": "Batteria scarica",
+        "preview_battery_body": "15% rimanente",
+        "preview_update_summary": "Aggiornamento disponibile",
+        "preview_update_body": "Una nuova versione di Serpantinum è pronta",
+        "tab": {
+          "default": "Normali",
+          "screenshot": "Screenshot",
+          "weather": "Meteo",
+          "battery": "Batteria",
+          "update": "Aggiornamento"
+        }
+      }
     },
     "idle": {
       "enabled": {

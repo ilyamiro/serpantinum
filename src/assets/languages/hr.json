@@ -48,7 +48,9 @@
       "theme_wallpapers": "Pozadine",
       "general_main": "Općenito",
       "general_presets": "Predlošci",
-      "general_weather": "Vrijeme"
+      "general_weather": "Vrijeme",
+      "notifications_main": "Obavijesti",
+      "notifications_styles": "Stilovi"
     },
     "launcher": {
       "position": {
@@ -133,7 +135,47 @@
       },
       "timeout_never": "Nikad",
       "test": "Probna obavijest",
-      "test_desc": "Ovo je probna obavijest"
+      "test_desc": "Ovo je probna obavijest",
+      "style": {
+        "classic": "Klasičan",
+        "material": "Material",
+        "christmas": "Božić",
+        "preview_summary": "Nova poruka",
+        "preview_body": "Idemo na kavu kasnije danas",
+        "default": {
+          "title": "Obične obavijesti",
+          "desc": "Odaberite izgled običnih obavijesti aplikacija"
+        },
+        "screenshot": {
+          "title": "Obavijesti o snimkama zaslona",
+          "desc": "Odaberite izgled obavijesti o spremljenim snimkama"
+        },
+        "weather": {
+          "title": "Vremenske obavijesti",
+          "desc": "Odaberite izgled vremenskih upozorenja i prognoza"
+        },
+        "battery": {
+          "title": "Obavijesti o bateriji",
+          "desc": "Odaberite izgled upozorenja o bateriji"
+        },
+        "update": {
+          "title": "Obavijesti o ažuriranjima",
+          "desc": "Odaberite izgled obavijesti o ažuriranjima Serpantinuma"
+        },
+        "preview_weather_summary": "Uskoro jaka kiša",
+        "preview_weather_body": "Kiša počinje za oko 20 minuta",
+        "preview_battery_summary": "Baterija pri kraju",
+        "preview_battery_body": "Preostalo 15%",
+        "preview_update_summary": "Dostupno ažuriranje",
+        "preview_update_body": "Nova verzija Serpantinuma je spremna",
+        "tab": {
+          "default": "Obične",
+          "screenshot": "Snimka zaslona",
+          "weather": "Vrijeme",
+          "battery": "Baterija",
+          "update": "Ažuriranje"
+        }
+      }
     },
     "idle": {
       "enabled": {

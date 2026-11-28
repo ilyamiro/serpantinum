@@ -48,7 +48,9 @@
       "theme_wallpapers": "Duvar kâğıtları",
       "general_main": "Genel",
       "general_presets": "Ön ayarlar",
-      "general_weather": "Hava durumu"
+      "general_weather": "Hava durumu",
+      "notifications_main": "Bildirimler",
+      "notifications_styles": "Stiller"
     },
     "launcher": {
       "position": {
@@ -133,7 +135,47 @@
       },
       "timeout_never": "Asla",
       "test": "Test bildirimi",
-      "test_desc": "Bu bir test bildirimidir"
+      "test_desc": "Bu bir test bildirimidir",
+      "style": {
+        "classic": "Klasik",
+        "material": "Material",
+        "christmas": "Noel",
+        "preview_summary": "Yeni mesaj",
+        "preview_body": "Bugün daha sonra kahve içelim",
+        "default": {
+          "title": "Normal bildirimler",
+          "desc": "Normal uygulama bildirimlerinin görünümünü seçin"
+        },
+        "screenshot": {
+          "title": "Ekran görüntüsü bildirimleri",
+          "desc": "Kaydedilen ekran görüntüsü bildirimlerinin görünümünü seçin"
+        },
+        "weather": {
+          "title": "Hava durumu bildirimleri",
+          "desc": "Hava uyarıları ve tahminlerinin görünümünü seçin"
+        },
+        "battery": {
+          "title": "Pil bildirimleri",
+          "desc": "Pil uyarılarının görünümünü seçin"
+        },
+        "update": {
+          "title": "Güncelleme bildirimleri",
+          "desc": "Serpantinum güncelleme bildirimlerinin görünümünü seçin"
+        },
+        "preview_weather_summary": "Yakında şiddetli yağmur",
+        "preview_weather_body": "Yağmur yaklaşık 20 dakika içinde başlıyor",
+        "preview_battery_summary": "Pil zayıf",
+        "preview_battery_body": "%15 kaldı",
+        "preview_update_summary": "Güncelleme mevcut",
+        "preview_update_body": "Serpantinum'un yeni sürümü hazır",
+        "tab": {
+          "default": "Normal",
+          "screenshot": "Ekran görüntüsü",
+          "weather": "Hava durumu",
+          "battery": "Pil",
+          "update": "Güncelleme"
+        }
+      }
     },
     "idle": {
       "enabled": {

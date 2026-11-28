@@ -1056,7 +1056,9 @@
       "theme_wallpapers": "壁紙",
       "general_main": "一般",
       "general_presets": "プリセット",
-      "general_weather": "天気"
+      "general_weather": "天気",
+      "notifications_main": "通知",
+      "notifications_styles": "スタイル"
     },
     "launcher": {
       "position": {
@@ -1141,7 +1143,47 @@
       },
       "timeout_never": "なし",
       "test": "テスト通知",
-      "test_desc": "これはテスト通知です"
+      "test_desc": "これはテスト通知です",
+      "style": {
+        "classic": "クラシック",
+        "material": "マテリアル",
+        "christmas": "クリスマス",
+        "preview_summary": "新着メッセージ",
+        "preview_body": "今日あとでコーヒーでもどう？",
+        "default": {
+          "title": "通常の通知",
+          "desc": "通常のアプリ通知の見た目を選択します"
+        },
+        "screenshot": {
+          "title": "スクリーンショットの通知",
+          "desc": "保存したスクリーンショットの通知の見た目を選択します"
+        },
+        "weather": {
+          "title": "天気の通知",
+          "desc": "天気の警報と予報の見た目を選択します"
+        },
+        "battery": {
+          "title": "バッテリーの通知",
+          "desc": "バッテリー警告の見た目を選択します"
+        },
+        "update": {
+          "title": "アップデートの通知",
+          "desc": "Serpantinum のアップデート通知の見た目を選択します"
+        },
+        "preview_weather_summary": "まもなく強い雨",
+        "preview_weather_body": "約 20 分後に雨が降り始めます",
+        "preview_battery_summary": "バッテリー残量低下",
+        "preview_battery_body": "残り 15%",
+        "preview_update_summary": "アップデートがあります",
+        "preview_update_body": "Serpantinum の新しいバージョンの準備ができました",
+        "tab": {
+          "default": "通常",
+          "screenshot": "スクリーンショット",
+          "weather": "天気",
+          "battery": "バッテリー",
+          "update": "アップデート"
+        }
+      }
     },
     "idle": {
       "enabled": {

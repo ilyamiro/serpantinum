@@ -48,7 +48,9 @@
       "theme_wallpapers": "تصاویر پس‌زمینه",
       "general_main": "عمومی",
       "general_presets": "پیش‌تنظیم‌ها",
-      "general_weather": "آب‌وهوا"
+      "general_weather": "آب‌وهوا",
+      "notifications_main": "اعلان‌ها",
+      "notifications_styles": "سبک‌ها"
     },
     "launcher": {
       "position": {
@@ -133,7 +135,47 @@
       },
       "timeout_never": "هرگز",
       "test": "اعلان آزمایشی",
-      "test_desc": "این یک اعلان آزمایشی است"
+      "test_desc": "این یک اعلان آزمایشی است",
+      "style": {
+        "classic": "کلاسیک",
+        "material": "متریال",
+        "christmas": "کریسمس",
+        "preview_summary": "پیام جدید",
+        "preview_body": "بیا امروز بعداً قهوه بخوریم",
+        "default": {
+          "title": "اعلان‌های معمولی",
+          "desc": "ظاهر اعلان‌های معمولی برنامه‌ها را انتخاب کنید"
+        },
+        "screenshot": {
+          "title": "اعلان‌های اسکرین‌شات",
+          "desc": "ظاهر اعلان‌های اسکرین‌شات‌های ذخیره‌شده را انتخاب کنید"
+        },
+        "weather": {
+          "title": "اعلان‌های آب‌وهوا",
+          "desc": "ظاهر هشدارها و پیش‌بینی‌های آب‌وهوا را انتخاب کنید"
+        },
+        "battery": {
+          "title": "اعلان‌های باتری",
+          "desc": "ظاهر هشدارهای باتری را انتخاب کنید"
+        },
+        "update": {
+          "title": "اعلان‌های به‌روزرسانی",
+          "desc": "ظاهر اعلان‌های به‌روزرسانی Serpantinum را انتخاب کنید"
+        },
+        "preview_weather_summary": "به‌زودی باران شدید",
+        "preview_weather_body": "باران حدود ۲۰ دقیقه دیگر شروع می‌شود",
+        "preview_battery_summary": "باتری کم است",
+        "preview_battery_body": "۱۵٪ باقی مانده",
+        "preview_update_summary": "به‌روزرسانی موجود است",
+        "preview_update_body": "نسخهٔ جدید Serpantinum آماده است",
+        "tab": {
+          "default": "معمولی",
+          "screenshot": "اسکرین‌شات",
+          "weather": "آب‌وهوا",
+          "battery": "باتری",
+          "update": "به‌روزرسانی"
+        }
+      }
     },
     "idle": {
       "enabled": {

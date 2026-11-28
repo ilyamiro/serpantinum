@@ -48,7 +48,9 @@
       "theme_wallpapers": "Fonds d'écran",
       "general_main": "Général",
       "general_presets": "Préréglages",
-      "general_weather": "Météo"
+      "general_weather": "Météo",
+      "notifications_main": "Notifications",
+      "notifications_styles": "Styles"
     },
     "launcher": {
       "position": {
@@ -133,7 +135,47 @@
       },
       "timeout_never": "Jamais",
       "test": "Notification de test",
-      "test_desc": "Ceci est une notification de test"
+      "test_desc": "Ceci est une notification de test",
+      "style": {
+        "classic": "Classique",
+        "material": "Material",
+        "christmas": "Noël",
+        "preview_summary": "Nouveau message",
+        "preview_body": "On prend un café plus tard ?",
+        "default": {
+          "title": "Notifications normales",
+          "desc": "Choisissez l'apparence des notifications des applications"
+        },
+        "screenshot": {
+          "title": "Notifications de capture",
+          "desc": "Choisissez l'apparence des notifications de captures enregistrées"
+        },
+        "weather": {
+          "title": "Notifications météo",
+          "desc": "Choisissez l'apparence des alertes et prévisions météo"
+        },
+        "battery": {
+          "title": "Notifications de batterie",
+          "desc": "Choisissez l'apparence des alertes de batterie"
+        },
+        "update": {
+          "title": "Notifications de mise à jour",
+          "desc": "Choisissez l'apparence des avis de mise à jour de Serpantinum"
+        },
+        "preview_weather_summary": "Forte pluie bientôt",
+        "preview_weather_body": "La pluie commence dans environ 20 minutes",
+        "preview_battery_summary": "Batterie faible",
+        "preview_battery_body": "15 % restants",
+        "preview_update_summary": "Mise à jour disponible",
+        "preview_update_body": "Une nouvelle version de Serpantinum est prête",
+        "tab": {
+          "default": "Normales",
+          "screenshot": "Capture",
+          "weather": "Météo",
+          "battery": "Batterie",
+          "update": "Mise à jour"
+        }
+      }
     },
     "idle": {
       "enabled": {

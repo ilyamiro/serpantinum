@@ -48,7 +48,9 @@
       "theme_wallpapers": "Պաստառներ",
       "general_main": "Ընդհանուր",
       "general_presets": "Նախադրվածքներ",
-      "general_weather": "Եղանակ"
+      "general_weather": "Եղանակ",
+      "notifications_main": "Ծանուցումներ",
+      "notifications_styles": "Ոճեր"
     },
     "launcher": {
       "position": {
@@ -133,7 +135,47 @@
       },
       "timeout_never": "Երբեք",
       "test": "Փորձարկել ծանուցումը",
-      "test_desc": "Սա փորձնական ծանուցում է"
+      "test_desc": "Սա փորձնական ծանուցում է",
+      "style": {
+        "classic": "Դասական",
+        "material": "Մատերիալ",
+        "christmas": "Սուրբ Ծնունդ",
+        "preview_summary": "Նոր հաղորդագրություն",
+        "preview_body": "Արի այսօր ավելի ուշ սուրճ խմենք",
+        "default": {
+          "title": "Սովորական ծանուցումներ",
+          "desc": "Ընտրեք հավելվածների սովորական ծանուցումների տեսքը"
+        },
+        "screenshot": {
+          "title": "Էկրանի նկարների ծանուցումներ",
+          "desc": "Ընտրեք պահված էկրանի նկարների ծանուցումների տեսքը"
+        },
+        "weather": {
+          "title": "Եղանակի ծանուցումներ",
+          "desc": "Ընտրեք եղանակային զգուշացումների և կանխատեսումների տեսքը"
+        },
+        "battery": {
+          "title": "Մարտկոցի ծանուցումներ",
+          "desc": "Ընտրեք մարտկոցի զգուշացումների տեսքը"
+        },
+        "update": {
+          "title": "Թարմացումների ծանուցումներ",
+          "desc": "Ընտրեք Serpantinum-ի թարմացումների ծանուցումների տեսքը"
+        },
+        "preview_weather_summary": "Շուտով ուժեղ անձրև",
+        "preview_weather_body": "Անձրևը կսկսվի մոտ 20 րոպեից",
+        "preview_battery_summary": "Մարտկոցը լիցքաթափվում է",
+        "preview_battery_body": "Մնացել է 15%",
+        "preview_update_summary": "Թարմացում հասանելի է",
+        "preview_update_body": "Serpantinum-ի նոր տարբերակը պատրաստ է",
+        "tab": {
+          "default": "Սովորական",
+          "screenshot": "Էկրանի նկար",
+          "weather": "Եղանակ",
+          "battery": "Մարտկոց",
+          "update": "Թարմացում"
+        }
+      }
     },
     "idle": {
       "enabled": {

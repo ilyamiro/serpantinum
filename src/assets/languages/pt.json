@@ -48,7 +48,9 @@
       "theme_wallpapers": "Papéis de parede",
       "general_main": "Geral",
       "general_presets": "Predefinições",
-      "general_weather": "Clima"
+      "general_weather": "Clima",
+      "notifications_main": "Notificações",
+      "notifications_styles": "Estilos"
     },
     "launcher": {
       "position": {
@@ -133,7 +135,47 @@
       },
       "timeout_never": "Nunca",
       "test": "Testar notificação",
-      "test_desc": "Esta é uma notificação de teste"
+      "test_desc": "Esta é uma notificação de teste",
+      "style": {
+        "classic": "Clássico",
+        "material": "Material",
+        "christmas": "Natal",
+        "preview_summary": "Nova mensagem",
+        "preview_body": "Vamos tomar um café mais tarde",
+        "default": {
+          "title": "Notificações normais",
+          "desc": "Escolha a aparência das notificações de apps"
+        },
+        "screenshot": {
+          "title": "Notificações de capturas",
+          "desc": "Escolha a aparência dos avisos de capturas salvas"
+        },
+        "weather": {
+          "title": "Notificações do tempo",
+          "desc": "Escolha a aparência dos alertas e previsões do tempo"
+        },
+        "battery": {
+          "title": "Notificações de bateria",
+          "desc": "Escolha a aparência dos avisos de bateria"
+        },
+        "update": {
+          "title": "Notificações de atualização",
+          "desc": "Escolha a aparência dos avisos de atualização do Serpantinum"
+        },
+        "preview_weather_summary": "Chuva forte em breve",
+        "preview_weather_body": "A chuva começa em cerca de 20 minutos",
+        "preview_battery_summary": "Bateria fraca",
+        "preview_battery_body": "15% restantes",
+        "preview_update_summary": "Atualização disponível",
+        "preview_update_body": "Uma nova versão do Serpantinum está pronta",
+        "tab": {
+          "default": "Normais",
+          "screenshot": "Captura",
+          "weather": "Tempo",
+          "battery": "Bateria",
+          "update": "Atualização"
+        }
+      }
     },
     "idle": {
       "enabled": {

@@ -48,7 +48,9 @@
       "theme_wallpapers": "Hình nền",
       "general_main": "Chung",
       "general_presets": "Cấu hình sẵn",
-      "general_weather": "Thời tiết"
+      "general_weather": "Thời tiết",
+      "notifications_main": "Thông báo",
+      "notifications_styles": "Kiểu"
     },
     "launcher": {
       "position": {
@@ -133,7 +135,47 @@
       },
       "timeout_never": "Không bao giờ",
       "test": "Thử nghiệm thông báo",
-      "test_desc": "Đây là thông báo thử nghiệm"
+      "test_desc": "Đây là thông báo thử nghiệm",
+      "style": {
+        "classic": "Cổ điển",
+        "material": "Material",
+        "christmas": "Giáng sinh",
+        "preview_summary": "Tin nhắn mới",
+        "preview_body": "Lát nữa đi uống cà phê nhé",
+        "default": {
+          "title": "Thông báo thông thường",
+          "desc": "Chọn giao diện cho thông báo ứng dụng thông thường"
+        },
+        "screenshot": {
+          "title": "Thông báo ảnh chụp màn hình",
+          "desc": "Chọn giao diện cho thông báo ảnh chụp đã lưu"
+        },
+        "weather": {
+          "title": "Thông báo thời tiết",
+          "desc": "Chọn giao diện cho cảnh báo và dự báo thời tiết"
+        },
+        "battery": {
+          "title": "Thông báo pin",
+          "desc": "Chọn giao diện cho cảnh báo pin"
+        },
+        "update": {
+          "title": "Thông báo cập nhật",
+          "desc": "Chọn giao diện cho thông báo cập nhật Serpantinum"
+        },
+        "preview_weather_summary": "Sắp có mưa lớn",
+        "preview_weather_body": "Mưa bắt đầu sau khoảng 20 phút",
+        "preview_battery_summary": "Pin yếu",
+        "preview_battery_body": "Còn 15%",
+        "preview_update_summary": "Có bản cập nhật",
+        "preview_update_body": "Phiên bản mới của Serpantinum đã sẵn sàng",
+        "tab": {
+          "default": "Thông thường",
+          "screenshot": "Ảnh chụp màn hình",
+          "weather": "Thời tiết",
+          "battery": "Pin",
+          "update": "Cập nhật"
+        }
+      }
     },
     "idle": {
       "enabled": {

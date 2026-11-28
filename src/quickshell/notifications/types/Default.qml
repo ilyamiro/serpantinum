@@ -32,16 +32,49 @@ Notification {
 		anchors.centerIn: parent
 		anchors.horizontalCenterOffset: 1
 		anchors.verticalCenterOffset: -1
-                visible: !notifIcon.visible
+                visible: !notifIcon.visible && !faceRoot.isChristmas
                 text: "󰋽"
                 font.family: ThemeBackend.fontFamily
                 font.pixelSize: s(22)
-                color: faceRoot.bodyText
+                color: faceRoot.isMaterial ? faceRoot.accentColor : faceRoot.bodyText
+            }
+
+            Text {
+                anchors.centerIn: parent
+                visible: !notifIcon.visible && faceRoot.isChristmas
+                text: "\uf06b"
+                font.family: ThemeBackend.iconFont
+                font.pixelSize: s(20)
+                color: Festive.red
+
+                Text {
+                    anchors.centerIn: parent
+                    text: "\uf06b"
+                    font: parent.font
+                    color: Festive.gold
+                    opacity: 0.35
+                    scale: 1.12
+                    z: -1
+                }
             }
         }
     ]
 
     headerArea: [
+        Text {
+            visible: faceRoot.isChristmas
+            text: "\uf2dc"
+            font.family: ThemeBackend.iconFont
+            font.pixelSize: s(11)
+            color: Festive.gold
+            RotationAnimation on rotation {
+                running: faceRoot.isChristmas && faceRoot.decorActive && faceRoot.expandProgress > 0
+                from: 0
+                to: 360
+                duration: 6000
+                loops: Animation.Infinite
+            }
+        },
         Text {
             Layout.fillWidth: true
             horizontalAlignment: I18n.textAlignment

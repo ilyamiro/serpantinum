@@ -48,7 +48,9 @@
       "theme_wallpapers": "वॉलपेपर",
       "general_main": "सामान्य",
       "general_presets": "प्रीसेट",
-      "general_weather": "मौसम"
+      "general_weather": "मौसम",
+      "notifications_main": "सूचनाएँ",
+      "notifications_styles": "शैलियाँ"
     },
     "launcher": {
       "position": {
@@ -133,7 +135,47 @@
       },
       "timeout_never": "कभी नहीं",
       "test": "परीक्षण सूचना",
-      "test_desc": "यह एक परीक्षण सूचना है"
+      "test_desc": "यह एक परीक्षण सूचना है",
+      "style": {
+        "classic": "क्लासिक",
+        "material": "मटीरियल",
+        "christmas": "क्रिसमस",
+        "preview_summary": "नया संदेश",
+        "preview_body": "चलो आज बाद में कॉफ़ी पीते हैं",
+        "default": {
+          "title": "सामान्य सूचनाएँ",
+          "desc": "सामान्य ऐप सूचनाओं का रूप चुनें"
+        },
+        "screenshot": {
+          "title": "स्क्रीनशॉट सूचनाएँ",
+          "desc": "सहेजे गए स्क्रीनशॉट की सूचनाओं का रूप चुनें"
+        },
+        "weather": {
+          "title": "मौसम सूचनाएँ",
+          "desc": "मौसम चेतावनियों और पूर्वानुमानों का रूप चुनें"
+        },
+        "battery": {
+          "title": "बैटरी सूचनाएँ",
+          "desc": "बैटरी चेतावनियों का रूप चुनें"
+        },
+        "update": {
+          "title": "अपडेट सूचनाएँ",
+          "desc": "Serpantinum अपडेट सूचनाओं का रूप चुनें"
+        },
+        "preview_weather_summary": "जल्द ही भारी बारिश",
+        "preview_weather_body": "बारिश लगभग 20 मिनट में शुरू होगी",
+        "preview_battery_summary": "बैटरी कम है",
+        "preview_battery_body": "15% शेष",
+        "preview_update_summary": "अपडेट उपलब्ध है",
+        "preview_update_body": "Serpantinum का नया संस्करण तैयार है",
+        "tab": {
+          "default": "सामान्य",
+          "screenshot": "स्क्रीनशॉट",
+          "weather": "मौसम",
+          "battery": "बैटरी",
+          "update": "अपडेट"
+        }
+      }
     },
     "idle": {
       "enabled": {

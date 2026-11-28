@@ -1056,7 +1056,9 @@
       "theme_wallpapers": "Tapety",
       "general_main": "Ogólne",
       "general_presets": "Presety",
-      "general_weather": "Pogoda"
+      "general_weather": "Pogoda",
+      "notifications_main": "Powiadomienia",
+      "notifications_styles": "Style"
     },
     "launcher": {
       "position": {
@@ -1141,7 +1143,47 @@
       },
       "timeout_never": "Nigdy",
       "test": "Powiadomienie testowe",
-      "test_desc": "To jest powiadomienie testowe"
+      "test_desc": "To jest powiadomienie testowe",
+      "style": {
+        "classic": "Klasyczny",
+        "material": "Material",
+        "christmas": "Boże Narodzenie",
+        "preview_summary": "Nowa wiadomość",
+        "preview_body": "Chodźmy później na kawę",
+        "default": {
+          "title": "Zwykłe powiadomienia",
+          "desc": "Wybierz wygląd zwykłych powiadomień aplikacji"
+        },
+        "screenshot": {
+          "title": "Powiadomienia o zrzutach ekranu",
+          "desc": "Wybierz wygląd powiadomień o zapisanych zrzutach"
+        },
+        "weather": {
+          "title": "Powiadomienia pogodowe",
+          "desc": "Wybierz wygląd ostrzeżeń i prognoz pogody"
+        },
+        "battery": {
+          "title": "Powiadomienia o baterii",
+          "desc": "Wybierz wygląd ostrzeżeń o baterii"
+        },
+        "update": {
+          "title": "Powiadomienia o aktualizacjach",
+          "desc": "Wybierz wygląd powiadomień o aktualizacjach Serpantinum"
+        },
+        "preview_weather_summary": "Wkrótce ulewa",
+        "preview_weather_body": "Deszcz zacznie się za około 20 minut",
+        "preview_battery_summary": "Niski poziom baterii",
+        "preview_battery_body": "Pozostało 15%",
+        "preview_update_summary": "Dostępna aktualizacja",
+        "preview_update_body": "Nowa wersja Serpantinum jest gotowa",
+        "tab": {
+          "default": "Zwykłe",
+          "screenshot": "Zrzut ekranu",
+          "weather": "Pogoda",
+          "battery": "Bateria",
+          "update": "Aktualizacja"
+        }
+      }
     },
     "idle": {
       "enabled": {

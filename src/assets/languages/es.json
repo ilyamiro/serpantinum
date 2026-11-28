@@ -48,7 +48,9 @@
       "theme_wallpapers": "Fondos de pantalla",
       "general_main": "General",
       "general_presets": "Preajustes",
-      "general_weather": "Clima"
+      "general_weather": "Clima",
+      "notifications_main": "Notificaciones",
+      "notifications_styles": "Estilos"
     },
     "launcher": {
       "position": {
@@ -133,7 +135,47 @@
       },
       "timeout_never": "Nunca",
       "test": "Probar notificación",
-      "test_desc": "Esta es una notificación de prueba"
+      "test_desc": "Esta es una notificación de prueba",
+      "style": {
+        "classic": "Clásico",
+        "material": "Material",
+        "christmas": "Navidad",
+        "preview_summary": "Nuevo mensaje",
+        "preview_body": "Tomemos un café más tarde",
+        "default": {
+          "title": "Notificaciones normales",
+          "desc": "Elige el aspecto de las notificaciones de apps"
+        },
+        "screenshot": {
+          "title": "Notificaciones de capturas",
+          "desc": "Elige el aspecto de los avisos de capturas guardadas"
+        },
+        "weather": {
+          "title": "Notificaciones del tiempo",
+          "desc": "Elige el aspecto de las alertas y previsiones del tiempo"
+        },
+        "battery": {
+          "title": "Notificaciones de batería",
+          "desc": "Elige el aspecto de los avisos de batería"
+        },
+        "update": {
+          "title": "Notificaciones de actualización",
+          "desc": "Elige el aspecto de los avisos de actualización de Serpantinum"
+        },
+        "preview_weather_summary": "Lluvia intensa pronto",
+        "preview_weather_body": "La lluvia empieza en unos 20 minutos",
+        "preview_battery_summary": "Batería baja",
+        "preview_battery_body": "Queda un 15%",
+        "preview_update_summary": "Actualización disponible",
+        "preview_update_body": "Una nueva versión de Serpantinum está lista",
+        "tab": {
+          "default": "Normales",
+          "screenshot": "Captura",
+          "weather": "Tiempo",
+          "battery": "Batería",
+          "update": "Actualización"
+        }
+      }
     },
     "idle": {
       "enabled": {

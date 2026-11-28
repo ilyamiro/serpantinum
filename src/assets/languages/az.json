@@ -48,7 +48,9 @@
       "theme_wallpapers": "Divar kağızları",
       "general_main": "Ümumi",
       "general_presets": "Hazır ayarlar",
-      "general_weather": "Hava"
+      "general_weather": "Hava",
+      "notifications_main": "Bildirişlər",
+      "notifications_styles": "Üslublar"
     },
     "launcher": {
       "position": {
@@ -133,7 +135,47 @@
       },
       "timeout_never": "Heç vaxt",
       "test": "Sınaq bildirişi",
-      "test_desc": "Bu, sınaq bildirişidir"
+      "test_desc": "Bu, sınaq bildirişidir",
+      "style": {
+        "classic": "Klassik",
+        "material": "Material",
+        "christmas": "Milad",
+        "preview_summary": "Yeni mesaj",
+        "preview_body": "Bu gün sonra qəhvə içək",
+        "default": {
+          "title": "Adi bildirişlər",
+          "desc": "Adi tətbiq bildirişlərinin görünüşünü seçin"
+        },
+        "screenshot": {
+          "title": "Ekran görüntüsü bildirişləri",
+          "desc": "Saxlanmış ekran görüntüsü bildirişlərinin görünüşünü seçin"
+        },
+        "weather": {
+          "title": "Hava bildirişləri",
+          "desc": "Hava xəbərdarlıqları və proqnozların görünüşünü seçin"
+        },
+        "battery": {
+          "title": "Batareya bildirişləri",
+          "desc": "Batareya xəbərdarlıqlarının görünüşünü seçin"
+        },
+        "update": {
+          "title": "Yeniləmə bildirişləri",
+          "desc": "Serpantinum yeniləmə bildirişlərinin görünüşünü seçin"
+        },
+        "preview_weather_summary": "Tezliklə güclü yağış",
+        "preview_weather_body": "Yağış təxminən 20 dəqiqəyə başlayır",
+        "preview_battery_summary": "Batareya zəifdir",
+        "preview_battery_body": "15% qalıb",
+        "preview_update_summary": "Yeniləmə mövcuddur",
+        "preview_update_body": "Serpantinum-un yeni versiyası hazırdır",
+        "tab": {
+          "default": "Adi",
+          "screenshot": "Ekran görüntüsü",
+          "weather": "Hava",
+          "battery": "Batareya",
+          "update": "Yeniləmə"
+        }
+      }
     },
     "idle": {
       "enabled": {

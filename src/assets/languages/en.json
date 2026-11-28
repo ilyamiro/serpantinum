@@ -48,7 +48,9 @@
       "theme_wallpapers": "Wallpapers",
       "general_main": "General",
       "general_presets": "Presets",
-      "general_weather": "Weather"
+      "general_weather": "Weather",
+      "notifications_main": "Notifications",
+      "notifications_styles": "Styles"
     },
     "launcher": {
       "position": {
@@ -133,7 +135,47 @@
       },
       "timeout_never": "Never",
       "test": "Test notification",
-      "test_desc": "This is a test notification"
+      "test_desc": "This is a test notification",
+      "style": {
+        "classic": "Classic",
+        "material": "Material",
+        "christmas": "Christmas",
+        "preview_summary": "New message",
+        "preview_body": "Let's grab a coffee later today",
+        "default": {
+          "title": "Regular notifications",
+          "desc": "Choose the look of regular app notifications"
+        },
+        "screenshot": {
+          "title": "Screenshot notifications",
+          "desc": "Choose the look of notifications for saved screenshots"
+        },
+        "weather": {
+          "title": "Weather notifications",
+          "desc": "Choose the look of weather alerts and forecasts"
+        },
+        "battery": {
+          "title": "Battery notifications",
+          "desc": "Choose the look of battery warnings"
+        },
+        "update": {
+          "title": "Update notifications",
+          "desc": "Choose the look of Serpantinum update notices"
+        },
+        "preview_weather_summary": "Heavy rain soon",
+        "preview_weather_body": "Rain starts in about 20 minutes",
+        "preview_battery_summary": "Battery low",
+        "preview_battery_body": "15% remaining",
+        "preview_update_summary": "Update available",
+        "preview_update_body": "A new version of Serpantinum is ready",
+        "tab": {
+          "default": "Regular",
+          "screenshot": "Screenshot",
+          "weather": "Weather",
+          "battery": "Battery",
+          "update": "Update"
+        }
+      }
     },
     "idle": {
       "enabled": {
