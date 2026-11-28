@@ -10,6 +10,7 @@ Item {
     property bool snowVisible: false
     property bool snowMoving: false
     property bool showProgress: true
+    property bool showGarland: true
     property real progress: 0
     property real sideInset: 0
 
@@ -39,6 +40,7 @@ Item {
 
     Canvas {
         id: garland
+        visible: decor.showGarland
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.top: parent.top
@@ -90,7 +92,7 @@ Item {
     }
 
     Repeater {
-        model: decor.bulbs
+        model: decor.showGarland ? decor.bulbs : []
         FestiveBulb {
             required property var modelData
             u: decor.u * 0.8

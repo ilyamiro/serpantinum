@@ -161,7 +161,7 @@ BarFaceBase {
         anchors.top: root.isVertical ? parent.top : undefined
         anchors.topMargin: root.isVertical ? s(isCompact ? 18 : 22) / 2 : 0
         anchors.horizontalCenter: root.isVertical ? parent.horizontalCenter : undefined
-        source: BarModuleRegistry.variantFaceFile("workspaces", root.workspacesStyle)
+        source: (root.isVertical && root.workspacesStyle === "christmas") ? Qt.resolvedUrl("ChristmasGiftsFace.qml") : BarModuleRegistry.variantFaceFile("workspaces", root.workspacesStyle)
         onLoaded: {
             if (item) item.widget = root;
         }

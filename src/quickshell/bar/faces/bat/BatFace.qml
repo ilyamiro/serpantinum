@@ -293,19 +293,11 @@ BarPillFaceBase {
                     opacity: batPillGlass.active ? 0.0 : 1.0
                 }
 
-                Rectangle {
-                    visible: root.isChristmasStyle && !root.isDesktop && contentRow.width > 0 && batPill.fillRatio > 0.02 && !batPillGlass.active
-                    anchors.centerIn: contentRow
-                    width: contentRow.width + s(7)
-                    height: contentRow.height + s(3)
-                    radius: height / 2
-                    color: Qt.rgba(ThemeBackend.base.r, ThemeBackend.base.g, ThemeBackend.base.b, 0.84)
-                }
-
                 Row {
                     id: contentRow
                     anchors.centerIn: parent
                     spacing: root.isDesktop ? 0 : s(root.isCompact ? 5 : 6)
+                    readonly property bool festive: root.isChristmasStyle && !root.isDesktop && !batPillGlass.active
 
                     Text {
                         id: batIconText
@@ -313,7 +305,9 @@ BarPillFaceBase {
                         text: (!root.isDesktop && root.batStyle === "minimal" && root.isCharging) ? "󱐋" : root.batIcon
                         font.family: ThemeBackend.fontFamily
                         font.pixelSize: root.isDesktop ? s(root.isCompact ? 15 : 16) : s(root.isCompact ? 12 : 13.5)
-                        color: root.isDesktop ? ThemeBackend.red : (root.isCompact ? ThemeBackend.text : ThemeBackend.subtext0)
+                        color: contentRow.festive ? Festive.snow : (root.isDesktop ? ThemeBackend.red : (root.isCompact ? ThemeBackend.text : ThemeBackend.subtext0))
+                        style: contentRow.festive ? Text.Outline : Text.Normal
+                        styleColor: Qt.alpha(Qt.darker(root.candyA, 2.6), 0.9)
                         anchors.verticalCenter: parent.verticalCenter
                     }
 
@@ -324,7 +318,9 @@ BarPillFaceBase {
                         font.family: ThemeBackend.fontFamily
                         font.pixelSize: s(root.isCompact ? 11 : 12.6)
                         font.bold: true
-                        color: ThemeBackend.text
+                        color: contentRow.festive ? Festive.snow : ThemeBackend.text
+                        style: contentRow.festive ? Text.Outline : Text.Normal
+                        styleColor: Qt.alpha(Qt.darker(root.candyA, 2.6), 0.9)
                         anchors.verticalCenter: parent.verticalCenter
                     }
                 }
@@ -531,15 +527,6 @@ BarPillFaceBase {
                     opacity: batBtnGlass.active ? 0.0 : 1.0
                 }
 
-                Rectangle {
-                    visible: root.isChristmasStyle && !root.isDesktop && root.effectiveShowIcon && batBtn.fillRatio > 0.02 && !batBtnGlass.active
-                    anchors.centerIn: parent
-                    width: sideBatIconText.implicitWidth + s(6)
-                    height: sideBatIconText.implicitHeight + s(3)
-                    radius: Math.min(width, height) / 2
-                    color: Qt.rgba(ThemeBackend.base.r, ThemeBackend.base.g, ThemeBackend.base.b, 0.84)
-                }
-
                 Item {
                     id: sideContentBox
                     anchors.centerIn: parent
@@ -553,7 +540,10 @@ BarPillFaceBase {
                         text: (!root.isDesktop && root.batStyle === "minimal" && root.isCharging) ? "󱐋" : root.batIcon
                         font.family: ThemeBackend.fontFamily
                         font.pixelSize: root.isDesktop ? s(root.isCompact ? 15 : 16) : s(root.isCompact ? 12 : 13)
-                        color: root.isDesktop ? ThemeBackend.red : (root.isCompact ? ThemeBackend.text : ThemeBackend.subtext0)
+                        readonly property bool festive: root.isChristmasStyle && !root.isDesktop && !batBtnGlass.active
+                        color: festive ? Festive.snow : (root.isDesktop ? ThemeBackend.red : (root.isCompact ? ThemeBackend.text : ThemeBackend.subtext0))
+                        style: festive ? Text.Outline : Text.Normal
+                        styleColor: Qt.alpha(Qt.darker(root.candyA, 2.6), 0.9)
                     }
                 }
 
