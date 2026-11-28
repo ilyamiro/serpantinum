@@ -1,7 +1,5 @@
 import QtQuick
 import QtQuick.Layouts
-import QtQuick.Effects
-import QtQuick.Particles
 import "../../"
 import "../../reusables"
 import "../../reusables/guide"
@@ -19,85 +17,55 @@ Item {
     readonly property bool lit: tab.currentChristmasDecorations
     readonly property bool running: lit && visible && tab.visible
 
+    property bool armed: false
+    Timer {
+        interval: 120
+        running: !card.armed && card.visible && card.tab.visible
+        onTriggered: card.armed = true
+    }
+
     Rectangle {
-        id: sceneMask
         anchors.fill: parent
         radius: card.radius
-        visible: false
-        layer.enabled: true
+        gradient: Gradient {
+            GradientStop { position: 0.0; color: Qt.alpha(Qt.tint(ThemeBackend.surface0, Qt.rgba(Festive.blue.r, Festive.blue.g, Festive.blue.b, card.lit ? 0.14 : 0.06)), 0.55) }
+            GradientStop { position: 1.0; color: Qt.alpha(Qt.tint(ThemeBackend.surface0, Qt.rgba(Festive.green.r, Festive.green.g, Festive.green.b, card.lit ? 0.18 : 0.08)), 0.55) }
+        }
     }
 
     Item {
-        id: scene
         anchors.fill: parent
-        layer.enabled: true
-        layer.effect: MultiEffect {
-            maskEnabled: true
-            maskSource: sceneMask
-            maskThresholdMin: 0.5
-            maskSpreadAtMin: 1.0
-        }
+        clip: true
 
-        Rectangle {
+        Loader {
+            id: sceneryLoader
             anchors.fill: parent
-            gradient: Gradient {
-                GradientStop { position: 0.0; color: Qt.alpha(Qt.tint(ThemeBackend.surface0, Qt.rgba(Festive.blue.r, Festive.blue.g, Festive.blue.b, card.lit ? 0.14 : 0.06)), 0.55) }
-                GradientStop { position: 1.0; color: Qt.alpha(Qt.tint(ThemeBackend.surface0, Qt.rgba(Festive.green.r, Festive.green.g, Festive.green.b, card.lit ? 0.18 : 0.08)), 0.55) }
-            }
+            asynchronous: true
+            active: card.armed
+            source: "ThemeChristmasScenery.qml"
+            opacity: status === Loader.Ready ? 1 : 0
+            Behavior on opacity { NumberAnimation { duration: 450; easing.type: Easing.OutCubic } }
         }
 
-        ThemeChristmasScenery {
+        Binding { target: sceneryLoader.item; property: "u"; value: card.s(1); when: sceneryLoader.item !== null }
+        Binding { target: sceneryLoader.item; property: "lit"; value: card.lit; when: sceneryLoader.item !== null }
+        Binding { target: sceneryLoader.item; property: "running"; value: card.running; when: sceneryLoader.item !== null }
+        Binding { target: sceneryLoader.item; property: "radius"; value: card.radius; when: sceneryLoader.item !== null }
+
+        Loader {
+            id: garlandsLoader
             anchors.fill: parent
-            u: card.s(1)
-            lit: card.lit
-            running: card.running
+            asynchronous: true
+            active: card.armed && sceneryLoader.status === Loader.Ready
+            source: "ThemeChristmasGarlands.qml"
+            opacity: status === Loader.Ready ? 1 : 0
+            Behavior on opacity { NumberAnimation { duration: 450; easing.type: Easing.OutCubic } }
         }
 
-        ParticleSystem {
-            id: snowSystem
-            anchors.fill: parent
-            running: card.running
-        }
-
-        ImageParticle {
-            system: snowSystem
-            anchors.fill: parent
-            source: "qrc:///particleresources/fuzzydot.png"
-            color: Festive.snow
-            entryEffect: ImageParticle.Fade
-        }
-
-        Emitter {
-            system: snowSystem
-            width: parent.width
-            height: 1
-            enabled: card.running
-            emitRate: Math.max(2, card.width / card.s(90))
-            lifeSpan: 5000
-            size: card.s(3)
-            sizeVariation: card.s(1.5)
-            velocity: AngleDirection {
-                angle: 90
-                angleVariation: 14
-                magnitude: card.s(14)
-                magnitudeVariation: card.s(6)
-            }
-        }
-
-        Wander {
-            system: snowSystem
-            anchors.fill: parent
-            xVariance: card.s(14)
-            pace: card.s(20)
-        }
-
-        ThemeChristmasGarlands {
-            anchors.fill: parent
-            u: card.s(1)
-            lit: card.lit
-            running: card.running
-            inset: Math.max(card.radius, card.s(6))
-        }
+        Binding { target: garlandsLoader.item; property: "u"; value: card.s(1); when: garlandsLoader.item !== null }
+        Binding { target: garlandsLoader.item; property: "lit"; value: card.lit; when: garlandsLoader.item !== null }
+        Binding { target: garlandsLoader.item; property: "running"; value: card.running; when: garlandsLoader.item !== null }
+        Binding { target: garlandsLoader.item; property: "inset"; value: Math.max(card.radius, card.s(6)); when: garlandsLoader.item !== null }
     }
 
     SettingsRow {

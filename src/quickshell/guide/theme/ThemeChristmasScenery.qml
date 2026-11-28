@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Particles
 import "../../"
 
 Item {
@@ -7,6 +8,18 @@ Item {
     property real u: 1
     property bool lit: false
     property bool running: false
+    property real radius: 0
+
+    property real stableWidth: 0
+    onWidthChanged: {
+        if (stableWidth <= 0) stableWidth = width;
+        else widthSettle.restart();
+    }
+    Timer {
+        id: widthSettle
+        interval: 150
+        onTriggered: sc.stableWidth = sc.width
+    }
 
     readonly property var groundPts: [[0, 10], [40, 9], [90, 7.5], [140, 6.5], [190, 8], [240, 7], [300, 6], [360, 5], [460, 4], [100000, 4]]
     function groundDy(dx) {
@@ -150,7 +163,10 @@ Item {
 
     Canvas {
         id: land
-        anchors.fill: parent
+        anchors.right: parent.right
+        anchors.top: parent.top
+        anchors.bottom: parent.bottom
+        width: sc.stableWidth
         property color pine: Festive.green
         property color red: Festive.red
         property color gold: Festive.gold
@@ -162,6 +178,8 @@ Item {
         onHeightChanged: requestPaint()
         onPineChanged: requestPaint()
         onRedChanged: requestPaint()
+        property real radius: sc.radius
+        onRadiusChanged: requestPaint()
         onPaint: {
             let ctx = getContext("2d");
             ctx.reset();
@@ -264,16 +282,16 @@ Item {
                     ctx.strokeStyle = Qt.lighter(col, 1.5);
                     ctx.lineWidth = Math.max(0.4, 0.4 * u);
                     let needles = Math.round(hw / u * 1.2);
+                    ctx.globalAlpha = o.alpha * 0.35;
+                    ctx.beginPath();
                     for (let n = 0; n < needles; n++) {
                         let s = r();
                         let ex = bx + (r() - 0.5) * hw * 1.4 * (1 - s * 0.3);
                         let ey = t + (b - t) * (0.35 + s * 0.6);
-                        ctx.globalAlpha = o.alpha * 0.35;
-                        ctx.beginPath();
                         ctx.moveTo(ex, ey);
                         ctx.lineTo(ex + (ex < bx ? -1 : 1) * 1.4 * u, ey + 0.9 * u);
-                        ctx.stroke();
                     }
+                    ctx.stroke();
                     ctx.globalAlpha = o.alpha;
                     if (o.snow > 0) {
                         ctx.strokeStyle = snow;
@@ -943,6 +961,15 @@ Item {
                 ctx.fillRect(x - s * 0.25, y - s * 2, s * 0.5, s * 4);
             }
             ctx.globalAlpha = 1;
+            if (radius > 0) {
+                ctx.globalCompositeOperation = "destination-out";
+                ctx.fillStyle = "#000000";
+                ctx.fillRule = Qt.OddEvenFill;
+                ctx.beginPath();
+                ctx.rect(0, 0, W, H);
+                ctx.roundedRect(0, 0, W, H, radius, radius);
+                ctx.fill();
+            }
         }
     }
 
@@ -1177,6 +1204,53 @@ Item {
                 ctx.lineWidth = Math.max(0.5, sc.u * 0.4);
                 ctx.stroke();
             }
+        }
+    }
+
+    Item {
+        anchors.fill: parent
+        anchors.leftMargin: sc.radius * 0.4
+        anchors.rightMargin: sc.radius * 0.4
+        anchors.bottomMargin: 5 * sc.u
+        clip: true
+
+        ParticleSystem {
+            id: snowSystem
+            anchors.fill: parent
+            running: sc.running
+        }
+
+        ImageParticle {
+            system: snowSystem
+            anchors.fill: parent
+            source: "qrc:///particleresources/fuzzydot.png"
+            color: Festive.snow
+            entryEffect: ImageParticle.Fade
+        }
+
+        Emitter {
+            system: snowSystem
+            x: sc.radius
+            width: Math.max(0, parent.width - 2 * sc.radius)
+            height: 1
+            enabled: sc.running
+            emitRate: Math.max(2, sc.width / (90 * sc.u))
+            lifeSpan: 5000
+            size: 3 * sc.u
+            sizeVariation: 1.5 * sc.u
+            velocity: AngleDirection {
+                angle: 90
+                angleVariation: 14
+                magnitude: 14 * sc.u
+                magnitudeVariation: 6 * sc.u
+            }
+        }
+
+        Wander {
+            system: snowSystem
+            anchors.fill: parent
+            xVariance: 14 * sc.u
+            pace: 20 * sc.u
         }
     }
 }

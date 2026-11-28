@@ -9,7 +9,18 @@ Item {
     property bool running: false
     property real inset: 0
 
-    readonly property real span: Math.max(0, width - 2 * inset)
+    property real stableWidth: 0
+    onWidthChanged: {
+        if (stableWidth <= 0) stableWidth = width;
+        else widthSettle.restart();
+    }
+    Timer {
+        id: widthSettle
+        interval: 150
+        onTriggered: gar.stableWidth = gar.width
+    }
+
+    readonly property real span: Math.max(0, stableWidth - 2 * inset)
     function hx(f) { return inset + f * span; }
 
     readonly property var fairyHooks: [0.0, 0.07, 0.19, 0.31, 0.445, 0.57, 0.69, 0.81, 0.92, 1.0]
@@ -39,6 +50,20 @@ Item {
             }
         }
         return { y: hy * u, a: 0 };
+    }
+
+    property real flickValue: 1
+    SequentialAnimation on flickValue {
+        running: gar.running && gar.lit
+        loops: Animation.Infinite
+        PauseAnimation { duration: 1700 }
+        NumberAnimation { to: 0.1; duration: 50 }
+        PauseAnimation { duration: 80 }
+        NumberAnimation { to: 1; duration: 40 }
+        PauseAnimation { duration: 260 }
+        NumberAnimation { to: 0.25; duration: 40 }
+        NumberAnimation { to: 1; duration: 60 }
+        PauseAnimation { duration: 3100 }
     }
 
     readonly property color wireColor: Qt.darker(Festive.green, 2.6)
@@ -85,7 +110,6 @@ Item {
         property color c: "red"
         property bool on: false
         property bool burnt: false
-        property bool flicker: false
         property bool mini: false
         property int period: 1200
         property bool running: false
@@ -100,19 +124,6 @@ Item {
             loops: Animation.Infinite
             NumberAnimation { to: 0.45; duration: b.period; easing.type: Easing.InOutSine }
             NumberAnimation { to: 1; duration: b.period; easing.type: Easing.InOutSine }
-        }
-
-        SequentialAnimation on flick {
-            running: b.running && b.on && b.flicker
-            loops: Animation.Infinite
-            PauseAnimation { duration: 1700 }
-            NumberAnimation { to: 0.1; duration: 50 }
-            PauseAnimation { duration: 80 }
-            NumberAnimation { to: 1; duration: 40 }
-            PauseAnimation { duration: 260 }
-            NumberAnimation { to: 0.25; duration: 40 }
-            NumberAnimation { to: 1; duration: 60 }
-            PauseAnimation { duration: 3100 }
         }
 
         Rectangle {
@@ -174,7 +185,8 @@ Item {
 
     Canvas {
         id: icicles
-        anchors.fill: parent
+        width: gar.stableWidth
+        height: 12 * gar.u
         property color ice: Festive.snow
         property color shade: Festive.snowShade
         onWidthChanged: requestPaint()
@@ -219,7 +231,8 @@ Item {
 
     Canvas {
         id: fairy
-        anchors.fill: parent
+        width: gar.stableWidth
+        height: 16 * gar.u
         property real phase: 0
         property bool lit: gar.lit
         property color warm: Qt.tint(Festive.cream, Qt.rgba(Festive.gold.r, Festive.gold.g, Festive.gold.b, 0.35))
@@ -272,7 +285,8 @@ Item {
 
     Canvas {
         id: strands
-        anchors.fill: parent
+        width: gar.stableWidth
+        height: 24 * gar.u
         property color gold: Festive.gold
         property color red: Festive.red
         property color green: Festive.green
@@ -297,34 +311,46 @@ Item {
                 let a = gar.hx(th[i]), b = gar.hx(th[i + 1]);
                 let col = tinselColors[i % tinselColors.length];
                 let light = Qt.lighter(col, 1.45), dark = Qt.darker(col, 1.6);
+                let groups = [[], [], []], glints = [], clumps = [];
                 for (let x = a; x <= b; x += 0.7 * u) {
                     let p = gar.swag(th, ts, thy, Math.min(x, b - 0.01));
                     for (let k = 0; k < 2; k++) {
                         let ang = r() * Math.PI * 2;
                         let len = (1.6 + r() * 1.9) * u;
                         let pick = r();
-                        ctx.strokeStyle = pick < 0.3 ? light : (pick < 0.75 ? col : dark);
-                        ctx.lineWidth = Math.max(0.5, 0.5 * u);
-                        ctx.beginPath();
-                        ctx.moveTo(x, p.y);
-                        ctx.lineTo(x + Math.cos(ang) * len, p.y + Math.sin(ang) * len * 0.8);
-                        ctx.stroke();
+                        groups[pick < 0.3 ? 0 : (pick < 0.75 ? 1 : 2)].push([x, p.y, x + Math.cos(ang) * len, p.y + Math.sin(ang) * len * 0.8]);
                     }
-                    if (r() < 0.05) {
-                        ctx.fillStyle = "white";
-                        ctx.globalAlpha = 0.9;
-                        ctx.beginPath();
-                        ctx.arc(x + (r() - 0.5) * 2 * u, p.y + (r() - 0.5) * 2 * u, 0.4 * u, 0, Math.PI * 2);
-                        ctx.fill();
-                        ctx.globalAlpha = 1;
+                    if (r() < 0.05) glints.push([x + (r() - 0.5) * 2 * u, p.y + (r() - 0.5) * 2 * u]);
+                    if (r() < 0.022) clumps.push([x, p.y, (0.9 + r() * 0.7) * u]);
+                }
+                let tones = [light, col, dark];
+                ctx.lineWidth = Math.max(0.5, 0.5 * u);
+                for (let g = 0; g < 3; g++) {
+                    ctx.strokeStyle = tones[g];
+                    ctx.beginPath();
+                    for (let q = 0; q < groups[g].length; q++) {
+                        let sg = groups[g][q];
+                        ctx.moveTo(sg[0], sg[1]);
+                        ctx.lineTo(sg[2], sg[3]);
                     }
-                    if (r() < 0.022) {
-                        ctx.fillStyle = snow;
-                        ctx.beginPath();
-                        ctx.arc(x, p.y - 1.4 * u, (0.9 + r() * 0.7) * u, Math.PI, 0);
-                        ctx.ellipse(x - 1.6 * u, p.y - 1.8 * u, 3.2 * u, 1.8 * u);
-                        ctx.fill();
-                    }
+                    ctx.stroke();
+                }
+                ctx.fillStyle = "white";
+                ctx.globalAlpha = 0.9;
+                ctx.beginPath();
+                for (let q = 0; q < glints.length; q++) {
+                    ctx.moveTo(glints[q][0] + 0.4 * u, glints[q][1]);
+                    ctx.arc(glints[q][0], glints[q][1], 0.4 * u, 0, Math.PI * 2);
+                }
+                ctx.fill();
+                ctx.globalAlpha = 1;
+                ctx.fillStyle = snow;
+                for (let q = 0; q < clumps.length; q++) {
+                    let c = clumps[q];
+                    ctx.beginPath();
+                    ctx.arc(c[0], c[1] - 1.4 * u, c[2], Math.PI, 0);
+                    ctx.ellipse(c[0] - 1.6 * u, c[1] - 1.8 * u, 3.2 * u, 1.8 * u);
+                    ctx.fill();
                 }
             }
 
@@ -547,7 +573,7 @@ Item {
             c: modelData.c
             period: modelData.period
             burnt: modelData.burnt
-            flicker: modelData.flicker
+            flick: modelData.flicker ? gar.flickValue : 1
             mini: modelData.mini
             on: gar.lit
             running: gar.running
