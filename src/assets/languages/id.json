@@ -938,6 +938,10 @@
           "liquid": "Kaca cair"
         }
       },
+      "christmas_decorations": {
+        "title": "Aktifkan dekorasi Natal",
+        "desc": "Menghias popup jaringan, dasbor, panel sistem, dan jendela shell lainnya untuk liburan"
+      },
       "apps": {
         "loading": "Mencari aplikasi yang terpasang...",
         "status": {

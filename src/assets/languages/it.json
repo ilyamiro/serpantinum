@@ -938,6 +938,10 @@
           "liquid": "Vetro liquido"
         }
       },
+      "christmas_decorations": {
+        "title": "Attiva le decorazioni natalizie",
+        "desc": "Decora il popup di rete, la dashboard, il pannello di sistema e le altre finestre della shell per le feste"
+      },
       "apps": {
         "loading": "Ricerca delle app installate...",
         "status": {

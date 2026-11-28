@@ -938,6 +938,10 @@
           "liquid": "Liquid glass"
         }
       },
+      "christmas_decorations": {
+        "title": "Kerstversiering inschakelen",
+        "desc": "Versiert de netwerkpopup, het dashboard, het systeempaneel en andere shellvensters voor de feestdagen"
+      },
       "apps": {
         "loading": "Geïnstalleerde apps zoeken...",
         "status": {

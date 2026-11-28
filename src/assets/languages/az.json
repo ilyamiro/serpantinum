@@ -938,6 +938,10 @@
           "liquid": "Maye şüşə"
         }
       },
+      "christmas_decorations": {
+        "title": "Milad bəzəklərini aktiv et",
+        "desc": "Bayramlar üçün şəbəkə pəncərəsini, idarəetmə panelini, sistem panelini və digər qabıq pəncərələrini bəzəyir"
+      },
       "apps": {
         "loading": "Quraşdırılmış tətbiqlər axtarılır...",
         "status": {

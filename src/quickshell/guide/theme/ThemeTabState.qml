@@ -16,6 +16,7 @@ GuideTab {
         "elementOpacity": 100,
         "blurBackground": false,
         "blurStyle": "blur",
+        "christmasDecorations": false,
         "activePreset": "Matugen",
         "matugen": true,
         "mode": "dark",
@@ -34,6 +35,7 @@ GuideTab {
     readonly property int currentElementOpacity: themeSettings.elementOpacity !== undefined ? Number(themeSettings.elementOpacity) : 100
     readonly property string currentBlurStyle: themeSettings.blurStyle === "liquid" ? "liquid" : "blur"
     readonly property bool currentBlurBackground: themeSettings.blurBackground !== undefined ? Boolean(themeSettings.blurBackground) : false
+    readonly property bool currentChristmasDecorations: themeSettings.christmasDecorations === true
     readonly property string currentPreset: themeSettings.activePreset !== undefined ? String(themeSettings.activePreset) : "Matugen"
     readonly property bool useMatugen: themeSettings.matugen !== undefined ? Boolean(themeSettings.matugen) : true
     readonly property string currentMode: themeSettings.mode === "light" ? "light" : "dark"
@@ -344,6 +346,10 @@ GuideTab {
 
     function updateBlurStyleSetting(val) {
         themeCfg.set("blurStyle", val);
+    }
+
+    function updateChristmasDecorationsSetting(val) {
+        themeCfg.set("christmasDecorations", val);
     }
 
     function updateModeSetting(mode) {

@@ -938,6 +938,10 @@
           "liquid": "Sıvı cam"
         }
       },
+      "christmas_decorations": {
+        "title": "Noel süslemelerini etkinleştir",
+        "desc": "Ağ açılır penceresini, kontrol panelini, sistem panelini ve diğer kabuk pencerelerini bayramlar için süsler"
+      },
       "apps": {
         "loading": "Yüklü uygulamalar aranıyor...",
         "status": {

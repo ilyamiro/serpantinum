@@ -938,6 +938,10 @@
           "liquid": "Verre liquide"
         }
       },
+      "christmas_decorations": {
+        "title": "Activer les décorations de Noël",
+        "desc": "Décore la fenêtre réseau, le tableau de bord, le panneau système et les autres fenêtres du shell pour les fêtes"
+      },
       "apps": {
         "loading": "Recherche des applications installées...",
         "status": {

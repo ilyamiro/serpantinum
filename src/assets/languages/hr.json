@@ -838,6 +838,10 @@
           "liquid": "Tekuće staklo"
         }
       },
+      "christmas_decorations": {
+        "title": "Uključi božićne ukrase",
+        "desc": "Ukrašava skočni prozor mreže, nadzornu ploču, sustavnu ploču i ostale prozore ljuske za blagdane"
+      },
       "colors": {
         "title": "Teme boja",
         "desc": "Odaberite unaprijed definiranu paletu boja ili izradite vlastitu temu.",

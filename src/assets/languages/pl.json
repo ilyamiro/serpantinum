@@ -1946,6 +1946,10 @@
           "liquid": "Płynne szkło"
         }
       },
+      "christmas_decorations": {
+        "title": "Włącz świąteczne dekoracje",
+        "desc": "Dekoruje okno sieci, pulpit, panel systemowy i inne okna powłoki na święta"
+      },
       "apps": {
         "loading": "Wyszukiwanie zainstalowanych aplikacji...",
         "status": {

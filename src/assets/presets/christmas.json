@@ -48,6 +48,7 @@
     "theme": {
       "activePreset": "Christmas",
       "matugen": false,
+      "christmasDecorations": true,
       "colors": {
         "base": "#0f2419",
         "mantle": "#0b1d14",

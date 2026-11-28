@@ -838,6 +838,10 @@
           "liquid": "Liquid glass"
         }
       },
+      "christmas_decorations": {
+        "title": "Enable christmas decorations",
+        "desc": "Decorate the network popup, dashboard, system panel and other shell windows for the holidays"
+      },
       "colors": {
         "title": "Color themes",
         "desc": "Select a predefined color palette preset or create your own custom theme.",

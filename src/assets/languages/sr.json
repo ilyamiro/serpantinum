@@ -847,6 +847,10 @@
           "liquid": "Текуће стакло"
         }
       },
+      "christmas_decorations": {
+        "title": "Uključi božićne ukrase",
+        "desc": "Ukrašava iskačući prozor mreže, kontrolnu tablu, sistemski panel i druge prozore okruženja za praznike"
+      },
       "colors": {
         "title": "Теме боја",
         "desc": "Изаберите унапред дефинирану палету боја или израдите властиту тему.",

@@ -938,6 +938,10 @@
           "liquid": "Liquid Glass"
         }
       },
+      "christmas_decorations": {
+        "title": "Weihnachtsdekorationen aktivieren",
+        "desc": "Schmückt das Netzwerk-Popup, das Dashboard, das Systempanel und andere Shell-Fenster für die Feiertage"
+      },
       "apps": {
         "loading": "Suche nach installierten Apps...",
         "status": {

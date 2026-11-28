@@ -938,6 +938,10 @@
           "liquid": "液態玻璃"
         }
       },
+      "christmas_decorations": {
+        "title": "啟用聖誕裝飾",
+        "desc": "為網路彈窗、儀表板、系統面板和其他 Shell 視窗加上節日裝飾"
+      },
       "apps": {
         "loading": "正在尋找已安裝的應用程式...",
         "status": {

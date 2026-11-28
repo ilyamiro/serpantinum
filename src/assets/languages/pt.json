@@ -938,6 +938,10 @@
           "liquid": "Vidro líquido"
         }
       },
+      "christmas_decorations": {
+        "title": "Ativar decorações de Natal",
+        "desc": "Decora o pop-up de rede, o painel, o painel do sistema e outras janelas do shell para as festas"
+      },
       "apps": {
         "loading": "Procurando aplicativos instalados...",
         "status": {

@@ -938,6 +938,10 @@
           "liquid": "Kính lỏng"
         }
       },
+      "christmas_decorations": {
+        "title": "Bật trang trí Giáng sinh",
+        "desc": "Trang trí cửa sổ mạng, bảng điều khiển, bảng hệ thống và các cửa sổ shell khác cho mùa lễ"
+      },
       "apps": {
         "loading": "Đang tìm ứng dụng đã cài...",
         "status": {

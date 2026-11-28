@@ -6,6 +6,8 @@ import "../../"
 Singleton {
     id: root
 
+    readonly property bool decorations: !!(Config.rawSettings && Config.rawSettings.theme && Config.rawSettings.theme.christmasDecorations === true)
+
     function festive(c, targetHue, sat, val) {
         let h = c.hsvHue;
         if (h < 0) h = targetHue;

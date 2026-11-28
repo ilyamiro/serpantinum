@@ -938,6 +938,10 @@
           "liquid": "Cristal líquido"
         }
       },
+      "christmas_decorations": {
+        "title": "Activar decoraciones navideñas",
+        "desc": "Decora la ventana de red, el panel, el panel del sistema y otras ventanas del shell para las fiestas"
+      },
       "apps": {
         "loading": "Buscando aplicaciones instaladas...",
         "status": {

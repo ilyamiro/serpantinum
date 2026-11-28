@@ -41,6 +41,8 @@ ThemeTabState {
 
         ThemeAppearanceSection { id: appearanceSection; tab: themeTabRoot }
 
+        ThemeChristmasRow { tab: themeTabRoot }
+
         ThemePresetsSection { tab: themeTabRoot }
     }
 }
