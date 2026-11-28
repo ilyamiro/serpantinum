@@ -22,10 +22,10 @@ Item {
     property real sparkle: 0
     property real phase: 0
     property real shake: 0
-    property real amp: 1.2 + 4.5 * Math.max(0, Math.min(1, value))
+    property real amp: 0.6 + 2.2 * Math.max(0, Math.min(1, value))
     Behavior on amp { NumberAnimation { duration: 900; easing.type: Easing.OutCubic } }
 
-    readonly property real swing: !running ? 0 : Math.sin(phase * 2 * Math.PI) * amp + Math.sin(phase * 2 * Math.PI * 9) * 7 * shake
+    readonly property real swing: !running ? 0 : Math.sin(phase * 2 * Math.PI) * amp + Math.sin(phase * 2 * Math.PI * 9) * 3.5 * shake
     readonly property real pivotY: -cap.height + 1.2 * u
 
     NumberAnimation on phase {
