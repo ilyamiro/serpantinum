@@ -42,7 +42,7 @@ SettingsBlob {
                 ClickButton {
                     Layout.alignment: Qt.AlignRight
                     implicitHeight: rootObj.s(28)
-                    maxWidth: rootObj.s(280)
+                    maxWidth: rootObj.s(392)
                     buttonText: section.tab.currentAvatarSourcePath !== "" ? section.tab.currentAvatarSourcePath : I18n.t("guide.file_picker.default", "Default")
                     accentColor: ThemeBackend.surface0
                     textColor: ThemeBackend.subtext0
