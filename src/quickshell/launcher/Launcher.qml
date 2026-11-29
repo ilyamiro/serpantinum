@@ -8,6 +8,7 @@ import Quickshell.Wayland
 import Quickshell.Io
 import "../"
 import "../reusables"
+import "../bar/faces/christmas"
 import "../WindowRegistry.js" as WindowRegistry
 import "./SearchProviders.js" as SearchProviders
 
@@ -33,6 +34,12 @@ ShellOverlayWindow {
     }
 
     readonly property bool isVisible: LauncherController.isVisible
+    readonly property bool christmasRunning: Festive.decorations && launcherWindow.visible && container.animProgress > 0.01
+    readonly property real panelRadius: container.dynamicCornerRadius
+    readonly property real cornerTopLeft: bgCard.topLeftRadius
+    readonly property real cornerTopRight: bgCard.topRightRadius
+    readonly property real cornerBottomLeft: bgCard.bottomLeftRadius
+    readonly property real cornerBottomRight: bgCard.bottomRightRadius
     property int configRevision: 0
     property bool appsLoaded: false
     property real introItems: 0.0
@@ -1210,8 +1217,98 @@ ShellOverlayWindow {
             color: "transparent"
             clip: true
 
+            readonly property var activeTabSegment: {
+                let opts = tabSwitch.options;
+                let count = opts ? opts.length : 0;
+                let idx = tabSwitch.currentIndex;
+                let totalW = tabSwitch.width;
+                if (count <= 0 || idx < 0 || idx >= count || totalW <= 0) {
+                    return { x: 0, w: 0 };
+                }
+                let alloc = tabSwitch.allocatedWidths;
+                let hasAlloc = alloc && alloc.length === count;
+                let segW = hasAlloc ? alloc[idx] : (totalW / count);
+                let before = 0;
+                for (let i = 0; i < idx; i++) {
+                    before += hasAlloc ? alloc[i] : (totalW / count);
+                }
+                let segX = I18n.rtl ? Math.max(0, totalW - before - segW) : before;
+                return { x: segX, w: segW };
+            }
+
+            Loader {
+                id: christmasUnderLoader
+                anchors.fill: parent
+                z: 0
+                active: Festive.decorations
+                sourceComponent: Component {
+                    LauncherChristmasUnder {
+                        host: launcherWindow
+                    }
+                }
+            }
+
+            Loader {
+                id: searchGlowLoader
+                z: 1
+                active: Festive.decorations
+                visible: contentContainer.visible && searchInput.visible && contentContainer.height >= searchInput.height
+                readonly property real cu: Math.max(0.5, searchInput.height / 36)
+                width: searchInput.width + 48 * cu
+                height: searchInput.height + 32 * cu
+                x: contentContainer.x + searchInput.x + (searchInput.width - width) / 2
+                y: contentContainer.y + searchInput.y + (searchInput.height - height) / 2
+                sourceComponent: Component {
+                    LauncherControlGlow {
+                        anchors.fill: parent
+                        targetWidth: searchInput.width
+                        targetHeight: searchInput.height
+                        padX: 48 * searchGlowLoader.cu
+                        padY: 32 * searchGlowLoader.cu
+                        tintColor: searchInput.hasFocus
+                            ? Qt.tint(Festive.gold, Qt.rgba(Festive.red.r, Festive.red.g, Festive.red.b, 0.22))
+                            : Festive.green
+                        active: searchInput.hasFocus
+                        running: launcherWindow.christmasRunning
+                        peakAlpha: 0.38
+                        midAlpha: 0.17
+                    }
+                }
+            }
+
+            Loader {
+                id: switchGlowLoader
+                z: 1
+                active: Festive.decorations
+                visible: contentContainer.visible && tabSwitch.visible && contentContainer.height >= (searchInput.height + tabSwitch.height + launcherWindow.s(8))
+                readonly property real cu: Math.max(0.5, tabSwitch.height / 28)
+                property real glideX: bgCard.activeTabSegment.x
+                property real glideW: bgCard.activeTabSegment.w
+                Behavior on glideX { NumberAnimation { duration: 250; easing.type: Easing.OutExpo } }
+                Behavior on glideW { NumberAnimation { duration: 250; easing.type: Easing.OutExpo } }
+                width: glideW + 44 * cu
+                height: tabSwitch.height + 28 * cu
+                x: contentContainer.x + tabSwitch.x + glideX - 22 * cu
+                y: contentContainer.y + tabSwitch.y - 14 * cu
+                sourceComponent: Component {
+                    LauncherControlGlow {
+                        anchors.fill: parent
+                        targetWidth: switchGlowLoader.glideW
+                        targetHeight: tabSwitch.height
+                        padX: 44 * switchGlowLoader.cu
+                        padY: 28 * switchGlowLoader.cu
+                        tintColor: Qt.tint(Festive.green, Qt.rgba(Festive.gold.r, Festive.gold.g, Festive.gold.b, 0.28))
+                        active: true
+                        running: launcherWindow.christmasRunning
+                        peakAlpha: 0.4
+                        midAlpha: 0.18
+                    }
+                }
+            }
+
             Item {
                 id: contentContainer
+                z: 2
                 anchors.fill: parent
                 anchors.margins: launcherWindow.s(14)
                 visible: width > 0 && height > 0
@@ -1229,12 +1326,12 @@ ShellOverlayWindow {
                     y: contentContainer.isSearchAtBottom ? Math.max(0, parent.height - height) : 0
                     height: launcherWindow.s(36)
 
-                    baseColor: ThemeBackend.surface0
+                    baseColor: Festive.decorations ? Qt.tint(ThemeBackend.surface0, Qt.rgba(Festive.green.r, Festive.green.g, Festive.green.b, 0.16)) : ThemeBackend.surface0
                     bgOpacity: ThemeBackend.glassActive ? 0.0 : 1.0
-                    accentColor: ThemeBackend.mauve
+                    accentColor: Festive.decorations ? Festive.gold : ThemeBackend.mauve
                     textColor: ThemeBackend.text
                     subTextColor: ThemeBackend.subtext0
-                    borderColor: Qt.alpha(ThemeBackend.surface2, 0.6)
+                    borderColor: Festive.decorations ? Qt.alpha(Festive.gold, 0.45) : Qt.alpha(ThemeBackend.surface2, 0.6)
                     cornerRadius: ThemeBackend.borderRadius
                     fontPixelSize: launcherWindow.s(12)
                     charSpacing: 1
@@ -1348,11 +1445,11 @@ ShellOverlayWindow {
                     height: launcherWindow.s(28)
                     cornerRadius: ThemeBackend.borderRadius
                     fontPixelSize: launcherWindow.s(11)
-                    baseColor: ThemeBackend.surface0
+                    baseColor: Festive.decorations ? Qt.tint(ThemeBackend.surface0, Qt.rgba(Festive.red.r, Festive.red.g, Festive.red.b, 0.16)) : ThemeBackend.surface0
                     bgOpacity: ThemeBackend.glassActive ? 0.0 : 1.0
-                    accentColor: ThemeBackend.mauve
+                    accentColor: Festive.decorations ? Festive.green : ThemeBackend.mauve
                     textColor: ThemeBackend.text
-                    activeTextColor: ThemeBackend.crust
+                    activeTextColor: Festive.decorations ? Festive.cream : ThemeBackend.crust
                     options: launcherWindow.tabTitles
                     currentIndex: launcherWindow.currentTabIndex
                     onValueChanged: function(index, value) {
@@ -1410,8 +1507,8 @@ ShellOverlayWindow {
                             anchors.fill: parent
                             radius: morphHighlight.radius
                             forceOpaque: true
-                            tintColor: ThemeBackend.text
-                            tintAmount: 0
+                            tintColor: Festive.decorations ? Festive.green : ThemeBackend.text
+                            tintAmount: Festive.decorations ? 0.22 : 0
                             tintStrength: 1.0
                             press: 0.6 + 0.4 * highlightGlassLayer.lift
                         }
@@ -1570,7 +1667,19 @@ ShellOverlayWindow {
                             width: appList.width
                             height: launcherWindow.s(44)
                             radius: ThemeBackend.borderRadius
-                            color: ThemeBackend.liquidGlass ? "transparent" : ThemeBackend.mauve
+                            color: ThemeBackend.liquidGlass ? "transparent" : (Festive.decorations ? Festive.green : ThemeBackend.mauve)
+
+                            Loader {
+                                anchors.fill: parent
+                                active: Festive.decorations
+                                sourceComponent: Component {
+                                    LauncherHighlightDecor {
+                                        u: launcherWindow.s(1)
+                                        radius: morphHighlight.radius
+                                        running: launcherWindow.christmasRunning
+                                    }
+                                }
+                            }
 
                             property real targetY: (appList.currentIndex >= 0 && appModel.count > 0)
                                                    ? appList.getItemY(appList.currentIndex)
@@ -1669,7 +1778,7 @@ ShellOverlayWindow {
                                         Rectangle {
                                             anchors.fill: parent
                                             radius: parent.boxRadius
-                                            color: iconBoxGlass.active ? "transparent" : (delegateRoot.isSelected ? Qt.tint(ThemeBackend.surface2, Qt.rgba(ThemeBackend.mauve.r, ThemeBackend.mauve.g, ThemeBackend.mauve.b, 0.2)) : ThemeBackend.surface2)
+                                            color: iconBoxGlass.active ? "transparent" : (delegateRoot.isSelected ? Qt.tint(ThemeBackend.surface2, Qt.rgba((Festive.decorations ? Festive.gold : ThemeBackend.mauve).r, (Festive.decorations ? Festive.gold : ThemeBackend.mauve).g, (Festive.decorations ? Festive.gold : ThemeBackend.mauve).b, 0.2)) : ThemeBackend.surface2)
 
                                             GlassFill {
                                                 id: iconBoxGlass
@@ -1729,11 +1838,26 @@ ShellOverlayWindow {
                                                 }
                                                 font.family: ThemeBackend.fontFamily
                                                 font.pixelSize: launcherWindow.s(16)
-                                                color: delegateRoot.isSelected ? ThemeBackend.mauve : ThemeBackend.subtext0
+                                                color: delegateRoot.isSelected ? (Festive.decorations ? Festive.gold : ThemeBackend.mauve) : ThemeBackend.subtext0
                                                 verticalAlignment: Text.AlignVCenter
                                                 horizontalAlignment: Text.AlignHCenter
 
                                                 Behavior on color { ColorAnimation { duration: 150; easing.type: Easing.OutCubic } }
+                                            }
+                                        }
+
+                                        Loader {
+                                            z: 5
+                                            active: Festive.decorations && delegateRoot.isSelected
+                                            sourceComponent: Component {
+                                                SantaHat {
+                                                    u: launcherWindow.s(0.42)
+                                                    swaying: launcherWindow.christmasRunning
+                                                    baseRotation: I18n.rtl ? -16 : 16
+                                                    x: I18n.rtl ? -width * 0.22 : delegateIconArea.width - width * 0.72
+                                                    y: -launcherWindow.s(4.8)
+                                                    enabled: false
+                                                }
                                             }
                                         }
                                     }
@@ -1750,7 +1874,7 @@ ShellOverlayWindow {
                                             font.family: ThemeBackend.fontFamily
                                             font.pixelSize: launcherWindow.s(12)
                                             font.weight: delegateRoot.isSelected ? Font.Bold : Font.Medium
-                                            color: delegateRoot.isSelected ? (ThemeBackend.liquidGlass ? ThemeBackend.text : ThemeBackend.crust) : ThemeBackend.text
+                                            color: delegateRoot.isSelected ? (ThemeBackend.liquidGlass ? ThemeBackend.text : (Festive.decorations ? Festive.cream : ThemeBackend.crust)) : ThemeBackend.text
                                             horizontalAlignment: I18n.textAlignment
                                             elide: Text.ElideRight
                                             verticalAlignment: Text.AlignVCenter
@@ -1766,7 +1890,7 @@ ShellOverlayWindow {
                                             font.family: ThemeBackend.fontFamily
                                             font.pixelSize: launcherWindow.s(10)
                                             font.weight: Font.Normal
-                                            color: delegateRoot.isSelected ? (ThemeBackend.liquidGlass ? ThemeBackend.text : ThemeBackend.crust) : ThemeBackend.subtext0
+                                            color: delegateRoot.isSelected ? (ThemeBackend.liquidGlass ? ThemeBackend.text : (Festive.decorations ? Festive.cream : ThemeBackend.crust)) : ThemeBackend.subtext0
                                             horizontalAlignment: I18n.textAlignment
                                             opacity: delegateRoot.isSelected ? 0.9 : 0.85
                                             elide: Text.ElideRight
@@ -1877,8 +2001,8 @@ ShellOverlayWindow {
                             targetHeight: valid ? Math.max(0, emojiGrid.cellHeight - launcherWindow.s(6)) : 0
                             radius: ThemeBackend.borderRadius
                             forceOpaque: true
-                            tintColor: ThemeBackend.text
-                            tintAmount: 0
+                            tintColor: Festive.decorations ? Festive.green : ThemeBackend.text
+                            tintAmount: Festive.decorations ? 0.22 : 0
                             tintStrength: 1.0
                             shadow: 0
                             restPress: 0.6
@@ -1924,7 +2048,7 @@ ShellOverlayWindow {
                                     anchors.fill: parent
                                     radius: ThemeBackend.borderRadius
                                     color: (emojiGlass.active || emojiDelegateRoot.lensHandled) ? "transparent" : (emojiDelegateRoot.isSelected
-                                           ? ThemeBackend.mauve
+                                           ? (Festive.decorations ? Festive.green : ThemeBackend.mauve)
                                            : (emojiMa.containsMouse ? Qt.alpha(ThemeBackend.surface1, 0.7) : Qt.alpha(ThemeBackend.surface0, 0.45)))
 
                                     GlassFill {
@@ -1942,6 +2066,21 @@ ShellOverlayWindow {
 
                                     Behavior on color {
                                         ColorAnimation { duration: 150; easing.type: Easing.OutCubic }
+                                    }
+                                }
+
+                                Loader {
+                                    z: 5
+                                    active: Festive.decorations && emojiDelegateRoot.isSelected
+                                    sourceComponent: Component {
+                                        SantaHat {
+                                            u: launcherWindow.s(0.42)
+                                            swaying: launcherWindow.christmasRunning
+                                            baseRotation: I18n.rtl ? -16 : 16
+                                            x: I18n.rtl ? -width * 0.12 : emojiDelegateContent.width - width * 0.88
+                                            y: -launcherWindow.s(2.4)
+                                            enabled: false
+                                        }
                                     }
                                 }
 
@@ -1969,7 +2108,7 @@ ShellOverlayWindow {
                                     font.family: ThemeBackend.fontFamily
                                     font.pixelSize: launcherWindow.s(9)
                                     font.weight: emojiDelegateRoot.isSelected ? Font.Bold : Font.Normal
-                                    color: emojiDelegateRoot.isSelected ? ((emojiGlass.active || emojiDelegateRoot.lensHandled) ? ThemeBackend.text : ThemeBackend.crust) : ThemeBackend.subtext0
+                                    color: emojiDelegateRoot.isSelected ? ((emojiGlass.active || emojiDelegateRoot.lensHandled) ? ThemeBackend.text : (Festive.decorations ? Festive.cream : ThemeBackend.crust)) : ThemeBackend.subtext0
                                     elide: Text.ElideRight
                                     horizontalAlignment: Text.AlignHCenter
                                     maximumLineCount: 1
@@ -2021,6 +2160,58 @@ ShellOverlayWindow {
                                 color: ThemeBackend.subtext0
                             }
                         }
+                    }
+                }
+            }
+
+            Loader {
+                id: searchOverLoader
+                z: 15
+                active: Festive.decorations
+                visible: contentContainer.visible && searchInput.visible && contentContainer.height >= searchInput.height
+                x: contentContainer.x + searchInput.x
+                y: contentContainer.y + searchInput.y
+                width: searchInput.width
+                height: searchInput.height
+                sourceComponent: Component {
+                    LauncherInputChristmasDecor {
+                        anchors.fill: parent
+                        focused: searchInput.hasFocus
+                        hasText: searchInput.text.length > 0
+                        running: launcherWindow.christmasRunning
+                        cornerRadius: searchInput.cornerRadius
+                    }
+                }
+            }
+
+            Loader {
+                id: switchOverLoader
+                z: 15
+                active: Festive.decorations
+                visible: contentContainer.visible && tabSwitch.visible && contentContainer.height >= (searchInput.height + tabSwitch.height + launcherWindow.s(8))
+                x: contentContainer.x + tabSwitch.x
+                y: contentContainer.y + tabSwitch.y
+                width: tabSwitch.width
+                height: tabSwitch.height
+                sourceComponent: Component {
+                    LauncherSwitchChristmasDecor {
+                        anchors.fill: parent
+                        segX: bgCard.activeTabSegment.x
+                        segW: bgCard.activeTabSegment.w
+                        running: launcherWindow.christmasRunning
+                        cornerRadius: tabSwitch.cornerRadius
+                    }
+                }
+            }
+
+            Loader {
+                id: christmasOverLoader
+                anchors.fill: parent
+                z: 20
+                active: Festive.decorations
+                sourceComponent: Component {
+                    LauncherChristmasOver {
+                        host: launcherWindow
                     }
                 }
             }
