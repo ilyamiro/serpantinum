@@ -19,6 +19,9 @@ Item {
     property bool isRound: false
 
     property bool compactMode: root.height < Scaler.s(100) || root.width < Scaler.s(140)
+    readonly property bool christmasRunning: Festive.decorations && root.visible
+    readonly property real cardRadius: root.compactMode ? Scaler.s(Math.max(0, ThemeBackend.clampedBorderRadius - 2)) : Scaler.s(ThemeBackend.clampedBorderRadius)
+    readonly property int decorSeed: root.metric === "ram" ? 227 : (root.metric === "temp" ? 257 : 211)
 
     property real updatesPerMinute: 30
     readonly property int sampleInterval: Math.max(1, Math.min(10, Math.round(60 / Math.max(1, root.updatesPerMinute))))
@@ -55,6 +58,11 @@ Item {
     Behavior on animDisplay { enabled: root.visible; NumberAnimation { duration: 800; easing.type: Easing.OutQuint } }
 
     readonly property color metricColor: {
+        if (Festive.decorations) {
+            if (root.metric === "ram") return Festive.blue;
+            if (root.metric === "temp") return Festive.red;
+            return Festive.green;
+        }
         if (root.metric === "ram") return Qt.lighter(ThemeBackend.mauve, 1.15);
         if (root.metric === "temp") return ThemeBackend.mauve;
         return Qt.lighter(ThemeBackend.mauve, 1.35);
@@ -88,5 +96,18 @@ Item {
         isLive: root.visible
         compact: root.compactMode
         scaleFunc: Scaler.s
+    }
+
+    Loader {
+        active: Festive.decorations
+        anchors.fill: parent
+        z: 10
+        sourceComponent: UsageCardChristmasDecor {
+            running: root.christmasRunning
+            cardRadius: root.cardRadius
+            compact: root.compactMode
+            mode: "graph"
+            seed: root.decorSeed
+        }
     }
 }
