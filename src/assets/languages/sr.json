@@ -1909,9 +1909,12 @@
   "wallpaper": {
     "notifications": {
       "downloading": "Преузимање позадине...",
+      "download_failed": "Преузимање није успело",
       "type_to_search": "Упишите нешто за претраживање...",
       "search_paused": "Претраживање је паузирано",
       "searching_ddg": "Тражење позадина...",
+      "search_rate_limited": "Ограничење претраживања, покушајте поново ускоро",
+      "search_failed": "Претраживање није успело",
       "generating_thumbnails": "Израда минијатура...",
       "no_wallpapers_found": "Нису пронађене позадине",
       "videos": "Видеозаписи",

@@ -1900,9 +1900,12 @@
   "wallpaper": {
     "notifications": {
       "downloading": "Պաստառը ներբեռնվում է...",
+      "download_failed": "Ներբեռնումը ձախողվեց",
       "type_to_search": "Մուտքագրեք որոնման բառերը...",
       "search_paused": "Որոնումը դադարեցված է",
       "searching_ddg": "Պաստառներ են որոնվում...",
+      "search_rate_limited": "Որոնման սահմանաչափը լրացել է, փորձեք կրկին քիչ անց",
+      "search_failed": "Որոնումը ձախողվեց",
       "generating_thumbnails": "Մանրապատկերներ են ստեղծվում...",
       "no_wallpapers_found": "Պաստառներ չեն գտնվել",
       "videos": "Տեսանյութեր",

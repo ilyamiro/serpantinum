@@ -1919,9 +1919,12 @@
   "wallpaper": {
     "notifications": {
       "downloading": "Downloading wallpaper...",
+      "download_failed": "Download failed",
       "type_to_search": "Type something to search...",
       "search_paused": "Search paused",
       "searching_ddg": "Searching for wallpapers...",
+      "search_rate_limited": "Search rate limited, try again soon",
+      "search_failed": "Search failed",
       "generating_thumbnails": "Generating thumbnails...",
       "no_wallpapers_found": "No wallpapers found",
       "videos": "Videos",

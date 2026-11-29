@@ -448,9 +448,12 @@
   "wallpaper": {
     "notifications": {
       "downloading": "壁紙をダウンロード中...",
+      "download_failed": "ダウンロードに失敗しました",
       "type_to_search": "検索キーワードを入力...",
       "search_paused": "検索を一時停止しました",
       "searching_ddg": "壁紙を検索中...",
+      "search_rate_limited": "検索のレート制限に達しました。しばらくしてから再試行してください",
+      "search_failed": "検索に失敗しました",
       "generating_thumbnails": "サムネイルを生成中...",
       "no_wallpapers_found": "壁紙が見つかりませんでした",
       "videos": "動画",

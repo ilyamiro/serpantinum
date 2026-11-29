@@ -1901,9 +1901,12 @@
   "wallpaper": {
     "notifications": {
       "downloading": "Descargando fondo de pantalla...",
+      "download_failed": "Error en la descarga",
       "type_to_search": "Escribe algo para buscar...",
       "search_paused": "Búsqueda pausada",
       "searching_ddg": "Buscando fondos de pantalla...",
+      "search_rate_limited": "Límite de búsqueda alcanzado, inténtalo pronto",
+      "search_failed": "Error en la búsqueda",
       "generating_thumbnails": "Generando miniaturas...",
       "no_wallpapers_found": "No se encontraron fondos de pantalla",
       "videos": "Videos",

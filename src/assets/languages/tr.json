@@ -1900,9 +1900,12 @@
   "wallpaper": {
     "notifications": {
       "downloading": "Duvar kâğıdı indiriliyor...",
+      "download_failed": "İndirme başarısız",
       "type_to_search": "Aramak için bir şeyler yazın...",
       "search_paused": "Arama duraklatıldı",
       "searching_ddg": "Duvar kâğıtları aranıyor...",
+      "search_rate_limited": "Arama sınırına ulaşıldı, birazdan tekrar deneyin",
+      "search_failed": "Arama başarısız",
       "generating_thumbnails": "Küçük resimler oluşturuluyor...",
       "no_wallpapers_found": "Duvar kâğıdı bulunamadı",
       "videos": "Videolar",

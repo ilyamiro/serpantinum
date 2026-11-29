@@ -1915,9 +1915,12 @@
   "wallpaper": {
     "notifications": {
       "downloading": "Загрузка обоев...",
+      "download_failed": "Ошибка загрузки",
       "type_to_search": "Введите текст для поиска...",
       "search_paused": "Поиск приостановлен",
       "searching_ddg": "Поиск обоев...",
+      "search_rate_limited": "Лимит поиска исчерпан, попробуйте позже",
+      "search_failed": "Ошибка поиска",
       "generating_thumbnails": "Создание миниатюр...",
       "no_wallpapers_found": "Обои не найдены",
       "videos": "Видео",

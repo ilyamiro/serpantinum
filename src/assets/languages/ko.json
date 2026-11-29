@@ -1900,9 +1900,12 @@
   "wallpaper": {
     "notifications": {
       "downloading": "배경화면을 내려받는 중...",
+      "download_failed": "내려받기에 실패했습니다",
       "type_to_search": "검색어를 입력하세요...",
       "search_paused": "검색 일시 중지됨",
       "searching_ddg": "배경화면을 검색하는 중...",
+      "search_rate_limited": "검색 요청 제한에 도달했습니다. 잠시 후 다시 시도하세요",
+      "search_failed": "검색에 실패했습니다",
       "generating_thumbnails": "미리보기를 만드는 중...",
       "no_wallpapers_found": "배경화면을 찾을 수 없습니다",
       "videos": "동영상",

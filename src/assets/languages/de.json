@@ -1901,9 +1901,12 @@
   "wallpaper": {
     "notifications": {
       "downloading": "Hintergrundbild wird heruntergeladen...",
+      "download_failed": "Download fehlgeschlagen",
       "type_to_search": "Suchbegriff eingeben...",
       "search_paused": "Suche pausiert",
       "searching_ddg": "Hintergrundbilder werden gesucht...",
+      "search_rate_limited": "Suchlimit erreicht, bitte bald erneut versuchen",
+      "search_failed": "Suche fehlgeschlagen",
       "generating_thumbnails": "Vorschaubilder werden erstellt...",
       "no_wallpapers_found": "Keine Hintergrundbilder gefunden",
       "videos": "Videos",

@@ -454,9 +454,12 @@
   "wallpaper": {
     "notifications": {
       "downloading": "Pobieranie tapety...",
+      "download_failed": "Pobieranie nie powiodło się",
       "type_to_search": "Wpisz coś, aby wyszukać...",
       "search_paused": "Wyszukiwanie wstrzymane",
       "searching_ddg": "Wyszukiwanie tapet...",
+      "search_rate_limited": "Przekroczono limit wyszukiwania, spróbuj ponownie wkrótce",
+      "search_failed": "Wyszukiwanie nie powiodło się",
       "generating_thumbnails": "Generowanie miniatur...",
       "no_wallpapers_found": "Nie znaleziono tapet",
       "videos": "Wideo",

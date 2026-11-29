@@ -1900,9 +1900,12 @@
   "wallpaper": {
     "notifications": {
       "downloading": "Achtergrond downloaden...",
+      "download_failed": "Downloaden mislukt",
       "type_to_search": "Typ iets om te zoeken...",
       "search_paused": "Zoeken gepauzeerd",
       "searching_ddg": "Zoeken naar achtergronden...",
+      "search_rate_limited": "Zoeklimiet bereikt, probeer het straks opnieuw",
+      "search_failed": "Zoeken mislukt",
       "generating_thumbnails": "Miniaturen genereren...",
       "no_wallpapers_found": "Geen achtergronden gevonden",
       "videos": "Video's",

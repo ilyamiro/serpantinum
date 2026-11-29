@@ -1900,9 +1900,12 @@
   "wallpaper": {
     "notifications": {
       "downloading": "Đang tải xuống hình nền...",
+      "download_failed": "Tải xuống thất bại",
       "type_to_search": "Nhập gì đó để tìm kiếm...",
       "search_paused": "Đã tạm dừng tìm kiếm",
       "searching_ddg": "Đang tìm kiếm hình nền...",
+      "search_rate_limited": "Đã đạt giới hạn tìm kiếm, vui lòng thử lại sau",
+      "search_failed": "Tìm kiếm thất bại",
       "generating_thumbnails": "Đang tạo ảnh thu nhỏ...",
       "no_wallpapers_found": "Không tìm thấy hình nền nào",
       "videos": "Video",

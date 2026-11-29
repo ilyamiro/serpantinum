@@ -1900,9 +1900,12 @@
   "wallpaper": {
     "notifications": {
       "downloading": "Téléchargement du fond d'écran...",
+      "download_failed": "Échec du téléchargement",
       "type_to_search": "Tapez quelque chose pour rechercher...",
       "search_paused": "Recherche en pause",
       "searching_ddg": "Recherche de fonds d'écran...",
+      "search_rate_limited": "Limite de recherche atteinte, réessayez bientôt",
+      "search_failed": "Échec de la recherche",
       "generating_thumbnails": "Génération des miniatures...",
       "no_wallpapers_found": "Aucun fond d'écran trouvé",
       "videos": "Vidéos",

@@ -1900,9 +1900,12 @@
   "wallpaper": {
     "notifications": {
       "downloading": "正在下载壁纸...",
+      "download_failed": "下载失败",
       "type_to_search": "输入内容以搜索...",
       "search_paused": "搜索已暂停",
       "searching_ddg": "正在搜索壁纸...",
+      "search_rate_limited": "搜索请求受限，请稍后再试",
+      "search_failed": "搜索失败",
       "generating_thumbnails": "正在生成缩略图...",
       "no_wallpapers_found": "未找到壁纸",
       "videos": "视频",

@@ -1900,9 +1900,12 @@
   "wallpaper": {
     "notifications": {
       "downloading": "Baixando papel de parede...",
+      "download_failed": "Falha no download",
       "type_to_search": "Digite algo para pesquisar...",
       "search_paused": "Pesquisa pausada",
       "searching_ddg": "Pesquisando papéis de parede...",
+      "search_rate_limited": "Limite de pesquisa atingido, tente novamente em breve",
+      "search_failed": "Falha na pesquisa",
       "generating_thumbnails": "Gerando miniaturas...",
       "no_wallpapers_found": "Nenhum papel de parede encontrado",
       "videos": "Vídeos",

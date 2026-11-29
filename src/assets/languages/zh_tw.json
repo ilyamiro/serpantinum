@@ -1900,9 +1900,12 @@
   "wallpaper": {
     "notifications": {
       "downloading": "正在下載桌布...",
+      "download_failed": "下載失敗",
       "type_to_search": "輸入關鍵字以搜尋...",
       "search_paused": "搜尋已暫停",
       "searching_ddg": "正在搜尋桌布...",
+      "search_rate_limited": "搜尋請求受限，請稍後再試",
+      "search_failed": "搜尋失敗",
       "generating_thumbnails": "正在產生縮圖...",
       "no_wallpapers_found": "找不到任何桌布",
       "videos": "影片",

@@ -1915,9 +1915,12 @@
   "wallpaper": {
     "notifications": {
       "downloading": "Завантаження шпалер...",
+      "download_failed": "Помилка завантаження",
       "type_to_search": "Введіть текст для пошуку...",
       "search_paused": "Пошук призупинено",
       "searching_ddg": "Пошук шпалер...",
+      "search_rate_limited": "Ліміт пошуку вичерпано, спробуйте пізніше",
+      "search_failed": "Помилка пошуку",
       "generating_thumbnails": "Створення мініатюр...",
       "no_wallpapers_found": "Шпалер не знайдено",
       "videos": "Відео",

@@ -1900,9 +1900,12 @@
   "wallpaper": {
     "notifications": {
       "downloading": "Fon şəkli endirilir...",
+      "download_failed": "Endirmə alınmadı",
       "type_to_search": "Axtarış üçün nəsə yazın...",
       "search_paused": "Axtarış dayandırılıb",
       "searching_ddg": "Fon şəkilləri axtarılır...",
+      "search_rate_limited": "Axtarış limiti aşılıb, bir az sonra yenidən cəhd edin",
+      "search_failed": "Axtarış alınmadı",
       "generating_thumbnails": "Kiçik təsvirlər yaradılır...",
       "no_wallpapers_found": "Fon şəkli tapılmadı",
       "videos": "Videolar",

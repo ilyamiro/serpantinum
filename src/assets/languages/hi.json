@@ -1900,9 +1900,12 @@
   "wallpaper": {
     "notifications": {
       "downloading": "वॉलपेपर डाउनलोड हो रहा है...",
+      "download_failed": "डाउनलोड विफल रहा",
       "type_to_search": "खोजने के लिए कुछ टाइप करें...",
       "search_paused": "खोज रुकी हुई है",
       "searching_ddg": "वॉलपेपर खोजे जा रहे हैं...",
+      "search_rate_limited": "खोज की सीमा पूरी हो गई, थोड़ी देर बाद फिर से प्रयास करें",
+      "search_failed": "खोज विफल रही",
       "generating_thumbnails": "थंबनेल जनरेट हो रहे हैं...",
       "no_wallpapers_found": "कोई वॉलपेपर नहीं मिला",
       "videos": "वीडियो",

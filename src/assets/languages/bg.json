@@ -1900,9 +1900,12 @@
   "wallpaper": {
     "notifications": {
       "downloading": "Изтегляне на тапет...",
+      "download_failed": "Неуспешно изтегляне",
       "type_to_search": "Въведете нещо за търсене...",
       "search_paused": "Търсенето е на пауза",
       "searching_ddg": "Търсене на тапети...",
+      "search_rate_limited": "Ограничение на търсенето, опитайте отново скоро",
+      "search_failed": "Неуспешно търсене",
       "generating_thumbnails": "Генериране на миниатюри...",
       "no_wallpapers_found": "Няма намерени тапети",
       "videos": "Видеа",

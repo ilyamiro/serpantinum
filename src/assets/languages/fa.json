@@ -1900,9 +1900,12 @@
   "wallpaper": {
     "notifications": {
       "downloading": "در حال بارگیری پس‌زمینه...",
+      "download_failed": "بارگیری ناموفق بود",
       "type_to_search": "برای جست‌وجو چیزی بنویسید...",
       "search_paused": "جست‌وجو متوقف شد",
       "searching_ddg": "در حال جست‌وجو برای پس‌زمینه‌ها...",
+      "search_rate_limited": "محدودیت جست‌وجو اعمال شد، کمی بعد دوباره تلاش کنید",
+      "search_failed": "جست‌وجو ناموفق بود",
       "generating_thumbnails": "در حال ایجاد تصاویر بندانگشتی...",
       "no_wallpapers_found": "هیچ پس‌زمینه‌ای پیدا نشد",
       "videos": "ویدیوها",
