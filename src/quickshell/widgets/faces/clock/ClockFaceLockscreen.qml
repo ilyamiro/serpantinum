@@ -1,6 +1,8 @@
 import QtQuick
 import QtQuick.Layouts
 import "../../../"
+import "../christmas"
+import "../../../bar/faces/christmas"
 
 Item {
     id: root
@@ -16,8 +18,9 @@ Item {
     property real maxAspect: 2.8
     property bool isRound: false
 
+    readonly property bool christmasRunning: Festive.decorations && root.visible
     readonly property bool isStacked: (width / height) < 1.25
-    readonly property color hourColor: ThemeBackend.mauve
+    readonly property color hourColor: Festive.decorations ? Festive.red : ThemeBackend.mauve
     readonly property color minuteColor: ThemeBackend.text
     readonly property color dateColor: ThemeBackend.subtext0
     readonly property string stackedDateText: root.meridiemText !== "" ? root.meridiemText + "  ·  " + root.dateText : root.dateText
@@ -138,6 +141,56 @@ Item {
             font.pixelSize: Scaler.s(16)
             font.weight: Font.Medium
             font.letterSpacing: 1.4
+        }
+    }
+
+    Loader {
+        active: Festive.decorations
+        anchors.fill: parent
+        z: 2
+        sourceComponent: Component {
+            Item {
+                id: decorLayer
+                enabled: false
+                readonly property real u: Math.max(0.45, Math.min(width, height) / 140)
+
+                WidgetTwinkleStars {
+                    u: decorLayer.u
+                    running: root.christmasRunning
+                    maxOpacity: 0.62
+                    seed: 443
+                    customPoints: root.isStacked ? [
+                        { fx: 0.14, fy: 0.22, size: 5.2, gold: true, period: 1350 },
+                        { fx: 0.86, fy: 0.18, size: 4.8, gold: false, period: 1550 },
+                        { fx: 0.12, fy: 0.72, size: 4.6, gold: true, period: 1700 },
+                        { fx: 0.88, fy: 0.68, size: 5.0, gold: false, period: 1450 }
+                    ] : [
+                        { fx: 0.07, fy: 0.76, size: 5.0, gold: true, period: 1350 },
+                        { fx: 0.93, fy: 0.20, size: 4.8, gold: false, period: 1550 },
+                        { fx: 0.50, fy: 0.08, size: 4.4, gold: true, period: 1700 },
+                        { fx: 0.92, fy: 0.78, size: 4.6, gold: false, period: 1450 }
+                    ]
+                }
+
+                SantaHat {
+                    u: Math.max(0.42, Math.min(decorLayer.width, decorLayer.height) / 140)
+                    swaying: root.christmasRunning
+                    baseRotation: I18n.rtl ? 13 : -13
+                    x: I18n.rtl
+                        ? Math.max(0, decorLayer.width - width - (root.isStacked ? decorLayer.width * 0.12 : 4 * u))
+                        : Math.min(decorLayer.width - width, root.isStacked ? decorLayer.width * 0.12 : 4 * u)
+                    y: Math.max(0, 2 * u)
+                }
+
+                FestiveHolly {
+                    u: Math.max(0.40, Math.min(decorLayer.width, decorLayer.height) / 155)
+                    mirrored: !I18n.rtl
+                    leafColor: Festive.green
+                    berryColor: Festive.red
+                    x: I18n.rtl ? 4 * u : Math.max(0, decorLayer.width - width - 4 * u)
+                    y: Math.max(0, decorLayer.height - height - 2 * u)
+                }
+            }
         }
     }
 }

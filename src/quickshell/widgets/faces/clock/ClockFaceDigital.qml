@@ -2,6 +2,8 @@ import QtQuick
 import QtQuick.Effects
 import "../../../reusables"
 import "../../../"
+import "../christmas"
+import "../../../bar/faces/christmas"
 
 Item {
     id: root
@@ -18,6 +20,8 @@ Item {
     property real maxAspect: 5.0
     property bool isRound: false
 
+    readonly property bool christmasRunning: Festive.decorations && root.visible
+
     Text {
         anchors.fill: parent
         anchors.margins: Math.min(parent.width, parent.height) * 0.06
@@ -28,7 +32,9 @@ Item {
         minimumPixelSize: 12
         font.weight: Font.Black
         font.letterSpacing: height * 0.01
-        color: Qt.tint(ThemeBackend.text, Qt.alpha(ThemeBackend.mauve, 0.14))
+        color: Festive.decorations
+            ? Qt.tint(ThemeBackend.text, Qt.alpha(Festive.red, 0.12))
+            : Qt.tint(ThemeBackend.text, Qt.alpha(ThemeBackend.mauve, 0.14))
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
 
@@ -40,6 +46,50 @@ Item {
             shadowVerticalOffset: Scaler.s(3)
             shadowBlur: 0.55
             shadowOpacity: 0.5
+        }
+    }
+
+    Loader {
+        active: Festive.decorations
+        anchors.fill: parent
+        z: 2
+        sourceComponent: Component {
+            Item {
+                id: decorLayer
+                enabled: false
+                readonly property real u: Math.max(0.42, Math.min(width, height) / 110)
+
+                WidgetTwinkleStars {
+                    u: decorLayer.u
+                    running: root.christmasRunning
+                    maxOpacity: 0.62
+                    seed: 411
+                    customPoints: [
+                        { fx: 0.08, fy: 0.80, size: 5.2, gold: true, period: 1300 },
+                        { fx: 0.92, fy: 0.78, size: 4.8, gold: false, period: 1550 },
+                        { fx: 0.50, fy: 0.10, size: 4.4, gold: true, period: 1700 },
+                        { fx: 0.82, fy: 0.14, size: 4.2, gold: false, period: 1400 }
+                    ]
+                }
+
+                SantaHat {
+                    visible: decorLayer.height >= 48
+                    u: Math.max(0.45, Math.min(decorLayer.width, decorLayer.height) / 110)
+                    swaying: root.christmasRunning
+                    baseRotation: I18n.rtl ? 12 : -12
+                    x: I18n.rtl ? Math.max(0, decorLayer.width - width - 3 * u) : Math.min(decorLayer.width - width, 3 * u)
+                    y: Math.max(0, 2 * u)
+                }
+
+                FestiveHolly {
+                    u: Math.max(0.42, Math.min(decorLayer.width, decorLayer.height) / 115)
+                    mirrored: !I18n.rtl
+                    leafColor: Festive.green
+                    berryColor: Festive.red
+                    x: I18n.rtl ? 2 * u : Math.max(0, decorLayer.width - width - 2 * u)
+                    y: 2 * u
+                }
+            }
         }
     }
 }

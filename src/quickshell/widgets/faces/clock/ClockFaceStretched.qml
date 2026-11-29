@@ -18,6 +18,8 @@ Item {
     property real maxAspect: 2.5
     property bool isRound: false
 
+    readonly property bool christmasRunning: Festive.decorations && root.visible
+
     readonly property real areaTop: height * 0.03
     readonly property real areaWidth: width * 0.94
     readonly property real areaHeight: Math.max(1, height - areaTop - height * 0.03)
@@ -151,6 +153,25 @@ Item {
             opacity: root.fillOpacity
             layer.enabled: true
             layer.smooth: true
+        }
+    }
+
+    Loader {
+        active: Festive.decorations
+        anchors.fill: parent
+        z: 2
+        sourceComponent: Component {
+            ClockStretchedChristmasDecor {
+                running: root.christmasRunning
+                digitsX: digits.x
+                digitsY: digits.y
+                digitsWidth: digits.width
+                digitsHeight: digits.height
+                cw: root.cw
+                gap: root.gap
+                colonW: root.colonW
+                stroke: root.stroke
+            }
         }
     }
 }
