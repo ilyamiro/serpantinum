@@ -5,6 +5,8 @@ import Quickshell
 import Quickshell.Services.Mpris
 import "../../../reusables"
 import "../../../"
+import "../christmas"
+import "../../../bar/faces/christmas"
 
 Item {
     id: root
@@ -12,6 +14,9 @@ Item {
     clip: true
 
     property bool previewMode: false
+
+    readonly property bool christmasRunning: Festive.decorations && root.visible
+    readonly property real decorU: Math.max(0.5, Math.min(root.width, root.height) / 140)
 
     property real minWidth: 180
     property real minHeight: 60
@@ -114,6 +119,67 @@ Item {
             shadowHorizontalOffset: 0
             shadowBlur: 0.35
             shadowOpacity: 0.55
+        }
+    }
+
+    Loader {
+        active: Festive.decorations
+        anchors.fill: parent
+        z: 5
+        sourceComponent: Item {
+            anchors.fill: parent
+            enabled: false
+
+            readonly property bool textRight: root.lyricsAlignment === "right" || (root.lyricsAlignment === "left" && I18n.rtl)
+            readonly property bool textCenter: root.lyricsAlignment === "center"
+            readonly property bool hollyOnLeft: textCenter ? I18n.rtl : textRight
+
+            WidgetSnowDrift {
+                anchors.fill: parent
+                u: root.decorU
+                running: root.christmasRunning
+                count: 2
+                maxOpacity: 0.24
+                minFaceSize: 90
+                seed: 541
+            }
+
+            WidgetTwinkleStars {
+                anchors.fill: parent
+                u: root.decorU
+                running: root.christmasRunning
+                maxOpacity: 0.55
+                seed: 441
+                customPoints: textCenter
+                    ? [
+                        { fx: 0.07, fy: 0.16, size: 5.8, gold: true, period: 1400 },
+                        { fx: 0.93, fy: 0.18, size: 5.2, gold: false, period: 1700 },
+                        { fx: 0.12, fy: 0.84, size: 4.8, gold: false, period: 1900 },
+                        { fx: 0.88, fy: 0.82, size: 5.6, gold: true, period: 1500 }
+                      ]
+                    : (textRight
+                        ? [
+                            { fx: 0.08, fy: 0.16, size: 5.8, gold: true, period: 1400 },
+                            { fx: 0.22, fy: 0.84, size: 5.0, gold: false, period: 1800 },
+                            { fx: 0.92, fy: 0.16, size: 5.2, gold: true, period: 1600 }
+                          ]
+                        : [
+                            { fx: 0.92, fy: 0.16, size: 5.8, gold: true, period: 1400 },
+                            { fx: 0.78, fy: 0.84, size: 5.0, gold: false, period: 1800 },
+                            { fx: 0.08, fy: 0.16, size: 5.2, gold: true, period: 1600 }
+                          ])
+            }
+
+            FestiveHolly {
+                visible: root.height >= 72
+                u: root.decorU * 0.62
+                mirrored: hollyOnLeft
+                leafColor: Festive.green
+                berryColor: Festive.red
+                x: hollyOnLeft ? Math.max(2, 4 * root.decorU) : Math.max(0, parent.width - width - 4 * root.decorU)
+                y: Math.max(2, 4 * root.decorU)
+                rotation: hollyOnLeft ? -10 : 10
+            }
         }
     }
 }
