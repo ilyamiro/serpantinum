@@ -141,14 +141,15 @@ BarFaceBase {
                 height: xmasBody.stackH
                 y: (parent.height - height) / 2 - root.s(1.5)
                 transformOrigin: Item.Top
-                property real sway: 0
+                readonly property real sway: Festive.sequence(swayTimeline.elapsed * 1000, 0, [
+                    [null, (menuBtn.slot % 4) * 350],
+                    [1, 1800, 1],
+                    [-1, 1800, 1]
+                ])
                 rotation: sway * 3
-                SequentialAnimation on sway {
+                FestiveTimeline {
+                    id: swayTimeline
                     running: root.decorActive && menuBtn.visible && root.xmas
-                    loops: Animation.Infinite
-                    PauseAnimation { duration: (menuBtn.slot % 4) * 350 }
-                    NumberAnimation { to: 1; duration: 1800; easing.type: Easing.InOutSine }
-                    NumberAnimation { to: -1; duration: 1800; easing.type: Easing.InOutSine }
                 }
 
                 Rectangle {
@@ -170,12 +171,10 @@ BarFaceBase {
                     radius: width / 2
                     color: Qt.rgba(Festive.gold.r, Festive.gold.g, Festive.gold.b, 0.1 + 0.1 * pulse)
                     visible: xmasBody.glowing
-                    property real pulse: 0
-                    SequentialAnimation on pulse {
+                    readonly property real pulse: 0.5 - 0.5 * Math.cos(Math.PI * haloTimeline.elapsed / 1.1)
+                    FestiveTimeline {
+                        id: haloTimeline
                         running: halo.visible && root.decorActive
-                        loops: Animation.Infinite
-                        NumberAnimation { to: 1; duration: 1100; easing.type: Easing.InOutSine }
-                        NumberAnimation { to: 0; duration: 1100; easing.type: Easing.InOutSine }
                     }
                 }
 
@@ -185,7 +184,7 @@ BarFaceBase {
                     Rectangle {
                         id: wisp
                         required property int index
-                        property real t: 0
+                        readonly property real t: (wispTimeline.elapsed / 1.5) % 1
                         readonly property real p: (t + index * 0.5) % 1
                         width: root.s(2.6)
                         height: root.s(6)
@@ -194,12 +193,9 @@ BarFaceBase {
                         x: ball.x + ball.width * (index === 0 ? 0.24 : 0.68) + Math.sin(p * Math.PI * 2) * root.s(1.4)
                         y: ball.y - height * 0.3 - p * root.s(7)
                         opacity: Math.min(1, 1.2 * Math.sin(p * Math.PI))
-                        NumberAnimation on t {
+                        FestiveTimeline {
+                            id: wispTimeline
                             running: root.decorActive
-                            from: 0
-                            to: 1
-                            duration: 1500
-                            loops: Animation.Infinite
                         }
                     }
                 }
@@ -250,13 +246,11 @@ BarFaceBase {
                     opacity: (menuBtn.active || xmasBody.hot) ? 1 : 0
                     visible: opacity > 0
                     rotation: spin
-                    property real spin: 0
-                    NumberAnimation on spin {
+                    readonly property real spin: (spinTimeline.elapsed / 9 % 1) * 360
+                    FestiveTimeline {
+                        id: spinTimeline
                         running: menuBtn.active && root.decorActive
-                        from: 0
-                        to: 360
-                        duration: 9000
-                        loops: Animation.Infinite
+                        hold: true
                     }
                     Behavior on opacity { NumberAnimation { duration: 180 } }
                     onWidthChanged: requestPaint()

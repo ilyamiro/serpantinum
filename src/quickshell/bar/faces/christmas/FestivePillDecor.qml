@@ -1,5 +1,6 @@
 import QtQuick
 import "../../../"
+import "../../../reusables"
 
 Item {
     id: decor
@@ -213,6 +214,11 @@ Item {
         }
     }
 
+    FestiveTimeline {
+        id: twinkleTimeline
+        running: decor.running && decor.visible && decor.showGarland
+    }
+
     Repeater {
         model: decor.showGarland ? Math.max(2, Math.min(5, Math.floor((decor.width - 2 * decor.garlandInset) / (decor.u * 9)))) : 0
 
@@ -225,19 +231,15 @@ Item {
             readonly property real span: decor.width - 2 * decor.garlandInset
             readonly property real t: (index + 0.5) / count
             readonly property real dot: Math.max(2, decor.u * (decor.compact ? 1.7 : 2))
-            property real glow: 1
+            readonly property real glow: Festive.sequence(twinkleTimeline.elapsed * 1000, 1, [
+                [null, (twinkle.index * 530 + decor.seed * 170) % 1400],
+                [0.3, 900 + twinkle.index * 170, 1],
+                [1, 900 + twinkle.index * 170, 1]
+            ])
             width: dot * 3
             height: width
             x: decor.garlandInset + span * t - width / 2
             y: decor.garlandY - decor.u * 0.9 + decor.u * 0.9 * 4 * t * (1 - t) * 0.5 - height / 2 + dot * 0.35
-
-            SequentialAnimation on glow {
-                running: decor.running && decor.visible
-                loops: Animation.Infinite
-                PauseAnimation { duration: (twinkle.index * 530 + decor.seed * 170) % 1400 }
-                NumberAnimation { to: 0.3; duration: 900 + twinkle.index * 170; easing.type: Easing.InOutSine }
-                NumberAnimation { to: 1; duration: 900 + twinkle.index * 170; easing.type: Easing.InOutSine }
-            }
 
             Rectangle {
                 anchors.centerIn: parent
@@ -287,7 +289,11 @@ Item {
     Item {
         id: spark
         visible: decor.showSparkle && !decor.showGarland && decor.width >= decor.u * 28
-        property real tw: 0
+        readonly property real tw: Festive.sequence(sparkTimeline.elapsed * 1000, 0, [
+            [null, 2200 + (decor.seed * 397) % 1900],
+            [1, 420, 1],
+            [0, 560, 1]
+        ])
         width: 5 * decor.u
         height: width
         x: decor.mirrored ? decor.corner * 0.5 + decor.u : decor.width - width - decor.corner * 0.5 - decor.u
@@ -296,12 +302,9 @@ Item {
         scale: 0.55 + 0.5 * tw
         rotation: tw * 50
 
-        SequentialAnimation on tw {
+        FestiveTimeline {
+            id: sparkTimeline
             running: decor.running && spark.visible && decor.visible
-            loops: Animation.Infinite
-            PauseAnimation { duration: 2200 + (decor.seed * 397) % 1900 }
-            NumberAnimation { to: 1; duration: 420; easing.type: Easing.InOutSine }
-            NumberAnimation { to: 0; duration: 560; easing.type: Easing.InOutSine }
         }
 
         Rectangle {

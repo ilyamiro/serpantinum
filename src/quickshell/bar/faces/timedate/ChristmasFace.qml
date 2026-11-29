@@ -32,13 +32,11 @@ Item {
         return !bw || bw.isStartupReady === undefined || Boolean(bw.isStartupReady);
     }
 
-    property real pulse: 1
-    SequentialAnimation on pulse {
+    FestiveTimeline {
+        id: pulseTimeline
         running: face.animate
-        loops: Animation.Infinite
-        NumberAnimation { to: 0; duration: 900; easing.type: Easing.InOutSine }
-        NumberAnimation { to: 1; duration: 900; easing.type: Easing.InOutSine }
     }
+    readonly property real pulse: 0.5 + 0.5 * Math.cos(Math.PI * pulseTimeline.elapsed / 0.9)
 
     readonly property color inkColor: ThemeBackend.text
     readonly property color mutedColor: ThemeBackend.subtext0
@@ -85,49 +83,29 @@ Item {
         }
     }
 
-    component Snowfall: Item {
+    component Snowfall: ShaderEffect {
         id: snow
         property var lanes: [0.15, 0.7, 0.4]
-        clip: true
-        Repeater {
-            model: 3
-            Item {
-                id: fall
-                required property int index
-                width: face.px * (4.2 + index * 0.6)
-                height: width
-                x: snow.width * snow.lanes[index] - width / 2
-                y: -height
-                opacity: 0.95
+        visible: snowTimeline.running
 
-                property real sway: 0
-                SequentialAnimation on sway {
-                    running: face.animate && snow.height > 0
-                    loops: Animation.Infinite
-                    NumberAnimation { to: 1; duration: 1500 + fall.index * 300; easing.type: Easing.InOutSine }
-                    NumberAnimation { to: -1; duration: 1500 + fall.index * 300; easing.type: Easing.InOutSine }
-                }
-
-                SequentialAnimation on y {
-                    running: face.animate && snow.height > 0
-                    loops: Animation.Infinite
-                    PauseAnimation { duration: fall.index * 1700 }
-                    NumberAnimation { from: -fall.height; to: snow.height; duration: 5200 + fall.index * 900 }
-                }
-
-                FestiveSnowflake {
-                    size: parent.width
-                    x: fall.sway * face.px * 1.5
-                    RotationAnimation on rotation {
-                        running: face.animate && snow.height > 0
-                        loops: Animation.Infinite
-                        from: 0
-                        to: 360
-                        duration: 9000 + fall.index * 2500
-                    }
-                }
-            }
+        FestiveTimeline {
+            id: snowTimeline
+            running: face.animate && snow.height > 0
         }
+
+        property vector2d itemSize: Qt.vector2d(width, height)
+        property real time: snowTimeline.elapsed
+        property real count: 3
+        property real swayAmp: face.px * 1.5
+        property real flakeOpacity: 0.95
+        property vector4d laneX: Qt.vector4d(lanes[0], lanes[1], lanes[2], 0)
+        property vector4d sizes: Qt.vector4d(face.px * 4.2, face.px * 4.8, face.px * 5.4, 0)
+        property vector4d fallDur: Qt.vector4d(5.2, 6.1, 7.0, 1)
+        property vector4d delays: Qt.vector4d(0, 1.7, 3.4, 0)
+        property vector4d swayDur: Qt.vector4d(1.5, 1.8, 2.1, 1)
+        property vector4d rotDur: Qt.vector4d(9, 11.5, 14, 1)
+
+        fragmentShader: "file://" + Caching.serpantinumDir + "/assets/shaders/effects/festive_snowfall.frag.qsb"
     }
 
     component Drift: Canvas {

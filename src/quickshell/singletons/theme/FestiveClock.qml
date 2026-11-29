@@ -12,7 +12,7 @@ RefCountedService {
     Timer {
         interval: Math.round(1000 / root.tickRate)
         repeat: true
-        running: root.active && Festive.decorations
+        running: root.active
         onRunningChanged: if (running) root.lastTick = Date.now()
         onTriggered: {
             let now = Date.now();

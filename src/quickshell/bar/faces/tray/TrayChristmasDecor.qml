@@ -1,5 +1,6 @@
 import QtQuick
 import "../../../"
+import "../../../reusables"
 import "../christmas"
 
 Item {
@@ -17,14 +18,15 @@ Item {
     height: iconSize
     enabled: false
 
-    property real sway: 0
-    SequentialAnimation on sway {
+    FestiveTimeline {
+        id: swayTimeline
         running: decor.running && decor.visible
-        loops: Animation.Infinite
-        PauseAnimation { duration: (decor.seed % 7) * 180 }
-        NumberAnimation { to: 1; duration: 1500 + (decor.seed % 5) * 140; easing.type: Easing.InOutSine }
-        NumberAnimation { to: -1; duration: 1500 + (decor.seed % 5) * 140; easing.type: Easing.InOutSine }
     }
+    readonly property real sway: Festive.sequence(swayTimeline.elapsed * 1000, 0, [
+        [null, (decor.seed % 7) * 180],
+        [1, 1500 + (decor.seed % 5) * 140, 1],
+        [-1, 1500 + (decor.seed % 5) * 140, 1]
+    ])
     readonly property real swing: sway * (hovered ? 2.2 : 1.0)
 
     SantaHat {

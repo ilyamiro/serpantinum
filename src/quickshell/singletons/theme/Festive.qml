@@ -26,6 +26,39 @@ Singleton {
         return 0.25;
     }
 
+    function ease(kind, x) {
+        if (kind === 1) return 0.5 - 0.5 * Math.cos(Math.PI * x);
+        if (kind === 2) {
+            let t = x - 1;
+            return t * t * (2.70158 * t + 1.70158) + 1;
+        }
+        if (kind === 3) return x * x * x;
+        return x;
+    }
+
+    function sequence(ms, start, segs) {
+        let total = 0;
+        let last = start;
+        for (let i = 0; i < segs.length; i++) {
+            total += segs[i][1];
+            if (segs[i][0] !== null) last = segs[i][0];
+        }
+        if (total <= 0) return last;
+        let t = ms;
+        let from = start;
+        if (t >= total) {
+            t = t % total;
+            from = last;
+        }
+        for (let i = 0; i < segs.length; i++) {
+            let sg = segs[i];
+            if (t < sg[1]) return sg[0] === null ? from : from + (sg[0] - from) * ease(sg[2] || 0, t / sg[1]);
+            t -= sg[1];
+            if (sg[0] !== null) from = sg[0];
+        }
+        return from;
+    }
+
     function rng(seed) {
         let st = seed % 2147483647;
         if (st <= 0) st += 2147483646;
