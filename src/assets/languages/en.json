@@ -82,6 +82,20 @@
       "search": {
         "title": "Web search provider",
         "desc": "Search engine used when a query starts with ?"
+      },
+      "layout": {
+        "title": "Apps layout",
+        "desc": "Show apps as a list or as a grid of icons",
+        "list": "List",
+        "grid": "Grid"
+      },
+      "grid_names": {
+        "title": "Show app names",
+        "desc": "Display names under icons in the grid, or show icons only"
+      },
+      "grid_size": {
+        "title": "Grid size",
+        "desc": "Number of rows and columns in the apps grid"
       }
     },
     "notifications": {
