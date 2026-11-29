@@ -4,6 +4,7 @@ import Quickshell
 import Quickshell.Services.UPower
 import "../../../reusables"
 import "../../../"
+import "../../../bar/faces/christmas"
 
 Item {
     id: root
@@ -25,8 +26,15 @@ Item {
     readonly property bool isCharging: hasBattery && UPower.displayDevice.ready && (UPower.displayDevice.state === UPowerDeviceState.Charging || UPower.displayDevice.state === UPowerDeviceState.FullyCharged)
     readonly property bool isActivelyCharging: isCharging && UPower.displayDevice.changeRate > 0.5
 
+    readonly property bool christmasRunning: Festive.decorations && root.visible
+
     readonly property color batColorFlat: {
         if (!hasBattery) return ThemeBackend.subtext0;
+        if (Festive.decorations) {
+            if (isCharging) return Festive.green;
+            if (batCapacity <= 20) return Festive.red;
+            return Festive.blue;
+        }
         if (isCharging) return ThemeBackend.green;
         if (batCapacity <= 20) return ThemeBackend.red;
         return ThemeBackend.blue;
@@ -138,6 +146,22 @@ Item {
             color2: root.batColorFlat
         }
 
+        Loader {
+            active: Festive.decorations && root.hasBattery && root.fillLevel > 0.001
+            anchors.fill: parent
+            sourceComponent: FestivePillCandy {
+                u: Math.max(0.55, Math.min(width, height) / 90)
+                radius: bgContainer.radius
+                fillRatio: root.fillLevel
+                vertical: false
+                marching: root.christmasRunning && root.isActivelyCharging
+                colorA: Festive.red
+                colorB: Festive.cream
+                opacity: ThemeBackend.liquidGlass ? 0.16 : 0.22
+                enabled: false
+            }
+        }
+
         component BatteryContent : Item {
             id: bRoot
             property color contentTextColor: ThemeBackend.text
@@ -184,7 +208,7 @@ Item {
                         font.family: ThemeBackend.fontFamily
                         font.weight: Font.Bold
                         font.pixelSize: Math.max(Scaler.s(9), Math.min(Scaler.s(12), root.height * 0.13))
-                        color: bRoot.contentTextColor === ThemeBackend.crust ? Qt.alpha(ThemeBackend.crust, 0.85) : (root.isCharging ? ThemeBackend.green : ThemeBackend.subtext0)
+                        color: bRoot.contentTextColor === ThemeBackend.crust ? Qt.alpha(ThemeBackend.crust, 0.85) : (root.isCharging ? (Festive.decorations ? Festive.green : ThemeBackend.green) : ThemeBackend.subtext0)
                         text: root.hasBattery ? root.timeString : "AC power connected"
                         elide: Text.ElideRight
                         Layout.fillWidth: true
@@ -216,6 +240,16 @@ Item {
                 height: bgContainer.height
                 contentTextColor: ThemeBackend.crust
                 iconColor: ThemeBackend.crust
+            }
+        }
+
+        Loader {
+            active: Festive.decorations
+            anchors.fill: parent
+            z: 10
+            sourceComponent: BatteryChristmasDecor {
+                running: root.christmasRunning
+                cardRadius: bgContainer.radius
             }
         }
     }
