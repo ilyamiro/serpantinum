@@ -10,6 +10,7 @@ import "../"
 import "../reusables"
 import "../bar/faces/christmas"
 import "../WindowRegistry.js" as WindowRegistry
+import "."
 import "./SearchProviders.js" as SearchProviders
 
 ShellOverlayWindow {
