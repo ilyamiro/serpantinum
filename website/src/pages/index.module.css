@@ -37,17 +37,15 @@
   right: 1px;
   height: 11px;
   border-radius: 10px 10px 0 0;
-  background: linear-gradient(to bottom, #fbfdff 0%, #f1f5fb 55%, #c9d8ee 100%);
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='11'%3E%3Cpath d='M0,0H60V4.5C57,4.5 56,8.5 52.5,8.5C49,8.5 49,5 45,5C41,5 40,4.5 36,4.5C32,4.5 31,10 27,10C23,10 23,5.5 19,5.5C15,5.5 13,4.5 10,4.5C7,4.5 6.5,7.5 4,7.5C1.5,7.5 1.5,4.5 0,4.5Z'/%3E%3C/svg%3E")
-    repeat-x 0 0 / 60px 11px;
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='11'%3E%3Cpath d='M0,0H60V4.5C57,4.5 56,8.5 52.5,8.5C49,8.5 49,5 45,5C41,5 40,4.5 36,4.5C32,4.5 31,10 27,10C23,10 23,5.5 19,5.5C15,5.5 13,4.5 10,4.5C7,4.5 6.5,7.5 4,7.5C1.5,7.5 1.5,4.5 0,4.5Z'/%3E%3C/svg%3E")
-    repeat-x 0 0 / 60px 11px;
+  background: var(--festive-snow-fill);
+  -webkit-mask: var(--festive-snow-mask) repeat-x 0 0 / 60px 11px;
+  mask: var(--festive-snow-mask) repeat-x 0 0 / 60px 11px;
   pointer-events: none;
   z-index: 1;
 }
 
 [data-theme='light'] .festive .installBox::before {
-  background: linear-gradient(to bottom, #ffffff 0%, #eef3fa 50%, #b4c6df 100%);
+  background: var(--festive-snow-fill-light);
 }
 
 .festive .actionButton::before {

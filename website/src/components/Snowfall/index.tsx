@@ -12,7 +12,8 @@ interface Flake {
   alpha: number;
 }
 
-const MAX_DPR = 1.5;
+const SPRITE_RADIUS = 8;
+const FADE_START = 0.72;
 const AREA_PER_FLAKE = 15000;
 const MIN_FLAKES = 16;
 const MAX_FLAKES = 64;
@@ -49,15 +50,33 @@ export default function Snowfall(): React.JSX.Element {
     let lastNow = 0;
     let time = 0;
     let inView = true;
+    let fadeY = 0;
+    let fadeInv = 1;
+
+    const makeSprite = (color: string) => {
+      const sprite = document.createElement('canvas');
+      sprite.width = SPRITE_RADIUS * 2;
+      sprite.height = SPRITE_RADIUS * 2;
+      const sctx = sprite.getContext('2d');
+      if (sctx) {
+        sctx.fillStyle = color;
+        sctx.beginPath();
+        sctx.arc(SPRITE_RADIUS, SPRITE_RADIUS, SPRITE_RADIUS, 0, Math.PI * 2);
+        sctx.fill();
+      }
+      return sprite;
+    };
+    const darkSprite = makeSprite('#ffffff');
+    const lightSprite = makeSprite('#9fb2cf');
 
     const resize = () => {
       const rect = canvas.getBoundingClientRect();
       width = rect.width;
       height = rect.height;
-      const dpr = Math.min(window.devicePixelRatio || 1, MAX_DPR);
-      canvas.width = Math.max(1, Math.round(width * dpr));
-      canvas.height = Math.max(1, Math.round(height * dpr));
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      canvas.width = Math.max(1, Math.round(width));
+      canvas.height = Math.max(1, Math.round(height));
+      fadeY = height * FADE_START;
+      fadeInv = 1 / Math.max(1, height - fadeY);
       const count = Math.max(
         MIN_FLAKES,
         Math.min(MAX_FLAKES, Math.round((width * height) / AREA_PER_FLAKE)),
@@ -74,8 +93,9 @@ export default function Snowfall(): React.JSX.Element {
 
       const wind = Math.sin(time * 0.13) * 7;
       const dark = document.documentElement.getAttribute('data-theme') === 'dark';
+      const sprite = dark ? darkSprite : lightSprite;
+      const alphaScale = dark ? 1 : 0.85;
       ctx.clearRect(0, 0, width, height);
-      ctx.fillStyle = dark ? '#ffffff' : '#9fb2cf';
 
       for (let i = 0; i < flakes.length; i++) {
         const f = flakes[i];
@@ -89,10 +109,10 @@ export default function Snowfall(): React.JSX.Element {
         else if (f.x > width + 20) f.x -= width + 40;
 
         const x = f.x + Math.sin(time * f.swayFreq + f.phase) * f.sway;
-        ctx.globalAlpha = dark ? f.alpha : f.alpha * 0.85;
-        ctx.beginPath();
-        ctx.arc(x, f.y, f.r, 0, Math.PI * 2);
-        ctx.fill();
+        const fade = f.y > fadeY ? Math.max(0, 1 - (f.y - fadeY) * fadeInv) : 1;
+        if (fade <= 0) continue;
+        ctx.globalAlpha = f.alpha * alphaScale * fade;
+        ctx.drawImage(sprite, x - f.r, f.y - f.r, f.r * 2, f.r * 2);
       }
       ctx.globalAlpha = 1;
 
