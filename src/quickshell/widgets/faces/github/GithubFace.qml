@@ -4,6 +4,7 @@ import Quickshell
 import Quickshell.Io
 import "../../../reusables"
 import "../../../"
+import "../christmas"
 
 Item {
     id: root
@@ -20,6 +21,7 @@ Item {
     property real minAspect: minWidth / maxHeight
     property real maxAspect: maxWidth / minHeight
     property bool isRound: false
+    readonly property bool christmasRunning: Festive.decorations && root.visible
 
     property string username: ""
     property var rawContributionsList: []
@@ -87,7 +89,9 @@ Item {
     }
 
     function getColorForLevel(lvl) {
-        let accent = (typeof ThemeBackend !== "undefined" && ThemeBackend.green) ? ThemeBackend.green : Qt.color("#a6e3a1");
+        let accent = Festive.decorations
+            ? Festive.green
+            : ((typeof ThemeBackend !== "undefined" && ThemeBackend.green) ? ThemeBackend.green : Qt.color("#a6e3a1"));
         let baseSurface = (typeof ThemeBackend !== "undefined" && ThemeBackend.surface1) ? ThemeBackend.surface1 : Qt.color("#313244");
         if (lvl <= 0) return Qt.alpha(baseSurface, ThemeBackend.elementOpacity);
         if (lvl === 1) return Qt.rgba(accent.r, accent.g, accent.b, 0.35);
@@ -425,6 +429,7 @@ Item {
     }
 
     Rectangle {
+        id: cardBg
         anchors.fill: parent
         color: Qt.alpha(ThemeBackend.surface0, ThemeBackend.elementOpacity)
         radius: ThemeBackend.clampedBorderRadius !== undefined ? ThemeBackend.clampedBorderRadius : ThemeBackend.borderRadius
@@ -434,6 +439,20 @@ Item {
             z: -1
             anchors.fill: parent
             radius: parent.radius
+        }
+
+        Loader {
+            active: Festive.decorations
+            anchors.fill: parent
+            z: 0
+            sourceComponent: Rectangle {
+                radius: cardBg.radius
+                enabled: false
+                gradient: Gradient {
+                    GradientStop { position: 0.0; color: Qt.rgba(Festive.green.r, Festive.green.g, Festive.green.b, 0.06) }
+                    GradientStop { position: 1.0; color: Qt.rgba(Festive.red.r, Festive.red.g, Festive.red.b, 0.05) }
+                }
+            }
         }
 
         ColumnLayout {
@@ -561,31 +580,59 @@ Item {
                     }
                 }
 
-                NumberSelector {
-                    id: yearSelector
+                Item {
                     Layout.preferredWidth: Scaler.s(104)
                     Layout.preferredHeight: Scaler.s(30)
-                    cornerRadius: ThemeBackend.borderRadius > 0 ? Math.min(ThemeBackend.borderRadius, Scaler.s(6)) : Scaler.s(6)
-                    from: root.minYear
-                    to: root.maxYear
-                    stepSize: 1.0
-                    decimals: 0
-                    value: root.selectedYear
-                    fontPixelSize: Scaler.s(11)
-                    iconFontSize: Scaler.s(12)
-                    baseColor: Qt.alpha(ThemeBackend.surface1, ThemeBackend.elementOpacity)
-                    buttonColor: Qt.alpha(ThemeBackend.surface2 !== undefined ? ThemeBackend.surface2 : Qt.lighter(ThemeBackend.surface1, 1.1), ThemeBackend.elementOpacity)
-                    textColor: ThemeBackend.text
-                    accentColor: ThemeBackend.green
-                    buttonTextColor: ThemeBackend.subtext0
 
-                    onValueChanged: {
-                        let y = Math.round(value);
-                        if (y !== root.selectedYear) {
-                            root.selectedYear = y;
-                            if (root.username !== "") {
-                                root.readCacheForYear(root.username, y);
+                    Loader {
+                        active: Festive.decorations
+                        anchors.fill: parent
+                        z: -1
+                        sourceComponent: WidgetControlGlow {
+                            glowColor: Festive.green
+                            activeGlow: false
+                            running: root.christmasRunning
+                        }
+                    }
+
+                    NumberSelector {
+                        id: yearSelector
+                        anchors.fill: parent
+                        cornerRadius: ThemeBackend.borderRadius > 0 ? Math.min(ThemeBackend.borderRadius, Scaler.s(6)) : Scaler.s(6)
+                        from: root.minYear
+                        to: root.maxYear
+                        stepSize: 1.0
+                        decimals: 0
+                        value: root.selectedYear
+                        fontPixelSize: Scaler.s(11)
+                        iconFontSize: Scaler.s(12)
+                        baseColor: Qt.alpha(Festive.decorations ? Qt.tint(ThemeBackend.surface1, Qt.rgba(Festive.green.r, Festive.green.g, Festive.green.b, 0.16)) : ThemeBackend.surface1, ThemeBackend.elementOpacity)
+                        buttonColor: Qt.alpha(ThemeBackend.surface2 !== undefined ? ThemeBackend.surface2 : Qt.lighter(ThemeBackend.surface1, 1.1), ThemeBackend.elementOpacity)
+                        textColor: ThemeBackend.text
+                        accentColor: Festive.decorations ? Festive.green : ThemeBackend.green
+                        buttonTextColor: ThemeBackend.subtext0
+
+                        onValueChanged: {
+                            let y = Math.round(value);
+                            if (y !== root.selectedYear) {
+                                root.selectedYear = y;
+                                if (root.username !== "") {
+                                    root.readCacheForYear(root.username, y);
+                                }
                             }
+                        }
+                    }
+
+                    Loader {
+                        active: Festive.decorations
+                        anchors.fill: parent
+                        z: 10
+                        sourceComponent: WidgetControlOver {
+                            detailKind: "holly"
+                            mirrored: I18n.rtl
+                            seed: 521
+                            running: root.christmasRunning
+                            accentColor: Festive.red
                         }
                     }
                 }
@@ -642,20 +689,48 @@ Item {
                     }
                 }
 
-                IconButton {
+                Item {
                     Layout.preferredWidth: Scaler.s(30)
                     Layout.preferredHeight: Scaler.s(30)
-                    size: Scaler.s(30)
-                    cornerRadius: ThemeBackend.borderRadius > 0 ? Math.min(ThemeBackend.borderRadius, Scaler.s(6)) : Scaler.s(6)
-                    buttonIcon: "󰑓"
-                    iconFontSize: Scaler.s(14)
-                    accentColor: ThemeBackend.surface1
-                    bgOpacity: ThemeBackend.elementOpacity
-                    textColor: ThemeBackend.subtext0
 
-                    onClicked: {
-                        if (root.username !== "") {
-                            root.fetchContributions(root.username, root.selectedYear);
+                    Loader {
+                        active: Festive.decorations
+                        anchors.fill: parent
+                        z: -1
+                        sourceComponent: WidgetControlGlow {
+                            glowColor: Festive.red
+                            activeGlow: root.loading
+                            running: root.christmasRunning
+                        }
+                    }
+
+                    IconButton {
+                        anchors.fill: parent
+                        size: Scaler.s(30)
+                        cornerRadius: ThemeBackend.borderRadius > 0 ? Math.min(ThemeBackend.borderRadius, Scaler.s(6)) : Scaler.s(6)
+                        buttonIcon: "󰑓"
+                        iconFontSize: Scaler.s(14)
+                        accentColor: Festive.decorations ? Qt.tint(ThemeBackend.surface1, Qt.rgba(Festive.red.r, Festive.red.g, Festive.red.b, 0.28)) : ThemeBackend.surface1
+                        bgOpacity: ThemeBackend.elementOpacity
+                        textColor: Festive.decorations ? Festive.gold : ThemeBackend.subtext0
+
+                        onClicked: {
+                            if (root.username !== "") {
+                                root.fetchContributions(root.username, root.selectedYear);
+                            }
+                        }
+                    }
+
+                    Loader {
+                        active: Festive.decorations
+                        anchors.fill: parent
+                        z: 10
+                        sourceComponent: WidgetControlOver {
+                            detailKind: "star"
+                            mirrored: I18n.rtl
+                            seed: 541
+                            running: root.christmasRunning
+                            accentColor: Festive.red
                         }
                     }
                 }
@@ -730,6 +805,8 @@ Item {
                                             height: root.cellSize
                                             radius: Math.max(2, Math.min(Scaler.s(4), Math.round(root.cellSize * 0.22)))
                                             color: cellBox.dayObj === null ? "transparent" : (tileMa.pressed ? Qt.darker(cellBox.baseColor, 1.12) : (cellBox.isHovered ? Qt.lighter(cellBox.baseColor, 1.12) : cellBox.baseColor))
+                                            border.width: (Festive.decorations && cellBox.dayObj && cellBox.dayObj.level >= 4) ? Math.max(1, Scaler.s(1)) : 0
+                                            border.color: Festive.decorations ? Qt.alpha(Festive.gold, 0.85) : "transparent"
                                             Behavior on color { ColorAnimation { duration: 150 } }
 
                                             scale: (cellBox.dayObj === null ? 1.0 : (tileMa.pressed ? 1.08 : (cellBox.isHovered ? 1.04 : 1.0))) * cellBox.popScale
@@ -838,6 +915,16 @@ Item {
                         }
                     }
                 }
+            }
+        }
+
+        Loader {
+            active: Festive.decorations
+            anchors.fill: parent
+            z: 20
+            sourceComponent: GithubChristmasDecor {
+                running: root.christmasRunning
+                cardRadius: cardBg.radius
             }
         }
     }
