@@ -11,5 +11,5 @@ if [ "$ACTION" = "stop" ]; then
             kill -9 "$p" 2>/dev/null || true
         fi
     done
-    pkill -f "[g]et_ddg_links.py" 2>/dev/null || true
+    pkill -f "[g]et_(ddg|wallhaven)_links.py" 2>/dev/null || true
 fi

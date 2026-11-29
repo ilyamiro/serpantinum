@@ -924,6 +924,12 @@
             "bottom_left": "Van linksonder",
             "bottom_right": "Van rechtsonder"
           }
+        },
+        "search_provider": {
+          "title": "Zoekdienst voor achtergronden",
+          "desc": "Waar de achtergrondkiezer online naar achtergronden zoekt",
+          "ddg": "DuckDuckGo",
+          "wallhaven": "Wallhaven"
         }
       },
       "element_opacity": {

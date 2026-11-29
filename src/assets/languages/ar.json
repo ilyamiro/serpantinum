@@ -1267,6 +1267,12 @@
             "bottom_left": "من أسفل اليسار",
             "bottom_right": "من أسفل اليمين"
           }
+        },
+        "search_provider": {
+          "title": "مزوّد البحث عن الخلفيات",
+          "desc": "المكان الذي يبحث فيه منتقي الخلفيات عن خلفيات عبر الإنترنت",
+          "ddg": "DuckDuckGo",
+          "wallhaven": "Wallhaven"
         }
       },
       "element_opacity": {

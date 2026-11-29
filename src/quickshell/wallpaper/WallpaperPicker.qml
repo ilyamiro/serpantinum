@@ -756,7 +756,8 @@ HostedPanel {
             Caching.getCacheDir("wallpaper"),
             Caching.getRunDir("wallpaper"),
             Caching.logDir,
-            Caching.serpantinumDir + "/scripts/wallpaper/ddg_search.sh"
+            Caching.serpantinumDir + "/scripts/wallpaper/ddg_search.sh",
+            Config.getSetting("wallpaperSearchProvider", "ddg") === "wallhaven" ? "wallhaven" : "ddg"
         ]);
         view.forceActiveFocus();
     }

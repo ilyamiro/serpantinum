@@ -924,6 +924,12 @@
             "bottom_left": "Von unten links",
             "bottom_right": "Von unten rechts"
           }
+        },
+        "search_provider": {
+          "title": "Anbieter für die Hintergrundsuche",
+          "desc": "Wo die Hintergrundauswahl online nach Hintergründen sucht",
+          "ddg": "DuckDuckGo",
+          "wallhaven": "Wallhaven"
         }
       },
       "element_opacity": {

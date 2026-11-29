@@ -924,6 +924,12 @@
             "bottom_left": "Ներքևի ձախից",
             "bottom_right": "Ներքևի աջից"
           }
+        },
+        "search_provider": {
+          "title": "Պաստառների որոնման մատակարար",
+          "desc": "Որտեղ է պաստառների ընտրիչը որոնում պաստառներ առցանց",
+          "ddg": "DuckDuckGo",
+          "wallhaven": "Wallhaven"
         }
       },
       "element_opacity": {

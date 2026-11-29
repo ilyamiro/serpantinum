@@ -924,6 +924,12 @@
             "bottom_left": "从左下角",
             "bottom_right": "从右下角"
           }
+        },
+        "search_provider": {
+          "title": "壁纸搜索来源",
+          "desc": "壁纸选择器在线搜索壁纸的来源",
+          "ddg": "DuckDuckGo",
+          "wallhaven": "Wallhaven"
         }
       },
       "element_opacity": {

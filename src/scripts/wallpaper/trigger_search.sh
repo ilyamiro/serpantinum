@@ -6,6 +6,7 @@ CACHE_DIR="$4"
 RUN_DIR="$5"
 LOG_DIR="$6"
 DDG_SCRIPT="$7"
+PROVIDER="${8:-ddg}"
 
 mkdir -p "$LOG_DIR" "$RUN_DIR" "$SEARCH_DIR" "$CACHE_DIR"
 
@@ -17,7 +18,7 @@ for p in $(pgrep -f ddg_search.sh); do
         kill -9 "$p" 2>/dev/null || true
     fi
 done
-pkill -f "[g]et_ddg_links.py" 2>/dev/null || true
+pkill -f "[g]et_(ddg|wallhaven)_links.py" 2>/dev/null || true
 sleep 0.2
 
 rm -rf "${SEARCH_DIR:?}"/* 2>/dev/null || true
@@ -27,5 +28,5 @@ echo "$SESSION" > "${CACHE_DIR}/current_search_session"
 echo 'run' > "$RUN_DIR/ddg_search_control"
 
 if [ -f "$DDG_SCRIPT" ]; then
-    bash "$DDG_SCRIPT" "$QUERY" "$SESSION" >/dev/null 2>&1 &
+    bash "$DDG_SCRIPT" "$QUERY" "$SESSION" "$PROVIDER" >/dev/null 2>&1 &
 fi

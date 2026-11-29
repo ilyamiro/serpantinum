@@ -924,6 +924,12 @@
             "bottom_left": "Отдолу вляво",
             "bottom_right": "Отдолу вдясно"
           }
+        },
+        "search_provider": {
+          "title": "Доставчик за търсене на тапети",
+          "desc": "Къде изборът на тапети търси тапети онлайн",
+          "ddg": "DuckDuckGo",
+          "wallhaven": "Wallhaven"
         }
       },
       "element_opacity": {

@@ -938,6 +938,12 @@
             "bottom_left": "Знизу зліва",
             "bottom_right": "Знизу справа"
           }
+        },
+        "search_provider": {
+          "title": "Джерело пошуку шпалер",
+          "desc": "Де вибір шпалер шукає шпалери в інтернеті",
+          "ddg": "DuckDuckGo",
+          "wallhaven": "Wallhaven"
         }
       },
       "element_opacity": {

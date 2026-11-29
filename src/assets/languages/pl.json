@@ -1932,6 +1932,12 @@
             "bottom_left": "Od lewego dolnego rogu",
             "bottom_right": "Od prawego dolnego rogu"
           }
+        },
+        "search_provider": {
+          "title": "Dostawca wyszukiwania tapet",
+          "desc": "Gdzie wybór tapet szuka tapet w internecie",
+          "ddg": "DuckDuckGo",
+          "wallhaven": "Wallhaven"
         }
       },
       "element_opacity": {

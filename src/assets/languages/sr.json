@@ -949,6 +949,12 @@
             "bottom_left": "Из доњег левог кута",
             "bottom_right": "Из доњег десног кута"
           }
+        },
+        "search_provider": {
+          "title": "Izvor pretrage pozadina",
+          "desc": "Gde birač pozadina traži pozadine na internetu",
+          "ddg": "DuckDuckGo",
+          "wallhaven": "Wallhaven"
         }
       },
       "apps": {

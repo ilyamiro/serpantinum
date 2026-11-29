@@ -938,6 +938,12 @@
             "bottom_left": "Снизу слева",
             "bottom_right": "Снизу справа"
           }
+        },
+        "search_provider": {
+          "title": "Источник поиска обоев",
+          "desc": "Где выбор обоев ищет обои в интернете",
+          "ddg": "DuckDuckGo",
+          "wallhaven": "Wallhaven"
         }
       },
       "element_opacity": {

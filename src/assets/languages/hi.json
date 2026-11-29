@@ -924,6 +924,12 @@
             "bottom_left": "नीचे बाएँ से",
             "bottom_right": "नीचे दाएँ से"
           }
+        },
+        "search_provider": {
+          "title": "वॉलपेपर खोज प्रदाता",
+          "desc": "वॉलपेपर पिकर ऑनलाइन वॉलपेपर कहाँ खोजता है",
+          "ddg": "DuckDuckGo",
+          "wallhaven": "Wallhaven"
         }
       },
       "element_opacity": {

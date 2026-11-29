@@ -924,6 +924,12 @@
             "bottom_left": "Dal basso a sinistra",
             "bottom_right": "Dal basso a destra"
           }
+        },
+        "search_provider": {
+          "title": "Fornitore di ricerca sfondi",
+          "desc": "Dove il selettore di sfondi cerca sfondi online",
+          "ddg": "DuckDuckGo",
+          "wallhaven": "Wallhaven"
         }
       },
       "element_opacity": {

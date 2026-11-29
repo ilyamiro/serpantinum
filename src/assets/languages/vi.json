@@ -924,6 +924,12 @@
             "bottom_left": "Từ dưới bên trái",
             "bottom_right": "Từ dưới bên phải"
           }
+        },
+        "search_provider": {
+          "title": "Nguồn tìm kiếm hình nền",
+          "desc": "Nơi trình chọn hình nền tìm hình nền trực tuyến",
+          "ddg": "DuckDuckGo",
+          "wallhaven": "Wallhaven"
         }
       },
       "element_opacity": {

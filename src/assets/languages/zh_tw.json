@@ -924,6 +924,12 @@
             "bottom_left": "從左下角",
             "bottom_right": "從右下角"
           }
+        },
+        "search_provider": {
+          "title": "桌布搜尋來源",
+          "desc": "桌布選擇器線上搜尋桌布的來源",
+          "ddg": "DuckDuckGo",
+          "wallhaven": "Wallhaven"
         }
       },
       "element_opacity": {

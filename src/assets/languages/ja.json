@@ -1932,6 +1932,12 @@
             "bottom_left": "左下から",
             "bottom_right": "右下から"
           }
+        },
+        "search_provider": {
+          "title": "壁紙の検索プロバイダー",
+          "desc": "壁紙ピッカーがオンラインで壁紙を検索する場所",
+          "ddg": "DuckDuckGo",
+          "wallhaven": "Wallhaven"
         }
       },
       "element_opacity": {

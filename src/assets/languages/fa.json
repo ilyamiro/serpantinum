@@ -924,6 +924,12 @@
             "bottom_left": "از پایین چپ",
             "bottom_right": "از پایین راست"
           }
+        },
+        "search_provider": {
+          "title": "ارائه‌دهنده جستجوی والپیپر",
+          "desc": "جایی که انتخابگر والپیپر به‌صورت آنلاین والپیپر جستجو می‌کند",
+          "ddg": "DuckDuckGo",
+          "wallhaven": "Wallhaven"
         }
       },
       "element_opacity": {

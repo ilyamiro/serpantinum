@@ -954,6 +954,12 @@
             "bottom_left": "From bottom left",
             "bottom_right": "From bottom right"
           }
+        },
+        "search_provider": {
+          "title": "Wallpaper search provider",
+          "desc": "Where the wallpaper picker searches for wallpapers online",
+          "ddg": "DuckDuckGo",
+          "wallhaven": "Wallhaven"
         }
       },
       "apps": {

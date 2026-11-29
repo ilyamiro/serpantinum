@@ -924,6 +924,12 @@
             "bottom_left": "Sol alttan",
             "bottom_right": "Sağ alttan"
           }
+        },
+        "search_provider": {
+          "title": "Duvar kağıdı arama sağlayıcısı",
+          "desc": "Duvar kağıdı seçicisinin çevrimiçi duvar kağıdı aradığı yer",
+          "ddg": "DuckDuckGo",
+          "wallhaven": "Wallhaven"
         }
       },
       "element_opacity": {

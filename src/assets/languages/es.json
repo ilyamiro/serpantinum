@@ -924,6 +924,12 @@
             "bottom_left": "Desde abajo a la izquierda",
             "bottom_right": "Desde abajo a la derecha"
           }
+        },
+        "search_provider": {
+          "title": "Proveedor de búsqueda de fondos",
+          "desc": "Dónde busca fondos de pantalla en línea el selector de fondos",
+          "ddg": "DuckDuckGo",
+          "wallhaven": "Wallhaven"
         }
       },
       "element_opacity": {

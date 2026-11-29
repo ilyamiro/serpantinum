@@ -924,6 +924,12 @@
             "bottom_left": "Dari kiri bawah",
             "bottom_right": "Dari kanan bawah"
           }
+        },
+        "search_provider": {
+          "title": "Penyedia pencarian wallpaper",
+          "desc": "Tempat pemilih wallpaper mencari wallpaper secara online",
+          "ddg": "DuckDuckGo",
+          "wallhaven": "Wallhaven"
         }
       },
       "element_opacity": {

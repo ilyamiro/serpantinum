@@ -924,6 +924,12 @@
             "bottom_left": "De baixo à esquerda",
             "bottom_right": "De baixo à direita"
           }
+        },
+        "search_provider": {
+          "title": "Provedor de busca de papéis de parede",
+          "desc": "Onde o seletor de papéis de parede procura papéis de parede online",
+          "ddg": "DuckDuckGo",
+          "wallhaven": "Wallhaven"
         }
       },
       "element_opacity": {

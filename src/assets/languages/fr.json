@@ -924,6 +924,12 @@
             "bottom_left": "Depuis le bas à gauche",
             "bottom_right": "Depuis le bas à droite"
           }
+        },
+        "search_provider": {
+          "title": "Fournisseur de recherche de fonds d'écran",
+          "desc": "Où le sélecteur de fonds d'écran cherche des fonds d'écran en ligne",
+          "ddg": "DuckDuckGo",
+          "wallhaven": "Wallhaven"
         }
       },
       "element_opacity": {

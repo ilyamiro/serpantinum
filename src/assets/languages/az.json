@@ -924,6 +924,12 @@
             "bottom_left": "Sol aşağıdan",
             "bottom_right": "Sağ aşağıdan"
           }
+        },
+        "search_provider": {
+          "title": "Divar kağızı axtarış təminatçısı",
+          "desc": "Divar kağızı seçicisinin onlayn divar kağızı axtardığı yer",
+          "ddg": "DuckDuckGo",
+          "wallhaven": "Wallhaven"
         }
       },
       "element_opacity": {
