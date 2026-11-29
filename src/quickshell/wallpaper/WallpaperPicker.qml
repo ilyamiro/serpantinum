@@ -355,8 +355,6 @@ HostedPanel {
             height: window.s(24)
             radius: window.s(8)
             color: Qt.rgba(ThemeBackend.base.r, ThemeBackend.base.g, ThemeBackend.base.b, 0.72)
-            border.width: 1
-            border.color: Qt.rgba(ThemeBackend.text.r, ThemeBackend.text.g, ThemeBackend.text.b, 0.14)
             transform: Matrix4x4 { property real s: -window.skewFactor; matrix: Qt.matrix4x4(1, s, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1) }
 
             Text {
@@ -2413,7 +2411,7 @@ HostedPanel {
                         active: delegateRoot.isCurrent && index === view.decorSettledIndex && window.currentFilter === "Search" && window.hasSearched && model.bucket === "Search"
                         anchors.left: parent ? parent.left : undefined
                         anchors.top: parent ? parent.top : undefined
-                        anchors.leftMargin: window.s(8)
+                        anchors.leftMargin: window.s(4)
                         anchors.topMargin: window.s(10)
                         sourceComponent: resolutionBadgeComponent
                         property string fileNameKey: delegateRoot.safeFileName
