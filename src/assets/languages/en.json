@@ -460,6 +460,15 @@
           },
           "burn": {
             "name": "Ember burn"
+          },
+          "drop": {
+            "name": "Liquid drop"
+          },
+          "flip": {
+            "name": "Tile flip"
+          },
+          "glitch": {
+            "name": "Glitch melt"
           }
         }
       }

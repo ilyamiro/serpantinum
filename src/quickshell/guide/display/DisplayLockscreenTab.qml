@@ -97,7 +97,7 @@ DisplayLockscreenState {
                 icon: "󰒝"
                 title: I18n.t("guide.display.lockscreen.intro.mode.title", "Lock animation")
                 description: I18n.t("guide.display.lockscreen.intro.mode.desc_" + displayLockscreenRoot.intro.mode)
-                searchKeywords: "lockscreen lock screen animation intro transition effect random custom wave christmas snow blizzard shatter glass curl page burn ember"
+                searchKeywords: "lockscreen lock screen animation intro transition effect random custom wave christmas snow blizzard shatter glass curl page burn ember drop liquid ripple water flip tile card glitch melt"
 
                 Switch {
                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter

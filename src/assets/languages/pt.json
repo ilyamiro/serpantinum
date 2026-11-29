@@ -446,6 +446,15 @@
           },
           "burn": {
             "name": "Queima de brasa"
+          },
+          "drop": {
+            "name": "Gota líquida"
+          },
+          "flip": {
+            "name": "Giro de blocos"
+          },
+          "glitch": {
+            "name": "Derretimento glitch"
           }
         }
       }

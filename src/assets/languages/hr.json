@@ -446,6 +446,15 @@
           },
           "burn": {
             "name": "Izgaranje žara"
+          },
+          "drop": {
+            "name": "Tekuća kap"
+          },
+          "flip": {
+            "name": "Okretanje pločica"
+          },
+          "glitch": {
+            "name": "Glitch topljenje"
           }
         }
       }

@@ -446,6 +446,15 @@
           },
           "burn": {
             "name": "Brace ardente"
+          },
+          "drop": {
+            "name": "Goccia liquida"
+          },
+          "flip": {
+            "name": "Ribaltamento tessere"
+          },
+          "glitch": {
+            "name": "Fusione glitch"
           }
         }
       }

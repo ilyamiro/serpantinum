@@ -446,6 +446,15 @@
           },
           "burn": {
             "name": "Brûlure de braise"
+          },
+          "drop": {
+            "name": "Goutte liquide"
+          },
+          "flip": {
+            "name": "Retournement de tuiles"
+          },
+          "glitch": {
+            "name": "Fonte glitch"
           }
         }
       }

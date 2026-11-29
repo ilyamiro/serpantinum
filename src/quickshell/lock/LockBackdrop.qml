@@ -294,5 +294,77 @@ Item {
 
             fragmentShader: "file://" + Caching.serpantinumDir + "/assets/shaders/effects/lock_burn.frag.qsb"
         }
+
+        ShaderEffect {
+            id: dropCanvas
+            anchors.fill: parent
+            z: 10
+
+            visible: screenRoot.isPlayingIntro && screenRoot.introAnimation === "drop"
+            onVisibleChanged: if (visible) seed = Math.random()
+
+            property vector2d itemSize: Qt.vector2d(width, height)
+            property real reveal: screenRoot.panelReveal
+            property real time: screenRoot.panelReveal * screenRoot.introDuration / 1000
+            property real seed: Math.random()
+            property color rimColor: ThemeBackend.text
+            property color tintColor: ThemeBackend.sapphire
+            property color shadowColor: ThemeBackend.crust
+            property var source: ShaderEffectSource {
+                sourceItem: freezeBackdropLayer
+                hideSource: false
+                live: true
+            }
+
+            fragmentShader: "file://" + Caching.serpantinumDir + "/assets/shaders/effects/lock_drop.frag.qsb"
+        }
+
+        ShaderEffect {
+            id: flipCanvas
+            anchors.fill: parent
+            z: 10
+
+            visible: screenRoot.isPlayingIntro && screenRoot.introAnimation === "flip"
+            onVisibleChanged: if (visible) seed = Math.random()
+
+            property vector2d itemSize: Qt.vector2d(width, height)
+            property real reveal: screenRoot.panelReveal
+            property real seed: Math.random()
+            property color rimColor: ThemeBackend.text
+            property color accentColor: ThemeBackend.sapphire
+            property color shadowColor: ThemeBackend.crust
+            property var source: ShaderEffectSource {
+                sourceItem: freezeBackdropLayer
+                hideSource: false
+                live: true
+            }
+
+            fragmentShader: "file://" + Caching.serpantinumDir + "/assets/shaders/effects/lock_flip.frag.qsb"
+        }
+
+        ShaderEffect {
+            id: glitchCanvas
+            anchors.fill: parent
+            z: 10
+
+            visible: screenRoot.isPlayingIntro && screenRoot.introAnimation === "glitch"
+            onVisibleChanged: if (visible) seed = Math.random()
+
+            property vector2d itemSize: Qt.vector2d(width, height)
+            property real reveal: screenRoot.panelReveal
+            property real time: screenRoot.panelReveal * screenRoot.introDuration / 1000
+            property real seed: Math.random()
+            property color mauveColor: ThemeBackend.mauve
+            property color tealColor: ThemeBackend.teal
+            property color textColor: ThemeBackend.text
+            property color crustColor: ThemeBackend.crust
+            property var source: ShaderEffectSource {
+                sourceItem: freezeBackdropLayer
+                hideSource: false
+                live: true
+            }
+
+            fragmentShader: "file://" + Caching.serpantinumDir + "/assets/shaders/effects/lock_glitch.frag.qsb"
+        }
     }
 }

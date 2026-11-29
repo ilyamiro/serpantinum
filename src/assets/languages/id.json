@@ -446,6 +446,15 @@
           },
           "burn": {
             "name": "Terbakar bara"
+          },
+          "drop": {
+            "name": "Tetesan cairan"
+          },
+          "flip": {
+            "name": "Balik ubin"
+          },
+          "glitch": {
+            "name": "Lelehan glitch"
           }
         }
       }

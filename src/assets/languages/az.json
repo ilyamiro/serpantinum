@@ -446,6 +446,15 @@
           },
           "burn": {
             "name": "Köz yanması"
+          },
+          "drop": {
+            "name": "Maye damlası"
+          },
+          "flip": {
+            "name": "Plitə çevrilməsi"
+          },
+          "glitch": {
+            "name": "Qliç əriməsi"
           }
         }
       }

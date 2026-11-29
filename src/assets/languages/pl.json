@@ -1454,6 +1454,15 @@
           },
           "burn": {
             "name": "Żarzące spalanie"
+          },
+          "drop": {
+            "name": "Kropla cieczy"
+          },
+          "flip": {
+            "name": "Obrót kafelków"
+          },
+          "glitch": {
+            "name": "Roztopienie glitch"
           }
         }
       }

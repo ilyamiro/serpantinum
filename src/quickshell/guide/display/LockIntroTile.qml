@@ -281,6 +281,54 @@ Rectangle {
 
                     fragmentShader: "file://" + Caching.serpantinumDir + "/assets/shaders/effects/lock_burn.frag.qsb"
                 }
+
+                ShaderEffect {
+                    anchors.fill: parent
+                    visible: tile.introId === "drop"
+
+                    property vector2d itemSize: Qt.vector2d(width, height)
+                    property real reveal: tile.progress
+                    property real time: tile.progress * tile.duration / 1000
+                    property real seed: 0.37
+                    property color rimColor: ThemeBackend.text
+                    property color tintColor: ThemeBackend.sapphire
+                    property color shadowColor: ThemeBackend.crust
+                    property var source: desktopMock
+
+                    fragmentShader: "file://" + Caching.serpantinumDir + "/assets/shaders/effects/lock_drop.frag.qsb"
+                }
+
+                ShaderEffect {
+                    anchors.fill: parent
+                    visible: tile.introId === "flip"
+
+                    property vector2d itemSize: Qt.vector2d(width, height)
+                    property real reveal: tile.progress
+                    property real seed: 0.24
+                    property color rimColor: ThemeBackend.text
+                    property color accentColor: ThemeBackend.sapphire
+                    property color shadowColor: ThemeBackend.crust
+                    property var source: desktopMock
+
+                    fragmentShader: "file://" + Caching.serpantinumDir + "/assets/shaders/effects/lock_flip.frag.qsb"
+                }
+
+                ShaderEffect {
+                    anchors.fill: parent
+                    visible: tile.introId === "glitch"
+
+                    property vector2d itemSize: Qt.vector2d(width, height)
+                    property real reveal: tile.progress
+                    property real time: tile.progress * tile.duration / 1000
+                    property real seed: 0.62
+                    property color mauveColor: ThemeBackend.mauve
+                    property color tealColor: ThemeBackend.teal
+                    property color textColor: ThemeBackend.text
+                    property color crustColor: ThemeBackend.crust
+                    property var source: desktopMock
+
+                    fragmentShader: "file://" + Caching.serpantinumDir + "/assets/shaders/effects/lock_glitch.frag.qsb"
+                }
             }
         }
 
