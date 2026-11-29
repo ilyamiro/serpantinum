@@ -12,6 +12,40 @@ Item {
     property int fixedMode: 0
     property bool running: false
     property bool overlay: true
+    property Item panelItem: null
+
+    readonly property Item contentAreaItem: {
+        if (!panelItem) return null;
+        for (let i = 0; i < panelItem.children.length; i++) {
+            const inner = panelItem.children[i];
+            if (inner && inner.children && inner.children.length >= 2)
+                return inner.children[0];
+        }
+        return null;
+    }
+
+    readonly property Item activeCard: {
+        const area = contentAreaItem;
+        if (!area) return null;
+        const _idle = FocusTimer.isTimerIdle;
+        const _settings = panelItem && panelItem.showSettings === true;
+        for (let i = 0; i < area.children.length; i++) {
+            const c = area.children[i];
+            if (c && c.visible) return c;
+        }
+        return null;
+    }
+
+    readonly property bool hasCard: activeCard !== null && activeCard.width > 4 && activeCard.height > 4
+    readonly property real cardX: hasCard && contentAreaItem && contentAreaItem.parent
+        ? contentAreaItem.parent.x + contentAreaItem.x + activeCard.x
+        : 0
+    readonly property real cardY: hasCard && contentAreaItem && contentAreaItem.parent
+        ? contentAreaItem.parent.y + contentAreaItem.y + activeCard.y
+        : 0
+    readonly property real cardW: hasCard ? activeCard.width : 0
+    readonly property real cardH: hasCard ? activeCard.height : 0
+    readonly property real cardInset: Math.min(cardW * 0.14, Math.max(ThemeBackend.borderRadius * 0.7, Scaler.s(14)))
 
     readonly property real playSize: Scaler.s(64)
     readonly property real playX: (width - playSize) / 2
@@ -66,34 +100,37 @@ Item {
                 }
 
                 WidgetGarland {
-                    anchors.left: parent.left
-                    anchors.right: parent.right
-                    anchors.top: parent.top
+                    visible: decorRoot.hasCard
+                    x: decorRoot.cardX
+                    y: decorRoot.cardY - Scaler.s(3)
+                    width: decorRoot.cardW
                     u: Scaler.s(1)
                     running: decorRoot.running
-                    inset: Scaler.s(36)
-                    hookY: Scaler.s(4)
-                    sag: Scaler.s(5)
-                    bulbScale: 0.72
+                    inset: decorRoot.cardInset
+                    hookY: Scaler.s(3)
+                    sag: Scaler.s(3.5)
+                    bulbScale: 0.68
                     seed: 757 + decorRoot.fixedMode * 7
                 }
 
                 FestiveHolly {
-                    u: Scaler.s(0.72)
+                    visible: decorRoot.hasCard
+                    u: Scaler.s(0.68)
                     leafColor: Festive.green
                     berryColor: decorRoot.accentColor
                     mirrored: false
-                    x: Scaler.s(14)
-                    y: Scaler.s(4)
+                    x: decorRoot.cardX + Scaler.s(2)
+                    y: decorRoot.cardY - Scaler.s(2)
                 }
 
                 FestiveHolly {
-                    u: Scaler.s(0.72)
+                    visible: decorRoot.hasCard
+                    u: Scaler.s(0.68)
                     leafColor: Festive.green
                     berryColor: decorRoot.accentColor
                     mirrored: true
-                    x: parent.width - width - Scaler.s(14)
-                    y: Scaler.s(4)
+                    x: decorRoot.cardX + decorRoot.cardW - width - Scaler.s(2)
+                    y: decorRoot.cardY - Scaler.s(2)
                 }
             }
         }

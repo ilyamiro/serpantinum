@@ -94,6 +94,7 @@ Item {
                     fixedMode: root.fixedMode
                     running: root.christmasRunning
                     overlay: true
+                    panelItem: panelLoader.item
                 }
             }
         }
