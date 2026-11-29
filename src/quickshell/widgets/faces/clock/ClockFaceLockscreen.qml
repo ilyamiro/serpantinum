@@ -64,6 +64,59 @@ Item {
         }
     }
 
+    component HourHatOverlay: Loader {
+        id: hatLoader
+        required property var targetText
+        property bool rightSide: false
+        anchors.fill: parent
+        z: 5
+        sourceComponent: Component {
+            Item {
+                id: hatWrap
+                anchors.fill: parent
+                enabled: false
+
+                FontMetrics {
+                    id: fm
+                    font.family: hatLoader.targetText.fontInfo.family !== "" ? hatLoader.targetText.fontInfo.family : hatLoader.targetText.font.family
+                    font.weight: hatLoader.targetText.font.weight
+                    font.pixelSize: hatLoader.targetText.font.pixelSize
+                }
+
+                readonly property string txt: hatLoader.targetText.text || "0"
+                readonly property string ch: hatLoader.rightSide ? txt.charAt(txt.length - 1) : txt.charAt(0)
+                readonly property rect tb: {
+                    let _f = fm.font;
+                    let _a = fm.ascent;
+                    let _pw = hatLoader.targetText.paintedWidth;
+                    let _ph = hatLoader.targetText.paintedHeight;
+                    return fm.tightBoundingRect(ch);
+                }
+                readonly property real textLeft: (hatWrap.width - hatLoader.targetText.paintedWidth) / 2
+                readonly property real lineTop: (hatWrap.height - hatLoader.targetText.paintedHeight) / 2
+                readonly property real baselineY: lineTop + fm.ascent
+                readonly property real prefixAdvance: {
+                    let _f = fm.font;
+                    let _pw = hatLoader.targetText.paintedWidth;
+                    return hatLoader.rightSide ? fm.advanceWidth(txt.slice(0, Math.max(0, txt.length - 1))) : 0;
+                }
+
+                ClockDigitHat {
+                    digit: hatWrap.ch
+                    digitX: hatWrap.textLeft + hatWrap.prefixAdvance + hatWrap.tb.x
+                    digitY: hatWrap.baselineY + hatWrap.tb.y
+                    digitWidth: hatWrap.tb.width
+                    digitHeight: hatWrap.tb.height
+                    mirrored: hatLoader.rightSide
+                    running: root.christmasRunning
+                    minY: -hatWrap.height * 0.25
+                    boundsWidth: hatWrap.width + width
+                    boundsHeight: hatWrap.height
+                }
+            }
+        }
+    }
+
     ColumnLayout {
         visible: root.isStacked
         anchors.centerIn: parent
@@ -71,11 +124,18 @@ Item {
         scale: Math.min(root.width / Math.max(1, implicitWidth), root.height / Math.max(1, implicitHeight))
 
         ShadowText {
+            id: stackedHours
             Layout.alignment: Qt.AlignHCenter
             Layout.bottomMargin: -Scaler.s(28)
             text: root.hoursText
             color: root.hourColor
             font.pixelSize: Scaler.s(150)
+
+            HourHatOverlay {
+                active: Festive.decorations && root.isStacked
+                targetText: stackedHours
+                rightSide: I18n.rtl
+            }
         }
 
         ShadowText {
@@ -106,9 +166,16 @@ Item {
             spacing: Scaler.s(4)
 
             ShadowText {
+                id: wideHours
                 text: root.hoursText
                 color: root.hourColor
                 font.pixelSize: Scaler.s(120)
+
+                HourHatOverlay {
+                    active: Festive.decorations && !root.isStacked && !I18n.rtl
+                    targetText: wideHours
+                    rightSide: false
+                }
             }
 
             ShadowText {
@@ -119,9 +186,16 @@ Item {
             }
 
             ShadowText {
+                id: wideMinutes
                 text: root.minutesText
                 color: root.minuteColor
                 font.pixelSize: Scaler.s(120)
+
+                HourHatOverlay {
+                    active: Festive.decorations && !root.isStacked && I18n.rtl
+                    targetText: wideMinutes
+                    rightSide: true
+                }
             }
 
             ShadowText {
@@ -170,16 +244,6 @@ Item {
                         { fx: 0.50, fy: 0.08, size: 4.4, gold: true, period: 1700 },
                         { fx: 0.92, fy: 0.78, size: 4.6, gold: false, period: 1450 }
                     ]
-                }
-
-                SantaHat {
-                    u: Math.max(0.42, Math.min(decorLayer.width, decorLayer.height) / 140)
-                    swaying: root.christmasRunning
-                    baseRotation: I18n.rtl ? 13 : -13
-                    x: I18n.rtl
-                        ? Math.max(0, decorLayer.width - width - (root.isStacked ? decorLayer.width * 0.12 : 4 * u))
-                        : Math.min(decorLayer.width - width, root.isStacked ? decorLayer.width * 0.12 : 4 * u)
-                    y: Math.max(0, 2 * u)
                 }
 
                 FestiveHolly {

@@ -23,6 +23,7 @@ Item {
     readonly property bool christmasRunning: Festive.decorations && root.visible
 
     Text {
+        id: timeText
         anchors.fill: parent
         anchors.margins: Math.min(parent.width, parent.height) * 0.06
         text: DateTime.hour + DateTime.minute
@@ -59,6 +60,32 @@ Item {
                 enabled: false
                 readonly property real u: Math.max(0.42, Math.min(width, height) / 110)
 
+                FontMetrics {
+                    id: fm
+                    font.family: timeText.fontInfo.family !== "" ? timeText.fontInfo.family : timeText.font.family
+                    font.weight: timeText.font.weight
+                    font.letterSpacing: timeText.font.letterSpacing
+                    font.pixelSize: Math.max(8, timeText.fontInfo.pixelSize > 0 ? timeText.fontInfo.pixelSize : timeText.font.pixelSize)
+                }
+
+                readonly property string fullStr: timeText.text || "0000"
+                readonly property string targetChar: I18n.rtl ? fullStr.charAt(fullStr.length - 1) : fullStr.charAt(0)
+                readonly property rect targetTight: {
+                    let _f = fm.font;
+                    let _a = fm.ascent;
+                    let _pw = timeText.paintedWidth;
+                    let _ph = timeText.paintedHeight;
+                    return fm.tightBoundingRect(targetChar);
+                }
+                readonly property real textLeft: timeText.x + (timeText.width - timeText.paintedWidth) / 2
+                readonly property real lineTop: timeText.y + (timeText.height - timeText.paintedHeight) / 2
+                readonly property real baselineY: lineTop + fm.ascent
+                readonly property real prefixAdvance: {
+                    let _f = fm.font;
+                    let _pw = timeText.paintedWidth;
+                    return I18n.rtl ? fm.advanceWidth(fullStr.slice(0, Math.max(0, fullStr.length - 1))) : 0;
+                }
+
                 WidgetTwinkleStars {
                     u: decorLayer.u
                     running: root.christmasRunning
@@ -66,28 +93,32 @@ Item {
                     seed: 411
                     customPoints: [
                         { fx: 0.08, fy: 0.80, size: 5.2, gold: true, period: 1300 },
-                        { fx: 0.92, fy: 0.78, size: 4.8, gold: false, period: 1550 },
+                        { fx: 0.92, fy: 0.22, size: 4.8, gold: false, period: 1550 },
                         { fx: 0.50, fy: 0.10, size: 4.4, gold: true, period: 1700 },
-                        { fx: 0.82, fy: 0.14, size: 4.2, gold: false, period: 1400 }
+                        { fx: 0.82, fy: 0.84, size: 4.2, gold: false, period: 1400 }
                     ]
                 }
 
-                SantaHat {
+                ClockDigitHat {
                     visible: decorLayer.height >= 48
-                    u: Math.max(0.45, Math.min(decorLayer.width, decorLayer.height) / 110)
-                    swaying: root.christmasRunning
-                    baseRotation: I18n.rtl ? 12 : -12
-                    x: I18n.rtl ? Math.max(0, decorLayer.width - width - 3 * u) : Math.min(decorLayer.width - width, 3 * u)
-                    y: Math.max(0, 2 * u)
+                    digit: decorLayer.targetChar
+                    digitX: decorLayer.textLeft + decorLayer.prefixAdvance + decorLayer.targetTight.x
+                    digitY: decorLayer.baselineY + decorLayer.targetTight.y
+                    digitWidth: decorLayer.targetTight.width
+                    digitHeight: decorLayer.targetTight.height
+                    mirrored: I18n.rtl
+                    running: root.christmasRunning
+                    boundsWidth: decorLayer.width
+                    boundsHeight: decorLayer.height
                 }
 
                 FestiveHolly {
-                    u: Math.max(0.42, Math.min(decorLayer.width, decorLayer.height) / 115)
+                    u: Math.max(0.38, Math.min(decorLayer.width, decorLayer.height) / 135)
                     mirrored: !I18n.rtl
                     leafColor: Festive.green
                     berryColor: Festive.red
                     x: I18n.rtl ? 2 * u : Math.max(0, decorLayer.width - width - 2 * u)
-                    y: 2 * u
+                    y: Math.max(0, decorLayer.height - height - 2 * u)
                 }
             }
         }

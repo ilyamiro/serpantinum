@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import "../../../"
 import "../christmas"
+import "../../../bar/faces/christmas"
 
 Item {
     id: decor
@@ -9,6 +10,7 @@ Item {
     enabled: false
 
     property bool running: false
+    property var chars: ["0", "0", ":", "0", "0"]
     property real digitsX: 0
     property real digitsY: 0
     property real digitsWidth: 0
@@ -21,65 +23,26 @@ Item {
     readonly property real u: Math.max(0.45, Math.min(width, height) / 140)
     readonly property real colonCenterX: digitsX + 2 * (cw + gap) + colonW / 2
     readonly property real dotSize: Math.max(1, stroke * 1.1)
+    readonly property string hatDigit: {
+        if (!chars || chars.length === 0) return "0";
+        return I18n.rtl ? String(chars[chars.length - 1] || "0") : String(chars[0] || "0");
+    }
+    readonly property real hatDigitX: I18n.rtl
+        ? (digitsX + 3 * (cw + gap) + colonW + gap)
+        : digitsX
 
-    Canvas {
-        id: snowWisps
-        anchors.fill: parent
-
-        property color snowColor: Festive.snow
-        property color shadeColor: Festive.snowShade
-        property real dx: decor.digitsX
-        property real dy: decor.digitsY
-        property real colW: decor.cw
-        property real colGap: decor.gap
-        property real colColon: decor.colonW
-        property real strokeW: decor.stroke
-
-        onWidthChanged: requestPaint()
-        onHeightChanged: requestPaint()
-        onSnowColorChanged: requestPaint()
-        onShadeColorChanged: requestPaint()
-        onDxChanged: requestPaint()
-        onDyChanged: requestPaint()
-        onColWChanged: requestPaint()
-        onColGapChanged: requestPaint()
-        onColColonChanged: requestPaint()
-        onStrokeWChanged: requestPaint()
-
-        onPaint: {
-            let ctx = getContext("2d");
-            ctx.reset();
-            if (width <= 0 || height <= 0 || colW < 4) return;
-            let offsets = [
-                0,
-                colW + colGap,
-                2 * (colW + colGap) + colColon + colGap,
-                3 * (colW + colGap) + colColon + colGap
-            ];
-            let capH = Math.max(2.5, Math.min(8.5, strokeW * 0.55));
-            let baseY = Math.max(capH * 0.45, dy + strokeW * 0.25);
-
-            for (let i = 0; i < offsets.length; i++) {
-                let x0 = dx + offsets[i] + colW * 0.06;
-                let w = colW * 0.88;
-                let grad = ctx.createLinearGradient(0, baseY - capH * 0.5, 0, baseY + capH * 0.7);
-                grad.addColorStop(0, Qt.rgba(snowColor.r, snowColor.g, snowColor.b, 0.92));
-                grad.addColorStop(1, Qt.rgba(shadeColor.r, shadeColor.g, shadeColor.b, 0.72));
-
-                ctx.beginPath();
-                ctx.moveTo(x0, baseY + capH * 0.12);
-                ctx.bezierCurveTo(
-                    x0 + w * 0.22, baseY - capH * 0.58,
-                    x0 + w * 0.78, baseY - capH * 0.58,
-                    x0 + w, baseY + capH * 0.12
-                );
-                ctx.quadraticCurveTo(x0 + w * 0.75, baseY + capH * 0.56, x0 + w * 0.5, baseY + capH * 0.26);
-                ctx.quadraticCurveTo(x0 + w * 0.25, baseY + capH * 0.62, x0, baseY + capH * 0.12);
-                ctx.closePath();
-                ctx.fillStyle = grad;
-                ctx.fill();
-            }
-        }
+    ClockDigitHat {
+        visible: decor.cw >= 10 && decor.height >= 72
+        digit: decor.hatDigit
+        digitX: decor.hatDigitX
+        digitY: decor.digitsY
+        digitWidth: decor.cw
+        digitHeight: decor.digitsHeight
+        stretched: true
+        mirrored: I18n.rtl
+        running: decor.running
+        boundsWidth: decor.width
+        boundsHeight: decor.height
     }
 
     Repeater {
@@ -122,15 +85,25 @@ Item {
         }
     }
 
+    FestiveHolly {
+        visible: decor.width >= 96 && decor.height >= 96
+        u: Math.max(0.36, Math.min(decor.width, decor.height) / 160)
+        mirrored: !I18n.rtl
+        leafColor: Festive.green
+        berryColor: Festive.red
+        x: I18n.rtl ? Math.max(2, decor.digitsX - width * 0.15) : Math.min(decor.width - width - 2, decor.digitsX + decor.digitsWidth - width * 0.85)
+        y: Math.max(0, decor.digitsY + decor.digitsHeight - height * 0.92)
+    }
+
     WidgetTwinkleStars {
         u: decor.u
         running: decor.running
         maxOpacity: 0.56
         seed: 457
         customPoints: [
-            { fx: 0.12, fy: 0.04, size: 4.8, gold: true, period: 1400 },
-            { fx: 0.88, fy: 0.04, size: 4.5, gold: false, period: 1650 },
-            { fx: 0.50, fy: 0.96, size: 4.6, gold: true, period: 1800 }
+            { fx: 0.12, fy: 0.88, size: 4.6, gold: true, period: 1400 },
+            { fx: 0.88, fy: 0.10, size: 4.4, gold: false, period: 1650 },
+            { fx: 0.50, fy: 0.94, size: 4.5, gold: true, period: 1800 }
         ]
     }
 }

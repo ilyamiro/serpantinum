@@ -38,6 +38,7 @@ Item {
     }
 
     MaterialDigitGrid {
+        id: digitGrid
         anchors.centerIn: parent
         hours: root.hoursStr
         minutes: root.minutesStr
@@ -56,6 +57,14 @@ Item {
                 id: decorLayer
                 enabled: false
                 readonly property real u: Math.max(0.45, Math.min(width, height) / 140)
+                readonly property int targetCol: I18n.rtl ? 1 : 0
+                readonly property string targetChar: root.hoursStr.charAt(targetCol) || "0"
+                readonly property int digitIdx: (targetChar >= "0" && targetChar <= "9") ? Number(targetChar) : 0
+                readonly property var ink: digitGrid.inkRects[digitIdx]
+                readonly property real inkW: ink ? ink.width * digitGrid.scaleFactor : digitGrid.cellW * 0.65
+                readonly property real inkH: ink ? ink.height * digitGrid.scaleFactor : digitGrid.cellH * 0.85
+                readonly property real inkX: digitGrid.x + targetCol * digitGrid.cellW + (digitGrid.cellW - inkW) / 2
+                readonly property real inkY: digitGrid.y + digitGrid.cellH + (ink ? ink.y * digitGrid.scaleFactor : -inkH)
 
                 WidgetTwinkleStars {
                     u: decorLayer.u
@@ -69,12 +78,16 @@ Item {
                     ]
                 }
 
-                SantaHat {
-                    u: Math.max(0.42, Math.min(decorLayer.width, decorLayer.height) / 155)
-                    swaying: root.christmasRunning
-                    baseRotation: I18n.rtl ? 13 : -13
-                    x: I18n.rtl ? Math.max(0, decorLayer.width - width - 3 * u) : Math.min(decorLayer.width - width, 3 * u)
-                    y: Math.max(0, 2 * u)
+                ClockDigitHat {
+                    digit: decorLayer.targetChar
+                    digitX: decorLayer.inkX
+                    digitY: decorLayer.inkY
+                    digitWidth: decorLayer.inkW
+                    digitHeight: decorLayer.inkH
+                    mirrored: I18n.rtl
+                    running: root.christmasRunning
+                    boundsWidth: decorLayer.width
+                    boundsHeight: decorLayer.height
                 }
 
                 FestiveHolly {

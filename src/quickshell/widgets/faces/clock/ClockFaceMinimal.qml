@@ -3,7 +3,6 @@ import QtQuick.Effects
 import "../../../reusables"
 import "../../../"
 import "../christmas"
-import "../../../bar/faces/christmas"
 
 Item {
     id: root
@@ -23,6 +22,7 @@ Item {
     readonly property bool christmasRunning: Festive.decorations && root.visible
 
     Text {
+        id: timeText
         anchors.fill: parent
         anchors.margins: Math.min(parent.width, parent.height) * 0.05
         text: DateTime.time
@@ -56,6 +56,31 @@ Item {
                 enabled: false
                 readonly property real u: Math.max(0.38, Math.min(width, height) / 96)
 
+                FontMetrics {
+                    id: fm
+                    font.family: timeText.fontInfo.family !== "" ? timeText.fontInfo.family : timeText.font.family
+                    font.weight: timeText.font.weight
+                    font.pixelSize: Math.max(8, timeText.fontInfo.pixelSize > 0 ? timeText.fontInfo.pixelSize : timeText.font.pixelSize)
+                }
+
+                readonly property string fullStr: timeText.text || "00:00"
+                readonly property string targetChar: I18n.rtl ? fullStr.charAt(fullStr.length - 1) : fullStr.charAt(0)
+                readonly property rect targetTight: {
+                    let _f = fm.font;
+                    let _a = fm.ascent;
+                    let _pw = timeText.paintedWidth;
+                    let _ph = timeText.paintedHeight;
+                    return fm.tightBoundingRect(targetChar);
+                }
+                readonly property real textLeft: timeText.x + (timeText.width - timeText.paintedWidth) / 2
+                readonly property real lineTop: timeText.y + (timeText.height - timeText.paintedHeight) / 2
+                readonly property real baselineY: lineTop + fm.ascent
+                readonly property real prefixAdvance: {
+                    let _f = fm.font;
+                    let _pw = timeText.paintedWidth;
+                    return I18n.rtl ? fm.advanceWidth(fullStr.slice(0, Math.max(0, fullStr.length - 1))) : 0;
+                }
+
                 WidgetTwinkleStars {
                     u: decorLayer.u
                     running: root.christmasRunning
@@ -68,13 +93,17 @@ Item {
                     ]
                 }
 
-                SantaHat {
-                    visible: decorLayer.height >= 44
-                    u: Math.max(0.36, Math.min(decorLayer.width, decorLayer.height) / 115)
-                    swaying: root.christmasRunning
-                    baseRotation: I18n.rtl ? 12 : -12
-                    x: I18n.rtl ? Math.max(0, decorLayer.width - width - 2 * u) : Math.min(decorLayer.width - width, 2 * u)
-                    y: Math.max(0, 1.5 * u)
+                ClockDigitHat {
+                    visible: decorLayer.height >= 40
+                    digit: decorLayer.targetChar
+                    digitX: decorLayer.textLeft + decorLayer.prefixAdvance + decorLayer.targetTight.x
+                    digitY: decorLayer.baselineY + decorLayer.targetTight.y
+                    digitWidth: decorLayer.targetTight.width
+                    digitHeight: decorLayer.targetTight.height
+                    mirrored: I18n.rtl
+                    running: root.christmasRunning
+                    boundsWidth: decorLayer.width
+                    boundsHeight: decorLayer.height
                 }
             }
         }

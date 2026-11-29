@@ -163,6 +163,7 @@ Item {
         sourceComponent: Component {
             ClockStretchedChristmasDecor {
                 running: root.christmasRunning
+                chars: root.chars
                 digitsX: digits.x
                 digitsY: digits.y
                 digitsWidth: digits.width
