@@ -5,6 +5,7 @@ import "../"
 import "../../"
 import "../../reusables"
 import "../../lock/redactor"
+import "../../lock/LockIntro.js" as LockIntro
 
 GuideTab {
     id: displayLockscreenRoot
@@ -19,7 +20,9 @@ GuideTab {
             "fingerprintMaxAttempts": 5,
             "backgroundMode": "follow",
             "customBackground": "",
-            "promptBackdropMode": "desktop"
+            "promptBackdropMode": "desktop",
+            "introMode": "custom",
+            "introPool": ["wave"]
         })
     }
 
@@ -27,6 +30,9 @@ GuideTab {
     property bool fingerprintSupported: false
     readonly property string currentBackgroundMode: lockscreenSettings.backgroundMode === "custom" ? "custom" : "follow"
     readonly property string currentCustomBackground: lockscreenSettings.customBackground ? String(lockscreenSettings.customBackground) : ""
+    readonly property var intro: LockIntro.settings(lockscreenSettings)
+    readonly property var introIds: LockIntro.ids
+    readonly property var introModes: LockIntro.modes
     readonly property string currentPromptBackdropMode: lockscreenSettings.promptBackdropMode === "wallpaper" ? "wallpaper" : "desktop"
     readonly property string currentWallpaperPath: {
         Wallpaper.screenWallpaperPaths;
@@ -35,6 +41,11 @@ GuideTab {
     readonly property bool customBackgroundActive: displayLockscreenRoot.currentBackgroundMode === "custom" && displayLockscreenRoot.currentCustomBackground !== ""
     readonly property string effectiveBackgroundPath: displayLockscreenRoot.customBackgroundActive ? displayLockscreenRoot.currentCustomBackground : displayLockscreenRoot.currentWallpaperPath
     readonly property bool effectiveBackgroundIsVideo: displayLockscreenRoot.isVideoPath(displayLockscreenRoot.effectiveBackgroundPath)
+    readonly property string previewBackgroundSource: {
+        if (effectiveBackgroundPath === "") return "";
+        if (effectiveBackgroundIsVideo) return customBackgroundActive ? "" : "file://" + Caching.getCacheDir("wallpaper") + "/current_wallpaper.png";
+        return "file://" + effectiveBackgroundPath;
+    }
     readonly property bool currentFingerprintEnabled: lockscreenSettings.fingerprintEnabled !== false
     readonly property bool currentAttemptLimitEnabled: lockscreenSettings.attemptLimitEnabled === true
     readonly property int currentPasswordMaxAttempts: lockscreenSettings.passwordMaxAttempts !== undefined ? Number(lockscreenSettings.passwordMaxAttempts) : 5
@@ -59,6 +70,36 @@ GuideTab {
 
     function setPromptBackdropMode(mode) {
         lockCfg.set("promptBackdropMode", mode);
+    }
+
+    function introName(id) {
+        return I18n.t("guide.display.lockscreen.intro." + id + ".name");
+    }
+
+    function introDuration(id) {
+        return LockIntro.duration(id);
+    }
+
+    function isIntroInRotation(id) {
+        return intro.mode !== "custom" || intro.pool.indexOf(id) !== -1;
+    }
+
+    function setIntroMode(mode) {
+        if (intro.mode !== mode) lockCfg.set("introMode", mode);
+    }
+
+    function pickIntro(id) {
+        if (intro.mode !== "custom") return;
+        let pool = intro.pool.slice();
+        let idx = pool.indexOf(id);
+        if (idx === -1) {
+            pool.push(id);
+        } else if (pool.length > 1) {
+            pool.splice(idx, 1);
+        } else {
+            return;
+        }
+        lockCfg.set("introPool", LockIntro.ids.filter(x => pool.indexOf(x) !== -1));
     }
 
     function setCustomBackground(path) {

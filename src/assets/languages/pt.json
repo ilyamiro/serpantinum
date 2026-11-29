@@ -423,6 +423,21 @@
           "custom": "Personalizado",
           "follows_hint": "Segue o papel de parede",
           "none": "Nenhum plano de fundo selecionado"
+        },
+        "intro": {
+          "mode": {
+            "title": "Animação de bloqueio",
+            "random": "Aleatória",
+            "custom": "Seleção própria",
+            "desc_random": "Usar uma animação aleatória sempre que a tela for bloqueada",
+            "desc_custom": "Escolher aleatoriamente entre as animações selecionadas. Clique nas prévias para adicioná-las ou removê-las"
+          },
+          "wave": {
+            "name": "Onda"
+          },
+          "christmas": {
+            "name": "Nevasca de Natal"
+          }
         }
       }
     },

@@ -1431,6 +1431,21 @@
           "custom": "Własne",
           "follows_hint": "Podąża za tapetą",
           "none": "Nie wybrano tła"
+        },
+        "intro": {
+          "mode": {
+            "title": "Animacja blokady",
+            "random": "Losowe",
+            "custom": "Własny zestaw",
+            "desc_random": "Używaj losowej animacji przy każdej blokadzie ekranu",
+            "desc_custom": "Wybieraj losowo spośród zaznaczonych animacji. Klikaj podglądy, aby je dodać lub usunąć"
+          },
+          "wave": {
+            "name": "Fala"
+          },
+          "christmas": {
+            "name": "Świąteczna zamieć"
+          }
         }
       }
     },

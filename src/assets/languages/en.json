@@ -437,6 +437,21 @@
           "custom": "Custom",
           "follows_hint": "Follows wallpaper",
           "none": "No background selected"
+        },
+        "intro": {
+          "mode": {
+            "title": "Lock animation",
+            "random": "Random",
+            "custom": "Custom set",
+            "desc_random": "Use a random animation every time the screen locks",
+            "desc_custom": "Pick randomly from the selected animations. Click previews to add or remove them"
+          },
+          "wave": {
+            "name": "Wave"
+          },
+          "christmas": {
+            "name": "Christmas blizzard"
+          }
         }
       }
     },

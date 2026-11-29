@@ -423,6 +423,21 @@
           "custom": "Prilagođeno",
           "follows_hint": "Prati pozadinu",
           "none": "Nije odabrana pozadina"
+        },
+        "intro": {
+          "mode": {
+            "title": "Animacija zaključavanja",
+            "random": "Nasumično",
+            "custom": "Prilagođeni skup",
+            "desc_random": "Koristi nasumičnu animaciju pri svakom zaključavanju zaslona",
+            "desc_custom": "Biraj nasumično između odabranih animacija. Klikni na preglede da ih dodaš ili ukloniš"
+          },
+          "wave": {
+            "name": "Val"
+          },
+          "christmas": {
+            "name": "Božićna mećava"
+          }
         }
       }
     },

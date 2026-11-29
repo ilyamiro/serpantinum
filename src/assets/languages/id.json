@@ -423,6 +423,21 @@
           "custom": "Kustom",
           "follows_hint": "Mengikuti wallpaper",
           "none": "Tidak ada latar belakang dipilih"
+        },
+        "intro": {
+          "mode": {
+            "title": "Animasi kunci",
+            "random": "Acak",
+            "custom": "Pilihan sendiri",
+            "desc_random": "Gunakan animasi acak setiap kali layar dikunci",
+            "desc_custom": "Pilih secara acak dari animasi yang dipilih. Klik pratinjau untuk menambah atau menghapusnya"
+          },
+          "wave": {
+            "name": "Gelombang"
+          },
+          "christmas": {
+            "name": "Badai salju Natal"
+          }
         }
       }
     },

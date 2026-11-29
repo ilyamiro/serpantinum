@@ -423,6 +423,21 @@
           "custom": "Benutzerdefiniert",
           "follows_hint": "Folgt dem Hintergrundbild",
           "none": "Kein Hintergrund ausgewählt"
+        },
+        "intro": {
+          "mode": {
+            "title": "Sperranimation",
+            "random": "Zufällig",
+            "custom": "Eigene Auswahl",
+            "desc_random": "Bei jeder Bildschirmsperre eine zufällige Animation verwenden",
+            "desc_custom": "Zufällig aus den ausgewählten Animationen wählen. Klicke auf Vorschauen, um sie hinzuzufügen oder zu entfernen"
+          },
+          "wave": {
+            "name": "Welle"
+          },
+          "christmas": {
+            "name": "Weihnachtlicher Schneesturm"
+          }
         }
       }
     },

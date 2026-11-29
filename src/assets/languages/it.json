@@ -423,6 +423,21 @@
           "custom": "Personalizzato",
           "follows_hint": "Segue lo sfondo",
           "none": "Nessuno sfondo selezionato"
+        },
+        "intro": {
+          "mode": {
+            "title": "Animazione di blocco",
+            "random": "Casuale",
+            "custom": "Selezione personalizzata",
+            "desc_random": "Usa un'animazione casuale ogni volta che lo schermo si blocca",
+            "desc_custom": "Scegli a caso tra le animazioni selezionate. Fai clic sulle anteprime per aggiungerle o rimuoverle"
+          },
+          "wave": {
+            "name": "Onda"
+          },
+          "christmas": {
+            "name": "Bufera di Natale"
+          }
         }
       }
     },

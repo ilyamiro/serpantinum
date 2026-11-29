@@ -423,6 +423,21 @@
           "custom": "Personalizado",
           "follows_hint": "Sigue el fondo de pantalla",
           "none": "Ningún fondo seleccionado"
+        },
+        "intro": {
+          "mode": {
+            "title": "Animación de bloqueo",
+            "random": "Aleatoria",
+            "custom": "Selección propia",
+            "desc_random": "Usar una animación aleatoria cada vez que se bloquea la pantalla",
+            "desc_custom": "Elegir al azar entre las animaciones seleccionadas. Haz clic en las vistas previas para añadirlas o quitarlas"
+          },
+          "wave": {
+            "name": "Ola"
+          },
+          "christmas": {
+            "name": "Ventisca navideña"
+          }
         }
       }
     },

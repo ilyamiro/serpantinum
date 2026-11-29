@@ -423,6 +423,21 @@
           "custom": "Personnalisé",
           "follows_hint": "Suit le fond d'écran",
           "none": "Aucun arrière-plan sélectionné"
+        },
+        "intro": {
+          "mode": {
+            "title": "Animation de verrouillage",
+            "random": "Aléatoire",
+            "custom": "Sélection personnalisée",
+            "desc_random": "Utiliser une animation aléatoire à chaque verrouillage de l'écran",
+            "desc_custom": "Choisir au hasard parmi les animations sélectionnées. Cliquez sur les aperçus pour les ajouter ou les retirer"
+          },
+          "wave": {
+            "name": "Vague"
+          },
+          "christmas": {
+            "name": "Blizzard de Noël"
+          }
         }
       }
     },

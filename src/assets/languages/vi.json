@@ -423,6 +423,21 @@
           "custom": "Tùy chỉnh",
           "follows_hint": "Đang theo hình nền",
           "none": "Chưa chọn nền"
+        },
+        "intro": {
+          "mode": {
+            "title": "Hiệu ứng khóa màn hình",
+            "random": "Ngẫu nhiên",
+            "custom": "Tùy chọn",
+            "desc_random": "Dùng hiệu ứng ngẫu nhiên mỗi lần khóa màn hình",
+            "desc_custom": "Chọn ngẫu nhiên từ các hiệu ứng đã chọn. Nhấp vào bản xem trước để thêm hoặc bỏ"
+          },
+          "wave": {
+            "name": "Sóng"
+          },
+          "christmas": {
+            "name": "Bão tuyết Giáng sinh"
+          }
         }
       }
     },

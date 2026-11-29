@@ -423,6 +423,21 @@
           "custom": "自定义",
           "follows_hint": "跟随壁纸",
           "none": "未选择背景"
+        },
+        "intro": {
+          "mode": {
+            "title": "锁屏动画",
+            "random": "随机",
+            "custom": "自定义",
+            "desc_random": "每次锁屏时使用随机动画",
+            "desc_custom": "从选中的动画中随机挑选。点击预览以添加或移除"
+          },
+          "wave": {
+            "name": "波浪"
+          },
+          "christmas": {
+            "name": "圣诞暴风雪"
+          }
         }
       }
     },

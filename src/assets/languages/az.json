@@ -423,6 +423,21 @@
           "custom": "Fərdi",
           "follows_hint": "Divar kağızını izləyir",
           "none": "Fon seçilməyib"
+        },
+        "intro": {
+          "mode": {
+            "title": "Kilid animasiyası",
+            "random": "Təsadüfi",
+            "custom": "Xüsusi seçim",
+            "desc_random": "Ekran hər dəfə kilidlənəndə təsadüfi animasiya istifadə et",
+            "desc_custom": "Seçilmiş animasiyalardan təsadüfi seç. Əlavə etmək və ya silmək üçün önizləmələrə klikləyin"
+          },
+          "wave": {
+            "name": "Dalğa"
+          },
+          "christmas": {
+            "name": "Milad çovğunu"
+          }
         }
       }
     },

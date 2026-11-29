@@ -174,7 +174,7 @@ Item {
         anchors.fill: parent
         z: 10
 
-        visible: screenRoot.isPlayingIntro
+        visible: screenRoot.isPlayingIntro && screenRoot.introAnimation === "wave"
 
         property vector2d itemSize: Qt.vector2d(width, height)
         property real reveal: screenRoot.panelReveal
@@ -191,5 +191,30 @@ Item {
         }
 
         fragmentShader: "file://" + Caching.serpantinumDir + "/assets/shaders/effects/curtain_wipe.frag.qsb"
+    }
+
+    ShaderEffect {
+        id: blizzardCanvas
+        anchors.fill: parent
+        z: 10
+
+        visible: screenRoot.isPlayingIntro && screenRoot.introAnimation === "christmas"
+
+        property vector2d itemSize: Qt.vector2d(width, height)
+        property real reveal: screenRoot.panelReveal
+        property real time: screenRoot.panelReveal * screenRoot.introDuration / 1000
+        property color snowColor: Festive.snow
+        property color shadeColor: Festive.snowShade
+        property color frostColor: Qt.lighter(Festive.blue, 1.35)
+        property color red: Festive.red
+        property color green: Festive.green
+        property color gold: Festive.gold
+        property var source: ShaderEffectSource {
+            sourceItem: freezeBackdropLayer
+            hideSource: false
+            live: true
+        }
+
+        fragmentShader: "file://" + Caching.serpantinumDir + "/assets/shaders/effects/lock_blizzard.frag.qsb"
     }
 }

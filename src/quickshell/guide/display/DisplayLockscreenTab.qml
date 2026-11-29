@@ -90,6 +90,63 @@ DisplayLockscreenState {
                 }
             }
 
+            SettingsRow {
+                id: introRow
+                rootObj: displayLockscreenRoot.rootObj
+                settingId: "lockscreen_intro"
+                icon: "󰒝"
+                title: I18n.t("guide.display.lockscreen.intro.mode.title", "Lock animation")
+                description: I18n.t("guide.display.lockscreen.intro.mode.desc_" + displayLockscreenRoot.intro.mode)
+                searchKeywords: "lockscreen lock screen animation intro transition effect random custom wave christmas snow blizzard"
+
+                Switch {
+                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                    implicitWidth: rootObj.s(200)
+                    implicitHeight: rootObj.s(32)
+                    cornerRadius: ThemeBackend.borderRadius
+                    fontPixelSize: rootObj.s(11)
+                    options: displayLockscreenRoot.introModes.map(m => I18n.t("guide.display.lockscreen.intro.mode." + m))
+                    currentIndex: Math.max(0, displayLockscreenRoot.introModes.indexOf(displayLockscreenRoot.intro.mode))
+                    accentColor: ThemeBackend.mauve
+                    baseColor: ThemeBackend.surface1
+                    textColor: ThemeBackend.text
+                    activeTextColor: ThemeBackend.crust
+                    onValueChanged: function(index, value) {
+                        displayLockscreenRoot.setIntroMode(displayLockscreenRoot.introModes[index]);
+                    }
+                }
+
+                bottomContent: GridLayout {
+                    id: introGrid
+                    Layout.fillWidth: true
+                    columns: Math.max(1, Math.min(3, Math.floor(width / introRow.rootObj.s(160))))
+                    columnSpacing: introRow.rootObj.s(10)
+                    rowSpacing: introRow.rootObj.s(10)
+
+                    Repeater {
+                        model: displayLockscreenRoot.introIds
+
+                        delegate: LockIntroTile {
+                            required property string modelData
+                            tab: displayLockscreenRoot
+                            introId: modelData
+                            selected: displayLockscreenRoot.intro.mode !== "random" && displayLockscreenRoot.isIntroInRotation(modelData)
+                            interactive: displayLockscreenRoot.intro.mode !== "random"
+                            onPicked: displayLockscreenRoot.pickIntro(modelData)
+                        }
+                    }
+
+                    Repeater {
+                        model: (introGrid.columns - displayLockscreenRoot.introIds.length % introGrid.columns) % introGrid.columns
+
+                        delegate: Item {
+                            Layout.fillWidth: true
+                            Layout.preferredWidth: 1
+                        }
+                    }
+                }
+            }
+
             SettingsGroup {
                 rootObj: displayLockscreenRoot.rootObj
                 settingId: "lockscreen_attempt_limits"

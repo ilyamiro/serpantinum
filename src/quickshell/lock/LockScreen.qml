@@ -4,6 +4,7 @@ import Quickshell.Io
 import Quickshell.Services.Mpris
 import "../"
 import "../reusables"
+import "LockIntro.js" as LockIntro
 
 FocusScope {
     id: lockScreenRoot
@@ -220,6 +221,8 @@ FocusScope {
     property bool powerMenuOpen: false
     property bool inputActive: lockUI.inputActive
     property bool isPlayingIntro: !root.staticLock
+    readonly property string introAnimation: root.introAnimation
+    readonly property int introDuration: LockIntro.duration(introAnimation)
 
     property real centerReveal: 0.0
     property real wingsReveal: 0.0
@@ -556,12 +559,12 @@ FocusScope {
                 property: "panelReveal"
                 from: 0.0
                 to: 1.0
-                duration: 600
+                duration: lockScreenRoot.introDuration
                 easing.type: Easing.Linear
             }
 
             SequentialAnimation {
-                PauseAnimation { duration: 460 }
+                PauseAnimation { duration: lockScreenRoot.introDuration - 140 }
                 NumberAnimation {
                     target: lockScreenRoot
                     property: "contentReveal"
