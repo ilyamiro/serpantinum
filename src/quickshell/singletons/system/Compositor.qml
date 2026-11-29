@@ -121,6 +121,19 @@ Item {
         } catch (e) {}
 
         try {
+            if (root.name === "niri") {
+                let wsMap = NiriState.workspacesMap || {};
+                for (let id in wsMap) {
+                    let ws = wsMap[id];
+                    if (ws && ws.is_focused && ws.output) {
+                        let s = screenByName(ws.output);
+                        if (s) return s;
+                    }
+                }
+            }
+        } catch (e) {}
+
+        try {
             if (typeof ToplevelManager !== "undefined" && ToplevelManager.activeToplevel && ToplevelManager.activeToplevel.screens && ToplevelManager.activeToplevel.screens.length > 0) {
                 let s = ToplevelManager.activeToplevel.screens[0];
                 if (s) return s;
