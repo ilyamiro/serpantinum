@@ -437,6 +437,15 @@
           },
           "christmas": {
             "name": "Nevasca de Natal"
+          },
+          "shatter": {
+            "name": "Estilhaçar"
+          },
+          "curl": {
+            "name": "Dobrar página"
+          },
+          "burn": {
+            "name": "Queima de brasa"
           }
         }
       }

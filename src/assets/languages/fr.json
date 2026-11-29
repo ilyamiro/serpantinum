@@ -437,6 +437,15 @@
           },
           "christmas": {
             "name": "Blizzard de Noël"
+          },
+          "shatter": {
+            "name": "Fracas"
+          },
+          "curl": {
+            "name": "Page courbée"
+          },
+          "burn": {
+            "name": "Brûlure de braise"
           }
         }
       }

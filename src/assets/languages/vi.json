@@ -437,6 +437,15 @@
           },
           "christmas": {
             "name": "Bão tuyết Giáng sinh"
+          },
+          "shatter": {
+            "name": "Vỡ vụn"
+          },
+          "curl": {
+            "name": "Cuộn trang"
+          },
+          "burn": {
+            "name": "Cháy tàn lửa"
           }
         }
       }

@@ -1,8 +1,9 @@
 .pragma library
 
-var ids = ["wave", "christmas"];
+var ids = ["wave", "christmas", "shatter", "curl", "burn"];
 var modes = ["random", "custom"];
-var durations = { "wave": 600, "christmas": 1800 };
+var durations = { "wave": 600, "christmas": 1800, "shatter": 1200, "curl": 1050, "burn": 1450 };
+var restProgresses = { "wave": 0.45, "christmas": 0.68, "shatter": 0.44, "curl": 0.46, "burn": 0.48 };
 
 function settings(lockscreen) {
     let s = (lockscreen && typeof lockscreen === "object") ? lockscreen : {};
@@ -20,4 +21,8 @@ function pick(lockscreen) {
 
 function duration(id) {
     return durations[id] || durations.wave;
+}
+
+function restProgress(id) {
+    return restProgresses[id] !== undefined ? restProgresses[id] : 0.45;
 }

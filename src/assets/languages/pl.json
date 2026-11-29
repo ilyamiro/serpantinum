@@ -1445,6 +1445,15 @@
           },
           "christmas": {
             "name": "Świąteczna zamieć"
+          },
+          "shatter": {
+            "name": "Rozbicie"
+          },
+          "curl": {
+            "name": "Zagięcie strony"
+          },
+          "burn": {
+            "name": "Żarzące spalanie"
           }
         }
       }

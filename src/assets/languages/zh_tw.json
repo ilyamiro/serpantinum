@@ -437,6 +437,15 @@
           },
           "christmas": {
             "name": "聖誕暴風雪"
+          },
+          "shatter": {
+            "name": "碎裂"
+          },
+          "curl": {
+            "name": "翻頁捲曲"
+          },
+          "burn": {
+            "name": "餘燼燃燒"
           }
         }
       }

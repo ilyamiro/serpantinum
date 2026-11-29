@@ -3,6 +3,7 @@ import QtQuick.Layouts
 import QtQuick.Effects
 import "../../"
 import "../../reusables"
+import "../../lock/LockIntro.js" as LockIntro
 
 Rectangle {
     id: tile
@@ -16,7 +17,7 @@ Rectangle {
     readonly property var rootObj: tab.rootObj
     readonly property bool hovered: hover.hovered
     readonly property int duration: tab.introDuration(introId)
-    readonly property real restProgress: introId === "christmas" ? 0.68 : 0.45
+    readonly property real restProgress: LockIntro.restProgress(introId)
     property real popScale: 1.0
     property real flashOpacity: 0.0
     property real progress: restProgress
@@ -155,6 +156,8 @@ Rectangle {
                     id: desktopMock
                     anchors.fill: parent
                     color: ThemeBackend.base
+                    visible: false
+                    layer.enabled: true
 
                     Rectangle {
                         x: parent.width * 0.06
@@ -209,11 +212,7 @@ Rectangle {
                     property color color2: ThemeBackend.sapphire
                     property color color3: ThemeBackend.blue
                     property color color4: ThemeBackend.mauve
-                    property var source: ShaderEffectSource {
-                        sourceItem: desktopMock
-                        hideSource: true
-                        live: true
-                    }
+                    property var source: desktopMock
 
                     fragmentShader: "file://" + Caching.serpantinumDir + "/assets/shaders/effects/curtain_wipe.frag.qsb"
                 }
@@ -231,13 +230,56 @@ Rectangle {
                     property color red: Festive.red
                     property color green: Festive.green
                     property color gold: Festive.gold
-                    property var source: ShaderEffectSource {
-                        sourceItem: desktopMock
-                        hideSource: true
-                        live: true
-                    }
+                    property var source: desktopMock
 
                     fragmentShader: "file://" + Caching.serpantinumDir + "/assets/shaders/effects/lock_blizzard.frag.qsb"
+                }
+
+                ShaderEffect {
+                    anchors.fill: parent
+                    visible: tile.introId === "shatter"
+
+                    property vector2d itemSize: Qt.vector2d(width, height)
+                    property real reveal: tile.progress
+                    property real seed: 0.41
+                    property color rimColor: ThemeBackend.text
+                    property color crackColor: ThemeBackend.sapphire
+                    property color shadowColor: ThemeBackend.crust
+                    property var source: desktopMock
+
+                    fragmentShader: "file://" + Caching.serpantinumDir + "/assets/shaders/effects/lock_shatter.frag.qsb"
+                }
+
+                ShaderEffect {
+                    anchors.fill: parent
+                    visible: tile.introId === "curl"
+
+                    property vector2d itemSize: Qt.vector2d(width, height)
+                    property real reveal: tile.progress
+                    property real seed: 0.12
+                    property color backColor: ThemeBackend.surface0
+                    property color shadowColor: ThemeBackend.crust
+                    property color highlightColor: ThemeBackend.text
+                    property var source: desktopMock
+
+                    fragmentShader: "file://" + Caching.serpantinumDir + "/assets/shaders/effects/lock_curl.frag.qsb"
+                }
+
+                ShaderEffect {
+                    anchors.fill: parent
+                    visible: tile.introId === "burn"
+
+                    property vector2d itemSize: Qt.vector2d(width, height)
+                    property real reveal: tile.progress
+                    property real time: tile.progress * tile.duration / 1000
+                    property real seed: 0.53
+                    property color peachColor: ThemeBackend.peach
+                    property color redColor: ThemeBackend.red
+                    property color yellowColor: ThemeBackend.yellow
+                    property color crustColor: ThemeBackend.crust
+                    property var source: desktopMock
+
+                    fragmentShader: "file://" + Caching.serpantinumDir + "/assets/shaders/effects/lock_burn.frag.qsb"
                 }
             }
         }

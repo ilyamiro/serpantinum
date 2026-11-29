@@ -22,6 +22,7 @@ FocusScope {
     property alias idleTimer: idleTimer
     property alias introStartDelayTimer: introStartDelayTimer
     property alias introSequence: introSequence
+    property alias introLayer: introLayer
 
     anchors.fill: parent
     focus: true
@@ -553,27 +554,14 @@ FocusScope {
     SequentialAnimation {
         id: introSequence
 
-        ParallelAnimation {
-            NumberAnimation {
-                target: lockScreenRoot
-                property: "panelReveal"
-                from: 0.0
-                to: 1.0
-                duration: lockScreenRoot.introDuration
-                easing.type: Easing.Linear
-            }
-
-            SequentialAnimation {
-                PauseAnimation { duration: lockScreenRoot.introDuration - 140 }
-                NumberAnimation {
-                    target: lockScreenRoot
-                    property: "contentReveal"
-                    from: 0.0
-                    to: 1.0
-                    duration: 140
-                    easing.type: Easing.OutCubic
-                }
-            }
+        PropertyAction { target: lockScreenRoot; property: "contentReveal"; value: 1.0 }
+        NumberAnimation {
+            target: lockScreenRoot
+            property: "panelReveal"
+            from: 0.0
+            to: 1.0
+            duration: lockScreenRoot.introDuration
+            easing.type: Easing.Linear
         }
 
         PropertyAction { target: lockScreenRoot; property: "isPlayingIntro"; value: false }
@@ -626,5 +614,11 @@ FocusScope {
                 screenRoot: lockScreenRoot
             }
     }
+    }
+
+    Item {
+        id: introLayer
+        anchors.fill: parent
+        z: 30
     }
 }

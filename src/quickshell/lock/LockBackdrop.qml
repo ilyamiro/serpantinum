@@ -169,52 +169,130 @@ Item {
         }
     }
 
-    ShaderEffect {
-        id: wipeCanvas
+    Item {
+        id: introCanvases
+        parent: screenRoot.introLayer
         anchors.fill: parent
-        z: 10
+        visible: screenRoot.isPlayingIntro
 
-        visible: screenRoot.isPlayingIntro && screenRoot.introAnimation === "wave"
+        ShaderEffect {
+            id: wipeCanvas
+            anchors.fill: parent
+            z: 10
 
-        property vector2d itemSize: Qt.vector2d(width, height)
-        property real reveal: screenRoot.panelReveal
-        property real s28: screenRoot.s(28)
-        property color color0: ThemeBackend.crust
-        property color color1: ThemeBackend.surface1
-        property color color2: ThemeBackend.sapphire
-        property color color3: ThemeBackend.blue
-        property color color4: ThemeBackend.mauve
-        property var source: ShaderEffectSource {
-            sourceItem: freezeBackdropLayer
-            hideSource: false
-            live: true
+            visible: screenRoot.isPlayingIntro && screenRoot.introAnimation === "wave"
+
+            property vector2d itemSize: Qt.vector2d(width, height)
+            property real reveal: screenRoot.panelReveal
+            property real s28: screenRoot.s(28)
+            property color color0: ThemeBackend.crust
+            property color color1: ThemeBackend.surface1
+            property color color2: ThemeBackend.sapphire
+            property color color3: ThemeBackend.blue
+            property color color4: ThemeBackend.mauve
+            property var source: ShaderEffectSource {
+                sourceItem: freezeBackdropLayer
+                hideSource: false
+                live: true
+            }
+
+            fragmentShader: "file://" + Caching.serpantinumDir + "/assets/shaders/effects/curtain_wipe.frag.qsb"
         }
 
-        fragmentShader: "file://" + Caching.serpantinumDir + "/assets/shaders/effects/curtain_wipe.frag.qsb"
-    }
+        ShaderEffect {
+            id: blizzardCanvas
+            anchors.fill: parent
+            z: 10
 
-    ShaderEffect {
-        id: blizzardCanvas
-        anchors.fill: parent
-        z: 10
+            visible: screenRoot.isPlayingIntro && screenRoot.introAnimation === "christmas"
 
-        visible: screenRoot.isPlayingIntro && screenRoot.introAnimation === "christmas"
+            property vector2d itemSize: Qt.vector2d(width, height)
+            property real reveal: screenRoot.panelReveal
+            property real time: screenRoot.panelReveal * screenRoot.introDuration / 1000
+            property color snowColor: Festive.snow
+            property color shadeColor: Festive.snowShade
+            property color frostColor: Qt.lighter(Festive.blue, 1.35)
+            property color red: Festive.red
+            property color green: Festive.green
+            property color gold: Festive.gold
+            property var source: ShaderEffectSource {
+                sourceItem: freezeBackdropLayer
+                hideSource: false
+                live: true
+            }
 
-        property vector2d itemSize: Qt.vector2d(width, height)
-        property real reveal: screenRoot.panelReveal
-        property real time: screenRoot.panelReveal * screenRoot.introDuration / 1000
-        property color snowColor: Festive.snow
-        property color shadeColor: Festive.snowShade
-        property color frostColor: Qt.lighter(Festive.blue, 1.35)
-        property color red: Festive.red
-        property color green: Festive.green
-        property color gold: Festive.gold
-        property var source: ShaderEffectSource {
-            sourceItem: freezeBackdropLayer
-            hideSource: false
-            live: true
+            fragmentShader: "file://" + Caching.serpantinumDir + "/assets/shaders/effects/lock_blizzard.frag.qsb"
         }
 
-        fragmentShader: "file://" + Caching.serpantinumDir + "/assets/shaders/effects/lock_blizzard.frag.qsb"
+        ShaderEffect {
+            id: shatterCanvas
+            anchors.fill: parent
+            z: 10
+
+            visible: screenRoot.isPlayingIntro && screenRoot.introAnimation === "shatter"
+            onVisibleChanged: if (visible) seed = Math.random()
+
+            property vector2d itemSize: Qt.vector2d(width, height)
+            property real reveal: screenRoot.panelReveal
+            property real seed: Math.random()
+            property color rimColor: ThemeBackend.text
+            property color crackColor: ThemeBackend.sapphire
+            property color shadowColor: ThemeBackend.crust
+            property var source: ShaderEffectSource {
+                sourceItem: freezeBackdropLayer
+                hideSource: false
+                live: true
+            }
+
+            fragmentShader: "file://" + Caching.serpantinumDir + "/assets/shaders/effects/lock_shatter.frag.qsb"
+        }
+
+        ShaderEffect {
+            id: curlCanvas
+            anchors.fill: parent
+            z: 10
+
+            visible: screenRoot.isPlayingIntro && screenRoot.introAnimation === "curl"
+            onVisibleChanged: if (visible) seed = Math.random()
+
+            property vector2d itemSize: Qt.vector2d(width, height)
+            property real reveal: screenRoot.panelReveal
+            property real seed: Math.random()
+            property color backColor: ThemeBackend.surface0
+            property color shadowColor: ThemeBackend.crust
+            property color highlightColor: ThemeBackend.text
+            property var source: ShaderEffectSource {
+                sourceItem: freezeBackdropLayer
+                hideSource: false
+                live: true
+            }
+
+            fragmentShader: "file://" + Caching.serpantinumDir + "/assets/shaders/effects/lock_curl.frag.qsb"
+        }
+
+        ShaderEffect {
+            id: burnCanvas
+            anchors.fill: parent
+            z: 10
+
+            visible: screenRoot.isPlayingIntro && screenRoot.introAnimation === "burn"
+            onVisibleChanged: if (visible) seed = Math.random()
+
+            property vector2d itemSize: Qt.vector2d(width, height)
+            property real reveal: screenRoot.panelReveal
+            property real time: screenRoot.panelReveal * screenRoot.introDuration / 1000
+            property real seed: Math.random()
+            property color peachColor: ThemeBackend.peach
+            property color redColor: ThemeBackend.red
+            property color yellowColor: ThemeBackend.yellow
+            property color crustColor: ThemeBackend.crust
+            property var source: ShaderEffectSource {
+                sourceItem: freezeBackdropLayer
+                hideSource: false
+                live: true
+            }
+
+            fragmentShader: "file://" + Caching.serpantinumDir + "/assets/shaders/effects/lock_burn.frag.qsb"
+        }
     }
 }

@@ -437,6 +437,15 @@
           },
           "christmas": {
             "name": "Bufera di Natale"
+          },
+          "shatter": {
+            "name": "Frantumazione"
+          },
+          "curl": {
+            "name": "Pagina piegata"
+          },
+          "burn": {
+            "name": "Brace ardente"
           }
         }
       }

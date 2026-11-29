@@ -437,6 +437,15 @@
           },
           "christmas": {
             "name": "Ventisca navideña"
+          },
+          "shatter": {
+            "name": "Fragmentación"
+          },
+          "curl": {
+            "name": "Pliegue de página"
+          },
+          "burn": {
+            "name": "Quemado en brasas"
           }
         }
       }

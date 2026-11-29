@@ -437,6 +437,15 @@
           },
           "christmas": {
             "name": "Badai salju Natal"
+          },
+          "shatter": {
+            "name": "Pecah berkeping"
+          },
+          "curl": {
+            "name": "Lipatan halaman"
+          },
+          "burn": {
+            "name": "Terbakar bara"
           }
         }
       }

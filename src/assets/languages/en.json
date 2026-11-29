@@ -451,6 +451,15 @@
           },
           "christmas": {
             "name": "Christmas blizzard"
+          },
+          "shatter": {
+            "name": "Shatter"
+          },
+          "curl": {
+            "name": "Page curl"
+          },
+          "burn": {
+            "name": "Ember burn"
           }
         }
       }
