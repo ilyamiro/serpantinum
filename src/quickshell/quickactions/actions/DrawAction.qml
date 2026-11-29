@@ -598,6 +598,11 @@ Item {
                     anchors.fill: parent
                     enabled: false
 
+                    FestiveTimeline {
+                        id: cornerStarTimeline
+                        running: root.christmasRunning
+                    }
+
                     Repeater {
                         model: [
                             { fx: 0.06, fy: 0.12, sz: 7.5, period: 1500 },
@@ -612,14 +617,7 @@ Item {
                             y: parent.height * modelData.fy - height / 2
                             width: modelData.sz * root.s(1)
                             height: width
-                            property real tw: 0.3
-                            SequentialAnimation on tw {
-                                running: root.christmasRunning && cornerStar.visible
-                                loops: Animation.Infinite
-                                NumberAnimation { to: 1.0; duration: cornerStar.modelData.period; easing.type: Easing.InOutSine }
-                                NumberAnimation { to: 0.3; duration: cornerStar.modelData.period; easing.type: Easing.InOutSine }
-                                PauseAnimation { duration: cornerStar.modelData.period }
-                            }
+                            readonly property real tw: 0.3 + 0.7 * (Festive.sparkleTwinkle(cornerStarTimeline.elapsed * 1000, modelData.period) - 0.25) / 0.75
                             opacity: 0.45 * tw
                             scale: 0.65 + 0.35 * tw
                             rotation: 45 * tw

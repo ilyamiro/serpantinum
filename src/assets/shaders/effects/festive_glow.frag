@@ -12,13 +12,25 @@ layout(std140, binding = 0) uniform buf {
     float peakAlpha;
     float midAlpha;
     float midStop;
+    float pulseOn;
+    float pulseTime;
+    float pulsePeriod;
+    float pulseLow;
+    float pulseMin;
+    float pulseMax;
 };
+
+const float PI = 3.141592653589793;
 
 void main() {
     float d = length(qt_TexCoord0 * 2.0 - 1.0);
     float a = d < midStop
         ? mix(peakAlpha, midAlpha, d / midStop)
         : mix(midAlpha, 0.0, clamp((d - midStop) / (1.0 - midStop), 0.0, 1.0));
+    if (pulseOn > 0.5) {
+        float pulse = mix(pulseLow, 1.0, 0.5 + 0.5 * cos(PI * pulseTime / pulsePeriod));
+        a *= pulseMin + (pulseMax - pulseMin) * pulse;
+    }
     a *= tint.a * qt_Opacity;
     fragColor = vec4(tint.rgb * a, a);
 }

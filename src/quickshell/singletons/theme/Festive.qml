@@ -17,6 +17,15 @@ Singleton {
         return Qt.hsva((h + d * 0.85 + 1) % 1, sat, val, 1.0);
     }
 
+    function sparkleTwinkle(ms, period) {
+        let p = Math.max(1, period);
+        let c = ms % (p * 3);
+        let ease = x => 0.5 - 0.5 * Math.cos(Math.PI * x);
+        if (c < p) return 0.25 + 0.75 * ease(c / p);
+        if (c < p * 2) return 1.0 - 0.75 * ease((c - p) / p);
+        return 0.25;
+    }
+
     function rng(seed) {
         let st = seed % 2147483647;
         if (st <= 0) st += 2147483646;

@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import "../../../"
+import "../../../reusables"
 
 Item {
     id: overRoot
@@ -169,14 +170,12 @@ Item {
         height: width
         x: overRoot.mirrored ? -width * 0.34 : overRoot.width - width * 0.66
         y: -height * 0.42
-        property real shimmer: 1.0
-        scale: 0.92 + 0.1 * shimmer
-        SequentialAnimation on shimmer {
+        FestiveTimeline {
+            id: shimmerTimeline
             running: overRoot.running && starCanvas.visible && overRoot.visible
-            loops: Animation.Infinite
-            NumberAnimation { to: 0.5; duration: 1400; easing.type: Easing.InOutSine }
-            NumberAnimation { to: 1.0; duration: 1400; easing.type: Easing.InOutSine }
         }
+        readonly property real shimmer: 0.75 + 0.25 * Math.cos(Math.PI * shimmerTimeline.elapsed / 1.4)
+        scale: 0.92 + 0.1 * shimmer
         property color fill: Festive.gold
         onFillChanged: requestPaint()
         onWidthChanged: requestPaint()

@@ -1,5 +1,6 @@
 import QtQuick
 import "../../../"
+import "../../../reusables"
 
 Item {
     id: bulb
@@ -7,15 +8,13 @@ Item {
     property color bulbColor: "red"
     property int period: 1200
     property bool running: false
-    property real glow: 1.0
+    readonly property real glow: 0.625 + 0.375 * Math.cos(Math.PI * glowTimeline.elapsed * 1000 / Math.max(1, bulb.period))
     width: 5 * u
     height: 8 * u
 
-    SequentialAnimation on glow {
+    FestiveTimeline {
+        id: glowTimeline
         running: bulb.running
-        loops: Animation.Infinite
-        NumberAnimation { to: 0.25; duration: bulb.period; easing.type: Easing.InOutSine }
-        NumberAnimation { to: 1.0; duration: bulb.period; easing.type: Easing.InOutSine }
     }
 
     Rectangle {

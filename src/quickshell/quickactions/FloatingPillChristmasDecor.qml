@@ -55,38 +55,25 @@ Item {
         x: (decor.width - width) / 2
         y: Math.min(decor.height - height - 2.2 * decor.u, 2.2 * decor.u)
         visible: decor.height >= 26 * decor.u
-        property real tw: 0.65
-        opacity: 0.45 + 0.55 * tw
-        scale: 0.78 + 0.24 * tw
-        rotation: 20 * tw
 
-        SequentialAnimation on tw {
+        FestiveTimeline {
+            id: starTimeline
             running: decor.running && decor.visible && starDot.visible
-            loops: Animation.Infinite
-            NumberAnimation { to: 1.0; duration: 1200; easing.type: Easing.InOutSine }
-            NumberAnimation { to: 0.35; duration: 1200; easing.type: Easing.InOutSine }
         }
 
-        Rectangle {
+        ShaderEffect {
             anchors.centerIn: parent
-            width: parent.width
-            height: Math.max(1, 1.1 * decor.u)
-            radius: height / 2
-            color: Festive.gold
-        }
-        Rectangle {
-            anchors.centerIn: parent
-            width: Math.max(1, 1.1 * decor.u)
-            height: parent.height
-            radius: width / 2
-            color: Festive.gold
-        }
-        Rectangle {
-            anchors.centerIn: parent
-            width: parent.width * 0.36
-            height: width
-            radius: width / 2
-            color: Festive.cream
+            width: parent.width * 2
+            height: parent.height * 2
+
+            property vector2d itemSize: Qt.vector2d(width, height)
+            property real time: starTimeline.elapsed
+            property real starSize: starDot.width
+            property real barWidth: Math.max(1, 1.1 * decor.u)
+            property color rayColor: Festive.gold
+            property color coreColor: Festive.cream
+
+            fragmentShader: "file://" + Caching.serpantinumDir + "/assets/shaders/effects/festive_star.frag.qsb"
         }
     }
 }

@@ -87,6 +87,11 @@ Item {
         }
     }
 
+    FestiveTimeline {
+        id: sparkleTimeline
+        running: decor.running && decor.visible
+    }
+
     Repeater {
         model: decor.sparkles
         delegate: Item {
@@ -96,14 +101,7 @@ Item {
             y: decor.height * modelData.fy - height / 2
             width: modelData.size * decor.u
             height: width
-            property real tw: 0.25
-            SequentialAnimation on tw {
-                running: decor.running && decor.visible
-                loops: Animation.Infinite
-                NumberAnimation { to: 1.0; duration: sp.modelData.period; easing.type: Easing.InOutSine }
-                NumberAnimation { to: 0.25; duration: sp.modelData.period; easing.type: Easing.InOutSine }
-                PauseAnimation { duration: sp.modelData.period }
-            }
+            readonly property real tw: Festive.sparkleTwinkle(sparkleTimeline.elapsed * 1000, modelData.period)
             opacity: 0.42 * tw
             scale: 0.6 + 0.4 * tw
             rotation: 45 * tw
