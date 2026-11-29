@@ -842,10 +842,12 @@
           "desc": "Pilih tampilan visual baki sistem",
           "name": {
             "default": "Bawaan",
-            "christmas": "Natal"
+            "christmas": "Natal",
+            "magnify": "Perbesar"
           },
           "default": "Ikon baki polos",
-          "christmas": "Setiap aplikasi mendapat dekorasi meriahnya sendiri"
+          "christmas": "Setiap aplikasi mendapat dekorasi meriahnya sendiri",
+          "magnify": "Ikon membesar di bawah kursor seperti dock"
         }
       }
     },

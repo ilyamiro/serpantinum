@@ -842,10 +842,12 @@
           "desc": "Wähle das Aussehen des Systemtrays",
           "name": {
             "default": "Standard",
-            "christmas": "Weihnachten"
+            "christmas": "Weihnachten",
+            "magnify": "Vergrößern"
           },
           "default": "Schlichte Tray-Symbole",
-          "christmas": "Jede App bekommt ihre eigene festliche Dekoration"
+          "christmas": "Jede App bekommt ihre eigene festliche Dekoration",
+          "magnify": "Symbole wachsen unter dem Mauszeiger wie in einem Dock"
         }
       }
     },

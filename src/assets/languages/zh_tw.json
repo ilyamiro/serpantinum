@@ -842,10 +842,12 @@
           "desc": "選擇系統匣的外觀",
           "name": {
             "default": "預設",
-            "christmas": "聖誕"
+            "christmas": "聖誕",
+            "magnify": "放大"
           },
           "default": "一般系統匣圖示",
-          "christmas": "每個應用程式都有專屬的節日裝飾"
+          "christmas": "每個應用程式都有專屬的節日裝飾",
+          "magnify": "圖示在游標下像 Dock 一樣放大"
         }
       }
     },

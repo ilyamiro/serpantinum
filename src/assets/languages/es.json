@@ -842,10 +842,12 @@
           "desc": "Elige la apariencia de la bandeja del sistema",
           "name": {
             "default": "Predeterminado",
-            "christmas": "Navidad"
+            "christmas": "Navidad",
+            "magnify": "Ampliar"
           },
           "default": "Iconos de bandeja simples",
-          "christmas": "Cada aplicación recibe su propia decoración festiva"
+          "christmas": "Cada aplicación recibe su propia decoración festiva",
+          "magnify": "Los iconos se agrandan bajo el cursor como en un dock"
         }
       }
     },

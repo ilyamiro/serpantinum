@@ -202,6 +202,13 @@ QtObject {
                     desc: typeof I18n !== "undefined" ? I18n.t("guide.bar.tray.style.christmas", "Each app gets its own festive decoration") : "Each app gets its own festive decoration",
                     icon: "󰜝",
                     face: "faces/tray/TrayFace.qml"
+                },
+                "magnify": {
+                    id: "magnify",
+                    name: typeof I18n !== "undefined" ? I18n.t("guide.bar.tray.style.name.magnify", "Magnify") : "Magnify",
+                    desc: typeof I18n !== "undefined" ? I18n.t("guide.bar.tray.style.magnify", "Icons swell under the cursor like a dock") : "Icons swell under the cursor like a dock",
+                    icon: "󰍉",
+                    face: "faces/tray/TrayFace.qml"
                 }
             }
         },

@@ -842,10 +842,12 @@
           "desc": "Sistem tepsisinin görünümünü seçin",
           "name": {
             "default": "Varsayılan",
-            "christmas": "Noel"
+            "christmas": "Noel",
+            "magnify": "Büyütme"
           },
           "default": "Sade tepsi simgeleri",
-          "christmas": "Her uygulama kendine özel bir bayram süsü alır"
+          "christmas": "Her uygulama kendine özel bir bayram süsü alır",
+          "magnify": "Simgeler imlecin altında dock gibi büyür"
         }
       }
     },

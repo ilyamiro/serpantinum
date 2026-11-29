@@ -842,10 +842,12 @@
           "desc": "Choisissez l'apparence de la zone de notification",
           "name": {
             "default": "Par défaut",
-            "christmas": "Noël"
+            "christmas": "Noël",
+            "magnify": "Loupe"
           },
           "default": "Icônes de zone de notification simples",
-          "christmas": "Chaque application reçoit sa propre décoration festive"
+          "christmas": "Chaque application reçoit sa propre décoration festive",
+          "magnify": "Les icônes grossissent sous le curseur comme dans un dock"
         }
       }
     },

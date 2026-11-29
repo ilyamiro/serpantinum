@@ -856,10 +856,12 @@
           "desc": "Choose the visual appearance of the system tray",
           "name": {
             "default": "Default",
-            "christmas": "Christmas"
+            "christmas": "Christmas",
+            "magnify": "Magnify"
           },
           "default": "Plain tray icons",
-          "christmas": "Each app gets its own festive decoration"
+          "christmas": "Each app gets its own festive decoration",
+          "magnify": "Icons swell under the cursor like a dock"
         }
       }
     },

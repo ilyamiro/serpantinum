@@ -842,10 +842,12 @@
           "desc": "选择系统托盘的外观",
           "name": {
             "default": "默认",
-            "christmas": "圣诞"
+            "christmas": "圣诞",
+            "magnify": "放大"
           },
           "default": "普通托盘图标",
-          "christmas": "每个应用都有专属的节日装饰"
+          "christmas": "每个应用都有专属的节日装饰",
+          "magnify": "图标在光标下像程序坞一样放大"
         }
       }
     },

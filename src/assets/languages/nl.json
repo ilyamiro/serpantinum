@@ -842,10 +842,12 @@
           "desc": "Kies het uiterlijk van het systeemvak",
           "name": {
             "default": "Standaard",
-            "christmas": "Kerst"
+            "christmas": "Kerst",
+            "magnify": "Vergroten"
           },
           "default": "Eenvoudige systeemvakpictogrammen",
-          "christmas": "Elke app krijgt een eigen feestelijke versiering"
+          "christmas": "Elke app krijgt een eigen feestelijke versiering",
+          "magnify": "Pictogrammen groeien onder de cursor zoals in een dock"
         }
       }
     },

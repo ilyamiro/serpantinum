@@ -842,10 +842,12 @@
           "desc": "Scegli l'aspetto della tray di sistema",
           "name": {
             "default": "Predefinito",
-            "christmas": "Natale"
+            "christmas": "Natale",
+            "magnify": "Ingrandimento"
           },
           "default": "Icone della tray semplici",
-          "christmas": "Ogni app riceve la propria decorazione festiva"
+          "christmas": "Ogni app riceve la propria decorazione festiva",
+          "magnify": "Le icone si ingrandiscono sotto il cursore come in un dock"
         }
       }
     },

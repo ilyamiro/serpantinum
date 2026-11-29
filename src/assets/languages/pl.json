@@ -1850,10 +1850,12 @@
           "desc": "Wybierz wygląd zasobnika systemowego",
           "name": {
             "default": "Domyślny",
-            "christmas": "Święta"
+            "christmas": "Święta",
+            "magnify": "Powiększenie"
           },
           "default": "Zwykłe ikony zasobnika",
-          "christmas": "Każda aplikacja dostaje własną świąteczną ozdobę"
+          "christmas": "Każda aplikacja dostaje własną świąteczną ozdobę",
+          "magnify": "Ikony powiększają się pod kursorem jak w doku"
         }
       }
     },

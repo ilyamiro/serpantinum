@@ -842,10 +842,12 @@
           "desc": "Escolha a aparência da bandeja do sistema",
           "name": {
             "default": "Padrão",
-            "christmas": "Natal"
+            "christmas": "Natal",
+            "magnify": "Ampliar"
           },
           "default": "Ícones simples da bandeja",
-          "christmas": "Cada aplicativo ganha sua própria decoração festiva"
+          "christmas": "Cada aplicativo ganha sua própria decoração festiva",
+          "magnify": "Os ícones crescem sob o cursor como em uma dock"
         }
       }
     },

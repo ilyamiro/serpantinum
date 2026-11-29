@@ -842,10 +842,12 @@
           "desc": "Odaberite izgled sistemske trake",
           "name": {
             "default": "Zadano",
-            "christmas": "Božić"
+            "christmas": "Božić",
+            "magnify": "Povećanje"
           },
           "default": "Obične ikone trake",
-          "christmas": "Svaka aplikacija dobiva vlastiti blagdanski ukras"
+          "christmas": "Svaka aplikacija dobiva vlastiti blagdanski ukras",
+          "magnify": "Ikone se povećavaju ispod pokazivača kao u docku"
         }
       }
     },

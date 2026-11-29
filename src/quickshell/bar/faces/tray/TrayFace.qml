@@ -23,6 +23,17 @@ BarFaceBase {
     readonly property string trayStyle: String(readSetting("trayStyle", "", "default"))
     readonly property bool isChristmas: trayStyle === "christmas"
     readonly property bool christmasRunning: isChristmas && showLayout && root.visible && moduleActive && (!barWindow || barWindow.visible !== false)
+    readonly property bool isMagnify: trayStyle === "magnify"
+    readonly property bool magnifyActive: isMagnify && trayHover.hovered
+    readonly property real magnifyPos: isVertical ? trayHover.point.position.y : trayHover.point.position.x
+    readonly property real magnifyReach: (iconSize + itemSpacing) * 2.2
+
+    function magnifyFor(center) {
+        if (!magnifyActive) return 1.0;
+        const d = Math.min(1, Math.abs(center - magnifyPos) / magnifyReach);
+        return 1.0 + 0.4 * (0.5 + 0.5 * Math.cos(d * Math.PI));
+    }
+
     readonly property var decorKinds: ["hat", "holly", "snow", "bow", "star", "bell"]
     readonly property var decorTints: [Festive.red, Festive.gold, Festive.blue, Festive.green]
 
@@ -126,6 +137,11 @@ BarFaceBase {
         anchors.bottomMargin: (!root.isVertical || !root.isEndAligned) ? 0 : root.iconPadding
         spacing: root.itemSpacing
 
+        HoverHandler {
+            id: trayHover
+            enabled: root.isMagnify
+        }
+
         Repeater {
             id: trayRepeater
             model: root.moduleActive ? SystemTray.items : null
@@ -173,8 +189,9 @@ BarFaceBase {
 
                 property bool isHovered: trayMouse.containsMouse
                 property bool initAnimTrigger: false
-                opacity: initAnimTrigger ? (isHovered ? 1.0 : (root.isCompact ? 0.9 : 0.8)) : 0.0
-                scale: initAnimTrigger ? (isHovered ? 1.15 : 1.0) : 0.0
+                readonly property real magnify: root.magnifyFor(root.isVertical ? y + height / 2 : x + width / 2)
+                opacity: initAnimTrigger ? (isHovered || (root.magnifyActive && magnify > 1.25) ? 1.0 : (root.isCompact ? 0.9 : 0.8)) : 0.0
+                scale: initAnimTrigger ? (root.isMagnify ? magnify : (isHovered ? 1.15 : 1.0)) : 0.0
 
                 Component.onCompleted: {
                     if (barWindow && !barWindow.startupCascadeFinished) {
@@ -203,7 +220,7 @@ BarFaceBase {
                 }
 
                 Behavior on opacity { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
-                Behavior on scale { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
+                Behavior on scale { NumberAnimation { duration: root.magnifyActive ? 90 : 250; easing.type: Easing.OutCubic } }
 
                 function openMenu(action) {
                     TrayMenuController.cancelHide();

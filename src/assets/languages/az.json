@@ -842,10 +842,12 @@
           "desc": "Sistem lövhəsinin görünüşünü seçin",
           "name": {
             "default": "Standart",
-            "christmas": "Milad"
+            "christmas": "Milad",
+            "magnify": "Böyütmə"
           },
           "default": "Sadə lövhə ikonları",
-          "christmas": "Hər tətbiq öz bayram bəzəyini alır"
+          "christmas": "Hər tətbiq öz bayram bəzəyini alır",
+          "magnify": "İkonlar dok kimi kursorun altında böyüyür"
         }
       }
     },

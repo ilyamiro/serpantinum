@@ -842,10 +842,12 @@
           "desc": "Chọn giao diện của khay hệ thống",
           "name": {
             "default": "Mặc định",
-            "christmas": "Giáng sinh"
+            "christmas": "Giáng sinh",
+            "magnify": "Phóng to"
           },
           "default": "Biểu tượng khay đơn giản",
-          "christmas": "Mỗi ứng dụng có một món trang trí lễ hội riêng"
+          "christmas": "Mỗi ứng dụng có một món trang trí lễ hội riêng",
+          "magnify": "Biểu tượng phóng to dưới con trỏ như trên dock"
         }
       }
     },
