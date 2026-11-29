@@ -6,6 +6,8 @@ import Quickshell
 import Quickshell.Io
 import "../../../reusables"
 import "../../../"
+import "../christmas"
+import "../../../bar/faces/christmas"
 import "../../../quickactions/actions/NotesFormat.js" as NotesFormat
 
 Item {
@@ -39,6 +41,8 @@ Item {
 
     readonly property var generalSettings: Config.getSetting("general", {})
     readonly property bool quickactionsAvailable: generalSettings.quickactions !== false && !generalSettings.performance
+    readonly property bool christmasRunning: Festive.decorations && root.visible
+    readonly property real christmasU: Math.max(0.55, Math.min(root.width, root.height) / 180)
 
     Behavior on expandProgress {
         enabled: !root.isDraggingV
@@ -160,6 +164,23 @@ Item {
             radius: parent.radius
         }
 
+        Loader {
+            active: Festive.decorations
+            anchors.fill: parent
+            enabled: false
+            sourceComponent: Component {
+                Rectangle {
+                    anchors.fill: parent
+                    radius: ThemeBackend.clampedBorderRadius
+                    gradient: Gradient {
+                        orientation: Gradient.Vertical
+                        GradientStop { position: 0.0; color: Qt.rgba(Festive.green.r, Festive.green.g, Festive.green.b, 0.06) }
+                        GradientStop { position: 1.0; color: Qt.rgba(Festive.red.r, Festive.red.g, Festive.red.b, 0.05) }
+                    }
+                }
+            }
+        }
+
         Item {
             id: mainListView
             anchors.fill: parent
@@ -197,6 +218,19 @@ Item {
                         Layout.alignment: Qt.AlignVCenter
                         transform: Translate { id: shakeShift; x: 0 }
 
+                        Loader {
+                            active: Festive.decorations
+                            anchors.fill: parent
+                            z: -1
+                            enabled: false
+                            sourceComponent: Component {
+                                WidgetControlGlow {
+                                    glowColor: Festive.green
+                                    running: root.christmasRunning
+                                }
+                            }
+                        }
+
                         IconButton {
                             anchors.fill: parent
                             size: Scaler.s(32)
@@ -204,10 +238,24 @@ Item {
                             iconFont: root.nerdFont
                             buttonIcon: "󰐕"
                             iconFontSize: Scaler.s(15)
-                            accentColor: ThemeBackend.surface1
+                            accentColor: Festive.decorations ? Qt.tint(ThemeBackend.surface1, Qt.rgba(Festive.green.r, Festive.green.g, Festive.green.b, 0.35)) : ThemeBackend.surface1
                             textColor: ThemeBackend.text
                             bgOpacity: ThemeBackend.elementOpacity
                             onClicked: root.openNotes()
+                        }
+
+                        Loader {
+                            active: Festive.decorations
+                            anchors.fill: parent
+                            z: 10
+                            enabled: false
+                            sourceComponent: Component {
+                                WidgetControlOver {
+                                    detailKind: "holly"
+                                    running: root.christmasRunning
+                                    seed: 739
+                                }
+                            }
                         }
 
                         Rectangle {
@@ -509,16 +557,53 @@ Item {
                             anchors.fill: parent
                             spacing: Scaler.s(8)
 
-                            CloseButton {
-                                size: Scaler.s(32)
-                                cornerRadius: Scaler.s(8)
-                                iconFont: root.nerdFont
-                                iconFontSize: Scaler.s(15)
-                                textColor: ThemeBackend.text
-                                accentColor: ThemeBackend.surface2
-                                bgOpacity: ThemeBackend.elementOpacity
+                            Item {
+                                id: closeWrap
+                                implicitWidth: Scaler.s(32)
+                                implicitHeight: Scaler.s(32)
+                                Layout.preferredWidth: Scaler.s(32)
+                                Layout.preferredHeight: Scaler.s(32)
                                 Layout.alignment: Qt.AlignVCenter
-                                onClicked: root.closeNote()
+
+                                Loader {
+                                    active: Festive.decorations
+                                    anchors.fill: parent
+                                    z: -1
+                                    enabled: false
+                                    sourceComponent: Component {
+                                        WidgetControlGlow {
+                                            glowColor: Festive.red
+                                            running: root.christmasRunning
+                                        }
+                                    }
+                                }
+
+                                CloseButton {
+                                    anchors.fill: parent
+                                    size: Scaler.s(32)
+                                    cornerRadius: Scaler.s(8)
+                                    iconFont: root.nerdFont
+                                    iconFontSize: Scaler.s(15)
+                                    textColor: ThemeBackend.text
+                                    accentColor: Festive.decorations ? Qt.tint(ThemeBackend.surface2, Qt.rgba(Festive.red.r, Festive.red.g, Festive.red.b, 0.35)) : ThemeBackend.surface2
+                                    bgOpacity: ThemeBackend.elementOpacity
+                                    onClicked: root.closeNote()
+                                }
+
+                                Loader {
+                                    active: Festive.decorations
+                                    anchors.fill: parent
+                                    z: 10
+                                    enabled: false
+                                    sourceComponent: Component {
+                                        WidgetControlOver {
+                                            detailKind: "bow"
+                                            accentColor: Festive.red
+                                            running: root.christmasRunning
+                                            seed: 743
+                                        }
+                                    }
+                                }
                             }
 
                             Item {
@@ -646,6 +731,50 @@ Item {
                                 wrapMode: Text.WordWrap
                             }
                         }
+                    }
+                }
+            }
+        }
+
+        Loader {
+            active: Festive.decorations
+            anchors.fill: parent
+            enabled: false
+            z: 10
+            sourceComponent: Component {
+                Item {
+                    anchors.fill: parent
+                    enabled: false
+
+                    WidgetSnowCap {
+                        u: root.christmasU
+                        radius: ThemeBackend.clampedBorderRadius
+                        seed: 731
+                        showBottomDrift: true
+                        driftScale: 0.75
+                    }
+
+                    WidgetGarland {
+                        anchors.left: parent.left
+                        anchors.right: parent.right
+                        anchors.top: parent.top
+                        u: root.christmasU
+                        running: root.christmasRunning
+                        inset: Math.max(ThemeBackend.clampedBorderRadius, 18 * root.christmasU)
+                        sag: 3.6 * root.christmasU
+                        bulbScale: 0.68
+                        seed: 733
+                    }
+
+                    FestiveHolly {
+                        u: Math.max(0.45, root.christmasU * 0.62)
+                        leafColor: Festive.green
+                        berryColor: Festive.red
+                        mirrored: I18n.rtl
+                        x: I18n.rtl
+                            ? parent.width - width - Math.max(4, ThemeBackend.clampedBorderRadius * 0.35)
+                            : Math.max(4, ThemeBackend.clampedBorderRadius * 0.35)
+                        y: parent.height - height - Math.max(2, 2.5 * root.christmasU)
                     }
                 }
             }
