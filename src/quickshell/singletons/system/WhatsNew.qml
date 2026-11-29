@@ -15,8 +15,14 @@ Item {
     property string previousVersion: ""
     property string currentVersion: root.release
     property bool _forceOpen: false
+    property bool dryRun: false
 
     function show(previous, current) {
+        root.dryRun = false;
+        root.open(previous, current);
+    }
+
+    function open(previous, current) {
         root.previousVersion = previous || "";
         root.currentVersion = current || root.release;
         root.isOpen = true;
@@ -25,7 +31,8 @@ Item {
     function dismiss() {
         if (!root.isOpen) return;
         root.isOpen = false;
-        root.markSeen();
+        if (!root.dryRun) root.markSeen();
+        root.dryRun = false;
     }
 
     function markSeen() {
@@ -86,6 +93,12 @@ Item {
 
         function preview(from: string, to: string): bool {
             root.show(from, to);
+            return true;
+        }
+
+        function dryRun(): bool {
+            root.dryRun = true;
+            root.open(root.previousVersion, root.release);
             return true;
         }
 

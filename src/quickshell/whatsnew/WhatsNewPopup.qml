@@ -5,6 +5,7 @@ import Quickshell
 import Quickshell.Wayland
 import "../"
 import "../reusables"
+import "."
 
 ShellOverlayWindow {
     id: popup
@@ -16,6 +17,7 @@ ShellOverlayWindow {
     focusTarget: card
 
     readonly property bool hasPrevious: WhatsNew.previousVersion !== ""
+    readonly property bool christmas: WhatsNew.release === "2.6.0"
 
     property real reveal: 0.0
     property bool closing: false
@@ -30,6 +32,12 @@ ShellOverlayWindow {
         introAnim.stop();
         revealAnim.to = 0.0;
         revealAnim.restart();
+    }
+
+    Timer {
+        id: appliedCloseTimer
+        interval: 1100
+        onTriggered: popup.close()
     }
 
     NumberAnimation {
@@ -75,7 +83,7 @@ ShellOverlayWindow {
         id: card
         anchors.centerIn: parent
         width: popup.s(680)
-        height: cardLayout.implicitHeight + popup.s(28) * 2
+        height: cardLayout.implicitHeight + popup.s(28) * 2 + popup.s(popup.christmas ? 16 : 0)
         color: ThemeBackend.base
         radius: ThemeBackend.clampedBorderRadius
         opacity: popup.reveal
@@ -89,15 +97,22 @@ ShellOverlayWindow {
             shadowBlur: 0.5
         }
 
+        Loader {
+            anchors.fill: parent
+            active: popup.christmas
+            sourceComponent: Component { ChristmasDecor {} }
+        }
+
         ColumnLayout {
             id: cardLayout
             anchors.fill: parent
             anchors.margins: popup.s(28)
+            anchors.topMargin: popup.s(popup.christmas ? 44 : 28)
             spacing: popup.s(18)
 
             Text {
                 Layout.fillWidth: true
-                text: I18n.t("whatsnew.title", "What's new")
+                text: popup.christmas ? I18n.t("whatsnew.christmas.title", "Christmas update") : I18n.t("whatsnew.title", "What's new")
                 color: ThemeBackend.text
                 font.family: ThemeBackend.fontFamily
                 font.pixelSize: popup.s(26)
@@ -182,18 +197,31 @@ ShellOverlayWindow {
                 id: notesLoader
                 Layout.fillWidth: true
                 Layout.preferredHeight: item ? item.implicitHeight : 0
+                active: !popup.christmas
                 source: "ReleaseNotes.qml"
+            }
+
+            Loader {
+                Layout.fillWidth: true
+                Layout.preferredHeight: item ? item.implicitHeight : 0
+                active: popup.christmas
+                sourceComponent: Component {
+                    ChristmasUpdate {
+                        dryRun: WhatsNew.dryRun
+                        onAccepted: appliedCloseTimer.start()
+                    }
+                }
             }
 
             ClickButton {
                 Layout.alignment: I18n.rtl ? Qt.AlignLeft : Qt.AlignRight
-                implicitHeight: popup.s(38)
-                horizontalPadding: popup.s(28)
+                implicitHeight: popup.s(30)
+                horizontalPadding: popup.s(18)
                 cornerRadius: ThemeBackend.clampedBorderRadius
-                buttonText: I18n.t("whatsnew.exit", "Exit")
-                textFontSize: popup.s(14)
-                accentColor: ThemeBackend.mauve
-                textColor: ThemeBackend.crust
+                buttonText: popup.christmas ? I18n.t("whatsnew.christmas.no", "No thanks") : I18n.t("whatsnew.exit", "Exit")
+                textFontSize: popup.s(12)
+                accentColor: popup.christmas ? ThemeBackend.surface0 : ThemeBackend.mauve
+                textColor: popup.christmas ? ThemeBackend.subtext0 : ThemeBackend.crust
                 enabled: !popup.closing
                 onClicked: popup.close()
             }
