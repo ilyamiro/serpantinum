@@ -456,6 +456,10 @@
           "glitch": {
             "name": "Glitch-Schmelze"
           }
+        },
+        "wallpaper_blur": {
+          "title": "Hintergrundunschärfe",
+          "desc": "Wie stark der Hintergrund des Sperrbildschirms weichgezeichnet wird"
         }
       }
     },

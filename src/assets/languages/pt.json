@@ -456,6 +456,10 @@
           "glitch": {
             "name": "Derretimento glitch"
           }
+        },
+        "wallpaper_blur": {
+          "title": "Desfoque do fundo",
+          "desc": "Quão forte é o desfoque do fundo do ecrã de bloqueio"
         }
       }
     },

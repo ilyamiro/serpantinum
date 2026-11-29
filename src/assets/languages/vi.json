@@ -456,6 +456,10 @@
           "glitch": {
             "name": "Tan chảy nhiễu"
           }
+        },
+        "wallpaper_blur": {
+          "title": "Làm mờ nền",
+          "desc": "Mức độ làm mờ nền màn hình khóa"
         }
       }
     },

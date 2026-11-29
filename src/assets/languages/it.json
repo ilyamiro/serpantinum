@@ -456,6 +456,10 @@
           "glitch": {
             "name": "Fusione glitch"
           }
+        },
+        "wallpaper_blur": {
+          "title": "Sfocatura dello sfondo",
+          "desc": "Quanto viene sfocato lo sfondo della schermata di blocco"
         }
       }
     },

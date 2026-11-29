@@ -456,6 +456,10 @@
           "glitch": {
             "name": "Fonte glitch"
           }
+        },
+        "wallpaper_blur": {
+          "title": "Flou de l'arrière-plan",
+          "desc": "Intensité du flou appliqué à l'arrière-plan de l'écran de verrouillage"
         }
       }
     },

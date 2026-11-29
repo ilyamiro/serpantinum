@@ -91,6 +91,43 @@ DisplayLockscreenState {
             }
 
             SettingsRow {
+                rootObj: displayLockscreenRoot.rootObj
+                settingId: "lockscreen_wallpaper_blur"
+                icon: "󰂵"
+                title: I18n.t("guide.display.lockscreen.wallpaper_blur.title", "Background blur")
+                description: I18n.t("guide.display.lockscreen.wallpaper_blur.desc", "How strongly the lock screen background is blurred")
+                searchKeywords: "lockscreen lock screen wallpaper background blur strength amount visible"
+
+                Draggable {
+                    id: wallpaperBlurSlider
+                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                    Layout.rightMargin: rootObj.s(8)
+                    implicitWidth: rootObj.s(220)
+                    implicitHeight: rootObj.s(18)
+                    from: 0
+                    to: 100
+                    stepSize: 1
+                    defaultValue: 50
+                    showValueBubble: true
+                    valueFormatter: function(v) { return Math.round(v) + "%" }
+                    value: displayLockscreenRoot.currentWallpaperBlur
+                    backgroundColor: ThemeBackend.surface0
+                    accentColor: ThemeBackend.mauve
+                    handleColor: ThemeBackend.text
+                    handleBorderColor: ThemeBackend.mantle
+                    onMoved: function(val) {
+                        let rounded = Math.round(val);
+                        if (displayLockscreenRoot.currentWallpaperBlur !== rounded) {
+                            displayLockscreenRoot.updateLockscreenSettingDebounced("wallpaperBlur", rounded);
+                        }
+                    }
+                    onDragFinished: {
+                        displayLockscreenRoot.flushLockscreenSettings();
+                    }
+                }
+            }
+
+            SettingsRow {
                 id: introRow
                 rootObj: displayLockscreenRoot.rootObj
                 settingId: "lockscreen_intro"

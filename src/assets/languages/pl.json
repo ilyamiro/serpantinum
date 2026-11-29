@@ -1464,6 +1464,10 @@
           "glitch": {
             "name": "Roztopienie glitch"
           }
+        },
+        "wallpaper_blur": {
+          "title": "Rozmycie tła",
+          "desc": "Jak mocno rozmyte jest tło ekranu blokady"
         }
       }
     },

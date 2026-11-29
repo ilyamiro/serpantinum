@@ -470,6 +470,10 @@
           "glitch": {
             "name": "Glitch melt"
           }
+        },
+        "wallpaper_blur": {
+          "title": "Background blur",
+          "desc": "How strongly the lock screen background is blurred"
         }
       }
     },

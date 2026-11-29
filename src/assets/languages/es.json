@@ -456,6 +456,10 @@
           "glitch": {
             "name": "Fusión glitch"
           }
+        },
+        "wallpaper_blur": {
+          "title": "Desenfoque del fondo",
+          "desc": "Cuánto se desenfoca el fondo de la pantalla de bloqueo"
         }
       }
     },

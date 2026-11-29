@@ -456,6 +456,10 @@
           "glitch": {
             "name": "故障融化"
           }
+        },
+        "wallpaper_blur": {
+          "title": "背景模糊",
+          "desc": "鎖定畫面背景的模糊程度"
         }
       }
     },

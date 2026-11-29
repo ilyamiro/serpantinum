@@ -456,6 +456,10 @@
           "glitch": {
             "name": "Qliç əriməsi"
           }
+        },
+        "wallpaper_blur": {
+          "title": "Fon bulanıqlığı",
+          "desc": "Kilid ekranı fonunun nə qədər bulanıqlaşdırılacağı"
         }
       }
     },

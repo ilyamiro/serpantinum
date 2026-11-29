@@ -13,6 +13,15 @@ Item {
 
     readonly property real wallpaperReveal: screenRoot.isPlayingIntro ? 1.0 : screenRoot.panelReveal
     readonly property bool showFrozenDesktop: screenRoot.lockSettings.promptBackdropMode !== "wallpaper"
+    readonly property real blurStrength: {
+        let v = Number(screenRoot.lockSettings.wallpaperBlur);
+        return isNaN(v) ? 0.5 : Math.max(0, Math.min(100, v)) / 100;
+    }
+    property real blurAmount: (screenRoot.inputActive ? 1.0 : 0.72) * blurStrength * 2
+    Behavior on blurAmount {
+        enabled: !screenRoot.isPlayingIntro && !screenRoot.isUnlocking
+        NumberAnimation { duration: 500; easing.type: Easing.OutCubic }
+    }
 
     Item {
         id: freezeBackdropLayer
@@ -143,16 +152,13 @@ Item {
         anchors.fill: parent
         z: 1
         autoPaddingEnabled: false
-        blurEnabled: true
+        blurEnabled: backdrop.blurStrength > 0
         blurMax: screenRoot.s(64)
         saturation: 0.25
         contrast: 0.06
         brightness: 0.02
-        blur: screenRoot.inputActive ? 1.0 : 0.72
-        Behavior on blur {
-            enabled: !screenRoot.isPlayingIntro && !screenRoot.isUnlocking
-            NumberAnimation { duration: 500; easing.type: Easing.OutCubic }
-        }
+        blur: Math.min(1.0, backdrop.blurAmount)
+        blurMultiplier: Math.max(0, backdrop.blurAmount - 1.0)
         opacity: backdrop.wallpaperReveal
         visible: opacity > 0.01
     }

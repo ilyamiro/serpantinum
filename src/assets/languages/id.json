@@ -456,6 +456,10 @@
           "glitch": {
             "name": "Lelehan glitch"
           }
+        },
+        "wallpaper_blur": {
+          "title": "Keburaman latar belakang",
+          "desc": "Seberapa kuat latar belakang layar kunci diburamkan"
         }
       }
     },

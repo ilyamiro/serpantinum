@@ -456,6 +456,10 @@
           "glitch": {
             "name": "Glitch erimesi"
           }
+        },
+        "wallpaper_blur": {
+          "title": "Arka plan bulanıklığı",
+          "desc": "Kilit ekranı arka planının ne kadar bulanıklaştırılacağı"
         }
       }
     },

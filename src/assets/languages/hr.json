@@ -456,6 +456,10 @@
           "glitch": {
             "name": "Glitch topljenje"
           }
+        },
+        "wallpaper_blur": {
+          "title": "Zamućenje pozadine",
+          "desc": "Koliko je jako zamućena pozadina zaključanog zaslona"
         }
       }
     },
