@@ -253,7 +253,8 @@ Item {
                         size: root.emptyGraphicSize
                         cornerRadius: root.s(0)
                         imageRadius: root.s(0)
-                        source: root.emptyGraphicPath !== "" ? ("file://" + root.emptyGraphicPath) : (Caching.serpantinumDir ? ("file://" + Caching.serpantinumDir + "/assets/pushy.gif") : Qt.resolvedUrl("../../../assets/pushy.gif"))
+                        readonly property string defaultGif: Festive.decorations ? "pushy-christmas.gif" : "pushy.gif"
+                        source: root.emptyGraphicPath !== "" ? ("file://" + root.emptyGraphicPath) : (Caching.serpantinumDir ? ("file://" + Caching.serpantinumDir + "/assets/" + defaultGif) : Qt.resolvedUrl("../../../assets/" + defaultGif))
                         isGif: root.emptyGraphicPath === ""
                         playing: true
                         fillMode: Image.PreserveAspectFit
