@@ -241,10 +241,10 @@ def rank_page(raw_results, screen_w, screen_h, target_ar, seen_urls, seen_titles
         h = item["host"]
         total_for_host = domain_totals.get(h, 0)
         page_idx = page_domain_counts.get(h, 0)
-        if total_for_host + page_idx >= max_per_domain:
+        if max_per_domain > 0 and page_idx >= max_per_domain:
             overflow.append(item)
             continue
-        item["rank_score"] = item["score"] - (10.0 * page_idx) - (2.0 * total_for_host)
+        item["rank_score"] = item["score"] - (10.0 * page_idx) - min(12.0, 1.5 * total_for_host)
         page_domain_counts[h] = page_idx + 1
         diversified.append(item)
 
@@ -412,10 +412,11 @@ def iter_ddg_results(
     raw_query,
     screen_w=1920,
     screen_h=1080,
-    max_results=40,
-    max_pages=2,
+    max_results=0,
+    max_pages=0,
     control_file=CONTROL_FILE,
     status_out=None,
+    stop_event=None,
 ):
     query = build_query(raw_query)
     if not query:
@@ -434,6 +435,10 @@ def iter_ddg_results(
     emitted = 0
     rate_limited = False
     had_error = False
+    last_page_fetch_at = 0.0
+
+    def is_stopped():
+        return stop_event is not None and stop_event.is_set()
 
     try:
         vqd, search_url, vqd_status = fetch_vqd(client, query)
@@ -452,9 +457,18 @@ def iter_ddg_results(
         used_fallback_filter = False
 
         page_idx = 0
-        while page_idx < max_pages and emitted < max_results:
-            if not wait_if_paused(control_file):
+        while (max_pages <= 0 or page_idx < max_pages) and (max_results <= 0 or emitted < max_results):
+            if is_stopped() or not wait_if_paused(control_file):
                 return
+
+            if last_page_fetch_at > 0.0:
+                gap = 1.5 - (time.monotonic() - last_page_fetch_at)
+                if gap > 0.0:
+                    if stop_event is not None:
+                        if stop_event.wait(gap):
+                            return
+                    else:
+                        time.sleep(gap)
 
             if next_url:
                 url = build_next_url(next_url, vqd, f_param)
@@ -472,6 +486,9 @@ def iter_ddg_results(
 
             data = None
             for attempt in range(2):
+                if is_stopped():
+                    return
+                last_page_fetch_at = time.monotonic()
                 status, body = fetch_page(client, url, search_url)
                 if status == 200 and body:
                     try:
@@ -481,7 +498,7 @@ def iter_ddg_results(
                     if isinstance(parsed, dict) and "challenge" in parsed:
                         rate_limited = True
                         client.close()
-                        if attempt == 0 and emitted == 0:
+                        if attempt == 0:
                             time.sleep(1.5)
                             continue
                         break
@@ -494,7 +511,7 @@ def iter_ddg_results(
                 if status in (202, 429):
                     rate_limited = True
                     client.close()
-                    if attempt == 0 and emitted == 0:
+                    if attempt == 0:
                         time.sleep(1.5)
                         continue
                     break
@@ -518,7 +535,9 @@ def iter_ddg_results(
             )
 
             for item in ranked:
-                if emitted >= max_results:
+                if is_stopped():
+                    return
+                if max_results > 0 and emitted >= max_results:
                     break
                 emitted += 1
                 yield item
@@ -527,21 +546,19 @@ def iter_ddg_results(
                 used_fallback_filter = True
                 f_param = fallback_f
                 next_url = None
-                time.sleep(1.0)
                 continue
 
             next_url = data.get("next")
             page_idx += 1
-            if not next_url or emitted >= max_results or emitted >= 25:
+            if not next_url or (max_results > 0 and emitted >= max_results):
                 break
-            time.sleep(1.5)
     finally:
         client.close()
         if status_out is not None:
-            if emitted > 0:
-                status_out["state"] = "done"
-            elif rate_limited:
+            if rate_limited:
                 status_out["state"] = "rate_limited"
+            elif emitted > 0:
+                status_out["state"] = "done"
             elif had_error:
                 status_out["state"] = "error"
             else:

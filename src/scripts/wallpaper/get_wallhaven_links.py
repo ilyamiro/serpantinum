@@ -5,7 +5,7 @@ import urllib.request, urllib.parse
 QS_RUN_WP = os.environ.get("QS_RUN_WALLPAPER", "/tmp/quickshell/wallpaper")
 CONTROL_FILE = os.path.join(QS_RUN_WP, "ddg_search_control")
 PAUSE_TIMEOUT = 600
-MAX_PAGES = 5
+MAX_PAGES = 50
 
 def get_state():
     try:

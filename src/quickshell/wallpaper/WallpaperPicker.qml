@@ -52,6 +52,10 @@ HostedPanel {
     property var _cachedLocalItems: []
     property int _cachedLocalVersion: -1
     property int searchMetaVersion: 0
+    property bool _moreRequested: false
+    property double _lastScrollTs: 0
+    property real _scrollRate: 0
+    readonly property bool isSearchAlive: searchProcess.running && (window.searchStatus === "searching" || window.searchStatus === "waiting")
     readonly property bool isSearchRunning: searchProcess.running && window.searchStatus === "searching"
 
     property bool isApplying: false
@@ -284,6 +288,7 @@ HostedPanel {
     Process {
         id: searchProcess
         running: false
+        stdinEnabled: true
         property int activeSession: 0
 
         stdout: SplitParser {
@@ -299,8 +304,15 @@ HostedPanel {
                 if (!msg || typeof msg !== "object") return;
                 if (msg.sessionId !== undefined && Number(msg.sessionId) !== searchProcess.activeSession) return;
                 if (msg.type === "status") {
-                    if (msg.state !== "searching") window.flushSearchBatch();
-                    window.searchStatus = String(msg.state || "done");
+                    let nextState = String(msg.state || "done");
+                    if (nextState !== "searching") {
+                        window.flushSearchBatch();
+                        window._moreRequested = false;
+                    }
+                    window.searchStatus = nextState;
+                    if (nextState === "waiting") {
+                        Qt.callLater(window.maybeRequestMoreSearch);
+                    }
                 } else if (msg.type === "item" && msg.item) {
                     window.queueSearchItem(msg.item);
                 }
@@ -309,8 +321,9 @@ HostedPanel {
 
         onExited: (exitCode) => {
             if (activeSession !== window.searchSessionId) return;
+            window._moreRequested = false;
             window.flushSearchBatch();
-            if (window.searchStatus === "searching") {
+            if (window.searchStatus === "searching" || window.searchStatus === "waiting") {
                 window.searchStatus = searchProxyModel.count > 0 ? "done" : (exitCode === 0 ? "empty" : "error");
             }
         }
@@ -649,13 +662,41 @@ HostedPanel {
         path: searchState.filePath
     }
 
+    readonly property int maxSearchWallpapers: 200
+
+    function sendSearchCommand(cmd) {
+        if (searchProcess.running && searchProcess.stdinEnabled) {
+            searchProcess.write(cmd + "\n");
+        }
+    }
+
+    function maybeRequestMoreSearch() {
+        if (window.currentFilter !== "Search" || !window.hasSearched || window.isSearchPaused) return;
+        if (!searchProcess.running || window.searchStatus !== "waiting" || window._moreRequested) return;
+        let total = displayModel.count;
+        if (total === 0 || total >= window.maxSearchWallpapers) return;
+        let remaining = (total - 1) - Math.max(0, view.currentIndex);
+        let rate = (Date.now() - window._lastScrollTs > 700) ? 0 : window._scrollRate;
+        let threshold = Math.min(30, Math.round(10 + rate * 1.2));
+        if (remaining <= threshold) {
+            let batchCount = Math.min(rate >= 8 ? 30 : 20, window.maxSearchWallpapers - total);
+            window._moreRequested = true;
+            window.searchStatus = "searching";
+            window.sendSearchCommand("more " + batchCount);
+        }
+    }
+
     onIsSearchPausedChanged: {
         if (!searchProcess.running) return;
+        window.sendSearchCommand(isSearchPaused ? "pause" : "run");
         Quickshell.execDetached([
             window.scriptDir + "/search_control.sh",
             isSearchPaused ? "pause" : "run",
             Caching.getRunDir("wallpaper")
         ]);
+        if (!isSearchPaused) {
+            Qt.callLater(window.maybeRequestMoreSearch);
+        }
     }
 
     function selectCurrentWallpaperTabAndFocus() {
@@ -710,7 +751,7 @@ HostedPanel {
             window.selectCurrentWallpaperTabAndFocus();
         } else if (window.hasSearched) {
             window.searchIndexRestored = false;
-            window.isSearchPaused = true;
+            window.isSearchPaused = false;
             window.trySearchFocus();
             window.syncSearchModel();
         }
@@ -741,6 +782,7 @@ HostedPanel {
                 ]);
             } else {
                 searchState.save();
+                window.sendSearchCommand("stop");
                 searchProcess.running = false;
                 Quickshell.execDetached([
                     window.scriptDir + "/search_control.sh",
@@ -752,6 +794,7 @@ HostedPanel {
             window.isExiting = false;
             exitAnim.stop();
             window.loadMonitors();
+            if (window.hasSearched) window.isSearchPaused = false;
             if (!window._refreshedForDisplay) {
                 window.refreshForDisplay();
             } else if (window.currentFilter !== "Search") {
@@ -774,7 +817,6 @@ HostedPanel {
         if (window.downloadErrorMessage !== "") return window.downloadErrorMessage;
         if (window.currentFilter === "Search") {
             if (!window.hasSearched) return I18n.t("wallpaper.notifications.type_to_search");
-            if (window.isSearchPaused && window.isSearchRunning) return I18n.t("wallpaper.notifications.search_paused");
             if (window.isSearchRunning) {
                 if (window.visibleItemCount === 0) return I18n.t("wallpaper.notifications.searching_ddg");
                 return I18n.t("wallpaper.notifications.generating_thumbnails");
@@ -865,6 +907,10 @@ HostedPanel {
         let screenW = Math.max(1, Math.round(((typeof Screen !== "undefined" && Screen.width > 0) ? Screen.width : 1920) * dpr));
         let screenH = Math.max(1, Math.round(((typeof Screen !== "undefined" && Screen.height > 0) ? Screen.height : 1080) * dpr));
 
+        window._moreRequested = false;
+        window._scrollRate = 0;
+        window._lastScrollTs = 0;
+        window.sendSearchCommand("stop");
         searchProcess.running = false;
         searchProcess.activeSession = currentSession;
         searchProcess.command = [
@@ -877,7 +923,11 @@ HostedPanel {
             "--cache-dir", Caching.getCacheDir("wallpaper"),
             "--run-dir", Caching.getRunDir("wallpaper"),
             "--width", String(screenW),
-            "--height", String(screenH)
+            "--height", String(screenH),
+            "--max-results", String(window.maxSearchWallpapers),
+            "--max-pages", "0",
+            "--batch-size", "20",
+            "--on-demand"
         ];
         searchProcess.running = true;
         view.forceActiveFocus();
@@ -1915,10 +1965,20 @@ HostedPanel {
 
             if (window.currentFilter === "Search") {
                 if (!window.isModelChanging && window.hasSearched && window.searchIndexRestored) {
+                    let now = Date.now();
+                    if (window._lastScrollTs > 0) {
+                        let dt = Math.max(16, now - window._lastScrollTs);
+                        let instantRate = 1000.0 / dt;
+                        window._scrollRate = dt > 600 ? instantRate : (window._scrollRate * 0.6 + instantRate * 0.4);
+                    } else {
+                        window._scrollRate = 1.0;
+                    }
+                    window._lastScrollTs = now;
                     if (currentIndex >= 0 && currentIndex < displayModel.count) {
                         let fname = displayModel.get(currentIndex).fileName;
                         if (fname !== undefined && fname !== "") { window.lastSearchName = String(fname); searchState.lastName = String(fname); }
                     }
+                    window.maybeRequestMoreSearch();
                 }
             } else {
                 let localModes = ["All", "Red", "Orange", "Yellow", "Green", "Blue", "Purple", "Pink", "Monochrome"];
@@ -2745,52 +2805,6 @@ HostedPanel {
                             enabled: !window.isApplying
                             cursorShape: Qt.PointingHandCursor
                             onClicked: window.setFilter(modelData.name)
-                        }
-                    }
-                }
-            }
-
-            Item {
-                id: searchControlContainer
-                property bool shouldShow: window.currentFilter === "Search" && window.hasSearched && window.isSearchRunning
-                width: shouldShow ? window.s(34) : 0
-                height: window.s(34)
-                clip: true
-                visible: width > 0.1
-                anchors.verticalCenter: parent ? parent.verticalCenter : undefined
-                Behavior on width { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
-
-                CanvasIconButton {
-                    glassShadow: 0
-                    id: searchControlBtn
-                    anchors.centerIn: parent
-                    size: window.s(34)
-                    cornerRadius: window.s(10)
-                    iconSize: window.s(34)
-                    accentColor: Festive.decorations
-                        ? (window.isSearchPaused ? Festive.green : Qt.tint(ThemeBackend.surface0, Qt.rgba(Festive.green.r, Festive.green.g, Festive.green.b, 0.10)))
-                        : (window.isSearchPaused ? ThemeBackend.surface2 : ThemeBackend.surface0)
-                    bgOpacity: ThemeBackend.elementOpacity
-                    textColor: window.isSearchPaused ? (Festive.decorations && !ThemeBackend.liquidGlass ? Festive.cream : ThemeBackend.text) : ThemeBackend.subtext0
-                    action_highlight: window.isSearchPaused
-                    paintCanvas: function(ctx, canvas) {
-                        var s = window.s;
-                        ctx.fillStyle = searchControlBtn.textColor;
-                        if (!window.isSearchPaused) {
-                            ctx.fillRect(s(12), s(11), s(3), s(12));
-                            ctx.fillRect(s(19), s(11), s(3), s(12));
-                        } else {
-                            ctx.beginPath();
-                            ctx.moveTo(s(13), s(10));
-                            ctx.lineTo(s(24), s(17));
-                            ctx.lineTo(s(13), s(24));
-                            ctx.closePath();
-                            ctx.fill();
-                        }
-                    }
-                    onClicked: {
-                        if (!window.isApplying) {
-                            window.isSearchPaused = !window.isSearchPaused;
                         }
                     }
                 }
