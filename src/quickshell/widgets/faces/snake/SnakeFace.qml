@@ -13,6 +13,7 @@ Item {
     readonly property Item inputItem: hitArea
     property int snakeLength: 48
     property real snakeSpeed: 1
+    readonly property bool christmasRunning: Festive.decorations && root.visible
 
     property real minWidth: root.previewMode ? 50 : Math.round(Screen.width * Math.SQRT1_2 / 2)
     property real minHeight: root.previewMode ? 50 : Math.round(Screen.height * Math.SQRT1_2 / 2)
@@ -34,7 +35,7 @@ Item {
         segments: root.snakeLength
         speed: root.snakeSpeed
         unit: root.previewMode ? Math.min(1, Math.min(root.width, root.height) / 360) : 1
-        color: ThemeBackend.primary
+        color: Festive.decorations ? Festive.green : ThemeBackend.primary
         shadowStrength: (0.299 * ThemeBackend.base.r + 0.587 * ThemeBackend.base.g + 0.114 * ThemeBackend.base.b) < 0.5 ? 0.56 : 0.36
 
         onSnakeRectChanged: {
@@ -44,6 +45,20 @@ Item {
             hitArea.y = r.y - hitArea.pad;
             hitArea.width = r.width + hitArea.pad * 2;
             hitArea.height = r.height + hitArea.pad * 2;
+        }
+    }
+
+    Loader {
+        active: Festive.decorations
+        anchors.fill: parent
+        z: 5
+        enabled: false
+        sourceComponent: Component {
+            SnakeChristmasDecor {
+                snakeRect: snake.snakeRect
+                unit: snake.unit
+                running: root.christmasRunning
+            }
         }
     }
 }
