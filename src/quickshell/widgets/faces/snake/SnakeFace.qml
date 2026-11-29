@@ -55,6 +55,7 @@ Item {
         enabled: false
         sourceComponent: Component {
             SnakeChristmasDecor {
+                snakeItem: snake
                 snakeRect: snake.snakeRect
                 unit: snake.unit
                 running: root.christmasRunning
