@@ -843,11 +843,11 @@
           "name": {
             "default": "Standart",
             "christmas": "Milad",
-            "magnify": "Böyütmə"
+            "halloween": "Hellouin"
           },
           "default": "Sadə lövhə ikonları",
           "christmas": "Hər tətbiq öz bayram bəzəyini alır",
-          "magnify": "İkonlar dok kimi kursorun altında böyüyür"
+          "halloween": "Balqabaqlar, yarasalar, hörümçəklər və xəyallar tətbiqlərinizə məskunlaşır"
         }
       }
     },

@@ -843,11 +843,11 @@
           "name": {
             "default": "Mặc định",
             "christmas": "Giáng sinh",
-            "magnify": "Phóng to"
+            "halloween": "Halloween"
           },
           "default": "Biểu tượng khay đơn giản",
           "christmas": "Mỗi ứng dụng có một món trang trí lễ hội riêng",
-          "magnify": "Biểu tượng phóng to dưới con trỏ như trên dock"
+          "halloween": "Bí ngô, dơi, nhện và hồn ma ám vào ứng dụng của bạn"
         }
       }
     },

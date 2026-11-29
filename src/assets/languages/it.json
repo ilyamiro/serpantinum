@@ -843,11 +843,11 @@
           "name": {
             "default": "Predefinito",
             "christmas": "Natale",
-            "magnify": "Ingrandimento"
+            "halloween": "Halloween"
           },
           "default": "Icone della tray semplici",
           "christmas": "Ogni app riceve la propria decorazione festiva",
-          "magnify": "Le icone si ingrandiscono sotto il cursore come in un dock"
+          "halloween": "Zucche, pipistrelli, ragni e fantasmi infestano le tue app"
         }
       }
     },

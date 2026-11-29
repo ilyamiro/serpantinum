@@ -843,11 +843,11 @@
           "name": {
             "default": "Padrão",
             "christmas": "Natal",
-            "magnify": "Ampliar"
+            "halloween": "Halloween"
           },
           "default": "Ícones simples da bandeja",
           "christmas": "Cada aplicativo ganha sua própria decoração festiva",
-          "magnify": "Os ícones crescem sob o cursor como em uma dock"
+          "halloween": "Abóboras, morcegos, aranhas e fantasmas assombram seus aplicativos"
         }
       }
     },

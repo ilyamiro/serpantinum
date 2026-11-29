@@ -843,11 +843,11 @@
           "name": {
             "default": "Standard",
             "christmas": "Weihnachten",
-            "magnify": "Vergrößern"
+            "halloween": "Halloween"
           },
           "default": "Schlichte Tray-Symbole",
           "christmas": "Jede App bekommt ihre eigene festliche Dekoration",
-          "magnify": "Symbole wachsen unter dem Mauszeiger wie in einem Dock"
+          "halloween": "Kürbisse, Fledermäuse, Spinnen und Geister spuken in deinen Apps"
         }
       }
     },

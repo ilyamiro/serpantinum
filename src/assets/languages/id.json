@@ -843,11 +843,11 @@
           "name": {
             "default": "Bawaan",
             "christmas": "Natal",
-            "magnify": "Perbesar"
+            "halloween": "Halloween"
           },
           "default": "Ikon baki polos",
           "christmas": "Setiap aplikasi mendapat dekorasi meriahnya sendiri",
-          "magnify": "Ikon membesar di bawah kursor seperti dock"
+          "halloween": "Labu, kelelawar, laba-laba, dan hantu menghantui aplikasimu"
         }
       }
     },

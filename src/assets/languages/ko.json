@@ -843,11 +843,11 @@
           "name": {
             "default": "기본",
             "christmas": "크리스마스",
-            "magnify": "확대"
+            "halloween": "핼러윈"
           },
           "default": "기본 트레이 아이콘",
           "christmas": "앱마다 고유한 축제 장식이 붙습니다",
-          "magnify": "커서 아래의 아이콘이 독처럼 커집니다"
+          "halloween": "호박, 박쥐, 거미, 유령이 앱에 출몰합니다"
         }
       }
     },

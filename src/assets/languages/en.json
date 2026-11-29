@@ -857,11 +857,11 @@
           "name": {
             "default": "Default",
             "christmas": "Christmas",
-            "magnify": "Magnify"
+            "halloween": "Halloween"
           },
           "default": "Plain tray icons",
           "christmas": "Each app gets its own festive decoration",
-          "magnify": "Icons swell under the cursor like a dock"
+          "halloween": "Pumpkins, bats, spiders and ghosts haunt your apps"
         }
       }
     },

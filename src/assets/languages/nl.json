@@ -843,11 +843,11 @@
           "name": {
             "default": "Standaard",
             "christmas": "Kerst",
-            "magnify": "Vergroten"
+            "halloween": "Halloween"
           },
           "default": "Eenvoudige systeemvakpictogrammen",
           "christmas": "Elke app krijgt een eigen feestelijke versiering",
-          "magnify": "Pictogrammen groeien onder de cursor zoals in een dock"
+          "halloween": "Pompoenen, vleermuizen, spinnen en spoken waren rond in je apps"
         }
       }
     },

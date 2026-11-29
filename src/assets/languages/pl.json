@@ -1851,11 +1851,11 @@
           "name": {
             "default": "Domyślny",
             "christmas": "Święta",
-            "magnify": "Powiększenie"
+            "halloween": "Halloween"
           },
           "default": "Zwykłe ikony zasobnika",
           "christmas": "Każda aplikacja dostaje własną świąteczną ozdobę",
-          "magnify": "Ikony powiększają się pod kursorem jak w doku"
+          "halloween": "Dynie, nietoperze, pająki i duchy nawiedzają twoje aplikacje"
         }
       }
     },

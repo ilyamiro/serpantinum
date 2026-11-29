@@ -22,19 +22,12 @@ BarFaceBase {
 
     readonly property string trayStyle: String(readSetting("trayStyle", "", "default"))
     readonly property bool isChristmas: trayStyle === "christmas"
-    readonly property bool christmasRunning: isChristmas && showLayout && root.visible && moduleActive && (!barWindow || barWindow.visible !== false)
-    readonly property bool isMagnify: trayStyle === "magnify"
-    readonly property bool magnifyActive: isMagnify && trayHover.hovered
-    readonly property real magnifyPos: isVertical ? trayHover.point.position.y : trayHover.point.position.x
-    readonly property real magnifyReach: (iconSize + itemSpacing) * 2.2
-
-    function magnifyFor(center) {
-        if (!magnifyActive) return 1.0;
-        const d = Math.min(1, Math.abs(center - magnifyPos) / magnifyReach);
-        return 1.0 + 0.4 * (0.5 + 0.5 * Math.cos(d * Math.PI));
-    }
-
+    readonly property bool isHalloween: trayStyle === "halloween"
+    readonly property bool decorRunning: (isChristmas || isHalloween) && showLayout && root.visible && moduleActive && (!barWindow || barWindow.visible !== false)
     readonly property var decorKinds: ["hat", "holly", "snow", "bow", "star", "bell"]
+    readonly property var halloweenKinds: ["pumpkin", "bat", "spider", "hat", "ghost", "web"]
+    readonly property var christmasByCategory: ({ "music": "bell", "chat": "bow", "games": "hat", "network": "snow", "updates": "star" })
+    readonly property var halloweenByCategory: ({ "music": "ghost", "chat": "bat", "games": "pumpkin", "network": "web", "updates": "spider" })
     readonly property var decorTints: [Festive.red, Festive.gold, Festive.blue, Festive.green]
 
     function itemHash(text) {
@@ -43,14 +36,22 @@ BarFaceBase {
         return h;
     }
 
-    function decorKindFor(text, hash) {
+    function decorCategory(text) {
         let t = text.toLowerCase();
-        if (/spotify|music|player|audio|rhythmbox|mpd|easyeffects|pavucontrol|volume/.test(t)) return "bell";
-        if (/discord|vesktop|telegram|slack|signal|whatsapp|element|mail|thunderbird|chat|teams|zapzap/.test(t)) return "bow";
-        if (/steam|game|lutris|heroic|bottles|prism|minecraft/.test(t)) return "hat";
-        if (/network|nm-applet|wifi|bluetooth|blueman|vpn|syncthing|cloud|dropbox|drive/.test(t)) return "snow";
-        if (/update|pamac|package|octopi|flatpak|store/.test(t)) return "star";
-        return decorKinds[hash % decorKinds.length];
+        if (/spotify|music|player|audio|rhythmbox|mpd|easyeffects|pavucontrol|volume/.test(t)) return "music";
+        if (/discord|vesktop|telegram|slack|signal|whatsapp|element|mail|thunderbird|chat|teams|zapzap/.test(t)) return "chat";
+        if (/steam|game|lutris|heroic|bottles|prism|minecraft/.test(t)) return "games";
+        if (/network|nm-applet|wifi|bluetooth|blueman|vpn|syncthing|cloud|dropbox|drive/.test(t)) return "network";
+        if (/update|pamac|package|octopi|flatpak|store/.test(t)) return "updates";
+        return "";
+    }
+
+    function decorKindFor(text, hash) {
+        return christmasByCategory[decorCategory(text)] || decorKinds[hash % decorKinds.length];
+    }
+
+    function halloweenKindFor(text, hash) {
+        return halloweenByCategory[decorCategory(text)] || halloweenKinds[hash % halloweenKinds.length];
     }
 
     readonly property real iconSize: s(isCompact ? 15 : 16)
@@ -85,7 +86,7 @@ BarFaceBase {
     }
 
     Connections {
-        target: barWindow || null
+        target: (barWindow && !root.isPreview) ? barWindow : null
         function onPositionChangingChanged() {
             if (barWindow && barWindow.positionChanging) {
                 TrayMenuController.hide();
@@ -137,11 +138,6 @@ BarFaceBase {
         anchors.bottomMargin: (!root.isVertical || !root.isEndAligned) ? 0 : root.iconPadding
         spacing: root.itemSpacing
 
-        HoverHandler {
-            id: trayHover
-            enabled: root.isMagnify
-        }
-
         Repeater {
             id: trayRepeater
             model: root.moduleActive ? SystemTray.items : null
@@ -180,18 +176,30 @@ BarFaceBase {
                         kind: root.decorKindFor(trayIcon.identity, trayIcon.identityHash)
                         u: root.s(1)
                         iconSize: root.iconSize
-                        running: root.christmasRunning
+                        running: root.decorRunning
                         hovered: trayIcon.isHovered
                         seed: trayIcon.identityHash
                         tint: root.decorTints[(trayIcon.identityHash >> 3) % root.decorTints.length]
                     }
                 }
 
+                Loader {
+                    active: root.isHalloween
+                    sourceComponent: TrayHalloweenDecor {
+                        kind: root.halloweenKindFor(trayIcon.identity, trayIcon.identityHash)
+                        u: root.s(1)
+                        iconSize: root.iconSize
+                        running: root.decorRunning
+                        hovered: trayIcon.isHovered
+                        seed: trayIcon.identityHash
+                        tintIndex: trayIcon.identityHash >> 3
+                    }
+                }
+
                 property bool isHovered: trayMouse.containsMouse
                 property bool initAnimTrigger: false
-                readonly property real magnify: root.magnifyFor(root.isVertical ? y + height / 2 : x + width / 2)
-                opacity: initAnimTrigger ? (isHovered || (root.magnifyActive && magnify > 1.25) ? 1.0 : (root.isCompact ? 0.9 : 0.8)) : 0.0
-                scale: initAnimTrigger ? (root.isMagnify ? magnify : (isHovered ? 1.15 : 1.0)) : 0.0
+                opacity: initAnimTrigger ? (isHovered ? 1.0 : (root.isCompact ? 0.9 : 0.8)) : 0.0
+                scale: initAnimTrigger ? (isHovered ? 1.15 : 1.0) : 0.0
 
                 Component.onCompleted: {
                     if (barWindow && !barWindow.startupCascadeFinished) {
@@ -220,7 +228,7 @@ BarFaceBase {
                 }
 
                 Behavior on opacity { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
-                Behavior on scale { NumberAnimation { duration: root.magnifyActive ? 90 : 250; easing.type: Easing.OutCubic } }
+                Behavior on scale { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
 
                 function openMenu(action) {
                     TrayMenuController.cancelHide();

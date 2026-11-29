@@ -843,11 +843,11 @@
           "name": {
             "default": "Par défaut",
             "christmas": "Noël",
-            "magnify": "Loupe"
+            "halloween": "Halloween"
           },
           "default": "Icônes de zone de notification simples",
           "christmas": "Chaque application reçoit sa propre décoration festive",
-          "magnify": "Les icônes grossissent sous le curseur comme dans un dock"
+          "halloween": "Citrouilles, chauves-souris, araignées et fantômes hantent vos applications"
         }
       }
     },

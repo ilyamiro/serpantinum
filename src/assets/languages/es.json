@@ -843,11 +843,11 @@
           "name": {
             "default": "Predeterminado",
             "christmas": "Navidad",
-            "magnify": "Ampliar"
+            "halloween": "Halloween"
           },
           "default": "Iconos de bandeja simples",
           "christmas": "Cada aplicación recibe su propia decoración festiva",
-          "magnify": "Los iconos se agrandan bajo el cursor como en un dock"
+          "halloween": "Calabazas, murciélagos, arañas y fantasmas acechan tus aplicaciones"
         }
       }
     },

@@ -843,11 +843,11 @@
           "name": {
             "default": "Varsayılan",
             "christmas": "Noel",
-            "magnify": "Büyütme"
+            "halloween": "Cadılar Bayramı"
           },
           "default": "Sade tepsi simgeleri",
           "christmas": "Her uygulama kendine özel bir bayram süsü alır",
-          "magnify": "Simgeler imlecin altında dock gibi büyür"
+          "halloween": "Balkabakları, yarasalar, örümcekler ve hayaletler uygulamalarına musallat olur"
         }
       }
     },

@@ -843,11 +843,11 @@
           "name": {
             "default": "Zadano",
             "christmas": "Božić",
-            "magnify": "Povećanje"
+            "halloween": "Noć vještica"
           },
           "default": "Obične ikone trake",
           "christmas": "Svaka aplikacija dobiva vlastiti blagdanski ukras",
-          "magnify": "Ikone se povećavaju ispod pokazivača kao u docku"
+          "halloween": "Bundeve, šišmiši, pauci i duhovi opsjedaju tvoje aplikacije"
         }
       }
     },
