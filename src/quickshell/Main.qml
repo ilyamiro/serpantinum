@@ -416,6 +416,7 @@ ShellOverlayWindow {
             target: null
             acceptedButtons: Qt.LeftButton
             enabled: masterWindow.isCurrentDraggable
+                && !(masterWindow.activeWidgetItem && masterWindow.activeWidgetItem.dragBlocked === true)
 
             property real startX: 0
             property real startY: 0

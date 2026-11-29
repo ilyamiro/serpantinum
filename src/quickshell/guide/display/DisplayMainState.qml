@@ -8,7 +8,9 @@ GuideTab {
     id: displayTabRoot
 
     property var defaultDisplaySettings: ({
-        "monitors": {}
+        "monitors": {},
+        "primary": "",
+        "order": []
     })
 
     property var displaySettings: JSON.parse(JSON.stringify(Config.getSetting("display", defaultDisplaySettings)))
@@ -17,8 +19,130 @@ GuideTab {
 
     readonly property string compositor: Compositor.name
 
+    readonly property var arrangementMonitors: displayTabRoot.monitorsList.filter(function(m) {
+        return m && m.active !== false
+            && m.x !== undefined && m.x !== null
+            && m.y !== undefined && m.y !== null
+            && m.logicalWidth > 0 && m.logicalHeight > 0;
+    })
+    readonly property bool supportsArrangement: Compositor.supportsOutputPosition && displayTabRoot.arrangementMonitors.length > 1
+
+    readonly property string primaryMonitor: {
+        let p = displayTabRoot.displaySettings && displayTabRoot.displaySettings.primary ? String(displayTabRoot.displaySettings.primary) : "";
+        for (let i = 0; i < displayTabRoot.monitorsList.length; i++) {
+            if (displayTabRoot.monitorsList[i] && displayTabRoot.monitorsList[i].name === p) return p;
+        }
+        return displayTabRoot.monitorsList.length > 0 && displayTabRoot.monitorsList[0] ? displayTabRoot.monitorsList[0].name : "";
+    }
+
+    readonly property var sortedMonitors: {
+        let out = [];
+        let primary = displayTabRoot.primaryMonitor;
+        let list = displayTabRoot.monitorsList;
+        let order = displayTabRoot.monitorOrder;
+        let primaryMon = null;
+        let rest = [];
+
+        for (let i = 0; i < list.length; i++) {
+            let m = list[i];
+            if (!m) continue;
+            if (m.name === primary) primaryMon = m;
+            else rest.push({ mon: m, fallback: i, rank: order.indexOf(String(m.name)) });
+        }
+
+        rest.sort(function(a, b) {
+            let ra = a.rank >= 0 ? a.rank : 10000 + a.fallback;
+            let rb = b.rank >= 0 ? b.rank : 10000 + b.fallback;
+            if (ra !== rb) return ra - rb;
+            return a.fallback - b.fallback;
+        });
+
+        if (primaryMon) out.push(primaryMon);
+        for (let i = 0; i < rest.length; i++) out.push(rest[i].mon);
+        return out;
+    }
+
+    readonly property var monitorOrder: {
+        let order = displayTabRoot.displaySettings && displayTabRoot.displaySettings.order;
+        if (!order || order.length === undefined) return [];
+        let out = [];
+        for (let i = 0; i < order.length; i++) out.push(String(order[i]));
+        return out;
+    }
+
+    function orderedMonitorNames() {
+        let out = [];
+        let list = displayTabRoot.sortedMonitors;
+        for (let i = 0; i < list.length; i++) {
+            if (list[i] && list[i].name) out.push(list[i].name);
+        }
+        return out;
+    }
+
+    function monitorRank(name) {
+        return displayTabRoot.orderedMonitorNames().indexOf(String(name || ""));
+    }
+
+    function canMoveMonitorUp(name) {
+        return displayTabRoot.monitorRank(name) > 1;
+    }
+
+    function canMoveMonitorDown(name) {
+        let names = displayTabRoot.orderedMonitorNames();
+        let rank = names.indexOf(String(name || ""));
+        return rank >= 1 && rank < names.length - 1;
+    }
+
+    function moveMonitor(name, delta) {
+        let target = String(name || "");
+        if (!target || !delta) return;
+        let names = displayTabRoot.orderedMonitorNames();
+        let from = names.indexOf(target);
+        if (from < 1) return;
+        let to = from + delta;
+        if (to < 1 || to >= names.length) return;
+
+        let flick = displayTabRoot.primaryFlickable;
+        let scrollY = flick ? flick.contentY : -1;
+        let animate = displayTabRoot.animateCards;
+        displayTabRoot.animateCards = false;
+
+        names.splice(from, 1);
+        names.splice(to, 0, target);
+
+        let current = Config.getSetting("display", displayTabRoot.defaultDisplaySettings);
+        current.order = names;
+        Config.setSetting("display", current);
+        displayTabRoot.displaySettings = JSON.parse(JSON.stringify(current));
+
+        if (flick) {
+            displayTabRoot.pendingScrollY = scrollY;
+            displayTabRoot.pendingFlickable = flick;
+            scrollRestoreReset.restart();
+            Qt.callLater(function() {
+                if (!displayTabRoot.pendingFlickable) return;
+                let maxY = Math.max(0, displayTabRoot.pendingFlickable.contentHeight - displayTabRoot.pendingFlickable.height);
+                displayTabRoot.pendingFlickable.contentY = Math.min(displayTabRoot.pendingScrollY, maxY);
+            });
+        }
+        Qt.callLater(function() { displayTabRoot.animateCards = animate; });
+    }
+
     property string pendingMonName: ""
     property real pendingMonTemp: 50
+
+    property real pendingScrollY: -1
+    property var pendingFlickable: null
+
+    Timer {
+        id: scrollRestoreReset
+        interval: 400
+        repeat: false
+        onTriggered: {
+            displayTabRoot.pendingScrollY = -1;
+            displayTabRoot.pendingFlickable = null;
+        }
+    }
 
     property string pendingMonScaleName: ""
     property real pendingMonScaleVal: 1.0
@@ -182,6 +306,42 @@ GuideTab {
         displayTabRoot.displaySettings = JSON.parse(JSON.stringify(Config.getSetting("display", displayTabRoot.defaultDisplaySettings)));
     }
 
+    function monitorNumberFor(name) {
+        if (!name) return 0;
+        let list = displayTabRoot.sortedMonitors;
+        for (let i = 0; i < list.length; i++) {
+            if (list[i] && list[i].name === String(name)) return i + 1;
+        }
+        return 0;
+    }
+
+    function setPrimaryMonitor(name) {
+        if (!name) return;
+        let current = Config.getSetting("display", displayTabRoot.defaultDisplaySettings);
+        current.primary = String(name);
+        Config.setSetting("display", current);
+        displayTabRoot.displaySettings = JSON.parse(JSON.stringify(current));
+
+        let map = ({});
+        let n = 1;
+        map[String(name)] = n++;
+        let names = displayTabRoot.orderedMonitorNames();
+        for (let i = 0; i < names.length; i++) {
+            if (names[i] === String(name)) continue;
+            map[names[i]] = n++;
+        }
+        if (typeof DisplayIdentify !== "undefined") DisplayIdentify.show(map, 4000);
+    }
+
+    function identifyMonitors() {
+        let map = ({});
+        let list = displayTabRoot.sortedMonitors;
+        for (let i = 0; i < list.length; i++) {
+            if (list[i] && list[i].name) map[list[i].name] = i + 1;
+        }
+        if (typeof DisplayIdentify !== "undefined") DisplayIdentify.show(map, 4000);
+    }
+
     function validScalesForResolution(width, height) {
         if (!width || !height) return [1.0];
 
@@ -262,24 +422,38 @@ GuideTab {
                             let rr = m.refresh_rate ? Math.round(m.refresh_rate / 1000) : 60;
                             let sc = item.scale !== undefined ? item.scale : 1.0;
                             let isOff = item.active === false || item.is_active === false || (modes.length > 0 && (item.current_mode === null || item.current_mode === undefined));
+                            let logical = item.logical || null;
+                            let logicalW = logical && logical.width !== undefined ? logical.width : (sc > 0 ? Math.round(w / sc) : w);
+                            let logicalH = logical && logical.height !== undefined ? logical.height : (sc > 0 ? Math.round(h / sc) : h);
                             mList.push({
                                 name: k,
                                 dimensions: w + "x" + h,
                                 framerate: rr.toString(),
                                 scale: sc,
-                                active: !isOff
+                                active: !isOff,
+                                x: logical && logical.x !== undefined ? logical.x : undefined,
+                                y: logical && logical.y !== undefined ? logical.y : undefined,
+                                logicalWidth: logicalW,
+                                logicalHeight: logicalH
                             });
                         }
                     } else if (displayTabRoot.compositor === "mango") {
                         if (Array.isArray(data)) {
                             for (let i = 0; i < data.length; i++) {
                                 let item = data[i];
+                                let sc = item.scale !== undefined ? item.scale : 1.0;
+                                let w = item.width || 0;
+                                let h = item.height || 0;
                                 mList.push({
                                     name: item.name || "",
-                                    dimensions: (item.width || 0) + "x" + (item.height || 0),
+                                    dimensions: w + "x" + h,
                                     framerate: "60",
-                                    scale: item.scale !== undefined ? item.scale : 1.0,
-                                    active: item.active !== false
+                                    scale: sc,
+                                    active: item.active !== false,
+                                    x: item.x !== undefined ? item.x : undefined,
+                                    y: item.y !== undefined ? item.y : undefined,
+                                    logicalWidth: sc > 0 ? Math.round(w / sc) : w,
+                                    logicalHeight: sc > 0 ? Math.round(h / sc) : h
                                 });
                             }
                         }
@@ -290,12 +464,25 @@ GuideTab {
                                 let modes = item.modes || [];
                                 let cm = modes.find(m => m.current) || {};
                                 let rr = cm.refresh_mhz ? Math.round(cm.refresh_mhz / 1000) : 60;
+                                let sc = item.scale !== undefined ? item.scale : 1.0;
+                                let pos = item.position !== undefined ? item.position : item.pos;
+                                let posX = Array.isArray(pos) ? Number(pos[0]) : (pos && pos.x !== undefined ? Number(pos.x) : undefined);
+                                let posY = Array.isArray(pos) ? Number(pos[1]) : (pos && pos.y !== undefined ? Number(pos.y) : undefined);
+                                let ls = item.logical_size !== undefined ? item.logical_size : item.logicalSize;
+                                let lw = Array.isArray(ls) ? Number(ls[0]) : (ls && ls.width !== undefined ? Number(ls.width) : undefined);
+                                let lh = Array.isArray(ls) ? Number(ls[1]) : (ls && ls.height !== undefined ? Number(ls.height) : undefined);
+                                if (lw === undefined || !isFinite(lw) || lw <= 0) lw = sc > 0 ? Math.round((cm.width || 0) / sc) : (cm.width || 0);
+                                if (lh === undefined || !isFinite(lh) || lh <= 0) lh = sc > 0 ? Math.round((cm.height || 0) / sc) : (cm.height || 0);
                                 mList.push({
                                     name: item.name || "",
                                     dimensions: (cm.width || 0) + "x" + (cm.height || 0),
                                     framerate: rr.toString(),
-                                    scale: item.scale !== undefined ? item.scale : 1.0,
-                                    active: item.enabled !== false
+                                    scale: sc,
+                                    active: item.enabled !== false,
+                                    x: posX,
+                                    y: posY,
+                                    logicalWidth: lw,
+                                    logicalHeight: lh
                                 });
                             }
                         }
@@ -310,12 +497,17 @@ GuideTab {
                                 let rr = cm.refresh ? Math.round(cm.refresh / 1000) : 60;
                                 let sc = item.scale !== undefined ? item.scale : 1.0;
                                 let isOff = item.active === false;
+                                let rect = item.rect || {};
                                 mList.push({
                                     name: name,
                                     dimensions: w + "x" + h,
                                     framerate: rr.toString(),
                                     scale: sc,
-                                    active: !isOff
+                                    active: !isOff,
+                                    x: rect.x !== undefined ? rect.x : undefined,
+                                    y: rect.y !== undefined ? rect.y : undefined,
+                                    logicalWidth: rect.width !== undefined ? rect.width : (sc > 0 ? Math.round(w / sc) : w),
+                                    logicalHeight: rect.height !== undefined ? rect.height : (sc > 0 ? Math.round(h / sc) : h)
                                 });
                             }
                         }
@@ -324,17 +516,26 @@ GuideTab {
                             for (let i = 0; i < data.length; i++) {
                                 let item = data[i];
                                 let name = item.name || "";
-                                let w = item.width || 0;
-                                let h = item.height || 0;
                                 let rr = item.refreshRate ? Math.round(item.refreshRate) : 60;
                                 let sc = item.scale !== undefined ? item.scale : 1.0;
                                 let isOff = item.disabled === true;
+                                let physicalW = item.width || 0;
+                                let physicalH = item.height || 0;
+                                let transform = item.transform !== undefined ? Number(item.transform) : 0;
+                                let rotated = transform === 1 || transform === 3 || transform === 5 || transform === 7;
+                                let logicalW = sc > 0 ? Math.round((rotated ? physicalH : physicalW) / sc) : (rotated ? physicalH : physicalW);
+                                let logicalH = sc > 0 ? Math.round((rotated ? physicalW : physicalH) / sc) : (rotated ? physicalW : physicalH);
                                 mList.push({
                                     name: name,
-                                    dimensions: w + "x" + h,
+                                    dimensions: physicalW + "x" + physicalH,
                                     framerate: rr.toString(),
                                     scale: sc,
-                                    active: !isOff
+                                    active: !isOff,
+                                    x: item.x !== undefined ? item.x : undefined,
+                                    y: item.y !== undefined ? item.y : undefined,
+                                    logicalWidth: logicalW,
+                                    logicalHeight: logicalH,
+                                    focused: item.focused === true
                                 });
                             }
                         }
@@ -385,12 +586,146 @@ GuideTab {
         displayTabRoot.displaySettings = JSON.parse(JSON.stringify(current));
     }
 
+    function monitorByName(name) {
+        for (let i = 0; i < displayTabRoot.monitorsList.length; i++) {
+            let m = displayTabRoot.monitorsList[i];
+            if (m && m.name === name) return m;
+        }
+        return null;
+    }
+
+    function monitorLogicalSize(mon) {
+        if (!mon) return { w: 0, h: 0 };
+        let w = Number(mon.logicalWidth);
+        let h = Number(mon.logicalHeight);
+        if (isFinite(w) && w > 0 && isFinite(h) && h > 0) return { w: w, h: h };
+        let dims = String(mon.dimensions || "").split("x");
+        let pw = Number(dims[0]);
+        let ph = Number(dims[1]);
+        let sc = Number(mon.scale);
+        if (!isFinite(sc) || sc <= 0) sc = 1;
+        return {
+            w: isFinite(pw) && pw > 0 ? Math.round(pw / sc) : 0,
+            h: isFinite(ph) && ph > 0 ? Math.round(ph / sc) : 0
+        };
+    }
+
+    function rectsOverlap(a, b) {
+        let ow = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x);
+        let oh = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y);
+        return ow > 0.5 && oh > 0.5;
+    }
+
+    // Resolves overlapping rectangles before sending them to the compositor.
+    // The primary display keeps its position and any monitor that collides
+    // with an already placed one moves to the right of the whole group, so a
+    // valid layout is always sent even if the source positions were stale.
+    function sanitizeLayout(entries) {
+        if (!entries || entries.length === 0) return [];
+        let primary = displayTabRoot.primaryMonitor;
+        let ordered = [];
+        for (let i = 0; i < entries.length; i++) {
+            if (entries[i] && entries[i].name === primary) ordered.push(entries[i]);
+        }
+        for (let i = 0; i < entries.length; i++) {
+            let e = entries[i];
+            if (e && e.name !== primary) ordered.push(e);
+        }
+
+        let baseY = 0;
+        for (let i = 0; i < ordered.length; i++) {
+            if (ordered[i].name === primary) baseY = Math.round(Number(ordered[i].y));
+        }
+        if (!isFinite(baseY)) baseY = 0;
+
+        let placed = [];
+        let resolved = [];
+        let maxRight = -Infinity;
+
+        for (let i = 0; i < ordered.length; i++) {
+            let e = ordered[i];
+            let mon = displayTabRoot.monitorByName(e.name);
+            let size = displayTabRoot.monitorLogicalSize(mon);
+            let w = Number(e.w);
+            let h = Number(e.h);
+            if (!isFinite(w) || w <= 0) w = size.w;
+            if (!isFinite(h) || h <= 0) h = size.h;
+            if (!isFinite(w) || w <= 0) w = 1;
+            if (!isFinite(h) || h <= 0) h = 1;
+
+            let px = Math.round(Number(e.x));
+            let py = Math.round(Number(e.y));
+            if (!isFinite(px)) px = 0;
+            if (!isFinite(py)) py = 0;
+
+            let rect = { x: px, y: py, w: w, h: h, moved: false };
+            for (let j = 0; j < placed.length; j++) {
+                if (displayTabRoot.rectsOverlap(rect, placed[j])) {
+                    rect.moved = true;
+                    break;
+                }
+            }
+
+            if (rect.moved) {
+                if (!isFinite(maxRight)) maxRight = 0;
+                rect.x = Math.round(maxRight);
+                rect.y = Math.round(baseY);
+                let guard = 0;
+                while (guard < 200) {
+                    let conflict = false;
+                    for (let j = 0; j < placed.length; j++) {
+                        if (displayTabRoot.rectsOverlap(rect, placed[j])) { conflict = true; break; }
+                    }
+                    if (!conflict) break;
+                    maxRight = Math.max(maxRight, rect.x + w);
+                    rect.x = Math.round(maxRight);
+                    guard++;
+                }
+            }
+
+            placed.push(rect);
+            resolved.push({ name: e.name, x: rect.x, y: rect.y, w: w, h: h, moved: rect.moved });
+            if (!isFinite(maxRight) || rect.x + w > maxRight) maxRight = rect.x + w;
+        }
+
+        let out = [];
+        for (let i = 0; i < entries.length; i++) {
+            let e = entries[i];
+            if (!e) continue;
+            for (let j = 0; j < resolved.length; j++) {
+                if (resolved[j].name === e.name) {
+                    out.push({ name: resolved[j].name, x: resolved[j].x, y: resolved[j].y, moved: resolved[j].moved });
+                    break;
+                }
+            }
+        }
+        return out;
+    }
+
     function applyMonitorPower(monName, enabled) {
         if (!monName) return;
-        let mon = displayTabRoot.monitorsList.find(m => m.name === monName);
-        let modeStr = mon ? (mon.dimensions + "@" + mon.framerate) : "preferred";
+        let mon = displayTabRoot.monitorByName(monName);
+        let modeStr = mon && mon.dimensions ? (mon.dimensions + "@" + mon.framerate) : "preferred";
         let scaleVal = mon ? mon.scale : 1.0;
-        let cmd = Compositor.outputEnableCommand(monName, enabled, modeStr, scaleVal);
+        let posX = mon ? mon.x : undefined;
+        let posY = mon ? mon.y : undefined;
+
+        if (enabled && mon && posX !== undefined && posY !== undefined) {
+            let size = displayTabRoot.monitorLogicalSize(mon);
+            let positions = [];
+            for (let i = 0; i < displayTabRoot.arrangementMonitors.length; i++) {
+                let m = displayTabRoot.arrangementMonitors[i];
+                if (m.name === monName) continue;
+                positions.push({ name: m.name, x: Number(m.x), y: Number(m.y) });
+            }
+            positions.push({ name: monName, x: Number(posX), y: Number(posY), w: size.w, h: size.h });
+            let safe = displayTabRoot.sanitizeLayout(positions);
+            for (let i = 0; i < safe.length; i++) {
+                if (safe[i].name === monName) { posX = safe[i].x; posY = safe[i].y; break; }
+            }
+        }
+
+        let cmd = Compositor.outputEnableCommand(monName, enabled, modeStr, scaleVal, posX, posY);
         if (cmd !== "") {
             Quickshell.execDetached(["bash", "-c", cmd]);
         }
@@ -398,12 +733,110 @@ GuideTab {
 
     function applyMonitorScale(monName, scaleVal) {
         if (!monName || !scaleVal) return;
-        let mon = displayTabRoot.monitorsList.find(m => m.name === monName);
-        let modeStr = mon ? (mon.dimensions + "@" + mon.framerate) : "preferred";
-        let cmd = Compositor.outputScaleCommand(monName, scaleVal, modeStr);
-        if (cmd !== "") {
-            Quickshell.execDetached(["bash", "-c", cmd]);
+        let mon = displayTabRoot.monitorByName(monName);
+        if (!mon) return;
+
+        let sc = Number(scaleVal);
+        if (!isFinite(sc) || sc <= 0) return;
+
+        let modeStr = mon.dimensions ? (mon.dimensions + "@" + mon.framerate) : "preferred";
+        let size = displayTabRoot.monitorLogicalSize(mon);
+        let dims = String(mon.dimensions || "").split("x");
+        let pw = Number(dims[0]);
+        let ph = Number(dims[1]);
+        let nw = isFinite(pw) && pw > 0 ? Math.max(1, Math.round(pw / sc)) : size.w;
+        let nh = isFinite(ph) && ph > 0 ? Math.max(1, Math.round(ph / sc)) : size.h;
+
+        let positions = [];
+        for (let i = 0; i < displayTabRoot.arrangementMonitors.length; i++) {
+            let m = displayTabRoot.arrangementMonitors[i];
+            if (m.name === monName) {
+                positions.push({ name: m.name, x: Number(m.x), y: Number(m.y), w: nw, h: nh });
+            } else {
+                positions.push({ name: m.name, x: Number(m.x), y: Number(m.y) });
+            }
         }
+
+        if (positions.length === 0) {
+            let cmd = Compositor.outputScaleCommand(monName, sc, modeStr, mon.x, mon.y);
+            if (cmd !== "") Quickshell.execDetached(["bash", "-c", cmd]);
+            return;
+        }
+
+        // On Hyprland the new scale has to travel inside the position batch,
+        // otherwise the scale and the position would be applied separately.
+        let targetListed = false;
+        for (let i = 0; i < positions.length; i++) {
+            if (positions[i].name === monName) targetListed = true;
+        }
+        if (!targetListed && isFinite(Number(mon.x)) && isFinite(Number(mon.y))) {
+            positions.push({ name: monName, x: Number(mon.x), y: Number(mon.y), w: nw, h: nh });
+        }
+
+        let safe = displayTabRoot.sanitizeLayout(positions);
+        let entries = [];
+        let targetIncluded = false;
+        for (let i = 0; i < safe.length; i++) {
+            let p = safe[i];
+            let m = displayTabRoot.monitorByName(p.name);
+            if (!m || m.active === false) continue;
+            let moved = Math.round(Number(m.x)) !== p.x || Math.round(Number(m.y)) !== p.y;
+            if (p.name !== monName && !moved) continue;
+            if (p.name === monName) targetIncluded = true;
+            let mMode = m.dimensions ? (m.dimensions + "@" + m.framerate) : "preferred";
+            entries.push({ name: p.name, x: p.x, y: p.y, mode: mMode, scale: p.name === monName ? sc : m.scale });
+        }
+
+        // Other compositors set scale and position with separate commands, so
+        // the scale command is prepended to the batch.
+        let cmds = [];
+        if (Compositor.name !== "hyprland" || !targetIncluded) {
+            let scaleCmd = Compositor.outputScaleCommand(monName, sc, modeStr, mon.x, mon.y);
+            if (scaleCmd !== "") cmds.push(scaleCmd);
+        }
+        let cmd = Compositor.outputPositionsCommand(entries);
+        if (cmd !== "") cmds.push(cmd);
+        if (cmds.length > 0) {
+            Quickshell.execDetached(["bash", "-c", cmds.join("\n")]);
+        }
+        displayTabRoot.saveMonitorPositions(safe);
+        arrangementReloadTimer.restart();
+    }
+
+    function saveMonitorPositions(positions) {
+        if (!positions || positions.length === 0) return;
+        let current = Config.getSetting("display", displayTabRoot.defaultDisplaySettings);
+        if (!current.monitors) current.monitors = {};
+        for (let i = 0; i < positions.length; i++) {
+            let p = positions[i];
+            if (!p || !p.name) continue;
+            if (!current.monitors[p.name]) current.monitors[p.name] = {};
+            current.monitors[p.name].x = p.x;
+            current.monitors[p.name].y = p.y;
+        }
+        Config.setSetting("display", current);
+        displayTabRoot.displaySettings = JSON.parse(JSON.stringify(current));
+    }
+
+    function applyMonitorArrangement(positions) {
+        if (!positions || positions.length === 0) return [];
+        let safe = displayTabRoot.sanitizeLayout(positions);
+        let entries = [];
+        for (let i = 0; i < safe.length; i++) {
+            let p = safe[i];
+            if (!p || !p.name) continue;
+            let mon = displayTabRoot.monitorByName(p.name);
+            if (!mon || mon.active === false) continue;
+            let modeStr = mon.dimensions ? (mon.dimensions + "@" + mon.framerate) : "preferred";
+            entries.push({ name: p.name, x: p.x, y: p.y, mode: modeStr, scale: mon.scale });
+        }
+        if (entries.length > 0) {
+            let cmd = Compositor.outputPositionsCommand(entries);
+            if (cmd !== "") Quickshell.execDetached(["bash", "-c", cmd]);
+        }
+        displayTabRoot.saveMonitorPositions(safe);
+        arrangementReloadTimer.restart();
+        return safe;
     }
 
     function updateMonitorSettingDebounced(monName, tempVal) {
@@ -456,6 +889,13 @@ GuideTab {
     Timer {
         id: reloadMonitorsDebounceTimer
         interval: 220
+        repeat: false
+        onTriggered: displayTabRoot.reloadMonitors()
+    }
+
+    Timer {
+        id: arrangementReloadTimer
+        interval: 650
         repeat: false
         onTriggered: displayTabRoot.reloadMonitors()
     }

@@ -80,6 +80,10 @@ The configuration file is located at `~/.config/serpantinum/settings.json` (or `
 | `display.monitors.<name>.enabled` | `boolean` | `true` | Output power state toggled via compositor IPC (Hyprland, Sway, Niri, Mango, Umbriel). |
 | `display.monitors.<name>.powerEnabled` | `boolean` | `true` | Whether the monitor output is powered on. |
 | `display.monitors.<name>.scale` | `number` | `1.0` | Output scaling factor (e.g., `1.0`, `1.25`, `1.5`, `2.0`). |
+| `display.monitors.<name>.x` | `number` | unset | Saved logical X position, restored at startup. New monitors are placed to the right once a layout has been saved. |
+| `display.monitors.<name>.y` | `number` | unset | Saved logical Y position, restored at startup. |
+| `display.primary` | `string` | first monitor | Monitor shown first in the display list and numbered as display 1. |
+| `display.order` | `string[]` | detected order | Monitor names in display-number order for everything except the primary. |
 | `display.monitors.<name>.auto` | `boolean` | `false` | Automatically calculates night-light color temperature from local sunrise and sunset. |
 | `display.monitors.<name>.temperature` | `number` | `50` | Night light warmth level (`0` to `100`). |
 

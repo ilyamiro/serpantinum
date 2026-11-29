@@ -16,6 +16,7 @@ Item {
     focus: true
 
     readonly property bool isGuidePopup: true
+    property bool dragBlocked: false
     property int openModalCount: 0
     readonly property bool handlesEscape: searchActive || openModalCount > 0 || focusInContent()
     readonly property bool compact: width < s(780)

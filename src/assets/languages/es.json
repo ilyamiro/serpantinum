@@ -354,6 +354,24 @@
         "title": "Habilitar este monitor",
         "desc": "Desactivar esto apagará este monitor"
       },
+      "arrangement": {
+        "title": "Organizar pantallas",
+        "desc": "Arrastra las pantallas para que coincidan con su posición física",
+        "hint": "Arrastra libremente; la pantalla se pega al soltar.",
+        "pending": "Ajusta la disposición y pulsa Aplicar.",
+        "applied": "Disposición de pantallas aplicada",
+        "auto": "Auto-organizar",
+        "identify": "Identificar",
+        "reset": "Restablecer",
+        "unsaved": "Sin guardar",
+        "apply": "Aplicar"
+      },
+      "primary": {
+        "title": "Hacer pantalla principal",
+        "desc": "Mueve esta pantalla arriba y la numera como 1",
+        "button": "Hacer principal",
+        "badge": "Principal"
+      },
       "schedule": {
         "title": "Horario automático",
         "desc": "Ajustar temperatura de color automáticamente según el amanecer y atardecer"

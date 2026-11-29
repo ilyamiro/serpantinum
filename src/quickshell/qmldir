@@ -3,6 +3,7 @@ Dim 1.0 Dim.qml
 Main 1.0 Main.qml
 ShellOverlayWindow 1.0 ShellOverlayWindow.qml
 HostedPanel 1.0 HostedPanel.qml
+DisplayIdentifyOverlay 1.0 DisplayIdentifyOverlay.qml
 PopoutMenuWindow 1.0 popouts/PopoutMenuWindow.qml
 
 Bar 1.0 bar/Bar.qml
@@ -62,6 +63,8 @@ singleton Brightness 1.0 singletons/system/Brightness.qml
 singleton Caching 1.0 singletons/system/Caching.qml
 JsonStateFile 1.0 singletons/system/JsonStateFile.qml
 singleton Compositor 1.0 singletons/system/Compositor.qml
+singleton DisplayLayout 1.0 singletons/system/DisplayLayout.qml
+singleton DisplayIdentify 1.0 singletons/system/DisplayIdentify.qml
 singleton Config 1.0 singletons/system/Config.qml
 singleton Connectivity 1.0 singletons/system/Connectivity.qml
 singleton CurrentFocus 1.0 singletons/system/CurrentFocus.qml

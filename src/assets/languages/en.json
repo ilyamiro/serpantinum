@@ -368,6 +368,24 @@
         "title": "Enable this monitor",
         "desc": "Turning this off would disable this monitor"
       },
+      "arrangement": {
+        "title": "Arrange displays",
+        "desc": "Drag displays to match their physical position",
+        "hint": "Drag freely; the display attaches when you release.",
+        "pending": "Adjust the layout, then press Apply.",
+        "applied": "Display layout applied",
+        "auto": "Auto arrange",
+        "identify": "Identify",
+        "reset": "Reset",
+        "unsaved": "Unsaved",
+        "apply": "Apply"
+      },
+      "primary": {
+        "title": "Make primary display",
+        "desc": "Move this display to the top and number it 1",
+        "button": "Set as primary",
+        "badge": "Primary"
+      },
       "schedule": {
         "title": "Automated schedule",
         "desc": "Adjust color temperature automatically based on sunset and sunrise in"

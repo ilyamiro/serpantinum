@@ -54,6 +54,7 @@ ShellRoot {
 
     Main {}
     Bar {}
+    DisplayIdentifyOverlay {}
     Lock {}
     WidgetRedactor {}
     LockRedactor {}
@@ -114,6 +115,7 @@ ShellRoot {
         Qt.application.domain = "serpantinum.org";
         Qt.application.name = "serpantinum";
         FirstLaunch.checkFirstLaunch();
+        DisplayLayout.ensureStarted();
         SysNotif.checkBattery();
         WeatherAlerts.isQuietNow();
         GovAlerts.refresh();

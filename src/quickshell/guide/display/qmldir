@@ -1,5 +1,6 @@
 SavePresetPopup 1.0 SavePresetPopup.qml
 DisplayMainState 1.0 DisplayMainState.qml
+DisplayArrangementSection 1.0 DisplayArrangementSection.qml
 DisplayMonitorCard 1.0 DisplayMonitorCard.qml
 DisplayWidgetsState 1.0 DisplayWidgetsState.qml
 WidgetMonitorCard 1.0 WidgetMonitorCard.qml

@@ -3,6 +3,7 @@ import QtQuick.Layouts
 import "../../"
 import "../../reusables"
 import "../../reusables/guide"
+import "../../reusables/buttons"
 
 Rectangle {
     id: monDelegate
@@ -17,6 +18,7 @@ Rectangle {
 
     property string monName: modelData.name
     property var monSettings: (monDelegate.tab && monDelegate.tab.displaySettings && monDelegate.tab.displaySettings.monitors && monDelegate.tab.displaySettings.monitors[monName]) ? monDelegate.tab.displaySettings.monitors[monName] : ({})
+    readonly property bool isPrimary: monName === monDelegate.tab.primaryMonitor
 
     property bool monitorPowered: monSettings && monSettings.powerEnabled !== undefined ? monSettings.powerEnabled : (modelData && modelData.active !== undefined ? modelData.active : true)
     property bool filterEnabled: monSettings && monSettings.enabled !== undefined ? monSettings.enabled : false
@@ -98,12 +100,82 @@ Rectangle {
             Layout.rightMargin: rootObj.s(4)
             spacing: rootObj.s(8)
 
+            Rectangle {
+                Layout.preferredWidth: rootObj.s(22)
+                Layout.preferredHeight: rootObj.s(22)
+                Layout.alignment: Qt.AlignVCenter
+                radius: width / 2
+                color: Qt.alpha(ThemeBackend.mauve, 0.18)
+                border.width: 1
+                border.color: Qt.alpha(ThemeBackend.mauve, 0.5)
+
+                Text {
+                    anchors.centerIn: parent
+                    text: monDelegate.tab.monitorNumberFor(monDelegate.monName)
+                    color: ThemeBackend.mauve
+                    font.family: ThemeBackend.fontFamily
+                    font.bold: true
+                    font.pixelSize: rootObj.s(11)
+                }
+            }
+
+            Row {
+                visible: !monDelegate.isPrimary && monDelegate.tab.sortedMonitors.length > 2
+                Layout.alignment: Qt.AlignVCenter
+                spacing: rootObj.s(2)
+
+                IconButton {
+                    size: rootObj.s(20)
+                    cornerRadius: rootObj.s(6)
+                    buttonIcon: "󰁝"
+                    iconFontSize: rootObj.s(12)
+                    accentColor: Qt.alpha(ThemeBackend.surface1, 0.5)
+                    textColor: ThemeBackend.subtext0
+                    bgOpacity: 0.6
+                    enabled: monDelegate.tab.canMoveMonitorUp(monDelegate.monName)
+                    opacity: enabled ? 1.0 : 0.3
+                    onClicked: monDelegate.tab.moveMonitor(monDelegate.monName, -1)
+                }
+
+                IconButton {
+                    size: rootObj.s(20)
+                    cornerRadius: rootObj.s(6)
+                    buttonIcon: "󰁅"
+                    iconFontSize: rootObj.s(12)
+                    accentColor: Qt.alpha(ThemeBackend.surface1, 0.5)
+                    textColor: ThemeBackend.subtext0
+                    bgOpacity: 0.6
+                    enabled: monDelegate.tab.canMoveMonitorDown(monDelegate.monName)
+                    opacity: enabled ? 1.0 : 0.3
+                    onClicked: monDelegate.tab.moveMonitor(monDelegate.monName, 1)
+                }
+            }
+
             Text {
                 text: modelData.name
                 font.family: ThemeBackend.fontFamily
                 font.pixelSize: rootObj.s(16)
                 font.bold: true
                 color: ThemeBackend.text
+            }
+
+            Rectangle {
+                visible: monDelegate.isPrimary
+                Layout.preferredHeight: rootObj.s(18)
+                Layout.preferredWidth: primaryBadgeText.implicitWidth + rootObj.s(12)
+                Layout.alignment: Qt.AlignVCenter
+                radius: height / 2
+                color: Qt.alpha(ThemeBackend.mauve, 0.16)
+
+                Text {
+                    id: primaryBadgeText
+                    anchors.centerIn: parent
+                    text: I18n.t("guide.display.primary.badge", "Primary")
+                    color: ThemeBackend.mauve
+                    font.family: ThemeBackend.fontFamily
+                    font.pixelSize: rootObj.s(9)
+                    font.bold: true
+                }
             }
 
             Item { Layout.fillWidth: true }
@@ -332,6 +404,32 @@ Rectangle {
                         monDelegate.tab.pendingMonScaleName = "";
                     }
                 }
+            }
+        }
+
+        SettingsRow {
+            visible: !monDelegate.isPrimary
+            rootObj: monDelegate.rootObj
+            settingId: "display_primary_" + monDelegate.monName
+            section: monDelegate.monName
+            searchKeywords: "display primary main monitor screen default first top reorder " + monDelegate.monName
+            baseColor: Qt.alpha(ThemeBackend.surface1, 0.35)
+            icon: "󰓎"
+            title: I18n.t("guide.display.primary.title", "Make primary display")
+            description: I18n.t("guide.display.primary.desc", "Move this display to the top and number it 1")
+
+            ClickButton {
+                Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                buttonText: I18n.t("guide.display.primary.button", "Set as primary")
+                buttonIcon: "󰐕"
+                iconFontSize: rootObj.s(13)
+                textFontSize: rootObj.s(11)
+                horizontalPadding: rootObj.s(12)
+                cornerRadius: rootObj.s(8)
+                implicitHeight: rootObj.s(30)
+                accentColor: ThemeBackend.surface1
+                textColor: ThemeBackend.text
+                onClicked: monDelegate.tab.setPrimaryMonitor(monDelegate.monName)
             }
         }
     }
