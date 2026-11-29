@@ -133,8 +133,8 @@ ShellOverlayWindow {
     }
 
     function restartItemsIntro() {
-        introItems = 0.0;
         itemsIntroSequence.restart();
+        introItems = 0.0;
     }
 
     SequentialAnimation {
@@ -438,16 +438,21 @@ ShellOverlayWindow {
                 lastEmojiQuery = "\0";
             }
             itemsIntroSequence.stop();
-            introItems = 0.0;
             launcherWindow.appsLoaded = false;
-            appList.resetScroll();
-            emojiGrid.resetScroll();
             filterDebounceTimer.stop();
             launcherWindow.stopFocusAcquire();
             keyboardNavTimer.stop();
             if (fileSearchProcess.running) {
                 fileSearchProcess.running = false;
             }
+        }
+    }
+
+    onVisibleChanged: {
+        if (!visible && !isVisible) {
+            introItems = 0.0;
+            appList.resetScroll();
+            emojiGrid.resetScroll();
             if (launcherWindow.smartRanking) {
                 loadApps();
                 executeFilter("");
@@ -1658,7 +1663,7 @@ ShellOverlayWindow {
                                      ? launcherWindow.getItemOpacity(appList.currentIndex)
                                      : 0.0
                             Behavior on opacity {
-                                enabled: !itemsIntroSequence.running
+                                enabled: !itemsIntroSequence.running && launcherWindow.isVisible && launcherWindow.introItems >= 1.0
                                 NumberAnimation {
                                     duration: 170
                                     easing.type: Easing.OutCubic
