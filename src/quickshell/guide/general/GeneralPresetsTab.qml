@@ -324,6 +324,9 @@ GuideTab {
         if (preset && !preset.isSystem) preset = presets.find(p => p.id === preset.id) || preset;
         if (!preset || !preset.settings) return;
         let settings = preset.isSystem ? mergeSettings(Config.rawSettings || {}, preset.settings) : preset.settings;
+        if (preset.isSystem && preset.notificationSound && systemAssetsDir !== "") {
+            settings = mergeSettings(settings, { "notifications": { "soundFile":systemAssetsDir + "/" + preset.notificationSound } });
+        }
         Config.replaceSettings(withLocalMachineSettings(withInstalledDockApps(settings)));
 
         let widgets = preset.widgets || {};

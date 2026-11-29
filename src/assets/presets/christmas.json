@@ -1,6 +1,7 @@
 {
   "name": "Christmas",
   "wallpaper": "wallpapers/christmas.jpg",
+  "notificationSound": "sounds/notifications/Sleigh.mp3",
   "snapshot": {
     "screen": "HEADLESS-1",
     "width": 1920,
@@ -76,7 +77,7 @@
     },
     "bar": {
       "menuStyle": "christmas",
-      "workspacesStyle": "christmas",
+      "workspacesStyle": "christmas-2",
       "mediaStyle": "christmas",
       "timeStyle": "christmas",
       "weatherStyle": "christmas",
