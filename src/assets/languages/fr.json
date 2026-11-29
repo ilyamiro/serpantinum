@@ -354,6 +354,24 @@
         "title": "Activer cet écran",
         "desc": "Désactiver cette option éteindra cet écran"
       },
+      "arrangement": {
+        "title": "Organiser les écrans",
+        "desc": "Faites glisser les écrans pour reproduire leur position physique",
+        "hint": "Glissez librement ; l'écran s'accroche au relâchement.",
+        "pending": "Ajustez la disposition, puis appuyez sur Appliquer.",
+        "applied": "Disposition des écrans appliquée",
+        "auto": "Disposition automatique",
+        "identify": "Identifier",
+        "reset": "Réinitialiser",
+        "unsaved": "Non enregistré",
+        "apply": "Appliquer"
+      },
+      "primary": {
+        "title": "Définir comme écran principal",
+        "desc": "Place cet écran en haut et le numérote 1",
+        "button": "Définir comme principal",
+        "badge": "Principal"
+      },
       "schedule": {
         "title": "Planification automatique",
         "desc": "Ajuster automatiquement la température de couleur selon le coucher et le lever du soleil à"

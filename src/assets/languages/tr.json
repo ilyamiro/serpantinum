@@ -354,6 +354,24 @@
         "title": "Bu monitörü etkinleştir",
         "desc": "Bunu kapatmak bu monitörü devre dışı bırakır"
       },
+      "arrangement": {
+        "title": "Ekranları düzenle",
+        "desc": "Ekranları fiziksel konumlarına göre sürükleyin",
+        "hint": "Serbestçe sürükleyin; ekran bıraktığınızda yapışır.",
+        "pending": "Düzeni ayarlayın, ardından Uygula'ya basın.",
+        "applied": "Ekran düzeni uygulandı",
+        "auto": "Otomatik düzenle",
+        "identify": "Tanımla",
+        "reset": "Sıfırla",
+        "unsaved": "Kaydedilmedi",
+        "apply": "Uygula"
+      },
+      "primary": {
+        "title": "Birincil ekran yap",
+        "desc": "Bu ekranı en üste taşır ve 1 olarak numaralandırır",
+        "button": "Birincil yap",
+        "badge": "Birincil"
+      },
       "schedule": {
         "title": "Otomatik zamanlama",
         "desc": "Renk sıcaklığını gün batımı ve gün doğumuna göre otomatik olarak ayarlayın:"

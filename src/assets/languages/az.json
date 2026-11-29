@@ -354,6 +354,24 @@
         "title": "Bu monitoru aktivləşdir",
         "desc": "Bunu söndürsəniz, bu monitor sönəcək"
       },
+      "arrangement": {
+        "title": "Ekranları düzənlə",
+        "desc": "Ekranları fiziki mövqelərinə uyğun olaraq sürükləyin",
+        "hint": "Sərbəst sürükləyin; ekran buraxdıqda birləşir.",
+        "pending": "Düzəni tənzimləyin, sonra Tətbiq et düyməsinə basın.",
+        "applied": "Ekran düzəni tətbiq edildi",
+        "auto": "Avtomatik düzənlə",
+        "identify": "Müəyyən et",
+        "reset": "Sıfırla",
+        "unsaved": "Yadda saxlanılmayıb",
+        "apply": "Tətbiq et"
+      },
+      "primary": {
+        "title": "Əsas ekran et",
+        "desc": "Bu ekranı yuxarıya köçürür və 1 kimi nömrələyir",
+        "button": "Əsas kimi təyin et",
+        "badge": "Əsas"
+      },
       "schedule": {
         "title": "Avtomatik cədvəl",
         "desc": "Rəng temperaturunu bu məkanda günəşin batmasına və doğmasına əsasən avtomatik tənzimlə:"

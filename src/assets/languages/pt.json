@@ -354,6 +354,24 @@
         "title": "Ativar este monitor",
         "desc": "Desligar isto desativa o monitor"
       },
+      "arrangement": {
+        "title": "Organizar monitores",
+        "desc": "Arraste os monitores para corresponder à posição física",
+        "hint": "Arraste livremente; o monitor se encaixa ao soltar.",
+        "pending": "Ajuste o layout e clique em Aplicar.",
+        "applied": "Layout dos monitores aplicado",
+        "auto": "Organizar automaticamente",
+        "identify": "Identificar",
+        "reset": "Redefinir",
+        "unsaved": "Não salvo",
+        "apply": "Aplicar"
+      },
+      "primary": {
+        "title": "Definir monitor principal",
+        "desc": "Move este monitor para o topo e o numera como 1",
+        "button": "Definir como principal",
+        "badge": "Principal"
+      },
       "schedule": {
         "title": "Agendamento automático",
         "desc": "Ajusta a temperatura de cor automaticamente com base no pôr e nascer do sol em"

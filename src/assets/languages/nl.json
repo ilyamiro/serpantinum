@@ -354,6 +354,24 @@
         "title": "Deze monitor inschakelen",
         "desc": "Door dit uit te schakelen wordt deze monitor gedeactiveerd"
       },
+      "arrangement": {
+        "title": "Schermen ordenen",
+        "desc": "Sleep schermen om hun fysieke positie na te bootsen",
+        "hint": "Sleep vrij; het scherm wordt vastgezet bij loslaten.",
+        "pending": "Pas de indeling aan en druk op Toepassen.",
+        "applied": "Schermindeling toegepast",
+        "auto": "Automatisch ordenen",
+        "identify": "Identificeren",
+        "reset": "Herstellen",
+        "unsaved": "Niet opgeslagen",
+        "apply": "Toepassen"
+      },
+      "primary": {
+        "title": "Hoofdscherm maken",
+        "desc": "Verplaatst dit scherm naar boven en nummert het als 1",
+        "button": "Als hoofdscherm instellen",
+        "badge": "Hoofd"
+      },
       "schedule": {
         "title": "Automatisch schema",
         "desc": "Kleurtemperatuur automatisch aanpassen op basis van zonsopgang en zonsondergang"

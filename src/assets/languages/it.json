@@ -354,6 +354,24 @@
         "title": "Abilita questo monitor",
         "desc": "Disabilitarlo disabiliterebbe questo monitor"
       },
+      "arrangement": {
+        "title": "Disponi schermi",
+        "desc": "Trascina gli schermi per riprodurre la loro posizione fisica",
+        "hint": "Trascina liberamente; lo schermo si aggancia al rilascio.",
+        "pending": "Regola la disposizione, poi premi Applica.",
+        "applied": "Disposizione degli schermi applicata",
+        "auto": "Disponi automaticamente",
+        "identify": "Identifica",
+        "reset": "Reimposta",
+        "unsaved": "Non salvato",
+        "apply": "Applica"
+      },
+      "primary": {
+        "title": "Imposta schermo principale",
+        "desc": "Sposta questo schermo in alto e lo numera come 1",
+        "button": "Imposta come principale",
+        "badge": "Principale"
+      },
       "schedule": {
         "title": "Programmazione automatizzata",
         "desc": "Regola automaticamente la temperatura del colore in base al tramonto e all'alba"

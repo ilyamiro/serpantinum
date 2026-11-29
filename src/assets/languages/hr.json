@@ -354,6 +354,24 @@
         "title": "Omogući ovaj monitor",
         "desc": "Isključivanjem će se onemogućiti ovaj monitor"
       },
+      "arrangement": {
+        "title": "Rasporedi zaslone",
+        "desc": "Povucite zaslone kako bi odgovarali njihovu fizičkom položaju",
+        "hint": "Povlačite slobodno; zaslon se pripaja pri otpuštanju.",
+        "pending": "Prilagodite raspored, zatim pritisnite Primijeni.",
+        "applied": "Raspored zaslona primijenjen",
+        "auto": "Automatski rasporedi",
+        "identify": "Prepoznaj",
+        "reset": "Vrati",
+        "unsaved": "Nespremljeno",
+        "apply": "Primijeni"
+      },
+      "primary": {
+        "title": "Postavi kao glavni zaslon",
+        "desc": "Premješta ovaj zaslon na vrh i numerira ga kao 1",
+        "button": "Postavi kao glavni",
+        "badge": "Glavni"
+      },
       "schedule": {
         "title": "Automatski raspored",
         "desc": "Automatski prilagodi temperaturu boje prema zalasku i izlasku sunca na lokaciji"

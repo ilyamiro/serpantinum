@@ -354,6 +354,24 @@
         "title": "Aktifkan monitor ini",
         "desc": "Mematikan ini akan menonaktifkan monitor ini"
       },
+      "arrangement": {
+        "title": "Atur tampilan",
+        "desc": "Seret tampilan agar sesuai dengan posisi fisiknya",
+        "hint": "Seret dengan bebas; tampilan akan menempel saat dilepas.",
+        "pending": "Sesuaikan tata letak, lalu tekan Terapkan.",
+        "applied": "Tata letak tampilan diterapkan",
+        "auto": "Atur otomatis",
+        "identify": "Identifikasi",
+        "reset": "Atur ulang",
+        "unsaved": "Belum disimpan",
+        "apply": "Terapkan"
+      },
+      "primary": {
+        "title": "Jadikan tampilan utama",
+        "desc": "Memindahkan tampilan ini ke atas dan memberinya nomor 1",
+        "button": "Jadikan utama",
+        "badge": "Utama"
+      },
       "schedule": {
         "title": "Jadwal otomatis",
         "desc": "Sesuaikan suhu warna secara otomatis berdasarkan matahari terbenam dan terbit di"

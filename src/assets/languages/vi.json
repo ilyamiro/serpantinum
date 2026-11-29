@@ -354,6 +354,24 @@
         "title": "Bật màn hình này",
         "desc": "Tắt tính năng này sẽ vô hiệu hóa màn hình này"
       },
+      "arrangement": {
+        "title": "Sắp xếp màn hình",
+        "desc": "Kéo màn hình để khớp với vị trí thực tế",
+        "hint": "Kéo tự do; màn hình sẽ gắn vào khi bạn thả ra.",
+        "pending": "Điều chỉnh bố cục rồi nhấn Áp dụng.",
+        "applied": "Đã áp dụng bố cục màn hình",
+        "auto": "Tự động sắp xếp",
+        "identify": "Nhận diện",
+        "reset": "Đặt lại",
+        "unsaved": "Chưa lưu",
+        "apply": "Áp dụng"
+      },
+      "primary": {
+        "title": "Đặt làm màn hình chính",
+        "desc": "Chuyển màn hình này lên đầu và đánh số 1",
+        "button": "Đặt làm chính",
+        "badge": "Chính"
+      },
       "schedule": {
         "title": "Lịch trình tự động",
         "desc": "Tự động điều chỉnh nhiệt độ màu dựa trên hoàng hôn và bình minh"

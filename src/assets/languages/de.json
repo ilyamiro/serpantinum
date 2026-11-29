@@ -354,6 +354,24 @@
         "title": "Diesen Monitor aktivieren",
         "desc": "Durch Deaktivieren wird dieser Monitor abgeschaltet"
       },
+      "arrangement": {
+        "title": "Bildschirme anordnen",
+        "desc": "Bildschirme ziehen, um ihre physische Position abzubilden",
+        "hint": "Frei ziehen; der Bildschirm wird beim Loslassen angedockt.",
+        "pending": "Layout anpassen und dann auf Anwenden drücken.",
+        "applied": "Bildschirmlayout angewendet",
+        "auto": "Automatisch anordnen",
+        "identify": "Identifizieren",
+        "reset": "Zurücksetzen",
+        "unsaved": "Nicht gespeichert",
+        "apply": "Anwenden"
+      },
+      "primary": {
+        "title": "Als Hauptbildschirm festlegen",
+        "desc": "Verschiebt diesen Bildschirm nach oben und nummeriert ihn als 1",
+        "button": "Als Hauptbildschirm",
+        "badge": "Haupt"
+      },
       "schedule": {
         "title": "Automatischer Zeitplan",
         "desc": "Farbtemperatur automatisch an Sonnenauf- und -untergang anpassen"

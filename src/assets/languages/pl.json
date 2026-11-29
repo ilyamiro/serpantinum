@@ -1362,6 +1362,24 @@
         "title": "Włącz ten monitor",
         "desc": "Wyłączenie tej opcji spowoduje wyłączenie tego monitora"
       },
+      "arrangement": {
+        "title": "Rozmieszczanie monitorów",
+        "desc": "Przeciągnij monitory, aby odpowiadały ich fizycznemu położeniu",
+        "hint": "Przeciągaj swobodnie; monitor przyłącza się po zwolnieniu.",
+        "pending": "Dostosuj układ, a następnie naciśnij Zastosuj.",
+        "applied": "Zastosowano układ monitorów",
+        "auto": "Automatyczne rozmieszczenie",
+        "identify": "Zidentyfikuj",
+        "reset": "Resetuj",
+        "unsaved": "Niezapisane",
+        "apply": "Zastosuj"
+      },
+      "primary": {
+        "title": "Ustaw jako monitor główny",
+        "desc": "Przenosi ten monitor na górę i numeruje go jako 1",
+        "button": "Ustaw jako główny",
+        "badge": "Główny"
+      },
       "schedule": {
         "title": "Harmonogram automatyczny",
         "desc": "Dostosuj temperaturę barwową automatycznie na podstawie wschodu i zachodu słońca w"
