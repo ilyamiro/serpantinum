@@ -14,8 +14,6 @@ Item {
     readonly property string edge: host.activeEdge
     readonly property real rTL: host.christmasCornerTL
     readonly property real rTR: host.christmasCornerTR
-    readonly property real rBL: host.christmasCornerBL
-    readonly property real rBR: host.christmasCornerBR
 
     readonly property bool wideMode: width >= 105 * u
     readonly property real wideOpacity: Math.max(0, Math.min(1, (width - 85 * u) / (36 * u)))
@@ -34,25 +32,6 @@ Item {
         return !I18n.rtl;
     }
     readonly property bool showHat: edge !== "top" && width >= 26 * u && height >= 26 * u
-
-    function traceRoundedRect(ctx, x, y, w, h, tl, tr, br, bl) {
-        let m = Math.min(w, h) / 2;
-        tl = Math.max(0, Math.min(tl, m));
-        tr = Math.max(0, Math.min(tr, m));
-        br = Math.max(0, Math.min(br, m));
-        bl = Math.max(0, Math.min(bl, m));
-        ctx.beginPath();
-        ctx.moveTo(x + tl, y);
-        ctx.lineTo(x + w - tr, y);
-        if (tr > 0) ctx.arcTo(x + w, y, x + w, y + tr, tr);
-        ctx.lineTo(x + w, y + h - br);
-        if (br > 0) ctx.arcTo(x + w, y + h, x + w - br, y + h, br);
-        ctx.lineTo(x + bl, y + h);
-        if (bl > 0) ctx.arcTo(x, y + h, x, y + h - bl, bl);
-        ctx.lineTo(x, y + tl);
-        if (tl > 0) ctx.arcTo(x, y, x + tl, y, tl);
-        ctx.closePath();
-    }
 
     function garlandPoint(i, t) {
         let span = garlandSpan / garlandSwags;
@@ -84,95 +63,6 @@ Item {
             }
         }
         return out;
-    }
-
-    Canvas {
-        id: snowRimCanvas
-        anchors.fill: parent
-        property color snow: Festive.snow
-        property color shade: Festive.snowShade
-        property real rTL: decor.rTL
-        property real rTR: decor.rTR
-        property real rBL: decor.rBL
-        property real rBR: decor.rBR
-        onWidthChanged: requestPaint()
-        onHeightChanged: requestPaint()
-        onSnowChanged: requestPaint()
-        onShadeChanged: requestPaint()
-        onRTLChanged: requestPaint()
-        onRTRChanged: requestPaint()
-        onRBLChanged: requestPaint()
-        onRBRChanged: requestPaint()
-        onPaint: {
-            let ctx = getContext("2d");
-            ctx.reset();
-            let w = width, h = height;
-            if (w <= 0 || h <= 0) return;
-            let u = decor.u;
-
-            ctx.save();
-            decor.traceRoundedRect(ctx, 0, 0, w, h, rTL, rTR, rBR, rBL);
-            ctx.clip();
-
-            let r = Festive.rng(5267);
-            let base = 1.7 * u;
-            let amp = 0.8 * u;
-            let step = Math.max(6 * u, Math.min(14 * u, w * 0.25));
-            let edgePts = [];
-            let px = w;
-            edgePts.push([w, base]);
-            while (px > 0) {
-                px = Math.max(0, px - step * (0.7 + r() * 0.8));
-                edgePts.push([px, base + (r() - 0.3) * amp]);
-            }
-            let g = ctx.createLinearGradient(0, 0, 0, base + amp);
-            g.addColorStop(0, Qt.rgba(snow.r, snow.g, snow.b, 0.76));
-            g.addColorStop(1, Qt.rgba(shade.r, shade.g, shade.b, 0.58));
-            ctx.beginPath();
-            ctx.moveTo(0, 0);
-            ctx.lineTo(w, 0);
-            ctx.lineTo(edgePts[0][0], edgePts[0][1]);
-            for (let i = 1; i < edgePts.length; i++) {
-                let a = edgePts[i - 1], b = edgePts[i];
-                ctx.quadraticCurveTo((a[0] + b[0]) / 2, Math.max(a[1], b[1]) + amp * 0.7, b[0], b[1]);
-            }
-            ctx.closePath();
-            ctx.fillStyle = g;
-            ctx.fill();
-
-            let strokeCol = Qt.darker(shade, 1.3);
-            ctx.beginPath();
-            ctx.moveTo(edgePts[0][0], edgePts[0][1]);
-            for (let i = 1; i < edgePts.length; i++) {
-                let a = edgePts[i - 1], b = edgePts[i];
-                ctx.quadraticCurveTo((a[0] + b[0]) / 2, Math.max(a[1], b[1]) + amp * 0.7, b[0], b[1]);
-            }
-            ctx.lineWidth = Math.max(0.5, 0.45 * u);
-            ctx.strokeStyle = Qt.rgba(strokeCol.r, strokeCol.g, strokeCol.b, 0.28);
-            ctx.stroke();
-
-            let pad = Math.min(20 * u, w * 0.2);
-            let usable = Math.max(0, w - pad * 2);
-            let count = usable > 8 * u ? Math.max(1, Math.floor(usable / (50 * u))) : 0;
-            for (let i = 0; i < count; i++) {
-                let ix = pad + ((i + 0.25 + r() * 0.5) / count) * usable;
-                let iw = (0.65 + r() * 0.5) * u;
-                let il = (1.6 + r() * 2.5) * u;
-                let top = base + 0.2 * u;
-                let ig = ctx.createLinearGradient(0, top, 0, top + il);
-                ig.addColorStop(0, Qt.rgba(snow.r, snow.g, snow.b, 0.72));
-                ig.addColorStop(1, Qt.rgba(shade.r, shade.g, shade.b, 0.12));
-                ctx.beginPath();
-                ctx.moveTo(ix - iw, top);
-                ctx.quadraticCurveTo(ix - iw * 0.3, top + il * 0.6, ix + iw * 0.12, top + il);
-                ctx.quadraticCurveTo(ix + iw * 0.35, top + il * 0.5, ix + iw, top);
-                ctx.closePath();
-                ctx.fillStyle = ig;
-                ctx.fill();
-            }
-
-            ctx.restore();
-        }
     }
 
     Item {

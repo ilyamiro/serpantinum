@@ -19,25 +19,6 @@ Item {
     readonly property real rBR: host.christmasCornerBR
     readonly property real wideFactor: Math.max(0, Math.min(1, (width - 60 * u) / (80 * u)))
 
-    function traceRoundedRect(ctx, x, y, w, h, tl, tr, br, bl) {
-        let m = Math.min(w, h) / 2;
-        tl = Math.max(0, Math.min(tl, m));
-        tr = Math.max(0, Math.min(tr, m));
-        br = Math.max(0, Math.min(br, m));
-        bl = Math.max(0, Math.min(bl, m));
-        ctx.beginPath();
-        ctx.moveTo(x + tl, y);
-        ctx.lineTo(x + w - tr, y);
-        if (tr > 0) ctx.arcTo(x + w, y, x + w, y + tr, tr);
-        ctx.lineTo(x + w, y + h - br);
-        if (br > 0) ctx.arcTo(x + w, y + h, x + w - br, y + h, br);
-        ctx.lineTo(x + bl, y + h);
-        if (bl > 0) ctx.arcTo(x, y + h, x, y + h - bl, bl);
-        ctx.lineTo(x, y + tl);
-        if (tl > 0) ctx.arcTo(x, y, x + tl, y, tl);
-        ctx.closePath();
-    }
-
     Rectangle {
         anchors.fill: parent
         radius: decor.host.containerRadius
@@ -130,92 +111,6 @@ Item {
                     rotation: flakeHost.fall * 240 * flakeHost.modelData.rot
                 }
             }
-        }
-    }
-
-    Canvas {
-        id: bottomDrift
-        anchors.fill: parent
-        property color snow: Festive.snow
-        property color shade: Festive.snowShade
-        property real rTL: decor.rTL
-        property real rTR: decor.rTR
-        property real rBL: decor.rBL
-        property real rBR: decor.rBR
-        onWidthChanged: requestPaint()
-        onHeightChanged: requestPaint()
-        onSnowChanged: requestPaint()
-        onShadeChanged: requestPaint()
-        onRTLChanged: requestPaint()
-        onRTRChanged: requestPaint()
-        onRBLChanged: requestPaint()
-        onRBRChanged: requestPaint()
-        onPaint: {
-            let ctx = getContext("2d");
-            ctx.reset();
-            let w = width, h = height;
-            if (w <= 0 || h <= 0) return;
-            let u = decor.u;
-            let compact = Math.min(w, h) < 55 * u;
-            let driftScale = compact ? 0.65 : 1.0;
-
-            ctx.save();
-            decor.traceRoundedRect(ctx, 0, 0, w, h, rTL, rTR, rBR, rBL);
-            ctx.clip();
-
-            function drawDrift(seed, baseH, amp, fill, outline) {
-                let r = Festive.rng(seed);
-                let step = Math.max(12 * u, Math.min(38 * u, w * 0.28));
-                let top = h - baseH;
-                let pts = [];
-                let px = 0, py = top + (r() - 0.5) * amp;
-                pts.push([px, py]);
-                while (px < w) {
-                    let nx = Math.min(w, px + step * (0.7 + r() * 0.7));
-                    let ny = top + (r() - 0.5) * amp;
-                    pts.push([nx, ny, (px + nx) / 2, Math.min(py, ny) - amp * (0.4 + r() * 0.5)]);
-                    px = nx;
-                    py = ny;
-                }
-                ctx.beginPath();
-                ctx.moveTo(0, h);
-                ctx.lineTo(pts[0][0], pts[0][1]);
-                for (let i = 1; i < pts.length; i++) {
-                    ctx.quadraticCurveTo(pts[i][2], pts[i][3], pts[i][0], pts[i][1]);
-                }
-                ctx.lineTo(w, h);
-                ctx.closePath();
-                ctx.fillStyle = fill;
-                ctx.fill();
-                if (outline) {
-                    let edgeCol = Qt.darker(shade, 1.3);
-                    ctx.beginPath();
-                    ctx.moveTo(pts[0][0], pts[0][1]);
-                    for (let i = 1; i < pts.length; i++) {
-                        ctx.quadraticCurveTo(pts[i][2], pts[i][3], pts[i][0], pts[i][1]);
-                    }
-                    ctx.strokeStyle = Qt.rgba(edgeCol.r, edgeCol.g, edgeCol.b, 0.22);
-                    ctx.lineWidth = Math.max(0.6, 0.55 * u);
-                    ctx.stroke();
-                }
-            }
-
-            drawDrift(5121, 4.0 * u * driftScale, 1.3 * u * driftScale, Qt.rgba(shade.r, shade.g, shade.b, 0.22), false);
-            let g = ctx.createLinearGradient(0, h - 4.0 * u * driftScale, 0, h);
-            g.addColorStop(0, Qt.rgba(snow.r, snow.g, snow.b, 0.48));
-            g.addColorStop(1, Qt.rgba(shade.r, shade.g, shade.b, 0.52));
-            drawDrift(5122, 2.7 * u * driftScale, 1.0 * u * driftScale, g, true);
-
-            let r2 = Festive.rng(5123);
-            ctx.fillStyle = Qt.rgba(snow.r, snow.g, snow.b, 0.55);
-            let flecks = Math.floor(w / (44 * u));
-            for (let i = 0; i < flecks; i++) {
-                ctx.beginPath();
-                ctx.arc(r2() * w, h - 0.8 * u - r2() * 1.6 * u * driftScale, (0.36 + r2() * 0.38) * u, 0, Math.PI * 2);
-                ctx.fill();
-            }
-
-            ctx.restore();
         }
     }
 }

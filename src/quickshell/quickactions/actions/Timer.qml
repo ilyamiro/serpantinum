@@ -2,6 +2,7 @@ import QtQuick
 import "../../reusables"
 import "../../"
 import ".."
+import "../../widgets/faces/timer"
 
 Item {
     id: root
@@ -157,6 +158,25 @@ Item {
             }
         }
 
+        Loader {
+            id: timerFaceUnderLoader
+            anchors.top: tabBar.bottom
+            anchors.bottom: parent.bottom
+            anchors.left: parent.left
+            anchors.right: parent.right
+            z: -1
+            enabled: false
+            active: Festive.decorations
+            sourceComponent: Component {
+                TimerChristmasDecor {
+                    fixedMode: root.tabMode
+                    running: root.christmasRunning
+                    overlay: false
+                    panelItem: root.tabMode === 1 ? stopwatchPanel : (root.tabMode === 2 ? pomodoroPanel : timerPanel)
+                }
+            }
+        }
+
         FocusTimerPanel {
             id: timerPanel
             anchors.top: tabBar.bottom
@@ -173,6 +193,7 @@ Item {
         }
 
         FocusStopwatchPanel {
+            id: stopwatchPanel
             anchors.top: tabBar.bottom
             anchors.bottom: parent.bottom
             anchors.left: parent.left
@@ -186,6 +207,7 @@ Item {
         }
 
         FocusPomodoroPanel {
+            id: pomodoroPanel
             anchors.top: tabBar.bottom
             anchors.bottom: parent.bottom
             anchors.left: parent.left
@@ -196,6 +218,25 @@ Item {
             scaleFn: root.s
             isActiveTab: root.isActiveTab
             widgetVisible: root.widgetVisible
+        }
+
+        Loader {
+            id: timerFaceOverLoader
+            anchors.top: tabBar.bottom
+            anchors.bottom: parent.bottom
+            anchors.left: parent.left
+            anchors.right: parent.right
+            z: 5
+            enabled: false
+            active: Festive.decorations
+            sourceComponent: Component {
+                TimerChristmasDecor {
+                    fixedMode: root.tabMode
+                    running: root.christmasRunning
+                    overlay: true
+                    panelItem: root.tabMode === 1 ? stopwatchPanel : (root.tabMode === 2 ? pomodoroPanel : timerPanel)
+                }
+            }
         }
     }
 }
