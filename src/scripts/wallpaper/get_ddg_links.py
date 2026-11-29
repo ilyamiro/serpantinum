@@ -370,7 +370,13 @@ def fetch_vqd(client, query):
             )
             if match:
                 return match.group(1), search_url, 200
-        if status in (202, 403, 418, 429):
+        if status in (403, 418):
+            break
+        if status in (202, 429):
+            client.close()
+            if attempt == 0:
+                time.sleep(1.5)
+                continue
             break
         time.sleep(1.0 + attempt)
     return None, search_url, last_status
@@ -406,7 +412,7 @@ def iter_ddg_results(
     raw_query,
     screen_w=1920,
     screen_h=1080,
-    max_results=80,
+    max_results=40,
     max_pages=2,
     control_file=CONTROL_FILE,
     status_out=None,
@@ -474,12 +480,23 @@ def iter_ddg_results(
                         parsed = None
                     if isinstance(parsed, dict) and "challenge" in parsed:
                         rate_limited = True
+                        client.close()
+                        if attempt == 0 and emitted == 0:
+                            time.sleep(1.5)
+                            continue
                         break
                     if isinstance(parsed, dict):
                         data = parsed
                         break
-                if status in (202, 403, 418, 429):
+                if status in (403, 418):
                     rate_limited = True
+                    break
+                if status in (202, 429):
+                    rate_limited = True
+                    client.close()
+                    if attempt == 0 and emitted == 0:
+                        time.sleep(1.5)
+                        continue
                     break
                 had_error = True
                 if attempt == 0:
@@ -510,14 +527,14 @@ def iter_ddg_results(
                 used_fallback_filter = True
                 f_param = fallback_f
                 next_url = None
-                time.sleep(0.5)
+                time.sleep(1.0)
                 continue
 
             next_url = data.get("next")
             page_idx += 1
-            if not next_url or emitted >= max_results:
+            if not next_url or emitted >= max_results or emitted >= 25:
                 break
-            time.sleep(0.6)
+            time.sleep(1.5)
     finally:
         client.close()
         if status_out is not None:

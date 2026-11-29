@@ -382,7 +382,7 @@ def parse_args():
     parser.add_argument("--run-dir", required=True)
     parser.add_argument("--width", type=int, default=1920)
     parser.add_argument("--height", type=int, default=1080)
-    parser.add_argument("--max-results", type=int, default=80)
+    parser.add_argument("--max-results", type=int, default=40)
     parser.add_argument("--max-pages", type=int, default=2)
     return parser.parse_args()
 
