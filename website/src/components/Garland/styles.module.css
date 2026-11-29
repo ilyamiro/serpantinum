@@ -1,0 +1,86 @@
+.garland {
+  position: fixed;
+  top: var(--ifm-navbar-height);
+  left: 0;
+  right: 0;
+  height: 24px;
+  display: flex;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: calc(var(--ifm-z-index-fixed) - 1);
+}
+
+.segment {
+  flex: none;
+  overflow: visible;
+}
+
+.wire {
+  fill: none;
+  stroke: rgba(40, 52, 36, 0.55);
+  stroke-width: 1;
+}
+
+[data-theme='dark'] .wire {
+  stroke: rgba(150, 170, 140, 0.35);
+}
+
+.defs {
+  position: absolute;
+}
+
+.halo {
+  opacity: 0.12;
+  animation: haloTwinkle var(--twinkle-duration) ease-in-out var(--twinkle-delay) infinite;
+}
+
+[data-theme='dark'] .halo {
+  opacity: 0.2;
+}
+
+.socket {
+  fill: #4a5144;
+}
+
+.glass {
+  fill: var(--bulb);
+  animation: glassTwinkle var(--twinkle-duration) ease-in-out var(--twinkle-delay) infinite;
+}
+
+.shine {
+  fill: #ffffff;
+  opacity: 0.55;
+}
+
+@keyframes haloTwinkle {
+  0%,
+  100% {
+    opacity: 0.08;
+  }
+  50% {
+    opacity: 0.55;
+  }
+}
+
+@keyframes glassTwinkle {
+  0%,
+  100% {
+    opacity: 0.72;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .halo,
+  .glass {
+    animation: none;
+  }
+}
+
+@media print {
+  .garland {
+    display: none;
+  }
+}
