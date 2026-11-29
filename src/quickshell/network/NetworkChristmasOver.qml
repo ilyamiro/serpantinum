@@ -72,25 +72,25 @@ Item {
             ctx.roundedRect(0, 0, w, h, rad, rad);
             ctx.clip();
             let r = Festive.rng(1237);
-            let base = 4.2 * u;
-            let amp = 2.0 * u;
+            let base = 2.4 * u;
+            let amp = 1.2 * u;
             let edge = [];
             let px = w;
             edge.push([w, base]);
             while (px > 0) {
-                px = Math.max(0, px - 9 * u * (0.7 + r() * 0.8));
+                px = Math.max(0, px - 11 * u * (0.7 + r() * 0.8));
                 edge.push([px, base + (r() - 0.3) * amp]);
             }
             let g = ctx.createLinearGradient(0, 0, 0, base + amp);
-            g.addColorStop(0, snow);
-            g.addColorStop(1, shade);
+            g.addColorStop(0, Qt.rgba(snow.r, snow.g, snow.b, 0.78));
+            g.addColorStop(1, Qt.rgba(shade.r, shade.g, shade.b, 0.62));
             ctx.beginPath();
             ctx.moveTo(0, 0);
             ctx.lineTo(w, 0);
             ctx.lineTo(edge[0][0], edge[0][1]);
             for (let i = 1; i < edge.length; i++) {
                 let a = edge[i - 1], b = edge[i];
-                ctx.quadraticCurveTo((a[0] + b[0]) / 2, Math.max(a[1], b[1]) + amp * 0.85, b[0], b[1]);
+                ctx.quadraticCurveTo((a[0] + b[0]) / 2, Math.max(a[1], b[1]) + amp * 0.75, b[0], b[1]);
             }
             ctx.closePath();
             ctx.fillStyle = g;
@@ -101,21 +101,21 @@ Item {
             ctx.moveTo(edge[0][0], edge[0][1]);
             for (let i = 1; i < edge.length; i++) {
                 let a = edge[i - 1], b = edge[i];
-                ctx.quadraticCurveTo((a[0] + b[0]) / 2, Math.max(a[1], b[1]) + amp * 0.85, b[0], b[1]);
+                ctx.quadraticCurveTo((a[0] + b[0]) / 2, Math.max(a[1], b[1]) + amp * 0.75, b[0], b[1]);
             }
-            ctx.lineWidth = Math.max(0.6, 0.6 * u);
-            ctx.strokeStyle = Qt.rgba(strokeCol.r, strokeCol.g, strokeCol.b, 0.48);
+            ctx.lineWidth = Math.max(0.5, 0.5 * u);
+            ctx.strokeStyle = Qt.rgba(strokeCol.r, strokeCol.g, strokeCol.b, 0.32);
             ctx.stroke();
 
-            let count = Math.floor(w / (24 * u));
+            let count = Math.floor(w / (42 * u));
             for (let i = 0; i < count; i++) {
                 let ix = 16 * u + r() * (w - 32 * u);
-                let iw = (1.1 + r() * 1.1) * u;
-                let il = (3.5 + r() * 6.5) * u;
-                let top = base + 0.6 * u;
+                let iw = (0.75 + r() * 0.65) * u;
+                let il = (2.0 + r() * 3.4) * u;
+                let top = base + 0.3 * u;
                 let ig = ctx.createLinearGradient(0, top, 0, top + il);
-                ig.addColorStop(0, Qt.rgba(snow.r, snow.g, snow.b, 0.92));
-                ig.addColorStop(1, Qt.rgba(shade.r, shade.g, shade.b, 0.18));
+                ig.addColorStop(0, Qt.rgba(snow.r, snow.g, snow.b, 0.78));
+                ig.addColorStop(1, Qt.rgba(shade.r, shade.g, shade.b, 0.14));
                 ctx.beginPath();
                 ctx.moveTo(ix - iw, top);
                 ctx.quadraticCurveTo(ix - iw * 0.3, top + il * 0.6, ix + iw * 0.15, top + il);

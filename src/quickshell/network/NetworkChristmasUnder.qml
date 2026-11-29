@@ -277,23 +277,23 @@ Item {
                     for (let i = 1; i < pts.length; i++) {
                         ctx.quadraticCurveTo(pts[i][2], pts[i][3], pts[i][0], pts[i][1]);
                     }
-                    ctx.strokeStyle = Qt.rgba(edgeCol.r, edgeCol.g, edgeCol.b, 0.35);
-                    ctx.lineWidth = Math.max(0.7, 0.8 * u);
+                    ctx.strokeStyle = Qt.rgba(edgeCol.r, edgeCol.g, edgeCol.b, 0.24);
+                    ctx.lineWidth = Math.max(0.6, 0.65 * u);
                     ctx.stroke();
                 }
             }
 
-            drawDrift(1241, 14 * u, 3.8 * u, Qt.rgba(shade.r, shade.g, shade.b, 0.38), false);
-            let g = ctx.createLinearGradient(0, h - 13 * u, 0, h);
-            g.addColorStop(0, Qt.rgba(snow.r, snow.g, snow.b, 0.72));
-            g.addColorStop(1, Qt.rgba(shade.r, shade.g, shade.b, 0.78));
-            drawDrift(1242, 9 * u, 3.0 * u, g, true);
+            drawDrift(1241, 6 * u, 2.0 * u, Qt.rgba(shade.r, shade.g, shade.b, 0.26), false);
+            let g = ctx.createLinearGradient(0, h - 6 * u, 0, h);
+            g.addColorStop(0, Qt.rgba(snow.r, snow.g, snow.b, 0.55));
+            g.addColorStop(1, Qt.rgba(shade.r, shade.g, shade.b, 0.6));
+            drawDrift(1242, 4 * u, 1.5 * u, g, true);
 
             let r2 = Festive.rng(1243);
-            ctx.fillStyle = Qt.rgba(snow.r, snow.g, snow.b, 0.85);
-            for (let i = 0; i < w / (20 * u); i++) {
+            ctx.fillStyle = Qt.rgba(snow.r, snow.g, snow.b, 0.6);
+            for (let i = 0; i < w / (38 * u); i++) {
                 ctx.beginPath();
-                ctx.arc(r2() * w, h - 1.5 * u - r2() * 5.5 * u, (0.6 + r2() * 0.7) * u, 0, Math.PI * 2);
+                ctx.arc(r2() * w, h - 1.0 * u - r2() * 2.6 * u, (0.45 + r2() * 0.5) * u, 0, Math.PI * 2);
                 ctx.fill();
             }
 
