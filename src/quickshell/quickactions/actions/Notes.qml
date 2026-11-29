@@ -5,6 +5,7 @@ import Quickshell
 import Quickshell.Io
 import "../../reusables"
 import "../../"
+import ".."
 import "NotesFormat.js" as NotesFormat
 
 Item {
@@ -12,6 +13,8 @@ Item {
 
     property int requestedLayoutTemplate: 1
     property bool isActiveTab: typeof isCurrentTarget !== "undefined" ? isCurrentTarget : true
+    readonly property bool widgetVisible: parent !== null && parent.visible !== undefined ? parent.visible : true
+    readonly property bool christmasRunning: Festive.decorations && root.widgetVisible && root.isActiveTab
     property string nerdFont: ThemeBackend.iconFont
     property string safeActiveEdge: typeof activeEdge !== "undefined" ? activeEdge : "left"
 
@@ -356,20 +359,67 @@ Item {
                         anchors.rightMargin: root.s(10)
                         spacing: root.s(8)
 
-                        ClickButton {
+                        Item {
+                            id: addNoteSlot
                             visible: root.selectedCount === 0
                             Layout.fillWidth: true
-                            buttonText: I18n.t("quickactions.notes.add_note")
-                            buttonIcon: "󰐕"
-                            iconFont: root.nerdFont
-                            iconFontSize: root.s(14)
-                            textFontSize: root.s(12)
-                            accentColor: ThemeBackend.surface0
-                            bgOpacity: ThemeBackend.elementOpacity
-                            textColor: ThemeBackend.text
-                            cornerRadius: root.s(10)
-                            implicitHeight: root.s(32)
-                            onClicked: root.createNewNote()
+                            implicitWidth: addNoteBtn.implicitWidth
+                            implicitHeight: addNoteBtn.implicitHeight
+
+                            Loader {
+                                anchors.centerIn: addNoteBtn
+                                z: 0
+                                active: Festive.decorations
+                                sourceComponent: Component {
+                                    FloatingControlGlow {
+                                        readonly property real cu: Math.max(0.5, addNoteBtn.height / 32)
+                                        targetWidth: addNoteBtn.width
+                                        targetHeight: addNoteBtn.height
+                                        padX: 28 * cu
+                                        padY: 18 * cu
+                                        tintColor: addNoteBtn.isHoveredOrHighlighted
+                                            ? Qt.tint(Festive.green, Qt.rgba(Festive.gold.r, Festive.gold.g, Festive.gold.b, 0.35))
+                                            : Festive.green
+                                        active: addNoteBtn.isHoveredOrHighlighted
+                                        running: root.christmasRunning
+                                        inactiveOpacity: 0.45
+                                        peakAlpha: 0.36
+                                        midAlpha: 0.16
+                                    }
+                                }
+                            }
+
+                            ClickButton {
+                                id: addNoteBtn
+                                anchors.fill: parent
+                                z: 1
+                                buttonText: I18n.t("quickactions.notes.add_note")
+                                buttonIcon: "󰐕"
+                                iconFont: root.nerdFont
+                                iconFontSize: root.s(14)
+                                textFontSize: root.s(12)
+                                accentColor: Festive.decorations
+                                    ? Qt.tint(ThemeBackend.surface0, Qt.rgba(Festive.green.r, Festive.green.g, Festive.green.b, 0.22))
+                                    : ThemeBackend.surface0
+                                bgOpacity: ThemeBackend.elementOpacity
+                                textColor: ThemeBackend.text
+                                cornerRadius: root.s(10)
+                                implicitHeight: root.s(32)
+                                onClicked: root.createNewNote()
+                            }
+
+                            Loader {
+                                anchors.fill: addNoteBtn
+                                z: 2
+                                active: Festive.decorations
+                                sourceComponent: Component {
+                                    FloatingButtonChristmasDecor {
+                                        anchors.fill: parent
+                                        cornerRadius: addNoteBtn.cornerRadius
+                                        outerOnLeft: I18n.rtl
+                                    }
+                                }
+                            }
                         }
 
                         Text {
