@@ -4,6 +4,8 @@ import Quickshell
 import Quickshell.Io
 import "../../../reusables"
 import "../../../"
+import "../christmas"
+import "../../../bar/faces/christmas"
 
 Item {
     id: root
@@ -28,6 +30,8 @@ Item {
 
     property string currentHex: Weather.currentHex
     property color accentColor: (currentHex && currentHex.length === 7) ? currentHex : ThemeBackend.mauve
+    readonly property bool christmasRunning: Festive.decorations && root.visible
+    readonly property real christmasU: Math.max(0.5, Math.min(root.width, root.height) / 140)
 
     Rectangle {
         anchors.fill: parent
@@ -38,6 +42,23 @@ Item {
             z: -1
             anchors.fill: parent
             radius: ThemeBackend.borderRadius * 2
+        }
+
+        Loader {
+            active: Festive.decorations
+            anchors.fill: parent
+            enabled: false
+            sourceComponent: Component {
+                Rectangle {
+                    anchors.fill: parent
+                    radius: ThemeBackend.borderRadius * 2
+                    gradient: Gradient {
+                        orientation: Gradient.Vertical
+                        GradientStop { position: 0.0; color: Qt.rgba(Festive.blue.r, Festive.blue.g, Festive.blue.b, 0.06) }
+                        GradientStop { position: 1.0; color: Qt.rgba(Festive.green.r, Festive.green.g, Festive.green.b, 0.06) }
+                    }
+                }
+            }
         }
     }
 
@@ -93,6 +114,47 @@ Item {
                 color: ThemeBackend.text
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignVCenter
+            }
+        }
+    }
+
+    Loader {
+        active: Festive.decorations
+        anchors.fill: parent
+        enabled: false
+        z: 5
+        sourceComponent: Component {
+            Item {
+                anchors.fill: parent
+                enabled: false
+
+                WidgetSnowCap {
+                    u: root.christmasU
+                    radius: ThemeBackend.borderRadius * 2
+                    seed: 701
+                    thickness: 0.9
+                    showIcicles: root.width >= 110
+                }
+
+                WidgetSnowDrift {
+                    u: root.christmasU
+                    running: root.christmasRunning
+                    count: 3
+                    seed: 703
+                    maxOpacity: 0.26
+                    minFaceSize: 100
+                }
+
+                FestiveHolly {
+                    u: Math.max(0.42, root.christmasU * 0.65)
+                    leafColor: Festive.green
+                    berryColor: Festive.red
+                    mirrored: !I18n.rtl
+                    x: I18n.rtl
+                        ? Math.max(3, root.dynMargin * 0.45)
+                        : parent.width - width - Math.max(3, root.dynMargin * 0.45)
+                    y: Math.max(2, root.dynMargin * 0.35)
+                }
             }
         }
     }
