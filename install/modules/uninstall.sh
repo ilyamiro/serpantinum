@@ -99,6 +99,7 @@ uninstall_remove_files() {
         "$cache_home/serpantinum-fonts" "$cache_home/serpantinum-yay-bin" \
         "$cache_home"/serpantinum-core.* "$cache_home"/serpantinum-audio.* \
         "$cache_home"/serpantinum-gamma.* "$cache_home"/serpantinum-ski.* \
+        "$cache_home"/serpantinum-wallpapers.* \
         "$runtime_dir/serpantinum" "$runtime_dir/serpantinum.sock"
 
     hash -r

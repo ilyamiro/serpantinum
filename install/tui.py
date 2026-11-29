@@ -987,7 +987,7 @@ class PreviewSimulator:
         dep_events.append((0.20, "[ OK ] Font cache and Qt icon theme configured.", 1.0, ""))
 
         wp_total = 24 if self.state.install_full_wallpapers else 3
-        wp_events = [(0.24, "[ INFO ] Syncing shell-wallpapers repository...", 0.05, "syncing repo")]
+        wp_events = [(0.24, "[ INFO ] Downloading wallpaper pack...", 0.05, "downloading")]
         step_inc = max(1, wp_total // 6)
         for cur in range(step_inc, wp_total + 1, step_inc):
             c = min(cur, wp_total)

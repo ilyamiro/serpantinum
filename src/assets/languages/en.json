@@ -2428,6 +2428,14 @@
       "checksum_failed": "The core services download failed its checksum check, skipping.",
       "unsupported_arch": "Prebuilt core services packages exist only for x86_64, skipping."
     },
+    "wallpapers": {
+      "downloading": "Downloading wallpaper pack...",
+      "installing": "Installing wallpapers",
+      "up_to_date": "-> Wallpaper pack {version} is already installed.",
+      "download_failed": "Could not download the wallpaper pack, skipping. You can download it later from github.com/ilyamiro/shell-wallpapers.",
+      "extract_failed": "Could not unpack the wallpaper archive, skipping.",
+      "checksum_failed": "Wallpaper pack download failed its checksum check, skipping."
+    },
     "uninstall": {
       "stopping": "Stopping Serpantinum and its daemons...",
       "resetting": "Resetting app themes to system defaults...",

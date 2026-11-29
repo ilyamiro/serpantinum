@@ -175,16 +175,13 @@ if [ -z "$pictures" ] || [ "$pictures" = "$HOME" ]; then
     pictures="$HOME/Pictures"
 fi
 wallpapers="$pictures/Wallpapers"
-repo="${XDG_CACHE_HOME:-$HOME/.cache}/serpantinum-wallpapers"
 
 mkdir -p "$wallpapers"
-git clone --depth 1 https://github.com/ilyamiro/shell-wallpapers.git "$repo"
-find "$repo" -path "$repo/.git" -prune -o -type f \
-    \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.gif' -o -iname '*.webp' \) \
-    -exec cp -t "$wallpapers" {} +
+curl -fL https://github.com/ilyamiro/shell-wallpapers/releases/latest/download/wallpapers.tar.gz \
+    | tar -xz -C "$wallpapers"
 ```
 
-This is the full wallpaper pack. To keep only a few, copy those files out of `$repo` instead of running the last command.
+This unpacks the full wallpaper pack. To keep only a few, unpack the archive into a temporary folder and copy the files you want into `$wallpapers`.
 
 #### 4. Serpantinum settings
 
