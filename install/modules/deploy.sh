@@ -67,12 +67,78 @@ wallpapers_dir_has_images() {
 
 wallpapers_download_archive() {
     local url="$1" dest="$2"
-    curl -fL# --connect-timeout 15 --retry 3 "$url" -o "$dest"
+    curl -fL# --connect-timeout 15 --speed-limit 1024 --speed-time 30 --retry 3 "$url" -o "$dest"
+}
+
+wallpapers_download_file() {
+    local url="$1" dest="$2"
+    curl -fsSL --connect-timeout 15 --speed-limit 1024 --speed-time 30 --retry 3 "$url" -o "$dest"
 }
 
 wallpapers_download_sums() {
     local url="$1" dest="$2"
     curl -fsSL --connect-timeout 15 --retry 3 "$url" -o "$dest"
+}
+
+install_random_wallpapers_from_manifest() {
+    local wallpaper_dir="$1" work="$2" tag="$3" manifest_url="$4" sums_url="$5" progress_label="$6"
+    local manifest="$work/manifest.txt"
+    local got_manifest=false
+
+    if [ -n "$manifest_url" ] && wallpapers_download_file "$manifest_url" "$manifest"; then
+        got_manifest=true
+        if [ -n "$sums_url" ] && wallpapers_download_sums "$sums_url" "$work/SHA256SUMS"; then
+            if grep -qF " manifest.txt" "$work/SHA256SUMS"; then
+                if ! (cd "$work" && grep -F " manifest.txt" SHA256SUMS | sha256sum -c --quiet -); then
+                    echo -e "\e[31m[ FAILED ]\e[0m $(t "installer.wallpapers.checksum_failed")"
+                    return 1
+                fi
+            fi
+        fi
+    fi
+
+    if [ "$got_manifest" != true ]; then
+        if wallpapers_download_file "https://github.com/$WALLPAPERS_REPO/releases/latest/download/manifest.txt" "$manifest"; then
+            got_manifest=true
+        fi
+    fi
+
+    [ "$got_manifest" = true ] && [ -s "$manifest" ] || return 1
+
+    local candidates=()
+    while IFS= read -r name; do
+        [[ -z "$name" || "$name" == */* || "$name" == *..* ]] && continue
+        candidates+=("$name")
+    done < <(tr -d '\r' < "$manifest" | grep -iE '\.(jpg|jpeg|png|gif|webp)$' | shuf -n 6)
+
+    [ ${#candidates[@]} -gt 0 ] || return 1
+
+    local ref="${tag:-master}"
+    local target=3
+    if [ "${#candidates[@]}" -lt "$target" ]; then
+        target="${#candidates[@]}"
+    fi
+
+    mkdir -p "$work/dl"
+    local count=0
+    local name encoded url dest
+    for name in "${candidates[@]}"; do
+        [ "$count" -ge "$target" ] && break
+        encoded="$(jq -rn --arg s "$name" '$s | @uri')"
+        url="https://raw.githubusercontent.com/$WALLPAPERS_REPO/$ref/images/$encoded"
+        dest="$work/dl/$name"
+        if wallpapers_download_file "$url" "$dest" && [ -s "$dest" ]; then
+            mv -f "$dest" "$wallpaper_dir/" 2>/dev/null || cp "$dest" "$wallpaper_dir/" 2>/dev/null || continue
+            count=$((count + 1))
+            render_wallpaper_progress "$count" "$target" "$progress_label"
+        fi
+    done
+
+    if [ "$count" -gt 0 ]; then
+        echo ""
+        return 0
+    fi
+    return 1
 }
 
 install_wallpapers() {
@@ -86,16 +152,18 @@ install_wallpapers() {
         return 0
     fi
 
-    local current json tag tarball_url sums_url
+    local current json tag tarball_url manifest_url sums_url
     current="$(wallpapers_installed_version)"
     json="$(wallpapers_release_json 2>/dev/null || true)"
     tag=""
     tarball_url=""
+    manifest_url=""
     sums_url=""
 
     if [ -n "$json" ]; then
         tag="$(jq -r '.tag_name // empty' <<< "$json" 2>/dev/null || true)"
         tarball_url="$(jq -r '([.assets[]? | select(.name == "wallpapers.tar.gz")][0] // [.assets[]? | select(.name | test("\\.tar\\.gz$"))][0]).browser_download_url // empty' <<< "$json" 2>/dev/null || true)"
+        manifest_url="$(jq -r '[.assets[]? | select(.name == "manifest.txt")][0].browser_download_url // empty' <<< "$json" 2>/dev/null || true)"
         sums_url="$(jq -r '[.assets[]? | select(.name == "SHA256SUMS")][0].browser_download_url // empty' <<< "$json" 2>/dev/null || true)"
     fi
 
@@ -108,11 +176,21 @@ install_wallpapers() {
     mkdir -p "$cache"
     local work
     work="$(mktemp -d "$cache/serpantinum-wallpapers.XXXXXX")"
+    local progress_label
+    progress_label="$(t "installer.wallpapers.installing")"
+
+    echo -e "\n\e[36m[ INFO ]\e[0m $(t "installer.wallpapers.downloading")"
+
+    if [ "$full_pack" != true ]; then
+        if install_random_wallpapers_from_manifest "$wallpaper_dir" "$work" "$tag" "$manifest_url" "$sums_url" "$progress_label"; then
+            rm -rf "$work" "$cache/serpantinum-wallpapers"
+            return 0
+        fi
+    fi
+
     local archive=""
     local downloaded=false
     local used_release_tag=false
-
-    echo -e "\n\e[36m[ INFO ]\e[0m $(t "installer.wallpapers.downloading")"
 
     if [ -n "$tarball_url" ]; then
         local asset_path="${tarball_url%%\?*}"
@@ -158,9 +236,6 @@ install_wallpapers() {
     if [ -n "$images_dir" ]; then
         src_dir="$images_dir"
     fi
-
-    local progress_label
-    progress_label="$(t "installer.wallpapers.installing")"
 
     if [ "$full_pack" = true ]; then
         local files=()
