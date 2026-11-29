@@ -116,7 +116,6 @@ ShellRoot {
 
                 readonly property string wpCacheDir: Caching.getCacheDir("wallpaper")
                 readonly property string wpStatePath: wpCacheDir + "/current_" + barWindow.screen.name
-                readonly property string wpCopyDir: wpCacheDir + "/copy_" + barWindow.screen.name
                 readonly property string wpSnapshotPath: wpCacheDir + "/current_wallpaper.png"
                 readonly property string wpMonitorSnapshotPath: wpCacheDir + "/current_wallpaper_" + barWindow.screen.name + ".png"
 
@@ -534,18 +533,15 @@ ShellRoot {
                     let cleanPath = String(path).trim();
                     let slash = cleanPath.lastIndexOf("/");
                     let origName = cleanPath.substring(slash + 1);
-                    let dot = cleanPath.lastIndexOf(".");
-                    let ext = (dot !== -1 && dot > slash) ? cleanPath.substring(dot) : "";
-                    let dest = wpCopyDir + "/wallpaper" + ext;
                     let histFile = wpCacheDir + "/history.txt";
                     let vid = barWindow.isVideo(cleanPath);
                     let snapshotPath = barWindow.wpSnapshotPath;
                     let monSnapshotPath = barWindow.wpMonitorSnapshotPath;
                     Quickshell.execDetached(["bash", "-c",
-                        "mkdir -p \"$1\" && printf '%s' \"$2\" > \"$3\" && printf '%s' \"$4\" > \"${3}_name\" && cp -f \"$2\" \"$5\"" +
-                        " && if [ \"$9\" != 1 ]; then cp -f \"$2\" \"$6\" && cp -f \"$2\" \"$7\"; fi" +
-                        " && ( HIST=\"$8\"; if [ -f \"$HIST\" ]; then grep -v -F -x -- \"$4\" \"$HIST\" > \"$HIST.tmp\" 2>/dev/null || true; printf '%s\\n' \"$4\" | cat - \"$HIST.tmp\" > \"$HIST\"; rm -f \"$HIST.tmp\"; else printf '%s\\n' \"$4\" > \"$HIST\"; fi )",
-                        "_", wpCopyDir, cleanPath, wpStatePath, origName, dest, snapshotPath, monSnapshotPath, histFile, vid ? "1" : "0"
+                        "mkdir -p \"$1\" && rm -rf \"$1\"/copy_* && printf '%s' \"$2\" > \"$3\" && printf '%s' \"$4\" > \"${3}_name\" && [ -f \"$2\" ]" +
+                        " && if [ \"$8\" != 1 ]; then cp -f \"$2\" \"$5\" && cp -f \"$2\" \"$6\"; fi" +
+                        " && ( HIST=\"$7\"; if [ -f \"$HIST\" ]; then grep -v -F -x -- \"$4\" \"$HIST\" > \"$HIST.tmp\" 2>/dev/null || true; printf '%s\\n' \"$4\" | cat - \"$HIST.tmp\" > \"$HIST\"; rm -f \"$HIST.tmp\"; else printf '%s\\n' \"$4\" > \"$HIST\"; fi )",
+                        "_", wpCacheDir, cleanPath, wpStatePath, origName, snapshotPath, monSnapshotPath, histFile, vid ? "1" : "0"
                     ]);
 
                     if (vid) {
