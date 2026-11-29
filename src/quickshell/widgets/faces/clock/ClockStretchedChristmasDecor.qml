@@ -10,7 +10,6 @@ Item {
     enabled: false
 
     property bool running: false
-    property var chars: ["0", "0", ":", "0", "0"]
     property real digitsX: 0
     property real digitsY: 0
     property real digitsWidth: 0
@@ -23,27 +22,6 @@ Item {
     readonly property real u: Math.max(0.45, Math.min(width, height) / 140)
     readonly property real colonCenterX: digitsX + 2 * (cw + gap) + colonW / 2
     readonly property real dotSize: Math.max(1, stroke * 1.1)
-    readonly property string hatDigit: {
-        if (!chars || chars.length === 0) return "0";
-        return I18n.rtl ? String(chars[chars.length - 1] || "0") : String(chars[0] || "0");
-    }
-    readonly property real hatDigitX: I18n.rtl
-        ? (digitsX + 3 * (cw + gap) + colonW + gap)
-        : digitsX
-
-    ClockDigitHat {
-        visible: decor.cw >= 10 && decor.height >= 72
-        digit: decor.hatDigit
-        digitX: decor.hatDigitX
-        digitY: decor.digitsY
-        digitWidth: decor.cw
-        digitHeight: decor.digitsHeight
-        stretched: true
-        mirrored: I18n.rtl
-        running: decor.running
-        boundsWidth: decor.width
-        boundsHeight: decor.height
-    }
 
     Repeater {
         model: 2

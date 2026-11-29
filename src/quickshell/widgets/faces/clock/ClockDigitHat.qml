@@ -11,7 +11,6 @@ Item {
     property real digitY: 0
     property real digitWidth: 20
     property real digitHeight: 40
-    property bool stretched: false
     property bool mirrored: false
     property bool running: false
     property real minY: 0
@@ -20,18 +19,6 @@ Item {
 
     readonly property var shapeProfile: {
         let d = digit && digit.length > 0 ? digit.charAt(0) : "0";
-        if (stretched) {
-            switch (d) {
-            case "1": return { ax: 0.76, tilt: -20, arch: 0.08, wMul: 0.96, sink: 0.26 };
-            case "4": return { ax: 0.66, tilt: -16, arch: 0.06, wMul: 0.94, sink: 0.26 };
-            case "5": return { ax: 0.50, tilt: -4,  arch: 0.03, wMul: 0.98, sink: 0.28 };
-            case "7": return { ax: 0.52, tilt: 5,   arch: 0.03, wMul: 0.98, sink: 0.28 };
-            case "6": return { ax: 0.56, tilt: 7,   arch: 0.14, wMul: 0.96, sink: 0.26 };
-            case "2": return { ax: 0.52, tilt: 6,   arch: 0.18, wMul: 0.98, sink: 0.26 };
-            case "3": return { ax: 0.52, tilt: -5,  arch: 0.18, wMul: 0.98, sink: 0.26 };
-            default:  return { ax: 0.50, tilt: -6,  arch: 0.18, wMul: 0.98, sink: 0.26 };
-            }
-        }
         switch (d) {
         case "1": return { ax: 0.56, tilt: -15, arch: 0.06, wMul: 1.06, sink: 0.24 };
         case "4": return { ax: 0.62, tilt: -14, arch: 0.06, wMul: 0.86, sink: 0.24 };
