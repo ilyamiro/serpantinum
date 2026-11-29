@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import "../"
+import "../reusables"
 import "../bar/faces/christmas"
 
 Item {
@@ -12,9 +13,10 @@ Item {
 
     readonly property bool running: host.christmasRunning && visible
     readonly property real u: host.s(1)
-    readonly property real corner: Math.min(barRadius, width / 2, height / 2)
+    readonly property real paintWidth: snowRimCanvas.width
+    readonly property real corner: Math.min(barRadius, paintWidth / 2, height / 2)
     readonly property real garlandInset: Math.max(corner * 0.75, 20 * u)
-    readonly property real garlandSpan: Math.max(0, width - garlandInset * 2)
+    readonly property real garlandSpan: Math.max(0, paintWidth - garlandInset * 2)
     readonly property real garlandHookY: 1.8 * u
     readonly property real garlandSag: 2.8 * u
     readonly property int garlandSwags: Math.max(2, Math.round(garlandSpan / (125 * u)))
@@ -51,15 +53,14 @@ Item {
         return out;
     }
 
-    Canvas {
+    SettledCanvas {
         id: snowRimCanvas
-        anchors.fill: parent
+        targetWidth: decor.width
+        targetHeight: decor.height
         property color snow: Festive.snow
         property color shade: Festive.snowShade
         property real rad: decor.corner
         property real unit: decor.u
-        onWidthChanged: requestPaint()
-        onHeightChanged: requestPaint()
         onSnowChanged: requestPaint()
         onShadeChanged: requestPaint()
         onRadChanged: requestPaint()
@@ -133,17 +134,14 @@ Item {
         }
     }
 
-    Canvas {
+    SettledCanvas {
         id: garlandCanvas
-        anchors.left: parent.left
-        anchors.right: parent.right
-        anchors.top: parent.top
-        height: decor.garlandHookY + decor.garlandSag + 7 * decor.u
+        targetWidth: decor.width
+        targetHeight: decor.garlandHookY + decor.garlandSag + 7 * decor.u
         property color pine: Festive.green
         property color bow: Festive.red
         property int swags: decor.garlandSwags
         property real unit: decor.u
-        onWidthChanged: requestPaint()
         onSwagsChanged: requestPaint()
         onPineChanged: requestPaint()
         onBowChanged: requestPaint()
@@ -222,7 +220,7 @@ Item {
         delegate: FestiveBulb {
             required property var modelData
             u: 0.68 * decor.u
-            x: modelData.x - width / 2
+            x: modelData.x * (decor.paintWidth > 0 ? decor.width / decor.paintWidth : 1) - width / 2
             y: modelData.y + 0.3 * decor.u
             rotation: modelData.tilt
             transformOrigin: Item.Top

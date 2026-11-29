@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import "../"
+import "../reusables"
 import "../bar/faces/christmas"
 
 Item {
@@ -11,15 +12,16 @@ Item {
 
     readonly property bool running: root.active && visible
     readonly property real u: root.s(1)
+    readonly property real paintWidth: garlandCanvas.width
     readonly property real cardRadius: ThemeBackend.borderRadius
 
     readonly property real garlandInset: Math.max(cardRadius, 26 * u)
     readonly property real garlandHookY: 5.5 * u
     readonly property real garlandSag: 7.5 * u
-    readonly property int garlandSwags: Math.max(3, Math.round((width - 2 * garlandInset) / (145 * u)))
+    readonly property int garlandSwags: Math.max(3, Math.round((paintWidth - 2 * garlandInset) / (145 * u)))
 
     function garlandPoint(i, t) {
-        let span = (width - 2 * garlandInset) / garlandSwags;
+        let span = (paintWidth - 2 * garlandInset) / garlandSwags;
         return {
             x: garlandInset + span * (i + t),
             y: garlandHookY + garlandSag * 4 * t * (1 - t),
@@ -29,7 +31,7 @@ Item {
 
     readonly property var garlandBulbs: {
         let out = [];
-        if (width <= 0) return out;
+        if (paintWidth <= 0) return out;
         let colors = [Festive.red, Festive.gold, Festive.green, Festive.blue];
         let r = Festive.rng(2541);
         let k = 0;
@@ -50,72 +52,33 @@ Item {
         return out;
     }
 
-    Canvas {
+    FestiveCandyFrame {
         id: candyFrame
         anchors.fill: parent
         opacity: 0.9
-        property color stripe: Festive.red
-        property color cream: Festive.cream
-        property real rad: decor.cardRadius
-        onWidthChanged: requestPaint()
-        onHeightChanged: requestPaint()
-        onStripeChanged: requestPaint()
-        onCreamChanged: requestPaint()
-        onRadChanged: requestPaint()
-        onPaint: {
-            let ctx = getContext("2d");
-            ctx.reset();
-            let w = width, h = height;
-            if (w <= 0 || h <= 0) return;
-            let u = decor.u;
-            let bw = 3.0 * u;
-            let step = 13 * u;
-            ctx.save();
-            ctx.beginPath();
-            ctx.roundedRect(0, 0, w, h, rad, rad);
-            ctx.clip();
-            ctx.fillStyle = cream;
-            ctx.fillRect(0, 0, w, h);
-            ctx.fillStyle = stripe;
-            for (let x = -h - step; x < w + step; x += step) {
-                ctx.beginPath();
-                ctx.moveTo(x, h);
-                ctx.lineTo(x + h, 0);
-                ctx.lineTo(x + h + step * 0.5, 0);
-                ctx.lineTo(x + step * 0.5, h);
-                ctx.closePath();
-                ctx.fill();
-            }
-            ctx.fillStyle = "#000000";
-            ctx.globalCompositeOperation = "destination-out";
-            ctx.beginPath();
-            ctx.roundedRect(bw, bw, w - 2 * bw, h - 2 * bw, Math.max(0, rad - bw), Math.max(0, rad - bw));
-            ctx.fill();
-            ctx.globalCompositeOperation = "source-over";
-            ctx.lineWidth = Math.max(0.8, 0.7 * u);
-            ctx.strokeStyle = Qt.rgba(0, 0, 0, 0.24);
-            ctx.beginPath();
-            ctx.roundedRect(bw, bw, w - 2 * bw, h - 2 * bw, Math.max(0, rad - bw), Math.max(0, rad - bw));
-            ctx.stroke();
-            ctx.restore();
-        }
+        radius: decor.cardRadius
+        borderWidth: 3.0 * decor.u
+        step: 13 * decor.u
+        innerLineWidth: Math.max(0.8, 0.7 * decor.u)
+        innerLineAlpha: 0.24
+        stripeColor: Festive.red
+        creamColor: Festive.cream
     }
 
-    Canvas {
+    SettledCanvas {
         id: snowCap
-        anchors.fill: parent
+        targetWidth: decor.width
+        targetHeight: 20 * decor.u
         property color snow: Festive.snow
         property color shade: Festive.snowShade
         property real rad: decor.cardRadius
-        onWidthChanged: requestPaint()
-        onHeightChanged: requestPaint()
         onSnowChanged: requestPaint()
         onShadeChanged: requestPaint()
         onRadChanged: requestPaint()
         onPaint: {
             let ctx = getContext("2d");
             ctx.reset();
-            let w = width, h = height;
+            let w = width, h = 10000;
             if (w <= 0 || h <= 0) return;
             let u = decor.u;
             ctx.save();
@@ -180,16 +143,13 @@ Item {
         }
     }
 
-    Canvas {
+    SettledCanvas {
         id: garlandCanvas
-        anchors.left: parent.left
-        anchors.right: parent.right
-        anchors.top: parent.top
-        height: decor.garlandHookY + decor.garlandSag + 9 * decor.u
+        targetWidth: decor.width
+        targetHeight: decor.garlandHookY + decor.garlandSag + 9 * decor.u
         property color pine: Festive.green
         property color bow: Festive.red
         property int swags: decor.garlandSwags
-        onWidthChanged: requestPaint()
         onSwagsChanged: requestPaint()
         onPineChanged: requestPaint()
         onBowChanged: requestPaint()
@@ -267,7 +227,7 @@ Item {
         delegate: FestiveBulb {
             required property var modelData
             u: decor.u * 0.9
-            x: modelData.x - width / 2
+            x: modelData.x * (decor.paintWidth > 0 ? decor.width / decor.paintWidth : 1) - width / 2
             y: modelData.y + 0.5 * decor.u
             rotation: modelData.tilt
             transformOrigin: Item.Top

@@ -12,6 +12,7 @@ Item {
 
     readonly property bool running: host.christmasRunning && visible
     readonly property real u: host.s(1)
+    readonly property real restWidth: host.baseLauncherWidth
     readonly property real rTL: host.cornerTopLeft
     readonly property real rTR: host.cornerTopRight
     readonly property real rBL: host.cornerBottomLeft
@@ -126,15 +127,15 @@ Item {
 
     Canvas {
         id: bottomDrift
-        anchors.fill: parent
+        width: decor.restWidth
+        height: 24 * decor.u
+        y: decor.height - height
         property color snow: Festive.snow
         property color shade: Festive.snowShade
         property real rTL: decor.rTL
         property real rTR: decor.rTR
         property real rBL: decor.rBL
         property real rBR: decor.rBR
-        onWidthChanged: requestPaint()
-        onHeightChanged: requestPaint()
         onSnowChanged: requestPaint()
         onShadeChanged: requestPaint()
         onRTLChanged: requestPaint()
@@ -149,7 +150,7 @@ Item {
             let u = decor.u;
 
             ctx.save();
-            decor.traceRoundedRect(ctx, 0, 0, w, h, rTL, rTR, rBR, rBL);
+            decor.traceRoundedRect(ctx, 0, h - 10000, w, 10000, rTL, rTR, rBR, rBL);
             ctx.clip();
 
             function drawDrift(seed, baseH, amp, fill, outline) {

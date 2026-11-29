@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import "../"
+import "../reusables"
 import "../bar/faces/christmas"
 
 Item {
@@ -18,51 +19,27 @@ Item {
     readonly property real u: popup.s(1)
     readonly property real corner: Math.min(cornerRadius, width / 2, height / 2)
 
-    Canvas {
+    FestiveCandyRing {
         id: candyRing
         anchors.fill: parent
         opacity: decor.hovered ? 0.92 : (decor.muted ? 0.65 : 0.78)
         Behavior on opacity { enabled: decor.popup.visible; NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
-        property color stripe: decor.muted ? Festive.red : Festive.green
-        property color cream: Festive.cream
-        property real rad: decor.cornerRadius
-        onWidthChanged: requestPaint()
-        onHeightChanged: requestPaint()
-        onStripeChanged: requestPaint()
-        onCreamChanged: requestPaint()
-        onRadChanged: requestPaint()
-        onPaint: {
-            let ctx = getContext("2d");
-            ctx.reset();
-            if (width <= 0 || height <= 0) return;
-            let lw = Math.max(1.2, 1.6 * decor.u);
-            let r = Math.max(0, rad - lw / 2);
-            let x = lw / 2, y = lw / 2, w = width - lw, h = height - lw;
-            ctx.lineWidth = lw;
-            ctx.beginPath();
-            ctx.roundedRect(x, y, w, h, r, r);
-            ctx.strokeStyle = cream;
-            ctx.stroke();
-            let d = Math.max(3, 4.2 * decor.u);
-            ctx.setLineDash([d, d]);
-            ctx.beginPath();
-            ctx.roundedRect(x, y, w, h, r, r);
-            ctx.strokeStyle = stripe;
-            ctx.stroke();
-        }
+        cornerRadius: decor.cornerRadius
+        lineWidth: Math.max(1.2, 1.6 * decor.u)
+        dashLength: Math.max(3, 4.2 * decor.u)
+        stripeColor: decor.muted ? Festive.red : Festive.green
+        creamColor: Festive.cream
     }
 
-    Canvas {
+    SettledCanvas {
         id: snowCap
+        targetWidth: decor.width
+        targetHeight: 9.5 * decor.u
         x: 0
         y: -0.8 * decor.u
-        width: decor.width
-        height: 9.5 * decor.u
         property color snow: Festive.snow
         property color shade: Festive.snowShade
         property real rad: decor.corner
-        onWidthChanged: requestPaint()
-        onHeightChanged: requestPaint()
         onSnowChanged: requestPaint()
         onShadeChanged: requestPaint()
         onRadChanged: requestPaint()

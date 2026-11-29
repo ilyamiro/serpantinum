@@ -1,5 +1,6 @@
 import QtQuick
 import "../"
+import "../reusables"
 
 Item {
     id: decor
@@ -9,14 +10,13 @@ Item {
     anchors.fill: parent
     enabled: false
 
-    Canvas {
+    SettledCanvas {
         id: sheenCanvas
-        anchors.fill: parent
+        targetWidth: parent.width
+        targetHeight: parent.height
         property color gold: Festive.gold
         property color snow: Festive.snow
         property real rad: decor.radius
-        onWidthChanged: requestPaint()
-        onHeightChanged: requestPaint()
         onGoldChanged: requestPaint()
         onSnowChanged: requestPaint()
         onRadChanged: requestPaint()

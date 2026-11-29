@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import "../"
+import "../reusables"
 
 Item {
     id: overRoot
@@ -15,16 +16,14 @@ Item {
 
     readonly property real u: Math.max(0.5, height / 24)
 
-    Canvas {
+    SettledCanvas {
         id: capCanvas
+        targetWidth: Math.max(0, parent.width - 2 * x)
+        targetHeight: 6.4 * overRoot.u
         x: Math.min(parent.width * 0.14, 4.5 * overRoot.u)
         y: -2.6 * overRoot.u
-        width: Math.max(0, parent.width - 2 * x)
-        height: 6.4 * overRoot.u
         property color snow: Festive.snow
         property color shade: Festive.snowShade
-        onWidthChanged: requestPaint()
-        onHeightChanged: requestPaint()
         onSnowChanged: requestPaint()
         onShadeChanged: requestPaint()
         onPaint: {

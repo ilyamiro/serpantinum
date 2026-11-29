@@ -23,7 +23,8 @@ Item {
         width: bulb.width * 4.2
         height: width
         radius: width / 2
-        color: Qt.rgba(bulb.bulbColor.r, bulb.bulbColor.g, bulb.bulbColor.b, 0.12 * bulb.glow)
+        color: Qt.rgba(bulb.bulbColor.r, bulb.bulbColor.g, bulb.bulbColor.b, 0.12)
+        opacity: bulb.glow
     }
 
     Rectangle {
@@ -31,7 +32,8 @@ Item {
         width: bulb.width * 2.4
         height: width
         radius: width / 2
-        color: Qt.rgba(bulb.bulbColor.r, bulb.bulbColor.g, bulb.bulbColor.b, 0.3 * bulb.glow)
+        color: Qt.rgba(bulb.bulbColor.r, bulb.bulbColor.g, bulb.bulbColor.b, 0.3)
+        opacity: bulb.glow
     }
 
     Rectangle {
@@ -40,7 +42,14 @@ Item {
         width: bulb.width
         height: bulb.height - 2 * bulb.u
         radius: width / 2
-        color: Qt.lighter(bulb.bulbColor, 0.7 + 0.5 * bulb.glow)
+        color: Qt.lighter(bulb.bulbColor, 0.7)
+
+        Rectangle {
+            anchors.fill: parent
+            radius: parent.radius
+            color: Qt.lighter(bulb.bulbColor, 1.2)
+            opacity: bulb.glow
+        }
 
         Rectangle {
             x: parent.width * 0.22

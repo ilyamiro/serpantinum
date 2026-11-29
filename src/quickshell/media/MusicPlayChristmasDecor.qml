@@ -1,5 +1,6 @@
 import QtQuick
 import "../"
+import "../reusables"
 
 Item {
     id: decor
@@ -10,16 +11,14 @@ Item {
     readonly property real cu: height > 0 ? height / 43 : 1
     enabled: false
 
-    Canvas {
+    SettledCanvas {
         id: snowCap
+        targetWidth: Math.max(0, decor.width - x * 2)
+        targetHeight: 8.5 * decor.cu
         x: Math.min(decor.cornerRadius * 0.35, decor.width * 0.2)
         y: -2.6 * decor.cu
-        width: Math.max(0, decor.width - x * 2)
-        height: 8.5 * decor.cu
         property color snow: Festive.snow
         property color shade: Festive.snowShade
-        onWidthChanged: requestPaint()
-        onHeightChanged: requestPaint()
         onSnowChanged: requestPaint()
         onShadeChanged: requestPaint()
         onPaint: {

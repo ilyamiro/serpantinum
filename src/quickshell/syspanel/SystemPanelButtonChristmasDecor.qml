@@ -1,5 +1,6 @@
 import QtQuick
 import "../"
+import "../reusables"
 
 Item {
     id: decor
@@ -21,16 +22,14 @@ Item {
         NumberAnimation { to: -1; duration: 1500; easing.type: Easing.InOutSine }
     }
 
-    Canvas {
+    SettledCanvas {
         id: snowCap
+        targetWidth: Math.max(0, decor.width - decor.cornerRadius * 0.84)
+        targetHeight: 6.8 * decor.u
         x: decor.cornerRadius * 0.42
         y: -2.6 * decor.u
-        width: Math.max(0, decor.width - decor.cornerRadius * 0.84)
-        height: 6.8 * decor.u
         property color snow: Festive.snow
         property color shade: Festive.snowShade
-        onWidthChanged: requestPaint()
-        onHeightChanged: requestPaint()
         onSnowChanged: requestPaint()
         onShadeChanged: requestPaint()
         onPaint: {

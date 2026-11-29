@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import "../"
+import "../reusables"
 import "../bar/faces/christmas"
 
 Item {
@@ -21,7 +22,8 @@ Item {
 
     readonly property real garlandLeftInset: Math.max(rTL * 0.85, 18 * u)
     readonly property real garlandRightInset: Math.max(rTR * 0.85, 18 * u)
-    readonly property real garlandSpan: Math.max(0, width - garlandLeftInset - garlandRightInset)
+    readonly property real paintWidth: garlandCanvas.width
+    readonly property real garlandSpan: Math.max(0, paintWidth - garlandLeftInset - garlandRightInset)
     readonly property real garlandHookY: 1.9 * u
     readonly property real garlandSag: Math.min(3.2 * u, height * 0.08)
     readonly property int garlandSwags: Math.max(2, Math.round(garlandSpan / (140 * u)))
@@ -74,14 +76,14 @@ Item {
         opacity: decor.wideOpacity
         visible: opacity > 0.01
 
-        Canvas {
+        SettledCanvas {
             id: garlandCanvas
-            anchors.fill: parent
+            targetWidth: parent.width
+            targetHeight: parent.height
             property color pine: Festive.green
             property color bow: Festive.red
             property int swags: decor.garlandSwags
             property real span: decor.garlandSpan
-            onWidthChanged: requestPaint()
             onSwagsChanged: requestPaint()
             onSpanChanged: requestPaint()
             onPineChanged: requestPaint()
@@ -161,7 +163,7 @@ Item {
             delegate: FestiveBulb {
                 required property var modelData
                 u: decor.u * 0.58
-                x: modelData.x - width / 2
+                x: modelData.x * (decor.paintWidth > 0 ? decor.width / decor.paintWidth : 1) - width / 2
                 y: modelData.y + 0.25 * decor.u
                 rotation: modelData.tilt
                 transformOrigin: Item.Top

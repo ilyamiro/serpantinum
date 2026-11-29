@@ -1,5 +1,6 @@
 import QtQuick
 import "../../"
+import "../../reusables"
 
 Item {
     id: decor
@@ -69,12 +70,12 @@ Item {
             }
         }
 
-        Canvas {
-            anchors.fill: parent
+        SettledCanvas {
+            id: tileSnowCanvas
+            targetWidth: parent.width
+            targetHeight: parent.height
             property color snow: Festive.snow
             property color shade: Festive.snowShade
-            onWidthChanged: requestPaint()
-            onHeightChanged: requestPaint()
             onPaint: {
                 let ctx = getContext("2d");
                 ctx.reset();
@@ -108,10 +109,10 @@ Item {
             }
         }
 
-        Canvas {
-            anchors.fill: parent
-            onWidthChanged: requestPaint()
-            onHeightChanged: requestPaint()
+        SettledCanvas {
+            id: tileFrameCanvas
+            targetWidth: parent.width
+            targetHeight: parent.height
             onPaint: {
                 let ctx = getContext("2d");
                 ctx.reset();

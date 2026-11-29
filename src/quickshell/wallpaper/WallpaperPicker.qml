@@ -1995,6 +1995,8 @@ HostedPanel {
                                 host: window
                                 cardRadius: delegateRoot.dynamicRadius
                                 skewFactor: window.skewFactor
+                                restWidth: window.itemWidth * 1.5 + window.s(4) - 2 * window.borderWidth
+                                restHeight: window.itemHeight + window.s(30) - 2 * window.borderWidth
                                 running: window.christmasRunning && delegateRoot.isVisuallyEnlarged
                             }
                         }

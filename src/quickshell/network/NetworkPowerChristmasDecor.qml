@@ -1,5 +1,6 @@
 import QtQuick
 import "../"
+import "../reusables"
 import "../bar/faces/christmas"
 
 Item {
@@ -16,40 +17,16 @@ Item {
     readonly property real offAmount: Math.max(0, 1.0 - pwrMorph * 1.6)
     readonly property real cornerAmount: Math.max(0, (pwrMorph - 0.55) / 0.45)
 
-    Canvas {
+    FestiveCandyRing {
         id: candyRing
         anchors.fill: parent
         opacity: decor.hovered ? 0.95 : (0.55 + 0.25 * decor.pwrMorph)
         Behavior on opacity { enabled: decor.window.visible; NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
-        property color stripe: Festive.red
-        property color cream: Festive.cream
-        onWidthChanged: requestPaint()
-        onHeightChanged: requestPaint()
-        onStripeChanged: requestPaint()
-        onCreamChanged: requestPaint()
-        onPaint: {
-            let ctx = getContext("2d");
-            ctx.reset();
-            let w = width, h = height;
-            if (w <= 0 || h <= 0) return;
-            let u = decor.u;
-            let lw = Math.max(1.2, (2.2 - 0.8 * decor.pwrMorph) * u);
-            let r = Math.min(w, h) / 2 - lw / 2;
-            if (r <= 1) return;
-            let cx = w / 2, cy = h / 2;
-            ctx.lineWidth = lw;
-            ctx.beginPath();
-            ctx.arc(cx, cy, r, 0, Math.PI * 2);
-            ctx.strokeStyle = cream;
-            ctx.stroke();
-
-            let dash = Math.max(2.5, (5.5 - 2.3 * decor.pwrMorph) * u);
-            ctx.setLineDash([dash, dash]);
-            ctx.beginPath();
-            ctx.arc(cx, cy, r, 0, Math.PI * 2);
-            ctx.strokeStyle = stripe;
-            ctx.stroke();
-        }
+        circle: true
+        lineWidth: Math.max(1.2, (2.2 - 0.8 * decor.pwrMorph) * decor.u)
+        dashLength: Math.max(2.5, (5.5 - 2.3 * decor.pwrMorph) * decor.u)
+        stripeColor: Festive.red
+        creamColor: Festive.cream
     }
 
     Item {

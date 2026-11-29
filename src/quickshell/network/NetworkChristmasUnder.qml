@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Particles
 import "../"
+import "../reusables"
 import "../bar/faces/christmas"
 
 Item {
@@ -41,18 +42,16 @@ Item {
         }
     }
 
-    Canvas {
+    SettledCanvas {
         id: orbitRings
-        anchors.fill: parent
-        anchors.bottomMargin: decor.window.s(65)
+        targetWidth: parent.width
+        targetHeight: parent.height - decor.window.s(65)
         opacity: decor.window.currentPower ? 1.0 : 0.0
         visible: opacity > 0.01
         Behavior on opacity { enabled: decor.window.visible; NumberAnimation { duration: 500; easing.type: Easing.InOutQuad } }
 
         property color frostColor: Festive.snow
         property color starColor: Festive.gold
-        onWidthChanged: requestPaint()
-        onHeightChanged: requestPaint()
         onFrostColorChanged: requestPaint()
         onStarColorChanged: requestPaint()
         onPaint: {
@@ -223,14 +222,14 @@ Item {
         }
     }
 
-    Canvas {
+    SettledCanvas {
         id: bottomDrift
-        anchors.fill: parent
+        targetWidth: decor.width
+        targetHeight: 24 * decor.u
+        y: decor.height - targetHeight
         property color snow: Festive.snow
         property color shade: Festive.snowShade
         property real rad: decor.cardRadius
-        onWidthChanged: requestPaint()
-        onHeightChanged: requestPaint()
         onSnowChanged: requestPaint()
         onShadeChanged: requestPaint()
         onRadChanged: requestPaint()
@@ -243,7 +242,7 @@ Item {
 
             ctx.save();
             ctx.beginPath();
-            ctx.roundedRect(0, 0, w, h, rad, rad);
+            ctx.roundedRect(0, h - 10000, w, 10000, rad, rad);
             ctx.clip();
 
             function drawDrift(seed, baseH, amp, fill, outline) {

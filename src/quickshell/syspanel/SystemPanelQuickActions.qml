@@ -97,7 +97,8 @@ Item {
                         height: width
                         radius: width / 2
                         visible: qaUnder.glowing
-                        color: Qt.rgba(Festive.gold.r, Festive.gold.g, Festive.gold.b, 0.18 + 0.14 * pulse)
+                        color: Qt.rgba(Festive.gold.r, Festive.gold.g, Festive.gold.b, 1)
+                        opacity: 0.18 + 0.14 * pulse
 
                         SequentialAnimation on pulse {
                             running: nightHalo.visible && qaUnder.running

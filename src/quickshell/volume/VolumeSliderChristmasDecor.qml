@@ -1,5 +1,6 @@
 import QtQuick
 import "../"
+import "../reusables"
 import "../bar/faces/christmas"
 
 Item {
@@ -40,16 +41,14 @@ Item {
         opacity: decor.muted ? 0.34 : (ThemeBackend.glassActive ? 0.42 : 0.88)
     }
 
-    Canvas {
+    SettledCanvas {
         id: snowCap
+        targetWidth: Math.max(0, decor.width - decor.cornerRad)
+        targetHeight: 5.6 * decor.cu
         x: decor.cornerRad * 0.5
         y: -2.2 * decor.cu
-        width: Math.max(0, decor.width - decor.cornerRad)
-        height: 5.6 * decor.cu
         property color snow: Festive.snow
         property color shade: Festive.snowShade
-        onWidthChanged: requestPaint()
-        onHeightChanged: requestPaint()
         onSnowChanged: requestPaint()
         onShadeChanged: requestPaint()
         onPaint: {

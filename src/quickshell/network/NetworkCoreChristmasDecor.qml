@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import "../"
+import "../reusables"
 import "../bar/faces/christmas"
 
 Item {
@@ -27,11 +28,12 @@ Item {
     property real wreathFade: wreathTarget
     Behavior on wreathFade { enabled: decor.window.visible; NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
 
-    Canvas {
+    SettledCanvas {
         id: wreathCanvas
-        anchors.centerIn: parent
-        width: parent.width + 24 * decor.u
-        height: width
+        targetWidth: parent.width + 24 * decor.u
+        targetHeight: targetWidth
+        x: ((parent ? parent.width : 0) - targetWidth) / 2
+        y: ((parent ? parent.height : 0) - targetHeight) / 2
         opacity: decor.wreathFade
         visible: opacity > 0.01
 
@@ -39,8 +41,6 @@ Item {
         property color berry: Festive.red
         property color gold: Festive.gold
         property bool showBaubleCap: !decor.isPrimary
-        onWidthChanged: requestPaint()
-        onHeightChanged: requestPaint()
         onPineChanged: requestPaint()
         onBerryChanged: requestPaint()
         onGoldChanged: requestPaint()
@@ -52,7 +52,7 @@ Item {
             if (w <= 0 || h <= 0) return;
             let u = decor.u;
             let cx = w / 2, cy = h / 2;
-            let rad = decor.width / 2 + 2.5 * u;
+            let rad = (width - 24 * u) / 2 + 2.5 * u;
             let r = Festive.rng(1400 + decor.coreIndex * 31);
             let dark = Qt.darker(pine, 1.7);
             let light = Qt.lighter(pine, 1.35);
@@ -156,7 +156,8 @@ Item {
                 width: parent.width
                 height: width
                 radius: width / 2
-                color: Qt.rgba(wreathLight.lightColor.r, wreathLight.lightColor.g, wreathLight.lightColor.b, 0.28 * wreathLight.glow)
+                color: Qt.rgba(wreathLight.lightColor.r, wreathLight.lightColor.g, wreathLight.lightColor.b, 0.28)
+                opacity: wreathLight.glow
             }
 
             Rectangle {
@@ -164,7 +165,14 @@ Item {
                 width: wreathLight.dotSize
                 height: width
                 radius: width / 2
-                color: Qt.lighter(wreathLight.lightColor, 0.78 + 0.45 * wreathLight.glow)
+                color: Qt.lighter(wreathLight.lightColor, 0.78)
+
+                Rectangle {
+                    anchors.fill: parent
+                    radius: parent.radius
+                    color: Qt.lighter(wreathLight.lightColor, 1.23)
+                    opacity: wreathLight.glow
+                }
 
                 Rectangle {
                     x: parent.width * 0.22

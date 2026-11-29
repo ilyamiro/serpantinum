@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import "../"
+import "../reusables"
 import "../bar/faces/christmas"
 
 Item {
@@ -11,6 +12,7 @@ Item {
 
     readonly property bool running: popup.visible && visible
     readonly property real u: popup.s(1)
+    readonly property real paintWidth: garlandCanvas.width
     readonly property real rTL: popup.cornerTopLeft
     readonly property real rTR: popup.cornerTopRight
     readonly property real rBL: popup.cornerBottomLeft
@@ -18,7 +20,7 @@ Item {
 
     readonly property real garlandLeftInset: Math.max(rTL, 24 * u)
     readonly property real garlandRightInset: Math.max(rTR, 24 * u)
-    readonly property real garlandSpan: Math.max(0, width - garlandLeftInset - garlandRightInset)
+    readonly property real garlandSpan: Math.max(0, paintWidth - garlandLeftInset - garlandRightInset)
     readonly property real garlandHookY: (popup.vertical ? 4.4 : 6.0) * u
     readonly property real garlandSag: (popup.vertical ? 5.2 : 8.5) * u
     readonly property int garlandSwags: popup.vertical ? 3 : Math.max(2, Math.round(garlandSpan / (160 * u)))
@@ -74,17 +76,16 @@ Item {
         return out;
     }
 
-    Canvas {
+    SettledCanvas {
         id: snowCap
-        anchors.fill: parent
+        targetWidth: decor.width
+        targetHeight: 20 * decor.u
         property color snow: Festive.snow
         property color shade: Festive.snowShade
         property real rTL: decor.rTL
         property real rTR: decor.rTR
         property real rBL: decor.rBL
         property real rBR: decor.rBR
-        onWidthChanged: requestPaint()
-        onHeightChanged: requestPaint()
         onSnowChanged: requestPaint()
         onShadeChanged: requestPaint()
         onRTLChanged: requestPaint()
@@ -94,7 +95,7 @@ Item {
         onPaint: {
             let ctx = getContext("2d");
             ctx.reset();
-            let w = width, h = height;
+            let w = width, h = 10000;
             if (w <= 0 || h <= 0) return;
             let u = decor.u;
             ctx.save();
@@ -158,16 +159,13 @@ Item {
         }
     }
 
-    Canvas {
+    SettledCanvas {
         id: garlandCanvas
-        anchors.left: parent.left
-        anchors.right: parent.right
-        anchors.top: parent.top
-        height: decor.garlandHookY + decor.garlandSag + 10 * decor.u
+        targetWidth: decor.width
+        targetHeight: decor.garlandHookY + decor.garlandSag + 10 * decor.u
         property color pine: Festive.green
         property color bow: Festive.red
         property int swags: decor.garlandSwags
-        onWidthChanged: requestPaint()
         onSwagsChanged: requestPaint()
         onPineChanged: requestPaint()
         onBowChanged: requestPaint()
@@ -245,7 +243,7 @@ Item {
         delegate: FestiveBulb {
             required property var modelData
             u: decor.u * (decor.popup.vertical ? 0.88 : 0.96)
-            x: modelData.x - width / 2
+            x: modelData.x * (decor.paintWidth > 0 ? decor.width / decor.paintWidth : 1) - width / 2
             y: modelData.y + 0.5 * decor.u
             rotation: modelData.tilt
             transformOrigin: Item.Top

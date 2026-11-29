@@ -11,6 +11,8 @@ Item {
 
     readonly property bool running: host.christmasRunning && visible
     readonly property real u: host.s(1)
+    readonly property real restWidth: host.baseLauncherWidth
+    readonly property real paintWidth: garlandCanvas.width
     readonly property real rTL: host.cornerTopLeft
     readonly property real rTR: host.cornerTopRight
     readonly property real rBL: host.cornerBottomLeft
@@ -18,7 +20,7 @@ Item {
 
     readonly property real garlandLeftInset: Math.max(rTL * 0.85, 22 * u)
     readonly property real garlandRightInset: Math.max(rTR * 0.85, 22 * u)
-    readonly property real garlandSpan: Math.max(0, width - garlandLeftInset - garlandRightInset)
+    readonly property real garlandSpan: Math.max(0, paintWidth - garlandLeftInset - garlandRightInset)
     readonly property real garlandHookY: 2.0 * u
     readonly property real garlandSag: 3.2 * u
     readonly property int garlandSwags: Math.max(2, Math.round(garlandSpan / (155 * u)))
@@ -76,15 +78,14 @@ Item {
 
     Canvas {
         id: snowRimCanvas
-        anchors.fill: parent
+        width: decor.restWidth
+        height: 20 * decor.u
         property color snow: Festive.snow
         property color shade: Festive.snowShade
         property real rTL: decor.rTL
         property real rTR: decor.rTR
         property real rBL: decor.rBL
         property real rBR: decor.rBR
-        onWidthChanged: requestPaint()
-        onHeightChanged: requestPaint()
         onSnowChanged: requestPaint()
         onShadeChanged: requestPaint()
         onRTLChanged: requestPaint()
@@ -94,7 +95,7 @@ Item {
         onPaint: {
             let ctx = getContext("2d");
             ctx.reset();
-            let w = width, h = height;
+            let w = width, h = 10000;
             if (w <= 0 || h <= 0) return;
             let u = decor.u;
 
@@ -162,14 +163,11 @@ Item {
 
     Canvas {
         id: garlandCanvas
-        anchors.left: parent.left
-        anchors.right: parent.right
-        anchors.top: parent.top
+        width: decor.restWidth
         height: decor.garlandHookY + decor.garlandSag + 7 * decor.u
         property color pine: Festive.green
         property color bow: Festive.red
         property int swags: decor.garlandSwags
-        onWidthChanged: requestPaint()
         onSwagsChanged: requestPaint()
         onPineChanged: requestPaint()
         onBowChanged: requestPaint()

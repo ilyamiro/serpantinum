@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Particles
 import "../../"
+import "../../reusables"
 
 Item {
     id: decor
@@ -30,11 +31,11 @@ Item {
         }
     }
 
-    Canvas {
-        anchors.fill: parent
+    SettledCanvas {
+        id: etchCanvas
+        targetWidth: parent.width
+        targetHeight: parent.height
         property color ink: ThemeBackend.text
-        onWidthChanged: requestPaint()
-        onHeightChanged: requestPaint()
         onInkChanged: requestPaint()
         onPaint: {
             let ctx = getContext("2d");
@@ -226,12 +227,12 @@ Item {
         }
     }
 
-    Canvas {
-        anchors.fill: parent
+    SettledCanvas {
+        id: driftCanvas
+        targetWidth: parent.width
+        targetHeight: parent.height
         property color snow: Festive.snow
         property color shade: Festive.snowShade
-        onWidthChanged: requestPaint()
-        onHeightChanged: requestPaint()
         onPaint: {
             let ctx = getContext("2d");
             ctx.reset();

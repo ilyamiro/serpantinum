@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Particles
 import "../"
+import "../reusables"
 import "../bar/faces/christmas"
 
 Item {
@@ -189,17 +190,17 @@ Item {
         }
     }
 
-    Canvas {
+    SettledCanvas {
         id: bottomDrift
-        anchors.fill: parent
+        targetWidth: decor.width
+        targetHeight: 24 * decor.u
+        y: decor.height - targetHeight
         property color snow: Festive.snow
         property color shade: Festive.snowShade
         property real tl: decor.tlRad
         property real tr: decor.trRad
         property real br: decor.brRad
         property real bl: decor.blRad
-        onWidthChanged: requestPaint()
-        onHeightChanged: requestPaint()
         onSnowChanged: requestPaint()
         onShadeChanged: requestPaint()
         onTlChanged: requestPaint()
@@ -214,7 +215,7 @@ Item {
             let u = decor.u;
 
             ctx.save();
-            decor.panelPath(ctx, 0, 0, w, h, tl, tr, br, bl);
+            decor.panelPath(ctx, 0, h - 10000, w, 10000, tl, tr, br, bl);
             ctx.clip();
 
             function drawDrift(seed, baseH, amp, fill, outline) {

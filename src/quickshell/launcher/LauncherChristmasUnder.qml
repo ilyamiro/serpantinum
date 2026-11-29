@@ -12,6 +12,8 @@ Item {
 
     readonly property bool running: host.christmasRunning && visible
     readonly property real u: host.s(1)
+    readonly property real restWidth: host.baseLauncherWidth
+    readonly property real restHeight: host.targetLauncherHeight
     readonly property real rTL: host.cornerTopLeft
     readonly property real rTR: host.cornerTopRight
     readonly property real rBL: host.cornerBottomLeft
@@ -77,7 +79,8 @@ Item {
 
     Canvas {
         id: auroraCanvas
-        anchors.fill: parent
+        width: decor.restWidth
+        height: decor.restHeight
         opacity: 0.72 + 0.28 * decor.auroraBreath
         property color cGreen: Festive.green
         property color cBlue: Festive.blue
@@ -86,8 +89,6 @@ Item {
         property real rTR: decor.rTR
         property real rBL: decor.rBL
         property real rBR: decor.rBR
-        onWidthChanged: requestPaint()
-        onHeightChanged: requestPaint()
         onCGreenChanged: requestPaint()
         onCBlueChanged: requestPaint()
         onCGoldChanged: requestPaint()
@@ -257,7 +258,11 @@ Item {
 
     Canvas {
         id: bottomDrift
-        anchors.fill: parent
+        width: decor.restWidth
+        height: 26 * decor.u
+        y: decor.height - height
+        property bool showTrees: decor.restHeight > 90 * decor.u
+        onShowTreesChanged: requestPaint()
         property color snow: Festive.snow
         property color shade: Festive.snowShade
         property color pine: Festive.green
@@ -267,8 +272,6 @@ Item {
         property real rTR: decor.rTR
         property real rBL: decor.rBL
         property real rBR: decor.rBR
-        onWidthChanged: requestPaint()
-        onHeightChanged: requestPaint()
         onSnowChanged: requestPaint()
         onShadeChanged: requestPaint()
         onPineChanged: requestPaint()
@@ -286,7 +289,7 @@ Item {
             let u = decor.u;
 
             ctx.save();
-            decor.traceRoundedRect(ctx, 0, 0, w, h, rTL, rTR, rBR, rBL);
+            decor.traceRoundedRect(ctx, 0, h - 10000, w, 10000, rTL, rTR, rBR, rBL);
             ctx.clip();
 
             function miniTree(cx, baseY, th, tw, alpha) {
@@ -316,7 +319,7 @@ Item {
                 ctx.restore();
             }
 
-            if (h > 90 * u && w > 180 * u) {
+            if (showTrees && w > 180 * u) {
                 let anchorX = rtl ? 22 * u : w - 22 * u;
                 let dir = rtl ? 1 : -1;
                 miniTree(anchorX + dir * 18 * u, h - 2.5 * u, 11 * u, 7.5 * u, 0.28);

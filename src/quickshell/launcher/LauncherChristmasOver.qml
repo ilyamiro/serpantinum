@@ -11,6 +11,7 @@ Item {
 
     readonly property bool running: host.christmasRunning && visible
     readonly property real u: host.s(1)
+    readonly property real restWidth: host.baseLauncherWidth
     readonly property real rTL: host.cornerTopLeft
     readonly property real rTR: host.cornerTopRight
     readonly property real rBL: host.cornerBottomLeft
@@ -18,7 +19,8 @@ Item {
 
     readonly property real garlandLeftInset: Math.max(rTL * 0.85, 22 * u)
     readonly property real garlandRightInset: Math.max(rTR * 0.85, 22 * u)
-    readonly property real garlandSpan: Math.max(0, width - garlandLeftInset - garlandRightInset)
+    readonly property real paintWidth: garlandCanvas.width
+    readonly property real garlandSpan: Math.max(0, paintWidth - garlandLeftInset - garlandRightInset)
     readonly property real garlandHookY: 2.3 * u
     readonly property real garlandSag: 4.0 * u
     readonly property int garlandSwags: Math.max(2, Math.round(garlandSpan / (140 * u)))
@@ -87,7 +89,8 @@ Item {
 
     Canvas {
         id: snowRimCanvas
-        anchors.fill: parent
+        width: decor.restWidth
+        height: 20 * decor.u
         property color snow: Festive.snow
         property color shade: Festive.snowShade
         property color blue: Festive.blue
@@ -95,8 +98,6 @@ Item {
         property real rTR: decor.rTR
         property real rBL: decor.rBL
         property real rBR: decor.rBR
-        onWidthChanged: requestPaint()
-        onHeightChanged: requestPaint()
         onSnowChanged: requestPaint()
         onShadeChanged: requestPaint()
         onBlueChanged: requestPaint()
@@ -107,7 +108,7 @@ Item {
         onPaint: {
             let ctx = getContext("2d");
             ctx.reset();
-            let w = width, h = height;
+            let w = width, h = 10000;
             if (w <= 0 || h <= 0) return;
             let u = decor.u;
 
@@ -169,6 +170,35 @@ Item {
                 ctx.fill();
             }
 
+            ctx.restore();
+        }
+    }
+
+    Canvas {
+        id: frostCanvas
+        width: decor.restWidth
+        height: 20 * decor.u
+        y: decor.height - height
+        visible: decor.height > 70 * decor.u
+        property color snow: Festive.snow
+        property real rBL: decor.rBL
+        property real rBR: decor.rBR
+        property real rTL: decor.rTL
+        property real rTR: decor.rTR
+        onSnowChanged: requestPaint()
+        onRBLChanged: requestPaint()
+        onRBRChanged: requestPaint()
+        onPaint: {
+            let ctx = getContext("2d");
+            ctx.reset();
+            let w = width, h = height;
+            if (w <= 0 || h <= 0) return;
+            let u = decor.u;
+
+            ctx.save();
+            decor.traceRoundedRect(ctx, 0, h - 10000, w, 10000, rTL, rTR, rBR, rBL);
+            ctx.clip();
+
             function frostCorner(cx, cy, sx, sy) {
                 ctx.save();
                 ctx.translate(cx, cy);
@@ -198,25 +228,21 @@ Item {
                 ctx.restore();
             }
 
-            if (h > 70 * u) {
-                if (rBL > 0) frostCorner(3 * u, h - 3 * u, 1, -1);
-                if (rBR > 0) frostCorner(w - 3 * u, h - 3 * u, -1, -1);
-            }
+            if (rBL > 0) frostCorner(3 * u, h - 3 * u, 1, -1);
+            if (rBR > 0) frostCorner(w - 3 * u, h - 3 * u, -1, -1);
 
             ctx.restore();
         }
     }
 
+
     Canvas {
         id: garlandCanvas
-        anchors.left: parent.left
-        anchors.right: parent.right
-        anchors.top: parent.top
+        width: decor.restWidth
         height: decor.garlandHookY + decor.garlandSag + 8 * decor.u
         property color pine: Festive.green
         property color bow: Festive.red
         property int swags: decor.garlandSwags
-        onWidthChanged: requestPaint()
         onSwagsChanged: requestPaint()
         onPineChanged: requestPaint()
         onBowChanged: requestPaint()

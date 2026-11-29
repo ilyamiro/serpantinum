@@ -1,5 +1,6 @@
 import QtQuick
 import "../"
+import "../reusables"
 import "../bar/faces/christmas"
 
 Item {
@@ -23,17 +24,15 @@ Item {
         Behavior on x { NumberAnimation { duration: 250; easing.type: Easing.OutExpo } }
         Behavior on width { NumberAnimation { duration: 250; easing.type: Easing.OutExpo } }
 
-        Canvas {
+        SettledCanvas {
             id: activeSnowCap
             readonly property real inset: Math.min(parent.width * 0.16, Math.max(decor.cornerRadius * 0.4, 4 * decor.cu))
             x: inset
             y: -2.2 * decor.cu
-            width: Math.max(0, parent.width - inset * 2)
-            height: 6.2 * decor.cu
+            targetWidth: Math.max(0, parent.width - inset * 2)
+            targetHeight: 6.2 * decor.cu
             property color snow: Festive.snow
             property color shade: Festive.snowShade
-            onWidthChanged: requestPaint()
-            onHeightChanged: requestPaint()
             onSnowChanged: requestPaint()
             onShadeChanged: requestPaint()
             onPaint: {

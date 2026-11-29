@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import "../"
+import "../reusables"
 import "../bar/faces/christmas"
 
 Item {
@@ -27,14 +28,13 @@ Item {
         return out;
     }
 
-    Canvas {
+    SettledCanvas {
         id: etchedFlakes
-        anchors.fill: parent
+        targetWidth: parent.width
+        targetHeight: parent.height
         property color ink: ThemeBackend.text
         property color snow: Festive.snow
         property real rad: decor.cornerRadius
-        onWidthChanged: requestPaint()
-        onHeightChanged: requestPaint()
         onInkChanged: requestPaint()
         onSnowChanged: requestPaint()
         onRadChanged: requestPaint()

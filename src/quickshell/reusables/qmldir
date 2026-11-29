@@ -37,6 +37,10 @@ GlassFill 1.0 display/GlassFill.qml
 MaterialDigitGrid 1.0 display/MaterialDigitGrid.qml
 GlassLens 1.0 display/GlassLens.qml
 Snake 1.0 display/Snake.qml
+FestiveGlow 1.0 display/FestiveGlow.qml
+SettledCanvas 1.0 display/SettledCanvas.qml
+FestiveCandyRing 1.0 display/FestiveCandyRing.qml
+FestiveCandyFrame 1.0 display/FestiveCandyFrame.qml
 
 LyricsView 1.0 media/LyricsView.qml
 WavySeekBar 1.0 media/WavySeekBar.qml

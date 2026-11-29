@@ -244,7 +244,8 @@ Item {
                 width: parent.width
                 height: width
                 radius: width / 2
-                color: Qt.alpha(twinkle.lightColor, 0.28 * twinkle.glow)
+                color: Qt.alpha(twinkle.lightColor, 0.28)
+                opacity: twinkle.glow
             }
 
             Rectangle {
@@ -252,7 +253,14 @@ Item {
                 width: twinkle.dot
                 height: width
                 radius: width / 2
-                color: Qt.lighter(twinkle.lightColor, 0.75 + 0.45 * twinkle.glow)
+                color: Qt.lighter(twinkle.lightColor, 0.75)
+
+                Rectangle {
+                    anchors.fill: parent
+                    radius: parent.radius
+                    color: Qt.lighter(twinkle.lightColor, 1.2)
+                    opacity: twinkle.glow
+                }
 
                 Rectangle {
                     x: parent.width * 0.2

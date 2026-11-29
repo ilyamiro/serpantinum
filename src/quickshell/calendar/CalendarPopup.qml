@@ -881,7 +881,8 @@ Item {
                                             width: parent.width
                                             height: width
                                             radius: width / 2
-                                            color: Qt.rgba(Festive.gold.r, Festive.gold.g, Festive.gold.b, 0.24 * sunStar.tw)
+                                            color: Qt.rgba(Festive.gold.r, Festive.gold.g, Festive.gold.b, 0.24)
+                                            opacity: sunStar.tw
                                         }
                                         Rectangle {
                                             anchors.centerIn: parent
