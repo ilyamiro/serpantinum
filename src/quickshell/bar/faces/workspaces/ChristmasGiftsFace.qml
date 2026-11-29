@@ -79,8 +79,8 @@ Item {
                 width: face.isVertical ? face.cross : len
                 height: face.isVertical ? len : face.cross
 
-                readonly property color wrap: face.wrapPalette[index % 4]
-                readonly property color ribbon: face.ribbonPalette[index % 4]
+                readonly property color wrap: face.wrapPalette[Math.max(0, index) % 4]
+                readonly property color ribbon: face.ribbonPalette[Math.max(0, index) % 4]
                 readonly property real litTarget: isActive ? 1.0 : (isOccupied ? 0.82 : (isHovered ? 0.45 : 0.14))
                 property real lit: litTarget
                 Behavior on lit { NumberAnimation { duration: 320; easing.type: Easing.OutCubic } }

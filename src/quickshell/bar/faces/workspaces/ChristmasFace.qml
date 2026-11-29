@@ -237,7 +237,7 @@ Item {
                 width: face.isVertical ? face.cross : len
                 height: face.isVertical ? len : face.cross
 
-                readonly property color bulbColor: face.palette[index % 4]
+                readonly property color bulbColor: face.palette[Math.max(0, index) % 4]
                 readonly property bool lamp: index === face.activeIdx && !face.sparkRunning
                 readonly property real litTarget: lamp ? 1.0 : Math.max(isOccupied ? 0.72 : 0.0, isHovered ? 0.55 : 0.0)
                 property real lit: litTarget
