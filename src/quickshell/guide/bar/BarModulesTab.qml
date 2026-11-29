@@ -10,7 +10,7 @@ BarModulesSettings {
     id: barModulesRoot
     deferredStages: 12
 
-    readonly property var configurableModules: ["left", "workspaces", "timedate", "vis", "sysmon", "bat", "wifi", "bt", "vol", "kb", "media", "weather"]
+    readonly property var configurableModules: ["left", "workspaces", "timedate", "vis", "sysmon", "bat", "wifi", "bt", "vol", "kb", "media", "weather", "tray"]
     readonly property var moduleOrder: {
         let regIds = BarModuleRegistry.moduleIds();
         return configurableModules.filter(id => regIds.indexOf(id) !== -1);
