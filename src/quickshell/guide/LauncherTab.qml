@@ -182,13 +182,15 @@ GuideTab {
         }
 
         SettingsBlob {
-            SettingsRow {
+            SettingsGroup {
                 rootObj: launcherTabRoot.rootObj
                 settingId: "launcher_app_layout"
                 searchKeywords: "launcher apps layout list grid view style icons tiles"
                 icon: "󰕰"
                 title: I18n.t("guide.launcher.layout.title", "Apps layout")
                 description: I18n.t("guide.launcher.layout.desc", "Show apps as a list or as a grid of icons")
+                expanded: launcherTabRoot.isGridLayout
+                forceOpen: gridNamesRow.tempVisible || gridSizeRow.tempVisible
 
                 Dropdown {
                     id: layoutDropdown
@@ -212,112 +214,118 @@ GuideTab {
                         launcherCfg.set("appLayout", index === 1 ? "grid" : "list");
                     }
                 }
-            }
 
-            SettingsRow {
-                rootObj: launcherTabRoot.rootObj
-                settingId: "launcher_grid_show_names"
-                searchKeywords: "launcher grid app names labels titles icons only text"
-                icon: "󰗴"
-                title: I18n.t("guide.launcher.grid_names.title", "Show app names")
-                description: I18n.t("guide.launcher.grid_names.desc", "Display names under icons in the grid, or show icons only")
-                hiddenByConfig: !launcherTabRoot.isGridLayout
+                subSettings: [
+                    RevealableSettingsRow {
+                        id: gridNamesRow
+                        rootObj: launcherTabRoot.rootObj
+                        settingId: "launcher_grid_show_names"
+                        searchKeywords: "launcher grid app names labels titles icons only text"
+                        icon: "󰗴"
+                        title: I18n.t("guide.launcher.grid_names.title", "Show app names")
+                        description: I18n.t("guide.launcher.grid_names.desc", "Display names under icons in the grid, or show icons only")
+                        pinToParent: false
+                        revealWhenClosed: !launcherTabRoot.isGridLayout
 
-                Toggle {
-                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                    checked: launcherTabRoot.currentGridShowNames
-                    accentColor: ThemeBackend.mauve
-                    baseColor: ThemeBackend.surface1
-                    handleColor: ThemeBackend.crust
-                    handleOffColor: ThemeBackend.text
-                    onToggled: function(val) {
-                        launcherCfg.set("gridShowNames", val);
-                    }
-                }
-            }
-
-            SettingsRow {
-                rootObj: launcherTabRoot.rootObj
-                settingId: "launcher_grid_size"
-                searchKeywords: "launcher grid size rows columns vertical horizontal dimensions"
-                icon: "󰋁"
-                title: I18n.t("guide.launcher.grid_size.title", "Grid size")
-                description: I18n.t("guide.launcher.grid_size.desc", "Number of rows and columns in the apps grid")
-                hiddenByConfig: !launcherTabRoot.isGridLayout
-
-                RowLayout {
-                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                    spacing: rootObj.s(8)
-
-                    NumberSelector {
-                        id: gridRowsSelector
-                        implicitWidth: rootObj.s(110)
-                        implicitHeight: rootObj.s(32)
-                        from: 1
-                        to: 10
-                        stepSize: 1
-                        decimals: 0
-                        value: launcherTabRoot.currentGridRows
-                        baseColor: ThemeBackend.surface0
-                        accentColor: ThemeBackend.mauve
-                        buttonColor: ThemeBackend.surface1
-                        buttonTextColor: ThemeBackend.text
-                        textColor: ThemeBackend.text
-                        subTextColor: ThemeBackend.subtext0
-                        borderColor: Qt.alpha(ThemeBackend.surface2, 0.6)
-                        cornerRadius: ThemeBackend.borderRadius
-                        fontFamily: ThemeBackend.fontFamily
-                        fontPixelSize: rootObj.s(11)
-                        onValueChanged: function(val) {
-                            let num = (typeof val === "number" && !isNaN(val)) ? val : value;
-                            let rounded = Math.round(num);
-                            if (!isNaN(rounded) && rounded >= 1 && rounded <= 10 && launcherTabRoot.currentGridRows !== rounded) {
-                                launcherCfg.setDebounced("gridRows", rounded, 150);
+                        Toggle {
+                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                            checked: launcherTabRoot.currentGridShowNames
+                            accentColor: ThemeBackend.mauve
+                            baseColor: ThemeBackend.surface1
+                            handleColor: ThemeBackend.crust
+                            handleOffColor: ThemeBackend.text
+                            onToggled: function(val) {
+                                launcherCfg.set("gridShowNames", val);
                             }
                         }
-                        onTriggered: {
-                            launcherCfg.set("gridRows", Math.round(gridRowsSelector.value));
-                        }
-                    }
+                    },
 
-                    Text {
-                        text: "×"
-                        color: ThemeBackend.subtext0
-                        font.family: ThemeBackend.fontFamily
-                        font.pixelSize: rootObj.s(13)
-                    }
+                    RevealableSettingsRow {
+                        id: gridSizeRow
+                        rootObj: launcherTabRoot.rootObj
+                        settingId: "launcher_grid_size"
+                        searchKeywords: "launcher grid size rows columns vertical horizontal dimensions"
+                        icon: "󰋁"
+                        title: I18n.t("guide.launcher.grid_size.title", "Grid size")
+                        description: I18n.t("guide.launcher.grid_size.desc", "Number of rows and columns in the apps grid")
+                        pinToParent: false
+                        revealWhenClosed: !launcherTabRoot.isGridLayout
 
-                    NumberSelector {
-                        id: gridColumnsSelector
-                        implicitWidth: rootObj.s(110)
-                        implicitHeight: rootObj.s(32)
-                        from: 1
-                        to: 12
-                        stepSize: 1
-                        decimals: 0
-                        value: launcherTabRoot.currentGridColumns
-                        baseColor: ThemeBackend.surface0
-                        accentColor: ThemeBackend.mauve
-                        buttonColor: ThemeBackend.surface1
-                        buttonTextColor: ThemeBackend.text
-                        textColor: ThemeBackend.text
-                        subTextColor: ThemeBackend.subtext0
-                        borderColor: Qt.alpha(ThemeBackend.surface2, 0.6)
-                        cornerRadius: ThemeBackend.borderRadius
-                        fontFamily: ThemeBackend.fontFamily
-                        fontPixelSize: rootObj.s(11)
-                        onValueChanged: function(val) {
-                            let num = (typeof val === "number" && !isNaN(val)) ? val : value;
-                            let rounded = Math.round(num);
-                            if (!isNaN(rounded) && rounded >= 1 && rounded <= 12 && launcherTabRoot.currentGridColumns !== rounded) {
-                                launcherCfg.setDebounced("gridColumns", rounded, 150);
+                        RowLayout {
+                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                            spacing: rootObj.s(8)
+
+                            NumberSelector {
+                                id: gridRowsSelector
+                                implicitWidth: rootObj.s(110)
+                                implicitHeight: rootObj.s(32)
+                                from: 1
+                                to: 10
+                                stepSize: 1
+                                decimals: 0
+                                value: launcherTabRoot.currentGridRows
+                                baseColor: ThemeBackend.surface0
+                                accentColor: ThemeBackend.mauve
+                                buttonColor: ThemeBackend.surface1
+                                buttonTextColor: ThemeBackend.text
+                                textColor: ThemeBackend.text
+                                subTextColor: ThemeBackend.subtext0
+                                borderColor: Qt.alpha(ThemeBackend.surface2, 0.6)
+                                cornerRadius: ThemeBackend.borderRadius
+                                fontFamily: ThemeBackend.fontFamily
+                                fontPixelSize: rootObj.s(11)
+                                onValueChanged: function(val) {
+                                    let num = (typeof val === "number" && !isNaN(val)) ? val : value;
+                                    let rounded = Math.round(num);
+                                    if (!isNaN(rounded) && rounded >= 1 && rounded <= 10 && launcherTabRoot.currentGridRows !== rounded) {
+                                        launcherCfg.setDebounced("gridRows", rounded, 150);
+                                    }
+                                }
+                                onTriggered: {
+                                    launcherCfg.set("gridRows", Math.round(gridRowsSelector.value));
+                                }
+                            }
+
+                            Text {
+                                text: "×"
+                                color: ThemeBackend.subtext0
+                                font.family: ThemeBackend.fontFamily
+                                font.pixelSize: rootObj.s(13)
+                            }
+
+                            NumberSelector {
+                                id: gridColumnsSelector
+                                implicitWidth: rootObj.s(110)
+                                implicitHeight: rootObj.s(32)
+                                from: 1
+                                to: 12
+                                stepSize: 1
+                                decimals: 0
+                                value: launcherTabRoot.currentGridColumns
+                                baseColor: ThemeBackend.surface0
+                                accentColor: ThemeBackend.mauve
+                                buttonColor: ThemeBackend.surface1
+                                buttonTextColor: ThemeBackend.text
+                                textColor: ThemeBackend.text
+                                subTextColor: ThemeBackend.subtext0
+                                borderColor: Qt.alpha(ThemeBackend.surface2, 0.6)
+                                cornerRadius: ThemeBackend.borderRadius
+                                fontFamily: ThemeBackend.fontFamily
+                                fontPixelSize: rootObj.s(11)
+                                onValueChanged: function(val) {
+                                    let num = (typeof val === "number" && !isNaN(val)) ? val : value;
+                                    let rounded = Math.round(num);
+                                    if (!isNaN(rounded) && rounded >= 1 && rounded <= 12 && launcherTabRoot.currentGridColumns !== rounded) {
+                                        launcherCfg.setDebounced("gridColumns", rounded, 150);
+                                    }
+                                }
+                                onTriggered: {
+                                    launcherCfg.set("gridColumns", Math.round(gridColumnsSelector.value));
+                                }
                             }
                         }
-                        onTriggered: {
-                            launcherCfg.set("gridColumns", Math.round(gridColumnsSelector.value));
-                        }
                     }
-                }
+                ]
             }
         }
 
