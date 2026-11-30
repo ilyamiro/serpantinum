@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "settings": {
+    "allow": [
+      "bar",
+      "dock",
+      "notifications",
+      "theme",
+      "osd",
+      "launcher",
+      "widgets",
+      "wallpaperTransition",
+      "lockscreen.backgroundMode",
+      "lockscreen.introPool",
+      "lockscreen.promptBackdropMode",
+      "lockscreen.wallpaperBlur"
+    ],
+    "deny": [
+      "dock.editing",
+      "notifications.dnd",
+      "notifications.soundFile",
+      "launcher.terminalCommand",
+      "theme.activePreset"
+    ]
+  },
+  "denyKeyPattern": "(command|cmd|exec|script|path|dir|file|url|uri|token|password|secret|key)$",
+  "widgets": {
+    "denyTypes": ["image", "notes", "github", "user"],
+    "maxCount": 40
+  },
+  "limits": {
+    "maxDepth": 6,
+    "maxString": 300,
+    "maxArray": 100
+  }
+}

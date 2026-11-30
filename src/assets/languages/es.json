@@ -48,6 +48,8 @@
       "theme_wallpapers": "Fondos de pantalla",
       "general_main": "General",
       "general_presets": "Preajustes",
+      "general_presets_personal": "Personales",
+      "general_presets_community": "Comunidad",
       "general_weather": "Clima",
       "notifications_main": "Notificaciones",
       "notifications_styles": "Estilos"
@@ -342,6 +344,35 @@
         },
         "system": {
           "christmas": "Navidad"
+        },
+        "share": {
+          "done": "Preajuste exportado",
+          "saved": "Guardado en {path}",
+          "failed": "No se pudo exportar el preajuste",
+          "button": "Compartir"
+        },
+        "community": {
+          "installed": "Instalados",
+          "installed_empty": "Aún no hay preajustes de la comunidad instalados",
+          "browse_button": "Explorar ajustes preestablecidos",
+          "by": "por {author}",
+          "downloads": "{count} descargas",
+          "installing": "Instalando",
+          "loading": "Cargando",
+          "offline": "No se puede conectar con la tienda de preajustes. Comprueba tu conexión",
+          "notfound": "Este preajuste ya no existe",
+          "error": "La tienda de preajustes devolvió un error",
+          "verify_failed": "Los archivos descargados no superaron la verificación",
+          "install_failed": "No se pudo instalar el preajuste",
+          "install": {
+            "title": "¿Instalar este preajuste?",
+            "note": "Solo se aplican los ajustes de apariencia: barra, dock, notificaciones, tema, lanzador, widgets y fondo de pantalla. El resto de tus ajustes no cambia",
+            "button": "Instalar",
+            "apply": "Instalar y aplicar"
+          },
+          "from_file": "Desde un archivo",
+          "file_invalid": "Este archivo no es un preajuste válido",
+          "file_toolarge": "Este archivo de preajuste es demasiado grande"
         }
       }
     },

@@ -48,6 +48,8 @@
       "theme_wallpapers": "Pozadine",
       "general_main": "Općenito",
       "general_presets": "Predlošci",
+      "general_presets_personal": "Osobno",
+      "general_presets_community": "Zajednica",
       "general_weather": "Vrijeme",
       "notifications_main": "Obavijesti",
       "notifications_styles": "Stilovi"
@@ -342,6 +344,35 @@
         },
         "system": {
           "christmas": "Božić"
+        },
+        "share": {
+          "done": "Predložak izvezen",
+          "saved": "Spremljeno u {path}",
+          "failed": "Izvoz predloška nije uspio",
+          "button": "Podijeli"
+        },
+        "community": {
+          "installed": "Instalirano",
+          "installed_empty": "Još nema instaliranih predložaka zajednice",
+          "browse_button": "Pregledaj predloške",
+          "by": "autor: {author}",
+          "downloads": "Preuzimanja: {count}",
+          "installing": "Instaliranje",
+          "loading": "Učitavanje",
+          "offline": "Nije moguće doći do trgovine predložaka. Provjerite vezu",
+          "notfound": "Ovaj predložak više ne postoji",
+          "error": "Trgovina predložaka vratila je pogrešku",
+          "verify_failed": "Preuzete datoteke nisu prošle provjeru",
+          "install_failed": "Instalacija predloška nije uspjela",
+          "install": {
+            "title": "Instalirati ovaj predložak?",
+            "note": "Primjenjuju se samo postavke izgleda: traka, dok, obavijesti, tema, pokretač, widgeti i pozadina. Ostale postavke ostaju nepromijenjene",
+            "button": "Instaliraj",
+            "apply": "Instaliraj i primijeni"
+          },
+          "from_file": "Iz datoteke",
+          "file_invalid": "Ova datoteka nije valjana unaprijed postavka",
+          "file_toolarge": "Ova datoteka unaprijed postavke je prevelika"
         }
       }
     },

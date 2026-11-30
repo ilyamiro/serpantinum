@@ -48,6 +48,8 @@
       "theme_wallpapers": "Fonds d'écran",
       "general_main": "Général",
       "general_presets": "Préréglages",
+      "general_presets_personal": "Personnels",
+      "general_presets_community": "Communauté",
       "general_weather": "Météo",
       "notifications_main": "Notifications",
       "notifications_styles": "Styles"
@@ -342,6 +344,35 @@
         },
         "system": {
           "christmas": "Noël"
+        },
+        "share": {
+          "done": "Préréglage exporté",
+          "saved": "Enregistré dans {path}",
+          "failed": "Impossible d'exporter le préréglage",
+          "button": "Partager"
+        },
+        "community": {
+          "installed": "Installés",
+          "installed_empty": "Aucun préréglage de la communauté installé pour le moment",
+          "browse_button": "Parcourir les préréglages",
+          "by": "par {author}",
+          "downloads": "{count} téléchargements",
+          "installing": "Installation",
+          "loading": "Chargement",
+          "offline": "Impossible de joindre la boutique de préréglages. Vérifiez votre connexion",
+          "notfound": "Ce préréglage n'existe plus",
+          "error": "La boutique de préréglages a renvoyé une erreur",
+          "verify_failed": "Les fichiers téléchargés ont échoué à la vérification",
+          "install_failed": "Impossible d'installer le préréglage",
+          "install": {
+            "title": "Installer ce préréglage ?",
+            "note": "Seuls les réglages d'apparence sont appliqués : barre, dock, notifications, thème, lanceur, widgets et fond d'écran. Vos autres réglages restent inchangés",
+            "button": "Installer",
+            "apply": "Installer et appliquer"
+          },
+          "from_file": "Depuis un fichier",
+          "file_invalid": "Ce fichier n'est pas un préréglage valide",
+          "file_toolarge": "Ce fichier de préréglage est trop volumineux"
         }
       }
     },

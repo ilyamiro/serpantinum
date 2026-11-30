@@ -48,6 +48,8 @@
       "theme_wallpapers": "Hintergründe",
       "general_main": "Allgemein",
       "general_presets": "Voreinstellungen",
+      "general_presets_personal": "Persönlich",
+      "general_presets_community": "Community",
       "general_weather": "Wetter",
       "notifications_main": "Benachrichtigungen",
       "notifications_styles": "Stile"
@@ -342,6 +344,35 @@
         },
         "system": {
           "christmas": "Weihnachten"
+        },
+        "share": {
+          "done": "Preset exportiert",
+          "saved": "Gespeichert unter {path}",
+          "failed": "Preset konnte nicht exportiert werden",
+          "button": "Teilen"
+        },
+        "community": {
+          "installed": "Installiert",
+          "installed_empty": "Noch keine Community-Presets installiert",
+          "browse_button": "Presets durchsuchen",
+          "by": "von {author}",
+          "downloads": "{count} Downloads",
+          "installing": "Wird installiert",
+          "loading": "Wird geladen",
+          "offline": "Preset-Store nicht erreichbar. Überprüfe deine Verbindung",
+          "notfound": "Dieses Preset existiert nicht mehr",
+          "error": "Der Preset-Store hat einen Fehler gemeldet",
+          "verify_failed": "Die heruntergeladenen Dateien haben die Prüfung nicht bestanden",
+          "install_failed": "Preset konnte nicht installiert werden",
+          "install": {
+            "title": "Dieses Preset installieren?",
+            "note": "Es werden nur Darstellungseinstellungen übernommen: Leiste, Dock, Benachrichtigungen, Design, Launcher, Widgets und Hintergrundbild. Deine übrigen Einstellungen bleiben unverändert",
+            "button": "Installieren",
+            "apply": "Installieren und anwenden"
+          },
+          "from_file": "Aus einer Datei",
+          "file_invalid": "Diese Datei ist kein gültiges Preset",
+          "file_toolarge": "Diese Preset-Datei ist zu groß"
         }
       }
     },

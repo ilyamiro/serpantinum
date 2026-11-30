@@ -80,6 +80,10 @@ ShellRoot {
         active: WhatsNew.isOpen
         WhatsNewPopup {}
     }
+    LazyLoader {
+        active: CommunityPresets.popupOpen
+        PresetInstallPopup {}
+    }
     PopoutManager {}
 
     Loader {
@@ -118,5 +122,6 @@ ShellRoot {
         WeatherAlerts.isQuietNow();
         GovAlerts.refresh();
         DailyPing.start();
+        CommunityPresets.registerUrlHandler();
     }
 }

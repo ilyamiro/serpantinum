@@ -48,6 +48,8 @@
       "theme_wallpapers": "Divar kağızları",
       "general_main": "Ümumi",
       "general_presets": "Hazır ayarlar",
+      "general_presets_personal": "Şəxsi",
+      "general_presets_community": "İcma",
       "general_weather": "Hava",
       "notifications_main": "Bildirişlər",
       "notifications_styles": "Üslublar"
@@ -342,6 +344,35 @@
         },
         "system": {
           "christmas": "Milad"
+        },
+        "share": {
+          "done": "Hazır ayar ixrac edildi",
+          "saved": "{path} ünvanında saxlanıldı",
+          "failed": "Hazır ayarı ixrac etmək mümkün olmadı",
+          "button": "Paylaş"
+        },
+        "community": {
+          "installed": "Quraşdırılanlar",
+          "installed_empty": "Hələ icma hazır ayarı quraşdırılmayıb",
+          "browse_button": "Presetlərə bax",
+          "by": "müəllif: {author}",
+          "downloads": "{count} yükləmə",
+          "installing": "Quraşdırılır",
+          "loading": "Yüklənir",
+          "offline": "Hazır ayar mağazasına qoşulmaq mümkün deyil. Bağlantını yoxla",
+          "notfound": "Bu hazır ayar artıq mövcud deyil",
+          "error": "Hazır ayar mağazası xəta qaytardı",
+          "verify_failed": "Yüklənən fayllar yoxlamadan keçmədi",
+          "install_failed": "Hazır ayarı quraşdırmaq mümkün olmadı",
+          "install": {
+            "title": "Bu hazır ayar quraşdırılsın?",
+            "note": "Yalnız görünüş ayarları tətbiq olunur: panel, dok, bildirişlər, tema, başlatıcı, vidcetlər və divar kağızı. Digər ayarların olduğu kimi qalır",
+            "button": "Quraşdır",
+            "apply": "Quraşdır və tətbiq et"
+          },
+          "from_file": "Fayldan",
+          "file_invalid": "Bu fayl etibarlı hazır ayar deyil",
+          "file_toolarge": "Bu hazır ayar faylı çox böyükdür"
         }
       }
     },

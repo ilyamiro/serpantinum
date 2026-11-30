@@ -48,6 +48,8 @@
       "theme_wallpapers": "桌布",
       "general_main": "一般",
       "general_presets": "預設集",
+      "general_presets_personal": "個人",
+      "general_presets_community": "社群",
       "general_weather": "天氣",
       "notifications_main": "通知",
       "notifications_styles": "樣式"
@@ -342,6 +344,35 @@
         },
         "system": {
           "christmas": "聖誕節"
+        },
+        "share": {
+          "done": "預設已匯出",
+          "saved": "已儲存至 {path}",
+          "failed": "無法匯出預設",
+          "button": "分享"
+        },
+        "community": {
+          "installed": "已安裝",
+          "installed_empty": "尚未安裝社群預設",
+          "browse_button": "瀏覽預設",
+          "by": "作者:{author}",
+          "downloads": "{count} 次下載",
+          "installing": "正在安裝",
+          "loading": "正在載入",
+          "offline": "無法連線至預設商店,請檢查網路連線",
+          "notfound": "此預設已不存在",
+          "error": "預設商店回傳了錯誤",
+          "verify_failed": "下載的檔案未通過驗證",
+          "install_failed": "無法安裝預設",
+          "install": {
+            "title": "安裝此預設?",
+            "note": "僅套用外觀設定:狀態列、Dock、通知、主題、啟動器、小工具和桌布。其他設定保持不變",
+            "button": "安裝",
+            "apply": "安裝並套用"
+          },
+          "from_file": "來自檔案",
+          "file_invalid": "此檔案不是有效的預設",
+          "file_toolarge": "此預設檔案過大"
         }
       }
     },

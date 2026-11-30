@@ -48,6 +48,8 @@
       "theme_wallpapers": "Achtergronden",
       "general_main": "Algemeen",
       "general_presets": "Voorinstellingen",
+      "general_presets_personal": "Persoonlijk",
+      "general_presets_community": "Community",
       "general_weather": "Weer",
       "notifications_main": "Meldingen",
       "notifications_styles": "Stijlen"
@@ -342,6 +344,35 @@
         },
         "system": {
           "christmas": "Kerstmis"
+        },
+        "share": {
+          "done": "Preset geëxporteerd",
+          "saved": "Opgeslagen in {path}",
+          "failed": "Kan preset niet exporteren",
+          "button": "Delen"
+        },
+        "community": {
+          "installed": "Geïnstalleerd",
+          "installed_empty": "Nog geen community-presets geïnstalleerd",
+          "browse_button": "Presets bekijken",
+          "by": "door {author}",
+          "downloads": "{count} downloads",
+          "installing": "Installeren",
+          "loading": "Laden",
+          "offline": "Kan de presetwinkel niet bereiken. Controleer je verbinding",
+          "notfound": "Deze preset bestaat niet meer",
+          "error": "De presetwinkel gaf een fout terug",
+          "verify_failed": "De gedownloade bestanden hebben de controle niet doorstaan",
+          "install_failed": "Kan de preset niet installeren",
+          "install": {
+            "title": "Deze preset installeren?",
+            "note": "Alleen uiterlijkinstellingen worden toegepast: balk, dock, meldingen, thema, launcher, widgets en achtergrond. Je overige instellingen blijven ongewijzigd",
+            "button": "Installeren",
+            "apply": "Installeren en toepassen"
+          },
+          "from_file": "Uit een bestand",
+          "file_invalid": "Dit bestand is geen geldige preset",
+          "file_toolarge": "Dit presetbestand is te groot"
         }
       }
     },

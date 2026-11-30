@@ -48,6 +48,8 @@
       "theme_wallpapers": "Papéis de parede",
       "general_main": "Geral",
       "general_presets": "Predefinições",
+      "general_presets_personal": "Pessoais",
+      "general_presets_community": "Comunidade",
       "general_weather": "Clima",
       "notifications_main": "Notificações",
       "notifications_styles": "Estilos"
@@ -342,6 +344,35 @@
         },
         "system": {
           "christmas": "Natal"
+        },
+        "share": {
+          "done": "Predefinição exportada",
+          "saved": "Guardado em {path}",
+          "failed": "Não foi possível exportar a predefinição",
+          "button": "Compartilhar"
+        },
+        "community": {
+          "installed": "Instaladas",
+          "installed_empty": "Ainda não há predefinições da comunidade instaladas",
+          "browse_button": "Explorar predefinições",
+          "by": "por {author}",
+          "downloads": "{count} transferências",
+          "installing": "A instalar",
+          "loading": "A carregar",
+          "offline": "Não foi possível ligar à loja de predefinições. Verifique a sua ligação",
+          "notfound": "Esta predefinição já não existe",
+          "error": "A loja de predefinições devolveu um erro",
+          "verify_failed": "Os ficheiros transferidos falharam na verificação",
+          "install_failed": "Não foi possível instalar a predefinição",
+          "install": {
+            "title": "Instalar esta predefinição?",
+            "note": "Apenas as definições de aparência são aplicadas: barra, dock, notificações, tema, lançador, widgets e papel de parede. As suas outras definições mantêm-se",
+            "button": "Instalar",
+            "apply": "Instalar e aplicar"
+          },
+          "from_file": "De um arquivo",
+          "file_invalid": "Este arquivo não é uma predefinição válida",
+          "file_toolarge": "Este arquivo de predefinição é grande demais"
         }
       }
     },

@@ -48,6 +48,8 @@
       "theme_wallpapers": "Wallpapers",
       "general_main": "General",
       "general_presets": "Presets",
+      "general_presets_personal": "Personal",
+      "general_presets_community": "Community",
       "general_weather": "Weather",
       "notifications_main": "Notifications",
       "notifications_styles": "Styles"
@@ -356,6 +358,35 @@
         },
         "system": {
           "christmas": "Christmas"
+        },
+        "share": {
+          "done": "Preset exported",
+          "saved": "Saved to {path}",
+          "failed": "Could not export preset",
+          "button": "Share"
+        },
+        "community": {
+          "installed": "Installed",
+          "installed_empty": "No community presets installed yet",
+          "browse_button": "Browse presets",
+          "by": "by {author}",
+          "downloads": "{count} downloads",
+          "installing": "Installing",
+          "loading": "Loading",
+          "offline": "Can't reach the preset store. Check your connection",
+          "notfound": "This preset no longer exists",
+          "error": "The preset store returned an error",
+          "verify_failed": "The downloaded files failed verification",
+          "install_failed": "Could not install the preset",
+          "install": {
+            "title": "Install this preset?",
+            "note": "Only appearance settings are applied: bar, dock, notifications, theme, launcher, widgets and wallpaper. Your other settings stay as they are",
+            "button": "Install",
+            "apply": "Install and apply"
+          },
+          "from_file": "From a file",
+          "file_invalid": "This file is not a valid preset",
+          "file_toolarge": "This preset file is too large"
         }
       }
     },

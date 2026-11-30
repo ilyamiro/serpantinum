@@ -14,6 +14,7 @@ Rectangle {
     readonly property int curTab: popup ? popup.currentTab : -1
     readonly property int expTab: popup ? popup.expandedTab : -1
     readonly property int curSub: popup ? popup.currentSubTab : -1
+    readonly property int expSub: popup ? popup.expandedSub : -1
     readonly property real headerH: popup.s(40)
     readonly property real subH: popup.s(36)
     readonly property real gap: popup.s(2)
@@ -25,6 +26,99 @@ Rectangle {
 
     function itemRadius(h) {
         return Math.min(h / 2, ThemeBackend.borderRadius);
+    }
+
+    component SubRow: Rectangle {
+        id: subRow
+        property var entry
+        property bool isCurrent: false
+        property bool hasChildren: false
+        property real chevronProgress: 0.0
+        signal activated()
+
+        Layout.fillWidth: true
+        Layout.preferredHeight: sidebar.subH
+        radius: sidebar.itemRadius(height)
+
+        readonly property color fg: isCurrent ? sidebar.activeColor : (subMa.containsMouse ? ThemeBackend.text : sidebar.idleColor)
+        color: (!isCurrent && subMa.containsMouse && !subHoverGlass.active) ? sidebar.hoverFill : "transparent"
+        Behavior on color { ColorAnimation { duration: 90 } }
+
+        GlassFill {
+            id: subHoverGlass
+            anchors.fill: parent
+            radius: parent.radius
+            allowed: subMa.containsMouse && !subRow.isCurrent
+            tintColor: ThemeBackend.surface1
+            tintAmount: 0.25
+            press: subMa.pressed ? 0.8 : 0.2
+        }
+
+        RowLayout {
+            layoutDirection: I18n.layoutDirection
+            anchors.fill: parent
+            anchors.leftMargin: popup.compact ? (subRow.width - sidebar.iconBox) / 2 : popup.s(14)
+            anchors.rightMargin: popup.compact ? (subRow.width - sidebar.iconBox) / 2 : popup.s(14)
+            spacing: popup.s(12)
+
+            Text {
+                Layout.preferredWidth: sidebar.iconBox
+                Layout.alignment: Qt.AlignVCenter
+                horizontalAlignment: Text.AlignHCenter
+                text: subRow.entry.icon || "󰒓"
+                font.family: ThemeBackend.iconFont
+                font.pixelSize: popup.s(16)
+                color: subRow.fg
+                Behavior on color { ColorAnimation { duration: 90 } }
+            }
+
+            Text {
+                visible: !popup.compact
+                text: I18n.t("guide.tabs." + (subRow.entry.key || subRow.entry.id).toLowerCase(), subRow.entry.name || subRow.entry.id)
+                font.family: ThemeBackend.fontFamily
+                font.weight: Font.Medium
+                font.pixelSize: popup.s(13)
+                color: subRow.fg
+                Layout.fillWidth: true
+                Layout.alignment: Qt.AlignVCenter
+                horizontalAlignment: I18n.textAlignment
+                elide: Text.ElideRight
+                Behavior on color { ColorAnimation { duration: 90 } }
+            }
+
+            Text {
+                visible: subRow.hasChildren && !popup.compact
+                text: "󰅀"
+                font.family: ThemeBackend.iconFont
+                font.pixelSize: popup.s(12)
+                color: subRow.fg
+                Layout.alignment: Qt.AlignVCenter
+                rotation: subRow.chevronProgress * 180
+            }
+        }
+
+        MouseArea {
+            id: subMa
+            anchors.fill: parent
+            hoverEnabled: true
+            cursorShape: Qt.PointingHandCursor
+            onClicked: {
+                popup.closeSearch();
+                popup.forceActiveFocus();
+                subRow.activated();
+            }
+        }
+    }
+
+    function posIn(item, ancestor) {
+        let pos = { x: 0, y: 0 };
+        let p = item;
+        while (p && p !== ancestor) {
+            pos.x += p.x;
+            pos.y += p.y;
+            p = p.parent;
+        }
+        return pos;
     }
 
     x: I18n.rtl ? (parent.width - width) : 0
@@ -111,7 +205,6 @@ Rectangle {
                 z: -1
                 radius: sidebar.itemRadius(height)
                 color: activeGlass.active ? "transparent" : Qt.alpha(sidebar.activeColor, 0.16)
-                visible: activeDelegate !== null
                 property bool ready: false
                 Timer { interval: 500; running: true; onTriggered: activeHighlight.ready = true }
 
@@ -124,30 +217,35 @@ Rectangle {
                     press: 0.3 + 0.7 * activeHighlight.lift
                 }
 
-                readonly property bool isMoving: Math.abs(y - targetY) > 0.5 || Math.abs(subMix - (isSub ? 1 : 0)) > 0.01
+                readonly property Item activeRow: {
+                    void tabsRepeater.count;
+                    let td = sidebar.curTab >= 0 ? tabsRepeater.itemAt(sidebar.curTab) : null;
+                    if (!td) return null;
+                    return td.isExpanded ? (td.rowItem(sidebar.curSub, sidebar.expSub) || td.headerItem) : td.headerItem;
+                }
+                readonly property var activePos: activeRow ? sidebar.posIn(activeRow, tabsCol) : ({ x: 0, y: 0 })
+                readonly property real targetX: activePos.x
+                readonly property real targetY: activePos.y
+                readonly property real targetW: activeRow ? activeRow.width : 0
+                readonly property real targetH: activeRow ? activeRow.height : sidebar.headerH
+
+                readonly property bool isMoving: Math.abs(y - targetY) > 0.5 || Math.abs(x - targetX) > 0.5 || Math.abs(width - targetW) > 0.5
                 property real lift: (activeGlass.active && isMoving) ? 1.0 : 0.0
                 Behavior on lift { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
                 scale: 1.0 + 0.04 * lift
                 opacity: popup.getTabOpacity(sidebar.curTab)
                 transform: Translate { x: (I18n.rtl ? popup.s(24) : popup.s(-24)) * (1.0 - popup.getTabProgress(sidebar.curTab)) }
 
-                readonly property Item activeDelegate: { void tabsRepeater.count; return (sidebar.curTab >= 0) ? tabsRepeater.itemAt(sidebar.curTab) : null; }
-                readonly property bool isSub: sidebar.curTab === sidebar.expTab && sidebar.expTab !== -1
-                readonly property real baseY: activeDelegate ? activeDelegate.y + activeDelegate.sepH : 0
-                readonly property real subIndent: sidebar.subIndent
-                property real subMix: isSub ? 1.0 : 0.0
-                Behavior on subMix { enabled: activeHighlight.ready; NumberAnimation { duration: 250; easing.type: Easing.OutQuint } }
-                readonly property real targetX: subIndent * subMix
-                readonly property real targetY: isSub ? baseY + sidebar.headerH + popup.s(4) + sidebar.curSub * (sidebar.subH + sidebar.gap) : baseY
-                readonly property real targetW: tabsCol.width - subIndent * subMix
-                readonly property real targetH: isSub ? sidebar.subH : sidebar.headerH
+                visible: activeRow !== null
 
                 x: targetX
                 y: targetY
                 width: targetW
                 height: targetH
 
+                Behavior on x { enabled: activeHighlight.ready; NumberAnimation { duration: 250; easing.type: Easing.OutQuint } }
                 Behavior on y { enabled: activeHighlight.ready; NumberAnimation { duration: 250; easing.type: Easing.OutQuint } }
+                Behavior on width { enabled: activeHighlight.ready; NumberAnimation { duration: 250; easing.type: Easing.OutQuint } }
                 Behavior on height { enabled: activeHighlight.ready; NumberAnimation { duration: 250; easing.type: Easing.OutQuint } }
             }
 
@@ -169,7 +267,25 @@ Rectangle {
                         transform: Translate { x: (I18n.rtl ? popup.s(24) : popup.s(-24)) * (1.0 - popup.getTabProgress(tabIndex)) }
                         readonly property bool hasSubtabs: Boolean(modelData.subtabs && modelData.subtabs.length > 0)
                         readonly property bool isExpanded: hasSubtabs && sidebar.expTab === tabIndex
-                        readonly property real fullSubtabsHeight: hasSubtabs ? (modelData.subtabs.length * sidebar.subH + (modelData.subtabs.length - 1) * sidebar.gap + popup.s(8)) : 0
+                        readonly property var topSubs: hasSubtabs ? modelData.subtabs.filter(st => st.groupIndex < 0) : []
+                        readonly property real fullSubtabsHeight: hasSubtabs ? subCol.implicitHeight + popup.s(8) : 0
+                        readonly property int curGroup: (hasSubtabs && sidebar.curTab === tabIndex && modelData.subtabs[sidebar.curSub]) ? modelData.subtabs[sidebar.curSub].groupIndex : -1
+                        property alias headerItem: header
+
+                        function rowItem(flat, expanded) {
+                            void subRepeater.count;
+                            let entry = modelData.subtabs[flat];
+                            if (!entry) return null;
+                            let top = entry.groupIndex >= 0 ? entry.groupIndex : flat;
+                            let block = null;
+                            for (let i = 0; i < topSubs.length; i++) {
+                                if (topSubs[i].flatIndex === top) block = subRepeater.itemAt(i);
+                            }
+                            if (!block) return null;
+                            if (entry.groupIndex < 0 || expanded !== entry.groupIndex) return block.row;
+                            void block.childRepeater.count;
+                            return block.childRepeater.itemAt(flat - entry.groupIndex - 1);
+                        }
                         readonly property real sepH: modelData.separatorBefore ? popup.s(14) + 1 : 0
                         property real expandProgress: isExpanded ? 1.0 : 0.0
                         Behavior on expandProgress { NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
@@ -268,13 +384,13 @@ Rectangle {
                                             popup.expandedTab = tabDelegate.tabIndex;
                                             if (popup.currentTab !== tabDelegate.tabIndex) {
                                                 popup.currentTab = tabDelegate.tabIndex;
-                                                popup.currentSubTab = 0;
+                                                popup.selectSub(0);
                                             }
                                         }
                                     } else {
                                         popup.expandedTab = -1;
                                         popup.currentTab = tabDelegate.tabIndex;
-                                        popup.currentSubTab = 0;
+                                        popup.selectSub(0);
                                     }
                                 }
                             }
@@ -297,6 +413,7 @@ Rectangle {
                             }
 
                             ColumnLayout {
+                                id: subCol
                                 anchors.fill: parent
                                 anchors.topMargin: popup.s(4)
                                 anchors.bottomMargin: popup.s(4)
@@ -304,85 +421,81 @@ Rectangle {
                                 anchors.rightMargin: I18n.rtl ? sidebar.subIndent : 0
                                 spacing: sidebar.gap
 
-                                    Repeater {
-                                        model: tabDelegate.hasSubtabs ? tabDelegate.modelData.subtabs : []
-                                        delegate: Rectangle {
-                                            id: sub
-                                            required property var modelData
-                                            required property int index
+                                Repeater {
+                                    id: subRepeater
+                                    model: tabDelegate.topSubs
+                                    delegate: ColumnLayout {
+                                        id: subBlock
+                                        required property var modelData
+                                        required property int index
 
+                                        readonly property var entry: modelData
+                                        readonly property bool isGroup: !!entry.isGroup
+                                        readonly property bool groupExpanded: isGroup && sidebar.expSub === entry.flatIndex
+                                        property real groupProgress: groupExpanded ? 1.0 : 0.0
+                                        Behavior on groupProgress { NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
+                                        readonly property bool tabLive: sidebar.curTab === tabDelegate.tabIndex && sidebar.expTab === tabDelegate.tabIndex
+                                        property alias row: mainRow
+                                        property alias childRepeater: childRepeater
+
+                                        Layout.fillWidth: true
+                                        spacing: 0
+
+                                        SubRow {
+                                            id: mainRow
+                                            entry: subBlock.entry
+                                            hasChildren: subBlock.isGroup
+                                            chevronProgress: subBlock.groupProgress
+                                            isCurrent: subBlock.tabLive && (subBlock.isGroup ? (tabDelegate.curGroup === subBlock.entry.flatIndex && !subBlock.groupExpanded) : sidebar.curSub === subBlock.entry.flatIndex)
+                                            onActivated: {
+                                                popup.currentTab = tabDelegate.tabIndex;
+                                                popup.expandedTab = tabDelegate.tabIndex;
+                                                if (!subBlock.isGroup) {
+                                                    popup.selectSub(subBlock.entry.flatIndex);
+                                                } else if (subBlock.groupExpanded) {
+                                                    popup.expandedSub = -1;
+                                                } else if (tabDelegate.curGroup === subBlock.entry.flatIndex) {
+                                                    popup.expandedSub = subBlock.entry.flatIndex;
+                                                } else {
+                                                    popup.selectSub(subBlock.entry.firstLeaf);
+                                                }
+                                            }
+                                        }
+
+                                        Item {
+                                            visible: subBlock.isGroup && subBlock.groupProgress > 0.001
                                             Layout.fillWidth: true
-                                            Layout.preferredHeight: sidebar.subH
-                                            radius: sidebar.itemRadius(height)
+                                            Layout.preferredHeight: (childCol.implicitHeight + sidebar.gap) * subBlock.groupProgress
+                                            opacity: Math.max(0.0, (subBlock.groupProgress - 0.15) / 0.85)
+                                            clip: true
 
-                                            readonly property int subIndex: index
-                                            readonly property int parentIndex: tabDelegate.tabIndex
-                                            property bool isCurrent: false
-                                            Component.onCompleted: isCurrent = Qt.binding(() => sidebar.curTab === parentIndex && sidebar.expTab === parentIndex && sidebar.curSub === subIndex)
-                                            readonly property color fg: isCurrent ? sidebar.activeColor : (subMa.containsMouse ? ThemeBackend.text : sidebar.idleColor)
-                                            color: (!isCurrent && subMa.containsMouse && !subHoverGlass.active) ? sidebar.hoverFill : "transparent"
-                                            Behavior on color { ColorAnimation { duration: 90 } }
-
-
-                                            GlassFill {
-                                                id: subHoverGlass
+                                            ColumnLayout {
+                                                id: childCol
                                                 anchors.fill: parent
-                                                radius: parent.radius
-                                                allowed: subMa.containsMouse && !sub.isCurrent
-                                                tintColor: ThemeBackend.surface1
-                                                tintAmount: 0.25
-                                                press: subMa.pressed ? 0.8 : 0.2
-                                            }
+                                                anchors.topMargin: sidebar.gap
+                                                anchors.leftMargin: I18n.rtl ? 0 : sidebar.subIndent
+                                                anchors.rightMargin: I18n.rtl ? sidebar.subIndent : 0
+                                                spacing: sidebar.gap
 
-                                            RowLayout {
-                                                layoutDirection: I18n.layoutDirection
-                                                anchors.fill: parent
-                                                anchors.leftMargin: popup.compact ? (sub.width - sidebar.iconBox) / 2 : popup.s(14)
-                                                anchors.rightMargin: popup.compact ? (sub.width - sidebar.iconBox) / 2 : popup.s(14)
-                                                spacing: popup.s(12)
-
-                                                Text {
-                                                    Layout.preferredWidth: sidebar.iconBox
-                                                    Layout.alignment: Qt.AlignVCenter
-                                                    horizontalAlignment: Text.AlignHCenter
-                                                    text: sub.modelData.icon || "󰒓"
-                                                    font.family: ThemeBackend.iconFont
-                                                    font.pixelSize: popup.s(16)
-                                                    color: sub.fg
-                                                    Behavior on color { ColorAnimation { duration: 90 } }
-                                                }
-
-                                                Text {
-                                                    visible: !popup.compact
-                                                    text: I18n.t("guide.tabs." + (sub.modelData.key || sub.modelData.id).toLowerCase(), sub.modelData.name || sub.modelData.id)
-                                                    font.family: ThemeBackend.fontFamily
-                                                    font.weight: Font.Medium
-                                                    font.pixelSize: popup.s(13)
-                                                    color: sub.fg
-                                                    Layout.fillWidth: true
-                                                    Layout.alignment: Qt.AlignVCenter
-                                                    horizontalAlignment: I18n.textAlignment
-                                                    elide: Text.ElideRight
-                                                    Behavior on color { ColorAnimation { duration: 90 } }
-                                                }
-                                            }
-
-                                            MouseArea {
-                                                id: subMa
-                                                anchors.fill: parent
-                                                hoverEnabled: true
-                                                cursorShape: Qt.PointingHandCursor
-                                                onClicked: {
-                                                    popup.closeSearch();
-                                                    popup.forceActiveFocus();
-                                                    popup.currentTab = tabDelegate.tabIndex;
-                                                    popup.expandedTab = tabDelegate.tabIndex;
-                                                    popup.currentSubTab = sub.index;
+                                                Repeater {
+                                                    id: childRepeater
+                                                    model: subBlock.isGroup ? tabDelegate.modelData.subtabs.slice(subBlock.entry.firstLeaf, subBlock.entry.firstLeaf + subBlock.entry.childCount) : []
+                                                    delegate: SubRow {
+                                                        required property var modelData
+                                                        entry: modelData
+                                                        isCurrent: subBlock.tabLive && subBlock.groupExpanded && sidebar.curSub === modelData.flatIndex
+                                                        onActivated: {
+                                                            popup.currentTab = tabDelegate.tabIndex;
+                                                            popup.expandedTab = tabDelegate.tabIndex;
+                                                            popup.selectSub(modelData.flatIndex);
+                                                        }
+                                                    }
                                                 }
                                             }
                                         }
                                     }
                                 }
+                            }
                         }
                     }
                 }

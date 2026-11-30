@@ -48,6 +48,8 @@
       "theme_wallpapers": "Позадине",
       "general_main": "Опште",
       "general_presets": "Шаблони",
+      "general_presets_personal": "Лични",
+      "general_presets_community": "Заједница",
       "general_weather": "Време",
       "notifications_main": "Обавештења",
       "notifications_styles": "Стилови"
@@ -342,6 +344,35 @@
         },
         "system": {
           "christmas": "Божић"
+        },
+        "share": {
+          "done": "Шаблон је извезен",
+          "saved": "Сачувано у {path}",
+          "failed": "Извоз шаблона није успео",
+          "button": "Подели"
+        },
+        "community": {
+          "installed": "Инсталирани",
+          "installed_empty": "Још нема инсталираних шаблона заједнице",
+          "browse_button": "Прегледај пресете",
+          "by": "аутор: {author}",
+          "downloads": "Преузимања: {count}",
+          "installing": "Инсталирање",
+          "loading": "Учитавање",
+          "offline": "Није могуће повезати се са продавницом шаблона. Проверите везу",
+          "notfound": "Овај шаблон више не постоји",
+          "error": "Продавница шаблона је вратила грешку",
+          "verify_failed": "Преузете датотеке нису прошле проверу",
+          "install_failed": "Инсталација шаблона није успела",
+          "install": {
+            "title": "Инсталирати овај шаблон?",
+            "note": "Примењују се само подешавања изгледа: трака, док, обавештења, тема, покретач, виџети и позадина. Остала подешавања остају непромењена",
+            "button": "Инсталирај",
+            "apply": "Инсталирај и примени"
+          },
+          "from_file": "Iz datoteke",
+          "file_invalid": "Ova datoteka nije važeća unapred podešena postavka",
+          "file_toolarge": "Ova datoteka unapred podešene postavke je prevelika"
         }
       },
       "keyboard_layout": {

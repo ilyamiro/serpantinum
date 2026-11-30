@@ -48,6 +48,8 @@
       "theme_wallpapers": "Hình nền",
       "general_main": "Chung",
       "general_presets": "Cấu hình sẵn",
+      "general_presets_personal": "Cá nhân",
+      "general_presets_community": "Cộng đồng",
       "general_weather": "Thời tiết",
       "notifications_main": "Thông báo",
       "notifications_styles": "Kiểu"
@@ -342,6 +344,35 @@
         },
         "system": {
           "christmas": "Giáng sinh"
+        },
+        "share": {
+          "done": "Đã xuất cài đặt sẵn",
+          "saved": "Đã lưu vào {path}",
+          "failed": "Không thể xuất cài đặt sẵn",
+          "button": "Chia sẻ"
+        },
+        "community": {
+          "installed": "Đã cài đặt",
+          "installed_empty": "Chưa cài cài đặt sẵn nào của cộng đồng",
+          "browse_button": "Duyệt cài đặt sẵn",
+          "by": "bởi {author}",
+          "downloads": "{count} lượt tải",
+          "installing": "Đang cài đặt",
+          "loading": "Đang tải",
+          "offline": "Không thể kết nối tới kho cài đặt sẵn. Hãy kiểm tra kết nối",
+          "notfound": "Cài đặt sẵn này không còn tồn tại",
+          "error": "Kho cài đặt sẵn trả về lỗi",
+          "verify_failed": "Các tệp đã tải xuống không vượt qua bước xác minh",
+          "install_failed": "Không thể cài đặt cài đặt sẵn",
+          "install": {
+            "title": "Cài đặt cài đặt sẵn này?",
+            "note": "Chỉ áp dụng các thiết lập giao diện: thanh, dock, thông báo, chủ đề, trình khởi chạy, widget và hình nền. Các thiết lập khác của bạn được giữ nguyên",
+            "button": "Cài đặt",
+            "apply": "Cài đặt và áp dụng"
+          },
+          "from_file": "Từ một tệp",
+          "file_invalid": "Tệp này không phải là cấu hình sẵn hợp lệ",
+          "file_toolarge": "Tệp cấu hình sẵn này quá lớn"
         }
       }
     },

@@ -48,6 +48,8 @@
       "theme_wallpapers": "Duvar kâğıtları",
       "general_main": "Genel",
       "general_presets": "Ön ayarlar",
+      "general_presets_personal": "Kişisel",
+      "general_presets_community": "Topluluk",
       "general_weather": "Hava durumu",
       "notifications_main": "Bildirimler",
       "notifications_styles": "Stiller"
@@ -342,6 +344,35 @@
         },
         "system": {
           "christmas": "Noel"
+        },
+        "share": {
+          "done": "Hazır ayar dışa aktarıldı",
+          "saved": "{path} konumuna kaydedildi",
+          "failed": "Hazır ayar dışa aktarılamadı",
+          "button": "Paylaş"
+        },
+        "community": {
+          "installed": "Yüklenenler",
+          "installed_empty": "Henüz topluluk hazır ayarı yüklenmedi",
+          "browse_button": "Hazır ayarlara göz at",
+          "by": "yazan {author}",
+          "downloads": "{count} indirme",
+          "installing": "Yükleniyor",
+          "loading": "Yükleniyor",
+          "offline": "Hazır ayar mağazasına ulaşılamıyor. Bağlantınızı kontrol edin",
+          "notfound": "Bu hazır ayar artık mevcut değil",
+          "error": "Hazır ayar mağazası bir hata döndürdü",
+          "verify_failed": "İndirilen dosyalar doğrulamayı geçemedi",
+          "install_failed": "Hazır ayar yüklenemedi",
+          "install": {
+            "title": "Bu hazır ayar yüklensin mi?",
+            "note": "Yalnızca görünüm ayarları uygulanır: çubuk, dock, bildirimler, tema, başlatıcı, widget'lar ve duvar kâğıdı. Diğer ayarlarınız olduğu gibi kalır",
+            "button": "Yükle",
+            "apply": "Yükle ve uygula"
+          },
+          "from_file": "Bir dosyadan",
+          "file_invalid": "Bu dosya geçerli bir ön ayar değil",
+          "file_toolarge": "Bu ön ayar dosyası çok büyük"
         }
       }
     },

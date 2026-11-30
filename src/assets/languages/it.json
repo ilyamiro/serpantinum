@@ -48,6 +48,8 @@
       "theme_wallpapers": "Sfondi",
       "general_main": "Generale",
       "general_presets": "Preimpostazioni",
+      "general_presets_personal": "Personali",
+      "general_presets_community": "Community",
       "general_weather": "Meteo",
       "notifications_main": "Notifiche",
       "notifications_styles": "Stili"
@@ -342,6 +344,35 @@
         },
         "system": {
           "christmas": "Natale"
+        },
+        "share": {
+          "done": "Preset esportato",
+          "saved": "Salvato in {path}",
+          "failed": "Impossibile esportare il preset",
+          "button": "Condividi"
+        },
+        "community": {
+          "installed": "Installati",
+          "installed_empty": "Nessun preset della community installato",
+          "browse_button": "Sfoglia i preset",
+          "by": "di {author}",
+          "downloads": "{count} download",
+          "installing": "Installazione",
+          "loading": "Caricamento",
+          "offline": "Impossibile raggiungere lo store dei preset. Controlla la connessione",
+          "notfound": "Questo preset non esiste più",
+          "error": "Lo store dei preset ha restituito un errore",
+          "verify_failed": "I file scaricati non hanno superato la verifica",
+          "install_failed": "Impossibile installare il preset",
+          "install": {
+            "title": "Installare questo preset?",
+            "note": "Vengono applicate solo le impostazioni di aspetto: barra, dock, notifiche, tema, launcher, widget e sfondo. Le altre impostazioni restano invariate",
+            "button": "Installa",
+            "apply": "Installa e applica"
+          },
+          "from_file": "Da un file",
+          "file_invalid": "Questo file non è un preset valido",
+          "file_toolarge": "Questo file preset è troppo grande"
         }
       }
     },

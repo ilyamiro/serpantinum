@@ -1059,6 +1059,8 @@
       "theme_wallpapers": "壁紙",
       "general_main": "一般",
       "general_presets": "プリセット",
+      "general_presets_personal": "個人",
+      "general_presets_community": "コミュニティ",
       "general_weather": "天気",
       "notifications_main": "通知",
       "notifications_styles": "スタイル"
@@ -1353,6 +1355,35 @@
         },
         "system": {
           "christmas": "クリスマス"
+        },
+        "share": {
+          "done": "プリセットをエクスポートしました",
+          "saved": "{path} に保存しました",
+          "failed": "プリセットをエクスポートできませんでした",
+          "button": "共有"
+        },
+        "community": {
+          "installed": "インストール済み",
+          "installed_empty": "インストール済みのコミュニティプリセットはまだありません",
+          "browse_button": "プリセットを見る",
+          "by": "作者: {author}",
+          "downloads": "{count} 回ダウンロード",
+          "installing": "インストール中",
+          "loading": "読み込み中",
+          "offline": "プリセットストアに接続できません。接続を確認してください",
+          "notfound": "このプリセットは存在しなくなりました",
+          "error": "プリセットストアがエラーを返しました",
+          "verify_failed": "ダウンロードしたファイルの検証に失敗しました",
+          "install_failed": "プリセットをインストールできませんでした",
+          "install": {
+            "title": "このプリセットをインストールしますか?",
+            "note": "適用されるのは外観の設定のみです: バー、ドック、通知、テーマ、ランチャー、ウィジェット、壁紙。その他の設定はそのまま維持されます",
+            "button": "インストール",
+            "apply": "インストールして適用"
+          },
+          "from_file": "ファイルから",
+          "file_invalid": "このファイルは有効なプリセットではありません",
+          "file_toolarge": "このプリセットファイルは大きすぎます"
         }
       }
     },

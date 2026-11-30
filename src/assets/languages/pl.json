@@ -1059,6 +1059,8 @@
       "theme_wallpapers": "Tapety",
       "general_main": "Ogólne",
       "general_presets": "Presety",
+      "general_presets_personal": "Osobiste",
+      "general_presets_community": "Społeczność",
       "general_weather": "Pogoda",
       "notifications_main": "Powiadomienia",
       "notifications_styles": "Style"
@@ -1353,6 +1355,35 @@
         },
         "system": {
           "christmas": "Boże Narodzenie"
+        },
+        "share": {
+          "done": "Preset wyeksportowany",
+          "saved": "Zapisano w {path}",
+          "failed": "Nie udało się wyeksportować presetu",
+          "button": "Udostępnij"
+        },
+        "community": {
+          "installed": "Zainstalowane",
+          "installed_empty": "Nie zainstalowano jeszcze presetów społeczności",
+          "browse_button": "Przeglądaj presety",
+          "by": "autor: {author}",
+          "downloads": "Pobrań: {count}",
+          "installing": "Instalowanie",
+          "loading": "Ładowanie",
+          "offline": "Nie można połączyć się ze sklepem presetów. Sprawdź połączenie",
+          "notfound": "Ten preset już nie istnieje",
+          "error": "Sklep presetów zwrócił błąd",
+          "verify_failed": "Pobrane pliki nie przeszły weryfikacji",
+          "install_failed": "Nie udało się zainstalować presetu",
+          "install": {
+            "title": "Zainstalować ten preset?",
+            "note": "Stosowane są tylko ustawienia wyglądu: pasek, dok, powiadomienia, motyw, launcher, widżety i tapeta. Pozostałe ustawienia pozostają bez zmian",
+            "button": "Zainstaluj",
+            "apply": "Zainstaluj i zastosuj"
+          },
+          "from_file": "Z pliku",
+          "file_invalid": "Ten plik nie jest prawidłowym presetem",
+          "file_toolarge": "Ten plik presetu jest za duży"
         }
       }
     },

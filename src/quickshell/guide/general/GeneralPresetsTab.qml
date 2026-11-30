@@ -23,7 +23,6 @@ GuideTab {
 
     property var pendingRuns: []
 
-    readonly property var machineSpecificPaths: [["general", "location"], ["general", "avatarPath"], ["notifications", "soundFile"], ["notifications", "emptyGraphicPath"], ["wallpaperDir"], ["wallpaper_dir"], ["screenshotDir"]]
     readonly property string stripSettingsFilter: "del(.general.location, .general.avatarPath, .notifications.soundFile, .notifications.emptyGraphicPath, .wallpaperDir, .wallpaper_dir, .screenshotDir)"
     readonly property string stripPresetFilter: "del(.wallpapers) | if (.settings | type) == \"object\" then .settings |= " + stripSettingsFilter + " else . end"
 
@@ -251,6 +250,11 @@ GuideTab {
         exportPicker.openSave(dir, name + ".json");
     }
 
+    function sharePreset(preset) {
+        if (!preset || !preset.id || preset.isSystem) return;
+        CommunityPresets.shareBundle(preset, presetsDir, capturedWidgets[preset.id] || null);
+    }
+
     function deletePreset(preset) {
         if (!preset || !preset.id) return;
         presets = presets.filter(p => p.id !== preset.id);
@@ -278,70 +282,18 @@ GuideTab {
         }
     }
 
-    function desktopEntryExists(id) {
-        id = String(id || "");
-        return id !== "" && !!(DesktopEntries.byId(id) || DesktopEntries.byId(id.replace(/\.desktop$/, "")));
-    }
-
-    function withInstalledDockApps(settings) {
-        let entries = DesktopEntries.applications ? DesktopEntries.applications.values : [];
-        if (!settings.dock || !Array.isArray(settings.dock.apps) || !entries || entries.length === 0) return settings;
-        let result = JSON.parse(JSON.stringify(settings));
-        result.dock.apps = result.dock.apps.filter(app => app && desktopEntryExists(app.desktop_id || app.id));
-        return result;
-    }
-
-    function withLocalMachineSettings(settings) {
-        let result = JSON.parse(JSON.stringify(settings));
-        let current = Config.rawSettings || {};
-        for (let i = 0; i < machineSpecificPaths.length; i++) {
-            let path = machineSpecificPaths[i];
-            let key = path[path.length - 1];
-            let src = path.length > 1 ? current[path[0]] : current;
-            if (!src || src[key] === undefined) continue;
-            let dst = result;
-            if (path.length > 1) {
-                if (!dst[path[0]] || typeof dst[path[0]] !== "object") dst[path[0]] = {};
-                dst = dst[path[0]];
-            }
-            if (dst[key] === undefined) dst[key] = src[key];
-        }
-        return result;
-    }
-
-    function mergeSettings(base, patch) {
-        let result = JSON.parse(JSON.stringify(base));
-        for (let key in patch) {
-            let value = patch[key];
-            let current = result[key];
-            let bothObjects = value && typeof value === "object" && !Array.isArray(value) && current && typeof current === "object" && !Array.isArray(current);
-            result[key] = bothObjects ? mergeSettings(current, value) : JSON.parse(JSON.stringify(value));
-        }
-        return result;
-    }
-
     function applyPreset(preset) {
         if (preset && !preset.isSystem) preset = presets.find(p => p.id === preset.id) || preset;
         if (!preset || !preset.settings) return;
-        let settings = preset.isSystem ? mergeSettings(Config.rawSettings || {}, preset.settings) : preset.settings;
+        let settings = preset.isSystem ? CommunityPresets.mergeSettings(Config.rawSettings || {}, preset.settings) : preset.settings;
         if (preset.isSystem && preset.notificationSound && systemAssetsDir !== "") {
-            settings = mergeSettings(settings, { "notifications": { "soundFile":systemAssetsDir + "/" + preset.notificationSound } });
+            settings = CommunityPresets.mergeSettings(settings, { "notifications": { "soundFile":systemAssetsDir + "/" + preset.notificationSound } });
         }
-        Config.replaceSettings(withLocalMachineSettings(withInstalledDockApps(settings)));
+        Config.replaceSettings(CommunityPresets.withLocalMachineSettings(CommunityPresets.withInstalledDockApps(settings)));
 
         let widgets = preset.widgets || {};
         for (let mon in widgets) {
-            let list = (Array.isArray(widgets[mon]) ? widgets[mon] : []).map((w, i) => Object.assign({}, w, {
-                wId: "w_" + Date.now() + "_" + i + "_" + Math.floor(Math.random() * 1000)
-            }));
-            Quickshell.execDetached(["bash", "-c",
-                "mkdir -p \"$1\" && printf '%s' \"$2\" > \"$1/layout.json\"",
-                "_", Caching.getStateDir("widgets/" + mon), JSON.stringify(list)]);
-            if (list.length > 0) {
-                WidgetSync.applyPreset(mon, list, true);
-            } else {
-                WidgetSync.clearWidgets(mon);
-            }
+            CommunityPresets.applyWidgets(mon, widgets[mon]);
         }
 
         let walls = preset.wallpapers || {};

@@ -8,6 +8,7 @@
 , bluez
 , ddcutil
 , cliphist
+, curl
 , fastfetch
 , ffmpeg
 , file
@@ -44,6 +45,7 @@ let
     bluez
     ddcutil
     cliphist
+    curl
     fastfetch
     ffmpeg
     file

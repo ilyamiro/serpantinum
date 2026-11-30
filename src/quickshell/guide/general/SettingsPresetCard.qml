@@ -213,11 +213,26 @@ Rectangle {
             spacing: rootObj.s(6)
 
             ColumnLayout {
-                Layout.fillWidth: true
                 Layout.alignment: Qt.AlignVCenter
+                Layout.fillWidth: false
+                Layout.minimumWidth: rootObj.s(24)
+                Layout.preferredWidth: Math.ceil(Math.max(nameTextMetrics.advanceWidth, createdLabelMetrics.advanceWidth)) + 2
                 spacing: 0
 
+                TextMetrics {
+                    id: nameTextMetrics
+                    font: nameText.font
+                    text: nameText.text
+                }
+
+                TextMetrics {
+                    id: createdLabelMetrics
+                    font: createdLabel.font
+                    text: createdLabel.text
+                }
+
                 Text {
+                    id: nameText
                     text: presetCard.modelData.isSystem ? I18n.t("guide.general.presets.system." + presetCard.modelData.id, presetCard.modelData.name || presetCard.modelData.id) : (presetCard.modelData.name || presetCard.modelData.id || "")
                     font.family: ThemeBackend.fontFamily
                     font.pixelSize: rootObj.s(12)
@@ -228,6 +243,7 @@ Rectangle {
                 }
 
                 Text {
+                    id: createdLabel
                     visible: text !== ""
                     text: presetCard.createdText
                     font.family: ThemeBackend.fontFamily
@@ -254,6 +270,11 @@ Rectangle {
                 }
             }
 
+            Item {
+                Layout.fillWidth: true
+                Layout.preferredWidth: 0
+            }
+
             ClickButton {
                 Layout.alignment: Qt.AlignVCenter
                 implicitHeight: rootObj.s(26)
@@ -268,11 +289,26 @@ Rectangle {
                 onTriggered: presetCard.tab.exportPreset(presetCard.modelData)
             }
 
+            ClickButton {
+                visible: !presetCard.modelData.isSystem
+                Layout.alignment: Qt.AlignVCenter
+                implicitHeight: rootObj.s(26)
+                buttonText: I18n.t("guide.general.presets.share.button", "Share")
+                buttonIcon: "\uDB81\uDC97"
+                accentColor: ThemeBackend.surface1
+                textColor: ThemeBackend.text
+                cornerRadius: Math.min(ThemeBackend.borderRadius, rootObj.s(8))
+                horizontalPadding: rootObj.s(10)
+                iconFontSize: rootObj.s(12)
+                textFontSize: rootObj.s(11)
+                onTriggered: presetCard.tab.sharePreset(presetCard.modelData)
+            }
+
             DeleteButton {
                 visible: !presetCard.modelData.isSystem
-                size: rootObj.s(22)
-                cornerRadius: Math.min(ThemeBackend.borderRadius, rootObj.s(6))
-                iconFontSize: rootObj.s(11)
+                size: rootObj.s(26)
+                cornerRadius: Math.min(ThemeBackend.borderRadius, rootObj.s(8))
+                iconFontSize: rootObj.s(13)
                 Layout.alignment: Qt.AlignVCenter
                 onClicked: presetCard.tab.deletePreset(presetCard.modelData)
             }

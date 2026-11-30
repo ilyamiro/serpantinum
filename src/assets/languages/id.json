@@ -48,6 +48,8 @@
       "theme_wallpapers": "Wallpaper",
       "general_main": "Umum",
       "general_presets": "Preset",
+      "general_presets_personal": "Pribadi",
+      "general_presets_community": "Komunitas",
       "general_weather": "Cuaca",
       "notifications_main": "Notifikasi",
       "notifications_styles": "Gaya"
@@ -342,6 +344,35 @@
         },
         "system": {
           "christmas": "Natal"
+        },
+        "share": {
+          "done": "Preset diekspor",
+          "saved": "Disimpan di {path}",
+          "failed": "Tidak dapat mengekspor preset",
+          "button": "Bagikan"
+        },
+        "community": {
+          "installed": "Terpasang",
+          "installed_empty": "Belum ada preset komunitas yang dipasang",
+          "browse_button": "Jelajahi preset",
+          "by": "oleh {author}",
+          "downloads": "{count} unduhan",
+          "installing": "Memasang",
+          "loading": "Memuat",
+          "offline": "Tidak dapat terhubung ke toko preset. Periksa koneksi Anda",
+          "notfound": "Preset ini sudah tidak ada",
+          "error": "Toko preset mengembalikan kesalahan",
+          "verify_failed": "File yang diunduh gagal diverifikasi",
+          "install_failed": "Tidak dapat memasang preset",
+          "install": {
+            "title": "Pasang preset ini?",
+            "note": "Hanya pengaturan tampilan yang diterapkan: bilah, dock, notifikasi, tema, peluncur, widget, dan wallpaper. Pengaturan Anda yang lain tetap sama",
+            "button": "Pasang",
+            "apply": "Pasang dan terapkan"
+          },
+          "from_file": "Dari file",
+          "file_invalid": "File ini bukan preset yang valid",
+          "file_toolarge": "File preset ini terlalu besar"
         }
       }
     },
