@@ -202,149 +202,151 @@ function View(): ReactNode {
 
   return (
     <div className={`${styles.page} ${styles.pageWide}`}>
-      <div className={styles.header}>
-        <Link to="/presets" className={styles.button}>
-          All presets
-        </Link>
-        <AuthBar session={session} />
-      </div>
-
-      {message && <div className={`${styles.notice} ${styles.noticeOk}`}>{message}</div>}
-
-      {loading && (
-        <div className={styles.viewLayout}>
-          <div className={`${styles.skeleton} ${styles.previewSkeleton}`} />
-          <div className={styles.side}>
-            <div className={`${styles.skeleton} ${styles.lineSkeleton}`} />
-            <div className={`${styles.skeleton} ${styles.blockSkeleton}`} />
-          </div>
+      <div className={preset ? styles.viewColumn : undefined}>
+        <div className={styles.header}>
+          <Link to="/presets" className={styles.button}>
+            All presets
+          </Link>
+          <AuthBar session={session} />
         </div>
-      )}
 
-      {!loading && !preset && (
-        <div className={styles.state}>
-          <p className={styles.stateTitle}>Preset unavailable</p>
-          <p>{error}</p>
-        </div>
-      )}
+        {message && <div className={`${styles.notice} ${styles.noticeOk}`}>{message}</div>}
 
-      {preset && (
-        <div className={`${styles.viewLayout} ${sideHeight ? styles.viewReady : ''}`}>
-          <div
-            className={styles.previewFrame}
-            style={{aspectRatio: String(ratio), width: sideHeight ? sideHeight * ratio : undefined}}>
-            <img src={preset.previewUrl} alt={preset.name} />
+        {loading && (
+          <div className={styles.viewLayout}>
+            <div className={`${styles.skeleton} ${styles.previewSkeleton}`} />
+            <div className={styles.side}>
+              <div className={`${styles.skeleton} ${styles.lineSkeleton}`} />
+              <div className={`${styles.skeleton} ${styles.blockSkeleton}`} />
+            </div>
           </div>
+        )}
 
-          <div ref={sideRef} className={styles.side}>
-            <div>
-              <h1 className={styles.sideTitle}>{preset.name}</h1>
-              {preset.description && <p className={styles.description}>{preset.description}</p>}
+        {!loading && !preset && (
+          <div className={styles.state}>
+            <p className={styles.stateTitle}>Preset unavailable</p>
+            <p>{error}</p>
+          </div>
+        )}
+
+        {preset && (
+          <div className={`${styles.viewLayout} ${sideHeight ? styles.viewReady : ''}`}>
+            <div
+              className={styles.previewFrame}
+              style={{aspectRatio: String(ratio), width: sideHeight ? sideHeight * ratio : undefined}}>
+              <img src={preset.previewUrl} alt={preset.name} />
             </div>
 
-            <Link to={`/presets?author=${encodeURIComponent(preset.author.login)}`} className={styles.authorLink}>
-              <img src={preset.author.avatar} alt="" className={styles.avatar} />
-              {preset.author.login}
-            </Link>
-
-            <div className={styles.statRow}>
-              <span>{formatCount(preset.downloads)} {preset.downloads === 1 ? 'install' : 'installs'}</span>
-              <span>{new Date(preset.created).toLocaleDateString()}</span>
-            </div>
-
-            {preset.tags.length > 0 && (
-              <div className={styles.tagRow}>
-                {preset.tags.map((tag) => (
-                  <Link key={tag} to={`/presets?tag=${encodeURIComponent(tag)}`} className={`${styles.tag} ${styles.tagLink}`}>
-                    {tag}
-                  </Link>
-                ))}
+            <div ref={sideRef} className={styles.side}>
+              <div>
+                <h1 className={styles.sideTitle}>{preset.name}</h1>
+                {preset.description && <p className={styles.description}>{preset.description}</p>}
               </div>
-            )}
 
-            <div className={styles.actions}>
-              <button type="button" className={styles.buttonPrimary} onClick={install}>
-                Install
-              </button>
-              <button
-                type="button"
-                className={`${styles.button} ${styles.likeButton} ${preset.likedByMe ? styles.likeActive : ''}`}
-                aria-pressed={preset.likedByMe}
-                aria-label={preset.likedByMe ? 'Unlike' : 'Like'}
-                disabled={busy}
-                onClick={toggleLike}>
-                <span className={styles.heartWrap}>
-                  <svg
-                    key={preset.likedByMe ? `on-${burst}` : 'off'}
-                    className={`${styles.heart} ${preset.likedByMe ? styles.heartOn : ''}`}
-                    viewBox="0 0 24 24"
-                    aria-hidden="true">
-                    <path d="M12 20.5s-7.5-4.6-9.3-9.3C1.5 8 3.3 4.8 6.6 4.8c1.9 0 3.7 1 5.4 3 1.7-2 3.5-3 5.4-3 3.3 0 5.1 3.2 3.9 6.4-1.8 4.7-9.3 9.3-9.3 9.3z" />
-                  </svg>
-                  {preset.likedByMe && burst > 0 && (
-                    <span key={burst} className={styles.burst} aria-hidden="true">
-                      {Array.from({length: 8}, (_, i) => (
-                        <i key={i} style={{'--angle': `${i * 45}deg`} as CSSProperties} />
-                      ))}
-                    </span>
-                  )}
-                </span>
-                <span key={preset.likes} className={styles.likeCount}>
-                  {formatCount(preset.likes)}
-                </span>
-              </button>
-              <a className={styles.button} href={preset.wallpaperUrl} download target="_blank" rel="noopener noreferrer">
-                Download wallpaper
-              </a>
-            </div>
+              <Link to={`/presets?author=${encodeURIComponent(preset.author.login)}`} className={styles.authorLink}>
+                <img src={preset.author.avatar} alt="" className={styles.avatar} />
+                {preset.author.login}
+              </Link>
 
-            {hint && (
-              <div className={styles.hint}>
-                Nothing happened, or your system said no app can open this link? Make sure Serpantinum is running and
-                up to date, restart it, then try again.
+              <div className={styles.statRow}>
+                <span>{formatCount(preset.downloads)} {preset.downloads === 1 ? 'install' : 'installs'}</span>
+                <span>{new Date(preset.created).toLocaleDateString()}</span>
               </div>
-            )}
 
-            {palette.length > 0 && (
-              <div className={styles.panel}>
-                <h2 className={styles.panelTitle}>Palette</h2>
-                <div className={styles.swatches}>
-                  {palette.map(([key, color]) => (
-                    <div key={key} className={styles.swatch} style={{background: color}} title={`${key} ${color}`} />
+              {preset.tags.length > 0 && (
+                <div className={styles.tagRow}>
+                  {preset.tags.map((tag) => (
+                    <Link key={tag} to={`/presets?tag=${encodeURIComponent(tag)}`} className={`${styles.tag} ${styles.tagLink}`}>
+                      {tag}
+                    </Link>
                   ))}
                 </div>
-              </div>
-            )}
+              )}
 
-            {canvas && (
-              <div className={styles.meta}>
-                Made for a {canvas.width} x {canvas.height} display
-              </div>
-            )}
-
-            <div className={styles.meta}>
-              {preset.wallpaperWidth} x {preset.wallpaperHeight} wallpaper
-              {preset.shellVersion ? ` · Serpantinum ${preset.shellVersion}` : ''}
-            </div>
-
-            <div className={styles.actions}>
-              {!preset.mine && (
+              <div className={styles.actions}>
+                <button type="button" className={styles.buttonPrimary} onClick={install}>
+                  Install
+                </button>
                 <button
                   type="button"
-                  className={styles.button}
-                  onClick={() => (session.signedIn ? setDialog('report') : session.signIn())}>
-                  Report
+                  className={`${styles.button} ${styles.likeButton} ${preset.likedByMe ? styles.likeActive : ''}`}
+                  aria-pressed={preset.likedByMe}
+                  aria-label={preset.likedByMe ? 'Unlike' : 'Like'}
+                  disabled={busy}
+                  onClick={toggleLike}>
+                  <span className={styles.heartWrap}>
+                    <svg
+                      key={preset.likedByMe ? `on-${burst}` : 'off'}
+                      className={`${styles.heart} ${preset.likedByMe ? styles.heartOn : ''}`}
+                      viewBox="0 0 24 24"
+                      aria-hidden="true">
+                      <path d="M12 20.5s-7.5-4.6-9.3-9.3C1.5 8 3.3 4.8 6.6 4.8c1.9 0 3.7 1 5.4 3 1.7-2 3.5-3 5.4-3 3.3 0 5.1 3.2 3.9 6.4-1.8 4.7-9.3 9.3-9.3 9.3z" />
+                    </svg>
+                    {preset.likedByMe && burst > 0 && (
+                      <span key={burst} className={styles.burst} aria-hidden="true">
+                        {Array.from({length: 8}, (_, i) => (
+                          <i key={i} style={{'--angle': `${i * 45}deg`} as CSSProperties} />
+                        ))}
+                      </span>
+                    )}
+                  </span>
+                  <span key={preset.likes} className={styles.likeCount}>
+                    {formatCount(preset.likes)}
+                  </span>
                 </button>
+                <a className={styles.button} href={preset.wallpaperUrl} download target="_blank" rel="noopener noreferrer">
+                  Download wallpaper
+                </a>
+              </div>
+
+              {hint && (
+                <div className={styles.hint}>
+                  Nothing happened, or your system said no app can open this link? Make sure Serpantinum is running and
+                  up to date, restart it, then try again.
+                </div>
               )}
-              {canDelete && (
-                <button type="button" className={styles.buttonDanger} onClick={() => setDialog('delete')}>
-                  Delete
-                </button>
+
+              {palette.length > 0 && (
+                <div className={styles.panel}>
+                  <h2 className={styles.panelTitle}>Palette</h2>
+                  <div className={styles.swatches}>
+                    {palette.map(([key, color]) => (
+                      <div key={key} className={styles.swatch} style={{background: color}} title={`${key} ${color}`} />
+                    ))}
+                  </div>
+                </div>
               )}
+
+              {canvas && (
+                <div className={styles.meta}>
+                  Made for a {canvas.width} x {canvas.height} display
+                </div>
+              )}
+
+              <div className={styles.meta}>
+                {preset.wallpaperWidth} x {preset.wallpaperHeight} wallpaper
+                {preset.shellVersion ? ` · Serpantinum ${preset.shellVersion}` : ''}
+              </div>
+
+              <div className={styles.actions}>
+                {!preset.mine && (
+                  <button
+                    type="button"
+                    className={styles.button}
+                    onClick={() => (session.signedIn ? setDialog('report') : session.signIn())}>
+                    Report
+                  </button>
+                )}
+                {canDelete && (
+                  <button type="button" className={styles.buttonDanger} onClick={() => setDialog('delete')}>
+                    Delete
+                  </button>
+                )}
+              </div>
             </div>
           </div>
-        </div>
-      )}
+        )}
+      </div>
 
       {dialog === 'report' && (
         <Modal title="Report this preset" onClose={() => setDialog(null)}>
