@@ -1,4 +1,4 @@
-import { authenticate, requireActive, requireAdmin } from "./auth";
+import { authenticate, requireActive, requireAdmin, requireUser } from "./auth";
 import type { User } from "./auth";
 import { AuthorCollapser } from "./collapse";
 import type { Env } from "./env";
@@ -125,6 +125,8 @@ export interface ListQuery {
   tag: string;
   color: ColorFilter | "";
   author: string;
+  liked: boolean;
+  likedBy: number;
   cursor: string;
 }
 
@@ -139,6 +141,8 @@ export function parseListQuery(params: URLSearchParams): ListQuery {
     tag: isValidTag(tagParam) ? tagParam : "",
     color: (COLOR_FILTERS as readonly string[]).includes(colorParam) ? (colorParam as ColorFilter) : "",
     author: (params.get("author") ?? "").trim().slice(0, 39),
+    liked: params.get("liked") === "1",
+    likedBy: 0,
     cursor: (params.get("cursor") ?? "").slice(0, 300),
   };
 }
@@ -164,6 +168,10 @@ async function queryChunk(env: Env, query: ListQuery, after: [number, number, st
     where.push("p.author_id = (SELECT id FROM users WHERE login = ? COLLATE NOCASE)");
     binds.push(query.author);
   }
+  if (query.likedBy) {
+    where.push("EXISTS (SELECT 1 FROM likes l WHERE l.preset_id = p.id AND l.user_id = ?)");
+    binds.push(query.likedBy);
+  }
   if (after) {
     where.push(`(${column} < ? OR (${column} = ? AND p.created < ?) OR (${column} = ? AND p.created = ? AND p.id < ?))`);
     binds.push(after[0], after[0], after[1], after[0], after[1], after[2]);
@@ -178,7 +186,7 @@ async function queryChunk(env: Env, query: ListQuery, after: [number, number, st
 export async function buildList(env: Env, query: ListQuery) {
   const collapser = new AuthorCollapser<ReturnType<typeof summaryOf> & { authorId: number; authorMore?: number }>(
     PAGE_SIZE,
-    query.author ? Number.POSITIVE_INFINITY : PER_AUTHOR,
+    query.author || query.likedBy ? Number.POSITIVE_INFINITY : PER_AUTHOR,
   );
   let after = query.cursor ? decodeCursor(query.cursor) : null;
   let lastConsumed: PresetRow | null = null;
@@ -212,6 +220,10 @@ export async function buildList(env: Env, query: ListQuery) {
 
 export async function listPresets(ctx: Ctx): Promise<Response> {
   const query = parseListQuery(ctx.url.searchParams);
+  if (query.liked) {
+    query.likedBy = (await requireUser(ctx)).id;
+    return json(await buildList(ctx.env, query), 200, { "Cache-Control": "no-store" });
+  }
   const version = await listVersion(ctx.env);
   const key = new Request(
     `https://list-cache.invalid/v1/presets?v=${version}&sort=${query.sort}&q=${encodeURIComponent(query.q)}&tag=${query.tag}&color=${query.color}&author=${encodeURIComponent(query.author.toLowerCase())}&cursor=${query.cursor}`,

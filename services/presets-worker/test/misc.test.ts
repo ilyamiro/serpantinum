@@ -129,7 +129,8 @@ describe("helpers", () => {
 
   it("parses list queries defensively", () => {
     const q = parseListQuery(new URLSearchParams("sort=bogus&q=%20Hello%20&tag=%20Nope%20&author=x"));
-    expect(q).toEqual({ sort: "trending", q: "hello", tag: "nope", color: "", author: "x", cursor: "" });
+    expect(q).toEqual({ sort: "trending", q: "hello", tag: "nope", color: "", author: "x", liked: false, likedBy: 0, cursor: "" });
+    expect(parseListQuery(new URLSearchParams("liked=1")).liked).toBe(true);
     expect(parseListQuery(new URLSearchParams("tag=bad%22tag")).tag).toBe("");
     expect(parseListQuery(new URLSearchParams("tag=%D0%B7%D0%B8%D0%BC%D0%B0")).tag).toBe("зима");
     expect(parseListQuery(new URLSearchParams("sort=new&tag=dark")).sort).toBe("new");

@@ -62,6 +62,7 @@ function Browse(): ReactNode {
   const tagPanelRef = useRef<HTMLDivElement>(null);
   const [color, setColor] = useState(() => new URLSearchParams(window.location.search).get('color') ?? '');
   const [author, setAuthor] = useState(() => new URLSearchParams(window.location.search).get('author') ?? '');
+  const [liked, setLiked] = useState(() => new URLSearchParams(window.location.search).get('liked') === '1');
   const [items, setItems] = useState<PresetSummary[]>([]);
   const [next, setNext] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -82,17 +83,28 @@ function Browse(): ReactNode {
       if (tag) params.set('tag', tag);
       if (color) params.set('color', color);
       if (author) params.set('author', author);
+      if (liked) params.set('liked', '1');
       if (cursor) params.set('cursor', cursor);
       return `/v1/presets?${params.toString()}`;
     },
-    [sort, debounced, tag, color, author],
+    [sort, debounced, tag, color, author, liked],
   );
 
   useEffect(() => {
+    if (liked && session.ready && !session.signedIn) {
+      setLiked(false);
+      syncParam('liked', '');
+    }
+  }, [liked, session.ready, session.signedIn]);
+
+  const listReady = !liked || session.ready;
+
+  useEffect(() => {
+    if (!listReady) return;
     const id = ++requestRef.current;
     setLoading(true);
     setError('');
-    apiFetch<ListResponse>(base, buildPath(), {auth: false})
+    apiFetch<ListResponse>(base, buildPath(), {auth: liked})
       .then((data) => {
         if (id !== requestRef.current) return;
         setItems(data.presets);
@@ -106,13 +118,13 @@ function Browse(): ReactNode {
         setError(errorText(err));
         setLoading(false);
       });
-  }, [base, buildPath, reloadKey]);
+  }, [base, buildPath, reloadKey, liked, listReady]);
 
   const loadMore = useCallback(() => {
     if (!next || loadingMore) return;
     const id = requestRef.current;
     setLoadingMore(true);
-    apiFetch<ListResponse>(base, buildPath(next), {auth: false})
+    apiFetch<ListResponse>(base, buildPath(next), {auth: liked})
       .then((data) => {
         if (id !== requestRef.current) return;
         setItems((current) => {
@@ -125,7 +137,7 @@ function Browse(): ReactNode {
         if (id === requestRef.current) setError(errorText(err));
       })
       .finally(() => setLoadingMore(false));
-  }, [base, buildPath, next, loadingMore]);
+  }, [base, buildPath, next, loadingMore, liked]);
 
   const selectTag = useCallback((nextTag: string) => {
     setTag(nextTag);
@@ -136,6 +148,15 @@ function Browse(): ReactNode {
     setColor(nextColor);
     syncParam('color', nextColor);
   }, []);
+
+  const toggleLiked = () => {
+    if (!session.signedIn) {
+      session.signIn();
+      return;
+    }
+    setLiked(!liked);
+    syncParam('liked', liked ? '' : '1');
+  };
 
   const selectAuthor = useCallback((nextAuthor: string) => {
     setAuthor(nextAuthor);
@@ -188,6 +209,16 @@ function Browse(): ReactNode {
                 {entry.label}
               </button>
             ))}
+          </div>
+          <div className={styles.tabs}>
+            <button
+              type="button"
+              aria-pressed={liked}
+              title={session.signedIn ? undefined : 'Sign in to see presets you liked'}
+              className={`${styles.tab} ${liked ? styles.tabActive : ''}`}
+              onClick={toggleLiked}>
+              Liked
+            </button>
           </div>
           <div className={styles.colorFilter} role="group" aria-label="Filter by color">
             {COLORS.map((entry) => (
@@ -296,7 +327,7 @@ function Browse(): ReactNode {
         {!loading && !error && items.length === 0 && (
           <div className={styles.state}>
             <p className={styles.stateTitle}>No presets found</p>
-            <p>Try another search or filter.</p>
+            <p>{liked ? 'Presets you like will show up here.' : 'Try another search or filter.'}</p>
           </div>
         )}
         {!loading &&

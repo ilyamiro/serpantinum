@@ -285,6 +285,9 @@ expect_eq "like twice is idempotent" "$(req PUT "/v1/presets/$ID1/like" "$TOKEN_
 expect_eq "second user like" "$(req PUT "/v1/presets/$ID1/like" "$TOKEN_CAROL")/$(jq .likes "$BODY")" "200/2"
 req GET "/v1/presets/$ID1" "$TOKEN_BOB" >/dev/null
 expect_eq "likedByMe true" "$(jq .likedByMe "$BODY")" true
+expect_eq "liked filter needs auth" "$(req GET '/v1/presets?liked=1' '')" 401
+expect_eq "liked filter" "$(req GET '/v1/presets?liked=1' "$TOKEN_BOB")/$(jq -r '[.presets[].id] | join(",")' "$BODY")" "200/$ID1"
+expect_eq "liked filter is per user" "$(req GET '/v1/presets?liked=1' "$TOKEN_ALICE")/$(jq '.presets | length' "$BODY")" "200/0"
 expect_eq "unlike" "$(req DELETE "/v1/presets/$ID1/like" "$TOKEN_BOB")/$(jq .likes "$BODY")" "200/1"
 expect_eq "unlike twice is idempotent" "$(req DELETE "/v1/presets/$ID1/like" "$TOKEN_BOB")/$(jq .likes "$BODY")" "200/1"
 

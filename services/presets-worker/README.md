@@ -55,7 +55,7 @@ Base `/v1`, JSON, CORS for `ALLOWED_ORIGINS`. Auth: `Authorization: Bearer <sess
 
 | Method and path | Auth | Notes |
 |---|---|---|
-| `GET /presets?sort=trending\|popular\|new&q=&tag=&color=&author=&cursor=` | - | `color` is one of `red, orange, yellow, green, blue, purple, pink, monochrome`, the wallpaper picker groups, matched on `mauve` or `blue`. 24 per page, max 2 per author unless `author` is set (`authorMore` on the 2nd). Cached 60 s. Returns `{ presets, next }` |
+| `GET /presets?sort=trending\|popular\|new&q=&tag=&color=&author=&liked=1&cursor=` | only with `liked=1` | `liked=1` lists the caller's liked presets, uncached and without author collapse. `color` is one of `red, orange, yellow, green, blue, purple, pink, monochrome`, the wallpaper picker groups, matched on `mauve` or `blue`. 24 per page, max 2 per author unless `author` is set (`authorMore` on the 2nd). Cached 60 s. Returns `{ presets, next }` |
 | `GET /presets/:id` | optional | Detail, plus `palette` and `hidden` |
 | `POST /presets/:id/download` | - | 204, deduped per salted IP (/64 for IPv6) per preset per UTC day |
 | `PUT` / `DELETE /presets/:id/like` | yes | `{ likes }` |
