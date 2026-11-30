@@ -184,6 +184,25 @@
   color: var(--ifm-color-primary);
 }
 
+.tabWithIcon {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.tabHeart {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.tabActive .tabHeart {
+  fill: currentColor;
+}
+
 .search {
   flex: 1 1 220px;
   max-width: 340px;
@@ -552,6 +571,16 @@
   display: inline-flex;
   align-items: center;
   gap: 0.25rem;
+}
+
+.backIcon {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .statIcon {

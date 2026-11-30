@@ -215,8 +215,11 @@ function Browse(): ReactNode {
               type="button"
               aria-pressed={liked}
               title={session.signedIn ? undefined : 'Sign in to see presets you liked'}
-              className={`${styles.tab} ${liked ? styles.tabActive : ''}`}
+              className={`${styles.tab} ${styles.tabWithIcon} ${liked ? styles.tabActive : ''}`}
               onClick={toggleLiked}>
+              <svg viewBox="0 0 24 24" className={styles.tabHeart} aria-hidden="true">
+                <path d="M12 20.5s-7.5-4.6-9.3-9.3C1.5 8 3.3 4.8 6.6 4.8c1.9 0 3.7 1 5.4 3 1.7-2 3.5-3 5.4-3 3.3 0 5.1 3.2 3.9 6.4-1.8 4.7-9.3 9.3-9.3 9.3z" />
+              </svg>
               Liked
             </button>
           </div>
