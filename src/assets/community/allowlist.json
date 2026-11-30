@@ -17,6 +17,7 @@
     ],
     "deny": [
       "dock.editing",
+      "dock.apps",
       "notifications.dnd",
       "notifications.soundFile",
       "launcher.terminalCommand",

@@ -252,7 +252,6 @@ Item {
             let value = root.pathGet(current, parts);
             if (value !== undefined) root.pathSet(result, parts, value);
         }
-        if (!(clean.dock && Array.isArray(clean.dock.apps)) && current.dock && current.dock.apps !== undefined) root.pathSet(result, ["dock", "apps"], current.dock.apps);
         return root.withLocalMachineSettings(result);
     }
 
