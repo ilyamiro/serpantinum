@@ -86,7 +86,7 @@ ShellOverlayWindow {
     Rectangle {
         id: card
         anchors.centerIn: parent
-        width: popup.s(460)
+        width: Math.min(popup.s(760), popup.width - popup.s(48))
         height: cardLayout.implicitHeight + popup.s(24) * 2
         color: ThemeBackend.base
         radius: ThemeBackend.clampedBorderRadius
