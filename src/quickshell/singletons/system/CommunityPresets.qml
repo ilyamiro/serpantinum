@@ -79,7 +79,11 @@ Item {
     }
 
     function sanitize(settings) {
-        return Safety.sanitize(root.allowlist, root.plain(settings));
+        let clean = Safety.sanitize(root.allowlist, root.plain(settings));
+        if (Object.keys(clean).length === 0) return clean;
+        if (!clean.theme || typeof clean.theme !== "object") clean.theme = {};
+        if (clean.theme.christmasDecorations === undefined) clean.theme.christmasDecorations = false;
+        return clean;
     }
 
     function sanitizeWidgets(list) {
