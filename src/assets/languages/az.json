@@ -366,7 +366,6 @@
           "install_failed": "Hazır ayarı quraşdırmaq mümkün olmadı",
           "install": {
             "title": "Bu hazır ayar quraşdırılsın?",
-            "note": "Yalnız görünüş ayarları tətbiq olunur: panel, dok, bildirişlər, tema, başlatıcı, vidcetlər və divar kağızı. Digər ayarların olduğu kimi qalır",
             "button": "Quraşdır",
             "apply": "Quraşdır və tətbiq et",
             "applying": "Hazır ayar tətbiq olunur"

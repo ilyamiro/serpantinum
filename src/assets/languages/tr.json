@@ -366,7 +366,6 @@
           "install_failed": "Hazır ayar yüklenemedi",
           "install": {
             "title": "Bu hazır ayar yüklensin mi?",
-            "note": "Yalnızca görünüm ayarları uygulanır: çubuk, dock, bildirimler, tema, başlatıcı, widget'lar ve duvar kâğıdı. Diğer ayarlarınız olduğu gibi kalır",
             "button": "Yükle",
             "apply": "Yükle ve uygula",
             "applying": "Ön ayar uygulanıyor"

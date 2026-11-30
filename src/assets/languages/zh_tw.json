@@ -366,7 +366,6 @@
           "install_failed": "無法安裝預設",
           "install": {
             "title": "安裝此預設?",
-            "note": "僅套用外觀設定:狀態列、Dock、通知、主題、啟動器、小工具和桌布。其他設定保持不變",
             "button": "安裝",
             "apply": "安裝並套用",
             "applying": "正在套用預設"

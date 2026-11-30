@@ -380,7 +380,6 @@
           "install_failed": "Could not install the preset",
           "install": {
             "title": "Install this preset?",
-            "note": "Only appearance settings are applied: bar, dock, notifications, theme, launcher, widgets and wallpaper. Your other settings stay as they are",
             "button": "Install",
             "apply": "Install and apply",
             "applying": "Applying preset"

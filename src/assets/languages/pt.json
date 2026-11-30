@@ -366,7 +366,6 @@
           "install_failed": "Não foi possível instalar a predefinição",
           "install": {
             "title": "Instalar esta predefinição?",
-            "note": "Apenas as definições de aparência são aplicadas: barra, dock, notificações, tema, lançador, widgets e papel de parede. As suas outras definições mantêm-se",
             "button": "Instalar",
             "apply": "Instalar e aplicar",
             "applying": "Aplicando predefinição"

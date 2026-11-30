@@ -366,7 +366,6 @@
           "install_failed": "Preset konnte nicht installiert werden",
           "install": {
             "title": "Dieses Preset installieren?",
-            "note": "Es werden nur Darstellungseinstellungen übernommen: Leiste, Dock, Benachrichtigungen, Design, Launcher, Widgets und Hintergrundbild. Deine übrigen Einstellungen bleiben unverändert",
             "button": "Installieren",
             "apply": "Installieren und anwenden",
             "applying": "Voreinstellung wird angewendet"

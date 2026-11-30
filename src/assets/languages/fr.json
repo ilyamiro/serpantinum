@@ -366,7 +366,6 @@
           "install_failed": "Impossible d'installer le préréglage",
           "install": {
             "title": "Installer ce préréglage ?",
-            "note": "Seuls les réglages d'apparence sont appliqués : barre, dock, notifications, thème, lanceur, widgets et fond d'écran. Vos autres réglages restent inchangés",
             "button": "Installer",
             "apply": "Installer et appliquer",
             "applying": "Application du préréglage"

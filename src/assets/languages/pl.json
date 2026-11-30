@@ -1378,7 +1378,6 @@
           "install_failed": "Nie udało się zainstalować presetu",
           "install": {
             "title": "Zainstalować ten preset?",
-            "note": "Stosowane są tylko ustawienia wyglądu: pasek, dok, powiadomienia, motyw, launcher, widżety i tapeta. Pozostałe ustawienia pozostają bez zmian",
             "button": "Zainstaluj",
             "apply": "Zainstaluj i zastosuj",
             "applying": "Stosowanie presetu"

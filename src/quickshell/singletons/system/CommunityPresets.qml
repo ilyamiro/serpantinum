@@ -72,6 +72,11 @@ Item {
         return root.allowedUrl(url) ? url : "";
     }
 
+    function safeAvatar(url) {
+        let value = String(url || "");
+        return /^https:\/\/avatars\.githubusercontent\.com\/[A-Za-z0-9\/?=&._-]+$/.test(value) && value.indexOf("..") === -1 ? value : "";
+    }
+
     function plain(value) {
         try {
             return JSON.parse(JSON.stringify(value === undefined ? null : value));

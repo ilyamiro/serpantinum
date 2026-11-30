@@ -118,8 +118,8 @@ ShellOverlayWindow {
     Rectangle {
         id: card
         anchors.centerIn: parent
-        width: Math.min(popup.s(860), popup.width - popup.s(48))
-        height: hero.height + cardLayout.implicitHeight + popup.s(22) + popup.s(24)
+        width: Math.min(popup.s(980), popup.width - popup.s(48))
+        height: Math.max(heroColumn.implicitHeight + popup.s(24) * 2, cardLayout.implicitHeight + popup.s(20) * 2)
         color: ThemeBackend.base
         radius: ThemeBackend.clampedBorderRadius
         opacity: popup.reveal
@@ -140,15 +140,18 @@ ShellOverlayWindow {
         Item {
             id: hero
             anchors.top: parent.top
-            anchors.left: parent.left
-            anchors.right: parent.right
-            height: heroColumn.implicitHeight + popup.s(24) * 2
+            anchors.bottom: parent.bottom
+            anchors.left: I18n.rtl ? undefined : parent.left
+            anchors.right: I18n.rtl ? parent.right : undefined
+            width: popup.s(234)
 
             Rectangle {
                 id: heroMask
                 anchors.fill: parent
-                topLeftRadius: card.radius
-                topRightRadius: card.radius
+                topLeftRadius: I18n.rtl ? 0 : card.radius
+                bottomLeftRadius: I18n.rtl ? 0 : card.radius
+                topRightRadius: I18n.rtl ? card.radius : 0
+                bottomRightRadius: I18n.rtl ? card.radius : 0
                 visible: false
                 layer.enabled: true
             }
@@ -175,7 +178,7 @@ ShellOverlayWindow {
                     speed: popup.working ? 0.6 : 0.25
                     segments: 32
                     color: ThemeBackend.mauve
-                    opacity: 0.22 * popup.reveal
+                    opacity: 0.12 * popup.reveal
                 }
 
                 Loader {
@@ -237,30 +240,34 @@ ShellOverlayWindow {
                         }
                     }
 
-                    Text {
-                        Layout.fillWidth: true
-                        Layout.leftMargin: popup.s(6)
-                        Layout.rightMargin: popup.s(6)
-                        text: I18n.t("guide.general.presets.community.install.title", "Install this preset?")
-                        color: ThemeBackend.text
-                        font.family: ThemeBackend.fontFamily
-                        font.pixelSize: popup.s(22)
-                        font.bold: true
-                        horizontalAlignment: I18n.textAlignment
-                        elide: Text.ElideRight
-                    }
+                    Item { Layout.fillWidth: true }
                 }
 
                 Text {
                     Layout.fillWidth: true
-                    Layout.topMargin: popup.s(16)
+                    Layout.topMargin: popup.s(22)
+                    text: I18n.t("guide.general.presets.community.install.title", "Install this preset?")
+                    color: ThemeBackend.subtext0
+                    font.family: ThemeBackend.fontFamily
+                    font.pixelSize: popup.s(12)
+                    font.weight: Font.Medium
+                    horizontalAlignment: I18n.textAlignment
+                    wrapMode: Text.WordWrap
+                }
+
+                Text {
+                    Layout.fillWidth: true
+                    Layout.topMargin: popup.s(4)
                     visible: popup.detail !== null
                     text: popup.detail ? popup.detail.name : ""
                     color: ThemeBackend.text
                     font.family: ThemeBackend.fontFamily
-                    font.pixelSize: popup.s(34)
+                    font.pixelSize: popup.s(26)
                     font.weight: Font.DemiBold
+                    lineHeight: 1.1
                     horizontalAlignment: I18n.textAlignment
+                    wrapMode: Text.WordWrap
+                    maximumLineCount: 3
                     elide: Text.ElideRight
                     opacity: popup.reveal
                     transform: Translate {
@@ -270,31 +277,147 @@ ShellOverlayWindow {
 
                 Text {
                     Layout.fillWidth: true
-                    Layout.topMargin: popup.s(2)
-                    visible: popup.detail !== null
-                    text: popup.fileMode ? I18n.t("guide.general.presets.community.from_file", "From a file") : (popup.detail ? (I18n.t("guide.general.presets.community.by", { author: popup.detail.author ? popup.detail.author.login : "" }) + "  ·  " + I18n.t("guide.general.presets.community.downloads", { count: popup.detail.downloads || 0 })) : "")
+                    Layout.topMargin: popup.s(6)
+                    visible: popup.fileMode && popup.detail !== null
+                    text: I18n.t("guide.general.presets.community.from_file", "From a file")
                     color: ThemeBackend.subtext0
                     font.family: ThemeBackend.fontFamily
                     font.pixelSize: popup.s(13)
                     horizontalAlignment: I18n.textAlignment
-                    elide: Text.ElideRight
-                    opacity: 0.8 * popup.reveal
+                    wrapMode: Text.WordWrap
+                    opacity: popup.reveal
+                }
+
+                Rectangle {
+                    Layout.fillWidth: true
+                    Layout.topMargin: popup.s(22)
+                    Layout.preferredHeight: 1
+                    visible: !popup.fileMode && popup.detail !== null
+                    color: Qt.alpha(ThemeBackend.text, 0.1)
+                    opacity: popup.reveal
+                }
+
+                RowLayout {
+                    Layout.fillWidth: true
+                    Layout.topMargin: popup.s(20)
+                    visible: !popup.fileMode && popup.detail !== null
+                    layoutDirection: I18n.layoutDirection
+                    spacing: popup.s(10)
+                    opacity: popup.reveal
+
+                    Item {
+                        Layout.preferredWidth: popup.s(32)
+                        Layout.preferredHeight: popup.s(32)
+
+                        Rectangle {
+                            id: avatarMask
+                            anchors.fill: parent
+                            radius: width / 2
+                            visible: false
+                            layer.enabled: true
+                        }
+
+                        Rectangle {
+                            anchors.fill: parent
+                            radius: width / 2
+                            color: Qt.alpha(ThemeBackend.mauve, 0.25)
+
+                            Text {
+                                anchors.centerIn: parent
+                                visible: avatarImage.status !== Image.Ready
+                                text: "󰀄"
+                                color: ThemeBackend.mauve
+                                font.family: ThemeBackend.iconFont
+                                font.pixelSize: popup.s(16)
+                            }
+                        }
+
+                        Image {
+                            id: avatarImage
+                            anchors.fill: parent
+                            source: popup.detail && popup.detail.author ? CommunityPresets.safeAvatar(popup.detail.author.avatar) : ""
+                            sourceSize.width: 96
+                            sourceSize.height: 96
+                            fillMode: Image.PreserveAspectCrop
+                            asynchronous: true
+                            visible: false
+                        }
+
+                        MultiEffect {
+                            anchors.fill: parent
+                            source: avatarImage
+                            visible: avatarImage.status === Image.Ready
+                            maskEnabled: true
+                            maskSource: avatarMask
+                            maskThresholdMin: 0.5
+                            maskSpreadAtMin: 1.0
+                        }
+
+                        Rectangle {
+                            anchors.fill: parent
+                            radius: width / 2
+                            color: "transparent"
+                            border.width: popup.s(2)
+                            border.color: Qt.alpha(ThemeBackend.mauve, 0.6)
+                        }
+                    }
+
+                    Text {
+                        Layout.fillWidth: true
+                        text: popup.detail && popup.detail.author ? popup.detail.author.login : ""
+                        color: ThemeBackend.subtext1
+                        font.family: ThemeBackend.fontFamily
+                        font.pixelSize: popup.s(14)
+                        font.weight: Font.Medium
+                        horizontalAlignment: I18n.textAlignment
+                        elide: Text.ElideRight
+                    }
+                }
+
+                Rectangle {
+                    Layout.alignment: I18n.rtl ? Qt.AlignRight : Qt.AlignLeft
+                    Layout.topMargin: popup.s(14)
+                    visible: !popup.fileMode && popup.detail !== null
+                    implicitWidth: downloadsRow.implicitWidth + popup.s(20)
+                    implicitHeight: popup.s(26)
+                    radius: height / 2
+                    color: Qt.alpha(ThemeBackend.mauve, 0.18)
+                    opacity: popup.reveal
+
+                    RowLayout {
+                        id: downloadsRow
+                        anchors.centerIn: parent
+                        layoutDirection: I18n.layoutDirection
+                        spacing: popup.s(6)
+
+                        Text {
+                            text: "󰇚"
+                            color: ThemeBackend.mauve
+                            font.family: ThemeBackend.iconFont
+                            font.pixelSize: popup.s(13)
+                        }
+
+                        Text {
+                            text: popup.detail ? I18n.t("guide.general.presets.community.downloads", { count: popup.detail.downloads || 0 }) : ""
+                            color: ThemeBackend.text
+                            font.family: ThemeBackend.fontFamily
+                            font.pixelSize: popup.s(12)
+                        }
+                    }
                 }
             }
         }
 
         ColumnLayout {
             id: cardLayout
-            anchors.top: hero.bottom
-            anchors.left: parent.left
-            anchors.right: parent.right
-            anchors.margins: popup.s(24)
-            anchors.topMargin: popup.s(22)
-            spacing: popup.s(16)
+            anchors.top: parent.top
+            anchors.left: I18n.rtl ? parent.left : hero.right
+            anchors.right: I18n.rtl ? hero.left : parent.right
+            anchors.margins: popup.s(20)
+            spacing: popup.s(20)
 
             Item {
-                Layout.alignment: Qt.AlignHCenter
-                Layout.preferredWidth: Math.min(parent.width, popup.s(620))
+                Layout.fillWidth: true
                 Layout.preferredHeight: popup.fileInfo ? Math.round(width * popup.fileInfo.snapshot.height / popup.fileInfo.snapshot.width) : Math.round(width * 10 / 16)
                 scale: 0.96 + 0.04 * popup.reveal
 
@@ -396,16 +519,6 @@ ShellOverlayWindow {
 
                     Text {
                         Layout.fillWidth: true
-                        text: I18n.t("guide.general.presets.community.install.note", "Only appearance settings are applied: bar, dock, notifications, theme, launcher, widgets and wallpaper. Your other settings stay as they are")
-                        color: ThemeBackend.subtext0
-                        font.family: ThemeBackend.fontFamily
-                        font.pixelSize: popup.s(12)
-                        horizontalAlignment: I18n.textAlignment
-                        wrapMode: Text.WordWrap
-                    }
-
-                    Text {
-                        Layout.fillWidth: true
                         visible: popup.errorText !== ""
                         text: popup.errorText
                         color: ThemeBackend.red
@@ -416,7 +529,8 @@ ShellOverlayWindow {
                     }
 
                     RowLayout {
-                        Layout.alignment: I18n.rtl ? Qt.AlignLeft : Qt.AlignRight
+                        Layout.fillWidth: true
+                        layoutDirection: I18n.rtl ? Qt.RightToLeft : Qt.LeftToRight
                         spacing: popup.s(8)
 
                         ClickButton {
@@ -429,6 +543,8 @@ ShellOverlayWindow {
                             textFontSize: popup.s(12)
                             onTriggered: popup.cancel()
                         }
+
+                        Item { Layout.fillWidth: true }
 
                         ClickButton {
                             visible: !popup.installed

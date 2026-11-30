@@ -366,7 +366,6 @@
           "install_failed": "Instalacija predloška nije uspjela",
           "install": {
             "title": "Instalirati ovaj predložak?",
-            "note": "Primjenjuju se samo postavke izgleda: traka, dok, obavijesti, tema, pokretač, widgeti i pozadina. Ostale postavke ostaju nepromijenjene",
             "button": "Instaliraj",
             "apply": "Instaliraj i primijeni",
             "applying": "Primjena predloška"

@@ -366,7 +366,6 @@
           "install_failed": "Kan de preset niet installeren",
           "install": {
             "title": "Deze preset installeren?",
-            "note": "Alleen uiterlijkinstellingen worden toegepast: balk, dock, meldingen, thema, launcher, widgets en achtergrond. Je overige instellingen blijven ongewijzigd",
             "button": "Installeren",
             "apply": "Installeren en toepassen",
             "applying": "Voorinstelling toepassen"
