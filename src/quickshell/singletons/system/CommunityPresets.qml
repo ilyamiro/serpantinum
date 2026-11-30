@@ -202,10 +202,64 @@ Item {
         installedProc.running = true;
     }
 
+    function pathGet(obj, parts) {
+        let node = obj;
+        for (let i = 0; i < parts.length; i++) {
+            if (!node || typeof node !== "object") return undefined;
+            node = node[parts[i]];
+        }
+        return node;
+    }
+
+    function pathSet(obj, parts, value) {
+        let node = obj;
+        for (let i = 0; i < parts.length - 1; i++) {
+            if (!node[parts[i]] || typeof node[parts[i]] !== "object" || Array.isArray(node[parts[i]])) node[parts[i]] = {};
+            node = node[parts[i]];
+        }
+        node[parts[parts.length - 1]] = JSON.parse(JSON.stringify(value));
+    }
+
+    function pathDelete(obj, parts) {
+        let parent = root.pathGet(obj, parts.slice(0, -1));
+        if (parent && typeof parent === "object") delete parent[parts[parts.length - 1]];
+    }
+
+    function keepProtected(result, current, value, parts, pattern) {
+        if (!value || typeof value !== "object" || Array.isArray(value)) return;
+        for (let key in value) {
+            let next = parts.concat([key]);
+            if (pattern.test(key)) root.pathSet(result, next, value[key]);
+            else root.keepProtected(result, current, value[key], next, pattern);
+        }
+    }
+
+    function withPresetVisuals(clean) {
+        let current = Config.rawSettings || {};
+        let rules = root.allowlist.settings || {};
+        let result = JSON.parse(JSON.stringify(current));
+        let allow = rules.allow || [];
+        for (let i = 0; i < allow.length; i++) root.pathDelete(result, allow[i].split("."));
+        result = root.mergeSettings(result, clean);
+        let pattern = new RegExp(root.allowlist.denyKeyPattern || "$^", "i");
+        for (let i = 0; i < allow.length; i++) {
+            let parts = allow[i].split(".");
+            root.keepProtected(result, current, root.pathGet(current, parts), parts, pattern);
+        }
+        let deny = rules.deny || [];
+        for (let i = 0; i < deny.length; i++) {
+            let parts = deny[i].split(".");
+            let value = root.pathGet(current, parts);
+            if (value !== undefined) root.pathSet(result, parts, value);
+        }
+        if (!(clean.dock && Array.isArray(clean.dock.apps)) && current.dock && current.dock.apps !== undefined) root.pathSet(result, ["dock", "apps"], current.dock.apps);
+        return root.withLocalMachineSettings(result);
+    }
+
     function apply(preset) {
         if (!root.ready || !preset || !root.validId(preset.id)) return false;
         let settings = root.sanitize(preset.settings);
-        Config.replaceSettings(root.withInstalledDockApps(root.mergeSettings(Config.rawSettings || {}, settings)));
+        if (Object.keys(settings).length > 0) Config.replaceSettings(root.withInstalledDockApps(root.withPresetVisuals(settings)));
         let widgets = root.sanitizeWidgets(preset.widgets);
         let screen = Quickshell.screens.length > 0 ? Quickshell.screens[0] : null;
         if (screen && widgets.length > 0) root.applyWidgets(screen.name.replace(/[^a-zA-Z0-9_-]/g, "_"), widgets);
