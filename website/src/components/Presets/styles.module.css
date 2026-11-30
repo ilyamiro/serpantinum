@@ -210,14 +210,20 @@
   outline-offset: 1px;
 }
 
-.swatches {
+.filters {
   display: flex;
+  align-items: center;
   flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-bottom: 0.9rem;
+  gap: 0.75rem 1rem;
 }
 
-.swatch {
+.colorFilter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+
+.colorSwatch {
   width: 24px;
   height: 24px;
   padding: 0;
@@ -230,11 +236,11 @@
     box-shadow 180ms ease;
 }
 
-.swatch:hover {
+.colorSwatch:hover {
   transform: scale(1.12);
 }
 
-.swatchActive {
+.colorSwatchActive {
   box-shadow:
     inset 0 0 0 1px rgba(127, 127, 127, 0.35),
     0 0 0 2px var(--ifm-background-color),

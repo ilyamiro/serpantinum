@@ -145,18 +145,34 @@ function Browse(): ReactNode {
       </div>
 
       <div className={styles.toolbar}>
-        <div className={styles.tabs} role="tablist">
-          {SORTS.map((entry) => (
-            <button
-              key={entry.id}
-              type="button"
-              role="tab"
-              aria-selected={sort === entry.id}
-              className={`${styles.tab} ${sort === entry.id ? styles.tabActive : ''}`}
-              onClick={() => setSort(entry.id)}>
-              {entry.label}
-            </button>
-          ))}
+        <div className={styles.filters}>
+          <div className={styles.tabs} role="tablist">
+            {SORTS.map((entry) => (
+              <button
+                key={entry.id}
+                type="button"
+                role="tab"
+                aria-selected={sort === entry.id}
+                className={`${styles.tab} ${sort === entry.id ? styles.tabActive : ''}`}
+                onClick={() => setSort(entry.id)}>
+                {entry.label}
+              </button>
+            ))}
+          </div>
+          <div className={styles.colorFilter} role="group" aria-label="Filter by color">
+            {COLORS.map((entry) => (
+              <button
+                key={entry.id}
+                type="button"
+                title={entry.label}
+                aria-label={entry.label}
+                aria-pressed={color === entry.id}
+                className={`${styles.colorSwatch} ${color === entry.id ? styles.colorSwatchActive : ''}`}
+                style={{background: entry.swatch}}
+                onClick={() => selectColor(color === entry.id ? '' : entry.id)}
+              />
+            ))}
+          </div>
         </div>
         <input
           type="search"
@@ -166,21 +182,6 @@ function Browse(): ReactNode {
           value={query}
           onChange={(event) => setQuery(event.target.value)}
         />
-      </div>
-
-      <div className={styles.swatches} role="group" aria-label="Filter by color">
-        {COLORS.map((entry) => (
-          <button
-            key={entry.id}
-            type="button"
-            title={entry.label}
-            aria-label={entry.label}
-            aria-pressed={color === entry.id}
-            className={`${styles.swatch} ${color === entry.id ? styles.swatchActive : ''}`}
-            style={{background: entry.swatch}}
-            onClick={() => selectColor(color === entry.id ? '' : entry.id)}
-          />
-        ))}
       </div>
 
       {chipTags.length > 0 && (
