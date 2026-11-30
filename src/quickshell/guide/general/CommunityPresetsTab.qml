@@ -23,7 +23,7 @@ GuideTab {
 
     function requestApply(preset) {
         if (skipConfirm) {
-            confirmPopup.openApplying(preset);
+            CommunityPresets.apply(preset);
         } else {
             confirmPopup.openFor(preset);
         }

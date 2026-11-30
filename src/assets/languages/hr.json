@@ -329,9 +329,7 @@
           "desc": "Želite li doista primijeniti ovaj predložak prije nego što spremite vlastite postavke? Time ćete prebrisati postojeće postavke i nećete ih moći vratiti.",
           "dont_show": "Nemoj mi ovo više prikazivati",
           "apply": "Primijeni",
-          "cancel": "Odustani",
-          "applying": "Primjena predloška",
-          "applying_desc": "Pričekajte, izgled ljuske se mijenja"
+          "cancel": "Odustani"
         },
         "import": {
           "title": "Uvoz i izvoz predložaka",

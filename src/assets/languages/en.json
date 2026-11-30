@@ -343,9 +343,7 @@
           "desc": "Are you sure you want to apply this preset without saving your own settings first? It will override your existing settings, and you won't be able to recover them.",
           "dont_show": "Do not show me this again",
           "apply": "Apply",
-          "cancel": "Cancel",
-          "applying": "Applying preset",
-          "applying_desc": "Hang tight, your shell is being restyled"
+          "cancel": "Cancel"
         },
         "import": {
           "title": "Import and export presets",

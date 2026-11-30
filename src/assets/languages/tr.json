@@ -329,9 +329,7 @@
           "desc": "Kendi ayarlarını önce kaydetmeden bu ön ayarı uygulamak istediğine emin misin? Mevcut ayarlarının üzerine yazılacak ve onları geri alamayacaksın.",
           "dont_show": "Bunu bir daha gösterme",
           "apply": "Uygula",
-          "cancel": "İptal",
-          "applying": "Ön ayar uygulanıyor",
-          "applying_desc": "Biraz bekleyin, kabuğunuzun görünümü değişiyor"
+          "cancel": "İptal"
         },
         "export": {
           "button": "Dışa aktar",

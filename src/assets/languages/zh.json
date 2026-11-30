@@ -329,9 +329,7 @@
           "desc": "确定要在未保存当前设置的情况下应用此预设吗？它将覆盖你现有的设置，且无法恢复。",
           "dont_show": "不再显示",
           "apply": "应用",
-          "cancel": "取消",
-          "applying": "正在应用预设",
-          "applying_desc": "请稍候，正在更换外观"
+          "cancel": "取消"
         },
         "export": {
           "button": "导出",

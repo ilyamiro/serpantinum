@@ -329,9 +329,7 @@
           "desc": "Bạn có chắc muốn áp dụng cấu hình sẵn này mà không lưu cài đặt của mình trước không? Nó sẽ ghi đè cài đặt hiện tại và bạn sẽ không thể khôi phục chúng.",
           "dont_show": "Không hiển thị lại",
           "apply": "Áp dụng",
-          "cancel": "Hủy",
-          "applying": "Đang áp dụng cài đặt sẵn",
-          "applying_desc": "Chờ chút, giao diện shell đang được thay đổi"
+          "cancel": "Hủy"
         },
         "export": {
           "button": "Xuất",

@@ -329,9 +329,7 @@
           "desc": "Yakin ingin menerapkan preset ini tanpa menyimpan pengaturan Anda terlebih dahulu? Pengaturan Anda saat ini akan ditimpa dan tidak dapat dipulihkan.",
           "dont_show": "Jangan tampilkan lagi",
           "apply": "Terapkan",
-          "cancel": "Batal",
-          "applying": "Menerapkan preset",
-          "applying_desc": "Tunggu sebentar, tampilan shell sedang diubah"
+          "cancel": "Batal"
         },
         "export": {
           "button": "Ekspor",
