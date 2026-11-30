@@ -261,7 +261,7 @@ Item {
         if (Object.keys(settings).length > 0) Config.replaceSettings(root.withInstalledDockApps(root.withPresetVisuals(settings)));
         let widgets = root.sanitizeWidgets(preset.widgets);
         let screen = Quickshell.screens.length > 0 ? Quickshell.screens[0] : null;
-        if (screen && widgets.length > 0) root.applyWidgets(screen.name.replace(/[^a-zA-Z0-9_-]/g, "_"), widgets);
+        if (screen) root.applyWidgets(screen.name.replace(/[^a-zA-Z0-9_-]/g, "_"), widgets);
         if (preset.wallpaper === null) return true;
         wallpaperProc.command = ["bash", "-c",
             "[ -f \"$1\" ] && mkdir -p \"$2\" && cp -f \"$1\" \"$3\"",
