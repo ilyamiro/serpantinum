@@ -3,7 +3,7 @@ import { ApiError, GitHubError } from "./errors";
 import type { Ctx } from "./http";
 import { json } from "./http";
 import { parseJpeg } from "./jpeg";
-import { accentOf, findDuplicate, normalizePalette } from "./palette";
+import { accentOf, findDuplicate, normalizePalette, paletteColors } from "./palette";
 import type { ExistingPreset, Palette } from "./palette";
 import { bumpListVersionStatement, detailOf } from "./presets";
 import type { PresetRow } from "./presets";
@@ -292,7 +292,7 @@ export async function uploadPreset(ctx: Ctx): Promise<Response> {
   try {
     await ctx.env.DB.batch([
       ctx.env.DB.prepare(
-        "INSERT INTO presets(id, author_id, name, name_lower, description, tags, created, palette_json, accent_json, wallpaper_sha256, wallpaper_url, wallpaper_w, wallpaper_h, preview_url, preset_url, shell_version) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        "INSERT INTO presets(id, author_id, name, name_lower, description, tags, created, palette_json, accent_json, wallpaper_sha256, wallpaper_url, wallpaper_w, wallpaper_h, preview_url, preset_url, shell_version, colors) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
       ).bind(
         id,
         user.id,
@@ -310,6 +310,7 @@ export async function uploadPreset(ctx: Ctx): Promise<Response> {
         urls.previewUrl,
         urls.presetUrl,
         parsed.shellVersion,
+        JSON.stringify(paletteColors(parsed.palette)),
       ),
       ctx.env.DB.prepare("INSERT INTO uploads(user_id, created) VALUES (?, ?)").bind(user.id, now),
       bumpListVersionStatement(ctx.env),

@@ -1,4 +1,6 @@
 import type { Env } from "./env";
+import { paletteColors } from "./palette";
+import { bumpListVersion } from "./presets";
 import { computeTrending, TRENDING_DAYS } from "./trending";
 import type { DailyRow } from "./trending";
 import { utcDay } from "./util";
@@ -29,6 +31,15 @@ export async function runCron(env: Env, now = Date.now()): Promise<void> {
   for (let i = 0; i < statements.length; i += WRITE_CHUNK) {
     await env.DB.batch(statements.slice(i, i + WRITE_CHUNK));
   }
+
+  const uncolored = await env.DB.prepare("SELECT id, palette_json FROM presets WHERE colors IS NULL").all<{ id: string; palette_json: string }>();
+  const colorStatements = uncolored.results.map((row) =>
+    env.DB.prepare("UPDATE presets SET colors = ? WHERE id = ?").bind(JSON.stringify(paletteColors(JSON.parse(row.palette_json))), row.id),
+  );
+  for (let i = 0; i < colorStatements.length; i += WRITE_CHUNK) {
+    await env.DB.batch(colorStatements.slice(i, i + WRITE_CHUNK));
+  }
+  if (colorStatements.length > 0) await bumpListVersion(env);
 
   await env.DB.batch([
     env.DB.prepare("DELETE FROM download_seen WHERE day < ?").bind(today),

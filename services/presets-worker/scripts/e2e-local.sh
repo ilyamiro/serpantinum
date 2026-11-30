@@ -243,6 +243,16 @@ req GET '/v1/presets?tag=dark' '' >/dev/null
 expect_eq "tag filter" "$(jq '.presets | length' "$BODY")" 3
 req GET '/v1/presets?tag=light' '' >/dev/null
 expect_eq "tag filter no match" "$(jq '.presets | length' "$BODY")" 0
+req GET '/v1/presets?author=alice' '' >/dev/null
+alice_total=$(jq '.presets | length' "$BODY")
+alice_colored=0
+for color in red orange yellow green blue purple pink monochrome; do
+  req GET "/v1/presets?author=alice&color=$color" '' >/dev/null
+  alice_colored=$((alice_colored + $(jq '.presets | length' "$BODY")))
+done
+expect_eq "every preset has a color group" "$((alice_colored >= alice_total))" 1
+req GET '/v1/presets?author=alice&color=magenta' '' >/dev/null
+expect_eq "unknown color is ignored" "$(jq '.presets | length' "$BODY")" "$alice_total"
 req GET '/v1/presets?sort=popular' '' >/dev/null
 expect_eq "popular sort responds" "$(jq '.presets | length' "$BODY")" 3
 headers=$(curl -s -D - -o /dev/null "$BASE/v1/presets?sort=new")

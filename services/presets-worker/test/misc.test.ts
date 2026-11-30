@@ -5,7 +5,7 @@ import { signState, STATE_MAX_AGE_MS, verifyState } from "../src/state";
 import { computeTrending } from "../src/trending";
 import { expandIpv6, ipPrefix, randomId } from "../src/util";
 import { DatabaseSync } from "node:sqlite";
-import { parseListQuery, TAG_FILTER_SQL, TOP_TAGS_SQL } from "../src/presets";
+import { COLOR_FILTER_SQL, parseListQuery, TAG_FILTER_SQL, TOP_TAGS_SQL } from "../src/presets";
 
 describe("quota", () => {
   it("allows under the limits", () => {
@@ -129,11 +129,13 @@ describe("helpers", () => {
 
   it("parses list queries defensively", () => {
     const q = parseListQuery(new URLSearchParams("sort=bogus&q=%20Hello%20&tag=%20Nope%20&author=x"));
-    expect(q).toEqual({ sort: "trending", q: "hello", tag: "nope", author: "x", cursor: "" });
+    expect(q).toEqual({ sort: "trending", q: "hello", tag: "nope", color: "", author: "x", cursor: "" });
     expect(parseListQuery(new URLSearchParams("tag=bad%22tag")).tag).toBe("");
     expect(parseListQuery(new URLSearchParams("tag=%D0%B7%D0%B8%D0%BC%D0%B0")).tag).toBe("зима");
     expect(parseListQuery(new URLSearchParams("sort=new&tag=dark")).sort).toBe("new");
     expect(parseListQuery(new URLSearchParams("sort=new&tag=dark")).tag).toBe("dark");
+    expect(parseListQuery(new URLSearchParams("color=%20Purple")).color).toBe("purple");
+    expect(parseListQuery(new URLSearchParams("color=magenta")).color).toBe("");
   });
 });
 
@@ -164,5 +166,25 @@ describe("tag queries", () => {
     expect(ids("dark")).toEqual(["a", "b", "c"]);
     expect(ids("dar")).toEqual([]);
     expect(ids("зима")).toEqual(["a"]);
+  });
+});
+
+describe("color queries", () => {
+  const db = new DatabaseSync(":memory:");
+  db.exec("CREATE TABLE presets (id TEXT, colors TEXT)");
+  const add = db.prepare("INSERT INTO presets VALUES (?, ?)");
+  add.run("a", JSON.stringify(["purple", "blue"]));
+  add.run("b", JSON.stringify(["green", "monochrome"]));
+  add.run("c", null);
+
+  it("filters by color and skips presets without colors", () => {
+    const ids = (color: string) =>
+      db
+        .prepare(`SELECT p.id FROM presets p WHERE ${COLOR_FILTER_SQL} ORDER BY p.id`)
+        .all(color)
+        .map((r) => r.id);
+    expect(ids("purple")).toEqual(["a"]);
+    expect(ids("monochrome")).toEqual(["b"]);
+    expect(ids("red")).toEqual([]);
   });
 });

@@ -55,7 +55,7 @@ Base `/v1`, JSON, CORS for `ALLOWED_ORIGINS`. Auth: `Authorization: Bearer <sess
 
 | Method and path | Auth | Notes |
 |---|---|---|
-| `GET /presets?sort=trending\|popular\|new&q=&tag=&author=&cursor=` | - | 24 per page, max 2 per author unless `author` is set (`authorMore` on the 2nd). Cached 60 s. Returns `{ presets, next }` |
+| `GET /presets?sort=trending\|popular\|new&q=&tag=&color=&author=&cursor=` | - | `color` is one of `red, orange, yellow, green, blue, purple, pink, monochrome`, the wallpaper picker groups, matched on `mauve` or `blue`. 24 per page, max 2 per author unless `author` is set (`authorMore` on the 2nd). Cached 60 s. Returns `{ presets, next }` |
 | `GET /presets/:id` | optional | Detail, plus `palette` and `hidden` |
 | `POST /presets/:id/download` | - | 204, deduped per salted IP (/64 for IPv6) per preset per UTC day |
 | `PUT` / `DELETE /presets/:id/like` | yes | `{ likes }` |
@@ -71,7 +71,7 @@ Base `/v1`, JSON, CORS for `ALLOWED_ORIGINS`. Auth: `Authorization: Bearer <sess
 
 Uploads are limited to: JPEG preview <= 600 KB and <= 1920x1200, JPEG wallpaper <= 10 MB and <= 3840x3840, `preset` <= 256 KB, 10 live presets and 3 uploads per rolling 24 h per author, GitHub accounts at least 30 days old. The stored `preset.json` is always the re-sanitized version.
 
-Cron `0 * * * *`: recompute `trending` (sum of daily downloads weighted by 0.85^age over 30 days, only changed rows are written), purge `download_seen` older than today, purge expired sessions, and trim old `downloads_daily` and `uploads` rows.
+Cron `0 * * * *`: recompute `trending` (sum of daily downloads weighted by 0.85^age over 30 days, only changed rows are written), purge `download_seen` older than today, purge expired sessions, fill `colors` for presets uploaded before migration 0002, and trim old `downloads_daily` and `uploads` rows.
 
 ## Deployment checklist
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { accentOf, findDuplicate, hexToLab, normalizePalette, paletteDistance, PALETTE_KEYS } from "../src/palette";
+import { accentOf, colorFilterOf, findDuplicate, hexToLab, normalizePalette, paletteColors, paletteDistance, PALETTE_KEYS } from "../src/palette";
 import { makePalette } from "./fixtures";
 
 describe("palette", () => {
@@ -79,5 +79,25 @@ describe("findDuplicate", () => {
         { authorId: 1, wallpaperSha256: "c".repeat(64), palette: makePalette(1) },
       ]),
     ).toBe("duplicate_own");
+  });
+});
+
+describe("palette colors", () => {
+  it("buckets hues like the wallpaper picker", () => {
+    expect(colorFilterOf("#ff0000")).toBe("red");
+    expect(colorFilterOf("#ff8000")).toBe("orange");
+    expect(colorFilterOf("#ffff00")).toBe("yellow");
+    expect(colorFilterOf("#00ff00")).toBe("green");
+    expect(colorFilterOf("#0000ff")).toBe("blue");
+    expect(colorFilterOf("#8000ff")).toBe("purple");
+    expect(colorFilterOf("#ff00aa")).toBe("pink");
+    expect(colorFilterOf("#808080")).toBe("monochrome");
+    expect(colorFilterOf("#100000")).toBe("monochrome");
+  });
+
+  it("groups the two main accents", () => {
+    const palette = { ...makePalette(), mauve: "#cba6f7", blue: "#89b4fa" };
+    expect(paletteColors(palette)).toEqual(["purple", "blue"]);
+    expect(paletteColors({ ...palette, blue: "#cba6f7" })).toEqual(["purple"]);
   });
 });

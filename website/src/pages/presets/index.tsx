@@ -21,6 +21,27 @@ const SORTS: {id: Sort; label: string}[] = [
   {id: 'new', label: 'New'},
 ];
 
+const COLORS: {id: string; label: string; swatch: string}[] = [
+  {id: 'red', label: 'Red', swatch: '#ff4500'},
+  {id: 'orange', label: 'Orange', swatch: '#ffa500'},
+  {id: 'yellow', label: 'Yellow', swatch: '#ffd700'},
+  {id: 'green', label: 'Green', swatch: '#32cd32'},
+  {id: 'blue', label: 'Blue', swatch: '#1e90ff'},
+  {id: 'purple', label: 'Purple', swatch: '#8a2be2'},
+  {id: 'pink', label: 'Pink', swatch: '#ff69b4'},
+  {id: 'monochrome', label: 'Monochrome', swatch: '#a9a9a9'},
+];
+
+function syncParam(name: string, value: string): void {
+  const url = new URL(window.location.href);
+  if (value) {
+    url.searchParams.set(name, value);
+  } else {
+    url.searchParams.delete(name);
+  }
+  window.history.replaceState(null, '', url.pathname + url.search + url.hash);
+}
+
 interface ListResponse {
   presets: PresetSummary[];
   next: string | null;
@@ -34,6 +55,7 @@ function Browse(): ReactNode {
   const [debounced, setDebounced] = useState('');
   const [tag, setTag] = useState(() => new URLSearchParams(window.location.search).get('tag') ?? '');
   const topTags = useTopTags(base);
+  const [color, setColor] = useState(() => new URLSearchParams(window.location.search).get('color') ?? '');
   const [author, setAuthor] = useState(() => new URLSearchParams(window.location.search).get('author') ?? '');
   const [items, setItems] = useState<PresetSummary[]>([]);
   const [next, setNext] = useState<string | null>(null);
@@ -53,11 +75,12 @@ function Browse(): ReactNode {
       const params = new URLSearchParams({sort});
       if (debounced) params.set('q', debounced);
       if (tag) params.set('tag', tag);
+      if (color) params.set('color', color);
       if (author) params.set('author', author);
       if (cursor) params.set('cursor', cursor);
       return `/v1/presets?${params.toString()}`;
     },
-    [sort, debounced, tag, author],
+    [sort, debounced, tag, color, author],
   );
 
   useEffect(() => {
@@ -101,13 +124,12 @@ function Browse(): ReactNode {
 
   const selectTag = useCallback((nextTag: string) => {
     setTag(nextTag);
-    const url = new URL(window.location.href);
-    if (nextTag) {
-      url.searchParams.set('tag', nextTag);
-    } else {
-      url.searchParams.delete('tag');
-    }
-    window.history.replaceState(null, '', url.pathname + url.search + url.hash);
+    syncParam('tag', nextTag);
+  }, []);
+
+  const selectColor = useCallback((nextColor: string) => {
+    setColor(nextColor);
+    syncParam('color', nextColor);
   }, []);
 
   const chipTags = tag && !topTags.some((entry) => entry.tag === tag) ? [{tag, count: 0}, ...topTags] : topTags;
@@ -144,6 +166,21 @@ function Browse(): ReactNode {
           value={query}
           onChange={(event) => setQuery(event.target.value)}
         />
+      </div>
+
+      <div className={styles.swatches} role="group" aria-label="Filter by color">
+        {COLORS.map((entry) => (
+          <button
+            key={entry.id}
+            type="button"
+            title={entry.label}
+            aria-label={entry.label}
+            aria-pressed={color === entry.id}
+            className={`${styles.swatch} ${color === entry.id ? styles.swatchActive : ''}`}
+            style={{background: entry.swatch}}
+            onClick={() => selectColor(color === entry.id ? '' : entry.id)}
+          />
+        ))}
       </div>
 
       {chipTags.length > 0 && (

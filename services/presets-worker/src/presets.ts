@@ -5,6 +5,8 @@ import type { Env } from "./env";
 import { ApiError, GitHubError } from "./errors";
 import type { Ctx } from "./http";
 import { json, noContent } from "./http";
+import { COLOR_FILTERS } from "./palette";
+import type { ColorFilter } from "./palette";
 import { storageFor } from "./storage";
 import { isValidTag, TAG_LIMIT } from "./tags";
 import { ipPrefix, sha256Hex, utcDay } from "./util";
@@ -121,6 +123,7 @@ export interface ListQuery {
   sort: SortKey;
   q: string;
   tag: string;
+  color: ColorFilter | "";
   author: string;
   cursor: string;
 }
@@ -129,10 +132,12 @@ export function parseListQuery(params: URLSearchParams): ListQuery {
   const sortParam = params.get("sort") ?? "trending";
   const sort: SortKey = sortParam === "popular" || sortParam === "new" ? sortParam : "trending";
   const tagParam = (params.get("tag") ?? "").trim().toLowerCase();
+  const colorParam = (params.get("color") ?? "").trim().toLowerCase();
   return {
     sort,
     q: (params.get("q") ?? "").trim().toLowerCase().slice(0, 60),
     tag: isValidTag(tagParam) ? tagParam : "",
+    color: (COLOR_FILTERS as readonly string[]).includes(colorParam) ? (colorParam as ColorFilter) : "",
     author: (params.get("author") ?? "").trim().slice(0, 39),
     cursor: (params.get("cursor") ?? "").slice(0, 300),
   };
@@ -150,6 +155,10 @@ async function queryChunk(env: Env, query: ListQuery, after: [number, number, st
   if (query.tag) {
     where.push(TAG_FILTER_SQL);
     binds.push(query.tag);
+  }
+  if (query.color) {
+    where.push(COLOR_FILTER_SQL);
+    binds.push(query.color);
   }
   if (query.author) {
     where.push("p.author_id = (SELECT id FROM users WHERE login = ? COLLATE NOCASE)");
@@ -205,7 +214,7 @@ export async function listPresets(ctx: Ctx): Promise<Response> {
   const query = parseListQuery(ctx.url.searchParams);
   const version = await listVersion(ctx.env);
   const key = new Request(
-    `https://list-cache.invalid/v1/presets?v=${version}&sort=${query.sort}&q=${encodeURIComponent(query.q)}&tag=${query.tag}&author=${encodeURIComponent(query.author.toLowerCase())}&cursor=${query.cursor}`,
+    `https://list-cache.invalid/v1/presets?v=${version}&sort=${query.sort}&q=${encodeURIComponent(query.q)}&tag=${query.tag}&color=${query.color}&author=${encodeURIComponent(query.author.toLowerCase())}&cursor=${query.cursor}`,
   );
   const cache = caches.default;
   const hit = await cache.match(key);
@@ -219,6 +228,7 @@ export async function listPresets(ctx: Ctx): Promise<Response> {
 export const TOP_TAGS_SQL =
   "SELECT j.value AS tag, COUNT(*) AS count FROM presets p, json_each(p.tags) j WHERE p.hidden = 0 GROUP BY j.value ORDER BY count DESC, tag ASC LIMIT ?";
 export const TAG_FILTER_SQL = "EXISTS (SELECT 1 FROM json_each(p.tags) WHERE value = ?)";
+export const COLOR_FILTER_SQL = "EXISTS (SELECT 1 FROM json_each(COALESCE(p.colors, '[]')) WHERE value = ?)";
 
 export async function listTags(ctx: Ctx): Promise<Response> {
   const version = await listVersion(ctx.env);
