@@ -1,0 +1,107 @@
+# Serpantinum presets worker
+
+Cloudflare Worker behind `https://serpantinum-presets.ilyamiro-work.workers.dev`. It stores metadata, sessions, likes and counters in D1 and writes preset files to the GitHub repo `ilyamiro/serpantinum-presets`. No bulk bytes are served by Cloudflare: preview, `preset.json` and wallpaper are fetched straight from GitHub.
+
+## Local development
+
+Requirements: Node 20+, `curl`, `jq`, `python3`, ImageMagick (for the e2e script).
+
+```sh
+npm install
+npm test                  # unit tests (vitest)
+npm run typecheck
+npm run e2e               # full local end-to-end run, see below
+```
+
+Run the API by hand:
+
+```sh
+npm run migrate:local     # create the local D1 schema (stored in .wrangler/)
+npm run dev               # http://localhost:8787, ENVIRONMENT=dev, local D1 + KV
+curl "http://localhost:8787/v1/auth/dev-login?login=alice"   # {"session": "<token>", "login": "alice"}
+```
+
+In `dev`:
+- `LocalStorage` keeps files in the `DEV_FILES` KV namespace and serves them at `/dev-files/...` (same URL shapes as GitHub, rooted at the worker origin).
+- `GET /v1/auth/dev-login?login=<name>[&return=<url>]` creates a fake user (account age 1 year) and a session. It returns 404 outside dev. The login `admin` is an admin (`ADMIN_LOGINS=admin` in `env.dev`).
+- `wrangler dev --test-scheduled` exposes `GET /cdn-cgi/handler/scheduled` to run the hourly cron.
+- Nothing contacts GitHub or Cloudflare. The dev script passes throwaway `SESSION_SECRET` and `IP_SALT` with `--var`.
+
+`scripts/e2e-local.sh` applies migrations to a temporary persist dir, starts `wrangler dev` on port 8787 (override with `PORT=`), generates JPEGs with ImageMagick, then exercises auth, upload validation, sanitizing, duplicates, quotas, list/collapse/filters, detail, downloads, likes, cron trending, reports, admin, bans, delete and `/dev-files`. It stops the server it started (by process group of the PID it launched) and removes its temp dir.
+
+## Layout
+
+```
+wrangler.jsonc          bindings, cron, vars, env.dev
+migrations/0001_init.sql
+src/index.ts            router, CORS, scheduled entry
+src/auth.ts             OAuth, dev-login, sessions, /v1/me
+src/presets.ts          list (cache + author collapse), detail, download, like, report, delete, admin
+src/upload.ts           multipart validation and publish pipeline
+src/safety.ts           sanitize / sanitizeWidgets (imports src/assets/community/allowlist.json)
+src/jpeg.ts             JPEG magic + SOF marker walk
+src/palette.ts          palette validation, CIE76 delta E, duplicate rules
+src/storage.ts          Storage interface, LocalStorage
+src/github.ts           GitHubStorage (releases, asset upload, Git Data API commit with retry)
+src/state.ts            HMAC-signed OAuth state
+src/quota.ts, collapse.ts, trending.ts, cron.ts, http.ts, errors.ts, util.ts, env.ts
+test/                   unit tests (GitHub calls are mocked)
+scripts/e2e-local.sh
+```
+
+## API summary
+
+Base `/v1`, JSON, CORS for `ALLOWED_ORIGINS`. Auth: `Authorization: Bearer <session>`. Errors: `{ "error": "<code>", "message": "..." }` with codes `unauthorized, forbidden, banned, account_too_new, quota_live, quota_daily, duplicate_own, duplicate_copy, invalid_preset, invalid_image, too_large, not_found, rate_limited, github_failed`.
+
+| Method and path | Auth | Notes |
+|---|---|---|
+| `GET /presets?sort=trending\|popular\|new&q=&tag=&author=&cursor=` | - | 24 per page, max 2 per author unless `author` is set (`authorMore` on the 2nd). Cached 60 s. Returns `{ presets, next }` |
+| `GET /presets/:id` | optional | Detail, plus `palette` and `hidden` |
+| `POST /presets/:id/download` | - | 204, deduped per salted IP (/64 for IPv6) per preset per UTC day |
+| `PUT` / `DELETE /presets/:id/like` | yes | `{ likes }` |
+| `POST /presets/:id/report` `{reason}` | yes | 204, hidden at 3 distinct reports, 20 reports per user per day |
+| `POST /presets` (multipart) | yes | `preset, name, description, tags, preview, wallpaper, wallpaperSha256`. Returns 201 with Detail |
+| `DELETE /presets/:id` | owner/admin | Removes release, tag, git files and rows |
+| `GET /me` | yes | `{ login, avatar, isAdmin, banned, quota }` |
+| `GET /auth/login?return=` | - | Redirect to GitHub (no scopes), HMAC-signed state, no cookies |
+| `GET /auth/callback` | - | Creates a 30-day session (SHA-256 stored), redirects to `return#session=<token>` |
+| `POST /auth/logout` | yes | |
+| `GET /auth/dev-login?login=&return=` | - | dev only |
+| `POST /admin/presets/:id/hide\|unhide`, `POST /admin/users/:login/ban\|unban` | admin | |
+
+Uploads are limited to: JPEG preview <= 600 KB and <= 1920x1200, JPEG wallpaper <= 10 MB and <= 3840x3840, `preset` <= 256 KB, 10 live presets and 3 uploads per rolling 24 h per author, GitHub accounts at least 30 days old. The stored `preset.json` is always the re-sanitized version.
+
+Cron `0 * * * *`: recompute `trending` (sum of daily downloads weighted by 0.85^age over 30 days, only changed rows are written), purge `download_seen` older than today, purge expired sessions, and trim old `downloads_daily` and `uploads` rows.
+
+## Deployment checklist
+
+Nothing below has been run. Do it in this order.
+
+1. **Data repo**: `ilyamiro/serpantinum-presets` must exist with at least one commit on `main` (a README is enough). Only the worker writes to it.
+2. **D1**: `npx wrangler d1 create presets_db`, copy the printed `database_id` into `wrangler.jsonc` (`d1_databases[0].database_id`, top level, not `env.dev`).
+3. **Migrations**: `npx wrangler d1 migrations apply presets_db --remote`.
+4. **GitHub OAuth app** (Settings, Developer settings, OAuth Apps): homepage `https://serpantinum.dev`, callback URL `https://serpantinum-presets.ilyamiro-work.workers.dev/v1/auth/callback`. No scopes are requested. Note the client id and generate a client secret.
+5. **Fine-grained PAT** (Settings, Developer settings, Fine-grained tokens): resource owner `ilyamiro`, repository access only `ilyamiro/serpantinum-presets`, permission Contents: read and write (Metadata read is implicit). It expires, so put the expiry date in your calendar and rotate it before then with `npx wrangler secret put GITHUB_TOKEN`. When it expires every upload and delete fails with `github_failed`.
+6. **Secrets** (`npx wrangler secret put <NAME>`):
+   - `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` from step 4
+   - `GITHUB_TOKEN` from step 5
+   - `SESSION_SECRET`: `openssl rand -hex 32`
+   - `IP_SALT`: `openssl rand -hex 32`
+   - optional `TELEGRAM_TOKEN`, `TELEGRAM_CHAT_ID` for new-upload notifications
+7. **Vars** in `wrangler.jsonc` are already set: `GITHUB_REPO=ilyamiro/serpantinum-presets`, `GITHUB_BRANCH=main`, `ADMIN_LOGINS=ilyamiro`, `ALLOWED_ORIGINS=https://serpantinum.dev` (dev adds `http://localhost:3000`), `ENVIRONMENT=production`. Do not set `ENVIRONMENT=dev` in production: it enables dev-login.
+8. **Deploy**: `npx wrangler deploy`.
+9. **Domain**: the worker is served at `serpantinum-presets.ilyamiro-work.workers.dev`. A custom domain needs the zone on Cloudflare; if `serpantinum.dev` moves there, add it under Settings, Domains & Routes and update `apiBase` in `CommunityPresets.qml`, `presetsApi` in `website/docusaurus.config.ts` and the OAuth callback URL.
+10. **Smoke test**: `curl https://serpantinum-presets.ilyamiro-work.workers.dev/v1/presets` returns `{"presets":[],"next":null}`; `https://serpantinum-presets.ilyamiro-work.workers.dev/v1/auth/dev-login?login=x` returns 404; sign in through the site, upload a preset, check the release `p-<id>` and `presets/<id>/` in the data repo.
+
+GitHub release asset digests (`sha256:...`) are compared with `wallpaperSha256` when GitHub returns them; the upload is rolled back on mismatch.
+
+## Free tier estimates
+
+Cloudflare Workers Free: 100,000 requests/day, 10 ms CPU per request, 50 subrequests per request. D1 Free: 5 M rows read/day, 100 k rows written/day, 5 GB.
+
+- No image decoding, JPEG validation is a marker walk, SHA-256 of the wallpaper is done by GitHub. Base64 uses `Buffer` only for the 2 small git blobs.
+- An upload makes about 9 GitHub subrequests and about 8 D1 queries, well under 50.
+- A cached list hit costs one `meta` row read. A miss reads at most 300 rows (3 chunks of 100). With 60 s caching, even 10,000 list views/day cost far less than 1 M rows.
+- A download ping is 3 D1 queries and 2 writes at most once per IP per preset per day. 20,000 pings/day is about 40,000 row writes.
+- Likes, reports and uploads are single-digit writes each. The hourly cron reads the last 30 days of `downloads_daily` (a few thousand rows at most) and writes only changed presets.
+- At roughly 5,000 daily active users the worker stays around 20,000 to 40,000 requests/day, below the 100,000 limit. If it ever gets close, the first lever is caching `GET /presets/:id` and raising the list TTL.

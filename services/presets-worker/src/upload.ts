@@ -1,0 +1,266 @@
+import { requireActive } from "./auth";
+import { ApiError, GitHubError } from "./errors";
+import type { Ctx } from "./http";
+import { json } from "./http";
+import { parseJpeg } from "./jpeg";
+import { accentOf, findDuplicate, normalizePalette } from "./palette";
+import type { ExistingPreset, Palette } from "./palette";
+import { bumpListVersionStatement, detailOf, TAGS } from "./presets";
+import type { PresetRow } from "./presets";
+import { checkAccountAge, checkUploadQuota } from "./quota";
+import { sanitize, sanitizeWidgets } from "./safety";
+import { storageFor } from "./storage";
+import { randomId, sha256Hex } from "./util";
+import { allowedOrigins } from "./http";
+
+export const MAX_PREVIEW_BYTES = 600 * 1024;
+export const MAX_WALLPAPER_BYTES = 10 * 1024 * 1024;
+export const MAX_PRESET_BYTES = 256 * 1024;
+const MAX_REQUEST_BYTES = MAX_WALLPAPER_BYTES + MAX_PREVIEW_BYTES + MAX_PRESET_BYTES + 64 * 1024;
+
+interface Blob {
+  size: number;
+  arrayBuffer(): Promise<ArrayBuffer>;
+}
+
+function asBlob(value: unknown): Blob | null {
+  if (value && typeof value === "object" && "arrayBuffer" in value && "size" in value) return value as Blob;
+  return null;
+}
+
+function invalid(message: string): ApiError {
+  return new ApiError(422, "invalid_preset", message);
+}
+
+export interface PresetFields {
+  name: string;
+  description: string;
+  tags: string[];
+}
+
+export function validateFields(form: { get(key: string): unknown }): PresetFields {
+  const name = typeof form.get("name") === "string" ? (form.get("name") as string).trim() : "";
+  if (name.length < 1 || name.length > 40 || /[\u0000-\u001f]/.test(name)) throw invalid("Name must be 1-40 characters.");
+  const description = typeof form.get("description") === "string" ? (form.get("description") as string).trim() : "";
+  if (description.length > 280) throw invalid("Description must be at most 280 characters.");
+  const rawTags = typeof form.get("tags") === "string" ? (form.get("tags") as string) : "";
+  const tags = [
+    ...new Set(
+      rawTags
+        .split(",")
+        .map((t) => t.trim().toLowerCase())
+        .filter(Boolean),
+    ),
+  ];
+  if (tags.length > 5) throw invalid("At most 5 tags.");
+  if (tags.some((t) => !TAGS.includes(t))) throw invalid("Unknown tag.");
+  return { name, description, tags };
+}
+
+export interface ParsedPreset {
+  shellVersion: string;
+  palette: Palette;
+  settings: Record<string, unknown>;
+  widgets: Record<string, unknown>[];
+}
+
+export function parsePresetText(text: string): ParsedPreset {
+  if (text.length > MAX_PRESET_BYTES) throw new ApiError(413, "too_large", "preset.json is too large.");
+  let data: any;
+  try {
+    data = JSON.parse(text);
+  } catch {
+    throw invalid("preset is not valid JSON.");
+  }
+  if (!data || typeof data !== "object" || data.kind !== "serpantinum-preset" || data.format !== 1) {
+    throw invalid("Unsupported preset format.");
+  }
+  const palette = normalizePalette(data.palette);
+  if (!palette) throw invalid("Palette must contain the 22 colors as #rrggbb.");
+  const shellVersion = typeof data.shellVersion === "string" ? data.shellVersion.slice(0, 40) : "";
+  return {
+    shellVersion,
+    palette,
+    settings: sanitize(data.settings),
+    widgets: sanitizeWidgets(data.widgets),
+  };
+}
+
+export function checkImage(
+  bytes: Uint8Array,
+  limits: { maxBytes: number; maxWidth: number; maxHeight: number },
+  label: string,
+): { width: number; height: number } {
+  if (bytes.length > limits.maxBytes) throw new ApiError(413, "too_large", `${label} is too large.`);
+  const info = parseJpeg(bytes);
+  if (!info) throw new ApiError(422, "invalid_image", `${label} must be a valid JPEG.`);
+  if (info.width > limits.maxWidth || info.height > limits.maxHeight) {
+    throw new ApiError(422, "invalid_image", `${label} dimensions are too large.`);
+  }
+  return info;
+}
+
+export async function uploadPreset(ctx: Ctx): Promise<Response> {
+  const user = await requireActive(ctx);
+  const now = Date.now();
+  const age = checkAccountAge(user.github_created, now);
+  if (age) throw new ApiError(403, age, "Your GitHub account must be at least 30 days old to share presets.");
+
+  const live = await ctx.env.DB.prepare("SELECT COUNT(*) AS n FROM presets WHERE author_id = ?")
+    .bind(user.id)
+    .first<{ n: number }>();
+  const today = await ctx.env.DB.prepare("SELECT COUNT(*) AS n FROM uploads WHERE user_id = ? AND created > ?")
+    .bind(user.id, now - 24 * 60 * 60 * 1000)
+    .first<{ n: number }>();
+  const quota = checkUploadQuota(live?.n ?? 0, today?.n ?? 0);
+  if (quota) {
+    throw new ApiError(
+      quota === "quota_live" ? 403 : 429,
+      quota,
+      quota === "quota_live" ? "You reached the limit of 10 shared presets." : "You reached the limit of 3 uploads per day.",
+    );
+  }
+
+  const declared = Number(ctx.req.headers.get("Content-Length") ?? "0");
+  if (declared > MAX_REQUEST_BYTES) throw new ApiError(413, "too_large", "Upload is too large.");
+
+  let form: FormData;
+  try {
+    form = await ctx.req.formData();
+  } catch {
+    throw invalid("Expected a multipart form.");
+  }
+  const fields = validateFields(form);
+  const presetText = form.get("preset");
+  if (typeof presetText !== "string") throw invalid("Missing preset.");
+  const parsed = parsePresetText(presetText);
+
+  const previewBlob = asBlob(form.get("preview"));
+  const wallpaperBlob = asBlob(form.get("wallpaper"));
+  if (!previewBlob || !wallpaperBlob) throw new ApiError(422, "invalid_image", "preview and wallpaper are required.");
+  if (previewBlob.size > MAX_PREVIEW_BYTES) throw new ApiError(413, "too_large", "Preview is too large.");
+  if (wallpaperBlob.size > MAX_WALLPAPER_BYTES) throw new ApiError(413, "too_large", "Wallpaper is too large.");
+  const preview = new Uint8Array(await previewBlob.arrayBuffer());
+  const wallpaper = new Uint8Array(await wallpaperBlob.arrayBuffer());
+  checkImage(preview, { maxBytes: MAX_PREVIEW_BYTES, maxWidth: 1920, maxHeight: 1200 }, "Preview");
+  const wallpaperInfo = checkImage(wallpaper, { maxBytes: MAX_WALLPAPER_BYTES, maxWidth: 3840, maxHeight: 3840 }, "Wallpaper");
+
+  const shaField = form.get("wallpaperSha256");
+  const wallpaperSha256 = typeof shaField === "string" ? shaField.trim().toLowerCase() : "";
+  if (!/^[0-9a-f]{64}$/.test(wallpaperSha256)) throw invalid("wallpaperSha256 must be a hex SHA-256.");
+
+  const candidates = await ctx.env.DB.prepare(
+    "SELECT author_id, wallpaper_sha256, palette_json FROM presets WHERE author_id = ? OR wallpaper_sha256 = ?",
+  )
+    .bind(user.id, wallpaperSha256)
+    .all<{ author_id: number; wallpaper_sha256: string; palette_json: string }>();
+  const existing: ExistingPreset[] = candidates.results.map((r) => ({
+    authorId: r.author_id,
+    wallpaperSha256: r.wallpaper_sha256,
+    palette: JSON.parse(r.palette_json),
+  }));
+  const duplicate = findDuplicate({ authorId: user.id, wallpaperSha256, palette: parsed.palette }, existing);
+  if (duplicate) {
+    throw new ApiError(
+      409,
+      duplicate,
+      duplicate === "duplicate_own" ? "You already shared a very similar preset." : "This preset is a copy of an existing one.",
+    );
+  }
+
+  const id = randomId(10);
+  const storage = storageFor(ctx.env, ctx.url);
+  const urls = storage.urls(id);
+  const stored = {
+    format: 1,
+    kind: "serpantinum-preset",
+    id,
+    name: fields.name,
+    description: fields.description,
+    tags: fields.tags,
+    author: { id: user.id, login: user.login },
+    created: now,
+    shellVersion: parsed.shellVersion,
+    palette: parsed.palette,
+    settings: parsed.settings,
+    widgets: parsed.widgets,
+    wallpaper: {
+      file: "wallpaper.jpg",
+      url: urls.wallpaperUrl,
+      sha256: wallpaperSha256,
+      width: wallpaperInfo.width,
+      height: wallpaperInfo.height,
+    },
+  };
+
+  try {
+    await storage.publish({
+      id,
+      name: fields.name,
+      presetJson: JSON.stringify(stored, null, 2),
+      preview,
+      wallpaper,
+      wallpaperSha256,
+    });
+  } catch (error) {
+    if (error instanceof GitHubError) {
+      console.error(error.message);
+      throw new ApiError(502, "github_failed", "Could not store the preset. Try again later.");
+    }
+    throw error;
+  }
+
+  try {
+    await ctx.env.DB.batch([
+      ctx.env.DB.prepare(
+        "INSERT INTO presets(id, author_id, name, name_lower, description, tags, created, palette_json, accent_json, wallpaper_sha256, wallpaper_url, wallpaper_w, wallpaper_h, preview_url, preset_url, shell_version) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+      ).bind(
+        id,
+        user.id,
+        fields.name,
+        fields.name.toLowerCase(),
+        fields.description,
+        JSON.stringify(fields.tags),
+        now,
+        JSON.stringify(parsed.palette),
+        JSON.stringify(accentOf(parsed.palette)),
+        wallpaperSha256,
+        urls.wallpaperUrl,
+        wallpaperInfo.width,
+        wallpaperInfo.height,
+        urls.previewUrl,
+        urls.presetUrl,
+        parsed.shellVersion,
+      ),
+      ctx.env.DB.prepare("INSERT INTO uploads(user_id, created) VALUES (?, ?)").bind(user.id, now),
+      bumpListVersionStatement(ctx.env),
+    ]);
+  } catch (error) {
+    await storage.remove(id).catch(() => {});
+    throw error;
+  }
+
+  notifyTelegram(ctx, id, fields.name, user.login);
+
+  const row = await ctx.env.DB.prepare("SELECT p.*, u.login, u.avatar FROM presets p JOIN users u ON u.id = p.author_id WHERE p.id = ?")
+    .bind(id)
+    .first<PresetRow>();
+  return json(await detailOf(ctx.env, row!, user), 201);
+}
+
+function notifyTelegram(ctx: Ctx, id: string, name: string, login: string): void {
+  const { TELEGRAM_TOKEN, TELEGRAM_CHAT_ID } = ctx.env;
+  if (!TELEGRAM_TOKEN || !TELEGRAM_CHAT_ID) return;
+  const site = allowedOrigins(ctx.env)[0] ?? "";
+  ctx.ec.waitUntil(
+    fetch(`https://api.telegram.org/bot${TELEGRAM_TOKEN}/sendMessage`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        chat_id: TELEGRAM_CHAT_ID,
+        text: `New preset "${name}" by ${login}\n${site}/presets/view?id=${id}`,
+        disable_web_page_preview: true,
+      }),
+    }).catch(() => {}),
+  );
+}
