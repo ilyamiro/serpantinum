@@ -129,7 +129,7 @@ BarFaceBase {
                 id: weatherLoader
                 width: root.isVertical ? root.s(root.isCompact ? 18 : 20) : root.s(root.isCompact ? 20 : 22)
                 height: width
-                accentColor: ThemeBackend.mauve
+                accentColor: root.styleColor("accent", ThemeBackend.mauve)
                 running: root.isWeatherLoading
                 visible: root.isWeatherLoading
             }

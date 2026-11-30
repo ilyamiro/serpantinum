@@ -286,8 +286,8 @@ BarPillFaceBase {
             iconFontSize: s(root.isCompact ? 14 : 15)
             buttonText: root.showName ? root.effectiveName : ""
             textFontSize: s(root.isCompact ? 11 : 12)
-            accentColor: root.festiveFill(isActive ? (root.isCompact ? Qt.lighter(ThemeBackend.blue, 1.08) : ThemeBackend.blue) : (root.isCompact ? Qt.lighter(ThemeBackend.surface0, 1.18) : ThemeBackend.surface0), isActive)
-            textColor: isActive ? ThemeBackend.base : (root.isCompact ? Qt.lighter(ThemeBackend.text, 1.05) : ThemeBackend.text)
+            accentColor: root.styleFace("accent", isActive, root.festiveFill(root.isCompact ? Qt.lighter(ThemeBackend.blue, 1.08) : ThemeBackend.blue, true), root.festiveFill(root.isCompact ? Qt.lighter(ThemeBackend.surface0, 1.18) : ThemeBackend.surface0, false))
+            textColor: root.styleColorFor("foreground", isActive ? "active" : "base", isActive ? ThemeBackend.base : (root.isCompact ? Qt.lighter(ThemeBackend.text, 1.05) : ThemeBackend.text))
 
             property real targetWidth: (root.showIcon || root.showName) ? implicitWidth : 0
             width: targetWidth
@@ -330,7 +330,7 @@ BarPillFaceBase {
             iconFontSize: s(root.isCompact ? 14 : 15)
             buttonText: (!root.showIcon && root.showName) ? (root.effectiveName.length > 3 ? root.effectiveName.substring(0, 3) : root.effectiveName) : ""
             textFontSize: s(root.isCompact ? 9 : 10)
-            accentColor: root.festiveFill(root.isActive ? (root.isCompact ? Qt.lighter(ThemeBackend.blue, 1.08) : ThemeBackend.blue) : (root.isCompact ? Qt.lighter(ThemeBackend.surface0, 1.18) : ThemeBackend.surface0), root.isActive)
+            accentColor: root.styleFace("accent", root.isActive, root.festiveFill(root.isCompact ? Qt.lighter(ThemeBackend.blue, 1.08) : ThemeBackend.blue, true), root.festiveFill(root.isCompact ? Qt.lighter(ThemeBackend.surface0, 1.18) : ThemeBackend.surface0, false))
             textColor: root.isActive ? ThemeBackend.base : (root.isCompact ? Qt.lighter(ThemeBackend.text, 1.05) : ThemeBackend.text)
             onClicked: root.togglePanel("network", "wifi")
 

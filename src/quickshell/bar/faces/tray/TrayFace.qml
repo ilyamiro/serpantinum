@@ -165,7 +165,7 @@ BarFaceBase {
                     layer.enabled: true
                     layer.smooth: true
                     layer.effect: ShaderEffect {
-                        property color accentColor: ThemeBackend.mauve
+                        property color accentColor: root.styleColor("accent", ThemeBackend.mauve)
                         fragmentShader: "file://" + Caching.serpantinumDir + "/assets/shaders/ui/icon_recolor.frag.qsb"
                     }
                 }

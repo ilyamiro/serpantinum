@@ -171,7 +171,7 @@ BarPillFaceBase {
                 iconFontSize: s(root.isCompact ? 14 : 15)
                 buttonText: (!root.isVertical && root.effectiveShowPercent) ? root.batPercent : ""
                 textFontSize: s(root.isCompact ? 11 : 12)
-                accentColor: Qt.lighter(ThemeBackend.surface0, root.isCompact && !root.lockLook ? 1.18 : 1.28)
+                accentColor: root.styleColor("background", Qt.lighter(ThemeBackend.surface0, root.isCompact && !root.lockLook ? 1.18 : 1.28))
                 textColor: root.lockLook ? root.lockBatColor : root.batDynamicColor
                 onClicked: root.togglePanel("system")
             }

@@ -1,5 +1,6 @@
 import QtQuick
 import "../"
+import "ModuleStyle.js" as ModuleStyle
 
 Item {
     id: root
@@ -24,6 +25,36 @@ Item {
         if (activeTarget && activeTarget !== root && typeof activeTarget.s === "function") return activeTarget.s(val);
         if (typeof Scaler !== "undefined" && typeof Scaler.s === "function") return Math.round(Scaler.s(val));
         return val;
+    }
+
+    readonly property int styleResolverVersion: 1
+    readonly property string styleModuleId: activeTarget && activeTarget.moduleId !== undefined
+        ? String(activeTarget.moduleId) : ""
+
+    function moduleStyles() {
+        var dummy = configRevision;
+        if (typeof Config === "undefined" || !Config.rawSettings || !Config.rawSettings.bar)
+            return ({});
+        return ModuleStyle.sanitize(Config.rawSettings.bar.moduleStyles);
+    }
+
+    function styleColor(role, fallback) {
+        return styleColorFor(role, "base", fallback);
+    }
+
+    function styleColorFor(role, state, fallback) {
+        return ModuleStyle.resolve(moduleStyles(), styleModuleId, role, state, fallback);
+    }
+
+    function styleValue(role, fallback) {
+        if (role === "radius") return ModuleStyle.resolveRadius(moduleStyles(), styleModuleId, fallback);
+        var value = styleColor(role, "");
+        return value === "" ? fallback : value;
+    }
+
+    function styleFace(activeRole, active, activeFallback, baseFallback) {
+        if (active) return styleColorFor(activeRole, "active", activeFallback);
+        return styleColor("background", baseFallback);
     }
 
     function readSetting(key, nestedKey, fallback) {

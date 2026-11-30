@@ -17,7 +17,7 @@ Item {
     readonly property string shortDateStr: (typeof DateTime !== "undefined" && DateTime.shortDate) ? DateTime.shortDate : "18 Sep"
     readonly property string dayStr: (typeof DateTime !== "undefined" && DateTime.dayShort) ? DateTime.dayShort : "18"
 
-    readonly property color pillColor: isCompact ? Qt.lighter(ThemeBackend.blue, 1.1) : ThemeBackend.blue
+    readonly property color pillColor: root.styleColor("accent", isCompact ? Qt.lighter(ThemeBackend.blue, 1.1) : ThemeBackend.blue)
     readonly property color inkColor: pill.displayTextColor
 
     function s(val) {

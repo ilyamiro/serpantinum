@@ -111,7 +111,7 @@ BarFaceBase {
             buttonIcon: menuBtn.glyph
             iconOffsetY: menuBtn.glyphYOffset
             iconFontSize: root.s(root.isCompact ? 14 : 15)
-            accentColor: menuBtn.active ? menuBtn.activeColor : (root.isCompact ? Qt.lighter(ThemeBackend.surface0, 1.18) : ThemeBackend.surface0)
+            accentColor: root.styleFace("accent", menuBtn.active, menuBtn.activeColor, root.isCompact ? Qt.lighter(ThemeBackend.surface0, 1.18) : ThemeBackend.surface0)
             bgOpacity: menuBtn.active ? 1.0 : root.barOpacity
             textColor: menuBtn.active ? ThemeBackend.crust : (isHoveredOrHighlighted ? ThemeBackend.text : (root.isCompact ? ThemeBackend.subtext0 : ThemeBackend.overlay2))
             onClicked: menuBtn.clicked()

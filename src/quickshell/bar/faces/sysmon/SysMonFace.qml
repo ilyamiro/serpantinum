@@ -88,7 +88,7 @@ BarFaceBase {
         property real value: 0
         property string textVal: ""
         property string icon: ""
-        property color accentColor: root.basePrimary
+        property color accentColor: root.styleColor("accent", root.basePrimary)
         property bool showText: textVal !== ""
         property bool useSineWave: root.useSineWave
         property int sparkleIndex: 0

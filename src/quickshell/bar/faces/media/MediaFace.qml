@@ -32,7 +32,7 @@ BarFaceBase {
     readonly property real christmasUnit: s(isCompact ? 0.7 : 0.8)
     readonly property real hatRoom: (isChristmas && isVertical && hatOnThumb) ? s(isCompact ? 8 : 9) : 0
     readonly property color buttonFill: {
-        let base = isCompact ? Qt.lighter(ThemeBackend.surface0, 1.18) : ThemeBackend.surface0;
+        let base = root.styleColor("background", isCompact ? Qt.lighter(ThemeBackend.surface0, 1.18) : ThemeBackend.surface0);
         return isChristmas ? Qt.tint(base, Qt.rgba(Festive.green.r, Festive.green.g, Festive.green.b, 0.2)) : base;
     }
     readonly property bool christmasRunning: isChristmas && isFaceVisible && root.visible && moduleActive && (!barWindow || (barWindow.visible !== false && barWindow.isStartupReady !== false))
