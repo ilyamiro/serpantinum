@@ -368,7 +368,8 @@
             "title": "¿Instalar este preajuste?",
             "note": "Solo se aplican los ajustes de apariencia: barra, dock, notificaciones, tema, lanzador, widgets y fondo de pantalla. El resto de tus ajustes no cambia",
             "button": "Instalar",
-            "apply": "Instalar y aplicar"
+            "apply": "Instalar y aplicar",
+            "applying": "Aplicando preajuste"
           },
           "from_file": "Desde un archivo",
           "file_invalid": "Este archivo no es un preajuste válido",

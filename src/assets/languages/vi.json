@@ -368,7 +368,8 @@
             "title": "Cài đặt cài đặt sẵn này?",
             "note": "Chỉ áp dụng các thiết lập giao diện: thanh, dock, thông báo, chủ đề, trình khởi chạy, widget và hình nền. Các thiết lập khác của bạn được giữ nguyên",
             "button": "Cài đặt",
-            "apply": "Cài đặt và áp dụng"
+            "apply": "Cài đặt và áp dụng",
+            "applying": "Đang áp dụng cài đặt sẵn"
           },
           "from_file": "Từ một tệp",
           "file_invalid": "Tệp này không phải là cấu hình sẵn hợp lệ",

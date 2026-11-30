@@ -368,7 +368,8 @@
             "title": "Installer ce préréglage ?",
             "note": "Seuls les réglages d'apparence sont appliqués : barre, dock, notifications, thème, lanceur, widgets et fond d'écran. Vos autres réglages restent inchangés",
             "button": "Installer",
-            "apply": "Installer et appliquer"
+            "apply": "Installer et appliquer",
+            "applying": "Application du préréglage"
           },
           "from_file": "Depuis un fichier",
           "file_invalid": "Ce fichier n'est pas un préréglage valide",

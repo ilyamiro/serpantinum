@@ -368,7 +368,8 @@
             "title": "Deze preset installeren?",
             "note": "Alleen uiterlijkinstellingen worden toegepast: balk, dock, meldingen, thema, launcher, widgets en achtergrond. Je overige instellingen blijven ongewijzigd",
             "button": "Installeren",
-            "apply": "Installeren en toepassen"
+            "apply": "Installeren en toepassen",
+            "applying": "Voorinstelling toepassen"
           },
           "from_file": "Uit een bestand",
           "file_invalid": "Dit bestand is geen geldige preset",

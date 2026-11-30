@@ -368,7 +368,8 @@
             "title": "Bu hazır ayar yüklensin mi?",
             "note": "Yalnızca görünüm ayarları uygulanır: çubuk, dock, bildirimler, tema, başlatıcı, widget'lar ve duvar kâğıdı. Diğer ayarlarınız olduğu gibi kalır",
             "button": "Yükle",
-            "apply": "Yükle ve uygula"
+            "apply": "Yükle ve uygula",
+            "applying": "Ön ayar uygulanıyor"
           },
           "from_file": "Bir dosyadan",
           "file_invalid": "Bu dosya geçerli bir ön ayar değil",

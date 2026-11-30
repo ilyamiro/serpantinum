@@ -368,7 +368,8 @@
             "title": "Instalar esta predefinição?",
             "note": "Apenas as definições de aparência são aplicadas: barra, dock, notificações, tema, lançador, widgets e papel de parede. As suas outras definições mantêm-se",
             "button": "Instalar",
-            "apply": "Instalar e aplicar"
+            "apply": "Instalar e aplicar",
+            "applying": "Aplicando predefinição"
           },
           "from_file": "De um arquivo",
           "file_invalid": "Este arquivo não é uma predefinição válida",

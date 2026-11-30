@@ -368,7 +368,8 @@
             "title": "Installare questo preset?",
             "note": "Vengono applicate solo le impostazioni di aspetto: barra, dock, notifiche, tema, launcher, widget e sfondo. Le altre impostazioni restano invariate",
             "button": "Installa",
-            "apply": "Installa e applica"
+            "apply": "Installa e applica",
+            "applying": "Applicazione del preset"
           },
           "from_file": "Da un file",
           "file_invalid": "Questo file non è un preset valido",

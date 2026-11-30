@@ -368,7 +368,8 @@
             "title": "Dieses Preset installieren?",
             "note": "Es werden nur Darstellungseinstellungen übernommen: Leiste, Dock, Benachrichtigungen, Design, Launcher, Widgets und Hintergrundbild. Deine übrigen Einstellungen bleiben unverändert",
             "button": "Installieren",
-            "apply": "Installieren und anwenden"
+            "apply": "Installieren und anwenden",
+            "applying": "Voreinstellung wird angewendet"
           },
           "from_file": "Aus einer Datei",
           "file_invalid": "Diese Datei ist kein gültiges Preset",

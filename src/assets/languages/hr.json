@@ -368,7 +368,8 @@
             "title": "Instalirati ovaj predložak?",
             "note": "Primjenjuju se samo postavke izgleda: traka, dok, obavijesti, tema, pokretač, widgeti i pozadina. Ostale postavke ostaju nepromijenjene",
             "button": "Instaliraj",
-            "apply": "Instaliraj i primijeni"
+            "apply": "Instaliraj i primijeni",
+            "applying": "Primjena predloška"
           },
           "from_file": "Iz datoteke",
           "file_invalid": "Ova datoteka nije valjana unaprijed postavka",

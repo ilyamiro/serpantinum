@@ -368,7 +368,8 @@
             "title": "Pasang preset ini?",
             "note": "Hanya pengaturan tampilan yang diterapkan: bilah, dock, notifikasi, tema, peluncur, widget, dan wallpaper. Pengaturan Anda yang lain tetap sama",
             "button": "Pasang",
-            "apply": "Pasang dan terapkan"
+            "apply": "Pasang dan terapkan",
+            "applying": "Menerapkan preset"
           },
           "from_file": "Dari file",
           "file_invalid": "File ini bukan preset yang valid",

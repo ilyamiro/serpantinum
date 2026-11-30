@@ -21,20 +21,22 @@ ShellOverlayWindow {
     readonly property var fileLayers: popup.fileInfo ? popup.fileInfo.snapshot.layers : []
     readonly property bool busy: CommunityPresets.installingId !== ""
     readonly property bool installed: CommunityPresets.isInstalled(CommunityPresets.popupId)
-    readonly property bool canAct: popup.viewState === "ready" && !popup.busy
+    readonly property bool canAct: popup.viewState === "ready" && !popup.busy && !popup.applying
     readonly property string errorText: CommunityPresets.errorFor(popup.viewState === "loading" || popup.viewState === "ready" ? CommunityPresets.lastError : popup.viewState)
 
     property real reveal: 0.0
+    property bool applyAfterInstall: false
+    property bool applying: false
+    readonly property bool working: popup.busy || popup.applying
 
     function cancel() {
-        if (popup.busy) return;
+        if (popup.working) return;
         CommunityPresets.closePopup();
     }
 
     function applyInstalled() {
-        let doc = CommunityPresets.installed.find(p => p.id === CommunityPresets.popupId);
-        if (doc) CommunityPresets.apply(doc);
-        CommunityPresets.closePopup();
+        popup.applying = true;
+        applyTimer.restart();
     }
 
     function installDetail(applyAfter) {
@@ -43,6 +45,7 @@ ShellOverlayWindow {
             popup.applyInstalled();
             return;
         }
+        popup.applyAfterInstall = applyAfter;
         if (popup.fileMode) CommunityPresets.installLocal(applyAfter);
         else CommunityPresets.install(popup.detail, applyAfter);
     }
@@ -53,8 +56,37 @@ ShellOverlayWindow {
     Connections {
         target: CommunityPresets
         function onInstallFinished(id, ok) {
-            if (ok && id === CommunityPresets.popupId) CommunityPresets.closePopup();
+            if (id !== CommunityPresets.popupId) return;
+            if (!ok) {
+                popup.applyAfterInstall = false;
+                return;
+            }
+            if (!popup.applyAfterInstall) {
+                CommunityPresets.closePopup();
+                return;
+            }
+            popup.applying = true;
+            if (CommunityPresets.pendingApplyId === "") holdTimer.restart();
         }
+        function onPendingApplyIdChanged() {
+            if (popup.applying && CommunityPresets.pendingApplyId === "") holdTimer.restart();
+        }
+    }
+
+    Timer {
+        id: applyTimer
+        interval: 250
+        onTriggered: {
+            let doc = CommunityPresets.installed.find(p => p.id === CommunityPresets.popupId);
+            if (doc) CommunityPresets.apply(doc);
+            holdTimer.restart();
+        }
+    }
+
+    Timer {
+        id: holdTimer
+        interval: 1200
+        onTriggered: CommunityPresets.closePopup()
     }
 
     Component.onCompleted: {
@@ -67,14 +99,14 @@ ShellOverlayWindow {
         target: popup
         property: "reveal"
         to: 1.0
-        duration: 280
+        duration: 320
         easing.type: Easing.OutCubic
     }
 
     Rectangle {
         anchors.fill: parent
         color: "black"
-        opacity: 0.45 * popup.reveal
+        opacity: 0.55 * popup.reveal
     }
 
     MouseArea {
@@ -86,12 +118,12 @@ ShellOverlayWindow {
     Rectangle {
         id: card
         anchors.centerIn: parent
-        width: Math.min(popup.s(760), popup.width - popup.s(48))
-        height: cardLayout.implicitHeight + popup.s(24) * 2
+        width: Math.min(popup.s(860), popup.width - popup.s(48))
+        height: hero.height + cardLayout.implicitHeight + popup.s(22) + popup.s(24)
         color: ThemeBackend.base
         radius: ThemeBackend.clampedBorderRadius
         opacity: popup.reveal
-        scale: 0.95 + 0.05 * popup.reveal
+        scale: 0.94 + 0.06 * popup.reveal
 
         layer.enabled: true
         layer.effect: MultiEffect {
@@ -105,182 +137,354 @@ ShellOverlayWindow {
             anchors.fill: parent
         }
 
-        ColumnLayout {
-            id: cardLayout
-            anchors.fill: parent
-            anchors.margins: popup.s(24)
-            spacing: popup.s(14)
-
-            Text {
-                Layout.fillWidth: true
-                text: I18n.t("guide.general.presets.community.install.title", "Install this preset?")
-                color: ThemeBackend.text
-                font.family: ThemeBackend.fontFamily
-                font.pixelSize: popup.s(18)
-                font.bold: true
-            }
+        Item {
+            id: hero
+            anchors.top: parent.top
+            anchors.left: parent.left
+            anchors.right: parent.right
+            height: heroColumn.implicitHeight + popup.s(24) * 2
 
             Rectangle {
-                Layout.fillWidth: true
-                Layout.preferredHeight: popup.fileInfo ? Math.round(width * popup.fileInfo.snapshot.height / popup.fileInfo.snapshot.width) : Math.round(width * 10 / 16)
-                radius: ThemeBackend.borderRadius
-                color: ThemeBackend.mantle
-                clip: true
+                id: heroMask
+                anchors.fill: parent
+                topLeftRadius: card.radius
+                topRightRadius: card.radius
+                visible: false
+                layer.enabled: true
+            }
 
-                Image {
-                    anchors.fill: parent
-                    visible: !popup.fileMode
-                    source: (!popup.fileMode && popup.detail) ? CommunityPresets.safeImage(popup.detail.previewUrl) : ""
-                    fillMode: Image.PreserveAspectCrop
-                    asynchronous: true
-                    cache: false
+            Item {
+                anchors.fill: parent
+                layer.enabled: true
+                layer.effect: MultiEffect {
+                    maskEnabled: true
+                    maskSource: heroMask
+                    maskThresholdMin: 0.5
+                    maskSpreadAtMin: 1.0
                 }
 
-                Image {
+                Rectangle {
                     anchors.fill: parent
-                    visible: popup.fileMode
-                    source: (popup.fileMode && popup.fileInfo && popup.fileInfo.wallpaper !== "") ? ("file://" + popup.fileInfo.dir + "/" + popup.fileInfo.wallpaper) : ""
-                    sourceSize.width: 1200
-                    sourceSize.height: 1200
-                    fillMode: Image.PreserveAspectCrop
-                    asynchronous: true
-                    cache: false
+                    color: Qt.alpha(ThemeBackend.mauve, 0.16)
                 }
 
-                Item {
-                    visible: popup.fileMode && popup.fileInfo !== null
-                    width: popup.fileInfo ? popup.fileInfo.snapshot.width : 1
-                    height: popup.fileInfo ? popup.fileInfo.snapshot.height : 1
-                    transformOrigin: Item.TopLeft
-                    scale: parent.width / width
+                Snake {
+                    anchors.fill: parent
+                    running: true
+                    unit: popup.s(55) / 100
+                    speed: popup.working ? 0.6 : 0.25
+                    segments: 32
+                    color: ThemeBackend.mauve
+                    opacity: 0.22 * popup.reveal
+                }
 
-                    Repeater {
-                        model: popup.fileLayers
-                        delegate: Image {
-                            required property var modelData
-                            x: modelData.x
-                            y: modelData.y
-                            width: modelData.w
-                            height: modelData.h
-                            source: "file://" + popup.fileInfo.dir + "/" + modelData.file
-                            fillMode: Image.Stretch
-                            asynchronous: true
-                            cache: false
-                            smooth: true
-                            mipmap: true
+                Loader {
+                    anchors.fill: parent
+                    opacity: popup.reveal
+                    Component.onCompleted: setSource(Qt.resolvedUrl("../../notifications/styles/MaterialDecor.qml"), { card: decorCard })
+                }
+            }
+
+            HoverHandler {
+                id: heroHover
+            }
+
+            QtObject {
+                id: decorCard
+                property color accentColor: ThemeBackend.mauve
+                property real contentTopPad: 0
+                property bool showIcon: false
+                property bool decorActive: true
+                property bool isHovered: heroHover.hovered
+                function s(v) { return popup.s(v * 1.8); }
+            }
+
+            ColumnLayout {
+                id: heroColumn
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.top: parent.top
+                anchors.margins: popup.s(24)
+                spacing: 0
+
+                RowLayout {
+                    Layout.fillWidth: true
+                    layoutDirection: I18n.layoutDirection
+
+                    Item {
+                        Layout.preferredWidth: popup.s(46)
+                        Layout.preferredHeight: popup.s(46)
+                        scale: popup.reveal
+
+                        ShaderEffect {
+                            anchors.centerIn: parent
+                            width: parent.width / 0.72
+                            height: width
+                            property vector2d itemSize: Qt.vector2d(width, height)
+                            property color accentColor: ThemeBackend.mauve
+                            property vector4d cfg1: Qt.vector4d(10, 0.055, 1, 1)
+                            property vector4d cfg2: Qt.vector4d(10, 0.055, 1, 1)
+                            property vector4d params: Qt.vector4d(0, 0, 0, 0)
+                            fragmentShader: "file://" + Caching.serpantinumDir + "/assets/shaders/ui/loader_blob.frag.qsb"
                         }
+
+                        Text {
+                            anchors.centerIn: parent
+                            text: "󰏘"
+                            color: ThemeBackend.crust
+                            font.family: ThemeBackend.iconFont
+                            font.pixelSize: popup.s(20)
+                        }
+                    }
+
+                    Text {
+                        Layout.fillWidth: true
+                        Layout.leftMargin: popup.s(6)
+                        Layout.rightMargin: popup.s(6)
+                        text: I18n.t("guide.general.presets.community.install.title", "Install this preset?")
+                        color: ThemeBackend.text
+                        font.family: ThemeBackend.fontFamily
+                        font.pixelSize: popup.s(22)
+                        font.bold: true
+                        horizontalAlignment: I18n.textAlignment
+                        elide: Text.ElideRight
                     }
                 }
 
                 Text {
-                    anchors.centerIn: parent
-                    visible: popup.viewState === "loading"
-                    text: I18n.t("guide.general.presets.community.loading", "Loading")
-                    color: ThemeBackend.subtext0
-                    font.family: ThemeBackend.fontFamily
-                    font.pixelSize: popup.s(12)
-                }
-            }
-
-            ColumnLayout {
-                Layout.fillWidth: true
-                visible: popup.detail !== null
-                spacing: popup.s(2)
-
-                Text {
                     Layout.fillWidth: true
+                    Layout.topMargin: popup.s(16)
+                    visible: popup.detail !== null
                     text: popup.detail ? popup.detail.name : ""
                     color: ThemeBackend.text
                     font.family: ThemeBackend.fontFamily
-                    font.pixelSize: popup.s(16)
-                    font.bold: true
+                    font.pixelSize: popup.s(34)
+                    font.weight: Font.DemiBold
+                    horizontalAlignment: I18n.textAlignment
                     elide: Text.ElideRight
+                    opacity: popup.reveal
+                    transform: Translate {
+                        y: popup.s(10) * (1 - popup.reveal)
+                    }
                 }
 
                 Text {
                     Layout.fillWidth: true
+                    Layout.topMargin: popup.s(2)
+                    visible: popup.detail !== null
                     text: popup.fileMode ? I18n.t("guide.general.presets.community.from_file", "From a file") : (popup.detail ? (I18n.t("guide.general.presets.community.by", { author: popup.detail.author ? popup.detail.author.login : "" }) + "  ·  " + I18n.t("guide.general.presets.community.downloads", { count: popup.detail.downloads || 0 })) : "")
                     color: ThemeBackend.subtext0
                     font.family: ThemeBackend.fontFamily
-                    font.pixelSize: popup.s(12)
+                    font.pixelSize: popup.s(13)
+                    horizontalAlignment: I18n.textAlignment
                     elide: Text.ElideRight
+                    opacity: 0.8 * popup.reveal
+                }
+            }
+        }
+
+        ColumnLayout {
+            id: cardLayout
+            anchors.top: hero.bottom
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.margins: popup.s(24)
+            anchors.topMargin: popup.s(22)
+            spacing: popup.s(16)
+
+            Item {
+                Layout.alignment: Qt.AlignHCenter
+                Layout.preferredWidth: Math.min(parent.width, popup.s(620))
+                Layout.preferredHeight: popup.fileInfo ? Math.round(width * popup.fileInfo.snapshot.height / popup.fileInfo.snapshot.width) : Math.round(width * 10 / 16)
+                scale: 0.96 + 0.04 * popup.reveal
+
+                layer.enabled: true
+                layer.effect: MultiEffect {
+                    shadowEnabled: true
+                    shadowColor: Qt.rgba(0, 0, 0, 0.35)
+                    shadowVerticalOffset: popup.s(3)
+                    shadowBlur: 0.4
+                }
+
+                Rectangle {
+                    id: previewMask
+                    anchors.fill: parent
+                    radius: ThemeBackend.borderRadius
+                    visible: false
+                    layer.enabled: true
+                }
+
+                Rectangle {
+                    anchors.fill: parent
+                    color: ThemeBackend.mantle
+                    layer.enabled: true
+                    layer.effect: MultiEffect {
+                        maskEnabled: true
+                        maskSource: previewMask
+                        maskThresholdMin: 0.5
+                        maskSpreadAtMin: 1.0
+                    }
+
+                    Image {
+                        anchors.fill: parent
+                        visible: !popup.fileMode
+                        source: (!popup.fileMode && popup.detail) ? CommunityPresets.safeImage(popup.detail.previewUrl) : ""
+                        fillMode: Image.PreserveAspectCrop
+                        asynchronous: true
+                        cache: false
+                    }
+
+                    Image {
+                        anchors.fill: parent
+                        visible: popup.fileMode
+                        source: (popup.fileMode && popup.fileInfo && popup.fileInfo.wallpaper !== "") ? ("file://" + popup.fileInfo.dir + "/" + popup.fileInfo.wallpaper) : ""
+                        sourceSize.width: 1200
+                        sourceSize.height: 1200
+                        fillMode: Image.PreserveAspectCrop
+                        asynchronous: true
+                        cache: false
+                    }
+
+                    Item {
+                        visible: popup.fileMode && popup.fileInfo !== null
+                        width: popup.fileInfo ? popup.fileInfo.snapshot.width : 1
+                        height: popup.fileInfo ? popup.fileInfo.snapshot.height : 1
+                        transformOrigin: Item.TopLeft
+                        scale: parent.width / width
+
+                        Repeater {
+                            model: popup.fileLayers
+                            delegate: Image {
+                                required property var modelData
+                                x: modelData.x
+                                y: modelData.y
+                                width: modelData.w
+                                height: modelData.h
+                                source: "file://" + popup.fileInfo.dir + "/" + modelData.file
+                                fillMode: Image.Stretch
+                                asynchronous: true
+                                cache: false
+                                smooth: true
+                                mipmap: true
+                            }
+                        }
+                    }
+
+                    LoaderIcon {
+                        anchors.centerIn: parent
+                        width: popup.s(40)
+                        height: popup.s(40)
+                        accentColor: ThemeBackend.mauve
+                        running: popup.viewState === "loading"
+                        morphSpeed: 1.2
+                    }
                 }
             }
 
-            Text {
+            Item {
                 Layout.fillWidth: true
-                text: I18n.t("guide.general.presets.community.install.note", "Only appearance settings are applied: bar, dock, notifications, theme, launcher, widgets and wallpaper. Your other settings stay as they are")
-                color: ThemeBackend.subtext0
-                font.family: ThemeBackend.fontFamily
-                font.pixelSize: popup.s(12)
-                wrapMode: Text.WordWrap
-            }
+                Layout.preferredHeight: bodyColumn.implicitHeight
 
-            Text {
-                Layout.fillWidth: true
-                visible: popup.errorText !== ""
-                text: popup.errorText
-                color: ThemeBackend.red
-                font.family: ThemeBackend.fontFamily
-                font.pixelSize: popup.s(12)
-                wrapMode: Text.WordWrap
-            }
+                ColumnLayout {
+                    id: bodyColumn
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    spacing: popup.s(16)
+                    opacity: popup.working ? 0.0 : 1.0
+                    enabled: !popup.working
+                    Behavior on opacity { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
 
-            RowLayout {
-                Layout.fillWidth: true
-                spacing: popup.s(8)
+                    Text {
+                        Layout.fillWidth: true
+                        text: I18n.t("guide.general.presets.community.install.note", "Only appearance settings are applied: bar, dock, notifications, theme, launcher, widgets and wallpaper. Your other settings stay as they are")
+                        color: ThemeBackend.subtext0
+                        font.family: ThemeBackend.fontFamily
+                        font.pixelSize: popup.s(12)
+                        horizontalAlignment: I18n.textAlignment
+                        wrapMode: Text.WordWrap
+                    }
 
-                Text {
-                    Layout.fillWidth: true
-                    text: popup.busy ? I18n.t("guide.general.presets.community.installing", "Installing") : ""
-                    color: ThemeBackend.subtext0
-                    font.family: ThemeBackend.fontFamily
-                    font.pixelSize: popup.s(12)
-                    elide: Text.ElideRight
+                    Text {
+                        Layout.fillWidth: true
+                        visible: popup.errorText !== ""
+                        text: popup.errorText
+                        color: ThemeBackend.red
+                        font.family: ThemeBackend.fontFamily
+                        font.pixelSize: popup.s(12)
+                        horizontalAlignment: I18n.textAlignment
+                        wrapMode: Text.WordWrap
+                    }
+
+                    RowLayout {
+                        Layout.alignment: I18n.rtl ? Qt.AlignLeft : Qt.AlignRight
+                        spacing: popup.s(8)
+
+                        ClickButton {
+                            implicitHeight: popup.s(34)
+                            buttonText: I18n.t("guide.general.presets.confirm.cancel", "Cancel")
+                            accentColor: ThemeBackend.surface0
+                            textColor: ThemeBackend.text
+                            cornerRadius: ThemeBackend.clampedBorderRadius
+                            horizontalPadding: popup.s(16)
+                            textFontSize: popup.s(12)
+                            onTriggered: popup.cancel()
+                        }
+
+                        ClickButton {
+                            visible: !popup.installed
+                            implicitHeight: popup.s(34)
+                            enabled: popup.canAct
+                            opacity: enabled ? 1.0 : 0.5
+                            buttonText: I18n.t("guide.general.presets.community.install.button", "Install")
+                            buttonIcon: "󰇚"
+                            accentColor: ThemeBackend.surface1
+                            textColor: ThemeBackend.text
+                            cornerRadius: ThemeBackend.clampedBorderRadius
+                            horizontalPadding: popup.s(16)
+                            iconFontSize: popup.s(15)
+                            textFontSize: popup.s(12)
+                            onTriggered: popup.installDetail(false)
+                        }
+
+                        ClickButton {
+                            implicitHeight: popup.s(34)
+                            enabled: popup.canAct
+                            opacity: enabled ? 1.0 : 0.5
+                            buttonText: popup.installed ? I18n.t("guide.general.presets.confirm.apply", "Apply") : I18n.t("guide.general.presets.community.install.apply", "Install and apply")
+                            buttonIcon: "󰄬"
+                            accentColor: ThemeBackend.mauve
+                            textColor: ThemeBackend.crust
+                            cornerRadius: ThemeBackend.clampedBorderRadius
+                            horizontalPadding: popup.s(16)
+                            iconFontSize: popup.s(15)
+                            textFontSize: popup.s(12)
+                            onTriggered: popup.installDetail(true)
+                        }
+                    }
                 }
 
-                ClickButton {
-                    implicitHeight: popup.s(34)
-                    enabled: !popup.busy
-                    opacity: enabled ? 1.0 : 0.5
-                    buttonText: I18n.t("guide.general.presets.confirm.cancel", "Cancel")
-                    accentColor: ThemeBackend.surface0
-                    textColor: ThemeBackend.text
-                    cornerRadius: ThemeBackend.borderRadius
-                    horizontalPadding: popup.s(14)
-                    textFontSize: popup.s(12)
-                    onTriggered: popup.cancel()
-                }
+                RowLayout {
+                    anchors.centerIn: parent
+                    spacing: popup.s(12)
+                    opacity: popup.working ? 1.0 : 0.0
+                    visible: opacity > 0.01
+                    Behavior on opacity { NumberAnimation { duration: 260; easing.type: Easing.OutCubic } }
 
-                ClickButton {
-                    visible: !popup.installed
-                    implicitHeight: popup.s(34)
-                    enabled: popup.canAct
-                    opacity: enabled ? 1.0 : 0.5
-                    buttonText: I18n.t("guide.general.presets.community.install.button", "Install")
-                    buttonIcon: "󰇚"
-                    accentColor: ThemeBackend.surface1
-                    textColor: ThemeBackend.text
-                    cornerRadius: ThemeBackend.borderRadius
-                    horizontalPadding: popup.s(14)
-                    iconFontSize: popup.s(15)
-                    textFontSize: popup.s(12)
-                    onTriggered: popup.installDetail(false)
-                }
+                    LoaderIcon {
+                        Layout.preferredWidth: popup.s(36)
+                        Layout.preferredHeight: popup.s(36)
+                        accentColor: ThemeBackend.mauve
+                        running: popup.working
+                        morphSpeed: 1.2
+                    }
 
-                ClickButton {
-                    implicitHeight: popup.s(34)
-                    enabled: popup.canAct
-                    opacity: enabled ? 1.0 : 0.5
-                    buttonText: popup.installed ? I18n.t("guide.general.presets.confirm.apply", "Apply") : I18n.t("guide.general.presets.community.install.apply", "Install and apply")
-                    buttonIcon: "󰄬"
-                    accentColor: ThemeBackend.mauve
-                    textColor: ThemeBackend.crust
-                    cornerRadius: ThemeBackend.borderRadius
-                    horizontalPadding: popup.s(14)
-                    iconFontSize: popup.s(15)
-                    textFontSize: popup.s(12)
-                    onTriggered: popup.installDetail(true)
+                    Text {
+                        text: popup.applying ? I18n.t("guide.general.presets.community.install.applying", "Applying preset") : I18n.t("guide.general.presets.community.installing", "Installing")
+                        color: ThemeBackend.text
+                        font.family: ThemeBackend.fontFamily
+                        font.pixelSize: popup.s(14)
+                        font.bold: true
+                    }
                 }
             }
         }

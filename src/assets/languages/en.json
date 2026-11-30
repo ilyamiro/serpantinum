@@ -382,7 +382,8 @@
             "title": "Install this preset?",
             "note": "Only appearance settings are applied: bar, dock, notifications, theme, launcher, widgets and wallpaper. Your other settings stay as they are",
             "button": "Install",
-            "apply": "Install and apply"
+            "apply": "Install and apply",
+            "applying": "Applying preset"
           },
           "from_file": "From a file",
           "file_invalid": "This file is not a valid preset",
