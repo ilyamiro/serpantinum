@@ -207,6 +207,16 @@ function fit(widgets, source, target, insets) {
             let h = Math.max(10, Math.round(b.h * k));
             let x = Math.round(b.x * k + offsets[c].x);
             let y = Math.round(b.y * k + offsets[c].y);
+            let flushL = b.x <= 0.5;
+            let flushR = b.x + b.w >= source.width - 0.5;
+            let flushT = b.y <= 0.5;
+            let flushB = b.y + b.h >= source.height - 0.5;
+            if (flushL && flushR) w = target.width;
+            if (flushT && flushB) h = target.height;
+            if (flushL) x = 0;
+            else if (flushR) x = target.width - w;
+            if (flushT) y = 0;
+            else if (flushB) y = target.height - h;
             let stretchW = !!(e.stretchWidth || e.wStretchWidth);
             let stretchH = !!(e.stretchHeight || e.wStretchHeight);
             if (stretchW) {
