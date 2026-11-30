@@ -1,2 +1,3 @@
 ScreenshotOverlay 1.0 ScreenshotOverlay.qml
 ColorPickerOverlay 1.0 ColorPickerOverlay.qml
+internal RegionKeyboard RegionKeyboard.qml
