@@ -6,22 +6,8 @@ import { ApiError, GitHubError } from "./errors";
 import type { Ctx } from "./http";
 import { json, noContent } from "./http";
 import { storageFor } from "./storage";
+import { isValidTag, TAG_LIMIT } from "./tags";
 import { ipPrefix, sha256Hex, utcDay } from "./util";
-
-export const TAGS = [
-  "dark",
-  "light",
-  "minimal",
-  "colorful",
-  "pastel",
-  "nature",
-  "anime",
-  "retro",
-  "cyberpunk",
-  "seasonal",
-  "monochrome",
-  "glass",
-];
 
 export const PAGE_SIZE = 24;
 export const PER_AUTHOR = 2;
@@ -142,11 +128,11 @@ export interface ListQuery {
 export function parseListQuery(params: URLSearchParams): ListQuery {
   const sortParam = params.get("sort") ?? "trending";
   const sort: SortKey = sortParam === "popular" || sortParam === "new" ? sortParam : "trending";
-  const tagParam = params.get("tag") ?? "";
+  const tagParam = (params.get("tag") ?? "").trim().toLowerCase();
   return {
     sort,
     q: (params.get("q") ?? "").trim().toLowerCase().slice(0, 60),
-    tag: TAGS.includes(tagParam) ? tagParam : "",
+    tag: isValidTag(tagParam) ? tagParam : "",
     author: (params.get("author") ?? "").trim().slice(0, 39),
     cursor: (params.get("cursor") ?? "").slice(0, 300),
   };
@@ -162,8 +148,8 @@ async function queryChunk(env: Env, query: ListQuery, after: [number, number, st
     binds.push(like, like);
   }
   if (query.tag) {
-    where.push("p.tags LIKE ?");
-    binds.push(`%"${query.tag}"%`);
+    where.push(TAG_FILTER_SQL);
+    binds.push(query.tag);
   }
   if (query.author) {
     where.push("p.author_id = (SELECT id FROM users WHERE login = ? COLLATE NOCASE)");
@@ -225,6 +211,25 @@ export async function listPresets(ctx: Ctx): Promise<Response> {
   const hit = await cache.match(key);
   if (hit) return new Response(hit.body, { status: hit.status, headers: hit.headers });
   const body = JSON.stringify(await buildList(ctx.env, query));
+  const headers = { "Content-Type": "application/json; charset=utf-8", "Cache-Control": `public, max-age=${LIST_TTL}` };
+  ctx.ec.waitUntil(cache.put(key, new Response(body, { headers })));
+  return new Response(body, { headers });
+}
+
+export const TOP_TAGS_SQL =
+  "SELECT j.value AS tag, COUNT(*) AS count FROM presets p, json_each(p.tags) j WHERE p.hidden = 0 GROUP BY j.value ORDER BY count DESC, tag ASC LIMIT ?";
+export const TAG_FILTER_SQL = "EXISTS (SELECT 1 FROM json_each(p.tags) WHERE value = ?)";
+
+export async function listTags(ctx: Ctx): Promise<Response> {
+  const version = await listVersion(ctx.env);
+  const key = new Request(`https://list-cache.invalid/v1/tags?v=${version}`);
+  const cache = caches.default;
+  const hit = await cache.match(key);
+  if (hit) return new Response(hit.body, { status: hit.status, headers: hit.headers });
+  const result = await ctx.env.DB.prepare(TOP_TAGS_SQL)
+    .bind(TAG_LIMIT)
+    .all<{ tag: string; count: number }>();
+  const body = JSON.stringify({ tags: result.results });
   const headers = { "Content-Type": "application/json; charset=utf-8", "Cache-Control": `public, max-age=${LIST_TTL}` };
   ctx.ec.waitUntil(cache.put(key, new Response(body, { headers })));
   return new Response(body, { headers });

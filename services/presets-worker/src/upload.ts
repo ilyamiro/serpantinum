@@ -5,8 +5,9 @@ import { json } from "./http";
 import { parseJpeg } from "./jpeg";
 import { accentOf, findDuplicate, normalizePalette } from "./palette";
 import type { ExistingPreset, Palette } from "./palette";
-import { bumpListVersionStatement, detailOf, TAGS } from "./presets";
+import { bumpListVersionStatement, detailOf } from "./presets";
 import type { PresetRow } from "./presets";
+import { isValidTag, MAX_TAGS } from "./tags";
 import { checkAccountAge, checkUploadQuota } from "./quota";
 import { sanitize, sanitizeWidgets } from "./safety";
 import { storageFor } from "./storage";
@@ -48,12 +49,12 @@ export function validateFields(form: { get(key: string): unknown }): PresetField
     ...new Set(
       rawTags
         .split(",")
-        .map((t) => t.trim().toLowerCase())
+        .map((t) => t.trim())
         .filter(Boolean),
     ),
   ];
-  if (tags.length > 5) throw invalid("At most 5 tags.");
-  if (tags.some((t) => !TAGS.includes(t))) throw invalid("Unknown tag.");
+  if (tags.length > MAX_TAGS) throw invalid(`At most ${MAX_TAGS} tags.`);
+  if (!tags.every(isValidTag)) throw invalid("Tags must be 2-24 lowercase letters, digits or dashes.");
   return { name, description, tags };
 }
 

@@ -17,20 +17,23 @@ function code(fn: () => unknown): string {
 
 describe("validateFields", () => {
   it("accepts and normalizes", () => {
-    expect(validateFields(form({ name: "  My rice ", description: " hi ", tags: "dark, Minimal ,dark" }))).toEqual({
+    expect(validateFields(form({ name: "  My rice ", description: " hi ", tags: "dark, минимал ,dark" }))).toEqual({
       name: "My rice",
       description: "hi",
-      tags: ["dark", "minimal"],
+      tags: ["dark", "минимал"],
     });
   });
 
-  it("rejects bad names, long descriptions, too many or unknown tags", () => {
+  it("rejects bad names, long descriptions, too many or invalid tags", () => {
     expect(code(() => validateFields(form({ name: "   " })))).toBe("invalid_preset");
     expect(code(() => validateFields(form({ name: "x".repeat(41) })))).toBe("invalid_preset");
     expect(code(() => validateFields(form({ name: "a\nb" })))).toBe("invalid_preset");
     expect(code(() => validateFields(form({ name: "a", description: "x".repeat(281) })))).toBe("invalid_preset");
     expect(code(() => validateFields(form({ name: "a", tags: "dark,light,minimal,colorful,pastel,nature" })))).toBe("invalid_preset");
-    expect(code(() => validateFields(form({ name: "a", tags: "gothic" })))).toBe("invalid_preset");
+    for (const tags of ["Dark", "a", "x".repeat(25), "-dark", "dark-", "two words", "a_b", "x!", "dark,,,Light"]) {
+      expect(code(() => validateFields(form({ name: "a", tags })))).toBe("invalid_preset");
+    }
+    expect(code(() => validateFields(form({ name: "a", tags: "gothic,зима,lo-fi,y2k,cozy" })))).toBe("ok");
     expect(code(() => validateFields(form({ name: "a".repeat(40) })))).toBe("ok");
   });
 });

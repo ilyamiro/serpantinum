@@ -4,7 +4,8 @@ import { checkAccountAge, checkUploadQuota, MAX_LIVE, MAX_PER_DAY } from "../src
 import { signState, STATE_MAX_AGE_MS, verifyState } from "../src/state";
 import { computeTrending } from "../src/trending";
 import { expandIpv6, ipPrefix, randomId } from "../src/util";
-import { parseListQuery } from "../src/presets";
+import { DatabaseSync } from "node:sqlite";
+import { parseListQuery, TAG_FILTER_SQL, TOP_TAGS_SQL } from "../src/presets";
 
 describe("quota", () => {
   it("allows under the limits", () => {
@@ -127,9 +128,41 @@ describe("helpers", () => {
   });
 
   it("parses list queries defensively", () => {
-    const q = parseListQuery(new URLSearchParams("sort=bogus&q=%20Hello%20&tag=nope&author=x"));
-    expect(q).toEqual({ sort: "trending", q: "hello", tag: "", author: "x", cursor: "" });
+    const q = parseListQuery(new URLSearchParams("sort=bogus&q=%20Hello%20&tag=%20Nope%20&author=x"));
+    expect(q).toEqual({ sort: "trending", q: "hello", tag: "nope", author: "x", cursor: "" });
+    expect(parseListQuery(new URLSearchParams("tag=bad%22tag")).tag).toBe("");
+    expect(parseListQuery(new URLSearchParams("tag=%D0%B7%D0%B8%D0%BC%D0%B0")).tag).toBe("зима");
     expect(parseListQuery(new URLSearchParams("sort=new&tag=dark")).sort).toBe("new");
     expect(parseListQuery(new URLSearchParams("sort=new&tag=dark")).tag).toBe("dark");
+  });
+});
+
+describe("tag queries", () => {
+  const db = new DatabaseSync(":memory:");
+  db.exec("CREATE TABLE presets (id TEXT, tags TEXT, hidden INTEGER)");
+  const add = db.prepare("INSERT INTO presets VALUES (?, ?, ?)");
+  add.run("a", JSON.stringify(["dark", "зима"]), 0);
+  add.run("b", JSON.stringify(["dark", "dark-blue"]), 0);
+  add.run("c", JSON.stringify(["dark", "secret"]), 1);
+  add.run("d", JSON.stringify([]), 0);
+
+  it("counts tags of visible presets by count then name", () => {
+    expect(db.prepare(TOP_TAGS_SQL).all(30)).toEqual([
+      { tag: "dark", count: 2 },
+      { tag: "dark-blue", count: 1 },
+      { tag: "зима", count: 1 },
+    ]);
+    expect(db.prepare(TOP_TAGS_SQL).all(1)).toEqual([{ tag: "dark", count: 2 }]);
+  });
+
+  it("filters by exact tag", () => {
+    const ids = (tag: string) =>
+      db
+        .prepare(`SELECT p.id FROM presets p WHERE ${TAG_FILTER_SQL} ORDER BY p.id`)
+        .all(tag)
+        .map((r) => r.id);
+    expect(ids("dark")).toEqual(["a", "b", "c"]);
+    expect(ids("dar")).toEqual([]);
+    expect(ids("зима")).toEqual(["a"]);
   });
 });
