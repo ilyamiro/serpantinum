@@ -1,20 +1,40 @@
 import {useCallback, useEffect, useState} from 'react';
 import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 
-export const TAGS = [
-  'dark',
-  'light',
-  'minimal',
-  'colorful',
-  'pastel',
-  'nature',
-  'anime',
-  'retro',
-  'cyberpunk',
-  'seasonal',
-  'monochrome',
-  'glass',
-];
+export const MAX_TAGS = 5;
+
+export interface TagCount {
+  tag: string;
+  count: number;
+}
+
+export function normalizeTag(raw: string): string {
+  const tag = raw
+    .trim()
+    .toLowerCase()
+    .replace(/\s+/g, '-')
+    .replace(/[^\p{L}0-9-]/gu, '')
+    .replace(/-+/g, '-')
+    .replace(/^-|-$/g, '');
+  const length = [...tag].length;
+  return length >= 2 && length <= 24 ? tag : '';
+}
+
+export function useTopTags(base: string): TagCount[] {
+  const [tags, setTags] = useState<TagCount[]>([]);
+  useEffect(() => {
+    let cancelled = false;
+    apiFetch<{tags: TagCount[]}>(base, '/v1/tags', {auth: false})
+      .then((data) => {
+        if (!cancelled) setTags(data.tags);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [base]);
+  return tags;
+}
 
 export interface PresetAuthor {
   login: string;

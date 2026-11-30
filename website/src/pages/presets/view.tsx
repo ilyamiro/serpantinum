@@ -210,9 +210,9 @@ function View(): ReactNode {
             {preset.tags.length > 0 && (
               <div className={styles.tagRow}>
                 {preset.tags.map((tag) => (
-                  <span key={tag} className={styles.tag}>
+                  <Link key={tag} to={`/presets?tag=${encodeURIComponent(tag)}`} className={`${styles.tag} ${styles.tagLink}`}>
                     {tag}
-                  </span>
+                  </Link>
                 ))}
               </div>
             )}

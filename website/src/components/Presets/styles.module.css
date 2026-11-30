@@ -251,6 +251,94 @@
   cursor: not-allowed;
 }
 
+.chipCount {
+  margin-left: 0.35rem;
+  opacity: 0.6;
+  font-size: 0.72rem;
+}
+
+.tagInputWrap {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.tagInput {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.4rem 0.6rem;
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--ifm-font-color-base) 7%, var(--homepage-card-bg));
+}
+
+.tagInput:focus-within {
+  outline: 2px solid var(--ifm-color-primary);
+  outline-offset: 1px;
+}
+
+.tagToken {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 2px 0.3rem 2px 0.6rem;
+  border-radius: 999px;
+  background: rgba(var(--theme-primary-rgb), 0.2);
+  color: var(--ifm-color-primary);
+  font-size: 0.8rem;
+}
+
+.tagRemove {
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.tagRemove:hover {
+  background: rgba(var(--theme-primary-rgb), 0.25);
+}
+
+.tagField {
+  flex: 1;
+  min-width: 140px;
+  padding: 0.2rem 0;
+  border: none;
+  background: transparent;
+  color: var(--ifm-font-color-base);
+  font-family: inherit;
+  font-size: 0.92rem;
+  outline: none;
+}
+
+.tagCount {
+  margin-left: auto;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.tagSuggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.tagLink {
+  text-decoration: none;
+}
+
+.tagLink:hover {
+  background: rgba(var(--theme-primary-rgb), 0.2);
+  text-decoration: none;
+}
+
 .filterNote {
   display: flex;
   align-items: center;

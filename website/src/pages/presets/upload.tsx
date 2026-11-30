@@ -3,12 +3,13 @@ import Layout from '@theme/Layout';
 import BrowserOnly from '@docusaurus/BrowserOnly';
 import Link from '@docusaurus/Link';
 import {unzipSync} from 'fflate';
+import TagInput from '@site/src/components/Presets/TagInput';
 import AuthBar from '@site/src/components/Presets/AuthBar';
 import {
-  TAGS,
   apiFetch,
   errorText,
   usePresetsApi,
+  useTopTags,
   useSession,
   type PresetDetail,
 } from '@site/src/components/Presets/api';
@@ -185,6 +186,7 @@ function Upload(): ReactNode {
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
   const [tags, setTags] = useState<string[]>([]);
+  const knownTags = useTopTags(base);
   const [error, setError] = useState('');
   const [dragging, setDragging] = useState(false);
   const [composing, setComposing] = useState(false);
@@ -200,6 +202,10 @@ function Upload(): ReactNode {
   const readBundle = useCallback(async (file: File) => {
     setError('');
     setResult(null);
+    if (!/\.serp\.zip$/i.test(file.name)) {
+      setError('Only .serp.zip preset files are accepted. Export one with Share in Serpantinum.');
+      return;
+    }
     if (file.size > MAX_BUNDLE_BYTES) {
       setError('This file is too large. Preset bundles must be under 40 MB.');
       return;
@@ -308,12 +314,6 @@ function Upload(): ReactNode {
     setReplacement(file);
   };
 
-  const toggleTag = (tag: string) => {
-    setTags((current) =>
-      current.includes(tag) ? current.filter((entry) => entry !== tag) : current.length < 5 ? [...current, tag] : current,
-    );
-  };
-
   const quota = session.me?.quota;
   const quotaFull = !!quota && (quota.live >= quota.maxLive || quota.today >= quota.maxPerDay);
   const trimmedName = name.trim();
@@ -375,7 +375,7 @@ function Upload(): ReactNode {
         <div>
           <h1 className={styles.title}>Share a preset</h1>
           <p className={styles.subtitle}>
-            In Serpantinum open General, Presets, and use Share on one of your presets to export a preset .zip file.
+            In Serpantinum open General, Presets, and use Share on one of your presets to export a .serp.zip file.
           </p>
         </div>
         <AuthBar session={session} showUpload={false} />
@@ -416,7 +416,7 @@ function Upload(): ReactNode {
         }}
         onDragLeave={() => setDragging(false)}
         onDrop={onDrop}>
-        <strong>{bundle ? fileName : 'Drop a preset .zip here'}</strong>
+        <strong>{bundle ? fileName : 'Drop a .serp.zip preset here'}</strong>
         <span>{bundle ? 'Choose another file' : 'or click to choose one'}</span>
         <input
           type="file"
@@ -466,20 +466,9 @@ function Upload(): ReactNode {
 
             <div className={styles.field}>
               <span className={styles.label}>
-                Tags <span className={styles.labelHint}>(up to 5)</span>
+                Tags <span className={styles.labelHint}>(up to 5, press Enter to add)</span>
               </span>
-              <div className={styles.chips} style={{marginBottom: 0}}>
-                {TAGS.map((tag) => (
-                  <button
-                    key={tag}
-                    type="button"
-                    className={`${styles.chip} ${tags.includes(tag) ? styles.chipActive : ''}`}
-                    disabled={!tags.includes(tag) && tags.length >= 5}
-                    onClick={() => toggleTag(tag)}>
-                    {tag}
-                  </button>
-                ))}
-              </div>
+              <TagInput tags={tags} onChange={setTags} known={knownTags} />
             </div>
 
             <div className={styles.field}>

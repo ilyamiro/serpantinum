@@ -40,6 +40,15 @@ export default function PresetCard({preset, onAuthor}: Props): ReactNode {
             </span>
           </span>
         </div>
+        {preset.tags.length > 0 && (
+          <div className={styles.tagRow}>
+            {preset.tags.map((tag) => (
+              <span key={tag} className={styles.tag}>
+                {tag}
+              </span>
+            ))}
+          </div>
+        )}
         {preset.authorMore ? (
           <button type="button" className={styles.moreChip} onClick={() => onAuthor(preset.author.login)}>
             +{preset.authorMore} more by {preset.author.login}

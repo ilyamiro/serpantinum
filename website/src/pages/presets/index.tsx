@@ -4,10 +4,10 @@ import BrowserOnly from '@docusaurus/BrowserOnly';
 import AuthBar from '@site/src/components/Presets/AuthBar';
 import PresetCard from '@site/src/components/Presets/PresetCard';
 import {
-  TAGS,
   apiFetch,
   errorText,
   usePresetsApi,
+  useTopTags,
   useSession,
   type PresetSummary,
 } from '@site/src/components/Presets/api';
@@ -32,7 +32,8 @@ function Browse(): ReactNode {
   const [sort, setSort] = useState<Sort>('trending');
   const [query, setQuery] = useState('');
   const [debounced, setDebounced] = useState('');
-  const [tag, setTag] = useState('');
+  const [tag, setTag] = useState(() => new URLSearchParams(window.location.search).get('tag') ?? '');
+  const topTags = useTopTags(base);
   const [author, setAuthor] = useState(() => new URLSearchParams(window.location.search).get('author') ?? '');
   const [items, setItems] = useState<PresetSummary[]>([]);
   const [next, setNext] = useState<string | null>(null);
@@ -98,6 +99,19 @@ function Browse(): ReactNode {
       .finally(() => setLoadingMore(false));
   }, [base, buildPath, next, loadingMore]);
 
+  const selectTag = useCallback((nextTag: string) => {
+    setTag(nextTag);
+    const url = new URL(window.location.href);
+    if (nextTag) {
+      url.searchParams.set('tag', nextTag);
+    } else {
+      url.searchParams.delete('tag');
+    }
+    window.history.replaceState(null, '', url.pathname + url.search + url.hash);
+  }, []);
+
+  const chipTags = tag && !topTags.some((entry) => entry.tag === tag) ? [{tag, count: 0}, ...topTags] : topTags;
+
   return (
     <div className={styles.page}>
       <div className={styles.header}>
@@ -132,17 +146,20 @@ function Browse(): ReactNode {
         />
       </div>
 
-      <div className={styles.chips}>
-        {TAGS.map((entry) => (
-          <button
-            key={entry}
-            type="button"
-            className={`${styles.chip} ${tag === entry ? styles.chipActive : ''}`}
-            onClick={() => setTag(tag === entry ? '' : entry)}>
-            {entry}
-          </button>
-        ))}
-      </div>
+      {chipTags.length > 0 && (
+        <div className={styles.chips}>
+          {chipTags.map((entry) => (
+            <button
+              key={entry.tag}
+              type="button"
+              className={`${styles.chip} ${tag === entry.tag ? styles.chipActive : ''}`}
+              onClick={() => selectTag(tag === entry.tag ? '' : entry.tag)}>
+              {entry.tag}
+              {entry.count > 0 && <span className={styles.chipCount}>{entry.count}</span>}
+            </button>
+          ))}
+        </div>
+      )}
 
       {author && (
         <div className={styles.filterNote}>
