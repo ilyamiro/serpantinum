@@ -2245,6 +2245,7 @@
       "cmd_status": "Status des Daemon-Dienstes prüfen",
       "options": "Optionen:",
       "opt_verbose": "Ausführliche Protokollausgabe aktivieren",
+      "opt_vulkan": "Shell mit Vulkan statt OpenGL rendern",
       "opt_version": "Versionsinformationen anzeigen und beenden",
       "opt_help": "Diese Hilfemeldung anzeigen und beenden",
       "stopped": "Serpantinum-Daemon beendet.",

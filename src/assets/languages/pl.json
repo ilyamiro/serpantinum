@@ -763,6 +763,7 @@
       "cmd_status": "Sprawdź stan działania usługi demona",
       "options": "Opcje:",
       "opt_verbose": "Włącz szczegółowe rejestrowanie zdarzeń",
+      "opt_vulkan": "Renderuj powłokę za pomocą Vulkan zamiast OpenGL",
       "opt_version": "Wyświetl informacje o wersji i zakończ",
       "opt_help": "Wyświetl ten komunikat pomocy i zakończ",
       "stopped": "Demon Serpantinum został zatrzymany.",

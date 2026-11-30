@@ -2244,6 +2244,7 @@
       "cmd_status": "检查守护进程服务的运行状态",
       "options": "选项：",
       "opt_verbose": "启用详细日志输出",
+      "opt_vulkan": "使用 Vulkan 而非 OpenGL 渲染外壳",
       "opt_version": "显示版本信息并退出",
       "opt_help": "显示此帮助信息并退出",
       "stopped": "Serpantinum 守护进程已停止。",

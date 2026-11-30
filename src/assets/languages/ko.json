@@ -2244,6 +2244,7 @@
       "cmd_status": "데몬 서비스의 실행 상태를 확인합니다",
       "options": "옵션:",
       "opt_verbose": "상세 로그 출력을 활성화합니다",
+      "opt_vulkan": "OpenGL 대신 Vulkan으로 셸을 렌더링합니다",
       "opt_version": "버전 정보를 표시하고 종료합니다",
       "opt_help": "이 도움말을 표시하고 종료합니다",
       "stopped": "Serpantinum 데몬이 중지되었습니다.",

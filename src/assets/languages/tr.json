@@ -2244,6 +2244,7 @@
       "cmd_status": "Arka plan hizmetinin çalışma durumunu kontrol et",
       "options": "Seçenekler:",
       "opt_verbose": "Ayrıntılı çıktı günlüğünü etkinleştir",
+      "opt_vulkan": "Kabuğu OpenGL yerine Vulkan ile işle",
       "opt_version": "Sürüm bilgilerini göster ve çık",
       "opt_help": "Bu yardım mesajını göster ve çık",
       "stopped": "Serpantinum arka plan programı durduruldu.",

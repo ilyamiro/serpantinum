@@ -2244,6 +2244,7 @@
       "cmd_status": "Provjeri stanje pokrenutog servisa",
       "options": "Opcije:",
       "opt_verbose": "Omogući detaljno zapisivanje",
+      "opt_vulkan": "Iscrtavaj ljusku pomoću Vulkana umjesto OpenGL-a",
       "opt_version": "Prikaži informacije o verziji i izađi",
       "opt_help": "Prikaži ovu poruku pomoći i izađi",
       "stopped": "Serpantinum servis je zaustavljen.",

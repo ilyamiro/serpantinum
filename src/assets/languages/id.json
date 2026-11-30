@@ -2244,6 +2244,7 @@
       "cmd_status": "Periksa status berjalannya layanan daemon",
       "options": "Opsi:",
       "opt_verbose": "Aktifkan pencatatan log verbose",
+      "opt_vulkan": "Render shell dengan Vulkan alih-alih OpenGL",
       "opt_version": "Tampilkan informasi versi lalu keluar",
       "opt_help": "Tampilkan pesan bantuan ini lalu keluar",
       "stopped": "Daemon Serpantinum dihentikan.",

@@ -2244,6 +2244,7 @@
       "cmd_status": "Vérifier l'état d'exécution du service démon",
       "options": "Options :",
       "opt_verbose": "Activer la journalisation détaillée",
+      "opt_vulkan": "Afficher le shell avec Vulkan au lieu d'OpenGL",
       "opt_version": "Afficher les informations de version et quitter",
       "opt_help": "Afficher ce message d'aide et quitter",
       "stopped": "Le démon Serpantinum est arrêté.",

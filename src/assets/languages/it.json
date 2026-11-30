@@ -2244,6 +2244,7 @@
       "cmd_status": "Verifica lo stato di esecuzione del servizio demone",
       "options": "Opzioni:",
       "opt_verbose": "Attiva la registrazione dettagliata dell'output",
+      "opt_vulkan": "Esegue il rendering della shell con Vulkan invece di OpenGL",
       "opt_version": "Mostra le informazioni sulla versione ed esce",
       "opt_help": "Mostra questo messaggio di aiuto ed esce",
       "stopped": "Demone Serpantinum arrestato.",

@@ -2244,6 +2244,7 @@
       "cmd_status": "Kiểm tra trạng thái hoạt động của dịch vụ daemon",
       "options": "Các tùy chọn:",
       "opt_verbose": "Bật ghi nhật ký đầu ra chi tiết",
+      "opt_vulkan": "Kết xuất shell bằng Vulkan thay vì OpenGL",
       "opt_version": "Hiển thị thông tin phiên bản và thoát",
       "opt_help": "Hiển thị thông báo trợ giúp này và thoát",
       "stopped": "Đã dừng daemon Serpantinum.",

@@ -2245,6 +2245,7 @@
       "cmd_status": "Comprobar el estado del servicio demonio",
       "options": "Opciones:",
       "opt_verbose": "Habilitar registro detallado (verbose)",
+      "opt_vulkan": "Renderizar el shell con Vulkan en lugar de OpenGL",
       "opt_version": "Mostrar información de versión y salir",
       "opt_help": "Mostrar este mensaje de ayuda y salir",
       "stopped": "Demonio de serpantinum detenido.",

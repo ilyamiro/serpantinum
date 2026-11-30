@@ -2244,6 +2244,7 @@
       "cmd_status": "Verifica o status de execução do serviço do daemon",
       "options": "Opções:",
       "opt_verbose": "Ativa registro detalhado",
+      "opt_vulkan": "Renderiza o shell com Vulkan em vez de OpenGL",
       "opt_version": "Mostra informações de versão e sai",
       "opt_help": "Mostra esta mensagem de ajuda e sai",
       "stopped": "Daemon do serpantinum parado.",

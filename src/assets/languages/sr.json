@@ -2253,6 +2253,7 @@
       "cmd_status": "Провери стање покренутог сервиса",
       "options": "Опције:",
       "opt_verbose": "Омогући детаљно записивање",
+      "opt_vulkan": "Iscrtavaj školjku pomoću Vulkana umesto OpenGL-a",
       "opt_version": "Прикажи информације о верзији и изађи",
       "opt_help": "Прикажи ову поруку помоћи и изађи",
       "stopped": "Serpantinum сервис је заустављен.",

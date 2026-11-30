@@ -757,6 +757,7 @@
       "cmd_status": "デーモンサービスの実行ステータスを確認",
       "options": "オプション:",
       "opt_verbose": "詳細ログ出力を有効化",
+      "opt_vulkan": "OpenGL の代わりに Vulkan でシェルを描画",
       "opt_version": "バージョン情報を表示して終了",
       "opt_help": "このヘルプメッセージを表示して終了",
       "stopped": "Serpantinum デーモンを停止しました。",

@@ -2244,6 +2244,7 @@
       "cmd_status": "檢查常駐服務的執行狀態",
       "options": "選項：",
       "opt_verbose": "啟用詳細記錄輸出",
+      "opt_vulkan": "使用 Vulkan 而非 OpenGL 繪製外殼",
       "opt_version": "顯示版本資訊並結束",
       "opt_help": "顯示此說明訊息並結束",
       "stopped": "Serpantinum 常駐程式已停止。",

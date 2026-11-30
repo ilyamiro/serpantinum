@@ -2263,6 +2263,7 @@
       "cmd_status": "Check running status of the daemon service",
       "options": "Options:",
       "opt_verbose": "Enable verbose output logging",
+      "opt_vulkan": "Render the shell with Vulkan instead of OpenGL",
       "opt_version": "Show version information and exit",
       "opt_help": "Show this help message and exit",
       "stopped": "Serpantinum daemon stopped.",

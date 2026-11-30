@@ -2244,6 +2244,7 @@
       "cmd_status": "Arxa plan xidmətinin işləmə vəziyyətini yoxla",
       "options": "Seçimlər:",
       "opt_verbose": "Çıxışın ətraflı qeydini aktivləşdir",
+      "opt_vulkan": "Qabığı OpenGL əvəzinə Vulkan ilə render et",
       "opt_version": "Versiya məlumatını göstər və çıx",
       "opt_help": "Bu kömək mətnini göstər və çıx",
       "stopped": "Serpantinum arxa plan xidməti dayandırıldı.",
