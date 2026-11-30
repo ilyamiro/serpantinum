@@ -50,15 +50,6 @@ function loadPresetInfo(url: string): Promise<PresetInfo> {
     .catch(() => ({palette: [], canvas: null}));
 }
 
-function sameScreen(canvas: Canvas): boolean {
-  const close = (a: number, b: number) => Math.abs(a - b) <= 2;
-  const matches = (w: number, h: number) =>
-    (close(w, canvas.width) && close(h, canvas.height)) || (close(w, canvas.height) && close(h, canvas.width));
-  const {width, height} = window.screen;
-  const ratio = window.devicePixelRatio || 1;
-  return matches(width, height) || matches(Math.round(width * ratio), Math.round(height * ratio));
-}
-
 function loadRatio(url: string): Promise<number> {
   const img = new Image();
   img.src = url;
@@ -329,10 +320,8 @@ function View(): ReactNode {
             )}
 
             {canvas && (
-              <div className={sameScreen(canvas) ? styles.meta : styles.hint}>
-                Made for a {canvas.width} x {canvas.height} display.
-                {!sameScreen(canvas) &&
-                  ' Your screen is a different size, so widgets will be rescaled and some may sit or look slightly different.'}
+              <div className={styles.meta}>
+                Made for a {canvas.width} x {canvas.height} display
               </div>
             )}
 
