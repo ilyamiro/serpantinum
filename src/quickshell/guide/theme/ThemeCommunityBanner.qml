@@ -36,16 +36,6 @@ Item {
             Behavior on color { ColorAnimation { duration: 160 } }
         }
 
-        Snake {
-            anchors.fill: parent
-            running: banner.visible && banner.tab.visible
-            unit: banner.rootObj.s(55) / 100
-            speed: 0.25
-            segments: 32
-            color: ThemeBackend.mauve
-            opacity: 0.22
-        }
-
         Loader {
             anchors.fill: parent
             Component.onCompleted: setSource(Qt.resolvedUrl("../../notifications/styles/MaterialDecor.qml"), { card: decorCard })
