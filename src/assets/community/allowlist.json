@@ -22,6 +22,12 @@
       "theme.apps",
       "notifications.dnd",
       "notifications.soundFile",
+      "notifications.sound",
+      "notifications.timeoutLow",
+      "notifications.timeoutNormal",
+      "notifications.timeoutCritical",
+      "notifications.overrideAppTimeouts",
+      "notifications.rightClickClose",
       "launcher.terminalCommand",
       "theme.activePreset"
     ]
