@@ -100,6 +100,8 @@ Item {
             let u = decor.u;
             let base = Festive.green;
             let list = decor.swagList;
+            if (list.length === 0)
+                return;
             ctx.lineCap = "round";
             let seed = 0;
             for (let i = 0; i < list.length; i++) {
