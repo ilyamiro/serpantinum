@@ -1890,7 +1890,7 @@ ShellOverlayWindow {
                                                     if (model.kind === "command") return "󰆍";
                                                     return "󰵆";
                                                 }
-                                                font.family: ThemeBackend.fontFamily
+                                                font.family: ThemeBackend.iconFont
                                                 font.pixelSize: launcherWindow.s(16)
                                                 color: delegateRoot.isSelected ? (Festive.decorations ? Festive.gold : ThemeBackend.mauve) : ThemeBackend.subtext0
                                                 verticalAlignment: Text.AlignVCenter
@@ -2172,7 +2172,7 @@ ShellOverlayWindow {
                                         anchors.centerIn: parent
                                         visible: !appGridIcon.visible
                                         text: (model.fontIcon && model.fontIcon !== "") ? model.fontIcon : "󰵆"
-                                        font.family: ThemeBackend.fontFamily
+                                        font.family: ThemeBackend.iconFont
                                         font.pixelSize: launcherWindow.s(22)
                                         color: appGridDelegateRoot.isSelected ? ((appGridGlass.active || appGridDelegateRoot.lensHandled) ? ThemeBackend.text : (Festive.decorations ? Festive.cream : ThemeBackend.crust)) : ThemeBackend.subtext0
                                         horizontalAlignment: Text.AlignHCenter
