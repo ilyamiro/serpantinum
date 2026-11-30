@@ -16,6 +16,8 @@ import styles from '@site/src/components/Presets/styles.module.css';
 
 const MAX_BUNDLE_BYTES = 40 * 1024 * 1024;
 const MAX_ENTRY_BYTES = 40 * 1024 * 1024;
+const MAX_UNPACKED_BYTES = 80 * 1024 * 1024;
+const BUNDLE_ENTRY = /^(preset\.json|bar\.png|dock\.png|widgets\.png|wallpaper\.(jpe?g|png|webp))$/i;
 const MAX_WALLPAPER_BYTES = 10 * 1024 * 1024;
 const MAX_PREVIEW_BYTES = 600 * 1024;
 const MAX_EDGE = 3840;
@@ -120,7 +122,14 @@ async function sha256Hex(blob: Blob): Promise<string> {
 function parseBundle(buffer: Uint8Array): Bundle {
   let files: Record<string, Uint8Array>;
   try {
-    files = unzipSync(buffer, {filter: (entry) => entry.originalSize <= MAX_ENTRY_BYTES});
+    let total = 0;
+    files = unzipSync(buffer, {
+      filter: (entry) => {
+        if (!BUNDLE_ENTRY.test(entry.name) || entry.originalSize > MAX_ENTRY_BYTES) return false;
+        total += entry.originalSize;
+        return total <= MAX_UNPACKED_BYTES;
+      },
+    });
   } catch {
     throw new Error('This file is not a valid preset bundle.');
   }
