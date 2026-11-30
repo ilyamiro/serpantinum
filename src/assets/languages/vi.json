@@ -1065,6 +1065,13 @@
         "light": "Sáng",
         "dark": "Tối",
         "fixed": "Được cố định bởi chủ đề màu đã chọn. Hãy chọn Matugen để đổi chế độ"
+      },
+      "community_banner": {
+        "title": "Thử các preset của cộng đồng",
+        "desc": "Tìm chủ đề do người khác tạo và cài đặt chỉ với một cú nhấp",
+        "open": "Mở trong cài đặt",
+        "website": "Truy cập trang web",
+        "new": "Mới"
       }
     },
     "file_picker": {

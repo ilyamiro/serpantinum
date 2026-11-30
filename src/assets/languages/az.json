@@ -1065,6 +1065,13 @@
         "light": "Açıq",
         "dark": "Tünd",
         "fixed": "Seçilmiş rəng temasına görə təyin olunur. Rejimi dəyişmək üçün Matugen seçin"
+      },
+      "community_banner": {
+        "title": "İcma şablonlarını sınayın",
+        "desc": "Başqalarının hazırladığı mövzuları tapın və bir kliklə quraşdırın",
+        "open": "Ayarlarda aç",
+        "website": "Sayta keçin",
+        "new": "Yeni"
       }
     },
     "file_picker": {

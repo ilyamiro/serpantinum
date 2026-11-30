@@ -1065,6 +1065,13 @@
         "light": "Svijetlo",
         "dark": "Tamno",
         "fixed": "Određeno odabranom temom boja. Odaberite Matugen za promjenu načina rada."
+      },
+      "community_banner": {
+        "title": "Isprobajte predloške zajednice",
+        "desc": "Pronađite teme koje su izradili drugi i instalirajte ih jednim klikom",
+        "open": "Otvori u postavkama",
+        "website": "Posjetite web-stranicu",
+        "new": "Novo"
       }
     },
     "file_picker": {

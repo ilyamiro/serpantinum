@@ -1065,6 +1065,13 @@
         "light": "浅色",
         "dark": "深色",
         "fixed": "由所选配色主题决定。选择 Matugen 以切换模式"
+      },
+      "community_banner": {
+        "title": "试试社区预设",
+        "desc": "发现他人制作的主题，一键安装",
+        "open": "在设置中打开",
+        "website": "访问网站",
+        "new": "新"
       }
     },
     "file_picker": {

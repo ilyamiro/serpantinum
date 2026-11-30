@@ -1065,6 +1065,13 @@
         "light": "Claro",
         "dark": "Oscuro",
         "fixed": "Fijado por el tema de color seleccionado. Elige Matugen para cambiar de modo"
+      },
+      "community_banner": {
+        "title": "Prueba los ajustes de la comunidad",
+        "desc": "Encuentra temas creados por otras personas e instálalos con un clic",
+        "open": "Abrir en ajustes",
+        "website": "Visitar el sitio web",
+        "new": "Nuevo"
       }
     },
     "file_picker": {

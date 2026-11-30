@@ -1065,6 +1065,13 @@
         "light": "Licht",
         "dark": "Donker",
         "fixed": "Bepaald door het gekozen kleurthema. Kies Matugen om de modus te wisselen"
+      },
+      "community_banner": {
+        "title": "Probeer community-presets",
+        "desc": "Vind thema's van anderen en installeer ze met één klik",
+        "open": "Openen in instellingen",
+        "website": "Website bezoeken",
+        "new": "Nieuw"
       }
     },
     "file_picker": {

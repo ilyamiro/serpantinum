@@ -2077,6 +2077,13 @@
         "light": "Jasny",
         "dark": "Ciemny",
         "fixed": "Narzucony przez wybrany motyw kolorów. Wybierz Matugen, aby zmienić tryb"
+      },
+      "community_banner": {
+        "title": "Wypróbuj presety społeczności",
+        "desc": "Znajdź motywy stworzone przez innych i zainstaluj je jednym kliknięciem",
+        "open": "Otwórz w ustawieniach",
+        "website": "Odwiedź stronę",
+        "new": "Nowość"
       }
     },
     "file_picker": {

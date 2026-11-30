@@ -1065,6 +1065,13 @@
         "light": "Terang",
         "dark": "Gelap",
         "fixed": "Ditetapkan oleh tema warna yang dipilih. Pilih Matugen untuk mengganti mode"
+      },
+      "community_banner": {
+        "title": "Coba preset komunitas",
+        "desc": "Temukan tema buatan orang lain dan pasang dengan sekali klik",
+        "open": "Buka di pengaturan",
+        "website": "Kunjungi situs web",
+        "new": "Baru"
       }
     },
     "file_picker": {

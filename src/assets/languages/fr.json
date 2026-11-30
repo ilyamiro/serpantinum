@@ -1065,6 +1065,13 @@
         "light": "Clair",
         "dark": "Sombre",
         "fixed": "Imposé par le thème de couleurs sélectionné. Choisissez Matugen pour changer de mode"
+      },
+      "community_banner": {
+        "title": "Essayez les préréglages de la communauté",
+        "desc": "Trouvez des thèmes créés par d'autres et installez-les en un clic",
+        "open": "Ouvrir dans les paramètres",
+        "website": "Visiter le site web",
+        "new": "Nouveau"
       }
     },
     "file_picker": {

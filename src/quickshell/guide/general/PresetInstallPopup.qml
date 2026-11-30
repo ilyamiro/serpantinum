@@ -219,16 +219,13 @@ ShellOverlayWindow {
                         Layout.preferredHeight: popup.s(46)
                         scale: popup.reveal
 
-                        ShaderEffect {
+                        LoaderIcon {
                             anchors.centerIn: parent
                             width: parent.width / 0.72
                             height: width
-                            property vector2d itemSize: Qt.vector2d(width, height)
-                            property color accentColor: ThemeBackend.mauve
-                            property vector4d cfg1: Qt.vector4d(10, 0.055, 1, 1)
-                            property vector4d cfg2: Qt.vector4d(10, 0.055, 1, 1)
-                            property vector4d params: Qt.vector4d(0, 0, 0, 0)
-                            fragmentShader: "file://" + Caching.serpantinumDir + "/assets/shaders/ui/loader_blob.frag.qsb"
+                            accentColor: ThemeBackend.mauve
+                            running: popup.visible
+                            morphSpeed: 0.3
                         }
 
                         Text {

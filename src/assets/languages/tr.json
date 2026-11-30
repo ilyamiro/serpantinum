@@ -1065,6 +1065,13 @@
         "light": "Açık",
         "dark": "Koyu",
         "fixed": "Seçilen renk teması tarafından belirlenir. Modu değiştirmek için Matugen'i seçin"
+      },
+      "community_banner": {
+        "title": "Topluluk ön ayarlarını deneyin",
+        "desc": "Başkalarının hazırladığı temaları bulun ve tek tıkla yükleyin",
+        "open": "Ayarlarda aç",
+        "website": "Web sitesini ziyaret et",
+        "new": "Yeni"
       }
     },
     "file_picker": {

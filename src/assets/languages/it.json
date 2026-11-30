@@ -1065,6 +1065,13 @@
         "light": "Chiaro",
         "dark": "Scuro",
         "fixed": "Fissata dal tema di colori selezionato. Scegli Matugen per cambiare modalità"
+      },
+      "community_banner": {
+        "title": "Prova i preset della community",
+        "desc": "Trova temi creati da altre persone e installali con un clic",
+        "open": "Apri nelle impostazioni",
+        "website": "Visita il sito web",
+        "new": "Novità"
       }
     },
     "file_picker": {

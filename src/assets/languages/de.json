@@ -1065,6 +1065,13 @@
         "light": "Hell",
         "dark": "Dunkel",
         "fixed": "Vom gewählten Farbthema vorgegeben. Wähle Matugen, um den Modus zu wechseln"
+      },
+      "community_banner": {
+        "title": "Community-Presets ausprobieren",
+        "desc": "Finde Themes von anderen Nutzern und installiere sie mit einem Klick",
+        "open": "In den Einstellungen öffnen",
+        "website": "Website besuchen",
+        "new": "Neu"
       }
     },
     "file_picker": {
