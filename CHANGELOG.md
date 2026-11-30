@@ -16,6 +16,10 @@
 - fix(presets): clear desktop widgets when applying a preset without widgets
 - fix(presets): keep app theming and per-monitor workspaces out of presets
 - fix(presets): stop sharing and applying pinned dock apps
+- fix(presets): reset visual settings a preset does not set to their defaults when applying
+- fix(presets): turn christmas decorations off when a preset does not enable them
+- feat(presets-worker): raise upload limits to 100 presets and 10 uploads a day
+- fix(presets): include settings when sharing a preset from its card
 
 ### 2.6.1
 
