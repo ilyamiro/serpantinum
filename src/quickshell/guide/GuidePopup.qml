@@ -690,6 +690,57 @@ Item {
         { id: "About", key: "about", name: "About", icon: "󰋽", separatorBefore: true, file: "AboutTab.qml" }
     ]
 
+    // Optional companion-extension provider. Data only: no remote URLs, no scripts,
+    // bounded size and count, built-in tabs always win on key collisions.
+    function applyProviderTabs(rawText) {
+        if (typeof rawText !== "string" || rawText.length === 0 || rawText.length > 32768)
+            return;
+        let data;
+        try {
+            data = JSON.parse(rawText);
+        } catch (e) {
+            return;
+        }
+        if (!data || data.version !== 1 || !Array.isArray(data.tabs))
+            return;
+        let entries = [];
+        let seen = ({});
+        for (let i = 0; i < tabsModel.length; i++) seen[tabsModel[i].key] = true;
+        let limit = Math.min(data.tabs.length, 16);
+        for (let j = 0; j < limit; j++) {
+            let candidate = data.tabs[j];
+            if (!candidate || typeof candidate.id !== "string" || typeof candidate.key !== "string"
+                    || typeof candidate.name !== "string")
+                continue;
+            if (!/^[A-Za-z][A-Za-z0-9_-]{0,31}$/.test(candidate.id)
+                    || !/^[A-Za-z][A-Za-z0-9_-]{0,31}$/.test(candidate.key))
+                continue;
+            if (candidate.name.length < 1 || candidate.name.length > 64
+                    || candidate.name.indexOf("\n") !== -1 || candidate.name.indexOf("\r") !== -1)
+                continue;
+            if (typeof candidate.file !== "string" || candidate.file.indexOf("file:///") !== 0)
+                continue;
+            if (seen[candidate.key])
+                continue;
+            seen[candidate.key] = true;
+            entries.push({
+                id: candidate.id,
+                key: candidate.key,
+                name: candidate.name,
+                icon: typeof candidate.icon === "string" ? candidate.icon.substr(0, 8) : "",
+                file: candidate.file
+            });
+        }
+        if (entries.length > 0)
+            tabsModel = tabsModel.concat(entries);
+    }
+
+    FileView {
+        id: providerFile
+        path: (Quickshell.env("XDG_CONFIG_HOME") || (Quickshell.env("HOME") + "/.config")) + "/serpantinum/guide-tabs.json"
+        onLoaded: root.applyProviderTabs(text())
+    }
+
     readonly property var currentTabModel: tabsModel[currentTab] || null
     readonly property bool hasSubTabs: !!(currentTabModel && currentTabModel.subtabs && currentTabModel.subtabs.length > 0)
 
