@@ -903,7 +903,8 @@
       "colors": {
         "title": "Tema warna",
         "desc": "Pilih prasetel palet warna yang telah ditentukan atau buat tema kustom Anda sendiri.",
-        "search": "Cari tema..."
+        "search": "Cari tema...",
+        "create": "Buat"
       },
       "wallpaper": {
         "title": "Direktori gambar latar",

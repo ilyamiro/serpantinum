@@ -903,7 +903,8 @@
       "colors": {
         "title": "Temas de cor",
         "desc": "Selecione um preset de paleta ou crie seu tema personalizado.",
-        "search": "Pesquisar temas..."
+        "search": "Pesquisar temas...",
+        "create": "Criar"
       },
       "wallpaper": {
         "title": "Pasta de papéis de parede",

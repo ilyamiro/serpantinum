@@ -903,7 +903,8 @@
       "colors": {
         "title": "Thèmes de couleurs",
         "desc": "Sélectionnez une palette de couleurs prédéfinie ou créez votre propre thème personnalisé.",
-        "search": "Rechercher des thèmes..."
+        "search": "Rechercher des thèmes...",
+        "create": "Créer"
       },
       "wallpaper": {
         "title": "Dossier des fonds d'écran",

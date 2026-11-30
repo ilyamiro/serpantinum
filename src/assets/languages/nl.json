@@ -903,7 +903,8 @@
       "colors": {
         "title": "Kleurthema's",
         "desc": "Selecteer een vooraf gedefinieerd kleurenpalet of maak een eigen thema.",
-        "search": "Thema's zoeken..."
+        "search": "Thema's zoeken...",
+        "create": "Maken"
       },
       "wallpaper": {
         "title": "Achtergrondmap",

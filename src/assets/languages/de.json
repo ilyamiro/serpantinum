@@ -903,7 +903,8 @@
       "colors": {
         "title": "Farbdesigns",
         "desc": "Vordefinierte Farbpalette wählen oder eigenes Design erstellen.",
-        "search": "Designs suchen..."
+        "search": "Designs suchen...",
+        "create": "Erstellen"
       },
       "wallpaper": {
         "title": "Hintergrundbild-Ordner",

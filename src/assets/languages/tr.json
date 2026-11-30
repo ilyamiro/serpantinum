@@ -903,7 +903,8 @@
       "colors": {
         "title": "Renk temaları",
         "desc": "Önceden tanımlanmış bir renk paleti ön ayarı seçin veya kendi özel temanızı oluşturun.",
-        "search": "Temalarda ara..."
+        "search": "Temalarda ara...",
+        "create": "Oluştur"
       },
       "wallpaper": {
         "title": "Duvar kâğıdı dizini",

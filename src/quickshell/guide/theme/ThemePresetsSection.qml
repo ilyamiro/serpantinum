@@ -43,20 +43,18 @@ Rectangle {
             borderWidth: 0
             color: highlightFlash > 0.001 ? Qt.rgba(ThemeBackend.mauve.r, ThemeBackend.mauve.g, ThemeBackend.mauve.b, highlightFlash * 0.18) : "transparent"
 
-            IconButton {
+            ClickButton {
                 Layout.alignment: Qt.AlignVCenter
-                size: rootObj.s(32)
-                Layout.preferredWidth: rootObj.s(32)
-                Layout.preferredHeight: rootObj.s(32)
-                cornerRadius: rootObj.s(8)
+                implicitHeight: rootObj.s(32)
+                buttonText: I18n.t("guide.theme.colors.create", "Create")
                 buttonIcon: "󰐕"
+                accentColor: ThemeBackend.mauve
+                textColor: ThemeBackend.crust
+                cornerRadius: ThemeBackend.borderRadius
+                horizontalPadding: rootObj.s(14)
                 iconFontSize: rootObj.s(14)
-                accentColor: ThemeBackend.surface0
-                textColor: isHoveredOrHighlighted ? ThemeBackend.text : ThemeBackend.overlay2
-                onClicked: {
-                    if (typeof Sounds !== "undefined") Sounds.playSfx("reusables/clickbutton/click.wav");
-                    section.tab.openThemeEditorForNew();
-                }
+                textFontSize: rootObj.s(12)
+                onTriggered: section.tab.openThemeEditorForNew()
             }
 
             Input {
@@ -89,7 +87,7 @@ Rectangle {
             Layout.rightMargin: rootObj.s(12)
             Layout.topMargin: rootObj.s(12)
             Layout.bottomMargin: rootObj.s(12)
-            columns: 3
+            columns: 4
             rowSpacing: rootObj.s(10)
             columnSpacing: rootObj.s(10)
 

@@ -903,7 +903,8 @@
       "colors": {
         "title": "色彩主题",
         "desc": "选择预定义的调色板预设或创建自定义主题。",
-        "search": "搜索主题..."
+        "search": "搜索主题...",
+        "create": "创建"
       },
       "wallpaper": {
         "title": "壁纸目录",

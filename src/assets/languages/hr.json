@@ -919,7 +919,8 @@
       "colors": {
         "title": "Teme boja",
         "desc": "Odaberite unaprijed definiranu paletu boja ili izradite vlastitu temu.",
-        "search": "Pretraži teme..."
+        "search": "Pretraži teme...",
+        "create": "Stvori"
       },
       "wallpaper": {
         "title": "Direktorij pozadina",

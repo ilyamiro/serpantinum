@@ -228,6 +228,11 @@ GuideTab {
 
     function getCardBase(m) { return m.isMatugen ? themeTabRoot.prevMatugenBase : (m.colors && m.colors.base ? m.colors.base : ThemeBackend.base); }
     function getCardText(m) { return m.isMatugen ? themeTabRoot.prevMatugenText : (m.colors && m.colors.text ? m.colors.text : ThemeBackend.text); }
+    function getCardSurface(m) { return m.isMatugen ? ((themeTabRoot.matugenColors && themeTabRoot.matugenColors.surface0) ? themeTabRoot.matugenColors.surface0 : ThemeBackend.surface0) : (m.colors && m.colors.surface0 ? m.colors.surface0 : ThemeBackend.surface0); }
+    function getCardColor(m, key) {
+        let src = m.isMatugen ? themeTabRoot.matugenColors : m.colors;
+        return (src && src[key]) ? src[key] : ThemeBackend[key];
+    }
     function getCardDots(m) {
         if (m.isMatugen) return [themeTabRoot.prevMatugenBase, themeTabRoot.prevMatugenBlue, themeTabRoot.prevMatugenMauve, themeTabRoot.prevMatugenPeach, themeTabRoot.prevMatugenGreen, themeTabRoot.prevMatugenRed];
         if (m.colors) return [m.colors.text || ThemeBackend.text, m.colors.blue || ThemeBackend.blue, m.colors.mauve || ThemeBackend.mauve, m.colors.peach || ThemeBackend.peach, m.colors.green || ThemeBackend.green, m.colors.red || ThemeBackend.red];

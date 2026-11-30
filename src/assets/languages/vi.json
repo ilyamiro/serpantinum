@@ -903,7 +903,8 @@
       "colors": {
         "title": "Chủ đề màu sắc",
         "desc": "Chọn một bảng màu có sẵn hoặc tạo chủ đề tùy chỉnh của riêng bạn.",
-        "search": "Tìm kiếm chủ đề..."
+        "search": "Tìm kiếm chủ đề...",
+        "create": "Tạo"
       },
       "wallpaper": {
         "title": "Thư mục hình nền",

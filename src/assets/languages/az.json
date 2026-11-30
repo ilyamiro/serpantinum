@@ -903,7 +903,8 @@
       "colors": {
         "title": "Rəng mövzuları",
         "desc": "Hazır rəng palitrası seçin və ya öz mövzunuzu yaradın.",
-        "search": "Mövzu axtar..."
+        "search": "Mövzu axtar...",
+        "create": "Yarat"
       },
       "wallpaper": {
         "title": "Fon şəkilləri qovluğu",

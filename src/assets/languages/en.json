@@ -933,7 +933,8 @@
       "colors": {
         "title": "Color themes",
         "desc": "Select a predefined color palette preset or create your own custom theme.",
-        "search": "Search themes..."
+        "search": "Search themes...",
+        "create": "Create"
       },
       "wallpaper": {
         "title": "Wallpaper directory",
