@@ -1,3 +1,22 @@
+### 2.6.2
+
+- feat(whatsnew): add 2.6.2 release notes
+- fix(presets): keep monitor settings out of presets and place rotated widgets correctly
+- feat(presets): filter community presets by palette color groups on the website
+- feat(presets): allow notes, user and GitHub widgets in shared presets
+- fix(bar): skip christmas media garland paint when there are no swags
+- feat(presets): block uploads of presets with no settings and explain how to fix it
+- fix(widgets): keep widget settings in saved and applied widget presets
+- fix(presets): render widget settings like wave style in preset previews
+- feat(presets): share image widgets with their images
+- fix(presets): keep edge-flush widgets flush when scaling layouts
+- feat(presets): scale widget layouts to the screen a preset is applied on
+- fix(daemon): default to OpenGL and make Vulkan opt-in with --vulkan
+- fix(presets): keep notification sound and timeouts out of presets
+- fix(presets): clear desktop widgets when applying a preset without widgets
+- fix(presets): keep app theming and per-monitor workspaces out of presets
+- fix(presets): stop sharing and applying pinned dock apps
+
 ### 2.6.1
 
 - feat(whatsnew): add 2.6.1 release notes
