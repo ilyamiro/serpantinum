@@ -423,6 +423,43 @@
           "custom": "Personalizzato",
           "follows_hint": "Segue lo sfondo",
           "none": "Nessuno sfondo selezionato"
+        },
+        "intro": {
+          "mode": {
+            "title": "Animazione di blocco",
+            "random": "Casuale",
+            "custom": "Selezione personalizzata",
+            "desc_random": "Usa un'animazione casuale ogni volta che lo schermo si blocca",
+            "desc_custom": "Scegli a caso tra le animazioni selezionate. Fai clic sulle anteprime per aggiungerle o rimuoverle"
+          },
+          "wave": {
+            "name": "Onda"
+          },
+          "christmas": {
+            "name": "Bufera di Natale"
+          },
+          "shatter": {
+            "name": "Frantumazione"
+          },
+          "curl": {
+            "name": "Pagina piegata"
+          },
+          "burn": {
+            "name": "Brace ardente"
+          },
+          "drop": {
+            "name": "Goccia liquida"
+          },
+          "flip": {
+            "name": "Ribaltamento tessere"
+          },
+          "glitch": {
+            "name": "Fusione glitch"
+          }
+        },
+        "wallpaper_blur": {
+          "title": "Sfocatura dello sfondo",
+          "desc": "Quanto viene sfocato lo sfondo della schermata di blocco"
         }
       }
     },
@@ -809,10 +846,12 @@
           "desc": "Scegli l'aspetto della tray di sistema",
           "name": {
             "default": "Predefinito",
-            "christmas": "Natale"
+            "christmas": "Natale",
+            "halloween": "Halloween"
           },
           "default": "Icone della tray semplici",
-          "christmas": "Ogni app riceve la propria decorazione festiva"
+          "christmas": "Ogni app riceve la propria decorazione festiva",
+          "halloween": "Zucche, pipistrelli, ragni e fantasmi infestano le tue app"
         }
       }
     },
@@ -1861,9 +1900,12 @@
   "wallpaper": {
     "notifications": {
       "downloading": "Scaricamento Sfondi...",
+      "download_failed": "Download non riuscito",
       "type_to_search": "Scrivi qualcosa da cercare...",
       "search_paused": "Ricerca messa in pausa",
       "searching_ddg": "Ricerca sfondi...",
+      "search_rate_limited": "Limite di ricerca raggiunto, riprova tra poco",
+      "search_failed": "Ricerca non riuscita",
       "generating_thumbnails": "Generazione miniature...",
       "no_wallpapers_found": "Nessuno sfondo trovato",
       "videos": "Video",

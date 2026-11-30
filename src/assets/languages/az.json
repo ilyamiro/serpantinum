@@ -423,6 +423,43 @@
           "custom": "Fərdi",
           "follows_hint": "Divar kağızını izləyir",
           "none": "Fon seçilməyib"
+        },
+        "intro": {
+          "mode": {
+            "title": "Kilid animasiyası",
+            "random": "Təsadüfi",
+            "custom": "Xüsusi seçim",
+            "desc_random": "Ekran hər dəfə kilidlənəndə təsadüfi animasiya istifadə et",
+            "desc_custom": "Seçilmiş animasiyalardan təsadüfi seç. Əlavə etmək və ya silmək üçün önizləmələrə klikləyin"
+          },
+          "wave": {
+            "name": "Dalğa"
+          },
+          "christmas": {
+            "name": "Milad çovğunu"
+          },
+          "shatter": {
+            "name": "Parçalanma"
+          },
+          "curl": {
+            "name": "Səhifə bükülməsi"
+          },
+          "burn": {
+            "name": "Köz yanması"
+          },
+          "drop": {
+            "name": "Maye damlası"
+          },
+          "flip": {
+            "name": "Plitə çevrilməsi"
+          },
+          "glitch": {
+            "name": "Qliç əriməsi"
+          }
+        },
+        "wallpaper_blur": {
+          "title": "Fon bulanıqlığı",
+          "desc": "Kilid ekranı fonunun nə qədər bulanıqlaşdırılacağı"
         }
       }
     },
@@ -809,10 +846,12 @@
           "desc": "Sistem lövhəsinin görünüşünü seçin",
           "name": {
             "default": "Standart",
-            "christmas": "Milad"
+            "christmas": "Milad",
+            "halloween": "Hellouin"
           },
           "default": "Sadə lövhə ikonları",
-          "christmas": "Hər tətbiq öz bayram bəzəyini alır"
+          "christmas": "Hər tətbiq öz bayram bəzəyini alır",
+          "halloween": "Balqabaqlar, yarasalar, hörümçəklər və xəyallar tətbiqlərinizə məskunlaşır"
         }
       }
     },
@@ -1861,9 +1900,12 @@
   "wallpaper": {
     "notifications": {
       "downloading": "Fon şəkli endirilir...",
+      "download_failed": "Endirmə alınmadı",
       "type_to_search": "Axtarış üçün nəsə yazın...",
       "search_paused": "Axtarış dayandırılıb",
       "searching_ddg": "Fon şəkilləri axtarılır...",
+      "search_rate_limited": "Axtarış limiti aşılıb, bir az sonra yenidən cəhd edin",
+      "search_failed": "Axtarış alınmadı",
       "generating_thumbnails": "Kiçik təsvirlər yaradılır...",
       "no_wallpapers_found": "Fon şəkli tapılmadı",
       "videos": "Videolar",

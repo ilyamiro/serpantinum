@@ -13,24 +13,29 @@ Item {
     anchors.fill: parent
     enabled: false
 
-    property real twinkle: 1.0
-    SequentialAnimation on twinkle {
+    FestiveTimeline {
+        id: twinkleTimeline
         running: decor.running && decor.visible
-        loops: Animation.Infinite
-        NumberAnimation { to: 0.3; duration: 1100; easing.type: Easing.InOutSine }
-        NumberAnimation { to: 1.0; duration: 1100; easing.type: Easing.InOutSine }
     }
+
+    readonly property real twinkle: 0.65 + 0.35 * Math.cos(Math.PI * twinkleTimeline.elapsed / 1.1)
 
     FestiveGlow {
         id: handleGlow
         anchors.centerIn: parent
         width: decor.handleWidth + 10 * decor.u
         height: decor.handleHeight + 10 * decor.u
-        opacity: 0.55 + 0.45 * decor.twinkle
         tint: Festive.gold
         peakAlpha: 0.38
         midAlpha: 0.14
         midStop: 0.5
+
+        property real pulseOn: 1
+        property real pulseTime: twinkleTimeline.elapsed
+        property real pulsePeriod: 1.1
+        property real pulseLow: 0.3
+        property real pulseMin: 0.55
+        property real pulseMax: 1.0
     }
 
     FestiveCandyFrame {

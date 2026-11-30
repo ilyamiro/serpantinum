@@ -1,5 +1,6 @@
 import QtQuick
 import "../../../"
+import "../../../reusables"
 import "../christmas"
 
 Item {
@@ -179,14 +180,12 @@ Item {
         anchors.fill: parent
         visible: decor.snowVisible
         clip: true
-        property real phase: 0
+        property real phase: (snowTimeline.elapsed / 9) % 1
 
-        NumberAnimation on phase {
+        FestiveTimeline {
+            id: snowTimeline
             running: decor.running && decor.snowMoving
-            from: 0
-            to: 1
-            duration: 9000
-            loops: Animation.Infinite
+            hold: true
         }
 
         Repeater {

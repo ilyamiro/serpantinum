@@ -88,53 +88,29 @@ BarFaceBase {
         }
     }
 
-    Item {
+    ShaderEffect {
         id: snowLayer
         anchors.fill: parent
-        clip: true
-        visible: root.isChristmas
+        visible: root.isChristmas && snowTimeline.running
 
-        Repeater {
-            model: root.isChristmas ? 4 : 0
-
-            Item {
-                id: fall
-                required property int index
-                readonly property var lanes: [0.12, 0.88, 0.38, 0.66]
-                width: root.decorU * (3.6 + (index % 2) * 0.8)
-                height: width
-                x: snowLayer.width * lanes[index] - width / 2
-                y: -height
-                opacity: 0.75
-
-                property real sway: 0
-                SequentialAnimation on sway {
-                    running: root.animateDecor
-                    loops: Animation.Infinite
-                    NumberAnimation { to: 1; duration: 1400 + fall.index * 350; easing.type: Easing.InOutSine }
-                    NumberAnimation { to: -1; duration: 1400 + fall.index * 350; easing.type: Easing.InOutSine }
-                }
-
-                SequentialAnimation on y {
-                    running: root.animateDecor && snowLayer.height > 0
-                    loops: Animation.Infinite
-                    PauseAnimation { duration: fall.index * 1500 }
-                    NumberAnimation { from: -fall.height; to: snowLayer.height; duration: 5600 + fall.index * 800 }
-                }
-
-                FestiveSnowflake {
-                    size: fall.width
-                    x: fall.sway * root.decorU * 1.5
-                    RotationAnimation on rotation {
-                        running: root.animateDecor
-                        loops: Animation.Infinite
-                        from: 0
-                        to: 360
-                        duration: 9000 + fall.index * 2000
-                    }
-                }
-            }
+        FestiveTimeline {
+            id: snowTimeline
+            running: root.isChristmas && root.animateDecor && snowLayer.height > 0
         }
+
+        property vector2d itemSize: Qt.vector2d(width, height)
+        property real time: snowTimeline.elapsed
+        property real count: 4
+        property real swayAmp: root.decorU * 1.5
+        property real flakeOpacity: 0.75
+        property vector4d laneX: Qt.vector4d(0.12, 0.88, 0.38, 0.66)
+        property vector4d sizes: Qt.vector4d(root.decorU * 3.6, root.decorU * 4.4, root.decorU * 3.6, root.decorU * 4.4)
+        property vector4d fallDur: Qt.vector4d(5.6, 6.4, 7.2, 8.0)
+        property vector4d delays: Qt.vector4d(0, 1.5, 3.0, 4.5)
+        property vector4d swayDur: Qt.vector4d(1.4, 1.75, 2.1, 2.45)
+        property vector4d rotDur: Qt.vector4d(9, 11, 13, 15)
+
+        fragmentShader: "file://" + Caching.serpantinumDir + "/assets/shaders/effects/festive_snowfall.frag.qsb"
     }
 
     Item {

@@ -1,5 +1,6 @@
 import QtQuick
 import "../../../"
+import "../../../reusables"
 
 Item {
     id: bulb
@@ -7,68 +8,49 @@ Item {
     property color bulbColor: "red"
     property int period: 1200
     property bool running: false
-    property real glow: 1.0
     width: 5 * u
     height: 8 * u
 
-    SequentialAnimation on glow {
+    FestiveTimeline {
+        id: glowTimeline
         running: bulb.running
-        loops: Animation.Infinite
-        NumberAnimation { to: 0.25; duration: bulb.period; easing.type: Easing.InOutSine }
-        NumberAnimation { to: 1.0; duration: bulb.period; easing.type: Easing.InOutSine }
     }
 
-    Rectangle {
-        anchors.centerIn: bulbGlass
-        width: bulb.width * 4.2
-        height: width
-        radius: width / 2
-        color: Qt.rgba(bulb.bulbColor.r, bulb.bulbColor.g, bulb.bulbColor.b, 0.12)
-        opacity: bulb.glow
-    }
+    ShaderEffect {
+        readonly property real pad: 11 * bulb.u
+        x: -pad
+        y: -pad
+        width: bulb.width + pad * 2
+        height: bulb.height + pad * 2
 
-    Rectangle {
-        anchors.centerIn: bulbGlass
-        width: bulb.width * 2.4
-        height: width
-        radius: width / 2
-        color: Qt.rgba(bulb.bulbColor.r, bulb.bulbColor.g, bulb.bulbColor.b, 0.3)
-        opacity: bulb.glow
-    }
+        property vector2d itemSize: Qt.vector2d(width, height)
+        property vector2d origin: Qt.vector2d(pad, pad)
+        property real time: glowTimeline.elapsed
+        property real u: 0
+        property real ub: bulb.u
+        property real leftInset: bulb.width / 2
+        property real span: 0
+        property real swags: 1
+        property real hookY: 0
+        property real sag: 0
+        property real xScale: 1
+        property real count: 1
+        property real useFixed: 1
+        property real fixedTilt: 0
+        property real fixedPeriod: Math.max(1, bulb.period) / 1000
+        property color c0: bulb.bulbColor
+        property color c1: c0
+        property color c2: c0
+        property color c3: c0
+        property color d0: Qt.lighter(bulb.bulbColor, 0.7)
+        property color d1: d0
+        property color d2: d0
+        property color d3: d0
+        property color l0: Qt.lighter(bulb.bulbColor, 1.2)
+        property color l1: l0
+        property color l2: l0
+        property color l3: l0
 
-    Rectangle {
-        id: bulbGlass
-        y: 2 * bulb.u
-        width: bulb.width
-        height: bulb.height - 2 * bulb.u
-        radius: width / 2
-        color: Qt.lighter(bulb.bulbColor, 0.7)
-
-        Rectangle {
-            anchors.fill: parent
-            radius: parent.radius
-            color: Qt.lighter(bulb.bulbColor, 1.2)
-            opacity: bulb.glow
-        }
-
-        Rectangle {
-            x: parent.width * 0.22
-            y: parent.height * 0.18
-            width: parent.width * 0.3
-            height: parent.height * 0.32
-            radius: width / 2
-            color: "white"
-            opacity: 0.35 + 0.4 * bulb.glow
-        }
-    }
-
-    Rectangle {
-        anchors.horizontalCenter: parent.horizontalCenter
-        width: bulb.width * 0.72
-        height: 2.6 * bulb.u
-        radius: 0.8 * bulb.u
-        color: "#8a7346"
-        border.width: Math.max(0.5, 0.4 * bulb.u)
-        border.color: "#5c4a28"
+        fragmentShader: "file://" + Caching.serpantinumDir + "/assets/shaders/effects/festive_bulbs.frag.qsb"
     }
 }

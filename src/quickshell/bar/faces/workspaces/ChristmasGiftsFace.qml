@@ -31,7 +31,7 @@ Item {
     implicitWidth: isVertical ? cross : length
     implicitHeight: isVertical ? length : cross
 
-    property real twinkle: 0
+    readonly property real twinkle: 0.5 - 0.5 * Math.cos(Math.PI * giftTimeline.elapsed / 1.3)
 
     function mix(a, b, t) {
         return Qt.rgba(a.r + (b.r - a.r) * t, a.g + (b.g - a.g) * t, a.b + (b.b - a.b) * t, a.a + (b.a - a.a) * t);
@@ -41,22 +41,12 @@ Item {
         && face.activeIdx >= 0
         && (!face.widget.barWindow || face.widget.barWindow.isStartupReady !== false))
 
-    property real rise: 0
-
-    NumberAnimation on rise {
+    FestiveTimeline {
+        id: giftTimeline
         running: face.animating
-        from: 0
-        to: 1
-        duration: 2400
-        loops: Animation.Infinite
     }
 
-    SequentialAnimation {
-        running: face.animating
-        loops: Animation.Infinite
-        NumberAnimation { target: face; property: "twinkle"; to: 1; duration: 1300; easing.type: Easing.InOutSine }
-        NumberAnimation { target: face; property: "twinkle"; to: 0; duration: 1300; easing.type: Easing.InOutSine }
-    }
+    readonly property real rise: (giftTimeline.elapsed / 2.4) % 1
 
     AxisFlow {
         id: wsLayout

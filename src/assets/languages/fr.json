@@ -423,6 +423,43 @@
           "custom": "Personnalisé",
           "follows_hint": "Suit le fond d'écran",
           "none": "Aucun arrière-plan sélectionné"
+        },
+        "intro": {
+          "mode": {
+            "title": "Animation de verrouillage",
+            "random": "Aléatoire",
+            "custom": "Sélection personnalisée",
+            "desc_random": "Utiliser une animation aléatoire à chaque verrouillage de l'écran",
+            "desc_custom": "Choisir au hasard parmi les animations sélectionnées. Cliquez sur les aperçus pour les ajouter ou les retirer"
+          },
+          "wave": {
+            "name": "Vague"
+          },
+          "christmas": {
+            "name": "Blizzard de Noël"
+          },
+          "shatter": {
+            "name": "Fracas"
+          },
+          "curl": {
+            "name": "Page courbée"
+          },
+          "burn": {
+            "name": "Brûlure de braise"
+          },
+          "drop": {
+            "name": "Goutte liquide"
+          },
+          "flip": {
+            "name": "Retournement de tuiles"
+          },
+          "glitch": {
+            "name": "Fonte glitch"
+          }
+        },
+        "wallpaper_blur": {
+          "title": "Flou de l'arrière-plan",
+          "desc": "Intensité du flou appliqué à l'arrière-plan de l'écran de verrouillage"
         }
       }
     },
@@ -809,10 +846,12 @@
           "desc": "Choisissez l'apparence de la zone de notification",
           "name": {
             "default": "Par défaut",
-            "christmas": "Noël"
+            "christmas": "Noël",
+            "halloween": "Halloween"
           },
           "default": "Icônes de zone de notification simples",
-          "christmas": "Chaque application reçoit sa propre décoration festive"
+          "christmas": "Chaque application reçoit sa propre décoration festive",
+          "halloween": "Citrouilles, chauves-souris, araignées et fantômes hantent vos applications"
         }
       }
     },
@@ -1861,9 +1900,12 @@
   "wallpaper": {
     "notifications": {
       "downloading": "Téléchargement du fond d'écran...",
+      "download_failed": "Échec du téléchargement",
       "type_to_search": "Tapez quelque chose pour rechercher...",
       "search_paused": "Recherche en pause",
       "searching_ddg": "Recherche de fonds d'écran...",
+      "search_rate_limited": "Limite de recherche atteinte, réessayez bientôt",
+      "search_failed": "Échec de la recherche",
       "generating_thumbnails": "Génération des miniatures...",
       "no_wallpapers_found": "Aucun fond d'écran trouvé",
       "videos": "Vidéos",

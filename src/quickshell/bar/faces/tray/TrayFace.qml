@@ -22,8 +22,12 @@ BarFaceBase {
 
     readonly property string trayStyle: String(readSetting("trayStyle", "", "default"))
     readonly property bool isChristmas: trayStyle === "christmas"
-    readonly property bool christmasRunning: isChristmas && showLayout && root.visible && moduleActive && (!barWindow || barWindow.visible !== false)
+    readonly property bool isHalloween: trayStyle === "halloween"
+    readonly property bool decorRunning: (isChristmas || isHalloween) && showLayout && root.visible && moduleActive && (!barWindow || barWindow.visible !== false)
     readonly property var decorKinds: ["hat", "holly", "snow", "bow", "star", "bell"]
+    readonly property var halloweenKinds: ["pumpkin", "bat", "spider", "hat", "ghost", "web"]
+    readonly property var christmasByCategory: ({ "music": "bell", "chat": "bow", "games": "hat", "network": "snow", "updates": "star" })
+    readonly property var halloweenByCategory: ({ "music": "ghost", "chat": "bat", "games": "pumpkin", "network": "web", "updates": "spider" })
     readonly property var decorTints: [Festive.red, Festive.gold, Festive.blue, Festive.green]
 
     function itemHash(text) {
@@ -32,14 +36,22 @@ BarFaceBase {
         return h;
     }
 
-    function decorKindFor(text, hash) {
+    function decorCategory(text) {
         let t = text.toLowerCase();
-        if (/spotify|music|player|audio|rhythmbox|mpd|easyeffects|pavucontrol|volume/.test(t)) return "bell";
-        if (/discord|vesktop|telegram|slack|signal|whatsapp|element|mail|thunderbird|chat|teams|zapzap/.test(t)) return "bow";
-        if (/steam|game|lutris|heroic|bottles|prism|minecraft/.test(t)) return "hat";
-        if (/network|nm-applet|wifi|bluetooth|blueman|vpn|syncthing|cloud|dropbox|drive/.test(t)) return "snow";
-        if (/update|pamac|package|octopi|flatpak|store/.test(t)) return "star";
-        return decorKinds[hash % decorKinds.length];
+        if (/spotify|music|player|audio|rhythmbox|mpd|easyeffects|pavucontrol|volume/.test(t)) return "music";
+        if (/discord|vesktop|telegram|slack|signal|whatsapp|element|mail|thunderbird|chat|teams|zapzap/.test(t)) return "chat";
+        if (/steam|game|lutris|heroic|bottles|prism|minecraft/.test(t)) return "games";
+        if (/network|nm-applet|wifi|bluetooth|blueman|vpn|syncthing|cloud|dropbox|drive/.test(t)) return "network";
+        if (/update|pamac|package|octopi|flatpak|store/.test(t)) return "updates";
+        return "";
+    }
+
+    function decorKindFor(text, hash) {
+        return christmasByCategory[decorCategory(text)] || decorKinds[hash % decorKinds.length];
+    }
+
+    function halloweenKindFor(text, hash) {
+        return halloweenByCategory[decorCategory(text)] || halloweenKinds[hash % halloweenKinds.length];
     }
 
     readonly property real iconSize: s(isCompact ? 15 : 16)
@@ -74,7 +86,7 @@ BarFaceBase {
     }
 
     Connections {
-        target: barWindow || null
+        target: (barWindow && !root.isPreview) ? barWindow : null
         function onPositionChangingChanged() {
             if (barWindow && barWindow.positionChanging) {
                 TrayMenuController.hide();
@@ -164,10 +176,23 @@ BarFaceBase {
                         kind: root.decorKindFor(trayIcon.identity, trayIcon.identityHash)
                         u: root.s(1)
                         iconSize: root.iconSize
-                        running: root.christmasRunning
+                        running: root.decorRunning
                         hovered: trayIcon.isHovered
                         seed: trayIcon.identityHash
                         tint: root.decorTints[(trayIcon.identityHash >> 3) % root.decorTints.length]
+                    }
+                }
+
+                Loader {
+                    active: root.isHalloween
+                    sourceComponent: TrayHalloweenDecor {
+                        kind: root.halloweenKindFor(trayIcon.identity, trayIcon.identityHash)
+                        u: root.s(1)
+                        iconSize: root.iconSize
+                        running: root.decorRunning
+                        hovered: trayIcon.isHovered
+                        seed: trayIcon.identityHash
+                        tintIndex: trayIcon.identityHash >> 3
                     }
                 }
 

@@ -5,12 +5,14 @@ import Quickshell.Io
 import Quickshell.Wayland
 import Quickshell.Services.Pam
 import "../"
+import "LockIntro.js" as LockIntro
 
 Scope {
     id: root
 
     property string freezeTimestamp: ""
     property bool staticLock: false
+    property string introAnimation: "wave"
     property bool isUnlocking: false
     property int resumeRevision: 0
     property int shownSurfaces: 0
@@ -371,6 +373,7 @@ Scope {
     function lock() {
         if (rootLock.locked) return;
         root.staticLock = false;
+        root.introAnimation = LockIntro.pick(Config.peekSetting("lockscreen", {}));
         let ts = Date.now().toString();
         let mons = [];
         if (Quickshell.screens) {

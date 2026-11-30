@@ -423,6 +423,43 @@
           "custom": "Prilagođeno",
           "follows_hint": "Prati pozadinu",
           "none": "Nije odabrana pozadina"
+        },
+        "intro": {
+          "mode": {
+            "title": "Animacija zaključavanja",
+            "random": "Nasumično",
+            "custom": "Prilagođeni skup",
+            "desc_random": "Koristi nasumičnu animaciju pri svakom zaključavanju zaslona",
+            "desc_custom": "Biraj nasumično između odabranih animacija. Klikni na preglede da ih dodaš ili ukloniš"
+          },
+          "wave": {
+            "name": "Val"
+          },
+          "christmas": {
+            "name": "Božićna mećava"
+          },
+          "shatter": {
+            "name": "Razbijanje"
+          },
+          "curl": {
+            "name": "Savijanje stranice"
+          },
+          "burn": {
+            "name": "Izgaranje žara"
+          },
+          "drop": {
+            "name": "Tekuća kap"
+          },
+          "flip": {
+            "name": "Okretanje pločica"
+          },
+          "glitch": {
+            "name": "Glitch topljenje"
+          }
+        },
+        "wallpaper_blur": {
+          "title": "Zamućenje pozadine",
+          "desc": "Koliko je jako zamućena pozadina zaključanog zaslona"
         }
       }
     },
@@ -809,10 +846,12 @@
           "desc": "Odaberite izgled sistemske trake",
           "name": {
             "default": "Zadano",
-            "christmas": "Božić"
+            "christmas": "Božić",
+            "halloween": "Noć vještica"
           },
           "default": "Obične ikone trake",
-          "christmas": "Svaka aplikacija dobiva vlastiti blagdanski ukras"
+          "christmas": "Svaka aplikacija dobiva vlastiti blagdanski ukras",
+          "halloween": "Bundeve, šišmiši, pauci i duhovi opsjedaju tvoje aplikacije"
         }
       }
     },
@@ -1861,9 +1900,12 @@
   "wallpaper": {
     "notifications": {
       "downloading": "Preuzimanje pozadine...",
+      "download_failed": "Preuzimanje nije uspjelo",
       "type_to_search": "Upišite nešto za pretraživanje...",
       "search_paused": "Pretraživanje je pauzirano",
       "searching_ddg": "Traženje pozadina...",
+      "search_rate_limited": "Ograničenje pretraživanja, pokušajte uskoro ponovno",
+      "search_failed": "Pretraživanje nije uspjelo",
       "generating_thumbnails": "Izrada minijatura...",
       "no_wallpapers_found": "Nisu pronađene pozadine",
       "videos": "Videozapisi",

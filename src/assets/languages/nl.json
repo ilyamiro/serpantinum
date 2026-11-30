@@ -423,6 +423,43 @@
           "custom": "Aangepast",
           "follows_hint": "Volgt de achtergrond",
           "none": "Geen achtergrond geselecteerd"
+        },
+        "intro": {
+          "mode": {
+            "title": "Vergrendelanimatie",
+            "random": "Willekeurig",
+            "custom": "Eigen selectie",
+            "desc_random": "Gebruik elke keer dat het scherm vergrendelt een willekeurige animatie",
+            "desc_custom": "Kies willekeurig uit de geselecteerde animaties. Klik op voorbeelden om ze toe te voegen of te verwijderen"
+          },
+          "wave": {
+            "name": "Golf"
+          },
+          "christmas": {
+            "name": "Kerstsneeuwstorm"
+          },
+          "shatter": {
+            "name": "Versplinteren"
+          },
+          "curl": {
+            "name": "Omkrullende pagina"
+          },
+          "burn": {
+            "name": "Gloeibrand"
+          },
+          "drop": {
+            "name": "Vloeistofdruppel"
+          },
+          "flip": {
+            "name": "Tegelomslag"
+          },
+          "glitch": {
+            "name": "Glitchsmelt"
+          }
+        },
+        "wallpaper_blur": {
+          "title": "Achtergrondvervaging",
+          "desc": "Hoe sterk de achtergrond van het vergrendelscherm wordt vervaagd"
         }
       }
     },
@@ -809,10 +846,12 @@
           "desc": "Kies het uiterlijk van het systeemvak",
           "name": {
             "default": "Standaard",
-            "christmas": "Kerst"
+            "christmas": "Kerst",
+            "halloween": "Halloween"
           },
           "default": "Eenvoudige systeemvakpictogrammen",
-          "christmas": "Elke app krijgt een eigen feestelijke versiering"
+          "christmas": "Elke app krijgt een eigen feestelijke versiering",
+          "halloween": "Pompoenen, vleermuizen, spinnen en spoken waren rond in je apps"
         }
       }
     },
@@ -1861,9 +1900,12 @@
   "wallpaper": {
     "notifications": {
       "downloading": "Achtergrond downloaden...",
+      "download_failed": "Downloaden mislukt",
       "type_to_search": "Typ iets om te zoeken...",
       "search_paused": "Zoeken gepauzeerd",
       "searching_ddg": "Zoeken naar achtergronden...",
+      "search_rate_limited": "Zoeklimiet bereikt, probeer het straks opnieuw",
+      "search_failed": "Zoeken mislukt",
       "generating_thumbnails": "Miniaturen genereren...",
       "no_wallpapers_found": "Geen achtergronden gevonden",
       "videos": "Video's",

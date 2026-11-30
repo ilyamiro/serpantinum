@@ -423,6 +423,43 @@
           "custom": "自訂",
           "follows_hint": "跟隨桌布",
           "none": "未選擇背景"
+        },
+        "intro": {
+          "mode": {
+            "title": "鎖定畫面動畫",
+            "random": "隨機",
+            "custom": "自訂",
+            "desc_random": "每次鎖定螢幕時使用隨機動畫",
+            "desc_custom": "從選取的動畫中隨機挑選。點選預覽以新增或移除"
+          },
+          "wave": {
+            "name": "波浪"
+          },
+          "christmas": {
+            "name": "聖誕暴風雪"
+          },
+          "shatter": {
+            "name": "碎裂"
+          },
+          "curl": {
+            "name": "翻頁捲曲"
+          },
+          "burn": {
+            "name": "餘燼燃燒"
+          },
+          "drop": {
+            "name": "水滴漣漪"
+          },
+          "flip": {
+            "name": "方塊翻轉"
+          },
+          "glitch": {
+            "name": "故障融化"
+          }
+        },
+        "wallpaper_blur": {
+          "title": "背景模糊",
+          "desc": "鎖定畫面背景的模糊程度"
         }
       }
     },
@@ -809,10 +846,12 @@
           "desc": "選擇系統匣的外觀",
           "name": {
             "default": "預設",
-            "christmas": "聖誕"
+            "christmas": "聖誕",
+            "halloween": "萬聖節"
           },
           "default": "一般系統匣圖示",
-          "christmas": "每個應用程式都有專屬的節日裝飾"
+          "christmas": "每個應用程式都有專屬的節日裝飾",
+          "halloween": "南瓜、蝙蝠、蜘蛛和幽靈出沒在你的應用程式上"
         }
       }
     },
@@ -1861,9 +1900,12 @@
   "wallpaper": {
     "notifications": {
       "downloading": "正在下載桌布...",
+      "download_failed": "下載失敗",
       "type_to_search": "輸入關鍵字以搜尋...",
       "search_paused": "搜尋已暫停",
       "searching_ddg": "正在搜尋桌布...",
+      "search_rate_limited": "搜尋請求受限，請稍後再試",
+      "search_failed": "搜尋失敗",
       "generating_thumbnails": "正在產生縮圖...",
       "no_wallpapers_found": "找不到任何桌布",
       "videos": "影片",

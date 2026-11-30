@@ -1,5 +1,6 @@
 import QtQuick
 import "../../../"
+import "../../../reusables"
 
 Item {
     id: bauble
@@ -19,22 +20,40 @@ Item {
         return Qt.rgba(a.r + (b.r - a.r) * t, a.g + (b.g - a.g) * t, a.b + (b.b - a.b) * t, 1);
     }
 
-    property real sparkle: 0
-    property real phase: 0
+    FestiveTimeline {
+        id: baubleTimeline
+        running: bauble.running
+    }
+
+    readonly property real sparkle: Festive.sequence(baubleTimeline.elapsed * 1000, 0, [
+        [null, bauble.sparkleOffset],
+        [1, 260, 2],
+        [0, 320, 3],
+        [null, bauble.sparkleDelay]
+    ])
+    readonly property real phase: (baubleTimeline.elapsed * 1000 / (2800 + bauble.sparkleOffset % 700)) % 1
     property real shake: 0
-    property real amp: 0.6 + 2.2 * Math.max(0, Math.min(1, value))
-    Behavior on amp { NumberAnimation { duration: 900; easing.type: Easing.OutCubic } }
+    readonly property real ampTarget: 0.6 + 2.2 * Math.max(0, Math.min(1, value))
+    property real ampFrom: 0
+    property real ampTo: 0
+    property real ampStart: 0
+    readonly property real amp: {
+        let k = Math.max(0, Math.min(1, (baubleTimeline.elapsed - ampStart) / 0.9));
+        return ampFrom + (ampTo - ampFrom) * (1 - Math.pow(1 - k, 3));
+    }
+    onAmpTargetChanged: {
+        let cur = amp;
+        ampFrom = cur;
+        ampTo = ampTarget;
+        ampStart = baubleTimeline.elapsed;
+    }
+    Component.onCompleted: {
+        ampFrom = ampTarget;
+        ampTo = ampTarget;
+    }
 
     readonly property real swing: !running ? 0 : Math.sin(phase * 2 * Math.PI) * amp + Math.sin(phase * 2 * Math.PI * 9) * 3.5 * shake
     readonly property real pivotY: -cap.height + 1.2 * u
-
-    NumberAnimation on phase {
-        running: bauble.running
-        from: 0
-        to: 1
-        duration: 2800 + bauble.sparkleOffset % 700
-        loops: Animation.Infinite
-    }
 
     NumberAnimation {
         id: jingle
@@ -48,16 +67,6 @@ Item {
 
     property bool hot: value > 0.85
     onHotChanged: if (hot && running && !jingle.running) jingle.restart()
-
-    SequentialAnimation {
-        running: bauble.running
-        loops: Animation.Infinite
-        onRunningChanged: if (!running) bauble.sparkle = 0
-        PauseAnimation { duration: bauble.sparkleOffset }
-        NumberAnimation { target: bauble; property: "sparkle"; to: 1; duration: 260; easing.type: Easing.OutBack }
-        NumberAnimation { target: bauble; property: "sparkle"; to: 0; duration: 320; easing.type: Easing.InCubic }
-        PauseAnimation { duration: bauble.sparkleDelay }
-    }
 
     ShaderEffect {
         anchors.centerIn: parent

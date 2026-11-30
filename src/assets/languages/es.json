@@ -423,6 +423,43 @@
           "custom": "Personalizado",
           "follows_hint": "Sigue el fondo de pantalla",
           "none": "Ningún fondo seleccionado"
+        },
+        "intro": {
+          "mode": {
+            "title": "Animación de bloqueo",
+            "random": "Aleatoria",
+            "custom": "Selección propia",
+            "desc_random": "Usar una animación aleatoria cada vez que se bloquea la pantalla",
+            "desc_custom": "Elegir al azar entre las animaciones seleccionadas. Haz clic en las vistas previas para añadirlas o quitarlas"
+          },
+          "wave": {
+            "name": "Ola"
+          },
+          "christmas": {
+            "name": "Ventisca navideña"
+          },
+          "shatter": {
+            "name": "Fragmentación"
+          },
+          "curl": {
+            "name": "Pliegue de página"
+          },
+          "burn": {
+            "name": "Quemado en brasas"
+          },
+          "drop": {
+            "name": "Gota líquida"
+          },
+          "flip": {
+            "name": "Giro de mosaicos"
+          },
+          "glitch": {
+            "name": "Fusión glitch"
+          }
+        },
+        "wallpaper_blur": {
+          "title": "Desenfoque del fondo",
+          "desc": "Cuánto se desenfoca el fondo de la pantalla de bloqueo"
         }
       }
     },
@@ -809,10 +846,12 @@
           "desc": "Elige la apariencia de la bandeja del sistema",
           "name": {
             "default": "Predeterminado",
-            "christmas": "Navidad"
+            "christmas": "Navidad",
+            "halloween": "Halloween"
           },
           "default": "Iconos de bandeja simples",
-          "christmas": "Cada aplicación recibe su propia decoración festiva"
+          "christmas": "Cada aplicación recibe su propia decoración festiva",
+          "halloween": "Calabazas, murciélagos, arañas y fantasmas acechan tus aplicaciones"
         }
       }
     },
@@ -1862,9 +1901,12 @@
   "wallpaper": {
     "notifications": {
       "downloading": "Descargando fondo de pantalla...",
+      "download_failed": "Error en la descarga",
       "type_to_search": "Escribe algo para buscar...",
       "search_paused": "Búsqueda pausada",
       "searching_ddg": "Buscando fondos de pantalla...",
+      "search_rate_limited": "Límite de búsqueda alcanzado, inténtalo pronto",
+      "search_failed": "Error en la búsqueda",
       "generating_thumbnails": "Generando miniaturas...",
       "no_wallpapers_found": "No se encontraron fondos de pantalla",
       "videos": "Videos",

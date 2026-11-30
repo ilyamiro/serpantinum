@@ -423,6 +423,43 @@
           "custom": "自定义",
           "follows_hint": "跟随壁纸",
           "none": "未选择背景"
+        },
+        "intro": {
+          "mode": {
+            "title": "锁屏动画",
+            "random": "随机",
+            "custom": "自定义",
+            "desc_random": "每次锁屏时使用随机动画",
+            "desc_custom": "从选中的动画中随机挑选。点击预览以添加或移除"
+          },
+          "wave": {
+            "name": "波浪"
+          },
+          "christmas": {
+            "name": "圣诞暴风雪"
+          },
+          "shatter": {
+            "name": "碎裂"
+          },
+          "curl": {
+            "name": "翻页卷曲"
+          },
+          "burn": {
+            "name": "余烬燃烧"
+          },
+          "drop": {
+            "name": "水滴涟漪"
+          },
+          "flip": {
+            "name": "方块翻转"
+          },
+          "glitch": {
+            "name": "故障融化"
+          }
+        },
+        "wallpaper_blur": {
+          "title": "背景模糊",
+          "desc": "锁屏背景的模糊程度"
         }
       }
     },
@@ -809,10 +846,12 @@
           "desc": "选择系统托盘的外观",
           "name": {
             "default": "默认",
-            "christmas": "圣诞"
+            "christmas": "圣诞",
+            "halloween": "万圣节"
           },
           "default": "普通托盘图标",
-          "christmas": "每个应用都有专属的节日装饰"
+          "christmas": "每个应用都有专属的节日装饰",
+          "halloween": "南瓜、蝙蝠、蜘蛛和幽灵出没在你的应用上"
         }
       }
     },
@@ -1861,9 +1900,12 @@
   "wallpaper": {
     "notifications": {
       "downloading": "正在下载壁纸...",
+      "download_failed": "下载失败",
       "type_to_search": "输入内容以搜索...",
       "search_paused": "搜索已暂停",
       "searching_ddg": "正在搜索壁纸...",
+      "search_rate_limited": "搜索请求受限，请稍后再试",
+      "search_failed": "搜索失败",
       "generating_thumbnails": "正在生成缩略图...",
       "no_wallpapers_found": "未找到壁纸",
       "videos": "视频",

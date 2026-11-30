@@ -35,7 +35,7 @@ Item {
     implicitWidth: isVertical ? cross : length
     implicitHeight: isVertical ? length : cross
 
-    property real twinkle: 0
+    readonly property real twinkle: 0.5 - 0.5 * Math.cos(Math.PI * twinkleTimeline.elapsed / 1.3)
     property real flash: 0
     property real sparkA: 0
     property real sparkDir: 1
@@ -119,13 +119,11 @@ Item {
         easing.type: Easing.OutCubic
     }
 
-    SequentialAnimation {
+    FestiveTimeline {
+        id: twinkleTimeline
         running: Boolean(face.visible && face.widget && face.widget.moduleActive
             && face.activeIdx >= 0
             && (!face.widget.barWindow || face.widget.barWindow.isStartupReady !== false))
-        loops: Animation.Infinite
-        NumberAnimation { target: face; property: "twinkle"; to: 1; duration: 1300; easing.type: Easing.InOutSine }
-        NumberAnimation { target: face; property: "twinkle"; to: 0; duration: 1300; easing.type: Easing.InOutSine }
     }
 
     Canvas {

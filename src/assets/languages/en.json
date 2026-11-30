@@ -437,6 +437,43 @@
           "custom": "Custom",
           "follows_hint": "Follows wallpaper",
           "none": "No background selected"
+        },
+        "intro": {
+          "mode": {
+            "title": "Lock animation",
+            "random": "Random",
+            "custom": "Custom set",
+            "desc_random": "Use a random animation every time the screen locks",
+            "desc_custom": "Pick randomly from the selected animations. Click previews to add or remove them"
+          },
+          "wave": {
+            "name": "Wave"
+          },
+          "christmas": {
+            "name": "Christmas blizzard"
+          },
+          "shatter": {
+            "name": "Shatter"
+          },
+          "curl": {
+            "name": "Page curl"
+          },
+          "burn": {
+            "name": "Ember burn"
+          },
+          "drop": {
+            "name": "Liquid drop"
+          },
+          "flip": {
+            "name": "Tile flip"
+          },
+          "glitch": {
+            "name": "Glitch melt"
+          }
+        },
+        "wallpaper_blur": {
+          "title": "Background blur",
+          "desc": "How strongly the lock screen background is blurred"
         }
       }
     },
@@ -823,10 +860,12 @@
           "desc": "Choose the visual appearance of the system tray",
           "name": {
             "default": "Default",
-            "christmas": "Christmas"
+            "christmas": "Christmas",
+            "halloween": "Halloween"
           },
           "default": "Plain tray icons",
-          "christmas": "Each app gets its own festive decoration"
+          "christmas": "Each app gets its own festive decoration",
+          "halloween": "Pumpkins, bats, spiders and ghosts haunt your apps"
         }
       }
     },
@@ -1880,9 +1919,12 @@
   "wallpaper": {
     "notifications": {
       "downloading": "Downloading wallpaper...",
+      "download_failed": "Download failed",
       "type_to_search": "Type something to search...",
       "search_paused": "Search paused",
       "searching_ddg": "Searching for wallpapers...",
+      "search_rate_limited": "Search rate limited, try again soon",
+      "search_failed": "Search failed",
       "generating_thumbnails": "Generating thumbnails...",
       "no_wallpapers_found": "No wallpapers found",
       "videos": "Videos",

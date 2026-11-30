@@ -21,22 +21,26 @@ Item {
     height: targetHeight + padY
     enabled: false
 
-    property real pulse: 1.0
-    SequentialAnimation on pulse {
+    FestiveTimeline {
+        id: pulseTimeline
         running: glowRoot.running && glowRoot.active && glowRoot.visible
-        loops: Animation.Infinite
-        NumberAnimation { to: 0.55; duration: 1650; easing.type: Easing.InOutSine }
-        NumberAnimation { to: 1.0; duration: 1650; easing.type: Easing.InOutSine }
     }
 
     FestiveGlow {
         id: glowCanvas
         anchors.fill: parent
         opacity: glowRoot.active
-            ? glowRoot.activeOpacityMin + (glowRoot.activeOpacityMax - glowRoot.activeOpacityMin) * glowRoot.pulse
+            ? (pulseTimeline.running ? 1.0 : glowRoot.activeOpacityMax)
             : glowRoot.inactiveOpacity
         tint: glowRoot.tintColor
         peakAlpha: glowRoot.peakAlpha
         midAlpha: glowRoot.midAlpha
+
+        property real pulseOn: pulseTimeline.running ? 1 : 0
+        property real pulseTime: pulseTimeline.elapsed
+        property real pulsePeriod: 1.65
+        property real pulseLow: 0.55
+        property real pulseMin: glowRoot.activeOpacityMin
+        property real pulseMax: glowRoot.activeOpacityMax
     }
 }

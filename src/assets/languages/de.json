@@ -423,6 +423,43 @@
           "custom": "Benutzerdefiniert",
           "follows_hint": "Folgt dem Hintergrundbild",
           "none": "Kein Hintergrund ausgewählt"
+        },
+        "intro": {
+          "mode": {
+            "title": "Sperranimation",
+            "random": "Zufällig",
+            "custom": "Eigene Auswahl",
+            "desc_random": "Bei jeder Bildschirmsperre eine zufällige Animation verwenden",
+            "desc_custom": "Zufällig aus den ausgewählten Animationen wählen. Klicke auf Vorschauen, um sie hinzuzufügen oder zu entfernen"
+          },
+          "wave": {
+            "name": "Welle"
+          },
+          "christmas": {
+            "name": "Weihnachtlicher Schneesturm"
+          },
+          "shatter": {
+            "name": "Zersplittern"
+          },
+          "curl": {
+            "name": "Seitenumschlag"
+          },
+          "burn": {
+            "name": "Glutbrand"
+          },
+          "drop": {
+            "name": "Flüssigkeitstropfen"
+          },
+          "flip": {
+            "name": "Kachelumdrehung"
+          },
+          "glitch": {
+            "name": "Glitch-Schmelze"
+          }
+        },
+        "wallpaper_blur": {
+          "title": "Hintergrundunschärfe",
+          "desc": "Wie stark der Hintergrund des Sperrbildschirms weichgezeichnet wird"
         }
       }
     },
@@ -809,10 +846,12 @@
           "desc": "Wähle das Aussehen des Systemtrays",
           "name": {
             "default": "Standard",
-            "christmas": "Weihnachten"
+            "christmas": "Weihnachten",
+            "halloween": "Halloween"
           },
           "default": "Schlichte Tray-Symbole",
-          "christmas": "Jede App bekommt ihre eigene festliche Dekoration"
+          "christmas": "Jede App bekommt ihre eigene festliche Dekoration",
+          "halloween": "Kürbisse, Fledermäuse, Spinnen und Geister spuken in deinen Apps"
         }
       }
     },
@@ -1862,9 +1901,12 @@
   "wallpaper": {
     "notifications": {
       "downloading": "Hintergrundbild wird heruntergeladen...",
+      "download_failed": "Download fehlgeschlagen",
       "type_to_search": "Suchbegriff eingeben...",
       "search_paused": "Suche pausiert",
       "searching_ddg": "Hintergrundbilder werden gesucht...",
+      "search_rate_limited": "Suchlimit erreicht, bitte bald erneut versuchen",
+      "search_failed": "Suche fehlgeschlagen",
       "generating_thumbnails": "Vorschaubilder werden erstellt...",
       "no_wallpapers_found": "Keine Hintergrundbilder gefunden",
       "videos": "Videos",

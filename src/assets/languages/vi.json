@@ -423,6 +423,43 @@
           "custom": "Tùy chỉnh",
           "follows_hint": "Đang theo hình nền",
           "none": "Chưa chọn nền"
+        },
+        "intro": {
+          "mode": {
+            "title": "Hiệu ứng khóa màn hình",
+            "random": "Ngẫu nhiên",
+            "custom": "Tùy chọn",
+            "desc_random": "Dùng hiệu ứng ngẫu nhiên mỗi lần khóa màn hình",
+            "desc_custom": "Chọn ngẫu nhiên từ các hiệu ứng đã chọn. Nhấp vào bản xem trước để thêm hoặc bỏ"
+          },
+          "wave": {
+            "name": "Sóng"
+          },
+          "christmas": {
+            "name": "Bão tuyết Giáng sinh"
+          },
+          "shatter": {
+            "name": "Vỡ vụn"
+          },
+          "curl": {
+            "name": "Cuộn trang"
+          },
+          "burn": {
+            "name": "Cháy tàn lửa"
+          },
+          "drop": {
+            "name": "Giọt chất lỏng"
+          },
+          "flip": {
+            "name": "Lật ô"
+          },
+          "glitch": {
+            "name": "Tan chảy nhiễu"
+          }
+        },
+        "wallpaper_blur": {
+          "title": "Làm mờ nền",
+          "desc": "Mức độ làm mờ nền màn hình khóa"
         }
       }
     },
@@ -809,10 +846,12 @@
           "desc": "Chọn giao diện của khay hệ thống",
           "name": {
             "default": "Mặc định",
-            "christmas": "Giáng sinh"
+            "christmas": "Giáng sinh",
+            "halloween": "Halloween"
           },
           "default": "Biểu tượng khay đơn giản",
-          "christmas": "Mỗi ứng dụng có một món trang trí lễ hội riêng"
+          "christmas": "Mỗi ứng dụng có một món trang trí lễ hội riêng",
+          "halloween": "Bí ngô, dơi, nhện và hồn ma ám vào ứng dụng của bạn"
         }
       }
     },
@@ -1861,9 +1900,12 @@
   "wallpaper": {
     "notifications": {
       "downloading": "Đang tải xuống hình nền...",
+      "download_failed": "Tải xuống thất bại",
       "type_to_search": "Nhập gì đó để tìm kiếm...",
       "search_paused": "Đã tạm dừng tìm kiếm",
       "searching_ddg": "Đang tìm kiếm hình nền...",
+      "search_rate_limited": "Đã đạt giới hạn tìm kiếm, vui lòng thử lại sau",
+      "search_failed": "Tìm kiếm thất bại",
       "generating_thumbnails": "Đang tạo ảnh thu nhỏ...",
       "no_wallpapers_found": "Không tìm thấy hình nền nào",
       "videos": "Video",

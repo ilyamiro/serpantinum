@@ -10,7 +10,7 @@ BarModulesSettings {
     id: barModulesRoot
     deferredStages: 12
 
-    readonly property var configurableModules: ["left", "workspaces", "timedate", "vis", "sysmon", "bat", "wifi", "bt", "vol", "kb", "media", "weather"]
+    readonly property var configurableModules: ["left", "workspaces", "timedate", "vis", "sysmon", "bat", "wifi", "bt", "vol", "kb", "media", "weather", "tray"]
     readonly property var moduleOrder: {
         let regIds = BarModuleRegistry.moduleIds();
         return configurableModules.filter(id => regIds.indexOf(id) !== -1);
@@ -332,7 +332,7 @@ BarModulesSettings {
                 moduleId: "tray"
                 title: I18n.t("guide.bar.modules.tray", "System tray")
                 styleSettingId: "bar_tray_style"
-                styleKeywords: "tray system icons apps style look default christmas festive decorations"
+                styleKeywords: "tray system icons apps style look default christmas festive decorations halloween spooky pumpkin"
                 styleIcon: "󱊞"
                 styleTitle: I18n.t("guide.bar.tray.style.title", "Tray style")
                 styleDescription: I18n.t("guide.bar.tray.style.desc", "Choose the visual appearance of the system tray")

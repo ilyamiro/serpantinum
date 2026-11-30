@@ -16,14 +16,11 @@ Item {
     property real spreadY: 18
 
     readonly property real u: Math.max(0.45, Math.min(width, height) / 24)
-    property real pulse: 1
-
-    SequentialAnimation on pulse {
+    FestiveTimeline {
+        id: pulseTimeline
         running: glowRoot.running && glowRoot.activeGlow && glowRoot.visible
-        loops: Animation.Infinite
-        NumberAnimation { to: 0.55; duration: 1500; easing.type: Easing.InOutSine }
-        NumberAnimation { to: 1.0; duration: 1500; easing.type: Easing.InOutSine }
     }
+    readonly property real pulse: 0.775 + 0.225 * Math.cos(Math.PI * pulseTimeline.elapsed / 1.5)
 
     FestiveGlow {
         id: radialGlow

@@ -423,6 +423,43 @@
           "custom": "Personalizado",
           "follows_hint": "Segue o papel de parede",
           "none": "Nenhum plano de fundo selecionado"
+        },
+        "intro": {
+          "mode": {
+            "title": "Animação de bloqueio",
+            "random": "Aleatória",
+            "custom": "Seleção própria",
+            "desc_random": "Usar uma animação aleatória sempre que a tela for bloqueada",
+            "desc_custom": "Escolher aleatoriamente entre as animações selecionadas. Clique nas prévias para adicioná-las ou removê-las"
+          },
+          "wave": {
+            "name": "Onda"
+          },
+          "christmas": {
+            "name": "Nevasca de Natal"
+          },
+          "shatter": {
+            "name": "Estilhaçar"
+          },
+          "curl": {
+            "name": "Dobrar página"
+          },
+          "burn": {
+            "name": "Queima de brasa"
+          },
+          "drop": {
+            "name": "Gota líquida"
+          },
+          "flip": {
+            "name": "Giro de blocos"
+          },
+          "glitch": {
+            "name": "Derretimento glitch"
+          }
+        },
+        "wallpaper_blur": {
+          "title": "Desfoque do fundo",
+          "desc": "Quão forte é o desfoque do fundo do ecrã de bloqueio"
         }
       }
     },
@@ -809,10 +846,12 @@
           "desc": "Escolha a aparência da bandeja do sistema",
           "name": {
             "default": "Padrão",
-            "christmas": "Natal"
+            "christmas": "Natal",
+            "halloween": "Halloween"
           },
           "default": "Ícones simples da bandeja",
-          "christmas": "Cada aplicativo ganha sua própria decoração festiva"
+          "christmas": "Cada aplicativo ganha sua própria decoração festiva",
+          "halloween": "Abóboras, morcegos, aranhas e fantasmas assombram seus aplicativos"
         }
       }
     },
@@ -1861,9 +1900,12 @@
   "wallpaper": {
     "notifications": {
       "downloading": "Baixando papel de parede...",
+      "download_failed": "Falha no download",
       "type_to_search": "Digite algo para pesquisar...",
       "search_paused": "Pesquisa pausada",
       "searching_ddg": "Pesquisando papéis de parede...",
+      "search_rate_limited": "Limite de pesquisa atingido, tente novamente em breve",
+      "search_failed": "Falha na pesquisa",
       "generating_thumbnails": "Gerando miniaturas...",
       "no_wallpapers_found": "Nenhum papel de parede encontrado",
       "videos": "Vídeos",

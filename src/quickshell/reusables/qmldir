@@ -1,6 +1,7 @@
 ScreenPositionSelector 1.0 behavior/ScreenPositionSelector.qml
 Draggable 1.0 behavior/Draggable.qml
 SubscriptionGate 1.0 behavior/SubscriptionGate.qml
+FestiveTimeline 1.0 behavior/FestiveTimeline.qml
 SpringProgress 1.0 behavior/SpringProgress.qml
 EdgeAutohideController 1.0 behavior/EdgeAutohideController.qml
 IdleLazyLoader 1.0 behavior/IdleLazyLoader.qml

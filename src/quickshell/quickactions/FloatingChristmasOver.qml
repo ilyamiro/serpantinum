@@ -44,28 +44,7 @@ Item {
         };
     }
 
-    readonly property var garlandBulbs: {
-        let out = [];
-        if (!wideMode || garlandSpan <= 12 * u) return out;
-        let colors = [Festive.red, Festive.gold, Festive.green, Festive.blue];
-        let r = Festive.rng(5263);
-        let k = 0;
-        for (let i = 0; i < garlandSwags; i++) {
-            let ts = [0.25, 0.5, 0.75];
-            for (let j = 0; j < ts.length; j++) {
-                let p = garlandPoint(i, ts[j]);
-                out.push({
-                    x: p.x,
-                    y: p.y,
-                    c: colors[k % colors.length],
-                    period: 900 + Math.floor(r() * 1400),
-                    tilt: (r() - 0.5) * 16
-                });
-                k++;
-            }
-        }
-        return out;
-    }
+    readonly property int garlandBulbCount: (wideMode && garlandSpan > 12 * u) ? Math.min(48, garlandSwags * 3) : 0
 
     Item {
         id: wideGarlandLayer
@@ -158,19 +137,48 @@ Item {
             }
         }
 
-        Repeater {
-            model: decor.garlandBulbs
-            delegate: FestiveBulb {
-                required property var modelData
-                u: decor.u * 0.58
-                x: modelData.x * (decor.paintWidth > 0 ? decor.width / decor.paintWidth : 1) - width / 2
-                y: modelData.y + 0.25 * decor.u
-                rotation: modelData.tilt
-                transformOrigin: Item.Top
-                bulbColor: modelData.c
-                period: modelData.period
-                running: decor.running && wideGarlandLayer.visible
-            }
+        FestiveTimeline {
+            id: bulbTimeline
+            running: decor.running && wideGarlandLayer.visible && decor.garlandBulbCount > 0
+        }
+
+        ShaderEffect {
+            readonly property real pad: 8 * decor.u
+            x: -pad
+            y: -pad
+            width: parent.width + pad * 2
+            height: parent.height + pad * 2
+            visible: decor.garlandBulbCount > 0
+
+            property vector2d itemSize: Qt.vector2d(width, height)
+            property vector2d origin: Qt.vector2d(pad, pad)
+            property real time: bulbTimeline.elapsed
+            property real u: decor.u
+            property real ub: decor.u * 0.58
+            property real leftInset: decor.garlandLeftInset
+            property real span: decor.garlandSpan
+            property real swags: decor.garlandSwags
+            property real hookY: decor.garlandHookY
+            property real sag: decor.garlandSag
+            property real xScale: decor.paintWidth > 0 ? decor.width / decor.paintWidth : 1
+            property real count: decor.garlandBulbCount
+            property real useFixed: 0
+            property real fixedTilt: 0
+            property real fixedPeriod: 1
+            property color c0: Festive.red
+            property color c1: Festive.gold
+            property color c2: Festive.green
+            property color c3: Festive.blue
+            property color d0: Qt.lighter(Festive.red, 0.7)
+            property color d1: Qt.lighter(Festive.gold, 0.7)
+            property color d2: Qt.lighter(Festive.green, 0.7)
+            property color d3: Qt.lighter(Festive.blue, 0.7)
+            property color l0: Qt.lighter(Festive.red, 1.2)
+            property color l1: Qt.lighter(Festive.gold, 1.2)
+            property color l2: Qt.lighter(Festive.green, 1.2)
+            property color l3: Qt.lighter(Festive.blue, 1.2)
+
+            fragmentShader: "file://" + Caching.serpantinumDir + "/assets/shaders/effects/festive_bulbs.frag.qsb"
         }
     }
 
@@ -183,15 +191,48 @@ Item {
         opacity: decor.compactOpacity
         visible: opacity > 0.01 && decor.width >= 20 * decor.u
 
-        FestiveBulb {
-            u: decor.u * 0.55
-            x: (decor.edge === "right") ? 4 * decor.u : decor.width - width - 4 * decor.u
-            y: 1.4 * decor.u
-            rotation: decor.edge === "right" ? 10 : -10
-            transformOrigin: Item.Top
-            bulbColor: Festive.gold
-            period: 1250
+        FestiveTimeline {
+            id: capTimeline
             running: decor.running && compactCapLayer.visible
+        }
+
+        ShaderEffect {
+            readonly property real pad: 8 * decor.u
+            readonly property real bulbW: 5 * decor.u * 0.55
+            x: -pad
+            y: -pad
+            width: parent.width + pad * 2
+            height: parent.height + pad * 2
+
+            property vector2d itemSize: Qt.vector2d(width, height)
+            property vector2d origin: Qt.vector2d(pad, pad)
+            property real time: capTimeline.elapsed
+            property real u: decor.u
+            property real ub: decor.u * 0.55
+            property real leftInset: (decor.edge === "right") ? 4 * decor.u + bulbW / 2 : decor.width - bulbW / 2 - 4 * decor.u
+            property real span: 0
+            property real swags: 1
+            property real hookY: 1.4 * decor.u - 0.25 * decor.u
+            property real sag: 0
+            property real xScale: 1
+            property real count: 1
+            property real useFixed: 1
+            property real fixedTilt: decor.edge === "right" ? 10 : -10
+            property real fixedPeriod: 1.25
+            property color c0: Festive.gold
+            property color c1: Festive.gold
+            property color c2: Festive.gold
+            property color c3: Festive.gold
+            property color d0: Qt.lighter(Festive.gold, 0.7)
+            property color d1: d0
+            property color d2: d0
+            property color d3: d0
+            property color l0: Qt.lighter(Festive.gold, 1.2)
+            property color l1: l0
+            property color l2: l0
+            property color l3: l0
+
+            fragmentShader: "file://" + Caching.serpantinumDir + "/assets/shaders/effects/festive_bulbs.frag.qsb"
         }
     }
 

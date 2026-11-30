@@ -423,6 +423,43 @@
           "custom": "Kustom",
           "follows_hint": "Mengikuti wallpaper",
           "none": "Tidak ada latar belakang dipilih"
+        },
+        "intro": {
+          "mode": {
+            "title": "Animasi kunci",
+            "random": "Acak",
+            "custom": "Pilihan sendiri",
+            "desc_random": "Gunakan animasi acak setiap kali layar dikunci",
+            "desc_custom": "Pilih secara acak dari animasi yang dipilih. Klik pratinjau untuk menambah atau menghapusnya"
+          },
+          "wave": {
+            "name": "Gelombang"
+          },
+          "christmas": {
+            "name": "Badai salju Natal"
+          },
+          "shatter": {
+            "name": "Pecah berkeping"
+          },
+          "curl": {
+            "name": "Lipatan halaman"
+          },
+          "burn": {
+            "name": "Terbakar bara"
+          },
+          "drop": {
+            "name": "Tetesan cairan"
+          },
+          "flip": {
+            "name": "Balik ubin"
+          },
+          "glitch": {
+            "name": "Lelehan glitch"
+          }
+        },
+        "wallpaper_blur": {
+          "title": "Keburaman latar belakang",
+          "desc": "Seberapa kuat latar belakang layar kunci diburamkan"
         }
       }
     },
@@ -809,10 +846,12 @@
           "desc": "Pilih tampilan visual baki sistem",
           "name": {
             "default": "Bawaan",
-            "christmas": "Natal"
+            "christmas": "Natal",
+            "halloween": "Halloween"
           },
           "default": "Ikon baki polos",
-          "christmas": "Setiap aplikasi mendapat dekorasi meriahnya sendiri"
+          "christmas": "Setiap aplikasi mendapat dekorasi meriahnya sendiri",
+          "halloween": "Labu, kelelawar, laba-laba, dan hantu menghantui aplikasimu"
         }
       }
     },
@@ -1861,9 +1900,12 @@
   "wallpaper": {
     "notifications": {
       "downloading": "Mengunduh gambar latar...",
+      "download_failed": "Pengunduhan gagal",
       "type_to_search": "Ketik sesuatu untuk mencari...",
       "search_paused": "Pencarian dijeda",
       "searching_ddg": "Mencari gambar latar...",
+      "search_rate_limited": "Batas pencarian tercapai, coba lagi nanti",
+      "search_failed": "Pencarian gagal",
       "generating_thumbnails": "Membuat gambar mini...",
       "no_wallpapers_found": "Gambar latar tidak ditemukan",
       "videos": "Video",

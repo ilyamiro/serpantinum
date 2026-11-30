@@ -1,5 +1,6 @@
 import QtQuick
 import "../../../"
+import "../../../reusables"
 
 Canvas {
     id: santaHat
@@ -9,13 +10,13 @@ Canvas {
     width: 28 * u
     height: 24 * u
     transformOrigin: Item.Bottom
-    property real sway: 0
-    SequentialAnimation on sway {
+    FestiveTimeline {
+        id: swayTimeline
         running: santaHat.swaying && santaHat.visible
-        loops: Animation.Infinite
-        NumberAnimation { to: 1; duration: 1900; easing.type: Easing.InOutSine }
-        NumberAnimation { to: -1; duration: 1900; easing.type: Easing.InOutSine }
     }
+    readonly property real sway: swayTimeline.elapsed < 1.9
+        ? 0.5 - 0.5 * Math.cos(Math.PI * swayTimeline.elapsed / 1.9)
+        : Math.cos(Math.PI * (swayTimeline.elapsed - 1.9) / 1.9)
     rotation: baseRotation + sway * 4
     property color felt: Festive.red
     onUChanged: requestPaint()

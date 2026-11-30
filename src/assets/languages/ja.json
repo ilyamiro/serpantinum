@@ -448,9 +448,12 @@
   "wallpaper": {
     "notifications": {
       "downloading": "壁紙をダウンロード中...",
+      "download_failed": "ダウンロードに失敗しました",
       "type_to_search": "検索キーワードを入力...",
       "search_paused": "検索を一時停止しました",
       "searching_ddg": "壁紙を検索中...",
+      "search_rate_limited": "検索のレート制限に達しました。しばらくしてから再試行してください",
+      "search_failed": "検索に失敗しました",
       "generating_thumbnails": "サムネイルを生成中...",
       "no_wallpapers_found": "壁紙が見つかりませんでした",
       "videos": "動画",
@@ -1431,6 +1434,43 @@
           "custom": "カスタム",
           "follows_hint": "壁紙に従います",
           "none": "背景が選択されていません"
+        },
+        "intro": {
+          "mode": {
+            "title": "ロックアニメーション",
+            "random": "ランダム",
+            "custom": "カスタム",
+            "desc_random": "画面をロックするたびにランダムなアニメーションを使用します",
+            "desc_custom": "選択したアニメーションからランダムに選びます。プレビューをクリックして追加・削除します"
+          },
+          "wave": {
+            "name": "ウェーブ"
+          },
+          "christmas": {
+            "name": "クリスマスの吹雪"
+          },
+          "shatter": {
+            "name": "粉砕"
+          },
+          "curl": {
+            "name": "ページめくり"
+          },
+          "burn": {
+            "name": "残り火"
+          },
+          "drop": {
+            "name": "水滴"
+          },
+          "flip": {
+            "name": "タイルフリップ"
+          },
+          "glitch": {
+            "name": "グリッチメルト"
+          }
+        },
+        "wallpaper_blur": {
+          "title": "背景のぼかし",
+          "desc": "ロック画面の背景をぼかす強さ"
         }
       }
     },
@@ -1817,10 +1857,12 @@
           "desc": "システムトレイの見た目を選択",
           "name": {
             "default": "デフォルト",
-            "christmas": "クリスマス"
+            "christmas": "クリスマス",
+            "halloween": "ハロウィン"
           },
           "default": "シンプルなトレイアイコン",
-          "christmas": "アプリごとに専用の飾りが付きます"
+          "christmas": "アプリごとに専用の飾りが付きます",
+          "halloween": "カボチャやコウモリ、クモ、オバケがアプリに住みつきます"
         }
       }
     },

@@ -202,6 +202,13 @@ QtObject {
                     desc: typeof I18n !== "undefined" ? I18n.t("guide.bar.tray.style.christmas", "Each app gets its own festive decoration") : "Each app gets its own festive decoration",
                     icon: "󰜝",
                     face: "faces/tray/TrayFace.qml"
+                },
+                "halloween": {
+                    id: "halloween",
+                    name: typeof I18n !== "undefined" ? I18n.t("guide.bar.tray.style.name.halloween", "Halloween") : "Halloween",
+                    desc: typeof I18n !== "undefined" ? I18n.t("guide.bar.tray.style.halloween", "Pumpkins, bats, spiders and ghosts haunt your apps") : "Pumpkins, bats, spiders and ghosts haunt your apps",
+                    icon: "󰮿",
+                    face: "faces/tray/TrayFace.qml"
                 }
             }
         },

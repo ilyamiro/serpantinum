@@ -423,6 +423,43 @@
           "custom": "사용자 지정",
           "follows_hint": "배경화면을 따라갑니다",
           "none": "선택된 배경 없음"
+        },
+        "intro": {
+          "mode": {
+            "title": "잠금 애니메이션",
+            "random": "무작위",
+            "custom": "사용자 지정",
+            "desc_random": "화면을 잠글 때마다 무작위 애니메이션을 사용합니다",
+            "desc_custom": "선택한 애니메이션 중에서 무작위로 고릅니다. 미리보기를 클릭해 추가하거나 제거하세요"
+          },
+          "wave": {
+            "name": "물결"
+          },
+          "christmas": {
+            "name": "크리스마스 눈보라"
+          },
+          "shatter": {
+            "name": "산산조각"
+          },
+          "curl": {
+            "name": "페이지 넘김"
+          },
+          "burn": {
+            "name": "불씨 타오름"
+          },
+          "drop": {
+            "name": "물방울"
+          },
+          "flip": {
+            "name": "타일 뒤집기"
+          },
+          "glitch": {
+            "name": "글리치 멜트"
+          }
+        },
+        "wallpaper_blur": {
+          "title": "배경 흐림",
+          "desc": "잠금 화면 배경을 흐리게 하는 정도"
         }
       }
     },
@@ -809,10 +846,12 @@
           "desc": "시스템 트레이의 모양을 선택하세요",
           "name": {
             "default": "기본",
-            "christmas": "크리스마스"
+            "christmas": "크리스마스",
+            "halloween": "핼러윈"
           },
           "default": "기본 트레이 아이콘",
-          "christmas": "앱마다 고유한 축제 장식이 붙습니다"
+          "christmas": "앱마다 고유한 축제 장식이 붙습니다",
+          "halloween": "호박, 박쥐, 거미, 유령이 앱에 출몰합니다"
         }
       }
     },
@@ -1861,9 +1900,12 @@
   "wallpaper": {
     "notifications": {
       "downloading": "배경화면을 내려받는 중...",
+      "download_failed": "내려받기에 실패했습니다",
       "type_to_search": "검색어를 입력하세요...",
       "search_paused": "검색 일시 중지됨",
       "searching_ddg": "배경화면을 검색하는 중...",
+      "search_rate_limited": "검색 요청 제한에 도달했습니다. 잠시 후 다시 시도하세요",
+      "search_failed": "검색에 실패했습니다",
       "generating_thumbnails": "미리보기를 만드는 중...",
       "no_wallpapers_found": "배경화면을 찾을 수 없습니다",
       "videos": "동영상",
