@@ -18,7 +18,8 @@
     "deny": [
       "dock.editing",
       "dock.apps",
-      "bar.workspaces.monitors",
+      "bar.monitors",
+      "bar.workspaces",
       "theme.apps",
       "notifications.dnd",
       "notifications.soundFile",

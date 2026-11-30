@@ -119,6 +119,13 @@ describe("sanitize", () => {
   });
 });
 
+describe("monitor settings", () => {
+  it("drops every monitor-specific bar setting", () => {
+    const out = sanitize({ bar: { height: 40, monitors: ["DP-2"], workspaces: { perMonitorNumbering: true, monitors: { "DP-2": 4 } } } });
+    expect(out).toEqual({ bar: { height: 40 } });
+  });
+});
+
 describe("sanitizeWidgets", () => {
   it("drops denied and invalid types", () => {
     const list = { ...allowlist, widgets: { ...allowlist.widgets, denyTypes: ["Notes"] } };

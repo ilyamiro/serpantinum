@@ -51,14 +51,10 @@ function box(entry) {
     let y = num(entry.wY !== undefined ? entry.wY : entry.y, 0);
     let w = Math.max(1, num(entry.wWidth !== undefined ? entry.wWidth : entry.width, 250));
     let h = Math.max(1, num(entry.wHeight !== undefined ? entry.wHeight : entry.height, 120));
-    let angle = num(entry.wRotation, 0) * Math.PI / 180;
-    let cos = Math.abs(Math.cos(angle));
-    let sin = Math.abs(Math.sin(angle));
-    let bw = w * cos + h * sin;
-    let bh = w * sin + h * cos;
-    let cx = x + w / 2;
-    let cy = y + h / 2;
-    return { x: x, y: y, w: w, h: h, x0: cx - bw / 2, x1: cx + bw / 2, y0: cy - bh / 2, y1: cy + bh / 2 };
+    let turned = Math.round(num(entry.wRotation, 0)) % 180 !== 0;
+    let fw = turned ? h : w;
+    let fh = turned ? w : h;
+    return { x: x, y: y, w: w, h: h, fw: fw, fh: fh, turned: turned, x0: x, x1: x + fw, y0: y, y1: y + fh };
 }
 
 function anchored(entry) {
@@ -203,40 +199,38 @@ function fit(widgets, source, target, insets) {
         members.forEach(function(i) {
             let b = boxes[i];
             let e = result[i];
-            let w = Math.max(10, Math.round(b.w * k));
-            let h = Math.max(10, Math.round(b.h * k));
+            let fw = Math.max(10, Math.round(b.fw * k));
+            let fh = Math.max(10, Math.round(b.fh * k));
             let x = Math.round(b.x * k + offsets[c].x);
             let y = Math.round(b.y * k + offsets[c].y);
             let flushL = b.x <= 0.5;
-            let flushR = b.x + b.w >= source.width - 0.5;
+            let flushR = b.x + b.fw >= source.width - 0.5;
             let flushT = b.y <= 0.5;
-            let flushB = b.y + b.h >= source.height - 0.5;
-            if (flushL && flushR) w = target.width;
-            if (flushT && flushB) h = target.height;
+            let flushB = b.y + b.fh >= source.height - 0.5;
+            if (flushL && flushR) fw = target.width;
+            if (flushT && flushB) fh = target.height;
             if (flushL) x = 0;
-            else if (flushR) x = target.width - w;
+            else if (flushR) x = target.width - fw;
             if (flushT) y = 0;
-            else if (flushB) y = target.height - h;
-            let stretchW = !!(e.stretchWidth || e.wStretchWidth);
-            let stretchH = !!(e.stretchHeight || e.wStretchHeight);
-            if (stretchW) {
+            else if (flushB) y = target.height - fh;
+            if (e.stretchWidth || e.wStretchWidth) {
                 x = 0;
-                w = target.width;
+                fw = target.width;
             } else {
-                w = Math.min(w, target.width);
-                x = Math.max(0, Math.min(target.width - w, x));
+                fw = Math.min(fw, target.width);
+                x = Math.max(0, Math.min(target.width - fw, x));
             }
-            if (stretchH) {
+            if (e.stretchHeight || e.wStretchHeight) {
                 y = 0;
-                h = target.height;
+                fh = target.height;
             } else {
-                h = Math.min(h, target.height);
-                y = Math.max(0, Math.min(target.height - h, y));
+                fh = Math.min(fh, target.height);
+                y = Math.max(0, Math.min(target.height - fh, y));
             }
             e.wX = x;
             e.wY = y;
-            e.wWidth = w;
-            e.wHeight = h;
+            e.wWidth = b.turned ? fh : fw;
+            e.wHeight = b.turned ? fw : fh;
         });
     });
     return result;
