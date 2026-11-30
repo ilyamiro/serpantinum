@@ -61,7 +61,6 @@
 
   --homepage-footer-bg: #eee8da;
   --navbar-bg: #fff9ec;
-  --navbar-bg-scrolled: rgba(255, 249, 236, 0.86);
   --navbar-link-text: #4a4739;
 }
 
@@ -103,7 +102,6 @@
 
   --homepage-footer-bg: #e8e7ef;
   --navbar-bg: #f9f9ff;
-  --navbar-bg-scrolled: rgba(249, 249, 255, 0.86);
   --navbar-link-text: #44474f;
 }
 
@@ -145,7 +143,6 @@
 
   --homepage-footer-bg: #ebe8dc;
   --navbar-bg: #fcfaec;
-  --navbar-bg-scrolled: rgba(252, 250, 236, 0.86);
   --navbar-link-text: #47483b;
 }
 
@@ -187,7 +184,6 @@
 
   --homepage-footer-bg: #ece6ee;
   --navbar-bg: #fdf7ff;
-  --navbar-bg-scrolled: rgba(253, 247, 255, 0.86);
   --navbar-link-text: #48454e;
 }
 
@@ -235,7 +231,6 @@
 
   --homepage-footer-bg: #100e07;
   --navbar-bg: #15130c;
-  --navbar-bg-scrolled: rgba(21, 19, 12, 0.84);
   --navbar-link-text: #e8e2d4;
 }
 
@@ -277,7 +272,6 @@
 
   --homepage-footer-bg: #0c0e13;
   --navbar-bg: #111318;
-  --navbar-bg-scrolled: rgba(17, 19, 24, 0.84);
   --navbar-link-text: #e2e2e9;
 }
 
@@ -319,7 +313,6 @@
 
   --homepage-footer-bg: #0e0f08;
   --navbar-bg: #13140c;
-  --navbar-bg-scrolled: rgba(19, 20, 12, 0.84);
   --navbar-link-text: #e5e3d6;
 }
 
@@ -361,7 +354,6 @@
 
   --homepage-footer-bg: #0f0d13;
   --navbar-bg: #141318;
-  --navbar-bg-scrolled: rgba(20, 19, 24, 0.84);
   --navbar-link-text: #e6e1e9;
 }
 
@@ -395,8 +387,7 @@ textarea {
   box-shadow: none;
   transition:
     background-color 260ms var(--ease-out),
-    border-color 260ms var(--ease-out),
-    backdrop-filter 260ms var(--ease-out);
+    border-color 260ms var(--ease-out);
 }
 
 html[data-hero-page='true']:not([data-scrolled='true']) .navbar {
@@ -406,9 +397,7 @@ html[data-hero-page='true']:not([data-scrolled='true']) .navbar {
 }
 
 html[data-scrolled='true'] .navbar {
-  background-color: var(--navbar-bg-scrolled);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  background-color: var(--navbar-bg);
   border-bottom: 1px solid var(--surface-border);
 }
 
