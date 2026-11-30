@@ -1341,7 +1341,9 @@
           "desc": "Czy na pewno chcesz zastosować ten preset bez wcześniejszego zapisania własnych ustawień? Zastąpi on bieżące ustawienia i nie będzie można ich odzyskać.",
           "dont_show": "Nie pokazuj ponownie",
           "apply": "Zastosuj",
-          "cancel": "Anuluj"
+          "cancel": "Anuluj",
+          "applying": "Stosowanie presetu",
+          "applying_desc": "Chwileczkę, wygląd powłoki jest zmieniany"
         },
         "export": {
           "button": "Eksportuj",

@@ -329,7 +329,9 @@
           "desc": "Öz ayarlarınızı əvvəlcə saxlamadan bu hazır ayarı tətbiq etmək istədiyinizə əminsiniz? Mövcud ayarlarınız əvəz olunacaq və onları bərpa edə bilməyəcəksiniz.",
           "dont_show": "Bunu bir daha göstərmə",
           "apply": "Tətbiq et",
-          "cancel": "Ləğv et"
+          "cancel": "Ləğv et",
+          "applying": "Hazır ayar tətbiq olunur",
+          "applying_desc": "Bir az gözləyin, interfeys yenidən tərtib olunur"
         },
         "export": {
           "button": "İxrac et",

@@ -329,7 +329,9 @@
           "desc": "Voulez-vous vraiment appliquer ce préréglage sans enregistrer d'abord vos propres paramètres ? Il remplacera vos paramètres actuels et vous ne pourrez pas les récupérer.",
           "dont_show": "Ne plus afficher",
           "apply": "Appliquer",
-          "cancel": "Annuler"
+          "cancel": "Annuler",
+          "applying": "Application du préréglage",
+          "applying_desc": "Un instant, votre shell change de style"
         },
         "export": {
           "button": "Exporter",

@@ -329,7 +329,9 @@
           "desc": "Möchtest du diese Voreinstellung wirklich anwenden, ohne zuerst deine eigenen Einstellungen zu speichern? Sie überschreibt deine aktuellen Einstellungen, die du dann nicht wiederherstellen kannst.",
           "dont_show": "Nicht mehr anzeigen",
           "apply": "Anwenden",
-          "cancel": "Abbrechen"
+          "cancel": "Abbrechen",
+          "applying": "Voreinstellung wird angewendet",
+          "applying_desc": "Einen Moment, deine Shell wird neu gestaltet"
         },
         "export": {
           "button": "Exportieren",

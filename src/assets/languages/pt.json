@@ -329,7 +329,9 @@
           "desc": "Tem certeza de que deseja aplicar esta predefinição sem salvar suas configurações primeiro? Ela substituirá suas configurações atuais e você não poderá recuperá-las.",
           "dont_show": "Não mostrar novamente",
           "apply": "Aplicar",
-          "cancel": "Cancelar"
+          "cancel": "Cancelar",
+          "applying": "Aplicando predefinição",
+          "applying_desc": "Aguarde, seu shell está ganhando um novo visual"
         },
         "export": {
           "button": "Exportar",

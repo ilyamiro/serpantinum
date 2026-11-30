@@ -329,7 +329,9 @@
           "desc": "Weet je zeker dat je deze voorinstelling wilt toepassen zonder eerst je eigen instellingen op te slaan? Je huidige instellingen worden overschreven en kunnen niet worden hersteld.",
           "dont_show": "Niet meer tonen",
           "apply": "Toepassen",
-          "cancel": "Annuleren"
+          "cancel": "Annuleren",
+          "applying": "Voorinstelling toepassen",
+          "applying_desc": "Even geduld, je shell krijgt een nieuwe stijl"
         },
         "export": {
           "button": "Exporteren",

@@ -329,7 +329,9 @@
           "desc": "Vuoi davvero applicare questa preimpostazione senza prima salvare le tue impostazioni? Sostituirà le impostazioni attuali e non potrai recuperarle.",
           "dont_show": "Non mostrare più",
           "apply": "Applica",
-          "cancel": "Annulla"
+          "cancel": "Annulla",
+          "applying": "Applicazione del preset",
+          "applying_desc": "Un attimo, la shell sta cambiando stile"
         },
         "export": {
           "button": "Esporta",

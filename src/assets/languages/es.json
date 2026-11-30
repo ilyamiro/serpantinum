@@ -329,7 +329,9 @@
           "desc": "¿Seguro que quieres aplicar este preajuste sin guardar antes tu configuración? Sobrescribirá tu configuración actual y no podrás recuperarla.",
           "dont_show": "No volver a mostrar",
           "apply": "Aplicar",
-          "cancel": "Cancelar"
+          "cancel": "Cancelar",
+          "applying": "Aplicando preajuste",
+          "applying_desc": "Un momento, tu shell se está renovando"
         },
         "export": {
           "button": "Exportar",

@@ -19,38 +19,11 @@ Rectangle {
     property real flashOpacity: 0.0
 
     readonly property var settings: modelData.settings || {}
-    readonly property var snapshot: modelData.snapshot || null
     readonly property var themeSettings: settings.theme || {}
     readonly property var presetPalette: modelData.palette || themeSettings.colors || {}
 
     function paletteColor(key, fallback) {
         return presetPalette[key] ? presetPalette[key] : fallback;
-    }
-
-    readonly property string wallpaperPath: {
-        let walls = modelData.wallpapers || {};
-        let p = modelData.wallpaperFile || walls[previewScreen] || walls[Object.keys(walls)[0]] || "";
-        if (!p || /\.(mp4|mkv|mov|webm)$/i.test(p)) return "";
-        return p.indexOf("://") !== -1 ? p : ("file://" + p);
-    }
-
-    readonly property var snapshotLayers: snapshot ? [snapshot.dock, snapshot.bar].filter(l => l && l.file) : []
-    readonly property var widgetsLayer: (snapshot && snapshot.widgets) ? snapshot.widgets : (modelData.isSystem ? null : (tab.capturedWidgets[modelData.id] || null))
-
-    function layerSource(layer) {
-        return layer ? ("file://" + tab.presetDir(modelData) + "/" + layer.file + "?v=" + (modelData.created || 0)) : "";
-    }
-
-    readonly property var primaryScreen: Quickshell.screens.length > 0 ? Quickshell.screens[0] : null
-    readonly property string previewScreen: snapshot ? snapshot.screen : (primaryScreen ? primaryScreen.name : "")
-    readonly property real previewWidth: snapshot ? snapshot.width : (primaryScreen ? primaryScreen.width : 1920)
-    readonly property real previewHeight: snapshot ? snapshot.height : (primaryScreen ? primaryScreen.height : 1080)
-    readonly property var previewWidgets: {
-        let widgets = modelData.widgets || {};
-        let list = widgets[previewScreen.replace(/[^a-zA-Z0-9_-]/g, "_")] || widgets[previewScreen];
-        let result = [];
-        for (let i = 0; list && i < list.length; i++) result.push(list[i]);
-        return result;
     }
 
     readonly property string createdText: {
@@ -116,88 +89,15 @@ Rectangle {
         }
     }
 
-    Rectangle {
+    PresetPreview {
         id: previewBox
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.top: parent.top
-        height: Math.round(width * presetCard.previewHeight / presetCard.previewWidth)
-        color: presetCard.modelData.isSystem ? "#404040" : presetCard.paletteColor("mantle", Qt.darker(presetCard.accentColor, 1.15))
-
-        layer.enabled: true
-        layer.effect: MultiEffect {
-            maskEnabled: true
-            maskSource: previewMask
-        }
-
-        Item {
-            id: previewMask
-            anchors.fill: parent
-            visible: false
-            layer.enabled: true
-
-            Rectangle {
-                width: parent.width
-                height: parent.height + ThemeBackend.borderRadius * 2
-                radius: ThemeBackend.borderRadius
-                color: "white"
-            }
-        }
-
-        BoundedImage {
-            anchors.fill: parent
-            source: presetCard.wallpaperPath
-            fillMode: Image.PreserveAspectCrop
-            asynchronous: true
-        }
-
-        Item {
-            id: virtualScreen
-            width: presetCard.previewWidth
-            height: presetCard.previewHeight
-            transformOrigin: Item.TopLeft
-            scale: previewBox.width / width
-            enabled: false
-
-            Repeater {
-                model: (presetCard.widgetsLayer && widgetsImage.status !== Image.Error) ? [] : presetCard.previewWidgets
-                delegate: WidgetPresetMiniWidget {
-                    tab: presetCard.tab
-                    monName: presetCard.previewScreen
-                    previewWidth: presetCard.previewWidth
-                    previewHeight: presetCard.previewHeight
-                }
-            }
-
-            Image {
-                id: widgetsImage
-                x: presetCard.widgetsLayer ? presetCard.widgetsLayer.x : 0
-                y: presetCard.widgetsLayer ? presetCard.widgetsLayer.y : 0
-                width: presetCard.widgetsLayer ? presetCard.widgetsLayer.w : 0
-                height: presetCard.widgetsLayer ? presetCard.widgetsLayer.h : 0
-                source: presetCard.layerSource(presetCard.widgetsLayer)
-                fillMode: Image.Stretch
-                asynchronous: true
-                smooth: true
-                mipmap: true
-            }
-
-            Repeater {
-                model: presetCard.snapshotLayers
-                delegate: Image {
-                    required property var modelData
-                    x: modelData.x
-                    y: modelData.y
-                    width: modelData.w
-                    height: modelData.h
-                    source: presetCard.layerSource(modelData)
-                    fillMode: Image.Stretch
-                    asynchronous: true
-                    smooth: true
-                    mipmap: true
-                }
-            }
-        }
+        tab: presetCard.tab
+        preset: presetCard.modelData
+        roundBottom: false
+        baseColor: presetCard.accentColor
     }
 
     Item {

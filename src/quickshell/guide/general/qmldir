@@ -9,6 +9,7 @@ CommunityPresetsTab 1.0 CommunityPresetsTab.qml
 SettingsPresetCard 1.0 SettingsPresetCard.qml
 SaveSettingsPresetPopup 1.0 SaveSettingsPresetPopup.qml
 ApplyPresetConfirmPopup 1.0 ApplyPresetConfirmPopup.qml
+PresetPreview 1.0 PresetPreview.qml
 singleton PresetsCache 1.0 PresetsCache.qml
 GeneralTimeSection 1.0 GeneralTimeSection.qml
 GeneralTelemetrySection 1.0 GeneralTelemetrySection.qml

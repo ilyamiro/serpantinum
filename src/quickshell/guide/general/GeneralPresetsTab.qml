@@ -277,7 +277,7 @@ GuideTab {
 
     function requestApply(preset) {
         if (skipConfirm) {
-            applyPreset(preset);
+            confirmPopup.openApplying(preset);
         } else {
             confirmPopup.openFor(preset);
         }
@@ -375,6 +375,7 @@ GuideTab {
     ApplyPresetConfirmPopup {
         id: confirmPopup
         rootObj: presetsTabRoot.rootObj
+        tab: presetsTabRoot
         onConfirmed: function(preset, dontShowAgain) {
             if (dontShowAgain) {
                 presetsTabRoot.skipConfirm = true;
