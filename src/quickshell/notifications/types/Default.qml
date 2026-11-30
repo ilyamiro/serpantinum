@@ -29,14 +29,21 @@ Notification {
             }
 
             Text {
+                id: fallbackGlyph
 		anchors.centerIn: parent
-		anchors.horizontalCenterOffset: 1
-		anchors.verticalCenterOffset: -1
+		anchors.horizontalCenterOffset: faceRoot.isMaterial ? width / 2 - (fallbackMetrics.tightBoundingRect.x + fallbackMetrics.tightBoundingRect.width / 2) : 1
+		anchors.verticalCenterOffset: faceRoot.isMaterial ? height / 2 - (baselineOffset + fallbackMetrics.tightBoundingRect.y + fallbackMetrics.tightBoundingRect.height / 2) : -1
                 visible: !notifIcon.visible && !faceRoot.isChristmas
                 text: "󰋽"
                 font.family: ThemeBackend.fontFamily
                 font.pixelSize: s(22)
                 color: faceRoot.isMaterial ? faceRoot.accentColor : faceRoot.bodyText
+
+                TextMetrics {
+                    id: fallbackMetrics
+                    font: fallbackGlyph.font
+                    text: fallbackGlyph.text
+                }
             }
 
             Text {
