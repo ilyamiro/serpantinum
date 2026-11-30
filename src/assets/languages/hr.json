@@ -2643,12 +2643,10 @@
     "title": "Što je novo",
     "exit": "Izlaz",
     "notes": {
-      "community_presets": "Predlošci zajednice: pregledajte, instalirajte i dijelite predloške na serpantinum.dev/presets",
-      "serp_zip": "Dijelite predloške kao .serp.zip datoteku i instalirajte ih dvostrukim klikom",
-      "lock_intros": "Nove animacije pojavljivanja zaključanog zaslona: božićna mećava, tekuća kap, okretanje pločica, glitch topljenje, rasprsnuće, okretanje stranice i žar",
-      "lock_blur": "Podesivo zamućenje pozadine zaključanog zaslona",
-      "bar_accents": "Boja naglaska za svaki modul trake",
-      "wallpaper_search": "Brže pretraživanje pozadina s oznakama razlučivosti"
+      "preset_sharing": "Ispravci dijeljenja predložaka: dijeljeni predlošci sada zadržavaju sve postavke, stilove trake i widgete",
+      "preset_scaling": "Widgeti predložaka prilagođavaju se veličini i omjeru vašeg zaslona",
+      "preset_images": "Widgeti slika u predlošcima sada dolaze sa svojim slikama",
+      "preset_widgets": "Widgeti bilješki, korisnika i GitHuba sada se mogu dijeliti u predlošcima"
     }
   }
 }

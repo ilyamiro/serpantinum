@@ -2643,12 +2643,10 @@
     "title": "Co nowego",
     "exit": "Wyjdź",
     "notes": {
-      "community_presets": "Presety społeczności: przeglądaj, instaluj i udostępniaj presety na serpantinum.dev/presets",
-      "serp_zip": "Udostępniaj presety jako plik .serp.zip i instaluj je podwójnym kliknięciem",
-      "lock_intros": "Nowe animacje wejścia ekranu blokady: świąteczna zamieć, płynna kropla, obrót kafelków, glitchowe topnienie, rozbicie, przewracanie strony i żarzący się ogień",
-      "lock_blur": "Regulowane rozmycie tła ekranu blokady",
-      "bar_accents": "Kolor akcentu dla każdego modułu paska",
-      "wallpaper_search": "Szybsze wyszukiwanie tapet z oznaczeniami rozdzielczości"
+      "preset_sharing": "Poprawki udostępniania presetów: udostępnione presety zachowują teraz wszystkie ustawienia, style paska i widżety",
+      "preset_scaling": "Widżety presetów dopasowują się do rozmiaru i proporcji Twojego ekranu",
+      "preset_images": "Widżety obrazów w presetach zawierają teraz swoje obrazy",
+      "preset_widgets": "Widżety notatek, użytkownika i GitHub można teraz udostępniać w presetach"
     }
   }
 }

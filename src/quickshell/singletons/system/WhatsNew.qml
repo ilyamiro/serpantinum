@@ -7,7 +7,7 @@ import "../../"
 Item {
     id: root
 
-    readonly property string release: "2.6.1"
+    readonly property string release: "2.6.2"
 
     readonly property string helperScript: Caching.serpantinumDir + "/scripts/whats_new.sh"
 

@@ -5,12 +5,10 @@ Item {
     id: root
 
     readonly property var notes: [
-        I18n.t("whatsnew.notes.community_presets", "Community presets: browse, install and share presets at serpantinum.dev/presets"),
-        I18n.t("whatsnew.notes.serp_zip", "Share presets as a .serp.zip file and install them with a double click"),
-        I18n.t("whatsnew.notes.lock_intros", "New lockscreen intro animations: Christmas blizzard, liquid drop, tile flip, glitch melt, shatter, page curl and ember burn"),
-        I18n.t("whatsnew.notes.lock_blur", "Adjustable lockscreen background blur"),
-        I18n.t("whatsnew.notes.bar_accents", "Accent color for each bar module"),
-        I18n.t("whatsnew.notes.wallpaper_search", "Faster wallpaper search with resolution badges")
+        I18n.t("whatsnew.notes.preset_sharing", "Preset sharing fixes: shared presets now keep all their settings, bar styles and widgets"),
+        I18n.t("whatsnew.notes.preset_scaling", "Preset widgets adapt to your screen size and aspect ratio"),
+        I18n.t("whatsnew.notes.preset_images", "Image widgets in presets now come with their pictures"),
+        I18n.t("whatsnew.notes.preset_widgets", "Notes, user and GitHub widgets can now be shared in presets")
     ]
 
     implicitHeight: notesColumn.implicitHeight

@@ -2643,12 +2643,10 @@
     "title": "Có gì mới",
     "exit": "Thoát",
     "notes": {
-      "community_presets": "Preset cộng đồng: duyệt, cài đặt và chia sẻ preset tại serpantinum.dev/presets",
-      "serp_zip": "Chia sẻ preset dưới dạng tệp .serp.zip và cài đặt bằng cách nhấp đúp",
-      "lock_intros": "Hiệu ứng mở màn hình khóa mới: bão tuyết Giáng sinh, giọt chất lỏng, lật ô, tan chảy glitch, vỡ vụn, lật trang và than hồng",
-      "lock_blur": "Độ mờ nền màn hình khóa có thể điều chỉnh",
-      "bar_accents": "Màu nhấn cho từng mô-đun thanh",
-      "wallpaper_search": "Tìm hình nền nhanh hơn với nhãn độ phân giải"
+      "preset_sharing": "Sửa lỗi chia sẻ preset: preset được chia sẻ giờ giữ lại toàn bộ cài đặt, kiểu thanh và widget",
+      "preset_scaling": "Widget của preset tự điều chỉnh theo kích thước và tỷ lệ màn hình của bạn",
+      "preset_images": "Widget hình ảnh trong preset giờ đi kèm hình ảnh của chúng",
+      "preset_widgets": "Giờ có thể chia sẻ widget ghi chú, người dùng và GitHub trong preset"
     }
   }
 }

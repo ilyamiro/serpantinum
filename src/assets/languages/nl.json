@@ -2643,12 +2643,10 @@
     "title": "Wat is er nieuw",
     "exit": "Afsluiten",
     "notes": {
-      "community_presets": "Communitypresets: bekijk, installeer en deel presets op serpantinum.dev/presets",
-      "serp_zip": "Deel presets als .serp.zip-bestand en installeer ze met een dubbelklik",
-      "lock_intros": "Nieuwe introanimaties voor het vergrendelscherm: kerstsneeuwstorm, vloeibare druppel, tegelflip, glitch-smelt, versplintering, pagina omslaan en smeulend vuur",
-      "lock_blur": "Instelbare achtergrondvervaging voor het vergrendelscherm",
-      "bar_accents": "Accentkleur voor elke balkmodule",
-      "wallpaper_search": "Sneller zoeken naar achtergronden met resolutielabels"
+      "preset_sharing": "Oplossingen voor het delen van presets: gedeelde presets behouden nu al hun instellingen, balkstijlen en widgets",
+      "preset_scaling": "Preset-widgets passen zich aan het formaat en de beeldverhouding van je scherm aan",
+      "preset_images": "Afbeeldingswidgets in presets bevatten nu hun afbeeldingen",
+      "preset_widgets": "Notitie-, gebruikers- en GitHub-widgets kunnen nu in presets worden gedeeld"
     }
   }
 }

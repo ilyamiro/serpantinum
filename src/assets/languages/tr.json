@@ -2643,12 +2643,10 @@
     "title": "Yenilikler",
     "exit": "Çık",
     "notes": {
-      "community_presets": "Topluluk ön ayarları: serpantinum.dev/presets adresinde ön ayarlara göz atın, yükleyin ve paylaşın",
-      "serp_zip": "Ön ayarları .serp.zip dosyası olarak paylaşın ve çift tıklamayla yükleyin",
-      "lock_intros": "Yeni kilit ekranı giriş animasyonları: Noel tipisi, sıvı damla, karo çevirme, glitch erimesi, parçalanma, sayfa çevirme ve kor yanığı",
-      "lock_blur": "Ayarlanabilir kilit ekranı arka plan bulanıklığı",
-      "bar_accents": "Her çubuk modülü için vurgu rengi",
-      "wallpaper_search": "Çözünürlük etiketleriyle daha hızlı duvar kâğıdı arama"
+      "preset_sharing": "Ön ayar paylaşımı düzeltmeleri: paylaşılan ön ayarlar artık tüm ayarlarını, çubuk stillerini ve widget'larını koruyor",
+      "preset_scaling": "Ön ayar widget'ları ekranınızın boyutuna ve en boy oranına uyum sağlar",
+      "preset_images": "Ön ayarlardaki görsel widget'ları artık görselleriyle birlikte gelir",
+      "preset_widgets": "Not, kullanıcı ve GitHub widget'ları artık ön ayarlarda paylaşılabilir"
     }
   }
 }

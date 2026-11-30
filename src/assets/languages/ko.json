@@ -2643,12 +2643,10 @@
     "title": "새로운 기능",
     "exit": "나가기",
     "notes": {
-      "community_presets": "커뮤니티 프리셋: serpantinum.dev/presets에서 프리셋을 둘러보고 설치하고 공유하세요",
-      "serp_zip": "프리셋을 .serp.zip 파일로 공유하고 더블 클릭으로 설치",
-      "lock_intros": "새로운 잠금 화면 시작 애니메이션: 크리스마스 눈보라, 액체 방울, 타일 뒤집기, 글리치 녹임, 산산조각, 페이지 넘김, 잉걸불",
-      "lock_blur": "잠금 화면 배경 흐림 조절",
-      "bar_accents": "바 모듈별 강조 색상",
-      "wallpaper_search": "해상도 배지가 있는 더 빠른 배경화면 검색"
+      "preset_sharing": "프리셋 공유 수정: 공유한 프리셋이 이제 모든 설정, 바 스타일, 위젯을 유지합니다",
+      "preset_scaling": "프리셋 위젯이 화면 크기와 비율에 맞게 조정됩니다",
+      "preset_images": "프리셋의 이미지 위젯에 이제 이미지가 함께 포함됩니다",
+      "preset_widgets": "이제 메모, 사용자, GitHub 위젯을 프리셋으로 공유할 수 있습니다"
     }
   }
 }

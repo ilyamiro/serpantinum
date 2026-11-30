@@ -2643,12 +2643,10 @@
     "title": "Novità",
     "exit": "Esci",
     "notes": {
-      "community_presets": "Preset della community: sfoglia, installa e condividi preset su serpantinum.dev/presets",
-      "serp_zip": "Condividi i preset come file .serp.zip e installali con un doppio clic",
-      "lock_intros": "Nuove animazioni di apertura della schermata di blocco: bufera natalizia, goccia liquida, ribaltamento delle tessere, fusione glitch, frantumazione, voltapagina e braci",
-      "lock_blur": "Sfocatura dello sfondo della schermata di blocco regolabile",
-      "bar_accents": "Colore di accento per ogni modulo della barra",
-      "wallpaper_search": "Ricerca di sfondi più veloce con indicatori di risoluzione"
+      "preset_sharing": "Correzioni alla condivisione dei preset: ora mantengono tutte le impostazioni, gli stili della barra e i widget",
+      "preset_scaling": "I widget dei preset si adattano alle dimensioni e alle proporzioni del tuo schermo",
+      "preset_images": "I widget immagine nei preset ora includono le loro immagini",
+      "preset_widgets": "Ora puoi condividere nei preset i widget di note, utente e GitHub"
     }
   }
 }
