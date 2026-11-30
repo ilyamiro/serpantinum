@@ -56,6 +56,12 @@ describe("parsePresetText", () => {
     expect(parsed.shellVersion).toBe("1.2.3");
   });
 
+  it("keeps the screen size the layout was made on", () => {
+    expect(parsePresetText(JSON.stringify({ ...base(), canvas: { width: 2560, height: 1440 } })).canvas).toEqual({ width: 2560, height: 1440 });
+    expect(parsePresetText(JSON.stringify({ ...base(), snapshot: { width: 1366, height: 768 } })).canvas).toEqual({ width: 1366, height: 768 });
+    expect(parsePresetText(JSON.stringify({ ...base(), canvas: { width: 5, height: "x" } })).canvas).toEqual({ width: 1920, height: 1080 });
+  });
+
   it("rejects wrong kind, format, palette and invalid JSON", () => {
     expect(code(() => parsePresetText("{"))).toBe("invalid_preset");
     expect(code(() => parsePresetText(JSON.stringify({ ...base(), kind: "x" })))).toBe("invalid_preset");

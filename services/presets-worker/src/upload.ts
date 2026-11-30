@@ -63,6 +63,18 @@ export interface ParsedPreset {
   palette: Palette;
   settings: Record<string, unknown>;
   widgets: Record<string, unknown>[];
+  canvas: { width: number; height: number };
+}
+
+function canvasSize(data: any): { width: number; height: number } {
+  for (const source of [data.canvas, data.snapshot]) {
+    if (!source || typeof source !== "object") continue;
+    const width = Number(source.width);
+    const height = Number(source.height);
+    const ok = (n: number) => Number.isFinite(n) && n >= 320 && n <= 16384;
+    if (ok(width) && ok(height)) return { width: Math.round(width), height: Math.round(height) };
+  }
+  return { width: 1920, height: 1080 };
 }
 
 export function parsePresetText(text: string): ParsedPreset {
@@ -84,6 +96,7 @@ export function parsePresetText(text: string): ParsedPreset {
     palette,
     settings: sanitize(data.settings),
     widgets: sanitizeWidgets(data.widgets),
+    canvas: canvasSize(data),
   };
 }
 
@@ -185,6 +198,7 @@ export async function uploadPreset(ctx: Ctx): Promise<Response> {
     palette: parsed.palette,
     settings: parsed.settings,
     widgets: parsed.widgets,
+    canvas: parsed.canvas,
     wallpaper: {
       file: "wallpaper.jpg",
       url: urls.wallpaperUrl,

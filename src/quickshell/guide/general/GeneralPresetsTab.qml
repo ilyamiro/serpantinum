@@ -293,8 +293,13 @@ GuideTab {
         Config.replaceSettings(CommunityPresets.withLocalMachineSettings(CommunityPresets.withInstalledDockApps(settings)));
 
         let widgets = preset.widgets || {};
+        let snapshot = preset.snapshot || null;
+        let snapshotMon = snapshot && snapshot.screen ? String(snapshot.screen).replace(/[^a-zA-Z0-9_-]/g, "_") : "";
         for (let mon in widgets) {
-            CommunityPresets.applyWidgets(mon, widgets[mon]);
+            let list = widgets[mon];
+            let screen = mon === snapshotMon ? Quickshell.screens.find(s => s.name.replace(/[^a-zA-Z0-9_-]/g, "_") === mon) : null;
+            if (screen) list = CommunityPresets.fitWidgets(list, snapshot, preset.settings, screen);
+            CommunityPresets.applyWidgets(mon, list);
         }
 
         let walls = preset.wallpapers || {};

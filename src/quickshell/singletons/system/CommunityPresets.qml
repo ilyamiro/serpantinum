@@ -4,6 +4,7 @@ import Quickshell
 import Quickshell.Io
 import "../../"
 import "CommunityPresetSafety.js" as Safety
+import "PresetLayout.js" as Layout
 
 Item {
     id: root
@@ -161,6 +162,11 @@ Item {
         return result;
     }
 
+    function fitWidgets(widgets, source, settings, screen) {
+        let bar = (settings && Object.keys(settings).length > 0) ? settings : Config.rawSettings;
+        return Layout.fit(widgets, Layout.sourceCanvas(source), { width: screen.width, height: screen.height }, Layout.barInsets(bar));
+    }
+
     function applyWidgets(mon, widgets) {
         let list = (Array.isArray(widgets) ? widgets : []).map((w, i) => Object.assign({}, w, {
             wId: "w_" + Date.now() + "_" + i + "_" + Math.floor(Math.random() * 1000)
@@ -261,7 +267,7 @@ Item {
         if (Object.keys(settings).length > 0) Config.replaceSettings(root.withInstalledDockApps(root.withPresetVisuals(settings)));
         let widgets = root.sanitizeWidgets(preset.widgets);
         let screen = Quickshell.screens.length > 0 ? Quickshell.screens[0] : null;
-        if (screen) root.applyWidgets(screen.name.replace(/[^a-zA-Z0-9_-]/g, "_"), widgets);
+        if (screen) root.applyWidgets(screen.name.replace(/[^a-zA-Z0-9_-]/g, "_"), root.fitWidgets(widgets, preset, settings, screen));
         if (preset.wallpaper === null) return true;
         wallpaperProc.command = ["bash", "-c",
             "[ -f \"$1\" ] && mkdir -p \"$2\" && cp -f \"$1\" \"$3\"",
@@ -422,6 +428,7 @@ Item {
             palette: palette,
             settings: settings,
             widgets: root.sanitizeWidgets(doc.widgets),
+            canvas: Layout.sourceCanvas(doc),
             source: "file",
             wallpaper: file.wallpaper !== "" ? { file: "wallpaper.jpg" } : null
         };
@@ -478,6 +485,7 @@ Item {
             palette: preset.palette || ((preset.settings || {}).theme || {}).colors || {},
             settings: root.sanitize(preset.settings),
             widgets: root.sanitizeWidgets(widgetList),
+            canvas: { width: layout.width, height: layout.height },
             snapshot: layout
         };
         let base = doc.name.replace(/[\/\\:*?"<>|\x00-\x1f\x7f]/g, "").replace(/^[\s.]+/, "").trim().replace(/\s+/g, "_").slice(0, 80) || String(preset.id);
