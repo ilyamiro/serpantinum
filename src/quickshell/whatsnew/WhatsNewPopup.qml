@@ -83,7 +83,7 @@ ShellOverlayWindow {
         id: card
         anchors.centerIn: parent
         width: popup.s(680)
-        height: cardLayout.implicitHeight + popup.s(28) * 2 + popup.s(popup.christmas ? 16 : 0)
+        height: hero.y + hero.height + cardLayout.implicitHeight + popup.s(22) + popup.s(28)
         color: ThemeBackend.base
         radius: ThemeBackend.clampedBorderRadius
         opacity: popup.reveal
@@ -97,6 +97,151 @@ ShellOverlayWindow {
             shadowBlur: 0.5
         }
 
+        Item {
+            id: hero
+            anchors.top: parent.top
+            anchors.left: parent.left
+            anchors.right: parent.right
+            height: heroColumn.implicitHeight + popup.s(24) * 2 + popup.s(popup.christmas ? 16 : 0)
+
+            Rectangle {
+                id: heroMask
+                anchors.fill: parent
+                topLeftRadius: card.radius
+                topRightRadius: card.radius
+                visible: false
+                layer.enabled: true
+            }
+
+            Item {
+                anchors.fill: parent
+                layer.enabled: true
+                layer.effect: MultiEffect {
+                    maskEnabled: true
+                    maskSource: heroMask
+                    maskThresholdMin: 0.5
+                    maskSpreadAtMin: 1.0
+                }
+
+                Rectangle {
+                    anchors.fill: parent
+                    color: Qt.alpha(ThemeBackend.mauve, 0.16)
+                }
+
+                Snake {
+                    anchors.fill: parent
+                    running: true
+                    unit: popup.s(55) / 100
+                    speed: 0.25
+                    segments: 32
+                    color: ThemeBackend.mauve
+                    opacity: 0.22 * popup.reveal
+                }
+
+                Loader {
+                    anchors.fill: parent
+                    opacity: popup.newReveal
+                    Component.onCompleted: setSource(Qt.resolvedUrl("../notifications/styles/MaterialDecor.qml"), { card: decorCard })
+                }
+            }
+
+            HoverHandler {
+                id: heroHover
+            }
+
+            QtObject {
+                id: decorCard
+                property color accentColor: ThemeBackend.mauve
+                property real contentTopPad: 0
+                property bool showIcon: false
+                property bool decorActive: true
+                property bool isHovered: heroHover.hovered
+                function s(v) { return popup.s(v * 1.8); }
+            }
+
+            ColumnLayout {
+                id: heroColumn
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.top: parent.top
+                anchors.margins: popup.s(24)
+                anchors.topMargin: popup.s(popup.christmas ? 40 : 24)
+                spacing: 0
+
+                RowLayout {
+                    Layout.fillWidth: true
+                    layoutDirection: I18n.layoutDirection
+
+                    Item {
+                        Layout.preferredWidth: popup.s(52)
+                        Layout.preferredHeight: popup.s(52)
+                        scale: popup.newReveal
+
+                        ShaderEffect {
+                            anchors.centerIn: parent
+                            width: parent.width / 0.72
+                            height: width
+                            property vector2d itemSize: Qt.vector2d(width, height)
+                            property color accentColor: ThemeBackend.mauve
+                            property vector4d cfg1: Qt.vector4d(10, 0.055, 1, 1)
+                            property vector4d cfg2: Qt.vector4d(10, 0.055, 1, 1)
+                            property vector4d params: Qt.vector4d(0, 0, 0, 0)
+                            fragmentShader: "file://" + Caching.serpantinumDir + "/assets/shaders/ui/loader_blob.frag.qsb"
+                        }
+
+                        Text {
+                            anchors.centerIn: parent
+                            text: popup.christmas ? "" : "󰚰"
+                            color: ThemeBackend.crust
+                            font.family: ThemeBackend.iconFont
+                            font.pixelSize: popup.s(22)
+                        }
+                    }
+
+                    Text {
+                        Layout.fillWidth: true
+                        Layout.leftMargin: popup.s(6)
+                        Layout.rightMargin: popup.s(6)
+                        text: popup.christmas ? I18n.t("whatsnew.christmas.title", "Christmas update") : I18n.t("whatsnew.title", "What's new")
+                        color: ThemeBackend.text
+                        font.family: ThemeBackend.fontFamily
+                        font.pixelSize: popup.s(26)
+                        font.bold: true
+                        horizontalAlignment: I18n.textAlignment
+                        elide: Text.ElideRight
+                        opacity: popup.oldReveal
+                    }
+                }
+
+                Text {
+                    Layout.fillWidth: true
+                    Layout.topMargin: popup.s(18)
+                    text: "v" + WhatsNew.currentVersion
+                    color: ThemeBackend.text
+                    font.family: ThemeBackend.fontFamily
+                    font.pixelSize: popup.s(44)
+                    font.weight: Font.DemiBold
+                    horizontalAlignment: I18n.textAlignment
+                    opacity: Math.min(1, popup.newReveal)
+                    transform: Translate {
+                        y: popup.s(10) * (1 - Math.min(1, popup.newReveal))
+                    }
+                }
+
+                Text {
+                    Layout.fillWidth: true
+                    visible: popup.hasPrevious
+                    text: "v" + WhatsNew.previousVersion
+                    color: ThemeBackend.subtext0
+                    font.family: ThemeBackend.fontFamily
+                    font.pixelSize: popup.s(14)
+                    font.strikeout: true
+                    horizontalAlignment: I18n.textAlignment
+                    opacity: 0.35 * popup.arrowReveal
+                }
+            }
+        }
+
         Loader {
             anchors.fill: parent
             active: popup.christmas
@@ -105,93 +250,12 @@ ShellOverlayWindow {
 
         ColumnLayout {
             id: cardLayout
-            anchors.fill: parent
+            anchors.top: hero.bottom
+            anchors.left: parent.left
+            anchors.right: parent.right
             anchors.margins: popup.s(28)
-            anchors.topMargin: popup.s(popup.christmas ? 44 : 28)
+            anchors.topMargin: popup.s(22)
             spacing: popup.s(18)
-
-            Text {
-                Layout.fillWidth: true
-                text: popup.christmas ? I18n.t("whatsnew.christmas.title", "Christmas update") : I18n.t("whatsnew.title", "What's new")
-                color: ThemeBackend.text
-                font.family: ThemeBackend.fontFamily
-                font.pixelSize: popup.s(26)
-                font.bold: true
-                horizontalAlignment: Text.AlignHCenter
-            }
-
-            Item {
-                id: versionRow
-                Layout.alignment: Qt.AlignHCenter
-                Layout.topMargin: -popup.s(10)
-                implicitWidth: versionItems.implicitWidth
-                implicitHeight: Math.max(oldText.y + oldText.height, arrowBox.y + arrowBox.height, newText.y + newText.height)
-
-                function inkCenter(textItem, metrics) {
-                    return textItem.baselineOffset + metrics.tightBoundingRect.y + metrics.tightBoundingRect.height / 2;
-                }
-
-                readonly property real centerLine: Math.max(
-                    popup.hasPrevious ? inkCenter(oldText, oldMetrics) : 0,
-                    popup.hasPrevious ? inkCenter(arrow, arrowMetrics) : 0,
-                    inkCenter(newText, newMetrics))
-
-                TextMetrics { id: oldMetrics; font: oldText.font; text: oldText.text }
-                TextMetrics { id: arrowMetrics; font: arrow.font; text: arrow.text }
-                TextMetrics { id: newMetrics; font: newText.font; text: newText.text }
-
-                Row {
-                    id: versionItems
-                    layoutDirection: I18n.layoutDirection
-                    spacing: popup.s(8)
-
-                    Text {
-                        id: oldText
-                        visible: popup.hasPrevious
-                        y: versionRow.centerLine - versionRow.inkCenter(oldText, oldMetrics)
-                        text: "v" + WhatsNew.previousVersion
-                        color: ThemeBackend.subtext0
-                        font.family: ThemeBackend.fontFamily
-                        font.pixelSize: popup.s(11)
-                        opacity: popup.oldReveal
-                    }
-
-                    Item {
-                        id: arrowBox
-                        visible: popup.hasPrevious
-                        y: versionRow.centerLine - versionRow.inkCenter(arrow, arrowMetrics)
-                        width: arrow.implicitWidth
-                        height: arrow.implicitHeight
-                        clip: true
-
-                        Text {
-                            id: arrow
-                            text: I18n.rtl ? "󰁍" : "󰁔"
-                            color: ThemeBackend.mauve
-                            font.family: ThemeBackend.iconFont
-                            font.pixelSize: popup.s(13)
-                            x: (I18n.rtl ? 1 : -1) * width * (1 - popup.arrowReveal)
-                            opacity: popup.arrowReveal
-                        }
-                    }
-
-                    Text {
-                        id: newText
-                        y: versionRow.centerLine - versionRow.inkCenter(newText, newMetrics)
-                        text: "v" + WhatsNew.currentVersion
-                        color: ThemeBackend.mauve
-                        font.family: ThemeBackend.fontFamily
-                        font.pixelSize: popup.s(19)
-                        font.bold: true
-                        opacity: Math.min(1, popup.newReveal)
-                        scale: 0.7 + 0.3 * popup.newReveal
-                    }
-                }
-            }
-
-            Item {
-                Layout.preferredHeight: popup.s(4)
-            }
 
             Loader {
                 id: notesLoader

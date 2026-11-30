@@ -32,7 +32,7 @@ Item {
                     width: Scaler.s(6)
                     height: Scaler.s(6)
                     radius: width / 2
-                    color: ThemeBackend.primary
+                    color: ThemeBackend.mauve
                 }
 
                 Text {
