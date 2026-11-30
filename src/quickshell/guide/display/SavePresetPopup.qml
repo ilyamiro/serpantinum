@@ -4,6 +4,7 @@ import Quickshell
 import "../../"
 import "../../reusables"
 import "../../widgets"
+import "../../reusables/canvas/CanvasGeometry.js" as CanvasGeometry
 
 GuideModal {
     id: savePresetPopup
@@ -243,6 +244,9 @@ GuideModal {
                                         if ("wImagePath" in item) item.wImagePath = modelData.imagePath || modelData.wImagePath || "";
                                         if ("previewMode" in item) item.previewMode = true;
                                         if ("screen" in item) item.screen = savePresetPopup.getScreen(savePresetPopup.targetMonitor);
+                                        let vProps = WidgetRegistry.variantProps(curMiniContainer.typeStr, curMiniContainer.variantStr);
+                                        if (vProps) CanvasGeometry.applyCustomProps(item, vProps);
+                                        CanvasGeometry.applyCustomProps(item, Object.assign(WidgetRegistry.extractProps(modelData), modelData.wProps || {}));
                                     }
                                 }
                             }

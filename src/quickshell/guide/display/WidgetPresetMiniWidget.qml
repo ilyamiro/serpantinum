@@ -2,6 +2,7 @@ import QtQuick
 import "../../"
 import "../../reusables"
 import "../../widgets"
+import "../../reusables/canvas/CanvasGeometry.js" as CanvasGeometry
 
 Item {
     id: miniWidgetContainer
@@ -68,6 +69,9 @@ Item {
                 if ("wImagePath" in item) item.wImagePath = modelData.imagePath || modelData.wImagePath || "";
                 if ("previewMode" in item) item.previewMode = true;
                 if ("screen" in item) item.screen = miniWidgetContainer.tab.getScreen(miniWidgetContainer.monName);
+                let vProps = WidgetRegistry.variantProps(miniWidgetContainer.typeStr, miniWidgetContainer.variantStr);
+                if (vProps) CanvasGeometry.applyCustomProps(item, vProps);
+                CanvasGeometry.applyCustomProps(item, Object.assign(WidgetRegistry.extractProps(modelData), modelData.wProps || {}));
             }
         }
     }
