@@ -51,8 +51,12 @@ function loadPresetInfo(url: string): Promise<PresetInfo> {
 }
 
 function sameScreen(canvas: Canvas): boolean {
+  const close = (a: number, b: number) => Math.abs(a - b) <= 2;
+  const matches = (w: number, h: number) =>
+    (close(w, canvas.width) && close(h, canvas.height)) || (close(w, canvas.height) && close(h, canvas.width));
   const {width, height} = window.screen;
-  return (width === canvas.width && height === canvas.height) || (width === canvas.height && height === canvas.width);
+  const ratio = window.devicePixelRatio || 1;
+  return matches(width, height) || matches(Math.round(width * ratio), Math.round(height * ratio));
 }
 
 function loadRatio(url: string): Promise<number> {
