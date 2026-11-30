@@ -190,6 +190,15 @@ GuideTab {
         if (k) barCfg.set(k, styleName);
     }
 
+    function accentFor(moduleId) {
+        let name = String(barValues[moduleId + "Accent"] || "");
+        return ThemeBackend.accentNames.indexOf(name) !== -1 ? name : BarModuleRegistry.defaultAccent(moduleId);
+    }
+
+    function setModuleAccent(moduleId, name) {
+        barCfg.set(moduleId + "Accent", name);
+    }
+
     function setPairedToggle(key, peerKey, val) {
         if (!val && peerKey && !Boolean(barModulesRoot[peerKey])) return;
         barCfg.set(key, val);

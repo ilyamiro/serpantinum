@@ -15,6 +15,8 @@ import "../christmas"
 BarPillFaceBase {
     id: root
 
+    readonly property color moduleAccent: themeAccent("bat")
+
     property string batStyle: String(readSetting("batStyle", "bat.style", "classic"))
     property bool showPercent: Boolean(readSetting("batShowPercent", "bat.showPercent", true))
     property bool showIcon: Boolean(readSetting("batShowIcon", "bat.showIcon", true))
@@ -84,7 +86,7 @@ BarPillFaceBase {
         if (isCharging) return isVertical ? ThemeBackend.green : Qt.lighter(ThemeBackend.green, 1.15);
         if (batCap <= 15) return ThemeBackend.red;
         if (batCap <= 25) return ThemeBackend.peach;
-        return ThemeBackend.teal;
+        return root.moduleAccent;
     }
 
     property color calmBatFillColor: {
@@ -92,7 +94,7 @@ BarPillFaceBase {
         if (isCharging) return ThemeBackend.green;
         if (batCap <= 15) return ThemeBackend.red;
         if (batCap <= 25) return ThemeBackend.peach;
-        return ThemeBackend.teal;
+        return root.moduleAccent;
     }
 
     property color calmBatBorderColor: {

@@ -13,6 +13,8 @@ import "../../"
 BarFaceBase {
     id: root
 
+    readonly property color moduleAccent: themeAccent("tray")
+
     readonly property bool isBottomBar: barWindow ? (barWindow.barPosition === "bottom") : false
     readonly property bool isRightAligned: module ? module.isRightAligned : true
     property bool isBottomAligned: true
@@ -165,7 +167,7 @@ BarFaceBase {
                     layer.enabled: true
                     layer.smooth: true
                     layer.effect: ShaderEffect {
-                        property color accentColor: ThemeBackend.mauve
+                        property color accentColor: root.moduleAccent
                         fragmentShader: "file://" + Caching.serpantinumDir + "/assets/shaders/ui/icon_recolor.frag.qsb"
                     }
                 }

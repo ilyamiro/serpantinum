@@ -8,6 +8,8 @@ import "../../"
 BarFaceBase {
     id: root
 
+    readonly property color moduleAccent: themeAccent("workspaces")
+
     readonly property string myOutput: (barWindow && barWindow.screen && barWindow.screen.name) ? barWindow.screen.name : ""
 
     SubscriptionGate {

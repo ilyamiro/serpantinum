@@ -60,6 +60,7 @@ QtObject {
             icon: "󰮯",
             defaultVariant: "pills",
             styleKey: "workspacesStyle",
+            accent: "mauve",
             z: 1,
             aliases: [],
             groupable: true,
@@ -170,6 +171,7 @@ QtObject {
             icon: "󰝚",
             defaultVariant: "default",
             styleKey: "",
+            accent: "mauve",
             z: 1,
             aliases: ["visualizer", "viswidget"],
             groupable: true,
@@ -182,6 +184,7 @@ QtObject {
             icon: "󱊞",
             defaultVariant: "default",
             styleKey: "trayStyle",
+            accent: "mauve",
             z: 1,
             aliases: [],
             groupable: true,
@@ -306,6 +309,7 @@ QtObject {
             icon: "󰍛",
             defaultVariant: "wave",
             styleKey: "sysmonStyle",
+            accent: "blue",
             z: 1,
             aliases: [],
             groupable: true,
@@ -376,6 +380,7 @@ QtObject {
             icon: "󰤨",
             defaultVariant: "button",
             styleKey: "wifiStyle",
+            accent: "blue",
             z: 1,
             aliases: [],
             groupable: true,
@@ -411,6 +416,7 @@ QtObject {
             icon: "󰂲",
             defaultVariant: "button",
             styleKey: "btStyle",
+            accent: "mauve",
             z: 1,
             aliases: [],
             groupable: true,
@@ -446,6 +452,7 @@ QtObject {
             icon: "󰕾",
             defaultVariant: "button",
             styleKey: "volStyle",
+            accent: "mauve",
             z: 1,
             aliases: ["volume"],
             groupable: true,
@@ -481,6 +488,7 @@ QtObject {
             icon: "󰁹",
             defaultVariant: "classic",
             styleKey: "batStyle",
+            accent: "teal",
             z: 1,
             aliases: ["battery"],
             groupable: true,
@@ -531,6 +539,11 @@ QtObject {
         let norm = normalizeId(moduleId);
         let t = types[norm];
         return (t && t.styleKey) ? t.styleKey : "";
+    }
+
+    function defaultAccent(moduleId) {
+        let t = types[normalizeId(moduleId)];
+        return (t && t.accent) ? t.accent : "";
     }
 
     function getModuleVariant(moduleId) {

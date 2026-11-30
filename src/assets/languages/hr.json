@@ -464,6 +464,10 @@
       }
     },
     "bar": {
+      "accent": {
+        "title": "Boja naglaska",
+        "desc": "Odaberite koju boju teme koristi ovaj modul"
+      },
       "modules": {
         "vis": "Vizualizator",
         "actions": "Radnje",

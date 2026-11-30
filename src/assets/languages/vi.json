@@ -464,6 +464,10 @@
       }
     },
     "bar": {
+      "accent": {
+        "title": "Màu nhấn",
+        "desc": "Chọn màu chủ đề mà mô-đun này sử dụng"
+      },
       "modules": {
         "vis": "Trình hiển thị âm thanh",
         "actions": "Thao tác",

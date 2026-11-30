@@ -15,6 +15,8 @@ import "../christmas"
 BarPillFaceBase {
     id: root
 
+    readonly property color moduleAccent: themeAccent("vol")
+
     property string volStyle: String(readSetting("volStyle", "vol.style", "button"))
     property bool showIcon: Boolean(readSetting("volShowIcon", "vol.showIcon", true))
     property bool showPercent: Boolean(readSetting("volShowPercent", "vol.showPercent", true))
@@ -68,7 +70,7 @@ BarPillFaceBase {
             font.pixelSize: s(root.isCompact ? 14 : 15)
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter
-            color: root.textMouseArea.containsMouse ? Qt.lighter(ThemeBackend.mauve, 1.15) : (root.isSoundActive ? ThemeBackend.mauve : ThemeBackend.subtext0)
+            color: root.textMouseArea.containsMouse ? Qt.lighter(root.moduleAccent, 1.15) : (root.isSoundActive ? root.moduleAccent : ThemeBackend.subtext0)
             Behavior on color { ColorAnimation { duration: 150 } }
         }
     }
@@ -100,7 +102,7 @@ BarPillFaceBase {
             buttonText: root.showPercent ? root.volPercent : ""
             textFontSize: s(root.isCompact ? 11 : 12)
             acceptedButtons: Qt.LeftButton | Qt.RightButton
-            accentColor: root.festiveFill(isActive ? (root.isCompact ? Qt.lighter(ThemeBackend.mauve, 1.08) : ThemeBackend.mauve) : (root.isCompact ? Qt.lighter(ThemeBackend.surface1, 1.12) : ThemeBackend.surface1), isActive)
+            accentColor: root.festiveFill(isActive ? (root.isCompact ? Qt.lighter(root.moduleAccent, 1.08) : root.moduleAccent) : (root.isCompact ? Qt.lighter(ThemeBackend.surface1, 1.12) : ThemeBackend.surface1), isActive)
             textColor: isActive ? ThemeBackend.base : (root.isCompact ? ThemeBackend.text : ThemeBackend.subtext0)
 
             property real targetWidth: (root.showIcon || root.showPercent) ? implicitWidth : 0
@@ -144,7 +146,7 @@ BarPillFaceBase {
             cornerRadius: Math.max(0, ThemeBackend.borderRadius - s(2))
             buttonIcon: root.showIcon ? root.volIcon : ""
             iconFontSize: s(root.isCompact ? 14 : 15)
-            accentColor: root.festiveFill(root.isSoundActive ? (root.isCompact ? Qt.lighter(ThemeBackend.mauve, 1.08) : ThemeBackend.mauve) : (root.isCompact ? Qt.lighter(ThemeBackend.surface1, 1.12) : ThemeBackend.surface1), root.isSoundActive)
+            accentColor: root.festiveFill(root.isSoundActive ? (root.isCompact ? Qt.lighter(root.moduleAccent, 1.08) : root.moduleAccent) : (root.isCompact ? Qt.lighter(ThemeBackend.surface1, 1.12) : ThemeBackend.surface1), root.isSoundActive)
             textColor: root.isSoundActive ? ThemeBackend.base : (root.isCompact ? ThemeBackend.text : ThemeBackend.subtext0)
             onClicked: root.togglePanel("volume")
 

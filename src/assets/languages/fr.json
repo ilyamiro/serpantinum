@@ -464,6 +464,10 @@
       }
     },
     "bar": {
+      "accent": {
+        "title": "Couleur d'accent",
+        "desc": "Choisissez la couleur du thème utilisée par ce module"
+      },
       "modules": {
         "vis": "Visualiseur",
         "actions": "Actions",

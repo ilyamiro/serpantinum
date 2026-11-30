@@ -46,7 +46,7 @@ BarFaceBase {
     }
 
     property bool isSysVisible: moduleActive && showLayout
-    property color basePrimary: (ThemeBackend.primary !== undefined && ThemeBackend.primary !== "") ? ThemeBackend.primary : ThemeBackend.mauve
+    property color basePrimary: themeAccent("sysmon")
 
     SubscriptionGate {
         target: SysData

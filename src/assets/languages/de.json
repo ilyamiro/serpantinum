@@ -464,6 +464,10 @@
       }
     },
     "bar": {
+      "accent": {
+        "title": "Akzentfarbe",
+        "desc": "Wähle, welche Designfarbe dieses Modul verwendet"
+      },
       "modules": {
         "vis": "Visualizer",
         "actions": "Aktionen",

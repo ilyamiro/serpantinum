@@ -464,6 +464,10 @@
       }
     },
     "bar": {
+      "accent": {
+        "title": "Accentkleur",
+        "desc": "Kies welke themakleur deze module gebruikt"
+      },
       "modules": {
         "vis": "Visualisator",
         "actions": "Acties",

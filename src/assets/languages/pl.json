@@ -1475,6 +1475,10 @@
       }
     },
     "bar": {
+      "accent": {
+        "title": "Kolor akcentu",
+        "desc": "Wybierz, którego koloru motywu używa ten moduł"
+      },
       "modules": {
         "vis": "Wizualizator",
         "actions": "Akcje",

@@ -464,6 +464,10 @@
       }
     },
     "bar": {
+      "accent": {
+        "title": "Vurğu rəngi",
+        "desc": "Bu modulun istifadə etdiyi mövzu rəngini seçin"
+      },
       "modules": {
         "vis": "Səs görüntüləyicisi",
         "actions": "Əməliyyatlar",

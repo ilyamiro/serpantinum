@@ -36,6 +36,11 @@ BarModuleCard {
             property string weatherStyle: variantId !== "" ? variantId : tab.weatherStyle
             property bool weatherShowIcon: tab.weatherShowIcon
             property string trayStyle: variantId !== "" ? variantId : tab.trayStyle
+            property string wifiAccent: tab.accentFor("wifi")
+            property string btAccent: tab.accentFor("bt")
+            property string volAccent: tab.accentFor("vol")
+            property string trayAccent: tab.accentFor("tray")
+            property string batAccent: tab.accentFor("bat")
         }
     }
 

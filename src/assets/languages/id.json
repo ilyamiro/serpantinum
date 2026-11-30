@@ -464,6 +464,10 @@
       }
     },
     "bar": {
+      "accent": {
+        "title": "Warna aksen",
+        "desc": "Pilih warna tema yang digunakan modul ini"
+      },
       "modules": {
         "vis": "Visualisator",
         "actions": "Tindakan",

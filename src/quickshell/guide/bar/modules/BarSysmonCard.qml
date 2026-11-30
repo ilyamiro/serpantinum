@@ -23,6 +23,7 @@ BarModuleCard {
         BarPreviewWidget {
             property string sysmonStyle: variantId !== "" ? variantId : tab.sysmonStyle
             property var sysmonStats: tab.sysmonStats
+            property string sysmonAccent: tab.accentFor("sysmon")
         }
     }
 

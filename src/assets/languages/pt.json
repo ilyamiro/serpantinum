@@ -464,6 +464,10 @@
       }
     },
     "bar": {
+      "accent": {
+        "title": "Cor de destaque",
+        "desc": "Escolha qual cor do tema este módulo usa"
+      },
       "modules": {
         "vis": "Visualizador",
         "actions": "Ações",
