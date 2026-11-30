@@ -48,7 +48,7 @@ interface Snapshot {
 
 interface Bundle {
   text: string;
-  manifest: {name?: string; snapshot: Snapshot; palette: Record<string, string>; wallpaper?: string; widgets?: unknown};
+  manifest: {name?: string; snapshot: Snapshot; palette: Record<string, string>; wallpaper?: string; widgets?: unknown; settings?: unknown};
   files: Record<string, Uint8Array>;
 }
 
@@ -231,6 +231,8 @@ function Upload(): ReactNode {
 
   const bundleWallpaper = bundle?.manifest.wallpaper && bundle.files[bundle.manifest.wallpaper] ? bundle.manifest.wallpaper : '';
   const hasWallpaper = !!bundleWallpaper || !!replacement;
+  const settings = bundle?.manifest.settings;
+  const incomplete = !!bundle && !(settings && typeof settings === 'object' && Object.keys(settings).length > 0);
 
   const readBundle = useCallback(async (file: File) => {
     setError('');
@@ -356,6 +358,7 @@ function Upload(): ReactNode {
     !!bundle &&
     composed &&
     hasWallpaper &&
+    !incomplete &&
     trimmedName.length >= 1 &&
     trimmedName.length <= 40 &&
     description.length <= 280 &&
@@ -475,6 +478,13 @@ function Upload(): ReactNode {
           }}
         />
       </label>
+
+      {incomplete && (
+        <div className={styles.notice} style={{marginTop: '1.4rem'}}>
+          This preset is incomplete: it has no settings, so applying it would only change the wallpaper. Update Serpantinum by
+          running the <a href="/installation">installer</a> again and choosing Update, then share the preset again.
+        </div>
+      )}
 
       {bundle && (
         <div className={styles.viewLayout} style={{marginTop: '1.4rem'}}>
