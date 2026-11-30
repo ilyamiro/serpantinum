@@ -70,12 +70,20 @@ Item {
         return root.allowedUrl(url) ? url : "";
     }
 
+    function plain(value) {
+        try {
+            return JSON.parse(JSON.stringify(value === undefined ? null : value));
+        } catch (e) {
+            return null;
+        }
+    }
+
     function sanitize(settings) {
-        return Safety.sanitize(root.allowlist, settings);
+        return Safety.sanitize(root.allowlist, root.plain(settings));
     }
 
     function sanitizeWidgets(list) {
-        return Safety.sanitizeWidgets(root.allowlist, list);
+        return Safety.sanitizeWidgets(root.allowlist, root.plain(list));
     }
 
     function getJson(path, callback) {

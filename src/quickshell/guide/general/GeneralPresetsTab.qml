@@ -252,6 +252,7 @@ GuideTab {
 
     function sharePreset(preset) {
         if (!preset || !preset.id || preset.isSystem) return;
+        preset = presets.find(p => p.id === preset.id) || preset;
         CommunityPresets.shareBundle(preset, presetsDir, capturedWidgets[preset.id] || null);
     }
 
