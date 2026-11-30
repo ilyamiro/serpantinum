@@ -1,3 +1,10 @@
+### 2.6.2
+
+- fix(presets): reset visual settings a preset does not set to their defaults when applying
+- fix(presets): turn christmas decorations off when a preset does not enable them
+- feat(presets-worker): raise upload limits to 100 presets and 10 uploads a day
+- fix(presets): include settings when sharing a preset from its card
+
 ### 2.6.1
 
 - feat(whatsnew): add 2.6.1 release notes
