@@ -1,4 +1,4 @@
-import {useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode} from 'react';
+import {useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode} from 'react';
 import Layout from '@theme/Layout';
 import BrowserOnly from '@docusaurus/BrowserOnly';
 import Link from '@docusaurus/Link';
@@ -15,6 +15,22 @@ import {
 } from '@site/src/components/Presets/api';
 import styles from '@site/src/components/Presets/styles.module.css';
 
+function loadPalette(url: string): Promise<[string, string][]> {
+  return fetch(url)
+    .then((response) => response.json())
+    .then((data) => (data?.palette ? Object.entries(data.palette as Record<string, string>) : []))
+    .catch(() => []);
+}
+
+function loadRatio(url: string): Promise<number> {
+  const img = new Image();
+  img.src = url;
+  return img
+    .decode()
+    .then(() => (img.naturalWidth && img.naturalHeight ? img.naturalWidth / img.naturalHeight : 0))
+    .catch(() => 0);
+}
+
 function View(): ReactNode {
   const base = usePresetsApi();
   const session = useSession();
@@ -22,6 +38,7 @@ function View(): ReactNode {
   const id = new URLSearchParams(search).get('id') ?? '';
   const [preset, setPreset] = useState<PresetDetail | null>(null);
   const [palette, setPalette] = useState<[string, string][]>([]);
+  const [ratio, setRatio] = useState(16 / 9);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
@@ -32,40 +49,39 @@ function View(): ReactNode {
   const [burst, setBurst] = useState(0);
   const hintTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const load = useCallback(() => {
+  const loadedId = useRef('');
+
+  useEffect(() => {
+    if (!session.ready) return undefined;
     if (!id) {
       setError('This preset was not found. It may have been removed.');
       setLoading(false);
-      return Promise.resolve();
+      return undefined;
     }
-    return apiFetch<PresetDetail>(base, `/v1/presets/${encodeURIComponent(id)}`)
-      .then((data) => {
+    let cancelled = false;
+    const firstLoad = loadedId.current !== id;
+    (async () => {
+      try {
+        const data = await apiFetch<PresetDetail>(base, `/v1/presets/${encodeURIComponent(id)}`);
+        const [colors, imageRatio] = firstLoad
+          ? await Promise.all([loadPalette(data.presetUrl), loadRatio(data.previewUrl)])
+          : [null, 0];
+        if (cancelled) return;
+        if (colors) setPalette(colors);
+        if (imageRatio) setRatio(imageRatio);
+        loadedId.current = id;
         setPreset(data);
         setError('');
-      })
-      .catch((err) => setError(errorText(err)))
-      .finally(() => setLoading(false));
-  }, [base, id]);
-
-  useEffect(() => {
-    setLoading(true);
-    void load();
-  }, [load, session.signedIn]);
-
-  useEffect(() => {
-    if (!preset?.presetUrl) return;
-    let cancelled = false;
-    fetch(preset.presetUrl)
-      .then((response) => response.json())
-      .then((data) => {
-        if (cancelled || !data?.palette) return;
-        setPalette(Object.entries(data.palette as Record<string, string>));
-      })
-      .catch(() => setPalette([]));
+      } catch (err) {
+        if (cancelled) return;
+        setError(errorText(err));
+      }
+      setLoading(false);
+    })();
     return () => {
       cancelled = true;
     };
-  }, [preset?.presetUrl]);
+  }, [base, id, session.ready, session.signedIn]);
 
   useEffect(
     () => () => {
@@ -146,11 +162,11 @@ function View(): ReactNode {
 
   const sideRef = useRef<HTMLDivElement>(null);
   const [sideHeight, setSideHeight] = useState(0);
-  const [ratio, setRatio] = useState(16 / 9);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const el = sideRef.current;
     if (!el) return undefined;
+    setSideHeight(el.getBoundingClientRect().height);
     const observer = new ResizeObserver(([entry]) => setSideHeight(entry.contentRect.height));
     observer.observe(el);
     return () => observer.disconnect();
@@ -167,7 +183,15 @@ function View(): ReactNode {
 
       {message && <div className={`${styles.notice} ${styles.noticeOk}`}>{message}</div>}
 
-      {loading && <div className={styles.skeleton} />}
+      {loading && (
+        <div className={styles.viewLayout}>
+          <div className={`${styles.skeleton} ${styles.previewSkeleton}`} />
+          <div className={styles.side}>
+            <div className={`${styles.skeleton} ${styles.lineSkeleton}`} />
+            <div className={`${styles.skeleton} ${styles.blockSkeleton}`} />
+          </div>
+        </div>
+      )}
 
       {!loading && !preset && (
         <div className={styles.state}>
@@ -177,18 +201,11 @@ function View(): ReactNode {
       )}
 
       {preset && (
-        <div className={styles.viewLayout}>
+        <div className={`${styles.viewLayout} ${sideHeight ? styles.viewReady : ''}`}>
           <div
             className={styles.previewFrame}
             style={{aspectRatio: String(ratio), width: sideHeight ? sideHeight * ratio : undefined}}>
-            <img
-              src={preset.previewUrl}
-              alt={preset.name}
-              onLoad={(e) => {
-                const img = e.currentTarget;
-                if (img.naturalWidth && img.naturalHeight) setRatio(img.naturalWidth / img.naturalHeight);
-              }}
-            />
+            <img src={preset.previewUrl} alt={preset.name} />
           </div>
 
           <div ref={sideRef} className={styles.side}>

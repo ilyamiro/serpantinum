@@ -132,6 +132,11 @@ function Browse(): ReactNode {
     syncParam('color', nextColor);
   }, []);
 
+  const selectAuthor = useCallback((nextAuthor: string) => {
+    setAuthor(nextAuthor);
+    syncParam('author', nextAuthor);
+  }, []);
+
   const chipTags = tag && !topTags.some((entry) => entry.tag === tag) ? [{tag, count: 0}, ...topTags] : topTags;
 
   return (
@@ -202,7 +207,7 @@ function Browse(): ReactNode {
       {author && (
         <div className={styles.filterNote}>
           <span>Showing presets by {author}</span>
-          <button type="button" className={styles.button} onClick={() => setAuthor('')}>
+          <button type="button" className={styles.button} onClick={() => selectAuthor('')}>
             Clear
           </button>
         </div>
@@ -228,7 +233,7 @@ function Browse(): ReactNode {
         )}
         {!loading &&
           items.map((preset) => (
-            <PresetCard key={preset.id} preset={preset} onAuthor={setAuthor} />
+            <PresetCard key={preset.id} preset={preset} onAuthor={selectAuthor} />
           ))}
       </div>
 

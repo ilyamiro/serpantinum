@@ -582,6 +582,26 @@
   gap: 1.4rem;
 }
 
+.viewReady {
+  animation: fadeIn 320ms var(--ease-out) both;
+}
+
+.previewSkeleton {
+  flex: 0 1 860px;
+  aspect-ratio: 16 / 9;
+}
+
+.lineSkeleton {
+  aspect-ratio: auto;
+  height: 2.2rem;
+  width: 70%;
+}
+
+.blockSkeleton {
+  aspect-ratio: auto;
+  height: 9rem;
+}
+
 .previewFrame {
   flex: 0 1 auto;
   width: 100%;
