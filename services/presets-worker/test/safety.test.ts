@@ -121,18 +121,14 @@ describe("sanitize", () => {
 
 describe("sanitizeWidgets", () => {
   it("drops denied and invalid types", () => {
-    const out = sanitizeWidgets([
-      { type: "clock", x: 1, y: 2 },
-      { type: "notes" },
-      { type: "github" },
-      { type: "user" },
-      { type: "" },
-      { x: 1 },
-      "x",
-      null,
-      { type: 5 },
-    ]);
+    const list = { ...allowlist, widgets: { ...allowlist.widgets, denyTypes: ["Notes"] } };
+    const out = sanitizeWidgets([{ type: "clock", x: 1, y: 2 }, { type: "notes" }, { type: "" }, { x: 1 }, "x", null, { type: 5 }], list);
     expect(out).toEqual([{ type: "clock", x: 1, y: 2 }]);
+  });
+
+  it("keeps notes, user and GitHub widgets, whose data stays on each machine", () => {
+    const out = sanitizeWidgets([{ type: "notes" }, { type: "user" }, { type: "github" }]);
+    expect(out.map((w) => w.type)).toEqual(["notes", "user", "github"]);
   });
 
   it("applies key pattern and limits to each entry", () => {
