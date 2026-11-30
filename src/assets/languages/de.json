@@ -2641,6 +2641,14 @@
   },
   "whatsnew": {
     "title": "Was ist neu",
-    "exit": "Beenden"
+    "exit": "Beenden",
+    "notes": {
+      "community_presets": "Community-Presets: Presets auf serpantinum.dev/presets ansehen, installieren und teilen",
+      "serp_zip": "Presets als .serp.zip-Datei teilen und per Doppelklick installieren",
+      "lock_intros": "Neue Einblendanimationen für den Sperrbildschirm: Weihnachtsschneesturm, flüssiger Tropfen, Kachelwechsel, Glitch-Schmelze, Zersplittern, Seitenumblättern und Glutbrand",
+      "lock_blur": "Einstellbare Hintergrundunschärfe für den Sperrbildschirm",
+      "bar_accents": "Akzentfarbe für jedes Leistenmodul",
+      "wallpaper_search": "Schnellere Hintergrundbildsuche mit Auflösungsanzeigen"
+    }
   }
 }

@@ -2641,6 +2641,14 @@
   },
   "whatsnew": {
     "title": "Novedades",
-    "exit": "Salir"
+    "exit": "Salir",
+    "notes": {
+      "community_presets": "Presets de la comunidad: explora, instala y comparte presets en serpantinum.dev/presets",
+      "serp_zip": "Comparte presets como archivo .serp.zip e instálalos con doble clic",
+      "lock_intros": "Nuevas animaciones de entrada de la pantalla de bloqueo: ventisca navideña, gota líquida, giro de mosaicos, fusión glitch, estallido, paso de página y brasas",
+      "lock_blur": "Desenfoque ajustable del fondo de la pantalla de bloqueo",
+      "bar_accents": "Color de acento para cada módulo de la barra",
+      "wallpaper_search": "Búsqueda de fondos más rápida con indicadores de resolución"
+    }
   }
 }

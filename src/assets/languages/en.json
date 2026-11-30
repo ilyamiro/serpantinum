@@ -2669,6 +2669,14 @@
   },
   "whatsnew": {
     "title": "What's new",
-    "exit": "Exit"
+    "exit": "Exit",
+    "notes": {
+      "community_presets": "Community presets: browse, install and share presets at serpantinum.dev/presets",
+      "serp_zip": "Share presets as a .serp.zip file and install them with a double click",
+      "lock_intros": "New lockscreen intro animations: Christmas blizzard, liquid drop, tile flip, glitch melt, shatter, page curl and ember burn",
+      "lock_blur": "Adjustable lockscreen background blur",
+      "bar_accents": "Accent color for each bar module",
+      "wallpaper_search": "Faster wallpaper search with resolution badges"
+    }
   }
 }

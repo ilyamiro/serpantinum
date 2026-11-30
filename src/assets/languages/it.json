@@ -2640,6 +2640,14 @@
   },
   "whatsnew": {
     "title": "Novità",
-    "exit": "Esci"
+    "exit": "Esci",
+    "notes": {
+      "community_presets": "Preset della community: sfoglia, installa e condividi preset su serpantinum.dev/presets",
+      "serp_zip": "Condividi i preset come file .serp.zip e installali con un doppio clic",
+      "lock_intros": "Nuove animazioni di apertura della schermata di blocco: bufera natalizia, goccia liquida, ribaltamento delle tessere, fusione glitch, frantumazione, voltapagina e braci",
+      "lock_blur": "Sfocatura dello sfondo della schermata di blocco regolabile",
+      "bar_accents": "Colore di accento per ogni modulo della barra",
+      "wallpaper_search": "Ricerca di sfondi più veloce con indicatori di risoluzione"
+    }
   }
 }

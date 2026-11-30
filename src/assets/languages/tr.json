@@ -2640,6 +2640,14 @@
   },
   "whatsnew": {
     "title": "Yenilikler",
-    "exit": "Çık"
+    "exit": "Çık",
+    "notes": {
+      "community_presets": "Topluluk ön ayarları: serpantinum.dev/presets adresinde ön ayarlara göz atın, yükleyin ve paylaşın",
+      "serp_zip": "Ön ayarları .serp.zip dosyası olarak paylaşın ve çift tıklamayla yükleyin",
+      "lock_intros": "Yeni kilit ekranı giriş animasyonları: Noel tipisi, sıvı damla, karo çevirme, glitch erimesi, parçalanma, sayfa çevirme ve kor yanığı",
+      "lock_blur": "Ayarlanabilir kilit ekranı arka plan bulanıklığı",
+      "bar_accents": "Her çubuk modülü için vurgu rengi",
+      "wallpaper_search": "Çözünürlük etiketleriyle daha hızlı duvar kâğıdı arama"
+    }
   }
 }

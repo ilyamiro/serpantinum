@@ -2640,6 +2640,14 @@
   },
   "whatsnew": {
     "title": "Novidades",
-    "exit": "Sair"
+    "exit": "Sair",
+    "notes": {
+      "community_presets": "Presets da comunidade: explore, instale e compartilhe presets em serpantinum.dev/presets",
+      "serp_zip": "Compartilhe presets como arquivo .serp.zip e instale-os com um clique duplo",
+      "lock_intros": "Novas animações de entrada da tela de bloqueio: nevasca de Natal, gota líquida, virada de blocos, derretimento glitch, estilhaço, virar de página e brasas",
+      "lock_blur": "Desfoque ajustável do fundo da tela de bloqueio",
+      "bar_accents": "Cor de destaque para cada módulo da barra",
+      "wallpaper_search": "Busca de papéis de parede mais rápida com indicadores de resolução"
+    }
   }
 }

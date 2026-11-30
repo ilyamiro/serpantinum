@@ -2640,6 +2640,14 @@
   },
   "whatsnew": {
     "title": "新功能",
-    "exit": "退出"
+    "exit": "退出",
+    "notes": {
+      "community_presets": "社群預設：在 serpantinum.dev/presets 瀏覽、安裝和分享預設",
+      "serp_zip": "以 .serp.zip 檔案分享預設，按兩下即可安裝",
+      "lock_intros": "全新鎖定畫面開場動畫：聖誕暴風雪、液滴、磁磚翻轉、故障熔化、碎裂、翻頁和餘燼燃燒",
+      "lock_blur": "可調整的鎖定畫面背景模糊",
+      "bar_accents": "為每個列模組設定強調色",
+      "wallpaper_search": "更快的桌布搜尋，並顯示解析度標記"
+    }
   }
 }

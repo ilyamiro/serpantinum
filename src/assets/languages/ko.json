@@ -2640,6 +2640,14 @@
   },
   "whatsnew": {
     "title": "새로운 기능",
-    "exit": "나가기"
+    "exit": "나가기",
+    "notes": {
+      "community_presets": "커뮤니티 프리셋: serpantinum.dev/presets에서 프리셋을 둘러보고 설치하고 공유하세요",
+      "serp_zip": "프리셋을 .serp.zip 파일로 공유하고 더블 클릭으로 설치",
+      "lock_intros": "새로운 잠금 화면 시작 애니메이션: 크리스마스 눈보라, 액체 방울, 타일 뒤집기, 글리치 녹임, 산산조각, 페이지 넘김, 잉걸불",
+      "lock_blur": "잠금 화면 배경 흐림 조절",
+      "bar_accents": "바 모듈별 강조 색상",
+      "wallpaper_search": "해상도 배지가 있는 더 빠른 배경화면 검색"
+    }
   }
 }

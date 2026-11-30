@@ -2640,6 +2640,14 @@
   },
   "whatsnew": {
     "title": "新功能",
-    "exit": "退出"
+    "exit": "退出",
+    "notes": {
+      "community_presets": "社区预设：在 serpantinum.dev/presets 浏览、安装和分享预设",
+      "serp_zip": "以 .serp.zip 文件分享预设，双击即可安装",
+      "lock_intros": "全新锁屏开场动画：圣诞暴风雪、液滴、瓷砖翻转、故障熔化、碎裂、翻页和余烬燃烧",
+      "lock_blur": "可调节的锁屏背景模糊",
+      "bar_accents": "为每个栏模块设置强调色",
+      "wallpaper_search": "更快的壁纸搜索，并显示分辨率标记"
+    }
   }
 }

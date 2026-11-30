@@ -2640,6 +2640,14 @@
   },
   "whatsnew": {
     "title": "Yang baru",
-    "exit": "Keluar"
+    "exit": "Keluar",
+    "notes": {
+      "community_presets": "Preset komunitas: jelajahi, pasang, dan bagikan preset di serpantinum.dev/presets",
+      "serp_zip": "Bagikan preset sebagai file .serp.zip dan pasang dengan klik ganda",
+      "lock_intros": "Animasi pembuka layar kunci baru: badai salju Natal, tetesan cair, balik ubin, lelehan glitch, pecahan, balik halaman, dan bara api",
+      "lock_blur": "Blur latar belakang layar kunci yang dapat diatur",
+      "bar_accents": "Warna aksen untuk setiap modul bilah",
+      "wallpaper_search": "Pencarian wallpaper lebih cepat dengan label resolusi"
+    }
   }
 }

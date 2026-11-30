@@ -2640,6 +2640,14 @@
   },
   "whatsnew": {
     "title": "Nouveautés",
-    "exit": "Quitter"
+    "exit": "Quitter",
+    "notes": {
+      "community_presets": "Préréglages de la communauté : parcourez, installez et partagez des préréglages sur serpantinum.dev/presets",
+      "serp_zip": "Partagez des préréglages en fichier .serp.zip et installez-les d'un double-clic",
+      "lock_intros": "Nouvelles animations d'entrée de l'écran de verrouillage : blizzard de Noël, goutte liquide, retournement de tuiles, fonte glitch, éclatement, page tournée et braises",
+      "lock_blur": "Flou d'arrière-plan réglable pour l'écran de verrouillage",
+      "bar_accents": "Couleur d'accent pour chaque module de la barre",
+      "wallpaper_search": "Recherche de fonds d'écran plus rapide avec indicateurs de résolution"
+    }
   }
 }

@@ -2640,6 +2640,14 @@
   },
   "whatsnew": {
     "title": "Yeniliklər",
-    "exit": "Çıx"
+    "exit": "Çıx",
+    "notes": {
+      "community_presets": "İcma presetləri: serpantinum.dev/presets ünvanında presetlərə baxın, quraşdırın və paylaşın",
+      "serp_zip": "Presetləri .serp.zip faylı kimi paylaşın və iki kliklə quraşdırın",
+      "lock_intros": "Yeni kilid ekranı giriş animasiyaları: Milad çovğunu, maye damla, kafel çevrilməsi, glitch əriməsi, parçalanma, səhifə çevrilməsi və köz yanığı",
+      "lock_blur": "Tənzimlənən kilid ekranı fon bulanıqlığı",
+      "bar_accents": "Hər panel modulu üçün vurğu rəngi",
+      "wallpaper_search": "Ayırdetmə nişanları ilə daha sürətli divar kağızı axtarışı"
+    }
   }
 }
