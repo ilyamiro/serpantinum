@@ -32,6 +32,8 @@ const COLORS: {id: string; label: string; swatch: string}[] = [
   {id: 'monochrome', label: 'Monochrome', swatch: '#a9a9a9'},
 ];
 
+const VISIBLE_TAGS = 10;
+
 function syncParam(name: string, value: string): void {
   const url = new URL(window.location.href);
   if (value) {
@@ -55,6 +57,9 @@ function Browse(): ReactNode {
   const [debounced, setDebounced] = useState('');
   const [tag, setTag] = useState(() => new URLSearchParams(window.location.search).get('tag') ?? '');
   const topTags = useTopTags(base);
+  const [tagsOpen, setTagsOpen] = useState(false);
+  const [tagQuery, setTagQuery] = useState('');
+  const tagPanelRef = useRef<HTMLDivElement>(null);
   const [color, setColor] = useState(() => new URLSearchParams(window.location.search).get('color') ?? '');
   const [author, setAuthor] = useState(() => new URLSearchParams(window.location.search).get('author') ?? '');
   const [items, setItems] = useState<PresetSummary[]>([]);
@@ -138,6 +143,26 @@ function Browse(): ReactNode {
   }, []);
 
   const chipTags = tag && !topTags.some((entry) => entry.tag === tag) ? [{tag, count: 0}, ...topTags] : topTags;
+  const visibleTags = chipTags.filter((entry, index) => index < VISIBLE_TAGS || entry.tag === tag);
+  const hasMoreTags = chipTags.length > VISIBLE_TAGS;
+  const needle = tagQuery.trim().toLowerCase();
+  const matchingTags = needle ? topTags.filter((entry) => entry.tag.includes(needle)) : topTags;
+
+  useEffect(() => {
+    if (!tagsOpen) return;
+    const onPointer = (event: PointerEvent) => {
+      if (tagPanelRef.current && !tagPanelRef.current.contains(event.target as Node)) setTagsOpen(false);
+    };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setTagsOpen(false);
+    };
+    document.addEventListener('pointerdown', onPointer);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('pointerdown', onPointer);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [tagsOpen]);
 
   return (
     <div className={styles.page}>
@@ -191,7 +216,7 @@ function Browse(): ReactNode {
 
       {chipTags.length > 0 && (
         <div className={styles.chips}>
-          {chipTags.map((entry) => (
+          {visibleTags.map((entry) => (
             <button
               key={entry.tag}
               type="button"
@@ -201,6 +226,49 @@ function Browse(): ReactNode {
               {entry.count > 0 && <span className={styles.chipCount}>{entry.count}</span>}
             </button>
           ))}
+          {hasMoreTags && (
+            <div ref={tagPanelRef}>
+              <button
+                type="button"
+                className={`${styles.chip} ${styles.chipMore}`}
+                aria-expanded={tagsOpen}
+                onClick={() => {
+                  setTagQuery('');
+                  setTagsOpen((value) => !value);
+                }}>
+                All tags
+              </button>
+              {tagsOpen && (
+                <div className={styles.tagPanel}>
+                  <input
+                    type="search"
+                    className={styles.tagPanelSearch}
+                    placeholder="Search tags"
+                    aria-label="Search tags"
+                    autoFocus
+                    value={tagQuery}
+                    onChange={(event) => setTagQuery(event.target.value)}
+                  />
+                  <div className={styles.tagPanelList}>
+                    {matchingTags.map((entry) => (
+                      <button
+                        key={entry.tag}
+                        type="button"
+                        className={`${styles.tagPanelItem} ${tag === entry.tag ? styles.tagPanelItemActive : ''}`}
+                        onClick={() => {
+                          selectTag(tag === entry.tag ? '' : entry.tag);
+                          setTagsOpen(false);
+                        }}>
+                        <span>{entry.tag}</span>
+                        <span className={styles.chipCount}>{entry.count}</span>
+                      </button>
+                    ))}
+                    {matchingTags.length === 0 && <p className={styles.tagPanelEmpty}>No tags found</p>}
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
         </div>
       )}
 

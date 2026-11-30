@@ -245,6 +245,7 @@
 }
 
 .chips {
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   gap: 0.4rem;
@@ -283,6 +284,73 @@
 .chip:disabled {
   opacity: 0.45;
   cursor: not-allowed;
+}
+
+.chipMore {
+  color: var(--ifm-color-primary);
+}
+
+.tagPanel {
+  position: absolute;
+  top: calc(100% + 0.4rem);
+  left: 0;
+  z-index: 20;
+  width: min(280px, 100%);
+  padding: 0.5rem;
+  border-radius: 14px;
+  background: var(--surface-raised);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+}
+
+.tagPanelSearch {
+  width: 100%;
+  height: 32px;
+  margin-bottom: 0.4rem;
+  padding: 0 0.7rem;
+  border: none;
+  border-radius: 999px;
+  background: var(--surface-raised-hover);
+  color: var(--ifm-font-color-base);
+  font-family: inherit;
+  font-size: 0.8rem;
+  outline: none;
+}
+
+.tagPanelList {
+  display: flex;
+  flex-direction: column;
+  max-height: 280px;
+  overflow-y: auto;
+}
+
+.tagPanelItem {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.4rem 0.7rem;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 0.8rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.tagPanelItem:hover {
+  background: var(--surface-raised-hover);
+  color: var(--ifm-font-color-base);
+}
+
+.tagPanelItemActive {
+  color: var(--ifm-color-primary);
+}
+
+.tagPanelEmpty {
+  margin: 0.4rem 0.7rem;
+  color: var(--text-muted);
+  font-size: 0.8rem;
 }
 
 .chipCount {
