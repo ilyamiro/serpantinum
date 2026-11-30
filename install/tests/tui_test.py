@@ -298,6 +298,22 @@ class InteractionAndPreviewSafetyTests(unittest.TestCase):
         self.assertNotIn("hunter2", frame)
         self.assertIn("•" * 7, frame)
 
+    def test_password_inputs_keep_spaces(self):
+        app = RenderAndAlignmentTests.make_app(self)
+        for key in ("a", "SPACE", "b"):
+            app.handle_auth_key(key)
+        self.assertEqual(app.auth_password, "a b")
+
+        app.waiting_input = True
+        r, w = os.pipe()
+        try:
+            for key in ("c", "SPACE", "d"):
+                app._handle_progress_key(key, master_fd=w)
+            self.assertEqual(app.input_buffer, "c d")
+        finally:
+            os.close(r)
+            os.close(w)
+
     def test_json_translations_valid(self):
         data = json.loads((I18N_DIR / "en.json").read_text(encoding="utf-8"))
         self.assertIn("installer", data)

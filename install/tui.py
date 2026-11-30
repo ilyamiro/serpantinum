@@ -2512,6 +2512,8 @@ class InstallerTUI:
                 self.input_buffer = ""
                 self.input_masked = False
                 self.waiting_input = False
+            elif key == "SPACE":
+                self.input_buffer += " "
             elif len(key) == 1 and ord(key) >= 32:
                 self.input_buffer += key
             return
@@ -3014,6 +3016,9 @@ class InstallerTUI:
                 return False
         elif key == "BACKSPACE":
             self.auth_password = self.auth_password[:-1]
+            self.auth_error = ""
+        elif key == "SPACE":
+            self.auth_password += " "
             self.auth_error = ""
         elif len(key) == 1 and ord(key) >= 32:
             self.auth_password += key
