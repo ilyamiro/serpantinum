@@ -1005,6 +1005,14 @@
           "desc": "Tempat pemilih wallpaper mencari wallpaper secara online",
           "ddg": "DuckDuckGo",
           "wallhaven": "Wallhaven"
+        },
+        "picker_style": {
+          "title": "Gaya pemilih",
+          "desc": "Cara wallpaper ditata di pemilih wallpaper",
+          "classic": "Klasik",
+          "grid": "Kisi",
+          "wheel": "Roda",
+          "gallery": "Galeri"
         }
       },
       "element_opacity": {

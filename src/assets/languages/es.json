@@ -1005,6 +1005,14 @@
           "desc": "Dónde busca fondos de pantalla en línea el selector de fondos",
           "ddg": "DuckDuckGo",
           "wallhaven": "Wallhaven"
+        },
+        "picker_style": {
+          "title": "Estilo del selector",
+          "desc": "Cómo se organizan los fondos en el selector de fondos de pantalla",
+          "classic": "Clásico",
+          "grid": "Cuadrícula",
+          "wheel": "Rueda",
+          "gallery": "Galería"
         }
       },
       "element_opacity": {

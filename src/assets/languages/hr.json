@@ -1021,6 +1021,14 @@
           "desc": "Gdje birač pozadina traži pozadine na internetu",
           "ddg": "DuckDuckGo",
           "wallhaven": "Wallhaven"
+        },
+        "picker_style": {
+          "title": "Stil birača",
+          "desc": "Kako su pozadine raspoređene u biraču pozadina",
+          "classic": "Klasičan",
+          "grid": "Mreža",
+          "wheel": "Kotač",
+          "gallery": "Galerija"
         }
       },
       "apps": {

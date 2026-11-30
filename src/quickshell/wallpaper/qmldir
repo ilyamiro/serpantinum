@@ -10,3 +10,8 @@ WallpaperBarChristmasOver 1.0 WallpaperBarChristmasOver.qml
 WallpaperInputChristmasDecor 1.0 WallpaperInputChristmasDecor.qml
 WallpaperSwitchChristmasDecor 1.0 WallpaperSwitchChristmasDecor.qml
 WallpaperButtonChristmasDecor 1.0 WallpaperButtonChristmasDecor.qml
+WallpaperStyleCard 1.0 WallpaperStyleCard.qml
+WallpaperLightString 1.0 WallpaperLightString.qml
+WallpaperGridStyle 1.0 WallpaperGridStyle.qml
+WallpaperWheelStyle 1.0 WallpaperWheelStyle.qml
+WallpaperGalleryStyle 1.0 WallpaperGalleryStyle.qml

@@ -1035,6 +1035,14 @@
           "desc": "Where the wallpaper picker searches for wallpapers online",
           "ddg": "DuckDuckGo",
           "wallhaven": "Wallhaven"
+        },
+        "picker_style": {
+          "title": "Picker style",
+          "desc": "How wallpapers are laid out in the wallpaper picker",
+          "classic": "Classic",
+          "grid": "Grid",
+          "wheel": "Wheel",
+          "gallery": "Gallery"
         }
       },
       "apps": {

@@ -1005,6 +1005,14 @@
           "desc": "배경화면 선택기가 온라인에서 배경화면을 검색하는 곳",
           "ddg": "DuckDuckGo",
           "wallhaven": "Wallhaven"
+        },
+        "picker_style": {
+          "title": "선택기 스타일",
+          "desc": "배경화면 선택기에서 배경화면을 배치하는 방식",
+          "classic": "클래식",
+          "grid": "그리드",
+          "wheel": "휠",
+          "gallery": "갤러리"
         }
       },
       "element_opacity": {

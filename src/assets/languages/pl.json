@@ -2017,6 +2017,14 @@
           "desc": "Gdzie wybór tapet szuka tapet w internecie",
           "ddg": "DuckDuckGo",
           "wallhaven": "Wallhaven"
+        },
+        "picker_style": {
+          "title": "Styl wyboru",
+          "desc": "Jak tapety są rozmieszczone w oknie wyboru tapet",
+          "classic": "Klasyczny",
+          "grid": "Siatka",
+          "wheel": "Koło",
+          "gallery": "Galeria"
         }
       },
       "element_opacity": {

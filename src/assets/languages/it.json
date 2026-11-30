@@ -1005,6 +1005,14 @@
           "desc": "Dove il selettore di sfondi cerca sfondi online",
           "ddg": "DuckDuckGo",
           "wallhaven": "Wallhaven"
+        },
+        "picker_style": {
+          "title": "Stile del selettore",
+          "desc": "Come sono disposti gli sfondi nel selettore degli sfondi",
+          "classic": "Classico",
+          "grid": "Griglia",
+          "wheel": "Ruota",
+          "gallery": "Galleria"
         }
       },
       "element_opacity": {

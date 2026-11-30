@@ -1349,6 +1349,14 @@
           "desc": "المكان الذي يبحث فيه منتقي الخلفيات عن خلفيات عبر الإنترنت",
           "ddg": "DuckDuckGo",
           "wallhaven": "Wallhaven"
+        },
+        "picker_style": {
+          "title": "نمط المنتقي",
+          "desc": "طريقة ترتيب الخلفيات في منتقي الخلفيات",
+          "classic": "كلاسيكي",
+          "grid": "شبكة",
+          "wheel": "عجلة",
+          "gallery": "معرض"
         }
       },
       "element_opacity": {

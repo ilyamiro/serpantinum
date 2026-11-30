@@ -1005,6 +1005,14 @@
           "desc": "桌布選擇器線上搜尋桌布的來源",
           "ddg": "DuckDuckGo",
           "wallhaven": "Wallhaven"
+        },
+        "picker_style": {
+          "title": "選擇器樣式",
+          "desc": "桌布選擇器中桌布的排列方式",
+          "classic": "經典",
+          "grid": "網格",
+          "wheel": "轉輪",
+          "gallery": "藝廊"
         }
       },
       "element_opacity": {

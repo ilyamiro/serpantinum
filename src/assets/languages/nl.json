@@ -1005,6 +1005,14 @@
           "desc": "Waar de achtergrondkiezer online naar achtergronden zoekt",
           "ddg": "DuckDuckGo",
           "wallhaven": "Wallhaven"
+        },
+        "picker_style": {
+          "title": "Kiezerstijl",
+          "desc": "Hoe achtergronden worden weergegeven in de achtergrondkiezer",
+          "classic": "Klassiek",
+          "grid": "Raster",
+          "wheel": "Wiel",
+          "gallery": "Galerij"
         }
       },
       "element_opacity": {

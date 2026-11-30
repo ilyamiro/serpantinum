@@ -1005,6 +1005,14 @@
           "desc": "Onde o seletor de papéis de parede procura papéis de parede online",
           "ddg": "DuckDuckGo",
           "wallhaven": "Wallhaven"
+        },
+        "picker_style": {
+          "title": "Estilo do seletor",
+          "desc": "Como os papéis de parede são dispostos no seletor de papéis de parede",
+          "classic": "Clássico",
+          "grid": "Grade",
+          "wheel": "Roda",
+          "gallery": "Galeria"
         }
       },
       "element_opacity": {

@@ -24,6 +24,8 @@ WallpaperTabState {
 
         WallpaperSearchProviderRow { id: searchProviderRow; tab: wallpaperTabRoot }
 
+        PickerStyleRow { tab: wallpaperTabRoot }
+
         WallpaperCarouselSection { tab: wallpaperTabRoot }
 
         Loader {

@@ -1005,6 +1005,14 @@
           "desc": "Duvar kağıdı seçicisinin çevrimiçi duvar kağıdı aradığı yer",
           "ddg": "DuckDuckGo",
           "wallhaven": "Wallhaven"
+        },
+        "picker_style": {
+          "title": "Seçici stili",
+          "desc": "Duvar kağıdı seçicide duvar kağıtlarının nasıl yerleştirildiği",
+          "classic": "Klasik",
+          "grid": "Izgara",
+          "wheel": "Çark",
+          "gallery": "Galeri"
         }
       },
       "element_opacity": {

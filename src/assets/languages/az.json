@@ -1005,6 +1005,14 @@
           "desc": "Divar kağızı seçicisinin onlayn divar kağızı axtardığı yer",
           "ddg": "DuckDuckGo",
           "wallhaven": "Wallhaven"
+        },
+        "picker_style": {
+          "title": "Seçici üslubu",
+          "desc": "Divar kağızı seçicisində divar kağızlarının necə düzüldüyü",
+          "classic": "Klassik",
+          "grid": "Şəbəkə",
+          "wheel": "Çarx",
+          "gallery": "Qalereya"
         }
       },
       "element_opacity": {

@@ -1005,6 +1005,14 @@
           "desc": "壁纸选择器在线搜索壁纸的来源",
           "ddg": "DuckDuckGo",
           "wallhaven": "Wallhaven"
+        },
+        "picker_style": {
+          "title": "选择器样式",
+          "desc": "壁纸选择器中壁纸的排列方式",
+          "classic": "经典",
+          "grid": "网格",
+          "wheel": "转轮",
+          "gallery": "画廊"
         }
       },
       "element_opacity": {

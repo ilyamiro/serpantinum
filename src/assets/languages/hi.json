@@ -1005,6 +1005,14 @@
           "desc": "वॉलपेपर पिकर ऑनलाइन वॉलपेपर कहाँ खोजता है",
           "ddg": "DuckDuckGo",
           "wallhaven": "Wallhaven"
+        },
+        "picker_style": {
+          "title": "पिकर शैली",
+          "desc": "वॉलपेपर पिकर में वॉलपेपर कैसे व्यवस्थित होते हैं",
+          "classic": "क्लासिक",
+          "grid": "ग्रिड",
+          "wheel": "पहिया",
+          "gallery": "गैलरी"
         }
       },
       "element_opacity": {

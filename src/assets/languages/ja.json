@@ -2017,6 +2017,14 @@
           "desc": "壁紙ピッカーがオンラインで壁紙を検索する場所",
           "ddg": "DuckDuckGo",
           "wallhaven": "Wallhaven"
+        },
+        "picker_style": {
+          "title": "ピッカーのスタイル",
+          "desc": "壁紙ピッカーでの壁紙の並べ方",
+          "classic": "クラシック",
+          "grid": "グリッド",
+          "wheel": "ホイール",
+          "gallery": "ギャラリー"
         }
       },
       "element_opacity": {

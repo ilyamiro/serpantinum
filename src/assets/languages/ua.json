@@ -1019,6 +1019,14 @@
           "desc": "Де вибір шпалер шукає шпалери в інтернеті",
           "ddg": "DuckDuckGo",
           "wallhaven": "Wallhaven"
+        },
+        "picker_style": {
+          "title": "Стиль вибору",
+          "desc": "Як шпалери розташовані у вікні вибору шпалер",
+          "classic": "Класичний",
+          "grid": "Сітка",
+          "wheel": "Колесо",
+          "gallery": "Галерея"
         }
       },
       "element_opacity": {
