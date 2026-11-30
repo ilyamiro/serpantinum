@@ -15,11 +15,44 @@ import {
 } from '@site/src/components/Presets/api';
 import styles from '@site/src/components/Presets/styles.module.css';
 
-function loadPalette(url: string): Promise<[string, string][]> {
+interface Canvas {
+  width: number;
+  height: number;
+}
+
+interface PresetInfo {
+  palette: [string, string][];
+  canvas: Canvas | null;
+}
+
+function validSize(value: unknown): number {
+  const n = Number(value);
+  return Number.isFinite(n) && n >= 320 && n <= 16384 ? Math.round(n) : 0;
+}
+
+function readCanvas(data: any): Canvas | null {
+  for (const c of [data?.canvas, data?.snapshot]) {
+    if (!c || typeof c !== 'object') continue;
+    const width = validSize(c.width);
+    const height = validSize(c.height);
+    if (width && height) return {width, height};
+  }
+  return null;
+}
+
+function loadPresetInfo(url: string): Promise<PresetInfo> {
   return fetch(url)
     .then((response) => response.json())
-    .then((data) => (data?.palette ? Object.entries(data.palette as Record<string, string>) : []))
-    .catch(() => []);
+    .then((data) => ({
+      palette: data?.palette ? Object.entries(data.palette as Record<string, string>) : [],
+      canvas: readCanvas(data),
+    }))
+    .catch(() => ({palette: [], canvas: null}));
+}
+
+function sameScreen(canvas: Canvas): boolean {
+  const {width, height} = window.screen;
+  return (width === canvas.width && height === canvas.height) || (width === canvas.height && height === canvas.width);
 }
 
 function loadRatio(url: string): Promise<number> {
@@ -38,6 +71,7 @@ function View(): ReactNode {
   const id = new URLSearchParams(search).get('id') ?? '';
   const [preset, setPreset] = useState<PresetDetail | null>(null);
   const [palette, setPalette] = useState<[string, string][]>([]);
+  const [canvas, setCanvas] = useState<Canvas | null>(null);
   const [ratio, setRatio] = useState(16 / 9);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -63,11 +97,14 @@ function View(): ReactNode {
     (async () => {
       try {
         const data = await apiFetch<PresetDetail>(base, `/v1/presets/${encodeURIComponent(id)}`);
-        const [colors, imageRatio] = firstLoad
-          ? await Promise.all([loadPalette(data.presetUrl), loadRatio(data.previewUrl)])
+        const [info, imageRatio] = firstLoad
+          ? await Promise.all([loadPresetInfo(data.presetUrl), loadRatio(data.previewUrl)])
           : [null, 0];
         if (cancelled) return;
-        if (colors) setPalette(colors);
+        if (info) {
+          setPalette(info.palette);
+          setCanvas(info.canvas);
+        }
         if (imageRatio) setRatio(imageRatio);
         loadedId.current = id;
         setPreset(data);
@@ -284,6 +321,14 @@ function View(): ReactNode {
                     <div key={key} className={styles.swatch} style={{background: color}} title={`${key} ${color}`} />
                   ))}
                 </div>
+              </div>
+            )}
+
+            {canvas && (
+              <div className={sameScreen(canvas) ? styles.meta : styles.hint}>
+                Made for a {canvas.width} x {canvas.height} display.
+                {!sameScreen(canvas) &&
+                  ' Your screen is a different size, so widgets will be rescaled and some may sit or look slightly different.'}
               </div>
             )}
 
