@@ -14,6 +14,15 @@ Item {
     readonly property bool isCompact: activeTarget ? Boolean(activeTarget.isCompact) : false
     readonly property var barWindow: activeTarget ? activeTarget.barWindow : null
     readonly property bool isPreview: activeTarget ? Boolean(activeTarget.isPreview) : false
+    property var previewState: null
+    property bool previewHovered: activeTarget ? activeTarget.previewHovered === true : false
+    property bool previewActive: activeTarget ? activeTarget.previewActive === true : false
+
+    function previewValue(key, fallback) {
+        if (previewState && previewState[key] !== undefined && previewState[key] !== null)
+            return previewState[key];
+        return fallback;
+    }
     readonly property bool moduleActive: activeTarget ? (activeTarget.moduleActive !== undefined ? Boolean(activeTarget.moduleActive) : true) : true
     readonly property bool isRightBar: (module && module.isRightBar !== undefined) ? Boolean(module.isRightBar) : (barWindow ? (barWindow.barPosition === "right") : false)
     readonly property real barOpacity: ThemeBackend.elementOpacity

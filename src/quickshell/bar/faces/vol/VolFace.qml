@@ -24,8 +24,8 @@ BarPillFaceBase {
     acceptedTextButtons: Qt.LeftButton | Qt.RightButton
     pillSourceComponent: root.isVertical ? sideButtonComponent : topButtonComponent
 
-    property real sysVolume: isPreview ? 65 : (Audio.defaultSink && Audio.defaultSink.audio ? Math.round(Audio.defaultSink.audio.volume * 100) : 0)
-    property bool isMuted: isPreview ? false : (Audio.defaultSink && Audio.defaultSink.audio ? Audio.defaultSink.audio.muted : false)
+    property real sysVolume: isPreview ? Number(previewValue("volume", 65)) : (Audio.defaultSink && Audio.defaultSink.audio ? Math.round(Audio.defaultSink.audio.volume * 100) : 0)
+    property bool isMuted: isPreview ? Boolean(previewValue("muted", false)) : (Audio.defaultSink && Audio.defaultSink.audio ? Audio.defaultSink.audio.muted : false)
     property string volPercent: sysVolume + "%"
     property string volIcon: isMuted || sysVolume === 0 ? "󰖁" : (sysVolume > 50 ? "󰕾" : "󰖀")
     property bool sysMuted: isMuted

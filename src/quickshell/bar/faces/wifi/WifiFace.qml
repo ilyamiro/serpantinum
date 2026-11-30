@@ -23,10 +23,10 @@ BarPillFaceBase {
 
     readonly property bool isDesktop: !SystemInfo.hasBatSupply
     property string ethStatus: "Ethernet"
-    property string wifiStatus: isPreview ? "Enabled" : "Off"
-    property string wifiIcon: isPreview ? "󰤨" : "󰤮"
-    property string wifiSsid: isPreview ? "Home-WiFi" : ""
-    property bool isWifiOn: isPreview ? true : Networking.wifiEnabled
+    property string wifiStatus: isPreview ? String(previewValue("status", "Enabled")) : "Off"
+    property string wifiIcon: isPreview ? String(previewValue("icon", "󰤨")) : "󰤮"
+    property string wifiSsid: isPreview ? String(previewValue("ssid", "Home-WiFi")) : ""
+    property bool isWifiOn: isPreview ? Boolean(previewValue("enabled", true)) : Networking.wifiEnabled
     property bool showEthernet: !isPreview && (ethStatus === "Connected" || (isDesktop && !isWifiOn))
     readonly property var wifiPill: pillLoader.item
 
@@ -238,7 +238,7 @@ BarPillFaceBase {
 
     property string effectiveIcon: root.showEthernet ? "󰈀" : root.wifiIcon
     property string effectiveName: root.showEthernet ? root.ethStatus : ((root.isWifiOn ? (root.wifiSsid !== "" ? root.wifiSsid : "On") : "Off"))
-    readonly property bool isActive: root.showEthernet ? (root.ethStatus === "Connected") : root.isWifiOn
+    readonly property bool isActive: root.isPreview ? (root.previewActive || root.isWifiOn) : (root.showEthernet ? (root.ethStatus === "Connected") : root.isWifiOn)
 
     onTextClicked: root.togglePanel("network", "wifi")
 
@@ -266,7 +266,7 @@ BarPillFaceBase {
         font.family: ThemeBackend.fontFamily
         font.pixelSize: root.isVertical ? s(root.isCompact ? 9 : 10) : s(root.isCompact ? 11 : 12)
         font.bold: true
-        color: root.textMouseArea.containsMouse ? Qt.lighter(ThemeBackend.text, 1.15) : ThemeBackend.text
+        color: (root.textMouseArea.containsMouse || root.previewHovered) ? Qt.lighter(ThemeBackend.text, 1.15) : ThemeBackend.text
         Behavior on color { ColorAnimation { duration: 150 } }
     }
 
