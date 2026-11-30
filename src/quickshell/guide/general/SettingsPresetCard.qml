@@ -307,6 +307,7 @@ Rectangle {
             DeleteButton {
                 visible: !presetCard.modelData.isSystem
                 size: rootObj.s(26)
+                accentColor: ThemeBackend.surface1
                 cornerRadius: Math.min(ThemeBackend.borderRadius, rootObj.s(8))
                 iconFontSize: rootObj.s(13)
                 Layout.alignment: Qt.AlignVCenter

@@ -16,17 +16,20 @@ Rectangle {
     property bool showStar: false
     property bool starred: false
     property color accentColor: ThemeBackend.surface0
+    property real popScale: 1.0
+    property real flashOpacity: 0.0
 
     default property alias actions: actionRow.data
 
     signal starClicked()
+    signal clicked()
 
     width: card.tileWidth
     height: previewBox.height + rootObj.s(52)
     radius: ThemeBackend.borderRadius
     clip: true
 
-    color: cardGlass.active ? "transparent" : (cardHover.hovered ? Qt.darker(card.accentColor, 1.14) : card.accentColor)
+    color: cardGlass.active ? "transparent" : (cardMouse.pressed ? Qt.darker(card.accentColor, 1.28) : (cardHover.hovered ? Qt.darker(card.accentColor, 1.14) : card.accentColor))
     Behavior on color { ColorAnimation { duration: 150 } }
 
     GlassFill {
@@ -34,12 +37,49 @@ Rectangle {
         anchors.fill: parent
         radius: parent.radius
         tintColor: card.accentColor
-        tintAmount: cardHover.hovered ? 0.42 : 0.3
+        tintAmount: cardMouse.pressed ? 0.55 : (cardHover.hovered ? 0.42 : 0.3)
+        press: cardMouse.pressed ? 1 : (cardHover.hovered ? 0.25 : 0)
+        pulse: Math.min(1, card.flashOpacity * 2.5)
+        Behavior on press { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
         Behavior on tintAmount { NumberAnimation { duration: 150 } }
     }
 
+    scale: (cardMouse.pressed ? 0.993 : (cardHover.hovered ? 1.007 : 1.0)) * card.popScale
+    Behavior on scale { NumberAnimation { duration: 250; easing.type: Easing.OutQuint } }
+
     HoverHandler {
         id: cardHover
+    }
+
+    Rectangle {
+        anchors.fill: parent
+        radius: ThemeBackend.borderRadius
+        color: "#ffffff"
+        opacity: card.flashOpacity
+        visible: !cardGlass.active
+        PropertyAnimation on opacity { id: flashAnim; to: 0; duration: 400; easing.type: Easing.OutExpo }
+    }
+
+    SequentialAnimation {
+        id: popAnim
+        NumberAnimation { target: card; property: "popScale"; to: 1.015; duration: 100; easing.type: Easing.OutQuad }
+        NumberAnimation { target: card; property: "popScale"; to: 1.0; duration: 400; easing.type: Easing.OutQuint }
+    }
+
+    MouseArea {
+        id: cardMouse
+        anchors.fill: parent
+        hoverEnabled: true
+        cursorShape: Qt.PointingHandCursor
+        onClicked: {
+            popAnim.start();
+            card.flashOpacity = 0.15;
+            flashAnim.start();
+            if (typeof Sounds !== "undefined") {
+                Sounds.playSfx("reusables/clickbutton/click.wav");
+            }
+            card.clicked();
+        }
     }
 
     Rectangle {

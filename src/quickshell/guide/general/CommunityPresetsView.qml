@@ -102,23 +102,12 @@ ColumnLayout {
                         showStar: true
                         starred: CommunityPresets.starred[modelData.id] === true
                         onStarClicked: CommunityPresets.toggleStar(modelData.id)
+                        onClicked: view.tab.requestApply(view.installedPreset(modelData))
                         dotColors: ["text", "blue", "mauve", "peach", "green", "red"].map(k => (modelData.palette && modelData.palette[k]) ? modelData.palette[k] : ThemeBackend[k])
-
-                        ClickButton {
-                            implicitHeight: rootObj.s(26)
-                            buttonText: I18n.t("guide.general.presets.confirm.apply", "Apply")
-                            buttonIcon: "󰄬"
-                            accentColor: ThemeBackend.mauve
-                            textColor: ThemeBackend.crust
-                            cornerRadius: Math.min(ThemeBackend.borderRadius, rootObj.s(8))
-                            horizontalPadding: rootObj.s(10)
-                            iconFontSize: rootObj.s(12)
-                            textFontSize: rootObj.s(11)
-                            onTriggered: view.tab.requestApply(view.installedPreset(modelData))
-                        }
 
                         DeleteButton {
                             size: rootObj.s(26)
+                            accentColor: ThemeBackend.surface1
                             cornerRadius: Math.min(ThemeBackend.borderRadius, rootObj.s(8))
                             iconFontSize: rootObj.s(13)
                             onClicked: CommunityPresets.remove(modelData.id)
