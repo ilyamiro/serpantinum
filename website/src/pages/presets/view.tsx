@@ -127,11 +127,7 @@ function View(): ReactNode {
     setHint(false);
     if (hintTimer.current) clearTimeout(hintTimer.current);
     window.location.href = `serpantinum://preset/${preset.id}`;
-    hintTimer.current = setTimeout(() => {
-      if (document.hasFocus() && document.visibilityState === 'visible') {
-        setHint(true);
-      }
-    }, 1500);
+    hintTimer.current = setTimeout(() => setHint(true), 1500);
   };
 
   const toggleLike = async () => {
@@ -304,7 +300,8 @@ function View(): ReactNode {
 
             {hint && (
               <div className={styles.hint}>
-                Nothing happened? Serpantinum needs to be running and up to date to install presets from the website.
+                Nothing happened, or your system said no app can open this link? Make sure Serpantinum is running and
+                up to date, restart it, then try again.
               </div>
             )}
 
