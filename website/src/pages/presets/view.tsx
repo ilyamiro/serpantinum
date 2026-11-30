@@ -1,0 +1,350 @@
+import {useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode} from 'react';
+import Layout from '@theme/Layout';
+import BrowserOnly from '@docusaurus/BrowserOnly';
+import Link from '@docusaurus/Link';
+import {useLocation} from '@docusaurus/router';
+import AuthBar from '@site/src/components/Presets/AuthBar';
+import Modal from '@site/src/components/Presets/Modal';
+import {
+  apiFetch,
+  errorText,
+  formatCount,
+  usePresetsApi,
+  useSession,
+  type PresetDetail,
+} from '@site/src/components/Presets/api';
+import styles from '@site/src/components/Presets/styles.module.css';
+
+function View(): ReactNode {
+  const base = usePresetsApi();
+  const session = useSession();
+  const {search} = useLocation();
+  const id = new URLSearchParams(search).get('id') ?? '';
+  const [preset, setPreset] = useState<PresetDetail | null>(null);
+  const [palette, setPalette] = useState<[string, string][]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [message, setMessage] = useState('');
+  const [hint, setHint] = useState(false);
+  const [dialog, setDialog] = useState<'report' | 'delete' | null>(null);
+  const [reason, setReason] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [burst, setBurst] = useState(0);
+  const hintTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const load = useCallback(() => {
+    if (!id) {
+      setError('This preset was not found. It may have been removed.');
+      setLoading(false);
+      return Promise.resolve();
+    }
+    return apiFetch<PresetDetail>(base, `/v1/presets/${encodeURIComponent(id)}`)
+      .then((data) => {
+        setPreset(data);
+        setError('');
+      })
+      .catch((err) => setError(errorText(err)))
+      .finally(() => setLoading(false));
+  }, [base, id]);
+
+  useEffect(() => {
+    setLoading(true);
+    void load();
+  }, [load, session.signedIn]);
+
+  useEffect(() => {
+    if (!preset?.presetUrl) return;
+    let cancelled = false;
+    fetch(preset.presetUrl)
+      .then((response) => response.json())
+      .then((data) => {
+        if (cancelled || !data?.palette) return;
+        setPalette(Object.entries(data.palette as Record<string, string>));
+      })
+      .catch(() => setPalette([]));
+    return () => {
+      cancelled = true;
+    };
+  }, [preset?.presetUrl]);
+
+  useEffect(
+    () => () => {
+      if (hintTimer.current) clearTimeout(hintTimer.current);
+    },
+    [],
+  );
+
+  const install = () => {
+    if (!preset) return;
+    setHint(false);
+    if (hintTimer.current) clearTimeout(hintTimer.current);
+    window.location.href = `serpantinum://preset/${preset.id}`;
+    hintTimer.current = setTimeout(() => {
+      if (document.hasFocus() && document.visibilityState === 'visible') {
+        setHint(true);
+      }
+    }, 1500);
+  };
+
+  const toggleLike = async () => {
+    if (!preset) return;
+    if (!session.signedIn) {
+      session.signIn();
+      return;
+    }
+    const previous = preset;
+    const liking = !previous.likedByMe;
+    setBusy(true);
+    setPreset({...previous, likedByMe: liking, likes: Math.max(0, previous.likes + (liking ? 1 : -1))});
+    if (liking) setBurst((value) => value + 1);
+    try {
+      const result = await apiFetch<{likes: number}>(base, `/v1/presets/${previous.id}/like`, {
+        method: liking ? 'PUT' : 'DELETE',
+      });
+      setPreset((current) => (current ? {...current, likes: result.likes} : current));
+    } catch (err) {
+      setPreset(previous);
+      setMessage(errorText(err));
+    }
+    setBusy(false);
+  };
+
+  const submitReport = async () => {
+    if (!preset) return;
+    setBusy(true);
+    try {
+      await apiFetch<void>(base, `/v1/presets/${preset.id}/report`, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({reason: reason.trim()}),
+      });
+      setMessage('Thanks, your report was sent.');
+      setDialog(null);
+      setReason('');
+    } catch (err) {
+      setMessage(errorText(err));
+      setDialog(null);
+    }
+    setBusy(false);
+  };
+
+  const submitDelete = async () => {
+    if (!preset) return;
+    setBusy(true);
+    try {
+      await apiFetch<void>(base, `/v1/presets/${preset.id}`, {method: 'DELETE'});
+      setPreset(null);
+      setError('This preset was deleted.');
+    } catch (err) {
+      setMessage(errorText(err));
+    }
+    setDialog(null);
+    setBusy(false);
+  };
+
+  const canDelete = !!preset && (preset.mine || !!session.me?.isAdmin);
+
+  const sideRef = useRef<HTMLDivElement>(null);
+  const [sideHeight, setSideHeight] = useState(0);
+  const [ratio, setRatio] = useState(16 / 9);
+
+  useEffect(() => {
+    const el = sideRef.current;
+    if (!el) return undefined;
+    const observer = new ResizeObserver(([entry]) => setSideHeight(entry.contentRect.height));
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [preset?.id]);
+
+  return (
+    <div className={`${styles.page} ${styles.pageWide}`}>
+      <div className={styles.header}>
+        <Link to="/presets" className={styles.button}>
+          All presets
+        </Link>
+        <AuthBar session={session} />
+      </div>
+
+      {message && <div className={`${styles.notice} ${styles.noticeOk}`}>{message}</div>}
+
+      {loading && <div className={styles.skeleton} />}
+
+      {!loading && !preset && (
+        <div className={styles.state}>
+          <p className={styles.stateTitle}>Preset unavailable</p>
+          <p>{error}</p>
+        </div>
+      )}
+
+      {preset && (
+        <div className={styles.viewLayout}>
+          <div
+            className={styles.previewFrame}
+            style={{aspectRatio: String(ratio), width: sideHeight ? sideHeight * ratio : undefined}}>
+            <img
+              src={preset.previewUrl}
+              alt={preset.name}
+              onLoad={(e) => {
+                const img = e.currentTarget;
+                if (img.naturalWidth && img.naturalHeight) setRatio(img.naturalWidth / img.naturalHeight);
+              }}
+            />
+          </div>
+
+          <div ref={sideRef} className={styles.side}>
+            <div>
+              <h1 className={styles.sideTitle}>{preset.name}</h1>
+              {preset.description && <p className={styles.description}>{preset.description}</p>}
+            </div>
+
+            <Link to={`/presets?author=${encodeURIComponent(preset.author.login)}`} className={styles.authorLink}>
+              <img src={preset.author.avatar} alt="" className={styles.avatar} />
+              {preset.author.login}
+            </Link>
+
+            <div className={styles.statRow}>
+              <span>{formatCount(preset.downloads)} {preset.downloads === 1 ? 'install' : 'installs'}</span>
+              <span>{new Date(preset.created).toLocaleDateString()}</span>
+            </div>
+
+            {preset.tags.length > 0 && (
+              <div className={styles.tagRow}>
+                {preset.tags.map((tag) => (
+                  <span key={tag} className={styles.tag}>
+                    {tag}
+                  </span>
+                ))}
+              </div>
+            )}
+
+            <div className={styles.actions}>
+              <button type="button" className={styles.buttonPrimary} onClick={install}>
+                Install
+              </button>
+              <button
+                type="button"
+                className={`${styles.button} ${styles.likeButton} ${preset.likedByMe ? styles.likeActive : ''}`}
+                aria-pressed={preset.likedByMe}
+                aria-label={preset.likedByMe ? 'Unlike' : 'Like'}
+                disabled={busy}
+                onClick={toggleLike}>
+                <span className={styles.heartWrap}>
+                  <svg
+                    key={preset.likedByMe ? `on-${burst}` : 'off'}
+                    className={`${styles.heart} ${preset.likedByMe ? styles.heartOn : ''}`}
+                    viewBox="0 0 24 24"
+                    aria-hidden="true">
+                    <path d="M12 20.5s-7.5-4.6-9.3-9.3C1.5 8 3.3 4.8 6.6 4.8c1.9 0 3.7 1 5.4 3 1.7-2 3.5-3 5.4-3 3.3 0 5.1 3.2 3.9 6.4-1.8 4.7-9.3 9.3-9.3 9.3z" />
+                  </svg>
+                  {preset.likedByMe && burst > 0 && (
+                    <span key={burst} className={styles.burst} aria-hidden="true">
+                      {Array.from({length: 8}, (_, i) => (
+                        <i key={i} style={{'--angle': `${i * 45}deg`} as CSSProperties} />
+                      ))}
+                    </span>
+                  )}
+                </span>
+                <span key={preset.likes} className={styles.likeCount}>
+                  {formatCount(preset.likes)}
+                </span>
+              </button>
+              <a className={styles.button} href={preset.wallpaperUrl} download target="_blank" rel="noopener noreferrer">
+                Download wallpaper
+              </a>
+            </div>
+
+            {hint && (
+              <div className={styles.hint}>
+                Nothing happened? Serpantinum needs to be running and up to date to install presets from the website.
+              </div>
+            )}
+
+            {palette.length > 0 && (
+              <div className={styles.panel}>
+                <h2 className={styles.panelTitle}>Palette</h2>
+                <div className={styles.swatches}>
+                  {palette.map(([key, color]) => (
+                    <div key={key} className={styles.swatch} style={{background: color}} title={`${key} ${color}`} />
+                  ))}
+                </div>
+              </div>
+            )}
+
+            <div className={styles.meta}>
+              {preset.wallpaperWidth} x {preset.wallpaperHeight} wallpaper
+              {preset.shellVersion ? ` · Serpantinum ${preset.shellVersion}` : ''}
+            </div>
+
+            <div className={styles.actions}>
+              {!preset.mine && (
+                <button
+                  type="button"
+                  className={styles.button}
+                  onClick={() => (session.signedIn ? setDialog('report') : session.signIn())}>
+                  Report
+                </button>
+              )}
+              {canDelete && (
+                <button type="button" className={styles.buttonDanger} onClick={() => setDialog('delete')}>
+                  Delete
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {dialog === 'report' && (
+        <Modal title="Report this preset" onClose={() => setDialog(null)}>
+          <div className={styles.field}>
+            <label className={styles.label} htmlFor="report-reason">
+              Reason
+            </label>
+            <textarea
+              id="report-reason"
+              className={styles.textarea}
+              maxLength={300}
+              value={reason}
+              onChange={(event) => setReason(event.target.value)}
+              placeholder="What is wrong with this preset?"
+            />
+          </div>
+          <div className={styles.modalActions}>
+            <button type="button" className={styles.button} onClick={() => setDialog(null)}>
+              Cancel
+            </button>
+            <button
+              type="button"
+              className={styles.buttonPrimary}
+              disabled={busy || reason.trim().length < 3}
+              onClick={submitReport}>
+              Send report
+            </button>
+          </div>
+        </Modal>
+      )}
+
+      {dialog === 'delete' && (
+        <Modal title="Delete this preset?" onClose={() => setDialog(null)}>
+          <p className={styles.meta}>The preset, its preview and its wallpaper will be removed permanently.</p>
+          <div className={styles.modalActions}>
+            <button type="button" className={styles.button} onClick={() => setDialog(null)}>
+              Cancel
+            </button>
+            <button type="button" className={styles.buttonDanger} disabled={busy} onClick={submitDelete}>
+              Delete
+            </button>
+          </div>
+        </Modal>
+      )}
+    </div>
+  );
+}
+
+export default function PresetViewPage(): ReactNode {
+  return (
+    <Layout title="Preset" description="Install a Serpantinum community preset">
+      <BrowserOnly>{() => <View />}</BrowserOnly>
+    </Layout>
+  );
+}

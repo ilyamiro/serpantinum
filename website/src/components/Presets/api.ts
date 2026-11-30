@@ -1,0 +1,236 @@
+import {useCallback, useEffect, useState} from 'react';
+import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
+
+export const TAGS = [
+  'dark',
+  'light',
+  'minimal',
+  'colorful',
+  'pastel',
+  'nature',
+  'anime',
+  'retro',
+  'cyberpunk',
+  'seasonal',
+  'monochrome',
+  'glass',
+];
+
+export interface PresetAuthor {
+  login: string;
+  avatar: string;
+}
+
+export interface PresetSummary {
+  id: string;
+  name: string;
+  description: string;
+  tags: string[];
+  author: PresetAuthor;
+  created: number;
+  downloads: number;
+  likes: number;
+  previewUrl: string;
+  accent: string[];
+  authorMore?: number;
+}
+
+export interface PresetDetail extends PresetSummary {
+  presetUrl: string;
+  wallpaperUrl: string;
+  wallpaperSha256: string;
+  wallpaperWidth: number;
+  wallpaperHeight: number;
+  shellVersion: string;
+  likedByMe: boolean;
+  mine: boolean;
+}
+
+export interface Me {
+  login: string;
+  avatar: string;
+  isAdmin: boolean;
+  banned: boolean;
+  quota: {live: number; maxLive: number; today: number; maxPerDay: number};
+}
+
+export class ApiError extends Error {
+  code: string;
+  status: number;
+
+  constructor(code: string, message: string, status: number) {
+    super(message);
+    this.code = code;
+    this.status = status;
+  }
+}
+
+const SESSION_KEY = 'serpantinum.presets.session';
+
+const ERROR_TEXT: Record<string, string> = {
+  unauthorized: 'Your session has expired. Sign in again.',
+  forbidden: 'You are not allowed to do that.',
+  banned: 'This account is not allowed to use the preset store.',
+  account_too_new: 'Your GitHub account must be at least 30 days old to upload presets.',
+  quota_live: 'You have reached the limit of published presets. Delete one to upload another.',
+  quota_daily: 'You have reached the daily upload limit. Try again tomorrow.',
+  duplicate_own: 'You already published a very similar preset with the same wallpaper or colors.',
+  duplicate_copy: 'A preset with this wallpaper and these colors already exists.',
+  invalid_preset: 'The preset file is not valid.',
+  invalid_image: 'One of the images could not be accepted.',
+  too_large: 'The upload is too large.',
+  not_found: 'This preset was not found. It may have been removed.',
+  rate_limited: 'Too many requests. Wait a moment and try again.',
+  github_failed: 'Storing the preset failed. Try again in a few minutes.',
+  network: 'Could not reach the preset server. Check your connection and try again.',
+};
+
+export function errorText(error: unknown): string {
+  if (error instanceof ApiError) {
+    return ERROR_TEXT[error.code] ?? error.message ?? 'Something went wrong.';
+  }
+  return ERROR_TEXT.network;
+}
+
+export function usePresetsApi(): string {
+  const {siteConfig} = useDocusaurusContext();
+  return String(siteConfig.customFields?.presetsApi ?? '').replace(/\/+$/, '');
+}
+
+export function getSession(): string | null {
+  try {
+    return window.localStorage.getItem(SESSION_KEY);
+  } catch {
+    return null;
+  }
+}
+
+function setSession(token: string | null): void {
+  try {
+    if (token) {
+      window.localStorage.setItem(SESSION_KEY, token);
+    } else {
+      window.localStorage.removeItem(SESSION_KEY);
+    }
+  } catch {
+    return;
+  }
+}
+
+function consumeSessionHash(): string | null {
+  const match = /(?:^|[#&])session=([^&]+)/.exec(window.location.hash);
+  if (!match) {
+    return null;
+  }
+  const token = decodeURIComponent(match[1]);
+  setSession(token);
+  window.history.replaceState(null, '', window.location.pathname + window.location.search);
+  return token;
+}
+
+export async function apiFetch<T>(
+  base: string,
+  path: string,
+  init: RequestInit & {auth?: boolean} = {},
+): Promise<T> {
+  const {auth, ...rest} = init;
+  const headers = new Headers(rest.headers);
+  const token = getSession();
+  if (token && auth !== false) {
+    headers.set('Authorization', `Bearer ${token}`);
+  }
+  let response: Response;
+  try {
+    response = await fetch(`${base}${path}`, {...rest, headers});
+  } catch (error) {
+    if (error instanceof DOMException && error.name === 'AbortError') {
+      throw error;
+    }
+    throw new ApiError('network', ERROR_TEXT.network, 0);
+  }
+  if (response.status === 204) {
+    return undefined as T;
+  }
+  let body: any = null;
+  try {
+    body = await response.json();
+  } catch {
+    body = null;
+  }
+  if (!response.ok) {
+    throw new ApiError(
+      body?.error ?? 'unknown',
+      body?.message ?? `Request failed (${response.status})`,
+      response.status,
+    );
+  }
+  return body as T;
+}
+
+export interface SessionState {
+  ready: boolean;
+  signedIn: boolean;
+  me: Me | null;
+  signIn: () => void;
+  signOut: () => Promise<void>;
+  refresh: () => Promise<void>;
+}
+
+export function useSession(): SessionState {
+  const base = usePresetsApi();
+  const [ready, setReady] = useState(false);
+  const [signedIn, setSignedIn] = useState(false);
+  const [me, setMe] = useState<Me | null>(null);
+
+  const refresh = useCallback(async () => {
+    if (!getSession()) {
+      setSignedIn(false);
+      setMe(null);
+      return;
+    }
+    try {
+      const data = await apiFetch<Me>(base, '/v1/me');
+      setMe(data);
+      setSignedIn(true);
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 401) {
+        setSession(null);
+        setSignedIn(false);
+        setMe(null);
+      }
+    }
+  }, [base]);
+
+  useEffect(() => {
+    consumeSessionHash();
+    refresh().finally(() => setReady(true));
+  }, [refresh]);
+
+  const signIn = useCallback(() => {
+    const target = window.location.href.split('#')[0];
+    window.location.href = `${base}/v1/auth/login?return=${encodeURIComponent(target)}`;
+  }, [base]);
+
+  const signOut = useCallback(async () => {
+    try {
+      await apiFetch<void>(base, '/v1/auth/logout', {method: 'POST'});
+    } catch {
+      setSession(null);
+    }
+    setSession(null);
+    setSignedIn(false);
+    setMe(null);
+  }, [base]);
+
+  return {ready, signedIn, me, signIn, signOut, refresh};
+}
+
+export function formatCount(value: number): string {
+  if (value >= 1_000_000) {
+    return `${(value / 1_000_000).toFixed(1).replace(/\.0$/, '')}M`;
+  }
+  if (value >= 1000) {
+    return `${(value / 1000).toFixed(1).replace(/\.0$/, '')}k`;
+  }
+  return String(value);
+}
