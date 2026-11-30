@@ -25,6 +25,19 @@ The file is data only. It cannot execute code, fetch remote content, or override
 }
 ```
 
+## Placement
+
+An entry may declare an optional `parent` equal to an existing built-in tab key. The entry is then
+appended to that tab's subtabs instead of the top level:
+
+```json
+{ "id": "StudioAppearance", "key": "studio_appearance", "name": "Appearance",
+  "parent": "bar", "file": "file:///…/StudioFallback.qml" }
+```
+
+Unknown parents are skipped. A parent without subtabs is skipped. Keys are checked globally, so a
+subtab cannot duplicate a top-level tab or another subtab.
+
 ## Validation
 
 - The file is ignored when missing, larger than 32 KiB, or `version` is not `1`.
@@ -32,6 +45,7 @@ The file is data only. It cannot execute code, fetch remote content, or override
 - `id` and `key` must match `^[A-Za-z][A-Za-z0-9_-]{0,31}$`.
 - `name` must be 1 to 64 characters without control characters.
 - `file` must be an absolute `file:///` URL.
+- `parent`, when present, must be a built-in tab key with subtabs; it never creates a tab.
 - Duplicate keys are skipped; built-in tabs always win.
 - Malformed files leave the sidebar unchanged.
 

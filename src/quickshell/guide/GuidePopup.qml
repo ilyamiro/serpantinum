@@ -703,9 +703,18 @@ Item {
         }
         if (!data || data.version !== 1 || !Array.isArray(data.tabs))
             return;
-        let entries = [];
+
+        // Collect every key, including subtabs, so duplicates are rejected globally.
         let seen = ({});
-        for (let i = 0; i < tabsModel.length; i++) seen[tabsModel[i].key] = true;
+        let model = tabsModel.slice();
+        for (let i = 0; i < model.length; i++) {
+            seen[model[i].key] = true;
+            let subs = model[i].subtabs || [];
+            for (let s = 0; s < subs.length; s++) seen[subs[s].key] = true;
+        }
+
+        let top = [];
+        let nested = [];
         let limit = Math.min(data.tabs.length, 16);
         for (let j = 0; j < limit; j++) {
             let candidate = data.tabs[j];
@@ -720,19 +729,46 @@ Item {
                 continue;
             if (typeof candidate.file !== "string" || candidate.file.indexOf("file:///") !== 0)
                 continue;
+            if (candidate.parent !== undefined
+                    && (typeof candidate.parent !== "string" || candidate.parent.length > 32))
+                continue;
             if (seen[candidate.key])
                 continue;
             seen[candidate.key] = true;
-            entries.push({
+            let entry = {
                 id: candidate.id,
                 key: candidate.key,
                 name: candidate.name,
                 icon: typeof candidate.icon === "string" ? candidate.icon.substr(0, 8) : "",
                 file: candidate.file
+            };
+            if (typeof candidate.parent === "string" && candidate.parent !== "") {
+                nested.push({ parent: candidate.parent, entry: entry });
+            } else {
+                top.push(entry);
+            }
+        }
+
+        // A parent must be an existing built-in tab with subtabs. Unknown parents are skipped.
+        for (let n = 0; n < nested.length; n++) {
+            let target = nested[n];
+            let index = -1;
+            for (let m = 0; m < model.length; m++) {
+                if (model[m].key === target.parent && Array.isArray(model[m].subtabs)) {
+                    index = m;
+                    break;
+                }
+            }
+            if (index === -1)
+                continue;
+            let parentTab = model[index];
+            model[index] = Object.assign({}, parentTab, {
+                subtabs: parentTab.subtabs.concat([target.entry])
             });
         }
-        if (entries.length > 0)
-            tabsModel = tabsModel.concat(entries);
+
+        if (top.length > 0 || nested.length > 0)
+            tabsModel = model.concat(top);
     }
 
     FileView {
