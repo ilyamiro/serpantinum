@@ -34,7 +34,7 @@
   },
   "denyKeyPattern": "(command|cmd|exec|script|path|dir|file|url|uri|token|password|secret|key)$",
   "widgets": {
-    "denyTypes": ["image", "notes", "github", "user"],
+    "denyTypes": ["notes", "github", "user"],
     "maxCount": 40
   },
   "limits": {

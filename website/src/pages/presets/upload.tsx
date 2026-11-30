@@ -18,7 +18,10 @@ import styles from '@site/src/components/Presets/styles.module.css';
 const MAX_BUNDLE_BYTES = 40 * 1024 * 1024;
 const MAX_ENTRY_BYTES = 40 * 1024 * 1024;
 const MAX_UNPACKED_BYTES = 80 * 1024 * 1024;
-const BUNDLE_ENTRY = /^(preset\.json|bar\.png|dock\.png|widgets\.png|wallpaper\.(jpe?g|png|webp))$/i;
+const BUNDLE_ENTRY = /^(preset\.json|bar\.png|dock\.png|widgets\.png|wallpaper\.(jpe?g|png|webp)|images\/image-[0-5]\.(jpe?g|png|webp))$/i;
+const IMAGE_NAME = /^image-[0-5]$/;
+const MAX_IMAGE_BYTES = 2 * 1024 * 1024;
+const MAX_IMAGE_EDGE = 2048;
 const MAX_WALLPAPER_BYTES = 10 * 1024 * 1024;
 const MAX_PREVIEW_BYTES = 600 * 1024;
 const MAX_EDGE = 3840;
@@ -45,7 +48,7 @@ interface Snapshot {
 
 interface Bundle {
   text: string;
-  manifest: {name?: string; snapshot: Snapshot; palette: Record<string, string>; wallpaper?: string};
+  manifest: {name?: string; snapshot: Snapshot; palette: Record<string, string>; wallpaper?: string; widgets?: unknown};
   files: Record<string, Uint8Array>;
 }
 
@@ -95,8 +98,8 @@ async function encodeWithin(canvas: HTMLCanvasElement, startQuality: number, lim
   return blob;
 }
 
-async function encodeWallpaper(image: ImageBitmap): Promise<{blob: Blob; width: number; height: number}> {
-  let scale = Math.min(1, MAX_EDGE / Math.max(image.width, image.height));
+async function encodeJpeg(image: ImageBitmap, maxEdge: number, maxBytes: number): Promise<{blob: Blob; width: number; height: number}> {
+  let scale = Math.min(1, maxEdge / Math.max(image.width, image.height));
   for (let attempt = 0; attempt < 4; attempt++) {
     const width = Math.max(1, Math.round(image.width * scale));
     const height = Math.max(1, Math.round(image.height * scale));
@@ -108,11 +111,41 @@ async function encodeWallpaper(image: ImageBitmap): Promise<{blob: Blob; width: 
     ctx.fillStyle = '#000';
     ctx.fillRect(0, 0, width, height);
     ctx.drawImage(image, 0, 0, width, height);
-    const blob = await encodeWithin(canvas, 0.92, MAX_WALLPAPER_BYTES);
-    if (blob.size <= MAX_WALLPAPER_BYTES) return {blob, width, height};
+    const blob = await encodeWithin(canvas, 0.92, maxBytes);
+    if (blob.size <= maxBytes) return {blob, width, height};
     scale *= 0.8;
   }
   throw new Error('too_large');
+}
+
+async function encodePng(image: ImageBitmap, maxEdge: number, maxBytes: number): Promise<Blob> {
+  let scale = Math.min(1, maxEdge / Math.max(image.width, image.height));
+  for (let attempt = 0; attempt < 6; attempt++) {
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(image.width * scale));
+    canvas.height = Math.max(1, Math.round(image.height * scale));
+    const ctx = canvas.getContext('2d');
+    if (!ctx) throw new Error('canvas');
+    ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+    const blob = await new Promise<Blob>((resolve, reject) => {
+      canvas.toBlob((value) => (value ? resolve(value) : reject(new Error('encode'))), 'image/png');
+    });
+    if (blob.size <= maxBytes) return blob;
+    scale *= 0.75;
+  }
+  throw new Error('too_large');
+}
+
+function widgetImages(bundle: Bundle): Record<string, string> {
+  const widgets = Array.isArray(bundle.manifest.widgets) ? bundle.manifest.widgets : [];
+  const found: Record<string, string> = {};
+  for (const widget of widgets) {
+    const name = widget && typeof widget === 'object' ? (widget as {wImage?: unknown}).wImage : undefined;
+    if (typeof name !== 'string' || !IMAGE_NAME.test(name) || found[name]) continue;
+    const file = Object.keys(bundle.files).find((key) => key.toLowerCase().startsWith(`images/${name}.`));
+    if (file) found[name] = file;
+  }
+  return found;
 }
 
 async function sha256Hex(blob: Blob): Promise<string> {
@@ -338,7 +371,19 @@ function Upload(): ReactNode {
       const wallpaperSource = replacement
         ? replacement
         : toBlob(bundle.files[bundleWallpaper], bundleWallpaper);
-      const encoded = await encodeWallpaper(await loadBitmap(wallpaperSource));
+      const encoded = await encodeJpeg(await loadBitmap(wallpaperSource), MAX_EDGE, MAX_WALLPAPER_BYTES);
+      const images: [string, Blob][] = [];
+      for (const [name, file] of Object.entries(widgetImages(bundle))) {
+        try {
+          const bitmap = await loadBitmap(toBlob(bundle.files[file], file));
+          const blob = /\.jpe?g$/i.test(file)
+            ? (await encodeJpeg(bitmap, MAX_IMAGE_EDGE, MAX_IMAGE_BYTES)).blob
+            : await encodePng(bitmap, MAX_IMAGE_EDGE, MAX_IMAGE_BYTES);
+          images.push([name, blob]);
+        } catch {
+          continue;
+        }
+      }
       const preview = await encodeWithin(canvas, 0.85, MAX_PREVIEW_BYTES);
       if (preview.size > MAX_PREVIEW_BYTES) {
         setError('The preview image is too large.');
@@ -353,6 +398,7 @@ function Upload(): ReactNode {
       form.set('preview', preview, 'preview.jpg');
       form.set('wallpaper', encoded.blob, 'wallpaper.jpg');
       form.set('wallpaperSha256', await sha256Hex(encoded.blob));
+      for (const [name, blob] of images) form.set(name, blob, `${name}.${blob.type === 'image/png' ? 'png' : 'jpg'}`);
       const created = await apiFetch<PresetDetail>(base, '/v1/presets', {method: 'POST', body: form});
       setResult(created);
       setBundle(null);

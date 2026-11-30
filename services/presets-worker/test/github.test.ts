@@ -39,6 +39,7 @@ async function input(overrides: Record<string, unknown> = {}) {
     preview: new Uint8Array([9, 9]),
     wallpaper,
     wallpaperSha256: await sha256Hex(wallpaper),
+    images: [],
     ...overrides,
   };
 }
@@ -90,6 +91,15 @@ describe("GitHubStorage", () => {
     expect(tree.body.tree.map((t: any) => t.path)).toEqual(["presets/abc123def4/preset.json", "presets/abc123def4/preview.jpg"]);
     expect(calls.filter((c) => c.method === "DELETE")).toHaveLength(0);
     expect(calls.filter((c) => c.method === "PATCH")).toHaveLength(1);
+  });
+
+  it("uploads widget images next to the wallpaper", async () => {
+    const data = await input({ images: [{ file: "image-0.jpg", data: new Uint8Array([1]) }] });
+    const state = { refCalls: 0, failPatches: 0 };
+    const calls = mockGitHub((c) => happyPath(c, `sha256:${data.wallpaperSha256}`, state));
+    await storage().publish(data);
+    const uploads = calls.filter((c) => c.url.includes("uploads.github.com")).map((c) => c.url.split("name=")[1]);
+    expect(uploads).toEqual(["wallpaper.jpg", "image-0.jpg"]);
   });
 
   it("retries the ref update on non-fast-forward", async () => {

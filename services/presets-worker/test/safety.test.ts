@@ -123,7 +123,6 @@ describe("sanitizeWidgets", () => {
   it("drops denied and invalid types", () => {
     const out = sanitizeWidgets([
       { type: "clock", x: 1, y: 2 },
-      { type: "image", src: "a.png" },
       { type: "notes" },
       { type: "github" },
       { type: "user" },

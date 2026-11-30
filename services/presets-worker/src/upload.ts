@@ -17,7 +17,11 @@ import { allowedOrigins } from "./http";
 export const MAX_PREVIEW_BYTES = 600 * 1024;
 export const MAX_WALLPAPER_BYTES = 10 * 1024 * 1024;
 export const MAX_PRESET_BYTES = 256 * 1024;
-const MAX_REQUEST_BYTES = MAX_WALLPAPER_BYTES + MAX_PREVIEW_BYTES + MAX_PRESET_BYTES + 64 * 1024;
+export const MAX_IMAGES = 6;
+export const MAX_IMAGE_BYTES = 2 * 1024 * 1024;
+const MAX_IMAGE_EDGE = 2048;
+const IMAGE_NAME = /^image-[0-5]$/;
+const MAX_REQUEST_BYTES = MAX_WALLPAPER_BYTES + MAX_PREVIEW_BYTES + MAX_PRESET_BYTES + MAX_IMAGES * MAX_IMAGE_BYTES + 64 * 1024;
 
 interface Blob {
   size: number;
@@ -64,6 +68,17 @@ export interface ParsedPreset {
   settings: Record<string, unknown>;
   widgets: Record<string, unknown>[];
   canvas: { width: number; height: number };
+  images: string[];
+}
+
+function withImageRefs(widgets: Record<string, unknown>[]): Record<string, unknown>[] {
+  return widgets.flatMap((widget) => {
+    if (widget.type !== "image") {
+      const { wImage: _, ...rest } = widget;
+      return [rest];
+    }
+    return typeof widget.wImage === "string" && IMAGE_NAME.test(widget.wImage) ? [widget] : [];
+  });
 }
 
 function canvasSize(data: any): { width: number; height: number } {
@@ -91,12 +106,14 @@ export function parsePresetText(text: string): ParsedPreset {
   const palette = normalizePalette(data.palette);
   if (!palette) throw invalid("Palette must contain the 22 colors as #rrggbb.");
   const shellVersion = typeof data.shellVersion === "string" ? data.shellVersion.slice(0, 40) : "";
+  const widgets = withImageRefs(sanitizeWidgets(data.widgets));
   return {
     shellVersion,
     palette,
     settings: sanitize(data.settings),
-    widgets: sanitizeWidgets(data.widgets),
+    widgets,
     canvas: canvasSize(data),
+    images: [...new Set(widgets.filter((w) => w.type === "image").map((w) => String(w.wImage)))],
   };
 }
 
@@ -112,6 +129,28 @@ export function checkImage(
     throw new ApiError(422, "invalid_image", `${label} dimensions are too large.`);
   }
   return info;
+}
+
+export function parsePng(bytes: Uint8Array): { width: number; height: number } | null {
+  const signature = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
+  if (bytes.length < 24 || !signature.every((b, i) => bytes[i] === b)) return null;
+  if (String.fromCharCode(bytes[12], bytes[13], bytes[14], bytes[15]) !== "IHDR") return null;
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  const width = view.getUint32(16);
+  const height = view.getUint32(20);
+  return width > 0 && height > 0 ? { width, height } : null;
+}
+
+export function checkWidgetImage(bytes: Uint8Array): { width: number; height: number; ext: "jpg" | "png" } {
+  if (bytes.length > MAX_IMAGE_BYTES) throw new ApiError(413, "too_large", "A widget image is too large.");
+  const jpeg = parseJpeg(bytes);
+  const png = jpeg ? null : parsePng(bytes);
+  const info = jpeg ?? png;
+  if (!info) throw new ApiError(422, "invalid_image", "Widget images must be JPEG or PNG.");
+  if (info.width > MAX_IMAGE_EDGE || info.height > MAX_IMAGE_EDGE) {
+    throw new ApiError(422, "invalid_image", "A widget image is too large.");
+  }
+  return { width: info.width, height: info.height, ext: jpeg ? "jpg" : "png" };
 }
 
 export async function uploadPreset(ctx: Ctx): Promise<Response> {
@@ -159,6 +198,18 @@ export async function uploadPreset(ctx: Ctx): Promise<Response> {
   checkImage(preview, { maxBytes: MAX_PREVIEW_BYTES, maxWidth: 1920, maxHeight: 1200 }, "Preview");
   const wallpaperInfo = checkImage(wallpaper, { maxBytes: MAX_WALLPAPER_BYTES, maxWidth: 3840, maxHeight: 3840 }, "Wallpaper");
 
+  const images: { name: string; file: string; data: Uint8Array; sha256: string; width: number; height: number }[] = [];
+  for (const name of parsed.images) {
+    const blob = asBlob(form.get(name));
+    if (!blob) continue;
+    if (blob.size > MAX_IMAGE_BYTES) throw new ApiError(413, "too_large", "A widget image is too large.");
+    const data = new Uint8Array(await blob.arrayBuffer());
+    const info = checkWidgetImage(data);
+    images.push({ name, file: `${name}.${info.ext}`, data, sha256: await sha256Hex(data), width: info.width, height: info.height });
+  }
+  const imageNames = new Set(images.map((image) => image.name));
+  const widgets = parsed.widgets.filter((w) => w.type !== "image" || imageNames.has(String(w.wImage)));
+
   const shaField = form.get("wallpaperSha256");
   const wallpaperSha256 = typeof shaField === "string" ? shaField.trim().toLowerCase() : "";
   if (!/^[0-9a-f]{64}$/.test(wallpaperSha256)) throw invalid("wallpaperSha256 must be a hex SHA-256.");
@@ -197,8 +248,20 @@ export async function uploadPreset(ctx: Ctx): Promise<Response> {
     shellVersion: parsed.shellVersion,
     palette: parsed.palette,
     settings: parsed.settings,
-    widgets: parsed.widgets,
+    widgets,
     canvas: parsed.canvas,
+    images: Object.fromEntries(
+      images.map((image) => [
+        image.name,
+        {
+          file: image.file,
+          url: storage.assetUrl(id, image.file),
+          sha256: image.sha256,
+          width: image.width,
+          height: image.height,
+        },
+      ]),
+    ),
     wallpaper: {
       file: "wallpaper.jpg",
       url: urls.wallpaperUrl,
@@ -216,6 +279,7 @@ export async function uploadPreset(ctx: Ctx): Promise<Response> {
       preview,
       wallpaper,
       wallpaperSha256,
+      images: images.map((image) => ({ file: image.file, data: image.data })),
     });
   } catch (error) {
     if (error instanceof GitHubError) {

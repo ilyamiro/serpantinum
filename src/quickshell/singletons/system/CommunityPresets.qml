@@ -52,6 +52,7 @@ Item {
     property var popupFile: null
 
     readonly property string extractRoot: Caching.cacheDir + "/preset-files"
+    readonly property string widgetImagesDir: Caching.dataDir + "/widget-images"
 
     signal installFinished(string id, bool ok)
 
@@ -181,6 +182,29 @@ Item {
         }
     }
 
+    function widgetImagePath(id, file) {
+        return root.widgetImagesDir + "/" + id + "-" + file;
+    }
+
+    function withWidgetImages(list, preset) {
+        let images = (preset.images && typeof preset.images === "object") ? preset.images : {};
+        let out = [];
+        list.forEach(function(entry) {
+            if (entry.type !== "image") {
+                delete entry.wImage;
+                out.push(entry);
+                return;
+            }
+            let name = String(entry.wImage || "");
+            let file = images[name] ? String(images[name].file || "") : "";
+            if (!/^image-[0-5]$/.test(name) || !/^image-[0-5]\.(jpg|png)$/.test(file) || file.indexOf(name + ".") !== 0) return;
+            delete entry.wImage;
+            entry.wImagePath = root.widgetImagePath(preset.id, file);
+            out.push(entry);
+        });
+        return out;
+    }
+
     function presetDir(id) {
         return root.communityDir + "/" + id;
     }
@@ -265,7 +289,7 @@ Item {
         if (!root.ready || !preset || !root.validId(preset.id)) return false;
         let settings = root.sanitize(preset.settings);
         if (Object.keys(settings).length > 0) Config.replaceSettings(root.withInstalledDockApps(root.withPresetVisuals(settings)));
-        let widgets = root.sanitizeWidgets(preset.widgets);
+        let widgets = root.withWidgetImages(root.sanitizeWidgets(preset.widgets), preset);
         let screen = Quickshell.screens.length > 0 ? Quickshell.screens[0] : null;
         if (screen) root.applyWidgets(screen.name.replace(/[^a-zA-Z0-9_-]/g, "_"), root.fitWidgets(widgets, preset, settings, screen));
         if (preset.wallpaper === null) return true;
@@ -293,7 +317,7 @@ Item {
         installProc.local = false;
         installProc.command = ["bash", "-c", root.installScript, "_",
             root.presetDir(detail.id), detail.id, detail.presetUrl, detail.previewUrl, detail.wallpaperUrl,
-            detail.wallpaperSha256, dev ? "=http,https" : "=https", root.wallpaperCopyPath(detail.id)];
+            detail.wallpaperSha256, dev ? "=http,https" : "=https", root.wallpaperCopyPath(detail.id), root.widgetImagesDir];
         installProc.running = true;
         return true;
     }
@@ -415,6 +439,15 @@ Item {
         for (let key in source) {
             if (/^[a-z0-9_]{1,24}$/.test(key) && /^#[0-9a-fA-F]{6}$/.test(String(source[key]))) palette[key] = source[key];
         }
+        let images = {};
+        let imageSpec = [];
+        let bundled = file.images || {};
+        for (let name in bundled) {
+            let source = String(bundled[name]);
+            if (!/^image-[0-5]$/.test(name) || !/^images\/image-[0-5]\.(jpg|jpeg|png|webp)$/.test(source)) continue;
+            images[name] = { file: name + (/\.jpe?g$/.test(source) ? ".jpg" : ".png") };
+            imageSpec.push(name + " " + source);
+        }
         let stored = {
             format: 1,
             kind: "serpantinum-preset",
@@ -427,8 +460,9 @@ Item {
             shellVersion: String(doc.shellVersion || "").slice(0, 40),
             palette: palette,
             settings: settings,
-            widgets: root.sanitizeWidgets(doc.widgets),
+            widgets: root.sanitizeWidgets(doc.widgets).filter(w => w.type !== "image" || !!images[w.wImage]),
             canvas: Layout.sourceCanvas(doc),
+            images: images,
             source: "file",
             wallpaper: file.wallpaper !== "" ? { file: "wallpaper.jpg" } : null
         };
@@ -448,7 +482,7 @@ Item {
         installProc.local = true;
         installProc.command = ["bash", "-c", root.installFileScript, "_", file.dir, root.presetDir(file.id), file.wallpaper,
             root.wallpaperCopyPath(file.id), String(previewWidth), String(previewHeight), String(palette.base || "#1e1e2e"),
-            JSON.stringify(stored)].concat(args);
+            JSON.stringify(stored), imageSpec.join("\n"), root.widgetImagesDir, file.id].concat(args);
         installProc.running = true;
         return true;
     }
@@ -466,6 +500,18 @@ Item {
         let widgetMap = preset.widgets || {};
         let widgetList = widgetMap[screenKey.replace(/[^a-zA-Z0-9_-]/g, "_")] || widgetMap[screenKey] || widgetMap[Object.keys(widgetMap)[0]] || [];
         let files = {};
+        let entries = root.plain(widgetList) || [];
+        let imageCount = 0;
+        entries.forEach(function(entry) {
+            if (!entry || entry.type !== "image" || imageCount >= 6) return;
+            let path = String(entry.wImagePath || entry.imagePath || entry.path || "");
+            if (path.indexOf("file://") === 0) path = decodeURIComponent(path.slice(7));
+            let ext = (path.match(/\.(jpe?g|png|webp)$/i) || [""])[0].toLowerCase();
+            if (path.charAt(0) !== "/" || ext === "") return;
+            entry.wImage = "image-" + imageCount;
+            files["images/" + entry.wImage + ext] = path;
+            imageCount++;
+        });
         let layout = {
             width: snapshot ? snapshot.width : (screen ? screen.width : 1920),
             height: snapshot ? snapshot.height : (screen ? screen.height : 1080)
@@ -484,7 +530,7 @@ Item {
             shellVersion: root.shellVersion,
             palette: preset.palette || ((preset.settings || {}).theme || {}).colors || {},
             settings: root.sanitize(preset.settings),
-            widgets: root.sanitizeWidgets(widgetList),
+            widgets: root.sanitizeWidgets(entries),
             canvas: { width: layout.width, height: layout.height },
             snapshot: layout
         };
@@ -496,15 +542,26 @@ Item {
     readonly property string installScript: "dir=\"$1\"; tmp=\"$1.part\"\n"
         + "rm -rf \"$tmp\"; mkdir -p \"$tmp\" || exit 1\n"
         + "fail() { rm -rf \"$tmp\"; exit \"$1\"; }\n"
-        + "dl() { curl -fsSL --max-filesize \"$3\" --connect-timeout 15 --max-time 180 --proto \"$7\" --proto-redir =https -o \"$tmp/$2\" \"$1\"; }\n"
+        + "proto=\"$7\"; base=\"${5%/*}\"\n"
+        + "dl() { curl -fsSL --max-filesize \"$3\" --connect-timeout 15 --max-time 180 --proto \"$proto\" --proto-redir =https -o \"$tmp/$2\" \"$1\"; }\n"
         + "dl \"$3\" preset.json 1M || fail 10\n"
         + "dl \"$4\" preview.jpg 2M || fail 11\n"
         + "dl \"$5\" wallpaper.jpg 15M || fail 12\n"
         + "jq -e --arg id \"$2\" '.kind == \"serpantinum-preset\" and .format == 1 and .id == $id' \"$tmp/preset.json\" >/dev/null 2>&1 || fail 13\n"
         + "[ \"$(sha256sum \"$tmp/wallpaper.jpg\" | cut -d' ' -f1)\" = \"$6\" ] || fail 14\n"
         + "for f in preview.jpg wallpaper.jpg; do [ \"$(file -b --mime-type \"$tmp/$f\")\" = image/jpeg ] || fail 15; done\n"
+        + "imgs=$(jq -r '(.images // {}) | to_entries[] | .key as $k | (.value.file // \"\") as $f | select(($k | test(\"^image-[0-5]$\")) and ($f | test(\"^image-[0-5][.](jpg|png)$\")) and ($f | startswith($k + \".\")) and ((.value.sha256 // \"\") | test(\"^[0-9a-f]{64}$\"))) | $f + \" \" + .value.sha256' \"$tmp/preset.json\") || fail 13\n"
+        + "while read -r f sum; do\n"
+        + "    [ -n \"$f\" ] || continue\n"
+        + "    dl \"$base/$f\" \"$f\" 3M || fail 12\n"
+        + "    [ \"$(sha256sum \"$tmp/$f\" | cut -d' ' -f1)\" = \"$sum\" ] || fail 14\n"
+        + "    case \"$f\" in *.png) want=image/png ;; *) want=image/jpeg ;; esac\n"
+        + "    [ \"$(file -b --mime-type \"$tmp/$f\")\" = \"$want\" ] || fail 15\n"
+        + "done <<< \"$imgs\"\n"
         + "rm -rf \"$dir\" && mv \"$tmp\" \"$dir\" || fail 16\n"
         + "mkdir -p \"$(dirname \"$8\")\" && cp -f \"$dir/wallpaper.jpg\" \"$8\" || exit 17\n"
+        + "mkdir -p \"$9\" || exit 17\n"
+        + "for f in \"$dir\"/image-*; do [ -f \"$f\" ] && { cp -f \"$f\" \"$9/$2-${f##*/}\" || exit 17; }; done\n"
         + "exit 0\n"
 
     readonly property string bundleScript: "import json, os, shlex, sys, zipfile\n"
@@ -525,6 +582,8 @@ Item {
         + "    out = os.path.join(home, 'Downloads')\n"
         + "doc = json.loads(doc)\n"
         + "files = {k: v for k, v in json.loads(files).items() if os.path.isfile(v)}\n"
+        + "names = {os.path.splitext(k[7:])[0] for k in files if k.startswith('images/')}\n"
+        + "doc['widgets'] = [w for w in doc.get('widgets', []) if w.get('type') != 'image' or w.get('wImage') in names]\n"
         + "for key in ('bar', 'dock', 'widgets'):\n"
         + "    if key in doc['snapshot'] and key + '.png' not in files:\n"
         + "        del doc['snapshot'][key]\n"
@@ -625,7 +684,7 @@ Item {
     readonly property string extractScript: "import hashlib, json, os, re, shutil, sys, tempfile, zipfile\n"
         + "src, root = sys.argv[1:3]\n"
         + "LIMIT = 60 * 1024 * 1024\n"
-        + "NAME = re.compile(r'^(preset\\.json|bar\\.png|dock\\.png|widgets\\.png|wallpaper\\.(jpg|jpeg|png|webp))$')\n"
+        + "NAME = re.compile(r'^(preset\\.json|bar\\.png|dock\\.png|widgets\\.png|wallpaper\\.(jpg|jpeg|png|webp)|images/image-[0-5]\\.(jpg|jpeg|png|webp))$')\n"
         + "if os.path.getsize(src) > LIMIT:\n"
         + "    sys.exit(3)\n"
         + "with open(src, 'rb') as f:\n"
@@ -649,6 +708,7 @@ Item {
         + "    for info in infos:\n"
         + "        if info.is_dir() or not NAME.match(info.filename):\n"
         + "            continue\n"
+        + "        os.makedirs(os.path.dirname(os.path.join(dest, info.filename)), exist_ok=True)\n"
         + "        with z.open(info) as r, open(os.path.join(dest, info.filename), 'wb') as w:\n"
         + "            data = r.read(budget + 1)\n"
         + "            if len(data) > budget:\n"
@@ -683,6 +743,7 @@ Item {
         + "        'dir': dest,\n"
         + "        'doc': doc,\n"
         + "        'wallpaper': walls[0] if walls else '',\n"
+        + "        'images': {os.path.splitext(n[7:])[0]: n for n in sorted(present) if n.startswith('images/')},\n"
         + "        'snapshot': {'width': width, 'height': height, 'layers': layers}\n"
         + "    }))\n"
         + "except SystemExit:\n"
@@ -693,7 +754,8 @@ Item {
         + "    sys.exit(5)\n"
 
     readonly property string installFileScript: "src=\"$1\"; tmp=\"$2.part\"; dir=\"$2\"; wall=\"$3\"; copy=\"$4\"; pw=\"$5\"; ph=\"$6\"; bg=\"$7\"; doc=\"$8\"\n"
-        + "shift 8\n"
+        + "imgs=\"$9\"; imgdir=\"${10}\"; id=\"${11}\"\n"
+        + "shift 11\n"
         + "fail() { rm -rf \"$tmp\"; exit \"$1\"; }\n"
         + "rm -rf \"$tmp\"; mkdir -p \"$tmp\" || exit 20\n"
         + "limits=(-limit area 400MP -limit memory 1GiB -limit map 1GiB -limit disk 2GiB)\n"
@@ -714,6 +776,16 @@ Item {
         + "    cmd+=(\"(\" \"PNG:$src/$1\" -resize \"$2!\" \")\" -gravity NorthWest -geometry \"$3\" -composite)\n"
         + "    shift 3\n"
         + "done\n"
+        + "while read -r name f; do\n"
+        + "    [ -n \"$name\" ] || continue\n"
+        + "    case \"${f##*.}\" in\n"
+        + "        jpg|jpeg) fmt=JPEG; out=jpg ;;\n"
+        + "        png) fmt=PNG; out=png ;;\n"
+        + "        webp) fmt=WEBP; out=png ;;\n"
+        + "        *) fail 21 ;;\n"
+        + "    esac\n"
+        + "    magick \"${limits[@]}\" \"$fmt:$src/$f[0]\" -auto-orient -strip -resize '2048x2048>' \"$tmp/$name.$out\" || fail 22\n"
+        + "done <<< \"$imgs\"\n"
         + "cmd+=(-strip -quality 85 \"$tmp/preview.jpg\")\n"
         + "\"${cmd[@]}\" || fail 23\n"
         + "printf '%s' \"$doc\" > \"$tmp/preset.json\" || fail 24\n"
@@ -721,6 +793,8 @@ Item {
         + "if [ -n \"$wall\" ]; then\n"
         + "    mkdir -p \"$(dirname \"$copy\")\" && cp -f \"$dir/wallpaper.jpg\" \"$copy\" || exit 26\n"
         + "fi\n"
+        + "mkdir -p \"$imgdir\" || exit 26\n"
+        + "for f in \"$dir\"/image-*; do [ -f \"$f\" ] && { cp -f \"$f\" \"$imgdir/$id-${f##*/}\" || exit 26; }; done\n"
         + "exit 0\n"
 
     function registerUrlHandler() {

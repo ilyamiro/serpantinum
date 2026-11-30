@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { ApiError } from "../src/errors";
-import { checkImage, parsePresetText, validateFields } from "../src/upload";
+import { checkImage, checkWidgetImage, parsePresetText, validateFields } from "../src/upload";
 import { makeJpeg, makePalette } from "./fixtures";
 
 const form = (entries: Record<string, string>) => ({ get: (k: string) => entries[k] ?? null });
@@ -38,6 +38,27 @@ describe("validateFields", () => {
   });
 });
 
+describe("checkWidgetImage", () => {
+  const png = (w: number, h: number) => {
+    const bytes = new Uint8Array(33);
+    bytes.set([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 13, 0x49, 0x48, 0x44, 0x52]);
+    new DataView(bytes.buffer).setUint32(16, w);
+    new DataView(bytes.buffer).setUint32(20, h);
+    return bytes;
+  };
+
+  it("accepts JPEG and PNG within limits", () => {
+    expect(checkWidgetImage(makeJpeg(100, 50))).toEqual({ width: 100, height: 50, ext: "jpg" });
+    expect(checkWidgetImage(png(64, 32))).toEqual({ width: 64, height: 32, ext: "png" });
+  });
+
+  it("rejects other formats and oversized images", () => {
+    expect(code(() => checkWidgetImage(new Uint8Array([1, 2, 3])))).toBe("invalid_image");
+    expect(code(() => checkWidgetImage(png(2049, 10)))).toBe("invalid_image");
+    expect(code(() => checkWidgetImage(makeJpeg(10, 2049)))).toBe("invalid_image");
+  });
+});
+
 describe("parsePresetText", () => {
   const base = () => ({
     format: 1,
@@ -54,6 +75,23 @@ describe("parsePresetText", () => {
     expect(parsed.settings).toEqual({ bar: { height: 40 }, launcher: { columns: 3 } });
     expect(parsed.widgets).toEqual([{ type: "clock" }]);
     expect(parsed.shellVersion).toBe("1.2.3");
+  });
+
+  it("keeps image widgets only with a valid image reference", () => {
+    const parsed = parsePresetText(
+      JSON.stringify({
+        ...base(),
+        widgets: [
+          { type: "image", wImage: "image-0", wImagePath: "/home/x/a.png" },
+          { type: "image", wImage: "image-9" },
+          { type: "image" },
+          { type: "image", wImage: "image-0" },
+          { type: "clock", wImage: "image-1" },
+        ],
+      }),
+    );
+    expect(parsed.widgets).toEqual([{ type: "image", wImage: "image-0" }, { type: "image", wImage: "image-0" }, { type: "clock" }]);
+    expect(parsed.images).toEqual(["image-0"]);
   });
 
   it("keeps the screen size the layout was made on", () => {

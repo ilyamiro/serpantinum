@@ -35,6 +35,10 @@ export class GitHubStorage implements Storage {
     };
   }
 
+  assetUrl(id: string, file: string): string {
+    return `https://github.com/${this.config.repo}/releases/download/p-${id}/${file}`;
+  }
+
   private headers(extra: Record<string, string> = {}): Record<string, string> {
     return {
       Authorization: `Bearer ${this.config.token}`,
@@ -84,10 +88,11 @@ export class GitHubStorage implements Storage {
         make_latest: "false",
       });
       releaseId = release.id;
-      const asset = await this.uploadAsset(release, input.wallpaper);
+      const asset = await this.uploadAsset(release, "wallpaper.jpg", input.wallpaper);
       if (typeof asset.digest === "string" && asset.digest.toLowerCase() !== `sha256:${input.wallpaperSha256}`) {
         throw new ApiError(422, "invalid_image", "Wallpaper hash does not match wallpaperSha256.");
       }
+      for (const image of input.images) await this.uploadAsset(release, image.file, image.data);
       await this.commit(
         [
           { path: `presets/${input.id}/preset.json`, content: new TextEncoder().encode(input.presetJson) },
@@ -101,8 +106,8 @@ export class GitHubStorage implements Storage {
     }
   }
 
-  private async uploadAsset(release: { id: number; upload_url?: string }, data: Uint8Array): Promise<any> {
-    const url = `${this.uploads}/repos/${this.config.repo}/releases/${release.id}/assets?name=wallpaper.jpg`;
+  private async uploadAsset(release: { id: number; upload_url?: string }, name: string, data: Uint8Array): Promise<any> {
+    const url = `${this.uploads}/repos/${this.config.repo}/releases/${release.id}/assets?name=${encodeURIComponent(name)}`;
     const response = await fetch(url, {
       method: "POST",
       headers: this.headers({ "Content-Type": "image/jpeg" }),
