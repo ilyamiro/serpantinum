@@ -8,7 +8,7 @@ import type { ExistingPreset, Palette } from "./palette";
 import { bumpListVersionStatement, detailOf } from "./presets";
 import type { PresetRow } from "./presets";
 import { isValidTag, MAX_TAGS } from "./tags";
-import { checkAccountAge, checkUploadQuota } from "./quota";
+import { checkAccountAge, checkUploadQuota, MAX_LIVE, MAX_PER_DAY } from "./quota";
 import { sanitize, sanitizeWidgets } from "./safety";
 import { storageFor } from "./storage";
 import { randomId, sha256Hex } from "./util";
@@ -118,7 +118,7 @@ export async function uploadPreset(ctx: Ctx): Promise<Response> {
     throw new ApiError(
       quota === "quota_live" ? 403 : 429,
       quota,
-      quota === "quota_live" ? "You reached the limit of 10 shared presets." : "You reached the limit of 3 uploads per day.",
+      quota === "quota_live" ? `You reached the limit of ${MAX_LIVE} shared presets.` : `You reached the limit of ${MAX_PER_DAY} uploads per day.`,
     );
   }
 

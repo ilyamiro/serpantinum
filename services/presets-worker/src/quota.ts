@@ -1,7 +1,7 @@
 import type { ErrorCode } from "./errors";
 
-export const MAX_LIVE = 10;
-export const MAX_PER_DAY = 3;
+export const MAX_LIVE = 100;
+export const MAX_PER_DAY = 10;
 export const MIN_ACCOUNT_AGE_MS = 30 * 24 * 60 * 60 * 1000;
 
 export function checkAccountAge(githubCreated: number, now: number): ErrorCode | null {
