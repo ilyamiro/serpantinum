@@ -236,6 +236,19 @@ Item {
                 onClicked: Quickshell.execDetached(["bash", Caching.serpantinumDir + "/scripts/lock.sh"])
             }
 
+            IconButton {
+                Layout.preferredWidth: root.buttonSize
+                Layout.preferredHeight: root.buttonSize
+                size: root.buttonSize
+                cornerRadius: root.buttonRadius
+                buttonIcon: ""
+                iconFontSize: root.u(14)
+                accentColor: ThemeBackend.surface1
+                bgOpacity: ThemeBackend.elementOpacity
+                textColor: ThemeBackend.text
+                onClicked: ShellRouter.toggle("settings")
+            }
+
             FillButton {
                 Layout.preferredWidth: root.buttonSize
                 Layout.preferredHeight: root.buttonSize
@@ -263,19 +276,6 @@ Item {
                     repeat: false
                     onTriggered: Quickshell.execDetached(["bash", Caching.serpantinumDir + "/scripts/system/reboot.sh"])
                 }
-            }
-
-            IconButton {
-                Layout.preferredWidth: root.buttonSize
-                Layout.preferredHeight: root.buttonSize
-                size: root.buttonSize
-                cornerRadius: root.buttonRadius
-                buttonIcon: ""
-                iconFontSize: root.u(14)
-                accentColor: ThemeBackend.surface1
-                bgOpacity: ThemeBackend.elementOpacity
-                textColor: ThemeBackend.text
-                onClicked: ShellRouter.toggle("settings")
             }
 
             FillButton {
