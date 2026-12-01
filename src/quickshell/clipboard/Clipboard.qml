@@ -3,7 +3,6 @@ import QtQuick.Window
 import QtQuick.Layouts
 import QtQuick.Controls
 import QtQuick.Shapes
-import QtQuick.Effects
 import Quickshell
 import Quickshell.Wayland
 import Quickshell.Io
@@ -1073,25 +1072,10 @@ ShellOverlayWindow {
                             }
 
                             Rectangle {
-                                id: cardMask
-                                width: clipDelegateCard.width
-                                height: clipDelegateCard.height
-                                radius: clipDelegateCard.radius
-                                visible: false
-                                layer.enabled: clipDelegateCard.isImage
-                            }
-
-                            Rectangle {
                                 id: clipDelegateCard
                                 anchors.left: parent.left
                                 anchors.right: parent.right
                                 anchors.top: parent.top
-
-                                layer.enabled: clipDelegateCard.isImage
-                                layer.effect: MultiEffect {
-                                    maskEnabled: true
-                                    maskSource: cardMask
-                                }
 
                                 readonly property bool isImage: model.type === "image"
                                 readonly property bool canExpand: {
@@ -1138,30 +1122,31 @@ ShellOverlayWindow {
                                 }
 
                                 Image {
-                                    id: clipCardCropImg
-                                    anchors.fill: parent
+                                    id: clipCardImgSource
+                                    anchors.centerIn: parent
+                                    width: 1
+                                    height: 1
+                                    opacity: 0.001
+                                    visible: clipDelegateCard.isImage
                                     source: (clipDelegateCard.isImage && model.content) ? (model.content.startsWith("file://") ? model.content : "file://" + model.content) : ""
-                                    fillMode: Image.PreserveAspectCrop
                                     asynchronous: true
                                     smooth: true
                                     cache: false
                                     sourceSize: Qt.size(Math.round(clipboardWindow.baseLauncherWidth * (Screen.devicePixelRatio || 1)), Math.round(clipboardWindow.s(250) * (Screen.devicePixelRatio || 1)))
-                                    visible: clipDelegateCard.isImage && opacity > 0.01
-                                    opacity: 1.0 - (clipDelegateWrapper.itemExpandProgress * 0.85)
                                 }
 
-                                Image {
-                                    id: clipCardFitImg
+                                ShaderEffect {
+                                    id: clipCardImgEffect
                                     anchors.fill: parent
-                                    anchors.margins: clipboardWindow.s(6) * clipDelegateWrapper.itemExpandProgress
-                                    source: (clipDelegateCard.isImage && model.content && clipDelegateWrapper.itemExpandProgress > 0.01) ? (model.content.startsWith("file://") ? model.content : "file://" + model.content) : ""
-                                    fillMode: Image.PreserveAspectFit
-                                    asynchronous: true
-                                    smooth: true
-                                    cache: false
-                                    sourceSize: Qt.size(Math.round(clipboardWindow.baseLauncherWidth * (Screen.devicePixelRatio || 1)), Math.round(clipboardWindow.s(250) * (Screen.devicePixelRatio || 1)))
-                                    visible: clipDelegateCard.isImage && clipDelegateWrapper.itemExpandProgress > 0.01
-                                    opacity: clipDelegateWrapper.itemExpandProgress
+                                    visible: clipDelegateCard.isImage && clipCardImgSource.status === Image.Ready && clipCardImgSource.implicitWidth > 0 && clipCardImgSource.implicitHeight > 0
+                                    property variant src: clipCardImgSource
+                                    property vector2d itemSize: Qt.vector2d(width, height)
+                                    property vector2d texSize: Qt.vector2d(clipCardImgSource.implicitWidth, clipCardImgSource.implicitHeight)
+                                    property real radius: clipDelegateCard.radius
+                                    property real expandProgress: clipDelegateWrapper.itemExpandProgress
+                                    property real fitMargin: clipboardWindow.s(6) * clipDelegateWrapper.itemExpandProgress
+                                    property real dpr: Screen.devicePixelRatio || 1
+                                    fragmentShader: "file://" + Caching.serpantinumDir + "/assets/shaders/ui/rounded_image.frag.qsb"
                                 }
 
                                 Rectangle {
