@@ -1377,6 +1377,10 @@
       "background": {
         "title": "Gambar latar di belakang aplikasi",
         "desc": "Tampilkan panel dock di belakang ikon aplikasi"
+      },
+      "icons_only": {
+        "title": "Hanya ikon",
+        "desc": "Sembunyikan kotak di belakang setiap aplikasi dan tampilkan hanya ikonnya"
       }
     },
     "lyrics_picker": {

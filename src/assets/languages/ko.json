@@ -1377,6 +1377,10 @@
       "background": {
         "title": "앱 뒤에 배경 그리기",
         "desc": "앱 아이콘 뒤에 독 패널 표시"
+      },
+      "icons_only": {
+        "title": "아이콘만",
+        "desc": "각 앱 뒤의 상자를 숨기고 아이콘만 표시합니다"
       }
     },
     "lyrics_picker": {

@@ -1311,6 +1311,10 @@
         "title": "Прикажи позадину иза апликација",
         "desc": "Прикажи плочу доцка иза икона апликација"
       },
+      "icons_only": {
+        "title": "Samo ikone",
+        "desc": "Sakrij okvir iza svake aplikacije i prikaži samo njenu ikonu"
+      },
       "transparency": {
         "title": "Прозирност доцка",
         "desc": "Прилагодите ниво непрозирности позадине доцка"

@@ -1377,6 +1377,10 @@
       "background": {
         "title": "Disegna uno sfondo dietro le app",
         "desc": "Mostra il pannello del dock dietro le icone delle app"
+      },
+      "icons_only": {
+        "title": "Solo icone",
+        "desc": "Nascondi il riquadro dietro ogni app e mostra solo la sua icona"
       }
     },
     "lyrics_picker": {

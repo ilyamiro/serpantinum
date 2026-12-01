@@ -1374,6 +1374,10 @@
         "title": "Tətbiqlərin arxasında fon çək",
         "desc": "Tətbiq ikonalarının arxasında dok panelini göstər"
       },
+      "icons_only": {
+        "title": "Yalnız ikonlar",
+        "desc": "Hər tətbiqin arxasındakı qutunu gizlət və yalnız ikonunu göstər"
+      },
       "exclusive": {
         "desc": "Pəncərələrin dokun tutduğu yeri tutmasının qarşısını alır",
         "title": "Eksklüziv rejim"

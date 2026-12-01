@@ -1377,6 +1377,10 @@
       "background": {
         "title": "Achtergrond achter apps tekenen",
         "desc": "Toon het dockpaneel achter de app-pictogrammen"
+      },
+      "icons_only": {
+        "title": "Alleen pictogrammen",
+        "desc": "Verberg het vak achter elke app en toon alleen het pictogram"
       }
     },
     "lyrics_picker": {

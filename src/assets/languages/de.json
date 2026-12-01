@@ -1378,6 +1378,10 @@
       "background": {
         "title": "Hintergrund hinter Apps zeichnen",
         "desc": "Dock-Leiste hinter den App-Symbolen anzeigen"
+      },
+      "icons_only": {
+        "title": "Nur Symbole",
+        "desc": "Den Kasten hinter jeder App ausblenden und nur ihr Symbol anzeigen"
       }
     },
     "lyrics_picker": {

@@ -1377,6 +1377,10 @@
       "background": {
         "title": "在应用后绘制背景",
         "desc": "在应用图标后显示程序坞面板"
+      },
+      "icons_only": {
+        "title": "仅图标",
+        "desc": "隐藏每个应用背后的方框，只显示其图标"
       }
     },
     "lyrics_picker": {

@@ -1377,6 +1377,10 @@
       "background": {
         "title": "Uygulamaların arkasına arka plan çiz",
         "desc": "Dok panelini uygulama simgelerinin arkasında göster"
+      },
+      "icons_only": {
+        "title": "Yalnızca simgeler",
+        "desc": "Her uygulamanın arkasındaki kutuyu gizle ve yalnızca simgesini göster"
       }
     },
     "lyrics_picker": {

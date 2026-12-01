@@ -1377,6 +1377,10 @@
       "background": {
         "title": "Dessiner un arrière-plan derrière les applications",
         "desc": "Afficher le panneau du dock derrière les icônes des applications"
+      },
+      "icons_only": {
+        "title": "Icônes uniquement",
+        "desc": "Masquer le cadre derrière chaque application et n'afficher que son icône"
       }
     },
     "lyrics_picker": {

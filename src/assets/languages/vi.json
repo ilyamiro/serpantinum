@@ -1377,6 +1377,10 @@
       "background": {
         "title": "Vẽ nền phía sau ứng dụng",
         "desc": "Hiển thị bảng dock phía sau biểu tượng ứng dụng"
+      },
+      "icons_only": {
+        "title": "Chỉ biểu tượng",
+        "desc": "Ẩn khung phía sau mỗi ứng dụng và chỉ hiển thị biểu tượng của nó"
       }
     },
     "lyrics_picker": {

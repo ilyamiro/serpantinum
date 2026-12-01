@@ -2389,6 +2389,10 @@
       "background": {
         "title": "Rysuj tło za aplikacjami",
         "desc": "Pokaż panel docka za ikonami aplikacji"
+      },
+      "icons_only": {
+        "title": "Tylko ikony",
+        "desc": "Ukryj ramkę za każdą aplikacją i pokazuj tylko jej ikonę"
       }
     },
     "lyrics_picker": {

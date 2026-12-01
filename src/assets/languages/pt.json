@@ -1377,6 +1377,10 @@
       "background": {
         "title": "Desenhar um fundo atrás dos apps",
         "desc": "Mostrar o painel do dock atrás dos ícones dos apps"
+      },
+      "icons_only": {
+        "title": "Apenas ícones",
+        "desc": "Ocultar a caixa atrás de cada aplicativo e mostrar apenas o seu ícone"
       }
     },
     "lyrics_picker": {

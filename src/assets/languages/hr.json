@@ -1302,6 +1302,10 @@
         "title": "Prikaži pozadinu iza aplikacija",
         "desc": "Prikaži ploču docka iza ikona aplikacija"
       },
+      "icons_only": {
+        "title": "Samo ikone",
+        "desc": "Sakrij okvir iza svake aplikacije i prikaži samo njezinu ikonu"
+      },
       "transparency": {
         "title": "Prozirnost docka",
         "desc": "Prilagodite razinu neprozirnosti pozadine docka"
