@@ -221,7 +221,7 @@ Item {
                 textColor: ThemeBackend.text
                 restTextColor: ThemeBackend.subtext0
                 filledTextColor: ThemeBackend.crust
-                fillDuration: 3000
+                fillDuration: 2000
                 autoResetTimeout: 450
 
                 onTriggered: poweroffTimer.restart()
