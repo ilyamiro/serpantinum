@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import QtQuick.Effects
 import Quickshell
+import Quickshell.Io
 import "../../"
 import "../../reusables"
 import "../display"
@@ -27,11 +28,44 @@ Rectangle {
         return presetPalette[key] ? presetPalette[key] : fallback;
     }
 
-    readonly property string wallpaperPath: {
+    readonly property string rawWallpaper: {
         let walls = modelData.wallpapers || {};
-        let p = modelData.wallpaperFile || walls[previewScreen] || walls[Object.keys(walls)[0]] || "";
-        if (!p || /\.(mp4|mkv|mov|webm)$/i.test(p)) return "";
+        return String(modelData.wallpaperFile || walls[previewScreen] || walls[Object.keys(walls)[0]] || "");
+    }
+    readonly property bool wallpaperIsVideo: /\.(mp4|mkv|mov|webm)$/i.test(rawWallpaper)
+    property string videoFrame: ""
+    readonly property string wallpaperPath: {
+        let p = rawWallpaper;
+        if (!p) return "";
+        if (wallpaperIsVideo) return videoFrame;
         return p.indexOf("://") !== -1 ? p : ("file://" + p);
+    }
+
+    function loadVideoFrame() {
+        videoFrame = "";
+        frameProc.running = false;
+        if (!wallpaperIsVideo) return;
+        let path = rawWallpaper.indexOf("file://") === 0 ? decodeURIComponent(rawWallpaper.slice(7)) : rawWallpaper;
+        if (path.charAt(0) !== "/") return;
+        frameProc.target = Caching.getCacheDir("preset-frames") + "/" + Qt.md5(path) + ".jpg";
+        frameProc.command = ["bash", "-c",
+            "[ -s \"$2\" ] && [ \"$2\" -nt \"$1\" ] && exit 0\n"
+            + "ffmpeg -y -hide_banner -loglevel error -ss 0.5 -i \"$1\" -frames:v 1 -vf scale=960:-2 -q:v 3 \"$2\" 2>/dev/null\n"
+            + "[ -s \"$2\" ] || ffmpeg -y -hide_banner -loglevel error -i \"$1\" -frames:v 1 -vf scale=960:-2 -q:v 3 \"$2\" 2>/dev/null\n"
+            + "[ -s \"$2\" ]",
+            "_", path, frameProc.target];
+        frameProc.running = true;
+    }
+
+    onRawWallpaperChanged: loadVideoFrame()
+    Component.onCompleted: loadVideoFrame()
+
+    Process {
+        id: frameProc
+        property string target: ""
+        onExited: function(exitCode) {
+            if (exitCode === 0) presetCard.videoFrame = "file://" + frameProc.target;
+        }
     }
 
     readonly property var snapshotLayers: snapshot ? [snapshot.dock, snapshot.bar].filter(l => l && l.file) : []
