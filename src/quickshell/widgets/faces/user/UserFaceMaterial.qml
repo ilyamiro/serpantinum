@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
+import QtQuick.Effects
 import Quickshell
 import Quickshell.Io
 import "../../../reusables"
@@ -16,25 +17,20 @@ Item {
     property bool previewMode: false
 
     property real minWidth: 190
-    property real minHeight: 140
+    property real minHeight: 100
     property real maxWidth: 500
-    property real maxHeight: 440
+    property real maxHeight: 360
     property real minAspect: 0.8
-    property real maxAspect: 2.2
+    property real maxAspect: 3.2
     property bool isRound: false
     readonly property bool christmasRunning: Festive.decorations && root.visible
 
-    readonly property real k: Math.max(0.6, Math.min(1.6, Math.min(root.width / Scaler.s(250), root.height / Scaler.s(210))))
+    readonly property real k: Math.max(0.6, Math.min(1.6, Math.min(root.width / Scaler.s(250), root.height / Scaler.s(124))))
     function u(v) { return Scaler.s(v) * root.k; }
 
-    readonly property real avatarSize: u(62)
-    readonly property real avatarRise: avatarSize * 0.32
-    readonly property real panelHeight: (avatarSize - avatarRise) + u(10) + u(18) + u(14) + buttonSize + pad
-    readonly property real frameTop: Math.max(avatarRise + u(38), root.height - frameBottom - panelHeight)
-    readonly property real frameSide: u(18)
-    readonly property real frameBottom: u(16)
-    readonly property real pad: u(14)
-    readonly property real buttonSize: u(34)
+    readonly property real avatarSize: u(44)
+    readonly property real pad: u(12)
+    readonly property real buttonSize: u(32)
     readonly property real buttonRadius: ThemeBackend.borderRadius > 0 ? Math.min(ThemeBackend.borderRadius, u(10)) : u(10)
 
     readonly property string identity: SystemInfo.username + (SystemInfo.hostname !== "" ? "@" + SystemInfo.hostname : "")
@@ -73,46 +69,99 @@ Item {
         onTriggered: uptimeFile.reload()
     }
 
-    Rectangle {
-        id: glassFrame
-        anchors.fill: parent
-        radius: ThemeBackend.clampedBorderRadius
-        color: Qt.alpha(ThemeBackend.text, 0.1)
-        border.width: 1
-        border.color: Qt.alpha(ThemeBackend.text, 0.14)
-
-        WallpaperBlur {
-            z: -1
-            anchors.fill: parent
-            radius: parent.radius
-            alwaysOn: true
-            blurStrength: 3.0
-            tint: 0.25
-        }
-    }
 
     Rectangle {
         id: panel
         anchors.fill: parent
-        anchors.topMargin: root.frameTop
-        anchors.leftMargin: root.frameSide
-        anchors.rightMargin: root.frameSide
-        anchors.bottomMargin: root.frameBottom
-        radius: Math.max(glassFrame.radius - root.frameBottom, root.u(12))
-        color: Qt.alpha(ThemeBackend.base, Math.max(0.72, ThemeBackend.elementOpacity * 0.9))
+        radius: ThemeBackend.clampedBorderRadius
+        color: ThemeBackend.base
 
         Item {
-            id: header
+            id: hero
             anchors.top: parent.top
             anchors.left: parent.left
             anchors.right: parent.right
-            anchors.leftMargin: root.pad + root.avatarSize + root.u(12)
-            anchors.rightMargin: root.pad
-            height: root.avatarSize - root.avatarRise
+            anchors.bottom: actions.top
+            anchors.bottomMargin: root.pad
+
+            Rectangle {
+                id: heroMask
+                anchors.fill: parent
+                topLeftRadius: panel.radius
+                topRightRadius: panel.radius
+                visible: false
+                layer.enabled: true
+            }
+
+            Item {
+                anchors.fill: parent
+                layer.enabled: true
+                layer.effect: MultiEffect {
+                    maskEnabled: true
+                    maskSource: heroMask
+                    maskThresholdMin: 0.5
+                    maskSpreadAtMin: 1.0
+                }
+
+                Rectangle {
+                    anchors.fill: parent
+                    color: Qt.alpha(ThemeBackend.mauve, 0.16)
+                }
+
+                Loader {
+                    anchors.fill: parent
+                    Component.onCompleted: setSource(Qt.resolvedUrl("../../../notifications/styles/MaterialDecor.qml"), { card: decorCard })
+                }
+            }
+
+            HoverHandler {
+                id: heroHover
+            }
+
+            QtObject {
+                id: decorCard
+                property color accentColor: ThemeBackend.mauve
+                property real contentTopPad: 0
+                property bool showIcon: false
+                property bool decorActive: root.visible
+                property bool isHovered: heroHover.hovered
+                function s(v) { return root.u(v); }
+            }
+
+            Item {
+                id: avatar
+                anchors.left: parent.left
+                anchors.leftMargin: root.pad
+                anchors.verticalCenter: parent.verticalCenter
+                width: root.avatarSize
+                height: root.avatarSize
+
+                ImageBox {
+                    anchors.fill: parent
+                    size: width
+                    cornerRadius: width / 2
+                    imageRadius: width / 2
+                    source: SystemInfo.avatarPath !== "" ? "file://" + SystemInfo.avatarPath : ""
+                    backgroundColor: SystemInfo.avatarPath === "" ? ThemeBackend.surface1 : "transparent"
+                    borderColor: Qt.alpha(ThemeBackend.text, 0.18)
+                    borderWidth: 1
+
+                    Text {
+                        anchors.centerIn: parent
+                        text: ""
+                        font.family: ThemeBackend.iconFont
+                        font.pixelSize: root.u(24)
+                        color: ThemeBackend.text
+                        visible: SystemInfo.avatarPath === ""
+                    }
+                }
+            }
 
             ColumnLayout {
-                anchors.left: parent.left
+                anchors.left: avatar.right
+                anchors.leftMargin: root.u(12)
                 anchors.right: parent.right
+                anchors.rightMargin: root.u(44)
                 anchors.verticalCenter: parent.verticalCenter
                 spacing: root.u(1)
 
@@ -137,34 +186,30 @@ Item {
                     font.family: ThemeBackend.fontFamily
                     font.pixelSize: root.u(10)
                 }
-            }
-        }
 
-        RowLayout {
-            anchors.top: header.bottom
-            anchors.topMargin: root.u(10)
-            anchors.left: parent.left
-            anchors.right: parent.right
-            anchors.leftMargin: root.pad + root.u(2)
-            anchors.rightMargin: root.pad
-            visible: Weather.isReady && root.weatherDesc !== ""
-            spacing: root.u(6)
+                RowLayout {
+                    Layout.fillWidth: true
+                    Layout.topMargin: root.u(2)
+                    visible: Weather.isReady && root.weatherDesc !== ""
+                    spacing: root.u(6)
 
-            Text {
-                text: Weather.currentIcon
-                color: ThemeBackend.subtext1
-                font.family: ThemeBackend.fontFamily
-                font.pixelSize: root.u(13)
-            }
+                    Text {
+                        text: Weather.currentIcon
+                        color: ThemeBackend.subtext1
+                        font.family: ThemeBackend.fontFamily
+                        font.pixelSize: root.u(13)
+                    }
 
-            Text {
-                Layout.fillWidth: true
-                text: "• " + root.weatherDesc + (Weather.currentTemp !== "" ? ", " + Weather.currentTempFormatted : "")
-                elide: Text.ElideRight
-                horizontalAlignment: Text.AlignLeft
-                color: ThemeBackend.subtext1
-                font.family: ThemeBackend.fontFamily
-                font.pixelSize: root.u(12)
+                    Text {
+                        Layout.fillWidth: true
+                        text: "• " + root.weatherDesc + (Weather.currentTemp !== "" ? ", " + Weather.currentTempFormatted : "")
+                        elide: Text.ElideRight
+                        horizontalAlignment: Text.AlignLeft
+                        color: ThemeBackend.subtext1
+                        font.family: ThemeBackend.fontFamily
+                        font.pixelSize: root.u(12)
+                    }
+                }
             }
         }
 
@@ -189,6 +234,35 @@ Item {
                 accentColor: Qt.tint(ThemeBackend.text, Qt.alpha(ThemeBackend.mauve, 0.12))
                 textColor: ThemeBackend.crust
                 onClicked: Quickshell.execDetached(["bash", Caching.serpantinumDir + "/scripts/lock.sh"])
+            }
+
+            FillButton {
+                Layout.preferredWidth: root.buttonSize
+                Layout.preferredHeight: root.buttonSize
+                vertical: true
+                horizontalPadding: 0
+                cornerRadius: root.buttonRadius
+                buttonIcon: "󰑓"
+                buttonText: ""
+                iconFontSize: root.u(14)
+                accentColor: ThemeBackend.blue
+                baseColor: ThemeBackend.surface1
+                hoverColor: powerButton.hoverColor
+                bgOpacity: ThemeBackend.elementOpacity
+                textColor: ThemeBackend.text
+                restTextColor: ThemeBackend.subtext0
+                filledTextColor: ThemeBackend.crust
+                fillDuration: 1375
+                autoResetTimeout: 450
+
+                onTriggered: rebootTimer.restart()
+
+                Timer {
+                    id: rebootTimer
+                    interval: 450
+                    repeat: false
+                    onTriggered: Quickshell.execDetached(["bash", Caching.serpantinumDir + "/scripts/system/reboot.sh"])
+                }
             }
 
             IconButton {
@@ -236,59 +310,33 @@ Item {
         }
     }
 
-    Item {
-        anchors.top: panel.top
-        anchors.left: panel.left
-        anchors.topMargin: -root.avatarRise
-        anchors.leftMargin: root.pad
-        width: root.avatarSize
-        height: root.avatarSize
-
-        ImageBox {
-            anchors.fill: parent
-            size: width
-            cornerRadius: width / 2
-            imageRadius: width / 2
-            source: SystemInfo.avatarPath !== "" ? "file://" + SystemInfo.avatarPath : ""
-            backgroundColor: SystemInfo.avatarPath === "" ? ThemeBackend.surface1 : "transparent"
-            borderColor: Qt.alpha(ThemeBackend.text, 0.18)
-            borderWidth: 1
-
-            Text {
-                anchors.centerIn: parent
-                text: ""
-                font.family: ThemeBackend.iconFont
-                font.pixelSize: root.u(24)
-                color: ThemeBackend.text
-                visible: SystemInfo.avatarPath === ""
-            }
-        }
-
-        Loader {
-            active: Festive.decorations
-            anchors.fill: parent
-            z: 10
-            sourceComponent: Item {
-                enabled: false
-                SantaHat {
-                    u: Math.max(0.6, Math.min(parent.width, parent.height) / 70)
-                    swaying: root.christmasRunning
-                    baseRotation: I18n.rtl ? 16 : -16
-                    felt: Festive.red
-                    x: I18n.rtl ? parent.width - width * 0.82 - parent.width * 0.2 : -width * 0.18 + parent.width * 0.2
-                    y: -height * 0.45
-                }
-            }
-        }
-    }
-
     Loader {
         active: Festive.decorations
         anchors.fill: parent
         z: 20
         sourceComponent: UserChristmasDecor {
             running: root.christmasRunning
-            cardRadius: glassFrame.radius
+            cardRadius: panel.radius
+        }
+    }
+
+    Loader {
+        active: Festive.decorations
+        x: avatar.x
+        y: avatar.y
+        width: avatar.width
+        height: avatar.height
+        z: 30
+        sourceComponent: Item {
+            enabled: false
+            SantaHat {
+                u: Math.max(0.6, Math.min(parent.width, parent.height) / 70)
+                swaying: root.christmasRunning
+                baseRotation: I18n.rtl ? 16 : -16
+                felt: Festive.red
+                x: I18n.rtl ? parent.width - width * 0.82 - parent.width * 0.2 : -width * 0.18 + parent.width * 0.2
+                y: -height * 0.45
+            }
         }
     }
 }
