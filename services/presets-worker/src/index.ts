@@ -1,4 +1,5 @@
 import { callback, devLogin, login, logout, me } from "./auth";
+import { deleteComment, listComments, postComment } from "./comments";
 import { runCron } from "./cron";
 import type { Env } from "./env";
 import { ApiError } from "./errors";
@@ -22,6 +23,9 @@ const routes: [string, RegExp, Handler][] = [
   ["PUT", new RegExp(`^/v1/presets/${ID}/like$`), like],
   ["DELETE", new RegExp(`^/v1/presets/${ID}/like$`), unlike],
   ["POST", new RegExp(`^/v1/presets/${ID}/report$`), report],
+  ["GET", new RegExp(`^/v1/presets/${ID}/comments$`), listComments],
+  ["POST", new RegExp(`^/v1/presets/${ID}/comments$`), postComment],
+  ["DELETE", new RegExp(`^/v1/presets/${ID}/comments/([0-9]{1,15})$`), deleteComment],
   ["GET", /^\/v1\/me$/, me],
   ["GET", /^\/v1\/auth\/login$/, login],
   ["GET", /^\/v1\/auth\/callback$/, callback],
@@ -50,7 +54,7 @@ async function route(req: Request, env: Env, ec: ExecutionContext): Promise<Resp
     if (method !== req.method) continue;
     const match = url.pathname.match(pattern);
     if (!match) continue;
-    const params: Record<string, string> = { id: match[1], login: match[1] };
+    const params: Record<string, string> = { id: match[1], login: match[1], comment: match[2] };
     return handler({ req, url, env, ec, params });
   }
   throw new ApiError(404, "not_found", "Not found.");

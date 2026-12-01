@@ -262,7 +262,11 @@ expect_eq "unknown color is ignored" "$(jq '.presets | length' "$BODY")" "$alice
 req GET '/v1/presets?sort=popular' '' >/dev/null
 expect_eq "popular sort responds" "$(jq '.presets | length' "$BODY")" 4
 headers=$(curl -s -D - -o /dev/null "$BASE/v1/presets?sort=new")
-expect_eq "list is cacheable for 60 s" "$(echo "$headers" | grep -ci '^cache-control: public, max-age=60')" 1
+expect_eq "list is cacheable for 300 s" "$(echo "$headers" | grep -ci '^cache-control: public, max-age=300')" 1
+expect_eq "top tags" "$(req GET /v1/tags '')/$(jq -c '[.tags[] | select(.tag == "dark" or .tag == "minimal") | .tag] | sort' "$BODY")" '200/["dark","minimal"]'
+TAGS_FIRST=$(cat "$BODY")
+req GET /v1/tags '' >/dev/null
+expect_eq "top tags are stable across snapshot and cache" "$(cat "$BODY")" "$TAGS_FIRST"
 summary_keys=$(req GET '/v1/presets?sort=new' '' >/dev/null; jq -r '.presets[0] | keys | join(",")' "$BODY")
 expect_eq "summary shape" "$summary_keys" "accent,author,created,description,downloads,id,likes,name,previewUrl,tags,video"
 
@@ -297,6 +301,29 @@ expect_eq "liked filter is per user" "$(req GET '/v1/presets?liked=1' "$TOKEN_AL
 expect_eq "unlike" "$(req DELETE "/v1/presets/$ID1/like" "$TOKEN_BOB")/$(jq .likes "$BODY")" "200/1"
 expect_eq "unlike twice is idempotent" "$(req DELETE "/v1/presets/$ID1/like" "$TOKEN_BOB")/$(jq .likes "$BODY")" "200/1"
 
+echo "comments"
+comment() { req POST "/v1/presets/$1/comments" "$2" -H 'Content-Type: application/json' -d "$3"; }
+expect_eq "comment needs auth" "$(comment "$ID1" '' '{"body":"cool"}')" 401
+expect_eq "empty comment rejected" "$(comment "$ID1" "$TOKEN_BOB" '{"body":"   "}')/$(jq -r .error "$BODY")" "400/invalid_comment"
+expect_eq "long comment rejected" "$(comment "$ID1" "$TOKEN_BOB" "{\"body\":\"$(printf 'a%.0s' $(seq 1 201))\"}")/$(jq -r .error "$BODY")" "400/invalid_comment"
+expect_eq "bob comments" "$(comment "$ID1" "$TOKEN_BOB" '{"body":"  cool\n preset "}')/$(jq -r .body "$BODY")/$(jq -r .author.login "$BODY")" "201/cool preset/bob"
+BOB_COMMENT=$(jq -r .id "$BODY")
+expect_eq "cooldown blocks a second comment" "$(comment "$ID1" "$TOKEN_BOB" '{"body":"again"}')/$(jq -r .error "$BODY")" "429/comment_cooldown"
+expect_eq "carol comments" "$(comment "$ID1" "$TOKEN_CAROL" '{"body":"nice"}')" 201
+CAROL_COMMENT=$(jq -r .id "$BODY")
+expect_eq "dave comments" "$(comment "$ID1" "$TOKEN_DAVE" '{"body":"love it"}')" 201
+DAVE_COMMENT=$(jq -r .id "$BODY")
+expect_eq "comment on unknown preset" "$(comment zzzzzzzzzz "$TOKEN_ALICE" '{"body":"hi"}')" 404
+expect_eq "list comments newest first" "$(req GET "/v1/presets/$ID1/comments" '')/$(jq -r '[.comments[].body] | join(",")' "$BODY")/$(jq .next "$BODY")" "200/love it,nice,cool preset/null"
+expect_eq "list comments before cursor" "$(req GET "/v1/presets/$ID1/comments?before=$CAROL_COMMENT" '')/$(jq -r '[.comments[].body] | join(",")' "$BODY")" "200/cool preset"
+expect_eq "other users cannot delete a comment" "$(req DELETE "/v1/presets/$ID1/comments/$BOB_COMMENT" "$TOKEN_DAVE")" 403
+expect_eq "author deletes own comment" "$(req DELETE "/v1/presets/$ID1/comments/$BOB_COMMENT" "$TOKEN_BOB")" 204
+expect_eq "preset owner deletes a comment" "$(req DELETE "/v1/presets/$ID1/comments/$DAVE_COMMENT" "$TOKEN_ALICE")" 204
+expect_eq "deleted comment is gone" "$(req DELETE "/v1/presets/$ID1/comments/$DAVE_COMMENT" "$TOKEN_ADMIN")" 404
+expect_eq "comment on another preset's path" "$(req DELETE "/v1/presets/$ID3/comments/$CAROL_COMMENT" "$TOKEN_ADMIN")" 404
+req GET "/v1/presets/$ID1/comments" '' >/dev/null
+expect_eq "remaining comments" "$(jq -r '[.comments[].body] | join(",")' "$BODY")" "nice"
+
 echo "cron trending"
 expect_eq "run scheduled handler" "$(curl -s -o /dev/null -w '%{http_code}' "$BASE/cdn-cgi/handler/scheduled")" 200
 sleep 1
@@ -325,6 +352,9 @@ expect_eq "admin unhide unknown" "$(req POST "/v1/admin/presets/zzzzzzzzzz/unhid
 echo "ban"
 expect_eq "non-admin cannot ban" "$(req POST /v1/admin/users/bob/ban "$TOKEN_ALICE")" 403
 expect_eq "admin bans carol" "$(req POST /v1/admin/users/carol/ban "$TOKEN_ADMIN")" 204
+expect_eq "banned user cannot comment" "$(comment "$ID1" "$TOKEN_CAROL" '{"body":"hey"}')/$(jq -r .error "$BODY")" "403/banned"
+req GET "/v1/presets/$ID1/comments" '' >/dev/null
+expect_eq "banned user's comments are hidden" "$(jq '.comments | length' "$BODY")" 0
 expect_eq "banned user cannot like" "$(req PUT "/v1/presets/$ID1/like" "$TOKEN_CAROL")/$(jq -r .error "$BODY")" "403/banned"
 expect_eq "banned user cannot upload" "$(upload "$TOKEN_CAROL" "Carol" 11 12)/$(jq -r .error "$BODY")" "403/banned"
 req GET /v1/me "$TOKEN_CAROL" >/dev/null

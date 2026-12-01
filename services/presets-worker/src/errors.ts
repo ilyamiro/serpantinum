@@ -13,7 +13,10 @@ export type ErrorCode =
   | "too_large"
   | "not_found"
   | "rate_limited"
-  | "github_failed";
+  | "github_failed"
+  | "invalid_comment"
+  | "comment_limit"
+  | "comment_cooldown";
 
 export class ApiError extends Error {
   constructor(

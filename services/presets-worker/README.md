@@ -37,6 +37,7 @@ migrations/0001_init.sql
 src/index.ts            router, CORS, scheduled entry
 src/auth.ts             OAuth, dev-login, sessions, /v1/me
 src/presets.ts          list (cache), detail, download, like, report, delete, admin
+src/comments.ts         comment list, post (cooldown and limits), delete
 src/upload.ts           multipart validation and publish pipeline
 src/safety.ts           sanitize / sanitizeWidgets (imports src/assets/community/allowlist.json)
 src/jpeg.ts             JPEG magic + SOF marker walk
@@ -55,11 +56,14 @@ Base `/v1`, JSON, CORS for `ALLOWED_ORIGINS`. Auth: `Authorization: Bearer <sess
 
 | Method and path | Auth | Notes |
 |---|---|---|
-| `GET /presets?sort=trending\|popular\|new&q=&tag=&color=&author=&liked=1&cursor=` | only with `liked=1` | `liked=1` lists the caller's liked presets, uncached. `color` is one of `red, orange, yellow, green, blue, purple, pink, monochrome`, the wallpaper picker groups, matched on `mauve` or `blue`. 24 per page. Cached 60 s. Returns `{ presets, next }` |
+| `GET /presets?sort=trending\|popular\|new&q=&tag=&color=&author=&liked=1&cursor=` | only with `liked=1` | `liked=1` lists the caller's liked presets, uncached. `color` is one of `red, orange, yellow, green, blue, purple, pink, monochrome`, the wallpaper picker groups, matched on `mauve` or `blue`. 24 per page. Cached 300 s. Returns `{ presets, next }` |
 | `GET /presets/:id` | optional | Detail, plus `palette` and `hidden` |
 | `POST /presets/:id/download` | - | 204, deduped per salted IP (/64 for IPv6) per preset per UTC day |
 | `PUT` / `DELETE /presets/:id/like` | yes | `{ likes }` |
 | `POST /presets/:id/report` `{reason}` | yes | 204, hidden at 3 distinct reports, 20 reports per user per day |
+| `GET /presets/:id/comments?before=` | optional | Newest first, 20 per page, `{ comments: [{ id, body, created, author }], next }`. Comments by banned users are left out. Pages are kept in the edge cache for 5 min under `presets.comment_version`, which posting, deleting and banning bump, so a hit costs only the preset row read |
+| `POST /presets/:id/comments` `{body}` | yes | 201 with the comment. 1 to 200 characters, whitespace collapsed to single spaces. One comment per 60 s (`comment_cooldown`), checked first by the `COMMENT_LIMITER` rate limit binding so bursts are rejected before any D1 query and then exactly in D1, 5 per preset and 50 per rolling 24 h per user (`comment_limit`), GitHub account at least 30 days old |
+| `DELETE /presets/:id/comments/:commentId` | comment author, preset author or admin | 204 |
 | `POST /presets` (multipart) | yes | `preset, name, description, tags, preview, wallpaper, wallpaperSha256`, and for live wallpapers `video, videoSha256, overlay`. Returns 201 with Detail |
 | `DELETE /presets/:id` | owner/admin | Removes release, tag, git files and rows |
 | `GET /me` | yes | `{ login, avatar, isAdmin, banned, quota }` |
@@ -71,7 +75,7 @@ Base `/v1`, JSON, CORS for `ALLOWED_ORIGINS`. Auth: `Authorization: Bearer <sess
 
 Uploads are limited to: JPEG preview <= 600 KB and <= 1920x1200, JPEG wallpaper <= 10 MB and <= 3840x3840, `preset` <= 256 KB, video <= 50 MB (MP4, MOV, WebM or MKV, checked by header), transparent PNG overlay <= 1.5 MB and no larger than the preview. Image and video presets have separate quotas per author: 100 live image presets and 10 image uploads per rolling 24 h; 25 live video presets, 2 video uploads and 100 MB of video per rolling 24 h (`quota_video`, tracked in `uploads.video_bytes`). `/me` reports `live`/`today`, `liveVideo`/`videosToday`/`videoToday` and their `max*` limits. Uploads also require GitHub accounts at least 30 days old. The stored `preset.json` is always the re-sanitized version.
 
-Cron `0 * * * *`: recompute `trending` (sum of daily downloads weighted by 0.95^age over 30 days, only changed rows are written), purge `download_seen` older than today, purge expired sessions, fill `colors` for presets uploaded before migration 0002, and trim old `downloads_daily` and `uploads` rows.
+Cron `0 * * * *`: recompute `trending` (sum of daily downloads weighted by 0.95^age over 30 days, only changed rows are written), purge `download_seen` older than today, purge expired sessions, and trim old `downloads_daily` and `uploads` rows.
 
 ## Deployment checklist
 
@@ -103,7 +107,8 @@ Cloudflare Workers Free: 100,000 requests/day, 10 ms CPU per request, 50 subrequ
 
 - No image decoding, JPEG validation is a marker walk, SHA-256 of the wallpaper is done by GitHub. Base64 uses `Buffer` only for the 2 small git blobs.
 - An upload makes about 9 GitHub subrequests and about 8 D1 queries, well under 50.
-- A cached list hit costs one `meta` row read. A miss reads at most 300 rows (3 chunks of 100). With 60 s caching, even 10,000 list views/day cost far less than 1 M rows.
+- A cached list hit costs one `meta` row read. `GET /tags` keeps its result in the `snapshots` table under `list_version`, so the tag scan only reruns after an upload, delete, report or hide. A miss reads at most 300 rows (3 chunks of 100). With 300 s caching, even 10,000 list views/day cost far less than 1 M rows.
 - A download ping is 3 D1 queries and 2 writes at most once per IP per preset per day. 20,000 pings/day is about 40,000 row writes.
+- A comment is about 3 row writes (row and 2 indexes) plus the preset's `comment_version`. A cached comment page is 2 row reads, a miss about 40.
 - Likes, reports and uploads are single-digit writes each. The hourly cron reads the last 30 days of `downloads_daily` (a few thousand rows at most) and writes only changed presets.
 - At roughly 5,000 daily active users the worker stays around 20,000 to 40,000 requests/day, below the 100,000 limit. If it ever gets close, the first lever is caching `GET /presets/:id` and raising the list TTL.

@@ -4,6 +4,7 @@ import BrowserOnly from '@docusaurus/BrowserOnly';
 import Link from '@docusaurus/Link';
 import {useLocation} from '@docusaurus/router';
 import AuthBar from '@site/src/components/Presets/AuthBar';
+import Comments from '@site/src/components/Presets/Comments';
 import Modal from '@site/src/components/Presets/Modal';
 import {
   apiFetch,
@@ -234,18 +235,19 @@ function View(): ReactNode {
 
         {preset && (
           <div className={`${styles.viewLayout} ${sideHeight ? styles.viewReady : ''}`}>
-            <div
-              className={styles.previewFrame}
-              style={{aspectRatio: String(ratio), width: sideHeight ? sideHeight * ratio : undefined}}>
-              <img src={preset.previewUrl} alt={preset.name} />
-              {preset.videoUrl && (
-                <span className={styles.liveBadge}>
-                  <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M8 5.5v13l10.5-6.5z" />
-                  </svg>
-                  Live
-                </span>
-              )}
+            <div className={styles.viewMain} style={{width: sideHeight ? sideHeight * ratio : undefined}}>
+              <div className={styles.previewFrame} style={{aspectRatio: String(ratio)}}>
+                <img src={preset.previewUrl} alt={preset.name} />
+                {preset.videoUrl && (
+                  <span className={styles.liveBadge}>
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M8 5.5v13l10.5-6.5z" />
+                    </svg>
+                    Live
+                  </span>
+                )}
+              </div>
+              <Comments base={base} presetId={preset.id} presetMine={preset.mine} session={session} />
             </div>
 
             <div ref={sideRef} className={styles.side}>

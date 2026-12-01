@@ -11,7 +11,7 @@ import { isValidTag, TAG_LIMIT } from "./tags";
 import { ipPrefix, sha256Hex, utcDay } from "./util";
 
 export const PAGE_SIZE = 24;
-const LIST_TTL = 60;
+const LIST_TTL = 300;
 const AUTO_HIDE_REPORTS = 3;
 const MAX_REPORTS_PER_DAY = 20;
 
@@ -40,6 +40,7 @@ export interface PresetRow {
   trending: number;
   popular: number;
   hidden: number;
+  comment_version: number;
   login: string;
   avatar: string;
 }
@@ -223,10 +224,19 @@ export async function listTags(ctx: Ctx): Promise<Response> {
   const cache = caches.default;
   const hit = await cache.match(key);
   if (hit) return new Response(hit.body, { status: hit.status, headers: hit.headers });
-  const result = await ctx.env.DB.prepare(TOP_TAGS_SQL)
-    .bind(TAG_LIMIT)
-    .all<{ tag: string; count: number }>();
-  const body = JSON.stringify({ tags: result.results });
+  const snapshot = await ctx.env.DB.prepare("SELECT version, body FROM snapshots WHERE key = 'tags'").first<{ version: number; body: string }>();
+  let body = snapshot?.version === version ? snapshot.body : "";
+  if (!body) {
+    const result = await ctx.env.DB.prepare(TOP_TAGS_SQL)
+      .bind(TAG_LIMIT)
+      .all<{ tag: string; count: number }>();
+    body = JSON.stringify({ tags: result.results });
+    await ctx.env.DB.prepare(
+      "INSERT INTO snapshots(key, version, body) VALUES ('tags', ?, ?) ON CONFLICT(key) DO UPDATE SET version = excluded.version, body = excluded.body",
+    )
+      .bind(version, body)
+      .run();
+  }
   const headers = { "Content-Type": "application/json; charset=utf-8", "Cache-Control": `public, max-age=${LIST_TTL}` };
   ctx.ec.waitUntil(cache.put(key, new Response(body, { headers })));
   return new Response(body, { headers });
@@ -339,6 +349,7 @@ export async function deletePreset(ctx: Ctx): Promise<Response> {
     ctx.env.DB.prepare("DELETE FROM presets WHERE id = ?").bind(row.id),
     ctx.env.DB.prepare("DELETE FROM likes WHERE preset_id = ?").bind(row.id),
     ctx.env.DB.prepare("DELETE FROM reports WHERE preset_id = ?").bind(row.id),
+    ctx.env.DB.prepare("DELETE FROM comments WHERE preset_id = ?").bind(row.id),
     ctx.env.DB.prepare("DELETE FROM downloads_daily WHERE preset_id = ?").bind(row.id),
     bumpListVersionStatement(ctx.env),
   ]);
@@ -361,5 +372,10 @@ export async function setBanned(ctx: Ctx, banned: boolean): Promise<Response> {
     .bind(banned ? 1 : 0, ctx.params.login)
     .run();
   if (result.meta.changes === 0) throw new ApiError(404, "not_found", "User not found.");
+  await ctx.env.DB.prepare(
+    "UPDATE presets SET comment_version = comment_version + 1 WHERE id IN (SELECT DISTINCT c.preset_id FROM comments c JOIN users u ON u.id = c.user_id WHERE u.login = ? COLLATE NOCASE)",
+  )
+    .bind(ctx.params.login)
+    .run();
   return noContent();
 }
