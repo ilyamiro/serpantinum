@@ -383,11 +383,16 @@ ShellOverlayWindow {
         clipboardWindow.executeClipFilter(searchInput.text);
     }
 
-    function deleteClip(id, index) {
+    function deleteClip(id) {
         clipActionProc.command = ["serpantinum-core", "clipboard", "delete", id.toString(), "--cache-dir", Caching.getCacheDir("clipboard")];
         clipActionProc.running = true;
         clipboardWindow.allFetchedClips = clipboardWindow.allFetchedClips.filter(item => item.id.toString() !== id.toString());
-        clipBoxModel.remove(index);
+        for (let i = clipBoxModel.count - 1; i >= 0; i--) {
+            if (clipBoxModel.get(i).id.toString() === id.toString()) {
+                clipBoxModel.remove(i);
+                break;
+            }
+        }
     }
 
     function clearAllClips() {
@@ -692,7 +697,7 @@ ShellOverlayWindow {
                             if (clipList.currentIndex >= 0 && clipList.currentIndex < clipBoxModel.count) {
                                 let item = clipBoxModel.get(clipList.currentIndex);
                                 if (item) {
-                                    deleteClip(item.id, clipList.currentIndex);
+                                    deleteClip(item.id);
                                 }
                             }
                             event.accepted = true;
@@ -891,13 +896,6 @@ ShellOverlayWindow {
 
                         add: Transition {
                             NumberAnimation {
-                                property: "opacity"
-                                from: 0.0
-                                to: 1.0
-                                duration: 250
-                                easing.type: Easing.OutCubic
-                            }
-                            NumberAnimation {
                                 property: "scale"
                                 from: 0.96
                                 to: 1.0
@@ -949,6 +947,18 @@ ShellOverlayWindow {
 
                             property bool isSelected: index === clipList.currentIndex
                             property real selectFlash: 0.0
+
+                            opacity: 0.0
+                            Component.onCompleted: appearAnim.start()
+
+                            NumberAnimation {
+                                id: appearAnim
+                                target: clipDelegateWrapper
+                                property: "opacity"
+                                to: 1.0
+                                duration: 250
+                                easing.type: Easing.OutCubic
+                            }
 
                             onIsSelectedChanged: {
                                 if (isSelected && rowGlass.active) selectFlashAnim.restart();
@@ -1059,7 +1069,7 @@ ShellOverlayWindow {
                                 to: 0
                                 duration: 250
                                 easing.type: Easing.OutQuad
-                                onFinished: clipboardWindow.deleteClip(clipDelegateWrapper.clipIdString, index)
+                                onFinished: clipboardWindow.deleteClip(clipDelegateWrapper.clipIdString)
                             }
 
                             Rectangle {
