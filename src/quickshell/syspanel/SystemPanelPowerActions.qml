@@ -16,7 +16,7 @@ RowLayout {
     Repeater {
         model: ListModel {
             ListElement { cmd: "lock"; icon: ""; weight: 1.0; script: "scripts/lock.sh"; danger: false }
-            ListElement { cmd: "sleep"; icon: "ᶻ 𝗓 𝗓"; weight: 1.0; script: "scripts/system/suspend.sh"; danger: false }
+            ListElement { cmd: "sleep"; icon: "ᶻ 𝗓 𝗓"; weight: 2.0; script: "scripts/system/suspend.sh"; danger: false }
             ListElement { cmd: "hibernate"; icon: "󰤄"; weight: 1.5; script: "scripts/system/hibernate.sh"; danger: true }
             ListElement { cmd: "reboot"; icon: "󰑓"; weight: 2.5; script: "scripts/system/reboot.sh"; danger: false }
             ListElement { cmd: "poweroff"; icon: ""; weight: 3.5; script: "scripts/system/poweroff.sh"; danger: true }
