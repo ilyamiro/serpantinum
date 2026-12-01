@@ -50,6 +50,7 @@ export interface PresetSummary {
   created: number;
   downloads: number;
   likes: number;
+  comments?: number;
   previewUrl: string;
   accent: string[];
   video?: boolean;

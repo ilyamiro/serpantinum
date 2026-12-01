@@ -247,7 +247,13 @@ function View(): ReactNode {
                   </span>
                 )}
               </div>
-              <Comments base={base} presetId={preset.id} presetMine={preset.mine} session={session} />
+              <Comments
+                base={base}
+                presetId={preset.id}
+                presetMine={preset.mine}
+                total={preset.comments ?? 0}
+                session={session}
+              />
             </div>
 
             <div ref={sideRef} className={styles.side}>

@@ -46,6 +46,12 @@ export default function PresetCard({preset, onAuthor}: Props): ReactNode {
               </svg>
               {formatCount(preset.likes)}
             </span>
+            <span title="Comments">
+              <svg viewBox="0 0 24 24" className={styles.statIcon} aria-hidden="true">
+                <path d="M5 5h14a1 1 0 011 1v9a1 1 0 01-1 1h-8l-4 3.5V16H5a1 1 0 01-1-1V6a1 1 0 011-1z" />
+              </svg>
+              {formatCount(preset.comments ?? 0)}
+            </span>
           </span>
         </div>
         {preset.tags.length > 0 && (

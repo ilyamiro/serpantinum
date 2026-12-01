@@ -268,7 +268,7 @@ TAGS_FIRST=$(cat "$BODY")
 req GET /v1/tags '' >/dev/null
 expect_eq "top tags are stable across snapshot and cache" "$(cat "$BODY")" "$TAGS_FIRST"
 summary_keys=$(req GET '/v1/presets?sort=new' '' >/dev/null; jq -r '.presets[0] | keys | join(",")' "$BODY")
-expect_eq "summary shape" "$summary_keys" "accent,author,created,description,downloads,id,likes,name,previewUrl,tags,video"
+expect_eq "summary shape" "$summary_keys" "accent,author,comments,created,description,downloads,id,likes,name,previewUrl,tags,video"
 
 echo "detail"
 expect_eq "detail anonymous" "$(req GET "/v1/presets/$ID1" '')" 200
@@ -323,6 +323,7 @@ expect_eq "deleted comment is gone" "$(req DELETE "/v1/presets/$ID1/comments/$DA
 expect_eq "comment on another preset's path" "$(req DELETE "/v1/presets/$ID3/comments/$CAROL_COMMENT" "$TOKEN_ADMIN")" 404
 req GET "/v1/presets/$ID1/comments" '' >/dev/null
 expect_eq "remaining comments" "$(jq -r '[.comments[].body] | join(",")' "$BODY")" "nice"
+expect_eq "comment count on the preset" "$(req GET "/v1/presets/$ID1" '')/$(jq .comments "$BODY")" "200/1"
 
 echo "cron trending"
 expect_eq "run scheduled handler" "$(curl -s -o /dev/null -w '%{http_code}' "$BASE/cdn-cgi/handler/scheduled")" 200
@@ -355,6 +356,7 @@ expect_eq "admin bans carol" "$(req POST /v1/admin/users/carol/ban "$TOKEN_ADMIN
 expect_eq "banned user cannot comment" "$(comment "$ID1" "$TOKEN_CAROL" '{"body":"hey"}')/$(jq -r .error "$BODY")" "403/banned"
 req GET "/v1/presets/$ID1/comments" '' >/dev/null
 expect_eq "banned user's comments are hidden" "$(jq '.comments | length' "$BODY")" 0
+expect_eq "banned user's comments leave the count" "$(req GET "/v1/presets/$ID1" '')/$(jq .comments "$BODY")" "200/0"
 expect_eq "banned user cannot like" "$(req PUT "/v1/presets/$ID1/like" "$TOKEN_CAROL")/$(jq -r .error "$BODY")" "403/banned"
 expect_eq "banned user cannot upload" "$(upload "$TOKEN_CAROL" "Carol" 11 12)/$(jq -r .error "$BODY")" "403/banned"
 req GET /v1/me "$TOKEN_CAROL" >/dev/null

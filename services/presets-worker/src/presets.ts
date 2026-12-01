@@ -36,6 +36,7 @@ export interface PresetRow {
   shell_version: string;
   downloads: number;
   likes: number;
+  comments: number;
   reports: number;
   trending: number;
   popular: number;
@@ -57,6 +58,7 @@ export function summaryOf(row: PresetRow) {
     created: row.created,
     downloads: row.downloads,
     likes: row.likes,
+    comments: row.comments,
     previewUrl: row.preview_url,
     accent: JSON.parse(row.accent_json),
     video: !!row.video_url,
@@ -373,7 +375,7 @@ export async function setBanned(ctx: Ctx, banned: boolean): Promise<Response> {
     .run();
   if (result.meta.changes === 0) throw new ApiError(404, "not_found", "User not found.");
   await ctx.env.DB.prepare(
-    "UPDATE presets SET comment_version = comment_version + 1 WHERE id IN (SELECT DISTINCT c.preset_id FROM comments c JOIN users u ON u.id = c.user_id WHERE u.login = ? COLLATE NOCASE)",
+    "UPDATE presets SET comment_version = comment_version + 1, comments = (SELECT COUNT(*) FROM comments c JOIN users u ON u.id = c.user_id WHERE c.preset_id = presets.id AND u.banned = 0) WHERE id IN (SELECT DISTINCT c.preset_id FROM comments c JOIN users u ON u.id = c.user_id WHERE u.login = ? COLLATE NOCASE)",
   )
     .bind(ctx.params.login)
     .run();

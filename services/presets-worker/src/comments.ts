@@ -68,8 +68,11 @@ export async function listComments(ctx: Ctx): Promise<Response> {
   return new Response(body, { headers });
 }
 
-function bumpCommentVersion(env: Env, presetId: string): D1PreparedStatement {
-  return env.DB.prepare("UPDATE presets SET comment_version = comment_version + 1 WHERE id = ?").bind(presetId);
+function bumpComments(env: Env, presetId: string, delta: number): D1PreparedStatement {
+  return env.DB.prepare("UPDATE presets SET comment_version = comment_version + 1, comments = MAX(comments + ?, 0) WHERE id = ?").bind(
+    delta,
+    presetId,
+  );
 }
 
 async function commentUsage(env: Env, userId: number, presetId: string, now: number): Promise<CommentUsage> {
@@ -109,7 +112,7 @@ export async function postComment(ctx: Ctx): Promise<Response> {
       body,
       now,
     ),
-    bumpCommentVersion(ctx.env, ctx.params.id),
+    bumpComments(ctx.env, ctx.params.id, 1),
   ]);
   return json(commentOf({ id: inserted.results[0]?.id ?? 0, body, created: now, login: user.login, avatar: user.avatar }), 201);
 }
@@ -117,16 +120,18 @@ export async function postComment(ctx: Ctx): Promise<Response> {
 export async function deleteComment(ctx: Ctx): Promise<Response> {
   const user = await requireActive(ctx);
   const preset = await visibleRow(ctx.env, ctx.params.id, user);
-  const comment = await ctx.env.DB.prepare("SELECT user_id FROM comments WHERE id = ? AND preset_id = ?")
+  const comment = await ctx.env.DB.prepare(
+    "SELECT c.user_id, u.banned FROM comments c JOIN users u ON u.id = c.user_id WHERE c.id = ? AND c.preset_id = ?",
+  )
     .bind(Number(ctx.params.comment), ctx.params.id)
-    .first<{ user_id: number }>();
+    .first<{ user_id: number; banned: number }>();
   if (!comment) throw new ApiError(404, "not_found", "Comment not found.");
   if (!user.isAdmin && user.id !== comment.user_id && user.id !== preset.author_id) {
     throw new ApiError(403, "forbidden", "You cannot delete this comment.");
   }
   await ctx.env.DB.batch([
     ctx.env.DB.prepare("DELETE FROM comments WHERE id = ?").bind(Number(ctx.params.comment)),
-    bumpCommentVersion(ctx.env, ctx.params.id),
+    bumpComments(ctx.env, ctx.params.id, comment.banned ? 0 : -1),
   ]);
   return noContent();
 }

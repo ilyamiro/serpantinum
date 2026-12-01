@@ -22,6 +22,7 @@ interface Props {
   base: string;
   presetId: string;
   presetMine: boolean;
+  total: number;
   session: SessionState;
 }
 
@@ -50,7 +51,7 @@ function commentError(error: unknown): string {
   return errorText(error);
 }
 
-export default function Comments({base, presetId, presetMine, session}: Props): ReactNode {
+export default function Comments({base, presetId, presetMine, total, session}: Props): ReactNode {
   const [comments, setComments] = useState<Comment[]>([]);
   const [next, setNext] = useState<number | null>(null);
   const [loading, setLoading] = useState(true);
@@ -58,6 +59,7 @@ export default function Comments({base, presetId, presetMine, session}: Props): 
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [cooldown, setCooldown] = useState(0);
+  const [count, setCount] = useState(total);
 
   const load = useCallback(
     async (before: number | null) => {
@@ -97,6 +99,7 @@ export default function Comments({base, presetId, presetMine, session}: Props): 
         body: JSON.stringify({body}),
       });
       setComments((current) => [comment, ...current]);
+      setCount((value) => value + 1);
       setText('');
       setCooldown(COOLDOWN_SECONDS);
     } catch (err) {
@@ -111,6 +114,7 @@ export default function Comments({base, presetId, presetMine, session}: Props): 
     try {
       await apiFetch<void>(base, `/v1/presets/${presetId}/comments/${id}`, {method: 'DELETE'});
       setComments((current) => current.filter((comment) => comment.id !== id));
+      setCount((value) => Math.max(0, value - 1));
     } catch (err) {
       setError(errorText(err));
     }
@@ -124,7 +128,7 @@ export default function Comments({base, presetId, presetMine, session}: Props): 
     <section className={`${styles.panel} ${styles.comments}`}>
       <h2 className={styles.panelTitle}>
         Comments
-        {comments.length > 0 && <span className={styles.commentCount}>{comments.length}{next ? '+' : ''}</span>}
+        {count > 0 && <span className={styles.commentCount}>{count}</span>}
       </h2>
 
       {session.signedIn && me ? (
