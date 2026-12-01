@@ -99,6 +99,7 @@ case "$STEP" in
         configure_ski_defaults
         setup_services
         hand_over_from_easyeffects
+        hand_over_from_cliphist
         printf '[ OK ] %s\n' "$(t "installer.steps.config")"
         ;;
     finalize)

@@ -132,17 +132,13 @@ ShellOverlayWindow {
         id: clipBoxModel
     }
 
-    Process {
-        id: clipWatcher
-        running: true
-        command: ["wl-paste", "--watch", "sh", "-c", "trap '' PIPE; timeout 3 cat >/dev/null 2>&1; echo 1 2>/dev/null || kill \"$PPID\""]
-        stdout: SplitParser {
-            onRead: (data) => {
-                if (clipboardWindow.isVisible) {
-                    clipWatchDebounce.restart();
-                } else {
-                    clipboardWindow.isDirty = true;
-                }
+    Connections {
+        target: ClipboardController
+        function onRevisionChanged() {
+            if (clipboardWindow.isVisible) {
+                clipWatchDebounce.restart();
+            } else {
+                clipboardWindow.isDirty = true;
             }
         }
     }
@@ -171,7 +167,7 @@ ShellOverlayWindow {
         clipboardWindow.expandedClipFullText = "";
         clipboardWindow.expandedClipId = id ? id.toString() : "";
         if (clipboardWindow.expandedClipId !== "") {
-            fullTextFetcher.command = ["cliphist", "decode", clipboardWindow.expandedClipId];
+            fullTextFetcher.command = ["serpantinum-core", "clipboard", "text", clipboardWindow.expandedClipId];
             fullTextFetcher.running = true;
         }
     }
@@ -369,13 +365,9 @@ ShellOverlayWindow {
         clipFetcherProc.running = true;
     }
 
-    function copyClip(id, isPinned) {
+    function copyClip(id) {
         if (typeof Sounds !== "undefined") Sounds.playSfx("system/quick_click.wav");
-        if (isPinned) {
-            Quickshell.execDetached(["bash", "-c", "cliphist decode " + id + " | wl-copy && (sleep 0.15; NEW_ID=$(cliphist list | head -n 1 | awk '{print $1}'); serpantinum-core clipboard pin $NEW_ID --cache-dir " + Caching.getCacheDir("clipboard") + ") &"]);
-        } else {
-            Quickshell.execDetached(["bash", "-c", "cliphist decode " + id + " | wl-copy"]);
-        }
+        Quickshell.execDetached(["serpantinum-core", "clipboard", "copy", id.toString()]);
         closeClipboard();
     }
 
@@ -454,7 +446,7 @@ ShellOverlayWindow {
         if (index < 0 || index >= clipBoxModel.count) return;
         let item = clipBoxModel.get(index);
         if (!item) return;
-        copyClip(item.id, item.pinned);
+        copyClip(item.id);
     }
 
     Timer {
@@ -1266,7 +1258,7 @@ ShellOverlayWindow {
                                                 if (mouse.button === Qt.RightButton) {
                                                     clipboardWindow.pinClip(clipDelegateWrapper.clipIdString, index);
                                                 } else {
-                                                    clipboardWindow.copyClip(clipDelegateWrapper.clipIdString, model.pinned);
+                                                    clipboardWindow.copyClip(clipDelegateWrapper.clipIdString);
                                                 }
                                             }
                                         }
@@ -1438,7 +1430,7 @@ ShellOverlayWindow {
                                                 if (mouse.button === Qt.RightButton) {
                                                     clipboardWindow.pinClip(clipDelegateWrapper.clipIdString, index);
                                                 } else {
-                                                    clipboardWindow.copyClip(clipDelegateWrapper.clipIdString, model.pinned);
+                                                    clipboardWindow.copyClip(clipDelegateWrapper.clipIdString);
                                                 }
                                             }
                                         }

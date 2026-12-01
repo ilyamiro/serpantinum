@@ -7,7 +7,6 @@
 , adw-gtk3
 , bluez
 , ddcutil
-, cliphist
 , curl
 , fastfetch
 , ffmpeg
@@ -44,7 +43,6 @@ let
   pathDeps = [
     bluez
     ddcutil
-    cliphist
     curl
     fastfetch
     ffmpeg

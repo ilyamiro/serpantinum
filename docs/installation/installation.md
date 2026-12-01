@@ -53,7 +53,7 @@ Gentoo and its derivatives are installed with `emerge` on both glibc and musl, w
 
 Packages outside the main `gentoo` tree are pulled from overlays enabled via `eselect repository`:
 
-- **GURU** (`eselect repository enable guru` and `emaint sync -r guru`), which provides `quickshell`, `matugen`, `cliphist`, `satty`, `gpu-screen-recorder`, `adw-gtk3`, `xwayland-satellite`, **Niri**, **Mango**, and **Umbriel**.
+- **GURU** (`eselect repository enable guru` and `emaint sync -r guru`), which provides `quickshell`, `matugen`, `satty`, `gpu-screen-recorder`, `adw-gtk3`, `xwayland-satellite`, **Niri**, **Mango**, and **Umbriel**.
 - **hyproverlay** (`eselect repository enable hyproverlay`), which is only enabled when you select **Hyprland**.
 
 **Sway** comes from the main `gentoo` repository.

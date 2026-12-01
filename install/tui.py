@@ -95,7 +95,7 @@ COMPOSITORS = (
 DEFAULT_REQUIRED_PKGS = (
     "kitty", "zbar", "tesseract", "tesseract-data-eng",
     "wl-clipboard", "qt6-multimedia",
-    "cliphist", "jq", "ddcutil",
+    "jq", "ddcutil",
     "bluez", "networkmanager", "matugen",
     "pipewire", "wireplumber", "pipewire-pulse", "pipewire-alsa", "libpulse", "python",
     "imagemagick", "file",
@@ -860,7 +860,7 @@ def build_preview_state(project_root, state_mode, auth_demo):
         except Exception:
             pass
     required = list(DEFAULT_REQUIRED_PKGS)
-    simulated_missing = {"quickshell", "matugen", "satty", "cliphist", "gpu-screen-recorder", "adw-gtk-theme", "sddm"}
+    simulated_missing = {"quickshell", "matugen", "satty", "gpu-screen-recorder", "adw-gtk-theme", "sddm"}
     pkg_status = {pkg: (pkg not in simulated_missing) for pkg in required}
     for comp in ("hyprland", "niri", "sway", "mangowm", "umbriel"):
         pkg_status[comp] = comp in ("hyprland", "niri")
