@@ -75,9 +75,10 @@ HostedPanel {
     readonly property bool isClassic: window.pickerStyle === "classic"
     readonly property var wallpaperModel: displayModel
     readonly property var pickerView: view
-    readonly property real toolbarTopMargin: window.isClassic ? window.s(65) : window.s(28)
-    readonly property real toolbarBottom: window.toolbarTopMargin + window.s(48)
+    readonly property real toolbarTopMargin: window.isClassic ? window.s(65) : window.contentTop - window.s(48) - window.toolbarGap
     property int gridColumns: 1
+    property real contentTop: 0
+    readonly property real toolbarGap: window.s(Festive.decorations ? 36 : 8)
     property var toolbarArc: null
     readonly property bool toolbarOnArc: window.toolbarArc !== null
 
@@ -148,10 +149,6 @@ HostedPanel {
     }
 
     function stepVertical(direction) {
-        if (window.pickerStyle !== "grid") {
-            window.stepToNextValidIndex(direction);
-            return;
-        }
         let cols = Math.max(1, window.gridColumns);
         let count = displayModel.count;
         let cur = Math.max(0, view.currentIndex);
@@ -1838,8 +1835,8 @@ HostedPanel {
 
     Shortcut { sequence: "Left"; enabled: window.visible && !searchInput.hasFocus && !window.isScrollingBlocked && !window.isApplying; onActivated: window.stepToNextValidIndex(-1) }
     Shortcut { sequence: "Right"; enabled: window.visible && !searchInput.hasFocus && !window.isScrollingBlocked && !window.isApplying; onActivated: window.stepToNextValidIndex(1) }
-    Shortcut { sequence: "Up"; enabled: window.visible && (window.pickerStyle === "grid" || window.pickerStyle === "wheel") && !searchInput.hasFocus && !window.isScrollingBlocked && !window.isApplying; onActivated: window.stepVertical(-1) }
-    Shortcut { sequence: "Down"; enabled: window.visible && (window.pickerStyle === "grid" || window.pickerStyle === "wheel") && !searchInput.hasFocus && !window.isScrollingBlocked && !window.isApplying; onActivated: window.stepVertical(1) }
+    Shortcut { sequence: "Up"; enabled: window.visible && window.pickerStyle === "grid" && !searchInput.hasFocus && !window.isScrollingBlocked && !window.isApplying; onActivated: window.stepVertical(-1) }
+    Shortcut { sequence: "Down"; enabled: window.visible && window.pickerStyle === "grid" && !searchInput.hasFocus && !window.isScrollingBlocked && !window.isApplying; onActivated: window.stepVertical(1) }
     Shortcut {
         sequence: "Return"
         enabled: window.visible && !searchInput.hasFocus && !window.isScrollingBlocked && !window.isApplying
@@ -2543,17 +2540,12 @@ HostedPanel {
         scale: window.isReady ? 1.0 : 0.97
         Behavior on opacity { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
         Behavior on scale { NumberAnimation { duration: 650; easing.type: Easing.OutQuint } }
-        sourceComponent: window.pickerStyle === "grid" ? gridStyleComponent : (window.pickerStyle === "wheel" ? wheelStyleComponent : galleryStyleComponent)
+        sourceComponent: window.pickerStyle === "grid" ? gridStyleComponent : galleryStyleComponent
     }
 
     Component {
         id: gridStyleComponent
         WallpaperGridStyle { host: window }
-    }
-
-    Component {
-        id: wheelStyleComponent
-        WallpaperWheelStyle { host: window }
     }
 
     Component {

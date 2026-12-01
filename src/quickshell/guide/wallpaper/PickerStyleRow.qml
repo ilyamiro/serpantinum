@@ -16,7 +16,7 @@ SettingsRow {
     icon: "󰕰"
     title: I18n.t("guide.theme.wallpaper.picker_style.title", "Picker style")
     description: I18n.t("guide.theme.wallpaper.picker_style.desc", "How wallpapers are laid out in the wallpaper picker")
-    searchKeywords: "wallpaper picker style layout view grid carousel wheel gallery coverflow arc selector look appearance"
+    searchKeywords: "wallpaper picker style layout view grid carousel gallery coverflow arc selector look appearance"
 
     bottomContent: GridLayout {
         id: tilesGrid
@@ -138,29 +138,6 @@ SettingsRow {
                                 width: cw * 0.88
                                 height: ch * 0.84
                                 opacity: index === 5 ? 1.0 : 0.5
-                            }
-                        }
-
-                        Repeater {
-                            model: tile.modelData === "wheel" ? [
-                                { a: -1.30, s: 0.62 },
-                                { a: -1.02, s: 0.8 },
-                                { a: -0.785, s: 1.0 },
-                                { a: -0.55, s: 0.8 },
-                                { a: -0.33, s: 0.62 }
-                            ] : []
-                            delegate: Loader {
-                                required property var modelData
-                                sourceComponent: miniCard
-                                readonly property real r: stage.h * 1.05
-                                readonly property real cx: stage.h * 0.38 - r * Math.cos(-0.785)
-                                readonly property real cy: stage.h * 0.56 - r * Math.sin(-0.785)
-                                width: stage.h * 0.34 * modelData.s
-                                height: width * 9 / 16
-                                x: cx + r * Math.cos(modelData.a) - width / 2 + (modelData.s === 1.0 ? stage.h * 0.05 : 0)
-                                y: cy + r * Math.sin(modelData.a) - height / 2
-                                rotation: (modelData.a + 0.785) * 180 / Math.PI * 0.3
-                                opacity: modelData.s === 1.0 ? 1.0 : 0.5
                             }
                         }
 

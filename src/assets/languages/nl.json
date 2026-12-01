@@ -1011,7 +1011,6 @@
           "desc": "Hoe achtergronden worden weergegeven in de achtergrondkiezer",
           "classic": "Klassiek",
           "grid": "Raster",
-          "wheel": "Wiel",
           "gallery": "Galerij"
         }
       },

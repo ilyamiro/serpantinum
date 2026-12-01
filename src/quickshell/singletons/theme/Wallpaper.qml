@@ -33,7 +33,7 @@ Item {
         return Math.max(root.carouselMinInterval, Math.min(root.carouselMaxInterval, n));
     }
 
-    readonly property var pickerStyles: ["classic", "grid", "wheel", "gallery"]
+    readonly property var pickerStyles: ["classic", "grid", "gallery"]
     readonly property string pickerStyle: {
         let v = (typeof Config !== "undefined") ? Config.getSetting("wallpaperPicker.style", "classic") : "classic";
         return root.pickerStyles.indexOf(v) !== -1 ? v : "classic";

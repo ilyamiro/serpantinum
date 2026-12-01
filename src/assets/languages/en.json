@@ -1041,7 +1041,6 @@
           "desc": "How wallpapers are laid out in the wallpaper picker",
           "classic": "Classic",
           "grid": "Grid",
-          "wheel": "Wheel",
           "gallery": "Gallery"
         }
       },

@@ -7,8 +7,8 @@ Item {
     id: root
     required property var host
 
-    readonly property real sideMargin: host.s(56)
-    readonly property real gap: host.s(18)
+    readonly property real sideMargin: host.s(220)
+    readonly property real gap: host.s(10)
     readonly property bool snapping: host.isFilterAnimating || host.isModelChanging
 
     MouseArea {
@@ -28,11 +28,20 @@ Item {
         value: grid.columns
     }
 
+    Binding {
+        target: root.host
+        property: "contentTop"
+        value: grid.y
+    }
+
     Connections {
         target: root.host
         function onSnapRequested(index) {
             grid.forceLayout();
-            grid.positionViewAtIndex(index, GridView.Center);
+            let totalRows = Math.ceil(grid.count / grid.columns);
+            let row = Math.floor(Math.max(0, index) / grid.columns);
+            let top = Math.max(0, Math.min(row - Math.floor(grid.rows / 2), totalRows - grid.rows));
+            grid.contentY = grid.originY + top * grid.cellHeight;
         }
     }
 
@@ -80,15 +89,20 @@ Item {
 
     GridView {
         id: grid
-        x: root.sideMargin
-        y: root.host.toolbarBottom + root.host.s(40)
-        width: parent.width - root.sideMargin * 2
-        height: parent.height - y - root.host.s(28)
+        readonly property real areaTop: root.host.s(190)
+        readonly property real areaHeight: parent.height - areaTop - root.host.s(110)
+        readonly property real areaWidth: parent.width - root.sideMargin * 2
+        readonly property int columns: Math.max(2, Math.round(areaWidth / root.host.s(330)))
+        readonly property real naturalCellHeight: (Math.floor(areaWidth / columns) - root.gap) * 9 / 16 + root.gap
+        readonly property int rows: Math.max(1, Math.floor(areaHeight / naturalCellHeight)) + 1
+        x: (parent.width - width) / 2
+        y: (parent.height - height + root.host.s(48) + root.host.toolbarGap) / 2
+        width: columns * cellWidth
+        height: rows * cellHeight
         clip: true
 
-        readonly property int columns: Math.max(2, Math.round(width / root.host.s(330)))
-        cellWidth: Math.floor(width / columns)
-        cellHeight: Math.round((cellWidth - root.gap) * 9 / 16 + root.gap)
+        cellHeight: Math.floor(areaHeight / rows)
+        cellWidth: Math.round((cellHeight - root.gap) * 16 / 9 + root.gap)
 
         model: root.host.wallpaperModel
         currentIndex: root.host.pickerView.currentIndex
@@ -98,8 +112,8 @@ Item {
         reuseItems: true
 
         highlightRangeMode: GridView.ApplyRange
-        preferredHighlightBegin: root.host.s(6)
-        preferredHighlightEnd: height - root.host.s(6)
+        preferredHighlightBegin: 0
+        preferredHighlightEnd: height
         highlightFollowsCurrentItem: true
         highlightMoveDuration: root.snapping ? 0 : 320
 
@@ -127,7 +141,7 @@ Item {
 
             Item {
                 anchors.fill: parent
-                scale: wallCard.selected ? 1.06 : (wallCard.hovered ? 1.03 : 1.0)
+                scale: wallCard.selected ? 1.04 : (wallCard.hovered ? 1.02 : 1.0)
                 Behavior on scale { enabled: !wallCard.pooled; NumberAnimation { duration: 280; easing.type: Easing.OutCubic } }
 
                 WallpaperStyleCard {
@@ -144,7 +158,7 @@ Item {
                     bucket: cell.model.bucket !== undefined ? String(cell.model.bucket) : ""
                     selected: cell.isSettled
                     decorSelected: cell.isSettled && root.host.pickerView.decorSettledIndex === cell.index
-                    restDim: 0.18
+                    restDim: 0.3
                     animateDim: true
                 }
             }
