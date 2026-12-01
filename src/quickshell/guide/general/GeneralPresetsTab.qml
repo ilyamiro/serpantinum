@@ -298,7 +298,7 @@ GuideTab {
         for (let mon in widgets) {
             let list = widgets[mon];
             let screen = mon === snapshotMon ? Quickshell.screens.find(s => s.name.replace(/[^a-zA-Z0-9_-]/g, "_") === mon) : null;
-            if (screen) list = CommunityPresets.fitWidgets(list, snapshot, preset.settings, screen);
+            if (screen) list = CommunityPresets.fitWidgets(list, preset, preset.settings, screen);
             CommunityPresets.applyWidgets(mon, list);
         }
 
