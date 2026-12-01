@@ -135,7 +135,7 @@ ShellOverlayWindow {
     Process {
         id: clipWatcher
         running: true
-        command: ["wl-paste", "--watch", "sh", "-c", "trap '' PIPE; echo 1 2>/dev/null || kill \"$PPID\""]
+        command: ["wl-paste", "--watch", "sh", "-c", "trap '' PIPE; timeout 3 cat >/dev/null 2>&1; echo 1 2>/dev/null || kill \"$PPID\""]
         stdout: SplitParser {
             onRead: (data) => {
                 if (clipboardWindow.isVisible) {
