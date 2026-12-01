@@ -202,7 +202,7 @@ Item {
                         textColor: ThemeBackend.text
                         restTextColor: ThemeBackend.subtext0
                         filledTextColor: ThemeBackend.crust
-                        fillDuration: modelData.cmd === "poweroff" ? 2000 : Math.round(550 * modelData.weight)
+                        fillDuration: modelData.cmd === "poweroff" ? 2000 : (modelData.cmd === "sleep" ? 1100 : Math.round(550 * modelData.weight))
                         autoResetTimeout: 450
 
                         onTriggered: exitTimer.restart()
