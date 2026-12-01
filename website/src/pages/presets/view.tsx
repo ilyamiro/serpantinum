@@ -72,14 +72,6 @@ function View(): ReactNode {
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
   const [hint, setHint] = useState(false);
-  const [videoStarted, setVideoStarted] = useState(false);
-  const [videoPlaying, setVideoPlaying] = useState(false);
-  const videoRef = useRef<HTMLVideoElement>(null);
-
-  useEffect(() => {
-    setVideoStarted(false);
-    setVideoPlaying(false);
-  }, [id]);
   const [dialog, setDialog] = useState<'report' | 'delete' | null>(null);
   const [reason, setReason] = useState('');
   const [busy, setBusy] = useState(false);
@@ -246,38 +238,13 @@ function View(): ReactNode {
               className={styles.previewFrame}
               style={{aspectRatio: String(ratio), width: sideHeight ? sideHeight * ratio : undefined}}>
               <img src={preset.previewUrl} alt={preset.name} />
-              {videoStarted && preset.videoUrl && preset.overlayUrl && (
-                <>
-                  <video
-                    ref={videoRef}
-                    src={preset.videoUrl}
-                    poster={preset.previewUrl}
-                    autoPlay
-                    muted
-                    loop
-                    playsInline
-                    onPlay={() => setVideoPlaying(true)}
-                    onPause={() => setVideoPlaying(false)}
-                  />
-                  <img src={preset.overlayUrl} alt="" />
-                </>
-              )}
-              {preset.videoUrl && preset.overlayUrl && (
-                <button
-                  type="button"
-                  className={styles.playButton}
-                  aria-label={videoPlaying ? 'Pause the live wallpaper' : 'Play the live wallpaper'}
-                  onClick={() => {
-                    const video = videoRef.current;
-                    if (!videoStarted || !video) setVideoStarted(true);
-                    else if (video.paused) void video.play();
-                    else video.pause();
-                  }}>
+              {preset.videoUrl && (
+                <span className={styles.liveBadge}>
                   <svg viewBox="0 0 24 24" aria-hidden="true">
-                    {videoPlaying ? <path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" /> : <path d="M8 5.5v13l10.5-6.5z" />}
+                    <path d="M8 5.5v13l10.5-6.5z" />
                   </svg>
-                  {videoPlaying ? 'Pause' : 'Play live wallpaper'}
-                </button>
+                  Live
+                </span>
               )}
             </div>
 
