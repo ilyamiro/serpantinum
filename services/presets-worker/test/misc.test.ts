@@ -57,7 +57,7 @@ describe("signed state", () => {
 });
 
 describe("trending", () => {
-  it("weights downloads by 0.85^age and ignores old or future days", () => {
+  it("weights downloads by 0.95^age and ignores old or future days", () => {
     const scores = computeTrending(
       [
         { preset_id: "a", day: "2026-11-30", count: 10 },
@@ -68,8 +68,8 @@ describe("trending", () => {
       ],
       "2026-11-30",
     );
-    expect(scores.get("a")).toBeCloseTo(10 + 10 * 0.85, 6);
-    expect(scores.get("b")).toBeCloseTo(100 * Math.pow(0.85, 10), 6);
+    expect(scores.get("a")).toBeCloseTo(10 + 10 * 0.95, 6);
+    expect(scores.get("b")).toBeCloseTo(100 * Math.pow(0.95, 10), 6);
     expect(scores.has("c")).toBe(false);
     expect(scores.has("d")).toBe(false);
   });

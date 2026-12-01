@@ -1,5 +1,5 @@
 export const TRENDING_DAYS = 30;
-export const TRENDING_DECAY = 0.85;
+export const TRENDING_DECAY = 0.95;
 
 export interface DailyRow {
   preset_id: string;
