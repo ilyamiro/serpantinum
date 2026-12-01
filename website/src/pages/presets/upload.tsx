@@ -19,7 +19,7 @@ const MAX_VIDEO_BYTES = 50 * 1024 * 1024;
 const MAX_BUNDLE_BYTES = 40 * 1024 * 1024 + MAX_VIDEO_BYTES;
 const MAX_ENTRY_BYTES = 40 * 1024 * 1024;
 const MAX_UNPACKED_BYTES = 80 * 1024 * 1024 + MAX_VIDEO_BYTES;
-const BUNDLE_ENTRY = /^(preset\.json|bar\.png|dock\.png|widgets\.png|wallpaper\.(jpe?g|png|webp|mp4|webm|mkv|mov)|images\/image-[0-5]\.(jpe?g|png|webp))$/i;
+const BUNDLE_ENTRY = /^(preset\.json|bar\.png|dock\.png|widgets\.png|lock-[01]\.png|wallpaper\.(jpe?g|png|webp|mp4|webm|mkv|mov)|images\/image-[0-5]\.(jpe?g|png|webp))$/i;
 const VIDEO_NAME = /\.(mp4|webm|mkv|mov)$/i;
 const MAX_OVERLAY_BYTES = 1536 * 1024;
 const IMAGE_NAME = /^image-[0-5]$/;
@@ -51,7 +51,7 @@ interface Snapshot {
 
 interface Bundle {
   text: string;
-  manifest: {name?: string; snapshot: Snapshot; palette: Record<string, string>; wallpaper?: string; widgets?: unknown; settings?: unknown};
+  manifest: {name?: string; snapshot: Snapshot; palette: Record<string, string>; wallpaper?: string; widgets?: unknown; settings?: unknown; lockscreen?: unknown};
   files: Record<string, Uint8Array>;
 }
 
@@ -180,6 +180,64 @@ async function encodeWithin(canvas: HTMLCanvasElement, startQuality: number, lim
   return blob;
 }
 
+interface LockSettings {
+  wallpaperBlur?: unknown;
+  promptBackdropMode?: unknown;
+}
+
+function lockSettings(bundle: Bundle): LockSettings {
+  const settings = bundle.manifest.settings as {lockscreen?: LockSettings} | undefined;
+  return settings?.lockscreen && typeof settings.lockscreen === 'object' ? settings.lockscreen : {};
+}
+
+function lockBlurSigma(settings: LockSettings, prompt: boolean, scale: number): number {
+  const value = Number(settings.wallpaperBlur ?? 50);
+  const strength = Number.isFinite(value) ? Math.max(0, Math.min(100, value)) / 100 : 0.5;
+  const amount = (prompt ? 1 : 0.72) * strength * 2;
+  return (64 * Math.min(1, amount) * (1 + Math.max(0, amount - 1)) * scale) / 2;
+}
+
+async function composeLockPreview(
+  bundle: Bundle,
+  index: number,
+  wallpaper: ImageBitmap,
+  desktop: HTMLCanvasElement,
+): Promise<Blob | null> {
+  const file = `lock-${index}.png`;
+  const bytes = bundle.files[file];
+  if (!bytes || !bundle.manifest.lockscreen) return null;
+  const prompt = index === 1;
+  const settings = lockSettings(bundle);
+  const {width, height} = desktop;
+  const background = document.createElement('canvas');
+  background.width = width;
+  background.height = height;
+  const backgroundCtx = background.getContext('2d');
+  if (!backgroundCtx) throw new Error('canvas');
+  if (prompt && settings.promptBackdropMode !== 'wallpaper') backgroundCtx.drawImage(desktop, 0, 0);
+  else drawCover(backgroundCtx, wallpaper, width, height);
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) throw new Error('canvas');
+  const crust = bundle.manifest.palette.crust ?? '#000';
+  ctx.fillStyle = crust;
+  ctx.fillRect(0, 0, width, height);
+  const sigma = lockBlurSigma(settings, prompt, width / bundle.manifest.snapshot.width);
+  const pad = sigma * 2;
+  ctx.filter = `blur(${sigma}px) saturate(1.25) contrast(1.06) brightness(1.02)`;
+  ctx.drawImage(background, -pad, -pad, width + pad * 2, height + pad * 2);
+  ctx.filter = 'none';
+  ctx.globalAlpha = prompt ? 0.14 : 0.38;
+  ctx.fillRect(0, 0, width, height);
+  ctx.globalAlpha = 1;
+  const layer = await loadBitmap(toBlob(bytes, file));
+  ctx.drawImage(layer, 0, 0, width, height);
+  const blob = await encodeWithin(canvas, 0.85, MAX_PREVIEW_BYTES);
+  return blob.size <= MAX_PREVIEW_BYTES ? blob : null;
+}
+
 async function encodeJpeg(image: ImageBitmap, maxEdge: number, maxBytes: number): Promise<{blob: Blob; width: number; height: number}> {
   let scale = Math.min(1, maxEdge / Math.max(image.width, image.height));
   for (let attempt = 0; attempt < 4; attempt++) {
@@ -220,9 +278,14 @@ async function encodePng(image: ImageBitmap, maxEdge: number, maxBytes: number):
 
 function widgetImages(bundle: Bundle): Record<string, string> {
   const widgets = Array.isArray(bundle.manifest.widgets) ? bundle.manifest.widgets : [];
+  const lock = (bundle.manifest.lockscreen && typeof bundle.manifest.lockscreen === 'object' ? bundle.manifest.lockscreen : {}) as {screen?: unknown; items?: unknown};
+  const lockItems = [lock.screen, lock.items].flatMap((list) => (Array.isArray(list) ? list : []));
+  const names = [
+    ...widgets.map((widget) => (widget && typeof widget === 'object' ? (widget as {wImage?: unknown}).wImage : undefined)),
+    ...lockItems.map((item) => (item && typeof item === 'object' ? (item as {iimage?: unknown}).iimage : undefined)),
+  ];
   const found: Record<string, string> = {};
-  for (const widget of widgets) {
-    const name = widget && typeof widget === 'object' ? (widget as {wImage?: unknown}).wImage : undefined;
+  for (const name of names) {
     if (typeof name !== 'string' || !IMAGE_NAME.test(name) || found[name]) continue;
     const file = Object.keys(bundle.files).find((key) => key.toLowerCase().startsWith(`images/${name}.`));
     if (file) found[name] = file;
@@ -533,6 +596,12 @@ function Upload(): ReactNode {
           continue;
         }
       }
+      const lockPreviews: Blob[] = [];
+      for (let index = 0; index < 2; index++) {
+        const blob = await composeLockPreview(bundle, index, frame, canvas).catch(() => null);
+        if (!blob) break;
+        lockPreviews.push(blob);
+      }
       const preview = await encodeWithin(canvas, 0.85, MAX_PREVIEW_BYTES);
       if (preview.size > MAX_PREVIEW_BYTES) {
         setError('The preview image is too large.');
@@ -552,6 +621,7 @@ function Upload(): ReactNode {
         form.set('videoSha256', await sha256Hex(video));
         if (overlay) form.set('overlay', overlay, 'overlay.png');
       }
+      lockPreviews.forEach((blob, index) => form.set(`lockPreview${index}`, blob, `lock-${index}.jpg`));
       for (const [name, blob] of images) form.set(name, blob, `${name}.${blob.type === 'image/png' ? 'png' : 'jpg'}`);
       const created = await apiFetch<PresetDetail>(base, '/v1/presets', {method: 'POST', body: form});
       setResult(created);

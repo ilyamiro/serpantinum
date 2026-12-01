@@ -1170,7 +1170,8 @@
     display: contents;
   }
 
-  .viewMain .previewFrame {
+  .viewMain .previewFrame,
+  .viewMain .carouselWrap {
     order: 1;
   }
 
@@ -1338,5 +1339,128 @@
   .card,
   .cardImage {
     transition: none;
+  }
+}
+
+.carousel:focus-visible {
+  outline: 2px solid var(--ifm-color-primary);
+  outline-offset: 2px;
+}
+
+.previewFrame img.carouselSlide {
+  opacity: 0;
+  transform: scale(1.02);
+  transition:
+    opacity 400ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 400ms cubic-bezier(0.16, 1, 0.3, 1);
+  user-select: none;
+  pointer-events: none;
+}
+
+.previewFrame img.carouselSlideActive {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.carouselNav {
+  position: absolute;
+  top: 50%;
+  z-index: 2;
+  width: 44px;
+  height: 44px;
+  margin-top: -22px;
+  border: none;
+  border-radius: 10px;
+  background: var(--ifm-background-surface-color);
+  color: var(--ifm-font-color-base);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+  transition:
+    transform 180ms ease,
+    background-color 180ms ease,
+    color 180ms ease,
+    box-shadow 180ms ease;
+  user-select: none;
+}
+
+.carouselNav:hover {
+  background-color: var(--ifm-color-primary);
+  color: var(--homepage-hero-btn-text);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+  transform: scale(1.12);
+}
+
+.carouselNav:active {
+  transform: scale(0.96);
+}
+
+.carouselPrev {
+  left: 0.75rem;
+}
+
+.carouselNext {
+  right: 0.75rem;
+}
+
+.carouselWrap {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  width: 100%;
+  min-width: 0;
+}
+
+.carouselTabs {
+  display: flex;
+  gap: 0.4rem;
+  padding: 0.4rem;
+  border-radius: 14px;
+  background: var(--homepage-card-bg);
+}
+
+.carouselTab {
+  flex: 1 1 0;
+  height: 36px;
+  padding: 0 1.1rem;
+  border: none;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--navbar-link-text);
+  font-family: inherit;
+  font-size: 0.88rem;
+  font-weight: 500;
+  letter-spacing: 0.015em;
+  cursor: pointer;
+  user-select: none;
+  transition:
+    background-color 180ms ease,
+    color 180ms ease;
+}
+
+.carouselTab:hover:not(.carouselTabActive) {
+  background-color: rgba(var(--theme-primary-rgb), 0.08);
+  color: var(--ifm-color-primary);
+}
+
+.carouselTabActive {
+  background-color: var(--homepage-hero-btn-bg);
+  color: var(--homepage-hero-btn-text);
+}
+
+@media (max-width: 600px) {
+  .carouselNav {
+    width: 36px;
+    height: 36px;
+    margin-top: -18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .previewFrame img.carouselSlide {
+    transition-duration: 1ms;
+    transform: none;
   }
 }

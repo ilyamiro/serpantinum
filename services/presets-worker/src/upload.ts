@@ -21,8 +21,8 @@ import {
   usageOf,
 } from "./quota";
 import type { Usage } from "./quota";
-import { sanitize, sanitizeWidgets } from "./safety";
-import { OVERLAY_FILE, storageFor } from "./storage";
+import { type Lockscreen, sanitize, sanitizeLockscreen, sanitizeWidgets } from "./safety";
+import { LOCK_PREVIEW_FILES, OVERLAY_FILE, storageFor } from "./storage";
 import { canonicalJson, randomId, sha256Hex } from "./util";
 import { allowedOrigins } from "./http";
 import { videoFormat } from "./video";
@@ -37,7 +37,7 @@ export const MAX_OVERLAY_BYTES = 1536 * 1024;
 const MAX_IMAGE_EDGE = 2048;
 const IMAGE_NAME = /^image-[0-5]$/;
 const MAX_REQUEST_BYTES =
-  MAX_WALLPAPER_BYTES + MAX_VIDEO_BYTES + MAX_OVERLAY_BYTES + MAX_PREVIEW_BYTES + MAX_PRESET_BYTES + MAX_IMAGES * MAX_IMAGE_BYTES + 64 * 1024;
+  MAX_WALLPAPER_BYTES + MAX_VIDEO_BYTES + MAX_OVERLAY_BYTES + (1 + LOCK_PREVIEW_FILES.length) * MAX_PREVIEW_BYTES + MAX_PRESET_BYTES + MAX_IMAGES * MAX_IMAGE_BYTES + 64 * 1024;
 
 function asBlob(value: unknown): Blob | null {
   if (value && typeof value === "object" && "arrayBuffer" in value && "size" in value && "slice" in value) return value as Blob;
@@ -95,6 +95,7 @@ export interface ParsedPreset {
   settings: Record<string, unknown>;
   widgets: Record<string, unknown>[];
   canvas: { width: number; height: number };
+  lockscreen: Lockscreen | null;
   images: string[];
 }
 
@@ -134,13 +135,16 @@ export function parsePresetText(text: string): ParsedPreset {
   if (!palette) throw invalid("Palette must contain the 22 colors as #rrggbb.");
   const shellVersion = typeof data.shellVersion === "string" ? data.shellVersion.slice(0, 40) : "";
   const widgets = withImageRefs(sanitizeWidgets(data.widgets));
+  const lockscreen = sanitizeLockscreen(data.lockscreen);
+  const lockImages = lockscreen ? [...lockscreen.screen, ...lockscreen.items].map((item) => String(item.iimage)).filter((name) => name !== "") : [];
   return {
     shellVersion,
     palette,
     settings: sanitize(data.settings),
     widgets,
     canvas: canvasSize(data),
-    images: [...new Set(widgets.filter((w) => w.type === "image").map((w) => String(w.wImage)))],
+    lockscreen,
+    images: [...new Set([...widgets.filter((w) => w.type === "image").map((w) => String(w.wImage)), ...lockImages])],
   };
 }
 
@@ -252,6 +256,17 @@ export async function uploadPreset(ctx: Ctx): Promise<Response> {
       checkOverlay(overlay, previewInfo.width, previewInfo.height);
     }
   }
+  const lockPreviews: { file: string; data: Uint8Array }[] = [];
+  if (parsed.lockscreen) {
+    for (const [index, file] of LOCK_PREVIEW_FILES.entries()) {
+      const blob = asBlob(form.get(`lockPreview${index}`));
+      if (!blob) break;
+      if (blob.size > MAX_PREVIEW_BYTES) throw new ApiError(413, "too_large", "Lockscreen preview is too large.");
+      const data = new Uint8Array(await blob.arrayBuffer());
+      checkImage(data, { maxBytes: MAX_PREVIEW_BYTES, maxWidth: 1920, maxHeight: 1200 }, "Lockscreen preview");
+      lockPreviews.push({ file, data });
+    }
+  }
   const wallpaperInfo = checkImage(wallpaper, { maxBytes: MAX_WALLPAPER_BYTES, maxWidth: 3840, maxHeight: 3840 }, "Wallpaper");
 
   const images: { name: string; file: string; data: Uint8Array; sha256: string; width: number; height: number }[] = [];
@@ -265,13 +280,21 @@ export async function uploadPreset(ctx: Ctx): Promise<Response> {
   }
   const imageNames = new Set(images.map((image) => image.name));
   const widgets = parsed.widgets.filter((w) => w.type !== "image" || imageNames.has(String(w.wImage)));
+  const hasImage = (item: Record<string, unknown>) => item.iimage === "" || imageNames.has(String(item.iimage));
+  const lockscreen = parsed.lockscreen
+    ? { ...parsed.lockscreen, screen: parsed.lockscreen.screen.filter(hasImage), items: parsed.lockscreen.items.filter(hasImage) }
+    : null;
 
   const shaField = form.get("wallpaperSha256");
   const wallpaperSha256 = typeof shaField === "string" ? shaField.trim().toLowerCase() : "";
   if (!/^[0-9a-f]{64}$/.test(wallpaperSha256)) throw invalid("wallpaperSha256 must be a hex SHA-256.");
 
   const widgetsSha256 = await sha256Hex(
-    canonicalJson({ widgets, images: Object.fromEntries(images.map((image) => [image.name, image.sha256])) }),
+    canonicalJson({
+      widgets,
+      images: Object.fromEntries(images.map((image) => [image.name, image.sha256])),
+      ...(lockscreen ? { lockscreen } : {}),
+    }),
   );
   const duplicate = await (video
     ? ctx.env.DB.prepare("SELECT 1 FROM presets WHERE video_sha256 = ? AND widgets_sha256 = ? LIMIT 1").bind(video.sha256, widgetsSha256)
@@ -298,6 +321,7 @@ export async function uploadPreset(ctx: Ctx): Promise<Response> {
     settings: parsed.settings,
     widgets,
     canvas: parsed.canvas,
+    ...(lockscreen ? { lockscreen } : {}),
     images: Object.fromEntries(
       images.map((image) => [
         image.name,
@@ -331,6 +355,7 @@ export async function uploadPreset(ctx: Ctx): Promise<Response> {
       images: [
         ...images.map((image) => ({ file: image.file, data: image.data })),
         ...(overlay ? [{ file: OVERLAY_FILE, data: overlay }] : []),
+        ...lockPreviews,
       ],
       video,
     });
@@ -345,7 +370,7 @@ export async function uploadPreset(ctx: Ctx): Promise<Response> {
   try {
     await ctx.env.DB.batch([
       ctx.env.DB.prepare(
-        "INSERT INTO presets(id, author_id, name, name_lower, description, tags, created, palette_json, accent_json, wallpaper_sha256, wallpaper_url, wallpaper_w, wallpaper_h, preview_url, preset_url, shell_version, colors, widgets_sha256, video_url, video_sha256, overlay_url) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        "INSERT INTO presets(id, author_id, name, name_lower, description, tags, created, palette_json, accent_json, wallpaper_sha256, wallpaper_url, wallpaper_w, wallpaper_h, preview_url, preset_url, shell_version, colors, widgets_sha256, video_url, video_sha256, overlay_url, lock_preview_urls) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
       ).bind(
         id,
         user.id,
@@ -368,6 +393,7 @@ export async function uploadPreset(ctx: Ctx): Promise<Response> {
         video ? storage.assetUrl(id, video.file) : null,
         video ? video.sha256 : null,
         overlay ? storage.assetUrl(id, OVERLAY_FILE) : null,
+        lockPreviews.length > 0 ? JSON.stringify(lockPreviews.map((image) => storage.assetUrl(id, image.file))) : null,
       ),
       ctx.env.DB.prepare("INSERT INTO uploads(user_id, created, video_bytes) VALUES (?, ?, ?)").bind(user.id, now, videoBlob ? videoBlob.size : 0),
       bumpListVersionStatement(ctx.env),

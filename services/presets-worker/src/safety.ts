@@ -107,3 +107,52 @@ export function sanitizeWidgets(widgets: unknown, list: Allowlist = allowlist): 
   }
   return out;
 }
+
+export interface Lockscreen {
+  version: 3;
+  ref: Record<string, number>;
+  panel: Record<string, number>;
+  screen: Record<string, Json>[];
+  items: Record<string, Json>[];
+}
+
+const LOCK_IMAGE = /^image-[0-5]$/;
+
+function sanitizeLockItems(items: unknown, list: Allowlist, keyPattern: RegExp): Record<string, Json>[] {
+  if (!Array.isArray(items)) return [];
+  const out: Record<string, Json>[] = [];
+  for (const entry of items) {
+    if (out.length >= list.widgets.maxCount) break;
+    if (!isPlainObject(entry) || typeof entry.itype !== "string" || entry.itype === "") continue;
+    const cleaned = walk(entry, [], 0, list, keyPattern, () => true);
+    if (!isPlainObject(cleaned) || typeof cleaned.itype !== "string" || cleaned.itype === "") continue;
+    const image = cleaned.iimage === undefined ? "" : cleaned.iimage;
+    if (image !== "" && !(typeof image === "string" && LOCK_IMAGE.test(image))) continue;
+    delete cleaned.objectName;
+    cleaned.iimage = image;
+    out.push(cleaned as Record<string, Json>);
+  }
+  return out;
+}
+
+function numbers(source: unknown, keys: string[]): Record<string, number> {
+  const out: Record<string, number> = {};
+  if (!isPlainObject(source)) return out;
+  for (const key of keys) {
+    const value = source[key];
+    if (typeof value === "number" && Number.isFinite(value)) out[key] = value;
+  }
+  return out;
+}
+
+export function sanitizeLockscreen(data: unknown, list: Allowlist = allowlist): Lockscreen | null {
+  if (!isPlainObject(data) || data.version !== 3) return null;
+  const keyPattern = new RegExp(list.denyKeyPattern, "i");
+  return {
+    version: 3,
+    ref: numbers(data.ref, ["w", "h"]),
+    panel: numbers(data.panel, ["x", "y", "w", "h", "opacity"]),
+    screen: sanitizeLockItems(data.screen, list, keyPattern),
+    items: sanitizeLockItems(data.items, list, keyPattern),
+  };
+}

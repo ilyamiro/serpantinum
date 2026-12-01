@@ -33,6 +33,7 @@ export interface PresetRow {
   video_url: string | null;
   video_sha256: string | null;
   overlay_url: string | null;
+  lock_preview_urls: string | null;
   shell_version: string;
   downloads: number;
   likes: number;
@@ -83,6 +84,7 @@ export async function detailOf(env: Env, row: PresetRow, user: User | null) {
     videoUrl: row.video_url ?? null,
     videoSha256: row.video_sha256 ?? null,
     overlayUrl: row.overlay_url ?? null,
+    lockPreviewUrls: row.lock_preview_urls ? (JSON.parse(row.lock_preview_urls) as string[]) : [],
     shellVersion: row.shell_version,
     hidden: !!row.hidden,
     likedByMe,

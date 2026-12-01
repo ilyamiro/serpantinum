@@ -6,6 +6,7 @@ import {useLocation} from '@docusaurus/router';
 import AuthBar from '@site/src/components/Presets/AuthBar';
 import Comments from '@site/src/components/Presets/Comments';
 import Modal from '@site/src/components/Presets/Modal';
+import PreviewCarousel from '@site/src/components/Presets/PreviewCarousel';
 import {
   apiFetch,
   errorText,
@@ -236,8 +237,13 @@ function View(): ReactNode {
         {preset && (
           <div className={`${styles.viewLayout} ${sideHeight ? styles.viewReady : ''}`}>
             <div className={styles.viewMain} style={{width: sideHeight ? sideHeight * ratio : undefined}}>
-              <div className={styles.previewFrame} style={{aspectRatio: String(ratio)}}>
-                <img src={preset.previewUrl} alt={preset.name} />
+              <PreviewCarousel
+                alt={preset.name}
+                ratio={ratio}
+                slides={[
+                  {src: preset.previewUrl, label: 'Desktop'},
+                  ...(preset.lockPreviewUrls ?? []).map((src, i) => ({src, label: i === 0 ? 'Lockscreen' : 'Unlock'})),
+                ]}>
                 {preset.videoUrl && (
                   <span className={styles.liveBadge}>
                     <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -246,7 +252,7 @@ function View(): ReactNode {
                     Live
                   </span>
                 )}
-              </div>
+              </PreviewCarousel>
               <Comments
                 base={base}
                 presetId={preset.id}

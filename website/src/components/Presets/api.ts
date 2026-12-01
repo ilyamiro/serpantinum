@@ -64,6 +64,7 @@ export interface PresetDetail extends PresetSummary {
   wallpaperHeight: number;
   videoUrl?: string | null;
   overlayUrl?: string | null;
+  lockPreviewUrls?: string[];
   shellVersion: string;
   likedByMe: boolean;
   mine: boolean;

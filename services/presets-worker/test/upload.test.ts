@@ -95,6 +95,44 @@ describe("parsePresetText", () => {
     expect(parsed.images).toEqual(["image-0"]);
   });
 
+  it("keeps a sanitized lockscreen layout and its image references", () => {
+    const parsed = parsePresetText(
+      JSON.stringify({
+        ...base(),
+        widgets: [{ type: "image", wImage: "image-0" }],
+        lockscreen: {
+          version: 3,
+          ref: { w: 1920, h: "x" },
+          panel: { x: -1, y: -1, w: 1280, h: 566, opacity: 0.8, extra: 1 },
+          screen: [
+            { objectName: "", itype: "clock", ivariant: "lockscreen", ix: 10, iy: 20, iw: 420, ih: 200, iimage: "" },
+            { itype: "widget:image", iimage: "image-1" },
+            { itype: "widget:image", iimage: "/home/x/a.png" },
+            { itype: "widget:image", iimage: "image-9" },
+            { ivariant: "x" },
+          ],
+          items: [{ itype: "password", ivariant: "filled", scriptPath: "/bin/x" }],
+        },
+      }),
+    );
+    expect(parsed.lockscreen).toEqual({
+      version: 3,
+      ref: { w: 1920 },
+      panel: { x: -1, y: -1, w: 1280, h: 566, opacity: 0.8 },
+      screen: [
+        { itype: "clock", ivariant: "lockscreen", ix: 10, iy: 20, iw: 420, ih: 200, iimage: "" },
+        { itype: "widget:image", iimage: "image-1" },
+      ],
+      items: [{ itype: "password", ivariant: "filled", iimage: "" }],
+    });
+    expect(parsed.images).toEqual(["image-0", "image-1"]);
+  });
+
+  it("leaves presets without a lockscreen untouched", () => {
+    expect(parsePresetText(JSON.stringify(base())).lockscreen).toBeNull();
+    expect(parsePresetText(JSON.stringify({ ...base(), lockscreen: { version: 2, screen: [] } })).lockscreen).toBeNull();
+  });
+
   it("keeps the screen size the layout was made on", () => {
     expect(parsePresetText(JSON.stringify({ ...base(), canvas: { width: 2560, height: 1440 } })).canvas).toEqual({ width: 2560, height: 1440 });
     expect(parsePresetText(JSON.stringify({ ...base(), snapshot: { width: 1366, height: 768 } })).canvas).toEqual({ width: 1366, height: 768 });
