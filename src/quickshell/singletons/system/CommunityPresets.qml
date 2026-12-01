@@ -3,6 +3,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import "../../"
+import "../../lock/redactor"
 import "CommunityPresetSafety.js" as Safety
 import "PresetLayout.js" as Layout
 
@@ -95,6 +96,16 @@ Item {
 
     function sanitizeWidgets(list) {
         return Safety.sanitizeWidgets(root.allowlist, root.plain(list));
+    }
+
+    function sanitizeLockscreen(data) {
+        return Safety.sanitizeLockscreen(root.allowlist, root.plain(data));
+    }
+
+    function applyLockscreen(data) {
+        if (!data || !LockLayoutStore.applyData(data)) return;
+        LockLayoutStore.setReference(LockLayoutStore.screenW, LockLayoutStore.screenH);
+        LockLayoutStore.saveNow();
     }
 
     function getJson(path, callback) {
@@ -210,6 +221,24 @@ Item {
         return out;
     }
 
+    function withLockImages(lock, preset) {
+        if (!lock) return null;
+        let images = (preset.images && typeof preset.images === "object") ? preset.images : {};
+        let resolve = function(list) {
+            return list.filter(function(entry) {
+                let name = entry.iimage;
+                if (name === "") return true;
+                let file = images[name] ? String(images[name].file || "") : "";
+                if (!/^image-[0-5]\.(jpg|png)$/.test(file) || file.indexOf(name + ".") !== 0) return false;
+                entry.iimage = root.widgetImagePath(preset.id, file);
+                return true;
+            });
+        };
+        lock.screen = resolve(lock.screen);
+        lock.items = resolve(lock.items);
+        return lock;
+    }
+
     function presetDir(id) {
         return root.communityDir + "/" + id;
     }
@@ -308,6 +337,7 @@ Item {
         let widgets = root.withWidgetImages(root.sanitizeWidgets(preset.widgets), preset);
         let screen = Quickshell.screens.length > 0 ? Quickshell.screens[0] : null;
         if (screen) root.applyWidgets(screen.name.replace(/[^a-zA-Z0-9_-]/g, "_"), root.fitWidgets(widgets, preset, settings, screen));
+        root.applyLockscreen(root.withLockImages(root.sanitizeLockscreen(preset.lockscreen), preset));
         let video = root.videoFile(preset);
         if (preset.wallpaper === null && video === "") return true;
         wallpaperProc.command = ["bash", "-c",
@@ -471,6 +501,12 @@ Item {
             images[name] = { file: name + (/\.jpe?g$/.test(source) ? ".jpg" : ".png") };
             imageSpec.push(name + " " + source);
         }
+        let lockscreen = root.sanitizeLockscreen(doc.lockscreen);
+        if (lockscreen) {
+            let hasImage = entry => entry.iimage === "" || !!images[entry.iimage];
+            lockscreen.screen = lockscreen.screen.filter(hasImage);
+            lockscreen.items = lockscreen.items.filter(hasImage);
+        }
         let wallVideo = /\.(mp4|webm|mkv|mov)$/.test(file.wallpaper);
         let video = wallVideo ? "video." + file.wallpaper.split(".").pop() : "";
         let stored = {
@@ -487,6 +523,7 @@ Item {
             settings: settings,
             widgets: root.sanitizeWidgets(doc.widgets).filter(w => w.type !== "image" || !!images[w.wImage]),
             canvas: Layout.sourceCanvas(doc),
+            lockscreen: lockscreen || undefined,
             images: images,
             source: "file",
             wallpaper: file.wallpaper !== "" ? { file: "wallpaper.jpg" } : null,
@@ -538,6 +575,24 @@ Item {
             files["images/" + entry.wImage + ext] = path;
             imageCount++;
         });
+        let lockscreen = root.plain(preset.lockscreen);
+        if (lockscreen && typeof lockscreen === "object") {
+            ["screen", "items"].forEach(function(key) {
+                if (!Array.isArray(lockscreen[key])) return;
+                lockscreen[key] = lockscreen[key].filter(function(entry) {
+                    if (!entry || typeof entry !== "object") return false;
+                    let path = String(entry.iimage || "");
+                    if (path === "") return true;
+                    if (path.indexOf("file://") === 0) path = decodeURIComponent(path.slice(7));
+                    let ext = (path.match(/\.(jpe?g|png|webp)$/i) || [""])[0].toLowerCase();
+                    if (path.charAt(0) !== "/" || ext === "" || imageCount >= 6) return false;
+                    entry.iimage = "image-" + imageCount;
+                    files["images/" + entry.iimage + ext] = path;
+                    imageCount++;
+                    return true;
+                });
+            });
+        }
         let layout = {
             width: snapshot ? snapshot.width : (screen ? screen.width : 1920),
             height: snapshot ? snapshot.height : (screen ? screen.height : 1080)
@@ -560,6 +615,14 @@ Item {
             canvas: { width: layout.width, height: layout.height },
             snapshot: layout
         };
+        let cleanLock = root.sanitizeLockscreen(lockscreen);
+        if (cleanLock) {
+            doc.lockscreen = cleanLock;
+            ["lockscreen", "lockpanel"].forEach(function(key, index) {
+                let layer = snapshot ? snapshot[key] : null;
+                if (layer && layer.file) files["lock-" + index + ".png"] = dir + "/" + layer.file;
+            });
+        }
         let base = doc.name.replace(/[\/\\:*?"<>|\x00-\x1f\x7f]/g, "").replace(/^[\s.]+/, "").trim().replace(/\s+/g, "_").slice(0, 80) || String(preset.id);
         shareProc.command = ["python3", "-I", "-c", root.bundleScript, base, JSON.stringify(doc), JSON.stringify(files), wall];
         shareProc.running = true;
@@ -620,6 +683,10 @@ Item {
         + "files = {k: v for k, v in json.loads(files).items() if os.path.isfile(v)}\n"
         + "names = {os.path.splitext(k[7:])[0] for k in files if k.startswith('images/')}\n"
         + "doc['widgets'] = [w for w in doc.get('widgets', []) if w.get('type') != 'image' or w.get('wImage') in names]\n"
+        + "lock = doc.get('lockscreen')\n"
+        + "if isinstance(lock, dict):\n"
+        + "    for key in ('screen', 'items'):\n"
+        + "        lock[key] = [i for i in lock.get(key, []) if not i.get('iimage') or i.get('iimage') in names]\n"
         + "for key in ('bar', 'dock', 'widgets'):\n"
         + "    if key in doc['snapshot'] and key + '.png' not in files:\n"
         + "        del doc['snapshot'][key]\n"

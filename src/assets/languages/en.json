@@ -334,7 +334,7 @@
       "presets": {
         "save": {
           "title": "Save current setup",
-          "desc": "Save all settings, widgets and wallpapers as a preset",
+          "desc": "Save all settings, widgets, wallpapers and the lock screen as a preset",
           "button": "Save preset"
         },
         "empty": "No presets yet. Save your current setup to create one",

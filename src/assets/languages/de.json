@@ -320,7 +320,7 @@
       "presets": {
         "save": {
           "title": "Aktuelles Setup speichern",
-          "desc": "Alle Einstellungen, Widgets und Hintergründe als Voreinstellung speichern",
+          "desc": "Alle Einstellungen, Widgets, Hintergründe und den Sperrbildschirm als Voreinstellung speichern",
           "button": "Voreinstellung speichern"
         },
         "empty": "Noch keine Voreinstellungen. Speichere dein aktuelles Setup, um eine zu erstellen",

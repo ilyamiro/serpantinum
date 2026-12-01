@@ -320,7 +320,7 @@
       "presets": {
         "save": {
           "title": "Enregistrer la configuration actuelle",
-          "desc": "Enregistrer tous les paramètres, widgets et fonds d'écran en tant que préréglage",
+          "desc": "Enregistrer tous les paramètres, widgets, fonds d'écran et l'écran de verrouillage en tant que préréglage",
           "button": "Enregistrer le préréglage"
         },
         "empty": "Aucun préréglage pour l'instant. Enregistrez votre configuration actuelle pour en créer un",

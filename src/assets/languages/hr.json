@@ -320,7 +320,7 @@
       "presets": {
         "save": {
           "title": "Spremi trenutačnu postavku",
-          "desc": "Spremi sve postavke, widgete i pozadine kao predložak",
+          "desc": "Spremi sve postavke, widgete, pozadine i zaključani zaslon kao predložak",
           "button": "Spremi predložak"
         },
         "empty": "Još nema predložaka. Spremite trenutačnu postavku da biste izradili prvi predložak.",

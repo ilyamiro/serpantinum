@@ -320,7 +320,7 @@
       "presets": {
         "save": {
           "title": "Lưu thiết lập hiện tại",
-          "desc": "Lưu tất cả cài đặt, tiện ích và hình nền thành một cấu hình sẵn",
+          "desc": "Lưu tất cả cài đặt, tiện ích, hình nền và màn hình khóa thành một cấu hình sẵn",
           "button": "Lưu cấu hình sẵn"
         },
         "empty": "Chưa có cấu hình sẵn nào. Hãy lưu thiết lập hiện tại để tạo một cấu hình",

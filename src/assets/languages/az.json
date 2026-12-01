@@ -320,7 +320,7 @@
       "presets": {
         "save": {
           "title": "Cari quruluşu saxla",
-          "desc": "Bütün ayarları, vidcetləri və divar kağızlarını hazır ayar kimi saxla",
+          "desc": "Bütün ayarları, vidcetləri, divar kağızlarını və kilid ekranını hazır ayar kimi saxla",
           "button": "Hazır ayarı saxla"
         },
         "empty": "Hələ hazır ayar yoxdur. Yaratmaq üçün cari quruluşunuzu saxlayın",

@@ -320,7 +320,7 @@
       "presets": {
         "save": {
           "title": "Mevcut kurulumu kaydet",
-          "desc": "Tüm ayarları, widget'ları ve duvar kağıtlarını ön ayar olarak kaydet",
+          "desc": "Tüm ayarları, widget'ları, duvar kağıtlarını ve kilit ekranını ön ayar olarak kaydet",
           "button": "Ön ayarı kaydet"
         },
         "empty": "Henüz ön ayar yok. Oluşturmak için mevcut kurulumunu kaydet",

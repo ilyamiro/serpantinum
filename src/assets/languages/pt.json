@@ -320,7 +320,7 @@
       "presets": {
         "save": {
           "title": "Salvar configuração atual",
-          "desc": "Salvar todas as configurações, widgets e papéis de parede como uma predefinição",
+          "desc": "Salvar todas as configurações, widgets, papéis de parede e a tela de bloqueio como uma predefinição",
           "button": "Salvar predefinição"
         },
         "empty": "Ainda não há predefinições. Salve sua configuração atual para criar uma",

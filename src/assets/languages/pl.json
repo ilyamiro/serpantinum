@@ -1336,7 +1336,7 @@
       "presets": {
         "save": {
           "title": "Zapisz bieżącą konfigurację",
-          "desc": "Zapisz wszystkie ustawienia, widżety i tapety jako preset",
+          "desc": "Zapisz wszystkie ustawienia, widżety, tapety i ekran blokady jako preset",
           "button": "Zapisz preset"
         },
         "empty": "Brak presetów. Zapisz bieżącą konfigurację, aby utworzyć preset",

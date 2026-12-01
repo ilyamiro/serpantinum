@@ -320,7 +320,7 @@
       "presets": {
         "save": {
           "title": "Salva la configurazione attuale",
-          "desc": "Salva tutte le impostazioni, i widget e gli sfondi come preimpostazione",
+          "desc": "Salva tutte le impostazioni, i widget, gli sfondi e la schermata di blocco come preimpostazione",
           "button": "Salva preimpostazione"
         },
         "empty": "Nessuna preimpostazione. Salva la configurazione attuale per crearne una",

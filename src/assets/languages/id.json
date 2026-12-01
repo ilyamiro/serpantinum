@@ -320,7 +320,7 @@
       "presets": {
         "save": {
           "title": "Simpan pengaturan saat ini",
-          "desc": "Simpan semua pengaturan, widget, dan wallpaper sebagai preset",
+          "desc": "Simpan semua pengaturan, widget, wallpaper, dan layar kunci sebagai preset",
           "button": "Simpan preset"
         },
         "empty": "Belum ada preset. Simpan pengaturan saat ini untuk membuatnya",

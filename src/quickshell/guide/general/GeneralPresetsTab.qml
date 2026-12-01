@@ -8,6 +8,7 @@ import "../../"
 import "../../reusables"
 import "../../reusables/guide"
 import "../../widgets"
+import "../../lock/redactor"
 import "../display"
 
 GuideTab {
@@ -22,6 +23,7 @@ GuideTab {
     readonly property string widgetsDir: Caching.stateDir + "/widgets"
 
     property var pendingRuns: []
+    readonly property bool lockLayoutLoaded: LockLayoutStore.loaded
 
     readonly property string stripSettingsFilter: "del(.general.location, .general.avatarPath, .notifications.soundFile, .notifications.emptyGraphicPath, .wallpaperDir, .wallpaper_dir, .screenshotDir)"
     readonly property string stripPresetFilter: "del(.wallpapers) | if (.settings | type) == \"object\" then .settings |= " + stripSettingsFilter + " else . end"
@@ -188,6 +190,11 @@ GuideTab {
         }
     }
 
+    LockPresetStage {
+        id: lockStage
+        x: -width - 100
+    }
+
     Timer {
         id: widgetStageTimer
         interval: 50
@@ -227,15 +234,21 @@ GuideTab {
             settings: JSON.parse(JSON.stringify(Config.rawSettings || {})),
             wallpapers: Object.assign({}, Wallpaper.screenWallpaperPaths)
         };
+        if (lockLayoutLoaded) payload.lockscreen = LockLayoutStore.toData();
         if (capturedWidgets[id]) {
             let captured = Object.assign({}, capturedWidgets);
             delete captured[id];
             capturedWidgets = captured;
         }
         captureSurfaces(id, function(snapshot) {
-            payload.snapshot = snapshot;
-            if (snapshot) widgetCaptureQueue = widgetCaptureQueue.concat([id]);
-            presetsTabRoot.runPresets(["save", presetsTabRoot.presetsDir, presetsTabRoot.widgetsDir, presetsTabRoot.presetPath(id), JSON.stringify(payload)]);
+            let lockW = snapshot && payload.lockscreen ? snapshot.width : 0;
+            let lockH = snapshot && payload.lockscreen ? snapshot.height : 0;
+            lockStage.capture(presetsTabRoot.presetsDir, id, lockW, lockH, function(layers) {
+                layers.forEach(layer => snapshot[layer.key] = { file: layer.file });
+                payload.snapshot = snapshot;
+                if (snapshot) widgetCaptureQueue = widgetCaptureQueue.concat([id]);
+                presetsTabRoot.runPresets(["save", presetsTabRoot.presetsDir, presetsTabRoot.widgetsDir, presetsTabRoot.presetPath(id), JSON.stringify(payload)]);
+            });
         });
     }
 
@@ -301,6 +314,7 @@ GuideTab {
             if (screen) list = CommunityPresets.fitWidgets(list, preset, preset.settings, screen);
             CommunityPresets.applyWidgets(mon, list);
         }
+        if (preset.lockscreen) CommunityPresets.applyLockscreen(preset.lockscreen);
 
         let walls = preset.wallpapers || {};
         if (preset.wallpaperFile) {
@@ -444,7 +458,7 @@ GuideTab {
             settingId: "presets_save"
             icon: "󰆓"
             title: I18n.t("guide.general.presets.save.title", "Save current setup")
-            description: I18n.t("guide.general.presets.save.desc", "Save all settings, widgets and wallpapers as a preset")
+            description: I18n.t("guide.general.presets.save.desc", "Save all settings, widgets, wallpapers and the lock screen as a preset")
             searchKeywords: "presets preset save snapshot profile settings widgets theme wallpaper"
 
             ClickButton {

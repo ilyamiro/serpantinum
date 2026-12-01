@@ -320,7 +320,7 @@
       "presets": {
         "save": {
           "title": "Guardar configuración actual",
-          "desc": "Guarda todos los ajustes, widgets y fondos de pantalla como un preajuste",
+          "desc": "Guarda todos los ajustes, widgets, fondos de pantalla y la pantalla de bloqueo como un preajuste",
           "button": "Guardar preajuste"
         },
         "empty": "Aún no hay preajustes. Guarda tu configuración actual para crear uno",

@@ -320,7 +320,7 @@
       "presets": {
         "save": {
           "title": "Huidige opstelling opslaan",
-          "desc": "Alle instellingen, widgets en achtergronden opslaan als voorinstelling",
+          "desc": "Alle instellingen, widgets, achtergronden en het vergrendelscherm opslaan als voorinstelling",
           "button": "Voorinstelling opslaan"
         },
         "empty": "Nog geen voorinstellingen. Sla je huidige opstelling op om er een te maken",

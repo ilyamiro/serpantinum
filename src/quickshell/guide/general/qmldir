@@ -14,3 +14,4 @@ GeneralTimeSection 1.0 GeneralTimeSection.qml
 GeneralTelemetrySection 1.0 GeneralTelemetrySection.qml
 CommunityPresetsView 1.0 CommunityPresetsView.qml
 CommunityPresetCard 1.0 CommunityPresetCard.qml
+LockPresetStage 1.0 LockPresetStage.qml
