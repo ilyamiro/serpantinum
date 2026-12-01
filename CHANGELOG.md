@@ -1,3 +1,50 @@
+### 2.6.3
+
+- feat(whatsnew): add 2.6.3 release notes
+- fix(presets): slow trending decay so older downloads keep more weight
+- perf(guide): build transition tiles async and lazy-load the overlay shader
+- style(guide): make the picker style previews match the real layouts
+- refactor(wallpaper): drop the wheel picker style and rework the grid and gallery layouts
+- fix(presets): stop hiding presets beyond two per author in listings
+- style(widgets): raise the santa hat on both user faces
+- style(widgets): shift the santa hat onto the avatar in both user faces
+- fix: use the same hold time for sleep and power off everywhere
+- fix(syspanel): make the sleep button take longer to hold
+- fix(widgets): use a 2 second hold for the power button on both user faces
+- fix: mask filled wave content with the real wave shape so icons follow the wave
+- feat(widgets): add a material variant of the user widget with a frosted glass frame
+- fix(i18n): translate the dock icons only setting in all languages
+- fix(presets): only reject uploads that reuse both the wallpaper and the exact widget layout
+- fix(presets): scale saved presets from their own screen size instead of 1920x1080
+- feat: add a wallpaper picker style setting with grid, wheel and gallery layouts
+- style: remove the snake from the theme tab community banner
+- feat: redesign theme preset tiles as themed preview cards and refresh the theme editor with a create button
+- feat: switch bar faces to christmas variants with the christmas decorations toggle and restore untouched ones when disabled
+- feat: add a community presets banner to the theme tab and animate the preset install icon
+- style: add a back arrow to the all presets button and a heart to the liked filter
+- style: tighten preset filter gaps and align the preset page header with its content
+- fix: add the preset link handler to added associations so the open uri portal offers it
+- fix: always show the install hint on preset pages
+- fix: set the preset link handler as default on every start via gio or xdg-mime
+- feat: add a liked filter to community presets
+- refactor: always show a plain made-for display line on preset pages
+- fix: account for browser zoom when comparing screen size to a preset's display
+- feat: show which display a community preset was made for on its page
+- fix: keep widgets inside the screen when their minimum size pushes them past an edge
+- fix: use bundled icon font for launcher fallback icons
+- style: move preset install popup header to a side panel with author avatar, larger preview and cancel on the left
+- feat: show top 10 preset tags with a searchable all tags list
+- style: redesign preset install popup in what's new style with large preview and morphing loader while installing and applying
+- revert: undo apply preset popup redesign
+- style: redesign apply preset popup with what's new header, large preview and morphing loader while applying
+- style: redesign what's new popup header in material style with snake and notification decor
+- feat: apply community presets by clicking the card and brighten preset delete buttons
+- fix(website): open preset pages smoothly without resizing or flashing the skeleton
+- style(website): use rounded-square color filters and fade unselected colors instead of a ring
+- style(website): keep navbar fully opaque when scrolled
+- fix(website): place color filter beside sort tabs and stop it overriding preset palette styles
+- docs: add missing 2.6.2 changelog entries
+
 ### 2.6.2
 
 - feat(whatsnew): add 2.6.2 release notes
