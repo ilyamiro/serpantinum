@@ -4,7 +4,7 @@ import { ApiError } from "./errors";
 import type { ErrorCode } from "./errors";
 import type { Ctx } from "./http";
 import { json, noContent } from "./http";
-import { visibleRow } from "./presets";
+import { bumpCountsVersionStatement, visibleRow } from "./presets";
 import { checkAccountAge } from "./quota";
 
 export const COMMENT_MAX_LENGTH = 200;
@@ -113,6 +113,7 @@ export async function postComment(ctx: Ctx): Promise<Response> {
       now,
     ),
     bumpComments(ctx.env, ctx.params.id, 1),
+    bumpCountsVersionStatement(ctx.env),
   ]);
   return json(commentOf({ id: inserted.results[0]?.id ?? 0, body, created: now, login: user.login, avatar: user.avatar }), 201);
 }
@@ -132,6 +133,7 @@ export async function deleteComment(ctx: Ctx): Promise<Response> {
   await ctx.env.DB.batch([
     ctx.env.DB.prepare("DELETE FROM comments WHERE id = ?").bind(Number(ctx.params.comment)),
     bumpComments(ctx.env, ctx.params.id, comment.banned ? 0 : -1),
+    bumpCountsVersionStatement(ctx.env),
   ]);
   return noContent();
 }

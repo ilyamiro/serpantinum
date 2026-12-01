@@ -103,6 +103,16 @@ export async function bumpListVersion(env: Env): Promise<void> {
   await bumpListVersionStatement(env).run();
 }
 
+async function listCacheVersion(env: Env): Promise<string> {
+  const rows = await env.DB.prepare("SELECT key, value FROM meta WHERE key IN ('list_version', 'counts_version')").all<{ key: string; value: number }>();
+  const value = (key: string) => rows.results.find((row) => row.key === key)?.value ?? 0;
+  return `${value("list_version")}.${value("counts_version")}`;
+}
+
+export function bumpCountsVersionStatement(env: Env): D1PreparedStatement {
+  return env.DB.prepare("UPDATE meta SET value = value + 1 WHERE key = 'counts_version'");
+}
+
 type SortKey = "trending" | "popular" | "new";
 const SORT_COLUMN: Record<SortKey, string> = { trending: "p.trending", popular: "p.popular", new: "p.created" };
 
@@ -202,7 +212,7 @@ export async function listPresets(ctx: Ctx): Promise<Response> {
     query.likedBy = (await requireUser(ctx)).id;
     return json(await buildList(ctx.env, query), 200, { "Cache-Control": "no-store" });
   }
-  const version = await listVersion(ctx.env);
+  const version = await listCacheVersion(ctx.env);
   const key = new Request(
     `https://list-cache.invalid/v1/presets?v=${version}&sort=${query.sort}&q=${encodeURIComponent(query.q)}&tag=${query.tag}&color=${query.color}&author=${encodeURIComponent(query.author.toLowerCase())}&cursor=${query.cursor}`,
   );
@@ -294,7 +304,10 @@ export async function like(ctx: Ctx): Promise<Response> {
     .bind(ctx.params.id, user.id)
     .run();
   if (result.meta.changes > 0) {
-    await ctx.env.DB.prepare("UPDATE presets SET likes = likes + 1, popular = popular + 3 WHERE id = ?").bind(ctx.params.id).run();
+    await ctx.env.DB.batch([
+      ctx.env.DB.prepare("UPDATE presets SET likes = likes + 1, popular = popular + 3 WHERE id = ?").bind(ctx.params.id),
+      bumpCountsVersionStatement(ctx.env),
+    ]);
   }
   return json({ likes: await likeCount(ctx.env, ctx.params.id) });
 }
@@ -306,9 +319,10 @@ export async function unlike(ctx: Ctx): Promise<Response> {
     .bind(ctx.params.id, user.id)
     .run();
   if (result.meta.changes > 0) {
-    await ctx.env.DB.prepare("UPDATE presets SET likes = MAX(likes - 1, 0), popular = MAX(popular - 3, 0) WHERE id = ?")
-      .bind(ctx.params.id)
-      .run();
+    await ctx.env.DB.batch([
+      ctx.env.DB.prepare("UPDATE presets SET likes = MAX(likes - 1, 0), popular = MAX(popular - 3, 0) WHERE id = ?").bind(ctx.params.id),
+      bumpCountsVersionStatement(ctx.env),
+    ]);
   }
   return json({ likes: await likeCount(ctx.env, ctx.params.id) });
 }
@@ -374,10 +388,11 @@ export async function setBanned(ctx: Ctx, banned: boolean): Promise<Response> {
     .bind(banned ? 1 : 0, ctx.params.login)
     .run();
   if (result.meta.changes === 0) throw new ApiError(404, "not_found", "User not found.");
-  await ctx.env.DB.prepare(
-    "UPDATE presets SET comment_version = comment_version + 1, comments = (SELECT COUNT(*) FROM comments c JOIN users u ON u.id = c.user_id WHERE c.preset_id = presets.id AND u.banned = 0) WHERE id IN (SELECT DISTINCT c.preset_id FROM comments c JOIN users u ON u.id = c.user_id WHERE u.login = ? COLLATE NOCASE)",
-  )
-    .bind(ctx.params.login)
-    .run();
+  await ctx.env.DB.batch([
+    ctx.env.DB.prepare(
+      "UPDATE presets SET comment_version = comment_version + 1, comments = (SELECT COUNT(*) FROM comments c JOIN users u ON u.id = c.user_id WHERE c.preset_id = presets.id AND u.banned = 0) WHERE id IN (SELECT DISTINCT c.preset_id FROM comments c JOIN users u ON u.id = c.user_id WHERE u.login = ? COLLATE NOCASE)",
+    ).bind(ctx.params.login),
+    bumpCountsVersionStatement(ctx.env),
+  ]);
   return noContent();
 }

@@ -324,6 +324,17 @@ expect_eq "comment on another preset's path" "$(req DELETE "/v1/presets/$ID3/com
 req GET "/v1/presets/$ID1/comments" '' >/dev/null
 expect_eq "remaining comments" "$(jq -r '[.comments[].body] | join(",")' "$BODY")" "nice"
 expect_eq "comment count on the preset" "$(req GET "/v1/presets/$ID1" '')/$(jq .comments "$BODY")" "200/1"
+list_count() { req GET '/v1/presets?author=alice&sort=new' '' >/dev/null; jq -r --arg id "$ID1" ".presets[] | select(.id == \$id) | .$1" "$BODY"; }
+expect_eq "cached list has the comment count" "$(list_count comments)" 1
+TOKEN_ERIN=$(login_as erin)
+comment "$ID1" "$TOKEN_ERIN" '{"body":"great"}' >/dev/null
+ERIN_COMMENT=$(jq -r .id "$BODY")
+expect_eq "new comment refreshes the cached list" "$(list_count comments)" 2
+expect_eq "deleting refreshes the cached list" "$(req DELETE "/v1/presets/$ID1/comments/$ERIN_COMMENT" "$TOKEN_ERIN")/$(list_count comments)" "204/1"
+LIKES_BEFORE=$(list_count likes)
+req PUT "/v1/presets/$ID1/like" "$TOKEN_ERIN" >/dev/null
+expect_eq "like refreshes the cached list" "$(list_count likes)" "$((LIKES_BEFORE + 1))"
+req DELETE "/v1/presets/$ID1/like" "$TOKEN_ERIN" >/dev/null
 
 echo "cron trending"
 expect_eq "run scheduled handler" "$(curl -s -o /dev/null -w '%{http_code}' "$BASE/cdn-cgi/handler/scheduled")" 200
