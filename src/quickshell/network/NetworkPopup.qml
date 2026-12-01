@@ -92,9 +92,14 @@ HostedPanel {
         if (t === "wifi" || t === "wlan") t = "wifi";
         else if (t === "bt" || t === "bluetooth") t = "bt";
         else if (t === "eth" || t === "ethernet" || t === "wired") t = "eth";
-        if (t === "wifi" && popupWindowRoot.wifiPresent) popupWindowRoot.activeMode = "wifi";
-        else if (t === "bt" && popupWindowRoot.btPresent) popupWindowRoot.activeMode = "bt";
-        else if (t === "eth" && popupWindowRoot.ethPresent) popupWindowRoot.activeMode = "eth";
+        if (t === "bt" && Bluetooth.defaultAdapter) popupWindowRoot.btPresent = true;
+        let present = (t === "wifi" && popupWindowRoot.wifiPresent) ||
+            (t === "bt" && popupWindowRoot.btPresent) ||
+            (t === "eth" && popupWindowRoot.ethPresent);
+        if (!present) return;
+        popupWindowRoot.tabRequested = true;
+        popupWindowRoot.activeMode = t;
+        modeFileWriter.setText(popupWindowRoot.activeMode + "\n");
     }
 
     property real introState: 0.0
@@ -161,6 +166,7 @@ HostedPanel {
             popupWindowRoot.rebuildBtData(false);
             if (popupWindowRoot.activeMode === "bt" && !btProfilePoller.running) btProfilePoller.running = true;
         } else {
+            popupWindowRoot.tabRequested = false;
             exitAnim.stop();
             popupWindowRoot.exitOpacity = 1.0;
             popupWindowRoot.stopBtScan();
@@ -563,6 +569,7 @@ HostedPanel {
     }
 
     property bool ignoreNextModeFileUpdate: false
+    property bool tabRequested: false
 
     FileView {
         id: modeFileWriter
@@ -580,6 +587,7 @@ HostedPanel {
         watchChanges: popupWindowRoot.visible
         onFileChanged: reload()
         onLoaded: {
+            if (popupWindowRoot.tabRequested) return;
             let mode = text().trim();
             if ((mode === "wifi" || mode === "bt" || mode === "eth") && popupWindowRoot.activeMode !== mode) {
                 if ((mode === "eth" && popupWindowRoot.ethPresent) ||
