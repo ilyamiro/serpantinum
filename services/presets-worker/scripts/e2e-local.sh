@@ -77,7 +77,7 @@ make_images() {
 }
 
 make_preset() {
-  python3 - "$1" "$2" <<'PY'
+  python3 - "$1" "$2" "${3:-10}" <<'PY'
 import json, sys
 seed = int(sys.argv[1])
 keys = ["base","mantle","crust","surface0","surface1","surface2","overlay0","overlay1","overlay2","text","subtext0","subtext1","blue","sapphire","teal","green","yellow","peach","maroon","red","pink","mauve"]
@@ -98,7 +98,7 @@ preset = {
     "theme": {"radius": 12, "activePreset": "evil"},
     "lockscreen": {"backgroundMode": "wallpaper", "password": "hunter2"}
   },
-  "widgets": [{"type": "clock", "x": 10}, {"type": "image", "src": "/etc/passwd"}, {"type": "notes"}],
+  "widgets": [{"type": "clock", "x": int(sys.argv[3])}, {"type": "image", "src": "/etc/passwd"}, {"type": "notes"}],
   "snapshot": {"width": 1920, "height": 1080},
   "wallpaper": "wallpaper.jpg"
 }
@@ -123,7 +123,7 @@ login_as() {
 upload() {
   local token="$1" name="$2" wall_seed="$3" palette_seed="$4"
   [ -f "$IMG/wall_${wall_seed}.jpg" ] || make_images "$wall_seed"
-  make_preset "$palette_seed" "$WORK/preset_${palette_seed}.json"
+  make_preset "$palette_seed" "$WORK/preset_${palette_seed}.json" "${WIDGET_X:-10}"
   local sha
   sha=$(sha256sum "$IMG/wall_${wall_seed}.jpg" | cut -d' ' -f1)
   local extra=("${@:5}")
@@ -209,14 +209,12 @@ expect_eq "preview bytes match" "$(sha256sum "$WORK/prev.jpg" | cut -d' ' -f1)" 
 expect_eq "unknown dev file" "$(curl -s -o /dev/null -w '%{http_code}' "$BASE/dev-files/presets/nothing/preset.json")" 404
 
 echo "duplicates"
-status=$(upload "$TOKEN_ALICE" "Alice dup wallpaper" 1 3)
-expect_eq "same wallpaper by same author" "$status/$(jq -r .error "$BODY")" "409/duplicate_own"
-status=$(upload "$TOKEN_ALICE" "Alice dup palette" 2 1)
-expect_eq "same palette by same author" "$status/$(jq -r .error "$BODY")" "409/duplicate_own"
-status=$(upload "$TOKEN_BOB" "Bob copy" 1 1)
-expect_eq "copy by another author" "$status/$(jq -r .error "$BODY")" "409/duplicate_copy"
-status=$(upload "$TOKEN_BOB" "Bob same wallpaper only" 1 4)
-expect_eq "same wallpaper but different palette is allowed" "$status" 201
+status=$(upload "$TOKEN_BOB" "Bob copy" 1 4)
+expect_eq "same wallpaper and widgets" "$status/$(jq -r .error "$BODY")" "409/duplicate"
+status=$(upload "$TOKEN_ALICE" "Alice copy" 1 1)
+expect_eq "same wallpaper and widgets by same author" "$status/$(jq -r .error "$BODY")" "409/duplicate"
+status=$(WIDGET_X=14 upload "$TOKEN_BOB" "Bob same wallpaper only" 1 4)
+expect_eq "same wallpaper with shifted widgets is allowed" "$status" 201
 ID_BOB=$(jq -r .id "$BODY")
 
 echo "quotas"

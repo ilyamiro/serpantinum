@@ -40,7 +40,7 @@ src/presets.ts          list (cache + author collapse), detail, download, like, 
 src/upload.ts           multipart validation and publish pipeline
 src/safety.ts           sanitize / sanitizeWidgets (imports src/assets/community/allowlist.json)
 src/jpeg.ts             JPEG magic + SOF marker walk
-src/palette.ts          palette validation, CIE76 delta E, duplicate rules
+src/palette.ts          palette validation and color filters
 src/storage.ts          Storage interface, LocalStorage
 src/github.ts           GitHubStorage (releases, asset upload, Git Data API commit with retry)
 src/state.ts            HMAC-signed OAuth state
@@ -51,7 +51,7 @@ scripts/e2e-local.sh
 
 ## API summary
 
-Base `/v1`, JSON, CORS for `ALLOWED_ORIGINS`. Auth: `Authorization: Bearer <session>`. Errors: `{ "error": "<code>", "message": "..." }` with codes `unauthorized, forbidden, banned, account_too_new, quota_live, quota_daily, duplicate_own, duplicate_copy, invalid_preset, invalid_image, too_large, not_found, rate_limited, github_failed`.
+Base `/v1`, JSON, CORS for `ALLOWED_ORIGINS`. Auth: `Authorization: Bearer <session>`. Errors: `{ "error": "<code>", "message": "..." }` with codes `unauthorized, forbidden, banned, account_too_new, quota_live, quota_daily, duplicate, invalid_preset, invalid_image, too_large, not_found, rate_limited, github_failed`.
 
 | Method and path | Auth | Notes |
 |---|---|---|

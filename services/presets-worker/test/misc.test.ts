@@ -3,7 +3,7 @@ import { AuthorCollapser } from "../src/collapse";
 import { checkAccountAge, checkUploadQuota, MAX_LIVE, MAX_PER_DAY } from "../src/quota";
 import { signState, STATE_MAX_AGE_MS, verifyState } from "../src/state";
 import { computeTrending } from "../src/trending";
-import { expandIpv6, ipPrefix, randomId } from "../src/util";
+import { canonicalJson, expandIpv6, ipPrefix, randomId } from "../src/util";
 import { DatabaseSync } from "node:sqlite";
 import { COLOR_FILTER_SQL, parseListQuery, TAG_FILTER_SQL, TOP_TAGS_SQL } from "../src/presets";
 
@@ -187,5 +187,13 @@ describe("color queries", () => {
     expect(ids("purple")).toEqual(["a"]);
     expect(ids("monochrome")).toEqual(["b"]);
     expect(ids("red")).toEqual([]);
+  });
+});
+
+describe("canonicalJson", () => {
+  it("ignores key order but keeps array order and values", () => {
+    expect(canonicalJson({ b: 1, a: [{ y: 2, x: 1 }] })).toBe(canonicalJson({ a: [{ x: 1, y: 2 }], b: 1 }));
+    expect(canonicalJson([1, 2])).not.toBe(canonicalJson([2, 1]));
+    expect(canonicalJson({ x: 10 })).not.toBe(canonicalJson({ x: 11 }));
   });
 });

@@ -3,15 +3,15 @@ import { ApiError, GitHubError } from "./errors";
 import type { Ctx } from "./http";
 import { json } from "./http";
 import { parseJpeg } from "./jpeg";
-import { accentOf, findDuplicate, normalizePalette, paletteColors } from "./palette";
-import type { ExistingPreset, Palette } from "./palette";
+import { accentOf, normalizePalette, paletteColors } from "./palette";
+import type { Palette } from "./palette";
 import { bumpListVersionStatement, detailOf } from "./presets";
 import type { PresetRow } from "./presets";
 import { isValidTag, MAX_TAGS } from "./tags";
 import { checkAccountAge, checkUploadQuota, MAX_LIVE, MAX_PER_DAY } from "./quota";
 import { sanitize, sanitizeWidgets } from "./safety";
 import { storageFor } from "./storage";
-import { randomId, sha256Hex } from "./util";
+import { canonicalJson, randomId, sha256Hex } from "./util";
 import { allowedOrigins } from "./http";
 
 export const MAX_PREVIEW_BYTES = 600 * 1024;
@@ -214,24 +214,13 @@ export async function uploadPreset(ctx: Ctx): Promise<Response> {
   const wallpaperSha256 = typeof shaField === "string" ? shaField.trim().toLowerCase() : "";
   if (!/^[0-9a-f]{64}$/.test(wallpaperSha256)) throw invalid("wallpaperSha256 must be a hex SHA-256.");
 
-  const candidates = await ctx.env.DB.prepare(
-    "SELECT author_id, wallpaper_sha256, palette_json FROM presets WHERE author_id = ? OR wallpaper_sha256 = ?",
-  )
-    .bind(user.id, wallpaperSha256)
-    .all<{ author_id: number; wallpaper_sha256: string; palette_json: string }>();
-  const existing: ExistingPreset[] = candidates.results.map((r) => ({
-    authorId: r.author_id,
-    wallpaperSha256: r.wallpaper_sha256,
-    palette: JSON.parse(r.palette_json),
-  }));
-  const duplicate = findDuplicate({ authorId: user.id, wallpaperSha256, palette: parsed.palette }, existing);
-  if (duplicate) {
-    throw new ApiError(
-      409,
-      duplicate,
-      duplicate === "duplicate_own" ? "You already shared a very similar preset." : "This preset is a copy of an existing one.",
-    );
-  }
+  const widgetsSha256 = await sha256Hex(
+    canonicalJson({ widgets, images: Object.fromEntries(images.map((image) => [image.name, image.sha256])) }),
+  );
+  const duplicate = await ctx.env.DB.prepare("SELECT 1 FROM presets WHERE wallpaper_sha256 = ? AND widgets_sha256 = ? LIMIT 1")
+    .bind(wallpaperSha256, widgetsSha256)
+    .first();
+  if (duplicate) throw new ApiError(409, "duplicate", "A preset with this wallpaper and these widgets already exists.");
 
   const id = randomId(10);
   const storage = storageFor(ctx.env, ctx.url);
@@ -292,7 +281,7 @@ export async function uploadPreset(ctx: Ctx): Promise<Response> {
   try {
     await ctx.env.DB.batch([
       ctx.env.DB.prepare(
-        "INSERT INTO presets(id, author_id, name, name_lower, description, tags, created, palette_json, accent_json, wallpaper_sha256, wallpaper_url, wallpaper_w, wallpaper_h, preview_url, preset_url, shell_version, colors) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        "INSERT INTO presets(id, author_id, name, name_lower, description, tags, created, palette_json, accent_json, wallpaper_sha256, wallpaper_url, wallpaper_w, wallpaper_h, preview_url, preset_url, shell_version, colors, widgets_sha256) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
       ).bind(
         id,
         user.id,
@@ -311,6 +300,7 @@ export async function uploadPreset(ctx: Ctx): Promise<Response> {
         urls.presetUrl,
         parsed.shellVersion,
         JSON.stringify(paletteColors(parsed.palette)),
+        widgetsSha256,
       ),
       ctx.env.DB.prepare("INSERT INTO uploads(user_id, created) VALUES (?, ?)").bind(user.id, now),
       bumpListVersionStatement(ctx.env),
