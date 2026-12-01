@@ -493,6 +493,7 @@
 
 .cardMedia {
   display: block;
+  position: relative;
   aspect-ratio: 16 / 10;
   background-color: var(--surface-raised);
   overflow: hidden;
@@ -698,7 +699,8 @@
   background: var(--surface-raised);
 }
 
-.previewFrame img {
+.previewFrame img,
+.previewFrame video {
   position: absolute;
   inset: 0;
   display: block;
@@ -706,6 +708,53 @@
   height: 100%;
   object-fit: cover;
   object-position: center;
+}
+
+.playButton {
+  position: absolute;
+  left: 0.8rem;
+  bottom: 0.8rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.45rem 0.85rem 0.45rem 0.65rem;
+  border: none;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 0.55);
+  color: #fff;
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  transition: background-color 160ms ease;
+}
+
+.playButton:hover {
+  background: rgb(0 0 0 / 0.7);
+}
+
+.playButton svg,
+.liveBadge svg {
+  width: 1em;
+  height: 1em;
+  fill: currentColor;
+}
+
+.liveBadge {
+  position: absolute;
+  top: 0.6rem;
+  left: 0.6rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.2rem 0.55rem 0.2rem 0.45rem;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 0.55);
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 600;
+  backdrop-filter: blur(8px);
+  pointer-events: none;
 }
 
 .side {

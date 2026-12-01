@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { checkAccountAge, checkUploadQuota, MAX_LIVE, MAX_PER_DAY } from "../src/quota";
+import { checkAccountAge, checkUploadQuota, checkVideoQuota, MAX_LIVE, MAX_PER_DAY, MAX_VIDEO_BYTES_PER_DAY } from "../src/quota";
 import { signState, STATE_MAX_AGE_MS, verifyState } from "../src/state";
 import { computeTrending } from "../src/trending";
 import { canonicalJson, expandIpv6, ipPrefix, randomId } from "../src/util";
@@ -15,6 +15,12 @@ describe("quota", () => {
     expect(checkUploadQuota(MAX_LIVE, 0)).toBe("quota_live");
     expect(checkUploadQuota(0, MAX_PER_DAY)).toBe("quota_daily");
     expect(checkUploadQuota(MAX_LIVE, MAX_PER_DAY)).toBe("quota_live");
+  });
+  it("limits video bytes per day", () => {
+    expect(checkVideoQuota(0, MAX_VIDEO_BYTES_PER_DAY)).toBeNull();
+    expect(checkVideoQuota(MAX_VIDEO_BYTES_PER_DAY - 10, 10)).toBeNull();
+    expect(checkVideoQuota(MAX_VIDEO_BYTES_PER_DAY - 10, 11)).toBe("quota_video");
+    expect(checkVideoQuota(MAX_VIDEO_BYTES_PER_DAY, 1)).toBe("quota_video");
   });
   it("requires accounts older than 30 days", () => {
     const now = Date.now();

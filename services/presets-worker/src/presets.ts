@@ -30,6 +30,9 @@ export interface PresetRow {
   wallpaper_h: number;
   preview_url: string;
   preset_url: string;
+  video_url: string | null;
+  video_sha256: string | null;
+  overlay_url: string | null;
   shell_version: string;
   downloads: number;
   likes: number;
@@ -55,6 +58,7 @@ export function summaryOf(row: PresetRow) {
     likes: row.likes,
     previewUrl: row.preview_url,
     accent: JSON.parse(row.accent_json),
+    video: !!row.video_url,
   };
 }
 
@@ -73,6 +77,9 @@ export async function detailOf(env: Env, row: PresetRow, user: User | null) {
     wallpaperSha256: row.wallpaper_sha256,
     wallpaperWidth: row.wallpaper_w,
     wallpaperHeight: row.wallpaper_h,
+    videoUrl: row.video_url ?? null,
+    videoSha256: row.video_sha256 ?? null,
+    overlayUrl: row.overlay_url ?? null,
     shellVersion: row.shell_version,
     hidden: !!row.hidden,
     likedByMe,

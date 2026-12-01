@@ -102,6 +102,34 @@ describe("GitHubStorage", () => {
     expect(uploads).toEqual(["wallpaper.jpg", "image-0.jpg"]);
   });
 
+  it("uploads a video as an extra release asset and keeps wallpaper.jpg", async () => {
+    const bytes = new Uint8Array([0, 0, 0, 24, 0x66, 0x74, 0x79, 0x70]);
+    const video = { file: "video.mp4", data: new Blob([bytes]), sha256: await sha256Hex(bytes) };
+    const data = await input({ video });
+    const state = { refCalls: 0, failPatches: 0 };
+    const calls = mockGitHub((c) => {
+      if (c.url.includes("name=video.mp4")) return jsonResponse({ id: 6, digest: `sha256:${video.sha256}` }, 201);
+      return happyPath(c, `sha256:${data.wallpaperSha256}`, state);
+    });
+    await storage().publish(data);
+    const uploads = calls.filter((c) => c.url.includes("uploads.github.com")).map((c) => c.url.split("name=")[1]);
+    expect(uploads).toEqual(["wallpaper.jpg", "video.mp4"]);
+    expect(storage().urls("abc").wallpaperUrl).toBe("https://github.com/owner/repo/releases/download/p-abc/wallpaper.jpg");
+  });
+
+  it("rolls back when the video digest does not match", async () => {
+    const bytes = new Uint8Array([1, 2]);
+    const data = await input({ video: { file: "video.webm", data: new Blob([bytes]), sha256: await sha256Hex(bytes) } });
+    const state = { refCalls: 0, failPatches: 0 };
+    const calls = mockGitHub((c) => {
+      if (c.url.includes("name=video.webm")) return jsonResponse({ id: 6, digest: `sha256:${"0".repeat(64)}` }, 201);
+      return happyPath(c, `sha256:${data.wallpaperSha256}`, state);
+    });
+    await expect(storage().publish(data)).rejects.toMatchObject({ code: "invalid_video" });
+    expect(calls.some((c) => c.url.endsWith("/git/commits"))).toBe(false);
+    expect(calls.filter((c) => c.method === "DELETE")).toHaveLength(2);
+  });
+
   it("retries the ref update on non-fast-forward", async () => {
     const data = await input();
     const state = { refCalls: 0, failPatches: 2 };

@@ -222,6 +222,17 @@ Item {
         return Wallpaper.wallpaperDir + "/serpantinum-" + id + ".jpg";
     }
 
+    readonly property var videoExtensions: ["mp4", "webm", "mkv", "mov"]
+
+    function videoCopyPath(id, file) {
+        return Wallpaper.wallpaperDir + "/serpantinum-" + id + "." + String(file).split(".").pop();
+    }
+
+    function videoFile(preset) {
+        let file = (preset && preset.video && typeof preset.video === "object") ? String(preset.video.file || "") : "";
+        return /^video\.(mp4|webm|mkv|mov)$/.test(file) ? file : "";
+    }
+
     function isInstalled(id) {
         return root.installed.some(p => p.id === id);
     }
@@ -297,11 +308,13 @@ Item {
         let widgets = root.withWidgetImages(root.sanitizeWidgets(preset.widgets), preset);
         let screen = Quickshell.screens.length > 0 ? Quickshell.screens[0] : null;
         if (screen) root.applyWidgets(screen.name.replace(/[^a-zA-Z0-9_-]/g, "_"), root.fitWidgets(widgets, preset, settings, screen));
-        if (preset.wallpaper === null) return true;
+        let video = root.videoFile(preset);
+        if (preset.wallpaper === null && video === "") return true;
         wallpaperProc.command = ["bash", "-c",
-            "[ -f \"$1\" ] && mkdir -p \"$2\" && cp -f \"$1\" \"$3\"",
-            "_", root.presetDir(preset.id) + "/wallpaper.jpg", Wallpaper.wallpaperDir, root.wallpaperCopyPath(preset.id)];
-        wallpaperProc.targetPath = root.wallpaperCopyPath(preset.id);
+            "if [ -n \"$4\" ] && [ -f \"$4\" ]; then src=\"$4\"; dst=\"$5\"; elif [ -f \"$1\" ]; then src=\"$1\"; dst=\"$3\"; else exit 1; fi\n"
+            + "mkdir -p \"$2\" && cp -f \"$src\" \"$dst\" && printf '%s' \"$dst\"",
+            "_", root.presetDir(preset.id) + "/wallpaper.jpg", Wallpaper.wallpaperDir, root.wallpaperCopyPath(preset.id),
+            video !== "" ? root.presetDir(preset.id) + "/" + video : "", video !== "" ? root.videoCopyPath(preset.id, video) : ""];
         wallpaperProc.running = false;
         wallpaperProc.running = true;
         return true;
@@ -310,7 +323,11 @@ Item {
     function install(detail, applyAfter) {
         if (root.installingId !== "" || !detail || !root.validId(detail.id)) return false;
         let urls = [detail.presetUrl, detail.previewUrl, detail.wallpaperUrl];
-        if (!urls.every(u => root.allowedUrl(u)) || !/^[0-9a-f]{64}$/.test(String(detail.wallpaperSha256 || ""))) {
+        let videoUrl = String(detail.videoUrl || "");
+        let video = (videoUrl.match(/\/(video\.(mp4|webm|mkv|mov))$/) || ["", ""])[1];
+        if (videoUrl !== "") urls.push(videoUrl);
+        let badVideo = videoUrl !== "" && (video === "" || !/^[0-9a-f]{64}$/.test(String(detail.videoSha256 || "")));
+        if (badVideo || !urls.every(u => root.allowedUrl(u)) || !/^[0-9a-f]{64}$/.test(String(detail.wallpaperSha256 || ""))) {
             root.lastError = "invalid";
             root.installFinished(detail.id, false);
             return false;
@@ -322,7 +339,8 @@ Item {
         installProc.local = false;
         installProc.command = ["bash", "-c", root.installScript, "_",
             root.presetDir(detail.id), detail.id, detail.presetUrl, detail.previewUrl, detail.wallpaperUrl,
-            detail.wallpaperSha256, dev ? "=http,https" : "=https", root.wallpaperCopyPath(detail.id), root.widgetImagesDir];
+            detail.wallpaperSha256, dev ? "=http,https" : "=https", root.wallpaperCopyPath(detail.id), root.widgetImagesDir,
+            videoUrl, video !== "" ? String(detail.videoSha256) : "", video !== "" ? root.videoCopyPath(detail.id, video) : ""];
         installProc.running = true;
         return true;
     }
@@ -340,10 +358,10 @@ Item {
     function remove(id) {
         if (!root.validId(id)) return;
         if (root.starred[id]) root.toggleStar(id);
-        let copy = root.wallpaperCopyPath(id);
-        let inUse = Object.values(Wallpaper.screenWallpaperPaths || {}).indexOf(copy) !== -1;
-        removeProc.command = ["bash", "-c", "rm -rf -- \"$1\"; [ -n \"$2\" ] && rm -f -- \"$2\"; true",
-            "_", root.presetDir(id), inUse ? "" : copy];
+        let used = Object.values(Wallpaper.screenWallpaperPaths || {});
+        let copies = [root.wallpaperCopyPath(id)].concat(root.videoExtensions.map(ext => root.videoCopyPath(id, "video." + ext)));
+        removeProc.command = ["bash", "-c", "dir=\"$1\"; shift; rm -rf -- \"$dir\"; [ $# -gt 0 ] && rm -f -- \"$@\"; true",
+            "_", root.presetDir(id)].concat(copies.filter(copy => used.indexOf(copy) === -1));
         removeProc.running = true;
     }
 
@@ -453,6 +471,8 @@ Item {
             images[name] = { file: name + (/\.jpe?g$/.test(source) ? ".jpg" : ".png") };
             imageSpec.push(name + " " + source);
         }
+        let wallVideo = /\.(mp4|webm|mkv|mov)$/.test(file.wallpaper);
+        let video = wallVideo ? "video." + file.wallpaper.split(".").pop() : "";
         let stored = {
             format: 1,
             kind: "serpantinum-preset",
@@ -469,7 +489,8 @@ Item {
             canvas: Layout.sourceCanvas(doc),
             images: images,
             source: "file",
-            wallpaper: file.wallpaper !== "" ? { file: "wallpaper.jpg" } : null
+            wallpaper: file.wallpaper !== "" ? { file: "wallpaper.jpg" } : null,
+            video: wallVideo ? { file: video } : undefined
         };
         let previewWidth = 1600;
         let scale = previewWidth / file.snapshot.width;
@@ -486,7 +507,7 @@ Item {
         root.pendingApplyId = applyAfter ? file.id : "";
         installProc.local = true;
         installProc.command = ["bash", "-c", root.installFileScript, "_", file.dir, root.presetDir(file.id), file.wallpaper,
-            root.wallpaperCopyPath(file.id), String(previewWidth), String(previewHeight), String(palette.base || "#1e1e2e"),
+            wallVideo ? root.videoCopyPath(file.id, video) : root.wallpaperCopyPath(file.id), String(previewWidth), String(previewHeight), String(palette.base || "#1e1e2e"),
             JSON.stringify(stored), imageSpec.join("\n"), root.widgetImagesDir, file.id].concat(args);
         installProc.running = true;
         return true;
@@ -501,7 +522,7 @@ Item {
         let screenKey = snapshot ? snapshot.screen : "";
         let walls = preset.wallpapers || {};
         let wall = String(walls[screenKey] || walls[Object.keys(walls)[0]] || "").replace(/^file:\/\//, "");
-        if (wall.indexOf("://") !== -1 || !/\.(jpe?g|png|webp)$/i.test(wall)) wall = "";
+        if (wall.indexOf("://") !== -1 || !/\.(jpe?g|png|webp|mp4|webm|mkv|mov)$/i.test(wall)) wall = "";
         let widgetMap = preset.widgets || {};
         let widgetList = widgetMap[screenKey.replace(/[^a-zA-Z0-9_-]/g, "_")] || widgetMap[screenKey] || widgetMap[Object.keys(widgetMap)[0]] || [];
         let files = {};
@@ -548,7 +569,7 @@ Item {
         + "rm -rf \"$tmp\"; mkdir -p \"$tmp\" || exit 1\n"
         + "fail() { rm -rf \"$tmp\"; exit \"$1\"; }\n"
         + "proto=\"$7\"; base=\"${5%/*}\"\n"
-        + "dl() { curl -fsSL --max-filesize \"$3\" --connect-timeout 15 --max-time 180 --proto \"$proto\" --proto-redir =https -o \"$tmp/$2\" \"$1\"; }\n"
+        + "dl() { curl -fsSL --max-filesize \"$3\" --connect-timeout 15 --max-time \"${4:-180}\" --proto \"$proto\" --proto-redir =https -o \"$tmp/$2\" \"$1\"; }\n"
         + "dl \"$3\" preset.json 1M || fail 10\n"
         + "dl \"$4\" preview.jpg 2M || fail 11\n"
         + "dl \"$5\" wallpaper.jpg 15M || fail 12\n"
@@ -563,8 +584,18 @@ Item {
         + "    case \"$f\" in *.png) want=image/png ;; *) want=image/jpeg ;; esac\n"
         + "    [ \"$(file -b --mime-type \"$tmp/$f\")\" = \"$want\" ] || fail 15\n"
         + "done <<< \"$imgs\"\n"
+        + "video=\"${10##*/}\"\n"
+        + "if [ -n \"${10}\" ]; then\n"
+        + "    dl \"${10}\" \"$video\" 52M 900 || fail 12\n"
+        + "    [ \"$(sha256sum \"$tmp/$video\" | cut -d' ' -f1)\" = \"${11}\" ] || fail 14\n"
+        + "    case \"$(file -b --mime-type \"$tmp/$video\")\" in video/*) ;; *) fail 15 ;; esac\n"
+        + "fi\n"
         + "rm -rf \"$dir\" && mv \"$tmp\" \"$dir\" || fail 16\n"
-        + "mkdir -p \"$(dirname \"$8\")\" && cp -f \"$dir/wallpaper.jpg\" \"$8\" || exit 17\n"
+        + "if [ -n \"${10}\" ]; then\n"
+        + "    mkdir -p \"$(dirname \"${12}\")\" && cp -f \"$dir/$video\" \"${12}\" || exit 17\n"
+        + "else\n"
+        + "    mkdir -p \"$(dirname \"$8\")\" && cp -f \"$dir/wallpaper.jpg\" \"$8\" || exit 17\n"
+        + "fi\n"
         + "mkdir -p \"$9\" || exit 17\n"
         + "for f in \"$dir\"/image-*; do [ -f \"$f\" ] && { cp -f \"$f\" \"$9/$2-${f##*/}\" || exit 17; }; done\n"
         + "exit 0\n"
@@ -704,8 +735,8 @@ Item {
 
     readonly property string extractScript: "import hashlib, json, os, re, shutil, sys, tempfile, zipfile\n"
         + "src, root = sys.argv[1:3]\n"
-        + "LIMIT = 60 * 1024 * 1024\n"
-        + "NAME = re.compile(r'^(preset\\.json|bar\\.png|dock\\.png|widgets\\.png|wallpaper\\.(jpg|jpeg|png|webp)|images/image-[0-5]\\.(jpg|jpeg|png|webp))$')\n"
+        + "LIMIT = 110 * 1024 * 1024\n"
+        + "NAME = re.compile(r'^(preset\\.json|bar\\.png|dock\\.png|widgets\\.png|wallpaper\\.(jpg|jpeg|png|webp|mp4|webm|mkv|mov)|images/image-[0-5]\\.(jpg|jpeg|png|webp))$')\n"
         + "if os.path.getsize(src) > LIMIT:\n"
         + "    sys.exit(3)\n"
         + "with open(src, 'rb') as f:\n"
@@ -781,15 +812,29 @@ Item {
         + "rm -rf \"$tmp\"; mkdir -p \"$tmp\" || exit 20\n"
         + "limits=(-limit area 400MP -limit memory 1GiB -limit map 1GiB -limit disk 2GiB)\n"
         + "cmd=(magick \"${limits[@]}\")\n"
+        + "video=\"\"\n"
         + "if [ -n \"$wall\" ]; then\n"
         + "    case \"${wall##*.}\" in\n"
         + "        jpg|jpeg) fmt=JPEG ;;\n"
         + "        png) fmt=PNG ;;\n"
         + "        webp) fmt=WEBP ;;\n"
+        + "        mp4|webm|mkv|mov) fmt=PNG; video=\"video.${wall##*.}\" ;;\n"
         + "        *) fail 21 ;;\n"
         + "    esac\n"
-        + "    magick \"${limits[@]}\" \"$fmt:$src/$wall[0]\" -auto-orient -strip -background black -alpha remove -alpha off -resize '3840x3840>' -quality 92 \"$tmp/wallpaper.jpg\" || fail 22\n"
-        + "    cmd+=(\"$tmp/wallpaper.jpg\" -resize \"${pw}x${ph}^\" -gravity center -extent \"${pw}x${ph}\")\n"
+        + "    still=\"$src/$wall\"\n"
+        + "    if [ -n \"$video\" ]; then\n"
+        + "        cp -f \"$src/$wall\" \"$tmp/$video\" || fail 22\n"
+        + "        still=\"$tmp/frame.png\"\n"
+        + "        ffmpeg -y -hide_banner -loglevel error -ss 0.5 -i \"$src/$wall\" -frames:v 1 \"$still\" 2>/dev/null\n"
+        + "        [ -s \"$still\" ] || ffmpeg -y -hide_banner -loglevel error -i \"$src/$wall\" -frames:v 1 \"$still\" 2>/dev/null\n"
+        + "    fi\n"
+        + "    if [ -s \"$still\" ]; then\n"
+        + "        magick \"${limits[@]}\" \"$fmt:$still[0]\" -auto-orient -strip -background black -alpha remove -alpha off -resize '3840x3840>' -quality 92 \"$tmp/wallpaper.jpg\" || fail 22\n"
+        + "        cmd+=(\"$tmp/wallpaper.jpg\" -resize \"${pw}x${ph}^\" -gravity center -extent \"${pw}x${ph}\")\n"
+        + "    else\n"
+        + "        cmd+=(-size \"${pw}x${ph}\" \"xc:$bg\")\n"
+        + "    fi\n"
+        + "    rm -f \"$tmp/frame.png\"\n"
         + "else\n"
         + "    cmd+=(-size \"${pw}x${ph}\" \"xc:$bg\")\n"
         + "fi\n"
@@ -811,7 +856,9 @@ Item {
         + "\"${cmd[@]}\" || fail 23\n"
         + "printf '%s' \"$doc\" > \"$tmp/preset.json\" || fail 24\n"
         + "rm -rf \"$dir\" && mv \"$tmp\" \"$dir\" || fail 25\n"
-        + "if [ -n \"$wall\" ]; then\n"
+        + "if [ -n \"$video\" ]; then\n"
+        + "    mkdir -p \"$(dirname \"$copy\")\" && cp -f \"$dir/$video\" \"$copy\" || exit 26\n"
+        + "elif [ -n \"$wall\" ]; then\n"
         + "    mkdir -p \"$(dirname \"$copy\")\" && cp -f \"$dir/wallpaper.jpg\" \"$copy\" || exit 26\n"
         + "fi\n"
         + "mkdir -p \"$imgdir\" || exit 26\n"
@@ -933,14 +980,16 @@ Item {
 
     Process {
         id: wallpaperProc
-        property string targetPath: ""
-        onExited: function(exitCode) {
-            if (exitCode !== 0) return;
-            Quickshell.screens.forEach(function(screen) {
-                if (Wallpaper.getWallpaperPath(screen.name) !== wallpaperProc.targetPath) {
-                    Wallpaper.setWallpaper(screen.name, wallpaperProc.targetPath, "fade");
-                }
-            });
+        stdout: StdioCollector {
+            onStreamFinished: {
+                let target = this.text.trim();
+                if (target === "") return;
+                Quickshell.screens.forEach(function(screen) {
+                    if (Wallpaper.getWallpaperPath(screen.name) !== target) {
+                        Wallpaper.setWallpaper(screen.name, target, "fade");
+                    }
+                });
+            }
         }
     }
 

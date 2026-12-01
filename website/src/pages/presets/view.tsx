@@ -72,6 +72,14 @@ function View(): ReactNode {
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
   const [hint, setHint] = useState(false);
+  const [videoStarted, setVideoStarted] = useState(false);
+  const [videoPlaying, setVideoPlaying] = useState(false);
+  const videoRef = useRef<HTMLVideoElement>(null);
+
+  useEffect(() => {
+    setVideoStarted(false);
+    setVideoPlaying(false);
+  }, [id]);
   const [dialog, setDialog] = useState<'report' | 'delete' | null>(null);
   const [reason, setReason] = useState('');
   const [busy, setBusy] = useState(false);
@@ -238,6 +246,39 @@ function View(): ReactNode {
               className={styles.previewFrame}
               style={{aspectRatio: String(ratio), width: sideHeight ? sideHeight * ratio : undefined}}>
               <img src={preset.previewUrl} alt={preset.name} />
+              {videoStarted && preset.videoUrl && preset.overlayUrl && (
+                <>
+                  <video
+                    ref={videoRef}
+                    src={preset.videoUrl}
+                    poster={preset.previewUrl}
+                    autoPlay
+                    muted
+                    loop
+                    playsInline
+                    onPlay={() => setVideoPlaying(true)}
+                    onPause={() => setVideoPlaying(false)}
+                  />
+                  <img src={preset.overlayUrl} alt="" />
+                </>
+              )}
+              {preset.videoUrl && preset.overlayUrl && (
+                <button
+                  type="button"
+                  className={styles.playButton}
+                  aria-label={videoPlaying ? 'Pause the live wallpaper' : 'Play the live wallpaper'}
+                  onClick={() => {
+                    const video = videoRef.current;
+                    if (!videoStarted || !video) setVideoStarted(true);
+                    else if (video.paused) void video.play();
+                    else video.pause();
+                  }}>
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    {videoPlaying ? <path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" /> : <path d="M8 5.5v13l10.5-6.5z" />}
+                  </svg>
+                  {videoPlaying ? 'Pause' : 'Play live wallpaper'}
+                </button>
+              )}
             </div>
 
             <div ref={sideRef} className={styles.side}>
@@ -297,8 +338,13 @@ function View(): ReactNode {
                     {formatCount(preset.likes)}
                   </span>
                 </button>
-                <a className={styles.button} href={preset.wallpaperUrl} download target="_blank" rel="noopener noreferrer">
-                  Download wallpaper
+                <a
+                  className={styles.button}
+                  href={preset.videoUrl ?? preset.wallpaperUrl}
+                  download
+                  target="_blank"
+                  rel="noopener noreferrer">
+                  {preset.videoUrl ? 'Download video wallpaper' : 'Download wallpaper'}
                 </a>
               </div>
 
@@ -327,7 +373,7 @@ function View(): ReactNode {
               )}
 
               <div className={styles.meta}>
-                {preset.wallpaperWidth} x {preset.wallpaperHeight} wallpaper
+                {preset.wallpaperWidth} x {preset.wallpaperHeight} {preset.videoUrl ? 'video wallpaper' : 'wallpaper'}
                 {preset.shellVersion ? ` · Serpantinum ${preset.shellVersion}` : ''}
               </div>
 

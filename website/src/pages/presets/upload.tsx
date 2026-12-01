@@ -15,10 +15,13 @@ import {
 } from '@site/src/components/Presets/api';
 import styles from '@site/src/components/Presets/styles.module.css';
 
-const MAX_BUNDLE_BYTES = 40 * 1024 * 1024;
+const MAX_VIDEO_BYTES = 50 * 1024 * 1024;
+const MAX_BUNDLE_BYTES = 40 * 1024 * 1024 + MAX_VIDEO_BYTES;
 const MAX_ENTRY_BYTES = 40 * 1024 * 1024;
-const MAX_UNPACKED_BYTES = 80 * 1024 * 1024;
-const BUNDLE_ENTRY = /^(preset\.json|bar\.png|dock\.png|widgets\.png|wallpaper\.(jpe?g|png|webp)|images\/image-[0-5]\.(jpe?g|png|webp))$/i;
+const MAX_UNPACKED_BYTES = 80 * 1024 * 1024 + MAX_VIDEO_BYTES;
+const BUNDLE_ENTRY = /^(preset\.json|bar\.png|dock\.png|widgets\.png|wallpaper\.(jpe?g|png|webp|mp4|webm|mkv|mov)|images\/image-[0-5]\.(jpe?g|png|webp))$/i;
+const VIDEO_NAME = /\.(mp4|webm|mkv|mov)$/i;
+const MAX_OVERLAY_BYTES = 1536 * 1024;
 const IMAGE_NAME = /^image-[0-5]$/;
 const MAX_IMAGE_BYTES = 2 * 1024 * 1024;
 const MAX_IMAGE_EDGE = 2048;
@@ -57,7 +60,86 @@ const MIME: Record<string, string> = {
   jpeg: 'image/jpeg',
   png: 'image/png',
   webp: 'image/webp',
+  mp4: 'video/mp4',
+  webm: 'video/webm',
+  mkv: 'video/x-matroska',
+  mov: 'video/quicktime',
 };
+
+function megabytes(bytes: number): string {
+  return `${Math.ceil(bytes / 1024 / 1024)} MB`;
+}
+
+function videoTooLarge(bytes: number): string {
+  return `The video wallpaper is ${megabytes(bytes)}. Video wallpapers can be at most ${megabytes(MAX_VIDEO_BYTES)}.`;
+}
+
+function isVideoFile(file: File): boolean {
+  return file.type.startsWith('video/') || VIDEO_NAME.test(file.name);
+}
+
+async function bundleVideoSize(file: File): Promise<number> {
+  try {
+    const tailStart = Math.max(0, file.size - 66 * 1024);
+    const tail = new DataView(await file.slice(tailStart).arrayBuffer());
+    let eocd = -1;
+    for (let i = tail.byteLength - 22; i >= 0; i--) {
+      if (tail.getUint32(i, true) === 0x06054b50) {
+        eocd = i;
+        break;
+      }
+    }
+    if (eocd < 0) return 0;
+    const size = tail.getUint32(eocd + 12, true);
+    const offset = tail.getUint32(eocd + 16, true);
+    if (size > 1024 * 1024 || offset + size > file.size) return 0;
+    const dir = new DataView(await file.slice(offset, offset + size).arrayBuffer());
+    const decoder = new TextDecoder();
+    for (let i = 0; i + 46 <= dir.byteLength && dir.getUint32(i, true) === 0x02014b50; ) {
+      const nameLength = dir.getUint16(i + 28, true);
+      const name = decoder.decode(new Uint8Array(dir.buffer, i + 46, nameLength));
+      if (/^wallpaper\./i.test(name) && VIDEO_NAME.test(name)) return dir.getUint32(i + 24, true);
+      i += 46 + nameLength + dir.getUint16(i + 30, true) + dir.getUint16(i + 32, true);
+    }
+  } catch {}
+  return 0;
+}
+
+async function videoFrame(blob: Blob): Promise<ImageBitmap> {
+  const url = URL.createObjectURL(blob);
+  const video = document.createElement('video');
+  video.muted = true;
+  video.playsInline = true;
+  video.preload = 'auto';
+  const wait = (event: 'loadeddata' | 'seeked') =>
+    new Promise<void>((resolve, reject) => {
+      const timer = window.setTimeout(() => reject(new Error('video')), 20000);
+      video.addEventListener(event, () => {
+        window.clearTimeout(timer);
+        resolve();
+      }, {once: true});
+      video.addEventListener('error', () => {
+        window.clearTimeout(timer);
+        reject(new Error('video'));
+      }, {once: true});
+    });
+  try {
+    const loaded = wait('loadeddata');
+    video.src = url;
+    await loaded;
+    const target = Math.min(0.5, (Number.isFinite(video.duration) ? video.duration : 0) / 2);
+    if (target > 0) {
+      const seeked = wait('seeked');
+      video.currentTime = target;
+      await seeked;
+    }
+    return await createImageBitmap(video);
+  } finally {
+    video.removeAttribute('src');
+    video.load();
+    URL.revokeObjectURL(url);
+  }
+}
 
 function mimeOf(name: string): string {
   return MIME[name.split('.').pop()?.toLowerCase() ?? ''] ?? 'application/octet-stream';
@@ -155,11 +237,17 @@ async function sha256Hex(blob: Blob): Promise<string> {
 
 function parseBundle(buffer: Uint8Array): Bundle {
   let files: Record<string, Uint8Array>;
+  let oversizedVideo = 0;
   try {
     let total = 0;
     files = unzipSync(buffer, {
       filter: (entry) => {
-        if (!BUNDLE_ENTRY.test(entry.name) || entry.originalSize > MAX_ENTRY_BYTES) return false;
+        const video = VIDEO_NAME.test(entry.name);
+        if (video && entry.originalSize > MAX_VIDEO_BYTES) {
+          oversizedVideo = entry.originalSize;
+          return false;
+        }
+        if (!BUNDLE_ENTRY.test(entry.name) || (!video && entry.originalSize > MAX_ENTRY_BYTES)) return false;
         total += entry.originalSize;
         return total <= MAX_UNPACKED_BYTES;
       },
@@ -167,6 +255,7 @@ function parseBundle(buffer: Uint8Array): Bundle {
   } catch {
     throw new Error('This file is not a valid preset bundle.');
   }
+  if (oversizedVideo > 0) throw new Error(`${videoTooLarge(oversizedVideo)} Choose a shorter or smaller video and share the preset again.`);
   const raw = files['preset.json'];
   if (!raw) throw new Error('The bundle has no preset.json.');
   const text = new TextDecoder().decode(raw);
@@ -228,9 +317,13 @@ function Upload(): ReactNode {
   const [submitting, setSubmitting] = useState(false);
   const [result, setResult] = useState<PresetDetail | null>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const overlayRef = useRef<HTMLCanvasElement | null>(null);
 
   const bundleWallpaper = bundle?.manifest.wallpaper && bundle.files[bundle.manifest.wallpaper] ? bundle.manifest.wallpaper : '';
   const hasWallpaper = !!bundleWallpaper || !!replacement;
+  const wallpaperBlob = (): Blob | null =>
+    replacement ?? (bundle && bundleWallpaper ? toBlob(bundle.files[bundleWallpaper], bundleWallpaper) : null);
+  const isVideo = replacement ? isVideoFile(replacement) : VIDEO_NAME.test(bundleWallpaper);
   const settings = bundle?.manifest.settings;
   const incomplete = !!bundle && !(settings && typeof settings === 'object' && Object.keys(settings).length > 0);
 
@@ -242,7 +335,12 @@ function Upload(): ReactNode {
       return;
     }
     if (file.size > MAX_BUNDLE_BYTES) {
-      setError('This file is too large. Preset bundles must be under 40 MB.');
+      const video = await bundleVideoSize(file);
+      setError(
+        video > MAX_VIDEO_BYTES
+          ? `${videoTooLarge(video)} Choose a shorter or smaller video and share the preset again.`
+          : `This file is too large. Preset bundles must be under ${megabytes(MAX_BUNDLE_BYTES)}.`,
+      );
       return;
     }
     try {
@@ -299,6 +397,11 @@ function Upload(): ReactNode {
         canvas.height = Math.round(snap.height * scale);
         const ctx = canvas.getContext('2d');
         if (!ctx) return;
+        const overlay = document.createElement('canvas');
+        overlay.width = canvas.width;
+        overlay.height = canvas.height;
+        const overlayCtx = overlay.getContext('2d');
+        if (!overlayCtx) return;
         ctx.fillStyle = bundle.manifest.palette.base ?? '#000';
         ctx.fillRect(0, 0, canvas.width, canvas.height);
         const source = replacement
@@ -307,7 +410,17 @@ function Upload(): ReactNode {
             ? toBlob(bundle.files[bundleWallpaper], bundleWallpaper)
             : null;
         if (source) {
-          const image = await loadBitmap(source);
+          const video = replacement ? isVideoFile(replacement) : VIDEO_NAME.test(bundleWallpaper);
+          let image: ImageBitmap;
+          try {
+            image = video ? await videoFrame(source) : await loadBitmap(source);
+          } catch (err) {
+            if (!cancelled && video) {
+              setError("This browser can't read the video wallpaper, so no preview can be made. Use an MP4 or WebM video.");
+              return;
+            }
+            throw err;
+          }
           if (cancelled) return;
           drawCover(ctx, image, canvas.width, canvas.height);
         }
@@ -317,8 +430,10 @@ function Upload(): ReactNode {
           if (!rect || !bytes) continue;
           const layer = await loadBitmap(toBlob(bytes, rect.file));
           if (cancelled) return;
-          ctx.drawImage(layer, rect.x * scale, rect.y * scale, rect.w * scale, rect.h * scale);
+          overlayCtx.drawImage(layer, rect.x * scale, rect.y * scale, rect.w * scale, rect.h * scale);
         }
+        ctx.drawImage(overlay, 0, 0);
+        overlayRef.current = overlay;
         if (!cancelled) setComposed(true);
       } catch {
         if (!cancelled) setError('The images in this bundle could not be read.');
@@ -341,8 +456,12 @@ function Upload(): ReactNode {
 
   const pickReplacement = (file: File | undefined) => {
     if (!file) return;
-    if (!file.type.startsWith('image/')) {
-      setError('The replacement wallpaper must be an image.');
+    if (!file.type.startsWith('image/') && !isVideoFile(file)) {
+      setError('The replacement wallpaper must be an image or a video.');
+      return;
+    }
+    if (isVideoFile(file) && file.size > MAX_VIDEO_BYTES) {
+      setError(videoTooLarge(file.size));
       return;
     }
     setError('');
@@ -350,6 +469,7 @@ function Upload(): ReactNode {
   };
 
   const quota = session.me?.quota;
+  const videoLeft = quota?.maxVideoPerDay ? Math.max(0, quota.maxVideoPerDay - (quota.videoToday ?? 0)) : MAX_VIDEO_BYTES;
   const quotaFull = !!quota && (quota.live >= quota.maxLive || quota.today >= quota.maxPerDay);
   const trimmedName = name.trim();
   const canSubmit =
@@ -371,10 +491,31 @@ function Upload(): ReactNode {
     setSubmitting(true);
     setError('');
     try {
-      const wallpaperSource = replacement
-        ? replacement
-        : toBlob(bundle.files[bundleWallpaper], bundleWallpaper);
-      const encoded = await encodeJpeg(await loadBitmap(wallpaperSource), MAX_EDGE, MAX_WALLPAPER_BYTES);
+      const wallpaperSource = wallpaperBlob();
+      if (!wallpaperSource) return;
+      const video = isVideo ? wallpaperSource : null;
+      if (video && video.size > MAX_VIDEO_BYTES) {
+        setError(videoTooLarge(video.size));
+        setSubmitting(false);
+        return;
+      }
+      if (video && video.size > videoLeft) {
+        setError(
+          `You can upload ${megabytes(quota?.maxVideoPerDay ?? MAX_VIDEO_BYTES)} of video per day and have ${Math.floor(videoLeft / 1024 / 1024)} MB left today. This video is ${megabytes(video.size)}.`,
+        );
+        setSubmitting(false);
+        return;
+      }
+      const frame = video ? await videoFrame(wallpaperSource) : await loadBitmap(wallpaperSource);
+      const encoded = await encodeJpeg(frame, MAX_EDGE, MAX_WALLPAPER_BYTES);
+      let overlay: Blob | null = null;
+      if (video && overlayRef.current) {
+        try {
+          overlay = await encodePng(await createImageBitmap(overlayRef.current), PREVIEW_WIDTH, MAX_OVERLAY_BYTES);
+        } catch {
+          overlay = null;
+        }
+      }
       const images: [string, Blob][] = [];
       for (const [name, file] of Object.entries(widgetImages(bundle))) {
         try {
@@ -401,6 +542,11 @@ function Upload(): ReactNode {
       form.set('preview', preview, 'preview.jpg');
       form.set('wallpaper', encoded.blob, 'wallpaper.jpg');
       form.set('wallpaperSha256', await sha256Hex(encoded.blob));
+      if (video) {
+        form.set('video', video, 'video');
+        form.set('videoSha256', await sha256Hex(video));
+        if (overlay) form.set('overlay', overlay, 'overlay.png');
+      }
       for (const [name, blob] of images) form.set(name, blob, `${name}.${blob.type === 'image/png' ? 'png' : 'jpg'}`);
       const created = await apiFetch<PresetDetail>(base, '/v1/presets', {method: 'POST', body: form});
       setResult(created);
@@ -452,6 +598,9 @@ function Upload(): ReactNode {
       {quota && (
         <p className={styles.meta}>
           Published {quota.live} of {quota.maxLive} · Uploads today {quota.today} of {quota.maxPerDay}
+          {quota.maxVideoPerDay
+            ? ` · Video today ${Math.ceil((quota.videoToday ?? 0) / 1024 / 1024)} of ${megabytes(quota.maxVideoPerDay)}`
+            : ''}
         </p>
       )}
 
@@ -531,7 +680,11 @@ function Upload(): ReactNode {
               <span className={styles.label}>
                 Wallpaper{' '}
                 <span className={styles.labelHint}>
-                  {bundleWallpaper ? '(included in the bundle)' : '(required, the bundle has none)'}
+                  {bundleWallpaper
+                    ? VIDEO_NAME.test(bundleWallpaper)
+                      ? '(video included in the bundle)'
+                      : '(included in the bundle)'
+                    : '(required, the bundle has none)'}
                 </span>
               </span>
               <div className={styles.row}>
@@ -539,7 +692,7 @@ function Upload(): ReactNode {
                   {bundleWallpaper ? 'Replace wallpaper' : 'Choose wallpaper'}
                   <input
                     type="file"
-                    accept="image/*"
+                    accept="image/*,video/mp4,video/webm,video/quicktime,video/x-matroska,.mp4,.webm,.mov,.mkv"
                     className={styles.visuallyHidden}
                     onChange={(event) => {
                       pickReplacement(event.target.files?.[0]);
@@ -549,6 +702,10 @@ function Upload(): ReactNode {
                 </label>
                 {replacement && <span className={styles.meta}>{replacement.name}</span>}
               </div>
+              <p className={styles.meta}>
+                Images, or videos up to {megabytes(MAX_VIDEO_BYTES)} with {megabytes(MAX_VIDEO_BYTES)} of video per day.
+                {isVideo && ' Older versions of Serpantinum get a still frame from the video.'}
+              </p>
             </div>
 
             <button type="button" className={styles.buttonPrimary} disabled={!canSubmit} onClick={submit}>

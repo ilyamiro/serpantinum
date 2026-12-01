@@ -255,7 +255,7 @@ expect_eq "popular sort responds" "$(jq '.presets | length' "$BODY")" 4
 headers=$(curl -s -D - -o /dev/null "$BASE/v1/presets?sort=new")
 expect_eq "list is cacheable for 60 s" "$(echo "$headers" | grep -ci '^cache-control: public, max-age=60')" 1
 summary_keys=$(req GET '/v1/presets?sort=new' '' >/dev/null; jq -r '.presets[0] | keys | join(",")' "$BODY")
-expect_eq "summary shape" "$summary_keys" "accent,author,created,description,downloads,id,likes,name,previewUrl,tags"
+expect_eq "summary shape" "$summary_keys" "accent,author,created,description,downloads,id,likes,name,previewUrl,tags,video"
 
 echo "detail"
 expect_eq "detail anonymous" "$(req GET "/v1/presets/$ID1" '')" 200
@@ -340,6 +340,56 @@ expect_eq "list reflects deletions after cache version bump" "$(jq '.presets | m
 echo "logout"
 expect_eq "logout" "$(req POST /v1/auth/logout "$TOKEN_DAVE")" 204
 expect_eq "session invalid after logout" "$(req GET /v1/me "$TOKEN_DAVE")" 401
+
+echo "live wallpapers"
+TOKEN_VERA=$(login_as vera)
+fake_video() {
+  { printf '\x00\x00\x00\x18ftypisom\x00\x00\x02\x00'; head -c "$2" /dev/urandom; } > "$1"
+}
+fake_video "$WORK/small.mp4" 1048576
+fake_video "$WORK/big.mp4" $((25 * 1024 * 1024))
+fake_video "$WORK/huge.mp4" $((50 * 1024 * 1024))
+"$IMG_CMD" -size 1600x900 xc:none -fill white -draw 'rectangle 0,0 1600,40' "PNG32:$WORK/overlay.png"
+head -c 4096 /dev/urandom > "$WORK/notvideo.mp4"
+small_sha=$(sha256sum "$WORK/small.mp4" | cut -d' ' -f1)
+big_sha=$(sha256sum "$WORK/big.mp4" | cut -d' ' -f1)
+status=$(upload "$TOKEN_VERA" "Too big" 30 30 -F "video=@$WORK/huge.mp4;type=video/mp4" \
+  --form-string "videoSha256=$(sha256sum "$WORK/huge.mp4" | cut -d' ' -f1)")
+expect_eq "video over 50 MB rejected" "$status/$(jq -r .error "$BODY")" "413/too_large"
+status=$(upload "$TOKEN_VERA" "Not a video" 31 31 -F "video=@$WORK/notvideo.mp4;type=video/mp4" \
+  --form-string "videoSha256=$(sha256sum "$WORK/notvideo.mp4" | cut -d' ' -f1)")
+expect_eq "non-video rejected" "$status/$(jq -r .error "$BODY")" "422/invalid_video"
+status=$(upload "$TOKEN_VERA" "Bad hash" 32 32 -F "video=@$WORK/small.mp4;type=video/mp4" --form-string "videoSha256=$big_sha")
+expect_eq "video hash mismatch rejected" "$status/$(jq -r .error "$BODY")" "422/invalid_video"
+status=$(upload "$TOKEN_VERA" "Live" 33 33 -F "video=@$WORK/small.mp4;type=video/mp4" --form-string "videoSha256=$small_sha" \
+  -F "overlay=@$WORK/overlay.png;type=image/png")
+expect_eq "live upload" "$status" 201
+LIVE=$(jq -r .id "$BODY")
+expect_eq "wallpaper stays a jpg" "$(jq -r .wallpaperUrl "$BODY")" "$BASE/dev-files/releases/p-$LIVE/wallpaper.jpg"
+expect_eq "video url" "$(jq -r .videoUrl "$BODY")" "$BASE/dev-files/releases/p-$LIVE/video.mp4"
+expect_eq "overlay url" "$(jq -r .overlayUrl "$BODY")" "$BASE/dev-files/releases/p-$LIVE/overlay.png"
+expect_eq "video flag" "$(jq -r .video "$BODY")" true
+curl -s -o "$WORK/got.mp4" -w '%{content_type}' "$BASE/dev-files/releases/p-$LIVE/video.mp4" >"$WORK/ct"
+expect_eq "video content type" "$(cat "$WORK/ct")" video/mp4
+expect_eq "video bytes match" "$(sha256sum "$WORK/got.mp4" | cut -d' ' -f1)" "$small_sha"
+curl -s -o "$WORK/stored.json" "$BASE/dev-files/presets/$LIVE/preset.json"
+expect_eq "stored video metadata" "$(jq -c '[.video.file, .video.sha256, .wallpaper.file]' "$WORK/stored.json")" "[\"video.mp4\",\"$small_sha\",\"wallpaper.jpg\"]"
+status=$(upload "$TOKEN_VERA" "Live again" 34 33 -F "video=@$WORK/small.mp4;type=video/mp4" --form-string "videoSha256=$small_sha")
+expect_eq "same video and widgets is a duplicate" "$status/$(jq -r .error "$BODY")" "409/duplicate"
+status=$(upload "$TOKEN_VERA" "Big live" 35 35 -F "video=@$WORK/big.mp4;type=video/mp4" --form-string "videoSha256=$big_sha")
+expect_eq "25 MB video upload" "$status" 201
+BIG=$(jq -r .id "$BODY")
+curl -s -o "$WORK/gotbig.mp4" "$BASE/dev-files/releases/p-$BIG/video.mp4"
+expect_eq "chunked video bytes match" "$(sha256sum "$WORK/gotbig.mp4" | cut -d' ' -f1)" "$big_sha"
+expect_eq "image preset has no video" "$(req GET "/v1/presets/$ID3" '' >/dev/null; jq -c '[.video, .videoUrl, .overlayUrl]' "$BODY")" "[false,null,null]"
+expect_eq "delete live preset" "$(req DELETE "/v1/presets/$BIG" "$TOKEN_VERA")" 204
+expect_eq "chunked video gone" "$(curl -s -o /dev/null -w '%{http_code}' "$BASE/dev-files/releases/p-$BIG/video.mp4")" 404
+req GET /v1/me "$TOKEN_VERA" >/dev/null
+expect_eq "me counts video bytes today" "$(jq -c '[.quota.videoToday, .quota.maxVideoPerDay]' "$BODY")" "[$((1048592 + 25 * 1024 * 1024 + 16)),$((50 * 1024 * 1024))]"
+status=$(upload "$TOKEN_VERA" "Over daily video" 36 36 -F "video=@$WORK/big.mp4;type=video/mp4" --form-string "videoSha256=$big_sha")
+expect_eq "daily video quota" "$status/$(jq -r .error "$BODY")" "429/quota_video"
+status=$(upload "$TOKEN_VERA" "Image still fine" 37 37)
+expect_eq "image uploads unaffected by video quota" "$status" 201
 
 echo
 echo "passed: $PASS  failed: $FAIL"

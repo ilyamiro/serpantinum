@@ -60,7 +60,7 @@ Base `/v1`, JSON, CORS for `ALLOWED_ORIGINS`. Auth: `Authorization: Bearer <sess
 | `POST /presets/:id/download` | - | 204, deduped per salted IP (/64 for IPv6) per preset per UTC day |
 | `PUT` / `DELETE /presets/:id/like` | yes | `{ likes }` |
 | `POST /presets/:id/report` `{reason}` | yes | 204, hidden at 3 distinct reports, 20 reports per user per day |
-| `POST /presets` (multipart) | yes | `preset, name, description, tags, preview, wallpaper, wallpaperSha256`. Returns 201 with Detail |
+| `POST /presets` (multipart) | yes | `preset, name, description, tags, preview, wallpaper, wallpaperSha256`, and for live wallpapers `video, videoSha256, overlay`. Returns 201 with Detail |
 | `DELETE /presets/:id` | owner/admin | Removes release, tag, git files and rows |
 | `GET /me` | yes | `{ login, avatar, isAdmin, banned, quota }` |
 | `GET /auth/login?return=` | - | Redirect to GitHub (no scopes), HMAC-signed state, no cookies |
@@ -69,7 +69,7 @@ Base `/v1`, JSON, CORS for `ALLOWED_ORIGINS`. Auth: `Authorization: Bearer <sess
 | `GET /auth/dev-login?login=&return=` | - | dev only |
 | `POST /admin/presets/:id/hide\|unhide`, `POST /admin/users/:login/ban\|unban` | admin | |
 
-Uploads are limited to: JPEG preview <= 600 KB and <= 1920x1200, JPEG wallpaper <= 10 MB and <= 3840x3840, `preset` <= 256 KB, 10 live presets and 3 uploads per rolling 24 h per author, GitHub accounts at least 30 days old. The stored `preset.json` is always the re-sanitized version.
+Uploads are limited to: JPEG preview <= 600 KB and <= 1920x1200, JPEG wallpaper <= 10 MB and <= 3840x3840, `preset` <= 256 KB, video <= 50 MB (MP4, MOV, WebM or MKV, checked by header) and at most 50 MB of video per author per rolling 24 h (`quota_video`, tracked in `uploads.video_bytes`, also reported by `/me` as `videoToday`/`maxVideoPerDay`), transparent PNG overlay <= 1.5 MB and no larger than the preview, 10 live presets and 3 uploads per rolling 24 h per author, GitHub accounts at least 30 days old. The stored `preset.json` is always the re-sanitized version.
 
 Cron `0 * * * *`: recompute `trending` (sum of daily downloads weighted by 0.95^age over 30 days, only changed rows are written), purge `download_seen` older than today, purge expired sessions, fill `colors` for presets uploaded before migration 0002, and trim old `downloads_daily` and `uploads` rows.
 
@@ -93,7 +93,9 @@ Nothing below has been run. Do it in this order.
 9. **Domain**: the worker is served at `serpantinum-presets.ilyamiro-work.workers.dev`. A custom domain needs the zone on Cloudflare; if `serpantinum.dev` moves there, add it under Settings, Domains & Routes and update `apiBase` in `CommunityPresets.qml`, `presetsApi` in `website/docusaurus.config.ts` and the OAuth callback URL.
 10. **Smoke test**: `curl https://serpantinum-presets.ilyamiro-work.workers.dev/v1/presets` returns `{"presets":[],"next":null}`; `https://serpantinum-presets.ilyamiro-work.workers.dev/v1/auth/dev-login?login=x` returns 404; sign in through the site, upload a preset, check the release `p-<id>` and `presets/<id>/` in the data repo.
 
-GitHub release asset digests (`sha256:...`) are compared with `wallpaperSha256` when GitHub returns them; the upload is rolled back on mismatch.
+GitHub release asset digests (`sha256:...`) are compared with `wallpaperSha256` and `videoSha256` when GitHub returns them; the upload is rolled back on mismatch.
+
+Live wallpapers: `wallpaper.jpg` is always a JPEG (a frame of the video for live presets), so shells without video support still install them as a still. The video is an extra release asset `video.<ext>` and `overlay.png` holds the bar, dock and widget layers the site draws over the playing video. Detail adds `videoUrl`, `videoSha256` and `overlayUrl` (null for image presets), Summary adds `video`. The stored `preset.json` gets `video: { file, url, sha256 }`. In dev mode values over 20 MB are split across KV keys because local KV caps a value at 25 MiB.
 
 ## Free tier estimates
 

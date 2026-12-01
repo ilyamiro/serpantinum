@@ -5,7 +5,7 @@ import { ApiError } from "./errors";
 import type { Ctx } from "./http";
 import { corsHeaders, errorResponse, json } from "./http";
 import { deletePreset, getPreset, like, listPresets, listTags, recordDownload, report, setBanned, setHidden, unlike } from "./presets";
-import { contentTypeFor } from "./storage";
+import { contentTypeFor, readDevFile } from "./storage";
 import { uploadPreset } from "./upload";
 
 type Handler = (ctx: Ctx) => Promise<Response>;
@@ -35,7 +35,7 @@ const routes: [string, RegExp, Handler][] = [
 
 async function devFile(env: Env, path: string): Promise<Response> {
   if (env.ENVIRONMENT !== "dev" || !env.DEV_FILES) throw new ApiError(404, "not_found", "Not found.");
-  const data = await env.DEV_FILES.get(path, "arrayBuffer");
+  const data = await readDevFile(env.DEV_FILES, path);
   if (!data) throw new ApiError(404, "not_found", "Not found.");
   return new Response(data, { headers: { "Content-Type": contentTypeFor(path), "Cache-Control": "public, max-age=60" } });
 }

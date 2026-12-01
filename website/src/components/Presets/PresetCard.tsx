@@ -15,6 +15,14 @@ export default function PresetCard({preset, onAuthor}: Props): ReactNode {
     <article className={styles.card}>
       <Link to={`/presets/view?id=${preset.id}`} className={styles.cardMedia} style={{backgroundImage: placeholder}}>
         <img src={preset.previewUrl} alt={preset.name} loading="lazy" className={styles.cardImage} />
+        {preset.video && (
+          <span className={styles.liveBadge}>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M8 5.5v13l10.5-6.5z" />
+            </svg>
+            Live
+          </span>
+        )}
       </Link>
       <div className={styles.cardBody}>
         <Link to={`/presets/view?id=${preset.id}`} className={styles.cardTitle}>

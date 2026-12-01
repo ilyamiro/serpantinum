@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { ApiError } from "../src/errors";
-import { checkImage, checkWidgetImage, parsePresetText, validateFields } from "../src/upload";
+import { checkImage, checkOverlay, checkVideo, checkWidgetImage, MAX_VIDEO_BYTES, parsePresetText, validateFields } from "../src/upload";
+import { videoFormat } from "../src/video";
 import { makeJpeg, makePalette } from "./fixtures";
 
 const form = (entries: Record<string, string>) => ({ get: (k: string) => entries[k] ?? null });
@@ -125,5 +126,42 @@ describe("checkImage", () => {
     expect(code(() => checkImage(makeJpeg(1921, 100), limits, "Preview"))).toBe("invalid_image");
     expect(code(() => checkImage(makeJpeg(100, 1201), limits, "Preview"))).toBe("invalid_image");
     expect(code(() => checkImage(new Uint8Array(limits.maxBytes + 1), limits, "Preview"))).toBe("too_large");
+  });
+});
+
+describe("videos", () => {
+  const ascii = (text: string) => Array.from(text, (c) => c.charCodeAt(0));
+  const mp4 = new Uint8Array([0, 0, 0, 24, ...ascii("ftypisom"), 0, 0, 2, 0]);
+  const mov = new Uint8Array([0, 0, 0, 20, ...ascii("ftypqt  "), 0, 0, 2, 0]);
+  const webm = new Uint8Array([0x1a, 0x45, 0xdf, 0xa3, 0x9f, 0x42, 0x82, 0x84, ...ascii("webm")]);
+  const mkv = new Uint8Array([0x1a, 0x45, 0xdf, 0xa3, 0xa3, 0x42, 0x82, 0x88, ...ascii("matroska")]);
+
+  it("detects formats from the header", () => {
+    expect(videoFormat(mp4)).toBe("mp4");
+    expect(videoFormat(mov)).toBe("mov");
+    expect(videoFormat(webm)).toBe("webm");
+    expect(videoFormat(mkv)).toBe("mkv");
+    expect(videoFormat(makeJpeg(10, 10))).toBeNull();
+    expect(videoFormat(new Uint8Array([0x1a, 0x45, 0xdf, 0xa3]))).toBeNull();
+  });
+
+  it("accepts videos up to the limit and rejects larger or unknown ones", async () => {
+    expect(await checkVideo(new Blob([mp4]))).toBe("mp4");
+    const big = new Blob([mp4, new Uint8Array(MAX_VIDEO_BYTES)]);
+    await expect(checkVideo(big)).rejects.toMatchObject({ code: "too_large" });
+    await expect(checkVideo(new Blob([makeJpeg(10, 10)]))).rejects.toMatchObject({ code: "invalid_video" });
+  });
+
+  it("checks the overlay is a PNG within the preview size", () => {
+    const png = (w: number, h: number) => {
+      const bytes = new Uint8Array(33);
+      bytes.set([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 13, 0x49, 0x48, 0x44, 0x52]);
+      new DataView(bytes.buffer).setUint32(16, w);
+      new DataView(bytes.buffer).setUint32(20, h);
+      return bytes;
+    };
+    expect(code(() => checkOverlay(png(1600, 900), 1600, 900))).toBe("ok");
+    expect(code(() => checkOverlay(png(1601, 900), 1600, 900))).toBe("invalid_image");
+    expect(code(() => checkOverlay(makeJpeg(10, 10), 1600, 900))).toBe("invalid_image");
   });
 });
