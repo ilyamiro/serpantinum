@@ -205,7 +205,7 @@ function View(): ReactNode {
     <div className={`${styles.page} ${styles.pageWide}`}>
       <div className={preset ? styles.viewColumn : undefined}>
         <div className={styles.header}>
-          <Link to="/presets" className={styles.button}>
+          <Link to={`/presets${sessionStorage.getItem('presets:search') ?? ''}`} className={styles.button}>
             <svg viewBox="0 0 24 24" className={styles.backIcon} aria-hidden="true">
               <path d="M19 12H5m0 0l6-6m-6 6l6 6" />
             </svg>

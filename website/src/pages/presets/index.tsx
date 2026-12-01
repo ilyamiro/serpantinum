@@ -52,9 +52,12 @@ interface ListResponse {
 function Browse(): ReactNode {
   const base = usePresetsApi();
   const session = useSession();
-  const [sort, setSort] = useState<Sort>('trending');
-  const [query, setQuery] = useState('');
-  const [debounced, setDebounced] = useState('');
+  const [sort, setSort] = useState<Sort>(() => {
+    const value = new URLSearchParams(window.location.search).get('sort');
+    return SORTS.find((entry) => entry.id === value)?.id ?? 'trending';
+  });
+  const [query, setQuery] = useState(() => new URLSearchParams(window.location.search).get('q') ?? '');
+  const [debounced, setDebounced] = useState(query.trim());
   const [tag, setTag] = useState(() => new URLSearchParams(window.location.search).get('tag') ?? '');
   const topTags = useTopTags(base);
   const [tagsOpen, setTagsOpen] = useState(false);
@@ -72,7 +75,10 @@ function Browse(): ReactNode {
   const requestRef = useRef(0);
 
   useEffect(() => {
-    const timer = setTimeout(() => setDebounced(query.trim()), 300);
+    const timer = setTimeout(() => {
+      setDebounced(query.trim());
+      syncParam('q', query.trim());
+    }, 300);
     return () => clearTimeout(timer);
   }, [query]);
 
@@ -89,6 +95,10 @@ function Browse(): ReactNode {
     },
     [sort, debounced, tag, color, author, liked],
   );
+
+  useEffect(() => {
+    sessionStorage.setItem('presets:search', window.location.search);
+  }, [sort, debounced, tag, color, author, liked]);
 
   useEffect(() => {
     if (liked && session.ready && !session.signedIn) {
@@ -205,7 +215,10 @@ function Browse(): ReactNode {
                 role="tab"
                 aria-selected={sort === entry.id}
                 className={`${styles.tab} ${sort === entry.id ? styles.tabActive : ''}`}
-                onClick={() => setSort(entry.id)}>
+                onClick={() => {
+                  setSort(entry.id);
+                  syncParam('sort', entry.id === 'trending' ? '' : entry.id);
+                }}>
                 {entry.label}
               </button>
             ))}
