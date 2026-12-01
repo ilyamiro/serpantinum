@@ -2666,12 +2666,12 @@
     "title": "Yeniliklər",
     "exit": "Çıx",
     "notes": {
-      "wallpaper_picker": "Divar kağızı seçicisinin yeni üslubları: şəbəkə və qalereya",
-      "user_widget": "Buzlu şüşə çərçivəli istifadəçi vidcetinin yeni material variantı",
-      "theme_presets": "Önizləmə kartları və tema redaktorunda yarat düyməsi ilə yenilənmiş tema presetləri",
-      "community_presets": "Tema bölməsində icma presetləri: bir kliklə tətbiq edin, bəyənilənlərə görə süzün və populyar teqlərə baxın",
-      "preset_display": "Preset səhifələri onun hansı ekran üçün hazırlandığını göstərir",
-      "christmas_bars": "Milad bəzəkləri açıq olduqda panel üslubları Milad variantlarına keçir"
+      "clipboard": "Mübadilə buferinin tarixçəsini artıq cliphist olmadan Serpantinum özü saxlayır: kopyalanan fayllar yenidən fayl kimi yapışdırılır, parol menecerlərinin gizli məlumatları isə heç vaxt saxlanılmır",
+      "preset_comments": "İcma presetlərinə şərhlər və preset kartlarında şərh sayı",
+      "video_presets": "İcma presetlərində video divar kağızları",
+      "lockscreen_presets": "Presetlər kilid ekranının düzülüşünü saxlayır və paylaşır, preset səhifələrində onun önizləməsi göstərilir",
+      "preset_video_frame": "Şəxsi preset kartları canlı divar kağızından bir kadr göstərir",
+      "user_widget": "Bəzəkli başlıq və yenidən başlatma düyməsi ilə yenilənmiş material istifadəçi vidceti"
     }
   }
 }

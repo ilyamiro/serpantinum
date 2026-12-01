@@ -2667,12 +2667,12 @@
     "title": "Was ist neu",
     "exit": "Beenden",
     "notes": {
-      "wallpaper_picker": "Neue Stile für die Hintergrundauswahl: Raster und Galerie",
-      "user_widget": "Neue Material-Variante des Benutzer-Widgets mit Milchglasrahmen",
-      "theme_presets": "Überarbeitete Theme-Presets mit Vorschaukarten und einer Erstellen-Schaltfläche im Theme-Editor",
-      "community_presets": "Community-Presets im Theme-Tab: mit einem Klick anwenden, nach Favoriten filtern und beliebte Tags durchsuchen",
-      "preset_display": "Preset-Seiten zeigen, für welchen Bildschirm ein Preset erstellt wurde",
-      "christmas_bars": "Leistenstile wechseln zu Weihnachtsvarianten, solange die Weihnachtsdekoration aktiv ist"
+      "clipboard": "Der Zwischenablageverlauf wird jetzt von Serpantinum selbst geführt, ohne cliphist: kopierte Dateien werden wieder als Dateien eingefügt, und Geheimnisse aus Passwortmanagern werden nie gespeichert",
+      "preset_comments": "Kommentare zu Community-Presets, mit der Anzahl der Kommentare auf den Preset-Karten",
+      "video_presets": "Videohintergründe in Community-Presets",
+      "lockscreen_presets": "Presets speichern und teilen das Layout des Sperrbildschirms, mit Vorschau auf den Preset-Seiten",
+      "preset_video_frame": "Karten eigener Presets zeigen ein Bild ihres Live-Hintergrunds",
+      "user_widget": "Überarbeitetes Material-Benutzer-Widget mit verziertem Kopfbereich und Neustart-Taste"
     }
   }
 }

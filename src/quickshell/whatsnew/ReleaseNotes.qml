@@ -5,12 +5,12 @@ Item {
     id: root
 
     readonly property var notes: [
-        I18n.t("whatsnew.notes.wallpaper_picker", "New wallpaper picker styles: grid and gallery"),
-        I18n.t("whatsnew.notes.user_widget", "New material variant of the user widget with a frosted glass frame"),
-        I18n.t("whatsnew.notes.theme_presets", "Redesigned theme presets with preview cards and a create button in the theme editor"),
-        I18n.t("whatsnew.notes.community_presets", "Community presets in the theme tab: apply with one click, filter by liked presets and browse popular tags"),
-        I18n.t("whatsnew.notes.preset_display", "Preset pages show which display a preset was made for"),
-        I18n.t("whatsnew.notes.christmas_bars", "Bar styles switch to Christmas variants while Christmas decorations are on")
+        I18n.t("whatsnew.notes.clipboard", "Clipboard history is now kept by Serpantinum itself, without cliphist: copied files paste back as files, and password manager secrets are never saved"),
+        I18n.t("whatsnew.notes.preset_comments", "Comments on community presets, with comment counts on preset cards"),
+        I18n.t("whatsnew.notes.video_presets", "Video wallpapers in community presets"),
+        I18n.t("whatsnew.notes.lockscreen_presets", "Presets save and share the lockscreen layout, with lockscreen previews on preset pages"),
+        I18n.t("whatsnew.notes.preset_video_frame", "Personal preset cards show a frame of their live wallpaper"),
+        I18n.t("whatsnew.notes.user_widget", "Restyled material user widget with a decorated header and a reboot button")
     ]
 
     implicitHeight: notesColumn.implicitHeight

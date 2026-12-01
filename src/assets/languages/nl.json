@@ -2666,12 +2666,12 @@
     "title": "Wat is er nieuw",
     "exit": "Afsluiten",
     "notes": {
-      "wallpaper_picker": "Nieuwe stijlen voor de achtergrondkiezer: raster en galerij",
-      "user_widget": "Nieuwe material-variant van de gebruikerswidget met een matglazen rand",
-      "theme_presets": "Vernieuwde themapresets met voorbeeldkaarten en een maakknop in de thema-editor",
-      "community_presets": "Communitypresets in het thematabblad: met één klik toepassen, filteren op favorieten en populaire tags bekijken",
-      "preset_display": "Presetpagina's tonen voor welk scherm een preset is gemaakt",
-      "christmas_bars": "Balkstijlen wisselen naar kerstvarianten zolang de kerstversiering aan staat"
+      "clipboard": "De klembordgeschiedenis wordt nu door Serpantinum zelf bijgehouden, zonder cliphist: gekopieerde bestanden worden weer als bestanden geplakt en geheimen uit wachtwoordbeheerders worden nooit opgeslagen",
+      "preset_comments": "Reacties op community-presets, met het aantal reacties op de presetkaarten",
+      "video_presets": "Videoachtergronden in community-presets",
+      "lockscreen_presets": "Presets bewaren en delen de indeling van het vergrendelscherm, met een voorbeeld op de presetpagina's",
+      "preset_video_frame": "Kaarten van eigen presets tonen een beeld van hun live-achtergrond",
+      "user_widget": "Vernieuwde material-gebruikerswidget met versierde kop en herstartknop"
     }
   }
 }

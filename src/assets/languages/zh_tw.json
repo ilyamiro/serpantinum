@@ -2666,12 +2666,12 @@
     "title": "新功能",
     "exit": "退出",
     "notes": {
-      "wallpaper_picker": "新的桌布選擇器樣式：網格和藝廊",
-      "user_widget": "使用者小工具新增帶毛玻璃邊框的 Material 變體",
-      "theme_presets": "重新設計的主題預設，附預覽卡片，主題編輯器新增建立按鈕",
-      "community_presets": "主題分頁中的社群預設：一鍵套用、依喜歡篩選並瀏覽熱門標籤",
-      "preset_display": "預設頁面會顯示該預設是為哪個顯示器製作的",
-      "christmas_bars": "開啟聖誕裝飾時，列樣式會切換為聖誕版本"
+      "clipboard": "剪貼簿歷史現在由 Serpantinum 自己保存，不再需要 cliphist：複製的檔案會以檔案形式貼上，密碼管理器中的機密永遠不會被保存",
+      "preset_comments": "社群預設支援留言，預設卡片顯示留言數",
+      "video_presets": "社群預設支援影片桌布",
+      "lockscreen_presets": "預設可儲存並分享鎖定畫面配置，預設頁面會顯示鎖定畫面預覽",
+      "preset_video_frame": "個人預設卡片顯示其動態桌布的一個畫格",
+      "user_widget": "重新設計的 material 使用者小工具，帶有裝飾頁首與重新啟動按鈕"
     }
   }
 }

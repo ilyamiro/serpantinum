@@ -2691,12 +2691,12 @@
     "title": "What's new",
     "exit": "Exit",
     "notes": {
-      "wallpaper_picker": "New wallpaper picker styles: grid and gallery",
-      "user_widget": "New material variant of the user widget with a frosted glass frame",
-      "theme_presets": "Redesigned theme presets with preview cards and a create button in the theme editor",
-      "community_presets": "Community presets in the theme tab: apply with one click, filter by liked presets and browse popular tags",
-      "preset_display": "Preset pages show which display a preset was made for",
-      "christmas_bars": "Bar styles switch to Christmas variants while Christmas decorations are on"
+      "clipboard": "Clipboard history is now kept by Serpantinum itself, without cliphist: copied files paste back as files, and password manager secrets are never saved",
+      "preset_comments": "Comments on community presets, with comment counts on preset cards",
+      "video_presets": "Video wallpapers in community presets",
+      "lockscreen_presets": "Presets save and share the lockscreen layout, with lockscreen previews on preset pages",
+      "preset_video_frame": "Personal preset cards show a frame of their live wallpaper",
+      "user_widget": "Restyled material user widget with a decorated header and a reboot button"
     }
   }
 }

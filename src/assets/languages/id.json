@@ -2666,12 +2666,12 @@
     "title": "Yang baru",
     "exit": "Keluar",
     "notes": {
-      "wallpaper_picker": "Gaya pemilih wallpaper baru: kisi dan galeri",
-      "user_widget": "Varian material baru untuk widget pengguna dengan bingkai kaca buram",
-      "theme_presets": "Preset tema yang didesain ulang dengan kartu pratinjau dan tombol buat di editor tema",
-      "community_presets": "Preset komunitas di tab tema: terapkan dengan sekali klik, filter yang disukai, dan jelajahi tag populer",
-      "preset_display": "Halaman preset menampilkan untuk layar mana preset dibuat",
-      "christmas_bars": "Gaya bilah beralih ke varian Natal selama dekorasi Natal aktif"
+      "clipboard": "Riwayat papan klip kini disimpan oleh Serpantinum sendiri, tanpa cliphist: berkas yang disalin ditempel kembali sebagai berkas, dan rahasia dari pengelola kata sandi tidak pernah disimpan",
+      "preset_comments": "Komentar pada preset komunitas, dengan jumlah komentar di kartu preset",
+      "video_presets": "Wallpaper video di preset komunitas",
+      "lockscreen_presets": "Preset menyimpan dan membagikan tata letak layar kunci, dengan pratinjau di halaman preset",
+      "preset_video_frame": "Kartu preset pribadi menampilkan satu bingkai dari wallpaper langsungnya",
+      "user_widget": "Widget pengguna material yang didesain ulang dengan kepala berhias dan tombol mulai ulang"
     }
   }
 }

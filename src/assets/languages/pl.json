@@ -2666,12 +2666,12 @@
     "title": "Co nowego",
     "exit": "Wyjdź",
     "notes": {
-      "wallpaper_picker": "Nowe style wyboru tapet: siatka i galeria",
-      "user_widget": "Nowy wariant material widżetu użytkownika z ramką z matowego szkła",
-      "theme_presets": "Odświeżone presety motywów z kartami podglądu i przyciskiem tworzenia w edytorze motywów",
-      "community_presets": "Presety społeczności w karcie motywu: zastosuj jednym kliknięciem, filtruj polubione i przeglądaj popularne tagi",
-      "preset_display": "Strony presetów pokazują, dla jakiego ekranu powstał preset",
-      "christmas_bars": "Style paska przełączają się na świąteczne warianty, gdy włączone są świąteczne dekoracje"
+      "clipboard": "Historię schowka prowadzi teraz sam Serpantinum, bez cliphist: skopiowane pliki wklejają się jako pliki, a sekrety z menedżerów haseł nigdy nie są zapisywane",
+      "preset_comments": "Komentarze do presetów społeczności z liczbą komentarzy na kartach presetów",
+      "video_presets": "Tapety wideo w presetach społeczności",
+      "lockscreen_presets": "Presety zapisują i udostępniają układ ekranu blokady, z podglądem na stronach presetów",
+      "preset_video_frame": "Karty własnych presetów pokazują klatkę animowanej tapety",
+      "user_widget": "Odświeżony widżet użytkownika w stylu material z ozdobnym nagłówkiem i przyciskiem ponownego uruchomienia"
     }
   }
 }

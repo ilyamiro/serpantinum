@@ -2666,12 +2666,12 @@
     "title": "新功能",
     "exit": "退出",
     "notes": {
-      "wallpaper_picker": "新的壁纸选择器样式：网格和画廊",
-      "user_widget": "用户小组件新增带磨砂玻璃边框的 Material 变体",
-      "theme_presets": "重新设计的主题预设，带预览卡片，主题编辑器新增创建按钮",
-      "community_presets": "主题标签页中的社区预设：一键应用、按喜欢筛选并浏览热门标签",
-      "preset_display": "预设页面会显示该预设是为哪块显示器制作的",
-      "christmas_bars": "开启圣诞装饰时，栏样式会切换为圣诞版本"
+      "clipboard": "剪贴板历史现在由 Serpantinum 自己保存，不再需要 cliphist：复制的文件会作为文件粘贴回去，密码管理器中的机密永远不会被保存",
+      "preset_comments": "社区预设支持评论，预设卡片显示评论数",
+      "video_presets": "社区预设支持视频壁纸",
+      "lockscreen_presets": "预设可保存并分享锁屏布局，预设页面会显示锁屏预览",
+      "preset_video_frame": "个人预设卡片显示其动态壁纸的一帧",
+      "user_widget": "重新设计的 material 用户小部件，带装饰页眉和重启按钮"
     }
   }
 }

@@ -2666,12 +2666,12 @@
     "title": "Nouveautés",
     "exit": "Quitter",
     "notes": {
-      "wallpaper_picker": "Nouveaux styles du sélecteur de fonds d'écran : grille et galerie",
-      "user_widget": "Nouvelle variante material du widget utilisateur avec un cadre en verre dépoli",
-      "theme_presets": "Préréglages de thème repensés avec des cartes d'aperçu et un bouton de création dans l'éditeur de thème",
-      "community_presets": "Préréglages de la communauté dans l'onglet thème : application en un clic, filtre des favoris et tags populaires",
-      "preset_display": "Les pages de préréglage indiquent pour quel écran il a été créé",
-      "christmas_bars": "Les styles de barre passent aux variantes de Noël tant que les décorations de Noël sont activées"
+      "clipboard": "L'historique du presse-papiers est désormais géré par Serpantinum lui-même, sans cliphist : les fichiers copiés se collent comme des fichiers et les secrets des gestionnaires de mots de passe ne sont jamais enregistrés",
+      "preset_comments": "Commentaires sur les préréglages de la communauté, avec le nombre de commentaires sur les cartes",
+      "video_presets": "Fonds d'écran vidéo dans les préréglages de la communauté",
+      "lockscreen_presets": "Les préréglages enregistrent et partagent la disposition de l'écran de verrouillage, avec un aperçu sur leurs pages",
+      "preset_video_frame": "Les cartes des préréglages personnels montrent une image de leur fond d'écran animé",
+      "user_widget": "Widget utilisateur material repensé avec un en-tête décoré et un bouton de redémarrage"
     }
   }
 }

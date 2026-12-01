@@ -2666,12 +2666,12 @@
     "title": "Novità",
     "exit": "Esci",
     "notes": {
-      "wallpaper_picker": "Nuovi stili del selettore degli sfondi: griglia e galleria",
-      "user_widget": "Nuova variante material del widget utente con cornice in vetro smerigliato",
-      "theme_presets": "Preset dei temi ridisegnati con schede di anteprima e un pulsante crea nell'editor dei temi",
-      "community_presets": "Preset della community nella scheda tema: applica con un clic, filtra per preferiti e sfoglia i tag popolari",
-      "preset_display": "Le pagine dei preset mostrano per quale schermo è stato creato il preset",
-      "christmas_bars": "Gli stili della barra passano alle varianti natalizie mentre le decorazioni natalizie sono attive"
+      "clipboard": "La cronologia degli appunti è ora gestita da Serpantinum stesso, senza cliphist: i file copiati si incollano come file e i segreti dei gestori di password non vengono mai salvati",
+      "preset_comments": "Commenti sui preset della community, con il numero di commenti sulle schede",
+      "video_presets": "Sfondi video nei preset della community",
+      "lockscreen_presets": "I preset salvano e condividono il layout della schermata di blocco, con anteprima nelle pagine dei preset",
+      "preset_video_frame": "Le schede dei preset personali mostrano un fotogramma del loro sfondo animato",
+      "user_widget": "Widget utente material rinnovato con intestazione decorata e pulsante di riavvio"
     }
   }
 }

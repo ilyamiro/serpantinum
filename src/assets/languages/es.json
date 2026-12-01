@@ -2667,12 +2667,12 @@
     "title": "Novedades",
     "exit": "Salir",
     "notes": {
-      "wallpaper_picker": "Nuevos estilos del selector de fondos: cuadrícula y galería",
-      "user_widget": "Nueva variante material del widget de usuario con marco de vidrio esmerilado",
-      "theme_presets": "Preajustes de tema rediseñados con tarjetas de vista previa y un botón de crear en el editor de temas",
-      "community_presets": "Preajustes de la comunidad en la pestaña de tema: aplica con un clic, filtra por favoritos y explora etiquetas populares",
-      "preset_display": "Las páginas de preajustes muestran para qué pantalla se creó cada uno",
-      "christmas_bars": "Los estilos de la barra cambian a variantes navideñas mientras la decoración navideña está activada"
+      "clipboard": "Serpantinum guarda ahora el historial del portapapeles por sí mismo, sin cliphist: los archivos copiados se pegan como archivos y los secretos de los gestores de contraseñas nunca se guardan",
+      "preset_comments": "Comentarios en los presets de la comunidad, con el número de comentarios en las tarjetas",
+      "video_presets": "Fondos de video en los presets de la comunidad",
+      "lockscreen_presets": "Los presets guardan y comparten el diseño de la pantalla de bloqueo, con vista previa en las páginas de presets",
+      "preset_video_frame": "Las tarjetas de presets personales muestran un fotograma de su fondo animado",
+      "user_widget": "Widget de usuario material rediseñado con cabecera decorada y botón de reinicio"
     }
   }
 }

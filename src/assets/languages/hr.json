@@ -2666,12 +2666,12 @@
     "title": "Što je novo",
     "exit": "Izlaz",
     "notes": {
-      "wallpaper_picker": "Novi stilovi birača pozadina: mreža i galerija",
-      "user_widget": "Nova material varijanta korisničkog widgeta s okvirom od mutnog stakla",
-      "theme_presets": "Redizajnirani predlošci tema s karticama pregleda i gumbom za izradu u uređivaču tema",
-      "community_presets": "Predlošci zajednice u kartici teme: primjena jednim klikom, filtar po sviđanjima i popularne oznake",
-      "preset_display": "Stranice predložaka prikazuju za koji je zaslon predložak napravljen",
-      "christmas_bars": "Stilovi trake prelaze na božićne varijante dok su božićni ukrasi uključeni"
+      "clipboard": "Povijest međuspremnika sada vodi sam Serpantinum, bez cliphista: kopirane datoteke lijepe se kao datoteke, a tajne iz upravitelja lozinki nikad se ne spremaju",
+      "preset_comments": "Komentari na predloške zajednice, s brojem komentara na karticama",
+      "video_presets": "Video pozadine u predlošcima zajednice",
+      "lockscreen_presets": "Predlošci spremaju i dijele raspored zaključanog zaslona, s pregledom na stranicama predložaka",
+      "preset_video_frame": "Kartice osobnih predložaka prikazuju sličicu njihove animirane pozadine",
+      "user_widget": "Preuređeni material korisnički widget s ukrašenim zaglavljem i gumbom za ponovno pokretanje"
     }
   }
 }

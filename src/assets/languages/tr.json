@@ -2666,12 +2666,12 @@
     "title": "Yenilikler",
     "exit": "Çık",
     "notes": {
-      "wallpaper_picker": "Yeni duvar kağıdı seçici stilleri: ızgara ve galeri",
-      "user_widget": "Buzlu cam çerçeveli yeni material kullanıcı bileşeni",
-      "theme_presets": "Önizleme kartları ve tema düzenleyicide oluştur düğmesiyle yenilenen tema hazır ayarları",
-      "community_presets": "Tema sekmesinde topluluk hazır ayarları: tek tıkla uygulayın, beğenilenlere göre filtreleyin ve popüler etiketlere göz atın",
-      "preset_display": "Hazır ayar sayfaları, ayarın hangi ekran için yapıldığını gösterir",
-      "christmas_bars": "Noel süslemeleri açıkken çubuk stilleri Noel varyantlarına geçer"
+      "clipboard": "Pano geçmişi artık cliphist olmadan doğrudan Serpantinum tarafından tutuluyor: kopyalanan dosyalar yine dosya olarak yapıştırılır ve parola yöneticilerinin gizli bilgileri asla kaydedilmez",
+      "preset_comments": "Topluluk ön ayarlarına yorumlar ve ön ayar kartlarında yorum sayıları",
+      "video_presets": "Topluluk ön ayarlarında video duvar kâğıtları",
+      "lockscreen_presets": "Ön ayarlar kilit ekranı düzenini kaydedip paylaşır, ön ayar sayfalarında önizlemesi gösterilir",
+      "preset_video_frame": "Kişisel ön ayar kartları canlı duvar kâğıdından bir kare gösterir",
+      "user_widget": "Süslü başlık ve yeniden başlatma düğmesiyle yenilenen material kullanıcı aracı"
     }
   }
 }
