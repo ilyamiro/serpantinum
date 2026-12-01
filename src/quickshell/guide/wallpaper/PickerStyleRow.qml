@@ -98,10 +98,11 @@ SettingsRow {
 
                         Rectangle {
                             visible: tile.modelData !== "classic"
+                            z: 50
                             anchors.horizontalCenter: parent.horizontalCenter
-                            y: stage.h * 0.06
-                            width: stage.w * 0.42
-                            height: Math.max(2, stage.h * 0.07)
+                            y: stage.h * (tile.modelData === "grid" ? 0.113 : 0.294)
+                            width: stage.w * 0.32
+                            height: Math.max(2, stage.h * 0.044)
                             radius: height / 2
                             color: ThemeBackend.surface1
                         }
@@ -115,6 +116,7 @@ SettingsRow {
                                 { x: 0.86, w: 0.12, h: 0.42, sel: false }
                             ] : []
                             delegate: Loader {
+                                id: classicCard
                                 required property var modelData
                                 sourceComponent: miniCard
                                 x: stage.w * modelData.x
@@ -122,55 +124,66 @@ SettingsRow {
                                 height: stage.h * modelData.h
                                 y: stage.h * 0.55 - height / 2
                                 opacity: modelData.sel ? 1.0 : 0.55
-                                transform: Matrix4x4 { matrix: Qt.matrix4x4(1, -0.35, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1) }
+                                transform: Matrix4x4 { matrix: Qt.matrix4x4(1, -0.35, 0, 0.175 * classicCard.height, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1) }
                             }
                         }
 
                         Repeater {
-                            model: tile.modelData === "grid" ? 12 : 0
+                            model: tile.modelData === "grid" ? 16 : 0
                             delegate: Loader {
                                 required property int index
+                                readonly property bool sel: index === 5
                                 sourceComponent: miniCard
-                                readonly property real cw: (stage.w * 0.84) / 4
-                                readonly property real ch: (stage.h * 0.72) / 3
-                                x: stage.w * 0.08 + (index % 4) * cw + cw * 0.06
-                                y: stage.h * 0.22 + Math.floor(index / 4) * ch + ch * 0.08
-                                width: cw * 0.88
-                                height: ch * 0.84
-                                opacity: index === 5 ? 1.0 : 0.5
-                            }
-                        }
+                                readonly property real cw: stage.w * 0.1766
+                                readonly property real ch: stage.h * 0.1806
+                                x: stage.w * 0.147 + (index % 4) * cw + stage.w * 0.0026
+                                y: stage.h * 0.165 + Math.floor(index / 4) * ch + stage.h * 0.0046
+                                width: cw - stage.w * 0.0052
+                                height: ch - stage.h * 0.0093
+                                scale: sel ? 1.04 : 1.0
+                                z: sel ? 1 : 0
 
-                        Repeater {
-                            model: tile.modelData === "gallery" ? [-2, -1, 0, 1, 2] : []
-                            delegate: Loader {
-                                id: galleryCard
-                                required property var modelData
-                                sourceComponent: miniCard
-                                height: stage.h * 0.46 * (1 + 0.07 * Math.abs(modelData))
-                                width: stage.h * 0.46 * 0.74
-                                x: stage.w / 2 + modelData * (stage.h * 0.38) * (1 + 0.08 * Math.abs(modelData)) - width / 2
-                                y: stage.h * 0.46 - height / 2
-                                opacity: modelData === 0 ? 1.0 : 0.6
-                                transform: Rotation {
-                                    origin.x: galleryCard.width / 2
-                                    origin.y: galleryCard.height / 2
-                                    axis { x: 0; y: 1; z: 0 }
-                                    angle: modelData * 24
+                                Rectangle {
+                                    anchors.fill: parent
+                                    radius: Math.max(1, 3 * tile.u)
+                                    color: "#000000"
+                                    opacity: parent.sel ? 0.0 : 0.3
                                 }
                             }
                         }
 
                         Repeater {
-                            model: tile.modelData === "gallery" ? 1 : 0
-                            delegate: Rectangle {
-                                x: stage.w * 0.07
-                                y: stage.h * 0.8
-                                width: stage.w * 0.3
-                                height: Math.max(2, stage.h * 0.06)
-                                radius: height / 2
-                                color: ThemeBackend.text
-                                opacity: 0.7
+                            model: tile.modelData === "gallery" ? [-5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5] : []
+                            delegate: Loader {
+                                id: galleryCard
+                                required property var modelData
+                                readonly property real a: Math.abs(modelData)
+                                readonly property real offset: Math.sign(modelData) * (Math.min(a, 1) * 0.4663 + Math.max(a - 1, 0) * 0.1228)
+                                sourceComponent: miniCard
+                                height: stage.h * 0.36
+                                width: stage.h * (a === 0 ? 0.64 : 0.2664)
+                                x: stage.w / 2 + offset * stage.h - width / 2
+                                y: stage.h * 0.526 - height / 2
+                                z: a
+                                scale: 1 + 0.04 * Math.max(a - 1, 0)
+                                transform: Rotation {
+                                    origin.x: galleryCard.width / 2
+                                    origin.y: galleryCard.height / 2
+                                    axis { x: 0; y: 1; z: 0 }
+                                    angle: -Math.sign(galleryCard.modelData) * 15
+                                }
+
+                                Rectangle {
+                                    anchors.fill: parent
+                                    radius: Math.max(1, 3 * tile.u)
+                                    visible: galleryCard.a > 0
+                                    opacity: 0.45
+                                    gradient: Gradient {
+                                        orientation: Gradient.Horizontal
+                                        GradientStop { position: 0.0; color: galleryCard.modelData > 0 ? "#000000" : "transparent" }
+                                        GradientStop { position: 1.0; color: galleryCard.modelData > 0 ? "transparent" : "#000000" }
+                                    }
+                                }
                             }
                         }
                     }
