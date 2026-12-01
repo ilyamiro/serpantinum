@@ -197,7 +197,6 @@ BarPillFaceBase {
                 Behavior on animValue { NumberAnimation { duration: 600; easing.type: Easing.OutQuint } }
 
                 property real fillRatio: Math.max(0.0, Math.min(1.0, isNaN(animValue) ? 0.0 : animValue))
-                property real fillWidth: width * fillRatio
 
                 readonly property real maxWaveAmp: root.isCharging ? root.s(4.5) : root.s(2.5)
                 readonly property real waveAmp: (fillRatio < 0.99 && fillRatio > 0.01) ? maxWaveAmp * Math.sin(fillRatio * Math.PI) : 0
@@ -329,14 +328,14 @@ BarPillFaceBase {
                     }
                 }
 
-                Item {
+                WaveClip {
                     id: waveClipBox
-                    anchors.left: parent.left
-                    anchors.top: parent.top
-                    anchors.bottom: parent.bottom
-                    width: Math.min(parent.width, Math.max(0, batPill.fillWidth))
-                    clip: true
-                    visible: !root.isChristmasStyle && !root.isDesktop && batPill.fillRatio > 0
+                    anchors.fill: parent
+                    visible: !root.isChristmasStyle && !root.isDesktop
+                    radius: batPill.radius
+                    fillLevel: batPill.fillRatio
+                    waveAmp: pillWave.waveAmp
+                    phase: root.wavePhase
 
                     Row {
                         x: contentRow.x
@@ -476,7 +475,6 @@ BarPillFaceBase {
                 Behavior on animValue { NumberAnimation { duration: 600; easing.type: Easing.OutQuint } }
 
                 property real fillRatio: Math.max(0.0, Math.min(1.0, isNaN(animValue) ? 0.0 : animValue))
-                property real fillY: height * (1.0 - fillRatio)
 
                 readonly property real maxWaveAmp: root.isCharging ? root.s(4.5) : root.s(2.5)
                 readonly property real waveAmp: (fillRatio < 0.99 && fillRatio > 0.01) ? maxWaveAmp * Math.sin(fillRatio * Math.PI) : 0
@@ -551,18 +549,19 @@ BarPillFaceBase {
                     }
                 }
 
-                Item {
+                WaveClip {
                     id: sideWaveClipBox
-                    anchors.left: parent.left
-                    anchors.right: parent.right
-                    anchors.bottom: parent.bottom
-                    height: Math.min(parent.height, Math.max(0, parent.height - batBtn.fillY))
-                    clip: true
-                    visible: !root.isChristmasStyle && !root.isDesktop && root.effectiveShowIcon && batBtn.fillRatio > 0
+                    anchors.fill: parent
+                    visible: !root.isChristmasStyle && !root.isDesktop && root.effectiveShowIcon
+                    radius: batBtn.radius
+                    fillLevel: batBtn.fillRatio
+                    waveAmp: sideBatWave.waveAmp
+                    phase: root.wavePhase
+                    vertical: true
 
                     Text {
                         x: sideContentBox.x
-                        y: sideContentBox.y - batBtn.fillY
+                        y: sideContentBox.y
                         text: sideBatIconText.text
                         font.family: sideBatIconText.font.family
                         font.pixelSize: sideBatIconText.font.pixelSize

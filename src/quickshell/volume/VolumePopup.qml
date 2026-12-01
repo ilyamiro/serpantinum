@@ -377,26 +377,20 @@ HostedPanel {
                                 Behavior on color { ColorAnimation { duration: 250 } }
                             }
 
-                            Item {
+                            WaveClip {
                                 id: waveClipItem
-                                anchors.bottom: parent.bottom
-                                anchors.left: parent.left
-                                anchors.right: parent.right
-
-                                property real fillRatio: window.activeVol / 100.0
-                                property real waveAmp: fillRatio < 0.99 ? window.s(6) * Math.sin(fillRatio * Math.PI) : 0
-                                property real waveCenterOffset: 0.375 * waveAmp * (Math.sin(orbWave.wavePhase) - Math.cos(orbWave.wavePhase))
-                                property real baseClipHeight: parent.height * fillRatio
-
-                                height: Math.min(parent.height, Math.max(0, baseClipHeight - waveCenterOffset))
-                                clip: true
-                                visible: window.activeVol > 0
+                                anchors.fill: parent
+                                radius: orbWave.radius
+                                fillLevel: orbWave.fillLevel
+                                waveAmp: orbWave.waveAmp
+                                phase: orbWave.phase
+                                vertical: true
 
                                 Text {
                                     width: centralCore.width * 0.85
                                     height: centralCore.height * 0.4
                                     x: (centralCore.width - width) / 2
-                                    y: (centralCore.height - height) / 2 - (centralCore.height - waveClipItem.height)
+                                    y: (centralCore.height - height) / 2
                                     horizontalAlignment: Text.AlignHCenter
                                     verticalAlignment: Text.AlignVCenter
                                     fontSizeMode: Text.Fit

@@ -223,17 +223,13 @@ Item {
             iconColor: root.batColorFlat
         }
 
-        Item {
-            anchors.left: parent.left
-            anchors.top: parent.top
-            anchors.bottom: parent.bottom
-            visible: root.hasBattery && root.fillLevel > 0.001
-
-            property real phaseOffset: Math.sin(root.wavePhase) - Math.cos(root.wavePhase)
-            property real centerOffset: root.fillLevel > 0.01 && root.fillLevel < 0.99 ? 0.375 * root.waveAmp * phaseOffset : 0
-
-            width: Math.max(0, Math.min(parent.width, (parent.width * root.fillLevel) + centerOffset))
-            clip: true
+        WaveClip {
+            anchors.fill: parent
+            visible: root.hasBattery
+            radius: bgContainer.radius
+            fillLevel: root.fillLevel
+            waveAmp: waveCanvas.waveAmp
+            phase: root.wavePhase
 
             BatteryContent {
                 width: bgContainer.width

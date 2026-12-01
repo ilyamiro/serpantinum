@@ -633,17 +633,13 @@ HostedPanel {
                         visible: !root.isDesktop
                     }
 
-                    Item {
-                        anchors.left: parent.left
-                        anchors.top: parent.top
-                        anchors.bottom: parent.bottom
+                    WaveClip {
+                        anchors.fill: parent
                         visible: !root.isDesktop
-
-                        property real phaseOffset: Math.sin(waveCanvas.wavePhase) - Math.cos(waveCanvas.wavePhase)
-                        property real centerOffset: (!Festive.decorations || batteryGlass.active) && batteryBox.fillLevel > 0.01 && batteryBox.fillLevel < 0.99 ? 0.375 * batteryBox.waveAmp * phaseOffset : 0
-
-                        width: Math.max(0, Math.min(parent.width, (parent.width * batteryBox.fillLevel) + centerOffset))
-                        clip: true
+                        radius: batteryBox.radius
+                        fillLevel: batteryBox.fillLevel
+                        waveAmp: (!Festive.decorations || batteryGlass.active) ? waveCanvas.waveAmp : 0
+                        phase: waveCanvas.wavePhase
 
                         BatteryContent {
                             width: batteryBox.width

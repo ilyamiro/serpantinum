@@ -185,14 +185,16 @@ RowLayout {
                 }
             }
 
-            Item {
-                anchors.left: parent.left; anchors.right: parent.right; anchors.bottom: parent.bottom
-                height: actionCapsule.height * actionCapsule.fillLevel
-                clip: true
+            WaveClip {
+                anchors.fill: parent
+                radius: actionCapsule.radius
+                fillLevel: actionCapsule.fillLevel
+                waveAmp: actionWaveCanvas.waveAmp
+                phase: actionWaveCanvas.wavePhase
+                vertical: true
 
                 Text {
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    y: (actionCapsule.height / 2) - (height / 2) - (actionCapsule.height - parent.height)
+                    anchors.centerIn: parent
                     font.family: ThemeBackend.iconFont
                     font.pixelSize: panel.s(19)
                     color: capsuleGlass.active ? ThemeBackend.text : ThemeBackend.crust

@@ -373,24 +373,15 @@ Item {
             currentFill: root.fillLevel
         }
 
-        Item {
-            id: waveClipGroup
-            anchors.left: parent.left
-            anchors.right: root.vertical ? parent.right : undefined
-            anchors.top: root.vertical ? undefined : parent.top
-            anchors.bottom: parent.bottom
-            property real span: root.vertical ? parent.height : parent.width
-            property real maxAmp: Math.min(10, Math.min(span * root.fillLevel, span * (1.0 - root.fillLevel)))
-            property real waveAmp: maxAmp * Math.sin(root.fillLevel * Math.PI)
-            property real phaseOffset: Math.sin(waveCanvas.wavePhase) - Math.cos(waveCanvas.wavePhase)
-            property real centerOffset: root.fillLevel > 0.01 && root.fillLevel < 0.99 ? 0.375 * waveAmp * phaseOffset : 0
-
-            width: root.vertical ? parent.width : Math.max(0, Math.min(parent.width, (parent.width * root.fillLevel) + centerOffset))
-            height: root.vertical ? Math.max(0, Math.min(parent.height, (parent.height * root.fillLevel) + centerOffset)) : parent.height
-            clip: true
+        WaveClip {
+            anchors.fill: parent
+            radius: root.cornerRadius
+            fillLevel: root.fillLevel
+            waveAmp: waveCanvas.waveAmp
+            phase: waveCanvas.wavePhase
+            vertical: root.vertical
 
             ButtonContent {
-                y: root.vertical ? -(btnShape.height - waveClipGroup.height) : 0
                 width: btnShape.width
                 height: btnShape.height
                 contentTextColor: root.filledTextColor

@@ -391,22 +391,19 @@ Item {
                         }
                     }
 
-                    Item {
+                    WaveClip {
                         id: waveClipItem
-                        anchors.bottom: parent.bottom
-                        anchors.left: parent.left
-                        anchors.right: parent.right
-                        property real clipWaveAmp: window.s(10) * Math.sin(centralCore.disconnectFill * Math.PI)
-                        property real clipPhaseOffset: Math.sin(coreWave.wavePhase) - Math.cos(coreWave.wavePhase)
-                        property real clipCenterOffset: centralCore.disconnectFill > 0.01 && centralCore.disconnectFill < 0.99 ? 0.375 * clipWaveAmp * clipPhaseOffset : 0
-                        height: Math.max(0, Math.min(parent.height, (parent.height * centralCore.disconnectFill) + clipCenterOffset))
-                        clip: true
-                        visible: centralCore.disconnectFill > 0
+                        anchors.fill: parent
+                        radius: width / 2
+                        fillLevel: centralCore.disconnectFill
+                        waveAmp: coreWave.waveAmp
+                        phase: coreWave.wavePhase
+                        vertical: true
 
                         ColumnLayout {
                             spacing: window.s(3)
                             x: waveClipItem.width / 2 - width / 2
-                            y: (centralCore.height / 2) - (height / 2) - (centralCore.height - waveClipItem.height)
+                            y: (centralCore.height / 2) - (height / 2)
 
                             Text {
                                 Layout.alignment: Qt.AlignHCenter
