@@ -229,16 +229,15 @@ expect_eq "me quota after uploads" "$(jq -c '[.quota.live, .quota.today]' "$BODY
 
 echo "list"
 expect_eq "list new" "$(req GET '/v1/presets?sort=new' '')" 200
-expect_eq "per-author collapse keeps 2 of alice + bob" "$(jq '.presets | length' "$BODY")" 3
-expect_eq "second alice preset carries authorMore" "$(jq '[.presets[] | select(.author.login=="alice")] | map(.authorMore // 0) | max' "$BODY")" 1
+expect_eq "list shows every preset of alice + bob" "$(jq '.presets | length' "$BODY")" 4
 expect_eq "next is null" "$(jq -r '.next' "$BODY")" null
 expect_eq "newest first" "$(jq -r '.presets[0].id' "$BODY")" "$ID3"
 req GET '/v1/presets?sort=new&author=alice' '' >/dev/null
-expect_eq "author filter disables collapse" "$(jq '.presets | length' "$BODY")" 3
+expect_eq "author filter" "$(jq '.presets | length' "$BODY")" 3
 req GET '/v1/presets?q=bob' '' >/dev/null
 expect_eq "search by name" "$(jq -r '.presets | map(.id) | join(",")' "$BODY")" "$ID_BOB"
 req GET '/v1/presets?tag=dark' '' >/dev/null
-expect_eq "tag filter" "$(jq '.presets | length' "$BODY")" 3
+expect_eq "tag filter" "$(jq '.presets | length' "$BODY")" 4
 req GET '/v1/presets?tag=light' '' >/dev/null
 expect_eq "tag filter no match" "$(jq '.presets | length' "$BODY")" 0
 req GET '/v1/presets?author=alice' '' >/dev/null
@@ -252,7 +251,7 @@ expect_eq "every preset has a color group" "$((alice_colored >= alice_total))" 1
 req GET '/v1/presets?author=alice&color=magenta' '' >/dev/null
 expect_eq "unknown color is ignored" "$(jq '.presets | length' "$BODY")" "$alice_total"
 req GET '/v1/presets?sort=popular' '' >/dev/null
-expect_eq "popular sort responds" "$(jq '.presets | length' "$BODY")" 3
+expect_eq "popular sort responds" "$(jq '.presets | length' "$BODY")" 4
 headers=$(curl -s -D - -o /dev/null "$BASE/v1/presets?sort=new")
 expect_eq "list is cacheable for 60 s" "$(echo "$headers" | grep -ci '^cache-control: public, max-age=60')" 1
 summary_keys=$(req GET '/v1/presets?sort=new' '' >/dev/null; jq -r '.presets[0] | keys | join(",")' "$BODY")

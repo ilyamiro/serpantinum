@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { AuthorCollapser } from "../src/collapse";
 import { checkAccountAge, checkUploadQuota, MAX_LIVE, MAX_PER_DAY } from "../src/quota";
 import { signState, STATE_MAX_AGE_MS, verifyState } from "../src/state";
 import { computeTrending } from "../src/trending";
@@ -21,44 +20,6 @@ describe("quota", () => {
     const now = Date.now();
     expect(checkAccountAge(now - 29 * 86_400_000, now)).toBe("account_too_new");
     expect(checkAccountAge(now - 31 * 86_400_000, now)).toBeNull();
-  });
-});
-
-describe("AuthorCollapser", () => {
-  type TestRow = { authorId: number; n: number; authorMore?: number };
-  const row = (authorId: number, n: number): TestRow => ({ authorId, n });
-
-  it("keeps at most 2 per author and counts hidden ones on the second", () => {
-    const collapser = new AuthorCollapser<TestRow>(24, 2);
-    const rows = [row(1, 1), row(1, 2), row(1, 3), row(2, 4), row(1, 5), row(2, 6)];
-    for (const r of rows) collapser.add(r);
-    const items = collapser.finish();
-    expect(items.map((i) => i.n)).toEqual([1, 2, 4, 6]);
-    expect(items[0].authorMore).toBeUndefined();
-    expect(items[1].authorMore).toBe(2);
-    expect(items[2].authorMore).toBeUndefined();
-    expect(items[3].authorMore).toBeUndefined();
-  });
-
-  it("reports full once the page is filled and stops consuming", () => {
-    const collapser = new AuthorCollapser<TestRow>(3, 2);
-    expect(collapser.add(row(1, 1))).toBe("added");
-    expect(collapser.add(row(2, 2))).toBe("added");
-    expect(collapser.add(row(3, 3))).toBe("added");
-    expect(collapser.add(row(4, 4))).toBe("full");
-    expect(collapser.finish()).toHaveLength(3);
-  });
-
-  it("does not collapse when the limit is unbounded", () => {
-    const collapser = new AuthorCollapser<TestRow>(10, Number.POSITIVE_INFINITY);
-    for (let i = 0; i < 6; i++) collapser.add(row(1, i));
-    expect(collapser.finish()).toHaveLength(6);
-  });
-
-  it("does not count hidden rows toward the page size", () => {
-    const collapser = new AuthorCollapser<TestRow>(3, 2);
-    const outcomes = [row(1, 1), row(1, 2), row(1, 3), row(1, 4), row(2, 5), row(3, 6), row(4, 7)].map((r) => collapser.add(r));
-    expect(outcomes).toEqual(["added", "added", "hidden", "hidden", "added", "full", "full"]);
   });
 });
 

@@ -1,6 +1,5 @@
 import { authenticate, requireActive, requireAdmin, requireUser } from "./auth";
 import type { User } from "./auth";
-import { AuthorCollapser } from "./collapse";
 import type { Env } from "./env";
 import { ApiError, GitHubError } from "./errors";
 import type { Ctx } from "./http";
@@ -12,9 +11,6 @@ import { isValidTag, TAG_LIMIT } from "./tags";
 import { ipPrefix, sha256Hex, utcDay } from "./util";
 
 export const PAGE_SIZE = 24;
-export const PER_AUTHOR = 2;
-const CHUNK = 100;
-const MAX_CHUNKS = 3;
 const LIST_TTL = 60;
 const AUTO_HIDE_REPORTS = 3;
 const MAX_REPORTS_PER_DAY = 20;
@@ -176,7 +172,7 @@ async function queryChunk(env: Env, query: ListQuery, after: [number, number, st
     where.push(`(${column} < ? OR (${column} = ? AND p.created < ?) OR (${column} = ? AND p.created = ? AND p.id < ?))`);
     binds.push(after[0], after[0], after[1], after[0], after[1], after[2]);
   }
-  const sql = `${SELECT_PRESET} WHERE ${where.join(" AND ")} ORDER BY ${column} DESC, p.created DESC, p.id DESC LIMIT ${CHUNK}`;
+  const sql = `${SELECT_PRESET} WHERE ${where.join(" AND ")} ORDER BY ${column} DESC, p.created DESC, p.id DESC LIMIT ${PAGE_SIZE + 1}`;
   const result = await env.DB.prepare(sql)
     .bind(...binds)
     .all<PresetRow>();
@@ -184,38 +180,10 @@ async function queryChunk(env: Env, query: ListQuery, after: [number, number, st
 }
 
 export async function buildList(env: Env, query: ListQuery) {
-  const collapser = new AuthorCollapser<ReturnType<typeof summaryOf> & { authorId: number; authorMore?: number }>(
-    PAGE_SIZE,
-    query.author || query.likedBy ? Number.POSITIVE_INFINITY : PER_AUTHOR,
-  );
-  let after = query.cursor ? decodeCursor(query.cursor) : null;
-  let lastConsumed: PresetRow | null = null;
-  let more = false;
-  for (let chunk = 0; chunk < MAX_CHUNKS; chunk++) {
-    const rows = await queryChunk(env, query, after);
-    let full = false;
-    for (const row of rows) {
-      const outcome = collapser.add({ ...summaryOf(row), authorId: row.author_id });
-      if (outcome === "full") {
-        full = true;
-        break;
-      }
-      lastConsumed = row;
-    }
-    if (full) {
-      more = true;
-      break;
-    }
-    if (rows.length < CHUNK) {
-      more = false;
-      break;
-    }
-    const tail = rows[rows.length - 1];
-    after = [query.sort === "trending" ? tail.trending : query.sort === "popular" ? tail.popular : tail.created, tail.created, tail.id];
-    more = true;
-  }
-  const presets = collapser.finish().map(({ authorId, ...rest }) => rest);
-  return { presets, next: more && lastConsumed ? encodeCursor(lastConsumed, query.sort) : null };
+  const rows = await queryChunk(env, query, query.cursor ? decodeCursor(query.cursor) : null);
+  const page = rows.slice(0, PAGE_SIZE);
+  const last = page[page.length - 1];
+  return { presets: page.map(summaryOf), next: rows.length > PAGE_SIZE && last ? encodeCursor(last, query.sort) : null };
 }
 
 export async function listPresets(ctx: Ctx): Promise<Response> {

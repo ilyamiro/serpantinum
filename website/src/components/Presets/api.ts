@@ -52,7 +52,6 @@ export interface PresetSummary {
   likes: number;
   previewUrl: string;
   accent: string[];
-  authorMore?: number;
 }
 
 export interface PresetDetail extends PresetSummary {

@@ -27,7 +27,7 @@ In `dev`:
 - `wrangler dev --test-scheduled` exposes `GET /cdn-cgi/handler/scheduled` to run the hourly cron.
 - Nothing contacts GitHub or Cloudflare. The dev script passes throwaway `SESSION_SECRET` and `IP_SALT` with `--var`.
 
-`scripts/e2e-local.sh` applies migrations to a temporary persist dir, starts `wrangler dev` on port 8787 (override with `PORT=`), generates JPEGs with ImageMagick, then exercises auth, upload validation, sanitizing, duplicates, quotas, list/collapse/filters, detail, downloads, likes, cron trending, reports, admin, bans, delete and `/dev-files`. It stops the server it started (by process group of the PID it launched) and removes its temp dir.
+`scripts/e2e-local.sh` applies migrations to a temporary persist dir, starts `wrangler dev` on port 8787 (override with `PORT=`), generates JPEGs with ImageMagick, then exercises auth, upload validation, sanitizing, duplicates, quotas, list/filters, detail, downloads, likes, cron trending, reports, admin, bans, delete and `/dev-files`. It stops the server it started (by process group of the PID it launched) and removes its temp dir.
 
 ## Layout
 
@@ -36,7 +36,7 @@ wrangler.jsonc          bindings, cron, vars, env.dev
 migrations/0001_init.sql
 src/index.ts            router, CORS, scheduled entry
 src/auth.ts             OAuth, dev-login, sessions, /v1/me
-src/presets.ts          list (cache + author collapse), detail, download, like, report, delete, admin
+src/presets.ts          list (cache), detail, download, like, report, delete, admin
 src/upload.ts           multipart validation and publish pipeline
 src/safety.ts           sanitize / sanitizeWidgets (imports src/assets/community/allowlist.json)
 src/jpeg.ts             JPEG magic + SOF marker walk
@@ -44,7 +44,7 @@ src/palette.ts          palette validation and color filters
 src/storage.ts          Storage interface, LocalStorage
 src/github.ts           GitHubStorage (releases, asset upload, Git Data API commit with retry)
 src/state.ts            HMAC-signed OAuth state
-src/quota.ts, collapse.ts, trending.ts, cron.ts, http.ts, errors.ts, util.ts, env.ts
+src/quota.ts, trending.ts, cron.ts, http.ts, errors.ts, util.ts, env.ts
 test/                   unit tests (GitHub calls are mocked)
 scripts/e2e-local.sh
 ```
@@ -55,7 +55,7 @@ Base `/v1`, JSON, CORS for `ALLOWED_ORIGINS`. Auth: `Authorization: Bearer <sess
 
 | Method and path | Auth | Notes |
 |---|---|---|
-| `GET /presets?sort=trending\|popular\|new&q=&tag=&color=&author=&liked=1&cursor=` | only with `liked=1` | `liked=1` lists the caller's liked presets, uncached and without author collapse. `color` is one of `red, orange, yellow, green, blue, purple, pink, monochrome`, the wallpaper picker groups, matched on `mauve` or `blue`. 24 per page, max 2 per author unless `author` is set (`authorMore` on the 2nd). Cached 60 s. Returns `{ presets, next }` |
+| `GET /presets?sort=trending\|popular\|new&q=&tag=&color=&author=&liked=1&cursor=` | only with `liked=1` | `liked=1` lists the caller's liked presets, uncached. `color` is one of `red, orange, yellow, green, blue, purple, pink, monochrome`, the wallpaper picker groups, matched on `mauve` or `blue`. 24 per page. Cached 60 s. Returns `{ presets, next }` |
 | `GET /presets/:id` | optional | Detail, plus `palette` and `hidden` |
 | `POST /presets/:id/download` | - | 204, deduped per salted IP (/64 for IPv6) per preset per UTC day |
 | `PUT` / `DELETE /presets/:id/like` | yes | `{ likes }` |

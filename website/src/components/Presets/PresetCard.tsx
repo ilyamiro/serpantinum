@@ -49,11 +49,6 @@ export default function PresetCard({preset, onAuthor}: Props): ReactNode {
             ))}
           </div>
         )}
-        {preset.authorMore ? (
-          <button type="button" className={styles.moreChip} onClick={() => onAuthor(preset.author.login)}>
-            +{preset.authorMore} more by {preset.author.login}
-          </button>
-        ) : null}
       </div>
     </article>
   );

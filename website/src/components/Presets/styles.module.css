@@ -593,24 +593,6 @@
   stroke-linejoin: round;
 }
 
-.moreChip {
-  align-self: flex-start;
-  height: 24px;
-  padding: 0 0.65rem;
-  border: none;
-  border-radius: 999px;
-  background: rgba(var(--theme-primary-rgb), 0.1);
-  color: var(--ifm-color-primary);
-  font-family: inherit;
-  font-size: 0.76rem;
-  cursor: pointer;
-  transition: background-color 180ms ease;
-}
-
-.moreChip:hover {
-  background: rgba(var(--theme-primary-rgb), 0.2);
-}
-
 .skeleton {
   aspect-ratio: 16 / 12.5;
   border-radius: 14px;
