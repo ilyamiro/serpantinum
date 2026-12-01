@@ -148,7 +148,7 @@ TOKEN_ADMIN=$(login_as admin)
 expect_eq "dev-login returns 64 hex session" "$(echo -n "$TOKEN_ALICE" | grep -cE '^[0-9a-f]{64}$')" 1
 expect_eq "/v1/me" "$(req GET /v1/me "$TOKEN_ALICE")" 200
 expect_eq "me.login" "$(jq -r .login "$BODY")" alice
-expect_eq "me.quota limits" "$(jq -c '[.quota.maxLive, .quota.maxPerDay, .quota.maxLiveVideo, .quota.maxVideosPerDay, .quota.maxVideoPerDay]' "$BODY")" "[100,10,25,5,$((250 * 1024 * 1024))]"
+expect_eq "me.quota limits" "$(jq -c '[.quota.maxLive, .quota.maxPerDay, .quota.maxLiveVideo, .quota.maxVideosPerDay, .quota.maxVideoPerDay]' "$BODY")" "[100,10,25,2,$((100 * 1024 * 1024))]"
 expect_eq "me.isAdmin false" "$(jq -r .isAdmin "$BODY")" false
 req GET /v1/me "$TOKEN_ADMIN" >/dev/null
 expect_eq "admin isAdmin" "$(jq -r .isAdmin "$BODY")" true
@@ -395,12 +395,9 @@ expect_eq "delete live preset" "$(req DELETE "/v1/presets/$BIG" "$TOKEN_VERA")" 
 expect_eq "chunked video gone" "$(curl -s -o /dev/null -w '%{http_code}' "$BASE/dev-files/releases/p-$BIG/video.mp4")" 404
 req GET /v1/me "$TOKEN_VERA" >/dev/null
 expect_eq "me counts video presets apart from images" "$(jq -c '[.quota.live, .quota.today, .quota.liveVideo, .quota.videosToday, .quota.videoToday]' "$BODY")" "[0,0,1,2,$((1048592 + 25 * 1024 * 1024 + 16))]"
-for i in 1 2 3 4; do
-  fake_video "$WORK/extra_$i.mp4" 1024
-  sha=$(sha256sum "$WORK/extra_$i.mp4" | cut -d' ' -f1)
-  status=$(upload "$TOKEN_VERA" "Extra live $i" $((40 + i)) $((40 + i)) -F "video=@$WORK/extra_$i.mp4;type=video/mp4" --form-string "videoSha256=$sha")
-  [ "$i" -lt 4 ] && expect_eq "video upload $((i + 2)) of the day" "$status" 201
-done
+fake_video "$WORK/extra.mp4" 1024
+status=$(upload "$TOKEN_VERA" "Extra live" 41 41 -F "video=@$WORK/extra.mp4;type=video/mp4" \
+  --form-string "videoSha256=$(sha256sum "$WORK/extra.mp4" | cut -d' ' -f1)")
 expect_eq "daily video preset quota" "$status/$(jq -r .error "$BODY")" "429/quota_video"
 status=$(upload "$TOKEN_VERA" "Image still fine" 37 37)
 expect_eq "image uploads unaffected by video quota" "$status" 201

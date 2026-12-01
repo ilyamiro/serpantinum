@@ -3,8 +3,8 @@ import type { ErrorCode } from "./errors";
 export const MAX_LIVE = 100;
 export const MAX_LIVE_VIDEO = 25;
 export const MAX_PER_DAY = 10;
-export const MAX_VIDEOS_PER_DAY = 5;
-export const MAX_VIDEO_BYTES_PER_DAY = 250 * 1024 * 1024;
+export const MAX_VIDEOS_PER_DAY = 2;
+export const MAX_VIDEO_BYTES_PER_DAY = 100 * 1024 * 1024;
 export const MIN_ACCOUNT_AGE_MS = 30 * 24 * 60 * 60 * 1000;
 
 export interface Usage {
