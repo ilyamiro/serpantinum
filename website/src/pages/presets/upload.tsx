@@ -470,7 +470,12 @@ function Upload(): ReactNode {
 
   const quota = session.me?.quota;
   const videoLeft = quota?.maxVideoPerDay ? Math.max(0, quota.maxVideoPerDay - (quota.videoToday ?? 0)) : MAX_VIDEO_BYTES;
-  const quotaFull = !!quota && (quota.live >= quota.maxLive || quota.today >= quota.maxPerDay);
+  const quotaFull =
+    !!quota &&
+    (isVideo
+      ? (!!quota.maxLiveVideo && (quota.liveVideo ?? 0) >= quota.maxLiveVideo) ||
+        (!!quota.maxVideosPerDay && (quota.videosToday ?? 0) >= quota.maxVideosPerDay)
+      : quota.live >= quota.maxLive || quota.today >= quota.maxPerDay);
   const trimmedName = name.trim();
   const canSubmit =
     session.signedIn &&
@@ -559,6 +564,7 @@ function Upload(): ReactNode {
         setError('The images could not be processed in this browser.');
       } else {
         setError(errorText(err));
+        void session.refresh();
       }
     }
     setSubmitting(false);
@@ -597,9 +603,9 @@ function Upload(): ReactNode {
 
       {quota && (
         <p className={styles.meta}>
-          Published {quota.live} of {quota.maxLive} · Uploads today {quota.today} of {quota.maxPerDay}
-          {quota.maxVideoPerDay
-            ? ` · Video today ${Math.ceil((quota.videoToday ?? 0) / 1024 / 1024)} of ${megabytes(quota.maxVideoPerDay)}`
+          Image presets {quota.live} of {quota.maxLive}, {quota.today} of {quota.maxPerDay} today
+          {quota.maxLiveVideo
+            ? ` · Video presets ${quota.liveVideo ?? 0} of ${quota.maxLiveVideo}, ${quota.videosToday ?? 0} of ${quota.maxVideosPerDay ?? 0} today (${Math.ceil((quota.videoToday ?? 0) / 1024 / 1024)} of ${megabytes(quota.maxVideoPerDay ?? 0)})`
             : ''}
         </p>
       )}
@@ -703,7 +709,7 @@ function Upload(): ReactNode {
                 {replacement && <span className={styles.meta}>{replacement.name}</span>}
               </div>
               <p className={styles.meta}>
-                Images, or videos up to {megabytes(MAX_VIDEO_BYTES)} with {megabytes(MAX_VIDEO_BYTES)} of video per day.
+                Images, or videos up to {megabytes(MAX_VIDEO_BYTES)} each.
                 {isVideo && ' Older versions of Serpantinum get a still frame from the video.'}
               </p>
             </div>

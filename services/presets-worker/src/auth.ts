@@ -3,7 +3,7 @@ import { allowedOrigins, json, noContent } from "./http";
 import { ApiError } from "./errors";
 import { signState, verifyState } from "./state";
 import { randomHex, sha256Hex } from "./util";
-import { MAX_LIVE, MAX_PER_DAY, MAX_VIDEO_BYTES_PER_DAY } from "./quota";
+import { MAX_LIVE, MAX_LIVE_VIDEO, MAX_PER_DAY, MAX_VIDEO_BYTES_PER_DAY, MAX_VIDEOS_PER_DAY, usageOf } from "./quota";
 
 export interface User {
   id: number;
@@ -164,23 +164,22 @@ export async function logout(ctx: Ctx): Promise<Response> {
 
 export async function me(ctx: Ctx): Promise<Response> {
   const user = await requireUser(ctx);
-  const live = await ctx.env.DB.prepare("SELECT COUNT(*) AS n FROM presets WHERE author_id = ?")
-    .bind(user.id)
-    .first<{ n: number }>();
-  const today = await ctx.env.DB.prepare("SELECT COUNT(*) AS n, COALESCE(SUM(video_bytes), 0) AS bytes FROM uploads WHERE user_id = ? AND created > ?")
-    .bind(user.id, Date.now() - 24 * 60 * 60 * 1000)
-    .first<{ n: number; bytes: number }>();
+  const usage = await usageOf(ctx.env.DB, user.id, Date.now());
   return json({
     login: user.login,
     avatar: user.avatar,
     isAdmin: user.isAdmin,
     banned: !!user.banned,
     quota: {
-      live: live?.n ?? 0,
+      live: usage.live,
       maxLive: MAX_LIVE,
-      today: today?.n ?? 0,
+      liveVideo: usage.liveVideo,
+      maxLiveVideo: MAX_LIVE_VIDEO,
+      today: usage.today,
       maxPerDay: MAX_PER_DAY,
-      videoToday: today?.bytes ?? 0,
+      videosToday: usage.videosToday,
+      maxVideosPerDay: MAX_VIDEOS_PER_DAY,
+      videoToday: usage.videoBytesToday,
       maxVideoPerDay: MAX_VIDEO_BYTES_PER_DAY,
     },
   });

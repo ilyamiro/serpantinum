@@ -148,7 +148,7 @@ TOKEN_ADMIN=$(login_as admin)
 expect_eq "dev-login returns 64 hex session" "$(echo -n "$TOKEN_ALICE" | grep -cE '^[0-9a-f]{64}$')" 1
 expect_eq "/v1/me" "$(req GET /v1/me "$TOKEN_ALICE")" 200
 expect_eq "me.login" "$(jq -r .login "$BODY")" alice
-expect_eq "me.quota.maxLive" "$(jq -r .quota.maxLive "$BODY")" 10
+expect_eq "me.quota limits" "$(jq -c '[.quota.maxLive, .quota.maxPerDay, .quota.maxLiveVideo, .quota.maxVideosPerDay, .quota.maxVideoPerDay]' "$BODY")" "[100,10,25,5,$((250 * 1024 * 1024))]"
 expect_eq "me.isAdmin false" "$(jq -r .isAdmin "$BODY")" false
 req GET /v1/me "$TOKEN_ADMIN" >/dev/null
 expect_eq "admin isAdmin" "$(jq -r .isAdmin "$BODY")" true
@@ -196,7 +196,7 @@ curl -s -o "$WORK/stored.json" -w '%{content_type}' "$PRESET_URL" >"$WORK/ct"
 expect_eq "preset.json content type" "$(cat "$WORK/ct")" "application/json; charset=utf-8"
 expect_eq "stored settings are sanitized" "$(jq -c .settings "$WORK/stored.json")" \
   '{"bar":{"height":52,"floating":true,"modules":[{"id":"clock"}]},"dock":{"size":48},"launcher":{"columns":4},"notifications":{"position":"top"},"theme":{"radius":12},"lockscreen":{"backgroundMode":"wallpaper"}}'
-expect_eq "stored widgets are sanitized" "$(jq -c .widgets "$WORK/stored.json")" '[{"type":"clock","x":10}]'
+expect_eq "stored widgets are sanitized" "$(jq -c .widgets "$WORK/stored.json")" '[{"type":"clock","x":10},{"type":"notes"}]'
 expect_eq "stored wallpaper metadata" "$(jq -c '.wallpaper | [.file, .sha256, .width, .height]' "$WORK/stored.json")" "[\"wallpaper.jpg\",\"$sha1\",1920,1080]"
 expect_eq "stored author" "$(jq -r .author.login "$WORK/stored.json")" alice
 expect_eq "snapshot is not stored" "$(jq 'has("snapshot")' "$WORK/stored.json")" false
@@ -222,8 +222,17 @@ expect_eq "alice upload 2" "$(upload "$TOKEN_ALICE" "Alice two" 5 6)" 201
 ID2=$(jq -r .id "$BODY")
 expect_eq "alice upload 3" "$(upload "$TOKEN_ALICE" "Alice three" 7 8)" 201
 ID3=$(jq -r .id "$BODY")
-status=$(upload "$TOKEN_ALICE" "Alice four" 9 10)
+TOKEN_QUINN=$(login_as quinn)
+QUINN_IDS=()
+for i in $(seq 1 10); do
+  upload "$TOKEN_QUINN" "Quinn $i" $((100 + i)) $((100 + i)) >/dev/null
+  QUINN_IDS+=("$(jq -r .id "$BODY")")
+done
+status=$(upload "$TOKEN_QUINN" "Quinn eleven" 111 111)
 expect_eq "daily quota" "$status/$(jq -r .error "$BODY")" "429/quota_daily"
+for id in "${QUINN_IDS[@]}"; do req DELETE "/v1/presets/$id" "$TOKEN_QUINN" >/dev/null; done
+req GET /v1/me "$TOKEN_QUINN" >/dev/null
+expect_eq "deleting does not refund daily quota" "$(jq -c '[.quota.live, .quota.today]' "$BODY")" "[0,10]"
 req GET /v1/me "$TOKEN_ALICE" >/dev/null
 expect_eq "me quota after uploads" "$(jq -c '[.quota.live, .quota.today]' "$BODY")" "[3,3]"
 
@@ -385,9 +394,14 @@ expect_eq "image preset has no video" "$(req GET "/v1/presets/$ID3" '' >/dev/nul
 expect_eq "delete live preset" "$(req DELETE "/v1/presets/$BIG" "$TOKEN_VERA")" 204
 expect_eq "chunked video gone" "$(curl -s -o /dev/null -w '%{http_code}' "$BASE/dev-files/releases/p-$BIG/video.mp4")" 404
 req GET /v1/me "$TOKEN_VERA" >/dev/null
-expect_eq "me counts video bytes today" "$(jq -c '[.quota.videoToday, .quota.maxVideoPerDay]' "$BODY")" "[$((1048592 + 25 * 1024 * 1024 + 16)),$((50 * 1024 * 1024))]"
-status=$(upload "$TOKEN_VERA" "Over daily video" 36 36 -F "video=@$WORK/big.mp4;type=video/mp4" --form-string "videoSha256=$big_sha")
-expect_eq "daily video quota" "$status/$(jq -r .error "$BODY")" "429/quota_video"
+expect_eq "me counts video presets apart from images" "$(jq -c '[.quota.live, .quota.today, .quota.liveVideo, .quota.videosToday, .quota.videoToday]' "$BODY")" "[0,0,1,2,$((1048592 + 25 * 1024 * 1024 + 16))]"
+for i in 1 2 3 4; do
+  fake_video "$WORK/extra_$i.mp4" 1024
+  sha=$(sha256sum "$WORK/extra_$i.mp4" | cut -d' ' -f1)
+  status=$(upload "$TOKEN_VERA" "Extra live $i" $((40 + i)) $((40 + i)) -F "video=@$WORK/extra_$i.mp4;type=video/mp4" --form-string "videoSha256=$sha")
+  [ "$i" -lt 4 ] && expect_eq "video upload $((i + 2)) of the day" "$status" 201
+done
+expect_eq "daily video preset quota" "$status/$(jq -r .error "$BODY")" "429/quota_video"
 status=$(upload "$TOKEN_VERA" "Image still fine" 37 37)
 expect_eq "image uploads unaffected by video quota" "$status" 201
 

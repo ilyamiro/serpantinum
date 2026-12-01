@@ -1,5 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { checkAccountAge, checkUploadQuota, checkVideoQuota, MAX_LIVE, MAX_PER_DAY, MAX_VIDEO_BYTES_PER_DAY } from "../src/quota";
+import {
+  checkAccountAge,
+  checkImageQuota,
+  checkUploadQuota,
+  checkVideoQuota,
+  MAX_LIVE,
+  MAX_LIVE_VIDEO,
+  MAX_PER_DAY,
+  MAX_VIDEO_BYTES_PER_DAY,
+  MAX_VIDEOS_PER_DAY,
+} from "../src/quota";
+import type { Usage } from "../src/quota";
 import { signState, STATE_MAX_AGE_MS, verifyState } from "../src/state";
 import { computeTrending } from "../src/trending";
 import { canonicalJson, expandIpv6, ipPrefix, randomId } from "../src/util";
@@ -7,20 +18,33 @@ import { DatabaseSync } from "node:sqlite";
 import { COLOR_FILTER_SQL, parseListQuery, TAG_FILTER_SQL, TOP_TAGS_SQL } from "../src/presets";
 
 describe("quota", () => {
+  const usage = (u: Partial<Usage> = {}): Usage => ({ live: 0, liveVideo: 0, today: 0, videosToday: 0, videoBytesToday: 0, ...u });
   it("allows under the limits", () => {
-    expect(checkUploadQuota(0, 0)).toBeNull();
-    expect(checkUploadQuota(MAX_LIVE - 1, MAX_PER_DAY - 1)).toBeNull();
+    expect(checkUploadQuota(usage())).toBeNull();
+    expect(checkUploadQuota(usage({ live: MAX_LIVE - 1, today: MAX_PER_DAY - 1 }))).toBeNull();
+    expect(checkImageQuota(usage({ live: MAX_LIVE - 1 }))).toBeNull();
   });
   it("blocks at the limits", () => {
-    expect(checkUploadQuota(MAX_LIVE, 0)).toBe("quota_live");
-    expect(checkUploadQuota(0, MAX_PER_DAY)).toBe("quota_daily");
-    expect(checkUploadQuota(MAX_LIVE, MAX_PER_DAY)).toBe("quota_live");
+    expect(checkImageQuota(usage({ today: MAX_PER_DAY }))).toBe("quota_daily");
+    expect(checkImageQuota(usage({ live: MAX_LIVE }))).toBe("quota_live");
+    expect(checkUploadQuota(usage({ live: MAX_LIVE, liveVideo: MAX_LIVE_VIDEO }))).toBe("quota_live");
+    expect(checkUploadQuota(usage({ today: MAX_PER_DAY, videosToday: MAX_VIDEOS_PER_DAY }))).toBe("quota_daily");
   });
-  it("limits video bytes per day", () => {
-    expect(checkVideoQuota(0, MAX_VIDEO_BYTES_PER_DAY)).toBeNull();
-    expect(checkVideoQuota(MAX_VIDEO_BYTES_PER_DAY - 10, 10)).toBeNull();
-    expect(checkVideoQuota(MAX_VIDEO_BYTES_PER_DAY - 10, 11)).toBe("quota_video");
-    expect(checkVideoQuota(MAX_VIDEO_BYTES_PER_DAY, 1)).toBe("quota_video");
+  it("counts image and video presets separately", () => {
+    expect(checkUploadQuota(usage({ live: MAX_LIVE }))).toBeNull();
+    expect(checkVideoQuota(usage({ live: MAX_LIVE }), 1)).toBeNull();
+    expect(checkImageQuota(usage({ liveVideo: MAX_LIVE_VIDEO }))).toBeNull();
+    expect(checkUploadQuota(usage({ today: MAX_PER_DAY }))).toBeNull();
+    expect(checkVideoQuota(usage({ today: MAX_PER_DAY }), 1)).toBeNull();
+    expect(checkImageQuota(usage({ videosToday: MAX_VIDEOS_PER_DAY }))).toBeNull();
+    expect(checkVideoQuota(usage({ liveVideo: MAX_LIVE_VIDEO }), 1)).toBe("quota_live");
+  });
+  it("limits video presets and bytes per day", () => {
+    expect(checkVideoQuota(usage(), MAX_VIDEO_BYTES_PER_DAY)).toBeNull();
+    expect(checkVideoQuota(usage({ videoBytesToday: MAX_VIDEO_BYTES_PER_DAY - 10 }), 10)).toBeNull();
+    expect(checkVideoQuota(usage({ videoBytesToday: MAX_VIDEO_BYTES_PER_DAY - 10 }), 11)).toBe("quota_video");
+    expect(checkVideoQuota(usage({ videosToday: MAX_VIDEOS_PER_DAY - 1 }), 1)).toBeNull();
+    expect(checkVideoQuota(usage({ videosToday: MAX_VIDEOS_PER_DAY }), 1)).toBe("quota_video");
   });
   it("requires accounts older than 30 days", () => {
     const now = Date.now();

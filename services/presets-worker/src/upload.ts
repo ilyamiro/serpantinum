@@ -8,7 +8,19 @@ import type { Palette } from "./palette";
 import { bumpListVersionStatement, detailOf } from "./presets";
 import type { PresetRow } from "./presets";
 import { isValidTag, MAX_TAGS } from "./tags";
-import { checkAccountAge, checkUploadQuota, checkVideoQuota, MAX_LIVE, MAX_PER_DAY, MAX_VIDEO_BYTES_PER_DAY } from "./quota";
+import {
+  checkAccountAge,
+  checkImageQuota,
+  checkUploadQuota,
+  checkVideoQuota,
+  MAX_LIVE,
+  MAX_LIVE_VIDEO,
+  MAX_PER_DAY,
+  MAX_VIDEO_BYTES_PER_DAY,
+  MAX_VIDEOS_PER_DAY,
+  usageOf,
+} from "./quota";
+import type { Usage } from "./quota";
 import { sanitize, sanitizeWidgets } from "./safety";
 import { OVERLAY_FILE, storageFor } from "./storage";
 import { canonicalJson, randomId, sha256Hex } from "./util";
@@ -168,8 +180,19 @@ export function checkWidgetImage(bytes: Uint8Array): { width: number; height: nu
   return { width: info.width, height: info.height, ext: jpeg ? "jpg" : "png" };
 }
 
-function videoQuotaError(usedToday: number): ApiError {
-  const left = Math.max(0, MAX_VIDEO_BYTES_PER_DAY - usedToday);
+function quotaError(code: string, usage: Usage, video: boolean): ApiError {
+  if (code === "quota_live") {
+    return new ApiError(
+      403,
+      code,
+      video ? `You reached the limit of ${MAX_LIVE_VIDEO} shared video presets.` : `You reached the limit of ${MAX_LIVE} shared presets.`,
+    );
+  }
+  if (code === "quota_daily") return new ApiError(429, code, `You reached the limit of ${MAX_PER_DAY} image presets per day.`);
+  if (usage.videosToday >= MAX_VIDEOS_PER_DAY) {
+    return new ApiError(429, "quota_video", `You can upload ${MAX_VIDEOS_PER_DAY} video presets per day.`);
+  }
+  const left = Math.max(0, MAX_VIDEO_BYTES_PER_DAY - usage.videoBytesToday);
   return new ApiError(
     429,
     "quota_video",
@@ -183,27 +206,15 @@ export async function uploadPreset(ctx: Ctx): Promise<Response> {
   const age = checkAccountAge(user.github_created, now);
   if (age) throw new ApiError(403, age, "Your GitHub account must be at least 30 days old to share presets.");
 
-  const live = await ctx.env.DB.prepare("SELECT COUNT(*) AS n FROM presets WHERE author_id = ?")
-    .bind(user.id)
-    .first<{ n: number }>();
-  const today = await ctx.env.DB.prepare("SELECT COUNT(*) AS n, COALESCE(SUM(video_bytes), 0) AS bytes FROM uploads WHERE user_id = ? AND created > ?")
-    .bind(user.id, now - 24 * 60 * 60 * 1000)
-    .first<{ n: number; bytes: number }>();
-  const videoToday = today?.bytes ?? 0;
-  const quota = checkUploadQuota(live?.n ?? 0, today?.n ?? 0);
-  if (quota) {
-    throw new ApiError(
-      quota === "quota_live" ? 403 : 429,
-      quota,
-      quota === "quota_live" ? `You reached the limit of ${MAX_LIVE} shared presets.` : `You reached the limit of ${MAX_PER_DAY} uploads per day.`,
-    );
-  }
+  const usage = await usageOf(ctx.env.DB, user.id, now);
+  const quota = checkUploadQuota(usage);
+  if (quota) throw quotaError(quota, usage, false);
 
   const declared = Number(ctx.req.headers.get("Content-Length") ?? "0");
   if (declared > MAX_REQUEST_BYTES) throw new ApiError(413, "too_large", "Upload is too large.");
-  if (declared > MAX_REQUEST_BYTES - MAX_VIDEO_BYTES && checkVideoQuota(videoToday, declared - (MAX_REQUEST_BYTES - MAX_VIDEO_BYTES))) {
-    throw videoQuotaError(videoToday);
-  }
+  const declaredVideo = declared - (MAX_REQUEST_BYTES - MAX_VIDEO_BYTES);
+  const earlyVideoQuota = declaredVideo > 0 ? checkVideoQuota(usage, declaredVideo) : null;
+  if (earlyVideoQuota) throw quotaError(earlyVideoQuota, usage, true);
 
   let form: FormData;
   try {
@@ -230,7 +241,6 @@ export async function uploadPreset(ctx: Ctx): Promise<Response> {
   let overlay: Uint8Array | null = null;
   if (videoBlob) {
     const format = await checkVideo(videoBlob);
-    if (checkVideoQuota(videoToday, videoBlob.size)) throw videoQuotaError(videoToday);
     const videoShaField = form.get("videoSha256");
     const videoSha256 = typeof videoShaField === "string" ? videoShaField.trim().toLowerCase() : "";
     if (!/^[0-9a-f]{64}$/.test(videoSha256)) throw invalid("videoSha256 must be a hex SHA-256.");
@@ -268,6 +278,8 @@ export async function uploadPreset(ctx: Ctx): Promise<Response> {
     : ctx.env.DB.prepare("SELECT 1 FROM presets WHERE wallpaper_sha256 = ? AND widgets_sha256 = ? LIMIT 1").bind(wallpaperSha256, widgetsSha256)
   ).first();
   if (duplicate) throw new ApiError(409, "duplicate", "A preset with this wallpaper and these widgets already exists.");
+  const presetQuota = video ? checkVideoQuota(usage, video.data.size) : checkImageQuota(usage);
+  if (presetQuota) throw quotaError(presetQuota, usage, !!video);
 
   const id = randomId(10);
   const storage = storageFor(ctx.env, ctx.url);
