@@ -94,7 +94,7 @@ Item {
                                 baseRotation: I18n.rtl ? 16 : -16
                                 felt: Festive.red
                                 x: I18n.rtl ? parent.width - width * 0.82 - parent.width * 0.12 : -width * 0.18 + parent.width * 0.12
-                                y: -height * 0.32
+                                y: -height * 0.45
                             }
                         }
                     }
