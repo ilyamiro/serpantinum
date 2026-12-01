@@ -2666,10 +2666,12 @@
     "title": "Novidades",
     "exit": "Sair",
     "notes": {
-      "preset_sharing": "Correções no compartilhamento de presets: agora eles mantêm todas as configurações, estilos da barra e widgets",
-      "preset_scaling": "Os widgets dos presets se adaptam ao tamanho e à proporção da sua tela",
-      "preset_images": "Os widgets de imagem nos presets agora incluem suas imagens",
-      "preset_widgets": "Agora é possível compartilhar widgets de notas, usuário e GitHub em presets"
+      "wallpaper_picker": "Novos estilos do seletor de papéis de parede: grade e galeria",
+      "user_widget": "Nova variante material do widget de usuário com moldura de vidro fosco",
+      "theme_presets": "Predefinições de tema redesenhadas com cartões de pré-visualização e um botão de criar no editor de temas",
+      "community_presets": "Predefinições da comunidade na aba de tema: aplique com um clique, filtre por curtidas e veja tags populares",
+      "preset_display": "As páginas de predefinições mostram para qual tela ela foi feita",
+      "christmas_bars": "Os estilos da barra mudam para variantes de Natal enquanto as decorações de Natal estão ativas"
     }
   }
 }

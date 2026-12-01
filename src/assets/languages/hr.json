@@ -2666,10 +2666,12 @@
     "title": "Što je novo",
     "exit": "Izlaz",
     "notes": {
-      "preset_sharing": "Ispravci dijeljenja predložaka: dijeljeni predlošci sada zadržavaju sve postavke, stilove trake i widgete",
-      "preset_scaling": "Widgeti predložaka prilagođavaju se veličini i omjeru vašeg zaslona",
-      "preset_images": "Widgeti slika u predlošcima sada dolaze sa svojim slikama",
-      "preset_widgets": "Widgeti bilješki, korisnika i GitHuba sada se mogu dijeliti u predlošcima"
+      "wallpaper_picker": "Novi stilovi birača pozadina: mreža i galerija",
+      "user_widget": "Nova material varijanta korisničkog widgeta s okvirom od mutnog stakla",
+      "theme_presets": "Redizajnirani predlošci tema s karticama pregleda i gumbom za izradu u uređivaču tema",
+      "community_presets": "Predlošci zajednice u kartici teme: primjena jednim klikom, filtar po sviđanjima i popularne oznake",
+      "preset_display": "Stranice predložaka prikazuju za koji je zaslon predložak napravljen",
+      "christmas_bars": "Stilovi trake prelaze na božićne varijante dok su božićni ukrasi uključeni"
     }
   }
 }

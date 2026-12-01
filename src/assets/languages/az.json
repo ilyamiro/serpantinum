@@ -2666,10 +2666,12 @@
     "title": "Yeniliklər",
     "exit": "Çıx",
     "notes": {
-      "preset_sharing": "Presetlərin paylaşılmasında düzəlişlər: paylaşılan presetlər indi bütün ayarlarını, panel üslublarını və vidcetlərini saxlayır",
-      "preset_scaling": "Preset vidcetləri ekranınızın ölçüsünə və nisbətinə uyğunlaşır",
-      "preset_images": "Presetlərdəki şəkil vidcetləri indi öz şəkilləri ilə gəlir",
-      "preset_widgets": "Qeyd, istifadəçi və GitHub vidcetlərini indi presetlərdə paylaşmaq olar"
+      "wallpaper_picker": "Divar kağızı seçicisinin yeni üslubları: şəbəkə və qalereya",
+      "user_widget": "Buzlu şüşə çərçivəli istifadəçi vidcetinin yeni material variantı",
+      "theme_presets": "Önizləmə kartları və tema redaktorunda yarat düyməsi ilə yenilənmiş tema presetləri",
+      "community_presets": "Tema bölməsində icma presetləri: bir kliklə tətbiq edin, bəyənilənlərə görə süzün və populyar teqlərə baxın",
+      "preset_display": "Preset səhifələri onun hansı ekran üçün hazırlandığını göstərir",
+      "christmas_bars": "Milad bəzəkləri açıq olduqda panel üslubları Milad variantlarına keçir"
     }
   }
 }

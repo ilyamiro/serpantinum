@@ -2666,10 +2666,12 @@
     "title": "Co nowego",
     "exit": "Wyjdź",
     "notes": {
-      "preset_sharing": "Poprawki udostępniania presetów: udostępnione presety zachowują teraz wszystkie ustawienia, style paska i widżety",
-      "preset_scaling": "Widżety presetów dopasowują się do rozmiaru i proporcji Twojego ekranu",
-      "preset_images": "Widżety obrazów w presetach zawierają teraz swoje obrazy",
-      "preset_widgets": "Widżety notatek, użytkownika i GitHub można teraz udostępniać w presetach"
+      "wallpaper_picker": "Nowe style wyboru tapet: siatka i galeria",
+      "user_widget": "Nowy wariant material widżetu użytkownika z ramką z matowego szkła",
+      "theme_presets": "Odświeżone presety motywów z kartami podglądu i przyciskiem tworzenia w edytorze motywów",
+      "community_presets": "Presety społeczności w karcie motywu: zastosuj jednym kliknięciem, filtruj polubione i przeglądaj popularne tagi",
+      "preset_display": "Strony presetów pokazują, dla jakiego ekranu powstał preset",
+      "christmas_bars": "Style paska przełączają się na świąteczne warianty, gdy włączone są świąteczne dekoracje"
     }
   }
 }

@@ -2667,10 +2667,12 @@
     "title": "Was ist neu",
     "exit": "Beenden",
     "notes": {
-      "preset_sharing": "Fehlerbehebungen beim Teilen von Presets: geteilte Presets behalten jetzt alle Einstellungen, Leistenstile und Widgets",
-      "preset_scaling": "Preset-Widgets passen sich an Größe und Seitenverhältnis deines Bildschirms an",
-      "preset_images": "Bild-Widgets in Presets enthalten jetzt ihre Bilder",
-      "preset_widgets": "Notiz-, Benutzer- und GitHub-Widgets können jetzt in Presets geteilt werden"
+      "wallpaper_picker": "Neue Stile für die Hintergrundauswahl: Raster und Galerie",
+      "user_widget": "Neue Material-Variante des Benutzer-Widgets mit Milchglasrahmen",
+      "theme_presets": "Überarbeitete Theme-Presets mit Vorschaukarten und einer Erstellen-Schaltfläche im Theme-Editor",
+      "community_presets": "Community-Presets im Theme-Tab: mit einem Klick anwenden, nach Favoriten filtern und beliebte Tags durchsuchen",
+      "preset_display": "Preset-Seiten zeigen, für welchen Bildschirm ein Preset erstellt wurde",
+      "christmas_bars": "Leistenstile wechseln zu Weihnachtsvarianten, solange die Weihnachtsdekoration aktiv ist"
     }
   }
 }

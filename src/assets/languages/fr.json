@@ -2666,10 +2666,12 @@
     "title": "Nouveautés",
     "exit": "Quitter",
     "notes": {
-      "preset_sharing": "Corrections du partage de préréglages : ils conservent désormais tous leurs paramètres, styles de barre et widgets",
-      "preset_scaling": "Les widgets des préréglages s'adaptent à la taille et au format de votre écran",
-      "preset_images": "Les widgets d'image des préréglages incluent désormais leurs images",
-      "preset_widgets": "Les widgets notes, utilisateur et GitHub peuvent désormais être partagés dans les préréglages"
+      "wallpaper_picker": "Nouveaux styles du sélecteur de fonds d'écran : grille et galerie",
+      "user_widget": "Nouvelle variante material du widget utilisateur avec un cadre en verre dépoli",
+      "theme_presets": "Préréglages de thème repensés avec des cartes d'aperçu et un bouton de création dans l'éditeur de thème",
+      "community_presets": "Préréglages de la communauté dans l'onglet thème : application en un clic, filtre des favoris et tags populaires",
+      "preset_display": "Les pages de préréglage indiquent pour quel écran il a été créé",
+      "christmas_bars": "Les styles de barre passent aux variantes de Noël tant que les décorations de Noël sont activées"
     }
   }
 }

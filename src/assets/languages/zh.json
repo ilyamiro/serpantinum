@@ -2666,10 +2666,12 @@
     "title": "新功能",
     "exit": "退出",
     "notes": {
-      "preset_sharing": "修复预设分享问题：分享的预设现在会保留所有设置、栏样式和小组件",
-      "preset_scaling": "预设小组件会根据屏幕尺寸和比例自动调整",
-      "preset_images": "预设中的图片小组件现在会附带图片",
-      "preset_widgets": "现在可以在预设中分享便签、用户和 GitHub 小组件"
+      "wallpaper_picker": "新的壁纸选择器样式：网格和画廊",
+      "user_widget": "用户小组件新增带磨砂玻璃边框的 Material 变体",
+      "theme_presets": "重新设计的主题预设，带预览卡片，主题编辑器新增创建按钮",
+      "community_presets": "主题标签页中的社区预设：一键应用、按喜欢筛选并浏览热门标签",
+      "preset_display": "预设页面会显示该预设是为哪块显示器制作的",
+      "christmas_bars": "开启圣诞装饰时，栏样式会切换为圣诞版本"
     }
   }
 }

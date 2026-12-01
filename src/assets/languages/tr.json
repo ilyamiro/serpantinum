@@ -2666,10 +2666,12 @@
     "title": "Yenilikler",
     "exit": "Çık",
     "notes": {
-      "preset_sharing": "Ön ayar paylaşımı düzeltmeleri: paylaşılan ön ayarlar artık tüm ayarlarını, çubuk stillerini ve widget'larını koruyor",
-      "preset_scaling": "Ön ayar widget'ları ekranınızın boyutuna ve en boy oranına uyum sağlar",
-      "preset_images": "Ön ayarlardaki görsel widget'ları artık görselleriyle birlikte gelir",
-      "preset_widgets": "Not, kullanıcı ve GitHub widget'ları artık ön ayarlarda paylaşılabilir"
+      "wallpaper_picker": "Yeni duvar kağıdı seçici stilleri: ızgara ve galeri",
+      "user_widget": "Buzlu cam çerçeveli yeni material kullanıcı bileşeni",
+      "theme_presets": "Önizleme kartları ve tema düzenleyicide oluştur düğmesiyle yenilenen tema hazır ayarları",
+      "community_presets": "Tema sekmesinde topluluk hazır ayarları: tek tıkla uygulayın, beğenilenlere göre filtreleyin ve popüler etiketlere göz atın",
+      "preset_display": "Hazır ayar sayfaları, ayarın hangi ekran için yapıldığını gösterir",
+      "christmas_bars": "Noel süslemeleri açıkken çubuk stilleri Noel varyantlarına geçer"
     }
   }
 }

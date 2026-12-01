@@ -2666,10 +2666,12 @@
     "title": "Có gì mới",
     "exit": "Thoát",
     "notes": {
-      "preset_sharing": "Sửa lỗi chia sẻ preset: preset được chia sẻ giờ giữ lại toàn bộ cài đặt, kiểu thanh và widget",
-      "preset_scaling": "Widget của preset tự điều chỉnh theo kích thước và tỷ lệ màn hình của bạn",
-      "preset_images": "Widget hình ảnh trong preset giờ đi kèm hình ảnh của chúng",
-      "preset_widgets": "Giờ có thể chia sẻ widget ghi chú, người dùng và GitHub trong preset"
+      "wallpaper_picker": "Kiểu bộ chọn hình nền mới: lưới và thư viện",
+      "user_widget": "Biến thể material mới của widget người dùng với khung kính mờ",
+      "theme_presets": "Preset chủ đề được thiết kế lại với thẻ xem trước và nút tạo trong trình chỉnh sửa chủ đề",
+      "community_presets": "Preset cộng đồng trong tab chủ đề: áp dụng chỉ bằng một cú nhấp, lọc theo mục đã thích và xem thẻ phổ biến",
+      "preset_display": "Trang preset cho biết preset được tạo cho màn hình nào",
+      "christmas_bars": "Kiểu thanh chuyển sang biến thể Giáng sinh khi bật trang trí Giáng sinh"
     }
   }
 }

@@ -2666,10 +2666,12 @@
     "title": "Wat is er nieuw",
     "exit": "Afsluiten",
     "notes": {
-      "preset_sharing": "Oplossingen voor het delen van presets: gedeelde presets behouden nu al hun instellingen, balkstijlen en widgets",
-      "preset_scaling": "Preset-widgets passen zich aan het formaat en de beeldverhouding van je scherm aan",
-      "preset_images": "Afbeeldingswidgets in presets bevatten nu hun afbeeldingen",
-      "preset_widgets": "Notitie-, gebruikers- en GitHub-widgets kunnen nu in presets worden gedeeld"
+      "wallpaper_picker": "Nieuwe stijlen voor de achtergrondkiezer: raster en galerij",
+      "user_widget": "Nieuwe material-variant van de gebruikerswidget met een matglazen rand",
+      "theme_presets": "Vernieuwde themapresets met voorbeeldkaarten en een maakknop in de thema-editor",
+      "community_presets": "Communitypresets in het thematabblad: met één klik toepassen, filteren op favorieten en populaire tags bekijken",
+      "preset_display": "Presetpagina's tonen voor welk scherm een preset is gemaakt",
+      "christmas_bars": "Balkstijlen wisselen naar kerstvarianten zolang de kerstversiering aan staat"
     }
   }
 }

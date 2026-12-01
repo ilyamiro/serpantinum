@@ -2667,10 +2667,12 @@
     "title": "Novedades",
     "exit": "Salir",
     "notes": {
-      "preset_sharing": "Correcciones al compartir presets: ahora conservan todos sus ajustes, estilos de barra y widgets",
-      "preset_scaling": "Los widgets de los presets se adaptan al tamaño y la proporción de tu pantalla",
-      "preset_images": "Los widgets de imagen de los presets ahora incluyen sus imágenes",
-      "preset_widgets": "Ahora se pueden compartir widgets de notas, usuario y GitHub en presets"
+      "wallpaper_picker": "Nuevos estilos del selector de fondos: cuadrícula y galería",
+      "user_widget": "Nueva variante material del widget de usuario con marco de vidrio esmerilado",
+      "theme_presets": "Preajustes de tema rediseñados con tarjetas de vista previa y un botón de crear en el editor de temas",
+      "community_presets": "Preajustes de la comunidad en la pestaña de tema: aplica con un clic, filtra por favoritos y explora etiquetas populares",
+      "preset_display": "Las páginas de preajustes muestran para qué pantalla se creó cada uno",
+      "christmas_bars": "Los estilos de la barra cambian a variantes navideñas mientras la decoración navideña está activada"
     }
   }
 }

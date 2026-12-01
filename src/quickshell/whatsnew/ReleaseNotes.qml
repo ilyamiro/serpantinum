@@ -5,10 +5,12 @@ Item {
     id: root
 
     readonly property var notes: [
-        I18n.t("whatsnew.notes.preset_sharing", "Preset sharing fixes: shared presets now keep all their settings, bar styles and widgets"),
-        I18n.t("whatsnew.notes.preset_scaling", "Preset widgets adapt to your screen size and aspect ratio"),
-        I18n.t("whatsnew.notes.preset_images", "Image widgets in presets now come with their pictures"),
-        I18n.t("whatsnew.notes.preset_widgets", "Notes, user and GitHub widgets can now be shared in presets")
+        I18n.t("whatsnew.notes.wallpaper_picker", "New wallpaper picker styles: grid and gallery"),
+        I18n.t("whatsnew.notes.user_widget", "New material variant of the user widget with a frosted glass frame"),
+        I18n.t("whatsnew.notes.theme_presets", "Redesigned theme presets with preview cards and a create button in the theme editor"),
+        I18n.t("whatsnew.notes.community_presets", "Community presets in the theme tab: apply with one click, filter by liked presets and browse popular tags"),
+        I18n.t("whatsnew.notes.preset_display", "Preset pages show which display a preset was made for"),
+        I18n.t("whatsnew.notes.christmas_bars", "Bar styles switch to Christmas variants while Christmas decorations are on")
     ]
 
     implicitHeight: notesColumn.implicitHeight

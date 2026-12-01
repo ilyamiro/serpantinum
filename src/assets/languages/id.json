@@ -2666,10 +2666,12 @@
     "title": "Yang baru",
     "exit": "Keluar",
     "notes": {
-      "preset_sharing": "Perbaikan berbagi preset: preset yang dibagikan kini menyimpan semua pengaturan, gaya bilah, dan widget",
-      "preset_scaling": "Widget preset menyesuaikan dengan ukuran dan rasio layar Anda",
-      "preset_images": "Widget gambar dalam preset kini disertai gambarnya",
-      "preset_widgets": "Widget catatan, pengguna, dan GitHub kini dapat dibagikan dalam preset"
+      "wallpaper_picker": "Gaya pemilih wallpaper baru: kisi dan galeri",
+      "user_widget": "Varian material baru untuk widget pengguna dengan bingkai kaca buram",
+      "theme_presets": "Preset tema yang didesain ulang dengan kartu pratinjau dan tombol buat di editor tema",
+      "community_presets": "Preset komunitas di tab tema: terapkan dengan sekali klik, filter yang disukai, dan jelajahi tag populer",
+      "preset_display": "Halaman preset menampilkan untuk layar mana preset dibuat",
+      "christmas_bars": "Gaya bilah beralih ke varian Natal selama dekorasi Natal aktif"
     }
   }
 }

@@ -2691,10 +2691,12 @@
     "title": "What's new",
     "exit": "Exit",
     "notes": {
-      "preset_sharing": "Preset sharing fixes: shared presets now keep all their settings, bar styles and widgets",
-      "preset_scaling": "Preset widgets adapt to your screen size and aspect ratio",
-      "preset_images": "Image widgets in presets now come with their pictures",
-      "preset_widgets": "Notes, user and GitHub widgets can now be shared in presets"
+      "wallpaper_picker": "New wallpaper picker styles: grid and gallery",
+      "user_widget": "New material variant of the user widget with a frosted glass frame",
+      "theme_presets": "Redesigned theme presets with preview cards and a create button in the theme editor",
+      "community_presets": "Community presets in the theme tab: apply with one click, filter by liked presets and browse popular tags",
+      "preset_display": "Preset pages show which display a preset was made for",
+      "christmas_bars": "Bar styles switch to Christmas variants while Christmas decorations are on"
     }
   }
 }
