@@ -17,7 +17,7 @@ RowLayout {
         Layout.fillWidth: true
         Layout.fillHeight: true
         Layout.preferredWidth: rootObj.s(440)
-        radius: ThemeBackend.borderRadius
+        radius: Math.min(ThemeBackend.borderRadius, rootObj.s(32))
         color: gf4.active ? "transparent" : Qt.alpha(ThemeBackend.surface0, 0.4)
 
         GlassFill {
