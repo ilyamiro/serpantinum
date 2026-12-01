@@ -2170,6 +2170,10 @@
     "usageGraph": {
       "average": "औसत",
       "peak": "शिखर"
+    },
+    "user": {
+      "lock": "लॉक",
+      "uptime": "चालू · {time}"
     }
   },
   "cli": {

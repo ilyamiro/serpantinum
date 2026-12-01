@@ -2170,6 +2170,10 @@
     "usageGraph": {
       "average": "Средно",
       "peak": "Пик"
+    },
+    "user": {
+      "lock": "Заключване",
+      "uptime": "Работи · {time}"
     }
   },
   "cli": {

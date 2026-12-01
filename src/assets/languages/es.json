@@ -2171,6 +2171,10 @@
     "usageGraph": {
       "average": "Media",
       "peak": "Pico"
+    },
+    "user": {
+      "lock": "Bloquear",
+      "uptime": "Activo · {time}"
     }
   },
   "cli": {

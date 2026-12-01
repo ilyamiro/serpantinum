@@ -663,6 +663,10 @@
     "usageGraph": {
       "average": "平均",
       "peak": "ピーク"
+    },
+    "user": {
+      "lock": "ロック",
+      "uptime": "稼働 · {time}"
     }
   },
   "cli": {

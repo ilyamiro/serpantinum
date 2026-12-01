@@ -2170,6 +2170,10 @@
     "usageGraph": {
       "average": "Միջին",
       "peak": "Գագաթ"
+    },
+    "user": {
+      "lock": "Կողպել",
+      "uptime": "Աշխատում է · {time}"
     }
   },
   "cli": {

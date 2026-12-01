@@ -669,6 +669,10 @@
     "usageGraph": {
       "average": "Śr.",
       "peak": "Szczyt"
+    },
+    "user": {
+      "lock": "Zablokuj",
+      "uptime": "Działa · {time}"
     }
   },
   "cli": {

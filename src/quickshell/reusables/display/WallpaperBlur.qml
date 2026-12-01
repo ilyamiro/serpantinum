@@ -22,7 +22,7 @@ Item {
     property real bezelSize: Math.max(5, Math.min(26, Math.min(width, height) * 0.36))
 
     readonly property bool liquid: ThemeBackend.liquidGlass
-    readonly property real blurPad: liquid ? 0 : 64
+    readonly property real blurPad: liquid ? 0 : 64 * Math.max(1, blurStrength)
     readonly property bool isGlassBackdrop: true
     readonly property Item texture: sceneLoader.item ? sceneLoader.item.texture : null
     property int consumers: 0
@@ -31,6 +31,7 @@ Item {
 
     property bool standalone: false
     property bool surfaceEnabled: true
+    property bool alwaysOn: false
 
     Component.onCompleted: {
         inheritedOwner = findInheritedOwner();
@@ -63,7 +64,7 @@ Item {
     readonly property var hostScreen: effectiveScreenOverride ? effectiveScreenOverride : (hostWindow ? hostWindow.screen : null)
     readonly property string screenName: hostScreen && hostScreen.name ? hostScreen.name : ""
     readonly property bool parentVisible: parent ? parent.visible : true
-    readonly property bool active: surfaceEnabled && parentVisible && ThemeBackend.blurBackground && ThemeBackend.elementOpacity < 0.999 && width > 0 && height > 0 && hostScreen !== null && (hostWindow ? hostWindow.visible : true)
+    readonly property bool active: surfaceEnabled && parentVisible && (alwaysOn || (ThemeBackend.blurBackground && ThemeBackend.elementOpacity < 0.999)) && width > 0 && height > 0 && hostScreen !== null && (hostWindow ? hostWindow.visible : true)
 
     readonly property var engine: snapshotMode ? null : (Wallpaper.engines[screenName] || null)
 
@@ -285,6 +286,7 @@ Item {
                                     blurEnabled: true
                                     blurMax: 64
                                     blur: Math.min(1.0, root.blurStrength)
+                                    blurMultiplier: Math.max(0, root.blurStrength - 1.0)
                                 }
 
                                 ShaderEffectSource {

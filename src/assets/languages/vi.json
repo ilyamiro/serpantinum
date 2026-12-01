@@ -2170,6 +2170,10 @@
     "usageGraph": {
       "average": "TB",
       "peak": "Đỉnh"
+    },
+    "user": {
+      "lock": "Khóa",
+      "uptime": "Hoạt động · {time}"
     }
   },
   "cli": {

@@ -2170,6 +2170,10 @@
     "usageGraph": {
       "average": "Moy.",
       "peak": "Pic"
+    },
+    "user": {
+      "lock": "Verrouiller",
+      "uptime": "Actif · {time}"
     }
   },
   "cli": {

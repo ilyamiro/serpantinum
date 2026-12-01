@@ -2170,6 +2170,10 @@
     "usageGraph": {
       "average": "平均",
       "peak": "峰值"
+    },
+    "user": {
+      "lock": "鎖定",
+      "uptime": "已運行 · {time}"
     }
   },
   "cli": {

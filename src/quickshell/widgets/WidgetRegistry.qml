@@ -284,7 +284,8 @@ QtObject {
             defaultHeight: 140,
             defaultVariant: "default",
             variants: {
-                "default": { file: "faces/user/UserFace.qml", icon: "1", label: I18n.t("widgets.variants.default") }
+                "default": { file: "faces/user/UserFace.qml", icon: "1", label: I18n.t("widgets.variants.default") },
+                "material": { file: "faces/user/UserFaceMaterial.qml", icon: "2", label: I18n.t("widgets.variants.material", "Material") }
             }
         },
         "cpu": {

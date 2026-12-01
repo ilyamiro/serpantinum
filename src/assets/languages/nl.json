@@ -2170,6 +2170,10 @@
     "usageGraph": {
       "average": "Gem.",
       "peak": "Piek"
+    },
+    "user": {
+      "lock": "Vergrendelen",
+      "uptime": "Actief · {time}"
     }
   },
   "cli": {

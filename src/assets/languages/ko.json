@@ -2170,6 +2170,10 @@
     "usageGraph": {
       "average": "평균",
       "peak": "최고"
+    },
+    "user": {
+      "lock": "잠금",
+      "uptime": "가동 · {time}"
     }
   },
   "cli": {

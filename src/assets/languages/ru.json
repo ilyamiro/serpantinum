@@ -2185,6 +2185,10 @@
     "usageGraph": {
       "average": "Сред.",
       "peak": "Пик"
+    },
+    "user": {
+      "lock": "Заблокировать",
+      "uptime": "Работает · {time}"
     }
   },
   "cli": {

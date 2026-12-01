@@ -2171,6 +2171,10 @@
     "usageGraph": {
       "average": "Mittel",
       "peak": "Spitze"
+    },
+    "user": {
+      "lock": "Sperren",
+      "uptime": "Aktiv · {time}"
     }
   },
   "cli": {

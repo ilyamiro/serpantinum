@@ -2170,6 +2170,10 @@
     "usageGraph": {
       "average": "Prosj.",
       "peak": "Vrh"
+    },
+    "user": {
+      "lock": "Zaključaj",
+      "uptime": "Radi · {time}"
     }
   },
   "cli": {

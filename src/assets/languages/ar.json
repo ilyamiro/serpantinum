@@ -2517,6 +2517,10 @@
     "usageGraph": {
       "average": "متوسط",
       "peak": "ذروة"
+    },
+    "user": {
+      "lock": "قفل",
+      "uptime": "يعمل · {time}"
     }
   },
   "gov_alerts": {

@@ -2170,6 +2170,10 @@
     "usageGraph": {
       "average": "Rata-rata",
       "peak": "Puncak"
+    },
+    "user": {
+      "lock": "Kunci",
+      "uptime": "Aktif · {time}"
     }
   },
   "cli": {

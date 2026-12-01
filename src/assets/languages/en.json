@@ -2185,6 +2185,10 @@
     "usageGraph": {
       "average": "Avg",
       "peak": "Peak"
+    },
+    "user": {
+      "lock": "Lock",
+      "uptime": "Up · {time}"
     }
   },
   "cli": {
