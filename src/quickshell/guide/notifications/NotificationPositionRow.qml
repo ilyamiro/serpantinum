@@ -145,7 +145,7 @@ SettingsRow {
                 anchors.top: parent.top
                 height: implicitHeight
                 implicitHeight: selectorInnerCol.implicitHeight + rootObj.s(24)
-                radius: ThemeBackend.borderRadius
+                radius: Math.min(ThemeBackend.borderRadius, rootObj.s(24))
                 color: gf2.active ? "transparent" : Qt.alpha(ThemeBackend.surface1, 0.35)
 
                 GlassFill {

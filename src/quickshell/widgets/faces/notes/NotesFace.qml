@@ -24,6 +24,8 @@ Item {
     property real minAspect: 0.5
     property real maxAspect: 2.5
     property bool isRound: false
+    readonly property real viewerRadius: Math.min(ThemeBackend.borderRadius, Scaler.s(24))
+    readonly property real viewerItemRadius: Math.max(Scaler.s(8), viewerRadius - Scaler.s(8))
 
     property string nerdFont: ThemeBackend.iconFont
 
@@ -533,7 +535,7 @@ Item {
                 anchors.fill: parent
                 anchors.margins: Scaler.s(8)
                 color: viewerGlass.active ? "transparent" : Qt.alpha(ThemeBackend.surface1, ThemeBackend.elementOpacity)
-                radius: ThemeBackend.borderRadius
+                radius: root.viewerRadius
                 clip: true
 
                 GlassFill {
@@ -581,7 +583,7 @@ Item {
                                 CloseButton {
                                     anchors.fill: parent
                                     size: Scaler.s(32)
-                                    cornerRadius: Scaler.s(8)
+                                    cornerRadius: root.viewerItemRadius
                                     iconFont: root.nerdFont
                                     iconFontSize: Scaler.s(15)
                                     textColor: ThemeBackend.text
@@ -673,7 +675,7 @@ Item {
                     Rectangle {
                         Layout.fillWidth: true
                         Layout.preferredHeight: Scaler.s(34)
-                        radius: Scaler.s(8)
+                        radius: root.viewerItemRadius
                         color: Qt.alpha(ThemeBackend.surface0, ThemeBackend.elementOpacity)
 
                         Text {
@@ -694,7 +696,7 @@ Item {
                         Layout.fillWidth: true
                         Layout.fillHeight: true
                         color: Qt.alpha(ThemeBackend.surface0, ThemeBackend.elementOpacity)
-                        radius: Scaler.s(8)
+                        radius: root.viewerItemRadius
 
                         Flickable {
                             id: previewFlickable

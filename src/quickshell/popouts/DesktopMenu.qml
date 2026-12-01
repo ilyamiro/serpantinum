@@ -73,8 +73,8 @@ PopoutMenuWindow {
 
     readonly property real iconBoxRadius: Math.max(0, Math.min(cornerRadius, s(22)))
     readonly property real rowBoxRadius: Math.max(0, Math.min(cornerRadius, s(18.5)))
-    readonly property real iconButtonRadius: Math.max(0, iconBoxRadius - s(4))
-    readonly property real rowButtonRadius: Math.max(0, rowBoxRadius - s(4))
+    readonly property real iconButtonRadius: Math.max(s(8), iconBoxRadius - s(4))
+    readonly property real rowButtonRadius: Math.max(s(8), rowBoxRadius - s(4))
 
     readonly property color menuBackgroundColor: (typeof ThemeBackend !== "undefined" && ThemeBackend.base) ? ThemeBackend.base : "#1e1e2e"
     readonly property color buttonColor: (typeof ThemeBackend !== "undefined" && ThemeBackend.surface0) ? ThemeBackend.surface0 : "#313244"

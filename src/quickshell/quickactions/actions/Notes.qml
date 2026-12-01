@@ -22,6 +22,8 @@ Item {
     property var interceptedShortcuts: isEditing ? ["Return", "Enter", "Left", "Right", "Up", "Down"] : []
     readonly property var contentField: (typeof contentLoader !== "undefined" && contentLoader) ? contentLoader.item : null
     property string editorSeed: ""
+    readonly property real editorRadius: Math.min(ThemeBackend.borderRadius, s(24))
+    readonly property real editorItemRadius: Math.max(s(8), editorRadius - s(8))
     readonly property bool hasInputFocus: (typeof nameInput !== "undefined" && nameInput.hasFocus) || (!!root.contentField && root.contentField.hasFocus)
 
     function unfocusInputs() {
@@ -783,7 +785,7 @@ Item {
                     anchors.fill: parent
                     anchors.margins: root.s(8)
                     color: editorGlass.active ? "transparent" : Qt.alpha(ThemeBackend.surface1, ThemeBackend.elementOpacity)
-                    radius: ThemeBackend.borderRadius
+                    radius: root.editorRadius
                     clip: true
 
                     GlassFill {
@@ -811,7 +813,7 @@ Item {
                                 CloseButton {
                                     id: closeBtn
                                     size: root.s(32)
-                                    cornerRadius: root.s(8)
+                                    cornerRadius: root.editorItemRadius
                                     iconFont: root.nerdFont
                                     iconFontSize: root.s(15)
                                     textColor: ThemeBackend.text
@@ -912,7 +914,7 @@ Item {
                                 IconButton {
                                     id: pinBtn
                                     size: root.s(32)
-                                    cornerRadius: root.s(8)
+                                    cornerRadius: root.editorItemRadius
                                     iconFont: root.nerdFont
                                     iconFontSize: root.s(15)
                                     buttonIcon: "󰐃"
@@ -926,7 +928,7 @@ Item {
                                 IconButton {
                                     id: markdownPreviewBtn
                                     size: root.s(32)
-                                    cornerRadius: root.s(8)
+                                    cornerRadius: root.editorItemRadius
                                     iconFont: root.nerdFont
                                     iconFontSize: root.s(15)
                                     buttonIcon: root.isMarkdownPreview ? "󰈙" : "󰂺"
@@ -947,7 +949,7 @@ Item {
                                     accentColor: ThemeBackend.mauve
                                     bgOpacity: ThemeBackend.elementOpacity
                                     textColor: ThemeBackend.base
-                                    cornerRadius: root.s(8)
+                                    cornerRadius: root.editorItemRadius
                                     implicitHeight: root.s(32)
                                     Layout.alignment: Qt.AlignVCenter
                                     onClicked: root.saveCurrentNote()
@@ -967,7 +969,7 @@ Item {
                                 bgOpacity: ThemeBackend.elementOpacity
                                 textColor: ThemeBackend.text
                                 placeholderText: I18n.t("quickactions.notes.title_placeholder")
-                                cornerRadius: root.s(8)
+                                cornerRadius: root.editorItemRadius
                                 fontPixelSize: root.s(12)
                                 leadingIcon: ""
                                 showClearButton: true
@@ -977,7 +979,7 @@ Item {
                             Rectangle {
                                 id: previewTitleBar
                                 anchors.fill: parent
-                                radius: root.s(8)
+                                radius: root.editorItemRadius
                                 color: Qt.alpha(ThemeBackend.surface0, ThemeBackend.elementOpacity)
                                 visible: root.isMarkdownPreview
 
@@ -1027,7 +1029,7 @@ Item {
                                     bgOpacity: ThemeBackend.elementOpacity
                                     textColor: ThemeBackend.text
                                     placeholderText: I18n.t("quickactions.notes.content_placeholder")
-                                    cornerRadius: root.s(8)
+                                    cornerRadius: root.editorItemRadius
                                     fontPixelSize: root.s(12)
                                     multiLine: true
                                     leadingIcon: ""
@@ -1039,7 +1041,7 @@ Item {
                                 id: previewContainer
                                 anchors.fill: parent
                                 color: Qt.alpha(ThemeBackend.surface0, ThemeBackend.elementOpacity)
-                                radius: root.s(8)
+                                radius: root.editorItemRadius
                                 visible: root.isMarkdownPreview
 
                                 Flickable {

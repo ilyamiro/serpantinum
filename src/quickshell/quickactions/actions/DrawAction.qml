@@ -1029,6 +1029,8 @@ Item {
                         height: width
                         radius: width / 2
                         color: root.currentTool === "eraser" ? "transparent" : root.currentColor
+                        border.width: root.currentTool === "eraser" ? s(1.5) : 0
+                        border.color: Qt.alpha(root.baseTextColor, 0.7)
                     }
                 }
             }

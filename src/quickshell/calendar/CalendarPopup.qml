@@ -20,6 +20,8 @@ Item {
     implicitHeight: vertical ? window.s(980) : window.s(420)
 
     readonly property real panelRadius: Math.min(ThemeBackend.borderRadius, window.s(28))
+    readonly property real calendarCardRadius: Math.min(ThemeBackend.borderRadius, window.s(26))
+    readonly property real calendarNavRadius: Math.max(window.s(8), calendarCardRadius - window.s(12))
     property color backgroundColor: Qt.alpha(ThemeBackend.base, ThemeBackend.elementOpacity)
     property real cornerTopLeft: panelRadius
     property real cornerTopRight: panelRadius
@@ -547,7 +549,7 @@ Item {
                 Layout.preferredHeight: window.vertical ? window.s(290) : window.s(330)
                 Layout.alignment: Qt.AlignVCenter
                 color: calendarGlass.active ? "transparent" : (Festive.decorations ? Qt.alpha(Qt.tint(ThemeBackend.surface0, Qt.rgba(Festive.green.r, Festive.green.g, Festive.green.b, 0.16)), 0.28) : Qt.alpha(ThemeBackend.surface0, 0.2))
-                radius: ThemeBackend.borderRadius
+                radius: window.calendarCardRadius
 
                 opacity: window.introCalendar
                 transform: Translate { x: -window.s(40) * (1.0 - window.introCalendar) }
@@ -598,7 +600,7 @@ Item {
                                 id: todayJumpBtn
                                 anchors.fill: parent
                                 size: window.s(28)
-                                cornerRadius: window.s(8)
+                                cornerRadius: window.calendarNavRadius
                                 buttonIcon: "󰃭"
                                 iconFontSize: window.s(14)
                                 accentColor: Festive.decorations ? Qt.tint(ThemeBackend.surface0, Qt.rgba(Festive.red.r, Festive.red.g, Festive.red.b, 0.28)) : ThemeBackend.surface0
@@ -640,7 +642,7 @@ Item {
                                 id: prevMonthBtn
                                 anchors.fill: parent
                                 size: window.s(28)
-                                cornerRadius: window.s(8)
+                                cornerRadius: window.calendarNavRadius
                                 buttonIcon: I18n.rtl ? "" : ""
                                 iconFontSize: window.s(14)
                                 accentColor: Festive.decorations ? Qt.tint(ThemeBackend.surface0, Qt.rgba(Festive.green.r, Festive.green.g, Festive.green.b, 0.24)) : ThemeBackend.surface0
@@ -698,7 +700,7 @@ Item {
                                 id: nextMonthBtn
                                 anchors.fill: parent
                                 size: window.s(28)
-                                cornerRadius: window.s(8)
+                                cornerRadius: window.calendarNavRadius
                                 buttonIcon: I18n.rtl ? "" : ""
                                 iconFontSize: window.s(14)
                                 accentColor: Festive.decorations ? Qt.tint(ThemeBackend.surface0, Qt.rgba(Festive.green.r, Festive.green.g, Festive.green.b, 0.24)) : ThemeBackend.surface0

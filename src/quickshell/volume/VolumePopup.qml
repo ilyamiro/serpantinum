@@ -724,7 +724,7 @@ HostedPanel {
                             Behavior on opacity { NumberAnimation { duration: 500; easing.type: Easing.OutQuint } }
                             Behavior on transform { NumberAnimation { duration: 500; easing.type: Easing.OutQuint } }
 
-                            radius: ThemeBackend.borderRadius
+                            radius: Math.min(ThemeBackend.borderRadius, window.s(24))
 
                             property bool isHovered: cardMa.containsMouse && !isActiveNode
 

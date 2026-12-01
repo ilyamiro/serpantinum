@@ -69,6 +69,9 @@ PopoutMenuWindow {
     readonly property real cornerRadius: ThemeBackend.borderRadius !== undefined && ThemeBackend.borderRadius !== null
         ? ThemeBackend.borderRadius
         : s(12)
+    readonly property real boxRadius: Math.max(0, Math.min(cornerRadius, s(18.5)))
+    readonly property real itemRadius: Math.max(s(8), boxRadius - s(4))
+    readonly property real windowItemRadius: Math.max(s(7), boxRadius - s(4))
 
     readonly property real menuOffset: s(16) + (dockSettings.floating ? s(8) : 0)
     readonly property real dockButtonSize: DockAppMenuController.buttonSize > 0 ? DockAppMenuController.buttonSize : (dockSettings.elementSize ? s(dockSettings.elementSize) : s(44))
@@ -143,7 +146,7 @@ PopoutMenuWindow {
             Layout.fillWidth: true
             Layout.preferredHeight: dockAppMenuWindow.s(32) + dockAppMenuWindow.s(8)
             color: Qt.alpha(ThemeBackend.base, ThemeBackend.elementOpacity)
-            radius: dockAppMenuWindow.cornerRadius
+            radius: dockAppMenuWindow.boxRadius
             clip: true
 
             WallpaperBlur {
@@ -158,7 +161,7 @@ PopoutMenuWindow {
 
                 ClickButton {
                     anchors.fill: parent
-                    cornerRadius: dockAppMenuWindow.s(8)
+                    cornerRadius: dockAppMenuWindow.itemRadius
                     contentAlignment: Qt.AlignLeft
                     horizontalPadding: dockAppMenuWindow.s(40)
                     textFontSize: dockAppMenuWindow.s(12)
@@ -219,7 +222,7 @@ PopoutMenuWindow {
             Layout.fillWidth: true
             Layout.preferredHeight: windowsCol.implicitHeight + dockAppMenuWindow.s(8)
             color: Qt.alpha(ThemeBackend.base, ThemeBackend.elementOpacity)
-            radius: dockAppMenuWindow.cornerRadius
+            radius: dockAppMenuWindow.boxRadius
             clip: true
 
             WallpaperBlur {
@@ -250,7 +253,7 @@ PopoutMenuWindow {
                         ClickButton {
                             Layout.fillWidth: true
                             Layout.fillHeight: true
-                            cornerRadius: dockAppMenuWindow.s(7)
+                            cornerRadius: dockAppMenuWindow.windowItemRadius
                             contentAlignment: Qt.AlignLeft
                             horizontalPadding: dockAppMenuWindow.s(8)
                             buttonIcon: "󰖲"
@@ -285,7 +288,7 @@ PopoutMenuWindow {
                                 width: dockAppMenuWindow.s(30)
                                 height: dockAppMenuWindow.s(30)
                                 size: dockAppMenuWindow.s(30)
-                                cornerRadius: dockAppMenuWindow.s(7)
+                                cornerRadius: dockAppMenuWindow.windowItemRadius
                                 accentColor: ThemeBackend.surface0
                                 bgOpacity: ThemeBackend.elementOpacity
                                 textColor: ThemeBackend.red
@@ -311,7 +314,7 @@ PopoutMenuWindow {
             Layout.fillWidth: true
             Layout.preferredHeight: actionsCol.implicitHeight + dockAppMenuWindow.s(8)
             color: Qt.alpha(ThemeBackend.base, ThemeBackend.elementOpacity)
-            radius: dockAppMenuWindow.cornerRadius
+            radius: dockAppMenuWindow.boxRadius
             clip: true
 
             WallpaperBlur {
@@ -331,7 +334,7 @@ PopoutMenuWindow {
                 ClickButton {
                     Layout.fillWidth: true
                     Layout.preferredHeight: dockAppMenuWindow.s(29)
-                    cornerRadius: dockAppMenuWindow.s(8)
+                    cornerRadius: dockAppMenuWindow.itemRadius
                     contentAlignment: Qt.AlignLeft
                     horizontalPadding: dockAppMenuWindow.s(8)
                     buttonIcon: "󰐕"
@@ -353,7 +356,7 @@ PopoutMenuWindow {
                 ClickButton {
                     Layout.fillWidth: true
                     Layout.preferredHeight: dockAppMenuWindow.s(29)
-                    cornerRadius: dockAppMenuWindow.s(8)
+                    cornerRadius: dockAppMenuWindow.itemRadius
                     contentAlignment: Qt.AlignLeft
                     horizontalPadding: dockAppMenuWindow.s(8)
                     buttonIcon: DockAppMenuController.isPinned ? "󰤰" : "󰤱"
