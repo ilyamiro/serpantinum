@@ -1,3 +1,27 @@
+### 2.6.4
+
+- chore: pin serpantinum-core 0.9.0
+- feat(whatsnew): add 2.6.4 release notes
+- feat(clipboard): keep the clipboard history in serpantinum-core instead of cliphist
+- fix(clipboard): drain wl-paste stdin before exiting to avoid SIGPIPE (#659)
+- chore: pin serpantinum-core 0.8.2
+- feat(presets): show lockscreen previews on preset pages
+- feat(presets): save and share the lockscreen layout with presets
+- fix(presets): keep sort and search filters when returning from a preset
+- fix(presets): refresh cached preset lists when likes or comments change
+- feat(presets): show comment counts on preset cards
+- feat(presets): add preset comments and cut D1 reads with tag snapshots and longer list caching
+- fix(wellbeing): match tab margins to other tabs and clamp week card radius
+- fix: keep inner elements inside rounded containers at large theme border radiuses
+- refactor(presets): replace the live wallpaper player with a live badge on the preset view
+- feat(presets): limit video presets to 2 and 100 MB per day
+- feat(presets): separate image and video preset quotas with 25 live and 5 daily videos up to 250 MB
+- fix(desktop-menu): clamp corner radii for large theme border radiuses
+- feat(presets): support video wallpapers in community presets with a 50 MB daily limit
+- feat(presets): show a video frame on personal preset cards with live wallpapers
+- style(widgets): place settings before reboot in material user face
+- feat(widgets): restyle material user face with decor header and reboot button
+
 ### 2.6.3
 
 - feat(whatsnew): add 2.6.3 release notes
