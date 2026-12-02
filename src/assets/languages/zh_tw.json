@@ -2221,7 +2221,8 @@
       "usageStyle": "樣式",
       "visualizerStyle": "視覺化器樣式",
       "updateRate": "每分鐘更新次數",
-      "perMinute": "/分"
+      "perMinute": "/分",
+      "showVisualizer": "顯示視覺化"
     },
     "align": {
       "left": "靠左",

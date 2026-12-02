@@ -39,8 +39,9 @@ Item {
     property bool showTime: true
     property bool showArtist: true
     property bool showBars: true
+    property bool showVisualizer: true
 
-    property bool isVisVisible: visible && showBars
+    property bool isVisVisible: visible && showBars && showVisualizer
 
     property bool isSubscribed: false
 
@@ -138,7 +139,7 @@ Item {
 
         Item {
             anchors.fill: parent
-            visible: root.showBars
+            visible: root.showBars && root.showVisualizer
             layer.enabled: true
             layer.effect: MultiEffect {
                 maskEnabled: true

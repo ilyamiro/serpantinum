@@ -2236,7 +2236,8 @@
       "usageStyle": "Стиль",
       "visualizerStyle": "Стиль візуалізатора",
       "updateRate": "Оновлень за хвилину",
-      "perMinute": "/хв"
+      "perMinute": "/хв",
+      "showVisualizer": "Показувати візуалізатор"
     },
     "align": {
       "left": "Зліва",

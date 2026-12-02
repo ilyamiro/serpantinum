@@ -2221,7 +2221,8 @@
       "usageStyle": "سبک",
       "visualizerStyle": "سبک تصویرساز",
       "updateRate": "به‌روزرسانی در دقیقه",
-      "perMinute": "/دقیقه"
+      "perMinute": "/دقیقه",
+      "showVisualizer": "نمایش بصری‌ساز"
     },
     "align": {
       "left": "چپ",

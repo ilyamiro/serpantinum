@@ -2221,7 +2221,8 @@
       "usageStyle": "Stil",
       "visualizerStyle": "Görselleştirici stili",
       "updateRate": "Dakikadaki güncelleme",
-      "perMinute": "/dk"
+      "perMinute": "/dk",
+      "showVisualizer": "Görselleştiriciyi göster"
     },
     "align": {
       "left": "Sol",

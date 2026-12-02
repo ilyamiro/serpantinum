@@ -2236,7 +2236,8 @@
       "hideText": "Hide text",
       "textContent": "Text",
       "updateRate": "Updates per minute",
-      "perMinute": "/min"
+      "perMinute": "/min",
+      "showVisualizer": "Show visualizer"
     },
     "align": {
       "left": "Left",

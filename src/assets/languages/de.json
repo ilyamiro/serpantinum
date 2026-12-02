@@ -2222,7 +2222,8 @@
       "usageStyle": "Stil",
       "visualizerStyle": "Visualizer-Stil",
       "updateRate": "Aktualisierungen pro Minute",
-      "perMinute": "/min"
+      "perMinute": "/min",
+      "showVisualizer": "Visualisierer anzeigen"
     },
     "align": {
       "left": "Links",

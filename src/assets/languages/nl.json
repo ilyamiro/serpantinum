@@ -2221,7 +2221,8 @@
       "usageStyle": "Stijl",
       "visualizerStyle": "Visualizerstijl",
       "updateRate": "Updates per minuut",
-      "perMinute": "/min"
+      "perMinute": "/min",
+      "showVisualizer": "Visualizer tonen"
     },
     "align": {
       "left": "Links",

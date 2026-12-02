@@ -2221,7 +2221,8 @@
       "usageStyle": "Üslub",
       "visualizerStyle": "Vizuallaşdırıcı üslubu",
       "updateRate": "Dəqiqədə yeniləmə",
-      "perMinute": "/dəq"
+      "perMinute": "/dəq",
+      "showVisualizer": "Vizualizatoru göstər"
     },
     "align": {
       "left": "Sol",

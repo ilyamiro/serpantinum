@@ -2221,7 +2221,8 @@
       "hideText": "Sakrij tekst",
       "textContent": "Tekst",
       "updateRate": "Osvježavanja u minuti",
-      "perMinute": "/min"
+      "perMinute": "/min",
+      "showVisualizer": "Prikaži vizualizator"
     },
     "align": {
       "left": "Lijevo",

@@ -2221,7 +2221,8 @@
       "usageStyle": "Ոճ",
       "visualizerStyle": "Վիզուալիզատորի ոճ",
       "updateRate": "Թարմացումներ րոպեում",
-      "perMinute": "/ր"
+      "perMinute": "/ր",
+      "showVisualizer": "Ցույց տալ վիզուալիզատորը"
     },
     "align": {
       "left": "Ձախ",

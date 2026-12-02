@@ -645,7 +645,8 @@
       "usageStyle": "スタイル",
       "visualizerStyle": "ビジュアライザーのスタイル",
       "updateRate": "1分あたりの更新回数",
-      "perMinute": "/分"
+      "perMinute": "/分",
+      "showVisualizer": "ビジュアライザーを表示"
     },
     "align": {
       "left": "左揃え",

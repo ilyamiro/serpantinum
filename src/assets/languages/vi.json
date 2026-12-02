@@ -2221,7 +2221,8 @@
       "usageStyle": "Kiểu",
       "visualizerStyle": "Kiểu trình hiển thị",
       "updateRate": "Số lần cập nhật mỗi phút",
-      "perMinute": "/phút"
+      "perMinute": "/phút",
+      "showVisualizer": "Hiện bộ hiển thị âm thanh"
     },
     "align": {
       "left": "Trái",

@@ -2221,7 +2221,8 @@
       "usageStyle": "Estilo",
       "visualizerStyle": "Estilo do visualizador",
       "updateRate": "Atualizações por minuto",
-      "perMinute": "/min"
+      "perMinute": "/min",
+      "showVisualizer": "Mostrar visualizador"
     },
     "align": {
       "left": "Esquerda",

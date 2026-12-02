@@ -2230,7 +2230,8 @@
       "hideText": "Сакриј текст",
       "textContent": "Текст",
       "updateRate": "Освежавања у минуту",
-      "perMinute": "/мин"
+      "perMinute": "/мин",
+      "showVisualizer": "Прикажи визуализатор"
     },
     "align": {
       "left": "Лево",

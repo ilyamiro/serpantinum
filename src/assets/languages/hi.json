@@ -2221,7 +2221,8 @@
       "usageStyle": "शैली",
       "visualizerStyle": "विज़ुअलाइज़र शैली",
       "updateRate": "प्रति मिनट अपडेट",
-      "perMinute": "/मिनट"
+      "perMinute": "/मिनट",
+      "showVisualizer": "विज़ुअलाइज़र दिखाएँ"
     },
     "align": {
       "left": "बाएं",

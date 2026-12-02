@@ -651,7 +651,8 @@
       "usageStyle": "Styl",
       "visualizerStyle": "Styl wizualizatora",
       "updateRate": "Odświeżenia na minutę",
-      "perMinute": "/min"
+      "perMinute": "/min",
+      "showVisualizer": "Pokaż wizualizer"
     },
     "align": {
       "left": "Do lewej",

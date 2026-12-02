@@ -223,6 +223,15 @@ QtObject {
                     defaultValue: false
                 },
                 {
+                    id: "showVisualizer",
+                    type: "toggle",
+                    property: "showVisualizer",
+                    label: I18n.t("widgets.settings.showVisualizer", "Show visualizer"),
+                    row: "bottom",
+                    variants: ["full", "cover"],
+                    defaultValue: true
+                },
+                {
                     id: "continuous",
                     type: "segmented",
                     property: "continuous",

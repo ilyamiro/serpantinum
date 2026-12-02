@@ -2221,7 +2221,8 @@
       "usageStyle": "Gaya",
       "visualizerStyle": "Gaya visualizer",
       "updateRate": "Pembaruan per menit",
-      "perMinute": "/mnt"
+      "perMinute": "/mnt",
+      "showVisualizer": "Tampilkan visualizer"
     },
     "align": {
       "left": "Kiri",

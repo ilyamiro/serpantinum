@@ -2221,7 +2221,8 @@
       "usageStyle": "스타일",
       "visualizerStyle": "비주얼라이저 스타일",
       "updateRate": "분당 업데이트",
-      "perMinute": "/분"
+      "perMinute": "/분",
+      "showVisualizer": "비주얼라이저 표시"
     },
     "align": {
       "left": "왼쪽",

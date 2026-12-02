@@ -2221,7 +2221,8 @@
       "usageStyle": "Стил",
       "visualizerStyle": "Стил на визуализатора",
       "updateRate": "Обновявания в минута",
-      "perMinute": "/мин"
+      "perMinute": "/мин",
+      "showVisualizer": "Показване на визуализатора"
     },
     "align": {
       "left": "Ляво",

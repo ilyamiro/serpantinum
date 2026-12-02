@@ -11,6 +11,7 @@ Item {
     anchors.fill: parent
 
     property bool previewMode: false
+    property bool showVisualizer: true
     property real surfaceOpacity: 1.0
 
     property real minWidth: 200
@@ -32,7 +33,7 @@ Item {
         target: Spectrum
         acquire: "registerConsumer"
         release: "unregisterConsumer"
-        wanted: root.visible
+        wanted: root.visible && root.showVisualizer
     }
 
     function formatTime(sec) {
@@ -98,6 +99,7 @@ Item {
         }
 
         Visualizer {
+            visible: root.showVisualizer
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.bottom: parent.bottom
@@ -120,7 +122,7 @@ Item {
         anchors.bottom: parent.bottom
         anchors.leftMargin: root.u(16)
         anchors.rightMargin: root.u(16)
-        anchors.bottomMargin: root.u(34)
+        anchors.bottomMargin: root.u(root.showVisualizer ? 34 : 16)
         spacing: root.u(4)
 
         MarqueeText {

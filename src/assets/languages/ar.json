@@ -2521,7 +2521,8 @@
       "usageStyle": "النمط",
       "visualizerStyle": "نمط المرئي",
       "updateRate": "التحديثات في الدقيقة",
-      "perMinute": "/دقيقة"
+      "perMinute": "/دقيقة",
+      "showVisualizer": "إظهار المرئي الصوتي"
     },
     "system": {
       "desc": "مراقب الأداء ومفاتيح الطاقة والإعدادات السريعة",
