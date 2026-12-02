@@ -287,6 +287,19 @@
         "desc": "Choose profile picture",
         "select": "Select"
       },
+      "quote": {
+        "title": "Motto & Quote",
+        "desc": "Display a personal quote on lock screen and desktop widget",
+        "placeholder": "Enter your quote or motto...",
+        "lock_position": {
+          "title": "Lock screen quote position",
+          "desc": "Select where the quote appears on the lock screen"
+        },
+        "pos_both": "Both (Clock & Avatar)",
+        "pos_clock": "Under Clock only",
+        "pos_dialog": "Under Avatar only",
+        "pos_off": "Off"
+      },
       "mutesfx": {
         "title": "Mute SFX",
         "desc": "Disable user interface sound effects"
@@ -2170,13 +2183,15 @@
       "github": "Github",
       "time": "Time",
       "notes": "Notes",
-      "text": "Text"
+      "text": "Text",
+      "quote": "Quote"
     },
     "variants": {
       "digital": "Digital",
       "analog": "Analog",
       "full": "Full",
       "minimal": "Minimal",
+      "card": "Card",
       "round": "Round",
       "compact": "Compact",
       "rect": "Rect",
@@ -2775,5 +2790,8 @@
       "preset_video_frame": "Personal preset cards show a frame of their live wallpaper",
       "user_widget": "Restyled material user widget with a decorated header and a reboot button"
     }
+  },
+  "quote": {
+    "default_text": "The only way to do great work is to love what you do."
   }
 }
