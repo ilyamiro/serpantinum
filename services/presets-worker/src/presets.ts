@@ -256,6 +256,26 @@ export async function listTags(ctx: Ctx): Promise<Response> {
   return new Response(body, { headers });
 }
 
+export const FRESH_DAYS = 14;
+export const FRESH_LIMIT = 12;
+export const FRESH_MIN_DOWNLOADS = 2;
+export const FRESH_SQL = `${SELECT_PRESET} WHERE p.hidden = 0 AND p.created > ? AND (p.downloads >= ? OR EXISTS (SELECT 1 FROM likes l WHERE l.preset_id = p.id AND l.user_id <> p.author_id)) ORDER BY p.trending DESC, p.created DESC, p.id DESC LIMIT ?`;
+
+export async function listFresh(ctx: Ctx): Promise<Response> {
+  const version = await listCacheVersion(ctx.env);
+  const key = new Request(`https://list-cache.invalid/v1/fresh?v=${version}`);
+  const cache = caches.default;
+  const hit = await cache.match(key);
+  if (hit) return new Response(hit.body, { status: hit.status, headers: hit.headers });
+  const result = await ctx.env.DB.prepare(FRESH_SQL)
+    .bind(Date.now() - FRESH_DAYS * 86_400_000, FRESH_MIN_DOWNLOADS, FRESH_LIMIT)
+    .all<PresetRow>();
+  const body = JSON.stringify({ presets: result.results.map(summaryOf) });
+  const headers = { "Content-Type": "application/json; charset=utf-8", "Cache-Control": `public, max-age=${LIST_TTL}` };
+  ctx.ec.waitUntil(cache.put(key, new Response(body, { headers })));
+  return new Response(body, { headers });
+}
+
 async function loadRow(env: Env, id: string): Promise<PresetRow | null> {
   return env.DB.prepare(`${SELECT_PRESET} WHERE p.id = ?`).bind(id).first<PresetRow>();
 }
@@ -302,8 +322,8 @@ async function likeCount(env: Env, id: string): Promise<number> {
 export async function like(ctx: Ctx): Promise<Response> {
   const user = await requireActive(ctx);
   await visibleRow(ctx.env, ctx.params.id, user);
-  const result = await ctx.env.DB.prepare("INSERT OR IGNORE INTO likes(preset_id, user_id) VALUES (?, ?)")
-    .bind(ctx.params.id, user.id)
+  const result = await ctx.env.DB.prepare("INSERT OR IGNORE INTO likes(preset_id, user_id, created) VALUES (?, ?, ?)")
+    .bind(ctx.params.id, user.id, Date.now())
     .run();
   if (result.meta.changes > 0) {
     await ctx.env.DB.batch([

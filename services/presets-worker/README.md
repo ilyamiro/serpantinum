@@ -36,7 +36,7 @@ wrangler.jsonc          bindings, cron, vars, env.dev
 migrations/0001_init.sql
 src/index.ts            router, CORS, scheduled entry
 src/auth.ts             OAuth, dev-login, sessions, /v1/me
-src/presets.ts          list (cache), detail, download, like, report, delete, admin
+src/presets.ts          list (cache), fresh row, detail, download, like, report, delete, admin
 src/comments.ts         comment list, post (cooldown and limits), delete
 src/upload.ts           multipart validation and publish pipeline
 src/safety.ts           sanitize / sanitizeWidgets (imports src/assets/community/allowlist.json)
@@ -57,6 +57,7 @@ Base `/v1`, JSON, CORS for `ALLOWED_ORIGINS`. Auth: `Authorization: Bearer <sess
 | Method and path | Auth | Notes |
 |---|---|---|
 | `GET /presets?sort=trending\|popular\|new&q=&tag=&color=&author=&liked=1&cursor=` | only with `liked=1` | `liked=1` lists the caller's liked presets, uncached. `color` is one of `red, orange, yellow, green, blue, purple, pink, monochrome`, the wallpaper picker groups, matched on `mauve` or `blue`. 24 per page. Cached 300 s under `list_version` (uploads, deletes, reports, hides) and `counts_version` (likes and comments), so new counts show at once. Returns `{ presets, next }` |
+| `GET /fresh` | - | Up to 12 presets from the last 14 days with at least 2 downloads or a like from someone other than the author, by `trending`. Cached like the list. Returns `{ presets }`; the site shuffles them into the Fresh row on the Trending tab |
 | `GET /presets/:id` | optional | Detail, plus `palette` and `hidden` |
 | `POST /presets/:id/download` | - | 204, deduped per salted IP (/64 for IPv6) per preset per UTC day |
 | `PUT` / `DELETE /presets/:id/like` | yes | `{ likes }` |
@@ -75,7 +76,7 @@ Base `/v1`, JSON, CORS for `ALLOWED_ORIGINS`. Auth: `Authorization: Bearer <sess
 
 Uploads are limited to: JPEG preview <= 600 KB and <= 1920x1200, JPEG wallpaper <= 10 MB and <= 3840x3840, `preset` <= 256 KB, video <= 50 MB (MP4, MOV, WebM or MKV, checked by header), transparent PNG overlay <= 1.5 MB and no larger than the preview. Image and video presets have separate quotas per author: 100 live image presets and 10 image uploads per rolling 24 h; 25 live video presets, 2 video uploads and 100 MB of video per rolling 24 h (`quota_video`, tracked in `uploads.video_bytes`). `/me` reports `live`/`today`, `liveVideo`/`videosToday`/`videoToday` and their `max*` limits. Uploads also require GitHub accounts at least 30 days old. The stored `preset.json` is always the re-sanitized version.
 
-Cron `0 * * * *`: recompute `trending` (sum of daily downloads weighted by 0.95^age over 30 days, only changed rows are written), purge `download_seen` older than today, purge expired sessions, and trim old `downloads_daily` and `uploads` rows.
+Cron `0 * * * *`: recompute `trending`, only changed rows are written. Each day's activity is its downloads plus 3 per like (likes by the preset's author do not count). The score is that activity weighted by 0.85^age over 21 days, times a growth factor: activity in the last 3 days against the rate of the 11 days before them (scaled to the part of today that has passed, plus a prior of 3), clamped to 0.75 to 2. A steady preset keeps its score, a fast riser gets up to twice its weight and a fading one loses at most a quarter on top of the decay, purge `download_seen` older than today, purge expired sessions, and trim old `downloads_daily` and `uploads` rows.
 
 ## Deployment checklist
 

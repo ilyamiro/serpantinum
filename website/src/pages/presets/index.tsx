@@ -2,6 +2,7 @@ import {useCallback, useEffect, useRef, useState, type ReactNode} from 'react';
 import Layout from '@theme/Layout';
 import BrowserOnly from '@docusaurus/BrowserOnly';
 import AuthBar from '@site/src/components/Presets/AuthBar';
+import FreshPicks, {useFreshPicks} from '@site/src/components/Presets/FreshPicks';
 import PresetCard from '@site/src/components/Presets/PresetCard';
 import {
   apiFetch,
@@ -173,6 +174,8 @@ function Browse(): ReactNode {
     syncParam('author', nextAuthor);
   }, []);
 
+  const fresh = useFreshPicks(base, sort === 'trending' && !debounced && !tag && !color && !author && !liked);
+
   const chipTags = tag && !topTags.some((entry) => entry.tag === tag) ? [{tag, count: 0}, ...topTags] : topTags;
   const visibleTags = chipTags.filter((entry, index) => index < VISIBLE_TAGS || entry.tag === tag);
   const hasMoreTags = chipTags.length > VISIBLE_TAGS;
@@ -196,7 +199,7 @@ function Browse(): ReactNode {
   }, [tagsOpen]);
 
   return (
-    <div className={styles.page}>
+    <div className={`${styles.page} ${styles.pageWide}`}>
       <div className={styles.header}>
         <div>
           <h1 className={styles.title}>Community presets</h1>
@@ -328,37 +331,42 @@ function Browse(): ReactNode {
         </div>
       )}
 
-      <div className={styles.grid}>
-        {loading &&
-          Array.from({length: 8}, (_, index) => <div key={index} className={styles.skeleton} />)}
-        {!loading && error && (
-          <div className={styles.state}>
-            <p className={styles.stateTitle}>Could not load presets</p>
-            <p>{error}</p>
-            <button type="button" className={styles.button} onClick={() => setReloadKey((key) => key + 1)}>
-              Try again
-            </button>
+      <div className={fresh.length > 0 ? styles.browseWithFresh : undefined}>
+        <div>
+          <div className={styles.grid}>
+            {loading &&
+              Array.from({length: 8}, (_, index) => <div key={index} className={styles.skeleton} />)}
+            {!loading && error && (
+              <div className={styles.state}>
+                <p className={styles.stateTitle}>Could not load presets</p>
+                <p>{error}</p>
+                <button type="button" className={styles.button} onClick={() => setReloadKey((key) => key + 1)}>
+                  Try again
+                </button>
+              </div>
+            )}
+            {!loading && !error && items.length === 0 && (
+              <div className={styles.state}>
+                <p className={styles.stateTitle}>No presets found</p>
+                <p>{liked ? 'Presets you like will show up here.' : 'Try another search or filter.'}</p>
+              </div>
+            )}
+            {!loading &&
+              items.map((preset) => (
+                <PresetCard key={preset.id} preset={preset} onAuthor={selectAuthor} />
+              ))}
           </div>
-        )}
-        {!loading && !error && items.length === 0 && (
-          <div className={styles.state}>
-            <p className={styles.stateTitle}>No presets found</p>
-            <p>{liked ? 'Presets you like will show up here.' : 'Try another search or filter.'}</p>
-          </div>
-        )}
-        {!loading &&
-          items.map((preset) => (
-            <PresetCard key={preset.id} preset={preset} onAuthor={selectAuthor} />
-          ))}
-      </div>
 
-      {!loading && next && (
-        <div className={styles.loadMore}>
-          <button type="button" className={styles.button} disabled={loadingMore} onClick={loadMore}>
-            {loadingMore ? 'Loading' : 'Load more'}
-          </button>
+          {!loading && next && (
+            <div className={styles.loadMore}>
+              <button type="button" className={styles.button} disabled={loadingMore} onClick={loadMore}>
+                {loadingMore ? 'Loading' : 'Load more'}
+              </button>
+            </div>
+          )}
         </div>
-      )}
+        {fresh.length > 0 && <FreshPicks items={fresh} />}
+      </div>
     </div>
   );
 }

@@ -12,10 +12,10 @@ import {
 } from "../src/quota";
 import type { Usage } from "../src/quota";
 import { signState, STATE_MAX_AGE_MS, verifyState } from "../src/state";
-import { computeTrending } from "../src/trending";
-import { canonicalJson, expandIpv6, ipPrefix, randomId } from "../src/util";
+import { computeTrending, LIKE_WEIGHT, MAX_BOOST, TRENDING_DAYS, TRENDING_DECAY } from "../src/trending";
+import { canonicalJson, expandIpv6, ipPrefix, randomId, utcDay } from "../src/util";
 import { DatabaseSync } from "node:sqlite";
-import { COLOR_FILTER_SQL, parseListQuery, TAG_FILTER_SQL, TOP_TAGS_SQL } from "../src/presets";
+import { COLOR_FILTER_SQL, FRESH_SQL, parseListQuery, TAG_FILTER_SQL, TOP_TAGS_SQL } from "../src/presets";
 
 describe("quota", () => {
   const usage = (u: Partial<Usage> = {}): Usage => ({ live: 0, liveVideo: 0, today: 0, videosToday: 0, videoBytesToday: 0, ...u });
@@ -87,21 +87,54 @@ describe("signed state", () => {
 });
 
 describe("trending", () => {
-  it("weights downloads by 0.95^age and ignores old or future days", () => {
+  const endOfDay = Date.parse("2026-11-30T23:59:59Z");
+  const steady = (id: string, perDay: number, days: number) =>
+    Array.from({ length: days }, (_, age) => ({ preset_id: id, day: utcDay(endOfDay - age * 86_400_000), count: perDay }));
+
+  it("ignores old and future days", () => {
     const scores = computeTrending(
       [
-        { preset_id: "a", day: "2026-11-30", count: 10 },
-        { preset_id: "a", day: "2026-11-29", count: 10 },
-        { preset_id: "b", day: "2026-11-20", count: 100 },
         { preset_id: "c", day: "2026-10-01", count: 999 },
         { preset_id: "d", day: "2026-12-05", count: 999 },
       ],
-      "2026-11-30",
+      [],
+      endOfDay,
     );
-    expect(scores.get("a")).toBeCloseTo(10 + 10 * 0.95, 6);
-    expect(scores.get("b")).toBeCloseTo(100 * Math.pow(0.95, 10), 6);
-    expect(scores.has("c")).toBe(false);
-    expect(scores.has("d")).toBe(false);
+    expect(scores.size).toBe(0);
+  });
+
+  it("keeps a steadily popular preset at its decayed sum", () => {
+    const score = computeTrending(steady("a", 20, 40), [], endOfDay).get("a")!;
+    let momentum = 0;
+    for (let age = 0; age < TRENDING_DAYS; age++) momentum += 20 * Math.pow(TRENDING_DECAY, age);
+    expect(score).toBeCloseTo(momentum, 1);
+  });
+
+  it("boosts a fast riser up to the cap and counts likes", () => {
+    const rows = [
+      { preset_id: "n", day: "2026-11-30", count: 10 },
+      { preset_id: "n", day: "2026-11-29", count: 10 },
+    ];
+    const plain = computeTrending(rows, [], endOfDay).get("n")!;
+    expect(plain).toBeCloseTo((10 + 10 * TRENDING_DECAY) * MAX_BOOST, 6);
+    const liked = computeTrending(rows, [{ preset_id: "n", day: "2026-11-30", count: 2 }], endOfDay).get("n")!;
+    expect(liked).toBeCloseTo((10 + 2 * LIKE_WEIGHT + 10 * TRENDING_DECAY) * MAX_BOOST, 6);
+  });
+
+  it("lets a declining preset fade gradually, not at once", () => {
+    const rows = [...steady("a", 20, 40).slice(3), ...steady("a", 5, 3)];
+    const score = computeTrending(rows, [], endOfDay).get("a")!;
+    const steadyScore = computeTrending(steady("a", 20, 40), [], endOfDay).get("a")!;
+    expect(score / steadyScore).toBeGreaterThan(0.4);
+    expect(score / steadyScore).toBeLessThan(0.75);
+  });
+
+  it("does not punish the partial current day", () => {
+    const morning = Date.parse("2026-11-30T01:00:00Z");
+    const rows = [...steady("a", 20, 40).slice(1), { preset_id: "a", day: "2026-11-30", count: 1 }];
+    let momentum = 1;
+    for (let age = 1; age < TRENDING_DAYS; age++) momentum += 20 * Math.pow(TRENDING_DECAY, age);
+    expect(computeTrending(rows, [], morning).get("a")! / momentum).toBeGreaterThan(0.95);
   });
 });
 
@@ -186,5 +219,31 @@ describe("canonicalJson", () => {
     expect(canonicalJson({ b: 1, a: [{ y: 2, x: 1 }] })).toBe(canonicalJson({ a: [{ x: 1, y: 2 }], b: 1 }));
     expect(canonicalJson([1, 2])).not.toBe(canonicalJson([2, 1]));
     expect(canonicalJson({ x: 10 })).not.toBe(canonicalJson({ x: 11 }));
+  });
+});
+
+describe("fresh sql", () => {
+  const db = new DatabaseSync(":memory:");
+  db.exec("CREATE TABLE users (id INTEGER, login TEXT, avatar TEXT)");
+  db.exec("CREATE TABLE presets (id TEXT, author_id INTEGER, created INTEGER, downloads INTEGER, trending REAL, hidden INTEGER)");
+  db.exec("CREATE TABLE likes (preset_id TEXT, user_id INTEGER)");
+  db.exec("INSERT INTO users VALUES (1, 'alice', ''), (2, 'bob', '')");
+  const add = db.prepare("INSERT INTO presets VALUES (?, 1, ?, ?, ?, ?)");
+  const now = 100 * 86_400_000;
+  const day = 86_400_000;
+  add.run("downloaded", now - day, 2, 5, 0);
+  add.run("liked", now - day, 0, 1, 0);
+  add.run("selfliked", now - day, 1, 0, 0);
+  add.run("unnoticed", now - day, 1, 0, 0);
+  add.run("old", now - 20 * day, 50, 50, 0);
+  add.run("hidden", now - day, 50, 50, 1);
+  db.exec("INSERT INTO likes VALUES ('liked', 2), ('selfliked', 1)");
+
+  it("keeps recent presets with downloads or a like from someone else, by trending", () => {
+    const ids = db
+      .prepare(FRESH_SQL)
+      .all(now - 14 * day, 2, 12)
+      .map((r) => r.id);
+    expect(ids).toEqual(["downloaded", "liked"]);
   });
 });

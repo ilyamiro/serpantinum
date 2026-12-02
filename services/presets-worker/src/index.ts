@@ -5,7 +5,7 @@ import type { Env } from "./env";
 import { ApiError } from "./errors";
 import type { Ctx } from "./http";
 import { corsHeaders, errorResponse, json } from "./http";
-import { deletePreset, getPreset, like, listPresets, listTags, recordDownload, report, setBanned, setHidden, unlike } from "./presets";
+import { deletePreset, getPreset, like, listFresh, listPresets, listTags, recordDownload, report, setBanned, setHidden, unlike } from "./presets";
 import { contentTypeFor, readDevFile } from "./storage";
 import { uploadPreset } from "./upload";
 
@@ -17,6 +17,7 @@ const routes: [string, RegExp, Handler][] = [
   ["GET", /^\/v1\/presets$/, listPresets],
   ["POST", /^\/v1\/presets$/, uploadPreset],
   ["GET", /^\/v1\/tags$/, listTags],
+  ["GET", /^\/v1\/fresh$/, listFresh],
   ["GET", new RegExp(`^/v1/presets/${ID}$`), getPreset],
   ["DELETE", new RegExp(`^/v1/presets/${ID}$`), deletePreset],
   ["POST", new RegExp(`^/v1/presets/${ID}/download$`), recordDownload],

@@ -13,7 +13,12 @@ export async function runCron(env: Env, now = Date.now()): Promise<void> {
   const daily = await env.DB.prepare("SELECT preset_id, day, count FROM downloads_daily WHERE day >= ?")
     .bind(since)
     .all<DailyRow>();
-  const scores = computeTrending(daily.results, today);
+  const likes = await env.DB.prepare(
+    "SELECT l.preset_id, strftime('%Y-%m-%d', l.created / 1000, 'unixepoch') AS day, COUNT(*) AS count FROM likes l JOIN presets p ON p.id = l.preset_id WHERE l.created >= ? AND l.user_id <> p.author_id GROUP BY l.preset_id, day",
+  )
+    .bind(Date.parse(`${since}T00:00:00Z`))
+    .all<DailyRow>();
+  const scores = computeTrending(daily.results, likes.results, now);
   const current = await env.DB.prepare("SELECT id, trending FROM presets WHERE trending <> 0").all<{ id: string; trending: number }>();
 
   const changes = new Map<string, number>();
