@@ -529,6 +529,7 @@
         "battery": "Baterija",
         "focus": "Fokus",
         "sysmon": "Nadzor sustava",
+        "wellbeing": "Dobrobit",
         "timedate": {
           "name": "Vrijeme i datum",
           "style": {
@@ -679,6 +680,26 @@
           "ram": "Memorija",
           "temp": "Temperatura",
           "disk": "Disk"
+        }
+      },
+      "wellbeing": {
+        "style": {
+          "title": "Stil",
+          "desc": "Odaberite izgled modula dobrobiti",
+          "name": {
+            "pill": "Kapsula",
+            "text": "Tekst",
+            "circle": "Krug",
+            "wave": "Val"
+          },
+          "pill": "Vrijeme pred zaslonom s linijom napretka na kapsuli",
+          "text": "Vrijeme pred zaslonom s linijom napretka, bez pozadine",
+          "circle": "Prsten napretka oko ikone vremena pred zaslonom",
+          "wave": "Valoviti prsten napretka oko ikone vremena pred zaslonom"
+        },
+        "show_time": {
+          "title": "Prikaži vrijeme",
+          "desc": "Prikaži današnje vrijeme pred zaslonom pokraj ikone"
         }
       },
       "bat": {

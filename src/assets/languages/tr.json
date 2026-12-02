@@ -529,6 +529,7 @@
         "battery": "Pil",
         "focus": "Odak",
         "sysmon": "Sistem monitörü",
+        "wellbeing": "Dijital Denge",
         "timedate": {
           "name": "Saat ve tarih",
           "style": {
@@ -679,6 +680,26 @@
           "ram": "Bellek",
           "temp": "Sıcaklık",
           "disk": "Disk"
+        }
+      },
+      "wellbeing": {
+        "style": {
+          "title": "Stil",
+          "desc": "Dijital denge modülünün görünümünü seçin",
+          "name": {
+            "pill": "Hap",
+            "text": "Metin",
+            "circle": "Daire",
+            "wave": "Dalga"
+          },
+          "pill": "Hap üzerinde ilerleme çizgili ekran süresi",
+          "text": "İlerleme çizgili ekran süresi, arka plansız",
+          "circle": "Ekran süresi simgesi etrafında ilerleme halkası",
+          "wave": "Ekran süresi simgesi etrafında dalgalı ilerleme halkası"
+        },
+        "show_time": {
+          "title": "Süreyi göster",
+          "desc": "Bugünkü ekran süresini simgenin yanında göster"
         }
       },
       "bat": {

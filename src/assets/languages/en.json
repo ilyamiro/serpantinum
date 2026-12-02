@@ -543,6 +543,7 @@
         "battery": "Battery",
         "focus": "Focus",
         "sysmon": "System monitor",
+        "wellbeing": "Wellbeing",
         "timedate": {
           "name": "Time & date",
           "style": {
@@ -693,6 +694,26 @@
           "ram": "Memory",
           "temp": "Temperature",
           "disk": "Disk"
+        }
+      },
+      "wellbeing": {
+        "style": {
+          "title": "Style",
+          "desc": "Choose the visual appearance of the wellbeing module",
+          "name": {
+            "pill": "Pill",
+            "text": "Text",
+            "circle": "Circle",
+            "wave": "Wave"
+          },
+          "pill": "Screen time with a progress line on a pill",
+          "text": "Screen time with a progress line, no background",
+          "circle": "Progress ring around the screen time icon",
+          "wave": "Wavy progress ring around the screen time icon"
+        },
+        "show_time": {
+          "title": "Show time",
+          "desc": "Display today's screen time next to the icon"
         }
       },
       "bat": {

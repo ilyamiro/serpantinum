@@ -529,6 +529,7 @@
         "battery": "Pin",
         "focus": "Tiêu điểm",
         "sysmon": "Trình theo dõi hệ thống",
+        "wellbeing": "Sức khỏe số",
         "timedate": {
           "name": "Thời gian & ngày",
           "style": {
@@ -679,6 +680,26 @@
           "ram": "Bộ nhớ",
           "temp": "Nhiệt độ",
           "disk": "Ổ đĩa"
+        }
+      },
+      "wellbeing": {
+        "style": {
+          "title": "Kiểu dáng",
+          "desc": "Chọn giao diện của mô-đun sức khỏe số",
+          "name": {
+            "pill": "Viên thuốc",
+            "text": "Văn bản",
+            "circle": "Vòng tròn",
+            "wave": "Sóng"
+          },
+          "pill": "Thời gian sử dụng với thanh tiến độ trên viên thuốc",
+          "text": "Thời gian sử dụng với thanh tiến độ, không nền",
+          "circle": "Vòng tiến độ quanh biểu tượng thời gian sử dụng",
+          "wave": "Vòng tiến độ gợn sóng quanh biểu tượng thời gian sử dụng"
+        },
+        "show_time": {
+          "title": "Hiện thời gian",
+          "desc": "Hiển thị thời gian sử dụng hôm nay cạnh biểu tượng"
         }
       },
       "bat": {

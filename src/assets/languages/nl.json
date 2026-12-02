@@ -529,6 +529,7 @@
         "battery": "Batterij",
         "focus": "Focus",
         "sysmon": "Systeemmonitor",
+        "wellbeing": "Welzijn",
         "timedate": {
           "name": "Tijd & datum",
           "style": {
@@ -679,6 +680,26 @@
           "ram": "Geheugen",
           "temp": "Temperatuur",
           "disk": "Schijf"
+        }
+      },
+      "wellbeing": {
+        "style": {
+          "title": "Stijl",
+          "desc": "Kies het uiterlijk van de welzijnsmodule",
+          "name": {
+            "pill": "Pil",
+            "text": "Tekst",
+            "circle": "Cirkel",
+            "wave": "Golf"
+          },
+          "pill": "Schermtijd met een voortgangslijn op een pil",
+          "text": "Schermtijd met een voortgangslijn, zonder achtergrond",
+          "circle": "Voortgangsring rond het schermtijdpictogram",
+          "wave": "Golvende voortgangsring rond het schermtijdpictogram"
+        },
+        "show_time": {
+          "title": "Tijd tonen",
+          "desc": "Toon de schermtijd van vandaag naast het pictogram"
         }
       },
       "bat": {

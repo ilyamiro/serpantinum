@@ -27,6 +27,8 @@ GuideTab {
             "visContinuous": false,
             "sysmonStyle": "wave",
             "sysmonLineThickness": 2,
+            "wellbeingStyle": "pill",
+            "wellbeingShowTime": true,
             "menuStyle": "button",
             "wifiStyle": "button",
             "wifiShowIcon": true,
@@ -66,6 +68,7 @@ GuideTab {
         "workspaces": "workspacesStyle",
         "timedate": "timeStyle",
         "sysmon": "sysmonStyle",
+        "wellbeing": "wellbeingStyle",
         "bat": "batStyle",
         "wifi": "wifiStyle",
         "bt": "btStyle",
@@ -140,6 +143,9 @@ GuideTab {
         return ["cpu", "ram", "temp"];
     }
 
+    readonly property string wellbeingStyle: String(barValues.wellbeingStyle || "pill")
+    readonly property bool wellbeingShowTime: Boolean(barValues.wellbeingShowTime !== undefined ? barValues.wellbeingShowTime : true)
+
     readonly property var menuStyles: BarModuleRegistry.variantList("left")
     readonly property var workspaceStyles: BarModuleRegistry.variantList("workspaces")
     readonly property var timeStyles: BarModuleRegistry.variantList("timedate")
@@ -150,6 +156,7 @@ GuideTab {
     readonly property var micStyles: BarModuleRegistry.variantList("mic")
     readonly property var kbStyles: BarModuleRegistry.variantList("kb")
     readonly property var sysmonStyles: BarModuleRegistry.variantList("sysmon")
+    readonly property var wellbeingStyles: BarModuleRegistry.variantList("wellbeing")
     readonly property var mediaStyles: BarModuleRegistry.variantList("media")
     readonly property var weatherStyles: BarModuleRegistry.variantList("weather")
 
@@ -262,6 +269,7 @@ GuideTab {
     function setVisContinuous(val) { barCfg.set("visContinuous", val); }
     function setSysmonStyle(styleName) { barCfg.set("sysmonStyle", styleName); }
     function setSysmonStats(list) { barCfg.set("sysmonStats", list); }
+    function setWellbeingStyle(styleName) { barCfg.set("wellbeingStyle", styleName); }
     function setMenuStyle(styleName) { barCfg.set("menuStyle", styleName); }
     function setMenuItems(list) { if (list && list.length > 0) barCfg.set("menuItems", list); }
     function setMediaInfoMode(val) { barCfg.set("mediaInfoMode", val); }

@@ -103,6 +103,7 @@ Rectangle {
                     if (moduleId === "vis") return I18n.t("guide.bar.modules.vis");
                     if (moduleId === "tray") return I18n.t("guide.bar.modules.tray");
                     if (moduleId === "sysmon") return I18n.t("guide.bar.modules.sysmon");
+                    if (moduleId === "wellbeing") return I18n.t("guide.bar.modules.wellbeing");
                     if (moduleId === "kb") return I18n.t("guide.bar.modules.keyboard");
                     if (moduleId === "wifi") return I18n.t("guide.bar.modules.network");
                     if (moduleId === "bt") return I18n.t("guide.bar.modules.bluetooth");

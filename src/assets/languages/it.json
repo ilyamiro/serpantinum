@@ -529,6 +529,7 @@
         "battery": "Batteria",
         "focus": "Focus",
         "sysmon": "Monitor sistema",
+        "wellbeing": "Benessere",
         "timedate": {
           "name": "Ora e data",
           "style": {
@@ -679,6 +680,26 @@
           "ram": "Memoria",
           "temp": "Temperatura",
           "disk": "Disco"
+        }
+      },
+      "wellbeing": {
+        "style": {
+          "title": "Stile",
+          "desc": "Scegli l'aspetto del modulo benessere",
+          "name": {
+            "pill": "Pillola",
+            "text": "Testo",
+            "circle": "Cerchio",
+            "wave": "Onda"
+          },
+          "pill": "Tempo di utilizzo con linea di avanzamento su una pillola",
+          "text": "Tempo di utilizzo con linea di avanzamento, senza sfondo",
+          "circle": "Anello di avanzamento attorno all'icona del tempo di utilizzo",
+          "wave": "Anello di avanzamento ondulato attorno all'icona del tempo di utilizzo"
+        },
+        "show_time": {
+          "title": "Mostra tempo",
+          "desc": "Mostra il tempo di utilizzo di oggi accanto all'icona"
         }
       },
       "bat": {

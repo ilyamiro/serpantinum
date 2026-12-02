@@ -529,6 +529,7 @@
         "battery": "Baterai",
         "focus": "Fokus",
         "sysmon": "Monitor sistem",
+        "wellbeing": "Kebugaran Digital",
         "timedate": {
           "name": "Waktu & tanggal",
           "style": {
@@ -679,6 +680,26 @@
           "ram": "Memori",
           "temp": "Suhu",
           "disk": "Disk"
+        }
+      },
+      "wellbeing": {
+        "style": {
+          "title": "Gaya",
+          "desc": "Pilih tampilan visual modul kebugaran",
+          "name": {
+            "pill": "Pil",
+            "text": "Teks",
+            "circle": "Lingkaran",
+            "wave": "Gelombang"
+          },
+          "pill": "Waktu layar dengan garis progres di atas pil",
+          "text": "Waktu layar dengan garis progres, tanpa latar",
+          "circle": "Cincin progres di sekitar ikon waktu layar",
+          "wave": "Cincin progres bergelombang di sekitar ikon waktu layar"
+        },
+        "show_time": {
+          "title": "Tampilkan waktu",
+          "desc": "Tampilkan waktu layar hari ini di samping ikon"
         }
       },
       "bat": {

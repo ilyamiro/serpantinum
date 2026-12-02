@@ -529,6 +529,7 @@
         "battery": "Akku",
         "focus": "Fokus",
         "sysmon": "Systemmonitor",
+        "wellbeing": "Wohlbefinden",
         "timedate": {
           "name": "Zeit & Datum",
           "style": {
@@ -679,6 +680,26 @@
           "ram": "Arbeitsspeicher",
           "temp": "Temperatur",
           "disk": "Festplatte"
+        }
+      },
+      "wellbeing": {
+        "style": {
+          "title": "Stil",
+          "desc": "Wähle das Erscheinungsbild des Wohlbefinden-Moduls",
+          "name": {
+            "pill": "Pille",
+            "text": "Text",
+            "circle": "Kreis",
+            "wave": "Welle"
+          },
+          "pill": "Bildschirmzeit mit Fortschrittslinie auf einer Pille",
+          "text": "Bildschirmzeit mit Fortschrittslinie, ohne Hintergrund",
+          "circle": "Fortschrittsring um das Bildschirmzeit-Symbol",
+          "wave": "Welliger Fortschrittsring um das Bildschirmzeit-Symbol"
+        },
+        "show_time": {
+          "title": "Zeit anzeigen",
+          "desc": "Heutige Bildschirmzeit neben dem Symbol anzeigen"
         }
       },
       "bat": {

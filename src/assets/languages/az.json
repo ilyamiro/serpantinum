@@ -529,6 +529,7 @@
         "battery": "Batareya",
         "focus": "Diqqət",
         "sysmon": "Sistem izləyicisi",
+        "wellbeing": "Rəqəmsal rifah",
         "timedate": {
           "name": "Vaxt və tarix",
           "style": {
@@ -679,6 +680,26 @@
           "ram": "Yaddaş",
           "temp": "Temperatur",
           "disk": "Disk"
+        }
+      },
+      "wellbeing": {
+        "style": {
+          "title": "Stil",
+          "desc": "Rifah modulunun görünüşünü seçin",
+          "name": {
+            "pill": "Kapsul",
+            "text": "Mətn",
+            "circle": "Dairə",
+            "wave": "Dalğa"
+          },
+          "pill": "Kapsul üzərində irəliləyiş xətti ilə ekran vaxtı",
+          "text": "İrəliləyiş xətti ilə ekran vaxtı, fonsuz",
+          "circle": "Ekran vaxtı ikonu ətrafında irəliləyiş halqası",
+          "wave": "Ekran vaxtı ikonu ətrafında dalğalı irəliləyiş halqası"
+        },
+        "show_time": {
+          "title": "Vaxtı göstər",
+          "desc": "Bugünkü ekran vaxtını ikonun yanında göstər"
         }
       },
       "bat": {

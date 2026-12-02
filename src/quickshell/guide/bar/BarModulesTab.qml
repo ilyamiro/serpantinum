@@ -10,7 +10,7 @@ BarModulesSettings {
     id: barModulesRoot
     deferredStages: 12
 
-    readonly property var configurableModules: ["left", "workspaces", "timedate", "vis", "sysmon", "bat", "wifi", "bt", "vol", "mic", "kb", "media", "weather", "tray"]
+    readonly property var configurableModules: ["left", "workspaces", "timedate", "vis", "sysmon", "wellbeing", "bat", "wifi", "bt", "vol", "mic", "kb", "media", "weather", "tray"]
     readonly property var moduleOrder: {
         let regIds = BarModuleRegistry.moduleIds();
         return configurableModules.filter(id => regIds.indexOf(id) !== -1);
@@ -137,6 +137,7 @@ BarModulesSettings {
         ModuleSlot { moduleId: "timedate"; stage: 2; sourceComponent: BarTimeDateCard { tab: barModulesRoot } }
         ModuleSlot { moduleId: "vis"; stage: 3; sourceComponent: BarVisualizerCard { tab: barModulesRoot } }
         ModuleSlot { moduleId: "sysmon"; stage: 4; sourceComponent: BarSysmonCard { tab: barModulesRoot } }
+        ModuleSlot { moduleId: "wellbeing"; stage: 4; sourceComponent: BarWellbeingCard { tab: barModulesRoot } }
         ModuleSlot {
             moduleId: "bat"
             stage: 5

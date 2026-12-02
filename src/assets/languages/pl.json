@@ -1545,6 +1545,7 @@
         "battery": "Bateria",
         "focus": "Aktywne okno",
         "sysmon": "Monitor systemu",
+        "wellbeing": "Cyfrowa równowaga",
         "timedate": {
           "name": "Data i godzina",
           "style": {
@@ -1695,6 +1696,26 @@
           "ram": "Pamięć",
           "temp": "Temperatura",
           "disk": "Dysk"
+        }
+      },
+      "wellbeing": {
+        "style": {
+          "title": "Styl",
+          "desc": "Wybierz wygląd modułu cyfrowej równowagi",
+          "name": {
+            "pill": "Pigułka",
+            "text": "Tekst",
+            "circle": "Okrąg",
+            "wave": "Fala"
+          },
+          "pill": "Czas przed ekranem z paskiem postępu na pigułce",
+          "text": "Czas przed ekranem z paskiem postępu, bez tła",
+          "circle": "Pierścień postępu wokół ikony czasu przed ekranem",
+          "wave": "Falisty pierścień postępu wokół ikony czasu przed ekranem"
+        },
+        "show_time": {
+          "title": "Pokaż czas",
+          "desc": "Pokaż dzisiejszy czas przed ekranem obok ikony"
         }
       },
       "bat": {

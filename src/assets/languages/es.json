@@ -529,6 +529,7 @@
         "battery": "Batería",
         "focus": "Foco",
         "sysmon": "Monitor del sistema",
+        "wellbeing": "Bienestar",
         "timedate": {
           "name": "Hora y fecha",
           "style": {
@@ -679,6 +680,26 @@
           "ram": "Memoria",
           "temp": "Temperatura",
           "disk": "Disco"
+        }
+      },
+      "wellbeing": {
+        "style": {
+          "title": "Estilo",
+          "desc": "Elige la apariencia visual del módulo de bienestar",
+          "name": {
+            "pill": "Píldora",
+            "text": "Texto",
+            "circle": "Círculo",
+            "wave": "Onda"
+          },
+          "pill": "Tiempo de pantalla con línea de progreso sobre una píldora",
+          "text": "Tiempo de pantalla con línea de progreso, sin fondo",
+          "circle": "Anillo de progreso alrededor del icono de tiempo de pantalla",
+          "wave": "Anillo de progreso ondulado alrededor del icono de tiempo de pantalla"
+        },
+        "show_time": {
+          "title": "Mostrar tiempo",
+          "desc": "Mostrar el tiempo de pantalla de hoy junto al icono"
         }
       },
       "bat": {
