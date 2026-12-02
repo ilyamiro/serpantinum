@@ -52,7 +52,7 @@ BarFaceBase {
 
     readonly property real pillThickness: s(isCompact ? 28 : 30)
     readonly property real circleSize: s(isCompact ? 22 : 28)
-    readonly property real innerPadding: hasBackground ? s(isVertical ? 6 : (isCompact ? 9 : 10)) : 0
+    readonly property real innerPadding: hasBackground ? s(isVertical ? 6 : (isCompact ? 12 : 14)) : 0
     readonly property real layoutLength: isVertical ? contentLoader.implicitHeight : contentLoader.implicitWidth
     readonly property real contentLength: layoutLength + innerPadding * 2
     property real targetLength: (moduleActive && layoutLength > 0) ? (contentLength + s(isCompact ? 8 : 10)) : 0
