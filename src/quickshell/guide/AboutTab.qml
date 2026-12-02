@@ -326,7 +326,10 @@ GuideTab {
                                 iconFontSize: rootObj.s(16)
                                 accentColor: ThemeBackend.peach
                                 textColor: ThemeBackend.crust
-                                onTriggered: Updater.openTerminalUpdate()
+                                onTriggered: {
+                                    Updater.openTerminalUpdate();
+                                    rootObj.dismissHost();
+                                }
                             }
 
                             ClickButton {
