@@ -5,6 +5,7 @@ import Quickshell
 import Quickshell.Io
 import "../../../reusables"
 import "../../../"
+import "../christmas"
 import "../../../bar/faces/christmas"
 
 Item {
@@ -107,11 +108,35 @@ Item {
                 Rectangle {
                     anchors.fill: parent
                     color: Qt.alpha(ThemeBackend.mauve, 0.16)
+                    visible: !Festive.decorations
+                }
+
+                Loader {
+                    active: Festive.decorations
+                    anchors.fill: parent
+                    sourceComponent: Rectangle {
+                        gradient: Gradient {
+                            orientation: Gradient.Horizontal
+                            GradientStop { position: 0.0; color: Qt.rgba(Festive.red.r, Festive.red.g, Festive.red.b, 0.16) }
+                            GradientStop { position: 1.0; color: Qt.rgba(Festive.green.r, Festive.green.g, Festive.green.b, 0.14) }
+                        }
+                    }
                 }
 
                 Loader {
                     anchors.fill: parent
                     Component.onCompleted: setSource(Qt.resolvedUrl("../../../notifications/styles/MaterialDecor.qml"), { card: decorCard })
+                }
+
+                Loader {
+                    active: Festive.decorations
+                    anchors.fill: parent
+                    sourceComponent: WidgetSnowDrift {
+                        u: root.k
+                        running: root.christmasRunning
+                        seed: 839
+                        minFaceSize: 60
+                    }
                 }
             }
 
@@ -121,7 +146,7 @@ Item {
 
             QtObject {
                 id: decorCard
-                property color accentColor: ThemeBackend.mauve
+                property color accentColor: Festive.decorations ? Festive.green : ThemeBackend.mauve
                 property real contentTopPad: 0
                 property bool showIcon: false
                 property bool decorActive: root.visible
@@ -144,8 +169,8 @@ Item {
                     imageRadius: width / 2
                     source: SystemInfo.avatarPath !== "" ? "file://" + SystemInfo.avatarPath : ""
                     backgroundColor: SystemInfo.avatarPath === "" ? ThemeBackend.surface1 : "transparent"
-                    borderColor: Qt.alpha(ThemeBackend.text, 0.18)
-                    borderWidth: 1
+                    borderColor: Festive.decorations ? Qt.alpha(Festive.gold, 0.8) : Qt.alpha(ThemeBackend.text, 0.18)
+                    borderWidth: Festive.decorations ? Math.max(1.5, root.u(2)) : 1
 
                     Text {
                         anchors.centerIn: parent
@@ -232,7 +257,7 @@ Item {
                 iconFontSize: root.u(13)
                 buttonText: I18n.t("widgets.user.lock", "Lock")
                 textFontSize: root.u(13)
-                accentColor: Qt.tint(ThemeBackend.text, Qt.alpha(ThemeBackend.mauve, 0.12))
+                accentColor: Qt.tint(ThemeBackend.text, Qt.alpha(Festive.decorations ? Festive.red : ThemeBackend.mauve, Festive.decorations ? 0.2 : 0.12))
                 textColor: ThemeBackend.crust
                 onClicked: Quickshell.execDetached(["bash", Caching.serpantinumDir + "/scripts/lock.sh"])
             }
@@ -259,7 +284,7 @@ Item {
                 buttonIcon: "󰑓"
                 buttonText: ""
                 iconFontSize: root.u(14)
-                accentColor: ThemeBackend.blue
+                accentColor: Festive.decorations ? Festive.gold : ThemeBackend.blue
                 baseColor: ThemeBackend.surface1
                 hoverColor: powerButton.hoverColor
                 bgOpacity: ThemeBackend.elementOpacity
@@ -331,12 +356,12 @@ Item {
         sourceComponent: Item {
             enabled: false
             SantaHat {
-                u: Math.max(0.6, Math.min(parent.width, parent.height) / 70)
+                u: Math.max(0.6, Math.min(parent.width, parent.height) / 50)
                 swaying: root.christmasRunning
                 baseRotation: I18n.rtl ? 16 : -16
                 felt: Festive.red
-                x: I18n.rtl ? parent.width - width * 0.82 - parent.width * 0.2 : -width * 0.18 + parent.width * 0.2
-                y: -height * 0.45
+                x: I18n.rtl ? parent.width - width * 0.82 - parent.width * 0.12 : -width * 0.18 + parent.width * 0.12
+                y: -height * 0.5
             }
         }
     }
