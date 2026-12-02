@@ -318,6 +318,21 @@ def _cmd_check(paths: UpdatePaths, tr: Translator, as_json: bool) -> int:
         parsed = parse_manifest_json(raw)
         validate_bootstrap_manifest(parsed)
     except (NetworkError, ManifestError) as exc:
+        if isinstance(exc, NetworkError) and exc.is_not_found:
+            payload = {
+                "kind": kind_name,
+                "current": current_ver,
+                "available": None,
+                "tier": None,
+                "reasons": [],
+                "state": "idle",
+                "auto": auto_update,
+            }
+            if as_json:
+                print(json.dumps(payload, indent=2, sort_keys=True))
+            else:
+                print(tr.t("cli.update.up_to_date", version=current_ver or "?"))
+            return 0
         if as_json:
             print(json.dumps({"error": str(exc), "kind": kind_name, "current": current_ver}, indent=2, sort_keys=True))
         else:
@@ -487,6 +502,9 @@ def _cmd_update(paths: UpdatePaths, tr: Translator, yes: bool, no_restart: bool)
         parsed = parse_manifest_json(manifest_raw)
         validate_bootstrap_manifest(parsed)
     except (NetworkError, ManifestError) as exc:
+        if isinstance(exc, NetworkError) and exc.is_not_found:
+            print(tr.t("cli.update.up_to_date", version=current_ver or "?"))
+            return 0
         print(tr.t("cli.update.check_failed", error=str(exc)), file=sys.stderr)
         return 1
 

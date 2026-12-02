@@ -86,6 +86,20 @@ class TestUpdateCli(unittest.TestCase):
                 self.assertEqual(parsed["current"], "2.7.0")
                 self.assertIsNone(parsed["available"])
 
+            serve_none = root / "serve_none"
+            serve_none.mkdir()
+            with tsb.CountingServer(serve_none) as srv:
+                env = self._cli_env(root, upaths, os_rel, update_url=f"{srv.base_url}/latest/manifest.json")
+                proc = subprocess.run([str(cli_bin), "update", "check", "--json"], env=env, capture_output=True, text=True)
+                self.assertEqual(proc.returncode, 0, proc.stderr)
+                self.assertEqual(json.loads(proc.stdout)["state"], "idle")
+                proc = subprocess.run([str(cli_bin), "update", "check"], env=env, capture_output=True, text=True)
+                self.assertEqual(proc.returncode, 0, proc.stderr)
+                self.assertIn("2.7.0", proc.stdout)
+                proc = subprocess.run([str(cli_bin), "update", "--yes"], env=env, capture_output=True, text=True)
+                self.assertEqual(proc.returncode, 0, proc.stderr)
+                self.assertIn("2.7.0", proc.stdout)
+
             proc_rb = subprocess.run(
                 [str(cli_bin), "update", "rollback"],
                 env=self._cli_env(root, upaths, os_rel),
