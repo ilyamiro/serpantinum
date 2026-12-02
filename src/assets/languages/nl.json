@@ -349,7 +349,8 @@
           "done": "Preset geëxporteerd",
           "saved": "Opgeslagen in {path}",
           "failed": "Kan preset niet exporteren",
-          "button": "Delen"
+          "button": "Delen",
+          "too_many_images": "Gedeelde presets mogen maximaal {max} afbeeldingen bevatten. Deze heeft er {count}"
         },
         "community": {
           "installed": "Geïnstalleerd",

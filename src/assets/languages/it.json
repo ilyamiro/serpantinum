@@ -349,7 +349,8 @@
           "done": "Preset esportato",
           "saved": "Salvato in {path}",
           "failed": "Impossibile esportare il preset",
-          "button": "Condividi"
+          "button": "Condividi",
+          "too_many_images": "I preset condivisi possono avere al massimo {max} immagini. Questo ne ha {count}"
         },
         "community": {
           "installed": "Installati",

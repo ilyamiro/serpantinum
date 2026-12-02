@@ -84,7 +84,7 @@ describe("parsePresetText", () => {
         ...base(),
         widgets: [
           { type: "image", wImage: "image-0", wImagePath: "/home/x/a.png" },
-          { type: "image", wImage: "image-9" },
+          { type: "image", wImage: "image-10" },
           { type: "image" },
           { type: "image", wImage: "image-0" },
           { type: "clock", wImage: "image-1" },
@@ -108,7 +108,7 @@ describe("parsePresetText", () => {
             { objectName: "", itype: "clock", ivariant: "lockscreen", ix: 10, iy: 20, iw: 420, ih: 200, iimage: "" },
             { itype: "widget:image", iimage: "image-1" },
             { itype: "widget:image", iimage: "/home/x/a.png" },
-            { itype: "widget:image", iimage: "image-9" },
+            { itype: "widget:image", iimage: "image-10" },
             { ivariant: "x" },
           ],
           items: [{ itype: "password", ivariant: "filled", scriptPath: "/bin/x" }],

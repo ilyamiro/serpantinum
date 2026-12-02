@@ -349,7 +349,8 @@
           "done": "預設已匯出",
           "saved": "已儲存至 {path}",
           "failed": "無法匯出預設",
-          "button": "分享"
+          "button": "分享",
+          "too_many_images": "分享的預設最多可包含 {max} 張圖片。此預設有 {count} 張"
         },
         "community": {
           "installed": "已安裝",

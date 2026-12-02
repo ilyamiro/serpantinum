@@ -363,7 +363,8 @@
           "done": "Preset exported",
           "saved": "Saved to {path}",
           "failed": "Could not export preset",
-          "button": "Share"
+          "button": "Share",
+          "too_many_images": "Shared presets can have up to {max} images. This one has {count}"
         },
         "community": {
           "installed": "Installed",

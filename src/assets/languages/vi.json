@@ -349,7 +349,8 @@
           "done": "Đã xuất cài đặt sẵn",
           "saved": "Đã lưu vào {path}",
           "failed": "Không thể xuất cài đặt sẵn",
-          "button": "Chia sẻ"
+          "button": "Chia sẻ",
+          "too_many_images": "Preset được chia sẻ chỉ có thể chứa tối đa {max} hình ảnh. Preset này có {count}"
         },
         "community": {
           "installed": "Đã cài đặt",

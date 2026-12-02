@@ -1364,7 +1364,8 @@
           "done": "Preset wyeksportowany",
           "saved": "Zapisano w {path}",
           "failed": "Nie udało się wyeksportować presetu",
-          "button": "Udostępnij"
+          "button": "Udostępnij",
+          "too_many_images": "Udostępniane presety mogą mieć maksymalnie {max} obrazów. Ten ma {count}"
         },
         "community": {
           "installed": "Zainstalowane",

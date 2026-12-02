@@ -43,6 +43,7 @@ Item {
     property string installingId: ""
     property string pendingApplyId: ""
     property string lastError: ""
+    readonly property int maxSharedImages: 10
 
     property bool popupOpen: false
     property string popupId: ""
@@ -213,7 +214,7 @@ Item {
             }
             let name = String(entry.wImage || "");
             let file = images[name] ? String(images[name].file || "") : "";
-            if (!/^image-[0-5]$/.test(name) || !/^image-[0-5]\.(jpg|png)$/.test(file) || file.indexOf(name + ".") !== 0) return;
+            if (!/^image-[0-9]$/.test(name) || !/^image-[0-9]\.(jpg|png)$/.test(file) || file.indexOf(name + ".") !== 0) return;
             delete entry.wImage;
             entry.wImagePath = root.widgetImagePath(preset.id, file);
             out.push(entry);
@@ -229,7 +230,7 @@ Item {
                 let name = entry.iimage;
                 if (name === "") return true;
                 let file = images[name] ? String(images[name].file || "") : "";
-                if (!/^image-[0-5]\.(jpg|png)$/.test(file) || file.indexOf(name + ".") !== 0) return false;
+                if (!/^image-[0-9]\.(jpg|png)$/.test(file) || file.indexOf(name + ".") !== 0) return false;
                 entry.iimage = root.widgetImagePath(preset.id, file);
                 return true;
             });
@@ -497,7 +498,7 @@ Item {
         let bundled = file.images || {};
         for (let name in bundled) {
             let source = String(bundled[name]);
-            if (!/^image-[0-5]$/.test(name) || !/^images\/image-[0-5]\.(jpg|jpeg|png|webp)$/.test(source)) continue;
+            if (!/^image-[0-9]$/.test(name) || !/^images\/image-[0-9]\.(jpg|jpeg|png|webp)$/.test(source)) continue;
             images[name] = { file: name + (/\.jpe?g$/.test(source) ? ".jpg" : ".png") };
             imageSpec.push(name + " " + source);
         }
@@ -566,13 +567,15 @@ Item {
         let entries = root.plain(widgetList) || [];
         let imageCount = 0;
         entries.forEach(function(entry) {
-            if (!entry || entry.type !== "image" || imageCount >= 6) return;
+            if (!entry || entry.type !== "image") return;
             let path = String(entry.wImagePath || entry.imagePath || entry.path || "");
             if (path.indexOf("file://") === 0) path = decodeURIComponent(path.slice(7));
             let ext = (path.match(/\.(jpe?g|png|webp)$/i) || [""])[0].toLowerCase();
             if (path.charAt(0) !== "/" || ext === "") return;
-            entry.wImage = "image-" + imageCount;
-            files["images/" + entry.wImage + ext] = path;
+            if (imageCount < root.maxSharedImages) {
+                entry.wImage = "image-" + imageCount;
+                files["images/" + entry.wImage + ext] = path;
+            }
             imageCount++;
         });
         let lockscreen = root.plain(preset.lockscreen);
@@ -585,13 +588,25 @@ Item {
                     if (path === "") return true;
                     if (path.indexOf("file://") === 0) path = decodeURIComponent(path.slice(7));
                     let ext = (path.match(/\.(jpe?g|png|webp)$/i) || [""])[0].toLowerCase();
-                    if (path.charAt(0) !== "/" || ext === "" || imageCount >= 6) return false;
-                    entry.iimage = "image-" + imageCount;
-                    files["images/" + entry.iimage + ext] = path;
+                    if (path.charAt(0) !== "/" || ext === "") return false;
+                    if (imageCount < root.maxSharedImages) {
+                        entry.iimage = "image-" + imageCount;
+                        files["images/" + entry.iimage + ext] = path;
+                    }
                     imageCount++;
                     return true;
                 });
             });
+        }
+        if (imageCount > root.maxSharedImages) {
+            SysNotif.send({
+                app: "Serpantinum",
+                title: I18n.t("guide.general.presets.share.failed", "Could not export preset"),
+                body: I18n.t("guide.general.presets.share.too_many_images", { max: root.maxSharedImages, count: imageCount }),
+                icon: "dialog-error",
+                urgency: "critical"
+            });
+            return;
         }
         let layout = {
             width: snapshot ? snapshot.width : (screen ? screen.width : 1920),
@@ -639,7 +654,7 @@ Item {
         + "jq -e --arg id \"$2\" '.kind == \"serpantinum-preset\" and .format == 1 and .id == $id' \"$tmp/preset.json\" >/dev/null 2>&1 || fail 13\n"
         + "[ \"$(sha256sum \"$tmp/wallpaper.jpg\" | cut -d' ' -f1)\" = \"$6\" ] || fail 14\n"
         + "for f in preview.jpg wallpaper.jpg; do [ \"$(file -b --mime-type \"$tmp/$f\")\" = image/jpeg ] || fail 15; done\n"
-        + "imgs=$(jq -r '(.images // {}) | to_entries[] | .key as $k | (.value.file // \"\") as $f | select(($k | test(\"^image-[0-5]$\")) and ($f | test(\"^image-[0-5][.](jpg|png)$\")) and ($f | startswith($k + \".\")) and ((.value.sha256 // \"\") | test(\"^[0-9a-f]{64}$\"))) | $f + \" \" + .value.sha256' \"$tmp/preset.json\") || fail 13\n"
+        + "imgs=$(jq -r '(.images // {}) | to_entries[] | .key as $k | (.value.file // \"\") as $f | select(($k | test(\"^image-[0-9]$\")) and ($f | test(\"^image-[0-9][.](jpg|png)$\")) and ($f | startswith($k + \".\")) and ((.value.sha256 // \"\") | test(\"^[0-9a-f]{64}$\"))) | $f + \" \" + .value.sha256' \"$tmp/preset.json\") || fail 13\n"
         + "while read -r f sum; do\n"
         + "    [ -n \"$f\" ] || continue\n"
         + "    dl \"$base/$f\" \"$f\" 3M || fail 12\n"
@@ -803,7 +818,7 @@ Item {
     readonly property string extractScript: "import hashlib, json, os, re, shutil, sys, tempfile, zipfile\n"
         + "src, root = sys.argv[1:3]\n"
         + "LIMIT = 110 * 1024 * 1024\n"
-        + "NAME = re.compile(r'^(preset\\.json|bar\\.png|dock\\.png|widgets\\.png|wallpaper\\.(jpg|jpeg|png|webp|mp4|webm|mkv|mov)|images/image-[0-5]\\.(jpg|jpeg|png|webp))$')\n"
+        + "NAME = re.compile(r'^(preset\\.json|bar\\.png|dock\\.png|widgets\\.png|wallpaper\\.(jpg|jpeg|png|webp|mp4|webm|mkv|mov)|images/image-[0-9]\\.(jpg|jpeg|png|webp))$')\n"
         + "if os.path.getsize(src) > LIMIT:\n"
         + "    sys.exit(3)\n"
         + "with open(src, 'rb') as f:\n"

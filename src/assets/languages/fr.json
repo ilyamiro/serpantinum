@@ -349,7 +349,8 @@
           "done": "Préréglage exporté",
           "saved": "Enregistré dans {path}",
           "failed": "Impossible d'exporter le préréglage",
-          "button": "Partager"
+          "button": "Partager",
+          "too_many_images": "Les presets partagés peuvent contenir au plus {max} images. Celui-ci en a {count}"
         },
         "community": {
           "installed": "Installés",

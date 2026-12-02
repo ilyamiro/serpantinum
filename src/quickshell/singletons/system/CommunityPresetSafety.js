@@ -98,7 +98,7 @@ function sanitizeLockItems(list, ctx, maxCount) {
         let clean = walk(entry, "", 0, ctx);
         if (!clean || typeof clean.itype !== "string" || clean.itype === "") continue;
         let image = clean.iimage === undefined ? "" : clean.iimage;
-        if (image !== "" && !/^image-[0-5]$/.test(image)) continue;
+        if (image !== "" && !/^image-[0-9]$/.test(image)) continue;
         delete clean.objectName;
         clean.iimage = image;
         result.push(clean);

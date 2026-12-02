@@ -349,7 +349,8 @@
           "done": "Preset exportiert",
           "saved": "Gespeichert unter {path}",
           "failed": "Preset konnte nicht exportiert werden",
-          "button": "Teilen"
+          "button": "Teilen",
+          "too_many_images": "Geteilte Presets dürfen höchstens {max} Bilder enthalten. Dieses hat {count}"
         },
         "community": {
           "installed": "Installiert",

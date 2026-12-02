@@ -349,7 +349,8 @@
           "done": "Predložak izvezen",
           "saved": "Spremljeno u {path}",
           "failed": "Izvoz predloška nije uspio",
-          "button": "Podijeli"
+          "button": "Podijeli",
+          "too_many_images": "Dijeljeni predlošci mogu imati najviše {max} slika. Ovaj ima {count}"
         },
         "community": {
           "installed": "Instalirano",

@@ -30,12 +30,12 @@ import { videoFormat } from "./video";
 export const MAX_PREVIEW_BYTES = 600 * 1024;
 export const MAX_WALLPAPER_BYTES = 10 * 1024 * 1024;
 export const MAX_PRESET_BYTES = 256 * 1024;
-export const MAX_IMAGES = 6;
+export const MAX_IMAGES = 10;
 export const MAX_IMAGE_BYTES = 2 * 1024 * 1024;
 export const MAX_VIDEO_BYTES = 50 * 1024 * 1024;
 export const MAX_OVERLAY_BYTES = 1536 * 1024;
 const MAX_IMAGE_EDGE = 2048;
-const IMAGE_NAME = /^image-[0-5]$/;
+const IMAGE_NAME = /^image-[0-9]$/;
 const MAX_REQUEST_BYTES =
   MAX_WALLPAPER_BYTES + MAX_VIDEO_BYTES + MAX_OVERLAY_BYTES + (1 + LOCK_PREVIEW_FILES.length) * MAX_PREVIEW_BYTES + MAX_PRESET_BYTES + MAX_IMAGES * MAX_IMAGE_BYTES + 64 * 1024;
 

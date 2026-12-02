@@ -349,7 +349,8 @@
           "done": "Preset diekspor",
           "saved": "Disimpan di {path}",
           "failed": "Tidak dapat mengekspor preset",
-          "button": "Bagikan"
+          "button": "Bagikan",
+          "too_many_images": "Preset yang dibagikan dapat berisi paling banyak {max} gambar. Preset ini berisi {count}"
         },
         "community": {
           "installed": "Terpasang",

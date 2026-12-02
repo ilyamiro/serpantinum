@@ -116,7 +116,7 @@ export interface Lockscreen {
   items: Record<string, Json>[];
 }
 
-const LOCK_IMAGE = /^image-[0-5]$/;
+const LOCK_IMAGE = /^image-[0-9]$/;
 
 function sanitizeLockItems(items: unknown, list: Allowlist, keyPattern: RegExp): Record<string, Json>[] {
   if (!Array.isArray(items)) return [];

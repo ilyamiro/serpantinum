@@ -349,7 +349,8 @@
           "done": "预设已导出",
           "saved": "已保存到 {path}",
           "failed": "无法导出预设",
-          "button": "分享"
+          "button": "分享",
+          "too_many_images": "共享的预设最多可包含 {max} 张图片。此预设有 {count} 张"
         },
         "community": {
           "installed": "已安装",

@@ -349,7 +349,8 @@
           "done": "Hazır ayar dışa aktarıldı",
           "saved": "{path} konumuna kaydedildi",
           "failed": "Hazır ayar dışa aktarılamadı",
-          "button": "Paylaş"
+          "button": "Paylaş",
+          "too_many_images": "Paylaşılan ön ayarlar en fazla {max} görsel içerebilir. Bunda {count} var"
         },
         "community": {
           "installed": "Yüklenenler",

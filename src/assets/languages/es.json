@@ -349,7 +349,8 @@
           "done": "Preajuste exportado",
           "saved": "Guardado en {path}",
           "failed": "No se pudo exportar el preajuste",
-          "button": "Compartir"
+          "button": "Compartir",
+          "too_many_images": "Los presets compartidos pueden tener como máximo {max} imágenes. Este tiene {count}"
         },
         "community": {
           "installed": "Instalados",

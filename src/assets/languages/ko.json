@@ -349,7 +349,8 @@
           "done": "프리셋을 내보냈습니다",
           "saved": "{path}에 저장했습니다",
           "failed": "프리셋을 내보내지 못했습니다",
-          "button": "공유"
+          "button": "공유",
+          "too_many_images": "공유 프리셋에는 이미지를 최대 {max}개까지 넣을 수 있습니다. 이 프리셋에는 {count}개가 있습니다"
         },
         "community": {
           "installed": "설치됨",

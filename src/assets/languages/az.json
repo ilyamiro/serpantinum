@@ -349,7 +349,8 @@
           "done": "Hazır ayar ixrac edildi",
           "saved": "{path} ünvanında saxlanıldı",
           "failed": "Hazır ayarı ixrac etmək mümkün olmadı",
-          "button": "Paylaş"
+          "button": "Paylaş",
+          "too_many_images": "Paylaşılan presetlərdə ən çox {max} şəkil ola bilər. Bunda {count} var"
         },
         "community": {
           "installed": "Quraşdırılanlar",

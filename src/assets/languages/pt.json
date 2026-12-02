@@ -349,7 +349,8 @@
           "done": "Predefinição exportada",
           "saved": "Guardado em {path}",
           "failed": "Não foi possível exportar a predefinição",
-          "button": "Compartilhar"
+          "button": "Compartilhar",
+          "too_many_images": "Presets compartilhados podem ter no máximo {max} imagens. Este tem {count}"
         },
         "community": {
           "installed": "Instaladas",

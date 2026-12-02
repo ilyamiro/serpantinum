@@ -21,7 +21,7 @@ export interface PublishInput {
   video?: { file: string; data: Blob; sha256: string };
 }
 
-export const IMAGE_FILES = [0, 1, 2, 3, 4, 5].flatMap((n) => [`image-${n}.jpg`, `image-${n}.png`]);
+export const IMAGE_FILES = Array.from({ length: 10 }, (_, n) => n).flatMap((n) => [`image-${n}.jpg`, `image-${n}.png`]);
 export const VIDEO_FILES = Object.keys(VIDEO_TYPES).map((ext) => `video.${ext}`);
 export const OVERLAY_FILE = "overlay.png";
 export const LOCK_PREVIEW_FILES = ["lock-0.jpg", "lock-1.jpg"];
