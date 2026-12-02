@@ -229,21 +229,24 @@ describe("fresh sql", () => {
   db.exec("CREATE TABLE likes (preset_id TEXT, user_id INTEGER)");
   db.exec("INSERT INTO users VALUES (1, 'alice', ''), (2, 'bob', '')");
   const add = db.prepare("INSERT INTO presets VALUES (?, 1, ?, ?, ?, ?)");
-  const now = 100 * 86_400_000;
+  const now = 1000 * 86_400_000;
   const day = 86_400_000;
-  add.run("downloaded", now - day, 2, 5, 0);
-  add.run("liked", now - day, 0, 1, 0);
-  add.run("selfliked", now - day, 1, 0, 0);
-  add.run("unnoticed", now - day, 1, 0, 0);
-  add.run("old", now - 20 * day, 50, 50, 0);
+  add.run("top1", now - 5 * day, 400, 300, 0);
+  add.run("top2", now - 5 * day, 300, 200, 0);
+  add.run("big", now - 5 * day, 250, 40, 0);
+  add.run("newsmall", now - day, 4, 8, 0);
+  add.run("oldgrowing", now - 90 * day, 20, 30, 0);
+  add.run("newliked", now - day, 0, 3, 0);
+  add.run("stale", now - 90 * day, 50, 0, 0);
+  add.run("selfliked", now - day, 1, 3, 0);
   add.run("hidden", now - day, 50, 50, 1);
-  db.exec("INSERT INTO likes VALUES ('liked', 2), ('selfliked', 1)");
+  db.exec("INSERT INTO likes VALUES ('newliked', 2), ('selfliked', 1)");
 
-  it("keeps recent presets with downloads or a like from someone else, by trending", () => {
+  it("skips the trending page and favors new and small presets that are growing", () => {
     const ids = db
       .prepare(FRESH_SQL)
-      .all(now - 14 * day, 2, 12)
+      .all(2, now - 14 * day, 2, now, 30 * day, 12)
       .map((r) => r.id);
-    expect(ids).toEqual(["downloaded", "liked"]);
+    expect(ids).toEqual(["newsmall", "newliked", "oldgrowing", "big"]);
   });
 });

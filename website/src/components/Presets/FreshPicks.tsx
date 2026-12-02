@@ -35,9 +35,9 @@ export default function FreshPicks({items}: {items: PresetSummary[]}): ReactNode
   return (
     <aside className={styles.fresh} aria-labelledby="fresh-title">
       <h2 id="fresh-title" className={styles.freshTitle}>
-        Fresh picks
+        You may find these interesting
       </h2>
-      <p className={styles.freshHint}>New presets people are starting to install</p>
+      <p className={styles.freshHint}>Newer and smaller presets that are starting to grow</p>
       <ul className={styles.freshList}>
         {items.map((preset) => {
           const [a, b] = preset.accent ?? [];

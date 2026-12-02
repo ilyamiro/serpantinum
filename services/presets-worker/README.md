@@ -36,7 +36,7 @@ wrangler.jsonc          bindings, cron, vars, env.dev
 migrations/0001_init.sql
 src/index.ts            router, CORS, scheduled entry
 src/auth.ts             OAuth, dev-login, sessions, /v1/me
-src/presets.ts          list (cache), fresh row, detail, download, like, report, delete, admin
+src/presets.ts          list (cache), suggestions, detail, download, like, report, delete, admin
 src/comments.ts         comment list, post (cooldown and limits), delete
 src/upload.ts           multipart validation and publish pipeline
 src/safety.ts           sanitize / sanitizeWidgets (imports src/assets/community/allowlist.json)
@@ -57,7 +57,7 @@ Base `/v1`, JSON, CORS for `ALLOWED_ORIGINS`. Auth: `Authorization: Bearer <sess
 | Method and path | Auth | Notes |
 |---|---|---|
 | `GET /presets?sort=trending\|popular\|new&q=&tag=&color=&author=&liked=1&cursor=` | only with `liked=1` | `liked=1` lists the caller's liked presets, uncached. `color` is one of `red, orange, yellow, green, blue, purple, pink, monochrome`, the wallpaper picker groups, matched on `mauve` or `blue`. 24 per page. Cached 300 s under `list_version` (uploads, deletes, reports, hides) and `counts_version` (likes and comments), so new counts show at once. Returns `{ presets, next }` |
-| `GET /fresh` | - | Up to 12 presets from the last 14 days with at least 2 downloads or a like from someone other than the author, by `trending`. Cached like the list. Returns `{ presets }`; the site shuffles them into the Fresh row on the Trending tab |
+| `GET /fresh` | - | Up to 12 suggestions for the sidebar on the Trending tab: presets outside the first trending page with at least 2 downloads or a like from someone other than the author, that are under 14 days old or still trending. Ordered by `(trending + 1) / (downloads + 10)`, divided by `1 + age / 30 days`, so newer and smaller presets that are growing come first. Cached like the list. Returns `{ presets }`; the site shuffles them |
 | `GET /presets/:id` | optional | Detail, plus `palette` and `hidden` |
 | `POST /presets/:id/download` | - | 204, deduped per salted IP (/64 for IPv6) per preset per UTC day |
 | `PUT` / `DELETE /presets/:id/like` | yes | `{ likes }` |

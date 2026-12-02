@@ -341,9 +341,8 @@ expect_eq "run scheduled handler" "$(curl -s -o /dev/null -w '%{http_code}' "$BA
 sleep 1
 req GET '/v1/presets?sort=trending&tag=minimal' '' >/dev/null
 expect_eq "trending puts the downloaded preset first" "$(jq -r '.presets[0].id' "$BODY")" "$ID_BOB"
-expect_eq "fresh row" "$(req GET '/v1/fresh' '')" 200
-expect_eq "fresh row has presets with traction" "$(jq --arg a "$ID_BOB" --arg b "$ID1" '[.presets[].id] | (index($a) != null) and (index($b) != null)' "$BODY")" true
-expect_eq "fresh row leaves out presets without traction" "$(jq '[.presets[] | select(.downloads < 2 and .likes < 1)] | length' "$BODY")" 0
+expect_eq "suggestions" "$(req GET '/v1/fresh' '')" 200
+expect_eq "suggestions leave out presets on the first trending page" "$(jq '.presets | length' "$BODY")" 0
 
 echo "reports and moderation"
 expect_eq "report needs auth" "$(req POST "/v1/presets/$ID2/report" '' -H 'Content-Type: application/json' -d '{"reason":"x"}')" 401

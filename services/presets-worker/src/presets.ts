@@ -257,9 +257,10 @@ export async function listTags(ctx: Ctx): Promise<Response> {
 }
 
 export const FRESH_DAYS = 14;
+export const FRESH_AGE_SCALE_DAYS = 30;
 export const FRESH_LIMIT = 12;
 export const FRESH_MIN_DOWNLOADS = 2;
-export const FRESH_SQL = `${SELECT_PRESET} WHERE p.hidden = 0 AND p.created > ? AND (p.downloads >= ? OR EXISTS (SELECT 1 FROM likes l WHERE l.preset_id = p.id AND l.user_id <> p.author_id)) ORDER BY p.trending DESC, p.created DESC, p.id DESC LIMIT ?`;
+export const FRESH_SQL = `${SELECT_PRESET} WHERE p.hidden = 0 AND (p.downloads >= ? OR EXISTS (SELECT 1 FROM likes l WHERE l.preset_id = p.id AND l.user_id <> p.author_id)) AND (p.trending > 0 OR p.created > ?) AND p.id NOT IN (SELECT id FROM presets WHERE hidden = 0 ORDER BY trending DESC, created DESC, id DESC LIMIT ?) ORDER BY (p.trending + 1.0) / (p.downloads + 10.0) / (1.0 + (? - p.created) / ?) DESC, p.created DESC, p.id DESC LIMIT ?`;
 
 export async function listFresh(ctx: Ctx): Promise<Response> {
   const version = await listCacheVersion(ctx.env);
@@ -267,8 +268,9 @@ export async function listFresh(ctx: Ctx): Promise<Response> {
   const cache = caches.default;
   const hit = await cache.match(key);
   if (hit) return new Response(hit.body, { status: hit.status, headers: hit.headers });
+  const now = Date.now();
   const result = await ctx.env.DB.prepare(FRESH_SQL)
-    .bind(Date.now() - FRESH_DAYS * 86_400_000, FRESH_MIN_DOWNLOADS, FRESH_LIMIT)
+    .bind(FRESH_MIN_DOWNLOADS, now - FRESH_DAYS * 86_400_000, PAGE_SIZE, now, FRESH_AGE_SCALE_DAYS * 86_400_000, FRESH_LIMIT)
     .all<PresetRow>();
   const body = JSON.stringify({ presets: result.results.map(summaryOf) });
   const headers = { "Content-Type": "application/json; charset=utf-8", "Cache-Control": `public, max-age=${LIST_TTL}` };
