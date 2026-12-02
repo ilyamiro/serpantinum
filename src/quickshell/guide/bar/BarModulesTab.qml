@@ -10,7 +10,7 @@ BarModulesSettings {
     id: barModulesRoot
     deferredStages: 12
 
-    readonly property var configurableModules: ["left", "workspaces", "timedate", "vis", "sysmon", "bat", "wifi", "bt", "vol", "kb", "media", "weather", "tray"]
+    readonly property var configurableModules: ["left", "workspaces", "timedate", "vis", "sysmon", "bat", "wifi", "bt", "vol", "mic", "kb", "media", "weather", "tray"]
     readonly property var moduleOrder: {
         let regIds = BarModuleRegistry.moduleIds();
         return configurableModules.filter(id => regIds.indexOf(id) !== -1);
@@ -272,6 +272,116 @@ BarModulesSettings {
                         desc: I18n.t("guide.bar.vol.show_percent.desc", "Display the numeric audio volume percentage")
                     }
                 ]
+
+                SettingsRow {
+                    readonly property bool hideRow: barModulesRoot.volStyle !== "circle"
+
+                    rootObj: barModulesRoot.rootObj
+                    settingId: "bar_vol_line_thickness"
+                    searchKeywords: "volume audio ring circle line thickness width stroke"
+                    baseColor: Qt.alpha(ThemeBackend.surface1, 0.35)
+                    icon: "󰝦"
+                    title: I18n.t("guide.bar.ring_thickness.title", "Ring thickness")
+                    description: I18n.t("guide.bar.ring_thickness.desc", "Width of the progress ring line")
+                    visible: !hideRow
+                    searchable: !hideRow
+                    hiddenByConfig: hideRow
+
+                    NumberSelector {
+                        id: volLineThicknessSelector
+                        Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                        implicitWidth: barModulesRoot.rootObj.s(140)
+                        implicitHeight: barModulesRoot.rootObj.s(32)
+                        from: 1
+                        to: 5
+                        stepSize: 0.5
+                        decimals: 1
+                        value: barModulesRoot.volLineThickness
+                        baseColor: ThemeBackend.surface0
+                        accentColor: ThemeBackend.mauve
+                        buttonColor: ThemeBackend.surface1
+                        buttonTextColor: ThemeBackend.text
+                        textColor: ThemeBackend.text
+                        subTextColor: ThemeBackend.subtext0
+                        borderColor: Qt.alpha(ThemeBackend.surface2, 0.6)
+                        cornerRadius: ThemeBackend.borderRadius
+                        fontFamily: ThemeBackend.fontFamily
+                        fontPixelSize: barModulesRoot.rootObj.s(12)
+                        onTriggered: barModulesRoot.setBarProp("volLineThickness", Math.round(volLineThicknessSelector.value * 10) / 10)
+                    }
+                }
+            }
+        }
+        ModuleSlot {
+            moduleId: "mic"
+            stage: 8
+            sourceComponent: BarToggleModuleCard {
+                tab: barModulesRoot
+                moduleId: "mic"
+                title: I18n.t("guide.bar.modules.microphone", "Microphone")
+                styleSettingId: "bar_mic_style"
+                styleKeywords: "microphone mic input style look button text circle layout"
+                styleIcon: "󰕾"
+                styleTitle: I18n.t("guide.bar.mic.style.title", "Style")
+                styleDescription: I18n.t("guide.bar.mic.style.desc", "Choose the visual appearance of the microphone module")
+                toggles: [
+                    {
+                        key: "micShowIcon",
+                        peerKey: "micShowPercent",
+                        settingId: "bar_mic_show_icon",
+                        keywords: "microphone mic input icon symbol indicator",
+                        icon: "󰍬",
+                        title: I18n.t("guide.bar.mic.show_icon.title", "Show icon"),
+                        desc: I18n.t("guide.bar.mic.show_icon.desc", "Display the microphone icon")
+                    },
+                    {
+                        key: "micShowPercent",
+                        peerKey: "micShowIcon",
+                        settingId: "bar_mic_show_percent",
+                        keywords: "microphone mic input percentage percent level",
+                        icon: "󰚥",
+                        title: I18n.t("guide.bar.mic.show_percent.title", "Show percentage"),
+                        desc: I18n.t("guide.bar.mic.show_percent.desc", "Display the numeric microphone volume percentage")
+                    }
+                ]
+
+                SettingsRow {
+                    readonly property bool hideRow: barModulesRoot.micStyle !== "circle"
+
+                    rootObj: barModulesRoot.rootObj
+                    settingId: "bar_mic_line_thickness"
+                    searchKeywords: "microphone mic input ring circle line thickness width stroke"
+                    baseColor: Qt.alpha(ThemeBackend.surface1, 0.35)
+                    icon: "󰝦"
+                    title: I18n.t("guide.bar.ring_thickness.title", "Ring thickness")
+                    description: I18n.t("guide.bar.ring_thickness.desc", "Width of the progress ring line")
+                    visible: !hideRow
+                    searchable: !hideRow
+                    hiddenByConfig: hideRow
+
+                    NumberSelector {
+                        id: micLineThicknessSelector
+                        Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                        implicitWidth: barModulesRoot.rootObj.s(140)
+                        implicitHeight: barModulesRoot.rootObj.s(32)
+                        from: 1
+                        to: 5
+                        stepSize: 0.5
+                        decimals: 1
+                        value: barModulesRoot.micLineThickness
+                        baseColor: ThemeBackend.surface0
+                        accentColor: ThemeBackend.mauve
+                        buttonColor: ThemeBackend.surface1
+                        buttonTextColor: ThemeBackend.text
+                        textColor: ThemeBackend.text
+                        subTextColor: ThemeBackend.subtext0
+                        borderColor: Qt.alpha(ThemeBackend.surface2, 0.6)
+                        cornerRadius: ThemeBackend.borderRadius
+                        fontFamily: ThemeBackend.fontFamily
+                        fontPixelSize: barModulesRoot.rootObj.s(12)
+                        onTriggered: barModulesRoot.setBarProp("micLineThickness", Math.round(micLineThicknessSelector.value * 10) / 10)
+                    }
+                }
             }
         }
         ModuleSlot {

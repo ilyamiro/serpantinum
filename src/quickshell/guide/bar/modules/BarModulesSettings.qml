@@ -26,6 +26,7 @@ GuideTab {
             "visAlignment": "center",
             "visContinuous": false,
             "sysmonStyle": "wave",
+            "sysmonLineThickness": 2,
             "menuStyle": "button",
             "wifiStyle": "button",
             "wifiShowIcon": true,
@@ -36,6 +37,11 @@ GuideTab {
             "volStyle": "button",
             "volShowIcon": true,
             "volShowPercent": true,
+            "volLineThickness": 2,
+            "micStyle": "button",
+            "micShowIcon": true,
+            "micShowPercent": true,
+            "micLineThickness": 2,
             "kbStyle": "button",
             "kbShowIcon": true,
             "mediaInfoMode": "duration",
@@ -62,6 +68,7 @@ GuideTab {
         "wifi": "wifiStyle",
         "bt": "btStyle",
         "vol": "volStyle",
+        "mic": "micStyle",
         "kb": "kbStyle",
         "media": "mediaStyle",
         "weather": "weatherStyle",
@@ -116,6 +123,7 @@ GuideTab {
     readonly property bool visContinuous: Boolean(barValues.visContinuous)
 
     readonly property string sysmonStyle: String(barValues.sysmonStyle || (barValues.sysmon && barValues.sysmon.style) || "wave")
+    readonly property real sysmonLineThickness: Number(barValues.sysmonLineThickness !== undefined ? barValues.sysmonLineThickness : 2)
     readonly property var sysmonStats: {
         if (Array.isArray(barValues.sysmonStats)) return barValues.sysmonStats;
         if (barValues.sysmon && Array.isArray(barValues.sysmon.stats)) return barValues.sysmon.stats;
@@ -137,6 +145,7 @@ GuideTab {
     readonly property var wifiStyles: BarModuleRegistry.variantList("wifi")
     readonly property var btStyles: BarModuleRegistry.variantList("bt")
     readonly property var volStyles: BarModuleRegistry.variantList("vol")
+    readonly property var micStyles: BarModuleRegistry.variantList("mic")
     readonly property var kbStyles: BarModuleRegistry.variantList("kb")
     readonly property var sysmonStyles: BarModuleRegistry.variantList("sysmon")
     readonly property var mediaStyles: BarModuleRegistry.variantList("media")
@@ -155,7 +164,13 @@ GuideTab {
 
     readonly property string volStyle: String(barValues.volStyle || "button")
     readonly property bool volShowPercent: Boolean(barValues.volShowPercent !== undefined ? barValues.volShowPercent : true)
+    readonly property real volLineThickness: Number(barValues.volLineThickness !== undefined ? barValues.volLineThickness : 2)
     readonly property bool volShowIcon: (!volShowPercent) ? true : Boolean(barValues.volShowIcon !== undefined ? barValues.volShowIcon : true)
+
+    readonly property string micStyle: String(barValues.micStyle || "button")
+    readonly property bool micShowPercent: Boolean(barValues.micShowPercent !== undefined ? barValues.micShowPercent : true)
+    readonly property real micLineThickness: Number(barValues.micLineThickness !== undefined ? barValues.micLineThickness : 2)
+    readonly property bool micShowIcon: (!micShowPercent) ? true : Boolean(barValues.micShowIcon !== undefined ? barValues.micShowIcon : true)
 
     readonly property string kbStyle: String(barValues.kbStyle || "button")
     readonly property bool kbShowIcon: Boolean(barValues.kbShowIcon !== undefined ? barValues.kbShowIcon : true)

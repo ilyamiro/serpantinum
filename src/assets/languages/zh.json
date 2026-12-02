@@ -546,7 +546,8 @@
         "weather": "天气",
         "clock": "时钟",
         "notifications": "通知",
-        "usage": "系统使用情况"
+        "usage": "系统使用情况",
+        "microphone": "麦克风"
       },
       "position": {
         "title": "顶栏位置",
@@ -765,11 +766,13 @@
           "name": {
             "button": "按钮",
             "text": "纯文本",
-            "christmas": "圣诞"
+            "christmas": "圣诞",
+            "circle": "圆环"
           },
           "button": "带背景的交互式按钮胶囊",
           "text": "无背景的简洁文本和图标",
-          "christmas": "带雪帽和冬青的节日胶囊"
+          "christmas": "带雪帽和冬青的节日胶囊",
+          "circle": "扬声器图标周围的进度环"
         }
       },
       "kb": {
@@ -887,6 +890,34 @@
           "default": "普通托盘图标",
           "christmas": "每个应用都有专属的节日装饰",
           "halloween": "南瓜、蝙蝠、蜘蛛和幽灵出没在你的应用上"
+        }
+      },
+      "ring_thickness": {
+        "title": "圆环粗细",
+        "desc": "进度环线条的宽度"
+      },
+      "mic": {
+        "style": {
+          "title": "样式",
+          "desc": "选择麦克风模块的外观",
+          "name": {
+            "button": "按钮",
+            "text": "纯文本",
+            "christmas": "圣诞",
+            "circle": "圆环"
+          },
+          "button": "带背景的交互式按钮胶囊",
+          "text": "无背景的简洁文本和图标",
+          "christmas": "带雪帽和冬青的节日胶囊",
+          "circle": "麦克风图标周围的进度环"
+        },
+        "show_icon": {
+          "title": "显示图标",
+          "desc": "显示麦克风图标"
+        },
+        "show_percent": {
+          "title": "显示百分比",
+          "desc": "显示麦克风音量百分比"
         }
       }
     },

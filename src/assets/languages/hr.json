@@ -546,7 +546,8 @@
         "weather": "Vrijeme",
         "notifications": "Obavijesti",
         "usage": "Korištenje sustava",
-        "clock": "Sat"
+        "clock": "Sat",
+        "microphone": "Mikrofon"
       },
       "position": {
         "title": "Položaj trake",
@@ -765,11 +766,13 @@
           "name": {
             "button": "Gumb",
             "text": "Tekst",
-            "christmas": "Božić"
+            "christmas": "Božić",
+            "circle": "Krug"
           },
           "button": "Interaktivni gumb u obliku oblačića s pozadinom",
           "text": "Jednostavan tekst i ikona bez pozadine",
-          "christmas": "Blagdanska kapsula sa snježnom kapom i božikovinom"
+          "christmas": "Blagdanska kapsula sa snježnom kapom i božikovinom",
+          "circle": "Prsten napretka oko ikone zvučnika"
         }
       },
       "kb": {
@@ -887,6 +890,34 @@
           "default": "Obične ikone trake",
           "christmas": "Svaka aplikacija dobiva vlastiti blagdanski ukras",
           "halloween": "Bundeve, šišmiši, pauci i duhovi opsjedaju tvoje aplikacije"
+        }
+      },
+      "ring_thickness": {
+        "title": "Debljina prstena",
+        "desc": "Širina linije prstena napretka"
+      },
+      "mic": {
+        "style": {
+          "title": "Stil",
+          "desc": "Odaberite izgled modula mikrofona",
+          "name": {
+            "button": "Gumb",
+            "text": "Tekst",
+            "christmas": "Božić",
+            "circle": "Krug"
+          },
+          "button": "Interaktivni gumb u obliku oblačića s pozadinom",
+          "text": "Jednostavan tekst i ikona bez pozadine",
+          "christmas": "Blagdanska kapsula sa snježnom kapom i božikovinom",
+          "circle": "Prsten napretka oko ikone mikrofona"
+        },
+        "show_icon": {
+          "title": "Prikaži ikonu",
+          "desc": "Prikaži ikonu mikrofona"
+        },
+        "show_percent": {
+          "title": "Prikaži postotak",
+          "desc": "Prikaži postotak glasnoće mikrofona"
         }
       }
     },

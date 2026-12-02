@@ -546,7 +546,8 @@
         "weather": "Cuaca",
         "clock": "Jam",
         "notifications": "Notifikasi",
-        "usage": "Penggunaan sistem"
+        "usage": "Penggunaan sistem",
+        "microphone": "Mikrofon"
       },
       "position": {
         "title": "Posisi bilah",
@@ -765,11 +766,13 @@
           "name": {
             "button": "Tombol",
             "text": "Teks",
-            "christmas": "Natal"
+            "christmas": "Natal",
+            "circle": "Lingkaran"
           },
           "button": "Tombol kapsul interaktif dengan latar belakang",
           "text": "Teks dan ikon bersih tanpa latar belakang",
-          "christmas": "Pil meriah dengan tudung salju dan holly"
+          "christmas": "Pil meriah dengan tudung salju dan holly",
+          "circle": "Cincin progres di sekitar ikon speaker"
         }
       },
       "kb": {
@@ -887,6 +890,34 @@
           "default": "Ikon baki polos",
           "christmas": "Setiap aplikasi mendapat dekorasi meriahnya sendiri",
           "halloween": "Labu, kelelawar, laba-laba, dan hantu menghantui aplikasimu"
+        }
+      },
+      "ring_thickness": {
+        "title": "Ketebalan cincin",
+        "desc": "Lebar garis cincin progres"
+      },
+      "mic": {
+        "style": {
+          "title": "Gaya",
+          "desc": "Pilih tampilan visual modul mikrofon",
+          "name": {
+            "button": "Tombol",
+            "text": "Teks",
+            "christmas": "Natal",
+            "circle": "Lingkaran"
+          },
+          "button": "Tombol kapsul interaktif dengan latar belakang",
+          "text": "Teks dan ikon bersih tanpa latar belakang",
+          "christmas": "Pil meriah dengan tudung salju dan holly",
+          "circle": "Cincin progres di sekitar ikon mikrofon"
+        },
+        "show_icon": {
+          "title": "Tampilkan ikon",
+          "desc": "Tampilkan ikon mikrofon"
+        },
+        "show_percent": {
+          "title": "Tampilkan persentase",
+          "desc": "Tampilkan persentase volume mikrofon"
         }
       }
     },

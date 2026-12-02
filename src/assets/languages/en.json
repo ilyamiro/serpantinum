@@ -560,7 +560,8 @@
         "weather": "Weather",
         "notifications": "Notifications",
         "usage": "System usage",
-        "clock": "Clock"
+        "clock": "Clock",
+        "microphone": "Microphone"
       },
       "position": {
         "title": "Bar position",
@@ -779,11 +780,13 @@
           "name": {
             "button": "Button",
             "text": "Text",
-            "christmas": "Christmas"
+            "christmas": "Christmas",
+            "circle": "Circle"
           },
           "button": "Interactive button pill with background",
           "text": "Clean text and icon without background",
-          "christmas": "Festive pill with a snow cap and holly"
+          "christmas": "Festive pill with a snow cap and holly",
+          "circle": "Progress ring around the speaker icon"
         }
       },
       "kb": {
@@ -901,6 +904,34 @@
           "default": "Plain tray icons",
           "christmas": "Each app gets its own festive decoration",
           "halloween": "Pumpkins, bats, spiders and ghosts haunt your apps"
+        }
+      },
+      "ring_thickness": {
+        "title": "Ring thickness",
+        "desc": "Width of the progress ring line"
+      },
+      "mic": {
+        "style": {
+          "title": "Style",
+          "desc": "Choose the visual appearance of the microphone module",
+          "name": {
+            "button": "Button",
+            "text": "Text",
+            "christmas": "Christmas",
+            "circle": "Circle"
+          },
+          "button": "Interactive button pill with background",
+          "text": "Clean text and icon without background",
+          "christmas": "Festive pill with a snow cap and holly",
+          "circle": "Progress ring around the microphone icon"
+        },
+        "show_icon": {
+          "title": "Show icon",
+          "desc": "Display the microphone icon"
+        },
+        "show_percent": {
+          "title": "Show percentage",
+          "desc": "Display the numeric microphone volume percentage"
         }
       }
     },

@@ -546,7 +546,8 @@
         "weather": "Wetter",
         "clock": "Uhr",
         "notifications": "Benachrichtigungen",
-        "usage": "Systemauslastung"
+        "usage": "Systemauslastung",
+        "microphone": "Mikrofon"
       },
       "position": {
         "title": "Leistenposition",
@@ -765,11 +766,13 @@
           "name": {
             "button": "Schaltfläche",
             "text": "Text",
-            "christmas": "Weihnachten"
+            "christmas": "Weihnachten",
+            "circle": "Kreis"
           },
           "button": "Interaktive Pillen-Schaltfläche mit Hintergrund",
           "text": "Kompakter Text und Symbol ohne Hintergrund",
-          "christmas": "Festliche Pille mit Schneehaube und Stechpalme"
+          "christmas": "Festliche Pille mit Schneehaube und Stechpalme",
+          "circle": "Fortschrittsring um das Lautsprechersymbol"
         }
       },
       "kb": {
@@ -887,6 +890,34 @@
           "default": "Schlichte Tray-Symbole",
           "christmas": "Jede App bekommt ihre eigene festliche Dekoration",
           "halloween": "Kürbisse, Fledermäuse, Spinnen und Geister spuken in deinen Apps"
+        }
+      },
+      "ring_thickness": {
+        "title": "Ringstärke",
+        "desc": "Breite der Fortschrittsringlinie"
+      },
+      "mic": {
+        "style": {
+          "title": "Stil",
+          "desc": "Wähle das Erscheinungsbild des Mikrofonmoduls",
+          "name": {
+            "button": "Schaltfläche",
+            "text": "Text",
+            "christmas": "Weihnachten",
+            "circle": "Kreis"
+          },
+          "button": "Interaktive Pillen-Schaltfläche mit Hintergrund",
+          "text": "Kompakter Text und Symbol ohne Hintergrund",
+          "christmas": "Festliche Pille mit Schneehaube und Stechpalme",
+          "circle": "Fortschrittsring um das Mikrofonsymbol"
+        },
+        "show_icon": {
+          "title": "Symbol anzeigen",
+          "desc": "Mikrofonsymbol anzeigen"
+        },
+        "show_percent": {
+          "title": "Prozent anzeigen",
+          "desc": "Mikrofonlautstärke in Prozent anzeigen"
         }
       }
     },

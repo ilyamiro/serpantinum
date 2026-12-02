@@ -546,7 +546,8 @@
         "weather": "Thời tiết",
         "clock": "Đồng hồ",
         "notifications": "Thông báo",
-        "usage": "Mức sử dụng hệ thống"
+        "usage": "Mức sử dụng hệ thống",
+        "microphone": "Micrô"
       },
       "position": {
         "title": "Vị trí thanh tác vụ",
@@ -765,11 +766,13 @@
           "name": {
             "button": "Nút bấm",
             "text": "Văn bản",
-            "christmas": "Giáng sinh"
+            "christmas": "Giáng sinh",
+            "circle": "Vòng tròn"
           },
           "button": "Nút tương tác có nền",
           "text": "Biểu tượng và văn bản không có nền",
-          "christmas": "Viên lễ hội với mũ tuyết và nhựa ruồi"
+          "christmas": "Viên lễ hội với mũ tuyết và nhựa ruồi",
+          "circle": "Vòng tiến trình quanh biểu tượng loa"
         }
       },
       "kb": {
@@ -887,6 +890,34 @@
           "default": "Biểu tượng khay đơn giản",
           "christmas": "Mỗi ứng dụng có một món trang trí lễ hội riêng",
           "halloween": "Bí ngô, dơi, nhện và hồn ma ám vào ứng dụng của bạn"
+        }
+      },
+      "ring_thickness": {
+        "title": "Độ dày vòng",
+        "desc": "Độ rộng đường vòng tiến trình"
+      },
+      "mic": {
+        "style": {
+          "title": "Kiểu dáng",
+          "desc": "Chọn giao diện của mô-đun micrô",
+          "name": {
+            "button": "Nút bấm",
+            "text": "Văn bản",
+            "christmas": "Giáng sinh",
+            "circle": "Vòng tròn"
+          },
+          "button": "Nút tương tác có nền",
+          "text": "Biểu tượng và văn bản không có nền",
+          "christmas": "Viên lễ hội với mũ tuyết và nhựa ruồi",
+          "circle": "Vòng tiến trình quanh biểu tượng micrô"
+        },
+        "show_icon": {
+          "title": "Hiển thị biểu tượng",
+          "desc": "Hiển thị biểu tượng micrô"
+        },
+        "show_percent": {
+          "title": "Hiển thị phần trăm",
+          "desc": "Hiển thị phần trăm âm lượng micrô"
         }
       }
     },

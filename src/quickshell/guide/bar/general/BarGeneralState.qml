@@ -197,6 +197,7 @@ GuideTab {
             "wifi": I18n.t("guide.bar.modules.network"),
             "bt": I18n.t("guide.bar.modules.bluetooth"),
             "vol": I18n.t("guide.bar.modules.volume"),
+            "mic": I18n.t("guide.bar.modules.microphone"),
             "bat": I18n.t("guide.bar.modules.battery")
         };
         let icons = {
@@ -214,6 +215,7 @@ GuideTab {
             "wifi": "󰤨",
             "bt": "󰂲",
             "vol": "󰕾",
+            "mic": "󰍬",
             "bat": "󰁹"
         };
         let colors = {
@@ -231,6 +233,7 @@ GuideTab {
             "wifi": ThemeBackend.blue,
             "bt": ThemeBackend.mauve,
             "vol": ThemeBackend.peach,
+            "mic": ThemeBackend.pink,
             "bat": ThemeBackend.green
         };
         let mType = BarModuleRegistry.types ? BarModuleRegistry.types[id] : null;

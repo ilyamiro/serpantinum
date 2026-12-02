@@ -546,7 +546,8 @@
         "weather": "Meteo",
         "clock": "Orologio",
         "notifications": "Notifiche",
-        "usage": "Utilizzo del sistema"
+        "usage": "Utilizzo del sistema",
+        "microphone": "Microfono"
       },
       "position": {
         "title": "Posizione barra",
@@ -765,11 +766,13 @@
           "name": {
             "button": "Pulsante",
             "text": "Testo",
-            "christmas": "Natale"
+            "christmas": "Natale",
+            "circle": "Cerchio"
           },
           "button": "Pulsante interattivo con sfondo",
           "text": "Testo e icona puliti senza sfondo",
-          "christmas": "Pillola festiva con cappello di neve e agrifoglio"
+          "christmas": "Pillola festiva con cappello di neve e agrifoglio",
+          "circle": "Anello di avanzamento attorno all'icona dell'altoparlante"
         }
       },
       "kb": {
@@ -887,6 +890,34 @@
           "default": "Icone della tray semplici",
           "christmas": "Ogni app riceve la propria decorazione festiva",
           "halloween": "Zucche, pipistrelli, ragni e fantasmi infestano le tue app"
+        }
+      },
+      "ring_thickness": {
+        "title": "Spessore dell'anello",
+        "desc": "Larghezza della linea dell'anello di avanzamento"
+      },
+      "mic": {
+        "style": {
+          "title": "Stile",
+          "desc": "Scegli l'aspetto del modulo del microfono",
+          "name": {
+            "button": "Pulsante",
+            "text": "Testo",
+            "christmas": "Natale",
+            "circle": "Cerchio"
+          },
+          "button": "Pulsante interattivo con sfondo",
+          "text": "Testo e icona puliti senza sfondo",
+          "christmas": "Pillola festiva con cappello di neve e agrifoglio",
+          "circle": "Anello di avanzamento attorno all'icona del microfono"
+        },
+        "show_icon": {
+          "title": "Mostra icona",
+          "desc": "Mostra l'icona del microfono"
+        },
+        "show_percent": {
+          "title": "Mostra percentuale",
+          "desc": "Mostra la percentuale del volume del microfono"
         }
       }
     },

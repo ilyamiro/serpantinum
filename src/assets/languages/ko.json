@@ -546,7 +546,8 @@
         "weather": "날씨",
         "clock": "시계",
         "notifications": "알림",
-        "usage": "시스템 사용량"
+        "usage": "시스템 사용량",
+        "microphone": "마이크"
       },
       "position": {
         "title": "바 위치",
@@ -765,11 +766,13 @@
           "name": {
             "button": "버튼",
             "text": "텍스트",
-            "christmas": "크리스마스"
+            "christmas": "크리스마스",
+            "circle": "원형"
           },
           "button": "배경이 있는 인터랙티브 버튼 캡슐",
           "text": "배경 없는 깔끔한 텍스트 및 아이콘",
-          "christmas": "눈 모자와 호랑가시나무가 있는 축제 알약"
+          "christmas": "눈 모자와 호랑가시나무가 있는 축제 알약",
+          "circle": "스피커 아이콘 주위의 진행 링"
         }
       },
       "kb": {
@@ -887,6 +890,34 @@
           "default": "기본 트레이 아이콘",
           "christmas": "앱마다 고유한 축제 장식이 붙습니다",
           "halloween": "호박, 박쥐, 거미, 유령이 앱에 출몰합니다"
+        }
+      },
+      "ring_thickness": {
+        "title": "링 두께",
+        "desc": "진행 링 선의 너비"
+      },
+      "mic": {
+        "style": {
+          "title": "스타일",
+          "desc": "마이크 모듈의 모양을 선택하세요",
+          "name": {
+            "button": "버튼",
+            "text": "텍스트",
+            "christmas": "크리스마스",
+            "circle": "원형"
+          },
+          "button": "배경이 있는 인터랙티브 버튼 캡슐",
+          "text": "배경 없는 깔끔한 텍스트 및 아이콘",
+          "christmas": "눈 모자와 호랑가시나무가 있는 축제 알약",
+          "circle": "마이크 아이콘 주위의 진행 링"
+        },
+        "show_icon": {
+          "title": "아이콘 표시",
+          "desc": "마이크 아이콘 표시"
+        },
+        "show_percent": {
+          "title": "백분율 표시",
+          "desc": "마이크 볼륨 백분율 표시"
         }
       }
     },

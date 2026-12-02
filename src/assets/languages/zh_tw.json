@@ -546,7 +546,8 @@
         "weather": "天氣",
         "clock": "時鐘",
         "notifications": "通知",
-        "usage": "系統使用情況"
+        "usage": "系統使用情況",
+        "microphone": "麥克風"
       },
       "position": {
         "title": "狀態列位置",
@@ -765,11 +766,13 @@
           "name": {
             "button": "按鈕",
             "text": "純文字",
-            "christmas": "聖誕"
+            "christmas": "聖誕",
+            "circle": "圓環"
           },
           "button": "帶有背景的互動式膠囊按鈕",
           "text": "簡潔文字與圖示，無背景",
-          "christmas": "帶雪帽與冬青的節慶膠囊"
+          "christmas": "帶雪帽與冬青的節慶膠囊",
+          "circle": "揚聲器圖示周圍的進度環"
         }
       },
       "kb": {
@@ -887,6 +890,34 @@
           "default": "一般系統匣圖示",
           "christmas": "每個應用程式都有專屬的節日裝飾",
           "halloween": "南瓜、蝙蝠、蜘蛛和幽靈出沒在你的應用程式上"
+        }
+      },
+      "ring_thickness": {
+        "title": "圓環粗細",
+        "desc": "進度環線條的寬度"
+      },
+      "mic": {
+        "style": {
+          "title": "樣式",
+          "desc": "選擇麥克風模組的外觀",
+          "name": {
+            "button": "按鈕",
+            "text": "純文字",
+            "christmas": "聖誕",
+            "circle": "圓環"
+          },
+          "button": "帶有背景的互動式膠囊按鈕",
+          "text": "簡潔文字與圖示，無背景",
+          "christmas": "帶雪帽與冬青的節慶膠囊",
+          "circle": "麥克風圖示周圍的進度環"
+        },
+        "show_icon": {
+          "title": "顯示圖示",
+          "desc": "顯示麥克風圖示"
+        },
+        "show_percent": {
+          "title": "顯示百分比",
+          "desc": "顯示麥克風音量百分比"
         }
       }
     },

@@ -546,7 +546,8 @@
         "weather": "Clima",
         "clock": "Relógio",
         "notifications": "Notificações",
-        "usage": "Uso do sistema"
+        "usage": "Uso do sistema",
+        "microphone": "Microfone"
       },
       "position": {
         "title": "Posição da barra",
@@ -765,11 +766,13 @@
           "name": {
             "button": "Botão",
             "text": "Texto",
-            "christmas": "Natal"
+            "christmas": "Natal",
+            "circle": "Círculo"
           },
           "button": "Botão interativo com fundo",
           "text": "Texto e ícone limpos sem fundo",
-          "christmas": "Pílula festiva com camada de neve e azevinho"
+          "christmas": "Pílula festiva com camada de neve e azevinho",
+          "circle": "Anel de progresso ao redor do ícone do alto-falante"
         }
       },
       "kb": {
@@ -887,6 +890,34 @@
           "default": "Ícones simples da bandeja",
           "christmas": "Cada aplicativo ganha sua própria decoração festiva",
           "halloween": "Abóboras, morcegos, aranhas e fantasmas assombram seus aplicativos"
+        }
+      },
+      "ring_thickness": {
+        "title": "Espessura do anel",
+        "desc": "Largura da linha do anel de progresso"
+      },
+      "mic": {
+        "style": {
+          "title": "Estilo",
+          "desc": "Escolha a aparência visual do módulo do microfone",
+          "name": {
+            "button": "Botão",
+            "text": "Texto",
+            "christmas": "Natal",
+            "circle": "Círculo"
+          },
+          "button": "Botão interativo com fundo",
+          "text": "Texto e ícone limpos sem fundo",
+          "christmas": "Pílula festiva com camada de neve e azevinho",
+          "circle": "Anel de progresso ao redor do ícone do microfone"
+        },
+        "show_icon": {
+          "title": "Mostrar ícone",
+          "desc": "Exibir o ícone do microfone"
+        },
+        "show_percent": {
+          "title": "Mostrar porcentagem",
+          "desc": "Exibir a porcentagem de volume do microfone"
         }
       }
     },

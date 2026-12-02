@@ -546,7 +546,8 @@
         "weather": "Hava Durumu",
         "clock": "Saat",
         "notifications": "Bildirimler",
-        "usage": "Sistem kullanımı"
+        "usage": "Sistem kullanımı",
+        "microphone": "Mikrofon"
       },
       "position": {
         "title": "Çubuk konumu",
@@ -765,11 +766,13 @@
           "name": {
             "button": "Düğme",
             "text": "Metin",
-            "christmas": "Noel"
+            "christmas": "Noel",
+            "circle": "Daire"
           },
           "button": "Arka planlı etkileşimli düğme hapı",
           "text": "Arka plan olmadan sade metin ve simge",
-          "christmas": "Kar örtülü ve çobanpüskülü şenlikli hap"
+          "christmas": "Kar örtülü ve çobanpüskülü şenlikli hap",
+          "circle": "Hoparlör simgesinin etrafında ilerleme halkası"
         }
       },
       "kb": {
@@ -887,6 +890,34 @@
           "default": "Sade tepsi simgeleri",
           "christmas": "Her uygulama kendine özel bir bayram süsü alır",
           "halloween": "Balkabakları, yarasalar, örümcekler ve hayaletler uygulamalarına musallat olur"
+        }
+      },
+      "ring_thickness": {
+        "title": "Halka kalınlığı",
+        "desc": "İlerleme halkası çizgisinin genişliği"
+      },
+      "mic": {
+        "style": {
+          "title": "Stil",
+          "desc": "Mikrofon modülünün görünümünü seçin",
+          "name": {
+            "button": "Düğme",
+            "text": "Metin",
+            "christmas": "Noel",
+            "circle": "Daire"
+          },
+          "button": "Arka planlı etkileşimli düğme hapı",
+          "text": "Arka plan olmadan sade metin ve simge",
+          "christmas": "Kar örtülü ve çobanpüskülü şenlikli hap",
+          "circle": "Mikrofon simgesinin etrafında ilerleme halkası"
+        },
+        "show_icon": {
+          "title": "Simgeyi göster",
+          "desc": "Mikrofon simgesini göster"
+        },
+        "show_percent": {
+          "title": "Yüzdeyi göster",
+          "desc": "Mikrofon ses seviyesini yüzde olarak göster"
         }
       }
     },

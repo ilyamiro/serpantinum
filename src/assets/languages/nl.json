@@ -546,7 +546,8 @@
         "weather": "Weer",
         "clock": "Klok",
         "notifications": "Meldingen",
-        "usage": "Systeemgebruik"
+        "usage": "Systeemgebruik",
+        "microphone": "Microfoon"
       },
       "position": {
         "title": "Positie van balk",
@@ -765,11 +766,13 @@
           "name": {
             "button": "Knop",
             "text": "Tekst",
-            "christmas": "Kerst"
+            "christmas": "Kerst",
+            "circle": "Cirkel"
           },
           "button": "Interactieve capsuleknop met achtergrond",
           "text": "Strakke tekst en pictogram zonder achtergrond",
-          "christmas": "Feestelijke pil met sneeuwkap en hulst"
+          "christmas": "Feestelijke pil met sneeuwkap en hulst",
+          "circle": "Voortgangsring rond het luidsprekerpictogram"
         }
       },
       "kb": {
@@ -887,6 +890,34 @@
           "default": "Eenvoudige systeemvakpictogrammen",
           "christmas": "Elke app krijgt een eigen feestelijke versiering",
           "halloween": "Pompoenen, vleermuizen, spinnen en spoken waren rond in je apps"
+        }
+      },
+      "ring_thickness": {
+        "title": "Ringdikte",
+        "desc": "Breedte van de voortgangsringlijn"
+      },
+      "mic": {
+        "style": {
+          "title": "Stijl",
+          "desc": "Kies het uiterlijk van de microfoonmodule",
+          "name": {
+            "button": "Knop",
+            "text": "Tekst",
+            "christmas": "Kerst",
+            "circle": "Cirkel"
+          },
+          "button": "Interactieve capsuleknop met achtergrond",
+          "text": "Strakke tekst en pictogram zonder achtergrond",
+          "christmas": "Feestelijke pil met sneeuwkap en hulst",
+          "circle": "Voortgangsring rond het microfoonpictogram"
+        },
+        "show_icon": {
+          "title": "Pictogram tonen",
+          "desc": "Microfoonpictogram tonen"
+        },
+        "show_percent": {
+          "title": "Percentage tonen",
+          "desc": "Microfoonvolume als percentage tonen"
         }
       }
     },

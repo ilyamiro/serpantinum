@@ -107,6 +107,7 @@ Rectangle {
                     if (moduleId === "wifi") return I18n.t("guide.bar.modules.network");
                     if (moduleId === "bt") return I18n.t("guide.bar.modules.bluetooth");
                     if (moduleId === "vol") return I18n.t("guide.bar.modules.volume");
+                    if (moduleId === "mic") return I18n.t("guide.bar.modules.microphone");
                     if (moduleId === "bat") return I18n.t("guide.bar.modules.battery");
                     return model.moduleLabel !== undefined ? model.moduleLabel : moduleId;
                 }
