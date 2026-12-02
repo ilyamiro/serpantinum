@@ -553,7 +553,7 @@ QtObject {
             icon: "󰍬",
             defaultVariant: "button",
             styleKey: "micStyle",
-            accent: "pink",
+            accent: "mauve",
             z: 1,
             aliases: ["microphone"],
             groupable: true,
