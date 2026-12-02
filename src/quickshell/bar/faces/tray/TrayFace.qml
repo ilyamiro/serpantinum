@@ -213,6 +213,7 @@ BarFaceBase {
                 }
 
                 Component.onDestruction: {
+                    if (root.isPreview) return;
                     if (trayMouse.containsMouse) {
                         TrayMenuController.itemExited();
                     }
@@ -256,14 +257,17 @@ BarFaceBase {
                     acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
 
                     onEntered: {
+                        if (root.isPreview) return;
                         trayIcon.openMenu("show");
                     }
 
                     onExited: {
+                        if (root.isPreview) return;
                         TrayMenuController.itemExited();
                     }
 
                     onClicked: mouse => {
+                        if (root.isPreview) return;
                         if (mouse.button === Qt.LeftButton) {
                             if (modelData.isMenuOnly || modelData.onlyMenu) {
                                 trayIcon.openMenu("toggle");
