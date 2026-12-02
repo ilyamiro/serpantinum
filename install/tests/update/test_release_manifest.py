@@ -222,51 +222,43 @@ class TestReleaseManifest(unittest.TestCase):
             with self.assertRaises(manifest_mod.ManifestError):
                 manifest_mod.validate_manifest(mbad)
 
-    def test_changelog_dry_run_summary_warning_and_no_gh(self):
-        changelog_src = REPO / "changelog.py"
-        if not changelog_src.is_file():
-            self.skipTest("changelog.py is gitignored and absent in this checkout")
+    def test_release_workflow_attaches_manifest(self):
+        workflow = (REPO / ".github" / "workflows" / "release-manifest.yml").read_text(encoding="utf-8")
+        self.assertIn("release:\n    types: [published]", workflow)
+        self.assertIn("workflow_dispatch:", workflow)
+        self.assertIn("contents: write", workflow)
+        self.assertIn("python install/release_manifest.py", workflow)
+        self.assertIn("--ref HEAD", workflow)
+        self.assertIn('--version "${TAG#v}"', workflow)
+        self.assertIn('gh release upload "$TAG" "$RUNNER_TEMP/manifest.json" --clobber', workflow)
 
+    def test_release_manifest_cli_checks_version_at_ref(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             repo = make_temp_repo(root, version="2.6.4", system_rev=1)
-            shutil.copy2(changelog_src, repo / "changelog.py")
             shutil.copy2(INSTALL_DIR / "release_manifest.py", repo / "install" / "release_manifest.py")
             for p in UPDATE_DIR.glob("*.py"):
                 shutil.copy2(p, repo / "src" / "scripts" / "update" / p.name)
             run_git(repo, "add", "-A")
             run_git(repo, "commit", "-m", "chore: baseline")
-            run_git(repo, "tag", "-a", "v2.6.4", "-m", "v2.6.4")
-
-            (repo / "install" / "modules" / "pm" / "pacman.sh").write_text(
-                "#!/usr/bin/env bash\nPM_PKGS=(git jq)\n",
-                encoding="utf-8",
-            )
-            run_git(repo, "add", "install/modules/pm/pacman.sh")
-            run_git(repo, "commit", "-m", "feat: require jq")
-
-            fake_bin = root / "fakebin"
-            fake_bin.mkdir()
-            gh_stub = fake_bin / "gh"
-            gh_stub.write_text("#!/usr/bin/env bash\necho 'gh must not be called' >&2\nexit 99\n", encoding="utf-8")
-            gh_stub.chmod(0o755)
-
-            env = git_env()
-            env["PATH"] = f"{fake_bin}:{env.get('PATH', '')}"
-
-            proc = subprocess.run(
-                [sys.executable, str(repo / "changelog.py"), "2.7.0", "--dry-run"],
-                cwd=str(repo),
-                env=env,
-                capture_output=True,
-                text=True,
-            )
-            self.assertEqual(proc.returncode, 0, proc.stderr)
-            self.assertIn("manifest:", proc.stdout)
-            self.assertIn("system_rev=1", proc.stdout)
-            self.assertIn("Package lists changed since v2.6.4 but system_rev is still 1", proc.stderr)
-            self.assertEqual(run_git(repo, "tag", "-l", "v2.7.0"), "")
-
+            out = root / "manifest.json"
+            base_cmd = [
+                sys.executable,
+                str(repo / "install" / "release_manifest.py"),
+                "--repo", str(repo),
+                "--ref", "HEAD",
+                "--repo-slug", "ilyamiro/serpantinum",
+                "--dry-run-binaries",
+                "--out", str(out),
+            ]
+            bad = subprocess.run(base_cmd + ["--version", "2.7.0"], env=git_env(), capture_output=True, text=True)
+            self.assertNotEqual(bad.returncode, 0)
+            self.assertFalse(out.exists())
+            good = subprocess.run(base_cmd + ["--version", "2.6.4"], env=git_env(), capture_output=True, text=True)
+            self.assertEqual(good.returncode, 0, good.stderr)
+            data = json.loads(out.read_text(encoding="utf-8"))
+            self.assertEqual(data["tag"], "v2.6.4")
+            self.assertEqual(data["files_base"], "https://raw.githubusercontent.com/ilyamiro/serpantinum/v2.6.4/")
 
 if __name__ == "__main__":
     unittest.main()
