@@ -11,6 +11,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[3]
 OPEN_TERMINAL = REPO / "src" / "scripts" / "update" / "open_terminal.sh"
 DAEMON = REPO / "bin" / "serpantinumd"
+WHATS_NEW = REPO / "src" / "scripts" / "whats_new.sh"
 
 
 def make_tools_dir(root: Path) -> Path:
@@ -128,6 +129,39 @@ class TestCrashGuardSessionCheck(unittest.TestCase):
         guard = body[body.index('crash_window="${SERPANTINUM_UPDATE_CRASH_WINDOW:-30}"'):]
         self.assertLess(guard.index("wait $!"), guard.index("rollback --reason start_failed"))
         self.assertIn('[ "$STOP_REQUESTED" = false ] && session_is_alive', guard)
+
+
+class TestWhatsNewCheck(unittest.TestCase):
+    def check(self, installed: str, release: str, seen: str | None) -> str:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            scripts = root / "src" / "scripts"
+            scripts.mkdir(parents=True)
+            shutil.copy2(WHATS_NEW, scripts / "whats_new.sh")
+            (root / "version.txt").write_text(installed + "\n", encoding="utf-8")
+            state = root / "state"
+            state.mkdir()
+            if seen is not None:
+                (state / "whats_new.seen").write_text(seen + "\n", encoding="utf-8")
+            env = dict(os.environ)
+            env["QS_STATE_DIR"] = str(state)
+            proc = subprocess.run(
+                ["bash", str(scripts / "whats_new.sh"), "--check", release],
+                env=env,
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            return proc.stdout.strip().split("|")[0]
+
+    def test_shows_once_after_update(self):
+        self.assertEqual(self.check("2.8.0", "2.8.0", None), "SHOW")
+        self.assertEqual(self.check("2.8.0", "2.8.0", "2.7.0"), "SHOW")
+        self.assertEqual(self.check("2.8.0", "2.8.0", "2.8.0"), "SKIP")
+
+    def test_skips_after_rollback_to_older_release(self):
+        self.assertEqual(self.check("2.8.0", "2.8.0", "2.9.0"), "SKIP")
+        self.assertEqual(self.check("2.8.0", "2.8.0", "2.8.10"), "SKIP")
 
 
 if __name__ == "__main__":
