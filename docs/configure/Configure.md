@@ -77,7 +77,7 @@ The configuration file is located at `~/.config/serpantinum/settings.json` (or `
 
 | Key | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `display.monitors.<name>.enabled` | `boolean` | `true` | Output power state toggled via compositor IPC (Hyprland, Sway, Niri, Mango). |
+| `display.monitors.<name>.enabled` | `boolean` | `true` | Output power state toggled via compositor IPC (Hyprland, Sway, Niri, Mango, Umbriel). |
 | `display.monitors.<name>.powerEnabled` | `boolean` | `true` | Whether the monitor output is powered on. |
 | `display.monitors.<name>.scale` | `number` | `1.0` | Output scaling factor (e.g., `1.0`, `1.25`, `1.5`, `2.0`). |
 | `display.monitors.<name>.auto` | `boolean` | `false` | Automatically calculates night-light color temperature from local sunrise and sunset. |
@@ -94,6 +94,7 @@ The configuration file is located at `~/.config/serpantinum/settings.json` (or `
 | Key | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
 | `bar.position` | `string` | `"top"` | Screen edge where the bar attaches: `"top"`, `"bottom"`, `"left"`, or `"right"`. |
+| `bar.monitors` | `array \| null` | `null` | Monitor output names on which to display the bar (e.g., `["DP-1"]`). `null` or unset displays the bar on all monitors; `[]` hides it on all monitors. |
 | `bar.width` | `number` | `100` | Bar length percentage (`10` to `100`). Values below 100 render a floating dock-style bar, or in `"fill"` style a bar that rounds down into the screen edge. |
 | `bar.opacity` | `number` | `100` | Background opacity percentage (`0` to `100`). |
 | `bar.style` | `string` | `"modular"` | Visual bar style: `"modular"`, `"fill"`, or `"solid"`. |
@@ -114,34 +115,37 @@ The configuration file is located at `~/.config/serpantinum/settings.json` (or `
 
 | Key | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `bar.workspacesStyle` | `string` | `"pills"` | Workspace indicator style: `"pills"`, `"numbers"`, or `"pacman"`. |
-| `bar.timeStyle` | `string` | `"classic"` | Clock module visual style: `"classic"`, `"material"`, or `"badge"`. |
+| `bar.workspacesStyle` | `string` | `"pills"` | Workspace indicator style: `"pills"`, `"numbers"`, `"pacman"`, `"morph"`, `"trace"`, or `"christmas"`. |
+| `bar.timeStyle` | `string` | `"classic"` | Clock module visual style: `"classic"`, `"material"`, `"badge"`, `"pill"`, or `"christmas"`. |
 | `bar.time.format` | `string` | `"HH:mm:ss"` | Qt time format pattern string (e.g., `"HH:mm:ss"`, `"HH:mm"`, `"hh:mm AP"`). |
 | `bar.timeShowDate` | `boolean` | `true` | Shows calendar date beside time. |
 | `bar.visBarCount` | `number` | `16` | Number of spectrum frequency bars rendered (`4` to `32`). |
 | `bar.visAlignment` | `string` | `"center"` | Visualizer spectrum alignment: `"center"`, `"top"`, `"bottom"`, `"left"`, or `"right"`. |
 | `bar.visContinuous` | `boolean` | `false` | Renders a continuous waveform line instead of discrete frequency bars. |
-| `bar.sysmonStyle` | `string` | `"wave"` | Resource monitor style: `"wave"`, `"circle"`, or `"bars"`. |
+| `bar.sysmonStyle` | `string` | `"wave"` | Resource monitor style: `"wave"`, `"circle"`, or `"christmas"`. |
 | `bar.sysmonStats` | `array` | `["cpu", "ram", "temp"]` | Monitored resource metrics: subset of `["cpu", "ram", "temp", "disk"]`. |
-| `bar.batStyle` | `string` | `"classic"` | Battery module visual style: `"classic"`, `"minimal"`, `"text"`, or `"button"`. |
+| `bar.batStyle` | `string` | `"classic"` | Battery module visual style: `"classic"`, `"minimal"`, `"text"`, `"button"`, or `"christmas"`. |
 | `bar.batShowPercent` | `boolean` | `true` | Displays numeric percentage charge level. |
 | `bar.batShowIcon` | `boolean` | `true` | Displays battery status glyph. |
-| `bar.wifiStyle` | `string` | `"button"` | Wi-Fi module visual style: `"button"` or `"text"`. |
+| `bar.wifiStyle` | `string` | `"button"` | Wi-Fi module visual style: `"button"`, `"text"`, or `"christmas"`. |
 | `bar.wifiShowIcon` | `boolean` | `true` | Displays wireless signal icon. |
 | `bar.wifiShowName` | `boolean` | `true` | Displays connected network SSID name. |
-| `bar.btStyle` | `string` | `"button"` | Bluetooth module visual style: `"button"` or `"text"`. |
+| `bar.btStyle` | `string` | `"button"` | Bluetooth module visual style: `"button"`, `"text"`, or `"christmas"`. |
 | `bar.btShowIcon` | `boolean` | `true` | Displays Bluetooth status icon. |
 | `bar.btShowName` | `boolean` | `true` | Displays connected Bluetooth device alias. |
-| `bar.volStyle` | `string` | `"button"` | Audio volume module visual style: `"button"` or `"text"`. |
+| `bar.volStyle` | `string` | `"button"` | Audio volume module visual style: `"button"`, `"text"`, or `"christmas"`. |
 | `bar.volShowIcon` | `boolean` | `true` | Displays speaker icon. |
 | `bar.volShowPercent` | `boolean` | `true` | Displays numeric volume percentage. |
-| `bar.kbStyle` | `string` | `"button"` | Keyboard layout module visual style: `"button"` or `"text"`. |
+| `bar.kbStyle` | `string` | `"button"` | Keyboard layout module visual style: `"button"`, `"text"`, or `"christmas"`. |
 | `bar.kbShowIcon` | `boolean` | `true` | Displays keyboard glyph. |
 | `bar.mediaInfoMode` | `string` | `"duration"` | Secondary line of the media module: `"duration"` or `"author"` (top and bottom bars). |
 | `bar.mediaWidth` | `integer` | `120` | Width of the media text area in pixels (top and bottom bars). |
 | `bar.mediaShowIcon` | `boolean` | `true` | Displays album art or music icon. |
 | `bar.mediaShowControls` | `boolean` | `true` | Displays previous, play and next buttons. |
 | `bar.mediaHideWhenIdle` | `boolean` | `false` | Hides the media module while nothing is playing. |
+| `bar.mediaStyle` | `string` | `"classic"` | Media module visual style: `"classic"`, `"ambient"`, or `"christmas"`. |
+| `bar.weatherStyle` | `string` | `"default"` | Weather module visual style: `"default"` or `"christmas"`. |
+| `bar.weatherShowIcon` | `boolean` | `true` | Displays the weather condition icon next to the temperature. |
 
 ### Launcher
 
@@ -166,6 +170,7 @@ The configuration file is located at `~/.config/serpantinum/settings.json` (or `
 | `dock.elementSize` | `number` | `44` | Base icon size in pixels (`24` to `96`). |
 | `dock.hoverScale` | `number` | `120` | Hover zoom factor percentage (`100` to `200`). |
 | `dock.cascadeScale` | `boolean` | `false` | Applies parabolic wave magnification to neighboring icons on hover. |
+| `dock.iconsOnly` | `boolean` | `false` | Hides the box behind each app, leaving only the icon. |
 | `dock.autohide` | `boolean` | `false` | Hides the dock until hovered. |
 | `dock.smartAutohide` | `boolean` | `true` | Automatically hides the dock only when a window overlaps its area (intellihide). |
 | `dock.autohideTimeout` | `number` | `1000` | Delay in milliseconds before hiding. |
@@ -188,6 +193,7 @@ The configuration file is located at `~/.config/serpantinum/settings.json` (or `
 | `osd.showCapsLock` | `boolean` | `true` | Displays popout banner when toggling CapsLock. |
 | `osd.showNumLock` | `boolean` | `true` | Displays popout banner when toggling NumLock. |
 | `osd.showAirplane` | `boolean` | `true` | Displays popout banner when toggling Airplane mode. |
+| `osd.showKeyboardLayout` | `boolean` | `false` | Displays popout banner when switching keyboard layout. |
 | `osd.attachToBar` | `boolean` | `true` | Automatically offsets position relative to status bar when placed near the same edge. |
 
 ### Notifications
@@ -200,7 +206,12 @@ The configuration file is located at `~/.config/serpantinum/settings.json` (or `
 | `notifications.verticalPosition` | `number` | `5` | Vertical screen percentage used when position is `"custom"`. |
 | `notifications.sound` | `boolean` | `true` | Plays an audio chime when notifications arrive. |
 | `notifications.soundFile` | `string` | `""` | Absolute path to custom notification sound file (`.wav` or `.ogg`). |
-| `notifications.showEmptyGraphic` | `boolean` | `true` | Displays decorative art in notification center when no notifications remain. |
+| `notifications.showEmptyGraphic` | `boolean` | `true` | Displays an image in the notification center when no notifications remain. |
+| `notifications.emptyGraphicPath` | `string` | `""` | Absolute path to a custom image for the empty notification center. Empty uses the bundled sleeping cat. |
+| `notifications.timeoutLow` | `number` | `5` | Seconds a low urgency popup stays on screen when the app does not request a timeout. `0` keeps it until dismissed. |
+| `notifications.timeoutNormal` | `number` | `5` | Seconds a normal urgency popup stays on screen when the app does not request a timeout. `0` keeps it until dismissed. |
+| `notifications.timeoutCritical` | `number` | `15` | Seconds a critical urgency popup stays on screen when the app does not request a timeout. `0` keeps it until dismissed. |
+| `notifications.overrideAppTimeouts` | `boolean` | `false` | Ignores the timeout requested by the app and always uses the per-urgency timeouts above. |
 
 ### Idle
 

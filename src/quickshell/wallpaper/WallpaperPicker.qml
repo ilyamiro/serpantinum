@@ -8,15 +8,15 @@ import Quickshell
 import Quickshell.Io
 import "../"
 import "../reusables"
+import "."
 
-Item {
+HostedPanel {
     id: window
-    visible: false
     width: Screen.width
-    focus: true
 
-    function s(val) {
-        return Scaler.s(val);
+    function activate(arg) {
+        window.widgetArg = (arg !== undefined && arg !== null) ? String(arg) : "";
+        window.refreshForDisplay();
     }
 
     readonly property string scriptDir: Caching.serpantinumDir + "/scripts/wallpaper"
@@ -43,6 +43,20 @@ Item {
 
     property bool isDownloadingWallpaper: false
     property string currentDownloadName: ""
+    property string downloadErrorMessage: ""
+    property int downloadToken: 0
+    property string searchStatus: "idle"
+    property var searchMetaLookup: ({})
+    property var searchSeenKeys: ({})
+    property var _pendingSearchItems: []
+    property var _cachedLocalItems: []
+    property int _cachedLocalVersion: -1
+    property int searchMetaVersion: 0
+    property bool _moreRequested: false
+    property double _lastScrollTs: 0
+    property real _scrollRate: 0
+    readonly property bool isSearchAlive: searchProcess.running && (window.searchStatus === "searching" || window.searchStatus === "waiting")
+    readonly property bool isSearchRunning: searchProcess.running && window.searchStatus === "searching"
 
     property bool isApplying: false
     property bool isMonitorSelectorOpen: false
@@ -54,26 +68,131 @@ Item {
     property string _lastFilterApplied: ""
     property int _lastProxyVersion: -1
 
-    property var configSettings: Config.rawSettings
-    property string srcDir: {
-        let dummy = configSettings;
-        return Config.getSetting("wallpaperDir", "") || Config.getSetting("wallpaper_dir", "") || Quickshell.env("WALLPAPER_DIR") || (Quickshell.env("HOME") + "/Pictures/Wallpapers");
+    readonly property string srcDir: Wallpaper.wallpaperDir
+    property string pickerStyle: Wallpaper.pickerStyle
+    readonly property string configuredStyle: Wallpaper.pickerStyle
+    onConfiguredStyleChanged: if (window.visible) window.pickerStyle = window.configuredStyle
+    readonly property bool isClassic: window.pickerStyle === "classic"
+    readonly property var wallpaperModel: displayModel
+    readonly property var pickerView: view
+    readonly property real toolbarTopMargin: window.isClassic ? window.s(65) : window.contentTop - window.s(48) - window.toolbarGap
+    property int gridColumns: 1
+    property real contentTop: 0
+    readonly property real toolbarGap: window.s(Festive.decorations ? 36 : 8)
+    property var toolbarArc: null
+    readonly property bool toolbarOnArc: window.toolbarArc !== null
+
+    readonly property var toolbarArcAngles: {
+        let a = window.toolbarArc;
+        if (!a) return [];
+        let items = [];
+        for (let i = 0; i < filterRow.children.length; i++) {
+            let c = filterRow.children[i];
+            if (c.visible && c.width > 0.5) items.push(c);
+        }
+        let gap = window.s(8);
+        function place(start) {
+            let out = [];
+            let ang = start;
+            for (let i = 0; i < items.length; i++) {
+                if (i > 0) {
+                    let p = items[i - 1], c = items[i];
+                    let cosT = Math.max(0.05, Math.abs(Math.sin(ang)));
+                    let sinT = Math.max(0.05, Math.abs(Math.cos(ang)));
+                    let step = Math.min((p.width + c.width) / 2 / cosT, (p.height + c.height) / 2 / sinT) + gap;
+                    ang += step / a.r;
+                }
+                out.push({ item: items[i], angle: ang });
+            }
+            return out;
+        }
+        let first = place(a.mid);
+        let span = first.length > 0 ? first[first.length - 1].angle - a.mid : 0;
+        return place(a.mid - span / 2);
+    }
+
+    function arcShift(item, axis) {
+        let a = window.toolbarArc;
+        if (!a || !item) return 0;
+        let list = window.toolbarArcAngles;
+        let ang = a.mid;
+        for (let i = 0; i < list.length; i++) {
+            if (list[i].item === item) { ang = list[i].angle; break; }
+        }
+        let cx = item.x + item.width / 2;
+        if (axis === 0) return a.cx + a.r * Math.cos(ang) - (filterBarBackground.x + filterRow.x + cx);
+        return a.cy + a.r * Math.sin(ang) - (filterBarBackground.y + filterRow.y + filterRow.height / 2);
+    }
+
+    signal snapRequested(int index)
+
+    function snapToIndex(idx) {
+        view.positionViewAtIndex(idx, ListView.Center);
+        window.snapRequested(idx);
+    }
+
+    function selectAndApply(idx, fileName, isVideo) {
+        window.initialFocusSet = true;
+        view.currentIndex = idx;
+        window.applyWallpaper(fileName, isVideo);
+    }
+
+    function handleWheel(wheel, step) {
+        if (window.isScrollingBlocked || window.isApplying || scrollThrottle.running) { wheel.accepted = true; return; }
+        let dx = wheel.angleDelta.x; let dy = wheel.angleDelta.y;
+        let delta = Math.abs(dx) > Math.abs(dy) ? dx : dy;
+        scrollAccum += delta;
+        if (Math.abs(scrollAccum) >= scrollThreshold) {
+            window.stepToNextValidIndex(scrollAccum > 0 ? -step : step); scrollAccum = 0; scrollThrottle.start();
+        }
+        wheel.accepted = true;
+    }
+
+    function stepVertical(direction) {
+        let cols = Math.max(1, window.gridColumns);
+        let count = displayModel.count;
+        let cur = Math.max(0, view.currentIndex);
+        let next = cur + direction * cols;
+        if (next >= count) {
+            if (Math.floor(cur / cols) >= Math.floor((count - 1) / cols)) return;
+            next = count - 1;
+        }
+        if (next < 0) return;
+        window.stepToNextValidIndex(next - cur);
+    }
+
+    function removeFailedWallpaper(fn) {
+        if (!fn) return;
+        for (let i = displayModel.count - 1; i >= 0; i--) {
+            if (displayModel.get(i).fileName === fn) {
+                displayModel.remove(i);
+            }
+        }
+        window.updateVisibleCount();
+        if (view.currentIndex >= displayModel.count) {
+            view.currentIndex = Math.max(0, displayModel.count - 1);
+        }
+        for (let i = searchProxyModel.count - 1; i >= 0; i--) {
+            if (searchProxyModel.get(i).fileName === fn) {
+                searchProxyModel.remove(i);
+            }
+        }
+        for (let i = localProxyModel.count - 1; i >= 0; i--) {
+            if (localProxyModel.get(i).fileName === fn) {
+                localProxyModel.remove(i);
+            }
+        }
+        for (let i = videoProxyModel.count - 1; i >= 0; i--) {
+            if (videoProxyModel.get(i).fileName === fn) {
+                videoProxyModel.remove(i);
+            }
+        }
     }
 
     onSrcDirChanged: {
         window.initialFocusSet = false;
         window.syncFromSrcModel();
         window.triggerIndexer();
-    }
-
-    Connections {
-        target: Config
-        function onSettingsLoaded() {
-            let dir = Config.getSetting("wallpaperDir", "") || Config.getSetting("wallpaper_dir", "") || Quickshell.env("WALLPAPER_DIR") || (Quickshell.env("HOME") + "/Pictures/Wallpapers");
-            if (dir && dir !== window.srcDir) {
-                window.srcDir = dir;
-            }
-        }
     }
 
     Timer {
@@ -107,8 +226,7 @@ Item {
     property bool isStartup: srcModel.status === FolderListModel.Loading && localProxyModel.count === 0 && videoProxyModel.count === 0
     property bool isExiting: false
     property bool isReady: visible && !isExiting
-
-    property var exitCallback: null
+    readonly property bool christmasRunning: Festive.decorations && window.visible && !window.isExiting
 
     function startExit(onFinished) {
         if (isExiting) return;
@@ -125,15 +243,11 @@ Item {
             NumberAnimation { target: filterBarBackground; property: "opacity"; to: 0.0; duration: 160; easing.type: Easing.InQuad }
             NumberAnimation { target: view; property: "opacity"; to: 0.0; duration: 250; easing.type: Easing.InQuad }
             NumberAnimation { target: view; property: "anchors.margins"; to: window.s(45); duration: 250; easing.type: Easing.InCubic }
+            NumberAnimation { target: styleLoader; property: "opacity"; to: 0.0; duration: 250; easing.type: Easing.InQuad }
+            NumberAnimation { target: styleLoader; property: "scale"; to: 0.96; duration: 250; easing.type: Easing.InCubic }
         }
         ScriptAction {
-            script: {
-                if (window.exitCallback) {
-                    let cb = window.exitCallback;
-                    window.exitCallback = null;
-                    cb();
-                }
-            }
+            script: window.finishExit()
         }
     }
 
@@ -151,7 +265,8 @@ Item {
     property bool searchIndexRestored: false
     property bool trackerResolved: false
 
-    property bool isScrollingBlocked: window.currentFilter === "Search" && window.hasSearched && window.isSearchActive && !window.isSearchPaused
+    property bool isScrollingBlocked: window.currentFilter === "Search" && window.hasSearched && window.isSearchRunning && window.visibleItemCount === 0 && !window.isSearchPaused
+    onIsScrollingBlockedChanged: Qt.callLater(view.syncSettledIndex)
     property bool jumpToLastOnFilterChange: false
 
     property var historyList: []
@@ -173,23 +288,6 @@ Item {
         { name: "Pink", hex: "#FF69B4", label: "" },
         { name: "Monochrome", hex: "#A9A9A9", label: "" }
     ]
-
-    ListModel { id: monitorModel }
-
-    Process {
-        id: monitorDetector
-        running: false
-        command: ["serpantinum-core", "monitors"]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                let names = [];
-                try {
-                    names = JSON.parse(this.text).map(m => m.name);
-                } catch (e) {}
-                window.updateMonitorsFromList(names);
-            }
-        }
-    }
 
     FileView {
         id: wallpaperHistoryReader
@@ -271,19 +369,83 @@ Item {
         window.setFavorites(list, true);
     }
 
+    Timer {
+        id: downloadErrorTimer
+        interval: 3500
+        repeat: false
+        onTriggered: window.downloadErrorMessage = ""
+    }
+
     Process {
         id: wallpaperDownloader
         running: false
         property string targetDestFile: ""
         property string targetTransition: "fade"
+        property int activeToken: 0
 
         onExited: (exitCode) => {
+            if (activeToken !== window.downloadToken) return;
             window.isDownloadingWallpaper = false;
             if (exitCode === 0) {
+                window.downloadErrorMessage = "";
                 window.setWallpaperOnMonitors(targetDestFile, targetTransition);
                 if (typeof Matugen !== "undefined" && typeof Matugen.generate === "function") {
                     Matugen.generate(targetDestFile);
                 }
+            } else {
+                window.downloadErrorMessage = I18n.t("wallpaper.notifications.download_failed", "Download failed");
+                downloadErrorTimer.restart();
+            }
+        }
+    }
+
+    Timer {
+        id: searchBatchTimer
+        interval: 45
+        repeat: false
+        onTriggered: window.flushSearchBatch()
+    }
+
+    Process {
+        id: searchProcess
+        running: false
+        stdinEnabled: true
+        property int activeSession: 0
+
+        stdout: SplitParser {
+            onRead: (data) => {
+                let line = String(data || "").trim();
+                if (!line) return;
+                let msg;
+                try {
+                    msg = JSON.parse(line);
+                } catch (e) {
+                    return;
+                }
+                if (!msg || typeof msg !== "object") return;
+                if (msg.sessionId !== undefined && Number(msg.sessionId) !== searchProcess.activeSession) return;
+                if (msg.type === "status") {
+                    let nextState = String(msg.state || "done");
+                    if (nextState !== "searching") {
+                        window.flushSearchBatch();
+                        window._moreRequested = false;
+                    }
+                    window.searchStatus = nextState;
+                    if (nextState === "waiting") {
+                        Qt.callLater(window.maybeRequestMoreSearch);
+                    }
+                } else if (msg.type === "item" && msg.item) {
+                    window.queueSearchItem(msg.item);
+                }
+            }
+        }
+
+        onExited: (exitCode) => {
+            if (activeSession !== window.searchSessionId) return;
+            window._moreRequested = false;
+            window.flushSearchBatch();
+            if (window.searchStatus === "searching" || window.searchStatus === "waiting") {
+                window.searchStatus = searchProxyModel.count > 0 ? "done" : (exitCode === 0 ? "empty" : "error");
             }
         }
     }
@@ -300,11 +462,30 @@ Item {
         }
     }
 
-    Connections {
-        target: Quickshell
-        function onScreensChanged() {
-            if (window.visible) {
-                window.loadMonitors();
+    Component {
+        id: resolutionBadgeComponent
+        Rectangle {
+            readonly property string key: parent ? (parent.fileNameKey || "") : ""
+            readonly property var itemMeta: {
+                let _v = window.searchMetaVersion;
+                return key ? (window.searchMetaLookup[key] || null) : null;
+            }
+            readonly property string resolutionText: (itemMeta && itemMeta.width > 0 && itemMeta.height > 0) ? (itemMeta.width + "×" + itemMeta.height) : ""
+            visible: resolutionText !== ""
+            width: resolutionBadgeText.implicitWidth + window.s(14)
+            height: window.s(24)
+            radius: window.s(8)
+            color: Qt.rgba(ThemeBackend.base.r, ThemeBackend.base.g, ThemeBackend.base.b, 0.72)
+            transform: Matrix4x4 { property real s: -window.skewFactor; matrix: Qt.matrix4x4(1, s, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1) }
+
+            Text {
+                id: resolutionBadgeText
+                anchors.centerIn: parent
+                text: parent.resolutionText
+                font.family: ThemeBackend.fontFamily
+                font.pixelSize: window.s(10)
+                font.bold: true
+                color: ThemeBackend.text
             }
         }
     }
@@ -417,48 +598,11 @@ Item {
     }
 
     function loadMonitors() {
-        monitorDetector.running = false;
-        monitorDetector.running = true;
-    }
-
-    function updateMonitorsFromList(screenNames) {
-        let selectionState = {};
-        for (let i = 0; i < monitorModel.count; i++) {
-            let item = monitorModel.get(i);
-            selectionState[item.name] = item.selected;
-        }
-
-        monitorModel.clear();
-
-        for (let i = 0; i < screenNames.length; i++) {
-            let screenName = screenNames[i];
-            if (!screenName) continue;
-
-            let isSelected = selectionState.hasOwnProperty(screenName)
-                ? selectionState[screenName]
-                : true;
-
-            monitorModel.append({
-                "name": screenName,
-                "selected": isSelected
-            });
-        }
+        monitorSelector.reloadMonitors();
     }
 
     function getMonitorOutputs() {
-        if (monitorModel.count <= 1) return "all";
-
-        let selected = [];
-        for (let i = 0; i < monitorModel.count; i++) {
-            if (monitorModel.get(i).selected) {
-                selected.push(monitorModel.get(i).name);
-            }
-        }
-
-        if (selected.length === 0) return "none";
-        if (selected.length === monitorModel.count) return "all";
-
-        return selected.join(",");
+        return monitorSelector.getOutputs();
     }
 
     function setWallpaperOnMonitors(targetFile, transition) {
@@ -544,37 +688,37 @@ Item {
 
         if (window.currentFilter === "Search" && window.hasSearched) {
             let alreadyExists = window.isDownloaded(safeFileName);
-            let destFile = window.srcDir + "/" + safeFileName;
-            let mapFile = Caching.getCacheDir("wallpaper") + "/search_map.txt";
+            let existingFile = window.srcDir + "/" + window.getOriginalFileName(safeFileName);
+            let targetSaveName = safeFileName.replace(/\.webp$/i, ".jpg");
+            let destFile = window.srcDir + "/" + targetSaveName;
+            let cacheDir = Caching.getCacheDir("wallpaper");
 
             if (alreadyExists) {
-                window.setWallpaperOnMonitors(destFile, randomTransition);
+                window.setWallpaperOnMonitors(existingFile, randomTransition);
                 if (typeof Matugen !== "undefined" && typeof Matugen.generate === "function") {
-                    Matugen.generate(destFile);
+                    Matugen.generate(existingFile);
                 }
             } else {
+                let meta = window.searchMetaLookup[safeFileName] || {};
+                window.downloadToken++;
+                let token = window.downloadToken;
+                window.downloadErrorMessage = "";
+                downloadErrorTimer.stop();
                 window.isDownloadingWallpaper = true;
                 window.currentDownloadName = safeFileName;
 
-                let downloadScript =
-                    "URL=$(awk -F'|' -v fname=\"$1\" '$1 == fname {print $2; exit}' \"$2\")\n" +
-                    "if [ -n \"$URL\" ]; then\n" +
-                    "  curl -s -L -A 'Mozilla/5.0' \"$URL\" -o \"$3.tmp\"\n" +
-                    "  if file \"$3.tmp\" | grep -iq 'webp'; then\n" +
-                    "    magick \"$3.tmp\" \"$3\" 2>/dev/null || convert \"$3.tmp\" \"$3\" 2>/dev/null || mv \"$3.tmp\" \"$3\"\n" +
-                    "    rm -f \"$3.tmp\"\n" +
-                    "  else\n" +
-                    "    mv \"$3.tmp\" \"$3\"\n" +
-                    "  fi\n" +
-                    "  exit 0\n" +
-                    "fi\n" +
-                    "exit 1\n";
-
+                wallpaperDownloader.running = false;
+                wallpaperDownloader.activeToken = token;
                 wallpaperDownloader.targetDestFile = destFile;
                 wallpaperDownloader.targetTransition = randomTransition;
                 wallpaperDownloader.command = [
-                    "bash", "-c", downloadScript, "_",
-                    safeFileName, mapFile, destFile
+                    "python3",
+                    window.scriptDir + "/download_wallpaper.py",
+                    "--url", meta.fullUrl || "",
+                    "--referer", meta.referer || "",
+                    "--cache-dir", cacheDir,
+                    "--filename", safeFileName,
+                    "--dest", destFile
                 ];
                 wallpaperDownloader.running = true;
             }
@@ -637,12 +781,41 @@ Item {
         path: searchState.filePath
     }
 
+    readonly property int maxSearchWallpapers: 200
+
+    function sendSearchCommand(cmd) {
+        if (searchProcess.running && searchProcess.stdinEnabled) {
+            searchProcess.write(cmd + "\n");
+        }
+    }
+
+    function maybeRequestMoreSearch() {
+        if (window.currentFilter !== "Search" || !window.hasSearched || window.isSearchPaused) return;
+        if (!searchProcess.running || window.searchStatus !== "waiting" || window._moreRequested) return;
+        let total = displayModel.count;
+        if (total === 0 || total >= window.maxSearchWallpapers) return;
+        let remaining = (total - 1) - Math.max(0, view.currentIndex);
+        let rate = (Date.now() - window._lastScrollTs > 700) ? 0 : window._scrollRate;
+        let threshold = Math.min(30, Math.round(10 + rate * 1.2));
+        if (remaining <= threshold) {
+            let batchCount = Math.min(rate >= 8 ? 30 : 20, window.maxSearchWallpapers - total);
+            window._moreRequested = true;
+            window.searchStatus = "searching";
+            window.sendSearchCommand("more " + batchCount);
+        }
+    }
+
     onIsSearchPausedChanged: {
+        if (!searchProcess.running) return;
+        window.sendSearchCommand(isSearchPaused ? "pause" : "run");
         Quickshell.execDetached([
             window.scriptDir + "/search_control.sh",
             isSearchPaused ? "pause" : "run",
             Caching.getRunDir("wallpaper")
         ]);
+        if (!isSearchPaused) {
+            Qt.callLater(window.maybeRequestMoreSearch);
+        }
     }
 
     function selectCurrentWallpaperTabAndFocus() {
@@ -697,7 +870,7 @@ Item {
             window.selectCurrentWallpaperTabAndFocus();
         } else if (window.hasSearched) {
             window.searchIndexRestored = false;
-            window.isSearchPaused = true;
+            window.isSearchPaused = false;
             window.trySearchFocus();
             window.syncSearchModel();
         }
@@ -728,6 +901,8 @@ Item {
                 ]);
             } else {
                 searchState.save();
+                window.sendSearchCommand("stop");
+                searchProcess.running = false;
                 Quickshell.execDetached([
                     window.scriptDir + "/search_control.sh",
                     "stop",
@@ -735,34 +910,41 @@ Item {
                 ]);
             }
         } else {
+            window.pickerStyle = window.configuredStyle;
             window.isExiting = false;
             exitAnim.stop();
             window.loadMonitors();
+            if (window.hasSearched) window.isSearchPaused = false;
             if (!window._refreshedForDisplay) {
                 window.refreshForDisplay();
             } else if (window.currentFilter !== "Search") {
                 window.selectCurrentWallpaperTabAndFocus();
             } else if (displayModel.count > 0 && view.currentIndex >= 0) {
-                view.positionViewAtIndex(view.currentIndex, ListView.Center);
+                window.snapToIndex(view.currentIndex);
             }
             focusTimer.restart();
         }
     }
 
-    property bool isLoading: srcModel.status === FolderListModel.Loading ||
-                             (window.currentFilter === "Search" && searchFolderModel.status === FolderListModel.Loading)
+    property bool isLoading: srcModel.status === FolderListModel.Loading
 
     property bool showSpinner: window.isDownloadingWallpaper ||
-                               (window.currentFilter === "Search" && window.hasSearched && !window.isSearchPaused) ||
+                               (window.currentFilter === "Search" && window.isSearchRunning && !window.isSearchPaused) ||
                                (window.currentFilter !== "Search" && window.isLoading)
 
     property string currentNotification: {
         if (window.isDownloadingWallpaper) return I18n.t("wallpaper.notifications.downloading");
+        if (window.downloadErrorMessage !== "") return window.downloadErrorMessage;
         if (window.currentFilter === "Search") {
             if (!window.hasSearched) return I18n.t("wallpaper.notifications.type_to_search");
-            if (window.isSearchPaused) return I18n.t("wallpaper.notifications.search_paused");
-            if (window.visibleItemCount === 0) return I18n.t("wallpaper.notifications.searching_ddg");
-            return I18n.t("wallpaper.notifications.generating_thumbnails");
+            if (window.isSearchRunning) {
+                if (window.visibleItemCount === 0) return I18n.t("wallpaper.notifications.searching_ddg");
+                return I18n.t("wallpaper.notifications.generating_thumbnails");
+            }
+            if (window.searchStatus === "rate_limited") return I18n.t("wallpaper.notifications.search_rate_limited", "Search rate limited, try again soon");
+            if (window.searchStatus === "error") return I18n.t("wallpaper.notifications.search_failed", "Search failed");
+            if (window.visibleItemCount === 0) return I18n.t("wallpaper.notifications.no_wallpapers_found");
+            return "";
         }
         if (isLoading) return I18n.t("wallpaper.notifications.generating_thumbnails");
         if (window.visibleItemCount === 0) return I18n.t("wallpaper.notifications.no_wallpapers_found");
@@ -809,8 +991,16 @@ Item {
         window.allowAddAnimation = false;
         window.isModelChanging = true;
         window.searchSessionId++;
+        view.setSettledIndex(-1, true);
         searchProxyModel.clear();
         displayModel.clear();
+        searchBatchTimer.stop();
+        window._pendingSearchItems = [];
+        window.searchSeenKeys = ({});
+        window.searchMetaLookup = ({});
+        window.searchMetaVersion++;
+        window.downloadErrorMessage = "";
+        downloadErrorTimer.stop();
         window._lastSearchFolderCount = 0;
         window.lastSearchName = "";
         searchState.lastName = "";
@@ -820,6 +1010,7 @@ Item {
         window.searchIndexRestored = true;
         window.isOnlineSearch = true;
         window.hasSearched = true;
+        window.searchStatus = "searching";
         window.visibleItemCount = 0;
         searchState.searched = true;
         searchState.query = searchInput.text.trim();
@@ -831,17 +1022,34 @@ Item {
 
         let rawSearchDir = decodeURIComponent(window.searchDir.replace(/^file:\/\//, ""));
         let currentSession = window.searchSessionId;
+        let provider = Config.getSetting("wallpaperSearchProvider", "ddg") === "wallhaven" ? "wallhaven" : "ddg";
+        let dpr = (typeof Screen !== "undefined" && Screen.devicePixelRatio > 0) ? Screen.devicePixelRatio : 1;
+        let screenW = Math.max(1, Math.round(((typeof Screen !== "undefined" && Screen.width > 0) ? Screen.width : 1920) * dpr));
+        let screenH = Math.max(1, Math.round(((typeof Screen !== "undefined" && Screen.height > 0) ? Screen.height : 1080) * dpr));
 
-        Quickshell.execDetached([
-            window.scriptDir + "/trigger_search.sh",
-            window.searchQuery,
-            String(currentSession),
-            rawSearchDir,
-            Caching.getCacheDir("wallpaper"),
-            Caching.getRunDir("wallpaper"),
-            Caching.logDir,
-            Caching.serpantinumDir + "/scripts/wallpaper/ddg_search.sh"
-        ]);
+        window._moreRequested = false;
+        window._scrollRate = 0;
+        window._lastScrollTs = 0;
+        window.sendSearchCommand("stop");
+        searchProcess.running = false;
+        searchProcess.activeSession = currentSession;
+        searchProcess.command = [
+            "python3", "-u",
+            window.scriptDir + "/search_worker.py",
+            "--query", window.searchQuery,
+            "--session", String(currentSession),
+            "--provider", provider,
+            "--search-dir", rawSearchDir,
+            "--cache-dir", Caching.getCacheDir("wallpaper"),
+            "--run-dir", Caching.getRunDir("wallpaper"),
+            "--width", String(screenW),
+            "--height", String(screenH),
+            "--max-results", String(window.maxSearchWallpapers),
+            "--max-pages", "0",
+            "--batch-size", "20",
+            "--on-demand"
+        ];
+        searchProcess.running = true;
         view.forceActiveFocus();
     }
 
@@ -1085,7 +1293,42 @@ Item {
                         window.hasSearched = true;
                         window.lastSearchName = searchState.lastName;
                         window.searchSessionId = searchState.sessionId;
+                        window.searchStatus = "done";
                         window.isSearchPaused = true;
+                        searchMetaReader.reload();
+                    }
+                }
+            } catch(e) {}
+        }
+    }
+
+    FileView {
+        id: searchMetaReader
+        printErrors: false
+        onLoaded: {
+            let trimmed = text().trim();
+            if (trimmed.length === 0) return;
+            try {
+                let data = JSON.parse(trimmed);
+                if (!data || typeof data !== "object" || !Array.isArray(data.items)) return;
+                let map = window.searchMetaLookup || {};
+                for (let i = 0; i < data.items.length; i++) {
+                    let it = data.items[i];
+                    if (it && it.fileName) {
+                        map[it.fileName] = {
+                            fullUrl: it.fullUrl || "",
+                            referer: it.referer || "",
+                            width: Number(it.width || 0),
+                            height: Number(it.height || 0),
+                            title: it.title || ""
+                        };
+                    }
+                }
+                window.searchMetaLookup = map;
+                window.searchMetaVersion++;
+                if (!searchProcess.running && window.hasSearched && searchProxyModel.count === 0) {
+                    if (data.sessionId === undefined || Number(data.sessionId) === window.searchSessionId || window.searchSessionId === 0) {
+                        window.appendSearchBatch(data.items);
                     }
                 }
             } catch(e) {}
@@ -1243,6 +1486,7 @@ Item {
         window.initialFocusSet = true;
 
         let nextIdx = view.currentIndex + direction;
+        if (Math.abs(direction) > 1) nextIdx = Math.max(0, Math.min(displayModel.count - 1, nextIdx));
         if (nextIdx >= 0 && nextIdx < displayModel.count) {
             view.currentIndex = nextIdx;
         }
@@ -1363,9 +1607,10 @@ Item {
             window.jumpToLastOnFilterChange = false;
 
             if (indexToFocus !== -1 && displayModel.count > 0) {
+                view.setSettledIndex(window.isScrollingBlocked ? 0 : indexToFocus, true);
                 view.currentIndex = indexToFocus;
                 if (forceSnap) {
-                    view.positionViewAtIndex(indexToFocus, ListView.Center);
+                    window.snapToIndex(indexToFocus);
                     view.currentIndex = indexToFocus;
                 }
 
@@ -1400,37 +1645,47 @@ Item {
         let anchorIndex = -1;
 
         if (isLocalMode) {
-            for (let i = 0; i < localProxyModel.count; i++) {
-                let it = localProxyModel.get(i);
-                if (!it || !it.fileName) continue;
-                let fname = it.fileName;
-                if (seenNames[fname]) continue;
-                seenNames[fname] = true;
-
-                let bucket = it.bucket || "Monochrome";
-                newItems.push({
-                    "fileName": fname,
-                    "filePath": it.filePath || "",
-                    "fileUrl": String(it.fileUrl),
-                    "posterPath": it.posterPath || "",
-                    "posterUrl": String(it.posterUrl || ""),
-                    "isVideo": false,
-                    "hex": it.hex || "#808080",
-                    "bucket": bucket
-                });
-
-                let currentIndex = newItems.length - 1;
-                if (firstValidIndex === -1) firstValidIndex = currentIndex;
-                lastValidIndex = currentIndex;
-
-                if (targetIndex === -1 && cleanTarget !== "") {
-                    if (fname === focusName || fname === fullTarget || window.getCleanName(fname) === fullTarget || window.getCleanBaseName(fname) === cleanTarget) {
-                        targetIndex = currentIndex;
-                    }
+            if (window._cachedLocalVersion !== window.cacheVersion || window._cachedLocalItems.length !== localProxyModel.count) {
+                let built = [];
+                let builtSeen = {};
+                for (let i = 0; i < localProxyModel.count; i++) {
+                    let it = localProxyModel.get(i);
+                    if (!it || !it.fileName) continue;
+                    let fname = it.fileName;
+                    if (builtSeen[fname]) continue;
+                    builtSeen[fname] = true;
+                    built.push({
+                        "fileName": fname,
+                        "filePath": it.filePath || "",
+                        "fileUrl": String(it.fileUrl),
+                        "posterPath": it.posterPath || "",
+                        "posterUrl": String(it.posterUrl || ""),
+                        "isVideo": false,
+                        "hex": it.hex || "#808080",
+                        "bucket": it.bucket || "Monochrome"
+                    });
                 }
+                window._cachedLocalItems = built;
+                window._cachedLocalVersion = window.cacheVersion;
+            }
 
-                if (anchorIndex === -1 && bucket === window.currentFilter) {
-                    anchorIndex = currentIndex;
+            newItems = window._cachedLocalItems;
+            if (newItems.length > 0) {
+                firstValidIndex = 0;
+                lastValidIndex = newItems.length - 1;
+                for (let i = 0; i < newItems.length; i++) {
+                    let fname = newItems[i].fileName;
+                    if (targetIndex === -1 && cleanTarget !== "") {
+                        if (fname === focusName || fname === fullTarget || window.getCleanName(fname) === fullTarget || window.getCleanBaseName(fname) === cleanTarget) {
+                            targetIndex = i;
+                        }
+                    }
+                    if (anchorIndex === -1 && newItems[i].bucket === window.currentFilter) {
+                        anchorIndex = i;
+                    }
+                    if ((targetIndex !== -1 || cleanTarget === "") && (anchorIndex !== -1 || window.currentFilter === "All")) {
+                        break;
+                    }
                 }
             }
         } else if (window.currentFilter === "History" || window.currentFilter === "Favorites") {
@@ -1522,6 +1777,7 @@ Item {
         }
 
         if (!isIdentical) {
+            view.setSettledIndex(-1, true);
             displayModel.clear();
             if (newItems.length > 0) {
                 displayModel.append(newItems);
@@ -1541,12 +1797,13 @@ Item {
         }
 
         if (indexToFocus !== -1 && displayModel.count > 0) {
+            view.setSettledIndex(window.isScrollingBlocked ? 0 : indexToFocus, true);
             view.currentIndex = indexToFocus;
             if (forceSnap) {
                 if (!isIdentical) {
                     view.forceLayout();
                 }
-                view.positionViewAtIndex(indexToFocus, ListView.Center);
+                window.snapToIndex(indexToFocus);
                 view.currentIndex = indexToFocus;
             }
 
@@ -1566,8 +1823,11 @@ Item {
 
             if (window.currentFilter === "Search") window.searchIndexRestored = true;
             allowAddAnimationTimer.restart();
-        } else if (window.currentFilter === "Search") {
-            window.searchIndexRestored = true;
+        } else {
+            view.setSettledIndex(-1, true);
+            if (window.currentFilter === "Search") {
+                window.searchIndexRestored = true;
+            }
         }
 
         window.isModelChanging = false;
@@ -1575,6 +1835,8 @@ Item {
 
     Shortcut { sequence: "Left"; enabled: window.visible && !searchInput.hasFocus && !window.isScrollingBlocked && !window.isApplying; onActivated: window.stepToNextValidIndex(-1) }
     Shortcut { sequence: "Right"; enabled: window.visible && !searchInput.hasFocus && !window.isScrollingBlocked && !window.isApplying; onActivated: window.stepToNextValidIndex(1) }
+    Shortcut { sequence: "Up"; enabled: window.visible && window.pickerStyle === "grid" && !searchInput.hasFocus && !window.isScrollingBlocked && !window.isApplying; onActivated: window.stepVertical(-1) }
+    Shortcut { sequence: "Down"; enabled: window.visible && window.pickerStyle === "grid" && !searchInput.hasFocus && !window.isScrollingBlocked && !window.isApplying; onActivated: window.stepVertical(1) }
     Shortcut {
         sequence: "Return"
         enabled: window.visible && !searchInput.hasFocus && !window.isScrollingBlocked && !window.isApplying
@@ -1604,11 +1866,91 @@ Item {
     ListModel { id: displayModel }
     readonly property var activeModel: window.currentFilter === "Search" ? searchProxyModel : (window.currentFilter === "Video" ? videoProxyModel : localProxyModel)
 
+    function queueSearchItem(record) {
+        if (!record || !record.fileName || !record.fileUrl) return;
+        window._pendingSearchItems.push(record);
+        if (searchProxyModel.count === 0 && window._pendingSearchItems.length === 1) {
+            window.flushSearchBatch();
+        } else if (!searchBatchTimer.running) {
+            searchBatchTimer.start();
+        }
+    }
+
+    function flushSearchBatch() {
+        searchBatchTimer.stop();
+        if (!window._pendingSearchItems || window._pendingSearchItems.length === 0) return;
+        let queued = window._pendingSearchItems;
+        window._pendingSearchItems = [];
+        window.appendSearchBatch(queued);
+    }
+
+    function appendSearchBatch(records) {
+        if (!records || records.length === 0) return;
+        let batch = [];
+        let meta = window.searchMetaLookup || {};
+        let seen = window.searchSeenKeys || {};
+        let metaUpdated = false;
+
+        for (let i = 0; i < records.length; i++) {
+            let record = records[i];
+            if (!record || !record.fileName || !record.fileUrl) continue;
+            let sFn = String(record.fileName);
+
+            meta[sFn] = {
+                fullUrl: record.fullUrl || "",
+                referer: record.referer || "",
+                width: Number(record.width || 0),
+                height: Number(record.height || 0),
+                title: record.title || ""
+            };
+            metaUpdated = true;
+
+            if (seen[sFn]) continue;
+            seen[sFn] = true;
+
+            batch.push({
+                "fileName": sFn,
+                "filePath": record.filePath || decodeURIComponent(String(record.fileUrl).replace("file://", "")),
+                "fileUrl": String(record.fileUrl),
+                "posterPath": "",
+                "posterUrl": "",
+                "isVideo": false,
+                "hex": "#808080",
+                "bucket": "Search"
+            });
+        }
+
+        if (metaUpdated) {
+            window.searchMetaLookup = meta;
+            window.searchSeenKeys = seen;
+            window.searchMetaVersion++;
+        }
+
+        if (batch.length === 0) return;
+
+        searchProxyModel.append(batch);
+
+        if (window.currentFilter === "Search") {
+            let isFirst = displayModel.count === 0;
+            displayModel.append(batch);
+            window.updateVisibleCount();
+
+            if (isFirst) {
+                view.setSettledIndex(0, true);
+                view.forceLayout();
+                view.currentIndex = 0;
+                window.snapToIndex(0);
+            }
+        }
+    }
+
     function syncSearchModel() {
+        if (searchProcess.running) return;
         let currentPrefix = "ddg_" + window.searchSessionId + "_";
 
         if (searchFolderModel.count < window._lastSearchFolderCount) {
             window.isModelChanging = true;
+            view.setSettledIndex(-1, true);
             searchProxyModel.clear();
             displayModel.clear();
             window.isModelChanging = false;
@@ -1662,9 +2004,10 @@ Item {
             window.updateVisibleCount();
 
             if (isFirstBatch) {
+                view.setSettledIndex(0, true);
                 view.forceLayout();
                 view.currentIndex = 0;
-                view.positionViewAtIndex(0, ListView.Center);
+                window.snapToIndex(0);
             }
         }
     }
@@ -1680,6 +2023,20 @@ Item {
         onStatusChanged: { if (status === FolderListModel.Ready) window.syncSearchModel() }
     }
 
+    Loader {
+        id: ambientSnowLoader
+        anchors.fill: parent
+        z: -1
+        active: Festive.decorations
+        opacity: window.isReady ? 1.0 : 0.0
+        Behavior on opacity { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
+        sourceComponent: Component {
+            WallpaperAmbientSnow {
+                host: window
+            }
+        }
+    }
+
     ListView {
         id: view
         anchors.fill: parent
@@ -1689,8 +2046,8 @@ Item {
         Behavior on anchors.margins { NumberAnimation { duration: 650; easing.type: Easing.OutQuint } }
 
         spacing: 0; orientation: ListView.Horizontal; clip: false
-        interactive: !window.isScrollingBlocked && !window.isApplying
-        cacheBuffer: window.dynamicCacheBuffer
+        interactive: window.isClassic && !window.isScrollingBlocked && !window.isApplying
+        cacheBuffer: window.isClassic ? window.dynamicCacheBuffer : 0
         reuseItems: true
 
         highlightRangeMode: ListView.StrictlyEnforceRange
@@ -1700,15 +2057,51 @@ Item {
         highlightMoveDuration: (window.isFilterAnimating || window.isModelChanging) ? 0 : 400
         focus: true
 
+        property int settledIndex: 0
+        property int decorSettledIndex: 0
+        Timer {
+            id: decorSettleTimer
+            interval: 120
+            repeat: false
+            onTriggered: view.decorSettledIndex = view.settledIndex
+        }
+        function setSettledIndex(idx, immediateDecor) {
+            if (view.settledIndex !== idx) view.settledIndex = idx;
+            if (immediateDecor || idx < 0) {
+                decorSettleTimer.stop();
+                if (view.decorSettledIndex !== idx) view.decorSettledIndex = idx;
+            } else if (view.decorSettledIndex !== idx) {
+                view.decorSettledIndex = -1;
+                decorSettleTimer.restart();
+            }
+        }
+        function syncSettledIndex() {
+            let next = window.isScrollingBlocked ? 0 : view.currentIndex;
+            view.setSettledIndex(next, window.isModelChanging);
+        }
+
         onCurrentIndexChanged: {
+            if (!window.isModelChanging) {
+                view.syncSettledIndex();
+            }
             window.isItemAnimating = true; itemAnimationTimer.restart();
 
             if (window.currentFilter === "Search") {
                 if (!window.isModelChanging && window.hasSearched && window.searchIndexRestored) {
+                    let now = Date.now();
+                    if (window._lastScrollTs > 0) {
+                        let dt = Math.max(16, now - window._lastScrollTs);
+                        let instantRate = 1000.0 / dt;
+                        window._scrollRate = dt > 600 ? instantRate : (window._scrollRate * 0.6 + instantRate * 0.4);
+                    } else {
+                        window._scrollRate = 1.0;
+                    }
+                    window._lastScrollTs = now;
                     if (currentIndex >= 0 && currentIndex < displayModel.count) {
                         let fname = displayModel.get(currentIndex).fileName;
                         if (fname !== undefined && fname !== "") { window.lastSearchName = String(fname); searchState.lastName = String(fname); }
                     }
+                    window.maybeRequestMoreSearch();
                 }
             } else {
                 let localModes = ["All", "Red", "Orange", "Yellow", "Green", "Blue", "Purple", "Pink", "Monochrome"];
@@ -1761,324 +2154,444 @@ Item {
 
         MouseArea {
             anchors.fill: parent; acceptedButtons: Qt.NoButton
-            onWheel: (wheel) => {
-                if (window.isScrollingBlocked || window.isApplying || scrollThrottle.running) { wheel.accepted = true; return; }
-                let dx = wheel.angleDelta.x; let dy = wheel.angleDelta.y;
-                let delta = Math.abs(dx) > Math.abs(dy) ? dx : dy;
-                scrollAccum += delta;
-                if (Math.abs(scrollAccum) >= scrollThreshold) {
-                    window.stepToNextValidIndex(scrollAccum > 0 ? -1 : 1); scrollAccum = 0; scrollThrottle.start();
-                }
-                wheel.accepted = true;
+            enabled: window.isClassic
+            onWheel: (wheel) => window.handleWheel(wheel, 1)
+        }
+
+        Component {
+            id: styleStubDelegate
+            Item {
+                width: view.width
+                height: 1
             }
         }
 
-        delegate: Item {
-            id: delegateRoot
-            property bool isFailed: false
+        delegate: window.isClassic ? classicDelegate : styleStubDelegate
 
-            function handleFailedImage() {
-                if (delegateRoot.isFailed) return;
-                delegateRoot.isFailed = true;
-                let fn = delegateRoot.safeFileName;
-                if (!fn) return;
-                for (let i = displayModel.count - 1; i >= 0; i--) {
-                    if (displayModel.get(i).fileName === fn) {
-                        displayModel.remove(i);
-                    }
-                }
-                window.updateVisibleCount();
-                if (view.currentIndex >= displayModel.count) {
-                    view.currentIndex = Math.max(0, displayModel.count - 1);
-                }
-                for (let i = searchProxyModel.count - 1; i >= 0; i--) {
-                    if (searchProxyModel.get(i).fileName === fn) {
-                        searchProxyModel.remove(i);
-                    }
-                }
-                for (let i = localProxyModel.count - 1; i >= 0; i--) {
-                    if (localProxyModel.get(i).fileName === fn) {
-                        localProxyModel.remove(i);
-                    }
-                }
-                for (let i = videoProxyModel.count - 1; i >= 0; i--) {
-                    if (videoProxyModel.get(i).fileName === fn) {
-                        videoProxyModel.remove(i);
-                    }
-                }
-            }
-
-            ListView.onPooled: {
-                imageRetryTimer.stop();
-                if (delegateRoot.isPlayingVideo || (window.globalPreviewPlayer && previewOutputLoader.item && window.globalPreviewPlayer.videoOutput === previewOutputLoader.item)) {
-                    window.resetPreviewPlayer();
-                    delegateRoot.isPlayingVideo = false;
-                }
-            }
-
-            ListView.onReused: {
-                delegateRoot.isPlayingVideo = false;
-                delegateRoot.isFailed = false;
-                paperImage.retryCount = 0;
-            }
-
-            readonly property string safeFileName: fileName !== undefined ? String(fileName) : ""
-            readonly property string itemFileUrl: fileUrl !== undefined ? String(fileUrl) : ""
-            readonly property string itemPosterUrl: posterUrl !== undefined ? String(posterUrl) : ""
-            readonly property bool isVideo: (model.isVideo !== undefined && model.isVideo !== null) ? !!model.isVideo : (safeFileName.toLowerCase().match(/\.(mp4|mkv|mov|webm)$/) !== null || safeFileName.startsWith("000_"))
-
-            readonly property bool isCurrent: ListView.isCurrentItem && !window.isScrollingBlocked
-            readonly property bool isFakeSelected: window.isScrollingBlocked && index === 0
-            readonly property bool isVisuallyEnlarged: isCurrent || isFakeSelected
-
-            readonly property int dist: Math.abs(index - (window.isScrollingBlocked ? 0 : view.currentIndex))
-            readonly property real sideScale: Math.max(0.58, Math.pow(0.88, Math.max(0, dist - 1)))
-            readonly property real sideOpacity: 1.0
-
-            readonly property real dynamicRadius: {
-                let baseR = ThemeBackend.borderRadius;
-                if (baseR <= 0) return 0;
-                let k = Math.min(1.0, Math.pow(baseR / 48, 2));
-                let decay = Math.max(0.45, Math.pow(0.85, dist));
-                return baseR * (1.0 - k * (1.0 - decay));
-            }
-
-            readonly property real cellWidth: isVisuallyEnlarged ? (window.itemWidth * 1.5 + window.s(4)) : (window.itemWidth * 0.48 * sideScale)
-            readonly property real targetWidth: isVisuallyEnlarged ? (window.itemWidth * 1.5) : (window.itemWidth * 0.48 * sideScale)
-            readonly property real targetHeight: isVisuallyEnlarged ? (window.itemHeight + window.s(30)) : (window.itemHeight * Math.max(0.62, Math.pow(0.90, Math.max(0, dist - 1))))
-            property bool isPlayingVideo: false
-
-            function toggleVideoPlay() {
-                if (isPlayingVideo) {
-                    window.resetPreviewPlayer();
-                    isPlayingVideo = false;
-                } else {
-                    window.resetPreviewPlayer();
-                    let player = window.ensurePreviewPlayer();
-                    isPlayingVideo = true;
-                    player.videoOutput = previewOutputLoader.item;
-                    player.source = delegateRoot.itemFileUrl !== "" ? delegateRoot.itemFileUrl : ("file://" + window.srcDir + "/" + window.getOriginalFileName(delegateRoot.safeFileName));
-                    player.play();
-                }
-            }
-
-            onIsVisuallyEnlargedChanged: {
-                if (!isVisuallyEnlarged) {
-                    if (window.globalPreviewPlayer && previewOutputLoader.item && window.globalPreviewPlayer.videoOutput === previewOutputLoader.item) {
-                        window.resetPreviewPlayer();
-                    }
-                    isPlayingVideo = false;
-                }
-            }
-
-            readonly property bool isRemoving: window.removingFavoriteKey !== "" && window.getCleanBaseName(safeFileName) === window.removingFavoriteKey
-            width: (isFailed || (isRemoving && window.collapsingFavorite)) ? 0 : cellWidth
-            visible: (opacity > 0.01) && !isFailed
-            opacity: isFailed ? 0.0 : sideOpacity
-            height: isFailed ? 0 : targetHeight
-            anchors.verticalCenter: parent ? parent.verticalCenter : undefined
-            anchors.verticalCenterOffset: window.s(25)
-            z: isVisuallyEnlarged ? 100 : Math.max(1, 50 - dist)
-
-            Behavior on opacity { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
-            Behavior on width { enabled: window.initialFocusSet && !window.isModelChanging && !window.isFilterAnimating; NumberAnimation { duration: isRemoving ? 280 : 400; easing.type: Easing.OutCubic } }
-            Behavior on height { enabled: window.initialFocusSet && !window.isModelChanging && !window.isFilterAnimating; NumberAnimation { duration: 400; easing.type: Easing.OutCubic } }
-
+        Component {
+            id: classicDelegate
             Item {
-                id: skewedWrapper
-                anchors.centerIn: parent
+                id: delegateRoot
+                property bool isFailed: false
+                property bool isPooled: false
+                property bool suppressResizeAnim: false
 
-                readonly property real targetCenterIndex: window.isScrollingBlocked ? 0 : view.currentIndex
-                anchors.horizontalCenterOffset: -(window.skewFactor * height) / 2
-
-                property real targetPadding: 0
-                Behavior on targetPadding { NumberAnimation { duration: 400; easing.type: Easing.OutCubic } }
-
-                width: parent.width - targetPadding
-                height: parent ? parent.height : 0
-                opacity: delegateRoot.isRemoving ? 0.0 : 1.0
-                scale: delegateRoot.isRemoving ? 0.85 : 1.0
-                Behavior on opacity { NumberAnimation { duration: 220; easing.type: Easing.InOutQuad } }
-                Behavior on scale { NumberAnimation { duration: 220; easing.type: Easing.InOutQuad } }
-                transform: Matrix4x4 { property real s: window.skewFactor; matrix: Qt.matrix4x4(1, s, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1) }
-
-                MouseArea {
-                    anchors.fill: parent; enabled: !window.isScrollingBlocked && !window.isApplying && !delegateRoot.isFailed
-                    onClicked: { window.initialFocusSet = true; view.currentIndex = index; window.applyWallpaper(delegateRoot.safeFileName, delegateRoot.isVideo); }
+                function handleFailedImage() {
+                    if (delegateRoot.isFailed) return;
+                    delegateRoot.isFailed = true;
+                    window.removeFailedWallpaper(delegateRoot.safeFileName);
                 }
+
+                ListView.onPooled: {
+                    delegateRoot.isPooled = true;
+                    delegateRoot.suppressResizeAnim = true;
+                    imageRetryTimer.stop();
+                    if (delegateRoot.isPlayingVideo || (window.globalPreviewPlayer && previewOutputLoader.item && window.globalPreviewPlayer.videoOutput === previewOutputLoader.item)) {
+                        window.resetPreviewPlayer();
+                        delegateRoot.isPlayingVideo = false;
+                    }
+                }
+
+                ListView.onReused: {
+                    delegateRoot.isPooled = false;
+                    delegateRoot.isPlayingVideo = false;
+                    delegateRoot.isFailed = false;
+                    paperImage.retryCount = 0;
+                    Qt.callLater(() => {
+                        if (!delegateRoot.isPooled) delegateRoot.suppressResizeAnim = false;
+                    });
+                }
+
+                readonly property string safeFileName: fileName !== undefined ? String(fileName) : ""
+                readonly property string itemFileUrl: fileUrl !== undefined ? String(fileUrl) : ""
+                readonly property string itemPosterUrl: posterUrl !== undefined ? String(posterUrl) : ""
+                readonly property bool isVideo: (model.isVideo !== undefined && model.isVideo !== null) ? !!model.isVideo : (safeFileName.toLowerCase().match(/\.(mp4|mkv|mov|webm)$/) !== null || safeFileName.startsWith("000_"))
+
+                readonly property bool isActiveItem: !delegateRoot.isPooled && index >= 0
+                readonly property bool isCurrent: isActiveItem && !window.isScrollingBlocked && view.settledIndex >= 0 && index === view.settledIndex
+                readonly property bool isFakeSelected: isActiveItem && window.isScrollingBlocked && index === 0
+                readonly property bool isVisuallyEnlarged: isActiveItem && view.settledIndex >= 0 && index === view.settledIndex
+
+                readonly property int rawDist: (index >= 0 && view.settledIndex >= 0) ? Math.abs(index - view.settledIndex) : 6
+                readonly property int dist: Math.min(6, rawDist)
+                readonly property real sideScale: Math.max(0.58, Math.pow(0.88, Math.max(0, dist - 1)))
+                readonly property real sideOpacity: 1.0
+
+                readonly property real dynamicRadius: {
+                    let baseR = ThemeBackend.borderRadius;
+                    if (baseR <= 0) return 0;
+                    let k = Math.min(1.0, Math.pow(baseR / 48, 2));
+                    let decay = Math.max(0.45, Math.pow(0.85, dist));
+                    return baseR * (1.0 - k * (1.0 - decay));
+                }
+
+                readonly property real cellWidth: isVisuallyEnlarged ? (window.itemWidth * 1.5 + window.s(4)) : (window.itemWidth * 0.48 * sideScale)
+                readonly property real targetWidth: isVisuallyEnlarged ? (window.itemWidth * 1.5) : (window.itemWidth * 0.48 * sideScale)
+                readonly property real targetHeight: isVisuallyEnlarged ? (window.itemHeight + window.s(30)) : (window.itemHeight * Math.max(0.62, Math.pow(0.90, Math.max(0, dist - 1))))
+                property bool isPlayingVideo: false
+
+                function toggleVideoPlay() {
+                    if (isPlayingVideo) {
+                        window.resetPreviewPlayer();
+                        isPlayingVideo = false;
+                    } else {
+                        window.resetPreviewPlayer();
+                        let player = window.ensurePreviewPlayer();
+                        isPlayingVideo = true;
+                        player.videoOutput = previewOutputLoader.item;
+                        player.source = delegateRoot.itemFileUrl !== "" ? delegateRoot.itemFileUrl : ("file://" + window.srcDir + "/" + window.getOriginalFileName(delegateRoot.safeFileName));
+                        player.play();
+                    }
+                }
+
+                onIsVisuallyEnlargedChanged: {
+                    if (!isVisuallyEnlarged) {
+                        if (window.globalPreviewPlayer && previewOutputLoader.item && window.globalPreviewPlayer.videoOutput === previewOutputLoader.item) {
+                            window.resetPreviewPlayer();
+                        }
+                        isPlayingVideo = false;
+                    }
+                }
+
+                readonly property bool isRemoving: window.removingFavoriteKey !== "" && window.getCleanBaseName(safeFileName) === window.removingFavoriteKey
+                width: (isFailed || (isRemoving && window.collapsingFavorite)) ? 0 : cellWidth
+                visible: (opacity > 0.01) && !isFailed
+                opacity: isFailed ? 0.0 : sideOpacity
+                height: isFailed ? 0 : targetHeight
+                anchors.verticalCenter: parent ? parent.verticalCenter : undefined
+                anchors.verticalCenterOffset: window.s(25)
+                z: isVisuallyEnlarged ? 100 : Math.max(1, 50 - rawDist)
+
+                Behavior on opacity { enabled: !delegateRoot.isPooled && !delegateRoot.suppressResizeAnim; NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
+                Behavior on width { enabled: !delegateRoot.isPooled && !delegateRoot.suppressResizeAnim && window.initialFocusSet && !window.isModelChanging && !window.isFilterAnimating; NumberAnimation { duration: isRemoving ? 280 : 400; easing.type: Easing.OutCubic } }
+                Behavior on height { enabled: !delegateRoot.isPooled && !delegateRoot.suppressResizeAnim && window.initialFocusSet && !window.isModelChanging && !window.isFilterAnimating; NumberAnimation { duration: 400; easing.type: Easing.OutCubic } }
 
                 Item {
-                    id: paperContentFrame
-                    anchors.fill: parent
-                    anchors.margins: window.borderWidth
+                    id: skewedWrapper
+                    anchors.centerIn: parent
 
-                    Rectangle {
-                        anchors.fill: parent
-                        radius: delegateRoot.dynamicRadius
-                        color: delegateRoot.isFailed ? "transparent" : ThemeBackend.surface0
-                    }
+                    anchors.horizontalCenterOffset: -(window.skewFactor * height) / 2
 
-                    Rectangle {
-                        id: paperMask
-                        anchors.fill: parent
-                        radius: delegateRoot.dynamicRadius
-                        visible: false
-                        layer.enabled: true
+                    property real targetPadding: 0
+                    Behavior on targetPadding { NumberAnimation { duration: 400; easing.type: Easing.OutCubic } }
+
+                    width: parent.width - targetPadding
+                    height: parent ? parent.height : 0
+                    opacity: delegateRoot.isRemoving ? 0.0 : 1.0
+                    scale: delegateRoot.isRemoving ? 0.85 : 1.0
+                    Behavior on opacity { NumberAnimation { duration: 220; easing.type: Easing.InOutQuad } }
+                    Behavior on scale { NumberAnimation { duration: 220; easing.type: Easing.InOutQuad } }
+                    transform: Matrix4x4 { property real s: window.skewFactor; matrix: Qt.matrix4x4(1, s, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1) }
+
+                    MouseArea {
+                        anchors.fill: parent; enabled: !window.isScrollingBlocked && !window.isApplying && !delegateRoot.isFailed
+                        onClicked: { window.initialFocusSet = true; view.currentIndex = index; window.applyWallpaper(delegateRoot.safeFileName, delegateRoot.isVideo); }
                     }
 
                     Item {
+                        id: paperContentFrame
                         anchors.fill: parent
-                        layer.enabled: true
-                        layer.effect: MultiEffect {
-                            maskEnabled: true
-                            maskSource: paperMask
+                        anchors.margins: window.borderWidth
+
+                        Rectangle {
+                            anchors.fill: parent
+                            radius: delegateRoot.dynamicRadius
+                            color: delegateRoot.isFailed ? "transparent" : ThemeBackend.surface0
                         }
 
-                        Image {
-                            id: paperImage
-                            anchors.centerIn: parent ? parent : undefined
-                            anchors.horizontalCenterOffset: window.s(-50)
-                            width: (window.itemWidth * 1.5) + ((window.itemHeight + window.s(30)) * Math.abs(window.skewFactor)) + window.s(50)
-                            height: window.itemHeight + window.s(30)
-                            fillMode: Image.PreserveAspectCrop
-                            source: delegateRoot.isVideo ? (delegateRoot.itemPosterUrl !== "" ? delegateRoot.itemPosterUrl : "") : delegateRoot.itemFileUrl
-                            asynchronous: true
-                            cache: true
-                            opacity: (status === Image.Ready && source.toString() !== "") ? 1.0 : 0.0
-                            Behavior on opacity { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
-                            sourceSize.width: Math.round((window.itemWidth * 1.5) + ((window.itemHeight + window.s(30)) * 0.35) + window.s(50))
-                            sourceSize.height: Math.round(window.itemHeight + window.s(30))
+                        Rectangle {
+                            id: paperMask
+                            anchors.fill: parent
+                            radius: delegateRoot.dynamicRadius
+                            visible: false
+                            layer.enabled: true
+                        }
 
-                            property int retryCount: 0
-                            onStatusChanged: {
-                                if (status === Image.Error) {
-                                    if (retryCount < 2) {
-                                        retryCount++;
-                                        imageRetryTimer.restart();
-                                    } else {
-                                        delegateRoot.handleFailedImage();
+                        Item {
+                            anchors.fill: parent
+                            layer.enabled: true
+                            layer.effect: MultiEffect {
+                                maskEnabled: true
+                                maskSource: paperMask
+                            }
+
+                            Image {
+                                id: paperImage
+                                anchors.centerIn: parent ? parent : undefined
+                                anchors.horizontalCenterOffset: window.s(-50)
+                                width: (window.itemWidth * 1.5) + ((window.itemHeight + window.s(30)) * Math.abs(window.skewFactor)) + window.s(50)
+                                height: window.itemHeight + window.s(30)
+                                fillMode: Image.PreserveAspectCrop
+                                source: delegateRoot.isVideo ? (delegateRoot.itemPosterUrl !== "" ? delegateRoot.itemPosterUrl : "") : delegateRoot.itemFileUrl
+                                asynchronous: true
+                                cache: true
+                                opacity: (status === Image.Ready && source.toString() !== "") ? 1.0 : 0.0
+                                Behavior on opacity { enabled: !delegateRoot.isPooled; NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
+                                sourceSize.width: Math.round((window.itemWidth * 1.5) + ((window.itemHeight + window.s(30)) * 0.35) + window.s(50))
+                                sourceSize.height: Math.round(window.itemHeight + window.s(30))
+
+                                property int retryCount: 0
+                                onStatusChanged: {
+                                    if (status === Image.Error) {
+                                        if (retryCount < 2) {
+                                            retryCount++;
+                                            imageRetryTimer.restart();
+                                        } else {
+                                            delegateRoot.handleFailedImage();
+                                        }
+                                    } else if (status === Image.Ready) {
+                                        retryCount = 0;
                                     }
-                                } else if (status === Image.Ready) {
-                                    retryCount = 0;
+                                }
+                                Timer {
+                                    id: imageRetryTimer
+                                    interval: 300
+                                    onTriggered: {
+                                        if (paperImage.status === Image.Error) {
+                                            let currentSrc = paperImage.source;
+                                            paperImage.source = "";
+                                            paperImage.source = currentSrc;
+                                        }
+                                    }
+                                }
+                                transform: Matrix4x4 { property real s: -window.skewFactor; matrix: Qt.matrix4x4(1, s, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1) }
+                            }
+
+                            Loader {
+                                id: previewOutputLoader
+                                anchors.centerIn: parent ? parent : undefined
+                                anchors.horizontalCenterOffset: window.s(-50)
+                                width: (window.itemWidth * 1.5) + ((window.itemHeight + window.s(30)) * Math.abs(window.skewFactor)) + window.s(50)
+                                height: window.itemHeight + window.s(30)
+                                active: delegateRoot.isPlayingVideo
+                                visible: delegateRoot.isPlayingVideo && window.previewPlaying
+                                transform: Matrix4x4 { property real s: -window.skewFactor; matrix: Qt.matrix4x4(1, s, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1) }
+                                sourceComponent: Component {
+                                    VideoOutput {
+                                        fillMode: VideoOutput.PreserveAspectCrop
+                                    }
                                 }
                             }
-                            Timer {
-                                id: imageRetryTimer
-                                interval: 300
-                                onTriggered: {
-                                    if (paperImage.status === Image.Error) {
-                                        let currentSrc = paperImage.source;
-                                        paperImage.source = "";
-                                        paperImage.source = currentSrc;
+
+                            Loader {
+                                id: videoBtnGlowLoader
+                                active: Festive.decorations && delegateRoot.isVideo
+                                visible: videoActionButton.visible
+                                opacity: videoActionButton.opacity
+                                readonly property real cu: Math.max(0.5, videoActionButton.height / 44)
+                                anchors.centerIn: videoActionButton
+                                width: videoActionButton.width + 42 * cu
+                                height: videoActionButton.height + 42 * cu
+                                transform: Matrix4x4 { property real s: -window.skewFactor; matrix: Qt.matrix4x4(1, s, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1) }
+                                sourceComponent: Component {
+                                    WallpaperControlGlow {
+                                        anchors.fill: parent
+                                        targetWidth: videoActionButton.width
+                                        targetHeight: videoActionButton.height
+                                        padX: 42 * videoBtnGlowLoader.cu
+                                        padY: 42 * videoBtnGlowLoader.cu
+                                        tintColor: (delegateRoot.isPlayingVideo && window.previewPlaying) ? Festive.gold : Festive.red
+                                        active: delegateRoot.isPlayingVideo && window.previewPlaying
+                                        running: window.christmasRunning && delegateRoot.isVisuallyEnlarged
+                                        peakAlpha: 0.42
+                                        midAlpha: 0.18
                                     }
                                 }
                             }
-                            transform: Matrix4x4 { property real s: -window.skewFactor; matrix: Qt.matrix4x4(1, s, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1) }
+
+                            IconButton {
+                                glassShadow: 0
+                                id: videoActionButton
+                                visible: delegateRoot.isVideo
+                                anchors.centerIn: parent ? parent : undefined
+                                size: window.s(50)
+                                cornerRadius: window.s(16)
+                                iconFontSize: window.s(20)
+                                buttonIcon: delegateRoot.isPlayingVideo && window.previewPlaying ? "󰏤" : "󰐊"
+                                accentColor: Festive.decorations
+                                    ? (delegateRoot.isPlayingVideo && window.previewPlaying
+                                        ? Qt.rgba(Festive.green.r, Festive.green.g, Festive.green.b, 0.72)
+                                        : Qt.rgba(Qt.darker(Festive.red, 1.45).r, Qt.darker(Festive.red, 1.45).g, Qt.darker(Festive.red, 1.45).b, 0.76))
+                                    : Qt.rgba(ThemeBackend.surface0.r, ThemeBackend.surface0.g, ThemeBackend.surface0.b, 0.65)
+                                textColor: Festive.decorations ? Festive.cream : ThemeBackend.text
+                                opacity: (delegateRoot.isPlayingVideo && window.previewPlaying) ? (isHoveredOrHighlighted ? 0.9 : 0.18) : 0.88
+                                Behavior on opacity { NumberAnimation { duration: 250 } }
+                                enabled: !window.isApplying
+                                onClicked: delegateRoot.toggleVideoPlay()
+                                transform: Matrix4x4 { property real s: -window.skewFactor; matrix: Qt.matrix4x4(1, s, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1) }
+                            }
+
+                            Loader {
+                                id: videoBtnDecorLoader
+                                active: Festive.decorations && delegateRoot.isVideo
+                                visible: videoActionButton.visible
+                                opacity: videoActionButton.opacity
+                                anchors.fill: videoActionButton
+                                transform: Matrix4x4 { property real s: -window.skewFactor; matrix: Qt.matrix4x4(1, s, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1) }
+                                sourceComponent: Component {
+                                    WallpaperButtonChristmasDecor {
+                                        anchors.fill: parent
+                                        cornerRadius: videoActionButton.cornerRadius
+                                    }
+                                }
+                            }
                         }
 
                         Loader {
-                            id: previewOutputLoader
-                            anchors.centerIn: parent ? parent : undefined
-                            anchors.horizontalCenterOffset: window.s(-50)
-                            width: (window.itemWidth * 1.5) + ((window.itemHeight + window.s(30)) * Math.abs(window.skewFactor)) + window.s(50)
-                            height: window.itemHeight + window.s(30)
-                            active: delegateRoot.isPlayingVideo
-                            visible: delegateRoot.isPlayingVideo && window.previewPlaying
-                            transform: Matrix4x4 { property real s: -window.skewFactor; matrix: Qt.matrix4x4(1, s, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1) }
+                            id: cardChristmasLoader
+                            anchors.fill: parent
+                            active: Festive.decorations && delegateRoot.isVisuallyEnlarged && index === view.decorSettledIndex
+                            opacity: status === Loader.Ready ? 1.0 : 0.0
+                            Behavior on opacity { enabled: !delegateRoot.isPooled; NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
                             sourceComponent: Component {
-                                VideoOutput {
-                                    fillMode: VideoOutput.PreserveAspectCrop
+                                WallpaperCardChristmasDecor {
+                                    host: window
+                                    cardRadius: delegateRoot.dynamicRadius
+                                    skewFactor: window.skewFactor
+                                    restWidth: window.itemWidth * 1.5 + window.s(4) - 2 * window.borderWidth
+                                    restHeight: window.itemHeight + window.s(30) - 2 * window.borderWidth
+                                    running: window.christmasRunning && delegateRoot.isVisuallyEnlarged
                                 }
                             }
                         }
 
-                        IconButton {
-                            glassShadow: 0
-                            id: videoActionButton
-                            visible: delegateRoot.isVideo
-                            anchors.centerIn: parent ? parent : undefined
-                            size: window.s(50)
-                            cornerRadius: window.s(16)
-                            iconFontSize: window.s(20)
-                            buttonIcon: delegateRoot.isPlayingVideo && window.previewPlaying ? "󰏤" : "󰐊"
-                            accentColor: Qt.rgba(ThemeBackend.surface0.r, ThemeBackend.surface0.g, ThemeBackend.surface0.b, 0.65)
-                            textColor: ThemeBackend.text
-                            opacity: (delegateRoot.isPlayingVideo && window.previewPlaying) ? (isHoveredOrHighlighted ? 0.9 : 0.18) : 0.88
-                            Behavior on opacity { NumberAnimation { duration: 250 } }
-                            enabled: !window.isApplying
-                            onClicked: delegateRoot.toggleVideoPlay()
+                        Item {
+                            id: favoriteButton
+                            visible: window.currentFilter !== "Search" && delegateRoot.isCurrent
+                            readonly property bool isFavorite: visible && window.favoriteKeys[window.getCleanBaseName(delegateRoot.safeFileName)] === true
+                            anchors.left: parent ? parent.left : undefined
+                            anchors.top: parent ? parent.top : undefined
+                            anchors.leftMargin: window.s(4)
+                            anchors.topMargin: window.s(8)
+                            width: window.s(30)
+                            height: window.s(30)
+                            scale: favoriteMouse.pressed ? 0.9 : (favoriteMouse.containsMouse ? 1.15 : 1.0)
+                            Behavior on scale { NumberAnimation { duration: 200; easing.type: Easing.OutQuint } }
                             transform: Matrix4x4 { property real s: -window.skewFactor; matrix: Qt.matrix4x4(1, s, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1) }
+
+                            Loader {
+                                active: Festive.decorations && favoriteButton.isFavorite
+                                anchors.centerIn: parent
+                                width: favoriteButton.width + 18 * Math.max(0.5, favoriteButton.height / 30)
+                                height: width
+                                sourceComponent: Component {
+                                    WallpaperControlGlow {
+                                        anchors.fill: parent
+                                        targetWidth: favoriteButton.width
+                                        targetHeight: favoriteButton.height
+                                        padX: 18 * Math.max(0.5, favoriteButton.height / 30)
+                                        padY: 18 * Math.max(0.5, favoriteButton.height / 30)
+                                        tintColor: Festive.gold
+                                        active: true
+                                        running: window.christmasRunning && favoriteButton.visible
+                                        peakAlpha: 0.45
+                                        midAlpha: 0.18
+                                    }
+                                }
+                            }
+
+                            Text {
+                                anchors.centerIn: parent
+                                text: favoriteButton.isFavorite ? "󰓎" : "󰓒"
+                                font.family: ThemeBackend.iconFont
+                                font.pixelSize: window.s(20)
+                                color: favoriteButton.isFavorite ? (Festive.decorations ? Festive.gold : ThemeBackend.primary) : ThemeBackend.text
+                                style: Text.Outline
+                                styleColor: Qt.rgba(0, 0, 0, 0.45)
+                            }
+
+                            MouseArea {
+                                id: favoriteMouse
+                                anchors.fill: parent
+                                hoverEnabled: true
+                                enabled: !window.isApplying
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: window.toggleFavorite(delegateRoot.safeFileName)
+                            }
                         }
-                    }
 
-                    Item {
-                        id: favoriteButton
-                        readonly property bool isFavorite: window.favoriteKeys[window.getCleanBaseName(delegateRoot.safeFileName)] === true
-                        visible: window.currentFilter !== "Search" && delegateRoot.isCurrent
-                        anchors.left: parent ? parent.left : undefined
-                        anchors.top: parent ? parent.top : undefined
-                        anchors.leftMargin: window.s(4)
-                        anchors.topMargin: window.s(8)
-                        width: window.s(30)
-                        height: window.s(30)
-                        scale: favoriteMouse.pressed ? 0.9 : (favoriteMouse.containsMouse ? 1.15 : 1.0)
-                        Behavior on scale { NumberAnimation { duration: 200; easing.type: Easing.OutQuint } }
-                        transform: Matrix4x4 { property real s: -window.skewFactor; matrix: Qt.matrix4x4(1, s, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1) }
-
-                        Text {
-                            anchors.centerIn: parent
-                            text: favoriteButton.isFavorite ? "󰓎" : "󰓒"
-                            font.family: ThemeBackend.iconFont
-                            font.pixelSize: window.s(20)
-                            color: favoriteButton.isFavorite ? ThemeBackend.primary : ThemeBackend.text
-                            style: Text.Outline
-                            styleColor: Qt.rgba(0, 0, 0, 0.45)
+                        Loader {
+                            id: resolutionBadgeLoader
+                            active: delegateRoot.isCurrent && index === view.decorSettledIndex && window.currentFilter === "Search" && window.hasSearched && model.bucket === "Search"
+                            anchors.left: parent ? parent.left : undefined
+                            anchors.top: parent ? parent.top : undefined
+                            anchors.leftMargin: window.s(4)
+                            anchors.topMargin: window.s(10)
+                            sourceComponent: resolutionBadgeComponent
+                            property string fileNameKey: delegateRoot.safeFileName
                         }
 
-                        MouseArea {
-                            id: favoriteMouse
+                        Rectangle {
                             anchors.fill: parent
-                            hoverEnabled: true
-                            enabled: !window.isApplying
-                            cursorShape: Qt.PointingHandCursor
-                            onClicked: window.toggleFavorite(delegateRoot.safeFileName)
+                            radius: delegateRoot.dynamicRadius
+                            color: "transparent"
                         }
-                    }
-
-                    Rectangle {
-                        anchors.fill: parent
-                        radius: delegateRoot.dynamicRadius
-                        color: "transparent"
                     }
                 }
             }
         }
     }
 
+    Loader {
+        id: styleLoader
+        anchors.fill: parent
+        active: !window.isClassic
+        opacity: window.isReady ? 1.0 : 0.0
+        scale: window.isReady ? 1.0 : 0.97
+        Behavior on opacity { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
+        Behavior on scale { NumberAnimation { duration: 650; easing.type: Easing.OutQuint } }
+        sourceComponent: window.pickerStyle === "grid" ? gridStyleComponent : galleryStyleComponent
+    }
+
+    Component {
+        id: gridStyleComponent
+        WallpaperGridStyle { host: window }
+    }
+
+    Component {
+        id: galleryStyleComponent
+        WallpaperGalleryStyle { host: window }
+    }
+
     Rectangle {
         id: filterBarBackground; anchors.top: parent.top
-        anchors.topMargin: window.isReady ? window.s(65) : window.s(-75)
+        anchors.topMargin: window.isReady ? window.toolbarTopMargin : window.s(-75)
         opacity: window.isReady ? 1.0 : 0.0
         Behavior on anchors.topMargin { NumberAnimation { duration: 650; easing.type: Easing.OutQuint } }
         Behavior on opacity { NumberAnimation { duration: 400; easing.type: Easing.OutCubic } }
         anchors.horizontalCenter: parent.horizontalCenter; z: 200; height: window.s(48); width: filterRow.width + window.s(20); radius: ThemeBackend.borderRadius
-        color: Qt.alpha(ThemeBackend.base, ThemeBackend.elementOpacity)
+        color: window.toolbarOnArc ? "transparent" : Qt.alpha(Festive.decorations ? Qt.tint(ThemeBackend.base, Qt.rgba(Festive.green.r, Festive.green.g, Festive.green.b, 0.12)) : ThemeBackend.base, ThemeBackend.elementOpacity)
 
         WallpaperBlur {
+            visible: !window.toolbarOnArc
             z: -1
             anchors.fill: parent
             radius: parent.radius
         }
 
+        Loader {
+            id: barChristmasUnderLoader
+            anchors.fill: parent
+            z: 0
+            active: Festive.decorations && !window.toolbarOnArc
+            sourceComponent: Component {
+                WallpaperBarChristmasUnder {
+                    host: window
+                    barRadius: filterBarBackground.radius
+                }
+            }
+        }
+
         Row {
-            id: filterRow; anchors.centerIn: parent ? parent : undefined; spacing: window.s(8)
+            id: filterRow; z: 1; anchors.centerIn: parent ? parent : undefined; spacing: window.s(8)
 
             Rectangle {
                 id: notifDrawer; height: window.s(34)
+                transform: Translate { x: window.arcShift(notifDrawer, 0); y: window.arcShift(notifDrawer, 1) }
                 property real paddingLeft: window.showSpinner ? window.s(36) : window.s(12)
                 property real targetWidth: window.showNotification ? Math.min(notifTextDrawer.implicitWidth + paddingLeft + window.s(16), window.s(300)) : 0
                 width: targetWidth; visible: width > 0.1; radius: ThemeBackend.borderRadius; clip: true; anchors.verticalCenter: parent ? parent.verticalCenter : undefined
-                color: Qt.alpha(ThemeBackend.surface0, ThemeBackend.elementOpacity)
+                color: Qt.alpha(Festive.decorations ? Qt.tint(ThemeBackend.surface0, Qt.rgba(Festive.green.r, Festive.green.g, Festive.green.b, 0.12)) : ThemeBackend.surface0, ThemeBackend.elementOpacity)
                 Behavior on width { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
                 Behavior on color { ColorAnimation { duration: 250 } }
 
@@ -2093,7 +2606,7 @@ Item {
                         anchors.centerIn: parent
                         width: window.s(16)
                         height: window.s(16)
-                        accentColor: ThemeBackend.text
+                        accentColor: Festive.decorations ? Festive.gold : ThemeBackend.text
                         running: window.showSpinner && window.showNotification
                         morphSpeed: 1.2
                     }
@@ -2107,11 +2620,19 @@ Item {
             }
 
             Rectangle {
-                id: monitorDrawer; visible: monitorModel.count > 1; height: window.s(34)
-                property real expandedWidth: window.s(34) + monitorListRow.implicitWidth + window.s(6)
+                id: monitorDrawer; visible: monitorSelector.monitors.length > 1; height: window.s(34)
+                transform: Translate { x: window.arcShift(monitorDrawer, 0); y: window.arcShift(monitorDrawer, 1) }
+                property real expandedWidth: window.s(34) + monitorSelector.implicitWidth + window.s(6)
                 width: visible ? (window.isMonitorSelectorOpen ? expandedWidth : window.s(34)) : 0
                 radius: ThemeBackend.borderRadius; clip: true; anchors.verticalCenter: parent ? parent.verticalCenter : undefined
-                color: Qt.alpha(window.isMonitorSelectorOpen ? ThemeBackend.surface2 : ThemeBackend.surface0, ThemeBackend.elementOpacity)
+                color: Qt.alpha(
+                    Festive.decorations
+                        ? (window.isMonitorSelectorOpen
+                            ? Qt.tint(ThemeBackend.surface2, Qt.rgba(Festive.green.r, Festive.green.g, Festive.green.b, 0.18))
+                            : Qt.tint(ThemeBackend.surface0, Qt.rgba(Festive.green.r, Festive.green.g, Festive.green.b, 0.10)))
+                        : (window.isMonitorSelectorOpen ? ThemeBackend.surface2 : ThemeBackend.surface0),
+                    ThemeBackend.elementOpacity
+                )
                 Behavior on width { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
                 Behavior on color { ColorAnimation { duration: 250 } }
 
@@ -2123,7 +2644,7 @@ Item {
                     iconSize: window.s(14)
                     accentColor: "transparent"
                     bgOpacity: ThemeBackend.elementOpacity
-                    textColor: window.isMonitorSelectorOpen ? ThemeBackend.text : ThemeBackend.subtext0
+                    textColor: window.isMonitorSelectorOpen ? (Festive.decorations ? Festive.gold : ThemeBackend.text) : ThemeBackend.subtext0
                     anchors.left: parent ? parent.left : undefined
                     anchors.verticalCenter: parent ? parent.verticalCenter : undefined
                     paintCanvas: function(ctx, canvas) {
@@ -2142,42 +2663,57 @@ Item {
                     }
                 }
 
-                Row {
-                    id: monitorListRow; anchors.left: monitorToggleBtn.right; anchors.verticalCenter: parent ? parent.verticalCenter : undefined; spacing: window.s(6)
-                    opacity: window.isMonitorSelectorOpen ? 1.0 : 0.0; Behavior on opacity { NumberAnimation { duration: 250 } }
-                    Repeater {
-                        model: monitorModel
-                        delegate: ClickButton {
-                            height: window.s(26)
-                            cornerRadius: window.s(6)
-                            horizontalPadding: window.s(8)
-                            buttonText: model.name
-                            textFontSize: window.s(10)
-                            accentColor: model.selected ? ThemeBackend.text : ThemeBackend.surface1
-                            bgOpacity: ThemeBackend.elementOpacity
-                            textColor: model.selected ? ThemeBackend.base : ThemeBackend.text
-                            enabled: window.isMonitorSelectorOpen && !window.isApplying
-                            anchors.verticalCenter: parent ? parent.verticalCenter : undefined
-
-                            onClicked: {
-                                if (model.selected) {
-                                    let activeCount = 0;
-                                    for (let i = 0; i < monitorModel.count; i++) { if (monitorModel.get(i).selected) activeCount++; }
-                                    if (activeCount > 1) monitorModel.setProperty(index, "selected", false);
-                                } else {
-                                    monitorModel.setProperty(index, "selected", true);
-                                }
-                            }
-                        }
-                    }
+                MonitorSelector {
+                    id: monitorSelector
+                    anchors.left: monitorToggleBtn.right
+                    anchors.verticalCenter: parent ? parent.verticalCenter : undefined
+                    opacity: window.isMonitorSelectorOpen ? 1.0 : 0.0
+                    Behavior on opacity { NumberAnimation { duration: 250 } }
+                    interactive: window.isMonitorSelectorOpen && !window.isApplying
+                    buttonHeight: window.s(26)
+                    buttonCornerRadius: window.s(6)
+                    buttonHorizontalPadding: window.s(8)
+                    textFontSize: Math.round(window.s(10))
+                    spacing: window.s(6)
+                    bgOpacity: ThemeBackend.elementOpacity
+                    activeColor: Festive.decorations ? Festive.green : ThemeBackend.text
+                    activeTextColor: Festive.decorations ? Festive.cream : ThemeBackend.base
+                    inactiveColor: Festive.decorations ? Qt.tint(ThemeBackend.surface1, Qt.rgba(Festive.green.r, Festive.green.g, Festive.green.b, 0.12)) : ThemeBackend.surface1
                 }
             }
 
             Repeater {
                 model: window.filterData
                 delegate: Item {
+                    id: filterDelegate
+                    transform: Translate { x: window.arcShift(filterDelegate, 0); y: window.arcShift(filterDelegate, 1) }
                     width: (modelData.name === "Video" || modelData.name === "All" || modelData.name === "Favorites") ? window.s(34) : (modelData.name === "History" ? window.s(34) + recentModeContainer.width : (modelData.hex === "" ? filterText.contentWidth + window.s(16) : window.s(34)))
                     height: window.s(34); anchors.verticalCenter: parent ? parent.verticalCenter : undefined
+
+                    Loader {
+                        id: filterBtnGlowLoader
+                        active: Festive.decorations && window.currentFilter === modelData.name && modelData.hex === ""
+                        readonly property real cu: Math.max(0.5, filterDelegate.height / 34)
+                        readonly property real btnW: (modelData.name === "Video" || modelData.name === "All" || modelData.name === "Favorites" || modelData.name === "History") ? window.s(34) : filterDelegate.width
+                        width: btnW + 26 * cu
+                        height: filterDelegate.height + 22 * cu
+                        x: (btnW - width) / 2
+                        anchors.verticalCenter: parent.verticalCenter
+                        sourceComponent: Component {
+                            WallpaperControlGlow {
+                                anchors.fill: parent
+                                targetWidth: filterBtnGlowLoader.btnW
+                                targetHeight: filterDelegate.height
+                                padX: 26 * filterBtnGlowLoader.cu
+                                padY: 22 * filterBtnGlowLoader.cu
+                                tintColor: Qt.tint(Festive.green, Qt.rgba(Festive.gold.r, Festive.gold.g, Festive.gold.b, 0.25))
+                                active: true
+                                running: window.christmasRunning
+                                peakAlpha: 0.36
+                                midAlpha: 0.16
+                            }
+                        }
+                    }
 
                     IconButton {
                         glassShadow: 0
@@ -2187,9 +2723,11 @@ Item {
                         cornerRadius: window.s(10)
                         buttonIcon: "󰕰"
                         iconFontSize: window.s(15)
-                        accentColor: window.currentFilter === modelData.name ? ThemeBackend.surface2 : ThemeBackend.surface0
+                        accentColor: Festive.decorations
+                            ? (window.currentFilter === modelData.name ? Festive.green : Qt.tint(ThemeBackend.surface0, Qt.rgba(Festive.green.r, Festive.green.g, Festive.green.b, 0.10)))
+                            : (window.currentFilter === modelData.name ? ThemeBackend.surface2 : ThemeBackend.surface0)
                         bgOpacity: ThemeBackend.elementOpacity
-                        textColor: window.currentFilter === modelData.name ? ThemeBackend.text : ThemeBackend.subtext0
+                        textColor: window.currentFilter === modelData.name ? (Festive.decorations && !ThemeBackend.liquidGlass ? Festive.cream : ThemeBackend.text) : ThemeBackend.subtext0
                         action_highlight: window.currentFilter === modelData.name
                         onClicked: window.setFilter(modelData.name)
                     }
@@ -2202,9 +2740,11 @@ Item {
                         cornerRadius: window.s(10)
                         buttonIcon: "󰓎"
                         iconFontSize: window.s(16)
-                        accentColor: window.currentFilter === modelData.name ? ThemeBackend.surface2 : ThemeBackend.surface0
+                        accentColor: Festive.decorations
+                            ? (window.currentFilter === modelData.name ? Festive.green : Qt.tint(ThemeBackend.surface0, Qt.rgba(Festive.green.r, Festive.green.g, Festive.green.b, 0.10)))
+                            : (window.currentFilter === modelData.name ? ThemeBackend.surface2 : ThemeBackend.surface0)
                         bgOpacity: ThemeBackend.elementOpacity
-                        textColor: window.currentFilter === modelData.name ? ThemeBackend.text : ThemeBackend.subtext0
+                        textColor: window.currentFilter === modelData.name ? (Festive.decorations && !ThemeBackend.liquidGlass ? Festive.cream : ThemeBackend.text) : ThemeBackend.subtext0
                         action_highlight: window.currentFilter === modelData.name
                         onClicked: window.setFilter(modelData.name)
                     }
@@ -2220,9 +2760,11 @@ Item {
                         cornerRadius: window.s(10)
                         buttonIcon: "󰦛"
                         iconFontSize: window.s(16)
-                        accentColor: window.currentFilter === modelData.name ? ThemeBackend.surface2 : ThemeBackend.surface0
+                        accentColor: Festive.decorations
+                            ? (window.currentFilter === modelData.name ? Festive.green : Qt.tint(ThemeBackend.surface0, Qt.rgba(Festive.green.r, Festive.green.g, Festive.green.b, 0.10)))
+                            : (window.currentFilter === modelData.name ? ThemeBackend.surface2 : ThemeBackend.surface0)
                         bgOpacity: ThemeBackend.elementOpacity
-                        textColor: window.currentFilter === modelData.name ? ThemeBackend.text : ThemeBackend.subtext0
+                        textColor: window.currentFilter === modelData.name ? (Festive.decorations && !ThemeBackend.liquidGlass ? Festive.cream : ThemeBackend.text) : ThemeBackend.subtext0
                         action_highlight: window.currentFilter === modelData.name
                         onClicked: window.setFilter(modelData.name)
                     }
@@ -2232,11 +2774,60 @@ Item {
                         property bool shouldShow: modelData.name === "History" && window.currentFilter === "History"
                         width: shouldShow ? window.s(8) + recentModeSwitch.width : 0
                         height: window.s(34)
-                        clip: true
+                        clip: !Festive.decorations || width < (window.s(8) + recentModeSwitch.width - 0.5)
                         visible: width > 0.1
                         anchors.right: parent.right
                         anchors.verticalCenter: parent.verticalCenter
                         Behavior on width { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
+
+                        readonly property var activeSwitchSegment: {
+                            let opts = recentModeSwitch.options;
+                            let count = opts ? opts.length : 0;
+                            let idx = recentModeSwitch.currentIndex;
+                            let totalW = recentModeSwitch.width;
+                            if (count <= 0 || idx < 0 || idx >= count || totalW <= 0) {
+                                return { x: 0, w: 0 };
+                            }
+                            let alloc = recentModeSwitch.allocatedWidths;
+                            let hasAlloc = alloc && alloc.length === count;
+                            let segW = hasAlloc ? alloc[idx] : (totalW / count);
+                            let before = 0;
+                            for (let i = 0; i < idx; i++) {
+                                before += hasAlloc ? alloc[i] : (totalW / count);
+                            }
+                            let segX = I18n.rtl ? Math.max(0, totalW - before - segW) : before;
+                            return { x: segX, w: segW };
+                        }
+
+                        Loader {
+                            id: switchGlowLoader
+                            active: Festive.decorations
+                            visible: recentModeContainer.visible && recentModeSwitch.opacity > 0.01
+                            opacity: recentModeSwitch.opacity
+                            readonly property real cu: Math.max(0.5, recentModeSwitch.height / 34)
+                            property real glideX: recentModeContainer.activeSwitchSegment.x
+                            property real glideW: recentModeContainer.activeSwitchSegment.w
+                            Behavior on glideX { NumberAnimation { duration: 250; easing.type: Easing.OutExpo } }
+                            Behavior on glideW { NumberAnimation { duration: 250; easing.type: Easing.OutExpo } }
+                            width: glideW + 38 * cu
+                            height: recentModeSwitch.height + 24 * cu
+                            x: recentModeSwitch.x + glideX - 19 * cu
+                            anchors.verticalCenter: recentModeSwitch.verticalCenter
+                            sourceComponent: Component {
+                                WallpaperControlGlow {
+                                    anchors.fill: parent
+                                    targetWidth: switchGlowLoader.glideW
+                                    targetHeight: recentModeSwitch.height
+                                    padX: 38 * switchGlowLoader.cu
+                                    padY: 24 * switchGlowLoader.cu
+                                    tintColor: Qt.tint(Festive.green, Qt.rgba(Festive.gold.r, Festive.gold.g, Festive.gold.b, 0.28))
+                                    active: true
+                                    running: window.christmasRunning && recentModeContainer.shouldShow
+                                    peakAlpha: 0.38
+                                    midAlpha: 0.17
+                                }
+                            }
+                        }
 
                         Switch {
                             id: recentModeSwitch
@@ -2252,13 +2843,30 @@ Item {
                             enabled: !window.isApplying
                             cornerRadius: ThemeBackend.borderRadius
                             fontPixelSize: window.s(12)
-                            baseColor: ThemeBackend.surface0
+                            baseColor: Festive.decorations ? Qt.tint(ThemeBackend.surface0, Qt.rgba(Festive.red.r, Festive.red.g, Festive.red.b, 0.18)) : ThemeBackend.surface0
                             bgOpacity: ThemeBackend.elementOpacity
-                            accentColor: ThemeBackend.mauve
+                            accentColor: Festive.decorations ? Festive.green : ThemeBackend.mauve
                             textColor: ThemeBackend.subtext0
-                            activeTextColor: ThemeBackend.crust
+                            activeTextColor: Festive.decorations ? Festive.cream : ThemeBackend.crust
                             onValueChanged: function(index, value) {
                                 window.recentMode = index === 1 ? "added" : "applied";
+                            }
+                        }
+
+                        Loader {
+                            id: switchDecorLoader
+                            active: Festive.decorations
+                            visible: recentModeContainer.visible && recentModeSwitch.opacity > 0.01
+                            opacity: recentModeSwitch.opacity
+                            anchors.fill: recentModeSwitch
+                            sourceComponent: Component {
+                                WallpaperSwitchChristmasDecor {
+                                    anchors.fill: parent
+                                    segX: recentModeContainer.activeSwitchSegment.x
+                                    segW: recentModeContainer.activeSwitchSegment.w
+                                    running: window.christmasRunning && recentModeContainer.shouldShow
+                                    cornerRadius: recentModeSwitch.cornerRadius
+                                }
                             }
                         }
                     }
@@ -2271,9 +2879,11 @@ Item {
                         cornerRadius: window.s(10)
                         buttonIcon: "󰐊"
                         iconFontSize: window.s(14)
-                        accentColor: window.currentFilter === modelData.name ? ThemeBackend.surface2 : ThemeBackend.surface0
+                        accentColor: Festive.decorations
+                            ? (window.currentFilter === modelData.name ? Festive.green : Qt.tint(ThemeBackend.surface0, Qt.rgba(Festive.green.r, Festive.green.g, Festive.green.b, 0.10)))
+                            : (window.currentFilter === modelData.name ? ThemeBackend.surface2 : ThemeBackend.surface0)
                         bgOpacity: ThemeBackend.elementOpacity
-                        textColor: window.currentFilter === modelData.name ? ThemeBackend.text : ThemeBackend.subtext0
+                        textColor: window.currentFilter === modelData.name ? (Festive.decorations && !ThemeBackend.liquidGlass ? Festive.cream : ThemeBackend.text) : ThemeBackend.subtext0
                         action_highlight: window.currentFilter === modelData.name
                         onClicked: window.setFilter(modelData.name)
                     }
@@ -2329,59 +2939,39 @@ Item {
             }
 
             Item {
-                id: searchControlContainer
-                property bool shouldShow: window.currentFilter === "Search" && window.hasSearched
-                width: shouldShow ? window.s(34) : 0
-                height: window.s(34)
-                clip: true
-                visible: width > 0.1
-                anchors.verticalCenter: parent ? parent.verticalCenter : undefined
-                Behavior on width { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
-
-                CanvasIconButton {
-                    glassShadow: 0
-                    id: searchControlBtn
-                    anchors.centerIn: parent
-                    size: window.s(34)
-                    cornerRadius: window.s(10)
-                    iconSize: window.s(34)
-                    accentColor: window.isSearchPaused ? ThemeBackend.surface2 : ThemeBackend.surface0
-                    bgOpacity: ThemeBackend.elementOpacity
-                    textColor: window.isSearchPaused ? ThemeBackend.text : ThemeBackend.subtext0
-                    action_highlight: window.isSearchPaused
-                    paintCanvas: function(ctx, canvas) {
-                        var s = window.s;
-                        ctx.fillStyle = searchControlBtn.textColor;
-                        if (!window.isSearchPaused) {
-                            ctx.fillRect(s(12), s(11), s(3), s(12));
-                            ctx.fillRect(s(19), s(11), s(3), s(12));
-                        } else {
-                            ctx.beginPath();
-                            ctx.moveTo(s(13), s(10));
-                            ctx.lineTo(s(24), s(17));
-                            ctx.lineTo(s(13), s(24));
-                            ctx.closePath();
-                            ctx.fill();
-                        }
-                    }
-                    onClicked: {
-                        if (!window.isApplying) {
-                            window.isSearchPaused = !window.isSearchPaused;
-                        }
-                    }
-                }
-            }
-
-            Item {
                 id: searchContainer
+                transform: Translate { x: window.arcShift(searchContainer, 0); y: window.arcShift(searchContainer, 1) }
                 property bool isSearchOpen: window.currentFilter === "Search"
                 property real openWidth: window.s(34) + window.s(6) + window.s(220) + window.s(6) + window.s(34)
                 property real closedWidth: window.s(34)
                 width: isSearchOpen ? openWidth : closedWidth
                 height: window.s(34)
-                clip: true
+                clip: !Festive.decorations || width < (openWidth - 0.5)
                 anchors.verticalCenter: parent ? parent.verticalCenter : undefined
                 Behavior on width { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
+
+                Loader {
+                    id: searchToggleGlowLoader
+                    active: Festive.decorations && searchContainer.isSearchOpen
+                    readonly property real cu: Math.max(0.5, searchToggleBtn.height / 34)
+                    anchors.centerIn: searchToggleBtn
+                    width: searchToggleBtn.width + 26 * cu
+                    height: searchToggleBtn.height + 22 * cu
+                    sourceComponent: Component {
+                        WallpaperControlGlow {
+                            anchors.fill: parent
+                            targetWidth: searchToggleBtn.width
+                            targetHeight: searchToggleBtn.height
+                            padX: 26 * searchToggleGlowLoader.cu
+                            padY: 22 * searchToggleGlowLoader.cu
+                            tintColor: Qt.tint(Festive.green, Qt.rgba(Festive.gold.r, Festive.gold.g, Festive.gold.b, 0.25))
+                            active: true
+                            running: window.christmasRunning
+                            peakAlpha: 0.36
+                            midAlpha: 0.16
+                        }
+                    }
+                }
 
                 CanvasIconButton {
                     glassShadow: 0
@@ -2389,9 +2979,11 @@ Item {
                     size: window.s(34)
                     cornerRadius: window.s(10)
                     iconSize: window.s(14)
-                    accentColor: searchContainer.isSearchOpen ? ThemeBackend.surface2 : ThemeBackend.surface0
+                    accentColor: Festive.decorations
+                        ? (searchContainer.isSearchOpen ? Festive.green : Qt.tint(ThemeBackend.surface0, Qt.rgba(Festive.green.r, Festive.green.g, Festive.green.b, 0.10)))
+                        : (searchContainer.isSearchOpen ? ThemeBackend.surface2 : ThemeBackend.surface0)
                     bgOpacity: ThemeBackend.elementOpacity
-                    textColor: searchContainer.isSearchOpen ? ThemeBackend.text : ThemeBackend.subtext0
+                    textColor: searchContainer.isSearchOpen ? (Festive.decorations && !ThemeBackend.liquidGlass ? Festive.cream : ThemeBackend.text) : ThemeBackend.subtext0
                     action_highlight: searchContainer.isSearchOpen
                     paintCanvas: function(ctx, canvas) {
                         var s = window.s;
@@ -2415,6 +3007,33 @@ Item {
                     }
                 }
 
+                Loader {
+                    id: searchGlowLoader
+                    active: Festive.decorations
+                    visible: searchInput.visible
+                    opacity: searchInput.opacity
+                    readonly property real cu: Math.max(0.5, searchInput.height / 34)
+                    anchors.centerIn: searchInput
+                    width: searchInput.width + 44 * cu
+                    height: searchInput.height + 28 * cu
+                    sourceComponent: Component {
+                        WallpaperControlGlow {
+                            anchors.fill: parent
+                            targetWidth: searchInput.width
+                            targetHeight: searchInput.height
+                            padX: 44 * searchGlowLoader.cu
+                            padY: 28 * searchGlowLoader.cu
+                            tintColor: searchInput.hasFocus
+                                ? Qt.tint(Festive.gold, Qt.rgba(Festive.red.r, Festive.red.g, Festive.red.b, 0.22))
+                                : Festive.green
+                            active: searchInput.hasFocus
+                            running: window.christmasRunning && searchContainer.isSearchOpen
+                            peakAlpha: 0.38
+                            midAlpha: 0.17
+                        }
+                    }
+                }
+
                 Input {
                     id: searchInput
                     anchors.left: searchToggleBtn.right
@@ -2428,11 +3047,11 @@ Item {
                     visible: opacity > 0.01
                     Behavior on opacity { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
                     cornerRadius: ThemeBackend.borderRadius
-                    baseColor: Qt.alpha(ThemeBackend.surface0, ThemeBackend.elementOpacity)
-                    borderColor: ThemeBackend.text
+                    baseColor: Qt.alpha(Festive.decorations ? Qt.tint(ThemeBackend.surface0, Qt.rgba(Festive.green.r, Festive.green.g, Festive.green.b, 0.16)) : ThemeBackend.surface0, ThemeBackend.elementOpacity)
+                    borderColor: Festive.decorations ? (searchInput.hasFocus ? Festive.gold : Qt.alpha(Festive.red, 0.7)) : ThemeBackend.text
                     textColor: ThemeBackend.text
                     subTextColor: ThemeBackend.subtext0
-                    accentColor: ThemeBackend.text
+                    accentColor: Festive.decorations ? Festive.gold : ThemeBackend.text
                     fontFamily: ThemeBackend.fontFamily
                     fontPixelSize: window.s(12)
                     placeholderText: I18n.t("wallpaper.notifications.type_to_search")
@@ -2440,6 +3059,7 @@ Item {
 
                     onTextEdited: function(newText) {
                         window.hasSearched = false;
+                        window.searchStatus = "idle";
                         searchState.searched = false;
                         searchState.save();
                     }
@@ -2448,6 +3068,23 @@ Item {
                         searchInput.focus = false;
                         window.triggerOnlineSearch();
                         view.forceActiveFocus();
+                    }
+                }
+
+                Loader {
+                    id: searchDecorLoader
+                    active: Festive.decorations
+                    visible: searchInput.visible
+                    opacity: searchInput.opacity
+                    anchors.fill: searchInput
+                    sourceComponent: Component {
+                        WallpaperInputChristmasDecor {
+                            anchors.fill: parent
+                            focused: searchInput.hasFocus
+                            hasText: searchInput.text.length > 0
+                            running: window.christmasRunning && searchContainer.isSearchOpen
+                            cornerRadius: searchInput.cornerRadius
+                        }
                     }
                 }
 
@@ -2463,9 +3100,9 @@ Item {
                     size: window.s(34)
                     cornerRadius: ThemeBackend.borderRadius
                     iconSize: window.s(34)
-                    accentColor: ThemeBackend.surface1
+                    accentColor: Festive.decorations ? Festive.red : ThemeBackend.surface1
                     bgOpacity: ThemeBackend.elementOpacity
-                    textColor: ThemeBackend.text
+                    textColor: Festive.decorations ? Festive.cream : ThemeBackend.text
                     paintCanvas: function(ctx, canvas) {
                         var s = window.s;
                         ctx.lineWidth = s(1.5);
@@ -2490,12 +3127,26 @@ Item {
                 }
             }
         }
+
+        Loader {
+            id: barChristmasOverLoader
+            anchors.fill: parent
+            z: 5
+            active: Festive.decorations && !window.toolbarOnArc
+            sourceComponent: Component {
+                WallpaperBarChristmasOver {
+                    host: window
+                    barRadius: filterBarBackground.radius
+                }
+            }
+        }
     }
 
     Component.onCompleted: {
         Quickshell.execDetached(["bash", "-c", "mkdir -p '" + decodeURIComponent(window.searchDir.replace("file://", "")) + "'"]);
 
         searchStateReader.path = Caching.getCacheDir("wallpaper") + "/search_state.json";
+        searchMetaReader.path = Caching.getCacheDir("wallpaper") + "/search_meta.json";
         indexDiskReader.path = Caching.getCacheDir("wallpaper") + "/current_index.json";
         window.syncFromSrcModel();
         window.triggerIndexer();

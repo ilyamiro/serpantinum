@@ -15,7 +15,7 @@ SettingsRow {
     icon: "󰒝"
     title: I18n.t("guide.theme.wallpaper.transition.mode.title", "Transition")
     description: I18n.t("guide.theme.wallpaper.transition.mode.desc_" + row.mode)
-    searchKeywords: "wallpaper transition animation effect random custom set fade wipe circle swipe paint"
+    searchKeywords: "wallpaper transition animation effect random custom set fade wipe circle swipe paint wave blinds clock hex ink"
 
     Switch {
         Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
@@ -44,13 +44,19 @@ SettingsRow {
         Repeater {
             model: Wallpaper.transitionIds
 
-            delegate: TransitionTile {
+            delegate: Loader {
+                id: tileLoader
                 required property string modelData
-                tab: row.tab
-                transitionId: modelData
-                selected: row.mode !== "random" && row.tab.isInRotation(modelData)
-                interactive: row.mode !== "random"
-                onPicked: row.tab.pickTransition(modelData)
+                Layout.fillWidth: true
+                Layout.preferredWidth: 1
+                asynchronous: true
+                sourceComponent: TransitionTile {
+                    tab: row.tab
+                    transitionId: tileLoader.modelData
+                    selected: row.mode !== "random" && row.tab.isInRotation(tileLoader.modelData)
+                    interactive: row.mode !== "random"
+                    onPicked: row.tab.pickTransition(tileLoader.modelData)
+                }
             }
         }
 

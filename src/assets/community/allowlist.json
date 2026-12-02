@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "settings": {
+    "allow": [
+      "bar",
+      "dock",
+      "notifications",
+      "theme",
+      "osd",
+      "launcher",
+      "widgets",
+      "wallpaperTransition",
+      "lockscreen.backgroundMode",
+      "lockscreen.introMode",
+      "lockscreen.introPool",
+      "lockscreen.promptBackdropMode",
+      "lockscreen.wallpaperBlur"
+    ],
+    "deny": [
+      "dock.editing",
+      "dock.apps",
+      "bar.monitors",
+      "bar.workspaces",
+      "theme.apps",
+      "notifications.dnd",
+      "notifications.soundFile",
+      "notifications.sound",
+      "notifications.timeoutLow",
+      "notifications.timeoutNormal",
+      "notifications.timeoutCritical",
+      "notifications.overrideAppTimeouts",
+      "notifications.rightClickClose",
+      "launcher.terminalCommand",
+      "theme.activePreset"
+    ]
+  },
+  "denyKeyPattern": "(command|cmd|exec|script|path|dir|file|url|uri|token|password|secret|key)$",
+  "widgets": {
+    "denyTypes": [],
+    "maxCount": 40
+  },
+  "limits": {
+    "maxDepth": 6,
+    "maxString": 300,
+    "maxArray": 100
+  }
+}

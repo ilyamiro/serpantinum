@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 
 VERBOSE=false
+USE_VULKAN=false
 
 BIN_DIR="$(dirname "$(realpath "${BASH_SOURCE[0]}")")"
 if [ -z "$SERPANTINUM_DIR" ]; then
@@ -92,6 +93,7 @@ show_help() {
     echo ""
     echo "$(t "daemon.cli.options")"
     echo "  -v, --verbose               $(t "daemon.cli.opt_verbose")"
+    echo "  --vulkan                    $(t "daemon.cli.opt_vulkan")"
     echo "  -V, --version               $(t "daemon.cli.opt_version")"
     echo "  -h, --help                  $(t "daemon.cli.opt_help")"
     echo ""
@@ -103,6 +105,10 @@ while [ $# -gt 0 ]; do
         -v|--verbose)
             VERBOSE=true
             export SERPANTINUM_VERBOSE=true
+            shift
+            ;;
+        --vulkan)
+            USE_VULKAN=true
             shift
             ;;
         -V|--version)
@@ -194,6 +200,18 @@ wallpaper_decoder() {
     echo none
 }
 
+configure_vulkan() {
+    export QSG_RHI_BACKEND="vulkan"
+    export SERPANTINUM_SET_RHI_BACKEND="1"
+    [ -z "${VK_LOADER_DRIVERS_DISABLE+x}" ] || return 0
+    local vendors
+    vendors="$(cat /sys/class/drm/renderD*/device/vendor 2>/dev/null)"
+    if grep -qx "0x10de" <<< "$vendors" && grep -qvx "0x10de" <<< "$vendors"; then
+        export VK_LOADER_DRIVERS_DISABLE="*nvidia*,*nouveau*"
+        export SERPANTINUM_SET_VK_DISABLE="1"
+    fi
+}
+
 if [ "$COMMAND" == "start" ]; then
     exec 9>"/tmp/serpantinumd.lock"
 
@@ -267,7 +285,9 @@ if [ "$COMMAND" == "start" ]; then
     [ "$VERBOSE" = true ] && echo "$(t "daemon.launching")"
 
     (
+        bash "$SERPANTINUM_DIR/scripts/migrate_niri_overview.sh"
         bash "$SERPANTINUM_DIR/scripts/migrate_easyeffects.sh"
+        bash "$SERPANTINUM_DIR/scripts/migrate_cliphist.sh"
         command -v serpantinum-audio >/dev/null 2>&1 && serpantinum-audio start
     ) 9>&- >/dev/null 2>&1 &
 
@@ -279,6 +299,7 @@ if [ "$COMMAND" == "start" ]; then
     if [ -d /proc/driver/nvidia ]; then
         export QT_FFMPEG_DECODING_HW_DEVICE_TYPES="${QT_FFMPEG_DECODING_HW_DEVICE_TYPES-$(wallpaper_decoder)}"
     fi
+    [ "$USE_VULKAN" = true ] && configure_vulkan
     setsid quickshell -p "$MAIN_QML" 9>&- &
     QS_PID=$!
 

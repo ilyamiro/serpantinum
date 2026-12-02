@@ -1,0 +1,38 @@
+export type ErrorCode =
+  | "unauthorized"
+  | "forbidden"
+  | "banned"
+  | "account_too_new"
+  | "quota_live"
+  | "quota_daily"
+  | "quota_video"
+  | "duplicate"
+  | "invalid_preset"
+  | "invalid_image"
+  | "invalid_video"
+  | "too_large"
+  | "not_found"
+  | "rate_limited"
+  | "github_failed"
+  | "invalid_comment"
+  | "comment_limit"
+  | "comment_cooldown";
+
+export class ApiError extends Error {
+  constructor(
+    public status: number,
+    public code: ErrorCode,
+    message: string,
+  ) {
+    super(message);
+  }
+}
+
+export class GitHubError extends Error {
+  constructor(
+    public status: number,
+    message: string,
+  ) {
+    super(message);
+  }
+}

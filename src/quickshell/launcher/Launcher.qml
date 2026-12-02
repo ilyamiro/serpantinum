@@ -5,50 +5,71 @@ import QtQuick.Controls
 import QtQuick.Shapes
 import Quickshell
 import Quickshell.Wayland
-import Quickshell.Hyprland
 import Quickshell.Io
 import "../"
 import "../reusables"
+import "../bar/faces/christmas"
 import "../WindowRegistry.js" as WindowRegistry
+import "."
 import "./SearchProviders.js" as SearchProviders
 
-PanelWindow {
+ShellOverlayWindow {
     id: launcherWindow
 
     screen: LauncherController.screen
 
     WlrLayershell.namespace: "qs-applauncher"
-    WlrLayershell.layer: WlrLayer.Overlay
-    focusable: launcherWindow.isVisible
-    exclusionMode: ExclusionMode.Ignore
-    color: "transparent"
+    overlayOpen: LauncherController.isVisible
+    carveBarHole: true
+    barHoleThickness: SurfaceRegistry.barInset
+    dismissOnOutsideClick: true
+    focusTarget: searchInput
+    focusRetryInterval: 60
+    maxFocusRetries: 4
 
-    mask: Region { item: topBarHole; intersection: Intersection.Xor }
-
-    anchors {
-        top: true
-        bottom: true
-        left: true
-        right: true
-    }
-
-    function s(val) {
-        return (typeof Scaler !== "undefined" && Scaler.s) ? Scaler.s(val) : val;
-    }
+    onOutsideClicked: closeLauncher()
+    onEscapeDismissed: closeLauncher()
 
     function closeLauncher() {
         LauncherController.hide();
     }
 
-    property bool isVisible: LauncherController.isVisible
+    readonly property bool isVisible: LauncherController.isVisible
+    readonly property bool christmasRunning: Festive.decorations && launcherWindow.visible && container.animProgress > 0.01
+    readonly property real panelRadius: container.dynamicCornerRadius
+    readonly property real cornerTopLeft: bgCard.topLeftRadius
+    readonly property real cornerTopRight: bgCard.topRightRadius
+    readonly property real cornerBottomLeft: bgCard.bottomLeftRadius
+    readonly property real cornerBottomRight: bgCard.bottomRightRadius
     property int configRevision: 0
     property bool appsLoaded: false
     property real introItems: 0.0
     property int currentTabIndex: 0
 
-    property string tabAppsTitle: (typeof I18n !== "undefined") ? I18n.t("applauncher.tab_applications", "Applications") : "Applications"
-    property string tabFilesTitle: (typeof I18n !== "undefined") ? I18n.t("applauncher.tab_files", "Files") : "Files"
-    property string tabEmojisTitle: (typeof I18n !== "undefined") ? I18n.t("applauncher.tab_emojis", "Emojis") : "Emojis"
+    readonly property var tabs: [
+        { id: "apps", labelKey: "applauncher.tab_applications", fallback: "Applications", placeholderKey: "applauncher.placeholder", placeholderFallback: "Start with > for a command...", debounce: 80, run: q => launcherWindow.executeFilter(q) },
+        { id: "files", labelKey: "applauncher.tab_files", fallback: "Files", placeholderKey: "applauncher.placeholder_files", placeholderFallback: "Search files or enter path...", debounce: 80, run: q => launcherWindow.executeFileSearch(q) },
+        { id: "emojis", labelKey: "applauncher.tab_emojis", fallback: "Emojis", placeholderKey: "applauncher.placeholder_emojis", placeholderFallback: "Search emojis by name or keyword...", debounce: 60, run: q => launcherWindow.executeEmojiFilter(q) },
+        { id: "windows", labelKey: "applauncher.tab_windows", fallback: "Windows", placeholderKey: "applauncher.placeholder_windows", placeholderFallback: "Search open windows...", debounce: 60, run: q => launcherWindow.executeWindowFilter(q) }
+    ]
+
+    readonly property var activeTab: tabs[currentTabIndex] || tabs[0]
+    readonly property var tabTitles: {
+        let _lang = (typeof I18n !== "undefined") ? I18n.currentLang : "";
+        return tabs.map(t => (typeof I18n !== "undefined") ? I18n.t(t.labelKey, t.fallback) : t.fallback);
+    }
+
+    function runCurrentTabFilter(query) {
+        let tab = tabs[currentTabIndex] || tabs[0];
+        if (tab && typeof tab.run === "function") tab.run(query);
+    }
+
+    function scheduleCurrentTabFilter(query) {
+        launcherWindow.pendingQuery = query;
+        let tab = tabs[currentTabIndex] || tabs[0];
+        filterDebounceTimer.interval = tab ? tab.debounce : 80;
+        filterDebounceTimer.restart();
+    }
 
     function saveLastTab() {
         if (lastTabWatcher.path !== "") {
@@ -61,13 +82,11 @@ PanelWindow {
         if (tabSwitch.currentIndex !== currentTabIndex) {
             tabSwitch.currentIndex = currentTabIndex;
         }
-        if (currentTabIndex === 0) {
-            executeFilter(searchInput.text);
-        } else if (currentTabIndex === 1) {
-            executeFileSearch(searchInput.text);
-        } else {
-            executeEmojiFilter(searchInput.text);
+        if (currentTabIndex !== 2 && emojiBatchAnim.running) {
+            emojiBatchAnim.running = false;
+            lastEmojiQuery = "\0";
         }
+        runCurrentTabFilter(searchInput.text);
         launcherWindow.grabInputFocus();
     }
 
@@ -75,19 +94,22 @@ PanelWindow {
         id: lastTabWatcher
         path: (typeof Caching !== "undefined" && typeof Caching.getCacheDir === "function") ? (Caching.getCacheDir("launcher") + "/last_tab.txt") : ""
         watchChanges: true
+        blockLoading: true
         onFileChanged: reload()
-        onLoaded: {
-            try {
-                let val = text().trim();
-                if (val !== "") {
-                    let idx = parseInt(val);
-                    if (!isNaN(idx) && (idx >= 0 && idx <= 2)) {
-                        launcherWindow.currentTabIndex = idx;
-                        tabSwitch.currentIndex = idx;
-                    }
+        onLoaded: launcherWindow.applySavedTab()
+    }
+
+    function applySavedTab() {
+        try {
+            let val = lastTabWatcher.text().trim();
+            if (val !== "") {
+                let idx = parseInt(val);
+                if (!isNaN(idx) && (idx >= 0 && idx <= 3)) {
+                    launcherWindow.currentTabIndex = idx;
+                    tabSwitch.currentIndex = idx;
                 }
-            } catch(e) {}
-        }
+            }
+        } catch(e) {}
     }
 
     function getItemProgress(idx) {
@@ -111,8 +133,8 @@ PanelWindow {
     }
 
     function restartItemsIntro() {
-        introItems = 0.0;
         itemsIntroSequence.restart();
+        introItems = 0.0;
     }
 
     SequentialAnimation {
@@ -135,13 +157,7 @@ PanelWindow {
         }
         loadApps();
         appsLoaded = true;
-        if (currentTabIndex === 0) {
-            executeFilter("");
-        } else if (currentTabIndex === 1) {
-            executeFileSearch("");
-        } else {
-            executeEmojiFilter("");
-        }
+        runCurrentTabFilter("");
     }
 
     Connections {
@@ -155,18 +171,9 @@ PanelWindow {
     Connections {
         target: (typeof I18n !== "undefined") ? I18n : null
         function onLanguageChanged() {
-            launcherWindow.tabAppsTitle = (typeof I18n !== "undefined") ? I18n.t("applauncher.tab_applications", "Applications") : "Applications";
-            launcherWindow.tabFilesTitle = (typeof I18n !== "undefined") ? I18n.t("applauncher.tab_files", "Files") : "Files";
-            launcherWindow.tabEmojisTitle = (typeof I18n !== "undefined") ? I18n.t("applauncher.tab_emojis", "Emojis") : "Emojis";
             if (launcherWindow.isVisible) {
                 launcherWindow.loadApps();
-                if (launcherWindow.currentTabIndex === 0) {
-                    launcherWindow.executeFilter(searchInput.text);
-                } else if (launcherWindow.currentTabIndex === 1) {
-                    launcherWindow.executeFileSearch(searchInput.text);
-                } else {
-                    launcherWindow.executeEmojiFilter(searchInput.text);
-                }
+                launcherWindow.runCurrentTabFilter(searchInput.text);
             } else {
                 launcherWindow.appsLoaded = false;
             }
@@ -207,7 +214,11 @@ PanelWindow {
         "itemCount": 6,
         "terminalCommand": "kitty -e",
         "smartRanking": true,
-        "searchProvider": "google"
+        "searchProvider": "google",
+        "appLayout": "list",
+        "gridShowNames": true,
+        "gridRows": 3,
+        "gridColumns": 5
     })
 
     property var rawLauncherSettings: {
@@ -227,6 +238,13 @@ PanelWindow {
     property string terminalCommand: (rawLauncherSettings && rawLauncherSettings.terminalCommand !== undefined) ? rawLauncherSettings.terminalCommand : "kitty -e"
     property string searchProvider: (rawLauncherSettings && rawLauncherSettings.searchProvider !== undefined) ? rawLauncherSettings.searchProvider : SearchProviders.DEFAULT_ID
     property bool smartRanking: (rawLauncherSettings && rawLauncherSettings.smartRanking !== undefined) ? rawLauncherSettings.smartRanking : true
+    property string appLayout: (rawLauncherSettings && rawLauncherSettings.appLayout !== undefined) ? rawLauncherSettings.appLayout : "list"
+    property bool gridShowNames: (rawLauncherSettings && rawLauncherSettings.gridShowNames !== undefined) ? rawLauncherSettings.gridShowNames : true
+    property int gridRows: (rawLauncherSettings && rawLauncherSettings.gridRows !== undefined && !isNaN(rawLauncherSettings.gridRows) && rawLauncherSettings.gridRows > 0) ? rawLauncherSettings.gridRows : 3
+    property int gridColumns: (rawLauncherSettings && rawLauncherSettings.gridColumns !== undefined && !isNaN(rawLauncherSettings.gridColumns) && rawLauncherSettings.gridColumns > 0) ? rawLauncherSettings.gridColumns : 5
+    property bool specialQuery: false
+    readonly property bool appGridActive: appLayout === "grid" && currentTabIndex === 0 && !specialQuery
+    readonly property real appGridCellHeight: gridShowNames ? s(80) : s(60)
 
     onSmartRankingChanged: {
         if (launcherWindow.isVisible) {
@@ -239,85 +257,29 @@ PanelWindow {
         }
     }
 
-    property var rawBarSettings: {
-        let dummy = configRevision;
-        return (typeof Config !== "undefined" && Config.rawSettings && Config.rawSettings.bar) ? Config.rawSettings.bar : ({});
-    }
+    readonly property string barStyle: SurfaceRegistry.barStyle
+    readonly property string barPosition: SurfaceRegistry.barPosition
+    readonly property bool barAutohide: SurfaceRegistry.barAutohide
+    readonly property real barHeight: Math.round(s(SurfaceRegistry.barRawHeight))
+    readonly property real barInset: SurfaceRegistry.barInset
 
-    property string barStyle: {
-        let dummy = configRevision;
-        if (typeof Config === "undefined" || !Config.rawSettings || !Config.rawSettings.bar) return "modular";
-        let s = Config.rawSettings.bar.style;
-        if (typeof s === "string") return s;
-        if (s && typeof s === "object") {
-            if (s.fill || s.mode === "fill") return "fill";
-            if (s.solid || s.mode === "solid") return "solid";
-        }
-        return "modular";
-    }
-
-    property string barPosition: {
-        let dummy = configRevision;
-        if (typeof Config === "undefined" || !Config.rawSettings || !Config.rawSettings.bar) return "top";
-        return Config.rawSettings.bar.position || "top";
-    }
-
-    property bool barAutohide: (rawBarSettings && rawBarSettings.autohide !== undefined) ? Boolean(rawBarSettings.autohide) : false
-
-    readonly property bool isOsdFullscreen: (typeof OsdController !== "undefined") ? Boolean(OsdController.isFullscreen) : false
-
-    readonly property bool isToplevelFullscreen: {
-        try {
-            if (typeof ToplevelManager !== "undefined" && ToplevelManager.activeToplevel && ToplevelManager.activeToplevel.fullscreen) {
-                let atl = ToplevelManager.activeToplevel;
-                if (atl.screens && atl.screens.length > 0) {
-                    return atl.screens.indexOf(launcherWindow.screen) !== -1;
-                }
-                return true;
-            }
-        } catch (e) {}
-        return false;
-    }
-
-    readonly property bool isHyprlandFullscreen: {
-        try {
-            if (typeof Hyprland !== "undefined" && Hyprland.focusedWorkspace) {
-                return Boolean(Hyprland.focusedWorkspace.hasFullscreen || (Hyprland.activeToplevel && Hyprland.activeToplevel.fullscreen));
-            }
-        } catch (e) {}
-        return false;
-    }
-
-    readonly property bool isFullscreenActive: isOsdFullscreen || isToplevelFullscreen || isHyprlandFullscreen
-
-    readonly property bool isBarEffectivelyHidden: barAutohide || isFullscreenActive
-
-    property real barHeight: {
-        let dummy = configRevision;
-        let v = (typeof Config !== "undefined" && Config.rawSettings && Config.rawSettings.bar && Config.rawSettings.bar.height !== undefined) ? Number(Config.rawSettings.bar.height) : 40;
-        if (isNaN(v)) v = 40;
-        return Math.round(s(Math.max(28, Math.min(48, v))));
-    }
-
-    property real barInset: barHeight + (barStyle === "solid" && !barAutohide ? Math.round(s(4)) : 0)
-
-    property bool isBarAttachable: barStyle === "solid" || barStyle === "fill"
-    property bool barMatchesLauncher: isBarAttachable && (attachEdge === barPosition) && !isBarEffectivelyHidden
+    readonly property bool isBarAttachable: SurfaceRegistry.isSolidBar || SurfaceRegistry.isFillBar
+    readonly property bool barMatchesLauncher: isBarAttachable && (attachEdge === barPosition) && !isBarEffectivelyHidden
 
     property string attachEdge: launcherPosition
     property bool isSideAttached: attachEdge === "left" || attachEdge === "right"
     property bool isCentered: attachEdge === "center"
 
     onAttachEdgeChanged: {
-        LauncherController.hide();
+        if (mountedReady) LauncherController.hide();
     }
 
     onBarStyleChanged: {
-        LauncherController.hide();
+        if (mountedReady) LauncherController.hide();
     }
 
     onBarPositionChanged: {
-        LauncherController.hide();
+        if (mountedReady) LauncherController.hide();
     }
 
     property real cornerRadius: ThemeBackend.borderRadius <= 16 ? ThemeBackend.borderRadius * 2 : Math.min(32, 32 - 16 * Math.exp(-(ThemeBackend.borderRadius - 16) / 12))
@@ -329,11 +291,18 @@ PanelWindow {
     property real targetLauncherHeight: {
         let headerH = s(36) + s(28) + s(8) + s(28);
         if (currentTabIndex === 2) {
-            let totalRows = Math.ceil(emojiModel.count / 5);
+            let totalRows = Math.ceil(emojiTargetCount / 5);
             if (totalRows <= 0) {
                 return headerH;
             }
             return headerH + s(8) + (Math.min(totalRows, customItemCount) * s(60));
+        }
+        if (appGridActive) {
+            let gridTotalRows = Math.ceil(appModel.count / gridColumns);
+            if (gridTotalRows <= 0) {
+                return headerH;
+            }
+            return headerH + s(8) + (Math.min(gridTotalRows, gridRows) * appGridCellHeight);
         }
         let count = Math.min(appModel.count, customItemCount);
         if (count <= 0) {
@@ -353,15 +322,24 @@ PanelWindow {
     visible: launcherReveal.active
 
     property var allApps: []
-    property var usageRanks: ({ "focus": {}, "launch": {}, "context": {} })
+    readonly property var usageRanks: LauncherController.usageRanks || ({ "focus": {}, "launch": {}, "context": {} })
     property bool isKeyboardNav: false
     property string pendingQuery: ""
 
+    function makeItem(kind, name, description, icon, fontIcon, score, payload) {
+        return {
+            kind: kind,
+            payload: payload || "",
+            name: name || "",
+            description: description || "",
+            icon: icon || "",
+            fontIcon: fontIcon || "",
+            score: score || 0
+        };
+    }
+
     function grabInputFocus() {
-        searchInput.forceActiveFocus();
-        if (typeof searchInput.forceInputFocus === "function") {
-            searchInput.forceInputFocus();
-        }
+        launcherWindow.acquireFocus();
     }
 
     Process {
@@ -373,8 +351,9 @@ PanelWindow {
             onStreamFinished: {
                 try {
                     if (this.text && this.text.trim().length > 0) {
-                        launcherWindow.usageRanks = JSON.parse(this.text);
-                        if (!launcherWindow.isVisible || appModel.count === 0) {
+                        let firstRanks = !LauncherController.usageRanks;
+                        LauncherController.usageRanks = JSON.parse(this.text);
+                        if (firstRanks || !launcherWindow.isVisible || appModel.count === 0) {
                             launcherWindow.loadApps();
                             launcherWindow.appsLoaded = true;
                             if (launcherWindow.currentTabIndex === 0) {
@@ -401,25 +380,15 @@ PanelWindow {
                         let items = [];
                         for (let i = 0; i < parsed.length; i++) {
                             let p = parsed[i];
-                            items.push({
-                                name: p.name,
-                                description: p.path,
-                                desktop_id: "",
-                                icon: "",
-                                fontIcon: launcherWindow.getFileFontIcon(p.name, p.isDir),
-                                score: 0,
-                                isCommand: false,
-                                command: "",
-                                isCalc: false,
-                                isSearch: false,
-                                searchUrl: "",
-                                calcResult: "",
-                                isWidget: false,
-                                widgetTarget: "",
-                                isFile: true,
-                                filePath: p.path,
-                                isDir: p.isDir
-                            });
+                            items.push(launcherWindow.makeItem(
+                                "file",
+                                p.name,
+                                p.path,
+                                "",
+                                launcherWindow.getFileFontIcon(p.name, p.isDir),
+                                0,
+                                p.path
+                            ));
                         }
                         if (launcherWindow.currentTabIndex === 1) {
                             launcherWindow.applyModelItems(items);
@@ -446,33 +415,6 @@ PanelWindow {
     }
 
     Timer {
-        id: focusTimer
-        interval: 30
-        repeat: false
-        onTriggered: {
-            launcherWindow.grabInputFocus();
-        }
-    }
-
-    Timer {
-        id: focusRetryTimer
-        interval: 120
-        repeat: false
-        onTriggered: {
-            launcherWindow.grabInputFocus();
-        }
-    }
-
-    Timer {
-        id: focusFinalTimer
-        interval: 250
-        repeat: false
-        onTriggered: {
-            launcherWindow.grabInputFocus();
-        }
-    }
-
-    Timer {
         id: keyboardNavTimer
         interval: 500
         repeat: false
@@ -486,30 +428,13 @@ PanelWindow {
         interval: 80
         repeat: false
         onTriggered: {
-            executeFilter(launcherWindow.pendingQuery);
+            launcherWindow.runCurrentTabFilter(launcherWindow.pendingQuery);
         }
     }
 
-    Timer {
-        id: fileDebounceTimer
-        interval: 80
-        repeat: false
-        onTriggered: {
-            executeFileSearch(launcherWindow.pendingQuery);
-        }
-    }
-
-    Timer {
-        id: emojiDebounceTimer
-        interval: 60
-        repeat: false
-        onTriggered: {
-            executeEmojiFilter(launcherWindow.pendingQuery);
-        }
-    }
-
-    onIsVisibleChanged: {
+    function applyVisibleState() {
         if (isVisible) {
+            launcherWindow.applySavedTab();
             tabSwitch.currentIndex = launcherWindow.currentTabIndex;
             restartItemsIntro();
             if (!launcherWindow.appsLoaded) {
@@ -518,49 +443,48 @@ PanelWindow {
             }
             if (searchInput.text !== "") {
                 searchInput.clear();
-                filterDebounceTimer.stop();
-                fileDebounceTimer.stop();
-                emojiDebounceTimer.stop();
-            } else {
-                filterDebounceTimer.stop();
-                fileDebounceTimer.stop();
-                emojiDebounceTimer.stop();
             }
-            if (launcherWindow.currentTabIndex === 0) {
-                executeFilter("");
-            } else if (launcherWindow.currentTabIndex === 1) {
-                executeFileSearch("");
-            } else {
-                executeEmojiFilter("");
-            }
+            filterDebounceTimer.stop();
+            runCurrentTabFilter("");
             if (launcherWindow.smartRanking && !rankFetcher.running) {
                 rankFetcher.running = true;
             }
-            launcherWindow.grabInputFocus();
-            focusTimer.restart();
-            focusRetryTimer.restart();
-            focusFinalTimer.restart();
+            launcherWindow.acquireFocus();
         } else {
+            if (emojiBatchAnim.running) {
+                emojiBatchAnim.running = false;
+                lastEmojiQuery = "\0";
+            }
             itemsIntroSequence.stop();
-            introItems = 0.0;
             launcherWindow.appsLoaded = false;
-            appList.resetScroll();
-            emojiGrid.resetScroll();
             filterDebounceTimer.stop();
-            fileDebounceTimer.stop();
-            emojiDebounceTimer.stop();
-            focusTimer.stop();
-            focusRetryTimer.stop();
-            focusFinalTimer.stop();
+            launcherWindow.stopFocusAcquire();
             keyboardNavTimer.stop();
             if (fileSearchProcess.running) {
                 fileSearchProcess.running = false;
             }
+        }
+    }
+
+    onVisibleChanged: {
+        if (!visible && !isVisible) {
+            introItems = 0.0;
+            appList.resetScroll();
+            appGrid.resetScroll();
+            emojiGrid.resetScroll();
             if (launcherWindow.smartRanking) {
                 loadApps();
                 executeFilter("");
             }
         }
+    }
+
+    onIsVisibleChanged: {
+        if (mountedReady) applyVisibleState();
+    }
+
+    onMountedReadyChanged: {
+        if (mountedReady && launcherWindow.isVisible) applyVisibleState();
     }
 
     function normalizeDecimalCommas(expr) {
@@ -662,24 +586,14 @@ PanelWindow {
                 }
 
                 arr.push({
+                    kind: "app",
+                    payload: e.id,
                     name: e.name,
                     description: e.comment || "",
                     searchTerms: [e.genericName || ""].concat(e.keywords || []).join(" ").toLowerCase(),
-                    desktop_id: e.id,
                     icon: e.icon || "",
                     fontIcon: "",
-                    score: score,
-                    isCommand: false,
-                    command: "",
-                    isCalc: false,
-                    isSearch: false,
-                    searchUrl: "",
-                    calcResult: "",
-                    isWidget: false,
-                    widgetTarget: "",
-                    isFile: false,
-                    filePath: "",
-                    isDir: false
+                    score: score
                 });
             }
         }
@@ -695,23 +609,14 @@ PanelWindow {
                 wScore = (usageRanks.launch && (usageRanks.launch[w.id] || usageRanks.launch[w.name] || usageRanks.launch["qs-widget-" + w.id])) || 0;
             }
             arr.push({
+                kind: "widget",
+                payload: w.id,
                 name: w.name,
                 description: w.description || "",
-                desktop_id: "qs-widget-" + w.id,
+                searchTerms: "",
                 icon: w.icon || "",
                 fontIcon: w.fontIcon || "",
-                score: wScore,
-                isCommand: false,
-                command: "",
-                isCalc: false,
-                isSearch: false,
-                searchUrl: "",
-                calcResult: "",
-                isWidget: true,
-                widgetTarget: w.id,
-                isFile: false,
-                filePath: "",
-                isDir: false
+                score: wScore
             });
         }
 
@@ -742,31 +647,57 @@ PanelWindow {
         id: emojiModel
     }
 
-    function filterApps(query) {
-        launcherWindow.pendingQuery = query;
-        filterDebounceTimer.restart();
-    }
-
-    function filterFiles(query) {
-        launcherWindow.pendingQuery = query;
-        fileDebounceTimer.restart();
-    }
-
-    function filterEmojis(query) {
-        launcherWindow.pendingQuery = query;
-        emojiDebounceTimer.restart();
-    }
-
     property var emojiSearch: null
+    property var emojiSearchComponent: null
+    property bool emojiFilterPending: false
+    property var pendingEmojiResults: []
+    property int pendingEmojiCursor: 0
+    property int emojiTargetCount: 0
+    property string lastEmojiQuery: "\0"
+
+    FrameAnimation {
+        id: emojiBatchAnim
+        running: false
+        onTriggered: launcherWindow.pumpEmojiBatch()
+    }
+
+    function preloadEmojiSearch() {
+        if (emojiSearch || emojiSearchComponent) return;
+        let comp = Qt.createComponent(Qt.resolvedUrl("EmojiSearch.qml"), Component.Asynchronous);
+        emojiSearchComponent = comp;
+        if (comp.status === Component.Ready) {
+            finishEmojiSearchLoad();
+        } else if (comp.status === Component.Loading) {
+            comp.statusChanged.connect(finishEmojiSearchLoad);
+        } else {
+            console.warn("Failed to load emoji search:", comp.errorString());
+            emojiSearchComponent = null;
+        }
+    }
+
+    function finishEmojiSearchLoad() {
+        let comp = emojiSearchComponent;
+        if (!comp) return;
+        if (comp.status === Component.Ready) {
+            if (!emojiSearch) {
+                emojiSearch = comp.createObject(launcherWindow);
+            }
+            if (emojiFilterPending) {
+                emojiFilterPending = false;
+                if (launcherWindow.currentTabIndex === 2) {
+                    executeEmojiFilter(searchInput.text);
+                }
+            }
+        } else if (comp.status === Component.Error) {
+            console.warn("Failed to load emoji search:", comp.errorString());
+            emojiSearchComponent = null;
+            emojiFilterPending = false;
+        }
+    }
 
     function ensureEmojiSearch() {
         if (!emojiSearch) {
-            let component = Qt.createComponent(Qt.resolvedUrl("EmojiSearch.qml"));
-            if (component.status === Component.Ready) {
-                emojiSearch = component.createObject(launcherWindow);
-            } else {
-                console.warn("Failed to load emoji search:", component.errorString());
-            }
+            preloadEmojiSearch();
         }
         return emojiSearch;
     }
@@ -775,40 +706,90 @@ PanelWindow {
         launcherWindow.isKeyboardNav = false;
         if (keyboardNavTimer.running) keyboardNavTimer.stop();
 
+        let normalizedQuery = query ? query.trim() : "";
         let search = ensureEmojiSearch();
-        let results = search ? search.search(query ? query.trim() : "", 150) : [];
-        applyEmojiModelItems(results);
+        if (!search) {
+            emojiFilterPending = true;
+            return;
+        }
+
+        if (normalizedQuery === lastEmojiQuery && !emojiBatchAnim.running && emojiModel.count === emojiTargetCount) {
+            emojiGrid.resetScroll();
+            emojiGrid.currentIndex = emojiModel.count > 0 ? 0 : -1;
+            return;
+        }
+
+        let results = search.search(normalizedQuery, 150);
+        applyEmojiModelItems(results, normalizedQuery);
     }
 
-    function applyEmojiModelItems(filtered) {
-        let minCount = Math.min(emojiModel.count, filtered.length);
-        for (let i = 0; i < minCount; i++) {
-            let cur = emojiModel.get(i);
-            let target = filtered[i];
-            if (cur.emoji !== target.emoji || cur.name !== target.name || cur.category !== target.category) {
-                emojiModel.set(i, {
+    function pumpEmojiBatch() {
+        let list = pendingEmojiResults;
+        let total = list.length;
+        let cursor = pendingEmojiCursor;
+        if (cursor >= total) {
+            emojiBatchAnim.running = false;
+            return;
+        }
+
+        let visibleBudget = (customItemCount + 2) * 5;
+        let chunkSize = cursor < visibleBudget ? 10 : 30;
+        let end = Math.min(total, cursor + chunkSize);
+
+        for (let i = cursor; i < end; i++) {
+            let target = list[i];
+            if (i < emojiModel.count) {
+                let cur = emojiModel.get(i);
+                if (cur.emoji !== target.emoji || cur.name !== target.name) {
+                    emojiModel.set(i, {
+                        emoji: target.emoji,
+                        name: target.name
+                    });
+                }
+            } else {
+                emojiModel.append({
                     emoji: target.emoji,
-                    name: target.name,
-                    category: target.category,
-                    keywordsText: target.keywords ? target.keywords.join(", ") : ""
+                    name: target.name
                 });
             }
         }
 
+        pendingEmojiCursor = end;
+        if (pendingEmojiCursor >= total) {
+            emojiBatchAnim.running = false;
+        }
+    }
+
+    function applyEmojiModelItems(filtered, normalizedQuery) {
+        emojiBatchAnim.running = false;
+        pendingEmojiResults = filtered;
+        pendingEmojiCursor = 0;
+        emojiTargetCount = filtered.length;
+        lastEmojiQuery = normalizedQuery;
+
         if (emojiModel.count > filtered.length) {
-            for (let i = emojiModel.count - 1; i >= filtered.length; i--) {
-                emojiModel.remove(i);
-            }
-        } else if (emojiModel.count < filtered.length) {
-            for (let i = emojiModel.count; i < filtered.length; i++) {
-                let target = filtered[i];
-                emojiModel.append({
+            emojiModel.remove(filtered.length, emojiModel.count - filtered.length);
+        }
+
+        let visibleCount = customItemCount * 5;
+        let immediateExisting = Math.min(emojiModel.count, Math.min(filtered.length, visibleCount));
+        for (let i = 0; i < immediateExisting; i++) {
+            let cur = emojiModel.get(i);
+            let target = filtered[i];
+            if (cur.emoji !== target.emoji || cur.name !== target.name) {
+                emojiModel.set(i, {
                     emoji: target.emoji,
-                    name: target.name,
-                    category: target.category,
-                    keywordsText: target.keywords ? target.keywords.join(", ") : ""
+                    name: target.name
                 });
             }
+        }
+        pendingEmojiCursor = immediateExisting;
+
+        if (pendingEmojiCursor < filtered.length && pendingEmojiCursor < 10) {
+            pumpEmojiBatch();
+        }
+        if (pendingEmojiCursor < filtered.length) {
+            emojiBatchAnim.running = true;
         }
 
         emojiGrid.resetScroll();
@@ -829,6 +810,78 @@ PanelWindow {
         fileSearchProcess.running = true;
     }
 
+    readonly property bool windowsTabActive: isVisible && currentTabIndex === 3
+
+    SubscriptionGate {
+        target: WindowTracker
+        wanted: launcherWindow.windowsTabActive
+    }
+
+    Connections {
+        target: WindowTracker
+        function onUpdated() {
+            if (!launcherWindow.windowsTabActive) return;
+            let cur = (appList.currentIndex >= 0 && appList.currentIndex < appModel.count) ? appModel.get(appList.currentIndex) : null;
+            let selected = (cur && cur.kind === "window") ? cur.payload : "";
+            launcherWindow.executeWindowFilter(searchInput.text);
+            if (selected === "") return;
+            for (let i = 0; i < appModel.count; i++) {
+                let it = appModel.get(i);
+                if (it && it.kind === "window" && it.payload === selected) {
+                    appList.currentIndex = i;
+                    break;
+                }
+            }
+        }
+    }
+
+    function executeWindowFilter(query) {
+        launcherWindow.isKeyboardNav = false;
+        if (keyboardNavTimer.running) keyboardNavTimer.stop();
+
+        let q = query ? query.toLowerCase().trim() : "";
+        let wins = WindowTracker.windows.slice();
+        wins.sort(function(a, b) {
+            if (a.output !== b.output) return String(a.output).localeCompare(String(b.output));
+            if (a.workspace !== b.workspace) return a.workspace - b.workspace;
+            return a.seq - b.seq;
+        });
+
+        let items = [];
+        for (let i = 0; i < wins.length; i++) {
+            let w = wins[i];
+            let entry = w.desktopId ? (DesktopEntries.byId(w.desktopId) || DesktopEntries.byId(w.desktopId.replace(/\.desktop$/, ""))) : null;
+            let appName = (entry && entry.name) ? entry.name : (w.appId || "");
+            let title = w.title || appName;
+
+            if (q.length > 0) {
+                let hay = (title + " " + appName + " " + (w.appId || "") + " " + (w.workspaceLabel || "")).toLowerCase();
+                if (!hay.includes(q) && !isSubsequence(q, title.toLowerCase())) continue;
+            }
+
+            let parts = [];
+            if (appName && appName !== title) parts.push(appName);
+            if (w.workspaceLabel) {
+                parts.push(typeof I18n !== "undefined" ? I18n.t("applauncher.window_workspace", { ws: w.workspaceLabel }) : ("Workspace " + w.workspaceLabel));
+            }
+            if (w.output) parts.push(w.output);
+
+            let icon = (entry && entry.icon) ? entry.icon : w.appId;
+
+            items.push(launcherWindow.makeItem(
+                "window",
+                title,
+                parts.join(" · "),
+                icon,
+                icon ? "" : "󰖯",
+                0,
+                w.id
+            ));
+        }
+
+        applyModelItems(items);
+    }
+
     function isSubsequence(sub, str) {
         let i = 0;
         let j = 0;
@@ -846,23 +899,13 @@ PanelWindow {
         for (let i = 0; i < minCount; i++) {
             let cur = appModel.get(i);
             let target = filtered[i];
-            if (cur.name !== target.name
-                || cur.desktop_id !== target.desktop_id
+            if (cur.kind !== target.kind
+                || cur.payload !== target.payload
+                || cur.name !== target.name
                 || cur.description !== target.description
                 || cur.icon !== target.icon
                 || cur.fontIcon !== target.fontIcon
-                || cur.score !== target.score
-                || cur.command !== target.command
-                || cur.calcResult !== target.calcResult
-                || cur.isCommand !== target.isCommand
-                || cur.isCalc !== target.isCalc
-                || cur.isSearch !== target.isSearch
-                || cur.searchUrl !== target.searchUrl
-                || cur.isWidget !== target.isWidget
-                || cur.widgetTarget !== target.widgetTarget
-                || cur.isFile !== target.isFile
-                || cur.filePath !== target.filePath
-                || cur.isDir !== target.isDir) {
+                || cur.score !== target.score) {
                 appModel.set(i, target);
             }
         }
@@ -878,6 +921,7 @@ PanelWindow {
         }
 
         appList.resetScroll();
+        appGrid.resetScroll();
 
         if (appModel.count > 0) {
             appList.currentIndex = 0;
@@ -893,101 +937,63 @@ PanelWindow {
         let rawTrimmed = query.trim();
         let q = query.toLowerCase().trim();
         let filtered = [];
+        launcherWindow.specialQuery = rawTrimmed.startsWith(">") || rawTrimmed.startsWith("?");
 
         if (rawTrimmed.startsWith(">")) {
             let cmd = rawTrimmed.substring(1).trim();
             if (cmd.length > 0) {
-                filtered.push({
-                    name: "> " + cmd,
-                    description: typeof I18n !== "undefined" ? I18n.t("applauncher.command_run", { cmd: cmd }) : ("Execute command: " + cmd),
-                    desktop_id: "",
-                    icon: "",
-                    fontIcon: "󰆍",
-                    score: 10000000,
-                    isCommand: true,
-                    command: cmd,
-                    isCalc: false,
-                    isSearch: false,
-                    searchUrl: "",
-                    calcResult: "",
-                    isWidget: false,
-                    widgetTarget: "",
-                    isFile: false,
-                    filePath: "",
-                    isDir: false
-                });
+                filtered.push(launcherWindow.makeItem(
+                    "command",
+                    "> " + cmd,
+                    typeof I18n !== "undefined" ? I18n.t("applauncher.command_run", { cmd: cmd }) : ("Execute command: " + cmd),
+                    "",
+                    "󰆍",
+                    10000000,
+                    cmd
+                ));
             } else {
-                filtered.push({
-                    name: "> ...",
-                    description: typeof I18n !== "undefined" ? I18n.t("applauncher.command_hint") : "Type a command to execute",
-                    desktop_id: "",
-                    icon: "",
-                    fontIcon: "󰆍",
-                    score: 10000000,
-                    isCommand: false,
-                    command: "",
-                    isCalc: false,
-                    isSearch: false,
-                    searchUrl: "",
-                    calcResult: "",
-                    isWidget: false,
-                    widgetTarget: "",
-                    isFile: false,
-                    filePath: "",
-                    isDir: false
-                });
+                filtered.push(launcherWindow.makeItem(
+                    "hint",
+                    "> ...",
+                    typeof I18n !== "undefined" ? I18n.t("applauncher.command_hint") : "Type a command to execute",
+                    "",
+                    "󰆍",
+                    10000000,
+                    ""
+                ));
             }
         }
 
         if (rawTrimmed.startsWith("?")) {
             let term = rawTrimmed.substring(1).trim();
             let provider = SearchProviders.find(launcherWindow.searchProvider);
-            filtered.push({
-                name: term.length > 0 ? "? " + term : "? ...",
-                description: term.length > 0
+            filtered.push(launcherWindow.makeItem(
+                term.length > 0 ? "search" : "hint",
+                term.length > 0 ? "? " + term : "? ...",
+                term.length > 0
                     ? (typeof I18n !== "undefined" ? I18n.t("applauncher.search_run", { provider: provider.name }) : ("Search " + provider.name))
                     : (typeof I18n !== "undefined" ? I18n.t("applauncher.search_hint", { provider: provider.name }) : "Type to search the web"),
-                desktop_id: "",
-                icon: "",
-                fontIcon: "󰖟",
-                score: 10000000,
-                isCommand: false,
-                command: "",
-                isCalc: false,
-                isSearch: term.length > 0,
-                searchUrl: term.length > 0 ? SearchProviders.urlFor(launcherWindow.searchProvider, term) : "",
-                calcResult: "",
-                isWidget: false,
-                widgetTarget: "",
-                isFile: false,
-                filePath: "",
-                isDir: false
-            });
+                "",
+                "󰖟",
+                10000000,
+                term.length > 0 ? SearchProviders.urlFor(launcherWindow.searchProvider, term) : ""
+            ));
             applyModelItems(filtered);
             return;
         }
 
         let mathResult = evaluateMath(rawTrimmed);
         if (mathResult !== null) {
-            filtered.push({
-                name: rawTrimmed + " = " + mathResult,
-                description: typeof I18n !== "undefined" ? I18n.t("applauncher.calc_result") : "Calculation result (Enter to copy)",
-                desktop_id: "",
-                icon: "",
-                fontIcon: "󰃬",
-                score: 9000000,
-                isCommand: false,
-                command: "",
-                isCalc: true,
-                isSearch: false,
-                searchUrl: "",
-                calcResult: mathResult,
-                isWidget: false,
-                widgetTarget: "",
-                isFile: false,
-                filePath: "",
-                isDir: false
-            });
+            launcherWindow.specialQuery = true;
+            filtered.push(launcherWindow.makeItem(
+                "calc",
+                rawTrimmed + " = " + mathResult,
+                typeof I18n !== "undefined" ? I18n.t("applauncher.calc_result") : "Calculation result (Enter to copy)",
+                "",
+                "󰃬",
+                9000000,
+                mathResult
+            ));
         }
 
         for (let i = 0; i < allApps.length; i++) {
@@ -1024,25 +1030,15 @@ PanelWindow {
             }
 
             if (matches) {
-                filtered.push({
-                    name: app.name,
-                    description: app.description,
-                    desktop_id: app.desktop_id,
-                    icon: app.icon,
-                    fontIcon: app.fontIcon || "",
-                    score: app.score + matchQuality,
-                    isCommand: false,
-                    command: "",
-                    isCalc: false,
-                    isSearch: false,
-                    searchUrl: "",
-                    calcResult: "",
-                    isWidget: app.isWidget || false,
-                    widgetTarget: app.widgetTarget || "",
-                    isFile: false,
-                    filePath: "",
-                    isDir: false
-                });
+                filtered.push(launcherWindow.makeItem(
+                    app.kind,
+                    app.name,
+                    app.description,
+                    app.icon,
+                    app.fontIcon || "",
+                    app.score + matchQuality,
+                    app.payload
+                ));
             }
         }
 
@@ -1061,9 +1057,10 @@ PanelWindow {
     function activateIndex(index) {
         if (index < 0 || index >= appModel.count) return;
         let item = appModel.get(index);
-        if (!item) return;
+        if (!item || item.kind === "hint") return;
 
-        if (item.isFile) {
+        switch (item.kind) {
+        case "file": {
             let script = "p=\"$1\"\n"
                 + "if [ -d \"$p\" ]; then\n"
                 + "  xdg-open \"$p\"\n"
@@ -1082,39 +1079,53 @@ PanelWindow {
                 + "else\n"
                 + "  xdg-open \"$(dirname \"$p\")\" >/dev/null 2>&1 &\n"
                 + "fi";
-            Quickshell.execDetached(["bash", "-c", script, "_", item.filePath]);
+            Quickshell.execDetached({
+                command: ["bash", "-c", script, "_", item.payload],
+                environment: AppMatcher.launchEnvironment
+            });
             closeLauncher();
             return;
         }
-
-        if (item.isSearch) {
-            if (item.searchUrl) Quickshell.execDetached(["xdg-open", item.searchUrl]);
-            closeLauncher();
-            return;
-        }
-
-        if (item.isCommand) {
-            if (item.command && item.command.trim().length > 0) {
-                let term = launcherWindow.terminalCommand ? launcherWindow.terminalCommand.trim() : "";
-                let fullCmd = term !== "" ? (term + " " + item.command) : item.command;
-                Quickshell.execDetached(["bash", "-c", fullCmd]);
+        case "window": {
+            let wins = WindowTracker.windows;
+            for (let i = 0; i < wins.length; i++) {
+                if (wins[i].id === item.payload) {
+                    WindowTracker.focusWindow(wins[i]);
+                    break;
+                }
             }
             closeLauncher();
             return;
         }
-
-        if (item.isCalc) {
-            Quickshell.execDetached(["wl-copy", "--", item.calcResult]);
+        case "search":
+            if (item.payload) Quickshell.execDetached({
+                command: ["xdg-open", item.payload],
+                environment: AppMatcher.launchEnvironment
+            });
             closeLauncher();
             return;
-        }
-
-        if (item.isWidget) {
-            launchWidget(item.name, item.widgetTarget);
+        case "command":
+            if (item.payload && item.payload.trim().length > 0) {
+                let term = launcherWindow.terminalCommand ? launcherWindow.terminalCommand.trim() : "";
+                let fullCmd = term !== "" ? (term + " " + item.payload) : item.payload;
+                Quickshell.execDetached({
+                    command: ["bash", "-c", fullCmd],
+                    environment: AppMatcher.launchEnvironment
+                });
+            }
+            closeLauncher();
+            return;
+        case "calc":
+            Quickshell.execDetached(["wl-copy", "--", item.payload]);
+            closeLauncher();
+            return;
+        case "widget":
+            launchWidget(item.name, item.payload);
+            return;
+        default:
+            launchApp(item.name, item.payload);
             return;
         }
-
-        launchApp(item.name, item.desktop_id);
     }
 
     function activateEmoji(index) {
@@ -1126,18 +1137,20 @@ PanelWindow {
     }
 
     function launchWidget(widgetName, widgetTarget) {
-        if (Caching.qsDir) {
-            Quickshell.execDetached(["bash", Caching.qsDir + "/../scripts/qs_manager.sh", "open", widgetTarget]);
-        } else {
-            Quickshell.execDetached(["qs_manager", "open", widgetTarget]);
+        if (widgetTarget) {
+            Quickshell.execDetached(["serpantinum-core", "launcher", "log", widgetTarget]);
+        }
+        if (widgetName && widgetName !== widgetTarget) {
+            Quickshell.execDetached(["serpantinum-core", "launcher", "log", widgetName]);
         }
         closeLauncher();
+        ShellRouter.open(widgetTarget, "", launcherWindow.screen);
     }
 
     function launchApp(appName, desktopId) {
         let entry = DesktopEntries.byId(desktopId);
         if (entry) {
-            entry.execute();
+            AppMatcher.launch(entry);
         }
         if (Caching.qsDir) {
             Quickshell.execDetached(["serpantinum-core", "launcher", "log", appName]);
@@ -1145,47 +1158,8 @@ PanelWindow {
         closeLauncher();
     }
 
-    Item {
-        id: topBarHole
-
-        property int barThickness: launcherWindow.barInset
-        property string bp: launcherWindow.barPosition
-        property bool activeBar: !launcherWindow.isBarEffectivelyHidden
-
-        x: {
-            if (!activeBar) return 0;
-            if (bp === "left") return 0;
-            if (bp === "right") return launcherWindow.width - barThickness;
-            return 0;
-        }
-
-        y: {
-            if (!activeBar) return 0;
-            if (bp === "top") return 0;
-            if (bp === "bottom") return launcherWindow.height - barThickness;
-            return 0;
-        }
-
-        width: {
-            if (!activeBar) return 0;
-            if (bp === "left" || bp === "right") return barThickness;
-            return launcherWindow.width;
-        }
-
-        height: {
-            if (!activeBar) return 0;
-            if (bp === "top" || bp === "bottom") return barThickness;
-            return launcherWindow.height;
-        }
-    }
-
-    MouseArea {
-        anchors.fill: parent
-        enabled: launcherWindow.isVisible
-        onClicked: closeLauncher()
-    }
-
     AttachedSurface {
+        id: launcherSurface
         kind: "launcher"
         visible: container.animProgress > 0.001 && container.width > 0 && container.height > 0
         opacity: container.opacity
@@ -1198,6 +1172,7 @@ PanelWindow {
 
     Item {
         id: container
+        property Item glassBackdropItem: launcherSurface.backdrop
 
         MouseArea {
             anchors.fill: parent
@@ -1205,7 +1180,7 @@ PanelWindow {
 
         SpringProgress {
             id: launcherReveal
-            open: launcherWindow.isVisible
+            open: launcherWindow.mountedReady && launcherWindow.isVisible
             openDuration: 520
             closeDuration: launcherWindow.isCentered ? 200 : 150
         }
@@ -1270,8 +1245,98 @@ PanelWindow {
             color: "transparent"
             clip: true
 
+            readonly property var activeTabSegment: {
+                let opts = tabSwitch.options;
+                let count = opts ? opts.length : 0;
+                let idx = tabSwitch.currentIndex;
+                let totalW = tabSwitch.width;
+                if (count <= 0 || idx < 0 || idx >= count || totalW <= 0) {
+                    return { x: 0, w: 0 };
+                }
+                let alloc = tabSwitch.allocatedWidths;
+                let hasAlloc = alloc && alloc.length === count;
+                let segW = hasAlloc ? alloc[idx] : (totalW / count);
+                let before = 0;
+                for (let i = 0; i < idx; i++) {
+                    before += hasAlloc ? alloc[i] : (totalW / count);
+                }
+                let segX = I18n.rtl ? Math.max(0, totalW - before - segW) : before;
+                return { x: segX, w: segW };
+            }
+
+            Loader {
+                id: christmasUnderLoader
+                anchors.fill: parent
+                z: 0
+                active: Festive.decorations
+                sourceComponent: Component {
+                    LauncherChristmasUnder {
+                        host: launcherWindow
+                    }
+                }
+            }
+
+            Loader {
+                id: searchGlowLoader
+                z: 1
+                active: Festive.decorations
+                visible: contentContainer.visible && searchInput.visible && contentContainer.height >= searchInput.height
+                readonly property real cu: Math.max(0.5, searchInput.height / 36)
+                width: searchInput.width + 48 * cu
+                height: searchInput.height + 32 * cu
+                x: contentContainer.x + searchInput.x + (searchInput.width - width) / 2
+                y: contentContainer.y + searchInput.y + (searchInput.height - height) / 2
+                sourceComponent: Component {
+                    LauncherControlGlow {
+                        anchors.fill: parent
+                        targetWidth: searchInput.width
+                        targetHeight: searchInput.height
+                        padX: 48 * searchGlowLoader.cu
+                        padY: 32 * searchGlowLoader.cu
+                        tintColor: searchInput.hasFocus
+                            ? Qt.tint(Festive.gold, Qt.rgba(Festive.red.r, Festive.red.g, Festive.red.b, 0.22))
+                            : Festive.green
+                        active: searchInput.hasFocus
+                        running: launcherWindow.christmasRunning
+                        peakAlpha: 0.38
+                        midAlpha: 0.17
+                    }
+                }
+            }
+
+            Loader {
+                id: switchGlowLoader
+                z: 1
+                active: Festive.decorations
+                visible: contentContainer.visible && tabSwitch.visible && contentContainer.height >= (searchInput.height + tabSwitch.height + launcherWindow.s(8))
+                readonly property real cu: Math.max(0.5, tabSwitch.height / 28)
+                property real glideX: bgCard.activeTabSegment.x
+                property real glideW: bgCard.activeTabSegment.w
+                Behavior on glideX { NumberAnimation { duration: 250; easing.type: Easing.OutExpo } }
+                Behavior on glideW { NumberAnimation { duration: 250; easing.type: Easing.OutExpo } }
+                width: glideW + 44 * cu
+                height: tabSwitch.height + 28 * cu
+                x: contentContainer.x + tabSwitch.x + glideX - 22 * cu
+                y: contentContainer.y + tabSwitch.y - 14 * cu
+                sourceComponent: Component {
+                    LauncherControlGlow {
+                        anchors.fill: parent
+                        targetWidth: switchGlowLoader.glideW
+                        targetHeight: tabSwitch.height
+                        padX: 44 * switchGlowLoader.cu
+                        padY: 28 * switchGlowLoader.cu
+                        tintColor: Qt.tint(Festive.green, Qt.rgba(Festive.gold.r, Festive.gold.g, Festive.gold.b, 0.28))
+                        active: true
+                        running: launcherWindow.christmasRunning
+                        peakAlpha: 0.4
+                        midAlpha: 0.18
+                    }
+                }
+            }
+
             Item {
                 id: contentContainer
+                z: 2
                 anchors.fill: parent
                 anchors.margins: launcherWindow.s(14)
                 visible: width > 0 && height > 0
@@ -1289,23 +1354,20 @@ PanelWindow {
                     y: contentContainer.isSearchAtBottom ? Math.max(0, parent.height - height) : 0
                     height: launcherWindow.s(36)
 
-                    baseColor: ThemeBackend.surface0
+                    baseColor: Festive.decorations ? Qt.tint(ThemeBackend.surface0, Qt.rgba(Festive.green.r, Festive.green.g, Festive.green.b, 0.16)) : ThemeBackend.surface0
                     bgOpacity: ThemeBackend.glassActive ? 0.0 : 1.0
-                    accentColor: ThemeBackend.mauve
+                    accentColor: Festive.decorations ? Festive.gold : ThemeBackend.mauve
                     textColor: ThemeBackend.text
                     subTextColor: ThemeBackend.subtext0
-                    borderColor: Qt.alpha(ThemeBackend.surface2, 0.6)
+                    borderColor: Festive.decorations ? Qt.alpha(Festive.gold, 0.45) : Qt.alpha(ThemeBackend.surface2, 0.6)
                     cornerRadius: ThemeBackend.borderRadius
                     fontPixelSize: launcherWindow.s(12)
                     charSpacing: 1
 
                     placeholderText: {
-                        if (launcherWindow.currentTabIndex === 1) {
-                            return typeof I18n !== "undefined" ? I18n.t("applauncher.placeholder_files", "Search files or enter path...") : "Search files or enter path...";
-                        } else if (launcherWindow.currentTabIndex === 2) {
-                            return typeof I18n !== "undefined" ? I18n.t("applauncher.placeholder_emojis", "Search emojis by name or keyword...") : "Search emojis by name or keyword...";
-                        }
-                        return typeof I18n !== "undefined" ? I18n.t("applauncher.placeholder", "Start with > for a command...") : "Start with > for a command...";
+                        let _lang = (typeof I18n !== "undefined") ? I18n.currentLang : "";
+                        let t = launcherWindow.activeTab;
+                        return typeof I18n !== "undefined" ? I18n.t(t.placeholderKey, t.placeholderFallback) : t.placeholderFallback;
                     }
                     showClearButton: true
 
@@ -1313,6 +1375,8 @@ PanelWindow {
                         if (!searchInput.hasFocus && launcherWindow.isVisible) {
                             if (launcherWindow.currentTabIndex === 2) {
                                 emojiGrid.forceActiveFocus();
+                            } else if (launcherWindow.appGridActive) {
+                                appGrid.forceActiveFocus();
                             } else {
                                 appList.forceActiveFocus();
                             }
@@ -1320,31 +1384,19 @@ PanelWindow {
                     }
 
                     onTextEdited: function(newText) {
-                        if (launcherWindow.currentTabIndex === 0) {
-                            filterApps(newText);
-                        } else if (launcherWindow.currentTabIndex === 1) {
-                            filterFiles(newText);
-                        } else {
-                            filterEmojis(newText);
-                        }
+                        launcherWindow.scheduleCurrentTabFilter(newText);
                     }
                     onCleared: {
-                        if (launcherWindow.currentTabIndex === 0) {
-                            filterApps("");
-                        } else if (launcherWindow.currentTabIndex === 1) {
-                            filterFiles("");
-                        } else {
-                            filterEmojis("");
-                        }
+                        launcherWindow.scheduleCurrentTabFilter("");
                     }
 
                     Keys.onTabPressed: function(event) {
-                        launcherWindow.currentTabIndex = (launcherWindow.currentTabIndex + 1) % 3;
+                        launcherWindow.currentTabIndex = (launcherWindow.currentTabIndex + 1) % 4;
                         tabSwitch.currentIndex = launcherWindow.currentTabIndex;
                         event.accepted = true;
                     }
                     Keys.onBacktabPressed: function(event) {
-                        launcherWindow.currentTabIndex = (launcherWindow.currentTabIndex + 2) % 3;
+                        launcherWindow.currentTabIndex = (launcherWindow.currentTabIndex + 3) % 4;
                         tabSwitch.currentIndex = launcherWindow.currentTabIndex;
                         event.accepted = true;
                     }
@@ -1356,6 +1408,12 @@ PanelWindow {
                                 emojiGrid.currentIndex += 5;
                             } else if (emojiGrid.currentIndex < emojiModel.count - 1) {
                                 emojiGrid.currentIndex = emojiModel.count - 1;
+                            }
+                        } else if (launcherWindow.appGridActive) {
+                            if (appList.currentIndex + launcherWindow.gridColumns < appModel.count) {
+                                appList.currentIndex += launcherWindow.gridColumns;
+                            } else if (appList.currentIndex < appModel.count - 1) {
+                                appList.currentIndex = appModel.count - 1;
                             }
                         } else {
                             if (appList.currentIndex < appModel.count - 1) {
@@ -1370,6 +1428,10 @@ PanelWindow {
                         if (launcherWindow.currentTabIndex === 2) {
                             if (emojiGrid.currentIndex >= 5) {
                                 emojiGrid.currentIndex -= 5;
+                            }
+                        } else if (launcherWindow.appGridActive) {
+                            if (appList.currentIndex >= launcherWindow.gridColumns) {
+                                appList.currentIndex -= launcherWindow.gridColumns;
                             }
                         } else {
                             if (appList.currentIndex > 0) {
@@ -1386,6 +1448,13 @@ PanelWindow {
                                 emojiGrid.currentIndex--;
                             }
                             event.accepted = true;
+                        } else if (launcherWindow.appGridActive) {
+                            launcherWindow.isKeyboardNav = true;
+                            keyboardNavTimer.restart();
+                            if (appList.currentIndex > 0) {
+                                appList.currentIndex--;
+                            }
+                            event.accepted = true;
                         }
                     }
                     Keys.onRightPressed: function(event) {
@@ -1394,6 +1463,13 @@ PanelWindow {
                             keyboardNavTimer.restart();
                             if (emojiGrid.currentIndex < emojiModel.count - 1) {
                                 emojiGrid.currentIndex++;
+                            }
+                            event.accepted = true;
+                        } else if (launcherWindow.appGridActive) {
+                            launcherWindow.isKeyboardNav = true;
+                            keyboardNavTimer.restart();
+                            if (appList.currentIndex < appModel.count - 1) {
+                                appList.currentIndex++;
                             }
                             event.accepted = true;
                         }
@@ -1423,12 +1499,12 @@ PanelWindow {
                     height: launcherWindow.s(28)
                     cornerRadius: ThemeBackend.borderRadius
                     fontPixelSize: launcherWindow.s(11)
-                    baseColor: ThemeBackend.surface0
+                    baseColor: Festive.decorations ? Qt.tint(ThemeBackend.surface0, Qt.rgba(Festive.red.r, Festive.red.g, Festive.red.b, 0.16)) : ThemeBackend.surface0
                     bgOpacity: ThemeBackend.glassActive ? 0.0 : 1.0
-                    accentColor: ThemeBackend.mauve
+                    accentColor: Festive.decorations ? Festive.green : ThemeBackend.mauve
                     textColor: ThemeBackend.text
-                    activeTextColor: ThemeBackend.crust
-                    options: [launcherWindow.tabAppsTitle, launcherWindow.tabFilesTitle, launcherWindow.tabEmojisTitle]
+                    activeTextColor: Festive.decorations ? Festive.cream : ThemeBackend.crust
+                    options: launcherWindow.tabTitles
                     currentIndex: launcherWindow.currentTabIndex
                     onValueChanged: function(index, value) {
                         launcherWindow.currentTabIndex = index;
@@ -1485,8 +1561,8 @@ PanelWindow {
                             anchors.fill: parent
                             radius: morphHighlight.radius
                             forceOpaque: true
-                            tintColor: ThemeBackend.text
-                            tintAmount: 0
+                            tintColor: Festive.decorations ? Festive.green : ThemeBackend.text
+                            tintAmount: Festive.decorations ? 0.22 : 0
                             tintStrength: 1.0
                             press: 0.6 + 0.4 * highlightGlassLayer.lift
                         }
@@ -1500,7 +1576,7 @@ PanelWindow {
                     ListView {
                         id: appList
                         anchors.fill: parent
-                        visible: launcherWindow.currentTabIndex !== 2
+                        visible: launcherWindow.currentTabIndex !== 2 && !launcherWindow.appGridActive
                         clip: true
                         model: appModel
                         spacing: launcherWindow.s(4)
@@ -1635,7 +1711,7 @@ PanelWindow {
                                      ? launcherWindow.getItemOpacity(appList.currentIndex)
                                      : 0.0
                             Behavior on opacity {
-                                enabled: !itemsIntroSequence.running
+                                enabled: !itemsIntroSequence.running && launcherWindow.isVisible && launcherWindow.introItems >= 1.0
                                 NumberAnimation {
                                     duration: 170
                                     easing.type: Easing.OutCubic
@@ -1645,7 +1721,19 @@ PanelWindow {
                             width: appList.width
                             height: launcherWindow.s(44)
                             radius: ThemeBackend.borderRadius
-                            color: ThemeBackend.liquidGlass ? "transparent" : ThemeBackend.mauve
+                            color: ThemeBackend.liquidGlass ? "transparent" : (Festive.decorations ? Festive.green : ThemeBackend.mauve)
+
+                            Loader {
+                                anchors.fill: parent
+                                active: Festive.decorations
+                                sourceComponent: Component {
+                                    LauncherHighlightDecor {
+                                        u: launcherWindow.s(1)
+                                        radius: morphHighlight.radius
+                                        running: launcherWindow.christmasRunning
+                                    }
+                                }
+                            }
 
                             property real targetY: (appList.currentIndex >= 0 && appModel.count > 0)
                                                    ? appList.getItemY(appList.currentIndex)
@@ -1744,7 +1832,7 @@ PanelWindow {
                                         Rectangle {
                                             anchors.fill: parent
                                             radius: parent.boxRadius
-                                            color: iconBoxGlass.active ? "transparent" : (delegateRoot.isSelected ? Qt.tint(ThemeBackend.surface2, Qt.rgba(ThemeBackend.mauve.r, ThemeBackend.mauve.g, ThemeBackend.mauve.b, 0.2)) : ThemeBackend.surface2)
+                                            color: iconBoxGlass.active ? "transparent" : (delegateRoot.isSelected ? Qt.tint(ThemeBackend.surface2, Qt.rgba((Festive.decorations ? Festive.gold : ThemeBackend.mauve).r, (Festive.decorations ? Festive.gold : ThemeBackend.mauve).g, (Festive.decorations ? Festive.gold : ThemeBackend.mauve).b, 0.2)) : ThemeBackend.surface2)
 
                                             GlassFill {
                                                 id: iconBoxGlass
@@ -1772,24 +1860,11 @@ PanelWindow {
                                                 property bool failedLoad: false
                                                 cache: false
 
-                                                visible: (!model.fontIcon || model.fontIcon === "") && source !== "" && status === Image.Ready && !failedLoad
+                                                visible: (!model.fontIcon || model.fontIcon === "") && source !== "" && status === Image.Ready && !failedLoad && !AppMatcher.iconMissing(source)
 
                                                 source: {
                                                     if (model.fontIcon && model.fontIcon !== "") return "";
-                                                    let ic = model.icon || "";
-                                                    if (!ic) return "";
-                                                    if (ic.startsWith("file://") || ic.startsWith("image://") || ic.startsWith("http://") || ic.startsWith("https://")) return ic;
-                                                    if (ic.startsWith("/")) return "file://" + ic;
-
-                                                    let baseName = ic.replace(/\.(png|svg|xpm|ico)$/i, "");
-                                                    if (typeof Quickshell !== "undefined" && typeof Quickshell.iconPath === "function") {
-                                                        let resolved = Quickshell.iconPath(ic) || Quickshell.iconPath(baseName);
-                                                        if (resolved && resolved.length > 0) {
-                                                            return resolved.startsWith("/") ? ("file://" + resolved) : resolved;
-                                                        }
-                                                    }
-
-                                                    return "image://icon/" + baseName;
+                                                    return AppMatcher.iconSource(model.icon);
                                                 }
 
                                                 sourceSize: Qt.size(64, 64)
@@ -1811,17 +1886,32 @@ PanelWindow {
                                                 visible: !delegateIcon.visible
                                                 text: {
                                                     if (model.fontIcon && model.fontIcon !== "") return model.fontIcon;
-                                                    if (model.isCalc) return "󰃬";
-                                                    if (model.isCommand) return "󰆍";
+                                                    if (model.kind === "calc") return "󰃬";
+                                                    if (model.kind === "command") return "󰆍";
                                                     return "󰵆";
                                                 }
-                                                font.family: ThemeBackend.fontFamily
+                                                font.family: ThemeBackend.iconFont
                                                 font.pixelSize: launcherWindow.s(16)
-                                                color: delegateRoot.isSelected ? ThemeBackend.mauve : ThemeBackend.subtext0
+                                                color: delegateRoot.isSelected ? (Festive.decorations ? Festive.gold : ThemeBackend.mauve) : ThemeBackend.subtext0
                                                 verticalAlignment: Text.AlignVCenter
                                                 horizontalAlignment: Text.AlignHCenter
 
                                                 Behavior on color { ColorAnimation { duration: 150; easing.type: Easing.OutCubic } }
+                                            }
+                                        }
+
+                                        Loader {
+                                            z: 5
+                                            active: Festive.decorations && delegateRoot.isSelected
+                                            sourceComponent: Component {
+                                                SantaHat {
+                                                    u: launcherWindow.s(0.42)
+                                                    swaying: launcherWindow.christmasRunning
+                                                    baseRotation: I18n.rtl ? -16 : 16
+                                                    x: I18n.rtl ? -width * 0.22 : delegateIconArea.width - width * 0.72
+                                                    y: -launcherWindow.s(4.8)
+                                                    enabled: false
+                                                }
                                             }
                                         }
                                     }
@@ -1838,7 +1928,7 @@ PanelWindow {
                                             font.family: ThemeBackend.fontFamily
                                             font.pixelSize: launcherWindow.s(12)
                                             font.weight: delegateRoot.isSelected ? Font.Bold : Font.Medium
-                                            color: delegateRoot.isSelected ? (ThemeBackend.liquidGlass ? ThemeBackend.text : ThemeBackend.crust) : ThemeBackend.text
+                                            color: delegateRoot.isSelected ? (ThemeBackend.liquidGlass ? ThemeBackend.text : (Festive.decorations ? Festive.cream : ThemeBackend.crust)) : ThemeBackend.text
                                             horizontalAlignment: I18n.textAlignment
                                             elide: Text.ElideRight
                                             verticalAlignment: Text.AlignVCenter
@@ -1854,7 +1944,7 @@ PanelWindow {
                                             font.family: ThemeBackend.fontFamily
                                             font.pixelSize: launcherWindow.s(10)
                                             font.weight: Font.Normal
-                                            color: delegateRoot.isSelected ? (ThemeBackend.liquidGlass ? ThemeBackend.text : ThemeBackend.crust) : ThemeBackend.subtext0
+                                            color: delegateRoot.isSelected ? (ThemeBackend.liquidGlass ? ThemeBackend.text : (Festive.decorations ? Festive.cream : ThemeBackend.crust)) : ThemeBackend.subtext0
                                             horizontalAlignment: I18n.textAlignment
                                             opacity: delegateRoot.isSelected ? 0.9 : 0.85
                                             elide: Text.ElideRight
@@ -1881,6 +1971,258 @@ PanelWindow {
                     }
 
                     GridView {
+                        id: appGrid
+                        anchors.fill: parent
+                        visible: launcherWindow.appGridActive
+                        clip: true
+                        model: appModel
+                        cellWidth: width / launcherWindow.gridColumns
+                        cellHeight: launcherWindow.appGridCellHeight
+                        currentIndex: -1
+                        boundsBehavior: Flickable.StopAtBounds
+                        cacheBuffer: launcherWindow.s(200)
+                        highlightFollowsCurrentItem: false
+
+                        readonly property int selectedIndex: appList.currentIndex
+
+                        Keys.forwardTo: [searchInput]
+
+                        Keys.onPressed: function(event) {
+                            if (event.text && event.text.length > 0 && event.key !== Qt.Key_Return && event.key !== Qt.Key_Enter && event.key !== Qt.Key_Escape && event.key !== Qt.Key_Tab && event.key !== Qt.Key_Backtab) {
+                                launcherWindow.grabInputFocus();
+                                searchInput.text += event.text;
+                                event.accepted = true;
+                            }
+                        }
+
+                        function resetScroll() {
+                            appGridScrollAnim.stop();
+                            contentY = 0;
+                        }
+
+                        onContentYChanged: {
+                            if (contentY < 0 && !moving && !flicking) {
+                                contentY = 0;
+                            }
+                        }
+
+                        function ensureVisible(idx, animated) {
+                            if (idx < 0 || appModel.count === 0) return;
+                            let cols = launcherWindow.gridColumns;
+                            let rowH = cellHeight;
+                            let itemTop = Math.floor(idx / cols) * rowH;
+                            let itemBottom = itemTop + rowH;
+
+                            let curContentY = appGridScrollAnim.running ? appGridScrollAnim.to : contentY;
+                            let totalH = Math.ceil(appModel.count / cols) * rowH;
+                            let maxScroll = Math.max(0, totalH - height);
+                            let newContentY = curContentY;
+
+                            if (itemTop < curContentY) {
+                                newContentY = itemTop;
+                            } else if (itemBottom > curContentY + height) {
+                                newContentY = itemBottom - height;
+                            }
+
+                            newContentY = Math.max(0, Math.min(maxScroll, newContentY));
+
+                            if (Math.abs(newContentY - contentY) > 0.5) {
+                                if (animated) {
+                                    appGridScrollAnim.stop();
+                                    appGridScrollAnim.from = contentY;
+                                    appGridScrollAnim.to = newContentY;
+                                    appGridScrollAnim.start();
+                                } else {
+                                    appGridScrollAnim.stop();
+                                    contentY = newContentY;
+                                }
+                            }
+                        }
+
+                        onSelectedIndexChanged: {
+                            if (visible && selectedIndex >= 0) {
+                                ensureVisible(selectedIndex, launcherWindow.isKeyboardNav);
+                            }
+                        }
+
+                        GlassLens {
+                            id: appGridLens
+                            z: -1
+                            readonly property bool valid: appGrid.visible && appGrid.selectedIndex >= 0 && appGrid.selectedIndex < appGrid.count
+                            targetX: valid ? (appGrid.selectedIndex % launcherWindow.gridColumns) * appGrid.cellWidth + launcherWindow.s(3) : 0
+                            targetY: valid ? Math.floor(appGrid.selectedIndex / launcherWindow.gridColumns) * appGrid.cellHeight + launcherWindow.s(3) : 0
+                            targetWidth: valid ? Math.max(0, appGrid.cellWidth - launcherWindow.s(6)) : 0
+                            targetHeight: valid ? Math.max(0, appGrid.cellHeight - launcherWindow.s(6)) : 0
+                            radius: ThemeBackend.borderRadius
+                            forceOpaque: true
+                            tintColor: Festive.decorations ? Festive.green : ThemeBackend.text
+                            tintAmount: Festive.decorations ? 0.22 : 0
+                            tintStrength: 1.0
+                            shadow: 0
+                            restPress: 0.6
+                            followBackdropHover: false
+                            fastDuration: 260
+                            slowDuration: 260
+                        }
+
+                        NumberAnimation {
+                            id: appGridScrollAnim
+                            target: appGrid
+                            property: "contentY"
+                            duration: 250
+                            easing.type: Easing.OutCubic
+                        }
+
+                        delegate: Item {
+                            id: appGridDelegateRoot
+                            width: appGrid.cellWidth
+                            height: appGrid.cellHeight
+                            clip: false
+
+                            readonly property bool isSelected: index === appGrid.selectedIndex
+                            readonly property bool lensHandled: isSelected && appGridLens.glassActive
+
+                            opacity: launcherWindow.getItemOpacity(Math.floor(index / launcherWindow.gridColumns))
+                            transform: Translate {
+                                y: launcherWindow.s(15) * (1.0 - launcherWindow.getItemProgress(Math.floor(index / launcherWindow.gridColumns)))
+                            }
+
+                            Item {
+                                id: appGridDelegateContent
+                                anchors.fill: parent
+                                anchors.margins: launcherWindow.s(3)
+
+                                scale: appGridMa.pressed ? 0.92 : (appGridDelegateRoot.isSelected ? 1.04 : (appGridMa.containsMouse ? 1.02 : 1.0))
+                                Behavior on scale {
+                                    NumberAnimation { duration: 160; easing.type: Easing.OutBack; easing.overshoot: 1.25 }
+                                }
+
+                                Rectangle {
+                                    anchors.fill: parent
+                                    radius: ThemeBackend.borderRadius
+                                    color: (appGridGlass.active || appGridDelegateRoot.lensHandled) ? "transparent" : (appGridDelegateRoot.isSelected
+                                           ? (Festive.decorations ? Festive.green : ThemeBackend.mauve)
+                                           : (appGridMa.containsMouse ? Qt.alpha(ThemeBackend.surface1, 0.7) : Qt.alpha(ThemeBackend.surface0, 0.45)))
+
+                                    GlassFill {
+                                        id: appGridGlass
+                                        anchors.fill: parent
+                                        radius: parent.radius
+                                        backdropOverride: launcherSurface.backdrop
+                                        allowed: !appGridDelegateRoot.lensHandled
+                                        forceOpaque: appGridDelegateRoot.isSelected
+                                        tintColor: appGridDelegateRoot.isSelected ? ThemeBackend.text : ThemeBackend.surface0
+                                        tintStrength: appGridDelegateRoot.isSelected ? 1.0 : 0.5
+                                        tintAmount: appGridDelegateRoot.isSelected ? 0 : 0.25
+                                        press: appGridMa.pressed ? 0.8 : (appGridDelegateRoot.isSelected ? 0.6 : (appGridMa.containsMouse ? 0.25 : 0))
+                                    }
+
+                                    Behavior on color {
+                                        ColorAnimation { duration: 150; easing.type: Easing.OutCubic }
+                                    }
+                                }
+
+                                Loader {
+                                    z: 5
+                                    active: Festive.decorations && appGridDelegateRoot.isSelected
+                                    sourceComponent: Component {
+                                        SantaHat {
+                                            u: launcherWindow.s(0.42)
+                                            swaying: launcherWindow.christmasRunning
+                                            baseRotation: I18n.rtl ? -16 : 16
+                                            x: I18n.rtl ? -width * 0.12 : appGridDelegateContent.width - width * 0.88
+                                            y: -launcherWindow.s(2.4)
+                                            enabled: false
+                                        }
+                                    }
+                                }
+
+                                Item {
+                                    id: appGridIconArea
+                                    anchors.horizontalCenter: parent.horizontalCenter
+                                    anchors.verticalCenter: launcherWindow.gridShowNames ? undefined : parent.verticalCenter
+                                    anchors.top: launcherWindow.gridShowNames ? parent.top : undefined
+                                    anchors.topMargin: launcherWindow.s(8)
+                                    width: launcherWindow.s(36)
+                                    height: launcherWindow.s(36)
+
+                                    Image {
+                                        id: appGridIcon
+                                        anchors.fill: parent
+                                        property bool failedLoad: false
+                                        cache: false
+                                        visible: (!model.fontIcon || model.fontIcon === "") && source !== "" && status === Image.Ready && !failedLoad && !AppMatcher.iconMissing(source)
+                                        source: {
+                                            if (model.fontIcon && model.fontIcon !== "") return "";
+                                            return AppMatcher.iconSource(model.icon);
+                                        }
+                                        sourceSize: Qt.size(64, 64)
+                                        fillMode: Image.PreserveAspectFit
+                                        asynchronous: true
+                                        smooth: true
+                                        mipmap: true
+                                        onStatusChanged: {
+                                            if (status === Image.Error) {
+                                                failedLoad = true;
+                                            }
+                                        }
+                                    }
+
+                                    Text {
+                                        anchors.centerIn: parent
+                                        visible: !appGridIcon.visible
+                                        text: (model.fontIcon && model.fontIcon !== "") ? model.fontIcon : "󰵆"
+                                        font.family: ThemeBackend.iconFont
+                                        font.pixelSize: launcherWindow.s(22)
+                                        color: appGridDelegateRoot.isSelected ? ((appGridGlass.active || appGridDelegateRoot.lensHandled) ? ThemeBackend.text : (Festive.decorations ? Festive.cream : ThemeBackend.crust)) : ThemeBackend.subtext0
+                                        horizontalAlignment: Text.AlignHCenter
+                                        verticalAlignment: Text.AlignVCenter
+                                    }
+                                }
+
+                                Text {
+                                    visible: launcherWindow.gridShowNames
+                                    anchors.left: parent.left
+                                    anchors.right: parent.right
+                                    anchors.bottom: parent.bottom
+                                    anchors.leftMargin: launcherWindow.s(4)
+                                    anchors.rightMargin: launcherWindow.s(4)
+                                    anchors.bottomMargin: launcherWindow.s(6)
+                                    text: model.name
+                                    font.family: ThemeBackend.fontFamily
+                                    font.pixelSize: launcherWindow.s(10)
+                                    font.weight: appGridDelegateRoot.isSelected ? Font.Bold : Font.Medium
+                                    color: appGridDelegateRoot.isSelected ? ((appGridGlass.active || appGridDelegateRoot.lensHandled) ? ThemeBackend.text : (Festive.decorations ? Festive.cream : ThemeBackend.crust)) : ThemeBackend.text
+                                    elide: Text.ElideRight
+                                    horizontalAlignment: Text.AlignHCenter
+                                    maximumLineCount: 1
+
+                                    Behavior on color {
+                                        ColorAnimation { duration: 150; easing.type: Easing.OutCubic }
+                                    }
+                                }
+
+                                MouseArea {
+                                    id: appGridMa
+                                    anchors.fill: parent
+                                    hoverEnabled: true
+                                    cursorShape: Qt.PointingHandCursor
+                                    onClicked: {
+                                        launcherWindow.isKeyboardNav = false;
+                                        appList.currentIndex = index;
+                                        activateIndex(index);
+                                    }
+                                    onEntered: {
+                                        if (!launcherWindow.isKeyboardNav) {
+                                            appList.currentIndex = index;
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    GridView {
                         id: emojiGrid
                         anchors.fill: parent
                         visible: launcherWindow.currentTabIndex === 2
@@ -1890,7 +2232,8 @@ PanelWindow {
                         cellHeight: launcherWindow.s(60)
                         currentIndex: 0
                         boundsBehavior: Flickable.StopAtBounds
-                        cacheBuffer: launcherWindow.s(400)
+                        cacheBuffer: launcherWindow.s(120)
+                        reuseItems: true
                         highlightFollowsCurrentItem: false
 
                         Keys.forwardTo: [searchInput]
@@ -1964,8 +2307,8 @@ PanelWindow {
                             targetHeight: valid ? Math.max(0, emojiGrid.cellHeight - launcherWindow.s(6)) : 0
                             radius: ThemeBackend.borderRadius
                             forceOpaque: true
-                            tintColor: ThemeBackend.text
-                            tintAmount: 0
+                            tintColor: Festive.decorations ? Festive.green : ThemeBackend.text
+                            tintAmount: Festive.decorations ? 0.22 : 0
                             tintStrength: 1.0
                             shadow: 0
                             restPress: 0.6
@@ -2011,13 +2354,14 @@ PanelWindow {
                                     anchors.fill: parent
                                     radius: ThemeBackend.borderRadius
                                     color: (emojiGlass.active || emojiDelegateRoot.lensHandled) ? "transparent" : (emojiDelegateRoot.isSelected
-                                           ? ThemeBackend.mauve
+                                           ? (Festive.decorations ? Festive.green : ThemeBackend.mauve)
                                            : (emojiMa.containsMouse ? Qt.alpha(ThemeBackend.surface1, 0.7) : Qt.alpha(ThemeBackend.surface0, 0.45)))
 
                                     GlassFill {
                                         id: emojiGlass
                                         anchors.fill: parent
                                         radius: parent.radius
+                                        backdropOverride: launcherSurface.backdrop
                                         allowed: !emojiDelegateRoot.lensHandled
                                         forceOpaque: emojiDelegateRoot.isSelected
                                         tintColor: emojiDelegateRoot.isSelected ? ThemeBackend.text : ThemeBackend.surface0
@@ -2031,34 +2375,52 @@ PanelWindow {
                                     }
                                 }
 
-                                ColumnLayout {
-                                    anchors.fill: parent
-                                    anchors.margins: launcherWindow.s(4)
-                                    spacing: launcherWindow.s(1)
-
-                                    Text {
-                                        Layout.alignment: Qt.AlignHCenter | Qt.AlignVCenter
-                                        text: model.emoji
-                                        font.pixelSize: launcherWindow.s(22)
-                                        horizontalAlignment: Text.AlignHCenter
-                                        verticalAlignment: Text.AlignVCenter
-                                    }
-
-                                    Text {
-                                        Layout.fillWidth: true
-                                        Layout.alignment: Qt.AlignHCenter | Qt.AlignBottom
-                                        text: model.name
-                                        font.family: ThemeBackend.fontFamily
-                                        font.pixelSize: launcherWindow.s(9)
-                                        font.weight: emojiDelegateRoot.isSelected ? Font.Bold : Font.Normal
-                                        color: emojiDelegateRoot.isSelected ? ((emojiGlass.active || emojiDelegateRoot.lensHandled) ? ThemeBackend.text : ThemeBackend.crust) : ThemeBackend.subtext0
-                                        elide: Text.ElideRight
-                                        horizontalAlignment: Text.AlignHCenter
-                                        maximumLineCount: 1
-
-                                        Behavior on color {
-                                            ColorAnimation { duration: 150; easing.type: Easing.OutCubic }
+                                Loader {
+                                    z: 5
+                                    active: Festive.decorations && emojiDelegateRoot.isSelected
+                                    sourceComponent: Component {
+                                        SantaHat {
+                                            u: launcherWindow.s(0.42)
+                                            swaying: launcherWindow.christmasRunning
+                                            baseRotation: I18n.rtl ? -16 : 16
+                                            x: I18n.rtl ? -width * 0.12 : emojiDelegateContent.width - width * 0.88
+                                            y: -launcherWindow.s(2.4)
+                                            enabled: false
                                         }
+                                    }
+                                }
+
+                                Text {
+                                    anchors.horizontalCenter: parent.horizontalCenter
+                                    anchors.top: parent.top
+                                    anchors.bottom: emojiNameText.top
+                                    anchors.topMargin: launcherWindow.s(4)
+                                    anchors.bottomMargin: launcherWindow.s(1)
+                                    text: model.emoji
+                                    font.pixelSize: launcherWindow.s(22)
+                                    horizontalAlignment: Text.AlignHCenter
+                                    verticalAlignment: Text.AlignVCenter
+                                }
+
+                                Text {
+                                    id: emojiNameText
+                                    anchors.left: parent.left
+                                    anchors.right: parent.right
+                                    anchors.bottom: parent.bottom
+                                    anchors.leftMargin: launcherWindow.s(4)
+                                    anchors.rightMargin: launcherWindow.s(4)
+                                    anchors.bottomMargin: launcherWindow.s(4)
+                                    text: model.name
+                                    font.family: ThemeBackend.fontFamily
+                                    font.pixelSize: launcherWindow.s(9)
+                                    font.weight: emojiDelegateRoot.isSelected ? Font.Bold : Font.Normal
+                                    color: emojiDelegateRoot.isSelected ? ((emojiGlass.active || emojiDelegateRoot.lensHandled) ? ThemeBackend.text : (Festive.decorations ? Festive.cream : ThemeBackend.crust)) : ThemeBackend.subtext0
+                                    elide: Text.ElideRight
+                                    horizontalAlignment: Text.AlignHCenter
+                                    maximumLineCount: 1
+
+                                    Behavior on color {
+                                        ColorAnimation { duration: 150; easing.type: Easing.OutCubic }
                                     }
                                 }
 
@@ -2084,7 +2446,7 @@ PanelWindow {
 
                     Item {
                         anchors.centerIn: parent
-                        visible: launcherWindow.currentTabIndex === 2 && emojiModel.count === 0
+                        visible: launcherWindow.currentTabIndex === 2 && launcherWindow.emojiTargetCount === 0 && !launcherWindow.emojiFilterPending && launcherWindow.emojiSearch !== null
                         width: parent.width
                         height: launcherWindow.s(60)
 
@@ -2104,6 +2466,58 @@ PanelWindow {
                                 color: ThemeBackend.subtext0
                             }
                         }
+                    }
+                }
+            }
+
+            Loader {
+                id: searchOverLoader
+                z: 15
+                active: Festive.decorations
+                visible: contentContainer.visible && searchInput.visible && contentContainer.height >= searchInput.height
+                x: contentContainer.x + searchInput.x
+                y: contentContainer.y + searchInput.y
+                width: searchInput.width
+                height: searchInput.height
+                sourceComponent: Component {
+                    LauncherInputChristmasDecor {
+                        anchors.fill: parent
+                        focused: searchInput.hasFocus
+                        hasText: searchInput.text.length > 0
+                        running: launcherWindow.christmasRunning
+                        cornerRadius: searchInput.cornerRadius
+                    }
+                }
+            }
+
+            Loader {
+                id: switchOverLoader
+                z: 15
+                active: Festive.decorations
+                visible: contentContainer.visible && tabSwitch.visible && contentContainer.height >= (searchInput.height + tabSwitch.height + launcherWindow.s(8))
+                x: contentContainer.x + tabSwitch.x
+                y: contentContainer.y + tabSwitch.y
+                width: tabSwitch.width
+                height: tabSwitch.height
+                sourceComponent: Component {
+                    LauncherSwitchChristmasDecor {
+                        anchors.fill: parent
+                        segX: bgCard.activeTabSegment.x
+                        segW: bgCard.activeTabSegment.w
+                        running: launcherWindow.christmasRunning
+                        cornerRadius: tabSwitch.cornerRadius
+                    }
+                }
+            }
+
+            Loader {
+                id: christmasOverLoader
+                anchors.fill: parent
+                z: 20
+                active: Festive.decorations
+                sourceComponent: Component {
+                    LauncherChristmasOver {
+                        host: launcherWindow
                     }
                 }
             }

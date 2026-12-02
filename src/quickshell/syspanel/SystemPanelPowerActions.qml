@@ -1,14 +1,11 @@
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
-import Quickshell.Io
-import Quickshell.Bluetooth
-import Quickshell.Networking
-import Quickshell.Services.Pipewire
 import "../"
 import "../reusables"
 
 RowLayout {
+    id: powerRow
     required property var panel
 
     Layout.fillWidth: true
@@ -18,11 +15,11 @@ RowLayout {
 
     Repeater {
         model: ListModel {
-            ListElement { cmd: "lock"; icon: ""; weight: 1.0 }
-            ListElement { cmd: "sleep"; icon: "ᶻ 𝗓 𝗓"; weight: 1.0 }
-            ListElement { cmd: "hibernate"; icon: "󰤄"; weight: 1.5 }
-            ListElement { cmd: "reboot"; icon: "󰑓"; weight: 2.5 }
-            ListElement { cmd: "poweroff"; icon: ""; weight: 3.5 }
+            ListElement { cmd: "lock"; icon: ""; weight: 1.0; hold: 550; script: "scripts/lock.sh"; danger: false }
+            ListElement { cmd: "sleep"; icon: "ᶻ 𝗓 𝗓"; weight: 1.0; hold: 1100; script: "scripts/system/suspend.sh"; danger: false }
+            ListElement { cmd: "hibernate"; icon: "󰤄"; weight: 1.5; hold: 825; script: "scripts/system/hibernate.sh"; danger: true }
+            ListElement { cmd: "reboot"; icon: "󰑓"; weight: 2.5; hold: 1375; script: "scripts/system/reboot.sh"; danger: false }
+            ListElement { cmd: "poweroff"; icon: ""; weight: 3.5; hold: 2000; script: "scripts/system/poweroff.sh"; danger: true }
         }
 
         delegate: Rectangle {
@@ -34,6 +31,7 @@ RowLayout {
 
             property bool isHibernate: cmd === "hibernate"
             property bool isDisabled: isHibernate && !panel.canHibernate
+            property bool isDanger: danger
             property bool showError: false
             property int chargingSoundHandle: -1
 
@@ -71,7 +69,7 @@ RowLayout {
             property real flashOpacity: 0.0
 
             Connections {
-                target: root
+                target: panel
                 function onVisibleChanged() {
                     if (actionCapsule.chargingSoundHandle !== -1 && typeof Sounds !== "undefined") {
                         Sounds.stopSfx(actionCapsule.chargingSoundHandle);
@@ -118,7 +116,7 @@ RowLayout {
                 waveAmp: actionCapsule.fillLevel < 0.99 ? (panel.s(10) * Math.sin(actionCapsule.fillLevel * Math.PI)) : 0
                 phase: wavePhase
                 vertical: 1.0
-                color1: (cmd === "poweroff" || cmd === "hibernate" ? ThemeBackend.red : ThemeBackend.blue)
+                color1: danger ? ThemeBackend.red : ThemeBackend.blue
                 color2: color1
             }
 
@@ -138,6 +136,22 @@ RowLayout {
                 property real lift: (actionCapsule.fillLevel > 0.001 && actionCapsule.fillLevel < 0.999) ? 1.0 : 0.0
                 Behavior on lift { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
                 scale: 1.0 + 0.07 * lift
+            }
+
+            Loader {
+                anchors.fill: parent
+                active: Festive.decorations
+                sourceComponent: Component {
+                    SystemPanelPowerChristmasDecor {
+                        panel: powerRow.panel
+                        cornerRadius: actionCapsule.radius
+                        hovered: actionMa.containsMouse
+                        disabled: actionCapsule.isDisabled
+                        danger: actionCapsule.isDanger
+                        fillLevel: actionCapsule.fillLevel
+                        glassActive: capsuleGlass.active
+                    }
+                }
             }
 
             Rectangle {
@@ -171,14 +185,16 @@ RowLayout {
                 }
             }
 
-            Item {
-                anchors.left: parent.left; anchors.right: parent.right; anchors.bottom: parent.bottom
-                height: actionCapsule.height * actionCapsule.fillLevel
-                clip: true
+            WaveClip {
+                anchors.fill: parent
+                radius: actionCapsule.radius
+                fillLevel: actionCapsule.fillLevel
+                waveAmp: actionWaveCanvas.waveAmp
+                phase: actionWaveCanvas.wavePhase
+                vertical: true
 
                 Text {
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    y: (actionCapsule.height / 2) - (height / 2) - (actionCapsule.height - parent.height)
+                    anchors.centerIn: parent
                     font.family: ThemeBackend.iconFont
                     font.pixelSize: panel.s(19)
                     color: capsuleGlass.active ? ThemeBackend.text : ThemeBackend.crust
@@ -240,7 +256,7 @@ RowLayout {
 
             NumberAnimation {
                 id: fillAnim; target: actionCapsule; property: "fillLevel"; to: 1.0
-                duration: (550 * weight) * (1.0 - actionCapsule.fillLevel); easing.type: Easing.InSine
+                duration: hold * (1.0 - actionCapsule.fillLevel); easing.type: Easing.InSine
                 onFinished: {
                     actionCapsule.triggered = true;
                     actionCapsule.flashOpacity = 0.6;
@@ -253,7 +269,7 @@ RowLayout {
                     }
                     cardFlashAnim.start();
                     drainAnim.start();
-                    panel.closeAnim.start();
+                    ShellRouter.close("system");
                     exitTimer.start();
                 }
             }
@@ -270,8 +286,7 @@ RowLayout {
                         Sounds.stopSfx(actionCapsule.chargingSoundHandle);
                         actionCapsule.chargingSoundHandle = -1;
                     }
-                    let scriptPath = cmd === "lock" ? Caching.serpantinumDir + "/scripts/lock.sh" : Caching.serpantinumDir + "/scripts/system/" + (cmd === "sleep" ? "suspend.sh" : cmd + ".sh");
-                    Quickshell.execDetached(["bash", scriptPath]);
+                    Quickshell.execDetached(["bash", Caching.serpantinumDir + "/" + script]);
 
                     actionCapsule.fillLevel = 0.0;
                     actionCapsule.triggered = false;

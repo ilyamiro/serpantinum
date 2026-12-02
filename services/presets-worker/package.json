@@ -1,0 +1,20 @@
+{
+  "name": "serpantinum-presets-worker",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev --env dev --local --port 8787 --var SESSION_SECRET:dev-session-secret IP_SALT:dev-ip-salt",
+    "migrate:local": "wrangler d1 migrations apply presets_db --env dev --local",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "e2e": "bash scripts/e2e-local.sh"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261129.1",
+    "@types/node": "^26.6.11",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.169.1"
+  }
+}

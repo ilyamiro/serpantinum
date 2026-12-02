@@ -18,17 +18,15 @@ Configuration is stored in `~/.config/hypr`. The main file is `hyprland.lua`, wh
 
 ## Autostart
 
-The shell daemon and clipboard history are launched from `config/autostart.lua`:
+The shell daemon is launched from `config/autostart.lua`:
 
 ```lua
 hl.on("hyprland.start", function()
-  hl.exec_cmd("wl-paste --type text --watch cliphist store")
-  hl.exec_cmd("wl-paste --type image --watch cliphist store")
   hl.exec_cmd("serpantinumd start")
 end)
 ```
 
-`serpantinumd start` also starts the [audio engine](/audio).
+`serpantinumd start` also starts the [audio engine](/audio). The shell keeps the clipboard history through [serpantinum-core](/core#clipboard), so no `wl-paste` or cliphist watcher is needed. When you update, the two cliphist lines older versions put here are removed once, with a `.pre-clipboard.bak` copy of the file kept next to it.
 
 ## Keybindings
 

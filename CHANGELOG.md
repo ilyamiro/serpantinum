@@ -1,3 +1,389 @@
+### 2.6.4
+
+- chore: pin serpantinum-core 0.9.0
+- feat(whatsnew): add 2.6.4 release notes
+- feat(clipboard): keep the clipboard history in serpantinum-core instead of cliphist
+- fix(clipboard): drain wl-paste stdin before exiting to avoid SIGPIPE (#659)
+- chore: pin serpantinum-core 0.8.2
+- feat(presets): show lockscreen previews on preset pages
+- feat(presets): save and share the lockscreen layout with presets
+- fix(presets): keep sort and search filters when returning from a preset
+- fix(presets): refresh cached preset lists when likes or comments change
+- feat(presets): show comment counts on preset cards
+- feat(presets): add preset comments and cut D1 reads with tag snapshots and longer list caching
+- fix(wellbeing): match tab margins to other tabs and clamp week card radius
+- fix: keep inner elements inside rounded containers at large theme border radiuses
+- refactor(presets): replace the live wallpaper player with a live badge on the preset view
+- feat(presets): limit video presets to 2 and 100 MB per day
+- feat(presets): separate image and video preset quotas with 25 live and 5 daily videos up to 250 MB
+- fix(desktop-menu): clamp corner radii for large theme border radiuses
+- feat(presets): support video wallpapers in community presets with a 50 MB daily limit
+- feat(presets): show a video frame on personal preset cards with live wallpapers
+- style(widgets): place settings before reboot in material user face
+- feat(widgets): restyle material user face with decor header and reboot button
+
+### 2.6.3
+
+- feat(whatsnew): add 2.6.3 release notes
+- fix(presets): slow trending decay so older downloads keep more weight
+- perf(guide): build transition tiles async and lazy-load the overlay shader
+- style(guide): make the picker style previews match the real layouts
+- refactor(wallpaper): drop the wheel picker style and rework the grid and gallery layouts
+- fix(presets): stop hiding presets beyond two per author in listings
+- style(widgets): raise the santa hat on both user faces
+- style(widgets): shift the santa hat onto the avatar in both user faces
+- fix: use the same hold time for sleep and power off everywhere
+- fix(syspanel): make the sleep button take longer to hold
+- fix(widgets): use a 2 second hold for the power button on both user faces
+- fix: mask filled wave content with the real wave shape so icons follow the wave
+- feat(widgets): add a material variant of the user widget with a frosted glass frame
+- fix(i18n): translate the dock icons only setting in all languages
+- fix(presets): only reject uploads that reuse both the wallpaper and the exact widget layout
+- fix(presets): scale saved presets from their own screen size instead of 1920x1080
+- feat: add a wallpaper picker style setting with grid, wheel and gallery layouts
+- style: remove the snake from the theme tab community banner
+- feat: redesign theme preset tiles as themed preview cards and refresh the theme editor with a create button
+- feat: switch bar faces to christmas variants with the christmas decorations toggle and restore untouched ones when disabled
+- feat: add a community presets banner to the theme tab and animate the preset install icon
+- style: add a back arrow to the all presets button and a heart to the liked filter
+- style: tighten preset filter gaps and align the preset page header with its content
+- fix: add the preset link handler to added associations so the open uri portal offers it
+- fix: always show the install hint on preset pages
+- fix: set the preset link handler as default on every start via gio or xdg-mime
+- feat: add a liked filter to community presets
+- refactor: always show a plain made-for display line on preset pages
+- fix: account for browser zoom when comparing screen size to a preset's display
+- feat: show which display a community preset was made for on its page
+- fix: keep widgets inside the screen when their minimum size pushes them past an edge
+- fix: use bundled icon font for launcher fallback icons
+- style: move preset install popup header to a side panel with author avatar, larger preview and cancel on the left
+- feat: show top 10 preset tags with a searchable all tags list
+- style: redesign preset install popup in what's new style with large preview and morphing loader while installing and applying
+- revert: undo apply preset popup redesign
+- style: redesign apply preset popup with what's new header, large preview and morphing loader while applying
+- style: redesign what's new popup header in material style with snake and notification decor
+- feat: apply community presets by clicking the card and brighten preset delete buttons
+- fix(website): open preset pages smoothly without resizing or flashing the skeleton
+- style(website): use rounded-square color filters and fade unselected colors instead of a ring
+- style(website): keep navbar fully opaque when scrolled
+- fix(website): place color filter beside sort tabs and stop it overriding preset palette styles
+- docs: add missing 2.6.2 changelog entries
+
+### 2.6.2
+
+- feat(whatsnew): add 2.6.2 release notes
+- fix(presets): keep monitor settings out of presets and place rotated widgets correctly
+- feat(presets): filter community presets by palette color groups on the website
+- feat(presets): allow notes, user and GitHub widgets in shared presets
+- fix(bar): skip christmas media garland paint when there are no swags
+- feat(presets): block uploads of presets with no settings and explain how to fix it
+- fix(widgets): keep widget settings in saved and applied widget presets
+- fix(presets): render widget settings like wave style in preset previews
+- feat(presets): share image widgets with their images
+- fix(presets): keep edge-flush widgets flush when scaling layouts
+- feat(presets): scale widget layouts to the screen a preset is applied on
+- fix(daemon): default to OpenGL and make Vulkan opt-in with --vulkan
+- fix(presets): keep notification sound and timeouts out of presets
+- fix(presets): clear desktop widgets when applying a preset without widgets
+- fix(presets): keep app theming and per-monitor workspaces out of presets
+- fix(presets): stop sharing and applying pinned dock apps
+- fix(presets): reset visual settings a preset does not set to their defaults when applying
+- fix(presets): turn christmas decorations off when a preset does not enable them
+- feat(presets-worker): raise upload limits to 100 presets and 10 uploads a day
+- fix(presets): include settings when sharing a preset from its card
+
+### 2.6.1
+
+- feat(whatsnew): add 2.6.1 release notes
+- feat(website): let users type their own preset tags and filter by popular tags
+- feat(presets-worker): replace fixed tags with user tags and add tags endpoint
+- fix(inputs): propagate Escape when AnimatedCharField does not handle it
+- fix(notifications): center fallback icon inside material cookie
+- fix(presets): cap total unpacked size of preset bundles
+- style(presets): enlarge preset install popup
+- feat(website): add community presets store with browse, view and upload pages
+- feat(presets): add community presets with install popup, .serp.zip sharing and nested presets sidebar
+- feat(presets-worker): add community presets api worker backed by d1 and github storage
+- feat(bar): add per-module accent color selector to bar module settings
+- fix(installer): accept spaces in sudo password input
+- style(wallpaper): remove search resolution badge border and nudge it left
+- feat(wallpaper): load search results on demand while scrolling up to 200 items and remove pause button
+- fix(wallpaper): avoid unnecessary second DDG page requests and retry transient rate limits
+- feat(wallpaper): stream DDG search results with resolution badges and faster picker scrolling
+- chore: pin serpantinum-audio 0.4.1
+- feat(lock): add adjustable background blur slider to lockscreen settings (#629)
+- fix(wallpaper): stop copying the applied wallpaper into the cache
+- feat(bar): replace magnify tray style with halloween decorations
+- chore(aur): bundle Ski 0.7.3
+- fix(guide): add tray to the bar module chips so its style card can be opened (#640)
+- feat(lock): add liquid drop, tile flip and glitch melt intro animations
+- feat(lock): add shatter, page curl and ember burn intros that uncover the lock widgets with the wallpaper
+- fix(niri): open popups on the focused output even when it has no windows
+- feat(lock): selectable lock animations with a christmas blizzard intro
+- perf(bar): drive christmas faces from the shared festive clock and render bulbs and snowfall with shaders
+- fix(ski): create DBus services dir with mode 755 regardless of umask
+- perf(quickactions): render floating panel christmas decor with shaders and a shared 30 Hz festive clock
+- Merge pull request #638 from thomasmarier1244/fix/ski-bedrock-crossfs
+- fix(ski): use mkdir -p for DBus services dir on crossfs
+
+### 2.6.0
+
+- feat(website): pin christmas lights to navbar items and add navbar snow, sparkles and holly
+- feat(website): add christmas decorations
+- perf(installer): fetch only 3 random wallpapers via release manifest
+- perf(installer): download and unpack wallpaper release tarball instead of cloning
+- chore(presets): use a 4k christmas preset wallpaper
+- chore(presets): replace christmas preset wallpaper
+- feat(wallpaper): add wallhaven as a selectable wallpaper search provider
+- perf(festive): replace christmas decoration canvases with shaders and settled canvases
+- feat(launcher): add grid layout for applications
+- refactor(guide): nest launcher grid settings under apps layout group
+- feat(lock): add christmas decorations to lockscreen widgets
+- feat(guide): add apps layout, grid names and grid size launcher settings
+- feat(presets): add sleigh bells notification sound and gift workspaces to christmas preset
+- fix(bar): guard christmas workspace palettes against negative indices
+- feat(wallpaper): add christmas decorations to wallpaper picker
+- feat(quickactions): refine floating snow edges and decorate timer, calculator, and draw
+- feat(widgets): add santa hat to snake head
+- fix(widgets): anchor christmas garland to timer card
+- style(widgets): remove christmas hat from stretched clock
+- style(widgets): fit christmas hat to clock digit shapes and remove stretched snow
+- feat(widgets): add christmas decorations to snake widget
+- feat(widgets): add christmas decorations to timer widget
+- feat(widgets): add christmas decorations to notes widget
+- feat(widgets): add christmas decorations to weather widget
+- feat(widgets): add christmas decorations to user widget
+- feat(widgets): add christmas decorations to github widget
+- feat(widgets): add christmas decorations to battery widget
+- feat(widgets): add christmas decorations to usage widgets
+- feat(widgets): add christmas decorations to image widget
+- feat(widgets): add christmas decorations to visualizer widget
+- feat(widgets): add christmas decorations to music widget
+- feat(widgets): add christmas decorations to text widget
+- feat(widgets): add christmas decorations to clock widget
+- feat(widgets): add shared christmas decoration components
+- feat(quickactions): add christmas decorations to floating panel
+- feat(notifications): swap pushy gifs for christmas versions when decorations are enabled
+- fix(launcher): keep highlight aligned during closing animation
+- feat(clipboard): add christmas decorations to clipboard
+- feat(whatsnew): offer the christmas preset in a decorated 2.6.0 what's new screen
+- fix(network): keep christmas decor out of the intro blur layer and lighten top and bottom snow
+- fix(launcher): register christmas decor types in a launcher qmldir so the shell loads
+- feat(launcher): add christmas decorations to launcher
+- feat(volume): add christmas decorations to volume popup
+- perf(theme): load christmas row scenery asynchronously and drop its full-scene mask effect
+- style(calendar): drop outer candy border and lighten top and bottom snow
+- fix(media): remove candy stripe overlay from wavy seek bar
+- feat(syspanel): style festive controls and drop outer panel candy borders
+- feat(media): add christmas decorations to music popup
+- feat(calendar): add christmas decorations to calendar popup
+- feat(syspanel): add christmas decorations to system panel
+- style(calendar): soften the hour pill shrink so gaps grow less away from the active hour
+- fix(calendar): stop clipping the active hour pill at the forecast strip edges
+- feat(theme): rework christmas decorations row into a detailed winter scene with festive toggle
+- feat(network): add christmas decorations to network popup
+- style(bar): soften the christmas sysmon bauble sway
+- style(bar): dim the christmas sysmon bauble glow and make baubles sway with load and jingle on spikes
+- style(bar): vary the christmas media garland and keep it inside the pill, soften the active gift glow with spilling light, and fit christmas actions and sysmon baubles in the bar
+- feat(theme): add global christmas decorations toggle and enable it in the christmas preset
+- fix(widgets): skip restoring the last picker tab when the redactor opens on a specific widget
+- fix(widgets): accept non-array option lists so segmented widget settings show their options
+- fix(bar): register the tray christmas decor type so the tray loads again
+- feat(bar): add christmas gifts workspace style, hanging strand for vertical lights, and per-app christmas tray decorations
+- feat(bar): give active caffeine and night light distinct christmas looks and center the launcher hat
+- fix(bar): make christmas battery text readable over the candy stripes
+- feat(bar): add christmas gift workspaces for side bars, festive media buttons, and cleaner christmas battery and side media
+- fix(guide): drop stale syncSettings call that aborted the bar tab refresh
+- style(guide): enlarge the guide popup by 10% and hide its scrollbars
+- feat(guide): set a bundled christmas wallpaper with the christmas preset
+- style(guide): widen the image path button so longer paths fit
+- fix(bar): center the christmas weather hat on the weather icon
+- feat(guide): add system settings presets with a christmas preset and a custom empty notification center image
+- style(guide): center the title of setting rows that have no description
+- style(bar): keep theme accent for active christmas pills instead of red
+- feat(bar): render christmas sysmon baubles and battery stripes with shaders, enrich christmas pills, fix undefined bool bindings
+- style(bar): tighten christmas clock vertically so it leaves breathing room in the bar
+- feat(bar): add weather settings tab with icon toggle, default and christmas styles, and a gradient temperature
+- feat(bar): add christmas style for every bar module with a style selector
+- fix(quickshell): pass JSON text through state and stream signals so Qt 6.12 handlers get real arrays
+- feat(whatsnew): add a one-time what's new popup shown after updating to a new release
+- feat(notifications): add material and christmas card styles per notification type with a styles subtab
+- style(website): restore navbar social button backgrounds and reddish support button
+- style(website): align navbar brand and link text vertically
+- chore(aur): bundle Ski 0.7.2
+- fix(guide): hide the dragged chip on release so it no longer flashes over the list title
+- fix(hyprland): check dispatch replies instead of exit codes so legacy and Lua fallbacks actually run
+- fix(idle): restore DPMS once per display-off and cancel the wake retry on input
+- fix(idle): restore DPMS on system wake when idle turned the display off (#634)
+- fix(screenshot): load OCR languages when the settings tab opens and show cached list before refreshing
+- fix(quickshell): gate Vulkan RHI on the bound GPU driver, keep it out of launched apps, and restore launcher tab and ranks after eviction
+- perf(quickshell): reduce RAM via Vulkan RHI, idle-evicted panels, constrained dock surface, and shared idle inhibitor
+- feat(wallpaper): add wallpaper carousel that cycles random wallpapers on a schedule
+- style: refine website typography, navbar, docs, banner, and palette switcher
+- fix(workspaces): keep existing slots when the workspace count changes instead of replaying the intro
+- fix(guide): give the workspaces style previews the shown workspace list
+- fix(quickshell): stop JsonStreamProcess re-evaluating its running binding during teardown
+- perf(icons): check for missing icons after the async load instead of blocking the main thread
+- fix(workspaces): only count a monitor's own occupied workspaces on Hyprland
+- fix(launcher): start apps without the shell's Nix Qt plugin and QML paths
+- fix(icons): fall back to the letter badge when an app icon is missing from the theme
+- fix(workspaces): show occupied workspaces beyond the configured count on Hyprland and Sway
+- fix(i18n): format day and month names in the shell language
+- fix(weather): reload the cache when it changes so the bar shows fresh data
+- chore: update flake.lock
+- fix(quickshell): fix relative asset paths, frame-driven animations, and binding/teardown warnings
+- fix(quickshell): merge duplicate Component.onCompleted handler in Polkit
+- fix(quickshell): coerce JsonStreamProcess running bindings to bool
+- fix(quickshell): fix ShellOverlayWindow input mask, focus timing, and screen stability
+- fix(quickshell): break isFullscreenActive binding loop on DockWindow
+- fix(quickshell): fix Guide subtab delegate loading, activeTabItem lookup, and GlassLens teardown
+- fix(quickshell): resolve workspace qmldir, BarFaceBase recursion, and FileView deferral
+- fix(quickshell): add missing parent qmldir imports for subdirectory types
+- fix(quickshell): resolve cross-wave router, modal escape, and picker parity issues
+- Merge branch 'swarm-guide-settings-ea9ac50d'
+- Merge branch 'swarm-bar-dock-394e91d6'
+- refactor(quickshell): add ShellRouter, overlay/panel bases, and migrate feature windows
+- refactor: unify guide settings tabs, modals, and bar module cards
+- refactor(quickshell): unify bar layout, faces, and dock components
+- Merge branch 'swarm-redactors-widgets-6a666db8'
+- refactor(quickshell): unify canvas redactor toolkit, widget sync, and lock redactor
+- Merge branch 'swarm-reusables-core-8463fcb3'
+- refactor(quickshell): deduplicate reusables inputs, behaviors, and guide primitives
+- refactor(quickshell): extract brightness, connectivity, caffeine, and unified system services
+- Merge branch 'swarm-xdg-singletons-46bec5b5'
+- Merge branch 'swarm-compositor-core-675976a5'
+- refactor(quickshell): centralize XDG paths, atomic JSON state, and singleton services
+- refactor(quickshell): unify compositor facade and ref-counted stream services
+- refactor(quickshell): unify surface registry, geometry helpers, and scoped shape updates
+- fix(switch): skip highlight slide animation on creation
+- perf(guide): cache sorted theme presets across theme tab visits
+- fix(guide): open bar modules tab directly on the last edited module
+- docs: add telemetry page
+- fix(installer): drop machine-id fallback for telemetry id and stop skipping Fedora
+- feat(telemetry): add anonymous daily ping with a setting to turn it off
+- feat(workspaces): add liquid glass variant to the morph face
+- fix(glass): stop active binding loop in dropdown items and guard null backdrop
+- fix: keep polkit password input visible on initial prompt and queue early submit
+- perf: lazy-load overlays, trim backdrop shaders, optimize config reads, and bound image decoding
+- fix(media): use MprisPlayer dbusName for active player tracking
+- fix(media): avoid losing embedded cover data when art fetch restarts
+- fix(media): load embedded data: cover art via stdin
+- fix(install): use explicit https in install command
+- chore(aur): bundle Ski 0.7.1
+- perf(launcher): batch emoji grid loading and preload emoji search asynchronously
+- fix(notifications): use text color for subtext when blur is enabled
+- fix(install): parse quoted os-release values and update unsupported OS message
+- feat(launcher): add windows tab to search and focus open windows across workspaces
+- chore: pin serpantinum-core 0.8.1
+- refactor(bar): drop redundant ambient media art background toggle
+- chore(aur): bundle Ski 0.7.0
+- chore: update flake.lock
+- refactor(bar): build pill time style on click button
+- fix(bar): vertically align date with time in pill style
+- feat(inputs): morph the last hidden character in password input
+- feat(widgets): add speed control to the snake widget
+- perf(widgets): slither the shell snake with a steady head and render it in per-chunk shader effects
+- fix(website): make background snake slither with a steady head and swaying body
+- feat(bar): add pill time and date style
+- fix(bar): keep autohide bar revealed while hovering the tray menu
+- fix(widgets): keep a 50px gap when filling the screen with the snake widget
+- feat(widgets): add snake widget with shared shader-rendered snake
+- feat(start): add roaming snake and waves to the first launch screen and refresh its text and button
+- fix(website): make background snake move naturally around a resting cursor
+- fix(niri): migrate overview backdrop layer-rule into existing configs
+- feat(website): add cursor-following background snake and logo shadow
+- fix(sddm): install weston when wayland is forced even if Xorg is present
+- fix(install): capture step output in the live log and wait for echo-off before answering sudo
+- fix(install): detach telemetry request so it survives the end of an installer step
+- fix(install): answer sudo prompts inside install steps and mask password input
+- feat(bar): refine active morph workspace animation and update clipboard icon
+- feat(bar): add clipboard button to actions face with translations
+- chore(i18n): add color picker menu button translations
+- feat(bar): add color picker menu button and rename LeftFace to ActionsFace
+- feat(install): add Gentoo Linux support with a Portage backend
+
+### 2.5.4
+
+- feat(niri): add blurred and dimmed wallpaper backdrop for overview
+- fix(installer): prevent legacy telemetry from reporting target version as old version
+- feat(screenshot): add screen color picker overlay and cli command
+- feat(install): add multi-tier logo header lockup and remove preview launcher
+- feat(install): add interactive terminal UI, safe preview launcher, and full localization
+- perf(network): batch wifi/eth rebuilds, update beams once per frame and speed up list sync
+- feat(guide): add module picker with arrow navigation to bar modules tab and let widgets handle escape
+- fix(bar): center morph workspace triangle so it no longer shifts with rotation
+- fix(media): keep eq slider handles opaque over tracks when dynamic eq dims them
+- fix(media): keep seek bar progress line at full color when paused
+- feat(bar): add morph and trace workspace style variants
+- fix(bar): keep workspace pills length stable during rapid switches
+- fix(nix): drop nonexistent bars sysmon style
+- feat(bar): add ambient media style and sysmon style variants
+- perf(website): optimize LCP rendering, responsive WebP assets, and docs INP
+- fix(mango): use exclusive focus on modal overlays and prevent bottom dock/bar overlap
+
+### 2.5.3
+
+- feat(bar): add per-monitor bar display setting with reusable monitor selector
+- fix: hoist topbar IpcHandler out of Variants and guard dock screen teardown
+- feat(osd): add optional keyboard layout switch indicator
+- style(guide): shrink sidebar subtab chevrons and equalize tab horizontal margins
+- style(guide): remove keyboard shortcut hints from empty search state
+- feat(guide): improve settings search, add GuideScrollView, autosave inputs and animate copy button
+- fix(idle): stop printing idle helper inhibit logs to the console
+- feat(dock): add icons only toggle to hide app background boxes
+- feat(notifications): add per-urgency popup timeouts with optional app timeout override
+- fix(guide): restore liquid glass, rounded rows and tab-style icons in settings search
+- chore: pin serpantinum-core 0.8.0
+- feat(widgets): add history graph variant for CPU, RAM and temperature with configurable update rate
+- feat(tray): recolor tray icons into the theme accent while preserving luminance
+- feat(installer): add uninstall option that removes Serpantinum and resets app themes, Qt and SDDM
+- fix(website): fetch live GitHub commit count in star history stats
+- feat(website): sync Matugen preview themes, switch to IBM Plex Mono and polish hero and docs UI
+- style(wallpaper): use deep cubic bezier wave curve with full diagonal curvature
+- style(wallpaper): remove glowing outline from hex grid transition
+- style(wallpaper): make venetian blinds transition a clean line with no edge effects
+- style(wallpaper): make fluid wave transition a clean line with no edge effects
+- style(wallpaper): make clock sweep transition a clean line with no edge effects
+
+### 2.5.2
+
+- feat(wallpaper): remove iris transition, slow ink bleed, and add hex grid size setting
+- fix(wallpaper): restrict clock sweep seam antialiasing to the 12 o'clock boundary
+- feat(wallpaper): add fluid wave, blinds, clock, iris, hex grid, and ink bleed transitions
+- chore: pin serpantinum-core 0.7.0
+- feat: add umbriel compositor support
+- chore(aur): bundle Ski 0.6.4
+- perf(cli): skip redundant sourcing on the msg hot path (fixes #608)
+- feat(syspanel): left click keeps caffeine on indefinitely, right click starts or extends it by an hour
+- feat(bar): keep caffeine on until manually turned off when toggled from the bar
+- feat(i18n): add Serbian Cyrillic translation (#603)
+- fix(install): detect package manager from os-release so Fedora isn't routed to pacman
+- feat(i18n): add Croatian translation (#598)
+- Merge pull request #596 from gouthamkrishnap/perf/notes-large-note-lag
+- perf(quickactions): reduce notes panel lag with large notes
+- perf(weather): increase alert and weather polling intervals
+- refactor: split widget redactor into modules under widgets/redactor
+- feat: add font control to text widget
+- fix: disable keyboard input and add preview mode in widget previews
+- style: show 3 widget presets per row
+- feat: add desk clock and system monitor widget presets
+- chore(i18n): remove unused strings and translate missing keys in all languages
+- fix(installer): send nothing at all when telemetry is disabled
+- perf: improve INP responsiveness and LCP preview preloading on website
+- fix(music): keep audio toggle on the same line as its label
+- feat(website): add Reddit and Telegram icon links to the topbar
+- feat(presets): export button per preset with save picker, strip location and custom paths when sharing
+- fix(draggable): pick handle text color by handle luminance so it stays visible in light theme
+- feat(calendar): liquid glass day selection that slides between forecast days
+- fix(theme): generate colors from the frame snapshot when switching mode on a video wallpaper
+- perf(glass): evaluate the surface field once per pixel and drop arrays from the liquid glass shader
+- fix(glass): inline field distances so the GLES shader variant compiles
+- fix: pin serpantinum-core 0.6.1 and link system sqlite in the Nix build
+- perf(calendar): skip redundant weather rebuilds, update grid in place, speed up intro
+- fix(calendar): keep sun arc inside panel top when bar is on the side
+- fix(calendar): fit sun arc within panel when bar is on the side
+- chore: update flake.lock
+
 ### 2.5.1
 
 - fix(screenshot): silence missing qr_result FileView warning

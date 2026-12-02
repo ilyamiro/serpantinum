@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 
+declare -F qs_ensure_cache >/dev/null && return 0
+
 if [ -z "${SERPANTINUM_DIR:-}" ]; then
     SCRIPT_DIR="$(dirname "$(realpath "${BASH_SOURCE[0]}")")"
     export SERPANTINUM_DIR="$(dirname "$SCRIPT_DIR")"
@@ -49,19 +51,24 @@ qs_ensure_cache "focustime"
 if [ -z "${SERPANTINUM_INSTALLER:-}" ]; then
     ver=""
     if [ -f "$SERPANTINUM_DIR/version.txt" ]; then
-        ver="$(cat "$SERPANTINUM_DIR/version.txt" 2>/dev/null | xargs)"
+        read -r ver < "$SERPANTINUM_DIR/version.txt" 2>/dev/null
     elif [ -f "$(dirname "$SERPANTINUM_DIR")/version.txt" ]; then
-        ver="$(cat "$(dirname "$SERPANTINUM_DIR")/version.txt" 2>/dev/null | xargs)"
+        read -r ver < "$(dirname "$SERPANTINUM_DIR")/version.txt" 2>/dev/null
     fi
     if [ ! -f "$QS_STATE_DIR/version" ]; then
         [ -z "$ver" ] && ver="${SERPANTINUM_VERSION:-2.0.0}"
         echo "SERPANTINUM_VERSION=\"$ver\"" > "$QS_STATE_DIR/version"
     elif [ -n "$ver" ] && ! grep -qxF "SERPANTINUM_VERSION=\"$ver\"" "$QS_STATE_DIR/version"; then
         tmp="$QS_STATE_DIR/version.tmp.$$"
+        prev_ver="$(awk -F= '/^SERPANTINUM_VERSION=/{gsub(/["'\'' ]/, "", $2); print $2}' "$QS_STATE_DIR/version")"
         if grep -q '^SERPANTINUM_VERSION=' "$QS_STATE_DIR/version"; then
             sed "s|^SERPANTINUM_VERSION=.*|SERPANTINUM_VERSION=\"$ver\"|" "$QS_STATE_DIR/version" > "$tmp"
         else
             { echo "SERPANTINUM_VERSION=\"$ver\""; cat "$QS_STATE_DIR/version"; } > "$tmp"
+        fi
+        if [ -n "$prev_ver" ]; then
+            { grep -v '^PREVIOUS_VERSION=' "$tmp"; echo "PREVIOUS_VERSION=\"$prev_ver\""; } > "$tmp.prev"
+            mv -f "$tmp.prev" "$tmp"
         fi
         mv -f "$tmp" "$QS_STATE_DIR/version"
     fi

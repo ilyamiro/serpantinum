@@ -5,6 +5,10 @@ ThemePresetTile 1.0 ThemePresetTile.qml
 ThemePresetDelegate 1.0 ThemePresetDelegate.qml
 ThemeAppearanceSection 1.0 ThemeAppearanceSection.qml
 ThemePresetsSection 1.0 ThemePresetsSection.qml
+ThemeChristmasRow 1.0 ThemeChristmasRow.qml
+ThemeCommunityBanner 1.0 ThemeCommunityBanner.qml
+ThemeChristmasScenery 1.0 ThemeChristmasScenery.qml
+ThemeChristmasGarlands 1.0 ThemeChristmasGarlands.qml
 ThemeAppsTab 1.0 ThemeAppsTab.qml
 AppIssuePopup 1.0 AppIssuePopup.qml
 AppPickerPopup 1.0 AppPickerPopup.qml

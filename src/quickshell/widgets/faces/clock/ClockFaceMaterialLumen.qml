@@ -7,6 +7,7 @@ Item {
     clip: true
 
     property bool previewMode: false
+    property real surfaceOpacity: 1.0
 
     property real minWidth: 100
     property real minHeight: 100
@@ -17,6 +18,8 @@ Item {
     property bool isRound: true
 
     property bool showSeconds: true
+
+    readonly property bool christmasRunning: Festive.decorations && root.visible
 
     property real hourAngle: 0
     property real minuteAngle: 0
@@ -113,6 +116,7 @@ Item {
         ShaderEffect {
             id: dialCanvas
             anchors.fill: parent
+            opacity: root.surfaceOpacity
 
             property vector2d itemSize: Qt.vector2d(width, height)
             property color fillColor: root.dialColor
@@ -227,6 +231,17 @@ Item {
                 anchors.bottom: parent.top
                 anchors.bottomMargin: -width / 2
                 antialiasing: true
+            }
+        }
+
+        Loader {
+            active: Festive.decorations
+            anchors.fill: parent
+            z: 4
+            sourceComponent: Component {
+                ClockMaterialLumenChristmasDecor {
+                    running: root.christmasRunning
+                }
             }
         }
     }

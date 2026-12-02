@@ -7,11 +7,11 @@ WellbeingState {
     deferredStages: 3
 
     ColumnLayout {
-        width: Math.min(parent.width - rootObj.s(24), rootObj.s(1000))
-        height: parent.height - rootObj.s(24)
+        width: parent.width - rootObj.s(16)
+        height: parent.height - rootObj.s(12)
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.top: parent.top
-        anchors.topMargin: rootObj.s(12)
+        anchors.topMargin: rootObj.s(8)
         spacing: rootObj.s(8)
 
         WellbeingHeader { tab: tabRoot }
@@ -37,8 +37,6 @@ WellbeingState {
     }
 
     Loader {
-        anchors.fill: parent
-        z: 50
         active: tabRoot.deferredStage >= 3
         sourceComponent: WellbeingAppPicker { tab: tabRoot }
     }

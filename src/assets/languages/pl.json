@@ -40,7 +40,10 @@
     "tab_emojis": "Emoji",
     "placeholder_emojis": "Szukaj emoji według nazwy lub słowa kluczowego...",
     "search_run": "Szukaj w {provider}",
-    "search_hint": "Wpisz, aby szukać w {provider}"
+    "search_hint": "Wpisz, aby szukać w {provider}",
+    "tab_windows": "Okna",
+    "placeholder_windows": "Szukaj otwartych okien...",
+    "window_workspace": "Obszar roboczy {ws}"
   },
   "calendar": {
     "loading": "Ładowanie...",
@@ -388,7 +391,11 @@
       "ocr_missing_body": "Otwórz ustawienia zrzutów ekranu, aby zainstalować język.",
       "ocr_uncertain_title": "Skopiowano tekst, ale może być niedokładny",
       "ocr_language_hint": "Tekst może być w języku, który nie jest zainstalowany. Dodaj języki w ustawieniach zrzutów ekranu.",
-      "ocr_open_settings": "Otwórz ustawienia"
+      "ocr_open_settings": "Otwórz ustawienia",
+      "color_copied_title": "Skopiowano kolor"
+    },
+    "color_picker": {
+      "copied": "Skopiowano"
     }
   },
   "start": {
@@ -397,7 +404,7 @@
     "welcome": "Witaj",
     "tagline": "Powłoka pulpitu stworzona dla",
     "you": "Ciebie",
-    "start_preview": "Rozpocznij podgląd"
+    "hold_to_start": "Przytrzymaj, aby rozpocząć"
   },
   "syspanel": {
     "user": {
@@ -447,9 +454,12 @@
   "wallpaper": {
     "notifications": {
       "downloading": "Pobieranie tapety...",
+      "download_failed": "Pobieranie nie powiodło się",
       "type_to_search": "Wpisz coś, aby wyszukać...",
       "search_paused": "Wyszukiwanie wstrzymane",
       "searching_ddg": "Wyszukiwanie tapet...",
+      "search_rate_limited": "Przekroczono limit wyszukiwania, spróbuj ponownie wkrótce",
+      "search_failed": "Wyszukiwanie nie powiodło się",
       "generating_thumbnails": "Generowanie miniatur...",
       "no_wallpapers_found": "Nie znaleziono tapet",
       "videos": "Wideo",
@@ -564,6 +574,7 @@
       "no_results": "Nic nie znaleziono"
     },
     "types": {
+      "snake": "Wąż",
       "clock": "Zegar",
       "music": "Muzyka",
       "weather": "Pogoda",
@@ -596,7 +607,8 @@
       "lumen": "Lumen",
       "lyrics": "Tekst utworu",
       "simpleLyrics": "Prosty tekst utworu",
-      "circle": "Koło"
+      "circle": "Koło",
+      "graph": "Wykres"
     },
     "presets": {
       "minimal": {
@@ -627,13 +639,17 @@
       "no_contributions": "Nie znaleziono aktywności"
     },
     "settings": {
+      "snakeLength": "Długość",
+      "snakeSpeed": "Prędkość",
       "lyricsLines": "Linie",
       "lyricsAlignment": "Wyrównanie",
       "textContent": "Tekst",
       "hideText": "Ukryj tekst",
       "lineThickness": "Grubość",
       "usageStyle": "Styl",
-      "visualizerStyle": "Styl wizualizatora"
+      "visualizerStyle": "Styl wizualizatora",
+      "updateRate": "Odświeżenia na minutę",
+      "perMinute": "/min"
     },
     "align": {
       "left": "Do lewej",
@@ -649,6 +665,14 @@
     "style": {
       "circle": "Koło",
       "wave": "Fala"
+    },
+    "usageGraph": {
+      "average": "Śr.",
+      "peak": "Szczyt"
+    },
+    "user": {
+      "lock": "Zablokuj",
+      "uptime": "Działa · {time}"
     }
   },
   "cli": {
@@ -711,7 +735,8 @@
       "reboot": "Uruchom system ponownie",
       "poweroff": "Wyłącz system",
       "redactor": "Otwórz lub przełącz edytor układu widżetów pulpitu",
-      "lock_redactor": "Przełącz, otwórz lub zamknij edytor układu ekranu blokady"
+      "lock_redactor": "Przełącz, otwórz lub zamknij edytor układu ekranu blokady",
+      "colorpicker": "Pobierz kolor z ekranu i skopiuj go do schowka"
     },
     "usage_label": "Użycie:",
     "config_desc": "Odczytaj i zmień ustawienia (get, set, dump, path, edit)",
@@ -742,6 +767,7 @@
       "cmd_status": "Sprawdź stan działania usługi demona",
       "options": "Opcje:",
       "opt_verbose": "Włącz szczegółowe rejestrowanie zdarzeń",
+      "opt_vulkan": "Renderuj powłokę za pomocą Vulkan zamiast OpenGL",
       "opt_version": "Wyświetl informacje o wersji i zakończ",
       "opt_help": "Wyświetl ten komunikat pomocy i zakończ",
       "stopped": "Demon Serpantinum został zatrzymany.",
@@ -757,11 +783,15 @@
   },
   "installer": {
     "auth": {
-      "error_failed": "Uwierzytelnianie nie powiodło się."
+      "error_failed": "Uwierzytelnianie nie powiodło się.",
+      "title": "Wymagane uprawnienia administratora",
+      "prompt": "Wprowadź hasło sudo, aby kontynuować",
+      "verifying": "Weryfikowanie poświadczeń...",
+      "hint": "Naciśnij Enter, aby uwierzytelnić, lub Esc, aby wrócić"
     },
     "os": {
       "error_root": "Błąd: Nie uruchamiaj tego skryptu bezpośrednio jako root/sudo. Uruchom jako zwykły użytkownik.",
-      "error_unsupported": "Nieobsługiwany system operacyjny ({os}). Serpantinum obsługuje wyłącznie Arch Linux i jego pochodne.",
+      "error_unsupported": "Nieobsługiwany system operacyjny ({os}). Serpantinum obsługuje Arch Linux, Fedora, Void Linux, Gentoo oraz ich pochodne.",
       "error_not_found": "Nie można wykryć systemu operacyjnego. Nie znaleziono /etc/os-release.",
       "unknown_cpu": "Nieznany procesor",
       "unknown_gpu": "Nieznana karta graficzna / maszyna wirtualna",
@@ -807,6 +837,12 @@
       "menu_reinstall": "Zainstaluj ponownie",
       "menu_install": "Zainstaluj",
       "menu_exit": "Wyjdź",
+      "menu_uninstall": "Odinstaluj",
+      "uninstall_title": "Czy na pewno chcesz odinstalować Serpantinum?",
+      "uninstall_removes": "Zostaną usunięte powłoka, serpantinum-core, serpantinum-audio, serpantinum-gamma, motyw SDDM oraz ustawienia, stan i pamięć podręczna Serpantinum, a wygląd aplikacji, Qt i SDDM zostanie przywrócony do domyślnego systemowego.",
+      "uninstall_keeps": "Ski, kompozytory, ich konfiguracje, tapety i pakiety systemowe pozostaną nietknięte.",
+      "uninstall_cancel": "Nie, wróć",
+      "uninstall_confirm": "Tak, odinstaluj Serpantinum",
       "error_no_compositor": "Musisz wybrać co najmniej jeden obsługiwany kompozytor przed kontynuowaniem.",
       "tagline": "Powłoka pulpitu stworzona dla Ciebie",
       "support_creator": "Wesprzyj twórcę:",
@@ -814,7 +850,104 @@
       "installed_success": "✔ Serpantinum {ver} ({commit}) zainstalowano pomyślnie.",
       "failed_packages": "Wystąpiły błędy podczas instalacji następujących pakietów:",
       "restart_prompt": "Uruchom ponownie kompozytor lub wpisz 'serpantinumd start', aby rozpocząć.",
-      "ask_reboot": "Czy chcesz uruchomić komputer ponownie? [t/n] "
+      "ask_reboot": "Czy chcesz uruchomić komputer ponownie? [t/n] ",
+      "section_system": "System",
+      "section_links": "Linki",
+      "section_config": "Konfiguracja",
+      "section_actions": "Akcje",
+      "mode_fresh": "Świeża instalacja",
+      "mode_current": "Aktualizacja",
+      "mode_legacy": "Migracja ze starszej wersji",
+      "status_enabled": "Włączone",
+      "status_disabled": "Wyłączone",
+      "status_yes": "Tak",
+      "status_no": "Nie",
+      "status_wayland": "Wayland",
+      "status_x11": "X11 / domyślny",
+      "status_full_pack": "Pełny pakiet",
+      "status_random_pack": "3 losowe",
+      "status_none_selected": "Nie wybrano",
+      "status_missing_count": "Brakuje: {missing}",
+      "status_all_installed": "Wszystkie zainstalowane",
+      "action_inspect": "Sprawdź",
+      "action_configure": "Konfiguruj",
+      "action_toggle": "Przełącz",
+      "pkg_title": "Przegląd instalacji pakietów",
+      "pkg_tab_all": "Wszystkie",
+      "pkg_tab_missing": "Brakujące",
+      "pkg_tab_installed": "Zainstalowane",
+      "pkg_search_placeholder": "Naciśnij /, aby filtrować pakiety",
+      "pkg_search_empty": "Żaden pakiet nie pasuje do filtra",
+      "pkg_badge_installed": "Zainstalowany",
+      "pkg_badge_missing": "Do instalacji",
+      "pkg_summary": "Łącznie {total} · zainstalowane: {installed} · do instalacji: {missing}",
+      "compositors_subtitle": "Wybrano: {count}",
+      "compositors_hint": "Spacja lub Enter, aby przełączyć · Esc po zakończeniu",
+      "sddm_hint": "Lewo/Prawo lub Enter, aby przełączyć · Esc po zakończeniu",
+      "preview_badge": "Podgląd · bez zmian",
+      "preview_state_hint": "Zmień tryb",
+      "preview_reboot_notice": "Tryb podglądu: pominięto ponowne uruchomienie systemu.",
+      "hint_navigate": "Nawigacja",
+      "hint_switch": "Przełącz",
+      "hint_select": "Wybierz",
+      "hint_quit": "Wyjdź",
+      "hint_back": "Wróć",
+      "hint_search": "Szukaj",
+      "hint_filter": "Filtruj",
+      "hint_toggle_log": "Przełącz dziennik",
+      "hint_scroll": "Przewiń",
+      "progress_installing": "Instalowanie Serpantinum",
+      "progress_updating": "Aktualizowanie Serpantinum",
+      "progress_reinstalling": "Ponowne instalowanie Serpantinum",
+      "progress_uninstalling": "Odinstalowywanie Serpantinum",
+      "progress_step_of": "Krok {current} z {total}",
+      "progress_steps_title": "Etapy instalacji",
+      "progress_output_title": "Bieżące wyjście",
+      "progress_waiting_input": "Wymagane dane wejściowe — wpisz odpowiedź i naciśnij Enter",
+      "progress_skipped": "Pominięto",
+      "progress_failed_title": "Krok nie powiódł się",
+      "progress_retry": "Ponów krok",
+      "progress_continue": "Kontynuuj mimo to",
+      "progress_abort": "Zamknij instalator",
+      "progress_log_saved": "Pełny dziennik zapisano w {path}",
+      "complete_title_install": "Instalacja zakończona",
+      "complete_title_update": "Aktualizacja zakończona",
+      "complete_title_reinstall": "Ponowna instalacja zakończona",
+      "complete_title_uninstall": "Odinstalowywanie zakończone",
+      "complete_summary": "Podsumowanie",
+      "complete_version": "Wersja",
+      "complete_compositors": "Kompozytory",
+      "complete_sddm": "SDDM",
+      "complete_wallpapers": "Tapety",
+      "complete_duration": "Czas trwania",
+      "btn_restart": "Uruchom ponownie teraz",
+      "btn_exit": "Wyjdź do powłoki",
+      "btn_return_menu": "Wróć do menu",
+      "terminal_too_small": "Okno terminala jest za małe. Zmień rozmiar na co najmniej {cols}×{rows}.",
+      "social": "Społeczność:",
+      "compositors_row": "Docelowe kompozytory",
+      "packages_row": "Przegląd pakietów",
+      "pkg_count_short": "{count} pak.",
+      "hint_fast_forward": "Przewiń do przodu",
+      "preview_mode_switched": "Tryb podglądu: {mode}"
+    },
+    "steps": {
+      "prepare": "Przygotuj telemetrię i środowisko",
+      "migrate": "Zmigruj starszą konfigurację",
+      "backup": "Utwórz kopię zapasową istniejących konfiguracji kompozytorów",
+      "deps": "Zainstaluj pakiety systemowe i czcionki",
+      "ski": "Zainstaluj menedżer plików Ski",
+      "audio": "Zainstaluj silnik audio Serpantinum",
+      "gamma": "Zainstaluj filtr światła niebieskiego Serpantinum",
+      "core": "Zainstaluj usługi podstawowe Serpantinum",
+      "deploy": "Wdróż konfiguracje powłoki i kompozytorów",
+      "sddm": "Skonfiguruj menedżer logowania SDDM",
+      "wallpapers": "Zainstaluj pakiet tapet",
+      "config": "Zainicjuj ustawienia i usługi",
+      "finalize": "Zapisz stan wersji i zakończ",
+      "uninstall_stop": "Zatrzymaj Serpantinum i demony",
+      "uninstall_reset": "Przywróć domyślne motywy aplikacji i ustawienia Qt",
+      "uninstall_remove": "Usuń pliki i konfiguracje Serpantinum"
     },
     "deps": {
       "syncing": "Synchronizacja i aktualizacja pakietów systemowych (pacman -Syyu)...",
@@ -874,6 +1007,12 @@
       "installing": "Instalowanie menedżera plików Ski...",
       "unsupported_arch": "Gotowe pakiety Ski istnieją tylko dla x86_64, pomijanie.",
       "up_to_date": "-> Ski {version} jest już zainstalowany."
+    },
+    "uninstall": {
+      "stopping": "Zatrzymywanie Serpantinum i jego usług...",
+      "resetting": "Przywracanie domyślnego systemowego wyglądu aplikacji...",
+      "removing": "Usuwanie plików Serpantinum...",
+      "done": "Serpantinum zostało odinstalowane. Usuń wiersz autostartu z konfiguracji kompozytora, jeśli nie jest już potrzebny."
     }
   },
   "guide": {
@@ -925,7 +1064,11 @@
       "theme_wallpapers": "Tapety",
       "general_main": "Ogólne",
       "general_presets": "Presety",
-      "general_weather": "Pogoda"
+      "general_presets_personal": "Osobiste",
+      "general_presets_community": "Społeczność",
+      "general_weather": "Pogoda",
+      "notifications_main": "Powiadomienia",
+      "notifications_styles": "Style"
     },
     "launcher": {
       "position": {
@@ -985,15 +1128,77 @@
         "desc": "Wybierz dźwięk odtwarzany przy przychodzących powiadomieniach"
       },
       "empty_graphic": {
-        "title": "Animacja pustego centrum",
-        "desc": "Wyświetlaj grafikę śpiącego kota w centrum powiadomień, gdy jest puste"
+        "title": "Pokaż obraz",
+        "desc": "Pokazuj obraz w centrum powiadomień, gdy jest puste",
+        "custom": {
+          "title": "Własny obraz",
+          "desc": "Wybierz obraz wyświetlany w pustym centrum powiadomień",
+          "reset": "Użyj domyślnego"
+        }
       },
       "right_click_close": {
         "title": "Zamykaj prawym przyciskiem",
         "desc": "Zamykaj powiadomienie prawym przyciskiem myszy"
       },
+      "timeout_low": {
+        "title": "Limit czasu niskiej pilności",
+        "desc": "Jak długo powiadomienia o niskiej pilności pozostają na ekranie"
+      },
+      "timeout_normal": {
+        "title": "Normalny limit czasu",
+        "desc": "Jak długo zwykłe powiadomienia pozostają na ekranie"
+      },
+      "timeout_critical": {
+        "title": "Limit czasu pilnych",
+        "desc": "Jak długo pilne powiadomienia pozostają na ekranie"
+      },
+      "override_timeouts": {
+        "title": "Zastępuj limity czasu aplikacji",
+        "desc": "Domyślnie powyższe wartości są używane tylko wtedy, gdy aplikacja nie ustawia własnego limitu czasu. Włącz, aby używać ich zawsze"
+      },
+      "timeout_never": "Nigdy",
       "test": "Powiadomienie testowe",
-      "test_desc": "To jest powiadomienie testowe"
+      "test_desc": "To jest powiadomienie testowe",
+      "style": {
+        "classic": "Klasyczny",
+        "material": "Material",
+        "christmas": "Boże Narodzenie",
+        "preview_summary": "Nowa wiadomość",
+        "preview_body": "Chodźmy później na kawę",
+        "default": {
+          "title": "Zwykłe powiadomienia",
+          "desc": "Wybierz wygląd zwykłych powiadomień aplikacji"
+        },
+        "screenshot": {
+          "title": "Powiadomienia o zrzutach ekranu",
+          "desc": "Wybierz wygląd powiadomień o zapisanych zrzutach"
+        },
+        "weather": {
+          "title": "Powiadomienia pogodowe",
+          "desc": "Wybierz wygląd ostrzeżeń i prognoz pogody"
+        },
+        "battery": {
+          "title": "Powiadomienia o baterii",
+          "desc": "Wybierz wygląd ostrzeżeń o baterii"
+        },
+        "update": {
+          "title": "Powiadomienia o aktualizacjach",
+          "desc": "Wybierz wygląd powiadomień o aktualizacjach Serpantinum"
+        },
+        "preview_weather_summary": "Wkrótce ulewa",
+        "preview_weather_body": "Deszcz zacznie się za około 20 minut",
+        "preview_battery_summary": "Niski poziom baterii",
+        "preview_battery_body": "Pozostało 15%",
+        "preview_update_summary": "Dostępna aktualizacja",
+        "preview_update_body": "Nowa wersja Serpantinum jest gotowa",
+        "tab": {
+          "default": "Zwykłe",
+          "screenshot": "Zrzut ekranu",
+          "weather": "Pogoda",
+          "battery": "Bateria",
+          "update": "Aktualizacja"
+        }
+      }
     },
     "idle": {
       "enabled": {
@@ -1096,6 +1301,10 @@
         "title": "Szybkie akcje",
         "desc": "Włącz pływającą nakładkę szybkich akcji"
       },
+      "daily_ping": {
+        "title": "Codzienny ping",
+        "desc": "Wysyła jedno puste żądanie dziennie, aby policzyć aktywnych użytkowników. Żadne dane nie są dołączane"
+      },
       "location": {
         "title": "Lokalizacja",
         "desc": "Skonfiguruj lokalizację dla automatycznego cyklu słońca i pogody",
@@ -1127,7 +1336,7 @@
       "presets": {
         "save": {
           "title": "Zapisz bieżącą konfigurację",
-          "desc": "Zapisz wszystkie ustawienia, widżety i tapety jako preset",
+          "desc": "Zapisz wszystkie ustawienia, widżety, tapety i ekran blokady jako preset",
           "button": "Zapisz preset"
         },
         "empty": "Brak presetów. Zapisz bieżącą konfigurację, aby utworzyć preset",
@@ -1148,6 +1357,38 @@
           "desc": "Dodaj preset z pliku JSON. Użyj przycisku eksportu presetu, aby zapisać kopię do udostępniania",
           "picker": "Wybierz plik presetu",
           "title": "Importuj i eksportuj presety"
+        },
+        "system": {
+          "christmas": "Boże Narodzenie"
+        },
+        "share": {
+          "done": "Preset wyeksportowany",
+          "saved": "Zapisano w {path}",
+          "failed": "Nie udało się wyeksportować presetu",
+          "button": "Udostępnij"
+        },
+        "community": {
+          "installed": "Zainstalowane",
+          "installed_empty": "Nie zainstalowano jeszcze presetów społeczności",
+          "browse_button": "Przeglądaj presety",
+          "by": "autor: {author}",
+          "downloads": "Pobrań: {count}",
+          "installing": "Instalowanie",
+          "loading": "Ładowanie",
+          "offline": "Nie można połączyć się ze sklepem presetów. Sprawdź połączenie",
+          "notfound": "Ten preset już nie istnieje",
+          "error": "Sklep presetów zwrócił błąd",
+          "verify_failed": "Pobrane pliki nie przeszły weryfikacji",
+          "install_failed": "Nie udało się zainstalować presetu",
+          "install": {
+            "title": "Zainstalować ten preset?",
+            "button": "Zainstaluj",
+            "apply": "Zainstaluj i zastosuj",
+            "applying": "Stosowanie presetu"
+          },
+          "from_file": "Z pliku",
+          "file_invalid": "Ten plik nie jest prawidłowym presetem",
+          "file_toolarge": "Ten plik presetu jest za duży"
         }
       }
     },
@@ -1229,10 +1470,51 @@
           "custom": "Własne",
           "follows_hint": "Podąża za tapetą",
           "none": "Nie wybrano tła"
+        },
+        "intro": {
+          "mode": {
+            "title": "Animacja blokady",
+            "random": "Losowe",
+            "custom": "Własny zestaw",
+            "desc_random": "Używaj losowej animacji przy każdej blokadzie ekranu",
+            "desc_custom": "Wybieraj losowo spośród zaznaczonych animacji. Klikaj podglądy, aby je dodać lub usunąć"
+          },
+          "wave": {
+            "name": "Fala"
+          },
+          "christmas": {
+            "name": "Świąteczna zamieć"
+          },
+          "shatter": {
+            "name": "Rozbicie"
+          },
+          "curl": {
+            "name": "Zagięcie strony"
+          },
+          "burn": {
+            "name": "Żarzące spalanie"
+          },
+          "drop": {
+            "name": "Kropla cieczy"
+          },
+          "flip": {
+            "name": "Obrót kafelków"
+          },
+          "glitch": {
+            "name": "Roztopienie glitch"
+          }
+        },
+        "wallpaper_blur": {
+          "title": "Rozmycie tła",
+          "desc": "Jak mocno rozmyte jest tło ekranu blokady"
         }
       }
     },
     "bar": {
+      "accent": {
+        "title": "Kolor akcentu",
+        "desc": "Wybierz, którego koloru motywu używa ten moduł"
+      },
       "modules": {
         "vis": "Wizualizator",
         "actions": "Akcje",
@@ -1241,8 +1523,16 @@
             "name": {
               "pills": "Pigułki",
               "numbers": "Numery",
-              "pacman": "Pacman"
-            }
+              "pacman": "Pacman",
+              "morph": "Morf",
+              "trace": "Ślad",
+              "christmas": "Boże Narodzenie",
+              "christmas_2": "Prezenty świąteczne"
+            },
+            "morph": "Wyraziste zmieniające się kształty",
+            "trace": "Połączone węzły z wędrującym impulsem",
+            "christmas": "Girlanda świecących choinkowych lampek",
+            "christmas_2": "Zapakowane prezenty, które otwierają się na aktywnym obszarze roboczym"
           },
           "name": "Obszary robocze"
         },
@@ -1261,8 +1551,11 @@
             "name": {
               "classic": "Klasyczny",
               "material": "Material",
-              "badge": "Matryca punktowa"
-            }
+              "badge": "Matryca punktowa",
+              "pill": "Pigułka",
+              "christmas": "Boże Narodzenie"
+            },
+            "christmas": "Świąteczny zegar z ostrokrzewem i śniegiem"
           }
         },
         "info": "Nagrywanie/minutnik",
@@ -1278,6 +1571,10 @@
         "bottom": "Dół",
         "left": "Lewo",
         "right": "Prawo"
+      },
+      "monitors": {
+        "title": "Monitory",
+        "desc": "Wybierz, na których monitorach wyświetlać pasek"
       },
       "width": {
         "title": "Szerokość paska",
@@ -1381,8 +1678,14 @@
         "style": {
           "title": "Styl okręgu",
           "desc": "Wygląd wizualny pierścieni postępu",
-          "wave": "Fala",
-          "circle": "Okrąg"
+          "wave": "Pierścienie wypełnione płynną falą",
+          "circle": "Proste pierścienie postępu",
+          "name": {
+            "wave": "Fala",
+            "circle": "Okrąg",
+            "christmas": "Boże Narodzenie"
+          },
+          "christmas": "Pierścienie-bombki z postępem jak laska cukrowa"
         },
         "items": {
           "title": "Statystyki",
@@ -1409,12 +1712,14 @@
             "classic": "Klasyczny",
             "minimal": "Minimalistyczny",
             "text": "Tekst",
-            "button": "Przycisk"
+            "button": "Przycisk",
+            "christmas": "Boże Narodzenie"
           },
           "classic": "Pigułka z gradientowym wypełnieniem fali",
           "minimal": "Kapsułka w stylu iOS/Android",
           "text": "Czysty tekst i ikona bez tła",
-          "button": "Interaktywny przycisk w kształcie pigułki z tłem"
+          "button": "Interaktywny przycisk w kształcie pigułki z tłem",
+          "christmas": "Bateria jak laska cukrowa ze śnieżną czapą"
         }
       },
       "wifi": {
@@ -1431,10 +1736,12 @@
           "desc": "Wybierz wygląd wizualny modułu sieci",
           "name": {
             "button": "Przycisk",
-            "text": "Tekst"
+            "text": "Tekst",
+            "christmas": "Boże Narodzenie"
           },
           "button": "Interaktywny przycisk-pigułka z tłem",
-          "text": "Czysty tekst i ikona bez tła"
+          "text": "Czysty tekst i ikona bez tła",
+          "christmas": "Świąteczna pigułka ze śnieżną czapą i ostrokrzewem"
         }
       },
       "bt": {
@@ -1451,10 +1758,12 @@
           "desc": "Wybierz wygląd wizualny modułu Bluetooth",
           "name": {
             "button": "Przycisk",
-            "text": "Tekst"
+            "text": "Tekst",
+            "christmas": "Boże Narodzenie"
           },
           "button": "Interaktywny przycisk-pigułka z tłem",
-          "text": "Czysty tekst i ikona bez tła"
+          "text": "Czysty tekst i ikona bez tła",
+          "christmas": "Świąteczna pigułka ze śnieżną czapą i ostrokrzewem"
         }
       },
       "vol": {
@@ -1471,10 +1780,12 @@
           "desc": "Wybierz wygląd wizualny modułu głośności",
           "name": {
             "button": "Przycisk",
-            "text": "Tekst"
+            "text": "Tekst",
+            "christmas": "Boże Narodzenie"
           },
           "button": "Interaktywny przycisk-pigułka z tłem",
-          "text": "Czysty tekst i ikona bez tła"
+          "text": "Czysty tekst i ikona bez tła",
+          "christmas": "Świąteczna pigułka ze śnieżną czapą i ostrokrzewem"
         }
       },
       "kb": {
@@ -1487,10 +1798,12 @@
           "desc": "Wybierz wygląd wizualny modułu klawiatury",
           "name": {
             "button": "Przycisk",
-            "text": "Tekst"
+            "text": "Tekst",
+            "christmas": "Boże Narodzenie"
           },
           "button": "Interaktywny przycisk-pigułka z tłem",
-          "text": "Czysty tekst i ikona bez tła"
+          "text": "Czysty tekst i ikona bez tła",
+          "christmas": "Świąteczna pigułka ze śnieżną czapą i ostrokrzewem"
         }
       },
       "media": {
@@ -1519,6 +1832,18 @@
         "preview": {
           "title": "Tytuł utworu",
           "author": "Song author"
+        },
+        "style": {
+          "title": "Styl multimediów",
+          "desc": "Wybierz wygląd wizualny modułu multimediów",
+          "name": {
+            "classic": "Klasyczny",
+            "ambient": "Ambient",
+            "christmas": "Boże Narodzenie"
+          },
+          "classic": "Miniatura albumu na zwykłym tle",
+          "ambient": "Rozmyta okładka albumu za przyciskami",
+          "christmas": "Ośnieżony odtwarzacz z girlandą i padającym śniegiem"
         }
       },
       "thickness": {
@@ -1533,17 +1858,51 @@
           "launcher": "Launcher",
           "night_light": "Światło nocne",
           "caffeine": "Kofeina",
-          "shuffle": "Losowa tapeta"
+          "shuffle": "Losowa tapeta",
+          "color_picker": "Próbnik kolorów",
+          "clipboard": "Schowek"
         },
         "style": {
           "title": "Styl",
           "desc": "Wybierz wygląd modułu menu",
           "name": {
             "button": "Przycisk",
-            "icon": "Ikona"
+            "icon": "Ikona",
+            "christmas": "Boże Narodzenie"
           },
           "button": "Interaktywne przyciski z ikonami i tłem",
-          "icon": "Czyste ikony bez tła"
+          "icon": "Czyste ikony bez tła",
+          "christmas": "Przyciski-bombki z czapką Mikołaja"
+        }
+      },
+      "weather": {
+        "style": {
+          "title": "Styl pogody",
+          "desc": "Wybierz wygląd modułu pogody",
+          "name": {
+            "default": "Domyślny",
+            "christmas": "Boże Narodzenie"
+          },
+          "default": "Ikona pogody z aktualną temperaturą",
+          "christmas": "Mroźna temperatura ze śniegiem i czapką Mikołaja"
+        },
+        "show_icon": {
+          "title": "Pokaż ikonę",
+          "desc": "Pokazuj ikonę pogody obok temperatury"
+        }
+      },
+      "tray": {
+        "style": {
+          "title": "Styl zasobnika",
+          "desc": "Wybierz wygląd zasobnika systemowego",
+          "name": {
+            "default": "Domyślny",
+            "christmas": "Święta",
+            "halloween": "Halloween"
+          },
+          "default": "Zwykłe ikony zasobnika",
+          "christmas": "Każda aplikacja dostaje własną świąteczną ozdobę",
+          "halloween": "Dynie, nietoperze, pająki i duchy nawiedzają twoje aplikacje"
         }
       }
     },
@@ -1560,7 +1919,8 @@
       "colors": {
         "title": "Motywy kolorystyczne",
         "desc": "Wybierz predefiniowaną paletę barw lub utwórz własny motyw.",
-        "search": "Szukaj motywów..."
+        "search": "Szukaj motywów...",
+        "create": "Utwórz"
       },
       "wallpaper": {
         "title": "Katalog tapet",
@@ -1568,6 +1928,14 @@
         "select_dir": "Wybierz katalog...",
         "select_wallpaper": "Wybierz tapetę",
         "select": "Tapeta",
+        "carousel": {
+          "title": "Karuzela tapet",
+          "desc": "Pokazuj losową tapetę z katalogu według harmonogramu, przechodząc przez wszystkie przed powtórzeniem",
+          "interval": {
+            "title": "Interwał zmiany",
+            "desc": "Sekundy między zmianami tapety, od 10 sekund do tygodnia"
+          }
+        },
         "transition": {
           "mode": {
             "title": "Przejście",
@@ -1596,6 +1964,31 @@
             "name": "Farba",
             "desc": "Maluj nową tapetę komórka po komórce z kolonii rosnących na ekranie"
           },
+          "wave": {
+            "name": "Płynna fala",
+            "desc": "Przesuwa zakrzywioną falę cieczy przez cały ekran",
+            "direction_desc": "Krawędź lub narożnik, od którego zaczyna się fala"
+          },
+          "blinds": {
+            "name": "Żaluzje",
+            "desc": "Otwiera równoległe lamele na ekranie w przesuniętej fali",
+            "orientation_desc": "Oś, wzdłuż której otwierają się żaluzje"
+          },
+          "clock": {
+            "name": "Przejście zegarowe",
+            "desc": "Zamiata zgodnie z ruchem wskazówek zegara jak wiązka radaru",
+            "origin_desc": "Punkt, wokół którego obraca się przejście"
+          },
+          "hex": {
+            "name": "Siatka sześciokątów",
+            "desc": "Odsłania nową tapetę przez falujący plaster miodu",
+            "size_title": "Rozmiar sześciokąta",
+            "size_desc": "Rozmiar każdego sześciokątnego kafelka w siatce"
+          },
+          "ink": {
+            "name": "Rozlewanie tuszu",
+            "desc": "Rozlewa się organicznie po ekranie niczym tusz akwarelowy"
+          },
           "orientation": {
             "title": "Orientacja",
             "desc": "Oś, wzdłuż której otwiera się przejście",
@@ -1622,6 +2015,19 @@
             "bottom_left": "Od lewego dolnego rogu",
             "bottom_right": "Od prawego dolnego rogu"
           }
+        },
+        "search_provider": {
+          "title": "Dostawca wyszukiwania tapet",
+          "desc": "Gdzie wybór tapet szuka tapet w internecie",
+          "ddg": "DuckDuckGo",
+          "wallhaven": "Wallhaven"
+        },
+        "picker_style": {
+          "title": "Styl wyboru",
+          "desc": "Jak tapety są rozmieszczone w oknie wyboru tapet",
+          "classic": "Klasyczny",
+          "grid": "Siatka",
+          "gallery": "Galeria"
         }
       },
       "element_opacity": {
@@ -1635,6 +2041,10 @@
           "blur": "Rozmycie",
           "liquid": "Płynne szkło"
         }
+      },
+      "christmas_decorations": {
+        "title": "Włącz świąteczne dekoracje",
+        "desc": "Dekoruje okno sieci, pulpit, panel systemowy i inne okna powłoki na święta"
       },
       "apps": {
         "loading": "Wyszukiwanie zainstalowanych aplikacji...",
@@ -1679,6 +2089,13 @@
         "light": "Jasny",
         "dark": "Ciemny",
         "fixed": "Narzucony przez wybrany motyw kolorów. Wybierz Matugen, aby zmienić tryb"
+      },
+      "community_banner": {
+        "title": "Wypróbuj presety społeczności",
+        "desc": "Znajdź motywy stworzone przez innych i zainstaluj je jednym kliknięciem",
+        "open": "Otwórz w ustawieniach",
+        "website": "Odwiedź stronę",
+        "new": "Nowość"
       }
     },
     "file_picker": {
@@ -1694,7 +2111,8 @@
         "music": "Muzyka",
         "documents": "Dokumenty"
       },
-      "done": "Gotowe"
+      "done": "Gotowe",
+      "default": "Domyślny"
     },
     "font_picker": {
       "title": "Wybierz czcionkę",
@@ -1850,6 +2268,9 @@
       "orientation": {
         "horizontal": "Pozioma",
         "vertical": "Pionowa"
+      },
+      "keyboard_layout": {
+        "title": "Pokaż przy zmianie układu klawiatury"
       }
     },
     "common": {
@@ -1971,6 +2392,10 @@
       "background": {
         "title": "Rysuj tło za aplikacjami",
         "desc": "Pokaż panel docka za ikonami aplikacji"
+      },
+      "icons_only": {
+        "title": "Tylko ikony",
+        "desc": "Ukryj ramkę za każdą aplikacją i pokazuj tylko jej ikonę"
       }
     },
     "lyrics_picker": {
@@ -2233,5 +2658,20 @@
   },
   "common": {
     "select": "Wybierz..."
+  },
+  "osd": {
+    "keyboard_layout": "Układ klawiatury"
+  },
+  "whatsnew": {
+    "title": "Co nowego",
+    "exit": "Wyjdź",
+    "notes": {
+      "clipboard": "Historię schowka prowadzi teraz sam Serpantinum, bez cliphist: skopiowane pliki wklejają się jako pliki, a sekrety z menedżerów haseł nigdy nie są zapisywane",
+      "preset_comments": "Komentarze do presetów społeczności z liczbą komentarzy na kartach presetów",
+      "video_presets": "Tapety wideo w presetach społeczności",
+      "lockscreen_presets": "Presety zapisują i udostępniają układ ekranu blokady, z podglądem na stronach presetów",
+      "preset_video_frame": "Karty własnych presetów pokazują klatkę animowanej tapety",
+      "user_widget": "Odświeżony widżet użytkownika w stylu material z ozdobnym nagłówkiem i przyciskiem ponownego uruchomienia"
+    }
   }
 }

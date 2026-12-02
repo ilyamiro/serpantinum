@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls
+import QtQuick.Effects
 import Quickshell
 import "../"
 import "../reusables"
@@ -22,22 +23,52 @@ Rectangle {
     }
 
     property bool showIcon: true
-    readonly property color mutedText: ThemeBackend.liquidGlass ? ThemeBackend.text : ThemeBackend.subtext1
-    readonly property color bodyText: ThemeBackend.liquidGlass ? ThemeBackend.text : ThemeBackend.subtext0
+    readonly property color mutedText: ThemeBackend.blurBackground ? ThemeBackend.text : ThemeBackend.subtext1
+    readonly property color bodyText: ThemeBackend.blurBackground ? ThemeBackend.text : ThemeBackend.subtext0
     property int urgency: model && typeof model.urgency !== "undefined" ? model.urgency : 1
 
     readonly property bool isDragging: cardHover.draggingH || cardHover.draggingV
     readonly property bool isHovered: cardHover.containsMouse || cardHover.pressed || isDragging
     readonly property bool isPopup: delegateWrapper && delegateWrapper.isPopupContext ? true : false
 
-    property color accentColor: urgency === 2 ? ThemeBackend.red : ThemeBackend.blue
+    property string styleType: "default"
+    property string cardStyle: {
+        let n = Config.rawSettings ? Config.rawSettings.notifications : null;
+        let v = n ? n[styleType + "Style"] : undefined;
+        return v ? String(v) : "classic";
+    }
+    readonly property bool isChristmas: cardStyle === "christmas"
+    readonly property bool isMaterial: cardStyle === "material"
+    readonly property bool decorActive: visible && (!Window.window || Window.window.visible)
+
+    property color accentColor: isChristmas ? (urgency === 2 ? Festive.red : Festive.green) : (urgency === 2 ? ThemeBackend.red : (isMaterial ? ThemeBackend.mauve : ThemeBackend.blue))
+    property real cardRadius: isChristmas ? Math.max(ThemeBackend.borderRadius, s(16)) : (isMaterial ? Math.max(ThemeBackend.borderRadius, s(20)) : ThemeBackend.borderRadius)
+    property real contentTopPad: isChristmas ? s(20) : (isMaterial ? s(12) : s(10))
+    property real contentBottomPad: isChristmas ? s(18) : (isMaterial ? s(12) : s(10))
+    property color cardSurface: isChristmas ? Qt.tint(ThemeBackend.surface1, Qt.rgba(Festive.green.r, Festive.green.g, Festive.green.b, 0.08)) : (isMaterial ? Qt.tint(ThemeBackend.surface1, Qt.rgba(ThemeBackend.mauve.r, ThemeBackend.mauve.g, ThemeBackend.mauve.b, 0.07)) : ThemeBackend.surface1)
+    property bool roundClip: isChristmas || isMaterial
+    property bool iconBoxVisible: !isMaterial
+    property bool materialIconFrame: true
+    property string dotGlyph: isChristmas ? "\uf2dc" : "•"
+    property string dotFont: isChristmas ? ThemeBackend.iconFont : ThemeBackend.fontFamily
+    property real dotSize: isChristmas ? s(9) : s(10)
+    property color dotColor: isChristmas ? Festive.gold : (isMaterial ? accentColor : mutedText)
+    property string decorUnderFile: isChristmas ? "ChristmasUnder.qml" : (isMaterial ? "MaterialDecor.qml" : "")
+    property string decorOverFile: isChristmas ? "ChristmasOver.qml" : ""
+
+    function loadStyleDecor(loader, file) {
+        if (file === "") loader.source = "";
+        else loader.setSource(Qt.resolvedUrl("styles/" + file), { card: typeRoot });
+    }
     property string fullSummary: ""
     property string fullBody: ""
     property string combinedBodyText: fullBody
     property int msgCount: 1
-    readonly property bool canExpand: fullBody.length > 50 || fullBody.indexOf("\n") !== -1 || (delegateWrapper && delegateWrapper.actionArray && delegateWrapper.actionArray.length > 0)
+    readonly property bool canExpand: fullBody.length > 50 || fullBody.indexOf("\n") !== -1 || !!(delegateWrapper && delegateWrapper.actionArray && delegateWrapper.actionArray.length > 0)
 
     property alias bgContent: bgContainer.data
+    property alias decorUnder: decorUnderContainer.data
+    property alias decorOver: decorOverContainer.data
     property bool iconFullBleed: false
     property alias iconArea: iconContainer.data
     property alias headerArea: headerContentContainer.data
@@ -121,7 +152,7 @@ Rectangle {
         } else if (isYesterday) {
             timeText = I18n.t("datetime.yesterday", { time: timePart });
         } else if (diffDays < 7) {
-            let dayName = Qt.formatDateTime(notifDate, "dddd");
+            let dayName = notifDate.toLocaleDateString(Qt.locale(I18n.qtLocaleName), "dddd");
             timeText = dayName + " " + timePart;
         } else {
             timeText = Qt.formatDateTime(notifDate, "yyyy-MM-dd ") + timePart;
@@ -417,13 +448,30 @@ Rectangle {
     }
 
     Rectangle {
+        id: cardMask
+        width: visualItem.width
+        height: visualItem.height
+        radius: visualItem.radius
+        visible: false
+        layer.enabled: typeRoot.roundClip
+    }
+
+    Rectangle {
         id: visualItem
         anchors.fill: parent
-        radius: ThemeBackend.borderRadius
+        radius: typeRoot.cardRadius
         clip: true
-        implicitHeight: cardContent.implicitHeight + s(20)
+        layer.enabled: typeRoot.roundClip
+        layer.smooth: true
+        layer.effect: MultiEffect {
+            maskEnabled: true
+            maskSource: cardMask
+            maskThresholdMin: 0.5
+            maskSpreadAtMin: 1.0
+        }
+        implicitHeight: cardContent.implicitHeight + typeRoot.contentTopPad + typeRoot.contentBottomPad
 
-        property color baseColor: typeRoot.readState === false ? Qt.lighter(ThemeBackend.surface1, 1.05) : ThemeBackend.surface1
+        property color baseColor: typeRoot.readState === false ? Qt.lighter(typeRoot.cardSurface, 1.05) : typeRoot.cardSurface
         color: ThemeBackend.faded((cardHover.pressed && !cardHover.draggingH && !cardHover.draggingV) ? Qt.darker(baseColor, 1.1) : (cardHover.containsMouse && !cardHover.draggingH && !cardHover.draggingV ? Qt.lighter(baseColor, 1.05) : baseColor))
 
         scale: (cardHover.pressed && !cardHover.draggingH && !cardHover.draggingV) ? 0.98 : 1.0
@@ -548,6 +596,19 @@ Rectangle {
         }
 
         Item {
+            id: decorUnderContainer
+            anchors.fill: parent
+
+            Loader {
+                id: styleUnderLoader
+                anchors.fill: parent
+                readonly property string file: typeRoot.decorUnderFile
+                onFileChanged: typeRoot.loadStyleDecor(styleUnderLoader, file)
+                Component.onCompleted: typeRoot.loadStyleDecor(styleUnderLoader, file)
+            }
+        }
+
+        Item {
             id: bgContainer
             anchors.fill: parent
         }
@@ -558,6 +619,7 @@ Rectangle {
             anchors.right: parent.right
             anchors.top: parent.top
             anchors.margins: s(10)
+            anchors.topMargin: typeRoot.contentTopPad
             spacing: s(4)
 
             RowLayout {
@@ -581,12 +643,13 @@ Rectangle {
                         anchors.bottomMargin: -s(1.5)
                         radius: parent.boxRadius
                         color: Qt.rgba(0, 0, 0, 0.12)
-                        visible: !ThemeBackend.glassActive
+                        visible: !ThemeBackend.glassActive && typeRoot.iconBoxVisible
                     }
 
                     Rectangle {
                         anchors.fill: parent
                         radius: parent.boxRadius
+                        visible: typeRoot.iconBoxVisible
                         color: iconBoxGlass.active ? "transparent" : ThemeBackend.faded(typeRoot.urgency === 2 ? Qt.tint(ThemeBackend.surface2, Qt.rgba(urgencyGlow.deepRed.r, urgencyGlow.deepRed.g, urgencyGlow.deepRed.b, 0.12)) : ThemeBackend.surface2)
 
                         Behavior on color { ColorAnimation { duration: 250 } }
@@ -661,10 +724,10 @@ Rectangle {
                             id: dotLabel
                             x: I18n.rtl ? (collapsedSummary.x - implicitWidth - s(6)) : (collapsedSummary.x + collapsedSummary.width + s(6))
                             anchors.verticalCenter: parent.verticalCenter
-                            text: "•"
-                            font.family: ThemeBackend.fontFamily
-                            font.pixelSize: s(10)
-                            color: typeRoot.mutedText
+                            text: typeRoot.dotGlyph
+                            font.family: typeRoot.dotFont
+                            font.pixelSize: typeRoot.dotSize
+                            color: typeRoot.dotColor
                             opacity: (!typeRoot.timeOnNextRowCollapsed) ? Math.max(0.0, 1.0 - typeRoot.expandProgress * 3.0) : 0.0
                             visible: opacity > 0.0
                         }
@@ -721,10 +784,10 @@ Rectangle {
                                 }
 
                                 Text {
-                                    text: "•"
-                                    font.family: ThemeBackend.fontFamily
-                                    font.pixelSize: s(10)
-                                    color: typeRoot.mutedText
+                                    text: typeRoot.dotGlyph
+                                    font.family: typeRoot.dotFont
+                                    font.pixelSize: typeRoot.dotSize
+                                    color: typeRoot.dotColor
                                     anchors.verticalCenter: parent.verticalCenter
                                     visible: typeRoot.summaryLastWord !== ""
                                 }
@@ -897,6 +960,19 @@ Rectangle {
                         }
                     }
                 }
+            }
+        }
+
+        Item {
+            id: decorOverContainer
+            anchors.fill: parent
+
+            Loader {
+                id: styleOverLoader
+                anchors.fill: parent
+                readonly property string file: typeRoot.decorOverFile
+                onFileChanged: typeRoot.loadStyleDecor(styleOverLoader, file)
+                Component.onCompleted: typeRoot.loadStyleDecor(styleOverLoader, file)
             }
         }
     }

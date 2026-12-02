@@ -1,10 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
-import Quickshell.Io
-import Quickshell.Bluetooth
-import Quickshell.Networking
-import Quickshell.Services.Pipewire
 import "../"
 import "../reusables"
 
@@ -63,78 +59,87 @@ Rectangle {
                 accentColor: ThemeBackend.surface1
                 textColor: isHoveredOrHighlighted ? ThemeBackend.text : (panel.sysMuted ? ThemeBackend.overlay0 : panel.volColor)
                 onClicked: {
-                    if (Audio.defaultSink) {
-                        Audio.toggleMute(Audio.defaultSink);
+                    if (Audio.effectiveSink) {
+                        Audio.toggleMute(Audio.effectiveSink);
                     }
                 }
             }
 
-            Timer {
-                id: volCmdThrottle
-                interval: 50
-                property int targetPct: -1
-                onTriggered: {
-                    if (targetPct >= 0) {
-                        if (targetPct > 0 && panel.sysMuted) {
-                            if (Audio.defaultSink && Audio.defaultSink.audio && Audio.defaultSink.audio.muted) {
-                                Audio.toggleMute(Audio.defaultSink);
-                            }
-                        }
-                        if (Audio.defaultSink) {
-                            Audio.setVolume(Audio.defaultSink, targetPct);
-                        }
-                        targetPct = -1;
-                    }
-                }
-            }
-
-            Draggable {
-                id: volSlider
+            Item {
+                id: volSliderSlot
                 Layout.fillWidth: true
-                implicitHeight: panel.s(18)
-                from: 0.0
-                to: 100.0
-                stepSize: 1.0
-                showValueBubble: true
-                valueFormatter: function(v) { return Math.round(v) }
-                value: panel.sysVolume
-                backgroundColor: ThemeBackend.surface1
-                accentColor: panel.sysMuted ? ThemeBackend.surface2 : panel.volColor
-                gradColor1: panel.sysMuted ? ThemeBackend.surface2 : panel.volColor
-                gradColor2: panel.sysMuted ? ThemeBackend.surface2 : Qt.lighter(panel.volColor, 1.05)
-                gradColor3: panel.sysMuted ? ThemeBackend.surface2 : Qt.lighter(panel.volColor, 1.10)
-                cornerRadius: panel.s(6)
-                handleSize: panel.s(22)
+                implicitWidth: volSlider.implicitWidth
+                implicitHeight: volSlider.implicitHeight
 
-                handleColor: panel.sysMuted ? ThemeBackend.overlay0 : Qt.lighter(panel.volColor, 1.15)
-                handleHoverColor: panel.sysMuted ? ThemeBackend.subtext0 : Qt.lighter(panel.volColor, 1.5)
-                handleDragColor: panel.sysMuted ? ThemeBackend.text : Qt.lighter(panel.volColor, 1.45)
-                handleBorderColor: Qt.rgba(0, 0, 0, 0.2)
-
-                onDragStarted: {
-                    volSyncDelay.stop();
-                    panel.isDraggingVol = true;
-                }
-                onDragFinished: {
-                    if (volCmdThrottle.running && volCmdThrottle.targetPct >= 0) {
-                        volCmdThrottle.stop();
-                        if (volCmdThrottle.targetPct > 0 && panel.sysMuted) {
-                            if (Audio.defaultSink && Audio.defaultSink.audio && Audio.defaultSink.audio.muted) {
-                                Audio.toggleMute(Audio.defaultSink);
-                            }
+                Loader {
+                    anchors.fill: parent
+                    active: Festive.decorations
+                    sourceComponent: Component {
+                        SystemPanelControlGlow {
+                            panel: slidersBox.panel
+                            tint: slidersBox.panel.sysMuted ? Festive.red : Qt.tint(Festive.green, Qt.rgba(Festive.gold.r, Festive.gold.g, Festive.gold.b, 0.25))
+                            active: !slidersBox.panel.sysMuted && slidersBox.panel.sysVolume > 0
+                            u: volSlider.height > 0 ? volSlider.height / 18 : 1
+                            spreadX: 28
+                            spreadY: 18
                         }
-                        if (Audio.defaultSink) {
-                            Audio.setVolume(Audio.defaultSink, volCmdThrottle.targetPct);
-                        }
-                        volCmdThrottle.targetPct = -1;
                     }
-                    volSyncDelay.restart();
                 }
-                onMoved: (val) => {
-                    let pct = Math.max(0, Math.min(100, Math.round(val)));
-                    volSlider.value = pct;
-                    volCmdThrottle.targetPct = pct;
-                    if (!volCmdThrottle.running) volCmdThrottle.start();
+
+                Draggable {
+                    id: volSlider
+                    anchors.fill: parent
+                    implicitHeight: panel.s(18)
+                    from: 0.0
+                    to: 100.0
+                    stepSize: 1.0
+                    showValueBubble: true
+                    valueFormatter: function(v) { return Math.round(v) }
+                    value: panel.sysVolume
+                    backgroundColor: Festive.decorations ? Qt.darker(Festive.red, 1.75) : ThemeBackend.surface1
+                    accentColor: Festive.decorations ? (panel.sysMuted ? Qt.darker(Festive.red, 1.45) : Festive.green) : (panel.sysMuted ? ThemeBackend.surface2 : panel.volColor)
+                    gradColor1: Festive.decorations ? (panel.sysMuted ? Qt.darker(Festive.red, 1.45) : Festive.green) : (panel.sysMuted ? ThemeBackend.surface2 : panel.volColor)
+                    gradColor2: Festive.decorations ? (panel.sysMuted ? Qt.darker(Festive.red, 1.45) : Qt.lighter(Festive.green, 1.05)) : (panel.sysMuted ? ThemeBackend.surface2 : Qt.lighter(panel.volColor, 1.05))
+                    gradColor3: Festive.decorations ? (panel.sysMuted ? Qt.darker(Festive.red, 1.45) : Qt.lighter(Festive.green, 1.10)) : (panel.sysMuted ? ThemeBackend.surface2 : Qt.lighter(panel.volColor, 1.10))
+                    cornerRadius: panel.s(6)
+                    handleSize: panel.s(22)
+
+                    handleColor: Festive.decorations ? Festive.cream : (panel.sysMuted ? ThemeBackend.overlay0 : Qt.lighter(panel.volColor, 1.15))
+                    handleHoverColor: Festive.decorations ? Festive.cream : (panel.sysMuted ? ThemeBackend.subtext0 : Qt.lighter(panel.volColor, 1.5))
+                    handleDragColor: Festive.decorations ? Festive.cream : (panel.sysMuted ? ThemeBackend.text : Qt.lighter(panel.volColor, 1.45))
+                    handleBorderColor: Qt.rgba(0, 0, 0, 0.2)
+
+                    onDragStarted: {
+                        volSyncDelay.stop();
+                        panel.isDraggingVol = true;
+                    }
+                    onDragFinished: {
+                        Audio.flushVolume();
+                        volSyncDelay.restart();
+                    }
+                    onMoved: (val) => {
+                        let pct = Math.max(0, Math.min(100, Math.round(val)));
+                        volSlider.value = pct;
+                        if (Audio.effectiveSink) {
+                            Audio.setVolumeAndUnmute(Audio.effectiveSink, pct, true);
+                        }
+                    }
+                }
+
+                Loader {
+                    anchors.fill: parent
+                    active: Festive.decorations
+                    sourceComponent: Component {
+                        SystemPanelSliderChristmasDecor {
+                            panel: slidersBox.panel
+                            slider: volSlider
+                            stripeColor: Festive.red
+                            creamColor: Festive.cream
+                            muted: slidersBox.panel.sysMuted
+                            showHolly: true
+                            seed: 71
+                        }
+                    }
                 }
             }
         }
@@ -152,67 +157,82 @@ Rectangle {
                 accentColor: ThemeBackend.surface1
                 textColor: isHoveredOrHighlighted ? ThemeBackend.text : panel.briColor
                 onClicked: {
-                    briCmdThrottle.stop();
-                    briCmdThrottle.targetPct = -1;
-                    let target = panel.sysBrightness > 0 ? 0 : 100;
-                    panel.sysBrightness = target;
-                    Quickshell.execDetached(["serpantinum-core", "brightness", "set", target.toString()]);
+                    Brightness.toggle();
                 }
             }
 
-            Timer {
-                id: briCmdThrottle
-                interval: 120
-                property int targetPct: -1
-                onTriggered: {
-                    if (targetPct >= 0) {
-                        Quickshell.execDetached(["serpantinum-core", "brightness", "set", targetPct.toString()]);
-                        targetPct = -1;
-                    }
-                }
-            }
-
-            Draggable {
-                id: briSlider
+            Item {
+                id: briSliderSlot
                 Layout.fillWidth: true
-                implicitHeight: panel.s(18)
-                from: 0.0
-                to: 100.0
-                stepSize: 1.0
-                showValueBubble: true
-                valueFormatter: function(v) { return Math.round(v) }
-                value: panel.sysBrightness
-                backgroundColor: ThemeBackend.surface1
-                accentColor: panel.briColor
-                gradColor1: panel.briColor
-                gradColor2: Qt.lighter(panel.briColor, 1.05)
-                gradColor3: Qt.lighter(panel.briColor, 1.10)
-                cornerRadius: panel.s(6)
-                handleSize: panel.s(22)
+                implicitWidth: briSlider.implicitWidth
+                implicitHeight: briSlider.implicitHeight
 
-                handleColor: Qt.lighter(panel.briColor, 1.15)
-                handleHoverColor: Qt.lighter(panel.briColor, 1.3)
-                handleDragColor: Qt.lighter(panel.briColor, 1.45)
-                handleBorderColor: Qt.rgba(0, 0, 0, 0.2)
-
-                onDragStarted: {
-                    briSyncDelay.stop();
-                    panel.isDraggingBri = true;
-                }
-                onDragFinished: {
-                    if (briCmdThrottle.targetPct >= 0) {
-                        briCmdThrottle.stop();
-                        Quickshell.execDetached(["serpantinum-core", "brightness", "set", briCmdThrottle.targetPct.toString()]);
-                        briCmdThrottle.targetPct = -1;
+                Loader {
+                    anchors.fill: parent
+                    active: Festive.decorations
+                    sourceComponent: Component {
+                        SystemPanelControlGlow {
+                            panel: slidersBox.panel
+                            tint: Festive.gold
+                            active: slidersBox.panel.sysBrightness > 0
+                            u: briSlider.height > 0 ? briSlider.height / 18 : 1
+                            spreadX: 28
+                            spreadY: 18
+                        }
                     }
-                    briSyncDelay.restart();
                 }
-                onMoved: (val) => {
-                    let pct = Math.max(0, Math.min(100, Math.round(val)));
-                    panel.sysBrightness = pct;
-                    briSlider.value = pct;
-                    briCmdThrottle.targetPct = pct;
-                    if (!briCmdThrottle.running) briCmdThrottle.start();
+
+                Draggable {
+                    id: briSlider
+                    anchors.fill: parent
+                    implicitHeight: panel.s(18)
+                    from: 0.0
+                    to: 100.0
+                    stepSize: 1.0
+                    showValueBubble: true
+                    valueFormatter: function(v) { return Math.round(v) }
+                    value: panel.sysBrightness
+                    backgroundColor: Festive.decorations ? Qt.darker(Festive.red, 1.75) : ThemeBackend.surface1
+                    accentColor: Festive.decorations ? Festive.gold : panel.briColor
+                    gradColor1: Festive.decorations ? Festive.gold : panel.briColor
+                    gradColor2: Festive.decorations ? Qt.lighter(Festive.gold, 1.05) : Qt.lighter(panel.briColor, 1.05)
+                    gradColor3: Festive.decorations ? Qt.lighter(Festive.gold, 1.10) : Qt.lighter(panel.briColor, 1.10)
+                    cornerRadius: panel.s(6)
+                    handleSize: panel.s(22)
+
+                    handleColor: Festive.decorations ? Festive.cream : Qt.lighter(panel.briColor, 1.15)
+                    handleHoverColor: Festive.decorations ? Festive.cream : Qt.lighter(panel.briColor, 1.3)
+                    handleDragColor: Festive.decorations ? Festive.cream : Qt.lighter(panel.briColor, 1.45)
+                    handleBorderColor: Qt.rgba(0, 0, 0, 0.2)
+
+                    onDragStarted: {
+                        briSyncDelay.stop();
+                        panel.isDraggingBri = true;
+                    }
+                    onDragFinished: {
+                        Brightness.flush();
+                        briSyncDelay.restart();
+                    }
+                    onMoved: (val) => {
+                        let pct = Math.max(0, Math.min(100, Math.round(val)));
+                        briSlider.value = pct;
+                        Brightness.set(pct);
+                    }
+                }
+
+                Loader {
+                    anchors.fill: parent
+                    active: Festive.decorations
+                    sourceComponent: Component {
+                        SystemPanelSliderChristmasDecor {
+                            panel: slidersBox.panel
+                            slider: briSlider
+                            stripeColor: Festive.gold
+                            creamColor: Festive.cream
+                            showHolly: false
+                            seed: 79
+                        }
+                    }
                 }
             }
         }

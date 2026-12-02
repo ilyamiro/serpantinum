@@ -1,0 +1,5 @@
+[general]
+show_cheatsheet = false
+autostart = [
+  "serpantinumd start",
+]

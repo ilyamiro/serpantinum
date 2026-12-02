@@ -3,6 +3,7 @@ import Quickshell
 import Quickshell.Services.UPower
 import "../../../reusables"
 import "../../../"
+import "../christmas"
 
 Item {
     id: root
@@ -27,8 +28,15 @@ Item {
     readonly property int batCapacity: (UPower.displayDevice.ready && hasBattery) ? Math.round(UPower.displayDevice.percentage * 100) : 0
     readonly property bool isCharging: hasBattery && UPower.displayDevice.ready && (UPower.displayDevice.state === UPowerDeviceState.Charging || UPower.displayDevice.state === UPowerDeviceState.FullyCharged)
 
+    readonly property bool christmasRunning: Festive.decorations && root.visible
+
     readonly property color batColor: {
         if (!hasBattery) return ThemeBackend.subtext0;
+        if (Festive.decorations) {
+            if (isCharging) return Festive.green;
+            if (batCapacity <= 20) return Festive.red;
+            return Festive.blue;
+        }
         if (isCharging) return ThemeBackend.green;
         if (batCapacity <= 20) return ThemeBackend.red;
         return ThemeBackend.blue;
@@ -67,5 +75,23 @@ Item {
         isLive: root.visible
         compact: root.compactMode
         scaleFunc: Scaler.s
+    }
+
+    Loader {
+        active: Festive.decorations
+        anchors.fill: parent
+        z: 10
+        sourceComponent: WidgetBaubleAccent {
+            anchors.fill: parent
+            diameter: Math.min(width, height)
+            running: root.christmasRunning
+            showCap: true
+            showCandyRing: root.isCharging
+            ringOpacity: 0.5
+            showHolly: true
+            showSparkle: true
+            mirrored: I18n.rtl
+            seed: 443
+        }
     }
 }

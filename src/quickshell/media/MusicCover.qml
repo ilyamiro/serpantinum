@@ -65,7 +65,7 @@ Item {
             width: (coverHost.artRadius * 2) + (coverHost.maxBarHeight * 2.2)
             height: width
             radius: width / 2
-            color: ThemeBackend.mauve || "#cba6f7"
+            color: Festive.decorations ? Festive.green : (ThemeBackend.mauve || "#cba6f7")
             opacity: (root.targetPlayer && root.targetPlayer.isPlaying) ? (0.005 + (root.bassLevel * 0.035)) : 0.0
             scale: 0.985 + (root.bassLevel * 0.0375)
 
@@ -89,7 +89,7 @@ Item {
             width: (coverHost.artRadius * 2) + (coverHost.maxBarHeight * 1.5)
             height: width
             radius: width / 2
-            color: ThemeBackend.mauve || "#cba6f7"
+            color: Festive.decorations ? Festive.gold : (ThemeBackend.mauve || "#cba6f7")
             opacity: (root.targetPlayer && root.targetPlayer.isPlaying) ? (0.01 + (root.kickLevel * 0.055)) : 0.0
             scale: 0.992 + (root.kickLevel * 0.02625)
 
@@ -114,7 +114,7 @@ Item {
             height: width
             active: root.spectrumRegistered
             count: root.barCount
-            color: ThemeBackend.mauve || "#cba6f7"
+            color: Festive.decorations ? Festive.green : (ThemeBackend.mauve || "#cba6f7")
             mirrored: false
             curve: 1.15
             threshold: 0.0
@@ -142,7 +142,7 @@ Item {
                 width: parent.width + root.s(12)
                 height: parent.height + root.s(12)
                 radius: width / 2
-                color: ThemeBackend.mauve || "#cba6f7"
+                color: Festive.decorations ? Festive.gold : (ThemeBackend.mauve || "#cba6f7")
                 opacity: (root.targetPlayer && root.targetPlayer.isPlaying) ? (0.35 + root.kickLevel * 0.25) : 0.0
                 Behavior on opacity { NumberAnimation { duration: 500 } }
                 layer.enabled: true
@@ -159,14 +159,16 @@ Item {
                 radius: width / 2
                 color: ThemeBackend.surface1 || "#45475a"
                 border.width: discContainer.borderWidth
-                border.color: (root.targetPlayer && root.targetPlayer.isPlaying) ? (ThemeBackend.mauve || "#cba6f7") : (ThemeBackend.overlay0 || "#6c7086")
+                border.color: (root.targetPlayer && root.targetPlayer.isPlaying)
+                    ? (Festive.decorations ? Festive.green : (ThemeBackend.mauve || "#cba6f7"))
+                    : (ThemeBackend.overlay0 || "#6c7086")
                 Behavior on border.color { ColorAnimation { duration: 500 } }
 
-                NumberAnimation on rotation {
-                    from: 0; to: 360; duration: 25000
-                    loops: Animation.Infinite
-                    running: root.active
-                    paused: root.active && !(root.targetPlayer && root.targetPlayer.isPlaying)
+                FrameAnimation {
+                    running: root.active && Boolean(root.targetPlayer && root.targetPlayer.isPlaying)
+                    onTriggered: {
+                        vinylBase.rotation = (vinylBase.rotation + Math.min(frameTime, 0.1) * (360.0 / 25.0)) % 360.0;
+                    }
                 }
 
                 Item {
@@ -200,6 +202,8 @@ Item {
                                 id: artImgA
                                 anchors.fill: parent
                                 fillMode: Image.PreserveAspectCrop
+                                asynchronous: true
+                                sourceSize: Qt.size(Math.max(1, Math.ceil(Math.max(coverHost.width, coverHost.Layout.preferredWidth) * 2 * (Screen.devicePixelRatio || 1))), Math.max(1, Math.ceil(Math.max(coverHost.height, coverHost.Layout.preferredHeight) * 2 * (Screen.devicePixelRatio || 1))))
                                 opacity: artCrossfader.showingA && status === Image.Ready ? 1.0 : 0.0
                                 Behavior on opacity { NumberAnimation { duration: 650; easing.type: Easing.InOutQuad } }
                             }
@@ -208,6 +212,8 @@ Item {
                                 id: artImgB
                                 anchors.fill: parent
                                 fillMode: Image.PreserveAspectCrop
+                                asynchronous: true
+                                sourceSize: Qt.size(Math.max(1, Math.ceil(Math.max(coverHost.width, coverHost.Layout.preferredWidth) * 2 * (Screen.devicePixelRatio || 1))), Math.max(1, Math.ceil(Math.max(coverHost.height, coverHost.Layout.preferredHeight) * 2 * (Screen.devicePixelRatio || 1))))
                                 opacity: !artCrossfader.showingA && status === Image.Ready ? 1.0 : 0.0
                                 Behavior on opacity { NumberAnimation { duration: 650; easing.type: Easing.InOutQuad } }
                             }
@@ -257,7 +263,7 @@ Item {
                         anchors.fill: parent
                         radius: width / 2
                         color: {
-                            let m = ThemeBackend.mauve || Qt.rgba(0.8, 0.6, 0.9, 1);
+                            let m = Festive.decorations ? Festive.green : (ThemeBackend.mauve || Qt.rgba(0.8, 0.6, 0.9, 1));
                             return Qt.rgba(m.r, m.g, m.b, 0.08 + (root.kickLevel * 0.08));
                         }
                         opacity: (root.hasTargetPlayer && root.activeArtUrl) ? 1.0 : 0.0
@@ -289,7 +295,7 @@ Item {
                         scale: 1.0 + (root.kickLevel * 0.0135)
                         border.width: 1.5
                         border.color: {
-                            let m = ThemeBackend.mauve || Qt.rgba(0.8, 0.6, 0.9, 1);
+                            let m = Festive.decorations ? Festive.gold : (ThemeBackend.mauve || Qt.rgba(0.8, 0.6, 0.9, 1));
                             return Qt.rgba(m.r, m.g, m.b, 0.45 + (root.kickLevel * 0.4));
                         }
 
@@ -318,6 +324,17 @@ Item {
                                 color: "#0d0e15"
                             }
                         }
+                    }
+                }
+            }
+
+            Loader {
+                z: 10
+                anchors.fill: parent
+                active: Festive.decorations
+                sourceComponent: Component {
+                    MusicCoverChristmasDecor {
+                        root: coverHost.root
                     }
                 }
             }

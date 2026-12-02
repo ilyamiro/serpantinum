@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import QtQuick.Effects
 import Quickshell
+import Quickshell.Io
 import "../../"
 import "../../reusables"
 import "../display"
@@ -27,18 +28,51 @@ Rectangle {
         return presetPalette[key] ? presetPalette[key] : fallback;
     }
 
-    readonly property string wallpaperPath: {
+    readonly property string rawWallpaper: {
         let walls = modelData.wallpapers || {};
-        let p = walls[previewScreen] || walls[Object.keys(walls)[0]] || "";
-        if (!p || /\.(mp4|mkv|mov|webm)$/i.test(p)) return "";
+        return String(modelData.wallpaperFile || walls[previewScreen] || walls[Object.keys(walls)[0]] || "");
+    }
+    readonly property bool wallpaperIsVideo: /\.(mp4|mkv|mov|webm)$/i.test(rawWallpaper)
+    property string videoFrame: ""
+    readonly property string wallpaperPath: {
+        let p = rawWallpaper;
+        if (!p) return "";
+        if (wallpaperIsVideo) return videoFrame;
         return p.indexOf("://") !== -1 ? p : ("file://" + p);
     }
 
+    function loadVideoFrame() {
+        videoFrame = "";
+        frameProc.running = false;
+        if (!wallpaperIsVideo) return;
+        let path = rawWallpaper.indexOf("file://") === 0 ? decodeURIComponent(rawWallpaper.slice(7)) : rawWallpaper;
+        if (path.charAt(0) !== "/") return;
+        frameProc.target = Caching.getCacheDir("preset-frames") + "/" + Qt.md5(path) + ".jpg";
+        frameProc.command = ["bash", "-c",
+            "[ -s \"$2\" ] && [ \"$2\" -nt \"$1\" ] && exit 0\n"
+            + "ffmpeg -y -hide_banner -loglevel error -ss 0.5 -i \"$1\" -frames:v 1 -vf scale=960:-2 -q:v 3 \"$2\" 2>/dev/null\n"
+            + "[ -s \"$2\" ] || ffmpeg -y -hide_banner -loglevel error -i \"$1\" -frames:v 1 -vf scale=960:-2 -q:v 3 \"$2\" 2>/dev/null\n"
+            + "[ -s \"$2\" ]",
+            "_", path, frameProc.target];
+        frameProc.running = true;
+    }
+
+    onRawWallpaperChanged: loadVideoFrame()
+    Component.onCompleted: loadVideoFrame()
+
+    Process {
+        id: frameProc
+        property string target: ""
+        onExited: function(exitCode) {
+            if (exitCode === 0) presetCard.videoFrame = "file://" + frameProc.target;
+        }
+    }
+
     readonly property var snapshotLayers: snapshot ? [snapshot.dock, snapshot.bar].filter(l => l && l.file) : []
-    readonly property var widgetsLayer: (snapshot && snapshot.widgets) ? snapshot.widgets : (tab.capturedWidgets[modelData.id] || null)
+    readonly property var widgetsLayer: (snapshot && snapshot.widgets) ? snapshot.widgets : (modelData.isSystem ? null : (tab.capturedWidgets[modelData.id] || null))
 
     function layerSource(layer) {
-        return layer ? ("file://" + tab.presetsDir + "/" + layer.file + "?v=" + (modelData.created || 0)) : "";
+        return layer ? ("file://" + tab.presetDir(modelData) + "/" + layer.file + "?v=" + (modelData.created || 0)) : "";
     }
 
     readonly property var primaryScreen: Quickshell.screens.length > 0 ? Quickshell.screens[0] : null
@@ -122,7 +156,7 @@ Rectangle {
         anchors.right: parent.right
         anchors.top: parent.top
         height: Math.round(width * presetCard.previewHeight / presetCard.previewWidth)
-        color: presetCard.paletteColor("mantle", Qt.darker(presetCard.accentColor, 1.15))
+        color: presetCard.modelData.isSystem ? "#404040" : presetCard.paletteColor("mantle", Qt.darker(presetCard.accentColor, 1.15))
 
         layer.enabled: true
         layer.effect: MultiEffect {
@@ -213,12 +247,27 @@ Rectangle {
             spacing: rootObj.s(6)
 
             ColumnLayout {
-                Layout.fillWidth: true
                 Layout.alignment: Qt.AlignVCenter
+                Layout.fillWidth: false
+                Layout.minimumWidth: rootObj.s(24)
+                Layout.preferredWidth: Math.ceil(Math.max(nameTextMetrics.advanceWidth, createdLabelMetrics.advanceWidth)) + 2
                 spacing: 0
 
+                TextMetrics {
+                    id: nameTextMetrics
+                    font: nameText.font
+                    text: nameText.text
+                }
+
+                TextMetrics {
+                    id: createdLabelMetrics
+                    font: createdLabel.font
+                    text: createdLabel.text
+                }
+
                 Text {
-                    text: presetCard.modelData.name || presetCard.modelData.id || ""
+                    id: nameText
+                    text: presetCard.modelData.isSystem ? I18n.t("guide.general.presets.system." + presetCard.modelData.id, presetCard.modelData.name || presetCard.modelData.id) : (presetCard.modelData.name || presetCard.modelData.id || "")
                     font.family: ThemeBackend.fontFamily
                     font.pixelSize: rootObj.s(12)
                     font.bold: true
@@ -228,6 +277,7 @@ Rectangle {
                 }
 
                 Text {
+                    id: createdLabel
                     visible: text !== ""
                     text: presetCard.createdText
                     font.family: ThemeBackend.fontFamily
@@ -254,6 +304,11 @@ Rectangle {
                 }
             }
 
+            Item {
+                Layout.fillWidth: true
+                Layout.preferredWidth: 0
+            }
+
             ClickButton {
                 Layout.alignment: Qt.AlignVCenter
                 implicitHeight: rootObj.s(26)
@@ -268,10 +323,27 @@ Rectangle {
                 onTriggered: presetCard.tab.exportPreset(presetCard.modelData)
             }
 
+            ClickButton {
+                visible: !presetCard.modelData.isSystem
+                Layout.alignment: Qt.AlignVCenter
+                implicitHeight: rootObj.s(26)
+                buttonText: I18n.t("guide.general.presets.share.button", "Share")
+                buttonIcon: "\uDB81\uDC97"
+                accentColor: ThemeBackend.surface1
+                textColor: ThemeBackend.text
+                cornerRadius: Math.min(ThemeBackend.borderRadius, rootObj.s(8))
+                horizontalPadding: rootObj.s(10)
+                iconFontSize: rootObj.s(12)
+                textFontSize: rootObj.s(11)
+                onTriggered: presetCard.tab.sharePreset(presetCard.modelData)
+            }
+
             DeleteButton {
-                size: rootObj.s(22)
-                cornerRadius: Math.min(ThemeBackend.borderRadius, rootObj.s(6))
-                iconFontSize: rootObj.s(11)
+                visible: !presetCard.modelData.isSystem
+                size: rootObj.s(26)
+                accentColor: ThemeBackend.surface1
+                cornerRadius: Math.min(ThemeBackend.borderRadius, rootObj.s(8))
+                iconFontSize: rootObj.s(13)
                 Layout.alignment: Qt.AlignVCenter
                 onClicked: presetCard.tab.deletePreset(presetCard.modelData)
             }

@@ -27,14 +27,14 @@ The daemon samples a feed only while a client holds a lease on it. A lease ends 
 | --- | --- |
 | `sysinfo`, `watch sysinfo [--interval S]` | CPU, memory, temperature, network and disk usage in the system monitor |
 | `watch locks` | Caps Lock and Num Lock in the on-screen display |
-| `watch compositor` | Workspaces, windows and keyboard layout on Sway, Niri and Mango |
+| `watch compositor` | Workspaces, windows and keyboard layout on Sway, Niri, Mango and Umbriel |
 | `watch brightness`, `brightness get\|set\|raise\|lower\|backend` | Brightness sliders, keys and the on-screen display |
 | `watch idle MARKER` | Idle inhibition and the sleep lock |
 | `screentime track`, `screentime stats [DATE]` | Counting and reading screen time |
 | `launcher rank`, `launcher log NAME`, `launcher files QUERY` | App ranking, launch counts and file search in the launcher |
 | `monitors` | Monitor lists in the wallpaper picker, the bar's workspace settings and `serpantinum info monitors` |
 | `system can-hibernate`, `system fingerprint` | Whether the system panel offers hibernate, and whether fingerprint unlock is set up |
-| `clipboard list\|pin\|delete\|wipe` | The clipboard history |
+| `watch clipboard`, `clipboard list\|text\|copy\|pin\|delete\|wipe\|export\|decode\|export-db` | The clipboard history |
 
 `serpantinum-core --help` lists every command.
 
@@ -48,7 +48,7 @@ Caps Lock and Num Lock follow the keyboards' LED events when `/dev/input` can be
 
 ### Compositor state
 
-The compositor feed speaks each compositor's own socket: Sway's i3-ipc, Niri's JSON socket and Mango's IPC socket, so following them costs no processes. Every watcher passes the variables that locate its compositor, because the daemon may outlive a login.
+The compositor feed speaks each compositor's own socket: Sway's i3-ipc, Niri's JSON socket, Mango's IPC socket and Umbriel's JSON socket at `$UMBRIEL_SOCKET`, so following them costs no processes. Every watcher passes the variables that locate its compositor, because the daemon may outlive a login.
 
 Hyprland is read natively by the shell. Of Hyprland, the daemon follows only the focused window, which screen time needs.
 
@@ -74,7 +74,31 @@ Screen time counts the focused app once a second into the shell's database, per 
 
 ### Clipboard
 
-The clipboard commands read the history from [cliphist](https://github.com/sentriz/cliphist), which must be installed. Decoded images and pins are kept in the directory passed with `--cache-dir`, by default `$XDG_CACHE_HOME/serpantinum/clipboard`.
+The daemon keeps the clipboard history itself while `watch clipboard` runs, which the shell does from its start. It follows the compositor's clipboard over `ext-data-control-v1`, or `wlr-data-control-unstable-v1` where only that is offered, as Hyprland, Sway, Niri, Mango and Umbriel do. No `wl-paste` watcher or cliphist is needed.
+
+- Every copy is kept with the types that make it paste the same way again: its text, its files (`text/uri-list` and the copy or cut marker of Nautilus, Thunar, Nemo and Dolphin), its HTML and one image. Copying an entry back serves all of them, so files copied in a file manager paste as files again.
+- Copies a password manager marks as secret (`x-kde-passwordManagerHint`) are never read, and neither is the primary selection.
+- The history is `$XDG_STATE_HOME/serpantinum/clipboard/history.sqlite`, readable by you only. Deleted entries are overwritten in the file. It keeps the newest 750 entries and at most 512 MiB besides pinned ones, and a single copy over 64 MiB is skipped.
+- A copy that reappears moves to the top instead of repeating, and copying an entry back keeps its pin.
+- Entries copied from the history stay pasteable while the shell restarts, since the daemon serves them. When the daemon itself stops, as on `serpantinumd stop` or an update, it hands the entry to a small `serpantinum-core clipboard hold` process that serves it until you copy something else.
+- The first `clipboard list` imports cliphist's history once, newest 750 entries with their pins, reading its database directly, so cliphist does not need to stay installed.
+
+Images are written into the directory passed with `--cache-dir`, by default `$XDG_CACHE_HOME/serpantinum/clipboard`, for the shell to show.
+
+#### Without the shell, and with cliphist tools
+
+serpantinum-core is a clipboard manager on its own. Start `serpantinum-core watch clipboard` with your compositor and it records the history without the shell. `clipboard export`, `decode` and `export-db` read the history file directly, so they need neither the shell nor the daemon:
+
+- `serpantinum-core clipboard export` prints the history as `cliphist list` does, an id, a tab and a preview per line, so pickers made for cliphist work with it.
+- `serpantinum-core clipboard decode` prints an entry's data as `cliphist decode` does, taking the id from its argument or from a line on standard input.
+- `serpantinum-core clipboard copy` also takes such a line, and puts the entry back with all of its types, for example files as files.
+- `serpantinum-core clipboard export-db PATH` writes the history as a new cliphist database, which cliphist can read and go on adding to. It never overwrites an existing file.
+
+```sh
+serpantinum-core clipboard copy "$(serpantinum-core clipboard export | fuzzel --dmenu)"
+serpantinum-core clipboard export | fuzzel --dmenu | serpantinum-core clipboard decode | wl-copy
+serpantinum-core clipboard export-db ~/cliphist-db
+```
 
 ## D-Bus
 
@@ -119,7 +143,6 @@ The second command should print one JSON object with your CPU, memory, temperatu
 
 ### Optional tools
 
-- [cliphist](https://github.com/sentriz/cliphist) for the clipboard history
 - `ddcutil` for brightness on external monitors without a backlight
 
 ### Building from source

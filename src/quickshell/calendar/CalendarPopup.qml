@@ -3,6 +3,7 @@ import QtQuick.Layouts
 import QtQuick.Controls
 import "../"
 import "../reusables"
+import "../bar/faces/christmas"
 
 Item {
     id: window
@@ -19,18 +20,13 @@ Item {
     implicitHeight: vertical ? window.s(980) : window.s(420)
 
     readonly property real panelRadius: Math.min(ThemeBackend.borderRadius, window.s(28))
+    readonly property real calendarCardRadius: Math.min(ThemeBackend.borderRadius, window.s(26))
+    readonly property real calendarNavRadius: Math.max(window.s(8), calendarCardRadius - window.s(12))
     property color backgroundColor: Qt.alpha(ThemeBackend.base, ThemeBackend.elementOpacity)
     property real cornerTopLeft: panelRadius
     property real cornerTopRight: panelRadius
     property real cornerBottomLeft: panelRadius
     property real cornerBottomRight: panelRadius
-
-    Timer {
-        id: focusTimer
-        interval: 50
-        repeat: false
-        onTriggered: window.forceActiveFocus()
-    }
 
     Shortcut {
         sequence: "Left"
@@ -99,7 +95,6 @@ Item {
         if (visible) {
             resetState();
             forceActiveFocus();
-            focusTimer.restart();
             window.gridDay = DateTime.now.getDate();
             updateCalendarGrid();
             Weather.refresh(false);
@@ -438,7 +433,6 @@ Item {
         updateCalendarGrid();
         if (visible) {
             forceActiveFocus();
-            focusTimer.restart();
             Weather.refresh(false);
             introAnim.restart();
         }
@@ -528,6 +522,17 @@ Item {
             ]
         }
 
+        Loader {
+            z: 0
+            anchors.fill: parent
+            active: Festive.decorations
+            sourceComponent: Component {
+                CalendarChristmasUnder {
+                    popup: window
+                }
+            }
+        }
+
         GridLayout {
             anchors.fill: parent
             anchors.margins: window.vertical ? window.s(20) : window.s(28)
@@ -543,8 +548,8 @@ Item {
                 Layout.preferredWidth: window.s(270)
                 Layout.preferredHeight: window.vertical ? window.s(290) : window.s(330)
                 Layout.alignment: Qt.AlignVCenter
-                color: calendarGlass.active ? "transparent" : Qt.alpha(ThemeBackend.surface0, 0.2)
-                radius: ThemeBackend.borderRadius
+                color: calendarGlass.active ? "transparent" : (Festive.decorations ? Qt.alpha(Qt.tint(ThemeBackend.surface0, Qt.rgba(Festive.green.r, Festive.green.g, Festive.green.b, 0.16)), 0.28) : Qt.alpha(ThemeBackend.surface0, 0.2))
+                radius: window.calendarCardRadius
 
                 opacity: window.introCalendar
                 transform: Translate { x: -window.s(40) * (1.0 - window.introCalendar) }
@@ -553,7 +558,7 @@ Item {
                     id: calendarGlass
                     anchors.fill: parent
                     radius: parent.radius
-                    tintColor: ThemeBackend.surface0
+                    tintColor: Festive.decorations ? Qt.tint(ThemeBackend.surface0, Qt.rgba(Festive.green.r, Festive.green.g, Festive.green.b, 0.16)) : ThemeBackend.surface0
                     tintAmount: 0.25
                 }
 
@@ -572,31 +577,92 @@ Item {
                         Layout.bottomMargin: window.s(12)
                         layoutDirection: I18n.layoutDirection
 
-                        IconButton {
+                        Item {
                             Layout.preferredWidth: window.s(28)
                             Layout.preferredHeight: window.s(28)
-                            size: window.s(28)
-                            cornerRadius: window.s(8)
-                            buttonIcon: "󰃭"
-                            iconFontSize: window.s(14)
-                            accentColor: ThemeBackend.surface0
-                            textColor: ThemeBackend.text
                             opacity: window.targetMonthOffset !== 0 ? 1.0 : 0.0
                             visible: opacity > 0
                             Behavior on opacity { NumberAnimation { duration: 250 } }
-                            onClicked: { if (window.targetMonthOffset !== 0) window.setMonthOffset(0) }
+
+                            Loader {
+                                anchors.fill: parent
+                                active: Festive.decorations
+                                sourceComponent: Component {
+                                    CalendarControlChristmasGlow {
+                                        glowColor: todayJumpBtn.isHoveredOrHighlighted ? Festive.gold : Festive.red
+                                        activeGlow: true
+                                        running: window.visible
+                                    }
+                                }
+                            }
+
+                            IconButton {
+                                id: todayJumpBtn
+                                anchors.fill: parent
+                                size: window.s(28)
+                                cornerRadius: window.calendarNavRadius
+                                buttonIcon: "󰃭"
+                                iconFontSize: window.s(14)
+                                accentColor: Festive.decorations ? Qt.tint(ThemeBackend.surface0, Qt.rgba(Festive.red.r, Festive.red.g, Festive.red.b, 0.28)) : ThemeBackend.surface0
+                                textColor: Festive.decorations && isHoveredOrHighlighted ? Festive.gold : ThemeBackend.text
+                                onClicked: { if (window.targetMonthOffset !== 0) window.setMonthOffset(0) }
+                            }
+
+                            Loader {
+                                anchors.fill: parent
+                                active: Festive.decorations
+                                sourceComponent: Component {
+                                    CalendarControlChristmasOver {
+                                        detailKind: "bow"
+                                        accentColor: Festive.red
+                                        seed: 67
+                                        running: window.visible
+                                    }
+                                }
+                            }
                         }
 
-                        IconButton {
+                        Item {
                             Layout.preferredWidth: window.s(28)
                             Layout.preferredHeight: window.s(28)
-                            size: window.s(28)
-                            cornerRadius: window.s(8)
-                            buttonIcon: I18n.rtl ? "" : ""
-                            iconFontSize: window.s(14)
-                            accentColor: ThemeBackend.surface0
-                            textColor: ThemeBackend.text
-                            onClicked: window.setMonthOffset(window.targetMonthOffset - 1)
+
+                            Loader {
+                                anchors.fill: parent
+                                active: Festive.decorations
+                                sourceComponent: Component {
+                                    CalendarControlChristmasGlow {
+                                        glowColor: prevMonthBtn.isHoveredOrHighlighted ? Qt.tint(Festive.green, Qt.rgba(Festive.gold.r, Festive.gold.g, Festive.gold.b, 0.45)) : Festive.green
+                                        activeGlow: prevMonthBtn.isHoveredOrHighlighted
+                                        running: window.visible
+                                    }
+                                }
+                            }
+
+                            IconButton {
+                                id: prevMonthBtn
+                                anchors.fill: parent
+                                size: window.s(28)
+                                cornerRadius: window.calendarNavRadius
+                                buttonIcon: I18n.rtl ? "" : ""
+                                iconFontSize: window.s(14)
+                                accentColor: Festive.decorations ? Qt.tint(ThemeBackend.surface0, Qt.rgba(Festive.green.r, Festive.green.g, Festive.green.b, 0.24)) : ThemeBackend.surface0
+                                textColor: Festive.decorations && isHoveredOrHighlighted ? Festive.gold : ThemeBackend.text
+                                onClicked: window.setMonthOffset(window.targetMonthOffset - 1)
+                            }
+
+                            Loader {
+                                anchors.fill: parent
+                                active: Festive.decorations
+                                sourceComponent: Component {
+                                    CalendarControlChristmasOver {
+                                        detailKind: "holly"
+                                        mirrored: I18n.rtl
+                                        accentColor: Festive.red
+                                        seed: 71
+                                        running: window.visible
+                                    }
+                                }
+                            }
                         }
 
                         Text {
@@ -614,16 +680,47 @@ Item {
                             transform: Translate { x: window.calendarContentOffset }
                         }
 
-                        IconButton {
+                        Item {
                             Layout.preferredWidth: window.s(28)
                             Layout.preferredHeight: window.s(28)
-                            size: window.s(28)
-                            cornerRadius: window.s(8)
-                            buttonIcon: I18n.rtl ? "" : ""
-                            iconFontSize: window.s(14)
-                            accentColor: ThemeBackend.surface0
-                            textColor: ThemeBackend.text
-                            onClicked: window.setMonthOffset(window.targetMonthOffset + 1)
+
+                            Loader {
+                                anchors.fill: parent
+                                active: Festive.decorations
+                                sourceComponent: Component {
+                                    CalendarControlChristmasGlow {
+                                        glowColor: nextMonthBtn.isHoveredOrHighlighted ? Qt.tint(Festive.green, Qt.rgba(Festive.gold.r, Festive.gold.g, Festive.gold.b, 0.45)) : Festive.green
+                                        activeGlow: nextMonthBtn.isHoveredOrHighlighted
+                                        running: window.visible
+                                    }
+                                }
+                            }
+
+                            IconButton {
+                                id: nextMonthBtn
+                                anchors.fill: parent
+                                size: window.s(28)
+                                cornerRadius: window.calendarNavRadius
+                                buttonIcon: I18n.rtl ? "" : ""
+                                iconFontSize: window.s(14)
+                                accentColor: Festive.decorations ? Qt.tint(ThemeBackend.surface0, Qt.rgba(Festive.green.r, Festive.green.g, Festive.green.b, 0.24)) : ThemeBackend.surface0
+                                textColor: Festive.decorations && isHoveredOrHighlighted ? Festive.gold : ThemeBackend.text
+                                onClicked: window.setMonthOffset(window.targetMonthOffset + 1)
+                            }
+
+                            Loader {
+                                anchors.fill: parent
+                                active: Festive.decorations
+                                sourceComponent: Component {
+                                    CalendarControlChristmasOver {
+                                        detailKind: "holly"
+                                        mirrored: !I18n.rtl
+                                        accentColor: Festive.red
+                                        seed: 73
+                                        running: window.visible
+                                    }
+                                }
+                            }
                         }
                     }
 
@@ -661,19 +758,53 @@ Item {
 
                         Repeater {
                             model: calendarModel
-                            ClickButton {
+                            Item {
+                                id: dayCellSlot
+                                readonly property bool todayCell: isToday
                                 Layout.fillWidth: true
                                 Layout.fillHeight: true
                                 Layout.preferredWidth: 1
                                 Layout.preferredHeight: 1
-                                enabled: false
-                                buttonText: dayNum
-                                textFontSize: window.s(11.5)
-                                cornerRadius: window.s(5)
-                                horizontalPadding: 0
-                                accentColor: isToday ? window.textAccent : ((ThemeBackend.liquidGlass && !isCurrentMonth) ? ThemeBackend.surface0 : "transparent")
-                                glassTintScale: isToday ? 2.6 : 1.0
-                                textColor: ThemeBackend.liquidGlass ? (isCurrentMonth ? ThemeBackend.text : ThemeBackend.subtext0) : (isToday ? ThemeBackend.base : (isCurrentMonth ? ThemeBackend.text : ThemeBackend.surface0))
+                                z: todayCell && Festive.decorations ? 2 : 0
+
+                                Loader {
+                                    anchors.fill: parent
+                                    active: Festive.decorations && dayCellSlot.todayCell
+                                    sourceComponent: Component {
+                                        CalendarControlChristmasGlow {
+                                            glowColor: Qt.tint(Festive.red, Qt.rgba(Festive.gold.r, Festive.gold.g, Festive.gold.b, 0.28))
+                                            activeGlow: true
+                                            running: window.visible
+                                            spreadX: 20
+                                            spreadY: 16
+                                        }
+                                    }
+                                }
+
+                                ClickButton {
+                                    anchors.fill: parent
+                                    enabled: false
+                                    buttonText: dayNum
+                                    textFontSize: window.s(11.5)
+                                    cornerRadius: window.s(5)
+                                    horizontalPadding: 0
+                                    accentColor: isToday ? (Festive.decorations ? Festive.red : window.textAccent) : ((ThemeBackend.liquidGlass && !isCurrentMonth) ? ThemeBackend.surface0 : "transparent")
+                                    glassTintScale: isToday ? 2.6 : 1.0
+                                    textColor: ThemeBackend.liquidGlass ? (isCurrentMonth ? ThemeBackend.text : ThemeBackend.subtext0) : (isToday ? (Festive.decorations ? Festive.cream : ThemeBackend.base) : (isCurrentMonth ? ThemeBackend.text : ThemeBackend.surface0))
+                                }
+
+                                Loader {
+                                    anchors.fill: parent
+                                    active: Festive.decorations && dayCellSlot.todayCell
+                                    sourceComponent: Component {
+                                        CalendarControlChristmasOver {
+                                            detailKind: "star"
+                                            mirrored: I18n.rtl
+                                            seed: 79
+                                            running: window.visible
+                                        }
+                                    }
+                                }
                             }
                         }
                     }
@@ -703,6 +834,7 @@ Item {
                         Layout.preferredHeight: window.s(190)
 
                         SunArc {
+                            id: sunArc
                             anchors.fill: parent
                             anchors.topMargin: window.vertical ? window.s(8) : -window.s(16)
                             anchors.leftMargin: window.vertical ? window.s(8) : -window.s(12)
@@ -715,9 +847,71 @@ Item {
                             nowMin: window.currentTime.getHours() * 60 + window.currentTime.getMinutes()
                             sunriseText: window.todayData ? window.fmtClock(window.todayData.sunrise) : ""
                             sunsetText: window.todayData ? window.fmtClock(window.todayData.sunset) : ""
-                            trackColor: Qt.alpha(window.textAccent, 0.3)
-                            progressColor: window.textAccent
+                            trackColor: Qt.alpha(Festive.decorations ? Festive.gold : window.textAccent, 0.3)
+                            progressColor: Festive.decorations ? Festive.gold : window.textAccent
                             labelColor: ThemeBackend.overlay1
+                        }
+
+                        Loader {
+                            z: 1
+                            anchors.fill: sunArc
+                            active: Festive.decorations
+                            sourceComponent: Component {
+                                Item {
+                                    id: sunStar
+                                    enabled: false
+                                    visible: sunArc.sunUp && sunArc.opacity > 0.01
+                                    opacity: sunArc.opacity
+                                    property real tw: 0.7
+
+                                    SequentialAnimation on tw {
+                                        running: window.visible && sunStar.visible
+                                        loops: Animation.Infinite
+                                        NumberAnimation { to: 1.0; duration: 1300; easing.type: Easing.InOutSine }
+                                        NumberAnimation { to: 0.55; duration: 1300; easing.type: Easing.InOutSine }
+                                    }
+
+                                    Item {
+                                        x: sunArc.sunX - width / 2
+                                        y: sunArc.sunY - height / 2
+                                        width: window.s(30)
+                                        height: width
+                                        scale: 0.88 + 0.16 * sunStar.tw
+
+                                        Rectangle {
+                                            anchors.centerIn: parent
+                                            width: parent.width
+                                            height: width
+                                            radius: width / 2
+                                            color: Qt.rgba(Festive.gold.r, Festive.gold.g, Festive.gold.b, 0.24)
+                                            opacity: sunStar.tw
+                                        }
+                                        Rectangle {
+                                            anchors.centerIn: parent
+                                            width: parent.width * 0.92
+                                            height: Math.max(1.5, window.s(2.4))
+                                            radius: height / 2
+                                            color: Festive.cream
+                                            opacity: 0.8 * sunStar.tw
+                                        }
+                                        Rectangle {
+                                            anchors.centerIn: parent
+                                            width: Math.max(1.5, window.s(2.4))
+                                            height: parent.width * 0.92
+                                            radius: width / 2
+                                            color: Festive.cream
+                                            opacity: 0.8 * sunStar.tw
+                                        }
+                                        Rectangle {
+                                            anchors.centerIn: parent
+                                            width: window.s(8)
+                                            height: width
+                                            radius: width / 2
+                                            color: Festive.cream
+                                        }
+                                    }
+                                }
+                            }
                         }
 
                         ColumnLayout {
@@ -728,6 +922,7 @@ Item {
                             scale: 0.98 + (0.02 * window.secondPulse)
 
                             Text {
+                                id: clockTimeText
                                 Layout.alignment: Qt.AlignHCenter
                                 text: DateTime.time
                                 font.family: ThemeBackend.fontFamily
@@ -742,6 +937,33 @@ Item {
                                 color: ThemeBackend.text
                                 style: Text.Outline
                                 styleColor: Qt.alpha(ThemeBackend.crust, 0.4)
+
+                                Loader {
+                                    z: 5
+                                    active: Festive.decorations
+                                    sourceComponent: Component {
+                                        Item {
+                                            id: clockHatHost
+                                            enabled: false
+                                            readonly property real hatScale: Math.max(0.65, clockTimeText.font.pixelSize / window.s(70))
+                                            width: clockHat.width
+                                            height: clockHat.height
+                                            x: I18n.rtl ? (clockTimeText.width - width * 0.84) : (-width * 0.16)
+                                            y: clockTimeText.font.pixelSize * 0.2 - height * 0.64
+                                            transform: Scale {
+                                                origin.x: clockHatHost.width / 2
+                                                xScale: I18n.rtl ? -1 : 1
+                                            }
+
+                                            SantaHat {
+                                                id: clockHat
+                                                u: window.s(1.32) * clockHatHost.hatScale
+                                                swaying: window.visible
+                                                baseRotation: -12
+                                            }
+                                        }
+                                    }
+                                }
                             }
 
                             Text {
@@ -764,12 +986,21 @@ Item {
                         Layout.alignment: Qt.AlignHCenter
                         Layout.preferredHeight: window.s(98)
                         Layout.preferredWidth: window.hourCount * pillStep - window.s(6) + 2 * pad
+
+                    Item {
+                        id: hourClip
+                        readonly property real edgeRoom: window.s(14)
+                        anchors.fill: parent
+                        anchors.topMargin: -edgeRoom
+                        anchors.bottomMargin: -edgeRoom
+                        anchors.leftMargin: -edgeRoom * Math.max(0, Math.min(1, 1 - window.stripPos))
+                        anchors.rightMargin: -edgeRoom * Math.max(0, Math.min(1, window.stripPos - (window.stripSlots.length - window.hourCount) + 1))
                         clip: true
 
                     Row {
                         id: hourRow
-                        y: Math.round((parent.height - height) / 2)
-                        x: hourStrip.pad - window.stripPos * hourStrip.pillStep
+                        y: Math.round((hourStrip.height - height) / 2) - hourClip.y
+                        x: hourStrip.pad - window.stripPos * hourStrip.pillStep - hourClip.x
                         spacing: window.s(6)
 
                         Repeater {
@@ -789,7 +1020,7 @@ Item {
                                 readonly property real arc: Math.max(-1.3, Math.min(1.3,
                                     (x + width / 2 - (window.stripPos * hourStrip.pillStep + (hourStrip.width / 2 - hourStrip.pad))) / (hourStrip.width / 2)))
                                 readonly property real emphasis: Math.max(0, 1 - Math.abs(index - window.liveHourIndex) / 5)
-                                scale: (isHighlighted ? 1.08 + 0.12 * window.focusStrength : 1.0 - (1.0 - (0.72 + 0.26 * emphasis)) * window.focusStrength) * hoverScale
+                                scale: (isHighlighted ? 1.08 + 0.12 * window.focusStrength : 1.0 - (1.0 - (0.84 + 0.14 * emphasis)) * window.focusStrength) * hoverScale
                                 opacity: isHighlighted ? 1.0 : 0.85 - (0.85 - (0.35 + 0.5 * emphasis)) * window.focusStrength
                                 rotation: -arc * 9 + window.stripSpin
                                 transform: Translate { y: (0.5 - hourPill.arc * hourPill.arc) * window.s(14) }
@@ -797,7 +1028,7 @@ Item {
                                 Rectangle {
                                     anchors.fill: parent
                                     radius: Math.min(window.s(16), ThemeBackend.borderRadius * 1.25)
-                                    color: hourGlass.active ? "transparent" : (hourPill.isHighlighted ? window.textAccent : (hrMa.containsMouse ? Qt.lighter(ThemeBackend.surface0, 1.12) : ThemeBackend.surface0))
+                                    color: hourGlass.active ? "transparent" : (hourPill.isHighlighted ? (Festive.decorations ? Festive.green : window.textAccent) : (hrMa.containsMouse ? Qt.lighter(ThemeBackend.surface0, 1.12) : ThemeBackend.surface0))
                                     Behavior on color { ColorAnimation { duration: 150 } }
 
                                     GlassFill {
@@ -805,7 +1036,7 @@ Item {
                                         anchors.fill: parent
                                         radius: parent.radius
                                         forceClear: true
-                                        tintColor: hourPill.isHighlighted ? window.textAccent : ThemeBackend.surface0
+                                        tintColor: hourPill.isHighlighted ? (Festive.decorations ? Festive.green : window.textAccent) : ThemeBackend.surface0
                                         tintAmount: hourPill.isHighlighted ? 0.4 : 0.2
                                         tintStrength: 1.0
                                         press: hrMa.pressed ? 0.8 : (hrMa.containsMouse ? 0.25 : 0)
@@ -822,7 +1053,7 @@ Item {
                                             font.family: ThemeBackend.fontFamily
                                             font.weight: Font.Bold
                                             font.pixelSize: window.s(10.5)
-                                            color: (hourPill.isHighlighted && !hourGlass.active) ? ThemeBackend.base : (hrMa.containsMouse || hourPill.isHighlighted ? ThemeBackend.text : ThemeBackend.overlay1)
+                                            color: (hourPill.isHighlighted && !hourGlass.active) ? (Festive.decorations ? Festive.cream : ThemeBackend.base) : (hrMa.containsMouse || hourPill.isHighlighted ? ThemeBackend.text : ThemeBackend.overlay1)
                                             Behavior on color { ColorAnimation { duration: 150 } }
                                         }
 
@@ -831,7 +1062,7 @@ Item {
                                             text: modelData ? (modelData.icon || (window.dayData ? window.dayData.icon : "")) : ""
                                             font.family: ThemeBackend.fontFamily
                                             font.pixelSize: window.s(16)
-                                            color: (hourPill.isHighlighted && !hourGlass.active) ? ThemeBackend.base : (modelData ? (modelData.hex || ThemeBackend.text) : ThemeBackend.text)
+                                            color: (hourPill.isHighlighted && !hourGlass.active) ? (Festive.decorations ? Festive.cream : ThemeBackend.base) : (modelData ? (modelData.hex || ThemeBackend.text) : ThemeBackend.text)
                                         }
 
                                         Text {
@@ -840,7 +1071,32 @@ Item {
                                             font.family: ThemeBackend.fontFamily
                                             font.weight: Font.Black
                                             font.pixelSize: window.s(12)
-                                            color: (hourPill.isHighlighted && !hourGlass.active) ? ThemeBackend.base : ThemeBackend.text
+                                            color: (hourPill.isHighlighted && !hourGlass.active) ? (Festive.decorations ? Festive.cream : ThemeBackend.base) : ThemeBackend.text
+                                        }
+                                    }
+
+                                    Loader {
+                                        z: 5
+                                        anchors.fill: parent
+                                        active: Festive.decorations && hourPill.isHighlighted
+                                        sourceComponent: Component {
+                                            FestivePillDecor {
+                                                radius: Math.min(window.s(16), ThemeBackend.borderRadius * 1.25)
+                                                u: window.s(0.85)
+                                                compact: true
+                                                active: true
+                                                running: window.visible
+                                                mirrored: I18n.rtl
+                                                seed: 31
+                                                bulbColor: Festive.red
+                                                bulbPeriod: 1200
+                                                idleRing: 0.55
+                                                activeRing: 0.8
+                                                showHolly: false
+                                                showGarland: false
+                                                showHat: false
+                                                showSparkle: false
+                                            }
                                         }
                                     }
                                 }
@@ -848,6 +1104,7 @@ Item {
                                 MouseArea { id: hrMa; anchors.fill: parent; hoverEnabled: true }
                             }
                         }
+                    }
                     }
                     }
                 }
@@ -993,17 +1250,42 @@ Item {
                             scale: 1.0 + 0.1 * lift
                             transformOrigin: Item.Center
                             visible: dayRepeater.count > 0
-                            color: dayHighlightGlass.active ? "transparent" : Qt.alpha(window.textAccent, 0.2)
+                            color: dayHighlightGlass.active ? "transparent" : Qt.alpha(Festive.decorations ? Festive.red : window.textAccent, 0.2)
                             Behavior on color { ColorAnimation { duration: 150 } }
 
                             GlassFill {
                                 id: dayHighlightGlass
                                 anchors.fill: parent
                                 radius: parent.radius
-                                tintColor: window.textAccent
+                                tintColor: Festive.decorations ? Festive.red : window.textAccent
                                 tintAmount: 0.4
                                 shadow: 1
                                 press: 0.35 + 0.65 * dayHighlight.lift
+                            }
+
+                            Loader {
+                                z: 5
+                                anchors.fill: parent
+                                active: Festive.decorations
+                                sourceComponent: Component {
+                                    FestivePillDecor {
+                                        radius: window.s(9)
+                                        u: window.s(0.8)
+                                        compact: true
+                                        active: true
+                                        running: window.visible
+                                        mirrored: I18n.rtl
+                                        seed: 43
+                                        bulbColor: Festive.gold
+                                        bulbPeriod: 1350
+                                        idleRing: 0.55
+                                        activeRing: 0.78
+                                        showHolly: false
+                                        showGarland: false
+                                        showHat: false
+                                        showSparkle: false
+                                    }
+                                }
                             }
                         }
 
@@ -1148,6 +1430,17 @@ Item {
                             }
                         }
                     }
+                }
+            }
+        }
+
+        Loader {
+            z: 200
+            anchors.fill: parent
+            active: Festive.decorations
+            sourceComponent: Component {
+                CalendarChristmasOver {
+                    popup: window
                 }
             }
         }

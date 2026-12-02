@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
+import QtQuick.Effects
 import "../../"
 import "../../reusables"
 import "../../reusables/guide"
@@ -11,6 +12,8 @@ SettingsRow {
     property alias posDropdown: posDropdown
 
     rootObj: row.tab.rootObj
+    settingId: "notifications_position"
+    searchKeywords: "notifications popup position corner edge top bottom left right placement"
     icon: "󰍹"
     title: I18n.t("guide.notifications.position.title", "Screen position")
     titleBold: true
@@ -72,12 +75,12 @@ SettingsRow {
         Layout.preferredWidth: rootObj.s(180)
         Layout.preferredHeight: rootObj.s(32)
         options: [
-            I18n.t("guide.notifications.position.top_right", "Top Right"),
-            I18n.t("guide.notifications.position.top_center", "Top Center"),
-            I18n.t("guide.notifications.position.top_left", "Top Left"),
-            I18n.t("guide.notifications.position.bottom_right", "Bottom Right"),
-            I18n.t("guide.notifications.position.bottom_center", "Bottom Center"),
-            I18n.t("guide.notifications.position.bottom_left", "Bottom Left")
+            I18n.t("guide.notifications.position.top_right", "Top right"),
+            I18n.t("guide.notifications.position.top_center", "Top center"),
+            I18n.t("guide.notifications.position.top_left", "Top left"),
+            I18n.t("guide.notifications.position.bottom_right", "Bottom right"),
+            I18n.t("guide.notifications.position.bottom_center", "Bottom center"),
+            I18n.t("guide.notifications.position.bottom_left", "Bottom left")
         ]
         currentIndex: {
             if (row.tab.isCustomPos) return -1;
@@ -142,7 +145,7 @@ SettingsRow {
                 anchors.top: parent.top
                 height: implicitHeight
                 implicitHeight: selectorInnerCol.implicitHeight + rootObj.s(24)
-                radius: ThemeBackend.borderRadius
+                radius: Math.min(ThemeBackend.borderRadius, rootObj.s(24))
                 color: gf2.active ? "transparent" : Qt.alpha(ThemeBackend.surface1, 0.35)
 
                 GlassFill {
@@ -244,56 +247,94 @@ SettingsRow {
                         onPositionChanged: (hPos, vPos) => {
                             let h = Math.round(hPos);
                             let v = Math.round(vPos);
-                            row.tab.horizontalPosition = h;
-                            row.tab.verticalPosition = v;
                             let idx = row.tab.getPresetIndex(h, v);
-                            row.tab.position = idx !== -1 ? row.tab.getPosStringFromIndex(idx) : "custom";
-                            row.tab.debounceTimer.restart();
+                            let posStr = idx !== -1 ? row.tab.getPosStringFromIndex(idx) : "custom";
+                            row.tab.applyPosition(h, v, posStr);
                         }
 
                         onDragFinished: {
-                            row.tab.debounceTimer.stop();
-                            let idx = row.tab.getPresetIndex(row.tab.horizontalPosition, row.tab.verticalPosition);
+                            let h = row.tab.horizontalPosition;
+                            let v = row.tab.verticalPosition;
+                            let idx = row.tab.getPresetIndex(h, v);
                             let posStr = idx !== -1 ? row.tab.getPosStringFromIndex(idx) : "custom";
-                            row.tab.position = posStr;
-                            let current = JSON.parse(JSON.stringify(Config.getSetting("notifications", row.tab.defaultNotificationSettings) || row.tab.defaultNotificationSettings));
-                            current.horizontalPosition = row.tab.horizontalPosition;
-                            current.verticalPosition = row.tab.verticalPosition;
-                            current.position = posStr;
-                            Config.setSetting("notifications", current);
-                            row.tab.notifSettings = current;
+                            row.tab.commitPosition(h, v, posStr);
                         }
 
-                        Rectangle {
+                        Item {
+                            id: miniCard
                             anchors.fill: parent
-                            radius: rootObj.s(8)
-                            color: notifPreviewGlass.active ? "transparent" : ThemeBackend.base
-                            clip: true
 
-                            GlassFill {
-                                id: notifPreviewGlass
-                                anchors.fill: parent
-                                radius: parent.radius
-                                tintColor: ThemeBackend.base
-                                tintAmount: 0.35
-                                shadow: 1
+                            readonly property string style: row.tab.defaultStyle
+                            readonly property bool isChristmas: style === "christmas"
+                            readonly property bool isMaterial: style === "material"
+                            readonly property real k: Math.max(0.1, (height - rootObj.s(12)) / 40)
+                            function s(v) { return v * k; }
+
+                            readonly property real cardRadius: isChristmas ? Math.max(rootObj.s(8), s(16)) : (isMaterial ? Math.max(rootObj.s(8), s(20)) : rootObj.s(8))
+                            readonly property real contentTopPad: (height - s(40)) / 2
+                            readonly property color accentColor: isChristmas ? Festive.green : (isMaterial ? ThemeBackend.mauve : ThemeBackend.blue)
+                            readonly property bool decorActive: visible && row.tab.visible
+                            readonly property bool isHovered: false
+                            readonly property bool showIcon: true
+                            readonly property int urgency: 1
+                            readonly property real timestamp: 1
+
+                            function loadDecor(loader, file) {
+                                if (file === "") loader.source = "";
+                                else loader.setSource(Qt.resolvedUrl("../../notifications/styles/" + file), { card: miniCard });
                             }
 
-                            RowLayout {
+                            Rectangle {
+                                id: miniMask
                                 anchors.fill: parent
-                                anchors.margins: rootObj.s(6)
-                                spacing: rootObj.s(8)
+                                radius: miniCard.cardRadius
+                                visible: false
+                                layer.enabled: true
+                            }
+
+                            Rectangle {
+                                anchors.fill: parent
+                                radius: miniCard.cardRadius
+                                color: notifPreviewGlass.active ? "transparent" : (miniCard.isChristmas ? Qt.tint(ThemeBackend.base, Qt.rgba(Festive.green.r, Festive.green.g, Festive.green.b, 0.08)) : (miniCard.isMaterial ? Qt.tint(ThemeBackend.base, Qt.rgba(ThemeBackend.mauve.r, ThemeBackend.mauve.g, ThemeBackend.mauve.b, 0.07)) : ThemeBackend.base))
+                                clip: true
+                                layer.enabled: miniCard.style !== "classic"
+                                layer.effect: MultiEffect {
+                                    maskEnabled: true
+                                    maskSource: miniMask
+                                    maskThresholdMin: 0.5
+                                    maskSpreadAtMin: 1.0
+                                }
+
+                                GlassFill {
+                                    id: notifPreviewGlass
+                                    anchors.fill: parent
+                                    radius: parent.radius
+                                    tintColor: ThemeBackend.base
+                                    tintAmount: 0.35
+                                    shadow: 1
+                                }
+
+                                Loader {
+                                    id: miniUnder
+                                    anchors.fill: parent
+                                    readonly property string file: miniCard.isChristmas ? "ChristmasUnder.qml" : (miniCard.isMaterial ? "MaterialDecor.qml" : "")
+                                    onFileChanged: miniCard.loadDecor(miniUnder, file)
+                                    Component.onCompleted: miniCard.loadDecor(miniUnder, file)
+                                }
 
                                 Rectangle {
-                                    Layout.preferredWidth: parent.height
-                                    Layout.preferredHeight: parent.height
-                                    Layout.alignment: Qt.AlignVCenter
+                                    id: miniIcon
+                                    x: I18n.rtl ? parent.width - width - miniCard.s(10) : miniCard.s(10)
+                                    y: miniCard.contentTopPad
+                                    width: miniCard.s(40)
+                                    height: width
                                     radius: rootObj.s(6)
-                                    color: notifIconGlass.active ? "transparent" : ThemeBackend.surface1
+                                    color: notifIconGlass.active || miniCard.isMaterial ? "transparent" : ThemeBackend.surface1
 
                                     GlassFill {
                                         id: notifIconGlass
                                         anchors.fill: parent
+                                        visible: !miniCard.isMaterial
                                         radius: parent.radius
                                         tintColor: ThemeBackend.surface1
                                         tintAmount: 0.3
@@ -301,21 +342,23 @@ SettingsRow {
 
                                     Text {
                                         anchors.centerIn: parent
-                                        text: "󰂚"
+                                        text: miniCard.isChristmas ? "\uf06b" : "󰂚"
                                         font.family: ThemeBackend.iconFont
                                         font.pixelSize: rootObj.s(16)
-                                        color: ThemeBackend.mauve
+                                        color: miniCard.isChristmas ? Festive.red : ThemeBackend.mauve
                                     }
                                 }
 
                                 ColumnLayout {
-                                    Layout.fillWidth: true
-                                    Layout.alignment: Qt.AlignVCenter
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    x: I18n.rtl ? miniIcon.x - width - miniCard.s(10) : miniIcon.x + miniIcon.width + miniCard.s(10)
+                                    width: Math.max(0, parent.width - miniIcon.width - miniCard.s(30))
                                     spacing: rootObj.s(4)
 
                                     Rectangle {
                                         Layout.fillWidth: true
                                         Layout.maximumWidth: rootObj.s(80)
+                                        Layout.alignment: I18n.rtl ? Qt.AlignRight : Qt.AlignLeft
                                         height: rootObj.s(6)
                                         radius: rootObj.s(3)
                                         color: ThemeBackend.text
@@ -324,10 +367,19 @@ SettingsRow {
                                     Rectangle {
                                         Layout.fillWidth: true
                                         Layout.maximumWidth: rootObj.s(110)
+                                        Layout.alignment: I18n.rtl ? Qt.AlignRight : Qt.AlignLeft
                                         height: rootObj.s(5)
                                         radius: rootObj.s(2.5)
                                         color: ThemeBackend.subtext0
                                     }
+                                }
+
+                                Loader {
+                                    id: miniOver
+                                    anchors.fill: parent
+                                    readonly property string file: miniCard.isChristmas ? "ChristmasOver.qml" : ""
+                                    onFileChanged: miniCard.loadDecor(miniOver, file)
+                                    Component.onCompleted: miniCard.loadDecor(miniOver, file)
                                 }
                             }
                         }

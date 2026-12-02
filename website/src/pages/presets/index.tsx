@@ -1,0 +1,372 @@
+import {useCallback, useEffect, useRef, useState, type ReactNode} from 'react';
+import Layout from '@theme/Layout';
+import BrowserOnly from '@docusaurus/BrowserOnly';
+import AuthBar from '@site/src/components/Presets/AuthBar';
+import PresetCard from '@site/src/components/Presets/PresetCard';
+import {
+  apiFetch,
+  errorText,
+  usePresetsApi,
+  useTopTags,
+  useSession,
+  type PresetSummary,
+} from '@site/src/components/Presets/api';
+import styles from '@site/src/components/Presets/styles.module.css';
+
+type Sort = 'trending' | 'popular' | 'new';
+
+const SORTS: {id: Sort; label: string}[] = [
+  {id: 'trending', label: 'Trending'},
+  {id: 'popular', label: 'Popular'},
+  {id: 'new', label: 'New'},
+];
+
+const COLORS: {id: string; label: string; swatch: string}[] = [
+  {id: 'red', label: 'Red', swatch: '#ff4500'},
+  {id: 'orange', label: 'Orange', swatch: '#ffa500'},
+  {id: 'yellow', label: 'Yellow', swatch: '#ffd700'},
+  {id: 'green', label: 'Green', swatch: '#32cd32'},
+  {id: 'blue', label: 'Blue', swatch: '#1e90ff'},
+  {id: 'purple', label: 'Purple', swatch: '#8a2be2'},
+  {id: 'pink', label: 'Pink', swatch: '#ff69b4'},
+  {id: 'monochrome', label: 'Monochrome', swatch: '#a9a9a9'},
+];
+
+const VISIBLE_TAGS = 10;
+
+function syncParam(name: string, value: string): void {
+  const url = new URL(window.location.href);
+  if (value) {
+    url.searchParams.set(name, value);
+  } else {
+    url.searchParams.delete(name);
+  }
+  window.history.replaceState(null, '', url.pathname + url.search + url.hash);
+}
+
+interface ListResponse {
+  presets: PresetSummary[];
+  next: string | null;
+}
+
+function Browse(): ReactNode {
+  const base = usePresetsApi();
+  const session = useSession();
+  const [sort, setSort] = useState<Sort>(() => {
+    const value = new URLSearchParams(window.location.search).get('sort');
+    return SORTS.find((entry) => entry.id === value)?.id ?? 'trending';
+  });
+  const [query, setQuery] = useState(() => new URLSearchParams(window.location.search).get('q') ?? '');
+  const [debounced, setDebounced] = useState(query.trim());
+  const [tag, setTag] = useState(() => new URLSearchParams(window.location.search).get('tag') ?? '');
+  const topTags = useTopTags(base);
+  const [tagsOpen, setTagsOpen] = useState(false);
+  const [tagQuery, setTagQuery] = useState('');
+  const tagPanelRef = useRef<HTMLDivElement>(null);
+  const [color, setColor] = useState(() => new URLSearchParams(window.location.search).get('color') ?? '');
+  const [author, setAuthor] = useState(() => new URLSearchParams(window.location.search).get('author') ?? '');
+  const [liked, setLiked] = useState(() => new URLSearchParams(window.location.search).get('liked') === '1');
+  const [items, setItems] = useState<PresetSummary[]>([]);
+  const [next, setNext] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [error, setError] = useState('');
+  const [reloadKey, setReloadKey] = useState(0);
+  const requestRef = useRef(0);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebounced(query.trim());
+      syncParam('q', query.trim());
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [query]);
+
+  const buildPath = useCallback(
+    (cursor?: string) => {
+      const params = new URLSearchParams({sort});
+      if (debounced) params.set('q', debounced);
+      if (tag) params.set('tag', tag);
+      if (color) params.set('color', color);
+      if (author) params.set('author', author);
+      if (liked) params.set('liked', '1');
+      if (cursor) params.set('cursor', cursor);
+      return `/v1/presets?${params.toString()}`;
+    },
+    [sort, debounced, tag, color, author, liked],
+  );
+
+  useEffect(() => {
+    sessionStorage.setItem('presets:search', window.location.search);
+  }, [sort, debounced, tag, color, author, liked]);
+
+  useEffect(() => {
+    if (liked && session.ready && !session.signedIn) {
+      setLiked(false);
+      syncParam('liked', '');
+    }
+  }, [liked, session.ready, session.signedIn]);
+
+  const listReady = !liked || session.ready;
+
+  useEffect(() => {
+    if (!listReady) return;
+    const id = ++requestRef.current;
+    setLoading(true);
+    setError('');
+    apiFetch<ListResponse>(base, buildPath(), {auth: liked})
+      .then((data) => {
+        if (id !== requestRef.current) return;
+        setItems(data.presets);
+        setNext(data.next);
+        setLoading(false);
+      })
+      .catch((err) => {
+        if (id !== requestRef.current) return;
+        setItems([]);
+        setNext(null);
+        setError(errorText(err));
+        setLoading(false);
+      });
+  }, [base, buildPath, reloadKey, liked, listReady]);
+
+  const loadMore = useCallback(() => {
+    if (!next || loadingMore) return;
+    const id = requestRef.current;
+    setLoadingMore(true);
+    apiFetch<ListResponse>(base, buildPath(next), {auth: liked})
+      .then((data) => {
+        if (id !== requestRef.current) return;
+        setItems((current) => {
+          const seen = new Set(current.map((item) => item.id));
+          return [...current, ...data.presets.filter((item) => !seen.has(item.id))];
+        });
+        setNext(data.next);
+      })
+      .catch((err) => {
+        if (id === requestRef.current) setError(errorText(err));
+      })
+      .finally(() => setLoadingMore(false));
+  }, [base, buildPath, next, loadingMore, liked]);
+
+  const selectTag = useCallback((nextTag: string) => {
+    setTag(nextTag);
+    syncParam('tag', nextTag);
+  }, []);
+
+  const selectColor = useCallback((nextColor: string) => {
+    setColor(nextColor);
+    syncParam('color', nextColor);
+  }, []);
+
+  const toggleLiked = () => {
+    if (!session.signedIn) {
+      session.signIn();
+      return;
+    }
+    setLiked(!liked);
+    syncParam('liked', liked ? '' : '1');
+  };
+
+  const selectAuthor = useCallback((nextAuthor: string) => {
+    setAuthor(nextAuthor);
+    syncParam('author', nextAuthor);
+  }, []);
+
+  const chipTags = tag && !topTags.some((entry) => entry.tag === tag) ? [{tag, count: 0}, ...topTags] : topTags;
+  const visibleTags = chipTags.filter((entry, index) => index < VISIBLE_TAGS || entry.tag === tag);
+  const hasMoreTags = chipTags.length > VISIBLE_TAGS;
+  const needle = tagQuery.trim().toLowerCase();
+  const matchingTags = needle ? topTags.filter((entry) => entry.tag.includes(needle)) : topTags;
+
+  useEffect(() => {
+    if (!tagsOpen) return;
+    const onPointer = (event: PointerEvent) => {
+      if (tagPanelRef.current && !tagPanelRef.current.contains(event.target as Node)) setTagsOpen(false);
+    };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setTagsOpen(false);
+    };
+    document.addEventListener('pointerdown', onPointer);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('pointerdown', onPointer);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [tagsOpen]);
+
+  return (
+    <div className={styles.page}>
+      <div className={styles.header}>
+        <div>
+          <h1 className={styles.title}>Community presets</h1>
+          <p className={styles.subtitle}>Settings, widgets and wallpapers shared by the Serpantinum community.</p>
+        </div>
+        <AuthBar session={session} />
+      </div>
+
+      <div className={styles.toolbar}>
+        <div className={styles.filters}>
+          <div className={styles.tabs} role="tablist">
+            {SORTS.map((entry) => (
+              <button
+                key={entry.id}
+                type="button"
+                role="tab"
+                aria-selected={sort === entry.id}
+                className={`${styles.tab} ${sort === entry.id ? styles.tabActive : ''}`}
+                onClick={() => {
+                  setSort(entry.id);
+                  syncParam('sort', entry.id === 'trending' ? '' : entry.id);
+                }}>
+                {entry.label}
+              </button>
+            ))}
+          </div>
+          <div className={styles.tabs}>
+            <button
+              type="button"
+              aria-pressed={liked}
+              title={session.signedIn ? undefined : 'Sign in to see presets you liked'}
+              className={`${styles.tab} ${styles.tabWithIcon} ${liked ? styles.tabActive : ''}`}
+              onClick={toggleLiked}>
+              <svg viewBox="0 0 24 24" className={styles.tabHeart} aria-hidden="true">
+                <path d="M12 20.5s-7.5-4.6-9.3-9.3C1.5 8 3.3 4.8 6.6 4.8c1.9 0 3.7 1 5.4 3 1.7-2 3.5-3 5.4-3 3.3 0 5.1 3.2 3.9 6.4-1.8 4.7-9.3 9.3-9.3 9.3z" />
+              </svg>
+              Liked
+            </button>
+          </div>
+          <div className={styles.colorFilter} role="group" aria-label="Filter by color">
+            {COLORS.map((entry) => (
+              <button
+                key={entry.id}
+                type="button"
+                title={entry.label}
+                aria-label={entry.label}
+                aria-pressed={color === entry.id}
+                className={`${styles.colorSwatch} ${color === entry.id ? styles.colorSwatchActive : ''}`}
+                style={{background: entry.swatch}}
+                onClick={() => selectColor(color === entry.id ? '' : entry.id)}
+              />
+            ))}
+          </div>
+        </div>
+        <input
+          type="search"
+          className={styles.search}
+          placeholder="Search presets"
+          aria-label="Search presets"
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+        />
+      </div>
+
+      {chipTags.length > 0 && (
+        <div className={styles.chips}>
+          {visibleTags.map((entry) => (
+            <button
+              key={entry.tag}
+              type="button"
+              className={`${styles.chip} ${tag === entry.tag ? styles.chipActive : ''}`}
+              onClick={() => selectTag(tag === entry.tag ? '' : entry.tag)}>
+              {entry.tag}
+              {entry.count > 0 && <span className={styles.chipCount}>{entry.count}</span>}
+            </button>
+          ))}
+          {hasMoreTags && (
+            <div ref={tagPanelRef}>
+              <button
+                type="button"
+                className={`${styles.chip} ${styles.chipMore}`}
+                aria-expanded={tagsOpen}
+                onClick={() => {
+                  setTagQuery('');
+                  setTagsOpen((value) => !value);
+                }}>
+                All tags
+              </button>
+              {tagsOpen && (
+                <div className={styles.tagPanel}>
+                  <input
+                    type="search"
+                    className={styles.tagPanelSearch}
+                    placeholder="Search tags"
+                    aria-label="Search tags"
+                    autoFocus
+                    value={tagQuery}
+                    onChange={(event) => setTagQuery(event.target.value)}
+                  />
+                  <div className={styles.tagPanelList}>
+                    {matchingTags.map((entry) => (
+                      <button
+                        key={entry.tag}
+                        type="button"
+                        className={`${styles.tagPanelItem} ${tag === entry.tag ? styles.tagPanelItemActive : ''}`}
+                        onClick={() => {
+                          selectTag(tag === entry.tag ? '' : entry.tag);
+                          setTagsOpen(false);
+                        }}>
+                        <span>{entry.tag}</span>
+                        <span className={styles.chipCount}>{entry.count}</span>
+                      </button>
+                    ))}
+                    {matchingTags.length === 0 && <p className={styles.tagPanelEmpty}>No tags found</p>}
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      )}
+
+      {author && (
+        <div className={styles.filterNote}>
+          <span>Showing presets by {author}</span>
+          <button type="button" className={styles.button} onClick={() => selectAuthor('')}>
+            Clear
+          </button>
+        </div>
+      )}
+
+      <div className={styles.grid}>
+        {loading &&
+          Array.from({length: 8}, (_, index) => <div key={index} className={styles.skeleton} />)}
+        {!loading && error && (
+          <div className={styles.state}>
+            <p className={styles.stateTitle}>Could not load presets</p>
+            <p>{error}</p>
+            <button type="button" className={styles.button} onClick={() => setReloadKey((key) => key + 1)}>
+              Try again
+            </button>
+          </div>
+        )}
+        {!loading && !error && items.length === 0 && (
+          <div className={styles.state}>
+            <p className={styles.stateTitle}>No presets found</p>
+            <p>{liked ? 'Presets you like will show up here.' : 'Try another search or filter.'}</p>
+          </div>
+        )}
+        {!loading &&
+          items.map((preset) => (
+            <PresetCard key={preset.id} preset={preset} onAuthor={selectAuthor} />
+          ))}
+      </div>
+
+      {!loading && next && (
+        <div className={styles.loadMore}>
+          <button type="button" className={styles.button} disabled={loadingMore} onClick={loadMore}>
+            {loadingMore ? 'Loading' : 'Load more'}
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+export default function PresetsPage(): ReactNode {
+  return (
+    <Layout title="Community presets" description="Browse and install Serpantinum presets shared by the community">
+      <BrowserOnly>{() => <Browse />}</BrowserOnly>
+    </Layout>
+  );
+}

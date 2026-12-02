@@ -12,7 +12,10 @@ Rectangle {
     readonly property var rootObj: tab.rootObj
 
     radius: ThemeBackend.borderRadius
-    color: delegateContainer.baseC
+    color: delegateContainer.isHovered || delegateContainer.isSelected ? Qt.tint(delegateContainer.mantleC, Qt.alpha(delegateContainer.tab.getCardText(delegateContainer.modelData), 0.07)) : delegateContainer.mantleC
+    border.width: delegateContainer.isSelected ? rootObj.s(2) : 0
+    border.color: delegateContainer.accentC
+    Behavior on color { ColorAnimation { duration: 150 } }
 
     opacity: 0.0
     scale: (presetMouse.pressed ? 0.96 : (delegateContainer.isHovered ? 1.03 : 1.0)) * popScale
@@ -25,6 +28,12 @@ Rectangle {
 
     property color baseC: delegateContainer.onWallpaper ? "#0c0a09" : delegateContainer.tab.getCardBase(modelData)
     property color textC: delegateContainer.onWallpaper ? "#ffffff" : delegateContainer.tab.getCardText(modelData)
+    property color surfaceC: delegateContainer.onWallpaper ? Qt.alpha(delegateContainer.tab.getCardSurface(modelData), 0.35) : delegateContainer.tab.getCardSurface(modelData)
+    property color mantleC: delegateContainer.tab.getCardColor(modelData, "mantle")
+    property color accentC: delegateContainer.tab.getCardColor(modelData, "mauve")
+    property color subtextC: delegateContainer.onWallpaper ? Qt.alpha("#ffffff", 0.6) : delegateContainer.tab.getCardColor(modelData, "subtext0")
+    readonly property var dots: delegateContainer.tab.getCardDots(delegateContainer.modelData)
+    readonly property real previewRadius: Math.max(0, ThemeBackend.borderRadius - rootObj.s(4))
 
     HoverHandler {
         id: delegateHover
@@ -37,76 +46,144 @@ Rectangle {
     Behavior on opacity { NumberAnimation { duration: 250; easing.type: Easing.OutQuint } }
     Behavior on scale { NumberAnimation { duration: 250; easing.type: Easing.OutQuint } }
 
-    Loader {
-        anchors.fill: parent
-        active: delegateContainer.onWallpaper
-        sourceComponent: Item {
+    Rectangle {
+        id: preview
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.top: parent.top
+        anchors.margins: rootObj.s(5)
+        height: parent.height - rootObj.s(26)
+        radius: delegateContainer.previewRadius
+        color: delegateContainer.baseC
+
+        Loader {
             anchors.fill: parent
-
-            Rectangle {
-                id: matugenMask
+            active: delegateContainer.onWallpaper
+            sourceComponent: Item {
                 anchors.fill: parent
-                radius: ThemeBackend.borderRadius
-                color: "black"
-                visible: false
-                layer.enabled: true
-            }
 
-            Item {
-                id: matugenContent
-                anchors.fill: parent
-                visible: false
-                layer.enabled: true
-
-                Image {
-                    id: matugenWall
+                Rectangle {
+                    id: matugenMask
                     anchors.fill: parent
-                    source: delegateContainer.tab.isWallpaperVideo ? ("file://" + Caching.getCacheDir("wallpaper") + "/current_wallpaper.png?rev=" + delegateContainer.tab.wallpaperRevision) : ("file://" + delegateContainer.tab.currentWallpaperPath + (delegateContainer.tab.wallpaperRevision > 0 ? ("?rev=" + delegateContainer.tab.wallpaperRevision) : ""))
-                    fillMode: Image.PreserveAspectCrop
-                    asynchronous: true
-                    smooth: true
-                    mipmap: true
-                    cache: true
-                    sourceSize: Qt.size(Math.round(rootObj.s(360)), Math.round(rootObj.s(120)))
+                    radius: delegateContainer.previewRadius
+                    color: "black"
+                    visible: false
+                    layer.enabled: true
+                }
+
+                Item {
+                    id: matugenContent
+                    anchors.fill: parent
+                    visible: false
+                    layer.enabled: true
+
+                    Image {
+                        id: matugenWall
+                        anchors.fill: parent
+                        source: delegateContainer.tab.isWallpaperVideo ? ("file://" + Caching.getCacheDir("wallpaper") + "/current_wallpaper.png?rev=" + delegateContainer.tab.wallpaperRevision) : ("file://" + delegateContainer.tab.currentWallpaperPath + (delegateContainer.tab.wallpaperRevision > 0 ? ("?rev=" + delegateContainer.tab.wallpaperRevision) : ""))
+                        fillMode: Image.PreserveAspectCrop
+                        asynchronous: true
+                        smooth: true
+                        mipmap: true
+                        cache: true
+                        sourceSize: Qt.size(Math.round(rootObj.s(360)), Math.round(rootObj.s(120)))
+                    }
+
+                    MultiEffect {
+                        anchors.fill: parent
+                        source: matugenWall
+                        blurEnabled: true
+                        blurMax: 12
+                        blur: 0.5
+                        colorizationColor: delegateContainer.baseC
+                        colorization: 0.35
+                        opacity: 0.85
+                    }
+
+                    Rectangle {
+                        anchors.fill: parent
+                        radius: delegateContainer.previewRadius
+                        gradient: Gradient {
+                            GradientStop { position: 0.0; color: "transparent" }
+                            GradientStop { position: 0.35; color: "transparent" }
+                            GradientStop { position: 1.0; color: Qt.alpha(delegateContainer.baseC, 0.55) }
+                        }
+                    }
                 }
 
                 MultiEffect {
                     anchors.fill: parent
-                    source: matugenWall
-                    blurEnabled: true
-                    blurMax: 12
-                    blur: 0.5
-                    colorizationColor: delegateContainer.baseC
-                    colorization: 0.35
-                    opacity: 0.85
+                    source: matugenContent
+                    maskEnabled: true
+                    maskSource: matugenMask
+                }
+            }
+        }
+
+        Rectangle {
+            id: miniWindow
+            anchors.left: parent.left
+            anchors.top: parent.top
+            anchors.bottom: parent.bottom
+            anchors.margins: rootObj.s(5)
+            width: Math.round(parent.width * 0.6)
+            radius: Math.min(delegateContainer.previewRadius, rootObj.s(5))
+            color: delegateContainer.surfaceC
+
+            Column {
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.verticalCenter: parent.verticalCenter
+                anchors.leftMargin: rootObj.s(7)
+                anchors.rightMargin: rootObj.s(7)
+                spacing: rootObj.s(5)
+
+                Row {
+                    spacing: rootObj.s(4)
+
+                    Rectangle {
+                        width: miniWindow.width * 0.22
+                        height: rootObj.s(6)
+                        radius: height / 2
+                        color: delegateContainer.accentC
+                    }
+
+                    Rectangle {
+                        width: miniWindow.width * 0.46
+                        height: rootObj.s(6)
+                        radius: height / 2
+                        color: delegateContainer.textC
+                    }
                 }
 
                 Rectangle {
-                    anchors.fill: parent
-                    radius: ThemeBackend.borderRadius
-                    gradient: Gradient {
-                        GradientStop { position: 0.0; color: "transparent" }
-                        GradientStop { position: 0.35; color: "transparent" }
-                        GradientStop { position: 1.0; color: Qt.alpha(delegateContainer.baseC, 0.55) }
-                    }
+                    width: miniWindow.width * 0.55
+                    height: rootObj.s(6)
+                    radius: height / 2
+                    color: delegateContainer.subtextC
                 }
             }
+        }
 
-            MultiEffect {
-                anchors.fill: parent
-                source: matugenContent
-                maskEnabled: true
-                maskSource: matugenMask
+        Grid {
+            anchors.right: parent.right
+            anchors.rightMargin: rootObj.s(7)
+            anchors.verticalCenter: parent.verticalCenter
+            columns: 3
+            spacing: rootObj.s(4)
+
+            Repeater {
+                model: delegateContainer.dots
+                Rectangle {
+                    width: rootObj.s(12)
+                    height: rootObj.s(12)
+                    radius: width / 2
+                    color: modelData
+                    border.width: 1
+                    border.color: Qt.alpha(delegateContainer.textC, 0.18)
+                }
             }
         }
-    }
-
-    Rectangle {
-        anchors.fill: parent
-        radius: ThemeBackend.borderRadius
-        color: delegateContainer.textC
-        opacity: delegateContainer.isSelected ? 0.15 : (delegateContainer.isHovered ? 0.08 : 0.0)
-        Behavior on opacity { NumberAnimation { duration: 150 } }
     }
 
     Rectangle {
@@ -145,51 +222,36 @@ Rectangle {
         }
     }
 
-    RowLayout {
-        anchors.fill: parent
-        anchors.leftMargin: rootObj.s(10)
-        anchors.rightMargin: rootObj.s(modelData.isCustom === true ? 6 : 10)
-        spacing: rootObj.s(6)
+    Text {
+        id: nameLabel
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
+        anchors.leftMargin: rootObj.s(8)
+        anchors.rightMargin: rootObj.s(8)
+        anchors.bottomMargin: rootObj.s(4)
+        horizontalAlignment: Text.AlignHCenter
+        text: modelData.name
+        font.family: ThemeBackend.fontFamily
+        font.pixelSize: rootObj.s(11)
+        font.weight: delegateContainer.isSelected ? Font.Bold : Font.Medium
+        color: delegateContainer.mantleC.hslLightness < 0.5 ? Qt.tint(delegateContainer.tab.getCardText(delegateContainer.modelData), Qt.alpha("#ffffff", 0.6)) : delegateContainer.tab.getCardText(delegateContainer.modelData)
+        elide: Text.ElideRight
+        Behavior on color { ColorAnimation { duration: 150 } }
+    }
 
-        Text {
-            text: modelData.name
-            font.family: ThemeBackend.fontFamily
-            font.pixelSize: rootObj.s(11)
-            font.weight: delegateContainer.isSelected ? Font.Bold : Font.Medium
-            color: delegateContainer.textC
-            Layout.alignment: Qt.AlignVCenter
-            Layout.fillWidth: true
-            Layout.minimumWidth: 0
-            elide: Text.ElideRight
-            Behavior on color { ColorAnimation { duration: 150 } }
-        }
-
-        Row {
-            Layout.alignment: Qt.AlignVCenter
-            spacing: rootObj.s(4)
-
-            Repeater {
-                model: delegateContainer.tab.getCardDots(delegateContainer.modelData)
-                Rectangle {
-                    width: rootObj.s(8)
-                    height: rootObj.s(8)
-                    radius: rootObj.s(4)
-                    color: modelData
-                }
-            }
-        }
-
-        Loader {
-            active: modelData.isCustom === true
-            visible: active
-            Layout.alignment: Qt.AlignVCenter
-            sourceComponent: DeleteButton {
-                size: rootObj.s(24)
-                cornerRadius: Math.min(ThemeBackend.borderRadius, rootObj.s(6))
-                iconFontSize: rootObj.s(12)
-                onClicked: {
-                    delegateContainer.tab.deleteCustomTheme(delegateContainer.modelData.name);
-                }
+    Loader {
+        active: modelData.isCustom === true
+        visible: active
+        anchors.top: preview.top
+        anchors.right: preview.right
+        anchors.margins: rootObj.s(4)
+        sourceComponent: DeleteButton {
+            size: rootObj.s(22)
+            cornerRadius: Math.min(ThemeBackend.borderRadius, rootObj.s(6))
+            iconFontSize: rootObj.s(11)
+            onClicked: {
+                delegateContainer.tab.deleteCustomTheme(delegateContainer.modelData.name);
             }
         }
     }

@@ -5,35 +5,21 @@ import QtQuick.Layouts
 import QtQuick.Controls
 import Quickshell
 import Quickshell.Io
-import Quickshell.Bluetooth
-import Quickshell.Networking
 import Quickshell.Services.UPower
-import Quickshell.Services.Pipewire
 import "../"
 import "../reusables"
+import "../bar/faces/christmas"
 
-Item {
+HostedPanel {
     id: root
-    visible: false
-    focus: true
     enabled: visible
 
-    function s(val) {
-        return Scaler.s(val);
-    }
-
-    readonly property string barPosition: {
-        if (typeof Config !== "undefined" && Config.rawSettings && Config.rawSettings.bar && Config.rawSettings.bar.position !== undefined) {
-            return Config.rawSettings.bar.position;
-        }
-        return "top";
-    }
-
+    readonly property string barPosition: SurfaceRegistry.barPosition
     readonly property bool isLeftAnchored: barPosition === "right"
     readonly property real slideDistance: sidebarPanel.width > 0 ? sidebarPanel.width : root.s(420)
     readonly property real rowSlideDistance: root.s(36)
 
-    readonly property bool isDesktop: UPower.displayDevice.ready ? !UPower.displayDevice.isLaptopBattery : SystemInfo.isDesktop
+    readonly property bool isDesktop: SysData.isDesktop
 
     readonly property real boxRadius: Math.min(ThemeBackend.borderRadius, root.s(20))
     readonly property real cardRadius: Math.min(ThemeBackend.borderRadius, root.s(14))
@@ -41,19 +27,9 @@ Item {
     readonly property color briColor: Qt.lighter(ThemeBackend.mauve, 1.1)
     readonly property color volColor: Qt.lighter(ThemeBackend.sapphire, 1.5)
     readonly property color profileColor: Qt.lighter(ThemeBackend.blue, 1.55)
-    readonly property int batCapacity: UPower.displayDevice.ready ? Math.round(UPower.displayDevice.percentage * 100) : 0
-
-    readonly property bool isCharging: UPower.displayDevice.ready && (UPower.displayDevice.state === UPowerDeviceState.Charging || UPower.displayDevice.state === UPowerDeviceState.FullyCharged)
-
-    readonly property string batStatus: {
-        if (!UPower.displayDevice.ready) return "Unknown";
-        switch (UPower.displayDevice.state) {
-            case UPowerDeviceState.FullyCharged: return "Fully Charged";
-            case UPowerDeviceState.Charging: return "Charging";
-            case UPowerDeviceState.Discharging: return "Discharging";
-            default: return "Unknown";
-        }
-    }
+    readonly property int batCapacity: SysData.batteryCapacity
+    readonly property bool isCharging: SysData.isCharging
+    readonly property string batStatus: SysData.batteryStatus
 
     readonly property int batHours: {
         if (!UPower.displayDevice.ready) return 0;
@@ -82,36 +58,15 @@ Item {
         }
     }
 
-    readonly property real sysVolume: Audio.defaultSink && Audio.defaultSink.audio ? Math.round(Audio.defaultSink.audio.volume * 100) : 0
-    readonly property bool sysMuted: Audio.defaultSink && Audio.defaultSink.audio ? Audio.defaultSink.audio.muted : false
-
-    property real sysBrightness: 0
-
-    property bool wifiRadioEnabled: Networking.wifiEnabled
-    property bool btRadioEnabled: Boolean(Bluetooth.defaultAdapter && Bluetooth.defaultAdapter.enabled)
-
-    Connections {
-        target: Bluetooth
-        ignoreUnknownSignals: true
-        function onDefaultAdapterChanged() {
-            root.btRadioEnabled = Boolean(Bluetooth.defaultAdapter && Bluetooth.defaultAdapter.enabled);
-        }
-    }
-
-    Connections {
-        target: Bluetooth.defaultAdapter || null
-        ignoreUnknownSignals: true
-        function onEnabledChanged() {
-            root.btRadioEnabled = Boolean(Bluetooth.defaultAdapter && Bluetooth.defaultAdapter.enabled);
-        }
-    }
+    readonly property real sysVolume: Audio.sinkVolumePercent
+    readonly property bool sysMuted: Audio.sinkMuted
+    readonly property real sysBrightness: Brightness.value
+    readonly property bool wifiRadioEnabled: Connectivity.wifiEnabled
+    readonly property bool btRadioEnabled: Connectivity.bluetoothEnabled
+    readonly property bool usesDdcBrightness: Brightness.isDdc
 
     property bool isDraggingVol: false
     property bool isDraggingBri: false
-    readonly property bool usesDdcBrightness: OsdController.brightnessBackend === "ddc"
-
-    property bool btStateBeforeAirplane: false
-    property bool wifiStateBeforeAirplane: true
 
     property bool canHibernate: false
 
@@ -137,13 +92,6 @@ Item {
     onSysVolumeChanged: {
         if (root.visible && slidersBox.volumeSlider && !root.isDraggingVol && slidersBox.volumeSlider.value !== sysVolume) {
             slidersBox.volumeSlider.value = sysVolume;
-        }
-    }
-
-    Connections {
-        target: OsdController
-        function onSysBrightnessChanged() {
-            if (!root.isDraggingBri) root.sysBrightness = OsdController.sysBrightness;
         }
     }
 
@@ -188,7 +136,7 @@ Item {
     onVisibleChanged: {
         NotificationManager.sysPanelOpen = visible;
         if (visible) {
-            forceActiveFocus();
+            root.scheduleFocus();
             resetAndPlayIntro();
 
             animCapacity = batCapacity;
@@ -197,19 +145,18 @@ Item {
                 slidersBox.volumeSlider.value = root.sysVolume;
             }
 
-            if (!root.isDraggingBri) root.sysBrightness = OsdController.sysBrightness;
             if (slidersBox.brightnessSlider && !root.isDraggingBri) {
                 slidersBox.brightnessSlider.value = root.sysBrightness;
             }
 
-            if (quickActionsBox.nightLight) quickActionsBox.nightLight.updateState();
-            if (quickActionsBox.coffee) quickActionsBox.coffee.updateState();
-
-            briPollerTimer.interval = 150;
-            briPollerTimer.restart();
+            if (root.usesDdcBrightness) {
+                Brightness.refresh();
+                briPollerTimer.interval = 10000;
+                briPollerTimer.restart();
+            }
         } else {
+            root.stopFocusTimer();
             briPollerTimer.stop();
-            briPoller.running = false;
             startupSequence.stop();
             closeSequence.stop();
         }
@@ -219,13 +166,13 @@ Item {
         hibernateCheck.running = true;
         if (visible) {
             NotificationManager.sysPanelOpen = true;
-            if (quickActionsBox.nightLight) quickActionsBox.nightLight.updateState();
-            if (quickActionsBox.coffee) quickActionsBox.coffee.updateState();
-            root.sysBrightness = OsdController.sysBrightness;
             resetAndPlayIntro();
-            forceActiveFocus();
-            briPollerTimer.interval = 150;
-            briPollerTimer.restart();
+            root.scheduleFocus();
+            if (root.usesDdcBrightness) {
+                Brightness.refresh();
+                briPollerTimer.interval = 10000;
+                briPollerTimer.restart();
+            }
             animCapacity = batCapacity;
         }
     }
@@ -238,27 +185,10 @@ Item {
     Timer {
         id: briPollerTimer
         interval: 10000
-        repeat: false
+        repeat: true
         onTriggered: {
-            if (root.visible && root.usesDdcBrightness) {
-                briPoller.running = true;
-                interval = 10000;
-            }
-        }
-    }
-
-    Process {
-        id: briPoller
-        command: ["serpantinum-core", "brightness", "get"]
-        running: false
-        stdout: StdioCollector {
-            onStreamFinished: {
-                let out = this.text.trim();
-                let val = parseInt(out);
-                if (!isNaN(val) && val >= 0 && !root.isDraggingBri) {
-                    root.sysBrightness = val;
-                }
-                if (root.visible) briPollerTimer.start();
+            if (root.visible && root.usesDdcBrightness && !root.isDraggingBri) {
+                Brightness.refresh();
             }
         }
     }
@@ -292,8 +222,6 @@ Item {
 
     property alias closeAnim: closeSequence
 
-    property var exitCallback: null
-
     function startExit(onFinished) {
         startupSequence.stop();
         exitCallback = onFinished;
@@ -312,25 +240,8 @@ Item {
             NumberAnimation { target: root; property: "introCore"; to: 0.0; duration: 250; easing.type: Easing.InCubic }
         }
         ScriptAction {
-            script: {
-                if (root.exitCallback) {
-                    let cb = root.exitCallback;
-                    root.exitCallback = null;
-                    cb();
-                } else {
-                    Quickshell.execDetached(["bash", Caching.serpantinumDir + "/scripts/qs_manager.sh", "close"]);
-                }
-            }
+            script: root.finishExit()
         }
-    }
-
-    Keys.onEscapePressed: (event) => {
-        if (typeof masterWindow !== "undefined" && masterWindow.switchWidget) {
-            masterWindow.switchWidget("hidden", "");
-        } else {
-            closeSequence.restart();
-        }
-        event.accepted = true;
     }
 
     component BatteryContent : Item {
@@ -338,6 +249,8 @@ Item {
         property color contentTextColor: ThemeBackend.text
         property color iconColor: root.batColorFlat
         property bool glass: false
+        property bool festive: false
+        property color festiveHalo: "transparent"
 
         RowLayout {
             anchors.fill: parent
@@ -349,7 +262,9 @@ Item {
                 font.family: ThemeBackend.iconFont
                 font.pixelSize: root.s(32)
                 color: bRoot.iconColor
-                text: root.isCharging ? "󰂄" : (root.batCapacity > 20 ? "󰁹" : "󰂃")
+                style: bRoot.festive ? Text.Outline : Text.Normal
+                styleColor: bRoot.festiveHalo
+                text: SysData.batteryIcon
                 Behavior on color {
                     enabled: root.visible
                     ColorAnimation { duration: 400 }
@@ -367,6 +282,8 @@ Item {
                     font.weight: Font.Black
                     font.pixelSize: root.s(20)
                     color: bRoot.contentTextColor
+                    style: bRoot.festive ? Text.Outline : Text.Normal
+                    styleColor: bRoot.festiveHalo
                     text: Math.round(root.animCapacity) + "%"
                     Behavior on color {
                         enabled: root.visible
@@ -388,7 +305,9 @@ Item {
                     font.family: ThemeBackend.fontFamily
                     font.weight: Font.Bold
                     font.pixelSize: root.s(10)
-                    color: bRoot.glass ? Qt.alpha(bRoot.contentTextColor, 0.75) : (bRoot.contentTextColor === ThemeBackend.crust ? Qt.alpha(ThemeBackend.crust, 0.85) : (root.isCharging ? ThemeBackend.green : ThemeBackend.subtext0))
+                    color: bRoot.festive ? Qt.alpha(bRoot.contentTextColor, 0.9) : (bRoot.glass ? Qt.alpha(bRoot.contentTextColor, 0.75) : (bRoot.contentTextColor === ThemeBackend.crust ? Qt.alpha(ThemeBackend.crust, 0.85) : (root.isCharging ? ThemeBackend.green : ThemeBackend.subtext0)))
+                    style: bRoot.festive ? Text.Outline : Text.Normal
+                    styleColor: bRoot.festiveHalo
                     text: timeString
                     Behavior on color {
                         enabled: root.visible
@@ -423,7 +342,20 @@ Item {
         }
         transform: Translate { x: (root.isLeftAnchored ? -root.slideDistance : root.slideDistance) * (1.0 - root.introContent) }
 
+        Loader {
+            z: 0
+            anchors.fill: parent
+            active: Festive.decorations
+            sourceComponent: Component {
+                SystemPanelChristmasUnder {
+                    panel: root
+                    sidebar: sidebarPanel
+                }
+            }
+        }
+
         Item {
+            z: 1
             anchors.fill: parent
 
             ColumnLayout {
@@ -472,6 +404,31 @@ Item {
                                 color: ThemeBackend.text
                                 visible: SystemInfo.avatarPath === ""
                             }
+
+                            Loader {
+                                z: 5
+                                anchors.fill: parent
+                                active: Festive.decorations
+                                sourceComponent: Component {
+                                    Item {
+                                        id: avatarHatWrap
+                                        anchors.fill: parent
+                                        enabled: false
+                                        transform: Scale {
+                                            origin.x: avatarHatWrap.width / 2
+                                            xScale: I18n.rtl ? -1 : 1
+                                        }
+
+                                        SantaHat {
+                                            u: root.s(0.68)
+                                            swaying: root.visible && visible
+                                            baseRotation: 14
+                                            x: avatarHatWrap.width * 0.12
+                                            y: -height * 0.54
+                                        }
+                                    }
+                                }
+                            }
                         }
 
                         ColumnLayout {
@@ -497,31 +454,65 @@ Item {
 
                         Item { Layout.fillWidth: true }
 
-                        ClickButton {
-                            id: logoutBtn
+                        Item {
+                            id: logoutBtnSlot
                             Layout.alignment: Qt.AlignTop | Qt.AlignRight
                             Layout.preferredWidth: root.s(92)
                             Layout.preferredHeight: root.s(34)
-                            horizontalPadding: root.s(10)
-                            cornerRadius: root.s(12)
-                            buttonText: I18n.t("syspanel.user.logout")
-                            textFontSize: root.s(11)
-                            buttonIcon: "󰍃"
-                            iconFontSize: root.s(14)
-                            accentColor: ThemeBackend.surface2
-                            textColor: ThemeBackend.text
+                            implicitWidth: logoutBtn.implicitWidth
+                            implicitHeight: logoutBtn.implicitHeight
 
-                            Timer {
-                                id: logoutOpenTimer
-                                interval: 150
-                                onTriggered: {
-                                    closeSequence.start();
-                                    Quickshell.execDetached(["bash", Caching.serpantinumDir + "/scripts/system/exit.sh"]);
+                            Loader {
+                                anchors.fill: parent
+                                active: Festive.decorations
+                                sourceComponent: Component {
+                                    SystemPanelControlGlow {
+                                        panel: root
+                                        tint: Qt.tint(Festive.red, Qt.rgba(Festive.gold.r, Festive.gold.g, Festive.gold.b, 0.25))
+                                        active: logoutBtn.isHoveredOrHighlighted
+                                        u: logoutBtn.height > 0 ? logoutBtn.height / 34 : 1
+                                        spreadX: 30
+                                        spreadY: 20
+                                    }
                                 }
                             }
 
-                            onTriggered: {
-                                logoutOpenTimer.start();
+                            ClickButton {
+                                id: logoutBtn
+                                anchors.fill: parent
+                                horizontalPadding: root.s(10)
+                                cornerRadius: root.s(12)
+                                buttonText: I18n.t("syspanel.user.logout")
+                                textFontSize: root.s(11)
+                                buttonIcon: "󰍃"
+                                iconFontSize: root.s(14)
+                                accentColor: Festive.decorations ? Qt.darker(Festive.red, 1.65) : ThemeBackend.surface2
+                                textColor: Festive.decorations ? Festive.cream : ThemeBackend.text
+
+                                Timer {
+                                    id: logoutOpenTimer
+                                    interval: 150
+                                    onTriggered: {
+                                        ShellRouter.close("system");
+                                        Quickshell.execDetached(["bash", Caching.serpantinumDir + "/scripts/system/exit.sh"]);
+                                    }
+                                }
+
+                                onTriggered: {
+                                    logoutOpenTimer.start();
+                                }
+                            }
+
+                            Loader {
+                                anchors.fill: parent
+                                active: Festive.decorations
+                                sourceComponent: Component {
+                                    SystemPanelButtonChristmasDecor {
+                                        panel: root
+                                        cornerRadius: logoutBtn.cornerRadius
+                                        hovered: logoutBtn.isHoveredOrHighlighted
+                                    }
+                                }
                             }
                         }
                     }
@@ -569,6 +560,12 @@ Item {
                     property real maxWaveAmp: root.isCharging ? root.s(10) : root.s(6.5)
                     property real waveAmp: (fillLevel < 0.99 && fillLevel > 0.01) ? maxWaveAmp * Math.sin(fillLevel * Math.PI) : 0
 
+                    readonly property bool festiveBatLow: !root.isDesktop && !root.isCharging && root.batCapacity <= 20
+                    readonly property color festiveCandyA: festiveBatLow ? Festive.red : (root.isCharging ? Festive.green : Festive.red)
+                    readonly property color festiveCandyB: festiveBatLow ? Qt.darker(Festive.red, 2.1) : Festive.cream
+                    readonly property color festiveInk: festiveBatLow ? Festive.cream : Qt.darker(festiveCandyA, 3.2)
+                    readonly property color festiveHalo: festiveBatLow ? Qt.alpha(Qt.darker(Festive.red, 2.6), 0.9) : Qt.alpha(Festive.cream, 0.85)
+
                     GlassFill {
                         id: batteryGlass
                         anchors.fill: parent
@@ -581,11 +578,11 @@ Item {
                     FluidWave {
                         id: waveCanvas
                         anchors.fill: parent
-                        visible: !batteryGlass.active && root.visible && !root.isDesktop && batteryBox.fillLevel > 0.001
+                        visible: !Festive.decorations && !batteryGlass.active && root.visible && !root.isDesktop && batteryBox.fillLevel > 0.001
 
                         property real wavePhase: 0.0
                         NumberAnimation on wavePhase {
-                            running: root.visible && !root.isDesktop && batteryBox.fillLevel > 0.0 && batteryBox.fillLevel < 1.0
+                            running: root.visible && !root.isDesktop && batteryBox.fillLevel > 0.0 && batteryBox.fillLevel < 1.0 && (!Festive.decorations || batteryGlass.active)
                             loops: Animation.Infinite
                             from: 0; to: Math.PI * 2; duration: root.isCharging ? 1200 : 2200
                         }
@@ -611,6 +608,23 @@ Item {
                         bodyAlpha: 0.18
                     }
 
+                    Loader {
+                        anchors.fill: parent
+                        active: Festive.decorations && !root.isDesktop
+                        sourceComponent: Component {
+                            FestivePillCandy {
+                                visible: root.visible && batteryBox.fillLevel > 0.001
+                                radius: batteryBox.radius
+                                u: root.s(2.2)
+                                fillRatio: batteryBox.fillLevel
+                                marching: root.isCharging && root.visible && batteryBox.fillLevel < 0.995
+                                colorA: batteryBox.festiveCandyA
+                                colorB: batteryBox.festiveCandyB
+                                opacity: batteryGlass.active ? 0.28 : 1.0
+                            }
+                        }
+                    }
+
                     BatteryContent {
                         anchors.fill: parent
                         contentTextColor: ThemeBackend.text
@@ -619,23 +633,21 @@ Item {
                         visible: !root.isDesktop
                     }
 
-                    Item {
-                        anchors.left: parent.left
-                        anchors.top: parent.top
-                        anchors.bottom: parent.bottom
+                    WaveClip {
+                        anchors.fill: parent
                         visible: !root.isDesktop
-
-                        property real phaseOffset: Math.sin(waveCanvas.wavePhase) - Math.cos(waveCanvas.wavePhase)
-                        property real centerOffset: batteryBox.fillLevel > 0.01 && batteryBox.fillLevel < 0.99 ? 0.375 * batteryBox.waveAmp * phaseOffset : 0
-
-                        width: Math.max(0, Math.min(parent.width, (parent.width * batteryBox.fillLevel) + centerOffset))
-                        clip: true
+                        radius: batteryBox.radius
+                        fillLevel: batteryBox.fillLevel
+                        waveAmp: (!Festive.decorations || batteryGlass.active) ? waveCanvas.waveAmp : 0
+                        phase: waveCanvas.wavePhase
 
                         BatteryContent {
                             width: batteryBox.width
                             height: batteryBox.height
-                            contentTextColor: batteryGlass.active ? ThemeBackend.text : ThemeBackend.crust
-                            iconColor: batteryGlass.active ? ThemeBackend.text : ThemeBackend.crust
+                            festive: Festive.decorations && !batteryGlass.active
+                            festiveHalo: batteryBox.festiveHalo
+                            contentTextColor: festive ? batteryBox.festiveInk : (batteryGlass.active ? ThemeBackend.text : ThemeBackend.crust)
+                            iconColor: festive ? batteryBox.festiveInk : (batteryGlass.active ? ThemeBackend.text : ThemeBackend.crust)
                             glass: batteryGlass.active
                         }
                     }
@@ -659,6 +671,21 @@ Item {
                             color: Qt.rgba(0, 0, 0, 0.25)
                         }
 
+                        Loader {
+                            anchors.fill: parent
+                            active: Festive.decorations && profileSwitch.width > root.s(20) && profileSwitch.height > root.s(12)
+                            sourceComponent: Component {
+                                SystemPanelControlGlow {
+                                    panel: root
+                                    tint: root.powerProfile === "power-saver" ? Festive.green : (root.powerProfile === "performance" ? Festive.red : Festive.gold)
+                                    active: true
+                                    u: profileSwitch.height > 0 ? profileSwitch.height / 48 : 1
+                                    spreadX: 34
+                                    spreadY: 22
+                                }
+                            }
+                        }
+
                         Switch {
                             id: profileSwitch
                             anchors.fill: parent
@@ -677,10 +704,10 @@ Item {
                                         : ["󰌪", "󰗑"];
                                 }
                             }
-                            accentColor: root.profileColor
-                            baseColor: ThemeBackend.surface1
-                            textColor: ThemeBackend.text
-                            activeTextColor: ThemeBackend.crust
+                            accentColor: Festive.decorations ? (root.powerProfile === "power-saver" ? Festive.green : (root.powerProfile === "performance" ? Festive.red : Festive.gold)) : root.profileColor
+                            baseColor: Festive.decorations ? Qt.darker(Festive.red, 1.75) : ThemeBackend.surface1
+                            textColor: Festive.decorations ? Festive.cream : ThemeBackend.text
+                            activeTextColor: Festive.decorations ? (root.powerProfile === "balanced" ? Qt.darker(Festive.gold, 3.2) : Festive.cream) : ThemeBackend.crust
                             currentIndex: {
                                 if (PowerProfiles.hasPerformanceProfile) {
                                     if (root.powerProfile === "power-saver") return 0;
@@ -703,7 +730,31 @@ Item {
                                 }
                             }
                         }
+
+                        Loader {
+                            z: 10
+                            anchors.fill: parent
+                            active: Festive.decorations && profileSwitch.width > root.s(20) && profileSwitch.height > root.s(12)
+                            sourceComponent: Component {
+                                SystemPanelSwitchChristmasDecor {
+                                    panel: root
+                                    cornerRadius: profileSwitch.cornerRadius
+                                }
+                            }
+                        }
                     }
+                }
+            }
+        }
+
+        Loader {
+            z: 200
+            anchors.fill: parent
+            active: Festive.decorations
+            sourceComponent: Component {
+                SystemPanelChristmasOver {
+                    panel: root
+                    sidebar: sidebarPanel
                 }
             }
         }

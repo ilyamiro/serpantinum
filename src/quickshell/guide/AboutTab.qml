@@ -32,22 +32,15 @@ GuideTab {
         if (visible) activateTab();
     }
 
-    Flickable {
-        anchors.fill: parent
-        contentWidth: width
-        contentHeight: mainCol.implicitHeight + rootObj.s(32)
-        clip: true
-        boundsBehavior: Flickable.StopAtBounds
-
-        ColumnLayout {
-            id: mainCol
-            anchors.left: parent.left
-            anchors.right: parent.right
-            anchors.top: parent.top
-            anchors.leftMargin: rootObj.s(24)
-            anchors.rightMargin: rootObj.s(24)
-            anchors.topMargin: rootObj.s(16)
-            spacing: rootObj.s(24)
+    GuideScrollView {
+        rootObj: aboutTabRoot.rootObj
+        edgeMargin: 0
+        bottomEdgeMargin: 0
+        leftPadding: rootObj.s(24)
+        rightPadding: rootObj.s(24)
+        topPadding: rootObj.s(16)
+        bottomPadding: rootObj.s(32)
+        spacing: rootObj.s(24)
 
             Item {
                 id: headerArea
@@ -167,7 +160,7 @@ GuideTab {
                             accentColor: ThemeBackend.surface0
                             textColor: ThemeBackend.text
 
-                            onTriggered: Quickshell.execDetached(["xdg-open", "https://github.com/ilyamiro/serpantinum/blob/master/CHANGELOG.md"])
+                            onTriggered: AppMatcher.execDetached(["xdg-open", "https://github.com/ilyamiro/serpantinum/blob/master/CHANGELOG.md"])
                         }
 
                         FillButton {
@@ -187,7 +180,7 @@ GuideTab {
 
                             onTriggered: {
                                 let cmd = "if command -v kitty >/dev/null 2>&1; then kitty --hold bash -c 'eval \"$(curl -fsSL https://raw.githubusercontent.com/ilyamiro/serpantinum/master/install/install.sh)\"'; else ${TERM:-xterm} -hold -e bash -c 'eval \"$(curl -fsSL https://raw.githubusercontent.com/ilyamiro/serpantinum/master/install/install.sh)\"'; fi";
-                                Quickshell.execDetached(["bash", "-c", cmd]);
+                                AppMatcher.execDetached(["bash", "-c", cmd]);
                                 rootObj.dismissHost();
                             }
                         }
@@ -374,9 +367,8 @@ GuideTab {
                     accentColor: ThemeBackend.surface0
                     textColor: ThemeBackend.text
 
-                    onTriggered: Quickshell.execDetached(["xdg-open", "https://github.com/ilyamiro/serpantinum"])
+                    onTriggered: AppMatcher.execDetached(["xdg-open", "https://github.com/ilyamiro/serpantinum"])
                 }
             }
         }
     }
-}

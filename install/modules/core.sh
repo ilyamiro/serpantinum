@@ -37,6 +37,11 @@ core_install_prebuilt() {
     fi
 }
 
+hand_over_from_cliphist() {
+    command -v serpantinum-core >/dev/null 2>&1 || return 0
+    bash "$SERPANTINUM_DIR/scripts/migrate_cliphist.sh" 2>/dev/null || true
+}
+
 install_core_daemon() {
     local current json tag work
 

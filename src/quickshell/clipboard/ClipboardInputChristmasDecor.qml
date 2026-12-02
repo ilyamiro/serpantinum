@@ -1,0 +1,97 @@
+import QtQuick
+import "../"
+import "../reusables"
+
+Item {
+    id: decor
+    property real cornerRadius: 8
+
+    readonly property real cu: Math.max(0.5, height / 36)
+    enabled: false
+
+    SettledCanvas {
+        id: snowCap
+        targetWidth: Math.max(0, decor.width - inset * 2)
+        targetHeight: 7.0 * decor.cu
+        readonly property real inset: Math.min(decor.width * 0.12, Math.max(decor.cornerRadius * 0.55, 6 * decor.cu))
+        x: inset
+        y: -2.4 * decor.cu
+        property color snow: Festive.snow
+        property color shade: Festive.snowShade
+        onSnowChanged: requestPaint()
+        onShadeChanged: requestPaint()
+        onPaint: {
+            let ctx = getContext("2d");
+            ctx.reset();
+            let w = width, h = height;
+            if (w <= 0 || h <= 0) return;
+            let u = decor.cu;
+            let r = Festive.rng(4209);
+            let g = ctx.createLinearGradient(0, 0, 0, h * 0.72);
+            g.addColorStop(0, snow);
+            g.addColorStop(1, shade);
+            let segs = Math.max(5, Math.min(12, Math.round(w / (38 * u))));
+            ctx.beginPath();
+            ctx.moveTo(0, h * 0.44);
+            ctx.quadraticCurveTo(w * 0.03, h * 0.14, w / segs * 0.6, h * 0.2);
+            for (let i = 1; i <= segs; i++) {
+                let x = Math.min(w, w * i / segs);
+                let prevX = w * (i - 1) / segs;
+                ctx.quadraticCurveTo((prevX + x) / 2, h * (0.02 + r() * 0.16), x, i === segs ? h * 0.44 : h * (0.16 + r() * 0.14));
+            }
+            ctx.lineTo(w, h * 0.48);
+            for (let i = segs - 1; i >= 0; i--) {
+                let x = w * i / segs;
+                let nextX = w * (i + 1) / segs;
+                let midX = (x + nextX) / 2;
+                let dip = (i === 1 || i === segs - 2) ? h * 0.9 : h * (0.46 + r() * 0.12);
+                ctx.quadraticCurveTo(midX, dip, x, h * 0.46);
+            }
+            ctx.closePath();
+            ctx.fillStyle = g;
+            ctx.fill();
+        }
+    }
+
+    Canvas {
+        id: cornerBow
+        readonly property real u: decor.cu
+        width: 13 * u
+        height: 11 * u
+        x: I18n.rtl ? decor.width - width * 0.58 : -width * 0.42
+        y: decor.height - height * 0.62
+        property color ribbon: Festive.red
+        property color gold: Festive.gold
+        onUChanged: requestPaint()
+        onRibbonChanged: requestPaint()
+        onGoldChanged: requestPaint()
+        onPaint: {
+            let ctx = getContext("2d");
+            ctx.reset();
+            ctx.scale(u * 0.92, u * 0.92);
+            ctx.save();
+            ctx.translate(7, 5);
+            ctx.fillStyle = Qt.darker(ribbon, 1.3);
+            ctx.beginPath();
+            ctx.moveTo(-0.5, 0.5); ctx.lineTo(-3.2, 5.6); ctx.lineTo(-1.5, 4.9); ctx.lineTo(-0.5, 6.2); ctx.lineTo(0, 1);
+            ctx.moveTo(0.5, 0.5); ctx.lineTo(3.2, 5.6); ctx.lineTo(1.5, 4.9); ctx.lineTo(0.5, 6.2); ctx.lineTo(0, 1);
+            ctx.fill();
+            ctx.fillStyle = ribbon;
+            ctx.beginPath();
+            ctx.moveTo(0, 0); ctx.bezierCurveTo(-1.9, -3.5, -5.6, -2.5, -4.6, 0.5); ctx.bezierCurveTo(-4.0, 2.2, -1.5, 1.3, 0, 0);
+            ctx.moveTo(0, 0); ctx.bezierCurveTo(1.9, -3.5, 5.6, -2.5, 4.6, 0.5); ctx.bezierCurveTo(4.0, 2.2, 1.5, 1.3, 0, 0);
+            ctx.fill();
+            ctx.strokeStyle = Qt.darker(ribbon, 1.7);
+            ctx.lineWidth = 0.45;
+            ctx.stroke();
+            let bg = ctx.createRadialGradient(-0.4, -0.4, 0.1, 0, 0, 1.5);
+            bg.addColorStop(0, Qt.lighter(gold, 1.35));
+            bg.addColorStop(1, Qt.darker(gold, 1.25));
+            ctx.beginPath();
+            ctx.arc(0, 0, 1.4, 0, Math.PI * 2);
+            ctx.fillStyle = bg;
+            ctx.fill();
+            ctx.restore();
+        }
+    }
+}
