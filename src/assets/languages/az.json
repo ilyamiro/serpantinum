@@ -497,7 +497,8 @@
     "bar": {
       "accent": {
         "title": "Vurğu rəngi",
-        "desc": "Bu modulun istifadə etdiyi mövzu rəngini seçin"
+        "desc": "Bu modulun istifadə etdiyi mövzu rəngini seçin",
+        "custom": "Xüsusi"
       },
       "modules": {
         "vis": "Səs görüntüləyicisi",
@@ -1864,7 +1865,6 @@
         "failed_title": "Export failed",
         "failed_body": "Could not save drawing"
       },
-      "hex": "Hex",
       "palette": "Palitra",
       "palette_default": "Defolt"
     },
@@ -2725,7 +2725,15 @@
     }
   },
   "common": {
-    "select": "Seçin..."
+    "select": "Seçin...",
+    "color": {
+      "hex": "Hex",
+      "rgb": "RGB",
+      "hsl": "HSL",
+      "title": "Rəng seçin",
+      "apply": "Tətbiq et"
+    },
+    "cancel": "Ləğv et"
   },
   "osd": {
     "keyboard_layout": "Klaviatura düzümü"

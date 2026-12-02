@@ -69,6 +69,9 @@ TimeSelector 1.0 inputs/TimeSelector.qml
 TimeRangeSlider 1.0 inputs/TimeRangeSlider.qml
 Toggle 1.0 inputs/Toggle.qml
 Checkbox 1.0 inputs/Checkbox.qml
+ColorPicker 1.0 inputs/ColorPicker.qml
+ColorPickerPopup 1.0 inputs/ColorPickerPopup.qml
+AccentSelector 1.0 inputs/AccentSelector.qml
 
 ConfigSection 1.0 guide/ConfigSection.qml
 GuideModal 1.0 guide/GuideModal.qml

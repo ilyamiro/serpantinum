@@ -497,7 +497,8 @@
     "bar": {
       "accent": {
         "title": "强调色",
-        "desc": "选择此模块使用的主题颜色"
+        "desc": "选择此模块使用的主题颜色",
+        "custom": "自定义"
       },
       "modules": {
         "vis": "音频可视化",
@@ -1856,7 +1857,6 @@
       }
     },
     "draw": {
-      "hex": "十六进制",
       "notification": {
         "app_name": "DrawAction",
         "saved_title": "绘图已保存",
@@ -2725,7 +2725,15 @@
     }
   },
   "common": {
-    "select": "选择..."
+    "select": "选择...",
+    "color": {
+      "hex": "十六进制",
+      "rgb": "RGB",
+      "hsl": "HSL",
+      "title": "选择颜色",
+      "apply": "应用"
+    },
+    "cancel": "取消"
   },
   "osd": {
     "keyboard_layout": "键盘布局"

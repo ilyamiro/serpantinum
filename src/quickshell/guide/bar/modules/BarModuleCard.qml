@@ -114,61 +114,31 @@ Rectangle {
             title: I18n.t("guide.bar.accent.title", "Accent color")
             description: I18n.t("guide.bar.accent.desc", "Choose which theme color this module uses")
 
-            bottomContent: Flow {
-                id: swatchFlow
-                readonly property real swatchSize: rootObj.s(32)
-                readonly property int perRow: Math.max(1, Math.min(swatchRepeater.count, Math.floor((width + spacing) / (swatchSize + spacing))))
+            ClickButton {
+                Layout.alignment: Qt.AlignVCenter
+                implicitHeight: rootObj.s(32)
+                buttonText: I18n.t("guide.bar.accent.custom", "Custom")
+                buttonIcon: "\uF040"
+                accentColor: ThemeBackend.mauve
+                textColor: ThemeBackend.crust
+                cornerRadius: ThemeBackend.borderRadius
+                horizontalPadding: rootObj.s(14)
+                iconFontSize: rootObj.s(14)
+                textFontSize: rootObj.s(12)
+                onTriggered: accentSelector.openCustomPicker()
+            }
 
+            bottomContent: AccentSelector {
+                id: accentSelector
                 Layout.fillWidth: true
-                layoutDirection: I18n.layoutDirection
-                spacing: rootObj.s(8)
-                leftPadding: Math.max(0, (width - perRow * swatchSize - (perRow - 1) * spacing) / 2)
-                rightPadding: leftPadding
-
-                Repeater {
-                    id: swatchRepeater
-                    model: {
-                        let first = BarModuleRegistry.defaultAccent(card.moduleId);
-                        return [first].concat(ThemeBackend.accentNames.filter(n => n !== first));
-                    }
-
-                    delegate: Item {
-                        id: swatch
-                        required property string modelData
-                        readonly property bool selected: card.tab.accentFor(card.moduleId) === modelData
-
-                        width: swatchFlow.swatchSize
-                        height: width
-
-                        Rectangle {
-                            anchors.fill: parent
-                            radius: width / 2
-                            color: "transparent"
-                            border.width: rootObj.s(2)
-                            border.color: ThemeBackend[swatch.modelData]
-                            opacity: swatch.selected ? 1 : 0
-                            Behavior on opacity { NumberAnimation { duration: 150 } }
-                        }
-
-                        Rectangle {
-                            anchors.centerIn: parent
-                            width: rootObj.s(22)
-                            height: width
-                            radius: width / 2
-                            color: ThemeBackend[swatch.modelData]
-                            scale: swatchMouse.containsMouse && !swatch.selected ? 1.12 : 1
-                            Behavior on scale { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
-                        }
-
-                        MouseArea {
-                            id: swatchMouse
-                            anchors.fill: parent
-                            hoverEnabled: true
-                            cursorShape: Qt.PointingHandCursor
-                            onClicked: card.tab.setModuleAccent(card.moduleId, swatch.modelData)
-                        }
-                    }
+                scaleFunc: (v) => rootObj.s(v)
+                rootObj: card.rootObj
+                names: {
+                    let first = BarModuleRegistry.defaultAccent(card.moduleId);
+                    return [first].concat(ThemeBackend.accentNames.filter(n => n !== first));
                 }
+                value: card.tab.accentFor(card.moduleId)
+                onSelected: (v) => card.tab.setModuleAccent(card.moduleId, v)
             }
         }
     }

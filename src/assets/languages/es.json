@@ -497,7 +497,8 @@
     "bar": {
       "accent": {
         "title": "Color de acento",
-        "desc": "Elige qué color del tema usa este módulo"
+        "desc": "Elige qué color del tema usa este módulo",
+        "custom": "Personalizado"
       },
       "modules": {
         "vis": "Visualizador",
@@ -1865,7 +1866,6 @@
         "failed_title": "Error al exportar",
         "failed_body": "No se pudo guardar el dibujo"
       },
-      "hex": "Hex",
       "palette": "Paleta",
       "palette_default": "Predeterminado"
     },
@@ -2726,7 +2726,15 @@
     }
   },
   "common": {
-    "select": "Seleccionar..."
+    "select": "Seleccionar...",
+    "color": {
+      "hex": "Hex",
+      "rgb": "RGB",
+      "hsl": "HSL",
+      "title": "Elige un color",
+      "apply": "Aplicar"
+    },
+    "cancel": "Cancelar"
   },
   "osd": {
     "keyboard_layout": "Distribución del teclado"

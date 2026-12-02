@@ -497,7 +497,8 @@
     "bar": {
       "accent": {
         "title": "Akzentfarbe",
-        "desc": "Wähle, welche Designfarbe dieses Modul verwendet"
+        "desc": "Wähle, welche Designfarbe dieses Modul verwendet",
+        "custom": "Benutzerdefiniert"
       },
       "modules": {
         "vis": "Visualizer",
@@ -1857,7 +1858,6 @@
       }
     },
     "draw": {
-      "hex": "Hex",
       "notification": {
         "app_name": "DrawAction",
         "saved_title": "Zeichnung gespeichert",
@@ -2726,7 +2726,15 @@
     }
   },
   "common": {
-    "select": "Auswählen..."
+    "select": "Auswählen...",
+    "color": {
+      "hex": "Hex",
+      "rgb": "RGB",
+      "hsl": "HSL",
+      "title": "Farbe auswählen",
+      "apply": "Anwenden"
+    },
+    "cancel": "Abbrechen"
   },
   "osd": {
     "keyboard_layout": "Tastaturlayout"

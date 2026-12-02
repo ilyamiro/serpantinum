@@ -53,6 +53,16 @@ Item {
     property color teal: "#94e2d5"
     readonly property var accentNames: ["mauve", "blue", "sapphire", "teal", "green", "yellow", "peach", "red", "maroon", "pink"]
 
+    function isAccentValue(value) {
+        let v = String(value || "");
+        return accentNames.indexOf(v) !== -1 || /^#[0-9a-fA-F]{6}$/.test(v);
+    }
+
+    function accentColor(value) {
+        let v = String(value || "");
+        return v.charAt(0) === "#" ? v : root[v];
+    }
+
     property string configPath: Quickshell.env("QS_COLORS_JSON") || (Caching.stateDir + "/qs_colors.json")
     property string matugenConfigPath: Caching.stateDir + "/qs_matugen_colors.json"
 

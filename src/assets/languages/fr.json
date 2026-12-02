@@ -497,7 +497,8 @@
     "bar": {
       "accent": {
         "title": "Couleur d'accent",
-        "desc": "Choisissez la couleur du thème utilisée par ce module"
+        "desc": "Choisissez la couleur du thème utilisée par ce module",
+        "custom": "Personnalisé"
       },
       "modules": {
         "vis": "Visualiseur",
@@ -1856,7 +1857,6 @@
       }
     },
     "draw": {
-      "hex": "Hex",
       "notification": {
         "app_name": "DrawAction",
         "saved_title": "Dessin enregistré",
@@ -2725,7 +2725,15 @@
     }
   },
   "common": {
-    "select": "Sélectionner..."
+    "select": "Sélectionner...",
+    "color": {
+      "hex": "Hex",
+      "rgb": "RGB",
+      "hsl": "HSL",
+      "title": "Choisir une couleur",
+      "apply": "Appliquer"
+    },
+    "cancel": "Annuler"
   },
   "osd": {
     "keyboard_layout": "Disposition du clavier"

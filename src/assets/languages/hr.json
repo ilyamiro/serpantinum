@@ -497,7 +497,8 @@
     "bar": {
       "accent": {
         "title": "Boja naglaska",
-        "desc": "Odaberite koju boju teme koristi ovaj modul"
+        "desc": "Odaberite koju boju teme koristi ovaj modul",
+        "custom": "Prilagođeno"
       },
       "modules": {
         "vis": "Vizualizator",
@@ -1856,7 +1857,6 @@
       }
     },
     "draw": {
-      "hex": "Šesnaestrični prikaz",
       "notification": {
         "app_name": "DrawAction",
         "saved_title": "Crtež je spremljen",
@@ -2590,7 +2590,15 @@
     "yesterday": "Jučer u {time}"
   },
   "common": {
-    "select": "Odaberi..."
+    "select": "Odaberi...",
+    "color": {
+      "hex": "Hex",
+      "rgb": "RGB",
+      "hsl": "HSL",
+      "title": "Odaberite boju",
+      "apply": "Primijeni"
+    },
+    "cancel": "Odustani"
   },
   "gov_alerts": {
     "status": {

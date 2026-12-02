@@ -511,7 +511,8 @@
     "bar": {
       "accent": {
         "title": "Accent color",
-        "desc": "Choose which theme color this module uses"
+        "desc": "Choose which theme color this module uses",
+        "custom": "Custom"
       },
       "modules": {
         "vis": "Visualizer",
@@ -1871,7 +1872,6 @@
       }
     },
     "draw": {
-      "hex": "Hex",
       "notification": {
         "app_name": "DrawAction",
         "saved_title": "Drawing saved",
@@ -2615,7 +2615,15 @@
     "yesterday": "Yesterday {time}"
   },
   "common": {
-    "select": "Select..."
+    "select": "Select...",
+    "color": {
+      "hex": "Hex",
+      "rgb": "RGB",
+      "hsl": "HSL",
+      "title": "Pick a color",
+      "apply": "Apply"
+    },
+    "cancel": "Cancel"
   },
   "gov_alerts": {
     "status": {

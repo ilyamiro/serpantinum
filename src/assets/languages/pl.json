@@ -288,7 +288,6 @@
       }
     },
     "draw": {
-      "hex": "Hex",
       "notification": {
         "app_name": "DrawAction",
         "saved_title": "Rysunek zapisany",
@@ -1513,7 +1512,8 @@
     "bar": {
       "accent": {
         "title": "Kolor akcentu",
-        "desc": "Wybierz, którego koloru motywu używa ten moduł"
+        "desc": "Wybierz, którego koloru motywu używa ten moduł",
+        "custom": "Własny"
       },
       "modules": {
         "vis": "Wizualizator",
@@ -2725,7 +2725,15 @@
     }
   },
   "common": {
-    "select": "Wybierz..."
+    "select": "Wybierz...",
+    "color": {
+      "hex": "Hex",
+      "rgb": "RGB",
+      "hsl": "HSL",
+      "title": "Wybierz kolor",
+      "apply": "Zastosuj"
+    },
+    "cancel": "Anuluj"
   },
   "osd": {
     "keyboard_layout": "Układ klawiatury"

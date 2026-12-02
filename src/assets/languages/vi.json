@@ -497,7 +497,8 @@
     "bar": {
       "accent": {
         "title": "Màu nhấn",
-        "desc": "Chọn màu chủ đề mà mô-đun này sử dụng"
+        "desc": "Chọn màu chủ đề mà mô-đun này sử dụng",
+        "custom": "Tùy chỉnh"
       },
       "modules": {
         "vis": "Trình hiển thị âm thanh",
@@ -1864,7 +1865,6 @@
         "failed_title": "Export failed",
         "failed_body": "Could not save drawing"
       },
-      "hex": "Hex",
       "palette": "Bảng màu",
       "palette_default": "Mặc định"
     },
@@ -2725,7 +2725,15 @@
     }
   },
   "common": {
-    "select": "Chọn..."
+    "select": "Chọn...",
+    "color": {
+      "hex": "Hex",
+      "rgb": "RGB",
+      "hsl": "HSL",
+      "title": "Chọn màu",
+      "apply": "Áp dụng"
+    },
+    "cancel": "Hủy"
   },
   "osd": {
     "keyboard_layout": "Bố cục bàn phím"

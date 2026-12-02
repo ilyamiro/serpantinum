@@ -25,7 +25,7 @@ BarModuleCard {
             moduleActive: true
             property int workspaceCount: 5
             property string workspacesAccent: tab.accentFor("workspaces")
-            property color moduleAccent: ThemeBackend[workspacesAccent]
+            property color moduleAccent: ThemeBackend.accentColor(workspacesAccent)
             property int activeIndex: 1
             property var shownIndices: [0, 1, 2, 3, 4]
             property int shownCount: 5

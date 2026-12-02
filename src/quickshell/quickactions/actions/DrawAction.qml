@@ -1104,101 +1104,16 @@ Item {
                 anchors.centerIn: parent
                 spacing: s(20)
 
-                Row {
-                    spacing: s(16)
-                    anchors.horizontalCenter: parent.horizontalCenter
-
-                    Rectangle {
-                        width: s(220); height: s(200)
-                        radius: ThemeBackend.borderRadius
-                        color: Qt.hsva(root.activeColorSlot === 0 ? root.primaryHSV.h : root.secondaryHSV.h, 1, 1, 1)
-                        clip: true
-
-                        Rectangle {
-                            anchors.fill: parent
-                            radius: parent.radius
-                            gradient: Gradient {
-                                orientation: Gradient.Horizontal
-                                GradientStop { position: 0.0; color: "white" }
-                                GradientStop { position: 1.0; color: "transparent" }
-                            }
-                        }
-                        Rectangle {
-                            anchors.fill: parent
-                            radius: parent.radius
-                            gradient: Gradient {
-                                orientation: Gradient.Vertical
-                                GradientStop { position: 0.0; color: "transparent" }
-                                GradientStop { position: 1.0; color: "black" }
-                            }
-                        }
-
-                        Rectangle {
-                            width: s(14); height: s(14)
-                            radius: width / 2
-                            border.width: s(2); border.color: "white"
-                            color: "transparent"
-                            x: ((root.activeColorSlot === 0 ? root.primaryHSV.s : root.secondaryHSV.s) * parent.width) - (width/2)
-                            y: ((1.0 - (root.activeColorSlot === 0 ? root.primaryHSV.v : root.secondaryHSV.v)) * parent.height) - (height/2)
-                        }
-
-                        MouseArea {
-                            anchors.fill: parent
-                            cursorShape: Qt.CrossCursor
-                            function updateSV(mouse) {
-                                let ns = Math.max(0, Math.min(1, mouse.x / width));
-                                let nv = 1.0 - Math.max(0, Math.min(1, mouse.y / height));
-                                if (root.activeColorSlot === 0) {
-                                    root.primaryHSV = { h: root.primaryHSV.h, s: ns, v: nv };
-                                } else {
-                                    root.secondaryHSV = { h: root.secondaryHSV.h, s: ns, v: nv };
-                                }
-                            }
-                            onPressed: (mouse) => updateSV(mouse)
-                            onPositionChanged: (mouse) => { if (pressed) updateSV(mouse) }
-                        }
-                    }
-
-                    Rectangle {
-                        width: s(24); height: s(200)
-                        radius: ThemeBackend.borderRadius
-                        clip: true
-                        gradient: Gradient {
-                            orientation: Gradient.Vertical
-                            GradientStop { position: 0.0; color: "#ff0000" }
-                            GradientStop { position: 0.166; color: "#ffff00" }
-                            GradientStop { position: 0.333; color: "#00ff00" }
-                            GradientStop { position: 0.5; color: "#00ffff" }
-                            GradientStop { position: 0.666; color: "#0000ff" }
-                            GradientStop { position: 0.833; color: "#ff00ff" }
-                            GradientStop { position: 1.0; color: "#ff0000" }
-                        }
-
-                        Rectangle {
-                            width: parent.width; height: s(8)
-                            radius: s(4)
-                            border.width: 1; border.color: "black"
-                            color: "white"
-                            y: ((root.activeColorSlot === 0 ? root.primaryHSV.h : root.secondaryHSV.h) * parent.height) - (height/2)
-                        }
-
-                        MouseArea {
-                            anchors.fill: parent
-                            cursorShape: Qt.PointingHandCursor
-                            function updateH(mouse) {
-                                let nh = Math.max(0, Math.min(1, mouse.y / height));
-                                if (root.activeColorSlot === 0) {
-                                    root.primaryHSV = { h: nh, s: root.primaryHSV.s, v: root.primaryHSV.v };
-                                } else {
-                                    root.secondaryHSV = { h: nh, s: root.secondaryHSV.s, v: root.secondaryHSV.v };
-                                }
-                            }
-                            onPressed: (mouse) => updateH(mouse)
-                            onPositionChanged: (mouse) => { if (pressed) updateH(mouse) }
-                        }
+                ColorPicker {
+                    width: s(260)
+                    scaleFunc: (v) => root.s(v)
+                    hsv: root.activeColorSlot === 0 ? root.primaryHSV : root.secondaryHSV
+                    onHsvEdited: (next) => {
+                        if (root.activeColorSlot === 0) root.primaryHSV = next;
+                        else root.secondaryHSV = next;
                     }
                 }
-                
+
                 RowLayout {
                     width: parent.width
                     spacing: s(10)
@@ -1258,45 +1173,6 @@ Item {
                     }
                 }
 
-                Row {
-                    spacing: s(10)
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    layoutDirection: I18n.layoutDirection
-                    
-                    Text { 
-                        text: I18n.t("quickactions.draw.hex", "Hex")
-                        color: Qt.rgba(root.baseTextColor.r, root.baseTextColor.g, root.baseTextColor.b, 0.6)
-                        anchors.verticalCenter: parent.verticalCenter
-                        font.pixelSize: s(13)
-                        font.bold: true
-                    }
-                    
-                    Rectangle {
-                        width: s(120)
-                        height: s(28)
-                        color: ThemeBackend.surface0
-                        radius: ThemeBackend.borderRadius
-                        border.width: Festive.decorations ? 1 : 0
-                        border.color: Festive.decorations ? Qt.alpha(Festive.gold, 0.35) : "transparent"
-                        
-                        TextInput {
-                            id: hexInput
-                            anchors.fill: parent
-                            anchors.margins: s(4)
-                            color: root.baseTextColor
-                            text: root.currentColor.toString()
-                            font.pixelSize: s(14)
-                            verticalAlignment: TextInput.AlignVCenter
-                            horizontalAlignment: TextInput.AlignHCenter
-                            onEditingFinished: {
-                                let c = Qt.color(text);
-                                let hsv = { h: c.hsvHue, s: c.hsvSaturation, v: c.hsvValue };
-                                if (root.activeColorSlot === 0) root.primaryHSV = hsv;
-                                else root.secondaryHSV = hsv;
-                            }
-                        }
-                    }
-                }
             }
         }
 

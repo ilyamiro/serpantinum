@@ -282,7 +282,6 @@
       }
     },
     "draw": {
-      "hex": "Hex",
       "notification": {
         "app_name": "DrawAction",
         "saved_title": "描画を保存しました",
@@ -1513,7 +1512,8 @@
     "bar": {
       "accent": {
         "title": "アクセントカラー",
-        "desc": "このモジュールで使うテーマカラーを選択します"
+        "desc": "このモジュールで使うテーマカラーを選択します",
+        "custom": "カスタム"
       },
       "modules": {
         "vis": "ビジュアライザー",
@@ -2725,7 +2725,15 @@
     }
   },
   "common": {
-    "select": "選択..."
+    "select": "選択...",
+    "color": {
+      "hex": "Hex",
+      "rgb": "RGB",
+      "hsl": "HSL",
+      "title": "色を選択",
+      "apply": "適用"
+    },
+    "cancel": "キャンセル"
   },
   "osd": {
     "keyboard_layout": "キーボード配列"

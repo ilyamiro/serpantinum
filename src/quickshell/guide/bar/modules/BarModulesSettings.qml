@@ -220,7 +220,7 @@ GuideTab {
 
     function accentFor(moduleId) {
         let name = String(barValues[moduleId + "Accent"] || "");
-        return ThemeBackend.accentNames.indexOf(name) !== -1 ? name : BarModuleRegistry.defaultAccent(moduleId);
+        return ThemeBackend.isAccentValue(name) ? name : BarModuleRegistry.defaultAccent(moduleId);
     }
 
     function setModuleAccent(moduleId, name) {
