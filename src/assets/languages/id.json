@@ -2323,6 +2323,11 @@
     "calendarFace": {
       "dayOfYear": "Hari {day} / {total}",
       "week": "Minggu {week}"
+    },
+    "weather": {
+      "now": "Sekarang",
+      "kmh": "km/j",
+      "mph": "mph"
     }
   },
   "cli": {

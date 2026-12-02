@@ -2323,6 +2323,11 @@
     "calendarFace": {
       "dayOfYear": "第 {day} / {total} 天",
       "week": "第 {week} 周"
+    },
+    "weather": {
+      "now": "现在",
+      "kmh": "公里/时",
+      "mph": "英里/时"
     }
   },
   "cli": {

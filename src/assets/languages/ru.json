@@ -2324,6 +2324,11 @@
     "calendarFace": {
       "dayOfYear": "День {day} / {total}",
       "week": "Неделя {week}"
+    },
+    "weather": {
+      "now": "Сейчас",
+      "kmh": "км/ч",
+      "mph": "миль/ч"
     }
   },
   "cli": {

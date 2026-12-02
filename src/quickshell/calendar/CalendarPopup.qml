@@ -1415,7 +1415,7 @@ Item {
 
                                 buttonIcon: index === 0 ? "" : index === 1 ? "" : index === 2 ? "" : ""
                                 buttonText: window.offline ? "--" : window.targetDayData ? (
-                                    index === 0 ? window.targetDayData.wind + (Weather.unit === "imperial" ? "mph" : "m/s") :
+                                    index === 0 ? window.targetDayData.wind + " " + (Weather.unit === "imperial" ? I18n.t("widgets.weather.mph", "mph") : I18n.t("widgets.weather.kmh", "km/h")) :
                                     index === 1 ? window.targetDayData.humidity + "%" :
                                     index === 2 ? window.targetDayData.pop + "%" :
                                     window.targetDayData.feels_like + "°"

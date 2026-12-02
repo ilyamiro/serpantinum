@@ -2332,6 +2332,11 @@
     "calendarFace": {
       "dayOfYear": "Дан {day} / {total}",
       "week": "Недеља {week}"
+    },
+    "weather": {
+      "now": "Сада",
+      "kmh": "км/ч",
+      "mph": "mph"
     }
   },
   "cli": {

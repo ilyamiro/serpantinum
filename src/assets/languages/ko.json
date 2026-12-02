@@ -2323,6 +2323,11 @@
     "calendarFace": {
       "dayOfYear": "{day} / {total}일째",
       "week": "{week}주차"
+    },
+    "weather": {
+      "now": "지금",
+      "kmh": "km/h",
+      "mph": "mph"
     }
   },
   "cli": {

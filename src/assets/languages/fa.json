@@ -2323,6 +2323,11 @@
     "calendarFace": {
       "dayOfYear": "روز {day} / {total}",
       "week": "هفته {week}"
+    },
+    "weather": {
+      "now": "اکنون",
+      "kmh": "کیلومتر/ساعت",
+      "mph": "مایل/ساعت"
     }
   },
   "cli": {

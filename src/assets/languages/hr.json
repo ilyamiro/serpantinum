@@ -2323,6 +2323,11 @@
     "calendarFace": {
       "dayOfYear": "Dan {day} / {total}",
       "week": "Tjedan {week}"
+    },
+    "weather": {
+      "now": "Sada",
+      "kmh": "km/h",
+      "mph": "mph"
     }
   },
   "cli": {

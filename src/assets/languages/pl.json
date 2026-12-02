@@ -734,6 +734,11 @@
     "calendarFace": {
       "dayOfYear": "Dzień {day} / {total}",
       "week": "Tydzień {week}"
+    },
+    "weather": {
+      "now": "Teraz",
+      "kmh": "km/h",
+      "mph": "mph"
     }
   },
   "cli": {

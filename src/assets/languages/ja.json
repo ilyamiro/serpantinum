@@ -728,6 +728,11 @@
     "calendarFace": {
       "dayOfYear": "{day} / {total} 日目",
       "week": "第{week}週"
+    },
+    "weather": {
+      "now": "現在",
+      "kmh": "km/h",
+      "mph": "mph"
     }
   },
   "cli": {

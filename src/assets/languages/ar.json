@@ -2729,6 +2729,11 @@
     "calendarFace": {
       "dayOfYear": "اليوم {day} / {total}",
       "week": "الأسبوع {week}"
+    },
+    "weather": {
+      "now": "الآن",
+      "kmh": "كم/س",
+      "mph": "ميل/س"
     }
   },
   "gov_alerts": {

@@ -2324,6 +2324,11 @@
     "calendarFace": {
       "dayOfYear": "Día {day} / {total}",
       "week": "Semana {week}"
+    },
+    "weather": {
+      "now": "Ahora",
+      "kmh": "km/h",
+      "mph": "mph"
     }
   },
   "cli": {

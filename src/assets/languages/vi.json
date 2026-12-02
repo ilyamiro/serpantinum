@@ -2323,6 +2323,11 @@
     "calendarFace": {
       "dayOfYear": "Ngày {day} / {total}",
       "week": "Tuần {week}"
+    },
+    "weather": {
+      "now": "Bây giờ",
+      "kmh": "km/h",
+      "mph": "mph"
     }
   },
   "cli": {

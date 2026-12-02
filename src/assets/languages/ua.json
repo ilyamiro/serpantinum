@@ -2324,6 +2324,11 @@
     "calendarFace": {
       "dayOfYear": "День {day} / {total}",
       "week": "Тиждень {week}"
+    },
+    "weather": {
+      "now": "Зараз",
+      "kmh": "км/год",
+      "mph": "миль/год"
     }
   },
   "cli": {

@@ -1,9 +1,9 @@
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
-import Quickshell.Io
 import "../../../reusables"
 import "../../../"
+import "../calendar"
 import "../christmas"
 import "../../../bar/faces/christmas"
 
@@ -11,143 +11,79 @@ Item {
     id: root
     anchors.fill: parent
     clip: true
+    LayoutMirroring.enabled: I18n.rtl
+    LayoutMirroring.childrenInherit: true
 
     property bool previewMode: false
     property real surfaceOpacity: 1.0
 
-    property real minWidth: 340
-    property real minHeight: 160
-    property real maxWidth: 820
-    property real maxHeight: 500
+    property real minWidth: 320
+    property real minHeight: 210
+    property real maxWidth: 760
+    property real maxHeight: 480
     property real minAspect: 1.5
-    property real maxAspect: 2.2
+    property real maxAspect: 2.4
 
-    property real baseRef: Math.min(root.height, root.width * 0.6)
-    property real dynMargin: Math.max(12, baseRef * 0.09)
-    property real dynSpacing: Math.max(8, baseRef * 0.05)
-    property real innerHeight: Math.max(0, root.height - dynMargin * 2)
-
-    property real iconTop: Math.max(28, Math.min(78, innerHeight * 0.36))
-    property real tempHuge: Math.max(24, Math.min(64, innerHeight * 0.3))
-    property real textCity: Math.max(13, Math.min(20, innerHeight * 0.105))
-    property real textDesc: Math.max(11, Math.min(16, innerHeight * 0.085))
-    property real textFeels: Math.max(10, Math.min(14, innerHeight * 0.085))
-    property real forecastTemp: Math.max(11, Math.min(18, innerHeight * 0.085))
-    property real forecastIcon: Math.max(20, Math.min(32, innerHeight * 0.15))
-    property real forecastTime: Math.max(9, Math.min(13, innerHeight * 0.065))
-    property int forecastCount: root.width >= 360 ? 4 : 3
+    readonly property real k: Math.max(0.6, Math.min(1.8, Math.min(root.width / 400, root.height / 260)))
+    function u(v) { return v * root.k; }
 
     property var weatherData: Weather.data
-    property bool hasLoadedOnce: Weather.isReady
     property bool isLoading: Weather.isLoading || !Weather.isReady
 
-    property string currentHex: Weather.currentHex
-    property color accentColor: (currentHex && currentHex.length === 7) ? currentHex : ThemeBackend.mauve
+    readonly property var todayData: root.weatherData && Array.isArray(root.weatherData.forecast) && root.weatherData.forecast.length > 0 ? root.weatherData.forecast[0] : null
+    readonly property color accentColor: (Weather.currentHex && Weather.currentHex.length === 7) ? Weather.currentHex : ThemeBackend.mauve
+    readonly property real chipRadius: Math.min(root.u(12), Math.max(root.u(5), ThemeBackend.borderRadius))
+    readonly property real cardRadius: ThemeBackend.borderRadius
+
+    readonly property string place: {
+        if (Location.city && Location.city !== "") return Location.city;
+        if (root.weatherData && root.weatherData.city) return root.weatherData.city;
+        return "";
+    }
 
     property var hourlyList: []
+    readonly property int slotCount: Math.max(3, Math.min(root.hourlyList.length + 1, Math.floor((root.width / root.k - 28) / 58)))
+    readonly property var slots: [{ now: true, icon: Weather.currentIcon, hex: Weather.currentHex, temp: Weather.currentTemp }].concat(root.hourlyList.slice(0, root.slotCount - 1))
 
-    property real cardRadius: ThemeBackend.clampedBorderRadius
     readonly property bool christmasRunning: Festive.decorations && root.visible
     readonly property real christmasU: Math.max(0.55, Math.min(root.width, root.height) / 170)
+
+    function degrees(v) {
+        let n = parseFloat(v);
+        return isNaN(n) ? "--°" : Math.round(n) + "°";
+    }
+
+    function hourOf(timeStr) {
+        let str = String(timeStr || "").trim();
+        if (str.indexOf(":") !== -1) return parseInt(str.split(":")[0], 10);
+        let n = parseInt(str, 10);
+        return n >= 100 ? Math.floor(n / 100) : n;
+    }
 
     function formatHour(timeStr) {
         if (!timeStr) return "";
         let str = String(timeStr).trim();
-        if (str.toLowerCase().indexOf("am") !== -1 || str.toLowerCase().indexOf("pm") !== -1) {
-            return str;
-        }
-        let hour = 0;
-        if (str.indexOf(":") !== -1) {
-            hour = parseInt(str.split(":")[0], 10);
-        } else {
-            let num = parseInt(str, 10);
-            if (!isNaN(num)) {
-                hour = num >= 100 ? Math.floor(num / 100) : num;
-            }
-        }
+        if (str.toLowerCase().indexOf("am") !== -1 || str.toLowerCase().indexOf("pm") !== -1) return str;
+        let hour = root.hourOf(str);
         if (isNaN(hour)) return str;
-
         if (DateTime.is12Hour) {
-            let period = hour >= 12 ? "PM" : "AM";
             let h12 = hour % 12;
-            if (h12 === 0) h12 = 12;
-            return h12 + period;
+            return (h12 === 0 ? 12 : h12) + (hour >= 12 ? "PM" : "AM");
         }
-
         return (hour < 10 ? "0" + hour : hour) + ":00";
     }
 
-    function getFeelsLike() {
-        if (!weatherData) return Weather.currentTemp !== "" ? Math.round(parseFloat(Weather.currentTemp)) + "°" : "--°";
-        let fl = weatherData.current_feels_like ?? weatherData.feels_like ?? weatherData.current_feelslike;
-        if (fl !== undefined && fl !== null && fl !== "") {
-            return Math.round(parseFloat(fl)) + "°";
-        }
-        if (weatherData.forecast && weatherData.forecast[0]) {
-            let f0 = weatherData.forecast[0];
-            if (f0.feels_like !== undefined) return Math.round(parseFloat(f0.feels_like)) + "°";
-            if (f0.hourly && f0.hourly[0] && f0.hourly[0].feels_like !== undefined) {
-                return Math.round(parseFloat(f0.hourly[0].feels_like)) + "°";
-            }
-        }
-        if (Weather.currentTemp !== "") {
-            return Math.round(parseFloat(Weather.currentTemp)) + "°";
-        }
-        return "--°";
-    }
-
     function updateForecastData() {
-        if (!weatherData || !weatherData.forecast || !Array.isArray(weatherData.forecast) || weatherData.forecast.length === 0) {
-            hourlyList = [];
-            return;
-        }
-
-        let allHourly = [];
-        for (let d = 0; d < weatherData.forecast.length; d++) {
-            if (weatherData.forecast[d] && weatherData.forecast[d].hourly) {
-                allHourly = allHourly.concat(weatherData.forecast[d].hourly);
-            }
-        }
-
-        if (allHourly.length === 0) {
-            hourlyList = [];
-            return;
-        }
-
+        let days = root.weatherData && Array.isArray(root.weatherData.forecast) ? root.weatherData.forecast : [];
         let ch = DateTime.now.getHours();
-        let bestIdx = 0;
-        let minDiff = 999;
-        for (let i = 0; i < allHourly.length; i++) {
-            let timeStr = allHourly[i].time || "00:00";
-            let h = parseInt(timeStr.split(":")[0], 10);
-            if (isNaN(h)) {
-                let n = parseInt(timeStr, 10);
-                h = n >= 100 ? Math.floor(n / 100) : n;
-            }
-            let diff = h - ch;
-            if (diff >= 0 && diff < minDiff) {
-                minDiff = diff;
-                bestIdx = i;
+        let list = [];
+        for (let d = 0; d < days.length && list.length < 12; d++) {
+            let hourly = (days[d] && days[d].hourly) || [];
+            for (let i = 0; i < hourly.length; i++) {
+                if (d > 0 || root.hourOf(hourly[i].time) > ch) list.push(hourly[i]);
             }
         }
-
-        if (minDiff === 999) {
-            for (let i = 0; i < allHourly.length; i++) {
-                let timeStr = allHourly[i].time || "00:00";
-                let h = parseInt(timeStr.split(":")[0], 10);
-                if (isNaN(h)) {
-                    let n = parseInt(timeStr, 10);
-                    h = n >= 100 ? Math.floor(n / 100) : n;
-                }
-                let diff = Math.abs(h - ch);
-                if (diff < minDiff) {
-                    minDiff = diff;
-                    bestIdx = i;
-                }
-            }
-        }
-
-        hourlyList = allHourly.slice(bestIdx, bestIdx + 4);
+        root.hourlyList = list.slice(0, 12);
     }
 
     onWeatherDataChanged: updateForecastData()
@@ -159,11 +95,58 @@ Item {
         }
     }
 
+    component StatRow: RowLayout {
+        id: statRow
+        property string glyph: ""
+        property string label: ""
+        property string value: ""
+        Layout.fillWidth: true
+        spacing: root.u(8)
+
+        Rectangle {
+            implicitWidth: root.u(24)
+            implicitHeight: root.u(24)
+            radius: width / 2
+            color: Qt.alpha(ThemeBackend.surface1, ThemeBackend.elementOpacity)
+
+            Text {
+                anchors.centerIn: parent
+                text: statRow.glyph
+                font.family: ThemeBackend.iconFont
+                font.pixelSize: root.u(13)
+                color: ThemeBackend.subtext1
+            }
+        }
+
+        ColumnLayout {
+            Layout.fillWidth: true
+            spacing: 0
+
+            Text {
+                Layout.fillWidth: true
+                text: statRow.label
+                elide: Text.ElideRight
+                color: ThemeBackend.overlay1
+                font.family: ThemeBackend.fontFamily
+                font.pixelSize: Math.max(8, root.u(10))
+            }
+
+            Text {
+                Layout.fillWidth: true
+                text: statRow.value
+                elide: Text.ElideRight
+                color: ThemeBackend.text
+                font.family: ThemeBackend.fontFamily
+                font.pixelSize: Math.max(8, root.u(13))
+                font.weight: Font.Bold
+            }
+        }
+    }
+
     Rectangle {
         anchors.fill: parent
         color: Qt.alpha(ThemeBackend.surface0, ThemeBackend.elementOpacity * root.surfaceOpacity)
         radius: root.cardRadius
-        clip: true
 
         WallpaperBlur {
             z: -1
@@ -189,204 +172,247 @@ Item {
                 }
             }
         }
+    }
 
-        LoaderIcon {
-            anchors.centerIn: parent
-            width: Math.max(28, Math.min(56, root.baseRef * 0.3))
-            height: width
-            accentColor: ThemeBackend.mauve
-            running: root.isLoading
-            visible: root.isLoading
-        }
+    LoaderIcon {
+        anchors.centerIn: parent
+        width: root.u(48)
+        height: width
+        accentColor: ThemeBackend.mauve
+        running: root.isLoading
+        visible: root.isLoading
+    }
+
+    ColumnLayout {
+        anchors.fill: parent
+        anchors.margins: root.u(16)
+        spacing: root.u(10)
+        visible: !root.isLoading
 
         RowLayout {
-            anchors.fill: parent
-            anchors.margins: root.dynMargin
-            spacing: root.dynSpacing
-            visible: !root.isLoading
+            Layout.fillWidth: true
+            Layout.fillHeight: false
+            spacing: root.u(14)
 
-            ColumnLayout {
-                Layout.fillWidth: true
-                Layout.fillHeight: true
-                Layout.preferredWidth: 1
-                spacing: 0
+            CalendarCookie {
+                Layout.preferredWidth: root.u(104)
+                Layout.preferredHeight: root.u(104)
+                Layout.alignment: Qt.AlignVCenter
+                color: root.accentColor
 
                 Text {
+                    anchors.centerIn: parent
                     text: Weather.currentIcon
+                    color: ThemeBackend.base
                     font.family: ThemeBackend.fontFamily
-                    font.pixelSize: root.iconTop
-                    color: root.accentColor
-                    Layout.alignment: Qt.AlignTop | Qt.AlignLeft
-                }
-
-                Item {
-                    Layout.fillHeight: true
-                }
-
-                ColumnLayout {
-                    Layout.alignment: Qt.AlignBottom | Qt.AlignLeft
-                    spacing: 2
-
-                    Text {
-                        text: Weather.currentTemp !== "" ? Math.round(parseFloat(Weather.currentTemp)) + "°" : "--°"
-                        font.family: ThemeBackend.fontFamily
-                        font.pixelSize: root.tempHuge
-                        font.weight: Font.Black
-                        color: ThemeBackend.text
-                        elide: Text.ElideRight
-                    }
-
-                    Text {
-                        text: I18n.t("calendar.weather.feels") + " " + root.getFeelsLike()
-                        font.family: ThemeBackend.fontFamily
-                        font.pixelSize: root.textFeels
-                        font.weight: Font.Medium
-                        color: ThemeBackend.subtext0
-                        elide: Text.ElideRight
-                    }
+                    font.pixelSize: root.u(48)
                 }
             }
 
             ColumnLayout {
                 Layout.fillWidth: true
-                Layout.fillHeight: true
-                Layout.preferredWidth: 1.3
+                Layout.fillHeight: false
+                Layout.alignment: Qt.AlignVCenter
                 spacing: 0
 
-                ColumnLayout {
+                RowLayout {
                     Layout.fillWidth: true
-                    Layout.alignment: Qt.AlignTop | Qt.AlignRight
-                    spacing: 2
+                    spacing: root.u(8)
 
                     Text {
-                        text: Location.city && Location.city !== "" ? Location.city : (root.weatherData && root.weatherData.city ? root.weatherData.city : "Unknown")
-                        font.family: ThemeBackend.fontFamily
-                        font.pixelSize: root.textCity
-                        font.weight: Font.Bold
+                        Layout.alignment: Qt.AlignBaseline
+                        text: root.degrees(Weather.currentTemp)
                         color: ThemeBackend.text
-                        horizontalAlignment: Text.AlignRight
-                        Layout.fillWidth: true
-                        elide: Text.ElideRight
+                        font.family: ThemeBackend.fontFamily
+                        font.pixelSize: root.u(50)
+                        font.weight: Font.Black
                     }
 
                     Text {
-                        text: root.weatherData && root.weatherData.forecast && root.weatherData.forecast[0] && root.weatherData.forecast[0].desc ? root.weatherData.forecast[0].desc : (Weather.data && Weather.data.desc ? Weather.data.desc : "")
-                        font.family: ThemeBackend.fontFamily
-                        font.pixelSize: root.textDesc
-                        font.weight: Font.Medium
-                        color: ThemeBackend.subtext0
-                        horizontalAlignment: Text.AlignRight
                         Layout.fillWidth: true
+                        Layout.alignment: Qt.AlignBaseline
+                        visible: root.todayData !== null && root.todayData.feels_like !== undefined
+                        text: root.todayData ? String.fromCodePoint(0xF050F) + root.degrees(root.todayData.feels_like) : ""
                         elide: Text.ElideRight
+                        color: ThemeBackend.subtext0
+                        font.family: ThemeBackend.fontFamily
+                        font.pixelSize: Math.max(8, root.u(18))
+                        font.weight: Font.Bold
                     }
                 }
 
-                Item {
-                    Layout.fillHeight: true
+                Text {
+                    Layout.fillWidth: true
+                    text: root.todayData && root.todayData.desc ? root.todayData.desc : ""
+                    visible: text !== ""
+                    elide: Text.ElideRight
+                    color: ThemeBackend.text
+                    font.family: ThemeBackend.fontFamily
+                    font.pixelSize: Math.max(8, root.u(14))
+                    font.weight: Font.Bold
                 }
+            }
+
+            ColumnLayout {
+                Layout.preferredWidth: root.u(112)
+                Layout.maximumWidth: root.u(112)
+                Layout.fillHeight: false
+                Layout.alignment: Qt.AlignVCenter
+                spacing: root.u(10)
 
                 RowLayout {
-                    Layout.alignment: Qt.AlignBottom | Qt.AlignRight
-                    spacing: Math.max(6, root.dynSpacing * 0.9)
+                    Layout.fillWidth: true
+                    spacing: root.u(6)
+                    visible: root.place !== ""
 
-                    Repeater {
-                        model: root.hourlyList.slice(0, root.forecastCount)
-                        delegate: ColumnLayout {
-                            Layout.alignment: Qt.AlignHCenter | Qt.AlignBottom
-                            spacing: 4
+                    Text {
+                        text: String.fromCodePoint(0xF034E)
+                        color: ThemeBackend.subtext0
+                        font.family: ThemeBackend.iconFont
+                        font.pixelSize: Math.max(8, root.u(13))
+                    }
 
-                            Text {
-                                text: Math.round(parseFloat(modelData.temp)) + "°"
-                                color: ThemeBackend.subtext0
-                                font.family: ThemeBackend.fontFamily
-                                font.pixelSize: root.forecastTemp
-                                font.weight: Font.Medium
-                                Layout.alignment: Qt.AlignHCenter
-                                horizontalAlignment: Text.AlignHCenter
-                                transform: Translate { x: 2 }
-                            }
+                    Text {
+                        Layout.fillWidth: true
+                        text: root.place
+                        elide: Text.ElideRight
+                        color: ThemeBackend.subtext0
+                        font.family: ThemeBackend.fontFamily
+                        font.pixelSize: Math.max(8, root.u(12))
+                        font.weight: Font.Medium
+                    }
+                }
 
-                            Text {
-                                text: modelData.icon
-                                color: modelData.hex && modelData.hex.length === 7 ? modelData.hex : root.accentColor
-                                font.family: ThemeBackend.fontFamily
-                                font.pixelSize: root.forecastIcon
-                                Layout.alignment: Qt.AlignHCenter
-                                horizontalAlignment: Text.AlignHCenter
-                                transform: Translate { x: -2 }
-                            }
+                StatRow {
+                    visible: root.todayData !== null
+                    glyph: String.fromCodePoint(0xF059D)
+                    label: I18n.t("calendar.weather.wind")
+                    value: root.todayData ? root.todayData.wind + " " + (Weather.unit === "imperial" ? I18n.t("widgets.weather.mph", "mph") : I18n.t("widgets.weather.kmh", "km/h")) : ""
+                }
 
-                            Text {
-                                text: root.formatHour(modelData.time)
-                                color: ThemeBackend.subtext0
-                                font.family: ThemeBackend.fontFamily
-                                font.pixelSize: root.forecastTime
-                                font.weight: Font.Normal
-                                Layout.alignment: Qt.AlignHCenter
-                                horizontalAlignment: Text.AlignHCenter
-                            }
+                StatRow {
+                    visible: root.todayData !== null
+                    glyph: String.fromCodePoint(0xF058E)
+                    label: I18n.t("calendar.weather.humid")
+                    value: root.todayData ? root.todayData.humidity + "%" : ""
+                }
+
+                StatRow {
+                    visible: root.todayData !== null
+                    glyph: String.fromCodePoint(0xF054A)
+                    label: I18n.t("calendar.weather.rain")
+                    value: root.todayData ? root.todayData.pop + "%" : ""
+                }
+            }
+        }
+
+        RowLayout {
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            spacing: root.u(4)
+
+            Repeater {
+                model: root.slots
+
+                Rectangle {
+                    required property var modelData
+                    Layout.fillWidth: true
+                    Layout.preferredWidth: 1
+                    Layout.preferredHeight: root.u(68)
+                    Layout.alignment: Qt.AlignBottom
+                    radius: root.chipRadius
+                    color: modelData.now ? root.accentColor : "transparent"
+
+                    Column {
+                        anchors.centerIn: parent
+                        spacing: root.u(2)
+
+                        Text {
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            text: modelData.now ? I18n.t("widgets.weather.now", "Now") : root.formatHour(modelData.time)
+                            color: modelData.now ? Qt.alpha(ThemeBackend.base, 0.7) : ThemeBackend.overlay0
+                            font.family: ThemeBackend.fontFamily
+                            font.pixelSize: Math.max(8, root.u(10))
+                            font.weight: Font.Black
+                        }
+
+                        Text {
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            text: modelData.icon || ""
+                            color: modelData.now ? ThemeBackend.base : (modelData.hex && modelData.hex.length === 7 ? modelData.hex : root.accentColor)
+                            font.family: ThemeBackend.fontFamily
+                            font.pixelSize: root.u(18)
+                        }
+
+                        Text {
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            text: root.degrees(modelData.temp)
+                            color: modelData.now ? ThemeBackend.base : ThemeBackend.text
+                            font.family: ThemeBackend.fontFamily
+                            font.pixelSize: Math.max(8, root.u(13))
+                            font.weight: Font.Bold
                         }
                     }
                 }
             }
         }
+    }
 
-        Loader {
-            active: Festive.decorations
-            anchors.fill: parent
-            enabled: false
-            z: 5
-            sourceComponent: Component {
-                Item {
-                    anchors.fill: parent
-                    enabled: false
+    Loader {
+        active: Festive.decorations
+        anchors.fill: parent
+        enabled: false
+        z: 5
+        sourceComponent: Component {
+            Item {
+                anchors.fill: parent
+                enabled: false
 
-                    WidgetSnowCap {
-                        u: root.christmasU
-                        radius: root.cardRadius
-                        seed: 711
-                        showIcicles: true
-                        showBottomDrift: true
-                        driftScale: 0.85
-                    }
+                WidgetSnowCap {
+                    u: root.christmasU
+                    radius: root.cardRadius
+                    seed: 711
+                    showIcicles: true
+                    showBottomDrift: true
+                    driftScale: 0.85
+                }
 
-                    WidgetGarland {
-                        anchors.left: parent.left
-                        anchors.right: parent.right
-                        anchors.top: parent.top
-                        u: root.christmasU
-                        running: root.christmasRunning
-                        inset: Math.max(root.cardRadius * 0.85, 18 * root.christmasU)
-                        seed: 713
-                        bulbScale: 0.7
-                    }
+                WidgetGarland {
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.top: parent.top
+                    u: root.christmasU
+                    running: root.christmasRunning
+                    inset: Math.max(root.cardRadius * 0.85, 18 * root.christmasU)
+                    seed: 713
+                    bulbScale: 0.7
+                }
 
-                    WidgetSnowDrift {
-                        u: root.christmasU
-                        running: root.christmasRunning
-                        count: 4
-                        seed: 719
-                        maxOpacity: 0.24
-                        minFaceSize: 120
-                    }
+                WidgetSnowDrift {
+                    u: root.christmasU
+                    running: root.christmasRunning
+                    count: 4
+                    seed: 719
+                    maxOpacity: 0.24
+                    minFaceSize: 120
+                }
 
-                    FestiveHolly {
-                        u: Math.max(0.5, root.christmasU * 0.7)
-                        leafColor: Festive.green
-                        berryColor: Festive.red
-                        mirrored: false
-                        x: Math.max(4, root.cardRadius * 0.35)
-                        y: 2 * root.christmasU
-                    }
+                FestiveHolly {
+                    u: Math.max(0.5, root.christmasU * 0.7)
+                    leafColor: Festive.green
+                    berryColor: Festive.red
+                    mirrored: false
+                    x: Math.max(4, root.cardRadius * 0.35)
+                    y: 2 * root.christmasU
+                }
 
-                    FestiveHolly {
-                        u: Math.max(0.5, root.christmasU * 0.7)
-                        leafColor: Festive.green
-                        berryColor: Festive.red
-                        mirrored: true
-                        x: parent.width - width - Math.max(4, root.cardRadius * 0.35)
-                        y: 2 * root.christmasU
-                    }
+                FestiveHolly {
+                    u: Math.max(0.5, root.christmasU * 0.7)
+                    leafColor: Festive.green
+                    berryColor: Festive.red
+                    mirrored: true
+                    x: parent.width - width - Math.max(4, root.cardRadius * 0.35)
+                    y: 2 * root.christmasU
                 }
             }
         }
