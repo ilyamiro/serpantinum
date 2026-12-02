@@ -471,7 +471,7 @@
 
 .browseWithFresh {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 340px;
+  grid-template-columns: minmax(0, 1fr) 360px;
   gap: 1.6rem;
   align-items: start;
 }
@@ -524,7 +524,7 @@
 }
 
 .freshThumb {
-  flex: 0 0 136px;
+  flex: 0 0 128px;
   aspect-ratio: 16 / 10;
   border-radius: 9px;
   overflow: hidden;
@@ -546,12 +546,15 @@
 }
 
 .freshName {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
   font-weight: 600;
   font-size: 1.02rem;
+  line-height: 1.3;
   color: var(--ifm-heading-color);
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 .freshMeta {
@@ -560,6 +563,11 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.freshStats {
+  font-size: 0.82rem;
+  color: var(--text-muted);
 }
 
 @media (max-width: 1340px) {
@@ -595,7 +603,7 @@
 
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(max(270px, calc((100% - 3.3rem) / 4)), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(max(270px, calc((100% - 4.4rem) / 5)), 1fr));
   gap: 1.1rem;
 }
 
@@ -777,6 +785,10 @@
 
 .pageWide {
   max-width: 1560px;
+}
+
+.pageBrowse {
+  max-width: 1720px;
 }
 
 .viewColumn {

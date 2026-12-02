@@ -199,7 +199,7 @@ function Browse(): ReactNode {
   }, [tagsOpen]);
 
   return (
-    <div className={`${styles.page} ${styles.pageWide}`}>
+    <div className={`${styles.page} ${styles.pageBrowse}`}>
       <div className={styles.header}>
         <div>
           <h1 className={styles.title}>Community presets</h1>
