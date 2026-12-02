@@ -301,6 +301,15 @@ if [ "$COMMAND" == "start" ]; then
         exit 0
     }
 
+    session_is_alive() {
+        local sock="${WAYLAND_DISPLAY:-}"
+        [ -n "$sock" ] || return 0
+        if [[ "$sock" != /* ]]; then
+            sock="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/$sock"
+        fi
+        [ -S "$sock" ]
+    }
+
     on_signal() {
         STOP_REQUESTED=true
         cleanup
@@ -339,6 +348,8 @@ if [ "$COMMAND" == "start" ]; then
     setsid bash "$SERPANTINUM_DIR/quickshell/guide/wellbeing/launch_daemon.sh" 9>&- &
     LAUNCH_PID=$!
 
+    # On NVIDIA, keep wallpaper video decoding off the NVIDIA GPU: NVDEC keeps it at
+    # full clocks (~+8 W measured on a 1080p loop). Users can still override the variable.
     if [ -d /proc/driver/nvidia ]; then
         export QT_FFMPEG_DECODING_HW_DEVICE_TYPES="${QT_FFMPEG_DECODING_HW_DEVICE_TYPES-$(wallpaper_decoder)}"
     fi
@@ -355,6 +366,10 @@ if [ "$COMMAND" == "start" ]; then
         crash_window="${SERPANTINUM_UPDATE_CRASH_WINDOW:-30}"
         elapsed=$(( $(date +%s) - QS_START_TIME ))
         if [ "$elapsed" -lt "$crash_window" ]; then
+            sleep "${SERPANTINUM_UPDATE_SESSION_GRACE:-2}" &
+            wait $!
+        fi
+        if [ "$elapsed" -lt "$crash_window" ] && [ "$STOP_REQUESTED" = false ] && session_is_alive; then
             if python3 -I "$ENGINE_PY" rollback --reason start_failed --base "$BASE_DIR" --state "$STATE_DIR_ROOT" 2>>"$UPDATE_STATE_DIR/update.log"; then
                 stop_children
                 exec_current_daemon
