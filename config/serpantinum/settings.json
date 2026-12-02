@@ -101,7 +101,7 @@
     }
   },
   "notifications": {
-    "dnd": true,
+    "dnd": false,
     "position": "top right",
     "sound": true,
     "soundFile": ""
