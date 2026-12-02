@@ -2497,7 +2497,8 @@
       "packages_row": "Ringkasan paket",
       "pkg_count_short": "{count} paket",
       "hint_fast_forward": "Percepat",
-      "preview_mode_switched": "Mode pratinjau: {mode}"
+      "preview_mode_switched": "Mode pratinjau: {mode}",
+      "self_update_hint": "Lain kali, jalankan serpantinum update atau cukup mulai ulang saat shell memberi tahu pembaruan sudah siap."
     },
     "deps": {
       "syncing": "Menyinkronkan dan memperbarui paket sistem (pacman -Syyu)...",
@@ -2520,7 +2521,8 @@
       "sddm_no_wayland_compositor": "Compositor Wayland yang didukung untuk layar login (kwin_wayland/weston) tidak ditemukan, SDDM menggunakan X11.",
       "sddm_no_xorg": "Xorg tidak ditemukan, SDDM menggunakan {compositor}.",
       "sddm_no_backend": "Xorg maupun compositor Wayland yang didukung untuk layar login (kwin_wayland/weston) tidak ditemukan di /usr/local/bin, /usr/bin atau /bin.",
-      "sddm_skipped": "Pengaturan SDDM dilewati: tidak ada server tampilan atau compositor login yang dapat digunakan. Display manager saat ini tidak diubah."
+      "sddm_skipped": "Pengaturan SDDM dilewati: tidak ada server tampilan atau compositor login yang dapat digunakan. Display manager saat ini tidak diubah.",
+      "waiting_lock": "Menunggu pembaruan latar belakang selesai..."
     },
     "audio": {
       "building": "Tidak ada mesin audio prakompilasi untuk sistem ini, membangun dari sumber...",
@@ -2581,6 +2583,12 @@
       "uninstall_stop": "Hentikan Serpantinum dan daemon",
       "uninstall_reset": "Kembalikan tema aplikasi dan bawaan Qt",
       "uninstall_remove": "Hapus berkas dan konfigurasi Serpantinum"
+    },
+    "self_update": {
+      "sudo_prompt": "Izin administrator diperlukan untuk menyelesaikan langkah pembaruan sistem.",
+      "sudo_cancelled": "Autentikasi administrator gagal atau dibatalkan.",
+      "lock_failed": "Tidak dapat memperoleh kunci pembaruan.",
+      "system_done": "Langkah pembaruan sistem selesai."
     }
   },
   "datetime": {

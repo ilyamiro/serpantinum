@@ -2497,7 +2497,8 @@
       "packages_row": "Visão geral dos pacotes",
       "pkg_count_short": "{count} pcts",
       "hint_fast_forward": "Avançar rápido",
-      "preview_mode_switched": "Modo de pré-visualização: {mode}"
+      "preview_mode_switched": "Modo de pré-visualização: {mode}",
+      "self_update_hint": "Da próxima vez, execute serpantinum update ou apenas reinicie quando o shell avisar que uma atualização está pronta."
     },
     "steps": {
       "prepare": "Preparar telemetria e ambiente",
@@ -2538,7 +2539,8 @@
       "sddm_no_wayland_compositor": "Nenhum compositor Wayland compatível para a tela de login (kwin_wayland/weston) encontrado, usando X11 para o SDDM.",
       "sddm_no_xorg": "Xorg não encontrado, usando {compositor} para o SDDM.",
       "sddm_no_backend": "Nem o Xorg nem um compositor Wayland compatível para a tela de login (kwin_wayland/weston) foram encontrados em /usr/local/bin, /usr/bin ou /bin.",
-      "sddm_skipped": "Configuração do SDDM ignorada: nenhum servidor gráfico ou compositor de login utilizável encontrado. O gerenciador de login atual permanece inalterado."
+      "sddm_skipped": "Configuração do SDDM ignorada: nenhum servidor gráfico ou compositor de login utilizável encontrado. O gerenciador de login atual permanece inalterado.",
+      "waiting_lock": "Aguardando a conclusão de uma atualização em segundo plano..."
     },
     "audio": {
       "building": "Não há mecanismo de áudio pré-compilado para este sistema, compilando a partir do código-fonte...",
@@ -2581,6 +2583,12 @@
       "resetting": "Restaurando os temas dos apps para os padrões do sistema...",
       "removing": "Removendo arquivos do Serpantinum...",
       "done": "O Serpantinum foi desinstalado. Remova a linha de inicialização automática da configuração do compositor se não precisar mais dela."
+    },
+    "self_update": {
+      "sudo_prompt": "Permissão de administrador é necessária para concluir as etapas do sistema.",
+      "sudo_cancelled": "A autenticação de administrador falhou ou foi cancelada.",
+      "lock_failed": "Não foi possível obter o bloqueio de atualização.",
+      "system_done": "Etapas de atualização do sistema concluídas."
     }
   },
   "datetime": {

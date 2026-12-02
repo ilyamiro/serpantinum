@@ -2512,7 +2512,8 @@
       "packages_row": "Package overview",
       "pkg_count_short": "{count} pkgs",
       "hint_fast_forward": "Fast-forward",
-      "preview_mode_switched": "Preview mode: {mode}"
+      "preview_mode_switched": "Preview mode: {mode}",
+      "self_update_hint": "Next time, run serpantinum update or just restart when the shell tells you an update is ready."
     },
     "steps": {
       "prepare": "Prepare telemetry and environment",
@@ -2573,7 +2574,8 @@
       "sddm_no_wayland_compositor": "No supported Wayland greeter compositor found (kwin_wayland/weston), falling back to X11 for SDDM.",
       "sddm_no_xorg": "Xorg not found, using {compositor} for SDDM.",
       "sddm_no_backend": "Neither Xorg nor a supported Wayland greeter compositor (kwin_wayland/weston) was found in /usr/local/bin, /usr/bin or /bin.",
-      "sddm_skipped": "Skipping SDDM setup: no usable display server or greeter compositor found. The current display manager is left unchanged."
+      "sddm_skipped": "Skipping SDDM setup: no usable display server or greeter compositor found. The current display manager is left unchanged.",
+      "waiting_lock": "Waiting for a background update to finish..."
     },
     "gamma": {
       "installing": "Installing the Serpantinum blue light filter...",
@@ -2606,6 +2608,12 @@
       "resetting": "Resetting app themes to system defaults...",
       "removing": "Removing Serpantinum files...",
       "done": "Serpantinum has been uninstalled. Remove its autostart line from your compositor config if you no longer need it."
+    },
+    "self_update": {
+      "sudo_prompt": "Administrator permission is required to finish system update steps.",
+      "sudo_cancelled": "Administrator authentication failed or was cancelled.",
+      "lock_failed": "Could not acquire the update lock.",
+      "system_done": "System update steps finished."
     }
   },
   "datetime": {

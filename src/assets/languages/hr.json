@@ -2497,7 +2497,8 @@
       "packages_row": "Pregled paketa",
       "pkg_count_short": "{count} pak.",
       "hint_fast_forward": "Premotaj naprijed",
-      "preview_mode_switched": "Način pregleda: {mode}"
+      "preview_mode_switched": "Način pregleda: {mode}",
+      "self_update_hint": "Sljedeći put pokrenite serpantinum update ili jednostavno ponovno pokrenite kada ljuska javi da je ažuriranje spremno."
     },
     "deps": {
       "syncing": "Sinkronizacija i ažuriranje sistemskih paketa (pacman -syyu)...",
@@ -2538,7 +2539,8 @@
       "sddm_no_wayland_compositor": "Nije pronađen podržani Waylandov kompozitor za zaslon dobrodošlice (kwin_wayland/weston); za SDDM se koristi X11.",
       "sddm_no_xorg": "Xorg nije pronađen; za SDDM se koristi {compositor}.",
       "sddm_no_backend": "Ni Xorg ni podržani Waylandov kompozitor za zaslon dobrodošlice (kwin_wayland/weston) nisu pronađeni u direktorijima /usr/local/bin, /usr/bin ili /bin.",
-      "sddm_skipped": "Preskače se postavljanje SDDM-a: nije pronađen upotrebljiv poslužitelj zaslona ni kompozitor za zaslon dobrodošlice. Trenutačni upravitelj zaslona ostaje nepromijenjen."
+      "sddm_skipped": "Preskače se postavljanje SDDM-a: nije pronađen upotrebljiv poslužitelj zaslona ni kompozitor za zaslon dobrodošlice. Trenutačni upravitelj zaslona ostaje nepromijenjen.",
+      "waiting_lock": "Čekanje završetka pozadinskog ažuriranja..."
     },
     "gamma": {
       "installing": "Instaliranje filtra plavog svjetla Serpantinum...",
@@ -2581,6 +2583,12 @@
       "uninstall_stop": "Zaustavi Serpantinum i pozadinske servise",
       "uninstall_reset": "Vrati teme aplikacija i zadane postavke Qt-a",
       "uninstall_remove": "Ukloni datoteke i konfiguracije Serpantinuma"
+    },
+    "self_update": {
+      "sudo_prompt": "Potrebne su administratorske ovlasti za dovršetak sistemskih koraka ažuriranja.",
+      "sudo_cancelled": "Administratorska autentifikacija nije uspjela ili je otkazana.",
+      "lock_failed": "Nije moguće dobiti zaključavanje ažuriranja.",
+      "system_done": "Sistemski koraci ažuriranja su dovršeni."
     }
   },
   "datetime": {

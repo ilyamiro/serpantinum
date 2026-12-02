@@ -2497,7 +2497,8 @@
       "packages_row": "패키지 개요",
       "pkg_count_short": "패키지 {count}개",
       "hint_fast_forward": "빨리 감기",
-      "preview_mode_switched": "미리 보기 모드: {mode}"
+      "preview_mode_switched": "미리 보기 모드: {mode}",
+      "self_update_hint": "다음부터는 serpantinum update를 실행하거나 셸이 업데이트 준비를 알릴 때 다시 시작하면 됩니다."
     },
     "steps": {
       "prepare": "텔레메트리 및 환경 준비",
@@ -2538,7 +2539,8 @@
       "sddm_no_wayland_compositor": "로그인 화면용으로 지원되는 Wayland 컴포지터(kwin_wayland/weston)를 찾을 수 없어 SDDM에 X11을 사용합니다.",
       "sddm_no_xorg": "Xorg를 찾을 수 없어 SDDM에 {compositor}을(를) 사용합니다.",
       "sddm_no_backend": "/usr/local/bin, /usr/bin, /bin에서 Xorg와 로그인 화면용으로 지원되는 Wayland 컴포지터(kwin_wayland/weston)를 모두 찾을 수 없습니다.",
-      "sddm_skipped": "SDDM 설정을 건너뜁니다. 사용 가능한 디스플레이 서버 또는 로그인 컴포지터를 찾을 수 없습니다. 현재 디스플레이 매니저는 변경되지 않습니다."
+      "sddm_skipped": "SDDM 설정을 건너뜁니다. 사용 가능한 디스플레이 서버 또는 로그인 컴포지터를 찾을 수 없습니다. 현재 디스플레이 매니저는 변경되지 않습니다.",
+      "waiting_lock": "백그라운드 업데이트가 완료되기를 기다리는 중..."
     },
     "audio": {
       "building": "이 시스템용 사전 빌드 오디오 엔진이 없어 소스에서 빌드하는 중...",
@@ -2581,6 +2583,12 @@
       "resetting": "앱 테마를 시스템 기본값으로 되돌리는 중...",
       "removing": "Serpantinum 파일을 삭제하는 중...",
       "done": "Serpantinum이 제거되었습니다. 더 이상 필요하지 않다면 컴포지터 설정에서 자동 시작 줄을 삭제하세요."
+    },
+    "self_update": {
+      "sudo_prompt": "시스템 업데이트 단계를 완료하려면 관리자 권한이 필요합니다.",
+      "sudo_cancelled": "관리자 인증에 실패했거나 취소되었습니다.",
+      "lock_failed": "업데이트 잠금을 획득할 수 없습니다.",
+      "system_done": "시스템 업데이트 단계가 완료되었습니다."
     }
   },
   "datetime": {

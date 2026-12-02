@@ -2497,7 +2497,8 @@
       "packages_row": "Pakketoverzicht",
       "pkg_count_short": "{count} pakk.",
       "hint_fast_forward": "Doorspoelen",
-      "preview_mode_switched": "Voorbeeldmodus: {mode}"
+      "preview_mode_switched": "Voorbeeldmodus: {mode}",
+      "self_update_hint": "Voer de volgende keer serpantinum update uit of herstart wanneer de shell aangeeft dat een update klaarstaat."
     },
     "steps": {
       "prepare": "Telemetrie en omgeving voorbereiden",
@@ -2538,7 +2539,8 @@
       "sddm_no_wayland_compositor": "Geen ondersteunde Wayland-compositor voor het inlogscherm (kwin_wayland/weston) gevonden, X11 wordt gebruikt voor SDDM.",
       "sddm_no_xorg": "Xorg niet gevonden, {compositor} wordt gebruikt voor SDDM.",
       "sddm_no_backend": "Noch Xorg noch een ondersteunde Wayland-compositor voor het inlogscherm (kwin_wayland/weston) is gevonden in /usr/local/bin, /usr/bin of /bin.",
-      "sddm_skipped": "SDDM-configuratie overgeslagen: geen bruikbare displayserver of inlogcompositor gevonden. De huidige displaymanager blijft ongewijzigd."
+      "sddm_skipped": "SDDM-configuratie overgeslagen: geen bruikbare displayserver of inlogcompositor gevonden. De huidige displaymanager blijft ongewijzigd.",
+      "waiting_lock": "Wachten tot een achtergrond-update is voltooid..."
     },
     "audio": {
       "building": "Geen vooraf gebouwde audio-engine voor dit systeem, wordt gebouwd vanuit de broncode...",
@@ -2581,6 +2583,12 @@
       "resetting": "App-thema's terugzetten naar de systeemstandaard...",
       "removing": "Serpantinum-bestanden verwijderen...",
       "done": "Serpantinum is verwijderd. Haal de autostartregel uit je compositorconfiguratie als je die niet meer nodig hebt."
+    },
+    "self_update": {
+      "sudo_prompt": "Beheerdersrechten zijn vereist om de systeemstappen van de update te voltooien.",
+      "sudo_cancelled": "Beheerdersauthenticatie is mislukt of geannuleerd.",
+      "lock_failed": "Kan de updatevergrendeling niet verkrijgen.",
+      "system_done": "Systeemstappen van de update voltooid."
     }
   },
   "datetime": {

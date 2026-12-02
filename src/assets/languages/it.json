@@ -2497,7 +2497,8 @@
       "packages_row": "Panoramica pacchetti",
       "pkg_count_short": "{count} pacch.",
       "hint_fast_forward": "Avanzamento rapido",
-      "preview_mode_switched": "Modalità anteprima: {mode}"
+      "preview_mode_switched": "Modalità anteprima: {mode}",
+      "self_update_hint": "La prossima volta esegui serpantinum update oppure riavvia quando la shell segnala che un aggiornamento è pronto."
     },
     "deps": {
       "syncing": "Sincronizzazione e aggiornamento dei pacchetti di sistema (pacman -syyu)...",
@@ -2520,7 +2521,8 @@
       "sddm_no_wayland_compositor": "Nessun compositor Wayland supportato per la schermata di accesso (kwin_wayland/weston) trovato, uso di X11 per SDDM.",
       "sddm_no_xorg": "Xorg non trovato, uso di {compositor} per SDDM.",
       "sddm_no_backend": "Né Xorg né un compositor Wayland supportato per la schermata di accesso (kwin_wayland/weston) sono stati trovati in /usr/local/bin, /usr/bin o /bin.",
-      "sddm_skipped": "Configurazione di SDDM saltata: nessun server grafico o compositor di accesso utilizzabile trovato. Il display manager attuale resta invariato."
+      "sddm_skipped": "Configurazione di SDDM saltata: nessun server grafico o compositor di accesso utilizzabile trovato. Il display manager attuale resta invariato.",
+      "waiting_lock": "In attesa del completamento di un aggiornamento in background..."
     },
     "audio": {
       "building": "Nessun motore audio precompilato per questo sistema, compilazione dai sorgenti...",
@@ -2581,6 +2583,12 @@
       "uninstall_stop": "Arresta Serpantinum e i demoni",
       "uninstall_reset": "Ripristina i temi delle app e i valori predefiniti di Qt",
       "uninstall_remove": "Rimuovi file e configurazioni di Serpantinum"
+    },
+    "self_update": {
+      "sudo_prompt": "Sono necessari i privilegi di amministratore per completare i passaggi di sistema.",
+      "sudo_cancelled": "Autenticazione amministratore non riuscita o annullata.",
+      "lock_failed": "Impossibile acquisire il blocco di aggiornamento.",
+      "system_done": "Passaggi di aggiornamento di sistema completati."
     }
   },
   "datetime": {

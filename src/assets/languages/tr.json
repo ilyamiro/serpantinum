@@ -2497,7 +2497,8 @@
       "packages_row": "Paketlere genel bakış",
       "pkg_count_short": "{count} paket",
       "hint_fast_forward": "Hızlı ileri sar",
-      "preview_mode_switched": "Önizleme modu: {mode}"
+      "preview_mode_switched": "Önizleme modu: {mode}",
+      "self_update_hint": "Bir dahaki sefere serpantinum update komutunu çalıştırın veya kabuk bir güncellemenin hazır olduğunu söylediğinde yeniden başlatın."
     },
     "deps": {
       "syncing": "Sistem paketleri senkronize ediliyor ve güncelleniyor (pacman -syyu)...",
@@ -2520,7 +2521,8 @@
       "sddm_no_wayland_compositor": "Giriş ekranı için desteklenen bir Wayland kompozitörü (kwin_wayland/weston) bulunamadı, SDDM için X11 kullanılıyor.",
       "sddm_no_xorg": "Xorg bulunamadı, SDDM için {compositor} kullanılıyor.",
       "sddm_no_backend": "/usr/local/bin, /usr/bin veya /bin içinde ne Xorg ne de giriş ekranı için desteklenen bir Wayland kompozitörü (kwin_wayland/weston) bulundu.",
-      "sddm_skipped": "SDDM kurulumu atlandı: kullanılabilir bir ekran sunucusu veya giriş kompozitörü bulunamadı. Mevcut ekran yöneticisi değiştirilmedi."
+      "sddm_skipped": "SDDM kurulumu atlandı: kullanılabilir bir ekran sunucusu veya giriş kompozitörü bulunamadı. Mevcut ekran yöneticisi değiştirilmedi.",
+      "waiting_lock": "Arka plandaki güncellemenin bitmesi bekleniyor..."
     },
     "audio": {
       "building": "Bu sistem için hazır ses motoru yok, kaynaktan derleniyor...",
@@ -2581,6 +2583,12 @@
       "uninstall_stop": "Serpantinum ve arka plan hizmetlerini durdur",
       "uninstall_reset": "Uygulama temalarını ve Qt varsayılanlarını sıfırla",
       "uninstall_remove": "Serpantinum dosyalarını ve yapılandırmalarını kaldır"
+    },
+    "self_update": {
+      "sudo_prompt": "Sistem güncelleme adımlarını tamamlamak için yönetici izni gerekiyor.",
+      "sudo_cancelled": "Yönetici kimlik doğrulaması başarısız oldu veya iptal edildi.",
+      "lock_failed": "Güncelleme kilidi alınamadı.",
+      "system_done": "Sistem güncelleme adımları tamamlandı."
     }
   },
   "datetime": {

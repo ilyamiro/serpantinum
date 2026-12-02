@@ -2497,7 +2497,8 @@
       "packages_row": "软件包概览",
       "pkg_count_short": "{count} 个包",
       "hint_fast_forward": "快进",
-      "preview_mode_switched": "预览模式：{mode}"
+      "preview_mode_switched": "预览模式：{mode}",
+      "self_update_hint": "下次只需运行 serpantinum update，或在桌面提示更新就绪时重启即可。"
     },
     "deps": {
       "syncing": "正在同步并更新系统软件包 (pacman -Syyu)...",
@@ -2520,7 +2521,8 @@
       "sddm_no_wayland_compositor": "未找到登录界面支持的 Wayland 合成器（kwin_wayland/weston），SDDM 将使用 X11。",
       "sddm_no_xorg": "未找到 Xorg，SDDM 将使用 {compositor}。",
       "sddm_no_backend": "在 /usr/local/bin、/usr/bin 或 /bin 中既未找到 Xorg，也未找到登录界面支持的 Wayland 合成器（kwin_wayland/weston）。",
-      "sddm_skipped": "已跳过 SDDM 设置：未找到可用的显示服务器或登录合成器。当前显示管理器保持不变。"
+      "sddm_skipped": "已跳过 SDDM 设置：未找到可用的显示服务器或登录合成器。当前显示管理器保持不变。",
+      "waiting_lock": "正在等待后台更新完成..."
     },
     "audio": {
       "building": "此系统没有预编译的音频引擎，正在从源代码构建...",
@@ -2581,6 +2583,12 @@
       "uninstall_stop": "停止 Serpantinum 及其后台服务",
       "uninstall_reset": "重置应用主题与 Qt 默认设置",
       "uninstall_remove": "删除 Serpantinum 文件与配置"
+    },
+    "self_update": {
+      "sudo_prompt": "需要管理员权限以完成系统更新步骤。",
+      "sudo_cancelled": "管理员验证失败或已取消。",
+      "lock_failed": "无法获取更新锁。",
+      "system_done": "系统更新步骤已完成。"
     }
   },
   "datetime": {

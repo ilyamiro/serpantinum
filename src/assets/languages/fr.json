@@ -2497,7 +2497,8 @@
       "packages_row": "Aperçu des paquets",
       "pkg_count_short": "{count} paquets",
       "hint_fast_forward": "Avance rapide",
-      "preview_mode_switched": "Mode aperçu : {mode}"
+      "preview_mode_switched": "Mode aperçu : {mode}",
+      "self_update_hint": "La prochaine fois, lancez serpantinum update ou redémarrez simplement lorsque le shell indique qu'une mise à jour est prête."
     },
     "deps": {
       "syncing": "Synchronisation et mise à jour des paquets système (pacman -Syyu)...",
@@ -2520,7 +2521,8 @@
       "sddm_no_wayland_compositor": "Aucun compositeur Wayland compatible pour l'écran de connexion (kwin_wayland/weston) trouvé, utilisation de X11 pour SDDM.",
       "sddm_no_xorg": "Xorg introuvable, utilisation de {compositor} pour SDDM.",
       "sddm_no_backend": "Ni Xorg ni un compositeur Wayland compatible pour l'écran de connexion (kwin_wayland/weston) n'ont été trouvés dans /usr/local/bin, /usr/bin ou /bin.",
-      "sddm_skipped": "Configuration de SDDM ignorée : aucun serveur d'affichage ni compositeur d'écran de connexion utilisable trouvé. Le gestionnaire de connexion actuel reste inchangé."
+      "sddm_skipped": "Configuration de SDDM ignorée : aucun serveur d'affichage ni compositeur d'écran de connexion utilisable trouvé. Le gestionnaire de connexion actuel reste inchangé.",
+      "waiting_lock": "En attente de la fin d'une mise à jour en arrière-plan..."
     },
     "audio": {
       "building": "Aucun moteur audio précompilé pour ce système, compilation depuis les sources...",
@@ -2581,6 +2583,12 @@
       "uninstall_stop": "Arrêter Serpantinum et les démons",
       "uninstall_reset": "Réinitialiser les thèmes des apps et les valeurs Qt par défaut",
       "uninstall_remove": "Supprimer les fichiers et configurations de Serpantinum"
+    },
+    "self_update": {
+      "sudo_prompt": "Les droits administrateur sont requis pour terminer les étapes système de la mise à jour.",
+      "sudo_cancelled": "L'authentification administrateur a échoué ou a été annulée.",
+      "lock_failed": "Impossible d'acquérir le verrou de mise à jour.",
+      "system_done": "Étapes système de mise à jour terminées."
     }
   },
   "datetime": {

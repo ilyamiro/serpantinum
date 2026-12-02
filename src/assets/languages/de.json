@@ -2498,7 +2498,8 @@
       "packages_row": "Paketübersicht",
       "pkg_count_short": "{count} Pakete",
       "hint_fast_forward": "Vorspulen",
-      "preview_mode_switched": "Vorschaumodus: {mode}"
+      "preview_mode_switched": "Vorschaumodus: {mode}",
+      "self_update_hint": "Führen Sie beim nächsten Mal serpantinum update aus oder starten Sie einfach neu, wenn die Shell meldet, dass ein Update bereit ist."
     },
     "steps": {
       "prepare": "Telemetrie und Umgebung vorbereiten",
@@ -2539,7 +2540,8 @@
       "sddm_no_wayland_compositor": "Kein unterstützter Wayland-Compositor für den Anmeldebildschirm (kwin_wayland/weston) gefunden, SDDM verwendet X11.",
       "sddm_no_xorg": "Xorg nicht gefunden, SDDM verwendet {compositor}.",
       "sddm_no_backend": "Weder Xorg noch ein unterstützter Wayland-Compositor für den Anmeldebildschirm (kwin_wayland/weston) wurde in /usr/local/bin, /usr/bin oder /bin gefunden.",
-      "sddm_skipped": "SDDM-Einrichtung übersprungen: Kein nutzbarer Displayserver oder Anmelde-Compositor gefunden. Der aktuelle Display-Manager bleibt unverändert."
+      "sddm_skipped": "SDDM-Einrichtung übersprungen: Kein nutzbarer Displayserver oder Anmelde-Compositor gefunden. Der aktuelle Display-Manager bleibt unverändert.",
+      "waiting_lock": "Warten auf den Abschluss eines Hintergrund-Updates..."
     },
     "audio": {
       "building": "Keine vorkompilierte Audio-Engine für dieses System, wird aus dem Quellcode gebaut...",
@@ -2582,6 +2584,12 @@
       "resetting": "App-Themes werden auf die Systemstandards zurückgesetzt...",
       "removing": "Serpantinum-Dateien werden entfernt...",
       "done": "Serpantinum wurde deinstalliert. Entferne die Autostart-Zeile aus deiner Compositor-Konfiguration, falls du sie nicht mehr brauchst."
+    },
+    "self_update": {
+      "sudo_prompt": "Administratorrechte sind erforderlich, um die System-Updateschritte abzuschließen.",
+      "sudo_cancelled": "Administrator-Authentifizierung fehlgeschlagen oder abgebrochen.",
+      "lock_failed": "Update-Sperre konnte nicht angefordert werden.",
+      "system_done": "System-Updateschritte abgeschlossen."
     }
   },
   "datetime": {

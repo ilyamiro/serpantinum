@@ -2498,7 +2498,8 @@
       "packages_row": "Resumen de paquetes",
       "pkg_count_short": "{count} paq.",
       "hint_fast_forward": "Avance rápido",
-      "preview_mode_switched": "Modo de vista previa: {mode}"
+      "preview_mode_switched": "Modo de vista previa: {mode}",
+      "self_update_hint": "La próxima vez, ejecute serpantinum update o simplemente reinicie cuando el entorno avise que hay una actualización lista."
     },
     "steps": {
       "prepare": "Preparar telemetría y entorno",
@@ -2539,7 +2540,8 @@
       "sddm_no_wayland_compositor": "No se encontró un compositor Wayland compatible para la pantalla de inicio de sesión (kwin_wayland/weston), se usa X11 para SDDM.",
       "sddm_no_xorg": "No se encontró Xorg, se usa {compositor} para SDDM.",
       "sddm_no_backend": "No se encontró Xorg ni un compositor Wayland compatible para la pantalla de inicio de sesión (kwin_wayland/weston) en /usr/local/bin, /usr/bin o /bin.",
-      "sddm_skipped": "Se omite la configuración de SDDM: no se encontró un servidor gráfico ni un compositor de inicio de sesión utilizable. El gestor de pantalla actual no se modifica."
+      "sddm_skipped": "Se omite la configuración de SDDM: no se encontró un servidor gráfico ni un compositor de inicio de sesión utilizable. El gestor de pantalla actual no se modifica.",
+      "waiting_lock": "Esperando a que termine una actualización en segundo plano..."
     },
     "audio": {
       "building": "No hay un motor de audio precompilado para este sistema, compilándolo desde el código fuente...",
@@ -2582,6 +2584,12 @@
       "resetting": "Restableciendo los temas de las apps a los valores predeterminados del sistema...",
       "removing": "Eliminando archivos de Serpantinum...",
       "done": "Serpantinum se ha desinstalado. Quita su línea de inicio automático de la configuración del compositor si ya no la necesitas."
+    },
+    "self_update": {
+      "sudo_prompt": "Se requieren permisos de administrador para finalizar los pasos del sistema.",
+      "sudo_cancelled": "La autenticación de administrador falló o fue cancelada.",
+      "lock_failed": "No se pudo obtener el bloqueo de actualización.",
+      "system_done": "Pasos de actualización del sistema completados."
     }
   },
   "datetime": {

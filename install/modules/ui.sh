@@ -268,5 +268,6 @@ draw_completion_screen() {
     local target_commit="$2"
     cleanup_terminal
     printf "%s%s%s\n" "$C_GREEN" "$(t "installer.ui.installed_success" "ver=$target_ver" "commit=$target_commit")" "$RESET"
+    printf "%s\n" "$(t "installer.ui.self_update_hint")"
     printf "%s\n" "$(t "installer.ui.restart_prompt")"
 }

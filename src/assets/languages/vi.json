@@ -2497,7 +2497,8 @@
       "packages_row": "Tổng quan gói",
       "pkg_count_short": "{count} gói",
       "hint_fast_forward": "Tua nhanh",
-      "preview_mode_switched": "Chế độ xem trước: {mode}"
+      "preview_mode_switched": "Chế độ xem trước: {mode}",
+      "self_update_hint": "Lần tới, hãy chạy serpantinum update hoặc chỉ cần khởi động lại khi shell báo bản cập nhật đã sẵn sàng."
     },
     "deps": {
       "syncing": "Đang đồng bộ hóa và cập nhật các gói hệ thống (pacman -syyu)...",
@@ -2520,7 +2521,8 @@
       "sddm_no_wayland_compositor": "Không tìm thấy compositor Wayland được hỗ trợ cho màn hình đăng nhập (kwin_wayland/weston), SDDM dùng X11.",
       "sddm_no_xorg": "Không tìm thấy Xorg, SDDM dùng {compositor}.",
       "sddm_no_backend": "Không tìm thấy Xorg hay compositor Wayland được hỗ trợ cho màn hình đăng nhập (kwin_wayland/weston) trong /usr/local/bin, /usr/bin hoặc /bin.",
-      "sddm_skipped": "Bỏ qua thiết lập SDDM: không tìm thấy máy chủ hiển thị hoặc compositor đăng nhập khả dụng. Trình quản lý đăng nhập hiện tại được giữ nguyên."
+      "sddm_skipped": "Bỏ qua thiết lập SDDM: không tìm thấy máy chủ hiển thị hoặc compositor đăng nhập khả dụng. Trình quản lý đăng nhập hiện tại được giữ nguyên.",
+      "waiting_lock": "Đang chờ bản cập nhật nền hoàn tất..."
     },
     "audio": {
       "building": "Không có công cụ âm thanh dựng sẵn cho hệ thống này, đang biên dịch từ mã nguồn...",
@@ -2581,6 +2583,12 @@
       "uninstall_stop": "Dừng Serpantinum và các tiến trình nền",
       "uninstall_reset": "Đặt lại chủ đề ứng dụng và mặc định Qt",
       "uninstall_remove": "Xóa tệp và cấu hình của Serpantinum"
+    },
+    "self_update": {
+      "sudo_prompt": "Cần quyền quản trị để hoàn tất các bước cập nhật hệ thống.",
+      "sudo_cancelled": "Xác thực quản trị thất bại hoặc đã bị hủy.",
+      "lock_failed": "Không thể lấy khóa cập nhật.",
+      "system_done": "Đã hoàn tất các bước cập nhật hệ thống."
     }
   },
   "datetime": {

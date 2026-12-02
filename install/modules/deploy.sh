@@ -525,6 +525,51 @@ remove_settings_desktop_entry() {
     fi
 }
 
+ensure_bin_symlink() {
+    local link_path="$1"
+    local target="$2"
+    local use_sudo="${3:-0}"
+
+    if [ -L "$link_path" ] && [ "$(readlink "$link_path" 2>/dev/null || true)" = "$target" ]; then
+        return 0
+    fi
+
+    if [ "$use_sudo" = "1" ]; then
+        sudo mkdir -p "$(dirname "$link_path")" 2>/dev/null || true
+        sudo ln -sfn "$target" "$link_path"
+    else
+        mkdir -p "$(dirname "$link_path")"
+        ln -sfn "$target" "$link_path"
+    fi
+}
+
+cleanup_flat_layout() {
+    local target_base="$1"
+    local legacy_base="$HOME/.local/share/serpantinum"
+
+    if [ -d "$target_base/bin" ] && [ ! -L "$target_base/bin" ]; then
+        rm -rf "$target_base/bin"
+    fi
+    if [ -d "$target_base/src" ] && [ ! -L "$target_base/src" ]; then
+        rm -rf "$target_base/src"
+    fi
+
+    if [ -d "$legacy_base" ]; then
+        local real_target real_legacy
+        real_target="$(realpath "$target_base" 2>/dev/null || echo "$target_base")"
+        real_legacy="$(realpath "$legacy_base" 2>/dev/null || echo "$legacy_base")"
+        if [ "$real_legacy" != "$real_target" ]; then
+            if [ -d "$legacy_base/bin" ] && [ ! -L "$legacy_base/bin" ]; then
+                rm -rf "$legacy_base/bin"
+            fi
+            if [ -d "$legacy_base/src" ] && [ ! -L "$legacy_base/src" ]; then
+                rm -rf "$legacy_base/src"
+            fi
+            rmdir "$legacy_base" 2>/dev/null || true
+        fi
+    fi
+}
+
 deploy_package() {
     local REPO_ROOT="$1"
     local OLD_COMMIT="$2"
@@ -534,203 +579,115 @@ deploy_package() {
     shift 5
     local COMPOSITORS=("$@")
 
-    local TARGET_BASE="$HOME/.local/share/serpantinum"
+    local TARGET_BASE="${XDG_DATA_HOME:-$HOME/.local/share}/serpantinum"
+    local CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
+    local STATE_DIR="${QS_STATE_DIR:-${XDG_STATE_HOME:-$HOME/.local/state}/serpantinum}"
     local BIN_DIR="$HOME/.local/bin"
+    local SYS_BIN="${SERPANTINUM_SYSTEM_PREFIX:-/usr/local}/bin"
 
     local is_update=false
     if [[ "$INSTALL_STATE" == "current" && "$IS_REINSTALL" != "true" ]]; then
         is_update=true
     fi
 
-    local do_full_deploy=true
+    local target_ver
+    target_ver="${TARGET_VERSION:-$(cat "$REPO_ROOT/version.txt" 2>/dev/null | xargs)}"
+    [ -n "$target_ver" ] || target_ver="2.0.0"
 
-    if [ "$IS_REINSTALL" != "true" ] && [ -n "$OLD_COMMIT" ] && [ "$OLD_COMMIT" != "unknown" ] && [ -d "$REPO_ROOT/.git" ]; then
-        if git -C "$REPO_ROOT" cat-file -e "$OLD_COMMIT" 2>/dev/null; then
-            do_full_deploy=false
-        fi
+    local libexec_dir
+    libexec_dir="$(daemon_libexec_dir)"
+
+    local deploy_args=(
+        deploy-local
+        --root "$REPO_ROOT"
+        --version "$target_ver"
+        --commit "$NEW_COMMIT"
+        --libexec "$libexec_dir"
+        --base "$TARGET_BASE"
+        --state "$STATE_DIR"
+        --wait-message "$(t "installer.deploy.waiting_lock")"
+        --activate
+    )
+    if [[ "$INSTALL_STATE" == "fresh" ]]; then
+        deploy_args+=(--fresh)
     fi
 
-    if [ "$do_full_deploy" = true ]; then
-        rm -rf "$TARGET_BASE"
-        mkdir -p "$TARGET_BASE/bin" "$TARGET_BASE/src" "$BIN_DIR"
+    python3 -I "$REPO_ROOT/src/scripts/update/engine.py" "${deploy_args[@]}" >/dev/null
 
-        if [ -d "$REPO_ROOT/bin" ] && [ "$(ls -A "$REPO_ROOT/bin" 2>/dev/null)" ]; then
-            cp -r "$REPO_ROOT/bin/." "$TARGET_BASE/bin/"
-            chmod +x "$TARGET_BASE/bin/"* 2>/dev/null || true
-        fi
+    if [ "$is_update" != "true" ]; then
+        for cfg in "${EXTRA_CONFIGS[@]}"; do
+            local src_cfg="$REPO_ROOT/config/$cfg"
+            local dest_cfg="$CONFIG_HOME/$cfg"
+            if [ -d "$src_cfg" ]; then
+                mkdir -p "$dest_cfg"
+                cp -r "$src_cfg/." "$dest_cfg/"
+            elif [ -f "$src_cfg" ]; then
+                mkdir -p "$(dirname "$dest_cfg")"
+                cp "$src_cfg" "$dest_cfg"
+            fi
+        done
 
-        if [ -d "$REPO_ROOT/src" ] && [ "$(ls -A "$REPO_ROOT/src" 2>/dev/null)" ]; then
-            cp -r "$REPO_ROOT/src/." "$TARGET_BASE/src/"
-            find "$TARGET_BASE/src/scripts" -type f -name "*.sh" -exec chmod +x {} + 2>/dev/null || true
-        fi
+        for comp in "${COMPOSITORS[@]}"; do
+            local target_config_name
+            case "$comp" in
+                hyprland) target_config_name="hypr" ;;
+                niri) target_config_name="niri" ;;
+                sway) target_config_name="sway" ;;
+                *) target_config_name="$comp" ;;
+            esac
 
-        if [ "$is_update" != "true" ]; then
-            for cfg in "${EXTRA_CONFIGS[@]}"; do
-                local src_cfg="$REPO_ROOT/config/$cfg"
-                local dest_cfg="$HOME/.config/$cfg"
-                if [ -d "$src_cfg" ]; then
-                    mkdir -p "$dest_cfg"
-                    cp -r "$src_cfg/." "$dest_cfg/"
-                elif [ -f "$src_cfg" ]; then
-                    mkdir -p "$(dirname "$dest_cfg")"
-                    cp "$src_cfg" "$dest_cfg"
-                fi
-            done
-        fi
+            local TARGET_CONFIG_DIR="$CONFIG_HOME/$target_config_name"
+            local BACKUP_BASE="$CONFIG_HOME/${target_config_name}_backup"
+            local BACKUP_DIR="$BACKUP_BASE/backup_$(date +%Y%m%d_%H%M%S)"
 
-        if [ "$is_update" != "true" ]; then
-            for comp in "${COMPOSITORS[@]}"; do
-                local target_config_name
-                case "$comp" in
-                    hyprland) target_config_name="hypr" ;;
-                    niri) target_config_name="niri" ;;
-                    sway) target_config_name="sway" ;;
-                    *) target_config_name="$comp" ;;
-                esac
+            local SRC_COMP_DIR=""
+            if [ -d "$REPO_ROOT/compositors/$comp" ] && [ "$(ls -A "$REPO_ROOT/compositors/$comp" 2>/dev/null)" ]; then
+                SRC_COMP_DIR="$REPO_ROOT/compositors/$comp"
+            elif [ -d "$REPO_ROOT/compositor/$comp" ] && [ "$(ls -A "$REPO_ROOT/compositor/$comp" 2>/dev/null)" ]; then
+                SRC_COMP_DIR="$REPO_ROOT/compositor/$comp"
+            fi
 
-                local TARGET_CONFIG_DIR="$HOME/.config/$target_config_name"
-                local BACKUP_BASE="$HOME/.config/${target_config_name}_backup"
-                local BACKUP_DIR="$BACKUP_BASE/backup_$(date +%Y%m%d_%H%M%S)"
-
-                local SRC_COMP_DIR=""
-                if [ -d "$REPO_ROOT/compositors/$comp" ] && [ "$(ls -A "$REPO_ROOT/compositors/$comp" 2>/dev/null)" ]; then
-                    SRC_COMP_DIR="$REPO_ROOT/compositors/$comp"
-                elif [ -d "$REPO_ROOT/compositor/$comp" ] && [ "$(ls -A "$REPO_ROOT/compositor/$comp" 2>/dev/null)" ]; then
-                    SRC_COMP_DIR="$REPO_ROOT/compositor/$comp"
+            if [ -n "$SRC_COMP_DIR" ]; then
+                if [ -d "$TARGET_CONFIG_DIR" ] && [ "$(ls -A "$TARGET_CONFIG_DIR" 2>/dev/null)" ]; then
+                    mkdir -p "$BACKUP_DIR"
+                    cp -a "$TARGET_CONFIG_DIR/." "$BACKUP_DIR/" 2>/dev/null || true
                 fi
 
-                if [ -n "$SRC_COMP_DIR" ]; then
-                    if [ -d "$TARGET_CONFIG_DIR" ] && [ "$(ls -A "$TARGET_CONFIG_DIR" 2>/dev/null)" ]; then
-                        mkdir -p "$BACKUP_DIR"
-                        cp -a "$TARGET_CONFIG_DIR/." "$BACKUP_DIR/" 2>/dev/null || true
+                mkdir -p "$TARGET_CONFIG_DIR"
+                cp -r "$SRC_COMP_DIR/." "$TARGET_CONFIG_DIR/"
+
+                find "$TARGET_CONFIG_DIR" -type f -o -type l | while IFS= read -r dest_file; do
+                    local rel_path="${dest_file#$TARGET_CONFIG_DIR/}"
+                    if [ ! -e "$SRC_COMP_DIR/$rel_path" ] && [ ! -L "$SRC_COMP_DIR/$rel_path" ]; then
+                        rm -f "$dest_file"
                     fi
+                done
 
-                    mkdir -p "$TARGET_CONFIG_DIR"
-                    cp -r "$SRC_COMP_DIR/." "$TARGET_CONFIG_DIR/"
-
-                    find "$TARGET_CONFIG_DIR" -type f -o -type l | while IFS= read -r dest_file; do
-                        local rel_path="${dest_file#$TARGET_CONFIG_DIR/}"
-                        if [ ! -e "$SRC_COMP_DIR/$rel_path" ] && [ ! -L "$SRC_COMP_DIR/$rel_path" ]; then
-                            rm -f "$dest_file"
-                        fi
-                    done
-
-                    find "$TARGET_CONFIG_DIR" -depth -type d -empty ! -path "$TARGET_CONFIG_DIR" -delete 2>/dev/null || true
-                fi
-            done
-        fi
-    else
-        mkdir -p "$TARGET_BASE/bin" "$TARGET_BASE/src" "$BIN_DIR"
-
-        local changed_files=""
-        local deleted_files=""
-
-        if [ "$OLD_COMMIT" != "$NEW_COMMIT" ]; then
-            changed_files=$(git -C "$REPO_ROOT" diff --name-only --no-renames --diff-filter=AM "$OLD_COMMIT" "$NEW_COMMIT" 2>/dev/null || true)
-            deleted_files=$(git -C "$REPO_ROOT" diff --name-only --no-renames --diff-filter=D "$OLD_COMMIT" "$NEW_COMMIT" 2>/dev/null || true)
-        fi
-
-        if [ -n "$deleted_files" ]; then
-            while IFS= read -r file; do
-                [[ -z "$file" ]] && continue
-                if [[ "$file" == bin/* ]]; then
-                    rm -f "$TARGET_BASE/$file"
-                elif [[ "$file" == src/* ]]; then
-                    rm -f "$TARGET_BASE/$file"
-                elif [[ "$file" == config/* ]]; then
-                    if [ "$is_update" != "true" ]; then
-                        local rel_cfg="${file#config/}"
-                        local cfg_name="${rel_cfg%%/*}"
-                        for cfg in "${EXTRA_CONFIGS[@]}"; do
-                            if [[ "$cfg" == "$cfg_name" ]]; then
-                                rm -f "$HOME/.config/$rel_cfg"
-                            fi
-                        done
-                    fi
-                elif [[ "$file" == compositors/* || "$file" == compositor/* ]]; then
-                    if [ "$is_update" != "true" ]; then
-                        local comp_part="${file#compositor*/}"
-                        local comp_name="${comp_part%%/*}"
-                        local comp_file="${comp_part#*/}"
-                        for comp in "${COMPOSITORS[@]}"; do
-                            if [[ "$comp" == "$comp_name" ]]; then
-                                local target_config_name
-                                case "$comp" in
-                                    hyprland) target_config_name="hypr" ;;
-                                    niri) target_config_name="niri" ;;
-                                    sway) target_config_name="sway" ;;
-                                    *) target_config_name="$comp" ;;
-                                esac
-                                rm -f "$HOME/.config/$target_config_name/$comp_file"
-                            fi
-                        done
-                    fi
-                fi
-            done <<< "$deleted_files"
-        fi
-
-        if [ -n "$changed_files" ]; then
-            while IFS= read -r file; do
-                [[ -z "$file" ]] && continue
-                if [[ "$file" == bin/* ]]; then
-                    mkdir -p "$(dirname "$TARGET_BASE/$file")"
-                    cp "$REPO_ROOT/$file" "$TARGET_BASE/$file"
-                    chmod +x "$TARGET_BASE/$file" 2>/dev/null || true
-                elif [[ "$file" == src/* ]]; then
-                    mkdir -p "$(dirname "$TARGET_BASE/$file")"
-                    cp "$REPO_ROOT/$file" "$TARGET_BASE/$file"
-                    if [[ "$file" == *.sh ]]; then
-                        chmod +x "$TARGET_BASE/$file" 2>/dev/null || true
-                    fi
-                elif [[ "$file" == config/* ]]; then
-                    if [ "$is_update" != "true" ]; then
-                        local rel_cfg="${file#config/}"
-                        local cfg_name="${rel_cfg%%/*}"
-                        for cfg in "${EXTRA_CONFIGS[@]}"; do
-                            if [[ "$cfg" == "$cfg_name" ]]; then
-                                mkdir -p "$(dirname "$HOME/.config/$rel_cfg")"
-                                cp "$REPO_ROOT/$file" "$HOME/.config/$rel_cfg"
-                            fi
-                        done
-                    fi
-                elif [[ "$file" == compositors/* || "$file" == compositor/* ]]; then
-                    if [ "$is_update" != "true" ]; then
-                        local comp_part="${file#compositor*/}"
-                        local comp_name="${comp_part%%/*}"
-                        local comp_file="${comp_part#*/}"
-                        for comp in "${COMPOSITORS[@]}"; do
-                            if [[ "$comp" == "$comp_name" ]]; then
-                                local target_config_name
-                                case "$comp" in
-                                    hyprland) target_config_name="hypr" ;;
-                                    niri) target_config_name="niri" ;;
-                                    sway) target_config_name="sway" ;;
-                                    *) target_config_name="$comp" ;;
-                                esac
-                                mkdir -p "$(dirname "$HOME/.config/$target_config_name/$comp_file")"
-                                cp "$REPO_ROOT/$file" "$HOME/.config/$target_config_name/$comp_file"
-                            fi
-                        done
-                    fi
-                fi
-            done <<< "$changed_files"
-        fi
+                find "$TARGET_CONFIG_DIR" -depth -type d -empty ! -path "$TARGET_CONFIG_DIR" -delete 2>/dev/null || true
+            fi
+        done
     fi
 
-    if [ -f "$REPO_ROOT/version.txt" ]; then
-        rm -f "$TARGET_BASE/src/version.txt"
-        cp "$REPO_ROOT/version.txt" "$TARGET_BASE/src/version.txt"
-    fi
+    local pair name rel target
+    for pair in \
+        "serpantinum:bin/serpantinum" \
+        "serpantinumd:bin/serpantinumd" \
+        "serpantinum-core:libexec/serpantinum-core" \
+        "serpantinum-audio:libexec/serpantinum-audio" \
+        "serpantinum-gamma:libexec/serpantinum-gamma"
+    do
+        name="${pair%%:*}"
+        rel="${pair#*:}"
+        target="$TARGET_BASE/current/$rel"
+        ensure_bin_symlink "$BIN_DIR/$name" "$target" 0
+        ensure_bin_symlink "$SYS_BIN/$name" "$target" 1 2>/dev/null || true
+    done
 
-    if [ -f "$TARGET_BASE/bin/serpantinum" ]; then
-        ln -sf "$TARGET_BASE/bin/serpantinum" "$BIN_DIR/serpantinum"
-        sudo ln -sf "$TARGET_BASE/bin/serpantinum" /usr/local/bin/serpantinum 2>/dev/null || true
-    fi
+    cleanup_flat_layout "$TARGET_BASE"
 
-    if [ -f "$TARGET_BASE/bin/serpantinumd" ]; then
-        ln -sf "$TARGET_BASE/bin/serpantinumd" "$BIN_DIR/serpantinumd"
-        sudo ln -sf "$TARGET_BASE/bin/serpantinumd" /usr/local/bin/serpantinumd 2>/dev/null || true
-    fi
+    hash -r
+    restart_daemon_if_running serpantinum-core '(^|/)serpantinum-core$' quit
+    restart_daemon_if_running serpantinum-audio '(^|/)serpantinum-audio daemon$' ctl quit
 
     remove_settings_desktop_entry
 

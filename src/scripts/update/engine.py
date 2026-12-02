@@ -11,6 +11,7 @@ if SCRIPT_DIR not in sys.path:
     sys.path.insert(0, SCRIPT_DIR)
 
 from activation import apply_update, confirm, post_activate, preflight, rollback
+from deploy_local import deploy_local
 from kind import check_layout_links, detect_kind
 from migrations import mark_all_applied, run_pending_migrations
 from net import NetworkError, fetch_bytes, manifest_url
@@ -219,6 +220,24 @@ def cmd_migrations(args: argparse.Namespace) -> int:
     return 0 if ok else 1
 
 
+def cmd_deploy_local(args: argparse.Namespace) -> int:
+    paths = UpdatePaths.resolve(base=args.base, state_dir=args.state, tree_root=args.tree_root)
+    logger = UpdateLogger(paths.log_file, paths.log_rotated_file)
+    vid = deploy_local(
+        paths=paths,
+        repo_root=Path(args.root),
+        version=args.version,
+        commit=args.commit,
+        libexec_dir=Path(args.libexec) if args.libexec else None,
+        activate=args.activate,
+        fresh=args.fresh,
+        wait_message=args.wait_message,
+        logger=logger,
+    )
+    print(vid)
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="engine.py")
     parser.add_argument("--base", default=None)
@@ -298,6 +317,19 @@ def build_parser() -> argparse.ArgumentParser:
     p_mig.add_argument("--scope", choices=("user", "system"), default="system")
     p_mig.add_argument("--mark-all", action="store_true")
     p_mig.set_defaults(func=cmd_migrations)
+
+    p_deploy = sub.add_parser("deploy-local")
+    p_deploy.add_argument("--base", default=argparse.SUPPRESS)
+    p_deploy.add_argument("--state", default=argparse.SUPPRESS)
+    p_deploy.add_argument("--tree-root", default=argparse.SUPPRESS)
+    p_deploy.add_argument("--root", required=True)
+    p_deploy.add_argument("--version", required=True)
+    p_deploy.add_argument("--commit", default=None)
+    p_deploy.add_argument("--libexec", default=None)
+    p_deploy.add_argument("--activate", action="store_true")
+    p_deploy.add_argument("--fresh", action="store_true")
+    p_deploy.add_argument("--wait-message", default=None)
+    p_deploy.set_defaults(func=cmd_deploy_local)
 
     return parser
 

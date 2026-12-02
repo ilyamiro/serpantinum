@@ -2497,7 +2497,8 @@
       "packages_row": "Paket icmalı",
       "pkg_count_short": "{count} paket",
       "hint_fast_forward": "İrəli ötür",
-      "preview_mode_switched": "Önizləmə rejimi: {mode}"
+      "preview_mode_switched": "Önizləmə rejimi: {mode}",
+      "self_update_hint": "Növbəti dəfə serpantinum update əmrini işə salın və ya qabıq yeniləmənin hazır olduğunu bildirdikdə yenidən başladın."
     },
     "steps": {
       "prepare": "Telemetriya və mühiti hazırla",
@@ -2538,7 +2539,8 @@
       "sddm_no_wayland_compositor": "Giriş ekranı üçün dəstəklənən Wayland kompozitoru (kwin_wayland/weston) tapılmadı, SDDM üçün X11 istifadə olunur.",
       "sddm_no_xorg": "Xorg tapılmadı, SDDM üçün {compositor} istifadə olunur.",
       "sddm_no_backend": "/usr/local/bin, /usr/bin və ya /bin içində nə Xorg, nə də giriş ekranı üçün dəstəklənən Wayland kompozitoru (kwin_wayland/weston) tapıldı.",
-      "sddm_skipped": "SDDM quraşdırılması ötürüldü: istifadə oluna bilən ekran serveri və ya giriş kompozitoru tapılmadı. Cari ekran meneceri dəyişdirilmədi."
+      "sddm_skipped": "SDDM quraşdırılması ötürüldü: istifadə oluna bilən ekran serveri və ya giriş kompozitoru tapılmadı. Cari ekran meneceri dəyişdirilmədi.",
+      "waiting_lock": "Arxa plan yeniləməsinin bitməsi gözlənilir..."
     },
     "audio": {
       "building": "Bu sistem üçün hazır səs mühərriki yoxdur, mənbədən qurulur...",
@@ -2581,6 +2583,12 @@
       "resetting": "Tətbiq mövzuları sistem standartlarına qaytarılır...",
       "removing": "Serpantinum faylları silinir...",
       "done": "Serpantinum silindi. Artıq lazım deyilsə, avtomatik başlatma sətrini kompozitor konfiqurasiyasından silin."
+    },
+    "self_update": {
+      "sudo_prompt": "Sistem yeniləmə addımlarını tamamlamaq üçün administrator icazəsi tələb olunur.",
+      "sudo_cancelled": "Administrator təsdiqi uğursuz oldu və ya ləğv edildi.",
+      "lock_failed": "Yeniləmə kilidi əldə edilə bilmədi.",
+      "system_done": "Sistem yeniləmə addımları tamamlandı."
     }
   },
   "datetime": {

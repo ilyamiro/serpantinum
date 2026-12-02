@@ -2236,6 +2236,7 @@ class InstallerTUI:
             )
 
         if self.run_mode != "uninstall":
+            lines.append(center_styled(th.style(self.t("installer.ui.self_update_hint"), fg=th.c_muted), block_w))
             lines.append(center_styled(th.style(self.t("installer.ui.restart_prompt"), fg=th.c_subtext), block_w))
 
         toast_txt, toast_kind = self.active_toast()
@@ -2410,6 +2411,8 @@ class InstallerTUI:
             )
             os.makedirs(cache_base, exist_ok=True)
             self.failed_pkgs_file = os.path.join(cache_base, f".failed_pkgs.{os.getpid()}")
+            self.stage_libexec_dir = os.path.join(cache_base, f".libexec.{os.getpid()}")
+            os.makedirs(self.stage_libexec_dir, exist_ok=True)
             self.install_log_file = os.path.join(cache_base, "install.log")
             self.state.log_path = self.install_log_file
             with open(self.failed_pkgs_file, "w", encoding="utf-8") as fh:
@@ -2441,6 +2444,7 @@ class InstallerTUI:
             "DO_UNINSTALL": "true" if self.state.do_uninstall else "false",
             "SELECTED_COMPOSITORS_STR": " ".join(self.state.selected_compositors),
             "SERP_FAILED_PKGS_FILE": self.failed_pkgs_file,
+            "SERPANTINUM_STAGE_LIBEXEC_DIR": getattr(self, "stage_libexec_dir", ""),
             "SERPANTINUM_INSTALLER": "1",
             "SUDO_PROMPT": SUDO_PROMPT_MARKER,
         })

@@ -1,10 +1,12 @@
 #!/usr/bin/env bash
 
 GAMMA_REPO="ilyamiro/serpantinum-gamma"
-GAMMA_PREFIX="/usr/local"
+GAMMA_PREFIX="${SERPANTINUM_SYSTEM_PREFIX:-/usr/local}"
 
 gamma_release_json() {
-    curl -fsSL --connect-timeout 15 --retry 3 "https://api.github.com/repos/$GAMMA_REPO/releases/latest"
+    local tag="$1"
+    local url="${SERPANTINUM_GAMMA_RELEASE_URL:-https://api.github.com/repos/$GAMMA_REPO/releases/tags/$tag}"
+    curl -fsSL --connect-timeout 15 --retry 3 "$url"
 }
 
 gamma_installed_version() {
@@ -13,7 +15,7 @@ gamma_installed_version() {
 }
 
 gamma_install_prebuilt() {
-    local json="$1" work="$2" tarball_url sums_url archive
+    local json="$1" work="$2" dest_dir="$3" tarball_url sums_url archive
 
     tarball_url="$(jq -r '[.assets[] | select(.name | test("-x86_64-linux\\.tar\\.gz$"))][0].browser_download_url // empty' <<< "$json")"
     sums_url="$(jq -r '[.assets[] | select(.name == "SHA256SUMS")][0].browser_download_url // empty' <<< "$json")"
@@ -31,17 +33,16 @@ gamma_install_prebuilt() {
     tar -xzf "$archive" -C "$work/stage" || return 1
     "$work/stage/usr/bin/serpantinum-gamma" --version >/dev/null 2>&1 || return 1
 
-    sudo install -Dm755 "$work/stage/usr/bin/serpantinum-gamma" "$GAMMA_PREFIX/bin/serpantinum-gamma" || return 1
-    if [ -f "$work/stage/usr/share/licenses/serpantinum-gamma/LICENSE" ]; then
-        sudo install -Dm644 "$work/stage/usr/share/licenses/serpantinum-gamma/LICENSE" "$GAMMA_PREFIX/share/licenses/serpantinum-gamma/LICENSE" || return 1
-    fi
+    install -Dm755 "$work/stage/usr/bin/serpantinum-gamma" "$dest_dir/serpantinum-gamma" || return 1
 }
 
 install_gamma_daemon() {
-    local current json tag work
+    local current pinned json tag work dest_dir existing_bin
 
     echo -e "\n\e[36m[ INFO ]\e[0m $(t "installer.gamma.installing")"
     current="$(gamma_installed_version)"
+    pinned="$(pinned_daemon_version gamma)"
+    dest_dir="$(daemon_libexec_dir)"
 
     if [ "$(uname -m)" != "x86_64" ]; then
         echo -e "\e[33m[ WARN ]\e[0m $(t "installer.gamma.unsupported_arch")"
@@ -49,20 +50,25 @@ install_gamma_daemon() {
         return 0
     fi
 
-    if ! json="$(gamma_release_json)" || [ -z "$json" ]; then
-        echo -e "\e[33m[ WARN ]\e[0m $(t "installer.gamma.download_failed")"
-        [ -n "$current" ] || FAILED_PKGS+=("serpantinum-gamma")
-        return 0
-    fi
-    tag="$(jq -r '.tag_name // empty' <<< "$json")"
-    if [ -z "$tag" ]; then
+    if [ -z "$pinned" ]; then
         echo -e "\e[33m[ WARN ]\e[0m $(t "installer.gamma.download_failed")"
         [ -n "$current" ] || FAILED_PKGS+=("serpantinum-gamma")
         return 0
     fi
 
-    if [ -n "$current" ] && [ "${tag#v}" = "$current" ]; then
+    if [ -n "$current" ] && [ "$pinned" = "$current" ]; then
+        existing_bin="$(command -v serpantinum-gamma 2>/dev/null || true)"
+        if [ -n "$existing_bin" ] && [ -f "$existing_bin" ]; then
+            install -Dm755 "$(realpath "$existing_bin")" "$dest_dir/serpantinum-gamma" 2>/dev/null || true
+        fi
         echo -e "\e[32m  $(t "installer.gamma.up_to_date" "version=$current")\e[0m"
+        return 0
+    fi
+
+    tag="v$pinned"
+    if ! json="$(gamma_release_json "$tag")" || [ -z "$json" ]; then
+        echo -e "\e[33m[ WARN ]\e[0m $(t "installer.gamma.download_failed")"
+        [ -n "$current" ] || FAILED_PKGS+=("serpantinum-gamma")
         return 0
     fi
 
@@ -70,9 +76,8 @@ install_gamma_daemon() {
     mkdir -p "$cache"
     work="$(mktemp -d "$cache/serpantinum-gamma.XXXXXX")"
 
-    if gamma_install_prebuilt "$json" "$work"; then
-        hash -r
-        echo -e "\e[32m[ OK ] $(t "installer.gamma.installed" "version=${tag#v}")\e[0m"
+    if gamma_install_prebuilt "$json" "$work" "$dest_dir"; then
+        echo -e "\e[32m[ OK ] $(t "installer.gamma.installed" "version=$pinned")\e[0m"
     else
         echo -e "\e[31m[ FAILED ] $(t "installer.gamma.install_failed")\e[0m"
         FAILED_PKGS+=("serpantinum-gamma")
