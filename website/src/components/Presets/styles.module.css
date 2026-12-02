@@ -482,7 +482,10 @@
 
 .fresh {
   position: sticky;
-  top: calc(var(--ifm-navbar-height) + 1rem);
+  top: calc(var(--ifm-navbar-height) + 2rem);
+  max-height: calc(100vh - var(--ifm-navbar-height) - 3rem);
+  overflow-y: auto;
+  box-sizing: border-box;
   padding: 1.3rem 1.2rem;
   border-radius: 14px;
   background: var(--homepage-card-bg);

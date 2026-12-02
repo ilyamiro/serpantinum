@@ -200,139 +200,139 @@ function Browse(): ReactNode {
 
   return (
     <div className={`${styles.page} ${styles.pageBrowse}`}>
-      <div className={styles.header}>
+      <div className={fresh.length > 0 ? styles.browseWithFresh : undefined}>
         <div>
-          <h1 className={styles.title}>Community presets</h1>
-          <p className={styles.subtitle}>Settings, widgets and wallpapers shared by the Serpantinum community.</p>
-        </div>
-        <AuthBar session={session} />
-      </div>
+          <div className={styles.header}>
+            <div>
+              <h1 className={styles.title}>Community presets</h1>
+              <p className={styles.subtitle}>Settings, widgets and wallpapers shared by the Serpantinum community.</p>
+            </div>
+            <AuthBar session={session} />
+          </div>
 
-      <div className={styles.toolbar}>
-        <div className={styles.filters}>
-          <div className={styles.tabs} role="tablist">
-            {SORTS.map((entry) => (
-              <button
-                key={entry.id}
-                type="button"
-                role="tab"
-                aria-selected={sort === entry.id}
-                className={`${styles.tab} ${sort === entry.id ? styles.tabActive : ''}`}
-                onClick={() => {
-                  setSort(entry.id);
-                  syncParam('sort', entry.id === 'trending' ? '' : entry.id);
-                }}>
-                {entry.label}
-              </button>
-            ))}
-          </div>
-          <div className={styles.tabs}>
-            <button
-              type="button"
-              aria-pressed={liked}
-              title={session.signedIn ? undefined : 'Sign in to see presets you liked'}
-              className={`${styles.tab} ${styles.tabWithIcon} ${liked ? styles.tabActive : ''}`}
-              onClick={toggleLiked}>
-              <svg viewBox="0 0 24 24" className={styles.tabHeart} aria-hidden="true">
-                <path d="M12 20.5s-7.5-4.6-9.3-9.3C1.5 8 3.3 4.8 6.6 4.8c1.9 0 3.7 1 5.4 3 1.7-2 3.5-3 5.4-3 3.3 0 5.1 3.2 3.9 6.4-1.8 4.7-9.3 9.3-9.3 9.3z" />
-              </svg>
-              Liked
-            </button>
-          </div>
-          <div className={styles.colorFilter} role="group" aria-label="Filter by color">
-            {COLORS.map((entry) => (
-              <button
-                key={entry.id}
-                type="button"
-                title={entry.label}
-                aria-label={entry.label}
-                aria-pressed={color === entry.id}
-                className={`${styles.colorSwatch} ${color === entry.id ? styles.colorSwatchActive : ''}`}
-                style={{background: entry.swatch}}
-                onClick={() => selectColor(color === entry.id ? '' : entry.id)}
-              />
-            ))}
-          </div>
-        </div>
-        <input
-          type="search"
-          className={styles.search}
-          placeholder="Search presets"
-          aria-label="Search presets"
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-        />
-      </div>
-
-      {chipTags.length > 0 && (
-        <div className={styles.chips}>
-          {visibleTags.map((entry) => (
-            <button
-              key={entry.tag}
-              type="button"
-              className={`${styles.chip} ${tag === entry.tag ? styles.chipActive : ''}`}
-              onClick={() => selectTag(tag === entry.tag ? '' : entry.tag)}>
-              {entry.tag}
-              {entry.count > 0 && <span className={styles.chipCount}>{entry.count}</span>}
-            </button>
-          ))}
-          {hasMoreTags && (
-            <div ref={tagPanelRef}>
-              <button
-                type="button"
-                className={`${styles.chip} ${styles.chipMore}`}
-                aria-expanded={tagsOpen}
-                onClick={() => {
-                  setTagQuery('');
-                  setTagsOpen((value) => !value);
-                }}>
-                All tags
-              </button>
-              {tagsOpen && (
-                <div className={styles.tagPanel}>
-                  <input
-                    type="search"
-                    className={styles.tagPanelSearch}
-                    placeholder="Search tags"
-                    aria-label="Search tags"
-                    autoFocus
-                    value={tagQuery}
-                    onChange={(event) => setTagQuery(event.target.value)}
+          <div className={styles.toolbar}>
+            <div className={styles.filters}>
+              <div className={styles.tabs} role="tablist">
+                {SORTS.map((entry) => (
+                  <button
+                    key={entry.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={sort === entry.id}
+                    className={`${styles.tab} ${sort === entry.id ? styles.tabActive : ''}`}
+                    onClick={() => {
+                      setSort(entry.id);
+                      syncParam('sort', entry.id === 'trending' ? '' : entry.id);
+                    }}>
+                    {entry.label}
+                  </button>
+                ))}
+              </div>
+              <div className={styles.tabs}>
+                <button
+                  type="button"
+                  aria-pressed={liked}
+                  title={session.signedIn ? undefined : 'Sign in to see presets you liked'}
+                  className={`${styles.tab} ${styles.tabWithIcon} ${liked ? styles.tabActive : ''}`}
+                  onClick={toggleLiked}>
+                  <svg viewBox="0 0 24 24" className={styles.tabHeart} aria-hidden="true">
+                    <path d="M12 20.5s-7.5-4.6-9.3-9.3C1.5 8 3.3 4.8 6.6 4.8c1.9 0 3.7 1 5.4 3 1.7-2 3.5-3 5.4-3 3.3 0 5.1 3.2 3.9 6.4-1.8 4.7-9.3 9.3-9.3 9.3z" />
+                  </svg>
+                  Liked
+                </button>
+              </div>
+              <div className={styles.colorFilter} role="group" aria-label="Filter by color">
+                {COLORS.map((entry) => (
+                  <button
+                    key={entry.id}
+                    type="button"
+                    title={entry.label}
+                    aria-label={entry.label}
+                    aria-pressed={color === entry.id}
+                    className={`${styles.colorSwatch} ${color === entry.id ? styles.colorSwatchActive : ''}`}
+                    style={{background: entry.swatch}}
+                    onClick={() => selectColor(color === entry.id ? '' : entry.id)}
                   />
-                  <div className={styles.tagPanelList}>
-                    {matchingTags.map((entry) => (
-                      <button
-                        key={entry.tag}
-                        type="button"
-                        className={`${styles.tagPanelItem} ${tag === entry.tag ? styles.tagPanelItemActive : ''}`}
-                        onClick={() => {
-                          selectTag(tag === entry.tag ? '' : entry.tag);
-                          setTagsOpen(false);
-                        }}>
-                        <span>{entry.tag}</span>
-                        <span className={styles.chipCount}>{entry.count}</span>
-                      </button>
-                    ))}
-                    {matchingTags.length === 0 && <p className={styles.tagPanelEmpty}>No tags found</p>}
-                  </div>
+                ))}
+              </div>
+            </div>
+            <input
+              type="search"
+              className={styles.search}
+              placeholder="Search presets"
+              aria-label="Search presets"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+            />
+          </div>
+
+          {chipTags.length > 0 && (
+            <div className={styles.chips}>
+              {visibleTags.map((entry) => (
+                <button
+                  key={entry.tag}
+                  type="button"
+                  className={`${styles.chip} ${tag === entry.tag ? styles.chipActive : ''}`}
+                  onClick={() => selectTag(tag === entry.tag ? '' : entry.tag)}>
+                  {entry.tag}
+                  {entry.count > 0 && <span className={styles.chipCount}>{entry.count}</span>}
+                </button>
+              ))}
+              {hasMoreTags && (
+                <div ref={tagPanelRef}>
+                  <button
+                    type="button"
+                    className={`${styles.chip} ${styles.chipMore}`}
+                    aria-expanded={tagsOpen}
+                    onClick={() => {
+                      setTagQuery('');
+                      setTagsOpen((value) => !value);
+                    }}>
+                    All tags
+                  </button>
+                  {tagsOpen && (
+                    <div className={styles.tagPanel}>
+                      <input
+                        type="search"
+                        className={styles.tagPanelSearch}
+                        placeholder="Search tags"
+                        aria-label="Search tags"
+                        autoFocus
+                        value={tagQuery}
+                        onChange={(event) => setTagQuery(event.target.value)}
+                      />
+                      <div className={styles.tagPanelList}>
+                        {matchingTags.map((entry) => (
+                          <button
+                            key={entry.tag}
+                            type="button"
+                            className={`${styles.tagPanelItem} ${tag === entry.tag ? styles.tagPanelItemActive : ''}`}
+                            onClick={() => {
+                              selectTag(tag === entry.tag ? '' : entry.tag);
+                              setTagsOpen(false);
+                            }}>
+                            <span>{entry.tag}</span>
+                            <span className={styles.chipCount}>{entry.count}</span>
+                          </button>
+                        ))}
+                        {matchingTags.length === 0 && <p className={styles.tagPanelEmpty}>No tags found</p>}
+                      </div>
+                    </div>
+                  )}
                 </div>
               )}
             </div>
           )}
-        </div>
-      )}
 
-      {author && (
-        <div className={styles.filterNote}>
-          <span>Showing presets by {author}</span>
-          <button type="button" className={styles.button} onClick={() => selectAuthor('')}>
-            Clear
-          </button>
-        </div>
-      )}
+          {author && (
+            <div className={styles.filterNote}>
+              <span>Showing presets by {author}</span>
+              <button type="button" className={styles.button} onClick={() => selectAuthor('')}>
+                Clear
+              </button>
+            </div>
+          )}
 
-      <div className={fresh.length > 0 ? styles.browseWithFresh : undefined}>
-        <div>
           <div className={styles.grid}>
             {loading &&
               Array.from({length: 8}, (_, index) => <div key={index} className={styles.skeleton} />)}

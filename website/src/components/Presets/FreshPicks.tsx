@@ -4,6 +4,7 @@ import {apiFetch, formatCount, type PresetSummary} from './api';
 import styles from './styles.module.css';
 
 const MIN_FRESH = 3;
+const SHOWN = 8;
 
 function shuffled<T>(items: T[]): T[] {
   const out = [...items];
@@ -21,7 +22,7 @@ export function useFreshPicks(base: string, enabled: boolean): PresetSummary[] {
     let cancelled = false;
     apiFetch<{presets: PresetSummary[]}>(base, '/v1/fresh', {auth: false})
       .then((data) => {
-        if (!cancelled) setItems(data.presets.length >= MIN_FRESH ? shuffled(data.presets) : []);
+        if (!cancelled) setItems(data.presets.length >= MIN_FRESH ? shuffled(data.presets).slice(0, SHOWN) : []);
       })
       .catch(() => {});
     return () => {
