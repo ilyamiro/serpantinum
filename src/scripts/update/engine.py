@@ -10,7 +10,9 @@ SCRIPT_DIR = os.path.dirname(os.path.realpath(__file__))
 if SCRIPT_DIR not in sys.path:
     sys.path.insert(0, SCRIPT_DIR)
 
+from activation import apply_update, confirm, post_activate, preflight, rollback
 from kind import check_layout_links, detect_kind
+from migrations import mark_all_applied, run_pending_migrations
 from net import NetworkError, fetch_bytes, manifest_url
 from paths import UpdatePaths, read_auto_update_setting
 from stage import (
@@ -170,6 +172,53 @@ def cmd_prune(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_preflight(args: argparse.Namespace) -> int:
+    paths = UpdatePaths.resolve(base=args.base, state_dir=args.state, tree_root=args.tree_root)
+    logger = UpdateLogger(paths.log_file, paths.log_rotated_file)
+    action = preflight(paths, logger=logger)
+    print(action)
+    return 0
+
+
+def cmd_post_activate(args: argparse.Namespace) -> int:
+    paths = UpdatePaths.resolve(base=args.base, state_dir=args.state, tree_root=args.tree_root)
+    logger = UpdateLogger(paths.log_file, paths.log_rotated_file)
+    action = post_activate(paths, logger=logger)
+    print(action)
+    return 0
+
+
+def cmd_confirm(args: argparse.Namespace) -> int:
+    paths = UpdatePaths.resolve(base=args.base, state_dir=args.state, tree_root=args.tree_root)
+    logger = UpdateLogger(paths.log_file, paths.log_rotated_file)
+    return confirm(paths, logger=logger)
+
+
+def cmd_rollback(args: argparse.Namespace) -> int:
+    paths = UpdatePaths.resolve(base=args.base, state_dir=args.state, tree_root=args.tree_root)
+    logger = UpdateLogger(paths.log_file, paths.log_rotated_file)
+    return rollback(paths, reason=args.reason, logger=logger)
+
+
+def cmd_apply(args: argparse.Namespace) -> int:
+    paths = UpdatePaths.resolve(base=args.base, state_dir=args.state, tree_root=args.tree_root)
+    logger = UpdateLogger(paths.log_file, paths.log_rotated_file)
+    return apply_update(paths, logger=logger)
+
+
+def cmd_migrations(args: argparse.Namespace) -> int:
+    paths = UpdatePaths.resolve(base=args.base, state_dir=args.state, tree_root=args.tree_root)
+    logger = UpdateLogger(paths.log_file, paths.log_rotated_file)
+    target_tree = Path(args.tree).resolve() if args.tree else (
+        paths.current_link.resolve() if paths.current_link.is_symlink() else paths.tree_root
+    )
+    if args.mark_all:
+        mark_all_applied(paths, target_tree)
+        return 0
+    ok, _, _ = run_pending_migrations(paths, target_tree, scope=args.scope, logger=logger)
+    return 0 if ok else 1
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="engine.py")
     parser.add_argument("--base", default=None)
@@ -209,6 +258,46 @@ def build_parser() -> argparse.ArgumentParser:
     p_prune.add_argument("--tree-root", default=argparse.SUPPRESS)
     p_prune.add_argument("--json", action="store_true")
     p_prune.set_defaults(func=cmd_prune)
+
+    p_preflight = sub.add_parser("preflight")
+    p_preflight.add_argument("--base", default=argparse.SUPPRESS)
+    p_preflight.add_argument("--state", default=argparse.SUPPRESS)
+    p_preflight.add_argument("--tree-root", default=argparse.SUPPRESS)
+    p_preflight.set_defaults(func=cmd_preflight)
+
+    p_post = sub.add_parser("post-activate")
+    p_post.add_argument("--base", default=argparse.SUPPRESS)
+    p_post.add_argument("--state", default=argparse.SUPPRESS)
+    p_post.add_argument("--tree-root", default=argparse.SUPPRESS)
+    p_post.set_defaults(func=cmd_post_activate)
+
+    p_confirm = sub.add_parser("confirm")
+    p_confirm.add_argument("--base", default=argparse.SUPPRESS)
+    p_confirm.add_argument("--state", default=argparse.SUPPRESS)
+    p_confirm.add_argument("--tree-root", default=argparse.SUPPRESS)
+    p_confirm.set_defaults(func=cmd_confirm)
+
+    p_rollback = sub.add_parser("rollback")
+    p_rollback.add_argument("--base", default=argparse.SUPPRESS)
+    p_rollback.add_argument("--state", default=argparse.SUPPRESS)
+    p_rollback.add_argument("--tree-root", default=argparse.SUPPRESS)
+    p_rollback.add_argument("--reason", default="manual")
+    p_rollback.set_defaults(func=cmd_rollback)
+
+    p_apply = sub.add_parser("apply")
+    p_apply.add_argument("--base", default=argparse.SUPPRESS)
+    p_apply.add_argument("--state", default=argparse.SUPPRESS)
+    p_apply.add_argument("--tree-root", default=argparse.SUPPRESS)
+    p_apply.set_defaults(func=cmd_apply)
+
+    p_mig = sub.add_parser("migrations")
+    p_mig.add_argument("--base", default=argparse.SUPPRESS)
+    p_mig.add_argument("--state", default=argparse.SUPPRESS)
+    p_mig.add_argument("--tree-root", default=argparse.SUPPRESS)
+    p_mig.add_argument("--tree", default=None)
+    p_mig.add_argument("--scope", choices=("user", "system"), default="system")
+    p_mig.add_argument("--mark-all", action="store_true")
+    p_mig.set_defaults(func=cmd_migrations)
 
     return parser
 
