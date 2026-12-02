@@ -1594,10 +1594,9 @@
       "app_name": "Yeniləmə",
       "update_available_title": "Yeniləmə mövcuddur",
       "failed_title": "Yeniləmə uğursuz oldu",
-      "available_body": "Serpantinum {version} mövcuddur.",
+      "available_body": "Serpantinum {version} mövcuddur. Quraşdırmaq üçün serpantinum update əmrini işə salın.",
       "ready_body": "Serpantinum {version} hazırdır. Yeniləmək üçün yenidən başladın.",
       "needs_system_body": "Serpantinum {version} quraşdırmasını tamamlamaq üçün şifrəniz tələb olunur.",
-      "action_download": "Yüklə",
       "action_restart": "İndi yenidən başlat",
       "action_update": "Yenilə",
       "action_details": "Təfərrüatlar"
@@ -1610,6 +1609,7 @@
     },
     "about": {
       "available": "{version} versiyası mövcuddur",
+      "available_cli": "Quraşdırmaq üçün terminalda serpantinum update əmrini işə salın.",
       "downloading": "Yeniləmə yüklənir…",
       "ready": "{version} versiyası hazırdır",
       "needs_system_title": "Yeniləmə şifrənizi tələb edir",
@@ -1621,7 +1621,6 @@
       "external_nix": "{version} versiyası mövcuddur. Flake girişinizi yeniləyin.",
       "external_package": "{version} versiyası mövcuddur. Paket menecerindən yeniləyin.",
       "changelog": "Dəyişikliklər",
-      "download_update": "Yeniləməni yüklə",
       "restart_now": "İndi yenidən başlat",
       "update": "Yenilə",
       "retry": "Yenidən cəhd et",

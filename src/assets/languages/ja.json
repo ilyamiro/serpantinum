@@ -15,10 +15,9 @@
       "app_name": "アップデート",
       "update_available_title": "更新があります",
       "failed_title": "更新に失敗しました",
-      "available_body": "Serpantinum {version} が利用可能です。",
+      "available_body": "Serpantinum {version} が利用可能です。インストールするには serpantinum update を実行してください。",
       "ready_body": "Serpantinum {version} の準備ができました。再起動して更新します。",
       "needs_system_body": "Serpantinum {version} のインストールを完了するにはパスワードが必要です。",
-      "action_download": "ダウンロード",
       "action_restart": "今すぐ再起動",
       "action_update": "更新",
       "action_details": "詳細を表示"
@@ -31,6 +30,7 @@
     },
     "about": {
       "available": "バージョン {version} が利用可能です",
+      "available_cli": "インストールするには、ターミナルで serpantinum update を実行してください。",
       "downloading": "更新をダウンロードしています…",
       "ready": "バージョン {version} の準備ができました",
       "needs_system_title": "更新にはパスワードが必要です",
@@ -42,7 +42,6 @@
       "external_nix": "バージョン {version} が利用可能です。flake 入力を更新してください。",
       "external_package": "バージョン {version} が利用可能です。パッケージマネージャーから更新してください。",
       "changelog": "変更履歴",
-      "download_update": "更新をダウンロード",
       "restart_now": "今すぐ再起動",
       "update": "更新",
       "retry": "再試行",

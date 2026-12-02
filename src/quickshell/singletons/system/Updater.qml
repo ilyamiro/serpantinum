@@ -131,12 +131,10 @@ Singleton {
             SysNotif.send({
                 app: appName,
                 title: I18n.t("updater.notification.update_available_title") || "Update available",
-                body: I18n.t("updater.notification.available_body", { version: ver }) || ("Serpantinum " + ver + " is available."),
+                body: I18n.t("updater.notification.available_body", { version: ver }) || ("Serpantinum " + ver + " is available. Run serpantinum update to install it."),
                 icon: "software-update-available",
-                action: "download=" + (I18n.t("updater.notification.action_download") || "Download"),
-                onAction: function(act) {
-                    if (act === "download") root.download();
-                    else root._openAboutTab();
+                onAction: function() {
+                    root._openAboutTab();
                 }
             });
         } else if (st === "ready") {

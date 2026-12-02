@@ -1594,10 +1594,9 @@
       "app_name": "更新",
       "update_available_title": "有可用更新",
       "failed_title": "更新失敗",
-      "available_body": "Serpantinum {version} 已發布。",
+      "available_body": "Serpantinum {version} 已發布。執行 serpantinum update 進行安裝。",
       "ready_body": "Serpantinum {version} 已就緒，重新啟動以完成更新。",
       "needs_system_body": "Serpantinum {version} 需要您的密碼以完成安裝。",
-      "action_download": "下載",
       "action_restart": "立即重啟",
       "action_update": "更新",
       "action_details": "顯示詳情"
@@ -1610,6 +1609,7 @@
     },
     "about": {
       "available": "版本 {version} 可用",
+      "available_cli": "在終端機中執行 serpantinum update 進行安裝。",
       "downloading": "正在下載更新…",
       "ready": "版本 {version} 已就緒",
       "needs_system_title": "更新需要您的密碼",
@@ -1621,7 +1621,6 @@
       "external_nix": "版本 {version} 可用，請更新您的 flake 輸入以安裝。",
       "external_package": "版本 {version} 可用，請透過套件管理器更新。",
       "changelog": "更新日誌",
-      "download_update": "下載更新",
       "restart_now": "立即重啟",
       "update": "更新",
       "retry": "重試",

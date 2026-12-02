@@ -1609,10 +1609,9 @@
       "app_name": "Update",
       "update_available_title": "Update available",
       "failed_title": "Update failed",
-      "available_body": "Serpantinum {version} is available.",
+      "available_body": "Serpantinum {version} is available. Run serpantinum update to install it.",
       "ready_body": "Serpantinum {version} is ready. Restart to update.",
       "needs_system_body": "Serpantinum {version} needs your password to finish installing.",
-      "action_download": "Download",
       "action_restart": "Restart now",
       "action_update": "Update",
       "action_details": "Show details"
@@ -1625,6 +1624,7 @@
     },
     "about": {
       "available": "Version {version} is available",
+      "available_cli": "Run serpantinum update in a terminal to install it.",
       "downloading": "Downloading update…",
       "ready": "Version {version} is ready",
       "needs_system_title": "Update needs your password",
@@ -1636,7 +1636,6 @@
       "external_nix": "Version {version} is available. Update your flake input to install it.",
       "external_package": "Version {version} is available. Update it through your package manager.",
       "changelog": "Changelog",
-      "download_update": "Download update",
       "restart_now": "Restart now",
       "update": "Update",
       "retry": "Retry",

@@ -1595,10 +1595,9 @@
       "app_name": "Update",
       "update_available_title": "Update verfügbar",
       "failed_title": "Update fehlgeschlagen",
-      "available_body": "Serpantinum {version} ist verfügbar.",
+      "available_body": "Serpantinum {version} ist verfügbar. Führen Sie serpantinum update aus, um es zu installieren.",
       "ready_body": "Serpantinum {version} ist bereit. Zum Aktualisieren neu starten.",
       "needs_system_body": "Serpantinum {version} benötigt Ihr Passwort zum Abschließen der Installation.",
-      "action_download": "Herunterladen",
       "action_restart": "Jetzt neu starten",
       "action_update": "Aktualisieren",
       "action_details": "Details anzeigen"
@@ -1611,6 +1610,7 @@
     },
     "about": {
       "available": "Version {version} ist verfügbar",
+      "available_cli": "Führen Sie serpantinum update in einem Terminal aus, um es zu installieren.",
       "downloading": "Update wird heruntergeladen…",
       "ready": "Version {version} ist bereit",
       "needs_system_title": "Update benötigt Ihr Passwort",
@@ -1622,7 +1622,6 @@
       "external_nix": "Version {version} ist verfügbar. Aktualisieren Sie Ihren Flake-Input.",
       "external_package": "Version {version} ist verfügbar. Aktualisieren Sie es über Ihren Paketmanager.",
       "changelog": "Änderungsprotokoll",
-      "download_update": "Update herunterladen",
       "restart_now": "Jetzt neu starten",
       "update": "Aktualisieren",
       "retry": "Erneut versuchen",

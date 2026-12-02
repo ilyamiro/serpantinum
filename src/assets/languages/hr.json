@@ -1594,10 +1594,9 @@
       "app_name": "Ažuriranje",
       "update_available_title": "Dostupno ažuriranje",
       "failed_title": "Ažuriranje nije uspjelo",
-      "available_body": "Serpantinum {version} je dostupan.",
+      "available_body": "Serpantinum {version} je dostupan. Pokrenite serpantinum update da biste ga instalirali.",
       "ready_body": "Serpantinum {version} je spreman. Ponovno pokrenite za ažuriranje.",
       "needs_system_body": "Serpantinum {version} treba vašu lozinku za dovršetak instalacije.",
-      "action_download": "Preuzmi",
       "action_restart": "Ponovno pokreni sada",
       "action_update": "Ažuriraj",
       "action_details": "Prikaži detalje"
@@ -1610,6 +1609,7 @@
     },
     "about": {
       "available": "Verzija {version} je dostupna",
+      "available_cli": "Pokrenite serpantinum update u terminalu da biste ga instalirali.",
       "downloading": "Preuzimanje ažuriranja…",
       "ready": "Verzija {version} je spremna",
       "needs_system_title": "Ažuriranje zahtijeva vašu lozinku",
@@ -1621,7 +1621,6 @@
       "external_nix": "Verzija {version} je dostupna. Ažurirajte svoj flake input.",
       "external_package": "Verzija {version} je dostupna. Ažurirajte je putem upravitelja paketa.",
       "changelog": "Zapis promjena",
-      "download_update": "Preuzmi ažuriranje",
       "restart_now": "Ponovno pokreni sada",
       "update": "Ažuriraj",
       "retry": "Pokušaj ponovno",

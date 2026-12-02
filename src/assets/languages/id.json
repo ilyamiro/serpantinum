@@ -1594,10 +1594,9 @@
       "app_name": "Pembaruan",
       "update_available_title": "Pembaruan tersedia",
       "failed_title": "Pembaruan gagal",
-      "available_body": "Serpantinum {version} tersedia.",
+      "available_body": "Serpantinum {version} tersedia. Jalankan serpantinum update untuk memasangnya.",
       "ready_body": "Serpantinum {version} siap. Mulai ulang untuk memperbarui.",
       "needs_system_body": "Serpantinum {version} memerlukan kata sandi Anda untuk menyelesaikan pemasangan.",
-      "action_download": "Unduh",
       "action_restart": "Mulai ulang sekarang",
       "action_update": "Perbarui",
       "action_details": "Lihat detail"
@@ -1610,6 +1609,7 @@
     },
     "about": {
       "available": "Versi {version} tersedia",
+      "available_cli": "Jalankan serpantinum update di terminal untuk memasangnya.",
       "downloading": "Mengunduh pembaruan…",
       "ready": "Versi {version} siap",
       "needs_system_title": "Pembaruan memerlukan kata sandi Anda",
@@ -1621,7 +1621,6 @@
       "external_nix": "Versi {version} tersedia. Perbarui input flake Anda untuk memasangnya.",
       "external_package": "Versi {version} tersedia. Perbarui melalui manajer paket Anda.",
       "changelog": "Catatan perubahan",
-      "download_update": "Unduh pembaruan",
       "restart_now": "Mulai ulang sekarang",
       "update": "Perbarui",
       "retry": "Coba lagi",

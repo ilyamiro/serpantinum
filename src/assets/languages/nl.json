@@ -1594,10 +1594,9 @@
       "app_name": "Bijwerken",
       "update_available_title": "Update beschikbaar",
       "failed_title": "Update mislukt",
-      "available_body": "Serpantinum {version} is beschikbaar.",
+      "available_body": "Serpantinum {version} is beschikbaar. Voer serpantinum update uit om het te installeren.",
       "ready_body": "Serpantinum {version} is klaar. Herstart om bij te werken.",
       "needs_system_body": "Serpantinum {version} heeft uw wachtwoord nodig om de installatie af te ronden.",
-      "action_download": "Downloaden",
       "action_restart": "Nu herstarten",
       "action_update": "Bijwerken",
       "action_details": "Details tonen"
@@ -1610,6 +1609,7 @@
     },
     "about": {
       "available": "Versie {version} is beschikbaar",
+      "available_cli": "Voer serpantinum update uit in een terminal om het te installeren.",
       "downloading": "Update downloaden…",
       "ready": "Versie {version} is klaar",
       "needs_system_title": "Update heeft uw wachtwoord nodig",
@@ -1621,7 +1621,6 @@
       "external_nix": "Versie {version} is beschikbaar. Werk uw flake-input bij.",
       "external_package": "Versie {version} is beschikbaar. Werk bij via uw pakketbeheerder.",
       "changelog": "Wijzigingen",
-      "download_update": "Update downloaden",
       "restart_now": "Nu herstarten",
       "update": "Bijwerken",
       "retry": "Opnieuw proberen",

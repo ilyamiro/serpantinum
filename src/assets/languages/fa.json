@@ -1594,10 +1594,9 @@
       "app_name": "به‌روزرسانی",
       "update_available_title": "به‌روزرسانی موجود است",
       "failed_title": "به‌روزرسانی ناموفق بود",
-      "available_body": "Serpantinum {version} در دسترس است.",
+      "available_body": "Serpantinum {version} در دسترس است. برای نصب، serpantinum update را اجرا کنید.",
       "ready_body": "Serpantinum {version} آماده است. برای به‌روزرسانی راه‌اندازی مجدد کنید.",
       "needs_system_body": "Serpantinum {version} برای تکمیل نصب به رمز عبور شما نیاز دارد.",
-      "action_download": "بارگیری",
       "action_restart": "راه‌اندازی مجدد",
       "action_update": "به‌روزرسانی",
       "action_details": "نمایش جزئیات"
@@ -1610,6 +1609,7 @@
     },
     "about": {
       "available": "نسخه {version} در دسترس است",
+      "available_cli": "برای نصب، serpantinum update را در ترمینال اجرا کنید.",
       "downloading": "در حال بارگیری به‌روزرسانی…",
       "ready": "نسخه {version} آماده است",
       "needs_system_title": "به‌روزرسانی به رمز عبور نیاز دارد",
@@ -1621,7 +1621,6 @@
       "external_nix": "نسخه {version} در دسترس است. ورودی flake را به‌روزرسانی کنید.",
       "external_package": "نسخه {version} در دسترس است. از طریق مدیر بسته به‌روزرسانی کنید.",
       "changelog": "گزارش تغییرات",
-      "download_update": "بارگیری به‌روزرسانی",
       "restart_now": "راه‌اندازی مجدد",
       "update": "به‌روزرسانی",
       "retry": "تلاش مجدد",

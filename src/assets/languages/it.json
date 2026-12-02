@@ -1594,10 +1594,9 @@
       "app_name": "Aggiorna",
       "update_available_title": "Aggiornamento disponibile",
       "failed_title": "Aggiornamento non riuscito",
-      "available_body": "Serpantinum {version} è disponibile.",
+      "available_body": "Serpantinum {version} è disponibile. Esegui serpantinum update per installarlo.",
       "ready_body": "Serpantinum {version} è pronto. Riavvia per aggiornare.",
       "needs_system_body": "Serpantinum {version} richiede la tua password per completare l'installazione.",
-      "action_download": "Scarica",
       "action_restart": "Riavvia ora",
       "action_update": "Aggiorna",
       "action_details": "Mostra dettagli"
@@ -1610,6 +1609,7 @@
     },
     "about": {
       "available": "La versione {version} è disponibile",
+      "available_cli": "Esegui serpantinum update in un terminale per installarlo.",
       "downloading": "Download aggiornamento…",
       "ready": "La versione {version} è pronta",
       "needs_system_title": "L'aggiornamento richiede la password",
@@ -1621,7 +1621,6 @@
       "external_nix": "La versione {version} è disponibile. Aggiorna il tuo input flake.",
       "external_package": "La versione {version} è disponibile. Aggiornala tramite il gestore pacchetti.",
       "changelog": "Note di rilascio",
-      "download_update": "Scarica aggiornamento",
       "restart_now": "Riavvia ora",
       "update": "Aggiorna",
       "retry": "Riprova",

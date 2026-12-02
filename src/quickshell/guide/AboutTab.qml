@@ -162,12 +162,16 @@ GuideTab {
                         }
 
                         Text {
-                            visible: Updater.state === "needs_system"
+                            visible: Updater.state === "available"
+                                || Updater.state === "needs_system"
                                 || Updater.state === "error"
                                 || Updater.state === "external"
                             Layout.fillWidth: true
                             wrapMode: Text.WordWrap
                             text: {
+                                if (Updater.state === "available") {
+                                    return I18n.t("updater.about.available_cli") || "Run serpantinum update in a terminal to install it.";
+                                }
                                 if (Updater.state === "needs_system") {
                                     let reasonText = Updater.reasons.map(Updater.formatReason).join(", ");
                                     let base = I18n.t("updater.about.needs_system_desc", { version: Updater.remoteVersion }) || ("Version " + Updater.remoteVersion + " needs administrator permission to finish installing.");
@@ -237,22 +241,6 @@ GuideTab {
                                     : "https://github.com/ilyamiro/serpantinum/blob/master/CHANGELOG.md";
                                 AppMatcher.execDetached(["xdg-open", url]);
                             }
-                        }
-
-                        ClickButton {
-                            visible: Updater.state === "available"
-                            Layout.fillWidth: true
-                            Layout.preferredHeight: rootObj.s(38)
-                            horizontalPadding: rootObj.s(14)
-                            cornerRadius: ThemeBackend.borderRadius
-                            buttonText: I18n.t("updater.about.download_update") || "Download update"
-                            textFontSize: rootObj.s(12)
-                            buttonIcon: "󰇚"
-                            iconFontSize: rootObj.s(16)
-                            accentColor: ThemeBackend.green
-                            textColor: ThemeBackend.crust
-
-                            onTriggered: Updater.download()
                         }
 
                         FillButton {
@@ -368,20 +356,35 @@ GuideTab {
             Rectangle {
                 visible: Updater.state === "rolled_back"
                 Layout.fillWidth: true
+                Layout.bottomMargin: -rootObj.s(14)
                 implicitHeight: rollbackRow.implicitHeight + rootObj.s(20)
                 radius: ThemeBackend.borderRadius
-                color: Qt.alpha(ThemeBackend.peach, 0.16)
-                border.width: 1
-                border.color: Qt.alpha(ThemeBackend.peach, 0.45)
+                color: Qt.alpha(ThemeBackend.peach, 0.14)
 
                 RowLayout {
                     id: rollbackRow
                     anchors.left: parent.left
                     anchors.right: parent.right
                     anchors.leftMargin: rootObj.s(14)
-                    anchors.rightMargin: rootObj.s(14)
+                    anchors.rightMargin: rootObj.s(10)
                     anchors.verticalCenter: parent.verticalCenter
-                    spacing: rootObj.s(10)
+                    spacing: rootObj.s(12)
+
+                    Rectangle {
+                        Layout.preferredWidth: rootObj.s(32)
+                        Layout.preferredHeight: rootObj.s(32)
+                        Layout.alignment: Qt.AlignVCenter
+                        radius: ThemeBackend.borderRadius
+                        color: Qt.alpha(ThemeBackend.peach, 0.2)
+
+                        Text {
+                            anchors.centerIn: parent
+                            text: "󰀦"
+                            font.family: ThemeBackend.iconFont
+                            font.pixelSize: rootObj.s(16)
+                            color: ThemeBackend.peach
+                        }
+                    }
 
                     Text {
                         Layout.fillWidth: true

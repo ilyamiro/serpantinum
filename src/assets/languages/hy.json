@@ -1594,10 +1594,9 @@
       "app_name": "Թարմացում",
       "update_available_title": "Թարմացում է հասանելի",
       "failed_title": "Թարմացումը ձախողվեց",
-      "available_body": "Serpantinum {version}-ը հասանելի է։",
+      "available_body": "Serpantinum {version}-ը հասանելի է։ Տեղադրելու համար գործարկեք serpantinum update։",
       "ready_body": "Serpantinum {version}-ը պատրաստ է։ Վերագործարկեք թարմացնելու համար։",
       "needs_system_body": "Serpantinum {version}-ի տեղադրումն ավարտելու համար անհրաժեշտ է ձեր գաղտնաբառը։",
-      "action_download": "Ներբեռնել",
       "action_restart": "Վերագործարկել հիմա",
       "action_update": "Թարմացնել",
       "action_details": "Մանրամասներ"
@@ -1610,6 +1609,7 @@
     },
     "about": {
       "available": "Տարբերակ {version}-ը հասանելի է",
+      "available_cli": "Տեղադրելու համար տերմինալում գործարկեք serpantinum update։",
       "downloading": "Թարմացումը ներբեռնվում է…",
       "ready": "Տարբերակ {version}-ը պատրաստ է",
       "needs_system_title": "Թարմացման համար գաղտնաբառ է պետք",
@@ -1621,7 +1621,6 @@
       "external_nix": "Տարբերակ {version}-ը հասանելի է։ Թարմացրեք ձեր flake մուտքը։",
       "external_package": "Տարբերակ {version}-ը հասանելի է։ Թարմացրեք փաթեթների կառավարիչով։",
       "changelog": "Փոփոխությունների ցանկ",
-      "download_update": "Ներբեռնել թարմացումը",
       "restart_now": "Վերագործարկել հիմա",
       "update": "Թարմացնել",
       "retry": "Կրկնել",

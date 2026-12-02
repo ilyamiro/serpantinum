@@ -2404,10 +2404,9 @@
       "app_name": "التحديث",
       "update_available_title": "يتوفر تحديث",
       "failed_title": "فشل التحديث",
-      "available_body": "Serpantinum {version} متوفر الآن.",
+      "available_body": "Serpantinum {version} متوفر الآن. شغّل serpantinum update لتثبيته.",
       "ready_body": "Serpantinum {version} جاهز. أعد التشغيل للتحديث.",
       "needs_system_body": "يحتاج Serpantinum {version} إلى كلمة المرور لإكمال التثبيت.",
-      "action_download": "تنزيل",
       "action_restart": "إعادة التشغيل الآن",
       "action_update": "تحديث",
       "action_details": "عرض التفاصيل"
@@ -2420,6 +2419,7 @@
     },
     "about": {
       "available": "الإصدار {version} متوفر",
+      "available_cli": "شغّل serpantinum update في طرفية لتثبيته.",
       "downloading": "جارٍ تنزيل التحديث…",
       "ready": "الإصدار {version} جاهز",
       "needs_system_title": "التحديث يحتاج إلى كلمة المرور",
@@ -2431,7 +2431,6 @@
       "external_nix": "الإصدار {version} متوفر. حدّث مدخل flake لتثبيته.",
       "external_package": "الإصدار {version} متوفر. حدّثه عبر مدير الحزم.",
       "changelog": "سجل التغييرات",
-      "download_update": "تنزيل التحديث",
       "restart_now": "إعادة التشغيل الآن",
       "update": "تحديث",
       "retry": "إعادة المحاولة",

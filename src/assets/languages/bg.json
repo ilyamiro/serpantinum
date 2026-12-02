@@ -1594,10 +1594,9 @@
       "app_name": "Обновяване",
       "update_available_title": "Налично е обновяване",
       "failed_title": "Неуспешно обновяване",
-      "available_body": "Наличен е Serpantinum {version}.",
+      "available_body": "Наличен е Serpantinum {version}. Изпълнете serpantinum update, за да го инсталирате.",
       "ready_body": "Serpantinum {version} е готов. Рестартирайте за обновяване.",
       "needs_system_body": "Serpantinum {version} се нуждае от вашата парола, за да завърши инсталирането.",
-      "action_download": "Изтегли",
       "action_restart": "Рестартирай сега",
       "action_update": "Обнови",
       "action_details": "Подробности"
@@ -1610,6 +1609,7 @@
     },
     "about": {
       "available": "Версия {version} е налична",
+      "available_cli": "Изпълнете serpantinum update в терминал, за да го инсталирате.",
       "downloading": "Изтегляне на обновяването…",
       "ready": "Версия {version} е готова",
       "needs_system_title": "Обновяването изисква вашата парола",
@@ -1621,7 +1621,6 @@
       "external_nix": "Версия {version} е налична. Обновете своя flake input.",
       "external_package": "Версия {version} е налична. Обновете я чрез пакетния мениджър.",
       "changelog": "Списък с промени",
-      "download_update": "Изтегли обновяването",
       "restart_now": "Рестартирай сега",
       "update": "Обнови",
       "retry": "Опитай отново",

@@ -26,7 +26,7 @@ bash -c "$(curl -fsSL https://raw.githubusercontent.com/ilyamiro/serpantinum/mas
 ```
 
 :::info[NOTE]
-Once installed, Serpantinum updates automatically in the background and prompts you to restart when a new release is ready. You can also run `serpantinum update` in a terminal, or disable background downloads in **Settings -> General -> Automatic updates**.
+Once installed, Serpantinum updates automatically in the background and prompts you to restart when a new release is ready. You can also run `serpantinum update` in a terminal, or disable background downloads in **Settings -> General -> Automatic updates**. With automatic updates off, the shell only tells you when a new release is out, and you install it with `serpantinum update`.
 :::
 
 ## Updating

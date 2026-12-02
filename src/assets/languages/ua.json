@@ -1609,10 +1609,9 @@
       "app_name": "Оновлення",
       "update_available_title": "Доступне оновлення",
       "failed_title": "Помилка оновлення",
-      "available_body": "Доступна версія Serpantinum {version}.",
+      "available_body": "Доступна версія Serpantinum {version}. Виконайте serpantinum update, щоб установити її.",
       "ready_body": "Serpantinum {version} готовий. Перезапустіть для оновлення.",
       "needs_system_body": "Для завершення встановлення Serpantinum {version} потрібен ваш пароль.",
-      "action_download": "Завантажити",
       "action_restart": "Перезапустити зараз",
       "action_update": "Оновити",
       "action_details": "Докладніше"
@@ -1625,6 +1624,7 @@
     },
     "about": {
       "available": "Доступна версія {version}",
+      "available_cli": "Щоб установити її, виконайте serpantinum update у терміналі.",
       "downloading": "Завантаження оновлення…",
       "ready": "Версія {version} готова",
       "needs_system_title": "Для оновлення потрібен пароль",
@@ -1636,7 +1636,6 @@
       "external_nix": "Доступна версія {version}. Оновіть flake input для встановлення.",
       "external_package": "Доступна версія {version}. Оновіть її через пакетний менеджер.",
       "changelog": "Список змін",
-      "download_update": "Завантажити оновлення",
       "restart_now": "Перезапустити зараз",
       "update": "Оновити",
       "retry": "Повторити",

@@ -1594,10 +1594,9 @@
       "app_name": "Mise à jour",
       "update_available_title": "Mise à jour disponible",
       "failed_title": "Échec de la mise à jour",
-      "available_body": "Serpantinum {version} est disponible.",
+      "available_body": "Serpantinum {version} est disponible. Exécutez serpantinum update pour l'installer.",
       "ready_body": "Serpantinum {version} est prêt. Redémarrez pour mettre à jour.",
       "needs_system_body": "Serpantinum {version} nécessite votre mot de passe pour terminer l'installation.",
-      "action_download": "Télécharger",
       "action_restart": "Redémarrer maintenant",
       "action_update": "Mettre à jour",
       "action_details": "Voir les détails"
@@ -1610,6 +1609,7 @@
     },
     "about": {
       "available": "La version {version} est disponible",
+      "available_cli": "Exécutez serpantinum update dans un terminal pour l'installer.",
       "downloading": "Téléchargement de la mise à jour…",
       "ready": "La version {version} est prête",
       "needs_system_title": "La mise à jour nécessite votre mot de passe",
@@ -1621,7 +1621,6 @@
       "external_nix": "La version {version} est disponible. Mettez à jour votre entrée flake.",
       "external_package": "La version {version} est disponible. Mettez-la à jour via votre gestionnaire de paquets.",
       "changelog": "Notes de version",
-      "download_update": "Télécharger la mise à jour",
       "restart_now": "Redémarrer maintenant",
       "update": "Mettre à jour",
       "retry": "Réessayer",

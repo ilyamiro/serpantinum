@@ -1594,10 +1594,9 @@
       "app_name": "Cập nhật",
       "update_available_title": "Có bản cập nhật",
       "failed_title": "Cập nhật thất bại",
-      "available_body": "Serpantinum {version} đã sẵn sàng.",
+      "available_body": "Serpantinum {version} đã sẵn sàng. Hãy chạy serpantinum update để cài đặt.",
       "ready_body": "Serpantinum {version} đã sẵn sàng. Khởi động lại để cập nhật.",
       "needs_system_body": "Serpantinum {version} cần mật khẩu của bạn để hoàn tất cài đặt.",
-      "action_download": "Tải xuống",
       "action_restart": "Khởi động lại ngay",
       "action_update": "Cập nhật",
       "action_details": "Xem chi tiết"
@@ -1610,6 +1609,7 @@
     },
     "about": {
       "available": "Phiên bản {version} đã có",
+      "available_cli": "Hãy chạy serpantinum update trong terminal để cài đặt.",
       "downloading": "Đang tải bản cập nhật…",
       "ready": "Phiên bản {version} đã sẵn sàng",
       "needs_system_title": "Cập nhật cần mật khẩu của bạn",
@@ -1621,7 +1621,6 @@
       "external_nix": "Phiên bản {version} đã có. Hãy cập nhật flake input của bạn.",
       "external_package": "Phiên bản {version} đã có. Hãy cập nhật qua trình quản lý gói.",
       "changelog": "Nhật ký thay đổi",
-      "download_update": "Tải bản cập nhật",
       "restart_now": "Khởi động lại ngay",
       "update": "Cập nhật",
       "retry": "Thử lại",

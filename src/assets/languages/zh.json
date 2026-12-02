@@ -1594,10 +1594,9 @@
       "app_name": "更新",
       "update_available_title": "有可用更新",
       "failed_title": "更新失败",
-      "available_body": "Serpantinum {version} 已发布。",
+      "available_body": "Serpantinum {version} 已发布。运行 serpantinum update 进行安装。",
       "ready_body": "Serpantinum {version} 已就绪，重启以完成更新。",
       "needs_system_body": "Serpantinum {version} 需要您的密码以完成安装。",
-      "action_download": "下载",
       "action_restart": "立即重启",
       "action_update": "更新",
       "action_details": "查看详情"
@@ -1610,6 +1609,7 @@
     },
     "about": {
       "available": "版本 {version} 可用",
+      "available_cli": "在终端中运行 serpantinum update 进行安装。",
       "downloading": "正在下载更新…",
       "ready": "版本 {version} 已就绪",
       "needs_system_title": "更新需要您的密码",
@@ -1621,7 +1621,6 @@
       "external_nix": "版本 {version} 可用，请更新您的 flake 输入进行安装。",
       "external_package": "版本 {version} 可用，请通过包管理器进行更新。",
       "changelog": "更新日志",
-      "download_update": "下载更新",
       "restart_now": "立即重启",
       "update": "更新",
       "retry": "重试",

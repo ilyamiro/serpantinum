@@ -1594,10 +1594,9 @@
       "app_name": "Güncelleme",
       "update_available_title": "Güncelleme mevcut",
       "failed_title": "Güncelleme başarısız",
-      "available_body": "Serpantinum {version} mevcut.",
+      "available_body": "Serpantinum {version} mevcut. Yüklemek için serpantinum update komutunu çalıştırın.",
       "ready_body": "Serpantinum {version} hazır. Güncellemek için yeniden başlatın.",
       "needs_system_body": "Serpantinum {version} kurulumunu tamamlamak için parolanız gerekiyor.",
-      "action_download": "İndir",
       "action_restart": "Şimdi yeniden başlat",
       "action_update": "Güncelle",
       "action_details": "Ayrıntıları göster"
@@ -1610,6 +1609,7 @@
     },
     "about": {
       "available": "Sürüm {version} mevcut",
+      "available_cli": "Yüklemek için bir terminalde serpantinum update komutunu çalıştırın.",
       "downloading": "Güncelleme indiriliyor…",
       "ready": "Sürüm {version} hazır",
       "needs_system_title": "Güncelleme parolanızı gerektiriyor",
@@ -1621,7 +1621,6 @@
       "external_nix": "Sürüm {version} mevcut. Kurmak için flake girdinizi güncelleyin.",
       "external_package": "Sürüm {version} mevcut. Paket yöneticinizden güncelleyin.",
       "changelog": "Değişiklik günlüğü",
-      "download_update": "Güncellemeyi indir",
       "restart_now": "Şimdi yeniden başlat",
       "update": "Güncelle",
       "retry": "Yeniden dene",
