@@ -2322,7 +2322,6 @@
       "minutes": "хв"
     },
     "calendarFace": {
-      "dayOfYear": "День {day} / {total}",
       "week": "Тиждень {week}"
     },
     "weather": {

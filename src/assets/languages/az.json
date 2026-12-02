@@ -2321,7 +2321,6 @@
       "minutes": "dəq"
     },
     "calendarFace": {
-      "dayOfYear": "Gün {day} / {total}",
       "week": "Həftə {week}"
     },
     "weather": {

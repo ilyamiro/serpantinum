@@ -2321,7 +2321,6 @@
       "minutes": "मि"
     },
     "calendarFace": {
-      "dayOfYear": "दिन {day} / {total}",
       "week": "सप्ताह {week}"
     },
     "weather": {

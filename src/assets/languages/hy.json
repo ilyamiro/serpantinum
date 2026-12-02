@@ -2321,7 +2321,6 @@
       "minutes": "ր"
     },
     "calendarFace": {
-      "dayOfYear": "Օր {day} / {total}",
       "week": "Շաբաթ {week}"
     },
     "weather": {

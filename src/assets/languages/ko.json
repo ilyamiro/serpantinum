@@ -2321,7 +2321,6 @@
       "minutes": "분"
     },
     "calendarFace": {
-      "dayOfYear": "{day} / {total}일째",
       "week": "{week}주차"
     },
     "weather": {

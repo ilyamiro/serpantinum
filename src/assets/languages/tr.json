@@ -2321,7 +2321,6 @@
       "minutes": "dk"
     },
     "calendarFace": {
-      "dayOfYear": "Gün {day} / {total}",
       "week": "{week}. hafta"
     },
     "weather": {

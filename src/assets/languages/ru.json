@@ -2322,7 +2322,6 @@
       "minutes": "мин"
     },
     "calendarFace": {
-      "dayOfYear": "День {day} / {total}",
       "week": "Неделя {week}"
     },
     "weather": {

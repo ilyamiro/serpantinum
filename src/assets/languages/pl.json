@@ -732,7 +732,6 @@
       "minutes": "min"
     },
     "calendarFace": {
-      "dayOfYear": "Dzień {day} / {total}",
       "week": "Tydzień {week}"
     },
     "weather": {

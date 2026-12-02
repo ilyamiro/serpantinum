@@ -2727,7 +2727,6 @@
       "minutes": "د"
     },
     "calendarFace": {
-      "dayOfYear": "اليوم {day} / {total}",
       "week": "الأسبوع {week}"
     },
     "weather": {

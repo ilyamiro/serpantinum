@@ -43,8 +43,6 @@ Item {
         let jan4 = new Date(d.getFullYear(), 0, 4);
         return 1 + Math.round(((d - jan4) / 86400000 - 3 + (jan4.getDay() + 6) % 7) / 7);
     }
-    readonly property int dayOfYear: Math.round((root.today - new Date(root.today.getFullYear(), 0, 1)) / 86400000) + 1
-    readonly property int daysInYear: Math.round((new Date(root.today.getFullYear() + 1, 0, 1) - new Date(root.today.getFullYear(), 0, 1)) / 86400000)
 
     readonly property var dayLabels: [I18n.t("calendar.days.mo"), I18n.t("calendar.days.tu"), I18n.t("calendar.days.we"), I18n.t("calendar.days.th"), I18n.t("calendar.days.fr"), I18n.t("calendar.days.sa"), I18n.t("calendar.days.su")]
 
@@ -74,17 +72,26 @@ Item {
     ColumnLayout {
         anchors.fill: parent
         anchors.margins: root.u(16)
-        spacing: root.u(6)
+        spacing: root.u(12)
 
         RowLayout {
+            id: header
+            readonly property real fit: Math.min(1, (root.width - root.u(32)) * 0.42 / root.u(145.6))
+            function hu(v) { return root.u(v) * header.fit; }
             Layout.fillWidth: true
             Layout.fillHeight: true
-            spacing: root.u(16)
+            spacing: 0
+
+            Item {
+                Layout.fillWidth: true
+                Layout.horizontalStretchFactor: 1
+            }
 
             CalendarCookie {
-                Layout.preferredWidth: root.u(112)
-                Layout.preferredHeight: root.u(112)
-                Layout.leftMargin: root.u(8)
+                Layout.preferredWidth: header.hu(145.6)
+                Layout.preferredHeight: header.hu(145.6)
+                Layout.fillHeight: true
+                Layout.leftMargin: header.hu(3.9)
                 Layout.alignment: Qt.AlignVCenter
                 shapeOpacity: 0.18
 
@@ -93,13 +100,15 @@ Item {
                     text: root.today.getDate()
                     color: ThemeBackend.mauve
                     font.family: ThemeBackend.fontFamily
-                    font.pixelSize: root.u(64)
+                    font.pixelSize: header.hu(83.2)
                     font.weight: Font.Black
                 }
             }
 
             ColumnLayout {
                 Layout.fillWidth: true
+                Layout.horizontalStretchFactor: 2
+                Layout.leftMargin: header.hu(20.8)
                 Layout.alignment: Qt.AlignVCenter
                 spacing: 0
 
@@ -109,9 +118,9 @@ Item {
                     elide: Text.ElideRight
                     color: ThemeBackend.mauve
                     font.family: ThemeBackend.fontFamily
-                    font.pixelSize: Math.max(8, root.u(11))
+                    font.pixelSize: Math.max(8, header.hu(14.3))
                     font.weight: Font.Bold
-                    font.letterSpacing: root.u(1.5)
+                    font.letterSpacing: header.hu(2)
                 }
 
                 Text {
@@ -119,39 +128,52 @@ Item {
                     text: root.monthName
                     color: ThemeBackend.text
                     font.family: ThemeBackend.fontFamily
-                    font.pixelSize: root.u(26)
+                    font.pixelSize: header.hu(33.8)
                     font.weight: Font.Black
                     fontSizeMode: Text.HorizontalFit
-                    minimumPixelSize: Math.max(8, root.u(14))
+                    minimumPixelSize: Math.max(8, header.hu(18.2))
                 }
 
-                Rectangle {
-                    Layout.topMargin: root.u(3)
-                    Layout.leftMargin: -root.u(2)
-                    implicitWidth: yearText.implicitWidth + root.u(18)
-                    implicitHeight: yearText.implicitHeight + root.u(8)
-                    radius: Math.min(height / 2, root.chipRadius)
-                    color: Qt.alpha(ThemeBackend.mauve, 0.18)
+                Row {
+                    Layout.topMargin: header.hu(7.8)
+                    Layout.leftMargin: -header.hu(5.2)
+                    spacing: header.hu(5.2)
 
-                    Text {
-                        id: yearText
-                        anchors.centerIn: parent
-                        text: root.today.getFullYear()
-                        color: ThemeBackend.mauve
-                        font.family: ThemeBackend.fontFamily
-                        font.pixelSize: Math.max(8, root.u(12))
-                        font.weight: Font.Bold
+                    Rectangle {
+                        implicitWidth: yearText.implicitWidth + header.hu(20.8)
+                        implicitHeight: yearText.implicitHeight + header.hu(10.4)
+                        radius: Math.min(height / 2, root.chipRadius)
+                        color: Qt.alpha(ThemeBackend.mauve, 0.18)
+
+                        Text {
+                            id: yearText
+                            anchors.centerIn: parent
+                            text: root.today.getFullYear()
+                            color: ThemeBackend.mauve
+                            font.family: ThemeBackend.fontFamily
+                            font.pixelSize: Math.max(8, header.hu(15.6))
+                            font.weight: Font.Bold
+                        }
+                    }
+
+                    Rectangle {
+                        implicitWidth: weekText.implicitWidth + header.hu(20.8)
+                        implicitHeight: weekText.implicitHeight + header.hu(10.4)
+                        radius: Math.min(height / 2, root.chipRadius)
+                        color: Qt.alpha(ThemeBackend.surface1, ThemeBackend.elementOpacity)
+
+                        Text {
+                            id: weekText
+                            anchors.centerIn: parent
+                            text: I18n.t("widgets.calendarFace.week", { week: root.weekNumber })
+                            color: ThemeBackend.subtext1
+                            font.family: ThemeBackend.fontFamily
+                            font.pixelSize: Math.max(8, header.hu(15.6))
+                            font.weight: Font.Bold
+                        }
                     }
                 }
             }
-        }
-
-        Text {
-            Layout.alignment: Qt.AlignHCenter
-            text: I18n.t("widgets.calendarFace.dayOfYear", { day: root.dayOfYear, total: root.daysInYear }) + "  ·  " + I18n.t("widgets.calendarFace.week", { week: root.weekNumber })
-            color: ThemeBackend.overlay1
-            font.family: ThemeBackend.fontFamily
-            font.pixelSize: Math.max(8, root.u(10))
         }
 
         RowLayout {

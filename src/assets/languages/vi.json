@@ -2321,7 +2321,6 @@
       "minutes": "ph"
     },
     "calendarFace": {
-      "dayOfYear": "Ngày {day} / {total}",
       "week": "Tuần {week}"
     },
     "weather": {

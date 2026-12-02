@@ -2322,7 +2322,6 @@
       "minutes": "min"
     },
     "calendarFace": {
-      "dayOfYear": "Tag {day} / {total}",
       "week": "KW {week}"
     },
     "weather": {

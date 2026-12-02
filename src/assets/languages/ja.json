@@ -726,7 +726,6 @@
       "minutes": "分"
     },
     "calendarFace": {
-      "dayOfYear": "{day} / {total} 日目",
       "week": "第{week}週"
     },
     "weather": {

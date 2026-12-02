@@ -2321,7 +2321,6 @@
       "minutes": "分钟"
     },
     "calendarFace": {
-      "dayOfYear": "第 {day} / {total} 天",
       "week": "第 {week} 周"
     },
     "weather": {

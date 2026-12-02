@@ -2321,7 +2321,6 @@
       "minutes": "min"
     },
     "calendarFace": {
-      "dayOfYear": "Dan {day} / {total}",
       "week": "Tjedan {week}"
     },
     "weather": {
