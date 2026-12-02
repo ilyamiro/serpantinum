@@ -168,6 +168,8 @@ GuideTab {
         property var widgets: []
         property int waited: 0
         property int settled: 0
+        readonly property var glassScreen: preset ? presetsTabRoot.getScreen(preset.snapshot.screen) : null
+        readonly property Item glassSpace: widgetStage
         x: -width - 100
         width: preset ? preset.snapshot.width : 0
         height: preset ? preset.snapshot.height : 0

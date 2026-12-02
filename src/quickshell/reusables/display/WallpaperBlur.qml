@@ -44,6 +44,7 @@ Item {
     property bool useSnapshot: false
     property Item inheritedOwner: null
     readonly property var inheritedScreen: inheritedOwner ? inheritedOwner.glassScreen : null
+    readonly property Item inheritedSpace: (inheritedOwner && inheritedOwner.glassSpace) ? inheritedOwner.glassSpace : null
 
     function findInheritedOwner() {
         let e = root.parent;
@@ -128,8 +129,9 @@ Item {
             wx = o.x;
             wy = o.y;
         }
-        const p0 = root.mapFromItem(null, -wx, -wy);
-        const px = root.mapFromItem(null, 1 - wx, -wy);
+        const space = root.inheritedSpace;
+        const p0 = root.mapFromItem(space, -wx, -wy);
+        const px = root.mapFromItem(space, 1 - wx, -wy);
         const gs = root.geoSig;
         const rw = root.width;
         const rh = root.height;
@@ -145,7 +147,7 @@ Item {
         root.imageY = p0.y;
         root.imageScale = len;
         root.imageRotation = Math.atan2(dy, dx) * 180 / Math.PI;
-        const p1 = root.mapFromItem(null, sw - wx, sh - wy);
+        const p1 = root.mapFromItem(space, sw - wx, sh - wy);
         const iw = Math.max(1, rw);
         const ih = Math.max(1, rh);
         const x0 = Math.max(0, Math.min(1, Math.min(p0.x, p1.x) / iw));
