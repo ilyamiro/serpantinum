@@ -256,6 +256,89 @@ class TestInstallerIntegration(unittest.TestCase):
             self.assertTrue((root / "custom_data" / "serpantinum" / "current").is_symlink())
             self.assertFalse(legacy_dir.exists())
 
+    def _deploy(self, repo: Path, env: dict, version: str, old_commit: str, state: str) -> None:
+        commit = tsb.run_git(repo, "rev-parse", "HEAD")
+        script = (
+            f'export PROJECT_ROOT="{repo}" SERPANTINUM_DIR="{repo}/src" I18N_DIR="{repo}/src/assets/languages"\n'
+            f'source "{repo}/src/scripts/i18n.sh"\n'
+            f'source "{repo}/install/modules/daemons.sh"\n'
+            f'source "{repo}/install/modules/deploy.sh"\n'
+            'remove_settings_desktop_entry() { :; }\n'
+            'setup_pam_service() { :; }\n'
+            f'TARGET_VERSION="{version}"\n'
+            f'deploy_package "{repo}" "{old_commit}" "{commit}" "false" "{state}"\n'
+        )
+        subprocess.check_call(["bash", "-euo", "pipefail", "-c", script], env=env)
+
+    def _prune(self, repo: Path, env: dict, base: Path) -> None:
+        subprocess.check_call(
+            ["python3", "-I", str(repo / "src" / "scripts" / "update" / "engine.py"), "prune", "--base", str(base)],
+            env=env,
+            stdout=subprocess.DEVNULL,
+        )
+
+    def _fake_shell(self, tree: Path) -> subprocess.Popen:
+        return subprocess.Popen(["bash", "-c", "sleep 60; :", str(tree / "src" / "quickshell" / "Shell.qml")])
+
+    def test_flat_layout_kept_while_running_shell_uses_it(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            stub_bin = root / "stub_bin"
+            make_stub_sudo(stub_bin)
+            env = self._base_env(root, stub_bin, root / "usr_local")
+            repo = make_installer_repo(root, version="2.7.0", system_rev=1)
+            libexec = root / "libexec"
+            make_fake_libexec(libexec)
+            env["SERPANTINUM_STAGE_LIBEXEC_DIR"] = str(libexec)
+
+            base = root / "home" / ".local" / "share" / "serpantinum"
+            (base / "bin").mkdir(parents=True)
+            (base / "src" / "quickshell").mkdir(parents=True)
+            (base / "src" / "quickshell" / "Shell.qml").write_text("old", encoding="utf-8")
+
+            shell = self._fake_shell(base)
+            try:
+                self._deploy(repo, env, "2.7.0", "", "current")
+                self.assertTrue((base / "current").is_symlink())
+                self.assertTrue((base / "src" / "quickshell" / "Shell.qml").is_file())
+            finally:
+                shell.kill()
+                shell.wait()
+
+            self._prune(repo, env, base)
+            self.assertFalse((base / "bin").exists())
+            self.assertFalse((base / "src").exists())
+
+    def test_version_kept_while_running_shell_uses_it(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            stub_bin = root / "stub_bin"
+            make_stub_sudo(stub_bin)
+            env = self._base_env(root, stub_bin, root / "usr_local")
+            repo = make_installer_repo(root, version="2.7.0", system_rev=1)
+            libexec = root / "libexec"
+            make_fake_libexec(libexec)
+            env["SERPANTINUM_STAGE_LIBEXEC_DIR"] = str(libexec)
+            base = root / "home" / ".local" / "share" / "serpantinum"
+
+            self._deploy(repo, env, "2.7.0", "", "fresh")
+            running = (base / "current").resolve()
+            shell = self._fake_shell(running)
+            try:
+                for version in ("2.7.1", "2.7.2"):
+                    (repo / "version.txt").write_text(version + "\n", encoding="utf-8")
+                    tsb.run_git(repo, "add", "-A")
+                    tsb.run_git(repo, "commit", "-m", f"chore: bump {version}")
+                    self._deploy(repo, env, version, "old", "current")
+                self.assertNotEqual((base / "previous").resolve(), running)
+                self.assertTrue(running.is_dir())
+            finally:
+                shell.kill()
+                shell.wait()
+
+            self._prune(repo, env, base)
+            self.assertFalse(running.exists())
+
     def test_uninstall_from_unmigrated_flat_layout(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

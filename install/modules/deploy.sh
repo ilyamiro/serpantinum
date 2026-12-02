@@ -543,33 +543,6 @@ ensure_bin_symlink() {
     fi
 }
 
-cleanup_flat_layout() {
-    local target_base="$1"
-    local legacy_base="$HOME/.local/share/serpantinum"
-
-    if [ -d "$target_base/bin" ] && [ ! -L "$target_base/bin" ]; then
-        rm -rf "$target_base/bin"
-    fi
-    if [ -d "$target_base/src" ] && [ ! -L "$target_base/src" ]; then
-        rm -rf "$target_base/src"
-    fi
-
-    if [ -d "$legacy_base" ]; then
-        local real_target real_legacy
-        real_target="$(realpath "$target_base" 2>/dev/null || echo "$target_base")"
-        real_legacy="$(realpath "$legacy_base" 2>/dev/null || echo "$legacy_base")"
-        if [ "$real_legacy" != "$real_target" ]; then
-            if [ -d "$legacy_base/bin" ] && [ ! -L "$legacy_base/bin" ]; then
-                rm -rf "$legacy_base/bin"
-            fi
-            if [ -d "$legacy_base/src" ] && [ ! -L "$legacy_base/src" ]; then
-                rm -rf "$legacy_base/src"
-            fi
-            rmdir "$legacy_base" 2>/dev/null || true
-        fi
-    fi
-}
-
 deploy_package() {
     local REPO_ROOT="$1"
     local OLD_COMMIT="$2"
@@ -688,8 +661,6 @@ deploy_package() {
         echo -e "\e[33m[ WARN ]\e[0m $(t "installer.deploy.links_failed" "dir=$SYS_BIN")"
         FAILED_PKGS+=("serpantinum-links")
     fi
-
-    cleanup_flat_layout "$TARGET_BASE"
 
     hash -r
     restart_daemon_if_running serpantinum-core '(^|/)serpantinum-core$' quit

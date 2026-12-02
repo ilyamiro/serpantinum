@@ -8,7 +8,7 @@ import uuid
 from pathlib import Path
 
 from manifest import validate_symlink_target
-from paths import UpdatePaths
+from paths import UpdatePaths, home_dir, xdg_data_home
 from status import UpdateLogger, atomic_write_json
 from store import MODE_BITS, ObjectStore, sha256_file
 
@@ -249,6 +249,49 @@ def read_tree_manifest(tree_dir: Path) -> dict | None:
         return None
 
 
+def running_cmdlines() -> list[str]:
+    cmdlines = []
+    try:
+        pids = [p for p in os.listdir("/proc") if p.isdigit()]
+    except OSError:
+        return cmdlines
+    for pid in pids:
+        try:
+            raw = Path("/proc", pid, "cmdline").read_bytes()
+        except OSError:
+            continue
+        if raw:
+            cmdlines.append(raw.replace(b"\0", b" ").decode("utf-8", "replace"))
+    return cmdlines
+
+
+def is_in_use(path: Path, cmdlines: list[str]) -> bool:
+    prefix = str(path) + os.sep
+    return any(prefix in cmdline for cmdline in cmdlines)
+
+
+def remove_flat_layout(paths: UpdatePaths, cmdlines: list[str]) -> int:
+    base = paths.base.resolve()
+    bases = [base]
+    legacy = (home_dir() / ".local" / "share" / "serpantinum").resolve()
+    if legacy != base and base == (xdg_data_home() / "serpantinum").resolve():
+        bases.append(legacy)
+
+    removed = 0
+    for root in bases:
+        for name in ("bin", "src"):
+            flat = root / name
+            if flat.is_dir() and not flat.is_symlink() and not is_in_use(flat, cmdlines):
+                rmtree_readonly(flat)
+                removed += 1
+    if len(bases) > 1:
+        try:
+            legacy.rmdir()
+        except OSError:
+            pass
+    return removed
+
+
 def prune_base(paths: UpdatePaths, store: ObjectStore, logger: UpdateLogger | None = None) -> dict:
     protected: set[str] = set()
     for link in (paths.current_link, paths.previous_link, paths.pending_link):
@@ -256,13 +299,16 @@ def prune_base(paths: UpdatePaths, store: ObjectStore, logger: UpdateLogger | No
         if target and target.startswith("versions/"):
             protected.add(target.split("/", 1)[1].rstrip("/"))
 
+    cmdlines = running_cmdlines()
     removed_versions = 0
     if paths.versions_dir.is_dir():
         for entry in list(paths.versions_dir.iterdir()):
-            if entry.name in protected:
+            if entry.name in protected or is_in_use(entry, cmdlines):
                 continue
             rmtree_readonly(entry)
             removed_versions += 1
+
+    removed_flat = remove_flat_layout(paths, cmdlines)
 
     removed_tmp = store.clean_tmp()
     removed_objects = store.gc_unreferenced()
@@ -286,6 +332,7 @@ def prune_base(paths: UpdatePaths, store: ObjectStore, logger: UpdateLogger | No
 
     return {
         "removed_versions": removed_versions,
+        "removed_flat": removed_flat,
         "removed_tmp": removed_tmp,
         "removed_objects": removed_objects,
         "removed_cache": removed_cache,
