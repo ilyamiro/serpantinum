@@ -2180,7 +2180,8 @@
       "simpleLyrics": "簡約歌詞",
       "circle": "圓形",
       "graph": "圖表",
-      "cover": "封面"
+      "cover": "封面",
+      "month": "月"
     },
     "presets": {
       "minimal": {
@@ -2257,7 +2258,8 @@
       "minutes": "分鐘"
     },
     "calendarFace": {
-      "dayOfYear": "第 {day} / {total} 天"
+      "dayOfYear": "第 {day} / {total} 天",
+      "week": "第 {week} 週"
     }
   },
   "cli": {

@@ -2180,7 +2180,8 @@
       "simpleLyrics": "Basit Şarkı Sözleri",
       "circle": "Daire",
       "graph": "Grafik",
-      "cover": "Kapak"
+      "cover": "Kapak",
+      "month": "Ay"
     },
     "presets": {
       "minimal": {
@@ -2257,7 +2258,8 @@
       "minutes": "dk"
     },
     "calendarFace": {
-      "dayOfYear": "Gün {day} / {total}"
+      "dayOfYear": "Gün {day} / {total}",
+      "week": "{week}. hafta"
     }
   },
   "cli": {

@@ -610,7 +610,8 @@
       "simpleLyrics": "Prosty tekst utworu",
       "circle": "Koło",
       "graph": "Wykres",
-      "cover": "Okładka"
+      "cover": "Okładka",
+      "month": "Miesiąc"
     },
     "presets": {
       "minimal": {
@@ -687,7 +688,8 @@
       "minutes": "min"
     },
     "calendarFace": {
-      "dayOfYear": "Dzień {day} / {total}"
+      "dayOfYear": "Dzień {day} / {total}",
+      "week": "Tydzień {week}"
     }
   },
   "cli": {

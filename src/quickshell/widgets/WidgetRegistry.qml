@@ -396,7 +396,8 @@ QtObject {
             defaultHeight: 300,
             defaultVariant: "default",
             variants: {
-                "default": { file: "faces/calendar/CalendarFace.qml", icon: "1", label: I18n.t("widgets.variants.default", "Default") }
+                "default": { file: "faces/calendar/CalendarFace.qml", icon: "1", label: I18n.t("widgets.variants.default", "Default") },
+                "month":   { file: "faces/calendar/CalendarFaceMonth.qml", icon: "2", defaultWidth: 300, defaultHeight: 320, label: I18n.t("widgets.variants.month", "Month") }
             }
         },
         "notes": {

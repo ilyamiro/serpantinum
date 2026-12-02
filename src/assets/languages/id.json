@@ -2180,7 +2180,8 @@
       "simpleLyrics": "Lirik Sederhana",
       "circle": "Lingkaran",
       "graph": "Grafik",
-      "cover": "Sampul"
+      "cover": "Sampul",
+      "month": "Bulan"
     },
     "presets": {
       "minimal": {
@@ -2257,7 +2258,8 @@
       "minutes": "mnt"
     },
     "calendarFace": {
-      "dayOfYear": "Hari {day} / {total}"
+      "dayOfYear": "Hari {day} / {total}",
+      "week": "Minggu {week}"
     }
   },
   "cli": {

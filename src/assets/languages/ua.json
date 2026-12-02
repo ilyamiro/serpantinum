@@ -2195,7 +2195,8 @@
       "simpleLyrics": "Простий текст пісні",
       "circle": "Коло",
       "graph": "Графік",
-      "cover": "Обкладинка"
+      "cover": "Обкладинка",
+      "month": "Місяць"
     },
     "presets": {
       "minimal": {
@@ -2272,7 +2273,8 @@
       "minutes": "хв"
     },
     "calendarFace": {
-      "dayOfYear": "День {day} / {total}"
+      "dayOfYear": "День {day} / {total}",
+      "week": "Тиждень {week}"
     }
   },
   "cli": {

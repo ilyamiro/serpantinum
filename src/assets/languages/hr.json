@@ -2180,7 +2180,8 @@
       "simpleLyrics": "Jednostavni tekstovi pjesama",
       "circle": "Krug",
       "graph": "Grafikon",
-      "cover": "Omot"
+      "cover": "Omot",
+      "month": "Mjesec"
     },
     "presets": {
       "minimal": {
@@ -2257,7 +2258,8 @@
       "minutes": "min"
     },
     "calendarFace": {
-      "dayOfYear": "Dan {day} / {total}"
+      "dayOfYear": "Dan {day} / {total}",
+      "week": "Tjedan {week}"
     }
   },
   "cli": {

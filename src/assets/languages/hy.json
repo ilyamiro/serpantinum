@@ -2180,7 +2180,8 @@
       "simpleLyrics": "Պարզ երգի տեքստ",
       "circle": "Շրջան",
       "graph": "Գրաֆիկ",
-      "cover": "Շապիկ"
+      "cover": "Շապիկ",
+      "month": "Ամիս"
     },
     "presets": {
       "minimal": {
@@ -2257,7 +2258,8 @@
       "minutes": "ր"
     },
     "calendarFace": {
-      "dayOfYear": "Օր {day} / {total}"
+      "dayOfYear": "Օր {day} / {total}",
+      "week": "Շաբաթ {week}"
     }
   },
   "cli": {

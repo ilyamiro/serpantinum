@@ -2180,7 +2180,8 @@
       "simpleLyrics": "متن ترانه ساده",
       "circle": "دایره",
       "graph": "نمودار",
-      "cover": "کاور"
+      "cover": "کاور",
+      "month": "ماه"
     },
     "presets": {
       "minimal": {
@@ -2257,7 +2258,8 @@
       "minutes": "د"
     },
     "calendarFace": {
-      "dayOfYear": "روز {day} / {total}"
+      "dayOfYear": "روز {day} / {total}",
+      "week": "هفته {week}"
     }
   },
   "cli": {

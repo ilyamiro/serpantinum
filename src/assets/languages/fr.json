@@ -2180,7 +2180,8 @@
       "simpleLyrics": "Paroles simples",
       "circle": "Cercle",
       "graph": "Graphique",
-      "cover": "Pochette"
+      "cover": "Pochette",
+      "month": "Mois"
     },
     "presets": {
       "minimal": {
@@ -2257,7 +2258,8 @@
       "minutes": "min"
     },
     "calendarFace": {
-      "dayOfYear": "Jour {day} / {total}"
+      "dayOfYear": "Jour {day} / {total}",
+      "week": "Semaine {week}"
     }
   },
   "cli": {

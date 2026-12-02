@@ -2180,7 +2180,8 @@
       "simpleLyrics": "Lời bài hát đơn giản",
       "circle": "Hình tròn",
       "graph": "Biểu đồ",
-      "cover": "Bìa"
+      "cover": "Bìa",
+      "month": "Tháng"
     },
     "presets": {
       "minimal": {
@@ -2257,7 +2258,8 @@
       "minutes": "ph"
     },
     "calendarFace": {
-      "dayOfYear": "Ngày {day} / {total}"
+      "dayOfYear": "Ngày {day} / {total}",
+      "week": "Tuần {week}"
     }
   },
   "cli": {

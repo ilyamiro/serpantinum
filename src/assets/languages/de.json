@@ -2181,7 +2181,8 @@
       "simpleLyrics": "Einfacher Songtext",
       "circle": "Kreis",
       "graph": "Diagramm",
-      "cover": "Cover"
+      "cover": "Cover",
+      "month": "Monat"
     },
     "presets": {
       "minimal": {
@@ -2258,7 +2259,8 @@
       "minutes": "min"
     },
     "calendarFace": {
-      "dayOfYear": "Tag {day} / {total}"
+      "dayOfYear": "Tag {day} / {total}",
+      "week": "KW {week}"
     }
   },
   "cli": {

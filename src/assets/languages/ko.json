@@ -2180,7 +2180,8 @@
       "simpleLyrics": "단순 가사",
       "circle": "원",
       "graph": "그래프",
-      "cover": "커버"
+      "cover": "커버",
+      "month": "월"
     },
     "presets": {
       "minimal": {
@@ -2257,7 +2258,8 @@
       "minutes": "분"
     },
     "calendarFace": {
-      "dayOfYear": "{day} / {total}일째"
+      "dayOfYear": "{day} / {total}일째",
+      "week": "{week}주차"
     }
   },
   "cli": {

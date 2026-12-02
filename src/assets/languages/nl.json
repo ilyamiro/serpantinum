@@ -2180,7 +2180,8 @@
       "simpleLyrics": "Eenvoudige songtekst",
       "circle": "Cirkel",
       "graph": "Grafiek",
-      "cover": "Hoes"
+      "cover": "Hoes",
+      "month": "Maand"
     },
     "presets": {
       "minimal": {
@@ -2257,7 +2258,8 @@
       "minutes": "min"
     },
     "calendarFace": {
-      "dayOfYear": "Dag {day} / {total}"
+      "dayOfYear": "Dag {day} / {total}",
+      "week": "Week {week}"
     }
   },
   "cli": {

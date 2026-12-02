@@ -2180,7 +2180,8 @@
       "simpleLyrics": "Sadə mahnı mətni",
       "circle": "Dairə",
       "graph": "Qrafik",
-      "cover": "Üz qabığı"
+      "cover": "Üz qabığı",
+      "month": "Ay"
     },
     "presets": {
       "minimal": {
@@ -2257,7 +2258,8 @@
       "minutes": "dəq"
     },
     "calendarFace": {
-      "dayOfYear": "Gün {day} / {total}"
+      "dayOfYear": "Gün {day} / {total}",
+      "week": "Həftə {week}"
     }
   },
   "cli": {

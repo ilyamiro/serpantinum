@@ -2180,7 +2180,8 @@
       "simpleLyrics": "सरल बोल",
       "circle": "वृत्त",
       "graph": "ग्राफ़",
-      "cover": "कवर"
+      "cover": "कवर",
+      "month": "महीना"
     },
     "presets": {
       "minimal": {
@@ -2257,7 +2258,8 @@
       "minutes": "मि"
     },
     "calendarFace": {
-      "dayOfYear": "दिन {day} / {total}"
+      "dayOfYear": "दिन {day} / {total}",
+      "week": "सप्ताह {week}"
     }
   },
   "cli": {

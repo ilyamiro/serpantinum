@@ -2189,7 +2189,8 @@
       "simpleLyrics": "Једноставни текстови пјесама",
       "circle": "Круг",
       "graph": "Графикон",
-      "cover": "Омот"
+      "cover": "Омот",
+      "month": "Месец"
     },
     "presets": {
       "minimal": {
@@ -2266,7 +2267,8 @@
       "minutes": "мин"
     },
     "calendarFace": {
-      "dayOfYear": "Дан {day} / {total}"
+      "dayOfYear": "Дан {day} / {total}",
+      "week": "Недеља {week}"
     }
   },
   "cli": {

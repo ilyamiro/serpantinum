@@ -2181,7 +2181,8 @@
       "simpleLyrics": "Letra simple",
       "circle": "Círculo",
       "graph": "Gráfico",
-      "cover": "Portada"
+      "cover": "Portada",
+      "month": "Mes"
     },
     "presets": {
       "minimal": {
@@ -2258,7 +2259,8 @@
       "minutes": "min"
     },
     "calendarFace": {
-      "dayOfYear": "Día {day} / {total}"
+      "dayOfYear": "Día {day} / {total}",
+      "week": "Semana {week}"
     }
   },
   "cli": {

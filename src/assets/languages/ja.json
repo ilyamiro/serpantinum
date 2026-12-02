@@ -604,7 +604,8 @@
       "simpleLyrics": "シンプル歌詞",
       "circle": "円",
       "graph": "グラフ",
-      "cover": "カバー"
+      "cover": "カバー",
+      "month": "月"
     },
     "presets": {
       "minimal": {
@@ -681,7 +682,8 @@
       "minutes": "分"
     },
     "calendarFace": {
-      "dayOfYear": "{day} / {total} 日目"
+      "dayOfYear": "{day} / {total} 日目",
+      "week": "第{week}週"
     }
   },
   "cli": {

@@ -2566,7 +2566,8 @@
       "simpleLyrics": "كلمات مبسطة",
       "circle": "دائرة",
       "graph": "رسم بياني",
-      "cover": "الغلاف"
+      "cover": "الغلاف",
+      "month": "الشهر"
     },
     "volume": {
       "desc": "إدارة أجهزة الصوت ومستويات الشدة",
@@ -2604,7 +2605,8 @@
       "minutes": "د"
     },
     "calendarFace": {
-      "dayOfYear": "اليوم {day} / {total}"
+      "dayOfYear": "اليوم {day} / {total}",
+      "week": "الأسبوع {week}"
     }
   },
   "gov_alerts": {
