@@ -3,6 +3,8 @@ import QtQuick.Layouts
 import Quickshell
 import "../../../reusables"
 import "../../../"
+import "../christmas"
+import "../../../bar/faces/christmas"
 
 Item {
     id: root
@@ -29,6 +31,9 @@ Item {
         return new Date(parseInt(p[0]), parseInt(p[1]) - 1, parseInt(p[2]));
     }
     readonly property var loc: Qt.locale(I18n.qtLocaleName)
+
+    readonly property bool christmasRunning: Festive.decorations && root.visible
+    readonly property color accent: Festive.decorations ? Festive.red : ThemeBackend.mauve
 
     readonly property real chipRadius: Math.min(root.u(12), Math.max(root.u(5), ThemeBackend.borderRadius))
     readonly property string weekday: root.loc.standaloneDayName(root.today.getDay(), Locale.LongFormat).toUpperCase()
@@ -57,6 +62,7 @@ Item {
     }
 
     Rectangle {
+        id: cardBg
         anchors.fill: parent
         color: Qt.alpha(ThemeBackend.surface0, ThemeBackend.elementOpacity * root.surfaceOpacity)
         radius: ThemeBackend.borderRadius
@@ -66,6 +72,20 @@ Item {
             opacity: root.surfaceOpacity
             anchors.fill: parent
             radius: parent.radius
+        }
+
+        Loader {
+            active: Festive.decorations
+            opacity: root.surfaceOpacity
+            anchors.fill: parent
+            sourceComponent: Rectangle {
+                radius: cardBg.radius
+                enabled: false
+                gradient: Gradient {
+                    GradientStop { position: 0.0; color: Qt.rgba(Festive.red.r, Festive.red.g, Festive.red.b, 0.07) }
+                    GradientStop { position: 1.0; color: Qt.rgba(Festive.green.r, Festive.green.g, Festive.green.b, 0.06) }
+                }
+            }
         }
     }
 
@@ -93,15 +113,37 @@ Item {
                 Layout.fillHeight: true
                 Layout.leftMargin: header.hu(3.9)
                 Layout.alignment: Qt.AlignVCenter
+                color: root.accent
                 shapeOpacity: 0.18
 
                 Text {
                     anchors.centerIn: parent
                     text: root.today.getDate()
-                    color: ThemeBackend.mauve
+                    color: root.accent
                     font.family: ThemeBackend.fontFamily
                     font.pixelSize: header.hu(83.2)
                     font.weight: Font.Black
+                }
+
+                Loader {
+                    active: Festive.decorations
+                    anchors.fill: parent
+                    sourceComponent: Item {
+                        id: hatHost
+                        enabled: false
+                        readonly property real side: Math.min(width, height)
+                        readonly property real shapeX: (width - side) / 2
+                        readonly property real shapeY: (height - side) / 2
+
+                        SantaHat {
+                            u: Math.max(0.5, hatHost.side / 62)
+                            swaying: root.christmasRunning
+                            baseRotation: I18n.rtl ? 16 : -16
+                            felt: Festive.red
+                            x: I18n.rtl ? hatHost.shapeX + hatHost.side - width * 0.82 - hatHost.side * 0.04 : hatHost.shapeX - width * 0.18 + hatHost.side * 0.04
+                            y: hatHost.shapeY - height * 0.4
+                        }
+                    }
                 }
             }
 
@@ -116,7 +158,7 @@ Item {
                     Layout.fillWidth: true
                     text: root.weekday
                     elide: Text.ElideRight
-                    color: ThemeBackend.mauve
+                    color: Festive.decorations ? Festive.green : ThemeBackend.mauve
                     font.family: ThemeBackend.fontFamily
                     font.pixelSize: Math.max(8, header.hu(14.3))
                     font.weight: Font.Bold
@@ -143,13 +185,13 @@ Item {
                         implicitWidth: yearText.implicitWidth + header.hu(20.8)
                         implicitHeight: yearText.implicitHeight + header.hu(10.4)
                         radius: Math.min(height / 2, root.chipRadius)
-                        color: Qt.alpha(ThemeBackend.mauve, 0.18)
+                        color: Qt.alpha(Festive.decorations ? Festive.gold : ThemeBackend.mauve, 0.18)
 
                         Text {
                             id: yearText
                             anchors.centerIn: parent
                             text: root.today.getFullYear()
-                            color: ThemeBackend.mauve
+                            color: Festive.decorations ? Festive.gold : ThemeBackend.mauve
                             font.family: ThemeBackend.fontFamily
                             font.pixelSize: Math.max(8, header.hu(15.6))
                             font.weight: Font.Bold
@@ -189,7 +231,7 @@ Item {
                     Layout.preferredWidth: 1
                     Layout.preferredHeight: root.u(50)
                     radius: root.chipRadius
-                    color: modelData.isToday ? ThemeBackend.mauve : Qt.alpha(ThemeBackend.surface1, ThemeBackend.elementOpacity * 0.45)
+                    color: modelData.isToday ? root.accent : Qt.alpha(ThemeBackend.surface1, ThemeBackend.elementOpacity * 0.45)
 
                     Column {
                         anchors.centerIn: parent
@@ -215,6 +257,17 @@ Item {
                     }
                 }
             }
+        }
+    }
+
+    Loader {
+        active: Festive.decorations
+        anchors.fill: parent
+        z: 10
+        sourceComponent: WidgetCardDecor {
+            running: root.christmasRunning
+            cardRadius: cardBg.radius
+            seed: 809
         }
     }
 }

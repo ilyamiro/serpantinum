@@ -4,6 +4,8 @@ import QtQuick.Effects
 import Quickshell
 import "../../../reusables"
 import "../../../"
+import "../christmas"
+import "../../../bar/faces/christmas"
 
 Item {
     id: root
@@ -30,6 +32,8 @@ Item {
         release: "unregisterUptime"
         wanted: root.visible
     }
+
+    readonly property bool christmasRunning: Festive.decorations && root.visible
 
     readonly property int uptimeSec: SystemInfo.uptimeSeconds
     readonly property real nowMs: Math.floor(DateTime.now.getTime() / 60000) * 60000
@@ -153,13 +157,24 @@ Item {
 
             Rectangle {
                 anchors.fill: parent
-                color: Qt.alpha(ThemeBackend.mauve, 0.08)
+                color: Qt.alpha(Festive.decorations ? Festive.red : ThemeBackend.mauve, 0.08)
             }
 
             Loader {
                 anchors.fill: parent
                 opacity: 0.55
                 Component.onCompleted: setSource(Qt.resolvedUrl("../../../notifications/styles/MaterialDecor.qml"), { card: decorCard })
+            }
+
+            Loader {
+                active: Festive.decorations
+                anchors.fill: parent
+                sourceComponent: WidgetSnowDrift {
+                    u: root.k
+                    running: root.christmasRunning
+                    seed: 827
+                    minFaceSize: 70
+                }
             }
         }
 
@@ -169,7 +184,7 @@ Item {
 
         QtObject {
             id: decorCard
-            property color accentColor: ThemeBackend.mauve
+            property color accentColor: Festive.decorations ? Festive.green : ThemeBackend.mauve
             property real contentTopPad: 0
             property bool showIcon: false
             property bool decorActive: root.visible
@@ -258,8 +273,21 @@ Item {
                 width: Math.max(height, track.width * Math.max(0, root.nowHour - root.startHour) / 24)
                 height: parent.height
                 radius: parent.radius
-                color: ThemeBackend.mauve
+                color: Festive.decorations ? Festive.red : ThemeBackend.mauve
                 Behavior on width { NumberAnimation { duration: 400; easing.type: Easing.OutCubic } }
+
+                Loader {
+                    active: Festive.decorations
+                    anchors.fill: parent
+                    sourceComponent: FestivePillCandy {
+                        u: Math.max(0.55, height / 9)
+                        radius: height / 2
+                        fillRatio: 1
+                        colorA: Festive.red
+                        colorB: Festive.cream
+                        enabled: false
+                    }
+                }
             }
         }
 
@@ -303,6 +331,17 @@ Item {
             glyph: String.fromCodePoint(0xF0379)
             label: I18n.t("widgets.uptime.machine", "Machine")
             value: SystemInfo.hostname
+        }
+    }
+
+    Loader {
+        active: Festive.decorations
+        anchors.fill: parent
+        z: 10
+        sourceComponent: WidgetCardDecor {
+            running: root.christmasRunning
+            cardRadius: panel.radius
+            seed: 823
         }
     }
 }

@@ -5,6 +5,8 @@ import Quickshell
 import Quickshell.Services.Mpris
 import "../../../reusables"
 import "../../../"
+import "../christmas"
+import "../../../bar/faces/christmas"
 
 Item {
     id: root
@@ -23,6 +25,8 @@ Item {
 
     readonly property real k: Math.max(0.6, Math.min(1.8, Math.min(root.width / 300, root.height / 300)))
     function u(v) { return v * root.k; }
+
+    readonly property bool christmasRunning: Festive.decorations && root.visible
 
     property var player: MprisController.activePlayer
     property bool isMediaActive: player !== null && player.playbackState !== MprisPlaybackState.Stopped && player.trackTitle !== ""
@@ -109,7 +113,7 @@ Item {
             spacing: Math.max(2, Math.floor(root.width * 0.008))
             rise: 0.5
             fall: 0.5
-            color: ThemeBackend.mauve
+            color: Festive.decorations ? Festive.red : ThemeBackend.mauve
             opacityBase: 0.35
             opacityRange: 0.3
         }
@@ -155,9 +159,21 @@ Item {
             to: root.player ? root.player.length : 100.0
             value: MprisController.livePosition
             playing: root.player ? root.player.isPlaying : false
-            waveColor: ThemeBackend.mauve
+            waveColor: Festive.decorations ? Festive.red : ThemeBackend.mauve
             strokeWidth: handleSize * 0.5
             enabled: root.isMediaActive
+
+            Loader {
+                active: Festive.decorations
+                anchors.fill: parent
+                z: 10
+                sourceComponent: MusicSeekCapDecor {
+                    cy: progBar.cy
+                    progressX: progBar.progressX
+                    handleSize: progBar.handleSize
+                    dragging: progBar.isDragging
+                }
+            }
 
             property bool seekPending: false
 
@@ -215,7 +231,7 @@ Item {
                         iconFontSize: root.u(modelData === "toggle" ? 20 : 16)
                         accentColor: ThemeBackend.text
                         bgOpacity: isHoveredOrHighlighted ? 0.12 : 0.0
-                        textColor: ThemeBackend.text
+                        textColor: Festive.decorations && modelData === "toggle" ? Festive.gold : ThemeBackend.text
                         onClicked: {
                             if (!root.player) return;
                             if (modelData === "previous" && root.player.canGoPrevious) root.player.previous();
@@ -235,6 +251,17 @@ Item {
                 font.pixelSize: Math.max(8, root.u(10))
                 font.weight: Font.Bold
             }
+        }
+    }
+
+    Loader {
+        active: Festive.decorations
+        anchors.fill: parent
+        z: 10
+        sourceComponent: WidgetCardDecor {
+            running: root.christmasRunning
+            cardRadius: bgMask.radius
+            seed: 829
         }
     }
 }

@@ -3,6 +3,7 @@ import QtQuick.Layouts
 import Quickshell
 import "../../../reusables"
 import "../../../"
+import "../christmas"
 
 Item {
     id: root
@@ -30,6 +31,8 @@ Item {
     }
     readonly property var loc: Qt.locale(I18n.qtLocaleName)
 
+    readonly property bool christmasRunning: Festive.decorations && root.visible
+
     readonly property string monthName: {
         let m = root.loc.standaloneMonthName(root.today.getMonth(), Locale.LongFormat);
         return m.charAt(0).toUpperCase() + m.slice(1);
@@ -46,12 +49,13 @@ Item {
         let out = [];
         for (let i = 0; i < total; i++) {
             let d = new Date(y, m, i - offset + 1);
-            out.push({ day: d.getDate(), isCurrentMonth: d.getMonth() === m, isToday: d.getMonth() === m && d.getDate() === root.today.getDate() });
+            out.push({ day: d.getDate(), isCurrentMonth: d.getMonth() === m, isToday: d.getMonth() === m && d.getDate() === root.today.getDate(), isChristmas: d.getMonth() === m && m === 11 && d.getDate() === 25 });
         }
         return out;
     }
 
     Rectangle {
+        id: cardBg
         anchors.fill: parent
         color: Qt.alpha(ThemeBackend.surface0, ThemeBackend.elementOpacity * root.surfaceOpacity)
         radius: ThemeBackend.borderRadius
@@ -61,6 +65,20 @@ Item {
             opacity: root.surfaceOpacity
             anchors.fill: parent
             radius: parent.radius
+        }
+
+        Loader {
+            active: Festive.decorations
+            opacity: root.surfaceOpacity
+            anchors.fill: parent
+            sourceComponent: Rectangle {
+                radius: cardBg.radius
+                enabled: false
+                gradient: Gradient {
+                    GradientStop { position: 0.0; color: Qt.rgba(Festive.red.r, Festive.red.g, Festive.red.b, 0.07) }
+                    GradientStop { position: 1.0; color: Qt.rgba(Festive.green.r, Festive.green.g, Festive.green.b, 0.06) }
+                }
+            }
         }
     }
 
@@ -87,13 +105,13 @@ Item {
                 implicitWidth: yearText.implicitWidth + root.u(18)
                 implicitHeight: yearText.implicitHeight + root.u(6)
                 radius: Math.min(height / 2, root.u(12), Math.max(root.u(5), ThemeBackend.borderRadius))
-                color: Qt.alpha(ThemeBackend.mauve, 0.18)
+                color: Qt.alpha(Festive.decorations ? Festive.gold : ThemeBackend.mauve, 0.18)
 
                 Text {
                     id: yearText
                     anchors.centerIn: parent
                     text: root.today.getFullYear()
-                    color: ThemeBackend.mauve
+                    color: Festive.decorations ? Festive.gold : ThemeBackend.mauve
                     font.family: ThemeBackend.fontFamily
                     font.pixelSize: Math.max(8, root.u(12))
                     font.weight: Font.Bold
@@ -145,19 +163,30 @@ Item {
                         width: Math.min(parent.width, parent.height) * 1.05
                         height: width
                         visible: modelData.isToday
-                        color: ThemeBackend.mauve
+                        color: Festive.decorations ? Festive.red : ThemeBackend.mauve
                     }
 
                     Text {
                         anchors.centerIn: parent
                         text: modelData.day
-                        color: modelData.isToday ? ThemeBackend.base : (modelData.isCurrentMonth ? ThemeBackend.text : ThemeBackend.surface2)
+                        color: modelData.isToday ? ThemeBackend.base : (Festive.decorations && modelData.isChristmas ? Festive.gold : (modelData.isCurrentMonth ? ThemeBackend.text : ThemeBackend.surface2))
                         font.family: ThemeBackend.fontFamily
                         font.pixelSize: Math.max(8, root.u(13))
-                        font.weight: modelData.isToday ? Font.Black : Font.Bold
+                        font.weight: modelData.isToday || (Festive.decorations && modelData.isChristmas) ? Font.Black : Font.Bold
                     }
                 }
             }
+        }
+    }
+
+    Loader {
+        active: Festive.decorations
+        anchors.fill: parent
+        z: 10
+        sourceComponent: WidgetCardDecor {
+            running: root.christmasRunning
+            cardRadius: cardBg.radius
+            seed: 821
         }
     }
 }
