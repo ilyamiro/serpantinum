@@ -154,6 +154,7 @@ if [[ "$ACTION" == "open" || "$ACTION" == "toggle" ]]; then
             [[ -n "$SUBTARGET" ]] && echo "$SUBTARGET" > "$NETWORK_MODE_FILE"
             ;;
         wallpaper)
+            [[ -n "$QS_CACHE_WALLPAPER" && -d "$QS_CACHE_WALLPAPER/thumbs" ]] && rm -rf "$QS_CACHE_WALLPAPER/thumbs" &
             SUBTARGET=""
             ;;
     esac
