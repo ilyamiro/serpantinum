@@ -124,6 +124,7 @@ Scope {
                 readonly property bool gridOn: win.page === 0 ? win.gridScreen : win.gridPanel
                 readonly property var selProxy: win.activeScene.selectedProxy
                 readonly property bool panelMode: win.page === 1 && win.selProxy === null && panelStage.panelSelected
+                readonly property bool canNudge: win.selProxy !== null && !toolbar.panelOpen && !imagePickerHost.isOpen
                 readonly property Item chromeTarget: win.selProxy ? win.selProxy : (win.panelMode ? panelStage.selectionItem : null)
 
                 Behavior on pageProgress { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
@@ -189,13 +190,55 @@ Scope {
                 Shortcut {
                     sequence: "Left"
                     enabled: !toolbar.panelOpen
-                    onActivated: win.go(-1)
+                    onActivated: {
+                        if (win.canNudge) win.activeScene.nudgeSelected(-1, 0, false);
+                        else win.go(-1);
+                    }
                 }
 
                 Shortcut {
                     sequence: "Right"
                     enabled: !toolbar.panelOpen
-                    onActivated: win.go(1)
+                    onActivated: {
+                        if (win.canNudge) win.activeScene.nudgeSelected(1, 0, false);
+                        else win.go(1);
+                    }
+                }
+
+                Shortcut {
+                    sequence: "Up"
+                    enabled: win.canNudge
+                    onActivated: win.activeScene.nudgeSelected(0, -1, false)
+                }
+
+                Shortcut {
+                    sequence: "Down"
+                    enabled: win.canNudge
+                    onActivated: win.activeScene.nudgeSelected(0, 1, false)
+                }
+
+                Shortcut {
+                    sequence: "Shift+Left"
+                    enabled: win.canNudge
+                    onActivated: win.activeScene.nudgeSelected(-1, 0, true)
+                }
+
+                Shortcut {
+                    sequence: "Shift+Right"
+                    enabled: win.canNudge
+                    onActivated: win.activeScene.nudgeSelected(1, 0, true)
+                }
+
+                Shortcut {
+                    sequence: "Shift+Up"
+                    enabled: win.canNudge
+                    onActivated: win.activeScene.nudgeSelected(0, -1, true)
+                }
+
+                Shortcut {
+                    sequence: "Shift+Down"
+                    enabled: win.canNudge
+                    onActivated: win.activeScene.nudgeSelected(0, 1, true)
                 }
 
                 Shortcut {
@@ -392,6 +435,7 @@ Scope {
                         showRotate: chrome.hasProxy
                         showReset: chrome.hasProxy
                         showDelete: chrome.hasProxy && win.selProxy.deletable
+                        showDuplicate: chrome.hasProxy && win.selProxy.deletable
                         showBottomRow: chrome.hasProxy || win.panelMode
 
                         topSettings: chrome.hasProxy ? LockElementRegistry.additionalSettings(chrome.pType, "top", chrome.pVariant) : []
@@ -407,6 +451,7 @@ Scope {
                         onRotateClicked: if (win.selProxy) win.selProxy.rotateItem()
                         onResetClicked: if (win.selProxy) win.selProxy.resetItemSize()
                         onDeleteClicked: win.activeScene.removeSelected()
+                        onDuplicateClicked: win.activeScene.duplicateSelected()
                         onVariantSelected: (variantId) => { if (win.selProxy) win.selProxy.applyVariant(variantId); }
                         onOpacityMoved: (op) => {
                             if (win.selProxy) win.selProxy.setOpacity(op);
