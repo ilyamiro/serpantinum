@@ -167,7 +167,7 @@ Item {
                     Layout.preferredWidth: 1
                     Layout.preferredHeight: root.u(50)
                     radius: root.chipRadius
-                    color: modelData.isToday ? ThemeBackend.mauve : "transparent"
+                    color: modelData.isToday ? ThemeBackend.mauve : Qt.alpha(ThemeBackend.surface1, ThemeBackend.elementOpacity * 0.45)
 
                     Column {
                         anchors.centerIn: parent
@@ -176,7 +176,7 @@ Item {
                         Text {
                             anchors.horizontalCenter: parent.horizontalCenter
                             text: modelData.label
-                            color: modelData.isToday ? Qt.alpha(ThemeBackend.base, 0.7) : ThemeBackend.overlay0
+                            color: modelData.isToday ? Qt.alpha(ThemeBackend.base, 0.7) : ThemeBackend.overlay1
                             font.family: ThemeBackend.fontFamily
                             font.pixelSize: Math.max(8, root.u(10))
                             font.weight: Font.Black
