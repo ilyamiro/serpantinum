@@ -256,8 +256,9 @@ QtObject {
             defaultVariant: "compact",
             variants: {
                 "compact": { file: "faces/weather/WeatherFaceCompact.qml", icon: "1", label: I18n.t("widgets.variants.compact") },
-                "full":    { file: "faces/weather/WeatherFaceFull.qml",    icon: "2", defaultWidth: 400, defaultHeight: 260, label: I18n.t("widgets.variants.full") },
-                "round":   { file: "faces/weather/WeatherFaceRound.qml",   icon: "3", label: I18n.t("widgets.variants.round") }
+                "full":    { file: "faces/weather/WeatherFaceFull.qml",    icon: "2", label: I18n.t("widgets.variants.full") },
+                "round":   { file: "faces/weather/WeatherFaceRound.qml",   icon: "3", label: I18n.t("widgets.variants.round") },
+                "material": { file: "faces/weather/WeatherFaceMaterial.qml", icon: "4", defaultWidth: 400, defaultHeight: 260, label: I18n.t("widgets.variants.material") }
             }
         },
         "image": {
