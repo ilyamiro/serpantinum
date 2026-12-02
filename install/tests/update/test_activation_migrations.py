@@ -234,6 +234,29 @@ class TestActivationMigrationsTelemetry(unittest.TestCase):
             self.assertEqual(activation.preflight(upaths, qs_probe=False, ski_probe=False), "activate")
             self.assertFalse(upaths.pending_link.exists())
 
+    def test_apply_restart_drops_tree_paths_inherited_from_another_version(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            repo = make_repo_with_telemetry(root, version="2.7.0", system_rev=1)
+            upaths, _ = tsb.install_initial_tree(root, repo, version="2.7.0", system_rev=1)
+            old_src = str(upaths.versions_dir / "2.6.9-0000000" / "src")
+            inherited = {
+                "SERPANTINUM_DIR": old_src,
+                "MAIN_QML": old_src + "/quickshell/Shell.qml",
+                "SERPANTINUM_UPDATE_URL": "http://127.0.0.1:1/latest/manifest.json",
+            }
+            with mock.patch.dict(os.environ, inherited), mock.patch.object(activation.subprocess, "Popen") as popen:
+                self.assertEqual(activation.apply_update(upaths), 0)
+            env = popen.call_args.kwargs["env"]
+            self.assertNotIn("SERPANTINUM_DIR", env)
+            self.assertNotIn("MAIN_QML", env)
+            self.assertEqual(env["SERPANTINUM_UPDATE_URL"], inherited["SERPANTINUM_UPDATE_URL"])
+
+            dev_dir = str(root / "checkout" / "src")
+            with mock.patch.dict(os.environ, {"SERPANTINUM_DIR": dev_dir}), mock.patch.object(activation.subprocess, "Popen") as popen:
+                self.assertEqual(activation.apply_update(upaths), 0)
+            self.assertEqual(popen.call_args.kwargs["env"]["SERPANTINUM_DIR"], dev_dir)
+
     def test_migrations_order_idempotency_backups_scope_and_failure_rollback(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

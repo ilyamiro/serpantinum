@@ -349,6 +349,12 @@ def apply_update(paths: UpdatePaths, logger: UpdateLogger | None = None) -> int:
             logger.error("apply failed: serpantinum binary not found")
             return 1
 
+    versions_prefix = str(paths.versions_dir) + os.sep
+    env = {
+        key: value
+        for key, value in os.environ.items()
+        if not (key in ("SERPANTINUM_DIR", "MAIN_QML") and value.startswith(versions_prefix))
+    }
     paths.log_file.parent.mkdir(parents=True, exist_ok=True)
     with open(paths.log_file, "ab") as log_handle, open(os.devnull, "rb") as devnull:
         subprocess.Popen(
@@ -358,6 +364,7 @@ def apply_update(paths: UpdatePaths, logger: UpdateLogger | None = None) -> int:
             stderr=log_handle,
             start_new_session=True,
             close_fds=True,
+            env=env,
         )
     logger.info("scheduled detached shell restart to apply update")
     return 0
