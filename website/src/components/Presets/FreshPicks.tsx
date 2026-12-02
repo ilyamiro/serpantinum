@@ -4,7 +4,7 @@ import {apiFetch, formatCount, type PresetSummary} from './api';
 import styles from './styles.module.css';
 
 const MIN_FRESH = 3;
-const SHOWN = 8;
+const SHOWN = 10;
 
 function shuffled<T>(items: T[]): T[] {
   const out = [...items];
