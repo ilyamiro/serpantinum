@@ -1603,7 +1603,7 @@
       "action_details": "세부 정보 보기"
     },
     "sidebar": {
-      "downloading": "다운로드 중… {pct}%",
+      "downloading": "다운로드 중 {pct}%",
       "ready": "재시작하여 업데이트",
       "needs_system": "비밀번호가 필요합니다",
       "failed": "업데이트 실패"
@@ -1626,7 +1626,9 @@
       "update": "업데이트",
       "retry": "다시 시도",
       "show_log": "로그 보기",
-      "dismiss": "닫기"
+      "dismiss": "닫기",
+      "broken_links": "일부 Serpantinum 명령이 아직 이전 버전을 가리키고 있습니다. 복구를 눌러 해결하세요.",
+      "repair": "복구"
     },
     "reasons": {
       "system_rev": "시스템 패키지 또는 구성",
@@ -1634,6 +1636,10 @@
       "ski": "최신 Ski 버전",
       "migration": "시스템 마이그레이션 ({id})",
       "build": "소스에서 {name} 빌드"
+    },
+    "terminal": {
+      "close_prompt": "이 창을 닫으려면 Enter 키를 누르세요.",
+      "not_found": "터미널 앱을 찾을 수 없습니다. 터미널을 열고 serpantinum update를 실행하세요."
     }
   },
   "polkit": {
@@ -2399,7 +2405,10 @@
       "status_target": "대상 버전: {version}",
       "status_tier": "단계: {tier}",
       "status_error": "오류: {code} ({message})",
-      "status_log": "로그: {path}"
+      "status_log": "로그: {path}",
+      "repairing_links": "Serpantinum 명령 링크를 복구하는 중입니다. 관리자 권한이 필요할 수 있습니다.",
+      "links_repaired": "명령 링크를 복구했습니다.",
+      "repair_failed": "명령 링크를 복구할 수 없습니다."
     }
   },
   "daemon": {
@@ -2620,7 +2629,8 @@
       "sddm_no_xorg": "Xorg를 찾을 수 없어 SDDM에 {compositor}을(를) 사용합니다.",
       "sddm_no_backend": "/usr/local/bin, /usr/bin, /bin에서 Xorg와 로그인 화면용으로 지원되는 Wayland 컴포지터(kwin_wayland/weston)를 모두 찾을 수 없습니다.",
       "sddm_skipped": "SDDM 설정을 건너뜁니다. 사용 가능한 디스플레이 서버 또는 로그인 컴포지터를 찾을 수 없습니다. 현재 디스플레이 매니저는 변경되지 않습니다.",
-      "waiting_lock": "백그라운드 업데이트가 완료되기를 기다리는 중..."
+      "waiting_lock": "백그라운드 업데이트가 완료되기를 기다리는 중...",
+      "links_failed": "{dir}에 명령 링크를 만들 수 없습니다. serpantinum update를 실행해 복구하세요."
     },
     "audio": {
       "building": "이 시스템용 사전 빌드 오디오 엔진이 없어 소스에서 빌드하는 중...",

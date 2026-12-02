@@ -299,13 +299,38 @@ GuideTab {
                             }
                         }
 
+                        Text {
+                            visible: Updater.terminalMissing && (Updater.state === "needs_system" || Updater.state === "error")
+                            Layout.fillWidth: true
+                            wrapMode: Text.WordWrap
+                            text: I18n.t("updater.terminal.not_found") || "No terminal app was found. Open a terminal and run serpantinum update."
+                            font.family: ThemeBackend.fontFamily
+                            font.pixelSize: rootObj.s(12)
+                            color: ThemeBackend.red
+                        }
+
                         RowLayout {
                             visible: Updater.state === "error"
                             Layout.fillWidth: true
                             spacing: rootObj.s(8)
 
                             ClickButton {
-                                visible: Updater.errorCode !== "needs_installer"
+                                visible: Updater.errorCode === "broken_links"
+                                Layout.fillWidth: true
+                                Layout.preferredHeight: rootObj.s(36)
+                                horizontalPadding: rootObj.s(12)
+                                cornerRadius: ThemeBackend.borderRadius
+                                buttonText: I18n.t("updater.about.repair") || "Repair"
+                                textFontSize: rootObj.s(12)
+                                buttonIcon: "󰖷"
+                                iconFontSize: rootObj.s(16)
+                                accentColor: ThemeBackend.peach
+                                textColor: ThemeBackend.crust
+                                onTriggered: Updater.openTerminalUpdate()
+                            }
+
+                            ClickButton {
+                                visible: Updater.errorCode !== "needs_installer" && Updater.errorCode !== "broken_links"
                                 Layout.fillWidth: true
                                 Layout.preferredHeight: rootObj.s(36)
                                 horizontalPadding: rootObj.s(12)

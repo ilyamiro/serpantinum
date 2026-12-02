@@ -1604,7 +1604,7 @@
       "action_details": "Details anzeigen"
     },
     "sidebar": {
-      "downloading": "Update wird geladen… {pct}%",
+      "downloading": "Download {pct}%",
       "ready": "Zum Aktualisieren neu starten",
       "needs_system": "Update benötigt Passwort",
       "failed": "Update fehlgeschlagen"
@@ -1627,7 +1627,9 @@
       "update": "Aktualisieren",
       "retry": "Erneut versuchen",
       "show_log": "Protokoll anzeigen",
-      "dismiss": "Ausblenden"
+      "dismiss": "Ausblenden",
+      "broken_links": "Einige Serpantinum-Befehle verweisen noch auf eine alte Version. Klicken Sie auf „Reparieren“, um das zu beheben.",
+      "repair": "Reparieren"
     },
     "reasons": {
       "system_rev": "Systempakete oder Konfiguration",
@@ -1635,6 +1637,10 @@
       "ski": "Neuere Ski-Version",
       "migration": "Systemmigration ({id})",
       "build": "{name} aus Quellen erstellen"
+    },
+    "terminal": {
+      "close_prompt": "Drücken Sie Enter, um dieses Fenster zu schließen.",
+      "not_found": "Es wurde keine Terminal-App gefunden. Öffnen Sie ein Terminal und führen Sie serpantinum update aus."
     }
   },
   "polkit": {
@@ -2400,7 +2406,10 @@
       "status_target": "Zielversion: {version}",
       "status_tier": "Stufe: {tier}",
       "status_error": "Fehler: {code} ({message})",
-      "status_log": "Protokoll: {path}"
+      "status_log": "Protokoll: {path}",
+      "repairing_links": "Befehlslinks von Serpantinum werden repariert. Möglicherweise sind Administratorrechte erforderlich.",
+      "links_repaired": "Befehlslinks repariert.",
+      "repair_failed": "Die Befehlslinks konnten nicht repariert werden."
     }
   },
   "daemon": {
@@ -2621,7 +2630,8 @@
       "sddm_no_xorg": "Xorg nicht gefunden, SDDM verwendet {compositor}.",
       "sddm_no_backend": "Weder Xorg noch ein unterstützter Wayland-Compositor für den Anmeldebildschirm (kwin_wayland/weston) wurde in /usr/local/bin, /usr/bin oder /bin gefunden.",
       "sddm_skipped": "SDDM-Einrichtung übersprungen: Kein nutzbarer Displayserver oder Anmelde-Compositor gefunden. Der aktuelle Display-Manager bleibt unverändert.",
-      "waiting_lock": "Warten auf den Abschluss eines Hintergrund-Updates..."
+      "waiting_lock": "Warten auf den Abschluss eines Hintergrund-Updates...",
+      "links_failed": "Die Befehlslinks in {dir} konnten nicht erstellt werden. Führen Sie serpantinum update aus, um sie zu reparieren."
     },
     "audio": {
       "building": "Keine vorkompilierte Audio-Engine für dieses System, wird aus dem Quellcode gebaut...",

@@ -1603,7 +1603,7 @@
       "action_details": "顯示詳情"
     },
     "sidebar": {
-      "downloading": "正在下載更新… {pct}%",
+      "downloading": "下載中 {pct}%",
       "ready": "重啟以更新",
       "needs_system": "更新需要密碼",
       "failed": "更新失敗"
@@ -1626,7 +1626,9 @@
       "update": "更新",
       "retry": "重試",
       "show_log": "顯示日誌",
-      "dismiss": "關閉"
+      "dismiss": "關閉",
+      "broken_links": "部分 Serpantinum 指令仍指向舊版本。點選「修復」即可解決。",
+      "repair": "修復"
     },
     "reasons": {
       "system_rev": "系統套件或設定",
@@ -1634,6 +1636,10 @@
       "ski": "更新的 Ski 版本",
       "migration": "系統遷移 ({id})",
       "build": "從原始碼建置 {name}"
+    },
+    "terminal": {
+      "close_prompt": "按 Enter 鍵關閉此視窗。",
+      "not_found": "找不到終端機應用程式。請開啟終端機並執行 serpantinum update。"
     }
   },
   "polkit": {
@@ -2399,7 +2405,10 @@
       "status_target": "目標版本: {version}",
       "status_tier": "層級: {tier}",
       "status_error": "錯誤: {code} ({message})",
-      "status_log": "日誌: {path}"
+      "status_log": "日誌: {path}",
+      "repairing_links": "正在修復 Serpantinum 指令連結，可能需要管理員權限。",
+      "links_repaired": "指令連結已修復。",
+      "repair_failed": "無法修復指令連結。"
     }
   },
   "daemon": {
@@ -2602,7 +2611,8 @@
       "sddm_no_xorg": "找不到 Xorg，SDDM 將使用 {compositor}。",
       "sddm_no_backend": "在 /usr/local/bin、/usr/bin 或 /bin 中既找不到 Xorg，也找不到登入畫面支援的 Wayland 合成器（kwin_wayland/weston）。",
       "sddm_skipped": "已略過 SDDM 設定：找不到可用的顯示伺服器或登入合成器。目前的顯示管理器保持不變。",
-      "waiting_lock": "正在等待背景更新完成..."
+      "waiting_lock": "正在等待背景更新完成...",
+      "links_failed": "無法在 {dir} 中建立指令連結。請執行 serpantinum update 進行修復。"
     },
     "audio": {
       "building": "此系統沒有預先編譯的音訊引擎，正在從原始碼建置...",

@@ -1604,7 +1604,7 @@
       "action_details": "Ver detalles"
     },
     "sidebar": {
-      "downloading": "Descargando… {pct}%",
+      "downloading": "Descargando {pct}%",
       "ready": "Reiniciar para actualizar",
       "needs_system": "Requiere tu contraseña",
       "failed": "Error al actualizar"
@@ -1627,7 +1627,9 @@
       "update": "Actualizar",
       "retry": "Reintentar",
       "show_log": "Ver registro",
-      "dismiss": "Descartar"
+      "dismiss": "Descartar",
+      "broken_links": "Algunos comandos de Serpantinum aún apuntan a una versión antigua. Haz clic en Reparar para corregirlo.",
+      "repair": "Reparar"
     },
     "reasons": {
       "system_rev": "Paquetes o configuración del sistema",
@@ -1635,6 +1637,10 @@
       "ski": "Versión más reciente de Ski",
       "migration": "Migración del sistema ({id})",
       "build": "Compilando {name} desde el código fuente"
+    },
+    "terminal": {
+      "close_prompt": "Pulsa Intro para cerrar esta ventana.",
+      "not_found": "No se encontró ninguna aplicación de terminal. Abre una terminal y ejecuta serpantinum update."
     }
   },
   "polkit": {
@@ -2400,7 +2406,10 @@
       "status_target": "Versión objetivo: {version}",
       "status_tier": "Nivel: {tier}",
       "status_error": "Error: {code} ({message})",
-      "status_log": "Registro: {path}"
+      "status_log": "Registro: {path}",
+      "repairing_links": "Reparando los enlaces de comandos de Serpantinum. Puede que se necesite permiso de administrador.",
+      "links_repaired": "Enlaces de comandos reparados.",
+      "repair_failed": "No se pudieron reparar los enlaces de comandos."
     }
   },
   "daemon": {
@@ -2621,7 +2630,8 @@
       "sddm_no_xorg": "No se encontró Xorg, se usa {compositor} para SDDM.",
       "sddm_no_backend": "No se encontró Xorg ni un compositor Wayland compatible para la pantalla de inicio de sesión (kwin_wayland/weston) en /usr/local/bin, /usr/bin o /bin.",
       "sddm_skipped": "Se omite la configuración de SDDM: no se encontró un servidor gráfico ni un compositor de inicio de sesión utilizable. El gestor de pantalla actual no se modifica.",
-      "waiting_lock": "Esperando a que termine una actualización en segundo plano..."
+      "waiting_lock": "Esperando a que termine una actualización en segundo plano...",
+      "links_failed": "No se pudieron crear los enlaces de comandos en {dir}. Ejecuta serpantinum update para repararlos."
     },
     "audio": {
       "building": "No hay un motor de audio precompilado para este sistema, compilándolo desde el código fuente...",

@@ -1603,7 +1603,7 @@
       "action_details": "Mostra dettagli"
     },
     "sidebar": {
-      "downloading": "Download… {pct}%",
+      "downloading": "Download {pct}%",
       "ready": "Riavvia per aggiornare",
       "needs_system": "Richiede la password",
       "failed": "Aggiornamento fallito"
@@ -1626,7 +1626,9 @@
       "update": "Aggiorna",
       "retry": "Riprova",
       "show_log": "Mostra log",
-      "dismiss": "Chiudi"
+      "dismiss": "Chiudi",
+      "broken_links": "Alcuni comandi di Serpantinum puntano ancora a una versione vecchia. Fai clic su Ripara per correggerli.",
+      "repair": "Ripara"
     },
     "reasons": {
       "system_rev": "Pacchetti o configurazione di sistema",
@@ -1634,6 +1636,10 @@
       "ski": "Versione più recente di Ski",
       "migration": "Migrazione di sistema ({id})",
       "build": "Compilazione di {name} da sorgente"
+    },
+    "terminal": {
+      "close_prompt": "Premi Invio per chiudere questa finestra.",
+      "not_found": "Nessuna app terminale trovata. Apri un terminale ed esegui serpantinum update."
     }
   },
   "polkit": {
@@ -2399,7 +2405,10 @@
       "status_target": "Versione di destinazione: {version}",
       "status_tier": "Livello: {tier}",
       "status_error": "Errore: {code} ({message})",
-      "status_log": "Log: {path}"
+      "status_log": "Log: {path}",
+      "repairing_links": "Riparazione dei collegamenti ai comandi di Serpantinum. Potrebbe essere richiesta l'autorizzazione di amministratore.",
+      "links_repaired": "Collegamenti ai comandi riparati.",
+      "repair_failed": "Impossibile riparare i collegamenti ai comandi."
     }
   },
   "daemon": {
@@ -2602,7 +2611,8 @@
       "sddm_no_xorg": "Xorg non trovato, uso di {compositor} per SDDM.",
       "sddm_no_backend": "Né Xorg né un compositor Wayland supportato per la schermata di accesso (kwin_wayland/weston) sono stati trovati in /usr/local/bin, /usr/bin o /bin.",
       "sddm_skipped": "Configurazione di SDDM saltata: nessun server grafico o compositor di accesso utilizzabile trovato. Il display manager attuale resta invariato.",
-      "waiting_lock": "In attesa del completamento di un aggiornamento in background..."
+      "waiting_lock": "In attesa del completamento di un aggiornamento in background...",
+      "links_failed": "Impossibile creare i collegamenti ai comandi in {dir}. Esegui serpantinum update per ripararli."
     },
     "audio": {
       "building": "Nessun motore audio precompilato per questo sistema, compilazione dai sorgenti...",

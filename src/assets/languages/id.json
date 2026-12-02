@@ -1603,7 +1603,7 @@
       "action_details": "Lihat detail"
     },
     "sidebar": {
-      "downloading": "Mengunduh… {pct}%",
+      "downloading": "Mengunduh {pct}%",
       "ready": "Mulai ulang untuk memperbarui",
       "needs_system": "Memerlukan kata sandi",
       "failed": "Pembaruan gagal"
@@ -1626,7 +1626,9 @@
       "update": "Perbarui",
       "retry": "Coba lagi",
       "show_log": "Lihat log",
-      "dismiss": "Tutup"
+      "dismiss": "Tutup",
+      "broken_links": "Beberapa perintah Serpantinum masih mengarah ke versi lama. Klik Perbaiki untuk memperbaikinya.",
+      "repair": "Perbaiki"
     },
     "reasons": {
       "system_rev": "Paket atau konfigurasi sistem",
@@ -1634,6 +1636,10 @@
       "ski": "Versi Ski lebih baru",
       "migration": "Migrasi sistem ({id})",
       "build": "Membangun {name} dari sumber"
+    },
+    "terminal": {
+      "close_prompt": "Tekan Enter untuk menutup jendela ini.",
+      "not_found": "Tidak ada aplikasi terminal yang ditemukan. Buka terminal dan jalankan serpantinum update."
     }
   },
   "polkit": {
@@ -2399,7 +2405,10 @@
       "status_target": "Versi target: {version}",
       "status_tier": "Tingkat: {tier}",
       "status_error": "Kesalahan: {code} ({message})",
-      "status_log": "Log: {path}"
+      "status_log": "Log: {path}",
+      "repairing_links": "Memperbaiki tautan perintah Serpantinum. Izin administrator mungkin diperlukan.",
+      "links_repaired": "Tautan perintah diperbaiki.",
+      "repair_failed": "Tidak dapat memperbaiki tautan perintah."
     }
   },
   "daemon": {
@@ -2602,7 +2611,8 @@
       "sddm_no_xorg": "Xorg tidak ditemukan, SDDM menggunakan {compositor}.",
       "sddm_no_backend": "Xorg maupun compositor Wayland yang didukung untuk layar login (kwin_wayland/weston) tidak ditemukan di /usr/local/bin, /usr/bin atau /bin.",
       "sddm_skipped": "Pengaturan SDDM dilewati: tidak ada server tampilan atau compositor login yang dapat digunakan. Display manager saat ini tidak diubah.",
-      "waiting_lock": "Menunggu pembaruan latar belakang selesai..."
+      "waiting_lock": "Menunggu pembaruan latar belakang selesai...",
+      "links_failed": "Tidak dapat membuat tautan perintah di {dir}. Jalankan serpantinum update untuk memperbaikinya."
     },
     "audio": {
       "building": "Tidak ada mesin audio prakompilasi untuk sistem ini, membangun dari sumber...",

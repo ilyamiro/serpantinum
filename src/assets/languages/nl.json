@@ -1603,7 +1603,7 @@
       "action_details": "Details tonen"
     },
     "sidebar": {
-      "downloading": "Downloaden… {pct}%",
+      "downloading": "Downloaden {pct}%",
       "ready": "Herstart om bij te werken",
       "needs_system": "Wachtwoord vereist",
       "failed": "Update mislukt"
@@ -1626,7 +1626,9 @@
       "update": "Bijwerken",
       "retry": "Opnieuw proberen",
       "show_log": "Logboek tonen",
-      "dismiss": "Sluiten"
+      "dismiss": "Sluiten",
+      "broken_links": "Sommige Serpantinum-opdrachten verwijzen nog naar een oude versie. Klik op Herstellen om dit op te lossen.",
+      "repair": "Herstellen"
     },
     "reasons": {
       "system_rev": "Systeempakketten of configuratie",
@@ -1634,6 +1636,10 @@
       "ski": "Nieuwere Ski-versie",
       "migration": "Systeemmigratie ({id})",
       "build": "{name} bouwen vanaf broncode"
+    },
+    "terminal": {
+      "close_prompt": "Druk op Enter om dit venster te sluiten.",
+      "not_found": "Er is geen terminal-app gevonden. Open een terminal en voer serpantinum update uit."
     }
   },
   "polkit": {
@@ -2399,7 +2405,10 @@
       "status_target": "Doelversie: {version}",
       "status_tier": "Niveau: {tier}",
       "status_error": "Fout: {code} ({message})",
-      "status_log": "Logboek: {path}"
+      "status_log": "Logboek: {path}",
+      "repairing_links": "Opdrachtkoppelingen van Serpantinum worden hersteld. Mogelijk zijn beheerdersrechten nodig.",
+      "links_repaired": "Opdrachtkoppelingen hersteld.",
+      "repair_failed": "Kan de opdrachtkoppelingen niet herstellen."
     }
   },
   "daemon": {
@@ -2620,7 +2629,8 @@
       "sddm_no_xorg": "Xorg niet gevonden, {compositor} wordt gebruikt voor SDDM.",
       "sddm_no_backend": "Noch Xorg noch een ondersteunde Wayland-compositor voor het inlogscherm (kwin_wayland/weston) is gevonden in /usr/local/bin, /usr/bin of /bin.",
       "sddm_skipped": "SDDM-configuratie overgeslagen: geen bruikbare displayserver of inlogcompositor gevonden. De huidige displaymanager blijft ongewijzigd.",
-      "waiting_lock": "Wachten tot een achtergrond-update is voltooid..."
+      "waiting_lock": "Wachten tot een achtergrond-update is voltooid...",
+      "links_failed": "Kan de opdrachtkoppelingen in {dir} niet aanmaken. Voer serpantinum update uit om ze te herstellen."
     },
     "audio": {
       "building": "Geen vooraf gebouwde audio-engine voor dit systeem, wordt gebouwd vanuit de broncode...",

@@ -1603,7 +1603,7 @@
       "action_details": "نمایش جزئیات"
     },
     "sidebar": {
-      "downloading": "در حال بارگیری… {pct}%",
+      "downloading": "بارگیری {pct}%",
       "ready": "برای به‌روزرسانی راه‌اندازی مجدد کنید",
       "needs_system": "نیاز به رمز عبور",
       "failed": "به‌روزرسانی ناموفق بود"
@@ -1626,7 +1626,9 @@
       "update": "به‌روزرسانی",
       "retry": "تلاش مجدد",
       "show_log": "نمایش گزارش",
-      "dismiss": "بستن"
+      "dismiss": "بستن",
+      "broken_links": "برخی فرمان‌های Serpantinum هنوز به نسخهٔ قدیمی اشاره می‌کنند. برای رفع آن روی ترمیم کلیک کنید.",
+      "repair": "ترمیم"
     },
     "reasons": {
       "system_rev": "بسته‌ها یا پیکربندی سیستم",
@@ -1634,6 +1636,10 @@
       "ski": "نسخه جدیدتر Ski",
       "migration": "مهاجرت سیستمی ({id})",
       "build": "ساخت {name} از کد منبع"
+    },
+    "terminal": {
+      "close_prompt": "برای بستن این پنجره Enter را فشار دهید.",
+      "not_found": "هیچ برنامهٔ ترمینالی پیدا نشد. یک ترمینال باز کنید و serpantinum update را اجرا کنید."
     }
   },
   "polkit": {
@@ -2399,7 +2405,10 @@
       "status_target": "نسخه هدف: {version}",
       "status_tier": "سطح: {tier}",
       "status_error": "خطا: {code} ({message})",
-      "status_log": "گزارش: {path}"
+      "status_log": "گزارش: {path}",
+      "repairing_links": "در حال ترمیم پیوندهای فرمان Serpantinum. ممکن است مجوز مدیر لازم باشد.",
+      "links_repaired": "پیوندهای فرمان ترمیم شدند.",
+      "repair_failed": "ترمیم پیوندهای فرمان ممکن نشد."
     }
   },
   "daemon": {
@@ -2620,7 +2629,8 @@
       "sddm_no_xorg": "Xorg پیدا نشد، برای SDDM از {compositor} استفاده می‌شود.",
       "sddm_no_backend": "نه Xorg و نه کامپوزیتور Wayland پشتیبانی‌شده برای صفحه ورود (kwin_wayland/weston) در /usr/local/bin، /usr/bin یا /bin پیدا شد.",
       "sddm_skipped": "راه‌اندازی SDDM رد شد: هیچ سرور نمایش یا کامپوزیتور ورود قابل استفاده‌ای پیدا نشد. مدیر نمایش فعلی بدون تغییر باقی می‌ماند.",
-      "waiting_lock": "در انتظار پایان به‌روزرسانی پس‌زمینه..."
+      "waiting_lock": "در انتظار پایان به‌روزرسانی پس‌زمینه...",
+      "links_failed": "ایجاد پیوندهای فرمان در {dir} ممکن نشد. برای ترمیم آن‌ها serpantinum update را اجرا کنید."
     },
     "audio": {
       "building": "موتور صوتی از پیش ساخته‌شده‌ای برای این سیستم وجود ندارد، در حال ساخت از سورس...",

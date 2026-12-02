@@ -40,6 +40,13 @@ class TestUpdateCli(unittest.TestCase):
         env["SERPANTINUM_UPDATE_RETRY_DELAY"] = "0.01"
         env["LANG"] = lang
         env["LC_ALL"] = lang
+        guard_bin = root / "guard_bin"
+        guard_bin.mkdir(exist_ok=True)
+        guard_sudo = guard_bin / "sudo"
+        if not guard_sudo.exists():
+            guard_sudo.write_text("#!/usr/bin/env bash\nexit 1\n", encoding="utf-8")
+            guard_sudo.chmod(0o755)
+        env["PATH"] = f"{guard_bin}:{env.get('PATH', '')}"
         if update_url:
             env["SERPANTINUM_UPDATE_URL"] = update_url
         return env
@@ -162,7 +169,13 @@ class TestUpdateCli(unittest.TestCase):
             self.assertIn("Nix", p_nix.stdout)
 
             (upaths.system_bin_dir / "serpantinum-core").unlink()
-            p_broken = subprocess.run([str(cli_bin), "update"], env=env_en, capture_output=True, text=True)
+            no_sudo_bin = root / "no_sudo_bin"
+            no_sudo_bin.mkdir()
+            (no_sudo_bin / "sudo").write_text("#!/usr/bin/env bash\nexit 1\n", encoding="utf-8")
+            (no_sudo_bin / "sudo").chmod(0o755)
+            env_broken = dict(env_en)
+            env_broken["PATH"] = f"{no_sudo_bin}:{env_en.get('PATH', '')}"
+            p_broken = subprocess.run([str(cli_bin), "update"], env=env_broken, capture_output=True, text=True)
             self.assertEqual(p_broken.returncode, 3)
             self.assertIn("curl -fsSL", p_broken.stdout)
 
@@ -183,6 +196,71 @@ class TestUpdateCli(unittest.TestCase):
             self.assertEqual(p_pkg_cli.returncode, 2)
             self.assertIn("package manager", p_pkg_cli.stdout.lower())
 
+
+    def test_update_repairs_broken_command_links(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            os_rel = root / "os-release"
+            os_rel.write_text("ID=cachyos\n", encoding="utf-8")
+            repo = self._make_full_repo(root, version="2.7.0")
+            upaths, _ = tsb.install_initial_tree(root, repo, version="2.7.0", system_rev=1)
+            cli_bin = upaths.user_bin_dir / "serpantinum"
+
+            sys_bin = upaths.system_bin_dir
+            (sys_bin / "serpantinum-core").unlink()
+            (sys_bin / "serpantinum-core").write_text("old binary\n", encoding="utf-8")
+            (sys_bin / "serpantinumd").unlink()
+
+            stub_bin = root / "stub_bin"
+            stub_bin.mkdir()
+            sudo_log = root / "sudo.log"
+            sudo = stub_bin / "sudo"
+            sudo.write_text(f'#!/usr/bin/env bash\necho "$*" >> "{sudo_log}"\nexec "$@"\n', encoding="utf-8")
+            sudo.chmod(0o755)
+
+            serve = root / "serve"
+            with tsb.CountingServer(serve) as srv:
+                fixture.build_fixture_release(repo, "HEAD", "2.7.0", serve, srv.base_url)
+                env = self._cli_env(root, upaths, os_rel, update_url=f"{srv.base_url}/latest/manifest.json")
+                env["PATH"] = f"{stub_bin}:{env.get('PATH', '')}"
+
+                chk = subprocess.run([str(cli_bin), "update", "check", "--json"], env=env, capture_output=True, text=True)
+                self.assertEqual(chk.returncode, 3, chk.stderr)
+                self.assertEqual(json.loads(chk.stdout)["reasons"], ["broken_links"])
+
+                (upaths.status_file).parent.mkdir(parents=True, exist_ok=True)
+                upaths.status_file.write_text(json.dumps({"state": "needs_installer", "reasons": ["broken_links"]}), encoding="utf-8")
+                proc = subprocess.run([str(cli_bin), "update", "--yes"], env=env, capture_output=True, text=True)
+                self.assertEqual(proc.returncode, 0, proc.stderr + proc.stdout)
+                self.assertIn("Command links repaired.", proc.stdout)
+                self.assertIn("already up to date", proc.stdout)
+
+            self.assertTrue((sys_bin / "serpantinum-core").is_symlink())
+            self.assertTrue((sys_bin / "serpantinumd").is_symlink())
+            self.assertIn("ln -sfn", sudo_log.read_text(encoding="utf-8"))
+            self.assertEqual(json.loads(upaths.status_file.read_text(encoding="utf-8"))["state"], "idle")
+
+    def test_update_reports_failed_link_repair(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            os_rel = root / "os-release"
+            os_rel.write_text("ID=cachyos\n", encoding="utf-8")
+            repo = self._make_full_repo(root, version="2.7.0")
+            upaths, _ = tsb.install_initial_tree(root, repo, version="2.7.0", system_rev=1)
+            cli_bin = upaths.user_bin_dir / "serpantinum"
+            (upaths.system_bin_dir / "serpantinumd").unlink()
+
+            stub_bin = root / "stub_bin"
+            stub_bin.mkdir()
+            sudo = stub_bin / "sudo"
+            sudo.write_text("#!/usr/bin/env bash\nexit 1\n", encoding="utf-8")
+            sudo.chmod(0o755)
+            env = self._cli_env(root, upaths, os_rel, update_url="http://127.0.0.1:1/latest/manifest.json")
+            env["PATH"] = f"{stub_bin}:{env.get('PATH', '')}"
+            proc = subprocess.run([str(cli_bin), "update", "--yes"], env=env, capture_output=True, text=True)
+            self.assertEqual(proc.returncode, 3, proc.stderr + proc.stdout)
+            self.assertIn("Could not repair the command links.", proc.stderr)
+            self.assertFalse((upaths.system_bin_dir / "serpantinumd").exists())
 
 if __name__ == "__main__":
     unittest.main()

@@ -1603,7 +1603,7 @@
       "action_details": "Prikaži detalje"
     },
     "sidebar": {
-      "downloading": "Preuzimanje… {pct}%",
+      "downloading": "Preuzimanje {pct}%",
       "ready": "Ponovno pokreni za ažuriranje",
       "needs_system": "Potrebna je lozinka",
       "failed": "Ažuriranje nije uspjelo"
@@ -1626,7 +1626,9 @@
       "update": "Ažuriraj",
       "retry": "Pokušaj ponovno",
       "show_log": "Prikaži zapisnik",
-      "dismiss": "Odbaci"
+      "dismiss": "Odbaci",
+      "broken_links": "Neke naredbe Serpantinuma i dalje upućuju na staru verziju. Kliknite Popravi da biste to ispravili.",
+      "repair": "Popravi"
     },
     "reasons": {
       "system_rev": "Sistemski paketi ili postavke",
@@ -1634,6 +1636,10 @@
       "ski": "Novija verzija Skija",
       "migration": "Sistemska migracija ({id})",
       "build": "Izgradnja {name} iz izvornog koda"
+    },
+    "terminal": {
+      "close_prompt": "Pritisnite Enter da biste zatvorili ovaj prozor.",
+      "not_found": "Nije pronađena aplikacija terminala. Otvorite terminal i pokrenite serpantinum update."
     }
   },
   "polkit": {
@@ -2399,7 +2405,10 @@
       "status_target": "Ciljna verzija: {version}",
       "status_tier": "Razina: {tier}",
       "status_error": "Greška: {code} ({message})",
-      "status_log": "Zapisnik: {path}"
+      "status_log": "Zapisnik: {path}",
+      "repairing_links": "Popravljanje poveznica naredbi Serpantinuma. Možda će biti potrebna administratorska dozvola.",
+      "links_repaired": "Poveznice naredbi su popravljene.",
+      "repair_failed": "Nije moguće popraviti poveznice naredbi."
     }
   },
   "daemon": {
@@ -2620,7 +2629,8 @@
       "sddm_no_xorg": "Xorg nije pronađen; za SDDM se koristi {compositor}.",
       "sddm_no_backend": "Ni Xorg ni podržani Waylandov kompozitor za zaslon dobrodošlice (kwin_wayland/weston) nisu pronađeni u direktorijima /usr/local/bin, /usr/bin ili /bin.",
       "sddm_skipped": "Preskače se postavljanje SDDM-a: nije pronađen upotrebljiv poslužitelj zaslona ni kompozitor za zaslon dobrodošlice. Trenutačni upravitelj zaslona ostaje nepromijenjen.",
-      "waiting_lock": "Čekanje završetka pozadinskog ažuriranja..."
+      "waiting_lock": "Čekanje završetka pozadinskog ažuriranja...",
+      "links_failed": "Nije moguće stvoriti poveznice naredbi u {dir}. Pokrenite serpantinum update da biste ih popravili."
     },
     "gamma": {
       "installing": "Instaliranje filtra plavog svjetla Serpantinum...",

@@ -30,6 +30,7 @@ Singleton {
     property string rolledBackTo: ""
     property string rollbackReason: ""
     property bool rollbackDismissed: false
+    property bool terminalMissing: false
 
     property bool _started: false
     property string _lastNotifiedKey: ""
@@ -37,6 +38,12 @@ Singleton {
     readonly property string engineScript: (typeof Caching !== "undefined" && Caching.serpantinumDir)
         ? (Caching.serpantinumDir + "/scripts/update/engine.py")
         : ""
+    readonly property string terminalScript: (typeof Caching !== "undefined" && Caching.serpantinumDir)
+        ? (Caching.serpantinumDir + "/scripts/update/open_terminal.sh")
+        : ""
+    readonly property string cliPath: (typeof Caching !== "undefined" && Caching.serpantinumDir)
+        ? (Caching.serpantinumDir + "/../bin/serpantinum")
+        : "serpantinum"
     readonly property string updateStateDir: (typeof Caching !== "undefined")
         ? (Caching.stateDir + "/update")
         : ""
@@ -239,8 +246,14 @@ Singleton {
             nextState = "error";
         } else if (engState === "needs_installer") {
             nextState = "error";
-            if (!root.errorCode) root.errorCode = "needs_installer";
-            if (!root.errorMessage) root.errorMessage = I18n.t("updater.about.needs_installer") || "Re-run the installer once to enable self-updates.";
+            let reasonList = Array.isArray(data.reasons) ? data.reasons : [];
+            if (reasonList.indexOf("broken_links") >= 0 || (data.links_ok === false && root.kind === "script")) {
+                root.errorCode = "broken_links";
+                root.errorMessage = I18n.t("updater.about.broken_links") || "Some Serpantinum commands still point to an old version. Click Repair to fix them.";
+            } else {
+                if (!root.errorCode) root.errorCode = "needs_installer";
+                if (!root.errorMessage) root.errorMessage = I18n.t("updater.about.needs_installer") || "Re-run the installer once to enable self-updates.";
+            }
         } else if (engState === "rolled_back") {
             nextState = root.rollbackDismissed ? "idle" : "rolled_back";
         } else {
@@ -280,9 +293,26 @@ Singleton {
         Quickshell.execDetached(["python3", "-I", root.engineScript, "apply"]);
     }
 
+    function launcherTerminalCommand() {
+        let launcher = (typeof Config !== "undefined" && Config.rawSettings) ? Config.rawSettings.launcher : null;
+        if (launcher && launcher.terminalCommand !== undefined && launcher.terminalCommand !== null) {
+            return String(launcher.terminalCommand);
+        }
+        return "kitty -e";
+    }
+
     function openTerminalUpdate() {
-        let cmd = "if command -v kitty >/dev/null 2>&1; then kitty --hold serpantinum update; else ${TERM:-xterm} -hold -e serpantinum update; fi";
-        AppMatcher.execDetached(["bash", "-c", cmd]);
+        if (!root.terminalScript || terminalProc.running) return;
+        root.terminalMissing = false;
+        terminalProc.command = [
+            "bash",
+            root.terminalScript,
+            root.launcherTerminalCommand(),
+            I18n.t("updater.terminal.close_prompt") || "Press Enter to close this window.",
+            root.cliPath,
+            "update"
+        ];
+        terminalProc.running = true;
     }
 
     function retry() {
@@ -469,6 +499,22 @@ Singleton {
         onExited: function(code, status) {
             root.isChecking = false;
             statusFileView.reload();
+        }
+    }
+
+    Process {
+        id: terminalProc
+        running: false
+        environment: AppMatcher.launchEnvironment
+        onExited: function(code, status) {
+            if (code === 0) return;
+            root.terminalMissing = true;
+            SysNotif.send({
+                app: I18n.t("updater.notification.app_name") || "Update",
+                title: I18n.t("updater.notification.failed_title") || "Update failed",
+                body: I18n.t("updater.terminal.not_found") || "No terminal app was found. Open a terminal and run serpantinum update.",
+                icon: "dialog-error"
+            });
         }
     }
 

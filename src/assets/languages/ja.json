@@ -24,7 +24,7 @@
       "action_details": "詳細を表示"
     },
     "sidebar": {
-      "downloading": "ダウンロード中… {pct}%",
+      "downloading": "ダウンロード中 {pct}%",
       "ready": "再起動して更新",
       "needs_system": "パスワードが必要です",
       "failed": "更新に失敗しました"
@@ -47,7 +47,9 @@
       "update": "更新",
       "retry": "再試行",
       "show_log": "ログを表示",
-      "dismiss": "閉じる"
+      "dismiss": "閉じる",
+      "broken_links": "一部の Serpantinum コマンドがまだ古いバージョンを指しています。「修復」をクリックして直してください。",
+      "repair": "修復"
     },
     "reasons": {
       "system_rev": "システムパッケージまたは設定",
@@ -55,6 +57,10 @@
       "ski": "新しい Ski バージョン",
       "migration": "システム移行 ({id})",
       "build": "{name} のソースビルド"
+    },
+    "terminal": {
+      "close_prompt": "Enter キーを押してこのウィンドウを閉じます。",
+      "not_found": "ターミナルアプリが見つかりません。ターミナルを開いて serpantinum update を実行してください。"
     }
   },
   "polkit": {
@@ -820,7 +826,10 @@
       "status_target": "対象バージョン: {version}",
       "status_tier": "ティア: {tier}",
       "status_error": "エラー: {code} ({message})",
-      "status_log": "ログ: {path}"
+      "status_log": "ログ: {path}",
+      "repairing_links": "Serpantinum のコマンドリンクを修復しています。管理者権限が必要な場合があります。",
+      "links_repaired": "コマンドリンクを修復しました。",
+      "repair_failed": "コマンドリンクを修復できませんでした。"
     }
   },
   "daemon": {
@@ -1041,7 +1050,8 @@
       "sddm_no_xorg": "Xorg が見つからないため、SDDM には {compositor} を使用します。",
       "sddm_no_backend": "/usr/local/bin、/usr/bin、/bin のいずれにも Xorg と、ログイン画面用に対応する Wayland コンポジター（kwin_wayland/weston）が見つかりませんでした。",
       "sddm_skipped": "SDDM のセットアップをスキップしました。使用可能なディスプレイサーバーまたはログイン用コンポジターが見つかりません。現在のディスプレイマネージャーは変更されません。",
-      "waiting_lock": "バックグラウンド更新の完了を待っています..."
+      "waiting_lock": "バックグラウンド更新の完了を待っています...",
+      "links_failed": "{dir} にコマンドリンクを作成できませんでした。serpantinum update を実行して修復してください。"
     },
     "audio": {
       "building": "このシステム用のビルド済みオーディオエンジンがないため、ソースからビルドしています...",

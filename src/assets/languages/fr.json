@@ -1603,7 +1603,7 @@
       "action_details": "Voir les détails"
     },
     "sidebar": {
-      "downloading": "Téléchargement… {pct}%",
+      "downloading": "Téléchargement {pct}%",
       "ready": "Redémarrer pour mettre à jour",
       "needs_system": "Mot de passe requis",
       "failed": "Échec de la mise à jour"
@@ -1626,7 +1626,9 @@
       "update": "Mettre à jour",
       "retry": "Réessayer",
       "show_log": "Afficher le journal",
-      "dismiss": "Ignorer"
+      "dismiss": "Ignorer",
+      "broken_links": "Certaines commandes de Serpantinum pointent encore vers une ancienne version. Cliquez sur Réparer pour corriger cela.",
+      "repair": "Réparer"
     },
     "reasons": {
       "system_rev": "Paquets système ou configuration",
@@ -1634,6 +1636,10 @@
       "ski": "Version plus récente de Ski",
       "migration": "Migration système ({id})",
       "build": "Compilation de {name} depuis les sources"
+    },
+    "terminal": {
+      "close_prompt": "Appuyez sur Entrée pour fermer cette fenêtre.",
+      "not_found": "Aucune application de terminal n'a été trouvée. Ouvrez un terminal et exécutez serpantinum update."
     }
   },
   "polkit": {
@@ -2399,7 +2405,10 @@
       "status_target": "Version cible : {version}",
       "status_tier": "Niveau : {tier}",
       "status_error": "Erreur : {code} ({message})",
-      "status_log": "Journal : {path}"
+      "status_log": "Journal : {path}",
+      "repairing_links": "Réparation des liens de commandes de Serpantinum. Une autorisation administrateur peut être nécessaire.",
+      "links_repaired": "Liens de commandes réparés.",
+      "repair_failed": "Impossible de réparer les liens de commandes."
     }
   },
   "daemon": {
@@ -2602,7 +2611,8 @@
       "sddm_no_xorg": "Xorg introuvable, utilisation de {compositor} pour SDDM.",
       "sddm_no_backend": "Ni Xorg ni un compositeur Wayland compatible pour l'écran de connexion (kwin_wayland/weston) n'ont été trouvés dans /usr/local/bin, /usr/bin ou /bin.",
       "sddm_skipped": "Configuration de SDDM ignorée : aucun serveur d'affichage ni compositeur d'écran de connexion utilisable trouvé. Le gestionnaire de connexion actuel reste inchangé.",
-      "waiting_lock": "En attente de la fin d'une mise à jour en arrière-plan..."
+      "waiting_lock": "En attente de la fin d'une mise à jour en arrière-plan...",
+      "links_failed": "Impossible de créer les liens de commandes dans {dir}. Exécutez serpantinum update pour les réparer."
     },
     "audio": {
       "building": "Aucun moteur audio précompilé pour ce système, compilation depuis les sources...",

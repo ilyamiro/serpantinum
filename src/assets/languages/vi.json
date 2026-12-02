@@ -1603,7 +1603,7 @@
       "action_details": "Xem chi tiết"
     },
     "sidebar": {
-      "downloading": "Đang tải… {pct}%",
+      "downloading": "Đang tải {pct}%",
       "ready": "Khởi động lại để cập nhật",
       "needs_system": "Cần mật khẩu",
       "failed": "Cập nhật thất bại"
@@ -1626,7 +1626,9 @@
       "update": "Cập nhật",
       "retry": "Thử lại",
       "show_log": "Xem nhật ký",
-      "dismiss": "Đóng"
+      "dismiss": "Đóng",
+      "broken_links": "Một số lệnh Serpantinum vẫn trỏ đến phiên bản cũ. Nhấn Sửa để khắc phục.",
+      "repair": "Sửa"
     },
     "reasons": {
       "system_rev": "Gói hoặc cấu hình hệ thống",
@@ -1634,6 +1636,10 @@
       "ski": "Phiên bản Ski mới hơn",
       "migration": "Di chuyển hệ thống ({id})",
       "build": "Biên dịch {name} từ mã nguồn"
+    },
+    "terminal": {
+      "close_prompt": "Nhấn Enter để đóng cửa sổ này.",
+      "not_found": "Không tìm thấy ứng dụng terminal. Hãy mở terminal và chạy serpantinum update."
     }
   },
   "polkit": {
@@ -2399,7 +2405,10 @@
       "status_target": "Phiên bản đích: {version}",
       "status_tier": "Mức độ: {tier}",
       "status_error": "Lỗi: {code} ({message})",
-      "status_log": "Nhật ký: {path}"
+      "status_log": "Nhật ký: {path}",
+      "repairing_links": "Đang sửa liên kết lệnh của Serpantinum. Có thể cần quyền quản trị viên.",
+      "links_repaired": "Đã sửa liên kết lệnh.",
+      "repair_failed": "Không thể sửa liên kết lệnh."
     }
   },
   "daemon": {
@@ -2602,7 +2611,8 @@
       "sddm_no_xorg": "Không tìm thấy Xorg, SDDM dùng {compositor}.",
       "sddm_no_backend": "Không tìm thấy Xorg hay compositor Wayland được hỗ trợ cho màn hình đăng nhập (kwin_wayland/weston) trong /usr/local/bin, /usr/bin hoặc /bin.",
       "sddm_skipped": "Bỏ qua thiết lập SDDM: không tìm thấy máy chủ hiển thị hoặc compositor đăng nhập khả dụng. Trình quản lý đăng nhập hiện tại được giữ nguyên.",
-      "waiting_lock": "Đang chờ bản cập nhật nền hoàn tất..."
+      "waiting_lock": "Đang chờ bản cập nhật nền hoàn tất...",
+      "links_failed": "Không thể tạo liên kết lệnh trong {dir}. Hãy chạy serpantinum update để sửa chúng."
     },
     "audio": {
       "building": "Không có công cụ âm thanh dựng sẵn cho hệ thống này, đang biên dịch từ mã nguồn...",

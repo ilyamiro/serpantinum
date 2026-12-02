@@ -144,7 +144,10 @@
       "status_target": "الإصدار المستهدف: {version}",
       "status_tier": "المستوى: {tier}",
       "status_error": "خطأ: {code} ({message})",
-      "status_log": "السجل: {path}"
+      "status_log": "السجل: {path}",
+      "repairing_links": "جارٍ إصلاح روابط أوامر Serpantinum. قد تكون صلاحية المسؤول مطلوبة.",
+      "links_repaired": "تم إصلاح روابط الأوامر.",
+      "repair_failed": "تعذّر إصلاح روابط الأوامر."
     }
   },
   "clipboard": {
@@ -1784,7 +1787,8 @@
       "sddm_no_xorg": "لم يتم العثور على Xorg، سيتم استخدام {compositor} لـ SDDM.",
       "sddm_no_backend": "لم يتم العثور على Xorg ولا على مركّب Wayland مدعوم لشاشة تسجيل الدخول (kwin_wayland/weston) في /usr/local/bin أو /usr/bin أو /bin.",
       "sddm_skipped": "تم تخطي إعداد SDDM: لم يتم العثور على خادم عرض أو مركّب لشاشة تسجيل الدخول صالح للاستخدام. لم يتم تغيير مدير العرض الحالي.",
-      "waiting_lock": "بانتظار انتهاء التحديث في الخلفية..."
+      "waiting_lock": "بانتظار انتهاء التحديث في الخلفية...",
+      "links_failed": "تعذّر إنشاء روابط الأوامر في {dir}. شغّل serpantinum update لإصلاحها."
     },
     "deps": {
       "all_installed": "-> جميع الحزم مثبتة بالفعل! تخطي مرحلة تنزيل الحزم.",
@@ -2409,7 +2413,7 @@
       "action_details": "عرض التفاصيل"
     },
     "sidebar": {
-      "downloading": "جارٍ التنزيل… {pct}%",
+      "downloading": "التنزيل {pct}%",
       "ready": "أعد التشغيل للتحديث",
       "needs_system": "التحديث يحتاج كلمة المرور",
       "failed": "فشل التحديث"
@@ -2432,7 +2436,9 @@
       "update": "تحديث",
       "retry": "إعادة المحاولة",
       "show_log": "عرض السجل",
-      "dismiss": "إغلاق"
+      "dismiss": "إغلاق",
+      "broken_links": "لا تزال بعض أوامر Serpantinum تشير إلى إصدار قديم. انقر على إصلاح لإصلاحها.",
+      "repair": "إصلاح"
     },
     "reasons": {
       "system_rev": "حزم أو إعدادات النظام",
@@ -2440,6 +2446,10 @@
       "ski": "إصدار أحدث من Ski",
       "migration": "ترحيل النظام ({id})",
       "build": "بناء {name} من المصدر"
+    },
+    "terminal": {
+      "close_prompt": "اضغط Enter لإغلاق هذه النافذة.",
+      "not_found": "لم يُعثر على تطبيق طرفية. افتح طرفية وشغّل serpantinum update."
     }
   },
   "volumepopup": {

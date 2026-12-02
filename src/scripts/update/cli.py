@@ -8,7 +8,7 @@ import time
 from pathlib import Path
 
 from activation import apply_update, is_pending_activatable, rollback
-from kind import check_layout_links, detect_kind, resolve_running_tree
+from kind import REQUIRED_SYSTEM_LINKS, REQUIRED_USER_LINKS, check_layout_links, detect_kind, resolve_running_tree
 from lock import EXIT_LOCK_BUSY
 from manifest import ManifestError, SUPPORTED_FORMAT, parse_manifest_json, validate_bootstrap_manifest, validate_manifest
 from net import NetworkError, fetch_bytes, manifest_url
@@ -18,7 +18,7 @@ from stage import (
     classify_manifest,
     read_current_version_and_manifest,
 )
-from status import UpdateLogger, read_status
+from status import UpdateLogger, read_status, write_status
 from store import ObjectStore
 from tree import read_link_target, read_tree_manifest, verify_tree
 from versions import is_newer, is_valid_version
@@ -185,7 +185,67 @@ def _print_help(tr: Translator) -> None:
     print(f"  serpantinum update rollback [--yes]          {tr.t('cli.update.help_cmd_rollback')}")
 
 
-def _check_kind_gate(paths: UpdatePaths, tr: Translator, kind_name: str, emit_text: bool = True) -> int | None:
+def _current_tree_valid(paths: UpdatePaths) -> bool:
+    if not paths.current_link.is_symlink():
+        return False
+    try:
+        if not os.readlink(paths.current_link).startswith("versions/"):
+            return False
+        resolved = paths.current_link.resolve()
+    except OSError:
+        return False
+    return resolved.is_dir() and resolved.parent == paths.versions_dir.resolve()
+
+
+def _repair_links(paths: UpdatePaths, tr: Translator) -> bool:
+    if not _current_tree_valid(paths):
+        return False
+    print(tr.t("cli.update.repairing_links"))
+    current_norm = os.path.normpath(str(paths.current_link))
+    for link_dir, entries, use_sudo in (
+        (paths.user_bin_dir, REQUIRED_USER_LINKS, False),
+        (paths.system_bin_dir, REQUIRED_SYSTEM_LINKS, True),
+    ):
+        for name, rel_target in entries:
+            link = link_dir / name
+            target = os.path.normpath(os.path.join(current_norm, rel_target))
+            try:
+                if link.is_symlink() and os.path.normpath(os.path.join(str(link_dir), os.readlink(link))) == target:
+                    continue
+            except OSError:
+                pass
+            if use_sudo:
+                proc = subprocess.run(["sudo", "mkdir", "-p", str(link_dir)])
+                if proc.returncode == 0:
+                    proc = subprocess.run(["sudo", "ln", "-sfn", target, str(link)])
+                if proc.returncode != 0:
+                    return False
+            else:
+                try:
+                    link_dir.mkdir(parents=True, exist_ok=True)
+                    tmp = link_dir / f".{name}.serpantinum-tmp"
+                    if tmp.is_symlink() or tmp.exists():
+                        tmp.unlink()
+                    os.symlink(target, tmp)
+                    os.replace(tmp, link)
+                except OSError:
+                    return False
+    if not check_layout_links(paths)[0]:
+        return False
+    if read_status(paths.status_file).get("state") == "needs_installer":
+        current_ver, _ = read_current_version_and_manifest(paths)
+        write_status(paths.status_file, {"state": "idle", "kind": "script", "current": current_ver})
+    print(tr.t("cli.update.links_repaired"))
+    return True
+
+
+def _check_kind_gate(
+    paths: UpdatePaths,
+    tr: Translator,
+    kind_name: str,
+    emit_text: bool = True,
+    repair: bool = False,
+) -> int | None:
     if kind_name == "nix":
         if emit_text:
             print(tr.t("cli.update.external_nix"))
@@ -204,7 +264,11 @@ def _check_kind_gate(paths: UpdatePaths, tr: Translator, kind_name: str, emit_te
         return 3
     links_ok, _ = check_layout_links(paths)
     if not links_ok:
+        if repair and _repair_links(paths, tr):
+            return None
         if emit_text:
+            if repair and _current_tree_valid(paths):
+                print(tr.t("cli.update.repair_failed"), file=sys.stderr)
             print(tr.t("cli.update.needs_installer", cmd=CURL_INSTALL_CMD))
         return 3
     return None
@@ -233,12 +297,13 @@ def _cmd_check(paths: UpdatePaths, tr: Translator, as_json: bool) -> int:
         return 2
 
     if kind_name == "legacy" or not check_layout_links(paths)[0]:
+        links_only = kind_name != "legacy" and _current_tree_valid(paths)
         payload = {
             "kind": kind_name,
             "current": current_ver,
             "available": None,
             "tier": None,
-            "reasons": ["needs_installer"],
+            "reasons": ["broken_links"] if links_only else ["needs_installer"],
             "state": "needs_installer",
             "auto": auto_update,
         }
@@ -412,7 +477,7 @@ def _cmd_update(paths: UpdatePaths, tr: Translator, yes: bool, no_restart: bool)
     running_tree = resolve_running_tree(paths)
     kind_name = detect_kind(running_tree, base=paths.base)
 
-    gate = _check_kind_gate(paths, tr, kind_name, emit_text=True)
+    gate = _check_kind_gate(paths, tr, kind_name, emit_text=True, repair=True)
     if gate is not None:
         return gate
 

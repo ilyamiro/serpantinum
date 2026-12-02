@@ -1603,7 +1603,7 @@
       "action_details": "Ayrıntıları göster"
     },
     "sidebar": {
-      "downloading": "İndiriliyor… %{pct}",
+      "downloading": "İndiriliyor %{pct}",
       "ready": "Güncellemek için yeniden başlat",
       "needs_system": "Güncelleme parola gerektiriyor",
       "failed": "Güncelleme başarısız"
@@ -1626,7 +1626,9 @@
       "update": "Güncelle",
       "retry": "Yeniden dene",
       "show_log": "Günlüğü göster",
-      "dismiss": "Kapat"
+      "dismiss": "Kapat",
+      "broken_links": "Bazı Serpantinum komutları hâlâ eski bir sürümü gösteriyor. Düzeltmek için Onar'a tıklayın.",
+      "repair": "Onar"
     },
     "reasons": {
       "system_rev": "Sistem paketleri veya yapılandırma",
@@ -1634,6 +1636,10 @@
       "ski": "Daha yeni Ski sürümü",
       "migration": "Sistem geçişi ({id})",
       "build": "{name} kaynaktan derleniyor"
+    },
+    "terminal": {
+      "close_prompt": "Bu pencereyi kapatmak için Enter'a basın.",
+      "not_found": "Terminal uygulaması bulunamadı. Bir terminal açın ve serpantinum update komutunu çalıştırın."
     }
   },
   "polkit": {
@@ -2399,7 +2405,10 @@
       "status_target": "Hedef sürüm: {version}",
       "status_tier": "Seviye: {tier}",
       "status_error": "Hata: {code} ({message})",
-      "status_log": "Günlük: {path}"
+      "status_log": "Günlük: {path}",
+      "repairing_links": "Serpantinum komut bağlantıları onarılıyor. Yönetici izni gerekebilir.",
+      "links_repaired": "Komut bağlantıları onarıldı.",
+      "repair_failed": "Komut bağlantıları onarılamadı."
     }
   },
   "daemon": {
@@ -2602,7 +2611,8 @@
       "sddm_no_xorg": "Xorg bulunamadı, SDDM için {compositor} kullanılıyor.",
       "sddm_no_backend": "/usr/local/bin, /usr/bin veya /bin içinde ne Xorg ne de giriş ekranı için desteklenen bir Wayland kompozitörü (kwin_wayland/weston) bulundu.",
       "sddm_skipped": "SDDM kurulumu atlandı: kullanılabilir bir ekran sunucusu veya giriş kompozitörü bulunamadı. Mevcut ekran yöneticisi değiştirilmedi.",
-      "waiting_lock": "Arka plandaki güncellemenin bitmesi bekleniyor..."
+      "waiting_lock": "Arka plandaki güncellemenin bitmesi bekleniyor...",
+      "links_failed": "{dir} içinde komut bağlantıları oluşturulamadı. Onarmak için serpantinum update komutunu çalıştırın."
     },
     "audio": {
       "building": "Bu sistem için hazır ses motoru yok, kaynaktan derleniyor...",

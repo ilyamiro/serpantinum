@@ -30,7 +30,7 @@
       "action_details": "Pokaż szczegóły"
     },
     "sidebar": {
-      "downloading": "Pobieranie… {pct}%",
+      "downloading": "Pobieranie {pct}%",
       "ready": "Uruchom ponownie, aby zaktualizować",
       "needs_system": "Wymagane hasło",
       "failed": "Błąd aktualizacji"
@@ -53,7 +53,9 @@
       "update": "Aktualizuj",
       "retry": "Ponów",
       "show_log": "Pokaż dziennik",
-      "dismiss": "Ukryj"
+      "dismiss": "Ukryj",
+      "broken_links": "Niektóre polecenia Serpantinum nadal wskazują na starą wersję. Kliknij Napraw, aby to naprawić.",
+      "repair": "Napraw"
     },
     "reasons": {
       "system_rev": "Pakiety lub konfiguracja systemu",
@@ -61,6 +63,10 @@
       "ski": "Nowsza wersja Ski",
       "migration": "Migracja systemu ({id})",
       "build": "Kompilacja {name} ze źródeł"
+    },
+    "terminal": {
+      "close_prompt": "Naciśnij Enter, aby zamknąć to okno.",
+      "not_found": "Nie znaleziono aplikacji terminala. Otwórz terminal i uruchom serpantinum update."
     }
   },
   "polkit": {
@@ -826,7 +832,10 @@
       "status_target": "Docelowa wersja: {version}",
       "status_tier": "Poziom: {tier}",
       "status_error": "Błąd: {code} ({message})",
-      "status_log": "Dziennik: {path}"
+      "status_log": "Dziennik: {path}",
+      "repairing_links": "Naprawianie dowiązań poleceń Serpantinum. Mogą być wymagane uprawnienia administratora.",
+      "links_repaired": "Dowiązania poleceń zostały naprawione.",
+      "repair_failed": "Nie udało się naprawić dowiązań poleceń."
     }
   },
   "daemon": {
@@ -1047,7 +1056,8 @@
       "sddm_no_xorg": "Nie znaleziono Xorg, SDDM używa {compositor}.",
       "sddm_no_backend": "Nie znaleziono ani Xorg, ani obsługiwanego kompozytora Wayland dla ekranu logowania (kwin_wayland/weston) w /usr/local/bin, /usr/bin ani /bin.",
       "sddm_skipped": "Pominięto konfigurację SDDM: nie znaleziono użytecznego serwera wyświetlania ani kompozytora ekranu logowania. Obecny menedżer logowania pozostaje bez zmian.",
-      "waiting_lock": "Oczekiwanie na zakończenie aktualizacji w tle..."
+      "waiting_lock": "Oczekiwanie na zakończenie aktualizacji w tle...",
+      "links_failed": "Nie udało się utworzyć dowiązań poleceń w {dir}. Uruchom serpantinum update, aby je naprawić."
     },
     "audio": {
       "building": "Brak gotowego silnika audio dla tego systemu, budowanie ze źródeł...",

@@ -1618,7 +1618,7 @@
       "action_details": "Show details"
     },
     "sidebar": {
-      "downloading": "Downloading update… {pct}%",
+      "downloading": "Downloading {pct}%",
       "ready": "Restart to update",
       "needs_system": "Update needs your password",
       "failed": "Update failed"
@@ -1641,7 +1641,9 @@
       "update": "Update",
       "retry": "Retry",
       "show_log": "Show log",
-      "dismiss": "Dismiss"
+      "dismiss": "Dismiss",
+      "broken_links": "Some Serpantinum commands still point to an old version. Click Repair to fix them.",
+      "repair": "Repair"
     },
     "reasons": {
       "system_rev": "System packages or configuration",
@@ -1649,6 +1651,10 @@
       "ski": "Newer Ski version",
       "migration": "System migration ({id})",
       "build": "Building {name} from source"
+    },
+    "terminal": {
+      "close_prompt": "Press Enter to close this window.",
+      "not_found": "No terminal app was found. Open a terminal and run serpantinum update."
     }
   },
   "polkit": {
@@ -2414,7 +2420,10 @@
       "status_target": "Target version: {version}",
       "status_tier": "Tier: {tier}",
       "status_error": "Error: {code} ({message})",
-      "status_log": "Log: {path}"
+      "status_log": "Log: {path}",
+      "repairing_links": "Repairing Serpantinum command links. Administrator permission may be required.",
+      "links_repaired": "Command links repaired.",
+      "repair_failed": "Could not repair the command links."
     }
   },
   "daemon": {
@@ -2655,7 +2664,8 @@
       "sddm_no_xorg": "Xorg not found, using {compositor} for SDDM.",
       "sddm_no_backend": "Neither Xorg nor a supported Wayland greeter compositor (kwin_wayland/weston) was found in /usr/local/bin, /usr/bin or /bin.",
       "sddm_skipped": "Skipping SDDM setup: no usable display server or greeter compositor found. The current display manager is left unchanged.",
-      "waiting_lock": "Waiting for a background update to finish..."
+      "waiting_lock": "Waiting for a background update to finish...",
+      "links_failed": "Could not create the command links in {dir}. Run serpantinum update to repair them."
     },
     "gamma": {
       "installing": "Installing the Serpantinum blue light filter...",
