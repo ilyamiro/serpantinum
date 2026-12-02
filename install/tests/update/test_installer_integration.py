@@ -256,6 +256,94 @@ class TestInstallerIntegration(unittest.TestCase):
             self.assertTrue((root / "custom_data" / "serpantinum" / "current").is_symlink())
             self.assertFalse(legacy_dir.exists())
 
+    def test_uninstall_from_unmigrated_flat_layout(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            stub_bin = root / "stub_bin"
+            sys_prefix = root / "usr_local"
+            make_stub_sudo(stub_bin)
+            env = self._base_env(root, stub_bin, sys_prefix)
+            home = root / "home"
+            repo = make_installer_repo(root, version="2.7.0", system_rev=1)
+
+            flat = home / ".local" / "share" / "serpantinum"
+            (flat / "bin").mkdir(parents=True)
+            (flat / "src").mkdir(parents=True)
+            (flat / "tessdata").mkdir(parents=True)
+            for name in ("serpantinum", "serpantinumd"):
+                (flat / "bin" / name).write_text("#!/usr/bin/env bash\n", encoding="utf-8")
+            user_bin = home / ".local" / "bin"
+            user_bin.mkdir(parents=True)
+            sys_bin = sys_prefix / "bin"
+            sys_bin.mkdir(parents=True)
+            for name in ("serpantinum", "serpantinumd"):
+                (user_bin / name).symlink_to(flat / "bin" / name)
+                (sys_bin / name).symlink_to(flat / "bin" / name)
+            for name in ("serpantinum-core", "serpantinum-audio", "serpantinum-gamma"):
+                (sys_bin / name).write_text("binary\n", encoding="utf-8")
+                (sys_bin / name).chmod(0o755)
+            (sys_bin / "foreign-tool").write_text("keep\n", encoding="utf-8")
+            (user_bin / "foreign-link").symlink_to(sys_bin / "foreign-tool")
+            legacy_state = home / ".local" / "state" / "serpantinum"
+            legacy_state.mkdir(parents=True)
+            env["XDG_STATE_HOME"] = str(root / "custom_state")
+            env["XDG_DATA_HOME"] = str(root / "custom_data")
+
+            script = (
+                f'export PROJECT_ROOT="{repo}" SERPANTINUM_DIR="{repo}/src" I18N_DIR="{repo}/src/assets/languages"\n'
+                f'source "{repo}/src/scripts/i18n.sh"\n'
+                f'source "{repo}/install/modules/uninstall.sh"\n'
+                'remove_settings_desktop_entry() { :; }\n'
+                f'uninstall_remove_files "{repo}"\n'
+            )
+            subprocess.check_call(["bash", "-euo", "pipefail", "-c", script], env=env, stdout=subprocess.DEVNULL)
+            for name in ("serpantinum", "serpantinumd", "serpantinum-core", "serpantinum-audio", "serpantinum-gamma"):
+                self.assertFalse((sys_bin / name).exists() or (sys_bin / name).is_symlink(), name)
+            for name in ("serpantinum", "serpantinumd"):
+                self.assertFalse((user_bin / name).is_symlink(), name)
+            self.assertTrue((sys_bin / "foreign-tool").is_file())
+            self.assertTrue((user_bin / "foreign-link").is_symlink())
+            self.assertFalse(flat.exists())
+            self.assertFalse(legacy_state.exists())
+
+    def test_failed_system_links_are_reported(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            stub_bin = root / "stub_bin"
+            sys_prefix = root / "usr_local"
+            stub_bin.mkdir(parents=True)
+            sudo = stub_bin / "sudo"
+            sudo.write_text(
+                "#!/usr/bin/env bash\n"
+                'if [ "${1:-}" = "ln" ]; then exit 1; fi\n'
+                'exec "$@"\n',
+                encoding="utf-8",
+            )
+            sudo.chmod(0o755)
+            env = self._base_env(root, stub_bin, sys_prefix)
+            repo = make_installer_repo(root, version="2.7.0", system_rev=1)
+            libexec = root / "libexec"
+            make_fake_libexec(libexec)
+            env["SERPANTINUM_STAGE_LIBEXEC_DIR"] = str(libexec)
+            commit1 = tsb.run_git(repo, "rev-parse", "HEAD")
+            script = (
+                f'export PROJECT_ROOT="{repo}" SERPANTINUM_DIR="{repo}/src" I18N_DIR="{repo}/src/assets/languages"\n'
+                f'source "{repo}/src/scripts/i18n.sh"\n'
+                f'source "{repo}/install/modules/daemons.sh"\n'
+                f'source "{repo}/install/modules/deploy.sh"\n'
+                'remove_settings_desktop_entry() { :; }\n'
+                'setup_pam_service() { :; }\n'
+                'FAILED_PKGS=()\n'
+                'TARGET_VERSION="2.7.0"\n'
+                f'deploy_package "{repo}" "" "{commit1}" "false" "fresh"\n'
+                'printf "FAILED=%s\\n" "${FAILED_PKGS[*]}"\n'
+            )
+            proc = subprocess.run(["bash", "-euo", "pipefail", "-c", script], env=env, capture_output=True, text=True)
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            self.assertIn("FAILED=serpantinum-links", proc.stdout)
+            self.assertIn("Could not create the command links in", proc.stdout)
+            self.assertTrue((root / "home" / ".local" / "bin" / "serpantinum").is_symlink())
+
     def test_self_update_mode_step_order_and_sudo_cancel(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

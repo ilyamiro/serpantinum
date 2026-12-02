@@ -668,7 +668,7 @@ deploy_package() {
         done
     fi
 
-    local pair name rel target
+    local pair name rel target links_failed=false
     for pair in \
         "serpantinum:bin/serpantinum" \
         "serpantinumd:bin/serpantinumd" \
@@ -680,8 +680,14 @@ deploy_package() {
         rel="${pair#*:}"
         target="$TARGET_BASE/current/$rel"
         ensure_bin_symlink "$BIN_DIR/$name" "$target" 0
-        ensure_bin_symlink "$SYS_BIN/$name" "$target" 1 2>/dev/null || true
+        if ! ensure_bin_symlink "$SYS_BIN/$name" "$target" 1 2>/dev/null; then
+            links_failed=true
+        fi
     done
+    if [ "$links_failed" = true ]; then
+        echo -e "\e[33m[ WARN ]\e[0m $(t "installer.deploy.links_failed" "dir=$SYS_BIN")"
+        FAILED_PKGS+=("serpantinum-links")
+    fi
 
     cleanup_flat_layout "$TARGET_BASE"
 

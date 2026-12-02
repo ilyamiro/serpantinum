@@ -27,6 +27,8 @@ uninstall_stop_daemons() {
         "$target_base/current/bin/serpantinumd" stop >/dev/null 2>&1 || true
     elif [ -x "$target_base/bin/serpantinumd" ]; then
         "$target_base/bin/serpantinumd" stop >/dev/null 2>&1 || true
+    elif [ -x "$HOME/.local/share/serpantinum/bin/serpantinumd" ]; then
+        "$HOME/.local/share/serpantinum/bin/serpantinumd" stop >/dev/null 2>&1 || true
     fi
     if [ -x "$target_base/current/libexec/serpantinum-core" ]; then
         "$target_base/current/libexec/serpantinum-core" quit >/dev/null 2>&1 || true
@@ -88,6 +90,11 @@ uninstall_remove_files() {
         uninstall_remove_owned_link "$HOME/.local/bin/$name" "$target_base" 0
         uninstall_remove_owned_link "$sys_prefix/bin/$name" "$target_base" 1
     done
+    for name in serpantinum-core serpantinum-audio serpantinum-gamma; do
+        if [ -f "$sys_prefix/bin/$name" ] && [ ! -L "$sys_prefix/bin/$name" ]; then
+            sudo rm -f "$sys_prefix/bin/$name" || true
+        fi
+    done
 
     sudo rm -rf "$sys_prefix/share/licenses/serpantinum-core" "$sys_prefix/share/licenses/serpantinum-audio" "$sys_prefix/share/licenses/serpantinum-gamma" || true
 
@@ -113,9 +120,9 @@ uninstall_remove_files() {
 
     remove_settings_desktop_entry
 
-    rm -rf "$target_base" \
-        "$config_home/serpantinum" \
-        "$state_home/serpantinum/update" "$state_home/serpantinum" \
+    rm -rf "$target_base" "$HOME/.local/share/serpantinum" \
+        "$HOME/.config/serpantinum" "$config_home/serpantinum" \
+        "$HOME/.local/state/serpantinum" "$state_home/serpantinum/update" "$state_home/serpantinum" \
         "$cache_home/serpantinum/update" "$cache_home/serpantinum" "$cache_home/serpantinum-wallpapers" \
         "$cache_home/serpantinum-fonts" "$cache_home/serpantinum-yay-bin" \
         "$cache_home"/serpantinum-core.* "$cache_home"/serpantinum-audio.* \
