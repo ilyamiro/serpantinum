@@ -11,6 +11,7 @@ if SCRIPT_DIR not in sys.path:
     sys.path.insert(0, SCRIPT_DIR)
 
 from activation import apply_update, confirm, post_activate, preflight, rollback
+from cli import run_cli
 from deploy_local import deploy_local
 from kind import check_layout_links, detect_kind
 from migrations import mark_all_applied, run_pending_migrations
@@ -238,6 +239,11 @@ def cmd_deploy_local(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_cli(args: argparse.Namespace) -> int:
+    paths = UpdatePaths.resolve(base=args.base, state_dir=args.state, tree_root=args.tree_root)
+    return run_cli(paths, args.cli_args)
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="engine.py")
     parser.add_argument("--base", default=None)
@@ -331,12 +337,22 @@ def build_parser() -> argparse.ArgumentParser:
     p_deploy.add_argument("--wait-message", default=None)
     p_deploy.set_defaults(func=cmd_deploy_local)
 
+    p_cli = sub.add_parser("cli", add_help=False)
+    p_cli.add_argument("--base", default=argparse.SUPPRESS)
+    p_cli.add_argument("--state", default=argparse.SUPPRESS)
+    p_cli.add_argument("--tree-root", default=argparse.SUPPRESS)
+    p_cli.add_argument("cli_args", nargs=argparse.REMAINDER)
+    p_cli.set_defaults(func=cmd_cli)
+
     return parser
 
 
 def main(argv: list[str] | None = None) -> int:
+    raw = list(sys.argv[1:] if argv is None else argv)
+    if raw and raw[0] == "cli":
+        return run_cli(UpdatePaths.resolve(), raw[1:])
     parser = build_parser()
-    args = parser.parse_args(argv)
+    args = parser.parse_args(raw)
     return int(args.func(args))
 
 
