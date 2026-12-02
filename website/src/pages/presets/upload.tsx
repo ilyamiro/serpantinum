@@ -706,8 +706,8 @@ function Upload(): ReactNode {
 
       {incomplete && (
         <div className={styles.notice} style={{marginTop: '1.4rem'}}>
-          This preset is incomplete: it has no settings, so applying it would only change the wallpaper. Update Serpantinum by
-          running the <a href="/installation">installer</a> again and choosing Update, then share the preset again.
+          This preset is incomplete: it has no settings, so applying it would only change the wallpaper. Update Serpantinum with{' '}
+          <code>serpantinum update</code> (or see the <a href="/installation">installation guide</a>), then share the preset again.
         </div>
       )}
 

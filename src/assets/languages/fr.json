@@ -389,6 +389,10 @@
           "file_invalid": "Ce fichier n'est pas un préréglage valide",
           "file_toolarge": "Ce fichier de préréglage est trop volumineux"
         }
+      },
+      "auto_update": {
+        "title": "Mises à jour automatiques",
+        "desc": "Télécharger les mises à jour en arrière-plan et les installer au redémarrage du shell"
       }
     },
     "display": {
@@ -1604,9 +1608,53 @@
   "updater": {
     "notification": {
       "app_name": "Mise à jour",
-      "action_open_guide": "Ouvrir le guide",
-      "update_available_title": "Mise à jour disponible : v{remote}",
-      "update_available_body": "Version actuelle : v{local}. Cliquez pour afficher le journal des modifications et mettre à jour."
+      "update_available_title": "Mise à jour disponible",
+      "failed_title": "Échec de la mise à jour",
+      "available_body": "Serpantinum {version} est disponible. Exécutez serpantinum update pour l'installer.",
+      "ready_body": "Serpantinum {version} est prêt. Redémarrez pour mettre à jour.",
+      "needs_system_body": "Serpantinum {version} nécessite votre mot de passe pour terminer l'installation.",
+      "action_restart": "Redémarrer maintenant",
+      "action_update": "Mettre à jour",
+      "action_details": "Voir les détails"
+    },
+    "sidebar": {
+      "downloading": "Téléchargement {pct}%",
+      "ready": "Redémarrer pour mettre à jour",
+      "needs_system": "Mot de passe requis",
+      "failed": "Échec de la mise à jour"
+    },
+    "about": {
+      "available": "La version {version} est disponible",
+      "available_cli": "Exécutez serpantinum update dans un terminal pour l'installer.",
+      "downloading": "Téléchargement de la mise à jour…",
+      "ready": "La version {version} est prête",
+      "needs_system_title": "La mise à jour nécessite votre mot de passe",
+      "needs_system_desc": "La version {version} nécessite les droits administrateur pour terminer.",
+      "failed_title": "Échec de la mise à jour",
+      "failed_generic": "Impossible de terminer la mise à jour.",
+      "needs_installer": "Lancez l'installateur une fois pour activer les mises à jour automatiques.",
+      "rolled_back": "La version {version} n'a pas démarré, Serpantinum est revenu à {old}.",
+      "external_nix": "La version {version} est disponible. Mettez à jour votre entrée flake.",
+      "external_package": "La version {version} est disponible. Mettez-la à jour via votre gestionnaire de paquets.",
+      "changelog": "Notes de version",
+      "restart_now": "Redémarrer maintenant",
+      "update": "Mettre à jour",
+      "retry": "Réessayer",
+      "show_log": "Afficher le journal",
+      "dismiss": "Ignorer",
+      "broken_links": "Certaines commandes de Serpantinum pointent encore vers une ancienne version. Cliquez sur Réparer pour corriger cela.",
+      "repair": "Réparer"
+    },
+    "reasons": {
+      "system_rev": "Paquets système ou configuration",
+      "quickshell": "Version plus récente de Quickshell",
+      "ski": "Version plus récente de Ski",
+      "migration": "Migration système ({id})",
+      "build": "Compilation de {name} depuis les sources"
+    },
+    "terminal": {
+      "close_prompt": "Appuyez sur Entrée pour fermer cette fenêtre.",
+      "not_found": "Aucune application de terminal n'a été trouvée. Ouvrez un terminal et exécutez serpantinum update."
     }
   },
   "polkit": {
@@ -2354,7 +2402,47 @@
     "set_desc": "Modifier un réglage (notifications, idle, dock, sfx, theme, lang, wallpaper)",
     "trigger_desc": "Exécuter une action ponctuelle (idle, notifications, theme, firstlaunch)",
     "settings_desc": "Ouvrir la fenêtre des paramètres (éventuellement sur un onglet)",
-    "error_unknown_app": "Erreur : application inconnue '{ID}'."
+    "error_unknown_app": "Erreur : application inconnue '{ID}'.",
+    "update_desc": "Vérifier, télécharger, appliquer ou annuler les mises à jour de Serpantinum",
+    "update": {
+      "help_usage": "Utilisation : serpantinum update [check|status|rollback] [options]",
+      "help_desc": "Vérifier, télécharger, appliquer ou annuler les mises à jour de Serpantinum.",
+      "help_cmd_update": "Vérifier, télécharger, appliquer les étapes système si besoin et redémarrer",
+      "help_cmd_check": "Vérifier les mises à jour disponibles sans télécharger",
+      "help_cmd_status": "Afficher l'état actuel du gestionnaire de mises à jour",
+      "help_cmd_rollback": "Revenir à la version précédente installée",
+      "external_nix": "Serpantinum est géré par Nix. Mettez à jour votre entrée flake.",
+      "external_package": "Serpantinum est géré par votre gestionnaire de paquets. Mettez-le à jour par ce biais.",
+      "external_dev": "Serpantinum s'exécute depuis un dépôt de développement. Utilisez git pull.",
+      "needs_installer": "Cette installation nécessite l'installateur pour passer au format auto-updatable. Exécutez : {cmd}",
+      "checking": "Recherche de mises à jour...",
+      "check_failed": "Échec de la vérification : {error}",
+      "up_to_date": "Serpantinum {version} est déjà à jour.",
+      "available_simple": "Mise à jour disponible : {current} -> {version}",
+      "available_system": "Mise à jour disponible : {current} -> {version} (étapes administrateur requises : {reasons})",
+      "downloading": "Téléchargement de Serpantinum {version}...",
+      "busy": "Une autre mise à jour est déjà en cours.",
+      "stage_failed": "Échec du téléchargement : {error}",
+      "running_system_steps": "Exécution des étapes système pour Serpantinum {version}...",
+      "system_failed": "Échec des étapes système : {error}",
+      "cancelled": "Mise à jour annulée.",
+      "ready": "Serpantinum {version} est prêt.",
+      "restart_prompt": "Redémarrer le shell maintenant pour terminer la mise à jour ? [Y/n]",
+      "restarting": "Redémarrage de Serpantinum...",
+      "next_login": "Mise à jour prête. Elle s'appliquera à la prochaine connexion.",
+      "no_previous": "Aucune version précédente disponible pour le retour arrière.",
+      "rolled_back": "Retour arrière de {old} vers {new}.",
+      "status_state": "État : {state}",
+      "status_kind": "Type d'installation : {kind}",
+      "status_current": "Version actuelle : {version}",
+      "status_target": "Version cible : {version}",
+      "status_tier": "Niveau : {tier}",
+      "status_error": "Erreur : {code} ({message})",
+      "status_log": "Journal : {path}",
+      "repairing_links": "Réparation des liens de commandes de Serpantinum. Une autorisation administrateur peut être nécessaire.",
+      "links_repaired": "Liens de commandes réparés.",
+      "repair_failed": "Impossible de réparer les liens de commandes."
+    }
   },
   "daemon": {
     "already_running": "Le démon est déjà en cours d'exécution. Arrêt...",
@@ -2531,7 +2619,8 @@
       "packages_row": "Aperçu des paquets",
       "pkg_count_short": "{count} paquets",
       "hint_fast_forward": "Avance rapide",
-      "preview_mode_switched": "Mode aperçu : {mode}"
+      "preview_mode_switched": "Mode aperçu : {mode}",
+      "self_update_hint": "La prochaine fois, lancez serpantinum update ou redémarrez simplement lorsque le shell indique qu'une mise à jour est prête."
     },
     "deps": {
       "syncing": "Synchronisation et mise à jour des paquets système (pacman -Syyu)...",
@@ -2556,7 +2645,9 @@
       "sddm_no_wayland_compositor": "Aucun compositeur Wayland compatible pour l'écran de connexion (kwin_wayland/weston) trouvé, utilisation de X11 pour SDDM.",
       "sddm_no_xorg": "Xorg introuvable, utilisation de {compositor} pour SDDM.",
       "sddm_no_backend": "Ni Xorg ni un compositeur Wayland compatible pour l'écran de connexion (kwin_wayland/weston) n'ont été trouvés dans /usr/local/bin, /usr/bin ou /bin.",
-      "sddm_skipped": "Configuration de SDDM ignorée : aucun serveur d'affichage ni compositeur d'écran de connexion utilisable trouvé. Le gestionnaire de connexion actuel reste inchangé."
+      "sddm_skipped": "Configuration de SDDM ignorée : aucun serveur d'affichage ni compositeur d'écran de connexion utilisable trouvé. Le gestionnaire de connexion actuel reste inchangé.",
+      "waiting_lock": "En attente de la fin d'une mise à jour en arrière-plan...",
+      "links_failed": "Impossible de créer les liens de commandes dans {dir}. Exécutez serpantinum update pour les réparer."
     },
     "audio": {
       "building": "Aucun moteur audio précompilé pour ce système, compilation depuis les sources...",
@@ -2625,6 +2716,12 @@
       "uninstall_stop": "Arrêter Serpantinum et les démons",
       "uninstall_reset": "Réinitialiser les thèmes des apps et les valeurs Qt par défaut",
       "uninstall_remove": "Supprimer les fichiers et configurations de Serpantinum"
+    },
+    "self_update": {
+      "sudo_prompt": "Les droits administrateur sont requis pour terminer les étapes système de la mise à jour.",
+      "sudo_cancelled": "L'authentification administrateur a échoué ou a été annulée.",
+      "lock_failed": "Impossible d'acquérir le verrou de mise à jour.",
+      "system_done": "Étapes système de mise à jour terminées."
     }
   },
   "datetime": {

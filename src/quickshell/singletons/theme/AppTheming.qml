@@ -19,7 +19,7 @@ Item {
     property bool _colorSchemePending: false
     property string _pendingEnabled: ""
 
-    readonly property string scriptPath: (Caching.serpantinumDir || (Caching.dataDir + "/src")) + "/scripts/theming/apptheme.py"
+    readonly property string scriptPath: (Caching.serpantinumDir || (Caching.dataDir + "/current/src")) + "/scripts/theming/apptheme.py"
     readonly property var processEnv: ({
         "QS_STATE_DIR": Caching.stateDir,
         "QS_SETTINGS": Config.settingsJsonPath

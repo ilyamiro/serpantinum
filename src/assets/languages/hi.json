@@ -389,6 +389,10 @@
           "file_invalid": "यह फ़ाइल मान्य प्रीसेट नहीं है",
           "file_toolarge": "यह प्रीसेट फ़ाइल बहुत बड़ी है"
         }
+      },
+      "auto_update": {
+        "title": "स्वचालित अपडेट",
+        "desc": "बैकग्राउंड में अपडेट डाउनलोड करें और शेल रीस्टार्ट होने पर इंस्टॉल करें"
       }
     },
     "display": {
@@ -1604,9 +1608,53 @@
   "updater": {
     "notification": {
       "app_name": "अपडेट",
-      "action_open_guide": "मार्गदर्शिका खोलें",
-      "update_available_title": "अपडेट उपलब्ध है: v{remote}",
-      "update_available_body": "वर्तमान संस्करण: v{local}। बदलाव देखने और अपडेट करने के लिए क्लिक करें।"
+      "update_available_title": "अपडेट उपलब्ध है",
+      "failed_title": "अपडेट विफल रहा",
+      "available_body": "Serpantinum {version} उपलब्ध है। इसे इंस्टॉल करने के लिए serpantinum update चलाएँ।",
+      "ready_body": "Serpantinum {version} तैयार है। अपडेट करने के लिए रीस्टार्ट करें।",
+      "needs_system_body": "Serpantinum {version} की स्थापना पूरी करने के लिए आपके पासवर्ड की आवश्यकता है।",
+      "action_restart": "अभी रीस्टार्ट करें",
+      "action_update": "अपडेट करें",
+      "action_details": "विवरण दिखाएँ"
+    },
+    "sidebar": {
+      "downloading": "डाउनलोड {pct}%",
+      "ready": "अपडेट के लिए रीस्टार्ट करें",
+      "needs_system": "पासवर्ड आवश्यक है",
+      "failed": "अपडेट विफल रहा"
+    },
+    "about": {
+      "available": "संस्करण {version} उपलब्ध है",
+      "available_cli": "इसे इंस्टॉल करने के लिए टर्मिनल में serpantinum update चलाएँ।",
+      "downloading": "अपडेट डाउनलोड हो रहा है…",
+      "ready": "संस्करण {version} तैयार है",
+      "needs_system_title": "अपडेट के लिए पासवर्ड चाहिए",
+      "needs_system_desc": "संस्करण {version} को पूरा करने के लिए व्यवस्थापक अनुमति आवश्यक है।",
+      "failed_title": "अपडेट विफल रहा",
+      "failed_generic": "अपडेट पूरा नहीं हो सका।",
+      "needs_installer": "स्वचालित अपडेट सक्षम करने के लिए एक बार इंस्टॉलर चलाएँ।",
+      "rolled_back": "संस्करण {version} शुरू नहीं हुआ, इसलिए Serpantinum वापस {old} पर चला गया।",
+      "external_nix": "संस्करण {version} उपलब्ध है। इसे इंस्टॉल करने के लिए अपना flake इनपुट अपडेट करें।",
+      "external_package": "संस्करण {version} उपलब्ध है। इसे अपने पैकेज मैनेजर से अपडेट करें।",
+      "changelog": "परिवर्तन लॉग",
+      "restart_now": "अभी रीस्टार्ट करें",
+      "update": "अपडेट करें",
+      "retry": "पुनः प्रयास करें",
+      "show_log": "लॉग दिखाएँ",
+      "dismiss": "हटाएँ",
+      "broken_links": "कुछ Serpantinum कमांड अभी भी पुराने संस्करण की ओर इशारा करते हैं। इन्हें ठीक करने के लिए ठीक करें पर क्लिक करें।",
+      "repair": "ठीक करें"
+    },
+    "reasons": {
+      "system_rev": "सिस्टम पैकेज या कॉन्फ़िगरेशन",
+      "quickshell": "नया Quickshell संस्करण",
+      "ski": "नया Ski संस्करण",
+      "migration": "सिस्टम माइग्रेशन ({id})",
+      "build": "स्रोत से {name} बनाना"
+    },
+    "terminal": {
+      "close_prompt": "इस विंडो को बंद करने के लिए Enter दबाएँ।",
+      "not_found": "कोई टर्मिनल ऐप नहीं मिला। एक टर्मिनल खोलें और serpantinum update चलाएँ।"
     }
   },
   "polkit": {
@@ -2354,7 +2402,47 @@
     "set_desc": "कोई सेटिंग बदलें (notifications, idle, dock, sfx, theme, lang, wallpaper)",
     "trigger_desc": "एक बार की क्रिया चलाएँ (idle, notifications, theme, firstlaunch)",
     "settings_desc": "सेटिंग्स विंडो खोलें (वैकल्पिक रूप से किसी टैब पर)",
-    "error_unknown_app": "त्रुटि: अज्ञात ऐप '{ID}'."
+    "error_unknown_app": "त्रुटि: अज्ञात ऐप '{ID}'.",
+    "update_desc": "Serpantinum अपडेट जांचें, डाउनलोड करें, लागू करें या वापस लें",
+    "update": {
+      "help_usage": "उपयोग: serpantinum update [check|status|rollback] [विकल्प]",
+      "help_desc": "Serpantinum अपडेट जांचें, डाउनलोड करें, लागू करें या वापस लें।",
+      "help_cmd_update": "जांचें, डाउनलोड करें, ज़रूरत हो तो सिस्टम चरण चलाएँ और रीस्टार्ट करें",
+      "help_cmd_check": "डाउनलोड किए बिना उपलब्ध अपडेट जांचें",
+      "help_cmd_status": "वर्तमान अपडेटर स्थिति दिखाएँ",
+      "help_cmd_rollback": "पिछले इंस्टॉल किए गए संस्करण पर वापस जाएँ",
+      "external_nix": "Serpantinum Nix द्वारा प्रबंधित है। नवीनतम संस्करण के लिए अपना flake इनपुट अपडेट करें।",
+      "external_package": "Serpantinum आपके पैकेज मैनेजर द्वारा प्रबंधित है। इसे वहीं से अपडेट करें।",
+      "external_dev": "Serpantinum डेवलपमेंट चेकआउट से चल रहा है। git से बदलाव खींचें।",
+      "needs_installer": "स्व-अपडेट लेआउट पर जाने के लिए इस इंस्टॉल को इंस्टॉलर चाहिए। चलाएँ: {cmd}",
+      "checking": "अपडेट जांचे जा रहे हैं...",
+      "check_failed": "अपडेट जांच विफल रही: {error}",
+      "up_to_date": "Serpantinum {version} पहले से नवीनतम है।",
+      "available_simple": "अपडेट उपलब्ध: {current} -> {version}",
+      "available_system": "अपडेट उपलब्ध: {current} -> {version} (व्यवस्थापक चरण आवश्यक: {reasons})",
+      "downloading": "Serpantinum {version} डाउनलोड हो रहा है...",
+      "busy": "एक अन्य अपडेट पहले से चल रहा है।",
+      "stage_failed": "अपडेट डाउनलोड विफल रहा: {error}",
+      "running_system_steps": "Serpantinum {version} के लिए सिस्टम चरण चलाए जा रहे हैं...",
+      "system_failed": "सिस्टम अपडेट चरण विफल रहे: {error}",
+      "cancelled": "अपडेट रद्द किया गया।",
+      "ready": "Serpantinum {version} तैयार है।",
+      "restart_prompt": "अपडेट पूरा करने के लिए अभी शेल रीस्टार्ट करें? [Y/n]",
+      "restarting": "Serpantinum रीस्टार्ट हो रहा है...",
+      "next_login": "अपडेट तैयार है। यह अगले लॉगिन पर लागू होगा।",
+      "no_previous": "वापस जाने के लिए कोई पिछला संस्करण उपलब्ध नहीं है।",
+      "rolled_back": "{old} से {new} पर वापस लाया गया।",
+      "status_state": "स्थिति: {state}",
+      "status_kind": "इंस्टॉल प्रकार: {kind}",
+      "status_current": "वर्तमान संस्करण: {version}",
+      "status_target": "लक्ष्य संस्करण: {version}",
+      "status_tier": "स्तर: {tier}",
+      "status_error": "त्रुटि: {code} ({message})",
+      "status_log": "लॉग: {path}",
+      "repairing_links": "Serpantinum के कमांड लिंक ठीक किए जा रहे हैं। व्यवस्थापक अनुमति की आवश्यकता हो सकती है।",
+      "links_repaired": "कमांड लिंक ठीक कर दिए गए।",
+      "repair_failed": "कमांड लिंक ठीक नहीं किए जा सके।"
+    }
   },
   "daemon": {
     "already_running": "डेमन पहले से चल रहा है। बाहर निकल रहे हैं...",
@@ -2531,7 +2619,8 @@
       "packages_row": "पैकेज अवलोकन",
       "pkg_count_short": "{count} पैकेज",
       "hint_fast_forward": "तेज़ आगे बढ़ाएं",
-      "preview_mode_switched": "पूर्वावलोकन मोड: {mode}"
+      "preview_mode_switched": "पूर्वावलोकन मोड: {mode}",
+      "self_update_hint": "अगली बार serpantinum update चलाएँ या जब शेल अपडेट तैयार होने की सूचना दे तो बस रीस्टार्ट करें।"
     },
     "deps": {
       "syncing": "सिस्टम पैकेज सिंक्रनाइज़ और अपडेट किए जा रहे हैं (pacman -syyu)...",
@@ -2556,7 +2645,9 @@
       "sddm_no_wayland_compositor": "लॉगिन स्क्रीन के लिए समर्थित Wayland कंपोज़िटर (kwin_wayland/weston) नहीं मिला, SDDM के लिए X11 का उपयोग किया जा रहा है।",
       "sddm_no_xorg": "Xorg नहीं मिला, SDDM के लिए {compositor} का उपयोग किया जा रहा है।",
       "sddm_no_backend": "/usr/local/bin, /usr/bin या /bin में न Xorg मिला और न ही लॉगिन स्क्रीन के लिए समर्थित Wayland कंपोज़िटर (kwin_wayland/weston)।",
-      "sddm_skipped": "SDDM सेटअप छोड़ा गया: कोई उपयोग योग्य डिस्प्ले सर्वर या लॉगिन कंपोज़िटर नहीं मिला। मौजूदा डिस्प्ले मैनेजर में कोई बदलाव नहीं किया गया।"
+      "sddm_skipped": "SDDM सेटअप छोड़ा गया: कोई उपयोग योग्य डिस्प्ले सर्वर या लॉगिन कंपोज़िटर नहीं मिला। मौजूदा डिस्प्ले मैनेजर में कोई बदलाव नहीं किया गया।",
+      "waiting_lock": "बैकग्राउंड अपडेट पूरा होने की प्रतीक्षा की जा रही है...",
+      "links_failed": "{dir} में कमांड लिंक नहीं बनाए जा सके। उन्हें ठीक करने के लिए serpantinum update चलाएँ।"
     },
     "audio": {
       "building": "इस सिस्टम के लिए पहले से बना ऑडियो इंजन उपलब्ध नहीं है, स्रोत से बनाया जा रहा है...",
@@ -2625,6 +2716,12 @@
       "uninstall_stop": "Serpantinum और डेमन रोकें",
       "uninstall_reset": "ऐप थीम और Qt डिफ़ॉल्ट रीसेट करें",
       "uninstall_remove": "Serpantinum फ़ाइलें और कॉन्फ़िगरेशन हटाएं"
+    },
+    "self_update": {
+      "sudo_prompt": "सिस्टम अपडेट चरण पूरे करने के लिए व्यवस्थापक अनुमति आवश्यक है।",
+      "sudo_cancelled": "व्यवस्थापक प्रमाणीकरण विफल रहा या रद्द कर दिया गया।",
+      "lock_failed": "अपडेट लॉक प्राप्त नहीं किया जा सका।",
+      "system_done": "सिस्टम अपडेट चरण पूरे हुए।"
     }
   },
   "datetime": {

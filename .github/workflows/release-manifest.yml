@@ -1,0 +1,44 @@
+name: Release manifest
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag, for example v2.7.0
+        required: true
+permissions:
+  contents: write
+concurrency:
+  group: release-manifest-${{ github.event.release.tag_name || inputs.tag }}
+  cancel-in-progress: false
+jobs:
+  manifest:
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ github.event.release.tag_name || inputs.tag }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.release.tag_name || inputs.tag }}
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build manifest.json
+        run: |
+          python install/release_manifest.py \
+            --ref HEAD \
+            --version "${TAG#v}" \
+            --repo-slug "$GITHUB_REPOSITORY" \
+            --out "$RUNNER_TEMP/manifest.json"
+          python - "$RUNNER_TEMP/manifest.json" <<'PY'
+          import json, sys
+          data = json.load(open(sys.argv[1], encoding="utf-8"))
+          size = sum(e.get("size", 0) for e in data["files"].values() if isinstance(e, dict))
+          bins = ", ".join(f"{k} {v.get('version')}" for k, v in sorted(data.get("binaries", {}).items()))
+          print(f"{data['version']}: {len(data['files'])} files, {size / 1048576:.1f} MB, system_rev {data['requires'].get('system_rev')}, {bins}")
+          PY
+      - name: Attach manifest.json to the release
+        run: gh release upload "$TAG" "$RUNNER_TEMP/manifest.json" --clobber --repo "$GITHUB_REPOSITORY"

@@ -14,6 +14,7 @@ Item {
     property bool dataReady: false
     property var rawSettings: ({})
     readonly property var barMonitors: (rawSettings && rawSettings.bar && Array.isArray(rawSettings.bar.monitors)) ? rawSettings.bar.monitors : null
+    readonly property bool autoUpdate: Boolean(_resolveSetting("general.autoUpdate", true))
     property bool isWriting: false
     property var pendingPayload: null
     property string lastWrittenContent: ""

@@ -119,6 +119,7 @@ show_help() {
     echo "  ipc ...                      $(t "cli.ipc_desc")"
     echo "  kill                         $(t "cli.kill_desc")"
     echo "  restart                      $(t "cli.restart_desc")"
+    echo "  update [check|status|rollback] $(t "cli.update_desc")"
     echo "  config <action> [args]       $(t "cli.config_desc")"
     echo "  info <topic>                 $(t "cli.info_desc")"
     echo "  set <topic> [value]          $(t "cli.set_desc")"
@@ -159,6 +160,7 @@ show_help() {
     echo "  serpantinum weather --current-temp"
     echo "  serpantinum kill"
     echo "  serpantinum restart"
+    echo "  serpantinum update"
     echo ""
 }
 
@@ -390,8 +392,10 @@ cli_monitors() {
 }
 
 cli_check_updates() {
-    local out
-    out="$(python3 "$SERPANTINUM_DIR/scripts/updater.py")"
+    local status_json out
+    status_json="$(python3 -I "$SERPANTINUM_DIR/scripts/update/engine.py" status --json)"
+    [ -n "$status_json" ] || exit 1
+    out="$(jq -c '{local: (.current // "2.0.0"), remote: (.target // .current // "2.0.0"), has_update: ((.target != null) and (.target != .current))}' <<< "$status_json")"
     [ -n "$out" ] || exit 1
     if [[ "$1" == "--json" ]]; then
         echo "$out"
@@ -667,6 +671,11 @@ if [[ "$1" == "restart" ]]; then
     ensure_daemon
     echo "$(t "cli.daemon_restarted")"
     exit 0
+fi
+
+if [[ "$1" == "update" ]]; then
+    shift
+    exec python3 -I "$SERPANTINUM_DIR/scripts/update/engine.py" cli "$@"
 fi
 
 if [[ "$1" == "launch" ]]; then

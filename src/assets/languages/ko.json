@@ -389,6 +389,10 @@
           "file_invalid": "이 파일은 올바른 프리셋이 아닙니다",
           "file_toolarge": "이 프리셋 파일이 너무 큽니다"
         }
+      },
+      "auto_update": {
+        "title": "자동 업데이트",
+        "desc": "백그라운드에서 업데이트를 다운로드하고 셸이 재시작될 때 설치합니다"
       }
     },
     "display": {
@@ -1604,9 +1608,53 @@
   "updater": {
     "notification": {
       "app_name": "업데이트",
-      "action_open_guide": "가이드 열기",
-      "update_available_title": "업데이트 있음: v{remote}",
-      "update_available_body": "현재 버전: v{local}. 클릭하면 변경 사항을 보고 업데이트할 수 있습니다."
+      "update_available_title": "업데이트 가능",
+      "failed_title": "업데이트 실패",
+      "available_body": "Serpantinum {version}을(를) 사용할 수 있습니다. 설치하려면 serpantinum update를 실행하세요.",
+      "ready_body": "Serpantinum {version} 준비 완료. 재시작하여 업데이트하세요.",
+      "needs_system_body": "Serpantinum {version} 설치를 완료하려면 비밀번호가 필요합니다.",
+      "action_restart": "지금 다시 시작",
+      "action_update": "업데이트",
+      "action_details": "세부 정보 보기"
+    },
+    "sidebar": {
+      "downloading": "다운로드 중 {pct}%",
+      "ready": "재시작하여 업데이트",
+      "needs_system": "비밀번호가 필요합니다",
+      "failed": "업데이트 실패"
+    },
+    "about": {
+      "available": "버전 {version} 사용 가능",
+      "available_cli": "설치하려면 터미널에서 serpantinum update를 실행하세요.",
+      "downloading": "업데이트 다운로드 중…",
+      "ready": "버전 {version} 준비 완료",
+      "needs_system_title": "업데이트에 비밀번호가 필요합니다",
+      "needs_system_desc": "버전 {version} 설치를 완료하려면 관리자 권한이 필요합니다.",
+      "failed_title": "업데이트 실패",
+      "failed_generic": "업데이트를 완료할 수 없습니다.",
+      "needs_installer": "자동 업데이트를 활성화하려면 설치 프로그램을 한 번 실행하세요.",
+      "rolled_back": "버전 {version}이(가) 시작되지 않아 Serpantinum이 {old}(으)로 되돌아갔습니다.",
+      "external_nix": "버전 {version}을(를) 사용할 수 있습니다. flake 입력을 업데이트하세요.",
+      "external_package": "버전 {version}을(를) 사용할 수 있습니다. 패키지 관리자를 통해 업데이트하세요.",
+      "changelog": "변경 기록",
+      "restart_now": "지금 다시 시작",
+      "update": "업데이트",
+      "retry": "다시 시도",
+      "show_log": "로그 보기",
+      "dismiss": "닫기",
+      "broken_links": "일부 Serpantinum 명령이 아직 이전 버전을 가리키고 있습니다. 복구를 눌러 해결하세요.",
+      "repair": "복구"
+    },
+    "reasons": {
+      "system_rev": "시스템 패키지 또는 구성",
+      "quickshell": "최신 Quickshell 버전",
+      "ski": "최신 Ski 버전",
+      "migration": "시스템 마이그레이션 ({id})",
+      "build": "소스에서 {name} 빌드"
+    },
+    "terminal": {
+      "close_prompt": "이 창을 닫으려면 Enter 키를 누르세요.",
+      "not_found": "터미널 앱을 찾을 수 없습니다. 터미널을 열고 serpantinum update를 실행하세요."
     }
   },
   "polkit": {
@@ -2354,7 +2402,47 @@
     "set_desc": "설정 변경 (notifications, idle, dock, sfx, theme, lang, wallpaper)",
     "trigger_desc": "일회성 작업 실행 (idle, notifications, theme, firstlaunch)",
     "settings_desc": "설정 창을 엽니다 (원하는 탭 지정 가능)",
-    "error_unknown_app": "오류: 알 수 없는 앱 '{ID}'."
+    "error_unknown_app": "오류: 알 수 없는 앱 '{ID}'.",
+    "update_desc": "Serpantinum 업데이트 확인, 다운로드, 적용 또는 롤백",
+    "update": {
+      "help_usage": "사용법: serpantinum update [check|status|rollback] [옵션]",
+      "help_desc": "Serpantinum 업데이트를 확인, 다운로드, 적용 또는 롤백합니다.",
+      "help_cmd_update": "확인, 다운로드 후 필요 시 시스템 단계를 실행하고 다시 시작",
+      "help_cmd_check": "다운로드하지 않고 사용 가능한 업데이트 확인",
+      "help_cmd_status": "현재 업데이터 상태 표시",
+      "help_cmd_rollback": "이전 설치 버전으로 되돌리기",
+      "external_nix": "Serpantinum은 Nix로 관리됩니다. flake 입력을 업데이트하세요.",
+      "external_package": "Serpantinum은 패키지 관리자로 관리됩니다. 패키지 관리자를 통해 업데이트하세요.",
+      "external_dev": "Serpantinum이 개발 체크아웃에서 실행 중입니다. git으로 변경 사항을 받으세요.",
+      "needs_installer": "자동 업데이트 구조로 전환하려면 설치 프로그램이 필요합니다. 실행: {cmd}",
+      "checking": "업데이트 확인 중...",
+      "check_failed": "업데이트 확인 실패: {error}",
+      "up_to_date": "Serpantinum {version}은(는) 이미 최신 버전입니다.",
+      "available_simple": "업데이트 가능: {current} -> {version}",
+      "available_system": "업데이트 가능: {current} -> {version} (관리자 단계 필요: {reasons})",
+      "downloading": "Serpantinum {version} 다운로드 중...",
+      "busy": "다른 업데이트가 이미 진행 중입니다.",
+      "stage_failed": "업데이트 다운로드 실패: {error}",
+      "running_system_steps": "Serpantinum {version} 시스템 업데이트 단계 실행 중...",
+      "system_failed": "시스템 업데이트 단계 실패: {error}",
+      "cancelled": "업데이트가 취소되었습니다.",
+      "ready": "Serpantinum {version} 준비 완료.",
+      "restart_prompt": "업데이트를 완료하기 위해 지금 셸을 다시 시작할까요? [Y/n]",
+      "restarting": "Serpantinum 다시 시작 중...",
+      "next_login": "업데이트가 준비되었습니다. 다음 로그인 시 적용됩니다.",
+      "no_previous": "되돌릴 이전 버전이 없습니다.",
+      "rolled_back": "{old}에서 {new}(으)로 되돌렸습니다.",
+      "status_state": "상태: {state}",
+      "status_kind": "설치 유형: {kind}",
+      "status_current": "현재 버전: {version}",
+      "status_target": "대상 버전: {version}",
+      "status_tier": "단계: {tier}",
+      "status_error": "오류: {code} ({message})",
+      "status_log": "로그: {path}",
+      "repairing_links": "Serpantinum 명령 링크를 복구하는 중입니다. 관리자 권한이 필요할 수 있습니다.",
+      "links_repaired": "명령 링크를 복구했습니다.",
+      "repair_failed": "명령 링크를 복구할 수 없습니다."
+    }
   },
   "daemon": {
     "already_running": "데몬이 이미 실행 중입니다. 종료합니다...",
@@ -2531,7 +2619,8 @@
       "packages_row": "패키지 개요",
       "pkg_count_short": "패키지 {count}개",
       "hint_fast_forward": "빨리 감기",
-      "preview_mode_switched": "미리 보기 모드: {mode}"
+      "preview_mode_switched": "미리 보기 모드: {mode}",
+      "self_update_hint": "다음부터는 serpantinum update를 실행하거나 셸이 업데이트 준비를 알릴 때 다시 시작하면 됩니다."
     },
     "steps": {
       "prepare": "텔레메트리 및 환경 준비",
@@ -2574,7 +2663,9 @@
       "sddm_no_wayland_compositor": "로그인 화면용으로 지원되는 Wayland 컴포지터(kwin_wayland/weston)를 찾을 수 없어 SDDM에 X11을 사용합니다.",
       "sddm_no_xorg": "Xorg를 찾을 수 없어 SDDM에 {compositor}을(를) 사용합니다.",
       "sddm_no_backend": "/usr/local/bin, /usr/bin, /bin에서 Xorg와 로그인 화면용으로 지원되는 Wayland 컴포지터(kwin_wayland/weston)를 모두 찾을 수 없습니다.",
-      "sddm_skipped": "SDDM 설정을 건너뜁니다. 사용 가능한 디스플레이 서버 또는 로그인 컴포지터를 찾을 수 없습니다. 현재 디스플레이 매니저는 변경되지 않습니다."
+      "sddm_skipped": "SDDM 설정을 건너뜁니다. 사용 가능한 디스플레이 서버 또는 로그인 컴포지터를 찾을 수 없습니다. 현재 디스플레이 매니저는 변경되지 않습니다.",
+      "waiting_lock": "백그라운드 업데이트가 완료되기를 기다리는 중...",
+      "links_failed": "{dir}에 명령 링크를 만들 수 없습니다. serpantinum update를 실행해 복구하세요."
     },
     "audio": {
       "building": "이 시스템용 사전 빌드 오디오 엔진이 없어 소스에서 빌드하는 중...",
@@ -2625,6 +2716,12 @@
       "resetting": "앱 테마를 시스템 기본값으로 되돌리는 중...",
       "removing": "Serpantinum 파일을 삭제하는 중...",
       "done": "Serpantinum이 제거되었습니다. 더 이상 필요하지 않다면 컴포지터 설정에서 자동 시작 줄을 삭제하세요."
+    },
+    "self_update": {
+      "sudo_prompt": "시스템 업데이트 단계를 완료하려면 관리자 권한이 필요합니다.",
+      "sudo_cancelled": "관리자 인증에 실패했거나 취소되었습니다.",
+      "lock_failed": "업데이트 잠금을 획득할 수 없습니다.",
+      "system_done": "시스템 업데이트 단계가 완료되었습니다."
     }
   },
   "datetime": {

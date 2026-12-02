@@ -26,8 +26,21 @@ bash -c "$(curl -fsSL https://raw.githubusercontent.com/ilyamiro/serpantinum/mas
 ```
 
 :::info[NOTE]
-To update, run the installer script again and choose **Update**.
+Once installed, Serpantinum updates automatically in the background and prompts you to restart when a new release is ready. You can also run `serpantinum update` in a terminal, or disable background downloads in **Settings -> General -> Automatic updates**. With automatic updates off, the shell only tells you when a new release is out, and you install it with `serpantinum update`.
 :::
+
+## Updating
+
+Script-installed copies of Serpantinum live in versioned trees under `${XDG_DATA_HOME:-$HOME/.local/share}/serpantinum` (using the same `XDG_DATA_HOME` for the installer and your desktop session).
+
+- **Automatic background updates:** enabled by default (`general.autoUpdate: true`). The shell checks GitHub releases hourly, downloads only changed files with SHA-256 verification, and shows **Restart to update** when ready. Releases that need new system packages, services, SDDM/PAM changes, newer Quickshell/Ski, or system migrations prompt for your password in a terminal running `serpantinum update`.
+- **Manual CLI updates:** run `serpantinum update` to check, download, run any system steps, and restart. Use `serpantinum update check [--json]` to inspect available updates, `serpantinum update status [--json]` to view updater state and log path, and `serpantinum update rollback` to switch back to the previous installed version.
+- **Automatic rollback:** if a freshly activated version exits before confirming startup (within 30 seconds) while your session is still running, `serpantinumd` rolls back to the previous version and blocks that release from re-staging automatically. Logging out during that window doesn't count as a crash. A shell that hangs instead of exiting can be reverted manually with `serpantinum update rollback`.
+- **Command links:** `serpantinum`, `serpantinumd` and the bundled daemons are linked from `/usr/local/bin` and `~/.local/bin` once, at install time. If those links are missing or point to an old copy, the About tab shows **Repair**, and `serpantinum update` fixes them, asking for your password.
+- **Terminal for password prompts:** the **Update** and **Repair** buttons open the terminal set in Settings › Launcher › Terminal command. If that program isn't installed, they use `$TERMINAL`, `xdg-terminal-exec`, or the first of kitty, foot, Alacritty, Ghostty, WezTerm, Konsole, GNOME Terminal, Console, Xfce Terminal or xterm that is installed.
+- **Nix and package-managed installs:** NixOS/Nix-store installs show a notice to update your flake input, and manual PKGBUILD installs show a notice to update through your package manager. Neither ever downloads files or opens the installer.
+- **Local code edits:** installed version trees are read-only content-addressed hardlinks shared between versions, so editing a file under `~/.local/share/serpantinum/versions/` fails with "permission denied". Forcing the edit with `chmod` changes every version that shares the file, and `serpantinum update status --verify` reports it. To edit QML or scripts, run Serpantinum from a git checkout instead (detected automatically as a `dev` install).
+- **Installer compatibility:** re-running the curl installer remains supported for fresh installs, repairs, and migrating installs from v2.6.4 or older onto the self-updating layout.
 
 ## Fedora
 
@@ -94,7 +107,7 @@ makepkg -si
 For the latest commit instead of the latest release, use `cd serpantinum/packaging/aur/serpantinum-git`. `makepkg -si` installs the remaining dependencies with `pacman`, builds the package, and installs it.
 
 :::warning[IMPORTANT]
-Do not run the installer script on a system where Serpantinum is installed this way. It would place a second copy in `~/.local/share/serpantinum` and link it over the packaged one. Update by rebuilding the package, as described below, and use the steps that follow for anything the installer would otherwise do. If the in-app update notification offers to run the installer, ignore it.
+Do not run the installer script on a system where Serpantinum is installed this way. It would place a second copy in `~/.local/share/serpantinum` and link it over the packaged one. Update by rebuilding the package, as described below, and use the steps that follow for anything the installer would otherwise do. The in-app updater detects package-managed installs and reminds you to update through your package manager instead of downloading updates.
 :::
 
 ### What the package does

@@ -129,6 +129,22 @@ get_target_commit() {
     echo "$target_commit"
 }
 
+get_system_rev() {
+    local repo_root="$1"
+    local req_file="$repo_root/install/requirements.json"
+    if [ -f "$req_file" ]; then
+        python3 -c 'import json, sys; print(json.load(open(sys.argv[1])).get("system_rev", 1))' "$req_file" 2>/dev/null || echo "1"
+    else
+        echo "1"
+    fi
+}
+
+get_installed_system_rev() {
+    if [ -f "$VERSION_FILE" ]; then
+        awk -F= '/^SERPANTINUM_SYSTEM_REV=/{gsub(/["'\'' ]/, "", $2); print $2}' "$VERSION_FILE"
+    fi
+}
+
 write_version_state() {
     local version="${1:-"$DEFAULT_FALLBACK_VERSION"}"
     local commit="${2:-"unknown"}"
@@ -138,6 +154,7 @@ write_version_state() {
     local opt_sddm="${6:-true}"
     local sddm_wayland="${7:-false}"
     local full_wallpapers="${8:-true}"
+    local system_rev="${9:-}"
 
     if [[ -z "$commit" || "$commit" == "null" ]]; then
         commit="unknown"
@@ -158,6 +175,10 @@ write_version_state() {
         fi
     fi
 
+    if [[ -z "$system_rev" ]]; then
+        system_rev=$(get_installed_system_rev)
+    fi
+
     mkdir -p "$STATE_DIR"
     local tmp_file="${VERSION_FILE}.tmp.$$"
     cat <<EOF > "$tmp_file"
@@ -171,5 +192,8 @@ OPT_SDDM="$opt_sddm"
 SDDM_WAYLAND="$sddm_wayland"
 INSTALL_FULL_WALLPAPERS="$full_wallpapers"
 EOF
+    if [[ -n "$system_rev" ]]; then
+        printf 'SERPANTINUM_SYSTEM_REV="%s"\n' "$system_rev" >> "$tmp_file"
+    fi
     mv -f "$tmp_file" "$VERSION_FILE"
 }

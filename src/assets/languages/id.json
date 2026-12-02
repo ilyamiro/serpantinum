@@ -389,6 +389,10 @@
           "file_invalid": "File ini bukan preset yang valid",
           "file_toolarge": "File preset ini terlalu besar"
         }
+      },
+      "auto_update": {
+        "title": "Pembaruan otomatis",
+        "desc": "Unduh pembaruan di latar belakang dan pasang saat shell dimulai ulang"
       }
     },
     "display": {
@@ -1604,9 +1608,53 @@
   "updater": {
     "notification": {
       "app_name": "Pembaruan",
-      "action_open_guide": "Buka panduan",
-      "update_available_title": "Pembaruan tersedia: v{remote}",
-      "update_available_body": "Versi saat ini: v{local}. Klik untuk melihat catatan rilis dan memperbarui."
+      "update_available_title": "Pembaruan tersedia",
+      "failed_title": "Pembaruan gagal",
+      "available_body": "Serpantinum {version} tersedia. Jalankan serpantinum update untuk memasangnya.",
+      "ready_body": "Serpantinum {version} siap. Mulai ulang untuk memperbarui.",
+      "needs_system_body": "Serpantinum {version} memerlukan kata sandi Anda untuk menyelesaikan pemasangan.",
+      "action_restart": "Mulai ulang sekarang",
+      "action_update": "Perbarui",
+      "action_details": "Lihat detail"
+    },
+    "sidebar": {
+      "downloading": "Mengunduh {pct}%",
+      "ready": "Mulai ulang untuk memperbarui",
+      "needs_system": "Memerlukan kata sandi",
+      "failed": "Pembaruan gagal"
+    },
+    "about": {
+      "available": "Versi {version} tersedia",
+      "available_cli": "Jalankan serpantinum update di terminal untuk memasangnya.",
+      "downloading": "Mengunduh pembaruan…",
+      "ready": "Versi {version} siap",
+      "needs_system_title": "Pembaruan memerlukan kata sandi Anda",
+      "needs_system_desc": "Versi {version} memerlukan izin administrator untuk menyelesaikan pemasangan.",
+      "failed_title": "Pembaruan gagal",
+      "failed_generic": "Tidak dapat menyelesaikan pembaruan.",
+      "needs_installer": "Jalankan pemasang sekali untuk mengaktifkan pembaruan otomatis.",
+      "rolled_back": "Versi {version} gagal dimulai, jadi Serpantinum kembali ke {old}.",
+      "external_nix": "Versi {version} tersedia. Perbarui input flake Anda untuk memasangnya.",
+      "external_package": "Versi {version} tersedia. Perbarui melalui manajer paket Anda.",
+      "changelog": "Catatan perubahan",
+      "restart_now": "Mulai ulang sekarang",
+      "update": "Perbarui",
+      "retry": "Coba lagi",
+      "show_log": "Lihat log",
+      "dismiss": "Tutup",
+      "broken_links": "Beberapa perintah Serpantinum masih mengarah ke versi lama. Klik Perbaiki untuk memperbaikinya.",
+      "repair": "Perbaiki"
+    },
+    "reasons": {
+      "system_rev": "Paket atau konfigurasi sistem",
+      "quickshell": "Versi Quickshell lebih baru",
+      "ski": "Versi Ski lebih baru",
+      "migration": "Migrasi sistem ({id})",
+      "build": "Membangun {name} dari sumber"
+    },
+    "terminal": {
+      "close_prompt": "Tekan Enter untuk menutup jendela ini.",
+      "not_found": "Tidak ada aplikasi terminal yang ditemukan. Buka terminal dan jalankan serpantinum update."
     }
   },
   "polkit": {
@@ -2354,7 +2402,47 @@
     "set_desc": "Ubah pengaturan (notifications, idle, dock, sfx, theme, lang, wallpaper)",
     "trigger_desc": "Jalankan tindakan sekali jalan (idle, notifications, theme, firstlaunch)",
     "settings_desc": "Buka jendela pengaturan (opsional pada tab tertentu)",
-    "error_unknown_app": "Kesalahan: aplikasi tidak dikenal '{ID}'."
+    "error_unknown_app": "Kesalahan: aplikasi tidak dikenal '{ID}'.",
+    "update_desc": "Periksa, unduh, terapkan, atau kembalikan pembaruan Serpantinum",
+    "update": {
+      "help_usage": "Penggunaan: serpantinum update [check|status|rollback] [opsi]",
+      "help_desc": "Periksa, unduh, terapkan, atau kembalikan pembaruan Serpantinum.",
+      "help_cmd_update": "Periksa, unduh, jalankan langkah sistem jika perlu, dan mulai ulang",
+      "help_cmd_check": "Periksa pembaruan yang tersedia tanpa mengunduh",
+      "help_cmd_status": "Tampilkan status pembaru saat ini",
+      "help_cmd_rollback": "Kembalikan ke versi terpasang sebelumnya",
+      "external_nix": "Serpantinum dikelola oleh Nix. Perbarui input flake Anda.",
+      "external_package": "Serpantinum dikelola oleh manajer paket Anda. Perbarui melaluinya.",
+      "external_dev": "Serpantinum berjalan dari salinan pengembangan. Tarik perubahan dengan git.",
+      "needs_installer": "Instalasi ini memerlukan pemasang untuk beralih ke tata letak pembaruan mandiri. Jalankan: {cmd}",
+      "checking": "Memeriksa pembaruan...",
+      "check_failed": "Pemeriksaan pembaruan gagal: {error}",
+      "up_to_date": "Serpantinum {version} sudah terbaru.",
+      "available_simple": "Pembaruan tersedia: {current} -> {version}",
+      "available_system": "Pembaruan tersedia: {current} -> {version} (memerlukan langkah administrator: {reasons})",
+      "downloading": "Mengunduh Serpantinum {version}...",
+      "busy": "Pembaruan lain sedang berlangsung.",
+      "stage_failed": "Unduhan pembaruan gagal: {error}",
+      "running_system_steps": "Menjalankan langkah sistem untuk Serpantinum {version}...",
+      "system_failed": "Langkah pembaruan sistem gagal: {error}",
+      "cancelled": "Pembaruan dibatalkan.",
+      "ready": "Serpantinum {version} siap.",
+      "restart_prompt": "Mulai ulang shell sekarang untuk menyelesaikan pembaruan? [Y/n]",
+      "restarting": "Memulai ulang Serpantinum...",
+      "next_login": "Pembaruan siap. Akan diterapkan saat masuk berikutnya.",
+      "no_previous": "Tidak ada versi sebelumnya untuk dikembalikan.",
+      "rolled_back": "Dikembalikan dari {old} ke {new}.",
+      "status_state": "Status: {state}",
+      "status_kind": "Jenis instalasi: {kind}",
+      "status_current": "Versi saat ini: {version}",
+      "status_target": "Versi target: {version}",
+      "status_tier": "Tingkat: {tier}",
+      "status_error": "Kesalahan: {code} ({message})",
+      "status_log": "Log: {path}",
+      "repairing_links": "Memperbaiki tautan perintah Serpantinum. Izin administrator mungkin diperlukan.",
+      "links_repaired": "Tautan perintah diperbaiki.",
+      "repair_failed": "Tidak dapat memperbaiki tautan perintah."
+    }
   },
   "daemon": {
     "already_running": "Daemon sudah berjalan. Keluar...",
@@ -2531,7 +2619,8 @@
       "packages_row": "Ringkasan paket",
       "pkg_count_short": "{count} paket",
       "hint_fast_forward": "Percepat",
-      "preview_mode_switched": "Mode pratinjau: {mode}"
+      "preview_mode_switched": "Mode pratinjau: {mode}",
+      "self_update_hint": "Lain kali, jalankan serpantinum update atau cukup mulai ulang saat shell memberi tahu pembaruan sudah siap."
     },
     "deps": {
       "syncing": "Menyinkronkan dan memperbarui paket sistem (pacman -Syyu)...",
@@ -2556,7 +2645,9 @@
       "sddm_no_wayland_compositor": "Compositor Wayland yang didukung untuk layar login (kwin_wayland/weston) tidak ditemukan, SDDM menggunakan X11.",
       "sddm_no_xorg": "Xorg tidak ditemukan, SDDM menggunakan {compositor}.",
       "sddm_no_backend": "Xorg maupun compositor Wayland yang didukung untuk layar login (kwin_wayland/weston) tidak ditemukan di /usr/local/bin, /usr/bin atau /bin.",
-      "sddm_skipped": "Pengaturan SDDM dilewati: tidak ada server tampilan atau compositor login yang dapat digunakan. Display manager saat ini tidak diubah."
+      "sddm_skipped": "Pengaturan SDDM dilewati: tidak ada server tampilan atau compositor login yang dapat digunakan. Display manager saat ini tidak diubah.",
+      "waiting_lock": "Menunggu pembaruan latar belakang selesai...",
+      "links_failed": "Tidak dapat membuat tautan perintah di {dir}. Jalankan serpantinum update untuk memperbaikinya."
     },
     "audio": {
       "building": "Tidak ada mesin audio prakompilasi untuk sistem ini, membangun dari sumber...",
@@ -2625,6 +2716,12 @@
       "uninstall_stop": "Hentikan Serpantinum dan daemon",
       "uninstall_reset": "Kembalikan tema aplikasi dan bawaan Qt",
       "uninstall_remove": "Hapus berkas dan konfigurasi Serpantinum"
+    },
+    "self_update": {
+      "sudo_prompt": "Izin administrator diperlukan untuk menyelesaikan langkah pembaruan sistem.",
+      "sudo_cancelled": "Autentikasi administrator gagal atau dibatalkan.",
+      "lock_failed": "Tidak dapat memperoleh kunci pembaruan.",
+      "system_done": "Langkah pembaruan sistem selesai."
     }
   },
   "datetime": {

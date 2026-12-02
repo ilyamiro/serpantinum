@@ -398,6 +398,10 @@
         "add": "Додај распоред",
         "remove": "Уклони",
         "empty": "Још увек нема активних распореда."
+      },
+      "auto_update": {
+        "title": "Аутоматска ажурирања",
+        "desc": "Преузми ажурирања у позадини и инсталирај при поновном покретању љуске"
       }
     },
     "display": {
@@ -1613,9 +1617,53 @@
   "updater": {
     "notification": {
       "app_name": "Ажурирање",
-      "action_open_guide": "Отвори водич",
-      "update_available_title": "Доступно ажурирање: v{remote}",
-      "update_available_body": "Тренутна верзија: v{local}. Кликните да бисте видели списак измена и ажурирали програм."
+      "update_available_title": "Доступно ажурирање",
+      "failed_title": "Ажурирање није успело",
+      "available_body": "Serpantinum {version} је доступан. Покрените serpantinum update да бисте га инсталирали.",
+      "ready_body": "Serpantinum {version} је спреман. Поново покрените за ажурирање.",
+      "needs_system_body": "Serpantinum {version} захтева вашу лозинку за завршетак инсталације.",
+      "action_restart": "Поново покрени сада",
+      "action_update": "Ажурирај",
+      "action_details": "Прикажи детаље"
+    },
+    "sidebar": {
+      "downloading": "Преузимање {pct}%",
+      "ready": "Поново покрени за ажурирање",
+      "needs_system": "Потребна је лозинка",
+      "failed": "Ажурирање није успело"
+    },
+    "about": {
+      "available": "Верзија {version} је доступна",
+      "available_cli": "Покрените serpantinum update у терминалу да бисте га инсталирали.",
+      "downloading": "Преузимање ажурирања…",
+      "ready": "Верзија {version} је спремна",
+      "needs_system_title": "Ажурирање захтева вашу лозинку",
+      "needs_system_desc": "Верзија {version} захтева администраторске дозволе за завршетак.",
+      "failed_title": "Ажурирање није успело",
+      "failed_generic": "Није могуће завршити ажурирање.",
+      "needs_installer": "Покрените инсталер једном да бисте омогућили аутоматска ажурирања.",
+      "rolled_back": "Верзија {version} се није покренула, па се Serpantinum вратио на {old}.",
+      "external_nix": "Верзија {version} је доступна. Ажурирајте свој flake input.",
+      "external_package": "Верзија {version} је доступна. Ажурирајте је преко менаџера пакета.",
+      "changelog": "Листа промена",
+      "restart_now": "Поново покрени сада",
+      "update": "Ажурирај",
+      "retry": "Покушај поново",
+      "show_log": "Прикажи дневник",
+      "dismiss": "Одбаци",
+      "broken_links": "Неке команде Serpantinum-а и даље показују на стару верзију. Кликните Поправи да бисте то исправили.",
+      "repair": "Поправи"
+    },
+    "reasons": {
+      "system_rev": "Системски пакети или конфигурација",
+      "quickshell": "Новија верзија Quickshell-а",
+      "ski": "Новија верзија Ski-ја",
+      "migration": "Системска миграција ({id})",
+      "build": "Изградња {name} из изворног кода"
+    },
+    "terminal": {
+      "close_prompt": "Притисните Enter да бисте затворили овај прозор.",
+      "not_found": "Није пронађена апликација терминала. Отворите терминал и покрените serpantinum update."
     }
   },
   "polkit": {
@@ -2363,7 +2411,47 @@
     "set_desc": "Промени подешавање (обавештења, неактивност, доцк, звучни ефекти, тема, језик, позадина)",
     "trigger_desc": "Покрени једнократну радњу (неактивност, обавештења, тема, прво покретање)",
     "settings_desc": "Отвори прозор подешавања, по жељи на одређеној картици",
-    "error_unknown_app": "Грешка: непозната апликација '{ID}'."
+    "error_unknown_app": "Грешка: непозната апликација '{ID}'.",
+    "update_desc": "Провери, преузми, примени или врати ажурирања Serpantinuma",
+    "update": {
+      "help_usage": "Употреба: serpantinum update [check|status|rollback] [опције]",
+      "help_desc": "Провери, преузми, примени или врати ажурирања Serpantinuma.",
+      "help_cmd_update": "Провери, преузми, примени системске кораке ако треба и поново покрени",
+      "help_cmd_check": "Провери доступна ажурирања без преузимања",
+      "help_cmd_status": "Прикажи тренутно стање ажурирања",
+      "help_cmd_rollback": "Врати на претходну инсталирану верзију",
+      "external_nix": "Serpantinumom управља Nix. Ажурирајте свој flake input.",
+      "external_package": "Serpantinumom управља менаџер пакета. Ажурирајте га преко њега.",
+      "external_dev": "Serpantinum ради из развојног репозиторијума. Преузмите промене преко гита.",
+      "needs_installer": "Овој инсталацији је потребан инсталер за прелазак на самоажурирајући распоред. Покрените: {cmd}",
+      "checking": "Провера ажурирања...",
+      "check_failed": "Провера ажурирања није успела: {error}",
+      "up_to_date": "Serpantinum {version} је већ ажуран.",
+      "available_simple": "Доступно ажурирање: {current} -> {version}",
+      "available_system": "Доступно ажурирање: {current} -> {version} (захтева системске кораке: {reasons})",
+      "downloading": "Преузимање Serpantinum {version}...",
+      "busy": "Друго ажурирање је већ у току.",
+      "stage_failed": "Преузимање ажурирања није успело: {error}",
+      "running_system_steps": "Извршавање системских корака за Serpantinum {version}...",
+      "system_failed": "Системски кораци нису успели: {error}",
+      "cancelled": "Ажурирање је отказано.",
+      "ready": "Serpantinum {version} је спреман.",
+      "restart_prompt": "Поново покренути љуску сада да се заврши ажурирање? [Y/n]",
+      "restarting": "Поновно покретање Serpantinuma...",
+      "next_login": "Ажурирање је спремно. Примениће се при следећој пријави.",
+      "no_previous": "Нема претходне верзије за враћање.",
+      "rolled_back": "Враћено са {old} на {new}.",
+      "status_state": "Стање: {state}",
+      "status_kind": "Тип инсталације: {kind}",
+      "status_current": "Тренутна верзија: {version}",
+      "status_target": "Циљна верзија: {version}",
+      "status_tier": "Ниво: {tier}",
+      "status_error": "Грешка: {code} ({message})",
+      "status_log": "Дневник: {path}",
+      "repairing_links": "Поправљање веза до команди Serpantinum-а. Можда ће бити потребна администраторска дозвола.",
+      "links_repaired": "Везе до команди су поправљене.",
+      "repair_failed": "Није могуће поправити везе до команди."
+    }
   },
   "daemon": {
     "already_running": "Сервис је већ покренут. Излаз...",
@@ -2540,7 +2628,8 @@
       "packages_row": "Преглед пакета",
       "pkg_count_short": "{count} пак.",
       "hint_fast_forward": "Убрзај",
-      "preview_mode_switched": "Режим прегледа: {mode}"
+      "preview_mode_switched": "Режим прегледа: {mode}",
+      "self_update_hint": "Следећи пут покрените serpantinum update или једноставно поново покрените када љуска јави да је ажурирање спремно."
     },
     "deps": {
       "syncing": "Синхронизација и ажурирање системских пакета (pacman -Syu)...",
@@ -2583,7 +2672,9 @@
       "sddm_no_wayland_compositor": "Није пронађен подржани Wayland композитор за екран добродошлице (kwin_wayland/weston); за SDDM се користи X11.",
       "sddm_no_xorg": "Xorg није пронађен; за SDDM се користи {compositor}.",
       "sddm_no_backend": "Ни Xorg ни подржани Wayland композитор за екран добродошлице (kwin_wayland/weston) нису пронађени у директоријумима /usr/local/bin, /usr/bin или /bin.",
-      "sddm_skipped": "Прескаче се подешавање SDDM-а: није пронађен употребљив сервер приказа нити подржани композитор за екран добродошлице. Тренутни менаџер приказа остаје непромењен."
+      "sddm_skipped": "Прескаче се подешавање SDDM-а: није пронађен употребљив сервер приказа нити подржани композитор за екран добродошлице. Тренутни менаџер приказа остаје непромењен.",
+      "waiting_lock": "Чекање да се заврши позадинско ажурирање...",
+      "links_failed": "Није могуће направити везе до команди у {dir}. Покрените serpantinum update да бисте их поправили."
     },
     "gamma": {
       "installing": "Инсталација Serpantinum филтера плаве светлости...",
@@ -2634,6 +2725,12 @@
       "uninstall_stop": "Заустављање Serpantinum-а и демона",
       "uninstall_reset": "Враћање тема апликација и Qt подразумеваних вредности",
       "uninstall_remove": "Уклањање датотека и конфигурација Serpantinum-а"
+    },
+    "self_update": {
+      "sudo_prompt": "Потребне су администраторске дозволе за завршетак системских корака ажурирања.",
+      "sudo_cancelled": "Администраторска аутентификација није успела или је отказана.",
+      "lock_failed": "Није могуће добити закључавање ажурирања.",
+      "system_done": "Системски кораци ажурирања су завршени."
     }
   },
   "datetime": {

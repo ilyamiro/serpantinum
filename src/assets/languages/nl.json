@@ -389,6 +389,10 @@
           "file_invalid": "Dit bestand is geen geldige preset",
           "file_toolarge": "Dit presetbestand is te groot"
         }
+      },
+      "auto_update": {
+        "title": "Automatische updates",
+        "desc": "Updates op de achtergrond downloaden en installeren bij het herstarten van de shell"
       }
     },
     "display": {
@@ -1604,9 +1608,53 @@
   "updater": {
     "notification": {
       "app_name": "Bijwerken",
-      "action_open_guide": "Gids openen",
-      "update_available_title": "Update beschikbaar: v{remote}",
-      "update_available_body": "Huidige versie: v{local}. Klik om de changelog te bekijken en bij te werken."
+      "update_available_title": "Update beschikbaar",
+      "failed_title": "Update mislukt",
+      "available_body": "Serpantinum {version} is beschikbaar. Voer serpantinum update uit om het te installeren.",
+      "ready_body": "Serpantinum {version} is klaar. Herstart om bij te werken.",
+      "needs_system_body": "Serpantinum {version} heeft uw wachtwoord nodig om de installatie af te ronden.",
+      "action_restart": "Nu herstarten",
+      "action_update": "Bijwerken",
+      "action_details": "Details tonen"
+    },
+    "sidebar": {
+      "downloading": "Downloaden {pct}%",
+      "ready": "Herstart om bij te werken",
+      "needs_system": "Wachtwoord vereist",
+      "failed": "Update mislukt"
+    },
+    "about": {
+      "available": "Versie {version} is beschikbaar",
+      "available_cli": "Voer serpantinum update uit in een terminal om het te installeren.",
+      "downloading": "Update downloaden…",
+      "ready": "Versie {version} is klaar",
+      "needs_system_title": "Update heeft uw wachtwoord nodig",
+      "needs_system_desc": "Versie {version} vereist beheerdersrechten om de installatie te voltooien.",
+      "failed_title": "Update mislukt",
+      "failed_generic": "Kan de update niet voltooien.",
+      "needs_installer": "Voer de installer eenmalig uit om automatische updates in te schakelen.",
+      "rolled_back": "Versie {version} startte niet, dus Serpantinum is teruggekeerd naar {old}.",
+      "external_nix": "Versie {version} is beschikbaar. Werk uw flake-input bij.",
+      "external_package": "Versie {version} is beschikbaar. Werk bij via uw pakketbeheerder.",
+      "changelog": "Wijzigingen",
+      "restart_now": "Nu herstarten",
+      "update": "Bijwerken",
+      "retry": "Opnieuw proberen",
+      "show_log": "Logboek tonen",
+      "dismiss": "Sluiten",
+      "broken_links": "Sommige Serpantinum-opdrachten verwijzen nog naar een oude versie. Klik op Herstellen om dit op te lossen.",
+      "repair": "Herstellen"
+    },
+    "reasons": {
+      "system_rev": "Systeempakketten of configuratie",
+      "quickshell": "Nieuwere Quickshell-versie",
+      "ski": "Nieuwere Ski-versie",
+      "migration": "Systeemmigratie ({id})",
+      "build": "{name} bouwen vanaf broncode"
+    },
+    "terminal": {
+      "close_prompt": "Druk op Enter om dit venster te sluiten.",
+      "not_found": "Er is geen terminal-app gevonden. Open een terminal en voer serpantinum update uit."
     }
   },
   "polkit": {
@@ -2354,7 +2402,47 @@
     "set_desc": "Een instelling wijzigen (notifications, idle, dock, sfx, theme, lang, wallpaper)",
     "trigger_desc": "Een eenmalige actie uitvoeren (idle, notifications, theme, firstlaunch)",
     "settings_desc": "Instellingenvenster openen (optioneel op een bepaald tabblad)",
-    "error_unknown_app": "Fout: onbekende app '{ID}'."
+    "error_unknown_app": "Fout: onbekende app '{ID}'.",
+    "update_desc": "Serpantinum-updates controleren, downloaden, toepassen of terugdraaien",
+    "update": {
+      "help_usage": "Gebruik: serpantinum update [check|status|rollback] [opties]",
+      "help_desc": "Serpantinum-updates controleren, downloaden, toepassen of terugdraaien.",
+      "help_cmd_update": "Controleren, downloaden, systeemstappen uitvoeren indien nodig en herstarten",
+      "help_cmd_check": "Controleren op beschikbare updates zonder te downloaden",
+      "help_cmd_status": "Huidige updatestatus tonen",
+      "help_cmd_rollback": "Terugkeren naar de vorige geïnstalleerde versie",
+      "external_nix": "Serpantinum wordt beheerd door Nix. Werk uw flake-input bij.",
+      "external_package": "Serpantinum wordt beheerd door uw pakketbeheerder. Werk het daar bij.",
+      "external_dev": "Serpantinum draait vanuit een ontwikkelmap. Gebruik git pull.",
+      "needs_installer": "Deze installatie heeft de installer nodig om over te stappen op zelfupdates. Voer uit: {cmd}",
+      "checking": "Controleren op updates...",
+      "check_failed": "Updatecontrole mislukt: {error}",
+      "up_to_date": "Serpantinum {version} is al up-to-date.",
+      "available_simple": "Update beschikbaar: {current} -> {version}",
+      "available_system": "Update beschikbaar: {current} -> {version} (vereist systeemstappen: {reasons})",
+      "downloading": "Serpantinum {version} downloaden...",
+      "busy": "Er is al een andere update bezig.",
+      "stage_failed": "Downloaden van update mislukt: {error}",
+      "running_system_steps": "Systeemstappen uitvoeren voor Serpantinum {version}...",
+      "system_failed": "Systeemstappen mislukt: {error}",
+      "cancelled": "Update geannuleerd.",
+      "ready": "Serpantinum {version} is klaar.",
+      "restart_prompt": "Shell nu herstarten om de update te voltooien? [Y/n]",
+      "restarting": "Serpantinum herstarten...",
+      "next_login": "Update klaar. Deze wordt toegepast bij de volgende aanmelding.",
+      "no_previous": "Geen vorige versie beschikbaar om terug te draaien.",
+      "rolled_back": "Teruggedraaid van {old} naar {new}.",
+      "status_state": "Status: {state}",
+      "status_kind": "Installatietype: {kind}",
+      "status_current": "Huidige versie: {version}",
+      "status_target": "Doelversie: {version}",
+      "status_tier": "Niveau: {tier}",
+      "status_error": "Fout: {code} ({message})",
+      "status_log": "Logboek: {path}",
+      "repairing_links": "Opdrachtkoppelingen van Serpantinum worden hersteld. Mogelijk zijn beheerdersrechten nodig.",
+      "links_repaired": "Opdrachtkoppelingen hersteld.",
+      "repair_failed": "Kan de opdrachtkoppelingen niet herstellen."
+    }
   },
   "daemon": {
     "already_running": "Daemon draait al. Afsluiten...",
@@ -2531,7 +2619,8 @@
       "packages_row": "Pakketoverzicht",
       "pkg_count_short": "{count} pakk.",
       "hint_fast_forward": "Doorspoelen",
-      "preview_mode_switched": "Voorbeeldmodus: {mode}"
+      "preview_mode_switched": "Voorbeeldmodus: {mode}",
+      "self_update_hint": "Voer de volgende keer serpantinum update uit of herstart wanneer de shell aangeeft dat een update klaarstaat."
     },
     "steps": {
       "prepare": "Telemetrie en omgeving voorbereiden",
@@ -2574,7 +2663,9 @@
       "sddm_no_wayland_compositor": "Geen ondersteunde Wayland-compositor voor het inlogscherm (kwin_wayland/weston) gevonden, X11 wordt gebruikt voor SDDM.",
       "sddm_no_xorg": "Xorg niet gevonden, {compositor} wordt gebruikt voor SDDM.",
       "sddm_no_backend": "Noch Xorg noch een ondersteunde Wayland-compositor voor het inlogscherm (kwin_wayland/weston) is gevonden in /usr/local/bin, /usr/bin of /bin.",
-      "sddm_skipped": "SDDM-configuratie overgeslagen: geen bruikbare displayserver of inlogcompositor gevonden. De huidige displaymanager blijft ongewijzigd."
+      "sddm_skipped": "SDDM-configuratie overgeslagen: geen bruikbare displayserver of inlogcompositor gevonden. De huidige displaymanager blijft ongewijzigd.",
+      "waiting_lock": "Wachten tot een achtergrond-update is voltooid...",
+      "links_failed": "Kan de opdrachtkoppelingen in {dir} niet aanmaken. Voer serpantinum update uit om ze te herstellen."
     },
     "audio": {
       "building": "Geen vooraf gebouwde audio-engine voor dit systeem, wordt gebouwd vanuit de broncode...",
@@ -2625,6 +2716,12 @@
       "resetting": "App-thema's terugzetten naar de systeemstandaard...",
       "removing": "Serpantinum-bestanden verwijderen...",
       "done": "Serpantinum is verwijderd. Haal de autostartregel uit je compositorconfiguratie als je die niet meer nodig hebt."
+    },
+    "self_update": {
+      "sudo_prompt": "Beheerdersrechten zijn vereist om de systeemstappen van de update te voltooien.",
+      "sudo_cancelled": "Beheerdersauthenticatie is mislukt of geannuleerd.",
+      "lock_failed": "Kan de updatevergrendeling niet verkrijgen.",
+      "system_done": "Systeemstappen van de update voltooid."
     }
   },
   "datetime": {

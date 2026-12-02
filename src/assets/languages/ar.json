@@ -108,7 +108,47 @@
     "set_desc": "تغيير إعداد (notifications, idle, dock, sfx, theme, lang, wallpaper)",
     "trigger_desc": "تشغيل إجراء لمرة واحدة (idle, notifications, theme, firstlaunch)",
     "settings_desc": "فتح نافذة الإعدادات (اختياريًا على تبويب محدد)",
-    "error_unknown_app": "خطأ: تطبيق غير معروف '{ID}'."
+    "error_unknown_app": "خطأ: تطبيق غير معروف '{ID}'.",
+    "update_desc": "التحقق من تحديثات Serpantinum أو تنزيلها أو تطبيقها أو التراجع عنها",
+    "update": {
+      "help_usage": "الاستخدام: serpantinum update [check|status|rollback] [خيارات]",
+      "help_desc": "التحقق من تحديثات Serpantinum أو تنزيلها أو تطبيقها أو التراجع عنها.",
+      "help_cmd_update": "تحقق، نزّل، نفّذ خطوات النظام عند الحاجة وأعد التشغيل",
+      "help_cmd_check": "تحقق من التحديثات المتوفرة دون تنزيل",
+      "help_cmd_status": "عرض حالة أداة التحديث الحالية",
+      "help_cmd_rollback": "التراجع إلى الإصدار المثبت السابق",
+      "external_nix": "يُدار Serpantinum عبر Nix. حدّث مدخل flake لتثبيت أحدث إصدار.",
+      "external_package": "يُدار Serpantinum عبر مدير الحزم. حدّثه من خلاله.",
+      "external_dev": "يعمل Serpantinum من نسخة تطويرية. اسحب التغييرات عبر git.",
+      "needs_installer": "يحتاج هذا التثبيت إلى المثبّت للانتقال إلى بنية التحديث الذاتي. شغّل: {cmd}",
+      "checking": "جارٍ التحقق من التحديثات...",
+      "check_failed": "فشل التحقق من التحديثات: {error}",
+      "up_to_date": "Serpantinum {version} محدّث بالفعل.",
+      "available_simple": "يتوفر تحديث: {current} -> {version}",
+      "available_system": "يتوفر تحديث: {current} -> {version} (يتطلب خطوات مسؤول: {reasons})",
+      "downloading": "جارٍ تنزيل Serpantinum {version}...",
+      "busy": "هناك تحديث آخر قيد التنفيذ بالفعل.",
+      "stage_failed": "فشل تنزيل التحديث: {error}",
+      "running_system_steps": "جارٍ تنفيذ خطوات النظام لـ Serpantinum {version}...",
+      "system_failed": "فشلت خطوات تحديث النظام: {error}",
+      "cancelled": "تم إلغاء التحديث.",
+      "ready": "Serpantinum {version} جاهز.",
+      "restart_prompt": "إعادة تشغيل الواجهة الآن لإنهاء التحديث؟ [Y/n]",
+      "restarting": "جارٍ إعادة تشغيل Serpantinum...",
+      "next_login": "التحديث جاهز. سيُطبّق عند تسجيل الدخول التالي.",
+      "no_previous": "لا يوجد إصدار سابق متاح للتراجع إليه.",
+      "rolled_back": "تم التراجع من {old} إلى {new}.",
+      "status_state": "الحالة: {state}",
+      "status_kind": "نوع التثبيت: {kind}",
+      "status_current": "الإصدار الحالي: {version}",
+      "status_target": "الإصدار المستهدف: {version}",
+      "status_tier": "المستوى: {tier}",
+      "status_error": "خطأ: {code} ({message})",
+      "status_log": "السجل: {path}",
+      "repairing_links": "جارٍ إصلاح روابط أوامر Serpantinum. قد تكون صلاحية المسؤول مطلوبة.",
+      "links_repaired": "تم إصلاح روابط الأوامر.",
+      "repair_failed": "تعذّر إصلاح روابط الأوامر."
+    }
   },
   "clipboard": {
     "clear": "مسح",
@@ -1020,6 +1060,10 @@
           "file_invalid": "هذا الملف ليس إعدادًا مسبقًا صالحًا",
           "file_toolarge": "ملف الإعداد المسبق هذا كبير جدًا"
         }
+      },
+      "auto_update": {
+        "title": "التحديثات التلقائية",
+        "desc": "تنزيل التحديثات في الخلفية وتثبيتها عند إعادة تشغيل الواجهة"
       }
     },
     "idle": {
@@ -1758,7 +1802,9 @@
       "sddm_no_wayland_compositor": "لم يتم العثور على مركّب Wayland مدعوم لشاشة تسجيل الدخول (kwin_wayland/weston)، سيتم استخدام X11 لـ SDDM.",
       "sddm_no_xorg": "لم يتم العثور على Xorg، سيتم استخدام {compositor} لـ SDDM.",
       "sddm_no_backend": "لم يتم العثور على Xorg ولا على مركّب Wayland مدعوم لشاشة تسجيل الدخول (kwin_wayland/weston) في /usr/local/bin أو /usr/bin أو /bin.",
-      "sddm_skipped": "تم تخطي إعداد SDDM: لم يتم العثور على خادم عرض أو مركّب لشاشة تسجيل الدخول صالح للاستخدام. لم يتم تغيير مدير العرض الحالي."
+      "sddm_skipped": "تم تخطي إعداد SDDM: لم يتم العثور على خادم عرض أو مركّب لشاشة تسجيل الدخول صالح للاستخدام. لم يتم تغيير مدير العرض الحالي.",
+      "waiting_lock": "بانتظار انتهاء التحديث في الخلفية...",
+      "links_failed": "تعذّر إنشاء روابط الأوامر في {dir}. شغّل serpantinum update لإصلاحها."
     },
     "deps": {
       "all_installed": "-> جميع الحزم مثبتة بالفعل! تخطي مرحلة تنزيل الحزم.",
@@ -1916,7 +1962,8 @@
       "packages_row": "نظرة عامة على الحزم",
       "pkg_count_short": "{count} حزمة",
       "hint_fast_forward": "تقديم سريع",
-      "preview_mode_switched": "نمط المعاينة: {mode}"
+      "preview_mode_switched": "نمط المعاينة: {mode}",
+      "self_update_hint": "في المرة القادمة، شغّل serpantinum update أو أعد التشغيل عندما تخبرك الواجهة بأن التحديث جاهز."
     },
     "steps": {
       "prepare": "تهيئة القياس عن بُعد والبيئة",
@@ -1985,6 +2032,12 @@
       "resetting": "جارٍ إعادة سمات التطبيقات إلى الإعدادات الافتراضية للنظام...",
       "removing": "جارٍ إزالة ملفات Serpantinum...",
       "done": "تم إلغاء تثبيت Serpantinum. احذف سطر التشغيل التلقائي من إعدادات المؤلف إذا لم تعد بحاجة إليه."
+    },
+    "self_update": {
+      "sudo_prompt": "مطلوب إذن المسؤول لإكمال خطوات تحديث النظام.",
+      "sudo_cancelled": "فشلت مصادقة المسؤول أو تم إلغاؤها.",
+      "lock_failed": "تعذر الحصول على قفل التحديث.",
+      "system_done": "اكتملت خطوات تحديث النظام."
     }
   },
   "lock": {
@@ -2374,10 +2427,54 @@
   },
   "updater": {
     "notification": {
-      "action_open_guide": "فتح الدليل",
       "app_name": "التحديث",
-      "update_available_body": "الإصدار الحالي: v{local}. انقر لعرض سجل التغييرات والتحديث.",
-      "update_available_title": "يتوفر تحديث: v{remote}"
+      "update_available_title": "يتوفر تحديث",
+      "failed_title": "فشل التحديث",
+      "available_body": "Serpantinum {version} متوفر الآن. شغّل serpantinum update لتثبيته.",
+      "ready_body": "Serpantinum {version} جاهز. أعد التشغيل للتحديث.",
+      "needs_system_body": "يحتاج Serpantinum {version} إلى كلمة المرور لإكمال التثبيت.",
+      "action_restart": "إعادة التشغيل الآن",
+      "action_update": "تحديث",
+      "action_details": "عرض التفاصيل"
+    },
+    "sidebar": {
+      "downloading": "التنزيل {pct}%",
+      "ready": "أعد التشغيل للتحديث",
+      "needs_system": "التحديث يحتاج كلمة المرور",
+      "failed": "فشل التحديث"
+    },
+    "about": {
+      "available": "الإصدار {version} متوفر",
+      "available_cli": "شغّل serpantinum update في طرفية لتثبيته.",
+      "downloading": "جارٍ تنزيل التحديث…",
+      "ready": "الإصدار {version} جاهز",
+      "needs_system_title": "التحديث يحتاج إلى كلمة المرور",
+      "needs_system_desc": "يحتاج الإصدار {version} إلى صلاحيات المسؤول لإكمال التثبيت.",
+      "failed_title": "فشل التحديث",
+      "failed_generic": "تعذر إكمال التحديث.",
+      "needs_installer": "شغّل المثبّت مرة واحدة لتفعيل التحديثات التلقائية.",
+      "rolled_back": "لم يبدأ الإصدار {version}، لذلك عاد Serpantinum إلى {old}.",
+      "external_nix": "الإصدار {version} متوفر. حدّث مدخل flake لتثبيته.",
+      "external_package": "الإصدار {version} متوفر. حدّثه عبر مدير الحزم.",
+      "changelog": "سجل التغييرات",
+      "restart_now": "إعادة التشغيل الآن",
+      "update": "تحديث",
+      "retry": "إعادة المحاولة",
+      "show_log": "عرض السجل",
+      "dismiss": "إغلاق",
+      "broken_links": "لا تزال بعض أوامر Serpantinum تشير إلى إصدار قديم. انقر على إصلاح لإصلاحها.",
+      "repair": "إصلاح"
+    },
+    "reasons": {
+      "system_rev": "حزم أو إعدادات النظام",
+      "quickshell": "إصدار أحدث من Quickshell",
+      "ski": "إصدار أحدث من Ski",
+      "migration": "ترحيل النظام ({id})",
+      "build": "بناء {name} من المصدر"
+    },
+    "terminal": {
+      "close_prompt": "اضغط Enter لإغلاق هذه النافذة.",
+      "not_found": "لم يُعثر على تطبيق طرفية. افتح طرفية وشغّل serpantinum update."
     }
   },
   "volumepopup": {

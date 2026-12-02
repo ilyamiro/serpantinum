@@ -389,6 +389,10 @@
           "file_invalid": "Bu fayl etibarlı hazır ayar deyil",
           "file_toolarge": "Bu hazır ayar faylı çox böyükdür"
         }
+      },
+      "auto_update": {
+        "title": "Avtomatik yeniləmələr",
+        "desc": "Yeniləmələri arxa planda yüklə və qabıq yenidən başladıqda quraşdır"
       }
     },
     "display": {
@@ -1604,9 +1608,53 @@
   "updater": {
     "notification": {
       "app_name": "Yeniləmə",
-      "action_open_guide": "Bələdçini aç",
-      "update_available_title": "Yeniləmə mövcuddur: v{remote}",
-      "update_available_body": "Cari versiya: v{local}. Dəyişiklik tarixçəsinə baxmaq və yeniləmək üçün klikləyin."
+      "update_available_title": "Yeniləmə mövcuddur",
+      "failed_title": "Yeniləmə uğursuz oldu",
+      "available_body": "Serpantinum {version} mövcuddur. Quraşdırmaq üçün serpantinum update əmrini işə salın.",
+      "ready_body": "Serpantinum {version} hazırdır. Yeniləmək üçün yenidən başladın.",
+      "needs_system_body": "Serpantinum {version} quraşdırmasını tamamlamaq üçün şifrəniz tələb olunur.",
+      "action_restart": "İndi yenidən başlat",
+      "action_update": "Yenilə",
+      "action_details": "Təfərrüatlar"
+    },
+    "sidebar": {
+      "downloading": "Yüklənir {pct}%",
+      "ready": "Yeniləmək üçün yenidən başlat",
+      "needs_system": "Yeniləmə şifrə tələb edir",
+      "failed": "Yeniləmə uğursuz oldu"
+    },
+    "about": {
+      "available": "{version} versiyası mövcuddur",
+      "available_cli": "Quraşdırmaq üçün terminalda serpantinum update əmrini işə salın.",
+      "downloading": "Yeniləmə yüklənir…",
+      "ready": "{version} versiyası hazırdır",
+      "needs_system_title": "Yeniləmə şifrənizi tələb edir",
+      "needs_system_desc": "{version} versiyasını tamamlamaq üçün administrator icazəsi lazımdır.",
+      "failed_title": "Yeniləmə uğursuz oldu",
+      "failed_generic": "Yeniləməni tamamlamaq mümkün olmadı.",
+      "needs_installer": "Avtomatik yeniləmələri aktivləşdirmək üçün quraşdırıcını bir dəfə işə salın.",
+      "rolled_back": "{version} versiyası başlamadı, ona görə Serpantinum {old} versiyasına qayıtdı.",
+      "external_nix": "{version} versiyası mövcuddur. Flake girişinizi yeniləyin.",
+      "external_package": "{version} versiyası mövcuddur. Paket menecerindən yeniləyin.",
+      "changelog": "Dəyişikliklər",
+      "restart_now": "İndi yenidən başlat",
+      "update": "Yenilə",
+      "retry": "Yenidən cəhd et",
+      "show_log": "Jurnalı göstər",
+      "dismiss": "Bağla",
+      "broken_links": "Bəzi Serpantinum əmrləri hələ də köhnə versiyaya işarə edir. Düzəltmək üçün Bərpa et düyməsinə klikləyin.",
+      "repair": "Bərpa et"
+    },
+    "reasons": {
+      "system_rev": "Sistem paketləri və ya konfiqurasiya",
+      "quickshell": "Daha yeni Quickshell versiyası",
+      "ski": "Daha yeni Ski versiyası",
+      "migration": "Sistem miqrasiyası ({id})",
+      "build": "{name} mənbədən qurulur"
+    },
+    "terminal": {
+      "close_prompt": "Bu pəncərəni bağlamaq üçün Enter düyməsini basın.",
+      "not_found": "Terminal tətbiqi tapılmadı. Terminal açın və serpantinum update əmrini işə salın."
     }
   },
   "polkit": {
@@ -2354,7 +2402,47 @@
     "set_desc": "Ayarı dəyişmək (notifications, idle, dock, sfx, theme, lang, wallpaper)",
     "trigger_desc": "Birdəfəlik əməliyyat icra etmək (idle, notifications, theme, firstlaunch)",
     "settings_desc": "Ayarlar pəncərəsini aç (istəyə görə müəyyən tabda)",
-    "error_unknown_app": "Xəta: naməlum tətbiq '{ID}'."
+    "error_unknown_app": "Xəta: naməlum tətbiq '{ID}'.",
+    "update_desc": "Serpantinum yeniləmələrini yoxla, yüklə, tətbiq et və ya geri qaytar",
+    "update": {
+      "help_usage": "İstifadə: serpantinum update [check|status|rollback] [seçimlər]",
+      "help_desc": "Serpantinum yeniləmələrini yoxla, yüklə, tətbiq et və ya geri qaytar.",
+      "help_cmd_update": "Yoxla, yüklə, lazım olduqda sistem addımlarını icra et və yenidən başlat",
+      "help_cmd_check": "Yükləmədən mövcud yeniləmələri yoxla",
+      "help_cmd_status": "Cari yeniləmə vəziyyətini göstər",
+      "help_cmd_rollback": "Əvvəlki quraşdırılmış versiyaya qayıt",
+      "external_nix": "Serpantinum Nix ilə idarə olunur. Flake girişinizi yeniləyin.",
+      "external_package": "Serpantinum paket meneceri ilə idarə olunur. Onun vasitəsilə yeniləyin.",
+      "external_dev": "Serpantinum inkişaf qovluğundan işləyir. Dəyişiklikləri git ilə çəkin.",
+      "needs_installer": "Bu quraşdırma özünü yeniləyən struktura keçmək üçün quraşdırıcı tələb edir. İcra edin: {cmd}",
+      "checking": "Yeniləmələr yoxlanılır...",
+      "check_failed": "Yeniləmə yoxlanışı uğursuz oldu: {error}",
+      "up_to_date": "Serpantinum {version} artıq ən son versiyadadır.",
+      "available_simple": "Yeniləmə mövcuddur: {current} -> {version}",
+      "available_system": "Yeniləmə mövcuddur: {current} -> {version} (sistem addımları tələb olunur: {reasons})",
+      "downloading": "Serpantinum {version} yüklənir...",
+      "busy": "Başqa bir yeniləmə artıq davam edir.",
+      "stage_failed": "Yeniləmə yüklənmədi: {error}",
+      "running_system_steps": "Serpantinum {version} üçün sistem addımları icra olunur...",
+      "system_failed": "Sistem addımları uğursuz oldu: {error}",
+      "cancelled": "Yeniləmə ləğv edildi.",
+      "ready": "Serpantinum {version} hazırdır.",
+      "restart_prompt": "Yeniləməni tamamlamaq üçün qabığı indi yenidən başladaq? [Y/n]",
+      "restarting": "Serpantinum yenidən başladılır...",
+      "next_login": "Yeniləmə hazırdır. Növbəti girişdə tətbiq olunacaq.",
+      "no_previous": "Geri qayıtmaq üçün əvvəlki versiya yoxdur.",
+      "rolled_back": "{old} versiyasından {new} versiyasına qaytarıldı.",
+      "status_state": "Vəziyyət: {state}",
+      "status_kind": "Quraşdırma növü: {kind}",
+      "status_current": "Cari versiya: {version}",
+      "status_target": "Hədəf versiya: {version}",
+      "status_tier": "Səviyyə: {tier}",
+      "status_error": "Xəta: {code} ({message})",
+      "status_log": "Jurnal: {path}",
+      "repairing_links": "Serpantinum əmr keçidləri bərpa olunur. Administrator icazəsi tələb oluna bilər.",
+      "links_repaired": "Əmr keçidləri bərpa olundu.",
+      "repair_failed": "Əmr keçidləri bərpa oluna bilmədi."
+    }
   },
   "daemon": {
     "already_running": "Arxa plan xidməti artıq işləyir. Çıxılır...",
@@ -2531,7 +2619,8 @@
       "packages_row": "Paket icmalı",
       "pkg_count_short": "{count} paket",
       "hint_fast_forward": "İrəli ötür",
-      "preview_mode_switched": "Önizləmə rejimi: {mode}"
+      "preview_mode_switched": "Önizləmə rejimi: {mode}",
+      "self_update_hint": "Növbəti dəfə serpantinum update əmrini işə salın və ya qabıq yeniləmənin hazır olduğunu bildirdikdə yenidən başladın."
     },
     "steps": {
       "prepare": "Telemetriya və mühiti hazırla",
@@ -2574,7 +2663,9 @@
       "sddm_no_wayland_compositor": "Giriş ekranı üçün dəstəklənən Wayland kompozitoru (kwin_wayland/weston) tapılmadı, SDDM üçün X11 istifadə olunur.",
       "sddm_no_xorg": "Xorg tapılmadı, SDDM üçün {compositor} istifadə olunur.",
       "sddm_no_backend": "/usr/local/bin, /usr/bin və ya /bin içində nə Xorg, nə də giriş ekranı üçün dəstəklənən Wayland kompozitoru (kwin_wayland/weston) tapıldı.",
-      "sddm_skipped": "SDDM quraşdırılması ötürüldü: istifadə oluna bilən ekran serveri və ya giriş kompozitoru tapılmadı. Cari ekran meneceri dəyişdirilmədi."
+      "sddm_skipped": "SDDM quraşdırılması ötürüldü: istifadə oluna bilən ekran serveri və ya giriş kompozitoru tapılmadı. Cari ekran meneceri dəyişdirilmədi.",
+      "waiting_lock": "Arxa plan yeniləməsinin bitməsi gözlənilir...",
+      "links_failed": "{dir} qovluğunda əmr keçidləri yaradıla bilmədi. Onları düzəltmək üçün serpantinum update əmrini işə salın."
     },
     "audio": {
       "building": "Bu sistem üçün hazır səs mühərriki yoxdur, mənbədən qurulur...",
@@ -2625,6 +2716,12 @@
       "resetting": "Tətbiq mövzuları sistem standartlarına qaytarılır...",
       "removing": "Serpantinum faylları silinir...",
       "done": "Serpantinum silindi. Artıq lazım deyilsə, avtomatik başlatma sətrini kompozitor konfiqurasiyasından silin."
+    },
+    "self_update": {
+      "sudo_prompt": "Sistem yeniləmə addımlarını tamamlamaq üçün administrator icazəsi tələb olunur.",
+      "sudo_cancelled": "Administrator təsdiqi uğursuz oldu və ya ləğv edildi.",
+      "lock_failed": "Yeniləmə kilidi əldə edilə bilmədi.",
+      "system_done": "Sistem yeniləmə addımları tamamlandı."
     }
   },
   "datetime": {

@@ -389,6 +389,10 @@
           "file_invalid": "Este archivo no es un preajuste válido",
           "file_toolarge": "Este archivo de preajuste es demasiado grande"
         }
+      },
+      "auto_update": {
+        "title": "Actualizaciones automáticas",
+        "desc": "Descargar actualizaciones en segundo plano e instalarlas al reiniciar el entorno"
       }
     },
     "display": {
@@ -1605,9 +1609,53 @@
   "updater": {
     "notification": {
       "app_name": "Actualización",
-      "action_open_guide": "Abrir guía",
-      "update_available_title": "Actualización disponible: v{remote}",
-      "update_available_body": "Versión actual: v{local}. Haz clic para ver el registro de cambios y actualizar."
+      "update_available_title": "Actualización disponible",
+      "failed_title": "Error al actualizar",
+      "available_body": "Serpantinum {version} está disponible. Ejecuta serpantinum update para instalarlo.",
+      "ready_body": "Serpantinum {version} está listo. Reinicia para actualizar.",
+      "needs_system_body": "Serpantinum {version} necesita tu contraseña para finalizar la instalación.",
+      "action_restart": "Reiniciar ahora",
+      "action_update": "Actualizar",
+      "action_details": "Ver detalles"
+    },
+    "sidebar": {
+      "downloading": "Descargando {pct}%",
+      "ready": "Reiniciar para actualizar",
+      "needs_system": "Requiere tu contraseña",
+      "failed": "Error al actualizar"
+    },
+    "about": {
+      "available": "La versión {version} está disponible",
+      "available_cli": "Ejecuta serpantinum update en una terminal para instalarlo.",
+      "downloading": "Descargando actualización…",
+      "ready": "La versión {version} está lista",
+      "needs_system_title": "La actualización requiere tu contraseña",
+      "needs_system_desc": "La versión {version} necesita permisos de administrador para terminar.",
+      "failed_title": "Error al actualizar",
+      "failed_generic": "No se pudo completar la actualización.",
+      "needs_installer": "Ejecuta el instalador una vez para activar las actualizaciones automáticas.",
+      "rolled_back": "La versión {version} no inició, así que Serpantinum volvió a {old}.",
+      "external_nix": "La versión {version} está disponible. Actualiza tu entrada flake para instalarla.",
+      "external_package": "La versión {version} está disponible. Actualízala desde tu gestor de paquetes.",
+      "changelog": "Registro de cambios",
+      "restart_now": "Reiniciar ahora",
+      "update": "Actualizar",
+      "retry": "Reintentar",
+      "show_log": "Ver registro",
+      "dismiss": "Descartar",
+      "broken_links": "Algunos comandos de Serpantinum aún apuntan a una versión antigua. Haz clic en Reparar para corregirlo.",
+      "repair": "Reparar"
+    },
+    "reasons": {
+      "system_rev": "Paquetes o configuración del sistema",
+      "quickshell": "Versión más reciente de Quickshell",
+      "ski": "Versión más reciente de Ski",
+      "migration": "Migración del sistema ({id})",
+      "build": "Compilando {name} desde el código fuente"
+    },
+    "terminal": {
+      "close_prompt": "Pulsa Intro para cerrar esta ventana.",
+      "not_found": "No se encontró ninguna aplicación de terminal. Abre una terminal y ejecuta serpantinum update."
     }
   },
   "polkit": {
@@ -2355,7 +2403,47 @@
     "set_desc": "Cambiar un ajuste (notifications, idle, dock, sfx, theme, lang, wallpaper)",
     "trigger_desc": "Ejecutar una acción puntual (idle, notifications, theme, firstlaunch)",
     "settings_desc": "Abrir la ventana de ajustes (opcionalmente en una pestaña)",
-    "error_unknown_app": "Error: aplicación desconocida '{ID}'."
+    "error_unknown_app": "Error: aplicación desconocida '{ID}'.",
+    "update_desc": "Comprobar, descargar, aplicar o revertir actualizaciones de Serpantinum",
+    "update": {
+      "help_usage": "Uso: serpantinum update [check|status|rollback] [opciones]",
+      "help_desc": "Comprobar, descargar, aplicar o revertir actualizaciones de Serpantinum.",
+      "help_cmd_update": "Comprobar, descargar, aplicar pasos del sistema si es necesario y reiniciar",
+      "help_cmd_check": "Comprobar actualizaciones disponibles sin descargar",
+      "help_cmd_status": "Mostrar el estado actual del actualizador",
+      "help_cmd_rollback": "Volver a la versión instalada anterior",
+      "external_nix": "Serpantinum está gestionado por Nix. Actualice su entrada flake.",
+      "external_package": "Serpantinum está gestionado por su gestor de paquetes. Actualícelo desde allí.",
+      "external_dev": "Serpantinum se ejecuta desde un repositorio de desarrollo. Use git pull.",
+      "needs_installer": "Esta instalación necesita el instalador para cambiar al diseño autoactualizable. Ejecute: {cmd}",
+      "checking": "Buscando actualizaciones...",
+      "check_failed": "Error al buscar actualizaciones: {error}",
+      "up_to_date": "Serpantinum {version} ya está actualizado.",
+      "available_simple": "Actualización disponible: {current} -> {version}",
+      "available_system": "Actualización disponible: {current} -> {version} (requiere pasos de administrador: {reasons})",
+      "downloading": "Descargando Serpantinum {version}...",
+      "busy": "Ya hay otra actualización en curso.",
+      "stage_failed": "Error al descargar la actualización: {error}",
+      "running_system_steps": "Ejecutando pasos del sistema para Serpantinum {version}...",
+      "system_failed": "Error en los pasos del sistema: {error}",
+      "cancelled": "Actualización cancelada.",
+      "ready": "Serpantinum {version} está listo.",
+      "restart_prompt": "¿Reiniciar el entorno ahora para terminar la actualización? [Y/n]",
+      "restarting": "Reiniciando Serpantinum...",
+      "next_login": "Actualización lista. Se aplicará en el próximo inicio de sesión.",
+      "no_previous": "No hay una versión anterior disponible para revertir.",
+      "rolled_back": "Revertido de {old} a {new}.",
+      "status_state": "Estado: {state}",
+      "status_kind": "Tipo de instalación: {kind}",
+      "status_current": "Versión actual: {version}",
+      "status_target": "Versión objetivo: {version}",
+      "status_tier": "Nivel: {tier}",
+      "status_error": "Error: {code} ({message})",
+      "status_log": "Registro: {path}",
+      "repairing_links": "Reparando los enlaces de comandos de Serpantinum. Puede que se necesite permiso de administrador.",
+      "links_repaired": "Enlaces de comandos reparados.",
+      "repair_failed": "No se pudieron reparar los enlaces de comandos."
+    }
   },
   "daemon": {
     "already_running": "El demonio ya está en ejecución. Saliendo...",
@@ -2532,7 +2620,8 @@
       "packages_row": "Resumen de paquetes",
       "pkg_count_short": "{count} paq.",
       "hint_fast_forward": "Avance rápido",
-      "preview_mode_switched": "Modo de vista previa: {mode}"
+      "preview_mode_switched": "Modo de vista previa: {mode}",
+      "self_update_hint": "La próxima vez, ejecute serpantinum update o simplemente reinicie cuando el entorno avise que hay una actualización lista."
     },
     "steps": {
       "prepare": "Preparar telemetría y entorno",
@@ -2575,7 +2664,9 @@
       "sddm_no_wayland_compositor": "No se encontró un compositor Wayland compatible para la pantalla de inicio de sesión (kwin_wayland/weston), se usa X11 para SDDM.",
       "sddm_no_xorg": "No se encontró Xorg, se usa {compositor} para SDDM.",
       "sddm_no_backend": "No se encontró Xorg ni un compositor Wayland compatible para la pantalla de inicio de sesión (kwin_wayland/weston) en /usr/local/bin, /usr/bin o /bin.",
-      "sddm_skipped": "Se omite la configuración de SDDM: no se encontró un servidor gráfico ni un compositor de inicio de sesión utilizable. El gestor de pantalla actual no se modifica."
+      "sddm_skipped": "Se omite la configuración de SDDM: no se encontró un servidor gráfico ni un compositor de inicio de sesión utilizable. El gestor de pantalla actual no se modifica.",
+      "waiting_lock": "Esperando a que termine una actualización en segundo plano...",
+      "links_failed": "No se pudieron crear los enlaces de comandos en {dir}. Ejecuta serpantinum update para repararlos."
     },
     "audio": {
       "building": "No hay un motor de audio precompilado para este sistema, compilándolo desde el código fuente...",
@@ -2626,6 +2717,12 @@
       "resetting": "Restableciendo los temas de las apps a los valores predeterminados del sistema...",
       "removing": "Eliminando archivos de Serpantinum...",
       "done": "Serpantinum se ha desinstalado. Quita su línea de inicio automático de la configuración del compositor si ya no la necesitas."
+    },
+    "self_update": {
+      "sudo_prompt": "Se requieren permisos de administrador para finalizar los pasos del sistema.",
+      "sudo_cancelled": "La autenticación de administrador falló o fue cancelada.",
+      "lock_failed": "No se pudo obtener el bloqueo de actualización.",
+      "system_done": "Pasos de actualización del sistema completados."
     }
   },
   "datetime": {

@@ -389,6 +389,10 @@
           "file_invalid": "此檔案不是有效的預設",
           "file_toolarge": "此預設檔案過大"
         }
+      },
+      "auto_update": {
+        "title": "自動更新",
+        "desc": "在背景下載更新並於桌面重新啟動時安裝"
       }
     },
     "display": {
@@ -1604,9 +1608,53 @@
   "updater": {
     "notification": {
       "app_name": "更新",
-      "action_open_guide": "開啟設定指南",
-      "update_available_title": "有可用更新：v{remote}",
-      "update_available_body": "目前版本：v{local}。按一下以檢視更新記錄並進行更新。"
+      "update_available_title": "有可用更新",
+      "failed_title": "更新失敗",
+      "available_body": "Serpantinum {version} 已發布。執行 serpantinum update 進行安裝。",
+      "ready_body": "Serpantinum {version} 已就緒，重新啟動以完成更新。",
+      "needs_system_body": "Serpantinum {version} 需要您的密碼以完成安裝。",
+      "action_restart": "立即重啟",
+      "action_update": "更新",
+      "action_details": "顯示詳情"
+    },
+    "sidebar": {
+      "downloading": "下載中 {pct}%",
+      "ready": "重啟以更新",
+      "needs_system": "更新需要密碼",
+      "failed": "更新失敗"
+    },
+    "about": {
+      "available": "版本 {version} 可用",
+      "available_cli": "在終端機中執行 serpantinum update 進行安裝。",
+      "downloading": "正在下載更新…",
+      "ready": "版本 {version} 已就緒",
+      "needs_system_title": "更新需要您的密碼",
+      "needs_system_desc": "版本 {version} 需要管理員權限以完成安裝。",
+      "failed_title": "更新失敗",
+      "failed_generic": "無法完成更新。",
+      "needs_installer": "請執行一次安裝腳本以啟用自動更新。",
+      "rolled_back": "版本 {version} 未能啟動，Serpantinum 已還原至 {old}。",
+      "external_nix": "版本 {version} 可用，請更新您的 flake 輸入以安裝。",
+      "external_package": "版本 {version} 可用，請透過套件管理器更新。",
+      "changelog": "更新日誌",
+      "restart_now": "立即重啟",
+      "update": "更新",
+      "retry": "重試",
+      "show_log": "顯示日誌",
+      "dismiss": "關閉",
+      "broken_links": "部分 Serpantinum 指令仍指向舊版本。點選「修復」即可解決。",
+      "repair": "修復"
+    },
+    "reasons": {
+      "system_rev": "系統套件或設定",
+      "quickshell": "更新的 Quickshell 版本",
+      "ski": "更新的 Ski 版本",
+      "migration": "系統遷移 ({id})",
+      "build": "從原始碼建置 {name}"
+    },
+    "terminal": {
+      "close_prompt": "按 Enter 鍵關閉此視窗。",
+      "not_found": "找不到終端機應用程式。請開啟終端機並執行 serpantinum update。"
     }
   },
   "polkit": {
@@ -2354,7 +2402,47 @@
     "set_desc": "變更設定 (notifications, idle, dock, sfx, theme, lang, wallpaper)",
     "trigger_desc": "執行一次性操作 (idle, notifications, theme, firstlaunch)",
     "settings_desc": "開啟設定視窗（可指定分頁）",
-    "error_unknown_app": "錯誤：未知的應用程式 '{ID}'。"
+    "error_unknown_app": "錯誤：未知的應用程式 '{ID}'。",
+    "update_desc": "檢查、下載、套用或回滾 Serpantinum 更新",
+    "update": {
+      "help_usage": "用法: serpantinum update [check|status|rollback] [選項]",
+      "help_desc": "檢查、下載、套用或回滾 Serpantinum 更新。",
+      "help_cmd_update": "檢查、下載、視需要執行系統步驟並重新啟動",
+      "help_cmd_check": "僅檢查可用更新而不下載",
+      "help_cmd_status": "顯示目前的更新器狀態",
+      "help_cmd_rollback": "回滾至上一個已安裝的版本",
+      "external_nix": "Serpantinum 由 Nix 管理。請更新您的 flake 輸入以安裝最新版本。",
+      "external_package": "Serpantinum 由套件管理器管理。請透過套件管理器更新。",
+      "external_dev": "Serpantinum 正在從開發目錄執行。請使用 git 拉取更新。",
+      "needs_installer": "目前安裝需要執行安裝腳本以切換至自動更新結構。請執行: {cmd}",
+      "checking": "正在檢查更新...",
+      "check_failed": "檢查更新失敗: {error}",
+      "up_to_date": "Serpantinum {version} 已是最新版本。",
+      "available_simple": "發現可用更新: {current} -> {version}",
+      "available_system": "發現可用更新: {current} -> {version} (需要管理員步驟: {reasons})",
+      "downloading": "正在下載 Serpantinum {version}...",
+      "busy": "已有另一個更新正在進行中。",
+      "stage_failed": "下載更新失敗: {error}",
+      "running_system_steps": "正在為 Serpantinum {version} 執行系統更新步驟...",
+      "system_failed": "系統更新步驟失敗: {error}",
+      "cancelled": "更新已取消。",
+      "ready": "Serpantinum {version} 已就緒。",
+      "restart_prompt": "是否立即重新啟動桌面環境以完成更新？[Y/n]",
+      "restarting": "正在重新啟動 Serpantinum...",
+      "next_login": "更新已就緒，將於下次登入時套用。",
+      "no_previous": "沒有可回滾的舊版本。",
+      "rolled_back": "已從 {old} 回滾至 {new}。",
+      "status_state": "狀態: {state}",
+      "status_kind": "安裝類型: {kind}",
+      "status_current": "目前版本: {version}",
+      "status_target": "目標版本: {version}",
+      "status_tier": "層級: {tier}",
+      "status_error": "錯誤: {code} ({message})",
+      "status_log": "日誌: {path}",
+      "repairing_links": "正在修復 Serpantinum 指令連結，可能需要管理員權限。",
+      "links_repaired": "指令連結已修復。",
+      "repair_failed": "無法修復指令連結。"
+    }
   },
   "daemon": {
     "already_running": "常駐程式已在執行中。正在結束...",
@@ -2531,7 +2619,8 @@
       "packages_row": "套件概覽",
       "pkg_count_short": "{count} 個套件",
       "hint_fast_forward": "快轉",
-      "preview_mode_switched": "預覽模式：{mode}"
+      "preview_mode_switched": "預覽模式：{mode}",
+      "self_update_hint": "下次只需執行 serpantinum update，或在桌面提示更新就緒時重新啟動即可。"
     },
     "deps": {
       "syncing": "正在同步並更新系統套件 (pacman -syyu)...",
@@ -2556,7 +2645,9 @@
       "sddm_no_wayland_compositor": "找不到登入畫面支援的 Wayland 合成器（kwin_wayland/weston），SDDM 將使用 X11。",
       "sddm_no_xorg": "找不到 Xorg，SDDM 將使用 {compositor}。",
       "sddm_no_backend": "在 /usr/local/bin、/usr/bin 或 /bin 中既找不到 Xorg，也找不到登入畫面支援的 Wayland 合成器（kwin_wayland/weston）。",
-      "sddm_skipped": "已略過 SDDM 設定：找不到可用的顯示伺服器或登入合成器。目前的顯示管理器保持不變。"
+      "sddm_skipped": "已略過 SDDM 設定：找不到可用的顯示伺服器或登入合成器。目前的顯示管理器保持不變。",
+      "waiting_lock": "正在等待背景更新完成...",
+      "links_failed": "無法在 {dir} 中建立指令連結。請執行 serpantinum update 進行修復。"
     },
     "audio": {
       "building": "此系統沒有預先編譯的音訊引擎，正在從原始碼建置...",
@@ -2625,6 +2716,12 @@
       "uninstall_stop": "停止 Serpantinum 及其常駐程式",
       "uninstall_reset": "重設應用程式主題與 Qt 預設值",
       "uninstall_remove": "移除 Serpantinum 檔案與設定"
+    },
+    "self_update": {
+      "sudo_prompt": "需要管理員權限以完成系統更新步驟。",
+      "sudo_cancelled": "管理員驗證失敗或已取消。",
+      "lock_failed": "無法取得更新鎖定。",
+      "system_done": "系統更新步驟已完成。"
     }
   },
   "datetime": {

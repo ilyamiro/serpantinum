@@ -389,6 +389,10 @@
           "file_invalid": "Цей файл не є дійсним пресетом",
           "file_toolarge": "Файл пресета завеликий"
         }
+      },
+      "auto_update": {
+        "title": "Автоматичні оновлення",
+        "desc": "Завантажувати оновлення у фоні та встановлювати під час перезапуску оболонки"
       }
     },
     "display": {
@@ -1605,9 +1609,53 @@
   "updater": {
     "notification": {
       "app_name": "Оновлення",
-      "action_open_guide": "Відкрити посібник",
-      "update_available_title": "Доступне оновлення: v{remote}",
-      "update_available_body": "Поточна версія: v{local}. Натисніть, щоб переглянути список змін і оновити."
+      "update_available_title": "Доступне оновлення",
+      "failed_title": "Помилка оновлення",
+      "available_body": "Доступна версія Serpantinum {version}. Виконайте serpantinum update, щоб установити її.",
+      "ready_body": "Serpantinum {version} готовий. Перезапустіть для оновлення.",
+      "needs_system_body": "Для завершення встановлення Serpantinum {version} потрібен ваш пароль.",
+      "action_restart": "Перезапустити зараз",
+      "action_update": "Оновити",
+      "action_details": "Докладніше"
+    },
+    "sidebar": {
+      "downloading": "Завантаження {pct}%",
+      "ready": "Перезапустити для оновлення",
+      "needs_system": "Для оновлення потрібен пароль",
+      "failed": "Помилка оновлення"
+    },
+    "about": {
+      "available": "Доступна версія {version}",
+      "available_cli": "Щоб установити її, виконайте serpantinum update у терміналі.",
+      "downloading": "Завантаження оновлення…",
+      "ready": "Версія {version} готова",
+      "needs_system_title": "Для оновлення потрібен пароль",
+      "needs_system_desc": "Для завершення встановлення версії {version} потрібні права адміністратора.",
+      "failed_title": "Помилка оновлення",
+      "failed_generic": "Не вдалося завершити оновлення.",
+      "needs_installer": "Запустіть інсталятор один раз, щоб увімкнути автооновлення.",
+      "rolled_back": "Версія {version} не запустилася, тому Serpantinum повернувся до {old}.",
+      "external_nix": "Доступна версія {version}. Оновіть flake input для встановлення.",
+      "external_package": "Доступна версія {version}. Оновіть її через пакетний менеджер.",
+      "changelog": "Список змін",
+      "restart_now": "Перезапустити зараз",
+      "update": "Оновити",
+      "retry": "Повторити",
+      "show_log": "Показати журнал",
+      "dismiss": "Приховати",
+      "broken_links": "Деякі команди Serpantinum досі вказують на стару версію. Натисніть «Виправити», щоб це виправити.",
+      "repair": "Виправити"
+    },
+    "reasons": {
+      "system_rev": "Системні пакети або конфігурація",
+      "quickshell": "Новіша версія Quickshell",
+      "ski": "Новіша версія Ski",
+      "migration": "Системна міграція ({id})",
+      "build": "Збірка {name} з вихідного коду"
+    },
+    "terminal": {
+      "close_prompt": "Натисніть Enter, щоб закрити вікно.",
+      "not_found": "Застосунок терміналу не знайдено. Відкрийте термінал і виконайте serpantinum update."
     }
   },
   "polkit": {
@@ -2355,7 +2403,47 @@
     "set_desc": "Змінити налаштування (notifications, idle, dock, sfx, theme, lang, wallpaper)",
     "trigger_desc": "Виконати одноразову дію (idle, notifications, theme, firstlaunch)",
     "settings_desc": "Відкрити вікно налаштувань (за потреби на потрібній вкладці)",
-    "error_unknown_app": "Помилка: невідомий застосунок '{ID}'."
+    "error_unknown_app": "Помилка: невідомий застосунок '{ID}'.",
+    "update_desc": "Перевірка, завантаження, встановлення або відкат оновлень Serpantinum",
+    "update": {
+      "help_usage": "Використання: serpantinum update [check|status|rollback] [параметри]",
+      "help_desc": "Перевірка, завантаження, встановлення або відкат оновлень Serpantinum.",
+      "help_cmd_update": "Перевірити, завантажити, виконати системні кроки за потреби та перезапустити",
+      "help_cmd_check": "Перевірити доступні оновлення без завантаження",
+      "help_cmd_status": "Показати поточний стан оновлення",
+      "help_cmd_rollback": "Відкотитися до попередньої встановленої версії",
+      "external_nix": "Serpantinum керується через Nix. Оновіть flake input, щоб встановити нову версію.",
+      "external_package": "Serpantinum керується пакетним менеджером. Оновіть його через ваш пакетний менеджер.",
+      "external_dev": "Serpantinum запущено з робочої копії розробника. Отримайте зміни через git.",
+      "needs_installer": "Цьому встановленню потрібен інсталятор для переходу на самоонововану структуру. Виконайте: {cmd}",
+      "checking": "Перевірка оновлень...",
+      "check_failed": "Не вдалося перевірити оновлення: {error}",
+      "up_to_date": "Serpantinum {version} вже оновлено до останньої версії.",
+      "available_simple": "Доступне оновлення: {current} -> {version}",
+      "available_system": "Доступне оновлення: {current} -> {version} (потрібні системні кроки: {reasons})",
+      "downloading": "Завантаження Serpantinum {version}...",
+      "busy": "Інше оновлення вже виконується.",
+      "stage_failed": "Не вдалося завантажити оновлення: {error}",
+      "running_system_steps": "Виконання системних кроків оновлення для Serpantinum {version}...",
+      "system_failed": "Системні кроки оновлення завершилися з помилкою: {error}",
+      "cancelled": "Оновлення скасовано.",
+      "ready": "Serpantinum {version} готовий до запуску.",
+      "restart_prompt": "Перезапустити оболонку зараз для завершення оновлення? [Y/n]",
+      "restarting": "Перезапуск Serpantinum...",
+      "next_login": "Оновлення готове. Воно застосується під час наступного входу.",
+      "no_previous": "Немає попередньої версії для відкату.",
+      "rolled_back": "Виконано відкат з {old} на {new}.",
+      "status_state": "Стан: {state}",
+      "status_kind": "Тип встановлення: {kind}",
+      "status_current": "Поточна версія: {version}",
+      "status_target": "Цільова версія: {version}",
+      "status_tier": "Рівень: {tier}",
+      "status_error": "Помилка: {code} ({message})",
+      "status_log": "Журнал: {path}",
+      "repairing_links": "Відновлення посилань на команди Serpantinum. Може знадобитися пароль адміністратора.",
+      "links_repaired": "Посилання на команди відновлено.",
+      "repair_failed": "Не вдалося відновити посилання на команди."
+    }
   },
   "daemon": {
     "already_running": "Службу вже запущено. Вихід...",
@@ -2532,7 +2620,8 @@
       "packages_row": "Огляд пакетів",
       "pkg_count_short": "{count} пак.",
       "hint_fast_forward": "Прискорити",
-      "preview_mode_switched": "Режим перегляду: {mode}"
+      "preview_mode_switched": "Режим перегляду: {mode}",
+      "self_update_hint": "Наступного разу запустіть serpantinum update або просто перезапустіть оболонку, коли вона повідомить про готовність оновлення."
     },
     "deps": {
       "syncing": "Синхронізація та оновлення системних пакетів (pacman -syyu)...",
@@ -2557,7 +2646,9 @@
       "sddm_no_wayland_compositor": "Підтримуваний композитор Wayland для екрана входу (kwin_wayland/weston) не знайдено, для SDDM використовується X11.",
       "sddm_no_xorg": "Xorg не знайдено, для SDDM використовується {compositor}.",
       "sddm_no_backend": "Ні Xorg, ні підтримуваний композитор Wayland для екрана входу (kwin_wayland/weston) не знайдено в /usr/local/bin, /usr/bin або /bin.",
-      "sddm_skipped": "Налаштування SDDM пропущено: не знайдено придатний дисплейний сервер або композитор екрана входу. Поточний дисплейний менеджер не змінено."
+      "sddm_skipped": "Налаштування SDDM пропущено: не знайдено придатний дисплейний сервер або композитор екрана входу. Поточний дисплейний менеджер не змінено.",
+      "waiting_lock": "Очікування завершення фонового оновлення...",
+      "links_failed": "Не вдалося створити посилання на команди в {dir}. Запустіть serpantinum update, щоб виправити їх."
     },
     "audio": {
       "building": "Для цієї системи немає готового аудіодвигуна, збирання з вихідного коду...",
@@ -2626,6 +2717,12 @@
       "uninstall_stop": "Зупинити Serpantinum і фонові служби",
       "uninstall_reset": "Скинути теми застосунків і налаштування Qt",
       "uninstall_remove": "Видалити файли та конфігурації Serpantinum"
+    },
+    "self_update": {
+      "sudo_prompt": "Для завершення системних кроків оновлення потрібні права адміністратора.",
+      "sudo_cancelled": "Автентифікація адміністратора не вдалася або була скасована.",
+      "lock_failed": "Не вдалося отримати блокування оновлення.",
+      "system_done": "Системні кроки оновлення завершено."
     }
   },
   "datetime": {

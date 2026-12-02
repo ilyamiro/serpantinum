@@ -52,8 +52,8 @@ init_serpantinum_config() {
     if [[ "$is_reinstall" == "true" || "$install_state" == "fresh" || "$install_state" == "legacy" ]]; then
         if [ -f "$script_path" ]; then
             bash "$script_path" --refresh >/dev/null 2>&1 || true
-        elif [ -f "$HOME/.local/share/serpantinum/src/scripts/location.sh" ]; then
-            bash "$HOME/.local/share/serpantinum/src/scripts/location.sh" --refresh >/dev/null 2>&1 || true
+        elif [ -f "${XDG_DATA_HOME:-$HOME/.local/share}/serpantinum/current/src/scripts/location.sh" ]; then
+            bash "${XDG_DATA_HOME:-$HOME/.local/share}/serpantinum/current/src/scripts/location.sh" --refresh >/dev/null 2>&1 || true
         fi
     fi
 }

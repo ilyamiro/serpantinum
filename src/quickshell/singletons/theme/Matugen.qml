@@ -16,7 +16,7 @@ Item {
         } else if (typeof Caching !== "undefined" && Caching.serpantinumDir) {
             dir = Caching.serpantinumDir + "/src/assets/matugen";
         } else {
-            dir = Caching.dataDir + "/src/assets/matugen";
+            dir = Caching.dataDir + "/current/src/assets/matugen";
         }
         return dir;
     }

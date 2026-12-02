@@ -389,6 +389,10 @@
           "file_invalid": "Bu dosya geçerli bir ön ayar değil",
           "file_toolarge": "Bu ön ayar dosyası çok büyük"
         }
+      },
+      "auto_update": {
+        "title": "Otomatik güncellemeler",
+        "desc": "Güncellemeleri arka planda indir ve kabuk yeniden başladığında kur"
       }
     },
     "display": {
@@ -1604,9 +1608,53 @@
   "updater": {
     "notification": {
       "app_name": "Güncelleme",
-      "action_open_guide": "Rehberi aç",
-      "update_available_title": "Güncelleme mevcut: v{remote}",
-      "update_available_body": "Mevcut sürüm: v{local}. Değişiklik günlüğünü görüntülemek ve güncellemek için tıklayın."
+      "update_available_title": "Güncelleme mevcut",
+      "failed_title": "Güncelleme başarısız",
+      "available_body": "Serpantinum {version} mevcut. Yüklemek için serpantinum update komutunu çalıştırın.",
+      "ready_body": "Serpantinum {version} hazır. Güncellemek için yeniden başlatın.",
+      "needs_system_body": "Serpantinum {version} kurulumunu tamamlamak için parolanız gerekiyor.",
+      "action_restart": "Şimdi yeniden başlat",
+      "action_update": "Güncelle",
+      "action_details": "Ayrıntıları göster"
+    },
+    "sidebar": {
+      "downloading": "İndiriliyor %{pct}",
+      "ready": "Güncellemek için yeniden başlat",
+      "needs_system": "Güncelleme parola gerektiriyor",
+      "failed": "Güncelleme başarısız"
+    },
+    "about": {
+      "available": "Sürüm {version} mevcut",
+      "available_cli": "Yüklemek için bir terminalde serpantinum update komutunu çalıştırın.",
+      "downloading": "Güncelleme indiriliyor…",
+      "ready": "Sürüm {version} hazır",
+      "needs_system_title": "Güncelleme parolanızı gerektiriyor",
+      "needs_system_desc": "Sürüm {version} kurulumunu tamamlamak için yönetici izni gerekiyor.",
+      "failed_title": "Güncelleme başarısız",
+      "failed_generic": "Güncelleme tamamlanamadı.",
+      "needs_installer": "Otomatik güncellemeleri etkinleştirmek için yükleyiciyi bir kez çalıştırın.",
+      "rolled_back": "Sürüm {version} başlatılamadı, bu yüzden Serpantinum {old} sürümüne döndü.",
+      "external_nix": "Sürüm {version} mevcut. Kurmak için flake girdinizi güncelleyin.",
+      "external_package": "Sürüm {version} mevcut. Paket yöneticinizden güncelleyin.",
+      "changelog": "Değişiklik günlüğü",
+      "restart_now": "Şimdi yeniden başlat",
+      "update": "Güncelle",
+      "retry": "Yeniden dene",
+      "show_log": "Günlüğü göster",
+      "dismiss": "Kapat",
+      "broken_links": "Bazı Serpantinum komutları hâlâ eski bir sürümü gösteriyor. Düzeltmek için Onar'a tıklayın.",
+      "repair": "Onar"
+    },
+    "reasons": {
+      "system_rev": "Sistem paketleri veya yapılandırma",
+      "quickshell": "Daha yeni Quickshell sürümü",
+      "ski": "Daha yeni Ski sürümü",
+      "migration": "Sistem geçişi ({id})",
+      "build": "{name} kaynaktan derleniyor"
+    },
+    "terminal": {
+      "close_prompt": "Bu pencereyi kapatmak için Enter'a basın.",
+      "not_found": "Terminal uygulaması bulunamadı. Bir terminal açın ve serpantinum update komutunu çalıştırın."
     }
   },
   "polkit": {
@@ -2354,7 +2402,47 @@
     "set_desc": "Bir ayarı değiştir (notifications, idle, dock, sfx, theme, lang, wallpaper)",
     "trigger_desc": "Tek seferlik bir eylem çalıştır (idle, notifications, theme, firstlaunch)",
     "settings_desc": "Ayarlar penceresini aç (isteğe bağlı olarak belirli bir sekmede)",
-    "error_unknown_app": "Hata: bilinmeyen uygulama '{ID}'."
+    "error_unknown_app": "Hata: bilinmeyen uygulama '{ID}'.",
+    "update_desc": "Serpantinum güncellemelerini denetle, indir, uygula veya geri al",
+    "update": {
+      "help_usage": "Kullanım: serpantinum update [check|status|rollback] [seçenekler]",
+      "help_desc": "Serpantinum güncellemelerini denetle, indir, uygula veya geri al.",
+      "help_cmd_update": "Denetle, indir, gerekirse sistem adımlarını uygula ve yeniden başlat",
+      "help_cmd_check": "İndirmeden kullanılabilir güncellemeleri denetle",
+      "help_cmd_status": "Geçerli güncelleyici durumunu göster",
+      "help_cmd_rollback": "Önceki kurulu sürüme geri dön",
+      "external_nix": "Serpantinum Nix ile yönetiliyor. Yeni sürüm için flake girdisini güncelleyin.",
+      "external_package": "Serpantinum paket yöneticinizle yönetiliyor. Paket yöneticinizden güncelleyin.",
+      "external_dev": "Serpantinum geliştirme dizininden çalışıyor. Değişiklikleri git ile çekin.",
+      "needs_installer": "Bu kurulumun otomatik güncelleme düzenine geçmek için yükleyiciye ihtiyacı var. Çalıştırın: {cmd}",
+      "checking": "Güncellemeler denetleniyor...",
+      "check_failed": "Güncelleme denetimi başarısız oldu: {error}",
+      "up_to_date": "Serpantinum {version} zaten güncel.",
+      "available_simple": "Güncelleme mevcut: {current} -> {version}",
+      "available_system": "Güncelleme mevcut: {current} -> {version} (yönetici adımları gerekli: {reasons})",
+      "downloading": "Serpantinum {version} indiriliyor...",
+      "busy": "Başka bir güncelleme zaten devam ediyor.",
+      "stage_failed": "Güncelleme indirme başarısız oldu: {error}",
+      "running_system_steps": "Serpantinum {version} için sistem güncelleme adımları çalıştırılıyor...",
+      "system_failed": "Sistem güncelleme adımları başarısız oldu: {error}",
+      "cancelled": "Güncelleme iptal edildi.",
+      "ready": "Serpantinum {version} hazır.",
+      "restart_prompt": "Güncellemeyi tamamlamak için kabuk şimdi yeniden başlatılsın mı? [Y/n]",
+      "restarting": "Serpantinum yeniden başlatılıyor...",
+      "next_login": "Güncelleme hazır. Bir sonraki oturum açılışında uygulanacak.",
+      "no_previous": "Geri dönülecek önceki bir sürüm yok.",
+      "rolled_back": "{old} sürümünden {new} sürümüne geri dönüldü.",
+      "status_state": "Durum: {state}",
+      "status_kind": "Kurulum türü: {kind}",
+      "status_current": "Geçerli sürüm: {version}",
+      "status_target": "Hedef sürüm: {version}",
+      "status_tier": "Seviye: {tier}",
+      "status_error": "Hata: {code} ({message})",
+      "status_log": "Günlük: {path}",
+      "repairing_links": "Serpantinum komut bağlantıları onarılıyor. Yönetici izni gerekebilir.",
+      "links_repaired": "Komut bağlantıları onarıldı.",
+      "repair_failed": "Komut bağlantıları onarılamadı."
+    }
   },
   "daemon": {
     "already_running": "Arka plan programı zaten çalışıyor. Çıkılıyor...",
@@ -2531,7 +2619,8 @@
       "packages_row": "Paketlere genel bakış",
       "pkg_count_short": "{count} paket",
       "hint_fast_forward": "Hızlı ileri sar",
-      "preview_mode_switched": "Önizleme modu: {mode}"
+      "preview_mode_switched": "Önizleme modu: {mode}",
+      "self_update_hint": "Bir dahaki sefere serpantinum update komutunu çalıştırın veya kabuk bir güncellemenin hazır olduğunu söylediğinde yeniden başlatın."
     },
     "deps": {
       "syncing": "Sistem paketleri senkronize ediliyor ve güncelleniyor (pacman -syyu)...",
@@ -2556,7 +2645,9 @@
       "sddm_no_wayland_compositor": "Giriş ekranı için desteklenen bir Wayland kompozitörü (kwin_wayland/weston) bulunamadı, SDDM için X11 kullanılıyor.",
       "sddm_no_xorg": "Xorg bulunamadı, SDDM için {compositor} kullanılıyor.",
       "sddm_no_backend": "/usr/local/bin, /usr/bin veya /bin içinde ne Xorg ne de giriş ekranı için desteklenen bir Wayland kompozitörü (kwin_wayland/weston) bulundu.",
-      "sddm_skipped": "SDDM kurulumu atlandı: kullanılabilir bir ekran sunucusu veya giriş kompozitörü bulunamadı. Mevcut ekran yöneticisi değiştirilmedi."
+      "sddm_skipped": "SDDM kurulumu atlandı: kullanılabilir bir ekran sunucusu veya giriş kompozitörü bulunamadı. Mevcut ekran yöneticisi değiştirilmedi.",
+      "waiting_lock": "Arka plandaki güncellemenin bitmesi bekleniyor...",
+      "links_failed": "{dir} içinde komut bağlantıları oluşturulamadı. Onarmak için serpantinum update komutunu çalıştırın."
     },
     "audio": {
       "building": "Bu sistem için hazır ses motoru yok, kaynaktan derleniyor...",
@@ -2625,6 +2716,12 @@
       "uninstall_stop": "Serpantinum ve arka plan hizmetlerini durdur",
       "uninstall_reset": "Uygulama temalarını ve Qt varsayılanlarını sıfırla",
       "uninstall_remove": "Serpantinum dosyalarını ve yapılandırmalarını kaldır"
+    },
+    "self_update": {
+      "sudo_prompt": "Sistem güncelleme adımlarını tamamlamak için yönetici izni gerekiyor.",
+      "sudo_cancelled": "Yönetici kimlik doğrulaması başarısız oldu veya iptal edildi.",
+      "lock_failed": "Güncelleme kilidi alınamadı.",
+      "system_done": "Sistem güncelleme adımları tamamlandı."
     }
   },
   "datetime": {
