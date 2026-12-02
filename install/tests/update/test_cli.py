@@ -66,6 +66,23 @@ class TestUpdateCli(unittest.TestCase):
         tsb.run_git(repo, "commit", "-m", "chore: full cli files")
         return repo
 
+    def test_cli_ignores_inherited_dir_from_old_layout(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            os_rel = root / "os-release"
+            os_rel.write_text("ID=cachyos\n", encoding="utf-8")
+
+            repo = self._make_full_repo(root, version="2.7.0")
+            upaths, _ = tsb.install_initial_tree(root, repo, version="2.7.0", system_rev=1)
+            cli_bin = upaths.user_bin_dir / "serpantinum"
+
+            for stale in (upaths.base / "src", upaths.versions_dir / "2.6.4-000000000000" / "src"):
+                env = self._cli_env(root, upaths, os_rel)
+                env["SERPANTINUM_DIR"] = str(stale)
+                proc = subprocess.run([str(cli_bin), "update", "status", "--json"], env=env, capture_output=True, text=True)
+                self.assertEqual(proc.returncode, 0, proc.stderr)
+                self.assertEqual(json.loads(proc.stdout)["current"], "2.7.0")
+
     def test_update_check_status_apply_and_rollback(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

@@ -9,8 +9,11 @@ TREE_ROOT="$(dirname "$BIN_DIR")"
 BASE_DIR=""
 if [ "$(basename "$(dirname "$TREE_ROOT")")" = "versions" ]; then
     BASE_DIR="$(dirname "$(dirname "$TREE_ROOT")")"
+    case "$SERPANTINUM_DIR" in
+        "$BASE_DIR"/*) unset SERPANTINUM_DIR ;;
+    esac
 fi
-if [ -z "$SERPANTINUM_DIR" ]; then
+if [ -z "$SERPANTINUM_DIR" ] || [ ! -f "$SERPANTINUM_DIR/scripts/caching.sh" ]; then
     export SERPANTINUM_DIR="$TREE_ROOT/src"
 fi
 

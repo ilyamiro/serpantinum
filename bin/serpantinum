@@ -1,8 +1,14 @@
 #!/usr/bin/env bash
 
 BIN_DIR="$(dirname "$(realpath "${BASH_SOURCE[0]}")")"
-if [ -z "$SERPANTINUM_DIR" ]; then
-    export SERPANTINUM_DIR="$(dirname "$BIN_DIR")/src"
+TREE_ROOT="$(dirname "$BIN_DIR")"
+if [ "$(basename "$(dirname "$TREE_ROOT")")" = "versions" ]; then
+    case "$SERPANTINUM_DIR" in
+        "$(dirname "$(dirname "$TREE_ROOT")")"/*) unset SERPANTINUM_DIR ;;
+    esac
+fi
+if [ -z "$SERPANTINUM_DIR" ] || [ ! -f "$SERPANTINUM_DIR/scripts/caching.sh" ]; then
+    export SERPANTINUM_DIR="$TREE_ROOT/src"
 fi
 
 is_alive() {
