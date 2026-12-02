@@ -2155,7 +2155,9 @@
       "github": "Github",
       "time": "时间",
       "notes": "笔记",
-      "text": "文本"
+      "text": "文本",
+      "uptime": "运行时间",
+      "calendar": "日历"
     },
     "variants": {
       "digital": "数字",
@@ -2177,7 +2179,8 @@
       "lyrics": "歌词",
       "simpleLyrics": "简易歌词",
       "circle": "圆形",
-      "graph": "图表"
+      "graph": "图表",
+      "cover": "封面"
     },
     "presets": {
       "minimal": {
@@ -2242,6 +2245,18 @@
     "user": {
       "lock": "锁定",
       "uptime": "已运行 · {time}"
+    },
+    "uptime": {
+      "title": "运行时间",
+      "started": "启动于",
+      "today": "今日",
+      "machine": "主机",
+      "days": "天",
+      "hours": "小时",
+      "minutes": "分钟"
+    },
+    "calendarFace": {
+      "dayOfYear": "第 {day} / {total} 天"
     }
   },
   "cli": {

@@ -134,7 +134,7 @@ Item {
     }
 
     function getDefaultSize(loaderItem) {
-        let defSize = WidgetRegistry.defaultSize(widgetProxy.wType);
+        let defSize = WidgetRegistry.defaultSize(widgetProxy.wType, widgetProxy.wVariant);
         let defW = defSize.w;
         let defH = defSize.h;
         if (loaderItem && loaderItem.minAspect !== undefined && loaderItem.maxAspect !== undefined && loaderItem.minAspect === loaderItem.maxAspect && loaderItem.minAspect > 0) {
@@ -153,6 +153,9 @@ Item {
     function applyVariant(variantId) {
         if (widgetProxy.wVariant === variantId) return;
         let nextSize = CanvasGeometry.applyVariantAspect(model.wWidth, model.wHeight, widgetProxy.wVariant, variantId, savedAspects);
+        if (!nextSize && (WidgetRegistry.hasVariantSize(widgetProxy.wType, variantId) || WidgetRegistry.hasVariantSize(widgetProxy.wType, widgetProxy.wVariant))) {
+            nextSize = WidgetRegistry.defaultSize(widgetProxy.wType, variantId);
+        }
         model.wVariant = variantId;
         if (nextSize) {
             model.wWidth = nextSize.w;

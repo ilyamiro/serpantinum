@@ -2155,7 +2155,9 @@
       "github": "Github",
       "time": "Saat",
       "notes": "Notlar",
-      "text": "Metin"
+      "text": "Metin",
+      "uptime": "Çalışma süresi",
+      "calendar": "Takvim"
     },
     "variants": {
       "digital": "Dijital",
@@ -2177,7 +2179,8 @@
       "lyrics": "Şarkı Sözleri",
       "simpleLyrics": "Basit Şarkı Sözleri",
       "circle": "Daire",
-      "graph": "Grafik"
+      "graph": "Grafik",
+      "cover": "Kapak"
     },
     "presets": {
       "minimal": {
@@ -2242,6 +2245,18 @@
     "user": {
       "lock": "Kilitle",
       "uptime": "Açık · {time}"
+    },
+    "uptime": {
+      "title": "Çalışma süresi",
+      "started": "Başlatıldı",
+      "today": "Bugün",
+      "machine": "Makine",
+      "days": "g",
+      "hours": "sa",
+      "minutes": "dk"
+    },
+    "calendarFace": {
+      "dayOfYear": "Gün {day} / {total}"
     }
   },
   "cli": {

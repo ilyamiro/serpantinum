@@ -2170,7 +2170,9 @@
       "github": "Github",
       "time": "Час",
       "notes": "Нотатки",
-      "text": "Текст"
+      "text": "Текст",
+      "uptime": "Час роботи",
+      "calendar": "Календар"
     },
     "variants": {
       "digital": "Цифровий",
@@ -2192,7 +2194,8 @@
       "lyrics": "Текст пісні",
       "simpleLyrics": "Простий текст пісні",
       "circle": "Коло",
-      "graph": "Графік"
+      "graph": "Графік",
+      "cover": "Обкладинка"
     },
     "presets": {
       "minimal": {
@@ -2257,6 +2260,18 @@
     "user": {
       "lock": "Заблокувати",
       "uptime": "Працює · {time}"
+    },
+    "uptime": {
+      "title": "Час роботи",
+      "started": "Запущено",
+      "today": "Сьогодні",
+      "machine": "Комп'ютер",
+      "days": "д",
+      "hours": "год",
+      "minutes": "хв"
+    },
+    "calendarFace": {
+      "dayOfYear": "День {day} / {total}"
     }
   },
   "cli": {

@@ -2155,7 +2155,9 @@
       "github": "Github",
       "time": "Thời gian",
       "notes": "Ghi chú",
-      "text": "Văn bản"
+      "text": "Văn bản",
+      "uptime": "Thời gian hoạt động",
+      "calendar": "Lịch"
     },
     "variants": {
       "digital": "Điện tử",
@@ -2177,7 +2179,8 @@
       "lyrics": "Lời bài hát",
       "simpleLyrics": "Lời bài hát đơn giản",
       "circle": "Hình tròn",
-      "graph": "Biểu đồ"
+      "graph": "Biểu đồ",
+      "cover": "Bìa"
     },
     "presets": {
       "minimal": {
@@ -2242,6 +2245,18 @@
     "user": {
       "lock": "Khóa",
       "uptime": "Hoạt động · {time}"
+    },
+    "uptime": {
+      "title": "Thời gian hoạt động",
+      "started": "Bắt đầu",
+      "today": "Hôm nay",
+      "machine": "Máy",
+      "days": "ng",
+      "hours": "g",
+      "minutes": "ph"
+    },
+    "calendarFace": {
+      "dayOfYear": "Ngày {day} / {total}"
     }
   },
   "cli": {

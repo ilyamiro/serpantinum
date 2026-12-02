@@ -2155,7 +2155,9 @@
       "github": "Github",
       "time": "Waktu",
       "notes": "Catatan",
-      "text": "Teks"
+      "text": "Teks",
+      "uptime": "Waktu aktif",
+      "calendar": "Kalender"
     },
     "variants": {
       "digital": "Digital",
@@ -2177,7 +2179,8 @@
       "lyrics": "Lirik",
       "simpleLyrics": "Lirik Sederhana",
       "circle": "Lingkaran",
-      "graph": "Grafik"
+      "graph": "Grafik",
+      "cover": "Sampul"
     },
     "presets": {
       "minimal": {
@@ -2242,6 +2245,18 @@
     "user": {
       "lock": "Kunci",
       "uptime": "Aktif · {time}"
+    },
+    "uptime": {
+      "title": "Waktu aktif",
+      "started": "Dimulai",
+      "today": "Hari ini",
+      "machine": "Mesin",
+      "days": "h",
+      "hours": "j",
+      "minutes": "mnt"
+    },
+    "calendarFace": {
+      "dayOfYear": "Hari {day} / {total}"
     }
   },
   "cli": {

@@ -2156,7 +2156,9 @@
       "github": "GitHub",
       "time": "Zeit",
       "notes": "Notizen",
-      "text": "Text"
+      "text": "Text",
+      "uptime": "Laufzeit",
+      "calendar": "Kalender"
     },
     "variants": {
       "digital": "Digital",
@@ -2178,7 +2180,8 @@
       "lyrics": "Songtext",
       "simpleLyrics": "Einfacher Songtext",
       "circle": "Kreis",
-      "graph": "Diagramm"
+      "graph": "Diagramm",
+      "cover": "Cover"
     },
     "presets": {
       "minimal": {
@@ -2243,6 +2246,18 @@
     "user": {
       "lock": "Sperren",
       "uptime": "Aktiv · {time}"
+    },
+    "uptime": {
+      "title": "Laufzeit",
+      "started": "Gestartet",
+      "today": "Heute an",
+      "machine": "Rechner",
+      "days": "T",
+      "hours": "h",
+      "minutes": "min"
+    },
+    "calendarFace": {
+      "dayOfYear": "Tag {day} / {total}"
     }
   },
   "cli": {

@@ -128,7 +128,7 @@ Item {
 
         let type = item.wType || item.type || WidgetRegistry.defaultType;
         let variant = item.wVariant || item.variant || WidgetRegistry.defaultVariant(type);
-        let defSize = WidgetRegistry.defaultSize(type);
+        let defSize = WidgetRegistry.defaultSize(type, variant);
 
         let isStretchW = !!(item.stretchWidth || item.wStretchWidth);
         let isStretchH = !!(item.stretchHeight || item.wStretchHeight);
@@ -316,8 +316,8 @@ Item {
             if (!loaderRoot.isTargetMonitor(monitor)) return;
             let target = String(widgetId).trim();
             if (loaderRoot.findWidgetIndex(target) >= 0) return;
-            let defSize = WidgetRegistry.defaultSize(type);
             let finalVariant = (variant && variant !== "") ? variant : WidgetRegistry.defaultVariant(type);
+            let defSize = WidgetRegistry.defaultSize(type, finalVariant);
             widgetsModel.append({
                 wType: type,
                 wVariant: finalVariant,

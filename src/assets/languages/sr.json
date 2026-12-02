@@ -2164,7 +2164,9 @@
       "github": "GitHub",
       "time": "Време",
       "notes": "Белешке",
-      "text": "Текст"
+      "text": "Текст",
+      "uptime": "Време рада",
+      "calendar": "Календар"
     },
     "variants": {
       "digital": "Дигитални",
@@ -2186,7 +2188,8 @@
       "lyrics": "Текст песме",
       "simpleLyrics": "Једноставни текстови пјесама",
       "circle": "Круг",
-      "graph": "Графикон"
+      "graph": "Графикон",
+      "cover": "Омот"
     },
     "presets": {
       "minimal": {
@@ -2251,6 +2254,18 @@
     "user": {
       "lock": "Zaključaj",
       "uptime": "Radi · {time}"
+    },
+    "uptime": {
+      "title": "Време рада",
+      "started": "Покренуто",
+      "today": "Данас",
+      "machine": "Рачунар",
+      "days": "д",
+      "hours": "ч",
+      "minutes": "мин"
+    },
+    "calendarFace": {
+      "dayOfYear": "Дан {day} / {total}"
     }
   },
   "cli": {

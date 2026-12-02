@@ -2155,7 +2155,9 @@
       "github": "GitHub",
       "time": "Tijd",
       "notes": "Notities",
-      "text": "Tekst"
+      "text": "Tekst",
+      "uptime": "Uptime",
+      "calendar": "Kalender"
     },
     "variants": {
       "digital": "Digitaal",
@@ -2177,7 +2179,8 @@
       "lyrics": "Songtekst",
       "simpleLyrics": "Eenvoudige songtekst",
       "circle": "Cirkel",
-      "graph": "Grafiek"
+      "graph": "Grafiek",
+      "cover": "Hoes"
     },
     "presets": {
       "minimal": {
@@ -2242,6 +2245,18 @@
     "user": {
       "lock": "Vergrendelen",
       "uptime": "Actief · {time}"
+    },
+    "uptime": {
+      "title": "Uptime",
+      "started": "Gestart",
+      "today": "Vandaag aan",
+      "machine": "Machine",
+      "days": "d",
+      "hours": "u",
+      "minutes": "min"
+    },
+    "calendarFace": {
+      "dayOfYear": "Dag {day} / {total}"
     }
   },
   "cli": {

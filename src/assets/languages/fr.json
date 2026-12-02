@@ -2155,7 +2155,9 @@
       "github": "Github",
       "time": "Heure",
       "notes": "Notes",
-      "text": "Texte"
+      "text": "Texte",
+      "uptime": "Temps de fonctionnement",
+      "calendar": "Calendrier"
     },
     "variants": {
       "digital": "Numérique",
@@ -2177,7 +2179,8 @@
       "lyrics": "Paroles",
       "simpleLyrics": "Paroles simples",
       "circle": "Cercle",
-      "graph": "Graphique"
+      "graph": "Graphique",
+      "cover": "Pochette"
     },
     "presets": {
       "minimal": {
@@ -2242,6 +2245,18 @@
     "user": {
       "lock": "Verrouiller",
       "uptime": "Actif · {time}"
+    },
+    "uptime": {
+      "title": "Temps de fonctionnement",
+      "started": "Démarré",
+      "today": "Aujourd'hui",
+      "machine": "Machine",
+      "days": "j",
+      "hours": "h",
+      "minutes": "min"
+    },
+    "calendarFace": {
+      "dayOfYear": "Jour {day} / {total}"
     }
   },
   "cli": {

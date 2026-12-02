@@ -2155,7 +2155,9 @@
       "github": "Github",
       "time": "समय",
       "notes": "नोट्स",
-      "text": "टेक्स्ट"
+      "text": "टेक्स्ट",
+      "uptime": "अपटाइम",
+      "calendar": "कैलेंडर"
     },
     "variants": {
       "digital": "डिजिटल",
@@ -2177,7 +2179,8 @@
       "lyrics": "बोल",
       "simpleLyrics": "सरल बोल",
       "circle": "वृत्त",
-      "graph": "ग्राफ़"
+      "graph": "ग्राफ़",
+      "cover": "कवर"
     },
     "presets": {
       "minimal": {
@@ -2242,6 +2245,18 @@
     "user": {
       "lock": "लॉक",
       "uptime": "चालू · {time}"
+    },
+    "uptime": {
+      "title": "अपटाइम",
+      "started": "शुरू हुआ",
+      "today": "आज",
+      "machine": "मशीन",
+      "days": "दि",
+      "hours": "घं",
+      "minutes": "मि"
+    },
+    "calendarFace": {
+      "dayOfYear": "दिन {day} / {total}"
     }
   },
   "cli": {

@@ -2155,7 +2155,9 @@
       "github": "Github",
       "time": "Hora",
       "notes": "Notas",
-      "text": "Texto"
+      "text": "Texto",
+      "uptime": "Tempo ativo",
+      "calendar": "Calendário"
     },
     "variants": {
       "digital": "Digital",
@@ -2177,7 +2179,8 @@
       "lyrics": "Letra",
       "simpleLyrics": "Letra simples",
       "circle": "Círculo",
-      "graph": "Gráfico"
+      "graph": "Gráfico",
+      "cover": "Capa"
     },
     "presets": {
       "minimal": {
@@ -2242,6 +2245,18 @@
     "user": {
       "lock": "Bloquear",
       "uptime": "Ativo · {time}"
+    },
+    "uptime": {
+      "title": "Tempo ativo",
+      "started": "Iniciado",
+      "today": "Hoje",
+      "machine": "Máquina",
+      "days": "d",
+      "hours": "h",
+      "minutes": "min"
+    },
+    "calendarFace": {
+      "dayOfYear": "Dia {day} / {total}"
     }
   },
   "cli": {

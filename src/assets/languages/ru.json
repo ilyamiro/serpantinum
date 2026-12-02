@@ -2170,7 +2170,9 @@
       "github": "Github",
       "time": "Время",
       "notes": "Заметки",
-      "text": "Текст"
+      "text": "Текст",
+      "uptime": "Время работы",
+      "calendar": "Календарь"
     },
     "variants": {
       "digital": "Цифровые",
@@ -2192,7 +2194,8 @@
       "lyrics": "Текст песни",
       "simpleLyrics": "Простой текст песни",
       "circle": "Круг",
-      "graph": "График"
+      "graph": "График",
+      "cover": "Обложка"
     },
     "presets": {
       "minimal": {
@@ -2257,6 +2260,18 @@
     "user": {
       "lock": "Заблокировать",
       "uptime": "Работает · {time}"
+    },
+    "uptime": {
+      "title": "Время работы",
+      "started": "Запущен",
+      "today": "Сегодня",
+      "machine": "Компьютер",
+      "days": "д",
+      "hours": "ч",
+      "minutes": "мин"
+    },
+    "calendarFace": {
+      "dayOfYear": "День {day} / {total}"
     }
   },
   "cli": {

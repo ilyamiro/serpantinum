@@ -579,7 +579,9 @@
       "github": "GitHub",
       "time": "時刻",
       "notes": "メモ",
-      "text": "テキスト"
+      "text": "テキスト",
+      "uptime": "稼働時間",
+      "calendar": "カレンダー"
     },
     "variants": {
       "digital": "デジタル",
@@ -601,7 +603,8 @@
       "lyrics": "歌詞",
       "simpleLyrics": "シンプル歌詞",
       "circle": "円",
-      "graph": "グラフ"
+      "graph": "グラフ",
+      "cover": "カバー"
     },
     "presets": {
       "minimal": {
@@ -666,6 +669,18 @@
     "user": {
       "lock": "ロック",
       "uptime": "稼働 · {time}"
+    },
+    "uptime": {
+      "title": "稼働時間",
+      "started": "起動",
+      "today": "今日",
+      "machine": "マシン",
+      "days": "日",
+      "hours": "時間",
+      "minutes": "分"
+    },
+    "calendarFace": {
+      "dayOfYear": "{day} / {total} 日目"
     }
   },
   "cli": {

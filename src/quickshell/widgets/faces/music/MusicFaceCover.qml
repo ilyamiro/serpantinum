@@ -1,0 +1,237 @@
+import QtQuick
+import QtQuick.Layouts
+import QtQuick.Effects
+import Quickshell
+import Quickshell.Services.Mpris
+import "../../../reusables"
+import "../../../"
+
+Item {
+    id: root
+    anchors.fill: parent
+
+    property bool previewMode: false
+    property real surfaceOpacity: 1.0
+
+    property real minWidth: 200
+    property real minHeight: 180
+    property real maxWidth: 640
+    property real maxHeight: 640
+    property real minAspect: 0.7
+    property real maxAspect: 1.8
+
+    readonly property real k: Math.max(0.6, Math.min(1.8, Math.min(root.width / 300, root.height / 300)))
+    function u(v) { return v * root.k; }
+
+    property var player: MprisController.activePlayer
+    property bool isMediaActive: player !== null && player.playbackState !== MprisPlaybackState.Stopped && player.trackTitle !== ""
+    readonly property string artSource: (root.isMediaActive && MprisController.artUrl) ? (MprisController.artUrl.startsWith("file://") || MprisController.artUrl.startsWith("http") ? MprisController.artUrl : "file://" + MprisController.artUrl) : ""
+
+    SubscriptionGate {
+        id: spectrumGate
+        target: Spectrum
+        acquire: "registerConsumer"
+        release: "unregisterConsumer"
+        wanted: root.visible
+    }
+
+    function formatTime(sec) {
+        sec = Math.floor(sec || 0);
+        let m = Math.floor(sec / 60), s = sec % 60;
+        return m + ":" + (s < 10 ? "0" : "") + s;
+    }
+
+    Rectangle {
+        id: bgMask
+        anchors.fill: parent
+        radius: ThemeBackend.borderRadius
+        visible: false
+        layer.enabled: true
+    }
+
+    Item {
+        anchors.fill: parent
+        layer.enabled: true
+        layer.effect: MultiEffect {
+            maskEnabled: true
+            maskSource: bgMask
+        }
+
+        Rectangle {
+            anchors.fill: parent
+            color: Qt.alpha(ThemeBackend.surface0, ThemeBackend.elementOpacity * root.surfaceOpacity)
+
+            WallpaperBlur {
+                z: -1
+                opacity: root.surfaceOpacity
+                anchors.fill: parent
+            }
+        }
+
+        Text {
+            anchors.horizontalCenter: parent.horizontalCenter
+            anchors.top: parent.top
+            anchors.topMargin: parent.height * 0.18
+            text: "󰎈"
+            font.family: ThemeBackend.fontFamily
+            font.pixelSize: root.u(64)
+            color: ThemeBackend.surface2
+            visible: artImg.opacity < 1
+        }
+
+        BoundedImage {
+            id: artImg
+            anchors.fill: parent
+            source: root.artSource
+            fillMode: Image.PreserveAspectCrop
+            opacity: (status === Image.Ready && root.artSource !== "") ? root.surfaceOpacity : 0.0
+            Behavior on opacity { NumberAnimation { duration: 250 } }
+        }
+
+        Rectangle {
+            anchors.fill: parent
+            gradient: Gradient {
+                GradientStop { position: 0.0; color: Qt.alpha(ThemeBackend.crust, 0.15 * root.surfaceOpacity) }
+                GradientStop { position: 0.45; color: Qt.alpha(ThemeBackend.crust, 0.3 * root.surfaceOpacity) }
+                GradientStop { position: 1.0; color: Qt.alpha(ThemeBackend.crust, 0.9 * root.surfaceOpacity) }
+            }
+        }
+
+        Visualizer {
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.bottom: parent.bottom
+            height: root.u(28)
+            active: spectrumGate.active
+            count: Math.max(8, Math.floor(root.width / root.u(9)))
+            spacing: root.u(3)
+            radiusRatio: 0
+            rise: 0.5
+            fall: 0.5
+            color: ThemeBackend.mauve
+            opacityBase: 0.35
+            opacityRange: 0.3
+        }
+    }
+
+    ColumnLayout {
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
+        anchors.leftMargin: root.u(16)
+        anchors.rightMargin: root.u(16)
+        anchors.bottomMargin: root.u(34)
+        spacing: root.u(4)
+
+        MarqueeText {
+            Layout.fillWidth: true
+            text: root.isMediaActive ? MprisController.trackTitle : I18n.t("music.nothing_playing")
+            color: ThemeBackend.text
+            font.family: ThemeBackend.fontFamily
+            font.weight: Font.Bold
+            font.pixelSize: root.u(16)
+            marqueeSpacing: 30
+            active: root.isMediaActive
+        }
+
+        Text {
+            Layout.fillWidth: true
+            text: root.isMediaActive ? (MprisController.trackArtist || "") : ""
+            visible: text !== ""
+            elide: Text.ElideRight
+            color: ThemeBackend.subtext1
+            font.family: ThemeBackend.fontFamily
+            font.pixelSize: root.u(12)
+        }
+
+        WavySeekBar {
+            id: progBar
+            Layout.fillWidth: true
+            Layout.topMargin: root.u(6)
+            Layout.preferredHeight: root.u(16)
+            from: 0.0
+            to: root.player ? root.player.length : 100.0
+            value: MprisController.livePosition
+            playing: root.player ? root.player.isPlaying : false
+            waveColor: ThemeBackend.mauve
+            enabled: root.isMediaActive
+
+            property bool seekPending: false
+
+            Timer {
+                id: seekTimer
+                interval: 1000
+                onTriggered: progBar.seekPending = false
+            }
+
+            Connections {
+                target: MprisController
+                function onLivePositionChanged() {
+                    if (!progBar.isDragging && !progBar.seekPending) progBar.value = MprisController.livePosition;
+                }
+            }
+
+            onMoved: val => {
+                if (root.player && root.player.canSeek) {
+                    progBar.seekPending = true;
+                    seekTimer.restart();
+                    progBar.value = val;
+                    root.player.position = val;
+                }
+            }
+        }
+
+        Item {
+            Layout.fillWidth: true
+            Layout.preferredHeight: root.u(34)
+
+            Text {
+                anchors.left: parent.left
+                anchors.verticalCenter: parent.verticalCenter
+                text: root.isMediaActive ? root.formatTime(MprisController.livePosition) : "--:--"
+                color: ThemeBackend.subtext0
+                font.family: ThemeBackend.fontFamily
+                font.pixelSize: Math.max(8, root.u(10))
+                font.weight: Font.Bold
+            }
+
+            Row {
+                anchors.centerIn: parent
+                spacing: root.u(6)
+
+                Repeater {
+                    model: ["previous", "toggle", "next"]
+
+                    IconButton {
+                        required property string modelData
+                        width: root.u(34)
+                        height: root.u(34)
+                        size: root.u(34)
+                        cornerRadius: Math.max(4, width * 0.2)
+                        buttonIcon: modelData === "previous" ? "󰒮" : modelData === "next" ? "󰒭" : ((root.isMediaActive && MprisController.isPlaying) ? "󰏤" : "󰐊")
+                        iconFontSize: root.u(modelData === "toggle" ? 20 : 16)
+                        accentColor: ThemeBackend.text
+                        bgOpacity: isHoveredOrHighlighted ? 0.12 : 0.0
+                        textColor: ThemeBackend.text
+                        onClicked: {
+                            if (!root.player) return;
+                            if (modelData === "previous" && root.player.canGoPrevious) root.player.previous();
+                            else if (modelData === "next" && root.player.canGoNext) root.player.next();
+                            else if (modelData === "toggle" && root.player.canTogglePlaying) root.player.togglePlaying();
+                        }
+                    }
+                }
+            }
+
+            Text {
+                anchors.right: parent.right
+                anchors.verticalCenter: parent.verticalCenter
+                text: root.isMediaActive && root.player ? root.formatTime(root.player.length) : "--:--"
+                color: ThemeBackend.subtext0
+                font.family: ThemeBackend.fontFamily
+                font.pixelSize: Math.max(8, root.u(10))
+                font.weight: Font.Bold
+            }
+        }
+    }
+}

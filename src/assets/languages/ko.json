@@ -2155,7 +2155,9 @@
       "github": "Github",
       "time": "시간",
       "notes": "메모",
-      "text": "텍스트"
+      "text": "텍스트",
+      "uptime": "가동 시간",
+      "calendar": "캘린더"
     },
     "variants": {
       "digital": "디지털",
@@ -2177,7 +2179,8 @@
       "lyrics": "가사",
       "simpleLyrics": "단순 가사",
       "circle": "원",
-      "graph": "그래프"
+      "graph": "그래프",
+      "cover": "커버"
     },
     "presets": {
       "minimal": {
@@ -2242,6 +2245,18 @@
     "user": {
       "lock": "잠금",
       "uptime": "가동 · {time}"
+    },
+    "uptime": {
+      "title": "가동 시간",
+      "started": "시작",
+      "today": "오늘",
+      "machine": "기기",
+      "days": "일",
+      "hours": "시간",
+      "minutes": "분"
+    },
+    "calendarFace": {
+      "dayOfYear": "{day} / {total}일째"
     }
   },
   "cli": {

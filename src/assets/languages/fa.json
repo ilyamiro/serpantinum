@@ -2155,7 +2155,9 @@
       "github": "گیت‌هاب",
       "time": "زمان",
       "notes": "یادداشت‌ها",
-      "text": "متن"
+      "text": "متن",
+      "uptime": "زمان کارکرد",
+      "calendar": "تقویم"
     },
     "variants": {
       "digital": "دیجیتال",
@@ -2177,7 +2179,8 @@
       "lyrics": "متن ترانه",
       "simpleLyrics": "متن ترانه ساده",
       "circle": "دایره",
-      "graph": "نمودار"
+      "graph": "نمودار",
+      "cover": "کاور"
     },
     "presets": {
       "minimal": {
@@ -2242,6 +2245,18 @@
     "user": {
       "lock": "قفل",
       "uptime": "روشن · {time}"
+    },
+    "uptime": {
+      "title": "زمان کارکرد",
+      "started": "شروع",
+      "today": "امروز",
+      "machine": "دستگاه",
+      "days": "ر",
+      "hours": "س",
+      "minutes": "د"
+    },
+    "calendarFace": {
+      "dayOfYear": "روز {day} / {total}"
     }
   },
   "cli": {

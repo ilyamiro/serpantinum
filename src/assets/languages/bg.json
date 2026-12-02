@@ -2155,7 +2155,9 @@
       "github": "Github",
       "time": "Час",
       "notes": "Бележки",
-      "text": "Текст"
+      "text": "Текст",
+      "uptime": "Време на работа",
+      "calendar": "Календар"
     },
     "variants": {
       "digital": "Дигитален",
@@ -2177,7 +2179,8 @@
       "lyrics": "Текст",
       "simpleLyrics": "Опростен текст",
       "circle": "Кръг",
-      "graph": "Графика"
+      "graph": "Графика",
+      "cover": "Обложка"
     },
     "presets": {
       "minimal": {
@@ -2242,6 +2245,18 @@
     "user": {
       "lock": "Заключване",
       "uptime": "Работи · {time}"
+    },
+    "uptime": {
+      "title": "Време на работа",
+      "started": "Стартиран",
+      "today": "Днес",
+      "machine": "Машина",
+      "days": "д",
+      "hours": "ч",
+      "minutes": "мин"
+    },
+    "calendarFace": {
+      "dayOfYear": "Ден {day} / {total}"
     }
   },
   "cli": {

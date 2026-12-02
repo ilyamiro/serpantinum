@@ -2155,7 +2155,9 @@
       "github": "GitHub",
       "time": "時間",
       "notes": "筆記",
-      "text": "文字"
+      "text": "文字",
+      "uptime": "運行時間",
+      "calendar": "日曆"
     },
     "variants": {
       "digital": "數位",
@@ -2177,7 +2179,8 @@
       "lyrics": "歌詞",
       "simpleLyrics": "簡約歌詞",
       "circle": "圓形",
-      "graph": "圖表"
+      "graph": "圖表",
+      "cover": "封面"
     },
     "presets": {
       "minimal": {
@@ -2242,6 +2245,18 @@
     "user": {
       "lock": "鎖定",
       "uptime": "已運行 · {time}"
+    },
+    "uptime": {
+      "title": "運行時間",
+      "started": "啟動於",
+      "today": "今日",
+      "machine": "主機",
+      "days": "天",
+      "hours": "小時",
+      "minutes": "分鐘"
+    },
+    "calendarFace": {
+      "dayOfYear": "第 {day} / {total} 天"
     }
   },
   "cli": {

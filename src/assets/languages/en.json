@@ -2170,7 +2170,9 @@
       "github": "Github",
       "time": "Time",
       "notes": "Notes",
-      "text": "Text"
+      "text": "Text",
+      "uptime": "Uptime",
+      "calendar": "Calendar"
     },
     "variants": {
       "digital": "Digital",
@@ -2192,7 +2194,8 @@
       "lyrics": "Lyrics",
       "simpleLyrics": "Simple Lyrics",
       "circle": "Circle",
-      "graph": "Graph"
+      "graph": "Graph",
+      "cover": "Cover"
     },
     "presets": {
       "minimal": {
@@ -2257,6 +2260,18 @@
     "user": {
       "lock": "Lock",
       "uptime": "Up · {time}"
+    },
+    "uptime": {
+      "title": "Uptime",
+      "started": "Started",
+      "today": "On today",
+      "machine": "Machine",
+      "days": "d",
+      "hours": "h",
+      "minutes": "min"
+    },
+    "calendarFace": {
+      "dayOfYear": "Day {day} / {total}"
     }
   },
   "cli": {

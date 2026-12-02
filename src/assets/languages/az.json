@@ -2155,7 +2155,9 @@
       "github": "Github",
       "time": "Vaxt",
       "notes": "Qeydlər",
-      "text": "Mətn"
+      "text": "Mətn",
+      "uptime": "İş vaxtı",
+      "calendar": "Təqvim"
     },
     "variants": {
       "digital": "Rəqəmsal",
@@ -2177,7 +2179,8 @@
       "lyrics": "Mahnı sözləri",
       "simpleLyrics": "Sadə mahnı mətni",
       "circle": "Dairə",
-      "graph": "Qrafik"
+      "graph": "Qrafik",
+      "cover": "Üz qabığı"
     },
     "presets": {
       "minimal": {
@@ -2242,6 +2245,18 @@
     "user": {
       "lock": "Kilidlə",
       "uptime": "İşləyir · {time}"
+    },
+    "uptime": {
+      "title": "İş vaxtı",
+      "started": "Başladı",
+      "today": "Bu gün",
+      "machine": "Kompüter",
+      "days": "g",
+      "hours": "s",
+      "minutes": "dəq"
+    },
+    "calendarFace": {
+      "dayOfYear": "Gün {day} / {total}"
     }
   },
   "cli": {

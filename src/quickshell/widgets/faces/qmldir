@@ -24,3 +24,5 @@ WeatherFaceCompact 1.0 weather/WeatherFaceCompact.qml
 WeatherFaceFull 1.0 weather/WeatherFaceFull.qml
 WeatherFaceRound 1.0 weather/WeatherFaceRound.qml
 SnakeFace 1.0 snake/SnakeFace.qml
+UptimeFace 1.0 uptime/UptimeFace.qml
+CalendarFace 1.0 calendar/CalendarFace.qml

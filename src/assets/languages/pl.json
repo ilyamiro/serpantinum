@@ -585,7 +585,9 @@
       "github": "GitHub",
       "time": "Czas",
       "notes": "Notatki",
-      "text": "Tekst"
+      "text": "Tekst",
+      "uptime": "Czas pracy",
+      "calendar": "Kalendarz"
     },
     "variants": {
       "digital": "Cyfrowy",
@@ -607,7 +609,8 @@
       "lyrics": "Tekst utworu",
       "simpleLyrics": "Prosty tekst utworu",
       "circle": "Koło",
-      "graph": "Wykres"
+      "graph": "Wykres",
+      "cover": "Okładka"
     },
     "presets": {
       "minimal": {
@@ -672,6 +675,18 @@
     "user": {
       "lock": "Zablokuj",
       "uptime": "Działa · {time}"
+    },
+    "uptime": {
+      "title": "Czas pracy",
+      "started": "Uruchomiono",
+      "today": "Dziś",
+      "machine": "Komputer",
+      "days": "d",
+      "hours": "h",
+      "minutes": "min"
+    },
+    "calendarFace": {
+      "dayOfYear": "Dzień {day} / {total}"
     }
   },
   "cli": {

@@ -2155,7 +2155,9 @@
       "github": "GitHub",
       "time": "Vrijeme",
       "notes": "Bilješke",
-      "text": "Tekst"
+      "text": "Tekst",
+      "uptime": "Vrijeme rada",
+      "calendar": "Kalendar"
     },
     "variants": {
       "digital": "Digitalni",
@@ -2177,7 +2179,8 @@
       "lyrics": "Tekst pjesme",
       "simpleLyrics": "Jednostavni tekstovi pjesama",
       "circle": "Krug",
-      "graph": "Grafikon"
+      "graph": "Grafikon",
+      "cover": "Omot"
     },
     "presets": {
       "minimal": {
@@ -2242,6 +2245,18 @@
     "user": {
       "lock": "Zaključaj",
       "uptime": "Radi · {time}"
+    },
+    "uptime": {
+      "title": "Vrijeme rada",
+      "started": "Pokrenuto",
+      "today": "Danas",
+      "machine": "Računalo",
+      "days": "d",
+      "hours": "h",
+      "minutes": "min"
+    },
+    "calendarFace": {
+      "dayOfYear": "Dan {day} / {total}"
     }
   },
   "cli": {

@@ -2155,7 +2155,9 @@
       "github": "Github",
       "time": "Ժամանակ",
       "notes": "Նշումներ",
-      "text": "Տեքստ"
+      "text": "Տեքստ",
+      "uptime": "Աշխատաժամանակ",
+      "calendar": "Օրացույց"
     },
     "variants": {
       "digital": "Թվային",
@@ -2177,7 +2179,8 @@
       "lyrics": "Երգի բառեր",
       "simpleLyrics": "Պարզ երգի տեքստ",
       "circle": "Շրջան",
-      "graph": "Գրաֆիկ"
+      "graph": "Գրաֆիկ",
+      "cover": "Շապիկ"
     },
     "presets": {
       "minimal": {
@@ -2242,6 +2245,18 @@
     "user": {
       "lock": "Կողպել",
       "uptime": "Աշխատում է · {time}"
+    },
+    "uptime": {
+      "title": "Աշխատաժամանակ",
+      "started": "Սկսվել է",
+      "today": "Այսօր",
+      "machine": "Համակարգիչ",
+      "days": "օ",
+      "hours": "ժ",
+      "minutes": "ր"
+    },
+    "calendarFace": {
+      "dayOfYear": "Օր {day} / {total}"
     }
   },
   "cli": {

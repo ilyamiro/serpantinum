@@ -2540,7 +2540,9 @@
       "visualizer": "المرئيات الصوتية",
       "weather": "الطقس",
       "notes": "ملاحظات",
-      "text": "نص"
+      "text": "نص",
+      "uptime": "مدة التشغيل",
+      "calendar": "التقويم"
     },
     "variants": {
       "analog": "عقارب",
@@ -2562,7 +2564,8 @@
       "rounded": "حواف مستديرة",
       "simpleLyrics": "كلمات مبسطة",
       "circle": "دائرة",
-      "graph": "رسم بياني"
+      "graph": "رسم بياني",
+      "cover": "الغلاف"
     },
     "volume": {
       "desc": "إدارة أجهزة الصوت ومستويات الشدة",
@@ -2589,6 +2592,18 @@
     "user": {
       "lock": "قفل",
       "uptime": "يعمل · {time}"
+    },
+    "uptime": {
+      "title": "مدة التشغيل",
+      "started": "بدأ",
+      "today": "اليوم",
+      "machine": "الجهاز",
+      "days": "ي",
+      "hours": "س",
+      "minutes": "د"
+    },
+    "calendarFace": {
+      "dayOfYear": "اليوم {day} / {total}"
     }
   },
   "gov_alerts": {
