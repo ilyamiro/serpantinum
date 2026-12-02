@@ -374,6 +374,10 @@
           "file_invalid": "Bu dosya geçerli bir ön ayar değil",
           "file_toolarge": "Bu ön ayar dosyası çok büyük"
         }
+      },
+      "auto_update": {
+        "title": "Otomatik güncellemeler",
+        "desc": "Güncellemeleri arka planda indir ve kabuk yeniden başladığında kur"
       }
     },
     "display": {
@@ -1588,9 +1592,48 @@
   "updater": {
     "notification": {
       "app_name": "Güncelleme",
-      "action_open_guide": "Rehberi aç",
-      "update_available_title": "Güncelleme mevcut: v{remote}",
-      "update_available_body": "Mevcut sürüm: v{local}. Değişiklik günlüğünü görüntülemek ve güncellemek için tıklayın."
+      "update_available_title": "Güncelleme mevcut",
+      "failed_title": "Güncelleme başarısız",
+      "available_body": "Serpantinum {version} mevcut.",
+      "ready_body": "Serpantinum {version} hazır. Güncellemek için yeniden başlatın.",
+      "needs_system_body": "Serpantinum {version} kurulumunu tamamlamak için parolanız gerekiyor.",
+      "action_download": "İndir",
+      "action_restart": "Şimdi yeniden başlat",
+      "action_update": "Güncelle",
+      "action_details": "Ayrıntıları göster"
+    },
+    "sidebar": {
+      "downloading": "İndiriliyor… %{pct}",
+      "ready": "Güncellemek için yeniden başlat",
+      "needs_system": "Güncelleme parola gerektiriyor",
+      "failed": "Güncelleme başarısız"
+    },
+    "about": {
+      "available": "Sürüm {version} mevcut",
+      "downloading": "Güncelleme indiriliyor…",
+      "ready": "Sürüm {version} hazır",
+      "needs_system_title": "Güncelleme parolanızı gerektiriyor",
+      "needs_system_desc": "Sürüm {version} kurulumunu tamamlamak için yönetici izni gerekiyor.",
+      "failed_title": "Güncelleme başarısız",
+      "failed_generic": "Güncelleme tamamlanamadı.",
+      "needs_installer": "Otomatik güncellemeleri etkinleştirmek için yükleyiciyi bir kez çalıştırın.",
+      "rolled_back": "Sürüm {version} başlatılamadı, bu yüzden Serpantinum {old} sürümüne döndü.",
+      "external_nix": "Sürüm {version} mevcut. Kurmak için flake girdinizi güncelleyin.",
+      "external_package": "Sürüm {version} mevcut. Paket yöneticinizden güncelleyin.",
+      "changelog": "Değişiklik günlüğü",
+      "download_update": "Güncellemeyi indir",
+      "restart_now": "Şimdi yeniden başlat",
+      "update": "Güncelle",
+      "retry": "Yeniden dene",
+      "show_log": "Günlüğü göster",
+      "dismiss": "Kapat"
+    },
+    "reasons": {
+      "system_rev": "Sistem paketleri veya yapılandırma",
+      "quickshell": "Daha yeni Quickshell sürümü",
+      "ski": "Daha yeni Ski sürümü",
+      "migration": "Sistem geçişi ({id})",
+      "build": "{name} kaynaktan derleniyor"
     }
   },
   "polkit": {

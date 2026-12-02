@@ -374,6 +374,10 @@
           "file_invalid": "Ova datoteka nije valjana unaprijed postavka",
           "file_toolarge": "Ova datoteka unaprijed postavke je prevelika"
         }
+      },
+      "auto_update": {
+        "title": "Automatska ažuriranja",
+        "desc": "Preuzmi ažuriranja u pozadini i instaliraj pri ponovnom pokretanju ljuske"
       }
     },
     "display": {
@@ -1588,9 +1592,48 @@
   "updater": {
     "notification": {
       "app_name": "Ažuriranje",
-      "action_open_guide": "Otvori vodič",
-      "update_available_title": "Dostupno je ažuriranje: v{remote}",
-      "update_available_body": "Trenutačna verzija: v{local}. Kliknite za prikaz popisa promjena i ažuriranje."
+      "update_available_title": "Dostupno ažuriranje",
+      "failed_title": "Ažuriranje nije uspjelo",
+      "available_body": "Serpantinum {version} je dostupan.",
+      "ready_body": "Serpantinum {version} je spreman. Ponovno pokrenite za ažuriranje.",
+      "needs_system_body": "Serpantinum {version} treba vašu lozinku za dovršetak instalacije.",
+      "action_download": "Preuzmi",
+      "action_restart": "Ponovno pokreni sada",
+      "action_update": "Ažuriraj",
+      "action_details": "Prikaži detalje"
+    },
+    "sidebar": {
+      "downloading": "Preuzimanje… {pct}%",
+      "ready": "Ponovno pokreni za ažuriranje",
+      "needs_system": "Potrebna je lozinka",
+      "failed": "Ažuriranje nije uspjelo"
+    },
+    "about": {
+      "available": "Verzija {version} je dostupna",
+      "downloading": "Preuzimanje ažuriranja…",
+      "ready": "Verzija {version} je spremna",
+      "needs_system_title": "Ažuriranje zahtijeva vašu lozinku",
+      "needs_system_desc": "Verzija {version} zahtijeva administratorske ovlasti za dovršetak.",
+      "failed_title": "Ažuriranje nije uspjelo",
+      "failed_generic": "Nije moguće dovršiti ažuriranje.",
+      "needs_installer": "Pokrenite instalater jednom da biste omogućili automatska ažuriranja.",
+      "rolled_back": "Verzija {version} se nije pokrenula, pa se Serpantinum vratio na {old}.",
+      "external_nix": "Verzija {version} je dostupna. Ažurirajte svoj flake input.",
+      "external_package": "Verzija {version} je dostupna. Ažurirajte je putem upravitelja paketa.",
+      "changelog": "Zapis promjena",
+      "download_update": "Preuzmi ažuriranje",
+      "restart_now": "Ponovno pokreni sada",
+      "update": "Ažuriraj",
+      "retry": "Pokušaj ponovno",
+      "show_log": "Prikaži zapisnik",
+      "dismiss": "Odbaci"
+    },
+    "reasons": {
+      "system_rev": "Sistemski paketi ili postavke",
+      "quickshell": "Novija verzija Quickshella",
+      "ski": "Novija verzija Skija",
+      "migration": "Sistemska migracija ({id})",
+      "build": "Izgradnja {name} iz izvornog koda"
     }
   },
   "polkit": {

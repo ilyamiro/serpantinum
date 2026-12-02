@@ -122,6 +122,7 @@ ShellRoot {
         WeatherAlerts.isQuietNow();
         GovAlerts.refresh();
         DailyPing.start();
+        Updater.start();
         CommunityPresets.registerUrlHandler();
     }
 }

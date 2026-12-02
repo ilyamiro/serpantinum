@@ -374,6 +374,10 @@
           "file_invalid": "Questo file non è un preset valido",
           "file_toolarge": "Questo file preset è troppo grande"
         }
+      },
+      "auto_update": {
+        "title": "Aggiornamenti automatici",
+        "desc": "Scarica gli aggiornamenti in background e installali al riavvio della shell"
       }
     },
     "display": {
@@ -1588,9 +1592,48 @@
   "updater": {
     "notification": {
       "app_name": "Aggiorna",
-      "action_open_guide": "Apri guida",
-      "update_available_title": "Aggiornamento disponibile: v{remote}",
-      "update_available_body": "Versione corrente: v{local}. Clicca per vedere cosa è cambiato e per aggiornare."
+      "update_available_title": "Aggiornamento disponibile",
+      "failed_title": "Aggiornamento non riuscito",
+      "available_body": "Serpantinum {version} è disponibile.",
+      "ready_body": "Serpantinum {version} è pronto. Riavvia per aggiornare.",
+      "needs_system_body": "Serpantinum {version} richiede la tua password per completare l'installazione.",
+      "action_download": "Scarica",
+      "action_restart": "Riavvia ora",
+      "action_update": "Aggiorna",
+      "action_details": "Mostra dettagli"
+    },
+    "sidebar": {
+      "downloading": "Download… {pct}%",
+      "ready": "Riavvia per aggiornare",
+      "needs_system": "Richiede la password",
+      "failed": "Aggiornamento fallito"
+    },
+    "about": {
+      "available": "La versione {version} è disponibile",
+      "downloading": "Download aggiornamento…",
+      "ready": "La versione {version} è pronta",
+      "needs_system_title": "L'aggiornamento richiede la password",
+      "needs_system_desc": "La versione {version} richiede i privilegi di amministratore per completare.",
+      "failed_title": "Aggiornamento non riuscito",
+      "failed_generic": "Impossibile completare l'aggiornamento.",
+      "needs_installer": "Esegui l'installer una volta per attivare gli aggiornamenti automatici.",
+      "rolled_back": "La versione {version} non si è avviata, quindi Serpantinum è tornato alla {old}.",
+      "external_nix": "La versione {version} è disponibile. Aggiorna il tuo input flake.",
+      "external_package": "La versione {version} è disponibile. Aggiornala tramite il gestore pacchetti.",
+      "changelog": "Note di rilascio",
+      "download_update": "Scarica aggiornamento",
+      "restart_now": "Riavvia ora",
+      "update": "Aggiorna",
+      "retry": "Riprova",
+      "show_log": "Mostra log",
+      "dismiss": "Chiudi"
+    },
+    "reasons": {
+      "system_rev": "Pacchetti o configurazione di sistema",
+      "quickshell": "Versione più recente di Quickshell",
+      "ski": "Versione più recente di Ski",
+      "migration": "Migrazione di sistema ({id})",
+      "build": "Compilazione di {name} da sorgente"
     }
   },
   "polkit": {

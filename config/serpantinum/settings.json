@@ -3,6 +3,7 @@
     "language": "en",
     "avatarPath": "",
     "muteSfx": false,
+    "autoUpdate": true,
     "weatherInterval": 30,
     "weatherUnit": "metric"
   },

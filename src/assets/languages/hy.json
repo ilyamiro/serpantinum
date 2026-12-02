@@ -374,6 +374,10 @@
           "file_invalid": "Այս ֆայլը վավեր կարգավորում չէ",
           "file_toolarge": "Այս կարգավորման ֆայլը չափազանց մեծ է"
         }
+      },
+      "auto_update": {
+        "title": "Ավտոմատ թարմացումներ",
+        "desc": "Ներբեռնել թարմացումները ֆոնային ռեժիմում և տեղադրել շելը վերագործարկելիս"
       }
     },
     "display": {
@@ -1588,9 +1592,48 @@
   "updater": {
     "notification": {
       "app_name": "Թարմացում",
-      "action_open_guide": "Բացել ուղեցույցը",
-      "update_available_title": "Հասանելի է թարմացում՝ v{remote}",
-      "update_available_body": "Ընթացիկ տարբերակը՝ v{local}։ Սեղմեք՝ փոփոխությունների ցանկը տեսնելու և թարմացնելու համար։"
+      "update_available_title": "Թարմացում է հասանելի",
+      "failed_title": "Թարմացումը ձախողվեց",
+      "available_body": "Serpantinum {version}-ը հասանելի է։",
+      "ready_body": "Serpantinum {version}-ը պատրաստ է։ Վերագործարկեք թարմացնելու համար։",
+      "needs_system_body": "Serpantinum {version}-ի տեղադրումն ավարտելու համար անհրաժեշտ է ձեր գաղտնաբառը։",
+      "action_download": "Ներբեռնել",
+      "action_restart": "Վերագործարկել հիմա",
+      "action_update": "Թարմացնել",
+      "action_details": "Մանրամասներ"
+    },
+    "sidebar": {
+      "downloading": "Ներբեռնվում է… {pct}%",
+      "ready": "Վերագործարկել թարմացնելու համար",
+      "needs_system": "Պահանջվում է գաղտնաբառ",
+      "failed": "Թարմացումը ձախողվեց"
+    },
+    "about": {
+      "available": "Տարբերակ {version}-ը հասանելի է",
+      "downloading": "Թարմացումը ներբեռնվում է…",
+      "ready": "Տարբերակ {version}-ը պատրաստ է",
+      "needs_system_title": "Թարմացման համար գաղտնաբառ է պետք",
+      "needs_system_desc": "Տարբերակ {version}-ի տեղադրումն ավարտելու համար ադմինիստրատորի իրավունքներ են պետք։",
+      "failed_title": "Թարմացումը ձախողվեց",
+      "failed_generic": "Չհաջողվեց ավարտել թարմացումը։",
+      "needs_installer": "Ավտոմատ թարմացումները միացնելու համար մեկ անգամ գործարկեք տեղադրիչը։",
+      "rolled_back": "Տարբերակ {version}-ը չգործարկվեց, ուստի Serpantinum-ը վերադարձավ {old}-ին։",
+      "external_nix": "Տարբերակ {version}-ը հասանելի է։ Թարմացրեք ձեր flake մուտքը։",
+      "external_package": "Տարբերակ {version}-ը հասանելի է։ Թարմացրեք փաթեթների կառավարիչով։",
+      "changelog": "Փոփոխությունների ցանկ",
+      "download_update": "Ներբեռնել թարմացումը",
+      "restart_now": "Վերագործարկել հիմա",
+      "update": "Թարմացնել",
+      "retry": "Կրկնել",
+      "show_log": "Ցուցադրել մատյանը",
+      "dismiss": "Փակել"
+    },
+    "reasons": {
+      "system_rev": "Համակարգային փաթեթներ կամ կարգավորումներ",
+      "quickshell": "Quickshell-ի ավելի նոր տարբերակ",
+      "ski": "Ski-ի ավելի նոր տարբերակ",
+      "migration": "Համակարգային միգրացիա ({id})",
+      "build": "{name}-ի կառուցում սկզբնաղբյուրից"
     }
   },
   "polkit": {

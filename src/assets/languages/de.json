@@ -374,6 +374,10 @@
           "file_invalid": "Diese Datei ist kein gültiges Preset",
           "file_toolarge": "Diese Preset-Datei ist zu groß"
         }
+      },
+      "auto_update": {
+        "title": "Automatische Updates",
+        "desc": "Updates im Hintergrund herunterladen und beim Neustart der Shell installieren"
       }
     },
     "display": {
@@ -1589,9 +1593,48 @@
   "updater": {
     "notification": {
       "app_name": "Update",
-      "action_open_guide": "Anleitung öffnen",
-      "update_available_title": "Update verfügbar: v{remote}",
-      "update_available_body": "Aktuelle Version: v{local}. Klicken für Änderungsprotokoll und Update."
+      "update_available_title": "Update verfügbar",
+      "failed_title": "Update fehlgeschlagen",
+      "available_body": "Serpantinum {version} ist verfügbar.",
+      "ready_body": "Serpantinum {version} ist bereit. Zum Aktualisieren neu starten.",
+      "needs_system_body": "Serpantinum {version} benötigt Ihr Passwort zum Abschließen der Installation.",
+      "action_download": "Herunterladen",
+      "action_restart": "Jetzt neu starten",
+      "action_update": "Aktualisieren",
+      "action_details": "Details anzeigen"
+    },
+    "sidebar": {
+      "downloading": "Update wird geladen… {pct}%",
+      "ready": "Zum Aktualisieren neu starten",
+      "needs_system": "Update benötigt Passwort",
+      "failed": "Update fehlgeschlagen"
+    },
+    "about": {
+      "available": "Version {version} ist verfügbar",
+      "downloading": "Update wird heruntergeladen…",
+      "ready": "Version {version} ist bereit",
+      "needs_system_title": "Update benötigt Ihr Passwort",
+      "needs_system_desc": "Version {version} benötigt Administratorrechte zum Abschließen.",
+      "failed_title": "Update fehlgeschlagen",
+      "failed_generic": "Update konnte nicht abgeschlossen werden.",
+      "needs_installer": "Führen Sie den Installer einmal aus, um automatische Updates zu aktivieren.",
+      "rolled_back": "Version {version} konnte nicht gestartet werden, daher wurde {old} wiederhergestellt.",
+      "external_nix": "Version {version} ist verfügbar. Aktualisieren Sie Ihren Flake-Input.",
+      "external_package": "Version {version} ist verfügbar. Aktualisieren Sie es über Ihren Paketmanager.",
+      "changelog": "Änderungsprotokoll",
+      "download_update": "Update herunterladen",
+      "restart_now": "Jetzt neu starten",
+      "update": "Aktualisieren",
+      "retry": "Erneut versuchen",
+      "show_log": "Protokoll anzeigen",
+      "dismiss": "Ausblenden"
+    },
+    "reasons": {
+      "system_rev": "Systempakete oder Konfiguration",
+      "quickshell": "Neuere Quickshell-Version",
+      "ski": "Neuere Ski-Version",
+      "migration": "Systemmigration ({id})",
+      "build": "{name} aus Quellen erstellen"
     }
   },
   "polkit": {

@@ -374,6 +374,10 @@
           "file_invalid": "此檔案不是有效的預設",
           "file_toolarge": "此預設檔案過大"
         }
+      },
+      "auto_update": {
+        "title": "自動更新",
+        "desc": "在背景下載更新並於桌面重新啟動時安裝"
       }
     },
     "display": {
@@ -1588,9 +1592,48 @@
   "updater": {
     "notification": {
       "app_name": "更新",
-      "action_open_guide": "開啟設定指南",
-      "update_available_title": "有可用更新：v{remote}",
-      "update_available_body": "目前版本：v{local}。按一下以檢視更新記錄並進行更新。"
+      "update_available_title": "有可用更新",
+      "failed_title": "更新失敗",
+      "available_body": "Serpantinum {version} 已發布。",
+      "ready_body": "Serpantinum {version} 已就緒，重新啟動以完成更新。",
+      "needs_system_body": "Serpantinum {version} 需要您的密碼以完成安裝。",
+      "action_download": "下載",
+      "action_restart": "立即重啟",
+      "action_update": "更新",
+      "action_details": "顯示詳情"
+    },
+    "sidebar": {
+      "downloading": "正在下載更新… {pct}%",
+      "ready": "重啟以更新",
+      "needs_system": "更新需要密碼",
+      "failed": "更新失敗"
+    },
+    "about": {
+      "available": "版本 {version} 可用",
+      "downloading": "正在下載更新…",
+      "ready": "版本 {version} 已就緒",
+      "needs_system_title": "更新需要您的密碼",
+      "needs_system_desc": "版本 {version} 需要管理員權限以完成安裝。",
+      "failed_title": "更新失敗",
+      "failed_generic": "無法完成更新。",
+      "needs_installer": "請執行一次安裝腳本以啟用自動更新。",
+      "rolled_back": "版本 {version} 未能啟動，Serpantinum 已還原至 {old}。",
+      "external_nix": "版本 {version} 可用，請更新您的 flake 輸入以安裝。",
+      "external_package": "版本 {version} 可用，請透過套件管理器更新。",
+      "changelog": "更新日誌",
+      "download_update": "下載更新",
+      "restart_now": "立即重啟",
+      "update": "更新",
+      "retry": "重試",
+      "show_log": "顯示日誌",
+      "dismiss": "關閉"
+    },
+    "reasons": {
+      "system_rev": "系統套件或設定",
+      "quickshell": "更新的 Quickshell 版本",
+      "ski": "更新的 Ski 版本",
+      "migration": "系統遷移 ({id})",
+      "build": "從原始碼建置 {name}"
     }
   },
   "polkit": {

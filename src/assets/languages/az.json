@@ -374,6 +374,10 @@
           "file_invalid": "Bu fayl etibarlı hazır ayar deyil",
           "file_toolarge": "Bu hazır ayar faylı çox böyükdür"
         }
+      },
+      "auto_update": {
+        "title": "Avtomatik yeniləmələr",
+        "desc": "Yeniləmələri arxa planda yüklə və qabıq yenidən başladıqda quraşdır"
       }
     },
     "display": {
@@ -1588,9 +1592,48 @@
   "updater": {
     "notification": {
       "app_name": "Yeniləmə",
-      "action_open_guide": "Bələdçini aç",
-      "update_available_title": "Yeniləmə mövcuddur: v{remote}",
-      "update_available_body": "Cari versiya: v{local}. Dəyişiklik tarixçəsinə baxmaq və yeniləmək üçün klikləyin."
+      "update_available_title": "Yeniləmə mövcuddur",
+      "failed_title": "Yeniləmə uğursuz oldu",
+      "available_body": "Serpantinum {version} mövcuddur.",
+      "ready_body": "Serpantinum {version} hazırdır. Yeniləmək üçün yenidən başladın.",
+      "needs_system_body": "Serpantinum {version} quraşdırmasını tamamlamaq üçün şifrəniz tələb olunur.",
+      "action_download": "Yüklə",
+      "action_restart": "İndi yenidən başlat",
+      "action_update": "Yenilə",
+      "action_details": "Təfərrüatlar"
+    },
+    "sidebar": {
+      "downloading": "Yüklənir… {pct}%",
+      "ready": "Yeniləmək üçün yenidən başlat",
+      "needs_system": "Yeniləmə şifrə tələb edir",
+      "failed": "Yeniləmə uğursuz oldu"
+    },
+    "about": {
+      "available": "{version} versiyası mövcuddur",
+      "downloading": "Yeniləmə yüklənir…",
+      "ready": "{version} versiyası hazırdır",
+      "needs_system_title": "Yeniləmə şifrənizi tələb edir",
+      "needs_system_desc": "{version} versiyasını tamamlamaq üçün administrator icazəsi lazımdır.",
+      "failed_title": "Yeniləmə uğursuz oldu",
+      "failed_generic": "Yeniləməni tamamlamaq mümkün olmadı.",
+      "needs_installer": "Avtomatik yeniləmələri aktivləşdirmək üçün quraşdırıcını bir dəfə işə salın.",
+      "rolled_back": "{version} versiyası başlamadı, ona görə Serpantinum {old} versiyasına qayıtdı.",
+      "external_nix": "{version} versiyası mövcuddur. Flake girişinizi yeniləyin.",
+      "external_package": "{version} versiyası mövcuddur. Paket menecerindən yeniləyin.",
+      "changelog": "Dəyişikliklər",
+      "download_update": "Yeniləməni yüklə",
+      "restart_now": "İndi yenidən başlat",
+      "update": "Yenilə",
+      "retry": "Yenidən cəhd et",
+      "show_log": "Jurnalı göstər",
+      "dismiss": "Bağla"
+    },
+    "reasons": {
+      "system_rev": "Sistem paketləri və ya konfiqurasiya",
+      "quickshell": "Daha yeni Quickshell versiyası",
+      "ski": "Daha yeni Ski versiyası",
+      "migration": "Sistem miqrasiyası ({id})",
+      "build": "{name} mənbədən qurulur"
     }
   },
   "polkit": {

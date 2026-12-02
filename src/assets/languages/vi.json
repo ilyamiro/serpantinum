@@ -374,6 +374,10 @@
           "file_invalid": "Tệp này không phải là cấu hình sẵn hợp lệ",
           "file_toolarge": "Tệp cấu hình sẵn này quá lớn"
         }
+      },
+      "auto_update": {
+        "title": "Tự động cập nhật",
+        "desc": "Tải bản cập nhật ở nền và cài đặt khi khởi động lại shell"
       }
     },
     "display": {
@@ -1588,9 +1592,48 @@
   "updater": {
     "notification": {
       "app_name": "Cập nhật",
-      "action_open_guide": "Mở hướng dẫn",
-      "update_available_title": "Có bản cập nhật: v{remote}",
-      "update_available_body": "Phiên bản hiện tại: v{local}. Nhấp để xem thay đổi và cập nhật."
+      "update_available_title": "Có bản cập nhật",
+      "failed_title": "Cập nhật thất bại",
+      "available_body": "Serpantinum {version} đã sẵn sàng.",
+      "ready_body": "Serpantinum {version} đã sẵn sàng. Khởi động lại để cập nhật.",
+      "needs_system_body": "Serpantinum {version} cần mật khẩu của bạn để hoàn tất cài đặt.",
+      "action_download": "Tải xuống",
+      "action_restart": "Khởi động lại ngay",
+      "action_update": "Cập nhật",
+      "action_details": "Xem chi tiết"
+    },
+    "sidebar": {
+      "downloading": "Đang tải… {pct}%",
+      "ready": "Khởi động lại để cập nhật",
+      "needs_system": "Cần mật khẩu",
+      "failed": "Cập nhật thất bại"
+    },
+    "about": {
+      "available": "Phiên bản {version} đã có",
+      "downloading": "Đang tải bản cập nhật…",
+      "ready": "Phiên bản {version} đã sẵn sàng",
+      "needs_system_title": "Cập nhật cần mật khẩu của bạn",
+      "needs_system_desc": "Phiên bản {version} cần quyền quản trị để hoàn tất cài đặt.",
+      "failed_title": "Cập nhật thất bại",
+      "failed_generic": "Không thể hoàn tất cập nhật.",
+      "needs_installer": "Chạy trình cài đặt một lần để bật tự động cập nhật.",
+      "rolled_back": "Phiên bản {version} không khởi động được nên Serpantinum đã quay về {old}.",
+      "external_nix": "Phiên bản {version} đã có. Hãy cập nhật flake input của bạn.",
+      "external_package": "Phiên bản {version} đã có. Hãy cập nhật qua trình quản lý gói.",
+      "changelog": "Nhật ký thay đổi",
+      "download_update": "Tải bản cập nhật",
+      "restart_now": "Khởi động lại ngay",
+      "update": "Cập nhật",
+      "retry": "Thử lại",
+      "show_log": "Xem nhật ký",
+      "dismiss": "Đóng"
+    },
+    "reasons": {
+      "system_rev": "Gói hoặc cấu hình hệ thống",
+      "quickshell": "Phiên bản Quickshell mới hơn",
+      "ski": "Phiên bản Ski mới hơn",
+      "migration": "Di chuyển hệ thống ({id})",
+      "build": "Biên dịch {name} từ mã nguồn"
     }
   },
   "polkit": {

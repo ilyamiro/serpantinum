@@ -10,7 +10,14 @@ import "../reusables"
 GuideTab {
     id: aboutTabRoot
 
-    property real updateTransitionProgress: Updater.updateAvailable ? 1.0 : 0.0
+    readonly property bool showUpdatePanel: Updater.state === "available"
+        || Updater.state === "downloading"
+        || Updater.state === "ready"
+        || Updater.state === "needs_system"
+        || Updater.state === "error"
+        || (Updater.state === "external" && Updater.updateAvailable)
+
+    property real updateTransitionProgress: showUpdatePanel ? 1.0 : 0.0
     Behavior on updateTransitionProgress {
         NumberAnimation {
             duration: 400
@@ -136,38 +143,124 @@ GuideTab {
                         anchors.left: parent.left
                         anchors.right: parent.right
                         anchors.verticalCenter: parent.verticalCenter
-                        spacing: rootObj.s(12)
+                        spacing: rootObj.s(10)
 
                         Text {
-                            Layout.alignment: Qt.AlignLeft
-                            Layout.bottomMargin: rootObj.s(4)
-                            text: "Update available v" + Updater.remoteVersion
+                            Layout.fillWidth: true
+                            wrapMode: Text.WordWrap
+                            text: {
+                                if (Updater.state === "downloading") return I18n.t("updater.about.downloading") || "Downloading update…";
+                                if (Updater.state === "ready") return I18n.t("updater.about.ready", { version: Updater.remoteVersion }) || ("Version " + Updater.remoteVersion + " is ready");
+                                if (Updater.state === "needs_system") return I18n.t("updater.about.needs_system_title") || "Update needs your password";
+                                if (Updater.state === "error") return I18n.t("updater.about.failed_title") || "Update failed";
+                                return I18n.t("updater.about.available", { version: Updater.remoteVersion }) || ("Version " + Updater.remoteVersion + " is available");
+                            }
                             font.family: ThemeBackend.fontFamily
                             font.weight: Font.Bold
-                            font.pixelSize: rootObj.s(18)
-                            color: ThemeBackend.mauve
+                            font.pixelSize: rootObj.s(16)
+                            color: Updater.state === "error" ? ThemeBackend.red : (Updater.state === "needs_system" ? ThemeBackend.peach : ThemeBackend.mauve)
+                        }
+
+                        Text {
+                            visible: Updater.state === "needs_system"
+                                || Updater.state === "error"
+                                || Updater.state === "external"
+                            Layout.fillWidth: true
+                            wrapMode: Text.WordWrap
+                            text: {
+                                if (Updater.state === "needs_system") {
+                                    let reasonText = Updater.reasons.map(Updater.formatReason).join(", ");
+                                    let base = I18n.t("updater.about.needs_system_desc", { version: Updater.remoteVersion }) || ("Version " + Updater.remoteVersion + " needs administrator permission to finish installing.");
+                                    return reasonText ? (base + " (" + reasonText + ")") : base;
+                                }
+                                if (Updater.state === "error") {
+                                    return Updater.errorMessage || Updater.errorCode || I18n.t("updater.about.failed_generic") || "Could not complete the update.";
+                                }
+                                if (Updater.kind === "nix") {
+                                    return I18n.t("updater.about.external_nix", { version: Updater.remoteVersion }) || ("Version " + Updater.remoteVersion + " is available. Update your flake input to install it.");
+                                }
+                                return I18n.t("updater.about.external_package", { version: Updater.remoteVersion }) || ("Version " + Updater.remoteVersion + " is available. Update it through your package manager.");
+                            }
+                            font.family: ThemeBackend.fontFamily
+                            font.pixelSize: rootObj.s(12)
+                            color: ThemeBackend.subtext0
+                        }
+
+                        ColumnLayout {
+                            visible: Updater.state === "downloading"
+                            Layout.fillWidth: true
+                            spacing: rootObj.s(6)
+
+                            Rectangle {
+                                Layout.fillWidth: true
+                                Layout.preferredHeight: rootObj.s(8)
+                                radius: rootObj.s(4)
+                                color: ThemeBackend.surface0
+
+                                Rectangle {
+                                    height: parent.height
+                                    width: Math.max(radius * 2, parent.width * Math.max(0.0, Math.min(1.0, Updater.progress)))
+                                    radius: parent.radius
+                                    color: ThemeBackend.mauve
+
+                                    Behavior on width {
+                                        NumberAnimation { duration: 180; easing.type: Easing.OutCubic }
+                                    }
+                                }
+                            }
+
+                            Text {
+                                Layout.alignment: Qt.AlignRight
+                                text: Math.round(Updater.progress * 100) + "%"
+                                font.family: ThemeBackend.fontFamily
+                                font.pixelSize: rootObj.s(12)
+                                color: ThemeBackend.subtext0
+                            }
                         }
 
                         ClickButton {
+                            visible: Updater.remoteVersion !== "" && Updater.state !== "error"
                             Layout.fillWidth: true
                             Layout.preferredHeight: rootObj.s(36)
                             horizontalPadding: rootObj.s(14)
                             cornerRadius: ThemeBackend.borderRadius
-                            buttonText: "Changelog"
+                            buttonText: I18n.t("updater.about.changelog") || "Changelog"
                             textFontSize: rootObj.s(12)
                             buttonIcon: "󰈙"
                             iconFontSize: rootObj.s(16)
                             accentColor: ThemeBackend.surface0
                             textColor: ThemeBackend.text
 
-                            onTriggered: AppMatcher.execDetached(["xdg-open", "https://github.com/ilyamiro/serpantinum/blob/master/CHANGELOG.md"])
+                            onTriggered: {
+                                let url = Updater.remoteVersion
+                                    ? ("https://github.com/ilyamiro/serpantinum/releases/tag/v" + Updater.remoteVersion)
+                                    : "https://github.com/ilyamiro/serpantinum/blob/master/CHANGELOG.md";
+                                AppMatcher.execDetached(["xdg-open", url]);
+                            }
+                        }
+
+                        ClickButton {
+                            visible: Updater.state === "available"
+                            Layout.fillWidth: true
+                            Layout.preferredHeight: rootObj.s(38)
+                            horizontalPadding: rootObj.s(14)
+                            cornerRadius: ThemeBackend.borderRadius
+                            buttonText: I18n.t("updater.about.download_update") || "Download update"
+                            textFontSize: rootObj.s(12)
+                            buttonIcon: "󰇚"
+                            iconFontSize: rootObj.s(16)
+                            accentColor: ThemeBackend.green
+                            textColor: ThemeBackend.crust
+
+                            onTriggered: Updater.download()
                         }
 
                         FillButton {
+                            visible: Updater.state === "ready"
                             Layout.fillWidth: true
                             Layout.preferredHeight: rootObj.s(38)
-                            buttonText: "Update"
-                            buttonIcon: "󰚰"
+                            buttonText: I18n.t("updater.about.restart_now") || "Restart now"
+                            buttonIcon: "󰜉"
                             accentColor: ThemeBackend.green
                             baseColor: ThemeBackend.surface0
                             hoverColor: Qt.alpha(ThemeBackend.green, 0.15)
@@ -176,14 +269,121 @@ GuideTab {
                             cornerRadius: ThemeBackend.borderRadius
                             textFontSize: rootObj.s(12)
                             iconFontSize: rootObj.s(16)
-                            fillDuration: 1200
+                            fillDuration: 900
 
                             onTriggered: {
-                                let cmd = "if command -v kitty >/dev/null 2>&1; then kitty --hold bash -c 'eval \"$(curl -fsSL https://raw.githubusercontent.com/ilyamiro/serpantinum/master/install/install.sh)\"'; else ${TERM:-xterm} -hold -e bash -c 'eval \"$(curl -fsSL https://raw.githubusercontent.com/ilyamiro/serpantinum/master/install/install.sh)\"'; fi";
-                                AppMatcher.execDetached(["bash", "-c", cmd]);
+                                Updater.restartToUpdate();
                                 rootObj.dismissHost();
                             }
                         }
+
+                        FillButton {
+                            visible: Updater.state === "needs_system"
+                            Layout.fillWidth: true
+                            Layout.preferredHeight: rootObj.s(38)
+                            buttonText: I18n.t("updater.about.update") || "Update"
+                            buttonIcon: "󰚰"
+                            accentColor: ThemeBackend.peach
+                            baseColor: ThemeBackend.surface0
+                            hoverColor: Qt.alpha(ThemeBackend.peach, 0.15)
+                            textColor: ThemeBackend.peach
+                            filledTextColor: ThemeBackend.crust
+                            cornerRadius: ThemeBackend.borderRadius
+                            textFontSize: rootObj.s(12)
+                            iconFontSize: rootObj.s(16)
+                            fillDuration: 900
+
+                            onTriggered: {
+                                Updater.openTerminalUpdate();
+                                rootObj.dismissHost();
+                            }
+                        }
+
+                        RowLayout {
+                            visible: Updater.state === "error"
+                            Layout.fillWidth: true
+                            spacing: rootObj.s(8)
+
+                            ClickButton {
+                                visible: Updater.errorCode !== "needs_installer"
+                                Layout.fillWidth: true
+                                Layout.preferredHeight: rootObj.s(36)
+                                horizontalPadding: rootObj.s(12)
+                                cornerRadius: ThemeBackend.borderRadius
+                                buttonText: I18n.t("updater.about.retry") || "Retry"
+                                textFontSize: rootObj.s(12)
+                                buttonIcon: "󰑓"
+                                iconFontSize: rootObj.s(16)
+                                accentColor: ThemeBackend.mauve
+                                textColor: ThemeBackend.crust
+                                onTriggered: Updater.retry()
+                            }
+
+                            ClickButton {
+                                Layout.fillWidth: true
+                                Layout.preferredHeight: rootObj.s(36)
+                                horizontalPadding: rootObj.s(12)
+                                cornerRadius: ThemeBackend.borderRadius
+                                buttonText: I18n.t("updater.about.show_log") || "Show log"
+                                textFontSize: rootObj.s(12)
+                                buttonIcon: "󰌱"
+                                iconFontSize: rootObj.s(16)
+                                accentColor: ThemeBackend.surface0
+                                textColor: ThemeBackend.text
+                                onTriggered: Updater.openLog()
+                            }
+                        }
+                    }
+                }
+            }
+
+            Rectangle {
+                visible: Updater.state === "rolled_back"
+                Layout.fillWidth: true
+                implicitHeight: rollbackRow.implicitHeight + rootObj.s(20)
+                radius: ThemeBackend.borderRadius
+                color: Qt.alpha(ThemeBackend.peach, 0.16)
+                border.width: 1
+                border.color: Qt.alpha(ThemeBackend.peach, 0.45)
+
+                RowLayout {
+                    id: rollbackRow
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.leftMargin: rootObj.s(14)
+                    anchors.rightMargin: rootObj.s(14)
+                    anchors.verticalCenter: parent.verticalCenter
+                    spacing: rootObj.s(10)
+
+                    Text {
+                        Layout.fillWidth: true
+                        wrapMode: Text.WordWrap
+                        text: I18n.t("updater.about.rolled_back", { version: Updater.rolledBackFrom, old: Updater.rolledBackTo }) || ("Version " + Updater.rolledBackFrom + " didn't start, so Serpantinum went back to " + Updater.rolledBackTo + ".")
+                        font.family: ThemeBackend.fontFamily
+                        font.pixelSize: rootObj.s(12)
+                        color: ThemeBackend.text
+                    }
+
+                    ClickButton {
+                        Layout.preferredHeight: rootObj.s(32)
+                        horizontalPadding: rootObj.s(10)
+                        cornerRadius: ThemeBackend.borderRadius
+                        buttonText: I18n.t("updater.about.show_log") || "Show log"
+                        textFontSize: rootObj.s(12)
+                        accentColor: ThemeBackend.surface0
+                        textColor: ThemeBackend.text
+                        onTriggered: Updater.openLog()
+                    }
+
+                    ClickButton {
+                        Layout.preferredHeight: rootObj.s(32)
+                        horizontalPadding: rootObj.s(10)
+                        cornerRadius: ThemeBackend.borderRadius
+                        buttonText: I18n.t("updater.about.dismiss") || "Dismiss"
+                        textFontSize: rootObj.s(12)
+                        accentColor: ThemeBackend.surface0
+                        textColor: ThemeBackend.subtext0
+                        onTriggered: Updater.dismissRollback()
                     }
                 }
             }

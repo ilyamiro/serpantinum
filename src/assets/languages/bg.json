@@ -374,6 +374,10 @@
           "file_invalid": "Този файл не е валиден предварителен профил",
           "file_toolarge": "Този файл с профил е твърде голям"
         }
+      },
+      "auto_update": {
+        "title": "Автоматични обновявания",
+        "desc": "Изтегляне на обновявания във фонов режим и инсталиране при рестарт на обвивката"
       }
     },
     "display": {
@@ -1588,9 +1592,48 @@
   "updater": {
     "notification": {
       "app_name": "Обновяване",
-      "action_open_guide": "Отваряне на настройките",
-      "update_available_title": "Налично обновление: v{remote}",
-      "update_available_body": "Текуща версия: v{local}. Щракнете за преглед на промените и обновяване."
+      "update_available_title": "Налично е обновяване",
+      "failed_title": "Неуспешно обновяване",
+      "available_body": "Наличен е Serpantinum {version}.",
+      "ready_body": "Serpantinum {version} е готов. Рестартирайте за обновяване.",
+      "needs_system_body": "Serpantinum {version} се нуждае от вашата парола, за да завърши инсталирането.",
+      "action_download": "Изтегли",
+      "action_restart": "Рестартирай сега",
+      "action_update": "Обнови",
+      "action_details": "Подробности"
+    },
+    "sidebar": {
+      "downloading": "Изтегляне… {pct}%",
+      "ready": "Рестартирайте за обновяване",
+      "needs_system": "Изисква се парола",
+      "failed": "Неуспешно обновяване"
+    },
+    "about": {
+      "available": "Версия {version} е налична",
+      "downloading": "Изтегляне на обновяването…",
+      "ready": "Версия {version} е готова",
+      "needs_system_title": "Обновяването изисква вашата парола",
+      "needs_system_desc": "Версия {version} изисква администраторски права за завършване.",
+      "failed_title": "Неуспешно обновяване",
+      "failed_generic": "Обновяването не можа да завърши.",
+      "needs_installer": "Стартирайте инсталатора веднъж, за да активирате автоматичните обновявания.",
+      "rolled_back": "Версия {version} не се стартира, затова Serpantinum се върна към {old}.",
+      "external_nix": "Версия {version} е налична. Обновете своя flake input.",
+      "external_package": "Версия {version} е налична. Обновете я чрез пакетния мениджър.",
+      "changelog": "Списък с промени",
+      "download_update": "Изтегли обновяването",
+      "restart_now": "Рестартирай сега",
+      "update": "Обнови",
+      "retry": "Опитай отново",
+      "show_log": "Покажи дневника",
+      "dismiss": "Затвори"
+    },
+    "reasons": {
+      "system_rev": "Системни пакети или конфигурация",
+      "quickshell": "По-нова версия на Quickshell",
+      "ski": "По-нова версия на Ski",
+      "migration": "Системна миграция ({id})",
+      "build": "Компилиране на {name} от изходен код"
     }
   },
   "polkit": {

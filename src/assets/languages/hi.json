@@ -374,6 +374,10 @@
           "file_invalid": "यह फ़ाइल मान्य प्रीसेट नहीं है",
           "file_toolarge": "यह प्रीसेट फ़ाइल बहुत बड़ी है"
         }
+      },
+      "auto_update": {
+        "title": "स्वचालित अपडेट",
+        "desc": "बैकग्राउंड में अपडेट डाउनलोड करें और शेल रीस्टार्ट होने पर इंस्टॉल करें"
       }
     },
     "display": {
@@ -1588,9 +1592,48 @@
   "updater": {
     "notification": {
       "app_name": "अपडेट",
-      "action_open_guide": "मार्गदर्शिका खोलें",
-      "update_available_title": "अपडेट उपलब्ध है: v{remote}",
-      "update_available_body": "वर्तमान संस्करण: v{local}। बदलाव देखने और अपडेट करने के लिए क्लिक करें।"
+      "update_available_title": "अपडेट उपलब्ध है",
+      "failed_title": "अपडेट विफल रहा",
+      "available_body": "Serpantinum {version} उपलब्ध है।",
+      "ready_body": "Serpantinum {version} तैयार है। अपडेट करने के लिए रीस्टार्ट करें।",
+      "needs_system_body": "Serpantinum {version} की स्थापना पूरी करने के लिए आपके पासवर्ड की आवश्यकता है।",
+      "action_download": "डाउनलोड करें",
+      "action_restart": "अभी रीस्टार्ट करें",
+      "action_update": "अपडेट करें",
+      "action_details": "विवरण दिखाएँ"
+    },
+    "sidebar": {
+      "downloading": "डाउनलोड हो रहा है… {pct}%",
+      "ready": "अपडेट के लिए रीस्टार्ट करें",
+      "needs_system": "पासवर्ड आवश्यक है",
+      "failed": "अपडेट विफल रहा"
+    },
+    "about": {
+      "available": "संस्करण {version} उपलब्ध है",
+      "downloading": "अपडेट डाउनलोड हो रहा है…",
+      "ready": "संस्करण {version} तैयार है",
+      "needs_system_title": "अपडेट के लिए पासवर्ड चाहिए",
+      "needs_system_desc": "संस्करण {version} को पूरा करने के लिए व्यवस्थापक अनुमति आवश्यक है।",
+      "failed_title": "अपडेट विफल रहा",
+      "failed_generic": "अपडेट पूरा नहीं हो सका।",
+      "needs_installer": "स्वचालित अपडेट सक्षम करने के लिए एक बार इंस्टॉलर चलाएँ।",
+      "rolled_back": "संस्करण {version} शुरू नहीं हुआ, इसलिए Serpantinum वापस {old} पर चला गया।",
+      "external_nix": "संस्करण {version} उपलब्ध है। इसे इंस्टॉल करने के लिए अपना flake इनपुट अपडेट करें।",
+      "external_package": "संस्करण {version} उपलब्ध है। इसे अपने पैकेज मैनेजर से अपडेट करें।",
+      "changelog": "परिवर्तन लॉग",
+      "download_update": "अपडेट डाउनलोड करें",
+      "restart_now": "अभी रीस्टार्ट करें",
+      "update": "अपडेट करें",
+      "retry": "पुनः प्रयास करें",
+      "show_log": "लॉग दिखाएँ",
+      "dismiss": "हटाएँ"
+    },
+    "reasons": {
+      "system_rev": "सिस्टम पैकेज या कॉन्फ़िगरेशन",
+      "quickshell": "नया Quickshell संस्करण",
+      "ski": "नया Ski संस्करण",
+      "migration": "सिस्टम माइग्रेशन ({id})",
+      "build": "स्रोत से {name} बनाना"
     }
   },
   "polkit": {

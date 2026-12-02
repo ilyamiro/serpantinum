@@ -374,6 +374,10 @@
           "file_invalid": "Ce fichier n'est pas un préréglage valide",
           "file_toolarge": "Ce fichier de préréglage est trop volumineux"
         }
+      },
+      "auto_update": {
+        "title": "Mises à jour automatiques",
+        "desc": "Télécharger les mises à jour en arrière-plan et les installer au redémarrage du shell"
       }
     },
     "display": {
@@ -1588,9 +1592,48 @@
   "updater": {
     "notification": {
       "app_name": "Mise à jour",
-      "action_open_guide": "Ouvrir le guide",
-      "update_available_title": "Mise à jour disponible : v{remote}",
-      "update_available_body": "Version actuelle : v{local}. Cliquez pour afficher le journal des modifications et mettre à jour."
+      "update_available_title": "Mise à jour disponible",
+      "failed_title": "Échec de la mise à jour",
+      "available_body": "Serpantinum {version} est disponible.",
+      "ready_body": "Serpantinum {version} est prêt. Redémarrez pour mettre à jour.",
+      "needs_system_body": "Serpantinum {version} nécessite votre mot de passe pour terminer l'installation.",
+      "action_download": "Télécharger",
+      "action_restart": "Redémarrer maintenant",
+      "action_update": "Mettre à jour",
+      "action_details": "Voir les détails"
+    },
+    "sidebar": {
+      "downloading": "Téléchargement… {pct}%",
+      "ready": "Redémarrer pour mettre à jour",
+      "needs_system": "Mot de passe requis",
+      "failed": "Échec de la mise à jour"
+    },
+    "about": {
+      "available": "La version {version} est disponible",
+      "downloading": "Téléchargement de la mise à jour…",
+      "ready": "La version {version} est prête",
+      "needs_system_title": "La mise à jour nécessite votre mot de passe",
+      "needs_system_desc": "La version {version} nécessite les droits administrateur pour terminer.",
+      "failed_title": "Échec de la mise à jour",
+      "failed_generic": "Impossible de terminer la mise à jour.",
+      "needs_installer": "Lancez l'installateur une fois pour activer les mises à jour automatiques.",
+      "rolled_back": "La version {version} n'a pas démarré, Serpantinum est revenu à {old}.",
+      "external_nix": "La version {version} est disponible. Mettez à jour votre entrée flake.",
+      "external_package": "La version {version} est disponible. Mettez-la à jour via votre gestionnaire de paquets.",
+      "changelog": "Notes de version",
+      "download_update": "Télécharger la mise à jour",
+      "restart_now": "Redémarrer maintenant",
+      "update": "Mettre à jour",
+      "retry": "Réessayer",
+      "show_log": "Afficher le journal",
+      "dismiss": "Ignorer"
+    },
+    "reasons": {
+      "system_rev": "Paquets système ou configuration",
+      "quickshell": "Version plus récente de Quickshell",
+      "ski": "Version plus récente de Ski",
+      "migration": "Migration système ({id})",
+      "build": "Compilation de {name} depuis les sources"
     }
   },
   "polkit": {

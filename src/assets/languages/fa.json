@@ -374,6 +374,10 @@
           "file_invalid": "این فایل یک پیش‌تنظیم معتبر نیست",
           "file_toolarge": "این فایل پیش‌تنظیم بیش از حد بزرگ است"
         }
+      },
+      "auto_update": {
+        "title": "به‌روزرسانی خودکار",
+        "desc": "بارگیری به‌روزرسانی‌ها در پس‌زمینه و نصب هنگام راه‌اندازی مجدد پوسته"
       }
     },
     "display": {
@@ -1588,9 +1592,48 @@
   "updater": {
     "notification": {
       "app_name": "به‌روزرسانی",
-      "action_open_guide": "باز کردن راهنما",
-      "update_available_title": "به‌روزرسانی موجود است: v{remote}",
-      "update_available_body": "نسخه فعلی: v{local}. برای مشاهده تغییرات و به‌روزرسانی کلیک کنید."
+      "update_available_title": "به‌روزرسانی موجود است",
+      "failed_title": "به‌روزرسانی ناموفق بود",
+      "available_body": "Serpantinum {version} در دسترس است.",
+      "ready_body": "Serpantinum {version} آماده است. برای به‌روزرسانی راه‌اندازی مجدد کنید.",
+      "needs_system_body": "Serpantinum {version} برای تکمیل نصب به رمز عبور شما نیاز دارد.",
+      "action_download": "بارگیری",
+      "action_restart": "راه‌اندازی مجدد",
+      "action_update": "به‌روزرسانی",
+      "action_details": "نمایش جزئیات"
+    },
+    "sidebar": {
+      "downloading": "در حال بارگیری… {pct}%",
+      "ready": "برای به‌روزرسانی راه‌اندازی مجدد کنید",
+      "needs_system": "نیاز به رمز عبور",
+      "failed": "به‌روزرسانی ناموفق بود"
+    },
+    "about": {
+      "available": "نسخه {version} در دسترس است",
+      "downloading": "در حال بارگیری به‌روزرسانی…",
+      "ready": "نسخه {version} آماده است",
+      "needs_system_title": "به‌روزرسانی به رمز عبور نیاز دارد",
+      "needs_system_desc": "نسخه {version} برای تکمیل نصب به دسترسی مدیر نیاز دارد.",
+      "failed_title": "به‌روزرسانی ناموفق بود",
+      "failed_generic": "تکمیل به‌روزرسانی ممکن نشد.",
+      "needs_installer": "برای فعال‌سازی به‌روزرسانی خودکار، یک بار نصب‌کننده را اجرا کنید.",
+      "rolled_back": "نسخه {version} اجرا نشد، بنابراین Serpantinum به {old} بازگشت.",
+      "external_nix": "نسخه {version} در دسترس است. ورودی flake را به‌روزرسانی کنید.",
+      "external_package": "نسخه {version} در دسترس است. از طریق مدیر بسته به‌روزرسانی کنید.",
+      "changelog": "گزارش تغییرات",
+      "download_update": "بارگیری به‌روزرسانی",
+      "restart_now": "راه‌اندازی مجدد",
+      "update": "به‌روزرسانی",
+      "retry": "تلاش مجدد",
+      "show_log": "نمایش گزارش",
+      "dismiss": "بستن"
+    },
+    "reasons": {
+      "system_rev": "بسته‌ها یا پیکربندی سیستم",
+      "quickshell": "نسخه جدیدتر Quickshell",
+      "ski": "نسخه جدیدتر Ski",
+      "migration": "مهاجرت سیستمی ({id})",
+      "build": "ساخت {name} از کد منبع"
     }
   },
   "polkit": {

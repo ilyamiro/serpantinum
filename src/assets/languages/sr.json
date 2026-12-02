@@ -383,6 +383,10 @@
         "add": "Додај распоред",
         "remove": "Уклони",
         "empty": "Још увек нема активних распореда."
+      },
+      "auto_update": {
+        "title": "Аутоматска ажурирања",
+        "desc": "Преузми ажурирања у позадини и инсталирај при поновном покретању љуске"
       }
     },
     "display": {
@@ -1597,9 +1601,48 @@
   "updater": {
     "notification": {
       "app_name": "Ажурирање",
-      "action_open_guide": "Отвори водич",
-      "update_available_title": "Доступно ажурирање: v{remote}",
-      "update_available_body": "Тренутна верзија: v{local}. Кликните да бисте видели списак измена и ажурирали програм."
+      "update_available_title": "Доступно ажурирање",
+      "failed_title": "Ажурирање није успело",
+      "available_body": "Serpantinum {version} је доступан.",
+      "ready_body": "Serpantinum {version} је спреман. Поново покрените за ажурирање.",
+      "needs_system_body": "Serpantinum {version} захтева вашу лозинку за завршетак инсталације.",
+      "action_download": "Преузми",
+      "action_restart": "Поново покрени сада",
+      "action_update": "Ажурирај",
+      "action_details": "Прикажи детаље"
+    },
+    "sidebar": {
+      "downloading": "Преузимање… {pct}%",
+      "ready": "Поново покрени за ажурирање",
+      "needs_system": "Потребна је лозинка",
+      "failed": "Ажурирање није успело"
+    },
+    "about": {
+      "available": "Верзија {version} је доступна",
+      "downloading": "Преузимање ажурирања…",
+      "ready": "Верзија {version} је спремна",
+      "needs_system_title": "Ажурирање захтева вашу лозинку",
+      "needs_system_desc": "Верзија {version} захтева администраторске дозволе за завршетак.",
+      "failed_title": "Ажурирање није успело",
+      "failed_generic": "Није могуће завршити ажурирање.",
+      "needs_installer": "Покрените инсталер једном да бисте омогућили аутоматска ажурирања.",
+      "rolled_back": "Верзија {version} се није покренула, па се Serpantinum вратио на {old}.",
+      "external_nix": "Верзија {version} је доступна. Ажурирајте свој flake input.",
+      "external_package": "Верзија {version} је доступна. Ажурирајте је преко менаџера пакета.",
+      "changelog": "Листа промена",
+      "download_update": "Преузми ажурирање",
+      "restart_now": "Поново покрени сада",
+      "update": "Ажурирај",
+      "retry": "Покушај поново",
+      "show_log": "Прикажи дневник",
+      "dismiss": "Одбаци"
+    },
+    "reasons": {
+      "system_rev": "Системски пакети или конфигурација",
+      "quickshell": "Новија верзија Quickshell-а",
+      "ski": "Новија верзија Ski-ја",
+      "migration": "Системска миграција ({id})",
+      "build": "Изградња {name} из изворног кода"
     }
   },
   "polkit": {

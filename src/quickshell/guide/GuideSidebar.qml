@@ -503,15 +503,28 @@ Rectangle {
         }
 
         ClickButton {
-            visible: Updater.updateAvailable
+            visible: Updater.state === "available"
+                || Updater.state === "downloading"
+                || Updater.state === "ready"
+                || Updater.state === "needs_system"
+                || Updater.state === "error"
             Layout.fillWidth: true
             implicitHeight: popup.s(38)
             cornerRadius: ThemeBackend.borderRadius
-            buttonText: popup.compact ? "" : I18n.t("guide.update_available")
-            buttonIcon: "󰚰"
+            buttonText: {
+                if (popup.compact) return "";
+                if (Updater.state === "downloading") {
+                    return I18n.t("updater.sidebar.downloading", { pct: Math.round(Updater.progress * 100) }) || ("Downloading update… " + Math.round(Updater.progress * 100) + "%");
+                }
+                if (Updater.state === "ready") return I18n.t("updater.sidebar.ready") || "Restart to update";
+                if (Updater.state === "needs_system") return I18n.t("updater.sidebar.needs_system") || "Update needs your password";
+                if (Updater.state === "error") return I18n.t("updater.sidebar.failed") || "Update failed";
+                return I18n.t("guide.update_available") || "Update available";
+            }
+            buttonIcon: Updater.state === "error" ? "󰀨" : (Updater.state === "needs_system" ? "󰌋" : "󰚰")
             iconFontSize: popup.s(16)
             textFontSize: popup.s(13)
-            accentColor: ThemeBackend.green
+            accentColor: Updater.state === "error" ? ThemeBackend.red : (Updater.state === "needs_system" ? ThemeBackend.peach : (Updater.state === "downloading" ? ThemeBackend.mauve : ThemeBackend.green))
             textColor: ThemeBackend.crust
             onClicked: popup.gotoTab("about")
         }

@@ -19,9 +19,48 @@
   "updater": {
     "notification": {
       "app_name": "Aktualizacja",
-      "action_open_guide": "Otwórz przewodnik",
-      "update_available_title": "Dostępna aktualizacja: v{remote}",
-      "update_available_body": "Bieżąca wersja: v{local}. Kliknij, aby zobaczyć listę zmian i zaktualizować."
+      "update_available_title": "Dostępna aktualizacja",
+      "failed_title": "Aktualizacja nie powiodła się",
+      "available_body": "Dostępny jest Serpantinum {version}.",
+      "ready_body": "Serpantinum {version} jest gotowy. Uruchom ponownie, aby zaktualizować.",
+      "needs_system_body": "Serpantinum {version} wymaga hasła, aby zakończyć instalację.",
+      "action_download": "Pobierz",
+      "action_restart": "Uruchom ponownie",
+      "action_update": "Aktualizuj",
+      "action_details": "Pokaż szczegóły"
+    },
+    "sidebar": {
+      "downloading": "Pobieranie… {pct}%",
+      "ready": "Uruchom ponownie, aby zaktualizować",
+      "needs_system": "Wymagane hasło",
+      "failed": "Błąd aktualizacji"
+    },
+    "about": {
+      "available": "Wersja {version} jest dostępna",
+      "downloading": "Pobieranie aktualizacji…",
+      "ready": "Wersja {version} jest gotowa",
+      "needs_system_title": "Aktualizacja wymaga hasła",
+      "needs_system_desc": "Wersja {version} wymaga uprawnień administratora do zakończenia instalacji.",
+      "failed_title": "Aktualizacja nie powiodła się",
+      "failed_generic": "Nie udało się zakończyć aktualizacji.",
+      "needs_installer": "Uruchom instalator raz, aby włączyć automatyczne aktualizacje.",
+      "rolled_back": "Wersja {version} nie uruchomiła się, więc Serpantinum wrócił do {old}.",
+      "external_nix": "Wersja {version} jest dostępna. Zaktualizuj flake input.",
+      "external_package": "Wersja {version} jest dostępna. Zaktualizuj przez menedżer pakietów.",
+      "changelog": "Lista zmian",
+      "download_update": "Pobierz aktualizację",
+      "restart_now": "Uruchom ponownie",
+      "update": "Aktualizuj",
+      "retry": "Ponów",
+      "show_log": "Pokaż dziennik",
+      "dismiss": "Ukryj"
+    },
+    "reasons": {
+      "system_rev": "Pakiety lub konfiguracja systemu",
+      "quickshell": "Nowsza wersja Quickshell",
+      "ski": "Nowsza wersja Ski",
+      "migration": "Migracja systemu ({id})",
+      "build": "Kompilacja {name} ze źródeł"
     }
   },
   "polkit": {
@@ -1434,6 +1473,10 @@
           "file_invalid": "Ten plik nie jest prawidłowym presetem",
           "file_toolarge": "Ten plik presetu jest za duży"
         }
+      },
+      "auto_update": {
+        "title": "Automatyczne aktualizacje",
+        "desc": "Pobieraj aktualizacje w tle i instaluj po ponownym uruchomieniu powłoki"
       }
     },
     "display": {

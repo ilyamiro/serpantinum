@@ -13,9 +13,48 @@
   "updater": {
     "notification": {
       "app_name": "アップデート",
-      "action_open_guide": "ガイドを開く",
-      "update_available_title": "アップデートが利用可能です: v{remote}",
-      "update_available_body": "現在のバージョン: v{local}。クリックして更新履歴の確認とアップデートを行います。"
+      "update_available_title": "更新があります",
+      "failed_title": "更新に失敗しました",
+      "available_body": "Serpantinum {version} が利用可能です。",
+      "ready_body": "Serpantinum {version} の準備ができました。再起動して更新します。",
+      "needs_system_body": "Serpantinum {version} のインストールを完了するにはパスワードが必要です。",
+      "action_download": "ダウンロード",
+      "action_restart": "今すぐ再起動",
+      "action_update": "更新",
+      "action_details": "詳細を表示"
+    },
+    "sidebar": {
+      "downloading": "ダウンロード中… {pct}%",
+      "ready": "再起動して更新",
+      "needs_system": "パスワードが必要です",
+      "failed": "更新に失敗しました"
+    },
+    "about": {
+      "available": "バージョン {version} が利用可能です",
+      "downloading": "更新をダウンロードしています…",
+      "ready": "バージョン {version} の準備ができました",
+      "needs_system_title": "更新にはパスワードが必要です",
+      "needs_system_desc": "バージョン {version} のインストールを完了するには管理者権限が必要です。",
+      "failed_title": "更新に失敗しました",
+      "failed_generic": "更新を完了できませんでした。",
+      "needs_installer": "自動更新を有効にするには、一度インストーラーを実行してください。",
+      "rolled_back": "バージョン {version} が起動しなかったため、{old} に戻しました。",
+      "external_nix": "バージョン {version} が利用可能です。flake 入力を更新してください。",
+      "external_package": "バージョン {version} が利用可能です。パッケージマネージャーから更新してください。",
+      "changelog": "変更履歴",
+      "download_update": "更新をダウンロード",
+      "restart_now": "今すぐ再起動",
+      "update": "更新",
+      "retry": "再試行",
+      "show_log": "ログを表示",
+      "dismiss": "閉じる"
+    },
+    "reasons": {
+      "system_rev": "システムパッケージまたは設定",
+      "quickshell": "新しい Quickshell バージョン",
+      "ski": "新しい Ski バージョン",
+      "migration": "システム移行 ({id})",
+      "build": "{name} のソースビルド"
     }
   },
   "polkit": {
@@ -1434,6 +1473,10 @@
           "file_invalid": "このファイルは有効なプリセットではありません",
           "file_toolarge": "このプリセットファイルは大きすぎます"
         }
+      },
+      "auto_update": {
+        "title": "自動更新",
+        "desc": "バックグラウンドで更新をダウンロードし、シェルの再起動時に適用する"
       }
     },
     "display": {

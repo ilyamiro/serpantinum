@@ -388,6 +388,10 @@
           "file_invalid": "Этот файл не является допустимым пресетом",
           "file_toolarge": "Файл пресета слишком большой"
         }
+      },
+      "auto_update": {
+        "title": "Автоматические обновления",
+        "desc": "Загружать обновления в фоне и устанавливать при перезапуске оболочки"
       }
     },
     "display": {
@@ -1603,9 +1607,48 @@
   "updater": {
     "notification": {
       "app_name": "Обновление",
-      "action_open_guide": "Открыть руководство",
-      "update_available_title": "Доступно обновление: v{remote}",
-      "update_available_body": "Текущая версия: v{local}. Нажмите, чтобы просмотреть список изменений и обновить."
+      "update_available_title": "Доступно обновление",
+      "failed_title": "Ошибка обновления",
+      "available_body": "Доступна версия Serpantinum {version}.",
+      "ready_body": "Serpantinum {version} готов. Перезапустите для обновления.",
+      "needs_system_body": "Для завершения установки Serpantinum {version} требуется ваш пароль.",
+      "action_download": "Загрузить",
+      "action_restart": "Перезапустить сейчас",
+      "action_update": "Обновить",
+      "action_details": "Подробнее"
+    },
+    "sidebar": {
+      "downloading": "Загрузка обновления… {pct}%",
+      "ready": "Перезапустить для обновления",
+      "needs_system": "Для обновления нужен пароль",
+      "failed": "Ошибка обновления"
+    },
+    "about": {
+      "available": "Доступна версия {version}",
+      "downloading": "Загрузка обновления…",
+      "ready": "Версия {version} готова",
+      "needs_system_title": "Для обновления нужен пароль",
+      "needs_system_desc": "Для завершения установки версии {version} требуются права администратора.",
+      "failed_title": "Ошибка обновления",
+      "failed_generic": "Не удалось завершить обновление.",
+      "needs_installer": "Запустите установщик один раз, чтобы включить автообновления.",
+      "rolled_back": "Версия {version} не запустилась, поэтому Serpantinum вернулся к {old}.",
+      "external_nix": "Доступна версия {version}. Обновите flake input для установки.",
+      "external_package": "Доступна версия {version}. Обновите её через ваш пакетный менеджер.",
+      "changelog": "Список изменений",
+      "download_update": "Загрузить обновление",
+      "restart_now": "Перезапустить сейчас",
+      "update": "Обновить",
+      "retry": "Повторить",
+      "show_log": "Показать журнал",
+      "dismiss": "Скрыть"
+    },
+    "reasons": {
+      "system_rev": "Системные пакеты или конфигурация",
+      "quickshell": "Более новая версия Quickshell",
+      "ski": "Более новая версия Ski",
+      "migration": "Системная миграция ({id})",
+      "build": "Сборка {name} из исходников"
     }
   },
   "polkit": {

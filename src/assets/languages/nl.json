@@ -374,6 +374,10 @@
           "file_invalid": "Dit bestand is geen geldige preset",
           "file_toolarge": "Dit presetbestand is te groot"
         }
+      },
+      "auto_update": {
+        "title": "Automatische updates",
+        "desc": "Updates op de achtergrond downloaden en installeren bij het herstarten van de shell"
       }
     },
     "display": {
@@ -1588,9 +1592,48 @@
   "updater": {
     "notification": {
       "app_name": "Bijwerken",
-      "action_open_guide": "Gids openen",
-      "update_available_title": "Update beschikbaar: v{remote}",
-      "update_available_body": "Huidige versie: v{local}. Klik om de changelog te bekijken en bij te werken."
+      "update_available_title": "Update beschikbaar",
+      "failed_title": "Update mislukt",
+      "available_body": "Serpantinum {version} is beschikbaar.",
+      "ready_body": "Serpantinum {version} is klaar. Herstart om bij te werken.",
+      "needs_system_body": "Serpantinum {version} heeft uw wachtwoord nodig om de installatie af te ronden.",
+      "action_download": "Downloaden",
+      "action_restart": "Nu herstarten",
+      "action_update": "Bijwerken",
+      "action_details": "Details tonen"
+    },
+    "sidebar": {
+      "downloading": "Downloaden… {pct}%",
+      "ready": "Herstart om bij te werken",
+      "needs_system": "Wachtwoord vereist",
+      "failed": "Update mislukt"
+    },
+    "about": {
+      "available": "Versie {version} is beschikbaar",
+      "downloading": "Update downloaden…",
+      "ready": "Versie {version} is klaar",
+      "needs_system_title": "Update heeft uw wachtwoord nodig",
+      "needs_system_desc": "Versie {version} vereist beheerdersrechten om de installatie te voltooien.",
+      "failed_title": "Update mislukt",
+      "failed_generic": "Kan de update niet voltooien.",
+      "needs_installer": "Voer de installer eenmalig uit om automatische updates in te schakelen.",
+      "rolled_back": "Versie {version} startte niet, dus Serpantinum is teruggekeerd naar {old}.",
+      "external_nix": "Versie {version} is beschikbaar. Werk uw flake-input bij.",
+      "external_package": "Versie {version} is beschikbaar. Werk bij via uw pakketbeheerder.",
+      "changelog": "Wijzigingen",
+      "download_update": "Update downloaden",
+      "restart_now": "Nu herstarten",
+      "update": "Bijwerken",
+      "retry": "Opnieuw proberen",
+      "show_log": "Logboek tonen",
+      "dismiss": "Sluiten"
+    },
+    "reasons": {
+      "system_rev": "Systeempakketten of configuratie",
+      "quickshell": "Nieuwere Quickshell-versie",
+      "ski": "Nieuwere Ski-versie",
+      "migration": "Systeemmigratie ({id})",
+      "build": "{name} bouwen vanaf broncode"
     }
   },
   "polkit": {

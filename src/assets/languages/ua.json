@@ -388,6 +388,10 @@
           "file_invalid": "Цей файл не є дійсним пресетом",
           "file_toolarge": "Файл пресета завеликий"
         }
+      },
+      "auto_update": {
+        "title": "Автоматичні оновлення",
+        "desc": "Завантажувати оновлення у фоні та встановлювати під час перезапуску оболонки"
       }
     },
     "display": {
@@ -1603,9 +1607,48 @@
   "updater": {
     "notification": {
       "app_name": "Оновлення",
-      "action_open_guide": "Відкрити посібник",
-      "update_available_title": "Доступне оновлення: v{remote}",
-      "update_available_body": "Поточна версія: v{local}. Натисніть, щоб переглянути список змін і оновити."
+      "update_available_title": "Доступне оновлення",
+      "failed_title": "Помилка оновлення",
+      "available_body": "Доступна версія Serpantinum {version}.",
+      "ready_body": "Serpantinum {version} готовий. Перезапустіть для оновлення.",
+      "needs_system_body": "Для завершення встановлення Serpantinum {version} потрібен ваш пароль.",
+      "action_download": "Завантажити",
+      "action_restart": "Перезапустити зараз",
+      "action_update": "Оновити",
+      "action_details": "Докладніше"
+    },
+    "sidebar": {
+      "downloading": "Завантаження оновлення… {pct}%",
+      "ready": "Перезапустити для оновлення",
+      "needs_system": "Для оновлення потрібен пароль",
+      "failed": "Помилка оновлення"
+    },
+    "about": {
+      "available": "Доступна версія {version}",
+      "downloading": "Завантаження оновлення…",
+      "ready": "Версія {version} готова",
+      "needs_system_title": "Для оновлення потрібен пароль",
+      "needs_system_desc": "Для завершення встановлення версії {version} потрібні права адміністратора.",
+      "failed_title": "Помилка оновлення",
+      "failed_generic": "Не вдалося завершити оновлення.",
+      "needs_installer": "Запустіть інсталятор один раз, щоб увімкнути автооновлення.",
+      "rolled_back": "Версія {version} не запустилася, тому Serpantinum повернувся до {old}.",
+      "external_nix": "Доступна версія {version}. Оновіть flake input для встановлення.",
+      "external_package": "Доступна версія {version}. Оновіть її через пакетний менеджер.",
+      "changelog": "Список змін",
+      "download_update": "Завантажити оновлення",
+      "restart_now": "Перезапустити зараз",
+      "update": "Оновити",
+      "retry": "Повторити",
+      "show_log": "Показати журнал",
+      "dismiss": "Приховати"
+    },
+    "reasons": {
+      "system_rev": "Системні пакети або конфігурація",
+      "quickshell": "Новіша версія Quickshell",
+      "ski": "Новіша версія Ski",
+      "migration": "Системна міграція ({id})",
+      "build": "Збірка {name} з вихідного коду"
     }
   },
   "polkit": {

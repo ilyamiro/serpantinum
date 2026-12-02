@@ -374,6 +374,10 @@
           "file_invalid": "Este arquivo não é uma predefinição válida",
           "file_toolarge": "Este arquivo de predefinição é grande demais"
         }
+      },
+      "auto_update": {
+        "title": "Atualizações automáticas",
+        "desc": "Baixar atualizações em segundo plano e instalar quando o shell reiniciar"
       }
     },
     "display": {
@@ -1588,9 +1592,48 @@
   "updater": {
     "notification": {
       "app_name": "Atualização",
-      "action_open_guide": "Abrir guia",
-      "update_available_title": "Atualização disponível: v{remote}",
-      "update_available_body": "Versão atual: v{local}. Clique para ver as novidades e atualizar."
+      "update_available_title": "Atualização disponível",
+      "failed_title": "Falha na atualização",
+      "available_body": "Serpantinum {version} está disponível.",
+      "ready_body": "Serpantinum {version} está pronto. Reinicie para atualizar.",
+      "needs_system_body": "Serpantinum {version} precisa da sua senha para concluir a instalação.",
+      "action_download": "Baixar",
+      "action_restart": "Reiniciar agora",
+      "action_update": "Atualizar",
+      "action_details": "Ver detalhes"
+    },
+    "sidebar": {
+      "downloading": "Baixando… {pct}%",
+      "ready": "Reiniciar para atualizar",
+      "needs_system": "Precisa da sua senha",
+      "failed": "Falha na atualização"
+    },
+    "about": {
+      "available": "A versão {version} está disponível",
+      "downloading": "Baixando atualização…",
+      "ready": "A versão {version} está pronta",
+      "needs_system_title": "A atualização precisa da sua senha",
+      "needs_system_desc": "A versão {version} precisa de permissão de administrador para concluir.",
+      "failed_title": "Falha na atualização",
+      "failed_generic": "Não foi possível concluir a atualização.",
+      "needs_installer": "Execute o instalador uma vez para ativar atualizações automáticas.",
+      "rolled_back": "A versão {version} não iniciou, então o Serpantinum voltou para {old}.",
+      "external_nix": "A versão {version} está disponível. Atualize sua entrada flake para instalar.",
+      "external_package": "A versão {version} está disponível. Atualize pelo seu gerenciador de pacotes.",
+      "changelog": "Registro de alterações",
+      "download_update": "Baixar atualização",
+      "restart_now": "Reiniciar agora",
+      "update": "Atualizar",
+      "retry": "Tentar novamente",
+      "show_log": "Ver log",
+      "dismiss": "Dispensar"
+    },
+    "reasons": {
+      "system_rev": "Pacotes ou configuração do sistema",
+      "quickshell": "Versão mais recente do Quickshell",
+      "ski": "Versão mais recente do Ski",
+      "migration": "Migração de sistema ({id})",
+      "build": "Compilando {name} do código-fonte"
     }
   },
   "polkit": {

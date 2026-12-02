@@ -388,6 +388,10 @@
           "file_invalid": "This file is not a valid preset",
           "file_toolarge": "This preset file is too large"
         }
+      },
+      "auto_update": {
+        "title": "Automatic updates",
+        "desc": "Download updates in the background and install them when the shell restarts"
       }
     },
     "display": {
@@ -1603,9 +1607,48 @@
   "updater": {
     "notification": {
       "app_name": "Update",
-      "action_open_guide": "Open guide",
-      "update_available_title": "Update available: v{remote}",
-      "update_available_body": "Current version: v{local}. Click to view changelog and update."
+      "update_available_title": "Update available",
+      "failed_title": "Update failed",
+      "available_body": "Serpantinum {version} is available.",
+      "ready_body": "Serpantinum {version} is ready. Restart to update.",
+      "needs_system_body": "Serpantinum {version} needs your password to finish installing.",
+      "action_download": "Download",
+      "action_restart": "Restart now",
+      "action_update": "Update",
+      "action_details": "Show details"
+    },
+    "sidebar": {
+      "downloading": "Downloading update… {pct}%",
+      "ready": "Restart to update",
+      "needs_system": "Update needs your password",
+      "failed": "Update failed"
+    },
+    "about": {
+      "available": "Version {version} is available",
+      "downloading": "Downloading update…",
+      "ready": "Version {version} is ready",
+      "needs_system_title": "Update needs your password",
+      "needs_system_desc": "Version {version} needs administrator permission to finish installing.",
+      "failed_title": "Update failed",
+      "failed_generic": "Could not complete the update.",
+      "needs_installer": "Run the installer once to enable automatic updates.",
+      "rolled_back": "Version {version} didn't start, so Serpantinum went back to {old}.",
+      "external_nix": "Version {version} is available. Update your flake input to install it.",
+      "external_package": "Version {version} is available. Update it through your package manager.",
+      "changelog": "Changelog",
+      "download_update": "Download update",
+      "restart_now": "Restart now",
+      "update": "Update",
+      "retry": "Retry",
+      "show_log": "Show log",
+      "dismiss": "Dismiss"
+    },
+    "reasons": {
+      "system_rev": "System packages or configuration",
+      "quickshell": "Newer Quickshell version",
+      "ski": "Newer Ski version",
+      "migration": "System migration ({id})",
+      "build": "Building {name} from source"
     }
   },
   "polkit": {
