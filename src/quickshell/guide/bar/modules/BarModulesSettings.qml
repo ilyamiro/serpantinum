@@ -29,6 +29,7 @@ GuideTab {
             "sysmonLineThickness": 2,
             "wellbeingStyle": "pill",
             "wellbeingShowTime": true,
+            "wellbeingLineThickness": 2,
             "menuStyle": "button",
             "wifiStyle": "button",
             "wifiShowIcon": true,
@@ -144,6 +145,7 @@ GuideTab {
     }
 
     readonly property string wellbeingStyle: String(barValues.wellbeingStyle || "pill")
+    readonly property real wellbeingLineThickness: Number(barValues.wellbeingLineThickness !== undefined ? barValues.wellbeingLineThickness : 2)
     readonly property bool wellbeingShowTime: Boolean(barValues.wellbeingShowTime !== undefined ? barValues.wellbeingShowTime : true)
 
     readonly property var menuStyles: BarModuleRegistry.variantList("left")

@@ -13,6 +13,7 @@ BarFaceBase {
     readonly property bool isRingStyle: wellbeingStyle === "circle" || isWaveStyle
     readonly property bool hasBackground: !isTextStyle && !isRingStyle
     property bool showTime: Boolean(readSetting("wellbeingShowTime", "", true))
+    property real lineThickness: Number(readSetting("wellbeingLineThickness", "", 2))
 
     property color basePrimary: themeAccent("wellbeing")
     property bool showLayout: (!barWindow || isPreview) ? true : false
@@ -158,7 +159,7 @@ BarFaceBase {
                     anchors.fill: parent
                     property vector2d itemSize: Qt.vector2d(width, height)
                     property real fillRatio: root.shownRatio
-                    property real strokeWidth: 2 * root.s(100) / 100
+                    property real strokeWidth: root.lineThickness * root.s(100) / 100
                     property real useSineWave: root.isWaveStyle ? 1.0 : 0.0
                     property color accentColor: hoverArea.containsMouse ? Qt.lighter(root.tone, 1.15) : root.tone
                     property vector4d params: Qt.vector4d(root.s(0.9), 0.0, 0.0, 0.0)

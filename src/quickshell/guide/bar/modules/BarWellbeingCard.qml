@@ -23,6 +23,7 @@ BarModuleCard {
         BarPreviewWidget {
             property string wellbeingStyle: variantId !== "" ? variantId : tab.wellbeingStyle
             property bool wellbeingShowTime: tab.wellbeingShowTime
+            property real wellbeingLineThickness: tab.wellbeingLineThickness
             property string wellbeingAccent: tab.accentFor("wellbeing")
         }
     }
@@ -46,6 +47,44 @@ BarModuleCard {
             onToggled: function(c) {
                 card.tab.setBarProp("wellbeingShowTime", c);
             }
+        }
+    }
+
+    SettingsRow {
+        readonly property bool hideRow: card.tab.wellbeingStyle !== "circle" && card.tab.wellbeingStyle !== "wave"
+
+        rootObj: card.rootObj
+        settingId: "bar_wellbeing_line_thickness"
+        searchKeywords: "wellbeing screen time ring circle wave line thickness width stroke"
+        baseColor: Qt.alpha(ThemeBackend.surface1, 0.35)
+        icon: "󰝦"
+        title: I18n.t("guide.bar.ring_thickness.title", "Ring thickness")
+        description: I18n.t("guide.bar.ring_thickness.desc", "Width of the progress ring line")
+        visible: !hideRow
+        searchable: !hideRow
+        hiddenByConfig: hideRow
+
+        NumberSelector {
+            id: lineThicknessSelector
+            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+            implicitWidth: rootObj.s(140)
+            implicitHeight: rootObj.s(32)
+            from: 1
+            to: 5
+            stepSize: 0.5
+            decimals: 1
+            value: card.tab.wellbeingLineThickness
+            baseColor: ThemeBackend.surface0
+            accentColor: ThemeBackend.mauve
+            buttonColor: ThemeBackend.surface1
+            buttonTextColor: ThemeBackend.text
+            textColor: ThemeBackend.text
+            subTextColor: ThemeBackend.subtext0
+            borderColor: Qt.alpha(ThemeBackend.surface2, 0.6)
+            cornerRadius: ThemeBackend.borderRadius
+            fontFamily: ThemeBackend.fontFamily
+            fontPixelSize: rootObj.s(12)
+            onTriggered: card.tab.setBarProp("wellbeingLineThickness", Math.round(lineThicknessSelector.value * 10) / 10)
         }
     }
 }

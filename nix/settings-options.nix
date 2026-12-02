@@ -58,6 +58,7 @@ let
     sysmonLineThickness = mkOpt (types.numbers.between 1 5) "Line thickness of the system monitor rings (wave and circle styles).";
     sysmonStats = mkOpt (types.listOf (types.enum [ "cpu" "ram" "temp" "disk" ])) "Resource metrics shown by the system monitor.";
     wellbeingStyle = mkOpt (types.enum [ "pill" "text" "circle" "wave" ]) "Screen time module display style.";
+    wellbeingLineThickness = mkOpt (types.numbers.between 1 5) "Line thickness of the wellbeing ring (circle and wave styles).";
     wellbeingShowTime = mkOpt types.bool "Show today's screen time next to the wellbeing icon.";
     batStyle = mkOpt (types.enum [ "classic" "minimal" "text" "button" "christmas" ]) "Battery module display style.";
     batShowPercent = mkOpt types.bool "Show the battery charge percentage.";
