@@ -378,6 +378,7 @@ Singleton {
     FileView {
         id: statusFileView
         path: root.updateStateDir ? (root.updateStateDir + "/status.json") : ""
+        printErrors: false
         watchChanges: true
         onFileChanged: statusFileView.reload()
         onLoaded: {
@@ -393,6 +394,7 @@ Singleton {
     FileView {
         id: notifiedFileView
         path: root.updateStateDir ? (root.updateStateDir + "/last_notified") : ""
+        printErrors: false
         onLoaded: {
             let raw = this.text();
             if (raw) root._lastNotifiedKey = raw.trim();
