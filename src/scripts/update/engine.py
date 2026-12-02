@@ -3,6 +3,7 @@ import argparse
 import json
 import os
 import sys
+import time
 from pathlib import Path
 
 SCRIPT_DIR = os.path.dirname(os.path.realpath(__file__))
@@ -10,60 +11,33 @@ if SCRIPT_DIR not in sys.path:
     sys.path.insert(0, SCRIPT_DIR)
 
 from kind import check_layout_links, detect_kind
+from net import NetworkError, fetch_bytes, manifest_url
 from paths import UpdatePaths, read_auto_update_setting
-from status import read_status
+from stage import (
+    bootstrap_and_stage,
+    check_for_update,
+    read_current_version_and_manifest,
+    stage_manifest,
+)
+from status import UpdateLogger, read_status
 from store import ObjectStore
-from tree import read_link_target, read_tree_manifest, verify_tree
-
-
-def _read_version_from_tree(tree_dir: Path) -> str | None:
-    manifest = read_tree_manifest(tree_dir)
-    if isinstance(manifest, dict) and isinstance(manifest.get("version"), str):
-        return manifest["version"]
-    for candidate in (tree_dir / "version.txt", tree_dir / "src" / "version.txt"):
-        try:
-            val = candidate.read_text(encoding="utf-8").strip()
-            if val:
-                return val
-        except OSError:
-            continue
-    return None
-
-
-def _read_version_from_state(state_file: Path) -> str | None:
-    try:
-        for line in state_file.read_text(encoding="utf-8").splitlines():
-            if line.startswith("SERPANTINUM_VERSION="):
-                val = line.split("=", 1)[1].strip().strip('"').strip("'")
-                if val:
-                    return val
-    except OSError:
-        pass
-    return None
-
-
-def get_current_version(paths: UpdatePaths) -> str | None:
-    if paths.current_link.is_symlink():
-        ver = _read_version_from_tree(paths.current_link)
-        if ver:
-            return ver
-    ver = _read_version_from_tree(paths.tree_root)
-    if ver:
-        return ver
-    return _read_version_from_state(paths.version_state_file)
+from tree import prune_base, read_link_target, read_tree_manifest, verify_tree
 
 
 def get_pending_version(paths: UpdatePaths) -> str | None:
     if paths.pending_link.is_symlink():
-        return _read_version_from_tree(paths.pending_link)
+        m = read_tree_manifest(paths.pending_link)
+        if isinstance(m, dict) and isinstance(m.get("version"), str):
+            return m["version"]
     return None
 
 
 def cmd_status(args: argparse.Namespace) -> int:
     paths = UpdatePaths.resolve(base=args.base, state_dir=args.state, tree_root=args.tree_root)
-    kind = detect_kind(paths.tree_root, base=paths.base)
+    running_tree = paths.current_link.resolve() if paths.current_link.is_symlink() else paths.tree_root
+    kind = detect_kind(running_tree, base=paths.base)
     status = read_status(paths.status_file)
-    current_ver = get_current_version(paths)
+    current_ver, _ = read_current_version_and_manifest(paths)
     pending_ver = get_pending_version(paths)
     auto_update = read_auto_update_setting(paths)
 
@@ -82,6 +56,7 @@ def cmd_status(args: argparse.Namespace) -> int:
         status["links_ok"] = links_ok
         if not links_ok:
             status["link_issues"] = link_issues
+            status["state"] = "needs_installer"
     elif kind == "legacy":
         status["state"] = "needs_installer"
     elif kind in ("nix", "package"):
@@ -124,6 +99,77 @@ def cmd_status(args: argparse.Namespace) -> int:
     return 0 if verify_ok else 1
 
 
+def cmd_check(args: argparse.Namespace) -> int:
+    paths = UpdatePaths.resolve(base=args.base, state_dir=args.state, tree_root=args.tree_root)
+    if args.delay:
+        interval = 3600.0
+        raw_iv = os.environ.get("SERPANTINUM_UPDATE_CHECK_INTERVAL", "").strip()
+        if raw_iv:
+            try:
+                interval = max(1.0, float(raw_iv))
+            except ValueError:
+                pass
+        try:
+            last_ts = float(paths.last_check_file.read_text(encoding="utf-8").strip())
+            remaining_ms = int(max(0.0, interval - (time.time() - last_ts)) * 1000)
+        except (OSError, ValueError):
+            remaining_ms = 0
+        print(remaining_ms)
+        return 0
+
+    logger = UpdateLogger(paths.log_file, paths.log_rotated_file)
+    result, rc = check_for_update(
+        paths=paths,
+        stage_if_auto=args.stage_if_auto,
+        origin=args.origin,
+        logger=logger,
+    )
+    if args.json:
+        print(json.dumps(result, indent=2, sort_keys=True))
+    else:
+        print(f"state: {result['state']}")
+        print(f"kind: {result['kind']}")
+        print(f"current: {result['current'] or 'unknown'}")
+        if result.get("available"):
+            print(f"available: {result['available']}")
+        if result.get("tier"):
+            print(f"tier: {result['tier']}")
+        if result.get("reasons"):
+            print(f"reasons: {', '.join(result['reasons'])}")
+    return rc
+
+
+def cmd_stage(args: argparse.Namespace) -> int:
+    paths = UpdatePaths.resolve(base=args.base, state_dir=args.state, tree_root=args.tree_root)
+    logger = UpdateLogger(paths.log_file, paths.log_rotated_file)
+    if args.manifest:
+        return stage_manifest(
+            paths=paths,
+            manifest_path=Path(args.manifest),
+            origin=args.origin,
+            logger=logger,
+        )
+    current_ver, _ = read_current_version_and_manifest(paths)
+    try:
+        raw = fetch_bytes(manifest_url(), engine_version=current_ver or "0.0.0")
+    except NetworkError as exc:
+        from stage import _write_error
+        running_tree = paths.current_link.resolve() if paths.current_link.is_symlink() else paths.tree_root
+        kind_name = detect_kind(running_tree, base=paths.base)
+        return _write_error(paths, logger, kind_name, current_ver, None, None, [], "network", str(exc))
+    return bootstrap_and_stage(paths=paths, manifest_raw=raw, origin=args.origin, logger=logger)
+
+
+def cmd_prune(args: argparse.Namespace) -> int:
+    paths = UpdatePaths.resolve(base=args.base, state_dir=args.state, tree_root=args.tree_root)
+    store = ObjectStore(paths.objects_dir, paths.objects_tmp_dir)
+    logger = UpdateLogger(paths.log_file, paths.log_rotated_file)
+    summary = prune_base(paths, store, logger=logger)
+    if args.json:
+        print(json.dumps(summary, indent=2, sort_keys=True))
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="engine.py")
     parser.add_argument("--base", default=None)
@@ -132,9 +178,37 @@ def build_parser() -> argparse.ArgumentParser:
     sub = parser.add_subparsers(dest="command", required=True)
 
     p_status = sub.add_parser("status")
+    p_status.add_argument("--base", default=argparse.SUPPRESS)
+    p_status.add_argument("--state", default=argparse.SUPPRESS)
+    p_status.add_argument("--tree-root", default=argparse.SUPPRESS)
     p_status.add_argument("--json", action="store_true")
     p_status.add_argument("--verify", action="store_true")
     p_status.set_defaults(func=cmd_status)
+
+    p_check = sub.add_parser("check")
+    p_check.add_argument("--base", default=argparse.SUPPRESS)
+    p_check.add_argument("--state", default=argparse.SUPPRESS)
+    p_check.add_argument("--tree-root", default=argparse.SUPPRESS)
+    p_check.add_argument("--json", action="store_true")
+    p_check.add_argument("--stage-if-auto", action="store_true")
+    p_check.add_argument("--origin", default="self", choices=("self", "cli"))
+    p_check.add_argument("--delay", action="store_true")
+    p_check.set_defaults(func=cmd_check)
+
+    p_stage = sub.add_parser("stage")
+    p_stage.add_argument("--manifest", default=None)
+    p_stage.add_argument("--base", default=argparse.SUPPRESS)
+    p_stage.add_argument("--state", default=argparse.SUPPRESS)
+    p_stage.add_argument("--tree-root", default=argparse.SUPPRESS)
+    p_stage.add_argument("--origin", default="self", choices=("self", "cli"))
+    p_stage.set_defaults(func=cmd_stage)
+
+    p_prune = sub.add_parser("prune")
+    p_prune.add_argument("--base", default=argparse.SUPPRESS)
+    p_prune.add_argument("--state", default=argparse.SUPPRESS)
+    p_prune.add_argument("--tree-root", default=argparse.SUPPRESS)
+    p_prune.add_argument("--json", action="store_true")
+    p_prune.set_defaults(func=cmd_prune)
 
     return parser
 

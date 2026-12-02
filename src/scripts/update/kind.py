@@ -18,9 +18,12 @@ REQUIRED_USER_LINKS = (
 )
 
 
-def is_nixos(os_release_path: Path = Path("/etc/os-release")) -> bool:
+def is_nixos(os_release_path: Path | None = None) -> bool:
+    target = os_release_path if os_release_path is not None else Path(
+        os.environ.get("SERPANTINUM_OS_RELEASE", "").strip() or "/etc/os-release"
+    )
     try:
-        for line in os_release_path.read_text(encoding="utf-8").splitlines():
+        for line in target.read_text(encoding="utf-8").splitlines():
             stripped = line.strip()
             if stripped.startswith("ID="):
                 val = stripped.split("=", 1)[1].strip().strip('"').strip("'")
@@ -39,7 +42,7 @@ def is_nix_path(path: Path) -> bool:
 def detect_kind(
     tree_root: Path,
     base: Path | None = None,
-    os_release_path: Path = Path("/etc/os-release"),
+    os_release_path: Path | None = None,
     running_dir: Path | None = None,
 ) -> str:
     check_path = (running_dir or tree_root).resolve()

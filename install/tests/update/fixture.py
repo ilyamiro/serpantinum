@@ -185,13 +185,13 @@ def build_fixture_release(
         dst.write_bytes(blob)
 
     if break_kind == "hash_mismatch":
-        target_rel = next(
+        target_rel = "version.txt" if "version.txt" in m["files"] else next(
             (p for p, e in m["files"].items() if "symlink" not in e and not p.startswith("src/scripts/update/")),
             "version.txt",
         )
         (files_out / target_rel).write_bytes(b"corrupted-fixture-payload\n")
     elif break_kind == "missing_file":
-        target_rel = next(
+        target_rel = "version.txt" if "version.txt" in m["files"] else next(
             (p for p, e in m["files"].items() if "symlink" not in e and not p.startswith("src/scripts/update/")),
             "version.txt",
         )
