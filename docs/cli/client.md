@@ -101,6 +101,15 @@ Stops the daemon and terminates all background shell workers (`serpantinum-core 
 
 Stops the daemon and starts it again.
 
+### `update`
+
+Manages self-updates for script-installed copies of Serpantinum:
+
+- `serpantinum update [--yes] [--no-restart]`: Check for a new release, download changed files, run any administrator system steps if required, and prompt to restart the shell.
+- `serpantinum update check [--json]`: Check for available updates without downloading. Exits `0` when up to date, `10` when an update is available, `2` for Nix or package-managed installs, and `1` on error.
+- `serpantinum update status [--json]`: Show current updater state, installed version, pending target, tier, and log path.
+- `serpantinum update rollback [--yes] [--no-restart]`: Switch back to the previous installed version and prompt to restart.
+
 ## Settings and state
 
 ### `config`
