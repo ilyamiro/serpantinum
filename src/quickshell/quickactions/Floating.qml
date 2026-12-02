@@ -30,9 +30,16 @@ Variants {
             readonly property real screenWidth: (screen && screen.width > 0) ? screen.width : width
             readonly property real screenHeight: (screen && screen.height > 0) ? screen.height : height
 
+            // The tray menu is its own overlay window (namespace "traymenu")
+            // positioned relative to this surface, so it cannot outlive the
+            // surface unmapping. Keep the bar mapped while a tray menu is up,
+            // otherwise the menu disappears as autohide takes the bar away.
+            readonly property bool trayMenuActive: TrayMenuController.isVisible
+                || TrayMenuController.menuHovered
             readonly property bool surfaceActive: isSidebarVisible || isPeekVisible || isPinned || isExpanded
                 || visibleProgress > 0.001 || expandProgress > 0.001
                 || pendingMode !== "" || edgeTransitionTimer.running || teleportTimer.running
+                || trayMenuActive
             readonly property bool surfaceNeeded: surfaceActive || surfaceLingerTimer.running
             readonly property bool christmasRunning: Festive.decorations && floatingWidget.visible && (isSidebarVisible || visibleProgress > 0.001)
             readonly property bool peekChristmasRunning: Festive.decorations && floatingWidget.visible && isPeekVisible
@@ -1087,6 +1094,7 @@ Variants {
                 interval: floatingWidget.useGraceTimer ? 3000 : 800
                 onTriggered: {
                     if (floatingWidget.isPinned || floatingWidget.hasInputFocus || floatingWidget.heldOpen) return;
+                    if (floatingWidget.trayMenuActive) { hideTimer.restart(); return; }
 
                     if ((typeof sidebarDragArea !== "undefined" && sidebarDragArea.pressed) ||
                         (typeof peekMouse !== "undefined" && peekMouse.pressed) ||
