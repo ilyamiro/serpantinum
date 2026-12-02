@@ -56,6 +56,8 @@ class UpdatePaths:
     tree_root: Path
     system_prefix: Path
     user_bin_dir: Path
+    base_explicit: bool = False
+    tree_root_explicit: bool = False
 
     @classmethod
     def resolve(
@@ -94,6 +96,8 @@ class UpdatePaths:
             tree_root=resolved_tree,
             system_prefix=Path(sys_prefix),
             user_bin_dir=home_dir() / ".local" / "bin",
+            base_explicit=base is not None,
+            tree_root_explicit=tree_root is not None,
         )
 
     @property

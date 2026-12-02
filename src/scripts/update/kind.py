@@ -39,6 +39,20 @@ def is_nix_path(path: Path) -> bool:
     return resolved == "/nix/store" or resolved.startswith("/nix/store/")
 
 
+def resolve_running_tree(paths: UpdatePaths) -> Path:
+    tree = paths.tree_root.resolve()
+    if (tree / "package-managed").is_file() or is_nix_path(tree):
+        return tree
+    try:
+        cache_root = paths.update_cache_dir.resolve()
+        in_cache = tree == cache_root or str(tree).startswith(str(cache_root) + os.sep)
+    except OSError:
+        in_cache = False
+    if (in_cache or (paths.base_explicit and not paths.tree_root_explicit)) and paths.current_link.is_symlink():
+        return paths.current_link.resolve()
+    return tree
+
+
 def detect_kind(
     tree_root: Path,
     base: Path | None = None,

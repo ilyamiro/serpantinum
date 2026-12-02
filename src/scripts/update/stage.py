@@ -12,7 +12,7 @@ import time
 from pathlib import Path
 from typing import Callable
 
-from kind import check_layout_links, detect_kind
+from kind import check_layout_links, detect_kind, resolve_running_tree
 from lock import EXIT_LOCK_BUSY, LockBusyError, UpdateLock
 from manifest import (
     ManifestError,
@@ -382,7 +382,7 @@ def stage_manifest(
 
     try:
         current_version, current_manifest = read_current_version_and_manifest(paths)
-        running_tree = paths.current_link.resolve() if paths.current_link.is_symlink() else paths.tree_root
+        running_tree = resolve_running_tree(paths)
         kind_name = detect_kind(running_tree, base=paths.base)
 
         try:
@@ -682,7 +682,7 @@ def bootstrap_and_stage(
 ) -> int:
     logger = logger or UpdateLogger(paths.log_file, paths.log_rotated_file)
     current_version, _ = read_current_version_and_manifest(paths)
-    running_tree = paths.current_link.resolve() if paths.current_link.is_symlink() else paths.tree_root
+    running_tree = resolve_running_tree(paths)
     kind_name = detect_kind(running_tree, base=paths.base)
 
     try:
@@ -806,7 +806,7 @@ def check_for_update(
 ) -> tuple[dict, int]:
     logger = logger or UpdateLogger(paths.log_file, paths.log_rotated_file)
     current_version, current_manifest = read_current_version_and_manifest(paths)
-    running_tree = paths.current_link.resolve() if paths.current_link.is_symlink() else paths.tree_root
+    running_tree = resolve_running_tree(paths)
     kind_name = detect_kind(running_tree, base=paths.base)
     auto_update = read_auto_update_setting(paths)
 

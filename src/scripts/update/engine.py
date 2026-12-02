@@ -13,7 +13,7 @@ if SCRIPT_DIR not in sys.path:
 from activation import apply_update, confirm, post_activate, preflight, rollback
 from cli import run_cli
 from deploy_local import deploy_local
-from kind import check_layout_links, detect_kind
+from kind import check_layout_links, detect_kind, resolve_running_tree
 from migrations import mark_all_applied, run_pending_migrations
 from net import NetworkError, fetch_bytes, manifest_url
 from paths import UpdatePaths, read_auto_update_setting
@@ -38,7 +38,7 @@ def get_pending_version(paths: UpdatePaths) -> str | None:
 
 def cmd_status(args: argparse.Namespace) -> int:
     paths = UpdatePaths.resolve(base=args.base, state_dir=args.state, tree_root=args.tree_root)
-    running_tree = paths.current_link.resolve() if paths.current_link.is_symlink() else paths.tree_root
+    running_tree = resolve_running_tree(paths)
     kind = detect_kind(running_tree, base=paths.base)
     status = read_status(paths.status_file)
     current_ver, _ = read_current_version_and_manifest(paths)
@@ -158,7 +158,7 @@ def cmd_stage(args: argparse.Namespace) -> int:
         raw = fetch_bytes(manifest_url(), engine_version=current_ver or "0.0.0")
     except NetworkError as exc:
         from stage import _write_error
-        running_tree = paths.current_link.resolve() if paths.current_link.is_symlink() else paths.tree_root
+        running_tree = resolve_running_tree(paths)
         kind_name = detect_kind(running_tree, base=paths.base)
         return _write_error(paths, logger, kind_name, current_ver, None, None, [], "network", str(exc))
     return bootstrap_and_stage(paths=paths, manifest_raw=raw, origin=args.origin, logger=logger)

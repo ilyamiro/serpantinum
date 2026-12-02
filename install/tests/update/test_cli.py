@@ -166,6 +166,23 @@ class TestUpdateCli(unittest.TestCase):
             self.assertEqual(p_broken.returncode, 3)
             self.assertIn("curl -fsSL", p_broken.stdout)
 
+            cfg_file.write_text('{"general": {"language": "en"}}\n', encoding="utf-8")
+            pkg_tree = root / "opt-serp"
+            shutil.copytree(upaths.current_link.resolve(), pkg_tree, symlinks=True)
+            (pkg_tree / "package-managed").write_text("", encoding="utf-8")
+            p_pkg_check = subprocess.run(
+                ["python3", "-I", str(pkg_tree / "src" / "scripts" / "update" / "engine.py"), "check", "--json"],
+                env=env_en,
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(p_pkg_check.returncode, 0, p_pkg_check.stderr)
+            pkg_data = json.loads(p_pkg_check.stdout)
+            self.assertEqual(pkg_data["kind"], "package")
+            p_pkg_cli = subprocess.run([str(pkg_tree / "bin" / "serpantinum"), "update"], env=env_en, capture_output=True, text=True)
+            self.assertEqual(p_pkg_cli.returncode, 2)
+            self.assertIn("package manager", p_pkg_cli.stdout.lower())
+
 
 if __name__ == "__main__":
     unittest.main()

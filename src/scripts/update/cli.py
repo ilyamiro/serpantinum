@@ -8,7 +8,7 @@ import time
 from pathlib import Path
 
 from activation import apply_update, is_pending_activatable, rollback
-from kind import check_layout_links, detect_kind
+from kind import check_layout_links, detect_kind, resolve_running_tree
 from lock import EXIT_LOCK_BUSY
 from manifest import ManifestError, SUPPORTED_FORMAT, parse_manifest_json, validate_bootstrap_manifest, validate_manifest
 from net import NetworkError, fetch_bytes, manifest_url
@@ -212,7 +212,7 @@ def _check_kind_gate(paths: UpdatePaths, tr: Translator, kind_name: str, emit_te
 
 def _cmd_check(paths: UpdatePaths, tr: Translator, as_json: bool) -> int:
     current_ver, current_manifest = read_current_version_and_manifest(paths)
-    running_tree = paths.current_link.resolve() if paths.current_link.is_symlink() else paths.tree_root
+    running_tree = resolve_running_tree(paths)
     kind_name = detect_kind(running_tree, base=paths.base)
     auto_update = read_auto_update_setting(paths)
 
@@ -321,7 +321,7 @@ def _cmd_check(paths: UpdatePaths, tr: Translator, as_json: bool) -> int:
 
 
 def _cmd_status(paths: UpdatePaths, tr: Translator, as_json: bool, verify: bool) -> int:
-    running_tree = paths.current_link.resolve() if paths.current_link.is_symlink() else paths.tree_root
+    running_tree = resolve_running_tree(paths)
     kind_name = detect_kind(running_tree, base=paths.base)
     st = read_status(paths.status_file)
     current_ver, _ = read_current_version_and_manifest(paths)
@@ -390,7 +390,7 @@ def _cmd_status(paths: UpdatePaths, tr: Translator, as_json: bool, verify: bool)
 
 
 def _cmd_rollback(paths: UpdatePaths, tr: Translator, yes: bool, no_restart: bool) -> int:
-    running_tree = paths.current_link.resolve() if paths.current_link.is_symlink() else paths.tree_root
+    running_tree = resolve_running_tree(paths)
     kind_name = detect_kind(running_tree, base=paths.base)
     gate = _check_kind_gate(paths, tr, kind_name, emit_text=True)
     if gate is not None:
@@ -409,7 +409,7 @@ def _cmd_rollback(paths: UpdatePaths, tr: Translator, yes: bool, no_restart: boo
 def _cmd_update(paths: UpdatePaths, tr: Translator, yes: bool, no_restart: bool) -> int:
     logger = UpdateLogger(paths.log_file, paths.log_rotated_file)
     current_ver, current_manifest = read_current_version_and_manifest(paths)
-    running_tree = paths.current_link.resolve() if paths.current_link.is_symlink() else paths.tree_root
+    running_tree = resolve_running_tree(paths)
     kind_name = detect_kind(running_tree, base=paths.base)
 
     gate = _check_kind_gate(paths, tr, kind_name, emit_text=True)
