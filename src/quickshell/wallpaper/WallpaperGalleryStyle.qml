@@ -87,7 +87,7 @@ Item {
         keyNavigationEnabled: false
         clip: false
         reuseItems: true
-        cacheBuffer: Math.round(root.pitch * 2)
+        cacheBuffer: 0
 
         highlightRangeMode: ListView.StrictlyEnforceRange
         preferredHighlightBegin: width / 2 - root.slotWidth / 2
@@ -140,6 +140,7 @@ Item {
                     selected: slot.isSettled
                     decorSelected: slot.isSettled && root.host.pickerView.decorSettledIndex === slot.index
                     showSelectionRing: false
+                    sharpWhenSelected: true
                     cornerRadius: Math.max(ThemeBackend.borderRadius, root.host.s(14))
                 }
 

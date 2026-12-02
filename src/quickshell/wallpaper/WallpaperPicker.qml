@@ -1055,6 +1055,7 @@ HostedPanel {
 
     readonly property string homeDir: "file://" + Quickshell.env("HOME")
     readonly property string searchDir: "file://" + Caching.getCacheDir("wallpaper") + "/search_thumbs"
+    readonly property string thumbDir: "file://" + Caching.getCacheDir("wallpaper") + "/thumbs"
 
     readonly property real itemWidth: window.s(400)
     readonly property real itemHeight: window.s(420)

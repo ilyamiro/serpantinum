@@ -24,6 +24,10 @@ Item {
     property real decodeHeight: height
     property real restDim: 0.0
     property bool animateDim: false
+    property bool sharpWhenSelected: false
+    property string thumbFailedFor: ""
+    readonly property string thumbUrl: (isVideo || bucket === "Search" || fileName === "") ? "" : host.thumbDir + "/" + encodeURIComponent(fileName)
+    readonly property bool useThumb: thumbUrl !== "" && thumbFailedFor !== fileName
 
     readonly property bool hovered: cardMouse.containsMouse
     readonly property bool imageReady: cardImage.status === Image.Ready && cardImage.source.toString() !== ""
@@ -100,7 +104,7 @@ Item {
             id: cardImage
             anchors.fill: parent
             fillMode: Image.PreserveAspectCrop
-            source: card.isVideo ? card.posterUrl : card.fileUrl
+            source: card.isVideo ? card.posterUrl : (card.useThumb ? card.thumbUrl : card.fileUrl)
             asynchronous: true
             cache: true
             sourceSize.width: Math.max(1, Math.round(card.decodeWidth))
@@ -111,7 +115,9 @@ Item {
             property int retryCount: 0
             onStatusChanged: {
                 if (status === Image.Error) {
-                    if (retryCount < 2) {
+                    if (card.useThumb) {
+                        card.thumbFailedFor = card.fileName;
+                    } else if (retryCount < 2) {
                         retryCount++;
                         retryTimer.restart();
                     } else if (!card.isFailed) {
@@ -134,6 +140,17 @@ Item {
                     }
                 }
             }
+        }
+
+        Image {
+            anchors.fill: parent
+            fillMode: Image.PreserveAspectCrop
+            source: card.sharpWhenSelected && card.selected && card.useThumb && cardImage.status === Image.Ready ? card.fileUrl : ""
+            asynchronous: true
+            cache: true
+            sourceSize.width: cardImage.sourceSize.width
+            sourceSize.height: cardImage.sourceSize.height
+            visible: status === Image.Ready
         }
 
         Loader {
