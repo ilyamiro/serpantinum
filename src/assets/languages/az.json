@@ -84,6 +84,20 @@
       "search": {
         "title": "Veb axtarış provayderi",
         "desc": "? ilə başlayan sorğular üçün istifadə olunan axtarış sistemi"
+      },
+      "layout": {
+        "title": "Tətbiqlərin düzülüşü",
+        "desc": "Tətbiqləri siyahı və ya ikon şəbəkəsi kimi göstər",
+        "list": "Siyahı",
+        "grid": "Şəbəkə"
+      },
+      "grid_names": {
+        "title": "Tətbiq adlarını göstər",
+        "desc": "Şəbəkədə ikonların altında adları göstər və ya yalnız ikonları göstər"
+      },
+      "grid_size": {
+        "title": "Şəbəkə ölçüsü",
+        "desc": "Tətbiq şəbəkəsində sətir və sütunların sayı"
       }
     },
     "notifications": {
@@ -1460,6 +1474,7 @@
     "search": {
       "placeholder": "Tənzimləmələri axtarın...",
       "prompt": "Axtarmaq üçün yazın...",
+      "indexing": "Parametrlər indeksləşdirilir...",
       "no_results": "Tənzimləmə tapılmadı",
       "results": "Axtarış nəticələri"
     },
@@ -2538,6 +2553,7 @@
     },
     "deps": {
       "syncing": "Sistem paketləri sinxronlaşdırılır və yenilənir (pacman -syyu)...",
+      "syncing_portage": "Portage ağacı sinxronlaşdırılır...",
       "all_installed": "-> Bütün paketlər artıq quraşdırılıb! Paketlərin endirilməsi mərhələsi ötürülür.",
       "missing_count": "-> Quraşdırılmamış {count} paket tapıldı. Bu paketlər quraşdırılacaq.",
       "installing_title": "Sistem paketləri və asılılıqlar quraşdırılır...",
@@ -2546,6 +2562,7 @@
       "install_failed": "{pkg} quraşdırıla bilmədi",
       "enabling_copr": "COPR deposu {repo} aktivləşdirilir...",
       "enabling_repo": "{repo} deposu aktivləşdirilir...",
+      "enabling_overlay": "Gentoo overlay {repo} aktivləşdirilir...",
       "enabling_terra": "Terra deposu aktivləşdirilir...",
       "quickshell_outdated": "Quickshell {version} çox köhnədir, {minimum} və ya daha yenisi tələb olunur. Yenilənir...",
       "quickshell_still_old": "Quickshell hələ də {minimum} versiyasından köhnədir. Onu əl ilə yeniləyin, əks halda ayarlar açılmayacaq."
@@ -2576,6 +2593,14 @@
       "installing": "Serpantinum əsas xidmətləri quraşdırılır...",
       "unsupported_arch": "Əsas xidmətlərin hazır paketləri yalnız x86_64 üçün mövcuddur, keçilir.",
       "up_to_date": "-> Serpantinum əsas xidmətləri {version} artıq quraşdırılıb."
+    },
+    "wallpapers": {
+      "downloading": "Fon şəkilləri paketi endirilir...",
+      "installing": "Fon şəkilləri quraşdırılır",
+      "up_to_date": "-> Fon şəkilləri paketi {version} artıq quraşdırılıb.",
+      "download_failed": "Fon şəkilləri paketi endirilə bilmədi, keçilir. Sonra github.com/ilyamiro/shell-wallpapers ünvanından endirə bilərsiniz.",
+      "extract_failed": "Fon şəkilləri arxivi açıla bilmədi, keçilir.",
+      "checksum_failed": "Fon şəkilləri paketinin endirilməsi yoxlama cəmi yoxlamasından keçmədi, keçilir."
     },
     "gamma": {
       "checksum_failed": "Mavi işıq filtrinin yüklənməsi yoxlama cəmi yoxlamasından keçmədi, keçilir.",

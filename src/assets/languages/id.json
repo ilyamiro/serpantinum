@@ -84,6 +84,20 @@
       "search": {
         "title": "Penyedia pencarian web",
         "desc": "Mesin pencari yang digunakan saat kueri diawali ?"
+      },
+      "layout": {
+        "title": "Tata letak aplikasi",
+        "desc": "Tampilkan aplikasi sebagai daftar atau kisi ikon",
+        "list": "Daftar",
+        "grid": "Kisi"
+      },
+      "grid_names": {
+        "title": "Tampilkan nama aplikasi",
+        "desc": "Tampilkan nama di bawah ikon pada kisi, atau hanya ikon"
+      },
+      "grid_size": {
+        "title": "Ukuran kisi",
+        "desc": "Jumlah baris dan kolom pada kisi aplikasi"
       }
     },
     "notifications": {
@@ -1460,6 +1474,7 @@
     "search": {
       "placeholder": "Cari pengaturan...",
       "prompt": "Ketik untuk mencari pengaturan...",
+      "indexing": "Mengindeks pengaturan...",
       "no_results": "Pengaturan tidak ditemukan",
       "results": "Hasil pencarian"
     },
@@ -2520,6 +2535,7 @@
     },
     "deps": {
       "syncing": "Menyinkronkan dan memperbarui paket sistem (pacman -Syyu)...",
+      "syncing_portage": "Menyinkronkan pohon Portage...",
       "all_installed": "-> Semua paket sudah terinstal! Melewati tahap pengunduhan paket.",
       "missing_count": "-> Ditemukan {count} paket yang hilang untuk diinstal.",
       "installing_title": "Menginstal paket sistem dan dependensi...",
@@ -2528,6 +2544,7 @@
       "install_failed": "Gagal menginstal {pkg}",
       "enabling_copr": "Mengaktifkan repositori COPR {repo}...",
       "enabling_repo": "Mengaktifkan repositori {repo}...",
+      "enabling_overlay": "Mengaktifkan overlay Gentoo {repo}...",
       "enabling_terra": "Mengaktifkan repositori Terra...",
       "quickshell_outdated": "Quickshell {version} terlalu lama, diperlukan {minimum} atau lebih baru. Meningkatkan versi...",
       "quickshell_still_old": "Quickshell masih lebih lama dari {minimum}. Perbarui secara manual, jika tidak pengaturan tidak akan terbuka."
@@ -2558,6 +2575,14 @@
       "installing": "Memasang layanan inti Serpantinum...",
       "unsupported_arch": "Paket prakompilasi layanan inti hanya tersedia untuk x86_64, dilewati.",
       "up_to_date": "-> Layanan inti Serpantinum {version} sudah terpasang."
+    },
+    "wallpapers": {
+      "downloading": "Mengunduh paket gambar latar...",
+      "installing": "Memasang gambar latar",
+      "up_to_date": "-> Paket gambar latar {version} sudah terpasang.",
+      "download_failed": "Tidak dapat mengunduh paket gambar latar, dilewati. Anda dapat mengunduhnya nanti dari github.com/ilyamiro/shell-wallpapers.",
+      "extract_failed": "Tidak dapat membongkar arsip gambar latar, dilewati.",
+      "checksum_failed": "Unduhan paket gambar latar gagal pemeriksaan checksum, dilewati."
     },
     "gamma": {
       "checksum_failed": "Unduhan filter cahaya biru gagal pemeriksaan checksum, dilewati.",

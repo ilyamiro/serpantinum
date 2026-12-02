@@ -968,6 +968,7 @@
     },
     "deps": {
       "syncing": "Synchronizacja i aktualizacja pakietów systemowych (pacman -Syyu)...",
+      "syncing_portage": "Synchronizowanie drzewa Portage...",
       "all_installed": "-> Wszystkie pakiety są już zainstalowane! Pomijanie etapu pobierania.",
       "missing_count": "-> Znaleziono {count} brakujących pakietów do zainstalowania.",
       "installing_title": "Instalowanie pakietów systemowych i zależności...",
@@ -976,6 +977,7 @@
       "install_failed": "Nie udało się zainstalować {pkg}",
       "enabling_copr": "Włączanie repozytorium COPR {repo}...",
       "enabling_repo": "Włączanie repozytorium {repo}...",
+      "enabling_overlay": "Włączanie nakładki Gentoo {repo}...",
       "enabling_terra": "Włączanie repozytorium Terra...",
       "quickshell_outdated": "Quickshell {version} jest zbyt stary, wymagana jest wersja {minimum} lub nowsza. Aktualizowanie...",
       "quickshell_still_old": "Quickshell jest nadal starszy niż {minimum}. Zaktualizuj go ręcznie, w przeciwnym razie ustawienia się nie otworzą."
@@ -1006,6 +1008,14 @@
       "installing": "Instalowanie usług podstawowych Serpantinum...",
       "unsupported_arch": "Gotowe pakiety usług podstawowych istnieją tylko dla x86_64, pomijanie.",
       "up_to_date": "-> Usługi podstawowe Serpantinum {version} są już zainstalowane."
+    },
+    "wallpapers": {
+      "downloading": "Pobieranie pakietu tapet...",
+      "installing": "Instalowanie tapet",
+      "up_to_date": "-> Pakiet tapet {version} jest już zainstalowany.",
+      "download_failed": "Nie można pobrać pakietu tapet, pomijanie. Możesz pobrać go później z github.com/ilyamiro/shell-wallpapers.",
+      "extract_failed": "Nie można rozpakować archiwum tapet, pomijanie.",
+      "checksum_failed": "Pobrany pakiet tapet nie przeszedł weryfikacji sumy kontrolnej, pomijanie."
     },
     "gamma": {
       "checksum_failed": "Pobrany filtr światła niebieskiego nie przeszedł weryfikacji sumy kontrolnej, pomijanie.",
@@ -1117,6 +1127,20 @@
       "search": {
         "title": "Wyszukiwarka internetowa",
         "desc": "Wyszukiwarka używana, gdy zapytanie zaczyna się od ?"
+      },
+      "layout": {
+        "title": "Układ aplikacji",
+        "desc": "Pokazuj aplikacje jako listę lub siatkę ikon",
+        "list": "Lista",
+        "grid": "Siatka"
+      },
+      "grid_names": {
+        "title": "Pokazuj nazwy aplikacji",
+        "desc": "Wyświetlaj nazwy pod ikonami w siatce lub tylko ikony"
+      },
+      "grid_size": {
+        "title": "Rozmiar siatki",
+        "desc": "Liczba wierszy i kolumn w siatce aplikacji"
       }
     },
     "notifications": {
@@ -2493,6 +2517,7 @@
     "search": {
       "placeholder": "Szukaj w ustawieniach...",
       "prompt": "Wpisz, aby wyszukać w ustawieniach...",
+      "indexing": "Indeksowanie ustawień...",
       "no_results": "Nie znaleziono ustawień",
       "results": "Wyniki wyszukiwania"
     },

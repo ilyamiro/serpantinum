@@ -84,6 +84,20 @@
       "search": {
         "title": "Mecanismo de busca na web",
         "desc": "Mecanismo usado quando a consulta começa com ?"
+      },
+      "layout": {
+        "title": "Layout dos aplicativos",
+        "desc": "Mostrar os aplicativos como lista ou como grade de ícones",
+        "list": "Lista",
+        "grid": "Grade"
+      },
+      "grid_names": {
+        "title": "Mostrar nomes dos aplicativos",
+        "desc": "Mostrar os nomes sob os ícones na grade, ou apenas os ícones"
+      },
+      "grid_size": {
+        "title": "Tamanho da grade",
+        "desc": "Número de linhas e colunas na grade de aplicativos"
       }
     },
     "notifications": {
@@ -1460,6 +1474,7 @@
     "search": {
       "placeholder": "Pesquisar configurações...",
       "prompt": "Digite para pesquisar configurações...",
+      "indexing": "Indexando configurações...",
       "no_results": "Nenhuma configuração encontrada",
       "results": "Resultados da pesquisa"
     },
@@ -2538,6 +2553,7 @@
     },
     "deps": {
       "syncing": "Sincronizando e atualizando pacotes do sistema (pacman -syyu)...",
+      "syncing_portage": "Sincronizando a árvore do Portage...",
       "all_installed": "-> Todos os pacotes já estão instalados! Pulando fase de download.",
       "missing_count": "-> Encontrados {count} pacotes faltando para instalar.",
       "installing_title": "Instalando pacotes e dependências do sistema...",
@@ -2546,6 +2562,7 @@
       "install_failed": "Falha ao instalar {pkg}",
       "enabling_copr": "Ativando o repositório COPR {repo}...",
       "enabling_repo": "Ativando o repositório {repo}...",
+      "enabling_overlay": "Ativando o overlay do Gentoo {repo}...",
       "enabling_terra": "Ativando o repositório Terra...",
       "quickshell_outdated": "O Quickshell {version} é muito antigo, é necessária a versão {minimum} ou mais recente. Atualizando...",
       "quickshell_still_old": "O Quickshell ainda é anterior à versão {minimum}. Atualize-o manualmente, caso contrário as configurações não abrirão."
@@ -2576,6 +2593,14 @@
       "installing": "Instalando os serviços principais do Serpantinum...",
       "unsupported_arch": "Pacotes pré-compilados dos serviços principais existem apenas para x86_64, ignorado.",
       "up_to_date": "-> Os serviços principais do Serpantinum {version} já estão instalados."
+    },
+    "wallpapers": {
+      "downloading": "Baixando o pacote de papéis de parede...",
+      "installing": "Instalando papéis de parede",
+      "up_to_date": "-> O pacote de papéis de parede {version} já está instalado.",
+      "download_failed": "Não foi possível baixar o pacote de papéis de parede, ignorado. Você pode baixá-lo depois em github.com/ilyamiro/shell-wallpapers.",
+      "extract_failed": "Não foi possível extrair o arquivo de papéis de parede, ignorado.",
+      "checksum_failed": "O download do pacote de papéis de parede falhou na verificação de checksum, ignorado."
     },
     "gamma": {
       "checksum_failed": "O download do filtro de luz azul falhou na verificação de checksum, ignorado.",

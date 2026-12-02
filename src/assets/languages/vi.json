@@ -84,6 +84,20 @@
       "search": {
         "title": "Công cụ tìm kiếm web",
         "desc": "Công cụ tìm kiếm dùng khi truy vấn bắt đầu bằng ?"
+      },
+      "layout": {
+        "title": "Bố cục ứng dụng",
+        "desc": "Hiển thị ứng dụng dạng danh sách hoặc lưới biểu tượng",
+        "list": "Danh sách",
+        "grid": "Lưới"
+      },
+      "grid_names": {
+        "title": "Hiển thị tên ứng dụng",
+        "desc": "Hiển thị tên bên dưới biểu tượng trong lưới, hoặc chỉ hiển thị biểu tượng"
+      },
+      "grid_size": {
+        "title": "Kích thước lưới",
+        "desc": "Số hàng và cột trong lưới ứng dụng"
       }
     },
     "notifications": {
@@ -1460,6 +1474,7 @@
     "search": {
       "placeholder": "Tìm kiếm cài đặt...",
       "prompt": "Nhập để tìm kiếm cài đặt...",
+      "indexing": "Đang lập chỉ mục cài đặt...",
       "no_results": "Không tìm thấy cài đặt",
       "results": "Kết quả tìm kiếm"
     },
@@ -2520,6 +2535,7 @@
     },
     "deps": {
       "syncing": "Đang đồng bộ hóa và cập nhật các gói hệ thống (pacman -syyu)...",
+      "syncing_portage": "Đang đồng bộ cây Portage...",
       "all_installed": "-> Tất cả các gói đã được cài đặt sẵn! Bỏ qua giai đoạn tải xuống gói.",
       "missing_count": "-> Tìm thấy {count} gói còn thiếu cần cài đặt.",
       "installing_title": "Đang cài đặt các gói hệ thống và phần phụ thuộc...",
@@ -2528,6 +2544,7 @@
       "install_failed": "Cài đặt thất bại {pkg}",
       "enabling_copr": "Đang bật kho lưu trữ COPR {repo}...",
       "enabling_repo": "Đang bật kho lưu trữ {repo}...",
+      "enabling_overlay": "Đang bật overlay Gentoo {repo}...",
       "enabling_terra": "Đang bật kho lưu trữ Terra...",
       "quickshell_outdated": "Quickshell {version} quá cũ, cần {minimum} trở lên. Đang nâng cấp...",
       "quickshell_still_old": "Quickshell vẫn cũ hơn {minimum}. Hãy cập nhật thủ công, nếu không cài đặt sẽ không mở được."
@@ -2558,6 +2575,14 @@
       "installing": "Đang cài đặt các dịch vụ lõi Serpantinum...",
       "unsupported_arch": "Gói dựng sẵn của các dịch vụ lõi chỉ có cho x86_64, bỏ qua.",
       "up_to_date": "-> Các dịch vụ lõi Serpantinum {version} đã được cài đặt."
+    },
+    "wallpapers": {
+      "downloading": "Đang tải xuống gói hình nền...",
+      "installing": "Đang cài đặt hình nền",
+      "up_to_date": "-> Gói hình nền {version} đã được cài đặt.",
+      "download_failed": "Không thể tải xuống gói hình nền, bỏ qua. Bạn có thể tải xuống sau từ github.com/ilyamiro/shell-wallpapers.",
+      "extract_failed": "Không thể giải nén tệp lưu trữ hình nền, bỏ qua.",
+      "checksum_failed": "Bản tải xuống gói hình nền không qua được bước kiểm tra checksum, bỏ qua."
     },
     "gamma": {
       "checksum_failed": "Bản tải xuống bộ lọc ánh sáng xanh không qua được bước kiểm tra checksum, bỏ qua.",

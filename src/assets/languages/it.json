@@ -84,6 +84,20 @@
       "search": {
         "title": "Motore di ricerca web",
         "desc": "Motore usato quando la ricerca inizia con ?"
+      },
+      "layout": {
+        "title": "Disposizione delle app",
+        "desc": "Mostra le app come elenco o come griglia di icone",
+        "list": "Elenco",
+        "grid": "Griglia"
+      },
+      "grid_names": {
+        "title": "Mostra i nomi delle app",
+        "desc": "Mostra i nomi sotto le icone nella griglia, oppure solo le icone"
+      },
+      "grid_size": {
+        "title": "Dimensione della griglia",
+        "desc": "Numero di righe e colonne nella griglia delle app"
       }
     },
     "notifications": {
@@ -1460,6 +1474,7 @@
     "search": {
       "placeholder": "Cerca impostazioni...",
       "prompt": "Digita per cercare impostazioni...",
+      "indexing": "Indicizzazione delle impostazioni...",
       "no_results": "Nessuna impostazione trovata",
       "results": "Risultati della ricerca"
     },
@@ -2520,6 +2535,7 @@
     },
     "deps": {
       "syncing": "Sincronizzazione e aggiornamento dei pacchetti di sistema (pacman -syyu)...",
+      "syncing_portage": "Sincronizzazione dell'albero Portage...",
       "all_installed": "-> Tutti i pacchetti sono già installati! Download dei pacchetti ignorato.",
       "missing_count": "-> Trovati {count} pacchetti mancanti da installare.",
       "installing_title": "Installazione dei pacchetti di sistema e delle dipendenze...",
@@ -2528,6 +2544,7 @@
       "install_failed": "Impossibile installare {pkg}",
       "enabling_copr": "Abilitazione del repository COPR {repo}...",
       "enabling_repo": "Abilitazione del repository {repo}...",
+      "enabling_overlay": "Attivazione dell'overlay Gentoo {repo}...",
       "enabling_terra": "Abilitazione del repository Terra...",
       "quickshell_outdated": "Quickshell {version} è troppo vecchio, è richiesta la versione {minimum} o successiva. Aggiornamento in corso...",
       "quickshell_still_old": "Quickshell è ancora più vecchio di {minimum}. Aggiornalo manualmente, altrimenti le impostazioni non si apriranno."
@@ -2558,6 +2575,14 @@
       "installing": "Installazione dei servizi principali di Serpantinum...",
       "unsupported_arch": "I pacchetti precompilati dei servizi principali esistono solo per x86_64, saltato.",
       "up_to_date": "-> I servizi principali di Serpantinum {version} sono già installati."
+    },
+    "wallpapers": {
+      "downloading": "Scaricamento del pacchetto di sfondi...",
+      "installing": "Installazione degli sfondi",
+      "up_to_date": "-> Il pacchetto di sfondi {version} è già installato.",
+      "download_failed": "Impossibile scaricare il pacchetto di sfondi, saltato. Puoi scaricarlo più tardi da github.com/ilyamiro/shell-wallpapers.",
+      "extract_failed": "Impossibile estrarre l'archivio degli sfondi, saltato.",
+      "checksum_failed": "Il download del pacchetto di sfondi non ha superato il controllo del checksum, saltato."
     },
     "gamma": {
       "checksum_failed": "Il download del filtro luce blu non ha superato il controllo del checksum, saltato.",

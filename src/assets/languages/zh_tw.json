@@ -84,6 +84,20 @@
       "search": {
         "title": "網路搜尋提供者",
         "desc": "查詢以 ? 開頭時使用的搜尋引擎"
+      },
+      "layout": {
+        "title": "應用程式版面配置",
+        "desc": "以清單或圖示格線顯示應用程式",
+        "list": "清單",
+        "grid": "格線"
+      },
+      "grid_names": {
+        "title": "顯示應用程式名稱",
+        "desc": "在格線中的圖示下方顯示名稱，或僅顯示圖示"
+      },
+      "grid_size": {
+        "title": "格線大小",
+        "desc": "應用程式格線的列數與欄數"
       }
     },
     "notifications": {
@@ -1460,6 +1474,7 @@
     "search": {
       "placeholder": "搜尋設定...",
       "prompt": "輸入以搜尋設定...",
+      "indexing": "正在建立設定索引...",
       "no_results": "找不到相關設定",
       "results": "搜尋結果"
     },
@@ -2520,6 +2535,7 @@
     },
     "deps": {
       "syncing": "正在同步並更新系統套件 (pacman -syyu)...",
+      "syncing_portage": "正在同步 Portage 樹...",
       "all_installed": "-> 所有套件皆已安裝！跳過套件下載階段。",
       "missing_count": "-> 發現 {count} 個缺少的套件待安裝。",
       "installing_title": "正在安裝系統套件與相依套件...",
@@ -2528,6 +2544,7 @@
       "install_failed": "安裝 {pkg} 失敗",
       "enabling_copr": "正在啟用 COPR 軟體庫 {repo}...",
       "enabling_repo": "正在啟用軟體庫 {repo}...",
+      "enabling_overlay": "正在啟用 Gentoo overlay {repo}...",
       "enabling_terra": "正在啟用 Terra 軟體庫...",
       "quickshell_outdated": "Quickshell {version} 版本過舊，需要 {minimum} 或更新版本。正在升級...",
       "quickshell_still_old": "Quickshell 仍低於 {minimum}。請手動更新，否則設定將無法開啟。"
@@ -2558,6 +2575,14 @@
       "installing": "正在安裝 Serpantinum 核心服務...",
       "unsupported_arch": "預先編譯的核心服務套件僅提供 x86_64 版本，已略過。",
       "up_to_date": "-> Serpantinum 核心服務 {version} 已安裝。"
+    },
+    "wallpapers": {
+      "downloading": "正在下載桌布套件...",
+      "installing": "正在安裝桌布",
+      "up_to_date": "-> 桌布套件 {version} 已安裝。",
+      "download_failed": "無法下載桌布套件，已略過。您可以稍後從 github.com/ilyamiro/shell-wallpapers 下載。",
+      "extract_failed": "無法解壓縮桌布封存檔，已略過。",
+      "checksum_failed": "桌布套件下載未通過檢查碼驗證，已略過。"
     },
     "gamma": {
       "checksum_failed": "藍光濾鏡下載未通過檢查碼驗證，已略過。",

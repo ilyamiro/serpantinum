@@ -84,6 +84,20 @@
       "search": {
         "title": "Moteur de recherche web",
         "desc": "Moteur utilisé lorsque la requête commence par ?"
+      },
+      "layout": {
+        "title": "Disposition des applications",
+        "desc": "Afficher les applications en liste ou en grille d'icônes",
+        "list": "Liste",
+        "grid": "Grille"
+      },
+      "grid_names": {
+        "title": "Afficher le nom des applications",
+        "desc": "Afficher les noms sous les icônes dans la grille, ou seulement les icônes"
+      },
+      "grid_size": {
+        "title": "Taille de la grille",
+        "desc": "Nombre de lignes et de colonnes de la grille d'applications"
       }
     },
     "notifications": {
@@ -1460,6 +1474,7 @@
     "search": {
       "placeholder": "Rechercher dans les paramètres...",
       "prompt": "Tapez pour rechercher dans les paramètres...",
+      "indexing": "Indexation des paramètres...",
       "no_results": "Aucun paramètre trouvé",
       "results": "Résultats de la recherche"
     },
@@ -2520,6 +2535,7 @@
     },
     "deps": {
       "syncing": "Synchronisation et mise à jour des paquets système (pacman -Syyu)...",
+      "syncing_portage": "Synchronisation de l'arbre Portage...",
       "all_installed": "-> Tous les paquets sont déjà installés ! Étape de téléchargement des paquets ignorée.",
       "missing_count": "-> {count} paquets manquants trouvés à installer.",
       "installing_title": "Installation des paquets système et des dépendances...",
@@ -2528,6 +2544,7 @@
       "install_failed": "Échec de l'installation de {pkg}",
       "enabling_copr": "Activation du dépôt COPR {repo}...",
       "enabling_repo": "Activation du dépôt {repo}...",
+      "enabling_overlay": "Activation de l'overlay Gentoo {repo}...",
       "enabling_terra": "Activation du dépôt Terra...",
       "quickshell_outdated": "Quickshell {version} est trop ancien, {minimum} ou plus récent est requis. Mise à niveau...",
       "quickshell_still_old": "Quickshell est toujours plus ancien que {minimum}. Mettez-le à jour manuellement, sinon les paramètres ne s'ouvriront pas."
@@ -2558,6 +2575,14 @@
       "installing": "Installation des services principaux Serpantinum...",
       "unsupported_arch": "Les paquets précompilés des services principaux n'existent que pour x86_64, ignoré.",
       "up_to_date": "-> Les services principaux Serpantinum {version} sont déjà installés."
+    },
+    "wallpapers": {
+      "downloading": "Téléchargement du pack de fonds d'écran...",
+      "installing": "Installation des fonds d'écran",
+      "up_to_date": "-> Le pack de fonds d'écran {version} est déjà installé.",
+      "download_failed": "Impossible de télécharger le pack de fonds d'écran, ignoré. Vous pourrez le télécharger plus tard depuis github.com/ilyamiro/shell-wallpapers.",
+      "extract_failed": "Impossible de décompresser l'archive des fonds d'écran, ignoré.",
+      "checksum_failed": "Le téléchargement du pack de fonds d'écran a échoué à la vérification de la somme de contrôle, ignoré."
     },
     "gamma": {
       "checksum_failed": "Le téléchargement du filtre de lumière bleue a échoué à la vérification de la somme de contrôle, ignoré.",

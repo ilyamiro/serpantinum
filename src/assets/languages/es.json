@@ -84,6 +84,20 @@
       "search": {
         "title": "Proveedor de búsqueda web",
         "desc": "Buscador usado cuando la consulta empieza con ?"
+      },
+      "layout": {
+        "title": "Disposición de aplicaciones",
+        "desc": "Mostrar las aplicaciones como lista o como cuadrícula de iconos",
+        "list": "Lista",
+        "grid": "Cuadrícula"
+      },
+      "grid_names": {
+        "title": "Mostrar nombres de aplicaciones",
+        "desc": "Mostrar los nombres bajo los iconos en la cuadrícula, o solo los iconos"
+      },
+      "grid_size": {
+        "title": "Tamaño de la cuadrícula",
+        "desc": "Número de filas y columnas en la cuadrícula de aplicaciones"
       }
     },
     "notifications": {
@@ -1461,6 +1475,7 @@
     "search": {
       "placeholder": "Buscar ajustes...",
       "prompt": "Escribe para buscar ajustes...",
+      "indexing": "Indexando la configuración...",
       "no_results": "No se encontraron ajustes",
       "results": "Resultados de búsqueda"
     },
@@ -2539,6 +2554,7 @@
     },
     "deps": {
       "syncing": "Sincronizando y actualizando paquetes del sistema (pacman -syyu)...",
+      "syncing_portage": "Sincronizando el árbol de Portage...",
       "all_installed": "-> ¡Todos los paquetes ya están instalados! Omitiendo descarga de paquetes.",
       "missing_count": "-> Se encontraron {count} paquetes faltantes para instalar.",
       "installing_title": "Instalando paquetes del sistema y dependencias...",
@@ -2547,6 +2563,7 @@
       "install_failed": "Error al instalar {pkg}",
       "enabling_copr": "Habilitando el repositorio COPR {repo}...",
       "enabling_repo": "Habilitando el repositorio {repo}...",
+      "enabling_overlay": "Activando el overlay de Gentoo {repo}...",
       "enabling_terra": "Habilitando el repositorio Terra...",
       "quickshell_outdated": "Quickshell {version} es demasiado antiguo, se requiere {minimum} o posterior. Actualizando...",
       "quickshell_still_old": "Quickshell sigue siendo anterior a {minimum}. Actualízalo manualmente, de lo contrario los ajustes no se abrirán."
@@ -2577,6 +2594,14 @@
       "installing": "Instalando los servicios principales de Serpantinum...",
       "unsupported_arch": "Los paquetes precompilados de los servicios principales solo existen para x86_64, se omite.",
       "up_to_date": "-> Los servicios principales de Serpantinum {version} ya están instalados."
+    },
+    "wallpapers": {
+      "downloading": "Descargando el paquete de fondos de pantalla...",
+      "installing": "Instalando fondos de pantalla",
+      "up_to_date": "-> El paquete de fondos de pantalla {version} ya está instalado.",
+      "download_failed": "No se pudo descargar el paquete de fondos de pantalla, se omite. Puedes descargarlo más tarde desde github.com/ilyamiro/shell-wallpapers.",
+      "extract_failed": "No se pudo descomprimir el archivo de fondos de pantalla, se omite.",
+      "checksum_failed": "La descarga del paquete de fondos de pantalla no superó la comprobación de suma de verificación, se omite."
     },
     "gamma": {
       "checksum_failed": "La descarga del filtro de luz azul no superó la comprobación de suma de verificación, se omite.",

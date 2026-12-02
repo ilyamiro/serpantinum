@@ -84,6 +84,20 @@
       "search": {
         "title": "Websuchanbieter",
         "desc": "Suchmaschine für Anfragen, die mit ? beginnen"
+      },
+      "layout": {
+        "title": "App-Anordnung",
+        "desc": "Apps als Liste oder als Raster aus Symbolen anzeigen",
+        "list": "Liste",
+        "grid": "Raster"
+      },
+      "grid_names": {
+        "title": "App-Namen anzeigen",
+        "desc": "Namen unter den Symbolen im Raster anzeigen oder nur Symbole"
+      },
+      "grid_size": {
+        "title": "Rastergröße",
+        "desc": "Anzahl der Zeilen und Spalten im App-Raster"
       }
     },
     "notifications": {
@@ -1461,6 +1475,7 @@
     "search": {
       "placeholder": "Einstellungen suchen...",
       "prompt": "Tippen, um Einstellungen zu suchen...",
+      "indexing": "Einstellungen werden indexiert...",
       "no_results": "Keine Einstellungen gefunden",
       "results": "Suchergebnisse"
     },
@@ -2539,6 +2554,7 @@
     },
     "deps": {
       "syncing": "Systempakete werden synchronisiert und aktualisiert (pacman -Syyu)...",
+      "syncing_portage": "Portage-Baum wird synchronisiert...",
       "all_installed": "-> Alle Pakete sind bereits installiert! Paket-Download übersprungen.",
       "missing_count": "-> {count} fehlende Pakete zur Installation gefunden.",
       "installing_title": "Systempakete und Abhängigkeiten werden installiert...",
@@ -2547,6 +2563,7 @@
       "install_failed": "Installation von {pkg} fehlgeschlagen",
       "enabling_copr": "COPR-Repository {repo} wird aktiviert...",
       "enabling_repo": "Repository {repo} wird aktiviert...",
+      "enabling_overlay": "Gentoo-Overlay {repo} wird aktiviert...",
       "enabling_terra": "Terra-Repository wird aktiviert...",
       "quickshell_outdated": "Quickshell {version} ist zu alt, {minimum} oder neuer ist erforderlich. Wird aktualisiert...",
       "quickshell_still_old": "Quickshell ist weiterhin älter als {minimum}. Aktualisiere es manuell, sonst lassen sich die Einstellungen nicht öffnen."
@@ -2577,6 +2594,14 @@
       "installing": "Serpantinum-Kerndienste werden installiert...",
       "unsupported_arch": "Vorkompilierte Pakete der Kerndienste gibt es nur für x86_64, wird übersprungen.",
       "up_to_date": "-> Serpantinum-Kerndienste {version} sind bereits installiert."
+    },
+    "wallpapers": {
+      "downloading": "Hintergrundbild-Paket wird heruntergeladen...",
+      "installing": "Hintergrundbilder werden installiert",
+      "up_to_date": "-> Hintergrundbild-Paket {version} ist bereits installiert.",
+      "download_failed": "Das Hintergrundbild-Paket konnte nicht heruntergeladen werden, wird übersprungen. Du kannst es später über github.com/ilyamiro/shell-wallpapers herunterladen.",
+      "extract_failed": "Das Hintergrundbild-Archiv konnte nicht entpackt werden, wird übersprungen.",
+      "checksum_failed": "Der Download des Hintergrundbild-Pakets hat die Prüfsummenprüfung nicht bestanden, wird übersprungen."
     },
     "gamma": {
       "checksum_failed": "Der Download des Blaulichtfilters hat die Prüfsummenprüfung nicht bestanden, wird übersprungen.",

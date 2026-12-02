@@ -962,6 +962,7 @@
     },
     "deps": {
       "syncing": "システムパッケージを同期および更新中 (pacman -Syyu)...",
+      "syncing_portage": "Portage ツリーを同期中...",
       "all_installed": "-> すべてのパッケージが既にインストールされています！パッケージのダウンロードをスキップします。",
       "missing_count": "-> インストールが必要なパッケージが {count} 個見つかりました。",
       "installing_title": "システムパッケージと依存関係をインストール中...",
@@ -970,6 +971,7 @@
       "install_failed": "{pkg} のインストールに失敗しました",
       "enabling_copr": "COPR リポジトリ {repo} を有効にしています...",
       "enabling_repo": "リポジトリ {repo} を有効にしています...",
+      "enabling_overlay": "Gentoo オーバーレイ {repo} を有効化中...",
       "enabling_terra": "Terra リポジトリを有効にしています...",
       "quickshell_outdated": "Quickshell {version} は古すぎます。{minimum} 以降が必要です。アップグレードしています...",
       "quickshell_still_old": "Quickshell は依然として {minimum} より古いままです。手動で更新しないと、設定が開きません。"
@@ -1000,6 +1002,14 @@
       "installing": "Serpantinum コアサービスをインストールしています...",
       "unsupported_arch": "ビルド済みのコアサービスパッケージは x86_64 のみ提供されているため、スキップします。",
       "up_to_date": "-> Serpantinum コアサービス {version} は既にインストールされています。"
+    },
+    "wallpapers": {
+      "downloading": "壁紙パックをダウンロード中...",
+      "installing": "壁紙をインストール中",
+      "up_to_date": "-> 壁紙パック {version} は既にインストールされています。",
+      "download_failed": "壁紙パックをダウンロードできなかったため、スキップします。後で github.com/ilyamiro/shell-wallpapers からダウンロードできます。",
+      "extract_failed": "壁紙アーカイブを展開できなかったため、スキップします。",
+      "checksum_failed": "壁紙パックのダウンロードがチェックサム検証に失敗したため、スキップします。"
     },
     "gamma": {
       "checksum_failed": "ブルーライトフィルターのダウンロードがチェックサム検証に失敗したため、スキップします。",
@@ -1117,6 +1127,20 @@
       "search": {
         "title": "ウェブ検索プロバイダー",
         "desc": "? で始まるクエリに使用する検索エンジン"
+      },
+      "layout": {
+        "title": "アプリのレイアウト",
+        "desc": "アプリをリストまたはアイコンのグリッドで表示",
+        "list": "リスト",
+        "grid": "グリッド"
+      },
+      "grid_names": {
+        "title": "アプリ名を表示",
+        "desc": "グリッドのアイコンの下に名前を表示するか、アイコンのみを表示"
+      },
+      "grid_size": {
+        "title": "グリッドのサイズ",
+        "desc": "アプリグリッドの行数と列数"
       }
     },
     "notifications": {
@@ -2493,6 +2517,7 @@
     "search": {
       "placeholder": "設定を検索...",
       "prompt": "入力して設定を検索...",
+      "indexing": "設定のインデックスを作成中...",
       "no_results": "設定が見つかりませんでした",
       "results": "検索結果"
     },

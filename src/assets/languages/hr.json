@@ -84,6 +84,20 @@
       "search": {
         "title": "Pružatelj web-pretraživanja",
         "desc": "Tražilica koja se upotrebljava kada upit počinje znakom ?"
+      },
+      "layout": {
+        "title": "Raspored aplikacija",
+        "desc": "Prikaži aplikacije kao popis ili kao rešetku ikona",
+        "list": "Popis",
+        "grid": "Rešetka"
+      },
+      "grid_names": {
+        "title": "Prikaži nazive aplikacija",
+        "desc": "Prikaži nazive ispod ikona u rešetki ili samo ikone"
+      },
+      "grid_size": {
+        "title": "Veličina rešetke",
+        "desc": "Broj redaka i stupaca u rešetki aplikacija"
       }
     },
     "notifications": {
@@ -1460,6 +1474,7 @@
     "search": {
       "placeholder": "Pretraži postavke...",
       "prompt": "Upišite za pretraživanje postavki...",
+      "indexing": "Indeksiranje postavki...",
       "no_results": "Nema pronađenih postavki",
       "results": "Rezultati pretraživanja"
     },
@@ -2520,9 +2535,11 @@
     },
     "deps": {
       "syncing": "Sinkronizacija i ažuriranje sistemskih paketa (pacman -syyu)...",
+      "syncing_portage": "Sinkronizacija Portage stabla...",
       "enabling_copr": "Omogućavanje COPR repozitorija {repo}...",
       "enabling_terra": "Omogućavanje repozitorija Terra...",
       "enabling_repo": "Omogućavanje repozitorija {repo}...",
+      "enabling_overlay": "Omogućavanje Gentoo overlaya {repo}...",
       "all_installed": "-> Svi su paketi već instalirani! Preskače se preuzimanje paketa.",
       "missing_count": "-> Pronađeno je {count} paketa koji nedostaju i koje treba instalirati.",
       "installing_title": "Instaliranje sistemskih paketa i ovisnosti...",
@@ -2576,6 +2593,14 @@
       "download_failed": "Nije moguće preuzeti osnovne servise Serpantinum; preskače se. Možete ih naknadno instalirati s github.com/ilyamiro/serpantinum-core.",
       "checksum_failed": "Provjera kontrolnog zbroja preuzimanja osnovnih servisa nije uspjela.",
       "unsupported_arch": "Unaprijed izgrađeni osnovni servisi dostupni su samo za x86_64; preskače se."
+    },
+    "wallpapers": {
+      "downloading": "Preuzimanje paketa pozadina...",
+      "installing": "Instaliranje pozadina",
+      "up_to_date": "-> Paket pozadina {version} već je instaliran.",
+      "download_failed": "Nije moguće preuzeti paket pozadina; preskače se. Možete ga naknadno preuzeti s github.com/ilyamiro/shell-wallpapers.",
+      "extract_failed": "Nije moguće raspakirati arhivu pozadina; preskače se.",
+      "checksum_failed": "Provjera kontrolnog zbroja preuzetog paketa pozadina nije uspjela; preskače se."
     },
     "uninstall": {
       "stopping": "Zaustavljanje Serpantinuma i njegovih servisa...",

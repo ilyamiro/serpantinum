@@ -84,6 +84,20 @@
       "search": {
         "title": "Web arama sağlayıcısı",
         "desc": "? ile başlayan sorgularda kullanılan arama motoru"
+      },
+      "layout": {
+        "title": "Uygulama düzeni",
+        "desc": "Uygulamaları liste veya simge ızgarası olarak göster",
+        "list": "Liste",
+        "grid": "Izgara"
+      },
+      "grid_names": {
+        "title": "Uygulama adlarını göster",
+        "desc": "Izgarada simgelerin altında adları göster veya yalnızca simgeleri göster"
+      },
+      "grid_size": {
+        "title": "Izgara boyutu",
+        "desc": "Uygulama ızgarasındaki satır ve sütun sayısı"
       }
     },
     "notifications": {
@@ -1460,6 +1474,7 @@
     "search": {
       "placeholder": "Ayarlarda ara...",
       "prompt": "Ayarlarda aramak için yazın...",
+      "indexing": "Ayarlar dizinleniyor...",
       "no_results": "Ayar bulunamadı",
       "results": "Arama sonuçları"
     },
@@ -2520,6 +2535,7 @@
     },
     "deps": {
       "syncing": "Sistem paketleri senkronize ediliyor ve güncelleniyor (pacman -syyu)...",
+      "syncing_portage": "Portage ağacı eşitleniyor...",
       "all_installed": "-> Tüm paketler zaten yüklü! Paket indirme aşaması atlanıyor.",
       "missing_count": "-> Yüklenecek {count} eksik paket bulundu.",
       "installing_title": "Sistem paketleri ve bağımlılıklar yükleniyor...",
@@ -2528,6 +2544,7 @@
       "install_failed": "{pkg} yüklenemedi",
       "enabling_copr": "COPR deposu {repo} etkinleştiriliyor...",
       "enabling_repo": "{repo} deposu etkinleştiriliyor...",
+      "enabling_overlay": "Gentoo overlay {repo} etkinleştiriliyor...",
       "enabling_terra": "Terra deposu etkinleştiriliyor...",
       "quickshell_outdated": "Quickshell {version} çok eski, {minimum} veya daha yenisi gerekli. Yükseltiliyor...",
       "quickshell_still_old": "Quickshell hâlâ {minimum} sürümünden eski. Elle güncelleyin, aksi halde ayarlar açılmaz."
@@ -2558,6 +2575,14 @@
       "installing": "Serpantinum çekirdek hizmetleri kuruluyor...",
       "unsupported_arch": "Hazır çekirdek hizmet paketleri yalnızca x86_64 için mevcut, atlanıyor.",
       "up_to_date": "-> Serpantinum çekirdek hizmetleri {version} zaten kurulu."
+    },
+    "wallpapers": {
+      "downloading": "Duvar kâğıdı paketi indiriliyor...",
+      "installing": "Duvar kâğıtları kuruluyor",
+      "up_to_date": "-> Duvar kâğıdı paketi {version} zaten kurulu.",
+      "download_failed": "Duvar kâğıdı paketi indirilemedi, atlanıyor. Daha sonra github.com/ilyamiro/shell-wallpapers adresinden indirebilirsiniz.",
+      "extract_failed": "Duvar kâğıdı arşivi açılamadı, atlanıyor.",
+      "checksum_failed": "Duvar kâğıdı paketi indirmesi sağlama toplamı denetimini geçemedi, atlanıyor."
     },
     "gamma": {
       "checksum_failed": "Mavi ışık filtresi indirmesi sağlama toplamı denetimini geçemedi, atlanıyor.",

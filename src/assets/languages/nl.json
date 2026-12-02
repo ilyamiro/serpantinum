@@ -84,6 +84,20 @@
       "search": {
         "title": "Webzoekmachine",
         "desc": "Zoekmachine voor zoekopdrachten die met ? beginnen"
+      },
+      "layout": {
+        "title": "Indeling van apps",
+        "desc": "Apps tonen als lijst of als raster van pictogrammen",
+        "list": "Lijst",
+        "grid": "Raster"
+      },
+      "grid_names": {
+        "title": "App-namen tonen",
+        "desc": "Namen onder de pictogrammen in het raster tonen, of alleen pictogrammen"
+      },
+      "grid_size": {
+        "title": "Rastergrootte",
+        "desc": "Aantal rijen en kolommen in het apps-raster"
       }
     },
     "notifications": {
@@ -1460,6 +1474,7 @@
     "search": {
       "placeholder": "Instellingen zoeken...",
       "prompt": "Typ om instellingen te zoeken...",
+      "indexing": "Instellingen indexeren...",
       "no_results": "Geen instellingen gevonden",
       "results": "Zoekresultaten"
     },
@@ -2538,6 +2553,7 @@
     },
     "deps": {
       "syncing": "Systeempakketten synchroniseren en bijwerken (pacman -syyu)...",
+      "syncing_portage": "Portage-boom synchroniseren...",
       "all_installed": "-> Alle pakketten zijn al geïnstalleerd! Pakketdownloadfase wordt overgeslagen.",
       "missing_count": "-> {count} ontbrekende pakketten gevonden om te installeren.",
       "installing_title": "Systeempakketten en afhankelijkheden installeren...",
@@ -2546,6 +2562,7 @@
       "install_failed": "Kan {pkg} niet installeren",
       "enabling_copr": "COPR-repository {repo} wordt ingeschakeld...",
       "enabling_repo": "Repository {repo} wordt ingeschakeld...",
+      "enabling_overlay": "Gentoo-overlay {repo} inschakelen...",
       "enabling_terra": "Terra-repository wordt ingeschakeld...",
       "quickshell_outdated": "Quickshell {version} is te oud, {minimum} of nieuwer is vereist. Wordt bijgewerkt...",
       "quickshell_still_old": "Quickshell is nog steeds ouder dan {minimum}. Werk het handmatig bij, anders openen de instellingen niet."
@@ -2576,6 +2593,14 @@
       "installing": "Serpantinum-kernservices worden geïnstalleerd...",
       "unsupported_arch": "Vooraf gebouwde pakketten van de kernservices bestaan alleen voor x86_64, wordt overgeslagen.",
       "up_to_date": "-> Serpantinum-kernservices {version} zijn al geïnstalleerd."
+    },
+    "wallpapers": {
+      "downloading": "Achtergrondpakket downloaden...",
+      "installing": "Achtergronden installeren",
+      "up_to_date": "-> Achtergrondpakket {version} is al geïnstalleerd.",
+      "download_failed": "Kon het achtergrondpakket niet downloaden, wordt overgeslagen. Je kunt het later downloaden via github.com/ilyamiro/shell-wallpapers.",
+      "extract_failed": "Kon het achtergrondarchief niet uitpakken, wordt overgeslagen.",
+      "checksum_failed": "De download van het achtergrondpakket is niet door de checksumcontrole gekomen, wordt overgeslagen."
     },
     "gamma": {
       "checksum_failed": "De download van het blauwlichtfilter is niet door de checksumcontrole gekomen, wordt overgeslagen.",
