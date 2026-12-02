@@ -449,6 +449,7 @@ def collect_files_from_git_ref(repo_root: Path, ref: str) -> tuple[dict, list[di
             else:
                 raise ManifestError(f"unsupported git mode {git_mode} for {rel_path}")
 
+        proc.stdout.close()
         rc = proc.wait()
         if rc != 0:
             raise ManifestError(f"git cat-file --batch exited with status {rc}")
