@@ -135,7 +135,7 @@ PanelWindow {
         height: root.effectiveHeight
         anchors.centerIn: parent
         rotation: root.wRotation || 0
-        opacity: root.wOpacity
+        opacity: (item && item.surfaceOpacity !== undefined) ? 1.0 : root.wOpacity
         Behavior on opacity { NumberAnimation { duration: 150 } }
         Behavior on rotation { NumberAnimation { duration: 150; easing.type: Easing.OutQuad } }
         onLoaded: {
@@ -147,6 +147,9 @@ PanelWindow {
                     }
                     if (item.imagePath !== undefined) {
                         item.imagePath = Qt.binding(() => root.wImagePath);
+                    }
+                    if (item.surfaceOpacity !== undefined) {
+                        item.surfaceOpacity = Qt.binding(() => root.wOpacity);
                     }
                 } catch (e) {}
             }

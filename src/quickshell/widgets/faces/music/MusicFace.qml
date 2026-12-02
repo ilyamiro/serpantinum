@@ -16,6 +16,7 @@ Item {
     anchors.fill: parent
 
     property bool previewMode: false
+    property real surfaceOpacity: 1.0
 
     readonly property bool christmasRunning: Festive.decorations && root.visible
     readonly property real decorU: Math.max(0.5, Math.min(root.width, root.height) / 140)
@@ -101,17 +102,19 @@ Item {
     Rectangle {
         id: bgContainer
         anchors.fill: parent
-        color: Qt.alpha(ThemeBackend.surface0, ThemeBackend.elementOpacity)
+        color: Qt.alpha(ThemeBackend.surface0, ThemeBackend.elementOpacity * root.surfaceOpacity)
         radius: ThemeBackend.borderRadius
 
         WallpaperBlur {
             z: -1
+            opacity: root.surfaceOpacity
             anchors.fill: parent
             radius: parent.radius
         }
 
         Loader {
             active: Festive.decorations
+            opacity: root.surfaceOpacity
             anchors.fill: parent
             sourceComponent: Rectangle {
                 radius: bgContainer.radius

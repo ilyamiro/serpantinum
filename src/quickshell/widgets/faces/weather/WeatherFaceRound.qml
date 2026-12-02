@@ -11,6 +11,7 @@ Item {
     clip: true
 
     property bool previewMode: false
+    property real surfaceOpacity: 1.0
 
     property real minWidth: 90
     property real minHeight: 90
@@ -56,11 +57,12 @@ Item {
         height: root.pillLength
         radius: root.pillRadius
         rotation: 45
-        color: Qt.alpha(ThemeBackend.surface0, ThemeBackend.elementOpacity)
+        color: Qt.alpha(ThemeBackend.surface0, ThemeBackend.elementOpacity * root.surfaceOpacity)
         antialiasing: true
 
         WallpaperBlur {
             z: -1
+            opacity: root.surfaceOpacity
             anchors.fill: parent
             radius: parent.radius
         }
@@ -75,6 +77,7 @@ Item {
                     faceSize: root.faceSize
                     pillRadius: root.pillRadius
                     running: root.christmasRunning
+                    surfaceOpacity: root.surfaceOpacity
                 }
             }
         }

@@ -276,7 +276,7 @@ Item {
         Loader {
             id: preview
             anchors.fill: parent
-            opacity: widgetProxy.isSelected ? Math.max(0.35, widgetProxy.wOpacity) : widgetProxy.wOpacity
+            opacity: (item && item.surfaceOpacity !== undefined) ? 1.0 : (widgetProxy.isSelected ? Math.max(0.35, widgetProxy.wOpacity) : widgetProxy.wOpacity)
             source: WidgetRegistry.faceFile(widgetProxy.wType, widgetProxy.wVariant)
             onLoaded: {
                 if (item) {
@@ -287,6 +287,9 @@ Item {
                         }
                         if (item.imagePath !== undefined) {
                             item.imagePath = Qt.binding(() => widgetProxy.wImagePath);
+                        }
+                        if (item.surfaceOpacity !== undefined) {
+                            item.surfaceOpacity = Qt.binding(() => widgetProxy.wOpacity);
                         }
                     } catch (e) {}
 

@@ -17,6 +17,7 @@ Item {
     property bool isLive: true
     property bool blurred: false
     property real bgOpacity: 1.0
+    property real surfaceOpacity: 1.0
     property bool compact: false
 
     property var scaleFunc: null
@@ -96,6 +97,7 @@ Item {
     Rectangle {
         anchors.fill: parent
         radius: root.cardRadius
+        opacity: root.surfaceOpacity
         color: cardGlass.active ? "transparent" : Qt.alpha(root.colorBase, root.bgOpacity)
 
         GlassFill {

@@ -15,6 +15,7 @@ Item {
     LayoutMirroring.childrenInherit: true
 
     property bool previewMode: false
+    property real surfaceOpacity: 1.0
 
     property real minWidth: 190
     property real minHeight: 100
@@ -74,7 +75,7 @@ Item {
         id: panel
         anchors.fill: parent
         radius: ThemeBackend.clampedBorderRadius
-        color: ThemeBackend.base
+        color: Qt.alpha(ThemeBackend.base, root.surfaceOpacity)
 
         Item {
             id: hero

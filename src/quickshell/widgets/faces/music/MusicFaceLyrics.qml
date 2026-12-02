@@ -15,6 +15,7 @@ Item {
     clip: true
 
     property bool previewMode: false
+    property real surfaceOpacity: 1.0
 
     readonly property bool christmasRunning: Festive.decorations && root.visible
     readonly property real decorU: Math.max(0.5, Math.min(root.width, root.height) / 140)
@@ -227,12 +228,13 @@ Item {
     Rectangle {
         id: bgContainer
         anchors.fill: parent
-        color: Qt.alpha(ThemeBackend.surface0, ThemeBackend.elementOpacity)
+        color: Qt.alpha(ThemeBackend.surface0, ThemeBackend.elementOpacity * root.surfaceOpacity)
         radius: root.widgetRadius
         clip: true
 
         WallpaperBlur {
             z: -1
+            opacity: root.surfaceOpacity
             anchors.fill: parent
             radius: parent.radius
         }
@@ -250,6 +252,7 @@ Item {
             id: artMaskedContainer
             anchors.fill: parent
             visible: Lyrics.isMediaActive && Boolean(MprisController.artUrl)
+            opacity: root.surfaceOpacity
             layer.enabled: true
             layer.effect: MultiEffect {
                 maskEnabled: true
@@ -289,6 +292,7 @@ Item {
 
         Loader {
             active: Festive.decorations
+            opacity: root.surfaceOpacity
             anchors.fill: parent
             sourceComponent: Rectangle {
                 radius: root.widgetRadius

@@ -7,6 +7,7 @@ Item {
     clip: true
 
     property bool previewMode: false
+    property real surfaceOpacity: 1.0
 
     property real minWidth: 100
     property real minHeight: 100
@@ -115,6 +116,7 @@ Item {
         ShaderEffect {
             id: dialCanvas
             anchors.fill: parent
+            opacity: root.surfaceOpacity
 
             property vector2d itemSize: Qt.vector2d(width, height)
             property color fillColor: root.dialColor

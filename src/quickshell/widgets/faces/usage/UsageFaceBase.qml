@@ -7,6 +7,7 @@ Item {
     anchors.fill: parent
 
     property bool previewMode: false
+    property real surfaceOpacity: 1.0
     property string type: ""
     property string metric: type !== "" ? type : "cpu"
 
@@ -86,6 +87,7 @@ Item {
         anchors.fill: parent
         blurred: true
         bgOpacity: ThemeBackend.elementOpacity
+        surfaceOpacity: root.surfaceOpacity
         value: root.animValue
         colorBase: ThemeBackend.surface0
         colorFill: root.metricColor

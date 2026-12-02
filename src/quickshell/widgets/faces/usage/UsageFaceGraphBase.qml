@@ -7,6 +7,7 @@ Item {
     anchors.fill: parent
 
     property bool previewMode: false
+    property real surfaceOpacity: 1.0
     property string type: ""
     property string metric: type !== "" ? type : "cpu"
 
@@ -84,6 +85,7 @@ Item {
         anchors.fill: parent
         blurred: true
         bgOpacity: ThemeBackend.elementOpacity
+        surfaceOpacity: root.surfaceOpacity
         history: root.samples.map(v => v / 100)
         statsSource: root.statsSamples
         formatValue: root.metric === "ram"

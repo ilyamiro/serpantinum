@@ -13,12 +13,14 @@ Item {
     property real faceSize: Math.min(width, height)
     property real pillRadius: Math.min(width, height) / 2
     property bool running: false
+    property real surfaceOpacity: 1.0
 
     readonly property real u: Math.max(0.45, faceSize / 140)
     readonly property bool isPill: mode === "pill"
 
     Rectangle {
         visible: decorRoot.isPill
+        opacity: decorRoot.surfaceOpacity
         anchors.fill: parent
         radius: decorRoot.pillRadius
         gradient: Gradient {

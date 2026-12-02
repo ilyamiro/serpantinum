@@ -37,13 +37,16 @@ Item {
         return String(currentTime.getMinutes()).padStart(2, "0");
     }
 
+    readonly property real hatRoom: Festive.decorations ? root.height * 0.08 : 0
+
     MaterialDigitGrid {
         id: digitGrid
         anchors.centerIn: parent
+        anchors.verticalCenterOffset: root.hatRoom / 2
         hours: root.hoursStr
         minutes: root.minutesStr
         fitWidth: root.width * 0.94
-        fitHeight: root.height * 0.94
+        fitHeight: root.height * 0.94 - root.hatRoom
         colorA: ThemeBackend.onSurface ?? ThemeBackend.text
         colorB: Festive.decorations ? Festive.red : (ThemeBackend.primary ?? ThemeBackend.mauve)
     }

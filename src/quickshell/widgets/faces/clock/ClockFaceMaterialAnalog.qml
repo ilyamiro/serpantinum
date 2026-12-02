@@ -7,6 +7,7 @@ Item {
     clip: true
 
     property bool previewMode: false
+    property real surfaceOpacity: 1.0
 
     property real minWidth: 100
     property real minHeight: 100
@@ -141,6 +142,7 @@ Item {
             id: dialCanvas
             anchors.fill: parent
             antialiasing: true
+            opacity: root.surfaceOpacity
 
             property color fillColor: root.dialColor
 
