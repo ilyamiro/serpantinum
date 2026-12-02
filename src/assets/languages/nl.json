@@ -2883,12 +2883,12 @@
     "title": "Wat is er nieuw",
     "exit": "Afsluiten",
     "notes": {
-      "clipboard": "De klembordgeschiedenis wordt nu door Serpantinum zelf bijgehouden, zonder cliphist: gekopieerde bestanden worden weer als bestanden geplakt en geheimen uit wachtwoordbeheerders worden nooit opgeslagen",
-      "preset_comments": "Reacties op community-presets, met het aantal reacties op de presetkaarten",
-      "video_presets": "Videoachtergronden in community-presets",
-      "lockscreen_presets": "Presets bewaren en delen de indeling van het vergrendelscherm, met een voorbeeld op de presetpagina's",
-      "preset_video_frame": "Kaarten van eigen presets tonen een beeld van hun live-achtergrond",
-      "user_widget": "Vernieuwde material-gebruikerswidget met versierde kop en herstartknop"
+      "self_update": "Serpantinum werkt zichzelf nu bij: nieuwe versies worden op de achtergrond gedownload en geïnstalleerd wanneer je de shell herstart. Je kunt ook serpantinum update uitvoeren",
+      "widgets": "Uptime- en kalenderwidgets, een hoesvariant van de muziekwidget en een dupliceerknop in de widgeteditor",
+      "bar_modules": "Balkmodules voor schermtijd en microfoon, met golf- en cirkelstijlen voor het volume",
+      "accent_colors": "Eigen accentkleuren voor balkmodules, met een kleurkiezer",
+      "media_mini": "Mini-balkstijl voor de mediamodule",
+      "preset_suggestions": "Suggesties naast communitypresets en tot 10 afbeeldingen in gedeelde presets"
     }
   }
 }

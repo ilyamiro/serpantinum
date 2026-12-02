@@ -2883,12 +2883,12 @@
     "title": "What's new",
     "exit": "Exit",
     "notes": {
-      "clipboard": "Clipboard history is now kept by Serpantinum itself, without cliphist: copied files paste back as files, and password manager secrets are never saved",
-      "preset_comments": "Comments on community presets, with comment counts on preset cards",
-      "video_presets": "Video wallpapers in community presets",
-      "lockscreen_presets": "Presets save and share the lockscreen layout, with lockscreen previews on preset pages",
-      "preset_video_frame": "Personal preset cards show a frame of their live wallpaper",
-      "user_widget": "Restyled material user widget with a decorated header and a reboot button"
+      "self_update": "Serpantinum now updates itself: new releases download in the background and install when you restart the shell. You can also run serpantinum update",
+      "widgets": "Uptime and calendar widgets, a cover variant for the music widget and a duplicate button in the widget redactor",
+      "bar_modules": "Screen time and microphone bar modules, with wave and circle styles for volume",
+      "accent_colors": "Custom accent colors for bar modules, with a color picker",
+      "media_mini": "Mini bar style for the media module",
+      "preset_suggestions": "Suggestions beside community presets, and up to 10 images in shared presets"
     }
   }
 }

@@ -2883,12 +2883,12 @@
     "title": "Yenilikler",
     "exit": "Çık",
     "notes": {
-      "clipboard": "Pano geçmişi artık cliphist olmadan doğrudan Serpantinum tarafından tutuluyor: kopyalanan dosyalar yine dosya olarak yapıştırılır ve parola yöneticilerinin gizli bilgileri asla kaydedilmez",
-      "preset_comments": "Topluluk ön ayarlarına yorumlar ve ön ayar kartlarında yorum sayıları",
-      "video_presets": "Topluluk ön ayarlarında video duvar kâğıtları",
-      "lockscreen_presets": "Ön ayarlar kilit ekranı düzenini kaydedip paylaşır, ön ayar sayfalarında önizlemesi gösterilir",
-      "preset_video_frame": "Kişisel ön ayar kartları canlı duvar kâğıdından bir kare gösterir",
-      "user_widget": "Süslü başlık ve yeniden başlatma düğmesiyle yenilenen material kullanıcı aracı"
+      "self_update": "Serpantinum artık kendini güncelliyor: yeni sürümler arka planda indirilir ve kabuk yeniden başlatıldığında kurulur. serpantinum update komutunu da çalıştırabilirsiniz",
+      "widgets": "Çalışma süresi ve takvim widget'ları, müzik widget'ı için kapak varyantı ve widget düzenleyicide çoğaltma düğmesi",
+      "bar_modules": "Ekran süresi ve mikrofon çubuk modülleri, ses için dalga ve daire stilleriyle",
+      "accent_colors": "Çubuk modülleri için renk seçicili özel vurgu renkleri",
+      "media_mini": "Medya modülü için mini çubuk stili",
+      "preset_suggestions": "Topluluk ön ayarlarının yanında öneriler ve paylaşılan ön ayarlarda 10 adede kadar görsel"
     }
   }
 }

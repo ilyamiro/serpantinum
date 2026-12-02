@@ -2883,12 +2883,12 @@
     "title": "新功能",
     "exit": "退出",
     "notes": {
-      "clipboard": "剪貼簿歷史現在由 Serpantinum 自己保存，不再需要 cliphist：複製的檔案會以檔案形式貼上，密碼管理器中的機密永遠不會被保存",
-      "preset_comments": "社群預設支援留言，預設卡片顯示留言數",
-      "video_presets": "社群預設支援影片桌布",
-      "lockscreen_presets": "預設可儲存並分享鎖定畫面配置，預設頁面會顯示鎖定畫面預覽",
-      "preset_video_frame": "個人預設卡片顯示其動態桌布的一個畫格",
-      "user_widget": "重新設計的 material 使用者小工具，帶有裝飾頁首與重新啟動按鈕"
+      "self_update": "Serpantinum 現在會自動更新：新版本在背景下載，並在重新啟動 shell 時安裝。你也可以執行 serpantinum update",
+      "widgets": "運行時間與行事曆小工具、音樂小工具的封面樣式，以及小工具編輯器中的複製按鈕",
+      "bar_modules": "螢幕使用時間與麥克風列模組，並為音量提供波浪與圓環樣式",
+      "accent_colors": "附取色器的列模組自訂強調色",
+      "media_mini": "媒體模組的迷你列樣式",
+      "preset_suggestions": "社群預設旁的推薦，分享的預設最多可含 10 張圖片"
     }
   }
 }

@@ -2883,12 +2883,12 @@
     "title": "Novità",
     "exit": "Esci",
     "notes": {
-      "clipboard": "La cronologia degli appunti è ora gestita da Serpantinum stesso, senza cliphist: i file copiati si incollano come file e i segreti dei gestori di password non vengono mai salvati",
-      "preset_comments": "Commenti sui preset della community, con il numero di commenti sulle schede",
-      "video_presets": "Sfondi video nei preset della community",
-      "lockscreen_presets": "I preset salvano e condividono il layout della schermata di blocco, con anteprima nelle pagine dei preset",
-      "preset_video_frame": "Le schede dei preset personali mostrano un fotogramma del loro sfondo animato",
-      "user_widget": "Widget utente material rinnovato con intestazione decorata e pulsante di riavvio"
+      "self_update": "Serpantinum ora si aggiorna da solo: le nuove versioni vengono scaricate in background e installate al riavvio della shell. Puoi anche eseguire serpantinum update",
+      "widgets": "Widget di uptime e calendario, una variante con copertina del widget musicale e un pulsante per duplicare nell'editor dei widget",
+      "bar_modules": "Moduli della barra per tempo davanti allo schermo e microfono, con stili a onda e a cerchio per il volume",
+      "accent_colors": "Colori di accento personalizzati per i moduli della barra, con selettore colore",
+      "media_mini": "Stile mini barra per il modulo multimediale",
+      "preset_suggestions": "Suggerimenti accanto ai preset della community e fino a 10 immagini nei preset condivisi"
     }
   }
 }

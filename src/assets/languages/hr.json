@@ -2883,12 +2883,12 @@
     "title": "Što je novo",
     "exit": "Izlaz",
     "notes": {
-      "clipboard": "Povijest međuspremnika sada vodi sam Serpantinum, bez cliphista: kopirane datoteke lijepe se kao datoteke, a tajne iz upravitelja lozinki nikad se ne spremaju",
-      "preset_comments": "Komentari na predloške zajednice, s brojem komentara na karticama",
-      "video_presets": "Video pozadine u predlošcima zajednice",
-      "lockscreen_presets": "Predlošci spremaju i dijele raspored zaključanog zaslona, s pregledom na stranicama predložaka",
-      "preset_video_frame": "Kartice osobnih predložaka prikazuju sličicu njihove animirane pozadine",
-      "user_widget": "Preuređeni material korisnički widget s ukrašenim zaglavljem i gumbom za ponovno pokretanje"
+      "self_update": "Serpantinum se sada sam ažurira: nove verzije preuzimaju se u pozadini i instaliraju pri ponovnom pokretanju ljuske. Možete pokrenuti i serpantinum update",
+      "widgets": "Widgeti vremena rada i kalendara, varijanta glazbenog widgeta s omotom i gumb za dupliciranje u uređivaču widgeta",
+      "bar_modules": "Moduli trake za vrijeme pred zaslonom i mikrofon, sa stilovima vala i kruga za glasnoću",
+      "accent_colors": "Vlastite naglasne boje za module trake, s biračem boja",
+      "media_mini": "Mini stil trake za medijski modul",
+      "preset_suggestions": "Prijedlozi uz predloške zajednice i do 10 slika u dijeljenim predlošcima"
     }
   }
 }

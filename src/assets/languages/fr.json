@@ -2883,12 +2883,12 @@
     "title": "Nouveautés",
     "exit": "Quitter",
     "notes": {
-      "clipboard": "L'historique du presse-papiers est désormais géré par Serpantinum lui-même, sans cliphist : les fichiers copiés se collent comme des fichiers et les secrets des gestionnaires de mots de passe ne sont jamais enregistrés",
-      "preset_comments": "Commentaires sur les préréglages de la communauté, avec le nombre de commentaires sur les cartes",
-      "video_presets": "Fonds d'écran vidéo dans les préréglages de la communauté",
-      "lockscreen_presets": "Les préréglages enregistrent et partagent la disposition de l'écran de verrouillage, avec un aperçu sur leurs pages",
-      "preset_video_frame": "Les cartes des préréglages personnels montrent une image de leur fond d'écran animé",
-      "user_widget": "Widget utilisateur material repensé avec un en-tête décoré et un bouton de redémarrage"
+      "self_update": "Serpantinum se met désormais à jour tout seul : les nouvelles versions se téléchargent en arrière-plan et s'installent au redémarrage du shell. Vous pouvez aussi lancer serpantinum update",
+      "widgets": "Widgets de temps de fonctionnement et de calendrier, une variante pochette du widget musique et un bouton de duplication dans l'éditeur de widgets",
+      "bar_modules": "Modules de barre temps d'écran et microphone, avec des styles vague et cercle pour le volume",
+      "accent_colors": "Couleurs d'accent personnalisées pour les modules de la barre, avec un sélecteur de couleur",
+      "media_mini": "Style mini barre pour le module média",
+      "preset_suggestions": "Suggestions à côté des presets de la communauté, et jusqu'à 10 images dans les presets partagés"
     }
   }
 }

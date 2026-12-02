@@ -2884,12 +2884,12 @@
     "title": "Novedades",
     "exit": "Salir",
     "notes": {
-      "clipboard": "Serpantinum guarda ahora el historial del portapapeles por sí mismo, sin cliphist: los archivos copiados se pegan como archivos y los secretos de los gestores de contraseñas nunca se guardan",
-      "preset_comments": "Comentarios en los presets de la comunidad, con el número de comentarios en las tarjetas",
-      "video_presets": "Fondos de video en los presets de la comunidad",
-      "lockscreen_presets": "Los presets guardan y comparten el diseño de la pantalla de bloqueo, con vista previa en las páginas de presets",
-      "preset_video_frame": "Las tarjetas de presets personales muestran un fotograma de su fondo animado",
-      "user_widget": "Widget de usuario material rediseñado con cabecera decorada y botón de reinicio"
+      "self_update": "Serpantinum ahora se actualiza solo: las nuevas versiones se descargan en segundo plano y se instalan al reiniciar el shell. También puedes ejecutar serpantinum update",
+      "widgets": "Widgets de tiempo de actividad y calendario, una variante con portada del widget de música y un botón para duplicar en el editor de widgets",
+      "bar_modules": "Módulos de barra de tiempo de pantalla y micrófono, con estilos de onda y círculo para el volumen",
+      "accent_colors": "Colores de acento personalizados para los módulos de la barra, con selector de color",
+      "media_mini": "Estilo mini barra para el módulo multimedia",
+      "preset_suggestions": "Sugerencias junto a los presets de la comunidad y hasta 10 imágenes en los presets compartidos"
     }
   }
 }

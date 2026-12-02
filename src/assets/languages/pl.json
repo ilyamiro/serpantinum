@@ -2883,12 +2883,12 @@
     "title": "Co nowego",
     "exit": "Wyjdź",
     "notes": {
-      "clipboard": "Historię schowka prowadzi teraz sam Serpantinum, bez cliphist: skopiowane pliki wklejają się jako pliki, a sekrety z menedżerów haseł nigdy nie są zapisywane",
-      "preset_comments": "Komentarze do presetów społeczności z liczbą komentarzy na kartach presetów",
-      "video_presets": "Tapety wideo w presetach społeczności",
-      "lockscreen_presets": "Presety zapisują i udostępniają układ ekranu blokady, z podglądem na stronach presetów",
-      "preset_video_frame": "Karty własnych presetów pokazują klatkę animowanej tapety",
-      "user_widget": "Odświeżony widżet użytkownika w stylu material z ozdobnym nagłówkiem i przyciskiem ponownego uruchomienia"
+      "self_update": "Serpantinum aktualizuje się teraz samo: nowe wersje pobierają się w tle i instalują po ponownym uruchomieniu powłoki. Możesz też uruchomić serpantinum update",
+      "widgets": "Widżety czasu działania i kalendarza, wariant widżetu muzyki z okładką oraz przycisk duplikowania w edytorze widżetów",
+      "bar_modules": "Moduły paska czasu przed ekranem i mikrofonu oraz style fali i koła dla głośności",
+      "accent_colors": "Własne kolory akcentu dla modułów paska z próbnikiem kolorów",
+      "media_mini": "Styl mini paska dla modułu multimediów",
+      "preset_suggestions": "Sugestie obok presetów społeczności i do 10 obrazów w udostępnianych presetach"
     }
   }
 }

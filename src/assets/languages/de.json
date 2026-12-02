@@ -2884,12 +2884,12 @@
     "title": "Was ist neu",
     "exit": "Beenden",
     "notes": {
-      "clipboard": "Der Zwischenablageverlauf wird jetzt von Serpantinum selbst geführt, ohne cliphist: kopierte Dateien werden wieder als Dateien eingefügt, und Geheimnisse aus Passwortmanagern werden nie gespeichert",
-      "preset_comments": "Kommentare zu Community-Presets, mit der Anzahl der Kommentare auf den Preset-Karten",
-      "video_presets": "Videohintergründe in Community-Presets",
-      "lockscreen_presets": "Presets speichern und teilen das Layout des Sperrbildschirms, mit Vorschau auf den Preset-Seiten",
-      "preset_video_frame": "Karten eigener Presets zeigen ein Bild ihres Live-Hintergrunds",
-      "user_widget": "Überarbeitetes Material-Benutzer-Widget mit verziertem Kopfbereich und Neustart-Taste"
+      "self_update": "Serpantinum aktualisiert sich jetzt selbst: neue Versionen werden im Hintergrund geladen und beim Neustart der Shell installiert. Du kannst auch serpantinum update ausführen",
+      "widgets": "Uptime- und Kalender-Widgets, eine Cover-Variante des Musik-Widgets und eine Duplizieren-Taste im Widget-Editor",
+      "bar_modules": "Leistenmodule für Bildschirmzeit und Mikrofon, mit Wellen- und Kreisstil für die Lautstärke",
+      "accent_colors": "Eigene Akzentfarben für Leistenmodule, mit Farbwähler",
+      "media_mini": "Mini-Leistenstil für das Medienmodul",
+      "preset_suggestions": "Vorschläge neben Community-Presets und bis zu 10 Bilder in geteilten Presets"
     }
   }
 }

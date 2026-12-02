@@ -2883,12 +2883,12 @@
     "title": "새로운 기능",
     "exit": "나가기",
     "notes": {
-      "clipboard": "이제 cliphist 없이 Serpantinum이 직접 클립보드 기록을 보관합니다. 복사한 파일은 파일로 다시 붙여넣어지고, 비밀번호 관리자의 비밀 정보는 절대 저장되지 않습니다",
-      "preset_comments": "커뮤니티 프리셋 댓글과 프리셋 카드의 댓글 수",
-      "video_presets": "커뮤니티 프리셋의 동영상 배경화면",
-      "lockscreen_presets": "프리셋이 잠금 화면 레이아웃을 저장하고 공유하며, 프리셋 페이지에서 미리보기를 표시",
-      "preset_video_frame": "개인 프리셋 카드에 라이브 배경화면의 한 프레임 표시",
-      "user_widget": "장식된 헤더와 재부팅 버튼이 있는 새로운 material 사용자 위젯"
+      "self_update": "이제 Serpantinum이 스스로 업데이트됩니다. 새 릴리스는 백그라운드에서 다운로드되고 셸을 다시 시작할 때 설치됩니다. serpantinum update를 실행할 수도 있습니다",
+      "widgets": "가동 시간 및 캘린더 위젯, 음악 위젯의 커버 변형, 위젯 편집기의 복제 버튼",
+      "bar_modules": "스크린 타임 및 마이크 바 모듈, 볼륨용 웨이브 및 원형 스타일",
+      "accent_colors": "색상 선택기가 있는 바 모듈용 사용자 지정 강조 색상",
+      "media_mini": "미디어 모듈용 미니 바 스타일",
+      "preset_suggestions": "커뮤니티 프리셋 옆의 추천, 공유 프리셋에 최대 10개의 이미지"
     }
   }
 }

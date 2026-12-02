@@ -2883,12 +2883,12 @@
     "title": "Yeniliklər",
     "exit": "Çıx",
     "notes": {
-      "clipboard": "Mübadilə buferinin tarixçəsini artıq cliphist olmadan Serpantinum özü saxlayır: kopyalanan fayllar yenidən fayl kimi yapışdırılır, parol menecerlərinin gizli məlumatları isə heç vaxt saxlanılmır",
-      "preset_comments": "İcma presetlərinə şərhlər və preset kartlarında şərh sayı",
-      "video_presets": "İcma presetlərində video divar kağızları",
-      "lockscreen_presets": "Presetlər kilid ekranının düzülüşünü saxlayır və paylaşır, preset səhifələrində onun önizləməsi göstərilir",
-      "preset_video_frame": "Şəxsi preset kartları canlı divar kağızından bir kadr göstərir",
-      "user_widget": "Bəzəkli başlıq və yenidən başlatma düyməsi ilə yenilənmiş material istifadəçi vidceti"
+      "self_update": "Serpantinum artıq özü yenilənir: yeni versiyalar arxa planda endirilir və qabıq yenidən başladılanda quraşdırılır. serpantinum update əmrini də işlədə bilərsiniz",
+      "widgets": "İşləmə müddəti və təqvim vidcetləri, musiqi vidceti üçün üz qabığı variantı və vidcet redaktorunda çoxaltma düyməsi",
+      "bar_modules": "Ekran vaxtı və mikrofon panel modulları, səs üçün dalğa və dairə üslubları ilə",
+      "accent_colors": "Panel modulları üçün rəng seçicisi ilə fərdi vurğu rəngləri",
+      "media_mini": "Media modulu üçün mini panel üslubu",
+      "preset_suggestions": "İcma presetlərinin yanında tövsiyələr və paylaşılan presetlərdə 10-a qədər şəkil"
     }
   }
 }

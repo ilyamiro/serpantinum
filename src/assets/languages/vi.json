@@ -2883,12 +2883,12 @@
     "title": "Có gì mới",
     "exit": "Thoát",
     "notes": {
-      "clipboard": "Lịch sử bộ nhớ tạm giờ do chính Serpantinum lưu giữ, không cần cliphist: tệp đã sao chép được dán lại dưới dạng tệp, và bí mật từ trình quản lý mật khẩu không bao giờ được lưu",
-      "preset_comments": "Bình luận trên preset cộng đồng, kèm số bình luận trên thẻ preset",
-      "video_presets": "Hình nền video trong preset cộng đồng",
-      "lockscreen_presets": "Preset lưu và chia sẻ bố cục màn hình khóa, kèm bản xem trước trên trang preset",
-      "preset_video_frame": "Thẻ preset cá nhân hiển thị một khung hình của hình nền động",
-      "user_widget": "Widget người dùng material được thiết kế lại với phần đầu trang trí và nút khởi động lại"
+      "self_update": "Serpantinum giờ tự cập nhật: bản phát hành mới được tải về trong nền và cài đặt khi bạn khởi động lại shell. Bạn cũng có thể chạy serpantinum update",
+      "widgets": "Widget thời gian hoạt động và lịch, biến thể ảnh bìa cho widget nhạc và nút nhân bản trong trình chỉnh sửa widget",
+      "bar_modules": "Mô-đun thanh thời gian sử dụng màn hình và micrô, với kiểu sóng và vòng tròn cho âm lượng",
+      "accent_colors": "Màu nhấn tùy chỉnh cho các mô-đun thanh, kèm bộ chọn màu",
+      "media_mini": "Kiểu thanh mini cho mô-đun đa phương tiện",
+      "preset_suggestions": "Gợi ý bên cạnh các preset cộng đồng và tối đa 10 ảnh trong preset được chia sẻ"
     }
   }
 }
