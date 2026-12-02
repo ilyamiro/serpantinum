@@ -767,12 +767,14 @@
             "button": "Düymə",
             "text": "Mətn",
             "christmas": "Milad",
-            "circle": "Dairə"
+            "circle": "Dairə",
+            "wave": "Dalğa"
           },
           "button": "Arxa planlı interaktiv düymə",
           "text": "Arxa plansız sadə mətn və ikon",
           "christmas": "Qar papaqlı və bənövşəyarpaqlı bayram kapsulu",
-          "circle": "Dinamik ikonunun ətrafında irəliləyiş halqası"
+          "circle": "Dinamik ikonunun ətrafında irəliləyiş halqası",
+          "wave": "Dinamik ikonunun ətrafında dalğalı irəliləyiş halqası"
         }
       },
       "kb": {
@@ -904,12 +906,14 @@
             "button": "Düymə",
             "text": "Mətn",
             "christmas": "Milad",
-            "circle": "Dairə"
+            "circle": "Dairə",
+            "wave": "Dalğa"
           },
           "button": "Arxa planlı interaktiv düymə",
           "text": "Arxa plansız sadə mətn və ikon",
           "christmas": "Qar papaqlı və bənövşəyarpaqlı bayram kapsulu",
-          "circle": "Mikrofon ikonunun ətrafında irəliləyiş halqası"
+          "circle": "Mikrofon ikonunun ətrafında irəliləyiş halqası",
+          "wave": "Mikrofon ikonunun ətrafında dalğalı irəliləyiş halqası"
         },
         "show_icon": {
           "title": "İkonu göstər",

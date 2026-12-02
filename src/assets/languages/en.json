@@ -781,12 +781,14 @@
             "button": "Button",
             "text": "Text",
             "christmas": "Christmas",
-            "circle": "Circle"
+            "circle": "Circle",
+            "wave": "Wave"
           },
           "button": "Interactive button pill with background",
           "text": "Clean text and icon without background",
           "christmas": "Festive pill with a snow cap and holly",
-          "circle": "Progress ring around the speaker icon"
+          "circle": "Progress ring around the speaker icon",
+          "wave": "Wavy progress ring around the speaker icon"
         }
       },
       "kb": {
@@ -918,12 +920,14 @@
             "button": "Button",
             "text": "Text",
             "christmas": "Christmas",
-            "circle": "Circle"
+            "circle": "Circle",
+            "wave": "Wave"
           },
           "button": "Interactive button pill with background",
           "text": "Clean text and icon without background",
           "christmas": "Festive pill with a snow cap and holly",
-          "circle": "Progress ring around the microphone icon"
+          "circle": "Progress ring around the microphone icon",
+          "wave": "Wavy progress ring around the microphone icon"
         },
         "show_icon": {
           "title": "Show icon",

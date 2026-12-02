@@ -481,6 +481,13 @@ QtObject {
                     icon: "󰕾",
                     face: "faces/vol/VolFace.qml"
                 },
+                "wave": {
+                    id: "wave",
+                    name: typeof I18n !== "undefined" ? I18n.t("guide.bar.vol.style.name.wave", "Wave") : "Wave",
+                    desc: typeof I18n !== "undefined" ? I18n.t("guide.bar.vol.style.wave", "Wavy progress ring around the speaker icon") : "Wavy progress ring around the speaker icon",
+                    icon: "󰕾",
+                    face: "faces/vol/VolFace.qml"
+                },
                 "christmas": {
                     id: "christmas",
                     name: typeof I18n !== "undefined" ? I18n.t("guide.bar.vol.style.name.christmas", "Christmas") : "Christmas",
@@ -521,6 +528,13 @@ QtObject {
                     id: "circle",
                     name: typeof I18n !== "undefined" ? I18n.t("guide.bar.mic.style.name.circle", "Circle") : "Circle",
                     desc: typeof I18n !== "undefined" ? I18n.t("guide.bar.mic.style.circle", "Progress ring around the microphone icon") : "Progress ring around the microphone icon",
+                    icon: "󰍬",
+                    face: "faces/mic/MicFace.qml"
+                },
+                "wave": {
+                    id: "wave",
+                    name: typeof I18n !== "undefined" ? I18n.t("guide.bar.mic.style.name.wave", "Wave") : "Wave",
+                    desc: typeof I18n !== "undefined" ? I18n.t("guide.bar.mic.style.wave", "Wavy progress ring around the microphone icon") : "Wavy progress ring around the microphone icon",
                     icon: "󰍬",
                     face: "faces/mic/MicFace.qml"
                 },

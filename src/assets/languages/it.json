@@ -767,12 +767,14 @@
             "button": "Pulsante",
             "text": "Testo",
             "christmas": "Natale",
-            "circle": "Cerchio"
+            "circle": "Cerchio",
+            "wave": "Onda"
           },
           "button": "Pulsante interattivo con sfondo",
           "text": "Testo e icona puliti senza sfondo",
           "christmas": "Pillola festiva con cappello di neve e agrifoglio",
-          "circle": "Anello di avanzamento attorno all'icona dell'altoparlante"
+          "circle": "Anello di avanzamento attorno all'icona dell'altoparlante",
+          "wave": "Anello di avanzamento ondulato attorno all'icona dell'altoparlante"
         }
       },
       "kb": {
@@ -904,12 +906,14 @@
             "button": "Pulsante",
             "text": "Testo",
             "christmas": "Natale",
-            "circle": "Cerchio"
+            "circle": "Cerchio",
+            "wave": "Onda"
           },
           "button": "Pulsante interattivo con sfondo",
           "text": "Testo e icona puliti senza sfondo",
           "christmas": "Pillola festiva con cappello di neve e agrifoglio",
-          "circle": "Anello di avanzamento attorno all'icona del microfono"
+          "circle": "Anello di avanzamento attorno all'icona del microfono",
+          "wave": "Anello di avanzamento ondulato attorno all'icona del microfono"
         },
         "show_icon": {
           "title": "Mostra icona",

@@ -1783,12 +1783,14 @@
             "button": "Przycisk",
             "text": "Tekst",
             "christmas": "Boże Narodzenie",
-            "circle": "Okrąg"
+            "circle": "Okrąg",
+            "wave": "Fala"
           },
           "button": "Interaktywny przycisk-pigułka z tłem",
           "text": "Czysty tekst i ikona bez tła",
           "christmas": "Świąteczna pigułka ze śnieżną czapą i ostrokrzewem",
-          "circle": "Pierścień postępu wokół ikony głośnika"
+          "circle": "Pierścień postępu wokół ikony głośnika",
+          "wave": "Falisty pierścień postępu wokół ikony głośnika"
         }
       },
       "kb": {
@@ -1920,12 +1922,14 @@
             "button": "Przycisk",
             "text": "Tekst",
             "christmas": "Boże Narodzenie",
-            "circle": "Okrąg"
+            "circle": "Okrąg",
+            "wave": "Fala"
           },
           "button": "Interaktywny przycisk-pigułka z tłem",
           "text": "Czysty tekst i ikona bez tła",
           "christmas": "Świąteczna pigułka ze śnieżną czapą i ostrokrzewem",
-          "circle": "Pierścień postępu wokół ikony mikrofonu"
+          "circle": "Pierścień postępu wokół ikony mikrofonu",
+          "wave": "Falisty pierścień postępu wokół ikony mikrofonu"
         },
         "show_icon": {
           "title": "Pokaż ikonę",

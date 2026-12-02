@@ -767,12 +767,14 @@
             "button": "Schaltfläche",
             "text": "Text",
             "christmas": "Weihnachten",
-            "circle": "Kreis"
+            "circle": "Kreis",
+            "wave": "Welle"
           },
           "button": "Interaktive Pillen-Schaltfläche mit Hintergrund",
           "text": "Kompakter Text und Symbol ohne Hintergrund",
           "christmas": "Festliche Pille mit Schneehaube und Stechpalme",
-          "circle": "Fortschrittsring um das Lautsprechersymbol"
+          "circle": "Fortschrittsring um das Lautsprechersymbol",
+          "wave": "Gewellter Fortschrittsring um das Lautsprechersymbol"
         }
       },
       "kb": {
@@ -904,12 +906,14 @@
             "button": "Schaltfläche",
             "text": "Text",
             "christmas": "Weihnachten",
-            "circle": "Kreis"
+            "circle": "Kreis",
+            "wave": "Welle"
           },
           "button": "Interaktive Pillen-Schaltfläche mit Hintergrund",
           "text": "Kompakter Text und Symbol ohne Hintergrund",
           "christmas": "Festliche Pille mit Schneehaube und Stechpalme",
-          "circle": "Fortschrittsring um das Mikrofonsymbol"
+          "circle": "Fortschrittsring um das Mikrofonsymbol",
+          "wave": "Gewellter Fortschrittsring um das Mikrofonsymbol"
         },
         "show_icon": {
           "title": "Symbol anzeigen",

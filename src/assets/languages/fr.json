@@ -767,12 +767,14 @@
             "button": "Bouton",
             "text": "Texte",
             "christmas": "Noël",
-            "circle": "Cercle"
+            "circle": "Cercle",
+            "wave": "Onde"
           },
           "button": "Pilule bouton interactive avec arrière-plan",
           "text": "Texte épuré et icône sans arrière-plan",
           "christmas": "Pilule festive avec chapeau de neige et houx",
-          "circle": "Anneau de progression autour de l'icône du haut-parleur"
+          "circle": "Anneau de progression autour de l'icône du haut-parleur",
+          "wave": "Anneau de progression ondulé autour de l'icône du haut-parleur"
         }
       },
       "kb": {
@@ -904,12 +906,14 @@
             "button": "Bouton",
             "text": "Texte",
             "christmas": "Noël",
-            "circle": "Cercle"
+            "circle": "Cercle",
+            "wave": "Onde"
           },
           "button": "Pilule bouton interactive avec arrière-plan",
           "text": "Texte épuré et icône sans arrière-plan",
           "christmas": "Pilule festive avec chapeau de neige et houx",
-          "circle": "Anneau de progression autour de l'icône du microphone"
+          "circle": "Anneau de progression autour de l'icône du microphone",
+          "wave": "Anneau de progression ondulé autour de l'icône du microphone"
         },
         "show_icon": {
           "title": "Afficher l'icône",

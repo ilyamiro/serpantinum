@@ -767,12 +767,14 @@
             "button": "Nút bấm",
             "text": "Văn bản",
             "christmas": "Giáng sinh",
-            "circle": "Vòng tròn"
+            "circle": "Vòng tròn",
+            "wave": "Sóng"
           },
           "button": "Nút tương tác có nền",
           "text": "Biểu tượng và văn bản không có nền",
           "christmas": "Viên lễ hội với mũ tuyết và nhựa ruồi",
-          "circle": "Vòng tiến trình quanh biểu tượng loa"
+          "circle": "Vòng tiến trình quanh biểu tượng loa",
+          "wave": "Vòng tiến trình gợn sóng quanh biểu tượng loa"
         }
       },
       "kb": {
@@ -904,12 +906,14 @@
             "button": "Nút bấm",
             "text": "Văn bản",
             "christmas": "Giáng sinh",
-            "circle": "Vòng tròn"
+            "circle": "Vòng tròn",
+            "wave": "Sóng"
           },
           "button": "Nút tương tác có nền",
           "text": "Biểu tượng và văn bản không có nền",
           "christmas": "Viên lễ hội với mũ tuyết và nhựa ruồi",
-          "circle": "Vòng tiến trình quanh biểu tượng micrô"
+          "circle": "Vòng tiến trình quanh biểu tượng micrô",
+          "wave": "Vòng tiến trình gợn sóng quanh biểu tượng micrô"
         },
         "show_icon": {
           "title": "Hiển thị biểu tượng",

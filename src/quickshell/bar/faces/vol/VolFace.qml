@@ -26,7 +26,8 @@ BarPillFaceBase {
     property bool showIcon: Boolean(readSetting(moduleKey + "ShowIcon", moduleKey + ".showIcon", true))
     property bool showPercent: Boolean(readSetting(moduleKey + "ShowPercent", moduleKey + ".showPercent", true))
     property real lineThickness: Number(readSetting(moduleKey + "LineThickness", moduleKey + ".lineThickness", 2))
-    readonly property bool isCircleStyle: volStyle === "circle"
+    readonly property bool isWaveStyle: volStyle === "wave"
+    readonly property bool isCircleStyle: volStyle === "circle" || isWaveStyle
 
     pillStyle: volStyle
     revealDelay: isVertical ? 0 : 100
@@ -210,7 +211,7 @@ BarPillFaceBase {
                         property vector2d itemSize: Qt.vector2d(width, height)
                         property real fillRatio: volCircle.animValue
                         property real strokeWidth: root.lineThickness * root.s(100) / 100
-                        property real useSineWave: 0.0
+                        property real useSineWave: root.isWaveStyle ? 1.0 : 0.0
                         property color accentColor: volCircle.hovered ? Qt.lighter(volCircle.ringColor, 1.15) : volCircle.ringColor
                         property vector4d params: Qt.vector4d(root.s(0.9), 0.0, 0.0, 0.0)
 

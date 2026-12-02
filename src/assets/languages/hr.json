@@ -767,12 +767,14 @@
             "button": "Gumb",
             "text": "Tekst",
             "christmas": "Božić",
-            "circle": "Krug"
+            "circle": "Krug",
+            "wave": "Val"
           },
           "button": "Interaktivni gumb u obliku oblačića s pozadinom",
           "text": "Jednostavan tekst i ikona bez pozadine",
           "christmas": "Blagdanska kapsula sa snježnom kapom i božikovinom",
-          "circle": "Prsten napretka oko ikone zvučnika"
+          "circle": "Prsten napretka oko ikone zvučnika",
+          "wave": "Valoviti prsten napretka oko ikone zvučnika"
         }
       },
       "kb": {
@@ -904,12 +906,14 @@
             "button": "Gumb",
             "text": "Tekst",
             "christmas": "Božić",
-            "circle": "Krug"
+            "circle": "Krug",
+            "wave": "Val"
           },
           "button": "Interaktivni gumb u obliku oblačića s pozadinom",
           "text": "Jednostavan tekst i ikona bez pozadine",
           "christmas": "Blagdanska kapsula sa snježnom kapom i božikovinom",
-          "circle": "Prsten napretka oko ikone mikrofona"
+          "circle": "Prsten napretka oko ikone mikrofona",
+          "wave": "Valoviti prsten napretka oko ikone mikrofona"
         },
         "show_icon": {
           "title": "Prikaži ikonu",

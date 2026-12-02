@@ -248,7 +248,7 @@ BarModulesSettings {
                 moduleId: "vol"
                 title: I18n.t("guide.bar.modules.volume", "Volume")
                 styleSettingId: "bar_vol_style"
-                styleKeywords: "volume audio style look button text layout"
+                styleKeywords: "volume audio style look button text circle wave layout"
                 styleIcon: "󰕾"
                 styleTitle: I18n.t("guide.bar.vol.style.title", "Style")
                 styleDescription: I18n.t("guide.bar.vol.style.desc", "Choose the visual appearance of the volume module")
@@ -274,7 +274,7 @@ BarModulesSettings {
                 ]
 
                 SettingsRow {
-                    readonly property bool hideRow: barModulesRoot.volStyle !== "circle"
+                    readonly property bool hideRow: barModulesRoot.volStyle !== "circle" && barModulesRoot.volStyle !== "wave"
 
                     rootObj: barModulesRoot.rootObj
                     settingId: "bar_vol_line_thickness"
@@ -320,7 +320,7 @@ BarModulesSettings {
                 moduleId: "mic"
                 title: I18n.t("guide.bar.modules.microphone", "Microphone")
                 styleSettingId: "bar_mic_style"
-                styleKeywords: "microphone mic input style look button text circle layout"
+                styleKeywords: "microphone mic input style look button text circle wave layout"
                 styleIcon: "󰕾"
                 styleTitle: I18n.t("guide.bar.mic.style.title", "Style")
                 styleDescription: I18n.t("guide.bar.mic.style.desc", "Choose the visual appearance of the microphone module")
@@ -346,7 +346,7 @@ BarModulesSettings {
                 ]
 
                 SettingsRow {
-                    readonly property bool hideRow: barModulesRoot.micStyle !== "circle"
+                    readonly property bool hideRow: barModulesRoot.micStyle !== "circle" && barModulesRoot.micStyle !== "wave"
 
                     rootObj: barModulesRoot.rootObj
                     settingId: "bar_mic_line_thickness"

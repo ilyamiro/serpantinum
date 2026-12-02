@@ -767,12 +767,14 @@
             "button": "Knop",
             "text": "Tekst",
             "christmas": "Kerst",
-            "circle": "Cirkel"
+            "circle": "Cirkel",
+            "wave": "Golf"
           },
           "button": "Interactieve capsuleknop met achtergrond",
           "text": "Strakke tekst en pictogram zonder achtergrond",
           "christmas": "Feestelijke pil met sneeuwkap en hulst",
-          "circle": "Voortgangsring rond het luidsprekerpictogram"
+          "circle": "Voortgangsring rond het luidsprekerpictogram",
+          "wave": "Golvende voortgangsring rond het luidsprekerpictogram"
         }
       },
       "kb": {
@@ -904,12 +906,14 @@
             "button": "Knop",
             "text": "Tekst",
             "christmas": "Kerst",
-            "circle": "Cirkel"
+            "circle": "Cirkel",
+            "wave": "Golf"
           },
           "button": "Interactieve capsuleknop met achtergrond",
           "text": "Strakke tekst en pictogram zonder achtergrond",
           "christmas": "Feestelijke pil met sneeuwkap en hulst",
-          "circle": "Voortgangsring rond het microfoonpictogram"
+          "circle": "Voortgangsring rond het microfoonpictogram",
+          "wave": "Golvende voortgangsring rond het microfoonpictogram"
         },
         "show_icon": {
           "title": "Pictogram tonen",

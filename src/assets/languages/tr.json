@@ -767,12 +767,14 @@
             "button": "Düğme",
             "text": "Metin",
             "christmas": "Noel",
-            "circle": "Daire"
+            "circle": "Daire",
+            "wave": "Dalga"
           },
           "button": "Arka planlı etkileşimli düğme hapı",
           "text": "Arka plan olmadan sade metin ve simge",
           "christmas": "Kar örtülü ve çobanpüskülü şenlikli hap",
-          "circle": "Hoparlör simgesinin etrafında ilerleme halkası"
+          "circle": "Hoparlör simgesinin etrafında ilerleme halkası",
+          "wave": "Hoparlör simgesinin etrafında dalgalı ilerleme halkası"
         }
       },
       "kb": {
@@ -904,12 +906,14 @@
             "button": "Düğme",
             "text": "Metin",
             "christmas": "Noel",
-            "circle": "Daire"
+            "circle": "Daire",
+            "wave": "Dalga"
           },
           "button": "Arka planlı etkileşimli düğme hapı",
           "text": "Arka plan olmadan sade metin ve simge",
           "christmas": "Kar örtülü ve çobanpüskülü şenlikli hap",
-          "circle": "Mikrofon simgesinin etrafında ilerleme halkası"
+          "circle": "Mikrofon simgesinin etrafında ilerleme halkası",
+          "wave": "Mikrofon simgesinin etrafında dalgalı ilerleme halkası"
         },
         "show_icon": {
           "title": "Simgeyi göster",

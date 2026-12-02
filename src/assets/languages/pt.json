@@ -767,12 +767,14 @@
             "button": "Botão",
             "text": "Texto",
             "christmas": "Natal",
-            "circle": "Círculo"
+            "circle": "Círculo",
+            "wave": "Onda"
           },
           "button": "Botão interativo com fundo",
           "text": "Texto e ícone limpos sem fundo",
           "christmas": "Pílula festiva com camada de neve e azevinho",
-          "circle": "Anel de progresso ao redor do ícone do alto-falante"
+          "circle": "Anel de progresso ao redor do ícone do alto-falante",
+          "wave": "Anel de progresso ondulado ao redor do ícone do alto-falante"
         }
       },
       "kb": {
@@ -904,12 +906,14 @@
             "button": "Botão",
             "text": "Texto",
             "christmas": "Natal",
-            "circle": "Círculo"
+            "circle": "Círculo",
+            "wave": "Onda"
           },
           "button": "Botão interativo com fundo",
           "text": "Texto e ícone limpos sem fundo",
           "christmas": "Pílula festiva com camada de neve e azevinho",
-          "circle": "Anel de progresso ao redor do ícone do microfone"
+          "circle": "Anel de progresso ao redor do ícone do microfone",
+          "wave": "Anel de progresso ondulado ao redor do ícone do microfone"
         },
         "show_icon": {
           "title": "Mostrar ícone",
