@@ -386,6 +386,7 @@ Item {
         showRotate: true
         showReset: true
         showDelete: true
+        showDuplicate: true
         showBottomRow: true
 
         topSettings: WidgetRegistry.additionalSettings(widgetProxy.wType, "top", widgetProxy.wVariant)
@@ -401,6 +402,7 @@ Item {
         onRotateClicked: widgetProxy.rotateWidget()
         onResetClicked: widgetProxy.resetWidgetSize()
         onDeleteClicked: redactorMode.removeWidget(widgetProxy.wId)
+        onDuplicateClicked: redactorMode.duplicateWidget(widgetProxy.wId)
         onVariantSelected: (variantId) => widgetProxy.applyVariant(variantId)
         onOpacityMoved: (op) => {
             model.wOpacity = op;
