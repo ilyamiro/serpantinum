@@ -1,3 +1,59 @@
+### 2.7.0
+
+- feat(whatsnew): add 2.7.0 release notes
+- Merge pull request #662 from ilyamiro/feat/self-update
+- feat(updater): leave updates to serpantinum update when automatic updates are off and restyle the rollback banner
+- fix(whatsnew): skip the popup after rolling back to an older release
+- fix(config): turn do not disturb off by default
+- fix(update): report up to date when the latest release has no manifest
+- fix(update): restart into the active tree after rollback from the CLI
+- fix(i18n): add missing launcher layout, Gentoo and wallpaper pack translations
+- feat(widgets): month variant for the calendar widget, restyled date header and week number
+- feat(widgets): show visualizer toggle for the full and cover music widgets
+- feat(widgets): duplicate button in the widget redactor
+- feat(widgets): uptime and calendar widgets and a cover variant for the music widget
+- feat(presets): rank suggestions by a steeply decaying recent activity score
+- feat(presets): allow up to 10 images in shared presets and refuse sharing presets with more
+- style(presets): show 10 suggestions
+- fix(presets): let the suggestions panel scroll with the preset list
+- fix(presets): put the suggestions panel back beside the preset rows and keep it in view while scrolling
+- style(presets): keep the suggestions panel pinned beside the whole page and show 8 entries
+- style(presets): wider gallery with five columns and full names and stats in suggestions
+- feat(presets): suggest newer and smaller growing presets outside the trending page
+- feat(presets): growth-aware trending score and a fresh picks sidebar for new presets with traction
+- docs(telemetry): describe the update report and its method field
+- fix(presets): render liquid glass correctly in captured widget previews
+- fix(updater): close settings when repair opens the terminal
+- docs: describe command link repair, terminal fallback and logout handling
+- ci: attach the update manifest to each release
+- fix(updater): repair command links, find a terminal for password prompts and shorten the download label
+- fix(update): skip the crash rollback when the session is ending
+- fix(install): remove plain-file daemons on uninstall and report failed command links
+- fix(update): preserve rollback versions in check output and notification
+- fix(update): detect external install kind from running tree before user base
+- docs: describe automatic updates and serpantinum update
+- feat(updater): show background update progress and restart to update in the shell
+- feat(cli): add serpantinum update with check, status and rollback
+- feat(install): deploy into versioned trees shared with the self-updater
+- feat(update): activate updates at shell start with migrations, rollback and telemetry
+- feat(update): stage releases in the background with per-file downloads and tier detection
+- feat(release): build and attach an update manifest to each release
+- feat(update): add update engine foundation with object store and versioned trees
+- fix(wallpaper): focus the first item when the current wallpaper is not in the wallpaper folder
+- perf(wallpaper): load cached thumbnails in grid and gallery cards and sharpen the selected gallery card
+- feat(bar): custom accent colors with a reusable color picker supporting hex, RGB and HSL
+- feat(bar): ring thickness setting for the wellbeing module
+- feat(bar): wellbeing screen time module with pill, text, circle and wave styles
+- feat(media): add mini bar style with accent pill, album art and playback time
+- feat(bar): wave style for the volume and microphone modules
+- fix(network): respect the selected tab when opening popup (#656)
+- feat(bar): microphone module, circle volume style and ring thickness setting
+- feat(widgets): opacity slider fades only the widget background
+- fix(clipboard): round image rows with a shader instead of a masked layer
+- fix(clipboard): keep rows visible when the list's add transition is interrupted
+- chore: update flake.lock
+- chore(aur): bundle Ski 0.7.4
+
 ### 2.6.4
 
 - chore: pin serpantinum-core 0.9.0
