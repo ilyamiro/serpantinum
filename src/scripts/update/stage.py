@@ -879,7 +879,7 @@ def check_for_update(
         state_val = existing.get("state") if existing.get("state") in ("ready", "rolled_back") else (
             "external" if kind_name in ("nix", "package") else "idle"
         )
-        return {
+        out = {
             "kind": kind_name,
             "current": current_version,
             "available": existing.get("target") if state_val == "ready" else None,
@@ -887,7 +887,12 @@ def check_for_update(
             "reasons": existing.get("reasons", []) if state_val == "ready" else [],
             "state": state_val,
             "auto": auto_update,
-        }, 0
+        }
+        if state_val == "rolled_back":
+            out["rolled_back_from"] = existing.get("rolled_back_from")
+            out["rolled_back_to"] = existing.get("rolled_back_to")
+            out["rollback_reason"] = existing.get("rollback_reason")
+        return out, 0
 
     try:
         parsed = parse_manifest_json(manifest_raw)
@@ -1011,7 +1016,7 @@ def check_for_update(
         if st == "blocked":
             existing = read_status(paths.status_file)
             state_out = existing.get("state") if existing.get("state") == "rolled_back" else "idle"
-            return {
+            out = {
                 "kind": kind_name,
                 "current": current_version,
                 "available": None,
@@ -1019,7 +1024,12 @@ def check_for_update(
                 "reasons": [],
                 "state": state_out,
                 "auto": auto_update,
-            }, 0
+            }
+            if state_out == "rolled_back":
+                out["rolled_back_from"] = existing.get("rolled_back_from")
+                out["rolled_back_to"] = existing.get("rolled_back_to")
+                out["rollback_reason"] = existing.get("rollback_reason")
+            return out, 0
         if st == "external":
             write_status(
                 paths.status_file,

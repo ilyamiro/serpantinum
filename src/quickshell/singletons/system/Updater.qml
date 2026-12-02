@@ -112,6 +112,7 @@ Singleton {
         if (st === "external" && !root.updateAvailable) return;
 
         let ver = st === "rolled_back" ? root.rolledBackFrom : root.remoteVersion;
+        if (st === "rolled_back" && (!root.rolledBackFrom || !root.rolledBackTo)) return;
         let errTag = st === "error" ? (":" + root.errorCode) : "";
         let key = st + ":" + ver + errTag;
         if (!key || key === root._lastNotifiedKey) return;
@@ -202,11 +203,11 @@ Singleton {
         root.remoteVersion = target ? String(target) : "";
         root.tier = data.tier ? String(data.tier) : "";
         root.reasons = Array.isArray(data.reasons) ? data.reasons : [];
-        root.errorCode = data.error_code ? String(data.error_code) : "";
-        root.errorMessage = data.error_message ? String(data.error_message) : "";
-        root.rolledBackFrom = data.rolled_back_from ? String(data.rolled_back_from) : "";
-        root.rolledBackTo = data.rolled_back_to ? String(data.rolled_back_to) : "";
-        root.rollbackReason = data.rollback_reason ? String(data.rollback_reason) : "";
+        if ("error_code" in data) root.errorCode = data.error_code ? String(data.error_code) : "";
+        if ("error_message" in data) root.errorMessage = data.error_message ? String(data.error_message) : "";
+        if ("rolled_back_from" in data) root.rolledBackFrom = data.rolled_back_from ? String(data.rolled_back_from) : "";
+        if ("rolled_back_to" in data) root.rolledBackTo = data.rolled_back_to ? String(data.rolled_back_to) : "";
+        if ("rollback_reason" in data) root.rollbackReason = data.rollback_reason ? String(data.rollback_reason) : "";
 
         if (data.progress && typeof data.progress === "object") {
             let fd = Number(data.progress.files_done || 0);
