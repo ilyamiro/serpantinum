@@ -828,11 +828,23 @@
           "name": {
             "classic": "Clássico",
             "ambient": "Ambiente",
-            "christmas": "Natal"
+            "christmas": "Natal",
+            "mini": "Mini"
           },
           "classic": "Miniatura do álbum sobre um fundo simples",
           "ambient": "Capa desfocada atrás dos controles",
-          "christmas": "Player nevado com guirlanda e neve caindo"
+          "christmas": "Player nevado com guirlanda e neve caindo",
+          "mini": "Capa do álbum e tempo de reprodução sobre um fundo de destaque"
+        },
+        "time_mode": {
+          "title": "Exibição do tempo",
+          "desc": "Mostra quanto da música já passou ou quanto falta",
+          "elapsed": "Tempo decorrido",
+          "remaining": "Tempo restante"
+        },
+        "show_time": {
+          "title": "Mostrar tempo",
+          "desc": "Exibe o tempo de reprodução ao lado da capa do álbum"
         }
       },
       "thickness": {

@@ -149,7 +149,9 @@ The configuration file is located at `~/.config/serpantinum/settings.json` (or `
 | `bar.mediaShowIcon` | `boolean` | `true` | Displays album art or music icon. |
 | `bar.mediaShowControls` | `boolean` | `true` | Displays previous, play and next buttons. |
 | `bar.mediaHideWhenIdle` | `boolean` | `false` | Hides the media module while nothing is playing. |
-| `bar.mediaStyle` | `string` | `"classic"` | Media module visual style: `"classic"`, `"ambient"`, or `"christmas"`. |
+| `bar.mediaStyle` | `string` | `"classic"` | Media module visual style: `"classic"`, `"ambient"`, `"christmas"`, or `"mini"`. |
+| `bar.mediaShowTime` | `boolean` | `true` | Shows the playback time in the `"mini"` media style. Album art stays visible when this and `mediaShowIcon` are both off. |
+| `bar.mediaTimeMode` | `string` | `"elapsed"` | Time shown by the `"mini"` media style: `"elapsed"` or `"remaining"`. |
 | `bar.weatherStyle` | `string` | `"default"` | Weather module visual style: `"default"` or `"christmas"`. |
 | `bar.weatherShowIcon` | `boolean` | `true` | Displays the weather condition icon next to the temperature. |
 

@@ -828,11 +828,23 @@
           "name": {
             "classic": "Classico",
             "ambient": "Ambient",
-            "christmas": "Natale"
+            "christmas": "Natale",
+            "mini": "Mini"
           },
           "classic": "Miniatura dell'album su sfondo semplice",
           "ambient": "Copertina sfocata dietro i controlli",
-          "christmas": "Lettore innevato con ghirlanda e neve che cade"
+          "christmas": "Lettore innevato con ghirlanda e neve che cade",
+          "mini": "Copertina dell'album e tempo di riproduzione su uno sfondo d'accento"
+        },
+        "time_mode": {
+          "title": "Visualizzazione del tempo",
+          "desc": "Mostra quanto del brano è trascorso o quanto ne resta",
+          "elapsed": "Tempo trascorso",
+          "remaining": "Tempo rimanente"
+        },
+        "show_time": {
+          "title": "Mostra tempo",
+          "desc": "Mostra il tempo di riproduzione accanto alla copertina dell'album"
         }
       },
       "thickness": {

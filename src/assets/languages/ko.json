@@ -828,11 +828,23 @@
           "name": {
             "classic": "클래식",
             "ambient": "앰비언트",
-            "christmas": "크리스마스"
+            "christmas": "크리스마스",
+            "mini": "미니"
           },
           "classic": "단색 배경의 앨범 썸네일",
           "ambient": "컨트롤 뒤의 흐린 앨범 아트",
-          "christmas": "가랜드와 내리는 눈이 있는 눈 덮인 플레이어"
+          "christmas": "가랜드와 내리는 눈이 있는 눈 덮인 플레이어",
+          "mini": "강조 색상 배경 위의 앨범 아트와 재생 시간"
+        },
+        "time_mode": {
+          "title": "시간 표시",
+          "desc": "곡의 경과 시간 또는 남은 시간을 표시합니다",
+          "elapsed": "경과 시간",
+          "remaining": "남은 시간"
+        },
+        "show_time": {
+          "title": "시간 표시",
+          "desc": "앨범 아트 옆에 재생 시간을 표시합니다"
         }
       },
       "thickness": {

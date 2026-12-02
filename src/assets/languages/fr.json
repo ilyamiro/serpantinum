@@ -828,11 +828,23 @@
           "name": {
             "classic": "Classique",
             "ambient": "Ambiant",
-            "christmas": "Noël"
+            "christmas": "Noël",
+            "mini": "Mini"
           },
           "classic": "Miniature de l'album sur un fond uni",
           "ambient": "Pochette floutée derrière les commandes",
-          "christmas": "Lecteur enneigé avec guirlande et neige qui tombe"
+          "christmas": "Lecteur enneigé avec guirlande et neige qui tombe",
+          "mini": "Pochette d'album et temps de lecture sur un fond d'accent"
+        },
+        "time_mode": {
+          "title": "Affichage du temps",
+          "desc": "Afficher le temps écoulé ou le temps restant du morceau",
+          "elapsed": "Temps écoulé",
+          "remaining": "Temps restant"
+        },
+        "show_time": {
+          "title": "Afficher le temps",
+          "desc": "Afficher le temps de lecture à côté de la pochette d'album"
         }
       },
       "thickness": {

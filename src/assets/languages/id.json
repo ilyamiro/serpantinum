@@ -828,11 +828,23 @@
           "name": {
             "classic": "Klasik",
             "ambient": "Ambien",
-            "christmas": "Natal"
+            "christmas": "Natal",
+            "mini": "Mini"
           },
           "classic": "Gambar mini album di latar polos",
           "ambient": "Sampul album buram di balik kontrol",
-          "christmas": "Pemutar bersalju dengan untaian dan salju turun"
+          "christmas": "Pemutar bersalju dengan untaian dan salju turun",
+          "mini": "Sampul album dan waktu putar di atas latar warna aksen"
+        },
+        "time_mode": {
+          "title": "Tampilan waktu",
+          "desc": "Tampilkan berapa lama lagu sudah berjalan atau berapa yang tersisa",
+          "elapsed": "Waktu berlalu",
+          "remaining": "Sisa waktu"
+        },
+        "show_time": {
+          "title": "Tampilkan waktu",
+          "desc": "Tampilkan waktu putar di samping sampul album"
         }
       },
       "thickness": {

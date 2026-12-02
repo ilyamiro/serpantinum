@@ -828,11 +828,23 @@
           "name": {
             "classic": "Klassik",
             "ambient": "Ambient",
-            "christmas": "Milad"
+            "christmas": "Milad",
+            "mini": "Mini"
           },
           "classic": "Sadə fonda albom miniatürü",
           "ambient": "İdarəetmə düymələrinin arxasında bulanıq albom örtüyü",
-          "christmas": "Girlyandalı və yağan qarlı qarlı pleyer"
+          "christmas": "Girlyandalı və yağan qarlı qarlı pleyer",
+          "mini": "Albom üzlüyü və oxutma vaxtı vurğu rəngli fonda"
+        },
+        "time_mode": {
+          "title": "Vaxtın göstərilməsi",
+          "desc": "Mahnının nə qədərinin keçdiyini və ya nə qədər qaldığını göstər",
+          "elapsed": "Keçən vaxt",
+          "remaining": "Qalan vaxt"
+        },
+        "show_time": {
+          "title": "Vaxtı göstər",
+          "desc": "Oxutma vaxtını albom üzlüyünün yanında göstər"
         }
       },
       "thickness": {

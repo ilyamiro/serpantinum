@@ -50,6 +50,8 @@ GuideTab {
             "mediaShowControls": true,
             "mediaHideWhenIdle": false,
             "mediaStyle": "classic",
+            "mediaTimeMode": "elapsed",
+            "mediaShowTime": true,
             "batStyle": "classic",
             "batShowPercent": true,
             "batShowIcon": true,
@@ -181,6 +183,8 @@ GuideTab {
     readonly property bool mediaShowControls: Boolean(barValues.mediaShowControls !== undefined ? barValues.mediaShowControls : true)
     readonly property bool mediaHideWhenIdle: Boolean(barValues.mediaHideWhenIdle)
     readonly property string mediaStyle: String(barValues.mediaStyle || "classic")
+    readonly property string mediaTimeMode: String(barValues.mediaTimeMode || "elapsed")
+    readonly property bool mediaShowTime: Boolean(barValues.mediaShowTime !== undefined ? barValues.mediaShowTime : true)
 
     readonly property string batStyle: String(barValues.batStyle || "classic")
     readonly property bool batShowPercent: Boolean(barValues.batShowPercent !== undefined ? barValues.batShowPercent : true)
@@ -266,6 +270,7 @@ GuideTab {
     function setMediaShowControls(val) { barCfg.set("mediaShowControls", val); }
     function setMediaHideWhenIdle(val) { barCfg.set("mediaHideWhenIdle", val); }
     function setMediaStyle(styleName) { barCfg.set("mediaStyle", styleName); }
+    function setMediaTimeMode(val) { barCfg.set("mediaTimeMode", val); }
 
     onVisibleChanged: {
         if (!visible) barCfg.flush();

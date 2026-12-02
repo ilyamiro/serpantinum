@@ -828,11 +828,23 @@
           "name": {
             "classic": "Klassiek",
             "ambient": "Ambient",
-            "christmas": "Kerst"
+            "christmas": "Kerst",
+            "mini": "Mini"
           },
           "classic": "Albumminiatuur op een effen achtergrond",
           "ambient": "Vervaagde albumhoes achter de knoppen",
-          "christmas": "Besneeuwde speler met slinger en vallende sneeuw"
+          "christmas": "Besneeuwde speler met slinger en vallende sneeuw",
+          "mini": "Albumhoes en afspeeltijd op een accentachtergrond"
+        },
+        "time_mode": {
+          "title": "Tijdweergave",
+          "desc": "Toon hoeveel van het nummer voorbij is of hoeveel er nog over is",
+          "elapsed": "Verstreken tijd",
+          "remaining": "Resterende tijd"
+        },
+        "show_time": {
+          "title": "Tijd tonen",
+          "desc": "Toon de afspeeltijd naast de albumhoes"
         }
       },
       "thickness": {

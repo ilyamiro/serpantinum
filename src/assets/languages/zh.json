@@ -828,11 +828,23 @@
           "name": {
             "classic": "经典",
             "ambient": "氛围",
-            "christmas": "圣诞"
+            "christmas": "圣诞",
+            "mini": "迷你"
           },
           "classic": "纯色背景上的专辑缩略图",
           "ambient": "控制按钮后方的模糊专辑封面",
-          "christmas": "带花环和飘雪的雪景播放器"
+          "christmas": "带花环和飘雪的雪景播放器",
+          "mini": "强调色背景上的专辑封面和播放时间"
+        },
+        "time_mode": {
+          "title": "时间显示",
+          "desc": "显示歌曲已播放或剩余的时间",
+          "elapsed": "已播放",
+          "remaining": "剩余时间"
+        },
+        "show_time": {
+          "title": "显示时间",
+          "desc": "在专辑封面旁显示播放时间"
         }
       },
       "thickness": {

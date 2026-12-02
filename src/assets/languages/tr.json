@@ -828,11 +828,23 @@
           "name": {
             "classic": "Klasik",
             "ambient": "Ambiyans",
-            "christmas": "Noel"
+            "christmas": "Noel",
+            "mini": "Mini"
           },
           "classic": "Sade arka planda albüm küçük resmi",
           "ambient": "Denetimlerin ardında bulanık albüm kapağı",
-          "christmas": "Çelenkli ve kar yağışlı karlı oynatıcı"
+          "christmas": "Çelenkli ve kar yağışlı karlı oynatıcı",
+          "mini": "Vurgu renginde bir arka plan üzerinde albüm kapağı ve çalma süresi"
+        },
+        "time_mode": {
+          "title": "Süre gösterimi",
+          "desc": "Şarkının ne kadarının geçtiğini veya ne kadar kaldığını göster",
+          "elapsed": "Geçen süre",
+          "remaining": "Kalan süre"
+        },
+        "show_time": {
+          "title": "Süreyi göster",
+          "desc": "Çalma süresini albüm kapağının yanında göster"
         }
       },
       "thickness": {

@@ -828,11 +828,23 @@
           "name": {
             "classic": "Cổ điển",
             "ambient": "Ambient",
-            "christmas": "Giáng sinh"
+            "christmas": "Giáng sinh",
+            "mini": "Mini"
           },
           "classic": "Ảnh thu nhỏ album trên nền trơn",
           "ambient": "Ảnh bìa album mờ phía sau các nút điều khiển",
-          "christmas": "Trình phát phủ tuyết với dây trang trí và tuyết rơi"
+          "christmas": "Trình phát phủ tuyết với dây trang trí và tuyết rơi",
+          "mini": "Ảnh bìa album và thời gian phát trên nền màu nhấn"
+        },
+        "time_mode": {
+          "title": "Hiển thị thời gian",
+          "desc": "Hiển thị thời gian đã phát hoặc thời gian còn lại của bài hát",
+          "elapsed": "Thời gian đã phát",
+          "remaining": "Thời gian còn lại"
+        },
+        "show_time": {
+          "title": "Hiện thời gian",
+          "desc": "Hiển thị thời gian phát bên cạnh ảnh bìa album"
         }
       },
       "thickness": {

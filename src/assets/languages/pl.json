@@ -1844,11 +1844,23 @@
           "name": {
             "classic": "Klasyczny",
             "ambient": "Ambient",
-            "christmas": "Boże Narodzenie"
+            "christmas": "Boże Narodzenie",
+            "mini": "Mini"
           },
           "classic": "Miniatura albumu na zwykłym tle",
           "ambient": "Rozmyta okładka albumu za przyciskami",
-          "christmas": "Ośnieżony odtwarzacz z girlandą i padającym śniegiem"
+          "christmas": "Ośnieżony odtwarzacz z girlandą i padającym śniegiem",
+          "mini": "Okładka albumu i czas odtwarzania na tle w kolorze akcentu"
+        },
+        "time_mode": {
+          "title": "Wyświetlanie czasu",
+          "desc": "Pokaż, ile utworu minęło lub ile zostało",
+          "elapsed": "Upłynęło",
+          "remaining": "Pozostało"
+        },
+        "show_time": {
+          "title": "Pokaż czas",
+          "desc": "Wyświetlaj czas odtwarzania obok okładki albumu"
         }
       },
       "thickness": {

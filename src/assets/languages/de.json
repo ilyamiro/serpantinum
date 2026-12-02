@@ -828,11 +828,23 @@
           "name": {
             "classic": "Klassisch",
             "ambient": "Ambient",
-            "christmas": "Weihnachten"
+            "christmas": "Weihnachten",
+            "mini": "Mini"
           },
           "classic": "Albumvorschau auf schlichtem Hintergrund",
           "ambient": "Unscharfes Albumcover hinter den Schaltflächen",
-          "christmas": "Verschneiter Player mit Girlande und fallendem Schnee"
+          "christmas": "Verschneiter Player mit Girlande und fallendem Schnee",
+          "mini": "Albumcover und Wiedergabezeit auf einem Akzenthintergrund"
+        },
+        "time_mode": {
+          "title": "Zeitanzeige",
+          "desc": "Zeigt, wie viel des Songs vergangen ist oder wie viel noch übrig ist",
+          "elapsed": "Verstrichene Zeit",
+          "remaining": "Verbleibende Zeit"
+        },
+        "show_time": {
+          "title": "Zeit anzeigen",
+          "desc": "Wiedergabezeit neben dem Albumcover anzeigen"
         }
       },
       "thickness": {

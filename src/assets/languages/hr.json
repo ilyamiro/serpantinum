@@ -828,11 +828,23 @@
           "name": {
             "classic": "Klasično",
             "ambient": "Ambijentalno",
-            "christmas": "Božić"
+            "christmas": "Božić",
+            "mini": "Mini"
           },
           "classic": "Minijatura albuma na običnoj pozadini",
           "ambient": "Zamućeni omot albuma iza kontrola",
-          "christmas": "Snježni player s girlandom i padajućim snijegom"
+          "christmas": "Snježni player s girlandom i padajućim snijegom",
+          "mini": "Omot albuma i vrijeme reprodukcije na naglašenoj pozadini"
+        },
+        "time_mode": {
+          "title": "Prikaz vremena",
+          "desc": "Prikaži koliko je pjesme prošlo ili koliko je preostalo",
+          "elapsed": "Proteklo vrijeme",
+          "remaining": "Preostalo vrijeme"
+        },
+        "show_time": {
+          "title": "Prikaži vrijeme",
+          "desc": "Prikaži vrijeme reprodukcije pokraj omota albuma"
         }
       },
       "thickness": {

@@ -842,11 +842,23 @@
           "name": {
             "classic": "Classic",
             "ambient": "Ambient",
-            "christmas": "Christmas"
+            "christmas": "Christmas",
+            "mini": "Mini"
           },
           "classic": "Album thumbnail on a plain background",
           "ambient": "Blurred album art behind the controls",
-          "christmas": "Snowy player with a garland and falling snow"
+          "christmas": "Snowy player with a garland and falling snow",
+          "mini": "Album art and playback time on an accent background"
+        },
+        "time_mode": {
+          "title": "Time display",
+          "desc": "Show how much of the song has passed or how much is left",
+          "elapsed": "Time passed",
+          "remaining": "Time left"
+        },
+        "show_time": {
+          "title": "Show time",
+          "desc": "Display the playback time next to the album art"
         }
       },
       "thickness": {

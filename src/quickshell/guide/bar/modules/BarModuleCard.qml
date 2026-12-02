@@ -27,6 +27,7 @@ Rectangle {
     property string styleTitle
     property string styleDescription
     property bool stylesFirst: false
+    property bool showAccent: BarModuleRegistry.defaultAccent(moduleId) !== ""
 
     signal styleSelected(string id)
 
@@ -88,7 +89,7 @@ Rectangle {
 
         Loader {
             Layout.fillWidth: true
-            active: BarModuleRegistry.defaultAccent(card.moduleId) !== ""
+            active: card.showAccent
             visible: active
             sourceComponent: accentRow
         }
