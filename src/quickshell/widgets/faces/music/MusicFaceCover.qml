@@ -105,9 +105,8 @@ Item {
             anchors.bottom: parent.bottom
             height: root.u(28)
             active: spectrumGate.active
-            count: Math.max(8, Math.floor(root.width / root.u(9)))
-            spacing: root.u(3)
-            radiusRatio: 0
+            count: Math.min(40, Math.max(4, Math.floor(Math.round(root.width / 20) * 20 / (5 + spacing))))
+            spacing: Math.max(2, Math.floor(root.width * 0.008))
             rise: 0.5
             fall: 0.5
             color: ThemeBackend.mauve
@@ -149,13 +148,15 @@ Item {
         WavySeekBar {
             id: progBar
             Layout.fillWidth: true
-            Layout.topMargin: root.u(6)
+            Layout.leftMargin: -root.u(3)
+            Layout.rightMargin: -root.u(3)
             Layout.preferredHeight: root.u(16)
             from: 0.0
             to: root.player ? root.player.length : 100.0
             value: MprisController.livePosition
             playing: root.player ? root.player.isPlaying : false
             waveColor: ThemeBackend.mauve
+            strokeWidth: handleSize * 0.5
             enabled: root.isMediaActive
 
             property bool seekPending: false
