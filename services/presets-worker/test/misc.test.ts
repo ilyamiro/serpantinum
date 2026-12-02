@@ -12,7 +12,7 @@ import {
 } from "../src/quota";
 import type { Usage } from "../src/quota";
 import { signState, STATE_MAX_AGE_MS, verifyState } from "../src/state";
-import { computeTrending, LIKE_WEIGHT, MAX_BOOST, TRENDING_DAYS, TRENDING_DECAY } from "../src/trending";
+import { computeScores, LIKE_WEIGHT, MAX_BOOST, RISING_DECAY, TRENDING_DAYS, TRENDING_DECAY } from "../src/trending";
 import { canonicalJson, expandIpv6, ipPrefix, randomId, utcDay } from "../src/util";
 import { DatabaseSync } from "node:sqlite";
 import { COLOR_FILTER_SQL, FRESH_SQL, parseListQuery, TAG_FILTER_SQL, TOP_TAGS_SQL } from "../src/presets";
@@ -92,7 +92,7 @@ describe("trending", () => {
     Array.from({ length: days }, (_, age) => ({ preset_id: id, day: utcDay(endOfDay - age * 86_400_000), count: perDay }));
 
   it("ignores old and future days", () => {
-    const scores = computeTrending(
+    const scores = computeScores(
       [
         { preset_id: "c", day: "2026-10-01", count: 999 },
         { preset_id: "d", day: "2026-12-05", count: 999 },
@@ -104,7 +104,7 @@ describe("trending", () => {
   });
 
   it("keeps a steadily popular preset at its decayed sum", () => {
-    const score = computeTrending(steady("a", 20, 40), [], endOfDay).get("a")!;
+    const score = computeScores(steady("a", 20, 40), [], endOfDay).get("a")!.trending;
     let momentum = 0;
     for (let age = 0; age < TRENDING_DAYS; age++) momentum += 20 * Math.pow(TRENDING_DECAY, age);
     expect(score).toBeCloseTo(momentum, 1);
@@ -115,18 +115,26 @@ describe("trending", () => {
       { preset_id: "n", day: "2026-11-30", count: 10 },
       { preset_id: "n", day: "2026-11-29", count: 10 },
     ];
-    const plain = computeTrending(rows, [], endOfDay).get("n")!;
+    const plain = computeScores(rows, [], endOfDay).get("n")!.trending;
     expect(plain).toBeCloseTo((10 + 10 * TRENDING_DECAY) * MAX_BOOST, 6);
-    const liked = computeTrending(rows, [{ preset_id: "n", day: "2026-11-30", count: 2 }], endOfDay).get("n")!;
+    const liked = computeScores(rows, [{ preset_id: "n", day: "2026-11-30", count: 2 }], endOfDay).get("n")!.trending;
     expect(liked).toBeCloseTo((10 + 2 * LIKE_WEIGHT + 10 * TRENDING_DECAY) * MAX_BOOST, 6);
   });
 
   it("lets a declining preset fade gradually, not at once", () => {
     const rows = [...steady("a", 20, 40).slice(3), ...steady("a", 5, 3)];
-    const score = computeTrending(rows, [], endOfDay).get("a")!;
-    const steadyScore = computeTrending(steady("a", 20, 40), [], endOfDay).get("a")!;
+    const score = computeScores(rows, [], endOfDay).get("a")!.trending;
+    const steadyScore = computeScores(steady("a", 20, 40), [], endOfDay).get("a")!.trending;
     expect(score / steadyScore).toBeGreaterThan(0.4);
     expect(score / steadyScore).toBeLessThan(0.75);
+  });
+
+  it("makes old downloads worth less than a few recent ones in the rising score", () => {
+    const old = Array.from({ length: 10 }, (_, i) => ({ preset_id: "old", day: utcDay(endOfDay - (3 + (i % 5)) * 86_400_000), count: 1 }));
+    const scores = computeScores([...old, { preset_id: "new", day: "2026-11-30", count: 3 }], [], endOfDay);
+    expect(scores.get("new")!.rising).toBeCloseTo(3, 6);
+    expect(scores.get("old")!.rising).toBeLessThan(2);
+    expect(scores.get("old")!.rising).toBeCloseTo(2 * [3, 4, 5, 6, 7].reduce((sum, age) => sum + Math.pow(RISING_DECAY, age), 0), 6);
   });
 
   it("does not punish the partial current day", () => {
@@ -134,7 +142,7 @@ describe("trending", () => {
     const rows = [...steady("a", 20, 40).slice(1), { preset_id: "a", day: "2026-11-30", count: 1 }];
     let momentum = 1;
     for (let age = 1; age < TRENDING_DAYS; age++) momentum += 20 * Math.pow(TRENDING_DECAY, age);
-    expect(computeTrending(rows, [], morning).get("a")! / momentum).toBeGreaterThan(0.95);
+    expect(computeScores(rows, [], morning).get("a")!.trending / momentum).toBeGreaterThan(0.95);
   });
 });
 
@@ -225,28 +233,28 @@ describe("canonicalJson", () => {
 describe("fresh sql", () => {
   const db = new DatabaseSync(":memory:");
   db.exec("CREATE TABLE users (id INTEGER, login TEXT, avatar TEXT)");
-  db.exec("CREATE TABLE presets (id TEXT, author_id INTEGER, created INTEGER, downloads INTEGER, trending REAL, hidden INTEGER)");
+  db.exec("CREATE TABLE presets (id TEXT, author_id INTEGER, created INTEGER, downloads INTEGER, trending REAL, rising REAL, hidden INTEGER)");
   db.exec("CREATE TABLE likes (preset_id TEXT, user_id INTEGER)");
   db.exec("INSERT INTO users VALUES (1, 'alice', ''), (2, 'bob', '')");
-  const add = db.prepare("INSERT INTO presets VALUES (?, 1, ?, ?, ?, ?)");
+  const add = db.prepare("INSERT INTO presets VALUES (?, 1, ?, ?, ?, ?, ?)");
   const now = 1000 * 86_400_000;
   const day = 86_400_000;
-  add.run("top1", now - 5 * day, 400, 300, 0);
-  add.run("top2", now - 5 * day, 300, 200, 0);
-  add.run("big", now - 5 * day, 250, 40, 0);
-  add.run("newsmall", now - day, 4, 8, 0);
-  add.run("oldgrowing", now - 90 * day, 20, 30, 0);
-  add.run("newliked", now - day, 0, 3, 0);
-  add.run("stale", now - 90 * day, 50, 0, 0);
-  add.run("selfliked", now - day, 1, 3, 0);
-  add.run("hidden", now - day, 50, 50, 1);
+  add.run("top1", now - 5 * day, 400, 300, 50, 0);
+  add.run("top2", now - 5 * day, 300, 200, 40, 0);
+  add.run("oldtwenty", now - 5 * day, 20, 12, 0.3, 0);
+  add.run("newsmall", now - day, 3, 6, 3, 0);
+  add.run("oldgrowing", now - 90 * day, 20, 30, 8, 0);
+  add.run("newliked", now - day, 0, 3, 3, 0);
+  add.run("stale", now - 90 * day, 50, 0, 0, 0);
+  add.run("selfliked", now - day, 1, 3, 1, 0);
+  add.run("hidden", now - day, 50, 50, 50, 1);
   db.exec("INSERT INTO likes VALUES ('newliked', 2), ('selfliked', 1)");
 
-  it("skips the trending page and favors new and small presets that are growing", () => {
+  it("skips the trending page and ranks by recent activity over size, favoring newer presets", () => {
     const ids = db
       .prepare(FRESH_SQL)
       .all(2, now - 14 * day, 2, now, 30 * day, 12)
       .map((r) => r.id);
-    expect(ids).toEqual(["newsmall", "newliked", "oldgrowing", "big"]);
+    expect(ids).toEqual(["newliked", "newsmall", "oldgrowing", "oldtwenty"]);
   });
 });
