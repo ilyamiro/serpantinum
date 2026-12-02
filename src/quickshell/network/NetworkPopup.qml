@@ -92,14 +92,17 @@ HostedPanel {
         if (t === "wifi" || t === "wlan") t = "wifi";
         else if (t === "bt" || t === "bluetooth") t = "bt";
         else if (t === "eth" || t === "ethernet" || t === "wired") t = "eth";
-        if (t === "bt" && Bluetooth.defaultAdapter) popupWindowRoot.btPresent = true;
+        if (t === "bt" && Bluetooth.defaultAdapter) {
+            popupWindowRoot.btMissCount = 0;
+            popupWindowRoot.btPresent = true;
+        }
         let present = (t === "wifi" && popupWindowRoot.wifiPresent) ||
             (t === "bt" && popupWindowRoot.btPresent) ||
             (t === "eth" && popupWindowRoot.ethPresent);
         if (!present) return;
         popupWindowRoot.tabRequested = true;
-        popupWindowRoot.activeMode = t;
-        modeFileWriter.setText(popupWindowRoot.activeMode + "\n");
+        if (popupWindowRoot.activeMode === t) modeFileWriter.setText(t + "\n");
+        else popupWindowRoot.activeMode = t;
     }
 
     property real introState: 0.0
