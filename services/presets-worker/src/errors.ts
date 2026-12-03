@@ -10,6 +10,7 @@ export type ErrorCode =
   | "invalid_preset"
   | "invalid_image"
   | "invalid_video"
+  | "invalid_font"
   | "too_large"
   | "not_found"
   | "rate_limited"

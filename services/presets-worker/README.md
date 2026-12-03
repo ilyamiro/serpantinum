@@ -52,7 +52,7 @@ scripts/e2e-local.sh
 
 ## API summary
 
-Base `/v1`, JSON, CORS for `ALLOWED_ORIGINS`. Auth: `Authorization: Bearer <session>`. Errors: `{ "error": "<code>", "message": "..." }` with codes `unauthorized, forbidden, banned, account_too_new, quota_live, quota_daily, duplicate, invalid_preset, invalid_image, too_large, not_found, rate_limited, github_failed`.
+Base `/v1`, JSON, CORS for `ALLOWED_ORIGINS`. Auth: `Authorization: Bearer <session>`. Errors: `{ "error": "<code>", "message": "..." }` with codes `unauthorized, forbidden, banned, account_too_new, quota_live, quota_daily, duplicate, invalid_preset, invalid_image, invalid_font, too_large, not_found, rate_limited, github_failed`.
 
 | Method and path | Auth | Notes |
 |---|---|---|
@@ -65,7 +65,7 @@ Base `/v1`, JSON, CORS for `ALLOWED_ORIGINS`. Auth: `Authorization: Bearer <sess
 | `GET /presets/:id/comments?before=` | optional | Newest first, 20 per page, `{ comments: [{ id, body, created, author }], next }`. Comments by banned users are left out. Pages are kept in the edge cache for 5 min under `presets.comment_version`, which posting, deleting and banning bump. `presets.comments` holds the visible count (Summary `comments`), kept in step by the same writes and recounted for a banned user's presets, so a hit costs only the preset row read |
 | `POST /presets/:id/comments` `{body}` | yes | 201 with the comment. 1 to 200 characters, whitespace collapsed to single spaces. One comment per 60 s (`comment_cooldown`), checked first by the `COMMENT_LIMITER` rate limit binding so bursts are rejected before any D1 query and then exactly in D1, 5 per preset and 50 per rolling 24 h per user (`comment_limit`), GitHub account at least 30 days old |
 | `DELETE /presets/:id/comments/:commentId` | comment author, preset author or admin | 204 |
-| `POST /presets` (multipart) | yes | `preset, name, description, tags, preview, wallpaper, wallpaperSha256`, for live wallpapers `video, videoSha256, overlay`, and for presets with a `lockscreen` layout up to two lockscreen previews `lockPreview0, lockPreview1` (same limits as `preview`, returned as `lockPreviewUrls`). Returns 201 with Detail |
+| `POST /presets` (multipart) | yes | `preset, name, description, tags, preview, wallpaper, wallpaperSha256`, for live wallpapers `video, videoSha256, overlay`, and for presets with a `lockscreen` layout up to two lockscreen previews `lockPreview0, lockPreview1` (same limits as `preview`, returned as `lockPreviewUrls`), and `font` when `settings.theme.fontFamily` is set. Returns 201 with Detail |
 | `DELETE /presets/:id` | owner/admin | Removes release, tag, git files and rows |
 | `GET /me` | yes | `{ login, avatar, isAdmin, banned, quota }` |
 | `GET /auth/login?return=` | - | Redirect to GitHub (no scopes), HMAC-signed state, no cookies |
@@ -74,7 +74,7 @@ Base `/v1`, JSON, CORS for `ALLOWED_ORIGINS`. Auth: `Authorization: Bearer <sess
 | `GET /auth/dev-login?login=&return=` | - | dev only |
 | `POST /admin/presets/:id/hide\|unhide`, `POST /admin/users/:login/ban\|unban` | admin | |
 
-Uploads are limited to: JPEG preview <= 600 KB and <= 1920x1200, JPEG wallpaper <= 10 MB and <= 3840x3840, `preset` <= 256 KB, video <= 50 MB (MP4, MOV, WebM or MKV, checked by header), transparent PNG overlay <= 1.5 MB and no larger than the preview. Image and video presets have separate quotas per author: 100 live image presets and 10 image uploads per rolling 24 h; 25 live video presets, 2 video uploads and 100 MB of video per rolling 24 h (`quota_video`, tracked in `uploads.video_bytes`). `/me` reports `live`/`today`, `liveVideo`/`videosToday`/`videoToday` and their `max*` limits. Uploads also require GitHub accounts at least 30 days old. The stored `preset.json` is always the re-sanitized version.
+Uploads are limited to: JPEG preview <= 600 KB and <= 1920x1200, font <= 10 MB (TrueType, OpenType or a collection, checked by header), JPEG wallpaper <= 10 MB and <= 3840x3840, `preset` <= 256 KB, video <= 50 MB (MP4, MOV, WebM or MKV, checked by header), transparent PNG overlay <= 1.5 MB and no larger than the preview. Image and video presets have separate quotas per author: 100 live image presets and 10 image uploads per rolling 24 h; 25 live video presets, 2 video uploads and 100 MB of video per rolling 24 h (`quota_video`, tracked in `uploads.video_bytes`). `/me` reports `live`/`today`, `liveVideo`/`videosToday`/`videoToday` and their `max*` limits. Uploads also require GitHub accounts at least 30 days old. The stored `preset.json` is always the re-sanitized version.
 
 Cron `0 * * * *`: recompute `trending` and `rising`, only changed rows are written. Each day's activity is its downloads plus 3 per like (likes by the preset's author do not count). The score is that activity weighted by 0.85^age over 21 days, times a growth factor: activity in the last 3 days against the rate of the 11 days before them (scaled to the part of today that has passed, plus a prior of 3), clamped to 0.75 to 2. A steady preset keeps its score, a fast riser gets up to twice its weight and a fading one loses at most a quarter on top of the decay, purge `download_seen` older than today, purge expired sessions, and trim old `downloads_daily` and `uploads` rows.
 
@@ -99,6 +99,8 @@ Nothing below has been run. Do it in this order.
 10. **Smoke test**: `curl https://serpantinum-presets.ilyamiro-work.workers.dev/v1/presets` returns `{"presets":[],"next":null}`; `https://serpantinum-presets.ilyamiro-work.workers.dev/v1/auth/dev-login?login=x` returns 404; sign in through the site, upload a preset, check the release `p-<id>` and `presets/<id>/` in the data repo.
 
 GitHub release asset digests (`sha256:...`) are compared with `wallpaperSha256` and `videoSha256` when GitHub returns them; the upload is rolled back on mismatch.
+
+Fonts: the file a preset's `theme.fontFamily` names is stored as the release asset `font.ttf`, `font.otf` or `font.ttc`, and `preset.json` gets `font: { file, url, sha256 }`. It is ignored when the preset sets no font family. The shell installs it into `${XDG_STATE_HOME:-~/.local/state}/serpantinum/fonts` as `preset-<id>.<ext>`.
 
 Live wallpapers: `wallpaper.jpg` is always a JPEG (a frame of the video for live presets), so shells without video support still install them as a still. The video is an extra release asset `video.<ext>` and `overlay.png` holds the bar, dock and widget layers the site draws over the playing video. Detail adds `videoUrl`, `videoSha256` and `overlayUrl` (null for image presets), Summary adds `video`. The stored `preset.json` gets `video: { file, url, sha256 }`. In dev mode values over 20 MB are split across KV keys because local KV caps a value at 25 MiB.
 

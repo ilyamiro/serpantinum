@@ -78,7 +78,7 @@ make_images() {
 
 make_preset() {
   python3 - "$1" "$2" "${3:-10}" <<'PY'
-import json, sys
+import json, os, sys
 seed = int(sys.argv[1])
 keys = ["base","mantle","crust","surface0","surface1","surface2","overlay0","overlay1","overlay2","text","subtext0","subtext1","blue","sapphire","teal","green","yellow","peach","maroon","red","pink","mauve"]
 palette = {k: "#%02x%02x%02x" % ((30 + i * 9 + seed * 40) % 256, (60 + i * 5 + seed * 70) % 256, (90 + i * 3 + seed * 100) % 256) for i, k in enumerate(keys)}
@@ -95,7 +95,7 @@ preset = {
     "notifications": {"soundFile": "/x.wav", "dnd": True, "position": "top"},
     "general": {"language": "en"},
     "idle": {"timeout": 5},
-    "theme": {"radius": 12, "activePreset": "evil"},
+    "theme": {"radius": 12, "activePreset": "evil", **({"fontFamily": os.environ["FONT_FAMILY"]} if os.environ.get("FONT_FAMILY") else {})},
     "lockscreen": {"backgroundMode": "wallpaper", "password": "hunter2"}
   },
   "widgets": [{"type": "clock", "x": int(sys.argv[3])}, {"type": "image", "src": "/etc/passwd"}, {"type": "notes"}],
@@ -446,6 +446,27 @@ status=$(upload "$TOKEN_VERA" "Extra live" 41 41 -F "video=@$WORK/extra.mp4;type
 expect_eq "daily video preset quota" "$status/$(jq -r .error "$BODY")" "429/quota_video"
 status=$(upload "$TOKEN_VERA" "Image still fine" 37 37)
 expect_eq "image uploads unaffected by video quota" "$status" 201
+
+echo "fonts"
+TOKEN_FIONA=$(login_as fiona)
+{ printf '\x00\x01\x00\x00'; head -c 2048 /dev/urandom; } > "$WORK/font.ttf"
+{ printf 'wOFF'; head -c 2048 /dev/urandom; } > "$WORK/notfont.ttf"
+font_sha=$(sha256sum "$WORK/font.ttf" | cut -d' ' -f1)
+status=$(FONT_FAMILY="My Font" upload "$TOKEN_FIONA" "Bad font" 50 50 -F "font=@$WORK/notfont.ttf")
+expect_eq "non-font rejected" "$status/$(jq -r .error "$BODY")" "422/invalid_font"
+status=$(FONT_FAMILY="My Font" upload "$TOKEN_FIONA" "With font" 51 51 -F "font=@$WORK/font.ttf")
+expect_eq "upload with font" "$status" 201
+FONTED=$(jq -r .id "$BODY")
+curl -s -o "$WORK/stored.json" "$BASE/dev-files/presets/$FONTED/preset.json"
+expect_eq "stored font metadata" "$(jq -c '[.font.file, .font.sha256, .font.url, .settings.theme.fontFamily]' "$WORK/stored.json")" \
+  "[\"font.ttf\",\"$font_sha\",\"$BASE/dev-files/releases/p-$FONTED/font.ttf\",\"My Font\"]"
+curl -s -o "$WORK/got.ttf" -w '%{content_type}' "$BASE/dev-files/releases/p-$FONTED/font.ttf" >"$WORK/ct"
+expect_eq "font content type" "$(cat "$WORK/ct")" font/ttf
+expect_eq "font bytes match" "$(sha256sum "$WORK/got.ttf" | cut -d' ' -f1)" "$font_sha"
+status=$(upload "$TOKEN_FIONA" "Font without family" 52 52 -F "font=@$WORK/font.ttf")
+expect_eq "font ignored without a font family" "$status/$(curl -s "$BASE/dev-files/presets/$(jq -r .id "$BODY")/preset.json" | jq 'has("font")')" "201/false"
+expect_eq "delete preset with font" "$(req DELETE "/v1/presets/$FONTED" "$TOKEN_FIONA")" 204
+expect_eq "font gone" "$(curl -s -o /dev/null -w '%{http_code}' "$BASE/dev-files/releases/p-$FONTED/font.ttf")" 404
 
 echo
 echo "passed: $PASS  failed: $FAIL"

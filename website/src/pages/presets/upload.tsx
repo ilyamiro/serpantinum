@@ -19,7 +19,7 @@ const MAX_VIDEO_BYTES = 50 * 1024 * 1024;
 const MAX_BUNDLE_BYTES = 40 * 1024 * 1024 + MAX_VIDEO_BYTES;
 const MAX_ENTRY_BYTES = 40 * 1024 * 1024;
 const MAX_UNPACKED_BYTES = 80 * 1024 * 1024 + MAX_VIDEO_BYTES;
-const BUNDLE_ENTRY = /^(preset\.json|bar\.png|dock\.png|widgets\.png|lock-[01]\.png|wallpaper\.(jpe?g|png|webp|mp4|webm|mkv|mov)|images\/image-[0-9]\.(jpe?g|png|webp))$/i;
+const BUNDLE_ENTRY = /^(preset\.json|bar\.png|dock\.png|widgets\.png|lock-[01]\.png|wallpaper\.(jpe?g|png|webp|mp4|webm|mkv|mov)|images\/image-[0-9]\.(jpe?g|png|webp)|fonts\/font\.(ttf|otf|ttc))$/i;
 const VIDEO_NAME = /\.(mp4|webm|mkv|mov)$/i;
 const MAX_OVERLAY_BYTES = 1536 * 1024;
 const IMAGE_NAME = /^image-[0-9]$/;
@@ -27,6 +27,8 @@ const MAX_IMAGE_BYTES = 2 * 1024 * 1024;
 const MAX_IMAGE_EDGE = 2048;
 const MAX_WALLPAPER_BYTES = 10 * 1024 * 1024;
 const MAX_PREVIEW_BYTES = 600 * 1024;
+const MAX_FONT_BYTES = 10 * 1024 * 1024;
+const FONT_NAME = /^fonts\/font\.(ttf|otf|ttc)$/;
 const MAX_EDGE = 3840;
 const PREVIEW_WIDTH = 1600;
 const PREVIEW_MAX_HEIGHT = 1200;
@@ -389,6 +391,10 @@ function Upload(): ReactNode {
   const isVideo = replacement ? isVideoFile(replacement) : VIDEO_NAME.test(bundleWallpaper);
   const settings = bundle?.manifest.settings;
   const incomplete = !!bundle && !(settings && typeof settings === 'object' && Object.keys(settings).length > 0);
+  const themeFont = (settings as {theme?: {fontFamily?: unknown}} | undefined)?.theme?.fontFamily;
+  const fontFamily = typeof themeFont === 'string' ? themeFont : '';
+  const bundleFont =
+    bundle && fontFamily ? (Object.keys(bundle.files).find((key) => FONT_NAME.test(key) && bundle.files[key].length <= MAX_FONT_BYTES) ?? '') : '';
 
   const readBundle = useCallback(async (file: File) => {
     setError('');
@@ -623,6 +629,7 @@ function Upload(): ReactNode {
       }
       lockPreviews.forEach((blob, index) => form.set(`lockPreview${index}`, blob, `lock-${index}.jpg`));
       for (const [name, blob] of images) form.set(name, blob, `${name}.${blob.type === 'image/png' ? 'png' : 'jpg'}`);
+      if (bundleFont) form.set('font', new Blob([bundle.files[bundleFont] as BlobPart], {type: 'application/octet-stream'}), bundleFont.slice(6));
       const created = await apiFetch<PresetDetail>(base, '/v1/presets', {method: 'POST', body: form});
       setResult(created);
       setBundle(null);

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { ApiError } from "../src/errors";
-import { checkImage, checkOverlay, checkVideo, checkWidgetImage, MAX_VIDEO_BYTES, parsePresetText, validateFields } from "../src/upload";
+import { checkFont, checkImage, checkOverlay, checkVideo, checkWidgetImage, MAX_FONT_BYTES, MAX_VIDEO_BYTES, parsePresetText, validateFields } from "../src/upload";
 import { videoFormat } from "../src/video";
 import { makeJpeg, makePalette } from "./fixtures";
 
@@ -57,6 +57,28 @@ describe("checkWidgetImage", () => {
     expect(code(() => checkWidgetImage(new Uint8Array([1, 2, 3])))).toBe("invalid_image");
     expect(code(() => checkWidgetImage(png(2049, 10)))).toBe("invalid_image");
     expect(code(() => checkWidgetImage(makeJpeg(10, 2049)))).toBe("invalid_image");
+  });
+});
+
+describe("checkFont", () => {
+  const font = (head: number[], size = 64) => {
+    const bytes = new Uint8Array(size);
+    bytes.set(head);
+    return bytes;
+  };
+
+  it("detects TrueType, OpenType and collections from the header", () => {
+    expect(checkFont(font([0, 1, 0, 0]))).toBe("ttf");
+    expect(checkFont(font([0x74, 0x72, 0x75, 0x65]))).toBe("ttf");
+    expect(checkFont(font([0x4f, 0x54, 0x54, 0x4f]))).toBe("otf");
+    expect(checkFont(font([0x74, 0x74, 0x63, 0x66]))).toBe("ttc");
+  });
+
+  it("rejects other files, tiny files and oversized fonts", () => {
+    expect(code(() => checkFont(font([0x77, 0x4f, 0x46, 0x46])))).toBe("invalid_font");
+    expect(code(() => checkFont(font([0x89, 0x50, 0x4e, 0x47])))).toBe("invalid_font");
+    expect(code(() => checkFont(font([0, 1, 0, 0], 8)))).toBe("invalid_font");
+    expect(code(() => checkFont(font([0, 1, 0, 0], MAX_FONT_BYTES + 1)))).toBe("too_large");
   });
 });
 

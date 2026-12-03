@@ -55,6 +55,8 @@ Item {
 
     readonly property string extractRoot: Caching.cacheDir + "/preset-files"
     readonly property string widgetImagesDir: Caching.dataDir + "/widget-images"
+    readonly property string userFontsDir: Caching.stateDir + "/fonts"
+    readonly property var fontExtensions: ["ttf", "otf", "ttc"]
 
     signal installFinished(string id, bool ok)
 
@@ -263,6 +265,15 @@ Item {
         return /^video\.(mp4|webm|mkv|mov)$/.test(file) ? file : "";
     }
 
+    function fontFile(preset) {
+        let file = (preset && preset.font && typeof preset.font === "object") ? String(preset.font.file || "") : "";
+        return /^font\.(ttf|otf|ttc)$/.test(file) ? file : "";
+    }
+
+    function fontCopyPath(id, ext) {
+        return root.userFontsDir + "/preset-" + id + "." + ext;
+    }
+
     function isInstalled(id) {
         return root.installed.some(p => p.id === id);
     }
@@ -339,6 +350,7 @@ Item {
         let screen = Quickshell.screens.length > 0 ? Quickshell.screens[0] : null;
         if (screen) root.applyWidgets(screen.name.replace(/[^a-zA-Z0-9_-]/g, "_"), root.fitWidgets(widgets, preset, settings, screen));
         root.applyLockscreen(root.withLockImages(root.sanitizeLockscreen(preset.lockscreen), preset));
+        if (root.fontFile(preset) !== "") ThemeBackend.scanFonts();
         let video = root.videoFile(preset);
         if (preset.wallpaper === null && video === "") return true;
         wallpaperProc.command = ["bash", "-c",
@@ -371,7 +383,8 @@ Item {
         installProc.command = ["bash", "-c", root.installScript, "_",
             root.presetDir(detail.id), detail.id, detail.presetUrl, detail.previewUrl, detail.wallpaperUrl,
             detail.wallpaperSha256, dev ? "=http,https" : "=https", root.wallpaperCopyPath(detail.id), root.widgetImagesDir,
-            videoUrl, video !== "" ? String(detail.videoSha256) : "", video !== "" ? root.videoCopyPath(detail.id, video) : ""];
+            videoUrl, video !== "" ? String(detail.videoSha256) : "", video !== "" ? root.videoCopyPath(detail.id, video) : "",
+            root.userFontsDir];
         installProc.running = true;
         return true;
     }
@@ -391,8 +404,11 @@ Item {
         if (root.starred[id]) root.toggleStar(id);
         let used = Object.values(Wallpaper.screenWallpaperPaths || {});
         let copies = [root.wallpaperCopyPath(id)].concat(root.videoExtensions.map(ext => root.videoCopyPath(id, "video." + ext)));
+        let fontPreset = root.installed.find(p => p.id === id);
+        let fonts = root.fontFile(fontPreset) === "" ? [] : root.fontExtensions.map(ext => root.fontCopyPath(id, ext)).filter(path => path !== ThemeBackend.activeFontPath);
+        removeProc.removesFont = fonts.length > 0;
         removeProc.command = ["bash", "-c", "dir=\"$1\"; shift; rm -rf -- \"$dir\"; [ $# -gt 0 ] && rm -f -- \"$@\"; true",
-            "_", root.presetDir(id)].concat(copies.filter(copy => used.indexOf(copy) === -1));
+            "_", root.presetDir(id)].concat(copies.filter(copy => used.indexOf(copy) === -1), fonts);
         removeProc.running = true;
     }
 
@@ -508,6 +524,7 @@ Item {
             lockscreen.screen = lockscreen.screen.filter(hasImage);
             lockscreen.items = lockscreen.items.filter(hasImage);
         }
+        let font = /^fonts\/font\.(ttf|otf|ttc)$/.test(String(file.font || "")) ? String(file.font) : "";
         let wallVideo = /\.(mp4|webm|mkv|mov)$/.test(file.wallpaper);
         let video = wallVideo ? "video." + file.wallpaper.split(".").pop() : "";
         let stored = {
@@ -528,7 +545,8 @@ Item {
             images: images,
             source: "file",
             wallpaper: file.wallpaper !== "" ? { file: "wallpaper.jpg" } : null,
-            video: wallVideo ? { file: video } : undefined
+            video: wallVideo ? { file: video } : undefined,
+            font: font !== "" ? { file: font.slice(6) } : undefined
         };
         let previewWidth = 1600;
         let scale = previewWidth / file.snapshot.width;
@@ -546,7 +564,7 @@ Item {
         installProc.local = true;
         installProc.command = ["bash", "-c", root.installFileScript, "_", file.dir, root.presetDir(file.id), file.wallpaper,
             wallVideo ? root.videoCopyPath(file.id, video) : root.wallpaperCopyPath(file.id), String(previewWidth), String(previewHeight), String(palette.base || "#1e1e2e"),
-            JSON.stringify(stored), imageSpec.join("\n"), root.widgetImagesDir, file.id].concat(args);
+            JSON.stringify(stored), imageSpec.join("\n"), root.widgetImagesDir, file.id, font, root.userFontsDir].concat(args);
         installProc.running = true;
         return true;
     }
@@ -639,7 +657,10 @@ Item {
             });
         }
         let base = doc.name.replace(/[\/\\:*?"<>|\x00-\x1f\x7f]/g, "").replace(/^[\s.]+/, "").trim().replace(/\s+/g, "_").slice(0, 80) || String(preset.id);
-        shareProc.command = ["python3", "-I", "-c", root.bundleScript, base, JSON.stringify(doc), JSON.stringify(files), wall];
+        let fontFamily = String(((preset.settings || {}).theme || {}).fontFamily || "");
+        let fontPath = fontFamily !== "" ? String((ThemeBackend.availableFontPaths || {})[fontFamily.toLowerCase()] || "") : "";
+        let bundledFonts = Caching.serpantinumDir ? (Caching.serpantinumDir + "/assets/fonts") : "";
+        shareProc.command = ["python3", "-I", "-c", root.bundleScript, base, JSON.stringify(doc), JSON.stringify(files), wall, fontFamily, fontPath, bundledFonts];
         shareProc.running = true;
     }
 
@@ -662,6 +683,13 @@ Item {
         + "    case \"$f\" in *.png) want=image/png ;; *) want=image/jpeg ;; esac\n"
         + "    [ \"$(file -b --mime-type \"$tmp/$f\")\" = \"$want\" ] || fail 15\n"
         + "done <<< \"$imgs\"\n"
+        + "font=$(jq -r '(.font.file // \"\") as $f | (.font.sha256 // \"\") as $s | select(($f | test(\"^font[.](ttf|otf|ttc)$\")) and ($s | test(\"^[0-9a-f]{64}$\"))) | $f + \" \" + $s' \"$tmp/preset.json\") || fail 13\n"
+        + "if [ -n \"$font\" ]; then\n"
+        + "    read -r f sum <<< \"$font\"\n"
+        + "    dl \"$base/$f\" \"$f\" 11M || fail 12\n"
+        + "    [ \"$(sha256sum \"$tmp/$f\" | cut -d' ' -f1)\" = \"$sum\" ] || fail 14\n"
+        + "    case \"$(head -c 4 \"$tmp/$f\" | od -An -tx1 | tr -d ' \\n')\" in 00010000|74727565|4f54544f|74746366) ;; *) fail 15 ;; esac\n"
+        + "fi\n"
         + "video=\"${10##*/}\"\n"
         + "if [ -n \"${10}\" ]; then\n"
         + "    dl \"${10}\" \"$video\" 52M 900 || fail 12\n"
@@ -676,10 +704,11 @@ Item {
         + "fi\n"
         + "mkdir -p \"$9\" || exit 17\n"
         + "for f in \"$dir\"/image-*; do [ -f \"$f\" ] && { cp -f \"$f\" \"$9/$2-${f##*/}\" || exit 17; }; done\n"
+        + "for f in \"$dir\"/font.*; do [ -f \"$f\" ] && { mkdir -p \"${13}\" && cp -f \"$f\" \"${13}/preset-$2.${f##*.}\" || exit 17; }; done\n"
         + "exit 0\n"
 
-    readonly property string bundleScript: "import json, os, shlex, sys, zipfile\n"
-        + "base, doc, files, wall = sys.argv[1:5]\n"
+    readonly property string bundleScript: "import json, os, shlex, subprocess, sys, zipfile\n"
+        + "base, doc, files, wall, family, fontpath, bundled = sys.argv[1:8]\n"
         + "home = os.path.expanduser('~')\n"
         + "out = os.environ.get('XDG_DOWNLOAD_DIR', '')\n"
         + "if not out:\n"
@@ -705,13 +734,25 @@ Item {
         + "for key in ('bar', 'dock', 'widgets'):\n"
         + "    if key in doc['snapshot'] and key + '.png' not in files:\n"
         + "        del doc['snapshot'][key]\n"
+        + "if family and not fontpath:\n"
+        + "    try:\n"
+        + "        found, names = subprocess.run(['fc-match', '-f', '%{file}\\t%{family}', family], capture_output=True, text=True, timeout=10).stdout.split('\\t', 1)\n"
+        + "        if family.lower() in [n.strip().lower() for n in names.split(',')]:\n"
+        + "            fontpath = found\n"
+        + "    except (OSError, ValueError, subprocess.SubprocessError):\n"
+        + "        pass\n"
+        + "ext = os.path.splitext(fontpath)[1].lower()\n"
+        + "real = os.path.realpath(fontpath) if fontpath else ''\n"
+        + "shipped = bool(bundled) and real.startswith(os.path.realpath(bundled) + os.sep)\n"
+        + "if real and ext in ('.ttf', '.otf', '.ttc') and not shipped and os.path.isfile(real) and os.path.getsize(real) <= 10 * 1024 * 1024:\n"
+        + "    files['fonts/font' + ext] = real\n"
         + "if wall and os.path.isfile(wall):\n"
         + "    name = 'wallpaper' + os.path.splitext(wall)[1].lower()\n"
         + "    files[name] = wall\n"
         + "    doc['wallpaper'] = name\n"
         + "os.makedirs(out, exist_ok=True)\n"
         + "target = os.path.join(out, base + '.serp.zip')\n"
-        + "with zipfile.ZipFile(target + '.part', 'w', zipfile.ZIP_DEFLATED) as z:\n"
+        + "with zipfile.ZipFile(target + '.part', 'w', zipfile.ZIP_DEFLATED, strict_timestamps=False) as z:\n"
         + "    z.writestr('preset.json', json.dumps(doc, ensure_ascii=False))\n"
         + "    for name, src in files.items():\n"
         + "        z.write(src, name)\n"
@@ -818,7 +859,7 @@ Item {
     readonly property string extractScript: "import hashlib, json, os, re, shutil, sys, tempfile, zipfile\n"
         + "src, root = sys.argv[1:3]\n"
         + "LIMIT = 110 * 1024 * 1024\n"
-        + "NAME = re.compile(r'^(preset\\.json|bar\\.png|dock\\.png|widgets\\.png|wallpaper\\.(jpg|jpeg|png|webp|mp4|webm|mkv|mov)|images/image-[0-9]\\.(jpg|jpeg|png|webp))$')\n"
+        + "NAME = re.compile(r'^(preset\\.json|bar\\.png|dock\\.png|widgets\\.png|wallpaper\\.(jpg|jpeg|png|webp|mp4|webm|mkv|mov)|images/image-[0-9]\\.(jpg|jpeg|png|webp)|fonts/font\\.(ttf|otf|ttc))$')\n"
         + "if os.path.getsize(src) > LIMIT:\n"
         + "    sys.exit(3)\n"
         + "with open(src, 'rb') as f:\n"
@@ -872,11 +913,13 @@ Item {
         + "            continue\n"
         + "        layers.append({'file': key + '.png', 'x': layer['x'], 'y': layer['y'], 'w': layer['w'], 'h': layer['h']})\n"
         + "    walls = sorted(n for n in present if n.startswith('wallpaper.'))\n"
+        + "    fonts = sorted(n for n in present if n.startswith('fonts/'))\n"
         + "    print(json.dumps({\n"
         + "        'id': 'f' + digest[:15],\n"
         + "        'dir': dest,\n"
         + "        'doc': doc,\n"
         + "        'wallpaper': walls[0] if walls else '',\n"
+        + "        'font': fonts[0] if fonts else '',\n"
         + "        'images': {os.path.splitext(n[7:])[0]: n for n in sorted(present) if n.startswith('images/')},\n"
         + "        'snapshot': {'width': width, 'height': height, 'layers': layers}\n"
         + "    }))\n"
@@ -888,8 +931,8 @@ Item {
         + "    sys.exit(5)\n"
 
     readonly property string installFileScript: "src=\"$1\"; tmp=\"$2.part\"; dir=\"$2\"; wall=\"$3\"; copy=\"$4\"; pw=\"$5\"; ph=\"$6\"; bg=\"$7\"; doc=\"$8\"\n"
-        + "imgs=\"$9\"; imgdir=\"${10}\"; id=\"${11}\"\n"
-        + "shift 11\n"
+        + "imgs=\"$9\"; imgdir=\"${10}\"; id=\"${11}\"; font=\"${12}\"; fontdir=\"${13}\"\n"
+        + "shift 13\n"
         + "fail() { rm -rf \"$tmp\"; exit \"$1\"; }\n"
         + "rm -rf \"$tmp\"; mkdir -p \"$tmp\" || exit 20\n"
         + "limits=(-limit area 400MP -limit memory 1GiB -limit map 1GiB -limit disk 2GiB)\n"
@@ -934,6 +977,11 @@ Item {
         + "    esac\n"
         + "    magick \"${limits[@]}\" \"$fmt:$src/$f[0]\" -auto-orient -strip -resize '2048x2048>' \"$tmp/$name.$out\" || fail 22\n"
         + "done <<< \"$imgs\"\n"
+        + "if [ -n \"$font\" ]; then\n"
+        + "    case \"$(head -c 4 \"$src/$font\" | od -An -tx1 | tr -d ' \\n')\" in\n"
+        + "        00010000|74727565|4f54544f|74746366) cp -f \"$src/$font\" \"$tmp/${font#fonts/}\" || fail 22 ;;\n"
+        + "    esac\n"
+        + "fi\n"
         + "cmd+=(-strip -quality 85 \"$tmp/preview.jpg\")\n"
         + "\"${cmd[@]}\" || fail 23\n"
         + "printf '%s' \"$doc\" > \"$tmp/preset.json\" || fail 24\n"
@@ -945,6 +993,7 @@ Item {
         + "fi\n"
         + "mkdir -p \"$imgdir\" || exit 26\n"
         + "for f in \"$dir\"/image-*; do [ -f \"$f\" ] && { cp -f \"$f\" \"$imgdir/$id-${f##*/}\" || exit 26; }; done\n"
+        + "for f in \"$dir\"/font.*; do [ -f \"$f\" ] && { mkdir -p \"$fontdir\" && cp -f \"$f\" \"$fontdir/preset-$id.${f##*.}\" || exit 26; }; done\n"
         + "exit 0\n"
 
     function registerUrlHandler() {
@@ -1057,7 +1106,11 @@ Item {
 
     Process {
         id: removeProc
-        onExited: root.reloadInstalled()
+        property bool removesFont: false
+        onExited: {
+            root.reloadInstalled();
+            if (removesFont) ThemeBackend.scanFonts();
+        }
     }
 
     Process {

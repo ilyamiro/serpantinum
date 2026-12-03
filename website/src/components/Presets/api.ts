@@ -113,6 +113,7 @@ const ERROR_TEXT: Record<string, string> = {
   duplicate: 'A preset with this wallpaper and these widgets already exists.',
   invalid_preset: 'The preset file is not valid.',
   invalid_image: 'One of the images could not be accepted.',
+  invalid_font: 'The font in this preset could not be accepted.',
   too_large: 'The upload is too large.',
   not_found: 'This preset was not found. It may have been removed.',
   rate_limited: 'Too many requests. Wait a moment and try again.',

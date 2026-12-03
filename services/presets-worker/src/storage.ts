@@ -25,6 +25,7 @@ export const IMAGE_FILES = Array.from({ length: 10 }, (_, n) => n).flatMap((n) =
 export const VIDEO_FILES = Object.keys(VIDEO_TYPES).map((ext) => `video.${ext}`);
 export const OVERLAY_FILE = "overlay.png";
 export const LOCK_PREVIEW_FILES = ["lock-0.jpg", "lock-1.jpg"];
+export const FONT_FILES = ["font.ttf", "font.otf", "font.ttc"];
 const KV_CHUNK = 20 * 1024 * 1024;
 
 export interface Storage {
@@ -76,7 +77,7 @@ export class LocalStorage implements Storage {
   async remove(id: string): Promise<void> {
     await this.kv.delete(`releases/p-${id}/wallpaper.jpg`);
     for (const file of VIDEO_FILES) await this.deleteLarge(`releases/p-${id}/${file}`);
-    for (const file of [...IMAGE_FILES, OVERLAY_FILE, ...LOCK_PREVIEW_FILES]) await this.kv.delete(`releases/p-${id}/${file}`);
+    for (const file of [...IMAGE_FILES, OVERLAY_FILE, ...LOCK_PREVIEW_FILES, ...FONT_FILES]) await this.kv.delete(`releases/p-${id}/${file}`);
     await this.kv.delete(`presets/${id}/preset.json`);
     await this.kv.delete(`presets/${id}/preview.jpg`);
   }
@@ -132,6 +133,9 @@ export function contentTypeFor(path: string): string {
   if (path.endsWith(".json")) return "application/json; charset=utf-8";
   if (path.endsWith(".jpg") || path.endsWith(".jpeg")) return "image/jpeg";
   if (path.endsWith(".png")) return "image/png";
+  if (path.endsWith(".ttf")) return "font/ttf";
+  if (path.endsWith(".otf")) return "font/otf";
+  if (path.endsWith(".ttc")) return "font/collection";
   const ext = path.split(".").pop() ?? "";
   if (VIDEO_TYPES[ext]) return VIDEO_TYPES[ext];
   return "application/octet-stream";

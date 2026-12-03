@@ -34,10 +34,11 @@ export const MAX_IMAGES = 10;
 export const MAX_IMAGE_BYTES = 2 * 1024 * 1024;
 export const MAX_VIDEO_BYTES = 50 * 1024 * 1024;
 export const MAX_OVERLAY_BYTES = 1536 * 1024;
+export const MAX_FONT_BYTES = 10 * 1024 * 1024;
 const MAX_IMAGE_EDGE = 2048;
 const IMAGE_NAME = /^image-[0-9]$/;
 const MAX_REQUEST_BYTES =
-  MAX_WALLPAPER_BYTES + MAX_VIDEO_BYTES + MAX_OVERLAY_BYTES + (1 + LOCK_PREVIEW_FILES.length) * MAX_PREVIEW_BYTES + MAX_PRESET_BYTES + MAX_IMAGES * MAX_IMAGE_BYTES + 64 * 1024;
+  MAX_WALLPAPER_BYTES + MAX_VIDEO_BYTES + MAX_OVERLAY_BYTES + (1 + LOCK_PREVIEW_FILES.length) * MAX_PREVIEW_BYTES + MAX_PRESET_BYTES + MAX_IMAGES * MAX_IMAGE_BYTES + MAX_FONT_BYTES + 64 * 1024;
 
 function asBlob(value: unknown): Blob | null {
   if (value && typeof value === "object" && "arrayBuffer" in value && "size" in value && "slice" in value) return value as Blob;
@@ -58,6 +59,15 @@ export function checkOverlay(bytes: Uint8Array, maxWidth: number, maxHeight: num
   const info = parsePng(bytes);
   if (!info) throw new ApiError(422, "invalid_image", "Overlay must be a PNG.");
   if (info.width > maxWidth || info.height > maxHeight) throw new ApiError(422, "invalid_image", "Overlay dimensions are too large.");
+}
+
+export function checkFont(bytes: Uint8Array): "ttf" | "otf" | "ttc" {
+  if (bytes.length > MAX_FONT_BYTES) throw new ApiError(413, "too_large", `Fonts can be at most ${MAX_FONT_BYTES / 1024 / 1024} MB.`);
+  const tag = bytes.length >= 12 ? String.fromCharCode(bytes[0], bytes[1], bytes[2], bytes[3]) : "";
+  if (tag === "OTTO") return "otf";
+  if (tag === "ttcf") return "ttc";
+  if (tag === "\u0000\u0001\u0000\u0000" || tag === "true") return "ttf";
+  throw new ApiError(422, "invalid_font", "The font must be a TrueType or OpenType file.");
 }
 
 function invalid(message: string): ApiError {
@@ -278,6 +288,14 @@ export async function uploadPreset(ctx: Ctx): Promise<Response> {
     const info = checkWidgetImage(data);
     images.push({ name, file: `${name}.${info.ext}`, data, sha256: await sha256Hex(data), width: info.width, height: info.height });
   }
+  const fontFamily = (parsed.settings.theme as Record<string, unknown> | undefined)?.fontFamily;
+  const fontBlob = typeof fontFamily === "string" && fontFamily !== "" ? asBlob(form.get("font")) : null;
+  let font: { file: string; data: Uint8Array; sha256: string } | null = null;
+  if (fontBlob) {
+    if (fontBlob.size > MAX_FONT_BYTES) throw new ApiError(413, "too_large", `Fonts can be at most ${MAX_FONT_BYTES / 1024 / 1024} MB.`);
+    const data = new Uint8Array(await fontBlob.arrayBuffer());
+    font = { file: `font.${checkFont(data)}`, data, sha256: await sha256Hex(data) };
+  }
   const imageNames = new Set(images.map((image) => image.name));
   const widgets = parsed.widgets.filter((w) => w.type !== "image" || imageNames.has(String(w.wImage)));
   const hasImage = (item: Record<string, unknown>) => item.iimage === "" || imageNames.has(String(item.iimage));
@@ -342,6 +360,7 @@ export async function uploadPreset(ctx: Ctx): Promise<Response> {
       height: wallpaperInfo.height,
     },
     ...(video ? { video: { file: video.file, url: storage.assetUrl(id, video.file), sha256: video.sha256 } } : {}),
+    ...(font ? { font: { file: font.file, url: storage.assetUrl(id, font.file), sha256: font.sha256 } } : {}),
   };
 
   try {
@@ -356,6 +375,7 @@ export async function uploadPreset(ctx: Ctx): Promise<Response> {
         ...images.map((image) => ({ file: image.file, data: image.data })),
         ...(overlay ? [{ file: OVERLAY_FILE, data: overlay }] : []),
         ...lockPreviews,
+        ...(font ? [{ file: font.file, data: font.data }] : []),
       ],
       video,
     });
