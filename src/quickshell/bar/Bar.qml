@@ -16,7 +16,6 @@ Scope {
 
     Connections {
         target: (typeof Config !== "undefined") ? Config : null
-        function onSettingsLoaded() { barScope.configRevision++; }
         function onDataReadyChanged() { barScope.configRevision++; }
         function onRawSettingsChanged() { barScope.configRevision++; }
     }
@@ -123,9 +122,6 @@ Scope {
 
                         Connections {
                             target: (typeof Config !== "undefined") ? Config : null
-                            function onSettingsLoaded() {
-                                barWindowRoot.configRevision++;
-                            }
                             function onDataReadyChanged() {
                                 barWindowRoot.configRevision++;
                             }

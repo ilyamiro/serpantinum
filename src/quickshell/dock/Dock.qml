@@ -9,7 +9,6 @@ Scope {
 
     Connections {
         target: (typeof Config !== "undefined") ? Config : null
-        function onSettingsLoaded() { dockRoot.configRevision++; }
         function onDataReadyChanged() { dockRoot.configRevision++; }
         function onRawSettingsChanged() { dockRoot.configRevision++; }
     }

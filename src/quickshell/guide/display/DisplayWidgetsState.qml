@@ -405,10 +405,14 @@ GuideTab {
         displayWidgetsRoot.monitorWidgetsMap = m;
 
         if (formattedList.length > 0) {
-            Quickshell.execDetached(["bash", "-c",
-                "mkdir -p \"$1\" && printf '%s' \"$2\" > \"$1/layout.json\"",
-                "_", Caching.getStateDir("widgets/" + safeM), JSON.stringify(formattedList)]);
-            WidgetSync.applyPreset(monName, formattedList, true);
+            let activeScreen = Quickshell.screens.some(s => WidgetSync.matchesMonitor(monName, s.name));
+            if (!activeScreen) {
+                Quickshell.execDetached(["bash", "-c",
+                    "mkdir -p \"$1\" && printf '%s' \"$2\" > \"$1/layout.json\"",
+                    "_", Caching.getStateDir("widgets/" + safeM), JSON.stringify(formattedList)]);
+            } else {
+                WidgetSync.applyPreset(monName, formattedList, true);
+            }
         }
     }
 

@@ -90,7 +90,6 @@ Item {
 
     Connections {
         target: (typeof Config !== "undefined") ? Config : null
-        function onSettingsLoaded() { root.configRevision++; }
         function onRawSettingsChanged() { root.configRevision++; }
     }
 }

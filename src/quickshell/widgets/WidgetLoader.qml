@@ -183,17 +183,37 @@ Item {
         };
     }
 
+    property var _pendingWidgets: []
+
+    FrameAnimation {
+        id: widgetAddPacer
+        running: loaderRoot._pendingWidgets.length > 0
+        onTriggered: {
+            let batch = loaderRoot._pendingWidgets;
+            if (batch.length === 0) return;
+            widgetsModel.append(batch[0]);
+            loaderRoot._pendingWidgets = batch.slice(1);
+        }
+    }
+
     function applyWidgetsArray(list, forceSave) {
         if (!Array.isArray(list)) return;
+        loaderRoot._pendingWidgets = [];
         widgetsModel.clear();
         let needSave = !!forceSave;
         let sw = loaderRoot.getScreenWidth();
         let sh = loaderRoot.getScreenHeight();
+        let records = [];
 
         for (let i = 0; i < list.length; i++) {
             let norm = loaderRoot.normalizeWidgetRecord(list[i], i, sw, sh);
             if (norm.generatedId) needSave = true;
-            widgetsModel.append(norm.record);
+            records.push(norm.record);
+        }
+
+        if (records.length > 0) {
+            widgetsModel.append(records[0]);
+            if (records.length > 1) loaderRoot._pendingWidgets = records.slice(1);
         }
 
         if (needSave) loaderRoot.saveNow();
@@ -206,6 +226,9 @@ Item {
             let item = widgetsModel.get(i);
             if (item.isRemoving) continue;
             data.push(loaderRoot.toJson(item));
+        }
+        for (let i = 0; i < loaderRoot._pendingWidgets.length; i++) {
+            data.push(loaderRoot.toJson(loaderRoot._pendingWidgets[i]));
         }
         layoutFile.save(data);
     }
@@ -220,10 +243,14 @@ Item {
             if (Array.isArray(data)) {
                 loaderRoot.applyWidgetsArray(data, false);
             } else if (data === null) {
+                loaderRoot._pendingWidgets = [];
                 widgetsModel.clear();
             }
         }
-        onLoadFailed: widgetsModel.clear()
+        onLoadFailed: {
+            loaderRoot._pendingWidgets = [];
+            widgetsModel.clear();
+        }
     }
 
     Timer {
@@ -347,6 +374,7 @@ Item {
 
         function onWidgetsCleared(monitor) {
             if (!loaderRoot.isTargetMonitor(monitor)) return;
+            loaderRoot._pendingWidgets = [];
             widgetsModel.clear();
             loaderRoot.saveNow();
         }
@@ -494,6 +522,9 @@ Item {
                 let item = widgetsModel.get(i);
                 if (item.isRemoving) continue;
                 data.push(loaderRoot.toJson(item));
+            }
+            for (let i = 0; i < loaderRoot._pendingWidgets.length; i++) {
+                data.push(loaderRoot.toJson(loaderRoot._pendingWidgets[i]));
             }
             return JSON.stringify(data);
         }

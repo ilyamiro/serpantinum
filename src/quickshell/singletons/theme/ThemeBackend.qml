@@ -245,7 +245,7 @@ Item {
     }
 
     function syncElementOpacity() {
-        const themeConfig = Config.getSetting("theme", {});
+        const themeConfig = Config.peekSetting("theme", {});
         const pct = themeConfig.elementOpacity !== undefined ? Number(themeConfig.elementOpacity) : 100;
         root.blurBackground = themeConfig.blurBackground !== undefined ? Boolean(themeConfig.blurBackground) : false;
         root.blurStyle = themeConfig.blurStyle === "liquid" ? "liquid" : "blur";
@@ -253,7 +253,7 @@ Item {
     }
 
     function updateColors() {
-        let themeConfig = Config.getSetting("theme", {});
+        let themeConfig = Config.peekSetting("theme", {});
 
         if (themeConfig.fontFamily !== undefined) {
             root.fontFamily = themeConfig.fontFamily;
@@ -267,7 +267,7 @@ Item {
 
         if (root.isMatugenTheme()) {
             root.applyMatugenColors();
-            let wp = themeConfig.wallpaper || Config.getSetting("wallpaper", "");
+            let wp = themeConfig.wallpaper || Config.peekSetting("wallpaper", "");
             if (typeof Matugen !== "undefined" && typeof Matugen.generate === "function") {
                 Matugen.generate(wp, themeConfig.mode, themeConfig.schemeType);
             }
@@ -317,8 +317,7 @@ Item {
 
         root._colorQueue = queue;
         if (queue.length > 0) {
-            root._flushColorQueue();
-            if (root._colorQueue.length > 0) colorStepTimer.restart();
+            colorStepTimer.restart();
         }
     }
 

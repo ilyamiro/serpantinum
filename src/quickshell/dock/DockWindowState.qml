@@ -19,7 +19,6 @@ PanelWindow {
 
     Connections {
         target: (typeof Config !== "undefined") ? Config : null
-        function onSettingsLoaded() { dockWindow.configRevision++; }
         function onDataReadyChanged() { dockWindow.configRevision++; }
         function onRawSettingsChanged() { dockWindow.configRevision++; }
     }

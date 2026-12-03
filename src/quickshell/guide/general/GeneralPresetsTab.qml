@@ -736,19 +736,9 @@ GuideTab {
         if (preset.isSystem && preset.notificationSound && systemAssetsDir !== "") {
             settings = CommunityPresets.mergeSettings(settings, { "notifications": { "soundFile":systemAssetsDir + "/" + preset.notificationSound } });
         }
-        Config.replaceSettings(CommunityPresets.withLocalMachineSettings(CommunityPresets.withInstalledDockApps(settings)));
+        let finalSettings = CommunityPresets.withLocalMachineSettings(CommunityPresets.withInstalledDockApps(settings));
 
-        let widgets = preset.widgets || {};
-        let snapshot = preset.snapshot || null;
-        let snapshotMon = snapshot && snapshot.screen ? String(snapshot.screen).replace(/[^a-zA-Z0-9_-]/g, "_") : "";
-        for (let mon in widgets) {
-            let list = widgets[mon];
-            let screen = mon === snapshotMon ? Quickshell.screens.find(s => s.name.replace(/[^a-zA-Z0-9_-]/g, "_") === mon) : null;
-            if (screen) list = CommunityPresets.fitWidgets(list, preset, preset.settings, screen);
-            CommunityPresets.applyWidgets(mon, list);
-        }
-        if (preset.lockscreen) CommunityPresets.applyLockscreen(preset.lockscreen);
-
+        let wallEntries = [];
         let walls = preset.wallpapers || {};
         if (preset.wallpaperFile) {
             walls = {};
@@ -757,9 +747,48 @@ GuideTab {
         for (let scr in walls) {
             let path = walls[scr];
             if (path && Wallpaper.getWallpaperPath(scr) !== path) {
-                Wallpaper.setWallpaper(scr, path, "fade");
+                wallEntries.push({ screen: scr, path: path });
             }
         }
+
+        let widgetEntries = [];
+        let widgets = preset.widgets || {};
+        let snapshot = preset.snapshot || null;
+        let snapshotMon = snapshot && snapshot.screen ? String(snapshot.screen).replace(/[^a-zA-Z0-9_-]/g, "_") : "";
+        for (let mon in widgets) {
+            let list = widgets[mon];
+            let screen = mon === snapshotMon ? Quickshell.screens.find(s => s.name.replace(/[^a-zA-Z0-9_-]/g, "_") === mon) : null;
+            if (screen) list = CommunityPresets.fitWidgets(list, preset, preset.settings, screen);
+            widgetEntries.push({ mon: mon, list: list });
+        }
+
+        let lockData = preset.lockscreen || null;
+
+        let stages = [
+            function() {
+                Config.replaceSettings(finalSettings);
+            }
+        ];
+        if (wallEntries.length > 0) {
+            stages.push(function() {
+                for (let i = 0; i < wallEntries.length; i++) {
+                    Wallpaper.setWallpaper(wallEntries[i].screen, wallEntries[i].path, "fade");
+                }
+            });
+        }
+        if (widgetEntries.length > 0) {
+            stages.push(function() {
+                for (let i = 0; i < widgetEntries.length; i++) {
+                    CommunityPresets.applyWidgets(widgetEntries[i].mon, widgetEntries[i].list);
+                }
+            });
+        }
+        if (lockData) {
+            stages.push(function() {
+                CommunityPresets.applyLockscreen(lockData);
+            });
+        }
+        CommunityPresets.runStaged(stages);
     }
 
     Process {

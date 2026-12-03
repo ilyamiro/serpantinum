@@ -63,7 +63,7 @@ Item {
     }
 
     function isMatugenTheme() {
-        let themeConfig = Config.getSetting("theme", { "matugen": true, "activePreset": "Matugen" });
+        let themeConfig = Config.peekSetting("theme", { "matugen": true, "activePreset": "Matugen" });
 
         if (themeConfig.matugen !== undefined) {
             return themeConfig.matugen === true;
@@ -194,7 +194,7 @@ Item {
         if (/\.(mp4|mkv|mov|webm)$/i.test(cleanPath)) {
             cleanPath = Caching.getCacheDir("wallpaper") + "/current_wallpaper.png";
         }
-        let themeConfig = Config.getSetting("theme", {});
+        let themeConfig = Config.peekSetting("theme", {});
         let selectedMode = mode || themeConfig.mode || "dark";
         let selectedType = schemeType || themeConfig.schemeType || "scheme-tonal-spot";
 

@@ -187,13 +187,44 @@ Item {
         return Layout.fit(widgets, Layout.sourceCanvas(source), { width: screen.width, height: screen.height }, Layout.barInsets(bar));
     }
 
+    property var _applyQueue: []
+
+    Timer {
+        id: applyStageTimer
+        interval: 35
+        repeat: false
+        onTriggered: {
+            if (root._applyQueue.length === 0) return;
+            let fn = root._applyQueue[0];
+            root._applyQueue = root._applyQueue.slice(1);
+            if (typeof fn === "function") fn();
+            if (root._applyQueue.length > 0) applyStageTimer.restart();
+        }
+    }
+
+    function runStaged(stages) {
+        applyStageTimer.stop();
+        if (!Array.isArray(stages) || stages.length === 0) {
+            root._applyQueue = [];
+            return;
+        }
+        let first = stages[0];
+        root._applyQueue = stages.slice(1);
+        if (typeof first === "function") first();
+        if (root._applyQueue.length > 0) applyStageTimer.restart();
+    }
+
     function applyWidgets(mon, widgets) {
         let list = (Array.isArray(widgets) ? widgets : []).map((w, i) => Object.assign({}, w, {
             wId: "w_" + Date.now() + "_" + i + "_" + Math.floor(Math.random() * 1000)
         }));
-        Quickshell.execDetached(["bash", "-c",
-            "mkdir -p \"$1\" && printf '%s' \"$2\" > \"$1/layout.json\"",
-            "_", Caching.getStateDir("widgets/" + mon), JSON.stringify(list)]);
+        let activeScreen = Quickshell.screens.some(s => WidgetSync.matchesMonitor(mon, s.name));
+        if (!activeScreen) {
+            Quickshell.execDetached(["bash", "-c",
+                "mkdir -p \"$1\" && printf '%s' \"$2\" > \"$1/layout.json\"",
+                "_", Caching.getStateDir("widgets/" + mon), JSON.stringify(list)]);
+            return;
+        }
         if (list.length > 0) {
             WidgetSync.applyPreset(mon, list, true);
         } else {
@@ -345,21 +376,48 @@ Item {
     function apply(preset) {
         if (!root.ready || !preset || !root.validId(preset.id)) return false;
         let settings = root.sanitize(preset.settings);
-        if (Object.keys(settings).length > 0) Config.replaceSettings(root.withInstalledDockApps(root.withPresetVisuals(settings)));
+        let finalSettings = Object.keys(settings).length > 0 ? root.withInstalledDockApps(root.withPresetVisuals(settings)) : null;
         let widgets = root.withWidgetImages(root.sanitizeWidgets(preset.widgets), preset);
         let screen = Quickshell.screens.length > 0 ? Quickshell.screens[0] : null;
-        if (screen) root.applyWidgets(screen.name.replace(/[^a-zA-Z0-9_-]/g, "_"), root.fitWidgets(widgets, preset, settings, screen));
-        root.applyLockscreen(root.withLockImages(root.sanitizeLockscreen(preset.lockscreen), preset));
-        if (root.fontFile(preset) !== "") ThemeBackend.scanFonts();
+        let monKey = screen ? screen.name.replace(/[^a-zA-Z0-9_-]/g, "_") : "";
+        let fittedWidgets = screen ? root.fitWidgets(widgets, preset, settings, screen) : null;
+        let lockData = root.withLockImages(root.sanitizeLockscreen(preset.lockscreen), preset);
+        let hasFont = root.fontFile(preset) !== "";
         let video = root.videoFile(preset);
-        if (preset.wallpaper === null && video === "") return true;
-        wallpaperProc.command = ["bash", "-c",
-            "if [ -n \"$4\" ] && [ -f \"$4\" ]; then src=\"$4\"; dst=\"$5\"; elif [ -f \"$1\" ]; then src=\"$1\"; dst=\"$3\"; else exit 1; fi\n"
-            + "mkdir -p \"$2\" && cp -f \"$src\" \"$dst\" && printf '%s' \"$dst\"",
-            "_", root.presetDir(preset.id) + "/wallpaper.jpg", Wallpaper.wallpaperDir, root.wallpaperCopyPath(preset.id),
-            video !== "" ? root.presetDir(preset.id) + "/" + video : "", video !== "" ? root.videoCopyPath(preset.id, video) : ""];
-        wallpaperProc.running = false;
-        wallpaperProc.running = true;
+        let hasWall = !(preset.wallpaper === null && video === "");
+        let presetId = preset.id;
+
+        let stages = [];
+        if (finalSettings) {
+            stages.push(function() {
+                Config.replaceSettings(finalSettings);
+                if (hasFont) ThemeBackend.scanFonts();
+            });
+        } else if (hasFont) {
+            stages.push(function() { ThemeBackend.scanFonts(); });
+        }
+        if (hasWall) {
+            stages.push(function() {
+                wallpaperProc.command = ["bash", "-c",
+                    "if [ -n \"$4\" ] && [ -f \"$4\" ]; then src=\"$4\"; dst=\"$5\"; elif [ -f \"$1\" ]; then src=\"$1\"; dst=\"$3\"; else exit 1; fi\n"
+                    + "mkdir -p \"$2\" && cp -f \"$src\" \"$dst\" && printf '%s' \"$dst\"",
+                    "_", root.presetDir(presetId) + "/wallpaper.jpg", Wallpaper.wallpaperDir, root.wallpaperCopyPath(presetId),
+                    video !== "" ? root.presetDir(presetId) + "/" + video : "", video !== "" ? root.videoCopyPath(presetId, video) : ""];
+                wallpaperProc.running = false;
+                wallpaperProc.running = true;
+            });
+        }
+        if (screen) {
+            stages.push(function() {
+                root.applyWidgets(monKey, fittedWidgets);
+            });
+        }
+        if (lockData) {
+            stages.push(function() {
+                root.applyLockscreen(lockData);
+            });
+        }
+        root.runStaged(stages);
         return true;
     }
 

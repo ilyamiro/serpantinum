@@ -146,9 +146,6 @@ Item {
         function onRawSettingsChanged() {
             root._revision++;
         }
-        function onSettingsLoaded() {
-            root._revision++;
-        }
     }
 
     Component.onDestruction: root.flush()
