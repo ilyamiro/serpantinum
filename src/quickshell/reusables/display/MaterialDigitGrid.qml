@@ -191,7 +191,6 @@ Item {
         }
 
         Rectangle {
-            visible: digitItem.foot !== null
             x: digitItem.foot ? root.pad + root.originX(digitItem.slot) + digitItem.foot.x * root.scaleFactor : 0
             width: digitItem.foot ? digitItem.foot.width * root.scaleFactor : 0
             height: digitItem.foot ? digitItem.foot.height * root.scaleFactor : 0
