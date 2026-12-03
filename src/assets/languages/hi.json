@@ -2281,6 +2281,7 @@
       "snakeSpeed": "गति",
       "lyricsLines": "पंक्तियां",
       "lyricsAlignment": "संरेखण",
+      "lyricsFontSize": "फ़ॉन्ट आकार",
       "textContent": "टेक्स्ट",
       "hideText": "टेक्स्ट छिपाएँ",
       "lineThickness": "मोटाई",

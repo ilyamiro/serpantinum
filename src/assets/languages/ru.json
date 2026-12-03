@@ -2282,6 +2282,7 @@
       "snakeSpeed": "Скорость",
       "lyricsLines": "Строки",
       "lyricsAlignment": "Выравнивание",
+      "lyricsFontSize": "Размер шрифта",
       "hideText": "Скрыть текст",
       "textContent": "Текст",
       "lineThickness": "Толщина",

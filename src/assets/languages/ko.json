@@ -2281,6 +2281,7 @@
       "snakeSpeed": "속도",
       "lyricsLines": "줄 수",
       "lyricsAlignment": "정렬",
+      "lyricsFontSize": "글꼴 크기",
       "textContent": "텍스트",
       "hideText": "텍스트 숨기기",
       "lineThickness": "두께",

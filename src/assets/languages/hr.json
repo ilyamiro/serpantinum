@@ -2281,6 +2281,7 @@
       "snakeSpeed": "Brzina",
       "lyricsLines": "Retci",
       "lyricsAlignment": "Poravnanje",
+      "lyricsFontSize": "Veličina fonta",
       "usageStyle": "Stil",
       "lineThickness": "Debljina",
       "visualizerStyle": "Stil vizualizatora",

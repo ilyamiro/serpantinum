@@ -2281,6 +2281,7 @@
       "snakeSpeed": "Hız",
       "lyricsLines": "Satırlar",
       "lyricsAlignment": "Hizalama",
+      "lyricsFontSize": "Yazı tipi boyutu",
       "textContent": "Metin",
       "hideText": "Metni gizle",
       "lineThickness": "Kalınlık",

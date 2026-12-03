@@ -2281,6 +2281,7 @@
       "snakeSpeed": "Արագություն",
       "lyricsLines": "Տողեր",
       "lyricsAlignment": "Հավասարեցում",
+      "lyricsFontSize": "Տառաչափ",
       "textContent": "Տեքստ",
       "hideText": "Թաքցնել տեքստը",
       "lineThickness": "Հաստություն",

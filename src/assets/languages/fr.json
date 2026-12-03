@@ -2281,6 +2281,7 @@
       "snakeSpeed": "Vitesse",
       "lyricsLines": "Lignes",
       "lyricsAlignment": "Alignement",
+      "lyricsFontSize": "Taille de police",
       "textContent": "Texte",
       "hideText": "Masquer le texte",
       "lineThickness": "Épaisseur",

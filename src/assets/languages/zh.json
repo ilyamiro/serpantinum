@@ -2281,6 +2281,7 @@
       "snakeSpeed": "速度",
       "lyricsLines": "行数",
       "lyricsAlignment": "对齐方式",
+      "lyricsFontSize": "字体大小",
       "textContent": "文本",
       "hideText": "隐藏文本",
       "lineThickness": "粗细",

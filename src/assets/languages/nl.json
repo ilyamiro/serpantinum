@@ -2281,6 +2281,7 @@
       "snakeSpeed": "Snelheid",
       "lyricsLines": "Regels",
       "lyricsAlignment": "Uitlijning",
+      "lyricsFontSize": "Lettergrootte",
       "textContent": "Tekst",
       "hideText": "Tekst verbergen",
       "lineThickness": "Dikte",

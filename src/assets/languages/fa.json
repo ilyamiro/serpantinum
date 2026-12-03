@@ -2281,6 +2281,7 @@
       "snakeSpeed": "سرعت",
       "lyricsLines": "سطرها",
       "lyricsAlignment": "تراز",
+      "lyricsFontSize": "اندازه قلم",
       "textContent": "متن",
       "hideText": "پنهان کردن متن",
       "lineThickness": "ضخامت",

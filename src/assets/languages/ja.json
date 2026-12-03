@@ -686,6 +686,7 @@
       "snakeSpeed": "速度",
       "lyricsLines": "行数",
       "lyricsAlignment": "配置",
+      "lyricsFontSize": "フォントサイズ",
       "textContent": "テキスト",
       "hideText": "テキストを非表示",
       "lineThickness": "太さ",

@@ -2281,6 +2281,7 @@
       "snakeSpeed": "Tốc độ",
       "lyricsLines": "Dòng",
       "lyricsAlignment": "Căn chỉnh",
+      "lyricsFontSize": "Cỡ chữ",
       "textContent": "Văn bản",
       "hideText": "Ẩn văn bản",
       "lineThickness": "Độ dày",

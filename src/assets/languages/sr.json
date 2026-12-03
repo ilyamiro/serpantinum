@@ -2290,6 +2290,7 @@
       "snakeSpeed": "Брзина",
       "lyricsLines": "Ретци",
       "lyricsAlignment": "Поравнање",
+      "lyricsFontSize": "Величина фонта",
       "usageStyle": "Стил",
       "lineThickness": "Дебљина",
       "visualizerStyle": "Стил визуализатора",
