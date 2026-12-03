@@ -735,6 +735,55 @@ Item {
             model: redactorMode.activeWidgetsModel
             delegate: WidgetProxy {}
         }
+
+        Item {
+            id: selectionLayer
+            z: 59000
+            readonly property Item p: redactorMode.selectedProxy
+            x: p ? p.x : 0
+            y: p ? p.y : 0
+            width: p ? p.width : 0
+            height: p ? p.height : 0
+            visible: p !== null && !redactorWindow.isClosing
+
+            Item {
+                width: selectionLayer.p ? selectionLayer.p.wWidth : 0
+                height: selectionLayer.p ? selectionLayer.p.wHeight : 0
+                anchors.centerIn: parent
+                rotation: selectionLayer.p ? selectionLayer.p.wRotation : 0
+
+                SelectionFrame {
+                    id: sharedSelectionFrame
+                    anchors.fill: parent
+                    anchors.margins: -(selectionLayer.p ? selectionLayer.p.selectionGap : redactorMode.s(8))
+                    active: selectionLayer.p !== null && !redactorWindow.isClosing
+                    handlesEnabled: selectionLayer.p !== null && selectionLayer.p.previewReady
+                    aspectLocked: selectionLayer.p !== null && selectionLayer.p.isAspectLocked
+                    rot90: selectionLayer.p !== null && selectionLayer.p.isRotated90
+                    unit: Scaler.s(1)
+                    coordinateItem: redactorMode.workspaceArea
+
+                    onResizeStarted: (ex, ey) => {
+                        let sp = selectionLayer.p;
+                        if (!sp) return;
+                        redactorMode.revealPreviewsNow(true);
+                        sp.startResize();
+                    }
+
+                    onResizeMoved: (ex, ey, dx, dy, modifiers) => {
+                        let sp = selectionLayer.p;
+                        if (!sp) return;
+                        sp.applyResize(ex, ey, dx, dy, modifiers);
+                    }
+
+                    onResizeFinished: {
+                        let sp = selectionLayer.p;
+                        if (!sp) return;
+                        sp.finishResize();
+                    }
+                }
+            }
+        }
     }
 
     Loader {

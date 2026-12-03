@@ -64,7 +64,22 @@ Item {
     readonly property real wHeight: model.wHeight
     readonly property bool dragging: baseSelectMa.pressed || resizing
     readonly property real defaultWidth: getDefaultSize(preview.item).w
+    readonly property bool previewReady: preview.status === Loader.Ready
     property bool previewSettled: false
+
+    function startResize() {
+        widgetProxy.resizing = true;
+        widgetProxy.bringToFront();
+        widgetProxy.resizeStartW = model.wWidth;
+        widgetProxy.resizeStartH = model.wHeight;
+        widgetProxy.resizeStartX = model.wX;
+        widgetProxy.resizeStartY = model.wY;
+    }
+
+    function finishResize() {
+        widgetProxy.resizing = false;
+        widgetProxy.finalizeSync();
+    }
 
     function markPreviewSettled() {
         if (previewSettled) return;
@@ -347,67 +362,6 @@ Item {
                     }
                     if (changed && !redactorMode.isInitializing) {
                         widgetProxy.triggerSync();
-                    }
-                }
-            }
-        }
-
-        Loader {
-            id: selectionFrameLoader
-            z: 30
-            anchors.fill: parent
-            anchors.margins: -widgetProxy.selectionGap
-            property bool keepFrame: false
-            active: widgetProxy.isSelected || keepFrame
-
-            Connections {
-                target: widgetProxy
-                function onIsSelectedChanged() {
-                    if (widgetProxy.isSelected) {
-                        selectionFrameLoader.keepFrame = true;
-                    }
-                }
-            }
-
-            sourceComponent: Component {
-                SelectionFrame {
-                    anchors.fill: parent
-                    active: widgetProxy.isSelected
-                    handlesEnabled: preview.status === Loader.Ready
-                    aspectLocked: widgetProxy.isAspectLocked
-                    rot90: widgetProxy.isRotated90
-                    unit: Scaler.s(1)
-                    coordinateItem: redactorMode.workspaceArea
-
-                    Component.onCompleted: {
-                        if (widgetProxy.isSelected) {
-                            selectionFrameLoader.keepFrame = true;
-                        }
-                    }
-
-                    onOpacityChanged: {
-                        if (!widgetProxy.isSelected && opacity <= 0.001) {
-                            selectionFrameLoader.keepFrame = false;
-                        }
-                    }
-
-                    onResizeStarted: (ex, ey) => {
-                        redactorMode.revealPreviewsNow(true);
-                        widgetProxy.resizing = true;
-                        widgetProxy.bringToFront();
-                        widgetProxy.resizeStartW = model.wWidth;
-                        widgetProxy.resizeStartH = model.wHeight;
-                        widgetProxy.resizeStartX = model.wX;
-                        widgetProxy.resizeStartY = model.wY;
-                    }
-
-                    onResizeMoved: (ex, ey, dx, dy, modifiers) => {
-                        widgetProxy.applyResize(ex, ey, dx, dy, modifiers);
-                    }
-
-                    onResizeFinished: {
-                        widgetProxy.resizing = false;
-                        widgetProxy.finalizeSync();
                     }
                 }
             }
