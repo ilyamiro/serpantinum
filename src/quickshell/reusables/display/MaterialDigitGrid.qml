@@ -114,8 +114,9 @@ Item {
     readonly property real supersample: 2 * Screen.devicePixelRatio
     readonly property var cutOffsets: {
         var pts = [{ dx: 0, dy: 0 }];
-        for (var k = 0; k < 32; k++) {
-            var a = k * Math.PI / 16;
+        var steps = Math.min(96, Math.max(32, Math.ceil(2 * Math.PI * cut)));
+        for (var k = 0; k < steps; k++) {
+            var a = k * 2 * Math.PI / steps;
             pts.push({ dx: Math.cos(a) * cut, dy: Math.sin(a) * cut });
         }
         return pts;
@@ -223,7 +224,7 @@ Item {
                 visible: false
                 layer.enabled: cell.cutByPartner
                 layer.smooth: true
-                layer.textureSize: Qt.size(width * root.supersample, height * root.supersample)
+                layer.textureSize: Qt.size(Math.ceil(width * root.supersample), Math.ceil(height * root.supersample))
 
                 Repeater {
                     model: cell.cutByPartner ? root.cutOffsets : []
@@ -243,7 +244,7 @@ Item {
                 anchors.margins: -root.pad
                 layer.enabled: cell.cutByPartner
                 layer.smooth: true
-                layer.textureSize: Qt.size(width * root.supersample, height * root.supersample)
+                layer.textureSize: Qt.size(Math.ceil(width * root.supersample), Math.ceil(height * root.supersample))
                 layer.effect: MultiEffect {
                     maskEnabled: true
                     maskInverted: true
