@@ -8,6 +8,7 @@ Item {
     id: root
 
     readonly property bool isRunning: matugenProcess.running
+    property bool suppressAutoGenerate: false
     property string lastWallpaper: ""
     property string matugenBaseDir: {
         let dir = "";
@@ -183,6 +184,9 @@ Item {
     }
 
     function generate(imagePath, mode, schemeType) {
+        if (root.suppressAutoGenerate) {
+            return false;
+        }
         if (!imagePath || imagePath.trim() === "") {
             return false;
         }

@@ -267,7 +267,7 @@ Item {
 
         if (root.isMatugenTheme()) {
             root.applyMatugenColors();
-            let wp = themeConfig.wallpaper || Config.peekSetting("wallpaper", "");
+            let wp = themeConfig.wallpaper || Config.peekSetting("wallpaper", "") || Wallpaper.getWallpaperPath("");
             if (typeof Matugen !== "undefined" && typeof Matugen.generate === "function") {
                 Matugen.generate(wp, themeConfig.mode, themeConfig.schemeType);
             }

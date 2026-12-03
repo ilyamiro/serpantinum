@@ -204,6 +204,7 @@ Item {
 
     function runStaged(stages) {
         applyStageTimer.stop();
+        Matugen.suppressAutoGenerate = false;
         if (!Array.isArray(stages) || stages.length === 0) {
             root._applyQueue = [];
             return;
@@ -387,17 +388,11 @@ Item {
         let hasWall = !(preset.wallpaper === null && video === "");
         let presetId = preset.id;
 
+        let settingsChanged = finalSettings !== null && !Config.areEqual(Config.rawSettings, finalSettings);
         let stages = [];
-        if (finalSettings) {
-            stages.push(function() {
-                Config.replaceSettings(finalSettings);
-                if (hasFont) ThemeBackend.scanFonts();
-            });
-        } else if (hasFont) {
-            stages.push(function() { ThemeBackend.scanFonts(); });
-        }
         if (hasWall) {
             stages.push(function() {
+                if (settingsChanged) Matugen.suppressAutoGenerate = true;
                 wallpaperProc.command = ["bash", "-c",
                     "if [ -n \"$4\" ] && [ -f \"$4\" ]; then src=\"$4\"; dst=\"$5\"; elif [ -f \"$1\" ]; then src=\"$1\"; dst=\"$3\"; else exit 1; fi\n"
                     + "mkdir -p \"$2\" && cp -f \"$src\" \"$dst\" && printf '%s' \"$dst\"",
@@ -406,6 +401,15 @@ Item {
                 wallpaperProc.running = false;
                 wallpaperProc.running = true;
             });
+        }
+        if (settingsChanged) {
+            stages.push(function() {
+                Matugen.suppressAutoGenerate = false;
+                Config.replaceSettings(finalSettings);
+                if (hasFont) ThemeBackend.scanFonts();
+            });
+        } else if (hasFont) {
+            stages.push(function() { ThemeBackend.scanFonts(); });
         }
         if (screen) {
             stages.push(function() {

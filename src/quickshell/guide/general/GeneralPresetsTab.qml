@@ -764,16 +764,20 @@ GuideTab {
 
         let lockData = preset.lockscreen || null;
 
-        let stages = [
-            function() {
-                Config.replaceSettings(finalSettings);
-            }
-        ];
+        let settingsChanged = !Config.areEqual(Config.rawSettings, finalSettings);
+        let stages = [];
         if (wallEntries.length > 0) {
             stages.push(function() {
+                if (settingsChanged) Matugen.suppressAutoGenerate = true;
                 for (let i = 0; i < wallEntries.length; i++) {
                     Wallpaper.setWallpaper(wallEntries[i].screen, wallEntries[i].path, "fade");
                 }
+            });
+        }
+        if (settingsChanged) {
+            stages.push(function() {
+                Matugen.suppressAutoGenerate = false;
+                Config.replaceSettings(finalSettings);
             });
         }
         if (widgetEntries.length > 0) {
