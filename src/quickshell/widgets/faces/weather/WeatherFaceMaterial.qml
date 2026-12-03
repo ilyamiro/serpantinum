@@ -31,7 +31,7 @@ Item {
     property bool isLoading: Weather.isLoading || !Weather.isReady
 
     readonly property var todayData: root.weatherData && Array.isArray(root.weatherData.forecast) && root.weatherData.forecast.length > 0 ? root.weatherData.forecast[0] : null
-    readonly property color accentColor: (Weather.currentHex && Weather.currentHex.length === 7) ? Weather.currentHex : ThemeBackend.mauve
+    readonly property color accentColor: ThemeBackend.mauve
     readonly property real chipRadius: Math.min(root.u(12), Math.max(root.u(5), ThemeBackend.borderRadius))
     readonly property real cardRadius: ThemeBackend.borderRadius
 
