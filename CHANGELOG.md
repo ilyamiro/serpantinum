@@ -1,3 +1,30 @@
+### 2.7.1
+
+- feat(whatsnew): add 2.7.1 release notes
+- fix(widgets): Pixel-style overlapping digits with equal row widths in the Material clock
+- feat(widgets): add wellbeing desktop widget with default, compact, circle and week variants
+- feat(presets): ship the preset's font when it isn't bundled with Serpantinum
+- fix(widgets): hide the weather location in preset previews
+- feat(lock): duplicate, background-only opacity and arrow key nudging in the lockscreen editor
+- chore(wallpaper): remove the leftover thumbnail cache when the picker opens
+- perf(wallpaper): drop thumbnail generation and load original images in grid and gallery cards
+- fix(bar): stop tray style previews from opening the real tray menu
+- style(bar): give the wellbeing pill more horizontal padding
+- fix(marquee): keep multi-line titles on a single line
+- fix(guide): take bar layout editor module colors from their default accents
+- fix(bar): default the mic accent to mauve to match volume
+- style(widgets): give the material user face fuller christmas decorations
+- feat(widgets): add christmas decorations to calendar, uptime and cover music faces
+- style(widgets): rebalance the cover music face seek bar and visualizer
+- style(widgets): enlarge and rebalance the calendar face header
+- fix(update): keep install trees the running shell still uses until it restarts
+- style(widgets): give calendar week days the weather hour tile look
+- feat(widgets): add material weather face and restore the original full face
+- fix(cli): ignore inherited SERPANTINUM_DIR from old or pruned install trees
+- chore: update flake.lock
+- feat(widgets): restyle the full weather widget and fix the calendar wind unit
+- fix(updater): stop warning about missing status and last notified files
+
 ### 2.7.0
 
 - feat(whatsnew): add 2.7.0 release notes
