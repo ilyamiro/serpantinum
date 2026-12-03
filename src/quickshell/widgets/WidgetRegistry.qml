@@ -219,12 +219,12 @@ QtObject {
                     property: "lyricsFontSize",
                     row: "bottom",
                     variants: ["simpleLyrics"],
-                    defaultValue: 1,
-                    min: 0.5,
-                    max: 2,
-                    step: 0.1,
-                    decimals: 1,
-                    suffix: "×"
+                    defaultValue: 100,
+                    min: 50,
+                    max: 200,
+                    step: 10,
+                    decimals: 0,
+                    suffix: "%"
                 },
                 {
                     id: "hideText",
