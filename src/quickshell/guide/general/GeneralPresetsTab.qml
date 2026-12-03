@@ -361,70 +361,79 @@ GuideTab {
     }
 
     Item {
-        id: widgetStage
-        property var preset: null
-        property var widgets: []
-        property real cropX: 0
-        property real cropY: 0
-        property real cropW: 0
-        property real cropH: 0
-        property int generation: 0
-        property int settledFrames: 0
-        property real waitedMs: 0
-        property bool grabbing: false
-        readonly property var glassScreen: preset ? presetsTabRoot.getScreen(preset.snapshot.screen) : null
-        readonly property Item glassSpace: widgetStage
-        x: -width - 100
-        width: preset ? preset.snapshot.width : 0
-        height: preset ? preset.snapshot.height : 0
+        width: 0
+        height: 0
+        clip: true
+        enabled: false
 
         Item {
-            id: widgetCaptureBox
-            x: widgetStage.cropX
-            y: widgetStage.cropY
-            width: widgetStage.cropW
-            height: widgetStage.cropH
+            id: widgetStage
+            property var preset: null
+            property var widgets: []
+            property real cropX: 0
+            property real cropY: 0
+            property real cropW: 0
+            property real cropH: 0
+            property int generation: 0
+            property int settledFrames: 0
+            property real waitedMs: 0
+            property bool grabbing: false
+            readonly property var glassScreen: preset ? presetsTabRoot.getScreen(preset.snapshot.screen) : null
+            readonly property Item glassSpace: widgetStage
+            x: -width - 10000
+            y: -height - 10000
+            width: preset ? preset.snapshot.width : 0
+            height: preset ? preset.snapshot.height : 0
 
             Item {
-                x: -widgetStage.cropX
-                y: -widgetStage.cropY
-                width: widgetStage.width
-                height: widgetStage.height
+                id: widgetCaptureBox
+                x: widgetStage.cropX
+                y: widgetStage.cropY
+                width: widgetStage.cropW
+                height: widgetStage.cropH
 
-                Repeater {
-                    id: widgetStageRepeater
-                    model: widgetStage.widgets
-                    delegate: WidgetPresetMiniWidget {
-                        tab: presetsTabRoot
-                        monName: widgetStage.preset ? widgetStage.preset.snapshot.screen : ""
-                        previewWidth: widgetStage.width
-                        previewHeight: widgetStage.height
+                Item {
+                    x: -widgetStage.cropX
+                    y: -widgetStage.cropY
+                    width: widgetStage.width
+                    height: widgetStage.height
+
+                    Repeater {
+                        id: widgetStageRepeater
+                        model: widgetStage.widgets
+                        delegate: WidgetPresetMiniWidget {
+                            tab: presetsTabRoot
+                            monName: widgetStage.preset ? widgetStage.preset.snapshot.screen : ""
+                            previewWidth: widgetStage.width
+                            previewHeight: widgetStage.height
+                        }
                     }
                 }
             }
-        }
 
-        function finish(finishedId) {
-            preset = null;
-            widgets = [];
-            grabbing = false;
-            if (finishedId && presetsTabRoot.capturingWidgets[finishedId]) {
-                presetsTabRoot.capturingWidgets = presetsTabRoot.setFlag(presetsTabRoot.capturingWidgets, finishedId, false);
+            function finish(finishedId) {
+                preset = null;
+                widgets = [];
+                grabbing = false;
+                if (finishedId && presetsTabRoot.capturingWidgets[finishedId]) {
+                    presetsTabRoot.capturingWidgets = presetsTabRoot.setFlag(presetsTabRoot.capturingWidgets, finishedId, false);
+                }
+                if (finishedId) presetsTabRoot.flushPendingShare(finishedId);
+                Qt.callLater(presetsTabRoot.startBackgroundCaptures);
             }
-            if (finishedId) presetsTabRoot.flushPendingShare(finishedId);
-            Qt.callLater(presetsTabRoot.startBackgroundCaptures);
+
+            function abort(id) {
+                if (!preset || preset.id !== id) return;
+                generation++;
+                finish(id);
+            }
         }
 
-        function abort(id) {
-            if (!preset || preset.id !== id) return;
-            generation++;
-            finish(id);
+        LockPresetStage {
+            id: lockStage
+            x: -width - 10000
+            y: -height - 10000
         }
-    }
-
-    LockPresetStage {
-        id: lockStage
-        x: -width - 100
     }
 
     FrameAnimation {
