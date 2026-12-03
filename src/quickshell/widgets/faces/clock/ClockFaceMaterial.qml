@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Effects
 import "../../../"
 import "../../../reusables"
 import "../christmas"
@@ -49,6 +50,16 @@ Item {
         fitHeight: root.height * 0.94 - root.hatRoom
         colorA: ThemeBackend.onSurface ?? ThemeBackend.text
         colorB: Festive.decorations ? Festive.red : (ThemeBackend.primary ?? ThemeBackend.mauve)
+
+        layer.enabled: true
+        layer.smooth: true
+        layer.effect: MultiEffect {
+            shadowEnabled: true
+            shadowColor: "#000000"
+            shadowVerticalOffset: Scaler.s(3)
+            shadowBlur: 0.55
+            shadowOpacity: 0.5
+        }
     }
 
     Loader {
