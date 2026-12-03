@@ -25,6 +25,7 @@ from versions import is_valid_version, parse_version
 
 NIX_VERSION_RE = re.compile(r'version\s*=\s*"(\d+\.\d+\.\d+)"')
 QUICKSHELL_MIN_RE = re.compile(r'MIN_QUICKSHELL_VERSION="(\d+\.\d+\.\d+)"')
+SKIVER_RE = re.compile(r"^_skiver=(\d+\.\d+\.\d+)$", re.MULTILINE)
 COMMIT40_RE = re.compile(r"^[0-9a-f]{40}$")
 LOCK_WAIT_TIMEOUT_SEC = 600.0
 
@@ -47,9 +48,18 @@ def _resolve_commit_40(repo_root: Path, raw_commit: str | None, files_map: dict)
     return hashlib.sha256(seed).hexdigest()[:40]
 
 
+def _bundled_ski_version(repo_root: Path) -> str:
+    """The Ski release the AUR package bundles, or no minimum at all when it cannot be read."""
+    try:
+        m = SKIVER_RE.search((repo_root / "packaging" / "aur" / "serpantinum" / "PKGBUILD").read_text(encoding="utf-8"))
+    except OSError:
+        m = None
+    return m.group(1) if m and is_valid_version(m.group(1)) else "0.0.0"
+
+
 def _read_local_requires(repo_root: Path) -> dict:
     sys_rev = 1
-    ski_ver = "0.7.4"
+    ski_ver = _bundled_ski_version(repo_root)
     req_path = repo_root / "install" / "requirements.json"
     if req_path.is_file():
         try:
