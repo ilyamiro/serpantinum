@@ -1117,6 +1117,9 @@
       "christmas_decorations": {
         "title": "Activer les décorations de Noël",
         "desc": "Décore la fenêtre réseau, le tableau de bord, le panneau système et les autres fenêtres du shell pour les fêtes"
+      "liquid_blur": {
+        "title": "Flou du liquid glass",
+        "desc": "Intensité du flou du liquid glass sur le fond d'écran"
       },
       "apps": {
         "loading": "Recherche des applications installées...",
