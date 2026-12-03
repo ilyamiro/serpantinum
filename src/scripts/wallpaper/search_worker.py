@@ -5,6 +5,7 @@ import http.client
 import json
 import os
 import re
+import shutil
 import signal
 import ssl
 import subprocess
@@ -121,6 +122,36 @@ def fetch_bytes(url, referer=None, max_redirects=3):
         else:
             return None
     return None
+
+
+def full_image_reachable(url, referer=None):
+    curl_bin = shutil.which("curl")
+    if not curl_bin:
+        return True
+    for ref in dict.fromkeys((referer or "", "")):
+        cmd = [
+            curl_bin, "-s", "-f", "-L",
+            "--connect-timeout", "8",
+            "--max-time", "12",
+            "-r", "0-4095",
+            "-A", USER_AGENT,
+            "-H", "Accept: image/avif,image/webp,image/apng,image/*,*/*;q=0.8",
+        ]
+        if ref:
+            cmd.extend(["-e", ref])
+        cmd.append(url)
+        try:
+            proc = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=15)
+        except Exception:
+            return True
+        if proc.returncode == 6:
+            return False
+        if proc.returncode not in (0, 22):
+            return True
+        head = proc.stdout[:4096]
+        if detect_image_ext(head) or (len(head) >= 12 and head[4:8] == b"ftyp"):
+            return True
+    return False
 
 
 def emit_event(payload):
@@ -288,6 +319,8 @@ def download_thumb_task(candidate):
     raw = fetch_bytes(candidate["thumb"], referer=candidate.get("referer"))
     ext = detect_image_ext(raw)
     if not ext:
+        return None
+    if not full_image_reachable(candidate["image"], referer=candidate.get("referer")):
         return None
     return candidate, raw, ext
 
