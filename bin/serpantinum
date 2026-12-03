@@ -792,7 +792,15 @@ case "$1" in
         ;;
     brightness)
         shift
-        exec serpantinum-core brightness "$@"
+        serpantinum-core brightness "$@" || exit $?
+        case "${1:-}" in
+            raise|lower)
+                if [ "$(get_setting "osd" '{}' | jq -r '.brightnessOnlyOnKeys // false')" = "true" ]; then
+                    quickshell -p "$MAIN_QML" ipc call osd display brightness >/dev/null 2>&1 || true
+                fi
+                ;;
+        esac
+        exit 0
         ;;
     colorpicker)
         ensure_daemon
