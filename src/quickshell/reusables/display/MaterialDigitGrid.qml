@@ -29,9 +29,10 @@ Item {
 
     readonly property var inkTable: {
         var table = [];
-        for (var i = 0; i < metrics.count; i++) {
-            var fm = metrics.objectAt(i);
-            if (!fm || fm.font.family === "") return [];
+        var metrics = [metrics75, metrics100, metrics125];
+        for (var i = 0; i < metrics.length; i++) {
+            var fm = metrics[i];
+            if (fm.font.family === "") return [];
             var rects = [];
             for (var d = 0; d < 10; d++) rects.push(fm.tightBoundingRect(String(d)));
             table.push(rects);
@@ -155,16 +156,17 @@ Item {
             : Qt.resolvedUrl("../../../assets/fonts/GoogleSansFlex.ttf")
     }
 
-    Instantiator {
-        id: metrics
-        model: root.widthSteps
-        delegate: FontMetrics {
-            font.family: root.fontName
-            font.pixelSize: 100
-            font.weight: Font.Black
-            font.variableAxes: ({ "wght": root.weight, "ROND": root.roundness, "wdth": modelData })
-        }
+    component WidthMetrics: FontMetrics {
+        property real wdth: 100
+        font.family: root.fontName
+        font.pixelSize: 100
+        font.weight: Font.Black
+        font.variableAxes: ({ "wght": root.weight, "ROND": root.roundness, "wdth": wdth })
     }
+
+    WidthMetrics { id: metrics75; wdth: root.widthSteps[0] }
+    WidthMetrics { id: metrics100; wdth: root.widthSteps[1] }
+    WidthMetrics { id: metrics125; wdth: root.widthSteps[2] }
 
     readonly property string h: hours.padStart(2, "0")
     readonly property string m: minutes === "" ? "" : minutes.padStart(2, "0")
