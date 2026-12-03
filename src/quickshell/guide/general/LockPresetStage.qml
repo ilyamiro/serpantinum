@@ -24,6 +24,7 @@ Item {
         readonly property string currentUser: I18n.t("lock.default_user")
         readonly property string faceIconPath: ""
         readonly property bool backdropSettled: true
+        readonly property bool skipIntroAnim: true
         readonly property bool isPlayingIntro: false
         readonly property bool isUnlocking: false
         property bool inputActive: true
@@ -71,7 +72,7 @@ Item {
     function subtreeReady(item) {
         if (!item) return true;
         if (item.status !== undefined && item.active !== undefined && item.source !== undefined) {
-            if (item.active && (item.status === Loader.Loading || (item.status === Loader.Null && (item.source !== "" || item.sourceComponent !== null)))) return false;
+            if (item.active && (item.status === Loader.Loading || (item.status === Loader.Null && (String(item.source || "") !== "" || item.sourceComponent !== null)))) return false;
         } else if (item.status !== undefined && item.source !== undefined && item.fillMode !== undefined) {
             if (item.status === Image.Loading) return false;
         }
@@ -90,17 +91,34 @@ Item {
 
     function capture(dir, id, width, height, onDone) {
         if (width <= 0 || height <= 0) {
-            if (onDone) onDone([]);
+            if (onDone) onDone([], false);
             return;
         }
-        let filtered = stage.jobs.filter(j => j.id !== id);
-        filtered.push({ dir: dir, id: id, width: width, height: height, onDone: onDone || null });
-        stage.jobs = filtered;
+        let replaced = [];
+        let kept = [];
+        for (let i = 0; i < stage.jobs.length; i++) {
+            if (stage.jobs[i].id === id) replaced.push(stage.jobs[i]);
+            else kept.push(stage.jobs[i]);
+        }
+        kept.push({ dir: dir, id: id, width: width, height: height, onDone: onDone || null });
+        stage.jobs = kept;
+        for (let i = 0; i < replaced.length; i++) {
+            if (replaced[i].onDone) replaced[i].onDone([], true);
+        }
         if (!stage.busy) stage.startNext();
     }
 
     function cancel(id) {
-        stage.jobs = stage.jobs.filter(j => j.id !== id);
+        let cancelled = [];
+        let kept = [];
+        for (let i = 0; i < stage.jobs.length; i++) {
+            if (stage.jobs[i].id === id) cancelled.push(stage.jobs[i]);
+            else kept.push(stage.jobs[i]);
+        }
+        stage.jobs = kept;
+        for (let i = 0; i < cancelled.length; i++) {
+            if (cancelled[i].onDone) cancelled[i].onDone([], true);
+        }
         if (stage.presetId !== id) return;
         stage.generation++;
         stage.capturing = false;
@@ -108,7 +126,7 @@ Item {
         stage.presetId = "";
         let done = stage.onDone;
         stage.onDone = null;
-        if (done) done([]);
+        if (done) done([], true);
         Qt.callLater(stage.startNext);
     }
 
@@ -137,7 +155,7 @@ Item {
         stage.grabbing = false;
         stage.presetId = "";
         stage.onDone = null;
-        if (done) done(result);
+        if (done) done(result, false);
         Qt.callLater(stage.startNext);
     }
 

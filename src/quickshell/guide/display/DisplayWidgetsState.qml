@@ -58,7 +58,7 @@ GuideTab {
     ListModel { id: userPresetsListModel }
     ListModel { id: systemPresetsListModel }
 
-    function syncPresetList(model, prevMap, prevSig, list) {
+    function syncPresetList(model, prevMap, prevSig, list, onMapReady) {
         let arr = Array.isArray(list) ? list : [];
         let nextMap = {};
         let nextSig = {};
@@ -68,7 +68,7 @@ GuideTab {
         for (let i = 0; i < arr.length; i++) {
             let item = arr[i];
             if (!item) continue;
-            let key = String(item.name || item.id || i);
+            let key = String(item.id || item.name || i);
             if (keySet[key]) continue;
             keySet[key] = true;
             keys.push(key);
@@ -87,6 +87,7 @@ GuideTab {
                 changed = true;
             }
         }
+        if (onMapReady) onMapReady(nextMap, nextSig, changed);
         for (let i = 0; i < keys.length; i++) {
             let key = keys[i];
             if (i < model.count && model.get(i).presetKey === key) continue;
@@ -99,29 +100,29 @@ GuideTab {
             }
             if (found >= 0) model.move(found, i, 1);
             else model.insert(i, { presetKey: key });
-            changed = true;
         }
-        return { map: nextMap, sig: nextSig, changed: changed };
     }
 
     function applyUserPresetsList(list) {
         let arr = Array.isArray(list) ? list : [];
-        let res = syncPresetList(userPresetsListModel, userPresetsByKey, userPresetsSigByKey, arr);
         userPresets = arr;
-        if (res.changed) {
-            userPresetsSigByKey = res.sig;
-            userPresetsByKey = res.map;
-        }
+        syncPresetList(userPresetsListModel, userPresetsByKey, userPresetsSigByKey, arr, function(nextMap, nextSig, changed) {
+            if (changed) {
+                userPresetsSigByKey = nextSig;
+                userPresetsByKey = nextMap;
+            }
+        });
     }
 
     function applySystemPresetsList(list) {
         let arr = Array.isArray(list) ? list : [];
-        let res = syncPresetList(systemPresetsListModel, systemPresetsByKey, systemPresetsSigByKey, arr);
         systemPresets = arr;
-        if (res.changed) {
-            systemPresetsSigByKey = res.sig;
-            systemPresetsByKey = res.map;
-        }
+        syncPresetList(systemPresetsListModel, systemPresetsByKey, systemPresetsSigByKey, arr, function(nextMap, nextSig, changed) {
+            if (changed) {
+                systemPresetsSigByKey = nextSig;
+                systemPresetsByKey = nextMap;
+            }
+        });
     }
 
     function reloadPresets() {
@@ -477,7 +478,7 @@ GuideTab {
         }
 
         let presetObj = {
-            id: sanitizeName.toLowerCase().replace(/ /g, "_"),
+            id: sanitizeName,
             name: sanitizeName,
             description: "",
             widgets: cleanWidgets,
@@ -489,11 +490,11 @@ GuideTab {
         presetWriter.setText(JSON.stringify(presetObj, null, 2) + "\n");
 
         displayWidgetsRoot.lastPresetsJson = "";
-        let uArr = displayWidgetsRoot.userPresets.filter(p => p.name !== sanitizeName && p.id !== presetObj.id);
+        let uArr = displayWidgetsRoot.userPresets.filter(p => p.id !== presetObj.id);
         uArr.push(presetObj);
         displayWidgetsRoot.applyUserPresetsList(uArr);
 
-        let arr = displayWidgetsRoot.availablePresets.filter(p => p.name !== sanitizeName && p.id !== presetObj.id);
+        let arr = displayWidgetsRoot.availablePresets.filter(p => p.id !== presetObj.id);
         arr.push(presetObj);
         displayWidgetsRoot.availablePresets = arr;
     }

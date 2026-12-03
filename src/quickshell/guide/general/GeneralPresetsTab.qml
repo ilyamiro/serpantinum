@@ -25,7 +25,18 @@ GuideTab {
     ListModel { id: presetsModel }
     ListModel { id: systemPresetsModel }
 
-    function syncModel(model, prevMap, prevSig, list) {
+    property bool destroyed: false
+    property int activeSurfaceCaptures: 0
+    property var captureGen: ({})
+    readonly property bool keepAlive: activeSurfaceCaptures > 0
+        || presetsProc.running
+        || pendingRuns.length > 0
+        || widgetStage.preset !== null
+        || widgetCaptureQueue.length > 0
+        || lockStage.busy
+        || lockCaptureQueue.length > 0
+
+    function syncModel(model, prevMap, prevSig, list, onMapReady) {
         let arr = Array.isArray(list) ? list : [];
         let nextMap = {};
         let nextSig = {};
@@ -54,6 +65,7 @@ GuideTab {
                 changed = true;
             }
         }
+        if (onMapReady) onMapReady(nextMap, nextSig, changed);
         for (let i = 0; i < ids.length; i++) {
             let id = ids[i];
             if (i < model.count && model.get(i).presetId === id) continue;
@@ -66,28 +78,57 @@ GuideTab {
             }
             if (found >= 0) model.move(found, i, 1);
             else model.insert(i, { presetId: id });
-            changed = true;
         }
-        return { map: nextMap, sig: nextSig, changed: changed };
     }
 
     function applyPresetsList(list) {
         let arr = Array.isArray(list) ? list : [];
-        let res = syncModel(presetsModel, presetsById, presetsSigById, arr);
         presets = arr;
-        if (res.changed) {
-            presetsSigById = res.sig;
-            presetsById = res.map;
-        }
+        syncModel(presetsModel, presetsById, presetsSigById, arr, function(nextMap, nextSig, changed) {
+            if (changed) {
+                presetsSigById = nextSig;
+                presetsById = nextMap;
+            }
+        });
     }
 
     function applySystemPresetsList(list) {
         let arr = Array.isArray(list) ? list : [];
-        let res = syncModel(systemPresetsModel, systemPresetsById, systemPresetsSigById, arr);
         systemPresets = arr;
-        if (res.changed) {
-            systemPresetsSigById = res.sig;
-            systemPresetsById = res.map;
+        syncModel(systemPresetsModel, systemPresetsById, systemPresetsSigById, arr, function(nextMap, nextSig, changed) {
+            if (changed) {
+                systemPresetsSigById = nextSig;
+                systemPresetsById = nextMap;
+            }
+        });
+    }
+
+    function pruneCaches(list) {
+        let byId = {};
+        for (let i = 0; list && i < list.length; i++) {
+            if (list[i] && list[i].id) byId[list[i].id] = list[i];
+        }
+        let nextWidgets = {};
+        let widgetsChanged = false;
+        for (let id in capturedWidgets) {
+            let p = byId[id];
+            if (p && !(p.snapshot && p.snapshot.widgets)) nextWidgets[id] = capturedWidgets[id];
+            else widgetsChanged = true;
+        }
+        if (widgetsChanged) {
+            capturedWidgets = nextWidgets;
+            PresetsCache.capturedWidgets = nextWidgets;
+        }
+        let nextLocks = {};
+        let locksChanged = false;
+        for (let id in capturedLocks) {
+            let p = byId[id];
+            if (p && !(p.snapshot && p.snapshot.lockscreen && p.snapshot.lockpanel)) nextLocks[id] = capturedLocks[id];
+            else locksChanged = true;
+        }
+        if (locksChanged) {
+            capturedLocks = nextLocks;
+            PresetsCache.capturedLocks = nextLocks;
         }
     }
 
@@ -102,13 +143,38 @@ GuideTab {
     readonly property string stripSettingsFilter: "del(.general.location, .general.avatarPath, .notifications.soundFile, .notifications.emptyGraphicPath, .wallpaperDir, .wallpaper_dir, .screenshotDir)"
     readonly property string stripPresetFilter: "del(.wallpapers) | if (.settings | type) == \"object\" then .settings |= " + stripSettingsFilter + " else . end"
 
-    function runPresets(args) {
+    function startProcessRun(run) {
+        if (destroyed) return;
         if (presetsProc.running) {
-            pendingRuns = pendingRuns.concat([args]);
+            pendingRuns = pendingRuns.concat([run]);
             return;
         }
-        presetsProc.command = ["serpantinum-core", "presets"].concat(args);
+        presetsProc.activeRun = run;
+        presetsProc.streamDone = false;
+        presetsProc.exitedDone = false;
+        presetsProc.collectedOut = "";
+        presetsProc.command = run.command;
         presetsProc.running = true;
+    }
+
+    function runPresets(args, postSave) {
+        startProcessRun({
+            command: ["serpantinum-core", "presets"].concat(args),
+            postSave: postSave || null,
+            isList: args.length > 0 && args[0] !== "widgets"
+        });
+    }
+
+    function runLockPatch(id, layers) {
+        let patch = {};
+        for (let i = 0; i < layers.length; i++) {
+            patch[layers[i].key] = { file: layers[i].file };
+        }
+        startProcessRun({
+            command: ["bash", "-c", "[ -f \"$1\" ] && jq --argjson patch \"$2\" 'if (.snapshot | type) == \"object\" then .snapshot += $patch else . end' \"$1\" > \"$1.tmp\" && mv -f \"$1.tmp\" \"$1\"", "_", presetPath(id), JSON.stringify(patch)],
+            postSave: null,
+            isList: false
+        });
     }
 
     function reloadPresets() {
@@ -163,7 +229,7 @@ GuideTab {
         };
     }
 
-    function captureSurfaces(id, onDone) {
+    function captureSurfaces(id, gen, onDone) {
         let screen = Quickshell.screens.length > 0 ? Quickshell.screens[0] : null;
         if (!screen) {
             onDone(null);
@@ -176,26 +242,37 @@ GuideTab {
         ];
         let capScale = screen.width > maxCaptureWidth ? (maxCaptureWidth / screen.width) : 1.0;
         let pending = 1;
+        let doneCalled = false;
+        activeSurfaceCaptures++;
         let finish = function() {
             pending--;
-            if (pending === 0) onDone(snapshot);
+            if (pending !== 0 || doneCalled) return;
+            doneCalled = true;
+            if (!presetsTabRoot.destroyed) {
+                presetsTabRoot.activeSurfaceCaptures = Math.max(0, presetsTabRoot.activeSurfaceCaptures - 1);
+                if (presetsTabRoot.captureGen[id] === gen) onDone(snapshot);
+            }
         };
         surfaces.forEach(function(surface) {
             let win = surface.win;
             if (!win || !win.visible || !win.snapshotItem || win.width <= 0 || win.height <= 0 || win.snapshotItem.width <= 0 || win.snapshotItem.height <= 0) return;
             let file = id + "_" + surface.key + ".png";
             let target = presetsTabRoot.presetsDir + "/" + file;
+            let rect = presetsTabRoot.surfaceRect(win, screen.width, screen.height);
             let grabSize = Qt.size(
                 Math.max(1, Math.round(win.snapshotItem.width * capScale)),
                 Math.max(1, Math.round(win.snapshotItem.height * capScale))
             );
             let started = win.snapshotItem.grabToImage(function(result) {
-                result.saveToFile(target);
+                if (!presetsTabRoot.destroyed && presetsTabRoot.captureGen[id] === gen) {
+                    if (result.saveToFile(target)) {
+                        snapshot[surface.key] = Object.assign({ file: file }, rect);
+                    }
+                }
                 finish();
             }, grabSize);
             if (!started) return;
             pending++;
-            snapshot[surface.key] = Object.assign({ file: file }, presetsTabRoot.surfaceRect(win, screen.width, screen.height));
         });
 
         finish();
@@ -222,9 +299,17 @@ GuideTab {
     property var widgetCaptureQueue: []
     property var lockCaptureQueue: []
     property var capturedWidgets: PresetsCache.capturedWidgets
+    property var capturedLocks: PresetsCache.capturedLocks
     property var capturingWidgets: ({})
     property var pendingLockIds: ({})
     property string pendingShareId: ""
+
+    function bumpGen(id) {
+        let next = Object.assign({}, captureGen);
+        next[id] = (next[id] || 0) + 1;
+        captureGen = next;
+        return next[id];
+    }
 
     function setFlag(map, id, value) {
         let next = Object.assign({}, map);
@@ -233,18 +318,56 @@ GuideTab {
         return next;
     }
 
+    function shareDocFor(preset) {
+        let extraLocks = capturedLocks[preset.id];
+        if (extraLocks && preset.snapshot) {
+            return Object.assign({}, preset, { snapshot: Object.assign({}, preset.snapshot, extraLocks) });
+        }
+        return preset;
+    }
+
     function flushPendingShare(id) {
-        if (pendingShareId !== id) return;
+        if (destroyed || pendingShareId !== id) return;
         if (capturingWidgets[id] || pendingLockIds[id]) return;
         pendingShareId = "";
         let preset = presets.find(p => p.id === id);
-        if (preset) CommunityPresets.shareBundle(preset, presetsDir, capturedWidgets[id] || null);
+        if (preset) CommunityPresets.shareBundle(shareDocFor(preset), presetsDir, capturedWidgets[id] || null);
+    }
+
+    function abortCapture(id) {
+        bumpGen(id);
+        if (pendingShareId === id) pendingShareId = "";
+        if (presetsProc.activeRun && presetsProc.activeRun.postSave && presetsProc.activeRun.postSave.id === id) {
+            presetsProc.activeRun.postSave = null;
+        }
+        if (pendingRuns.length > 0) {
+            pendingRuns = pendingRuns.map(r => (r.postSave && r.postSave.id === id) ? Object.assign({}, r, { postSave: null }) : r);
+        }
+        widgetCaptureQueue = widgetCaptureQueue.filter(q => q.id !== id);
+        lockCaptureQueue = lockCaptureQueue.filter(q => q.id !== id);
+        widgetStage.abort(id);
+        lockStage.cancel(id);
+        if (capturingWidgets[id]) capturingWidgets = setFlag(capturingWidgets, id, false);
+        if (pendingLockIds[id]) pendingLockIds = setFlag(pendingLockIds, id, false);
+    }
+
+    function abortAllCaptures() {
+        let ids = {};
+        for (let k in captureGen) ids[k] = true;
+        for (let k in capturingWidgets) ids[k] = true;
+        for (let k in pendingLockIds) ids[k] = true;
+        for (let i = 0; i < widgetCaptureQueue.length; i++) ids[widgetCaptureQueue[i].id] = true;
+        for (let i = 0; i < lockCaptureQueue.length; i++) ids[lockCaptureQueue[i].id] = true;
+        if (widgetStage.preset && widgetStage.preset.id) ids[widgetStage.preset.id] = true;
+        if (lockStage.presetId) ids[lockStage.presetId] = true;
+        for (let id in ids) abortCapture(id);
+        pendingShareId = "";
     }
 
     function subtreeReady(item) {
         if (!item) return true;
         if (item.status !== undefined && item.active !== undefined && item.source !== undefined) {
-            if (item.active && (item.status === Loader.Loading || (item.status === Loader.Null && (item.source !== "" || item.sourceComponent !== null)))) return false;
+            if (item.active && (item.status === Loader.Loading || (item.status === Loader.Null && (String(item.source || "") !== "" || item.sourceComponent !== null)))) return false;
         } else if (item.status !== undefined && item.source !== undefined && item.fillMode !== undefined) {
             if (item.status === Image.Loading) return false;
         }
@@ -310,16 +433,19 @@ GuideTab {
     }
 
     function startWidgetCapture() {
-        if (widgetStage.preset) return true;
+        if (destroyed || widgetStage.preset) return true;
         while (widgetCaptureQueue.length > 0) {
-            let id = widgetCaptureQueue[0];
+            let job = widgetCaptureQueue[0];
             widgetCaptureQueue = widgetCaptureQueue.slice(1);
+            let id = job.id;
+            if (captureGen[id] !== job.gen) continue;
             let preset = presets.find(p => p.id === id);
             let snapshot = preset ? preset.snapshot : null;
             let list = (snapshot && preset.widgets) ? preset.widgets[snapshot.screen.replace(/[^a-zA-Z0-9_-]/g, "_")] : null;
             if (list && list.length > 0) {
                 let crop = computeWidgetCrop(list, snapshot.width, snapshot.height);
                 widgetStage.generation++;
+                widgetStage.captureGenValue = job.gen;
                 widgetStage.cropX = crop.x;
                 widgetStage.cropY = crop.y;
                 widgetStage.cropW = crop.w;
@@ -340,20 +466,33 @@ GuideTab {
     }
 
     function startLockCapture() {
-        if (widgetStage.preset || widgetCaptureQueue.length > 0 || lockStage.busy) return;
+        if (destroyed || widgetStage.preset || widgetCaptureQueue.length > 0 || lockStage.busy) return;
         while (lockCaptureQueue.length > 0) {
             let job = lockCaptureQueue[0];
             lockCaptureQueue = lockCaptureQueue.slice(1);
-            if (!presetsById[job.id]) {
-                if (pendingLockIds[job.id]) pendingLockIds = setFlag(pendingLockIds, job.id, false);
+            let jobId = job.id;
+            let jobGen = job.gen;
+            if (captureGen[jobId] !== jobGen || !presetsById[jobId]) {
+                if (pendingLockIds[jobId]) pendingLockIds = setFlag(pendingLockIds, jobId, false);
                 continue;
             }
-            let jobId = job.id;
-            lockStage.capture(presetsTabRoot.presetsDir, jobId, job.width, job.height, function() {
-                if (presetsTabRoot.pendingLockIds[jobId]) {
+            lockStage.capture(presetsTabRoot.presetsDir, jobId, job.width, job.height, function(layers, aborted) {
+                if (presetsTabRoot.destroyed) return;
+                if (!aborted && presetsTabRoot.captureGen[jobId] === jobGen && presetsTabRoot.presetsById[jobId] && layers && layers.length > 0) {
+                    let lockMap = {};
+                    for (let i = 0; i < layers.length; i++) lockMap[layers[i].key] = { file: layers[i].file };
+                    let nextLocks = Object.assign({}, presetsTabRoot.capturedLocks);
+                    nextLocks[jobId] = lockMap;
+                    presetsTabRoot.capturedLocks = nextLocks;
+                    PresetsCache.capturedLocks = nextLocks;
+                    presetsTabRoot.runLockPatch(jobId, layers);
+                }
+                if (presetsTabRoot.captureGen[jobId] === jobGen && presetsTabRoot.pendingLockIds[jobId]) {
                     presetsTabRoot.pendingLockIds = presetsTabRoot.setFlag(presetsTabRoot.pendingLockIds, jobId, false);
                 }
-                presetsTabRoot.flushPendingShare(jobId);
+                if (!aborted && presetsTabRoot.captureGen[jobId] === jobGen) {
+                    presetsTabRoot.flushPendingShare(jobId);
+                }
                 Qt.callLater(presetsTabRoot.startBackgroundCaptures);
             });
             return;
@@ -375,6 +514,7 @@ GuideTab {
             property real cropW: 0
             property real cropH: 0
             property int generation: 0
+            property int captureGenValue: 0
             property int settledFrames: 0
             property real waitedMs: 0
             property bool grabbing: false
@@ -411,21 +551,22 @@ GuideTab {
                 }
             }
 
-            function finish(finishedId) {
+            function finish(finishedId, aborted) {
                 preset = null;
                 widgets = [];
                 grabbing = false;
+                if (presetsTabRoot.destroyed) return;
                 if (finishedId && presetsTabRoot.capturingWidgets[finishedId]) {
                     presetsTabRoot.capturingWidgets = presetsTabRoot.setFlag(presetsTabRoot.capturingWidgets, finishedId, false);
                 }
-                if (finishedId) presetsTabRoot.flushPendingShare(finishedId);
+                if (finishedId && !aborted) presetsTabRoot.flushPendingShare(finishedId);
                 Qt.callLater(presetsTabRoot.startBackgroundCaptures);
             }
 
             function abort(id) {
                 if (!preset || preset.id !== id) return;
                 generation++;
-                finish(id);
+                finish(id, true);
             }
         }
 
@@ -447,6 +588,7 @@ GuideTab {
             if (widgetStage.settledFrames < 3 && widgetStage.waitedMs < 2000) return;
             widgetStage.grabbing = true;
             let gen = widgetStage.generation;
+            let capGen = widgetStage.captureGenValue;
             let id = widgetStage.preset.id;
             let file = id + "_widgets.png";
             let layer = { file: file, x: widgetStage.cropX, y: widgetStage.cropY, w: widgetStage.cropW, h: widgetStage.cropH };
@@ -456,8 +598,9 @@ GuideTab {
                 Math.max(1, Math.round(widgetStage.cropH * capScale))
             );
             let started = widgetCaptureBox.grabToImage(function(result) {
-                if (gen !== widgetStage.generation || !presetsTabRoot.presetsById[id]) {
-                    if (gen === widgetStage.generation) widgetStage.finish(id);
+                if (presetsTabRoot.destroyed) return;
+                if (gen !== widgetStage.generation || presetsTabRoot.captureGen[id] !== capGen || !presetsTabRoot.presetsById[id]) {
+                    if (gen === widgetStage.generation) widgetStage.finish(id, true);
                     return;
                 }
                 if (result.saveToFile(presetsTabRoot.presetsDir + "/" + file)) {
@@ -467,9 +610,9 @@ GuideTab {
                     PresetsCache.capturedWidgets = captured;
                     presetsTabRoot.runPresets(["widgets", presetsTabRoot.presetsDir, presetsTabRoot.widgetsDir, presetsTabRoot.presetPath(id), JSON.stringify(layer)]);
                 }
-                widgetStage.finish(id);
+                widgetStage.finish(id, false);
             }, grabSize);
-            if (!started) widgetStage.finish(id);
+            if (!started) widgetStage.finish(id, false);
         }
     }
 
@@ -483,36 +626,41 @@ GuideTab {
             wallpapers: Object.assign({}, Wallpaper.screenWallpaperPaths)
         };
         if (lockLayoutLoaded) payload.lockscreen = LockLayoutStore.toData();
+        abortCapture(id);
+        let gen = captureGen[id];
         if (capturedWidgets[id]) {
             let captured = Object.assign({}, capturedWidgets);
             delete captured[id];
             capturedWidgets = captured;
             PresetsCache.capturedWidgets = captured;
         }
-        widgetCaptureQueue = widgetCaptureQueue.filter(q => q !== id);
-        lockCaptureQueue = lockCaptureQueue.filter(q => q.id !== id);
-        widgetStage.abort(id);
-        lockStage.cancel(id);
+        if (capturedLocks[id]) {
+            let locks = Object.assign({}, capturedLocks);
+            delete locks[id];
+            capturedLocks = locks;
+            PresetsCache.capturedLocks = locks;
+        }
         let hasScreen = Quickshell.screens.length > 0;
         if (hasScreen) {
             capturingWidgets = setFlag(capturingWidgets, id, true);
             if (payload.lockscreen) pendingLockIds = setFlag(pendingLockIds, id, true);
         }
-        captureSurfaces(id, function(snapshot) {
-            if (snapshot && payload.lockscreen) {
-                snapshot.lockscreen = { file: id + "_lockscreen.png" };
-                snapshot.lockpanel = { file: id + "_lockpanel.png" };
-                lockCaptureQueue = lockCaptureQueue.filter(q => q.id !== id).concat([{ id: id, width: snapshot.width, height: snapshot.height }]);
-            } else if (pendingLockIds[id]) {
-                pendingLockIds = setFlag(pendingLockIds, id, false);
-            }
+        captureSurfaces(id, gen, function(snapshot) {
             payload.snapshot = snapshot;
-            if (snapshot) {
-                widgetCaptureQueue = widgetCaptureQueue.filter(q => q !== id).concat([id]);
-            } else if (capturingWidgets[id]) {
+            let postSave = {
+                id: id,
+                gen: gen,
+                hasSnapshot: !!snapshot,
+                lockW: (snapshot && payload.lockscreen) ? snapshot.width : 0,
+                lockH: (snapshot && payload.lockscreen) ? snapshot.height : 0
+            };
+            if (!postSave.hasSnapshot && capturingWidgets[id]) {
                 capturingWidgets = setFlag(capturingWidgets, id, false);
             }
-            presetsTabRoot.runPresets(["save", presetsTabRoot.presetsDir, presetsTabRoot.widgetsDir, presetsTabRoot.presetPath(id), JSON.stringify(payload)]);
+            if ((postSave.lockW <= 0 || postSave.lockH <= 0) && pendingLockIds[id]) {
+                pendingLockIds = setFlag(pendingLockIds, id, false);
+            }
+            presetsTabRoot.runPresets(["save", presetsTabRoot.presetsDir, presetsTabRoot.widgetsDir, presetsTabRoot.presetPath(id), JSON.stringify(payload)], postSave);
         });
     }
 
@@ -533,25 +681,26 @@ GuideTab {
             pendingShareId = preset.id;
             return;
         }
+        pendingShareId = "";
         preset = presets.find(p => p.id === preset.id) || preset;
-        CommunityPresets.shareBundle(preset, presetsDir, capturedWidgets[preset.id] || null);
+        CommunityPresets.shareBundle(shareDocFor(preset), presetsDir, capturedWidgets[preset.id] || null);
     }
 
     function deletePreset(preset) {
         if (!preset || !preset.id) return;
         let id = preset.id;
-        widgetCaptureQueue = widgetCaptureQueue.filter(q => q !== id);
-        lockCaptureQueue = lockCaptureQueue.filter(q => q.id !== id);
-        widgetStage.abort(id);
-        lockStage.cancel(id);
-        if (capturingWidgets[id]) capturingWidgets = setFlag(capturingWidgets, id, false);
-        if (pendingLockIds[id]) pendingLockIds = setFlag(pendingLockIds, id, false);
-        if (pendingShareId === id) pendingShareId = "";
+        abortCapture(id);
         if (capturedWidgets[id]) {
             let captured = Object.assign({}, capturedWidgets);
             delete captured[id];
             capturedWidgets = captured;
             PresetsCache.capturedWidgets = captured;
+        }
+        if (capturedLocks[id]) {
+            let locks = Object.assign({}, capturedLocks);
+            delete locks[id];
+            capturedLocks = locks;
+            PresetsCache.capturedLocks = locks;
         }
         let next = presets.filter(p => p.id !== id);
         applyPresetsList(next);
@@ -582,6 +731,7 @@ GuideTab {
     function applyPreset(preset) {
         if (preset && !preset.isSystem) preset = presets.find(p => p.id === preset.id) || preset;
         if (!preset || !preset.settings) return;
+        abortAllCaptures();
         let settings = preset.isSystem ? CommunityPresets.mergeSettings(Config.rawSettings || {}, preset.settings) : preset.settings;
         if (preset.isSystem && preset.notificationSound && systemAssetsDir !== "") {
             settings = CommunityPresets.mergeSettings(settings, { "notifications": { "soundFile":systemAssetsDir + "/" + preset.notificationSound } });
@@ -630,29 +780,66 @@ GuideTab {
         }
     }
 
-    Process {
-        id: presetsProc
-        running: false
-        onExited: {
-            if (presetsTabRoot.pendingRuns.length === 0) return;
-            let next = presetsTabRoot.pendingRuns[0];
-            presetsTabRoot.pendingRuns = presetsTabRoot.pendingRuns.slice(1);
-            Qt.callLater(() => presetsTabRoot.runPresets(next));
-        }
-        stdout: StdioCollector {
-            onStreamFinished: {
-                let out = this.text.trim();
-                if (!out) return;
+    function finishPresetRun() {
+        if (!presetsProc.streamDone || !presetsProc.exitedDone) return;
+        let run = presetsProc.activeRun;
+        let out = presetsProc.collectedOut;
+        presetsProc.activeRun = null;
+        presetsProc.streamDone = false;
+        presetsProc.exitedDone = false;
+        presetsProc.collectedOut = "";
+        if (!destroyed && run) {
+            if (run.isList && out) {
                 if (out !== PresetsCache.raw) {
                     try {
                         let res = JSON.parse(out);
                         let list = Array.isArray(res) ? res : [];
-                        presetsTabRoot.applyPresetsList(list);
+                        applyPresetsList(list);
                         PresetsCache.presets = list;
                         PresetsCache.raw = out;
+                        pruneCaches(list);
                     } catch (e) {}
                 }
-                presetsTabRoot.startBackgroundCaptures();
+            }
+            let ps = run.postSave;
+            if (ps && captureGen[ps.id] === ps.gen) {
+                if (ps.hasSnapshot) {
+                    widgetCaptureQueue = widgetCaptureQueue.filter(q => q.id !== ps.id).concat([{ id: ps.id, gen: ps.gen }]);
+                } else if (capturingWidgets[ps.id]) {
+                    capturingWidgets = setFlag(capturingWidgets, ps.id, false);
+                }
+                if (ps.lockW > 0 && ps.lockH > 0) {
+                    lockCaptureQueue = lockCaptureQueue.filter(q => q.id !== ps.id).concat([{ id: ps.id, width: ps.lockW, height: ps.lockH, gen: ps.gen }]);
+                } else if (pendingLockIds[ps.id]) {
+                    pendingLockIds = setFlag(pendingLockIds, ps.id, false);
+                }
+                flushPendingShare(ps.id);
+                startBackgroundCaptures();
+            }
+        }
+        if (!destroyed && pendingRuns.length > 0) {
+            let next = pendingRuns[0];
+            pendingRuns = pendingRuns.slice(1);
+            Qt.callLater(() => presetsTabRoot.startProcessRun(next));
+        }
+    }
+
+    Process {
+        id: presetsProc
+        running: false
+        property var activeRun: null
+        property bool streamDone: false
+        property bool exitedDone: false
+        property string collectedOut: ""
+        onExited: {
+            presetsProc.exitedDone = true;
+            presetsTabRoot.finishPresetRun();
+        }
+        stdout: StdioCollector {
+            onStreamFinished: {
+                presetsProc.collectedOut = this.text.trim();
+                presetsProc.streamDone = true;
+                presetsTabRoot.finishPresetRun();
             }
         }
     }
@@ -689,6 +876,10 @@ GuideTab {
             reloadPresets();
             reloadSystemPresets();
         }
+    }
+
+    Component.onDestruction: {
+        destroyed = true;
     }
 
     Process {

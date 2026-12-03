@@ -31,6 +31,7 @@ BarPillFaceBase {
 
     readonly property bool effectiveShowPercent: root.isDesktop ? false : showPercent
     readonly property bool effectiveShowIcon: root.isDesktop ? true : showIcon
+    readonly property bool skipIntroAnim: root.isPreview || (activeTarget ? activeTarget.skipIntroAnim === true : false)
 
     property bool isDesktop: isPreview ? false : (UPower.displayDevice.ready ? !UPower.displayDevice.isLaptopBattery : SystemInfo.isDesktop)
     readonly property int batCap: isPreview ? 82 : (UPower.displayDevice.ready ? Math.round(UPower.displayDevice.percentage * 100) : 0)
@@ -190,7 +191,7 @@ BarPillFaceBase {
 
             Rectangle {
                 id: batPill
-                property bool initAnimTrigger: root.isPreview
+                property bool initAnimTrigger: root.skipIntroAnim
 
                 property real value: root.isDesktop ? 0.0 : (root.isPreview ? 0.82 : (UPower.displayDevice.ready ? UPower.displayDevice.percentage : 0.0))
                 property real animValue: value
@@ -255,7 +256,7 @@ BarPillFaceBase {
                 clip: true
 
                 Timer {
-                    running: !root.isPreview && (!module || module.moduleActive) && root.showLayout && !batPill.initAnimTrigger
+                    running: !root.skipIntroAnim && (!module || module.moduleActive) && root.showLayout && !batPill.initAnimTrigger
                     interval: 150
                     onTriggered: batPill.initAnimTrigger = true
                 }
@@ -263,9 +264,9 @@ BarPillFaceBase {
                 opacity: initAnimTrigger ? 1.0 : 0.0
                 transform: Translate {
                     y: batPill.initAnimTrigger ? 0 : s(15)
-                    Behavior on y { NumberAnimation { duration: 620; easing.type: Easing.OutQuint } }
+                    Behavior on y { enabled: !root.skipIntroAnim; NumberAnimation { duration: 620; easing.type: Easing.OutQuint } }
                 }
-                Behavior on opacity { NumberAnimation { duration: 400; easing.type: Easing.OutCubic } }
+                Behavior on opacity { enabled: !root.skipIntroAnim; NumberAnimation { duration: 400; easing.type: Easing.OutCubic } }
 
                 Loader {
                     anchors.fill: parent
@@ -469,7 +470,7 @@ BarPillFaceBase {
                 property real value: root.isDesktop ? 0.0 : (root.isPreview ? 0.82 : (UPower.displayDevice.ready ? UPower.displayDevice.percentage : 0.0))
                 property color baseAccentColor: root.batDynamicColor
                 property color accentColor: sideBatMouseArea.pressed ? Qt.darker(baseAccentColor, 1.15) : (sideBatMouseArea.containsMouse ? Qt.lighter(baseAccentColor, 1.08) : baseAccentColor)
-                property bool initAnimTrigger: root.isPreview
+                property bool initAnimTrigger: root.skipIntroAnim
 
                 property real animValue: value
                 Behavior on animValue { NumberAnimation { duration: 600; easing.type: Easing.OutQuint } }
@@ -487,7 +488,7 @@ BarPillFaceBase {
                 }
 
                 Timer {
-                    running: !root.isPreview && (!module || module.moduleActive) && root.showLayout && !batBtn.initAnimTrigger
+                    running: !root.skipIntroAnim && (!module || module.moduleActive) && root.showLayout && !batBtn.initAnimTrigger
                     interval: 150
                     onTriggered: batBtn.initAnimTrigger = true
                 }
@@ -495,9 +496,9 @@ BarPillFaceBase {
                 opacity: initAnimTrigger ? 1.0 : 0.0
                 transform: Translate {
                     x: batBtn.initAnimTrigger ? 0 : s(15)
-                    Behavior on x { NumberAnimation { duration: 620; easing.type: Easing.OutQuint } }
+                    Behavior on x { enabled: !root.skipIntroAnim; NumberAnimation { duration: 620; easing.type: Easing.OutQuint } }
                 }
-                Behavior on opacity { NumberAnimation { duration: 400; easing.type: Easing.OutCubic } }
+                Behavior on opacity { enabled: !root.skipIntroAnim; NumberAnimation { duration: 400; easing.type: Easing.OutCubic } }
 
                 Loader {
                     anchors.fill: parent
