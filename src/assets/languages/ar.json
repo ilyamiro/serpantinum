@@ -1480,7 +1480,7 @@
         "search_provider": {
           "title": "مزوّد البحث عن الخلفيات",
           "desc": "المكان الذي يبحث فيه منتقي الخلفيات عن خلفيات عبر الإنترنت",
-          "ddg": "DuckDuckGo",
+          "ddg": "بحث الويب",
           "wallhaven": "Wallhaven"
         },
         "picker_style": {
@@ -2636,6 +2636,7 @@
       "snakeLength": "الطول",
       "snakeSpeed": "السرعة",
       "lyricsAlignment": "محاذاة الكلمات",
+      "lyricsFontSize": "حجم الخط",
       "lyricsLines": "عدد الأسطر",
       "textContent": "النص",
       "hideText": "إخفاء النص",

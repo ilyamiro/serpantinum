@@ -1091,7 +1091,7 @@
         "search_provider": {
           "title": "Penyedia pencarian wallpaper",
           "desc": "Tempat pemilih wallpaper mencari wallpaper secara online",
-          "ddg": "DuckDuckGo",
+          "ddg": "Pencarian web",
           "wallhaven": "Wallhaven"
         },
         "picker_style": {
@@ -2281,6 +2281,7 @@
       "snakeSpeed": "Kecepatan",
       "lyricsLines": "Baris",
       "lyricsAlignment": "Perataan",
+      "lyricsFontSize": "Ukuran font",
       "textContent": "Teks",
       "hideText": "Sembunyikan teks",
       "lineThickness": "Ketebalan",

@@ -686,6 +686,7 @@
       "snakeSpeed": "速度",
       "lyricsLines": "行数",
       "lyricsAlignment": "配置",
+      "lyricsFontSize": "フォントサイズ",
       "textContent": "テキスト",
       "hideText": "テキストを非表示",
       "lineThickness": "太さ",
@@ -2233,7 +2234,7 @@
         "search_provider": {
           "title": "壁紙の検索プロバイダー",
           "desc": "壁紙ピッカーがオンラインで壁紙を検索する場所",
-          "ddg": "DuckDuckGo",
+          "ddg": "ウェブ検索",
           "wallhaven": "Wallhaven"
         },
         "picker_style": {

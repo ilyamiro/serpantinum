@@ -23,6 +23,7 @@ BarPillFaceBase {
     pillSourceComponent: root.isVertical ? sideButtonComponent : topButtonComponent
 
     readonly property bool lockLook: activeTarget ? activeTarget.lockLook === true : false
+    readonly property bool skipIntroAnim: root.isPreview || (activeTarget ? activeTarget.skipIntroAnim === true : false)
     readonly property string kbLayout: KeyboardLayout.layout
     readonly property var kbPill: pillLoader.item
     readonly property bool wantsLayout: !root.isPreview && (!module || module.moduleActive)
@@ -84,7 +85,7 @@ BarPillFaceBase {
 
         ClickButton {
             id: kbPill
-            property bool initAnimTrigger: root.isPreview
+            property bool initAnimTrigger: root.skipIntroAnim
             height: s(root.lockLook ? 36 : (root.isCompact ? 28 : 30))
             maxWidth: s(root.isCompact ? 96 : 100)
             cornerRadius: root.lockLook ? ThemeBackend.borderRadius : Math.max(0, ThemeBackend.borderRadius - s(2))
@@ -104,10 +105,10 @@ BarPillFaceBase {
                 NumberAnimation { duration: 480; easing.type: Easing.OutQuint }
             }
 
-            Timer { running: !root.isPreview && (!module || module.moduleActive) && root.showLayout && !kbPill.initAnimTrigger; interval: 70; onTriggered: kbPill.initAnimTrigger = true }
+            Timer { running: !root.skipIntroAnim && (!module || module.moduleActive) && root.showLayout && !kbPill.initAnimTrigger; interval: 70; onTriggered: kbPill.initAnimTrigger = true }
             opacity: initAnimTrigger ? 1.0 : 0.0
-            transform: Translate { y: kbPill.initAnimTrigger ? 0 : s(15); Behavior on y { NumberAnimation { duration: 620; easing.type: Easing.OutQuint } } }
-            Behavior on opacity { NumberAnimation { duration: 400; easing.type: Easing.OutCubic } }
+            transform: Translate { y: kbPill.initAnimTrigger ? 0 : s(15); Behavior on y { enabled: !root.skipIntroAnim; NumberAnimation { duration: 620; easing.type: Easing.OutQuint } } }
+            Behavior on opacity { enabled: !root.skipIntroAnim; NumberAnimation { duration: 400; easing.type: Easing.OutCubic } }
 
             onClicked: root.switchLayout()
 

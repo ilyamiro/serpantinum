@@ -1107,7 +1107,7 @@
         "search_provider": {
           "title": "Izvor pretraživanja pozadina",
           "desc": "Gdje birač pozadina traži pozadine na internetu",
-          "ddg": "DuckDuckGo",
+          "ddg": "Web pretraživanje",
           "wallhaven": "Wallhaven"
         },
         "picker_style": {
@@ -2281,6 +2281,7 @@
       "snakeSpeed": "Brzina",
       "lyricsLines": "Retci",
       "lyricsAlignment": "Poravnanje",
+      "lyricsFontSize": "Veličina fonta",
       "usageStyle": "Stil",
       "lineThickness": "Debljina",
       "visualizerStyle": "Stil vizualizatora",

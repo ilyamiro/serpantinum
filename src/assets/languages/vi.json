@@ -1091,7 +1091,7 @@
         "search_provider": {
           "title": "Nguồn tìm kiếm hình nền",
           "desc": "Nơi trình chọn hình nền tìm hình nền trực tuyến",
-          "ddg": "DuckDuckGo",
+          "ddg": "Tìm kiếm trên web",
           "wallhaven": "Wallhaven"
         },
         "picker_style": {
@@ -2281,6 +2281,7 @@
       "snakeSpeed": "Tốc độ",
       "lyricsLines": "Dòng",
       "lyricsAlignment": "Căn chỉnh",
+      "lyricsFontSize": "Cỡ chữ",
       "textContent": "Văn bản",
       "hideText": "Ẩn văn bản",
       "lineThickness": "Độ dày",

@@ -11,8 +11,8 @@ Rectangle {
     id: presetCard
     required property var tab
     required property real tileWidth
-    required property var modelData
-    required property int index
+    property var modelData: ({})
+    property int index: 0
     readonly property var rootObj: tab.rootObj
 
     property color accentColor: ThemeBackend.surface0
@@ -70,6 +70,7 @@ Rectangle {
 
     readonly property var snapshotLayers: snapshot ? [snapshot.dock, snapshot.bar].filter(l => l && l.file) : []
     readonly property var widgetsLayer: (snapshot && snapshot.widgets) ? snapshot.widgets : (modelData.isSystem ? null : (tab.capturedWidgets[modelData.id] || null))
+    readonly property bool widgetsCapturing: !modelData.isSystem && !!modelData.id && !!tab.capturingWidgets[modelData.id]
 
     function layerSource(layer) {
         return layer ? ("file://" + tab.presetDir(modelData) + "/" + layer.file + "?v=" + (modelData.created || 0)) : "";
@@ -194,7 +195,7 @@ Rectangle {
             enabled: false
 
             Repeater {
-                model: (presetCard.widgetsLayer && widgetsImage.status !== Image.Error) ? [] : presetCard.previewWidgets
+                model: (presetCard.widgetsCapturing || (presetCard.widgetsLayer && widgetsImage.status !== Image.Error)) ? [] : presetCard.previewWidgets
                 delegate: WidgetPresetMiniWidget {
                     tab: presetCard.tab
                     monName: presetCard.previewScreen

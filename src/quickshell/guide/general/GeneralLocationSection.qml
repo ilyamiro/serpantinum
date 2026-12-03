@@ -62,7 +62,7 @@ SettingsBlob {
 
         ClickButton {
             implicitHeight: rootObj.s(32)
-            buttonText: Location.city
+            buttonText: Location.city || (Location.hasValidCoordinates ? Location.latitude.toFixed(2) + ", " + Location.longitude.toFixed(2) : I18n.t("guide.about.unknown", "Unknown"))
             buttonIcon: "󰍎"
             accentColor: ThemeBackend.surface0
             textColor: ThemeBackend.text

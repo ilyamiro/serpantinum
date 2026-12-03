@@ -1091,7 +1091,7 @@
         "search_provider": {
           "title": "배경화면 검색 제공자",
           "desc": "배경화면 선택기가 온라인에서 배경화면을 검색하는 곳",
-          "ddg": "DuckDuckGo",
+          "ddg": "웹 검색",
           "wallhaven": "Wallhaven"
         },
         "picker_style": {
@@ -2281,6 +2281,7 @@
       "snakeSpeed": "속도",
       "lyricsLines": "줄 수",
       "lyricsAlignment": "정렬",
+      "lyricsFontSize": "글꼴 크기",
       "textContent": "텍스트",
       "hideText": "텍스트 숨기기",
       "lineThickness": "두께",

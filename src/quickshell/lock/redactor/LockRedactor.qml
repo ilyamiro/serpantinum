@@ -126,6 +126,14 @@ Scope {
                 readonly property bool panelMode: win.page === 1 && win.selProxy === null && panelStage.panelSelected
                 readonly property bool canNudge: win.selProxy !== null && !toolbar.panelOpen && !imagePickerHost.isOpen
                 readonly property Item chromeTarget: win.selProxy ? win.selProxy : (win.panelMode ? panelStage.selectionItem : null)
+                property Item shownTarget: null
+                property Item shownProxy: null
+
+                onChromeTargetChanged: {
+                    if (!win.chromeTarget) return;
+                    win.shownTarget = win.chromeTarget;
+                    win.shownProxy = win.selProxy;
+                }
 
                 Behavior on pageProgress { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
 
@@ -266,7 +274,7 @@ Scope {
                     readonly property real k: Math.max(0.05, Math.min(ui.width * 0.84 / win.screenW, pager.height * 0.99 / win.screenH))
 
                     readonly property var chromeBounds: {
-                        let target = win.chromeTarget;
+                        let target = win.shownTarget;
                         if (!target) return { x: 0, y: 0, w: 0, h: 0 };
                         win.page;
                         win.pageProgress;
@@ -423,27 +431,27 @@ Scope {
                         margin: Scaler.s(14)
                         allowSidePlacement: false
 
-                        readonly property bool hasProxy: win.selProxy !== null
-                        readonly property string pType: chrome.hasProxy ? win.selProxy.pType : ""
-                        readonly property string pVariant: chrome.hasProxy ? win.selProxy.pVariant : ""
+                        readonly property bool hasProxy: win.shownProxy !== null
+                        readonly property string pType: chrome.hasProxy ? win.shownProxy.pType : ""
+                        readonly property string pVariant: chrome.hasProxy ? win.shownProxy.pVariant : ""
 
-                        itemWidth: chrome.hasProxy ? win.selProxy.gW : LockLayoutStore.panelW
-                        itemHeight: chrome.hasProxy ? win.selProxy.gH : LockLayoutStore.panelH
-                        defaultWidth: chrome.hasProxy ? win.selProxy.getDefaultSize().w : LockLayoutStore.defaultPanelW
-                        itemOpacity: chrome.hasProxy ? win.selProxy.pOpacity : LockLayoutStore.panelOpacity
+                        itemWidth: chrome.hasProxy ? win.shownProxy.gW : LockLayoutStore.panelW
+                        itemHeight: chrome.hasProxy ? win.shownProxy.gH : LockLayoutStore.panelH
+                        defaultWidth: chrome.hasProxy ? win.shownProxy.getDefaultSize().w : LockLayoutStore.defaultPanelW
+                        itemOpacity: chrome.hasProxy ? win.shownProxy.pOpacity : LockLayoutStore.panelOpacity
                         showScale: chrome.hasProxy
                         showRotate: chrome.hasProxy
                         showReset: chrome.hasProxy
-                        showDelete: chrome.hasProxy && win.selProxy.deletable
-                        showDuplicate: chrome.hasProxy && win.selProxy.deletable
-                        showBottomRow: chrome.hasProxy || win.panelMode
+                        showDelete: chrome.hasProxy && win.shownProxy.deletable
+                        showDuplicate: chrome.hasProxy && win.shownProxy.deletable
+                        showBottomRow: win.shownTarget !== null
 
                         topSettings: chrome.hasProxy ? LockElementRegistry.additionalSettings(chrome.pType, "top", chrome.pVariant) : []
                         bottomSettings: chrome.hasProxy ? LockElementRegistry.additionalSettings(chrome.pType, "bottom", chrome.pVariant) : []
                         variants: chrome.hasProxy ? LockElementRegistry.variantList(chrome.pType) : []
                         currentVariant: chrome.pVariant
-                        targetItem: chrome.hasProxy ? win.selProxy.faceItem : null
-                        targetData: chrome.hasProxy ? win.selProxy.rowData : null
+                        targetItem: chrome.hasProxy ? win.shownProxy.faceItem : null
+                        targetData: chrome.hasProxy ? win.shownProxy.rowData : null
                         typeData: (chrome.hasProxy && LockElementRegistry.isWidget(chrome.pType)) ? WidgetRegistry.types[LockElementRegistry.widgetKey(chrome.pType)] : null
                         hostOwner: win.activeScene
                         settingsRevision: LockLayoutStore.revision

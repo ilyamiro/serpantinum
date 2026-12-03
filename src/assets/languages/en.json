@@ -1107,7 +1107,7 @@
         "search_provider": {
           "title": "Wallpaper search provider",
           "desc": "Where the wallpaper picker searches for wallpapers online",
-          "ddg": "DuckDuckGo",
+          "ddg": "Web search",
           "wallhaven": "Wallhaven"
         },
         "picker_style": {
@@ -2281,6 +2281,7 @@
       "snakeSpeed": "Speed",
       "lyricsLines": "Lines",
       "lyricsAlignment": "Alignment",
+      "lyricsFontSize": "Font size",
       "usageStyle": "Style",
       "lineThickness": "Thickness",
       "visualizerStyle": "Visualizer style",

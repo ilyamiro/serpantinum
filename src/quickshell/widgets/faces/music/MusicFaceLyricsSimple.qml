@@ -34,6 +34,7 @@ Item {
     property int lyricsLines: 1
     property string lyricsAlignment: "left"
     property bool hideText: false
+    property real lyricsFontSize: 100
 
     function getThemePrimaryColor() {
         if (typeof ThemeBackend !== "undefined") {
@@ -56,7 +57,7 @@ Item {
     readonly property real effectiveSize: Math.sqrt((root.width / Math.max(1, refWidth)) * (root.height / Math.max(1, refHeight)))
     readonly property real fontScale: Math.pow(Math.max(0.3, effectiveSize), 0.38)
 
-    readonly property real baseActiveFont: Math.max(Scaler.s(11), Math.min(root.height * 0.24, Scaler.s(15) * fontScale))
+    readonly property real baseActiveFont: Math.max(Scaler.s(11), Math.min(root.height * 0.24, Scaler.s(15) * fontScale)) * Math.max(50, Math.min(200, root.lyricsFontSize)) / 100
 
     LyricsView {
         id: lyricsViewport

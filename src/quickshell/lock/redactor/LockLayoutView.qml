@@ -12,6 +12,7 @@ Item {
     property real reveal: 1
     property real coreLeft: 0
     property real coreRight: 1e9
+    property bool asyncFaces: false
     readonly property var passwordInput: view.passwordItem ? view.passwordItem.input : null
     readonly property var itemsModel: LockLayoutStore.modelFor(view.scope)
     readonly property bool mediaReady: !view.ctx || view.ctx.backdropSettled !== false
@@ -83,6 +84,7 @@ Item {
 
                 Loader {
                     id: faceLoader
+                    asynchronous: view.asyncFaces
                     width: slot.scaled && slot.refW > 0 ? slot.refW : rotatable.width
                     height: slot.scaled && slot.refH > 0 ? slot.refH : rotatable.height
                     scale: slot.scaled && slot.refW > 0 ? rotatable.width / slot.refW : 1

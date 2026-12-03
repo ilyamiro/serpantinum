@@ -33,6 +33,7 @@ Item {
         property bool isCompact: false
         property bool lockLook: true
         property bool isPreview: false
+        property bool skipIntroAnim: !!(el.ctx && el.ctx.skipIntroAnim)
         property bool moduleActive: true
         property string orientation: "horizontal"
         property real thickness: Math.round(Scaler.s(34))

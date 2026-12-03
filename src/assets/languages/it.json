@@ -1091,7 +1091,7 @@
         "search_provider": {
           "title": "Fornitore di ricerca sfondi",
           "desc": "Dove il selettore di sfondi cerca sfondi online",
-          "ddg": "DuckDuckGo",
+          "ddg": "Ricerca web",
           "wallhaven": "Wallhaven"
         },
         "picker_style": {
@@ -2281,6 +2281,7 @@
       "snakeSpeed": "Velocità",
       "lyricsLines": "Righe",
       "lyricsAlignment": "Allineamento",
+      "lyricsFontSize": "Dimensione carattere",
       "textContent": "Testo",
       "hideText": "Nascondi testo",
       "lineThickness": "Spessore",

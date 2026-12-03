@@ -1091,7 +1091,7 @@
         "search_provider": {
           "title": "Duvar kağıdı arama sağlayıcısı",
           "desc": "Duvar kağıdı seçicisinin çevrimiçi duvar kağıdı aradığı yer",
-          "ddg": "DuckDuckGo",
+          "ddg": "Web araması",
           "wallhaven": "Wallhaven"
         },
         "picker_style": {
@@ -2281,6 +2281,7 @@
       "snakeSpeed": "Hız",
       "lyricsLines": "Satırlar",
       "lyricsAlignment": "Hizalama",
+      "lyricsFontSize": "Yazı tipi boyutu",
       "textContent": "Metin",
       "hideText": "Metni gizle",
       "lineThickness": "Kalınlık",

@@ -1091,7 +1091,7 @@
         "search_provider": {
           "title": "Պաստառների որոնման մատակարար",
           "desc": "Որտեղ է պաստառների ընտրիչը որոնում պաստառներ առցանց",
-          "ddg": "DuckDuckGo",
+          "ddg": "Վեբ որոնում",
           "wallhaven": "Wallhaven"
         },
         "picker_style": {
@@ -2281,6 +2281,7 @@
       "snakeSpeed": "Արագություն",
       "lyricsLines": "Տողեր",
       "lyricsAlignment": "Հավասարեցում",
+      "lyricsFontSize": "Տառաչափ",
       "textContent": "Տեքստ",
       "hideText": "Թաքցնել տեքստը",
       "lineThickness": "Հաստություն",

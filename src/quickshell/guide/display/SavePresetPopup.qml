@@ -34,8 +34,8 @@ GuideModal {
             presetNameInput.triggerShake();
             return;
         }
-        savePresetPopup.saveRequested(name, targetMonitor, targetWidgets);
         close();
+        savePresetPopup.saveRequested(name, targetMonitor, targetWidgets);
     }
 
     function getScreen(monName) {
@@ -179,7 +179,7 @@ GuideModal {
                     fillMode: Image.PreserveAspectCrop
                     smooth: true
                     cache: true
-                    asynchronous: false
+                    asynchronous: true
                 }
 
                 Rectangle {
@@ -232,7 +232,7 @@ GuideModal {
                                 width: curMiniContainer.resolvedW
                                 height: curMiniContainer.resolvedH
                                 rotation: curMiniContainer.faceRotation
-                                asynchronous: false
+                                asynchronous: true
                                 source: savePresetPopup.getFaceUrl(curMiniContainer.typeStr, curMiniContainer.variantStr)
                                 onLoaded: {
                                     if (item) {
