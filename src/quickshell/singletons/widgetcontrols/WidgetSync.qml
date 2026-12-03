@@ -17,6 +17,7 @@ QtObject {
     signal presetApplied(string monitor, var widgetsList)
     signal bringToFrontRequested(string monitor, string widgetId)
     signal redactModeChanged(string monitor, bool active)
+    signal redactorOpenRequested(string monitor, string widgetId)
 
     function matchesMonitor(a: string, b: string): bool {
         let sa = String(a || "").trim().toLowerCase();
@@ -88,5 +89,9 @@ QtObject {
 
     function setRedactMode(monitor: string, active: bool): void {
         root.redactModeChanged(monitor, active);
+    }
+
+    function openRedactor(monitor: string, widgetId: string): void {
+        root.redactorOpenRequested(monitor || "", widgetId || "");
     }
 }

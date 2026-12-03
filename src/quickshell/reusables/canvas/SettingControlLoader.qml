@@ -399,29 +399,13 @@ Loader {
             implicitHeight: Scaler.s((loader.setting && loader.setting.height) ? loader.setting.height : 34)
 
             function loadFonts() {
-                let seen = new Set();
-                let names = [];
-                let add = function(name) {
-                    let key = name.toLowerCase().trim();
-                    if (key === "" || seen.has(key)) return;
-                    for (let i = 0; i < fontRoot.blockedPatterns.length; i++) {
-                        if (key.indexOf(fontRoot.blockedPatterns[i]) !== -1) return;
-                    }
-                    seen.add(key);
-                    names.push(name);
-                };
-                let bundled = ThemeBackend.bundledNames || [];
-                for (let i = 0; i < bundled.length; i++) add(bundled[i]);
-                let rest = [];
-                let raw = Qt.fontFamilies();
-                for (let i = 0; i < raw.length; i++) {
-                    if (!seen.has(raw[i].toLowerCase().trim())) rest.push(raw[i]);
-                }
-                rest.sort(function(a, b) { return a.localeCompare(b); });
-                for (let i = 0; i < rest.length; i++) add(rest[i]);
+                let base = CanvasGeometry.systemFontFamilies(() => Qt.fontFamilies(), ThemeBackend.bundledNames || [], fontRoot.blockedPatterns);
                 let cur = loader.readValue();
-                if (cur) add(String(cur));
-                fontRoot.fontNames = names;
+                if (cur && base.indexOf(String(cur)) === -1) {
+                    fontRoot.fontNames = base.concat([String(cur)]);
+                } else {
+                    fontRoot.fontNames = base;
+                }
             }
 
             function syncFromTarget() {

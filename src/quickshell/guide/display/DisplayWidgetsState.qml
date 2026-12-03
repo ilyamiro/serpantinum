@@ -609,9 +609,7 @@ GuideTab {
     }
 
     function openRedactor(mon) {
-        let dir = (typeof Caching !== "undefined" && Caching.serpantinumDir) ? Caching.serpantinumDir : "";
-        let scriptPath = dir ? (dir + "/scripts/redactor.sh") : "redactor.sh";
-        Quickshell.execDetached(["bash", scriptPath, mon || ""]);
+        WidgetSync.openRedactor(mon || "", "");
         if (rootObj && typeof rootObj.closePopup === "function") {
             rootObj.closePopup();
         } else {

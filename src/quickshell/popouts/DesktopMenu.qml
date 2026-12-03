@@ -88,12 +88,14 @@ PopoutMenuWindow {
     property real menuOffset: s(3)
 
     readonly property var dockInfo: SurfaceRegistry.dockAvoidance(desktopMenuWindow.screen)
+    readonly property real dockLeft: (dockInfo.enabled && !dockInfo.autohide && dockInfo.position === "left") ? dockInfo.thickness : 0
+    readonly property real dockRight: (dockInfo.enabled && !dockInfo.autohide && dockInfo.position === "right") ? dockInfo.thickness : 0
+    readonly property real dockTop: (dockInfo.enabled && !dockInfo.autohide && dockInfo.position === "top") ? dockInfo.thickness : 0
+    readonly property real dockBottom: (dockInfo.enabled && !dockInfo.autohide && dockInfo.position === "bottom") ? dockInfo.thickness : 0
 
     readonly property real clampedX: {
         let w = menuWidth;
         let margin = s(8);
-        let dockLeft = SurfaceRegistry.dockMarginFor(desktopMenuWindow.screen, "left");
-        let dockRight = SurfaceRegistry.dockMarginFor(desktopMenuWindow.screen, "right");
         let maxRight = desktopMenuWindow.width - margin - dockRight;
         let minLeft = margin + dockLeft;
         let off = (targetX + w > maxRight) ? -menuOffset : menuOffset;
@@ -106,8 +108,6 @@ PopoutMenuWindow {
     readonly property real clampedY: {
         let h = menuHeight;
         let margin = s(8);
-        let dockTop = SurfaceRegistry.dockMarginFor(desktopMenuWindow.screen, "top");
-        let dockBottom = SurfaceRegistry.dockMarginFor(desktopMenuWindow.screen, "bottom");
         let maxBottom = desktopMenuWindow.height - margin - dockBottom;
         let minTop = margin + dockTop;
         let off = (targetY + h > maxBottom) ? -menuOffset : menuOffset;
@@ -162,9 +162,7 @@ PopoutMenuWindow {
         DesktopMenuController.hide();
         let targetId = selectedWidgetId !== undefined ? String(selectedWidgetId) : "";
         let mon = (desktopMenuWindow.screen && desktopMenuWindow.screen.name) ? desktopMenuWindow.screen.name : ((DesktopMenuController.screen && DesktopMenuController.screen.name) ? DesktopMenuController.screen.name : "");
-        let dir = (typeof Caching !== "undefined" && Caching.serpantinumDir) ? Caching.serpantinumDir : "";
-        let scriptPath = dir ? (dir + "/scripts/redactor.sh") : "redactor.sh";
-        Quickshell.execDetached(["bash", scriptPath, mon, targetId]);
+        WidgetSync.openRedactor(mon, targetId);
     }
 
     function openGuide(tab) {

@@ -33,16 +33,25 @@ Item {
     property bool surfaceEnabled: true
     property bool alwaysOn: false
 
+    property bool completed: false
+
     Component.onCompleted: {
         inheritedOwner = findInheritedOwner();
+        coordOwner = findCoordOwner();
+        sharedProvider = findSharedProvider();
         nestLevel = (standalone || inheritedOwner !== null) ? 0 : Nesting.nestLevel(root, null, true);
+        completed = true;
+        if (active) refreshGeometry();
     }
     readonly property bool transitioning: engine ? (engine.transitionProgress > 0.0 && engine.transitionProgress < 1.0) : false
+    readonly property bool needsOldLayer: engine !== null && (transitioning || engine.isPreloading || engine.transitionProgress < 1.0)
     property int frame: 0
 
     property var screenOverride: null
     property bool useSnapshot: false
     property Item inheritedOwner: null
+    property Item coordOwner: null
+    property Item sharedProvider: null
     readonly property var inheritedScreen: inheritedOwner ? inheritedOwner.glassScreen : null
     readonly property Item inheritedSpace: (inheritedOwner && inheritedOwner.glassSpace) ? inheritedOwner.glassSpace : null
 
@@ -57,7 +66,33 @@ Item {
         return null;
     }
 
-    onParentChanged: inheritedOwner = findInheritedOwner()
+    function findCoordOwner() {
+        let e = root.parent;
+        let d = 0;
+        while (e && d < 64) {
+            if (e.glassCoordSpace !== undefined) return e;
+            e = e.parent;
+            d++;
+        }
+        return null;
+    }
+
+    function findSharedProvider() {
+        let e = root.parent;
+        let d = 0;
+        while (e && d < 64) {
+            if (e.glassWallpaperProvider !== undefined) return e.glassWallpaperProvider;
+            e = e.parent;
+            d++;
+        }
+        return null;
+    }
+
+    onParentChanged: {
+        inheritedOwner = findInheritedOwner();
+        coordOwner = findCoordOwner();
+        sharedProvider = findSharedProvider();
+    }
     readonly property var effectiveScreenOverride: screenOverride ? screenOverride : inheritedScreen
     readonly property bool snapshotMode: useSnapshot || inheritedOwner !== null
 
@@ -65,9 +100,10 @@ Item {
     readonly property var hostScreen: effectiveScreenOverride ? effectiveScreenOverride : (hostWindow ? hostWindow.screen : null)
     readonly property string screenName: hostScreen && hostScreen.name ? hostScreen.name : ""
     readonly property bool parentVisible: parent ? parent.visible : true
-    readonly property bool active: surfaceEnabled && parentVisible && (alwaysOn || (ThemeBackend.blurBackground && ThemeBackend.elementOpacity < 0.999)) && width > 0 && height > 0 && hostScreen !== null && (hostWindow ? hostWindow.visible : true)
+    readonly property bool active: completed && surfaceEnabled && parentVisible && (alwaysOn || (ThemeBackend.blurBackground && ThemeBackend.elementOpacity < 0.999)) && width > 0 && height > 0 && hostScreen !== null && (hostWindow ? hostWindow.visible : true)
 
     readonly property var engine: snapshotMode ? null : (Wallpaper.engines[screenName] || null)
+    readonly property bool useSharedProvider: sharedProvider !== null && sharedProvider.live && !snapshotMode && sharedProvider.screenName === screenName && sharedProvider.newLayer !== null
 
     property real imageX: 0
     property real imageY: 0
@@ -93,8 +129,8 @@ Item {
     }
 
     readonly property int incomingSlot: engine ? engine.activeLayer : 0
-    readonly property string newSource: layerSource(incomingSlot)
-    readonly property string oldSource: engine ? layerSource(incomingSlot === 0 ? 1 : 0) : ""
+    readonly property string newSource: (!root.useSharedProvider && root.active) ? layerSource(incomingSlot) : ""
+    readonly property string oldSource: (!root.useSharedProvider && root.active && root.needsOldLayer) ? layerSource(incomingSlot === 0 ? 1 : 0) : ""
     readonly property real screenWidth: hostScreen ? hostScreen.width : 1
     readonly property real screenHeight: hostScreen ? hostScreen.height : 1
     readonly property size textureSize: Qt.size(Math.max(1, Math.round(screenWidth / (liquid ? 2 : 4))), Math.max(1, Math.round(screenHeight / (liquid ? 2 : 4))))
@@ -129,9 +165,19 @@ Item {
             wx = o.x;
             wy = o.y;
         }
-        const space = root.inheritedSpace;
-        const p0 = root.mapFromItem(space, -wx, -wy);
-        const px = root.mapFromItem(space, 1 - wx, -wy);
+        let space = root.inheritedSpace;
+        let ox = wx;
+        let oy = wy;
+        if (!space && root.coordOwner && root.coordOwner.glassCoordSpace) {
+            space = root.coordOwner.glassCoordSpace;
+            const co = root.coordOwner.glassCoordOffset;
+            if (co) {
+                ox += co.x;
+                oy += co.y;
+            }
+        }
+        const p0 = root.mapFromItem(space, -ox, -oy);
+        const px = root.mapFromItem(space, 1 - ox, -oy);
         const gs = root.geoSig;
         const rw = root.width;
         const rh = root.height;
@@ -147,7 +193,7 @@ Item {
         root.imageY = p0.y;
         root.imageScale = len;
         root.imageRotation = Math.atan2(dy, dx) * 180 / Math.PI;
-        const p1 = root.mapFromItem(space, sw - wx, sh - wy);
+        const p1 = root.mapFromItem(space, sw - ox, sh - oy);
         const iw = Math.max(1, rw);
         const ih = Math.max(1, rh);
         const x0 = Math.max(0, Math.min(1, Math.min(p0.x, p1.x) / iw));
@@ -171,6 +217,11 @@ Item {
         if (active) refreshGeometry();
     }
 
+    Connections {
+        target: root.useSharedProvider ? root.sharedProvider : null
+        function onTextureReady() { root.refreshTexture(); }
+    }
+
     FileView {
         path: (root.active && !root.engine) ? root.snapshotPath : ""
         watchChanges: true
@@ -186,45 +237,56 @@ Item {
             Item {
                 property alias texture: glassTexture
 
-                Item {
-                    id: oldLayer
-                    width: root.screenWidth
-                    height: root.screenHeight
-                    visible: false
-                    layer.enabled: root.engine !== null
-                    layer.textureSize: root.textureSize
-                    layer.smooth: true
+                Loader {
+                    id: localLayers
+                    active: !root.useSharedProvider
+                    sourceComponent: Component {
+                        Item {
+                            property alias oldLayer: oldLayerItem
+                            property alias newLayer: newLayerItem
 
-                    Image {
-                        anchors.fill: parent
-                        source: root.oldSource
-                        fillMode: Image.PreserveAspectCrop
-                        asynchronous: true
-                        cache: true
-                        smooth: true
-                        sourceSize: root.textureSize
-                        onStatusChanged: root.refreshTexture()
-                    }
-                }
+                            Item {
+                                id: oldLayerItem
+                                width: root.screenWidth
+                                height: root.screenHeight
+                                visible: false
+                                layer.enabled: root.needsOldLayer
+                                layer.textureSize: root.textureSize
+                                layer.smooth: true
 
-                Item {
-                    id: newLayer
-                    width: root.screenWidth
-                    height: root.screenHeight
-                    visible: false
-                    layer.enabled: true
-                    layer.textureSize: root.textureSize
-                    layer.smooth: true
+                                Image {
+                                    anchors.fill: parent
+                                    source: root.needsOldLayer ? root.oldSource : ""
+                                    fillMode: Image.PreserveAspectCrop
+                                    asynchronous: true
+                                    cache: true
+                                    smooth: true
+                                    sourceSize: root.textureSize
+                                    onStatusChanged: root.refreshTexture()
+                                }
+                            }
 
-                    Image {
-                        anchors.fill: parent
-                        source: root.newSource
-                        fillMode: Image.PreserveAspectCrop
-                        asynchronous: true
-                        cache: true
-                        smooth: true
-                        sourceSize: root.textureSize
-                        onStatusChanged: root.refreshTexture()
+                            Item {
+                                id: newLayerItem
+                                width: root.screenWidth
+                                height: root.screenHeight
+                                visible: false
+                                layer.enabled: true
+                                layer.textureSize: root.textureSize
+                                layer.smooth: true
+
+                                Image {
+                                    anchors.fill: parent
+                                    source: root.newSource
+                                    fillMode: Image.PreserveAspectCrop
+                                    asynchronous: true
+                                    cache: true
+                                    smooth: true
+                                    sourceSize: root.textureSize
+                                    onStatusChanged: root.refreshTexture()
+                                }
+                            }
+                        }
                     }
                 }
 
@@ -247,8 +309,10 @@ Item {
                         transformOrigin: Item.TopLeft
                         rotation: root.imageRotation
 
-                        property variant oldTex: oldLayer
-                        property variant newTex: newLayer
+                        readonly property Item activeNewLayer: root.useSharedProvider ? root.sharedProvider.newLayer : (localLayers.item ? localLayers.item.newLayer : null)
+                        readonly property Item activeOldLayer: root.needsOldLayer ? (root.useSharedProvider ? root.sharedProvider.oldLayer : (localLayers.item ? localLayers.item.oldLayer : null)) : activeNewLayer
+                        property variant oldTex: activeOldLayer
+                        property variant newTex: activeNewLayer
                         property vector2d itemSize: Qt.vector2d(width, height)
                         property real progress: root.engine ? (root.engine.isPreloading ? -1.0 : root.engine.transitionProgress) : 1.0
                         property real transitionType: root.engine ? root.engine.activeTransitionType : 0

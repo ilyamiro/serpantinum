@@ -172,6 +172,7 @@ Item {
     onSectionsChanged: if (root.currentIndex >= root.sections.length) root.currentIndex = -1
 
     onCurrentIndexChanged: {
+        if (root.panelOpen) tileGrid.tilesLoaded = true;
         let sec = root.sections[root.currentIndex];
         if (sec) WidgetPickerState.lastSectionId = sec.id;
     }
@@ -317,6 +318,7 @@ Item {
 
                 GridLayout {
                     id: tileGrid
+                    property bool tilesLoaded: false
                     anchors.top: parent.top
                     anchors.topMargin: root.panelPadding
                     anchors.horizontalCenter: parent.horizontalCenter
@@ -325,7 +327,7 @@ Item {
                     columnSpacing: root.tileSpacing
 
                     Repeater {
-                        model: root.allItems
+                        model: (tileGrid.tilesLoaded || root.panelOpen || drawer.visible) ? root.allItems : []
 
                         Item {
                             id: tile

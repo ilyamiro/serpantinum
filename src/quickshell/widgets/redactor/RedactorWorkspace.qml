@@ -17,10 +17,22 @@ Item {
 
     function s(val) { return Scaler.s(val); }
 
+    readonly property Item glassWallpaperProvider: wallpaperProvider
+
+    WallpaperLayerProvider {
+        id: wallpaperProvider
+        hostScreen: redactorWindow.targetScreen
+        active: redactorWindow.visible
+        onReadyChanged: {
+            if (ready) redactorMode.tryRevealPreviews();
+        }
+    }
+
     ListModel {
         id: activeWidgetsModel
         dynamicRoles: true
         onCountChanged: {
+            if (redactorMode.isInitializing) return;
             redactorMode.updateToolbarObscured();
             historyStore.scheduleCommit();
         }
@@ -39,6 +51,22 @@ Item {
     property bool toolbarObscured: false
     property bool isReady: false
     property bool isInitializing: true
+    property bool previewsRevealed: false
+    property bool waitingForWarmUp: false
+    property bool waitingForHide: false
+    property int warmUpFrames: 0
+    property int hideDelayFrames: 0
+    property string redactedMonitor: ""
+    readonly property bool redactModeActive: redactedMonitor === redactorWindow.safeMonitorName && redactedMonitor !== ""
+    property int settledPreviewCount: 0
+    property int expectedPreviewCount: 0
+    property real openProgress: 0.0
+    Behavior on openProgress {
+        NumberAnimation {
+            duration: redactorWindow.isClosing ? 100 : 180
+            easing.type: redactorWindow.isClosing ? Easing.InQuad : Easing.OutCubic
+        }
+    }
     property int topZ: 1
     property int propsRevision: 0
 
@@ -48,15 +76,97 @@ Item {
     readonly property real snapThreshold: s(12)
     readonly property bool showDistances: !(typeof Config !== "undefined" && Config.rawSettings && Config.rawSettings.widgets && Config.rawSettings.widgets.showDistances === false)
 
-    readonly property var selectedWidget: {
+    readonly property Item selectedProxy: {
         if (!selectedId) return null;
-        for (let i = 0; i < widgetRepeater.count; i++) {
+        let _rev = propsRevision;
+        let count = widgetRepeater.count;
+        for (let i = 0; i < count; i++) {
             let p = widgetRepeater.itemAt(i);
-            if (p && String(p.wId) === String(selectedId)) {
-                return (p.preview && p.preview.item) ? p.preview.item : p;
-            }
+            if (p && String(p.wId) === String(selectedId)) return p;
         }
         return null;
+    }
+
+    property Item shownProxy: null
+
+    onSelectedProxyChanged: {
+        if (selectedProxy) shownProxy = selectedProxy;
+    }
+
+    readonly property var selectedWidget: (selectedProxy && selectedProxy.preview && selectedProxy.preview.item) ? selectedProxy.preview.item : selectedProxy
+
+    Timer {
+        id: previewRevealFallback
+        interval: 350
+        repeat: false
+        onTriggered: redactorMode.revealPreviewsNow(false)
+    }
+
+    FrameAnimation {
+        id: revealPacer
+        running: redactorMode.waitingForWarmUp || redactorMode.waitingForHide
+        onTriggered: {
+            if (redactorMode.waitingForWarmUp) {
+                redactorMode.warmUpFrames += 1;
+                if (redactorMode.warmUpFrames >= 2) {
+                    redactorMode.waitingForWarmUp = false;
+                    redactorMode.revealPreviewsNow(false);
+                }
+                return;
+            }
+            if (redactorMode.waitingForHide) {
+                redactorMode.hideDelayFrames += 1;
+                if (redactorMode.hideDelayFrames >= 2) {
+                    redactorMode.waitingForHide = false;
+                    redactorMode.applyRedactMode();
+                }
+            }
+        }
+    }
+
+    function applyRedactMode() {
+        if (redactorWindow.isClosing) return;
+        if (redactorMode.redactedMonitor !== redactorWindow.safeMonitorName) {
+            if (redactorMode.redactedMonitor !== "") {
+                WidgetSync.setRedactMode(redactorMode.redactedMonitor, false);
+            }
+            redactorMode.redactedMonitor = redactorWindow.safeMonitorName;
+            WidgetSync.setRedactMode(redactorWindow.safeMonitorName, true);
+        }
+    }
+
+    function revealPreviewsNow(immediate) {
+        previewRevealFallback.stop();
+        redactorMode.waitingForWarmUp = false;
+        if (!redactorMode.previewsRevealed) {
+            redactorMode.previewsRevealed = true;
+        }
+        if (!redactorWindow.isClosing) {
+            redactorMode.openProgress = 1.0;
+        }
+        if (immediate || activeWidgetsModel.count === 0) {
+            redactorMode.waitingForHide = false;
+            redactorMode.applyRedactMode();
+        } else if (redactorMode.redactedMonitor !== redactorWindow.safeMonitorName && !redactorMode.waitingForHide) {
+            redactorMode.hideDelayFrames = 0;
+            redactorMode.waitingForHide = true;
+        }
+        redactorMode.updateToolbarObscured();
+    }
+
+    function tryRevealPreviews() {
+        if (redactorMode.previewsRevealed || redactorMode.waitingForWarmUp) return;
+        if (redactorMode.expectedPreviewCount > 0 && redactorMode.settledPreviewCount >= redactorMode.expectedPreviewCount && wallpaperProvider.ready) {
+            previewRevealFallback.stop();
+            redactorMode.warmUpFrames = 0;
+            redactorMode.waitingForWarmUp = true;
+        }
+    }
+
+    function notifyProxyPreviewSettled() {
+        if (redactorMode.previewsRevealed) return;
+        redactorMode.settledPreviewCount += 1;
+        redactorMode.tryRevealPreviews();
     }
 
     readonly property var currentWidget: selectedWidget
@@ -174,6 +284,7 @@ Item {
             if (!redactorMode.matchesSelfMonitor(monitor)) return;
             redactorMode.selectedId = "";
             host.targetSelectedWidgetId = "";
+            redactorMode.shownProxy = null;
             activeWidgetsModel.clear();
             redactorMode.updateToolbarObscured();
         }
@@ -241,6 +352,7 @@ Item {
             host.targetSelectedWidgetId = "";
         }
 
+        redactorMode.shownProxy = null;
         activeWidgetsModel.clear();
         for (let i = 0; i < target.length; i++) activeWidgetsModel.append(target[i]);
         redactorMode.propsRevision++;
@@ -590,6 +702,7 @@ Item {
     Rectangle {
         anchors.fill: parent
         color: Qt.rgba(ThemeBackend.crust.r, ThemeBackend.crust.g, ThemeBackend.crust.b, 0.55)
+        opacity: redactorMode.openProgress
     }
 
     MouseArea {
@@ -624,8 +737,86 @@ Item {
         }
     }
 
+    Loader {
+        id: chromeLoader
+        anchors.fill: parent
+        z: 60000
+        opacity: redactorMode.openProgress
+        active: redactorMode.shownProxy !== null
+
+        sourceComponent: Component {
+            Item {
+                anchors.fill: parent
+                readonly property Item targetProxy: redactorMode.shownProxy
+
+                WallpaperBlur {
+                    id: chromeBackdrop
+                    standalone: true
+                    surfaceEnabled: bottomChrome.visible
+                    opacity: 0
+                    x: bottomChrome.x
+                    y: bottomChrome.y
+                    width: bottomChrome.width
+                    height: bottomChrome.height
+                    radius: 0
+                }
+
+                EditorChrome {
+                    id: bottomChrome
+                    active: redactorMode.selectedProxy !== null && !redactorMode.toolbar.panelOpen && !redactorWindow.isClosing
+                    dragging: redactorMode.selectedProxy !== null && redactorMode.selectedProxy.dragging
+                    relativeToTarget: false
+                    targetX: targetProxy ? targetProxy.x : 0
+                    targetY: targetProxy ? targetProxy.y : 0
+                    targetWidth: targetProxy ? targetProxy.width : 0
+                    targetHeight: targetProxy ? targetProxy.height : 0
+                    boundsWidth: redactorMode.safeWidth
+                    boundsHeight: redactorMode.safeHeight
+                    limitY: (redactorMode.toolbar.targetOpacity > 0.1 && !redactorMode.toolbarObscured) ? redactorMode.toolbar.y : redactorMode.safeHeight
+                    selectionGap: targetProxy ? targetProxy.selectionGap : redactorMode.s(8)
+                    glassBackdropItem: chromeBackdrop
+
+                    itemWidth: targetProxy ? targetProxy.wWidth : 0
+                    itemHeight: targetProxy ? targetProxy.wHeight : 0
+                    defaultWidth: targetProxy ? targetProxy.defaultWidth : 0
+                    itemOpacity: targetProxy ? targetProxy.wOpacity : 1.0
+                    showScale: true
+                    showRotate: true
+                    showReset: true
+                    showDelete: true
+                    showDuplicate: true
+                    showBottomRow: true
+
+                    topSettings: targetProxy ? WidgetRegistry.additionalSettings(targetProxy.wType, "top", targetProxy.wVariant) : []
+                    bottomSettings: targetProxy ? WidgetRegistry.additionalSettings(targetProxy.wType, "bottom", targetProxy.wVariant) : []
+                    variants: targetProxy ? WidgetRegistry.variantList(targetProxy.wType) : []
+                    currentVariant: targetProxy ? targetProxy.wVariant : ""
+                    targetItem: (targetProxy && targetProxy.preview) ? targetProxy.preview.item : null
+                    targetData: targetProxy ? targetProxy.wProps : ({})
+                    typeData: targetProxy ? WidgetRegistry.types[targetProxy.wType] : null
+                    hostOwner: redactorMode
+                    settingsRevision: redactorMode.propsRevision
+
+                    onRotateClicked: { if (redactorMode.selectedProxy) redactorMode.selectedProxy.rotateWidget(); }
+                    onResetClicked: { if (redactorMode.selectedProxy) redactorMode.selectedProxy.resetWidgetSize(); }
+                    onDeleteClicked: { if (redactorMode.selectedProxy) redactorMode.removeWidget(redactorMode.selectedProxy.wId); }
+                    onDuplicateClicked: { if (redactorMode.selectedProxy) redactorMode.duplicateWidget(redactorMode.selectedProxy.wId); }
+                    onVariantSelected: (variantId) => { if (redactorMode.selectedProxy) redactorMode.selectedProxy.applyVariant(variantId); }
+                    onOpacityMoved: (op) => { if (redactorMode.selectedProxy) redactorMode.selectedProxy.setOpacity(op); }
+                    onOpacityFinished: { if (redactorMode.selectedProxy) redactorMode.selectedProxy.finalizeSync(); }
+                    onSettingPropertyEdited: (propName, val) => { if (redactorMode.selectedProxy) redactorMode.setWidgetProperty(propName, val, redactorMode.selectedProxy.wId); }
+                    onSettingActionTriggered: (actionName) => {
+                        let sp = redactorMode.selectedProxy;
+                        if (sp) redactorMode.handleAdditionalAction(actionName, sp.wIndex, sp.wId, sp);
+                    }
+                }
+            }
+        }
+    }
+
     RedactorEmptyState {
         anchors.centerIn: workspaceArea
+        opacity: redactorMode.openProgress
         visible: redactorMode.isReady && (redactorMode.activeWidgetsModel ? redactorMode.activeWidgetsModel.count === 0 : true)
     }
 
@@ -634,12 +825,19 @@ Item {
         path: (Caching.getStateDir && redactorWindow.safeMonitorName) ? (Caching.getStateDir("widgets/" + redactorWindow.safeMonitorName) + "/layout.json") : ""
         watchChanges: false
         onLoaded: redactorMode.loadLayoutFromText(text())
+        onLoadFailed: redactorMode.loadLayoutFromText("[]")
     }
 
     function loadLayoutFromText(content) {
         let trimmed = (content || "").trim();
-        activeWidgetsModel.clear();
         redactorMode.isInitializing = true;
+        redactorMode.shownProxy = null;
+        if (!redactorMode.redactModeActive) {
+            redactorMode.previewsRevealed = false;
+            redactorMode.settledPreviewCount = 0;
+            redactorMode.expectedPreviewCount = 0;
+        }
+        activeWidgetsModel.clear();
         if (trimmed !== "" && trimmed !== "[]") {
             try {
                 let data = JSON.parse(trimmed);
@@ -678,9 +876,16 @@ Item {
         redactorMode.propsRevision++;
         redactorMode.resetHistory();
         redactorMode.updateToolbarObscured();
-        Qt.callLater(() => {
-            WidgetSync.setRedactMode(redactorWindow.safeMonitorName, true);
-        });
+        if (!redactorMode.redactModeActive) {
+            redactorMode.expectedPreviewCount = activeWidgetsModel.count;
+            if (activeWidgetsModel.count === 0) {
+                redactorMode.revealPreviewsNow(true);
+            } else if (redactorMode.settledPreviewCount >= redactorMode.expectedPreviewCount && wallpaperProvider.ready) {
+                redactorMode.tryRevealPreviews();
+            } else {
+                previewRevealFallback.restart();
+            }
+        }
         initTimer.restart();
     }
 
@@ -699,6 +904,14 @@ Item {
         target: redactorWindow
         function onSafeMonitorNameChanged() {
             redactorMode.reloadLayout();
+        }
+        function onIsClosingChanged() {
+            if (redactorWindow.isClosing) {
+                previewRevealFallback.stop();
+                redactorMode.waitingForWarmUp = false;
+                redactorMode.waitingForHide = false;
+                redactorMode.openProgress = 0.0;
+            }
         }
     }
 

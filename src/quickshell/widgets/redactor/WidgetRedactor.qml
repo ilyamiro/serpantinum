@@ -12,12 +12,6 @@ Scope {
     property string targetSelectedWidgetId: ""
     readonly property var activeWidgetsModel: (redactorWindowLoader.item && redactorWindowLoader.item.activeWidgetsModel) ? redactorWindowLoader.item.activeWidgetsModel : null
 
-    function cleanupRunFiles() {
-        if (Caching.runDir) {
-            Quickshell.execDetached(["rm", "-f", Caching.runDir + "/redactor_selected_widget", Caching.runDir + "/redactor_target_monitor"]);
-        }
-    }
-
     function open(mon, widgetId) {
         root.targetMonitorName = (mon && typeof mon === "string") ? mon.trim() : "";
         root.targetSelectedWidgetId = (widgetId && typeof widgetId === "string") ? widgetId.trim() : "";
@@ -33,7 +27,6 @@ Scope {
         }
 
         root.isActive = true;
-        root.cleanupRunFiles();
     }
 
     function close() {
@@ -43,7 +36,6 @@ Scope {
         root.targetSelectedWidgetId = "";
         root.targetMonitorName = "";
         root.isActive = false;
-        root.cleanupRunFiles();
     }
 
     function toggle(mon, widgetId) {
@@ -69,6 +61,13 @@ Scope {
 
         function close(): void {
             root.close();
+        }
+    }
+
+    Connections {
+        target: WidgetSync
+        function onRedactorOpenRequested(monitor, widgetId) {
+            root.open(monitor, widgetId);
         }
     }
 

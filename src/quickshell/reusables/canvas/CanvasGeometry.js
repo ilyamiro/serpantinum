@@ -667,3 +667,36 @@ function handleGeometryAction(action, adapter) {
     }
     return false;
 }
+
+var _cachedSystemFonts = null;
+
+function systemFontFamilies(getRawFonts, bundledNames, blockedPatterns) {
+    if (_cachedSystemFonts === null) {
+        var rawFonts = typeof getRawFonts === "function" ? getRawFonts() : getRawFonts;
+        var seen = {};
+        var names = [];
+        var add = function(name) {
+            var key = String(name || "").toLowerCase().trim();
+            if (key === "" || seen[key]) return;
+            for (var i = 0; i < blockedPatterns.length; i++) {
+                if (key.indexOf(blockedPatterns[i]) !== -1) return;
+            }
+            seen[key] = true;
+            names.push(name);
+        };
+        if (bundledNames) {
+            for (var b = 0; b < bundledNames.length; b++) add(bundledNames[b]);
+        }
+        var rest = [];
+        if (rawFonts) {
+            for (var r = 0; r < rawFonts.length; r++) {
+                var rk = String(rawFonts[r] || "").toLowerCase().trim();
+                if (rk !== "" && !seen[rk]) rest.push(rawFonts[r]);
+            }
+        }
+        rest.sort(function(a, b) { return a.localeCompare(b); });
+        for (var j = 0; j < rest.length; j++) add(rest[j]);
+        _cachedSystemFonts = names;
+    }
+    return _cachedSystemFonts;
+}

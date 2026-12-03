@@ -33,6 +33,7 @@ FocusPomodoroPanel 1.0 display/focustimer/FocusPomodoroPanel.qml
 LiquidFill 1.0 display/LiquidFill.qml
 MarqueeText 1.0 display/MarqueeText.qml
 WallpaperBlur 1.0 display/WallpaperBlur.qml
+WallpaperLayerProvider 1.0 display/WallpaperLayerProvider.qml
 LiquidGlass 1.0 display/LiquidGlass.qml
 AttachedSurface 1.0 display/AttachedSurface.qml
 GlassFill 1.0 display/GlassFill.qml
