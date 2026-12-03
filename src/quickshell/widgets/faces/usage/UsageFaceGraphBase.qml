@@ -55,8 +55,39 @@ Item {
     }
 
     readonly property real rawDisplay: root.lastOf(root.statsSamples)
-    property real animDisplay: rawDisplay
-    Behavior on animDisplay { enabled: root.visible; NumberAnimation { duration: 800; easing.type: Easing.OutQuint } }
+    property real animDisplay: 0
+
+    function formatDisplay(v) {
+        if (root.metric === "ram") return v.toFixed(1) + "G";
+        if (root.metric === "temp") return Math.round(v) + "°";
+        return Math.round(v) + "%";
+    }
+
+    NumberAnimation {
+        id: displayAnim
+        target: root
+        property: "animDisplay"
+        duration: 800
+        easing.type: Easing.OutQuint
+    }
+
+    onRawDisplayChanged: {
+        displayAnim.stop();
+        if (!root.visible || root.formatDisplay(root.animDisplay) === root.formatDisplay(root.rawDisplay)) {
+            root.animDisplay = root.rawDisplay;
+            return;
+        }
+        displayAnim.from = root.animDisplay;
+        displayAnim.to = root.rawDisplay;
+        displayAnim.start();
+    }
+
+    onAnimDisplayChanged: {
+        if (displayAnim.running && root.formatDisplay(root.animDisplay) === root.formatDisplay(root.rawDisplay))
+            displayAnim.complete();
+    }
+
+    Component.onCompleted: root.animDisplay = root.rawDisplay
 
     readonly property color metricColor: {
         if (Festive.decorations) {
@@ -75,11 +106,7 @@ Item {
         return I18n.t("quickactions.systemusage.cpu");
     }
 
-    readonly property string metricValueText: {
-        if (root.metric === "ram") return root.animDisplay.toFixed(1) + "G";
-        if (root.metric === "temp") return Math.round(root.animDisplay) + "°";
-        return Math.round(root.animDisplay) + "%";
-    }
+    readonly property string metricValueText: root.formatDisplay(root.animDisplay)
 
     SystemUsageGraph {
         anchors.fill: parent

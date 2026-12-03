@@ -66,8 +66,14 @@ Item {
         property: "shift"
         from: 1
         to: 0
-        duration: Math.min(700, root.sampleInterval * 0.8)
+        duration: Math.min(500, root.sampleInterval * 0.8)
         easing.type: Easing.OutCubic
+    }
+
+    readonly property real stepPx: (graph.width - 2 * root.contentMargins) / Math.max(root.visibleSamples - 1, 1)
+
+    onShiftChanged: {
+        if (scrollAnimation.running && root.shift * root.stepPx < 0.05) scrollAnimation.complete();
     }
 
     function packLevels(v, o) {
