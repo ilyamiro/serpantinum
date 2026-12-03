@@ -2889,12 +2889,11 @@
     "title": "새로운 기능",
     "exit": "나가기",
     "notes": {
-      "self_update": "이제 Serpantinum이 스스로 업데이트됩니다. 새 릴리스는 백그라운드에서 다운로드되고 셸을 다시 시작할 때 설치됩니다. serpantinum update를 실행할 수도 있습니다",
-      "widgets": "가동 시간 및 캘린더 위젯, 음악 위젯의 커버 변형, 위젯 편집기의 복제 버튼",
-      "bar_modules": "스크린 타임 및 마이크 바 모듈, 볼륨용 웨이브 및 원형 스타일",
-      "accent_colors": "색상 선택기가 있는 바 모듈용 사용자 지정 강조 색상",
-      "media_mini": "미디어 모듈용 미니 바 스타일",
-      "preset_suggestions": "커뮤니티 프리셋 옆의 추천, 공유 프리셋에 최대 10개의 이미지"
+      "wellbeing_widget": "기본, 컴팩트, 원형, 주간 형태를 갖춘 사용 시간 데스크톱 위젯",
+      "weather_widget": "Material 날씨 화면과 새롭게 디자인된 전체 날씨 위젯",
+      "christmas": "캘린더, 가동 시간, 커버 음악 위젯의 크리스마스 장식",
+      "lockscreen_editor": "잠금 화면 편집기: 복제, 배경 전용 불투명도, 화살표 키로 위치 조정",
+      "preset_fonts": "Serpantinum에 포함되지 않은 글꼴은 이제 커뮤니티 프리셋에 함께 포함됩니다"
     }
   }
 }

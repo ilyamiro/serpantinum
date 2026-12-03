@@ -2889,12 +2889,11 @@
     "title": "新功能",
     "exit": "退出",
     "notes": {
-      "self_update": "Serpantinum 现在会自动更新：新版本在后台下载，并在重启 shell 时安装。你也可以运行 serpantinum update",
-      "widgets": "运行时间和日历小组件、音乐小组件的封面样式，以及小组件编辑器中的复制按钮",
-      "bar_modules": "屏幕使用时间和麦克风栏模块，并为音量提供波浪和圆环样式",
-      "accent_colors": "带取色器的栏模块自定义强调色",
-      "media_mini": "媒体模块的迷你栏样式",
-      "preset_suggestions": "社区预设旁的推荐，分享的预设最多可含 10 张图片"
+      "wellbeing_widget": "数字健康桌面小部件，提供默认、紧凑、圆形和周视图样式",
+      "weather_widget": "Material 风格天气界面和重新设计的完整天气小部件",
+      "christmas": "日历、运行时间和封面音乐小部件的圣诞装饰",
+      "lockscreen_editor": "锁屏编辑器：复制、仅背景不透明度以及方向键微调",
+      "preset_fonts": "社区预设现在会附带 Serpantinum 未内置的字体"
     }
   }
 }

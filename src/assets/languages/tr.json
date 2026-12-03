@@ -2889,12 +2889,11 @@
     "title": "Yenilikler",
     "exit": "Çık",
     "notes": {
-      "self_update": "Serpantinum artık kendini güncelliyor: yeni sürümler arka planda indirilir ve kabuk yeniden başlatıldığında kurulur. serpantinum update komutunu da çalıştırabilirsiniz",
-      "widgets": "Çalışma süresi ve takvim widget'ları, müzik widget'ı için kapak varyantı ve widget düzenleyicide çoğaltma düğmesi",
-      "bar_modules": "Ekran süresi ve mikrofon çubuk modülleri, ses için dalga ve daire stilleriyle",
-      "accent_colors": "Çubuk modülleri için renk seçicili özel vurgu renkleri",
-      "media_mini": "Medya modülü için mini çubuk stili",
-      "preset_suggestions": "Topluluk ön ayarlarının yanında öneriler ve paylaşılan ön ayarlarda 10 adede kadar görsel"
+      "wellbeing_widget": "Varsayılan, kompakt, daire ve hafta türleriyle Dijital Denge masaüstü widget'ı",
+      "weather_widget": "Material hava durumu görünümü ve yenilenen tam hava durumu widget'ı",
+      "christmas": "Takvim, çalışma süresi ve kapaklı müzik widget'larında yılbaşı süsleri",
+      "lockscreen_editor": "Kilit ekranı düzenleyicisi: çoğaltma, yalnızca arka plan opaklığı ve ok tuşlarıyla kaydırma",
+      "preset_fonts": "Topluluk ön ayarları artık Serpantinum'da olmayan yazı tiplerini de içeriyor"
     }
   }
 }

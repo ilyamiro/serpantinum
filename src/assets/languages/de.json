@@ -2890,12 +2890,11 @@
     "title": "Was ist neu",
     "exit": "Beenden",
     "notes": {
-      "self_update": "Serpantinum aktualisiert sich jetzt selbst: neue Versionen werden im Hintergrund geladen und beim Neustart der Shell installiert. Du kannst auch serpantinum update ausführen",
-      "widgets": "Uptime- und Kalender-Widgets, eine Cover-Variante des Musik-Widgets und eine Duplizieren-Taste im Widget-Editor",
-      "bar_modules": "Leistenmodule für Bildschirmzeit und Mikrofon, mit Wellen- und Kreisstil für die Lautstärke",
-      "accent_colors": "Eigene Akzentfarben für Leistenmodule, mit Farbwähler",
-      "media_mini": "Mini-Leistenstil für das Medienmodul",
-      "preset_suggestions": "Vorschläge neben Community-Presets und bis zu 10 Bilder in geteilten Presets"
+      "wellbeing_widget": "Wohlbefinden-Desktop-Widget mit Standard-, Kompakt-, Kreis- und Wochenvariante",
+      "weather_widget": "Material-Wetteransicht und ein überarbeitetes vollständiges Wetter-Widget",
+      "christmas": "Weihnachtsdeko für Kalender, Laufzeit und das Cover-Musik-Widget",
+      "lockscreen_editor": "Sperrbildschirm-Editor: Duplizieren, Deckkraft nur für den Hintergrund und Verschieben mit Pfeiltasten",
+      "preset_fonts": "Community-Presets bringen jetzt ihre Schriftart mit, wenn Serpantinum sie nicht enthält"
     }
   }
 }

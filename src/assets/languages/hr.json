@@ -2889,12 +2889,11 @@
     "title": "Što je novo",
     "exit": "Izlaz",
     "notes": {
-      "self_update": "Serpantinum se sada sam ažurira: nove verzije preuzimaju se u pozadini i instaliraju pri ponovnom pokretanju ljuske. Možete pokrenuti i serpantinum update",
-      "widgets": "Widgeti vremena rada i kalendara, varijanta glazbenog widgeta s omotom i gumb za dupliciranje u uređivaču widgeta",
-      "bar_modules": "Moduli trake za vrijeme pred zaslonom i mikrofon, sa stilovima vala i kruga za glasnoću",
-      "accent_colors": "Vlastite naglasne boje za module trake, s biračem boja",
-      "media_mini": "Mini stil trake za medijski modul",
-      "preset_suggestions": "Prijedlozi uz predloške zajednice i do 10 slika u dijeljenim predlošcima"
+      "wellbeing_widget": "Widget „Dobrobit” za radnu površinu: zadana, kompaktna, kružna i tjedna varijanta",
+      "weather_widget": "Material izgled vremena i osvježeni puni widget za vrijeme",
+      "christmas": "Božićni ukrasi na kalendaru, vremenu rada i glazbenom widgetu s omotom",
+      "lockscreen_editor": "Uređivač zaključanog zaslona: dupliciranje, prozirnost samo pozadine i pomicanje strelicama",
+      "preset_fonts": "Predlošci zajednice sada uključuju svoj font kada ga Serpantinum nema"
     }
   }
 }

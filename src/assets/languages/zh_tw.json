@@ -2889,12 +2889,11 @@
     "title": "新功能",
     "exit": "退出",
     "notes": {
-      "self_update": "Serpantinum 現在會自動更新：新版本在背景下載，並在重新啟動 shell 時安裝。你也可以執行 serpantinum update",
-      "widgets": "運行時間與行事曆小工具、音樂小工具的封面樣式，以及小工具編輯器中的複製按鈕",
-      "bar_modules": "螢幕使用時間與麥克風列模組，並為音量提供波浪與圓環樣式",
-      "accent_colors": "附取色器的列模組自訂強調色",
-      "media_mini": "媒體模組的迷你列樣式",
-      "preset_suggestions": "社群預設旁的推薦，分享的預設最多可含 10 張圖片"
+      "wellbeing_widget": "數位健康桌面小工具，提供預設、精簡、圓形與週檢視樣式",
+      "weather_widget": "Material 風格天氣介面與重新設計的完整天氣小工具",
+      "christmas": "日曆、運行時間與封面音樂小工具的聖誕裝飾",
+      "lockscreen_editor": "鎖定畫面編輯器：複製、僅背景不透明度與方向鍵微調",
+      "preset_fonts": "社群預設現在會附帶 Serpantinum 未內建的字型"
     }
   }
 }

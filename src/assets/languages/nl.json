@@ -2889,12 +2889,11 @@
     "title": "Wat is er nieuw",
     "exit": "Afsluiten",
     "notes": {
-      "self_update": "Serpantinum werkt zichzelf nu bij: nieuwe versies worden op de achtergrond gedownload en geïnstalleerd wanneer je de shell herstart. Je kunt ook serpantinum update uitvoeren",
-      "widgets": "Uptime- en kalenderwidgets, een hoesvariant van de muziekwidget en een dupliceerknop in de widgeteditor",
-      "bar_modules": "Balkmodules voor schermtijd en microfoon, met golf- en cirkelstijlen voor het volume",
-      "accent_colors": "Eigen accentkleuren voor balkmodules, met een kleurkiezer",
-      "media_mini": "Mini-balkstijl voor de mediamodule",
-      "preset_suggestions": "Suggesties naast communitypresets en tot 10 afbeeldingen in gedeelde presets"
+      "wellbeing_widget": "Welzijn-bureaubladwidget met standaard-, compacte, cirkel- en weekvariant",
+      "weather_widget": "Material-weerweergave en een vernieuwde volledige weerwidget",
+      "christmas": "Kerstversiering op de kalender-, uptime- en hoesmuziekwidget",
+      "lockscreen_editor": "Vergrendelschermeditor: dupliceren, dekking alleen voor de achtergrond en verschuiven met pijltjestoetsen",
+      "preset_fonts": "Communitypresets bevatten nu hun lettertype als Serpantinum het niet meelevert"
     }
   }
 }

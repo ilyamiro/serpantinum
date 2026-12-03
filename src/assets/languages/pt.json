@@ -2889,12 +2889,11 @@
     "title": "Novidades",
     "exit": "Sair",
     "notes": {
-      "self_update": "O Serpantinum agora se atualiza sozinho: novas versões são baixadas em segundo plano e instaladas ao reiniciar o shell. Você também pode executar serpantinum update",
-      "widgets": "Widgets de tempo ativo e calendário, uma variante com capa do widget de música e um botão de duplicar no editor de widgets",
-      "bar_modules": "Módulos de barra de tempo de tela e microfone, com estilos de onda e círculo para o volume",
-      "accent_colors": "Cores de destaque personalizadas para os módulos da barra, com seletor de cores",
-      "media_mini": "Estilo mini barra para o módulo de mídia",
-      "preset_suggestions": "Sugestões ao lado dos presets da comunidade e até 10 imagens nos presets compartilhados"
+      "wellbeing_widget": "Widget de área de trabalho Bem-estar com variantes padrão, compacta, circular e semanal",
+      "weather_widget": "Visual Material para o clima e widget de clima completo renovado",
+      "christmas": "Decorações de Natal no calendário, no tempo ativo e no widget de música com capa",
+      "lockscreen_editor": "Editor da tela de bloqueio: duplicar, opacidade só do fundo e mover com as setas",
+      "preset_fonts": "Predefinições da comunidade agora incluem sua fonte quando o Serpantinum não a traz"
     }
   }
 }

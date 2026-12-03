@@ -2889,12 +2889,11 @@
     "title": "Yang baru",
     "exit": "Keluar",
     "notes": {
-      "self_update": "Serpantinum kini memperbarui dirinya sendiri: rilis baru diunduh di latar belakang dan dipasang saat shell dimulai ulang. Anda juga bisa menjalankan serpantinum update",
-      "widgets": "Widget uptime dan kalender, varian sampul untuk widget musik, dan tombol duplikat di editor widget",
-      "bar_modules": "Modul bilah waktu layar dan mikrofon, dengan gaya gelombang dan lingkaran untuk volume",
-      "accent_colors": "Warna aksen kustom untuk modul bilah, dengan pemilih warna",
-      "media_mini": "Gaya bilah mini untuk modul media",
-      "preset_suggestions": "Saran di samping preset komunitas, dan hingga 10 gambar di preset yang dibagikan"
+      "wellbeing_widget": "Widget desktop Kebugaran Digital dengan varian bawaan, ringkas, lingkaran, dan mingguan",
+      "weather_widget": "Tampilan cuaca Material dan widget cuaca lengkap yang diperbarui",
+      "christmas": "Dekorasi Natal pada widget kalender, waktu aktif, dan musik bersampul",
+      "lockscreen_editor": "Editor layar kunci: duplikat, opasitas khusus latar belakang, dan geser dengan tombol panah",
+      "preset_fonts": "Preset komunitas kini menyertakan fontnya sendiri saat Serpantinum tidak menyediakannya"
     }
   }
 }

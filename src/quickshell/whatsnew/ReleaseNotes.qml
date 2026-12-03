@@ -5,12 +5,11 @@ Item {
     id: root
 
     readonly property var notes: [
-        I18n.t("whatsnew.notes.self_update", "Serpantinum now updates itself: new releases download in the background and install when you restart the shell. You can also run serpantinum update"),
-        I18n.t("whatsnew.notes.widgets", "Uptime and calendar widgets, a cover variant for the music widget and a duplicate button in the widget redactor"),
-        I18n.t("whatsnew.notes.bar_modules", "Screen time and microphone bar modules, with wave and circle styles for volume"),
-        I18n.t("whatsnew.notes.accent_colors", "Custom accent colors for bar modules, with a color picker"),
-        I18n.t("whatsnew.notes.media_mini", "Mini bar style for the media module"),
-        I18n.t("whatsnew.notes.preset_suggestions", "Suggestions beside community presets, and up to 10 images in shared presets")
+        I18n.t("whatsnew.notes.wellbeing_widget", "Wellbeing desktop widget with default, compact, circle and week variants"),
+        I18n.t("whatsnew.notes.weather_widget", "Material weather face and a restyled full weather widget"),
+        I18n.t("whatsnew.notes.christmas", "Christmas decorations on the calendar, uptime and cover music faces"),
+        I18n.t("whatsnew.notes.lockscreen_editor", "Lock screen editor: duplicate, background-only opacity and arrow key nudging"),
+        I18n.t("whatsnew.notes.preset_fonts", "Community presets now include their font when Serpantinum doesn't bundle it")
     ]
 
     implicitHeight: notesColumn.implicitHeight

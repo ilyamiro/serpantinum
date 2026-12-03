@@ -2889,12 +2889,11 @@
     "title": "Có gì mới",
     "exit": "Thoát",
     "notes": {
-      "self_update": "Serpantinum giờ tự cập nhật: bản phát hành mới được tải về trong nền và cài đặt khi bạn khởi động lại shell. Bạn cũng có thể chạy serpantinum update",
-      "widgets": "Widget thời gian hoạt động và lịch, biến thể ảnh bìa cho widget nhạc và nút nhân bản trong trình chỉnh sửa widget",
-      "bar_modules": "Mô-đun thanh thời gian sử dụng màn hình và micrô, với kiểu sóng và vòng tròn cho âm lượng",
-      "accent_colors": "Màu nhấn tùy chỉnh cho các mô-đun thanh, kèm bộ chọn màu",
-      "media_mini": "Kiểu thanh mini cho mô-đun đa phương tiện",
-      "preset_suggestions": "Gợi ý bên cạnh các preset cộng đồng và tối đa 10 ảnh trong preset được chia sẻ"
+      "wellbeing_widget": "Tiện ích Sức khỏe số trên màn hình với các kiểu mặc định, thu gọn, hình tròn và theo tuần",
+      "weather_widget": "Giao diện thời tiết Material và tiện ích thời tiết đầy đủ được làm mới",
+      "christmas": "Trang trí Giáng sinh trên tiện ích lịch, thời gian hoạt động và nhạc có ảnh bìa",
+      "lockscreen_editor": "Trình chỉnh sửa màn hình khóa: nhân bản, độ mờ chỉ cho nền và di chuyển bằng phím mũi tên",
+      "preset_fonts": "Cài đặt sẵn của cộng đồng giờ kèm phông chữ riêng khi Serpantinum không có sẵn"
     }
   }
 }
