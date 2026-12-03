@@ -41,7 +41,8 @@ fi
 
 [[ -z "$city" ]] && city="$region"
 
-tz_req="$(curl -s --max-time 10 "https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&timezone=auto")"
+tz_url="https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&timezone=auto"
+tz_req="$(curl -s --max-time 10 "$tz_url")" || tz_req="$(curl -s --max-time 10 --connect-to "api.open-meteo.com:443:open-meteo.com:443" "$tz_url")"
 tz="$(echo "$tz_req" | jq -r '.timezone // empty' 2>/dev/null)"
 [[ -z "$tz" ]] && tz="$(get_setting "general" '{}' | jq -r '.location.timezone // empty' 2>/dev/null)"
 [[ -z "$tz" ]] && tz="UTC"

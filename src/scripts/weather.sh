@@ -151,19 +151,19 @@ mark_offline_if_stale() {
     fi
 }
 
-# Some networks null-route the direct api.open-meteo.com address while the
-# public site host stays reachable through Cloudflare. Retry through that edge
-# so the forecast keeps working without any user intervention.
 curl_meteo() {
-    local url="$1" host response
+    local url="$1" host response status
     host="${url#https://}"
     host="${host%%/*}"
-    response=$(curl -sf --max-time 15 "$url")
-    if [[ -z "$response" ]]; then
-        log_debug "Direct request to ${host} failed, retrying through open-meteo.com..."
-        response=$(curl -sf --max-time 15 --connect-to "${host}:443:open-meteo.com:443" "$url")
+    response=$(curl -s --fail-with-body --max-time 15 "$url")
+    status=$?
+    if [[ $status -ne 0 && $status -ne 22 ]]; then
+        log_debug "Direct request to ${host} failed with curl exit ${status}, retrying through open-meteo.com..."
+        response=$(curl -s --fail-with-body --max-time 15 --connect-to "${host}:443:open-meteo.com:443" "$url")
+        status=$?
     fi
     printf '%s' "$response"
+    return $status
 }
 
 fetch_air_quality() {
@@ -209,11 +209,15 @@ get_data() {
 
     log_debug "Executing curl payload fetch..."
     raw_api=$(curl_meteo "$forecast_url")
-    if [ -n "$raw_api" ] && echo "$raw_api" | jq -e '.error' >/dev/null 2>&1; then
+    curl_status=$?
+    log_debug "Curl exit status code: $curl_status"
+    if [ $curl_status -eq 22 ] && echo "$raw_api" | jq -e '.error' >/dev/null 2>&1; then
         log_debug "Open-Meteo explicitly returned an API validation error: $(echo "$raw_api" | jq -c '.reason // .')"
         raw_api=""
-    fi
-    if [ -n "$raw_api" ]; then
+    elif [ $curl_status -ne 0 ]; then
+        log_debug "Network error during forecast download."
+        raw_api=""
+    else
         log_debug "Successfully downloaded API payload. Payload size: ${#raw_api} bytes."
     fi
     
