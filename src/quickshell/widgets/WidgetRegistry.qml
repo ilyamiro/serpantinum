@@ -386,7 +386,8 @@ QtObject {
             defaultHeight: 180,
             defaultVariant: "default",
             variants: {
-                "default": { file: "faces/github/GithubFace.qml", icon: "1", label: I18n.t("widgets.variants.default", "Default") }
+                "default": { file: "faces/github/GithubFace.qml",        icon: "1", defaultWidth: 540, defaultHeight: 180, label: I18n.t("widgets.variants.default", "Default") },
+                "compact": { file: "faces/github/GithubFaceCompact.qml", icon: "2", defaultWidth: 300, defaultHeight: 210, label: I18n.t("widgets.variants.compact", "Compact") }
             }
         },
         "wellbeing": {

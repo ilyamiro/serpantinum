@@ -1,7 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
-import Quickshell.Io
 import "../../../reusables"
 import "../../../"
 import "../christmas"
@@ -24,27 +23,32 @@ Item {
     property bool isRound: false
     readonly property bool christmasRunning: Festive.decorations && root.visible
 
-    property string username: ""
-    property var rawContributionsList: []
-    property var weeks: []
-    property int totalContributions: 0
-    property bool loading: false
-    property bool hasError: false
+    property alias username: githubData.username
+    property alias rawContributionsList: githubData.rawContributionsList
+    property alias weeks: githubData.weeks
+    property alias totalContributions: githubData.totalContributions
+    property alias loading: githubData.loading
+    property alias hasError: githubData.hasError
 
-    property var selectedDay: null
+    property alias selectedDay: githubData.selectedDay
     property bool isEditingUser: false
-    property bool wantsKeyboardFocus: isEditingUser
+    property bool wantsKeyboardFocus: !previewMode && isEditingUser
 
-    property int currentYear: new Date().getFullYear()
-    property int selectedYear: new Date().getFullYear()
-    property int minYear: 2008
-    property int maxYear: new Date().getFullYear()
+    property alias currentYear: githubData.currentYear
+    property alias selectedYear: githubData.selectedYear
+    property alias minYear: githubData.minYear
+    property alias maxYear: githubData.maxYear
 
     readonly property real spacing: Scaler.s(3)
     readonly property real monthGap: Scaler.s(8)
     readonly property real availH: Math.max(10, heatmapContainer.height)
     property real cellSize: Math.max(Scaler.s(10), Math.floor((availH - (6 * spacing)) / 7))
     property bool isResizing: false
+
+    GithubData {
+        id: githubData
+        onContributionsProcessed: Qt.callLater(root.scrollToLatest)
+    }
 
     Timer {
         id: resizeSettledTimer
@@ -78,348 +82,13 @@ Item {
         }
     }
 
-    function formatDate(dateStr) {
-        if (!dateStr) return "";
-        let parts = dateStr.split("-");
-        if (parts.length !== 3) return dateStr;
-        let monthKeys = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
-        let m = parseInt(parts[1]) - 1;
-        let d = parseInt(parts[2]);
-        let monthStr = (m >= 0 && m < 12) ? I18n.t("weather.months." + monthKeys[m]) : parts[1];
-        return monthStr + " " + d;
-    }
-
-    function getColorForLevel(lvl) {
-        let accent = Festive.decorations
-            ? Festive.green
-            : ((typeof ThemeBackend !== "undefined" && ThemeBackend.green) ? ThemeBackend.green : Qt.color("#a6e3a1"));
-        let baseSurface = (typeof ThemeBackend !== "undefined" && ThemeBackend.surface1) ? ThemeBackend.surface1 : Qt.color("#313244");
-        if (lvl <= 0) return Qt.alpha(baseSurface, ThemeBackend.elementOpacity);
-        if (lvl === 1) return Qt.rgba(accent.r, accent.g, accent.b, 0.35);
-        if (lvl === 2) return Qt.rgba(accent.r, accent.g, accent.b, 0.58);
-        if (lvl === 3) return Qt.rgba(accent.r, accent.g, accent.b, 0.80);
-        return accent;
-    }
-
-    function selectDefaultDate() {
-        if (!root.rawContributionsList || root.rawContributionsList.length === 0) {
-            root.selectedDay = null;
-            return;
-        }
-
-        let now = new Date();
-        let yyyy = now.getFullYear();
-        let mm = String(now.getMonth() + 1).padStart(2, "0");
-        let dd = String(now.getDate()).padStart(2, "0");
-        let todayStr = yyyy + "-" + mm + "-" + dd;
-
-        for (let i = root.rawContributionsList.length - 1; i >= 0; i--) {
-            if (root.rawContributionsList[i].date === todayStr) {
-                root.selectedDay = root.rawContributionsList[i];
-                return;
-            }
-        }
-        root.selectedDay = root.rawContributionsList[root.rawContributionsList.length - 1];
-    }
-
-    function processContributions(list, totalCount) {
-        if (!list || list.length === 0) {
-            root.rawContributionsList = [];
-            root.weeks = [];
-            root.totalContributions = 0;
-            root.selectedDay = null;
-            root.loading = false;
-            return;
-        }
-
-        list.sort(function(a, b) {
-            return a.date.localeCompare(b.date);
-        });
-
-        root.rawContributionsList = list;
-
-        let weeksArr = [];
-        let curWeek = [];
-        let prevMonth = -1;
-
-        let firstDateParts = list[0].date.split("-");
-        let firstDate = new Date(parseInt(firstDateParts[0]), parseInt(firstDateParts[1]) - 1, parseInt(firstDateParts[2]));
-        let firstDayOfWeek = (firstDate.getDay() + 6) % 7;
-
-        for (let p = 0; p < firstDayOfWeek; p++) {
-            curWeek.push(null);
-        }
-
-        let calculatedTotal = 0;
-        for (let i = 0; i < list.length; i++) {
-            let item = list[i];
-            calculatedTotal += (item.count || 0);
-            curWeek.push(item);
-            if (curWeek.length === 7) {
-                let primaryMonth = -1;
-                for (let d = 0; d < 7; d++) {
-                    if (curWeek[d] && curWeek[d].date) {
-                        let m = parseInt(curWeek[d].date.split("-")[1]) - 1;
-                        if (primaryMonth === -1 || d >= 3) {
-                            primaryMonth = m;
-                        }
-                    }
-                }
-                let isMonthStart = (prevMonth !== -1 && primaryMonth !== -1 && primaryMonth !== prevMonth);
-                if (primaryMonth !== -1) prevMonth = primaryMonth;
-
-                weeksArr.push({ days: curWeek, isNewMonth: isMonthStart });
-                curWeek = [];
-            }
-        }
-
-        if (curWeek.length > 0) {
-            while (curWeek.length < 7) {
-                curWeek.push(null);
-            }
-            let primaryMonth = -1;
-            for (let d = 0; d < 7; d++) {
-                if (curWeek[d] && curWeek[d].date) {
-                    let m = parseInt(curWeek[d].date.split("-")[1]) - 1;
-                    if (primaryMonth === -1 || d >= 3) {
-                        primaryMonth = m;
-                    }
-                }
-            }
-            let isMonthStart = (prevMonth !== -1 && primaryMonth !== -1 && primaryMonth !== prevMonth);
-            weeksArr.push({ days: curWeek, isNewMonth: isMonthStart });
-        }
-
-        root.weeks = weeksArr;
-        root.totalContributions = (totalCount !== undefined && totalCount !== null) ? totalCount : calculatedTotal;
-        root.hasError = false;
-        root.loading = false;
-        root.selectDefaultDate();
-        Qt.callLater(root.scrollToLatest);
-    }
-
-    function clearData() {
-        root.rawContributionsList = [];
-        root.weeks = [];
-        root.totalContributions = 0;
-        root.selectedDay = null;
-        root.hasError = false;
-        root.loading = false;
-    }
-
-    function saveUsername(user) {
-        userFile.setText(user);
-    }
-
-    function loadUser(user, forceFetch) {
-        if (!user || user.trim() === "") {
-            clearData();
-            return;
-        }
-        let clean = user.trim();
-        root.username = clean;
-        root.selectedDay = null;
-        if (forceFetch) {
-            fetchContributions(clean, root.selectedYear);
-            return;
-        }
-        readCacheForYear(clean, root.selectedYear);
-    }
-
-    function readCacheForYear(user, year) {
-        cacheReadProcess.targetUser = user;
-        cacheReadProcess.targetYear = year;
-        let cacheFile = root.cacheFilePath(user, year);
-        if (cacheReadProcess.path === cacheFile) cacheReadProcess.reload();
-        else cacheReadProcess.path = cacheFile;
-    }
-
-    function saveCachedData(user, year, list, totalVal) {
-        try {
-            let obj = {
-                user: user,
-                year: year,
-                total: totalVal,
-                contributions: list
-            };
-            cacheSaveProcess.path = root.cacheFilePath(user, year);
-            cacheSaveProcess.setText(JSON.stringify(obj));
-        } catch(e) {}
-    }
-
-    function fetchContributions(user, year) {
-        if (!user || user.trim() === "") return;
-        let cleanUser = user.trim();
-        root.loading = true;
-        root.hasError = false;
-
-        let queryParam = (year === root.currentYear) ? "y=last" : ("y=" + year);
-        let url = "https://github-contributions-api.jogruber.de/v4/" + encodeURIComponent(cleanUser) + "?" + queryParam;
-        let xhr = new XMLHttpRequest();
-        xhr.open("GET", url);
-        xhr.onreadystatechange = function() {
-            if (xhr.readyState !== XMLHttpRequest.DONE) return;
-            if (xhr.status === 200) {
-                try {
-                    let resp = JSON.parse(xhr.responseText);
-                    if (resp && resp.years && resp.years.length > 0) {
-                        let numericYears = resp.years.map(function(item) {
-                            return typeof item === "object" ? parseInt(item.year) : parseInt(item);
-                        }).filter(function(y) { return !isNaN(y); });
-                        if (numericYears.length > 0) {
-                            root.minYear = Math.min(...numericYears);
-                            root.maxYear = Math.max(...numericYears);
-                        }
-                    }
-
-                    if (resp && resp.contributions && resp.contributions.length > 0) {
-                        let tot = null;
-                        if (resp.total) {
-                            if (year === root.currentYear && resp.total.lastYear !== undefined) {
-                                tot = resp.total.lastYear;
-                            } else if (resp.total[year.toString()] !== undefined) {
-                                tot = resp.total[year.toString()];
-                            } else if (resp.total[year] !== undefined) {
-                                tot = resp.total[year];
-                            }
-                        }
-                        root.processContributions(resp.contributions, tot);
-                        root.saveCachedData(cleanUser, year, resp.contributions, tot);
-                        return;
-                    }
-                } catch(e) {}
-            }
-            fetchGithubHtml(cleanUser, year);
-        };
-        xhr.send();
-    }
-
-    function fetchGithubHtml(cleanUser, year) {
-        let fromDate = year + "-01-01";
-        let toDate = year + "-12-31";
-        let url = "https://github.com/users/" + encodeURIComponent(cleanUser) + "/contributions?from=" + fromDate + "&to=" + toDate;
-        let xhr = new XMLHttpRequest();
-        xhr.open("GET", url);
-        xhr.onreadystatechange = function() {
-            if (xhr.readyState !== XMLHttpRequest.DONE) return;
-            if (xhr.status === 200) {
-                try {
-                    let html = xhr.responseText;
-                    let yearRegex = /id="year-link-(\d{4})"/g;
-                    let yMatch;
-                    let parsedYears = [];
-                    while ((yMatch = yearRegex.exec(html)) !== null) {
-                        let yr = parseInt(yMatch[1]);
-                        if (!isNaN(yr)) parsedYears.push(yr);
-                    }
-                    if (parsedYears.length > 0) {
-                        root.minYear = Math.min(...parsedYears);
-                        root.maxYear = Math.max(...parsedYears);
-                    }
-
-                    let dayRegex = /data-date="(\d{4}-\d{2}-\d{2})"[^>]*data-level="(\d+)"/g;
-                    let match;
-                    let list = [];
-                    while ((match = dayRegex.exec(html)) !== null) {
-                        let dateStr = match[1];
-                        let lvl = parseInt(match[2]);
-                        let cnt = lvl === 0 ? 0 : (lvl === 1 ? 1 : (lvl === 2 ? 3 : (lvl === 3 ? 6 : 10)));
-                        list.push({ date: dateStr, level: lvl, count: cnt });
-                    }
-
-                    if (list.length === 0) {
-                        let altRegex = /data-level="(\d+)"[^>]*data-date="(\d{4}-\d{2}-\d{2})"/g;
-                        while ((match = altRegex.exec(html)) !== null) {
-                            let lvl = parseInt(match[1]);
-                            let dateStr = match[2];
-                            let cnt = lvl === 0 ? 0 : (lvl === 1 ? 1 : (lvl === 2 ? 3 : (lvl === 3 ? 6 : 10)));
-                            list.push({ date: dateStr, level: lvl, count: cnt });
-                        }
-                    }
-
-                    if (list.length > 0) {
-                        let totalVal = null;
-                        let totMatch = html.match(/([0-9,]+)\s+contributions?\s+in/i);
-                        if (totMatch) {
-                            totalVal = parseInt(totMatch[1].replace(/,/g, ""));
-                        }
-                        root.processContributions(list, totalVal);
-                        root.saveCachedData(cleanUser, year, list, totalVal);
-                        return;
-                    }
-                } catch(e) {}
-            }
-            root.loading = false;
-            root.hasError = true;
-        };
-        xhr.send();
-    }
-
-    FileView {
-        id: userFile
-        printErrors: false
-        property bool restored: false
-
-        function restore(raw) {
-            if (restored) return;
-            restored = true;
-            let u = raw.trim();
-            if (u !== "") {
-                root.loadUser(u, false);
-            } else if (typeof SystemInfo !== "undefined" && SystemInfo.username !== "") {
-                root.loadUser(SystemInfo.username, false);
-            }
-        }
-
-        onLoaded: restore(text())
-        onLoadFailed: restore("")
-    }
-
-    FileView {
-        id: cacheReadProcess
-        printErrors: false
-        property string targetUser: ""
-        property int targetYear: root.currentYear
-
-        function handleRead(raw) {
-            let content = raw.trim();
-            let u = cacheReadProcess.targetUser;
-            let yr = cacheReadProcess.targetYear;
-            if (u !== root.username || yr !== root.selectedYear) return;
-
-            if (content !== "") {
-                try {
-                    let parsed = JSON.parse(content);
-                    if (parsed && parsed.contributions && parsed.contributions.length > 0) {
-                        root.processContributions(parsed.contributions, parsed.total);
-                        return;
-                    }
-                } catch(e) {}
-            }
-            root.fetchContributions(u, yr);
-        }
-
-        onLoaded: handleRead(text())
-        onLoadFailed: handleRead("")
-    }
-
-    FileView {
-        id: cacheSaveProcess
-        printErrors: false
-        preload: false
-    }
-
-    function cacheDirPath() {
-        return Caching.getCacheDir("github");
-    }
-
-    function cacheFilePath(user, year) {
-        return root.cacheDirPath() + "/" + String(user).replace(/[^A-Za-z0-9_.-]/g, "_") + "_" + year + ".json";
-    }
-
-    Component.onCompleted: {
-        userFile.path = root.cacheDirPath() + "/user.txt";
-    }
+    function formatDate(dateStr) { return githubData.formatDate(dateStr); }
+    function getColorForLevel(lvl) { return githubData.getColorForLevel(lvl); }
+    function selectDefaultDate() { githubData.selectDefaultDate(); }
+    function saveUsername(user) { githubData.saveUsername(user); }
+    function loadUser(user, forceFetch) { githubData.loadUser(user, forceFetch); }
+    function readCacheForYear(user, year) { githubData.readCacheForYear(user, year); }
+    function fetchContributions(user, year) { githubData.fetchContributions(user, year); }
 
     TextMetrics {
         id: usernameTextMetrics
