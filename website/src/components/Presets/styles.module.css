@@ -867,8 +867,44 @@
   display: flex;
   flex-direction: column;
   gap: 1rem;
-  position: sticky;
-  top: calc(var(--ifm-navbar-height) + 1rem);
+}
+
+.sideColumn {
+  flex: 0 0 340px;
+  display: flex;
+  flex-direction: column;
+  gap: 1.4rem;
+  min-width: 0;
+}
+
+.sideColumn > .side {
+  flex: none;
+}
+
+.moreFromAuthor {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+.moreFromAuthorHeader {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.moreFromAuthorHeader .panelTitle {
+  margin: 0;
+}
+
+.moreFromAuthor .freshThumb {
+  flex-basis: 112px;
+}
+
+.moreFromAuthorLink {
+  font-size: 0.85rem;
+  font-weight: 600;
 }
 
 .sideTitle {
@@ -1139,7 +1175,7 @@
 }
 
 .viewMain {
-  flex: 0 1 auto;
+  flex: 1 1 auto;
   min-width: 0;
   display: flex;
   flex-direction: column;
@@ -1313,6 +1349,19 @@
 
   .comments {
     order: 3;
+  }
+
+  .sideColumn {
+    flex: none;
+    display: contents;
+  }
+
+  .moreFromAuthor {
+    order: 4;
+  }
+
+  .sideFooter {
+    order: 5;
   }
 
   .commentDelete {
