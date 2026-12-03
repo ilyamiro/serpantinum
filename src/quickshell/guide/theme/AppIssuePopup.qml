@@ -149,59 +149,52 @@ GuideModal {
                 Rectangle {
                     Layout.fillWidth: true
                     visible: entryCol.modelData.code !== ""
-                    implicitHeight: codeCol.implicitHeight + issuePopup.s(14) + issuePopup.s(10)
+                    implicitHeight: codeText.implicitHeight + issuePopup.s(14) * 2
                     radius: ThemeBackend.borderRadius
                     color: Qt.alpha(ThemeBackend.surface0, 0.6)
 
-                    ColumnLayout {
-                        id: codeCol
+                    Text {
+                        id: codeText
                         anchors.left: parent.left
                         anchors.right: parent.right
-                        anchors.top: parent.top
-                        anchors.leftMargin: issuePopup.s(14)
-                        anchors.rightMargin: issuePopup.s(10)
-                        anchors.topMargin: issuePopup.s(14)
-                        spacing: issuePopup.s(6)
+                        anchors.verticalCenter: parent.verticalCenter
+                        anchors.margins: issuePopup.s(14)
+                        text: entryCol.modelData.code
+                        textFormat: Text.PlainText
+                        wrapMode: Text.WrapAnywhere
+                        color: ThemeBackend.mauve
+                        font.family: ThemeBackend.fontFamily
+                        font.pixelSize: issuePopup.s(11)
+                    }
+                }
 
-                        Text {
-                            Layout.fillWidth: true
-                            Layout.rightMargin: issuePopup.s(4)
-                            text: entryCol.modelData.code
-                            textFormat: Text.PlainText
-                            wrapMode: Text.WrapAnywhere
-                            color: ThemeBackend.mauve
-                            font.family: ThemeBackend.fontFamily
-                            font.pixelSize: issuePopup.s(11)
-                        }
+                RowLayout {
+                    visible: entryCol.modelData.code !== ""
+                    Layout.alignment: I18n.rtl ? Qt.AlignLeft : Qt.AlignRight
+                    layoutDirection: I18n.layoutDirection
+                    spacing: issuePopup.s(6)
 
-                        RowLayout {
-                            Layout.alignment: I18n.rtl ? Qt.AlignLeft : Qt.AlignRight
-                            layoutDirection: I18n.layoutDirection
-                            spacing: issuePopup.s(6)
+                    IconButton {
+                        visible: entryCol.modelData.file !== ""
+                        size: issuePopup.s(30)
+                        cornerRadius: issuePopup.s(8)
+                        buttonIcon: "󰉋"
+                        iconFontSize: issuePopup.s(14)
+                        accentColor: ThemeBackend.surface1
+                        textColor: ThemeBackend.text
+                        onClicked: AppTheming.openFolder(entryCol.modelData.file.replace(/\/[^\/]*$/, ""))
+                    }
 
-                            IconButton {
-                                visible: entryCol.modelData.file !== ""
-                                size: issuePopup.s(30)
-                                cornerRadius: issuePopup.s(8)
-                                buttonIcon: "󰉋"
-                                iconFontSize: issuePopup.s(14)
-                                accentColor: ThemeBackend.surface1
-                                textColor: ThemeBackend.text
-                                onClicked: AppTheming.openFolder(entryCol.modelData.file.replace(/\/[^\/]*$/, ""))
-                            }
-
-                            IconButton {
-                                size: issuePopup.s(30)
-                                cornerRadius: issuePopup.s(8)
-                                buttonIcon: issuePopup.copiedIndex === entryCol.index ? "󰄬" : "󰆏"
-                                iconFontSize: issuePopup.s(14)
-                                accentColor: issuePopup.copiedIndex === entryCol.index ? Qt.alpha(ThemeBackend.green, 0.25) : ThemeBackend.mauve
-                                textColor: issuePopup.copiedIndex === entryCol.index ? ThemeBackend.green : ThemeBackend.crust
-                                onClicked: {
-                                    Quickshell.execDetached(["wl-copy", "--", entryCol.modelData.code]);
-                                    issuePopup.copiedIndex = entryCol.index;
-                                }
-                            }
+                    IconButton {
+                        size: issuePopup.s(30)
+                        cornerRadius: issuePopup.s(8)
+                        buttonIcon: issuePopup.copiedIndex === entryCol.index ? "󰄬" : "󰆏"
+                        iconFontSize: issuePopup.s(14)
+                        accentColor: issuePopup.copiedIndex === entryCol.index ? Qt.alpha(ThemeBackend.green, 0.25) : ThemeBackend.mauve
+                        textColor: issuePopup.copiedIndex === entryCol.index ? ThemeBackend.green : ThemeBackend.crust
+                        onClicked: {
+                            Quickshell.execDetached(["wl-copy", "--", entryCol.modelData.code]);
+                            issuePopup.copiedIndex = entryCol.index;
                         }
                     }
                 }
