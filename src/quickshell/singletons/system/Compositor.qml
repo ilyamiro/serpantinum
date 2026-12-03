@@ -121,6 +121,19 @@ Item {
         } catch (e) {}
 
         try {
+            if (root.name === "niri") {
+                let wsMap = NiriState.workspacesMap || {};
+                for (let id in wsMap) {
+                    let ws = wsMap[id];
+                    if (ws && ws.is_focused && ws.output) {
+                        let s = screenByName(ws.output);
+                        if (s) return s;
+                    }
+                }
+            }
+        } catch (e) {}
+
+        try {
             if (typeof ToplevelManager !== "undefined" && ToplevelManager.activeToplevel && ToplevelManager.activeToplevel.screens && ToplevelManager.activeToplevel.screens.length > 0) {
                 let s = ToplevelManager.activeToplevel.screens[0];
                 if (s) return s;
@@ -350,7 +363,7 @@ Item {
                     Hyprland.dispatch("workspace " + wsId);
                 }
             } else {
-                Quickshell.execDetached(["sh", "-c", "hyprctl dispatch 'hl.dsp.focus({ workspace = " + wsId + " })' 2>/dev/null || hyprctl dispatch workspace " + wsId]);
+                Quickshell.execDetached(["sh", "-c", "[ \"$(hyprctl dispatch 'hl.dsp.focus({ workspace = " + wsId + " })' 2>/dev/null)\" = ok ] || hyprctl dispatch workspace " + wsId]);
             }
         }
     }
@@ -393,8 +406,8 @@ Item {
         }
         if (root.name === "hyprland") {
             return enabled
-                ? "hyprctl dispatch 'hl.dsp.dpms({ action = \"enable\" })' 2>/dev/null || hyprctl dispatch 'hl.dsp.dpms({ action = \"on\" })' 2>/dev/null || hyprctl dispatch dpms on"
-                : "hyprctl dispatch 'hl.dsp.dpms({ action = \"disable\" })' 2>/dev/null || hyprctl dispatch 'hl.dsp.dpms({ action = \"off\" })' 2>/dev/null || hyprctl dispatch dpms off";
+                ? "[ \"$(hyprctl dispatch 'hl.dsp.dpms({ action = \"enable\" })' 2>/dev/null)\" = ok ] || [ \"$(hyprctl dispatch 'hl.dsp.dpms({ action = \"on\" })' 2>/dev/null)\" = ok ] || hyprctl dispatch dpms on"
+                : "[ \"$(hyprctl dispatch 'hl.dsp.dpms({ action = \"disable\" })' 2>/dev/null)\" = ok ] || [ \"$(hyprctl dispatch 'hl.dsp.dpms({ action = \"off\" })' 2>/dev/null)\" = ok ] || hyprctl dispatch dpms off";
         }
         return "";
     }

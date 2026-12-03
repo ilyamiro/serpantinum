@@ -64,6 +64,7 @@ Item {
     property int currentTab: 0
     property int currentSubTab: 0
     property int expandedTab: -1
+    property int expandedSub: -1
 
     property real introBase: 0.0
     property real introSidebar: 0.0
@@ -162,12 +163,44 @@ Item {
         return tabsModel.findIndex(t => matchesTabKey(t, clean));
     }
 
+    function leafIndex(tabModel, idx) {
+        let st = tabModel && tabModel.subtabs ? tabModel.subtabs[idx] : null;
+        return st && st.isGroup ? st.firstLeaf : idx;
+    }
+
     function findSubIndex(tabModel, clean) {
-        return tabModel && tabModel.subtabs ? tabModel.subtabs.findIndex(st => matchesTabKey(st, clean)) : -1;
+        return tabModel && tabModel.subtabs ? leafIndex(tabModel, tabModel.subtabs.findIndex(st => matchesTabKey(st, clean))) : -1;
+    }
+
+    function selectSub(idx) {
+        currentSubTab = idx;
+        let st = currentTabModel && currentTabModel.subtabs ? currentTabModel.subtabs[idx] : null;
+        expandedSub = st && st.groupIndex >= 0 ? st.groupIndex : -1;
+    }
+
+    function stepSub(tabModel, from, dir) {
+        let st = tabModel.subtabs;
+        let i = from;
+        let cur = st[from];
+        if (cur && cur.groupIndex >= 0 && expandedSub !== cur.groupIndex) {
+            i = dir > 0 ? cur.groupIndex + st[cur.groupIndex].childCount : cur.groupIndex;
+        }
+        i += dir;
+        while (i >= 0 && i < st.length) {
+            if (!st[i].isGroup) return i;
+            i += dir;
+        }
+        return -1;
     }
 
     function tabTitle(model) {
         return I18n.t("guide.tabs." + (model.key || model.id).toLowerCase());
+    }
+
+    function subTitle(tabModel, idx) {
+        let st = tabModel.subtabs[idx];
+        if (st.groupIndex >= 0) return tabTitle(tabModel.subtabs[st.groupIndex]) + " › " + tabTitle(st);
+        return tabTitle(st);
     }
 
     function resolveTabTitle(tabKey) {
@@ -184,7 +217,7 @@ Item {
             let t = tabsModel[i];
             if (cleanTab !== "" && !matchesTabKey(t, cleanTab)) continue;
             let sIdx = findSubIndex(t, cleanSub);
-            if (sIdx >= 0) return tabTitle(t.subtabs[sIdx]);
+            if (sIdx >= 0) return subTitle(t, sIdx);
         }
         return resolveI18nText(subtabKey);
     }
@@ -198,7 +231,7 @@ Item {
                 let sIdx = -1;
                 if (subKey !== undefined && subKey !== null && subKey !== "") {
                     let sNum = parseInt(subKey);
-                    if (!isNaN(sNum) && t.subtabs && sNum >= 0 && sNum < t.subtabs.length) sIdx = sNum;
+                    if (!isNaN(sNum) && t.subtabs && sNum >= 0 && sNum < t.subtabs.length) sIdx = leafIndex(t, sNum);
                     else sIdx = findSubIndex(t, cleanTabKey(subKey));
                 }
                 return { tabIndex: i, subIndex: sIdx };
@@ -436,7 +469,7 @@ Item {
                     tg.subgroupsMap[sIdx] = {
                         subKey: stModel.key || stModel.id,
                         subIndex: sIdx,
-                        title: tabTitle(stModel),
+                        title: subTitle(tModel, sIdx),
                         icon: stModel.icon || "󰒓",
                         bestScore: hit.score,
                         hits: []
@@ -620,7 +653,29 @@ Item {
         }
     }
 
-    property var tabsModel: [
+    readonly property var tabsModel: tabsDefinition.map(t => t.subtabs ? Object.assign({}, t, { subtabs: flattenSubtabs(t.subtabs) }) : t)
+
+    function flattenSubtabs(list) {
+        let out = [];
+        for (let i = 0; i < list.length; i++) {
+            let st = list[i];
+            let children = st.subtabs;
+            let group = out.length;
+            let entry = Object.assign({}, st, { flatIndex: group, groupIndex: -1, isGroup: !!(children && children.length > 0) });
+            delete entry.subtabs;
+            if (entry.isGroup) {
+                entry.firstLeaf = group + 1;
+                entry.childCount = children.length;
+            }
+            out.push(entry);
+            for (let c = 0; entry.isGroup && c < children.length; c++) {
+                out.push(Object.assign({}, children[c], { flatIndex: out.length, groupIndex: group, isGroup: false }));
+            }
+        }
+        return out;
+    }
+
+    readonly property var tabsDefinition: [
         { id: "Welcome", key: "welcome", name: "Welcome", icon: "󰋜", file: "WelcomeTab.qml" },
         {
             id: "General",
@@ -630,7 +685,16 @@ Item {
             file: "general/GeneralTab.qml",
             subtabs: [
                 { id: "GeneralMain", key: "general_main", name: "General", icon: "󰒓", file: "general/GeneralTab.qml" },
-                { id: "GeneralPresets", key: "general_presets", name: "Presets", icon: "󰆓", file: "general/GeneralPresetsTab.qml" },
+                {
+                    id: "GeneralPresets",
+                    key: "general_presets",
+                    name: "Presets",
+                    icon: "󰆓",
+                    subtabs: [
+                        { id: "GeneralPresetsPersonal", key: "general_presets_personal", name: "Personal", icon: "󰀄", file: "general/GeneralPresetsTab.qml" },
+                        { id: "GeneralPresetsCommunity", key: "general_presets_community", name: "Community", icon: "󰡉", file: "general/CommunityPresetsTab.qml" }
+                    ]
+                },
                 { id: "GeneralWeather", key: "general_weather", name: "Weather", icon: "󰖕", file: "general/GeneralWeatherTab.qml" }
             ]
         },
@@ -673,7 +737,17 @@ Item {
         { id: "Dock", key: "dock", name: "Dock", icon: "󰮯", file: "DockTab.qml" },
         { id: "Launcher", key: "launcher", name: "Launcher", icon: "󰵆", file: "LauncherTab.qml" },
         { id: "On-Screen Display", key: "osd", name: "On-Screen Display", icon: "󰕾", file: "OnScreenDisplayTab.qml" },
-        { id: "Notifications", key: "notifications", name: "Notifications", icon: "󰂚", file: "notifications/NotificationsTab.qml" },
+        {
+            id: "Notifications",
+            key: "notifications",
+            name: "Notifications",
+            icon: "󰂚",
+            file: "notifications/NotificationsTab.qml",
+            subtabs: [
+                { id: "NotificationsMain", key: "notifications_main", name: "Notifications", icon: "󰂚", file: "notifications/NotificationsTab.qml" },
+                { id: "NotificationsStyles", key: "notifications_styles", name: "Styles", icon: "󰏘", file: "notifications/NotificationsStylesTab.qml" }
+            ]
+        },
         { id: "Screenshot", key: "screenshot", name: "Screenshot", icon: "󰹑", file: "screenshot/ScreenshotTab.qml" },
         { id: "Wellbeing", key: "wellbeing", name: "Wellbeing", icon: "󰄉", separatorBefore: true, file: "wellbeing/DigitalWellbeingTab.qml" },
         { id: "Idle", key: "idle", name: "Idle", icon: "󰒲", file: "IdleTab.qml" },
@@ -710,8 +784,11 @@ Item {
         }
     }
 
+    property bool lastTabRestored: false
+
     function activate(arg) {
         if (arg !== undefined && arg !== null && String(arg) !== "") {
+            lastTabRestored = true;
             gotoTab(arg);
         }
     }
@@ -753,13 +830,13 @@ Item {
         if (r.tabIndex < 0 && !isNaN(num) && num >= 0 && num < tabsModel.length) {
             let t = tabsModel[num];
             let sNum = parseInt(subTabName);
-            r = { tabIndex: num, subIndex: (!isNaN(sNum) && t.subtabs && sNum >= 0 && sNum < t.subtabs.length) ? sNum : 0 };
+            r = { tabIndex: num, subIndex: (!isNaN(sNum) && t.subtabs && sNum >= 0 && sNum < t.subtabs.length) ? leafIndex(t, sNum) : 0 };
         }
         if (r.tabIndex < 0) return;
         currentTab = r.tabIndex;
         let t = tabsModel[r.tabIndex];
         expandedTab = (t.subtabs && t.subtabs.length > 0) ? r.tabIndex : -1;
-        currentSubTab = Math.max(0, r.subIndex);
+        selectSub(Math.max(0, r.subIndex));
     }
 
     function getTabProgress(idx) {
@@ -793,27 +870,24 @@ Item {
     function nextTab() {
         let parentTab = tabsModel[currentTab];
         if (parentTab && parentTab.subtabs && parentTab.subtabs.length > 0 && expandedTab === currentTab) {
-            if (currentSubTab < parentTab.subtabs.length - 1) {
-                currentSubTab++;
+            let n = stepSub(parentTab, currentSubTab, 1);
+            if (n >= 0) {
+                selectSub(n);
                 return;
             }
         }
         currentTab = (currentTab + 1) % tabsModel.length;
         let nextParent = tabsModel[currentTab];
-        if (nextParent && nextParent.subtabs && nextParent.subtabs.length > 0) {
-            expandedTab = currentTab;
-            currentSubTab = 0;
-        } else {
-            expandedTab = -1;
-            currentSubTab = 0;
-        }
+        expandedTab = (nextParent && nextParent.subtabs && nextParent.subtabs.length > 0) ? currentTab : -1;
+        selectSub(0);
     }
 
     function prevTab() {
         let parentTab = tabsModel[currentTab];
         if (parentTab && parentTab.subtabs && parentTab.subtabs.length > 0 && expandedTab === currentTab) {
-            if (currentSubTab > 0) {
-                currentSubTab--;
+            let n = stepSub(parentTab, currentSubTab, -1);
+            if (n >= 0) {
+                selectSub(n);
                 return;
             }
         }
@@ -821,10 +895,10 @@ Item {
         let prevParent = tabsModel[currentTab];
         if (prevParent && prevParent.subtabs && prevParent.subtabs.length > 0) {
             expandedTab = currentTab;
-            currentSubTab = prevParent.subtabs.length - 1;
+            selectSub(prevParent.subtabs.length - 1);
         } else {
             expandedTab = -1;
-            currentSubTab = 0;
+            selectSub(0);
         }
     }
 
@@ -1125,6 +1199,8 @@ Item {
         id: lastTabWatcher
         path: Caching.getCacheDir("guide") + "/last_tab.txt"
         onLoaded: {
+            if (root.lastTabRestored) return;
+            root.lastTabRestored = true;
             try {
                 let val = text().trim();
                 if (val !== "") {

@@ -229,8 +229,8 @@ Item {
         path: root.weatherDir ? root.weatherDir + "/alerts_state.json" : ""
         watchChanges: false
         printErrors: false
-        onLoaded: function(data) {
-            if (!root.stateLoaded) root.loadState(data);
+        onLoaded: function(json) {
+            if (!root.stateLoaded) root.loadState(JSON.parse(json));
         }
         onLoadFailed: {
             if (!root.stateLoaded) root.loadState(null);

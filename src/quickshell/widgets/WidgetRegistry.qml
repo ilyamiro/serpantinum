@@ -179,7 +179,8 @@ QtObject {
                 "full":         { file: "faces/music/MusicFace.qml",             icon: "1", label: I18n.t("widgets.variants.full") },
                 "round":        { file: "faces/music/MusicFaceRound.qml",        icon: "2", label: I18n.t("widgets.variants.round") },
                 "lyrics":       { file: "faces/music/MusicFaceLyrics.qml",       icon: "3", label: I18n.t("widgets.variants.lyrics") },
-                "simpleLyrics": { file: "faces/music/MusicFaceLyricsSimple.qml", icon: "4", label: I18n.t("widgets.variants.simpleLyrics", "Simple lyrics") }
+                "simpleLyrics": { file: "faces/music/MusicFaceLyricsSimple.qml", icon: "4", label: I18n.t("widgets.variants.simpleLyrics", "Simple lyrics") },
+                "cover":        { file: "faces/music/MusicFaceCover.qml",        icon: "5", defaultWidth: 300, defaultHeight: 300, label: I18n.t("widgets.variants.cover", "Cover") }
             },
             additionalSettings: [
                 {
@@ -222,6 +223,15 @@ QtObject {
                     defaultValue: false
                 },
                 {
+                    id: "showVisualizer",
+                    type: "toggle",
+                    property: "showVisualizer",
+                    label: I18n.t("widgets.settings.showVisualizer", "Show visualizer"),
+                    row: "bottom",
+                    variants: ["full", "cover"],
+                    defaultValue: true
+                },
+                {
                     id: "continuous",
                     type: "segmented",
                     property: "continuous",
@@ -247,7 +257,8 @@ QtObject {
             variants: {
                 "compact": { file: "faces/weather/WeatherFaceCompact.qml", icon: "1", label: I18n.t("widgets.variants.compact") },
                 "full":    { file: "faces/weather/WeatherFaceFull.qml",    icon: "2", label: I18n.t("widgets.variants.full") },
-                "round":   { file: "faces/weather/WeatherFaceRound.qml",   icon: "3", label: I18n.t("widgets.variants.round") }
+                "round":   { file: "faces/weather/WeatherFaceRound.qml",   icon: "3", label: I18n.t("widgets.variants.round") },
+                "material": { file: "faces/weather/WeatherFaceMaterial.qml", icon: "4", defaultWidth: 400, defaultHeight: 260, label: I18n.t("widgets.variants.material") }
             }
         },
         "image": {
@@ -284,7 +295,19 @@ QtObject {
             defaultHeight: 140,
             defaultVariant: "default",
             variants: {
-                "default": { file: "faces/user/UserFace.qml", icon: "1", label: I18n.t("widgets.variants.default") }
+                "default": { file: "faces/user/UserFace.qml", icon: "1", label: I18n.t("widgets.variants.default") },
+                "material": { file: "faces/user/UserFaceMaterial.qml", icon: "2", label: I18n.t("widgets.variants.material", "Material") }
+            }
+        },
+        "uptime": {
+            name: I18n.t("widgets.types.uptime", "Uptime"),
+            icon: String.fromCodePoint(0xF0150),
+            category: "system",
+            defaultWidth: 280,
+            defaultHeight: 280,
+            defaultVariant: "default",
+            variants: {
+                "default": { file: "faces/uptime/UptimeFace.qml", icon: "1", label: I18n.t("widgets.variants.default", "Default") }
             }
         },
         "cpu": {
@@ -363,7 +386,35 @@ QtObject {
             defaultHeight: 180,
             defaultVariant: "default",
             variants: {
-                "default": { file: "faces/github/GithubFace.qml", icon: "1", label: I18n.t("widgets.variants.default", "Default") }
+                "default": { file: "faces/github/GithubFace.qml",        icon: "1", defaultWidth: 540, defaultHeight: 180, label: I18n.t("widgets.variants.default", "Default") },
+                "compact": { file: "faces/github/GithubFaceCompact.qml", icon: "2", defaultWidth: 300, defaultHeight: 210, label: I18n.t("widgets.variants.compact", "Compact") }
+            }
+        },
+        "wellbeing": {
+            name: I18n.t("widgets.types.wellbeing", "Wellbeing"),
+            icon: String.fromCodePoint(0xF0109),
+            category: "info",
+            defaultWidth: 360,
+            defaultHeight: 290,
+            defaultVariant: "default",
+            variants: {
+                "default": { file: "faces/wellbeing/WellbeingFace.qml",        icon: "1", defaultWidth: 360, defaultHeight: 290, label: I18n.t("widgets.variants.default", "Default") },
+                "compact": { file: "faces/wellbeing/WellbeingFaceCompact.qml", icon: "2", defaultWidth: 280, defaultHeight: 104, label: I18n.t("widgets.variants.compact", "Compact") },
+                "circle":  { file: "faces/wellbeing/WellbeingFaceCircle.qml",  icon: "3", defaultWidth: 160, defaultHeight: 160, label: I18n.t("widgets.variants.circle", "Circle") },
+                "week":    { file: "faces/wellbeing/WellbeingFaceWeek.qml",    icon: "4", defaultWidth: 360, defaultHeight: 235, label: I18n.t("widgets.variants.week", "Week") }
+            },
+            additionalSettings: registry.usageCircleSettings
+        },
+        "calendar": {
+            name: I18n.t("widgets.types.calendar", "Calendar"),
+            icon: String.fromCodePoint(0xF00ED),
+            category: "time",
+            defaultWidth: 280,
+            defaultHeight: 300,
+            defaultVariant: "default",
+            variants: {
+                "default": { file: "faces/calendar/CalendarFace.qml", icon: "1", label: I18n.t("widgets.variants.default", "Default") },
+                "month":   { file: "faces/calendar/CalendarFaceMonth.qml", icon: "2", defaultWidth: 300, defaultHeight: 320, label: I18n.t("widgets.variants.month", "Month") }
             }
         },
         "notes": {
@@ -623,6 +674,11 @@ QtObject {
         return (v && v.props) ? v.props : null;
     }
 
+    function hasVariantSize(type, variant) {
+        let v = _variantEntry(type, variant);
+        return !!(v && v.defaultWidth && v.defaultHeight);
+    }
+
     function variantCircleMask(type, variant) {
         let v = _variantEntry(type, variant);
         return !!(v && v.circleMask);
@@ -643,9 +699,11 @@ QtObject {
         return types[type] ? types[type].defaultVariant : "";
     }
 
-    function defaultSize(type) {
+    function defaultSize(type, variant) {
         let t = types[type];
         if (!t) return { w: 250, h: 120 };
+        let v = (variant && t.variants) ? t.variants[variant] : null;
+        if (v && v.defaultWidth && v.defaultHeight) return { w: v.defaultWidth, h: v.defaultHeight };
         return {
             w: t.defaultWidth || 250,
             h: t.defaultHeight || 120

@@ -1,10 +1,12 @@
 #!/usr/bin/env bash
 
 CORE_REPO="ilyamiro/serpantinum-core"
-CORE_PREFIX="/usr/local"
+CORE_PREFIX="${SERPANTINUM_SYSTEM_PREFIX:-/usr/local}"
 
 core_release_json() {
-    curl -fsSL --connect-timeout 15 --retry 3 "https://api.github.com/repos/$CORE_REPO/releases/latest"
+    local tag="$1"
+    local url="${SERPANTINUM_CORE_RELEASE_URL:-https://api.github.com/repos/$CORE_REPO/releases/tags/$tag}"
+    curl -fsSL --connect-timeout 15 --retry 3 "$url"
 }
 
 core_installed_version() {
@@ -13,7 +15,7 @@ core_installed_version() {
 }
 
 core_install_prebuilt() {
-    local json="$1" work="$2" tarball_url sums_url archive
+    local json="$1" work="$2" dest_dir="$3" tarball_url sums_url archive
 
     tarball_url="$(jq -r '[.assets[] | select(.name | test("-x86_64-linux\\.tar\\.gz$"))][0].browser_download_url // empty' <<< "$json")"
     sums_url="$(jq -r '[.assets[] | select(.name == "SHA256SUMS")][0].browser_download_url // empty' <<< "$json")"
@@ -31,17 +33,21 @@ core_install_prebuilt() {
     tar -xzf "$archive" -C "$work/stage" || return 1
     "$work/stage/usr/bin/serpantinum-core" --version >/dev/null 2>&1 || return 1
 
-    sudo install -Dm755 "$work/stage/usr/bin/serpantinum-core" "$CORE_PREFIX/bin/serpantinum-core" || return 1
-    if [ -f "$work/stage/usr/share/licenses/serpantinum-core/LICENSE" ]; then
-        sudo install -Dm644 "$work/stage/usr/share/licenses/serpantinum-core/LICENSE" "$CORE_PREFIX/share/licenses/serpantinum-core/LICENSE" || return 1
-    fi
+    install -Dm755 "$work/stage/usr/bin/serpantinum-core" "$dest_dir/serpantinum-core" || return 1
+}
+
+hand_over_from_cliphist() {
+    command -v serpantinum-core >/dev/null 2>&1 || return 0
+    bash "$SERPANTINUM_DIR/scripts/migrate_cliphist.sh" 2>/dev/null || true
 }
 
 install_core_daemon() {
-    local current json tag work
+    local current pinned json tag work dest_dir existing_bin
 
     echo -e "\n\e[36m[ INFO ]\e[0m $(t "installer.core.installing")"
     current="$(core_installed_version)"
+    pinned="$(pinned_daemon_version core)"
+    dest_dir="$(daemon_libexec_dir)"
 
     if [ "$(uname -m)" != "x86_64" ]; then
         echo -e "\e[33m[ WARN ]\e[0m $(t "installer.core.unsupported_arch")"
@@ -49,20 +55,25 @@ install_core_daemon() {
         return 0
     fi
 
-    if ! json="$(core_release_json)" || [ -z "$json" ]; then
-        echo -e "\e[33m[ WARN ]\e[0m $(t "installer.core.download_failed")"
-        [ -n "$current" ] || FAILED_PKGS+=("serpantinum-core")
-        return 0
-    fi
-    tag="$(jq -r '.tag_name // empty' <<< "$json")"
-    if [ -z "$tag" ]; then
+    if [ -z "$pinned" ]; then
         echo -e "\e[33m[ WARN ]\e[0m $(t "installer.core.download_failed")"
         [ -n "$current" ] || FAILED_PKGS+=("serpantinum-core")
         return 0
     fi
 
-    if [ -n "$current" ] && [ "${tag#v}" = "$current" ]; then
+    if [ -n "$current" ] && [ "$pinned" = "$current" ]; then
+        existing_bin="$(command -v serpantinum-core 2>/dev/null || true)"
+        if [ -n "$existing_bin" ] && [ -f "$existing_bin" ]; then
+            install -Dm755 "$(realpath "$existing_bin")" "$dest_dir/serpantinum-core" 2>/dev/null || true
+        fi
         echo -e "\e[32m  $(t "installer.core.up_to_date" "version=$current")\e[0m"
+        return 0
+    fi
+
+    tag="v$pinned"
+    if ! json="$(core_release_json "$tag")" || [ -z "$json" ]; then
+        echo -e "\e[33m[ WARN ]\e[0m $(t "installer.core.download_failed")"
+        [ -n "$current" ] || FAILED_PKGS+=("serpantinum-core")
         return 0
     fi
 
@@ -70,10 +81,8 @@ install_core_daemon() {
     mkdir -p "$cache"
     work="$(mktemp -d "$cache/serpantinum-core.XXXXXX")"
 
-    if core_install_prebuilt "$json" "$work"; then
-        hash -r
-        echo -e "\e[32m[ OK ] $(t "installer.core.installed" "version=${tag#v}")\e[0m"
-        restart_daemon_if_running serpantinum-core '(^|/)serpantinum-core$' quit
+    if core_install_prebuilt "$json" "$work" "$dest_dir"; then
+        echo -e "\e[32m[ OK ] $(t "installer.core.installed" "version=$pinned")\e[0m"
     else
         echo -e "\e[31m[ FAILED ] $(t "installer.core.install_failed")\e[0m"
         FAILED_PKGS+=("serpantinum-core")

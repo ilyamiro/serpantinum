@@ -49,7 +49,6 @@ declare -A PM_PKG_MAP=(
     [tesseract-data-eng]="app-text/tessdata_fast"
     [wl-clipboard]="gui-apps/wl-clipboard"
     [qt6-multimedia]="dev-qt/qtmultimedia:6"
-    [cliphist]="app-misc/cliphist"
     [jq]="app-misc/jq"
     [ddcutil]="app-misc/ddcutil"
     [bluez]="net-wireless/bluez"
@@ -121,7 +120,6 @@ declare -A PM_PKG_MAP=(
 )
 
 declare -A PM_OVERLAY_MAP=(
-    [cliphist]="guru"
     [matugen]="guru"
     [quickshell]="guru"
     [satty]="guru"
@@ -332,7 +330,6 @@ portage_configure_portage() {
         "dev-libs/libdwarf $kw"
         "gui-apps/sddm-gentoo-config $kw"
         "x11-misc/matugen $kw"
-        "app-misc/cliphist $kw"
         "gui-apps/satty $kw"
         "media-video/gpu-screen-recorder $kw"
         "gui-apps/wf-recorder $kw"

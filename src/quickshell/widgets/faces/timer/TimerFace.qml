@@ -53,6 +53,7 @@ Item {
 
     readonly property real baseW: Scaler.s(360)
     readonly property real baseH: Scaler.s(280)
+    readonly property bool christmasRunning: Festive.decorations && root.visible
 
     Item {
         id: stage
@@ -64,9 +65,38 @@ Item {
         y: (parent.height - height * scale) / 2
 
         Loader {
+            active: Festive.decorations
+            anchors.fill: parent
+            z: -1
+            enabled: false
+            sourceComponent: Component {
+                TimerChristmasDecor {
+                    fixedMode: root.fixedMode
+                    running: root.christmasRunning
+                    overlay: false
+                }
+            }
+        }
+
+        Loader {
             id: panelLoader
             anchors.fill: parent
             sourceComponent: root.fixedMode === 1 ? stopwatchPanel : (root.fixedMode === 2 ? pomodoroPanel : timerPanel)
+        }
+
+        Loader {
+            active: Festive.decorations
+            anchors.fill: parent
+            z: 10
+            enabled: false
+            sourceComponent: Component {
+                TimerChristmasDecor {
+                    fixedMode: root.fixedMode
+                    running: root.christmasRunning
+                    overlay: true
+                    panelItem: panelLoader.item
+                }
+            }
         }
     }
 

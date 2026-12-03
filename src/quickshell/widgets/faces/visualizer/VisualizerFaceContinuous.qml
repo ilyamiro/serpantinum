@@ -12,6 +12,8 @@ Item {
 
     property bool previewMode: false
 
+    readonly property bool christmasRunning: Festive.decorations && root.visible
+
     property real minWidth: 50
     property real minHeight: 50
     property real maxWidth: 99999
@@ -30,6 +32,7 @@ Item {
     }
 
     Visualizer {
+        id: vis
         anchors.fill: parent
         active: spectrumGate.active
         continuous: true
@@ -37,5 +40,19 @@ Item {
         rise: 0.25
         fall: 0.12
         maxLength: height * 0.92
+        color: Festive.decorations ? Festive.blue : ThemeBackend.mauve
+    }
+
+    Loader {
+        active: Festive.decorations
+        anchors.fill: parent
+        z: 5
+        sourceComponent: VisualizerChristmasDecor {
+            currentLevels: vis.currentLevels
+            levelCount: vis.levelCount
+            maxLength: vis.maxLength
+            continuous: true
+            running: root.christmasRunning
+        }
     }
 }

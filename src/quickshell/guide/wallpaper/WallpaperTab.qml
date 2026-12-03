@@ -8,9 +8,11 @@ WallpaperTabState {
     deferredStages: 2
 
     property alias wpDirDropdown: wallpaperDirRow.wpDirDropdown
+    property alias searchProviderDropdown: searchProviderRow.providerDropdown
 
     onVisibleChanged: {
         if (!visible && wpDirDropdown.isOpen) wpDirDropdown.closePopup();
+        if (!visible && searchProviderDropdown.isOpen) searchProviderDropdown.closePopup();
     }
 
     GuideScrollView {
@@ -19,6 +21,10 @@ WallpaperTabState {
         WallpaperPreview { tab: wallpaperTabRoot }
 
         WallpaperDirRow { id: wallpaperDirRow; tab: wallpaperTabRoot }
+
+        WallpaperSearchProviderRow { id: searchProviderRow; tab: wallpaperTabRoot }
+
+        PickerStyleRow { tab: wallpaperTabRoot }
 
         WallpaperCarouselSection { tab: wallpaperTabRoot }
 

@@ -22,6 +22,8 @@ Item {
     property real lineThickness: 8
 
     property bool compactMode: Math.min(root.height, root.width) < Scaler.s(110)
+    readonly property bool christmasRunning: Festive.decorations && root.visible
+    readonly property int decorSeed: root.metric === "ram" ? 331 : (root.metric === "temp" ? 359 : (root.metric === "disk" ? 389 : 307))
 
     SubscriptionGate {
         target: SysData
@@ -48,6 +50,12 @@ Item {
     Behavior on animAux { enabled: root.visible; NumberAnimation { duration: 800; easing.type: Easing.OutQuint } }
 
     readonly property color metricColor: {
+        if (Festive.decorations) {
+            if (root.metric === "ram") return Festive.blue;
+            if (root.metric === "temp") return Festive.red;
+            if (root.metric === "disk") return Festive.gold;
+            return Festive.green;
+        }
         if (root.metric === "ram") return Qt.lighter(ThemeBackend.mauve, 1.15);
         if (root.metric === "temp") return ThemeBackend.mauve;
         if (root.metric === "disk") return Qt.darker(ThemeBackend.mauve, 1.15);
@@ -86,5 +94,15 @@ Item {
         isLive: root.visible
         compact: root.compactMode
         scaleFunc: Scaler.s
+    }
+
+    Loader {
+        active: Festive.decorations
+        anchors.fill: parent
+        z: 10
+        sourceComponent: UsageCircleChristmasDecor {
+            running: root.christmasRunning
+            seed: root.decorSeed
+        }
     }
 }

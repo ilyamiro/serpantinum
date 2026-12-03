@@ -28,10 +28,14 @@ RowLayout {
             typeof I18n !== "undefined" ? I18n.t("music.lyrics", "Lyrics") : "Lyrics"
         ]
         currentIndex: 0
-        accentColor: ThemeBackend.mauve || "#cba6f7"
-        baseColor: Qt.alpha(ThemeBackend.surface0 || "#313244", ThemeBackend.elementOpacity)
-        textColor: ThemeBackend.subtext0 || "#a6adc8"
-        activeTextColor: ThemeBackend.base || "#1e1e2e"
+        accentColor: Festive.decorations ? Festive.green : (ThemeBackend.mauve || "#cba6f7")
+        baseColor: Festive.decorations
+            ? Qt.alpha(Qt.darker(Festive.red, 1.7), ThemeBackend.elementOpacity)
+            : Qt.alpha(ThemeBackend.surface0 || "#313244", ThemeBackend.elementOpacity)
+        textColor: Festive.decorations
+            ? (ThemeBackend.liquidGlass ? ThemeBackend.text : Qt.rgba(Festive.cream.r, Festive.cream.g, Festive.cream.b, 0.8))
+            : (ThemeBackend.subtext0 || "#a6adc8")
+        activeTextColor: Festive.decorations ? Festive.cream : (ThemeBackend.base || "#1e1e2e")
         cornerRadius: ThemeBackend.borderRadius
         fontPixelSize: root.s(11.5)
         onCurrentIndexChanged: {
@@ -81,11 +85,11 @@ RowLayout {
         textFontSize: root.s(11.5)
         iconFontSize: root.s(12)
         accentColor: root.audioTestRunning
-            ? (ThemeBackend.mauve || "#cba6f7")
+            ? (Festive.decorations ? Festive.green : (ThemeBackend.mauve || "#cba6f7"))
             : (ThemeBackend.surface0 || "#313244")
         bgOpacity: ThemeBackend.elementOpacity
         textColor: root.audioTestRunning
-            ? (ThemeBackend.base || "#1e1e2e")
+            ? (Festive.decorations ? Festive.cream : (ThemeBackend.base || "#1e1e2e"))
             : (ThemeBackend.text || "#cdd6f4")
         onClicked: root.toggleAudioTest()
     }
@@ -121,8 +125,10 @@ RowLayout {
             implicitHeight: trackHeight
             cornerRadius: ThemeBackend.borderRadius
             checked: dynamicEqBtn.dynamicOn
-            accentColor: ThemeBackend.mauve || "#cba6f7"
-            baseColor: ThemeBackend.surface2 || "#585b70"
+            accentColor: Festive.decorations ? Festive.green : (ThemeBackend.mauve || "#cba6f7")
+            baseColor: Festive.decorations ? Qt.darker(Festive.red, 1.7) : (ThemeBackend.surface2 || "#585b70")
+            handleColor: Festive.decorations ? Festive.cream : ThemeBackend.crust
+            handleOffColor: Festive.decorations ? Festive.cream : ThemeBackend.text
             onToggled: (isChecked) => {
                 root.setAudioFlag("dyneq", isChecked);
                 checked = Qt.binding(() => dynamicEqBtn.dynamicOn);
@@ -155,14 +161,18 @@ RowLayout {
             if (bottomSectionSwitch.currentIndex !== 0) {
                 return ThemeBackend.surface0 || "#313244";
             }
-            return root.eqData && root.eqData.pending ? (ThemeBackend.mauve || "#cba6f7") : (ThemeBackend.surface0 || "#313244");
+            return root.eqData && root.eqData.pending
+                ? (Festive.decorations ? Festive.green : (ThemeBackend.mauve || "#cba6f7"))
+                : (ThemeBackend.surface0 || "#313244");
         }
         bgOpacity: ThemeBackend.elementOpacity
         textColor: {
             if (bottomSectionSwitch.currentIndex !== 0) {
                 return ThemeBackend.text || "#cdd6f4";
             }
-            return root.eqData && root.eqData.pending ? (ThemeBackend.base || "#1e1e2e") : (ThemeBackend.text || "#cdd6f4");
+            return root.eqData && root.eqData.pending
+                ? (Festive.decorations ? Festive.cream : (ThemeBackend.base || "#1e1e2e"))
+                : (ThemeBackend.text || "#cdd6f4");
         }
         enabled: bottomSectionSwitch.currentIndex === 2
             ? (root.hasTargetPlayer && !Lyrics.loading)

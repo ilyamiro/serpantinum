@@ -11,6 +11,7 @@ Item {
     clip: true
 
     property bool previewMode: false
+    property real surfaceOpacity: 1.0
 
     property real minWidth: 90
     property real minHeight: 90
@@ -47,6 +48,7 @@ Item {
     }
 
     property string formattedTemp: root.tempNumber + "°"
+    readonly property bool christmasRunning: Festive.decorations && root.visible
 
     Rectangle {
         id: pillBackground
@@ -55,13 +57,29 @@ Item {
         height: root.pillLength
         radius: root.pillRadius
         rotation: 45
-        color: Qt.alpha(ThemeBackend.surface0, ThemeBackend.elementOpacity)
+        color: Qt.alpha(ThemeBackend.surface0, ThemeBackend.elementOpacity * root.surfaceOpacity)
         antialiasing: true
 
         WallpaperBlur {
             z: -1
+            opacity: root.surfaceOpacity
             anchors.fill: parent
             radius: parent.radius
+        }
+
+        Loader {
+            active: Festive.decorations
+            anchors.fill: parent
+            enabled: false
+            sourceComponent: Component {
+                WeatherRoundChristmasDecor {
+                    mode: "pill"
+                    faceSize: root.faceSize
+                    pillRadius: root.pillRadius
+                    running: root.christmasRunning
+                    surfaceOpacity: root.surfaceOpacity
+                }
+            }
         }
 
         Item {
@@ -147,6 +165,21 @@ Item {
                         font.pixelSize: tempContainer.height * 0.30
                     }
                 }
+            }
+        }
+    }
+
+    Loader {
+        active: Festive.decorations
+        anchors.fill: parent
+        enabled: false
+        z: 5
+        sourceComponent: Component {
+            WeatherRoundChristmasDecor {
+                mode: "overlay"
+                faceSize: root.faceSize
+                pillRadius: root.pillRadius
+                running: root.christmasRunning
             }
         }
     }

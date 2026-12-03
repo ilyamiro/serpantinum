@@ -19,7 +19,7 @@ Item {
     property bool _colorSchemePending: false
     property string _pendingEnabled: ""
 
-    readonly property string scriptPath: (Caching.serpantinumDir || (Caching.dataDir + "/src")) + "/scripts/theming/apptheme.py"
+    readonly property string scriptPath: (Caching.serpantinumDir || (Caching.dataDir + "/current/src")) + "/scripts/theming/apptheme.py"
     readonly property var processEnv: ({
         "QS_STATE_DIR": Caching.stateDir,
         "QS_SETTINGS": Config.settingsJsonPath
@@ -94,7 +94,7 @@ Item {
     }
 
     function openFolder(path) {
-        Quickshell.execDetached(["bash", "-c", "mkdir -p \"$1\" && xdg-open \"$1\"", "_", path || userDir]);
+        AppMatcher.execDetached(["bash", "-c", "mkdir -p \"$1\" && xdg-open \"$1\"", "_", path || userDir]);
     }
 
     function _runAction(kind, args) {

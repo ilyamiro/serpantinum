@@ -48,7 +48,11 @@
       "theme_wallpapers": "Wallpapers",
       "general_main": "General",
       "general_presets": "Presets",
-      "general_weather": "Weather"
+      "general_presets_personal": "Personal",
+      "general_presets_community": "Community",
+      "general_weather": "Weather",
+      "notifications_main": "Notifications",
+      "notifications_styles": "Styles"
     },
     "launcher": {
       "position": {
@@ -80,6 +84,20 @@
       "search": {
         "title": "Web search provider",
         "desc": "Search engine used when a query starts with ?"
+      },
+      "layout": {
+        "title": "Apps layout",
+        "desc": "Show apps as a list or as a grid of icons",
+        "list": "List",
+        "grid": "Grid"
+      },
+      "grid_names": {
+        "title": "Show app names",
+        "desc": "Display names under icons in the grid, or show icons only"
+      },
+      "grid_size": {
+        "title": "Grid size",
+        "desc": "Number of rows and columns in the apps grid"
       }
     },
     "notifications": {
@@ -108,8 +126,13 @@
         "desc": "Select the sound played for incoming alerts"
       },
       "empty_graphic": {
-        "title": "Empty center animation",
-        "desc": "Display the sleeping cat graphic in the notification center when empty"
+        "title": "Show image",
+        "desc": "Show an image in the notification center when it is empty",
+        "custom": {
+          "title": "Custom image",
+          "desc": "Choose the image shown in the empty notification center",
+          "reset": "Use default"
+        }
       },
       "right_click_close": {
         "title": "Close with right click",
@@ -133,7 +156,47 @@
       },
       "timeout_never": "Never",
       "test": "Test notification",
-      "test_desc": "This is a test notification"
+      "test_desc": "This is a test notification",
+      "style": {
+        "classic": "Classic",
+        "material": "Material",
+        "christmas": "Christmas",
+        "preview_summary": "New message",
+        "preview_body": "Let's grab a coffee later today",
+        "default": {
+          "title": "Regular notifications",
+          "desc": "Choose the look of regular app notifications"
+        },
+        "screenshot": {
+          "title": "Screenshot notifications",
+          "desc": "Choose the look of notifications for saved screenshots"
+        },
+        "weather": {
+          "title": "Weather notifications",
+          "desc": "Choose the look of weather alerts and forecasts"
+        },
+        "battery": {
+          "title": "Battery notifications",
+          "desc": "Choose the look of battery warnings"
+        },
+        "update": {
+          "title": "Update notifications",
+          "desc": "Choose the look of Serpantinum update notices"
+        },
+        "preview_weather_summary": "Heavy rain soon",
+        "preview_weather_body": "Rain starts in about 20 minutes",
+        "preview_battery_summary": "Battery low",
+        "preview_battery_body": "15% remaining",
+        "preview_update_summary": "Update available",
+        "preview_update_body": "A new version of Serpantinum is ready",
+        "tab": {
+          "default": "Regular",
+          "screenshot": "Screenshot",
+          "weather": "Weather",
+          "battery": "Battery",
+          "update": "Update"
+        }
+      }
     },
     "idle": {
       "enabled": {
@@ -271,7 +334,7 @@
       "presets": {
         "save": {
           "title": "Save current setup",
-          "desc": "Save all settings, widgets and wallpapers as a preset",
+          "desc": "Save all settings, widgets, wallpapers and the lock screen as a preset",
           "button": "Save preset"
         },
         "empty": "No presets yet. Save your current setup to create one",
@@ -292,7 +355,44 @@
           "title": "Export preset",
           "button": "Export",
           "dialog": "Export preset"
+        },
+        "system": {
+          "christmas": "Christmas"
+        },
+        "share": {
+          "done": "Preset exported",
+          "saved": "Saved to {path}",
+          "failed": "Could not export preset",
+          "button": "Share",
+          "too_many_images": "Shared presets can have up to {max} images. This one has {count}"
+        },
+        "community": {
+          "installed": "Installed",
+          "installed_empty": "No community presets installed yet",
+          "browse_button": "Browse presets",
+          "by": "by {author}",
+          "downloads": "{count} downloads",
+          "installing": "Installing",
+          "loading": "Loading",
+          "offline": "Can't reach the preset store. Check your connection",
+          "notfound": "This preset no longer exists",
+          "error": "The preset store returned an error",
+          "verify_failed": "The downloaded files failed verification",
+          "install_failed": "Could not install the preset",
+          "install": {
+            "title": "Install this preset?",
+            "button": "Install",
+            "apply": "Install and apply",
+            "applying": "Applying preset"
+          },
+          "from_file": "From a file",
+          "file_invalid": "This file is not a valid preset",
+          "file_toolarge": "This preset file is too large"
         }
+      },
+      "auto_update": {
+        "title": "Automatic updates",
+        "desc": "Download updates in the background and install them when the shell restarts"
       }
     },
     "display": {
@@ -373,10 +473,52 @@
           "custom": "Custom",
           "follows_hint": "Follows wallpaper",
           "none": "No background selected"
+        },
+        "intro": {
+          "mode": {
+            "title": "Lock animation",
+            "random": "Random",
+            "custom": "Custom set",
+            "desc_random": "Use a random animation every time the screen locks",
+            "desc_custom": "Pick randomly from the selected animations. Click previews to add or remove them"
+          },
+          "wave": {
+            "name": "Wave"
+          },
+          "christmas": {
+            "name": "Christmas blizzard"
+          },
+          "shatter": {
+            "name": "Shatter"
+          },
+          "curl": {
+            "name": "Page curl"
+          },
+          "burn": {
+            "name": "Ember burn"
+          },
+          "drop": {
+            "name": "Liquid drop"
+          },
+          "flip": {
+            "name": "Tile flip"
+          },
+          "glitch": {
+            "name": "Glitch melt"
+          }
+        },
+        "wallpaper_blur": {
+          "title": "Background blur",
+          "desc": "How strongly the lock screen background is blurred"
         }
       }
     },
     "bar": {
+      "accent": {
+        "title": "Accent color",
+        "desc": "Choose which theme color this module uses",
+        "custom": "Custom"
+      },
       "modules": {
         "vis": "Visualizer",
         "actions": "Actions",
@@ -387,10 +529,14 @@
               "numbers": "Numbers",
               "pacman": "Pacman",
               "morph": "Morph",
-              "trace": "Trace"
+              "trace": "Trace",
+              "christmas": "Christmas",
+              "christmas_2": "Christmas gifts"
             },
             "morph": "Expressive morphing shapes",
-            "trace": "Connected nodes with traveling pulse"
+            "trace": "Connected nodes with traveling pulse",
+            "christmas": "Garland of glowing Christmas bulbs",
+            "christmas_2": "Wrapped gifts that open on the active workspace"
           },
           "name": "Workspaces"
         },
@@ -403,6 +549,7 @@
         "battery": "Battery",
         "focus": "Focus",
         "sysmon": "System monitor",
+        "wellbeing": "Wellbeing",
         "timedate": {
           "name": "Time & date",
           "style": {
@@ -410,15 +557,18 @@
               "classic": "Classic",
               "material": "Material",
               "badge": "Dot Matrix",
-              "pill": "Pill"
-            }
+              "pill": "Pill",
+              "christmas": "Christmas"
+            },
+            "christmas": "Festive clock with holly and snowfall"
           }
         },
         "info": "Recording/timer",
         "weather": "Weather",
         "notifications": "Notifications",
         "usage": "System usage",
-        "clock": "Clock"
+        "clock": "Clock",
+        "microphone": "Microphone"
       },
       "position": {
         "title": "Bar position",
@@ -538,8 +688,10 @@
           "circle": "Clean progress rings",
           "name": {
             "wave": "Wave",
-            "circle": "Circle"
-          }
+            "circle": "Circle",
+            "christmas": "Christmas"
+          },
+          "christmas": "Ornament rings with candy-cane progress"
         },
         "items": {
           "title": "Stats",
@@ -548,6 +700,26 @@
           "ram": "Memory",
           "temp": "Temperature",
           "disk": "Disk"
+        }
+      },
+      "wellbeing": {
+        "style": {
+          "title": "Style",
+          "desc": "Choose the visual appearance of the wellbeing module",
+          "name": {
+            "pill": "Pill",
+            "text": "Text",
+            "circle": "Circle",
+            "wave": "Wave"
+          },
+          "pill": "Screen time with a progress line on a pill",
+          "text": "Screen time with a progress line, no background",
+          "circle": "Progress ring around the screen time icon",
+          "wave": "Wavy progress ring around the screen time icon"
+        },
+        "show_time": {
+          "title": "Show time",
+          "desc": "Display today's screen time next to the icon"
         }
       },
       "bat": {
@@ -566,12 +738,14 @@
             "classic": "Classic",
             "minimal": "Minimal",
             "text": "Text",
-            "button": "Button"
+            "button": "Button",
+            "christmas": "Christmas"
           },
           "classic": "Pill with gradient wave fill",
           "minimal": "iOS/Android capsule with cap",
           "text": "Clean text and icon without background",
-          "button": "Interactive button pill with background"
+          "button": "Interactive button pill with background",
+          "christmas": "Candy-cane battery with a snow cap"
         }
       },
       "wifi": {
@@ -588,10 +762,12 @@
           "desc": "Choose the visual appearance of the network module",
           "name": {
             "button": "Button",
-            "text": "Text"
+            "text": "Text",
+            "christmas": "Christmas"
           },
           "button": "Interactive button pill with background",
-          "text": "Clean text and icon without background"
+          "text": "Clean text and icon without background",
+          "christmas": "Festive pill with a snow cap and holly"
         }
       },
       "bt": {
@@ -608,10 +784,12 @@
           "desc": "Choose the visual appearance of the bluetooth module",
           "name": {
             "button": "Button",
-            "text": "Text"
+            "text": "Text",
+            "christmas": "Christmas"
           },
           "button": "Interactive button pill with background",
-          "text": "Clean text and icon without background"
+          "text": "Clean text and icon without background",
+          "christmas": "Festive pill with a snow cap and holly"
         }
       },
       "vol": {
@@ -628,10 +806,16 @@
           "desc": "Choose the visual appearance of the volume module",
           "name": {
             "button": "Button",
-            "text": "Text"
+            "text": "Text",
+            "christmas": "Christmas",
+            "circle": "Circle",
+            "wave": "Wave"
           },
           "button": "Interactive button pill with background",
-          "text": "Clean text and icon without background"
+          "text": "Clean text and icon without background",
+          "christmas": "Festive pill with a snow cap and holly",
+          "circle": "Progress ring around the speaker icon",
+          "wave": "Wavy progress ring around the speaker icon"
         }
       },
       "kb": {
@@ -644,10 +828,12 @@
           "desc": "Choose the visual appearance of the keyboard module",
           "name": {
             "button": "Button",
-            "text": "Text"
+            "text": "Text",
+            "christmas": "Christmas"
           },
           "button": "Interactive button pill with background",
-          "text": "Clean text and icon without background"
+          "text": "Clean text and icon without background",
+          "christmas": "Festive pill with a snow cap and holly"
         }
       },
       "media": {
@@ -682,10 +868,24 @@
           "desc": "Choose the visual appearance of the media module",
           "name": {
             "classic": "Classic",
-            "ambient": "Ambient"
+            "ambient": "Ambient",
+            "christmas": "Christmas",
+            "mini": "Mini"
           },
           "classic": "Album thumbnail on a plain background",
-          "ambient": "Blurred album art behind the controls"
+          "ambient": "Blurred album art behind the controls",
+          "christmas": "Snowy player with a garland and falling snow",
+          "mini": "Album art and playback time on an accent background"
+        },
+        "time_mode": {
+          "title": "Time display",
+          "desc": "Show how much of the song has passed or how much is left",
+          "elapsed": "Time passed",
+          "remaining": "Time left"
+        },
+        "show_time": {
+          "title": "Show time",
+          "desc": "Display the playback time next to the album art"
         }
       },
       "thickness": {
@@ -709,10 +909,72 @@
           "desc": "Choose the visual appearance of the menu module",
           "name": {
             "button": "Button",
-            "icon": "Icon"
+            "icon": "Icon",
+            "christmas": "Christmas"
           },
           "button": "Interactive icon buttons with background",
-          "icon": "Clean icons without background"
+          "icon": "Clean icons without background",
+          "christmas": "Hanging ornament buttons with a Santa hat"
+        }
+      },
+      "weather": {
+        "style": {
+          "title": "Weather style",
+          "desc": "Choose the visual appearance of the weather module",
+          "name": {
+            "default": "Default",
+            "christmas": "Christmas"
+          },
+          "default": "Weather icon with the current temperature",
+          "christmas": "Frosted temperature with snowfall and a Santa hat"
+        },
+        "show_icon": {
+          "title": "Show icon",
+          "desc": "Display the weather condition icon next to the temperature"
+        }
+      },
+      "tray": {
+        "style": {
+          "title": "Tray style",
+          "desc": "Choose the visual appearance of the system tray",
+          "name": {
+            "default": "Default",
+            "christmas": "Christmas",
+            "halloween": "Halloween"
+          },
+          "default": "Plain tray icons",
+          "christmas": "Each app gets its own festive decoration",
+          "halloween": "Pumpkins, bats, spiders and ghosts haunt your apps"
+        }
+      },
+      "ring_thickness": {
+        "title": "Ring thickness",
+        "desc": "Width of the progress ring line"
+      },
+      "mic": {
+        "style": {
+          "title": "Style",
+          "desc": "Choose the visual appearance of the microphone module",
+          "name": {
+            "button": "Button",
+            "text": "Text",
+            "christmas": "Christmas",
+            "circle": "Circle",
+            "wave": "Wave"
+          },
+          "button": "Interactive button pill with background",
+          "text": "Clean text and icon without background",
+          "christmas": "Festive pill with a snow cap and holly",
+          "circle": "Progress ring around the microphone icon",
+          "wave": "Wavy progress ring around the microphone icon"
+        },
+        "show_icon": {
+          "title": "Show icon",
+          "desc": "Display the microphone icon"
+        },
+        "show_percent": {
+          "title": "Show percentage",
+          "desc": "Display the numeric microphone volume percentage"
         }
       }
     },
@@ -738,10 +1000,15 @@
           "liquid": "Liquid glass"
         }
       },
+      "christmas_decorations": {
+        "title": "Enable christmas decorations",
+        "desc": "Decorate the network popup, dashboard, system panel and other shell windows for the holidays"
+      },
       "colors": {
         "title": "Color themes",
         "desc": "Select a predefined color palette preset or create your own custom theme.",
-        "search": "Search themes..."
+        "search": "Search themes...",
+        "create": "Create"
       },
       "wallpaper": {
         "title": "Wallpaper directory",
@@ -836,6 +1103,19 @@
             "bottom_left": "From bottom left",
             "bottom_right": "From bottom right"
           }
+        },
+        "search_provider": {
+          "title": "Wallpaper search provider",
+          "desc": "Where the wallpaper picker searches for wallpapers online",
+          "ddg": "DuckDuckGo",
+          "wallhaven": "Wallhaven"
+        },
+        "picker_style": {
+          "title": "Picker style",
+          "desc": "How wallpapers are laid out in the wallpaper picker",
+          "classic": "Classic",
+          "grid": "Grid",
+          "gallery": "Gallery"
         }
       },
       "apps": {
@@ -881,6 +1161,13 @@
         "light": "Light",
         "dark": "Dark",
         "fixed": "Fixed by the selected color theme. Choose Matugen to switch modes"
+      },
+      "community_banner": {
+        "title": "Try community presets",
+        "desc": "Find themes made by other people and install them in one click",
+        "open": "Open in settings",
+        "website": "Visit website",
+        "new": "New"
       }
     },
     "file_picker": {
@@ -896,7 +1183,8 @@
         "music": "Music",
         "documents": "Documents"
       },
-      "done": "Done"
+      "done": "Done",
+      "default": "Default"
     },
     "font_picker": {
       "title": "Select a font",
@@ -1320,9 +1608,53 @@
   "updater": {
     "notification": {
       "app_name": "Update",
-      "action_open_guide": "Open guide",
-      "update_available_title": "Update available: v{remote}",
-      "update_available_body": "Current version: v{local}. Click to view changelog and update."
+      "update_available_title": "Update available",
+      "failed_title": "Update failed",
+      "available_body": "Serpantinum {version} is available. Run serpantinum update to install it.",
+      "ready_body": "Serpantinum {version} is ready. Restart to update.",
+      "needs_system_body": "Serpantinum {version} needs your password to finish installing.",
+      "action_restart": "Restart now",
+      "action_update": "Update",
+      "action_details": "Show details"
+    },
+    "sidebar": {
+      "downloading": "Downloading {pct}%",
+      "ready": "Restart to update",
+      "needs_system": "Update needs your password",
+      "failed": "Update failed"
+    },
+    "about": {
+      "available": "Version {version} is available",
+      "available_cli": "Run serpantinum update in a terminal to install it.",
+      "downloading": "Downloading update…",
+      "ready": "Version {version} is ready",
+      "needs_system_title": "Update needs your password",
+      "needs_system_desc": "Version {version} needs administrator permission to finish installing.",
+      "failed_title": "Update failed",
+      "failed_generic": "Could not complete the update.",
+      "needs_installer": "Run the installer once to enable automatic updates.",
+      "rolled_back": "Version {version} didn't start, so Serpantinum went back to {old}.",
+      "external_nix": "Version {version} is available. Update your flake input to install it.",
+      "external_package": "Version {version} is available. Update it through your package manager.",
+      "changelog": "Changelog",
+      "restart_now": "Restart now",
+      "update": "Update",
+      "retry": "Retry",
+      "show_log": "Show log",
+      "dismiss": "Dismiss",
+      "broken_links": "Some Serpantinum commands still point to an old version. Click Repair to fix them.",
+      "repair": "Repair"
+    },
+    "reasons": {
+      "system_rev": "System packages or configuration",
+      "quickshell": "Newer Quickshell version",
+      "ski": "Newer Ski version",
+      "migration": "System migration ({id})",
+      "build": "Building {name} from source"
+    },
+    "terminal": {
+      "close_prompt": "Press Enter to close this window.",
+      "not_found": "No terminal app was found. Open a terminal and run serpantinum update."
     }
   },
   "polkit": {
@@ -1589,7 +1921,6 @@
       }
     },
     "draw": {
-      "hex": "Hex",
       "notification": {
         "app_name": "DrawAction",
         "saved_title": "Drawing saved",
@@ -1755,9 +2086,12 @@
   "wallpaper": {
     "notifications": {
       "downloading": "Downloading wallpaper...",
+      "download_failed": "Download failed",
       "type_to_search": "Type something to search...",
       "search_paused": "Search paused",
       "searching_ddg": "Searching for wallpapers...",
+      "search_rate_limited": "Search rate limited, try again soon",
+      "search_failed": "Search failed",
       "generating_thumbnails": "Generating thumbnails...",
       "no_wallpapers_found": "No wallpapers found",
       "videos": "Videos",
@@ -1884,7 +2218,10 @@
       "github": "Github",
       "time": "Time",
       "notes": "Notes",
-      "text": "Text"
+      "text": "Text",
+      "uptime": "Uptime",
+      "calendar": "Calendar",
+      "wellbeing": "Wellbeing"
     },
     "variants": {
       "digital": "Digital",
@@ -1906,7 +2243,10 @@
       "lyrics": "Lyrics",
       "simpleLyrics": "Simple Lyrics",
       "circle": "Circle",
-      "graph": "Graph"
+      "graph": "Graph",
+      "cover": "Cover",
+      "month": "Month",
+      "week": "Week"
     },
     "presets": {
       "minimal": {
@@ -1947,7 +2287,8 @@
       "hideText": "Hide text",
       "textContent": "Text",
       "updateRate": "Updates per minute",
-      "perMinute": "/min"
+      "perMinute": "/min",
+      "showVisualizer": "Show visualizer"
     },
     "align": {
       "left": "Left",
@@ -1967,6 +2308,27 @@
     "usageGraph": {
       "average": "Avg",
       "peak": "Peak"
+    },
+    "user": {
+      "lock": "Lock",
+      "uptime": "Up · {time}"
+    },
+    "uptime": {
+      "title": "Uptime",
+      "started": "Started",
+      "today": "On today",
+      "machine": "Machine",
+      "days": "d",
+      "hours": "h",
+      "minutes": "min"
+    },
+    "calendarFace": {
+      "week": "Week {week}"
+    },
+    "weather": {
+      "now": "Now",
+      "kmh": "km/h",
+      "mph": "mph"
     }
   },
   "cli": {
@@ -2046,7 +2408,47 @@
     "set_desc": "Change a setting (notifications, idle, dock, sfx, theme, lang, wallpaper)",
     "trigger_desc": "Run a one-off action (idle, notifications, theme, firstlaunch)",
     "settings_desc": "Open the settings window, optionally on a given tab",
-    "error_unknown_app": "Error: unknown app '{ID}'."
+    "error_unknown_app": "Error: unknown app '{ID}'.",
+    "update_desc": "Check, download, apply, or roll back Serpantinum updates",
+    "update": {
+      "help_usage": "Usage: serpantinum update [check|status|rollback] [options]",
+      "help_desc": "Check for, download, apply, or roll back Serpantinum updates.",
+      "help_cmd_update": "Check, download, apply system steps if needed, and restart",
+      "help_cmd_check": "Check for available updates without downloading",
+      "help_cmd_status": "Show current updater status",
+      "help_cmd_rollback": "Roll back to the previous installed version",
+      "external_nix": "Serpantinum is managed by Nix. Update your flake input to install the latest version.",
+      "external_package": "Serpantinum is managed by your package manager. Update it through your package manager.",
+      "external_dev": "Serpantinum is running from a development checkout. Pull changes with git.",
+      "needs_installer": "This installation needs the installer to switch to the self-updating layout. Run: {cmd}",
+      "checking": "Checking for updates...",
+      "check_failed": "Update check failed: {error}",
+      "up_to_date": "Serpantinum {version} is already up to date.",
+      "available_simple": "Update available: {current} -> {version}",
+      "available_system": "Update available: {current} -> {version} (requires administrator steps: {reasons})",
+      "downloading": "Downloading Serpantinum {version}...",
+      "busy": "Another update is already in progress.",
+      "stage_failed": "Update download failed: {error}",
+      "running_system_steps": "Running system update steps for Serpantinum {version}...",
+      "system_failed": "System update steps failed: {error}",
+      "cancelled": "Update cancelled.",
+      "ready": "Serpantinum {version} is ready.",
+      "restart_prompt": "Restart the shell now to finish the update? [Y/n]",
+      "restarting": "Restarting Serpantinum...",
+      "next_login": "Update ready. It will apply at your next login.",
+      "no_previous": "No previous version is available to roll back to.",
+      "rolled_back": "Rolled back from {old} to {new}.",
+      "status_state": "State: {state}",
+      "status_kind": "Install type: {kind}",
+      "status_current": "Current version: {version}",
+      "status_target": "Target version: {version}",
+      "status_tier": "Tier: {tier}",
+      "status_error": "Error: {code} ({message})",
+      "status_log": "Log: {path}",
+      "repairing_links": "Repairing Serpantinum command links. Administrator permission may be required.",
+      "links_repaired": "Command links repaired.",
+      "repair_failed": "Could not repair the command links."
+    }
   },
   "daemon": {
     "already_running": "Daemon is already running. Exiting...",
@@ -2061,6 +2463,7 @@
       "cmd_status": "Check running status of the daemon service",
       "options": "Options:",
       "opt_verbose": "Enable verbose output logging",
+      "opt_vulkan": "Render the shell with Vulkan instead of OpenGL",
       "opt_version": "Show version information and exit",
       "opt_help": "Show this help message and exit",
       "stopped": "Serpantinum daemon stopped.",
@@ -2222,7 +2625,8 @@
       "packages_row": "Package overview",
       "pkg_count_short": "{count} pkgs",
       "hint_fast_forward": "Fast-forward",
-      "preview_mode_switched": "Preview mode: {mode}"
+      "preview_mode_switched": "Preview mode: {mode}",
+      "self_update_hint": "Next time, run serpantinum update or just restart when the shell tells you an update is ready."
     },
     "steps": {
       "prepare": "Prepare telemetry and environment",
@@ -2283,7 +2687,9 @@
       "sddm_no_wayland_compositor": "No supported Wayland greeter compositor found (kwin_wayland/weston), falling back to X11 for SDDM.",
       "sddm_no_xorg": "Xorg not found, using {compositor} for SDDM.",
       "sddm_no_backend": "Neither Xorg nor a supported Wayland greeter compositor (kwin_wayland/weston) was found in /usr/local/bin, /usr/bin or /bin.",
-      "sddm_skipped": "Skipping SDDM setup: no usable display server or greeter compositor found. The current display manager is left unchanged."
+      "sddm_skipped": "Skipping SDDM setup: no usable display server or greeter compositor found. The current display manager is left unchanged.",
+      "waiting_lock": "Waiting for a background update to finish...",
+      "links_failed": "Could not create the command links in {dir}. Run serpantinum update to repair them."
     },
     "gamma": {
       "installing": "Installing the Serpantinum blue light filter...",
@@ -2303,11 +2709,25 @@
       "checksum_failed": "The core services download failed its checksum check, skipping.",
       "unsupported_arch": "Prebuilt core services packages exist only for x86_64, skipping."
     },
+    "wallpapers": {
+      "downloading": "Downloading wallpaper pack...",
+      "installing": "Installing wallpapers",
+      "up_to_date": "-> Wallpaper pack {version} is already installed.",
+      "download_failed": "Could not download the wallpaper pack, skipping. You can download it later from github.com/ilyamiro/shell-wallpapers.",
+      "extract_failed": "Could not unpack the wallpaper archive, skipping.",
+      "checksum_failed": "Wallpaper pack download failed its checksum check, skipping."
+    },
     "uninstall": {
       "stopping": "Stopping Serpantinum and its daemons...",
       "resetting": "Resetting app themes to system defaults...",
       "removing": "Removing Serpantinum files...",
       "done": "Serpantinum has been uninstalled. Remove its autostart line from your compositor config if you no longer need it."
+    },
+    "self_update": {
+      "sudo_prompt": "Administrator permission is required to finish system update steps.",
+      "sudo_cancelled": "Administrator authentication failed or was cancelled.",
+      "lock_failed": "Could not acquire the update lock.",
+      "system_done": "System update steps finished."
     }
   },
   "datetime": {
@@ -2317,7 +2737,15 @@
     "yesterday": "Yesterday {time}"
   },
   "common": {
-    "select": "Select..."
+    "select": "Select...",
+    "color": {
+      "hex": "Hex",
+      "rgb": "RGB",
+      "hsl": "HSL",
+      "title": "Pick a color",
+      "apply": "Apply"
+    },
+    "cancel": "Cancel"
   },
   "gov_alerts": {
     "status": {
@@ -2456,5 +2884,16 @@
   },
   "osd": {
     "keyboard_layout": "Keyboard layout"
+  },
+  "whatsnew": {
+    "title": "What's new",
+    "exit": "Exit",
+    "notes": {
+      "wellbeing_widget": "Wellbeing desktop widget with default, compact, circle and week variants",
+      "weather_widget": "Material weather face and a restyled full weather widget",
+      "christmas": "Christmas decorations on the calendar, uptime and cover music faces",
+      "lockscreen_editor": "Lock screen editor: duplicate, background-only opacity and arrow key nudging",
+      "preset_fonts": "Community presets now include their font when Serpantinum doesn't bundle it"
+    }
   }
 }

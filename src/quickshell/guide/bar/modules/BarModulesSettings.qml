@@ -26,6 +26,10 @@ GuideTab {
             "visAlignment": "center",
             "visContinuous": false,
             "sysmonStyle": "wave",
+            "sysmonLineThickness": 2,
+            "wellbeingStyle": "pill",
+            "wellbeingShowTime": true,
+            "wellbeingLineThickness": 2,
             "menuStyle": "button",
             "wifiStyle": "button",
             "wifiShowIcon": true,
@@ -36,6 +40,11 @@ GuideTab {
             "volStyle": "button",
             "volShowIcon": true,
             "volShowPercent": true,
+            "volLineThickness": 2,
+            "micStyle": "button",
+            "micShowIcon": true,
+            "micShowPercent": true,
+            "micLineThickness": 2,
             "kbStyle": "button",
             "kbShowIcon": true,
             "mediaInfoMode": "duration",
@@ -44,9 +53,14 @@ GuideTab {
             "mediaShowControls": true,
             "mediaHideWhenIdle": false,
             "mediaStyle": "classic",
+            "mediaTimeMode": "elapsed",
+            "mediaShowTime": true,
             "batStyle": "classic",
             "batShowPercent": true,
-            "batShowIcon": true
+            "batShowIcon": true,
+            "weatherStyle": "default",
+            "weatherShowIcon": true,
+            "trayStyle": "default"
         })
     }
 
@@ -55,12 +69,16 @@ GuideTab {
         "workspaces": "workspacesStyle",
         "timedate": "timeStyle",
         "sysmon": "sysmonStyle",
+        "wellbeing": "wellbeingStyle",
         "bat": "batStyle",
         "wifi": "wifiStyle",
         "bt": "btStyle",
         "vol": "volStyle",
+        "mic": "micStyle",
         "kb": "kbStyle",
-        "media": "mediaStyle"
+        "media": "mediaStyle",
+        "weather": "weatherStyle",
+        "tray": "trayStyle"
     })
 
     function styleKeyFor(moduleId) {
@@ -111,6 +129,7 @@ GuideTab {
     readonly property bool visContinuous: Boolean(barValues.visContinuous)
 
     readonly property string sysmonStyle: String(barValues.sysmonStyle || (barValues.sysmon && barValues.sysmon.style) || "wave")
+    readonly property real sysmonLineThickness: Number(barValues.sysmonLineThickness !== undefined ? barValues.sysmonLineThickness : 2)
     readonly property var sysmonStats: {
         if (Array.isArray(barValues.sysmonStats)) return barValues.sysmonStats;
         if (barValues.sysmon && Array.isArray(barValues.sysmon.stats)) return barValues.sysmon.stats;
@@ -125,6 +144,10 @@ GuideTab {
         return ["cpu", "ram", "temp"];
     }
 
+    readonly property string wellbeingStyle: String(barValues.wellbeingStyle || "pill")
+    readonly property real wellbeingLineThickness: Number(barValues.wellbeingLineThickness !== undefined ? barValues.wellbeingLineThickness : 2)
+    readonly property bool wellbeingShowTime: Boolean(barValues.wellbeingShowTime !== undefined ? barValues.wellbeingShowTime : true)
+
     readonly property var menuStyles: BarModuleRegistry.variantList("left")
     readonly property var workspaceStyles: BarModuleRegistry.variantList("workspaces")
     readonly property var timeStyles: BarModuleRegistry.variantList("timedate")
@@ -132,9 +155,12 @@ GuideTab {
     readonly property var wifiStyles: BarModuleRegistry.variantList("wifi")
     readonly property var btStyles: BarModuleRegistry.variantList("bt")
     readonly property var volStyles: BarModuleRegistry.variantList("vol")
+    readonly property var micStyles: BarModuleRegistry.variantList("mic")
     readonly property var kbStyles: BarModuleRegistry.variantList("kb")
     readonly property var sysmonStyles: BarModuleRegistry.variantList("sysmon")
+    readonly property var wellbeingStyles: BarModuleRegistry.variantList("wellbeing")
     readonly property var mediaStyles: BarModuleRegistry.variantList("media")
+    readonly property var weatherStyles: BarModuleRegistry.variantList("weather")
 
     readonly property string menuStyle: String(barValues.menuStyle || "button")
     readonly property var menuItems: BarModuleRegistry.menuItemsFromSettings(barValues)
@@ -149,7 +175,13 @@ GuideTab {
 
     readonly property string volStyle: String(barValues.volStyle || "button")
     readonly property bool volShowPercent: Boolean(barValues.volShowPercent !== undefined ? barValues.volShowPercent : true)
+    readonly property real volLineThickness: Number(barValues.volLineThickness !== undefined ? barValues.volLineThickness : 2)
     readonly property bool volShowIcon: (!volShowPercent) ? true : Boolean(barValues.volShowIcon !== undefined ? barValues.volShowIcon : true)
+
+    readonly property string micStyle: String(barValues.micStyle || "button")
+    readonly property bool micShowPercent: Boolean(barValues.micShowPercent !== undefined ? barValues.micShowPercent : true)
+    readonly property real micLineThickness: Number(barValues.micLineThickness !== undefined ? barValues.micLineThickness : 2)
+    readonly property bool micShowIcon: (!micShowPercent) ? true : Boolean(barValues.micShowIcon !== undefined ? barValues.micShowIcon : true)
 
     readonly property string kbStyle: String(barValues.kbStyle || "button")
     readonly property bool kbShowIcon: Boolean(barValues.kbShowIcon !== undefined ? barValues.kbShowIcon : true)
@@ -160,10 +192,16 @@ GuideTab {
     readonly property bool mediaShowControls: Boolean(barValues.mediaShowControls !== undefined ? barValues.mediaShowControls : true)
     readonly property bool mediaHideWhenIdle: Boolean(barValues.mediaHideWhenIdle)
     readonly property string mediaStyle: String(barValues.mediaStyle || "classic")
+    readonly property string mediaTimeMode: String(barValues.mediaTimeMode || "elapsed")
+    readonly property bool mediaShowTime: Boolean(barValues.mediaShowTime !== undefined ? barValues.mediaShowTime : true)
 
     readonly property string batStyle: String(barValues.batStyle || "classic")
     readonly property bool batShowPercent: Boolean(barValues.batShowPercent !== undefined ? barValues.batShowPercent : true)
     readonly property bool batShowIcon: (!batShowPercent) ? true : Boolean(barValues.batShowIcon !== undefined ? barValues.batShowIcon : true)
+
+    readonly property string weatherStyle: String(barValues.weatherStyle || "default")
+    readonly property bool weatherShowIcon: Boolean(barValues.weatherShowIcon !== undefined ? barValues.weatherShowIcon : true)
+    readonly property string trayStyle: String(barValues.trayStyle || "default")
 
     property real barOpacity: ThemeBackend.elementOpacity
 
@@ -178,6 +216,15 @@ GuideTab {
     function setModuleStyle(moduleId, styleName) {
         let k = styleKeyFor(moduleId);
         if (k) barCfg.set(k, styleName);
+    }
+
+    function accentFor(moduleId) {
+        let name = String(barValues[moduleId + "Accent"] || "");
+        return ThemeBackend.isAccentValue(name) ? name : BarModuleRegistry.defaultAccent(moduleId);
+    }
+
+    function setModuleAccent(moduleId, name) {
+        barCfg.set(moduleId + "Accent", name);
     }
 
     function setPairedToggle(key, peerKey, val) {
@@ -224,6 +271,7 @@ GuideTab {
     function setVisContinuous(val) { barCfg.set("visContinuous", val); }
     function setSysmonStyle(styleName) { barCfg.set("sysmonStyle", styleName); }
     function setSysmonStats(list) { barCfg.set("sysmonStats", list); }
+    function setWellbeingStyle(styleName) { barCfg.set("wellbeingStyle", styleName); }
     function setMenuStyle(styleName) { barCfg.set("menuStyle", styleName); }
     function setMenuItems(list) { if (list && list.length > 0) barCfg.set("menuItems", list); }
     function setMediaInfoMode(val) { barCfg.set("mediaInfoMode", val); }
@@ -232,6 +280,7 @@ GuideTab {
     function setMediaShowControls(val) { barCfg.set("mediaShowControls", val); }
     function setMediaHideWhenIdle(val) { barCfg.set("mediaHideWhenIdle", val); }
     function setMediaStyle(styleName) { barCfg.set("mediaStyle", styleName); }
+    function setMediaTimeMode(val) { barCfg.set("mediaTimeMode", val); }
 
     onVisibleChanged: {
         if (!visible) barCfg.flush();

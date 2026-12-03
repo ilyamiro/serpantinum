@@ -60,10 +60,15 @@ if [ -z "${SERPANTINUM_INSTALLER:-}" ]; then
         echo "SERPANTINUM_VERSION=\"$ver\"" > "$QS_STATE_DIR/version"
     elif [ -n "$ver" ] && ! grep -qxF "SERPANTINUM_VERSION=\"$ver\"" "$QS_STATE_DIR/version"; then
         tmp="$QS_STATE_DIR/version.tmp.$$"
+        prev_ver="$(awk -F= '/^SERPANTINUM_VERSION=/{gsub(/["'\'' ]/, "", $2); print $2}' "$QS_STATE_DIR/version")"
         if grep -q '^SERPANTINUM_VERSION=' "$QS_STATE_DIR/version"; then
             sed "s|^SERPANTINUM_VERSION=.*|SERPANTINUM_VERSION=\"$ver\"|" "$QS_STATE_DIR/version" > "$tmp"
         else
             { echo "SERPANTINUM_VERSION=\"$ver\""; cat "$QS_STATE_DIR/version"; } > "$tmp"
+        fi
+        if [ -n "$prev_ver" ]; then
+            { grep -v '^PREVIOUS_VERSION=' "$tmp"; echo "PREVIOUS_VERSION=\"$prev_ver\""; } > "$tmp.prev"
+            mv -f "$tmp.prev" "$tmp"
         fi
         mv -f "$tmp" "$QS_STATE_DIR/version"
     fi

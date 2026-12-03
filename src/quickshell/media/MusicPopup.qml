@@ -410,6 +410,17 @@ MusicEqualizerState {
                 }
             }
 
+            Loader {
+                z: 0
+                anchors.fill: parent
+                active: Festive.decorations
+                sourceComponent: Component {
+                    MusicChristmasUnder {
+                        root: popupRoot
+                    }
+                }
+            }
+
             ColumnLayout {
                 anchors.fill: parent
                 anchors.margins: popupRoot.s(18)
@@ -434,11 +445,29 @@ MusicEqualizerState {
                     Layout.preferredHeight: popupRoot.s(2)
                     Layout.topMargin: popupRoot.s(16)
                     Layout.bottomMargin: popupRoot.s(16)
-                    color: "#1AFFFFFF"
+                    color: Festive.decorations ? "transparent" : "#1AFFFFFF"
                     radius: popupRoot.s(1)
 
                     opacity: popupRoot.introSeparator
                     transform: Translate { y: popupRoot.s(12) * (1 - popupRoot.introSeparator) }
+
+                    Loader {
+                        anchors.verticalCenter: parent.verticalCenter
+                        anchors.left: parent.left
+                        anchors.right: parent.right
+                        height: Math.max(2, popupRoot.s(2.4))
+                        active: Festive.decorations
+                        sourceComponent: Component {
+                            FestiveCandyFrame {
+                                enabled: false
+                                opacity: 0.55
+                                radius: height / 2
+                                step: Math.max(6, height * 3.5)
+                                stripeColor: Festive.red
+                                creamColor: Festive.cream
+                            }
+                        }
+                    }
                 }
 
                 ColumnLayout {
@@ -468,6 +497,17 @@ MusicEqualizerState {
                             root: popupRoot
                         }
                     }
+                }
+            }
+        }
+
+        Loader {
+            z: 200
+            anchors.fill: parent
+            active: Festive.decorations
+            sourceComponent: Component {
+                MusicChristmasOver {
+                    root: popupRoot
                 }
             }
         }

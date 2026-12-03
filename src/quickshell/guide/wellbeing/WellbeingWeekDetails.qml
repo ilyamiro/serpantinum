@@ -25,6 +25,7 @@ Item {
         move: Transition { NumberAnimation { properties: "x,y"; duration: 400; easing.type: Easing.OutQuint } }
 
         ScrollBar.vertical: StyledScrollBar {
+            policy: ScrollBar.AlwaysOff
             rootObj: details.rootObj
         }
 

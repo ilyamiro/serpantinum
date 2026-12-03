@@ -4,7 +4,7 @@ if ! declare -f os_release_get >/dev/null; then
     source "$(dirname "$(realpath "${BASH_SOURCE[0]}")")/os_release.sh"
 fi
 
-WORKER_URL="https://dots-telemetry.ilyamiro-work.workers.dev"
+WORKER_URL="${SERPANTINUM_TELEMETRY_URL:-https://dots-telemetry.ilyamiro-work.workers.dev}"
 
 MODE=""
 VERSION=""
@@ -22,6 +22,7 @@ RAM_INFO=""
 DE_INFO=""
 ARCH_INFO=""
 SESSION_INFO=""
+METHOD=""
 
 format_uuid() {
     local raw
@@ -51,6 +52,7 @@ while [[ "$#" -gt 0 ]]; do
         --de) DE_INFO="$2"; shift 2 ;;
         --arch) ARCH_INFO="$2"; shift 2 ;;
         --session) SESSION_INFO="$2"; shift 2 ;;
+        --method) METHOD="$2"; shift 2 ;;
         *) shift ;;
     esac
 done
@@ -108,6 +110,11 @@ elif [[ "$MODE" == "done" ]]; then
         [[ -z "$GPU_INFO" ]] && GPU_INFO="Unknown / Virtual Machine"
     fi
 
+    method_line=""
+    if [[ -n "$METHOD" ]]; then
+        method_line=$(printf ',\n  "method": "%s"' "${METHOD//\"/\\\"}")
+    fi
+
     payload=$(cat <<EOF
 {
   "type": "done",
@@ -125,7 +132,7 @@ elif [[ "$MODE" == "done" ]]; then
   "cpu": "${CPU_INFO//\"/\\\"}",
   "gpu": "${GPU_INFO//\"/\\\"}",
   "arch": "${ARCH_INFO//\"/\\\"}",
-  "session": "${SESSION_INFO//\"/\\\"}"
+  "session": "${SESSION_INFO//\"/\\\"}"${method_line}
 }
 EOF
 )

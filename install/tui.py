@@ -95,7 +95,7 @@ COMPOSITORS = (
 DEFAULT_REQUIRED_PKGS = (
     "kitty", "zbar", "tesseract", "tesseract-data-eng",
     "wl-clipboard", "qt6-multimedia",
-    "cliphist", "jq", "ddcutil",
+    "jq", "ddcutil",
     "bluez", "networkmanager", "matugen",
     "pipewire", "wireplumber", "pipewire-pulse", "pipewire-alsa", "libpulse", "python",
     "imagemagick", "file",
@@ -860,7 +860,7 @@ def build_preview_state(project_root, state_mode, auth_demo):
         except Exception:
             pass
     required = list(DEFAULT_REQUIRED_PKGS)
-    simulated_missing = {"quickshell", "matugen", "satty", "cliphist", "gpu-screen-recorder", "adw-gtk-theme", "sddm"}
+    simulated_missing = {"quickshell", "matugen", "satty", "gpu-screen-recorder", "adw-gtk-theme", "sddm"}
     pkg_status = {pkg: (pkg not in simulated_missing) for pkg in required}
     for comp in ("hyprland", "niri", "sway", "mangowm", "umbriel"):
         pkg_status[comp] = comp in ("hyprland", "niri")
@@ -987,7 +987,7 @@ class PreviewSimulator:
         dep_events.append((0.20, "[ OK ] Font cache and Qt icon theme configured.", 1.0, ""))
 
         wp_total = 24 if self.state.install_full_wallpapers else 3
-        wp_events = [(0.24, "[ INFO ] Syncing shell-wallpapers repository...", 0.05, "syncing repo")]
+        wp_events = [(0.24, "[ INFO ] Downloading wallpaper pack...", 0.05, "downloading")]
         step_inc = max(1, wp_total // 6)
         for cur in range(step_inc, wp_total + 1, step_inc):
             c = min(cur, wp_total)
@@ -2236,6 +2236,7 @@ class InstallerTUI:
             )
 
         if self.run_mode != "uninstall":
+            lines.append(center_styled(th.style(self.t("installer.ui.self_update_hint"), fg=th.c_muted), block_w))
             lines.append(center_styled(th.style(self.t("installer.ui.restart_prompt"), fg=th.c_subtext), block_w))
 
         toast_txt, toast_kind = self.active_toast()
@@ -2410,6 +2411,8 @@ class InstallerTUI:
             )
             os.makedirs(cache_base, exist_ok=True)
             self.failed_pkgs_file = os.path.join(cache_base, f".failed_pkgs.{os.getpid()}")
+            self.stage_libexec_dir = os.path.join(cache_base, f".libexec.{os.getpid()}")
+            os.makedirs(self.stage_libexec_dir, exist_ok=True)
             self.install_log_file = os.path.join(cache_base, "install.log")
             self.state.log_path = self.install_log_file
             with open(self.failed_pkgs_file, "w", encoding="utf-8") as fh:
@@ -2441,6 +2444,7 @@ class InstallerTUI:
             "DO_UNINSTALL": "true" if self.state.do_uninstall else "false",
             "SELECTED_COMPOSITORS_STR": " ".join(self.state.selected_compositors),
             "SERP_FAILED_PKGS_FILE": self.failed_pkgs_file,
+            "SERPANTINUM_STAGE_LIBEXEC_DIR": getattr(self, "stage_libexec_dir", ""),
             "SERPANTINUM_INSTALLER": "1",
             "SUDO_PROMPT": SUDO_PROMPT_MARKER,
         })
@@ -2512,6 +2516,8 @@ class InstallerTUI:
                 self.input_buffer = ""
                 self.input_masked = False
                 self.waiting_input = False
+            elif key == "SPACE":
+                self.input_buffer += " "
             elif len(key) == 1 and ord(key) >= 32:
                 self.input_buffer += key
             return
@@ -3014,6 +3020,9 @@ class InstallerTUI:
                 return False
         elif key == "BACKSPACE":
             self.auth_password = self.auth_password[:-1]
+            self.auth_error = ""
+        elif key == "SPACE":
+            self.auth_password += " "
             self.auth_error = ""
         elif len(key) == 1 and ord(key) >= 32:
             self.auth_password += key

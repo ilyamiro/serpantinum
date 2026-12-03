@@ -15,7 +15,7 @@ Item {
     property bool _hasPendingWrite: false
     property bool _pendingReload: false
 
-    signal loaded(var data)
+    signal loaded(string json)
     signal loadFailed()
 
     onPathChanged: {
@@ -91,16 +91,15 @@ Item {
             root._inCallback = true;
             try {
                 if (trimmed === "") {
-                    root.loaded(null);
+                    root.loaded("null");
                 } else {
-                    let parsed;
                     let ok = true;
                     try {
-                        parsed = JSON.parse(trimmed);
+                        JSON.parse(trimmed);
                     } catch (e) {
                         ok = false;
                     }
-                    if (ok) root.loaded(parsed);
+                    if (ok) root.loaded(trimmed);
                     else root.loadFailed();
                 }
             } finally {

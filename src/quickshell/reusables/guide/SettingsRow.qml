@@ -410,15 +410,31 @@ Rectangle {
 
             ColumnLayout {
                 id: textCol
+                readonly property bool titleOnly: root.effectiveDescription === ""
                 visible: !leftCustomLoader.active && (root.title !== "" || root.effectiveDescription !== "" || titleBadgeLoader.active)
                 Layout.fillWidth: true
                 Layout.minimumWidth: 0
+                Layout.minimumHeight: titleOnly ? Math.ceil(titleMetrics.height + root.textSpacing + descriptionMetrics.height) : 0
                 Layout.alignment: Qt.AlignVCenter
                 spacing: root.textSpacing
+
+                FontMetrics {
+                    id: titleMetrics
+                    font.family: root.fontFamily
+                    font.pixelSize: root.s(root.titlePixelSize)
+                    font.bold: root.titleBold
+                }
+
+                FontMetrics {
+                    id: descriptionMetrics
+                    font.family: root.fontFamily
+                    font.pixelSize: root.s(root.descriptionPixelSize)
+                }
 
                 RowLayout {
                     layoutDirection: I18n.layoutDirection
                     Layout.fillWidth: true
+                    Layout.fillHeight: textCol.titleOnly
                     spacing: root.s(6)
                     visible: root.title !== "" || titleBadgeLoader.active
 

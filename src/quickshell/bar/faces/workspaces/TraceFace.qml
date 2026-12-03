@@ -7,6 +7,7 @@ import "."
 Item {
     id: traceFaceRoot
     property var widget: null
+    readonly property color accent: widget && widget.moduleAccent !== undefined ? widget.moduleAccent : ThemeBackend.mauve
 
     readonly property bool isVertical: widget ? widget.orientation === "vertical" : false
     readonly property int activeIdx: widget ? Number(widget.activeIndex) : -1
@@ -93,7 +94,7 @@ Item {
         width: traceFaceRoot.isVertical ? beamThick : span
         height: traceFaceRoot.isVertical ? span : beamThick
         radius: beamThick / 2
-        color: ThemeBackend.mauve
+        color: traceFaceRoot.accent
         opacity: span > 1.0 ? Math.min(1.0, span / Math.max(1.0, traceFaceRoot.slotSize * 0.5)) : 0.0
     }
 
@@ -119,7 +120,7 @@ Item {
         radius: width * 0.34
         color: "transparent"
         border.width: Math.max(1.5, widget ? widget.s(1.8) : 1.8)
-        border.color: ThemeBackend.mauve
+        border.color: traceFaceRoot.accent
         scale: rippleScale
         opacity: rippleOpacity
 
@@ -293,7 +294,7 @@ Item {
                     color: nodeGlass.active
                         ? "transparent"
                         : (wsSlot.isActive
-                            ? ((widget && widget.isCompact) ? Qt.lighter(ThemeBackend.mauve, 1.05) : ThemeBackend.mauve)
+                            ? ((widget && widget.isCompact) ? Qt.lighter(traceFaceRoot.accent, 1.05) : traceFaceRoot.accent)
                             : (wsSlot.isOccupied
                                 ? Qt.alpha(ThemeBackend.surface2, ThemeBackend.elementOpacity)
                                 : Qt.alpha((widget && widget.isCompact) ? ThemeBackend.surface1 : ThemeBackend.surface0, ThemeBackend.elementOpacity)))
@@ -308,7 +309,7 @@ Item {
                         anchors.fill: parent
                         radius: parent.radius
                         allowed: wsSlot.isActive || wsSlot.isOccupied
-                        tintColor: wsSlot.isActive ? ThemeBackend.mauve : ThemeBackend.surface2
+                        tintColor: wsSlot.isActive ? traceFaceRoot.accent : ThemeBackend.surface2
                         tintAmount: wsSlot.isActive ? 0.5 : 0.32
                         press: wsSlot.pressed ? 0.8 : (wsSlot.isHovered ? 0.3 : (wsSlot.isActive ? 0.3 : 0.0))
                     }
@@ -316,7 +317,7 @@ Item {
                     Rectangle {
                         anchors.fill: parent
                         radius: parent.radius
-                        color: ThemeBackend.mauve
+                        color: traceFaceRoot.accent
                         opacity: wsSlot.isActive ? 0.0 : wsSlot.dominoBoost * 0.65
                     }
                 }

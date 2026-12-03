@@ -64,6 +64,12 @@ Item {
         return fallback;
     }
 
+    function themeAccent(moduleId) {
+        let fallback = BarModuleRegistry.defaultAccent(moduleId) || "mauve";
+        let name = String(readSetting(moduleId + "Accent", "", fallback));
+        return ThemeBackend.accentColor(ThemeBackend.isAccentValue(name) ? name : fallback);
+    }
+
     function togglePanel(id, arg) {
         if (root.isPreview) return;
         if (typeof ShellRouter !== "undefined" && ShellRouter) {

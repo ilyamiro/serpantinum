@@ -1013,7 +1013,7 @@ Item {
         id: cacheReadProcess
         printErrors: false
         property string targetKey: ""
-        onLoaded: function(data) { handleRead(data); }
+        onLoaded: function(json) { handleRead(JSON.parse(json)); }
         onLoadFailed: handleRead(null)
 
         function handleRead(parsed) {

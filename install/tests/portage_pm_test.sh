@@ -328,7 +328,7 @@ assert_not_contains "systemd PM_SDDM_EXTRA_PKGS omits display-manager-init" "dis
 
 SPOT_RESOLVE="$(PATH="$SB/bin:$TOOLS_BIN" bash -c '
     source "'"$REPO_ROOT"'/install/modules/pm/portage.sh"
-    for p in sddm wf-recorder weston qt6ct make adw-gtk-theme tesseract-data-eng qt6-multimedia qt6-wayland qt6-declarative qt6-svg hyprland mangowm matugen quickshell cliphist; do
+    for p in sddm wf-recorder weston qt6ct make adw-gtk-theme tesseract-data-eng qt6-multimedia qt6-wayland qt6-declarative qt6-svg hyprland mangowm matugen quickshell; do
         printf "%s=%s\n" "$p" "$(pm_resolve_name "$p")"
     done
 ')"

@@ -53,6 +53,7 @@ The configuration file is located at `~/.config/serpantinum/settings.json` (or `
 | `general.avatarPath` | `string` | `""` | Absolute path to custom profile picture. |
 | `general.quickactions` | `boolean` | `true` | Enables the floating quick-actions overlay. |
 | `general.muteSfx` | `boolean` | `false` | Mutes all sound effects. |
+| `general.autoUpdate` | `boolean` | `true` | Downloads new releases in the background and installs them on shell restart (script installs only). When off, the shell only notifies you, and `serpantinum update` installs the release. |
 | `general.sfxVolume` | `number` | `100` | UI sound effects volume level (`0` to `100`). |
 | `general.screenshotCaptureOnRelease` | `boolean` | `false` | Immediately captures region when releasing mouse drag without manual shutter confirmation. |
 | `general.weatherInterval` | `number` | `15` | Weather update polling frequency in minutes (`1` to `1440`). |
@@ -115,35 +116,48 @@ The configuration file is located at `~/.config/serpantinum/settings.json` (or `
 
 | Key | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `bar.workspacesStyle` | `string` | `"pills"` | Workspace indicator style: `"pills"`, `"numbers"`, or `"pacman"`. |
-| `bar.timeStyle` | `string` | `"classic"` | Clock module visual style: `"classic"`, `"material"`, or `"badge"`. |
+| `bar.workspacesStyle` | `string` | `"pills"` | Workspace indicator style: `"pills"`, `"numbers"`, `"pacman"`, `"morph"`, `"trace"`, or `"christmas"`. |
+| `bar.timeStyle` | `string` | `"classic"` | Clock module visual style: `"classic"`, `"material"`, `"badge"`, `"pill"`, or `"christmas"`. |
 | `bar.time.format` | `string` | `"HH:mm:ss"` | Qt time format pattern string (e.g., `"HH:mm:ss"`, `"HH:mm"`, `"hh:mm AP"`). |
 | `bar.timeShowDate` | `boolean` | `true` | Shows calendar date beside time. |
 | `bar.visBarCount` | `number` | `16` | Number of spectrum frequency bars rendered (`4` to `32`). |
 | `bar.visAlignment` | `string` | `"center"` | Visualizer spectrum alignment: `"center"`, `"top"`, `"bottom"`, `"left"`, or `"right"`. |
 | `bar.visContinuous` | `boolean` | `false` | Renders a continuous waveform line instead of discrete frequency bars. |
-| `bar.sysmonStyle` | `string` | `"wave"` | Resource monitor style: `"wave"` or `"circle"`. |
+| `bar.sysmonStyle` | `string` | `"wave"` | Resource monitor style: `"wave"`, `"circle"`, or `"christmas"`. |
+| `bar.sysmonLineThickness` | `number` | `2` | Ring line thickness for the `"wave"` and `"circle"` styles (`1` to `5`). |
 | `bar.sysmonStats` | `array` | `["cpu", "ram", "temp"]` | Monitored resource metrics: subset of `["cpu", "ram", "temp", "disk"]`. |
-| `bar.batStyle` | `string` | `"classic"` | Battery module visual style: `"classic"`, `"minimal"`, `"text"`, or `"button"`. |
+| `bar.wellbeingStyle` | `string` | `"pill"` | Screen time module style: `"pill"`, `"text"`, `"circle"`, or `"wave"`. |
+| `bar.wellbeingLineThickness` | `number` | `2` | Ring line thickness for the `"circle"` and `"wave"` styles (`1` to `5`). |
+| `bar.wellbeingShowTime` | `boolean` | `true` | Displays today's screen time next to the icon. |
+| `bar.batStyle` | `string` | `"classic"` | Battery module visual style: `"classic"`, `"minimal"`, `"text"`, `"button"`, or `"christmas"`. |
 | `bar.batShowPercent` | `boolean` | `true` | Displays numeric percentage charge level. |
 | `bar.batShowIcon` | `boolean` | `true` | Displays battery status glyph. |
-| `bar.wifiStyle` | `string` | `"button"` | Wi-Fi module visual style: `"button"` or `"text"`. |
+| `bar.wifiStyle` | `string` | `"button"` | Wi-Fi module visual style: `"button"`, `"text"`, or `"christmas"`. |
 | `bar.wifiShowIcon` | `boolean` | `true` | Displays wireless signal icon. |
 | `bar.wifiShowName` | `boolean` | `true` | Displays connected network SSID name. |
-| `bar.btStyle` | `string` | `"button"` | Bluetooth module visual style: `"button"` or `"text"`. |
+| `bar.btStyle` | `string` | `"button"` | Bluetooth module visual style: `"button"`, `"text"`, or `"christmas"`. |
 | `bar.btShowIcon` | `boolean` | `true` | Displays Bluetooth status icon. |
 | `bar.btShowName` | `boolean` | `true` | Displays connected Bluetooth device alias. |
-| `bar.volStyle` | `string` | `"button"` | Audio volume module visual style: `"button"` or `"text"`. |
+| `bar.volStyle` | `string` | `"button"` | Audio volume module visual style: `"button"`, `"text"`, `"circle"`, `"wave"`, or `"christmas"`. |
 | `bar.volShowIcon` | `boolean` | `true` | Displays speaker icon. |
 | `bar.volShowPercent` | `boolean` | `true` | Displays numeric volume percentage. |
-| `bar.kbStyle` | `string` | `"button"` | Keyboard layout module visual style: `"button"` or `"text"`. |
+| `bar.volLineThickness` | `number` | `2` | Ring line thickness for the `"circle"` and `"wave"` styles (`1` to `5`). |
+| `bar.micStyle` | `string` | `"button"` | Microphone module visual style: `"button"`, `"text"`, `"circle"`, `"wave"`, or `"christmas"`. |
+| `bar.micShowIcon` | `boolean` | `true` | Displays microphone icon. |
+| `bar.micShowPercent` | `boolean` | `true` | Displays numeric microphone volume percentage. |
+| `bar.micLineThickness` | `number` | `2` | Ring line thickness for the `"circle"` and `"wave"` styles (`1` to `5`). |
+| `bar.kbStyle` | `string` | `"button"` | Keyboard layout module visual style: `"button"`, `"text"`, or `"christmas"`. |
 | `bar.kbShowIcon` | `boolean` | `true` | Displays keyboard glyph. |
 | `bar.mediaInfoMode` | `string` | `"duration"` | Secondary line of the media module: `"duration"` or `"author"` (top and bottom bars). |
 | `bar.mediaWidth` | `integer` | `120` | Width of the media text area in pixels (top and bottom bars). |
 | `bar.mediaShowIcon` | `boolean` | `true` | Displays album art or music icon. |
 | `bar.mediaShowControls` | `boolean` | `true` | Displays previous, play and next buttons. |
 | `bar.mediaHideWhenIdle` | `boolean` | `false` | Hides the media module while nothing is playing. |
-| `bar.mediaStyle` | `string` | `"classic"` | Media module visual style: `"classic"` or `"ambient"`. |
+| `bar.mediaStyle` | `string` | `"classic"` | Media module visual style: `"classic"`, `"ambient"`, `"christmas"`, or `"mini"`. |
+| `bar.mediaShowTime` | `boolean` | `true` | Shows the playback time in the `"mini"` media style. Album art stays visible when this and `mediaShowIcon` are both off. |
+| `bar.mediaTimeMode` | `string` | `"elapsed"` | Time shown by the `"mini"` media style: `"elapsed"` or `"remaining"`. |
+| `bar.weatherStyle` | `string` | `"default"` | Weather module visual style: `"default"` or `"christmas"`. |
+| `bar.weatherShowIcon` | `boolean` | `true` | Displays the weather condition icon next to the temperature. |
 
 ### Launcher
 
@@ -204,7 +218,8 @@ The configuration file is located at `~/.config/serpantinum/settings.json` (or `
 | `notifications.verticalPosition` | `number` | `5` | Vertical screen percentage used when position is `"custom"`. |
 | `notifications.sound` | `boolean` | `true` | Plays an audio chime when notifications arrive. |
 | `notifications.soundFile` | `string` | `""` | Absolute path to custom notification sound file (`.wav` or `.ogg`). |
-| `notifications.showEmptyGraphic` | `boolean` | `true` | Displays decorative art in notification center when no notifications remain. |
+| `notifications.showEmptyGraphic` | `boolean` | `true` | Displays an image in the notification center when no notifications remain. |
+| `notifications.emptyGraphicPath` | `string` | `""` | Absolute path to a custom image for the empty notification center. Empty uses the bundled sleeping cat. |
 | `notifications.timeoutLow` | `number` | `5` | Seconds a low urgency popup stays on screen when the app does not request a timeout. `0` keeps it until dismissed. |
 | `notifications.timeoutNormal` | `number` | `5` | Seconds a normal urgency popup stays on screen when the app does not request a timeout. `0` keeps it until dismissed. |
 | `notifications.timeoutCritical` | `number` | `15` | Seconds a critical urgency popup stays on screen when the app does not request a timeout. `0` keeps it until dismissed. |

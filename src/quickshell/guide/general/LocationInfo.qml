@@ -39,6 +39,7 @@ GuideModal {
             boundsBehavior: Flickable.StopAtBounds
 
             ScrollBar.vertical: StyledScrollBar {
+                policy: ScrollBar.AlwaysOff
                 rootObj: locationInfoRoot.rootObj
             }
 

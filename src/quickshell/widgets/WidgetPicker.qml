@@ -13,6 +13,7 @@ Item {
     default property alias actions: actionsRow.data
 
     property int currentIndex: -1
+    property bool restoreLastSection: true
 
     readonly property bool panelOpen: (root.currentIndex >= 0 && root.currentIndex < root.sections.length)
     property Item glassBackdropItem: pickerSurface.backdrop
@@ -176,6 +177,7 @@ Item {
     }
 
     Component.onCompleted: {
+        if (!root.restoreLastSection) return;
         let idx = root.sections.findIndex(sec => sec.id === WidgetPickerState.lastSectionId);
         if (idx >= 0) root.currentIndex = idx;
     }

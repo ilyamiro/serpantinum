@@ -14,7 +14,10 @@ BarFaceBase {
     id: root
 
     property string circleStyle: String(readSetting("sysmonStyle", "sysmon.style", "wave"))
+    readonly property bool isChristmas: circleStyle === "christmas"
     readonly property bool useSineWave: circleStyle !== "circle"
+    property real lineThickness: Number(readSetting("sysmonLineThickness", "sysmon.lineThickness", 2))
+    readonly property bool christmasRunning: isChristmas && isSysVisible && root.visible && (!barWindow || (barWindow.visible !== false && barWindow.isStartupReady !== false))
 
     property var activeStats: {
         if (widget && widget !== root && widget.sysmonStats !== undefined) return widget.sysmonStats;
@@ -37,10 +40,14 @@ BarFaceBase {
     }
 
     property bool showLayout: (!barWindow || isPreview) ? true : false
-    property int circleSize: s(isCompact ? 22 : 28)
+    property int circleSize: {
+        let base = s(isCompact ? 22 : 28);
+        if (!isChristmas || isVertical || height <= 0) return base;
+        return Math.min(base, Math.floor((height - s(2)) / 1.2));
+    }
 
     property bool isSysVisible: moduleActive && showLayout
-    property color basePrimary: (ThemeBackend.primary !== undefined && ThemeBackend.primary !== "") ? ThemeBackend.primary : ThemeBackend.mauve
+    property color basePrimary: themeAccent("sysmon")
 
     SubscriptionGate {
         target: SysData
@@ -85,6 +92,7 @@ BarFaceBase {
         property color accentColor: root.basePrimary
         property bool showText: textVal !== ""
         property bool useSineWave: root.useSineWave
+        property int sparkleIndex: 0
         property bool initAnimTrigger: (!barWindow || root.isPreview)
 
         property real animValue: initAnimTrigger ? value : 0
@@ -106,21 +114,44 @@ BarFaceBase {
         }
 
         opacity: initAnimTrigger ? 1.0 : 0.0
-        transform: Translate {
-            x: (!root.isVertical || initAnimTrigger) ? 0 : root.s(15)
-            y: (root.isVertical || initAnimTrigger) ? 0 : root.s(15)
-            Behavior on x { NumberAnimation { duration: 620; easing.type: Easing.OutQuint } }
-            Behavior on y { NumberAnimation { duration: 620; easing.type: Easing.OutQuint } }
-        }
+        transform: [
+            Rotation {
+                origin.x: circleRoot.width / 2
+                origin.y: baubleLoader.item ? baubleLoader.item.pivotY : 0
+                angle: baubleLoader.item ? baubleLoader.item.swing : 0
+            },
+            Translate {
+                x: (!root.isVertical || initAnimTrigger) ? 0 : root.s(15)
+                y: (root.isVertical || initAnimTrigger) ? 0 : root.s(15)
+                Behavior on x { NumberAnimation { duration: 620; easing.type: Easing.OutQuint } }
+                Behavior on y { NumberAnimation { duration: 620; easing.type: Easing.OutQuint } }
+            }
+        ]
         Behavior on opacity { NumberAnimation { duration: 400; easing.type: Easing.OutCubic } }
+
+        Loader {
+            id: baubleLoader
+            active: root.isChristmas
+            anchors.fill: parent
+            sourceComponent: Component {
+                SysMonBauble {
+                    value: circleRoot.fillRatio
+                    u: root.s(root.isCompact ? 0.8 : 1)
+                    running: root.christmasRunning
+                    sparkleOffset: (circleRoot.sparkleIndex * 1300) % 3900
+                    sparkleDelay: 3800
+                }
+            }
+        }
 
         ShaderEffect {
             id: circleGauge
+            visible: !root.isChristmas
             anchors.fill: parent
 
             property vector2d itemSize: Qt.vector2d(width, height)
             property real fillRatio: circleRoot.fillRatio
-            property real strokeWidth: root.s(2.2)
+            property real strokeWidth: root.lineThickness * root.s(100) / 100
             property real useSineWave: circleRoot.useSineWave ? 1.0 : 0.0
             property color accentColor: circleRoot.accentColor
             property vector4d params: Qt.vector4d(root.s(0.9), 0.0, 0.0, 0.0)
@@ -148,6 +179,7 @@ BarFaceBase {
         id: sysLayout
         vertical: root.isVertical
         anchors.centerIn: parent
+        anchors.verticalCenterOffset: (root.isChristmas && !root.isVertical) ? root.circleSize * 0.1 : 0
         spacing: root.s(root.isCompact ? 5 : 6)
         property int circleSize: root.circleSize
 
@@ -156,6 +188,7 @@ BarFaceBase {
 
             SysMonCircle {
                 readonly property string statType: modelData
+                sparkleIndex: index
                 value: {
                     if (statType === "cpu") return isNaN(SysData.cpu) ? 0 : SysData.cpu / 100.0;
                     if (statType === "ram") return isNaN(SysData.ramPercent) ? 0 : SysData.ramPercent / 100.0;

@@ -469,7 +469,8 @@ QtObject {
         path: root.filePath
         watchChanges: true
         printErrors: false
-        onLoaded: (data) => {
+        onLoaded: (json) => {
+            let data = JSON.parse(json);
             if (data === null) {
                 if (!root.loaded) root.applyDefaults();
             } else if (!root.applyData(data) && !root.loaded) {

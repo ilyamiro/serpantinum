@@ -3,7 +3,6 @@ import QtQuick.Effects
 import Quickshell
 import Quickshell.Wayland
 import Quickshell.Io
-import QtMultimedia
 import "../"
 
 ShellRoot {
@@ -117,7 +116,6 @@ ShellRoot {
 
                 readonly property string wpCacheDir: Caching.getCacheDir("wallpaper")
                 readonly property string wpStatePath: wpCacheDir + "/current_" + barWindow.screen.name
-                readonly property string wpCopyDir: wpCacheDir + "/copy_" + barWindow.screen.name
                 readonly property string wpSnapshotPath: wpCacheDir + "/current_wallpaper.png"
                 readonly property string wpMonitorSnapshotPath: wpCacheDir + "/current_wallpaper_" + barWindow.screen.name + ".png"
 
@@ -535,18 +533,15 @@ ShellRoot {
                     let cleanPath = String(path).trim();
                     let slash = cleanPath.lastIndexOf("/");
                     let origName = cleanPath.substring(slash + 1);
-                    let dot = cleanPath.lastIndexOf(".");
-                    let ext = (dot !== -1 && dot > slash) ? cleanPath.substring(dot) : "";
-                    let dest = wpCopyDir + "/wallpaper" + ext;
                     let histFile = wpCacheDir + "/history.txt";
                     let vid = barWindow.isVideo(cleanPath);
                     let snapshotPath = barWindow.wpSnapshotPath;
                     let monSnapshotPath = barWindow.wpMonitorSnapshotPath;
                     Quickshell.execDetached(["bash", "-c",
-                        "mkdir -p \"$1\" && printf '%s' \"$2\" > \"$3\" && printf '%s' \"$4\" > \"${3}_name\" && cp -f \"$2\" \"$5\"" +
-                        " && if [ \"$9\" != 1 ]; then cp -f \"$2\" \"$6\" && cp -f \"$2\" \"$7\"; fi" +
-                        " && ( HIST=\"$8\"; if [ -f \"$HIST\" ]; then grep -v -F -x -- \"$4\" \"$HIST\" > \"$HIST.tmp\" 2>/dev/null || true; printf '%s\\n' \"$4\" | cat - \"$HIST.tmp\" > \"$HIST\"; rm -f \"$HIST.tmp\"; else printf '%s\\n' \"$4\" > \"$HIST\"; fi )",
-                        "_", wpCopyDir, cleanPath, wpStatePath, origName, dest, snapshotPath, monSnapshotPath, histFile, vid ? "1" : "0"
+                        "mkdir -p \"$1\" && rm -rf \"$1\"/copy_* && printf '%s' \"$2\" > \"$3\" && printf '%s' \"$4\" > \"${3}_name\" && [ -f \"$2\" ]" +
+                        " && if [ \"$8\" != 1 ]; then cp -f \"$2\" \"$5\" && cp -f \"$2\" \"$6\"; fi" +
+                        " && ( HIST=\"$7\"; if [ -f \"$HIST\" ]; then grep -v -F -x -- \"$4\" \"$HIST\" > \"$HIST.tmp\" 2>/dev/null || true; printf '%s\\n' \"$4\" | cat - \"$HIST.tmp\" > \"$HIST\"; rm -f \"$HIST.tmp\"; else printf '%s\\n' \"$4\" > \"$HIST\"; fi )",
+                        "_", wpCacheDir, cleanPath, wpStatePath, origName, snapshotPath, monSnapshotPath, histFile, vid ? "1" : "0"
                     ]);
 
                     if (vid) {
@@ -607,60 +602,6 @@ ShellRoot {
                     }
                 }
 
-
-                Component {
-                    id: videoLayerCompA
-                    Item {
-                        anchors.fill: parent
-                        function play() { playerA.play(); }
-                        function stop() { playerA.stop(); }
-
-                        MediaPlayer {
-                            id: playerA
-                            source: barWindow.isVideoA && barWindow.pathA ? "file://" + barWindow.pathA : ""
-                            videoOutput: videoOutputA
-                            loops: MediaPlayer.Infinite
-                            onMediaStatusChanged: {
-                                if ((mediaStatus === MediaPlayer.LoadedMedia || mediaStatus === MediaPlayer.BufferedMedia) && barWindow.activeLayer === 0 && barWindow.isVideoA && !barWindow.playbackPaused) {
-                                    playerA.play();
-                                }
-                            }
-                        }
-
-                        VideoOutput {
-                            id: videoOutputA
-                            anchors.fill: parent
-                            fillMode: VideoOutput.PreserveAspectCrop
-                        }
-                    }
-                }
-
-                Component {
-                    id: videoLayerCompB
-                    Item {
-                        anchors.fill: parent
-                        function play() { playerB.play(); }
-                        function stop() { playerB.stop(); }
-
-                        MediaPlayer {
-                            id: playerB
-                            source: barWindow.isVideoB && barWindow.pathB ? "file://" + barWindow.pathB : ""
-                            videoOutput: videoOutputB
-                            loops: MediaPlayer.Infinite
-                            onMediaStatusChanged: {
-                                if ((mediaStatus === MediaPlayer.LoadedMedia || mediaStatus === MediaPlayer.BufferedMedia) && barWindow.activeLayer === 1 && barWindow.isVideoB && !barWindow.playbackPaused) {
-                                    playerB.play();
-                                }
-                            }
-                        }
-
-                        VideoOutput {
-                            id: videoOutputB
-                            anchors.fill: parent
-                            fillMode: VideoOutput.PreserveAspectCrop
-                        }
-                    }
-                }
 
                 Item {
                     id: scene
@@ -739,13 +680,27 @@ ShellRoot {
                             anchors.fill: parent
                             active: barWindow.isVideoA && barWindow.pathA !== ""
                             asynchronous: false
-                            sourceComponent: videoLayerCompA
+                            source: active ? Qt.resolvedUrl("WallpaperVideoLayer.qml") : ""
                             visible: barWindow.isVideoA
                             onLoaded: {
                                 if (item && barWindow.activeLayer === 0 && barWindow.isVideoA && !barWindow.playbackPaused) {
                                     item.play();
                                 }
                             }
+                        }
+
+                        Binding {
+                            target: videoLoaderA.item
+                            property: "videoPath"
+                            value: barWindow.isVideoA ? barWindow.pathA : ""
+                            when: videoLoaderA.item !== null
+                        }
+
+                        Binding {
+                            target: videoLoaderA.item
+                            property: "shouldAutoPlay"
+                            value: barWindow.activeLayer === 0 && barWindow.isVideoA && !barWindow.playbackPaused
+                            when: videoLoaderA.item !== null
                         }
                     }
 
@@ -807,13 +762,27 @@ ShellRoot {
                             anchors.fill: parent
                             active: barWindow.isVideoB && barWindow.pathB !== ""
                             asynchronous: false
-                            sourceComponent: videoLayerCompB
+                            source: active ? Qt.resolvedUrl("WallpaperVideoLayer.qml") : ""
                             visible: barWindow.isVideoB
                             onLoaded: {
                                 if (item && barWindow.activeLayer === 1 && barWindow.isVideoB && !barWindow.playbackPaused) {
                                     item.play();
                                 }
                             }
+                        }
+
+                        Binding {
+                            target: videoLoaderB.item
+                            property: "videoPath"
+                            value: barWindow.isVideoB ? barWindow.pathB : ""
+                            when: videoLoaderB.item !== null
+                        }
+
+                        Binding {
+                            target: videoLoaderB.item
+                            property: "shouldAutoPlay"
+                            value: barWindow.activeLayer === 1 && barWindow.isVideoB && !barWindow.playbackPaused
+                            when: videoLoaderB.item !== null
                         }
                     }
 

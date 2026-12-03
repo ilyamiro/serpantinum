@@ -1,0 +1,134 @@
+.garland {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 0;
+  overflow: visible;
+  pointer-events: none;
+  z-index: -1;
+}
+
+.svg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  overflow: visible;
+}
+
+.wire {
+  fill: none;
+  stroke: rgba(40, 52, 36, 0.55);
+  stroke-width: 1;
+}
+
+[data-theme='dark'] .wire {
+  stroke: rgba(150, 170, 140, 0.38);
+}
+
+.socket {
+  fill: #4a5144;
+}
+
+.haloBase {
+  opacity: 0.08;
+}
+
+.glassBase {
+  opacity: 0.72;
+}
+
+.haloGlow {
+  opacity: 0.51;
+}
+
+.twinkle {
+  opacity: 0;
+  will-change: opacity;
+  animation-name: twinkle;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+}
+
+.shine {
+  fill: #ffffff;
+  opacity: 0.55;
+}
+
+.leaf {
+  fill: #2c8a3e;
+  stroke: #1d5e2a;
+  stroke-width: 0.5;
+}
+
+.berry {
+  fill: #d8293a;
+  stroke: #8f1520;
+  stroke-width: 0.4;
+}
+
+.knot {
+  fill: #e2b23c;
+  stroke: #9a7419;
+  stroke-width: 0.5;
+}
+
+.thread {
+  stroke: rgba(226, 178, 60, 0.75);
+  stroke-width: 0.8;
+}
+
+.cap {
+  fill: #b8bcc4;
+}
+
+.baubleBand {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.6);
+  stroke-width: 1;
+}
+
+.bauble {
+  position: absolute;
+  overflow: visible;
+  transform-origin: 50% 0;
+  will-change: transform;
+  animation: baubleSwing 4.6s ease-in-out infinite;
+}
+
+@keyframes twinkle {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes baubleSwing {
+  0%,
+  100% {
+    transform: rotate(-7deg);
+  }
+  50% {
+    transform: rotate(7deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .twinkle {
+    animation: none;
+    opacity: 0.5;
+  }
+
+  .bauble {
+    animation: none;
+  }
+}
+
+@media print {
+  .garland {
+    display: none;
+  }
+}

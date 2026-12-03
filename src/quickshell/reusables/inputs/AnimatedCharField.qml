@@ -386,6 +386,11 @@ Item {
                 event.accepted = true;
                 return;
             }
+            if (event.key === Qt.Key_Escape && root.handleEscape) {
+                root.escapePressed();
+                event.accepted = true;
+                return;
+            }
             if (event.matches(StandardKey.Copy) || (event.modifiers & Qt.ControlModifier && event.key === Qt.Key_C)) {
                 if (root.blockCopy) {
                     event.accepted = true;
@@ -395,13 +400,6 @@ Item {
                     root.copyRequested(innerInput.selectedText);
                     event.accepted = true;
                 }
-            }
-        }
-
-        Keys.onEscapePressed: function(event) {
-            if (root.handleEscape) {
-                root.escapePressed();
-                event.accepted = true;
             }
         }
 

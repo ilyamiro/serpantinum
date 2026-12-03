@@ -18,6 +18,7 @@ Item {
     property bool handleBlank: true
     property var guideLines: []
     property var measureLines: []
+    property string nudgeTargetId: ""
 
     signal imagePickRequested(string itemType, string itemId, string currentPath, bool rounded)
     signal blankClicked()
@@ -91,6 +92,66 @@ Item {
         let i = scene.indexOfId(scene.selectedId);
         if (i < 0 || !LockElementRegistry.isDeletable(scene.itemsModel.get(i).itype)) return;
         scene.removeItem(scene.selectedId);
+    }
+
+    function duplicateSelected() {
+        let i = scene.indexOfId(scene.selectedId);
+        if (i < 0) return;
+        let row = scene.itemsModel.get(i);
+        if (!LockElementRegistry.isDeletable(row.itype)) return;
+        let entry = LockLayoutStore.rowToJson(row);
+        entry.iid = LockLayoutStore.newId();
+        let p = scene.proxyAt(i);
+        let boxW = p ? p.width : entry.iw;
+        let boxH = p ? p.height : entry.ih;
+        let step = scene.gridEnabled ? scene.gridStep : Scaler.s(24);
+        let x = entry.ix + step;
+        let y = entry.iy + step;
+        if (x + boxW > scene.width) x = entry.ix - step;
+        if (y + boxH > scene.height) y = entry.iy - step;
+        entry.ix = Math.max(0, x);
+        entry.iy = Math.max(0, y);
+        scene.selectedId = LockLayoutStore.addItem(scene.scope, entry);
+    }
+
+    Timer {
+        id: nudgeTimer
+        interval: 600
+        repeat: false
+        onTriggered: scene.finishNudge()
+    }
+
+    function finishNudge() {
+        nudgeTimer.stop();
+        let i = scene.indexOfId(scene.nudgeTargetId);
+        let p = i >= 0 ? scene.proxyAt(i) : null;
+        scene.nudgeTargetId = "";
+        if (p) p.finalizeSync();
+        else scene.clearOverlay();
+    }
+
+    function nudgeSelected(dx, dy, large) {
+        let p = scene.selectedProxy;
+        if (!p) return;
+        if (scene.nudgeTargetId !== "" && scene.nudgeTargetId !== p.pId) scene.finishNudge();
+
+        let x = p.x;
+        let y = p.y;
+        let step = large ? 10 : 1;
+        if (scene.gridEnabled) {
+            step = scene.gridStep * (large ? 5 : 1);
+            x = Math.round(x / scene.gridStep) * scene.gridStep;
+            y = Math.round(y / scene.gridStep) * scene.gridStep;
+        }
+        x = Math.max(0, Math.min(Math.max(0, scene.width - p.width), x + dx * step));
+        y = Math.max(0, Math.min(Math.max(0, scene.height - p.height), y + dy * step));
+
+        scene.itemsModel.setProperty(p.pIndex, "ix", x);
+        scene.itemsModel.setProperty(p.pIndex, "iy", y);
+        p.triggerSync();
+        scene.presentOverlay(p, { l: x, t: y, r: x + p.width, b: y + p.height }, null);
+        scene.nudgeTargetId = p.pId;
+        nudgeTimer.restart();
     }
 
     function setWidgetProperty(propName, val, targetId) {
@@ -471,7 +532,7 @@ Item {
                     height: proxy.scaled && proxy.refH > 0 ? proxy.refH : rotatable.height
                     scale: faceLoader.factor
                     transformOrigin: Item.TopLeft
-                    opacity: proxy.isSelected ? Math.max(0.35, proxy.pOpacity) : proxy.pOpacity
+                    opacity: (item && item.surfaceOpacity !== undefined) ? 1.0 : (proxy.isSelected ? Math.max(0.35, proxy.pOpacity) : proxy.pOpacity)
                     source: LockElementRegistry.faceSource(proxy.pType, proxy.pVariant)
 
                     onLoaded: {
@@ -480,6 +541,7 @@ Item {
                         if (LockElementRegistry.isWidget(proxy.pType)) {
                             try {
                                 if (item.imagePath !== undefined) item.imagePath = Qt.binding(() => proxy.pImage);
+                                if (item.surfaceOpacity !== undefined) item.surfaceOpacity = Qt.binding(() => proxy.pOpacity);
                             } catch (e) {}
                             proxy.applyVariantAndCustomProps();
                             if (model.iw > 0 && model.ih > 0) {

@@ -1,10 +1,20 @@
 #!/usr/bin/env bash
 
 VERBOSE=false
+USE_VULKAN=false
+DAEMON_ARGS=("$@")
 
 BIN_DIR="$(dirname "$(realpath "${BASH_SOURCE[0]}")")"
-if [ -z "$SERPANTINUM_DIR" ]; then
-    export SERPANTINUM_DIR="$(dirname "$BIN_DIR")/src"
+TREE_ROOT="$(dirname "$BIN_DIR")"
+BASE_DIR=""
+if [ "$(basename "$(dirname "$TREE_ROOT")")" = "versions" ]; then
+    BASE_DIR="$(dirname "$(dirname "$TREE_ROOT")")"
+    case "$SERPANTINUM_DIR" in
+        "$BASE_DIR"/*) unset SERPANTINUM_DIR ;;
+    esac
+fi
+if [ -z "$SERPANTINUM_DIR" ] || [ ! -f "$SERPANTINUM_DIR/scripts/caching.sh" ]; then
+    export SERPANTINUM_DIR="$TREE_ROOT/src"
 fi
 
 source "$SERPANTINUM_DIR/scripts/caching.sh"
@@ -92,6 +102,7 @@ show_help() {
     echo ""
     echo "$(t "daemon.cli.options")"
     echo "  -v, --verbose               $(t "daemon.cli.opt_verbose")"
+    echo "  --vulkan                    $(t "daemon.cli.opt_vulkan")"
     echo "  -V, --version               $(t "daemon.cli.opt_version")"
     echo "  -h, --help                  $(t "daemon.cli.opt_help")"
     echo ""
@@ -103,6 +114,10 @@ while [ $# -gt 0 ]; do
         -v|--verbose)
             VERBOSE=true
             export SERPANTINUM_VERBOSE=true
+            shift
+            ;;
+        --vulkan)
+            USE_VULKAN=true
             shift
             ;;
         -V|--version)
@@ -194,6 +209,18 @@ wallpaper_decoder() {
     echo none
 }
 
+configure_vulkan() {
+    export QSG_RHI_BACKEND="vulkan"
+    export SERPANTINUM_SET_RHI_BACKEND="1"
+    [ -z "${VK_LOADER_DRIVERS_DISABLE+x}" ] || return 0
+    local vendors
+    vendors="$(cat /sys/class/drm/renderD*/device/vendor 2>/dev/null)"
+    if grep -qx "0x10de" <<< "$vendors" && grep -qvx "0x10de" <<< "$vendors"; then
+        export VK_LOADER_DRIVERS_DISABLE="*nvidia*,*nouveau*"
+        export SERPANTINUM_SET_VK_DISABLE="1"
+    fi
+}
+
 if [ "$COMMAND" == "start" ]; then
     exec 9>"/tmp/serpantinumd.lock"
 
@@ -221,18 +248,11 @@ if [ "$COMMAND" == "start" ]; then
     echo $$ > "/tmp/serpantinumd.pid"
 
     CLEANUP_DONE=false
+    STOP_REQUESTED=false
     LAUNCH_PID=""
     QS_PID=""
 
-    cleanup() {
-        if [ "$CLEANUP_DONE" = true ]; then
-            return
-        fi
-        CLEANUP_DONE=true
-        trap '' SIGINT SIGTERM SIGHUP
-
-        [ "$VERBOSE" = true ] && echo "$(t "daemon.shutting_down")"
-
+    stop_children() {
         local group
         for group in "$QS_PID" "$LAUNCH_PID"; do
             [ -n "$group" ] && kill -TERM -- "-$group" 2>/dev/null
@@ -255,6 +275,28 @@ if [ "$COMMAND" == "start" ]; then
         bash "$SERPANTINUM_DIR/scripts/gamma.sh" stop 9>&- >/dev/null 2>&1
         command -v serpantinum-core >/dev/null 2>&1 && serpantinum-core quit 9>&- >/dev/null 2>&1
         command -v serpantinum-audio >/dev/null 2>&1 && serpantinum-audio ctl quit 9>&- >/dev/null 2>&1
+    }
+
+    exec_current_daemon() {
+        CLEANUP_DONE=true
+        trap - SIGINT SIGTERM SIGHUP EXIT
+        exec 9>&- 2>/dev/null
+        rm -f "/tmp/serpantinumd.pid" 2>/dev/null
+        rm -f "/tmp/serpantinumd.lock" 2>/dev/null
+        unset SERPANTINUM_DIR MAIN_QML
+        exec "$BASE_DIR/current/bin/serpantinumd" "${DAEMON_ARGS[@]}"
+    }
+
+    cleanup() {
+        if [ "$CLEANUP_DONE" = true ]; then
+            return
+        fi
+        CLEANUP_DONE=true
+        trap '' SIGINT SIGTERM SIGHUP
+
+        [ "$VERBOSE" = true ] && echo "$(t "daemon.shutting_down")"
+
+        stop_children
 
         exec 9>&- 2>/dev/null
         rm -f "/tmp/serpantinumd.pid" 2>/dev/null
@@ -262,13 +304,47 @@ if [ "$COMMAND" == "start" ]; then
         exit 0
     }
 
-    trap cleanup SIGINT SIGTERM SIGHUP EXIT
+    session_is_alive() {
+        local sock="${WAYLAND_DISPLAY:-}"
+        [ -n "$sock" ] || return 0
+        if [[ "$sock" != /* ]]; then
+            sock="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/$sock"
+        fi
+        [ -S "$sock" ]
+    }
+
+    on_signal() {
+        STOP_REQUESTED=true
+        cleanup
+    }
+
+    trap on_signal SIGINT SIGTERM SIGHUP
+    trap cleanup EXIT
+
+    STATE_DIR_ROOT="${QS_STATE_DIR:-${XDG_STATE_HOME:-$HOME/.local/state}/serpantinum}"
+    UPDATE_STATE_DIR="$STATE_DIR_ROOT/update"
+    ENGINE_PY="$SERPANTINUM_DIR/scripts/update/engine.py"
+
+    if [ -n "$BASE_DIR" ] && [ -f "$ENGINE_PY" ] && { [ -L "$BASE_DIR/pending" ] || [ -f "$UPDATE_STATE_DIR/activation.json" ]; }; then
+        mkdir -p "$UPDATE_STATE_DIR"
+        preflight_action="$(python3 -I "$ENGINE_PY" preflight --base "$BASE_DIR" --state "$STATE_DIR_ROOT" 2>>"$UPDATE_STATE_DIR/update.log" || echo "run")"
+        if [ "$preflight_action" = "activate" ] || [ "$preflight_action" = "rollback" ]; then
+            exec_current_daemon
+        fi
+        if [ -f "$UPDATE_STATE_DIR/activation.json" ]; then
+            post_action="$(python3 -I "$ENGINE_PY" post-activate --base "$BASE_DIR" --state "$STATE_DIR_ROOT" 2>>"$UPDATE_STATE_DIR/update.log" || echo "ok")"
+            if [ "$post_action" = "rollback" ]; then
+                exec_current_daemon
+            fi
+        fi
+    fi
 
     [ "$VERBOSE" = true ] && echo "$(t "daemon.launching")"
 
     (
         bash "$SERPANTINUM_DIR/scripts/migrate_niri_overview.sh"
         bash "$SERPANTINUM_DIR/scripts/migrate_easyeffects.sh"
+        bash "$SERPANTINUM_DIR/scripts/migrate_cliphist.sh"
         command -v serpantinum-audio >/dev/null 2>&1 && serpantinum-audio start
     ) 9>&- >/dev/null 2>&1 &
 
@@ -280,10 +356,27 @@ if [ "$COMMAND" == "start" ]; then
     if [ -d /proc/driver/nvidia ]; then
         export QT_FFMPEG_DECODING_HW_DEVICE_TYPES="${QT_FFMPEG_DECODING_HW_DEVICE_TYPES-$(wallpaper_decoder)}"
     fi
+    [ "$USE_VULKAN" = true ] && configure_vulkan
+    QS_START_TIME="$(date +%s)"
     setsid quickshell -p "$MAIN_QML" 9>&- &
     QS_PID=$!
 
     while kill -0 "$QS_PID" 2>/dev/null; do
         wait "$QS_PID" 2>/dev/null
     done
+
+    if [ "$STOP_REQUESTED" = false ] && [ -n "$BASE_DIR" ] && [ -f "$UPDATE_STATE_DIR/activation.json" ] && [ -f "$ENGINE_PY" ]; then
+        crash_window="${SERPANTINUM_UPDATE_CRASH_WINDOW:-30}"
+        elapsed=$(( $(date +%s) - QS_START_TIME ))
+        if [ "$elapsed" -lt "$crash_window" ]; then
+            sleep "${SERPANTINUM_UPDATE_SESSION_GRACE:-2}" &
+            wait $!
+        fi
+        if [ "$elapsed" -lt "$crash_window" ] && [ "$STOP_REQUESTED" = false ] && session_is_alive; then
+            if python3 -I "$ENGINE_PY" rollback --reason start_failed --base "$BASE_DIR" --state "$STATE_DIR_ROOT" 2>>"$UPDATE_STATE_DIR/update.log"; then
+                stop_children
+                exec_current_daemon
+            fi
+        fi
+    fi
 fi

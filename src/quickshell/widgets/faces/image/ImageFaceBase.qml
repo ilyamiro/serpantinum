@@ -12,6 +12,8 @@ Item {
     property string shape: "rect"
     property string imagePath: ""
 
+    readonly property bool christmasRunning: Festive.decorations && root.visible
+
     readonly property bool roundShape: root.shape === "round"
     readonly property bool roundedShape: root.shape === "rounded"
 
@@ -91,6 +93,23 @@ Item {
                 font.pixelSize: Math.max(16, Math.min(root.width, root.height) * 0.35)
                 color: ThemeBackend.subtext0
             }
+        }
+    }
+
+    Loader {
+        active: Festive.decorations
+        anchors.fill: parent
+        z: 10
+        sourceComponent: ImageChristmasDecor {
+            readonly property bool hasImg: root.imagePath !== "" && srcImage.status === Image.Ready && srcImage.paintedWidth > 0 && srcImage.paintedHeight > 0
+            readonly property bool usePainted: !root.roundShape && hasImg
+            shape: root.shape
+            cornerRadius: root.cornerRadius
+            frameX: usePainted ? Math.round((root.width - srcImage.paintedWidth) / 2) : 0
+            frameY: usePainted ? Math.round((root.height - srcImage.paintedHeight) / 2) : 0
+            frameW: usePainted ? Math.round(srcImage.paintedWidth) : root.width
+            frameH: usePainted ? Math.round(srcImage.paintedHeight) : root.height
+            running: root.christmasRunning
         }
     }
 }

@@ -12,7 +12,7 @@ BarModuleCard {
     styles: card.tab.menuStyles
     currentStyle: card.tab.menuStyle
     styleSettingId: "bar_menu_style"
-    styleKeywords: "menu style look button icon layout"
+    styleKeywords: "menu style look button icon christmas festive layout"
     styleIcon: "󰒓"
     styleTitle: I18n.t("guide.bar.menu.style.title", "Style")
     styleDescription: I18n.t("guide.bar.menu.style.desc", "Choose the visual appearance of the menu module")

@@ -60,6 +60,6 @@ RefCountedService {
         active: base.watching
         command: ["serpantinum-core", "watch", "compositor"]
         restartInterval: 1000
-        onMessage: data => base.coreState(data)
+        onMessage: json => base.coreState(JSON.parse(json))
     }
 }

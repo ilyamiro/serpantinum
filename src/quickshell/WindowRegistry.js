@@ -46,8 +46,8 @@ var SURFACES = {
         draggable: true,
         preservePosition: true,
         exclusiveGroup: "popover",
-        w: 1200,
-        h: 750,
+        w: 1320,
+        h: 825,
         pos: {
             "top": { anchor: "center" },
             "bottom": { anchor: "center" },

@@ -15,6 +15,7 @@ Flickable {
     boundsBehavior: Flickable.StopAtBounds
 
     ScrollBar.vertical: StyledScrollBar {
+        policy: ScrollBar.AlwaysOff
         rootObj: searchResultsFlickable.popup
     }
 
