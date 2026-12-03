@@ -171,16 +171,6 @@ ShellOverlayWindow {
                     color: Qt.alpha(ThemeBackend.mauve, 0.16)
                 }
 
-                Snake {
-                    anchors.fill: parent
-                    running: true
-                    unit: popup.s(55) / 100
-                    speed: popup.working ? 0.6 : 0.25
-                    segments: 32
-                    color: ThemeBackend.mauve
-                    opacity: 0.12 * popup.reveal
-                }
-
                 Loader {
                     anchors.fill: parent
                     opacity: popup.reveal
@@ -263,7 +253,7 @@ ShellOverlayWindow {
                     font.weight: Font.DemiBold
                     lineHeight: 1.1
                     horizontalAlignment: I18n.textAlignment
-                    wrapMode: Text.WordWrap
+                    wrapMode: Text.Wrap
                     maximumLineCount: 3
                     elide: Text.ElideRight
                     opacity: popup.reveal
