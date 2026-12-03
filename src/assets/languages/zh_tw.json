@@ -2220,7 +2220,8 @@
       "notes": "筆記",
       "text": "文字",
       "uptime": "運行時間",
-      "calendar": "日曆"
+      "calendar": "日曆",
+      "wellbeing": "數位健康"
     },
     "variants": {
       "digital": "數位",
@@ -2244,7 +2245,8 @@
       "circle": "圓形",
       "graph": "圖表",
       "cover": "封面",
-      "month": "月"
+      "month": "月",
+      "week": "週"
     },
     "presets": {
       "minimal": {

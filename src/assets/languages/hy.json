@@ -2220,7 +2220,8 @@
       "notes": "Նշումներ",
       "text": "Տեքստ",
       "uptime": "Աշխատաժամանակ",
-      "calendar": "Օրացույց"
+      "calendar": "Օրացույց",
+      "wellbeing": "Թվային բարեկեցություն"
     },
     "variants": {
       "digital": "Թվային",
@@ -2244,7 +2245,8 @@
       "circle": "Շրջան",
       "graph": "Գրաֆիկ",
       "cover": "Շապիկ",
-      "month": "Ամիս"
+      "month": "Ամիս",
+      "week": "Շաբաթ"
     },
     "presets": {
       "minimal": {

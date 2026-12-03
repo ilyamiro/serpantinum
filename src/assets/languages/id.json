@@ -2220,7 +2220,8 @@
       "notes": "Catatan",
       "text": "Teks",
       "uptime": "Waktu aktif",
-      "calendar": "Kalender"
+      "calendar": "Kalender",
+      "wellbeing": "Kebugaran Digital"
     },
     "variants": {
       "digital": "Digital",
@@ -2244,7 +2245,8 @@
       "circle": "Lingkaran",
       "graph": "Grafik",
       "cover": "Sampul",
-      "month": "Bulan"
+      "month": "Bulan",
+      "week": "Minggu"
     },
     "presets": {
       "minimal": {

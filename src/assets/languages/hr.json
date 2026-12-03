@@ -2220,7 +2220,8 @@
       "notes": "Bilješke",
       "text": "Tekst",
       "uptime": "Vrijeme rada",
-      "calendar": "Kalendar"
+      "calendar": "Kalendar",
+      "wellbeing": "Dobrobit"
     },
     "variants": {
       "digital": "Digitalni",
@@ -2244,7 +2245,8 @@
       "circle": "Krug",
       "graph": "Grafikon",
       "cover": "Omot",
-      "month": "Mjesec"
+      "month": "Mjesec",
+      "week": "Tjedan"
     },
     "presets": {
       "minimal": {

@@ -2220,7 +2220,8 @@
       "notes": "笔记",
       "text": "文本",
       "uptime": "运行时间",
-      "calendar": "日历"
+      "calendar": "日历",
+      "wellbeing": "数字健康"
     },
     "variants": {
       "digital": "数字",
@@ -2244,7 +2245,8 @@
       "circle": "圆形",
       "graph": "图表",
       "cover": "封面",
-      "month": "月"
+      "month": "月",
+      "week": "周"
     },
     "presets": {
       "minimal": {

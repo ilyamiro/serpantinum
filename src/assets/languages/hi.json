@@ -2220,7 +2220,8 @@
       "notes": "नोट्स",
       "text": "टेक्स्ट",
       "uptime": "अपटाइम",
-      "calendar": "कैलेंडर"
+      "calendar": "कैलेंडर",
+      "wellbeing": "वेलबीइंग"
     },
     "variants": {
       "digital": "डिजिटल",
@@ -2244,7 +2245,8 @@
       "circle": "वृत्त",
       "graph": "ग्राफ़",
       "cover": "कवर",
-      "month": "महीना"
+      "month": "महीना",
+      "week": "सप्ताह"
     },
     "presets": {
       "minimal": {

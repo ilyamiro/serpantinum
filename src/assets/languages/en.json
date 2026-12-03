@@ -2220,7 +2220,8 @@
       "notes": "Notes",
       "text": "Text",
       "uptime": "Uptime",
-      "calendar": "Calendar"
+      "calendar": "Calendar",
+      "wellbeing": "Wellbeing"
     },
     "variants": {
       "digital": "Digital",
@@ -2244,7 +2245,8 @@
       "circle": "Circle",
       "graph": "Graph",
       "cover": "Cover",
-      "month": "Month"
+      "month": "Month",
+      "week": "Week"
     },
     "presets": {
       "minimal": {

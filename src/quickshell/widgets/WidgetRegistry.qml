@@ -389,6 +389,21 @@ QtObject {
                 "default": { file: "faces/github/GithubFace.qml", icon: "1", label: I18n.t("widgets.variants.default", "Default") }
             }
         },
+        "wellbeing": {
+            name: I18n.t("widgets.types.wellbeing", "Wellbeing"),
+            icon: String.fromCodePoint(0xF0109),
+            category: "info",
+            defaultWidth: 360,
+            defaultHeight: 290,
+            defaultVariant: "default",
+            variants: {
+                "default": { file: "faces/wellbeing/WellbeingFace.qml",        icon: "1", defaultWidth: 360, defaultHeight: 290, label: I18n.t("widgets.variants.default", "Default") },
+                "compact": { file: "faces/wellbeing/WellbeingFaceCompact.qml", icon: "2", defaultWidth: 280, defaultHeight: 104, label: I18n.t("widgets.variants.compact", "Compact") },
+                "circle":  { file: "faces/wellbeing/WellbeingFaceCircle.qml",  icon: "3", defaultWidth: 160, defaultHeight: 160, label: I18n.t("widgets.variants.circle", "Circle") },
+                "week":    { file: "faces/wellbeing/WellbeingFaceWeek.qml",    icon: "4", defaultWidth: 360, defaultHeight: 235, label: I18n.t("widgets.variants.week", "Week") }
+            },
+            additionalSettings: registry.usageCircleSettings
+        },
         "calendar": {
             name: I18n.t("widgets.types.calendar", "Calendar"),
             icon: String.fromCodePoint(0xF00ED),

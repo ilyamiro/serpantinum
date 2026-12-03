@@ -2221,7 +2221,8 @@
       "notes": "Notas",
       "text": "Texto",
       "uptime": "Tiempo activo",
-      "calendar": "Calendario"
+      "calendar": "Calendario",
+      "wellbeing": "Bienestar"
     },
     "variants": {
       "digital": "Digital",
@@ -2245,7 +2246,8 @@
       "circle": "Círculo",
       "graph": "Gráfico",
       "cover": "Portada",
-      "month": "Mes"
+      "month": "Mes",
+      "week": "Semana"
     },
     "presets": {
       "minimal": {

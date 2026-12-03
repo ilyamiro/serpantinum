@@ -2220,7 +2220,8 @@
       "notes": "Qeydlər",
       "text": "Mətn",
       "uptime": "İş vaxtı",
-      "calendar": "Təqvim"
+      "calendar": "Təqvim",
+      "wellbeing": "Rəqəmsal rifah"
     },
     "variants": {
       "digital": "Rəqəmsal",
@@ -2244,7 +2245,8 @@
       "circle": "Dairə",
       "graph": "Qrafik",
       "cover": "Üz qabığı",
-      "month": "Ay"
+      "month": "Ay",
+      "week": "Həftə"
     },
     "presets": {
       "minimal": {

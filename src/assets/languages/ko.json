@@ -2220,7 +2220,8 @@
       "notes": "메모",
       "text": "텍스트",
       "uptime": "가동 시간",
-      "calendar": "캘린더"
+      "calendar": "캘린더",
+      "wellbeing": "사용 시간"
     },
     "variants": {
       "digital": "디지털",
@@ -2244,7 +2245,8 @@
       "circle": "원",
       "graph": "그래프",
       "cover": "커버",
-      "month": "월"
+      "month": "월",
+      "week": "주"
     },
     "presets": {
       "minimal": {

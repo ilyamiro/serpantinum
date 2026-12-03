@@ -631,7 +631,8 @@
       "notes": "Notatki",
       "text": "Tekst",
       "uptime": "Czas pracy",
-      "calendar": "Kalendarz"
+      "calendar": "Kalendarz",
+      "wellbeing": "Cyfrowa równowaga"
     },
     "variants": {
       "digital": "Cyfrowy",
@@ -655,7 +656,8 @@
       "circle": "Koło",
       "graph": "Wykres",
       "cover": "Okładka",
-      "month": "Miesiąc"
+      "month": "Miesiąc",
+      "week": "Tydzień"
     },
     "presets": {
       "minimal": {

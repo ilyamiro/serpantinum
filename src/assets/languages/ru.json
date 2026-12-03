@@ -2221,7 +2221,8 @@
       "notes": "Заметки",
       "text": "Текст",
       "uptime": "Время работы",
-      "calendar": "Календарь"
+      "calendar": "Календарь",
+      "wellbeing": "Благополучие"
     },
     "variants": {
       "digital": "Цифровые",
@@ -2245,7 +2246,8 @@
       "circle": "Круг",
       "graph": "График",
       "cover": "Обложка",
-      "month": "Месяц"
+      "month": "Месяц",
+      "week": "Неделя"
     },
     "presets": {
       "minimal": {

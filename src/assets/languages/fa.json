@@ -2220,7 +2220,8 @@
       "notes": "یادداشت‌ها",
       "text": "متن",
       "uptime": "زمان کارکرد",
-      "calendar": "تقویم"
+      "calendar": "تقویم",
+      "wellbeing": "سلامت دیجیتال"
     },
     "variants": {
       "digital": "دیجیتال",
@@ -2244,7 +2245,8 @@
       "circle": "دایره",
       "graph": "نمودار",
       "cover": "کاور",
-      "month": "ماه"
+      "month": "ماه",
+      "week": "هفته"
     },
     "presets": {
       "minimal": {

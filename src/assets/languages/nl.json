@@ -2220,7 +2220,8 @@
       "notes": "Notities",
       "text": "Tekst",
       "uptime": "Uptime",
-      "calendar": "Kalender"
+      "calendar": "Kalender",
+      "wellbeing": "Welzijn"
     },
     "variants": {
       "digital": "Digitaal",
@@ -2244,7 +2245,8 @@
       "circle": "Cirkel",
       "graph": "Grafiek",
       "cover": "Hoes",
-      "month": "Maand"
+      "month": "Maand",
+      "week": "Week"
     },
     "presets": {
       "minimal": {

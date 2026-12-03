@@ -2220,7 +2220,8 @@
       "notes": "Notlar",
       "text": "Metin",
       "uptime": "Çalışma süresi",
-      "calendar": "Takvim"
+      "calendar": "Takvim",
+      "wellbeing": "Dijital Denge"
     },
     "variants": {
       "digital": "Dijital",
@@ -2244,7 +2245,8 @@
       "circle": "Daire",
       "graph": "Grafik",
       "cover": "Kapak",
-      "month": "Ay"
+      "month": "Ay",
+      "week": "Hafta"
     },
     "presets": {
       "minimal": {

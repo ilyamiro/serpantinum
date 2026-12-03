@@ -625,7 +625,8 @@
       "notes": "メモ",
       "text": "テキスト",
       "uptime": "稼働時間",
-      "calendar": "カレンダー"
+      "calendar": "カレンダー",
+      "wellbeing": "ウェルビーイング"
     },
     "variants": {
       "digital": "デジタル",
@@ -649,7 +650,8 @@
       "circle": "円",
       "graph": "グラフ",
       "cover": "カバー",
-      "month": "月"
+      "month": "月",
+      "week": "週"
     },
     "presets": {
       "minimal": {

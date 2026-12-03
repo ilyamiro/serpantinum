@@ -27,3 +27,7 @@ SnakeFace 1.0 snake/SnakeFace.qml
 UptimeFace 1.0 uptime/UptimeFace.qml
 CalendarFace 1.0 calendar/CalendarFace.qml
 CalendarFaceMonth 1.0 calendar/CalendarFaceMonth.qml
+WellbeingFace 1.0 wellbeing/WellbeingFace.qml
+WellbeingFaceCompact 1.0 wellbeing/WellbeingFaceCompact.qml
+WellbeingFaceCircle 1.0 wellbeing/WellbeingFaceCircle.qml
+WellbeingFaceWeek 1.0 wellbeing/WellbeingFaceWeek.qml

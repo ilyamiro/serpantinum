@@ -2220,7 +2220,8 @@
       "notes": "Бележки",
       "text": "Текст",
       "uptime": "Време на работа",
-      "calendar": "Календар"
+      "calendar": "Календар",
+      "wellbeing": "Благополучие"
     },
     "variants": {
       "digital": "Дигитален",
@@ -2244,7 +2245,8 @@
       "circle": "Кръг",
       "graph": "Графика",
       "cover": "Обложка",
-      "month": "Месец"
+      "month": "Месец",
+      "week": "Седмица"
     },
     "presets": {
       "minimal": {

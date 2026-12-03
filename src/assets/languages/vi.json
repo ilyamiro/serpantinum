@@ -2220,7 +2220,8 @@
       "notes": "Ghi chú",
       "text": "Văn bản",
       "uptime": "Thời gian hoạt động",
-      "calendar": "Lịch"
+      "calendar": "Lịch",
+      "wellbeing": "Sức khỏe số"
     },
     "variants": {
       "digital": "Điện tử",
@@ -2244,7 +2245,8 @@
       "circle": "Hình tròn",
       "graph": "Biểu đồ",
       "cover": "Bìa",
-      "month": "Tháng"
+      "month": "Tháng",
+      "week": "Tuần"
     },
     "presets": {
       "minimal": {

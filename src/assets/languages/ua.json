@@ -2221,7 +2221,8 @@
       "notes": "Нотатки",
       "text": "Текст",
       "uptime": "Час роботи",
-      "calendar": "Календар"
+      "calendar": "Календар",
+      "wellbeing": "Добробут"
     },
     "variants": {
       "digital": "Цифровий",
@@ -2245,7 +2246,8 @@
       "circle": "Коло",
       "graph": "Графік",
       "cover": "Обкладинка",
-      "month": "Місяць"
+      "month": "Місяць",
+      "week": "Тиждень"
     },
     "presets": {
       "minimal": {

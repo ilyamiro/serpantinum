@@ -2221,7 +2221,8 @@
       "notes": "Notizen",
       "text": "Text",
       "uptime": "Laufzeit",
-      "calendar": "Kalender"
+      "calendar": "Kalender",
+      "wellbeing": "Wohlbefinden"
     },
     "variants": {
       "digital": "Digital",
@@ -2245,7 +2246,8 @@
       "circle": "Kreis",
       "graph": "Diagramm",
       "cover": "Cover",
-      "month": "Monat"
+      "month": "Monat",
+      "week": "Woche"
     },
     "presets": {
       "minimal": {

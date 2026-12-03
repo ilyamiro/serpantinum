@@ -2229,7 +2229,8 @@
       "notes": "Белешке",
       "text": "Текст",
       "uptime": "Време рада",
-      "calendar": "Календар"
+      "calendar": "Календар",
+      "wellbeing": "Добробит"
     },
     "variants": {
       "digital": "Дигитални",
@@ -2253,7 +2254,8 @@
       "circle": "Круг",
       "graph": "Графикон",
       "cover": "Омот",
-      "month": "Месец"
+      "month": "Месец",
+      "week": "Недеља"
     },
     "presets": {
       "minimal": {
