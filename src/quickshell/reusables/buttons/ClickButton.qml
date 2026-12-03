@@ -189,6 +189,7 @@ Item {
         }
 
         onWheel: wheel => {
+            wheel.accepted = false;
             if (!root.enabled) return;
             root.wheel(wheel);
         }
