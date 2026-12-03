@@ -36,6 +36,7 @@ Item {
     readonly property real cardRadius: ThemeBackend.borderRadius
 
     readonly property string place: {
+        if (root.previewMode) return "";
         if (Location.city && Location.city !== "") return Location.city;
         if (root.weatherData && root.weatherData.city) return root.weatherData.city;
         return "";

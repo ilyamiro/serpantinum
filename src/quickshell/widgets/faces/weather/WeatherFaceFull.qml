@@ -259,6 +259,7 @@ Item {
                     spacing: 2
 
                     Text {
+                        visible: !root.previewMode
                         text: Location.city && Location.city !== "" ? Location.city : (root.weatherData && root.weatherData.city ? root.weatherData.city : "Unknown")
                         font.family: ThemeBackend.fontFamily
                         font.pixelSize: root.textCity
