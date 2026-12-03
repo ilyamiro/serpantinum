@@ -174,6 +174,16 @@ function Browse(): ReactNode {
     syncParam('author', nextAuthor);
   }, []);
 
+  const mine = Boolean(session.me && author === session.me.login);
+
+  const toggleMine = () => {
+    if (!session.signedIn || !session.me) {
+      session.signIn();
+      return;
+    }
+    selectAuthor(mine ? '' : session.me.login);
+  };
+
   const fresh = useFreshPicks(base, sort === 'trending' && !debounced && !tag && !color && !author && !liked);
 
   const chipTags = tag && !topTags.some((entry) => entry.tag === tag) ? [{tag, count: 0}, ...topTags] : topTags;
@@ -237,6 +247,18 @@ function Browse(): ReactNode {
                 <path d="M12 20.5s-7.5-4.6-9.3-9.3C1.5 8 3.3 4.8 6.6 4.8c1.9 0 3.7 1 5.4 3 1.7-2 3.5-3 5.4-3 3.3 0 5.1 3.2 3.9 6.4-1.8 4.7-9.3 9.3-9.3 9.3z" />
               </svg>
               Liked
+            </button>
+            <button
+              type="button"
+              aria-pressed={mine}
+              title={session.signedIn ? undefined : 'Sign in to see your presets'}
+              className={`${styles.tab} ${styles.tabWithIcon} ${mine ? styles.tabActive : ''}`}
+              onClick={toggleMine}>
+              <svg viewBox="0 0 24 24" className={styles.tabHeart} aria-hidden="true">
+                <circle cx="12" cy="8" r="4" />
+                <path d="M4 20.5c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5z" />
+              </svg>
+              My presets
             </button>
           </div>
           <div className={styles.colorFilter} role="group" aria-label="Filter by color">
@@ -322,7 +344,7 @@ function Browse(): ReactNode {
         </div>
       )}
 
-      {author && (
+      {author && !mine && (
         <div className={styles.filterNote}>
           <span>Showing presets by {author}</span>
           <button type="button" className={styles.button} onClick={() => selectAuthor('')}>
