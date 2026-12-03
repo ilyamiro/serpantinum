@@ -16,6 +16,80 @@ GuideTab {
 
     property var presets: PresetsCache.presets
     property var systemPresets: PresetsCache.systemPresets
+    property var presetsById: ({})
+    property var presetsSigById: ({})
+    property var systemPresetsById: ({})
+    property var systemPresetsSigById: ({})
+    readonly property int maxCaptureWidth: 1600
+
+    ListModel { id: presetsModel }
+    ListModel { id: systemPresetsModel }
+
+    function syncModel(model, prevMap, prevSig, list) {
+        let arr = Array.isArray(list) ? list : [];
+        let nextMap = {};
+        let nextSig = {};
+        let ids = [];
+        let idSet = {};
+        let changed = Object.keys(prevMap).length !== arr.length;
+        for (let i = 0; i < arr.length; i++) {
+            let item = arr[i];
+            if (!item || !item.id) continue;
+            let id = String(item.id);
+            if (idSet[id]) continue;
+            idSet[id] = true;
+            ids.push(id);
+            let sig = JSON.stringify(item);
+            nextSig[id] = sig;
+            if (prevSig[id] === sig && prevMap[id]) {
+                nextMap[id] = prevMap[id];
+            } else {
+                nextMap[id] = item;
+                changed = true;
+            }
+        }
+        for (let i = model.count - 1; i >= 0; i--) {
+            if (!idSet[model.get(i).presetId]) {
+                model.remove(i, 1);
+                changed = true;
+            }
+        }
+        for (let i = 0; i < ids.length; i++) {
+            let id = ids[i];
+            if (i < model.count && model.get(i).presetId === id) continue;
+            let found = -1;
+            for (let j = i + 1; j < model.count; j++) {
+                if (model.get(j).presetId === id) {
+                    found = j;
+                    break;
+                }
+            }
+            if (found >= 0) model.move(found, i, 1);
+            else model.insert(i, { presetId: id });
+            changed = true;
+        }
+        return { map: nextMap, sig: nextSig, changed: changed };
+    }
+
+    function applyPresetsList(list) {
+        let arr = Array.isArray(list) ? list : [];
+        let res = syncModel(presetsModel, presetsById, presetsSigById, arr);
+        presets = arr;
+        if (res.changed) {
+            presetsSigById = res.sig;
+            presetsById = res.map;
+        }
+    }
+
+    function applySystemPresetsList(list) {
+        let arr = Array.isArray(list) ? list : [];
+        let res = syncModel(systemPresetsModel, systemPresetsById, systemPresetsSigById, arr);
+        systemPresets = arr;
+        if (res.changed) {
+            systemPresetsSigById = res.sig;
+            systemPresetsById = res.map;
+        }
+    }
 
     readonly property string presetsDir: Caching.stateDir + "/presets"
     readonly property string systemAssetsDir: Caching.serpantinumDir ? (Caching.serpantinumDir + "/assets") : (Caching.qsDir ? (Caching.qsDir + "/../assets") : "")
@@ -100,6 +174,7 @@ GuideTab {
             { key: "bar", win: SurfaceRegistry.windowOf("bars", screen.name) },
             { key: "dock", win: SurfaceRegistry.windowOf("docks", screen.name) }
         ];
+        let capScale = screen.width > maxCaptureWidth ? (maxCaptureWidth / screen.width) : 1.0;
         let pending = 1;
         let finish = function() {
             pending--;
@@ -107,13 +182,17 @@ GuideTab {
         };
         surfaces.forEach(function(surface) {
             let win = surface.win;
-            if (!win || !win.visible || !win.snapshotItem || win.width <= 0 || win.height <= 0) return;
+            if (!win || !win.visible || !win.snapshotItem || win.width <= 0 || win.height <= 0 || win.snapshotItem.width <= 0 || win.snapshotItem.height <= 0) return;
             let file = id + "_" + surface.key + ".png";
             let target = presetsTabRoot.presetsDir + "/" + file;
+            let grabSize = Qt.size(
+                Math.max(1, Math.round(win.snapshotItem.width * capScale)),
+                Math.max(1, Math.round(win.snapshotItem.height * capScale))
+            );
             let started = win.snapshotItem.grabToImage(function(result) {
                 result.saveToFile(target);
                 finish();
-            });
+            }, grabSize);
             if (!started) return;
             pending++;
             snapshot[surface.key] = Object.assign({ file: file }, presetsTabRoot.surfaceRect(win, screen.width, screen.height));
@@ -141,10 +220,97 @@ GuideTab {
     }
 
     property var widgetCaptureQueue: []
-    property var capturedWidgets: ({})
+    property var lockCaptureQueue: []
+    property var capturedWidgets: PresetsCache.capturedWidgets
+    property var capturingWidgets: ({})
+    property var pendingLockIds: ({})
+    property string pendingShareId: ""
+
+    function setFlag(map, id, value) {
+        let next = Object.assign({}, map);
+        if (value) next[id] = true;
+        else delete next[id];
+        return next;
+    }
+
+    function flushPendingShare(id) {
+        if (pendingShareId !== id) return;
+        if (capturingWidgets[id] || pendingLockIds[id]) return;
+        pendingShareId = "";
+        let preset = presets.find(p => p.id === id);
+        if (preset) CommunityPresets.shareBundle(preset, presetsDir, capturedWidgets[id] || null);
+    }
+
+    function subtreeReady(item) {
+        if (!item) return true;
+        if (item.status !== undefined && item.active !== undefined && item.source !== undefined) {
+            if (item.active && (item.status === Loader.Loading || (item.status === Loader.Null && (item.source !== "" || item.sourceComponent !== null)))) return false;
+        } else if (item.status !== undefined && item.source !== undefined && item.fillMode !== undefined) {
+            if (item.status === Image.Loading) return false;
+        }
+        let res = item.resources;
+        for (let i = 0; res && i < res.length; i++) {
+            let r = res[i];
+            if (r && r.status === FontLoader.Loading && r.source !== undefined) return false;
+        }
+        let kids = item.children;
+        for (let i = 0; kids && i < kids.length; i++) {
+            if (!presetsTabRoot.subtreeReady(kids[i])) return false;
+        }
+        return true;
+    }
+
+    function computeWidgetCrop(widgets, screenW, screenH) {
+        let minX = screenW;
+        let minY = screenH;
+        let maxX = 0;
+        let maxY = 0;
+        let pad = 32;
+        for (let i = 0; widgets && i < widgets.length; i++) {
+            let w = widgets[i];
+            let typeStr = w.type || w.wType || "time";
+            let defSize = (typeof WidgetRegistry !== "undefined" && typeof WidgetRegistry.defaultSize === "function")
+                ? WidgetRegistry.defaultSize(typeStr)
+                : ({ w: 250, h: 120 });
+            let isStretchW = !!(w.stretchWidth || w.wStretchWidth);
+            let isStretchH = !!(w.stretchHeight || w.wStretchHeight);
+            let rawW = w.w !== undefined ? w.w : (w.width !== undefined ? w.width : (w.wWidth !== undefined ? w.wWidth : defSize.w));
+            let rawH = w.h !== undefined ? w.h : (w.height !== undefined ? w.height : (w.wHeight !== undefined ? w.wHeight : defSize.h));
+            let resolvedW = isStretchW ? screenW : resolveDimension(rawW, screenW, defSize.w);
+            let resolvedH = isStretchH ? screenH : resolveDimension(rawH, screenH, defSize.h);
+            let pos = resolvePosition(w, screenW, screenH, resolvedW, resolvedH);
+            let rawRot = parseFloat(w.wRotation !== undefined ? w.wRotation : (w.rotation !== undefined ? w.rotation : 0)) || 0;
+            let rot = ((Math.round(rawRot) % 360) + 360) % 360;
+            let quarter = rot % 180 !== 0;
+            let bx = isStretchW ? 0 : pos.x;
+            let by = isStretchH ? 0 : pos.y;
+            let bw = quarter ? resolvedH : resolvedW;
+            let bh = quarter ? resolvedW : resolvedH;
+            let cx = bx + bw / 2;
+            let cy = by + bh / 2;
+            let rad = rot * Math.PI / 180;
+            let halfW = (resolvedW * Math.abs(Math.cos(rad)) + resolvedH * Math.abs(Math.sin(rad))) / 2;
+            let halfH = (resolvedW * Math.abs(Math.sin(rad)) + resolvedH * Math.abs(Math.cos(rad))) / 2;
+            minX = Math.min(minX, cx - halfW - pad);
+            minY = Math.min(minY, cy - halfH - pad);
+            maxX = Math.max(maxX, cx + halfW + pad);
+            maxY = Math.max(maxY, cy + halfH + pad);
+        }
+        let x0 = Math.max(0, Math.floor(minX));
+        let y0 = Math.max(0, Math.floor(minY));
+        let x1 = Math.min(screenW, Math.ceil(maxX));
+        let y1 = Math.min(screenH, Math.ceil(maxY));
+        if (x1 <= x0 || y1 <= y0) return { x: 0, y: 0, w: screenW, h: screenH };
+        return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
+    }
+
+    function startBackgroundCaptures() {
+        if (startWidgetCapture()) return;
+        startLockCapture();
+    }
 
     function startWidgetCapture() {
-        if (widgetStage.preset) return;
+        if (widgetStage.preset) return true;
         while (widgetCaptureQueue.length > 0) {
             let id = widgetCaptureQueue[0];
             widgetCaptureQueue = widgetCaptureQueue.slice(1);
@@ -152,13 +318,45 @@ GuideTab {
             let snapshot = preset ? preset.snapshot : null;
             let list = (snapshot && preset.widgets) ? preset.widgets[snapshot.screen.replace(/[^a-zA-Z0-9_-]/g, "_")] : null;
             if (list && list.length > 0) {
+                let crop = computeWidgetCrop(list, snapshot.width, snapshot.height);
+                widgetStage.generation++;
+                widgetStage.cropX = crop.x;
+                widgetStage.cropY = crop.y;
+                widgetStage.cropW = crop.w;
+                widgetStage.cropH = crop.h;
+                widgetStage.waitedMs = 0;
+                widgetStage.settledFrames = 0;
+                widgetStage.grabbing = false;
                 widgetStage.preset = preset;
                 widgetStage.widgets = list;
-                widgetStage.waited = 0;
-                widgetStage.settled = 0;
-                widgetStageTimer.restart();
-                return;
+                return true;
             }
+            if (capturingWidgets[id]) {
+                capturingWidgets = setFlag(capturingWidgets, id, false);
+                flushPendingShare(id);
+            }
+        }
+        return false;
+    }
+
+    function startLockCapture() {
+        if (widgetStage.preset || widgetCaptureQueue.length > 0 || lockStage.busy) return;
+        while (lockCaptureQueue.length > 0) {
+            let job = lockCaptureQueue[0];
+            lockCaptureQueue = lockCaptureQueue.slice(1);
+            if (!presetsById[job.id]) {
+                if (pendingLockIds[job.id]) pendingLockIds = setFlag(pendingLockIds, job.id, false);
+                continue;
+            }
+            let jobId = job.id;
+            lockStage.capture(presetsTabRoot.presetsDir, jobId, job.width, job.height, function() {
+                if (presetsTabRoot.pendingLockIds[jobId]) {
+                    presetsTabRoot.pendingLockIds = presetsTabRoot.setFlag(presetsTabRoot.pendingLockIds, jobId, false);
+                }
+                presetsTabRoot.flushPendingShare(jobId);
+                Qt.callLater(presetsTabRoot.startBackgroundCaptures);
+            });
+            return;
         }
     }
 
@@ -166,29 +364,61 @@ GuideTab {
         id: widgetStage
         property var preset: null
         property var widgets: []
-        property int waited: 0
-        property int settled: 0
+        property real cropX: 0
+        property real cropY: 0
+        property real cropW: 0
+        property real cropH: 0
+        property int generation: 0
+        property int settledFrames: 0
+        property real waitedMs: 0
+        property bool grabbing: false
         readonly property var glassScreen: preset ? presetsTabRoot.getScreen(preset.snapshot.screen) : null
         readonly property Item glassSpace: widgetStage
         x: -width - 100
         width: preset ? preset.snapshot.width : 0
         height: preset ? preset.snapshot.height : 0
 
-        Repeater {
-            id: widgetStageRepeater
-            model: widgetStage.widgets
-            delegate: WidgetPresetMiniWidget {
-                tab: presetsTabRoot
-                monName: widgetStage.preset ? widgetStage.preset.snapshot.screen : ""
-                previewWidth: widgetStage.width
-                previewHeight: widgetStage.height
+        Item {
+            id: widgetCaptureBox
+            x: widgetStage.cropX
+            y: widgetStage.cropY
+            width: widgetStage.cropW
+            height: widgetStage.cropH
+
+            Item {
+                x: -widgetStage.cropX
+                y: -widgetStage.cropY
+                width: widgetStage.width
+                height: widgetStage.height
+
+                Repeater {
+                    id: widgetStageRepeater
+                    model: widgetStage.widgets
+                    delegate: WidgetPresetMiniWidget {
+                        tab: presetsTabRoot
+                        monName: widgetStage.preset ? widgetStage.preset.snapshot.screen : ""
+                        previewWidth: widgetStage.width
+                        previewHeight: widgetStage.height
+                    }
+                }
             }
         }
 
-        function finish() {
+        function finish(finishedId) {
             preset = null;
             widgets = [];
-            Qt.callLater(presetsTabRoot.startWidgetCapture);
+            grabbing = false;
+            if (finishedId && presetsTabRoot.capturingWidgets[finishedId]) {
+                presetsTabRoot.capturingWidgets = presetsTabRoot.setFlag(presetsTabRoot.capturingWidgets, finishedId, false);
+            }
+            if (finishedId) presetsTabRoot.flushPendingShare(finishedId);
+            Qt.callLater(presetsTabRoot.startBackgroundCaptures);
+        }
+
+        function abort(id) {
+            if (!preset || preset.id !== id) return;
+            generation++;
+            finish(id);
         }
     }
 
@@ -197,33 +427,40 @@ GuideTab {
         x: -width - 100
     }
 
-    Timer {
-        id: widgetStageTimer
-        interval: 50
-        repeat: true
+    FrameAnimation {
+        id: widgetStageWatch
+        running: widgetStage.preset !== null && !widgetStage.grabbing
         onTriggered: {
-            widgetStage.waited += interval;
-            let ready = widgetStageRepeater.count === widgetStage.widgets.length;
-            for (let i = 0; ready && i < widgetStageRepeater.count; i++) {
-                let face = widgetStageRepeater.itemAt(i).children[0];
-                if (face.status === Loader.Loading || face.status === Loader.Null) ready = false;
-            }
-            if (ready) widgetStage.settled += interval;
-            if (widgetStage.settled < 300 && widgetStage.waited < 3000) return;
-            stop();
+            widgetStage.waitedMs += frameTime * 1000;
+            let ready = widgetStageRepeater.count === widgetStage.widgets.length && presetsTabRoot.subtreeReady(widgetCaptureBox);
+            if (ready) widgetStage.settledFrames++;
+            else widgetStage.settledFrames = 0;
+            if (widgetStage.settledFrames < 3 && widgetStage.waitedMs < 2000) return;
+            widgetStage.grabbing = true;
+            let gen = widgetStage.generation;
             let id = widgetStage.preset.id;
             let file = id + "_widgets.png";
-            let layer = { file: file, x: 0, y: 0, w: widgetStage.width, h: widgetStage.height };
-            let started = widgetStage.grabToImage(function(result) {
+            let layer = { file: file, x: widgetStage.cropX, y: widgetStage.cropY, w: widgetStage.cropW, h: widgetStage.cropH };
+            let capScale = widgetStage.width > presetsTabRoot.maxCaptureWidth ? (presetsTabRoot.maxCaptureWidth / widgetStage.width) : 1.0;
+            let grabSize = Qt.size(
+                Math.max(1, Math.round(widgetStage.cropW * capScale)),
+                Math.max(1, Math.round(widgetStage.cropH * capScale))
+            );
+            let started = widgetCaptureBox.grabToImage(function(result) {
+                if (gen !== widgetStage.generation || !presetsTabRoot.presetsById[id]) {
+                    if (gen === widgetStage.generation) widgetStage.finish(id);
+                    return;
+                }
                 if (result.saveToFile(presetsTabRoot.presetsDir + "/" + file)) {
                     let captured = Object.assign({}, presetsTabRoot.capturedWidgets);
                     captured[id] = layer;
                     presetsTabRoot.capturedWidgets = captured;
+                    PresetsCache.capturedWidgets = captured;
                     presetsTabRoot.runPresets(["widgets", presetsTabRoot.presetsDir, presetsTabRoot.widgetsDir, presetsTabRoot.presetPath(id), JSON.stringify(layer)]);
                 }
-                widgetStage.finish();
-            });
-            if (!started) widgetStage.finish();
+                widgetStage.finish(id);
+            }, grabSize);
+            if (!started) widgetStage.finish(id);
         }
     }
 
@@ -241,16 +478,32 @@ GuideTab {
             let captured = Object.assign({}, capturedWidgets);
             delete captured[id];
             capturedWidgets = captured;
+            PresetsCache.capturedWidgets = captured;
+        }
+        widgetCaptureQueue = widgetCaptureQueue.filter(q => q !== id);
+        lockCaptureQueue = lockCaptureQueue.filter(q => q.id !== id);
+        widgetStage.abort(id);
+        lockStage.cancel(id);
+        let hasScreen = Quickshell.screens.length > 0;
+        if (hasScreen) {
+            capturingWidgets = setFlag(capturingWidgets, id, true);
+            if (payload.lockscreen) pendingLockIds = setFlag(pendingLockIds, id, true);
         }
         captureSurfaces(id, function(snapshot) {
-            let lockW = snapshot && payload.lockscreen ? snapshot.width : 0;
-            let lockH = snapshot && payload.lockscreen ? snapshot.height : 0;
-            lockStage.capture(presetsTabRoot.presetsDir, id, lockW, lockH, function(layers) {
-                layers.forEach(layer => snapshot[layer.key] = { file: layer.file });
-                payload.snapshot = snapshot;
-                if (snapshot) widgetCaptureQueue = widgetCaptureQueue.concat([id]);
-                presetsTabRoot.runPresets(["save", presetsTabRoot.presetsDir, presetsTabRoot.widgetsDir, presetsTabRoot.presetPath(id), JSON.stringify(payload)]);
-            });
+            if (snapshot && payload.lockscreen) {
+                snapshot.lockscreen = { file: id + "_lockscreen.png" };
+                snapshot.lockpanel = { file: id + "_lockpanel.png" };
+                lockCaptureQueue = lockCaptureQueue.filter(q => q.id !== id).concat([{ id: id, width: snapshot.width, height: snapshot.height }]);
+            } else if (pendingLockIds[id]) {
+                pendingLockIds = setFlag(pendingLockIds, id, false);
+            }
+            payload.snapshot = snapshot;
+            if (snapshot) {
+                widgetCaptureQueue = widgetCaptureQueue.filter(q => q !== id).concat([id]);
+            } else if (capturingWidgets[id]) {
+                capturingWidgets = setFlag(capturingWidgets, id, false);
+            }
+            presetsTabRoot.runPresets(["save", presetsTabRoot.presetsDir, presetsTabRoot.widgetsDir, presetsTabRoot.presetPath(id), JSON.stringify(payload)]);
         });
     }
 
@@ -267,16 +520,35 @@ GuideTab {
 
     function sharePreset(preset) {
         if (!preset || !preset.id || preset.isSystem) return;
+        if (capturingWidgets[preset.id] || pendingLockIds[preset.id]) {
+            pendingShareId = preset.id;
+            return;
+        }
         preset = presets.find(p => p.id === preset.id) || preset;
         CommunityPresets.shareBundle(preset, presetsDir, capturedWidgets[preset.id] || null);
     }
 
     function deletePreset(preset) {
         if (!preset || !preset.id) return;
-        presets = presets.filter(p => p.id !== preset.id);
-        PresetsCache.presets = presets;
+        let id = preset.id;
+        widgetCaptureQueue = widgetCaptureQueue.filter(q => q !== id);
+        lockCaptureQueue = lockCaptureQueue.filter(q => q.id !== id);
+        widgetStage.abort(id);
+        lockStage.cancel(id);
+        if (capturingWidgets[id]) capturingWidgets = setFlag(capturingWidgets, id, false);
+        if (pendingLockIds[id]) pendingLockIds = setFlag(pendingLockIds, id, false);
+        if (pendingShareId === id) pendingShareId = "";
+        if (capturedWidgets[id]) {
+            let captured = Object.assign({}, capturedWidgets);
+            delete captured[id];
+            capturedWidgets = captured;
+            PresetsCache.capturedWidgets = captured;
+        }
+        let next = presets.filter(p => p.id !== id);
+        applyPresetsList(next);
+        PresetsCache.presets = next;
         PresetsCache.raw = "";
-        runPresets(["delete", presetsDir, widgetsDir, presetPath(preset.id)]);
+        runPresets(["delete", presetsDir, widgetsDir, presetPath(id)]);
     }
 
     property bool skipConfirm: false
@@ -342,7 +614,7 @@ GuideTab {
                         isSystem: true,
                         wallpaperFile: p.wallpaper ? (presetsTabRoot.systemAssetsDir + "/" + p.wallpaper) : ""
                     }));
-                    presetsTabRoot.systemPresets = list;
+                    presetsTabRoot.applySystemPresetsList(list);
                     PresetsCache.systemPresets = list;
                 } catch (e) {}
             }
@@ -366,12 +638,12 @@ GuideTab {
                     try {
                         let res = JSON.parse(out);
                         let list = Array.isArray(res) ? res : [];
-                        presetsTabRoot.presets = list;
+                        presetsTabRoot.applyPresetsList(list);
                         PresetsCache.presets = list;
                         PresetsCache.raw = out;
                     } catch (e) {}
                 }
-                presetsTabRoot.startWidgetCapture();
+                presetsTabRoot.startBackgroundCaptures();
             }
         }
     }
@@ -402,6 +674,8 @@ GuideTab {
 
     Component.onCompleted: {
         Quickshell.execDetached(["mkdir", "-p", presetsDir]);
+        applyPresetsList(PresetsCache.presets);
+        applySystemPresetsList(PresetsCache.systemPresets);
         if (visible) {
             reloadPresets();
             reloadSystemPresets();
@@ -806,10 +1080,12 @@ GuideTab {
                     visible: presetsTabRoot.presets.length > 0
 
                     Repeater {
-                        model: presetsTabRoot.presets
+                        model: presetsModel
                         delegate: SettingsPresetCard {
+                            required property string presetId
                             tab: presetsTabRoot
                             tileWidth: presetsCol.tileWidth
+                            modelData: presetsTabRoot.presetsById[presetId] || ({})
                         }
                     }
                 }
@@ -846,10 +1122,12 @@ GuideTab {
                     visible: presetsTabRoot.systemPresets.length > 0
 
                     Repeater {
-                        model: presetsTabRoot.systemPresets
+                        model: systemPresetsModel
                         delegate: SettingsPresetCard {
+                            required property string presetId
                             tab: presetsTabRoot
                             tileWidth: presetsCol.tileWidth
+                            modelData: presetsTabRoot.systemPresetsById[presetId] || ({})
                         }
                     }
                 }

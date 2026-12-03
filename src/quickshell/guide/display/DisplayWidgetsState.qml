@@ -46,6 +46,83 @@ GuideTab {
     property var systemPresets: []
     property var userPresets: []
     property var availablePresets: []
+    property var userPresetsByKey: ({})
+    property var userPresetsSigByKey: ({})
+    property var systemPresetsByKey: ({})
+    property var systemPresetsSigByKey: ({})
+    property string lastPresetsJson: ""
+
+    property alias userPresetsModel: userPresetsListModel
+    property alias systemPresetsModel: systemPresetsListModel
+
+    ListModel { id: userPresetsListModel }
+    ListModel { id: systemPresetsListModel }
+
+    function syncPresetList(model, prevMap, prevSig, list) {
+        let arr = Array.isArray(list) ? list : [];
+        let nextMap = {};
+        let nextSig = {};
+        let keys = [];
+        let keySet = {};
+        let changed = Object.keys(prevMap).length !== arr.length;
+        for (let i = 0; i < arr.length; i++) {
+            let item = arr[i];
+            if (!item) continue;
+            let key = String(item.name || item.id || i);
+            if (keySet[key]) continue;
+            keySet[key] = true;
+            keys.push(key);
+            let sig = JSON.stringify(item);
+            nextSig[key] = sig;
+            if (prevSig[key] === sig && prevMap[key]) {
+                nextMap[key] = prevMap[key];
+            } else {
+                nextMap[key] = item;
+                changed = true;
+            }
+        }
+        for (let i = model.count - 1; i >= 0; i--) {
+            if (!keySet[model.get(i).presetKey]) {
+                model.remove(i, 1);
+                changed = true;
+            }
+        }
+        for (let i = 0; i < keys.length; i++) {
+            let key = keys[i];
+            if (i < model.count && model.get(i).presetKey === key) continue;
+            let found = -1;
+            for (let j = i + 1; j < model.count; j++) {
+                if (model.get(j).presetKey === key) {
+                    found = j;
+                    break;
+                }
+            }
+            if (found >= 0) model.move(found, i, 1);
+            else model.insert(i, { presetKey: key });
+            changed = true;
+        }
+        return { map: nextMap, sig: nextSig, changed: changed };
+    }
+
+    function applyUserPresetsList(list) {
+        let arr = Array.isArray(list) ? list : [];
+        let res = syncPresetList(userPresetsListModel, userPresetsByKey, userPresetsSigByKey, arr);
+        userPresets = arr;
+        if (res.changed) {
+            userPresetsSigByKey = res.sig;
+            userPresetsByKey = res.map;
+        }
+    }
+
+    function applySystemPresetsList(list) {
+        let arr = Array.isArray(list) ? list : [];
+        let res = syncPresetList(systemPresetsListModel, systemPresetsByKey, systemPresetsSigByKey, arr);
+        systemPresets = arr;
+        if (res.changed) {
+            systemPresetsSigByKey = res.sig;
+            systemPresetsByKey = res.map;
+        }
+    }
 
     function reloadPresets() {
         presetsLoader.running = false;
@@ -214,10 +291,11 @@ GuideTab {
         stdout: StdioCollector {
             onStreamFinished: {
                 let out = this.text.trim();
-                if (!out) return;
+                if (!out || out === displayWidgetsRoot.lastPresetsJson) return;
                 try {
                     let arr = JSON.parse(out);
                     if (Array.isArray(arr) && arr.length > 0) {
+                        displayWidgetsRoot.lastPresetsJson = out;
                         displayWidgetsRoot.availablePresets = arr;
                         let sys = [];
                         let usr = [];
@@ -229,8 +307,8 @@ GuideTab {
                                 sys.push(item);
                             }
                         }
-                        displayWidgetsRoot.userPresets = usr;
-                        displayWidgetsRoot.systemPresets = sys;
+                        displayWidgetsRoot.applyUserPresetsList(usr);
+                        displayWidgetsRoot.applySystemPresetsList(sys);
                     }
                 } catch(e) {
                 }
@@ -362,7 +440,8 @@ GuideTab {
         let cmd = "rm -f \"" + escapeBash(filePath) + "\"";
         Quickshell.execDetached(["bash", "-c", cmd]);
 
-        displayWidgetsRoot.userPresets = displayWidgetsRoot.userPresets.filter(p => p.name !== presetName && p.id !== presetName && p.name !== sanitizeName && p.id !== sanitizeName);
+        displayWidgetsRoot.lastPresetsJson = "";
+        displayWidgetsRoot.applyUserPresetsList(displayWidgetsRoot.userPresets.filter(p => p.name !== presetName && p.id !== presetName && p.name !== sanitizeName && p.id !== sanitizeName));
         displayWidgetsRoot.availablePresets = displayWidgetsRoot.availablePresets.filter(p => p.name !== presetName && p.id !== presetName && p.name !== sanitizeName && p.id !== sanitizeName);
     }
 
@@ -409,9 +488,10 @@ GuideTab {
         presetWriter.path = userPath + "/" + sanitizeName + ".json";
         presetWriter.setText(JSON.stringify(presetObj, null, 2) + "\n");
 
+        displayWidgetsRoot.lastPresetsJson = "";
         let uArr = displayWidgetsRoot.userPresets.filter(p => p.name !== sanitizeName && p.id !== presetObj.id);
         uArr.push(presetObj);
-        displayWidgetsRoot.userPresets = uArr;
+        displayWidgetsRoot.applyUserPresetsList(uArr);
 
         let arr = displayWidgetsRoot.availablePresets.filter(p => p.name !== sanitizeName && p.id !== presetObj.id);
         arr.push(presetObj);
