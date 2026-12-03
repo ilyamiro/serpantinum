@@ -1107,7 +1107,7 @@
         "search_provider": {
           "title": "Wallpaper search provider",
           "desc": "Where the wallpaper picker searches for wallpapers online",
-          "ddg": "DuckDuckGo",
+          "ddg": "Web search",
           "wallhaven": "Wallhaven"
         },
         "picker_style": {

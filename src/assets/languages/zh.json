@@ -1091,7 +1091,7 @@
         "search_provider": {
           "title": "壁纸搜索来源",
           "desc": "壁纸选择器在线搜索壁纸的来源",
-          "ddg": "DuckDuckGo",
+          "ddg": "网络搜索",
           "wallhaven": "Wallhaven"
         },
         "picker_style": {

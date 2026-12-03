@@ -1107,7 +1107,7 @@
         "search_provider": {
           "title": "Izvor pretraživanja pozadina",
           "desc": "Gdje birač pozadina traži pozadine na internetu",
-          "ddg": "DuckDuckGo",
+          "ddg": "Web pretraživanje",
           "wallhaven": "Wallhaven"
         },
         "picker_style": {

@@ -1091,7 +1091,7 @@
         "search_provider": {
           "title": "Provedor de busca de papéis de parede",
           "desc": "Onde o seletor de papéis de parede procura papéis de parede online",
-          "ddg": "DuckDuckGo",
+          "ddg": "Pesquisa na web",
           "wallhaven": "Wallhaven"
         },
         "picker_style": {

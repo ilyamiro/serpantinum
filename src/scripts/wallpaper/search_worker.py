@@ -19,6 +19,7 @@ SCRIPT_DIR = os.path.dirname(os.path.realpath(__file__))
 if SCRIPT_DIR not in sys.path:
     sys.path.insert(0, SCRIPT_DIR)
 
+import get_bing_links
 import get_ddg_links
 
 USER_AGENT = get_ddg_links.USER_AGENT
@@ -283,6 +284,29 @@ def iter_wallhaven_results(query, run_dir, status_out, max_results=0):
         status_out["state"] = "done" if emitted > 0 else "empty"
 
 
+def iter_web_results(query, screen_w, screen_h, max_pages, control_file, status_out):
+    seen = set()
+    engines = (get_ddg_links.iter_ddg_results, get_bing_links.iter_bing_results)
+    for engine in engines:
+        for item in engine(
+            query,
+            screen_w=screen_w,
+            screen_h=screen_h,
+            max_results=0,
+            max_pages=max_pages,
+            control_file=control_file,
+            status_out=status_out,
+            stop_event=STOP_EVENT,
+        ):
+            key = get_ddg_links.normalize_url(item["image"])
+            if key in seen:
+                continue
+            seen.add(key)
+            yield item
+        if STOP_EVENT.is_set() or status_out.get("state") not in ("rate_limited", "error"):
+            return
+
+
 def write_meta_atomic(meta_path, session_id, items):
     tmp_path = f"{meta_path}.tmp.{os.getpid()}"
     payload = {"sessionId": session_id, "items": items}
@@ -360,16 +384,7 @@ def run_search(args):
     if args.provider == "wallhaven":
         source_iter = iter_wallhaven_results(args.query, args.run_dir, status_out, max_results=0)
     else:
-        source_iter = get_ddg_links.iter_ddg_results(
-            args.query,
-            screen_w=args.width,
-            screen_h=args.height,
-            max_results=0,
-            max_pages=args.max_pages,
-            control_file=control_file,
-            status_out=status_out,
-            stop_event=STOP_EVENT,
-        )
+        source_iter = iter_web_results(args.query, args.width, args.height, args.max_pages, control_file, status_out)
 
     saved_items = []
     item_index = 0

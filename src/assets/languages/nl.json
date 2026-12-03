@@ -1091,7 +1091,7 @@
         "search_provider": {
           "title": "Zoekdienst voor achtergronden",
           "desc": "Waar de achtergrondkiezer online naar achtergronden zoekt",
-          "ddg": "DuckDuckGo",
+          "ddg": "Zoeken op het web",
           "wallhaven": "Wallhaven"
         },
         "picker_style": {

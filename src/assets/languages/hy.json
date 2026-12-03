@@ -1091,7 +1091,7 @@
         "search_provider": {
           "title": "Պաստառների որոնման մատակարար",
           "desc": "Որտեղ է պաստառների ընտրիչը որոնում պաստառներ առցանց",
-          "ddg": "DuckDuckGo",
+          "ddg": "Վեբ որոնում",
           "wallhaven": "Wallhaven"
         },
         "picker_style": {

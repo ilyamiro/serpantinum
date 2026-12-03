@@ -1480,7 +1480,7 @@
         "search_provider": {
           "title": "مزوّد البحث عن الخلفيات",
           "desc": "المكان الذي يبحث فيه منتقي الخلفيات عن خلفيات عبر الإنترنت",
-          "ddg": "DuckDuckGo",
+          "ddg": "بحث الويب",
           "wallhaven": "Wallhaven"
         },
         "picker_style": {

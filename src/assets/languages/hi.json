@@ -1091,7 +1091,7 @@
         "search_provider": {
           "title": "वॉलपेपर खोज प्रदाता",
           "desc": "वॉलपेपर पिकर ऑनलाइन वॉलपेपर कहाँ खोजता है",
-          "ddg": "DuckDuckGo",
+          "ddg": "वेब खोज",
           "wallhaven": "Wallhaven"
         },
         "picker_style": {

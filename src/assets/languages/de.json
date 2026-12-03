@@ -1091,7 +1091,7 @@
         "search_provider": {
           "title": "Anbieter für die Hintergrundsuche",
           "desc": "Wo die Hintergrundauswahl online nach Hintergründen sucht",
-          "ddg": "DuckDuckGo",
+          "ddg": "Websuche",
           "wallhaven": "Wallhaven"
         },
         "picker_style": {

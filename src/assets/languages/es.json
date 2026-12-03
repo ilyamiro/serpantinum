@@ -1091,7 +1091,7 @@
         "search_provider": {
           "title": "Proveedor de búsqueda de fondos",
           "desc": "Dónde busca fondos de pantalla en línea el selector de fondos",
-          "ddg": "DuckDuckGo",
+          "ddg": "Búsqueda web",
           "wallhaven": "Wallhaven"
         },
         "picker_style": {

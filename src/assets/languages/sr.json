@@ -1116,7 +1116,7 @@
         "search_provider": {
           "title": "Izvor pretrage pozadina",
           "desc": "Gde birač pozadina traži pozadine na internetu",
-          "ddg": "DuckDuckGo",
+          "ddg": "Веб претрага",
           "wallhaven": "Wallhaven"
         },
         "picker_style": {

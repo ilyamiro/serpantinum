@@ -1091,7 +1091,7 @@
         "search_provider": {
           "title": "Fournisseur de recherche de fonds d'écran",
           "desc": "Où le sélecteur de fonds d'écran cherche des fonds d'écran en ligne",
-          "ddg": "DuckDuckGo",
+          "ddg": "Recherche web",
           "wallhaven": "Wallhaven"
         },
         "picker_style": {

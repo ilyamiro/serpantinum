@@ -1091,7 +1091,7 @@
         "search_provider": {
           "title": "Источник поиска обоев",
           "desc": "Где выбор обоев ищет обои в интернете",
-          "ddg": "DuckDuckGo",
+          "ddg": "Веб-поиск",
           "wallhaven": "Wallhaven"
         },
         "picker_style": {
