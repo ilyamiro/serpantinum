@@ -218,7 +218,7 @@ QtObject {
                     type: "number",
                     property: "lyricsFontSize",
                     row: "bottom",
-                    variants: ["simpleLyrics"],
+                    variants: ["lyrics", "simpleLyrics"],
                     defaultValue: 100,
                     min: 50,
                     max: 200,
