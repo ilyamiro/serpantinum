@@ -21,6 +21,7 @@ Item {
     property string pendingStartQml: ""
 
     signal firstLaunchStarted()
+    signal firstLaunchSkipped()
     signal startAnimations()
     signal firstLaunchFinished()
 
@@ -139,9 +140,10 @@ Item {
                         let wp = parts.length > 1 ? parts[1] : "";
                         let startQml = parts.length > 2 ? parts[2] : "";
                         root.runSetup(wp, startQml);
-                        break;
+                        return;
                     }
                 }
+                root.firstLaunchSkipped();
             }
         }
     }

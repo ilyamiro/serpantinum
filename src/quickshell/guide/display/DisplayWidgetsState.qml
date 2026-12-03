@@ -252,6 +252,11 @@ GuideTab {
         onTriggered: displayWidgetsRoot.reloadAllWidgetFiles()
     }
 
+    function widgetProps(item) {
+        let props = JSON.parse(JSON.stringify(item || {}));
+        return Object.assign(WidgetRegistry.extractProps(props), props.wProps || {});
+    }
+
     function applyWidgetPreset(monName, presetData) {
         if (!monName || !presetData) {
             return;
@@ -297,7 +302,7 @@ GuideTab {
             if (isStretchW) resPos.x = 0;
             if (isStretchH) resPos.y = 0;
 
-            formattedList.push({
+            formattedList.push(Object.assign(displayWidgetsRoot.widgetProps(w), {
                 type: type,
                 wType: type,
                 wVariant: w.variant || w.wVariant || defVariant,
@@ -313,7 +318,7 @@ GuideTab {
                 wImagePath: w.imagePath || w.wImagePath || "",
                 imagePath: w.imagePath || w.wImagePath || "",
                 wId: "w_" + Date.now() + "_" + i + "_" + Math.floor(Math.random() * 1000)
-            });
+            }));
         }
 
         let m = Object.assign({}, displayWidgetsRoot.monitorWidgetsMap);
@@ -376,7 +381,7 @@ GuideTab {
         let list = widgetsList || [];
         for (let i = 0; i < list.length; i++) {
             let item = list[i];
-            cleanWidgets.push({
+            cleanWidgets.push(Object.assign(displayWidgetsRoot.widgetProps(item), {
                 type: item.type || item.wType || "time",
                 variant: item.variant || item.wVariant || "default",
                 anchor: "",
@@ -389,7 +394,7 @@ GuideTab {
                 opacity: item.opacity !== undefined ? item.opacity : (item.wOpacity !== undefined ? item.wOpacity : 1.0),
                 rotation: item.rotation !== undefined ? item.rotation : (item.wRotation !== undefined ? item.wRotation : 0),
                 imagePath: item.imagePath || item.wImagePath || ""
-            });
+            }));
         }
 
         let presetObj = {

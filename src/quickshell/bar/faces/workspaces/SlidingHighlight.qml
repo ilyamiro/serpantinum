@@ -6,6 +6,7 @@ Rectangle {
     id: highlight
 
     property var widget: null
+    readonly property color accent: widget && widget.moduleAccent !== undefined ? widget.moduleAccent : ThemeBackend.mauve
     property bool isVertical: false
     property real crossThickness: 18
     property real layoutOffsetX: 0
@@ -24,13 +25,13 @@ Rectangle {
 
     readonly property bool glassActive: highlightGlass.active
 
-    color: highlightGlass.active ? "transparent" : ((widget && widget.isCompact) ? Qt.lighter(ThemeBackend.mauve, 1.05) : ThemeBackend.mauve)
+    color: highlightGlass.active ? "transparent" : ((widget && widget.isCompact) ? Qt.lighter(highlight.accent, 1.05) : highlight.accent)
 
     GlassFill {
         id: highlightGlass
         anchors.fill: parent
         radius: parent.radius
-        tintColor: ThemeBackend.mauve
+        tintColor: highlight.accent
         tintAmount: 0.5
         press: 0.3 + 0.7 * highlight.lift
     }

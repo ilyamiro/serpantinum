@@ -31,19 +31,17 @@ Nixpkgs currently ships an older snapshot of Umbriel that still uses the colon s
 
 ## Autostart
 
-The shell daemon and clipboard history are launched from `config/autostart.toml`:
+The shell daemon is launched from `config/autostart.toml`:
 
 ```toml
 [general]
 show_cheatsheet = false
 autostart = [
-  "wl-paste --type text --watch cliphist store",
-  "wl-paste --type image --watch cliphist store",
   "serpantinumd start",
 ]
 ```
 
-Umbriel runs each entry through `/bin/sh`. `serpantinumd start` also starts the [audio engine](/audio).
+Umbriel runs each entry through `/bin/sh`. `serpantinumd start` also starts the [audio engine](/audio). The shell keeps the clipboard history through [serpantinum-core](/core#clipboard), so no `wl-paste` or cliphist watcher is needed. When you update, the two cliphist lines older versions put here are removed once, with a `.pre-clipboard.bak` copy of the file kept next to it.
 
 ## Keybindings
 

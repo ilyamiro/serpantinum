@@ -1,6 +1,7 @@
 import QtQuick
 import "../../../"
 import "../../../reusables"
+import "../../../widgets/faces/christmas"
 
 Item {
     id: el
@@ -11,23 +12,43 @@ Item {
 
     readonly property var sr: el.ctx
     readonly property bool glass: el.variant === "glass"
-    readonly property color fieldColor: el.glass
-        ? Qt.alpha(Qt.lighter(ThemeBackend.surface0, 1.28), 0.45)
+    readonly property bool christmasRunning: Festive.decorations && el.visible
+    readonly property color baseSurface: Festive.decorations
+        ? Qt.tint(Qt.lighter(ThemeBackend.surface0, 1.28), Qt.rgba(Festive.green.r, Festive.green.g, Festive.green.b, 0.16))
         : Qt.lighter(ThemeBackend.surface0, 1.28)
+    readonly property color fieldColor: el.glass
+        ? Qt.alpha(el.baseSurface, 0.45)
+        : el.baseSurface
+
+    Loader {
+        active: Festive.decorations
+        anchors.fill: parent
+        z: -1
+        sourceComponent: WidgetControlGlow {
+            glowColor: field.showError ? Festive.red : (field.isBusy ? Festive.gold : Festive.green)
+            activeGlow: field.hasFocus || field.showError || field.isBusy
+            running: el.christmasRunning
+            baseOpacity: 0.36
+            spreadX: 16
+            spreadY: 14
+        }
+    }
 
     PasswordInput {
         id: field
         anchors.fill: parent
-        lockBoxColor: Qt.lighter(ThemeBackend.surface0, 1.55)
+        lockBoxColor: Festive.decorations
+            ? Qt.tint(Qt.lighter(ThemeBackend.surface0, 1.55), Qt.rgba(Festive.green.r, Festive.green.g, Festive.green.b, 0.2))
+            : Qt.lighter(ThemeBackend.surface0, 1.55)
         baseColor: el.fieldColor
         hoverColor: el.fieldColor
         focusColor: el.fieldColor
         activeColor: el.fieldColor
-        accentColor: ThemeBackend.mauve
+        accentColor: Festive.decorations ? Festive.red : ThemeBackend.mauve
         textColor: ThemeBackend.text
         subTextColor: ThemeBackend.subtext0
-        errorColor: ThemeBackend.red
-        busyColor: ThemeBackend.peach
+        errorColor: Festive.decorations ? Festive.red : ThemeBackend.red
+        busyColor: Festive.decorations ? Festive.gold : ThemeBackend.peach
         cornerRadius: ThemeBackend.borderRadius
         horizontalPadding: Scaler.s(12)
         fontFamily: ThemeBackend.fontFamily
@@ -97,6 +118,21 @@ Item {
                 event.accepted = true;
                 el.sr.restoreFocus();
             }
+        }
+    }
+
+    Loader {
+        active: Festive.decorations
+        anchors.fill: parent
+        z: 10
+        sourceComponent: LockPasswordChristmasDecor {
+            cornerRadius: ThemeBackend.borderRadius
+            focused: field.hasFocus
+            hasText: field.text.length > 0
+            hasError: field.showError
+            isBusy: field.isBusy
+            glass: el.glass
+            running: el.christmasRunning
         }
     }
 }

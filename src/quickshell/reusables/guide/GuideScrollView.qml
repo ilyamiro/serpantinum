@@ -78,6 +78,7 @@ Flickable {
     }
 
     ScrollBar.vertical: StyledScrollBar {
+        policy: ScrollBar.AlwaysOff
         rootObj: root.effectiveRootObj
         hoveredActive: scrollHover.hovered
         leftPadding: root.s(2)

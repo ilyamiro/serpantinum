@@ -11,6 +11,8 @@ import "../../"
 BarFaceBase {
     id: root
 
+    readonly property color moduleAccent: themeAccent("vis")
+
     property bool showLayout: isPreview || !barWindow || barWindow.isStartupReady
     property bool isVisVisible: moduleActive && showLayout
     property bool isFaceVisible: showLayout
@@ -109,7 +111,7 @@ BarFaceBase {
             ? "start"
             : ((root.visAlignment === "bottom" || root.visAlignment === "right") ? "end" : "center")
         count: root.visContinuous ? root.sampleCount : root.barCount
-        color: root.isCompact ? Qt.lighter(ThemeBackend.mauve, 1.08) : ThemeBackend.mauve
+        color: root.isCompact ? Qt.lighter(root.moduleAccent, 1.08) : root.moduleAccent
         previewDemo: root.isPreview
 
         mirrored: root.visContinuous

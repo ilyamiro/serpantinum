@@ -58,7 +58,8 @@ Item {
         id: watcher
         active: true
         command: ["serpantinum-core", "watch", "brightness"]
-        onMessage: state => {
+        onMessage: json => {
+            let state = JSON.parse(json);
             root.backend = state.backend || "";
             let val = state.percent;
             if (typeof val !== "number" || val < 0) return;

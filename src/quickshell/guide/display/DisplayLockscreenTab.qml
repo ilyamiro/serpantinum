@@ -90,6 +90,100 @@ DisplayLockscreenState {
                 }
             }
 
+            SettingsRow {
+                rootObj: displayLockscreenRoot.rootObj
+                settingId: "lockscreen_wallpaper_blur"
+                icon: "󰂵"
+                title: I18n.t("guide.display.lockscreen.wallpaper_blur.title", "Background blur")
+                description: I18n.t("guide.display.lockscreen.wallpaper_blur.desc", "How strongly the lock screen background is blurred")
+                searchKeywords: "lockscreen lock screen wallpaper background blur strength amount visible"
+
+                Draggable {
+                    id: wallpaperBlurSlider
+                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                    Layout.rightMargin: rootObj.s(8)
+                    implicitWidth: rootObj.s(220)
+                    implicitHeight: rootObj.s(18)
+                    from: 0
+                    to: 100
+                    stepSize: 1
+                    defaultValue: 50
+                    showValueBubble: true
+                    valueFormatter: function(v) { return Math.round(v) + "%" }
+                    value: displayLockscreenRoot.currentWallpaperBlur
+                    backgroundColor: ThemeBackend.surface0
+                    accentColor: ThemeBackend.mauve
+                    handleColor: ThemeBackend.text
+                    handleBorderColor: ThemeBackend.mantle
+                    onMoved: function(val) {
+                        let rounded = Math.round(val);
+                        if (displayLockscreenRoot.currentWallpaperBlur !== rounded) {
+                            displayLockscreenRoot.updateLockscreenSettingDebounced("wallpaperBlur", rounded);
+                        }
+                    }
+                    onDragFinished: {
+                        displayLockscreenRoot.flushLockscreenSettings();
+                    }
+                }
+            }
+
+            SettingsRow {
+                id: introRow
+                rootObj: displayLockscreenRoot.rootObj
+                settingId: "lockscreen_intro"
+                icon: "󰒝"
+                title: I18n.t("guide.display.lockscreen.intro.mode.title", "Lock animation")
+                description: I18n.t("guide.display.lockscreen.intro.mode.desc_" + displayLockscreenRoot.intro.mode)
+                searchKeywords: "lockscreen lock screen animation intro transition effect random custom wave christmas snow blizzard shatter glass curl page burn ember drop liquid ripple water flip tile card glitch melt"
+
+                Switch {
+                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                    implicitWidth: rootObj.s(200)
+                    implicitHeight: rootObj.s(32)
+                    cornerRadius: ThemeBackend.borderRadius
+                    fontPixelSize: rootObj.s(11)
+                    options: displayLockscreenRoot.introModes.map(m => I18n.t("guide.display.lockscreen.intro.mode." + m))
+                    currentIndex: Math.max(0, displayLockscreenRoot.introModes.indexOf(displayLockscreenRoot.intro.mode))
+                    accentColor: ThemeBackend.mauve
+                    baseColor: ThemeBackend.surface1
+                    textColor: ThemeBackend.text
+                    activeTextColor: ThemeBackend.crust
+                    onValueChanged: function(index, value) {
+                        displayLockscreenRoot.setIntroMode(displayLockscreenRoot.introModes[index]);
+                    }
+                }
+
+                bottomContent: GridLayout {
+                    id: introGrid
+                    Layout.fillWidth: true
+                    columns: Math.max(1, Math.min(3, Math.floor(width / introRow.rootObj.s(160))))
+                    columnSpacing: introRow.rootObj.s(10)
+                    rowSpacing: introRow.rootObj.s(10)
+
+                    Repeater {
+                        model: displayLockscreenRoot.introIds
+
+                        delegate: LockIntroTile {
+                            required property string modelData
+                            tab: displayLockscreenRoot
+                            introId: modelData
+                            selected: displayLockscreenRoot.intro.mode !== "random" && displayLockscreenRoot.isIntroInRotation(modelData)
+                            interactive: displayLockscreenRoot.intro.mode !== "random"
+                            onPicked: displayLockscreenRoot.pickIntro(modelData)
+                        }
+                    }
+
+                    Repeater {
+                        model: (introGrid.columns - displayLockscreenRoot.introIds.length % introGrid.columns) % introGrid.columns
+
+                        delegate: Item {
+                            Layout.fillWidth: true
+                            Layout.preferredWidth: 1
+                        }
+                    }
+                }
+            }
+
             SettingsGroup {
                 rootObj: displayLockscreenRoot.rootObj
                 settingId: "lockscreen_attempt_limits"

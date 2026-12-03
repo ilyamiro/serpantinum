@@ -28,6 +28,7 @@ ColumnLayout {
     property bool showRotate: true
     property bool showReset: true
     property bool showDelete: true
+    property bool showDuplicate: false
     property bool showBottomRow: true
 
     property var topSettings: []
@@ -45,6 +46,7 @@ ColumnLayout {
     signal rotateClicked()
     signal resetClicked()
     signal deleteClicked()
+    signal duplicateClicked()
     signal variantSelected(string variantId)
     signal opacityMoved(real opacity)
     signal opacityFinished()
@@ -192,6 +194,17 @@ ColumnLayout {
             accentColor: ThemeBackend.surface0
             textColor: ThemeBackend.text
             onClicked: chrome.resetClicked()
+        }
+
+        IconButton {
+            visible: chrome.showDuplicate
+            size: chrome.s(34)
+            cornerRadius: ThemeBackend.borderRadius
+            buttonIcon: "󰆏"
+            iconFontSize: chrome.s(15)
+            accentColor: ThemeBackend.surface0
+            textColor: ThemeBackend.text
+            onClicked: chrome.duplicateClicked()
         }
 
         DeleteButton {

@@ -22,6 +22,7 @@ Item {
     property bool hasShadow: false
     property bool blurred: false
     property real bgOpacity: 1.0
+    property real surfaceOpacity: 1.0
     property color shadowColor: Qt.rgba(0, 0, 0, 0.22)
 
     Timer {
@@ -107,7 +108,6 @@ Item {
     readonly property real fillRatio: Math.max(0.0, Math.min(1.0, root.value))
     readonly property real fillY: height * (1.0 - root.fillRatio)
     readonly property real waveAmp: (root.fillRatio < 0.99 && root.fillRatio > 0.01) ? root.waveAmpMax * Math.sin(root.fillRatio * Math.PI) : 0
-    readonly property real waveCenterOffset: root.waveAmp > 0 ? 0.375 * root.waveAmp * (Math.sin(root.wavePhase) - Math.cos(root.wavePhase)) : 0
 
 
 
@@ -118,11 +118,13 @@ Item {
         radius: root.cardRadius
         color: root.shadowColor
         visible: root.hasShadow
+        opacity: root.surfaceOpacity
     }
 
     Rectangle {
         anchors.fill: parent
         radius: root.cardRadius
+        opacity: root.surfaceOpacity
         color: cardGlass.active ? "transparent" : Qt.alpha(root.colorBase, root.bgOpacity)
 
         GlassFill {
@@ -232,14 +234,15 @@ Item {
         }
     }
 
-    Item {
+    WaveClip {
         id: waveClipBox
-        anchors.bottom: parent.bottom
-        anchors.left: parent.left
-        anchors.right: parent.right
-        height: Math.min(parent.height, Math.max(0, (parent.height * root.fillRatio) - root.waveCenterOffset))
-        clip: true
+        anchors.fill: parent
         visible: root.value > 0
+        radius: fluidWave.radius
+        fillLevel: fluidWave.fillLevel
+        waveAmp: fluidWave.waveAmp
+        phase: fluidWave.phase
+        vertical: true
 
         Item {
             anchors.bottom: parent.bottom

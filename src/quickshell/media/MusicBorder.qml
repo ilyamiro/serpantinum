@@ -91,7 +91,7 @@ Item {
             NumberAnimation on rotation {
                 from: 0; to: 360; duration: 5000
                 loops: Animation.Infinite
-                running: root.active
+                running: root.active && !Festive.decorations
             }
 
             gradient: Gradient {
@@ -108,5 +108,6 @@ Item {
         anchors.fill: parent
         maskEnabled: true
         maskSource: maskRectOuter
+        opacity: Festive.decorations ? 0.0 : 1.0
     }
 }

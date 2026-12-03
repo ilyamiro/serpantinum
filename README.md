@@ -47,7 +47,7 @@ bash -c "$(curl -fsSL https://raw.githubusercontent.com/ilyamiro/serpantinum/mas
 ```
 
 > [!NOTE]
-> To update, run the script again and choose "update".
+> Once installed, Serpantinum checks for releases automatically and asks you to restart when an update is ready. You can also run `serpantinum update` from a terminal (or `serpantinum update rollback` to revert to the previous version). The installer script still works for fresh installs and for upgrading older installs onto the self-updating layout.
 
 ---
 

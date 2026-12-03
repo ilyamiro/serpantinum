@@ -1,3 +1,7 @@
 CalendarPopup 1.0 CalendarPopup.qml
 Dashboard 1.0 Dashboard.qml
 SunArc 1.0 SunArc.qml
+CalendarChristmasUnder 1.0 CalendarChristmasUnder.qml
+CalendarChristmasOver 1.0 CalendarChristmasOver.qml
+CalendarControlChristmasGlow 1.0 CalendarControlChristmasGlow.qml
+CalendarControlChristmasOver 1.0 CalendarControlChristmasOver.qml

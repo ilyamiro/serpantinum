@@ -32,6 +32,7 @@ BarModuleCard {
             property int barCount: tab.visBarCount
             property string visAlignment: tab.visAlignment
             property bool visContinuous: tab.visContinuous
+            property string visAccent: tab.accentFor("vis")
         }
     }
 

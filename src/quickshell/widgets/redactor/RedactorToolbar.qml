@@ -15,6 +15,7 @@ WidgetPicker {
     anchors.horizontalCenter: parent.horizontalCenter
     z: 200000
     maxWidth: redactor.width - s(48)
+    restoreLastSection: host.targetSelectedWidgetId === ""
 
     opacity: (toolbar.panelOpen || !redactor.activeWidgetsModel || redactor.activeWidgetsModel.count === 0 || redactor.selectedId === "" || !redactor.toolbarObscured) ? 1.0 : 0.0
     visible: opacity > 0

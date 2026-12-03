@@ -454,6 +454,54 @@ Item {
         redactorMode.updateToolbarObscured();
     }
 
+    function duplicateWidget(widgetId) {
+        let srcId = String(widgetId);
+        let src = null;
+        for (let i = 0; i < activeWidgetsModel.count; i++) {
+            let row = activeWidgetsModel.get(i);
+            if (String(row.wId) === srcId) {
+                src = {
+                    wType: row.wType,
+                    wVariant: row.wVariant,
+                    wX: row.wX,
+                    wY: row.wY,
+                    wWidth: row.wWidth,
+                    wHeight: row.wHeight,
+                    wOpacity: row.wOpacity,
+                    wRotation: row.wRotation,
+                    wImagePath: row.wImagePath || "",
+                    wProps: redactorMode.cloneProps(row.wProps)
+                };
+                break;
+            }
+        }
+        if (!src) return;
+
+        let proxy = proxyFor(srcId);
+        let boxW = proxy ? proxy.width : src.wWidth;
+        let boxH = proxy ? proxy.height : src.wHeight;
+        let step = redactorMode.gridEnabled ? redactorMode.gridStep : s(24);
+        let x = src.wX + step;
+        let y = src.wY + step;
+        if (x + boxW > safeWidth) x = src.wX - step;
+        if (y + boxH > safeHeight) y = src.wY - step;
+        x = Math.max(0, x);
+        y = Math.max(0, y);
+
+        let newId = "w_" + Date.now() + "_" + Math.floor(Math.random() * 1000);
+        activeWidgetsModel.append(Object.assign({}, src, { wX: x, wY: y, wId: newId }));
+
+        redactorMode.topZ += 1;
+        redactorMode.selectedId = newId;
+        host.targetSelectedWidgetId = newId;
+
+        let mon = redactorWindow.safeMonitorName;
+        WidgetSync.addWidget(mon, newId, src.wType, x, y, src.wWidth, src.wHeight, src.wOpacity, src.wImagePath, src.wRotation, src.wVariant);
+        for (let k in src.wProps) WidgetSync.setProperty(mon, newId, k, src.wProps[k]);
+        WidgetSync.bringToFront(mon, newId);
+        redactorMode.updateToolbarObscured();
+    }
+
     function addWidget(typeKey) {
         let t = WidgetRegistry.types[typeKey];
         if (!t) return;

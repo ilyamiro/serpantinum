@@ -9,6 +9,7 @@ import Quickshell.Services.SystemTray
 import "../../../reusables"
 import "../../../"
 import "../../"
+import "../christmas"
 
 BarPillFaceBase {
     id: root
@@ -92,7 +93,7 @@ BarPillFaceBase {
             iconFontSize: s(root.isCompact ? 14 : 15)
             buttonText: root.kbLayout
             textFontSize: s(root.isCompact ? 11 : 12)
-            accentColor: root.lockLook ? Qt.lighter(ThemeBackend.surface0, 1.28) : (root.isCompact ? Qt.lighter(ThemeBackend.surface0, 1.18) : ThemeBackend.surface0)
+            accentColor: root.festiveFill(root.lockLook ? Qt.lighter(ThemeBackend.surface0, 1.28) : (root.isCompact ? Qt.lighter(ThemeBackend.surface0, 1.18) : ThemeBackend.surface0), false)
             textColor: isHoveredOrHighlighted ? ThemeBackend.text : (root.isCompact ? Qt.lighter(ThemeBackend.text, 1.05) : ThemeBackend.text)
 
             property real targetWidth: Math.max(s(root.isCompact ? (root.showIcon ? 48 : 32) : (root.showIcon ? 52 : 36)), implicitWidth)
@@ -109,6 +110,22 @@ BarPillFaceBase {
             Behavior on opacity { NumberAnimation { duration: 400; easing.type: Easing.OutCubic } }
 
             onClicked: root.switchLayout()
+
+            Loader {
+                anchors.fill: parent
+                active: root.isChristmasStyle
+                sourceComponent: FestivePillDecor {
+                    radius: kbPill.cornerRadius
+                    u: root.s(1)
+                    compact: root.isCompact
+                    hovered: kbPill.isHoveredOrHighlighted
+                    active: false
+                    running: root.isFaceVisible
+                    mirrored: I18n.rtl
+                    seed: 41
+                    bulbColor: Festive.red
+                }
+            }
         }
     }
 
@@ -116,16 +133,33 @@ BarPillFaceBase {
         id: sideButtonComponent
 
         ClickButton {
+            id: kbSide
             width: s(root.isCompact ? 28 : 30)
             height: s(root.isCompact ? 28 : 30)
             cornerRadius: Math.max(0, ThemeBackend.borderRadius - s(2))
             horizontalPadding: 0
             buttonText: root.kbLayout
             textFontSize: s(root.isCompact ? 11 : 12)
-            accentColor: root.lockLook ? Qt.lighter(ThemeBackend.surface0, 1.28) : (root.isCompact ? Qt.lighter(ThemeBackend.surface0, 1.18) : ThemeBackend.surface0)
+            accentColor: root.festiveFill(root.lockLook ? Qt.lighter(ThemeBackend.surface0, 1.28) : (root.isCompact ? Qt.lighter(ThemeBackend.surface0, 1.18) : ThemeBackend.surface0), false)
             textColor: isHoveredOrHighlighted ? ThemeBackend.text : (root.isCompact ? Qt.lighter(ThemeBackend.text, 1.05) : ThemeBackend.text)
 
             onClicked: root.switchLayout()
+
+            Loader {
+                anchors.fill: parent
+                active: root.isChristmasStyle
+                sourceComponent: FestivePillDecor {
+                    radius: kbSide.cornerRadius
+                    u: root.s(1)
+                    compact: root.isCompact
+                    hovered: kbSide.isHoveredOrHighlighted
+                    active: false
+                    running: root.isFaceVisible
+                    mirrored: I18n.rtl
+                    seed: 41
+                    bulbColor: Festive.red
+                }
+            }
         }
     }
 }

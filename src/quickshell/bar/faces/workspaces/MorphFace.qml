@@ -8,6 +8,7 @@ import "."
 Item {
     id: morphFaceRoot
     property var widget: null
+    readonly property color accent: widget && widget.moduleAccent !== undefined ? widget.moduleAccent : ThemeBackend.mauve
 
     readonly property bool isVertical: widget ? widget.orientation === "vertical" : false
     readonly property int activeIdx: widget ? Number(widget.activeIndex) : -1
@@ -190,7 +191,7 @@ Item {
                 height: morphFaceRoot.isVertical ? (shown ? morphFaceRoot.slotSize : 0) : morphFaceRoot.slotSize
 
                 readonly property color targetColor: isActive
-                    ? ((widget && widget.isCompact) ? Qt.lighter(ThemeBackend.mauve, 1.05) : ThemeBackend.mauve)
+                    ? ((widget && widget.isCompact) ? Qt.lighter(morphFaceRoot.accent, 1.05) : morphFaceRoot.accent)
                     : (isOccupied
                         ? Qt.alpha(ThemeBackend.surface2, ThemeBackend.elementOpacity)
                         : Qt.alpha((widget && widget.isCompact) ? ThemeBackend.surface1 : ThemeBackend.surface0, ThemeBackend.elementOpacity))
@@ -217,7 +218,7 @@ Item {
                         id: slotGlass
                         anchors.fill: parent
                         radius: width / 2
-                        tintColor: wsSlot.isActive ? ThemeBackend.mauve : (wsSlot.isOccupied ? ThemeBackend.surface2 : ThemeBackend.surface0)
+                        tintColor: wsSlot.isActive ? morphFaceRoot.accent : (wsSlot.isOccupied ? ThemeBackend.surface2 : ThemeBackend.surface0)
                         tintAmount: wsSlot.isActive ? 0.5 : 0.3
                         press: wsSlot.pressed ? 0.8 : (wsSlot.isActive ? 0.3 : 0.25 * wsSlot.hoverAnim)
                     }

@@ -1,0 +1,100 @@
+{
+  "name": "Christmas",
+  "wallpaper": "wallpapers/christmas.jpg",
+  "notificationSound": "sounds/notifications/Sleigh.mp3",
+  "snapshot": {
+    "screen": "HEADLESS-1",
+    "width": 1920,
+    "height": 1080,
+    "bar": {
+      "file": "christmas_bar.png",
+      "x": 0,
+      "y": 0,
+      "w": 1920,
+      "h": 52
+    },
+    "dock": {
+      "file": "christmas_dock.png",
+      "x": 0,
+      "y": 980,
+      "w": 1920,
+      "h": 100
+    }
+  },
+  "palette": {
+    "base": "#0f2419",
+    "mantle": "#0b1d14",
+    "crust": "#08160f",
+    "surface0": "#173323",
+    "surface1": "#1f402d",
+    "surface2": "#2a4f39",
+    "overlay0": "#4d7560",
+    "overlay1": "#668c77",
+    "overlay2": "#80a28f",
+    "text": "#fdf8ee",
+    "subtext0": "#c9d6cc",
+    "subtext1": "#e3e9e2",
+    "blue": "#a8d8f0",
+    "sapphire": "#7cc0e3",
+    "teal": "#5cc9a7",
+    "green": "#3fae5a",
+    "yellow": "#f6c945",
+    "peach": "#e5975a",
+    "maroon": "#a3162b",
+    "red": "#d62839",
+    "pink": "#f4a6b4",
+    "mauve": "#d92f43"
+  },
+  "settings": {
+    "theme": {
+      "activePreset": "Christmas",
+      "matugen": false,
+      "christmasDecorations": true,
+      "colors": {
+        "base": "#0f2419",
+        "mantle": "#0b1d14",
+        "crust": "#08160f",
+        "surface0": "#173323",
+        "surface1": "#1f402d",
+        "surface2": "#2a4f39",
+        "overlay0": "#4d7560",
+        "overlay1": "#668c77",
+        "overlay2": "#80a28f",
+        "text": "#fdf8ee",
+        "subtext0": "#c9d6cc",
+        "subtext1": "#e3e9e2",
+        "blue": "#a8d8f0",
+        "sapphire": "#7cc0e3",
+        "teal": "#5cc9a7",
+        "green": "#3fae5a",
+        "yellow": "#f6c945",
+        "peach": "#e5975a",
+        "maroon": "#a3162b",
+        "red": "#d62839",
+        "pink": "#f4a6b4",
+        "mauve": "#d92f43"
+      }
+    },
+    "bar": {
+      "menuStyle": "christmas",
+      "workspacesStyle": "christmas-2",
+      "mediaStyle": "christmas",
+      "timeStyle": "christmas",
+      "weatherStyle": "christmas",
+      "sysmonStyle": "christmas",
+      "kbStyle": "christmas",
+      "wifiStyle": "christmas",
+      "btStyle": "christmas",
+      "volStyle": "christmas",
+      "batStyle": "christmas",
+      "trayStyle": "christmas"
+    },
+    "notifications": {
+      "defaultStyle": "christmas",
+      "screenshotStyle": "christmas",
+      "weatherStyle": "christmas",
+      "batteryStyle": "christmas",
+      "updateStyle": "christmas"
+    }
+  }
+}

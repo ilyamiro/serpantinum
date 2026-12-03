@@ -18,6 +18,41 @@
   }
 }
 
+.heroContent {
+  position: relative;
+  z-index: 1;
+}
+
+.festive .installBox,
+.festive .actionButton {
+  position: relative;
+}
+
+.festive .installBox::before,
+.festive .actionButton::before {
+  content: '';
+  position: absolute;
+  top: -3px;
+  left: 1px;
+  right: 1px;
+  height: 11px;
+  border-radius: 10px 10px 0 0;
+  background: var(--festive-snow-fill);
+  -webkit-mask: var(--festive-snow-mask) repeat-x 0 0 / 60px 11px;
+  mask: var(--festive-snow-mask) repeat-x 0 0 / 60px 11px;
+  pointer-events: none;
+  z-index: 1;
+}
+
+[data-theme='light'] .festive .installBox::before {
+  background: var(--festive-snow-fill-light);
+}
+
+.festive .actionButton::before {
+  -webkit-mask-position: 23px 0;
+  mask-position: 23px 0;
+}
+
 .waveTitle {
   display: inline-flex;
   justify-content: center;

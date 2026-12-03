@@ -22,7 +22,7 @@ Item {
     property real bezelSize: Math.max(5, Math.min(26, Math.min(width, height) * 0.36))
 
     readonly property bool liquid: ThemeBackend.liquidGlass
-    readonly property real blurPad: liquid ? 0 : 64
+    readonly property real blurPad: liquid ? 0 : 64 * Math.max(1, blurStrength)
     readonly property bool isGlassBackdrop: true
     readonly property Item texture: sceneLoader.item ? sceneLoader.item.texture : null
     property int consumers: 0
@@ -31,6 +31,7 @@ Item {
 
     property bool standalone: false
     property bool surfaceEnabled: true
+    property bool alwaysOn: false
 
     Component.onCompleted: {
         inheritedOwner = findInheritedOwner();
@@ -43,6 +44,7 @@ Item {
     property bool useSnapshot: false
     property Item inheritedOwner: null
     readonly property var inheritedScreen: inheritedOwner ? inheritedOwner.glassScreen : null
+    readonly property Item inheritedSpace: (inheritedOwner && inheritedOwner.glassSpace) ? inheritedOwner.glassSpace : null
 
     function findInheritedOwner() {
         let e = root.parent;
@@ -63,7 +65,7 @@ Item {
     readonly property var hostScreen: effectiveScreenOverride ? effectiveScreenOverride : (hostWindow ? hostWindow.screen : null)
     readonly property string screenName: hostScreen && hostScreen.name ? hostScreen.name : ""
     readonly property bool parentVisible: parent ? parent.visible : true
-    readonly property bool active: surfaceEnabled && parentVisible && ThemeBackend.blurBackground && ThemeBackend.elementOpacity < 0.999 && width > 0 && height > 0 && hostScreen !== null && (hostWindow ? hostWindow.visible : true)
+    readonly property bool active: surfaceEnabled && parentVisible && (alwaysOn || (ThemeBackend.blurBackground && ThemeBackend.elementOpacity < 0.999)) && width > 0 && height > 0 && hostScreen !== null && (hostWindow ? hostWindow.visible : true)
 
     readonly property var engine: snapshotMode ? null : (Wallpaper.engines[screenName] || null)
 
@@ -127,8 +129,9 @@ Item {
             wx = o.x;
             wy = o.y;
         }
-        const p0 = root.mapFromItem(null, -wx, -wy);
-        const px = root.mapFromItem(null, 1 - wx, -wy);
+        const space = root.inheritedSpace;
+        const p0 = root.mapFromItem(space, -wx, -wy);
+        const px = root.mapFromItem(space, 1 - wx, -wy);
         const gs = root.geoSig;
         const rw = root.width;
         const rh = root.height;
@@ -144,7 +147,7 @@ Item {
         root.imageY = p0.y;
         root.imageScale = len;
         root.imageRotation = Math.atan2(dy, dx) * 180 / Math.PI;
-        const p1 = root.mapFromItem(null, sw - wx, sh - wy);
+        const p1 = root.mapFromItem(space, sw - wx, sh - wy);
         const iw = Math.max(1, rw);
         const ih = Math.max(1, rh);
         const x0 = Math.max(0, Math.min(1, Math.min(p0.x, p1.x) / iw));
@@ -285,6 +288,7 @@ Item {
                                     blurEnabled: true
                                     blurMax: 64
                                     blur: Math.min(1.0, root.blurStrength)
+                                    blurMultiplier: Math.max(0, root.blurStrength - 1.0)
                                 }
 
                                 ShaderEffectSource {

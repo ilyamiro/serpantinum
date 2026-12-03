@@ -33,6 +33,8 @@ WidgetRedactor 1.0 widgets/redactor/WidgetRedactor.qml
 
 Polkit 1.0 polkit/Polkit.qml
 WellbeingLimitOverlay 1.0 guide/wellbeing/WellbeingLimitOverlay.qml
+WhatsNewPopup 1.0 whatsnew/WhatsNewPopup.qml
+PresetInstallPopup 1.0 guide/general/PresetInstallPopup.qml
 singleton PolkitService 1.0 polkit/PolkitService.qml
 singleton NotificationManager 1.0 notifications/NotificationManager.qml
 
@@ -46,6 +48,8 @@ singleton AppTheming 1.0 singletons/theme/AppTheming.qml
 singleton Matugen 1.0 singletons/theme/Matugen.qml
 singleton Scaler 1.0 singletons/theme/Scaler.qml
 singleton ThemeBackend 1.0 singletons/theme/ThemeBackend.qml
+singleton Festive 1.0 singletons/theme/Festive.qml
+singleton FestiveClock 1.0 singletons/theme/FestiveClock.qml
 singleton Wallpaper 1.0 singletons/theme/Wallpaper.qml
 
 singleton Gamma 1.0 singletons/environment/Gamma.qml
@@ -64,6 +68,8 @@ singleton Connectivity 1.0 singletons/system/Connectivity.qml
 singleton CurrentFocus 1.0 singletons/system/CurrentFocus.qml
 singleton DateTime 1.0 singletons/system/DateTime.qml
 singleton FirstLaunch 1.0 singletons/system/FirstLaunch.qml
+singleton WhatsNew 1.0 singletons/system/WhatsNew.qml
+singleton CommunityPresets 1.0 singletons/system/CommunityPresets.qml
 singleton I18n 1.0 singletons/system/I18n.qml
 singleton KeyboardLayout 1.0 singletons/system/KeyboardLayout.qml
 CompositorStateBase 1.0 singletons/system/CompositorStateBase.qml
@@ -85,6 +91,7 @@ singleton SurfaceRegistry 1.0 singletons/system/SurfaceRegistry.qml
 singleton SurfaceField 1.0 singletons/system/SurfaceField.qml
 
 singleton SysData 1.0 singletons/info/SysData.qml
+singleton ScreenTime 1.0 singletons/info/ScreenTime.qml
 singleton SystemInfo 1.0 singletons/info/SystemInfo.qml
 
 ScreenToggleController 1.0 singletons/widgetcontrols/ScreenToggleController.qml

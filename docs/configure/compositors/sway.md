@@ -19,15 +19,13 @@ Configuration is stored in `~/.config/sway`. The main file is `config`, which in
 
 ## Autostart
 
-The shell daemon and clipboard history are launched from `configDir/autostart`:
+The shell daemon is launched from `configDir/autostart`:
 
 ```ini
-exec wl-paste --type text --watch cliphist store
-exec wl-paste --type image --watch cliphist store
 exec serpantinumd start
 ```
 
-`serpantinumd start` also starts the [audio engine](/audio).
+`serpantinumd start` also starts the [audio engine](/audio). The shell keeps the clipboard history through [serpantinum-core](/core#clipboard), so no `wl-paste` or cliphist watcher is needed. When you update, the two cliphist lines older versions put here are removed once, with a `.pre-clipboard.bak` copy of the file kept next to it.
 
 ## Keybindings
 

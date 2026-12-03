@@ -2,6 +2,7 @@ import QtQuick
 import "../../"
 import "../../reusables"
 import "../../widgets"
+import "../../reusables/canvas/CanvasGeometry.js" as CanvasGeometry
 
 Item {
     id: miniWidgetContainer
@@ -42,7 +43,8 @@ Item {
     y: isStretchH ? 0 : resolvedPos.y
     width: isQuarterTurn ? resolvedH : resolvedW
     height: isQuarterTurn ? resolvedW : resolvedH
-    opacity: modelData.wOpacity !== undefined ? modelData.wOpacity : (modelData.opacity !== undefined ? modelData.opacity : 1.0)
+    readonly property real widgetOpacity: modelData.wOpacity !== undefined ? modelData.wOpacity : (modelData.opacity !== undefined ? modelData.opacity : 1.0)
+    opacity: (widgetFaceLoader.item && widgetFaceLoader.item.surfaceOpacity !== undefined) ? 1.0 : widgetOpacity
 
     Loader {
         id: widgetFaceLoader
@@ -67,7 +69,11 @@ Item {
                 if ("imagePath" in item) item.imagePath = modelData.imagePath || modelData.wImagePath || "";
                 if ("wImagePath" in item) item.wImagePath = modelData.imagePath || modelData.wImagePath || "";
                 if ("previewMode" in item) item.previewMode = true;
+                if ("surfaceOpacity" in item) item.surfaceOpacity = miniWidgetContainer.widgetOpacity;
                 if ("screen" in item) item.screen = miniWidgetContainer.tab.getScreen(miniWidgetContainer.monName);
+                let vProps = WidgetRegistry.variantProps(miniWidgetContainer.typeStr, miniWidgetContainer.variantStr);
+                if (vProps) CanvasGeometry.applyCustomProps(item, vProps);
+                CanvasGeometry.applyCustomProps(item, Object.assign(WidgetRegistry.extractProps(modelData), modelData.wProps || {}));
             }
         }
     }

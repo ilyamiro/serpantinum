@@ -134,7 +134,7 @@ Item {
     }
 
     function getDefaultSize(loaderItem) {
-        let defSize = WidgetRegistry.defaultSize(widgetProxy.wType);
+        let defSize = WidgetRegistry.defaultSize(widgetProxy.wType, widgetProxy.wVariant);
         let defW = defSize.w;
         let defH = defSize.h;
         if (loaderItem && loaderItem.minAspect !== undefined && loaderItem.maxAspect !== undefined && loaderItem.minAspect === loaderItem.maxAspect && loaderItem.minAspect > 0) {
@@ -153,6 +153,9 @@ Item {
     function applyVariant(variantId) {
         if (widgetProxy.wVariant === variantId) return;
         let nextSize = CanvasGeometry.applyVariantAspect(model.wWidth, model.wHeight, widgetProxy.wVariant, variantId, savedAspects);
+        if (!nextSize && (WidgetRegistry.hasVariantSize(widgetProxy.wType, variantId) || WidgetRegistry.hasVariantSize(widgetProxy.wType, widgetProxy.wVariant))) {
+            nextSize = WidgetRegistry.defaultSize(widgetProxy.wType, variantId);
+        }
         model.wVariant = variantId;
         if (nextSize) {
             model.wWidth = nextSize.w;
@@ -276,7 +279,7 @@ Item {
         Loader {
             id: preview
             anchors.fill: parent
-            opacity: widgetProxy.isSelected ? Math.max(0.35, widgetProxy.wOpacity) : widgetProxy.wOpacity
+            opacity: (item && item.surfaceOpacity !== undefined) ? 1.0 : (widgetProxy.isSelected ? Math.max(0.35, widgetProxy.wOpacity) : widgetProxy.wOpacity)
             source: WidgetRegistry.faceFile(widgetProxy.wType, widgetProxy.wVariant)
             onLoaded: {
                 if (item) {
@@ -287,6 +290,9 @@ Item {
                         }
                         if (item.imagePath !== undefined) {
                             item.imagePath = Qt.binding(() => widgetProxy.wImagePath);
+                        }
+                        if (item.surfaceOpacity !== undefined) {
+                            item.surfaceOpacity = Qt.binding(() => widgetProxy.wOpacity);
                         }
                     } catch (e) {}
 
@@ -380,6 +386,7 @@ Item {
         showRotate: true
         showReset: true
         showDelete: true
+        showDuplicate: true
         showBottomRow: true
 
         topSettings: WidgetRegistry.additionalSettings(widgetProxy.wType, "top", widgetProxy.wVariant)
@@ -395,6 +402,7 @@ Item {
         onRotateClicked: widgetProxy.rotateWidget()
         onResetClicked: widgetProxy.resetWidgetSize()
         onDeleteClicked: redactorMode.removeWidget(widgetProxy.wId)
+        onDuplicateClicked: redactorMode.duplicateWidget(widgetProxy.wId)
         onVariantSelected: (variantId) => widgetProxy.applyVariant(variantId)
         onOpacityMoved: (op) => {
             model.wOpacity = op;

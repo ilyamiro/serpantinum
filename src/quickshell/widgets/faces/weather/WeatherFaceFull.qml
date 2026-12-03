@@ -4,6 +4,8 @@ import Quickshell
 import Quickshell.Io
 import "../../../reusables"
 import "../../../"
+import "../christmas"
+import "../../../bar/faces/christmas"
 
 Item {
     id: root
@@ -11,6 +13,7 @@ Item {
     clip: true
 
     property bool previewMode: false
+    property real surfaceOpacity: 1.0
 
     property real minWidth: 340
     property real minHeight: 160
@@ -44,6 +47,8 @@ Item {
     property var hourlyList: []
 
     property real cardRadius: ThemeBackend.clampedBorderRadius
+    readonly property bool christmasRunning: Festive.decorations && root.visible
+    readonly property real christmasU: Math.max(0.55, Math.min(root.width, root.height) / 170)
 
     function formatHour(timeStr) {
         if (!timeStr) return "";
@@ -156,14 +161,33 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: Qt.alpha(ThemeBackend.surface0, ThemeBackend.elementOpacity)
+        color: Qt.alpha(ThemeBackend.surface0, ThemeBackend.elementOpacity * root.surfaceOpacity)
         radius: root.cardRadius
         clip: true
 
         WallpaperBlur {
             z: -1
+            opacity: root.surfaceOpacity
             anchors.fill: parent
             radius: parent.radius
+        }
+
+        Loader {
+            active: Festive.decorations
+            opacity: root.surfaceOpacity
+            anchors.fill: parent
+            enabled: false
+            sourceComponent: Component {
+                Rectangle {
+                    anchors.fill: parent
+                    radius: root.cardRadius
+                    gradient: Gradient {
+                        orientation: Gradient.Vertical
+                        GradientStop { position: 0.0; color: Qt.rgba(Festive.blue.r, Festive.blue.g, Festive.blue.b, 0.07) }
+                        GradientStop { position: 1.0; color: Qt.rgba(Festive.green.r, Festive.green.g, Festive.green.b, 0.06) }
+                    }
+                }
+            }
         }
 
         LoaderIcon {
@@ -235,6 +259,7 @@ Item {
                     spacing: 2
 
                     Text {
+                        visible: !root.previewMode
                         text: Location.city && Location.city !== "" ? Location.city : (root.weatherData && root.weatherData.city ? root.weatherData.city : "Unknown")
                         font.family: ThemeBackend.fontFamily
                         font.pixelSize: root.textCity
@@ -302,6 +327,66 @@ Item {
                                 horizontalAlignment: Text.AlignHCenter
                             }
                         }
+                    }
+                }
+            }
+        }
+
+        Loader {
+            active: Festive.decorations
+            anchors.fill: parent
+            enabled: false
+            z: 5
+            sourceComponent: Component {
+                Item {
+                    anchors.fill: parent
+                    enabled: false
+
+                    WidgetSnowCap {
+                        u: root.christmasU
+                        radius: root.cardRadius
+                        seed: 711
+                        showIcicles: true
+                        showBottomDrift: true
+                        driftScale: 0.85
+                    }
+
+                    WidgetGarland {
+                        anchors.left: parent.left
+                        anchors.right: parent.right
+                        anchors.top: parent.top
+                        u: root.christmasU
+                        running: root.christmasRunning
+                        inset: Math.max(root.cardRadius * 0.85, 18 * root.christmasU)
+                        seed: 713
+                        bulbScale: 0.7
+                    }
+
+                    WidgetSnowDrift {
+                        u: root.christmasU
+                        running: root.christmasRunning
+                        count: 4
+                        seed: 719
+                        maxOpacity: 0.24
+                        minFaceSize: 120
+                    }
+
+                    FestiveHolly {
+                        u: Math.max(0.5, root.christmasU * 0.7)
+                        leafColor: Festive.green
+                        berryColor: Festive.red
+                        mirrored: false
+                        x: Math.max(4, root.cardRadius * 0.35)
+                        y: 2 * root.christmasU
+                    }
+
+                    FestiveHolly {
+                        u: Math.max(0.5, root.christmasU * 0.7)
+                        leafColor: Festive.green
+                        berryColor: Festive.red
+                        mirrored: true
+                        x: parent.width - width - Math.max(4, root.cardRadius * 0.35)
+                        y: 2 * root.christmasU
                     }
                 }
             }

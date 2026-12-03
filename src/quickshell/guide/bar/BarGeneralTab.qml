@@ -9,7 +9,6 @@ BarGeneralState {
 
     onVisibleChanged: {
         if (visible) {
-            syncSettings();
             loadModuleModels();
             placementSection.barMonitorSelector.reloadMonitors();
         } else {

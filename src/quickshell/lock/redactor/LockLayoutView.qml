@@ -87,7 +87,7 @@ Item {
                     height: slot.scaled && slot.refH > 0 ? slot.refH : rotatable.height
                     scale: slot.scaled && slot.refW > 0 ? rotatable.width / slot.refW : 1
                     transformOrigin: Item.TopLeft
-                    opacity: slot.sOpacity
+                    opacity: (item && item.surfaceOpacity !== undefined) ? 1.0 : slot.sOpacity
                     source: LockElementRegistry.faceSource(slot.sType, slot.sVariant)
 
                     onLoaded: {
@@ -95,6 +95,7 @@ Item {
                         if (LockElementRegistry.isWidget(slot.sType)) {
                             try {
                                 if (item.imagePath !== undefined) item.imagePath = Qt.binding(() => view.mediaReady ? slot.sImage : "");
+                                if (item.surfaceOpacity !== undefined) item.surfaceOpacity = Qt.binding(() => slot.sOpacity);
                             } catch (e) {}
                         } else {
                             if (item.variant !== undefined) item.variant = Qt.binding(() => slot.sVariant);

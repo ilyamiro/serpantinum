@@ -5,6 +5,7 @@ import "../"
 import "../reusables"
 
 RowLayout {
+    id: powerRow
     required property var panel
 
     Layout.fillWidth: true
@@ -14,11 +15,11 @@ RowLayout {
 
     Repeater {
         model: ListModel {
-            ListElement { cmd: "lock"; icon: ""; weight: 1.0; script: "scripts/lock.sh"; danger: false }
-            ListElement { cmd: "sleep"; icon: "ᶻ 𝗓 𝗓"; weight: 1.0; script: "scripts/system/suspend.sh"; danger: false }
-            ListElement { cmd: "hibernate"; icon: "󰤄"; weight: 1.5; script: "scripts/system/hibernate.sh"; danger: true }
-            ListElement { cmd: "reboot"; icon: "󰑓"; weight: 2.5; script: "scripts/system/reboot.sh"; danger: false }
-            ListElement { cmd: "poweroff"; icon: ""; weight: 3.5; script: "scripts/system/poweroff.sh"; danger: true }
+            ListElement { cmd: "lock"; icon: ""; weight: 1.0; hold: 550; script: "scripts/lock.sh"; danger: false }
+            ListElement { cmd: "sleep"; icon: "ᶻ 𝗓 𝗓"; weight: 1.0; hold: 1100; script: "scripts/system/suspend.sh"; danger: false }
+            ListElement { cmd: "hibernate"; icon: "󰤄"; weight: 1.5; hold: 825; script: "scripts/system/hibernate.sh"; danger: true }
+            ListElement { cmd: "reboot"; icon: "󰑓"; weight: 2.5; hold: 1375; script: "scripts/system/reboot.sh"; danger: false }
+            ListElement { cmd: "poweroff"; icon: ""; weight: 3.5; hold: 2000; script: "scripts/system/poweroff.sh"; danger: true }
         }
 
         delegate: Rectangle {
@@ -30,6 +31,7 @@ RowLayout {
 
             property bool isHibernate: cmd === "hibernate"
             property bool isDisabled: isHibernate && !panel.canHibernate
+            property bool isDanger: danger
             property bool showError: false
             property int chargingSoundHandle: -1
 
@@ -136,6 +138,22 @@ RowLayout {
                 scale: 1.0 + 0.07 * lift
             }
 
+            Loader {
+                anchors.fill: parent
+                active: Festive.decorations
+                sourceComponent: Component {
+                    SystemPanelPowerChristmasDecor {
+                        panel: powerRow.panel
+                        cornerRadius: actionCapsule.radius
+                        hovered: actionMa.containsMouse
+                        disabled: actionCapsule.isDisabled
+                        danger: actionCapsule.isDanger
+                        fillLevel: actionCapsule.fillLevel
+                        glassActive: capsuleGlass.active
+                    }
+                }
+            }
+
             Rectangle {
                 anchors.fill: parent; radius: actionCapsule.radius; color: "#ffffff"
                 opacity: actionCapsule.flashOpacity
@@ -167,14 +185,16 @@ RowLayout {
                 }
             }
 
-            Item {
-                anchors.left: parent.left; anchors.right: parent.right; anchors.bottom: parent.bottom
-                height: actionCapsule.height * actionCapsule.fillLevel
-                clip: true
+            WaveClip {
+                anchors.fill: parent
+                radius: actionCapsule.radius
+                fillLevel: actionCapsule.fillLevel
+                waveAmp: actionWaveCanvas.waveAmp
+                phase: actionWaveCanvas.wavePhase
+                vertical: true
 
                 Text {
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    y: (actionCapsule.height / 2) - (height / 2) - (actionCapsule.height - parent.height)
+                    anchors.centerIn: parent
                     font.family: ThemeBackend.iconFont
                     font.pixelSize: panel.s(19)
                     color: capsuleGlass.active ? ThemeBackend.text : ThemeBackend.crust
@@ -236,7 +256,7 @@ RowLayout {
 
             NumberAnimation {
                 id: fillAnim; target: actionCapsule; property: "fillLevel"; to: 1.0
-                duration: (550 * weight) * (1.0 - actionCapsule.fillLevel); easing.type: Easing.InSine
+                duration: hold * (1.0 - actionCapsule.fillLevel); easing.type: Easing.InSine
                 onFinished: {
                     actionCapsule.triggered = true;
                     actionCapsule.flashOpacity = 0.6;

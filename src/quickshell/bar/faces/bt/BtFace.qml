@@ -9,9 +9,12 @@ import Quickshell.Bluetooth
 import "../../../reusables"
 import "../../../"
 import "../../"
+import "../christmas"
 
 BarPillFaceBase {
     id: root
+
+    readonly property color moduleAccent: themeAccent("bt")
 
     property string btStyle: String(readSetting("btStyle", "bt.style", "button"))
     property bool showIcon: Boolean(readSetting("btShowIcon", "bt.showIcon", true))
@@ -160,7 +163,7 @@ BarPillFaceBase {
             font.pixelSize: s(root.isCompact ? 14 : 15)
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter
-            color: root.textMouseArea.containsMouse ? Qt.lighter(ThemeBackend.mauve, 1.15) : (root.isBtOn ? ThemeBackend.mauve : ThemeBackend.subtext0)
+            color: root.textMouseArea.containsMouse ? Qt.lighter(root.moduleAccent, 1.15) : (root.isBtOn ? root.moduleAccent : ThemeBackend.subtext0)
             Behavior on color { ColorAnimation { duration: 150 } }
         }
     }
@@ -192,7 +195,7 @@ BarPillFaceBase {
             iconFontSize: s(root.isCompact ? 14 : 15)
             buttonText: root.showName ? root.btDevice : ""
             textFontSize: s(root.isCompact ? 11 : 12)
-            accentColor: isActive ? (root.isCompact ? Qt.lighter(ThemeBackend.mauve, 1.08) : ThemeBackend.mauve) : (root.isCompact ? Qt.lighter(ThemeBackend.surface0, 1.18) : ThemeBackend.surface0)
+            accentColor: root.festiveFill(isActive ? (root.isCompact ? Qt.lighter(root.moduleAccent, 1.08) : root.moduleAccent) : (root.isCompact ? Qt.lighter(ThemeBackend.surface0, 1.18) : ThemeBackend.surface0), isActive)
             textColor: isActive ? ThemeBackend.base : (root.isCompact ? Qt.lighter(ThemeBackend.text, 1.05) : ThemeBackend.text)
 
             property real targetWidth: (root.isDesktop || (!root.showIcon && !root.showName)) ? 0 : implicitWidth
@@ -204,6 +207,22 @@ BarPillFaceBase {
             Behavior on opacity { NumberAnimation { duration: 400; easing.type: Easing.OutCubic } }
 
             onClicked: root.togglePanel("network", "bt")
+
+            Loader {
+                anchors.fill: parent
+                active: root.isChristmasStyle
+                sourceComponent: FestivePillDecor {
+                    radius: btPill.cornerRadius
+                    u: root.s(1)
+                    compact: root.isCompact
+                    hovered: btPill.isHoveredOrHighlighted
+                    active: btPill.isActive
+                    running: root.isFaceVisible
+                    mirrored: I18n.rtl
+                    seed: 23
+                    bulbColor: Festive.gold
+                }
+            }
         }
     }
 
@@ -211,6 +230,7 @@ BarPillFaceBase {
         id: sideButtonComponent
 
         ClickButton {
+            id: btSide
             width: s(root.isCompact ? 28 : 30)
             height: (root.showIcon || root.showName) ? s(root.isCompact ? 28 : 30) : 0
             cornerRadius: Math.max(0, ThemeBackend.borderRadius - s(2))
@@ -219,9 +239,25 @@ BarPillFaceBase {
             iconFontSize: s(root.isCompact ? 14 : 15)
             buttonText: (!root.showIcon && root.showName) ? (root.btDevice.length > 3 ? root.btDevice.substring(0, 3) : root.btDevice) : ""
             textFontSize: s(root.isCompact ? 9 : 10)
-            accentColor: root.isBtOn ? (root.isCompact ? Qt.lighter(ThemeBackend.mauve, 1.08) : ThemeBackend.mauve) : (root.isCompact ? Qt.lighter(ThemeBackend.surface0, 1.18) : ThemeBackend.surface0)
+            accentColor: root.festiveFill(root.isBtOn ? (root.isCompact ? Qt.lighter(root.moduleAccent, 1.08) : root.moduleAccent) : (root.isCompact ? Qt.lighter(ThemeBackend.surface0, 1.18) : ThemeBackend.surface0), root.isBtOn)
             textColor: root.isBtOn ? ThemeBackend.base : (root.isCompact ? Qt.lighter(ThemeBackend.text, 1.05) : ThemeBackend.text)
             onClicked: root.togglePanel("network", "bt")
+
+            Loader {
+                anchors.fill: parent
+                active: root.isChristmasStyle
+                sourceComponent: FestivePillDecor {
+                    radius: btSide.cornerRadius
+                    u: root.s(1)
+                    compact: root.isCompact
+                    hovered: btSide.isHoveredOrHighlighted
+                    active: root.isBtOn
+                    running: root.isFaceVisible
+                    mirrored: I18n.rtl
+                    seed: 23
+                    bulbColor: Festive.gold
+                }
+            }
         }
     }
 }

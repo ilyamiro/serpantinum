@@ -29,6 +29,13 @@ const config: Config = {
     locales: ['en'],
   },
 
+  customFields: {
+    presetsApi:
+      process.env.NODE_ENV === 'development'
+        ? 'http://localhost:8787'
+        : 'https://serpantinum-presets.ilyamiro-work.workers.dev',
+  },
+
   clientModules: [require.resolve('./src/clientModules/themeMotion.ts')],
 
   scripts: [
@@ -96,7 +103,7 @@ const config: Config = {
         },
         blog: false,
         theme: {
-          customCss: ['./src/css/custom.css', './src/css/docs.css'],
+          customCss: ['./src/css/custom.css', './src/css/docs.css', './src/css/festive.css'],
         },
       } satisfies Preset.Options,
     ],
@@ -121,6 +128,11 @@ const config: Config = {
         {
           to: '/overview',
           label: 'Documentation',
+          position: 'left',
+        },
+        {
+          to: '/presets',
+          label: 'Presets',
           position: 'left',
         },
         {

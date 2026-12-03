@@ -9,6 +9,8 @@ import SupportedPlatforms from '@site/src/components/SupportedPlatforms';
 import StarHistory from '@site/src/components/StarHistory';
 import AnimatedLogo from '@site/src/components/AnimatedLogo';
 import FluidBackground from '@site/src/components/FluidBackground';
+import Snowfall from '@site/src/components/Snowfall';
+import {FESTIVE} from '@site/src/festive';
 import Heading from '@theme/Heading';
 
 import styles from './index.module.css';
@@ -60,7 +62,8 @@ function HomepageHeader() {
 
   return (
     <header className={clsx('hero', styles.heroBanner)}>
-      <div className="container">
+      {FESTIVE && <Snowfall />}
+      <div className={clsx('container', styles.heroContent)}>
         <AnimatedLogo />
         <Heading as="h1" className={clsx('hero__title', styles.waveTitle)}>
           {Array.from(titleText).map((char, index) => (
@@ -145,7 +148,7 @@ export default function Home(): ReactNode {
           fetchPriority="high"
         />
       </Head>
-      <div className={styles.pageWrapper}>
+      <div className={clsx(styles.pageWrapper, FESTIVE && styles.festive)}>
         <FluidBackground />
         <HomepageHeader />
         <main className={styles.mainContent}>

@@ -1,5 +1,13 @@
 import React, {useEffect, useRef} from 'react';
 import styles from './styles.module.css';
+import {FESTIVE} from '@site/src/festive';
+import {
+  createSantaHatSprite,
+  HAT_HEIGHT,
+  HAT_ORIGIN_X,
+  HAT_ORIGIN_Y,
+  HAT_WIDTH,
+} from './santaHat';
 
 interface ThemePalette {
   primary: [number, number, number];
@@ -86,6 +94,7 @@ export default function FluidBackground(): React.JSX.Element {
     if (!ctx) return;
 
     let destroyed = false;
+    const hatSprite = FESTIVE ? createSantaHatSprite() : null;
     let rafId = 0;
     let colorSyncFrame = 0;
     let viewportWidth = window.innerWidth;
@@ -961,6 +970,14 @@ export default function FluidBackground(): React.JSX.Element {
       ctx.beginPath();
       traceHeadShape();
       ctx.fill('evenodd');
+
+      if (hatSprite) {
+        ctx.save();
+        ctx.translate(headX, headY);
+        ctx.rotate(displayHeadAngle);
+        ctx.drawImage(hatSprite, -HAT_ORIGIN_X, -HAT_ORIGIN_Y, HAT_WIDTH, HAT_HEIGHT);
+        ctx.restore();
+      }
 
       if (shifted) {
         ctx.restore();

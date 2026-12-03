@@ -93,8 +93,13 @@ PanelWindow {
 
     anchors.top: true
     anchors.left: true
-    margins.left: animX - root.auraMargin
-    margins.top: animY - root.auraMargin
+    readonly property real footprintWidth: implicitWidth - (root.auraMargin * 2)
+    readonly property real footprintHeight: implicitHeight - (root.auraMargin * 2)
+    readonly property real placedX: (root.screen && root.screen.width > 0) ? Math.max(Math.min(animX, 0), Math.min(animX, root.screen.width - footprintWidth)) : animX
+    readonly property real placedY: (root.screen && root.screen.height > 0) ? Math.max(Math.min(animY, 0), Math.min(animY, root.screen.height - footprintHeight)) : animY
+
+    margins.left: placedX - root.auraMargin
+    margins.top: placedY - root.auraMargin
 
     implicitWidth: ((Math.round(wRotation || 0) % 180 === 0) ? effectiveWidth : effectiveHeight) + (root.auraMargin * 2)
     implicitHeight: ((Math.round(wRotation || 0) % 180 === 0) ? effectiveHeight : effectiveWidth) + (root.auraMargin * 2)
@@ -130,7 +135,7 @@ PanelWindow {
         height: root.effectiveHeight
         anchors.centerIn: parent
         rotation: root.wRotation || 0
-        opacity: root.wOpacity
+        opacity: (item && item.surfaceOpacity !== undefined) ? 1.0 : root.wOpacity
         Behavior on opacity { NumberAnimation { duration: 150 } }
         Behavior on rotation { NumberAnimation { duration: 150; easing.type: Easing.OutQuad } }
         onLoaded: {
@@ -142,6 +147,9 @@ PanelWindow {
                     }
                     if (item.imagePath !== undefined) {
                         item.imagePath = Qt.binding(() => root.wImagePath);
+                    }
+                    if (item.surfaceOpacity !== undefined) {
+                        item.surfaceOpacity = Qt.binding(() => root.wOpacity);
                     }
                 } catch (e) {}
             }
@@ -179,7 +187,7 @@ PanelWindow {
         enabled: !root.isRedacting
         onClicked: mouse => {
             if (mouse.button === Qt.RightButton) {
-                DesktopMenuController.toggle(root.screen, (root.animX - root.auraMargin) + mouse.x, (root.animY - root.auraMargin) + mouse.y, "widget", root.wId);
+                DesktopMenuController.toggle(root.screen, (root.placedX - root.auraMargin) + mouse.x, (root.placedY - root.auraMargin) + mouse.y, "widget", root.wId);
             } else {
                 DesktopMenuController.hide();
             }

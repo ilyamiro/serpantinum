@@ -16,11 +16,11 @@ Loader {
     asynchronous: true
     sourceComponent: isDiv ? dividerComp : tileComp
 
-    Layout.columnSpan: isDiv ? 3 : 1
+    Layout.columnSpan: isDiv ? 4 : 1
     Layout.fillWidth: true
     Layout.preferredWidth: isDiv ? tab.gridAvailableWidth : tab.tileWidth
     Layout.minimumWidth: isDiv ? 0 : tab.tileWidth
-    Layout.preferredHeight: isDiv ? rootObj.s(17) : rootObj.s(44)
+    Layout.preferredHeight: isDiv ? rootObj.s(17) : rootObj.s(72)
     Layout.alignment: Qt.AlignLeft | Qt.AlignTop
 
     Component {

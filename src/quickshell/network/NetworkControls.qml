@@ -9,8 +9,10 @@ import Quickshell.Bluetooth
 import Quickshell.Networking
 import "../"
 import "../reusables"
+import "../bar/faces/christmas"
 
 Item {
+    id: controlsRoot
     required property var window
     anchors.fill: parent
     z: 100
@@ -84,6 +86,31 @@ Item {
                 window.powerAnimAllowed = false;
                 window.powerAnimBlockerTimer.restart();
                 window.activeMode = chosen;
+            }
+        }
+
+        Loader {
+            z: 10
+            anchors.fill: parent
+            active: Festive.decorations
+            sourceComponent: Component {
+                FestivePillDecor {
+                    radius: ThemeBackend.borderRadius
+                    u: controlsRoot.window.s(1)
+                    compact: false
+                    active: controlsRoot.window.currentPower
+                    running: controlsRoot.window.visible
+                    mirrored: I18n.rtl
+                    seed: 19
+                    bulbColor: controlsRoot.window.activeMode === "bt" ? Festive.blue : (controlsRoot.window.activeMode === "eth" ? Festive.green : Festive.gold)
+                    bulbPeriod: 1200
+                    idleRing: 0.45
+                    activeRing: 0.7
+                    showHolly: true
+                    showGarland: false
+                    showHat: false
+                    showSparkle: false
+                }
             }
         }
     }
@@ -219,6 +246,19 @@ Item {
                         window.btPendingResetTimer.restart();
                         window.btPower = window.expectedBtPower;
                         if (Bluetooth.defaultAdapter) Bluetooth.defaultAdapter.enabled = (window.expectedBtPower === "on");
+                    }
+                }
+            }
+
+            Loader {
+                z: 5
+                anchors.fill: parent
+                active: Festive.decorations
+                sourceComponent: Component {
+                    NetworkPowerChristmasDecor {
+                        window: controlsRoot.window
+                        pwrMorph: powerToggleContainer.pwrMorph
+                        hovered: pwrMa.containsMouse
                     }
                 }
             }

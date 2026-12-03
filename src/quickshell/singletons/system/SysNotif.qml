@@ -119,8 +119,8 @@ Item {
         path: root.stateFilePath
         watchChanges: false
         printErrors: false
-        onLoaded: function(data) {
-            root.applyState(data);
+        onLoaded: function(json) {
+            root.applyState(JSON.parse(json));
         }
         onLoadFailed: {
             root.stateLoaded = true;

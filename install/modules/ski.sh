@@ -23,7 +23,7 @@ ski_stage_install() {
     sudo install -Dm644 "$stage/usr/share/applications/ski.desktop" "$prefix/share/applications/ski.desktop" || return 1
     sudo install -Dm644 "$stage/usr/share/icons/hicolor/scalable/apps/ski.svg" "$prefix/share/icons/hicolor/scalable/apps/ski.svg" || return 1
     sudo install -Dm644 "$stage/usr/share/xdg-desktop-portal/portals/ski.portal" "$prefix/share/xdg-desktop-portal/portals/ski.portal" || return 1
-    sudo install -d "$prefix/share/dbus-1/services" || return 1
+    sudo mkdir -p -m 755 "$prefix/share/dbus-1/services" || return 1
     for name in org.freedesktop.impl.portal.desktop.ski org.freedesktop.FileManager1; do
         sed "s|/usr/bin/ski|$prefix/bin/ski|" "$stage/usr/share/dbus-1/services/$name.service" \
             | sudo tee "$prefix/share/dbus-1/services/$name.service" >/dev/null || return 1

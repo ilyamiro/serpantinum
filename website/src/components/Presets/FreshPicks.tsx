@@ -1,0 +1,51 @@
+import {useEffect, useState, type ReactNode} from 'react';
+import {apiFetch, type PresetSummary} from './api';
+import PresetListItem from './PresetListItem';
+import styles from './styles.module.css';
+
+const MIN_FRESH = 3;
+const SHOWN = 10;
+
+function shuffled<T>(items: T[]): T[] {
+  const out = [...items];
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [out[i], out[j]] = [out[j], out[i]];
+  }
+  return out;
+}
+
+export function useFreshPicks(base: string, enabled: boolean): PresetSummary[] {
+  const [items, setItems] = useState<PresetSummary[]>([]);
+  useEffect(() => {
+    if (!enabled) return;
+    let cancelled = false;
+    apiFetch<{presets: PresetSummary[]}>(base, '/v1/fresh', {auth: false})
+      .then((data) => {
+        if (!cancelled) setItems(data.presets.length >= MIN_FRESH ? shuffled(data.presets).slice(0, SHOWN) : []);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [base, enabled]);
+  return enabled ? items : [];
+}
+
+export default function FreshPicks({items}: {items: PresetSummary[]}): ReactNode {
+  return (
+    <aside className={styles.fresh} aria-labelledby="fresh-title">
+      <h2 id="fresh-title" className={styles.freshTitle}>
+        You may find these interesting
+      </h2>
+      <p className={styles.freshHint}>Newer and smaller presets that are starting to grow</p>
+      <ul className={styles.freshList}>
+        {items.map((preset) => (
+          <li key={preset.id}>
+            <PresetListItem preset={preset} />
+          </li>
+        ))}
+      </ul>
+    </aside>
+  );
+}

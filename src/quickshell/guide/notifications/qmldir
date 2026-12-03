@@ -3,3 +3,6 @@ NotificationPositionRow 1.0 NotificationPositionRow.qml
 NotificationsBehaviorSection 1.0 NotificationsBehaviorSection.qml
 NotificationsSoundSection 1.0 NotificationsSoundSection.qml
 NotificationsTimeoutSection 1.0 NotificationsTimeoutSection.qml
+NotificationsStyleSection 1.0 NotificationsStyleSection.qml
+NotificationStyleCard 1.0 NotificationStyleCard.qml
+NotificationsStylesTab 1.0 NotificationsStylesTab.qml

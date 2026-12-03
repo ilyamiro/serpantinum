@@ -571,7 +571,7 @@ Item {
         path: root.stateDir ? root.stateDir + "/gov_alerts.json" : ""
         watchChanges: false
         printErrors: false
-        onLoaded: function(data) { root._loadFile(data); }
+        onLoaded: function(json) { root._loadFile(JSON.parse(json)); }
         onLoadFailed: root._loadFile(null)
     }
 

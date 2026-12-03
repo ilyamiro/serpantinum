@@ -1,0 +1,37 @@
+{
+  "name": "serpantinum-presets",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "d1_databases": [
+    { "binding": "DB", "database_name": "presets_db", "database_id": "2c1c6ba1-2f3f-4e50-b486-fd3db88380e4", "migrations_dir": "migrations" }
+  ],
+  "ratelimits": [{ "name": "COMMENT_LIMITER", "namespace_id": "1001", "simple": { "limit": 1, "period": 60 } }],
+  "triggers": { "crons": ["0 * * * *"] },
+  "vars": {
+    "ENVIRONMENT": "production",
+    "GITHUB_REPO": "ilyamiro/serpantinum-presets",
+    "GITHUB_BRANCH": "main",
+    "ADMIN_LOGINS": "ilyamiro",
+    "ALLOWED_ORIGINS": "https://serpantinum.dev"
+  },
+  "env": {
+    "dev": {
+      "vars": {
+        "ENVIRONMENT": "dev",
+        "GITHUB_REPO": "ilyamiro/serpantinum-presets",
+        "GITHUB_BRANCH": "main",
+        "ADMIN_LOGINS": "admin",
+        "ALLOWED_ORIGINS": "https://serpantinum.dev,http://localhost:3000"
+      },
+      "d1_databases": [
+        { "binding": "DB", "database_name": "presets_db", "database_id": "local-dev", "migrations_dir": "migrations" }
+      ],
+      "ratelimits": [{ "name": "COMMENT_LIMITER", "namespace_id": "1001", "simple": { "limit": 1, "period": 60 } }],
+      "kv_namespaces": [
+        { "binding": "DEV_FILES", "id": "local-dev-files" }
+      ],
+      "triggers": { "crons": [] }
+    }
+  }
+}

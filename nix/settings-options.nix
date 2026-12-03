@@ -25,6 +25,7 @@ let
     weatherInterval = mkOpt types.ints.positive "Minutes between weather refreshes.";
     weatherUnit = mkOpt (types.enum [ "metric" "imperial" "standard" ]) "Units for weather display.";
     quickactions = mkOpt types.bool "Show the quick actions panel.";
+    autoUpdate = mkOpt types.bool "Download updates in the background and install them when the shell restarts.";
     location = mkOption {
       type = freeform {
         city = mkOpt types.str "Location city name.";
@@ -48,34 +49,47 @@ let
     autohideTimeout = mkOpt types.ints.positive "Milliseconds of inactivity before the bar autohides.";
     workspaceCount = mkOpt types.ints.positive "Number of workspace indicators to show.";
     hideEmptyWorkspaces = mkOpt types.bool "Hide unoccupied workspace indicators in the bar.";
-    workspacesStyle = mkOpt (types.enum [ "pills" "numbers" "pacman" ]) "Workspace module display style.";
-    timeStyle = mkOpt (types.enum [ "classic" "material" "badge" ]) "Time module display style.";
+    workspacesStyle = mkOpt (types.enum [ "pills" "numbers" "pacman" "morph" "trace" "christmas" ]) "Workspace module display style.";
+    timeStyle = mkOpt (types.enum [ "classic" "material" "badge" "pill" "christmas" ]) "Time module display style.";
     timeShowDate = mkOpt types.bool "Display date text alongside clock in time module.";
     visBarCount = mkOpt (types.ints.between 4 32) "Number of visualizer frequency bars.";
     visAlignment = mkOpt (types.enum [ "center" "left" "right" "top" "bottom" ]) "Visualizer alignment within the bar.";
     visContinuous = mkOpt types.bool "Render the visualizer as a continuous wave instead of discrete bars.";
-    sysmonStyle = mkOpt (types.enum [ "wave" "circle" ]) "System monitor display style.";
+    sysmonStyle = mkOpt (types.enum [ "wave" "circle" "christmas" ]) "System monitor display style.";
+    sysmonLineThickness = mkOpt (types.numbers.between 1 5) "Line thickness of the system monitor rings (wave and circle styles).";
     sysmonStats = mkOpt (types.listOf (types.enum [ "cpu" "ram" "temp" "disk" ])) "Resource metrics shown by the system monitor.";
-    batStyle = mkOpt (types.enum [ "classic" "minimal" "text" "button" ]) "Battery module display style.";
+    wellbeingStyle = mkOpt (types.enum [ "pill" "text" "circle" "wave" ]) "Screen time module display style.";
+    wellbeingLineThickness = mkOpt (types.numbers.between 1 5) "Line thickness of the wellbeing ring (circle and wave styles).";
+    wellbeingShowTime = mkOpt types.bool "Show today's screen time next to the wellbeing icon.";
+    batStyle = mkOpt (types.enum [ "classic" "minimal" "text" "button" "christmas" ]) "Battery module display style.";
     batShowPercent = mkOpt types.bool "Show the battery charge percentage.";
     batShowIcon = mkOpt types.bool "Show the battery icon.";
-    wifiStyle = mkOpt (types.enum [ "button" "text" ]) "Network module display style.";
+    wifiStyle = mkOpt (types.enum [ "button" "text" "christmas" ]) "Network module display style.";
     wifiShowIcon = mkOpt types.bool "Show the network signal icon.";
     wifiShowName = mkOpt types.bool "Show the connected network name.";
-    btStyle = mkOpt (types.enum [ "button" "text" ]) "Bluetooth module display style.";
+    btStyle = mkOpt (types.enum [ "button" "text" "christmas" ]) "Bluetooth module display style.";
     btShowIcon = mkOpt types.bool "Show the Bluetooth status icon.";
     btShowName = mkOpt types.bool "Show the connected Bluetooth device name.";
-    volStyle = mkOpt (types.enum [ "button" "text" ]) "Volume module display style.";
+    volStyle = mkOpt (types.enum [ "button" "text" "circle" "wave" "christmas" ]) "Volume module display style.";
     volShowIcon = mkOpt types.bool "Show the volume speaker icon.";
     volShowPercent = mkOpt types.bool "Show the volume percentage.";
-    kbStyle = mkOpt (types.enum [ "button" "text" ]) "Keyboard layout module display style.";
+    volLineThickness = mkOpt (types.numbers.between 1 5) "Line thickness of the volume ring (circle and wave styles).";
+    micStyle = mkOpt (types.enum [ "button" "text" "circle" "wave" "christmas" ]) "Microphone module display style.";
+    micShowIcon = mkOpt types.bool "Show the microphone icon.";
+    micShowPercent = mkOpt types.bool "Show the microphone volume percentage.";
+    micLineThickness = mkOpt (types.numbers.between 1 5) "Line thickness of the microphone ring (circle and wave styles).";
+    kbStyle = mkOpt (types.enum [ "button" "text" "christmas" ]) "Keyboard layout module display style.";
     kbShowIcon = mkOpt types.bool "Show the keyboard layout icon.";
     mediaInfoMode = mkOpt (types.enum [ "duration" "author" ]) "Secondary line of the media module: song duration or author.";
     mediaWidth = mkOpt (types.ints.between 80 400) "Width of the media module text area on top and bottom bars, in pixels.";
     mediaShowIcon = mkOpt types.bool "Show the album art or music icon in the media module.";
     mediaShowControls = mkOpt types.bool "Show the previous, play and next buttons in the media module.";
     mediaHideWhenIdle = mkOpt types.bool "Hide the media module while nothing is playing.";
-    mediaStyle = mkOpt (types.enum [ "classic" "ambient" ]) "Media module display style.";
+    mediaStyle = mkOpt (types.enum [ "classic" "ambient" "christmas" "mini" ]) "Media module display style.";
+    mediaShowTime = mkOpt types.bool "Show the playback time in the mini media style. The album art stays visible when this is off.";
+    mediaTimeMode = mkOpt (types.enum [ "elapsed" "remaining" ]) "Time shown by the mini media style: time passed or time left.";
+    weatherStyle = mkOpt (types.enum [ "default" "christmas" ]) "Weather module display style.";
+    weatherShowIcon = mkOpt types.bool "Show the weather condition icon next to the temperature.";
     groupColors = mkOpt (types.attrsOf types.str) "Hex accent colors keyed by grouped module pill ID, e.g. { g_sysmon = \"#ffb59c\"; }.";
     time = mkOption {
       type = freeform {
@@ -204,7 +218,8 @@ let
     verticalPosition = mkOpt (types.ints.between 0 100) "Vertical position percentage across the screen.";
     sound = mkOpt types.bool "Play a sound on incoming notifications.";
     soundFile = mkOpt types.str "Path to the notification sound file.";
-    showEmptyGraphic = mkOpt types.bool "Show empty illustration graphic when notification history is clear.";
+    showEmptyGraphic = mkOpt types.bool "Show an image in the notification center when notification history is clear.";
+    emptyGraphicPath = mkOpt types.str "Absolute path to a custom image for the empty notification center; empty uses the bundled sleeping cat.";
     timeoutLow = mkOpt types.ints.unsigned "Seconds low urgency popups stay on screen (0 = never expire).";
     timeoutNormal = mkOpt types.ints.unsigned "Seconds normal urgency popups stay on screen (0 = never expire).";
     timeoutCritical = mkOpt types.ints.unsigned "Seconds critical urgency popups stay on screen (0 = never expire).";

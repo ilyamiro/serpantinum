@@ -12,7 +12,6 @@ GuideTab {
         if (!visible) {
             generalCfg.flush();
             if (langDropdown.isOpen) langDropdown.closePopup();
-            if (avatarDropdown.isOpen) avatarDropdown.closePopup();
             if (locationPopupLoader.item) locationPopupLoader.item.close();
             isLocEditOpen = false;
         }
@@ -30,7 +29,8 @@ GuideTab {
             "muteSfx": false,
             "sfxVolume": 100,
             "quickactions": true,
-            "dailyPing": true
+            "dailyPing": true,
+            "autoUpdate": true
         })
     }
 
@@ -40,10 +40,10 @@ GuideTab {
     readonly property real sfxVolume: Number(generalSettings.sfxVolume !== undefined ? generalSettings.sfxVolume : 100)
     readonly property bool quickactions: Boolean(generalSettings.quickactions !== undefined ? generalSettings.quickactions : true)
     readonly property bool dailyPing: Boolean(generalSettings.dailyPing !== undefined ? generalSettings.dailyPing : true)
+    readonly property bool autoUpdate: Boolean(generalSettings.autoUpdate !== undefined ? generalSettings.autoUpdate : true)
     property bool isLocEditOpen: false
 
     property alias langDropdown: profileSection.langDropdown
-    property alias avatarDropdown: profileSection.avatarDropdown
     property alias latInput: locationSection.latInput
     property alias lonInput: locationSection.lonInput
 
