@@ -15,6 +15,12 @@ import { signState, STATE_MAX_AGE_MS, verifyState } from "../src/state";
 import { computeScores, LIKE_WEIGHT, MAX_BOOST, RISING_DECAY, TRENDING_DAYS, TRENDING_DECAY } from "../src/trending";
 import { canonicalJson, expandIpv6, ipPrefix, randomId, utcDay } from "../src/util";
 import { DatabaseSync } from "node:sqlite";
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const MIGRATIONS = fileURLToPath(new URL("../migrations/", import.meta.url).href);
+import { EXPLORE_BUDGET, EXPLORE_MAX_DOWNLOADS, EXPLORE_SQL, pickExplore } from "../src/explore";
 import { COLOR_FILTER_SQL, FRESH_SQL, parseListQuery, TAG_FILTER_SQL, TOP_TAGS_SQL } from "../src/presets";
 
 describe("quota", () => {
@@ -172,14 +178,29 @@ describe("helpers", () => {
   });
 });
 
-describe("tag queries", () => {
+function migratedDb(): DatabaseSync {
   const db = new DatabaseSync(":memory:");
-  db.exec("CREATE TABLE presets (id TEXT, tags TEXT, hidden INTEGER)");
-  const add = db.prepare("INSERT INTO presets VALUES (?, ?, ?)");
-  add.run("a", JSON.stringify(["dark", "зима"]), 0);
-  add.run("b", JSON.stringify(["dark", "dark-blue"]), 0);
-  add.run("c", JSON.stringify(["dark", "secret"]), 1);
-  add.run("d", JSON.stringify([]), 0);
+  for (const name of readdirSync(MIGRATIONS).sort()) db.exec(readFileSync(join(MIGRATIONS, name), "utf8"));
+  return db;
+}
+
+function addPreset(db: DatabaseSync, id: string, tags: string[], colors: string[] | null, hidden = 0) {
+  db.prepare(
+    "INSERT INTO presets(id, author_id, name, name_lower, tags, colors, created, palette_json, accent_json, wallpaper_sha256, wallpaper_url, wallpaper_w, wallpaper_h, preview_url, preset_url, hidden) VALUES (?, 1, ?, ?, ?, ?, 0, '{}', '[]', '', '', 1, 1, '', '', ?)",
+  ).run(id, id, id, JSON.stringify(tags), colors ? JSON.stringify(colors) : null, hidden);
+}
+
+describe("tag queries", () => {
+  const db = migratedDb();
+  addPreset(db, "a", ["dark", "зима"], null);
+  addPreset(db, "b", ["dark", "dark-blue"], null);
+  addPreset(db, "c", ["dark", "secret"], null, 1);
+  addPreset(db, "d", [], null);
+  const ids = (tag: string) =>
+    db
+      .prepare(`SELECT p.id FROM presets p WHERE ${TAG_FILTER_SQL} ORDER BY p.id`)
+      .all(tag)
+      .map((r) => r.id);
 
   it("counts tags of visible presets by count then name", () => {
     expect(db.prepare(TOP_TAGS_SQL).all(30)).toEqual([
@@ -191,24 +212,26 @@ describe("tag queries", () => {
   });
 
   it("filters by exact tag", () => {
-    const ids = (tag: string) =>
-      db
-        .prepare(`SELECT p.id FROM presets p WHERE ${TAG_FILTER_SQL} ORDER BY p.id`)
-        .all(tag)
-        .map((r) => r.id);
     expect(ids("dark")).toEqual(["a", "b", "c"]);
     expect(ids("dar")).toEqual([]);
     expect(ids("зима")).toEqual(["a"]);
   });
+
+  it("keeps the tag table in step with updates and deletes", () => {
+    db.prepare("UPDATE presets SET tags = ? WHERE id = 'b'").run(JSON.stringify(["light"]));
+    expect(ids("dark")).toEqual(["a", "c"]);
+    expect(ids("light")).toEqual(["b"]);
+    db.prepare("DELETE FROM presets WHERE id = 'a'").run();
+    expect(ids("зима")).toEqual([]);
+    expect(db.prepare("SELECT COUNT(*) AS n FROM preset_tags").get()).toEqual({ n: 3 });
+  });
 });
 
 describe("color queries", () => {
-  const db = new DatabaseSync(":memory:");
-  db.exec("CREATE TABLE presets (id TEXT, colors TEXT)");
-  const add = db.prepare("INSERT INTO presets VALUES (?, ?)");
-  add.run("a", JSON.stringify(["purple", "blue"]));
-  add.run("b", JSON.stringify(["green", "monochrome"]));
-  add.run("c", null);
+  const db = migratedDb();
+  addPreset(db, "a", [], ["purple", "blue"]);
+  addPreset(db, "b", [], ["green", "monochrome"]);
+  addPreset(db, "c", [], null);
 
   it("filters by color and skips presets without colors", () => {
     const ids = (color: string) =>
@@ -219,6 +242,22 @@ describe("color queries", () => {
     expect(ids("purple")).toEqual(["a"]);
     expect(ids("monochrome")).toEqual(["b"]);
     expect(ids("red")).toEqual([]);
+  });
+});
+
+describe("label backfill", () => {
+  it("fills the tag and color tables from presets that already exist", () => {
+    const db = new DatabaseSync(":memory:");
+    const names = readdirSync(MIGRATIONS).sort();
+    for (const name of names.filter((n) => n < "0013")) db.exec(readFileSync(join(MIGRATIONS, name), "utf8"));
+    addPreset(db, "old", ["dark", "cozy"], ["blue"]);
+    addPreset(db, "plain", [], null);
+    for (const name of names.filter((n) => n >= "0013")) db.exec(readFileSync(join(MIGRATIONS, name), "utf8"));
+    expect(db.prepare("SELECT tag, preset_id FROM preset_tags ORDER BY tag").all()).toEqual([
+      { tag: "cozy", preset_id: "old" },
+      { tag: "dark", preset_id: "old" },
+    ]);
+    expect(db.prepare("SELECT color, preset_id FROM preset_colors").all()).toEqual([{ color: "blue", preset_id: "old" }]);
   });
 });
 
@@ -256,5 +295,46 @@ describe("fresh sql", () => {
       .all(2, now - 14 * day, 2, now, 30 * day, 12)
       .map((r) => r.id);
     expect(ids).toEqual(["newliked", "newsmall", "oldgrowing", "oldtwenty"]);
+  });
+});
+
+describe("explore", () => {
+  const db = new DatabaseSync(":memory:");
+  db.exec("CREATE TABLE users (id INTEGER, login TEXT, avatar TEXT)");
+  db.exec("CREATE TABLE presets (id TEXT, author_id INTEGER, created INTEGER, downloads INTEGER, trending REAL, exposure INTEGER, hidden INTEGER)");
+  db.exec("INSERT INTO users VALUES (1, 'alice', '')");
+  const add = db.prepare("INSERT INTO presets VALUES (?, 1, ?, ?, ?, ?, ?)");
+  const now = 1000 * 86_400_000;
+  const day = 86_400_000;
+  add.run("top", now - day, 5, 50, 0, 0);
+  add.run("fresh", now - day, 0, 0, 0, 0);
+  add.run("halfway", now - 2 * day, 3, 1, 200, 0);
+  add.run("spent", now - day, 1, 0, EXPLORE_BUDGET, 0);
+  add.run("old", now - 8 * day, 0, 0, 0, 0);
+  add.run("grown", now - day, EXPLORE_MAX_DOWNLOADS, 2, 0, 0);
+  add.run("hidden", now - day, 0, 0, 0, 1);
+
+  it("pools new, small presets with budget left outside the trending page", () => {
+    const ids = db
+      .prepare(`${EXPLORE_SQL} ORDER BY p.id`)
+      .all(now - 7 * day, EXPLORE_BUDGET, EXPLORE_MAX_DOWNLOADS, 1)
+      .map((r) => r.id);
+    expect(ids).toEqual(["fresh", "halfway"]);
+  });
+
+  const entry = (id: string, exposure: number) => ({ id, exposure, summary: {} as never });
+
+  it("picks distinct entries, skips excluded ones and stops when the pool runs out", () => {
+    const pool = [entry("a", 0), entry("b", 0), entry("c", 0)];
+    const picks = pickExplore(pool, 5, new Set(["b"])).map((e) => e.id);
+    expect(picks.sort()).toEqual(["a", "c"]);
+    expect(pool).toHaveLength(3);
+  });
+
+  it("favors presets that have been shown less", () => {
+    const pool = [entry("new", 0), entry("seen", 300)];
+    let newFirst = 0;
+    for (let i = 0; i < 2000; i++) if (pickExplore(pool, 1, new Set())[0].id === "new") newFirst++;
+    expect(newFirst / 2000).toBeGreaterThan(0.9);
   });
 });

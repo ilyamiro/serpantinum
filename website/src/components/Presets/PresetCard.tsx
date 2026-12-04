@@ -5,10 +5,11 @@ import styles from './styles.module.css';
 
 interface Props {
   preset: PresetSummary;
+  isNew?: boolean;
   onAuthor: (login: string) => void;
 }
 
-export default function PresetCard({preset, onAuthor}: Props): ReactNode {
+export default function PresetCard({preset, isNew = false, onAuthor}: Props): ReactNode {
   const [a, b] = preset.accent ?? [];
   const placeholder = a && b ? `linear-gradient(135deg, ${a}, ${b})` : undefined;
   return (
@@ -23,6 +24,7 @@ export default function PresetCard({preset, onAuthor}: Props): ReactNode {
             Live
           </span>
         )}
+        {isNew && <span className={styles.newBadge}>New</span>}
       </Link>
       <div className={styles.cardBody}>
         <Link to={`/presets/view?id=${preset.id}`} className={styles.cardTitle}>

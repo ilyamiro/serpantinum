@@ -48,7 +48,7 @@ export interface PresetRow {
   avatar: string;
 }
 
-const SELECT_PRESET = "SELECT p.*, u.login, u.avatar FROM presets p JOIN users u ON u.id = p.author_id";
+export const SELECT_PRESET = "SELECT p.*, u.login, u.avatar FROM presets p JOIN users u ON u.id = p.author_id";
 
 export function summaryOf(row: PresetRow) {
   return {
@@ -192,8 +192,8 @@ async function queryChunk(env: Env, query: ListQuery, after: [number, number, st
     binds.push(query.likedBy);
   }
   if (after) {
-    where.push(`(${column} < ? OR (${column} = ? AND p.created < ?) OR (${column} = ? AND p.created = ? AND p.id < ?))`);
-    binds.push(after[0], after[0], after[1], after[0], after[1], after[2]);
+    where.push(`(${column}, p.created, p.id) < (?, ?, ?)`);
+    binds.push(after[0], after[1], after[2]);
   }
   const sql = `${SELECT_PRESET} WHERE ${where.join(" AND ")} ORDER BY ${column} DESC, p.created DESC, p.id DESC LIMIT ${PAGE_SIZE + 1}`;
   const result = await env.DB.prepare(sql)
@@ -230,8 +230,8 @@ export async function listPresets(ctx: Ctx): Promise<Response> {
 
 export const TOP_TAGS_SQL =
   "SELECT j.value AS tag, COUNT(*) AS count FROM presets p, json_each(p.tags) j WHERE p.hidden = 0 GROUP BY j.value ORDER BY count DESC, tag ASC LIMIT ?";
-export const TAG_FILTER_SQL = "EXISTS (SELECT 1 FROM json_each(p.tags) WHERE value = ?)";
-export const COLOR_FILTER_SQL = "EXISTS (SELECT 1 FROM json_each(COALESCE(p.colors, '[]')) WHERE value = ?)";
+export const TAG_FILTER_SQL = "p.id IN (SELECT preset_id FROM preset_tags WHERE tag = ?)";
+export const COLOR_FILTER_SQL = "p.id IN (SELECT preset_id FROM preset_colors WHERE color = ?)";
 
 export async function listTags(ctx: Ctx): Promise<Response> {
   const version = await listVersion(ctx.env);
@@ -257,6 +257,22 @@ export async function listTags(ctx: Ctx): Promise<Response> {
   return new Response(body, { headers });
 }
 
+export async function snapshotBody(env: Env, key: string, version: number, maxAgeMs: number, build: () => Promise<string>): Promise<string> {
+  const now = Date.now();
+  const row = await env.DB.prepare("SELECT version, body, updated FROM snapshots WHERE key = ?")
+    .bind(key)
+    .first<{ version: number; body: string; updated: number }>();
+  if (row && row.version === version && now - row.updated < maxAgeMs) return row.body;
+  const body = await build();
+  await env.DB.prepare(
+    "INSERT INTO snapshots(key, version, body, updated) VALUES (?, ?, ?, ?) ON CONFLICT(key) DO UPDATE SET version = excluded.version, body = excluded.body, updated = excluded.updated",
+  )
+    .bind(key, version, body, now)
+    .run();
+  return body;
+}
+
+export const FRESH_MAX_AGE_MS = 60 * 60 * 1000;
 export const FRESH_DAYS = 14;
 export const FRESH_AGE_SCALE_DAYS = 30;
 export const FRESH_LIMIT = 12;
@@ -264,16 +280,18 @@ export const FRESH_MIN_DOWNLOADS = 2;
 export const FRESH_SQL = `${SELECT_PRESET} WHERE p.hidden = 0 AND (p.downloads >= ? OR EXISTS (SELECT 1 FROM likes l WHERE l.preset_id = p.id AND l.user_id <> p.author_id)) AND (p.rising > 0 OR p.created > ?) AND p.id NOT IN (SELECT id FROM presets WHERE hidden = 0 ORDER BY trending DESC, created DESC, id DESC LIMIT ?) ORDER BY (p.rising + 1.0) / (p.downloads + 10.0) / (1.0 + (? - p.created) / ?) DESC, p.created DESC, p.id DESC LIMIT ?`;
 
 export async function listFresh(ctx: Ctx): Promise<Response> {
-  const version = await listCacheVersion(ctx.env);
+  const version = await listVersion(ctx.env);
   const key = new Request(`https://list-cache.invalid/v1/fresh?v=${version}`);
   const cache = caches.default;
   const hit = await cache.match(key);
   if (hit) return new Response(hit.body, { status: hit.status, headers: hit.headers });
-  const now = Date.now();
-  const result = await ctx.env.DB.prepare(FRESH_SQL)
-    .bind(FRESH_MIN_DOWNLOADS, now - FRESH_DAYS * 86_400_000, PAGE_SIZE, now, FRESH_AGE_SCALE_DAYS * 86_400_000, FRESH_LIMIT)
-    .all<PresetRow>();
-  const body = JSON.stringify({ presets: result.results.map(summaryOf) });
+  const body = await snapshotBody(ctx.env, "fresh", version, FRESH_MAX_AGE_MS, async () => {
+    const now = Date.now();
+    const result = await ctx.env.DB.prepare(FRESH_SQL)
+      .bind(FRESH_MIN_DOWNLOADS, now - FRESH_DAYS * 86_400_000, PAGE_SIZE, now, FRESH_AGE_SCALE_DAYS * 86_400_000, FRESH_LIMIT)
+      .all<PresetRow>();
+    return JSON.stringify({ presets: result.results.map(summaryOf) });
+  });
   const headers = { "Content-Type": "application/json; charset=utf-8", "Cache-Control": `public, max-age=${LIST_TTL}` };
   ctx.ec.waitUntil(cache.put(key, new Response(body, { headers })));
   return new Response(body, { headers });

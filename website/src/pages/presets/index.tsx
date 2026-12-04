@@ -1,9 +1,10 @@
-import {useCallback, useEffect, useRef, useState, type ReactNode} from 'react';
+import {useCallback, useEffect, useMemo, useRef, useState, type ReactNode} from 'react';
 import Layout from '@theme/Layout';
 import BrowserOnly from '@docusaurus/BrowserOnly';
 import AuthBar from '@site/src/components/Presets/AuthBar';
 import FreshPicks, {useFreshPicks} from '@site/src/components/Presets/FreshPicks';
 import PresetCard from '@site/src/components/Presets/PresetCard';
+import {useExplorePicks, withExplorePicks} from '@site/src/components/Presets/explore';
 import {
   apiFetch,
   errorText,
@@ -184,7 +185,13 @@ function Browse(): ReactNode {
     selectAuthor(mine ? '' : session.me.login);
   };
 
-  const fresh = useFreshPicks(base, sort === 'trending' && !debounced && !tag && !color && !author && !liked);
+  const browsingTrending = sort === 'trending' && !debounced && !tag && !color && !author && !liked;
+  const fresh = useFreshPicks(base, browsingTrending);
+  const explorePicks = useExplorePicks(base, browsingTrending, loading || error ? 0 : items.length);
+  const cards = useMemo(
+    () => withExplorePicks(items, explorePicks, new Set([...items, ...fresh].map((preset) => preset.id))),
+    [items, explorePicks, fresh],
+  );
 
   const chipTags = tag && !topTags.some((entry) => entry.tag === tag) ? [{tag, count: 0}, ...topTags] : topTags;
   const visibleTags = chipTags.filter((entry, index) => index < VISIBLE_TAGS || entry.tag === tag);
@@ -374,8 +381,8 @@ function Browse(): ReactNode {
               </div>
             )}
             {!loading &&
-              items.map((preset) => (
-                <PresetCard key={preset.id} preset={preset} onAuthor={selectAuthor} />
+              cards.map(({preset, isNew}) => (
+                <PresetCard key={preset.id} preset={preset} isNew={isNew} onAuthor={selectAuthor} />
               ))}
           </div>
 

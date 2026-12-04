@@ -3,6 +3,7 @@ import { deleteComment, listComments, postComment } from "./comments";
 import { runCron } from "./cron";
 import type { Env } from "./env";
 import { ApiError } from "./errors";
+import { listExplore } from "./explore";
 import type { Ctx } from "./http";
 import { corsHeaders, errorResponse, json } from "./http";
 import { deletePreset, getPreset, like, listFresh, listPresets, listTags, recordDownload, report, setBanned, setHidden, unlike } from "./presets";
@@ -18,6 +19,7 @@ const routes: [string, RegExp, Handler][] = [
   ["POST", /^\/v1\/presets$/, uploadPreset],
   ["GET", /^\/v1\/tags$/, listTags],
   ["GET", /^\/v1\/fresh$/, listFresh],
+  ["GET", /^\/v1\/explore$/, listExplore],
   ["GET", new RegExp(`^/v1/presets/${ID}$`), getPreset],
   ["DELETE", new RegExp(`^/v1/presets/${ID}$`), deletePreset],
   ["POST", new RegExp(`^/v1/presets/${ID}/download$`), recordDownload],

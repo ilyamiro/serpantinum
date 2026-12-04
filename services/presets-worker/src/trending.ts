@@ -1,5 +1,5 @@
 export const TRENDING_DAYS = 21;
-export const TRENDING_DECAY = 0.85;
+export const TRENDING_DECAY = 0.82;
 export const LIKE_WEIGHT = 3;
 export const RECENT_DAYS = 3;
 export const BASELINE_DAYS = 11;

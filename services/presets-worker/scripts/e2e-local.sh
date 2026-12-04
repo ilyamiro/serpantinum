@@ -343,6 +343,8 @@ req GET '/v1/presets?sort=trending&tag=minimal' '' >/dev/null
 expect_eq "trending puts the downloaded preset first" "$(jq -r '.presets[0].id' "$BODY")" "$ID_BOB"
 expect_eq "suggestions" "$(req GET '/v1/fresh' '')" 200
 expect_eq "suggestions leave out presets on the first trending page" "$(jq '.presets | length' "$BODY")" 0
+expect_eq "new preset slots" "$(req GET '/v1/explore?n=4&exclude=bad!,abcdef' '')" 200
+expect_eq "new preset slots leave out presets on the first trending page" "$(jq '.presets | length' "$BODY")" 0
 
 echo "reports and moderation"
 expect_eq "report needs auth" "$(req POST "/v1/presets/$ID2/report" '' -H 'Content-Type: application/json' -d '{"reason":"x"}')" 401
