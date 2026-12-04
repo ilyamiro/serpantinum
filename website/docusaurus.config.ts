@@ -33,7 +33,7 @@ const config: Config = {
     presetsApi:
       process.env.NODE_ENV === 'development'
         ? 'http://localhost:8787'
-        : 'https://serpantinum-presets.ilyamiro-work.workers.dev',
+        : 'https://api.serpantinum.dev',
   },
 
   clientModules: [require.resolve('./src/clientModules/themeMotion.ts')],

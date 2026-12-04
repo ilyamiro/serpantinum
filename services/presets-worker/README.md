@@ -1,6 +1,6 @@
 # Serpantinum presets worker
 
-Cloudflare Worker behind `https://serpantinum-presets.ilyamiro-work.workers.dev`. It stores metadata, sessions, likes and counters in D1 and writes preset files to the GitHub repo `ilyamiro/serpantinum-presets`. No bulk bytes are served by Cloudflare: preview, `preset.json` and wallpaper are fetched straight from GitHub.
+Cloudflare Worker behind `https://api.serpantinum.dev`, also reachable at `https://serpantinum-presets.ilyamiro-work.workers.dev` for installed shells. It stores metadata, sessions, likes and counters in D1 and writes preset files to the GitHub repo `ilyamiro/serpantinum-presets`. No bulk bytes are served by Cloudflare: preview, `preset.json` and wallpaper are fetched straight from GitHub.
 
 ## Local development
 
@@ -86,7 +86,7 @@ Nothing below has been run. Do it in this order.
 1. **Data repo**: `ilyamiro/serpantinum-presets` must exist with at least one commit on `main` (a README is enough). Only the worker writes to it.
 2. **D1**: `npx wrangler d1 create presets_db`, copy the printed `database_id` into `wrangler.jsonc` (`d1_databases[0].database_id`, top level, not `env.dev`).
 3. **Migrations**: `npx wrangler d1 migrations apply presets_db --remote`.
-4. **GitHub OAuth app** (Settings, Developer settings, OAuth Apps): homepage `https://serpantinum.dev`, callback URL `https://serpantinum-presets.ilyamiro-work.workers.dev/v1/auth/callback`. No scopes are requested. Note the client id and generate a client secret.
+4. **GitHub OAuth app** (Settings, Developer settings, OAuth Apps): homepage `https://serpantinum.dev`, callback URL `https://api.serpantinum.dev/v1/auth/callback`. No scopes are requested. Note the client id and generate a client secret.
 5. **Fine-grained PAT** (Settings, Developer settings, Fine-grained tokens): resource owner `ilyamiro`, repository access only `ilyamiro/serpantinum-presets`, permission Contents: read and write (Metadata read is implicit). It expires, so put the expiry date in your calendar and rotate it before then with `npx wrangler secret put GITHUB_TOKEN`. When it expires every upload and delete fails with `github_failed`.
 6. **Secrets** (`npx wrangler secret put <NAME>`):
    - `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` from step 4
@@ -96,8 +96,8 @@ Nothing below has been run. Do it in this order.
    - optional `TELEGRAM_TOKEN`, `TELEGRAM_CHAT_ID` for new-upload notifications
 7. **Vars** in `wrangler.jsonc` are already set: `GITHUB_REPO=ilyamiro/serpantinum-presets`, `GITHUB_BRANCH=main`, `ADMIN_LOGINS=ilyamiro`, `ALLOWED_ORIGINS=https://serpantinum.dev` (dev adds `http://localhost:3000`), `ENVIRONMENT=production`. Do not set `ENVIRONMENT=dev` in production: it enables dev-login.
 8. **Deploy**: `npx wrangler deploy`.
-9. **Domain**: the worker is served at `serpantinum-presets.ilyamiro-work.workers.dev`. A custom domain needs the zone on Cloudflare; if `serpantinum.dev` moves there, add it under Settings, Domains & Routes and update `apiBase` in `CommunityPresets.qml`, `presetsApi` in `website/docusaurus.config.ts` and the OAuth callback URL.
-10. **Smoke test**: `curl https://serpantinum-presets.ilyamiro-work.workers.dev/v1/presets` returns `{"presets":[],"next":null}`; `https://serpantinum-presets.ilyamiro-work.workers.dev/v1/auth/dev-login?login=x` returns 404; sign in through the site, upload a preset, check the release `p-<id>` and `presets/<id>/` in the data repo.
+9. **Domain**: `routes` in `wrangler.jsonc` attaches the custom domain `api.serpantinum.dev` (the `serpantinum.dev` zone is on Cloudflare) and `workers_dev` keeps `serpantinum-presets.ilyamiro-work.workers.dev` up, because `apiBase` in `CommunityPresets.qml` points there. The edge cache only works on the custom domain. The zone's Browser Cache TTL is set to Respect Existing Headers, so browsers keep the worker's `max-age`.
+10. **Smoke test**: `curl https://api.serpantinum.dev/v1/presets` returns `{"presets":[],"next":null}`; `https://api.serpantinum.dev/v1/auth/dev-login?login=x` returns 404; sign in through the site, upload a preset, check the release `p-<id>` and `presets/<id>/` in the data repo.
 
 GitHub release asset digests (`sha256:...`) are compared with `wallpaperSha256` and `videoSha256` when GitHub returns them; the upload is rolled back on mismatch.
 

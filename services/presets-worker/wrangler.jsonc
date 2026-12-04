@@ -3,6 +3,8 @@
   "main": "src/index.ts",
   "compatibility_date": "2026-11-01",
   "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "routes": [{ "pattern": "api.serpantinum.dev", "custom_domain": true }],
   "d1_databases": [
     { "binding": "DB", "database_name": "presets_db", "database_id": "2c1c6ba1-2f3f-4e50-b486-fd3db88380e4", "migrations_dir": "migrations" }
   ],
