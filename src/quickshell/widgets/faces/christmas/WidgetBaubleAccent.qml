@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import "../../../"
+import "../../../reusables"
 import "../../../bar/faces/christmas"
 
 Item {
@@ -124,7 +125,17 @@ Item {
     Item {
         id: spark
         visible: accent.showSparkle && accent.diameter >= 40
-        property real tw: 0
+        FestiveTimeline {
+            id: sparkTimeline
+            running: accent.running && spark.visible && accent.visible
+        }
+        readonly property real tw: sparkTimeline.running
+            ? Festive.sequence(sparkTimeline.elapsed * 1000, 0, [
+                [null, 1800 + (accent.seed * 313) % 1600, 0],
+                [1, 480, 1],
+                [0, 640, 1]
+            ])
+            : 0
         width: Math.max(5, 8.5 * accent.u)
         height: width
         x: {
@@ -135,14 +146,6 @@ Item {
         opacity: accent.running ? (0.18 + 0.78 * tw) : 0.45
         scale: 0.65 + 0.45 * tw
         rotation: tw * 45
-
-        SequentialAnimation on tw {
-            running: accent.running && spark.visible && accent.visible
-            loops: Animation.Infinite
-            PauseAnimation { duration: 1800 + (accent.seed * 313) % 1600 }
-            NumberAnimation { to: 1; duration: 480; easing.type: Easing.InOutSine }
-            NumberAnimation { to: 0; duration: 640; easing.type: Easing.InOutSine }
-        }
 
         Rectangle {
             anchors.centerIn: parent

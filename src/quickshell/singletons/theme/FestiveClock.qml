@@ -6,7 +6,7 @@ RefCountedService {
     id: root
 
     property real time: 0
-    property real tickRate: 30
+    property real tickRate: 12
     property real lastTick: 0
 
     Timer {

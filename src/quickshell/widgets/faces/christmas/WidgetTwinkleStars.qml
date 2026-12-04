@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import "../../../"
+import "../../../reusables"
 
 Item {
     id: starsRoot
@@ -47,6 +48,11 @@ Item {
         return out;
     }
 
+    FestiveTimeline {
+        id: twinkleTimeline
+        running: starsRoot.running && starsRoot.visible && starsRoot.spots.length > 0
+    }
+
     Repeater {
         model: starsRoot.spots
         delegate: Item {
@@ -57,16 +63,14 @@ Item {
             height: width
             x: Math.max(0, Math.min(starsRoot.width - width, starsRoot.width * modelData.fx - width / 2))
             y: Math.max(0, Math.min(starsRoot.height - height, starsRoot.height * modelData.fy - height / 2))
-            property real tw: 0.25
-
-            SequentialAnimation on tw {
-                running: starsRoot.running && starsRoot.visible
-                loops: Animation.Infinite
-                PauseAnimation { duration: (starItem.index * 470 + starsRoot.seed * 13) % 1300 }
-                NumberAnimation { to: 1.0; duration: starItem.modelData.period; easing.type: Easing.InOutSine }
-                NumberAnimation { to: 0.25; duration: starItem.modelData.period; easing.type: Easing.InOutSine }
-                PauseAnimation { duration: Math.round(starItem.modelData.period * 0.6) }
-            }
+            readonly property real tw: twinkleTimeline.running
+                ? Festive.sequence(twinkleTimeline.elapsed * 1000, 0.25, [
+                    [null, (starItem.index * 470 + starsRoot.seed * 13) % 1300, 0],
+                    [1.0, starItem.modelData.period, 1],
+                    [0.25, starItem.modelData.period, 1],
+                    [null, Math.round(starItem.modelData.period * 0.6), 0]
+                ])
+                : 0.25
 
             opacity: starsRoot.maxOpacity * (starsRoot.running ? tw : 0.65)
             scale: 0.58 + 0.42 * tw

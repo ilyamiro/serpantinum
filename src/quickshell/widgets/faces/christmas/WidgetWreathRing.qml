@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import "../../../"
+import "../../../reusables"
 
 Item {
     id: wreath
@@ -120,6 +121,11 @@ Item {
         }
     }
 
+    FestiveTimeline {
+        id: glowTimeline
+        running: wreath.running && wreath.visible && wreath.diameter >= 64 && wreath.lightCount > 0
+    }
+
     Repeater {
         model: wreath.diameter >= 64 ? Math.max(0, Math.min(12, wreath.lightCount)) : 0
         delegate: Item {
@@ -130,20 +136,18 @@ Item {
             readonly property color lightColor: colors[index % colors.length]
             readonly property real angle: (index / total) * Math.PI * 2 + Math.PI / total
             readonly property real dotSize: Math.max(2.2, 3.0 * wreath.u)
-            property real glow: 1.0
+            readonly property real glow: glowTimeline.running
+                ? Festive.sequence(glowTimeline.elapsed * 1000, 1.0, [
+                    [null, (rimLight.index * 370) % 1400, 0],
+                    [0.3, 850 + rimLight.index * 90, 1],
+                    [1.0, 850 + rimLight.index * 90, 1]
+                ])
+                : 1.0
 
             width: dotSize * 3.0
             height: width
             x: wreath.cx + Math.cos(angle) * wreath.ringR - width / 2
             y: wreath.cy + Math.sin(angle) * wreath.ringR - height / 2
-
-            SequentialAnimation on glow {
-                running: wreath.running && wreath.visible
-                loops: Animation.Infinite
-                PauseAnimation { duration: (rimLight.index * 370) % 1400 }
-                NumberAnimation { to: 0.3; duration: 850 + rimLight.index * 90; easing.type: Easing.InOutSine }
-                NumberAnimation { to: 1.0; duration: 850 + rimLight.index * 90; easing.type: Easing.InOutSine }
-            }
 
             Rectangle {
                 anchors.centerIn: parent

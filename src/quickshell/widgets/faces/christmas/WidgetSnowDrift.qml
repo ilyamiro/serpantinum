@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import "../../../"
+import "../../../reusables"
 import "../../../bar/faces/christmas"
 
 Item {
@@ -36,28 +37,24 @@ Item {
         return out;
     }
 
+    FestiveTimeline {
+        id: driftTimeline
+        running: driftRoot.running && driftRoot.visible && driftRoot.roomForFlakes && driftRoot.activeCount > 0
+    }
+
     Repeater {
         model: driftRoot.flakes
         delegate: Item {
             id: flakeHost
             required property var modelData
             required property int index
-            property real fallRaw: modelData.phase
-            readonly property real fall: fallRaw % 1
+            readonly property real fall: (modelData.phase + (driftTimeline.elapsed * 1000) / Math.max(1, modelData.dur)) % 1
             readonly property real safeU: Math.max(0.45, driftRoot.u)
             width: Math.max(5, modelData.size * safeU)
             height: width
             x: driftRoot.width * modelData.lane + Math.sin(fall * Math.PI * 3 + index * 1.4) * 9 * safeU - width / 2
             y: -height + (driftRoot.height + height * 2) * fall
             opacity: driftRoot.maxOpacity
-
-            NumberAnimation on fallRaw {
-                running: driftRoot.running && driftRoot.visible && driftRoot.roomForFlakes
-                from: flakeHost.modelData.phase
-                to: flakeHost.modelData.phase + 1
-                duration: flakeHost.modelData.dur
-                loops: Animation.Infinite
-            }
 
             FestiveSnowflake {
                 anchors.fill: parent

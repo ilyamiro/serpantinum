@@ -7,7 +7,8 @@ Item {
     id: root
     required property var host
 
-    readonly property real unitH: Math.max(1, height)
+    readonly property bool layoutReady: width > 1 && height > 1
+    readonly property real unitH: Math.max(host.s(300), height)
     readonly property real cardHeight: unitH * 0.36
     readonly property real cardWidth: cardHeight * 0.74
     readonly property real centerWidth: cardHeight * 16 / 9
@@ -20,6 +21,13 @@ Item {
     readonly property bool snapping: host.isFilterAnimating || host.isModelChanging
 
     readonly property int settled: host.pickerView.settledIndex
+
+    onLayoutReadyChanged: {
+        if (layoutReady && root.host.pickerView.currentIndex >= 0) {
+            list.forceLayout();
+            list.positionViewAtIndex(root.host.pickerView.currentIndex, ListView.Center);
+        }
+    }
 
     MouseArea {
         anchors.fill: parent
@@ -36,18 +44,24 @@ Item {
     Connections {
         target: root.host
         function onSnapRequested(index) {
+            if (!root.layoutReady) return;
             list.forceLayout();
             list.positionViewAtIndex(index, ListView.Center);
         }
     }
 
     Loader {
-        anchors.fill: parent
-        active: Festive.decorations
+        readonly property real wireHookY: root.stageY - root.cardHeight * 0.5 - root.host.toolbarGap + root.host.s(4)
+        readonly property real wirePad: root.host.s(8)
+        anchors.left: parent.left
+        anchors.right: parent.right
+        y: wireHookY - wirePad
+        height: root.host.s(22) + wirePad * 2
+        active: Festive.decorations && root.layoutReady
         sourceComponent: Component {
             WallpaperLightString {
                 host: root.host
-                readonly property real hookY: root.stageY - root.cardHeight * 0.5 - root.host.toolbarGap + root.host.s(4)
+                readonly property real hookY: root.host.s(8)
                 readonly property int swags: Math.max(3, Math.round(root.width / root.host.s(380)))
                 readonly property real sag: root.host.s(22)
                 function swagPoint(i, t) {
@@ -81,7 +95,7 @@ Item {
         id: list
         anchors.fill: parent
         orientation: ListView.Horizontal
-        model: root.host.wallpaperModel
+        model: root.layoutReady ? root.host.wallpaperModel : null
         currentIndex: root.host.pickerView.currentIndex
         interactive: false
         keyNavigationEnabled: false
