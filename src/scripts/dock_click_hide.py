@@ -61,26 +61,33 @@ class Hyprland:
         self.lua = hyprctl("eval", "local active = hl")[0] == "ok"
 
     def snapshot(self):
-        focused = hypr_json("activewindow").get("address")
+        focused = self.normalize(hypr_json("activewindow").get("address", ""))
+        last_workspace = {} if focused else hypr_json("activeworkspace")
+        last_window = self.normalize(last_workspace.get("lastwindow", ""))
         windows = {}
         for item in hypr_json("clients"):
-            address = item.get("address", "")
+            address = self.normalize(item.get("address", ""))
             workspace = item.get("workspace", {})
-            if not re.fullmatch(r"0x[0-9a-f]+", address, re.IGNORECASE) or not workspace.get("name"):
+            if not address or not workspace.get("name"):
                 continue
             if not item.get("mapped", True):
                 continue
-            windows[address.lower()] = Window(
-                address.lower(),
+            active = address == focused or (
+                address == last_window and workspace["id"] == last_workspace.get("id")
+                and not item.get("hidden", False)
+            )
+            windows[address] = Window(
+                address,
                 Workspace(workspace["id"], workspace["name"]),
                 f"{item.get('pid')}:{item.get('initialClass') or item.get('class')}",
-                address == focused,
+                active,
                 item.get("pinned", False),
             )
         return windows, {}
 
     def normalize(self, value):
-        address = value.lower().removeprefix("address:").removeprefix("0x")
+        address = str(value).strip().lower().removeprefix("address:").removeprefix("0x")
+        address = address.lstrip("0")
         return f"0x{address}" if re.fullmatch(r"[0-9a-f]+", address) else None
 
     def holding_workspace(self, window, windows, workspaces, state, save):
@@ -125,6 +132,12 @@ class Hyprland:
             output, status = hyprctl("dispatch", "focuswindow", selector)
         if status or output != "ok":
             raise RuntimeError(f"Hyprland could not focus the window: {output}")
+        for attempt in range(4):
+            if self.normalize(hypr_json("activewindow").get("address", "")) == window_id:
+                return
+            if attempt < 3:
+                time.sleep(0.05)
+        raise RuntimeError("Hyprland did not confirm window focus")
 
     def at_workspace(self, window, workspace):
         if workspace.name == self.holder or workspace.id < 1:
@@ -250,21 +263,31 @@ def confirm_move(backend, window_id, destination):
     raise RuntimeError("The compositor did not confirm the window move")
 
 
-def handle_click(backend, path, candidates, allow_hide, restore_all=False):
+def handle_click(backend, path, candidates, allow_hide, restore_all=False, app=""):
     state = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
     records = state.setdefault("windows", {})
 
     def save():
         write_state(path, state)
 
-    windows, workspaces = backend.snapshot()
-    for window_id, item in list(records.items()):
-        window = windows.get(window_id)
-        if not window or window.identity != item["identity"] or window.workspace.name != backend.holder:
-            del records[window_id]
-    save()
+    if not restore_all and not candidates and not any(app and rec.get("app") == app for rec in records.values()):
+        return USE_NORMAL_CLICK
 
-    restore_ids = [window_id for window_id in reversed(records) if restore_all or window_id in candidates]
+    windows, workspaces = backend.snapshot()
+    stale = [
+        window_id for window_id, item in records.items()
+        if window_id not in windows or windows[window_id].identity != item["identity"]
+        or windows[window_id].workspace.name != backend.holder
+    ]
+    if stale:
+        for window_id in stale:
+            del records[window_id]
+        save()
+
+    restore_ids = [
+        window_id for window_id in reversed(records)
+        if restore_all or window_id in candidates or (app and records[window_id].get("app") == app)
+    ]
     for window_id in restore_ids:
         origin = Workspace(**records[window_id]["workspace"])
         destination = backend.destination(origin, workspaces)
@@ -289,7 +312,7 @@ def handle_click(backend, path, candidates, allow_hide, restore_all=False):
     destination = backend.holding_workspace(window, windows, workspaces, state, save)
     if destination is None:
         return USE_NORMAL_CLICK
-    records[window.id] = {"identity": window.identity, "workspace": asdict(window.workspace)}
+    records[window.id] = {"identity": window.identity, "workspace": asdict(window.workspace), "app": app}
     save()
     backend.move(window.id, destination, False)
     confirm_move(backend, window.id, destination)
@@ -301,6 +324,7 @@ def main():
     parser.add_argument("backend", choices=("niri", "hyprland"))
     parser.add_argument("mode", choices=("hide", "restore", "restore-all"))
     parser.add_argument("windows", nargs="?", default="[]")
+    parser.add_argument("--app", default="", help="Desktop entry used to restore an app while its window list refreshes")
     args = parser.parse_args()
 
     try:
@@ -313,10 +337,10 @@ def main():
         window_ids = json.loads(args.windows)
         if not isinstance(window_ids, list):
             raise ValueError("Expected a list of compositor window IDs")
-        candidates = {backend.normalize(str(value)) for value in window_ids}
+        candidates = {window_id for value in window_ids if (window_id := backend.normalize(str(value)))}
         with (directory / f"{key}.lock").open("a") as lock:
             fcntl.flock(lock, fcntl.LOCK_EX)
-            return handle_click(backend, path, candidates, args.mode == "hide", args.mode == "restore-all")
+            return handle_click(backend, path, candidates, args.mode == "hide", args.mode == "restore-all", args.app)
     except (KeyError, OSError, RuntimeError, ValueError, subprocess.TimeoutExpired) as error:
         print(f"Dock window visibility: {error}", file=sys.stderr)
         return 1

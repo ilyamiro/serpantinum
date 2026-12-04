@@ -442,38 +442,45 @@ DockWindowState {
         if (compositor !== "hyprland" && compositor !== "niri") return false;
 
         let info = dockWindow.getRunningInfoForApp(desktopId);
-        if (!info || !info.hasWindows) return false;
-
-        let windows = info.here.concat(info.elsewhere);
+        let windows = info ? info.here.concat(info.elsewhere) : [];
         let hidden = windows.some(function(win) {
             if (compositor === "niri") return win.workspaceName === "serpantinum-dock-hidden";
             return win.workspaceLabel === "special:serpantinum-dock-hidden";
         });
         let canHide = dockWindow.focusRunning && dockWindow.rawDockSettings.hideFocusedOnClick === true;
-        if (!hidden && !(canHide && windows.some(function(win) { return win.focused; }))) return false;
-        if (visibilityProcess.running) return true;
+        if (!canHide && !hidden) return false;
 
-        let scriptUrl = Qt.resolvedUrl("../../scripts/dock_click_hide.py");
-        let script = decodeURIComponent(String(scriptUrl).replace(/^file:\/\//, ""));
+        let script = Caching.serpantinumDir ? Caching.serpantinumDir + "/scripts/dock_click_hide.py"
+                                           : Quickshell.shellPath("../scripts/dock_click_hide.py");
         let ids = windows.map(function(win) { return String(win.nativeId); });
-        visibilityProcess.pendingApp = desktopId;
-        visibilityProcess.pendingModifiers = modifiers;
-        visibilityProcess.command = ["python3", "-I", script, compositor, canHide ? "hide" : "restore", JSON.stringify(ids)];
-        visibilityProcess.running = true;
+        let app = String(desktopId).toLowerCase().replace(/\.desktop$/, "");
+        visibilityProcess.queue.push({
+            app: desktopId, modifiers: modifiers,
+            command: ["python3", "-I", script, compositor, canHide ? "hide" : "restore", JSON.stringify(ids), "--app=" + app]
+        });
+        visibilityProcess.startNext();
         return true;
     }
 
     Process {
         id: visibilityProcess
-        property string pendingApp: ""
-        property int pendingModifiers: 0
+        property var queue: []
+        property var current: null
+        function startNext() {
+            if (current || !queue.length) return;
+            current = queue.shift();
+            command = current.command;
+            running = true;
+        }
         stderr: SplitParser {
             onRead: function(line) { console.warn(line); }
         }
         onExited: function(exitCode) {
-            if (exitCode === 3) {
-                dockWindow.activateOrLaunch(pendingApp, pendingModifiers, true);
-            }
+            let finished = current;
+            current = null;
+            if (exitCode !== 0 && finished)
+                dockWindow.activateOrLaunch(finished.app, finished.modifiers, true);
+            Qt.callLater(visibilityProcess.startNext);
         }
     }
 
