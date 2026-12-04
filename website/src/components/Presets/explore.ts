@@ -1,13 +1,18 @@
-import {useCallback, useEffect, useRef, useState} from 'react';
+import {useCallback, useEffect, useRef, useState, type MutableRefObject} from 'react';
 import {apiFetch, type PresetSummary} from './api';
 
 const MIN_GAP = 2;
 const MAX_GAP = 5;
 const MAX_PER_REQUEST = 12;
 
-export function useExplorePicks(base: string, enabled: boolean, shown: number): PresetSummary[] {
-  const [picks, setPicks] = useState<PresetSummary[]>([]);
-  const picksRef = useRef<PresetSummary[]>([]);
+export function useExplorePicks(
+  base: string,
+  enabled: boolean,
+  shown: number,
+  initial: PresetSummary[] = [],
+): PresetSummary[] {
+  const [picks, setPicks] = useState<PresetSummary[]>(initial);
+  const picksRef = useRef<PresetSummary[]>(initial);
 
   useEffect(() => {
     if (enabled && shown > 0) return;
@@ -37,12 +42,11 @@ export function useExplorePicks(base: string, enabled: boolean, shown: number): 
   return enabled ? picks : [];
 }
 
-export function useExploreGaps(): (slot: number) => number {
-  const gaps = useRef<number[]>([]);
+export function useExploreGaps(gaps: MutableRefObject<number[]>): (slot: number) => number {
   return useCallback((slot: number) => {
     while (gaps.current.length <= slot) gaps.current.push(MIN_GAP + Math.floor(Math.random() * (MAX_GAP - MIN_GAP + 1)));
     return gaps.current[slot];
-  }, []);
+  }, [gaps]);
 }
 
 export function withExplorePicks(

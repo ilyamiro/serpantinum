@@ -125,6 +125,15 @@ function View(): ReactNode {
     [],
   );
 
+  useLayoutEffect(() => {
+    const forget = () => sessionStorage.removeItem('presets:browse');
+    window.addEventListener('pagehide', forget);
+    return () => {
+      window.removeEventListener('pagehide', forget);
+      if (!/\/presets(\/view)?\/?$/.test(window.location.pathname)) forget();
+    };
+  }, []);
+
   const install = () => {
     if (!preset) return;
     setHint(false);

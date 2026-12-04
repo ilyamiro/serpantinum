@@ -1,4 +1,4 @@
-import {useEffect, useState, type ReactNode} from 'react';
+import {useEffect, useRef, useState, type ReactNode} from 'react';
 import {apiFetch, type PresetSummary} from './api';
 import PresetListItem from './PresetListItem';
 import styles from './styles.module.css';
@@ -15,10 +15,15 @@ function shuffled<T>(items: T[]): T[] {
   return out;
 }
 
-export function useFreshPicks(base: string, enabled: boolean): PresetSummary[] {
-  const [items, setItems] = useState<PresetSummary[]>([]);
+export function useFreshPicks(base: string, enabled: boolean, initial: PresetSummary[] = []): PresetSummary[] {
+  const [items, setItems] = useState<PresetSummary[]>(initial);
+  const restoredRef = useRef(initial.length > 0);
   useEffect(() => {
-    if (!enabled) return;
+    if (!enabled) {
+      restoredRef.current = false;
+      return;
+    }
+    if (restoredRef.current) return;
     let cancelled = false;
     apiFetch<{presets: PresetSummary[]}>(base, '/v1/fresh', {auth: false})
       .then((data) => {
