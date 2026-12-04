@@ -1,8 +1,8 @@
 import {useCallback, useEffect, useRef, useState} from 'react';
 import {apiFetch, type PresetSummary} from './api';
 
-const MIN_GAP = 3;
-const MAX_GAP = 6;
+const MIN_GAP = 2;
+const MAX_GAP = 5;
 const MAX_PER_REQUEST = 12;
 
 export function useExplorePicks(base: string, enabled: boolean, shown: number): PresetSummary[] {
