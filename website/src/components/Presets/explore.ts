@@ -1,7 +1,8 @@
-import {useEffect, useRef, useState} from 'react';
+import {useCallback, useEffect, useRef, useState} from 'react';
 import {apiFetch, type PresetSummary} from './api';
 
-export const EXPLORE_EVERY = 4;
+const MIN_GAP = 3;
+const MAX_GAP = 6;
 const MAX_PER_REQUEST = 12;
 
 export function useExplorePicks(base: string, enabled: boolean, shown: number): PresetSummary[] {
@@ -15,7 +16,7 @@ export function useExplorePicks(base: string, enabled: boolean, shown: number): 
   }, [enabled, shown]);
 
   useEffect(() => {
-    const wanted = Math.min(MAX_PER_REQUEST, Math.floor(shown / (EXPLORE_EVERY - 1)) - picksRef.current.length);
+    const wanted = Math.min(MAX_PER_REQUEST, Math.floor(shown / MIN_GAP) - picksRef.current.length);
     if (!enabled || wanted <= 0) return;
     let cancelled = false;
     const params = new URLSearchParams({n: String(wanted)});
@@ -36,12 +37,31 @@ export function useExplorePicks(base: string, enabled: boolean, shown: number): 
   return enabled ? picks : [];
 }
 
-export function withExplorePicks(items: PresetSummary[], picks: PresetSummary[], taken: Set<string>) {
+export function useExploreGaps(): (slot: number) => number {
+  const gaps = useRef<number[]>([]);
+  return useCallback((slot: number) => {
+    while (gaps.current.length <= slot) gaps.current.push(MIN_GAP + Math.floor(Math.random() * (MAX_GAP - MIN_GAP + 1)));
+    return gaps.current[slot];
+  }, []);
+}
+
+export function withExplorePicks(
+  items: PresetSummary[],
+  picks: PresetSummary[],
+  taken: Set<string>,
+  gap: (slot: number) => number,
+) {
   const queue = picks.filter((preset) => !taken.has(preset.id));
   const out: {preset: PresetSummary; isNew: boolean}[] = [];
+  let slot = 0;
+  let next = gap(0);
   items.forEach((preset, index) => {
     out.push({preset, isNew: false});
-    if ((index + 1) % (EXPLORE_EVERY - 1) === 0 && queue.length > 0) out.push({preset: queue.shift()!, isNew: true});
+    if (index + 1 === next && queue.length > 0) {
+      out.push({preset: queue.shift()!, isNew: true});
+      slot += 1;
+      next += gap(slot);
+    }
   });
   return out;
 }

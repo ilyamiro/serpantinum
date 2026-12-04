@@ -4,7 +4,7 @@ import BrowserOnly from '@docusaurus/BrowserOnly';
 import AuthBar from '@site/src/components/Presets/AuthBar';
 import FreshPicks, {useFreshPicks} from '@site/src/components/Presets/FreshPicks';
 import PresetCard from '@site/src/components/Presets/PresetCard';
-import {useExplorePicks, withExplorePicks} from '@site/src/components/Presets/explore';
+import {useExploreGaps, useExplorePicks, withExplorePicks} from '@site/src/components/Presets/explore';
 import {
   apiFetch,
   errorText,
@@ -188,9 +188,10 @@ function Browse(): ReactNode {
   const browsingTrending = sort === 'trending' && !debounced && !tag && !color && !author && !liked;
   const fresh = useFreshPicks(base, browsingTrending);
   const explorePicks = useExplorePicks(base, browsingTrending, loading || error ? 0 : items.length);
+  const exploreGap = useExploreGaps();
   const cards = useMemo(
-    () => withExplorePicks(items, explorePicks, new Set([...items, ...fresh].map((preset) => preset.id))),
-    [items, explorePicks, fresh],
+    () => withExplorePicks(items, explorePicks, new Set([...items, ...fresh].map((preset) => preset.id)), exploreGap),
+    [items, explorePicks, fresh, exploreGap],
   );
 
   const chipTags = tag && !topTags.some((entry) => entry.tag === tag) ? [{tag, count: 0}, ...topTags] : topTags;
