@@ -22,7 +22,7 @@ USE_NORMAL_CLICK = 3
 
 @dataclass(frozen=True)
 class Workspace:
-    id: int
+    id: int | None
     name: str = ""
     output: str = ""
     index: int = 0
@@ -43,13 +43,13 @@ def hyprctl(*args):
     result = subprocess.run(
         ["hyprctl", *args], text=True, capture_output=True, timeout=3, check=False
     )
-    return result.stdout.strip(), result.returncode
+    return result.stdout.strip() or result.stderr.strip(), result.returncode
 
 
 def hypr_json(command):
     output, status = hyprctl("-j", command)
     if status:
-        raise RuntimeError(f"hyprctl {command} failed")
+        raise RuntimeError(f"hyprctl {command} failed: {output}")
     return json.loads(output)
 
 
@@ -60,25 +60,48 @@ class Hyprland:
         self.instance = os.environ["HYPRLAND_INSTANCE_SIGNATURE"]
         self.lua = hyprctl("eval", "local active = hl")[0] == "ok"
 
+    @staticmethod
+    def workspace(data):
+        number = data.get("id")
+        address = data.get("address") or data.get("name") or ""
+        kind = data.get("type")
+        if kind == "special" or (not kind and address.startswith("special:")):
+            return Workspace(None, address) if address else None
+        if isinstance(number, int) and number > 0:
+            return Workspace(number, str(number))
+        # Since 0.57 only numbered workspaces have an id. A named workspace's
+        # address stays valid across a rename of its display name.
+        return Workspace(None, f"name:{address}") if address else None
+
+    @staticmethod
+    def reference(workspace):
+        if workspace.id is None:
+            return workspace.name
+        if workspace.id > 0:
+            return str(workspace.id)
+        # Old saved records used a negative id and the unprefixed workspace name.
+        return workspace.name if workspace.name.startswith("special:") else f"name:{workspace.name}"
+
     def snapshot(self):
         focused = self.normalize(hypr_json("activewindow").get("address", ""))
-        last_workspace = {} if focused else hypr_json("activeworkspace")
-        last_window = self.normalize(last_workspace.get("lastwindow", ""))
+        active_workspace = {} if focused else hypr_json("activeworkspace")
+        last_window = self.normalize(active_workspace.get("lastwindow", ""))
+        last_workspace = self.workspace(active_workspace)
         windows = {}
         for item in hypr_json("clients"):
             address = self.normalize(item.get("address", ""))
-            workspace = item.get("workspace", {})
-            if not address or not workspace.get("name"):
+            workspace = self.workspace(item.get("workspace") or {})
+            if not address or workspace is None:
                 continue
             if not item.get("mapped", True):
                 continue
             active = address == focused or (
-                address == last_window and workspace["id"] == last_workspace.get("id")
+                address == last_window and workspace == last_workspace
                 and not item.get("hidden", False)
             )
             windows[address] = Window(
                 address,
-                Workspace(workspace["id"], workspace["name"]),
+                workspace,
                 f"{item.get('pid')}:{item.get('initialClass') or item.get('class')}",
                 active,
                 item.get("pinned", False),
@@ -90,26 +113,32 @@ class Hyprland:
         address = address.lstrip("0")
         return f"0x{address}" if re.fullmatch(r"[0-9a-f]+", address) else None
 
+    def idless_hidden_windows(self):
+        # An older helper always failed its readback for this IPC format, even
+        # when the move succeeded. Older Hyprland versions returned an id here.
+        return {
+            self.normalize(item.get("address", ""))
+            for item in hypr_json("clients")
+            if (workspace := item.get("workspace") or {}).get("address") == self.holder
+            and workspace.get("type") == "special" and "id" not in workspace
+        }
+
     def holding_workspace(self, window, windows, workspaces, state, save):
         if window.pinned or window.workspace.name.startswith("special:"):
             return None
+        holding = Workspace(None, self.holder)
         visible = any(
-            monitor.get("specialWorkspace", {}).get("name") == self.holder
+            self.workspace(monitor.get("specialWorkspace") or {}) == holding
             for monitor in hypr_json("monitors")
         )
-        return None if visible else Workspace(-1, self.holder)
+        return None if visible else holding
 
     def destination(self, origin, workspaces):
         return origin
 
     def move(self, window_id, workspace, focus):
         selector = f"address:{window_id}"
-        if workspace.name.startswith("special:"):
-            reference = workspace.name
-        elif workspace.id > 0:
-            reference = str(workspace.id)
-        else:
-            reference = f"name:{workspace.name}"
+        reference = self.reference(workspace)
 
         if self.lua:
             action = (
@@ -140,9 +169,7 @@ class Hyprland:
         raise RuntimeError("Hyprland did not confirm window focus")
 
     def at_workspace(self, window, workspace):
-        if workspace.name == self.holder or workspace.id < 1:
-            return window.workspace.name == workspace.name
-        return window.workspace.id == workspace.id
+        return window.workspace.name == self.reference(workspace)
 
     def release_holding_workspace(self, state, windows, workspaces):
         pass
@@ -260,16 +287,23 @@ def confirm_move(backend, window_id, destination):
             return windows, workspaces
         if attempt < 3:
             time.sleep(0.05)
-    raise RuntimeError("The compositor did not confirm the window move")
+    raise RuntimeError(f"Window {window_id} remained on {windows[window_id].workspace}, expected {destination}")
 
 
-def handle_click(backend, path, candidates, allow_hide, restore_all=False, app=""):
+def handle_click(backend, path, candidates, allow_hide, restore_all=False, app="", recover=False):
     state = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
     records = state.setdefault("windows", {})
 
     def save():
         write_state(path, state)
 
+    if recover:
+        candidates = {window_id for window_id, rec in records.items() if not rec.get("confirmed")}
+        if not candidates or not isinstance(backend, Hyprland):
+            return 0
+        candidates &= backend.idless_hidden_windows()
+        if not candidates:
+            return 0
     if not restore_all and not candidates and not any(app and rec.get("app") == app for rec in records.values()):
         return USE_NORMAL_CLICK
 
@@ -286,24 +320,27 @@ def handle_click(backend, path, candidates, allow_hide, restore_all=False, app="
 
     restore_ids = [
         window_id for window_id in reversed(records)
-        if restore_all or window_id in candidates or (app and records[window_id].get("app") == app)
+        if restore_all or window_id in candidates or (not recover and app and records[window_id].get("app") == app)
     ]
+    background = restore_all or recover
     for window_id in restore_ids:
         origin = Workspace(**records[window_id]["workspace"])
         destination = backend.destination(origin, workspaces)
         if not destination:
             raise RuntimeError("No available workspace for restoring the dock window")
-        backend.move(window_id, destination, not restore_all)
+        backend.move(window_id, destination, not background)
         windows, workspaces = confirm_move(backend, window_id, destination)
         del records[window_id]
         save()
-        if not restore_all and window_id in windows:
+        if not background and window_id in windows:
             backend.focus(window_id)
             break
 
-    if restore_ids or restore_all:
+    if restore_ids or restore_all or recover:
         backend.release_holding_workspace(state, windows, workspaces)
         save()
+        if recover and restore_ids:
+            print(f"Recovered {len(restore_ids)} previously unconfirmed Dock window(s)")
         return 0
 
     window = next((w for w in windows.values() if w.focused and w.id in candidates), None)
@@ -315,14 +352,19 @@ def handle_click(backend, path, candidates, allow_hide, restore_all=False, app="
     records[window.id] = {"identity": window.identity, "workspace": asdict(window.workspace), "app": app}
     save()
     backend.move(window.id, destination, False)
-    confirm_move(backend, window.id, destination)
+    windows, _ = confirm_move(backend, window.id, destination)
+    if window.id in windows:
+        records[window.id]["confirmed"] = True
+    else:
+        del records[window.id]
+    save()
     return 0
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("backend", choices=("niri", "hyprland"))
-    parser.add_argument("mode", choices=("hide", "restore", "restore-all"))
+    parser.add_argument("mode", choices=("hide", "restore", "restore-all", "recover-unconfirmed"))
     parser.add_argument("windows", nargs="?", default="[]")
     parser.add_argument("--app", default="", help="Desktop entry used to restore an app while its window list refreshes")
     args = parser.parse_args()
@@ -340,7 +382,8 @@ def main():
         candidates = {window_id for value in window_ids if (window_id := backend.normalize(str(value)))}
         with (directory / f"{key}.lock").open("a") as lock:
             fcntl.flock(lock, fcntl.LOCK_EX)
-            return handle_click(backend, path, candidates, args.mode == "hide", args.mode == "restore-all", args.app)
+            return handle_click(backend, path, candidates, args.mode == "hide", args.mode == "restore-all",
+                                args.app, args.mode == "recover-unconfirmed")
     except (KeyError, OSError, RuntimeError, ValueError, subprocess.TimeoutExpired) as error:
         print(f"Dock window visibility: {error}", file=sys.stderr)
         return 1
