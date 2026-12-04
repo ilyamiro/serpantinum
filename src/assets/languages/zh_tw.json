@@ -1439,6 +1439,10 @@
         "title": "聚焦現有視窗",
         "desc": "點擊應用程式圖示將啟用其已開啟的視窗，而不是啟動新執行個體"
       },
+      "hide_focused_on_click": {
+        "title": "點擊隱藏已聚焦的視窗",
+        "desc": "在 niri 或 Hyprland 中，點擊目前應用程式的 Dock 圖示隱藏視窗，再點一次還原"
+      },
       "show_running_indicators": {
         "title": "執行指示器",
         "desc": "在已開啟的應用程式圖示上顯示圓點或長條指示器"

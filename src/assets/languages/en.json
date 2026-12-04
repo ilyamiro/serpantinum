@@ -1447,6 +1447,10 @@
         "title": "Focus existing window",
         "desc": "Clicking an app icon activates its open window instead of launching a new instance"
       },
+      "hide_focused_on_click": {
+        "title": "Hide focused window on click",
+        "desc": "Click the focused app's Dock icon to hide its window, then click again to restore it on niri or Hyprland"
+      },
       "show_running_indicators": {
         "title": "Running indicators",
         "desc": "Show dot or pill indicators on open application icons"

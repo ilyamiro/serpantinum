@@ -235,6 +235,7 @@ RefCountedService {
                 title: w.title || "",
                 workspace: wsIdx,
                 workspaceLabel: wsLabel,
+                workspaceName: ws ? (ws.name || "") : "",
                 output: outName,
                 focused: isFoc,
                 lastFocus: _getMru(w.id),
