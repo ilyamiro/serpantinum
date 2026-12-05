@@ -87,6 +87,15 @@ Item {
         }
     }
 
+    Rectangle {
+        id: sharedGridMask
+        width: Math.max(0, grid.cellWidth - root.gap)
+        height: Math.max(0, grid.cellHeight - root.gap)
+        radius: ThemeBackend.borderRadius
+        visible: false
+        layer.enabled: root.visible && width > 0 && height > 0
+    }
+
     GridView {
         id: grid
         readonly property real areaTop: root.host.s(190)
@@ -108,7 +117,7 @@ Item {
         currentIndex: root.host.pickerView.currentIndex
         interactive: false
         keyNavigationEnabled: false
-        cacheBuffer: cellHeight * 2
+        cacheBuffer: Math.round(cellHeight * 0.5)
         reuseItems: true
 
         highlightRangeMode: GridView.ApplyRange
@@ -150,6 +159,7 @@ Item {
                     anchors.centerIn: parent
                     width: grid.cellWidth - root.gap
                     height: grid.cellHeight - root.gap
+                    sharedMask: sharedGridMask
                     itemIndex: cell.index
                     fileName: cell.model.fileName !== undefined ? String(cell.model.fileName) : ""
                     fileUrl: cell.model.fileUrl !== undefined ? String(cell.model.fileUrl) : ""

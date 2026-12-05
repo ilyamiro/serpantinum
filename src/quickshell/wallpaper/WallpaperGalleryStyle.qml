@@ -91,6 +91,17 @@ Item {
         }
     }
 
+    readonly property real cardCornerRadius: Math.max(ThemeBackend.borderRadius, root.host.s(14))
+
+    Rectangle {
+        id: sharedSideMask
+        width: Math.max(0, root.cardWidth)
+        height: Math.max(0, root.cardHeight)
+        radius: root.cardCornerRadius
+        visible: false
+        layer.enabled: root.visible && root.layoutReady && width > 0 && height > 0
+    }
+
     ListView {
         id: list
         anchors.fill: parent
@@ -101,7 +112,7 @@ Item {
         keyNavigationEnabled: false
         clip: false
         reuseItems: true
-        cacheBuffer: Math.round(root.pitch * 2)
+        cacheBuffer: 0
 
         highlightRangeMode: ListView.StrictlyEnforceRange
         preferredHighlightBegin: width / 2 - root.slotWidth / 2
@@ -145,6 +156,7 @@ Item {
                     anchors.fill: parent
                     decodeWidth: root.centerWidth
                     decodeHeight: root.cardHeight
+                    sharedMask: slot.absT >= 0.999 ? sharedSideMask : null
                     itemIndex: slot.index
                     fileName: slot.model.fileName !== undefined ? String(slot.model.fileName) : ""
                     fileUrl: slot.model.fileUrl !== undefined ? String(slot.model.fileUrl) : ""
@@ -154,7 +166,7 @@ Item {
                     selected: slot.isSettled
                     decorSelected: slot.isSettled && root.host.pickerView.decorSettledIndex === slot.index
                     showSelectionRing: false
-                    cornerRadius: Math.max(ThemeBackend.borderRadius, root.host.s(14))
+                    cornerRadius: root.cardCornerRadius
                 }
 
                 Rectangle {
