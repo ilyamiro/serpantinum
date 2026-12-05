@@ -1439,6 +1439,10 @@
         "title": "聚焦现有窗口",
         "desc": "点击应用图标将激活其已打开的窗口，而不是启动新实例"
       },
+      "hide_focused_on_click": {
+        "title": "点击隐藏已聚焦窗口",
+        "desc": "在 niri 或 Hyprland 中，点击当前应用的 Dock 图标隐藏窗口，再点一次恢复"
+      },
       "show_running_indicators": {
         "title": "运行指示器",
         "desc": "在已打开的应用图标上显示圆点或条形指示器"

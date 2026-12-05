@@ -190,6 +190,7 @@ The configuration file is located at `~/.config/serpantinum/settings.json` (or `
 | `dock.enableScrolling` | `boolean` | `false` | Enables mouse wheel scrolling when items exceed visible count. |
 | `dock.visibleElements` | `number` | `7` | Maximum number of visible icons when scrolling is enabled. |
 | `dock.focusRunning` | `boolean` | `true` | Clicking a running application raises and focuses its existing window. |
+| `dock.hideFocusedOnClick` | `boolean` | `false` | Clicking the focused application's Dock icon hides that window and clicking again restores it. Requires `dock.focusRunning`. Available on Hyprland and niri with workspace naming support. |
 | `dock.showRunningIndicators` | `boolean` | `true` | Displays indicator dots beneath active running applications. |
 | `dock.showRunningApps` | `boolean` | `false` | Automatically adds unpinned active applications to the dock. |
 | `dock.runningScope` | `string` | `"auto"` | Filters running applications by workspace scope: `"auto"`, `"workspace"`, or `"all"`. |

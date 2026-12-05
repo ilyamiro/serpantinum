@@ -1,5 +1,6 @@
 import QtQuick
 import Quickshell
+import Quickshell.Io
 import "../"
 
 DockWindowState {
@@ -436,10 +437,58 @@ DockWindowState {
         }
     }
 
-    function activateOrLaunch(desktopId, modifiers) {
+    function tryDockVisibilityClick(desktopId, modifiers) {
+        let compositor = Compositor.name;
+        if (compositor !== "hyprland" && compositor !== "niri") return false;
+
+        let info = dockWindow.getRunningInfoForApp(desktopId);
+        let windows = info ? info.here.concat(info.elsewhere) : [];
+        let hidden = windows.some(function(win) {
+            if (compositor === "niri") return win.workspaceName === "serpantinum-dock-hidden";
+            return win.workspaceLabel === "special:serpantinum-dock-hidden";
+        });
+        let canHide = dockWindow.focusRunning && dockWindow.rawDockSettings.hideFocusedOnClick === true;
+        if (!canHide && !hidden) return false;
+
+        let script = Caching.serpantinumDir ? Caching.serpantinumDir + "/scripts/dock_click_hide.py"
+                                           : Quickshell.shellPath("../scripts/dock_click_hide.py");
+        let ids = windows.map(function(win) { return String(win.nativeId); });
+        let app = String(desktopId).toLowerCase().replace(/\.desktop$/, "");
+        visibilityProcess.queue.push({
+            app: desktopId, modifiers: modifiers,
+            command: ["python3", "-I", script, compositor, canHide ? "hide" : "restore", JSON.stringify(ids), "--app=" + app]
+        });
+        visibilityProcess.startNext();
+        return true;
+    }
+
+    Process {
+        id: visibilityProcess
+        property var queue: []
+        property var current: null
+        function startNext() {
+            if (current || !queue.length) return;
+            current = queue.shift();
+            command = current.command;
+            running = true;
+        }
+        stderr: SplitParser {
+            onRead: function(line) { console.warn(line); }
+        }
+        onExited: function(exitCode) {
+            let finished = current;
+            current = null;
+            if (exitCode !== 0 && finished)
+                dockWindow.activateOrLaunch(finished.app, finished.modifiers, true);
+            Qt.callLater(visibilityProcess.startNext);
+        }
+    }
+
+    function activateOrLaunch(desktopId, modifiers, skipVisibility) {
         if (!desktopId) return;
 
         let forceNew = modifiers && (modifiers & Qt.ShiftModifier || modifiers & Qt.ControlModifier);
+        if (!forceNew && !skipVisibility && dockWindow.tryDockVisibilityClick(desktopId, modifiers || 0)) return;
         if (forceNew || !dockWindow.focusRunning) {
             dockWindow.launchApp(desktopId);
             return;

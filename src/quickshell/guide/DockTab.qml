@@ -36,6 +36,7 @@ GuideTab {
             "cascadeScale": false,
             "iconsOnly": false,
             "focusRunning": true,
+            "hideFocusedOnClick": false,
             "showRunningIndicators": true,
             "showRunningApps": true,
             "runningScope": "auto"
@@ -62,6 +63,7 @@ GuideTab {
     readonly property bool currentEditing: Boolean(dockSettings.editing !== undefined ? dockSettings.editing : false)
     readonly property var currentAppsList: Array.isArray(dockSettings.apps) ? dockSettings.apps : []
     readonly property bool currentFocusRunning: Boolean(dockSettings.focusRunning !== undefined ? dockSettings.focusRunning : true)
+    readonly property bool currentHideFocusedOnClick: dockSettings.hideFocusedOnClick === true
     readonly property bool currentShowRunningIndicators: Boolean(dockSettings.showRunningIndicators !== undefined ? dockSettings.showRunningIndicators : true)
     readonly property bool currentShowRunningApps: Boolean(dockSettings.showRunningApps !== undefined ? dockSettings.showRunningApps : false)
     readonly property string currentRunningScope: dockSettings.runningScope ? String(dockSettings.runningScope) : "auto"
@@ -1007,6 +1009,39 @@ GuideTab {
                                 handleOffColor: ThemeBackend.text
                                 onToggled: function(val) {
                                     dockTabRoot.updateDockSetting("focusRunning", val);
+                                }
+                            }
+                        }
+                    }
+
+                    CollapsibleSection {
+                        open: dockTabRoot.currentEnabled || hideFocusedOnClickRow.tempVisible
+                        row: hideFocusedOnClickRow
+
+                        SettingsRow {
+                            id: hideFocusedOnClickRow
+                            anchors.top: parent.top
+                            anchors.left: parent.left
+                            anchors.right: parent.right
+                            settingId: "dock_hide_focused_on_click"
+                            searchKeywords: "dock click hide minimize restore focused window"
+                            rootObj: dockTabRoot.rootObj
+                            icon: "󱂬"
+                            title: I18n.t("guide.dock.hide_focused_on_click.title", "Hide focused window on click")
+                            description: I18n.t("guide.dock.hide_focused_on_click.desc", "Click the focused app's Dock icon to hide its window, then click again to restore it on niri or Hyprland")
+
+                            property bool tempVisible: false
+
+                            Toggle {
+                                Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                                checked: dockTabRoot.currentHideFocusedOnClick
+                                enabled: dockTabRoot.currentFocusRunning
+                                accentColor: ThemeBackend.mauve
+                                baseColor: ThemeBackend.surface1
+                                handleColor: ThemeBackend.crust
+                                handleOffColor: ThemeBackend.text
+                                onToggled: function(val) {
+                                    dockTabRoot.updateDockSetting("hideFocusedOnClick", val);
                                 }
                             }
                         }
