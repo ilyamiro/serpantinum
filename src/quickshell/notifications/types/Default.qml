@@ -30,19 +30,24 @@ Notification {
 
             Text {
                 id: fallbackGlyph
-		anchors.centerIn: parent
-		anchors.horizontalCenterOffset: faceRoot.isMaterial ? width / 2 - (fallbackMetrics.tightBoundingRect.x + fallbackMetrics.tightBoundingRect.width / 2) : 1
-		anchors.verticalCenterOffset: faceRoot.isMaterial ? height / 2 - (baselineOffset + fallbackMetrics.tightBoundingRect.y + fallbackMetrics.tightBoundingRect.height / 2) : -1
+                anchors.centerIn: parent
+                anchors.horizontalCenterOffset: (faceRoot.isMaterial && fallbackMetricsLoader.item) ? width / 2 - (fallbackMetricsLoader.item.tightBoundingRect.x + fallbackMetricsLoader.item.tightBoundingRect.width / 2) : 1
+                anchors.verticalCenterOffset: (faceRoot.isMaterial && fallbackMetricsLoader.item) ? height / 2 - (baselineOffset + fallbackMetricsLoader.item.tightBoundingRect.y + fallbackMetricsLoader.item.tightBoundingRect.height / 2) : -1
                 visible: !notifIcon.visible && !faceRoot.isChristmas
                 text: "󰋽"
                 font.family: ThemeBackend.fontFamily
                 font.pixelSize: s(22)
                 color: faceRoot.isMaterial ? faceRoot.accentColor : faceRoot.bodyText
 
-                TextMetrics {
-                    id: fallbackMetrics
-                    font: fallbackGlyph.font
-                    text: fallbackGlyph.text
+                Loader {
+                    id: fallbackMetricsLoader
+                    active: faceRoot.isMaterial && !notifIcon.visible && !faceRoot.isChristmas
+                    sourceComponent: Component {
+                        TextMetrics {
+                            font: fallbackGlyph.font
+                            text: fallbackGlyph.text
+                        }
+                    }
                 }
             }
 

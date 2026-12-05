@@ -1,5 +1,6 @@
 import QtQuick
 import Quickshell
+import Quickshell.Io
 import "../../"
 
 Item {
@@ -19,12 +20,18 @@ Item {
     readonly property size textureSize: Qt.size(Math.max(1, Math.round(screenWidth / (liquid ? 2 : 4))), Math.max(1, Math.round(screenHeight / (liquid ? 2 : 4))))
 
     readonly property int incomingSlot: engine ? engine.activeLayer : 0
-    readonly property bool live: active && hostScreen !== null && engine !== null && ThemeBackend.blurBackground && ThemeBackend.elementOpacity < 0.999
+    readonly property bool live: active && hostScreen !== null && ThemeBackend.blurBackground && ThemeBackend.elementOpacity < 0.999
+
+    property int revision: 0
+    readonly property string snapshotDir: Caching.getCacheDir("wallpaper")
+    readonly property string snapshotPath: snapshotDir + (screenName !== "" ? "/current_wallpaper_" + screenName + ".png" : "/current_wallpaper.png")
+    readonly property string snapshotUrl: "file://" + snapshotPath + "?rev=" + revision
 
     signal textureReady()
 
     function layerSource(slot) {
-        if (!provider.live || !provider.engine) return "";
+        if (!provider.live) return "";
+        if (!provider.engine) return slot === 0 ? provider.snapshotUrl : "";
         const e = provider.engine;
         if (slot === 0) {
             if (e.isVideoA) return e.snapReadyA ? "file://" + e.layerSnapshotPathA + "?rev=" + e.snapRevA : "";
@@ -32,6 +39,12 @@ Item {
         }
         if (e.isVideoB) return e.snapReadyB ? "file://" + e.layerSnapshotPathB + "?rev=" + e.snapRevB : "";
         return e.pathB !== "" ? "file://" + e.pathB : "";
+    }
+
+    FileView {
+        path: (provider.live && !provider.engine) ? provider.snapshotPath : ""
+        watchChanges: true
+        onFileChanged: provider.revision++
     }
 
     readonly property string newSource: layerSource(incomingSlot)

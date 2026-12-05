@@ -67,6 +67,15 @@ RowLayout {
             property real fillLevel: 0.0
             property bool triggered: false
             property real flashOpacity: 0.0
+            property real wavePhase: 0.0
+            readonly property real waveAmp: fillLevel < 0.99 ? (panel.s(10) * Math.sin(fillLevel * Math.PI)) : 0
+            readonly property color waveColor: danger ? ThemeBackend.red : ThemeBackend.blue
+
+            NumberAnimation on wavePhase {
+                running: panel.visible && actionCapsule.fillLevel > 0.0 && actionCapsule.fillLevel < 1.0
+                loops: Animation.Infinite
+                from: 0; to: Math.PI * 2; duration: 800
+            }
 
             Connections {
                 target: panel
@@ -99,48 +108,49 @@ RowLayout {
                 shakeAnim.start();
             }
 
-            FluidWave {
-                id: actionWaveCanvas
+            Loader {
                 anchors.fill: parent
-                visible: panel.visible && actionCapsule.fillLevel > 0.001 && !capsuleGlass.active
-
-                property real wavePhase: 0.0
-                NumberAnimation on wavePhase {
-                    running: panel.visible && actionCapsule.fillLevel > 0.0 && actionCapsule.fillLevel < 1.0
-                    loops: Animation.Infinite
-                    from: 0; to: Math.PI * 2; duration: 800
+                active: panel.visible && actionCapsule.fillLevel > 0.001 && !capsuleGlass.active
+                sourceComponent: Component {
+                    FluidWave {
+                        anchors.fill: parent
+                        radius: actionCapsule.radius
+                        fillLevel: actionCapsule.fillLevel
+                        waveAmp: actionCapsule.waveAmp
+                        phase: actionCapsule.wavePhase
+                        vertical: 1.0
+                        color1: actionCapsule.waveColor
+                        color2: actionCapsule.waveColor
+                    }
                 }
-
-                radius: actionCapsule.radius
-                fillLevel: actionCapsule.fillLevel
-                waveAmp: actionCapsule.fillLevel < 0.99 ? (panel.s(10) * Math.sin(actionCapsule.fillLevel * Math.PI)) : 0
-                phase: wavePhase
-                vertical: 1.0
-                color1: danger ? ThemeBackend.red : ThemeBackend.blue
-                color2: color1
             }
 
-            LiquidFill {
+            Loader {
                 anchors.centerIn: parent
                 width: parent.height
                 height: parent.width
-                rotation: -90
-                radius: actionCapsule.radius
-                fillLevel: actionCapsule.fillLevel
-                waveAmp: actionWaveCanvas.waveAmp
-                phase: actionWaveCanvas.wavePhase
-                color1: Qt.lighter(actionWaveCanvas.color1, 1.1)
-                color2: actionWaveCanvas.color1
-                bodyAlpha: 0.4
-                visible: capsuleGlass.active && actionCapsule.fillLevel > 0.001
-                property real lift: (actionCapsule.fillLevel > 0.001 && actionCapsule.fillLevel < 0.999) ? 1.0 : 0.0
-                Behavior on lift { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
-                scale: 1.0 + 0.07 * lift
+                active: panel.visible && capsuleGlass.active && actionCapsule.fillLevel > 0.001
+                sourceComponent: Component {
+                    LiquidFill {
+                        anchors.fill: parent
+                        rotation: -90
+                        radius: actionCapsule.radius
+                        fillLevel: actionCapsule.fillLevel
+                        waveAmp: actionCapsule.waveAmp
+                        phase: actionCapsule.wavePhase
+                        color1: Qt.lighter(actionCapsule.waveColor, 1.1)
+                        color2: actionCapsule.waveColor
+                        bodyAlpha: 0.4
+                        property real lift: (actionCapsule.fillLevel > 0.001 && actionCapsule.fillLevel < 0.999) ? 1.0 : 0.0
+                        Behavior on lift { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
+                        scale: 1.0 + 0.07 * lift
+                    }
+                }
             }
 
             Loader {
                 anchors.fill: parent
-                active: Festive.decorations
+                active: Festive.decorations && panel.visible
                 sourceComponent: Component {
                     SystemPanelPowerChristmasDecor {
                         panel: powerRow.panel
@@ -185,20 +195,26 @@ RowLayout {
                 }
             }
 
-            WaveClip {
+            Loader {
                 anchors.fill: parent
-                radius: actionCapsule.radius
-                fillLevel: actionCapsule.fillLevel
-                waveAmp: actionWaveCanvas.waveAmp
-                phase: actionWaveCanvas.wavePhase
-                vertical: true
+                active: panel.visible && actionCapsule.fillLevel > 0.001
+                sourceComponent: Component {
+                    WaveClip {
+                        anchors.fill: parent
+                        radius: actionCapsule.radius
+                        fillLevel: actionCapsule.fillLevel
+                        waveAmp: actionCapsule.waveAmp
+                        phase: actionCapsule.wavePhase
+                        vertical: true
 
-                Text {
-                    anchors.centerIn: parent
-                    font.family: ThemeBackend.iconFont
-                    font.pixelSize: panel.s(19)
-                    color: capsuleGlass.active ? ThemeBackend.text : ThemeBackend.crust
-                    text: icon
+                        Text {
+                            anchors.centerIn: parent
+                            font.family: ThemeBackend.iconFont
+                            font.pixelSize: panel.s(19)
+                            color: capsuleGlass.active ? ThemeBackend.text : ThemeBackend.crust
+                            text: icon
+                        }
+                    }
                 }
             }
 

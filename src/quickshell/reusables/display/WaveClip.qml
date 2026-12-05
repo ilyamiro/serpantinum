@@ -12,11 +12,13 @@ Item {
     property real phase: 0
     property bool vertical: false
 
+    readonly property bool active: root.visible && root.fillLevel > 0.001 && width > 0 && height > 0
+
     FluidWave {
         id: shape
         anchors.fill: parent
         visible: false
-        layer.enabled: true
+        layer.enabled: root.active
         radius: root.radius
         fillLevel: root.fillLevel
         waveAmp: root.waveAmp
@@ -29,7 +31,7 @@ Item {
     Item {
         id: holder
         anchors.fill: parent
-        visible: root.fillLevel > 0.001
+        visible: root.active
         layer.enabled: visible
         layer.effect: MultiEffect {
             maskEnabled: true

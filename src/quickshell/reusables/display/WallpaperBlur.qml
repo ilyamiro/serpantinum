@@ -25,6 +25,7 @@ Item {
     readonly property real blurPad: liquid ? 0 : 64 * Math.max(1, blurStrength)
     readonly property bool isGlassBackdrop: true
     readonly property Item texture: sceneLoader.item ? sceneLoader.item.texture : null
+    readonly property Item blurTexture: (!root.liquid && sceneLoader.item) ? sceneLoader.item.blurTexture : null
     property int consumers: 0
     property int nestLevel: 0
     readonly property real nest: Math.min(1, nestLevel * 0.5)
@@ -39,6 +40,8 @@ Item {
         inheritedOwner = findInheritedOwner();
         coordOwner = findCoordOwner();
         sharedProvider = findSharedProvider();
+        parentBlur = findParentBlur();
+        scrollOwner = findScrollOwner();
         nestLevel = (standalone || inheritedOwner !== null) ? 0 : Nesting.nestLevel(root, null, true);
         completed = true;
         if (active) refreshGeometry();
@@ -52,6 +55,9 @@ Item {
     property Item inheritedOwner: null
     property Item coordOwner: null
     property Item sharedProvider: null
+    property Item parentBlur: null
+    property Item scrollOwner: null
+    property rect sharedCropRect: Qt.rect(0, 0, 1, 1)
     readonly property var inheritedScreen: inheritedOwner ? inheritedOwner.glassScreen : null
     readonly property Item inheritedSpace: (inheritedOwner && inheritedOwner.glassSpace) ? inheritedOwner.glassSpace : null
 
@@ -88,10 +94,36 @@ Item {
         return null;
     }
 
+    function findParentBlur() {
+        let e = root.parent;
+        let d = 0;
+        while (e && d < 64) {
+            if (e.glassBackdropItem !== undefined && e.glassBackdropItem !== root) {
+                return e.glassBackdropItem;
+            }
+            e = e.parent;
+            d++;
+        }
+        return null;
+    }
+
+    function findScrollOwner() {
+        let e = root.parent;
+        let d = 0;
+        while (e && d < 64) {
+            if (e.glassScrollY !== undefined) return e;
+            e = e.parent;
+            d++;
+        }
+        return null;
+    }
+
     onParentChanged: {
         inheritedOwner = findInheritedOwner();
         coordOwner = findCoordOwner();
         sharedProvider = findSharedProvider();
+        parentBlur = findParentBlur();
+        scrollOwner = findScrollOwner();
     }
     readonly property var effectiveScreenOverride: screenOverride ? screenOverride : inheritedScreen
     readonly property bool snapshotMode: useSnapshot || inheritedOwner !== null
@@ -103,7 +135,8 @@ Item {
     readonly property bool active: completed && surfaceEnabled && parentVisible && (alwaysOn || (ThemeBackend.blurBackground && ThemeBackend.elementOpacity < 0.999)) && width > 0 && height > 0 && hostScreen !== null && (hostWindow ? hostWindow.visible : true)
 
     readonly property var engine: snapshotMode ? null : (Wallpaper.engines[screenName] || null)
-    readonly property bool useSharedProvider: sharedProvider !== null && sharedProvider.live && !snapshotMode && sharedProvider.screenName === screenName && sharedProvider.newLayer !== null
+    readonly property bool useSharedBlur: !root.liquid && root.tint === 0 && root.field === null && root.maskItem === null && !root.snapshotMode && root.parentBlur !== null && root.parentBlur.active && !root.parentBlur.liquid && root.parentBlur.tint === 0 && root.parentBlur.blurStrength === root.blurStrength && root.parentBlur.blurTexture !== null
+    readonly property bool useSharedProvider: !root.useSharedBlur && sharedProvider !== null && sharedProvider.live && !snapshotMode && sharedProvider.screenName === screenName && sharedProvider.newLayer !== null
 
     property real imageX: 0
     property real imageY: 0
@@ -129,8 +162,8 @@ Item {
     }
 
     readonly property int incomingSlot: engine ? engine.activeLayer : 0
-    readonly property string newSource: (!root.useSharedProvider && root.active) ? layerSource(incomingSlot) : ""
-    readonly property string oldSource: (!root.useSharedProvider && root.active && root.needsOldLayer) ? layerSource(incomingSlot === 0 ? 1 : 0) : ""
+    readonly property string newSource: (!root.useSharedProvider && !root.useSharedBlur && root.active) ? layerSource(incomingSlot) : ""
+    readonly property string oldSource: (!root.useSharedProvider && !root.useSharedBlur && root.active && root.needsOldLayer) ? layerSource(incomingSlot === 0 ? 1 : 0) : ""
     readonly property real screenWidth: hostScreen ? hostScreen.width : 1
     readonly property real screenHeight: hostScreen ? hostScreen.height : 1
     readonly property size textureSize: Qt.size(Math.max(1, Math.round(screenWidth / (liquid ? 2 : 4))), Math.max(1, Math.round(screenHeight / (liquid ? 2 : 4))))
@@ -138,8 +171,14 @@ Item {
     visible: active
     clip: false
 
+    signal blurUpdateNeeded()
+
     function refreshTexture() {
-        if (root.liquid && root.consumers > 0 && root.texture) root.texture.scheduleUpdate();
+        if (root.liquid) {
+            if (root.consumers > 0 && root.texture) root.texture.scheduleUpdate();
+        } else if (root.active) {
+            root.blurUpdateNeeded();
+        }
     }
 
     onWidthChanged: {
@@ -152,6 +191,11 @@ Item {
     }
     onNewSourceChanged: refreshTexture()
     onOldSourceChanged: refreshTexture()
+    onUseSharedProviderChanged: refreshTexture()
+    onUseSharedBlurChanged: {
+        refreshGeometry();
+        refreshTexture();
+    }
     onRevisionChanged: {
         refreshTexture();
         pokeTrack();
@@ -164,6 +208,16 @@ Item {
     property var geoSig: [NaN, 0, 0, 0, 0, 0, 0, 0]
 
     function refreshGeometry() {
+        if (root.useSharedBlur && root.parentBlur) {
+            const sp = root.parentBlur.mapFromItem(root, 0, 0);
+            const rw = root.width;
+            const rh = root.height;
+            const cr = root.sharedCropRect;
+            if (sp.x === cr.x && sp.y === cr.y && rw === cr.width && rh === cr.height) return false;
+            root.sharedCropRect = Qt.rect(sp.x, sp.y, rw, rh);
+            root.refreshTexture();
+            return true;
+        }
         const scr = root.hostScreen;
         if (!scr) return false;
         const w = root.hostWindow;
@@ -270,8 +324,21 @@ Item {
         function onTextureReady() { root.refreshTexture(); }
     }
 
+    Connections {
+        target: root.useSharedBlur ? root.parentBlur : null
+        ignoreUnknownSignals: true
+        function onBlurUpdateNeeded() { root.refreshTexture(); }
+        function onFrameChanged() { root.refreshGeometry(); }
+    }
+
+    Connections {
+        target: root.active ? root.scrollOwner : null
+        ignoreUnknownSignals: true
+        function onGlassScrollYChanged() { root.refreshGeometry(); }
+    }
+
     FileView {
-        path: (root.active && !root.engine) ? root.snapshotPath : ""
+        path: (root.active && !root.engine && !root.useSharedProvider && !root.useSharedBlur) ? root.snapshotPath : ""
         watchChanges: true
         onFileChanged: root.revision++
     }
@@ -284,10 +351,11 @@ Item {
         sourceComponent: Component {
             Item {
                 property alias texture: glassTexture
+                readonly property Item blurTexture: standardBlurLoader.item ? standardBlurLoader.item.blurTexture : null
 
                 Loader {
                     id: localLayers
-                    active: !root.useSharedProvider
+                    active: !root.useSharedProvider && !root.useSharedBlur
                     sourceComponent: Component {
                         Item {
                             property alias oldLayer: oldLayerItem
@@ -343,37 +411,47 @@ Item {
                     anchors.fill: parent
                     anchors.margins: -root.blurPad
                     visible: false
-                    layer.enabled: true
+                    layer.enabled: !root.useSharedBlur
                     layer.mipmap: root.liquid
                     layer.smooth: true
 
-                    ShaderEffect {
-                        id: blend
-                        x: root.imageX + root.blurPad
-                        y: root.imageY + root.blurPad
-                        width: root.screenWidth
-                        height: root.screenHeight
-                        scale: root.imageScale
-                        transformOrigin: Item.TopLeft
-                        rotation: root.imageRotation
-
-                        readonly property Item activeNewLayer: root.useSharedProvider ? root.sharedProvider.newLayer : (localLayers.item ? localLayers.item.newLayer : null)
-                        readonly property Item activeOldLayer: root.needsOldLayer ? (root.useSharedProvider ? root.sharedProvider.oldLayer : (localLayers.item ? localLayers.item.oldLayer : null)) : activeNewLayer
-                        property variant oldTex: activeOldLayer
-                        property variant newTex: activeNewLayer
-                        property vector2d itemSize: Qt.vector2d(width, height)
-                        property real progress: root.engine ? (root.engine.isPreloading ? -1.0 : root.engine.transitionProgress) : 1.0
-                        property real transitionType: root.engine ? root.engine.activeTransitionType : 0
-                        property vector2d origin: Qt.vector2d(root.engine ? root.engine.transitionOriginX : 0.5, root.engine ? root.engine.transitionOriginY : 0.5)
-                        property vector4d params: Qt.vector4d(root.engine ? (root.engine.activeTransitionType === 8 ? root.engine.hexSize : (root.engine.wipeIsVertical ? 1.0 : 0.0)) : 0.0, root.engine ? root.engine.swipeDirection : 0, root.engine ? root.engine.transitionSeed : 0.0, 0.0)
-
-                        fragmentShader: "file://" + Caching.serpantinumDir + "/assets/shaders/transitions/wallpaper_blend.frag.qsb"
-                    }
-
-                    Rectangle {
+                    Loader {
                         anchors.fill: parent
-                        visible: root.tint > 0
-                        color: Qt.alpha(ThemeBackend.base, root.tint)
+                        active: !root.useSharedBlur
+                        sourceComponent: Component {
+                            Item {
+                                anchors.fill: parent
+
+                                ShaderEffect {
+                                    id: blend
+                                    x: root.imageX + root.blurPad
+                                    y: root.imageY + root.blurPad
+                                    width: root.screenWidth
+                                    height: root.screenHeight
+                                    scale: root.imageScale
+                                    transformOrigin: Item.TopLeft
+                                    rotation: root.imageRotation
+
+                                    readonly property Item activeNewLayer: root.useSharedProvider ? root.sharedProvider.newLayer : (localLayers.item ? localLayers.item.newLayer : null)
+                                    readonly property Item activeOldLayer: root.needsOldLayer ? (root.useSharedProvider ? root.sharedProvider.oldLayer : (localLayers.item ? localLayers.item.oldLayer : null)) : activeNewLayer
+                                    property variant oldTex: activeOldLayer
+                                    property variant newTex: activeNewLayer
+                                    property vector2d itemSize: Qt.vector2d(width, height)
+                                    property real progress: root.engine ? (root.engine.isPreloading ? -1.0 : root.engine.transitionProgress) : 1.0
+                                    property real transitionType: root.engine ? root.engine.activeTransitionType : 0
+                                    property vector2d origin: Qt.vector2d(root.engine ? root.engine.transitionOriginX : 0.5, root.engine ? root.engine.transitionOriginY : 0.5)
+                                    property vector4d params: Qt.vector4d(root.engine ? (root.engine.activeTransitionType === 8 ? root.engine.hexSize : (root.engine.wipeIsVertical ? 1.0 : 0.0)) : 0.0, root.engine ? root.engine.swipeDirection : 0, root.engine ? root.engine.transitionSeed : 0.0, 0.0)
+
+                                    fragmentShader: "file://" + Caching.serpantinumDir + "/assets/shaders/transitions/wallpaper_blend.frag.qsb"
+                                }
+
+                                Rectangle {
+                                    anchors.fill: parent
+                                    visible: root.tint > 0
+                                    color: Qt.alpha(ThemeBackend.base, root.tint)
+                                }
+                            }
+                        }
                     }
                 }
 
@@ -382,11 +460,53 @@ Item {
                     anchors.fill: parent
 
                     Loader {
+                        id: sharedBlurLoader
                         anchors.fill: parent
-                        active: !root.liquid
+                        active: !root.liquid && root.useSharedBlur
                         sourceComponent: Component {
                             Item {
                                 anchors.fill: parent
+
+                                ShaderEffectSource {
+                                    id: sharedCrop
+                                    anchors.fill: parent
+                                    visible: false
+                                    sourceItem: root.parentBlur ? root.parentBlur.blurTexture : null
+                                    sourceRect: root.sharedCropRect
+                                    live: root.transitioning || root.trackingGeometry || (root.parentBlur !== null && (root.parentBlur.transitioning || root.parentBlur.trackingGeometry))
+                                    smooth: true
+                                    onSourceItemChanged: if (sourceItem) scheduleUpdate()
+                                    onSourceRectChanged: scheduleUpdate()
+                                    Component.onCompleted: scheduleUpdate()
+                                }
+
+                                Connections {
+                                    target: root
+                                    function onBlurUpdateNeeded() {
+                                        sharedCrop.scheduleUpdate();
+                                    }
+                                }
+
+                                ShaderEffect {
+                                    anchors.fill: parent
+                                    property variant src: sharedCrop
+                                    property vector2d itemSize: Qt.vector2d(width, height)
+                                    property vector4d radii: Qt.vector4d(root.topLeftRadius, root.topRightRadius, root.bottomRightRadius, root.bottomLeftRadius)
+                                    property real fillAlpha: Math.min(0.98, ThemeBackend.elementOpacity)
+                                    fragmentShader: "file://" + Caching.serpantinumDir + "/assets/shaders/ui/rounded_mask.frag.qsb"
+                                }
+                            }
+                        }
+                    }
+
+                    Loader {
+                        id: standardBlurLoader
+                        anchors.fill: parent
+                        active: !root.liquid && !root.useSharedBlur
+                        sourceComponent: Component {
+                            Item {
+                                anchors.fill: parent
+                                property alias blurTexture: blurCrop
 
                                 MultiEffect {
                                     id: blurred
@@ -409,7 +529,18 @@ Item {
                                     visible: false
                                     sourceItem: blurred
                                     sourceRect: Qt.rect(root.blurPad, root.blurPad, root.width, root.height)
+                                    live: root.transitioning || root.trackingGeometry
                                     smooth: true
+                                    onSourceItemChanged: if (sourceItem) scheduleUpdate()
+                                    onSourceRectChanged: scheduleUpdate()
+                                    Component.onCompleted: scheduleUpdate()
+                                }
+
+                                Connections {
+                                    target: root
+                                    function onBlurUpdateNeeded() {
+                                        blurCrop.scheduleUpdate();
+                                    }
                                 }
 
                                 Loader {
@@ -505,7 +636,7 @@ Item {
                 ShaderEffectSource {
                     id: glassTexture
                     anchors.fill: parent
-                    sourceItem: root.liquid ? rendered : null
+                    sourceItem: (root.liquid && root.consumers > 0) ? rendered : null
                     live: root.liquid && root.consumers > 0 && root.transitioning
                     mipmap: true
                     visible: false

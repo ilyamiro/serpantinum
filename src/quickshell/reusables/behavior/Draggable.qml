@@ -260,13 +260,8 @@ Item {
     }
 
     Rectangle {
-        anchors.fill: parent
-        radius: root.cornerRadius
-        color: "transparent"
-    }
-
-    Rectangle {
         id: handle
+        visible: root.targetScale > 0.001
         readonly property int textLength: handleText.text ? handleText.text.length : 0
         readonly property real fontScale: textLength <= 2 ? 1.0 : Math.max(0.65, 1.0 - (textLength - 2) * 0.09)
         readonly property real textPadding: Math.min(10, Math.max(4, Math.round(root.handleSize * 0.25)))
