@@ -1,3 +1,55 @@
+### 2.7.2
+
+- feat(whatsnew): add 2.7.2 release notes
+- feat(presets): move the site and shell to api.serpantinum.dev
+- fix(bar): refine bar dock card layout and gate icon tiles on distinctPills
+- feat(bar): add bar dock module with settings and app picker popup
+- feat: add video widget face with video file picker
+- perf: fix gallery zero-height init lag and throttle festive animations
+- feat(presets): restore list and scroll when returning from a preset and keep the last row full
+- fix(website): keep presets on workers.dev until api.serpantinum.dev propagates
+- feat(presets): serve the API from api.serpantinum.dev
+- fix(presets): place new preset slots every 3 to 6 cards
+- fix(presets): space new preset slots 3 to 6 cards apart at random
+- feat(presets): mix new presets into trending with guaranteed views, faster decay and cheaper D1 reads
+- fix(presets): apply wallpaper before settings and suppress duplicate Matugen generation
+- fix(widgets): scale Material clock cut-out samples and ceil layer texture sizes
+- chore(install): require Ski 0.7.6
+- chore(aur): bundle Ski 0.7.6
+- fix(widgets): use a shared selection frame in the widget redactor
+- perf(widgets): optimize widget redactor and desktop menu open
+- perf: stage preset application and reduce redundant updates
+- chore: update flake.lock
+- fix(guide): truncate long preset names and drop the snake from the install popup
+- fix(update): take the fallback Ski requirement from the bundled PKGBUILD version
+- chore(install): require Ski 0.7.5
+- chore(aur): bundle Ski 0.7.5
+- feat(website): add a My presets filter to the presets page
+- perf(widgets): stop usage graph animations once further frames are invisible
+- style(theme): move app issue popup actions below the code block
+- style(theme): redesign app issue popup with a tinted header and bottom-right actions
+- fix(weather): retry Open-Meteo through the public host when the API host is unreachable
+- fix(location): resolve localized city names and drop Unknown placeholders
+- fix(website): stop clipping card shadows in supported platforms and star history
+- fix(presets): harden async preset captures, tab keep-alive, and lockscreen preview rendering
+- fix(buttons): let wheel events pass through click buttons to scrollable parents
+- fix(presets): keep offscreen capture stages clipped and non-interactive
+- fix(lock): keep the editor chrome on the last selection while it fades out
+- perf(presets): make preset saving non-blocking with async captures and incremental list updates
+- feat(wallpaper): rename DuckDuckGo provider to web search and fall back to Bing when rate limited
+- fix(wallpaper): skip search results whose full image can't be downloaded
+- feat(widgets): add the font size control to the lyrics face
+- feat(widgets): show the simple lyrics font size as a percentage
+- feat(widgets): add a font size control to the simple lyrics face
+- style(widgets): add a drop shadow to the Material clock face
+- fix(widgets): show the Material clock in preset snapshots
+- feat(presets): show more presets from the same author on the preset page
+- fix(settings): keep the requested tab when the last-tab restore loads after first open
+- fix(widgets): use the theme accent instead of the weather color in the Material weather face
+- fix(widgets): refresh the Material clock cut-out when a 1 appears in a row
+- feat(widgets): add compact variant for the GitHub widget
+- fix(presets): bake the quickshell path into the preset link handler so it works outside the wrapper's PATH
+
 ### 2.7.1
 
 - feat(whatsnew): add 2.7.1 release notes
