@@ -1,4 +1,4 @@
-import { authenticate, requireActive, requireAdmin, requireUser } from "./auth";
+import { adminLogins, authenticate, bearerToken, requireActive, requireAdmin, requireUser } from "./auth";
 import type { User } from "./auth";
 import type { Env } from "./env";
 import { ApiError, GitHubError } from "./errors";
@@ -12,8 +12,17 @@ import { ipPrefix, sha256Hex, utcDay } from "./util";
 
 export const PAGE_SIZE = 24;
 const LIST_TTL = 300;
+const DETAIL_TTL = 60;
 const AUTO_HIDE_REPORTS = 3;
 const MAX_REPORTS_PER_DAY = 20;
+
+export function detailCacheKey(id: string): Request {
+  return new Request(`https://detail-cache.invalid/v1/presets/${encodeURIComponent(id)}`);
+}
+
+export function evictDetailCache(ctx: Ctx, id: string): void {
+  ctx.ec.waitUntil(caches.default.delete(detailCacheKey(id)));
+}
 
 export interface PresetRow {
   id: string;
@@ -67,13 +76,7 @@ export function summaryOf(row: PresetRow) {
   };
 }
 
-export async function detailOf(env: Env, row: PresetRow, user: User | null) {
-  let likedByMe = false;
-  if (user) {
-    likedByMe = !!(await env.DB.prepare("SELECT 1 AS x FROM likes WHERE preset_id = ? AND user_id = ?")
-      .bind(row.id, user.id)
-      .first());
-  }
+function formatDetail(row: PresetRow, user: User | null, likedByMe: boolean) {
   return {
     ...summaryOf(row),
     palette: JSON.parse(row.palette_json),
@@ -91,6 +94,16 @@ export async function detailOf(env: Env, row: PresetRow, user: User | null) {
     likedByMe,
     mine: !!user && user.id === row.author_id,
   };
+}
+
+export async function detailOf(env: Env, row: PresetRow, user: User | null) {
+  let likedByMe = false;
+  if (user) {
+    likedByMe = !!(await env.DB.prepare("SELECT 1 AS x FROM likes WHERE preset_id = ? AND user_id = ?")
+      .bind(row.id, user.id)
+      .first());
+  }
+  return formatDetail(row, user, likedByMe);
 }
 
 export async function listVersion(env: Env): Promise<number> {
@@ -297,22 +310,54 @@ export async function listFresh(ctx: Ctx): Promise<Response> {
   return new Response(body, { headers });
 }
 
-async function loadRow(env: Env, id: string): Promise<PresetRow | null> {
+export async function loadRow(env: Env, id: string): Promise<PresetRow | null> {
   return env.DB.prepare(`${SELECT_PRESET} WHERE p.id = ?`).bind(id).first<PresetRow>();
 }
 
-export async function visibleRow(env: Env, id: string, user: User | null): Promise<PresetRow> {
-  const row = await loadRow(env, id);
+export function assertVisible(row: PresetRow | null, user: User | null): PresetRow {
   if (!row || (row.hidden && !(user && (user.isAdmin || user.id === row.author_id)))) {
     throw new ApiError(404, "not_found", "Preset not found.");
   }
   return row;
 }
 
+export async function visibleRow(env: Env, id: string, user: User | null): Promise<PresetRow> {
+  return assertVisible(await loadRow(env, id), user);
+}
+
 export async function getPreset(ctx: Ctx): Promise<Response> {
-  const user = await authenticate(ctx);
-  const row = await visibleRow(ctx.env, ctx.params.id, user);
-  return json(await detailOf(ctx.env, row, user), 200, { "Cache-Control": "no-store" });
+  const token = bearerToken(ctx);
+  if (!token) {
+    const key = detailCacheKey(ctx.params.id);
+    const cache = caches.default;
+    const hit = await cache.match(key);
+    if (hit) return new Response(hit.body, { status: hit.status, headers: hit.headers });
+    const row = assertVisible(await loadRow(ctx.env, ctx.params.id), null);
+    const body = JSON.stringify(formatDetail(row, null, false));
+    const headers = {
+      "Content-Type": "application/json; charset=utf-8",
+      "Cache-Control": `public, max-age=${DETAIL_TTL}, stale-while-revalidate=300`,
+      Vary: "Authorization",
+    };
+    ctx.ec.waitUntil(cache.put(key, new Response(body, { headers })));
+    return new Response(body, { headers });
+  }
+  const hash = await sha256Hex(token);
+  const now = Date.now();
+  const [userRes, presetRes, likeRes] = await ctx.env.DB.batch([
+    ctx.env.DB.prepare(
+      "SELECT u.id, u.login, u.avatar, u.github_created, u.banned FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.hash = ? AND s.expires > ?",
+    ).bind(hash, now),
+    ctx.env.DB.prepare(`${SELECT_PRESET} WHERE p.id = ?`).bind(ctx.params.id),
+    ctx.env.DB.prepare(
+      "SELECT 1 AS x FROM likes l JOIN sessions s ON s.user_id = l.user_id WHERE l.preset_id = ? AND s.hash = ? AND s.expires > ?",
+    ).bind(ctx.params.id, hash, now),
+  ]);
+  const rawUser = (userRes.results[0] as Omit<User, "isAdmin"> | undefined) ?? null;
+  const user: User | null = rawUser ? { ...rawUser, isAdmin: adminLogins(ctx).includes(rawUser.login.toLowerCase()) } : null;
+  const row = assertVisible((presetRes.results[0] as PresetRow | undefined) ?? null, user);
+  const likedByMe = !!user && likeRes.results.length > 0;
+  return json(formatDetail(row, user, likedByMe), 200, { "Cache-Control": "private, no-store", Vary: "Authorization" });
 }
 
 export async function recordDownload(ctx: Ctx): Promise<Response> {
@@ -331,6 +376,7 @@ export async function recordDownload(ctx: Ctx): Promise<Response> {
         "INSERT INTO downloads_daily(preset_id, day, count) VALUES (?, ?, 1) ON CONFLICT(preset_id, day) DO UPDATE SET count = count + 1",
       ).bind(id, day),
     ]);
+    evictDetailCache(ctx, id);
   }
   return noContent();
 }
@@ -351,6 +397,7 @@ export async function like(ctx: Ctx): Promise<Response> {
       ctx.env.DB.prepare("UPDATE presets SET likes = likes + 1, popular = popular + 3 WHERE id = ?").bind(ctx.params.id),
       bumpCountsVersionStatement(ctx.env),
     ]);
+    evictDetailCache(ctx, ctx.params.id);
   }
   return json({ likes: await likeCount(ctx.env, ctx.params.id) });
 }
@@ -366,6 +413,7 @@ export async function unlike(ctx: Ctx): Promise<Response> {
       ctx.env.DB.prepare("UPDATE presets SET likes = MAX(likes - 1, 0), popular = MAX(popular - 3, 0) WHERE id = ?").bind(ctx.params.id),
       bumpCountsVersionStatement(ctx.env),
     ]);
+    evictDetailCache(ctx, ctx.params.id);
   }
   return json({ likes: await likeCount(ctx.env, ctx.params.id) });
 }
@@ -390,6 +438,7 @@ export async function report(ctx: Ctx): Promise<Response> {
       .bind(AUTO_HIDE_REPORTS, ctx.params.id)
       .run();
     await bumpListVersion(ctx.env);
+    evictDetailCache(ctx, ctx.params.id);
   }
   return noContent();
 }
@@ -412,6 +461,7 @@ export async function deletePreset(ctx: Ctx): Promise<Response> {
     ctx.env.DB.prepare("DELETE FROM downloads_daily WHERE preset_id = ?").bind(row.id),
     bumpListVersionStatement(ctx.env),
   ]);
+  evictDetailCache(ctx, row.id);
   return noContent();
 }
 

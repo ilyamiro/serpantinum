@@ -20,13 +20,54 @@ export function normalizeTag(raw: string): string {
   return length >= 2 && length <= 24 ? tag : '';
 }
 
+const SESSION_CACHE_TTL_MS = 60_000;
+const TAGS_CACHE_TTL_MS = 300_000;
+
+let cachedSession: {token: string; me: Me; expires: number} | null = null;
+let inflightSession: {token: string; promise: Promise<Me>} | null = null;
+const tagsMemoryCache = new Map<string, {tags: TagCount[]; expires: number}>();
+const tagsInflightMap = new Map<string, Promise<TagCount[]>>();
+
+export function consumeBootPrefetch<T>(url: string): Promise<T> | null {
+  if (typeof window === 'undefined') return null;
+  const store = (window as unknown as {__serpPrefetch?: Record<string, Promise<unknown>>}).__serpPrefetch;
+  if (!store || !store[url]) return null;
+  const promise = store[url] as Promise<T>;
+  delete store[url];
+  return promise;
+}
+
 export function useTopTags(base: string): TagCount[] {
-  const [tags, setTags] = useState<TagCount[]>([]);
+  const [tags, setTags] = useState<TagCount[]>(() => {
+    const entry = tagsMemoryCache.get(base);
+    return entry && Date.now() <= entry.expires ? entry.tags : [];
+  });
   useEffect(() => {
+    const entry = tagsMemoryCache.get(base);
+    if (entry && Date.now() <= entry.expires) {
+      setTags(entry.tags);
+      return;
+    }
     let cancelled = false;
-    apiFetch<{tags: TagCount[]}>(base, '/v1/tags', {auth: false})
-      .then((data) => {
-        if (!cancelled) setTags(data.tags);
+    let promise = tagsInflightMap.get(base);
+    if (!promise) {
+      const boot = consumeBootPrefetch<{tags: TagCount[]} | null>(`${base}/v1/tags`);
+      const loader = boot
+        ? boot.then((val) => val ?? apiFetch<{tags: TagCount[]}>(base, '/v1/tags', {auth: false}))
+        : apiFetch<{tags: TagCount[]}>(base, '/v1/tags', {auth: false});
+      promise = loader
+        .then((data) => {
+          tagsMemoryCache.set(base, {tags: data.tags, expires: Date.now() + TAGS_CACHE_TTL_MS});
+          return data.tags;
+        })
+        .finally(() => {
+          tagsInflightMap.delete(base);
+        });
+      tagsInflightMap.set(base, promise);
+    }
+    promise
+      .then((list) => {
+        if (!cancelled) setTags(list);
       })
       .catch(() => {});
     return () => {
@@ -57,6 +98,7 @@ export interface PresetSummary {
 }
 
 export interface PresetDetail extends PresetSummary {
+  palette?: Record<string, string>;
   presetUrl: string;
   wallpaperUrl: string;
   wallpaperSha256: string;
@@ -66,6 +108,7 @@ export interface PresetDetail extends PresetSummary {
   overlayUrl?: string | null;
   lockPreviewUrls?: string[];
   shellVersion: string;
+  hidden?: boolean;
   likedByMe: boolean;
   mine: boolean;
 }
@@ -215,35 +258,69 @@ export interface SessionState {
   refresh: () => Promise<void>;
 }
 
+function hasSessionHash(): boolean {
+  if (typeof window === 'undefined') return false;
+  return /(?:^|[#&])session=([^&]+)/.test(window.location.hash);
+}
+
 export function useSession(): SessionState {
   const base = usePresetsApi();
-  const [ready, setReady] = useState(false);
-  const [signedIn, setSignedIn] = useState(false);
-  const [me, setMe] = useState<Me | null>(null);
+  const initialToken = typeof window !== 'undefined' && !hasSessionHash() ? getSession() : null;
+  const initialHit =
+    initialToken && cachedSession && cachedSession.token === initialToken && Date.now() <= cachedSession.expires
+      ? cachedSession.me
+      : null;
+  const [ready, setReady] = useState(() => !hasSessionHash() && (!initialToken || !!initialHit));
+  const [signedIn, setSignedIn] = useState(() => !!initialHit);
+  const [me, setMe] = useState<Me | null>(() => initialHit);
 
-  const refresh = useCallback(async () => {
-    if (!getSession()) {
-      setSignedIn(false);
-      setMe(null);
-      return;
-    }
-    try {
-      const data = await apiFetch<Me>(base, '/v1/me');
-      setMe(data);
-      setSignedIn(true);
-    } catch (error) {
-      if (error instanceof ApiError && error.status === 401) {
-        setSession(null);
+  const loadMe = useCallback(
+    async (force: boolean) => {
+      const token = getSession();
+      if (!token) {
+        cachedSession = null;
         setSignedIn(false);
         setMe(null);
+        return;
       }
-    }
-  }, [base]);
+      if (!force && cachedSession && cachedSession.token === token && Date.now() <= cachedSession.expires) {
+        setMe(cachedSession.me);
+        setSignedIn(true);
+        return;
+      }
+      try {
+        let promise: Promise<Me>;
+        if (!force && inflightSession && inflightSession.token === token) {
+          promise = inflightSession.promise;
+        } else {
+          promise = apiFetch<Me>(base, '/v1/me');
+          inflightSession = {token, promise};
+          promise.finally(() => {
+            if (inflightSession?.promise === promise) inflightSession = null;
+          });
+        }
+        const data = await promise;
+        cachedSession = {token, me: data, expires: Date.now() + SESSION_CACHE_TTL_MS};
+        setMe(data);
+        setSignedIn(true);
+      } catch (error) {
+        if (error instanceof ApiError && error.status === 401) {
+          cachedSession = null;
+          setSession(null);
+          setSignedIn(false);
+          setMe(null);
+        }
+      }
+    },
+    [base],
+  );
+
+  const refresh = useCallback(() => loadMe(true), [loadMe]);
 
   useEffect(() => {
-    consumeSessionHash();
-    refresh().finally(() => setReady(true));
-  }, [refresh]);
+    const consumed = consumeSessionHash();
+    loadMe(!!consumed).finally(() => setReady(true));
+  }, [loadMe]);
 
   const signIn = useCallback(() => {
     const target = window.location.href.split('#')[0];
@@ -256,6 +333,7 @@ export function useSession(): SessionState {
     } catch {
       setSession(null);
     }
+    cachedSession = null;
     setSession(null);
     setSignedIn(false);
     setMe(null);

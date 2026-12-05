@@ -1,0 +1,344 @@
+import {apiFetch, consumeBootPrefetch, getSession, type PresetDetail, type PresetSummary} from './api';
+import {preloadImage} from './media';
+
+interface CacheEntry<T> {
+  value: T;
+  expires: number;
+}
+
+export interface CanvasSize {
+  width: number;
+  height: number;
+}
+
+export interface CommentItem {
+  id: number;
+  body: string;
+  created: number;
+  author: {login: string; avatar: string};
+}
+
+export interface CommentPage {
+  comments: CommentItem[];
+  next: number | null;
+}
+
+export interface BrowsePage {
+  presets: PresetSummary[];
+  next: string | null;
+}
+
+const LIST_TTL_MS = 60_000;
+const DETAIL_TTL_MS = 60_000;
+const COMMENTS_TTL_MS = 30_000;
+const SUMMARY_SESSION_KEY = 'presets:lastSummary';
+
+const summaryMap = new Map<string, PresetSummary>();
+const detailCache = new Map<string, CacheEntry<PresetDetail>>();
+const detailInflight = new Map<string, Promise<PresetDetail>>();
+const canvasCache = new Map<string, CanvasSize | null>();
+const canvasInflight = new Map<string, Promise<CanvasSize | null>>();
+const listCache = new Map<string, CacheEntry<BrowsePage>>();
+const listInflight = new Map<string, Promise<BrowsePage>>();
+const freshCache = new Map<string, CacheEntry<PresetSummary[]>>();
+const freshInflight = new Map<string, Promise<PresetSummary[]>>();
+const commentsCache = new Map<string, CacheEntry<CommentPage>>();
+const commentsInflight = new Map<string, Promise<CommentPage>>();
+const authorCache = new Map<string, CacheEntry<PresetSummary[]>>();
+const authorInflight = new Map<string, Promise<PresetSummary[]>>();
+
+function authScope(useAuth: boolean): string {
+  if (!useAuth) return 'anon';
+  const token = getSession();
+  return token ? `u:${token.slice(0, 12)}` : 'anon';
+}
+
+export function rememberSummaries(presets: readonly PresetSummary[]): void {
+  for (const preset of presets) {
+    if (preset?.id) summaryMap.set(preset.id, preset);
+  }
+}
+
+export function rememberActiveSummary(preset: PresetSummary): void {
+  summaryMap.set(preset.id, preset);
+  try {
+    sessionStorage.setItem(SUMMARY_SESSION_KEY, JSON.stringify(preset));
+  } catch {}
+}
+
+export function getCachedSummary(id: string): PresetSummary | null {
+  const hit = summaryMap.get(id);
+  if (hit) return hit;
+  try {
+    const raw = sessionStorage.getItem(SUMMARY_SESSION_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as PresetSummary | null;
+    if (parsed?.id === id) {
+      summaryMap.set(id, parsed);
+      return parsed;
+    }
+  } catch {}
+  return null;
+}
+
+export function getCachedDetail(id: string): PresetDetail | null {
+  const key = `${authScope(true)}:${id}`;
+  const entry = detailCache.get(key);
+  if (!entry) return null;
+  if (Date.now() > entry.expires) {
+    detailCache.delete(key);
+    return null;
+  }
+  return entry.value;
+}
+
+export function setCachedDetail(detail: PresetDetail): void {
+  const key = `${authScope(true)}:${detail.id}`;
+  detailCache.set(key, {value: detail, expires: Date.now() + DETAIL_TTL_MS});
+  summaryMap.set(detail.id, detail);
+}
+
+export function invalidatePresetDetail(id: string): void {
+  for (const key of detailCache.keys()) {
+    if (key.endsWith(`:${id}`)) detailCache.delete(key);
+  }
+  for (const key of detailInflight.keys()) {
+    if (key.endsWith(`:${id}`)) detailInflight.delete(key);
+  }
+}
+
+export function invalidateBrowseCaches(): void {
+  listCache.clear();
+  freshCache.clear();
+  authorCache.clear();
+}
+
+export function fetchPresetDetail(base: string, id: string, force = false): Promise<PresetDetail> {
+  const key = `${authScope(true)}:${id}`;
+  if (!force) {
+    const cached = getCachedDetail(id);
+    if (cached) return Promise.resolve(cached);
+    const inflight = detailInflight.get(key);
+    if (inflight) return inflight;
+  }
+  const path = `/v1/presets/${encodeURIComponent(id)}`;
+  const boot = !force ? consumeBootPrefetch<PresetDetail | null>(`${base}${path}`) : null;
+  const loader = boot
+    ? boot.then((val) => val ?? apiFetch<PresetDetail>(base, path))
+    : apiFetch<PresetDetail>(base, path);
+  const promise = loader
+    .then((data) => {
+      detailCache.set(key, {value: data, expires: Date.now() + DETAIL_TTL_MS});
+      summaryMap.set(data.id, data);
+      if (data.previewUrl) preloadImage(data.previewUrl, 'detail');
+      if (data.lockPreviewUrls) {
+        for (const lockUrl of data.lockPreviewUrls) preloadImage(lockUrl, 'detail');
+      }
+      if (data.presetUrl) void fetchPresetCanvas(data.presetUrl);
+      return data;
+    })
+    .finally(() => {
+      detailInflight.delete(key);
+    });
+  detailInflight.set(key, promise);
+  return promise;
+}
+
+function validSize(value: unknown): number {
+  const n = Number(value);
+  return Number.isFinite(n) && n >= 320 && n <= 16384 ? Math.round(n) : 0;
+}
+
+function readCanvas(data: any): CanvasSize | null {
+  for (const c of [data?.canvas, data?.snapshot]) {
+    if (!c || typeof c !== 'object') continue;
+    const width = validSize(c.width);
+    const height = validSize(c.height);
+    if (width && height) return {width, height};
+  }
+  return null;
+}
+
+export function getCachedCanvas(presetUrl: string): CanvasSize | null | undefined {
+  return canvasCache.has(presetUrl) ? canvasCache.get(presetUrl) : undefined;
+}
+
+export function fetchPresetCanvas(presetUrl: string): Promise<CanvasSize | null> {
+  if (!presetUrl) return Promise.resolve(null);
+  if (canvasCache.has(presetUrl)) return Promise.resolve(canvasCache.get(presetUrl) ?? null);
+  const inflight = canvasInflight.get(presetUrl);
+  if (inflight) return inflight;
+  const promise = fetch(presetUrl)
+    .then((response) => (response.ok ? response.json() : null))
+    .then((data) => {
+      const canvas = readCanvas(data);
+      canvasCache.set(presetUrl, canvas);
+      return canvas;
+    })
+    .catch(() => null)
+    .finally(() => {
+      canvasInflight.delete(presetUrl);
+    });
+  canvasInflight.set(presetUrl, promise);
+  return promise;
+}
+
+export function getCachedBrowsePage(base: string, path: string, auth: boolean): BrowsePage | null {
+  const key = `${authScope(auth)}:${base}${path}`;
+  const entry = listCache.get(key);
+  if (!entry) return null;
+  if (Date.now() > entry.expires) {
+    listCache.delete(key);
+    return null;
+  }
+  return entry.value;
+}
+
+export function fetchBrowsePage(base: string, path: string, auth: boolean, force = false): Promise<BrowsePage> {
+  const key = `${authScope(auth)}:${base}${path}`;
+  if (!force) {
+    const cached = getCachedBrowsePage(base, path, auth);
+    if (cached) return Promise.resolve(cached);
+    const inflight = listInflight.get(key);
+    if (inflight) return inflight;
+  }
+  const boot = !force && !auth ? consumeBootPrefetch<BrowsePage | null>(`${base}${path}`) : null;
+  const loader = boot
+    ? boot.then((val) => val ?? apiFetch<BrowsePage>(base, path, {auth}))
+    : apiFetch<BrowsePage>(base, path, {auth});
+  const promise = loader
+    .then((data) => {
+      rememberSummaries(data.presets);
+      listCache.set(key, {value: data, expires: Date.now() + LIST_TTL_MS});
+      return data;
+    })
+    .finally(() => {
+      listInflight.delete(key);
+    });
+  listInflight.set(key, promise);
+  return promise;
+}
+
+export function getCachedFresh(base: string): PresetSummary[] | null {
+  const entry = freshCache.get(base);
+  if (!entry) return null;
+  if (Date.now() > entry.expires) {
+    freshCache.delete(base);
+    return null;
+  }
+  return entry.value;
+}
+
+export function fetchFreshPicks(base: string): Promise<PresetSummary[]> {
+  const cached = getCachedFresh(base);
+  if (cached) return Promise.resolve(cached);
+  const inflight = freshInflight.get(base);
+  if (inflight) return inflight;
+  const boot = consumeBootPrefetch<{presets: PresetSummary[]} | null>(`${base}/v1/fresh`);
+  const loader = boot
+    ? boot.then((val) => val ?? apiFetch<{presets: PresetSummary[]}>(base, '/v1/fresh', {auth: false}))
+    : apiFetch<{presets: PresetSummary[]}>(base, '/v1/fresh', {auth: false});
+  const promise = loader
+    .then((data) => {
+      rememberSummaries(data.presets);
+      freshCache.set(base, {value: data.presets, expires: Date.now() + LIST_TTL_MS});
+      return data.presets;
+    })
+    .finally(() => {
+      freshInflight.delete(base);
+    });
+  freshInflight.set(base, promise);
+  return promise;
+}
+
+export function getCachedComments(presetId: string): CommentPage | null {
+  const entry = commentsCache.get(presetId);
+  if (!entry) return null;
+  if (Date.now() > entry.expires) {
+    commentsCache.delete(presetId);
+    return null;
+  }
+  return entry.value;
+}
+
+export function invalidateComments(presetId: string): void {
+  commentsCache.delete(presetId);
+}
+
+export function fetchCommentsPage(
+  base: string,
+  presetId: string,
+  before: number | null,
+  useAuth = false,
+): Promise<CommentPage> {
+  if (before === null) {
+    const cached = getCachedComments(presetId);
+    if (cached) return Promise.resolve(cached);
+    const inflight = commentsInflight.get(presetId);
+    if (inflight) return inflight;
+  }
+  const query = before ? `?before=${before}` : '';
+  const path = `/v1/presets/${encodeURIComponent(presetId)}/comments${query}`;
+  const boot = before === null && !useAuth ? consumeBootPrefetch<CommentPage | null>(`${base}${path}`) : null;
+  const loader = boot
+    ? boot.then((val) => val ?? apiFetch<CommentPage>(base, path, {auth: useAuth}))
+    : apiFetch<CommentPage>(base, path, {auth: useAuth});
+  const promise = loader
+    .then((page) => {
+      if (before === null) {
+        commentsCache.set(presetId, {value: page, expires: Date.now() + COMMENTS_TTL_MS});
+      }
+      return page;
+    })
+    .finally(() => {
+      if (before === null) commentsInflight.delete(presetId);
+    });
+  if (before === null) commentsInflight.set(presetId, promise);
+  return promise;
+}
+
+export function fetchAuthorPresets(base: string, login: string): Promise<PresetSummary[]> {
+  const key = `${base}:${login.toLowerCase()}`;
+  const entry = authorCache.get(key);
+  if (entry && Date.now() <= entry.expires) return Promise.resolve(entry.value);
+  const inflight = authorInflight.get(key);
+  if (inflight) return inflight;
+  const promise = (async () => {
+    const all: PresetSummary[] = [];
+    let cursor: string | null = null;
+    do {
+      const params = new URLSearchParams({sort: 'popular', author: login});
+      if (cursor) params.set('cursor', cursor);
+      const data = await apiFetch<BrowsePage>(base, `/v1/presets?${params.toString()}`, {auth: false});
+      all.push(...data.presets);
+      cursor = data.next;
+    } while (cursor);
+    rememberSummaries(all);
+    authorCache.set(key, {value: all, expires: Date.now() + LIST_TTL_MS});
+    return all;
+  })().finally(() => {
+    authorInflight.delete(key);
+  });
+  authorInflight.set(key, promise);
+  return promise;
+}
+
+let routePreloaded = false;
+
+export function preloadViewRoute(): void {
+  if (routePreloaded || typeof window === 'undefined') return;
+  routePreloaded = true;
+  const docusaurus = (window as unknown as {docusaurus?: {preload?: (path: string) => unknown}}).docusaurus;
+  try {
+    docusaurus?.preload?.('/presets/view');
+  } catch {}
+}
+
+export function prefetchPreset(base: string, preset: PresetSummary): void {
+  if (!base || !preset?.id) return;
+  preloadViewRoute();
+  rememberSummaries([preset]);
+  if (preset.previewUrl) preloadImage(preset.previewUrl, 'detail');
+  void fetchPresetDetail(base, preset.id).catch(() => {});
+  void fetchCommentsPage(base, preset.id, null, false).catch(() => {});
+}

@@ -1,27 +1,24 @@
 import {useCallback, useEffect, useState, type FormEvent, type ReactNode} from 'react';
 import Link from '@docusaurus/Link';
-import {ApiError, apiFetch, errorText, type PresetAuthor, type SessionState} from './api';
+import {ApiError, apiFetch, errorText, type SessionState} from './api';
+import {
+  fetchCommentsPage,
+  getCachedComments,
+  invalidateComments,
+  invalidatePresetDetail,
+  type CommentItem,
+} from './cache';
+import {avatarUrl} from './media';
 import styles from './styles.module.css';
 
 const MAX_LENGTH = 200;
 const COOLDOWN_SECONDS = 60;
 
-interface Comment {
-  id: number;
-  body: string;
-  created: number;
-  author: PresetAuthor;
-}
-
-interface Page {
-  comments: Comment[];
-  next: number | null;
-}
-
 interface Props {
   base: string;
   presetId: string;
   presetMine: boolean;
+  presetHidden?: boolean;
   total: number;
   session: SessionState;
 }
@@ -51,32 +48,63 @@ function commentError(error: unknown): string {
   return errorText(error);
 }
 
-export default function Comments({base, presetId, presetMine, total, session}: Props): ReactNode {
-  const [comments, setComments] = useState<Comment[]>([]);
-  const [next, setNext] = useState<number | null>(null);
-  const [loading, setLoading] = useState(true);
+export default function Comments({
+  base,
+  presetId,
+  presetMine,
+  presetHidden = false,
+  total,
+  session,
+}: Props): ReactNode {
+  const initialCached = getCachedComments(presetId);
+  const [comments, setComments] = useState<CommentItem[]>(() => initialCached?.comments ?? []);
+  const [next, setNext] = useState<number | null>(() => initialCached?.next ?? null);
+  const [loading, setLoading] = useState(!initialCached);
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [cooldown, setCooldown] = useState(0);
   const [count, setCount] = useState(total);
 
+  useEffect(() => {
+    setCount(total);
+  }, [presetId, total]);
+
   const load = useCallback(
     async (before: number | null) => {
-      const query = before ? `?before=${before}` : '';
-      const page = await apiFetch<Page>(base, `/v1/presets/${presetId}/comments${query}`);
+      const page = await fetchCommentsPage(base, presetId, before, presetHidden);
       setComments((current) => (before ? [...current, ...page.comments] : page.comments));
       setNext(page.next);
     },
-    [base, presetId],
+    [base, presetId, presetHidden],
   );
 
   useEffect(() => {
+    const cached = getCachedComments(presetId);
+    if (cached) {
+      setComments(cached.comments);
+      setNext(cached.next);
+      setLoading(false);
+      return;
+    }
+    let cancelled = false;
     setLoading(true);
-    load(null)
-      .catch(() => setComments([]))
-      .finally(() => setLoading(false));
-  }, [load]);
+    fetchCommentsPage(base, presetId, null, presetHidden)
+      .then((page) => {
+        if (cancelled) return;
+        setComments(page.comments);
+        setNext(page.next);
+      })
+      .catch(() => {
+        if (!cancelled) setComments([]);
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [base, presetId, presetHidden]);
 
   useEffect(() => {
     if (cooldown <= 0) return undefined;
@@ -93,11 +121,13 @@ export default function Comments({base, presetId, presetMine, total, session}: P
     setBusy(true);
     setError('');
     try {
-      const comment = await apiFetch<Comment>(base, `/v1/presets/${presetId}/comments`, {
+      const comment = await apiFetch<CommentItem>(base, `/v1/presets/${presetId}/comments`, {
         method: 'POST',
         headers: {'Content-Type': 'application/json'},
         body: JSON.stringify({body}),
       });
+      invalidateComments(presetId);
+      invalidatePresetDetail(presetId);
       setComments((current) => [comment, ...current]);
       setCount((value) => value + 1);
       setText('');
@@ -113,6 +143,8 @@ export default function Comments({base, presetId, presetMine, total, session}: P
     setError('');
     try {
       await apiFetch<void>(base, `/v1/presets/${presetId}/comments/${id}`, {method: 'DELETE'});
+      invalidateComments(presetId);
+      invalidatePresetDetail(presetId);
       setComments((current) => current.filter((comment) => comment.id !== id));
       setCount((value) => Math.max(0, value - 1));
     } catch (err) {
@@ -121,7 +153,7 @@ export default function Comments({base, presetId, presetMine, total, session}: P
   };
 
   const me = session.me;
-  const canDelete = (comment: Comment) =>
+  const canDelete = (comment: CommentItem) =>
     !!me && (presetMine || me.isAdmin || me.login.toLowerCase() === comment.author.login.toLowerCase());
 
   return (
@@ -133,7 +165,14 @@ export default function Comments({base, presetId, presetMine, total, session}: P
 
       {session.signedIn && me ? (
         <form className={styles.commentForm} onSubmit={submit}>
-          <img src={me.avatar} alt="" className={styles.commentAvatar} />
+          <img
+            src={avatarUrl(me.avatar, 64)}
+            alt=""
+            width={32}
+            height={32}
+            decoding="async"
+            className={styles.commentAvatar}
+          />
           <input
             className={styles.input}
             value={text}
@@ -164,12 +203,22 @@ export default function Comments({base, presetId, presetMine, total, session}: P
       )}
       {error && <div className={styles.notice}>{error}</div>}
 
-      {!loading && comments.length === 0 && <p className={styles.commentEmpty}>No comments yet. Be the first to share what you think.</p>}
+      {!loading && comments.length === 0 && (
+        <p className={styles.commentEmpty}>No comments yet. Be the first to share what you think.</p>
+      )}
 
       <ul className={styles.commentList}>
         {comments.map((comment) => (
           <li key={comment.id} className={styles.comment}>
-            <img src={comment.author.avatar} alt="" className={styles.commentAvatar} />
+            <img
+              src={avatarUrl(comment.author.avatar, 64)}
+              alt=""
+              width={32}
+              height={32}
+              loading="lazy"
+              decoding="async"
+              className={styles.commentAvatar}
+            />
             <div className={styles.commentContent}>
               <div className={styles.commentHead}>
                 <Link to={`/presets?author=${encodeURIComponent(comment.author.login)}`} className={styles.authorLink}>

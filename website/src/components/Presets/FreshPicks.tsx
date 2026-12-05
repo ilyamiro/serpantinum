@@ -1,5 +1,6 @@
 import {useEffect, useRef, useState, type ReactNode} from 'react';
-import {apiFetch, type PresetSummary} from './api';
+import type {PresetSummary} from './api';
+import {fetchFreshPicks, getCachedFresh} from './cache';
 import PresetListItem from './PresetListItem';
 import styles from './styles.module.css';
 
@@ -15,8 +16,17 @@ function shuffled<T>(items: T[]): T[] {
   return out;
 }
 
+function pickShown(list: PresetSummary[]): PresetSummary[] {
+  return list.length >= MIN_FRESH ? shuffled(list).slice(0, SHOWN) : [];
+}
+
 export function useFreshPicks(base: string, enabled: boolean, initial: PresetSummary[] = []): PresetSummary[] {
-  const [items, setItems] = useState<PresetSummary[]>(initial);
+  const [items, setItems] = useState<PresetSummary[]>(() => {
+    if (initial.length > 0) return initial;
+    if (!enabled) return [];
+    const cached = getCachedFresh(base);
+    return cached ? pickShown(cached) : [];
+  });
   const restoredRef = useRef(initial.length > 0);
   useEffect(() => {
     if (!enabled) {
@@ -25,9 +35,9 @@ export function useFreshPicks(base: string, enabled: boolean, initial: PresetSum
     }
     if (restoredRef.current) return;
     let cancelled = false;
-    apiFetch<{presets: PresetSummary[]}>(base, '/v1/fresh', {auth: false})
-      .then((data) => {
-        if (!cancelled) setItems(data.presets.length >= MIN_FRESH ? shuffled(data.presets).slice(0, SHOWN) : []);
+    fetchFreshPicks(base)
+      .then((list) => {
+        if (!cancelled) setItems((current) => (current.length > 0 ? current : pickShown(list)));
       })
       .catch(() => {});
     return () => {
@@ -37,7 +47,7 @@ export function useFreshPicks(base: string, enabled: boolean, initial: PresetSum
   return enabled ? items : [];
 }
 
-export default function FreshPicks({items}: {items: PresetSummary[]}): ReactNode {
+export default function FreshPicks({base, items}: {base: string; items: PresetSummary[]}): ReactNode {
   return (
     <aside className={styles.fresh} aria-labelledby="fresh-title">
       <h2 id="fresh-title" className={styles.freshTitle}>
@@ -45,9 +55,9 @@ export default function FreshPicks({items}: {items: PresetSummary[]}): ReactNode
       </h2>
       <p className={styles.freshHint}>Newer and smaller presets that are starting to grow</p>
       <ul className={styles.freshList}>
-        {items.map((preset) => (
+        {items.map((preset, index) => (
           <li key={preset.id}>
-            <PresetListItem preset={preset} />
+            <PresetListItem base={base} preset={preset} eager={index < 5} />
           </li>
         ))}
       </ul>

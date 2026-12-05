@@ -1,21 +1,89 @@
-import type {ReactNode} from 'react';
+import {memo, useEffect, useRef, type ReactNode} from 'react';
 import Link from '@docusaurus/Link';
 import {formatCount, type PresetSummary} from './api';
+import {prefetchPreset, rememberActiveSummary} from './cache';
+import {avatarUrl} from './media';
+import PresetImage from './PresetImage';
 import styles from './styles.module.css';
 
 interface Props {
+  base: string;
   preset: PresetSummary;
   isNew?: boolean;
+  priority?: 'high' | 'eager' | 'lazy';
   onAuthor: (login: string) => void;
 }
 
-export default function PresetCard({preset, isNew = false, onAuthor}: Props): ReactNode {
+const HOVER_PREFETCH_DELAY_MS = 60;
+
+export default memo(function PresetCard({
+  base,
+  preset,
+  isNew = false,
+  priority = 'lazy',
+  onAuthor,
+}: Props): ReactNode {
   const [a, b] = preset.accent ?? [];
   const placeholder = a && b ? `linear-gradient(135deg, ${a}, ${b})` : undefined;
+  const hoverTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(
+    () => () => {
+      if (hoverTimer.current) clearTimeout(hoverTimer.current);
+    },
+    [],
+  );
+
+  const schedulePrefetch = () => {
+    if (hoverTimer.current) return;
+    hoverTimer.current = setTimeout(() => {
+      hoverTimer.current = null;
+      prefetchPreset(base, preset);
+    }, HOVER_PREFETCH_DELAY_MS);
+  };
+
+  const cancelPrefetch = () => {
+    if (hoverTimer.current) {
+      clearTimeout(hoverTimer.current);
+      hoverTimer.current = null;
+    }
+  };
+
+  const immediatePrefetch = () => {
+    cancelPrefetch();
+    prefetchPreset(base, preset);
+  };
+
+  const onNavigate = () => {
+    rememberActiveSummary(preset);
+    immediatePrefetch();
+  };
+
+  const loading = priority === 'lazy' ? 'lazy' : 'eager';
+  const fetchPriority = priority === 'high' ? 'high' : priority === 'lazy' ? 'low' : 'auto';
+  const target = `/presets/view?id=${preset.id}`;
+
   return (
-    <article className={styles.card}>
-      <Link to={`/presets/view?id=${preset.id}`} className={styles.cardMedia} style={{backgroundImage: placeholder}}>
-        <img src={preset.previewUrl} alt={preset.name} loading="lazy" className={styles.cardImage} />
+    <article
+      className={styles.card}
+      onPointerEnter={schedulePrefetch}
+      onPointerLeave={cancelPrefetch}>
+      <Link
+        to={target}
+        className={styles.cardMedia}
+        style={{backgroundImage: placeholder}}
+        onFocus={immediatePrefetch}
+        onPointerDown={immediatePrefetch}
+        onTouchStart={immediatePrefetch}
+        onClick={onNavigate}>
+        <PresetImage
+          src={preset.previewUrl}
+          variant="card"
+          alt={preset.name}
+          loading={loading}
+          fetchPriority={fetchPriority}
+          className={styles.cardImage}
+        />
         {preset.video && (
           <span className={styles.liveBadge}>
             <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -27,12 +95,26 @@ export default function PresetCard({preset, isNew = false, onAuthor}: Props): Re
         {isNew && <span className={styles.newBadge}>New</span>}
       </Link>
       <div className={styles.cardBody}>
-        <Link to={`/presets/view?id=${preset.id}`} className={styles.cardTitle}>
+        <Link
+          to={target}
+          className={styles.cardTitle}
+          onFocus={immediatePrefetch}
+          onPointerDown={immediatePrefetch}
+          onTouchStart={immediatePrefetch}
+          onClick={onNavigate}>
           {preset.name}
         </Link>
         <div className={styles.cardMeta}>
           <button type="button" className={styles.authorButton} onClick={() => onAuthor(preset.author.login)}>
-            <img src={preset.author.avatar} alt="" className={styles.avatar} />
+            <img
+              src={avatarUrl(preset.author.avatar, 48)}
+              alt=""
+              width={20}
+              height={20}
+              loading="lazy"
+              decoding="async"
+              className={styles.avatar}
+            />
             <span>{preset.author.login}</span>
           </button>
           <span className={styles.stats}>
@@ -68,4 +150,4 @@ export default function PresetCard({preset, isNew = false, onAuthor}: Props): Re
       </div>
     </article>
   );
-}
+});

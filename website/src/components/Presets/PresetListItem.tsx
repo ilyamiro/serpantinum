@@ -1,16 +1,74 @@
-import type {ReactNode} from 'react';
+import {memo, useEffect, useRef, type ReactNode} from 'react';
 import Link from '@docusaurus/Link';
 import {formatCount, type PresetSummary} from './api';
+import {prefetchPreset, rememberActiveSummary} from './cache';
+import PresetImage from './PresetImage';
 import styles from './styles.module.css';
 
-export default function PresetListItem({preset}: {preset: PresetSummary}): ReactNode {
+interface Props {
+  base?: string;
+  preset: PresetSummary;
+  eager?: boolean;
+}
+
+const HOVER_PREFETCH_DELAY_MS = 60;
+
+export default memo(function PresetListItem({base = '', preset, eager = false}: Props): ReactNode {
   const [a, b] = preset.accent ?? [];
+  const hoverTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(
+    () => () => {
+      if (hoverTimer.current) clearTimeout(hoverTimer.current);
+    },
+    [],
+  );
+
+  const schedulePrefetch = () => {
+    if (!base || hoverTimer.current) return;
+    hoverTimer.current = setTimeout(() => {
+      hoverTimer.current = null;
+      prefetchPreset(base, preset);
+    }, HOVER_PREFETCH_DELAY_MS);
+  };
+
+  const cancelPrefetch = () => {
+    if (hoverTimer.current) {
+      clearTimeout(hoverTimer.current);
+      hoverTimer.current = null;
+    }
+  };
+
+  const immediatePrefetch = () => {
+    cancelPrefetch();
+    if (base) prefetchPreset(base, preset);
+  };
+
+  const onNavigate = () => {
+    rememberActiveSummary(preset);
+    immediatePrefetch();
+  };
+
   return (
-    <Link to={`/presets/view?id=${preset.id}`} className={styles.freshItem}>
+    <Link
+      to={`/presets/view?id=${preset.id}`}
+      className={styles.freshItem}
+      onPointerEnter={schedulePrefetch}
+      onPointerLeave={cancelPrefetch}
+      onFocus={immediatePrefetch}
+      onPointerDown={immediatePrefetch}
+      onTouchStart={immediatePrefetch}
+      onClick={onNavigate}>
       <span
         className={styles.freshThumb}
         style={{backgroundImage: a && b ? `linear-gradient(135deg, ${a}, ${b})` : undefined}}>
-        <img src={preset.previewUrl} alt="" loading="lazy" />
+        <PresetImage
+          src={preset.previewUrl}
+          variant="thumb"
+          alt=""
+          loading={eager ? 'eager' : 'lazy'}
+          fetchPriority={eager ? 'high' : 'low'}
+        />
       </span>
       <span className={styles.freshText}>
         <span className={styles.freshName}>{preset.name}</span>
@@ -38,4 +96,4 @@ export default function PresetListItem({preset}: {preset: PresetSummary}): React
       </span>
     </Link>
   );
-}
+});

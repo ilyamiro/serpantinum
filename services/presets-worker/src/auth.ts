@@ -16,17 +16,22 @@ export interface User {
 
 export const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 
-function adminLogins(ctx: Ctx): string[] {
+export function adminLogins(ctx: Ctx): string[] {
   return ctx.env.ADMIN_LOGINS.split(",")
     .map((l) => l.trim().toLowerCase())
     .filter(Boolean);
 }
 
-export async function authenticate(ctx: Ctx): Promise<User | null> {
+export function bearerToken(ctx: Ctx): string | null {
   const header = ctx.req.headers.get("Authorization") ?? "";
   const match = header.match(/^Bearer ([0-9a-f]{64})$/i);
-  if (!match) return null;
-  const hash = await sha256Hex(match[1].toLowerCase());
+  return match ? match[1].toLowerCase() : null;
+}
+
+export async function authenticate(ctx: Ctx): Promise<User | null> {
+  const token = bearerToken(ctx);
+  if (!token) return null;
+  const hash = await sha256Hex(token);
   const row = await ctx.env.DB.prepare(
     "SELECT u.id, u.login, u.avatar, u.github_created, u.banned FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.hash = ? AND s.expires > ?",
   )

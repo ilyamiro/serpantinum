@@ -1,4 +1,5 @@
 import {useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode} from 'react';
+import Head from '@docusaurus/Head';
 import Layout from '@theme/Layout';
 import BrowserOnly from '@docusaurus/BrowserOnly';
 import Link from '@docusaurus/Link';
@@ -15,51 +16,26 @@ import {
   usePresetsApi,
   useSession,
   type PresetDetail,
+  type PresetSummary,
 } from '@site/src/components/Presets/api';
+import {
+  fetchPresetCanvas,
+  fetchPresetDetail,
+  getCachedCanvas,
+  getCachedDetail,
+  getCachedSummary,
+  invalidateBrowseCaches,
+  invalidatePresetDetail,
+  setCachedDetail,
+  type CanvasSize,
+} from '@site/src/components/Presets/cache';
+import {avatarUrl, getCachedRatio, getLoadedThumb} from '@site/src/components/Presets/media';
 import styles from '@site/src/components/Presets/styles.module.css';
 
-interface Canvas {
-  width: number;
-  height: number;
-}
+const PALETTE_SLOTS = 22;
 
-interface PresetInfo {
-  palette: [string, string][];
-  canvas: Canvas | null;
-}
-
-function validSize(value: unknown): number {
-  const n = Number(value);
-  return Number.isFinite(n) && n >= 320 && n <= 16384 ? Math.round(n) : 0;
-}
-
-function readCanvas(data: any): Canvas | null {
-  for (const c of [data?.canvas, data?.snapshot]) {
-    if (!c || typeof c !== 'object') continue;
-    const width = validSize(c.width);
-    const height = validSize(c.height);
-    if (width && height) return {width, height};
-  }
-  return null;
-}
-
-function loadPresetInfo(url: string): Promise<PresetInfo> {
-  return fetch(url)
-    .then((response) => response.json())
-    .then((data) => ({
-      palette: data?.palette ? Object.entries(data.palette as Record<string, string>) : [],
-      canvas: readCanvas(data),
-    }))
-    .catch(() => ({palette: [], canvas: null}));
-}
-
-function loadRatio(url: string): Promise<number> {
-  const img = new Image();
-  img.src = url;
-  return img
-    .decode()
-    .then(() => (img.naturalWidth && img.naturalHeight ? img.naturalWidth / img.naturalHeight : 0))
-    .catch(() => 0);
+function paletteEntries(detail: PresetDetail | null): [string, string][] {
+  return detail?.palette ? Object.entries(detail.palette) : [];
 }
 
 function View(): ReactNode {
@@ -67,11 +43,19 @@ function View(): ReactNode {
   const session = useSession();
   const {search} = useLocation();
   const id = new URLSearchParams(search).get('id') ?? '';
-  const [preset, setPreset] = useState<PresetDetail | null>(null);
-  const [palette, setPalette] = useState<[string, string][]>([]);
-  const [canvas, setCanvas] = useState<Canvas | null>(null);
-  const [ratio, setRatio] = useState(16 / 9);
-  const [loading, setLoading] = useState(true);
+
+  const initialDetail = id ? getCachedDetail(id) : null;
+  const initialSummary = initialDetail ?? (id ? getCachedSummary(id) : null);
+
+  const [detail, setDetail] = useState<PresetDetail | null>(initialDetail);
+  const [summary, setSummary] = useState<PresetSummary | null>(initialSummary);
+  const [canvas, setCanvas] = useState<CanvasSize | null>(() =>
+    initialDetail?.presetUrl ? (getCachedCanvas(initialDetail.presetUrl) ?? null) : null,
+  );
+  const [ratio, setRatio] = useState<number>(() =>
+    initialSummary?.previewUrl ? (getCachedRatio(initialSummary.previewUrl) ?? 16 / 9) : 16 / 9,
+  );
+  const [loading, setLoading] = useState(!initialSummary);
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
   const [hint, setHint] = useState(false);
@@ -80,43 +64,79 @@ function View(): ReactNode {
   const [busy, setBusy] = useState(false);
   const [burst, setBurst] = useState(0);
   const hintTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  const loadedId = useRef('');
+  const prevSignedIn = useRef<boolean | null>(null);
 
   useEffect(() => {
-    if (!session.ready) return undefined;
     if (!id) {
+      setDetail(null);
+      setSummary(null);
+      setCanvas(null);
       setError('This preset was not found. It may have been removed.');
       setLoading(false);
       return undefined;
     }
+
+    const authChanged = prevSignedIn.current !== null && prevSignedIn.current !== session.signedIn;
+    if (session.ready) prevSignedIn.current = session.signedIn;
+
+    const cachedDetail = authChanged ? null : getCachedDetail(id);
+    const cachedSummary = cachedDetail ?? getCachedSummary(id);
+
+    setDetail(cachedDetail);
+    setSummary(cachedSummary);
+    setError('');
+    setHint(false);
+    setMessage('');
+
+    if (cachedSummary?.previewUrl) {
+      const knownRatio = getCachedRatio(cachedSummary.previewUrl);
+      setRatio(knownRatio ?? 16 / 9);
+    } else {
+      setRatio(16 / 9);
+    }
+
+    if (cachedDetail?.presetUrl) {
+      const knownCanvas = getCachedCanvas(cachedDetail.presetUrl);
+      setCanvas(knownCanvas ?? null);
+    } else {
+      setCanvas(null);
+    }
+
+    setLoading(!cachedSummary);
+
     let cancelled = false;
-    const firstLoad = loadedId.current !== id;
-    (async () => {
-      try {
-        const data = await apiFetch<PresetDetail>(base, `/v1/presets/${encodeURIComponent(id)}`);
-        const [info, imageRatio] = firstLoad
-          ? await Promise.all([loadPresetInfo(data.presetUrl), loadRatio(data.previewUrl)])
-          : [null, 0];
+    fetchPresetDetail(base, id, authChanged)
+      .then((data) => {
         if (cancelled) return;
-        if (info) {
-          setPalette(info.palette);
-          setCanvas(info.canvas);
-        }
-        if (imageRatio) setRatio(imageRatio);
-        loadedId.current = id;
-        setPreset(data);
+        setDetail(data);
+        setSummary(data);
         setError('');
-      } catch (err) {
+        setLoading(false);
+        const knownRatio = getCachedRatio(data.previewUrl);
+        if (knownRatio) setRatio(knownRatio);
+        if (data.presetUrl) {
+          const knownCanvas = getCachedCanvas(data.presetUrl);
+          if (knownCanvas !== undefined) {
+            setCanvas(knownCanvas);
+          } else {
+            fetchPresetCanvas(data.presetUrl).then((loadedCanvas) => {
+              if (!cancelled && loadedCanvas) setCanvas(loadedCanvas);
+            });
+          }
+        }
+      })
+      .catch((err) => {
         if (cancelled) return;
+        setDetail(null);
+        setSummary(null);
         setError(errorText(err));
-      }
-      setLoading(false);
-    })();
+        setLoading(false);
+      });
+
     return () => {
       cancelled = true;
     };
-  }, [base, id, session.ready, session.signedIn]);
+  }, [base, id, session.signedIn]);
 
   useEffect(
     () => () => {
@@ -134,42 +154,63 @@ function View(): ReactNode {
     };
   }, []);
 
+  const display = detail ?? summary;
+  const palette = paletteEntries(detail);
+  const [accentA, accentB] = display?.accent ?? [];
+  const placeholderGradient = accentA && accentB ? `linear-gradient(135deg, ${accentA}, ${accentB})` : undefined;
+  const placeholderSrc = display?.previewUrl ? getLoadedThumb(display.previewUrl) : null;
+
   const install = () => {
-    if (!preset) return;
+    if (!display) return;
     setHint(false);
     if (hintTimer.current) clearTimeout(hintTimer.current);
-    window.location.href = `serpantinum://preset/${preset.id}`;
+    window.location.href = `serpantinum://preset/${display.id}`;
     hintTimer.current = setTimeout(() => setHint(true), 1500);
   };
 
   const toggleLike = async () => {
-    if (!preset) return;
+    if (!detail) return;
     if (!session.signedIn) {
       session.signIn();
       return;
     }
-    const previous = preset;
+    const previous = detail;
     const liking = !previous.likedByMe;
+    const optimistic: PresetDetail = {
+      ...previous,
+      likedByMe: liking,
+      likes: Math.max(0, previous.likes + (liking ? 1 : -1)),
+    };
     setBusy(true);
-    setPreset({...previous, likedByMe: liking, likes: Math.max(0, previous.likes + (liking ? 1 : -1))});
+    setDetail(optimistic);
+    setSummary(optimistic);
+    setCachedDetail(optimistic);
     if (liking) setBurst((value) => value + 1);
     try {
       const result = await apiFetch<{likes: number}>(base, `/v1/presets/${previous.id}/like`, {
         method: liking ? 'PUT' : 'DELETE',
       });
-      setPreset((current) => (current ? {...current, likes: result.likes} : current));
+      setDetail((current) => {
+        if (!current) return current;
+        const nextDetail = {...current, likes: result.likes};
+        setCachedDetail(nextDetail);
+        return nextDetail;
+      });
+      invalidateBrowseCaches();
     } catch (err) {
-      setPreset(previous);
+      setDetail(previous);
+      setSummary(previous);
+      setCachedDetail(previous);
       setMessage(errorText(err));
     }
     setBusy(false);
   };
 
   const submitReport = async () => {
-    if (!preset) return;
+    if (!detail) return;
     setBusy(true);
     try {
-      await apiFetch<void>(base, `/v1/presets/${preset.id}/report`, {
+      await apiFetch<void>(base, `/v1/presets/${detail.id}/report`, {
         method: 'POST',
         headers: {'Content-Type': 'application/json'},
         body: JSON.stringify({reason: reason.trim()}),
@@ -185,11 +226,14 @@ function View(): ReactNode {
   };
 
   const submitDelete = async () => {
-    if (!preset) return;
+    if (!detail) return;
     setBusy(true);
     try {
-      await apiFetch<void>(base, `/v1/presets/${preset.id}`, {method: 'DELETE'});
-      setPreset(null);
+      await apiFetch<void>(base, `/v1/presets/${detail.id}`, {method: 'DELETE'});
+      invalidatePresetDetail(detail.id);
+      invalidateBrowseCaches();
+      setDetail(null);
+      setSummary(null);
       setError('This preset was deleted.');
     } catch (err) {
       setMessage(errorText(err));
@@ -198,7 +242,8 @@ function View(): ReactNode {
     setBusy(false);
   };
 
-  const canDelete = !!preset && (preset.mine || !!session.me?.isAdmin);
+  const canDelete = !!detail && (detail.mine || !!session.me?.isAdmin);
+  const isVideo = Boolean(detail ? detail.videoUrl : display?.video);
 
   const sideRef = useRef<HTMLDivElement>(null);
   const [sideHeight, setSideHeight] = useState(0);
@@ -210,11 +255,11 @@ function View(): ReactNode {
     const observer = new ResizeObserver(([entry]) => setSideHeight(entry.contentRect.height));
     observer.observe(el);
     return () => observer.disconnect();
-  }, [preset?.id]);
+  }, [display?.id]);
 
   return (
     <div className={`${styles.page} ${styles.pageWide}`}>
-      <div className={preset ? styles.viewColumn : undefined}>
+      <div className={display ? styles.viewColumn : undefined}>
         <div className={styles.header}>
           <Link to={`/presets${sessionStorage.getItem('presets:search') ?? ''}`} className={styles.button}>
             <svg viewBox="0 0 24 24" className={styles.backIcon} aria-hidden="true">
@@ -237,24 +282,30 @@ function View(): ReactNode {
           </div>
         )}
 
-        {!loading && !preset && (
+        {!loading && !display && (
           <div className={styles.state}>
             <p className={styles.stateTitle}>Preset unavailable</p>
             <p>{error}</p>
           </div>
         )}
 
-        {preset && (
+        {display && (
           <div className={`${styles.viewLayout} ${sideHeight ? styles.viewReady : ''}`}>
             <div className={styles.viewMain} style={{width: sideHeight ? sideHeight * ratio : undefined}}>
               <PreviewCarousel
-                alt={preset.name}
+                alt={display.name}
                 ratio={ratio}
+                placeholderSrc={placeholderSrc}
+                placeholderGradient={placeholderGradient}
+                onRatio={setRatio}
                 slides={[
-                  {src: preset.previewUrl, label: 'Desktop'},
-                  ...(preset.lockPreviewUrls ?? []).map((src, i) => ({src, label: i === 0 ? 'Lockscreen' : 'Unlock'})),
+                  {src: display.previewUrl, label: 'Desktop'},
+                  ...(detail?.lockPreviewUrls ?? []).map((src, i) => ({
+                    src,
+                    label: i === 0 ? 'Lockscreen' : 'Unlock',
+                  })),
                 ]}>
-                {preset.videoUrl && (
+                {isVideo && (
                   <span className={styles.liveBadge}>
                     <svg viewBox="0 0 24 24" aria-hidden="true">
                       <path d="M8 5.5v13l10.5-6.5z" />
@@ -265,9 +316,10 @@ function View(): ReactNode {
               </PreviewCarousel>
               <Comments
                 base={base}
-                presetId={preset.id}
-                presetMine={preset.mine}
-                total={preset.comments ?? 0}
+                presetId={display.id}
+                presetMine={Boolean(detail?.mine)}
+                presetHidden={Boolean(detail?.hidden)}
+                total={display.comments ?? 0}
                 session={session}
               />
             </div>
@@ -275,24 +327,36 @@ function View(): ReactNode {
             <div className={styles.sideColumn}>
               <div ref={sideRef} className={styles.side}>
                 <div>
-                  <h1 className={styles.sideTitle}>{preset.name}</h1>
-                  {preset.description && <p className={styles.description}>{preset.description}</p>}
+                  <h1 className={styles.sideTitle}>{display.name}</h1>
+                  {display.description && <p className={styles.description}>{display.description}</p>}
                 </div>
 
-                <Link to={`/presets?author=${encodeURIComponent(preset.author.login)}`} className={styles.authorLink}>
-                  <img src={preset.author.avatar} alt="" className={styles.avatar} />
-                  {preset.author.login}
+                <Link to={`/presets?author=${encodeURIComponent(display.author.login)}`} className={styles.authorLink}>
+                  <img
+                    src={avatarUrl(display.author.avatar, 48)}
+                    alt=""
+                    width={20}
+                    height={20}
+                    decoding="async"
+                    className={styles.avatar}
+                  />
+                  {display.author.login}
                 </Link>
 
                 <div className={styles.statRow}>
-                  <span>{formatCount(preset.downloads)} {preset.downloads === 1 ? 'install' : 'installs'}</span>
-                  <span>{new Date(preset.created).toLocaleDateString()}</span>
+                  <span>
+                    {formatCount(display.downloads)} {display.downloads === 1 ? 'install' : 'installs'}
+                  </span>
+                  <span>{new Date(display.created).toLocaleDateString()}</span>
                 </div>
 
-                {preset.tags.length > 0 && (
+                {display.tags.length > 0 && (
                   <div className={styles.tagRow}>
-                    {preset.tags.map((tag) => (
-                      <Link key={tag} to={`/presets?tag=${encodeURIComponent(tag)}`} className={`${styles.tag} ${styles.tagLink}`}>
+                    {display.tags.map((tag) => (
+                      <Link
+                        key={tag}
+                        to={`/presets?tag=${encodeURIComponent(tag)}`}
+                        className={`${styles.tag} ${styles.tagLink}`}>
                         {tag}
                       </Link>
                     ))}
@@ -305,20 +369,20 @@ function View(): ReactNode {
                   </button>
                   <button
                     type="button"
-                    className={`${styles.button} ${styles.likeButton} ${preset.likedByMe ? styles.likeActive : ''}`}
-                    aria-pressed={preset.likedByMe}
-                    aria-label={preset.likedByMe ? 'Unlike' : 'Like'}
-                    disabled={busy}
+                    className={`${styles.button} ${styles.likeButton} ${detail?.likedByMe ? styles.likeActive : ''}`}
+                    aria-pressed={Boolean(detail?.likedByMe)}
+                    aria-label={detail?.likedByMe ? 'Unlike' : 'Like'}
+                    disabled={busy || !detail}
                     onClick={toggleLike}>
                     <span className={styles.heartWrap}>
                       <svg
-                        key={preset.likedByMe ? `on-${burst}` : 'off'}
-                        className={`${styles.heart} ${preset.likedByMe ? styles.heartOn : ''}`}
+                        key={detail?.likedByMe ? `on-${burst}` : 'off'}
+                        className={`${styles.heart} ${detail?.likedByMe ? styles.heartOn : ''}`}
                         viewBox="0 0 24 24"
                         aria-hidden="true">
                         <path d="M12 20.5s-7.5-4.6-9.3-9.3C1.5 8 3.3 4.8 6.6 4.8c1.9 0 3.7 1 5.4 3 1.7-2 3.5-3 5.4-3 3.3 0 5.1 3.2 3.9 6.4-1.8 4.7-9.3 9.3-9.3 9.3z" />
                       </svg>
-                      {preset.likedByMe && burst > 0 && (
+                      {detail?.likedByMe && burst > 0 && (
                         <span key={burst} className={styles.burst} aria-hidden="true">
                           {Array.from({length: 8}, (_, i) => (
                             <i key={i} style={{'--angle': `${i * 45}deg`} as CSSProperties} />
@@ -326,18 +390,24 @@ function View(): ReactNode {
                         </span>
                       )}
                     </span>
-                    <span key={preset.likes} className={styles.likeCount}>
-                      {formatCount(preset.likes)}
+                    <span key={display.likes} className={styles.likeCount}>
+                      {formatCount(display.likes)}
                     </span>
                   </button>
-                  <a
-                    className={styles.button}
-                    href={preset.videoUrl ?? preset.wallpaperUrl}
-                    download
-                    target="_blank"
-                    rel="noopener noreferrer">
-                    {preset.videoUrl ? 'Download video wallpaper' : 'Download wallpaper'}
-                  </a>
+                  {detail ? (
+                    <a
+                      className={styles.button}
+                      href={detail.videoUrl ?? detail.wallpaperUrl}
+                      download
+                      target="_blank"
+                      rel="noopener noreferrer">
+                      {detail.videoUrl ? 'Download video wallpaper' : 'Download wallpaper'}
+                    </a>
+                  ) : (
+                    <button type="button" className={styles.button} disabled>
+                      {isVideo ? 'Download video wallpaper' : 'Download wallpaper'}
+                    </button>
+                  )}
                 </div>
 
                 {hint && (
@@ -347,7 +417,7 @@ function View(): ReactNode {
                   </div>
                 )}
 
-                {palette.length > 0 && (
+                {palette.length > 0 ? (
                   <div className={styles.panel}>
                     <h2 className={styles.panelTitle}>Palette</h2>
                     <div className={styles.swatches}>
@@ -356,6 +426,17 @@ function View(): ReactNode {
                       ))}
                     </div>
                   </div>
+                ) : (
+                  !detail && (
+                    <div className={styles.panel}>
+                      <h2 className={styles.panelTitle}>Palette</h2>
+                      <div className={styles.swatches}>
+                        {Array.from({length: PALETTE_SLOTS}, (_, i) => (
+                          <div key={i} className={`${styles.swatch} ${styles.swatchPlaceholder}`} />
+                        ))}
+                      </div>
+                    </div>
+                  )
                 )}
 
                 {canvas && (
@@ -364,29 +445,35 @@ function View(): ReactNode {
                   </div>
                 )}
 
-                <div className={styles.meta}>
-                  {preset.wallpaperWidth} x {preset.wallpaperHeight} {preset.videoUrl ? 'video wallpaper' : 'wallpaper'}
-                  {preset.shellVersion ? ` · Serpantinum ${preset.shellVersion}` : ''}
+                {detail ? (
+                  <div className={styles.meta}>
+                    {detail.wallpaperWidth} x {detail.wallpaperHeight} {detail.videoUrl ? 'video wallpaper' : 'wallpaper'}
+                    {detail.shellVersion ? ` · Serpantinum ${detail.shellVersion}` : ''}
+                  </div>
+                ) : (
+                  <div className={styles.meta}>&nbsp;</div>
+                )}
+              </div>
+
+              <MoreFromAuthor base={base} login={display.author.login} excludeId={display.id} />
+
+              {detail && (
+                <div className={`${styles.actions} ${styles.sideFooter}`}>
+                  {!detail.mine && (
+                    <button
+                      type="button"
+                      className={styles.button}
+                      onClick={() => (session.signedIn ? setDialog('report') : session.signIn())}>
+                      Report
+                    </button>
+                  )}
+                  {canDelete && (
+                    <button type="button" className={styles.buttonDanger} onClick={() => setDialog('delete')}>
+                      Delete
+                    </button>
+                  )}
                 </div>
-              </div>
-
-              <MoreFromAuthor base={base} login={preset.author.login} excludeId={preset.id} />
-
-              <div className={`${styles.actions} ${styles.sideFooter}`}>
-                {!preset.mine && (
-                  <button
-                    type="button"
-                    className={styles.button}
-                    onClick={() => (session.signedIn ? setDialog('report') : session.signIn())}>
-                    Report
-                  </button>
-                )}
-                {canDelete && (
-                  <button type="button" className={styles.buttonDanger} onClick={() => setDialog('delete')}>
-                    Delete
-                  </button>
-                )}
-              </div>
+              )}
             </div>
           </div>
         )}
@@ -439,9 +526,21 @@ function View(): ReactNode {
   );
 }
 
+function viewBootScript(apiBase: string): string {
+  return `(function(){try{if(document.readyState!=='loading'||window.__serpBooted)return;window.__serpBooted=1;var b=${JSON.stringify(apiBase)};if(!b)return;var id=new URLSearchParams(location.search).get('id');if(!id)return;var tok=null;try{tok=localStorage.getItem('serpantinum.presets.session')}catch(e){}var h=tok?{Authorization:'Bearer '+tok}:{};var st=window.__serpPrefetch=window.__serpPrefetch||{};var enc=encodeURIComponent(id);var detailUrl=b+'/v1/presets/'+enc;st[detailUrl]=st[detailUrl]||fetch(detailUrl,{headers:h}).then(function(r){return r.ok?r.json():null}).catch(function(){return null});st[detailUrl].then(function(d){if(!d||!d.previewUrl)return;var img=new Image();img.decoding='async';if(/^https:\\/\\/(raw\\.githubusercontent\\.com|github\\.com)\\//i.test(d.previewUrl)){var raw=encodeURIComponent(d.previewUrl.replace(/^https?:\\/\\//i,''));img.sizes='(max-width: 960px) 100vw, 70vw';img.srcset='https://wsrv.nl/?url='+raw+'&w=960&output=webp&q=86&we 960w, https://wsrv.nl/?url='+raw+'&w=1280&output=webp&q=86&we 1280w, https://wsrv.nl/?url='+raw+'&w=1600&output=webp&q=86&we 1600w';img.src='https://wsrv.nl/?url='+raw+'&w=1600&output=webp&q=86&we'}else{img.src=d.previewUrl}});var commentsUrl=b+'/v1/presets/'+enc+'/comments';st[commentsUrl]=st[commentsUrl]||fetch(commentsUrl).then(function(r){return r.ok?r.json():null}).catch(function(){return null});}catch(e){}})();`;
+}
+
 export default function PresetViewPage(): ReactNode {
+  const apiBase = usePresetsApi();
   return (
     <Layout title="Preset" description="Install a Serpantinum community preset">
+      <Head>
+        {apiBase && <link rel="preconnect" href={apiBase} crossOrigin="anonymous" />}
+        <link rel="preconnect" href="https://wsrv.nl" crossOrigin="anonymous" />
+        <link rel="dns-prefetch" href="https://avatars.githubusercontent.com" />
+        <link rel="dns-prefetch" href="https://raw.githubusercontent.com" />
+        {apiBase && <script>{viewBootScript(apiBase)}</script>}
+      </Head>
       <BrowserOnly>{() => <View />}</BrowserOnly>
     </Layout>
   );

@@ -514,6 +514,7 @@
   border-radius: 12px;
   color: inherit !important;
   text-decoration: none !important;
+  contain: layout style;
   transition: background-color 180ms ease;
 }
 
@@ -607,6 +608,9 @@
   border-radius: 14px;
   overflow: hidden;
   background: var(--homepage-card-bg);
+  contain: layout style;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 310px;
   transition:
     transform 220ms var(--ease-out),
     background-color 220ms ease;
@@ -839,6 +843,11 @@
   object-position: center;
 }
 
+.previewPlaceholder {
+  user-select: none;
+  pointer-events: none;
+}
+
 .liveBadge svg {
   width: 1em;
   height: 1em;
@@ -984,6 +993,10 @@
 .swatch {
   aspect-ratio: 1;
   border-radius: 8px;
+}
+
+.swatchPlaceholder {
+  background: var(--surface-raised);
 }
 
 .tagRow {

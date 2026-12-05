@@ -1,5 +1,6 @@
 import {useCallback, useEffect, useRef, useState, type MutableRefObject} from 'react';
 import {apiFetch, type PresetSummary} from './api';
+import {rememberSummaries} from './cache';
 
 const MIN_GAP = 2;
 const MAX_GAP = 5;
@@ -29,6 +30,7 @@ export function useExplorePicks(
     apiFetch<{presets: PresetSummary[]}>(base, `/v1/explore?${params.toString()}`, {auth: false})
       .then((data) => {
         if (cancelled) return;
+        rememberSummaries(data.presets);
         const seen = new Set(picksRef.current.map((preset) => preset.id));
         picksRef.current = [...picksRef.current, ...data.presets.filter((preset) => !seen.has(preset.id))];
         setPicks(picksRef.current);

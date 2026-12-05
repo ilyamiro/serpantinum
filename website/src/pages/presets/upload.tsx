@@ -13,6 +13,7 @@ import {
   useSession,
   type PresetDetail,
 } from '@site/src/components/Presets/api';
+import {invalidateBrowseCaches, setCachedDetail} from '@site/src/components/Presets/cache';
 import styles from '@site/src/components/Presets/styles.module.css';
 
 const MAX_VIDEO_BYTES = 50 * 1024 * 1024;
@@ -631,6 +632,8 @@ function Upload(): ReactNode {
       for (const [name, blob] of images) form.set(name, blob, `${name}.${blob.type === 'image/png' ? 'png' : 'jpg'}`);
       if (bundleFont) form.set('font', new Blob([bundle.files[bundleFont] as BlobPart], {type: 'application/octet-stream'}), bundleFont.slice(6));
       const created = await apiFetch<PresetDetail>(base, '/v1/presets', {method: 'POST', body: form});
+      setCachedDetail(created);
+      invalidateBrowseCaches();
       setResult(created);
       setBundle(null);
       void session.refresh();

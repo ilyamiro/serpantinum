@@ -79,7 +79,14 @@ export default {
       }
     }
     const out = new Response(response.body, response);
-    for (const [key, value] of Object.entries(cors)) out.headers.set(key, value);
+    for (const [key, value] of Object.entries(cors)) {
+      if (key.toLowerCase() === "vary" && out.headers.has("Vary")) {
+        const existing = out.headers.get("Vary")!;
+        if (!existing.toLowerCase().includes(value.toLowerCase())) out.headers.set("Vary", `${existing}, ${value}`);
+      } else {
+        out.headers.set(key, value);
+      }
+    }
     return out;
   },
 
