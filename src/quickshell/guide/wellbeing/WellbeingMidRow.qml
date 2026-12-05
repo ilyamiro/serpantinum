@@ -196,16 +196,11 @@ RowLayout {
                             id: monthGlass
                             anchors.fill: parent
                             radius: parent.radius
+                            allowed: model.total !== -1
                             forceClear: model.total > 0
                             tintColor: model.total > 0 ? ThemeBackend.mauve : ThemeBackend.surface2
                             tintAmount: model.total > 0 ? 0.25 + 0.45 * parent.intensity : 0.22
                             tintStrength: 1.0
-                        }
-
-                        Rectangle {
-                            anchors.fill: parent
-                            radius: parent.radius
-                            color: "transparent"
                         }
 
                         visible: model.total !== -1

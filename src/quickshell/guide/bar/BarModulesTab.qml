@@ -8,7 +8,44 @@ import "modules"
 
 BarModulesSettings {
     id: barModulesRoot
-    deferredStages: 13
+
+    property string crawlingModule: ""
+    property int _crawlIdx: 0
+
+    function crawlStep() {
+        while (_crawlIdx < moduleOrder.length) {
+            let id = moduleOrder[_crawlIdx++];
+            if (id === selectedModule) continue;
+            crawlingModule = id;
+            return true;
+        }
+        crawlingModule = "";
+        _crawlIdx = 0;
+        return false;
+    }
+
+    function resolveModuleForSetting(settingId, section) {
+        if (settingId) {
+            let sid = String(settingId);
+            if (sid === "bar_menu_items" || sid === "bar_menu_style" || sid === "bar_left_accent") return "left";
+            if (sid.indexOf("bar_") === 0) {
+                let rest = sid.slice(4);
+                for (let i = 0; i < moduleOrder.length; i++) {
+                    let mid = moduleOrder[i];
+                    if (rest.indexOf(mid + "_") === 0) return mid;
+                }
+            }
+        }
+        if (section) {
+            let sec = String(section);
+            for (let i = 0; i < moduleOrder.length; i++) {
+                let mid = moduleOrder[i];
+                let info = BarModuleRegistry.types[mid];
+                if (info && info.name === sec) return mid;
+            }
+        }
+        return "";
+    }
 
     readonly property var configurableModules: ["left", "workspaces", "focus", "dock", "timedate", "vis", "sysmon", "wellbeing", "bat", "wifi", "bt", "vol", "mic", "kb", "media", "weather", "tray"]
     readonly property var moduleOrder: {
@@ -43,6 +80,13 @@ BarModulesSettings {
         target: barModulesRoot.rootObj || null
         ignoreUnknownSignals: true
         function onTabTargetTokenChanged() { barModulesRoot.applyPendingTarget(); }
+        function onHighlightTokenChanged() {
+            if (!barModulesRoot.rootObj || !barModulesRoot.rootObj.highlightedSettingId) return;
+            let mid = barModulesRoot.resolveModuleForSetting(barModulesRoot.rootObj.highlightedSettingId, barModulesRoot.rootObj.highlightedSettingSection);
+            if (mid !== "" && mid !== barModulesRoot.selectedModule) {
+                barModulesRoot.selectModule(mid);
+            }
+        }
     }
 
     function handleHorizontalKey(dir) {
@@ -54,18 +98,25 @@ BarModulesSettings {
     }
 
     function openDockAppPicker() {
-        barDockAppPicker.openAppsPicker();
+        barDockAppPickerLoader.active = true;
+        if (barDockAppPickerLoader.item) barDockAppPickerLoader.item.openAppsPicker();
     }
 
     onVisibleChanged: {
-        if (!visible && barDockAppPicker.opened) {
-            barDockAppPicker.close();
+        if (!visible && barDockAppPickerLoader.item && barDockAppPickerLoader.item.opened) {
+            barDockAppPickerLoader.item.close();
         }
     }
 
-    BarDockAppPicker {
-        id: barDockAppPicker
-        tab: barModulesRoot
+    Loader {
+        id: barDockAppPickerLoader
+        active: false
+        sourceComponent: BarDockAppPicker {
+            tab: barModulesRoot
+            onClosed: Qt.callLater(function() {
+                if (!opened) barDockAppPickerLoader.active = false;
+            })
+        }
     }
 
     FileView {
@@ -108,7 +159,7 @@ BarModulesSettings {
 
         Layout.fillWidth: true
         visible: isOpen
-        active: isOpen || barModulesRoot.deferredStage >= stage
+        active: isOpen || barModulesRoot.crawlingModule === moduleId
     }
 
     Rectangle {

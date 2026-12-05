@@ -25,23 +25,30 @@ GuideTab {
         if (skipConfirm) {
             CommunityPresets.apply(preset);
         } else {
-            confirmPopup.openFor(preset);
+            confirmPopupLoader.active = true;
+            if (confirmPopupLoader.item) confirmPopupLoader.item.openFor(preset);
         }
     }
 
     onVisibleChanged: {
-        if (!visible) confirmPopup.close();
+        if (!visible && confirmPopupLoader.item) confirmPopupLoader.item.close();
     }
 
-    ApplyPresetConfirmPopup {
-        id: confirmPopup
-        rootObj: communityTabRoot.rootObj
-        onConfirmed: function(preset, dontShowAgain) {
-            if (dontShowAgain) {
-                communityTabRoot.skipConfirm = true;
-                Quickshell.execDetached(["bash", "-c", "mkdir -p \"$(dirname \"$1\")\" && printf '1\\n' > \"$1\"", "_", communityTabRoot.skipConfirmPath]);
+    Loader {
+        id: confirmPopupLoader
+        active: false
+        sourceComponent: ApplyPresetConfirmPopup {
+            rootObj: communityTabRoot.rootObj
+            onConfirmed: function(preset, dontShowAgain) {
+                if (dontShowAgain) {
+                    communityTabRoot.skipConfirm = true;
+                    Quickshell.execDetached(["bash", "-c", "mkdir -p \"$(dirname \"$1\")\" && printf '1\\n' > \"$1\"", "_", communityTabRoot.skipConfirmPath]);
+                }
+                CommunityPresets.apply(preset);
             }
-            CommunityPresets.apply(preset);
+            onClosed: Qt.callLater(function() {
+                if (!opened) confirmPopupLoader.active = false;
+            })
         }
     }
 

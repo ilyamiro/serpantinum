@@ -15,6 +15,26 @@ Item {
         return w ? w.currentItem() : null;
     }
 
+    function slotItemAtOrder(order) {
+        let n = 0;
+        for (let i = 0; i < contentRepeater.count; i++) {
+            let w = contentRepeater.itemAt(i);
+            if (!w) continue;
+            if (w.hasSubtabs) {
+                let count = w.subLoadersRepeater.count;
+                if (order >= n && order < n + count) {
+                    let sub = w.subLoadersRepeater.itemAt(order - n);
+                    return sub ? sub.item : null;
+                }
+                n += count;
+            } else {
+                if (order === n) return w.singleLoader.item;
+                n += 1;
+            }
+        }
+        return null;
+    }
+
     readonly property real searchHeaderHeight: popup.s(64)
 
     component TabSlotLoader: Loader {
@@ -105,7 +125,7 @@ Item {
                 if (order === slotLoader.order) slotLoader.ensureLoaded();
             }
             function onReleaseTab(order) {
-                if (order !== slotLoader.order || order === popup.currentSlot) return;
+                if (order !== slotLoader.order || (popup.visible && order === popup.currentSlot)) return;
                 if (slotLoader.itemKeepAlive) {
                     slotLoader.pendingRelease = true;
                     return;
@@ -221,6 +241,7 @@ Item {
             z: -1
             anchors.fill: parent
             standalone: true
+            surfaceEnabled: searchOverlay.visible
             topLeftRadius: parent.topLeftRadius
             topRightRadius: parent.topRightRadius
             bottomLeftRadius: parent.bottomLeftRadius

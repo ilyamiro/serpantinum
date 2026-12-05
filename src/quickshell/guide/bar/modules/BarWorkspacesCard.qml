@@ -22,7 +22,7 @@ BarModuleCard {
     widgetComponent: Component {
         BarPreviewWidget {
             isPreview: false
-            moduleActive: true
+            moduleActive: tab ? tab.visible : false
             property int workspaceCount: 5
             property string workspacesAccent: tab.accentFor("workspaces")
             property color moduleAccent: ThemeBackend.accentColor(workspacesAccent)

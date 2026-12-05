@@ -198,9 +198,9 @@ Item {
         if (!root.enabled) return;
         root.isEditing = true;
         root.searchText = "";
-        searchField.clear();
+        if (searchFieldLoader.item) searchFieldLoader.item.clear();
         root.filterData();
-        searchField.forceInputFocus();
+        if (searchFieldLoader.item) searchFieldLoader.item.forceInputFocus();
         root.editingStarted();
         if (root.isPathSelector && legacyPathScanner.item && root.currentValue) {
             legacyPathScanner.item.scanPathFor(root.currentValue, function(lines) { root.mergeOptions(lines); });
@@ -213,7 +213,6 @@ Item {
     function stopEditing() {
         root.isEditing = false;
         root.searchText = "";
-        searchField.clear();
         root.filteredOptions = root.options;
     }
 
@@ -309,71 +308,76 @@ Item {
                     verticalAlignment: Text.AlignVCenter
                 }
 
-                AnimatedCharField {
-                    id: searchField
+                Loader {
+                    id: searchFieldLoader
                     anchors.fill: parent
-                    visible: root.isEditing
-                    placeholderText: root.placeholderText
-                    fontFamily: root.fontFamily
-                    fontPixelSize: root.fontPixelSize
-                    textColor: root.textColor
-                    placeholderColor: root.subTextColor
-                    placeholderOpacity: 0.45
-                    selectionColor: root.accentColor
-                    caretColor: root.accentColor
-                    horizontalAlignment: TextInput.AlignLeft
-                    charSpacing: root.charSpacing
-                    enabled: root.enabled && root.isEditing
-                    actionHighlight: root.action_highlight
-                    caretVisible: root.isEditing && (hasFocus || root.action_highlight)
-                    caretBlinkRunning: caretVisible
-                    handleEscape: true
+                    active: root.isEditing
+                    visible: active
+                    sourceComponent: AnimatedCharField {
+                        id: searchField
+                        anchors.fill: parent
+                        placeholderText: root.placeholderText
+                        fontFamily: root.fontFamily
+                        fontPixelSize: root.fontPixelSize
+                        textColor: root.textColor
+                        placeholderColor: root.subTextColor
+                        placeholderOpacity: 0.45
+                        selectionColor: root.accentColor
+                        caretColor: root.accentColor
+                        horizontalAlignment: TextInput.AlignLeft
+                        charSpacing: root.charSpacing
+                        enabled: root.enabled && root.isEditing
+                        actionHighlight: root.action_highlight
+                        caretVisible: root.isEditing && (hasFocus || root.action_highlight)
+                        caretBlinkRunning: caretVisible
+                        handleEscape: true
 
-                    onTextEdited: function(newText) {
-                        if (root.isEditing) {
-                            root.searchText = newText;
-                            if (typeof Sounds !== "undefined") {
-                                Sounds.playSfx(root.keySound);
-                            }
-                            root.filterData();
-                            root.searchChanged(newText);
-                            if (root.isPathSelector && legacyPathScanner.item && newText.length > 0) {
-                                legacyPathScanner.item.scheduleScanFor(newText, function(lines) { root.mergeOptions(lines); });
+                        onTextEdited: function(newText) {
+                            if (root.isEditing) {
+                                root.searchText = newText;
+                                if (typeof Sounds !== "undefined") {
+                                    Sounds.playSfx(root.keySound);
+                                }
+                                root.filterData();
+                                root.searchChanged(newText);
+                                if (root.isPathSelector && legacyPathScanner.item && newText.length > 0) {
+                                    legacyPathScanner.item.scheduleScanFor(newText, function(lines) { root.mergeOptions(lines); });
+                                }
                             }
                         }
-                    }
 
-                    onInputActiveFocusChanged: function(active) {
-                        if (!active && !root.isOpen) {
+                        onInputActiveFocusChanged: function(active) {
+                            if (!active && !root.isOpen) {
+                                root.stopEditing();
+                            }
+                        }
+
+                        onEscapePressed: {
+                            root.hidePopup();
                             root.stopEditing();
                         }
-                    }
 
-                    onEscapePressed: {
-                        root.hidePopup();
-                        root.stopEditing();
-                    }
-
-                    onAccepted: function(finalText) {
-                        let textVal = finalText.trim();
-                        if (root.filteredOptions.length > 0) {
-                            let actualValue = root.filteredOptions[0];
-                            let actualIndex = root.options.indexOf(actualValue);
-                            if (actualIndex !== -1) {
-                                if (root.currentIndex !== actualIndex) {
-                                    root.currentIndex = actualIndex;
-                                    root.valueChanged(actualIndex, actualValue);
+                        onAccepted: function(finalText) {
+                            let textVal = finalText.trim();
+                            if (root.filteredOptions.length > 0) {
+                                let actualValue = root.filteredOptions[0];
+                                let actualIndex = root.options.indexOf(actualValue);
+                                if (actualIndex !== -1) {
+                                    if (root.currentIndex !== actualIndex) {
+                                        root.currentIndex = actualIndex;
+                                        root.valueChanged(actualIndex, actualValue);
+                                    }
+                                    root.selected(actualIndex, actualValue);
                                 }
-                                root.selected(actualIndex, actualValue);
+                            } else if (root.isPathSelector && textVal !== "") {
+                                let expandedVal = (textVal.startsWith("~") && Caching.home !== "") ? (Caching.home + textVal.slice(1)) : textVal;
+                                root.selectOrInsertOption(expandedVal);
+                            } else if (root.allowCustomValue && textVal !== "") {
+                                root.customAccepted(textVal);
                             }
-                        } else if (root.isPathSelector && textVal !== "") {
-                            let expandedVal = (textVal.startsWith("~") && Caching.home !== "") ? (Caching.home + textVal.slice(1)) : textVal;
-                            root.selectOrInsertOption(expandedVal);
-                        } else if (root.allowCustomValue && textVal !== "") {
-                            root.customAccepted(textVal);
+                            root.hidePopup();
+                            root.stopEditing();
                         }
-                        root.hidePopup();
-                        root.stopEditing();
                     }
                 }
             }
@@ -506,9 +510,12 @@ Item {
 
             onClosed: {
                 root.closed();
-                if (!searchField.hasFocus) {
+                if (!searchFieldLoader.item || !searchFieldLoader.item.hasFocus) {
                     root.stopEditing();
                 }
+                Qt.callLater(function() {
+                    if (!root.isOpen) popupLoader.active = false;
+                });
             }
 
             enter: Transition {

@@ -398,6 +398,8 @@ GuideTab {
     }
 
     Component.onCompleted: {
-        reloadWorkspaceMonitors();
+        if (Compositor.supportsPerMonitorWorkspaceNumbering) {
+            reloadWorkspaceMonitors();
+        }
     }
 }

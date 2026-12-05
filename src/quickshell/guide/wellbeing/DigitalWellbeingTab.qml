@@ -4,7 +4,33 @@ import "../../reusables"
 
 WellbeingState {
     id: tabRoot
-    deferredStages: 3
+
+    property bool crawlingSettings: false
+    property bool _crawledSettings: false
+
+    function crawlStep() {
+        if (!_crawledSettings) {
+            _crawledSettings = true;
+            if (!isSettingsView) {
+                crawlingSettings = true;
+                return true;
+            }
+        }
+        crawlingSettings = false;
+        _crawledSettings = false;
+        return false;
+    }
+
+    Connections {
+        target: tabRoot.rootObj || null
+        ignoreUnknownSignals: true
+        function onHighlightTokenChanged() {
+            let sid = tabRoot.rootObj ? String(tabRoot.rootObj.highlightedSettingId || "") : "";
+            if (sid.indexOf("wellbeing_") === 0) {
+                tabRoot.isSettingsView = true;
+            }
+        }
+    }
 
     ColumnLayout {
         width: parent.width - rootObj.s(16)
@@ -24,20 +50,26 @@ WellbeingState {
 
             Loader {
                 anchors.fill: parent
-                active: tabRoot.deferredStage >= 1
+                active: tabRoot.isWeekView || tabRoot.weekViewFocus > 0.001
                 sourceComponent: WellbeingWeekView { tab: tabRoot }
             }
 
             Loader {
                 anchors.fill: parent
-                active: tabRoot.deferredStage >= 2
+                active: tabRoot.isSettingsView || tabRoot.settingsViewFocus > 0.001 || tabRoot.crawlingSettings
                 sourceComponent: WellbeingSettingsView { tab: tabRoot }
             }
         }
     }
 
     Loader {
-        active: tabRoot.deferredStage >= 3
-        sourceComponent: WellbeingAppPicker { tab: tabRoot }
+        active: tabRoot.appPickerMode !== ""
+        sourceComponent: WellbeingAppPicker {
+            tab: tabRoot
+            Component.onCompleted: {
+                allApps = tab.installedAppList();
+                openPicker();
+            }
+        }
     }
 }

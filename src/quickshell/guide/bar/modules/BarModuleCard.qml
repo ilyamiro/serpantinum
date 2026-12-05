@@ -66,12 +66,16 @@ Rectangle {
             color: ThemeBackend.text
         }
 
-        BarModulePreview {
-            visible: card.showPreview
-            tab: card.tab
-            source: BarModuleRegistry.faceFile(card.moduleId)
-            widgetComponent: card.widgetComponent
-            sideHeight: card.previewSideHeight
+        Loader {
+            Layout.fillWidth: true
+            active: card.showPreview
+            visible: active
+            sourceComponent: BarModulePreview {
+                tab: card.tab
+                source: BarModuleRegistry.faceFile(card.moduleId)
+                widgetComponent: card.widgetComponent
+                sideHeight: card.previewSideHeight
+            }
         }
 
         Loader {

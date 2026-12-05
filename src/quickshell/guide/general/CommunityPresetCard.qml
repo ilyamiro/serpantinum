@@ -113,6 +113,7 @@ Rectangle {
         Image {
             anchors.fill: parent
             source: card.previewSource
+            sourceSize: Qt.size(Math.max(128, Math.ceil(previewBox.width * Screen.devicePixelRatio)), Math.max(72, Math.ceil(previewBox.height * Screen.devicePixelRatio)))
             fillMode: Image.PreserveAspectCrop
             asynchronous: true
             cache: false

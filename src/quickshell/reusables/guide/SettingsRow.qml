@@ -45,6 +45,8 @@ Rectangle {
     property real highlightFlash: 0.0
     property int handledHighlightToken: -1
     property alias registeredSearchKey: searchAnchor.registeredSearchKey
+    property bool _highlightActive: false
+    property bool _highlightDelayed: false
 
     GuideSearchAnchor {
         id: searchAnchor
@@ -149,12 +151,23 @@ Rectangle {
 
     signal highlightTriggered()
 
+    function scheduleHighlight() {
+        root._highlightDelayed = true;
+        root._highlightActive = true;
+        if (highlightLoader.item) {
+            highlightLoader.item.scheduleDelay();
+        }
+    }
+
     function triggerHighlightAnimation() {
         root.highlightTriggered();
         root.acquireRevealHolds();
-        highlightAnimation.restart();
+        root._highlightDelayed = false;
+        root._highlightActive = true;
+        if (highlightLoader.item) {
+            highlightLoader.item.runNow();
+        }
         root.ensureVisibleInFlickable();
-        ensureVisibleTimer.restart();
     }
 
     function checkHighlight() {
@@ -165,7 +178,7 @@ Rectangle {
             if (!root.isSettingAvailable()) return;
             root.handledHighlightToken = r.highlightToken;
             r.highlightedSettingId = "";
-            highlightDelayTimer.restart();
+            root.scheduleHighlight();
         }
     }
 
@@ -184,28 +197,52 @@ Rectangle {
         }
     }
 
-    Timer {
-        id: ensureVisibleTimer
-        interval: 320
-        repeat: false
-        onTriggered: root.ensureVisibleInFlickable()
-    }
-
-    Timer {
-        id: highlightDelayTimer
-        interval: 80
-        repeat: false
-        onTriggered: root.triggerHighlightAnimation()
-    }
-
-    SequentialAnimation {
-        id: highlightAnimation
-        PropertyAction { target: root; property: "highlightFlash"; value: 0.0 }
-        PauseAnimation { duration: root.highlightLeadInMs }
-        NumberAnimation { target: root; property: "highlightFlash"; from: 0.0; to: 1.0; duration: 400; easing.type: Easing.OutCubic }
-        PauseAnimation { duration: 1500 }
-        NumberAnimation { target: root; property: "highlightFlash"; from: 1.0; to: 0.0; duration: 900; easing.type: Easing.InOutSine }
-        ScriptAction { script: root.releaseRevealHolds() }
+    Loader {
+        id: highlightLoader
+        active: root._highlightActive
+        sourceComponent: Item {
+            function scheduleDelay() {
+                highlightDelayTimer.restart();
+            }
+            function runNow() {
+                highlightDelayTimer.stop();
+                highlightAnimation.restart();
+                ensureVisibleTimer.restart();
+            }
+            Component.onCompleted: {
+                if (root._highlightDelayed) {
+                    scheduleDelay();
+                } else {
+                    runNow();
+                }
+            }
+            Timer {
+                id: ensureVisibleTimer
+                interval: 320
+                repeat: false
+                onTriggered: root.ensureVisibleInFlickable()
+            }
+            Timer {
+                id: highlightDelayTimer
+                interval: 80
+                repeat: false
+                onTriggered: root.triggerHighlightAnimation()
+            }
+            SequentialAnimation {
+                id: highlightAnimation
+                PropertyAction { target: root; property: "highlightFlash"; value: 0.0 }
+                PauseAnimation { duration: root.highlightLeadInMs }
+                NumberAnimation { target: root; property: "highlightFlash"; from: 0.0; to: 1.0; duration: 400; easing.type: Easing.OutCubic }
+                PauseAnimation { duration: 1500 }
+                NumberAnimation { target: root; property: "highlightFlash"; from: 1.0; to: 0.0; duration: 900; easing.type: Easing.InOutSine }
+                ScriptAction {
+                    script: {
+                        root.releaseRevealHolds();
+                        root._highlightActive = false;
+                    }
+                }
+            }
+        }
     }
 
     function resolveTabInfo() {
@@ -304,9 +341,11 @@ Rectangle {
     default property alias content: controlRow.data
     property alias bottomContent: bottomCol.data
 
+    readonly property bool _cardHovered: cardMaLoader.item ? cardMaLoader.item.containsMouse : false
+
     radius: root.cornerRadius
     readonly property color stateColor: {
-        let base = (root.clickable && cardMa.containsMouse) ? root.hoverColor : root.baseColor;
+        let base = (root.clickable && root._cardHovered) ? root.hoverColor : root.baseColor;
         if (root.dimmed) base = Qt.alpha(base, base.a * 0.5);
         if (root.highlightFlash > 0.001) {
             let k = root.dimmed ? 0.2 : 0.16;
@@ -332,30 +371,87 @@ Rectangle {
     Loader {
         id: rowGlassLoader
         anchors.fill: parent
-        active: !root.inBlob || root.blobPlacement.nested
+        active: ThemeBackend.liquidGlass && (!root.inBlob || root.blobPlacement.nested)
         sourceComponent: GlassFill {
             radius: root.cornerRadius
             tintColor: ThemeBackend.surface0
-            tintAmount: (root.clickable && cardMa.containsMouse ? 0.34 : 0.26) * (root.dimmed ? 0.5 : 1.0)
-            press: root.clickable && cardMa.containsMouse ? 0.2 : 0
+            tintAmount: (root.clickable && root._cardHovered ? 0.34 : 0.26) * (root.dimmed ? 0.5 : 1.0)
+            press: root.clickable && root._cardHovered ? 0.2 : 0
             Behavior on press { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
             Behavior on tintAmount { NumberAnimation { duration: 150 } }
         }
     }
 
-    MouseArea {
-        id: cardMa
+    Loader {
+        id: cardMaLoader
         anchors.fill: parent
-        enabled: root.clickable && root.enabled
-        hoverEnabled: root.clickable && root.enabled
-        cursorShape: (root.clickable && root.enabled) ? Qt.PointingHandCursor : Qt.ArrowCursor
-        acceptedButtons: Qt.LeftButton | Qt.RightButton
         z: -1
-        onClicked: function(mouse) {
-            if (mouse.button === Qt.RightButton) {
-                root.rightClicked();
-            } else {
-                root.clicked();
+        active: root.clickable && root.enabled
+        sourceComponent: MouseArea {
+            anchors.fill: parent
+            hoverEnabled: true
+            cursorShape: Qt.PointingHandCursor
+            acceptedButtons: Qt.LeftButton | Qt.RightButton
+            onClicked: function(mouse) {
+                if (mouse.button === Qt.RightButton) {
+                    root.rightClicked();
+                } else {
+                    root.clicked();
+                }
+            }
+        }
+    }
+
+    readonly property color _effectiveIconAccent: root.dimmed ? ThemeBackend.surface1 : root.iconAccentColor
+    readonly property color _effectiveIconText: root.dimmed ? ThemeBackend.subtext0 : root.iconTextColor
+    readonly property bool _useSimpleIcon: !root.iconInteractive && _effectiveIconAccent.a <= 0.02
+
+    Component {
+        id: simpleIconComp
+        Text {
+            width: root.s(root.iconSize)
+            height: root.s(root.iconSize)
+            horizontalAlignment: Text.AlignHCenter
+            verticalAlignment: Text.AlignVCenter
+            text: root.icon
+            font.family: ThemeBackend.iconFont
+            font.pixelSize: root.s(root.iconFontSize)
+            color: {
+                let tc = root._effectiveIconText;
+                return (ThemeBackend.liquidGlass && (0.2126 * tc.r + 0.7152 * tc.g + 0.0722 * tc.b) < 0.5) ? ThemeBackend.text : tc;
+            }
+            opacity: 0.5
+        }
+    }
+
+    Component {
+        id: interactiveIconComp
+        IconButton {
+            enabled: root.iconInteractive
+            size: root.s(root.iconSize)
+            cornerRadius: root.iconCornerRadius
+            buttonIcon: root.icon
+            iconFontSize: root.s(root.iconFontSize)
+            accentColor: root._effectiveIconAccent
+            textColor: root._effectiveIconText
+            onClicked: root.iconClicked()
+        }
+    }
+
+    Component {
+        id: titleOnlyMetricsComp
+        Item {
+            readonly property real minHeight: Math.ceil(tm.height + root.textSpacing + dm.height)
+            FontMetrics {
+                id: tm
+                font.family: root.fontFamily
+                font.pixelSize: root.s(root.titlePixelSize)
+                font.bold: root.titleBold
+            }
+            FontMetrics {
+                id: dm
+                font.family: root.fontFamily
+                font.pixelSize: root.s(root.descriptionPixelSize)
             }
         }
     }
@@ -387,16 +483,7 @@ Rectangle {
                 Layout.preferredWidth: active ? root.s(root.iconSize) : 0
                 Layout.preferredHeight: active ? root.s(root.iconSize) : 0
                 Layout.alignment: Qt.AlignVCenter
-                sourceComponent: IconButton {
-                    enabled: root.iconInteractive
-                    size: root.s(root.iconSize)
-                    cornerRadius: root.iconCornerRadius
-                    buttonIcon: root.icon
-                    iconFontSize: root.s(root.iconFontSize)
-                    accentColor: root.dimmed ? ThemeBackend.surface1 : root.iconAccentColor
-                    textColor: root.dimmed ? ThemeBackend.subtext0 : root.iconTextColor
-                    onClicked: root.iconClicked()
-                }
+                sourceComponent: root._useSimpleIcon ? simpleIconComp : interactiveIconComp
             }
 
             Loader {
@@ -414,21 +501,15 @@ Rectangle {
                 visible: !leftCustomLoader.active && (root.title !== "" || root.effectiveDescription !== "" || titleBadgeLoader.active)
                 Layout.fillWidth: true
                 Layout.minimumWidth: 0
-                Layout.minimumHeight: titleOnly ? Math.ceil(titleMetrics.height + root.textSpacing + descriptionMetrics.height) : 0
+                Layout.minimumHeight: titleOnly && titleOnlyMetricsLoader.item ? titleOnlyMetricsLoader.item.minHeight : 0
                 Layout.alignment: Qt.AlignVCenter
                 spacing: root.textSpacing
 
-                FontMetrics {
-                    id: titleMetrics
-                    font.family: root.fontFamily
-                    font.pixelSize: root.s(root.titlePixelSize)
-                    font.bold: root.titleBold
-                }
-
-                FontMetrics {
-                    id: descriptionMetrics
-                    font.family: root.fontFamily
-                    font.pixelSize: root.s(root.descriptionPixelSize)
+                Loader {
+                    id: titleOnlyMetricsLoader
+                    active: textCol.titleOnly
+                    visible: false
+                    sourceComponent: titleOnlyMetricsComp
                 }
 
                 RowLayout {
@@ -522,14 +603,16 @@ Rectangle {
         visible: root.blobDividerVisible
     }
 
-    MouseArea {
-        id: unavailableBlocker
+    Loader {
+        id: unavailableBlockerLoader
         anchors.fill: parent
         z: 50
-        visible: root.dimmed
-        enabled: root.dimmed
-        hoverEnabled: true
-        acceptedButtons: Qt.AllButtons
-        cursorShape: Qt.ForbiddenCursor
+        active: root.dimmed
+        sourceComponent: MouseArea {
+            anchors.fill: parent
+            hoverEnabled: true
+            acceptedButtons: Qt.AllButtons
+            cursorShape: Qt.ForbiddenCursor
+        }
     }
 }

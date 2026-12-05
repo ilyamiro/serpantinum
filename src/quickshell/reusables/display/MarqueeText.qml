@@ -18,7 +18,7 @@ Item {
     readonly property real textWidth: mainText.implicitWidth
     readonly property real scrollDistance: textWidth + marqueeSpacing
     readonly property bool canMarquee: active && (textWidth > width) && (width > 0)
-    readonly property bool isRunning: scrollAnim.running
+    readonly property bool isRunning: marqueeLoader.item ? marqueeLoader.item.running : false
     readonly property real alignedX: root.horizontalAlignment === Text.AlignRight
         ? Math.max(0, root.width - root.textWidth)
         : (root.horizontalAlignment === Text.AlignHCenter
@@ -33,10 +33,8 @@ Item {
 
     function resetMarquee() {
         scrollProgress = 0.0;
-        if (canMarquee) {
-            scrollAnim.restart();
-        } else {
-            scrollAnim.stop();
+        if (marqueeLoader.item) {
+            marqueeLoader.item.reset();
         }
     }
 
@@ -65,70 +63,89 @@ Item {
                 font.pixelSize: 12
             }
 
-            Text {
-                id: cloneText
-                text: root.singleLineText
-                color: root.color
-                font.family: mainText.font.family
-                font.pixelSize: mainText.font.pixelSize
-                font.weight: mainText.font.weight
-                font.bold: mainText.font.bold
-                font.italic: mainText.font.italic
-                font.capitalization: mainText.font.capitalization
-                font.letterSpacing: mainText.font.letterSpacing
-                font.wordSpacing: mainText.font.wordSpacing
-                font.strikeout: mainText.font.strikeout
-                font.underline: mainText.font.underline
-                visible: root.canMarquee
+            Loader {
+                active: root.canMarquee
+                visible: active
+                sourceComponent: Text {
+                    text: root.singleLineText
+                    color: root.color
+                    font.family: mainText.font.family
+                    font.pixelSize: mainText.font.pixelSize
+                    font.weight: mainText.font.weight
+                    font.bold: mainText.font.bold
+                    font.italic: mainText.font.italic
+                    font.capitalization: mainText.font.capitalization
+                    font.letterSpacing: mainText.font.letterSpacing
+                    font.wordSpacing: mainText.font.wordSpacing
+                    font.strikeout: mainText.font.strikeout
+                    font.underline: mainText.font.underline
+                }
             }
         }
     }
 
-    ShaderEffectSource {
-        id: textSource
-        sourceItem: textRow
-        hideSource: root.canMarquee
-        live: root.canMarquee
-        visible: false
-    }
+    Loader {
+        id: marqueeLoader
+        anchors.fill: parent
+        active: root.canMarquee
+        sourceComponent: Item {
+            anchors.fill: parent
+            readonly property bool running: scrollAnim.running
 
-    ShaderEffect {
-        id: scrollView
-        visible: root.canMarquee && textRow.width > 0
-        width: root.width
-        height: textRow.height
-        y: Math.round((root.height - height) / 2)
+            function reset() {
+                if (root.canMarquee) {
+                    scrollAnim.restart();
+                } else {
+                    scrollAnim.stop();
+                }
+            }
 
-        property variant source: textSource
-        property vector2d itemSize: Qt.vector2d(width, height)
-        property vector2d srcSize: Qt.vector2d(textRow.width, textRow.height)
-        property real offset: -root.scrollX
+            ShaderEffectSource {
+                id: textSource
+                sourceItem: textRow
+                hideSource: true
+                live: true
+                visible: false
+            }
 
-        fragmentShader: "file://" + Caching.serpantinumDir + "/assets/shaders/ui/marquee_scroll.frag.qsb"
-    }
+            ShaderEffect {
+                visible: textRow.width > 0
+                width: root.width
+                height: textRow.height
+                y: Math.round((root.height - height) / 2)
 
-    SequentialAnimation {
-        id: scrollAnim
-        loops: Animation.Infinite
-        running: root.canMarquee
+                property variant source: textSource
+                property vector2d itemSize: Qt.vector2d(width, height)
+                property vector2d srcSize: Qt.vector2d(textRow.width, textRow.height)
+                property real offset: -root.scrollX
 
-        PauseAnimation {
-            duration: root.pauseDuration
-        }
+                fragmentShader: "file://" + Caching.serpantinumDir + "/assets/shaders/ui/marquee_scroll.frag.qsb"
+            }
 
-        NumberAnimation {
-            target: root
-            property: "scrollProgress"
-            from: 0.0
-            to: 1.0
-            duration: Math.max(1000, Math.round(root.scrollDistance * root.speed))
-            easing.type: Easing.Linear
-        }
+            SequentialAnimation {
+                id: scrollAnim
+                loops: Animation.Infinite
+                running: true
 
-        PropertyAction {
-            target: root
-            property: "scrollProgress"
-            value: 0.0
+                PauseAnimation {
+                    duration: root.pauseDuration
+                }
+
+                NumberAnimation {
+                    target: root
+                    property: "scrollProgress"
+                    from: 0.0
+                    to: 1.0
+                    duration: Math.max(1000, Math.round(root.scrollDistance * root.speed))
+                    easing.type: Easing.Linear
+                }
+
+                PropertyAction {
+                    target: root
+                    property: "scrollProgress"
+                    value: 0.0
+                }
+            }
         }
     }
 }

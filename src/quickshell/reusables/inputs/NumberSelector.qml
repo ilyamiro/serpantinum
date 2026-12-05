@@ -1,7 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls
-import Quickshell.Io
+import Quickshell
 import "../../"
 import "../"
 
@@ -54,7 +54,7 @@ Item {
     property int charSlotWidth: -1
     property int charSpacing: 1
     property alias symbolSpacing: root.charSpacing
-    readonly property real charSlotStep: (root.charSlotWidth > 0 ? root.charSlotWidth : globalCharMetrics.width) + root.charSpacing
+    readonly property real charSlotStep: (root.charSlotWidth > 0 ? root.charSlotWidth : (editAreaLoader.item ? editAreaLoader.item.charWidth : root.fontPixelSize * 0.6)) + root.charSpacing
     property real scrollOffset: 0
 
     property bool enabled: true
@@ -88,9 +88,7 @@ Item {
 
     function copyToClipboard(str) {
         if (!str || str.length === 0) return;
-        copyProc.running = false;
-        copyProc.command = ["wl-copy", "--", str];
-        copyProc.running = true;
+        Quickshell.execDetached(["wl-copy", "--", str]);
     }
 
     function clampVal(v) {
@@ -172,94 +170,34 @@ Item {
     }
 
     function updateScroll() {
-        let totalW = charRow.contentWidth;
-        let visibleW = centerField.width;
-
-        if (visibleW <= 0) {
-            return;
-        }
-
-        if (totalW <= visibleW) {
-            switch (root.horizontalAlignment) {
-                case TextInput.AlignHCenter:
-                    root.scrollOffset = (visibleW - totalW) / 2;
-                    break;
-                case TextInput.AlignRight:
-                    root.scrollOffset = visibleW - totalW;
-                    break;
-                default:
-                    root.scrollOffset = 0;
-                    break;
-            }
-            return;
-        }
-
-        let curX = innerInput.cursorPosition * root.charSlotStep;
-        let minOffset = visibleW - totalW;
-        let maxOffset = 0;
-        let margin = 4;
-        let curScreenX = curX + root.scrollOffset;
-
-        if (curScreenX < margin) {
-            root.scrollOffset = Math.min(maxOffset, Math.max(minOffset, margin - curX));
-        } else if (curScreenX > visibleW - margin - 2) {
-            root.scrollOffset = Math.min(maxOffset, Math.max(minOffset, visibleW - margin - 2 - curX));
-        } else {
-            root.scrollOffset = Math.min(maxOffset, Math.max(minOffset, root.scrollOffset));
-        }
+        if (editAreaLoader.item) editAreaLoader.item.updateScroll();
     }
 
     function syncModel() {
-        let str = innerInput.text;
-        let minLen = Math.min(str.length, charModel.count);
-        let matchLen = 0;
-
-        while (matchLen < minLen && str[matchLen] === charModel.get(matchLen).char) {
-            matchLen++;
-        }
-
-        while (charModel.count > matchLen) {
-            charModel.remove(charModel.count - 1);
-        }
-
-        for (let i = matchLen; i < str.length; i++) {
-            charModel.append({ char: str[i] });
-        }
-
-        updateScroll();
+        if (editAreaLoader.item) editAreaLoader.item.syncModel();
     }
 
     function startEditing() {
         root.isEditing = true;
-        innerInput.text = root.value.toString();
-        syncModel();
-        innerInput.forceActiveFocus();
-        innerInput.selectAll();
+        if (editAreaLoader.item) editAreaLoader.item.beginEdit(root.value.toString());
         focusPopAnim.restart();
     }
 
     function commitValue() {
         if (!root.isEditing) return;
+        let rawText = editAreaLoader.item ? editAreaLoader.item.currentText() : "";
         root.isEditing = false;
-        innerInput.focus = false;
-        let parsed = parseFloat(innerInput.text);
+        let parsed = parseFloat(rawText);
         if (isNaN(parsed)) {
             triggerShake();
         } else {
             root.setValue(parsed);
         }
-        charModel.clear();
         root.triggered();
     }
 
     function cancelEditing() {
         root.isEditing = false;
-        innerInput.focus = false;
-        charModel.clear();
-    }
-
-    Process {
-        id: copyProc
     }
 
     Timer {
@@ -302,17 +240,6 @@ Item {
         id: focusPopAnim
         NumberAnimation { target: root; property: "focusPop"; to: 1.03; duration: 110; easing.type: Easing.OutQuad }
         NumberAnimation { target: root; property: "focusPop"; to: 1.0; duration: 380; easing.type: Easing.OutQuint }
-    }
-
-    TextMetrics {
-        id: globalCharMetrics
-        font.family: root.fontFamily
-        font.pixelSize: root.fontPixelSize
-        text: "0"
-    }
-
-    ListModel {
-        id: charModel
     }
 
     HoverHandler {
@@ -395,16 +322,16 @@ Item {
                 Behavior on color { ColorAnimation { duration: 150 } }
             }
 
-            Item {
-                id: valueLens
-                visible: glass.active && !root.isEditing && root.valueDrop > 0.001
+            Loader {
+                id: valueLensLoader
+                active: glass.active && !root.isEditing && root.valueDrop > 0.001
+                visible: active
                 width: Math.min(parent.width, displayLabel.width + 18) * (0.82 + 0.18 * root.valueDrop)
                 height: parent.height * (0.78 + 0.22 * root.valueDrop)
                 x: (parent.width - width) / 2 + root.valueDir * 7 * (1 - root.valueDrop)
                 y: (parent.height - height) / 2
                 opacity: Math.min(1, root.valueDrop * 1.6)
-
-                GlassFill {
+                sourceComponent: GlassFill {
                     anchors.fill: parent
                     radius: height / 2
                     tintColor: root.textColor
@@ -433,159 +360,225 @@ Item {
                 Behavior on color { ColorAnimation { duration: 150 } }
             }
 
-            Item {
-                id: editArea
+            Loader {
+                id: editAreaLoader
                 anchors.fill: parent
-                visible: root.isEditing
-
-                Rectangle {
-                    id: selectionHighlight
-                    readonly property int selMin: Math.min(innerInput.selectionStart, innerInput.selectionEnd)
-                    readonly property int selMax: Math.max(innerInput.selectionStart, innerInput.selectionEnd)
-                    readonly property bool hasSelection: selMax > selMin
-
-                    anchors.verticalCenter: parent.verticalCenter
-                    height: Math.min(parent.height - 4, root.fontPixelSize * 1.7)
-                    radius: 4
-                    color: root.accentColor
-                    opacity: hasSelection ? 0.28 : 0.0
-
-                    x: root.scrollOffset + (selMin * root.charSlotStep) - 2
-                    width: hasSelection ? ((selMax - selMin) * root.charSlotStep - root.charSpacing + 4) : 0
-
-                    Behavior on opacity { NumberAnimation { duration: 110; easing.type: Easing.OutCubic } }
-                    Behavior on x { NumberAnimation { duration: 60; easing.type: Easing.OutQuad } }
-                    Behavior on width { NumberAnimation { duration: 60; easing.type: Easing.OutQuad } }
-                }
-
-                ListView {
-                    id: charRow
-                    height: parent.height
-                    anchors.verticalCenter: parent.verticalCenter
-                    orientation: ListView.Horizontal
-                    interactive: false
-                    boundsBehavior: Flickable.StopAtBounds
-                    spacing: root.charSpacing
-                    width: contentWidth
-                    x: root.scrollOffset
-                    model: charModel
-
-                    onContentWidthChanged: root.updateScroll()
-
-                    property int entranceDuration: 420
-                    property real entranceOvershoot: 3.2
-                    property int exitDuration: 160
-
-                    Behavior on x { NumberAnimation { duration: 250; easing.type: Easing.OutQuad } }
-
-                    add: Transition {
-                        ParallelAnimation {
-                            NumberAnimation { property: "scale"; from: 0.3; to: 1.0; duration: charRow.entranceDuration; easing.type: Easing.OutBack; easing.overshoot: charRow.entranceOvershoot }
-                            NumberAnimation { property: "y"; from: 10; to: 0; duration: charRow.entranceDuration; easing.type: Easing.OutBack; easing.overshoot: charRow.entranceOvershoot * 0.8 }
-                            NumberAnimation { property: "opacity"; from: 0; to: 1; duration: 150; easing.type: Easing.OutCubic }
-                        }
-                    }
-
-                    remove: Transition {
-                        ParallelAnimation {
-                            NumberAnimation { property: "scale"; to: 0.3; duration: charRow.exitDuration; easing.type: Easing.InBack }
-                            NumberAnimation { property: "y"; to: -8; duration: charRow.exitDuration; easing.type: Easing.InCubic }
-                            NumberAnimation { property: "opacity"; to: 0; duration: charRow.exitDuration * 0.9; easing.type: Easing.InCubic }
-                        }
-                    }
-
-                    displaced: Transition {
-                        NumberAnimation { properties: "x,y"; duration: 250; easing.type: Easing.OutBack; easing.overshoot: 1.6 }
-                    }
-
-                    delegate: Item {
-                        id: slot
-                        width: root.charSlotWidth > 0 ? root.charSlotWidth : globalCharMetrics.width
-                        height: charRow.height
-                        transformOrigin: Item.Center
-
-                        Text {
-                            anchors.centerIn: parent
-                            text: model.char
-                            color: root.accentColor
-                            font.family: root.fontFamily
-                            font.weight: Font.Bold
-                            font.pixelSize: root.fontPixelSize
-                        }
-                    }
-                }
-
-                Rectangle {
-                    id: caretRect
-                    width: 2
-                    height: root.fontPixelSize * 1.2
-                    color: root.accentColor
-                    visible: root.isEditing
-                    anchors.verticalCenter: parent.verticalCenter
-                    x: root.scrollOffset + (innerInput.cursorPosition * root.charSlotStep)
-
-                    Behavior on x { NumberAnimation { duration: 250; easing.type: Easing.OutQuad } }
-
-                    SequentialAnimation on opacity {
-                        running: root.isEditing
-                        loops: Animation.Infinite
-                        NumberAnimation { to: 0; duration: 100; easing.type: Easing.InQuad }
-                        PauseAnimation { duration: 400 }
-                        NumberAnimation { to: 1; duration: 100; easing.type: Easing.OutQuad }
-                        PauseAnimation { duration: 400 }
-                    }
-                }
-
-                TextInput {
-                    id: innerInput
+                active: root.isEditing
+                visible: active
+                sourceComponent: Item {
+                    id: editArea
                     anchors.fill: parent
-                    opacity: 0
-                    color: "transparent"
-                    selectionColor: "transparent"
-                    selectedTextColor: "transparent"
-                    selectByMouse: true
-                    mouseSelectionMode: TextInput.SelectCharacters
-                    font.family: root.fontFamily
-                    font.weight: Font.Bold
-                    font.pixelSize: root.fontPixelSize
-                    horizontalAlignment: TextInput.AlignHCenter
-                    verticalAlignment: TextInput.AlignVCenter
-                    validator: RegularExpressionValidator {
-                        regularExpression: root.decimals > 0 ? /^-?[0-9]*\.?[0-9]*$/ : /^-?[0-9]*$/
+                    readonly property real charWidth: globalCharMetrics.width
+
+                    function currentText() { return innerInput.text; }
+
+                    function beginEdit(str) {
+                        innerInput.text = str;
+                        syncModel();
+                        innerInput.forceActiveFocus();
+                        innerInput.selectAll();
                     }
 
-                    onCursorPositionChanged: root.updateScroll()
-                    onSelectionStartChanged: root.updateScroll()
-                    onSelectionEndChanged: root.updateScroll()
+                    function updateScroll() {
+                        let totalW = charRow.contentWidth;
+                        let visibleW = centerField.width;
+                        if (visibleW <= 0) return;
+                        if (totalW <= visibleW) {
+                            switch (root.horizontalAlignment) {
+                                case TextInput.AlignHCenter:
+                                    root.scrollOffset = (visibleW - totalW) / 2;
+                                    break;
+                                case TextInput.AlignRight:
+                                    root.scrollOffset = visibleW - totalW;
+                                    break;
+                                default:
+                                    root.scrollOffset = 0;
+                                    break;
+                            }
+                            return;
+                        }
+                        let curX = innerInput.cursorPosition * root.charSlotStep;
+                        let minOffset = visibleW - totalW;
+                        let maxOffset = 0;
+                        let margin = 4;
+                        let curScreenX = curX + root.scrollOffset;
+                        if (curScreenX < margin) {
+                            root.scrollOffset = Math.min(maxOffset, Math.max(minOffset, margin - curX));
+                        } else if (curScreenX > visibleW - margin - 2) {
+                            root.scrollOffset = Math.min(maxOffset, Math.max(minOffset, visibleW - margin - 2 - curX));
+                        } else {
+                            root.scrollOffset = Math.min(maxOffset, Math.max(minOffset, root.scrollOffset));
+                        }
+                    }
 
-                    Keys.onPressed: function(event) {
-                        if (event.matches(StandardKey.Copy) || (event.modifiers & Qt.ControlModifier && event.key === Qt.Key_C)) {
-                            if (innerInput.selectedText.length > 0) {
-                                root.copyToClipboard(innerInput.selectedText);
-                                event.accepted = true;
+                    function syncModel() {
+                        let str = innerInput.text;
+                        let minLen = Math.min(str.length, charModel.count);
+                        let matchLen = 0;
+                        while (matchLen < minLen && str[matchLen] === charModel.get(matchLen).char) matchLen++;
+                        while (charModel.count > matchLen) charModel.remove(charModel.count - 1);
+                        for (let i = matchLen; i < str.length; i++) charModel.append({ char: str[i] });
+                        updateScroll();
+                    }
+
+                    TextMetrics {
+                        id: globalCharMetrics
+                        font.family: root.fontFamily
+                        font.pixelSize: root.fontPixelSize
+                        text: "0"
+                    }
+
+                    ListModel { id: charModel }
+
+                    Rectangle {
+                        id: selectionHighlight
+                        readonly property int selMin: Math.min(innerInput.selectionStart, innerInput.selectionEnd)
+                        readonly property int selMax: Math.max(innerInput.selectionStart, innerInput.selectionEnd)
+                        readonly property bool hasSelection: selMax > selMin
+
+                        anchors.verticalCenter: parent.verticalCenter
+                        height: Math.min(parent.height - 4, root.fontPixelSize * 1.7)
+                        radius: 4
+                        color: root.accentColor
+                        opacity: hasSelection ? 0.28 : 0.0
+
+                        x: root.scrollOffset + (selMin * root.charSlotStep) - 2
+                        width: hasSelection ? ((selMax - selMin) * root.charSlotStep - root.charSpacing + 4) : 0
+
+                        Behavior on opacity { NumberAnimation { duration: 110; easing.type: Easing.OutCubic } }
+                        Behavior on x { NumberAnimation { duration: 60; easing.type: Easing.OutQuad } }
+                        Behavior on width { NumberAnimation { duration: 60; easing.type: Easing.OutQuad } }
+                    }
+
+                    ListView {
+                        id: charRow
+                        height: parent.height
+                        anchors.verticalCenter: parent.verticalCenter
+                        orientation: ListView.Horizontal
+                        interactive: false
+                        boundsBehavior: Flickable.StopAtBounds
+                        spacing: root.charSpacing
+                        width: contentWidth
+                        x: root.scrollOffset
+                        model: charModel
+
+                        onContentWidthChanged: editArea.updateScroll()
+
+                        property int entranceDuration: 420
+                        property real entranceOvershoot: 3.2
+                        property int exitDuration: 160
+
+                        Behavior on x { NumberAnimation { duration: 250; easing.type: Easing.OutQuad } }
+
+                        add: Transition {
+                            ParallelAnimation {
+                                NumberAnimation { property: "scale"; from: 0.3; to: 1.0; duration: charRow.entranceDuration; easing.type: Easing.OutBack; easing.overshoot: charRow.entranceOvershoot }
+                                NumberAnimation { property: "y"; from: 10; to: 0; duration: charRow.entranceDuration; easing.type: Easing.OutBack; easing.overshoot: charRow.entranceOvershoot * 0.8 }
+                                NumberAnimation { property: "opacity"; from: 0; to: 1; duration: 150; easing.type: Easing.OutCubic }
+                            }
+                        }
+
+                        remove: Transition {
+                            ParallelAnimation {
+                                NumberAnimation { property: "scale"; to: 0.3; duration: charRow.exitDuration; easing.type: Easing.InBack }
+                                NumberAnimation { property: "y"; to: -8; duration: charRow.exitDuration; easing.type: Easing.InCubic }
+                                NumberAnimation { property: "opacity"; to: 0; duration: charRow.exitDuration * 0.9; easing.type: Easing.InCubic }
+                            }
+                        }
+
+                        displaced: Transition {
+                            NumberAnimation { properties: "x,y"; duration: 250; easing.type: Easing.OutBack; easing.overshoot: 1.6 }
+                        }
+
+                        delegate: Item {
+                            id: slot
+                            width: root.charSlotWidth > 0 ? root.charSlotWidth : globalCharMetrics.width
+                            height: charRow.height
+                            transformOrigin: Item.Center
+
+                            Text {
+                                anchors.centerIn: parent
+                                text: model.char
+                                color: root.accentColor
+                                font.family: root.fontFamily
+                                font.weight: Font.Bold
+                                font.pixelSize: root.fontPixelSize
                             }
                         }
                     }
 
-                    Keys.onReturnPressed: root.commitValue()
-                    Keys.onEnterPressed: root.commitValue()
-                    Keys.onEscapePressed: root.cancelEditing()
-                    onEditingFinished: root.commitValue()
-                    onActiveFocusChanged: {
-                        if (!activeFocus && root.isEditing) {
-                            root.commitValue();
+                    Rectangle {
+                        id: caretRect
+                        width: 2
+                        height: root.fontPixelSize * 1.2
+                        color: root.accentColor
+                        visible: root.isEditing
+                        anchors.verticalCenter: parent.verticalCenter
+                        x: root.scrollOffset + (innerInput.cursorPosition * root.charSlotStep)
+
+                        Behavior on x { NumberAnimation { duration: 250; easing.type: Easing.OutQuad } }
+
+                        SequentialAnimation on opacity {
+                            running: root.isEditing
+                            loops: Animation.Infinite
+                            NumberAnimation { to: 0; duration: 100; easing.type: Easing.InQuad }
+                            PauseAnimation { duration: 400 }
+                            NumberAnimation { to: 1; duration: 100; easing.type: Easing.OutQuad }
+                            PauseAnimation { duration: 400 }
                         }
                     }
 
-                    onTextEdited: {
-                        syncModel();
-                    }
-                }
+                    TextInput {
+                        id: innerInput
+                        anchors.fill: parent
+                        opacity: 0
+                        color: "transparent"
+                        selectionColor: "transparent"
+                        selectedTextColor: "transparent"
+                        selectByMouse: true
+                        mouseSelectionMode: TextInput.SelectCharacters
+                        font.family: root.fontFamily
+                        font.weight: Font.Bold
+                        font.pixelSize: root.fontPixelSize
+                        horizontalAlignment: TextInput.AlignHCenter
+                        verticalAlignment: TextInput.AlignVCenter
+                        validator: RegularExpressionValidator {
+                            regularExpression: root.decimals > 0 ? /^-?[0-9]*\.?[0-9]*$/ : /^-?[0-9]*$/
+                        }
 
-                TapHandler {
-                    enabled: root.isEditing
-                    onTapped: {
-                        root.commitValue();
+                        onCursorPositionChanged: editArea.updateScroll()
+                        onSelectionStartChanged: editArea.updateScroll()
+                        onSelectionEndChanged: editArea.updateScroll()
+
+                        Keys.onPressed: function(event) {
+                            if (event.matches(StandardKey.Copy) || (event.modifiers & Qt.ControlModifier && event.key === Qt.Key_C)) {
+                                if (innerInput.selectedText.length > 0) {
+                                    root.copyToClipboard(innerInput.selectedText);
+                                    event.accepted = true;
+                                }
+                            }
+                        }
+
+                        Keys.onReturnPressed: root.commitValue()
+                        Keys.onEnterPressed: root.commitValue()
+                        Keys.onEscapePressed: root.cancelEditing()
+                        onEditingFinished: root.commitValue()
+                        onActiveFocusChanged: {
+                            if (!activeFocus && root.isEditing) {
+                                root.commitValue();
+                            }
+                        }
+
+                        onTextEdited: {
+                            editArea.syncModel();
+                        }
+                    }
+
+                    TapHandler {
+                        enabled: root.isEditing
+                        onTapped: {
+                            root.commitValue();
+                        }
                     }
                 }
             }

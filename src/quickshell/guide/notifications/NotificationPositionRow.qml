@@ -8,7 +8,7 @@ import "../../reusables/guide"
 SettingsRow {
     id: row
     required property var tab
-    property alias screenSelector: screenSelector
+    readonly property var screenSelector: selectorBoxLoader.item ? selectorBoxLoader.item.screenSelector : null
     property alias posDropdown: posDropdown
 
     rootObj: row.tab.rootObj
@@ -133,253 +133,258 @@ SettingsRow {
             visible: implicitHeight > 0
             opacity: isOpen ? 1.0 : 0.0
             property real openProgress: isOpen ? 1 : 0
-            implicitHeight: selectorBox.implicitHeight * openProgress
+            implicitHeight: (selectorBoxLoader.item ? selectorBoxLoader.item.implicitHeight : 0) * openProgress
 
             Behavior on opacity { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
             Behavior on openProgress { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
 
-            Rectangle {
-                id: selectorBox
+            Loader {
+                id: selectorBoxLoader
                 anchors.left: parent.left
                 anchors.right: parent.right
                 anchors.top: parent.top
-                height: implicitHeight
-                implicitHeight: selectorInnerCol.implicitHeight + rootObj.s(24)
-                radius: Math.min(ThemeBackend.borderRadius, rootObj.s(24))
-                color: gf2.active ? "transparent" : Qt.alpha(ThemeBackend.surface1, 0.35)
+                active: selectorWrapper.isOpen || selectorWrapper.openProgress > 0.001
+                sourceComponent: Rectangle {
+                    id: selectorBox
+                    property alias screenSelector: screenSelector
+                    height: implicitHeight
+                    implicitHeight: selectorInnerCol.implicitHeight + rootObj.s(24)
+                    radius: Math.min(ThemeBackend.borderRadius, rootObj.s(24))
+                    color: gf2.active ? "transparent" : Qt.alpha(ThemeBackend.surface1, 0.35)
 
-                GlassFill {
-                    id: gf2
-                    anchors.fill: parent
-                    radius: parent.radius
-                    tintColor: Qt.alpha(ThemeBackend.surface1, 0.35)
-                    tintAmount: 0.25
-                }
-
-                ColumnLayout {
-                    id: selectorInnerCol
-                    anchors.left: parent.left
-                    anchors.right: parent.right
-                    anchors.top: parent.top
-                    anchors.margins: rootObj.s(12)
-                    spacing: rootObj.s(10)
-
-                    RowLayout {
-                        Layout.fillWidth: true
-                        spacing: rootObj.s(6)
-
-                        ClickButton {
-                            enabled: false
-                            Layout.preferredWidth: rootObj.s(140)
-                            implicitHeight: rootObj.s(26)
-                            cornerRadius: rootObj.s(6)
-                            horizontalPadding: rootObj.s(6)
-                            textFontSize: rootObj.s(11)
-                            accentColor: ThemeBackend.surface1
-                            textColor: "#ffffff"
-                            buttonText: "X: " + row.tab.horizontalPosition + "%  Y: " + row.tab.verticalPosition + "%"
-                        }
-
-                        IconButton {
-                            size: rootObj.s(26)
-                            cornerRadius: rootObj.s(6)
-                            buttonIcon: "󰕰"
-                            iconFontSize: rootObj.s(13)
-                            accentColor: row.tab.gridEnabled ? ThemeBackend.mauve : ThemeBackend.surface1
-                            textColor: row.tab.gridEnabled ? ThemeBackend.crust : ThemeBackend.text
-                            onClicked: {
-                                row.tab.gridEnabled = !row.tab.gridEnabled;
-                            }
-                        }
-
-                        IconButton {
-                            size: rootObj.s(26)
-                            cornerRadius: rootObj.s(6)
-                            buttonIcon: "󰑐"
-                            iconFontSize: rootObj.s(13)
-                            accentColor: ThemeBackend.surface1
-                            textColor: ThemeBackend.text
-                            onClicked: {
-                                row.tab.applyPosition(row.tab.presetRightH, row.tab.presetTopV, "top right");
-                            }
-                        }
-
-                        Item {
-                            Layout.fillWidth: true
-                        }
-
-                        RowLayout {
-                            spacing: rootObj.s(8)
-                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-
-                            Text {
-                                text: I18n.t("guide.common.show_bar", "Show bar")
-                                font.family: ThemeBackend.fontFamily
-                                font.pixelSize: rootObj.s(11)
-                                color: ThemeBackend.subtext0
-                            }
-
-                            Toggle {
-                                checked: row.tab.showBarBox
-                                accentColor: ThemeBackend.mauve
-                                baseColor: ThemeBackend.surface1
-                                handleColor: ThemeBackend.crust
-                                handleOffColor: ThemeBackend.text
-                                onToggled: function(c) {
-                                    row.tab.showBarBox = c;
-                                }
-                            }
-                        }
+                    GlassFill {
+                        id: gf2
+                        anchors.fill: parent
+                        radius: parent.radius
+                        tintColor: Qt.alpha(ThemeBackend.surface1, 0.35)
+                        tintAmount: 0.25
                     }
 
-                    ScreenPositionSelector {
-                        id: screenSelector
-                        Layout.fillWidth: true
-                        horizontalPosition: row.tab.horizontalPosition
-                        verticalPosition: row.tab.verticalPosition
-                        gridEnabled: row.tab.gridEnabled
-                        showBar: row.tab.showBarBox
-                        marginV: rootObj.s(12)
-                        marginH: rootObj.s(16)
-                        dragWidth: rootObj.s(170)
-                        dragHeight: rootObj.s(48)
+                    ColumnLayout {
+                        id: selectorInnerCol
+                        anchors.left: parent.left
+                        anchors.right: parent.right
+                        anchors.top: parent.top
+                        anchors.margins: rootObj.s(12)
+                        spacing: rootObj.s(10)
 
-                        onPositionChanged: (hPos, vPos) => {
-                            let h = Math.round(hPos);
-                            let v = Math.round(vPos);
-                            let idx = row.tab.getPresetIndex(h, v);
-                            let posStr = idx !== -1 ? row.tab.getPosStringFromIndex(idx) : "custom";
-                            row.tab.applyPosition(h, v, posStr);
-                        }
+                        RowLayout {
+                            Layout.fillWidth: true
+                            spacing: rootObj.s(6)
 
-                        onDragFinished: {
-                            let h = row.tab.horizontalPosition;
-                            let v = row.tab.verticalPosition;
-                            let idx = row.tab.getPresetIndex(h, v);
-                            let posStr = idx !== -1 ? row.tab.getPosStringFromIndex(idx) : "custom";
-                            row.tab.commitPosition(h, v, posStr);
-                        }
-
-                        Item {
-                            id: miniCard
-                            anchors.fill: parent
-
-                            readonly property string style: row.tab.defaultStyle
-                            readonly property bool isChristmas: style === "christmas"
-                            readonly property bool isMaterial: style === "material"
-                            readonly property real k: Math.max(0.1, (height - rootObj.s(12)) / 40)
-                            function s(v) { return v * k; }
-
-                            readonly property real cardRadius: isChristmas ? Math.max(rootObj.s(8), s(16)) : (isMaterial ? Math.max(rootObj.s(8), s(20)) : rootObj.s(8))
-                            readonly property real contentTopPad: (height - s(40)) / 2
-                            readonly property color accentColor: isChristmas ? Festive.green : (isMaterial ? ThemeBackend.mauve : ThemeBackend.blue)
-                            readonly property bool decorActive: visible && row.tab.visible
-                            readonly property bool isHovered: false
-                            readonly property bool showIcon: true
-                            readonly property int urgency: 1
-                            readonly property real timestamp: 1
-
-                            function loadDecor(loader, file) {
-                                if (file === "") loader.source = "";
-                                else loader.setSource(Qt.resolvedUrl("../../notifications/styles/" + file), { card: miniCard });
+                            ClickButton {
+                                enabled: false
+                                Layout.preferredWidth: rootObj.s(140)
+                                implicitHeight: rootObj.s(26)
+                                cornerRadius: rootObj.s(6)
+                                horizontalPadding: rootObj.s(6)
+                                textFontSize: rootObj.s(11)
+                                accentColor: ThemeBackend.surface1
+                                textColor: "#ffffff"
+                                buttonText: "X: " + row.tab.horizontalPosition + "%  Y: " + row.tab.verticalPosition + "%"
                             }
 
-                            Rectangle {
-                                id: miniMask
-                                anchors.fill: parent
-                                radius: miniCard.cardRadius
-                                visible: false
-                                layer.enabled: true
+                            IconButton {
+                                size: rootObj.s(26)
+                                cornerRadius: rootObj.s(6)
+                                buttonIcon: "󰕰"
+                                iconFontSize: rootObj.s(13)
+                                accentColor: row.tab.gridEnabled ? ThemeBackend.mauve : ThemeBackend.surface1
+                                textColor: row.tab.gridEnabled ? ThemeBackend.crust : ThemeBackend.text
+                                onClicked: {
+                                    row.tab.gridEnabled = !row.tab.gridEnabled;
+                                }
                             }
 
-                            Rectangle {
+                            IconButton {
+                                size: rootObj.s(26)
+                                cornerRadius: rootObj.s(6)
+                                buttonIcon: "󰑐"
+                                iconFontSize: rootObj.s(13)
+                                accentColor: ThemeBackend.surface1
+                                textColor: ThemeBackend.text
+                                onClicked: {
+                                    row.tab.applyPosition(row.tab.presetRightH, row.tab.presetTopV, "top right");
+                                }
+                            }
+
+                            Item {
+                                Layout.fillWidth: true
+                            }
+
+                            RowLayout {
+                                spacing: rootObj.s(8)
+                                Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+
+                                Text {
+                                    text: I18n.t("guide.common.show_bar", "Show bar")
+                                    font.family: ThemeBackend.fontFamily
+                                    font.pixelSize: rootObj.s(11)
+                                    color: ThemeBackend.subtext0
+                                }
+
+                                Toggle {
+                                    checked: row.tab.showBarBox
+                                    accentColor: ThemeBackend.mauve
+                                    baseColor: ThemeBackend.surface1
+                                    handleColor: ThemeBackend.crust
+                                    handleOffColor: ThemeBackend.text
+                                    onToggled: function(c) {
+                                        row.tab.showBarBox = c;
+                                    }
+                                }
+                            }
+                        }
+
+                        ScreenPositionSelector {
+                            id: screenSelector
+                            Layout.fillWidth: true
+                            horizontalPosition: row.tab.horizontalPosition
+                            verticalPosition: row.tab.verticalPosition
+                            gridEnabled: row.tab.gridEnabled
+                            showBar: row.tab.showBarBox
+                            marginV: rootObj.s(12)
+                            marginH: rootObj.s(16)
+                            dragWidth: rootObj.s(170)
+                            dragHeight: rootObj.s(48)
+
+                            onPositionChanged: (hPos, vPos) => {
+                                let h = Math.round(hPos);
+                                let v = Math.round(vPos);
+                                let idx = row.tab.getPresetIndex(h, v);
+                                let posStr = idx !== -1 ? row.tab.getPosStringFromIndex(idx) : "custom";
+                                row.tab.applyPosition(h, v, posStr);
+                            }
+
+                            onDragFinished: {
+                                let h = row.tab.horizontalPosition;
+                                let v = row.tab.verticalPosition;
+                                let idx = row.tab.getPresetIndex(h, v);
+                                let posStr = idx !== -1 ? row.tab.getPosStringFromIndex(idx) : "custom";
+                                row.tab.commitPosition(h, v, posStr);
+                            }
+
+                            Item {
+                                id: miniCard
                                 anchors.fill: parent
-                                radius: miniCard.cardRadius
-                                color: notifPreviewGlass.active ? "transparent" : (miniCard.isChristmas ? Qt.tint(ThemeBackend.base, Qt.rgba(Festive.green.r, Festive.green.g, Festive.green.b, 0.08)) : (miniCard.isMaterial ? Qt.tint(ThemeBackend.base, Qt.rgba(ThemeBackend.mauve.r, ThemeBackend.mauve.g, ThemeBackend.mauve.b, 0.07)) : ThemeBackend.base))
-                                clip: true
-                                layer.enabled: miniCard.style !== "classic"
-                                layer.effect: MultiEffect {
-                                    maskEnabled: true
-                                    maskSource: miniMask
-                                    maskThresholdMin: 0.5
-                                    maskSpreadAtMin: 1.0
-                                }
 
-                                GlassFill {
-                                    id: notifPreviewGlass
-                                    anchors.fill: parent
-                                    radius: parent.radius
-                                    tintColor: ThemeBackend.base
-                                    tintAmount: 0.35
-                                    shadow: 1
-                                }
+                                readonly property string style: row.tab.defaultStyle
+                                readonly property bool isChristmas: style === "christmas"
+                                readonly property bool isMaterial: style === "material"
+                                readonly property real k: Math.max(0.1, (height - rootObj.s(12)) / 40)
+                                function s(v) { return v * k; }
 
-                                Loader {
-                                    id: miniUnder
-                                    anchors.fill: parent
-                                    readonly property string file: miniCard.isChristmas ? "ChristmasUnder.qml" : (miniCard.isMaterial ? "MaterialDecor.qml" : "")
-                                    onFileChanged: miniCard.loadDecor(miniUnder, file)
-                                    Component.onCompleted: miniCard.loadDecor(miniUnder, file)
+                                readonly property real cardRadius: isChristmas ? Math.max(rootObj.s(8), s(16)) : (isMaterial ? Math.max(rootObj.s(8), s(20)) : rootObj.s(8))
+                                readonly property real contentTopPad: (height - s(40)) / 2
+                                readonly property color accentColor: isChristmas ? Festive.green : (isMaterial ? ThemeBackend.mauve : ThemeBackend.blue)
+                                readonly property bool decorActive: visible && row.tab.visible
+                                readonly property bool isHovered: false
+                                readonly property bool showIcon: true
+                                readonly property int urgency: 1
+                                readonly property real timestamp: 1
+
+                                function loadDecor(loader, file) {
+                                    if (file === "") loader.source = "";
+                                    else loader.setSource(Qt.resolvedUrl("../../notifications/styles/" + file), { card: miniCard });
                                 }
 
                                 Rectangle {
-                                    id: miniIcon
-                                    x: I18n.rtl ? parent.width - width - miniCard.s(10) : miniCard.s(10)
-                                    y: miniCard.contentTopPad
-                                    width: miniCard.s(40)
-                                    height: width
-                                    radius: rootObj.s(6)
-                                    color: notifIconGlass.active || miniCard.isMaterial ? "transparent" : ThemeBackend.surface1
+                                    id: miniMask
+                                    anchors.fill: parent
+                                    radius: miniCard.cardRadius
+                                    visible: false
+                                    layer.enabled: miniCard.style !== "classic"
+                                }
+
+                                Rectangle {
+                                    anchors.fill: parent
+                                    radius: miniCard.cardRadius
+                                    color: notifPreviewGlass.active ? "transparent" : (miniCard.isChristmas ? Qt.tint(ThemeBackend.base, Qt.rgba(Festive.green.r, Festive.green.g, Festive.green.b, 0.08)) : (miniCard.isMaterial ? Qt.tint(ThemeBackend.base, Qt.rgba(ThemeBackend.mauve.r, ThemeBackend.mauve.g, ThemeBackend.mauve.b, 0.07)) : ThemeBackend.base))
+                                    clip: true
+                                    layer.enabled: miniCard.style !== "classic"
+                                    layer.effect: MultiEffect {
+                                        maskEnabled: true
+                                        maskSource: miniMask
+                                        maskThresholdMin: 0.5
+                                        maskSpreadAtMin: 1.0
+                                    }
 
                                     GlassFill {
-                                        id: notifIconGlass
+                                        id: notifPreviewGlass
                                         anchors.fill: parent
-                                        visible: !miniCard.isMaterial
                                         radius: parent.radius
-                                        tintColor: ThemeBackend.surface1
-                                        tintAmount: 0.3
+                                        tintColor: ThemeBackend.base
+                                        tintAmount: 0.35
+                                        shadow: 1
                                     }
 
-                                    Text {
-                                        anchors.centerIn: parent
-                                        text: miniCard.isChristmas ? "\uf06b" : "󰂚"
-                                        font.family: ThemeBackend.iconFont
-                                        font.pixelSize: rootObj.s(16)
-                                        color: miniCard.isChristmas ? Festive.red : ThemeBackend.mauve
-                                    }
-                                }
-
-                                ColumnLayout {
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    x: I18n.rtl ? miniIcon.x - width - miniCard.s(10) : miniIcon.x + miniIcon.width + miniCard.s(10)
-                                    width: Math.max(0, parent.width - miniIcon.width - miniCard.s(30))
-                                    spacing: rootObj.s(4)
-
-                                    Rectangle {
-                                        Layout.fillWidth: true
-                                        Layout.maximumWidth: rootObj.s(80)
-                                        Layout.alignment: I18n.rtl ? Qt.AlignRight : Qt.AlignLeft
-                                        height: rootObj.s(6)
-                                        radius: rootObj.s(3)
-                                        color: ThemeBackend.text
+                                    Loader {
+                                        id: miniUnder
+                                        anchors.fill: parent
+                                        readonly property string file: miniCard.isChristmas ? "ChristmasUnder.qml" : (miniCard.isMaterial ? "MaterialDecor.qml" : "")
+                                        onFileChanged: miniCard.loadDecor(miniUnder, file)
+                                        Component.onCompleted: miniCard.loadDecor(miniUnder, file)
                                     }
 
                                     Rectangle {
-                                        Layout.fillWidth: true
-                                        Layout.maximumWidth: rootObj.s(110)
-                                        Layout.alignment: I18n.rtl ? Qt.AlignRight : Qt.AlignLeft
-                                        height: rootObj.s(5)
-                                        radius: rootObj.s(2.5)
-                                        color: ThemeBackend.subtext0
-                                    }
-                                }
+                                        id: miniIcon
+                                        x: I18n.rtl ? parent.width - width - miniCard.s(10) : miniCard.s(10)
+                                        y: miniCard.contentTopPad
+                                        width: miniCard.s(40)
+                                        height: width
+                                        radius: rootObj.s(6)
+                                        color: notifIconGlass.active || miniCard.isMaterial ? "transparent" : ThemeBackend.surface1
 
-                                Loader {
-                                    id: miniOver
-                                    anchors.fill: parent
-                                    readonly property string file: miniCard.isChristmas ? "ChristmasOver.qml" : ""
-                                    onFileChanged: miniCard.loadDecor(miniOver, file)
-                                    Component.onCompleted: miniCard.loadDecor(miniOver, file)
+                                        GlassFill {
+                                            id: notifIconGlass
+                                            anchors.fill: parent
+                                            visible: !miniCard.isMaterial
+                                            radius: parent.radius
+                                            tintColor: ThemeBackend.surface1
+                                            tintAmount: 0.3
+                                        }
+
+                                        Text {
+                                            anchors.centerIn: parent
+                                            text: miniCard.isChristmas ? "\uf06b" : "󰂚"
+                                            font.family: ThemeBackend.iconFont
+                                            font.pixelSize: rootObj.s(16)
+                                            color: miniCard.isChristmas ? Festive.red : ThemeBackend.mauve
+                                        }
+                                    }
+
+                                    ColumnLayout {
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        x: I18n.rtl ? miniIcon.x - width - miniCard.s(10) : miniIcon.x + miniIcon.width + miniCard.s(10)
+                                        width: Math.max(0, parent.width - miniIcon.width - miniCard.s(30))
+                                        spacing: rootObj.s(4)
+
+                                        Rectangle {
+                                            Layout.fillWidth: true
+                                            Layout.maximumWidth: rootObj.s(80)
+                                            Layout.alignment: I18n.rtl ? Qt.AlignRight : Qt.AlignLeft
+                                            height: rootObj.s(6)
+                                            radius: rootObj.s(3)
+                                            color: ThemeBackend.text
+                                        }
+
+                                        Rectangle {
+                                            Layout.fillWidth: true
+                                            Layout.maximumWidth: rootObj.s(110)
+                                            Layout.alignment: I18n.rtl ? Qt.AlignRight : Qt.AlignLeft
+                                            height: rootObj.s(5)
+                                            radius: rootObj.s(2.5)
+                                            color: ThemeBackend.subtext0
+                                        }
+                                    }
+
+                                    Loader {
+                                        id: miniOver
+                                        anchors.fill: parent
+                                        readonly property string file: miniCard.isChristmas ? "ChristmasOver.qml" : ""
+                                        onFileChanged: miniCard.loadDecor(miniOver, file)
+                                        Component.onCompleted: miniCard.loadDecor(miniOver, file)
+                                    }
                                 }
                             }
                         }

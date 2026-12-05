@@ -8,7 +8,6 @@ import "../reusables/guide"
 
 GuideTab {
     id: dockTabRoot
-    deferredStages: 4
 
     ConfigSection {
         id: dockCfg
@@ -572,7 +571,7 @@ GuideTab {
 
             Loader {
                 Layout.fillWidth: true
-                active: dockTabRoot.currentEnabled && dockTabRoot.deferredStage >= 1
+                active: dockTabRoot.currentEnabled
                 visible: active
                 sourceComponent: SettingsBlob {
                     SettingsRow {
@@ -705,7 +704,7 @@ GuideTab {
 
             Loader {
                 Layout.fillWidth: true
-                active: dockTabRoot.currentEnabled && dockTabRoot.deferredStage >= 2
+                active: dockTabRoot.currentEnabled
                 visible: active
                 sourceComponent: SettingsBlob {
                     SettingsRow {
@@ -771,7 +770,7 @@ GuideTab {
 
             Loader {
                 Layout.fillWidth: true
-                active: dockTabRoot.currentEnabled && dockTabRoot.deferredStage >= 3
+                active: dockTabRoot.currentEnabled
                 visible: active
                 sourceComponent: SettingsBlob {
                     SettingsGroup {
@@ -867,7 +866,7 @@ GuideTab {
             Loader {
                 id: runningBlobLoader
                 Layout.fillWidth: true
-                active: dockTabRoot.currentEnabled && dockTabRoot.deferredStage >= 4
+                active: dockTabRoot.currentEnabled
                 visible: active
                 sourceComponent: SettingsBlob {
                     property alias scopeDropdown: scopeDropdown

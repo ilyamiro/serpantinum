@@ -211,10 +211,10 @@ Rectangle {
                 width: presetCard.widgetsLayer ? presetCard.widgetsLayer.w : 0
                 height: presetCard.widgetsLayer ? presetCard.widgetsLayer.h : 0
                 source: presetCard.layerSource(presetCard.widgetsLayer)
+                sourceSize: Qt.size(Math.max(64, Math.ceil(previewBox.width * Screen.devicePixelRatio)), Math.max(64, Math.ceil(previewBox.height * Screen.devicePixelRatio)))
                 fillMode: Image.Stretch
                 asynchronous: true
                 smooth: true
-                mipmap: true
             }
 
             Repeater {
@@ -226,10 +226,10 @@ Rectangle {
                     width: modelData.w
                     height: modelData.h
                     source: presetCard.layerSource(modelData)
+                    sourceSize: Qt.size(Math.max(64, Math.ceil(previewBox.width * Screen.devicePixelRatio)), Math.max(64, Math.ceil(previewBox.height * Screen.devicePixelRatio)))
                     fillMode: Image.Stretch
                     asynchronous: true
                     smooth: true
-                    mipmap: true
                 }
             }
         }

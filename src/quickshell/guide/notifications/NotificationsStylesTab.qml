@@ -20,6 +20,34 @@ GuideTab {
     })
     property string selectedType: "default"
     property bool selectionRestored: false
+    property string crawlingType: ""
+    property int _crawlIdx: 0
+
+    function crawlStep() {
+        while (_crawlIdx < typeOrder.length) {
+            let id = typeOrder[_crawlIdx++];
+            if (id === selectedType) continue;
+            crawlingType = id;
+            return true;
+        }
+        crawlingType = "";
+        _crawlIdx = 0;
+        return false;
+    }
+
+    Connections {
+        target: stylesTabRoot.rootObj || null
+        ignoreUnknownSignals: true
+        function onHighlightTokenChanged() {
+            let sid = stylesTabRoot.rootObj ? String(stylesTabRoot.rootObj.highlightedSettingId || "") : "";
+            if (sid.indexOf("notifications_") === 0 && sid.endsWith("_style")) {
+                let tid = sid.slice(14, sid.length - 6);
+                if (stylesTabRoot.typeOrder.indexOf(tid) !== -1 && tid !== stylesTabRoot.selectedType) {
+                    stylesTabRoot.selectType(tid);
+                }
+            }
+        }
+    }
 
     function selectType(id) {
         if (selectedType === id) return;
@@ -48,7 +76,7 @@ GuideTab {
         selectionRestored = true;
     }
 
-    component StyleSlot: SettingsBlob {
+    component StyleSlot: Loader {
         id: slot
         required property string typeId
         readonly property bool isGroupSubWrapper: true
@@ -56,7 +84,9 @@ GuideTab {
         readonly property bool isOpen: stylesTabRoot.selectedType === typeId
         function holdOpen() { stylesTabRoot.selectType(typeId); }
         function releaseOpen() {}
+        Layout.fillWidth: true
         visible: isOpen
+        active: isOpen || stylesTabRoot.crawlingType === typeId
     }
 
     function inView(item) {
@@ -163,114 +193,119 @@ GuideTab {
 
         StyleSlot {
             typeId: "default"
-
-            NotificationsStyleSection {
-                tab: stylesTabRoot
-                typeId: "default"
-                faceFile: "Default.qml"
-                searchKeywords: "notifications style look appearance theme card regular default classic material you expressive christmas festive holiday"
-                icon: "󰂚"
-                title: I18n.t("guide.notifications.style.default.title", "Regular notifications")
-                description: I18n.t("guide.notifications.style.default.desc", "Choose the look of regular app notifications")
-                sampleModel: ({
-                    summary: I18n.t("guide.notifications.style.preview_summary", "New message"),
-                    body: I18n.t("guide.notifications.style.preview_body", "Let's grab a coffee later today"),
-                    appName: "Serpantinum",
-                    urgency: 1,
-                    timestamp: Date.now(),
-                    read: true
-                })
+            sourceComponent: SettingsBlob {
+                NotificationsStyleSection {
+                    tab: stylesTabRoot
+                    typeId: "default"
+                    faceFile: "Default.qml"
+                    searchKeywords: "notifications style look appearance theme card regular default classic material you expressive christmas festive holiday"
+                    icon: "󰂚"
+                    title: I18n.t("guide.notifications.style.default.title", "Regular notifications")
+                    description: I18n.t("guide.notifications.style.default.desc", "Choose the look of regular app notifications")
+                    sampleModel: ({
+                        summary: I18n.t("guide.notifications.style.preview_summary", "New message"),
+                        body: I18n.t("guide.notifications.style.preview_body", "Let's grab a coffee later today"),
+                        appName: "Serpantinum",
+                        urgency: 1,
+                        timestamp: Date.now(),
+                        read: true
+                    })
+                }
             }
         }
 
         StyleSlot {
             typeId: "screenshot"
-
-            NotificationsStyleSection {
-                tab: stylesTabRoot
-                typeId: "screenshot"
-                faceFile: "Screenshot.qml"
-                searchKeywords: "notifications style screenshot capture screen look appearance material christmas"
-                icon: "󰄀"
-                title: I18n.t("guide.notifications.style.screenshot.title", "Screenshot notifications")
-                description: I18n.t("guide.notifications.style.screenshot.desc", "Choose the look of notifications for saved screenshots")
-                sampleModel: ({
-                    summary: I18n.t("notifications.types.screenshot.fallback_summary", "Captured screen"),
-                    body: "",
-                    appName: "Screenshot",
-                    image: stylesTabRoot.sampleImage,
-                    urgency: 1,
-                    timestamp: Date.now(),
-                    read: true
-                })
+            sourceComponent: SettingsBlob {
+                NotificationsStyleSection {
+                    tab: stylesTabRoot
+                    typeId: "screenshot"
+                    faceFile: "Screenshot.qml"
+                    searchKeywords: "notifications style screenshot capture screen look appearance material christmas"
+                    icon: "󰄀"
+                    title: I18n.t("guide.notifications.style.screenshot.title", "Screenshot notifications")
+                    description: I18n.t("guide.notifications.style.screenshot.desc", "Choose the look of notifications for saved screenshots")
+                    sampleModel: ({
+                        summary: I18n.t("notifications.types.screenshot.fallback_summary", "Captured screen"),
+                        body: "",
+                        appName: "Screenshot",
+                        image: stylesTabRoot.sampleImage,
+                        urgency: 1,
+                        timestamp: Date.now(),
+                        read: true
+                    })
+                }
             }
         }
 
         StyleSlot {
             typeId: "weather"
-
-            NotificationsStyleSection {
-                tab: stylesTabRoot
-                typeId: "weather"
-                faceFile: "Weather.qml"
-                searchKeywords: "notifications style weather forecast rain alert look appearance material christmas"
-                icon: "󰖕"
-                title: I18n.t("guide.notifications.style.weather.title", "Weather notifications")
-                description: I18n.t("guide.notifications.style.weather.desc", "Choose the look of weather alerts and forecasts")
-                sampleModel: ({
-                    summary: I18n.t("guide.notifications.style.preview_weather_summary", "Heavy rain soon"),
-                    body: I18n.t("guide.notifications.style.preview_weather_body", "Rain starts in about 20 minutes"),
-                    appName: "Weather",
-                    image: "weather-kind-heavy_rain",
-                    urgency: 1,
-                    timestamp: Date.now(),
-                    read: true
-                })
+            sourceComponent: SettingsBlob {
+                NotificationsStyleSection {
+                    tab: stylesTabRoot
+                    typeId: "weather"
+                    faceFile: "Weather.qml"
+                    searchKeywords: "notifications style weather forecast rain alert look appearance material christmas"
+                    icon: "󰖕"
+                    title: I18n.t("guide.notifications.style.weather.title", "Weather notifications")
+                    description: I18n.t("guide.notifications.style.weather.desc", "Choose the look of weather alerts and forecasts")
+                    sampleModel: ({
+                        summary: I18n.t("guide.notifications.style.preview_weather_summary", "Heavy rain soon"),
+                        body: I18n.t("guide.notifications.style.preview_weather_body", "Rain starts in about 20 minutes"),
+                        appName: "Weather",
+                        image: "weather-kind-heavy_rain",
+                        urgency: 1,
+                        timestamp: Date.now(),
+                        read: true
+                    })
+                }
             }
         }
 
         StyleSlot {
             typeId: "battery"
-
-            NotificationsStyleSection {
-                tab: stylesTabRoot
-                typeId: "battery"
-                faceFile: "Battery.qml"
-                searchKeywords: "notifications style battery power low charge look appearance material christmas"
-                icon: "󰁹"
-                title: I18n.t("guide.notifications.style.battery.title", "Battery notifications")
-                description: I18n.t("guide.notifications.style.battery.desc", "Choose the look of battery warnings")
-                sampleModel: ({
-                    summary: I18n.t("guide.notifications.style.preview_battery_summary", "Battery low"),
-                    body: I18n.t("guide.notifications.style.preview_battery_body", "15% remaining"),
-                    appName: "System",
-                    image: "battery-kind-low",
-                    urgency: 1,
-                    timestamp: Date.now(),
-                    read: true
-                })
+            sourceComponent: SettingsBlob {
+                NotificationsStyleSection {
+                    tab: stylesTabRoot
+                    typeId: "battery"
+                    faceFile: "Battery.qml"
+                    searchKeywords: "notifications style battery power low charge look appearance material christmas"
+                    icon: "󰁹"
+                    title: I18n.t("guide.notifications.style.battery.title", "Battery notifications")
+                    description: I18n.t("guide.notifications.style.battery.desc", "Choose the look of battery warnings")
+                    sampleModel: ({
+                        summary: I18n.t("guide.notifications.style.preview_battery_summary", "Battery low"),
+                        body: I18n.t("guide.notifications.style.preview_battery_body", "15% remaining"),
+                        appName: "System",
+                        image: "battery-kind-low",
+                        urgency: 1,
+                        timestamp: Date.now(),
+                        read: true
+                    })
+                }
             }
         }
 
         StyleSlot {
             typeId: "update"
-
-            NotificationsStyleSection {
-                tab: stylesTabRoot
-                typeId: "update"
-                faceFile: "Update.qml"
-                searchKeywords: "notifications style update upgrade new version look appearance material christmas"
-                icon: "󰚰"
-                title: I18n.t("guide.notifications.style.update.title", "Update notifications")
-                description: I18n.t("guide.notifications.style.update.desc", "Choose the look of Serpantinum update notices")
-                sampleModel: ({
-                    summary: I18n.t("guide.notifications.style.preview_update_summary", "Update available"),
-                    body: I18n.t("guide.notifications.style.preview_update_body", "A new version of Serpantinum is ready"),
-                    appName: "Serpantinum updater",
-                    urgency: 1,
-                    timestamp: Date.now(),
-                    read: true
-                })
+            sourceComponent: SettingsBlob {
+                NotificationsStyleSection {
+                    tab: stylesTabRoot
+                    typeId: "update"
+                    faceFile: "Update.qml"
+                    searchKeywords: "notifications style update upgrade new version look appearance material christmas"
+                    icon: "󰚰"
+                    title: I18n.t("guide.notifications.style.update.title", "Update notifications")
+                    description: I18n.t("guide.notifications.style.update.desc", "Choose the look of Serpantinum update notices")
+                    sampleModel: ({
+                        summary: I18n.t("guide.notifications.style.preview_update_summary", "Update available"),
+                        body: I18n.t("guide.notifications.style.preview_update_body", "A new version of Serpantinum is ready"),
+                        appName: "Serpantinum updater",
+                        urgency: 1,
+                        timestamp: Date.now(),
+                        read: true
+                    })
+                }
             }
         }
     }

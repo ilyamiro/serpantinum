@@ -103,6 +103,9 @@ GuideTab {
             onImageSelected: function(filePath, fileName) {
                 generalTabRoot.setGeneralSetting("avatarPath", filePath);
             }
+            onClosed: Qt.callLater(function() {
+                if (!opened) imagePickerLoader.active = false;
+            })
         }
     }
 
@@ -111,6 +114,9 @@ GuideTab {
         active: false
         sourceComponent: LocationInfo {
             rootObj: generalTabRoot.rootObj
+            onClosed: Qt.callLater(function() {
+                if (!opened) locationPopupLoader.active = false;
+            })
         }
     }
 

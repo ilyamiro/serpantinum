@@ -30,6 +30,7 @@ Item {
     FileView {
         path: root.screenName !== "" ? (Caching.getCacheDir("wallpaper") + "/current_" + root.screenName) : ""
         watchChanges: true
+        printErrors: false
         onFileChanged: reload()
         onLoaded: {
             let res = text().trim();
@@ -43,6 +44,8 @@ Item {
     FileView {
         path: Caching.getCacheDir("wallpaper") + "/current_wallpaper.png"
         watchChanges: true
+        preload: false
+        printErrors: false
         onFileChanged: snapshotDebounceTimer.restart()
         onLoaded: snapshotDebounceTimer.restart()
     }

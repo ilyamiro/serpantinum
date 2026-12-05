@@ -2,7 +2,7 @@ import QtQuick
 import QtQuick.Window
 import QtQuick.Layouts
 import QtQuick.Controls
-import Quickshell.Io
+import Quickshell
 import "../"
 import "../../"
 
@@ -45,8 +45,8 @@ FocusScope {
     property int charSlotWidth: -1
     property int charSpacing: 1
     property alias symbolSpacing: root.charSpacing
-    readonly property real charSlotStep: charField.charSlotStep
-    readonly property real scrollOffset: charField.scrollOffset
+    readonly property real charSlotStep: singleLoader.item ? singleLoader.item.charSlotStep : 0
+    readonly property real scrollOffset: singleLoader.item ? singleLoader.item.scrollOffset : 0
 
     property var maskPainter: function(ctx, size, color) {
         ctx.beginPath();
@@ -62,7 +62,7 @@ FocusScope {
     property bool enabled: true
     property bool hasError: false
     property bool isBusy: false
-    readonly property bool hasFocus: root.multiLine ? innerTextEdit.activeFocus : charField.hasFocus
+    readonly property bool hasFocus: root.multiLine ? (multiLoader.item ? multiLoader.item.editorFocus : false) : (singleLoader.item ? singleLoader.item.hasFocus : false)
     property bool action_highlight: false
     property bool isHoveredOrHighlighted: mainHover.hovered || root.action_highlight
     property bool isWidgetVisible: true
@@ -86,30 +86,26 @@ FocusScope {
     signal clicked()
     signal triggered()
 
-    Item {
-        parent: root.currentWindow ? root.currentWindow.contentItem : null
-        width: parent ? parent.width : 0
-        height: parent ? parent.height : 0
-        visible: root.unfocusOnOutsideClick && root.hasFocus
-        enabled: root.unfocusOnOutsideClick
+    Loader {
+        active: root.unfocusOnOutsideClick && root.hasFocus && root.currentWindow !== null
+        sourceComponent: Item {
+            parent: root.currentWindow ? root.currentWindow.contentItem : null
+            width: parent ? parent.width : 0
+            height: parent ? parent.height : 0
+            visible: true
 
-        PointHandler {
-            enabled: root.unfocusOnOutsideClick
-            acceptedButtons: Qt.AllButtons
-            grabPermissions: PointerHandler.TakeOverForbidden
-            target: null
-            onActiveChanged: {
-                if (root.unfocusOnOutsideClick && active && point) {
-                    let pt = point.scenePosition || point.position;
-                    if (pt) {
-                        let pos = root.mapFromItem(null, pt.x, pt.y);
-                        if (pos.x < 0 || pos.x > root.width || pos.y < 0 || pos.y > root.height) {
-                            if (root.multiLine) {
-                                innerTextEdit.focus = false;
-                            } else {
-                                charField.releaseFocus();
+            PointHandler {
+                acceptedButtons: Qt.AllButtons
+                grabPermissions: PointerHandler.TakeOverForbidden
+                target: null
+                onActiveChanged: {
+                    if (root.unfocusOnOutsideClick && active && point) {
+                        let pt = point.scenePosition || point.position;
+                        if (pt) {
+                            let pos = root.mapFromItem(null, pt.x, pt.y);
+                            if (pos.x < 0 || pos.x > root.width || pos.y < 0 || pos.y > root.height) {
+                                root.releaseFocus();
                             }
-                            root.focus = false;
                         }
                     }
                 }
@@ -119,19 +115,18 @@ FocusScope {
 
     function copyToClipboard(str) {
         if (!str || str.length === 0) return;
-        copyProc.running = false;
-        copyProc.command = ["wl-copy", "--", str];
-        copyProc.running = true;
+        Quickshell.execDetached(["wl-copy", "--", str]);
     }
 
     function clear() {
-        if ((root.multiLine ? innerTextEdit.text !== "" : charField.inputText !== "") && typeof Sounds !== "undefined") {
+        let nonEmpty = root.multiLine ? (multiLoader.item && multiLoader.item.editorText !== "") : (singleLoader.item && singleLoader.item.inputText !== "");
+        if (nonEmpty && typeof Sounds !== "undefined") {
             Sounds.playSfx(root.keySound);
         }
         if (root.multiLine) {
-            innerTextEdit.text = "";
-        } else {
-            charField.clear();
+            if (multiLoader.item) multiLoader.item.setText("");
+        } else if (singleLoader.item) {
+            singleLoader.item.clear();
         }
         root.text = "";
         root.cleared();
@@ -139,17 +134,17 @@ FocusScope {
 
     function forceInputFocus() {
         if (root.multiLine) {
-            innerTextEdit.forceActiveFocus();
-        } else {
-            charField.forceInputFocus();
+            if (multiLoader.item) multiLoader.item.focusEditor();
+        } else if (singleLoader.item) {
+            singleLoader.item.forceInputFocus();
         }
     }
 
     function releaseFocus() {
         if (root.multiLine) {
-            innerTextEdit.focus = false;
-        } else {
-            charField.releaseFocus();
+            if (multiLoader.item) multiLoader.item.unfocusEditor();
+        } else if (singleLoader.item) {
+            singleLoader.item.releaseFocus();
         }
         root.focus = false;
     }
@@ -162,16 +157,16 @@ FocusScope {
     }
 
     function updateScroll() {
-        charField.updateScroll();
+        if (singleLoader.item) singleLoader.item.updateScroll();
     }
 
     onTextChanged: {
         if (root.multiLine) {
-            if (innerTextEdit.text !== root.text) {
-                innerTextEdit.text = root.text;
+            if (multiLoader.item && multiLoader.item.editorText !== root.text) {
+                multiLoader.item.setText(root.text);
             }
-        } else if (charField.text !== root.text) {
-            charField.text = root.text;
+        } else if (singleLoader.item && singleLoader.item.text !== root.text) {
+            singleLoader.item.text = root.text;
         }
     }
 
@@ -179,10 +174,6 @@ FocusScope {
         if (hasFocus) {
             focusPopAnim.restart();
         }
-    }
-
-    Process {
-        id: copyProc
     }
 
     SequentialAnimation {
@@ -270,185 +261,204 @@ FocusScope {
             Layout.fillHeight: true
             clip: true
 
-            AnimatedCharField {
-                id: charField
+            Loader {
+                id: singleLoader
                 anchors.fill: parent
-                visible: !root.multiLine
-                text: root.text
-                placeholderText: root.placeholderText
-                fontFamily: root.fontFamily
-                fontPixelSize: root.fontPixelSize
-                textColor: root.textColor
-                placeholderColor: glass.active ? "#ffffff" : root.subTextColor
-                placeholderOpacity: glass.active ? 1.0 : 0.45
-                selectionColor: root.activeSignalColor
-                caretColor: root.caretColor
-                horizontalAlignment: root.horizontalAlignment
-                charSlotWidth: root.charSlotWidth
-                charSpacing: root.charSpacing
-                maximumLength: root.maximumLength
-                validator: root.validator
-                masked: root.masked
-                revealTyping: root.revealTyping
-                revealDuration: root.revealDuration
-                maskPainter: root.maskPainter
-                enabled: !root.multiLine && root.enabled && !root.isBusy
-                inputFocus: !root.multiLine
-                showCaret: root.showCaret
-                actionHighlight: root.action_highlight
-                isWidgetVisible: root.isWidgetVisible
+                active: !root.multiLine
+                visible: active
+                sourceComponent: AnimatedCharField {
+                    anchors.fill: parent
+                    text: root.text
+                    placeholderText: root.placeholderText
+                    fontFamily: root.fontFamily
+                    fontPixelSize: root.fontPixelSize
+                    textColor: root.textColor
+                    placeholderColor: glass.active ? "#ffffff" : root.subTextColor
+                    placeholderOpacity: glass.active ? 1.0 : 0.45
+                    selectionColor: root.activeSignalColor
+                    caretColor: root.caretColor
+                    horizontalAlignment: root.horizontalAlignment
+                    charSlotWidth: root.charSlotWidth
+                    charSpacing: root.charSpacing
+                    maximumLength: root.maximumLength
+                    validator: root.validator
+                    masked: root.masked
+                    revealTyping: root.revealTyping
+                    revealDuration: root.revealDuration
+                    maskPainter: root.maskPainter
+                    enabled: root.enabled && !root.isBusy
+                    inputFocus: true
+                    showCaret: root.showCaret
+                    actionHighlight: root.action_highlight
+                    isWidgetVisible: root.isWidgetVisible
 
-                onCopyRequested: function(sel) { root.copyToClipboard(sel); }
-                onTextEdited: function(newText) {
-                    root.text = newText;
-                    if (typeof Sounds !== "undefined") {
-                        Sounds.playSfx(root.keySound);
+                    onCopyRequested: function(sel) { root.copyToClipboard(sel); }
+                    onTextEdited: function(newText) {
+                        root.text = newText;
+                        if (typeof Sounds !== "undefined") {
+                            Sounds.playSfx(root.keySound);
+                        }
+                        root.textEdited(newText);
                     }
-                    root.textEdited(newText);
-                }
-                onAccepted: function(finalText) {
-                    root.accepted(finalText);
-                    root.triggered();
+                    onAccepted: function(finalText) {
+                        root.accepted(finalText);
+                        root.triggered();
+                    }
                 }
             }
 
-            Flickable {
-                id: multiFlickable
-                visible: root.multiLine
+            Loader {
+                id: multiLoader
                 anchors.fill: parent
-                anchors.topMargin: root.verticalPadding
-                anchors.bottomMargin: root.verticalPadding
-                contentWidth: width
-                contentHeight: Math.max(height, innerTextEdit.height)
-                boundsBehavior: Flickable.StopAtBounds
-                clip: true
+                active: root.multiLine
+                visible: active
+                sourceComponent: Flickable {
+                    id: multiFlickable
+                    anchors.fill: parent
+                    anchors.topMargin: root.verticalPadding
+                    anchors.bottomMargin: root.verticalPadding
+                    contentWidth: width
+                    contentHeight: Math.max(height, innerTextEdit.height)
+                    boundsBehavior: Flickable.StopAtBounds
+                    clip: true
 
-                TapHandler {
-                    onPressedChanged: {
-                        if (pressed) {
+                    readonly property bool editorFocus: innerTextEdit.activeFocus
+                    readonly property string editorText: innerTextEdit.text
+                    function setText(t) { innerTextEdit.text = t; }
+                    function focusEditor() { innerTextEdit.forceActiveFocus(); }
+                    function unfocusEditor() { innerTextEdit.focus = false; }
+
+                    Component.onCompleted: {
+                        if (innerTextEdit.text !== root.text) innerTextEdit.text = root.text;
+                    }
+
+                    TapHandler {
+                        onPressedChanged: {
+                            if (pressed) {
+                                root.forceInputFocus();
+                                root.clicked();
+                            }
+                        }
+                        onTapped: {
                             root.forceInputFocus();
                             root.clicked();
                         }
                     }
-                    onTapped: {
-                        root.forceInputFocus();
-                        root.clicked();
-                    }
-                }
 
-                ScrollBar.vertical: StyledScrollBar {}
-
-                Text {
-                    id: multiPlaceholder
-                    anchors.fill: parent
-                    horizontalAlignment: I18n.textAlignment
-                    text: root.placeholderText
-                    font.family: root.fontFamily
-                    font.pixelSize: root.fontPixelSize
-                    color: glass.active ? "#ffffff" : root.subTextColor
-                    opacity: (innerTextEdit.text.length === 0) ? (glass.active ? 1.0 : 0.45) : 0.0
-                    Behavior on opacity { NumberAnimation { duration: 150 } }
-                }
-
-                TextEdit {
-                    id: innerTextEdit
-                    width: multiFlickable.width
-                    height: Math.max(multiFlickable.height, contentHeight)
-                    focus: root.multiLine
-                    color: root.textColor
-                    font.family: root.fontFamily
-                    font.pixelSize: root.fontPixelSize
-                    horizontalAlignment: I18n.textAlignment
-                    wrapMode: TextEdit.Wrap
-                    selectByMouse: true
-                    cursorVisible: false
-                    selectionColor: Qt.rgba(root.activeSignalColor.r, root.activeSignalColor.g, root.activeSignalColor.b, 0.28)
-                    selectedTextColor: root.textColor
-                    enabled: root.multiLine && root.enabled && !root.isBusy
-
-                    onCursorPositionChanged: {
-                        let cr = innerTextEdit.cursorRectangle;
-                        if (cr.y < multiFlickable.contentY) {
-                            multiFlickable.contentY = cr.y;
-                        } else if (cr.y + cr.height > multiFlickable.contentY + multiFlickable.height) {
-                            multiFlickable.contentY = cr.y + cr.height - multiFlickable.height;
-                        }
-                    }
-
-                    onTextChanged: {
-                        if (root.multiLine) {
-                            if (text.length === root.text.length + 1 && cursorPosition > 0) {
-                                let ch = text.charAt(cursorPosition - 1);
-                                if (ch !== "\n" && ch !== "\r") {
-                                    let r = positionToRectangle(cursorPosition - 1);
-                                    typingPop.popChar = ch;
-                                    typingPop.popX = r.x;
-                                    typingPop.popY = r.y;
-                                    popAnim.restart();
-                                }
-                            } else {
-                                popAnim.stop();
-                                typingPop.popOpacity = 0.0;
-                            }
-                            root.text = text;
-                            if (typeof Sounds !== "undefined") {
-                                Sounds.playSfx(root.keySound);
-                            }
-                            root.textEdited(text);
-                        }
-                    }
-                }
-
-                Item {
-                    id: typingPop
-                    property string popChar: ""
-                    property real popX: 0
-                    property real popY: 0
-                    property real popScale: 1.0
-                    property real popOffsetY: 0
-                    property real popOpacity: 0.0
-
-                    x: popX
-                    y: popY + popOffsetY
-                    scale: popScale
-                    opacity: popOpacity
-                    visible: popOpacity > 0.01
+                    ScrollBar.vertical: StyledScrollBar {}
 
                     Text {
-                        text: typingPop.popChar
+                        id: multiPlaceholder
+                        anchors.fill: parent
+                        horizontalAlignment: I18n.textAlignment
+                        text: root.placeholderText
+                        font.family: root.fontFamily
+                        font.pixelSize: root.fontPixelSize
+                        color: glass.active ? "#ffffff" : root.subTextColor
+                        opacity: (innerTextEdit.text.length === 0) ? (glass.active ? 1.0 : 0.45) : 0.0
+                        Behavior on opacity { NumberAnimation { duration: 150 } }
+                    }
+
+                    TextEdit {
+                        id: innerTextEdit
+                        width: multiFlickable.width
+                        height: Math.max(multiFlickable.height, contentHeight)
+                        focus: true
                         color: root.textColor
                         font.family: root.fontFamily
                         font.pixelSize: root.fontPixelSize
+                        horizontalAlignment: I18n.textAlignment
+                        wrapMode: TextEdit.Wrap
+                        selectByMouse: true
+                        cursorVisible: false
+                        selectionColor: Qt.rgba(root.activeSignalColor.r, root.activeSignalColor.g, root.activeSignalColor.b, 0.28)
+                        selectedTextColor: root.textColor
+                        enabled: root.enabled && !root.isBusy
+
+                        onCursorPositionChanged: {
+                            let cr = innerTextEdit.cursorRectangle;
+                            if (cr.y < multiFlickable.contentY) {
+                                multiFlickable.contentY = cr.y;
+                            } else if (cr.y + cr.height > multiFlickable.contentY + multiFlickable.height) {
+                                multiFlickable.contentY = cr.y + cr.height - multiFlickable.height;
+                            }
+                        }
+
+                        onTextChanged: {
+                            if (root.multiLine) {
+                                if (text.length === root.text.length + 1 && cursorPosition > 0) {
+                                    let ch = text.charAt(cursorPosition - 1);
+                                    if (ch !== "\n" && ch !== "\r") {
+                                        let r = positionToRectangle(cursorPosition - 1);
+                                        typingPop.popChar = ch;
+                                        typingPop.popX = r.x;
+                                        typingPop.popY = r.y;
+                                        popAnim.restart();
+                                    }
+                                } else {
+                                    popAnim.stop();
+                                    typingPop.popOpacity = 0.0;
+                                }
+                                root.text = text;
+                                if (typeof Sounds !== "undefined") {
+                                    Sounds.playSfx(root.keySound);
+                                }
+                                root.textEdited(text);
+                            }
+                        }
                     }
 
-                    ParallelAnimation {
-                        id: popAnim
-                        onFinished: typingPop.popOpacity = 0.0
-                        NumberAnimation { target: typingPop; property: "popScale"; from: 0.3; to: 1.0; duration: 400; easing.type: Easing.OutBack; easing.overshoot: 3.2 }
-                        NumberAnimation { target: typingPop; property: "popOffsetY"; from: 10; to: 0; duration: 400; easing.type: Easing.OutBack; easing.overshoot: 2.5 }
-                        NumberAnimation { target: typingPop; property: "popOpacity"; from: 0.0; to: 1.0; duration: 150; easing.type: Easing.OutCubic }
+                    Item {
+                        id: typingPop
+                        property string popChar: ""
+                        property real popX: 0
+                        property real popY: 0
+                        property real popScale: 1.0
+                        property real popOffsetY: 0
+                        property real popOpacity: 0.0
+
+                        x: popX
+                        y: popY + popOffsetY
+                        scale: popScale
+                        opacity: popOpacity
+                        visible: popOpacity > 0.01
+
+                        Text {
+                            text: typingPop.popChar
+                            color: root.textColor
+                            font.family: root.fontFamily
+                            font.pixelSize: root.fontPixelSize
+                        }
+
+                        ParallelAnimation {
+                            id: popAnim
+                            onFinished: typingPop.popOpacity = 0.0
+                            NumberAnimation { target: typingPop; property: "popScale"; from: 0.3; to: 1.0; duration: 400; easing.type: Easing.OutBack; easing.overshoot: 3.2 }
+                            NumberAnimation { target: typingPop; property: "popOffsetY"; from: 10; to: 0; duration: 400; easing.type: Easing.OutBack; easing.overshoot: 2.5 }
+                            NumberAnimation { target: typingPop; property: "popOpacity"; from: 0.0; to: 1.0; duration: 150; easing.type: Easing.OutCubic }
+                        }
                     }
-                }
 
-                Rectangle {
-                    id: multiCaretRect
-                    width: 2
-                    height: root.fontPixelSize * 1.2
-                    color: root.caretColor
-                    visible: root.multiLine && root.showCaret && root.hasFocus && root.isWidgetVisible
-                    x: innerTextEdit.cursorRectangle.x
-                    y: innerTextEdit.cursorRectangle.y + (innerTextEdit.cursorRectangle.height - height) / 2
+                    Rectangle {
+                        id: multiCaretRect
+                        width: 2
+                        height: root.fontPixelSize * 1.2
+                        color: root.caretColor
+                        visible: root.showCaret && root.hasFocus && root.isWidgetVisible
+                        x: innerTextEdit.cursorRectangle.x
+                        y: innerTextEdit.cursorRectangle.y + (innerTextEdit.cursorRectangle.height - height) / 2
 
-                    Behavior on x { NumberAnimation { duration: 120; easing.type: Easing.OutQuad } }
-                    Behavior on y { NumberAnimation { duration: 120; easing.type: Easing.OutQuad } }
+                        Behavior on x { NumberAnimation { duration: 120; easing.type: Easing.OutQuad } }
+                        Behavior on y { NumberAnimation { duration: 120; easing.type: Easing.OutQuad } }
 
-                    SequentialAnimation on opacity {
-                        running: multiCaretRect.visible
-                        loops: Animation.Infinite
-                        NumberAnimation { to: 0; duration: 100; easing.type: Easing.InQuad }
-                        PauseAnimation { duration: 400 }
-                        NumberAnimation { to: 1; duration: 100; easing.type: Easing.OutQuad }
-                        PauseAnimation { duration: 400 }
+                        SequentialAnimation on opacity {
+                            running: multiCaretRect.visible
+                            loops: Animation.Infinite
+                            NumberAnimation { to: 0; duration: 100; easing.type: Easing.InQuad }
+                            PauseAnimation { duration: 400 }
+                            NumberAnimation { to: 1; duration: 100; easing.type: Easing.OutQuad }
+                            PauseAnimation { duration: 400 }
+                        }
                     }
                 }
             }
@@ -456,7 +466,8 @@ FocusScope {
 
         Item {
             id: trailingWrapper
-            visible: (root.trailingIcon !== "" || (root.showClearButton && charField.inputText.length > 0)) && !root.multiLine
+            readonly property bool hasInputText: singleLoader.item ? singleLoader.item.inputText.length > 0 : false
+            visible: (root.trailingIcon !== "" || (root.showClearButton && hasInputText)) && !root.multiLine
             Layout.preferredWidth: trailingTxt.implicitWidth + 16
             Layout.fillHeight: true
 
@@ -476,7 +487,7 @@ FocusScope {
             Text {
                 id: trailingTxt
                 anchors.centerIn: parent
-                text: root.showClearButton && charField.inputText.length > 0 ? "󰅖" : root.trailingIcon
+                text: root.showClearButton && trailingWrapper.hasInputText ? "󰅖" : root.trailingIcon
                 font.family: root.iconFont
                 font.pixelSize: root.fontPixelSize
                 color: trailingMa.containsMouse ? root.textColor : root.subTextColor
@@ -488,7 +499,7 @@ FocusScope {
                 anchors.fill: parent
                 hoverEnabled: root.enabled
                 cursorShape: Qt.PointingHandCursor
-                visible: root.showClearButton && charField.inputText.length > 0
+                visible: root.showClearButton && trailingWrapper.hasInputText
                 onClicked: {
                     if (typeof Sounds !== "undefined") {
                         Sounds.playSfx(root.clickSound);

@@ -361,78 +361,82 @@ Item {
         }
     }
 
-    Rectangle {
-        id: valueBubble
-        property real previewVal: root.valueAtPos(sliderMa.mouseX, sliderMa.mouseY)
-        property bool shouldShow: root.showTooltip && !root.isDragging && root.isHoveredOrHighlighted && (root.valueFormatter(previewVal) !== root.valueFormatter(root.effectiveValue))
+    Loader {
+        id: valueBubbleLoader
+        active: root.showTooltip && (root.isHoveredOrHighlighted || (item && item.opacity > 0.001))
+        sourceComponent: Rectangle {
+            id: valueBubble
+            property real previewVal: root.valueAtPos(sliderMa.mouseX, sliderMa.mouseY)
+            property bool shouldShow: root.showTooltip && !root.isDragging && root.isHoveredOrHighlighted && (root.valueFormatter(previewVal) !== root.valueFormatter(root.effectiveValue))
 
-        visible: opacity > 0.001
-        opacity: shouldShow ? 1.0 : 0.0
-        scale: shouldShow ? 1.0 : 0.85
+            visible: opacity > 0.001
+            opacity: shouldShow ? 1.0 : 0.0
+            scale: shouldShow ? 1.0 : 0.85
 
-        Behavior on opacity {
-            NumberAnimation {
-                duration: 250
-                easing.type: Easing.OutQuint
+            Behavior on opacity {
+                NumberAnimation {
+                    duration: 250
+                    easing.type: Easing.OutQuint
+                }
             }
-        }
-        Behavior on scale {
-            NumberAnimation {
-                duration: 250
-                easing.type: Easing.OutBack
+            Behavior on scale {
+                NumberAnimation {
+                    duration: 250
+                    easing.type: Easing.OutBack
+                }
             }
-        }
 
-        width: bubbleText.contentWidth + 16
-        height: 22
-        radius: 8
-        color: root.accentColor
+            width: bubbleText.contentWidth + 16
+            height: 22
+            radius: 8
+            color: root.accentColor
 
-        property real targetCenter: root.vertical
-            ? Math.max(0, Math.min(root.height, sliderMa.mouseY))
-            : Math.max(0, Math.min(root.width, sliderMa.mouseX))
+            property real targetCenter: root.vertical
+                ? Math.max(0, Math.min(root.height, sliderMa.mouseY))
+                : Math.max(0, Math.min(root.width, sliderMa.mouseX))
 
-        x: root.vertical
-            ? handle.x - width - 8
-            : Math.max(0, Math.min(root.width - width, targetCenter - width / 2))
-        y: root.vertical
-            ? Math.max(0, Math.min(root.height - height, targetCenter - height / 2))
-            : handle.y - height - 8
+            x: root.vertical
+                ? handle.x - width - 8
+                : Math.max(0, Math.min(root.width - width, targetCenter - width / 2))
+            y: root.vertical
+                ? Math.max(0, Math.min(root.height - height, targetCenter - height / 2))
+                : handle.y - height - 8
 
-        Behavior on x {
-            enabled: !root.isDragging && !root.vertical
-            NumberAnimation {
-                duration: 90
-                easing.type: Easing.OutCubic
+            Behavior on x {
+                enabled: !root.isDragging && !root.vertical
+                NumberAnimation {
+                    duration: 90
+                    easing.type: Easing.OutCubic
+                }
             }
-        }
-        Behavior on y {
-            enabled: !root.isDragging && root.vertical
-            NumberAnimation {
-                duration: 90
-                easing.type: Easing.OutCubic
+            Behavior on y {
+                enabled: !root.isDragging && root.vertical
+                NumberAnimation {
+                    duration: 90
+                    easing.type: Easing.OutCubic
+                }
             }
-        }
 
-        Rectangle {
-            width: 8
-            height: 8
-            color: parent.color
-            rotation: 45
-            x: root.vertical ? parent.width - 4 : (parent.width - width) / 2
-            y: root.vertical ? (parent.height - height) / 2 : parent.height - 4
-        }
+            Rectangle {
+                width: 8
+                height: 8
+                color: parent.color
+                rotation: 45
+                x: root.vertical ? parent.width - 4 : (parent.width - width) / 2
+                y: root.vertical ? (parent.height - height) / 2 : parent.height - 4
+            }
 
-        Text {
-            id: bubbleText
-            anchors.fill: parent
-            horizontalAlignment: Text.AlignHCenter
-            verticalAlignment: Text.AlignVCenter
-            text: root.valueFormatter(valueBubble.previewVal)
-            color: Qt.hsla(root.accentColor.hslHue, root.accentColor.hslSaturation, 0.12, 1.0)
-            font.family: ThemeBackend.fontFamily
-            font.weight: Font.Bold
-            font.pixelSize: 11
+            Text {
+                id: bubbleText
+                anchors.fill: parent
+                horizontalAlignment: Text.AlignHCenter
+                verticalAlignment: Text.AlignVCenter
+                text: root.valueFormatter(valueBubble.previewVal)
+                color: Qt.hsla(root.accentColor.hslHue, root.accentColor.hslSaturation, 0.12, 1.0)
+                font.family: ThemeBackend.fontFamily
+                font.weight: Font.Bold
+                font.pixelSize: 11
+            }
         }
     }
 

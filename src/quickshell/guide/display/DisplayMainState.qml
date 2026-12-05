@@ -62,12 +62,6 @@ GuideTab {
             if (typeof DateTime.use24Hour === "boolean") return DateTime.use24Hour;
             if (typeof DateTime.clock24 === "boolean") return DateTime.clock24;
             if (typeof DateTime.clock24h === "boolean") return DateTime.clock24h;
-            if (DateTime.timeOnly && typeof DateTime.timeOnly === "string") {
-                return !/am|pm/i.test(DateTime.timeOnly);
-            }
-            if (DateTime.time && typeof DateTime.time === "string") {
-                return !/am|pm/i.test(DateTime.time);
-            }
         }
         let dtSet = Config.getSetting("datetime", {});
         if (typeof dtSet.clock24 === "boolean") return dtSet.clock24;
@@ -491,6 +485,7 @@ GuideTab {
 
     Connections {
         target: Quickshell
+        enabled: displayTabRoot.visible
         function onScreensChanged() {
             displayTabRoot.refreshDisplaySettings();
             reloadMonitorsDebounceTimer.restart();
@@ -499,6 +494,7 @@ GuideTab {
 
     Connections {
         target: Config
+        enabled: displayTabRoot.visible
         function onSettingsLoaded() {
             displayTabRoot.refreshDisplaySettings();
         }
@@ -506,6 +502,7 @@ GuideTab {
 
     Connections {
         target: typeof Location !== "undefined" ? Location : null
+        enabled: displayTabRoot.visible
         function onLocationUpdated() {
             displayTabRoot.refreshDisplaySettings();
         }
@@ -513,6 +510,7 @@ GuideTab {
 
     Connections {
         target: typeof Gamma !== "undefined" ? Gamma : null
+        enabled: displayTabRoot.visible
         ignoreUnknownSignals: true
         function onSettingsChanged() {
             displayTabRoot.refreshDisplaySettings();

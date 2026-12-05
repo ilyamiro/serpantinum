@@ -61,6 +61,14 @@ GuideTab {
 
     function loadAvailableFonts() {
         if (availableFonts.length > 0) return;
+        if (PresetCache.fonts && PresetCache.fonts.length > 0) {
+            let cached = PresetCache.fonts;
+            if (themeTabRoot.currentFontFamily && cached.indexOf(themeTabRoot.currentFontFamily) === -1) {
+                cached = cached.concat([themeTabRoot.currentFontFamily]);
+            }
+            themeTabRoot.availableFonts = cached;
+            return;
+        }
         let curated = themeTabRoot.curatedFonts;
         let dedupedCurated = [];
         let seen = new Set();
@@ -95,8 +103,9 @@ GuideTab {
         }
         rest.sort(function(a, b) { return a.localeCompare(b); });
         let combined = dedupedCurated.concat(rest);
+        PresetCache.fonts = combined;
         if (themeTabRoot.currentFontFamily && combined.indexOf(themeTabRoot.currentFontFamily) === -1) {
-            combined.push(themeTabRoot.currentFontFamily);
+            combined = combined.concat([themeTabRoot.currentFontFamily]);
         }
         themeTabRoot.availableFonts = combined;
     }
@@ -139,26 +148,6 @@ GuideTab {
             }
         }
         return result;
-    }
-
-    readonly property int presetTotal: Math.max(filteredUserPresets.length, filteredSystemPresets.length)
-    property int revealedCount: 0
-
-    function restartReveal() {
-        themeTabRoot.revealedCount = Math.min(themeTabRoot.presetTotal, 12);
-        if (themeTabRoot.revealedCount < themeTabRoot.presetTotal) revealTimer.restart();
-        else revealTimer.stop();
-    }
-
-    onFilteredUserPresetsChanged: restartReveal()
-    onFilteredSystemPresetsChanged: restartReveal()
-
-    FrameAnimation {
-        id: revealTimer
-        onTriggered: {
-            themeTabRoot.revealedCount = Math.min(themeTabRoot.presetTotal, themeTabRoot.revealedCount + 8);
-            if (themeTabRoot.revealedCount >= themeTabRoot.presetTotal) revealTimer.stop();
-        }
     }
 
     readonly property var matugenColors: (typeof ThemeBackend !== "undefined" && ThemeBackend.matugenColors) ? ThemeBackend.matugenColors : ({})
@@ -286,13 +275,6 @@ GuideTab {
                 } catch(e) {}
             }
         }
-    }
-
-    Timer {
-        id: reloadThemesTimer
-        interval: 150
-        repeat: false
-        onTriggered: themeTabRoot.reloadThemes()
     }
 
     Component.onCompleted: {
@@ -553,6 +535,9 @@ GuideTab {
                     themeTabRoot.installFont(filePath, fileName);
                 }
             }
+            onClosed: Qt.callLater(function() {
+                if (!opened) fontPickerLoader.active = false;
+            })
         }
     }
 }

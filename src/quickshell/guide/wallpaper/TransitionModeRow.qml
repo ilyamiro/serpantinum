@@ -44,19 +44,13 @@ SettingsRow {
         Repeater {
             model: Wallpaper.transitionIds
 
-            delegate: Loader {
-                id: tileLoader
+            delegate: TransitionTile {
                 required property string modelData
-                Layout.fillWidth: true
-                Layout.preferredWidth: 1
-                asynchronous: true
-                sourceComponent: TransitionTile {
-                    tab: row.tab
-                    transitionId: tileLoader.modelData
-                    selected: row.mode !== "random" && row.tab.isInRotation(tileLoader.modelData)
-                    interactive: row.mode !== "random"
-                    onPicked: row.tab.pickTransition(tileLoader.modelData)
-                }
+                tab: row.tab
+                transitionId: modelData
+                selected: row.mode !== "random" && row.tab.isInRotation(modelData)
+                interactive: row.mode !== "random"
+                onPicked: row.tab.pickTransition(modelData)
             }
         }
 

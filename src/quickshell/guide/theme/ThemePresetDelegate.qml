@@ -7,14 +7,18 @@ Loader {
     required property var tab
     required property var modelData
     required property int index
+    property var sectionItem: null
+    property Component dividerComponent: null
+    property Component tileComponent: null
     readonly property var rootObj: tab.rootObj
     property var themeData: modelData
     property int itemIndex: index
     readonly property bool isDiv: modelData.isDivider === true
+    readonly property bool inViewport: !sectionItem || (y + height >= sectionItem.viewTop && y <= sectionItem.viewBottom)
 
-    active: isDiv || itemIndex < tab.revealedCount
-    asynchronous: true
-    sourceComponent: isDiv ? dividerComp : tileComp
+    active: isDiv || inViewport
+    asynchronous: false
+    sourceComponent: isDiv ? dividerComponent : tileComponent
 
     Layout.columnSpan: isDiv ? 4 : 1
     Layout.fillWidth: true
@@ -22,26 +26,4 @@ Loader {
     Layout.minimumWidth: isDiv ? 0 : tab.tileWidth
     Layout.preferredHeight: isDiv ? rootObj.s(17) : rootObj.s(72)
     Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-
-    Component {
-        id: dividerComp
-        Item {
-            Rectangle {
-                anchors.left: parent.left
-                anchors.right: parent.right
-                anchors.verticalCenter: parent.verticalCenter
-                height: 1
-                color: Qt.alpha(ThemeBackend.surface1, 0.4)
-            }
-        }
-    }
-
-    Component {
-        id: tileComp
-        ThemePresetTile {
-            tab: delegateLoader.tab
-            modelData: delegateLoader.themeData
-            itemIndex: delegateLoader.itemIndex
-        }
-    }
 }

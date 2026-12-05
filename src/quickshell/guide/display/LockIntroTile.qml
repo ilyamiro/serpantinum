@@ -15,7 +15,7 @@ Rectangle {
     signal picked()
 
     readonly property var rootObj: tab.rootObj
-    readonly property bool hovered: hover.hovered
+    readonly property bool hovered: mouse.containsMouse
     readonly property int duration: tab.introDuration(introId)
     readonly property real restProgress: LockIntro.restProgress(introId)
     property real popScale: 1.0
@@ -49,15 +49,21 @@ Rectangle {
         Behavior on press { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
     }
 
-    HoverHandler { id: hover }
-
     Rectangle {
         anchors.fill: parent
         radius: parent.radius
         color: "#ffffff"
         opacity: tile.flashOpacity
-        visible: !glass.active
-        PropertyAnimation on opacity { id: flashAnim; to: 0; duration: 400; easing.type: Easing.OutExpo }
+        visible: !glass.active && tile.flashOpacity > 0.001
+    }
+
+    NumberAnimation {
+        id: flashAnim
+        target: tile
+        property: "flashOpacity"
+        to: 0
+        duration: 400
+        easing.type: Easing.OutExpo
     }
 
     SequentialAnimation {
@@ -67,12 +73,19 @@ Rectangle {
     }
 
     onHoveredChanged: {
-        if (hovered) {
+        if (hovered && visible) {
             restAnim.stop();
             loopAnim.restart();
         } else {
             loopAnim.stop();
             restAnim.restart();
+        }
+    }
+
+    onVisibleChanged: {
+        if (!visible) {
+            loopAnim.stop();
+            restAnim.stop();
         }
     }
 
@@ -200,134 +213,149 @@ Rectangle {
                     }
                 }
 
-                ShaderEffect {
+                Loader {
                     anchors.fill: parent
-                    visible: tile.introId === "wave"
-
-                    property vector2d itemSize: Qt.vector2d(width, height)
-                    property real reveal: tile.progress
-                    property real s28: height * 28 / 1080
-                    property color color0: ThemeBackend.crust
-                    property color color1: ThemeBackend.surface1
-                    property color color2: ThemeBackend.sapphire
-                    property color color3: ThemeBackend.blue
-                    property color color4: ThemeBackend.mauve
-                    property var source: desktopMock
-
-                    fragmentShader: "file://" + Caching.serpantinumDir + "/assets/shaders/effects/curtain_wipe.frag.qsb"
+                    sourceComponent: {
+                        if (tile.introId === "wave") return waveShaderComp;
+                        if (tile.introId === "christmas") return christmasShaderComp;
+                        if (tile.introId === "shatter") return shatterShaderComp;
+                        if (tile.introId === "curl") return curlShaderComp;
+                        if (tile.introId === "burn") return burnShaderComp;
+                        if (tile.introId === "drop") return dropShaderComp;
+                        if (tile.introId === "flip") return flipShaderComp;
+                        if (tile.introId === "glitch") return glitchShaderComp;
+                        return null;
+                    }
                 }
 
-                ShaderEffect {
-                    anchors.fill: parent
-                    visible: tile.introId === "christmas"
-
-                    property vector2d itemSize: Qt.vector2d(width, height)
-                    property real reveal: tile.progress
-                    property real time: tile.progress * tile.duration / 1000
-                    property color snowColor: Festive.snow
-                    property color shadeColor: Festive.snowShade
-                    property color frostColor: Qt.lighter(Festive.blue, 1.35)
-                    property color red: Festive.red
-                    property color green: Festive.green
-                    property color gold: Festive.gold
-                    property var source: desktopMock
-
-                    fragmentShader: "file://" + Caching.serpantinumDir + "/assets/shaders/effects/lock_blizzard.frag.qsb"
+                Component {
+                    id: waveShaderComp
+                    ShaderEffect {
+                        anchors.fill: parent
+                        property vector2d itemSize: Qt.vector2d(width, height)
+                        property real reveal: tile.progress
+                        property real s28: height * 28 / 1080
+                        property color color0: ThemeBackend.crust
+                        property color color1: ThemeBackend.surface1
+                        property color color2: ThemeBackend.sapphire
+                        property color color3: ThemeBackend.blue
+                        property color color4: ThemeBackend.mauve
+                        property var source: desktopMock
+                        fragmentShader: "file://" + Caching.serpantinumDir + "/assets/shaders/effects/curtain_wipe.frag.qsb"
+                    }
                 }
 
-                ShaderEffect {
-                    anchors.fill: parent
-                    visible: tile.introId === "shatter"
-
-                    property vector2d itemSize: Qt.vector2d(width, height)
-                    property real reveal: tile.progress
-                    property real seed: 0.41
-                    property color rimColor: ThemeBackend.text
-                    property color crackColor: ThemeBackend.sapphire
-                    property color shadowColor: ThemeBackend.crust
-                    property var source: desktopMock
-
-                    fragmentShader: "file://" + Caching.serpantinumDir + "/assets/shaders/effects/lock_shatter.frag.qsb"
+                Component {
+                    id: christmasShaderComp
+                    ShaderEffect {
+                        anchors.fill: parent
+                        property vector2d itemSize: Qt.vector2d(width, height)
+                        property real reveal: tile.progress
+                        property real time: tile.progress * tile.duration / 1000
+                        property color snowColor: Festive.snow
+                        property color shadeColor: Festive.snowShade
+                        property color frostColor: Qt.lighter(Festive.blue, 1.35)
+                        property color red: Festive.red
+                        property color green: Festive.green
+                        property color gold: Festive.gold
+                        property var source: desktopMock
+                        fragmentShader: "file://" + Caching.serpantinumDir + "/assets/shaders/effects/lock_blizzard.frag.qsb"
+                    }
                 }
 
-                ShaderEffect {
-                    anchors.fill: parent
-                    visible: tile.introId === "curl"
-
-                    property vector2d itemSize: Qt.vector2d(width, height)
-                    property real reveal: tile.progress
-                    property real seed: 0.12
-                    property color backColor: ThemeBackend.surface0
-                    property color shadowColor: ThemeBackend.crust
-                    property color highlightColor: ThemeBackend.text
-                    property var source: desktopMock
-
-                    fragmentShader: "file://" + Caching.serpantinumDir + "/assets/shaders/effects/lock_curl.frag.qsb"
+                Component {
+                    id: shatterShaderComp
+                    ShaderEffect {
+                        anchors.fill: parent
+                        property vector2d itemSize: Qt.vector2d(width, height)
+                        property real reveal: tile.progress
+                        property real seed: 0.41
+                        property color rimColor: ThemeBackend.text
+                        property color crackColor: ThemeBackend.sapphire
+                        property color shadowColor: ThemeBackend.crust
+                        property var source: desktopMock
+                        fragmentShader: "file://" + Caching.serpantinumDir + "/assets/shaders/effects/lock_shatter.frag.qsb"
+                    }
                 }
 
-                ShaderEffect {
-                    anchors.fill: parent
-                    visible: tile.introId === "burn"
-
-                    property vector2d itemSize: Qt.vector2d(width, height)
-                    property real reveal: tile.progress
-                    property real time: tile.progress * tile.duration / 1000
-                    property real seed: 0.53
-                    property color peachColor: ThemeBackend.peach
-                    property color redColor: ThemeBackend.red
-                    property color yellowColor: ThemeBackend.yellow
-                    property color crustColor: ThemeBackend.crust
-                    property var source: desktopMock
-
-                    fragmentShader: "file://" + Caching.serpantinumDir + "/assets/shaders/effects/lock_burn.frag.qsb"
+                Component {
+                    id: curlShaderComp
+                    ShaderEffect {
+                        anchors.fill: parent
+                        property vector2d itemSize: Qt.vector2d(width, height)
+                        property real reveal: tile.progress
+                        property real seed: 0.12
+                        property color backColor: ThemeBackend.surface0
+                        property color shadowColor: ThemeBackend.crust
+                        property color highlightColor: ThemeBackend.text
+                        property var source: desktopMock
+                        fragmentShader: "file://" + Caching.serpantinumDir + "/assets/shaders/effects/lock_curl.frag.qsb"
+                    }
                 }
 
-                ShaderEffect {
-                    anchors.fill: parent
-                    visible: tile.introId === "drop"
-
-                    property vector2d itemSize: Qt.vector2d(width, height)
-                    property real reveal: tile.progress
-                    property real time: tile.progress * tile.duration / 1000
-                    property real seed: 0.37
-                    property color rimColor: ThemeBackend.text
-                    property color tintColor: ThemeBackend.sapphire
-                    property color shadowColor: ThemeBackend.crust
-                    property var source: desktopMock
-
-                    fragmentShader: "file://" + Caching.serpantinumDir + "/assets/shaders/effects/lock_drop.frag.qsb"
+                Component {
+                    id: burnShaderComp
+                    ShaderEffect {
+                        anchors.fill: parent
+                        property vector2d itemSize: Qt.vector2d(width, height)
+                        property real reveal: tile.progress
+                        property real time: tile.progress * tile.duration / 1000
+                        property real seed: 0.53
+                        property color peachColor: ThemeBackend.peach
+                        property color redColor: ThemeBackend.red
+                        property color yellowColor: ThemeBackend.yellow
+                        property color crustColor: ThemeBackend.crust
+                        property var source: desktopMock
+                        fragmentShader: "file://" + Caching.serpantinumDir + "/assets/shaders/effects/lock_burn.frag.qsb"
+                    }
                 }
 
-                ShaderEffect {
-                    anchors.fill: parent
-                    visible: tile.introId === "flip"
-
-                    property vector2d itemSize: Qt.vector2d(width, height)
-                    property real reveal: tile.progress
-                    property real seed: 0.24
-                    property color rimColor: ThemeBackend.text
-                    property color accentColor: ThemeBackend.sapphire
-                    property color shadowColor: ThemeBackend.crust
-                    property var source: desktopMock
-
-                    fragmentShader: "file://" + Caching.serpantinumDir + "/assets/shaders/effects/lock_flip.frag.qsb"
+                Component {
+                    id: dropShaderComp
+                    ShaderEffect {
+                        anchors.fill: parent
+                        property vector2d itemSize: Qt.vector2d(width, height)
+                        property real reveal: tile.progress
+                        property real time: tile.progress * tile.duration / 1000
+                        property real seed: 0.37
+                        property color rimColor: ThemeBackend.text
+                        property color tintColor: ThemeBackend.sapphire
+                        property color shadowColor: ThemeBackend.crust
+                        property var source: desktopMock
+                        fragmentShader: "file://" + Caching.serpantinumDir + "/assets/shaders/effects/lock_drop.frag.qsb"
+                    }
                 }
 
-                ShaderEffect {
-                    anchors.fill: parent
-                    visible: tile.introId === "glitch"
+                Component {
+                    id: flipShaderComp
+                    ShaderEffect {
+                        anchors.fill: parent
+                        property vector2d itemSize: Qt.vector2d(width, height)
+                        property real reveal: tile.progress
+                        property real seed: 0.24
+                        property color rimColor: ThemeBackend.text
+                        property color accentColor: ThemeBackend.sapphire
+                        property color shadowColor: ThemeBackend.crust
+                        property var source: desktopMock
+                        fragmentShader: "file://" + Caching.serpantinumDir + "/assets/shaders/effects/lock_flip.frag.qsb"
+                    }
+                }
 
-                    property vector2d itemSize: Qt.vector2d(width, height)
-                    property real reveal: tile.progress
-                    property real time: tile.progress * tile.duration / 1000
-                    property real seed: 0.62
-                    property color mauveColor: ThemeBackend.mauve
-                    property color tealColor: ThemeBackend.teal
-                    property color textColor: ThemeBackend.text
-                    property color crustColor: ThemeBackend.crust
-                    property var source: desktopMock
-
-                    fragmentShader: "file://" + Caching.serpantinumDir + "/assets/shaders/effects/lock_glitch.frag.qsb"
+                Component {
+                    id: glitchShaderComp
+                    ShaderEffect {
+                        anchors.fill: parent
+                        property vector2d itemSize: Qt.vector2d(width, height)
+                        property real reveal: tile.progress
+                        property real time: tile.progress * tile.duration / 1000
+                        property real seed: 0.62
+                        property color mauveColor: ThemeBackend.mauve
+                        property color tealColor: ThemeBackend.teal
+                        property color textColor: ThemeBackend.text
+                        property color crustColor: ThemeBackend.crust
+                        property var source: desktopMock
+                        fragmentShader: "file://" + Caching.serpantinumDir + "/assets/shaders/effects/lock_glitch.frag.qsb"
+                    }
                 }
             }
         }

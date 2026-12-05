@@ -16,7 +16,7 @@ Rectangle {
     readonly property var rootObj: tab.rootObj
     readonly property var fx: tab.effect(transitionId)
     readonly property int typeIndex: Wallpaper.transitionIds.indexOf(transitionId)
-    readonly property bool hovered: hover.hovered
+    readonly property bool hovered: mouse.containsMouse
     property real popScale: 1.0
     property real flashOpacity: 0.0
 
@@ -47,15 +47,21 @@ Rectangle {
         Behavior on press { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
     }
 
-    HoverHandler { id: hover }
-
     Rectangle {
         anchors.fill: parent
         radius: parent.radius
         color: "#ffffff"
         opacity: tile.flashOpacity
-        visible: !glass.active
-        PropertyAnimation on opacity { id: flashAnim; to: 0; duration: 400; easing.type: Easing.OutExpo }
+        visible: !glass.active && tile.flashOpacity > 0.001
+    }
+
+    NumberAnimation {
+        id: flashAnim
+        target: tile
+        property: "flashOpacity"
+        to: 0
+        duration: 400
+        easing.type: Easing.OutExpo
     }
 
     SequentialAnimation {
@@ -105,12 +111,19 @@ Rectangle {
     onOriginSettingChanged: applyOrigin()
 
     onHoveredChanged: {
-        if (hovered) {
+        if (hovered && visible) {
             restAnim.stop();
             loopAnim.restart();
         } else {
             loopAnim.stop();
             restAnim.restart();
+        }
+    }
+
+    onVisibleChanged: {
+        if (!visible) {
+            loopAnim.stop();
+            restAnim.stop();
         }
     }
 
@@ -172,19 +185,24 @@ Rectangle {
                     maskSource: tileMask
                 }
 
+                Component {
+                    id: maskEffectComp
+                    MultiEffect {
+                        maskEnabled: true
+                        maskSource: shaderMaskLoader.item
+                        maskThresholdMin: 0.0
+                        maskSpreadAtMin: 0.0
+                    }
+                }
+
                 Item {
                     id: wallpaperLayer
                     anchors.fill: parent
                     readonly property bool isIncoming: !tile.flipped
                     z: isIncoming ? 2 : 1
                     opacity: (tile.typeIndex === 0 && isIncoming) ? tile.progress : 1.0
-                    layer.enabled: tile.typeIndex !== 0 && isIncoming
-                    layer.effect: MultiEffect {
-                        maskEnabled: true
-                        maskSource: shaderMask
-                        maskThresholdMin: 0.0
-                        maskSpreadAtMin: 0.0
-                    }
+                    layer.enabled: tile.typeIndex !== 0 && isIncoming && shaderMaskLoader.item !== null
+                    layer.effect: (tile.typeIndex !== 0 && isIncoming) ? maskEffectComp : null
 
                     Rectangle {
                         anchors.fill: parent
@@ -211,13 +229,8 @@ Rectangle {
                     readonly property bool isIncoming: tile.flipped
                     z: isIncoming ? 2 : 1
                     opacity: (tile.typeIndex === 0 && isIncoming) ? tile.progress : 1.0
-                    layer.enabled: tile.typeIndex !== 0 && isIncoming
-                    layer.effect: MultiEffect {
-                        maskEnabled: true
-                        maskSource: shaderMask
-                        maskThresholdMin: 0.0
-                        maskSpreadAtMin: 0.0
-                    }
+                    layer.enabled: tile.typeIndex !== 0 && isIncoming && shaderMaskLoader.item !== null
+                    layer.effect: (tile.typeIndex !== 0 && isIncoming) ? maskEffectComp : null
 
                     Rectangle {
                         anchors.fill: parent
@@ -236,20 +249,25 @@ Rectangle {
                     }
                 }
 
-                ShaderEffect {
-                    id: shaderMask
+                Loader {
+                    id: shaderMaskLoader
                     anchors.fill: parent
+                    active: tile.typeIndex !== 0
                     visible: false
-                    layer.enabled: tile.typeIndex !== 0
+                    sourceComponent: ShaderEffect {
+                        anchors.fill: parent
+                        visible: false
+                        layer.enabled: true
 
-                    property vector2d itemSize: Qt.vector2d(width, height)
-                    property real progress: tile.progress
-                    property real transitionType: tile.typeIndex
-                    property vector2d origin: Qt.vector2d(tile.originX, tile.originY)
-                    property vector4d params: Qt.vector4d(tile.typeIndex === 8 ? tile.hexSize : (tile.vertical ? 1.0 : 0.0), tile.direction, tile.seed, 0.0)
-                    property color tint: "transparent"
+                        property vector2d itemSize: Qt.vector2d(width, height)
+                        property real progress: tile.progress
+                        property real transitionType: tile.typeIndex
+                        property vector2d origin: Qt.vector2d(tile.originX, tile.originY)
+                        property vector4d params: Qt.vector4d(tile.typeIndex === 8 ? tile.hexSize : (tile.vertical ? 1.0 : 0.0), tile.direction, tile.seed, 0.0)
+                        property color tint: "transparent"
 
-                    fragmentShader: "file://" + Caching.serpantinumDir + "/assets/shaders/transitions/wallpaper_transition.frag.qsb"
+                        fragmentShader: "file://" + Caching.serpantinumDir + "/assets/shaders/transitions/wallpaper_transition.frag.qsb"
+                    }
                 }
 
                 Loader {

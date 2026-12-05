@@ -8,6 +8,9 @@ Item {
     id: banner
     required property var tab
     readonly property var rootObj: tab.rootObj
+    property Flickable scrollView: null
+    readonly property bool onScreen: !scrollView || (y + height >= scrollView.contentY && y <= scrollView.contentY + scrollView.height)
+    readonly property bool animActive: banner.visible && banner.tab.visible && banner.onScreen
 
     Layout.fillWidth: true
     implicitHeight: content.implicitHeight + rootObj.s(20) * 2
@@ -87,7 +90,7 @@ Item {
                 width: parent.width / 0.72
                 height: width
                 accentColor: ThemeBackend.mauve
-                running: banner.visible && banner.tab.visible
+                running: banner.animActive
                 morphSpeed: 0.3
             }
 
@@ -120,7 +123,7 @@ Item {
                     color: Qt.alpha(ThemeBackend.mauve, 0.18 + 0.08 * glow)
 
                     SequentialAnimation on glow {
-                        running: banner.visible && banner.tab.visible
+                        running: banner.animActive
                         loops: Animation.Infinite
                         NumberAnimation { from: 0.0; to: 1.0; duration: 1600; easing.type: Easing.InOutSine }
                         NumberAnimation { from: 1.0; to: 0.0; duration: 1600; easing.type: Easing.InOutSine }

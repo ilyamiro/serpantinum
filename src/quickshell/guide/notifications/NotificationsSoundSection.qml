@@ -66,7 +66,7 @@ SettingsBlob {
             iconFontSize: rootObj.s(14)
             accentColor: ThemeBackend.surface0
             textColor: isHoveredOrHighlighted ? ThemeBackend.text : ThemeBackend.overlay2
-            onClicked: section.tab.soundPickerPopup.openPicker()
+            onClicked: section.tab.openSoundPicker()
         }
 
         Dropdown {

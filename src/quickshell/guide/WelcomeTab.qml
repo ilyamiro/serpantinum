@@ -33,67 +33,6 @@ GuideTab {
         duration: 7000
     }
 
-    component StartButtonContent : Item {
-        id: bRoot
-        property color textColor: ThemeBackend.blue
-        property real fillLevel: 0.0
-        property bool isHovered: false
-
-        RowLayout {
-            anchors.centerIn: parent
-            spacing: rootObj.s(10)
-
-            Text {
-                id: iconText
-                text: "󰐊"
-                font.family: ThemeBackend.iconFont
-                font.pixelSize: rootObj.s(18)
-                color: bRoot.textColor
-                Behavior on color { ColorAnimation { duration: 150 } }
-
-                property real charNorm: 0.15
-                property real bump: bRoot.fillLevel > 0.001 && bRoot.fillLevel < 0.999
-                                    ? Math.exp(-Math.pow((bRoot.fillLevel - charNorm) * 12, 2))
-                                    : 0.0
-
-                transform: [
-                    Translate { y: -iconText.bump * rootObj.s(2.5) },
-                    Scale { origin.x: width / 2; origin.y: height / 2; xScale: 1.0 + iconText.bump * 0.08; yScale: 1.0 + iconText.bump * 0.08 }
-                ]
-            }
-
-            Row {
-                spacing: 0
-                Repeater {
-                    model: Array.from(I18n.t("guide.welcome.start_tutorial"))
-                    Text {
-                        id: charText
-                        required property string modelData
-                        required property int index
-
-                        text: modelData === " " ? "\u00A0" : modelData
-                        font.family: ThemeBackend.fontFamily
-                        font.weight: Font.Bold
-                        font.pixelSize: rootObj.s(14)
-
-                        color: bRoot.textColor
-                        Behavior on color { ColorAnimation { duration: 150 } }
-
-                        property real charNorm: 0.25 + (index / 14) * 0.65
-                        property real bump: bRoot.fillLevel > 0.001 && bRoot.fillLevel < 0.999
-                                            ? Math.exp(-Math.pow((bRoot.fillLevel - charNorm) * 12, 2))
-                                            : 0.0
-
-                        transform: [
-                            Translate { y: -charText.bump * rootObj.s(2.5) },
-                            Scale { origin.x: width / 2; origin.y: height / 2; xScale: 1.0 + charText.bump * 0.08; yScale: 1.0 + charText.bump * 0.08 }
-                        ]
-                    }
-                }
-            }
-        }
-    }
-
     Connections {
         target: rootObj
         function onActivationCounterChanged() {
@@ -134,7 +73,7 @@ GuideTab {
                 id: paddedMaskSource
                 anchors.fill: parent
                 visible: false
-                layer.enabled: true
+                layer.enabled: welcomeTabRoot.visible
                 layer.smooth: true
 
                 Image {
@@ -153,7 +92,7 @@ GuideTab {
                 id: logoColorBlock
                 anchors.fill: parent
                 visible: false
-                layer.enabled: true
+                layer.enabled: welcomeTabRoot.visible
                 layer.smooth: true
 
                 Rectangle { anchors.fill: parent; color: ThemeBackend.text }
