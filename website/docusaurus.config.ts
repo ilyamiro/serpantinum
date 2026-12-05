@@ -58,9 +58,30 @@ const config: Config = {
     {
       tagName: 'link',
       attributes: {
-        rel: 'stylesheet',
+        rel: 'preload',
+        as: 'style',
         href: FONT_STYLESHEET_URL,
       },
+    },
+    {
+      tagName: 'link',
+      attributes: {
+        id: 'serpantinum-google-fonts',
+        rel: 'stylesheet',
+        href: FONT_STYLESHEET_URL,
+        media: 'print',
+      },
+    },
+    {
+      tagName: 'script',
+      attributes: {},
+      innerHTML:
+        "(function(){var l=document.getElementById('serpantinum-google-fonts');if(!l)return;var a=function(){l.media='all'};if(l.sheet){a()}else{l.addEventListener('load',a,{once:true})}})();",
+    },
+    {
+      tagName: 'noscript',
+      attributes: {},
+      innerHTML: `<link rel="stylesheet" href="${FONT_STYLESHEET_URL}">`,
     },
     {
       tagName: 'link',

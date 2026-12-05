@@ -2,6 +2,7 @@ import {
   useState,
   useEffect,
   useCallback,
+  useMemo,
   useRef,
   startTransition,
   type ReactNode,
@@ -42,40 +43,56 @@ export default function DesktopPreviews(): ReactNode {
   const preview2_1280 = useBaseUrl('/img/previews/preview_2-1280.webp');
   const preview2_800 = useBaseUrl('/img/previews/preview_2-800.webp');
 
-  const previewItems: PreviewItem[] = [
-    {
-      id: 4,
-      src: preview4_1280,
-      srcSet: `${preview4_800} 800w, ${preview4_1280} 1280w, ${preview4} 1920w`,
-      alt: 'Serpantinum Desktop Preview 4',
-      theme: 'amber',
-      label: 'Amber',
-    },
-    {
-      id: 3,
-      src: preview3_1280,
-      srcSet: `${preview3_800} 800w, ${preview3_1280} 1280w, ${preview3} 1920w`,
-      alt: 'Serpantinum Desktop Preview 3',
-      theme: 'violet',
-      label: 'Violet',
-    },
-    {
-      id: 1,
-      src: preview1_1280,
-      srcSet: `${preview1_800} 800w, ${preview1_1280} 1280w, ${preview1} 1920w`,
-      alt: 'Serpantinum Desktop Preview 1',
-      theme: 'blue',
-      label: 'Blue',
-    },
-    {
-      id: 2,
-      src: preview2_1280,
-      srcSet: `${preview2_800} 800w, ${preview2_1280} 1280w, ${preview2} 1920w`,
-      alt: 'Serpantinum Desktop Preview 2',
-      theme: 'olive',
-      label: 'Olive',
-    },
-  ];
+  const previewItems = useMemo<PreviewItem[]>(
+    () => [
+      {
+        id: 4,
+        src: preview4_1280,
+        srcSet: `${preview4_800} 800w, ${preview4_1280} 1280w, ${preview4} 1920w`,
+        alt: 'Serpantinum Desktop Preview 4',
+        theme: 'amber',
+        label: 'Amber',
+      },
+      {
+        id: 3,
+        src: preview3_1280,
+        srcSet: `${preview3_800} 800w, ${preview3_1280} 1280w, ${preview3} 1920w`,
+        alt: 'Serpantinum Desktop Preview 3',
+        theme: 'violet',
+        label: 'Violet',
+      },
+      {
+        id: 1,
+        src: preview1_1280,
+        srcSet: `${preview1_800} 800w, ${preview1_1280} 1280w, ${preview1} 1920w`,
+        alt: 'Serpantinum Desktop Preview 1',
+        theme: 'blue',
+        label: 'Blue',
+      },
+      {
+        id: 2,
+        src: preview2_1280,
+        srcSet: `${preview2_800} 800w, ${preview2_1280} 1280w, ${preview2} 1920w`,
+        alt: 'Serpantinum Desktop Preview 2',
+        theme: 'olive',
+        label: 'Olive',
+      },
+    ],
+    [
+      preview4,
+      preview4_1280,
+      preview4_800,
+      preview3,
+      preview3_1280,
+      preview3_800,
+      preview1,
+      preview1_1280,
+      preview1_800,
+      preview2,
+      preview2_1280,
+      preview2_800,
+    ],
+  );
 
   const [slideState, setSlideState] = useState<{current: number; prev: number | null}>(() => {
     if (typeof document !== 'undefined') {

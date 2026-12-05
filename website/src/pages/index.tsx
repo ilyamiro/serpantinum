@@ -21,7 +21,22 @@ function HomepageHeader() {
   const {siteConfig} = useDocusaurusContext();
   const titleText = siteConfig.title;
   const [copied, setCopied] = useState(false);
+  const [heroVisible, setHeroVisible] = useState(true);
+  const heroRef = useRef<HTMLElement>(null);
   const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    const el = heroRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        setHeroVisible(entry.isIntersecting);
+      },
+      {threshold: 0},
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     return () => {
@@ -61,7 +76,7 @@ function HomepageHeader() {
   };
 
   return (
-    <header className={clsx('hero', styles.heroBanner)}>
+    <header ref={heroRef} className={clsx('hero', styles.heroBanner, !heroVisible && styles.heroOffscreen)}>
       {FESTIVE && <Snowfall />}
       <div className={clsx('container', styles.heroContent)}>
         <AnimatedLogo />
@@ -138,6 +153,13 @@ export default function Home(): ReactNode {
       <Head>
         <title>Serpantinum - a desktop shell built for YOU</title>
         <meta property="og:title" content="Serpantinum - a desktop shell built for YOU" />
+        <link
+          rel="preload"
+          href="/img/logo.svg"
+          as="image"
+          type="image/svg+xml"
+          fetchPriority="high"
+        />
         <link
           rel="preload"
           href="/img/previews/preview_4-1280.webp"

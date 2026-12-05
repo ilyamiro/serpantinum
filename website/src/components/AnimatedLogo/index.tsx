@@ -15,14 +15,14 @@ const FS_SOURCE = `
 precision highp float;
 varying vec2 v_texCoord;
 uniform vec2 u_itemSize;
-uniform float u_fillLevel;
-uniform float u_wavePhase;
 uniform vec4 u_baseColor;
 uniform vec4 u_bgColor;
-uniform float u_s16;
+uniform float u_prog[5];
+uniform float u_fillY[5];
+uniform float u_baseAmp[5];
+uniform float u_localPhase[5];
+uniform float u_filledDarken;
 uniform sampler2D u_mask;
-
-const float PI = 3.141592653589793;
 
 void main() {
     float maskAlpha = texture2D(u_mask, v_texCoord).a;
@@ -31,51 +31,49 @@ void main() {
         return;
     }
 
-    vec4 accum = u_bgColor;
+    vec4 accum = u_filledDarken > 0.0
+        ? vec4(u_baseColor.rgb / u_filledDarken, u_baseColor.a)
+        : u_bgColor;
 
-    if (u_fillLevel > 0.001) {
-        vec2 p = v_texCoord * u_itemSize;
-        float s16 = u_s16 > 0.0 ? u_s16 : 12.0;
+    if (u_prog[4] >= 1.0) {
+        gl_FragColor = accum * maskAlpha;
+        return;
+    }
 
-        float amps[5];
-        amps[0] = 1.8; amps[1] = 1.5; amps[2] = 1.2; amps[3] = 0.9; amps[4] = 0.6;
-        float offsets[5];
-        offsets[0] = 0.0; offsets[1] = 0.5; offsets[2] = 1.0; offsets[3] = 1.5; offsets[4] = 2.0;
-        float darken[5];
-        darken[0] = 2.5; darken[1] = 2.0; darken[2] = 1.5; darken[3] = 1.1; darken[4] = 1.0;
+    vec2 p = v_texCoord * u_itemSize;
+    float px1 = p.x * 0.015;
+    float px2 = px1 * 2.0;
+    float px3 = px1 * 3.0;
 
-        for (int k = 0; k < 5; ++k) {
-            float prog = clamp((u_fillLevel - float(k) * 0.15) * 1.25, 0.0, 1.0);
-            if (prog <= 0.0) continue;
+    float darken[5];
+    darken[0] = 2.5; darken[1] = 2.0; darken[2] = 1.5; darken[3] = 1.1; darken[4] = 1.0;
 
-            vec4 col = vec4(u_baseColor.rgb / darken[k], u_baseColor.a);
+    for (int k = 0; k < 5; ++k) {
+        float prog = u_prog[k];
+        if (prog <= 0.0 || prog >= 1.0) continue;
 
-            if (prog >= 1.0) {
-                accum = col;
-                continue;
-            }
+        vec4 col = vec4(u_baseColor.rgb / darken[k], u_baseColor.a);
+        float baseAmp = u_baseAmp[k];
+        float lp = u_localPhase[k];
 
-            float fillY = u_itemSize.y * (1.0 - prog);
-            float baseAmp = s16 * sin(prog * PI) * amps[k];
-            float localPhase = u_wavePhase + offsets[k];
+        float waveHeight =
+            sin(lp * 1.5 + px1) * baseAmp +
+            sin(lp * 3.0 + px2) * (baseAmp * 0.7) +
+            sin(lp * 4.5 + px3) * (baseAmp * 0.4);
 
-            float waveHeight = 0.0;
-            for (int w = 1; w <= 3; ++w) {
-                float freq = float(w) * 1.5;
-                float amp = baseAmp * (1.0 - float(w - 1) * 0.3);
-                waveHeight += sin(localPhase * freq + p.x * 0.01 * freq) * amp;
-            }
+        float surfaceY = u_fillY[k] + waveHeight * 0.6;
+        float edge = clamp(0.5 - (surfaceY - p.y), 0.0, 1.0);
 
-            float surfaceY = fillY + waveHeight * 0.6;
-            float edge = clamp(0.5 - (surfaceY - p.y), 0.0, 1.0);
-
-            accum = mix(accum, col, edge);
-        }
+        accum = mix(accum, col, edge);
     }
 
     gl_FragColor = accum * maskAlpha;
 }
 `;
+
+const WAVE_AMPS = [1.8, 1.5, 1.2, 0.9, 0.6];
+const WAVE_OFFSETS = [0.0, 0.5, 1.0, 1.5, 2.0];
+const WAVE_DARKEN = [2.5, 2.0, 1.5, 1.1, 1.0];
 
 function createShader(gl: WebGLRenderingContext, type: number, source: string): WebGLShader | null {
   const shader = gl.createShader(type);
@@ -122,6 +120,7 @@ let preloadedImg: HTMLImageElement | null = null;
 export default function AnimatedLogo(): React.JSX.Element {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const shadowCanvasRef = useRef<HTMLCanvasElement>(null);
   const logoUrl = useBaseUrl('/img/logo.svg');
   const animStateRef = useRef({
     startTime: 0,
@@ -189,12 +188,14 @@ export default function AnimatedLogo(): React.JSX.Element {
     };
 
     let colorSyncFrame = 0;
+    let drawShadow: ((isDark: boolean) => void) | null = null;
     const observer = new MutationObserver(() => {
       if (colorSyncFrame !== 0) return;
       colorSyncFrame = requestAnimationFrame(() => {
         colorSyncFrame = 0;
         if (destroyed) return;
         targetColors = getColors();
+        drawShadow?.(document.documentElement.getAttribute('data-theme') === 'dark');
         if (reducedMotion) {
           colors = {
             base: [...targetColors.base],
@@ -240,7 +241,6 @@ export default function AnimatedLogo(): React.JSX.Element {
 
     let cleanupGl: (() => void) | null = null;
     let initFrameId = 0;
-    let initTimerId = 0;
 
     const initRenderer = () => {
       if (destroyed) return;
@@ -266,17 +266,57 @@ export default function AnimatedLogo(): React.JSX.Element {
         offCtx.drawImage(img, padX, padY, logoTargetWidth, logoTargetHeight);
       }
 
+      const shadowCanvas = shadowCanvasRef.current;
+      const SHADOW_PAD = 48;
+      if (shadowCanvas) {
+        const shadowScale = 0.5;
+        const sw = Math.max(1, Math.round((cssWidth + SHADOW_PAD * 2) * shadowScale));
+        const sh = Math.max(1, Math.round((cssHeight + SHADOW_PAD * 2) * shadowScale));
+        shadowCanvas.width = sw;
+        shadowCanvas.height = sh;
+        const sctx = shadowCanvas.getContext('2d');
+        if (sctx) {
+          const padPx = SHADOW_PAD * shadowScale;
+          const drawW = cssWidth * shadowScale;
+          const drawH = cssHeight * shadowScale;
+          drawShadow = (isDark: boolean) => {
+            sctx.clearRect(0, 0, sw, sh);
+            sctx.globalCompositeOperation = 'source-over';
+            sctx.shadowOffsetX = 0;
+            sctx.shadowOffsetY = (isDark ? 12 : 10) * shadowScale;
+            sctx.shadowBlur = (isDark ? 26 : 22) * shadowScale;
+            sctx.shadowColor = isDark ? 'rgba(0, 0, 0, 0.55)' : 'rgba(0, 0, 0, 0.16)';
+            sctx.drawImage(offscreen, padPx, padPx, drawW, drawH);
+
+            sctx.shadowOffsetY = (isDark ? 3 : 2) * shadowScale;
+            sctx.shadowBlur = (isDark ? 8 : 6) * shadowScale;
+            sctx.shadowColor = isDark ? 'rgba(0, 0, 0, 0.42)' : 'rgba(0, 0, 0, 0.1)';
+            sctx.drawImage(offscreen, padPx, padPx, drawW, drawH);
+
+            sctx.shadowColor = 'transparent';
+            sctx.shadowBlur = 0;
+            sctx.shadowOffsetY = 0;
+            sctx.globalCompositeOperation = 'destination-out';
+            sctx.drawImage(offscreen, padPx, padPx, drawW, drawH);
+            sctx.globalCompositeOperation = 'source-over';
+          };
+          drawShadow(document.documentElement.getAttribute('data-theme') === 'dark');
+        }
+      }
+
       let gl = canvas.getContext('webgl', {alpha: true, premultipliedAlpha: false});
       let program: WebGLProgram | null = null;
       let maskTexture: WebGLTexture | null = null;
       let posBuffer: WebGLBuffer | null = null;
 
       let locItemSize: WebGLUniformLocation | null = null;
-      let locFillLevel: WebGLUniformLocation | null = null;
-      let locWavePhase: WebGLUniformLocation | null = null;
       let locBaseColor: WebGLUniformLocation | null = null;
       let locBgColor: WebGLUniformLocation | null = null;
-      let locS16: WebGLUniformLocation | null = null;
+      let locProg: WebGLUniformLocation | null = null;
+      let locFillY: WebGLUniformLocation | null = null;
+      let locBaseAmp: WebGLUniformLocation | null = null;
+      let locLocalPhase: WebGLUniformLocation | null = null;
+      let locFilledDarken: WebGLUniformLocation | null = null;
       let locMask: WebGLUniformLocation | null = null;
 
       if (gl) {
@@ -311,12 +351,21 @@ export default function AnimatedLogo(): React.JSX.Element {
               gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, offscreen);
 
               locItemSize = gl.getUniformLocation(program, 'u_itemSize');
-              locFillLevel = gl.getUniformLocation(program, 'u_fillLevel');
-              locWavePhase = gl.getUniformLocation(program, 'u_wavePhase');
               locBaseColor = gl.getUniformLocation(program, 'u_baseColor');
               locBgColor = gl.getUniformLocation(program, 'u_bgColor');
-              locS16 = gl.getUniformLocation(program, 'u_s16');
+              locProg = gl.getUniformLocation(program, 'u_prog');
+              locFillY = gl.getUniformLocation(program, 'u_fillY');
+              locBaseAmp = gl.getUniformLocation(program, 'u_baseAmp');
+              locLocalPhase = gl.getUniformLocation(program, 'u_localPhase');
+              locFilledDarken = gl.getUniformLocation(program, 'u_filledDarken');
               locMask = gl.getUniformLocation(program, 'u_mask');
+
+              gl.viewport(0, 0, width, height);
+              gl.clearColor(0.0, 0.0, 0.0, 0.0);
+              gl.uniform2f(locItemSize, width, height);
+              gl.activeTexture(gl.TEXTURE0);
+              gl.bindTexture(gl.TEXTURE_2D, maskTexture);
+              gl.uniform1i(locMask, 0);
             } else {
               program = null;
               gl = null;
@@ -340,6 +389,11 @@ export default function AnimatedLogo(): React.JSX.Element {
       }
 
       const ctx2d = !gl ? canvas.getContext('2d') : null;
+      const progArr = new Float32Array(5);
+      const fillYArr = new Float32Array(5);
+      const baseAmpArr = new Float32Array(5);
+      const localPhaseArr = new Float32Array(5);
+      const s16 = 12.0 * dpr;
 
       let startTimestamp = performance.now();
       const fillDuration = 6500;
@@ -379,22 +433,34 @@ export default function AnimatedLogo(): React.JSX.Element {
         }
 
         if (gl && program) {
-          gl.viewport(0, 0, width, height);
-          gl.clearColor(0.0, 0.0, 0.0, 0.0);
-          gl.clear(gl.COLOR_BUFFER_BIT);
+          let filledDarken = 0.0;
+          for (let k = 0; k < 5; k++) {
+            const p = Math.min(1.0, Math.max(0.0, (fillLevel - k * 0.15) * 1.25));
+            progArr[k] = p;
+            if (p >= 1.0) {
+              filledDarken = WAVE_DARKEN[k];
+              fillYArr[k] = 0.0;
+              baseAmpArr[k] = 0.0;
+              localPhaseArr[k] = 0.0;
+            } else if (p > 0.0) {
+              fillYArr[k] = height * (1.0 - p);
+              baseAmpArr[k] = s16 * Math.sin(p * Math.PI) * WAVE_AMPS[k];
+              localPhaseArr[k] = wavePhase + WAVE_OFFSETS[k];
+            } else {
+              fillYArr[k] = height;
+              baseAmpArr[k] = 0.0;
+              localPhaseArr[k] = 0.0;
+            }
+          }
 
-          gl.useProgram(program);
-          gl.uniform2f(locItemSize, width, height);
-          gl.uniform1f(locFillLevel, fillLevel);
-          gl.uniform1f(locWavePhase, wavePhase);
+          gl.clear(gl.COLOR_BUFFER_BIT);
           gl.uniform4fv(locBaseColor, colors.base);
           gl.uniform4fv(locBgColor, colors.bg);
-          gl.uniform1f(locS16, 12.0 * dpr);
-
-          gl.activeTexture(gl.TEXTURE0);
-          gl.bindTexture(gl.TEXTURE_2D, maskTexture);
-          gl.uniform1i(locMask, 0);
-
+          gl.uniform1fv(locProg, progArr);
+          gl.uniform1fv(locFillY, fillYArr);
+          gl.uniform1fv(locBaseAmp, baseAmpArr);
+          gl.uniform1fv(locLocalPhase, localPhaseArr);
+          gl.uniform1f(locFilledDarken, filledDarken);
           gl.drawArrays(gl.TRIANGLES, 0, 6);
         } else if (ctx2d) {
           ctx2d.clearRect(0, 0, width, height);
@@ -402,18 +468,13 @@ export default function AnimatedLogo(): React.JSX.Element {
           ctx2d.fillRect(0, 0, width, height);
 
           if (fillLevel > 0.001) {
-            const amps = [1.8, 1.5, 1.2, 0.9, 0.6];
-            const offsets = [0.0, 0.5, 1.0, 1.5, 2.0];
-            const darken = [2.5, 2.0, 1.5, 1.1, 1.0];
-            const s16 = 12.0 * dpr;
-
             for (let k = 0; k < 5; ++k) {
               const prog = Math.min(1.0, Math.max(0.0, (fillLevel - k * 0.15) * 1.25));
               if (prog <= 0.0) continue;
 
-              const r = Math.round((colors.base[0] * 255) / darken[k]);
-              const g = Math.round((colors.base[1] * 255) / darken[k]);
-              const b = Math.round((colors.base[2] * 255) / darken[k]);
+              const r = Math.round((colors.base[0] * 255) / WAVE_DARKEN[k]);
+              const g = Math.round((colors.base[1] * 255) / WAVE_DARKEN[k]);
+              const b = Math.round((colors.base[2] * 255) / WAVE_DARKEN[k]);
               const col = `rgba(${r}, ${g}, ${b}, 1.0)`;
 
               if (prog >= 1.0) {
@@ -423,8 +484,8 @@ export default function AnimatedLogo(): React.JSX.Element {
               }
 
               const fillY = height * (1.0 - prog);
-              const baseAmp = s16 * Math.sin(prog * Math.PI) * amps[k];
-              const localPhase = wavePhase + offsets[k];
+              const baseAmp = s16 * Math.sin(prog * Math.PI) * WAVE_AMPS[k];
+              const localPhase = wavePhase + WAVE_OFFSETS[k];
 
               ctx2d.beginPath();
               ctx2d.moveTo(0, height);
@@ -467,10 +528,7 @@ export default function AnimatedLogo(): React.JSX.Element {
       if (destroyed) return;
       initFrameId = requestAnimationFrame(() => {
         initFrameId = 0;
-        initTimerId = window.setTimeout(() => {
-          initTimerId = 0;
-          initRenderer();
-        }, 0);
+        initRenderer();
       });
     };
 
@@ -486,7 +544,6 @@ export default function AnimatedLogo(): React.JSX.Element {
       destroyed = true;
       if (colorSyncFrame !== 0) cancelAnimationFrame(colorSyncFrame);
       if (initFrameId !== 0) cancelAnimationFrame(initFrameId);
-      if (initTimerId !== 0) clearTimeout(initTimerId);
       observer.disconnect();
       visibilityObserver?.disconnect();
       document.removeEventListener('visibilitychange', handleVisibilityChange);
@@ -501,6 +558,7 @@ export default function AnimatedLogo(): React.JSX.Element {
       className={styles.logoContainer}
       onClick={() => animStateRef.current.restart()}
       title="Serpantinum">
+      <canvas ref={shadowCanvasRef} className={styles.shadowCanvas} aria-hidden="true" />
       <canvas ref={canvasRef} className={styles.canvas} width={378} height={378} />
     </div>
   );

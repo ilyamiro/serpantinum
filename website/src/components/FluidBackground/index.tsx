@@ -14,13 +14,13 @@ interface ThemePalette {
   isDark: boolean;
 }
 
-const FIXED_DT = 1 / 60;
+const MAX_STEP_DT = 1 / 60;
 const SNAKE_SEGMENTS = 48;
 const SNAKE_SEG_LEN = 6.8;
 const MAX_TURN_PER_SEG = 0.26;
 const COS_MAX_TURN = Math.cos(MAX_TURN_PER_SEG);
 const SIN_MAX_TURN = Math.sin(MAX_TURN_PER_SEG);
-const MIN_TURN_RADIUS = 24;
+const MIN_TURN_RADIUS = 16;
 const MIN_CROSS_GAP = 10;
 const MAX_CROSS_REACH = 23;
 const INV_SEG_LEN = 1 / SNAKE_SEG_LEN;
@@ -28,13 +28,17 @@ const CANVAS_OVERSCAN = 140;
 const HEADER_CLEARANCE = 35;
 const POINTER_IDLE_TIMEOUT = 5;
 const LOUNGE_ENTER_DIST = 60;
-const LOUNGE_EXIT_DIST = 40;
+const LOUNGE_ENTER_IDLE = 0.25;
+const LOUNGE_EXIT_DIST = 10;
 const LOUNGE_SPEED = 70;
-const LOUNGE_BLEND_RATE = 0.5;
-const ACCEL_UP_BLEND = 1 - Math.exp(-14 * FIXED_DT);
-const ACCEL_DOWN_BLEND = 1 - Math.exp(-9.5 * FIXED_DT);
+const LOUNGE_BLEND_RATE = 0.8;
+const ACCEL_UP_RATE = 24;
+const ACCEL_DOWN_RATE = 12;
 const WEAVE_AMPLITUDE = 9;
 const WEAVE_WAVENUMBER = (Math.PI * 2) / 200;
+const WEAVE_STEP = SNAKE_SEG_LEN * WEAVE_WAVENUMBER;
+const COS_WEAVE_STEP = Math.cos(WEAVE_STEP);
+const SIN_WEAVE_STEP = Math.sin(WEAVE_STEP);
 const WEAVE_NECK_SEGMENTS = 12;
 
 function parseRgbTriplet(
@@ -206,7 +210,6 @@ export default function FluidBackground(): React.JSX.Element {
     let roamSpeed = 195;
     let roamTimer = 0;
     let simTime = 0;
-    let accumulator = 0;
     let lastNow = performance.now();
 
     let geometryDirty = true;
@@ -241,8 +244,15 @@ export default function FluidBackground(): React.JSX.Element {
 
     const updateCanvasWindow = (forceClear: boolean) => {
       const maxTop = Math.max(0, containerHeight - canvasHeight);
+      const viewTop = -containerRectTop;
+      const viewBottom = viewTop + viewportHeight;
+      const outOfBuffer =
+        (viewTop < canvasTop + 16 && canvasTop > 0) ||
+        (viewBottom > canvasTop + canvasHeight - 16 && canvasTop < maxTop);
+      if (!forceClear && !outOfBuffer) return;
+
       const nextTop = Math.round(
-        Math.max(0, Math.min(maxTop, -containerRectTop - CANVAS_OVERSCAN)),
+        Math.max(0, Math.min(maxTop, viewTop - CANVAS_OVERSCAN)),
       );
       if (forceClear || nextTop !== canvasTop) {
         if (hasDirtyRect) {
@@ -257,11 +267,13 @@ export default function FluidBackground(): React.JSX.Element {
       }
     };
 
+    let resizeFrame = 0;
     const resize = () => {
       viewportWidth = window.innerWidth;
       viewportHeight = window.innerHeight;
       containerWidth = container.clientWidth || viewportWidth;
       containerHeight = Math.max(container.clientHeight || viewportHeight, viewportHeight);
+      measureLayout();
       canvasWidth = containerWidth;
       canvasHeight = Math.min(containerHeight, viewportHeight + CANVAS_OVERSCAN * 2);
       dpr = Math.min(window.devicePixelRatio || 1, 1.5);
@@ -270,9 +282,16 @@ export default function FluidBackground(): React.JSX.Element {
       canvas.style.width = `${canvasWidth}px`;
       canvas.style.height = `${canvasHeight}px`;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      measureLayout();
       geometryDirty = true;
       updateCanvasWindow(true);
+    };
+
+    const scheduleResize = () => {
+      if (destroyed || resizeFrame !== 0) return;
+      resizeFrame = requestAnimationFrame(() => {
+        resizeFrame = 0;
+        if (!destroyed) resize();
+      });
     };
 
     const pickRoamTarget = (minY: number, maxY: number) => {
@@ -323,7 +342,7 @@ export default function FluidBackground(): React.JSX.Element {
         const cdx = jointX[0] - targetX;
         const cdy = jointY[0] - targetY;
         const cursorDist = Math.sqrt(cdx * cdx + cdy * cdy);
-        if (!lounging && cursorDist < LOUNGE_ENTER_DIST) {
+        if (!lounging && cursorDist < LOUNGE_ENTER_DIST && pointerIdleSec > LOUNGE_ENTER_IDLE) {
           lounging = true;
           loungeBlend = 0;
           loungeAnchorX = targetX;
@@ -423,7 +442,7 @@ export default function FluidBackground(): React.JSX.Element {
       const stopRadius = trackingPointer ? 18 : 0;
       const effectiveDist = Math.max(0, dist - stopRadius);
       const turnAlignment = Math.max(0, Math.cos(rawDiff));
-      const turnSlowdown = 0.42 + 0.58 * turnAlignment;
+      const turnSlowdown = trackingPointer ? 0.65 + 0.35 * turnAlignment : 0.42 + 0.58 * turnAlignment;
 
       let desiredSpeed: number;
       if (lounging) {
@@ -432,17 +451,17 @@ export default function FluidBackground(): React.JSX.Element {
         if (effectiveDist < 1.5 && pointerIdleSec > 0.12) {
           desiredSpeed = 0;
         } else {
-          const speedCap = 1320 + pointerSurge * 256;
-          const baseSpeed = Math.min(speedCap, effectiveDist * 10.5);
-          const minCurveSpeed = effectiveDist > 8 ? 175 : 0;
+          const speedCap = 1480 + pointerSurge * 256;
+          const baseSpeed = Math.min(speedCap, effectiveDist * 13.5);
+          const minCurveSpeed = effectiveDist > 6 ? 280 : 0;
           desiredSpeed = Math.max(minCurveSpeed, baseSpeed) * turnSlowdown;
         }
       } else {
         desiredSpeed = roamSpeed * (0.7 + 0.3 * turnAlignment);
       }
 
-      headSpeed +=
-        (desiredSpeed - headSpeed) * (desiredSpeed > headSpeed ? ACCEL_UP_BLEND : ACCEL_DOWN_BLEND);
+      const accelBlend = 1 - Math.exp(-(desiredSpeed > headSpeed ? ACCEL_UP_RATE : ACCEL_DOWN_RATE) * dt);
+      headSpeed += (desiredSpeed - headSpeed) * accelBlend;
       if (headSpeed < 1.5 && desiredSpeed === 0) {
         headSpeed = 0;
       }
@@ -473,8 +492,9 @@ export default function FluidBackground(): React.JSX.Element {
       }
 
       if (headSpeed > 4) {
-        const dynamicRadius = MIN_TURN_RADIUS + Math.min(34, headSpeed * 0.022);
-        const maxTurnRate = headSpeed / dynamicRadius;
+        const dynamicRadius = MIN_TURN_RADIUS + Math.min(22, headSpeed * 0.015);
+        const minTurnRate = trackingPointer && !lounging ? 7.5 : 3.5;
+        const maxTurnRate = Math.max(headSpeed / dynamicRadius, minTurnRate);
         const maxStep = maxTurnRate * dt;
         const clampedTurn = Math.max(-maxStep, Math.min(maxStep, headingDiff));
         headAngle = normalizeAngle(headAngle + clampedTurn);
@@ -573,16 +593,20 @@ export default function FluidBackground(): React.JSX.Element {
 
     const rebuildBodyGeometry = () => {
       const last = SNAKE_SEGMENTS - 1;
+      let sinW = Math.sin(gaitPhase);
+      let cosW = Math.cos(gaitPhase);
       for (let i = 0; i < SNAKE_SEGMENTS; i++) {
         const prev = i === 0 ? 0 : i - 1;
         const next = i === last ? last : i + 1;
         const tx = jointX[prev] - jointX[next];
         const ty = jointY[prev] - jointY[next];
         const len = Math.sqrt(tx * tx + ty * ty) || 1;
-        const offset =
-          weaveEnvelope[i] * Math.sin(gaitPhase - i * SNAKE_SEG_LEN * WEAVE_WAVENUMBER);
+        const offset = weaveEnvelope[i] * sinW;
         bodyX[i] = jointX[i] - (ty / len) * offset;
         bodyY[i] = jointY[i] + (tx / len) * offset;
+        const nextSin = sinW * COS_WEAVE_STEP - cosW * SIN_WEAVE_STEP;
+        cosW = cosW * COS_WEAVE_STEP + sinW * SIN_WEAVE_STEP;
+        sinW = nextSin;
       }
 
       let minX = bodyX[0];
@@ -1026,12 +1050,15 @@ export default function FluidBackground(): React.JSX.Element {
         visualDirty = true;
       }
 
-      accumulator += rawDt;
-      let steps = 0;
-      while (accumulator >= FIXED_DT && steps < 4) {
-        stepSimulation(FIXED_DT);
-        accumulator -= FIXED_DT;
-        steps++;
+      if (rawDt > 0) {
+        let remaining = rawDt;
+        let steps = 0;
+        while (remaining > 1e-6 && steps < 4) {
+          const stepDt = remaining > MAX_STEP_DT ? MAX_STEP_DT : remaining;
+          stepSimulation(stepDt);
+          remaining -= stepDt;
+          steps++;
+        }
       }
 
       if (visualDirty) {
@@ -1121,7 +1148,7 @@ export default function FluidBackground(): React.JSX.Element {
     });
 
     const resizeObserver =
-      typeof ResizeObserver !== 'undefined' ? new ResizeObserver(resize) : null;
+      typeof ResizeObserver !== 'undefined' ? new ResizeObserver(scheduleResize) : null;
     resizeObserver?.observe(container);
 
     rebuildStyles();
@@ -1130,7 +1157,7 @@ export default function FluidBackground(): React.JSX.Element {
     window.addEventListener('pointerdown', handlePointerDown, {passive: true});
     window.addEventListener('scroll', handleScroll, {passive: true});
     document.addEventListener('mouseleave', handlePointerLeave);
-    window.addEventListener('resize', resize, {passive: true});
+    window.addEventListener('resize', scheduleResize, {passive: true});
     document.addEventListener('visibilitychange', handleVisibilityChange);
     scheduleFrame();
 
@@ -1138,13 +1165,14 @@ export default function FluidBackground(): React.JSX.Element {
       destroyed = true;
       stopFrame();
       if (colorSyncFrame !== 0) cancelAnimationFrame(colorSyncFrame);
+      if (resizeFrame !== 0) cancelAnimationFrame(resizeFrame);
       themeObserver.disconnect();
       resizeObserver?.disconnect();
       window.removeEventListener('pointermove', handlePointerMove);
       window.removeEventListener('pointerdown', handlePointerDown);
       window.removeEventListener('scroll', handleScroll);
       document.removeEventListener('mouseleave', handlePointerLeave);
-      window.removeEventListener('resize', resize);
+      window.removeEventListener('resize', scheduleResize);
       document.removeEventListener('visibilitychange', handleVisibilityChange);
     };
   }, []);
@@ -1153,56 +1181,60 @@ export default function FluidBackground(): React.JSX.Element {
     <div ref={containerRef} className={styles.waveContainer} aria-hidden="true">
       <div className={styles.waveLayer}>
         <svg
-          className={`${styles.waveSvg} ${styles.waveAnim1}`}
-          viewBox="0 0 2880 1200"
+          className={`${styles.waveSvg} ${styles.waveBand1} ${styles.waveAnim1}`}
+          viewBox="0 90 2880 150"
           fill="none"
           preserveAspectRatio="none">
           <path
-            d="M0,160 C240,90 480,230 720,150 C960,90 1200,230 1440,160 C1680,90 1920,230 2160,150 C2400,90 2640,230 2880,160 L2880,1200 L0,1200 Z"
+            d="M0,160 C240,90 480,230 720,150 C960,90 1200,230 1440,160 C1680,90 1920,230 2160,150 C2400,90 2640,230 2880,160 L2880,240 L0,240 Z"
             fill="var(--homepage-wave-1)"
           />
         </svg>
+        <div className={`${styles.waveFill} ${styles.waveFill1}`} />
       </div>
 
       <div className={styles.waveLayer}>
         <svg
-          className={`${styles.waveSvg} ${styles.waveAnim2}`}
-          viewBox="0 0 2880 1200"
+          className={`${styles.waveSvg} ${styles.waveBand2} ${styles.waveAnim2}`}
+          viewBox="0 336 2880 168"
           fill="none"
           preserveAspectRatio="none">
           <path
-            d="M0,420 C240,340 480,500 720,410 C960,340 1200,500 1440,420 C1680,340 1920,500 2160,410 C2400,340 2640,500 2880,420 L2880,1200 L0,1200 Z"
+            d="M0,420 C240,340 480,500 720,410 C960,340 1200,500 1440,420 C1680,340 1920,500 2160,410 C2400,340 2640,500 2880,420 L2880,504 L0,504 Z"
             fill="var(--homepage-wave-2)"
           />
         </svg>
+        <div className={`${styles.waveFill} ${styles.waveFill2}`} />
       </div>
 
       <canvas ref={canvasRef} className={styles.snakeCanvas} />
 
       <div className={`${styles.waveLayer} ${styles.waveLayerSecondary}`}>
         <svg
-          className={`${styles.waveSvg} ${styles.waveAnim3}`}
-          viewBox="0 0 2880 1200"
+          className={`${styles.waveSvg} ${styles.waveBand3} ${styles.waveAnim3}`}
+          viewBox="0 612 2880 168"
           fill="none"
           preserveAspectRatio="none">
           <path
-            d="M0,700 C240,620 480,780 720,690 C960,620 1200,780 1440,700 C1680,620 1920,780 2160,690 C2400,620 2640,780 2880,700 L2880,1200 L0,1200 Z"
+            d="M0,700 C240,620 480,780 720,690 C960,620 1200,780 1440,700 C1680,620 1920,780 2160,690 C2400,620 2640,780 2880,700 L2880,780 L0,780 Z"
             fill="var(--homepage-wave-3)"
           />
         </svg>
+        <div className={`${styles.waveFill} ${styles.waveFill3}`} />
       </div>
 
       <div className={`${styles.waveLayer} ${styles.waveLayerSecondary}`}>
         <svg
-          className={`${styles.waveSvg} ${styles.waveAnim4}`}
-          viewBox="0 0 2880 1200"
+          className={`${styles.waveSvg} ${styles.waveBand4} ${styles.waveAnim4}`}
+          viewBox="0 876 2880 168"
           fill="none"
           preserveAspectRatio="none">
           <path
-            d="M0,960 C240,880 480,1040 720,950 C960,880 1200,1040 1440,960 C1680,880 1920,1040 2160,950 C2400,880 2640,1040 2880,960 L2880,1200 L0,1200 Z"
+            d="M0,960 C240,880 480,1040 720,950 C960,880 1200,1040 1440,960 C1680,880 1920,1040 2160,950 C2400,880 2640,1040 2880,960 L2880,1044 L0,1044 Z"
             fill="var(--homepage-wave-4)"
           />
         </svg>
+        <div className={`${styles.waveFill} ${styles.waveFill4}`} />
       </div>
     </div>
   );

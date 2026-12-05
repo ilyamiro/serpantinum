@@ -212,6 +212,10 @@
   animation-delay: calc(var(--char-index) * -0.26s);
 }
 
+.heroOffscreen .waveChar {
+  animation-play-state: paused;
+}
+
 @keyframes waveFloat {
   0% {
     transform: translate3d(0, 6px, 0);
