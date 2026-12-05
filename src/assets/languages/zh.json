@@ -1172,6 +1172,7 @@
     },
     "file_picker": {
       "title": "选择图片",
+      "video_title": "选择视频",
       "input_placeholder": "搜索...",
       "not_found": "未找到文件",
       "no_file_selected": "未选择文件",
@@ -1180,6 +1181,7 @@
         "home": "主目录",
         "downloads": "下载",
         "pictures": "图片",
+        "videos": "视频",
         "music": "音乐",
         "documents": "文档"
       },
@@ -2211,6 +2213,7 @@
       "music": "音乐",
       "weather": "天气",
       "image": "图片",
+      "video": "视频",
       "visualizer": "可视化器",
       "user": "用户",
       "usage": "占用率",
@@ -2289,7 +2292,8 @@
       "visualizerStyle": "可视化器样式",
       "updateRate": "每分钟更新次数",
       "perMinute": "/分",
-      "showVisualizer": "显示可视化"
+      "showVisualizer": "显示可视化",
+      "muted": "静音"
     },
     "align": {
       "left": "靠左",

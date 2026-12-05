@@ -1172,6 +1172,7 @@
     },
     "file_picker": {
       "title": "Scegli immagine",
+      "video_title": "Scegli video",
       "input_placeholder": "Cerca...",
       "not_found": "Nessun file trovato",
       "no_file_selected": "Nessun file selezionato",
@@ -1180,6 +1181,7 @@
         "home": "Home",
         "downloads": "Download",
         "pictures": "Immagini",
+        "videos": "Video",
         "music": "Musica",
         "documents": "Documenti"
       },
@@ -2211,6 +2213,7 @@
       "music": "Musica",
       "weather": "Meteo",
       "image": "Immagine",
+      "video": "Video",
       "visualizer": "Visualizzatore",
       "user": "Utente",
       "usage": "Utilizzo",
@@ -2289,7 +2292,8 @@
       "visualizerStyle": "Stile del visualizzatore",
       "updateRate": "Aggiornamenti al minuto",
       "perMinute": "/min",
-      "showVisualizer": "Mostra visualizzatore"
+      "showVisualizer": "Mostra visualizzatore",
+      "muted": "Muto"
     },
     "align": {
       "left": "Sinistra",

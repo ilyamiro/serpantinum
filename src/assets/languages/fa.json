@@ -1172,6 +1172,7 @@
     },
     "file_picker": {
       "title": "انتخاب تصویر",
+      "video_title": "انتخاب ویدیو",
       "input_placeholder": "جست‌وجو...",
       "not_found": "هیچ پرونده‌ای یافت نشد",
       "no_file_selected": "هیچ پرونده‌ای انتخاب نشده است",
@@ -1180,6 +1181,7 @@
         "home": "خانه",
         "downloads": "بارگیری‌ها",
         "pictures": "تصاویر",
+        "videos": "ویدیوها",
         "music": "موسیقی",
         "documents": "اسناد"
       },
@@ -2211,6 +2213,7 @@
       "music": "موسیقی",
       "weather": "آب‌وهوا",
       "image": "تصویر",
+      "video": "ویدیو",
       "visualizer": "رقص نور",
       "user": "کاربر",
       "usage": "مصرف منابع",
@@ -2289,7 +2292,8 @@
       "visualizerStyle": "سبک تصویرساز",
       "updateRate": "به‌روزرسانی در دقیقه",
       "perMinute": "/دقیقه",
-      "showVisualizer": "نمایش بصری‌ساز"
+      "showVisualizer": "نمایش بصری‌ساز",
+      "muted": "بی‌صدا"
     },
     "align": {
       "left": "چپ",

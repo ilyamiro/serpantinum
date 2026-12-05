@@ -622,6 +622,7 @@
       "music": "Muzyka",
       "weather": "Pogoda",
       "image": "Obraz",
+      "video": "Wideo",
       "visualizer": "Wizualizator",
       "user": "Użytkownik",
       "usage": "Użycie zasobów",
@@ -700,7 +701,8 @@
       "visualizerStyle": "Styl wizualizatora",
       "updateRate": "Odświeżenia na minutę",
       "perMinute": "/min",
-      "showVisualizer": "Pokaż wizualizer"
+      "showVisualizer": "Pokaż wizualizer",
+      "muted": "Wyciszono"
     },
     "align": {
       "left": "Do lewej",
@@ -2315,6 +2317,7 @@
     },
     "file_picker": {
       "title": "Wybierz obraz",
+      "video_title": "Wybierz wideo",
       "input_placeholder": "Szukaj...",
       "not_found": "Nie znaleziono plików",
       "no_file_selected": "Nie wybrano pliku",
@@ -2323,6 +2326,7 @@
         "home": "Katalog domowy",
         "downloads": "Pobrane",
         "pictures": "Obrazy",
+        "videos": "Wideo",
         "music": "Muzyka",
         "documents": "Dokumenty"
       },

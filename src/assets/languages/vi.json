@@ -1172,6 +1172,7 @@
     },
     "file_picker": {
       "title": "Chọn hình ảnh",
+      "video_title": "Chọn video",
       "input_placeholder": "Tìm kiếm...",
       "not_found": "Không tìm thấy tệp nào",
       "no_file_selected": "Chưa chọn tệp nào",
@@ -1180,6 +1181,7 @@
         "home": "Thư mục cá nhân",
         "downloads": "Tải xuống",
         "pictures": "Hình ảnh",
+        "videos": "Video",
         "music": "Âm nhạc",
         "documents": "Tài liệu"
       },
@@ -2211,6 +2213,7 @@
       "music": "Nhạc",
       "weather": "Thời tiết",
       "image": "Hình ảnh",
+      "video": "Video",
       "visualizer": "Trình trực quan hóa",
       "user": "Người dùng",
       "usage": "Mức sử dụng",
@@ -2289,7 +2292,8 @@
       "visualizerStyle": "Kiểu trình hiển thị",
       "updateRate": "Số lần cập nhật mỗi phút",
       "perMinute": "/phút",
-      "showVisualizer": "Hiện bộ hiển thị âm thanh"
+      "showVisualizer": "Hiện bộ hiển thị âm thanh",
+      "muted": "Tắt tiếng"
     },
     "align": {
       "left": "Trái",

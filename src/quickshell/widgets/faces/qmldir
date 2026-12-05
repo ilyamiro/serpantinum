@@ -11,6 +11,10 @@ ImageFaceBase 1.0 image/ImageFaceBase.qml
 ImageFaceRect 1.0 image/ImageFaceRect.qml
 ImageFaceRound 1.0 image/ImageFaceRound.qml
 ImageFaceRounded 1.0 image/ImageFaceRounded.qml
+VideoFaceBase 1.0 video/VideoFaceBase.qml
+VideoFaceRect 1.0 video/VideoFaceRect.qml
+VideoFaceRound 1.0 video/VideoFaceRound.qml
+VideoFaceRounded 1.0 video/VideoFaceRounded.qml
 NotesFace 1.0 notes/NotesFace.qml
 TextFace 1.0 text/TextFace.qml
 TimerFace 1.0 timer/TimerFace.qml

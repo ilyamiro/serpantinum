@@ -1181,6 +1181,7 @@
     },
     "file_picker": {
       "title": "Изабери слику",
+      "video_title": "Izaberite video",
       "input_placeholder": "Претражи...",
       "not_found": "Нема пронађених датотека",
       "no_file_selected": "Није изабрана датотека",
@@ -1189,6 +1190,7 @@
         "home": "Почетна фасцикла",
         "downloads": "Преузимања",
         "pictures": "Слике",
+        "videos": "Video zapisi",
         "music": "Глазба",
         "documents": "Документи"
       },
@@ -2220,6 +2222,7 @@
       "music": "Глазба",
       "weather": "Време",
       "image": "Слика",
+      "video": "Video",
       "visualizer": "Визуализатор",
       "user": "Корисник",
       "usage": "Коришћење",
@@ -2298,7 +2301,8 @@
       "textContent": "Текст",
       "updateRate": "Освежавања у минуту",
       "perMinute": "/мин",
-      "showVisualizer": "Прикажи визуализатор"
+      "showVisualizer": "Прикажи визуализатор",
+      "muted": "Bez zvuka"
     },
     "align": {
       "left": "Лево",

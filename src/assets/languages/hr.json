@@ -1172,6 +1172,7 @@
     },
     "file_picker": {
       "title": "Odaberi sliku",
+      "video_title": "Odaberite video",
       "input_placeholder": "Pretraži...",
       "not_found": "Nema pronađenih datoteka",
       "no_file_selected": "Nije odabrana datoteka",
@@ -1180,6 +1181,7 @@
         "home": "Početna mapa",
         "downloads": "Preuzimanja",
         "pictures": "Slike",
+        "videos": "Videozapisi",
         "music": "Glazba",
         "documents": "Dokumenti"
       },
@@ -2211,6 +2213,7 @@
       "music": "Glazba",
       "weather": "Vrijeme",
       "image": "Slika",
+      "video": "Video",
       "visualizer": "Vizualizator",
       "user": "Korisnik",
       "usage": "Korištenje",
@@ -2289,7 +2292,8 @@
       "textContent": "Tekst",
       "updateRate": "Osvježavanja u minuti",
       "perMinute": "/min",
-      "showVisualizer": "Prikaži vizualizator"
+      "showVisualizer": "Prikaži vizualizator",
+      "muted": "Bez zvuka"
     },
     "align": {
       "left": "Lijevo",

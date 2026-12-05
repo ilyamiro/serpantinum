@@ -1172,6 +1172,7 @@
     },
     "file_picker": {
       "title": "Afbeelding kiezen",
+      "video_title": "Video kiezen",
       "input_placeholder": "Zoeken...",
       "not_found": "Geen bestanden gevonden",
       "no_file_selected": "Geen bestand geselecteerd",
@@ -1180,6 +1181,7 @@
         "home": "Persoonlijke map",
         "downloads": "Downloads",
         "pictures": "Afbeeldingen",
+        "videos": "Video's",
         "music": "Muziek",
         "documents": "Documenten"
       },
@@ -2211,6 +2213,7 @@
       "music": "Muziek",
       "weather": "Weer",
       "image": "Afbeelding",
+      "video": "Video",
       "visualizer": "Visualisator",
       "user": "Gebruiker",
       "usage": "Gebruik",
@@ -2289,7 +2292,8 @@
       "visualizerStyle": "Visualizerstijl",
       "updateRate": "Updates per minuut",
       "perMinute": "/min",
-      "showVisualizer": "Visualizer tonen"
+      "showVisualizer": "Visualizer tonen",
+      "muted": "Gedempt"
     },
     "align": {
       "left": "Links",

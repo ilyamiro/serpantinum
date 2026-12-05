@@ -1172,6 +1172,7 @@
     },
     "file_picker": {
       "title": "이미지 선택",
+      "video_title": "동영상 선택",
       "input_placeholder": "검색...",
       "not_found": "파일을 찾을 수 없습니다",
       "no_file_selected": "선택된 파일 없음",
@@ -1180,6 +1181,7 @@
         "home": "홈",
         "downloads": "다운로드",
         "pictures": "사진",
+        "videos": "동영상",
         "music": "음악",
         "documents": "문서"
       },
@@ -2211,6 +2213,7 @@
       "music": "음악",
       "weather": "날씨",
       "image": "이미지",
+      "video": "동영상",
       "visualizer": "시각화 도구",
       "user": "사용자",
       "usage": "사용량",
@@ -2289,7 +2292,8 @@
       "visualizerStyle": "비주얼라이저 스타일",
       "updateRate": "분당 업데이트",
       "perMinute": "/분",
-      "showVisualizer": "비주얼라이저 표시"
+      "showVisualizer": "비주얼라이저 표시",
+      "muted": "음소거"
     },
     "align": {
       "left": "왼쪽",

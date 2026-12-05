@@ -15,6 +15,7 @@ QtObject {
     readonly property string xdgStateHome: Quickshell.env("XDG_STATE_HOME") || (home + "/.local/state")
     readonly property string xdgCacheHome: Quickshell.env("XDG_CACHE_HOME") || (home + "/.cache")
     readonly property string xdgPicturesDir: Quickshell.env("XDG_PICTURES_DIR") || (home + "/Pictures")
+    readonly property string xdgVideosDir: Quickshell.env("XDG_VIDEOS_DIR") || (home + "/Videos")
 
     readonly property string configDir: Quickshell.env("QS_CONFIG_DIR") || (xdgConfigHome + "/serpantinum")
     readonly property string dataDir: Quickshell.env("QS_DATA_DIR") || (xdgDataHome + "/serpantinum")

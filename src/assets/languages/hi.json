@@ -1172,6 +1172,7 @@
     },
     "file_picker": {
       "title": "छवि चुनें",
+      "video_title": "वीडियो चुनें",
       "input_placeholder": "खोजें...",
       "not_found": "कोई फ़ाइल नहीं मिली",
       "no_file_selected": "कोई फ़ाइल नहीं चुनी गई",
@@ -1180,6 +1181,7 @@
         "home": "होम",
         "downloads": "डाउनलोड्स",
         "pictures": "चित्र",
+        "videos": "वीडियो",
         "music": "संगीत",
         "documents": "दस्तावेज़"
       },
@@ -2211,6 +2213,7 @@
       "music": "संगीत",
       "weather": "मौसम",
       "image": "छवि",
+      "video": "वीडियो",
       "visualizer": "विज़ुअलाइज़र",
       "user": "उपयोगकर्ता",
       "usage": "उपयोग",
@@ -2289,7 +2292,8 @@
       "visualizerStyle": "विज़ुअलाइज़र शैली",
       "updateRate": "प्रति मिनट अपडेट",
       "perMinute": "/मिनट",
-      "showVisualizer": "विज़ुअलाइज़र दिखाएँ"
+      "showVisualizer": "विज़ुअलाइज़र दिखाएँ",
+      "muted": "म्यूट"
     },
     "align": {
       "left": "बाएं",

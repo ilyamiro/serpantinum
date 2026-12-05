@@ -1172,6 +1172,7 @@
     },
     "file_picker": {
       "title": "Şəkil seç",
+      "video_title": "Video seçin",
       "input_placeholder": "Axtar...",
       "not_found": "Fayl tapılmadı",
       "no_file_selected": "Fayl seçilməyib",
@@ -1180,6 +1181,7 @@
         "home": "Ev qovluğu",
         "downloads": "Endirilənlər",
         "pictures": "Şəkillər",
+        "videos": "Videolar",
         "music": "Musiqi",
         "documents": "Sənədlər"
       },
@@ -2211,6 +2213,7 @@
       "music": "Musiqi",
       "weather": "Hava",
       "image": "Şəkil",
+      "video": "Video",
       "visualizer": "Səs görüntüləyicisi",
       "user": "İstifadəçi",
       "usage": "İstifadə",
@@ -2289,7 +2292,8 @@
       "visualizerStyle": "Vizuallaşdırıcı üslubu",
       "updateRate": "Dəqiqədə yeniləmə",
       "perMinute": "/dəq",
-      "showVisualizer": "Vizualizatoru göstər"
+      "showVisualizer": "Vizualizatoru göstər",
+      "muted": "Səssiz"
     },
     "align": {
       "left": "Sol",

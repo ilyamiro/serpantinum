@@ -616,6 +616,7 @@
       "music": "音楽",
       "weather": "天気",
       "image": "画像",
+      "video": "動画",
       "visualizer": "ビジュアライザー",
       "user": "ユーザー",
       "usage": "リソース使用率",
@@ -694,7 +695,8 @@
       "visualizerStyle": "ビジュアライザーのスタイル",
       "updateRate": "1分あたりの更新回数",
       "perMinute": "/分",
-      "showVisualizer": "ビジュアライザーを表示"
+      "showVisualizer": "ビジュアライザーを表示",
+      "muted": "ミュート"
     },
     "align": {
       "left": "左揃え",
@@ -2315,6 +2317,7 @@
     },
     "file_picker": {
       "title": "画像を選択",
+      "video_title": "動画を選択",
       "input_placeholder": "検索...",
       "not_found": "ファイルが見つかりません",
       "no_file_selected": "ファイルが選択されていません",
@@ -2323,6 +2326,7 @@
         "home": "ホーム",
         "downloads": "ダウンロード",
         "pictures": "ピクチャ",
+        "videos": "動画",
         "music": "ミュージック",
         "documents": "ドキュメント"
       },

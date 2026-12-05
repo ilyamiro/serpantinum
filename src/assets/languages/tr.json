@@ -1172,6 +1172,7 @@
     },
     "file_picker": {
       "title": "Görsel seçin",
+      "video_title": "Video seç",
       "input_placeholder": "Ara...",
       "not_found": "Dosya bulunamadı",
       "no_file_selected": "Dosya seçilmedi",
@@ -1180,6 +1181,7 @@
         "home": "Ev",
         "downloads": "İndirilenler",
         "pictures": "Resimler",
+        "videos": "Videolar",
         "music": "Müzik",
         "documents": "Belgeler"
       },
@@ -2211,6 +2213,7 @@
       "music": "Müzik",
       "weather": "Hava Durumu",
       "image": "Görsel",
+      "video": "Video",
       "visualizer": "Görselleştirici",
       "user": "Kullanıcı",
       "usage": "Kullanım",
@@ -2289,7 +2292,8 @@
       "visualizerStyle": "Görselleştirici stili",
       "updateRate": "Dakikadaki güncelleme",
       "perMinute": "/dk",
-      "showVisualizer": "Görselleştiriciyi göster"
+      "showVisualizer": "Görselleştiriciyi göster",
+      "muted": "Sessiz"
     },
     "align": {
       "left": "Sol",

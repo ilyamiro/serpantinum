@@ -1172,6 +1172,7 @@
     },
     "file_picker": {
       "title": "選擇圖片",
+      "video_title": "選擇影片",
       "input_placeholder": "搜尋...",
       "not_found": "找不到任何檔案",
       "no_file_selected": "未選取任何檔案",
@@ -1180,6 +1181,7 @@
         "home": "家目錄",
         "downloads": "下載",
         "pictures": "圖片",
+        "videos": "影片",
         "music": "音樂",
         "documents": "文件"
       },
@@ -2211,6 +2213,7 @@
       "music": "音樂",
       "weather": "天氣",
       "image": "圖片",
+      "video": "影片",
       "visualizer": "視覺效果",
       "user": "使用者",
       "usage": "使用量",
@@ -2289,7 +2292,8 @@
       "visualizerStyle": "視覺化器樣式",
       "updateRate": "每分鐘更新次數",
       "perMinute": "/分",
-      "showVisualizer": "顯示視覺化"
+      "showVisualizer": "顯示視覺化",
+      "muted": "靜音"
     },
     "align": {
       "left": "靠左",

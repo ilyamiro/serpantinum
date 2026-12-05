@@ -1172,6 +1172,7 @@
     },
     "file_picker": {
       "title": "Pilih gambar",
+      "video_title": "Pilih video",
       "input_placeholder": "Cari...",
       "not_found": "Berkas tidak ditemukan",
       "no_file_selected": "Tidak ada berkas yang dipilih",
@@ -1180,6 +1181,7 @@
         "home": "Beranda",
         "downloads": "Unduhan",
         "pictures": "Gambar",
+        "videos": "Video",
         "music": "Musik",
         "documents": "Dokumen"
       },
@@ -2211,6 +2213,7 @@
       "music": "Musik",
       "weather": "Cuaca",
       "image": "Gambar",
+      "video": "Video",
       "visualizer": "Visualisator",
       "user": "Pengguna",
       "usage": "Penggunaan",
@@ -2289,7 +2292,8 @@
       "visualizerStyle": "Gaya visualizer",
       "updateRate": "Pembaruan per menit",
       "perMinute": "/mnt",
-      "showVisualizer": "Tampilkan visualizer"
+      "showVisualizer": "Tampilkan visualizer",
+      "muted": "Bisukan"
     },
     "align": {
       "left": "Kiri",
