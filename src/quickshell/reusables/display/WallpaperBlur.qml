@@ -156,7 +156,7 @@ Item {
 
     function refreshGeometry() {
         const scr = root.hostScreen;
-        if (!scr) return;
+        if (!scr) return false;
         const w = root.hostWindow;
         let wx = 0;
         let wy = 0;
@@ -183,12 +183,12 @@ Item {
         const rh = root.height;
         const sw = scr.width;
         const sh = scr.height;
-        if (p0.x === gs[0] && p0.y === gs[1] && px.x === gs[2] && px.y === gs[3] && sw === gs[4] && sh === gs[5] && rw === gs[6] && rh === gs[7]) return;
+        if (p0.x === gs[0] && p0.y === gs[1] && px.x === gs[2] && px.y === gs[3] && sw === gs[4] && sh === gs[5] && rw === gs[6] && rh === gs[7]) return false;
         gs[0] = p0.x; gs[1] = p0.y; gs[2] = px.x; gs[3] = px.y; gs[4] = sw; gs[5] = sh; gs[6] = rw; gs[7] = rh;
         const dx = px.x - p0.x;
         const dy = px.y - p0.y;
         const len = Math.sqrt(dx * dx + dy * dy);
-        if (!isFinite(len) || len <= 0) return;
+        if (!isFinite(len) || len <= 0) return false;
         root.imageX = p0.x;
         root.imageY = p0.y;
         root.imageScale = len;
@@ -203,18 +203,60 @@ Item {
         if (x0 !== root.validRect.x || y0 !== root.validRect.y || x1 - x0 !== root.validRect.width || y1 - y0 !== root.validRect.height)
             root.validRect = Qt.rect(x0, y0, x1 - x0, y1 - y0);
         root.refreshTexture();
+        return true;
+    }
+
+    property bool trackingGeometry: false
+
+    function pokeTrack() {
+        if (!root.active) {
+            root.trackingGeometry = false;
+            trackSettle.stop();
+            return;
+        }
+        root.trackingGeometry = true;
+        trackSettle.restart();
+    }
+
+    Timer {
+        id: trackSettle
+        interval: 350
+        repeat: false
+        onTriggered: root.trackingGeometry = false
     }
 
     FrameAnimation {
-        running: root.active
+        running: root.active && (root.trackingGeometry || root.transitioning)
         onTriggered: {
-            root.refreshGeometry();
+            if (root.refreshGeometry()) trackSettle.restart();
             if (root.consumers > 0) root.frame++;
         }
     }
 
+    onXChanged: pokeTrack()
+    onYChanged: pokeTrack()
+    onWidthChanged: pokeTrack()
+    onHeightChanged: pokeTrack()
+    onRotationChanged: pokeTrack()
+    onScaleChanged: pokeTrack()
+    onRevisionChanged: pokeTrack()
+
     onActiveChanged: {
-        if (active) refreshGeometry();
+        if (active) {
+            refreshGeometry();
+            pokeTrack();
+        } else {
+            trackingGeometry = false;
+            trackSettle.stop();
+        }
+    }
+
+    Connections {
+        target: root.hostWindow
+        ignoreUnknownSignals: true
+        function onWidthChanged() { root.pokeTrack(); }
+        function onHeightChanged() { root.pokeTrack(); }
+        function onVisibleChanged() { root.pokeTrack(); }
     }
 
     Connections {

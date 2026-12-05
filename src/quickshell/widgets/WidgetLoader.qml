@@ -1,6 +1,7 @@
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import Quickshell.Wayland
 import "faces"
 import "../"
 import "../singletons/widgetcontrols"
@@ -530,24 +531,82 @@ Item {
         }
     }
 
-    Instantiator {
-        id: widgetInstantiator
-        model: widgetsModel
-        delegate: Widget {
-            screen: loaderRoot.screen
-            isRedacting: loaderRoot.isRedacting
-            visible: !loaderRoot.isRedacting && !(model.isRemoving || false)
-            wId: model.wId
-            wType: model.wType
-            wVariant: model.wVariant
-            wX: model.wX
-            wY: model.wY
-            wWidth: model.wWidth
-            wHeight: model.wHeight
-            wOpacity: model.wOpacity !== undefined ? model.wOpacity : 1.0
-            wRotation: (model.wRotation !== undefined && !isNaN(model.wRotation)) ? model.wRotation : 0
-            wImagePath: model.wImagePath || ""
-            customProps: model.wProps || ({})
+    PanelWindow {
+        id: hostWindow
+        screen: loaderRoot.screen
+        visible: !loaderRoot.isRedacting && widgetsModel.count > 0
+        color: "transparent"
+
+        WlrLayershell.namespace: "qs-widgets-" + loaderRoot.safeMonitorName
+        WlrLayershell.layer: WlrLayer.Bottom
+        WlrLayershell.keyboardFocus: hostWindow.anyKeyboardFocus ? Compositor.interactiveKeyboardFocus : WlrKeyboardFocus.None
+
+        exclusionMode: ExclusionMode.Ignore
+        focusable: hostWindow.anyKeyboardFocus
+
+        anchors {
+            top: true
+            bottom: true
+            left: true
+            right: true
+        }
+
+        property bool anyKeyboardFocus: false
+        property bool _syncQueued: false
+
+        function queueSync() {
+            if (_syncQueued) return;
+            _syncQueued = true;
+            Qt.callLater(syncHostState);
+        }
+
+        function syncHostState() {
+            _syncQueued = false;
+            let focus = false;
+            hostMask.regions.length = 0;
+            for (let i = 0; i < widgetRepeater.count; i++) {
+                let w = widgetRepeater.itemAt(i);
+                if (!w) continue;
+                if (w.effectiveKeyboardFocus) focus = true;
+                if (w.inputMaskRegion) hostMask.regions.push(w.inputMaskRegion);
+            }
+            hostWindow.anyKeyboardFocus = focus;
+        }
+
+        onAnyKeyboardFocusChanged: {
+            if (anyKeyboardFocus && typeof hostWindow.requestActivate === "function") {
+                hostWindow.requestActivate();
+            }
+        }
+
+        Region {
+            id: hostMask
+        }
+
+        mask: hostMask
+
+        Repeater {
+            id: widgetRepeater
+            model: widgetsModel
+            onItemAdded: hostWindow.queueSync()
+            onItemRemoved: hostWindow.queueSync()
+            delegate: Widget {
+                screen: loaderRoot.screen
+                isRedacting: loaderRoot.isRedacting
+                visible: !loaderRoot.isRedacting && !(model.isRemoving || false)
+                wId: model.wId
+                wType: model.wType
+                wVariant: model.wVariant
+                wX: model.wX
+                wY: model.wY
+                wWidth: model.wWidth
+                wHeight: model.wHeight
+                wOpacity: model.wOpacity !== undefined ? model.wOpacity : 1.0
+                wRotation: (model.wRotation !== undefined && !isNaN(model.wRotation)) ? model.wRotation : 0
+                wImagePath: model.wImagePath || ""
+                customProps: model.wProps || ({})
+                onEffectiveKeyboardFocusChanged: hostWindow.queueSync()
+            }
         }
     }
 }
