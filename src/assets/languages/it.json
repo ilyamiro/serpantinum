@@ -2902,11 +2902,11 @@
     "title": "Novità",
     "exit": "Esci",
     "notes": {
-      "wellbeing_widget": "Widget desktop Benessere con varianti predefinita, compatta, cerchio e settimana",
-      "weather_widget": "Aspetto Material per il meteo e widget meteo completo rinnovato",
-      "christmas": "Decorazioni natalizie su calendario, tempo di attività e widget musica con copertina",
-      "lockscreen_editor": "Editor della schermata di blocco: duplica, opacità del solo sfondo e spostamento con le frecce",
-      "preset_fonts": "I preset della community ora includono il loro font quando Serpantinum non lo fornisce"
+      "bar_dock": "Modulo dock nella barra con selettore di app",
+      "video_widget": "Vista video per i widget",
+      "github_compact": "Variante compatta del widget GitHub",
+      "lyrics_font_size": "Controllo della dimensione del carattere per le viste dei testi",
+      "wallpaper_bing": "La ricerca di sfondi ora usa Bing come alternativa"
     }
   }
 }

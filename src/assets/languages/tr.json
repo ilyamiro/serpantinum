@@ -2902,11 +2902,11 @@
     "title": "Yenilikler",
     "exit": "Çık",
     "notes": {
-      "wellbeing_widget": "Varsayılan, kompakt, daire ve hafta türleriyle Dijital Denge masaüstü widget'ı",
-      "weather_widget": "Material hava durumu görünümü ve yenilenen tam hava durumu widget'ı",
-      "christmas": "Takvim, çalışma süresi ve kapaklı müzik widget'larında yılbaşı süsleri",
-      "lockscreen_editor": "Kilit ekranı düzenleyicisi: çoğaltma, yalnızca arka plan opaklığı ve ok tuşlarıyla kaydırma",
-      "preset_fonts": "Topluluk ön ayarları artık Serpantinum'da olmayan yazı tiplerini de içeriyor"
+      "bar_dock": "Uygulama seçicili çubuk dock modülü",
+      "video_widget": "Video widget görünümü",
+      "github_compact": "GitHub widget'ı için kompakt varyant",
+      "lyrics_font_size": "Şarkı sözü görünümleri için yazı tipi boyutu ayarı",
+      "wallpaper_bing": "Duvar kağıdı araması artık yedek olarak Bing kullanıyor"
     }
   }
 }

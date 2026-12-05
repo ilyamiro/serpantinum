@@ -2902,11 +2902,11 @@
     "title": "Novidades",
     "exit": "Sair",
     "notes": {
-      "wellbeing_widget": "Widget de área de trabalho Bem-estar com variantes padrão, compacta, circular e semanal",
-      "weather_widget": "Visual Material para o clima e widget de clima completo renovado",
-      "christmas": "Decorações de Natal no calendário, no tempo ativo e no widget de música com capa",
-      "lockscreen_editor": "Editor da tela de bloqueio: duplicar, opacidade só do fundo e mover com as setas",
-      "preset_fonts": "Predefinições da comunidade agora incluem sua fonte quando o Serpantinum não a traz"
+      "bar_dock": "Módulo de dock na barra com seletor de aplicativos",
+      "video_widget": "Visual de vídeo para widgets",
+      "github_compact": "Variante compacta do widget do GitHub",
+      "lyrics_font_size": "Controle de tamanho da fonte para os visuais de letras",
+      "wallpaper_bing": "A busca de papéis de parede agora usa o Bing como alternativa"
     }
   }
 }

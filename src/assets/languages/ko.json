@@ -2902,11 +2902,11 @@
     "title": "새로운 기능",
     "exit": "나가기",
     "notes": {
-      "wellbeing_widget": "기본, 컴팩트, 원형, 주간 형태를 갖춘 사용 시간 데스크톱 위젯",
-      "weather_widget": "Material 날씨 화면과 새롭게 디자인된 전체 날씨 위젯",
-      "christmas": "캘린더, 가동 시간, 커버 음악 위젯의 크리스마스 장식",
-      "lockscreen_editor": "잠금 화면 편집기: 복제, 배경 전용 불투명도, 화살표 키로 위치 조정",
-      "preset_fonts": "Serpantinum에 포함되지 않은 글꼴은 이제 커뮤니티 프리셋에 함께 포함됩니다"
+      "bar_dock": "앱 선택기가 있는 바 독 모듈",
+      "video_widget": "위젯용 비디오 페이스",
+      "github_compact": "GitHub 위젯의 컴팩트 버전",
+      "lyrics_font_size": "가사 페이스의 글꼴 크기 조절",
+      "wallpaper_bing": "배경화면 검색이 이제 Bing으로 대체 검색합니다"
     }
   }
 }

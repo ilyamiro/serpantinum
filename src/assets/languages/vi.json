@@ -2902,11 +2902,11 @@
     "title": "Có gì mới",
     "exit": "Thoát",
     "notes": {
-      "wellbeing_widget": "Tiện ích Sức khỏe số trên màn hình với các kiểu mặc định, thu gọn, hình tròn và theo tuần",
-      "weather_widget": "Giao diện thời tiết Material và tiện ích thời tiết đầy đủ được làm mới",
-      "christmas": "Trang trí Giáng sinh trên tiện ích lịch, thời gian hoạt động và nhạc có ảnh bìa",
-      "lockscreen_editor": "Trình chỉnh sửa màn hình khóa: nhân bản, độ mờ chỉ cho nền và di chuyển bằng phím mũi tên",
-      "preset_fonts": "Cài đặt sẵn của cộng đồng giờ kèm phông chữ riêng khi Serpantinum không có sẵn"
+      "bar_dock": "Mô-đun dock trên thanh với trình chọn ứng dụng",
+      "video_widget": "Giao diện video cho widget",
+      "github_compact": "Biến thể thu gọn của widget GitHub",
+      "lyrics_font_size": "Điều chỉnh cỡ chữ cho các giao diện lời bài hát",
+      "wallpaper_bing": "Tìm kiếm hình nền giờ dùng Bing làm phương án dự phòng"
     }
   }
 }

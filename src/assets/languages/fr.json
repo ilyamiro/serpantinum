@@ -2902,11 +2902,11 @@
     "title": "Nouveautés",
     "exit": "Quitter",
     "notes": {
-      "wellbeing_widget": "Widget de bureau Bien-être avec variantes par défaut, compacte, cercle et semaine",
-      "weather_widget": "Affichage météo Material et widget météo complet redessiné",
-      "christmas": "Décorations de Noël sur le calendrier, le temps de fonctionnement et le widget musique avec pochette",
-      "lockscreen_editor": "Éditeur d'écran de verrouillage : duplication, opacité du fond seul et déplacement aux flèches",
-      "preset_fonts": "Les préréglages de la communauté incluent désormais leur police quand Serpantinum ne la fournit pas"
+      "bar_dock": "Module dock dans la barre avec sélecteur d'applications",
+      "video_widget": "Affichage vidéo pour les widgets",
+      "github_compact": "Variante compacte du widget GitHub",
+      "lyrics_font_size": "Réglage de la taille de police pour les affichages de paroles",
+      "wallpaper_bing": "La recherche de fonds d'écran se rabat désormais sur Bing"
     }
   }
 }

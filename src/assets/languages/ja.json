@@ -2902,11 +2902,11 @@
     "title": "新機能",
     "exit": "終了",
     "notes": {
-      "wellbeing_widget": "デフォルト、コンパクト、円形、週表示のバリエーションを持つウェルビーイングのデスクトップウィジェット",
-      "weather_widget": "Material デザインの天気表示と刷新されたフル天気ウィジェット",
-      "christmas": "カレンダー、稼働時間、カバー付き音楽ウィジェットにクリスマスの飾り付け",
-      "lockscreen_editor": "ロック画面エディター：複製、背景のみの不透明度、矢印キーでの微調整",
-      "preset_fonts": "Serpantinum に同梱されていないフォントを、コミュニティプリセットが含めるようになりました"
+      "bar_dock": "アプリ選択付きのバー Dock モジュール",
+      "video_widget": "ウィジェットのビデオフェイス",
+      "github_compact": "GitHub ウィジェットのコンパクト版",
+      "lyrics_font_size": "歌詞フェイスのフォントサイズ調整",
+      "wallpaper_bing": "壁紙検索で Bing へのフォールバックに対応"
     }
   }
 }

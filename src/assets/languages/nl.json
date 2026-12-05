@@ -2902,11 +2902,11 @@
     "title": "Wat is er nieuw",
     "exit": "Afsluiten",
     "notes": {
-      "wellbeing_widget": "Welzijn-bureaubladwidget met standaard-, compacte, cirkel- en weekvariant",
-      "weather_widget": "Material-weerweergave en een vernieuwde volledige weerwidget",
-      "christmas": "Kerstversiering op de kalender-, uptime- en hoesmuziekwidget",
-      "lockscreen_editor": "Vergrendelschermeditor: dupliceren, dekking alleen voor de achtergrond en verschuiven met pijltjestoetsen",
-      "preset_fonts": "Communitypresets bevatten nu hun lettertype als Serpantinum het niet meelevert"
+      "bar_dock": "Dockmodule voor de balk met app-kiezer",
+      "video_widget": "Videoweergave voor widgets",
+      "github_compact": "Compacte variant van de GitHub-widget",
+      "lyrics_font_size": "Lettergrootte-instelling voor de songtekstweergaven",
+      "wallpaper_bing": "Achtergronden zoeken valt nu terug op Bing"
     }
   }
 }

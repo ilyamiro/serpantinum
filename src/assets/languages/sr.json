@@ -2911,11 +2911,11 @@
     "title": "Шта је ново",
     "exit": "Изађи",
     "notes": {
-      "wellbeing_widget": "Виџет „Добробит“ за радну површину: подразумевана, компактна, кружна и недељна варијанта",
-      "weather_widget": "Material изглед времена и освежен пуни виџет за време",
-      "christmas": "Божићни украси на календару, времену рада и музичком виџету са омотом",
-      "lockscreen_editor": "Уређивач закључаног екрана: дуплирање, провидност само позадине и померање стрелицама",
-      "preset_fonts": "Пресети заједнице сада укључују свој фонт када га Serpantinum нема"
+      "bar_dock": "Modul doka na traci sa izborom aplikacija",
+      "video_widget": "Video prikaz za vidžete",
+      "github_compact": "Kompaktna varijanta GitHub vidžeta",
+      "lyrics_font_size": "Podešavanje veličine fonta za prikaze tekstova pesama",
+      "wallpaper_bing": "Pretraga pozadina sada koristi Bing kao rezervu"
     }
   }
 }

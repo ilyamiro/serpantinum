@@ -2902,11 +2902,11 @@
     "title": "新功能",
     "exit": "退出",
     "notes": {
-      "wellbeing_widget": "数字健康桌面小部件，提供默认、紧凑、圆形和周视图样式",
-      "weather_widget": "Material 风格天气界面和重新设计的完整天气小部件",
-      "christmas": "日历、运行时间和封面音乐小部件的圣诞装饰",
-      "lockscreen_editor": "锁屏编辑器：复制、仅背景不透明度以及方向键微调",
-      "preset_fonts": "社区预设现在会附带 Serpantinum 未内置的字体"
+      "bar_dock": "带应用选择器的栏 Dock 模块",
+      "video_widget": "视频小组件外观",
+      "github_compact": "GitHub 小组件的紧凑版",
+      "lyrics_font_size": "歌词外观的字体大小调节",
+      "wallpaper_bing": "壁纸搜索现在可回退到 Bing"
     }
   }
 }

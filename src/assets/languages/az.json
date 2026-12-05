@@ -2902,11 +2902,11 @@
     "title": "Yeniliklər",
     "exit": "Çıx",
     "notes": {
-      "wellbeing_widget": "Standart, kompakt, dairə və həftə variantları ilə Rəqəmsal rifah masaüstü vidceti",
-      "weather_widget": "Material hava görünüşü və yenilənmiş tam hava vidceti",
-      "christmas": "Təqvim, iş vaxtı və üzlüklü musiqi vidcetlərində Milad bəzəkləri",
-      "lockscreen_editor": "Kilid ekranı redaktoru: dublikat, yalnız fonun şəffaflığı və ox düymələri ilə sürüşdürmə",
-      "preset_fonts": "İcma presetləri artıq Serpantinum-da olmayan şriftlərini də özləri ilə gətirir"
+      "bar_dock": "Tətbiq seçicisi ilə panel dok modulu",
+      "video_widget": "Vidjet üçün video görünüşü",
+      "github_compact": "GitHub vidjetinin kompakt variantı",
+      "lyrics_font_size": "Mahnı sözləri görünüşləri üçün şrift ölçüsü tənzimləməsi",
+      "wallpaper_bing": "Divar kağızı axtarışı indi ehtiyat olaraq Bing-dən istifadə edir"
     }
   }
 }

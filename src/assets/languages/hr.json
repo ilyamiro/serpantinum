@@ -2902,11 +2902,11 @@
     "title": "Što je novo",
     "exit": "Izlaz",
     "notes": {
-      "wellbeing_widget": "Widget „Dobrobit” za radnu površinu: zadana, kompaktna, kružna i tjedna varijanta",
-      "weather_widget": "Material izgled vremena i osvježeni puni widget za vrijeme",
-      "christmas": "Božićni ukrasi na kalendaru, vremenu rada i glazbenom widgetu s omotom",
-      "lockscreen_editor": "Uređivač zaključanog zaslona: dupliciranje, prozirnost samo pozadine i pomicanje strelicama",
-      "preset_fonts": "Predlošci zajednice sada uključuju svoj font kada ga Serpantinum nema"
+      "bar_dock": "Modul doka na traci s odabirom aplikacija",
+      "video_widget": "Video prikaz za widgete",
+      "github_compact": "Kompaktna varijanta GitHub widgeta",
+      "lyrics_font_size": "Podešavanje veličine fonta za prikaze tekstova pjesama",
+      "wallpaper_bing": "Pretraga pozadina sada koristi Bing kao rezervu"
     }
   }
 }

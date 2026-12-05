@@ -2902,11 +2902,11 @@
     "title": "What's new",
     "exit": "Exit",
     "notes": {
-      "wellbeing_widget": "Wellbeing desktop widget with default, compact, circle and week variants",
-      "weather_widget": "Material weather face and a restyled full weather widget",
-      "christmas": "Christmas decorations on the calendar, uptime and cover music faces",
-      "lockscreen_editor": "Lock screen editor: duplicate, background-only opacity and arrow key nudging",
-      "preset_fonts": "Community presets now include their font when Serpantinum doesn't bundle it"
+      "bar_dock": "Bar dock module with an app picker",
+      "video_widget": "Video widget face",
+      "github_compact": "Compact variant for the GitHub widget",
+      "lyrics_font_size": "Font size control for the lyrics faces",
+      "wallpaper_bing": "Wallpaper search now has a Bing fallback"
     }
   }
 }

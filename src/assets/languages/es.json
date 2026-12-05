@@ -2903,11 +2903,11 @@
     "title": "Novedades",
     "exit": "Salir",
     "notes": {
-      "wellbeing_widget": "Widget de escritorio Bienestar con variantes predeterminada, compacta, circular y semanal",
-      "weather_widget": "Vista del clima Material y un widget del clima completo renovado",
-      "christmas": "Decoraciones navideñas en el calendario, el tiempo activo y el widget de música con portada",
-      "lockscreen_editor": "Editor de pantalla de bloqueo: duplicar, opacidad solo del fondo y mover con las flechas",
-      "preset_fonts": "Los ajustes preestablecidos de la comunidad ahora incluyen su fuente cuando Serpantinum no la trae"
+      "bar_dock": "Módulo de dock en la barra con selector de aplicaciones",
+      "video_widget": "Vista de vídeo para widgets",
+      "github_compact": "Variante compacta del widget de GitHub",
+      "lyrics_font_size": "Control de tamaño de fuente para las vistas de letras",
+      "wallpaper_bing": "La búsqueda de fondos ahora usa Bing como alternativa"
     }
   }
 }
