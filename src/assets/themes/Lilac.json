@@ -1,0 +1,28 @@
+{
+  "name": "Lilac",
+  "isColorFocused": true,
+  "colors": {
+    "base": "#f6effc",
+    "mantle": "#eedff9",
+    "crust": "#e7d0f8",
+    "text": "#331c45",
+    "subtext0": "#603b7d",
+    "subtext1": "#4b2b64",
+    "surface0": "#e5d0f4",
+    "surface1": "#d8bbee",
+    "surface2": "#caa6e6",
+    "overlay0": "#9562bb",
+    "overlay1": "#814ca9",
+    "overlay2": "#6b408c",
+    "mauve": "#8828d2",
+    "blue": "#8049cc",
+    "sapphire": "#675bcc",
+    "teal": "#60739e",
+    "green": "#4a8a68",
+    "yellow": "#9e8034",
+    "peach": "#9960bd",
+    "red": "#c74a7c",
+    "maroon": "#a63b67",
+    "pink": "#ab4fc9"
+  }
+}

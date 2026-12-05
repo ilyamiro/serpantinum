@@ -1,0 +1,28 @@
+{
+  "name": "Buttercream",
+  "isColorFocused": true,
+  "colors": {
+    "base": "#fcfbee",
+    "mantle": "#faf7de",
+    "crust": "#f9f4ce",
+    "text": "#46421b",
+    "subtext0": "#6c6633",
+    "subtext1": "#565125",
+    "surface0": "#f5f1ce",
+    "surface1": "#efe9b8",
+    "surface2": "#e8e1a3",
+    "overlay0": "#beb460",
+    "overlay1": "#aba249",
+    "overlay2": "#8d853f",
+    "mauve": "#8d7811",
+    "blue": "#998212",
+    "sapphire": "#8f851e",
+    "teal": "#7d8226",
+    "green": "#5c8c34",
+    "yellow": "#a38a10",
+    "peach": "#ad7918",
+    "red": "#b05438",
+    "maroon": "#94442e",
+    "pink": "#a68040"
+  }
+}

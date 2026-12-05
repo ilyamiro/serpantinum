@@ -1,0 +1,28 @@
+{
+  "name": "Serpentine",
+  "isColorFocused": true,
+  "colors": {
+    "base": "#0a2011",
+    "mantle": "#07160c",
+    "crust": "#050e07",
+    "text": "#e5f5ea",
+    "subtext0": "#a6d8b5",
+    "subtext1": "#c5e7cf",
+    "surface0": "#14371e",
+    "surface1": "#1d4d2b",
+    "surface2": "#266238",
+    "overlay0": "#44925c",
+    "overlay1": "#53b16f",
+    "overlay2": "#71c189",
+    "mauve": "#8aefac",
+    "blue": "#7de0a8",
+    "sapphire": "#7cdbc4",
+    "teal": "#72deb8",
+    "green": "#8ae39c",
+    "yellow": "#d4e68e",
+    "peach": "#a8deb0",
+    "red": "#e89794",
+    "maroon": "#d68286",
+    "pink": "#b6e0c2"
+  }
+}

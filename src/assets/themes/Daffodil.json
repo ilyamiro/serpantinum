@@ -1,0 +1,28 @@
+{
+  "name": "Daffodil",
+  "isColorFocused": true,
+  "colors": {
+    "base": "#fcfced",
+    "mantle": "#fafadd",
+    "crust": "#f9f9cd",
+    "text": "#46461b",
+    "subtext0": "#686831",
+    "subtext1": "#565625",
+    "surface0": "#f5f5cd",
+    "surface1": "#efefb8",
+    "surface2": "#e8e8a3",
+    "overlay0": "#bebe60",
+    "overlay1": "#abab49",
+    "overlay2": "#8d8d3f",
+    "mauve": "#827d12",
+    "blue": "#848510",
+    "sapphire": "#79851e",
+    "teal": "#6b8228",
+    "green": "#548a30",
+    "yellow": "#8f900e",
+    "peach": "#a17d1c",
+    "red": "#a8583a",
+    "maroon": "#8c4730",
+    "pink": "#998440"
+  }
+}

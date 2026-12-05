@@ -1,0 +1,28 @@
+{
+  "name": "Gilded",
+  "isColorFocused": true,
+  "colors": {
+    "base": "#1f1e0b",
+    "mantle": "#151508",
+    "crust": "#0e0d05",
+    "text": "#f4f3e6",
+    "subtext0": "#d5d3a9",
+    "subtext1": "#e5e4c7",
+    "surface0": "#353416",
+    "surface1": "#4a481f",
+    "surface2": "#5e5c2a",
+    "overlay0": "#8e8a49",
+    "overlay1": "#aba759",
+    "overlay2": "#bcb976",
+    "mauve": "#efe88a",
+    "blue": "#e6db84",
+    "sapphire": "#dbd88c",
+    "teal": "#cfd48a",
+    "green": "#b8d68c",
+    "yellow": "#f2e288",
+    "peach": "#e8cc7d",
+    "red": "#e09688",
+    "maroon": "#cc7f7b",
+    "pink": "#e8d6a4"
+  }
+}

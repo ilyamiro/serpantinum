@@ -1,0 +1,28 @@
+{
+  "name": "Parchment",
+  "isColorFocused": true,
+  "colors": {
+    "base": "#faf8ec",
+    "mantle": "#f7f4de",
+    "crust": "#f4f0cf",
+    "text": "#433e1e",
+    "subtext0": "#686236",
+    "subtext1": "#524d28",
+    "surface0": "#f1edcf",
+    "surface1": "#eae3bb",
+    "surface2": "#e1d9a7",
+    "overlay0": "#b6ab68",
+    "overlay1": "#a49951",
+    "overlay2": "#877e45",
+    "mauve": "#857119",
+    "blue": "#917d1c",
+    "sapphire": "#878028",
+    "teal": "#787d30",
+    "green": "#598238",
+    "yellow": "#99851a",
+    "peach": "#a67522",
+    "red": "#a8543c",
+    "maroon": "#8c4430",
+    "pink": "#9e7c48"
+  }
+}

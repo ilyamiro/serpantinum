@@ -1,0 +1,28 @@
+{
+  "name": "Lavender",
+  "isColorFocused": true,
+  "colors": {
+    "base": "#f5effb",
+    "mantle": "#ece0f9",
+    "crust": "#e3d2f6",
+    "text": "#2f1d44",
+    "subtext0": "#5a3c7b",
+    "subtext1": "#462d62",
+    "surface0": "#e1d1f3",
+    "surface1": "#d3bcec",
+    "surface2": "#c4a8e4",
+    "overlay0": "#8c65b9",
+    "overlay1": "#774ea6",
+    "overlay2": "#644389",
+    "mauve": "#752acb",
+    "blue": "#744bc7",
+    "sapphire": "#5d5ec7",
+    "teal": "#5a739c",
+    "green": "#4a8a68",
+    "yellow": "#9e8034",
+    "peach": "#9162b8",
+    "red": "#c24c78",
+    "maroon": "#a13d64",
+    "pink": "#a352c4"
+  }
+}

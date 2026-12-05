@@ -107,13 +107,131 @@ GuideTab {
     property string _lastPresetsStr: ""
     property bool _needsReload: true
 
+    property string selectedLightnessMode: "dark"
+    property string selectedColorFamily: "purple"
+    property bool _wheelInitialized: false
+
+    readonly property var wheelColorOrder: ["red", "orange", "yellow", "green", "cyan", "blue", "purple", "pink"]
+
+    readonly property var matugenPreset: {
+        for (let i = 0; i < themeTabRoot.systemPresets.length; i++) {
+            let p = themeTabRoot.systemPresets[i];
+            if (p && p.isMatugen === true) return p;
+        }
+        return {
+            name: "Matugen",
+            isMatugen: true,
+            category: "system",
+            colorFamily: "matugen",
+            lightnessGroup: "matugen"
+        };
+    }
+
+    readonly property var wheelCounts: {
+        let makeBucket = function() {
+            return {
+                neutral: 0,
+                red: 0,
+                orange: 0,
+                yellow: 0,
+                green: 0,
+                cyan: 0,
+                blue: 0,
+                purple: 0,
+                pink: 0,
+                total: 0
+            };
+        };
+        let counts = { dark: makeBucket(), light: makeBucket() };
+        let addList = function(list) {
+            if (!list) return;
+            for (let i = 0; i < list.length; i++) {
+                let p = list[i];
+                if (!p || p.isDivider === true || p.isMatugen === true) continue;
+                let mode = p.lightnessGroup === "light" ? "light" : "dark";
+                let fam = p.colorFamily || "neutral";
+                if (counts[mode][fam] === undefined) fam = "neutral";
+                counts[mode][fam] += 1;
+                counts[mode].total += 1;
+            }
+        };
+        addList(themeTabRoot.userPresets);
+        addList(themeTabRoot.systemPresets);
+        return counts;
+    }
+
+    function _matchesWheelFilter(p) {
+        if (!p || p.isDivider === true || p.isMatugen === true) return false;
+        let mode = p.lightnessGroup === "light" ? "light" : "dark";
+        let fam = p.colorFamily || "neutral";
+        return mode === themeTabRoot.selectedLightnessMode && fam === themeTabRoot.selectedColorFamily;
+    }
+
+    function setWheelMode(mode) {
+        let m = mode === "light" ? "light" : "dark";
+        themeTabRoot.selectedLightnessMode = m;
+        let c = themeTabRoot.wheelCounts[m];
+        if (!c) return;
+        if ((c[themeTabRoot.selectedColorFamily] || 0) === 0) {
+            if (c.neutral > 0) {
+                themeTabRoot.selectedColorFamily = "neutral";
+            } else {
+                for (let i = 0; i < themeTabRoot.wheelColorOrder.length; i++) {
+                    let fam = themeTabRoot.wheelColorOrder[i];
+                    if (c[fam] > 0) {
+                        themeTabRoot.selectedColorFamily = fam;
+                        break;
+                    }
+                }
+            }
+        }
+    }
+
+    function setWheelColor(family) {
+        themeTabRoot.selectedColorFamily = family || "neutral";
+    }
+
+    function syncWheelToActivePreset(force) {
+        if (themeTabRoot._wheelInitialized && !force) return;
+        if (themeTabRoot.systemPresets.length === 0 && themeTabRoot.userPresets.length === 0) return;
+
+        let active = null;
+        if (!themeTabRoot.useMatugen && themeTabRoot.currentPreset && themeTabRoot.currentPreset !== "Matugen") {
+            let searchIn = function(list) {
+                for (let i = 0; i < list.length; i++) {
+                    let p = list[i];
+                    if (p && !p.isDivider && !p.isMatugen && p.name === themeTabRoot.currentPreset) return p;
+                }
+                return null;
+            };
+            active = searchIn(themeTabRoot.userPresets) || searchIn(themeTabRoot.systemPresets);
+        }
+
+        if (active) {
+            themeTabRoot.selectedLightnessMode = active.lightnessGroup === "light" ? "light" : "dark";
+            themeTabRoot.selectedColorFamily = active.colorFamily || "neutral";
+        } else {
+            let m = themeTabRoot.currentMode === "light" ? "light" : "dark";
+            themeTabRoot.selectedLightnessMode = m;
+            let c = themeTabRoot.wheelCounts[m];
+            if (m === "light") {
+                themeTabRoot.selectedColorFamily = (c && c.neutral > 0) ? "neutral" : "purple";
+            } else {
+                themeTabRoot.selectedColorFamily = (c && c.purple > 0) ? "purple" : "neutral";
+            }
+        }
+        themeTabRoot._wheelInitialized = true;
+    }
+
     property var filteredUserPresets: {
         let txt = themeSearchText.trim().toLowerCase();
-        if (txt === "") return themeTabRoot.userPresets;
         let res = [];
         for (let i = 0; i < themeTabRoot.userPresets.length; i++) {
             let p = themeTabRoot.userPresets[i];
-            if (p && p.name && p.name.toLowerCase().indexOf(txt) !== -1) {
+            if (!p || p.isDivider === true || p.isMatugen === true) continue;
+            if (txt !== "") {
+                if (p.name && p.name.toLowerCase().indexOf(txt) !== -1) res.push(p);
+            } else if (themeTabRoot._matchesWheelFilter(p)) {
                 res.push(p);
             }
         }
@@ -123,29 +241,23 @@ GuideTab {
     property var filteredSystemPresets: {
         let txt = themeSearchText.trim().toLowerCase();
         let result = [];
-        let pendingDivider = false;
         for (let i = 0; i < themeTabRoot.systemPresets.length; i++) {
             let p = themeTabRoot.systemPresets[i];
-            if (p.isDivider) {
-                pendingDivider = true;
-            } else {
-                if (txt === "" || (p.name && p.name.toLowerCase().indexOf(txt) !== -1)) {
-                    if (pendingDivider) {
-                        result.push({ isDivider: true });
-                        pendingDivider = false;
-                    }
-                    result.push(p);
-                }
+            if (!p || p.isDivider === true || p.isMatugen === true) continue;
+            if (txt !== "") {
+                if (p.name && p.name.toLowerCase().indexOf(txt) !== -1) result.push(p);
+            } else if (themeTabRoot._matchesWheelFilter(p)) {
+                result.push(p);
             }
         }
         return result;
     }
 
-    readonly property int presetTotal: Math.max(filteredUserPresets.length, filteredSystemPresets.length)
+    readonly property int presetTotal: filteredUserPresets.length + filteredSystemPresets.length
     property int revealedCount: 0
 
     function restartReveal() {
-        themeTabRoot.revealedCount = Math.min(themeTabRoot.presetTotal, 12);
+        themeTabRoot.revealedCount = Math.min(themeTabRoot.presetTotal, 16);
         if (themeTabRoot.revealedCount < themeTabRoot.presetTotal) revealTimer.restart();
         else revealTimer.stop();
     }
@@ -213,6 +325,7 @@ GuideTab {
             themeTabRoot._lastPresetsStr = PresetCache.text;
             themeTabRoot.systemPresets = PresetCache.systemPresets;
             themeTabRoot.userPresets = PresetCache.userPresets;
+            themeTabRoot.syncWheelToActivePreset(false);
         }
         activateDebounceTimer.restart();
     }
@@ -282,6 +395,7 @@ GuideTab {
                         PresetCache.systemStr = sysStr;
                         PresetCache.systemPresets = themeTabRoot.systemPresets;
                         PresetCache.userPresets = usr;
+                        themeTabRoot.syncWheelToActivePreset(false);
                     }
                 } catch(e) {}
             }
@@ -315,6 +429,12 @@ GuideTab {
         themeObj.name = sanitizeName;
         themeObj.isCustom = true;
         themeObj.category = "user";
+        if (!themeObj.lightnessGroup) {
+            themeObj.lightnessGroup = (typeof Matugen !== "undefined" && typeof Matugen.modeOfColors === "function")
+                ? Matugen.modeOfColors(themeObj.colors)
+                : "dark";
+        }
+        if (!themeObj.colorFamily) themeObj.colorFamily = "neutral";
         presetWriter.path = userPath + "/" + sanitizeName + ".json";
         presetWriter.setText(JSON.stringify(themeObj, null, 2) + "\n");
 
@@ -322,6 +442,9 @@ GuideTab {
         arr.push(themeObj);
         themeTabRoot.userPresets = arr;
         PresetCache.userPresets = arr;
+        themeTabRoot._lastPresetsStr = "";
+        themeTabRoot._wheelInitialized = false;
+        reloadThemesTimer.restart();
     }
 
     function deleteCustomTheme(themeName) {

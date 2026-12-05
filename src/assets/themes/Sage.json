@@ -1,0 +1,28 @@
+{
+  "name": "Sage",
+  "isColorFocused": true,
+  "colors": {
+    "base": "#eef9f0",
+    "mantle": "#e1f4e4",
+    "crust": "#d4f0d8",
+    "text": "#233e26",
+    "subtext0": "#46724c",
+    "subtext1": "#355a3a",
+    "surface0": "#d4edd7",
+    "surface1": "#c1e4c5",
+    "surface2": "#aedab4",
+    "overlay0": "#71ac79",
+    "overlay1": "#5b9a63",
+    "overlay2": "#4d7f54",
+    "mauve": "#308841",
+    "blue": "#3c8752",
+    "sapphire": "#3d8568",
+    "teal": "#37806a",
+    "green": "#398548",
+    "yellow": "#96872b",
+    "peach": "#a17c3f",
+    "red": "#b35650",
+    "maroon": "#944642",
+    "pink": "#827c68"
+  }
+}

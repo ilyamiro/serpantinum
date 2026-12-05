@@ -1,0 +1,28 @@
+{
+  "name": "Hibiscus",
+  "isColorFocused": true,
+  "colors": {
+    "base": "#fcedf0",
+    "mantle": "#fadde2",
+    "crust": "#f8ced6",
+    "text": "#461b23",
+    "subtext0": "#7d3b47",
+    "subtext1": "#642b35",
+    "surface0": "#f4ced5",
+    "surface1": "#eeb8c2",
+    "surface2": "#e7a4b0",
+    "overlay0": "#bd6172",
+    "overlay1": "#ab4a5c",
+    "overlay2": "#8d3f4d",
+    "mauve": "#c11a3c",
+    "blue": "#d43558",
+    "sapphire": "#bf3d62",
+    "teal": "#ab4860",
+    "green": "#528c5c",
+    "yellow": "#c77f2c",
+    "peach": "#de5954",
+    "red": "#d6294b",
+    "maroon": "#ad2140",
+    "pink": "#df537e"
+  }
+}

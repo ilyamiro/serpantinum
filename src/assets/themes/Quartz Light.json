@@ -1,0 +1,28 @@
+{
+  "name": "Quartz Light",
+  "isColorFocused": true,
+  "colors": {
+    "base": "#fbeff8",
+    "mantle": "#f7e1f3",
+    "crust": "#f4d2ee",
+    "text": "#421f3b",
+    "subtext0": "#78406d",
+    "subtext1": "#5f2f56",
+    "surface0": "#f1d2eb",
+    "surface1": "#e9bee1",
+    "surface2": "#e1aad6",
+    "overlay0": "#b469a5",
+    "overlay1": "#a25392",
+    "overlay2": "#864679",
+    "mauve": "#bc2fa0",
+    "blue": "#ad4b9e",
+    "sapphire": "#9954a6",
+    "teal": "#87618f",
+    "green": "#4e876a",
+    "yellow": "#a18038",
+    "peach": "#b860a3",
+    "red": "#c24482",
+    "maroon": "#9e366b",
+    "pink": "#bf4da8"
+  }
+}

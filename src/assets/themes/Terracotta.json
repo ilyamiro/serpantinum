@@ -1,0 +1,28 @@
+{
+  "name": "Terracotta",
+  "isColorFocused": true,
+  "colors": {
+    "base": "#faeeed",
+    "mantle": "#f8e1de",
+    "crust": "#f5d4cf",
+    "text": "#43231e",
+    "subtext0": "#7a463e",
+    "subtext1": "#61352e",
+    "surface0": "#f2d4cf",
+    "surface1": "#eac1ba",
+    "surface2": "#e2aea6",
+    "overlay0": "#b77166",
+    "overlay1": "#a55b50",
+    "overlay2": "#884d44",
+    "mauve": "#b63420",
+    "blue": "#c44d38",
+    "sapphire": "#b55242",
+    "teal": "#9c5646",
+    "green": "#5c8a52",
+    "yellow": "#c28029",
+    "peach": "#d4643c",
+    "red": "#c73928",
+    "maroon": "#9e2d22",
+    "pink": "#cf615b"
+  }
+}

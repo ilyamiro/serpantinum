@@ -1,0 +1,28 @@
+{
+  "name": "Tangerine",
+  "isColorFocused": true,
+  "colors": {
+    "base": "#fdf3ed",
+    "mantle": "#fbe8dc",
+    "crust": "#faddcc",
+    "text": "#462b1b",
+    "subtext0": "#7d533b",
+    "subtext1": "#64402b",
+    "surface0": "#f7dccd",
+    "surface1": "#f1ccb6",
+    "surface2": "#ebbca1",
+    "overlay0": "#be8260",
+    "overlay1": "#ab6d49",
+    "overlay2": "#8d5c3f",
+    "mauve": "#cc5214",
+    "blue": "#db601d",
+    "sapphire": "#c96a2c",
+    "teal": "#b86b35",
+    "green": "#598f46",
+    "yellow": "#cf8619",
+    "peach": "#e36017",
+    "red": "#d4422a",
+    "maroon": "#b33522",
+    "pink": "#db6651"
+  }
+}

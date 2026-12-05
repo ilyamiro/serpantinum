@@ -1,0 +1,28 @@
+{
+  "name": "Sky",
+  "isColorFocused": true,
+  "colors": {
+    "base": "#eff5fc",
+    "mantle": "#dfecfa",
+    "crust": "#cfe4f9",
+    "text": "#1b3046",
+    "subtext0": "#3b5c7d",
+    "subtext1": "#2b4764",
+    "surface0": "#cfe2f5",
+    "surface1": "#b9d4ef",
+    "surface2": "#a4c6e8",
+    "overlay0": "#608fbe",
+    "overlay1": "#497aab",
+    "overlay2": "#3f668d",
+    "mauve": "#1b6bc5",
+    "blue": "#2272c9",
+    "sapphire": "#2684bd",
+    "teal": "#268599",
+    "green": "#3c8c62",
+    "yellow": "#9c822c",
+    "peach": "#567cb8",
+    "red": "#bf5062",
+    "maroon": "#9e4052",
+    "pink": "#736eb8"
+  }
+}

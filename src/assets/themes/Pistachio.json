@@ -1,0 +1,28 @@
+{
+  "name": "Pistachio",
+  "isColorFocused": true,
+  "colors": {
+    "base": "#f3fbee",
+    "mantle": "#eaf7df",
+    "crust": "#e1f5d1",
+    "text": "#2e431e",
+    "subtext0": "#58793f",
+    "subtext1": "#44602f",
+    "surface0": "#dff2d1",
+    "surface1": "#d0eabc",
+    "surface2": "#c1e2a9",
+    "overlay0": "#8ab668",
+    "overlay1": "#75a451",
+    "overlay2": "#628745",
+    "mauve": "#4e9127",
+    "blue": "#599136",
+    "sapphire": "#4c8c4c",
+    "teal": "#458756",
+    "green": "#518f30",
+    "yellow": "#9c8b1e",
+    "peach": "#ad7d2e",
+    "red": "#ba5448",
+    "maroon": "#9c443a",
+    "pink": "#947d54"
+  }
+}

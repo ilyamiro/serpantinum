@@ -1,0 +1,28 @@
+{
+  "name": "Azure",
+  "isColorFocused": true,
+  "colors": {
+    "base": "#edf6fc",
+    "mantle": "#ddeffa",
+    "crust": "#cee8f9",
+    "text": "#1b3546",
+    "subtext0": "#3b627d",
+    "subtext1": "#2b4d64",
+    "surface0": "#cee6f6",
+    "surface1": "#b8d9f0",
+    "surface2": "#a3cde9",
+    "overlay0": "#6098be",
+    "overlay1": "#4984ab",
+    "overlay2": "#3f6e8d",
+    "mauve": "#1876bf",
+    "blue": "#1876c4",
+    "sapphire": "#1e85ba",
+    "teal": "#1e8799",
+    "green": "#388c66",
+    "yellow": "#9c832c",
+    "peach": "#4d7fb5",
+    "red": "#bf5060",
+    "maroon": "#9e4050",
+    "pink": "#6c72b5"
+  }
+}

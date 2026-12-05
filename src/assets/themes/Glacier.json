@@ -1,0 +1,28 @@
+{
+  "name": "Glacier",
+  "isColorFocused": true,
+  "colors": {
+    "base": "#0c1e23",
+    "mantle": "#091619",
+    "crust": "#060f12",
+    "text": "#e6f2f4",
+    "subtext0": "#a8cdd6",
+    "subtext1": "#c7e0e6",
+    "surface0": "#16333a",
+    "surface1": "#20454f",
+    "surface2": "#2a5863",
+    "overlay0": "#47818f",
+    "overlay1": "#579cad",
+    "overlay2": "#74afbe",
+    "mauve": "#8adbef",
+    "blue": "#7dd8f0",
+    "sapphire": "#8cc8f5",
+    "teal": "#7ae3e0",
+    "green": "#94e3c8",
+    "yellow": "#d8ecab",
+    "peach": "#a2e0eb",
+    "red": "#eba0a8",
+    "maroon": "#db8b96",
+    "pink": "#c4e2f5"
+  }
+}
