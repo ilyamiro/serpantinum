@@ -23,7 +23,11 @@ BarFaceBase {
         let val = readSetting("dockApps", "", null);
         return Array.isArray(val) ? val : defaultApps;
     }
+    readonly property bool distinctPills: (module && module.distinctPills !== undefined)
+        ? Boolean(module.distinctPills)
+        : Boolean(readSetting("distinctPills", "", false))
     readonly property bool dockIconsOnly: Boolean(readSetting("dockIconsOnly", "", false))
+    readonly property bool showButtonBox: distinctPills && !dockIconsOnly
     readonly property bool dockEnableScrolling: Boolean(readSetting("dockEnableScrolling", "", false))
     readonly property int dockVisibleElements: {
         let v = parseInt(readSetting("dockVisibleElements", "", 7));

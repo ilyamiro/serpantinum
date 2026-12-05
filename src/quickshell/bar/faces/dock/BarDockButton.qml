@@ -64,7 +64,7 @@ Item {
         anchors.fill: parent
         radius: dockButton.cornerRadius
         clip: true
-        color: (face.dockIconsOnly || btnGlass.active)
+        color: (!face.showButtonBox || btnGlass.active)
             ? "transparent"
             : Qt.alpha(btnMa.pressed ? Qt.darker(ThemeBackend.surface0, 1.12) : (btnMa.containsMouse ? Qt.lighter(ThemeBackend.surface0, 1.12) : ThemeBackend.surface0), face.barOpacity)
 
@@ -74,7 +74,7 @@ Item {
 
         GlassFill {
             id: btnGlass
-            allowed: !face.dockIconsOnly
+            allowed: face.showButtonBox
             anchors.fill: parent
             radius: parent.radius
             tintColor: ThemeBackend.surface0
@@ -98,7 +98,7 @@ Item {
         Image {
             id: appIcon
             anchors.fill: parent
-            anchors.margins: face.dockIconsOnly ? Math.max(1, Math.round(dockButton.btnSize * 0.06)) : Math.max(2, Math.round(dockButton.btnSize * 0.14))
+            anchors.margins: !face.showButtonBox ? Math.max(1, Math.round(dockButton.btnSize * 0.06)) : Math.max(2, Math.round(dockButton.btnSize * 0.14))
             fillMode: Image.PreserveAspectFit
             asynchronous: true
             smooth: true
@@ -132,7 +132,7 @@ Item {
             anchors.fill: parent
             radius: dockButton.cornerRadius
             color: "#ffffff"
-            visible: !face.dockIconsOnly
+            visible: face.showButtonBox
             opacity: dockButton.flashOpacity
             PropertyAnimation on opacity {
                 id: btnFlashAnim

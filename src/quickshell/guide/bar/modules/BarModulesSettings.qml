@@ -105,6 +105,7 @@ GuideTab {
     readonly property var barValues: barCfg.values
     readonly property string barPosition: String(barValues.position !== undefined ? barValues.position : "top")
     readonly property bool isSideBar: barPosition === "left" || barPosition === "right"
+    readonly property bool distinctPills: Boolean(barValues.distinctPills)
 
     readonly property string workspacesStyle: String(barValues.workspacesStyle || "pills")
     readonly property int workspaceCount: Number(barValues.workspaceCount !== undefined ? barValues.workspaceCount : 8)
@@ -385,14 +386,6 @@ GuideTab {
             list.splice(idx, 1);
             barCfg.set("dockApps", list);
         }
-    }
-
-    function moveBarDockApp(fromIdx, toIdx) {
-        let list = dockApps ? dockApps.slice() : [];
-        if (fromIdx < 0 || fromIdx >= list.length || toIdx < 0 || toIdx >= list.length || fromIdx === toIdx) return;
-        let item = list.splice(fromIdx, 1)[0];
-        list.splice(toIdx, 0, item);
-        barCfg.set("dockApps", list);
     }
 
     onVisibleChanged: {

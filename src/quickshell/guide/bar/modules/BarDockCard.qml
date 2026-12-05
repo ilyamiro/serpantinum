@@ -13,6 +13,7 @@ BarModuleCard {
 
     widgetComponent: Component {
         BarPreviewWidget {
+            property bool distinctPills: tab.distinctPills
             property var dockApps: tab.dockApps
             property bool dockIconsOnly: tab.dockIconsOnly
             property bool dockEnableScrolling: tab.dockEnableScrolling
@@ -39,6 +40,7 @@ BarModuleCard {
     }
 
     SettingsRow {
+        id: appsRow
         rootObj: card.rootObj
         settingId: "bar_dock_apps"
         searchKeywords: "bar dock bardock applications apps pins shortcuts favorites add remove edit"
@@ -47,29 +49,26 @@ BarModuleCard {
         title: I18n.t("guide.bar.dock.apps.title", "Applications")
         description: I18n.t("guide.bar.dock.apps.desc", "Add, remove or reorder applications displayed in the bar dock")
 
-        RowLayout {
-            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-            spacing: rootObj.s(10)
+        Text {
+            Layout.alignment: Qt.AlignVCenter
+            text: "(" + card.tab.dockApps.length + " " + (card.tab.dockApps.length === 1 ? I18n.t("guide.dock.apps.singular", "app") : I18n.t("guide.dock.apps.plural", "apps")) + ")"
+            font.family: ThemeBackend.fontFamily
+            font.pixelSize: rootObj.s(11)
+            color: ThemeBackend.subtext0
+        }
 
-            Text {
-                text: "(" + card.tab.dockApps.length + " " + (card.tab.dockApps.length === 1 ? I18n.t("guide.dock.apps.singular", "app") : I18n.t("guide.dock.apps.plural", "apps")) + ")"
-                font.family: ThemeBackend.fontFamily
-                font.pixelSize: rootObj.s(11)
-                color: ThemeBackend.subtext0
-            }
-
-            ClickButton {
-                implicitHeight: rootObj.s(32)
-                horizontalPadding: rootObj.s(14)
-                cornerRadius: ThemeBackend.borderRadius
-                buttonText: I18n.t("guide.dock.apps.enter_edit", "Edit")
-                buttonIcon: "󰏫"
-                iconFontSize: rootObj.s(14)
-                textFontSize: rootObj.s(12)
-                accentColor: ThemeBackend.mauve
-                textColor: ThemeBackend.crust
-                onClicked: card.tab.openDockAppPicker()
-            }
+        ClickButton {
+            Layout.alignment: Qt.AlignVCenter
+            implicitHeight: rootObj.s(32)
+            horizontalPadding: rootObj.s(14)
+            cornerRadius: ThemeBackend.borderRadius
+            buttonText: I18n.t("guide.dock.apps.enter_edit", "Edit")
+            buttonIcon: "󰏫"
+            iconFontSize: rootObj.s(14)
+            textFontSize: rootObj.s(12)
+            accentColor: ThemeBackend.mauve
+            textColor: ThemeBackend.crust
+            onClicked: card.tab.openDockAppPicker()
         }
 
         bottomContent: ColumnLayout {
@@ -79,12 +78,10 @@ BarModuleCard {
             GridLayout {
                 id: appsGrid
                 Layout.fillWidth: true
-                columns: width < rootObj.s(500) ? 1 : 2
+                columns: 3
                 rowSpacing: rootObj.s(8)
                 columnSpacing: rootObj.s(8)
                 visible: card.tab.dockApps.length > 0
-
-                property real colWidth: Math.max(0, (width - columnSpacing * (columns - 1)) / columns)
 
                 Repeater {
                     model: card.tab.dockApps
@@ -93,11 +90,12 @@ BarModuleCard {
                         required property var modelData
                         required property int index
 
-                        Layout.preferredWidth: appsGrid.colWidth
-                        Layout.maximumWidth: appsGrid.colWidth
-                        Layout.fillWidth: false
+                        Layout.fillWidth: true
+                        Layout.preferredWidth: 1
+                        Layout.minimumWidth: 0
                         Layout.preferredHeight: rootObj.s(48)
                         radius: ThemeBackend.borderRadius
+                        clip: true
                         color: appCardGlass.active ? "transparent" : Qt.alpha(ThemeBackend.surface0, 0.55)
 
                         GlassFill {
@@ -117,6 +115,8 @@ BarModuleCard {
                             Rectangle {
                                 implicitWidth: rootObj.s(32)
                                 implicitHeight: rootObj.s(32)
+                                Layout.preferredWidth: rootObj.s(32)
+                                Layout.preferredHeight: rootObj.s(32)
                                 Layout.alignment: Qt.AlignVCenter
                                 radius: Math.round(rootObj.s(32) * 0.28)
                                 color: iconGlass.active ? "transparent" : ThemeBackend.surface0
@@ -166,6 +166,7 @@ BarModuleCard {
 
                             ColumnLayout {
                                 Layout.fillWidth: true
+                                Layout.minimumWidth: 0
                                 Layout.alignment: Qt.AlignVCenter
                                 spacing: rootObj.s(1)
 
@@ -189,42 +190,27 @@ BarModuleCard {
                                 }
                             }
 
-                            IconButton {
-                                visible: card.tab.dockApps.length > 1
-                                enabled: appItemCard.index > 0
-                                opacity: enabled ? 1.0 : 0.35
-                                size: rootObj.s(24)
-                                cornerRadius: Math.min(ThemeBackend.borderRadius, rootObj.s(6))
-                                buttonIcon: "󰅁"
-                                iconFontSize: rootObj.s(14)
-                                accentColor: ThemeBackend.surface1
-                                textColor: ThemeBackend.text
-                                Layout.alignment: Qt.AlignVCenter
-                                onClicked: card.tab.moveBarDockApp(appItemCard.index, appItemCard.index - 1)
-                            }
-
-                            IconButton {
-                                visible: card.tab.dockApps.length > 1
-                                enabled: appItemCard.index < card.tab.dockApps.length - 1
-                                opacity: enabled ? 1.0 : 0.35
-                                size: rootObj.s(24)
-                                cornerRadius: Math.min(ThemeBackend.borderRadius, rootObj.s(6))
-                                buttonIcon: "󰅂"
-                                iconFontSize: rootObj.s(14)
-                                accentColor: ThemeBackend.surface1
-                                textColor: ThemeBackend.text
-                                Layout.alignment: Qt.AlignVCenter
-                                onClicked: card.tab.moveBarDockApp(appItemCard.index, appItemCard.index + 1)
-                            }
-
                             DeleteButton {
                                 size: rootObj.s(26)
+                                Layout.preferredWidth: size
+                                Layout.preferredHeight: size
                                 cornerRadius: Math.min(ThemeBackend.borderRadius, rootObj.s(8))
                                 iconFontSize: rootObj.s(14)
                                 Layout.alignment: Qt.AlignVCenter
                                 onClicked: card.tab.removeBarDockAppAt(appItemCard.index)
                             }
                         }
+                    }
+                }
+
+                Repeater {
+                    model: {
+                        let rem = card.tab.dockApps.length % appsGrid.columns;
+                        return rem === 0 ? 0 : (appsGrid.columns - rem);
+                    }
+                    delegate: Item {
+                        Layout.fillWidth: true
+                        Layout.preferredWidth: 1
                     }
                 }
             }
@@ -246,6 +232,8 @@ BarModuleCard {
     }
 
     SettingsRow {
+        readonly property bool hideRow: !card.tab.distinctPills
+
         rootObj: card.rootObj
         settingId: "bar_dock_icons_only"
         searchKeywords: "bar dock bardock icons only minimal transparent tiles boxes"
@@ -253,6 +241,9 @@ BarModuleCard {
         icon: "󰀻"
         title: I18n.t("guide.dock.icons_only.title", "Icons only")
         description: I18n.t("guide.dock.icons_only.desc", "Hide the box behind each app and show only its icon")
+        visible: !hideRow
+        searchable: !hideRow
+        hiddenByConfig: hideRow
 
         Toggle {
             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
