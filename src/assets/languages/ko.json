@@ -568,7 +568,8 @@
         "clock": "시계",
         "notifications": "알림",
         "usage": "시스템 사용량",
-        "microphone": "마이크"
+        "microphone": "마이크",
+        "dock": "도크"
       },
       "position": {
         "title": "바 위치",
@@ -975,6 +976,13 @@
         "show_percent": {
           "title": "백분율 표시",
           "desc": "마이크 볼륨 백분율 표시"
+        }
+      },
+      "dock": {
+        "apps": {
+          "title": "애플리케이션",
+          "desc": "바 도크에 표시되는 애플리케이션을 추가, 제거하거나 순서를 변경합니다",
+          "empty": "바 도크에 구성된 애플리케이션이 없습니다"
         }
       }
     },

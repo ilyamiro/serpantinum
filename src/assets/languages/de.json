@@ -568,7 +568,8 @@
         "clock": "Uhr",
         "notifications": "Benachrichtigungen",
         "usage": "Systemauslastung",
-        "microphone": "Mikrofon"
+        "microphone": "Mikrofon",
+        "dock": "Dock"
       },
       "position": {
         "title": "Leistenposition",
@@ -975,6 +976,13 @@
         "show_percent": {
           "title": "Prozent anzeigen",
           "desc": "Mikrofonlautstärke in Prozent anzeigen"
+        }
+      },
+      "dock": {
+        "apps": {
+          "title": "Anwendungen",
+          "desc": "Anwendungen im Leisten-Dock hinzufügen, entfernen oder neu anordnen",
+          "empty": "Keine Anwendungen für das Leisten-Dock konfiguriert"
         }
       }
     },

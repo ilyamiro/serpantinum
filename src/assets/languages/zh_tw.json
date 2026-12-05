@@ -568,7 +568,8 @@
         "clock": "時鐘",
         "notifications": "通知",
         "usage": "系統使用情況",
-        "microphone": "麥克風"
+        "microphone": "麥克風",
+        "dock": "Dock"
       },
       "position": {
         "title": "狀態列位置",
@@ -975,6 +976,13 @@
         "show_percent": {
           "title": "顯示百分比",
           "desc": "顯示麥克風音量百分比"
+        }
+      },
+      "dock": {
+        "apps": {
+          "title": "應用程式",
+          "desc": "新增、移除或重新排序工具列 Dock 中顯示的應用程式",
+          "empty": "尚未為工具列 Dock 設定任何應用程式"
         }
       }
     },

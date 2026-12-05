@@ -90,6 +90,14 @@ let
     mediaTimeMode = mkOpt (types.enum [ "elapsed" "remaining" ]) "Time shown by the mini media style: time passed or time left.";
     weatherStyle = mkOpt (types.enum [ "default" "christmas" ]) "Weather module display style.";
     weatherShowIcon = mkOpt types.bool "Show the weather condition icon next to the temperature.";
+    dockApps = mkOpt (types.listOf (types.attrsOf types.anything)) "Pinned applications displayed in the bar dock module.";
+    dockIconsOnly = mkOpt types.bool "Hide the background tile behind each app icon in the bar dock.";
+    dockEnableScrolling = mkOpt types.bool "Limit visible items and allow scrolling in the bar dock.";
+    dockVisibleElements = mkOpt (types.ints.between 1 20) "Number of bar dock items visible at the same time when scrolling is enabled.";
+    dockFocusRunning = mkOpt types.bool "Focus an existing window instead of launching a new instance when clicking a bar dock app.";
+    dockShowRunningIndicators = mkOpt types.bool "Show running dot or pill indicators on open bar dock apps.";
+    dockShowRunningApps = mkOpt types.bool "Display unpinned running applications in the bar dock.";
+    dockRunningScope = mkOpt (types.enum [ "auto" "all" "output" "workspace" ]) "Filter running windows displayed and controlled by the bar dock.";
     groupColors = mkOpt (types.attrsOf types.str) "Hex accent colors keyed by grouped module pill ID, e.g. { g_sysmon = \"#ffb59c\"; }.";
     time = mkOption {
       type = freeform {

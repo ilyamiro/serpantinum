@@ -131,6 +131,19 @@ QtObject {
             expandGroupCross: true,
             face: "faces/focus/FocusFace.qml"
         },
+        "dock": {
+            name: typeof I18n !== "undefined" ? I18n.t("guide.bar.modules.dock", "Dock") : "Dock",
+            icon: "󰀻",
+            defaultVariant: "default",
+            styleKey: "",
+            accent: "mauve",
+            z: 1,
+            aliases: ["bardock", "bar-dock", "bar_dock"],
+            groupable: true,
+            defaultZone: "center",
+            expandGroupCross: true,
+            face: "faces/dock/BarDockFace.qml"
+        },
         "media": {
             name: typeof I18n !== "undefined" ? I18n.t("guide.bar.modules.media", "Media") : "Media",
             icon: "󰎈",

@@ -568,7 +568,8 @@
         "clock": "Đồng hồ",
         "notifications": "Thông báo",
         "usage": "Mức sử dụng hệ thống",
-        "microphone": "Micrô"
+        "microphone": "Micrô",
+        "dock": "Dock"
       },
       "position": {
         "title": "Vị trí thanh tác vụ",
@@ -975,6 +976,13 @@
         "show_percent": {
           "title": "Hiển thị phần trăm",
           "desc": "Hiển thị phần trăm âm lượng micrô"
+        }
+      },
+      "dock": {
+        "apps": {
+          "title": "Ứng dụng",
+          "desc": "Thêm, xóa hoặc sắp xếp lại các ứng dụng hiển thị trong dock trên thanh",
+          "empty": "Không có ứng dụng nào được cấu hình cho dock trên thanh"
         }
       }
     },

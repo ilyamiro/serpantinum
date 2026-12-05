@@ -100,7 +100,7 @@ DockWindowApps {
     property int dragSourceIndex: -1
     property int dropTargetIndex: -1
 
-    readonly property bool isDockMenuOpen: typeof DockAppMenuController !== "undefined" && DockAppMenuController.isVisible && (!DockAppMenuController.screen || !dockWindowRoot.screen || DockAppMenuController.screen.name === dockWindowRoot.screen.name)
+    readonly property bool isDockMenuOpen: typeof DockAppMenuController !== "undefined" && DockAppMenuController.isVisible && DockAppMenuController.source === "dock" && (!DockAppMenuController.screen || !dockWindowRoot.screen || DockAppMenuController.screen.name === dockWindowRoot.screen.name)
 
     EdgeAutohideController {
         id: autohideCtrl

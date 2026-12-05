@@ -568,7 +568,8 @@
         "clock": "Reloj",
         "notifications": "Notificaciones",
         "usage": "Uso del sistema",
-        "microphone": "Micrófono"
+        "microphone": "Micrófono",
+        "dock": "Dock"
       },
       "position": {
         "title": "Posición de la barra",
@@ -975,6 +976,13 @@
         "show_percent": {
           "title": "Mostrar porcentaje",
           "desc": "Mostrar el porcentaje de volumen del micrófono"
+        }
+      },
+      "dock": {
+        "apps": {
+          "title": "Aplicaciones",
+          "desc": "Añade, elimina o reordena las aplicaciones mostradas en el dock de la barra",
+          "empty": "No hay aplicaciones configuradas para el dock de la barra"
         }
       }
     },

@@ -158,6 +158,14 @@ The configuration file is located at `~/.config/serpantinum/settings.json` (or `
 | `bar.mediaTimeMode` | `string` | `"elapsed"` | Time shown by the `"mini"` media style: `"elapsed"` or `"remaining"`. |
 | `bar.weatherStyle` | `string` | `"default"` | Weather module visual style: `"default"` or `"christmas"`. |
 | `bar.weatherShowIcon` | `boolean` | `true` | Displays the weather condition icon next to the temperature. |
+| `bar.dockApps` | `array` | `[Kitty, Files]` | Pinned application entries (`{ name, comment, desktop_id, icon }`) shown in the bar dock module. |
+| `bar.dockIconsOnly` | `boolean` | `false` | Hides the tile background behind each app icon in the bar dock. |
+| `bar.dockEnableScrolling` | `boolean` | `false` | Limits visible bar dock items and enables wheel/touchpad scrolling. |
+| `bar.dockVisibleElements` | `integer` | `7` | Number of bar dock items visible at once when scrolling is enabled (`1` to `20`). |
+| `bar.dockFocusRunning` | `boolean` | `true` | Focuses an open window instead of launching a new instance on left-click. |
+| `bar.dockShowRunningIndicators` | `boolean` | `true` | Displays running indicator pills/dots on open apps in the bar dock. |
+| `bar.dockShowRunningApps` | `boolean` | `true` | Shows unpinned running applications in the bar dock. |
+| `bar.dockRunningScope` | `string` | `"auto"` | Scope for running windows: `"auto"`, `"all"`, `"output"`, or `"workspace"`. |
 
 ### Launcher
 

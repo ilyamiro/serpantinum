@@ -1713,7 +1713,8 @@
         "clock": "Zegar",
         "notifications": "Powiadomienia",
         "usage": "Użycie systemu",
-        "microphone": "Mikrofon"
+        "microphone": "Mikrofon",
+        "dock": "Dok"
       },
       "position": {
         "title": "Pozycja paska",
@@ -2120,6 +2121,13 @@
         "show_percent": {
           "title": "Pokaż procent",
           "desc": "Pokaż procent głośności mikrofonu"
+        }
+      },
+      "dock": {
+        "apps": {
+          "title": "Aplikacje",
+          "desc": "Dodaj, usuń lub zmień kolejność aplikacji wyświetlanych w doku na pasku",
+          "empty": "Brak skonfigurowanych aplikacji dla doku na pasku"
         }
       }
     },

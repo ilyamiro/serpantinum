@@ -568,7 +568,8 @@
         "clock": "Klok",
         "notifications": "Meldingen",
         "usage": "Systeemgebruik",
-        "microphone": "Microfoon"
+        "microphone": "Microfoon",
+        "dock": "Dock"
       },
       "position": {
         "title": "Positie van balk",
@@ -975,6 +976,13 @@
         "show_percent": {
           "title": "Percentage tonen",
           "desc": "Microfoonvolume als percentage tonen"
+        }
+      },
+      "dock": {
+        "apps": {
+          "title": "Applicaties",
+          "desc": "Applicaties in het balk-dock toevoegen, verwijderen of herordenen",
+          "empty": "Geen applicaties geconfigureerd voor het balk-dock"
         }
       }
     },

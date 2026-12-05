@@ -95,6 +95,7 @@ Rectangle {
                 property string moduleLabel: {
                     if (moduleId === "left") return I18n.t("guide.bar.modules.actions");
                     if (moduleId === "workspaces") return I18n.t("guide.bar.modules.workspaces.name");
+                    if (moduleId === "dock") return I18n.t("guide.bar.modules.dock");
                     if (moduleId === "focus") return I18n.t("guide.bar.modules.focus");
                     if (moduleId === "timedate") return I18n.t("guide.bar.modules.timedate.name");
                     if (moduleId === "info") return I18n.t("guide.bar.modules.info");

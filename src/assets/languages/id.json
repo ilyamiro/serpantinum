@@ -568,7 +568,8 @@
         "clock": "Jam",
         "notifications": "Notifikasi",
         "usage": "Penggunaan sistem",
-        "microphone": "Mikrofon"
+        "microphone": "Mikrofon",
+        "dock": "Dok"
       },
       "position": {
         "title": "Posisi bilah",
@@ -975,6 +976,13 @@
         "show_percent": {
           "title": "Tampilkan persentase",
           "desc": "Tampilkan persentase volume mikrofon"
+        }
+      },
+      "dock": {
+        "apps": {
+          "title": "Aplikasi",
+          "desc": "Tambah, hapus, atau ubah urutan aplikasi yang ditampilkan di dok bilah",
+          "empty": "Tidak ada aplikasi yang dikonfigurasikan untuk dok bilah"
         }
       }
     },

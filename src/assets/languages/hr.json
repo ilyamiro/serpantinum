@@ -568,7 +568,8 @@
         "notifications": "Obavijesti",
         "usage": "Korištenje sustava",
         "clock": "Sat",
-        "microphone": "Mikrofon"
+        "microphone": "Mikrofon",
+        "dock": "Dock"
       },
       "position": {
         "title": "Položaj trake",
@@ -975,6 +976,13 @@
         "show_percent": {
           "title": "Prikaži postotak",
           "desc": "Prikaži postotak glasnoće mikrofona"
+        }
+      },
+      "dock": {
+        "apps": {
+          "title": "Aplikacije",
+          "desc": "Dodajte, uklonite ili promijenite redoslijed aplikacija u docku na traci",
+          "empty": "Nijedna aplikacija nije konfigurirana za dock na traci"
         }
       }
     },

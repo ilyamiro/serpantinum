@@ -73,7 +73,7 @@ PopoutMenuWindow {
     readonly property real itemRadius: Math.max(s(8), boxRadius - s(4))
     readonly property real windowItemRadius: Math.max(s(7), boxRadius - s(4))
 
-    readonly property real menuOffset: s(16) + (dockSettings.floating ? s(8) : 0)
+    readonly property real menuOffset: DockAppMenuController.source === "bardock" ? s(10) : (s(16) + (dockSettings.floating ? s(8) : 0))
     readonly property real dockButtonSize: DockAppMenuController.buttonSize > 0 ? DockAppMenuController.buttonSize : (dockSettings.elementSize ? s(dockSettings.elementSize) : s(44))
 
     readonly property real computedTargetX: {

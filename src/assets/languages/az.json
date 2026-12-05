@@ -568,7 +568,8 @@
         "clock": "Saat",
         "notifications": "Bildirişlər",
         "usage": "Sistem istifadəsi",
-        "microphone": "Mikrofon"
+        "microphone": "Mikrofon",
+        "dock": "Tətbiq rəfi"
       },
       "position": {
         "title": "Zolağın mövqeyi",
@@ -975,6 +976,13 @@
         "show_percent": {
           "title": "Faizi göstər",
           "desc": "Mikrofonun səs səviyyəsini faizlə göstər"
+        }
+      },
+      "dock": {
+        "apps": {
+          "title": "Tətbiqlər",
+          "desc": "Panel tətbiq rəfində göstərilən tətbiqləri əlavə edin, silin və ya yenidən sıralayın",
+          "empty": "Panel tətbiq rəfinə heç bir tətbiq əlavə edilməyib"
         }
       }
     },

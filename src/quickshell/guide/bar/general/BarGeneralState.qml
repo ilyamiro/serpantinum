@@ -185,6 +185,7 @@ GuideTab {
         let labels = {
             "left": I18n.t("guide.bar.modules.actions"),
             "workspaces": I18n.t("guide.bar.modules.workspaces.name"),
+            "dock": I18n.t("guide.bar.modules.dock"),
             "focus": I18n.t("guide.bar.modules.focus"),
             "timedate": I18n.t("guide.bar.modules.timedate.name"),
             "info": I18n.t("guide.bar.modules.info"),
@@ -204,6 +205,7 @@ GuideTab {
         let icons = {
             "left": "󰍜",
             "workspaces": "󰮯",
+            "dock": "󰀻",
             "focus": "󰈈",
             "timedate": "󰃰",
             "info": "󰋼",

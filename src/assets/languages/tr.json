@@ -568,7 +568,8 @@
         "clock": "Saat",
         "notifications": "Bildirimler",
         "usage": "Sistem kullanımı",
-        "microphone": "Mikrofon"
+        "microphone": "Mikrofon",
+        "dock": "Dock"
       },
       "position": {
         "title": "Çubuk konumu",
@@ -975,6 +976,13 @@
         "show_percent": {
           "title": "Yüzdeyi göster",
           "desc": "Mikrofon ses seviyesini yüzde olarak göster"
+        }
+      },
+      "dock": {
+        "apps": {
+          "title": "Uygulamalar",
+          "desc": "Çubuk dock üzerinde gösterilen uygulamaları ekleyin, kaldırın veya sıralayın",
+          "empty": "Çubuk dock için yapılandırılmış uygulama yok"
         }
       }
     },

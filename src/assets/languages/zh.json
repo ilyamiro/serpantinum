@@ -568,7 +568,8 @@
         "clock": "时钟",
         "notifications": "通知",
         "usage": "系统使用情况",
-        "microphone": "麦克风"
+        "microphone": "麦克风",
+        "dock": "程序坞"
       },
       "position": {
         "title": "顶栏位置",
@@ -975,6 +976,13 @@
         "show_percent": {
           "title": "显示百分比",
           "desc": "显示麦克风音量百分比"
+        }
+      },
+      "dock": {
+        "apps": {
+          "title": "应用程序",
+          "desc": "添加、移除或重新排序状态栏程序坞中显示的应用",
+          "empty": "未配置状态栏程序坞应用"
         }
       }
     },

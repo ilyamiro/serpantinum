@@ -110,6 +110,7 @@ DockWindowState {
     Connections {
         target: (typeof DockAppMenuController !== "undefined") ? DockAppMenuController : null
         function onRequestPin(dId, name, icon) {
+            if (DockAppMenuController.source !== "dock") return;
             let cid = (typeof AppMatcher !== "undefined") ? AppMatcher.canonicalId(dId) : String(dId).toLowerCase().replace(/\.desktop$/, "");
             for (let r = runningAppsModel.count - 1; r >= 0; r--) {
                 let rItem = runningAppsModel.get(r);
@@ -137,6 +138,7 @@ DockWindowState {
             dockWindow._syncRunningApps();
         }
         function onRequestUnpin(dId) {
+            if (DockAppMenuController.source !== "dock") return;
             let cid = (typeof AppMatcher !== "undefined") ? AppMatcher.canonicalId(dId) : dId.toLowerCase();
             for (let i = 0; i < dockAppsModel.count; i++) {
                 let it = dockAppsModel.get(i);

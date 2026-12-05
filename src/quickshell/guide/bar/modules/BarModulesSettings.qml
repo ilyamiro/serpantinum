@@ -60,7 +60,18 @@ GuideTab {
             "batShowIcon": true,
             "weatherStyle": "default",
             "weatherShowIcon": true,
-            "trayStyle": "default"
+            "trayStyle": "default",
+            "dockApps": [
+                { "name": "Kitty", "comment": "Fast, feature-rich, GPU based terminal", "desktop_id": "kitty.desktop", "icon": "kitty" },
+                { "name": "Files", "comment": "Access and organize files", "desktop_id": "ski.desktop", "icon": "ski" }
+            ],
+            "dockIconsOnly": false,
+            "dockEnableScrolling": false,
+            "dockVisibleElements": 7,
+            "dockFocusRunning": true,
+            "dockShowRunningIndicators": true,
+            "dockShowRunningApps": true,
+            "dockRunningScope": "auto"
         })
     }
 
@@ -203,6 +214,15 @@ GuideTab {
     readonly property bool weatherShowIcon: Boolean(barValues.weatherShowIcon !== undefined ? barValues.weatherShowIcon : true)
     readonly property string trayStyle: String(barValues.trayStyle || "default")
 
+    readonly property var dockApps: Array.isArray(barValues.dockApps) ? barValues.dockApps : []
+    readonly property bool dockIconsOnly: Boolean(barValues.dockIconsOnly)
+    readonly property bool dockEnableScrolling: Boolean(barValues.dockEnableScrolling)
+    readonly property int dockVisibleElements: (!isNaN(parseInt(barValues.dockVisibleElements)) && parseInt(barValues.dockVisibleElements) > 0) ? parseInt(barValues.dockVisibleElements) : 7
+    readonly property bool dockFocusRunning: Boolean(barValues.dockFocusRunning !== undefined ? barValues.dockFocusRunning : true)
+    readonly property bool dockShowRunningIndicators: Boolean(barValues.dockShowRunningIndicators !== undefined ? barValues.dockShowRunningIndicators : true)
+    readonly property bool dockShowRunningApps: Boolean(barValues.dockShowRunningApps !== undefined ? barValues.dockShowRunningApps : true)
+    readonly property string dockRunningScope: barValues.dockRunningScope ? String(barValues.dockRunningScope) : "auto"
+
     property real barOpacity: ThemeBackend.elementOpacity
 
     function setBarProp(key, value) {
@@ -281,6 +301,99 @@ GuideTab {
     function setMediaHideWhenIdle(val) { barCfg.set("mediaHideWhenIdle", val); }
     function setMediaStyle(styleName) { barCfg.set("mediaStyle", styleName); }
     function setMediaTimeMode(val) { barCfg.set("mediaTimeMode", val); }
+
+    function isAppInBarDock(desktopId) {
+        if (!desktopId) return false;
+        let target = String(desktopId).trim();
+        let targetLower = target.toLowerCase();
+        let targetNoExt = targetLower.endsWith(".desktop") ? targetLower.slice(0, -8) : targetLower;
+        let targetCid = (typeof AppMatcher !== "undefined") ? AppMatcher.canonicalId(target) : targetNoExt;
+        let list = dockApps || [];
+        for (let i = 0; i < list.length; i++) {
+            let it = list[i];
+            if (!it) continue;
+            let raw = String(it.desktop_id || it.id || "").trim();
+            if (!raw) continue;
+            if (raw === target) return true;
+            let rawLower = raw.toLowerCase();
+            if (rawLower === targetLower) return true;
+            let rawNoExt = rawLower.endsWith(".desktop") ? rawLower.slice(0, -8) : rawLower;
+            if (rawNoExt === targetNoExt) return true;
+            if (typeof AppMatcher !== "undefined") {
+                let rawCid = AppMatcher.canonicalId(raw);
+                if (rawCid && rawCid === targetCid) return true;
+            }
+        }
+        if (typeof AppMatcher !== "undefined") {
+            let targetRes = AppMatcher.resolve(target);
+            let targetResCid = targetRes ? AppMatcher.canonicalId(targetRes) : "";
+            for (let i = 0; i < list.length; i++) {
+                let it = list[i];
+                if (!it) continue;
+                let raw = String(it.desktop_id || it.id || "").trim();
+                if (!raw) continue;
+                let rawCid = AppMatcher.canonicalId(raw);
+                if (targetResCid && rawCid && rawCid === targetResCid) return true;
+                let rawRes = AppMatcher.resolve(raw);
+                let rawResCid = rawRes ? AppMatcher.canonicalId(rawRes) : "";
+                if (rawResCid && (rawResCid === targetCid || (targetResCid && rawResCid === targetResCid))) return true;
+            }
+        }
+        return false;
+    }
+
+    function addBarDockApp(entry) {
+        if (!entry) return;
+        let id = String(entry.id || entry.desktop_id || "").trim();
+        if (!id || isAppInBarDock(id)) return;
+        let list = dockApps ? dockApps.slice() : [];
+        list.push({
+            "name": entry.name || entry.title || id,
+            "comment": entry.comment || "",
+            "desktop_id": id,
+            "icon": entry.icon || ""
+        });
+        barCfg.set("dockApps", list);
+    }
+
+    function removeBarDockAppById(desktopId) {
+        if (!desktopId) return;
+        let target = String(desktopId).trim();
+        let targetLower = target.toLowerCase();
+        let targetNoExt = targetLower.endsWith(".desktop") ? targetLower.slice(0, -8) : targetLower;
+        let targetCid = (typeof AppMatcher !== "undefined") ? AppMatcher.canonicalId(target) : targetNoExt;
+        let list = dockApps ? dockApps.slice() : [];
+        for (let i = 0; i < list.length; i++) {
+            let it = list[i];
+            if (!it) continue;
+            let raw = String(it.desktop_id || it.id || "").trim();
+            let rawLower = raw.toLowerCase();
+            let rawNoExt = rawLower.endsWith(".desktop") ? rawLower.slice(0, -8) : rawLower;
+            let match = raw === target || rawLower === targetLower || rawNoExt === targetNoExt
+                || (typeof AppMatcher !== "undefined" && AppMatcher.canonicalId(raw) === targetCid);
+            if (match) {
+                list.splice(i, 1);
+                barCfg.set("dockApps", list);
+                return;
+            }
+        }
+    }
+
+    function removeBarDockAppAt(idx) {
+        let list = dockApps ? dockApps.slice() : [];
+        if (idx >= 0 && idx < list.length) {
+            list.splice(idx, 1);
+            barCfg.set("dockApps", list);
+        }
+    }
+
+    function moveBarDockApp(fromIdx, toIdx) {
+        let list = dockApps ? dockApps.slice() : [];
+        if (fromIdx < 0 || fromIdx >= list.length || toIdx < 0 || toIdx >= list.length || fromIdx === toIdx) return;
+        let item = list.splice(fromIdx, 1)[0];
+        list.splice(toIdx, 0, item);
+        barCfg.set("dockApps", list);
+    }
 
     onVisibleChanged: {
         if (!visible) barCfg.flush();
