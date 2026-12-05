@@ -80,7 +80,6 @@ GuideSearchAnchor 1.0 guide/GuideSearchAnchor.qml
 SettingsRow 1.0 guide/SettingsRow.qml
 SettingsGroup 1.0 guide/SettingsGroup.qml
 SettingsBlob 1.0 guide/SettingsBlob.qml
-CollapsibleSection 1.0 guide/CollapsibleSection.qml
 RevealableSettingsRow 1.0 guide/RevealableSettingsRow.qml
 DragChipEditor 1.0 guide/DragChipEditor.qml
 GuideScrollView 1.0 guide/GuideScrollView.qml
