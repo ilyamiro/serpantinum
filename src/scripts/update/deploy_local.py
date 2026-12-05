@@ -88,7 +88,7 @@ def _read_local_daemon_pins(repo_root: Path) -> dict[str, str]:
     mapping = (
         ("serpantinum-core", "nix/core.nix", "0.9.0"),
         ("serpantinum-audio", "nix/audio.nix", "0.4.1"),
-        ("serpantinum-gamma", "nix/gamma.nix", "0.7.0"),
+        ("serpantinum-gamma", "nix/gamma.nix", "0.7.1"),
     )
     pins: dict[str, str] = {}
     for name, nix_rel, default_ver in mapping:

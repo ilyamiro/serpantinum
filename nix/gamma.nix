@@ -4,13 +4,13 @@
 }:
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "serpantinum-gamma";
-  version = "0.7.0";
+  version = "0.7.1";
 
   src = fetchFromGitHub {
     owner = "ilyamiro";
     repo = "serpantinum-gamma";
     rev = "v${finalAttrs.version}";
-    hash = "sha256-1+vPg5TvFeEAT+LEhOIAtl0qZhGlNqRx5py7vr5a+vM=";
+    hash = "sha256-mEqPzOYwvnHjXpxYS7ko4x2bmNcpSS6RfEcHaYhkSLQ=";
   };
 
   cargoHash = "sha256-3UeKkkzuINTKjvASjxc2BvKnLcHosFryO/N81pNl+ic=";
