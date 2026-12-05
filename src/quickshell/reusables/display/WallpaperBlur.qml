@@ -142,11 +142,20 @@ Item {
         if (root.liquid && root.consumers > 0 && root.texture) root.texture.scheduleUpdate();
     }
 
-    onWidthChanged: refreshTexture()
-    onHeightChanged: refreshTexture()
+    onWidthChanged: {
+        refreshTexture();
+        pokeTrack();
+    }
+    onHeightChanged: {
+        refreshTexture();
+        pokeTrack();
+    }
     onNewSourceChanged: refreshTexture()
     onOldSourceChanged: refreshTexture()
-    onRevisionChanged: refreshTexture()
+    onRevisionChanged: {
+        refreshTexture();
+        pokeTrack();
+    }
     onConsumersChanged: refreshTexture()
     onLiquidChanged: refreshTexture()
     onTintChanged: refreshTexture()
@@ -235,11 +244,8 @@ Item {
 
     onXChanged: pokeTrack()
     onYChanged: pokeTrack()
-    onWidthChanged: pokeTrack()
-    onHeightChanged: pokeTrack()
     onRotationChanged: pokeTrack()
     onScaleChanged: pokeTrack()
-    onRevisionChanged: pokeTrack()
 
     onActiveChanged: {
         if (active) {
