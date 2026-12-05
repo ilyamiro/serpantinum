@@ -1,6 +1,6 @@
 # Serpantinum presets worker
 
-Cloudflare Worker behind `https://api.serpantinum.dev`, also reachable at `https://serpantinum-presets.ilyamiro-work.workers.dev` for installed shells. It stores metadata, sessions, likes and counters in D1 and writes preset files to the GitHub repo `ilyamiro/serpantinum-presets`. No bulk bytes are served by Cloudflare: preview, `preset.json` and wallpaper are fetched straight from GitHub.
+Cloudflare Worker behind `https://api.serpantinum.dev`, also reachable at `https://serpantinum-presets.ilyamiro-work.workers.dev` for shells released before the move. It stores metadata, sessions, likes and counters in D1 and writes preset files to the GitHub repo `ilyamiro/serpantinum-presets`. No bulk bytes are served by Cloudflare: preview, `preset.json` and wallpaper are fetched straight from GitHub.
 
 ## Local development
 
@@ -96,7 +96,7 @@ Nothing below has been run. Do it in this order.
    - optional `TELEGRAM_TOKEN`, `TELEGRAM_CHAT_ID` for new-upload notifications
 7. **Vars** in `wrangler.jsonc` are already set: `GITHUB_REPO=ilyamiro/serpantinum-presets`, `GITHUB_BRANCH=main`, `ADMIN_LOGINS=ilyamiro`, `ALLOWED_ORIGINS=https://serpantinum.dev` (dev adds `http://localhost:3000`), `ENVIRONMENT=production`. Do not set `ENVIRONMENT=dev` in production: it enables dev-login.
 8. **Deploy**: `npx wrangler deploy`.
-9. **Domain**: `routes` in `wrangler.jsonc` attaches the custom domain `api.serpantinum.dev` (the `serpantinum.dev` zone is on Cloudflare) and `workers_dev` keeps `serpantinum-presets.ilyamiro-work.workers.dev` up, because `apiBase` in `CommunityPresets.qml` points there. The edge cache only works on the custom domain. The zone's Browser Cache TTL is set to Respect Existing Headers, so browsers keep the worker's `max-age`.
+9. **Domain**: `routes` in `wrangler.jsonc` attaches the custom domain `api.serpantinum.dev` (the `serpantinum.dev` zone is on Cloudflare) and `workers_dev` keeps `serpantinum-presets.ilyamiro-work.workers.dev` up, because older shells still point `apiBase` in `CommunityPresets.qml` there. The edge cache only works on the custom domain. The zone's Browser Cache TTL is set to Respect Existing Headers, so browsers keep the worker's `max-age`.
 10. **Smoke test**: `curl https://api.serpantinum.dev/v1/presets` returns `{"presets":[],"next":null}`; `https://api.serpantinum.dev/v1/auth/dev-login?login=x` returns 404; sign in through the site, upload a preset, check the release `p-<id>` and `presets/<id>/` in the data repo.
 
 GitHub release asset digests (`sha256:...`) are compared with `wallpaperSha256` and `videoSha256` when GitHub returns them; the upload is rolled back on mismatch.

@@ -10,7 +10,7 @@ import "PresetLayout.js" as Layout
 Item {
     id: root
 
-    readonly property string apiBase: (Quickshell.env("SERPANTINUM_PRESETS_API") || "https://serpantinum-presets.ilyamiro-work.workers.dev").replace(/\/+$/, "")
+    readonly property string apiBase: (Quickshell.env("SERPANTINUM_PRESETS_API") || "https://api.serpantinum.dev").replace(/\/+$/, "")
     readonly property string siteBase: (Quickshell.env("SERPANTINUM_SITE") || "https://serpantinum.dev").replace(/\/+$/, "")
     readonly property string siteOrigin: (root.siteBase.match(/^https?:\/\/[^\/]+/) || [root.siteBase])[0]
     readonly property string uploadUrl: root.siteBase + "/presets/upload"
