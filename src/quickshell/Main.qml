@@ -48,6 +48,7 @@ ShellOverlayWindow {
         id: currentWidgetFile
         path: (typeof Caching !== "undefined" && Caching.runDir) ? (Caching.runDir + "/current_widget") : ""
         blockWrites: true
+        printErrors: false
     }
 
     Connections {

@@ -345,6 +345,7 @@ Scope {
                             id: widgetWatcher
                             path: (barWindowRoot.startupFilesReady && Caching.runDir) ? (Caching.runDir + "/current_widget") : ""
                             watchChanges: true
+                            printErrors: false
                             onFileChanged: reload()
                             onLoaded: {
                                 let txt = text().trim();
