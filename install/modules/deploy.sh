@@ -543,6 +543,109 @@ ensure_bin_symlink() {
     fi
 }
 
+copy_config_tree() {
+    local src_dir="${1%/}"
+    local target_dir="${2%/}"
+
+    local src_sub rel_sub dest_sub
+    while IFS= read -r -d '' src_sub; do
+        rel_sub="${src_sub#$src_dir/}"
+        dest_sub="$target_dir/$rel_sub"
+        if [ -L "$dest_sub" ]; then
+            if [ ! -d "$dest_sub" ] || [ ! -w "$dest_sub" ]; then
+                rm -f "$dest_sub"
+                mkdir -p "$dest_sub"
+            fi
+        elif [ -e "$dest_sub" ] && [ ! -d "$dest_sub" ]; then
+            rm -f "$dest_sub"
+            mkdir -p "$dest_sub"
+        else
+            mkdir -p "$dest_sub"
+        fi
+    done < <(find -H "$src_dir" -mindepth 1 -type d -print0)
+
+    local src_file rel_file dest_file
+    while IFS= read -r -d '' src_file; do
+        rel_file="${src_file#$src_dir/}"
+        dest_file="$target_dir/$rel_file"
+        if [ -d "$dest_file" ] && [ ! -L "$dest_file" ]; then
+            rm -rf "$dest_file"
+        fi
+        cp -P --remove-destination "$src_file" "$dest_file"
+    done < <(find -H "$src_dir" -mindepth 1 \( -type f -o -type l \) -print0)
+}
+
+deploy_extra_config() {
+    local src_cfg="${1%/}"
+    local dest_cfg="${2%/}"
+
+    if [ -d "$src_cfg" ]; then
+        if [ -L "$dest_cfg" ]; then
+            if [ ! -d "$dest_cfg" ] || [ ! -w "$dest_cfg" ]; then
+                rm -f "$dest_cfg"
+                mkdir -p "$dest_cfg"
+            fi
+        elif [ -e "$dest_cfg" ] && [ ! -d "$dest_cfg" ]; then
+            rm -f "$dest_cfg"
+            mkdir -p "$dest_cfg"
+        else
+            mkdir -p "$dest_cfg"
+        fi
+        copy_config_tree "$src_cfg" "$dest_cfg"
+    elif [ -f "$src_cfg" ]; then
+        mkdir -p "$(dirname "$dest_cfg")"
+        if [ -d "$dest_cfg" ] && [ ! -L "$dest_cfg" ]; then
+            rm -rf "$dest_cfg"
+        fi
+        cp -P --remove-destination "$src_cfg" "$dest_cfg"
+    fi
+}
+
+deploy_compositor_config() {
+    local src_dir="${1%/}"
+    local target_dir="${2%/}"
+    local backup_dir="${3%/}"
+
+    if [ -d "$target_dir" ] && [ -n "$(ls -A "$target_dir" 2>/dev/null)" ]; then
+        mkdir -p "$backup_dir"
+        cp -a "$target_dir/." "$backup_dir/" 2>/dev/null || true
+        chmod -R u+w "$backup_dir" 2>/dev/null || true
+    elif [ -f "$target_dir" ]; then
+        mkdir -p "$backup_dir"
+        cp -aL "$target_dir" "$backup_dir/" 2>/dev/null || true
+        chmod -R u+w "$backup_dir" 2>/dev/null || true
+    fi
+
+    local is_symlink_root=false
+    if [ -L "$target_dir" ]; then
+        if [ -d "$target_dir" ] && [ -w "$target_dir" ]; then
+            is_symlink_root=true
+        else
+            rm -f "$target_dir"
+        fi
+    elif [ -e "$target_dir" ] && [ ! -d "$target_dir" ]; then
+        rm -f "$target_dir"
+    fi
+
+    if [ "$is_symlink_root" != true ]; then
+        mkdir -p "$target_dir"
+    fi
+
+    copy_config_tree "$src_dir" "$target_dir"
+
+    if [ "$is_symlink_root" != true ]; then
+        local dest_file rel_path
+        while IFS= read -r -d '' dest_file; do
+            rel_path="${dest_file#$target_dir/}"
+            if [ ! -e "$src_dir/$rel_path" ] && [ ! -L "$src_dir/$rel_path" ]; then
+                rm -f "$dest_file"
+            fi
+        done < <(find "$target_dir" -mindepth 1 \( -type f -o -type l \) -print0)
+
+        find "$target_dir" -mindepth 1 -depth -type d -empty -delete 2>/dev/null || true
+    fi
+}
+
 deploy_package() {
     local REPO_ROOT="$1"
     local OLD_COMMIT="$2"
@@ -554,6 +657,7 @@ deploy_package() {
 
     local TARGET_BASE="${XDG_DATA_HOME:-$HOME/.local/share}/serpantinum"
     local CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
+    CONFIG_HOME="${CONFIG_HOME%/}"
     local STATE_DIR="${QS_STATE_DIR:-${XDG_STATE_HOME:-$HOME/.local/state}/serpantinum}"
     local BIN_DIR="$HOME/.local/bin"
     local SYS_BIN="${SERPANTINUM_SYSTEM_PREFIX:-/usr/local}/bin"
@@ -589,15 +693,7 @@ deploy_package() {
 
     if [ "$is_update" != "true" ]; then
         for cfg in "${EXTRA_CONFIGS[@]}"; do
-            local src_cfg="$REPO_ROOT/config/$cfg"
-            local dest_cfg="$CONFIG_HOME/$cfg"
-            if [ -d "$src_cfg" ]; then
-                mkdir -p "$dest_cfg"
-                cp -r "$src_cfg/." "$dest_cfg/"
-            elif [ -f "$src_cfg" ]; then
-                mkdir -p "$(dirname "$dest_cfg")"
-                cp "$src_cfg" "$dest_cfg"
-            fi
+            deploy_extra_config "$REPO_ROOT/config/$cfg" "$CONFIG_HOME/$cfg"
         done
 
         for comp in "${COMPOSITORS[@]}"; do
@@ -621,22 +717,7 @@ deploy_package() {
             fi
 
             if [ -n "$SRC_COMP_DIR" ]; then
-                if [ -d "$TARGET_CONFIG_DIR" ] && [ "$(ls -A "$TARGET_CONFIG_DIR" 2>/dev/null)" ]; then
-                    mkdir -p "$BACKUP_DIR"
-                    cp -a "$TARGET_CONFIG_DIR/." "$BACKUP_DIR/" 2>/dev/null || true
-                fi
-
-                mkdir -p "$TARGET_CONFIG_DIR"
-                cp -r "$SRC_COMP_DIR/." "$TARGET_CONFIG_DIR/"
-
-                find "$TARGET_CONFIG_DIR" -type f -o -type l | while IFS= read -r dest_file; do
-                    local rel_path="${dest_file#$TARGET_CONFIG_DIR/}"
-                    if [ ! -e "$SRC_COMP_DIR/$rel_path" ] && [ ! -L "$SRC_COMP_DIR/$rel_path" ]; then
-                        rm -f "$dest_file"
-                    fi
-                done
-
-                find "$TARGET_CONFIG_DIR" -depth -type d -empty ! -path "$TARGET_CONFIG_DIR" -delete 2>/dev/null || true
+                deploy_compositor_config "$SRC_COMP_DIR" "$TARGET_CONFIG_DIR" "$BACKUP_DIR"
             fi
         done
     fi
