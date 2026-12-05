@@ -23,6 +23,7 @@ GuideTab {
             "showNumLock": true,
             "showAirplane": true,
             "showKeyboardLayout": false,
+            "brightnessOnlyOnKeys": false,
             "attachToBar": true
         })
     }
@@ -35,6 +36,7 @@ GuideTab {
     readonly property bool showNumLock: Boolean(osdCfg.values.showNumLock !== undefined ? osdCfg.values.showNumLock : true)
     readonly property bool showAirplane: Boolean(osdCfg.values.showAirplane !== undefined ? osdCfg.values.showAirplane : true)
     readonly property bool showKeyboardLayout: Boolean(osdCfg.values.showKeyboardLayout !== undefined ? osdCfg.values.showKeyboardLayout : false)
+    readonly property bool brightnessOnlyOnKeys: Boolean(osdCfg.values.brightnessOnlyOnKeys !== undefined ? osdCfg.values.brightnessOnlyOnKeys : false)
     readonly property bool attachToBar: Boolean(osdCfg.values.attachToBar !== undefined ? osdCfg.values.attachToBar : true)
 
     readonly property bool isCustomPos: {
@@ -496,6 +498,28 @@ GuideTab {
                         handleOffColor: ThemeBackend.text
                         onToggled: function(c) {
                             osdTabRoot.updateOsdSetting("attachToBar", c);
+                        }
+                    }
+                }
+
+                SettingsRow {
+                    rootObj: osdTabRoot.rootObj
+                    settingId: "osd_brightness_keys"
+                    searchKeywords: "osd brightness backlight keys only automatic ambient light wluma popup"
+                    icon: "󰃟"
+                    title: I18n.t("guide.osd.brightness_keys.title", "Brightness popup only on key press")
+                    description: I18n.t("guide.osd.brightness_keys.desc", "Show the brightness OSD only for the brightness keys. Changes from other tools, such as automatic brightness, stay silent.")
+                    wrapText: true
+
+                    Toggle {
+                        Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                        checked: osdTabRoot.brightnessOnlyOnKeys
+                        accentColor: ThemeBackend.mauve
+                        baseColor: ThemeBackend.surface1
+                        handleColor: ThemeBackend.crust
+                        handleOffColor: ThemeBackend.text
+                        onToggled: function(c) {
+                            osdTabRoot.updateOsdSetting("brightnessOnlyOnKeys", c);
                         }
                     }
                 }

@@ -1353,6 +1353,10 @@
       },
       "keyboard_layout": {
         "title": "Show on keyboard layout"
+      },
+      "brightness_keys": {
+        "title": "Brightness popup only on key press",
+        "desc": "Show the brightness OSD only for the brightness keys. Changes from other tools, such as automatic brightness, stay silent."
       }
     },
     "common": {

@@ -1354,6 +1354,10 @@
       },
       "keyboard_layout": {
         "title": "Bei Tastaturlayout-Wechsel anzeigen"
+      },
+      "brightness_keys": {
+        "title": "Helligkeits-Popup nur bei Tastendruck",
+        "desc": "Das Helligkeits-OSD nur für die Helligkeitstasten anzeigen. Änderungen durch andere Programme, etwa automatische Helligkeit, bleiben still."
       }
     },
     "common": {
