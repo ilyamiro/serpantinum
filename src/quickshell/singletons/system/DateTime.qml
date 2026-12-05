@@ -121,7 +121,11 @@ Item {
             let curMin = Qt.formatDateTime(d, minuteFormat);
             if (root.minute !== curMin) root.minute = curMin;
 
-            let curHour = Qt.formatDateTime(d, hourFormat);
+            // Qt formats "h"/"hh" as 24-hour unless the pattern also contains
+            // an AM/PM marker, so add one and strip it off for 12-hour formats.
+            let curHour = root.is12Hour
+                ? Qt.formatDateTime(d, hourFormat + " AP").split(" ")[0]
+                : Qt.formatDateTime(d, hourFormat);
             if (root.hour !== curHour) root.hour = curHour;
 
             let curAmPm = amPmFormat !== "" ? Qt.formatDateTime(d, amPmFormat) : "";
