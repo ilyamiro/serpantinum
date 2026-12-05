@@ -28,16 +28,33 @@ BarFaceBase {
     readonly property bool isFaceVisible: isFocused
 
     readonly property real maxLength: s(300)
-    readonly property real crossThickness: isPreview
-        ? s(36)
-        : (module ? module.thickness : (parent ? (isVertical ? parent.width : parent.height) : s(36)))
 
     property real targetLength: (moduleActive && isFocused && faceLoader.item)
         ? Math.min(maxLength, isVertical ? faceLoader.item.implicitHeight : faceLoader.item.implicitWidth)
         : 0
 
-    implicitWidth: isVertical ? crossThickness : targetLength
-    implicitHeight: isVertical ? targetLength : crossThickness
+    function syncImplicitSize() {
+        let cross = isPreview
+            ? s(36)
+            : (module ? module.thickness : (parent ? (isVertical ? parent.width : parent.height) : s(36)));
+        implicitWidth = isVertical ? cross : targetLength;
+        implicitHeight = isVertical ? targetLength : cross;
+    }
+
+    onTargetLengthChanged: syncImplicitSize()
+    onIsVerticalChanged: syncImplicitSize()
+    onModuleChanged: syncImplicitSize()
+    onParentChanged: syncImplicitSize()
+    onIsPreviewChanged: syncImplicitSize()
+
+    Connections {
+        target: root.module
+        function onThicknessChanged() {
+            root.syncImplicitSize();
+        }
+    }
+
+    Component.onCompleted: Qt.callLater(root.syncImplicitSize)
 
     function faceSourceFor(style) {
         if (style === "prism") return Qt.resolvedUrl("PrismFace.qml");
