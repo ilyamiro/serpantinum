@@ -9,6 +9,8 @@ Item {
     clip: true
 
     property bool previewMode: false
+    // liquid glass digits that refract the wallpaper behind the widget (the "Liquid Glass" variant)
+    property bool liquid: false
 
     property real minWidth: 100
     property real minHeight: 120
@@ -149,10 +151,47 @@ Item {
         height: root.areaHeight
 
         Glyphs {
+            visible: !root.liquidActive
             col: ThemeBackend.text
             opacity: root.fillOpacity
             layer.enabled: true
             layer.smooth: true
+        }
+    }
+
+    // the widget picker preview has no wallpaper behind it, so it keeps the plain fill
+    readonly property bool liquidActive: root.liquid && !root.previewMode
+    readonly property real glassPad: root.stroke
+
+    Item {
+        id: glyphMask
+        x: digits.x - root.glassPad
+        y: digits.y - root.glassPad
+        width: digits.width + root.glassPad * 2
+        height: digits.height + root.glassPad * 2
+        visible: false
+        layer.enabled: root.liquidActive
+        layer.smooth: true
+
+        Glyphs {
+            visible: root.liquidActive
+            x: root.glassPad
+            y: root.glassPad
+            col: "white"
+        }
+    }
+
+    Loader {
+        active: root.liquidActive
+        x: glyphMask.x
+        y: glyphMask.y
+        width: glyphMask.width
+        height: glyphMask.height
+        sourceComponent: Component {
+            LiquidGlyphGlass {
+                maskSource: glyphMask
+                stroke: root.stroke
+            }
         }
     }
 
