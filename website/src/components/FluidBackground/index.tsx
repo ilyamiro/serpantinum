@@ -20,20 +20,20 @@ const SNAKE_SEG_LEN = 6.8;
 const MAX_TURN_PER_SEG = 0.26;
 const COS_MAX_TURN = Math.cos(MAX_TURN_PER_SEG);
 const SIN_MAX_TURN = Math.sin(MAX_TURN_PER_SEG);
-const MIN_TURN_RADIUS = 16;
+const MIN_TURN_RADIUS = 22;
 const MIN_CROSS_GAP = 10;
 const MAX_CROSS_REACH = 23;
 const INV_SEG_LEN = 1 / SNAKE_SEG_LEN;
 const CANVAS_OVERSCAN = 140;
 const HEADER_CLEARANCE = 35;
-const POINTER_IDLE_TIMEOUT = 5;
-const LOUNGE_ENTER_DIST = 60;
-const LOUNGE_ENTER_IDLE = 0.25;
-const LOUNGE_EXIT_DIST = 10;
-const LOUNGE_SPEED = 70;
-const LOUNGE_BLEND_RATE = 0.8;
-const ACCEL_UP_RATE = 24;
-const ACCEL_DOWN_RATE = 12;
+const POINTER_IDLE_TIMEOUT = 6.5;
+const LINGER_ENTER_DIST = 110;
+const LINGER_ENTER_IDLE = 0.65;
+const LINGER_EXIT_DIST = 14;
+const LINGER_BLEND_IN_RATE = 0.45;
+const LINGER_BLEND_OUT_RATE = 4.5;
+const ACCEL_UP_RATE = 18;
+const ACCEL_DOWN_RATE = 8.5;
 const WEAVE_AMPLITUDE = 9;
 const WEAVE_WAVENUMBER = (Math.PI * 2) / 200;
 const WEAVE_STEP = SNAKE_SEG_LEN * WEAVE_WAVENUMBER;
@@ -197,14 +197,20 @@ export default function FluidBackground(): React.JSX.Element {
     let pointerActive = false;
     let pointerClientX = viewportWidth * 0.55;
     let pointerClientY = viewportHeight * 0.45;
+    let pointerMovedClientX = pointerClientX;
+    let pointerMovedClientY = pointerClientY;
     let pointerLastMoveTime = -20;
     let pointerSurge = 0;
     let wasTrackingPointer = false;
-    let lounging = false;
-    let loungeSign = 1;
-    let loungeBlend = 0;
-    let loungeAnchorX = 0;
-    let loungeAnchorY = 0;
+    let lingering = false;
+    let lingerSide = 1;
+    let lingerBlend = 0;
+    let lingerAnchorX = 0;
+    let lingerAnchorY = 0;
+    let lingerTargetX = startX;
+    let lingerTargetY = startY;
+    let lingerSpeed = 88;
+    let lingerTimer = 0;
     let roamTargetX = containerWidth * 0.68;
     let roamTargetY = startY;
     let roamSpeed = 195;
@@ -321,6 +327,83 @@ export default function FluidBackground(): React.JSX.Element {
       roamTimer = 3.2 + Math.random() * 2.8;
     };
 
+    const pickLingerTarget = (
+      anchorX: number,
+      anchorY: number,
+      minY: number,
+      maxY: number,
+      initial: boolean,
+    ) => {
+      const safeMinX = 48;
+      const safeMaxX = Math.max(safeMinX + 40, containerWidth - 48);
+      const safeMinY = minY + 20;
+      const safeMaxY = Math.max(safeMinY + 40, maxY - 20);
+      const clampX = (x: number) => Math.max(safeMinX, Math.min(safeMaxX, x));
+      const clampY = (y: number) => Math.max(safeMinY, Math.min(safeMaxY, y));
+
+      if (initial) {
+        lingerSide = Math.random() < 0.5 ? 1 : -1;
+        const deflect = lingerSide * (0.2 + Math.random() * 0.65);
+        const travelAngle = headAngle + deflect;
+        const travelDist = 65 + Math.random() * 55;
+        let cx = jointX[0] + Math.cos(travelAngle) * travelDist;
+        let cy = jointY[0] + Math.sin(travelAngle) * travelDist;
+        const adx = cx - anchorX;
+        const ady = cy - anchorY;
+        const anchorDist = Math.sqrt(adx * adx + ady * ady);
+        if (anchorDist > 140) {
+          const pull = 140 / anchorDist;
+          cx = anchorX + adx * pull;
+          cy = anchorY + ady * pull;
+        }
+        cx = clampX(cx);
+        cy = clampY(cy);
+        const hdx = cx - jointX[0];
+        const hdy = cy - jointY[0];
+        if (hdx * hdx + hdy * hdy >= 3025) {
+          lingerTargetX = cx;
+          lingerTargetY = cy;
+          lingerSpeed = 76 + Math.random() * 34;
+          lingerTimer = 2.0 + Math.random() * 1.4;
+          return;
+        }
+      }
+
+      if (Math.random() < 0.65) {
+        lingerSide = -lingerSide;
+      }
+      const fromAnchorAngle = Math.atan2(jointY[0] - anchorY, jointX[0] - anchorX);
+      let bestX = clampX(anchorX + Math.cos(headAngle) * 70);
+      let bestY = clampY(anchorY + Math.sin(headAngle) * 70);
+      let bestScore = -Infinity;
+
+      for (let attempt = 0; attempt < 8; attempt++) {
+        const crossSide = attempt % 2 === 0;
+        const baseAngle = crossSide
+          ? fromAnchorAngle + Math.PI + (Math.random() - 0.5) * 1.6
+          : fromAnchorAngle + lingerSide * (0.9 + Math.random() * 1.5);
+        const radius = 34 + Math.random() * 106;
+        const cx = clampX(anchorX + Math.cos(baseAngle) * radius);
+        const cy = clampY(anchorY + Math.sin(baseAngle) * radius);
+        const hdx = cx - jointX[0];
+        const hdy = cy - jointY[0];
+        const headDist = Math.sqrt(hdx * hdx + hdy * hdy);
+        const turnPenalty = Math.abs(normalizeAngle(Math.atan2(hdy, hdx) - headAngle));
+        const distScore = headDist >= 85 ? 1 : headDist / 85 - 1;
+        const score = distScore * 2 - turnPenalty * 0.65;
+        if (score > bestScore) {
+          bestScore = score;
+          bestX = cx;
+          bestY = cy;
+        }
+      }
+
+      lingerTargetX = bestX;
+      lingerTargetY = bestY;
+      lingerSpeed = 72 + Math.random() * 40;
+      lingerTimer = 2.0 + Math.random() * 1.6;
+    };
+
     const stepSimulation = (dt: number) => {
       simTime += dt;
       const pointerIdleSec = simTime - pointerLastMoveTime;
@@ -332,48 +415,51 @@ export default function FluidBackground(): React.JSX.Element {
 
       let targetX: number;
       let targetY: number;
+      let lingerEase = 0;
       if (trackingPointer) {
-        targetX = Math.max(
+        const pointerX = Math.max(
           28,
           Math.min(containerWidth - 28, pointerClientX - containerRectLeft),
         );
         const pointerPageY = pointerClientY - containerRectTop;
-        targetY = Math.max(minHeadY, Math.min(maxHeadY, pointerPageY));
-        const cdx = jointX[0] - targetX;
-        const cdy = jointY[0] - targetY;
+        const pointerY = Math.max(minHeadY, Math.min(maxHeadY, pointerPageY));
+        const cdx = jointX[0] - pointerX;
+        const cdy = jointY[0] - pointerY;
         const cursorDist = Math.sqrt(cdx * cdx + cdy * cdy);
-        if (!lounging && cursorDist < LOUNGE_ENTER_DIST && pointerIdleSec > LOUNGE_ENTER_IDLE) {
-          lounging = true;
-          loungeBlend = 0;
-          loungeAnchorX = targetX;
-          loungeAnchorY = targetY;
-          loungeSign = Math.sin(headAngle) * cdx - Math.cos(headAngle) * cdy >= 0 ? 1 : -1;
+        if (!lingering && cursorDist < LINGER_ENTER_DIST && pointerIdleSec > LINGER_ENTER_IDLE) {
+          lingering = true;
+          lingerAnchorX = pointerX;
+          lingerAnchorY = pointerY;
+          pickLingerTarget(pointerX, pointerY, minHeadY, maxHeadY, true);
         } else if (
-          lounging &&
-          Math.abs(targetX - loungeAnchorX) + Math.abs(targetY - loungeAnchorY) > LOUNGE_EXIT_DIST
+          lingering &&
+          Math.abs(pointerX - lingerAnchorX) + Math.abs(pointerY - lingerAnchorY) > LINGER_EXIT_DIST
         ) {
-          lounging = false;
+          lingering = false;
         }
-        if (lounging) {
-          loungeBlend = Math.min(1, loungeBlend + dt * LOUNGE_BLEND_RATE);
-          const ease = loungeBlend * loungeBlend * (3 - 2 * loungeBlend);
-          const radius = 44 + Math.sin(simTime * 0.8) * 10;
-          const orbitAngle = Math.atan2(cdy, cdx) + loungeSign * 0.85;
-          const orbitX = targetX + Math.cos(orbitAngle) * radius;
-          const orbitY = targetY + Math.sin(orbitAngle) * radius;
-          const aheadX = jointX[0] + Math.cos(headAngle) * 100;
-          const aheadY = jointY[0] + Math.sin(headAngle) * 100;
-          targetX = Math.max(
-            28,
-            Math.min(containerWidth - 28, aheadX + (orbitX - aheadX) * ease),
-          );
-          targetY = Math.max(
-            minHeadY,
-            Math.min(maxHeadY, aheadY + (orbitY - aheadY) * ease),
-          );
+        if (lingering) {
+          lingerBlend = Math.min(1, lingerBlend + dt * LINGER_BLEND_IN_RATE);
+          lingerTimer -= dt;
+          const ldx = lingerTargetX - jointX[0];
+          const ldy = lingerTargetY - jointY[0];
+          if (lingerTimer <= 0 || ldx * ldx + ldy * ldy < 1600) {
+            pickLingerTarget(lingerAnchorX, lingerAnchorY, minHeadY, maxHeadY, false);
+          }
+        } else if (lingerBlend > 0) {
+          lingerBlend = Math.max(0, lingerBlend - dt * LINGER_BLEND_OUT_RATE);
         }
+        lingerEase = lingerBlend * lingerBlend * (3 - 2 * lingerBlend);
+        targetX = Math.max(
+          28,
+          Math.min(containerWidth - 28, pointerX + (lingerTargetX - pointerX) * lingerEase),
+        );
+        targetY = Math.max(
+          minHeadY,
+          Math.min(maxHeadY, pointerY + (lingerTargetY - pointerY) * lingerEase),
+        );
       } else {
-        lounging = false;
+        lingering = false;
+        lingerBlend = 0;
         const roamMinY = minHeadY + 24;
         const roamMaxY = Math.max(roamMinY + 80, visibleBottomY - 24);
         roamTimer -= dt;
@@ -439,23 +525,17 @@ export default function FluidBackground(): React.JSX.Element {
         }
       }
 
-      const stopRadius = trackingPointer ? 18 : 0;
+      const stopRadius = trackingPointer ? 18 * (1 - lingerEase) : 0;
       const effectiveDist = Math.max(0, dist - stopRadius);
       const turnAlignment = Math.max(0, Math.cos(rawDiff));
       const turnSlowdown = trackingPointer ? 0.65 + 0.35 * turnAlignment : 0.42 + 0.58 * turnAlignment;
 
       let desiredSpeed: number;
-      if (lounging) {
-        desiredSpeed = LOUNGE_SPEED * (0.7 + 0.3 * turnAlignment);
-      } else if (trackingPointer) {
-        if (effectiveDist < 1.5 && pointerIdleSec > 0.12) {
-          desiredSpeed = 0;
-        } else {
-          const speedCap = 1480 + pointerSurge * 256;
-          const baseSpeed = Math.min(speedCap, effectiveDist * 13.5);
-          const minCurveSpeed = effectiveDist > 6 ? 280 : 0;
-          desiredSpeed = Math.max(minCurveSpeed, baseSpeed) * turnSlowdown;
-        }
+      if (trackingPointer) {
+        const speedCap = 1480 + pointerSurge * 256;
+        const pursueSpeed = Math.min(speedCap, effectiveDist * 11.5) * turnSlowdown;
+        const targetLingerSpeed = lingerSpeed * (0.72 + 0.28 * turnAlignment);
+        desiredSpeed = pursueSpeed + (targetLingerSpeed - pursueSpeed) * lingerEase;
       } else {
         desiredSpeed = roamSpeed * (0.7 + 0.3 * turnAlignment);
       }
@@ -491,10 +571,9 @@ export default function FluidBackground(): React.JSX.Element {
         headingDiff = turnCommitSign * Math.abs(headingDiff);
       }
 
-      if (headSpeed > 4) {
-        const dynamicRadius = MIN_TURN_RADIUS + Math.min(22, headSpeed * 0.015);
-        const minTurnRate = trackingPointer && !lounging ? 7.5 : 3.5;
-        const maxTurnRate = Math.max(headSpeed / dynamicRadius, minTurnRate);
+      if (headSpeed > 1.5) {
+        const dynamicRadius = MIN_TURN_RADIUS + Math.min(26, headSpeed * 0.018);
+        const maxTurnRate = headSpeed / dynamicRadius;
         const maxStep = maxTurnRate * dt;
         const clampedTurn = Math.max(-maxStep, Math.min(maxStep, headingDiff));
         headAngle = normalizeAngle(headAngle + clampedTurn);
@@ -1093,15 +1172,24 @@ export default function FluidBackground(): React.JSX.Element {
       if (pointerActive && e.clientX === pointerClientX && e.clientY === pointerClientY) {
         return;
       }
+      const wasActive = pointerActive;
       pointerClientX = e.clientX;
       pointerClientY = e.clientY;
       pointerActive = true;
-      pointerLastMoveTime = simTime;
+      const mdx = e.clientX - pointerMovedClientX;
+      const mdy = e.clientY - pointerMovedClientY;
+      if (!wasActive || mdx * mdx + mdy * mdy >= 4) {
+        pointerMovedClientX = e.clientX;
+        pointerMovedClientY = e.clientY;
+        pointerLastMoveTime = simTime;
+      }
     };
 
     const handlePointerDown = (e: PointerEvent) => {
       pointerClientX = e.clientX;
       pointerClientY = e.clientY;
+      pointerMovedClientX = e.clientX;
+      pointerMovedClientY = e.clientY;
       pointerActive = true;
       pointerLastMoveTime = simTime;
       pointerSurge = 1;
