@@ -64,8 +64,8 @@ Item {
     readonly property real popupPadding: 4
     readonly property bool popupHovered: popupLoader.item !== null && popupLoader.item.listHovered
     property bool isHoveredOrHighlighted: (btnMa.containsMouse || root.action_highlight) && root.enabled
-    readonly property real charSlotStep: searchField.charSlotStep
-    readonly property real scrollOffset: searchField.scrollOffset
+    readonly property real charSlotStep: searchFieldLoader.item ? searchFieldLoader.item.charSlotStep : 0
+    readonly property real scrollOffset: searchFieldLoader.item ? searchFieldLoader.item.scrollOffset : 0
 
     signal valueChanged(int index, string value)
     signal selected(int index, string value)
@@ -248,7 +248,7 @@ Item {
     }
 
     function updateScroll() {
-        searchField.updateScroll();
+        if (searchFieldLoader.item) searchFieldLoader.item.updateScroll();
     }
 
     onOptionsChanged: {
