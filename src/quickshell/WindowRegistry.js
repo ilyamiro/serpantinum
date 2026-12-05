@@ -45,6 +45,7 @@ var SURFACES = {
         barRelative: false,
         draggable: true,
         preservePosition: true,
+        closeOnOutsideClick: true,
         exclusiveGroup: "popover",
         w: 1320,
         h: 825,
