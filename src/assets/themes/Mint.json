@@ -1,0 +1,28 @@
+{
+  "name": "Mint",
+  "isColorFocused": true,
+  "colors": {
+    "base": "#effbf8",
+    "mantle": "#e0f8f2",
+    "crust": "#d1f6ed",
+    "text": "#1e433b",
+    "subtext0": "#3e7a6c",
+    "subtext1": "#2e6155",
+    "surface0": "#d1f2eb",
+    "surface1": "#bcebe0",
+    "surface2": "#a8e3d5",
+    "overlay0": "#66b7a4",
+    "overlay1": "#50a591",
+    "overlay2": "#448878",
+    "mauve": "#1d9079",
+    "blue": "#1e8f7c",
+    "sapphire": "#248a8f",
+    "teal": "#1b8a74",
+    "green": "#2e8f60",
+    "yellow": "#948a2c",
+    "peach": "#4e8f80",
+    "red": "#ba585a",
+    "maroon": "#9c474b",
+    "pink": "#62878c"
+  }
+}

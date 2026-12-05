@@ -1,0 +1,28 @@
+{
+  "name": "Aurelia",
+  "isColorFocused": true,
+  "colors": {
+    "base": "#23210b",
+    "mantle": "#1a1808",
+    "crust": "#121005",
+    "text": "#f5f4e5",
+    "subtext0": "#d9d4a5",
+    "subtext1": "#e8e4c5",
+    "surface0": "#3b3714",
+    "surface1": "#514c1d",
+    "surface2": "#666026",
+    "overlay0": "#948b43",
+    "overlay1": "#b3a951",
+    "overlay2": "#c2ba70",
+    "mauve": "#efe58a",
+    "blue": "#ecd976",
+    "sapphire": "#e0dc80",
+    "teal": "#d4d47e",
+    "green": "#bddb80",
+    "yellow": "#fae47a",
+    "peach": "#f0c970",
+    "red": "#e8907d",
+    "maroon": "#d47975",
+    "pink": "#ebd494"
+  }
+}

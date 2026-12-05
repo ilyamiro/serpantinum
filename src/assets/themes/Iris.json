@@ -1,0 +1,28 @@
+{
+  "name": "Iris",
+  "isColorFocused": true,
+  "colors": {
+    "base": "#f2edfb",
+    "mantle": "#e7def9",
+    "crust": "#dccff7",
+    "text": "#2a1c45",
+    "subtext0": "#513b7c",
+    "subtext1": "#3e2c63",
+    "surface0": "#dbcff3",
+    "surface1": "#cbbaec",
+    "surface2": "#bba6e5",
+    "overlay0": "#8064ba",
+    "overlay1": "#6b4da8",
+    "overlay2": "#5a418b",
+    "mauve": "#5d26c9",
+    "blue": "#664cc9",
+    "sapphire": "#5260c9",
+    "teal": "#51759e",
+    "green": "#478a68",
+    "yellow": "#9c8134",
+    "peach": "#8664ba",
+    "red": "#c24c74",
+    "maroon": "#a13d60",
+    "pink": "#9954c2"
+  }
+}

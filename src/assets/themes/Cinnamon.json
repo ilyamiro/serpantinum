@@ -1,0 +1,28 @@
+{
+  "name": "Cinnamon",
+  "isColorFocused": true,
+  "colors": {
+    "base": "#faf3ea",
+    "mantle": "#f8ebdb",
+    "crust": "#f5e4cc",
+    "text": "#44331d",
+    "subtext0": "#7b603c",
+    "subtext1": "#624b2d",
+    "surface0": "#f2e2cc",
+    "surface1": "#ebd5b7",
+    "surface2": "#e3c7a3",
+    "overlay0": "#b99465",
+    "overlay1": "#a6804e",
+    "overlay2": "#896b43",
+    "mauve": "#a76320",
+    "blue": "#b86724",
+    "sapphire": "#ab6f32",
+    "teal": "#996c3a",
+    "green": "#5c8545",
+    "yellow": "#b8841f",
+    "peach": "#c96c24",
+    "red": "#ba4a34",
+    "maroon": "#993c2a",
+    "pink": "#bf6c54"
+  }
+}

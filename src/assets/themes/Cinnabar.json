@@ -1,0 +1,28 @@
+{
+  "name": "Cinnabar",
+  "isColorFocused": true,
+  "colors": {
+    "base": "#fcefef",
+    "mantle": "#f9e0e0",
+    "crust": "#f7d2d1",
+    "text": "#451d1c",
+    "subtext0": "#7d3d3b",
+    "subtext1": "#632d2c",
+    "surface0": "#f4d2d0",
+    "surface1": "#edbdbb",
+    "surface2": "#e6a9a7",
+    "overlay0": "#bb6663",
+    "overlay1": "#a94f4c",
+    "overlay2": "#8b4341",
+    "mauve": "#c1201a",
+    "blue": "#d13f3b",
+    "sapphire": "#bd4045",
+    "teal": "#a84a48",
+    "green": "#548a54",
+    "yellow": "#c77d28",
+    "peach": "#db5a3d",
+    "red": "#d42b2b",
+    "maroon": "#a82226",
+    "pink": "#d95768"
+  }
+}

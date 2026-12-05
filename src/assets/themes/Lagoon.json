@@ -1,0 +1,28 @@
+{
+  "name": "Lagoon",
+  "isColorFocused": true,
+  "colors": {
+    "base": "#091f21",
+    "mantle": "#061617",
+    "crust": "#040e0f",
+    "text": "#e4f5f6",
+    "subtext0": "#a4d7db",
+    "subtext1": "#c3e7e9",
+    "surface0": "#113739",
+    "surface1": "#1a4c50",
+    "surface2": "#236165",
+    "overlay0": "#409197",
+    "overlay1": "#4eafb6",
+    "overlay2": "#6dbfc5",
+    "mauve": "#8ae8ef",
+    "blue": "#6adced",
+    "sapphire": "#72c9f0",
+    "teal": "#64e3db",
+    "green": "#7ee3ba",
+    "yellow": "#cfe89e",
+    "peach": "#8edce6",
+    "red": "#eb9696",
+    "maroon": "#d97f8a",
+    "pink": "#b0dcf0"
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "name": "Honeycomb",
+  "isColorFocused": true,
+  "colors": {
+    "base": "#26240b",
+    "mantle": "#1c1a08",
+    "crust": "#141306",
+    "text": "#f6f4e5",
+    "subtext0": "#dad6a4",
+    "subtext1": "#e8e5c4",
+    "surface0": "#3e3a14",
+    "surface1": "#544f1c",
+    "surface2": "#696326",
+    "overlay0": "#958e41",
+    "overlay1": "#b4ac50",
+    "overlay2": "#c4bd6e",
+    "mauve": "#efe78a",
+    "blue": "#eedc76",
+    "sapphire": "#e0de7e",
+    "teal": "#d4d87e",
+    "green": "#bddb82",
+    "yellow": "#fbe67b",
+    "peach": "#f0cc6b",
+    "red": "#e8917c",
+    "maroon": "#d47a76",
+    "pink": "#edd896"
+  }
+}

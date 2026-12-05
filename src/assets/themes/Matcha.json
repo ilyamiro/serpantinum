@@ -1,0 +1,28 @@
+{
+  "name": "Matcha",
+  "isColorFocused": true,
+  "colors": {
+    "base": "#f0faee",
+    "mantle": "#e4f6e0",
+    "crust": "#d9f3d2",
+    "text": "#274120",
+    "subtext0": "#4c7642",
+    "subtext1": "#3a5e31",
+    "surface0": "#d8f0d2",
+    "surface1": "#c6e7be",
+    "surface2": "#b5deab",
+    "overlay0": "#7ab26c",
+    "overlay1": "#649f55",
+    "overlay2": "#548448",
+    "mauve": "#368f28",
+    "blue": "#488f42",
+    "sapphire": "#468a5e",
+    "teal": "#3e8560",
+    "green": "#3f8c38",
+    "yellow": "#998722",
+    "peach": "#a67b35",
+    "red": "#b8524a",
+    "maroon": "#99423d",
+    "pink": "#8c7a5c"
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "name": "Celestite",
+  "isColorFocused": true,
+  "colors": {
+    "base": "#0b1c22",
+    "mantle": "#081418",
+    "crust": "#050e11",
+    "text": "#e5f1f5",
+    "subtext0": "#a6cbd8",
+    "subtext1": "#c5dee7",
+    "surface0": "#14303a",
+    "surface1": "#1d424f",
+    "surface2": "#275464",
+    "overlay0": "#447d92",
+    "overlay1": "#5398b1",
+    "overlay2": "#71acc1",
+    "mauve": "#8ad8ef",
+    "blue": "#78d2f2",
+    "sapphire": "#89c4f7",
+    "teal": "#70dedd",
+    "green": "#8ce0c4",
+    "yellow": "#d6eaab",
+    "peach": "#9ad8eb",
+    "red": "#ea9ca6",
+    "maroon": "#da8894",
+    "pink": "#bddcf5"
+  }
+}

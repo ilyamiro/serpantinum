@@ -1,0 +1,28 @@
+{
+  "name": "Sunbeam",
+  "isColorFocused": true,
+  "colors": {
+    "base": "#fcfbec",
+    "mantle": "#fbf9dc",
+    "crust": "#faf7cc",
+    "text": "#46431b",
+    "subtext0": "#686431",
+    "subtext1": "#565225",
+    "surface0": "#f6f3cc",
+    "surface1": "#f0ecb6",
+    "surface2": "#eae5a1",
+    "overlay0": "#beb860",
+    "overlay1": "#aba549",
+    "overlay2": "#8d883f",
+    "mauve": "#8a7b0f",
+    "blue": "#918410",
+    "sapphire": "#87871d",
+    "teal": "#758526",
+    "green": "#5a8e30",
+    "yellow": "#9c8d0e",
+    "peach": "#ab7c18",
+    "red": "#ad5538",
+    "maroon": "#91452e",
+    "pink": "#a1823e"
+  }
+}

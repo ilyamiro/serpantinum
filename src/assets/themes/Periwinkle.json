@@ -1,0 +1,28 @@
+{
+  "name": "Periwinkle",
+  "isColorFocused": true,
+  "colors": {
+    "base": "#eeeffb",
+    "mantle": "#dfe1f9",
+    "crust": "#d0d3f7",
+    "text": "#1c1f45",
+    "subtext0": "#3b407c",
+    "subtext1": "#2c3063",
+    "surface0": "#d0d2f4",
+    "surface1": "#bbbeed",
+    "surface2": "#a6abe5",
+    "overlay0": "#6469ba",
+    "overlay1": "#4d53a8",
+    "overlay2": "#41468b",
+    "mauve": "#2732ce",
+    "blue": "#4358c9",
+    "sapphire": "#396ec2",
+    "teal": "#387c99",
+    "green": "#448a6a",
+    "yellow": "#9c8234",
+    "peach": "#6d6bb8",
+    "red": "#bf4e6c",
+    "maroon": "#9e3f5b",
+    "pink": "#8562c2"
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "name": "Sulfur",
+  "isColorFocused": true,
+  "colors": {
+    "base": "#21200a",
+    "mantle": "#181607",
+    "crust": "#100f05",
+    "text": "#f5f4e5",
+    "subtext0": "#d9d6a5",
+    "subtext1": "#e8e5c5",
+    "surface0": "#393713",
+    "surface1": "#4f4c1c",
+    "surface2": "#646026",
+    "overlay0": "#948e43",
+    "overlay1": "#b3ac51",
+    "overlay2": "#c2bd70",
+    "mauve": "#efe88a",
+    "blue": "#e6df74",
+    "sapphire": "#d8e07c",
+    "teal": "#d2db78",
+    "green": "#b8db7c",
+    "yellow": "#f7e672",
+    "peach": "#edd06c",
+    "red": "#e8927a",
+    "maroon": "#d97b73",
+    "pink": "#e8cf88"
+  }
+}

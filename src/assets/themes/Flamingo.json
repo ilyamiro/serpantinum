@@ -1,0 +1,28 @@
+{
+  "name": "Flamingo",
+  "isColorFocused": true,
+  "colors": {
+    "base": "#fcedf2",
+    "mantle": "#fbdde7",
+    "crust": "#facddc",
+    "text": "#461b29",
+    "subtext0": "#7d3b51",
+    "subtext1": "#642b3e",
+    "surface0": "#f6cddb",
+    "surface1": "#f1b7ca",
+    "surface2": "#eaa2ba",
+    "overlay0": "#be607f",
+    "overlay1": "#ab496a",
+    "overlay2": "#8d3f59",
+    "mauve": "#ca1c56",
+    "blue": "#cf3e76",
+    "sapphire": "#bd4786",
+    "teal": "#a3587a",
+    "green": "#508c64",
+    "yellow": "#ad8030",
+    "peach": "#d65678",
+    "red": "#d4335b",
+    "maroon": "#b0264a",
+    "pink": "#db4280"
+  }
+}

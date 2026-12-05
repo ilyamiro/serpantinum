@@ -1,0 +1,28 @@
+{
+  "name": "Porcelain",
+  "isColorFocused": true,
+  "colors": {
+    "base": "#f0f3fb",
+    "mantle": "#e1e8f7",
+    "crust": "#d3ddf5",
+    "text": "#1f2942",
+    "subtext0": "#405078",
+    "subtext1": "#2f3e5f",
+    "surface0": "#d3dcf2",
+    "surface1": "#bfccea",
+    "surface2": "#abbbe1",
+    "overlay0": "#6980b4",
+    "overlay1": "#536aa2",
+    "overlay2": "#465986",
+    "mauve": "#2452bc",
+    "blue": "#2c61ba",
+    "sapphire": "#2b75b5",
+    "teal": "#2c7d94",
+    "green": "#3e8766",
+    "yellow": "#998132",
+    "peach": "#5c74ad",
+    "red": "#ba5266",
+    "maroon": "#994255",
+    "pink": "#7869b3"
+  }
+}

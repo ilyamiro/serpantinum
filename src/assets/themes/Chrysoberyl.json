@@ -1,0 +1,28 @@
+{
+  "name": "Chrysoberyl",
+  "isColorFocused": true,
+  "colors": {
+    "base": "#1f210b",
+    "mantle": "#161708",
+    "crust": "#0f0f05",
+    "text": "#f4f5e6",
+    "subtext0": "#d5d7a7",
+    "subtext1": "#e5e7c6",
+    "surface0": "#363815",
+    "surface1": "#4b4d1e",
+    "surface2": "#5f6228",
+    "overlay0": "#8d9146",
+    "overlay1": "#abaf55",
+    "overlay2": "#bbbf73",
+    "mauve": "#ecef8a",
+    "blue": "#d4e67a",
+    "sapphire": "#cce084",
+    "teal": "#c0de8a",
+    "green": "#a8e084",
+    "yellow": "#e8ed7c",
+    "peach": "#e6d47a",
+    "red": "#e69488",
+    "maroon": "#d47d7d",
+    "pink": "#e6d69a"
+  }
+}

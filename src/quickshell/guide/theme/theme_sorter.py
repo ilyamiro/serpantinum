@@ -30,6 +30,18 @@ HUE_BUCKETS = [
 ]
 NEUTRAL_BUCKET = -1
 
+BUCKET_NAMES = {
+    NEUTRAL_BUCKET: "neutral",
+    0: "red",
+    1: "orange",
+    2: "yellow",
+    3: "green",
+    4: "cyan",
+    5: "blue",
+    6: "purple",
+    7: "pink",
+}
+
 def hex_to_rgb(hex_str):
     h = hex_str.lstrip("#")
     if len(h) != 6 or not re.fullmatch(r"[0-9a-fA-F]{6}", h):
@@ -191,15 +203,24 @@ def sort_themes(sys_dir, user_dir, cache_path):
             is_custom = data.get("isCustom", False)
             
             if name == "matugen":
+                data["colorFamily"] = "matugen"
+                data["lightnessGroup"] = "matugen"
+                data["hueAngle"] = -1.0
                 sort_key = (1, 0, 0, 0, name)
                 group_id = "matugen"
             elif is_custom:
+                data["colorFamily"] = BUCKET_NAMES.get(info["hue_bucket"], "neutral")
+                data["lightnessGroup"] = info["lightness_group"]
+                data["hueAngle"] = info["hue_angle"]
                 sort_key = (0, 0, 0, 0, name)
                 group_id = "user"
             else:
                 lightness = info["lightness"]
                 macro = 0 if info["lightness_group"] == "dark" else 1
                 bucket = info["hue_bucket"]
+                data["colorFamily"] = BUCKET_NAMES.get(bucket, "neutral")
+                data["lightnessGroup"] = info["lightness_group"]
+                data["hueAngle"] = info["hue_angle"]
                 
                 if bucket == NEUTRAL_BUCKET:
                     group_id = f"neutral_{info['lightness_group']}"

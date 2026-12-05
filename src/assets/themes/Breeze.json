@@ -1,0 +1,28 @@
+{
+  "name": "Breeze",
+  "isColorFocused": true,
+  "colors": {
+    "base": "#eefafb",
+    "mantle": "#dff7f7",
+    "crust": "#d1f4f5",
+    "text": "#1e4143",
+    "subtext0": "#3f7779",
+    "subtext1": "#2f5f60",
+    "surface0": "#d1f1f2",
+    "surface1": "#bce9ea",
+    "surface2": "#a9e0e2",
+    "overlay0": "#68b3b6",
+    "overlay1": "#51a1a4",
+    "overlay2": "#458587",
+    "mauve": "#208f92",
+    "blue": "#1f888f",
+    "sapphire": "#2682a3",
+    "teal": "#1c8787",
+    "green": "#338a6e",
+    "yellow": "#948630",
+    "peach": "#508a94",
+    "red": "#ba585f",
+    "maroon": "#9c474f",
+    "pink": "#64839c"
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "name": "Rosewater",
+  "isColorFocused": true,
+  "colors": {
+    "base": "#fbeef0",
+    "mantle": "#f8dfe2",
+    "crust": "#f6d1d4",
+    "text": "#441d21",
+    "subtext0": "#7b3c43",
+    "subtext1": "#622d32",
+    "surface0": "#f3d0d4",
+    "surface1": "#ecbbc0",
+    "surface2": "#e4a7ad",
+    "overlay0": "#b9656d",
+    "overlay1": "#a64e57",
+    "overlay2": "#89434a",
+    "mauve": "#b81e33",
+    "blue": "#c93b55",
+    "sapphire": "#b8405c",
+    "teal": "#a64d5d",
+    "green": "#5a8c5a",
+    "yellow": "#c47d2b",
+    "peach": "#d9594c",
+    "red": "#cf2d48",
+    "maroon": "#a8243c",
+    "pink": "#d95b7a"
+  }
+}

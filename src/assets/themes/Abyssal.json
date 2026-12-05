@@ -1,0 +1,28 @@
+{
+  "name": "Abyssal",
+  "isColorFocused": true,
+  "colors": {
+    "base": "#081d1c",
+    "mantle": "#051312",
+    "crust": "#030b0a",
+    "text": "#e5f6f5",
+    "subtext0": "#a4dad8",
+    "subtext1": "#c4e8e7",
+    "surface0": "#113534",
+    "surface1": "#194b49",
+    "surface2": "#23605e",
+    "overlay0": "#419592",
+    "overlay1": "#50b4b1",
+    "overlay2": "#6ec4c1",
+    "mauve": "#8aefec",
+    "blue": "#5fd9d4",
+    "sapphire": "#68c7e0",
+    "teal": "#5ad6c4",
+    "green": "#78dbb0",
+    "yellow": "#cde096",
+    "peach": "#88d4d4",
+    "red": "#e39196",
+    "maroon": "#cf7c85",
+    "pink": "#a4d4de"
+  }
+}

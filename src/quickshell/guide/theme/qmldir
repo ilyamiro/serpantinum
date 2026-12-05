@@ -5,6 +5,8 @@ ThemePresetTile 1.0 ThemePresetTile.qml
 ThemePresetDelegate 1.0 ThemePresetDelegate.qml
 ThemeAppearanceSection 1.0 ThemeAppearanceSection.qml
 ThemePresetsSection 1.0 ThemePresetsSection.qml
+ThemeMatugenBanner 1.0 ThemeMatugenBanner.qml
+ThemeColorWheel 1.0 ThemeColorWheel.qml
 ThemeChristmasRow 1.0 ThemeChristmasRow.qml
 ThemeCommunityBanner 1.0 ThemeCommunityBanner.qml
 ThemeChristmasScenery 1.0 ThemeChristmasScenery.qml

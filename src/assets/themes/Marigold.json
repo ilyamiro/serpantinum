@@ -1,0 +1,28 @@
+{
+  "name": "Marigold",
+  "isColorFocused": true,
+  "colors": {
+    "base": "#232009",
+    "mantle": "#191707",
+    "crust": "#111005",
+    "text": "#f6f4e4",
+    "subtext0": "#dbd4a4",
+    "subtext1": "#e9e4c3",
+    "surface0": "#3c3612",
+    "surface1": "#524b1b",
+    "surface2": "#685e24",
+    "overlay0": "#978b40",
+    "overlay1": "#b6a84e",
+    "overlay2": "#c5ba6d",
+    "mauve": "#efe28a",
+    "blue": "#f0d869",
+    "sapphire": "#e3da74",
+    "teal": "#d4d272",
+    "green": "#c2dc72",
+    "yellow": "#fae069",
+    "peach": "#f2c663",
+    "red": "#eb8e75",
+    "maroon": "#d6746b",
+    "pink": "#edd086"
+  }
+}

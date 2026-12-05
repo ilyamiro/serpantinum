@@ -1,0 +1,28 @@
+{
+  "name": "Sandstone",
+  "isColorFocused": true,
+  "colors": {
+    "base": "#faf3ec",
+    "mantle": "#f6eadd",
+    "crust": "#f4e1cf",
+    "text": "#42301f",
+    "subtext0": "#785c40",
+    "subtext1": "#5f472f",
+    "surface0": "#f0e0cf",
+    "surface1": "#e8d2bb",
+    "surface2": "#e0c4a7",
+    "overlay0": "#b48f69",
+    "overlay1": "#a27a53",
+    "overlay2": "#866646",
+    "mauve": "#a96223",
+    "blue": "#bd692d",
+    "sapphire": "#b06e3a",
+    "teal": "#9c6c42",
+    "green": "#5e874a",
+    "yellow": "#b88225",
+    "peach": "#cc6b2b",
+    "red": "#bf4d38",
+    "maroon": "#9e3f2e",
+    "pink": "#c46d58"
+  }
+}

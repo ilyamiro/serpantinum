@@ -1,0 +1,28 @@
+{
+  "name": "Peony",
+  "isColorFocused": true,
+  "colors": {
+    "base": "#fceef7",
+    "mantle": "#fadef0",
+    "crust": "#f8cfe9",
+    "text": "#461b36",
+    "subtext0": "#7d3b65",
+    "subtext1": "#642b4f",
+    "surface0": "#f5cfe7",
+    "surface1": "#eeb9db",
+    "surface2": "#e7a4ce",
+    "overlay0": "#bd619b",
+    "overlay1": "#ab4a87",
+    "overlay2": "#8d3f70",
+    "mauve": "#c5268b",
+    "blue": "#ba4599",
+    "sapphire": "#a64ea6",
+    "teal": "#915e8c",
+    "green": "#4e8a68",
+    "yellow": "#a68034",
+    "peach": "#c45ca0",
+    "red": "#c93e7a",
+    "maroon": "#a63064",
+    "pink": "#cc47a6"
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "name": "Moss",
+  "isColorFocused": true,
+  "colors": {
+    "base": "#0f200d",
+    "mantle": "#0b1709",
+    "crust": "#071006",
+    "text": "#e8f4e6",
+    "subtext0": "#b0d4aa",
+    "subtext1": "#cce5c8",
+    "surface0": "#1b3717",
+    "surface1": "#274b21",
+    "surface2": "#335f2c",
+    "overlay0": "#538c4a",
+    "overlay1": "#65aa5a",
+    "overlay2": "#80bb77",
+    "mauve": "#94ef8a",
+    "blue": "#94d996",
+    "sapphire": "#8fd4ab",
+    "teal": "#85d6a6",
+    "green": "#9ee08f",
+    "yellow": "#d9e38a",
+    "peach": "#c8db8a",
+    "red": "#e69a94",
+    "maroon": "#d48486",
+    "pink": "#c8e0b4"
+  }
+}

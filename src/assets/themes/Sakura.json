@@ -1,0 +1,28 @@
+{
+  "name": "Sakura",
+  "isColorFocused": true,
+  "colors": {
+    "base": "#fceef4",
+    "mantle": "#fbdeea",
+    "crust": "#f9cfe1",
+    "text": "#461b2e",
+    "subtext0": "#7d3b57",
+    "subtext1": "#642b44",
+    "surface0": "#f6cee0",
+    "surface1": "#f0b8d0",
+    "surface2": "#e9a3c1",
+    "overlay0": "#be6089",
+    "overlay1": "#ab4974",
+    "overlay2": "#8d3f61",
+    "mauve": "#ca216a",
+    "blue": "#c74484",
+    "sapphire": "#b54c91",
+    "teal": "#9c5c82",
+    "green": "#4f8c66",
+    "yellow": "#a88032",
+    "peach": "#cf5b84",
+    "red": "#cf3c68",
+    "maroon": "#ab2e55",
+    "pink": "#d4468e"
+  }
+}

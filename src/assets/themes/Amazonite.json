@@ -1,0 +1,28 @@
+{
+  "name": "Amazonite",
+  "isColorFocused": true,
+  "colors": {
+    "base": "#0a211e",
+    "mantle": "#071715",
+    "crust": "#05100e",
+    "text": "#e5f5f3",
+    "subtext0": "#a6d8d1",
+    "subtext1": "#c5e7e3",
+    "surface0": "#143934",
+    "surface1": "#1d4e48",
+    "surface2": "#27635b",
+    "overlay0": "#449288",
+    "overlay1": "#53b1a4",
+    "overlay2": "#71c1b6",
+    "mauve": "#8aefe2",
+    "blue": "#72e3d0",
+    "sapphire": "#7cd9e6",
+    "teal": "#6be0c8",
+    "green": "#88e6b8",
+    "yellow": "#d6eb9b",
+    "peach": "#9be0d6",
+    "red": "#e8979c",
+    "maroon": "#d9828c",
+    "pink": "#b8e0e8"
+  }
+}

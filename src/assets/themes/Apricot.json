@@ -1,0 +1,28 @@
+{
+  "name": "Apricot",
+  "isColorFocused": true,
+  "colors": {
+    "base": "#fcf3ed",
+    "mantle": "#fae9dc",
+    "crust": "#f9e0cd",
+    "text": "#462e1b",
+    "subtext0": "#7d573b",
+    "subtext1": "#64442b",
+    "surface0": "#f6decd",
+    "surface1": "#f0cfb7",
+    "surface2": "#e9c0a2",
+    "overlay0": "#be8960",
+    "overlay1": "#ab7449",
+    "overlay2": "#8d613f",
+    "mauve": "#c35d18",
+    "blue": "#d46a24",
+    "sapphire": "#c47233",
+    "teal": "#b0703a",
+    "green": "#5e8f48",
+    "yellow": "#c7881c",
+    "peach": "#de691f",
+    "red": "#cf4a32",
+    "maroon": "#b03d2a",
+    "pink": "#d66e56"
+  }
+}

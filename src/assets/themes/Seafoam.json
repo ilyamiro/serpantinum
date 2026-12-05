@@ -1,0 +1,28 @@
+{
+  "name": "Seafoam",
+  "isColorFocused": true,
+  "colors": {
+    "base": "#eefaf9",
+    "mantle": "#e0f7f5",
+    "crust": "#d2f4f1",
+    "text": "#1f423f",
+    "subtext0": "#407872",
+    "subtext1": "#2f5f5b",
+    "surface0": "#d1f1ee",
+    "surface1": "#bde9e5",
+    "surface2": "#aae1db",
+    "overlay0": "#69b4ad",
+    "overlay1": "#53a29a",
+    "overlay2": "#468680",
+    "mauve": "#1f8e83",
+    "blue": "#1f8c82",
+    "sapphire": "#248796",
+    "teal": "#1c877c",
+    "green": "#338c68",
+    "yellow": "#94872e",
+    "peach": "#528c88",
+    "red": "#ba585c",
+    "maroon": "#9c474d",
+    "pink": "#648594"
+  }
+}

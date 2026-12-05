@@ -1,0 +1,28 @@
+{
+  "name": "Eucalyptus",
+  "isColorFocused": true,
+  "colors": {
+    "base": "#eef9f3",
+    "mantle": "#e1f5e9",
+    "crust": "#d3f2e0",
+    "text": "#21402e",
+    "subtext0": "#447459",
+    "subtext1": "#335c45",
+    "surface0": "#d3eedf",
+    "surface1": "#bfe6d0",
+    "surface2": "#addcc1",
+    "overlay0": "#6eaf8a",
+    "overlay1": "#589c76",
+    "overlay2": "#4b8162",
+    "mauve": "#298956",
+    "blue": "#2f8a5f",
+    "sapphire": "#318773",
+    "teal": "#2b8274",
+    "green": "#328a52",
+    "yellow": "#91872e",
+    "peach": "#9e7c42",
+    "red": "#b55654",
+    "maroon": "#964646",
+    "pink": "#7d7d70"
+  }
+}
