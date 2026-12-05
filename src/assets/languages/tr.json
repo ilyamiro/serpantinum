@@ -984,6 +984,18 @@
           "desc": "Çubuk dock üzerinde gösterilen uygulamaları ekleyin, kaldırın veya sıralayın",
           "empty": "Çubuk dock için yapılandırılmış uygulama yok"
         }
+      },
+      "focus": {
+        "style": {
+          "title": "Odak stili",
+          "desc": "Etkin pencere modülünün görsel görünümünü seçin",
+          "name": {
+            "default": "Varsayılan",
+            "prism": "Prizma"
+          },
+          "default": "Etkin pencere başlığıyla yıldız simgesi düğmesi",
+          "prism": "Spektral kostikler ve kırılma dalgalı dikroik cam kapsül"
+        }
       }
     },
     "theme": {

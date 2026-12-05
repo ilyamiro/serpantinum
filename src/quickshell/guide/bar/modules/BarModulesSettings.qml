@@ -18,6 +18,7 @@ GuideTab {
         defaults: ({
             "position": "top",
             "workspacesStyle": "pills",
+            "focusStyle": "default",
             "workspaceCount": 8,
             "hideEmptyWorkspaces": false,
             "timeStyle": "classic",
@@ -78,6 +79,7 @@ GuideTab {
     readonly property var fallbackStyleKeys: ({
         "left": "menuStyle",
         "workspaces": "workspacesStyle",
+        "focus": "focusStyle",
         "timedate": "timeStyle",
         "sysmon": "sysmonStyle",
         "wellbeing": "wellbeingStyle",
@@ -162,6 +164,7 @@ GuideTab {
 
     readonly property var menuStyles: BarModuleRegistry.variantList("left")
     readonly property var workspaceStyles: BarModuleRegistry.variantList("workspaces")
+    readonly property var focusStyles: BarModuleRegistry.variantList("focus")
     readonly property var timeStyles: BarModuleRegistry.variantList("timedate")
     readonly property var batStyles: BarModuleRegistry.variantList("bat")
     readonly property var wifiStyles: BarModuleRegistry.variantList("wifi")
@@ -214,6 +217,7 @@ GuideTab {
     readonly property string weatherStyle: String(barValues.weatherStyle || "default")
     readonly property bool weatherShowIcon: Boolean(barValues.weatherShowIcon !== undefined ? barValues.weatherShowIcon : true)
     readonly property string trayStyle: String(barValues.trayStyle || "default")
+    readonly property string focusStyle: String(barValues.focusStyle || "default")
 
     readonly property var dockApps: Array.isArray(barValues.dockApps) ? barValues.dockApps : []
     readonly property bool dockIconsOnly: Boolean(barValues.dockIconsOnly)
@@ -254,6 +258,7 @@ GuideTab {
     }
 
     function setWorkspacesStyle(styleName) { barCfg.set("workspacesStyle", styleName); }
+    function setFocusStyle(styleName) { barCfg.set("focusStyle", styleName); }
     function setWorkspaceCount(count) { barCfg.set("workspaceCount", count); }
     function setHideEmptyWorkspaces(val) { barCfg.set("hideEmptyWorkspaces", val); }
 

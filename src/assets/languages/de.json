@@ -984,6 +984,18 @@
           "desc": "Anwendungen im Leisten-Dock hinzufügen, entfernen oder neu anordnen",
           "empty": "Keine Anwendungen für das Leisten-Dock konfiguriert"
         }
+      },
+      "focus": {
+        "style": {
+          "title": "Fokus-Stil",
+          "desc": "Visuelles Erscheinungsbild des Moduls für das aktive Fenster wählen",
+          "name": {
+            "default": "Standard",
+            "prism": "Prisma"
+          },
+          "default": "Stern-Symbolbutton mit dem Titel des aktiven Fensters",
+          "prism": "Dichroitische Glaskapsel mit Spektralkaustik und Brechungswelle"
+        }
       }
     },
     "theme": {

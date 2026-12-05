@@ -984,6 +984,18 @@
           "desc": "Adicione, remova ou reordene os aplicativos exibidos na dock da barra",
           "empty": "Nenhum aplicativo configurado para a dock da barra"
         }
+      },
+      "focus": {
+        "style": {
+          "title": "Estilo de foco",
+          "desc": "Escolha a aparência visual do módulo da janela ativa",
+          "name": {
+            "default": "Padrão",
+            "prism": "Prisma"
+          },
+          "default": "Botão com ícone de estrela e o título da janela ativa",
+          "prism": "Cápsula de vidro dicroico com cáusticas espectrais e onda de refração"
+        }
       }
     },
     "theme": {

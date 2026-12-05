@@ -984,6 +984,18 @@
           "desc": "Add, remove or reorder applications displayed in the bar dock",
           "empty": "No applications configured for the bar dock"
         }
+      },
+      "focus": {
+        "style": {
+          "title": "Focus style",
+          "desc": "Choose the visual appearance of the active window module",
+          "name": {
+            "default": "Default",
+            "prism": "Prism"
+          },
+          "default": "Star icon button with the active window title",
+          "prism": "Dichroic glass capsule with spectral caustics and a refraction sweep"
+        }
       }
     },
     "theme": {

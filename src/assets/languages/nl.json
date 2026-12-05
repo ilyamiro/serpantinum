@@ -984,6 +984,18 @@
           "desc": "Applicaties in het balk-dock toevoegen, verwijderen of herordenen",
           "empty": "Geen applicaties geconfigureerd voor het balk-dock"
         }
+      },
+      "focus": {
+        "style": {
+          "title": "Focusstijl",
+          "desc": "Kies het uiterlijk van de actieve venstermodule",
+          "name": {
+            "default": "Standaard",
+            "prism": "Prisma"
+          },
+          "default": "Sterpictogramknop met de titel van het actieve venster",
+          "prism": "Dichroïsche glazen capsule met spectrale caustics en brekingsgolf"
+        }
       }
     },
     "theme": {

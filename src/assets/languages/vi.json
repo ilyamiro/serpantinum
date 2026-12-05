@@ -984,6 +984,18 @@
           "desc": "Thêm, xóa hoặc sắp xếp lại các ứng dụng hiển thị trong dock trên thanh",
           "empty": "Không có ứng dụng nào được cấu hình cho dock trên thanh"
         }
+      },
+      "focus": {
+        "style": {
+          "title": "Kiểu tiêu điểm",
+          "desc": "Chọn giao diện hiển thị của mô-đun cửa sổ đang hoạt động",
+          "name": {
+            "default": "Mặc định",
+            "prism": "Lăng kính"
+          },
+          "default": "Nút biểu tượng ngôi sao cùng tiêu đề cửa sổ đang hoạt động",
+          "prism": "Viên nang kính lưỡng sắc với vân sáng phổ và sóng khúc xạ"
+        }
       }
     },
     "theme": {

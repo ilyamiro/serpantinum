@@ -984,6 +984,18 @@
           "desc": "Tambah, hapus, atau ubah urutan aplikasi yang ditampilkan di dok bilah",
           "empty": "Tidak ada aplikasi yang dikonfigurasikan untuk dok bilah"
         }
+      },
+      "focus": {
+        "style": {
+          "title": "Gaya fokus",
+          "desc": "Pilih tampilan visual modul jendela aktif",
+          "name": {
+            "default": "Bawaan",
+            "prism": "Prisma"
+          },
+          "default": "Tombol ikon bintang dengan judul jendela aktif",
+          "prism": "Kapsul kaca dikroik dengan kaustik spektral dan sapuan refraksi"
+        }
       }
     },
     "theme": {

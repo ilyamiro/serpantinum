@@ -984,6 +984,18 @@
           "desc": "Aggiungi, rimuovi o riordina le applicazioni mostrate nella dock della barra",
           "empty": "Nessuna applicazione configurata per la dock della barra"
         }
+      },
+      "focus": {
+        "style": {
+          "title": "Stile focus",
+          "desc": "Scegli l'aspetto visivo del modulo della finestra attiva",
+          "name": {
+            "default": "Predefinito",
+            "prism": "Prisma"
+          },
+          "default": "Pulsante con icona stella e titolo della finestra attiva",
+          "prism": "Capsula in vetro dicroico con caustiche spettrali e onda di rifrazione"
+        }
       }
     },
     "theme": {

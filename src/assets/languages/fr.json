@@ -984,6 +984,18 @@
           "desc": "Ajouter, supprimer ou réorganiser les applications affichées dans le dock de la barre",
           "empty": "Aucune application configurée pour le dock de la barre"
         }
+      },
+      "focus": {
+        "style": {
+          "title": "Style de fenêtre active",
+          "desc": "Choisissez l'apparence visuelle du module de fenêtre active",
+          "name": {
+            "default": "Par défaut",
+            "prism": "Prisme"
+          },
+          "default": "Bouton icône étoile avec le titre de la fenêtre active",
+          "prism": "Capsule en verre dichroïque à caustiques spectrales et onde de réfraction"
+        }
       }
     },
     "theme": {

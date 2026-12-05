@@ -984,6 +984,18 @@
           "desc": "Panel tətbiq rəfində göstərilən tətbiqləri əlavə edin, silin və ya yenidən sıralayın",
           "empty": "Panel tətbiq rəfinə heç bir tətbiq əlavə edilməyib"
         }
+      },
+      "focus": {
+        "style": {
+          "title": "Diqqət üslubu",
+          "desc": "Aktiv pəncərə modulunun vizual görünüşünü seçin",
+          "name": {
+            "default": "Standart",
+            "prism": "Prizma"
+          },
+          "default": "Aktiv pəncərə başlığı ilə ulduz nişanı düyməsi",
+          "prism": "Spektral parıltı və sınma dalğalı şüşə kapsul"
+        }
       }
     },
     "theme": {

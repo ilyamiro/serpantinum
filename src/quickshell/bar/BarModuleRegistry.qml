@@ -123,13 +123,30 @@ QtObject {
             name: typeof I18n !== "undefined" ? I18n.t("guide.bar.modules.focus", "Focus") : "Focus",
             icon: "󰈈",
             defaultVariant: "default",
-            styleKey: "",
+            styleKey: "focusStyle",
+            accent: "teal",
             z: 1,
             aliases: [],
             groupable: true,
             defaultZone: "left",
             expandGroupCross: true,
-            face: "faces/focus/FocusFace.qml"
+            face: "faces/focus/FocusFace.qml",
+            variants: {
+                "default": {
+                    id: "default",
+                    name: typeof I18n !== "undefined" ? I18n.t("guide.bar.focus.style.name.default", "Default") : "Default",
+                    desc: typeof I18n !== "undefined" ? I18n.t("guide.bar.focus.style.default", "Star icon button with the active window title") : "Star icon button with the active window title",
+                    icon: "󰈈",
+                    face: "faces/focus/FocusFace.qml"
+                },
+                "prism": {
+                    id: "prism",
+                    name: typeof I18n !== "undefined" ? I18n.t("guide.bar.focus.style.name.prism", "Prism") : "Prism",
+                    desc: typeof I18n !== "undefined" ? I18n.t("guide.bar.focus.style.prism", "Dichroic glass capsule with spectral caustics and a refraction sweep") : "Dichroic glass capsule with spectral caustics and a refraction sweep",
+                    icon: "󰆤",
+                    face: "faces/focus/FocusFace.qml"
+                }
+            }
         },
         "dock": {
             name: typeof I18n !== "undefined" ? I18n.t("guide.bar.modules.dock", "Dock") : "Dock",

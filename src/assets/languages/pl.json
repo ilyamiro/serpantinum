@@ -2129,6 +2129,18 @@
           "desc": "Dodaj, usuń lub zmień kolejność aplikacji wyświetlanych w doku na pasku",
           "empty": "Brak skonfigurowanych aplikacji dla doku na pasku"
         }
+      },
+      "focus": {
+        "style": {
+          "title": "Styl aktywnego okna",
+          "desc": "Wybierz wygląd modułu aktywnego okna",
+          "name": {
+            "default": "Domyślny",
+            "prism": "Pryzmat"
+          },
+          "default": "Przycisk z ikoną gwiazdki i tytułem aktywnego okna",
+          "prism": "Dichroiczna szklana kapsuła ze spektralną kaustyką i falą załamania"
+        }
       }
     },
     "theme": {

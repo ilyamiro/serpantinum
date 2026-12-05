@@ -984,6 +984,18 @@
           "desc": "Dodajte, uklonite ili promijenite redoslijed aplikacija u docku na traci",
           "empty": "Nijedna aplikacija nije konfigurirana za dock na traci"
         }
+      },
+      "focus": {
+        "style": {
+          "title": "Stil fokusa",
+          "desc": "Odaberite vizualni izgled modula aktivnog prozora",
+          "name": {
+            "default": "Zadano",
+            "prism": "Prizma"
+          },
+          "default": "Gumb sa zvjezdicom i naslovom aktivnog prozora",
+          "prism": "Dikroična staklena kapsula sa spektralnim odsjajima i valom loma"
+        }
       }
     },
     "theme": {
