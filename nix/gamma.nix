@@ -13,7 +13,7 @@ rustPlatform.buildRustPackage (finalAttrs: {
     hash = "sha256-mEqPzOYwvnHjXpxYS7ko4x2bmNcpSS6RfEcHaYhkSLQ=";
   };
 
-  cargoHash = "sha256-3UeKkkzuINTKjvASjxc2BvKnLcHosFryO/N81pNl+ic=";
+  cargoHash = "sha256-Pm/Y38SiYvKLRLNJkzmhPFvm+zlK0uRZMvxG+nSIIOs=";
 
   meta = {
     description = "Display temperature, brightness and gamma over D-Bus on Wayland";
