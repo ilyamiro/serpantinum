@@ -84,8 +84,8 @@ ShellOverlayWindow {
     visible: isVisible
 
     mask: Region {
-        item: masterWindow.isCurrentDraggable ? maskContent : topBarHole
-        intersection: masterWindow.isCurrentDraggable ? Intersection.Combine : Intersection.Xor
+        item: masterWindow.isCurrentDraggable && !masterWindow.isCurrentCloseOnOutsideClick ? maskContent : topBarHole
+        intersection: masterWindow.isCurrentDraggable && !masterWindow.isCurrentCloseOnOutsideClick ? Intersection.Combine : Intersection.Xor
     }
 
     readonly property string barPosition: SurfaceRegistry.barPosition
@@ -93,6 +93,10 @@ ShellOverlayWindow {
     readonly property bool isCurrentDraggable: {
         let meta = Registry.getSurface(masterWindow.currentActive);
         return Boolean(meta && meta.draggable);
+    }
+    readonly property bool isCurrentCloseOnOutsideClick: {
+      let meta = Registry.getSurface(masterWindow.currentActive);
+      return Boolean(meta && meta.closeOnOutsideClick);
     }
 
     Item {
@@ -158,7 +162,7 @@ ShellOverlayWindow {
 
     MouseArea {
         anchors.fill: parent
-        enabled: masterWindow.isVisible && !masterWindow.isCurrentDraggable && !masterWindow.isClosing
+        enabled: masterWindow.isVisible && (!masterWindow.isCurrentDraggable || masterWindow.isCurrentCloseOnOutsideClick) && !masterWindow.isClosing
         onClicked: switchWidget("hidden", "")
     }
 
