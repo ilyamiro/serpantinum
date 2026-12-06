@@ -29,12 +29,6 @@ Item {
         }
     }
 
-    MouseArea {
-        anchors.fill: parent
-        onClicked: root.host.dismissRequested()
-        onWheel: (wheel) => root.host.handleWheel(wheel, 1)
-    }
-
     Binding {
         target: root.host
         property: "contentTop"
@@ -108,7 +102,7 @@ Item {
         orientation: ListView.Horizontal
         model: root.layoutReady ? root.host.wallpaperModel : null
         currentIndex: root.host.pickerView.currentIndex
-        interactive: false
+        interactive: !root.host.isScrollingBlocked && !root.host.isApplying
         keyNavigationEnabled: false
         clip: false
         reuseItems: true
@@ -118,6 +112,17 @@ Item {
         preferredHighlightBegin: width / 2 - root.slotWidth / 2
         preferredHighlightEnd: width / 2 + root.slotWidth / 2
         highlightMoveDuration: root.snapping ? 0 : 650
+
+        onCurrentIndexChanged: {
+            if ((list.dragging || list.flicking) && list.currentIndex !== root.host.pickerView.currentIndex)
+                root.host.stepToNextValidIndex(list.currentIndex - root.host.pickerView.currentIndex);
+        }
+
+        MouseArea {
+            anchors.fill: parent
+            onClicked: root.host.dismissRequested()
+            onWheel: (wheel) => root.host.handleWheel(wheel, 1)
+        }
 
         delegate: Item {
             id: slot
