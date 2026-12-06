@@ -43,6 +43,7 @@
       "bar_modules": "Modules",
       "display_lockscreen": "Lock screen",
       "screenshot": "Screenshot",
+      "gestures": "Gestures",
       "theme_appearance": "Appearance",
       "theme_apps": "App theming",
       "theme_wallpapers": "Wallpapers",
@@ -1522,6 +1523,116 @@
         "title": "Screenshot directory",
         "desc": "Folder where screenshots are saved",
         "select_dir": "Select directory..."
+      }
+    },
+    "gestures": {
+      "unsupported": {
+        "title": "Compositor handles gestures natively",
+        "desc": "Dynamic touchpad swipe bindings are supported on Hyprland and Sway. Your current compositor manages gestures internally."
+      },
+      "enabled": {
+        "title": "Enable touchpad gestures",
+        "desc": "Configure multi-finger touchpad swipe actions for workspaces, volume, and shortcuts"
+      },
+      "sensitivity": {
+        "title": "Gesture sensitivity",
+        "desc": "Adjust swipe responsiveness for continuous volume and workspace gestures"
+      },
+      "workspace_swipe": {
+        "title": "Smooth 1:1 workspace swipe",
+        "desc": "Follow finger movement 1:1 when left and right swipes are set to switch workspaces"
+      },
+      "workspace_create_new": {
+        "title": "Create new workspace on swipe",
+        "desc": "Swiping past the last workspace creates a new empty workspace"
+      },
+      "workspace_distance": {
+        "title": "Workspace swipe distance",
+        "desc": "Travel distance in pixels required to complete a workspace swipe"
+      },
+      "direction": {
+        "left": {
+          "title": "Swipe left"
+        },
+        "right": {
+          "title": "Swipe right"
+        },
+        "up": {
+          "title": "Swipe up"
+        },
+        "down": {
+          "title": "Swipe down"
+        }
+      },
+      "three_finger": {
+        "title": "Three-finger swipes",
+        "left": {
+          "desc": "Action for a three-finger swipe left on the touchpad"
+        },
+        "right": {
+          "desc": "Action for a three-finger swipe right on the touchpad"
+        },
+        "up": {
+          "desc": "Action for a three-finger swipe up on the touchpad"
+        },
+        "down": {
+          "desc": "Action for a three-finger swipe down on the touchpad"
+        }
+      },
+      "four_finger": {
+        "title": "Four-finger swipes",
+        "left": {
+          "desc": "Action for a four-finger swipe left on the touchpad"
+        },
+        "right": {
+          "desc": "Action for a four-finger swipe right on the touchpad"
+        },
+        "up": {
+          "desc": "Action for a four-finger swipe up on the touchpad"
+        },
+        "down": {
+          "desc": "Action for a four-finger swipe down on the touchpad"
+        }
+      },
+      "custom_command": {
+        "title": "Custom command",
+        "desc": "Shell command to run when this swipe triggers",
+        "placeholder": "e.g. kitty or wpctl ..."
+      },
+      "reset": {
+        "title": "Reset gesture actions",
+        "desc": "Restore default three-finger workspace and four-finger volume swipes",
+        "button": "Reset defaults"
+      },
+      "actions": {
+        "none": "None",
+        "workspace_next": "Next workspace",
+        "workspace_prev": "Previous workspace",
+        "volume_up": "Volume up",
+        "volume_down": "Volume down",
+        "volume_mute": "Toggle audio mute",
+        "mic_mute": "Toggle microphone mute",
+        "media_play_pause": "Play / Pause media",
+        "media_next": "Next media track",
+        "media_prev": "Previous media track",
+        "brightness_up": "Brightness up",
+        "brightness_down": "Brightness down",
+        "close_window": "Close window",
+        "fullscreen": "Toggle fullscreen",
+        "maximize": "Toggle maximize",
+        "toggle_float": "Toggle floating",
+        "cycle_next": "Focus next window",
+        "cycle_prev": "Focus previous window",
+        "launcher": "Toggle launcher",
+        "clipboard": "Toggle clipboard",
+        "settings": "Toggle settings",
+        "calendar": "Toggle calendar",
+        "system": "Toggle system panel",
+        "wallpaper": "Toggle wallpaper picker",
+        "volume_panel": "Toggle volume panel",
+        "screenshot": "Take screenshot",
+        "lock": "Lock screen",
+        "custom": "Custom command"
       }
     },
     "weather": {

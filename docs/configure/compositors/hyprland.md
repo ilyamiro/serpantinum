@@ -15,6 +15,7 @@ Configuration is stored in `~/.config/hypr`. The main file is `hyprland.lua`, wh
 - `monitors.lua` - display and resolution setup
 - `settings.lua` - window decorations, blur, animations, and input
 - `keybinds.lua` - keybindings for compositor actions and shell controls
+- `gestures.lua` - default touchpad swipe gestures (managed dynamically by Serpantinum Settings)
 
 ## Autostart
 

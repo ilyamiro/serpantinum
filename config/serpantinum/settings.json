@@ -153,5 +153,32 @@
     "showRunningIndicators": true,
     "showRunningApps": false,
     "runningScope": "auto"
+  },
+  "gestures": {
+    "enabled": true,
+    "sensitivity": 1.0,
+    "workspaceSwipe": true,
+    "workspaceSwipeCreateNew": true,
+    "workspaceSwipeDistance": 250,
+    "threeFinger": {
+      "left": "workspace_next",
+      "right": "workspace_prev",
+      "up": "none",
+      "down": "none",
+      "leftCommand": "",
+      "rightCommand": "",
+      "upCommand": "",
+      "downCommand": ""
+    },
+    "fourFinger": {
+      "left": "none",
+      "right": "none",
+      "up": "volume_up",
+      "down": "volume_down",
+      "leftCommand": "",
+      "rightCommand": "",
+      "upCommand": "",
+      "downCommand": ""
+    }
   }
 }
