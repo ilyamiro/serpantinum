@@ -44,8 +44,11 @@ ShellOverlayWindow {
 
     function applyOpenState() {
         if (isOpen) {
-            if (content.visible) content.visible = false;
-            content.visible = true;
+            if (content.visible) {
+                content.restartOpen();
+            } else {
+                content.visible = true;
+            }
             dashboardWindow.acquireFocus();
         } else {
             dashboardWindow.stopFocusAcquire();
@@ -110,9 +113,10 @@ ShellOverlayWindow {
     onBarStyleChanged: if (mountedReady) DashboardController.hide()
 
     AttachedSurface {
+        id: dashboardSurface
         kind: "dashboard"
         visible: dashboardWindow.visible && panel.width > 0 && panel.height > 0
-        rects: [{ x: panel.x, y: panel.y, w: panel.width, h: panel.height, r: [panelCard.topLeftRadius, panelCard.topRightRadius, panelCard.bottomRightRadius, panelCard.bottomLeftRadius] }]
+        rects: [{ x: panel.x, y: panel.y, w: panel.width, h: panel.height, r: [panel.panelTopLeftRadius, panel.panelTopRightRadius, panel.panelBottomRightRadius, panel.panelBottomLeftRadius] }]
         filletRadius: dashboardWindow.isSolid ? dashboardWindow.cornerRadius : 0
         attachTo: dashboardWindow.isSolid && !dashboardWindow.isBarEffectivelyHidden ? ["bar"] : []
         publishShape: dashboardWindow.isSolid && !dashboardWindow.isBarEffectivelyHidden
@@ -121,6 +125,7 @@ ShellOverlayWindow {
 
     Item {
         id: panel
+        readonly property Item glassBackdropItem: dashboardSurface.backdrop
 
         readonly property real fullWidth: content.implicitWidth
         readonly property real fullHeight: content.implicitHeight
@@ -130,6 +135,11 @@ ShellOverlayWindow {
         readonly property real alongFinalStart: Math.round(dashboardWindow.fitToBar(Math.floor((alongExtent - alongLength) / 2), alongLength, 0, alongExtent - alongLength))
         readonly property real alongStart: dashboardWindow.barSmaller ? dashboardWindow.spanStart + (alongFinalStart - dashboardWindow.spanStart) * dashboardWindow.alongProgress : alongFinalStart
         readonly property real alongEnd: dashboardWindow.barSmaller ? dashboardWindow.spanEnd + (alongFinalStart + alongLength - dashboardWindow.spanEnd) * dashboardWindow.alongProgress : alongFinalStart + alongLength
+
+        readonly property real panelTopLeftRadius: (dashboardWindow.barPosition === "top" || dashboardWindow.barPosition === "left") && dashboardWindow.flatStart ? 0 : dashboardWindow.cornerRadius
+        readonly property real panelTopRightRadius: ((dashboardWindow.barPosition === "top" && dashboardWindow.flatEnd) || (dashboardWindow.barPosition === "right" && dashboardWindow.flatStart)) ? 0 : dashboardWindow.cornerRadius
+        readonly property real panelBottomLeftRadius: ((dashboardWindow.barPosition === "bottom" && dashboardWindow.flatStart) || (dashboardWindow.barPosition === "left" && dashboardWindow.flatEnd)) ? 0 : dashboardWindow.cornerRadius
+        readonly property real panelBottomRightRadius: (dashboardWindow.barPosition === "bottom" || dashboardWindow.barPosition === "right") && dashboardWindow.flatEnd ? 0 : dashboardWindow.cornerRadius
 
         width: dashboardWindow.isSideBar ? Math.round(fullWidth * dashboardWindow.perpProgress) : Math.round(alongEnd - alongStart)
         height: dashboardWindow.isSideBar ? Math.round(alongEnd - alongStart) : Math.round(fullHeight * dashboardWindow.perpProgress)
@@ -144,17 +154,6 @@ ShellOverlayWindow {
             if (dashboardWindow.barPosition === "top") return dashboardWindow.edgeOffset;
             if (dashboardWindow.barPosition === "bottom") return dashboardWindow.height - dashboardWindow.edgeOffset - height;
             return Math.round(alongStart);
-        }
-
-        Rectangle {
-            id: panelCard
-            anchors.fill: parent
-            color: "transparent"
-            radius: dashboardWindow.cornerRadius
-            topLeftRadius: (dashboardWindow.barPosition === "top" || dashboardWindow.barPosition === "left") && dashboardWindow.flatStart ? 0 : dashboardWindow.cornerRadius
-            topRightRadius: ((dashboardWindow.barPosition === "top" && dashboardWindow.flatEnd) || (dashboardWindow.barPosition === "right" && dashboardWindow.flatStart)) ? 0 : dashboardWindow.cornerRadius
-            bottomLeftRadius: ((dashboardWindow.barPosition === "bottom" && dashboardWindow.flatStart) || (dashboardWindow.barPosition === "left" && dashboardWindow.flatEnd)) ? 0 : dashboardWindow.cornerRadius
-            bottomRightRadius: (dashboardWindow.barPosition === "bottom" || dashboardWindow.barPosition === "right") && dashboardWindow.flatEnd ? 0 : dashboardWindow.cornerRadius
         }
 
         MouseArea {
@@ -172,10 +171,10 @@ ShellOverlayWindow {
                 x: dashboardWindow.isSideBar ? (dashboardWindow.barPosition === "right" ? panel.width - width : 0) : panel.alongFinalStart - panel.x
                 y: dashboardWindow.isSideBar ? panel.alongFinalStart - panel.y : (dashboardWindow.barPosition === "bottom" ? panel.height - height : 0)
                 vertical: dashboardWindow.isSideBar
-                cornerTopLeft: panelCard.topLeftRadius
-                cornerTopRight: panelCard.topRightRadius
-                cornerBottomLeft: panelCard.bottomLeftRadius
-                cornerBottomRight: panelCard.bottomRightRadius
+                cornerTopLeft: panel.panelTopLeftRadius
+                cornerTopRight: panel.panelTopRightRadius
+                cornerBottomLeft: panel.panelBottomLeftRadius
+                cornerBottomRight: panel.panelBottomRightRadius
                 backgroundColor: "transparent"
             }
         }
