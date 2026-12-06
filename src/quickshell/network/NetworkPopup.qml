@@ -13,6 +13,10 @@ import "../reusables"
 HostedPanel {
     id: popupWindowRoot
 
+    property bool _destroyed: false
+    property bool _ethRebuildPending: false
+    property bool _wifiRebuildPending: false
+
     function handleEscape() {
         if (popupWindowRoot.pendingWifiId !== "") {
             popupWindowRoot.pendingWifiId = "";
@@ -101,7 +105,7 @@ HostedPanel {
             (t === "eth" && popupWindowRoot.ethPresent);
         if (!present) return;
         popupWindowRoot.tabRequested = true;
-        if (popupWindowRoot.activeMode === t) modeFileWriter.setText(t + "\n");
+        if (popupWindowRoot.activeMode === t) modeFile.setText(t + "\n");
         else popupWindowRoot.activeMode = t;
     }
 
@@ -167,7 +171,7 @@ HostedPanel {
             popupWindowRoot.rebuildEthData();
             popupWindowRoot.rebuildWifiData();
             popupWindowRoot.rebuildBtData(false);
-            if (popupWindowRoot.activeMode === "bt" && !btProfilePoller.running) btProfilePoller.running = true;
+            if (popupWindowRoot.activeMode === "bt" && popupWindowRoot.isBtConn && !btProfilePoller.running) btProfilePoller.running = true;
         } else {
             popupWindowRoot.tabRequested = false;
             exitAnim.stop();
@@ -197,10 +201,14 @@ HostedPanel {
             popupWindowRoot.hoveredCardCount = 0;
             popupWindowRoot.disconnectHoverCount = 0;
             popupWindowRoot.introState = 0.0;
+            Qt.callLater(function() {
+                if (!popupWindowRoot._destroyed && !popupWindowRoot.visible) gc();
+            });
         }
     }
 
     Component.onDestruction: {
+        popupWindowRoot._destroyed = true;
         popupWindowRoot.stopBtScan();
         popupWindowRoot.stopWifiScan();
     }
@@ -298,11 +306,12 @@ HostedPanel {
         }
         Repeater {
             id: btDeviceRepeater
-            model: Bluetooth.defaultAdapter ? Bluetooth.defaultAdapter.devices : null
+            model: (popupWindowRoot.visible && Bluetooth.defaultAdapter) ? Bluetooth.defaultAdapter.devices : null
             Item {
                 property var device: modelData
                 Connections {
                     target: device || null
+                    enabled: popupWindowRoot.visible
                     ignoreUnknownSignals: true
                     function onConnectedChanged() {
                         popupWindowRoot.requestBtRebuild();
@@ -320,9 +329,6 @@ HostedPanel {
                         if (device && device.paired && popupWindowRoot.pendingPairThenConnect === device.address) {
                             popupWindowRoot.pendingPairThenConnect = "";
                             if (device.connected) {
-                                // BlueZ still reports the pairing link as connected, so connect() would be
-                                // ignored ("already connected") and the device would stay paired but disconnected.
-                                // Connect once that link drops (onConnectedChanged).
                                 popupWindowRoot.connectAfterLinkDrop = device.address;
                                 btLinkDropTimer.restart();
                                 return;
@@ -341,8 +347,24 @@ HostedPanel {
     property var ethDevice: null
     property var wifiDevice: null
 
-    function scheduleEthRebuild() { Qt.callLater(popupWindowRoot.rebuildEthData); }
-    function scheduleWifiRebuild() { Qt.callLater(popupWindowRoot.rebuildWifiData); }
+    function scheduleEthRebuild() {
+        if (popupWindowRoot._destroyed || popupWindowRoot._ethRebuildPending) return;
+        popupWindowRoot._ethRebuildPending = true;
+        Qt.callLater(function() {
+            if (popupWindowRoot._destroyed) return;
+            popupWindowRoot._ethRebuildPending = false;
+            popupWindowRoot.rebuildEthData();
+        });
+    }
+    function scheduleWifiRebuild() {
+        if (popupWindowRoot._destroyed || popupWindowRoot._wifiRebuildPending) return;
+        popupWindowRoot._wifiRebuildPending = true;
+        Qt.callLater(function() {
+            if (popupWindowRoot._destroyed) return;
+            popupWindowRoot._wifiRebuildPending = false;
+            popupWindowRoot.rebuildWifiData();
+        });
+    }
 
     Item {
         visible: false
@@ -575,20 +597,14 @@ HostedPanel {
     property bool tabRequested: false
 
     FileView {
-        id: modeFileWriter
-        path: popupWindowRoot.modeFilePath
-        watchChanges: true
-        onFileChanged: reload()
-        onLoadFailed: error => {
-            if (error === FileViewError.FileNotFound) modeFileWriter.setText(popupWindowRoot.activeMode + "\n");
-        }
-    }
-
-    FileView {
         id: modeFile
         path: popupWindowRoot.modeFilePath
         watchChanges: popupWindowRoot.visible
+        printErrors: false
         onFileChanged: reload()
+        onLoadFailed: error => {
+            if (error === FileViewError.FileNotFound) modeFile.setText(popupWindowRoot.activeMode + "\n");
+        }
         onLoaded: {
             if (popupWindowRoot.tabRequested) return;
             let mode = text().trim();
@@ -656,7 +672,6 @@ HostedPanel {
         });
     }
 
-    // If the pairing link never drops, the device stayed connected and there is nothing left to do
     Timer { id: btLinkDropTimer; interval: 15000; onTriggered: popupWindowRoot.connectAfterLinkDrop = "" }
 
     function isBtOpBusy(mac) {
@@ -671,14 +686,17 @@ HostedPanel {
         popupWindowRoot.btOpsInFlight = Object.assign({}, ops);
 
         Qt.callLater(function() {
+            if (popupWindowRoot._destroyed) return;
             try {
                 fn();
             } catch (e) {
                 console.warn("BT op failed for", mac, e);
             } finally {
-                let o = popupWindowRoot.btOpsInFlight;
-                delete o[mac];
-                popupWindowRoot.btOpsInFlight = Object.assign({}, o);
+                if (!popupWindowRoot._destroyed) {
+                    let o = popupWindowRoot.btOpsInFlight;
+                    delete o[mac];
+                    popupWindowRoot.btOpsInFlight = Object.assign({}, o);
+                }
             }
         });
         return true;
@@ -842,7 +860,7 @@ HostedPanel {
     onActiveModeChanged: {
         popupWindowRoot.cardIntroDelay = 0;
         if (!popupWindowRoot.ignoreNextModeFileUpdate) {
-            modeFileWriter.setText(popupWindowRoot.activeMode + "\n");
+            modeFile.setText(popupWindowRoot.activeMode + "\n");
         }
         popupWindowRoot.ignoreNextModeFileUpdate = false;
 
@@ -853,7 +871,7 @@ HostedPanel {
         popupWindowRoot.nextInfoList = null;
 
         popupWindowRoot.pendingWifiId = ""; popupWindowRoot.pendingWifiSsid = "";
-        if (popupWindowRoot.activeMode === "bt" && popupWindowRoot.visible && !btProfilePoller.running) btProfilePoller.running = true;
+        if (popupWindowRoot.activeMode === "bt" && popupWindowRoot.visible && popupWindowRoot.isBtConn && !btProfilePoller.running) btProfilePoller.running = true;
 
         infoListModel.clear();
         popupWindowRoot.busyTasks = ({});
@@ -895,8 +913,16 @@ HostedPanel {
 
     function syncModel(listModel, dataArray) {
         if (!listModel || !dataArray) return;
+        let limit = Math.min(dataArray.length, 30);
         let wanted = new Set();
-        for (let j = 0; j < dataArray.length; j++) if (dataArray[j]) wanted.add(dataArray[j].id);
+        let parentCounts = {};
+        for (let j = 0; j < limit; j++) {
+            let item = dataArray[j];
+            if (!item) continue;
+            wanted.add(item.id);
+            let pIdx = item.parentIndex !== undefined ? item.parentIndex : -1;
+            parentCounts[pIdx] = (parentCounts[pIdx] || 0) + 1;
+        }
 
         let ids = [];
         for (let i = listModel.count - 1; i >= 0; i--) {
@@ -907,16 +933,22 @@ HostedPanel {
         }
         ids.reverse();
 
-        for (let i = 0; i < dataArray.length && i < 30; i++) {
+        let parentSeen = {};
+        for (let i = 0; i < limit; i++) {
             let d = dataArray[i];
             if (!d) continue;
             let foundIdx = ids.indexOf(d.id);
+            let pIdx = d.parentIndex !== undefined ? d.parentIndex : -1;
+            let locIdx = parentSeen[pIdx] || 0;
+            parentSeen[pIdx] = locIdx + 1;
 
             let obj = {
                 id: d.id || "", ssid: d.ssid || "", mac: d.mac || "",
                 name: d.name || d.ssid || "", icon: d.icon || "", security: d.security || "", action: d.action || "",
                 isInfoNode: d.isInfoNode || false, isActionable: d.isActionable !== undefined ? d.isActionable : true,
-                cmdStr: d.cmdStr || "", parentIndex: d.parentIndex !== undefined ? d.parentIndex : -1
+                cmdStr: d.cmdStr || "", parentIndex: pIdx,
+                siblingsCount: Math.max(1, parentCounts[pIdx] || 1),
+                localIndex: locIdx
             };
 
             if (foundIdx === -1) {
@@ -996,6 +1028,9 @@ HostedPanel {
 
     onBtConnectedChanged: {
         syncCores();
+        if (popupWindowRoot.visible && popupWindowRoot.activeMode === "bt" && popupWindowRoot.isBtConn && !btProfilePoller.running) {
+            btProfilePoller.running = true;
+        }
         if (popupWindowRoot.currentConn && popupWindowRoot.activeMode === "bt") updateInfoNodes();
     }
 
@@ -1072,7 +1107,11 @@ HostedPanel {
         }
 
         if (popupWindowRoot.isListLocked && popupWindowRoot.activeMode !== "eth") popupWindowRoot.nextInfoList = nodes;
-        else { popupWindowRoot.syncModel(infoListModel, nodes); popupWindowRoot.nextInfoList = null; popupWindowRoot.refreshOrbitDisplay(); }
+        else {
+            popupWindowRoot.syncModel(infoListModel, nodes);
+            popupWindowRoot.nextInfoList = null;
+            if (popupWindowRoot.currentConn && popupWindowRoot.showInfoView) popupWindowRoot.refreshOrbitDisplay();
+        }
     }
 
     function rebuildEthData() {
@@ -1205,7 +1244,12 @@ HostedPanel {
 
         if (!popupWindowRoot.deepEqual(popupWindowRoot.wifiList, newNetworks)) {
             if (popupWindowRoot.isListLocked) popupWindowRoot.nextWifiList = newNetworks;
-            else { popupWindowRoot.syncModel(wifiListModel, newNetworks); popupWindowRoot.wifiList = newNetworks; popupWindowRoot.nextWifiList = null; popupWindowRoot.refreshOrbitDisplay(); }
+            else {
+                popupWindowRoot.syncModel(wifiListModel, newNetworks);
+                popupWindowRoot.wifiList = newNetworks;
+                popupWindowRoot.nextWifiList = null;
+                if (popupWindowRoot.orbitSourceKey === "wifi") popupWindowRoot.refreshOrbitDisplay();
+            }
         }
 
         if (popupWindowRoot.activeMode === "wifi") {
@@ -1345,7 +1389,12 @@ HostedPanel {
 
         if (!popupWindowRoot.deepEqual(popupWindowRoot.btList, newDevices)) {
             if (popupWindowRoot.isListLocked) popupWindowRoot.nextBtList = newDevices;
-            else { popupWindowRoot.syncModel(btListModel, newDevices); popupWindowRoot.btList = newDevices; popupWindowRoot.nextBtList = null; popupWindowRoot.refreshOrbitDisplay(); }
+            else {
+                popupWindowRoot.syncModel(btListModel, newDevices);
+                popupWindowRoot.btList = newDevices;
+                popupWindowRoot.nextBtList = null;
+                if (popupWindowRoot.orbitSourceKey === "bt") popupWindowRoot.refreshOrbitDisplay();
+            }
         }
 
         if (popupWindowRoot.activeMode === "bt") {
@@ -1398,11 +1447,13 @@ HostedPanel {
         id: btProfilePoller
         command: ["bash", popupWindowRoot.scriptsDir + "/bluetooth_panel_logic.sh"]
         running: false
+        property string lastText: ""
         stdout: StdioCollector {
             onStreamFinished: {
                 try {
                     let text = this.text.trim();
-                    if (text !== "") {
+                    if (text !== "" && text !== btProfilePoller.lastText) {
+                        btProfilePoller.lastText = text;
                         popupWindowRoot.btAudioProfiles = JSON.parse(text);
                         popupWindowRoot.requestBtRebuild();
                     }
@@ -1414,23 +1465,35 @@ HostedPanel {
     Timer {
         id: mainPollerTimer
         interval: popupWindowRoot.hasPendingOps ? 1000 : 3000
-        running: popupWindowRoot.visible
+        running: popupWindowRoot.visible && popupWindowRoot.activeMode === "bt" && popupWindowRoot.isBtConn
         repeat: true
-        property int tick: 0
         onTriggered: {
-            tick = (tick + 1) % 4;
-            if (popupWindowRoot.activeMode === "bt") {
-                if (!btProfilePoller.running) btProfilePoller.running = true;
-            }
-            if (tick === 0) {
-                if (popupWindowRoot.activeMode !== "bt" && !btProfilePoller.running) btProfilePoller.running = true;
-            }
+            if (!btProfilePoller.running) btProfilePoller.running = true;
         }
     }
 
     property real globalOrbitAngle: 0
-    NumberAnimation on globalOrbitAngle {
-        from: 0; to: Math.PI * 2; duration: 400000; loops: Animation.Infinite; running: popupWindowRoot.visible
+    property real haloBreathScale: 1.0
+    Timer {
+        id: orbitTickTimer
+        interval: 50
+        repeat: true
+        running: popupWindowRoot.visible && popupWindowRoot.currentPower
+        property real lastMs: 0
+        property real haloPhase: 0
+        onRunningChanged: {
+            if (running) lastMs = Date.now();
+        }
+        onTriggered: {
+            let now = Date.now();
+            let dt = lastMs > 0 ? Math.min(200, Math.max(1, now - lastMs)) : interval;
+            lastMs = now;
+            popupWindowRoot.globalOrbitAngle = (popupWindowRoot.globalOrbitAngle + (dt / 400000.0) * Math.PI * 2) % (Math.PI * 2);
+            if (!ThemeBackend.liquidGlass && (popupWindowRoot.currentConn || popupWindowRoot.pendingWifiId !== "")) {
+                haloPhase = (haloPhase + (dt / 4000.0) * Math.PI * 2) % (Math.PI * 2);
+                popupWindowRoot.haloBreathScale = 1.05 - 0.05 * Math.cos(haloPhase);
+            }
+        }
     }
 
     property real lightningStrikeProg: popupWindowRoot.animWin(popupWindowRoot.introState, 0.40, 0.85)
@@ -1443,236 +1506,292 @@ HostedPanel {
     property alias powerAnimBlockerTimer: powerAnimBlocker
     property alias orbitModel: orbitDisplayModel
 
-    Item {
+    Loader {
+        id: bodyLoader
         anchors.fill: parent
-        visible: popupWindowRoot.visible
-        enabled: popupWindowRoot.visible
-        opacity: popupWindowRoot.exitOpacity * popupWindowRoot.easeOut(popupWindowRoot.animWin(popupWindowRoot.introState, 0.0, 0.12))
-        scale: (0.96 + 0.04 * popupWindowRoot.easeOut(popupWindowRoot.animWin(popupWindowRoot.introState, 0.0, 0.12))) * (0.97 + 0.03 * popupWindowRoot.exitOpacity)
-        transformOrigin: Item.Center
+        active: popupWindowRoot.visible
+        sourceComponent: bodyComp
+    }
 
-        Rectangle {
+    Component {
+        id: introBlurComp
+        MultiEffect {
+            blurEnabled: true
+            blurMax: 12
+            blur: (1.0 - popupWindowRoot.easeOut(popupWindowRoot.animWin(popupWindowRoot.introState, 0.0, 0.40))) * 0.35
+        }
+    }
+
+    Component {
+        id: bodyComp
+
+        Item {
+            id: bodyRoot
+            readonly property Item glassBackdropItem: bgBlur
             anchors.fill: parent
-            radius: ThemeBackend.borderRadius
-            color: Qt.alpha(ThemeBackend.base, ThemeBackend.elementOpacity)
-            clip: true
+            opacity: popupWindowRoot.exitOpacity * popupWindowRoot.easeOut(popupWindowRoot.animWin(popupWindowRoot.introState, 0.0, 0.12))
+            scale: (0.96 + 0.04 * popupWindowRoot.easeOut(popupWindowRoot.animWin(popupWindowRoot.introState, 0.0, 0.12))) * (0.97 + 0.03 * popupWindowRoot.exitOpacity)
+            transformOrigin: Item.Center
 
-            WallpaperBlur {
-                z: -1
+            Rectangle {
                 anchors.fill: parent
-                topLeftRadius: parent.topLeftRadius
-                topRightRadius: parent.topRightRadius
-                bottomLeftRadius: parent.bottomLeftRadius
-                bottomRightRadius: parent.bottomRightRadius
+                radius: ThemeBackend.borderRadius
+                color: Qt.alpha(ThemeBackend.base, ThemeBackend.elementOpacity)
+                clip: true
+
+                WallpaperBlur {
+                    id: bgBlur
+                    z: -1
+                    anchors.fill: parent
+                    surfaceEnabled: popupWindowRoot.visible
+                    topLeftRadius: parent.topLeftRadius
+                    topRightRadius: parent.topRightRadius
+                    bottomLeftRadius: parent.bottomLeftRadius
+                    bottomRightRadius: parent.bottomRightRadius
+                }
+
+                Loader {
+                    anchors.fill: parent
+                    active: Festive.decorations
+                    sourceComponent: Component {
+                        NetworkChristmasUnder {
+                            window: popupWindowRoot
+                        }
+                    }
+                }
+            }
+
+            Item {
+                anchors.fill: parent
+                clip: true
+                readonly property bool introBlurActive: popupWindowRoot.visible && popupWindowRoot.introState > 0.001 && popupWindowRoot.introState < 0.4
+                layer.enabled: introBlurActive
+                layer.smooth: true
+                layer.effect: introBlurActive ? introBlurComp : null
+
+                Rectangle {
+                    width: parent.width * 0.8; height: width; radius: width / 2
+                    x: (parent.width / 2 - width / 2) + Math.cos(popupWindowRoot.globalOrbitAngle * 2) * popupWindowRoot.s(120)
+                    y: (parent.height / 2 - height / 2) + Math.sin(popupWindowRoot.globalOrbitAngle * 2) * popupWindowRoot.s(80)
+                    opacity: (popupWindowRoot.currentPower ? (popupWindowRoot.isDisconnectHovered ? 0.05 : 0.03) : 0.01) * popupWindowRoot.easeOut(popupWindowRoot.animWin(popupWindowRoot.introState, 0.02, 0.22))
+                    color: popupWindowRoot.isDisconnectHovered && popupWindowRoot.currentConn
+                        ? ThemeBackend.red
+                        : (popupWindowRoot.currentConn ? popupWindowRoot.activeColor : ThemeBackend.surface2)
+                    Behavior on color { enabled: popupWindowRoot.visible; ColorAnimation { duration: 250; easing.type: Easing.OutQuad } }
+                    Behavior on opacity { enabled: popupWindowRoot.visible && popupWindowRoot.introState >= 1.0; NumberAnimation { duration: 250; easing.type: Easing.OutQuad } }
+                    visible: opacity > 0.005
+                }
+
+                Rectangle {
+                    width: parent.width * 0.9; height: width; radius: width / 2
+                    x: (parent.width / 2 - width / 2) + Math.sin(popupWindowRoot.globalOrbitAngle * 1.5) * popupWindowRoot.s(-120)
+                    y: (parent.height / 2 - height / 2) + Math.cos(popupWindowRoot.globalOrbitAngle * 1.5) * popupWindowRoot.s(-80)
+                    opacity: (popupWindowRoot.currentPower ? (popupWindowRoot.isDisconnectHovered ? 0.04 : 0.02) : 0.005) * popupWindowRoot.easeOut(popupWindowRoot.animWin(popupWindowRoot.introState, 0.04, 0.26))
+                    color: popupWindowRoot.isDisconnectHovered && popupWindowRoot.currentConn
+                        ? Qt.darker(ThemeBackend.red, 1.25)
+                        : (popupWindowRoot.currentConn ? popupWindowRoot.activeGradientSecondary : ThemeBackend.surface1)
+                    Behavior on color { enabled: popupWindowRoot.visible; ColorAnimation { duration: 250; easing.type: Easing.OutQuad } }
+                    Behavior on opacity { enabled: popupWindowRoot.visible && popupWindowRoot.introState >= 1.0; NumberAnimation { duration: 250; easing.type: Easing.OutQuad } }
+                    visible: opacity > 0.002
+                }
+
+                Item {
+                    id: beamHost
+                    anchors.fill: parent
+                    anchors.bottomMargin: popupWindowRoot.s(65)
+                    z: 0
+                    property real beamOpacity: (popupWindowRoot.currentConn && popupWindowRoot.showInfoView && popupWindowRoot.currentPower && popupWindowRoot.lightningStrikeProg > 0.01) ? 1.0 : 0.0
+                    Behavior on beamOpacity { enabled: popupWindowRoot.visible; NumberAnimation { duration: 400 } }
+
+                    Loader {
+                        anchors.fill: parent
+                        active: popupWindowRoot.visible && beamHost.beamOpacity > 0.01
+                        sourceComponent: Component {
+                            ShaderEffect {
+                                id: nodeLinesCanvas
+                                anchors.fill: parent
+                                opacity: beamHost.beamOpacity
+
+                                property real animTime: 0.0
+                                Timer {
+                                    id: beamAnimTimer
+                                    interval: 33
+                                    repeat: true
+                                    running: popupWindowRoot.visible && beamHost.beamOpacity > 0.01 && popupWindowRoot.currentPower
+                                    property real lastMs: 0
+                                    onRunningChanged: {
+                                        if (running) lastMs = Date.now();
+                                    }
+                                    onTriggered: {
+                                        let now = Date.now();
+                                        let dt = lastMs > 0 ? Math.min(100, Math.max(1, now - lastMs)) : interval;
+                                        lastMs = now;
+                                        nodeLinesCanvas.animTime = (nodeLinesCanvas.animTime + dt / 1000.0) % 1000.0;
+                                    }
+                                }
+
+                                property vector2d itemSize: Qt.vector2d(width, height)
+                                property real time: animTime
+                                property real strikeProg: popupWindowRoot.lightningStrikeProg
+                                property real scale: popupWindowRoot.s(1.0)
+                                property color activeColor: popupWindowRoot.activeColor
+
+                                readonly property vector4d emptyBeam: Qt.vector4d(-1, -1, -1, -1)
+                                property int prevBeamCount: 0
+                                property real beamCount: 0
+                                property real coreRadius: 0
+                                property vector4d beam0: emptyBeam
+                                property vector4d beam1: emptyBeam
+                                property vector4d beam2: emptyBeam
+                                property vector4d beam3: emptyBeam
+                                property vector4d beam4: emptyBeam
+                                property vector4d beam5: emptyBeam
+                                property vector4d beam6: emptyBeam
+                                property vector4d beam7: emptyBeam
+                                property vector4d beam8: emptyBeam
+                                property vector4d beam9: emptyBeam
+                                property vector4d beam10: emptyBeam
+                                property vector4d beam11: emptyBeam
+                                property vector4d beam12: emptyBeam
+                                property vector4d beam13: emptyBeam
+                                property vector4d beam14: emptyBeam
+                                property vector4d beam15: emptyBeam
+
+                                function setBeam(idx, val) {
+                                    switch (idx) {
+                                    case 0: beam0 = val; break;
+                                    case 1: beam1 = val; break;
+                                    case 2: beam2 = val; break;
+                                    case 3: beam3 = val; break;
+                                    case 4: beam4 = val; break;
+                                    case 5: beam5 = val; break;
+                                    case 6: beam6 = val; break;
+                                    case 7: beam7 = val; break;
+                                    case 8: beam8 = val; break;
+                                    case 9: beam9 = val; break;
+                                    case 10: beam10 = val; break;
+                                    case 11: beam11 = val; break;
+                                    case 12: beam12 = val; break;
+                                    case 13: beam13 = val; break;
+                                    case 14: beam14 = val; break;
+                                    case 15: beam15 = val; break;
+                                    }
+                                }
+
+                                function updateBeams() {
+                                    let count = 0;
+                                    if (popupWindowRoot.currentConn && popupWindowRoot.showInfoView && popupWindowRoot.currentPower && popupWindowRoot.lightningStrikeProg > 0.001) {
+                                        let cardRep = cardLayer.repeater;
+                                        let coreRep = coreLayer.repeater;
+                                        let cardCount = cardRep.count;
+                                        let coreCount = coreRep.count;
+                                        for (let i = 0; i < cardCount && count < 16; i++) {
+                                            let item = cardRep.itemAt(i);
+                                            if (!item || !item.isLoaded) continue;
+                                            let targetX = item.x + item.width * 0.5;
+                                            let targetY = item.y + item.height * 0.5;
+                                            let pIdx = item.myParentIdx;
+                                            if (pIdx === -1) {
+                                                for (let c = 0; c < coreCount && count < 16; c++) {
+                                                    let cItem = coreRep.itemAt(c);
+                                                    if (cItem && cItem.activeTransition > 0.01) {
+                                                        setBeam(count++, Qt.vector4d(cItem.x + cItem.width * 0.5, cItem.y + cItem.height * 0.5, targetX, targetY));
+                                                    }
+                                                }
+                                            } else if (pIdx >= 0 && pIdx < coreCount) {
+                                                let pItem = coreRep.itemAt(pIdx);
+                                                if (pItem && pItem.activeTransition > 0.01) {
+                                                    setBeam(count++, Qt.vector4d(pItem.x + pItem.width * 0.5, pItem.y + pItem.height * 0.5, targetX, targetY));
+                                                }
+                                            }
+                                        }
+                                    }
+
+                                    for (let i = count; i < prevBeamCount; i++) {
+                                        setBeam(i, emptyBeam);
+                                    }
+                                    prevBeamCount = count;
+                                    beamCount = count;
+
+                                    let r = 0;
+                                    let coreRep = coreLayer.repeater;
+                                    for (let c = 0; c < coreRep.count; c++) {
+                                        let cItem = coreRep.itemAt(c);
+                                        if (cItem && cItem.activeTransition > 0.01) r = Math.max(r, cItem.width * cItem.scale * 0.5);
+                                    }
+                                    coreRadius = r;
+                                }
+
+                                property bool beamSettling: true
+                                function pokeBeamTrack() {
+                                    beamSettling = true;
+                                    beamSettleTimer.restart();
+                                    updateBeams();
+                                }
+
+                                Timer {
+                                    id: beamSettleTimer
+                                    interval: 1200
+                                    repeat: false
+                                    running: true
+                                    onTriggered: {
+                                        nodeLinesCanvas.beamSettling = false;
+                                        nodeLinesCanvas.updateBeams();
+                                    }
+                                }
+
+                                Connections {
+                                    target: popupWindowRoot
+                                    function onGlobalOrbitAngleChanged() {
+                                        if (!nodeLinesCanvas.beamSettling) nodeLinesCanvas.updateBeams();
+                                    }
+                                    function onActiveModeChanged() { nodeLinesCanvas.pokeBeamTrack(); }
+                                    function onActiveCoreCountChanged() { nodeLinesCanvas.pokeBeamTrack(); }
+                                    function onShowInfoViewChanged() { nodeLinesCanvas.pokeBeamTrack(); }
+                                }
+
+                                Connections {
+                                    target: popupWindowRoot.orbitModel
+                                    function onCountChanged() { nodeLinesCanvas.pokeBeamTrack(); }
+                                }
+
+                                Component.onCompleted: pokeBeamTrack()
+
+                                FrameAnimation {
+                                    running: popupWindowRoot.visible && beamHost.beamOpacity > 0.01 && (nodeLinesCanvas.beamSettling || popupWindowRoot.introState < 0.999 || (popupWindowRoot.multiTransitionState > 0.001 && popupWindowRoot.multiTransitionState < 0.999))
+                                    onTriggered: nodeLinesCanvas.updateBeams()
+                                }
+
+                                fragmentShader: "file://" + Caching.serpantinumDir + "/assets/shaders/vfx/node_beams_clipped.frag.qsb"
+                            }
+                        }
+                    }
+                }
+
+                NetworkCoreLayer {
+                    id: coreLayer
+                    window: popupWindowRoot
+                }
+
+                NetworkCardLayer {
+                    id: cardLayer
+                    window: popupWindowRoot
+                    orbitContainer: coreLayer
+                    coreRepeater: coreLayer.repeater
+                }
+
+                NetworkControls {
+                    window: popupWindowRoot
+                }
             }
 
             Loader {
                 anchors.fill: parent
                 active: Festive.decorations
                 sourceComponent: Component {
-                    NetworkChristmasUnder {
+                    NetworkChristmasOver {
                         window: popupWindowRoot
                     }
-                }
-            }
-        }
-
-        Item {
-            anchors.fill: parent
-            clip: true
-            layer.enabled: popupWindowRoot.visible && popupWindowRoot.introState > 0.001 && popupWindowRoot.introState < 0.4
-            layer.smooth: true
-            layer.effect: MultiEffect {
-                blurEnabled: true
-                blurMax: 12
-                blur: (1.0 - popupWindowRoot.easeOut(popupWindowRoot.animWin(popupWindowRoot.introState, 0.0, 0.40))) * 0.35
-            }
-
-            Rectangle {
-                width: parent.width * 0.8; height: width; radius: width / 2
-                x: (parent.width / 2 - width / 2) + Math.cos(popupWindowRoot.globalOrbitAngle * 2) * popupWindowRoot.s(120)
-                y: (parent.height / 2 - height / 2) + Math.sin(popupWindowRoot.globalOrbitAngle * 2) * popupWindowRoot.s(80)
-                opacity: (popupWindowRoot.currentPower ? (popupWindowRoot.isDisconnectHovered ? 0.05 : 0.03) : 0.01) * popupWindowRoot.easeOut(popupWindowRoot.animWin(popupWindowRoot.introState, 0.02, 0.22))
-                color: popupWindowRoot.isDisconnectHovered && popupWindowRoot.currentConn
-                    ? ThemeBackend.red
-                    : (popupWindowRoot.currentConn ? popupWindowRoot.activeColor : ThemeBackend.surface2)
-                Behavior on color { enabled: popupWindowRoot.visible; ColorAnimation { duration: 250; easing.type: Easing.OutQuad } }
-                Behavior on opacity { enabled: popupWindowRoot.visible && popupWindowRoot.introState >= 1.0; NumberAnimation { duration: 250; easing.type: Easing.OutQuad } }
-                visible: opacity > 0.005
-            }
-
-            Rectangle {
-                width: parent.width * 0.9; height: width; radius: width / 2
-                x: (parent.width / 2 - width / 2) + Math.sin(popupWindowRoot.globalOrbitAngle * 1.5) * popupWindowRoot.s(-120)
-                y: (parent.height / 2 - height / 2) + Math.cos(popupWindowRoot.globalOrbitAngle * 1.5) * popupWindowRoot.s(-80)
-                opacity: (popupWindowRoot.currentPower ? (popupWindowRoot.isDisconnectHovered ? 0.04 : 0.02) : 0.005) * popupWindowRoot.easeOut(popupWindowRoot.animWin(popupWindowRoot.introState, 0.04, 0.26))
-                color: popupWindowRoot.isDisconnectHovered && popupWindowRoot.currentConn
-                    ? Qt.darker(ThemeBackend.red, 1.25)
-                    : (popupWindowRoot.currentConn ? popupWindowRoot.activeGradientSecondary : ThemeBackend.surface1)
-                Behavior on color { enabled: popupWindowRoot.visible; ColorAnimation { duration: 250; easing.type: Easing.OutQuad } }
-                Behavior on opacity { enabled: popupWindowRoot.visible && popupWindowRoot.introState >= 1.0; NumberAnimation { duration: 250; easing.type: Easing.OutQuad } }
-                visible: opacity > 0.002
-            }
-
-            Rectangle {
-                id: introPing
-                anchors.centerIn: parent
-                anchors.verticalCenterOffset: -popupWindowRoot.s(65) / 2
-                width: popupWindowRoot.s(520); height: width; radius: width / 2
-                color: "transparent"
-                property real pingProg: popupWindowRoot.animWin(popupWindowRoot.introState, 0.03, 0.32)
-                opacity: (1 - pingProg) * (popupWindowRoot.currentPower ? 0.45 : 0.18)
-                scale: 0.2 + 0.9 * pingProg
-                visible: popupWindowRoot.visible && pingProg > 0.001 && pingProg < 0.999 && opacity > 0.01
-            }
-
-            Item {
-                id: radarItem
-                anchors.fill: parent
-                anchors.bottomMargin: popupWindowRoot.s(65)
-                opacity: popupWindowRoot.currentPower ? 1.0 : 0.0
-                scale: popupWindowRoot.currentPower ? 1.0 : 1.05
-                visible: popupWindowRoot.visible && opacity > 0.01
-                Behavior on opacity { enabled: popupWindowRoot.visible; NumberAnimation { duration: 600; easing.type: Easing.InOutQuad } }
-                Behavior on scale { enabled: popupWindowRoot.visible; NumberAnimation { duration: 600; easing.type: Easing.OutCubic } }
-
-                Repeater {
-                    model: 3
-                    Rectangle {
-                        anchors.centerIn: parent
-                        width: popupWindowRoot.s(220) + (index * popupWindowRoot.s(130))
-                        height: width
-                        radius: width / 2
-                        color: "transparent"
-
-
-
-                        property real ringIntro: popupWindowRoot.easeOut(popupWindowRoot.animWin(popupWindowRoot.introState, 0.06 + index * 0.05, 0.22 + index * 0.05))
-                        scale: 0.75 + 0.25 * ringIntro
-                        opacity: (popupWindowRoot.hasDisconnecting ? 0.2 : (popupWindowRoot.currentConn ? 0.08 - (index * 0.02) : 0.03)) * ringIntro
-                        Behavior on opacity { enabled: popupWindowRoot.visible && popupWindowRoot.introState >= 1.0; NumberAnimation { duration: 150 } }
-                    }
-                }
-            }
-
-            ShaderEffect {
-                id: nodeLinesCanvas
-                anchors.fill: parent
-                anchors.bottomMargin: popupWindowRoot.s(65)
-                z: 0
-                opacity: (popupWindowRoot.currentConn && popupWindowRoot.showInfoView && popupWindowRoot.currentPower && popupWindowRoot.lightningStrikeProg > 0.01) ? 1.0 : 0.0
-                visible: popupWindowRoot.visible && opacity > 0.01
-                Behavior on opacity { enabled: popupWindowRoot.visible; NumberAnimation { duration: 400 } }
-
-                property real animTime: 0.0
-                NumberAnimation on animTime {
-                    running: popupWindowRoot.visible && nodeLinesCanvas.opacity > 0.01 && popupWindowRoot.currentPower
-                    loops: Animation.Infinite
-                    from: 0; to: 1000
-                    duration: 1000000
-                }
-
-                property vector2d itemSize: Qt.vector2d(width, height)
-                property real time: animTime
-                property real strikeProg: popupWindowRoot.lightningStrikeProg
-                property real scale: popupWindowRoot.s(1.0)
-                property color activeColor: popupWindowRoot.activeColor
-
-                function calcActiveBeams() {
-                    var beams = [];
-                    if (!popupWindowRoot.currentConn || !popupWindowRoot.showInfoView || !popupWindowRoot.currentPower || popupWindowRoot.lightningStrikeProg <= 0.001) {
-                        return beams;
-                    }
-                    for (var i = 0; i < cardLayer.repeater.count; i++) {
-                        var item = cardLayer.repeater.itemAt(i);
-                        if (!item || !item.isLoaded) continue;
-
-                        var targetX = item.x + item.width / 2;
-                        var targetY = item.y + item.height / 2;
-
-                        if (typeof item.myParentIdx === "number" && item.myParentIdx === -1) {
-                            for (var c = 0; c < coreLayer.repeater.count; c++) {
-                                var cItem = coreLayer.repeater.itemAt(c);
-                                if (cItem && cItem.activeTransition > 0.01) {
-                                    beams.push(Qt.vector4d(cItem.x + cItem.width / 2, cItem.y + cItem.height / 2, targetX, targetY));
-                                }
-                            }
-                        } else if (typeof item.myParentIdx === "number" && item.myParentIdx >= 0 && item.myParentIdx < coreLayer.repeater.count) {
-                            var pItem = coreLayer.repeater.itemAt(item.myParentIdx);
-                            if (pItem && pItem.activeTransition > 0.01) {
-                                beams.push(Qt.vector4d(pItem.x + pItem.width / 2, pItem.y + pItem.height / 2, targetX, targetY));
-                            }
-                        }
-                    }
-                    return beams;
-                }
-
-                property real beamCount: 0
-                property real coreRadius: 0
-                property vector4d beam0: Qt.vector4d(-1, -1, -1, -1)
-                property vector4d beam1: Qt.vector4d(-1, -1, -1, -1)
-                property vector4d beam2: Qt.vector4d(-1, -1, -1, -1)
-                property vector4d beam3: Qt.vector4d(-1, -1, -1, -1)
-                property vector4d beam4: Qt.vector4d(-1, -1, -1, -1)
-                property vector4d beam5: Qt.vector4d(-1, -1, -1, -1)
-                property vector4d beam6: Qt.vector4d(-1, -1, -1, -1)
-                property vector4d beam7: Qt.vector4d(-1, -1, -1, -1)
-                property vector4d beam8: Qt.vector4d(-1, -1, -1, -1)
-                property vector4d beam9: Qt.vector4d(-1, -1, -1, -1)
-                property vector4d beam10: Qt.vector4d(-1, -1, -1, -1)
-                property vector4d beam11: Qt.vector4d(-1, -1, -1, -1)
-                property vector4d beam12: Qt.vector4d(-1, -1, -1, -1)
-                property vector4d beam13: Qt.vector4d(-1, -1, -1, -1)
-                property vector4d beam14: Qt.vector4d(-1, -1, -1, -1)
-                property vector4d beam15: Qt.vector4d(-1, -1, -1, -1)
-
-                function updateBeams() {
-                    var beams = calcActiveBeams();
-                    var none = Qt.vector4d(-1, -1, -1, -1);
-                    for (var i = 0; i < 16; i++) nodeLinesCanvas["beam" + i] = i < beams.length ? beams[i] : none;
-                    beamCount = Math.min(16.0, beams.length);
-
-                    var r = 0;
-                    for (var c = 0; c < coreLayer.repeater.count; c++) {
-                        var cItem = coreLayer.repeater.itemAt(c);
-                        if (cItem && cItem.activeTransition > 0.01) r = Math.max(r, cItem.width * cItem.scale / 2);
-                    }
-                    coreRadius = r;
-                }
-
-                onVisibleChanged: if (visible) updateBeams()
-
-                FrameAnimation {
-                    running: nodeLinesCanvas.visible
-                    onTriggered: nodeLinesCanvas.updateBeams()
-                }
-
-                fragmentShader: "file://" + Caching.serpantinumDir + "/assets/shaders/vfx/node_beams_clipped.frag.qsb"
-            }
-
-            NetworkCoreLayer {
-                id: coreLayer
-                window: popupWindowRoot
-            }
-
-            NetworkCardLayer {
-                id: cardLayer
-                window: popupWindowRoot
-                orbitContainer: coreLayer
-                coreRepeater: coreLayer.repeater
-            }
-
-            NetworkControls {
-                window: popupWindowRoot
-            }
-        }
-
-        Loader {
-            anchors.fill: parent
-            active: Festive.decorations
-            sourceComponent: Component {
-                NetworkChristmasOver {
-                    window: popupWindowRoot
                 }
             }
         }

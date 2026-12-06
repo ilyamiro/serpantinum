@@ -21,18 +21,17 @@ Item {
     property int maxWidth: 0
     property int contentAlignment: Qt.AlignHCenter
 
-    property real rawTextWidth: Math.max(mainLabel.visible ? mainLabel.implicitWidth : 0, subLabel.visible ? subLabel.implicitWidth : 0)
+    readonly property bool hasContent: root.buttonText !== "" || root.subText !== "" || root.buttonIcon !== ""
+    property real rawTextWidth: contentLoader.item ? contentLoader.item.rawTextWidth : 0
     property real boundedTextWidth: root.maxTextWidth > 0 ? Math.min(rawTextWidth, root.maxTextWidth) : rawTextWidth
 
-    property real calculatedContentWidth: (iconLabel.visible ? iconLabel.implicitWidth : 0)
-                                         + (iconLabel.visible && textCol.visible ? mainRow.spacing : 0)
-                                         + (textCol.visible ? boundedTextWidth : 0)
+    property real calculatedContentWidth: contentLoader.item ? contentLoader.item.calculatedContentWidth : 0
 
     property real desiredWidth: calculatedContentWidth + horizontalPadding * 2
     implicitWidth: root.maxWidth > 0 ? Math.min(desiredWidth, root.maxWidth) : desiredWidth
     implicitHeight: 30
 
-    property real availableTextWidth: Math.max(0, root.width - (root.horizontalPadding * 2) - (iconLabel.visible ? (iconLabel.implicitWidth + mainRow.spacing) : 0))
+    property real availableTextWidth: contentLoader.item ? contentLoader.item.availableTextWidth : Math.max(0, root.width - (root.horizontalPadding * 2))
 
     property color accentColor: ThemeBackend.surface0
     property color textColor: ThemeBackend.text
@@ -97,59 +96,75 @@ Item {
             NumberAnimation { target: root; property: "popScale"; to: 1.0; duration: 400; easing.type: Easing.OutQuint }
         }
 
-        RowLayout {
-            id: mainRow
-            layoutDirection: I18n.layoutDirection
-            x: {
-                if (root.contentAlignment === Qt.AlignHCenter) {
-                    return Math.round((parent.width - width) / 2);
-                }
-                let alignLeft = (root.contentAlignment === Qt.AlignLeft && !I18n.rtl) || (root.contentAlignment === Qt.AlignRight && I18n.rtl);
-                return alignLeft ? root.horizontalPadding : (parent.width - width - root.horizontalPadding);
-            }
-            anchors.verticalCenter: parent.verticalCenter
-            spacing: 8
+        Loader {
+            id: contentLoader
+            anchors.fill: parent
+            active: root.hasContent
+            sourceComponent: Component {
+                Item {
+                    anchors.fill: parent
+                    readonly property real rawTextWidth: Math.max(mainLabel.visible ? mainLabel.implicitWidth : 0, subLabel.visible ? subLabel.implicitWidth : 0)
+                    readonly property real calculatedContentWidth: (iconLabel.visible ? iconLabel.implicitWidth : 0)
+                                                                 + (iconLabel.visible && textCol.visible ? mainRow.spacing : 0)
+                                                                 + (textCol.visible ? root.boundedTextWidth : 0)
+                    readonly property real availableTextWidth: Math.max(0, root.width - (root.horizontalPadding * 2) - (iconLabel.visible ? (iconLabel.implicitWidth + mainRow.spacing) : 0))
 
-            Text {
-                id: iconLabel
-                visible: root.buttonIcon !== ""
-                text: root.buttonIcon
-                font.family: root.iconFont
-                font.pixelSize: root.iconFontSize
-                color: root.displayTextColor
-                Layout.alignment: Qt.AlignVCenter
-            }
+                    RowLayout {
+                        id: mainRow
+                        layoutDirection: I18n.layoutDirection
+                        x: {
+                            if (root.contentAlignment === Qt.AlignHCenter) {
+                                return Math.round((parent.width - width) / 2);
+                            }
+                            let alignLeft = (root.contentAlignment === Qt.AlignLeft && !I18n.rtl) || (root.contentAlignment === Qt.AlignRight && I18n.rtl);
+                            return alignLeft ? root.horizontalPadding : (parent.width - width - root.horizontalPadding);
+                        }
+                        anchors.verticalCenter: parent.verticalCenter
+                        spacing: 8
 
-            ColumnLayout {
-                id: textCol
-                visible: root.buttonText !== "" || root.subText !== ""
-                Layout.alignment: Qt.AlignVCenter
-                spacing: 0
+                        Text {
+                            id: iconLabel
+                            visible: root.buttonIcon !== ""
+                            text: root.buttonIcon
+                            font.family: root.iconFont
+                            font.pixelSize: root.iconFontSize
+                            color: root.displayTextColor
+                            Layout.alignment: Qt.AlignVCenter
+                        }
 
-                Text {
-                    id: mainLabel
-                    visible: root.buttonText !== ""
-                    text: root.buttonText
-                    font.family: ThemeBackend.fontFamily
-                    font.weight: Font.Bold
-                    font.pixelSize: root.textFontSize
-                    color: root.displayTextColor
-                    horizontalAlignment: root.contentAlignment === Qt.AlignHCenter ? Text.AlignHCenter : I18n.textAlignment
-                    elide: Text.ElideRight
-                    Layout.maximumWidth: Math.ceil(root.maxTextWidth > 0 ? Math.min(root.maxTextWidth, root.availableTextWidth) : root.availableTextWidth) + 2
-                }
+                        ColumnLayout {
+                            id: textCol
+                            visible: root.buttonText !== "" || root.subText !== ""
+                            Layout.alignment: Qt.AlignVCenter
+                            spacing: 0
 
-                Text {
-                    id: subLabel
-                    visible: root.subText !== ""
-                    text: root.subText
-                    font.family: ThemeBackend.fontFamily
-                    font.pixelSize: Math.max(10, root.textFontSize - 6)
-                    color: root.displayTextColor
-                    horizontalAlignment: root.contentAlignment === Qt.AlignHCenter ? Text.AlignHCenter : I18n.textAlignment
-                    opacity: 0.75
-                    elide: Text.ElideRight
-                    Layout.maximumWidth: Math.ceil(root.maxTextWidth > 0 ? Math.min(root.maxTextWidth, root.availableTextWidth) : root.availableTextWidth) + 2
+                            Text {
+                                id: mainLabel
+                                visible: root.buttonText !== ""
+                                text: root.buttonText
+                                font.family: ThemeBackend.fontFamily
+                                font.weight: Font.Bold
+                                font.pixelSize: root.textFontSize
+                                color: root.displayTextColor
+                                horizontalAlignment: root.contentAlignment === Qt.AlignHCenter ? Text.AlignHCenter : I18n.textAlignment
+                                elide: Text.ElideRight
+                                Layout.maximumWidth: Math.ceil(root.maxTextWidth > 0 ? Math.min(root.maxTextWidth, root.availableTextWidth) : root.availableTextWidth) + 2
+                            }
+
+                            Text {
+                                id: subLabel
+                                visible: root.subText !== ""
+                                text: root.subText
+                                font.family: ThemeBackend.fontFamily
+                                font.pixelSize: Math.max(10, root.textFontSize - 6)
+                                color: root.displayTextColor
+                                horizontalAlignment: root.contentAlignment === Qt.AlignHCenter ? Text.AlignHCenter : I18n.textAlignment
+                                opacity: 0.75
+                                elide: Text.ElideRight
+                                Layout.maximumWidth: Math.ceil(root.maxTextWidth > 0 ? Math.min(root.maxTextWidth, root.availableTextWidth) : root.availableTextWidth) + 2
+                            }
+                        }
+                    }
                 }
             }
         }
@@ -159,7 +174,7 @@ Item {
             radius: root.cornerRadius
             color: "#ffffff"
             opacity: root.flashOpacity
-            visible: !glass.active
+            visible: !glass.active && root.flashOpacity > 0.001
             PropertyAnimation on opacity { id: btnFlashAnim; to: 0; duration: 400; easing.type: Easing.OutExpo }
         }
     }
