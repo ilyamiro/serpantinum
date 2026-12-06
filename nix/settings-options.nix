@@ -188,6 +188,35 @@ let
     passwordReveal = mkOpt types.bool "Show a reveal toggle inside password fields.";
   };
 
+  gestureFingerGroupSubmodule = freeform {
+    left = mkOpt types.str "Action ID triggered on left swipe.";
+    right = mkOpt types.str "Action ID triggered on right swipe.";
+    up = mkOpt types.str "Action ID triggered on up swipe.";
+    down = mkOpt types.str "Action ID triggered on down swipe.";
+    leftCommand = mkOpt types.str "Custom shell command when left swipe is set to \"custom\".";
+    rightCommand = mkOpt types.str "Custom shell command when right swipe is set to \"custom\".";
+    upCommand = mkOpt types.str "Custom shell command when up swipe is set to \"custom\".";
+    downCommand = mkOpt types.str "Custom shell command when down swipe is set to \"custom\".";
+  };
+
+  gesturesSubmodule = freeform {
+    enabled = mkOpt types.bool "Enable dynamic touchpad swipe gestures.";
+    sensitivity = mkOpt (types.numbers.between 0.4 2.5) "Sensitivity multiplier for touchpad swipe gestures.";
+    workspaceSwipe = mkOpt types.bool "Use smooth 1:1 workspace swiping when left and right are bound to workspace switching (Hyprland).";
+    workspaceSwipeCreateNew = mkOpt types.bool "Create a new empty workspace when swiping past the last workspace (Hyprland).";
+    workspaceSwipeDistance = mkOpt (types.ints.between 80 800) "Travel distance in pixels required to complete a 1:1 workspace swipe (Hyprland).";
+    threeFinger = mkOption {
+      type = gestureFingerGroupSubmodule;
+      default = { };
+      description = "Actions for three-finger touchpad swipes.";
+    };
+    fourFinger = mkOption {
+      type = gestureFingerGroupSubmodule;
+      default = { };
+      description = "Actions for four-finger touchpad swipes.";
+    };
+  };
+
   idleActionSubmodule = freeform {
     id = mkOpt types.str "Identifier for this idle action.";
     name = mkOpt types.str "Display name for this idle action.";
@@ -262,6 +291,7 @@ in
     theme = mkOption { type = themeSubmodule; default = { }; };
     idle = mkOption { type = idleSubmodule; default = { }; };
     inputs = mkOption { type = inputsSubmodule; default = { }; };
+    gestures = mkOption { type = gesturesSubmodule; default = { }; };
     notifications = mkOption { type = notificationsSubmodule; default = { }; };
     display = mkOption { type = displaySubmodule; default = { }; };
     wallpaperDir = mkOpt types.str ''

@@ -118,6 +118,7 @@ ShellRoot {
         Qt.application.domain = "serpantinum.org";
         Qt.application.name = "serpantinum";
         FirstLaunch.checkFirstLaunch();
+        Gestures.ensureStarted();
         SysNotif.checkBattery();
         WeatherAlerts.isQuietNow();
         GovAlerts.refresh();

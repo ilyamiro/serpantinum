@@ -68,6 +68,7 @@ singleton Connectivity 1.0 singletons/system/Connectivity.qml
 singleton CurrentFocus 1.0 singletons/system/CurrentFocus.qml
 singleton DateTime 1.0 singletons/system/DateTime.qml
 singleton FirstLaunch 1.0 singletons/system/FirstLaunch.qml
+singleton Gestures 1.0 singletons/system/Gestures.qml
 singleton WhatsNew 1.0 singletons/system/WhatsNew.qml
 singleton CommunityPresets 1.0 singletons/system/CommunityPresets.qml
 singleton I18n 1.0 singletons/system/I18n.qml

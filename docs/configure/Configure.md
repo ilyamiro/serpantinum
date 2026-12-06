@@ -251,3 +251,15 @@ The configuration file is located at `~/.config/serpantinum/settings.json` (or `
 | Key | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
 | `inputs.passwordReveal` | `boolean` | `false` | Displays a show/hide password toggle button inside password input fields. |
+
+### Gestures
+
+| Key | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `gestures.enabled` | `boolean` | `true` | Master toggle for configurable multi-finger touchpad swipe gestures (Hyprland and Sway). |
+| `gestures.sensitivity` | `number` | `1.0` | Sensitivity multiplier (`0.4` to `2.5`) for continuous swipe gestures and swipe distance. |
+| `gestures.workspaceSwipe` | `boolean` | `true` | Uses Hyprland's smooth 1:1 workspace swipe when left and right swipes are bound to `workspace_next` / `workspace_prev`. |
+| `gestures.workspaceSwipeCreateNew` | `boolean` | `true` | Creates a new empty workspace when swiping past the last workspace on Hyprland. |
+| `gestures.workspaceSwipeDistance` | `number` | `250` | Travel distance in pixels (`80` to `800`) for 1:1 workspace swipes on Hyprland. |
+| `gestures.threeFinger` | `object` | `{...}` | Three-finger swipe actions for `left`, `right`, `up`, `down`, plus optional `leftCommand`, `rightCommand`, `upCommand`, `downCommand`. |
+| `gestures.fourFinger` | `object` | `{...}` | Four-finger swipe actions for `left`, `right`, `up`, `down`, plus optional `leftCommand`, `rightCommand`, `upCommand`, `downCommand`. |
