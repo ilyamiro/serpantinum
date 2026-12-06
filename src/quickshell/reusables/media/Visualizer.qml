@@ -147,9 +147,9 @@ Item {
         }
         if (root.continuous) {
             let wbuf = _ensureBuf("wave", n);
-            return shapeWaveInto(buf, wbuf);
+            return shapeWaveInto(buf, wbuf).slice();
         }
-        return buf;
+        return buf.slice();
     }
 
     property var targets: {
@@ -225,7 +225,7 @@ Item {
                 sum += c;
             }
 
-            root.currentLevels = cur;
+            root.currentLevels = cur.slice();
             root.energy = n > 0 ? sum / n : 0.0;
             root.uploadLevels(cur);
             if (!moving) root.settling = false;
