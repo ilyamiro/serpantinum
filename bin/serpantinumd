@@ -357,8 +357,10 @@ if [ "$COMMAND" == "start" ]; then
         export QT_FFMPEG_DECODING_HW_DEVICE_TYPES="${QT_FFMPEG_DECODING_HW_DEVICE_TYPES-$(wallpaper_decoder)}"
     fi
     [ "$USE_VULKAN" = true ] && configure_vulkan
+    QS_LOG_RULES="quickshell.dbus.properties.warning=false;quickshell.service.sni.watcher.warning=false"
+    [ -n "${QT_LOGGING_RULES:-}" ] && QS_LOG_RULES="${QS_LOG_RULES};${QT_LOGGING_RULES}"
     QS_START_TIME="$(date +%s)"
-    setsid quickshell -p "$MAIN_QML" 9>&- &
+    setsid quickshell --log-rules "$QS_LOG_RULES" -p "$MAIN_QML" 9>&- &
     QS_PID=$!
 
     while kill -0 "$QS_PID" 2>/dev/null; do

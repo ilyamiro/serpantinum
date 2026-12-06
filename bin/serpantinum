@@ -715,7 +715,9 @@ if [[ "$1" == "launch" ]]; then
     if [ -n "$QML_FILE" ]; then
         ensure_daemon
         export SERPANTINUM_TARGET_FILE="$QML_FILE"
-        exec quickshell -p "$SERPANTINUM_DIR/quickshell/Runner.qml"
+        QS_LOG_RULES="quickshell.dbus.properties.warning=false;quickshell.service.sni.watcher.warning=false"
+        [ -n "${QT_LOGGING_RULES:-}" ] && QS_LOG_RULES="${QS_LOG_RULES};${QT_LOGGING_RULES}"
+        exec quickshell --log-rules "$QS_LOG_RULES" -p "$SERPANTINUM_DIR/quickshell/Runner.qml"
     else
         echo "$(t "cli.error_qml_not_found" NAME="${QML_NAME}" DIR="$SERPANTINUM_DIR/quickshell/")"
         exit 1
