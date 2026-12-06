@@ -3,6 +3,7 @@ import {
   consumeBootPrefetch,
   getSession,
   type AuthorLeaderboardEntry,
+  type AuthorLeaderboardPreview,
   type AuthorSort,
   type PresetDetail,
   type PresetSummary,
@@ -37,9 +38,70 @@ export interface BrowsePage {
 }
 
 const LIST_TTL_MS = 60_000;
+const AUTHORS_TTL_MS = 300_000;
 const DETAIL_TTL_MS = 60_000;
 const COMMENTS_TTL_MS = 30_000;
 const SUMMARY_SESSION_KEY = 'presets:lastSummary';
+const AUTHOR_PREVIEWS_STORAGE_KEY = 'serpantinum.presets.authorPreviews';
+
+interface StoredAuthorPreviews {
+  base: string;
+  version: number;
+  previews: Record<string, AuthorLeaderboardPreview[]>;
+}
+
+interface AuthorsResponse {
+  version?: number;
+  authors: AuthorLeaderboardEntry[];
+}
+
+function readStoredAuthorPreviews(base: string): StoredAuthorPreviews | null {
+  try {
+    const raw = window.localStorage.getItem(AUTHOR_PREVIEWS_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as StoredAuthorPreviews | null;
+    if (parsed && parsed.base === base && typeof parsed.version === 'number' && parsed.previews) {
+      return parsed;
+    }
+  } catch {}
+  return null;
+}
+
+function syncAuthorPreviews(
+  base: string,
+  version: number | undefined,
+  authors: AuthorLeaderboardEntry[],
+): AuthorLeaderboardEntry[] {
+  const stored = readStoredAuthorPreviews(base);
+  const sameVersion = typeof version === 'number' && stored?.version === version;
+  const nextPreviews: Record<string, AuthorLeaderboardPreview[]> = sameVersion ? {...stored.previews} : {};
+  let dirty = !sameVersion;
+
+  const merged = authors.map((author) => {
+    const cached = sameVersion ? stored?.previews[author.login] : undefined;
+    const previews = cached ?? author.previews;
+    if (!cached) {
+      nextPreviews[author.login] = author.previews;
+      dirty = true;
+    }
+    return previews === author.previews ? author : {...author, previews};
+  });
+
+  if (typeof version === 'number' && dirty) {
+    try {
+      const payload: StoredAuthorPreviews = {base, version, previews: nextPreviews};
+      window.localStorage.setItem(AUTHOR_PREVIEWS_STORAGE_KEY, JSON.stringify(payload));
+    } catch {}
+  }
+
+  for (const author of merged.slice(0, 12)) {
+    for (const preview of author.previews) {
+      if (preview.previewUrl) preloadImage(preview.previewUrl, 'thumb');
+    }
+  }
+
+  return merged;
+}
 
 const summaryMap = new Map<string, PresetSummary>();
 const detailCache = new Map<string, CacheEntry<PresetDetail>>();
@@ -358,14 +420,15 @@ export function fetchAuthorsLeaderboard(
     if (inflight) return inflight;
   }
   const path = `/v1/authors?sort=${sort}`;
-  const boot = !force ? consumeBootPrefetch<{authors: AuthorLeaderboardEntry[]} | null>(`${base}${path}`) : null;
+  const boot = !force ? consumeBootPrefetch<AuthorsResponse | null>(`${base}${path}`) : null;
   const loader = boot
-    ? boot.then((val) => val ?? apiFetch<{authors: AuthorLeaderboardEntry[]}>(base, path, {auth: false}))
-    : apiFetch<{authors: AuthorLeaderboardEntry[]}>(base, path, {auth: false});
+    ? boot.then((val) => val ?? apiFetch<AuthorsResponse>(base, path, {auth: false}))
+    : apiFetch<AuthorsResponse>(base, path, {auth: false});
   const promise = loader
     .then((data) => {
-      leaderboardCache.set(key, {value: data.authors, expires: Date.now() + LIST_TTL_MS});
-      return data.authors;
+      const authors = syncAuthorPreviews(base, data.version, data.authors);
+      leaderboardCache.set(key, {value: authors, expires: Date.now() + AUTHORS_TTL_MS});
+      return authors;
     })
     .finally(() => {
       leaderboardInflight.delete(key);
