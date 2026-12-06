@@ -103,7 +103,7 @@ Item {
             radius: root.cornerRadius
             color: "#ffffff"
             opacity: root.flashOpacity
-            visible: !glass.active
+            visible: !glass.active && root.flashOpacity > 0.001
             PropertyAnimation on opacity { id: btnFlashAnim; to: 0; duration: 400; easing.type: Easing.OutExpo }
         }
 

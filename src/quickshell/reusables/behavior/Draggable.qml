@@ -98,7 +98,7 @@ Item {
         const span = root.vertical ? root.height : root.width;
         const d = Math.abs(animPosition - lastPosition) * span;
         lastPosition = animPosition;
-        if (!handleGlass.active || d < 0.05) return;
+        if (!root.visible || !handleGlass.active || d < 0.05) return;
         flow = Math.min(1, flow + d / 28);
         if (!flowDecay.running) flowDecay.start();
     }
@@ -106,6 +106,11 @@ Item {
     FrameAnimation {
         id: flowDecay
         onTriggered: {
+            if (!root.visible) {
+                root.flow = 0;
+                stop();
+                return;
+            }
             root.flow *= Math.pow(0.88, frameTime / 0.016);
             if (root.flow < 0.01) {
                 root.flow = 0;
@@ -115,7 +120,7 @@ Item {
     }
 
     Behavior on animPosition {
-        enabled: !root.isDragging
+        enabled: root.visible && !root.isDragging
         NumberAnimation {
             duration: 250
             easing.type: Easing.OutCubic
@@ -225,6 +230,7 @@ Item {
             width: root.vertical ? bgTrack.width : Math.max(0, Math.min(bgTrack.width, handle.x + handle.width))
             height: root.vertical ? Math.max(0, Math.min(bgTrack.height, bgTrack.height - handle.y)) : bgTrack.height
             opacity: root.animPosition > 0.001 ? 1.0 : 0.0
+            visible: opacity > 0.001
 
             Rectangle {
                 anchors.fill: parent
@@ -338,7 +344,7 @@ Item {
             radius: parent.radius
             color: "#ffffff"
             opacity: handle.flashOpacity
-            visible: !handleGlass.active
+            visible: !handleGlass.active && handle.flashOpacity > 0.001
             PropertyAnimation on opacity { id: handleFlashAnim; to: 0; duration: 250; easing.type: Easing.OutCubic }
         }
 

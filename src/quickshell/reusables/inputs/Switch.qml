@@ -144,9 +144,11 @@ Item {
         readonly property real hlTopRightRadius: (!I18n.rtl ? root.currentIndex === root.options.length - 1 : root.currentIndex === 0) ? root.cornerRadius : root.smallRadius
         readonly property real hlBottomRightRadius: (!I18n.rtl ? root.currentIndex === root.options.length - 1 : root.currentIndex === 0) ? root.cornerRadius : root.smallRadius
 
+        readonly property bool lensGlassActive: activeTabHighlightLoader.item !== null && activeTabHighlightLoader.item.glassActive
+
         Rectangle {
             id: solidHighlight
-            visible: !activeTabHighlight.glassActive && bgShape.currentTabItem !== null
+            visible: !bgShape.lensGlassActive && bgShape.currentTabItem !== null
             y: 0
             height: bgShape.height
             x: bgShape.currentTabItem ? bgShape.currentTabItem.x : 0
@@ -167,28 +169,33 @@ Item {
             Behavior on bottomRightRadius { NumberAnimation { duration: 150 } }
         }
 
-        GlassLens {
-            id: activeTabHighlight
-            z: glassActive ? 2 : 0
-            shown: bgShape.currentTabItem !== null
-            targetX: bgShape.currentTabItem ? bgShape.currentTabItem.x : 0
-            targetY: 0
-            targetWidth: bgShape.currentTabItem ? bgShape.currentTabItem.width : 0
-            targetHeight: bgShape.height
-            topLeftRadius: bgShape.hlTopLeftRadius
-            bottomLeftRadius: bgShape.hlBottomLeftRadius
-            topRightRadius: bgShape.hlTopRightRadius
-            bottomRightRadius: bgShape.hlBottomRightRadius
-            tintColor: root.accentColor
-            tintAmount: 0.4
-            shadow: 1
-            restPress: 0.35
-            pulse: Math.min(1, root.flashOpacity * 2.5)
-            magnify: 1000
-            maxMagnify: 0.16
-            fastDuration: 200
-            slowDuration: 350
-            liftDuration: 250
+        Loader {
+            id: activeTabHighlightLoader
+            z: bgShape.lensGlassActive ? 2 : 0
+            active: ThemeBackend.liquidGlass
+            sourceComponent: Component {
+                GlassLens {
+                    shown: bgShape.currentTabItem !== null
+                    targetX: bgShape.currentTabItem ? bgShape.currentTabItem.x : 0
+                    targetY: 0
+                    targetWidth: bgShape.currentTabItem ? bgShape.currentTabItem.width : 0
+                    targetHeight: bgShape.height
+                    topLeftRadius: bgShape.hlTopLeftRadius
+                    bottomLeftRadius: bgShape.hlBottomLeftRadius
+                    topRightRadius: bgShape.hlTopRightRadius
+                    bottomRightRadius: bgShape.hlBottomRightRadius
+                    tintColor: root.accentColor
+                    tintAmount: 0.4
+                    shadow: 1
+                    restPress: 0.35
+                    pulse: Math.min(1, root.flashOpacity * 2.5)
+                    magnify: 1000
+                    maxMagnify: 0.16
+                    fastDuration: 200
+                    slowDuration: 350
+                    liftDuration: 250
+                }
+            }
         }
 
         Row {
@@ -196,7 +203,7 @@ Item {
             layoutDirection: I18n.layoutDirection
             anchors.fill: parent
             spacing: 0
-            z: activeTabHighlight.glassActive ? 3 : 1
+            z: bgShape.lensGlassActive ? 3 : 1
 
             Repeater {
                 id: tabsRepeater
@@ -300,7 +307,7 @@ Item {
             radius: root.cornerRadius
             color: "#ffffff"
             opacity: root.flashOpacity
-            visible: !baseGlass.active
+            visible: !baseGlass.active && root.flashOpacity > 0.001
             z: 2
             PropertyAnimation on opacity { id: btnFlashAnim; to: 0; duration: 400; easing.type: Easing.OutExpo }
         }
