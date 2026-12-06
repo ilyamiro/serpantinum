@@ -16,6 +16,9 @@ Item {
     readonly property real slotSize: widget ? widget.s(widget.isCompact ? 20 : 24) : 24
     readonly property real slotSpacing: widget ? widget.s(widget.isCompact ? 4 : 5) : 5
     property int activeShapeIdx: 0
+    readonly property real motionStep: 0.25 / (slotSize * 0.62)
+    readonly property real spinStep: motionStep * 180.0 / Math.PI
+    readonly property int spinStepMs: Math.max(1, Math.round(spinStep * 18000.0 / 360.0))
 
     readonly property int shownCount: widget ? widget.shownCount : 0
     readonly property real settledLength: shownCount > 0 ? shownCount * slotSize + (shownCount - 1) * slotSpacing : 0
@@ -53,9 +56,9 @@ Item {
                 property int takenIdx: index % 4
                 property real shapeFrom: isActive ? activeShapes[morphFaceRoot.activeShapeIdx] : (isOccupied ? takenShapes[takenIdx] : emptyShapes[emptyIdx])
                 property real shapeTo: shapeFrom
-                property real shapeBlend: 1.0
+                readonly property real shapeBlend: blendMotion.value
                 property real activeAmt: isActive ? 1.0 : 0.0
-                property real spinAngle: 0.0
+                readonly property real spinAngle: spinMotion.value
                 property real idleSpin: 0.0
 
                 Behavior on activeAmt {
@@ -63,66 +66,53 @@ Item {
                     NumberAnimation { duration: 280; easing.type: Easing.OutCubic }
                 }
 
-                Behavior on shapeBlend {
-                    id: blendBehavior
-                    enabled: wsSlot.ready
-                    SpringAnimation {
-                        spring: 4.4
-                        damping: 0.56
-                        mass: 1.0
-                        epsilon: 0.0008
-                    }
+                SteppedMotion {
+                    id: blendMotion
+                    value: 1.0
+                    spring: 4.4
+                    damping: 0.56
+                    epsilon: 0.0008
+                    quantum: morphFaceRoot.motionStep
                 }
 
-                Behavior on spinAngle {
-                    enabled: wsSlot.ready
-                    SpringAnimation {
-                        spring: 4.2
-                        damping: 0.58
-                        mass: 1.0
-                        epsilon: 0.01
-                    }
+                SteppedMotion {
+                    id: spinMotion
+                    spring: 4.2
+                    damping: 0.58
+                    epsilon: 0.01
+                    quantum: morphFaceRoot.spinStep
                 }
 
-                NumberAnimation on idleSpin {
-                    from: 0.0
-                    to: 360.0
-                    duration: 18000
-                    loops: Animation.Infinite
+                SequentialAnimation {
                     running: wsSlot.isActive && morphFaceRoot.visible && (!widget || widget.moduleActive)
-                }
-
-                NumberAnimation {
-                    id: activeMorphAnim
-                    target: wsSlot
-                    property: "shapeBlend"
-                    from: 0.0
-                    to: 1.0
-                    duration: 950
-                    easing.type: Easing.InOutSine
+                    PropertyAction { target: wsSlot; property: "idleSpin"; value: 0.0 }
+                    SequentialAnimation {
+                        loops: Animation.Infinite
+                        PauseAnimation { duration: morphFaceRoot.spinStepMs }
+                        ScriptAction { script: wsSlot.idleSpin = (wsSlot.idleSpin + morphFaceRoot.spinStep) % 360.0 }
+                    }
                 }
 
                 function morphTo(nextShape, turnDeg) {
                     if (nextShape === wsSlot.shapeTo) return;
                     let smoothActive = wsSlot.ready && wsSlot.isActive && wsSlot.shapeTo >= 8.0 && nextShape >= 8.0;
-                    activeMorphAnim.stop();
-                    blendBehavior.enabled = false;
                     wsSlot.shapeFrom = wsSlot.shapeTo;
-                    wsSlot.shapeBlend = 0.0;
+                    blendMotion.jump(0.0);
                     wsSlot.shapeTo = nextShape;
                     if (smoothActive) {
-                        activeMorphAnim.start();
+                        blendMotion.easeTo(1.0, 950);
+                    } else if (wsSlot.ready) {
+                        blendMotion.springTo(1.0);
                     } else {
-                        blendBehavior.enabled = wsSlot.ready;
-                        wsSlot.shapeBlend = 1.0;
+                        blendMotion.jump(1.0);
                     }
                     if (wsSlot.ready && turnDeg !== 0) {
                         if (wsSlot.isActive) {
-                            wsSlot.spinAngle += turnDeg;
+                            spinMotion.springTo(spinMotion.current() + turnDeg);
                         } else {
-                            let total = wsSlot.spinAngle + wsSlot.idleSpin;
+                            let total = spinMotion.current() + wsSlot.idleSpin;
                             let snapped = Math.round((total + turnDeg) / 90.0) * 90.0;
-                            wsSlot.spinAngle = snapped - wsSlot.idleSpin;
+                            spinMotion.springTo(snapped - wsSlot.idleSpin);
                         }
                     }
                 }
@@ -139,7 +129,7 @@ Item {
                         let target = isActive ? activeShapes[morphFaceRoot.activeShapeIdx] : (isOccupied ? takenShapes[takenIdx] : emptyShapes[emptyIdx]);
                         shapeFrom = target;
                         shapeTo = target;
-                        shapeBlend = 1.0;
+                        blendMotion.jump(1.0);
                         return;
                     }
                     syncStateShape(90.0);
@@ -150,7 +140,7 @@ Item {
                         let target = isActive ? activeShapes[morphFaceRoot.activeShapeIdx] : (isOccupied ? takenShapes[takenIdx] : emptyShapes[emptyIdx]);
                         shapeFrom = target;
                         shapeTo = target;
-                        shapeBlend = 1.0;
+                        blendMotion.jump(1.0);
                         return;
                     }
                     if (!isActive) syncStateShape(90.0);
@@ -271,7 +261,7 @@ Item {
                     let initial = isActive ? activeShapes[morphFaceRoot.activeShapeIdx] : (isOccupied ? takenShapes[takenIdx] : emptyShapes[emptyIdx]);
                     shapeFrom = initial;
                     shapeTo = initial;
-                    shapeBlend = 1.0;
+                    blendMotion.jump(1.0);
                     Qt.callLater(function() { wsSlot.ready = true; });
                 }
             }
