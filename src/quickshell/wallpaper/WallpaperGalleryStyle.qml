@@ -120,8 +120,12 @@ Item {
 
         MouseArea {
             anchors.fill: parent
-            onClicked: root.host.dismissRequested()
+            acceptedButtons: Qt.NoButton
             onWheel: (wheel) => root.host.handleWheel(wheel, 1)
+        }
+
+        TapHandler {
+            onTapped: root.host.dismissRequested()
         }
 
         delegate: Item {
