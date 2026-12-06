@@ -40,7 +40,7 @@ Item {
         }
     })
 
-    readonly property var actionCatalog: [
+    readonly property var _allActionCatalog: [
         { id: "none", labelKey: "guide.gestures.actions.none", fallback: "None" },
         { id: "workspace_next", labelKey: "guide.gestures.actions.workspace_next", fallback: "Next workspace" },
         { id: "workspace_prev", labelKey: "guide.gestures.actions.workspace_prev", fallback: "Previous workspace" },
@@ -55,7 +55,7 @@ Item {
         { id: "brightness_down", labelKey: "guide.gestures.actions.brightness_down", fallback: "Brightness down" },
         { id: "close_window", labelKey: "guide.gestures.actions.close_window", fallback: "Close window" },
         { id: "fullscreen", labelKey: "guide.gestures.actions.fullscreen", fallback: "Toggle fullscreen" },
-        { id: "maximize", labelKey: "guide.gestures.actions.maximize", fallback: "Toggle maximize" },
+        { id: "maximize", labelKey: "guide.gestures.actions.maximize", fallback: "Toggle maximize", compositors: ["hyprland"] },
         { id: "toggle_float", labelKey: "guide.gestures.actions.toggle_float", fallback: "Toggle floating" },
         { id: "cycle_next", labelKey: "guide.gestures.actions.cycle_next", fallback: "Focus next window" },
         { id: "cycle_prev", labelKey: "guide.gestures.actions.cycle_prev", fallback: "Focus previous window" },
@@ -70,6 +70,10 @@ Item {
         { id: "lock", labelKey: "guide.gestures.actions.lock", fallback: "Lock screen" },
         { id: "custom", labelKey: "guide.gestures.actions.custom", fallback: "Custom command" }
     ]
+
+    readonly property var actionCatalog: _allActionCatalog.filter(function(item) {
+        return !item.compositors || item.compositors.indexOf(Compositor.name) !== -1;
+    })
 
     readonly property bool isSupportedCompositor: Compositor.name === "hyprland" || Compositor.name === "sway"
 
@@ -202,7 +206,7 @@ Item {
         case "workspace_prev": return "workspace prev";
         case "close_window": return "kill";
         case "fullscreen": return "fullscreen toggle";
-        case "maximize": return "fullscreen toggle";
+        case "maximize": return "";
         case "toggle_float": return "floating toggle";
         case "cycle_next": return "focus next";
         case "cycle_prev": return "focus prev";
