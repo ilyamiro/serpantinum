@@ -5,8 +5,8 @@ import { listCacheVersion, listVersion, snapshotBody } from "./presets";
 export type AuthorSort = "downloads" | "likes" | "trending";
 
 const AUTHORS_LIMIT = 50;
-const AUTHORS_TTL = 300;
-const AUTHORS_MAX_AGE_MS = 15 * 60 * 1000;
+const AUTHORS_TTL = 120;
+const AUTHORS_MAX_AGE_MS = 2 * 60 * 1000;
 const PREVIEWS_PER_AUTHOR = 3;
 
 interface AuthorRow {
