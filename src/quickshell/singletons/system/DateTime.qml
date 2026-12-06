@@ -122,6 +122,10 @@ Item {
             if (root.minute !== curMin) root.minute = curMin;
 
             let curHour = Qt.formatDateTime(d, hourFormat);
+            if (amPmFormat !== "" && hourFormat.charAt(0) === "h") {
+                let h12 = String(d.getHours() % 12 || 12);
+                curHour = hourFormat === "hh" ? h12.padStart(2, "0") : h12;
+            }
             if (root.hour !== curHour) root.hour = curHour;
 
             let curAmPm = amPmFormat !== "" ? Qt.formatDateTime(d, amPmFormat) : "";
