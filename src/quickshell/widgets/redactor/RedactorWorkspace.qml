@@ -47,7 +47,11 @@ Item {
     property string selectedId: host.targetSelectedWidgetId
     property bool gridEnabled: false
     property string nudgeTargetId: ""
+    readonly property bool imagePickerOpen: imagePickerHost.isOpen
     readonly property bool canNudge: selectedId !== "" && !toolbar.panelOpen && !imagePickerHost.isOpen
+    property bool _suppressSyncEcho: false
+    property bool _destroyed: false
+    Component.onDestruction: _destroyed = true
     property bool toolbarObscured: false
     property bool isReady: false
     property bool isInitializing: true
@@ -90,7 +94,11 @@ Item {
     property Item shownProxy: null
 
     onSelectedProxyChanged: {
-        if (selectedProxy) shownProxy = selectedProxy;
+        if (selectedProxy) {
+            shownProxy = selectedProxy;
+        } else if (!chromeLoader.item || !chromeLoader.item.chromeVisible) {
+            shownProxy = null;
+        }
     }
 
     readonly property var selectedWidget: (selectedProxy && selectedProxy.preview && selectedProxy.preview.item) ? selectedProxy.preview.item : selectedProxy
@@ -202,8 +210,9 @@ Item {
         return CanvasGeometry.otherBoxesFromRepeater(widgetRepeater, excluded);
     }
 
-    function presentOverlay(item, box, snap) {
-        let overlay = CanvasGeometry.buildOverlay(box, otherBoxes(item), snap, safeWidth, safeHeight, s(1), showDistances);
+    function presentOverlay(item, box, snap, cachedOthers) {
+        let others = cachedOthers !== undefined ? cachedOthers : otherBoxes(item);
+        let overlay = CanvasGeometry.buildOverlay(box, others, snap, safeWidth, safeHeight, s(1), showDistances);
         guideLines = overlay.guideLines;
         measureLines = overlay.measureLines;
     }
@@ -240,8 +249,9 @@ Item {
         }
 
         function onPropertyChanged(monitor, widgetId, propName, val) {
+            if (redactorMode._suppressSyncEcho) return;
             if (monitor && !redactorMode.matchesSelfMonitor(monitor)) return;
-            if (WidgetRegistry.standardKeys.includes(propName)) return;
+            if (WidgetRegistry.isStandardKey(propName)) return;
             let target = String(widgetId).trim();
             for (let i = 0; i < activeWidgetsModel.count; i++) {
                 let item = activeWidgetsModel.get(i);
@@ -266,6 +276,7 @@ Item {
         }
 
         function onWidgetRemoved(monitor, widgetId) {
+            if (redactorMode._suppressSyncEcho) return;
             if (!redactorMode.matchesSelfMonitor(monitor)) return;
             let rmId = String(widgetId).trim();
             if (redactorMode.selectedId === rmId) {
@@ -321,30 +332,35 @@ Item {
         for (let i = 0; i < target.length; i++) targetById[String(target[i].wId)] = target[i];
 
         redactorMode.isInitializing = true;
+        redactorMode._suppressSyncEcho = true;
 
-        for (let id in currentById) {
-            if (!targetById[id]) WidgetSync.removeWidget(mon, id);
-        }
+        try {
+            for (let id in currentById) {
+                if (!targetById[id]) WidgetSync.removeWidget(mon, id);
+            }
 
-        for (let i = 0; i < target.length; i++) {
-            let e = target[i];
-            let id = String(e.wId);
-            let old = currentById[id];
-            let nextProps = e.wProps || {};
-            if (!old) {
-                WidgetSync.addWidget(mon, id, e.wType, e.wX, e.wY, e.wWidth, e.wHeight, e.wOpacity, e.wImagePath || "", e.wRotation, e.wVariant);
-                for (let k in nextProps) WidgetSync.setProperty(mon, id, k, nextProps[k]);
-                continue;
+            for (let i = 0; i < target.length; i++) {
+                let e = target[i];
+                let id = String(e.wId);
+                let old = currentById[id];
+                let nextProps = e.wProps || {};
+                if (!old) {
+                    WidgetSync.addWidget(mon, id, e.wType, e.wX, e.wY, e.wWidth, e.wHeight, e.wOpacity, e.wImagePath || "", e.wRotation, e.wVariant);
+                    for (let k in nextProps) WidgetSync.setProperty(mon, id, k, nextProps[k]);
+                    continue;
+                }
+                if (old.wX !== e.wX || old.wY !== e.wY || old.wWidth !== e.wWidth || old.wHeight !== e.wHeight || old.wOpacity !== e.wOpacity || old.wRotation !== e.wRotation) {
+                    WidgetSync.setGeometry(mon, id, e.wX, e.wY, e.wWidth, e.wHeight, e.wOpacity, e.wRotation);
+                }
+                if (old.wVariant !== e.wVariant) WidgetSync.setVariant(mon, id, e.wVariant);
+                if ((old.wImagePath || "") !== (e.wImagePath || "")) WidgetSync.setImagePath(mon, id, e.wImagePath || "");
+                let oldProps = old.wProps || {};
+                for (let k in nextProps) {
+                    if (JSON.stringify(oldProps[k]) !== JSON.stringify(nextProps[k])) WidgetSync.setProperty(mon, id, k, nextProps[k]);
+                }
             }
-            if (old.wX !== e.wX || old.wY !== e.wY || old.wWidth !== e.wWidth || old.wHeight !== e.wHeight || old.wOpacity !== e.wOpacity || old.wRotation !== e.wRotation) {
-                WidgetSync.setGeometry(mon, id, e.wX, e.wY, e.wWidth, e.wHeight, e.wOpacity, e.wRotation);
-            }
-            if (old.wVariant !== e.wVariant) WidgetSync.setVariant(mon, id, e.wVariant);
-            if ((old.wImagePath || "") !== (e.wImagePath || "")) WidgetSync.setImagePath(mon, id, e.wImagePath || "");
-            let oldProps = old.wProps || {};
-            for (let k in nextProps) {
-                if (JSON.stringify(oldProps[k]) !== JSON.stringify(nextProps[k])) WidgetSync.setProperty(mon, id, k, nextProps[k]);
-            }
+        } finally {
+            redactorMode._suppressSyncEcho = false;
         }
 
         if (redactorMode.selectedId !== "" && !targetById[redactorMode.selectedId]) {
@@ -352,9 +368,43 @@ Item {
             host.targetSelectedWidgetId = "";
         }
 
-        redactorMode.shownProxy = null;
-        activeWidgetsModel.clear();
-        for (let i = 0; i < target.length; i++) activeWidgetsModel.append(target[i]);
+        for (let i = activeWidgetsModel.count - 1; i >= 0; i--) {
+            let rowId = String(activeWidgetsModel.get(i).wId);
+            if (!targetById[rowId]) {
+                activeWidgetsModel.remove(i, 1);
+            }
+        }
+
+        for (let i = 0; i < target.length; i++) {
+            let e = target[i];
+            let id = String(e.wId);
+            let existingIdx = -1;
+            for (let j = i; j < activeWidgetsModel.count; j++) {
+                if (String(activeWidgetsModel.get(j).wId) === id) {
+                    existingIdx = j;
+                    break;
+                }
+            }
+            if (existingIdx < 0) {
+                activeWidgetsModel.insert(i, e);
+            } else {
+                if (existingIdx !== i) activeWidgetsModel.move(existingIdx, i, 1);
+                let row = activeWidgetsModel.get(i);
+                if (row.wType !== e.wType) activeWidgetsModel.setProperty(i, "wType", e.wType);
+                if (row.wVariant !== e.wVariant) activeWidgetsModel.setProperty(i, "wVariant", e.wVariant);
+                if (row.wX !== e.wX) activeWidgetsModel.setProperty(i, "wX", e.wX);
+                if (row.wY !== e.wY) activeWidgetsModel.setProperty(i, "wY", e.wY);
+                if (row.wWidth !== e.wWidth) activeWidgetsModel.setProperty(i, "wWidth", e.wWidth);
+                if (row.wHeight !== e.wHeight) activeWidgetsModel.setProperty(i, "wHeight", e.wHeight);
+                if (row.wOpacity !== e.wOpacity) activeWidgetsModel.setProperty(i, "wOpacity", e.wOpacity);
+                if (row.wRotation !== e.wRotation) activeWidgetsModel.setProperty(i, "wRotation", e.wRotation);
+                if ((row.wImagePath || "") !== (e.wImagePath || "")) activeWidgetsModel.setProperty(i, "wImagePath", e.wImagePath || "");
+                let nextProps = e.wProps || {};
+                if (JSON.stringify(row.wProps || {}) !== JSON.stringify(nextProps)) {
+                    activeWidgetsModel.setProperty(i, "wProps", nextProps);
+                }
+            }
+        }
         redactorMode.propsRevision++;
         redactorMode.updateToolbarObscured();
         initTimer.restart();
@@ -642,7 +692,12 @@ Item {
                         }
                     } catch (e) {}
                 }
-                WidgetSync.setProperty(redactorWindow.safeMonitorName, String(tid), propName, val);
+                redactorMode._suppressSyncEcho = true;
+                try {
+                    WidgetSync.setProperty(redactorWindow.safeMonitorName, String(tid), propName, val);
+                } finally {
+                    redactorMode._suppressSyncEcho = false;
+                }
                 redactorMode.propsRevision++;
                 historyStore.scheduleCommit();
                 break;
@@ -797,11 +852,12 @@ Item {
             Item {
                 anchors.fill: parent
                 readonly property Item targetProxy: redactorMode.shownProxy
+                readonly property bool chromeVisible: bottomChrome.visible
 
                 WallpaperBlur {
                     id: chromeBackdrop
                     standalone: true
-                    surfaceEnabled: bottomChrome.visible
+                    surfaceEnabled: ThemeBackend.liquidGlass && bottomChrome.visible
                     opacity: 0
                     x: bottomChrome.x
                     y: bottomChrome.y
@@ -812,6 +868,15 @@ Item {
 
                 EditorChrome {
                     id: bottomChrome
+                    onVisibleChanged: {
+                        if (!visible && redactorMode.selectedProxy === null) {
+                            Qt.callLater(() => {
+                                if (!redactorMode._destroyed && redactorMode.selectedProxy === null) {
+                                    redactorMode.shownProxy = null;
+                                }
+                            });
+                        }
+                    }
                     active: redactorMode.selectedProxy !== null && !redactorMode.toolbar.panelOpen && !redactorWindow.isClosing
                     dragging: redactorMode.selectedProxy !== null && redactorMode.selectedProxy.dragging
                     relativeToTarget: false

@@ -41,9 +41,25 @@ Loader {
         }
     }
 
+    property bool _destroyed: false
+    Component.onDestruction: _destroyed = true
+
     sourceComponent: ImagePicker {
         rootObj: host.rootObj
         videoOnly: host.videoOnly
+        property bool _wasOpened: false
+
+        onVisibleChanged: {
+            if (visible) {
+                _wasOpened = true;
+            } else if (_wasOpened) {
+                Qt.callLater(() => {
+                    if (!host._destroyed && host.item && !host.item.visible) {
+                        host.active = false;
+                    }
+                });
+            }
+        }
 
         onImageSelected: (filePath, fileName) => {
             let tType = host.targetType;

@@ -20,13 +20,13 @@ Item {
     property bool isRound: false
 
     property bool compactMode: root.height < Scaler.s(100) || root.width < Scaler.s(140)
-    readonly property bool christmasRunning: Festive.decorations && root.visible
+    readonly property bool christmasRunning: Festive.decorations && root.visible && !root.previewMode
     readonly property real cardRadius: root.compactMode ? Scaler.s(Math.max(0, ThemeBackend.clampedBorderRadius - 2)) : Scaler.s(ThemeBackend.clampedBorderRadius)
     readonly property int decorSeed: root.metric === "ram" ? 131 : (root.metric === "temp" ? 163 : (root.metric === "disk" ? 197 : 101))
 
     SubscriptionGate {
         target: SysData
-        wanted: root.visible
+        wanted: root.visible && !root.previewMode
     }
 
     readonly property real rawValue: {
@@ -37,7 +37,7 @@ Item {
     }
 
     property real animValue: rawValue
-    Behavior on animValue { enabled: root.visible; NumberAnimation { duration: 800; easing.type: Easing.OutQuint } }
+    Behavior on animValue { enabled: root.visible && !root.previewMode; NumberAnimation { duration: 800; easing.type: Easing.OutQuint } }
 
     readonly property real rawAux: {
         if (root.metric === "ram") return isNaN(SysData.ramGb) ? 0.0 : SysData.ramGb;
@@ -46,7 +46,7 @@ Item {
     }
 
     property real animAux: rawAux
-    Behavior on animAux { enabled: root.visible; NumberAnimation { duration: 800; easing.type: Easing.OutQuint } }
+    Behavior on animAux { enabled: root.visible && !root.previewMode; NumberAnimation { duration: 800; easing.type: Easing.OutQuint } }
 
     readonly property color metricColor: {
         if (Festive.decorations) {
@@ -95,7 +95,7 @@ Item {
         title: root.metricTitle
         subText: root.metricSubText
         valueText: root.metricValueText
-        isLive: root.visible
+        isLive: root.visible && !root.previewMode
         compact: root.compactMode
         scaleFunc: Scaler.s
     }

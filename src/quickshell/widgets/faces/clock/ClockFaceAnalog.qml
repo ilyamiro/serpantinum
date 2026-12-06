@@ -19,14 +19,14 @@ Item {
     property real maxAspect: 1.0
     property bool isRound: true
 
-    readonly property bool christmasRunning: Festive.decorations && root.visible
+    readonly property bool christmasRunning: Festive.decorations && root.visible && !root.previewMode
 
     property var fallbackTime: new Date()
-    readonly property var currentTime: DateTime.hasSeconds ? DateTime.now : fallbackTime
+    readonly property var currentTime: root.previewMode ? fallbackTime : (DateTime.hasSeconds ? DateTime.now : fallbackTime)
 
     Timer {
         interval: 1000
-        running: root.visible && !DateTime.hasSeconds
+        running: root.visible && !root.previewMode && !DateTime.hasSeconds
         repeat: true
         onTriggered: root.fallbackTime = new Date()
     }
@@ -89,6 +89,7 @@ Item {
             radius: width / 2
 
             Behavior on rotation {
+                enabled: root.visible && !root.previewMode
                 RotationAnimation {
                     duration: 1000
                     direction: RotationAnimation.Clockwise
@@ -108,6 +109,7 @@ Item {
             radius: width / 2
 
             Behavior on rotation {
+                enabled: root.visible && !root.previewMode
                 RotationAnimation {
                     duration: 1000
                     direction: RotationAnimation.Clockwise
@@ -127,6 +129,7 @@ Item {
             radius: width / 2
 
             Behavior on rotation {
+                enabled: root.visible && !root.previewMode
                 RotationAnimation {
                     duration: 1000
                     direction: RotationAnimation.Clockwise

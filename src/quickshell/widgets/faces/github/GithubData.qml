@@ -9,6 +9,18 @@ Item {
     width: 0
     height: 0
 
+    property bool previewMode: false
+    property bool _destroyed: false
+    property var _activeXhr: null
+
+    Component.onDestruction: {
+        _destroyed = true;
+        if (_activeXhr) {
+            try { _activeXhr.abort(); } catch (e) {}
+            _activeXhr = null;
+        }
+    }
+
     property string username: ""
     property var rawContributionsList: []
     property var weeks: []
@@ -195,17 +207,28 @@ Item {
     }
 
     function fetchContributions(user, year) {
-        if (!user || user.trim() === "") return;
+        if (!user || user.trim() === "" || dataRoot.previewMode || dataRoot._destroyed) {
+            dataRoot.loading = false;
+            return;
+        }
         let cleanUser = user.trim();
         dataRoot.loading = true;
         dataRoot.hasError = false;
 
+        if (dataRoot._activeXhr) {
+            try { dataRoot._activeXhr.abort(); } catch (e) {}
+            dataRoot._activeXhr = null;
+        }
+
         let queryParam = (year === dataRoot.currentYear) ? "y=last" : ("y=" + year);
         let url = "https://github-contributions-api.jogruber.de/v4/" + encodeURIComponent(cleanUser) + "?" + queryParam;
         let xhr = new XMLHttpRequest();
+        dataRoot._activeXhr = xhr;
         xhr.open("GET", url);
         xhr.onreadystatechange = function() {
             if (xhr.readyState !== XMLHttpRequest.DONE) return;
+            if (dataRoot._activeXhr === xhr) dataRoot._activeXhr = null;
+            if (dataRoot._destroyed || cleanUser !== dataRoot.username || year !== dataRoot.selectedYear) return;
             if (xhr.status === 200) {
                 try {
                     let resp = JSON.parse(xhr.responseText);
@@ -242,13 +265,20 @@ Item {
     }
 
     function fetchGithubHtml(cleanUser, year) {
+        if (dataRoot.previewMode || dataRoot._destroyed) {
+            dataRoot.loading = false;
+            return;
+        }
         let fromDate = year + "-01-01";
         let toDate = year + "-12-31";
         let url = "https://github.com/users/" + encodeURIComponent(cleanUser) + "/contributions?from=" + fromDate + "&to=" + toDate;
         let xhr = new XMLHttpRequest();
+        dataRoot._activeXhr = xhr;
         xhr.open("GET", url);
         xhr.onreadystatechange = function() {
             if (xhr.readyState !== XMLHttpRequest.DONE) return;
+            if (dataRoot._activeXhr === xhr) dataRoot._activeXhr = null;
+            if (dataRoot._destroyed || cleanUser !== dataRoot.username || year !== dataRoot.selectedYear) return;
             if (xhr.status === 200) {
                 try {
                     let html = xhr.responseText;
@@ -305,7 +335,7 @@ Item {
     FileView {
         id: userFile
         printErrors: false
-        watchChanges: true
+        watchChanges: !dataRoot.previewMode
         property bool restored: false
 
         function restore(raw) {

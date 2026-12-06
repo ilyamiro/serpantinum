@@ -28,10 +28,10 @@ Item {
 
     SubscriptionGate {
         target: ScreenTime
-        wanted: root.visible
+        wanted: root.visible && !root.previewMode
     }
 
-    readonly property bool christmasRunning: Festive.decorations && root.visible
+    readonly property bool christmasRunning: Festive.decorations && root.visible && !root.previewMode
 
     readonly property int totalSeconds: ScreenTime.totalSeconds
     readonly property int averageSeconds: ScreenTime.averageSeconds
@@ -43,10 +43,10 @@ Item {
     readonly property real boxRadius: Math.min(root.u(12), Math.max(root.u(6), ThemeBackend.borderRadius))
 
     property real animTotal: totalSeconds
-    Behavior on animTotal { enabled: root.visible; NumberAnimation { duration: 700; easing.type: Easing.OutQuint } }
+    Behavior on animTotal { enabled: root.visible && !root.previewMode; NumberAnimation { duration: 700; easing.type: Easing.OutQuint } }
 
     property real shownRatio: ScreenTime.clampedProgress
-    Behavior on shownRatio { enabled: root.visible; NumberAnimation { duration: 600; easing.type: Easing.OutQuint } }
+    Behavior on shownRatio { enabled: root.visible && !root.previewMode; NumberAnimation { duration: 600; easing.type: Easing.OutQuint } }
 
     property color tone: {
         if (Festive.decorations) {
@@ -58,7 +58,7 @@ Item {
         if (hasGoal && ratio >= 0.85) return ThemeBackend.yellow;
         return ThemeBackend.mauve;
     }
-    Behavior on tone { ColorAnimation { duration: 300 } }
+    Behavior on tone { enabled: root.visible && !root.previewMode; ColorAnimation { duration: 300 } }
 
     readonly property bool showBox: (root.hasGoal || root.averageSeconds > 0) && root.width >= root.u(235)
     readonly property string boxValue: root.hasGoal ? ScreenTime.formatTime(root.goalSeconds) : ScreenTime.formatTime(root.averageSeconds)
@@ -247,7 +247,6 @@ Item {
                     width: root.shownRatio > 0.005 ? Math.max(height, parent.width * root.shownRatio) : 0
                     radius: parent.radius
                     color: root.tone
-                    Behavior on width { NumberAnimation { duration: 450; easing.type: Easing.OutCubic } }
 
                     Loader {
                         active: Festive.decorations && root.shownRatio > 0.005

@@ -18,32 +18,39 @@ Item {
     property real maxAspect: 2.8
     property bool isRound: false
 
-    readonly property bool christmasRunning: Festive.decorations && root.visible
+    readonly property bool christmasRunning: Festive.decorations && root.visible && !root.previewMode
     readonly property bool isStacked: (width / height) < 1.25
     readonly property color hourColor: Festive.decorations ? Festive.red : ThemeBackend.mauve
     readonly property color minuteColor: ThemeBackend.text
     readonly property color dateColor: ThemeBackend.subtext0
     readonly property string stackedDateText: root.meridiemText !== "" ? root.meridiemText + "  ·  " + root.dateText : root.dateText
 
-    property var currentTime: (typeof DateTime !== "undefined" && DateTime.now) ? DateTime.now : new Date()
-    property string timeFormat: {
-        if (typeof Config !== "undefined" && Config.rawSettings && Config.rawSettings.bar && Config.rawSettings.bar.time && Config.rawSettings.bar.time.format !== undefined) {
-            return Config.rawSettings.bar.time.format;
-        }
-        return "HH:mm:ss";
-    }
+    readonly property string timeFormat: (typeof DateTime !== "undefined" && DateTime.timeFormat) ? DateTime.timeFormat : "HH:mm:ss"
     readonly property bool is12h: root.timeFormat.includes("h") || root.timeFormat.toLowerCase().includes("ap")
     readonly property string hourFmt: root.is12h ? (root.timeFormat.includes("hh") ? "hh" : "h") : (root.timeFormat.includes("H") && !root.timeFormat.includes("HH") ? "H" : "HH")
-    readonly property string hoursText: Qt.formatDateTime(root.currentTime, root.hourFmt)
-    readonly property string minutesText: Qt.formatDateTime(root.currentTime, "mm")
-    readonly property string meridiemText: root.is12h ? Qt.formatDateTime(root.currentTime, "AP") : ""
-    readonly property string dateText: root.currentTime.toLocaleDateString(Qt.locale(I18n.qtLocaleName), "dddd, d MMMM").toUpperCase()
-
-    Connections {
-        target: typeof DateTime !== "undefined" ? DateTime : null
-        function onNowChanged() {
-            root.currentTime = DateTime.now;
+    readonly property string hoursText: {
+        let h24 = (typeof DateTime !== "undefined") ? DateTime.currentHour24 : (new Date()).getHours();
+        if (root.is12h) {
+            let h12 = String(h24 % 12 || 12);
+            return root.hourFmt === "hh" ? h12.padStart(2, "0") : h12;
         }
+        let hs = String(h24);
+        return root.hourFmt === "HH" ? hs.padStart(2, "0") : hs;
+    }
+    readonly property string minutesText: {
+        let m = (typeof DateTime !== "undefined") ? DateTime.currentMinuteInt : (new Date()).getMinutes();
+        return String(m).padStart(2, "0");
+    }
+    readonly property string meridiemText: {
+        if (!root.is12h) return "";
+        let h24 = (typeof DateTime !== "undefined") ? DateTime.currentHour24 : (new Date()).getHours();
+        return h24 >= 12 ? "PM" : "AM";
+    }
+    readonly property string dateKey: (typeof DateTime !== "undefined" && DateTime.dateKey !== "") ? DateTime.dateKey : Qt.formatDate(new Date(), "yyyy-MM-dd")
+    readonly property string dateText: {
+        let p = root.dateKey.split("-");
+        let d = new Date(parseInt(p[0]), parseInt(p[1]) - 1, parseInt(p[2]));
+        return d.toLocaleDateString(Qt.locale(I18n.qtLocaleName), "dddd, d MMMM").toUpperCase();
     }
 
     component ShadowText: Text {
@@ -117,104 +124,112 @@ Item {
         }
     }
 
-    ColumnLayout {
-        visible: root.isStacked
+    Loader {
         anchors.centerIn: parent
-        spacing: Scaler.s(8)
-        scale: Math.min(root.width / Math.max(1, implicitWidth), root.height / Math.max(1, implicitHeight))
+        active: root.isStacked
+        sourceComponent: Component {
+            ColumnLayout {
+                spacing: Scaler.s(8)
+                scale: Math.min(root.width / Math.max(1, implicitWidth), root.height / Math.max(1, implicitHeight))
 
-        ShadowText {
-            id: stackedHours
-            Layout.alignment: Qt.AlignHCenter
-            Layout.bottomMargin: -Scaler.s(28)
-            text: root.hoursText
-            color: root.hourColor
-            font.pixelSize: Scaler.s(150)
+                ShadowText {
+                    id: stackedHours
+                    Layout.alignment: Qt.AlignHCenter
+                    Layout.bottomMargin: -Scaler.s(28)
+                    text: root.hoursText
+                    color: root.hourColor
+                    font.pixelSize: Scaler.s(150)
 
-            HourHatOverlay {
-                active: Festive.decorations && root.isStacked
-                targetText: stackedHours
-                rightSide: I18n.rtl
+                    HourHatOverlay {
+                        active: Festive.decorations && root.isStacked
+                        targetText: stackedHours
+                        rightSide: I18n.rtl
+                    }
+                }
+
+                ShadowText {
+                    Layout.alignment: Qt.AlignHCenter
+                    text: root.minutesText
+                    color: root.minuteColor
+                    font.pixelSize: Scaler.s(150)
+                }
+
+                ShadowText {
+                    Layout.alignment: Qt.AlignHCenter
+                    text: root.stackedDateText
+                    color: root.dateColor
+                    font.pixelSize: Scaler.s(16)
+                    font.weight: Font.Medium
+                    font.letterSpacing: 1.4
+                }
             }
-        }
-
-        ShadowText {
-            Layout.alignment: Qt.AlignHCenter
-            text: root.minutesText
-            color: root.minuteColor
-            font.pixelSize: Scaler.s(150)
-        }
-
-        ShadowText {
-            Layout.alignment: Qt.AlignHCenter
-            text: root.stackedDateText
-            color: root.dateColor
-            font.pixelSize: Scaler.s(16)
-            font.weight: Font.Medium
-            font.letterSpacing: 1.4
         }
     }
 
-    ColumnLayout {
-        visible: !root.isStacked
+    Loader {
         anchors.centerIn: parent
-        spacing: Scaler.s(8)
-        scale: Math.min(root.width / Math.max(1, implicitWidth), root.height / Math.max(1, implicitHeight))
+        active: !root.isStacked
+        sourceComponent: Component {
+            ColumnLayout {
+                spacing: Scaler.s(8)
+                scale: Math.min(root.width / Math.max(1, implicitWidth), root.height / Math.max(1, implicitHeight))
 
-        RowLayout {
-            Layout.alignment: Qt.AlignHCenter
-            spacing: Scaler.s(4)
+                RowLayout {
+                    Layout.alignment: Qt.AlignHCenter
+                    spacing: Scaler.s(4)
 
-            ShadowText {
-                id: wideHours
-                text: root.hoursText
-                color: root.hourColor
-                font.pixelSize: Scaler.s(120)
+                    ShadowText {
+                        id: wideHours
+                        text: root.hoursText
+                        color: root.hourColor
+                        font.pixelSize: Scaler.s(120)
 
-                HourHatOverlay {
-                    active: Festive.decorations && !root.isStacked && !I18n.rtl
-                    targetText: wideHours
-                    rightSide: false
+                        HourHatOverlay {
+                            active: Festive.decorations && !root.isStacked && !I18n.rtl
+                            targetText: wideHours
+                            rightSide: false
+                        }
+                    }
+
+                    ShadowText {
+                        Layout.alignment: Qt.AlignVCenter
+                        text: ":"
+                        color: root.dateColor
+                        font.pixelSize: Scaler.s(80)
+                    }
+
+                    ShadowText {
+                        id: wideMinutes
+                        text: root.minutesText
+                        color: root.minuteColor
+                        font.pixelSize: Scaler.s(120)
+
+                        HourHatOverlay {
+                            active: Festive.decorations && !root.isStacked && I18n.rtl
+                            targetText: wideMinutes
+                            rightSide: true
+                        }
+                    }
+
+                    ShadowText {
+                        visible: text !== ""
+                        Layout.alignment: Qt.AlignBottom
+                        Layout.bottomMargin: Scaler.s(24)
+                        text: root.meridiemText
+                        color: root.dateColor
+                        font.pixelSize: Scaler.s(28)
+                    }
+                }
+
+                ShadowText {
+                    Layout.alignment: Qt.AlignHCenter
+                    text: root.dateText
+                    color: root.dateColor
+                    font.pixelSize: Scaler.s(16)
+                    font.weight: Font.Medium
+                    font.letterSpacing: 1.4
                 }
             }
-
-            ShadowText {
-                Layout.alignment: Qt.AlignVCenter
-                text: ":"
-                color: root.dateColor
-                font.pixelSize: Scaler.s(80)
-            }
-
-            ShadowText {
-                id: wideMinutes
-                text: root.minutesText
-                color: root.minuteColor
-                font.pixelSize: Scaler.s(120)
-
-                HourHatOverlay {
-                    active: Festive.decorations && !root.isStacked && I18n.rtl
-                    targetText: wideMinutes
-                    rightSide: true
-                }
-            }
-
-            ShadowText {
-                visible: text !== ""
-                Layout.alignment: Qt.AlignBottom
-                Layout.bottomMargin: Scaler.s(24)
-                text: root.meridiemText
-                color: root.dateColor
-                font.pixelSize: Scaler.s(28)
-            }
-        }
-
-        ShadowText {
-            Layout.alignment: Qt.AlignHCenter
-            text: root.dateText
-            color: root.dateColor
-            font.pixelSize: Scaler.s(16)
-            font.weight: Font.Medium
-            font.letterSpacing: 1.4
         }
     }
 

@@ -18,9 +18,6 @@ Scope {
 
         if (redactorWindowLoader.item) {
             let win = redactorWindowLoader.item;
-            if (root.targetMonitorName !== "" && win.monitorName !== root.targetMonitorName) {
-                win.monitorName = root.targetMonitorName;
-            }
             if (win.redactorMode) {
                 win.redactorMode.selectedId = root.targetSelectedWidgetId;
             }
@@ -31,11 +28,15 @@ Scope {
 
     function close() {
         if (redactorWindowLoader.item && redactorWindowLoader.item.redactorMode) {
-            redactorWindowLoader.item.redactorMode.selectedId = "";
+            let rm = redactorWindowLoader.item.redactorMode;
+            if (typeof rm.finishNudge === "function") rm.finishNudge();
+            if (typeof rm.saveConfig === "function") rm.saveConfig();
+            rm.selectedId = "";
         }
         root.targetSelectedWidgetId = "";
         root.targetMonitorName = "";
         root.isActive = false;
+        Qt.callLater(gc);
     }
 
     function toggle(mon, widgetId) {

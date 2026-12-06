@@ -17,7 +17,7 @@ Item {
 
     readonly property real textWidth: mainText.implicitWidth
     readonly property real scrollDistance: textWidth + marqueeSpacing
-    readonly property bool canMarquee: active && (textWidth > width) && (width > 0)
+    readonly property bool canMarquee: active && visible && (textWidth > width) && (width > 0)
     readonly property bool isRunning: marqueeLoader.item ? marqueeLoader.item.running : false
     readonly property real alignedX: root.horizontalAlignment === Text.AlignRight
         ? Math.max(0, root.width - root.textWidth)

@@ -28,10 +28,10 @@ Item {
 
     SubscriptionGate {
         target: ScreenTime
-        wanted: root.visible
+        wanted: root.visible && !root.previewMode
     }
 
-    readonly property bool christmasRunning: Festive.decorations && root.visible
+    readonly property bool christmasRunning: Festive.decorations && root.visible && !root.previewMode
 
     readonly property int totalSeconds: ScreenTime.totalSeconds
     readonly property int averageSeconds: ScreenTime.averageSeconds
@@ -41,12 +41,12 @@ Item {
     readonly property real ratio: ScreenTime.progressRatio
     readonly property bool overLimit: hasGoal && ratio >= 1
 
-    readonly property int currentHour: DateTime.now.getHours()
+    readonly property int currentHour: DateTime.currentHour24
     readonly property real innerRadius: Math.min(root.u(14), Math.max(root.u(6), ThemeBackend.borderRadius))
     readonly property real chipRadius: Math.min(root.u(11), Math.max(root.u(5), ThemeBackend.borderRadius))
 
     property real animTotal: totalSeconds
-    Behavior on animTotal { enabled: root.visible; NumberAnimation { duration: 700; easing.type: Easing.OutQuint } }
+    Behavior on animTotal { enabled: root.visible && !root.previewMode; NumberAnimation { duration: 700; easing.type: Easing.OutQuint } }
 
     property color tone: {
         if (Festive.decorations) {
@@ -58,7 +58,7 @@ Item {
         if (hasGoal && ratio >= 0.85) return ThemeBackend.yellow;
         return ThemeBackend.mauve;
     }
-    Behavior on tone { ColorAnimation { duration: 300 } }
+    Behavior on tone { enabled: root.visible && !root.previewMode; ColorAnimation { duration: 300 } }
 
     readonly property var appPalette: Festive.decorations
         ? [Festive.red, Festive.green, Festive.gold, Festive.blue]
@@ -391,7 +391,7 @@ Item {
                                     if (hourSlot.isNow) return Festive.decorations ? Festive.green : ThemeBackend.green;
                                     return root.tone;
                                 }
-                                Behavior on height { NumberAnimation { duration: 450; easing.type: Easing.OutQuint } }
+                                Behavior on height { enabled: root.visible && !root.previewMode; NumberAnimation { duration: 450; easing.type: Easing.OutQuint } }
                             }
                         }
                     }
@@ -443,16 +443,17 @@ Item {
                     spacing: root.u(3)
 
                     Repeater {
-                        model: root.mixSegments
+                        model: root.mixSegments.length
 
                         Rectangle {
-                            required property var modelData
+                            required property int index
+                            readonly property var seg: index < root.mixSegments.length ? root.mixSegments[index] : null
                             Layout.fillWidth: true
                             Layout.fillHeight: true
-                            Layout.preferredWidth: Math.max(1, Math.round(modelData.percent * 10))
+                            Layout.preferredWidth: seg ? Math.max(1, Math.round(seg.percent * 10)) : 1
                             Layout.minimumWidth: root.u(10)
                             radius: height / 2
-                            color: modelData.color
+                            color: seg ? seg.color : "transparent"
                         }
                     }
                 }
@@ -484,12 +485,12 @@ Item {
                     spacing: root.u(6)
 
                     Repeater {
-                        model: root.topApps
+                        model: root.topApps.length
 
                         Rectangle {
                             id: appChip
-                            required property var modelData
                             required property int index
+                            readonly property var entry: index < root.topApps.length ? root.topApps[index] : null
                             readonly property color segColor: root.appPalette[index % root.appPalette.length]
 
                             Layout.fillWidth: true
@@ -521,17 +522,17 @@ Item {
                                         smooth: true
                                         mipmap: true
                                         sourceSize: {
-                                            let s = Math.max(1, Math.ceil(root.u(26) * (Screen.devicePixelRatio || 1)));
+                                            let s = Math.max(16, Math.ceil((root.u(26) * (Screen.devicePixelRatio || 1)) / 16) * 16);
                                             return Qt.size(s, s);
                                         }
-                                        visible: appChip.modelData.icon !== "" && status === Image.Ready && !AppMatcher.iconMissing(source)
-                                        source: AppMatcher.iconSource(appChip.modelData.icon || "")
+                                        visible: !!(appChip.entry && appChip.entry.icon !== "") && status === Image.Ready && !AppMatcher.iconMissing(source)
+                                        source: AppMatcher.iconSource((appChip.entry && appChip.entry.icon) ? appChip.entry.icon : "")
                                     }
 
                                     Text {
                                         anchors.centerIn: parent
                                         visible: !chipIcon.visible && chipIcon.status !== Image.Loading
-                                        text: appChip.modelData.name ? appChip.modelData.name.charAt(0).toUpperCase() : "?"
+                                        text: (appChip.entry && appChip.entry.name) ? appChip.entry.name.charAt(0).toUpperCase() : "?"
                                         font.family: ThemeBackend.fontFamily
                                         font.pixelSize: Math.max(8, root.u(11))
                                         font.weight: Font.Black
@@ -558,7 +559,7 @@ Item {
 
                                         Text {
                                             Layout.fillWidth: true
-                                            text: appChip.modelData.name || appChip.modelData.class
+                                            text: appChip.entry ? (appChip.entry.name || appChip.entry.class) : ""
                                             elide: Text.ElideRight
                                             color: ThemeBackend.subtext0
                                             font.family: ThemeBackend.fontFamily
@@ -569,7 +570,7 @@ Item {
 
                                     Text {
                                         Layout.fillWidth: true
-                                        text: ScreenTime.formatTime(appChip.modelData.seconds)
+                                        text: appChip.entry ? ScreenTime.formatTime(appChip.entry.seconds) : ""
                                         elide: Text.ElideRight
                                         color: ThemeBackend.text
                                         font.family: ThemeBackend.fontFamily

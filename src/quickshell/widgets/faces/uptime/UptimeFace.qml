@@ -30,13 +30,16 @@ Item {
         target: SystemInfo
         acquire: "registerUptime"
         release: "unregisterUptime"
-        wanted: root.visible
+        wanted: root.visible && !root.previewMode
     }
 
-    readonly property bool christmasRunning: Festive.decorations && root.visible
+    readonly property bool christmasRunning: Festive.decorations && root.visible && !root.previewMode
 
     readonly property int uptimeSec: SystemInfo.uptimeSeconds
-    readonly property real nowMs: Math.floor(DateTime.now.getTime() / 60000) * 60000
+    readonly property real nowMs: {
+        let m = DateTime.minuteEpochMs > 0 ? DateTime.minuteEpochMs : Date.now();
+        return Math.floor(m / 60000) * 60000;
+    }
     readonly property var bootDate: new Date(SystemInfo.bootTime)
     readonly property real midnightMs: {
         let d = new Date(root.nowMs);
@@ -141,13 +144,13 @@ Item {
             topLeftRadius: panel.radius
             topRightRadius: panel.radius
             visible: false
-            layer.enabled: true
+            layer.enabled: root.visible && width > 0 && height > 0
         }
 
         Item {
             anchors.fill: parent
             opacity: root.surfaceOpacity
-            layer.enabled: true
+            layer.enabled: root.visible && width > 0 && height > 0
             layer.effect: MultiEffect {
                 maskEnabled: true
                 maskSource: heroMask
@@ -220,15 +223,16 @@ Item {
                 spacing: root.u(6)
 
                 Repeater {
-                    model: root.parts
+                    model: 2
 
                     Row {
-                        required property var modelData
+                        required property int index
+                        readonly property var part: index < root.parts.length ? root.parts[index] : null
                         spacing: root.u(3)
 
                         Text {
                             id: num
-                            text: modelData.n
+                            text: part ? part.n : ""
                             color: ThemeBackend.text
                             font.family: ThemeBackend.fontFamily
                             font.pixelSize: root.u(46)
@@ -237,7 +241,7 @@ Item {
 
                         Text {
                             anchors.baseline: num.baseline
-                            text: modelData.unit
+                            text: part ? part.unit : ""
                             color: ThemeBackend.subtext1
                             font.family: ThemeBackend.fontFamily
                             font.pixelSize: root.u(18)
@@ -274,7 +278,7 @@ Item {
                 height: parent.height
                 radius: parent.radius
                 color: Festive.decorations ? Festive.red : ThemeBackend.mauve
-                Behavior on width { NumberAnimation { duration: 400; easing.type: Easing.OutCubic } }
+                Behavior on width { enabled: root.visible && !root.previewMode; NumberAnimation { duration: 400; easing.type: Easing.OutCubic } }
 
                 Loader {
                     active: Festive.decorations

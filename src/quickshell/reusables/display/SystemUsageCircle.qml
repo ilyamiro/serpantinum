@@ -40,7 +40,7 @@ Item {
         width: root.diameter
         height: root.diameter
 
-        layer.enabled: true
+        layer.enabled: root.visible && root.diameter > 0
         layer.effect: MultiEffect {
             shadowEnabled: true
             shadowColor: "#000000"

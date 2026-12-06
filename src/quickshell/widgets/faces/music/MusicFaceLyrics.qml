@@ -30,7 +30,7 @@ Item {
 
     SubscriptionGate {
         target: Lyrics
-        wanted: root.visible
+        wanted: root.visible && !root.previewMode
     }
 
     property var widgetData: null
@@ -53,7 +53,7 @@ Item {
     onWidgetChanged: updateLyricsAlignment()
 
     Connections {
-        target: root.widgetData || root.widget || (parent ? (parent.widgetData || parent.widget || parent.item) : null)
+        target: (root.widgetData || root.widget || (parent ? (parent.widgetData || parent.widget || parent.item) : null)) || null
         ignoreUnknownSignals: true
         function onLyricsAlignmentChanged() {
             root.updateLyricsAlignment();
@@ -235,6 +235,7 @@ Item {
 
         WallpaperBlur {
             z: -1
+            surfaceEnabled: root.visible && !(artMaskedContainer.visible && bgArtImg.opacity >= 0.999 && root.surfaceOpacity >= 0.999)
             opacity: root.surfaceOpacity
             anchors.fill: parent
             radius: parent.radius
@@ -246,7 +247,7 @@ Item {
             radius: root.widgetRadius
             color: "#ffffff"
             visible: false
-            layer.enabled: true
+            layer.enabled: root.visible && artMaskedContainer.visible && width > 0 && height > 0
         }
 
         Item {
@@ -254,7 +255,7 @@ Item {
             anchors.fill: parent
             visible: Lyrics.isMediaActive && Boolean(MprisController.artUrl)
             opacity: root.surfaceOpacity
-            layer.enabled: true
+            layer.enabled: bgMask.layer.enabled
             layer.effect: MultiEffect {
                 maskEnabled: true
                 maskSource: bgMask
@@ -269,7 +270,7 @@ Item {
                 fillMode: Image.PreserveAspectCrop
                 asynchronous: true
                 opacity: (status === Image.Ready && source !== "") ? 1.0 : 0.0
-                layer.enabled: true
+                layer.enabled: root.visible && artMaskedContainer.visible && opacity > 0.001 && width > 0 && height > 0
                 layer.effect: MultiEffect {
                     blurEnabled: true
                     blur: 0.55

@@ -44,6 +44,10 @@ PanelWindow {
     function s(val) { return Scaler.s(val); }
 
     property bool isClosing: false
+    readonly property bool textInputFocused: {
+        let item = win.activeFocusItem;
+        return !!(item && item.cursorVisible !== undefined && item.readOnly !== true);
+    }
 
     Timer {
         id: exitTimer
@@ -53,7 +57,10 @@ PanelWindow {
     }
 
     function exitRedactor() {
+        if (isClosing) return;
         isClosing = true;
+        if (typeof redactorMode.finishNudge === "function") redactorMode.finishNudge();
+        if (typeof redactorMode.saveConfig === "function") redactorMode.saveConfig();
         redactorMode.selectedId = "";
         host.targetSelectedWidgetId = "";
         WidgetSync.setRedactMode(win.safeMonitorName, false);
@@ -61,6 +68,8 @@ PanelWindow {
     }
 
     Component.onDestruction: {
+        if (typeof redactorMode.finishNudge === "function") redactorMode.finishNudge();
+        if (typeof redactorMode.saveConfig === "function") redactorMode.saveConfig();
         redactorMode.selectedId = "";
         host.targetSelectedWidgetId = "";
         WidgetSync.setRedactMode(win.safeMonitorName, false);
@@ -68,6 +77,7 @@ PanelWindow {
 
     Shortcut {
         sequence: "Escape"
+        enabled: !redactorMode.imagePickerOpen
         onActivated: {
             if (redactorMode.toolbar.dismiss()) return;
             redactorMode.selectedId = "";
@@ -77,59 +87,61 @@ PanelWindow {
 
     Shortcut {
         sequence: "Ctrl+Z"
+        enabled: !redactorMode.imagePickerOpen && !win.textInputFocused
         onActivated: redactorMode.undo()
     }
 
     Shortcut {
         sequences: ["Ctrl+Shift+Z", "Ctrl+Y"]
+        enabled: !redactorMode.imagePickerOpen && !win.textInputFocused
         onActivated: redactorMode.redo()
     }
 
     Shortcut {
         sequence: "Left"
-        enabled: redactorMode.canNudge
+        enabled: redactorMode.canNudge && !win.textInputFocused
         onActivated: redactorMode.nudgeSelected(-1, 0, false)
     }
 
     Shortcut {
         sequence: "Right"
-        enabled: redactorMode.canNudge
+        enabled: redactorMode.canNudge && !win.textInputFocused
         onActivated: redactorMode.nudgeSelected(1, 0, false)
     }
 
     Shortcut {
         sequence: "Up"
-        enabled: redactorMode.canNudge
+        enabled: redactorMode.canNudge && !win.textInputFocused
         onActivated: redactorMode.nudgeSelected(0, -1, false)
     }
 
     Shortcut {
         sequence: "Down"
-        enabled: redactorMode.canNudge
+        enabled: redactorMode.canNudge && !win.textInputFocused
         onActivated: redactorMode.nudgeSelected(0, 1, false)
     }
 
     Shortcut {
         sequence: "Shift+Left"
-        enabled: redactorMode.canNudge
+        enabled: redactorMode.canNudge && !win.textInputFocused
         onActivated: redactorMode.nudgeSelected(-1, 0, true)
     }
 
     Shortcut {
         sequence: "Shift+Right"
-        enabled: redactorMode.canNudge
+        enabled: redactorMode.canNudge && !win.textInputFocused
         onActivated: redactorMode.nudgeSelected(1, 0, true)
     }
 
     Shortcut {
         sequence: "Shift+Up"
-        enabled: redactorMode.canNudge
+        enabled: redactorMode.canNudge && !win.textInputFocused
         onActivated: redactorMode.nudgeSelected(0, -1, true)
     }
 
     Shortcut {
         sequence: "Shift+Down"
-        enabled: redactorMode.canNudge
+        enabled: redactorMode.canNudge && !win.textInputFocused
         onActivated: redactorMode.nudgeSelected(0, 1, true)
     }
 

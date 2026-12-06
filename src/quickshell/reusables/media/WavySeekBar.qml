@@ -55,11 +55,16 @@ Item {
     readonly property real progressX: pad + shownFraction * (width - 2 * pad)
 
     property real phase: 0
+    property real _frameAccum: 0
     FrameAnimation {
-        running: bar.active && (bar.playing || bar.ampFactor > 0.001)
+        running: bar.active && bar.visible && (bar.playing || bar.ampFactor > 0.001)
         onTriggered: {
+            bar._frameAccum += Math.min(frameTime, 0.1);
+            if (bar._frameAccum < 0.015) return;
+            let dt = bar._frameAccum;
+            bar._frameAccum = 0;
             let period = Math.max(1, bar.cycleMs);
-            bar.phase = (bar.phase + Math.min(frameTime, 0.1) * (Math.PI * 2000.0 / period)) % (Math.PI * 20);
+            bar.phase = (bar.phase + dt * (Math.PI * 2000.0 / period)) % (Math.PI * 20);
         }
     }
 

@@ -2,7 +2,6 @@ import QtQuick
 import QtQuick.Layouts
 import QtQuick.Effects
 import Quickshell
-import Quickshell.Io
 import "../../../reusables"
 import "../../../"
 import "../christmas"
@@ -25,7 +24,7 @@ Item {
     property real minAspect: 0.8
     property real maxAspect: 3.2
     property bool isRound: false
-    readonly property bool christmasRunning: Festive.decorations && root.visible
+    readonly property bool christmasRunning: Festive.decorations && root.visible && !root.previewMode
 
     readonly property real k: Math.max(0.6, Math.min(1.6, Math.min(root.width / Scaler.s(250), root.height / Scaler.s(124))))
     function u(v) { return Scaler.s(v) * root.k; }
@@ -36,7 +35,7 @@ Item {
     readonly property real buttonRadius: ThemeBackend.borderRadius > 0 ? Math.min(ThemeBackend.borderRadius, u(10)) : u(10)
 
     readonly property string identity: SystemInfo.username + (SystemInfo.hostname !== "" ? "@" + SystemInfo.hostname : "")
-    property string uptime: SystemInfo.uptime
+    readonly property string uptime: SystemInfo.uptime
     readonly property string weatherDesc: {
         let d = Weather.data;
         if (!d) return "";
@@ -44,31 +43,11 @@ Item {
         return d.desc ? d.desc : "";
     }
 
-    FileView {
-        id: uptimeFile
-        path: "/proc/uptime"
-        onLoaded: {
-            let txt = text();
-            if (!txt) return;
-            let sec = Math.floor(parseFloat(txt.trim().split(/\s+/)[0]));
-            if (isNaN(sec)) return;
-            let d = Math.floor(sec / 86400);
-            let h = Math.floor((sec % 86400) / 3600);
-            let m = Math.floor((sec % 3600) / 60);
-            let res = "";
-            if (d > 0) res += d + "d ";
-            if (h > 0 || d > 0) res += h + "h ";
-            res += m + "m";
-            root.uptime = res;
-        }
-    }
-
-    Timer {
-        interval: 60000
-        repeat: true
-        running: root.visible
-        triggeredOnStart: true
-        onTriggered: uptimeFile.reload()
+    SubscriptionGate {
+        target: SystemInfo
+        acquire: "registerUptime"
+        release: "unregisterUptime"
+        wanted: root.visible && !root.previewMode
     }
 
 
@@ -92,12 +71,12 @@ Item {
                 topLeftRadius: panel.radius
                 topRightRadius: panel.radius
                 visible: false
-                layer.enabled: true
+                layer.enabled: root.visible && width > 0 && height > 0
             }
 
             Item {
                 anchors.fill: parent
-                layer.enabled: true
+                layer.enabled: root.visible && width > 0 && height > 0
                 layer.effect: MultiEffect {
                     maskEnabled: true
                     maskSource: heroMask

@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Window
 import QtQuick.Effects
 import QtMultimedia
 import "../../../reusables"
@@ -15,7 +16,7 @@ Item {
     property string imagePath: ""
     property bool muted: true
 
-    readonly property bool christmasRunning: Festive.decorations && root.visible
+    readonly property bool christmasRunning: Festive.decorations && root.visible && !root.previewMode
 
     readonly property bool roundShape: root.shape === "round"
     readonly property bool roundedShape: root.shape === "rounded"
@@ -38,16 +39,30 @@ Item {
     readonly property real paintedH: root.hasContentRect ? Math.round(videoOut.contentRect.height) : root.height
 
     property bool videoReady: false
+    property bool _destroyed: false
+    readonly property bool windowVisible: !root.Window.window || root.Window.window.visible
 
     function syncPlayback() {
-        if (root.visible && root.videoSource !== "") {
-            player.play();
+        if (root._destroyed) return;
+        if (root.visible && root.windowVisible && root.videoSource !== "") {
+            if (root.previewMode && root.videoReady) {
+                player.pause();
+            } else {
+                player.play();
+            }
         } else {
             player.pause();
         }
     }
 
+    Component.onDestruction: {
+        _destroyed = true;
+        player.stop();
+        player.source = "";
+    }
+
     onVisibleChanged: root.syncPlayback()
+    onWindowVisibleChanged: root.syncPlayback()
     onVideoSourceChanged: {
         root.videoReady = false;
         if (root.videoSource === "") {
@@ -67,11 +82,11 @@ Item {
         source: root.videoSource
         videoOutput: videoOut
         audioOutput: root.effectiveMuted ? null : audioOut
-        loops: MediaPlayer.Infinite
+        loops: root.previewMode ? 1 : MediaPlayer.Infinite
 
         onMediaStatusChanged: {
             if (mediaStatus === MediaPlayer.LoadedMedia || mediaStatus === MediaPlayer.BufferedMedia) {
-                if (root.visible) player.play();
+                root.syncPlayback();
             } else if (mediaStatus === MediaPlayer.InvalidMedia || mediaStatus === MediaPlayer.NoMedia) {
                 root.videoReady = false;
             }
@@ -80,6 +95,11 @@ Item {
         onPlaybackStateChanged: {
             if (playbackState === MediaPlayer.PlayingState) {
                 root.videoReady = true;
+                if (root.previewMode) {
+                    Qt.callLater(() => {
+                        if (!root._destroyed && root.previewMode) player.pause();
+                    });
+                }
             }
         }
 
@@ -97,7 +117,7 @@ Item {
             id: maskContainer
             anchors.fill: parent
             visible: false
-            layer.enabled: root.shape !== "rect"
+            layer.enabled: root.shape !== "rect" && root.visible && root.videoReady && root.imagePath !== "" && width > 0 && height > 0
             layer.smooth: true
             layer.mipmap: root.roundShape
             layer.samples: root.roundShape ? 4 : 0
@@ -121,7 +141,7 @@ Item {
             id: videoStage
             anchors.fill: parent
             visible: root.imagePath !== "" && root.videoReady
-            layer.enabled: root.shape !== "rect"
+            layer.enabled: maskContainer.layer.enabled
             layer.smooth: true
             layer.effect: MultiEffect {
                 autoPaddingEnabled: false

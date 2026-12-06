@@ -44,14 +44,14 @@ Item {
     onSnakeItemChanged: syncHead()
     onUnitChanged: syncHead()
 
+    property bool _destroyed: false
+    Component.onDestruction: _destroyed = true
+
     Connections {
         target: decorRoot.snakeItem
         ignoreUnknownSignals: true
-        function onSnakeRectChanged() {
-            decorRoot.syncHead();
-        }
         function on_SyncedVersionChanged() {
-            Qt.callLater(decorRoot.syncHead);
+            if (!decorRoot._destroyed) decorRoot.syncHead();
         }
     }
 

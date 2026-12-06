@@ -47,7 +47,7 @@ Item {
     property var hourlyList: []
 
     property real cardRadius: ThemeBackend.clampedBorderRadius
-    readonly property bool christmasRunning: Festive.decorations && root.visible
+    readonly property bool christmasRunning: Festive.decorations && root.visible && !root.previewMode
     readonly property real christmasU: Math.max(0.55, Math.min(root.width, root.height) / 170)
 
     function formatHour(timeStr) {
@@ -190,13 +190,16 @@ Item {
             }
         }
 
-        LoaderIcon {
+        Loader {
+            active: root.isLoading
             anchors.centerIn: parent
             width: Math.max(28, Math.min(56, root.baseRef * 0.3))
             height: width
-            accentColor: ThemeBackend.mauve
-            running: root.isLoading
-            visible: root.isLoading
+            sourceComponent: LoaderIcon {
+                anchors.fill: parent
+                accentColor: ThemeBackend.mauve
+                running: root.isLoading
+            }
         }
 
         RowLayout {
@@ -291,13 +294,15 @@ Item {
                     spacing: Math.max(6, root.dynSpacing * 0.9)
 
                     Repeater {
-                        model: root.hourlyList.slice(0, root.forecastCount)
+                        model: Math.min(root.forecastCount, root.hourlyList.length)
                         delegate: ColumnLayout {
+                            required property int index
+                            readonly property var entry: index < root.hourlyList.length ? root.hourlyList[index] : null
                             Layout.alignment: Qt.AlignHCenter | Qt.AlignBottom
                             spacing: 4
 
                             Text {
-                                text: Math.round(parseFloat(modelData.temp)) + "°"
+                                text: entry ? (Math.round(parseFloat(entry.temp)) + "°") : ""
                                 color: ThemeBackend.subtext0
                                 font.family: ThemeBackend.fontFamily
                                 font.pixelSize: root.forecastTemp
@@ -308,8 +313,8 @@ Item {
                             }
 
                             Text {
-                                text: modelData.icon
-                                color: modelData.hex && modelData.hex.length === 7 ? modelData.hex : root.accentColor
+                                text: entry ? (entry.icon || "") : ""
+                                color: entry && entry.hex && entry.hex.length === 7 ? entry.hex : root.accentColor
                                 font.family: ThemeBackend.fontFamily
                                 font.pixelSize: root.forecastIcon
                                 Layout.alignment: Qt.AlignHCenter
@@ -318,7 +323,7 @@ Item {
                             }
 
                             Text {
-                                text: root.formatHour(modelData.time)
+                                text: entry ? root.formatHour(entry.time) : ""
                                 color: ThemeBackend.subtext0
                                 font.family: ThemeBackend.fontFamily
                                 font.pixelSize: root.forecastTime

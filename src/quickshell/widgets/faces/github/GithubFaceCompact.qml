@@ -22,7 +22,7 @@ Item {
     property real maxAspect: 1.95
     property bool isRound: false
 
-    readonly property bool christmasRunning: Festive.decorations && root.visible
+    readonly property bool christmasRunning: Festive.decorations && root.visible && !root.previewMode
     readonly property color accentColor: Festive.decorations ? Festive.green : ThemeBackend.green
     readonly property int ctrlHeight: Math.round(Scaler.s(30))
     readonly property int ctrlRadius: Math.round(ThemeBackend.borderRadius > 0 ? Math.min(ThemeBackend.borderRadius, Scaler.s(6)) : Scaler.s(6))
@@ -153,9 +153,13 @@ Item {
         }
     }
 
+    property bool _destroyed: false
+    Component.onDestruction: _destroyed = true
+
     GithubData {
         id: githubData
-        onContributionsProcessed: Qt.callLater(root.scrollToLatest)
+        previewMode: root.previewMode
+        onContributionsProcessed: Qt.callLater(() => { if (!root._destroyed) root.scrollToLatest(); })
     }
 
     Rectangle {

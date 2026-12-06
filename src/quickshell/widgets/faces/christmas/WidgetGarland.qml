@@ -108,16 +108,24 @@ Item {
                 ctx.stroke();
 
                 let n = Math.max(4, Math.ceil(swagW / (2.0 * u)));
+                let segs = [[], [], []];
                 for (let k = 0; k <= n; k++) {
                     let p = garland.pointAt(i, k / n);
                     let side = (k % 2 === 0) ? 1 : -1;
                     let ang = p.a + side * (0.9 + r() * 0.5) + (r() < 0.5 ? Math.PI : 0);
                     let len = needle * (0.68 + r() * 0.45);
-                    ctx.strokeStyle = (k % 3 === 0) ? light : (k % 3 === 1 ? mid : dark);
-                    ctx.lineWidth = Math.max(0.65, 0.72 * u);
+                    segs[k % 3].push(p.x, p.y, p.x + Math.cos(ang) * len, p.y + Math.sin(ang) * len);
+                }
+                let cols = [light, mid, dark];
+                ctx.lineWidth = Math.max(0.65, 0.72 * u);
+                for (let c = 0; c < 3; c++) {
+                    let s = segs[c];
+                    ctx.strokeStyle = cols[c];
                     ctx.beginPath();
-                    ctx.moveTo(p.x, p.y);
-                    ctx.lineTo(p.x + Math.cos(ang) * len, p.y + Math.sin(ang) * len);
+                    for (let j = 0; j < s.length; j += 4) {
+                        ctx.moveTo(s[j], s[j + 1]);
+                        ctx.lineTo(s[j + 2], s[j + 3]);
+                    }
                     ctx.stroke();
                 }
             }
@@ -152,16 +160,17 @@ Item {
     }
 
     Repeater {
-        model: garland.bulbList
+        model: garland.bulbList.length
         delegate: FestiveBulb {
-            required property var modelData
+            required property int index
+            readonly property var entry: index < garland.bulbList.length ? garland.bulbList[index] : null
             u: garland.safeU * garland.bulbScale
-            x: modelData.x - width / 2
-            y: modelData.y + 0.35 * garland.safeU
-            rotation: modelData.tilt
+            x: entry ? (entry.x - width / 2) : 0
+            y: entry ? (entry.y + 0.35 * garland.safeU) : 0
+            rotation: entry ? entry.tilt : 0
             transformOrigin: Item.Top
-            bulbColor: modelData.c
-            period: modelData.period
+            bulbColor: entry ? entry.c : Festive.red
+            period: entry ? entry.period : 1500
             running: garland.running && garland.visible
         }
     }

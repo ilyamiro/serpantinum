@@ -69,56 +69,59 @@ FocusPanel {
                 }
             }
 
-            Rectangle {
+            Loader {
+                active: root.showSettings
                 anchors.centerIn: parent
                 width: root.s(270)
                 height: root.s(160)
-                radius: ThemeBackend.borderRadius
-                color: settingsGlass.active ? "transparent" : Qt.alpha(ThemeBackend.surface0, ThemeBackend.elementOpacity)
-                visible: root.showSettings
-
-                GlassFill {
-                    id: settingsGlass
+                sourceComponent: Rectangle {
                     anchors.fill: parent
-                    radius: parent.radius
-                    tintColor: ThemeBackend.surface0
-                    tintAmount: 0.3
-                }
+                    radius: ThemeBackend.borderRadius
+                    color: settingsGlass.active ? "transparent" : Qt.alpha(ThemeBackend.surface0, ThemeBackend.elementOpacity)
 
-                Column {
-                    anchors.centerIn: parent
-                    spacing: root.s(12)
+                    GlassFill {
+                        id: settingsGlass
+                        anchors.fill: parent
+                        radius: parent.radius
+                        tintColor: ThemeBackend.surface0
+                        tintAmount: 0.3
+                    }
 
-                    Repeater {
-                        model: [
-                            { label: I18n.t("quickactions.timer.pomodoro.settings.work"), target: "pomoWorkLimit", step: 5, min: 5, max: 60 },
-                            { label: I18n.t("quickactions.timer.pomodoro.settings.short_break"), target: "pomoShortBreakLimit", step: 1, min: 1, max: 15 },
-                            { label: I18n.t("quickactions.timer.pomodoro.settings.long_break"), target: "pomoLongBreakLimit", step: 5, min: 5, max: 45 },
-                            { label: I18n.t("quickactions.timer.pomodoro.settings.sessions"), target: "pomoTargetSessions", step: 1, min: 1, max: 10 }
-                        ]
-                        RowLayout {
-                            width: root.s(230)
-                            Text { text: modelData.label; color: ThemeBackend.subtext0; font.family: ThemeBackend.fontFamily; font.pixelSize: root.s(12); Layout.fillWidth: true }
-                            IconButton {
-                                size: root.s(24)
-                                cornerRadius: ThemeBackend.borderRadius
-                                buttonIcon: "-"
-                                iconFontSize: root.s(14)
-                                accentColor: ThemeBackend.surface1
-                                bgOpacity: ThemeBackend.elementOpacity
-                                textColor: ThemeBackend.text
-                                onClicked: FocusTimer.adjustPomoSetting(modelData.target, -modelData.step, modelData.min, modelData.max)
-                            }
-                            Text { text: FocusTimer[modelData.target]; color: ThemeBackend.text; font.family: ThemeBackend.fontFamily; font.bold: true; font.pixelSize: root.s(14); Layout.minimumWidth: root.s(24); horizontalAlignment: Text.AlignHCenter }
-                            IconButton {
-                                size: root.s(24)
-                                cornerRadius: ThemeBackend.borderRadius
-                                buttonIcon: "+"
-                                iconFontSize: root.s(14)
-                                accentColor: ThemeBackend.surface1
-                                bgOpacity: ThemeBackend.elementOpacity
-                                textColor: ThemeBackend.text
-                                onClicked: FocusTimer.adjustPomoSetting(modelData.target, modelData.step, modelData.min, modelData.max)
+                    Column {
+                        anchors.centerIn: parent
+                        spacing: root.s(12)
+
+                        Repeater {
+                            model: [
+                                { label: I18n.t("quickactions.timer.pomodoro.settings.work"), target: "pomoWorkLimit", step: 5, min: 5, max: 60 },
+                                { label: I18n.t("quickactions.timer.pomodoro.settings.short_break"), target: "pomoShortBreakLimit", step: 1, min: 1, max: 15 },
+                                { label: I18n.t("quickactions.timer.pomodoro.settings.long_break"), target: "pomoLongBreakLimit", step: 5, min: 5, max: 45 },
+                                { label: I18n.t("quickactions.timer.pomodoro.settings.sessions"), target: "pomoTargetSessions", step: 1, min: 1, max: 10 }
+                            ]
+                            RowLayout {
+                                width: root.s(230)
+                                Text { text: modelData.label; color: ThemeBackend.subtext0; font.family: ThemeBackend.fontFamily; font.pixelSize: root.s(12); Layout.fillWidth: true }
+                                IconButton {
+                                    size: root.s(24)
+                                    cornerRadius: ThemeBackend.borderRadius
+                                    buttonIcon: "-"
+                                    iconFontSize: root.s(14)
+                                    accentColor: ThemeBackend.surface1
+                                    bgOpacity: ThemeBackend.elementOpacity
+                                    textColor: ThemeBackend.text
+                                    onClicked: FocusTimer.adjustPomoSetting(modelData.target, -modelData.step, modelData.min, modelData.max)
+                                }
+                                Text { text: FocusTimer[modelData.target]; color: ThemeBackend.text; font.family: ThemeBackend.fontFamily; font.bold: true; font.pixelSize: root.s(14); Layout.minimumWidth: root.s(24); horizontalAlignment: Text.AlignHCenter }
+                                IconButton {
+                                    size: root.s(24)
+                                    cornerRadius: ThemeBackend.borderRadius
+                                    buttonIcon: "+"
+                                    iconFontSize: root.s(14)
+                                    accentColor: ThemeBackend.surface1
+                                    bgOpacity: ThemeBackend.elementOpacity
+                                    textColor: ThemeBackend.text
+                                    onClicked: FocusTimer.adjustPomoSetting(modelData.target, modelData.step, modelData.min, modelData.max)
+                                }
                             }
                         }
                     }

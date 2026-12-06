@@ -25,10 +25,10 @@ Item {
 
     SubscriptionGate {
         target: ScreenTime
-        wanted: root.visible
+        wanted: root.visible && !root.previewMode
     }
 
-    readonly property bool christmasRunning: Festive.decorations && root.visible
+    readonly property bool christmasRunning: Festive.decorations && root.visible && !root.previewMode
 
     readonly property int totalSeconds: ScreenTime.totalSeconds
     readonly property int goalSeconds: ScreenTime.dailyLimitSeconds
@@ -37,10 +37,10 @@ Item {
     readonly property bool overLimit: hasGoal && ratio >= 1
 
     property real animTotal: totalSeconds
-    Behavior on animTotal { enabled: root.visible; NumberAnimation { duration: 800; easing.type: Easing.OutQuint } }
+    Behavior on animTotal { enabled: root.visible && !root.previewMode; NumberAnimation { duration: 800; easing.type: Easing.OutQuint } }
 
     property real shownRatio: ScreenTime.clampedProgress
-    Behavior on shownRatio { enabled: root.visible; NumberAnimation { duration: 800; easing.type: Easing.OutQuint } }
+    Behavior on shownRatio { enabled: root.visible && !root.previewMode; NumberAnimation { duration: 800; easing.type: Easing.OutQuint } }
 
     property color tone: {
         if (Festive.decorations) {
@@ -52,7 +52,7 @@ Item {
         if (hasGoal && ratio >= 0.85) return ThemeBackend.yellow;
         return ThemeBackend.mauve;
     }
-    Behavior on tone { ColorAnimation { duration: 300 } }
+    Behavior on tone { enabled: root.visible && !root.previewMode; ColorAnimation { duration: 300 } }
 
     readonly property string valueText: {
         let s = Math.max(0, Math.round(root.animTotal));

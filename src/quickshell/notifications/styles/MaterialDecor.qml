@@ -82,38 +82,40 @@ Item {
         }
     }
 
-    Item {
-        id: iconFrame
-        visible: decor.card.showIcon && decor.card.materialIconFrame !== false
-        readonly property real cookieRadius: decor.card.s(22.5)
-        readonly property real strokeWidth: decor.card.s(1.8)
-        readonly property vector4d cookie: Qt.vector4d(10, 0.055, 1, 1)
-        width: cookieRadius / 0.72 * 2
-        height: width
-        x: decor.iconCx - width / 2
-        y: decor.iconCy - height / 2
-
-        ShaderEffect {
-            anchors.fill: parent
-            property vector2d itemSize: Qt.vector2d(width, height)
-            property color accentColor: Qt.lighter(decor.primary, 1.1)
-            property vector4d cfg1: iconFrame.cookie
-            property vector4d cfg2: iconFrame.cookie
-            property vector4d params: Qt.vector4d(0, 0, 0, 0)
-            fragmentShader: "file://" + Caching.serpantinumDir + "/assets/shaders/ui/loader_blob.frag.qsb"
-        }
-
-        ShaderEffect {
-            anchors.centerIn: parent
-            anchors.alignWhenCentered: false
-            width: (iconFrame.cookieRadius - iconFrame.strokeWidth) / 0.72 * 2
+    Loader {
+        active: decor.card.showIcon && decor.card.materialIconFrame !== false
+        sourceComponent: Item {
+            id: iconFrame
+            readonly property real cookieRadius: decor.card.s(22.5)
+            readonly property real strokeWidth: decor.card.s(1.8)
+            readonly property vector4d cookie: Qt.vector4d(10, 0.055, 1, 1)
+            width: cookieRadius / 0.72 * 2
             height: width
-            property vector2d itemSize: Qt.vector2d(width, height)
-            property color accentColor: Qt.tint(ThemeBackend.surface2, Qt.rgba(decor.primary.r, decor.primary.g, decor.primary.b, 0.14))
-            property vector4d cfg1: iconFrame.cookie
-            property vector4d cfg2: iconFrame.cookie
-            property vector4d params: Qt.vector4d(0, 0, 0, 0)
-            fragmentShader: "file://" + Caching.serpantinumDir + "/assets/shaders/ui/loader_blob.frag.qsb"
+            x: decor.iconCx - width / 2
+            y: decor.iconCy - height / 2
+
+            ShaderEffect {
+                anchors.fill: parent
+                property vector2d itemSize: Qt.vector2d(width, height)
+                property color accentColor: Qt.lighter(decor.primary, 1.1)
+                property vector4d cfg1: iconFrame.cookie
+                property vector4d cfg2: iconFrame.cookie
+                property vector4d params: Qt.vector4d(0, 0, 0, 0)
+                fragmentShader: "file://" + Caching.serpantinumDir + "/assets/shaders/ui/loader_blob.frag.qsb"
+            }
+
+            ShaderEffect {
+                anchors.centerIn: parent
+                anchors.alignWhenCentered: false
+                width: (iconFrame.cookieRadius - iconFrame.strokeWidth) / 0.72 * 2
+                height: width
+                property vector2d itemSize: Qt.vector2d(width, height)
+                property color accentColor: Qt.tint(ThemeBackend.surface2, Qt.rgba(decor.primary.r, decor.primary.g, decor.primary.b, 0.14))
+                property vector4d cfg1: iconFrame.cookie
+                property vector4d cfg2: iconFrame.cookie
+                property vector4d params: Qt.vector4d(0, 0, 0, 0)
+                fragmentShader: "file://" + Caching.serpantinumDir + "/assets/shaders/ui/loader_blob.frag.qsb"
+            }
         }
     }
 }

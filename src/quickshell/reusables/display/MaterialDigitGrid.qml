@@ -222,7 +222,7 @@ Item {
                 anchors.fill: parent
                 anchors.margins: -root.pad
                 visible: false
-                layer.enabled: cell.cutByPartner
+                layer.enabled: cell.cutByPartner && root.visible && width > 0 && height > 0
                 layer.smooth: true
                 layer.textureSize: Qt.size(Math.ceil(width * root.supersample), Math.ceil(height * root.supersample))
 
@@ -242,7 +242,7 @@ Item {
             Item {
                 anchors.fill: parent
                 anchors.margins: -root.pad
-                layer.enabled: cell.cutByPartner
+                layer.enabled: cutMask.layer.enabled
                 layer.smooth: true
                 layer.textureSize: Qt.size(Math.ceil(width * root.supersample), Math.ceil(height * root.supersample))
                 layer.effect: MultiEffect {

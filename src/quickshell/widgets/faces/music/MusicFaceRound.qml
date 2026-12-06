@@ -15,7 +15,7 @@ Item {
 
     property bool previewMode: false
 
-    readonly property bool christmasRunning: Festive.decorations && root.visible
+    readonly property bool christmasRunning: Festive.decorations && root.visible && !root.previewMode
 
     property real minWidth: 150
     property real minHeight: 150
@@ -30,7 +30,7 @@ Item {
     property var player: MprisController.activePlayer
     property bool isMediaActive: player !== null && player.playbackState !== MprisPlaybackState.Stopped && player.trackTitle !== ""
 
-    property bool isVisVisible: visible
+    property bool isVisVisible: visible && !previewMode
 
     SubscriptionGate {
         id: spectrumGate
@@ -41,24 +41,26 @@ Item {
     }
 
     property int barCount: 64
-    property var rawBarLevels: Spectrum.barLevels
+    property var rawBarLevels: (root.visible && !root.previewMode && root.isMediaActive && MprisController.isPlaying) ? Spectrum.barLevels : null
 
-    property var beat: {
+    property real bassLevel: 0.0
+    property real kickLevel: 0.0
+
+    onRawBarLevelsChanged: {
         let source = rawBarLevels;
-        if (!source || source.length === 0) return { bass: 0.0, kick: 0.0 };
-
+        if (!source || source.length === 0) {
+            if (bassLevel !== 0.0) bassLevel = 0.0;
+            if (kickLevel !== 0.0) kickLevel = 0.0;
+            return;
+        }
         let subBass = (source[0] || 0.0) * 0.50 + (source[1] || 0.0) * 0.35 + (source[2] || 0.0) * 0.15;
         let kickPunch = (source[1] || 0.0) * 0.30 + (source[2] || 0.0) * 0.45 + (source[3] || 0.0) * 0.25;
         let rawKick = Math.max(subBass, kickPunch);
-
         let kick = rawKick > 0.10 ? Math.min(1.0, Math.pow((rawKick - 0.10) / 0.90, 1.8) * 1.4) : 0.0;
         let bass = Math.max(0.0, Math.min(1.0, subBass * 0.6 + kickPunch * 0.4));
-
-        return { bass: bass, kick: kick };
+        if (bassLevel !== bass) bassLevel = bass;
+        if (kickLevel !== kick) kickLevel = kick;
     }
-
-    property real bassLevel: beat.bass
-    property real kickLevel: beat.kick
 
     property real availableRadius: Math.min(width, height) / 2
     property real dynMargin: 0
@@ -196,13 +198,21 @@ Item {
                     to: 360
                     duration: 24000
                     loops: Animation.Infinite
-                    running: true
+                    running: root.visible && !root.previewMode
                     paused: !(root.isMediaActive && MprisController.isPlaying)
                 }
 
                 Item {
+                    id: artHolder
                     anchors.fill: parent
                     anchors.margins: discContainer.borderWidth
+                    readonly property bool hasArt: root.isMediaActive && artImg.status === Image.Ready && MprisController.artUrl !== ""
+                    property bool artActive: false
+                    property bool _destroyed: false
+                    Component.onDestruction: _destroyed = true
+                    onHasArtChanged: {
+                        if (hasArt) artActive = true;
+                    }
 
                     BoundedImage {
                         id: artImg
@@ -217,18 +227,30 @@ Item {
                         anchors.fill: parent
                         radius: width / 2
                         visible: false
-                        layer.enabled: true
+                        layer.enabled: root.visible && (artHolder.hasArt || artHolder.artActive) && width > 0 && height > 0
                     }
 
-                    MultiEffect {
+                    Loader {
                         anchors.fill: parent
-                        source: artImg
-                        maskEnabled: true
-                        maskSource: maskRect
-                        opacity: (root.isMediaActive && artImg.status === Image.Ready && MprisController.artUrl !== "") ? 1.0 : 0.0
+                        active: maskRect.layer.enabled
+                        sourceComponent: MultiEffect {
+                            anchors.fill: parent
+                            source: artImg
+                            maskEnabled: true
+                            maskSource: maskRect
+                            opacity: artHolder.hasArt ? 1.0 : 0.0
 
-                        Behavior on opacity {
-                            NumberAnimation { duration: 600 }
+                            onOpacityChanged: {
+                                if (!artHolder.hasArt && opacity <= 0.001) {
+                                    Qt.callLater(() => {
+                                        if (!artHolder._destroyed && !artHolder.hasArt) artHolder.artActive = false;
+                                    });
+                                }
+                            }
+
+                            Behavior on opacity {
+                                NumberAnimation { duration: 600 }
+                            }
                         }
                     }
 

@@ -44,7 +44,7 @@ Item {
 
     readonly property var generalSettings: Config.getSetting("general", {})
     readonly property bool quickactionsAvailable: generalSettings.quickactions !== false && !generalSettings.performance
-    readonly property bool christmasRunning: Festive.decorations && root.visible
+    readonly property bool christmasRunning: Festive.decorations && root.visible && !root.previewMode
     readonly property real christmasU: Math.max(0.55, Math.min(root.width, root.height) / 180)
 
     Behavior on expandProgress {
@@ -62,7 +62,7 @@ Item {
     property real currentTimeTicker: 0
     Timer {
         interval: 10000
-        running: true
+        running: root.visible && !root.previewMode && root.notesList.length > 0 && !root.isViewing
         repeat: true
         onTriggered: root.currentTimeTicker = Date.now()
     }
@@ -135,7 +135,7 @@ Item {
     FileView {
         id: notesFile
         path: Caching.stateDir + "/quickactions/notes.json"
-        watchChanges: true
+        watchChanges: !root.previewMode
         onFileChanged: reload()
         onLoaded: {
             root.fileLoaded = true;
@@ -525,215 +525,221 @@ Item {
             }
         }
 
-        Item {
-            id: viewerView
+        Loader {
+            id: viewerLoader
             anchors.fill: parent
-            visible: root.expandProgress > 0.001
-            opacity: Math.max(0.0, (root.expandProgress - 0.15) / 0.85)
-            scale: 0.96 + 0.04 * root.expandProgress
-            transform: Translate { y: Scaler.s(25) * (1.0 - root.expandProgress) }
-
-            Rectangle {
-                id: viewerCard
-                anchors.fill: parent
-                anchors.margins: Scaler.s(8)
-                color: viewerGlass.active ? "transparent" : Qt.alpha(ThemeBackend.surface1, ThemeBackend.elementOpacity)
-                radius: root.viewerRadius
-                clip: true
-
-                GlassFill {
-                    id: viewerGlass
+            active: root.expandProgress > 0.001
+            sourceComponent: Component {
+                Item {
+                    id: viewerView
                     anchors.fill: parent
-                    radius: parent.radius
-                    tintColor: ThemeBackend.surface1
-                    tintAmount: 0.3
-                }
+                    opacity: Math.max(0.0, (root.expandProgress - 0.15) / 0.85)
+                    scale: 0.96 + 0.04 * root.expandProgress
+                    transform: Translate { y: Scaler.s(25) * (1.0 - root.expandProgress) }
 
-                ColumnLayout {
-                    anchors.fill: parent
-                    anchors.margins: Scaler.s(8)
-                    spacing: Scaler.s(8)
+                    Rectangle {
+                        id: viewerCard
+                        anchors.fill: parent
+                        anchors.margins: Scaler.s(8)
+                        color: viewerGlass.active ? "transparent" : Qt.alpha(ThemeBackend.surface1, ThemeBackend.elementOpacity)
+                        radius: root.viewerRadius
+                        clip: true
 
-                    Item {
-                        Layout.fillWidth: true
-                        Layout.preferredHeight: Scaler.s(32)
-
-                        RowLayout {
+                        GlassFill {
+                            id: viewerGlass
                             anchors.fill: parent
+                            radius: parent.radius
+                            tintColor: ThemeBackend.surface1
+                            tintAmount: 0.3
+                        }
+
+                        ColumnLayout {
+                            anchors.fill: parent
+                            anchors.margins: Scaler.s(8)
                             spacing: Scaler.s(8)
 
                             Item {
-                                id: closeWrap
-                                implicitWidth: Scaler.s(32)
-                                implicitHeight: Scaler.s(32)
-                                Layout.preferredWidth: Scaler.s(32)
+                                Layout.fillWidth: true
                                 Layout.preferredHeight: Scaler.s(32)
-                                Layout.alignment: Qt.AlignVCenter
 
-                                Loader {
-                                    active: Festive.decorations
+                                RowLayout {
                                     anchors.fill: parent
-                                    z: -1
-                                    enabled: false
-                                    sourceComponent: Component {
-                                        WidgetControlGlow {
-                                            glowColor: Festive.red
-                                            running: root.christmasRunning
+                                    spacing: Scaler.s(8)
+
+                                    Item {
+                                        id: closeWrap
+                                        implicitWidth: Scaler.s(32)
+                                        implicitHeight: Scaler.s(32)
+                                        Layout.preferredWidth: Scaler.s(32)
+                                        Layout.preferredHeight: Scaler.s(32)
+                                        Layout.alignment: Qt.AlignVCenter
+
+                                        Loader {
+                                            active: Festive.decorations
+                                            anchors.fill: parent
+                                            z: -1
+                                            enabled: false
+                                            sourceComponent: Component {
+                                                WidgetControlGlow {
+                                                    glowColor: Festive.red
+                                                    running: root.christmasRunning
+                                                }
+                                            }
+                                        }
+
+                                        CloseButton {
+                                            anchors.fill: parent
+                                            size: Scaler.s(32)
+                                            cornerRadius: root.viewerItemRadius
+                                            iconFont: root.nerdFont
+                                            iconFontSize: Scaler.s(15)
+                                            textColor: ThemeBackend.text
+                                            accentColor: Festive.decorations ? Qt.tint(ThemeBackend.surface2, Qt.rgba(Festive.red.r, Festive.red.g, Festive.red.b, 0.35)) : ThemeBackend.surface2
+                                            bgOpacity: ThemeBackend.elementOpacity
+                                            onClicked: root.closeNote()
+                                        }
+
+                                        Loader {
+                                            active: Festive.decorations
+                                            anchors.fill: parent
+                                            z: 10
+                                            enabled: false
+                                            sourceComponent: Component {
+                                                WidgetControlOver {
+                                                    detailKind: "bow"
+                                                    accentColor: Festive.red
+                                                    running: root.christmasRunning
+                                                    seed: 743
+                                                }
+                                            }
                                         }
                                     }
-                                }
 
-                                CloseButton {
-                                    anchors.fill: parent
-                                    size: Scaler.s(32)
-                                    cornerRadius: root.viewerItemRadius
-                                    iconFont: root.nerdFont
-                                    iconFontSize: Scaler.s(15)
-                                    textColor: ThemeBackend.text
-                                    accentColor: Festive.decorations ? Qt.tint(ThemeBackend.surface2, Qt.rgba(Festive.red.r, Festive.red.g, Festive.red.b, 0.35)) : ThemeBackend.surface2
-                                    bgOpacity: ThemeBackend.elementOpacity
-                                    onClicked: root.closeNote()
-                                }
+                                    Item {
+                                        Layout.fillWidth: true
+                                        Layout.fillHeight: true
 
-                                Loader {
-                                    active: Festive.decorations
-                                    anchors.fill: parent
-                                    z: 10
-                                    enabled: false
-                                    sourceComponent: Component {
-                                        WidgetControlOver {
-                                            detailKind: "bow"
-                                            accentColor: Festive.red
-                                            running: root.christmasRunning
-                                            seed: 743
+                                        Text {
+                                            anchors.left: parent.left
+                                            anchors.right: parent.right
+                                            anchors.verticalCenter: parent.verticalCenter
+                                            text: NotesFormat.formatPreciseTime(root.viewingUpdatedAt)
+                                            color: ThemeBackend.subtext0
+                                            font.family: ThemeBackend.fontFamily
+                                            font.pixelSize: Scaler.s(10.5)
+                                            elide: Text.ElideRight
+                                        }
+
+                                        MouseArea {
+                                            id: headerDragArea
+                                            anchors.fill: parent
+                                            hoverEnabled: true
+
+                                            property real startY: 0
+                                            property bool draggingV: false
+
+                                            onPressed: mouse => {
+                                                startY = mouse.y;
+                                                draggingV = false;
+                                                root.isDraggingV = false;
+                                            }
+
+                                            onPositionChanged: mouse => {
+                                                if (!pressed) return;
+                                                let dy = mouse.y - startY;
+                                                if (!draggingV && dy > Scaler.s(6)) {
+                                                    draggingV = true;
+                                                    root.isDraggingV = true;
+                                                    preventStealing = true;
+                                                }
+                                                if (draggingV) {
+                                                    root.expandProgress = Math.max(0.0, Math.min(1.0, 1.0 - (dy / Scaler.s(90))));
+                                                }
+                                            }
+
+                                            onReleased: {
+                                                preventStealing = false;
+                                                if (draggingV) {
+                                                    root.isDraggingV = false;
+                                                    draggingV = false;
+                                                    root.expandProgress = root.expandProgress < 0.65 ? 0.0 : 1.0;
+                                                }
+                                            }
+
+                                            onCanceled: {
+                                                preventStealing = false;
+                                                if (draggingV) {
+                                                    root.isDraggingV = false;
+                                                    draggingV = false;
+                                                    root.expandProgress = root.expandProgress < 0.65 ? 0.0 : 1.0;
+                                                }
+                                            }
                                         }
                                     }
                                 }
                             }
 
-                            Item {
+                            Rectangle {
                                 Layout.fillWidth: true
-                                Layout.fillHeight: true
+                                Layout.preferredHeight: Scaler.s(34)
+                                radius: root.viewerItemRadius
+                                color: Qt.alpha(ThemeBackend.surface0, ThemeBackend.elementOpacity)
 
                                 Text {
-                                    anchors.left: parent.left
-                                    anchors.right: parent.right
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    text: NotesFormat.formatPreciseTime(root.viewingUpdatedAt)
-                                    color: ThemeBackend.subtext0
+                                    anchors.fill: parent
+                                    anchors.leftMargin: Scaler.s(12)
+                                    anchors.rightMargin: Scaler.s(12)
+                                    verticalAlignment: Text.AlignVCenter
+                                    text: root.viewingTitle.trim().length > 0 ? root.viewingTitle.trim() : I18n.t("quickactions.notes.new_note_title")
+                                    color: ThemeBackend.text
                                     font.family: ThemeBackend.fontFamily
-                                    font.pixelSize: Scaler.s(10.5)
+                                    font.pixelSize: Scaler.s(12.5)
+                                    font.bold: true
                                     elide: Text.ElideRight
                                 }
+                            }
 
-                                MouseArea {
-                                    id: headerDragArea
+                            Rectangle {
+                                Layout.fillWidth: true
+                                Layout.fillHeight: true
+                                color: Qt.alpha(ThemeBackend.surface0, ThemeBackend.elementOpacity)
+                                radius: root.viewerItemRadius
+
+                                Flickable {
+                                    id: previewFlickable
                                     anchors.fill: parent
-                                    hoverEnabled: true
+                                    anchors.margins: Scaler.s(10)
+                                    contentWidth: width
+                                    contentHeight: previewText.height
+                                    boundsBehavior: Flickable.StopAtBounds
+                                    clip: true
 
-                                    property real startY: 0
-                                    property bool draggingV: false
-
-                                    onPressed: mouse => {
-                                        startY = mouse.y;
-                                        draggingV = false;
-                                        root.isDraggingV = false;
+                                    HoverHandler {
+                                        id: previewHover
                                     }
 
-                                    onPositionChanged: mouse => {
-                                        if (!pressed) return;
-                                        let dy = mouse.y - startY;
-                                        if (!draggingV && dy > Scaler.s(6)) {
-                                            draggingV = true;
-                                            root.isDraggingV = true;
-                                            preventStealing = true;
-                                        }
-                                        if (draggingV) {
-                                            root.expandProgress = Math.max(0.0, Math.min(1.0, 1.0 - (dy / Scaler.s(90))));
+                                    ScrollBar.vertical: ScrollBar {
+                                        active: previewHover.hovered
+                                        width: Scaler.s(4)
+                                        policy: previewHover.hovered ? ScrollBar.AsNeeded : ScrollBar.AlwaysOff
+                                        contentItem: Rectangle {
+                                            implicitWidth: Scaler.s(4)
+                                            radius: Scaler.s(2)
+                                            color: ThemeBackend.surface2
                                         }
                                     }
 
-                                    onReleased: {
-                                        preventStealing = false;
-                                        if (draggingV) {
-                                            root.isDraggingV = false;
-                                            draggingV = false;
-                                            root.expandProgress = root.expandProgress < 0.65 ? 0.0 : 1.0;
-                                        }
-                                    }
-
-                                    onCanceled: {
-                                        preventStealing = false;
-                                        if (draggingV) {
-                                            root.isDraggingV = false;
-                                            draggingV = false;
-                                            root.expandProgress = root.expandProgress < 0.65 ? 0.0 : 1.0;
-                                        }
+                                    Text {
+                                        id: previewText
+                                        width: previewFlickable.width
+                                        textFormat: Text.RichText
+                                        text: NotesFormat.markdownToHtml(root.viewingContent)
+                                        color: ThemeBackend.text
+                                        font.family: ThemeBackend.fontFamily
+                                        font.pixelSize: Scaler.s(12)
+                                        wrapMode: Text.WordWrap
                                     }
                                 }
-                            }
-                        }
-                    }
-
-                    Rectangle {
-                        Layout.fillWidth: true
-                        Layout.preferredHeight: Scaler.s(34)
-                        radius: root.viewerItemRadius
-                        color: Qt.alpha(ThemeBackend.surface0, ThemeBackend.elementOpacity)
-
-                        Text {
-                            anchors.fill: parent
-                            anchors.leftMargin: Scaler.s(12)
-                            anchors.rightMargin: Scaler.s(12)
-                            verticalAlignment: Text.AlignVCenter
-                            text: root.viewingTitle.trim().length > 0 ? root.viewingTitle.trim() : I18n.t("quickactions.notes.new_note_title")
-                            color: ThemeBackend.text
-                            font.family: ThemeBackend.fontFamily
-                            font.pixelSize: Scaler.s(12.5)
-                            font.bold: true
-                            elide: Text.ElideRight
-                        }
-                    }
-
-                    Rectangle {
-                        Layout.fillWidth: true
-                        Layout.fillHeight: true
-                        color: Qt.alpha(ThemeBackend.surface0, ThemeBackend.elementOpacity)
-                        radius: root.viewerItemRadius
-
-                        Flickable {
-                            id: previewFlickable
-                            anchors.fill: parent
-                            anchors.margins: Scaler.s(10)
-                            contentWidth: width
-                            contentHeight: previewText.height
-                            boundsBehavior: Flickable.StopAtBounds
-                            clip: true
-
-                            HoverHandler {
-                                id: previewHover
-                            }
-
-                            ScrollBar.vertical: ScrollBar {
-                                active: previewHover.hovered
-                                width: Scaler.s(4)
-                                policy: previewHover.hovered ? ScrollBar.AsNeeded : ScrollBar.AlwaysOff
-                                contentItem: Rectangle {
-                                    implicitWidth: Scaler.s(4)
-                                    radius: Scaler.s(2)
-                                    color: ThemeBackend.surface2
-                                }
-                            }
-
-                            Text {
-                                id: previewText
-                                width: previewFlickable.width
-                                textFormat: Text.RichText
-                                text: NotesFormat.markdownToHtml(root.viewingContent)
-                                color: ThemeBackend.text
-                                font.family: ThemeBackend.fontFamily
-                                font.pixelSize: Scaler.s(12)
-                                wrapMode: Text.WordWrap
                             }
                         }
                     }

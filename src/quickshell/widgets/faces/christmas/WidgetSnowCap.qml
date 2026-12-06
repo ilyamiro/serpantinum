@@ -16,9 +16,17 @@ Item {
     property bool showBottomDrift: false
     property real driftScale: 1.0
 
+    readonly property real safeU: Math.max(0.45, capRoot.u)
+    readonly property real clampedRad: Math.max(0, Math.min(capRoot.radius, Math.min(capRoot.width, capRoot.height) / 2))
+    readonly property real topBandHeight: Math.min(capRoot.height, Math.ceil(Math.max(clampedRad, (capRoot.showIcicles ? 8.5 : 4.5) * safeU * capRoot.thickness + 4)))
+    readonly property real bottomBandHeight: Math.min(capRoot.height, Math.ceil(Math.max(clampedRad, 8.0 * safeU * capRoot.driftScale + 4)))
+
     Canvas {
-        id: snowCanvas
-        anchors.fill: parent
+        id: topCanvas
+        anchors.top: parent.top
+        anchors.left: parent.left
+        anchors.right: parent.right
+        height: capRoot.topBandHeight
         property color snow: Festive.snow
         property color shade: Festive.snowShade
         property real rad: capRoot.radius
@@ -26,12 +34,12 @@ Item {
         property real thick: capRoot.thickness
         property real alphaVal: capRoot.snowAlpha
         property bool icicles: capRoot.showIcicles
-        property bool drift: capRoot.showBottomDrift
-        property real dScale: capRoot.driftScale
         property int sVal: capRoot.seed
+        property real fullH: capRoot.height
 
         onWidthChanged: requestPaint()
         onHeightChanged: requestPaint()
+        onFullHChanged: requestPaint()
         onSnowChanged: requestPaint()
         onShadeChanged: requestPaint()
         onRadChanged: requestPaint()
@@ -39,15 +47,13 @@ Item {
         onThickChanged: requestPaint()
         onAlphaValChanged: requestPaint()
         onIciclesChanged: requestPaint()
-        onDriftChanged: requestPaint()
-        onDScaleChanged: requestPaint()
         onSValChanged: requestPaint()
 
         onPaint: {
             let ctx = getContext("2d");
             ctx.reset();
-            let w = width, h = height;
-            if (w <= 2 || h <= 2) return;
+            let w = width, h = fullH;
+            if (!visible || w <= 2 || h <= 2 || height <= 0) return;
             let u = Math.max(0.45, unit);
             let r = Math.max(0, Math.min(rad, Math.min(w, h) / 2));
 
@@ -116,7 +122,52 @@ Item {
                 }
             }
 
-            if (drift && h >= 56 * u) {
+            ctx.restore();
+        }
+    }
+
+    Loader {
+        active: capRoot.showBottomDrift && capRoot.height >= 56 * capRoot.safeU
+        anchors.bottom: parent.bottom
+        anchors.left: parent.left
+        anchors.right: parent.right
+        height: capRoot.bottomBandHeight
+        sourceComponent: Canvas {
+            id: bottomCanvas
+            anchors.fill: parent
+            property color snow: Festive.snow
+            property color shade: Festive.snowShade
+            property real rad: capRoot.radius
+            property real unit: capRoot.u
+            property real dScale: capRoot.driftScale
+            property int sVal: capRoot.seed
+            property real fullH: capRoot.height
+
+            onWidthChanged: requestPaint()
+            onHeightChanged: requestPaint()
+            onFullHChanged: requestPaint()
+            onSnowChanged: requestPaint()
+            onShadeChanged: requestPaint()
+            onRadChanged: requestPaint()
+            onUnitChanged: requestPaint()
+            onDScaleChanged: requestPaint()
+            onSValChanged: requestPaint()
+
+            onPaint: {
+                let ctx = getContext("2d");
+                ctx.reset();
+                let w = width, h = fullH;
+                if (!visible || w <= 2 || h <= 2 || height <= 0) return;
+                let u = Math.max(0.45, unit);
+                let r = Math.max(0, Math.min(rad, Math.min(w, h) / 2));
+                let yOff = h - height;
+
+                ctx.save();
+                ctx.translate(0, -yOff);
+                ctx.beginPath();
+                ctx.roundedRect(0, 0, w, h, r, r);
+                ctx.clip();
+
                 function drawDrift(seedOffset, baseH, dAmp, fill, outline) {
                     let dr = Festive.rng(sVal + seedOffset);
                     let dStep = Math.max(14, 36 * u);
@@ -159,9 +210,9 @@ Item {
                 dg.addColorStop(0, Qt.rgba(snow.r, snow.g, snow.b, 0.46));
                 dg.addColorStop(1, Qt.rgba(shade.r, shade.g, shade.b, 0.52));
                 drawDrift(42, 2.8 * u * dScale, 1.1 * u * dScale, dg, true);
-            }
 
-            ctx.restore();
+                ctx.restore();
+            }
         }
     }
 }

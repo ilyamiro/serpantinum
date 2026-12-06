@@ -90,13 +90,16 @@ Item {
     width: ((Math.round(wRotation || 0) % 180 === 0) ? effectiveWidth : effectiveHeight) + (root.auraMargin * 2)
     height: ((Math.round(wRotation || 0) % 180 === 0) ? effectiveHeight : effectiveWidth) + (root.auraMargin * 2)
 
+    property bool _destroyed: false
+
     Component.onCompleted: {
         Qt.callLater(() => {
-            root.initialized = true;
+            if (!root._destroyed) root.initialized = true;
         });
     }
 
     Component.onDestruction: {
+        _destroyed = true;
         visible = false;
         faceLoader.active = false;
         faceLoader.source = "";
@@ -122,8 +125,8 @@ Item {
         anchors.centerIn: parent
         rotation: root.wRotation || 0
         opacity: (item && item.surfaceOpacity !== undefined) ? 1.0 : root.wOpacity
-        Behavior on opacity { NumberAnimation { duration: 150 } }
-        Behavior on rotation { NumberAnimation { duration: 150; easing.type: Easing.OutQuad } }
+        Behavior on opacity { enabled: root.initialized && !root.isRedacting; NumberAnimation { duration: 150 } }
+        Behavior on rotation { enabled: root.initialized && !root.isRedacting; NumberAnimation { duration: 150; easing.type: Easing.OutQuad } }
         onLoaded: {
             if (item) {
                 try {
@@ -144,25 +147,46 @@ Item {
         }
     }
 
-    Item {
-        id: auraContainer
+    property bool auraActive: false
+    onIsSelectedChanged: {
+        if (isSelected) auraActive = true;
+    }
+
+    Loader {
+        id: auraLoader
+        active: root.isSelected || root.auraActive
         width: faceLoader.width + (root.auraMargin * 2)
         height: faceLoader.height + (root.auraMargin * 2)
         anchors.centerIn: faceLoader
         rotation: faceLoader.rotation
-        visible: opacity > 0.001
-        opacity: root.isSelected ? 1.0 : 0.0
 
-        Behavior on opacity {
-            NumberAnimation {
-                duration: 150
-                easing.type: Easing.OutQuad
+        sourceComponent: Component {
+            Item {
+                id: auraContainer
+                anchors.fill: parent
+                visible: opacity > 0.001
+                opacity: root.isSelected ? 1.0 : 0.0
+
+                onOpacityChanged: {
+                    if (!root.isSelected && opacity <= 0.001) {
+                        Qt.callLater(() => {
+                            if (!root._destroyed && !root.isSelected) root.auraActive = false;
+                        });
+                    }
+                }
+
+                Behavior on opacity {
+                    NumberAnimation {
+                        duration: 150
+                        easing.type: Easing.OutQuad
+                    }
+                }
+
+                SelectionOutline {
+                    anchors.fill: parent
+                    running: root.isSelected && auraContainer.opacity > 0.001
+                }
             }
-        }
-
-        SelectionOutline {
-            anchors.fill: parent
-            running: root.isSelected && auraContainer.opacity > 0.001
         }
     }
 

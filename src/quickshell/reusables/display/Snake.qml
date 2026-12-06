@@ -29,10 +29,36 @@ Item {
         root._syncedVersion = -1;
     }
 
+    Component.onCompleted: renderStaticIfNeeded()
     Component.onDestruction: if (root._sim) Sim.release(root._acquiredKey)
 
-    onWidthChanged: if (root._sim && root._sim.isInitialized()) root._sim.resize(root.width / root.unit, root.height / root.unit)
-    onHeightChanged: if (root._sim && root._sim.isInitialized()) root._sim.resize(root.width / root.unit, root.height / root.unit)
+    property bool renderStaticFrame: false
+    property var _scratch: ({
+        joints: [],
+        skips: [],
+        jKeys: (function() { let a = []; for (let i = 0; i < 48; i++) a.push("j" + i); return a; })(),
+        sKeys: ["skip0", "skip1", "skip2", "skip3", "skip4"]
+    })
+
+    function renderStaticIfNeeded() {
+        if (!root.renderStaticFrame || root.running || !root.visible || root.width <= 0 || root.height <= 0) return;
+        root.ensureSim();
+        const sim = root._sim;
+        if (!sim.isInitialized()) sim.init(root.width / root.unit, root.height / root.unit, root.segments);
+        sim.advance(0.016, root, root.speed);
+        root._syncedVersion = sim.version();
+        root.sync();
+    }
+
+    onWidthChanged: {
+        if (root._sim && root._sim.isInitialized()) root._sim.resize(root.width / root.unit, root.height / root.unit);
+        renderStaticIfNeeded();
+    }
+    onHeightChanged: {
+        if (root._sim && root._sim.isInitialized()) root._sim.resize(root.width / root.unit, root.height / root.unit);
+        renderStaticIfNeeded();
+    }
+    onVisibleChanged: renderStaticIfNeeded()
     onSegmentsChanged: if (root._sim && root._sim.isInitialized()) root._sim.setLength(root.segments)
     onUnitChanged: root._syncedVersion = -1
     onShadowStrengthChanged: root._syncedVersion = -1
@@ -45,8 +71,9 @@ Item {
         root._chunks = sim.chunkCount();
 
         const pairs = Math.min(48, Math.floor(n / 2) + 3);
-        const joints = [];
-        for (let q = 0; q < pairs; q++) joints.push(sim.pair(q));
+        const joints = root._scratch.joints;
+        joints.length = pairs;
+        for (let q = 0; q < pairs; q++) joints[q] = sim.pair(q);
         const head = sim.headVector();
         const tail = sim.tailVector();
         const tongue = sim.tongueAlpha();
@@ -54,8 +81,11 @@ Item {
         const tongueB = tongue > 0 ? sim.tongueTips() : null;
         const params = Qt.vector4d(n, tongue, 1 / (unit * Math.max(1, Screen.devicePixelRatio)), root.shadowStrength);
         const none = Qt.vector4d(0, 0, 0, 0);
+        const jKeys = root._scratch.jKeys;
+        const sKeys = root._scratch.sKeys;
 
-        const skips = [];
+        const skips = root._scratch.skips;
+        skips.length = 0;
         let minX = Infinity;
         let minY = Infinity;
         let maxX = -Infinity;
@@ -73,10 +103,10 @@ Item {
             effect.width = x1 - x0;
             effect.height = y1 - y0;
             effect.area = Qt.vector4d(x0 / unit, y0 / unit, (x1 - x0) / unit, (y1 - y0) / unit);
-            for (let s = 0; s < 5; s++) effect["skip" + s] = s < skips.length ? skips[s] : none;
+            for (let s = 0; s < 5; s++) effect[sKeys[s]] = s < skips.length ? skips[s] : none;
             skips.push(Qt.vector4d(x0 / unit, y0 / unit, x1 / unit, y1 / unit));
 
-            for (let q = 0; q < pairs; q++) effect["j" + q] = joints[q];
+            for (let q = 0; q < pairs; q++) effect[jKeys[q]] = joints[q];
             effect.head = head;
             effect.tail = tail;
             if (tongueA) {
@@ -91,7 +121,12 @@ Item {
             maxX = Math.max(maxX, x1);
             maxY = Math.max(maxY, y1);
         }
-        root.snakeRect = Qt.rect(minX, minY, maxX - minX, maxY - minY);
+        const rw = maxX - minX;
+        const rh = maxY - minY;
+        const cur = root.snakeRect;
+        if (cur.x !== minX || cur.y !== minY || cur.width !== rw || cur.height !== rh) {
+            root.snakeRect = Qt.rect(minX, minY, rw, rh);
+        }
     }
 
     FrameAnimation {

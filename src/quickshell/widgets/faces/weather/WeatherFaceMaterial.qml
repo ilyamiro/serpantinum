@@ -44,9 +44,8 @@ Item {
 
     property var hourlyList: []
     readonly property int slotCount: Math.max(3, Math.min(root.hourlyList.length + 1, Math.floor((root.width / root.k - 28) / 58)))
-    readonly property var slots: [{ now: true, icon: Weather.currentIcon, hex: Weather.currentHex, temp: Weather.currentTemp }].concat(root.hourlyList.slice(0, root.slotCount - 1))
 
-    readonly property bool christmasRunning: Festive.decorations && root.visible
+    readonly property bool christmasRunning: Festive.decorations && root.visible && !root.previewMode
     readonly property real christmasU: Math.max(0.55, Math.min(root.width, root.height) / 170)
 
     function degrees(v) {
@@ -168,13 +167,16 @@ Item {
         }
     }
 
-    LoaderIcon {
+    Loader {
+        active: root.isLoading
         anchors.centerIn: parent
         width: root.u(48)
         height: width
-        accentColor: ThemeBackend.mauve
-        running: root.isLoading
-        visible: root.isLoading
+        sourceComponent: LoaderIcon {
+            anchors.fill: parent
+            accentColor: ThemeBackend.mauve
+            running: root.isLoading
+        }
     }
 
     ColumnLayout {
@@ -348,15 +350,18 @@ Item {
             spacing: root.u(4)
 
             Repeater {
-                model: root.slots
+                model: Math.min(root.slotCount, root.hourlyList.length + 1)
 
                 Rectangle {
-                    required property var modelData
+                    id: slotRect
+                    required property int index
+                    readonly property bool isNow: index === 0
+                    readonly property var entry: (!isNow && (index - 1) < root.hourlyList.length) ? root.hourlyList[index - 1] : null
                     Layout.fillWidth: true
                     Layout.fillHeight: true
                     Layout.preferredWidth: 1
                     radius: root.chipRadius
-                    color: modelData.now ? root.accentColor : Qt.alpha(ThemeBackend.surface1, ThemeBackend.elementOpacity * 0.45)
+                    color: slotRect.isNow ? root.accentColor : Qt.alpha(ThemeBackend.surface1, ThemeBackend.elementOpacity * 0.45)
 
                     Column {
                         anchors.centerIn: parent
@@ -364,8 +369,8 @@ Item {
 
                         Text {
                             anchors.horizontalCenter: parent.horizontalCenter
-                            text: modelData.now ? I18n.t("widgets.weather.now", "Now") : root.formatHour(modelData.time)
-                            color: modelData.now ? Qt.alpha(ThemeBackend.base, 0.7) : ThemeBackend.overlay1
+                            text: slotRect.isNow ? I18n.t("widgets.weather.now", "Now") : (slotRect.entry ? root.formatHour(slotRect.entry.time) : "")
+                            color: slotRect.isNow ? Qt.alpha(ThemeBackend.base, 0.7) : ThemeBackend.overlay1
                             font.family: ThemeBackend.fontFamily
                             font.pixelSize: Math.max(8, root.u(10))
                             font.weight: Font.Black
@@ -373,16 +378,16 @@ Item {
 
                         Text {
                             anchors.horizontalCenter: parent.horizontalCenter
-                            text: modelData.icon || ""
-                            color: modelData.now ? ThemeBackend.base : (modelData.hex && modelData.hex.length === 7 ? modelData.hex : root.accentColor)
+                            text: slotRect.isNow ? (Weather.currentIcon || "") : (slotRect.entry && slotRect.entry.icon ? slotRect.entry.icon : "")
+                            color: slotRect.isNow ? ThemeBackend.base : (slotRect.entry && slotRect.entry.hex && slotRect.entry.hex.length === 7 ? slotRect.entry.hex : root.accentColor)
                             font.family: ThemeBackend.fontFamily
                             font.pixelSize: root.u(18)
                         }
 
                         Text {
                             anchors.horizontalCenter: parent.horizontalCenter
-                            text: root.degrees(modelData.temp)
-                            color: modelData.now ? ThemeBackend.base : ThemeBackend.text
+                            text: slotRect.isNow ? root.degrees(Weather.currentTemp) : (slotRect.entry ? root.degrees(slotRect.entry.temp) : "--°")
+                            color: slotRect.isNow ? ThemeBackend.base : ThemeBackend.text
                             font.family: ThemeBackend.fontFamily
                             font.pixelSize: Math.max(8, root.u(13))
                             font.weight: Font.Bold

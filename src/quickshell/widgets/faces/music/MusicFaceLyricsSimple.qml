@@ -28,7 +28,7 @@ Item {
 
     SubscriptionGate {
         target: Lyrics
-        wanted: root.visible
+        wanted: root.visible && !root.previewMode
     }
 
     property int lyricsLines: 1
@@ -76,7 +76,7 @@ Item {
         inactiveOpacity: 0.70
         fontFamily: (typeof ThemeBackend !== "undefined" && ThemeBackend.fontFamily) ? ThemeBackend.fontFamily : "sans-serif"
 
-        layer.enabled: true
+        layer.enabled: root.visible && visible && width > 0 && height > 0
         layer.effect: MultiEffect {
             shadowEnabled: true
             shadowColor: "#000000"
@@ -112,7 +112,7 @@ Item {
         font.pixelSize: Scaler.s(12)
         color: (typeof ThemeBackend !== "undefined" && ThemeBackend.subtext0) ? ThemeBackend.subtext0 : "#a6adc8"
 
-        layer.enabled: true
+        layer.enabled: root.visible && visible && width > 0 && height > 0
         layer.effect: MultiEffect {
             shadowEnabled: true
             shadowColor: "#000000"
