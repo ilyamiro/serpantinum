@@ -3,6 +3,7 @@ import Head from '@docusaurus/Head';
 import Layout from '@theme/Layout';
 import BrowserOnly from '@docusaurus/BrowserOnly';
 import AuthBar from '@site/src/components/Presets/AuthBar';
+import AuthorLeaderboard from '@site/src/components/Presets/AuthorLeaderboard';
 import FreshPicks, {useFreshPicks} from '@site/src/components/Presets/FreshPicks';
 import PresetCard from '@site/src/components/Presets/PresetCard';
 import {useExploreGaps, useExplorePicks, withExplorePicks} from '@site/src/components/Presets/explore';
@@ -12,6 +13,7 @@ import {
   usePresetsApi,
   useTopTags,
   useSession,
+  type AuthorSort,
   type PresetSummary,
 } from '@site/src/components/Presets/api';
 import {
@@ -22,13 +24,16 @@ import {
 } from '@site/src/components/Presets/cache';
 import styles from '@site/src/components/Presets/styles.module.css';
 
-type Sort = 'trending' | 'popular' | 'new';
+type Sort = 'trending' | 'popular' | 'new' | 'authors';
 
 const SORTS: {id: Sort; label: string}[] = [
   {id: 'trending', label: 'Trending'},
   {id: 'popular', label: 'Popular'},
   {id: 'new', label: 'New'},
+  {id: 'authors', label: 'Authors'},
 ];
+
+const AUTHOR_SORTS: AuthorSort[] = ['downloads', 'likes', 'trending'];
 
 const COLORS: {id: string; label: string; swatch: string}[] = [
   {id: 'red', label: 'Red', swatch: '#ff4500'},
@@ -85,6 +90,10 @@ function Browse(): ReactNode {
   const [sort, setSort] = useState<Sort>(() => {
     const value = new URLSearchParams(window.location.search).get('sort');
     return SORTS.find((entry) => entry.id === value)?.id ?? 'trending';
+  });
+  const [authorSort, setAuthorSort] = useState<AuthorSort>(() => {
+    const value = new URLSearchParams(window.location.search).get('by') as AuthorSort | null;
+    return value && AUTHOR_SORTS.includes(value) ? value : 'downloads';
   });
   const [query, setQuery] = useState(() => new URLSearchParams(window.location.search).get('q') ?? '');
   const [debounced, setDebounced] = useState(query.trim());
@@ -143,7 +152,7 @@ function Browse(): ReactNode {
   useEffect(() => {
     searchRef.current = window.location.search;
     sessionStorage.setItem('presets:search', window.location.search);
-  }, [sort, debounced, tag, color, author, liked]);
+  }, [sort, authorSort, debounced, tag, color, author, liked]);
 
   useEffect(() => {
     if (liked && session.ready && !session.signedIn) {
@@ -157,7 +166,7 @@ function Browse(): ReactNode {
   if (restored && skipFetchRef.current === null) skipFetchRef.current = `${buildPath()}#0`;
 
   useEffect(() => {
-    if (!listReady) return;
+    if (!listReady || sort === 'authors') return;
     const path = buildPath();
     const key = `${path}#${reloadKey}`;
     if (key === skipFetchRef.current) return;
@@ -224,6 +233,11 @@ function Browse(): ReactNode {
       session.signIn();
       return;
     }
+    if (sort === 'authors') {
+      setSort('trending');
+      syncParam('sort', '');
+      syncParam('by', '');
+    }
     setLiked(!liked);
     syncParam('liked', liked ? '' : '1');
   };
@@ -233,12 +247,33 @@ function Browse(): ReactNode {
     syncParam('author', nextAuthor);
   }, []);
 
+  const selectAuthorFromLeaderboard = useCallback((nextAuthor: string) => {
+    setQuery('');
+    setDebounced('');
+    syncParam('q', '');
+    setSort('popular');
+    syncParam('sort', 'popular');
+    syncParam('by', '');
+    setAuthor(nextAuthor);
+    syncParam('author', nextAuthor);
+  }, []);
+
+  const selectAuthorSort = useCallback((nextSort: AuthorSort) => {
+    setAuthorSort(nextSort);
+    syncParam('by', nextSort === 'downloads' ? '' : nextSort);
+  }, []);
+
   const mine = Boolean(session.me && author === session.me.login);
 
   const toggleMine = () => {
     if (!session.signedIn || !session.me) {
       session.signIn();
       return;
+    }
+    if (sort === 'authors') {
+      setSort('trending');
+      syncParam('sort', '');
+      syncParam('by', '');
     }
     selectAuthor(mine ? '' : session.me.login);
   };
@@ -323,7 +358,7 @@ function Browse(): ReactNode {
         <AuthBar session={session} />
       </div>
 
-      <div className={styles.toolbar}>
+      <div className={`${styles.toolbar} ${sort === 'authors' ? styles.toolbarTight : ''}`}>
         <div className={styles.filters}>
           <div className={styles.tabs} role="tablist">
             {SORTS.map((entry) => (
@@ -336,6 +371,11 @@ function Browse(): ReactNode {
                 onClick={() => {
                   setSort(entry.id);
                   syncParam('sort', entry.id === 'trending' ? '' : entry.id);
+                  if (entry.id !== 'authors') {
+                    syncParam('by', '');
+                  } else if (authorSort !== 'downloads') {
+                    syncParam('by', authorSort);
+                  }
                 }}>
                 {entry.label}
               </button>
@@ -366,32 +406,34 @@ function Browse(): ReactNode {
               My presets
             </button>
           </div>
-          <div className={styles.colorFilter} role="group" aria-label="Filter by color">
-            {COLORS.map((entry) => (
-              <button
-                key={entry.id}
-                type="button"
-                title={entry.label}
-                aria-label={entry.label}
-                aria-pressed={color === entry.id}
-                className={`${styles.colorSwatch} ${color === entry.id ? styles.colorSwatchActive : ''}`}
-                style={{background: entry.swatch}}
-                onClick={() => selectColor(color === entry.id ? '' : entry.id)}
-              />
-            ))}
-          </div>
+          {sort !== 'authors' && (
+            <div className={styles.colorFilter} role="group" aria-label="Filter by color">
+              {COLORS.map((entry) => (
+                <button
+                  key={entry.id}
+                  type="button"
+                  title={entry.label}
+                  aria-label={entry.label}
+                  aria-pressed={color === entry.id}
+                  className={`${styles.colorSwatch} ${color === entry.id ? styles.colorSwatchActive : ''}`}
+                  style={{background: entry.swatch}}
+                  onClick={() => selectColor(color === entry.id ? '' : entry.id)}
+                />
+              ))}
+            </div>
+          )}
         </div>
         <input
           type="search"
           className={styles.search}
-          placeholder="Search presets"
-          aria-label="Search presets"
+          placeholder={sort === 'authors' ? 'Search authors' : 'Search presets'}
+          aria-label={sort === 'authors' ? 'Search authors' : 'Search presets'}
           value={query}
           onChange={(event) => setQuery(event.target.value)}
         />
       </div>
 
-      {chipTags.length > 0 && (
+      {sort !== 'authors' && chipTags.length > 0 && (
         <div className={styles.chips}>
           {visibleTags.map((entry) => (
             <button
@@ -449,64 +491,76 @@ function Browse(): ReactNode {
         </div>
       )}
 
-      {author && !mine && (
-        <div className={styles.filterNote}>
-          <span>Showing presets by {author}</span>
-          <button type="button" className={styles.button} onClick={() => selectAuthor('')}>
-            Clear
-          </button>
-        </div>
-      )}
-
-      <div className={fresh.length > 0 ? styles.browseWithFresh : undefined}>
-        <div>
-          <div ref={gridRef} className={styles.grid}>
-            {loading &&
-              Array.from({length: 8}, (_, index) => <div key={index} className={styles.skeleton} />)}
-            {!loading && error && (
-              <div className={styles.state}>
-                <p className={styles.stateTitle}>Could not load presets</p>
-                <p>{error}</p>
-                <button type="button" className={styles.button} onClick={() => setReloadKey((key) => key + 1)}>
-                  Try again
-                </button>
-              </div>
-            )}
-            {!loading && !error && items.length === 0 && (
-              <div className={styles.state}>
-                <p className={styles.stateTitle}>No presets found</p>
-                <p>{liked ? 'Presets you like will show up here.' : 'Try another search or filter.'}</p>
-              </div>
-            )}
-            {!loading &&
-              visibleCards.map(({preset, isNew}, index) => (
-                <PresetCard
-                  key={preset.id}
-                  base={base}
-                  preset={preset}
-                  isNew={isNew}
-                  priority={index < 8 ? 'high' : 'lazy'}
-                  onAuthor={selectAuthor}
-                />
-              ))}
-          </div>
-
-          {!loading && next && (
-            <div className={styles.loadMore}>
-              <button type="button" className={styles.button} disabled={loadingMore} onClick={loadMore}>
-                {loadingMore ? 'Loading' : 'Load more'}
+      {sort === 'authors' ? (
+        <AuthorLeaderboard
+          base={base}
+          sort={authorSort}
+          onSortChange={selectAuthorSort}
+          query={query}
+          onAuthor={selectAuthorFromLeaderboard}
+        />
+      ) : (
+        <>
+          {author && !mine && (
+            <div className={styles.filterNote}>
+              <span>Showing presets by {author}</span>
+              <button type="button" className={styles.button} onClick={() => selectAuthor('')}>
+                Clear
               </button>
             </div>
           )}
-        </div>
-        {fresh.length > 0 && <FreshPicks base={base} items={fresh} />}
-      </div>
+
+          <div className={fresh.length > 0 ? styles.browseWithFresh : undefined}>
+            <div>
+              <div ref={gridRef} className={styles.grid}>
+                {loading &&
+                  Array.from({length: 8}, (_, index) => <div key={index} className={styles.skeleton} />)}
+                {!loading && error && (
+                  <div className={styles.state}>
+                    <p className={styles.stateTitle}>Could not load presets</p>
+                    <p>{error}</p>
+                    <button type="button" className={styles.button} onClick={() => setReloadKey((key) => key + 1)}>
+                      Try again
+                    </button>
+                  </div>
+                )}
+                {!loading && !error && items.length === 0 && (
+                  <div className={styles.state}>
+                    <p className={styles.stateTitle}>No presets found</p>
+                    <p>{liked ? 'Presets you like will show up here.' : 'Try another search or filter.'}</p>
+                  </div>
+                )}
+                {!loading &&
+                  visibleCards.map(({preset, isNew}, index) => (
+                    <PresetCard
+                      key={preset.id}
+                      base={base}
+                      preset={preset}
+                      isNew={isNew}
+                      priority={index < 8 ? 'high' : 'lazy'}
+                      onAuthor={selectAuthor}
+                    />
+                  ))}
+              </div>
+
+              {!loading && next && (
+                <div className={styles.loadMore}>
+                  <button type="button" className={styles.button} disabled={loadingMore} onClick={loadMore}>
+                    {loadingMore ? 'Loading' : 'Load more'}
+                  </button>
+                </div>
+              )}
+            </div>
+            {fresh.length > 0 && <FreshPicks base={base} items={fresh} />}
+          </div>
+        </>
+      )}
     </div>
   );
 }
 
 function browseBootScript(apiBase: string): string {
-  return `(function(){try{if(document.readyState!=='loading'||window.__serpBooted)return;window.__serpBooted=1;var b=${JSON.stringify(apiBase)};if(!b)return;var sp=new URLSearchParams(location.search);if(sp.get('liked')==='1')return;var s=sp.get('sort');s=(s==='popular'||s==='new')?s:'trending';var q=(sp.get('q')||'').trim(),t=sp.get('tag')||'',c=sp.get('color')||'',a=sp.get('author')||'';var p=new URLSearchParams({sort:s});if(q)p.set('q',q);if(t)p.set('tag',t);if(c)p.set('color',c);if(a)p.set('author',a);var st=window.__serpPrefetch=window.__serpPrefetch||{};var grab=function(u){return st[u]=st[u]||fetch(u).then(function(r){return r.ok?r.json():null}).catch(function(){return null})};var rx=/^https:\\/\\/(raw\\.githubusercontent\\.com|github\\.com)\\//i;var pre=function(u,ws,defW,qVal,sz){if(!u)return;var img=new Image();img.decoding='async';if(rx.test(u)){var raw=encodeURIComponent(u.replace(/^https?:\\/\\//i,''));img.sizes=sz;img.srcset=ws.map(function(w){return 'https://wsrv.nl/?url='+raw+'&w='+w+'&output=webp&q='+qVal+'&we '+w+'w'}).join(', ');img.src='https://wsrv.nl/?url='+raw+'&w='+defW+'&output=webp&q='+qVal+'&we'}else{img.src=u}};var listUrl=b+'/v1/presets?'+p.toString();var cw=window.devicePixelRatio>1.4?640:420;var tw=window.devicePixelRatio>1.4?256:160;grab(listUrl).then(function(d){if(!d||!d.presets)return;for(var i=0;i<8&&i<d.presets.length;i++)pre(d.presets[i].previewUrl,[420,640,960],cw,84,'(max-width: 640px) 95vw, (max-width: 1100px) 46vw, (max-width: 1340px) 30vw, 24vw')});grab(b+'/v1/tags');if(s==='trending'&&!q&&!t&&!c&&!a){grab(b+'/v1/fresh').then(function(d){if(!d||!d.presets)return;for(var i=0;i<d.presets.length;i++)pre(d.presets[i].previewUrl,[160,256,384],tw,82,'128px')});}}catch(e){}})();`;
+  return `(function(){try{if(document.readyState!=='loading'||window.__serpBooted)return;window.__serpBooted=1;var b=${JSON.stringify(apiBase)};if(!b)return;var sp=new URLSearchParams(location.search);if(sp.get('liked')==='1')return;var st=window.__serpPrefetch=window.__serpPrefetch||{};var grab=function(u){return st[u]=st[u]||fetch(u).then(function(r){return r.ok?r.json():null}).catch(function(){return null})};var s=sp.get('sort');if(s==='authors'){var by=sp.get('by');by=(by==='likes'||by==='trending')?by:'downloads';grab(b+'/v1/authors?sort='+by);return;}s=(s==='popular'||s==='new')?s:'trending';var q=(sp.get('q')||'').trim(),t=sp.get('tag')||'',c=sp.get('color')||'',a=sp.get('author')||'';var p=new URLSearchParams({sort:s});if(q)p.set('q',q);if(t)p.set('tag',t);if(c)p.set('color',c);if(a)p.set('author',a);var rx=/^https:\\/\\/(raw\\.githubusercontent\\.com|github\\.com)\\//i;var pre=function(u,ws,defW,qVal,sz){if(!u)return;var img=new Image();img.decoding='async';if(rx.test(u)){var raw=encodeURIComponent(u.replace(/^https?:\\/\\//i,''));img.sizes=sz;img.srcset=ws.map(function(w){return 'https://wsrv.nl/?url='+raw+'&w='+w+'&output=webp&q='+qVal+'&we '+w+'w'}).join(', ');img.src='https://wsrv.nl/?url='+raw+'&w='+defW+'&output=webp&q='+qVal+'&we'}else{img.src=u}};var listUrl=b+'/v1/presets?'+p.toString();var cw=window.devicePixelRatio>1.4?640:420;var tw=window.devicePixelRatio>1.4?256:160;grab(listUrl).then(function(d){if(!d||!d.presets)return;for(var i=0;i<8&&i<d.presets.length;i++)pre(d.presets[i].previewUrl,[420,640,960],cw,84,'(max-width: 640px) 95vw, (max-width: 1100px) 46vw, (max-width: 1340px) 30vw, 24vw')});grab(b+'/v1/tags');if(s==='trending'&&!q&&!t&&!c&&!a){grab(b+'/v1/fresh').then(function(d){if(!d||!d.presets)return;for(var i=0;i<d.presets.length;i++)pre(d.presets[i].previewUrl,[160,256,384],tw,82,'128px')});}}catch(e){}})();`;
 }
 
 export default function PresetsPage(): ReactNode {

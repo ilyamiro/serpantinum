@@ -119,7 +119,7 @@ export async function bumpListVersion(env: Env): Promise<void> {
   await bumpListVersionStatement(env).run();
 }
 
-async function listCacheVersion(env: Env): Promise<string> {
+export async function listCacheVersion(env: Env): Promise<string> {
   const rows = await env.DB.prepare("SELECT key, value FROM meta WHERE key IN ('list_version', 'counts_version')").all<{ key: string; value: number }>();
   const value = (key: string) => rows.results.find((row) => row.key === key)?.value ?? 0;
   return `${value("list_version")}.${value("counts_version")}`;

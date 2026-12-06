@@ -1,4 +1,12 @@
-import {apiFetch, consumeBootPrefetch, getSession, type PresetDetail, type PresetSummary} from './api';
+import {
+  apiFetch,
+  consumeBootPrefetch,
+  getSession,
+  type AuthorLeaderboardEntry,
+  type AuthorSort,
+  type PresetDetail,
+  type PresetSummary,
+} from './api';
 import {preloadImage} from './media';
 
 interface CacheEntry<T> {
@@ -46,6 +54,8 @@ const commentsCache = new Map<string, CacheEntry<CommentPage>>();
 const commentsInflight = new Map<string, Promise<CommentPage>>();
 const authorCache = new Map<string, CacheEntry<PresetSummary[]>>();
 const authorInflight = new Map<string, Promise<PresetSummary[]>>();
+const leaderboardCache = new Map<string, CacheEntry<AuthorLeaderboardEntry[]>>();
+const leaderboardInflight = new Map<string, Promise<AuthorLeaderboardEntry[]>>();
 
 function authScope(useAuth: boolean): string {
   if (!useAuth) return 'anon';
@@ -111,6 +121,7 @@ export function invalidateBrowseCaches(): void {
   listCache.clear();
   freshCache.clear();
   authorCache.clear();
+  leaderboardCache.clear();
 }
 
 export function fetchPresetDetail(base: string, id: string, force = false): Promise<PresetDetail> {
@@ -320,6 +331,46 @@ export function fetchAuthorPresets(base: string, login: string): Promise<PresetS
     authorInflight.delete(key);
   });
   authorInflight.set(key, promise);
+  return promise;
+}
+
+export function getCachedAuthorsLeaderboard(base: string, sort: AuthorSort): AuthorLeaderboardEntry[] | null {
+  const key = `${base}:${sort}`;
+  const entry = leaderboardCache.get(key);
+  if (!entry) return null;
+  if (Date.now() > entry.expires) {
+    leaderboardCache.delete(key);
+    return null;
+  }
+  return entry.value;
+}
+
+export function fetchAuthorsLeaderboard(
+  base: string,
+  sort: AuthorSort,
+  force = false,
+): Promise<AuthorLeaderboardEntry[]> {
+  const key = `${base}:${sort}`;
+  if (!force) {
+    const cached = getCachedAuthorsLeaderboard(base, sort);
+    if (cached) return Promise.resolve(cached);
+    const inflight = leaderboardInflight.get(key);
+    if (inflight) return inflight;
+  }
+  const path = `/v1/authors?sort=${sort}`;
+  const boot = !force ? consumeBootPrefetch<{authors: AuthorLeaderboardEntry[]} | null>(`${base}${path}`) : null;
+  const loader = boot
+    ? boot.then((val) => val ?? apiFetch<{authors: AuthorLeaderboardEntry[]}>(base, path, {auth: false}))
+    : apiFetch<{authors: AuthorLeaderboardEntry[]}>(base, path, {auth: false});
+  const promise = loader
+    .then((data) => {
+      leaderboardCache.set(key, {value: data.authors, expires: Date.now() + LIST_TTL_MS});
+      return data.authors;
+    })
+    .finally(() => {
+      leaderboardInflight.delete(key);
+    });
+  leaderboardInflight.set(key, promise);
   return promise;
 }
 

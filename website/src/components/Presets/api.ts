@@ -82,6 +82,25 @@ export interface PresetAuthor {
   avatar: string;
 }
 
+export type AuthorSort = 'downloads' | 'likes' | 'trending';
+
+export interface AuthorLeaderboardPreview {
+  id: string;
+  name: string;
+  previewUrl: string;
+  accent: string[];
+}
+
+export interface AuthorLeaderboardEntry {
+  login: string;
+  avatar: string;
+  presets: number;
+  downloads: number;
+  likes: number;
+  trending: number;
+  previews: AuthorLeaderboardPreview[];
+}
+
 export interface PresetSummary {
   id: string;
   name: string;
