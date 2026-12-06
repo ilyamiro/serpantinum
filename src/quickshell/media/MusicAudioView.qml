@@ -10,19 +10,8 @@ Item {
     id: audioView
     required property var root
     property alias balanceSlider: balanceSlider
-    anchors.top: parent.top
-    anchors.bottom: parent.bottom
-    width: parent.width
-    x: {
-        if (root.bottomSectionSwitch.currentIndex === 1) return 0;
-        return root.bottomSectionSwitch.currentIndex < 1 ? parent.width + root.s(24) : -parent.width - root.s(24);
-    }
-    opacity: root.bottomSectionSwitch.currentIndex === 1 ? 1.0 : 0.0
-    visible: opacity > 0.0
+    anchors.fill: parent
     clip: true
-
-    Behavior on x { NumberAnimation { duration: 400; easing.type: Easing.OutQuart } }
-    Behavior on opacity { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
 
     ColumnLayout {
         anchors.top: parent.top
@@ -95,6 +84,7 @@ Item {
                     }
                 }
 
+                    onValueChanged: root.liveBalance = value
                     onPressedChanged: if (!pressed) root.setBalance(value)
 
                     background: Rectangle {

@@ -139,6 +139,7 @@ ColumnLayout {
             WavySeekBar {
                 id: progBar
                 anchors.fill: parent
+                active: root.active
                 from: 0.0
                 to: root.targetPlayer ? root.targetPlayer.length : 100.0
                 value: root.currentLivePosition

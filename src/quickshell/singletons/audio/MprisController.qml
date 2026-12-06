@@ -8,10 +8,17 @@ import "../../"
 Singleton {
     id: root
 
+    function isIgnoredPlayer(p) {
+        if (!p) return true;
+        let bus = p.dbusName || "";
+        return bus === "org.mpris.MediaPlayer2.playerctld" || bus.startsWith("org.mpris.MediaPlayer2.playerctld.");
+    }
+
     readonly property var _playerWatch: {
         let players = Mpris.players.values;
         let states = [];
         for (let i = 0; i < players.length; i++) {
+            if (isIgnoredPlayer(players[i])) continue;
             states.push(players[i].isPlaying);
             states.push(players[i].canControl);
             states.push(players[i].dbusName);
@@ -24,7 +31,7 @@ Singleton {
     readonly property MprisPlayer activePlayer: {
         let _ = _playerWatch;
         try {
-            let players = Mpris.players.values.filter(p => p).sort((a, b) => (a.dbusName || "").localeCompare(b.dbusName || ""));
+            let players = Mpris.players.values.filter(p => !isIgnoredPlayer(p)).sort((a, b) => (a.dbusName || "").localeCompare(b.dbusName || ""));
             let playing = players.find(p => p.isPlaying);
             if (playing) return playing;
             let last = root.lastPlayingBus !== "" ? players.find(p => p.dbusName === root.lastPlayingBus) : null;
@@ -45,7 +52,7 @@ Singleton {
         let list = [];
         let vals = Mpris.players.values;
         for (let i = 0; i < vals.length; i++) {
-            if (vals[i]) list.push(vals[i]);
+            if (!isIgnoredPlayer(vals[i])) list.push(vals[i]);
         }
         return list;
     }
@@ -153,6 +160,7 @@ Singleton {
     property string deviceName: "Speaker"
     property bool fetchPending: false
     property string fetchArtUrl: ""
+    property double lastCompletedFetchAt: 0
 
     onActivePlayerChanged: {
         if (root.activePlayer && root.activePlayer.isPlaying) {
@@ -235,6 +243,7 @@ Singleton {
                 if (txt !== "") {
                     try {
                         let d = JSON.parse(txt);
+                        root.lastCompletedFetchAt = Date.now();
                         root.deviceIcon = d.deviceIcon || "󰓃";
                         root.deviceName = d.deviceName || "Speaker";
 
@@ -277,6 +286,12 @@ Singleton {
             root.artUrl = "";
             root.grad = "";
             root.textColor = "#cdd6f4";
+            root.lastCompletedFetchAt = 0;
+            return;
+        }
+        let curTrack = root.activePlayerId + "\n" + root.trackTitle + "\n" + root.trackArtist;
+        let curRaw = root.currentArtUrl;
+        if (curTrack === root.artTrack && curRaw === root.artRawUrl && root.artUrl !== "" && root.artWidth >= 400 && (Date.now() - root.lastCompletedFetchAt) < 5000) {
             return;
         }
         if (artFetchProc.running) {
@@ -294,6 +309,7 @@ Singleton {
     }
 
     function forceArtRefresh() {
+        root.lastCompletedFetchAt = 0;
         root.fetchArt();
     }
 }

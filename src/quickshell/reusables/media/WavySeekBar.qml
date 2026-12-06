@@ -68,7 +68,6 @@ Item {
     readonly property real trackWidth: Math.max(10, bar.width - 2 * bar.pad)
     readonly property real baseLen: (trackWidth > 0 ? (trackWidth / 3.0) : bar.s(65))
 
-    // Drawn by assets/shaders/seekbar_wave.frag: the track, two wave layers and the progress line.
     ShaderEffect {
         id: wave
         anchors.fill: parent
@@ -113,7 +112,7 @@ Item {
             ColorAnimation { duration: 150 }
         }
 
-        layer.enabled: true
+        layer.enabled: bar.active && bar.visible && width > 0 && height > 0
         layer.effect: MultiEffect {
             shadowEnabled: true
             shadowColor: "#000000"

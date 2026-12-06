@@ -13,11 +13,20 @@ MusicEqualizerState {
     property alias maskRectOuter: borderLayer.maskRectOuter
     property alias chargeAnim: borderLayer.chargeAnim
     property alias bottomSectionSwitch: bottomHeader.bottomSectionSwitch
-    property alias balanceSlider: audioView.balanceSlider
+    readonly property var balanceSlider: audioViewLoader.item ? audioViewLoader.item.balanceSlider : null
+    property real liveBalance: Number(eqData && eqData.balance !== undefined ? eqData.balance : 0)
+    property bool _destroyed: false
     property alias toAudioAnim: toAudioAnim
     property alias toEqAnim: toEqAnim
     property alias toLyricsAnim: toLyricsAnim
     property alias lyricsPickerPopup: lyricsPickerPopup
+
+    onEqDataChanged: {
+        if (!balanceSlider || !balanceSlider.pressed) {
+            let b = Number(eqData && eqData.balance !== undefined ? eqData.balance : 0);
+            if (!isNaN(b)) liveBalance = b;
+        }
+    }
 
     function startExit(onFinished) {
         introAnim.stop();
@@ -85,6 +94,9 @@ MusicEqualizerState {
             if (popupRoot.eqData && popupRoot.eqData.pending) {
                 popupRoot.restoreLastSavedEqualizer();
             }
+            Qt.callLater(function() {
+                if (!popupRoot._destroyed && !popupRoot.active) gc();
+            });
         }
     }
 
@@ -101,6 +113,7 @@ MusicEqualizerState {
     }
 
     Component.onDestruction: {
+        _destroyed = true;
         Lyrics.customPlayer = null;
     }
 
@@ -368,6 +381,7 @@ MusicEqualizerState {
         scale: 0.92 + (0.08 * popupRoot.introMain)
         opacity: popupRoot.introMain
         transform: Translate { y: popupRoot.s(12) * (1 - popupRoot.introMain) }
+        onScaleChanged: if (ThemeBackend.liquidGlass && popupRoot.active) bgBlur.pokeTrack()
 
         MusicBorder {
             id: borderLayer
@@ -380,33 +394,47 @@ MusicEqualizerState {
             anchors.margins: ThemeBackend.liquidGlass ? 0 : popupRoot.s(3)
             color: Qt.alpha(ThemeBackend.base, ThemeBackend.elementOpacity)
             radius: ThemeBackend.borderRadius
+            readonly property Item glassBackdropItem: bgBlur
 
             WallpaperBlur {
+                id: bgBlur
                 z: -1
                 anchors.fill: parent
                 radius: parent.radius
+                surfaceEnabled: popupRoot.active
             }
 
-            Rectangle {
-                id: innerBgMask
+            Loader {
+                id: bgEffectsLoader
                 anchors.fill: parent
-                radius: ThemeBackend.borderRadius
-                visible: false
-                layer.enabled: true 
-            }
+                active: popupRoot.active && ThemeBackend.elementOpacity >= 0.999
+                sourceComponent: Component {
+                    Item {
+                        anchors.fill: parent
 
-            Item {
-                id: bgEffectsLayer
-                anchors.fill: parent
-                
-                layer.enabled: true
-                layer.effect: MultiEffect {
-                    maskEnabled: true
-                    maskSource: innerBgMask
-                }
+                        Rectangle {
+                            id: innerBgMask
+                            anchors.fill: parent
+                            radius: ThemeBackend.borderRadius
+                            visible: false
+                            layer.enabled: true
+                        }
 
-                MusicBlurCrossfader {
-                    root: popupRoot
+                        Item {
+                            id: bgEffectsLayer
+                            anchors.fill: parent
+
+                            layer.enabled: true
+                            layer.effect: MultiEffect {
+                                maskEnabled: true
+                                maskSource: innerBgMask
+                            }
+
+                            MusicBlurCrossfader {
+                                root: popupRoot
+                            }
+                        }
+                    }
                 }
             }
 
@@ -484,17 +512,84 @@ MusicEqualizerState {
                         Layout.fillWidth: true
                         Layout.preferredHeight: popupRoot.s(235)
 
-                        MusicEqView {
-                            root: popupRoot
+                        Item {
+                            id: eqViewSlot
+                            anchors.top: parent.top
+                            anchors.bottom: parent.bottom
+                            width: parent.width
+                            x: popupRoot.bottomSectionSwitch.currentIndex === 0 ? 0 : -parent.width - popupRoot.s(24)
+                            opacity: popupRoot.bottomSectionSwitch.currentIndex === 0 ? 1.0 : 0.0
+                            visible: opacity > 0.0
+                            onXChanged: if (ThemeBackend.liquidGlass && popupRoot.active) bgBlur.pokeTrack()
+
+                            Behavior on x { NumberAnimation { duration: 400; easing.type: Easing.OutQuart } }
+                            Behavior on opacity { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
+
+                            Loader {
+                                id: eqViewLoader
+                                anchors.fill: parent
+                                active: popupRoot.active && (popupRoot.bottomSectionSwitch.currentIndex === 0 || eqViewSlot.opacity > 0.001)
+                                sourceComponent: Component {
+                                    MusicEqView {
+                                        root: popupRoot
+                                    }
+                                }
+                            }
                         }
 
-                        MusicAudioView {
-                            id: audioView
-                            root: popupRoot
+                        Item {
+                            id: audioViewSlot
+                            anchors.top: parent.top
+                            anchors.bottom: parent.bottom
+                            width: parent.width
+                            x: {
+                                if (popupRoot.bottomSectionSwitch.currentIndex === 1) return 0;
+                                return popupRoot.bottomSectionSwitch.currentIndex < 1 ? parent.width + popupRoot.s(24) : -parent.width - popupRoot.s(24);
+                            }
+                            opacity: popupRoot.bottomSectionSwitch.currentIndex === 1 ? 1.0 : 0.0
+                            visible: opacity > 0.0
+                            clip: true
+                            onXChanged: if (ThemeBackend.liquidGlass && popupRoot.active) bgBlur.pokeTrack()
+
+                            Behavior on x { NumberAnimation { duration: 400; easing.type: Easing.OutQuart } }
+                            Behavior on opacity { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
+
+                            Loader {
+                                id: audioViewLoader
+                                anchors.fill: parent
+                                active: popupRoot.active && (popupRoot.bottomSectionSwitch.currentIndex === 1 || audioViewSlot.opacity > 0.001)
+                                sourceComponent: Component {
+                                    MusicAudioView {
+                                        root: popupRoot
+                                    }
+                                }
+                            }
                         }
 
-                        MusicLyricsView {
-                            root: popupRoot
+                        Item {
+                            id: lyricsViewSlot
+                            anchors.top: parent.top
+                            anchors.bottom: parent.bottom
+                            width: parent.width
+                            x: popupRoot.bottomSectionSwitch.currentIndex === 2 ? 0 : parent.width + popupRoot.s(24)
+                            opacity: popupRoot.bottomSectionSwitch.currentIndex === 2 ? 1.0 : 0.0
+                            visible: opacity > 0.0
+                            clip: true
+                            onXChanged: if (ThemeBackend.liquidGlass && popupRoot.active) bgBlur.pokeTrack()
+
+                            Behavior on x { NumberAnimation { duration: 400; easing.type: Easing.OutQuart } }
+                            Behavior on opacity { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
+
+                            Loader {
+                                id: lyricsViewLoader
+                                anchors.fill: parent
+                                active: popupRoot.active && (popupRoot.bottomSectionSwitch.currentIndex === 2 || lyricsViewSlot.opacity > 0.001)
+                                sourceComponent: Component {
+                                    MusicLyricsView {
+                                        root: popupRoot
+                                    }
+                                }
+                            }
                         }
                     }
                 }

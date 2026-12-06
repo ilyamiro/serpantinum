@@ -9,26 +9,27 @@ import "../reusables"
 Item {
     id: eqView
     required property var root
-    anchors.top: parent.top
-    anchors.bottom: parent.bottom
-    width: parent.width
-    x: root.bottomSectionSwitch.currentIndex === 0 ? 0 : -parent.width - root.s(24)
-    opacity: root.bottomSectionSwitch.currentIndex === 0 ? 1.0 : 0.0
-    visible: opacity > 0.0
-
-    Behavior on x { NumberAnimation { duration: 400; easing.type: Easing.OutQuart } }
-    Behavior on opacity { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
+    anchors.fill: parent
 
     readonly property bool dynamicOn: !!root.eqData && root.eqData.dyneq === true
     property real dynamicDim: dynamicOn ? 1.0 : 0.0
     Behavior on dynamicDim { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
+
+    readonly property bool lightningActive: root.eqLightningFade < 0.999
+    readonly property var catColors: [
+        root.eqAccentColor,
+        ThemeBackend.pink || "#f5c2e7",
+        ThemeBackend.lavender || "#b4befe",
+        root.eqAccentColor,
+        ThemeBackend.blue || "#89b4fa"
+    ]
 
     ColumnLayout {
         anchors.fill: parent
         spacing: root.s(12)
         enabled: !eqView.dynamicOn
         opacity: 1.0 - 0.7 * eqView.dynamicDim
-        layer.enabled: eqView.dynamicDim > 0
+        layer.enabled: eqView.dynamicDim > 0 && root.active
 
         Item {
             Layout.fillWidth: true
@@ -58,11 +59,12 @@ Item {
 
                         property real dist: root.eqLightningProgress - (modelData.idx - 1)
                         property real hitPulse: dist >= 0 && dist < 1.0 ? Math.sin((dist) * Math.PI) : 0.0
-                        
+
                         property real trackPulse: 0.0
                         property real ringPulse: 0.0
                         property real flashFade: 0.0
                         property bool hasFired: false
+                        readonly property bool fillVfxActive: eqView.lightningActive && (sliderDelegate.flashFade > 0.001 || (sliderDelegate.trackPulse > 0.001 && sliderDelegate.trackPulse < 0.999))
 
                         onDistChanged: {
                             if (dist <= 0.05) {
@@ -99,21 +101,29 @@ Item {
                                 from: -12; to: 12
                                 stepSize: 1
                                 hoverEnabled: true
+                                property bool _ready: false
+
+                                function syncFromEqData() {
+                                    if (!eqSlider.pressed && root.eqData && root.eqData["b" + modelData.idx] !== undefined) {
+                                        var p = Number(root.eqData["b" + modelData.idx]);
+                                        if (!isNaN(p)) eqSlider.value = p;
+                                    }
+                                }
+
+                                Component.onCompleted: {
+                                    syncFromEqData();
+                                    _ready = true;
+                                }
 
                                 Connections {
                                     target: root
                                     function onEqDataChanged() {
-                                        if (!eqSlider.pressed) {
-                                            if (root.eqData && root.eqData["b" + modelData.idx] !== undefined) {
-                                                var p = Number(root.eqData["b" + modelData.idx]);
-                                                if (!isNaN(p)) eqSlider.value = p;
-                                            }
-                                        }
+                                        eqSlider.syncFromEqData();
                                     }
                                 }
 
                                 Behavior on value {
-                                    enabled: !eqSlider.pressed
+                                    enabled: eqSlider._ready && !eqSlider.pressed
                                     NumberAnimation {
                                         duration: 400
                                         easing.type: Easing.OutQuart
@@ -122,15 +132,15 @@ Item {
 
                                 onPressedChanged: {
                                     if (!pressed) {
+                                        var v = Math.round(value);
                                         var temp = Object.assign({}, root.eqData);
-                                        temp["b" + modelData.idx] = Math.round(value);
+                                        temp["b" + modelData.idx] = v;
                                         temp.preset = "Custom";
                                         temp.pending = true;
                                         root.eqData = temp;
-                                        
+
                                         root.lastEqUpdate = Date.now();
-                                        
-                                        root.execCmd(Caching.qsDir + `/media/equalizer.sh set_band ${modelData.idx} ${Math.round(value)}`);
+                                        root.execEq(["set_band", String(modelData.idx), String(v)]);
                                     }
                                 }
 
@@ -142,7 +152,7 @@ Item {
                                     implicitHeight: root.s(130)
                                     width: root.s(12); height: eqSlider.availableHeight
                                     radius: ThemeBackend.borderRadius
-                                    
+
                                     color: trackGlass.active ? "transparent" : Qt.rgba((ThemeBackend.surface0 ? ThemeBackend.surface0.r : 0.2), (ThemeBackend.surface0 ? ThemeBackend.surface0.g : 0.2), (ThemeBackend.surface0 ? ThemeBackend.surface0.b : 0.3), 0.7 * ThemeBackend.elementOpacity)
 
                                     GlassFill {
@@ -153,7 +163,7 @@ Item {
                                         tintAmount: 0.3
                                     }
 
-                                    layer.enabled: true
+                                    layer.enabled: root.active && eqView.visible && width > 0 && height > 0
                                     layer.effect: MultiEffect {
                                         id: trackEffect
                                         shadowEnabled: true
@@ -163,27 +173,33 @@ Item {
                                         shadowVerticalOffset: 1
                                     }
 
-                                    Rectangle {
+                                    Loader {
                                         z: -1
                                         anchors.centerIn: parent
-                                        width: parent.width + root.s(17) + sliderDelegate.ringPulse * root.s(34)
-                                        height: parent.height + root.s(17) + sliderDelegate.ringPulse * root.s(51)
-                                        radius: parent.radius + root.s(8) + sliderDelegate.ringPulse * root.s(17)
-                                        color: "transparent"
-                                        border.color: root.eqAccentColor
-                                        border.width: root.s(2) + sliderDelegate.ringPulse * root.s(4)
-                                        opacity: sliderDelegate.ringPulse * 0.8 * (1.0 - root.eqLightningFade)
-                                        
-                                        layer.enabled: true
-                                        layer.effect: MultiEffect { blurEnabled: true; blurMax: 32; blur: 1.0 }
+                                        active: eqView.lightningActive && sliderDelegate.ringPulse > 0.001
+                                        sourceComponent: Component {
+                                            Rectangle {
+                                                width: trackBg.width + root.s(17) + sliderDelegate.ringPulse * root.s(34)
+                                                height: trackBg.height + root.s(17) + sliderDelegate.ringPulse * root.s(51)
+                                                radius: trackBg.radius + root.s(8) + sliderDelegate.ringPulse * root.s(17)
+                                                color: "transparent"
+                                                border.color: root.eqAccentColor
+                                                border.width: root.s(2) + sliderDelegate.ringPulse * root.s(4)
+                                                opacity: sliderDelegate.ringPulse * 0.8 * (1.0 - root.eqLightningFade)
+
+                                                layer.enabled: true
+                                                layer.effect: MultiEffect { blurEnabled: true; blurMax: 32; blur: 1.0 }
+                                            }
+                                        }
                                     }
 
                                     Item {
+                                        id: eqFillWrap
                                         width: parent.width
                                         height: (1 - eqSlider.visualPosition) * parent.height
                                         y: eqSlider.visualPosition * parent.height
-                                        
-                                        layer.enabled: true
+
+                                        layer.enabled: root.active && eqView.visible && height > 0
                                         layer.effect: MultiEffect {
                                             maskEnabled: true
                                             maskSource: eqFillMask
@@ -194,7 +210,7 @@ Item {
                                             anchors.fill: parent
                                             radius: ThemeBackend.borderRadius
                                             visible: false
-                                            layer.enabled: true 
+                                            layer.enabled: root.active && eqView.visible && eqFillWrap.height > 0
                                         }
 
                                         GlassFill {
@@ -215,6 +231,7 @@ Item {
 
                                             Rectangle {
                                                 anchors.fill: parent
+                                                visible: sliderDelegate.flashFade > 0.001
                                                 opacity: sliderDelegate.flashFade
                                                 gradient: Gradient {
                                                     orientation: Gradient.Vertical
@@ -224,24 +241,30 @@ Item {
                                                 }
                                             }
 
-                                            Rectangle {
+                                            Loader {
                                                 width: parent.width
                                                 height: root.s(70)
                                                 y: (sliderDelegate.trackPulse * (parent.height + height)) - height
-                                                opacity: Math.sin(sliderDelegate.trackPulse * Math.PI) * 2.0 * (1.0 - root.eqLightningFade)
-                                                
-                                                gradient: Gradient {
-                                                    orientation: Gradient.Vertical
-                                                    GradientStop { position: 0.0; color: "transparent" }
-                                                    GradientStop { position: 0.2; color: root.eqAccentColor }
-                                                    GradientStop { position: 0.5; color: ThemeBackend.text || "#ffffff" }
-                                                    GradientStop { position: 0.8; color: Qt.lighter(root.eqAccentColor, 1.2) }
-                                                    GradientStop { position: 1.0; color: "transparent" }
-                                                }
-                                                
-                                                layer.enabled: true
-                                                layer.effect: MultiEffect {
-                                                    shadowEnabled: true; shadowColor: root.eqAccentColor; shadowBlur: 1.0; shadowOpacity: 1.0
+                                                active: eqView.lightningActive && sliderDelegate.trackPulse > 0.001 && sliderDelegate.trackPulse < 0.999
+                                                sourceComponent: Component {
+                                                    Rectangle {
+                                                        anchors.fill: parent
+                                                        opacity: Math.sin(sliderDelegate.trackPulse * Math.PI) * 2.0 * (1.0 - root.eqLightningFade)
+
+                                                        gradient: Gradient {
+                                                            orientation: Gradient.Vertical
+                                                            GradientStop { position: 0.0; color: "transparent" }
+                                                            GradientStop { position: 0.2; color: root.eqAccentColor }
+                                                            GradientStop { position: 0.5; color: ThemeBackend.text || "#ffffff" }
+                                                            GradientStop { position: 0.8; color: Qt.lighter(root.eqAccentColor, 1.2) }
+                                                            GradientStop { position: 1.0; color: "transparent" }
+                                                        }
+
+                                                        layer.enabled: true
+                                                        layer.effect: MultiEffect {
+                                                            shadowEnabled: true; shadowColor: root.eqAccentColor; shadowBlur: 1.0; shadowOpacity: 1.0
+                                                        }
+                                                    }
                                                 }
                                             }
                                         }
@@ -310,29 +333,27 @@ Item {
                                         }
                                     }
 
-                                    property var catColors: [
-                                        root.eqAccentColor,
-                                        ThemeBackend.pink || "#f5c2e7",
-                                        ThemeBackend.lavender || "#b4befe",
-                                        root.eqAccentColor,
-                                        ThemeBackend.blue || "#89b4fa"
-                                    ]
-
-                                    Rectangle {
+                                    Loader {
                                         anchors.centerIn: parent
-                                        width: parent.width + root.s(31) * sliderDelegate.hitPulse
-                                        height: width
-                                        radius: width / 2
-                                        color: (parent.catColors && parent.catColors.length > 0) ? (parent.catColors[(typeof index !== "undefined" ? index : 0) % parent.catColors.length] || root.eqAccentColor) : root.eqAccentColor
-                                        opacity: sliderDelegate.hitPulse * (1.0 - root.eqLightningFade)
-                                        layer.enabled: true
-                                        layer.effect: MultiEffect { blurEnabled: true; blurMax: 32; blur: 1.0 }
+                                        active: eqView.lightningActive && sliderDelegate.hitPulse > 0.001
+                                        sourceComponent: Component {
+                                            Rectangle {
+                                                width: eqHandle.width + root.s(31) * sliderDelegate.hitPulse
+                                                height: width
+                                                radius: width / 2
+                                                color: eqView.catColors[(typeof index !== "undefined" ? index : 0) % eqView.catColors.length] || root.eqAccentColor
+                                                opacity: sliderDelegate.hitPulse * (1.0 - root.eqLightningFade)
+                                                layer.enabled: true
+                                                layer.effect: MultiEffect { blurEnabled: true; blurMax: 32; blur: 1.0 }
+                                            }
+                                        }
                                     }
 
                                     Rectangle {
                                         anchors.fill: parent
                                         radius: parent.radius
                                         color: "#ffffff"
+                                        visible: opacity > 0.001
                                         opacity: eqHandle.flashOpacity
                                         PropertyAnimation on opacity { id: eqHandleFlashAnim; to: 0; duration: 250; easing.type: Easing.OutCubic }
                                     }
@@ -353,54 +374,61 @@ Item {
                 }
             }
 
-            ShaderEffect {
-                id: lightningCanvas
+            Loader {
+                id: lightningLoader
                 anchors.fill: parent
-                opacity: 1.0 - root.eqLightningFade
                 z: 0
+                active: root.active && eqView.lightningActive
+                sourceComponent: Component {
+                    ShaderEffect {
+                        id: lightningCanvas
+                        anchors.fill: parent
+                        opacity: 1.0 - root.eqLightningFade
 
-                property real animTime: 0.0
-                NumberAnimation on animTime {
-                    running: root.active
-                    loops: Animation.Infinite
-                    from: 0; to: 1000
-                    duration: 1000000
+                        property real animTime: 0.0
+                        NumberAnimation on animTime {
+                            running: root.active && eqView.lightningActive
+                            loops: Animation.Infinite
+                            from: 0; to: 1000
+                            duration: 1000000
+                        }
+
+                        property vector2d itemSize: Qt.vector2d(width, height)
+                        property real time: animTime
+                        property real progress: root.eqLightningProgress
+                        property real fade: root.eqLightningFade
+                        property real scale: root.s(1.0)
+                        property color accentColor: root.eqAccentColor
+
+                        property vector4d bands0: Qt.vector4d(
+                            root.eqData.b1 !== undefined ? Number(root.eqData.b1) : 0,
+                            root.eqData.b2 !== undefined ? Number(root.eqData.b2) : 0,
+                            root.eqData.b3 !== undefined ? Number(root.eqData.b3) : 0,
+                            root.eqData.b4 !== undefined ? Number(root.eqData.b4) : 0
+                        )
+                        property vector4d bands1: Qt.vector4d(
+                            root.eqData.b5 !== undefined ? Number(root.eqData.b5) : 0,
+                            root.eqData.b6 !== undefined ? Number(root.eqData.b6) : 0,
+                            root.eqData.b7 !== undefined ? Number(root.eqData.b7) : 0,
+                            root.eqData.b8 !== undefined ? Number(root.eqData.b8) : 0
+                        )
+                        property vector4d bands2: Qt.vector4d(
+                            root.eqData.b9 !== undefined ? Number(root.eqData.b9) : 0,
+                            root.eqData.b10 !== undefined ? Number(root.eqData.b10) : 0,
+                            root.s(10),
+                            root.s(30)
+                        )
+
+                        fragmentShader: "file://" + Caching.serpantinumDir + "/assets/shaders/vfx/eq_lightning.frag.qsb"
+                    }
                 }
-
-                property vector2d itemSize: Qt.vector2d(width, height)
-                property real time: animTime
-                property real progress: root.eqLightningProgress
-                property real fade: root.eqLightningFade
-                property real scale: root.s(1.0)
-                property color accentColor: root.eqAccentColor
-
-                property vector4d bands0: Qt.vector4d(
-                    root.eqData.b1 !== undefined ? Number(root.eqData.b1) : 0,
-                    root.eqData.b2 !== undefined ? Number(root.eqData.b2) : 0,
-                    root.eqData.b3 !== undefined ? Number(root.eqData.b3) : 0,
-                    root.eqData.b4 !== undefined ? Number(root.eqData.b4) : 0
-                )
-                property vector4d bands1: Qt.vector4d(
-                    root.eqData.b5 !== undefined ? Number(root.eqData.b5) : 0,
-                    root.eqData.b6 !== undefined ? Number(root.eqData.b6) : 0,
-                    root.eqData.b7 !== undefined ? Number(root.eqData.b7) : 0,
-                    root.eqData.b8 !== undefined ? Number(root.eqData.b8) : 0
-                )
-                property vector4d bands2: Qt.vector4d(
-                    root.eqData.b9 !== undefined ? Number(root.eqData.b9) : 0,
-                    root.eqData.b10 !== undefined ? Number(root.eqData.b10) : 0,
-                    root.s(10),
-                    root.s(30)
-                )
-
-                fragmentShader: "file://" + Caching.serpantinumDir + "/assets/shaders/vfx/eq_lightning.frag.qsb"
             }
         }
 
         ColumnLayout {
             Layout.fillWidth: true
             spacing: root.s(7)
-            
+
             opacity: root.introPresets
             transform: Translate { y: root.s(18) * (1 - root.introPresets) }
 
