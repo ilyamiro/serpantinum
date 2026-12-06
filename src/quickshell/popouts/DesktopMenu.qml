@@ -171,14 +171,27 @@ PopoutMenuWindow {
         ShellRouter.toggle("settings", targetTab, desktopMenuWindow.screen);
     }
 
+    AttachedSurface {
+        readonly property real ledgeRadius: Math.min(desktopMenuWindow.rowBoxRadius, Math.max(0, clickButtonsBox.width - iconButtonsBox.width))
+        readonly property real topR: desktopMenuWindow.iconBoxRadius
+        readonly property real bottomR: desktopMenuWindow.rowBoxRadius
+        color: Qt.alpha(desktopMenuWindow.menuBackgroundColor, ThemeBackend.elementOpacity)
+        filletRadius: ledgeRadius
+        rects: [
+            { x: iconRowLayout.x + iconButtonsBox.x, y: iconRowLayout.y + iconButtonsBox.y, w: iconButtonsBox.width, h: iconButtonsBox.height, r: [topR, topR, 0, 0] },
+            { x: clickButtonsBox.x, y: clickButtonsBox.y, w: clickButtonsBox.width, h: settingsBox.y + settingsBox.height - clickButtonsBox.y, r: [desktopMenuWindow.alignRight ? ledgeRadius : 0, desktopMenuWindow.alignRight ? 0 : ledgeRadius, bottomR, bottomR] }
+        ]
+    }
+
     Column {
         id: contentCol
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.top: parent.top
-        spacing: desktopMenuWindow.s(2)
+        spacing: 0
 
         RowLayout {
+            id: iconRowLayout
             anchors.left: parent.left
             anchors.right: parent.right
             spacing: 0
@@ -192,15 +205,9 @@ PopoutMenuWindow {
                 id: iconButtonsBox
                 Layout.preferredWidth: iconRow.implicitWidth + desktopMenuWindow.s(8)
                 Layout.preferredHeight: iconRow.implicitHeight + desktopMenuWindow.s(8)
-                color: Qt.alpha(desktopMenuWindow.menuBackgroundColor, ThemeBackend.elementOpacity)
+                color: "transparent"
                 radius: desktopMenuWindow.iconBoxRadius
                 clip: true
-
-                WallpaperBlur {
-                    z: -1
-                    anchors.fill: parent
-                    radius: parent.radius
-                }
 
                 Row {
                     id: iconRow
@@ -320,15 +327,9 @@ PopoutMenuWindow {
             id: clickButtonsBox
             width: parent.width
             height: clickButtonsCol.implicitHeight + desktopMenuWindow.s(8)
-            color: Qt.alpha(desktopMenuWindow.menuBackgroundColor, ThemeBackend.elementOpacity)
+            color: "transparent"
             radius: desktopMenuWindow.rowBoxRadius
             clip: true
-
-            WallpaperBlur {
-                z: -1
-                anchors.fill: parent
-                radius: parent.radius
-            }
 
             Column {
                 id: clickButtonsCol
@@ -415,15 +416,9 @@ PopoutMenuWindow {
             id: settingsBox
             width: parent.width
             height: settingsCol.implicitHeight + desktopMenuWindow.s(8)
-            color: Qt.alpha(desktopMenuWindow.menuBackgroundColor, ThemeBackend.elementOpacity)
+            color: "transparent"
             radius: desktopMenuWindow.rowBoxRadius
             clip: true
-
-            WallpaperBlur {
-                z: -1
-                anchors.fill: parent
-                radius: parent.radius
-            }
 
             Column {
                 id: settingsCol

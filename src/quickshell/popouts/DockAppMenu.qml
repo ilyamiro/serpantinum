@@ -135,25 +135,24 @@ PopoutMenuWindow {
         }
     }
 
+    AttachedSurface {
+        color: Qt.alpha(ThemeBackend.base, ThemeBackend.elementOpacity)
+        rects: [{ x: contentCol.x, y: contentCol.y, w: contentCol.width, h: contentCol.height, r: [dockAppMenuWindow.boxRadius, dockAppMenuWindow.boxRadius, dockAppMenuWindow.boxRadius, dockAppMenuWindow.boxRadius] }]
+    }
+
     ColumnLayout {
         id: contentCol
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.top: parent.top
-        spacing: dockAppMenuWindow.s(4)
+        spacing: 0
 
         Rectangle {
             Layout.fillWidth: true
             Layout.preferredHeight: dockAppMenuWindow.s(32) + dockAppMenuWindow.s(8)
-            color: Qt.alpha(ThemeBackend.base, ThemeBackend.elementOpacity)
+            color: "transparent"
             radius: dockAppMenuWindow.boxRadius
             clip: true
-
-            WallpaperBlur {
-                z: -1
-                anchors.fill: parent
-                radius: parent.radius
-            }
 
             Item {
                 anchors.fill: parent
@@ -221,15 +220,9 @@ PopoutMenuWindow {
             visible: dockAppMenuWindow.hasWindows
             Layout.fillWidth: true
             Layout.preferredHeight: windowsCol.implicitHeight + dockAppMenuWindow.s(8)
-            color: Qt.alpha(ThemeBackend.base, ThemeBackend.elementOpacity)
+            color: "transparent"
             radius: dockAppMenuWindow.boxRadius
             clip: true
-
-            WallpaperBlur {
-                z: -1
-                anchors.fill: parent
-                radius: parent.radius
-            }
 
             ColumnLayout {
                 id: windowsCol
@@ -283,7 +276,7 @@ PopoutMenuWindow {
                                 NumberAnimation { duration: 250; easing.type: Easing.OutCubic }
                             }
 
-                            CloseButton {
+                            DeleteButton {
                                 x: parent.width - width
                                 width: dockAppMenuWindow.s(30)
                                 height: dockAppMenuWindow.s(30)
@@ -313,15 +306,9 @@ PopoutMenuWindow {
         Rectangle {
             Layout.fillWidth: true
             Layout.preferredHeight: actionsCol.implicitHeight + dockAppMenuWindow.s(8)
-            color: Qt.alpha(ThemeBackend.base, ThemeBackend.elementOpacity)
+            color: "transparent"
             radius: dockAppMenuWindow.boxRadius
             clip: true
-
-            WallpaperBlur {
-                z: -1
-                anchors.fill: parent
-                radius: parent.radius
-            }
 
             ColumnLayout {
                 id: actionsCol
