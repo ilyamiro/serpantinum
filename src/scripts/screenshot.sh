@@ -54,6 +54,39 @@ done
 is_zero_volume() {
     [[ "$1" =~ ^-?[0-9]*\.?[0-9]+$ ]] && awk -v v="$1" 'BEGIN { exit !(v + 0 <= 0) }'
 }
+
+xdg_user_dir() {
+    local kind="$1"
+    local fallback="$2"
+    local var="XDG_${kind}_DIR"
+    local dir="${!var:-}"
+    local line=""
+
+    if [ -z "$dir" ] && command -v xdg-user-dir &>/dev/null; then
+        dir="$(xdg-user-dir "$kind" 2>/dev/null)"
+    fi
+
+    if [ -z "$dir" ] || [ "$dir" = "$HOME" ]; then
+        local dirs_file="${XDG_CONFIG_HOME:-$HOME/.config}/user-dirs.dirs"
+        if [ -f "$dirs_file" ]; then
+            line="$(grep -m1 "^[[:space:]]*${var}[[:space:]]*=" "$dirs_file" 2>/dev/null || true)"
+        fi
+        if [ -n "$line" ]; then
+            dir="${line#*=}"
+            dir="${dir#\"}"
+            dir="${dir%\"}"
+            dir="${dir//\$\{HOME\}/$HOME}"
+            dir="${dir//\$HOME/$HOME}"
+        fi
+    fi
+
+    if [ -z "$dir" ] || [ "$dir" = "$HOME" ]; then
+        dir="$HOME/$fallback"
+    fi
+
+    printf '%s\n' "${dir%/}"
+}
+
 if [ "$VIDEO_BACKEND" = "wf-recorder" ]; then
     is_zero_volume "$DESK_VOL" && DESK_MUTE="true"
     is_zero_volume "$MIC_VOL" && MIC_MUTE="true"
@@ -217,7 +250,7 @@ fi
 CACHE_DIR="$QS_CACHE_RECORDING"
 SAVE_DIR="$(get_setting "screenshotDir" "")"
 [ -z "$SAVE_DIR" ] && SAVE_DIR="${XDG_PICTURES_DIR:-$HOME/Pictures}/Screenshots"
-RECORD_DIR="${XDG_VIDEOS_DIR:-$HOME/Videos}/Recordings"
+RECORD_DIR="$(xdg_user_dir VIDEOS Videos)/Recordings"
 mkdir -p "$SAVE_DIR" "$RECORD_DIR"
 
 REQUIRED_CMDS=("grim" "wl-copy" "quickshell")
