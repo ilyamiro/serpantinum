@@ -225,6 +225,20 @@ Item {
         return (a === "workspace_next" && b === "workspace_prev") || (a === "workspace_prev" && b === "workspace_next");
     }
 
+    function _nativeWorkspaceInvert(cfg, groups) {
+        for (let i = 0; i < groups.length; i++) {
+            let g = groups[i].data;
+            if (cfg.workspaceSwipe && _isWorkspacePair(g.left, g.right)) {
+                return g.left === "workspace_next";
+            }
+        }
+        return true;
+    }
+
+    function _usesNativeWorkspaceSwipe(cfg, g, invertSwipe) {
+        return Boolean(cfg.workspaceSwipe && _isWorkspacePair(g.left, g.right) && ((g.left === "workspace_next") === invertSwipe));
+    }
+
     function _buildHyprlandLua(cfg) {
         let lines = [];
         lines.push("if _G._serp_gestures then");
@@ -248,14 +262,7 @@ Item {
             { fingers: 4, data: cfg.fourFinger }
         ];
 
-        let invertSwipe = true;
-        for (let i = 0; i < groups.length; i++) {
-            let g = groups[i].data;
-            if (cfg.workspaceSwipe && _isWorkspacePair(g.left, g.right)) {
-                invertSwipe = (g.left === "workspace_next");
-                break;
-            }
-        }
+        let invertSwipe = _nativeWorkspaceInvert(cfg, groups);
 
         let effDistance = Math.max(60, Math.min(1000, Math.round(cfg.workspaceSwipeDistance / cfg.sensitivity)));
         lines.push("hl.config({");
@@ -315,7 +322,7 @@ Item {
             let f = groups[i].fingers;
             let g = groups[i].data;
 
-            if (cfg.workspaceSwipe && _isWorkspacePair(g.left, g.right)) {
+            if (_usesNativeWorkspaceSwipe(cfg, g, invertSwipe)) {
                 lines.push("_serp_reg(" + f + ', "horizontal", "workspace")');
             } else if (_isVolumePair(g.left, g.right)) {
                 let posCmd = g.right === "volume_up" ? volUpFmt : volDownFmt;
@@ -367,14 +374,7 @@ Item {
             { fingers: 4, data: cfg.fourFinger }
         ];
 
-        let invertSwipe = true;
-        for (let i = 0; i < groups.length; i++) {
-            let g = groups[i].data;
-            if (cfg.workspaceSwipe && _isWorkspacePair(g.left, g.right)) {
-                invertSwipe = (g.left === "workspace_next");
-                break;
-            }
-        }
+        let invertSwipe = _nativeWorkspaceInvert(cfg, groups);
 
         let effDistance = Math.max(60, Math.min(1000, Math.round(cfg.workspaceSwipeDistance / cfg.sensitivity)));
         cmds.push("keyword gestures:workspace_swipe_distance " + effDistance);
@@ -391,7 +391,7 @@ Item {
         for (let i = 0; i < groups.length; i++) {
             let f = groups[i].fingers;
             let g = groups[i].data;
-            if (cfg.workspaceSwipe && _isWorkspacePair(g.left, g.right)) {
+            if (_usesNativeWorkspaceSwipe(cfg, g, invertSwipe)) {
                 cmds.push("keyword gesture " + f + ", horizontal, workspace");
             } else {
                 addDir(f, "left", g.left, g.leftCommand);
