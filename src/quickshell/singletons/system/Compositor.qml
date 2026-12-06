@@ -27,7 +27,20 @@ Item {
     property int _fullscreenRevision: 0
     property bool _ready: false
 
-    Component.onCompleted: _ready = true
+    Component.onCompleted: {
+        _ready = true;
+        _syncActiveToplevelTarget();
+    }
+
+    Component.onDestruction: {
+        activeToplevelConn.target = null;
+    }
+
+    function _syncActiveToplevelTarget() {
+        let raw = (root._ready && typeof ToplevelManager !== "undefined") ? ToplevelManager.activeToplevel : null;
+        let t = (raw !== undefined && raw !== null) ? raw : null;
+        if (activeToplevelConn.target !== t) activeToplevelConn.target = t;
+    }
 
     function _stateSingleton() {
         if (root.name === "niri") return NiriState;
@@ -565,11 +578,15 @@ Item {
 
     Connections {
         target: (root._ready && typeof ToplevelManager !== "undefined") ? ToplevelManager : null
-        function onActiveToplevelChanged() { root._fullscreenRevision++; }
+        function onActiveToplevelChanged() {
+            root._syncActiveToplevelTarget();
+            root._fullscreenRevision++;
+        }
     }
 
     Connections {
-        target: (root._ready && typeof ToplevelManager !== "undefined" && ToplevelManager.activeToplevel) ? ToplevelManager.activeToplevel : null
+        id: activeToplevelConn
+        target: null
         ignoreUnknownSignals: true
         function onFullscreenChanged() { root._fullscreenRevision++; }
         function onScreensChanged() { root._fullscreenRevision++; }
