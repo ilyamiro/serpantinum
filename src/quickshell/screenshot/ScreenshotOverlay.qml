@@ -17,6 +17,7 @@ ShellOverlayWindow {
     overlayOpen: root.isActive
     exclusiveKeyboardFocus: true
     focusable: root.isActive
+    focusTarget: regionKeyboard
     visible: root.isActive
 
     property string targetMonitorName: ""
@@ -217,7 +218,7 @@ ShellOverlayWindow {
 
         let cGeomStr = cGeom || "";
         let imgParts = cGeomStr.trim() !== "" ? cGeomStr.trim().split(",") : [];
-        root.imgHasSelection = imgParts.length === 4 && parseFloat(imgParts[2]) > 10;
+        root.imgHasSelection = imgParts.length === 4 && parseFloat(imgParts[2]) >= 10 && parseFloat(imgParts[3]) >= 10;
         if (root.imgHasSelection) {
             root.imgStartX = parseFloat(imgParts[0]);
             root.imgStartY = parseFloat(imgParts[1]);
@@ -229,7 +230,7 @@ ShellOverlayWindow {
 
         let cVidStr = cGeomVideo || "";
         let vidParts = cVidStr.trim() !== "" ? cVidStr.trim().split(",") : [];
-        root.vidHasSelection = vidParts.length === 4 && parseFloat(vidParts[2]) > 10;
+        root.vidHasSelection = vidParts.length === 4 && parseFloat(vidParts[2]) >= 10 && parseFloat(vidParts[3]) >= 10;
         if (root.vidHasSelection) {
             root.vidStartX = parseFloat(vidParts[0]);
             root.vidStartY = parseFloat(vidParts[1]);
@@ -282,6 +283,7 @@ ShellOverlayWindow {
         root.hasSelection = false;
         root.isSelecting = false;
         root.isMaximized = false;
+        root.keyboardSelection = false;
         micDropdown.showMenu = false;
         backendDropdown.showMenu = false;
         deskAudio.sliderOpen = false;
@@ -290,6 +292,7 @@ ShellOverlayWindow {
 
     onIsVideoModeChanged: {
         if (!root.isInitialized || root.isLoading) return;
+        root.finishKeyboardSelection(false);
         root.isColorPickerMode = false;
         root.pendingColorPicker = false;
         videoModeFile.setText((root.isVideoMode ? "true" : "false") + "\n");
@@ -359,6 +362,7 @@ ShellOverlayWindow {
 
     onVideoBackendChanged: {
         if (!root.isInitialized || root.isLoading) return;
+        root.finishKeyboardSelection(false);
         videoBackendFile.setText(root.videoBackend + "\n");
         if (root.isVideoMode) {
             let screenW = root.screen ? root.screen.width : root.width;
@@ -493,10 +497,12 @@ ShellOverlayWindow {
     property real endX: 0
     property real endY: 0
 
-    Behavior on startX { enabled: root.animateChanges && !root.isSelecting && !root.isRefreezing; NumberAnimation { duration: 400; easing.type: Easing.OutExpo } }
-    Behavior on startY { enabled: root.animateChanges && !root.isSelecting && !root.isRefreezing; NumberAnimation { duration: 400; easing.type: Easing.OutExpo } }
-    Behavior on endX { enabled: root.animateChanges && !root.isSelecting && !root.isRefreezing; NumberAnimation { duration: 400; easing.type: Easing.OutExpo } }
-    Behavior on endY { enabled: root.animateChanges && !root.isSelecting && !root.isRefreezing; NumberAnimation { duration: 400; easing.type: Easing.OutExpo } }
+    readonly property bool animateSelection: animateChanges && !isSelecting && !isRefreezing && !committingKeyboardSelection
+
+    Behavior on startX { id: startXBehavior; enabled: root.animateSelection; NumberAnimation { duration: 400; easing.type: Easing.OutExpo } }
+    Behavior on startY { id: startYBehavior; enabled: root.animateSelection; NumberAnimation { duration: 400; easing.type: Easing.OutExpo } }
+    Behavior on endX { id: endXBehavior; enabled: root.animateSelection; NumberAnimation { duration: 400; easing.type: Easing.OutExpo } }
+    Behavior on endY { id: endYBehavior; enabled: root.animateSelection; NumberAnimation { duration: 400; easing.type: Easing.OutExpo } }
 
     property bool hasSelection: false
     property bool isSelecting: false
@@ -522,6 +528,51 @@ ShellOverlayWindow {
     property bool isQrSuccess: false
     ListModel { id: qrModel }
 
+    property bool keyboardSelection: false
+    property bool committingKeyboardSelection: false
+
+    RegionKeyboard {
+        id: regionKeyboard
+        handling: root.isActive && !root.isColorPickerMode && !root.isRefreezing
+            && !root.isSelecting && !root.isScanningQr && !root.showQrPopup
+            && (!root.isVideoMode || root.videoBackend === "wf-recorder")
+        onNudge: (directions, mode, step) => root.nudgeSelection(directions, mode, step)
+    }
+
+    function nudgeSelection(directions, mode, step) {
+        if (root.width <= 0 || root.height <= 0) return;
+
+        // Use the destination of any in-flight animation so repeated nudges
+        // accumulate even before the displayed rectangle catches up.
+        let x1 = startXBehavior.targetValue ?? root.startX;
+        let x2 = endXBehavior.targetValue ?? root.endX;
+        let y1 = startYBehavior.targetValue ?? root.startY;
+        let y2 = endYBehavior.targetValue ?? root.endY;
+
+        let rect = regionKeyboard.selectionRect(Qt.rect(x1, y1, x2 - x1, y2 - y1),
+            Qt.size(root.width, root.height), root.hasSelection, directions, mode, step);
+        root.startX = rect.x;
+        root.endX = rect.x + rect.width;
+        root.startY = rect.y;
+        root.endY = rect.y + rect.height;
+        root.isMaximized = false;
+        root.hasSelection = true;
+        root.keyboardSelection = true;
+    }
+
+    function finishKeyboardSelection(updateCache) {
+        if (!root.keyboardSelection) return;
+        // Capture/cache the intended rectangle even if Enter is pressed mid-animation.
+        root.committingKeyboardSelection = true;
+        root.startX = startXBehavior.targetValue;
+        root.endX = endXBehavior.targetValue;
+        root.startY = startYBehavior.targetValue;
+        root.endY = endYBehavior.targetValue;
+        root.committingKeyboardSelection = false;
+        root.keyboardSelection = false;
+        if (updateCache) root.saveCache();
+    }
+
     function saveCache() {
         if (root.hasSelection && (!root.isVideoMode || root.videoBackend === "wf-recorder")) {
             let data = Math.round(root.selX) + "," + Math.round(root.selY) + "," + Math.round(root.selW) + "," + Math.round(root.selH);
@@ -545,6 +596,7 @@ ShellOverlayWindow {
 
     function toggleMaximize() {
         if (root.isVideoMode) return;
+        root.finishKeyboardSelection(false);
         let screenW = root.screen ? root.screen.width : root.width;
         let screenH = root.screen ? root.screen.height : root.height;
         if (!isMaximized) {
@@ -826,6 +878,8 @@ ShellOverlayWindow {
 
                 if (mouse.button === Qt.RightButton) { root.deactivate(); return; }
                 if (root.isVideoMode && root.videoBackend === "gpu-screen-recorder") return;
+
+                root.finishKeyboardSelection(false);
 
                 root.isScanningQr = false;
                 root.showQrPopup = false;
@@ -1776,6 +1830,7 @@ ShellOverlayWindow {
     }
 
     function performQrScan() {
+        root.finishKeyboardSelection(true);
         Quickshell.execDetached(["rm", "-f", Caching.getRunDir("screenshot") + "/qr_result"]);
         root.isScanningQr = true; root.showQrPopup = false; qrModel.clear();
         let cmd = `bash ${Caching.serpantinumDir}/scripts/screenshot.sh --geometry "${root.geometryString}" --scan-qr`;
@@ -1786,6 +1841,7 @@ ShellOverlayWindow {
 
     function enterColorPicker() {
         if (root.isVideoMode) return;
+        root.finishKeyboardSelection(false);
         micDropdown.showMenu = false;
         backendDropdown.showMenu = false;
         deskAudio.sliderOpen = false;
@@ -1823,6 +1879,7 @@ ShellOverlayWindow {
     }
 
     function performOcr() {
+        root.finishKeyboardSelection(true);
         let cmd = `bash ${Caching.serpantinumDir}/scripts/screenshot.sh --geometry "${root.geometryString}" --ocr`;
         let useFrozen = root.frozenSourceArgs() !== "";
         if (useFrozen) {
@@ -1856,6 +1913,7 @@ ShellOverlayWindow {
     }
 
     function executeCapture(openEditor, isRecord) {
+        root.finishKeyboardSelection(true);
         let cmd = `bash ${Caching.serpantinumDir}/scripts/screenshot.sh --geometry "${root.geometryString}"`;
         let useFrozen = !isRecord && root.frozenSourceArgs() !== "";
         if (useFrozen) {
