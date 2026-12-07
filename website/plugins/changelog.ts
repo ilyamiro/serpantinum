@@ -21,9 +21,14 @@ interface Commit {
   subject: string;
 }
 
+const MERGE_PATTERN = /^Merge\s+(.+)$/;
 const ENTRY_PATTERN = /^([a-z]+)(?:\(([^)]*)\))?!?:\s*(.+)$/i;
 
 function parseEntry(line: string, commit: string | null): ChangelogEntry {
+  const merge = MERGE_PATTERN.exec(line);
+  if (merge) {
+    return {type: 'merge', scope: null, text: merge[1], commit};
+  }
   const match = ENTRY_PATTERN.exec(line);
   if (!match) {
     return {type: null, scope: null, text: line, commit};

@@ -23,6 +23,7 @@ const TYPE_LABELS: Record<string, string> = {
   ci: 'CI',
   test: 'Test',
   revert: 'Revert',
+  merge: 'Merge',
 };
 
 const REPO_URL = 'https://github.com/ilyamiro/serpantinum';

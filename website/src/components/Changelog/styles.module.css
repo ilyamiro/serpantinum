@@ -251,6 +251,13 @@
   color: var(--cl-primary);
 }
 
+.badge_merge {
+  background: transparent;
+  outline: 1px dashed color-mix(in srgb, var(--cl-primary) 55%, transparent);
+  outline-offset: -1px;
+  color: var(--cl-primary);
+}
+
 .entryText {
   min-width: 0;
   overflow-wrap: anywhere;
