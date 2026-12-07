@@ -173,16 +173,22 @@ def deploy_local(
         store = ObjectStore(paths.objects_dir, paths.objects_tmp_dir)
         store.ensure_dirs()
 
-        for rel_path, entry in files_map.items():
-            if "symlink" in entry:
-                continue
-            store.put_file(repo_root / rel_path, entry["sha256"], entry["mode"], try_hardlink=False)
-
-        libexec_objects: dict[str, tuple[str, str]] = {}
+        batch_items: list[tuple[Path, str | None, str]] = [
+            (repo_root / rel_path, entry["sha256"], entry["mode"])
+            for rel_path, entry in files_map.items()
+            if "symlink" not in entry
+        ]
+        libexec_names: list[str] = []
         for bin_name in REQUIRED_BINARIES:
             src_bin = _locate_daemon_binary(bin_name, libexec_dir, paths)
             if src_bin is not None:
-                _, sha = store.put_file(src_bin, None, "755", try_hardlink=False)
+                libexec_names.append(bin_name)
+                batch_items.append((src_bin, None, "755"))
+
+        batch_results = store.put_files_batch(batch_items)
+        libexec_objects: dict[str, tuple[str, str]] = {}
+        if libexec_names:
+            for bin_name, (_, sha) in zip(libexec_names, batch_results[-len(libexec_names):]):
                 libexec_objects[bin_name] = (sha, "755")
 
         vid = make_version_id(version, commit_40)

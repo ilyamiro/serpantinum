@@ -208,7 +208,11 @@ systemd_conflicting_network_managers() {
                 conflicts+=("$unit")
             fi
         fi
-    done < <(systemctl list-unit-files --type=service --state=enabled,enabled-runtime --no-legend --no-pager 2>/dev/null | awk '{print $1}')
+    done < <(systemctl list-unit-files --type=service --state=enabled,enabled-runtime --no-legend --no-pager \
+        'systemd-networkd.service' 'dhcpcd.service' 'dhcpcd@*.service' 'iwd.service' \
+        'netctl.service' 'netctl@*.service' 'netctl-auto@*.service' 'netctl-ifplugd@*.service' \
+        'connman.service' 'wpa_supplicant.service' 'wpa_supplicant@*.service' \
+        'wpa_supplicant-nl80211@*.service' 'wpa_supplicant-wired@*.service' 2>/dev/null | awk '{print $1}')
 
     if [ ${#conflicts[@]} -gt 0 ]; then
         printf '%s\n' "${conflicts[@]}"
