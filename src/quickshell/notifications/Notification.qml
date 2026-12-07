@@ -204,7 +204,7 @@ Rectangle {
         if (i.includes("close") || t.includes("close") || i.includes("dismiss") || t.includes("dismiss")) return "󰅖";
         if (i.includes("default")) return "󰍜";
         if (i.includes("accept") || t.includes("accept") || i.includes("join") || t.includes("join")) return "󰄬";
-        if (i.includes("decline") || t.includes("decline")) return "󰅖";
+        if (i.includes("decline") || t.includes("decline") || i.includes("reject") || t.includes("reject")) return "󰅖";
         return "󰅂";
     }
 

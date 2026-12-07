@@ -393,6 +393,10 @@
       "auto_update": {
         "title": "Tự động cập nhật",
         "desc": "Tải bản cập nhật ở nền và cài đặt khi khởi động lại shell"
+      },
+      "bluetooth_pairing_agent": {
+        "title": "Tác nhân ghép nối Bluetooth",
+        "desc": "Hiển thị thông báo để xác nhận yêu cầu ghép nối và mã khóa Bluetooth"
       }
     },
     "display": {
@@ -1872,6 +1876,20 @@
       "unpair": "Hủy ghép nối",
       "scan": "Quét",
       "sign_in": "Đăng nhập"
+    },
+    "bluetooth": {
+      "agent": {
+        "pair_title": "Ghép nối với {name}?",
+        "confirm_body": "Xác nhận mã {code} khớp với mã hiển thị trên {name}",
+        "authorize_body": "Cho phép {name} ghép nối với máy tính này?",
+        "service_title": "Cho phép {name} kết nối?",
+        "service_body": "{name} muốn truy cập một dịch vụ Bluetooth",
+        "display_title": "Ghép nối với {name}",
+        "type_code": "Nhập {code} trên {name}",
+        "pin_unsupported": "{name} yêu cầu mã PIN. Hãy ghép nối bằng bluetoothctl",
+        "accept": "Chấp nhận",
+        "reject": "Từ chối"
+      }
     }
   },
   "notifications": {

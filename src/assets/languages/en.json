@@ -393,6 +393,10 @@
       "auto_update": {
         "title": "Automatic updates",
         "desc": "Download updates in the background and install them when the shell restarts"
+      },
+      "bluetooth_pairing_agent": {
+        "title": "Bluetooth pairing agent",
+        "desc": "Show notifications to confirm Bluetooth pairing requests and passkeys"
       }
     },
     "display": {
@@ -1872,6 +1876,20 @@
       "unpair": "Unpair",
       "scan": "Scan",
       "sign_in": "Sign in"
+    },
+    "bluetooth": {
+      "agent": {
+        "pair_title": "Pair with {name}?",
+        "confirm_body": "Confirm that the code {code} matches the one shown on {name}",
+        "authorize_body": "Allow {name} to pair with this computer?",
+        "service_title": "Allow {name} to connect?",
+        "service_body": "{name} wants to access a Bluetooth service",
+        "display_title": "Pair with {name}",
+        "type_code": "Type {code} on {name}",
+        "pin_unsupported": "{name} requires a PIN code. Pair it using bluetoothctl",
+        "accept": "Accept",
+        "reject": "Reject"
+      }
     }
   },
   "notifications": {

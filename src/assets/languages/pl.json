@@ -261,6 +261,20 @@
       "unpair": "Rozparuj",
       "scan": "Skanuj",
       "sign_in": "Zaloguj się"
+    },
+    "bluetooth": {
+      "agent": {
+        "pair_title": "Sparować z {name}?",
+        "confirm_body": "Potwierdź, że kod {code} zgadza się z kodem wyświetlanym na {name}",
+        "authorize_body": "Zezwolić urządzeniu {name} na sparowanie z tym komputerem?",
+        "service_title": "Zezwolić urządzeniu {name} na połączenie?",
+        "service_body": "{name} chce uzyskać dostęp do usługi Bluetooth",
+        "display_title": "Parowanie z {name}",
+        "type_code": "Wpisz {code} na {name}",
+        "pin_unsupported": "{name} wymaga kodu PIN. Sparuj je za pomocą bluetoothctl",
+        "accept": "Akceptuj",
+        "reject": "Odrzuć"
+      }
     }
   },
   "notifications": {
@@ -1541,6 +1555,10 @@
       "auto_update": {
         "title": "Automatyczne aktualizacje",
         "desc": "Pobieraj aktualizacje w tle i instaluj po ponownym uruchomieniu powłoki"
+      },
+      "bluetooth_pairing_agent": {
+        "title": "Agent parowania Bluetooth",
+        "desc": "Pokazuj powiadomienia do potwierdzania żądań parowania Bluetooth i kodów"
       }
     },
     "display": {

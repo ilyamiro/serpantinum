@@ -255,6 +255,20 @@
       "unpair": "ペアリング解除",
       "scan": "スキャン",
       "sign_in": "サインイン"
+    },
+    "bluetooth": {
+      "agent": {
+        "pair_title": "{name} とペアリングしますか？",
+        "confirm_body": "コード {code} が {name} に表示されているものと一致するか確認してください",
+        "authorize_body": "{name} とこのコンピューターのペアリングを許可しますか？",
+        "service_title": "{name} の接続を許可しますか？",
+        "service_body": "{name} が Bluetooth サービスへのアクセスを要求しています",
+        "display_title": "{name} とペアリング",
+        "type_code": "{name} で {code} を入力してください",
+        "pin_unsupported": "{name} には PIN コードが必要です。bluetoothctl でペアリングしてください",
+        "accept": "承認",
+        "reject": "拒否"
+      }
     }
   },
   "notifications": {
@@ -1541,6 +1555,10 @@
       "auto_update": {
         "title": "自動更新",
         "desc": "バックグラウンドで更新をダウンロードし、シェルの再起動時に適用する"
+      },
+      "bluetooth_pairing_agent": {
+        "title": "Bluetooth ペアリングエージェント",
+        "desc": "Bluetooth ペアリング要求やパスキーを確認するための通知を表示します"
       }
     },
     "display": {

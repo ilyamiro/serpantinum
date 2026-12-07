@@ -12,6 +12,11 @@ ShellRoot {
     readonly property bool performanceMode: !!(Config.getSetting("general.performance", false))
     readonly property bool quickactionsEnabled: Config.getSetting("general.quickactions", true) !== false
     readonly property bool dockEnabled: Config.getSetting("dock.enabled", true) !== false
+    readonly property bool bluetoothPairingAgentEnabled: Config.getSetting("network.bluetooth.pairingAgent", true) !== false
+
+    onBluetoothPairingAgentEnabledChanged: {
+        if (!bluetoothPairingAgentEnabled) btAgentRestartTimer.stop();
+    }
 
     Connections {
         target: Quickshell
@@ -95,6 +100,21 @@ ShellRoot {
         id: idleService
         Component.onCompleted: ShellRouter.registerIdle(idleService)
         Component.onDestruction: ShellRouter.unregisterIdle(idleService)
+    }
+
+    Process {
+        id: btAgentProc
+        running: shellRoot.bluetoothPairingAgentEnabled && !btAgentRestartTimer.running
+        command: ["serpantinum-core", "bluetooth", "agent"]
+        onExited: {
+            if (shellRoot.bluetoothPairingAgentEnabled) btAgentRestartTimer.restart();
+        }
+    }
+
+    Timer {
+        id: btAgentRestartTimer
+        interval: 10000
+        repeat: false
     }
     Variants {
         model: performanceMode ? [] : Quickshell.screens

@@ -393,6 +393,10 @@
       "auto_update": {
         "title": "به‌روزرسانی خودکار",
         "desc": "بارگیری به‌روزرسانی‌ها در پس‌زمینه و نصب هنگام راه‌اندازی مجدد پوسته"
+      },
+      "bluetooth_pairing_agent": {
+        "title": "عامل جفت‌سازی Bluetooth",
+        "desc": "نمایش اعلان‌ها برای تأیید درخواست‌های جفت‌سازی و کدهای Bluetooth"
       }
     },
     "display": {
@@ -1872,6 +1876,20 @@
       "unpair": "لغو جفت‌سازی",
       "scan": "پویش",
       "sign_in": "ورود"
+    },
+    "bluetooth": {
+      "agent": {
+        "pair_title": "جفت‌سازی با {name}؟",
+        "confirm_body": "تأیید کنید کد {code} با کد نمایش‌داده‌شده در {name} مطابقت دارد",
+        "authorize_body": "اجازه جفت‌سازی به {name} با این رایانه داده شود؟",
+        "service_title": "اجازه اتصال به {name} داده شود؟",
+        "service_body": "{name} می‌خواهد به یک سرویس Bluetooth دسترسی پیدا کند",
+        "display_title": "جفت‌سازی با {name}",
+        "type_code": "کد {code} را روی {name} وارد کنید",
+        "pin_unsupported": "{name} به کد PIN نیاز دارد. آن را با bluetoothctl جفت کنید",
+        "accept": "پذیرش",
+        "reject": "رد"
+      }
     }
   },
   "notifications": {

@@ -393,6 +393,10 @@
       "auto_update": {
         "title": "Automatische updates",
         "desc": "Updates op de achtergrond downloaden en installeren bij het herstarten van de shell"
+      },
+      "bluetooth_pairing_agent": {
+        "title": "Bluetooth-koppelingsagent",
+        "desc": "Meldingen tonen om Bluetooth-koppelingsverzoeken en toegangscodes te bevestigen"
       }
     },
     "display": {
@@ -1872,6 +1876,20 @@
       "unpair": "Ontkoppelen",
       "scan": "Scannen",
       "sign_in": "Inloggen"
+    },
+    "bluetooth": {
+      "agent": {
+        "pair_title": "Koppelen met {name}?",
+        "confirm_body": "Bevestig dat de code {code} overeenkomt met wat op {name} wordt getoond",
+        "authorize_body": "{name} toestaan om met deze computer te koppelen?",
+        "service_title": "{name} toestaan om verbinding te maken?",
+        "service_body": "{name} wil toegang tot een Bluetooth-service",
+        "display_title": "Koppelen met {name}",
+        "type_code": "Typ {code} op {name}",
+        "pin_unsupported": "{name} vereist een pincode. Koppel dit apparaat met bluetoothctl",
+        "accept": "Accepteren",
+        "reject": "Weigeren"
+      }
     }
   },
   "notifications": {

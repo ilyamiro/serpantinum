@@ -393,6 +393,10 @@
       "auto_update": {
         "title": "자동 업데이트",
         "desc": "백그라운드에서 업데이트를 다운로드하고 셸이 재시작될 때 설치합니다"
+      },
+      "bluetooth_pairing_agent": {
+        "title": "Bluetooth 페어링 에이전트",
+        "desc": "Bluetooth 페어링 요청과 패스키를 확인하는 알림 표시"
       }
     },
     "display": {
@@ -1872,6 +1876,20 @@
       "unpair": "페어링 해제",
       "scan": "검색",
       "sign_in": "로그인"
+    },
+    "bluetooth": {
+      "agent": {
+        "pair_title": "{name}와(과) 페어링할까요?",
+        "confirm_body": "코드 {code}이(가) {name}에 표시된 코드와 일치하는지 확인하세요",
+        "authorize_body": "{name}이(가) 이 컴퓨터와 페어링하도록 허용할까요?",
+        "service_title": "{name}의 연결을 허용할까요?",
+        "service_body": "{name}이(가) Bluetooth 서비스에 접근하려 합니다",
+        "display_title": "{name}와(과) 페어링",
+        "type_code": "{name}에서 {code}을(를) 입력하세요",
+        "pin_unsupported": "{name}에는 PIN 코드가 필요합니다. bluetoothctl로 페어링하세요",
+        "accept": "수락",
+        "reject": "거부"
+      }
     }
   },
   "notifications": {

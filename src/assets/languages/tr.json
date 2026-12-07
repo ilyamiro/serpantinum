@@ -393,6 +393,10 @@
       "auto_update": {
         "title": "Otomatik güncellemeler",
         "desc": "Güncellemeleri arka planda indir ve kabuk yeniden başladığında kur"
+      },
+      "bluetooth_pairing_agent": {
+        "title": "Bluetooth eşleştirme aracısı",
+        "desc": "Bluetooth eşleştirme isteklerini ve geçiş kodlarını onaylamak için bildirim göster"
       }
     },
     "display": {
@@ -1872,6 +1876,20 @@
       "unpair": "Eşleşmeyi kaldır",
       "scan": "Tara",
       "sign_in": "Oturum aç"
+    },
+    "bluetooth": {
+      "agent": {
+        "pair_title": "{name} ile eşleştirilsin mi?",
+        "confirm_body": "{code} kodunun {name} üzerinde gösterilen kodla eşleştiğini onaylayın",
+        "authorize_body": "{name} cihazının bu bilgisayarla eşleşmesine izin verilsin mi?",
+        "service_title": "{name} cihazının bağlanmasına izin verilsin mi?",
+        "service_body": "{name} bir Bluetooth hizmetine erişmek istiyor",
+        "display_title": "{name} ile eşleştir",
+        "type_code": "{name} üzerinde {code} kodunu yazın",
+        "pin_unsupported": "{name} bir PIN kodu gerektiriyor. bluetoothctl kullanarak eşleştirin",
+        "accept": "Kabul et",
+        "reject": "Reddet"
+      }
     }
   },
   "notifications": {

@@ -393,6 +393,10 @@
       "auto_update": {
         "title": "स्वचालित अपडेट",
         "desc": "बैकग्राउंड में अपडेट डाउनलोड करें और शेल रीस्टार्ट होने पर इंस्टॉल करें"
+      },
+      "bluetooth_pairing_agent": {
+        "title": "Bluetooth पेयरिंग एजेंट",
+        "desc": "Bluetooth पेयरिंग अनुरोधों और पासकी की पुष्टि के लिए सूचनाएँ दिखाएँ"
       }
     },
     "display": {
@@ -1872,6 +1876,20 @@
       "unpair": "अनपेयर करें",
       "scan": "स्कैन करें",
       "sign_in": "साइन इन करें"
+    },
+    "bluetooth": {
+      "agent": {
+        "pair_title": "{name} के साथ पेयर करें?",
+        "confirm_body": "पुष्टि करें कि कोड {code}, {name} पर दिखाए गए कोड से मेल खाता है",
+        "authorize_body": "क्या {name} को इस कंप्यूटर के साथ पेयर करने की अनुमति दें?",
+        "service_title": "क्या {name} को कनेक्ट करने की अनुमति दें?",
+        "service_body": "{name} एक Bluetooth सेवा का उपयोग करना चाहता है",
+        "display_title": "{name} के साथ पेयर करें",
+        "type_code": "{name} पर {code} टाइप करें",
+        "pin_unsupported": "{name} को PIN कोड की आवश्यकता है। इसे bluetoothctl से पेयर करें",
+        "accept": "स्वीकार करें",
+        "reject": "अस्वीकार करें"
+      }
     }
   },
   "notifications": {

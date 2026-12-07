@@ -48,4 +48,24 @@ SettingsBlob {
             }
         }
     }
+
+    SettingsRow {
+        rootObj: section.tab.rootObj
+        settingId: "network_bluetooth_pairing_agent"
+        searchKeywords: "bluetooth pairing agent passkey pin confirm authorization bluez"
+        icon: "󰂯"
+        title: I18n.t("guide.general.bluetooth_pairing_agent.title", "Bluetooth pairing agent")
+        description: I18n.t("guide.general.bluetooth_pairing_agent.desc", "Show notifications to confirm Bluetooth pairing requests and passkeys")
+
+        Toggle {
+            checked: Config.getSetting("network.bluetooth.pairingAgent", true) !== false
+            accentColor: ThemeBackend.mauve
+            baseColor: ThemeBackend.surface1
+            handleColor: ThemeBackend.crust
+            handleOffColor: ThemeBackend.text
+            onToggled: function(c) {
+                Config.setSetting("network.bluetooth.pairingAgent", c);
+            }
+        }
+    }
 }

@@ -393,6 +393,10 @@
       "auto_update": {
         "title": "自动更新",
         "desc": "在后台下载更新并在桌面重启时自动安装"
+      },
+      "bluetooth_pairing_agent": {
+        "title": "Bluetooth 配对代理",
+        "desc": "显示通知以确认 Bluetooth 配对请求和配对码"
       }
     },
     "display": {
@@ -1872,6 +1876,20 @@
       "unpair": "取消配对",
       "scan": "扫描",
       "sign_in": "登录"
+    },
+    "bluetooth": {
+      "agent": {
+        "pair_title": "要与 {name} 配对吗？",
+        "confirm_body": "确认配对码 {code} 与 {name} 上显示的一致",
+        "authorize_body": "允许 {name} 与此电脑配对吗？",
+        "service_title": "允许 {name} 连接吗？",
+        "service_body": "{name} 请求访问一项 Bluetooth 服务",
+        "display_title": "与 {name} 配对",
+        "type_code": "在 {name} 上输入 {code}",
+        "pin_unsupported": "{name} 需要输入 PIN 码，请使用 bluetoothctl 配对",
+        "accept": "接受",
+        "reject": "拒绝"
+      }
     }
   },
   "notifications": {

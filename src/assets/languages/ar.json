@@ -1086,6 +1086,10 @@
       "auto_update": {
         "title": "التحديثات التلقائية",
         "desc": "تنزيل التحديثات في الخلفية وتثبيتها عند إعادة تشغيل الواجهة"
+      },
+      "bluetooth_pairing_agent": {
+        "title": "وكيل إقران Bluetooth",
+        "desc": "إظهار إشعارات لتأكيد طلبات إقران Bluetooth ورموز المرور"
       }
     },
     "idle": {
@@ -2211,6 +2215,20 @@
       "bluetooth": "بلوتوث",
       "ethernet": "إيثرنت",
       "wifi": "واي فاي"
+    },
+    "bluetooth": {
+      "agent": {
+        "pair_title": "الاقتران بـ {name}؟",
+        "confirm_body": "تأكد من تطابق الرمز {code} مع الرمز الظاهر على {name}",
+        "authorize_body": "السماح لـ {name} بالاقتران بهذا الحاسوب؟",
+        "service_title": "السماح لـ {name} بالاتصال؟",
+        "service_body": "يريد {name} الوصول إلى خدمة Bluetooth",
+        "display_title": "الاقتران بـ {name}",
+        "type_code": "اكتب {code} على {name}",
+        "pin_unsupported": "يتطلب {name} رمز PIN. قم بإقرانه باستخدام bluetoothctl",
+        "accept": "قبول",
+        "reject": "رفض"
+      }
     }
   },
   "notifications": {

@@ -393,6 +393,10 @@
       "auto_update": {
         "title": "自動更新",
         "desc": "在背景下載更新並於桌面重新啟動時安裝"
+      },
+      "bluetooth_pairing_agent": {
+        "title": "Bluetooth 配對代理程式",
+        "desc": "顯示通知以確認 Bluetooth 配對要求與配對碼"
       }
     },
     "display": {
@@ -1872,6 +1876,20 @@
       "unpair": "取消配對",
       "scan": "掃描",
       "sign_in": "登入"
+    },
+    "bluetooth": {
+      "agent": {
+        "pair_title": "要與 {name} 配對嗎？",
+        "confirm_body": "確認配對碼 {code} 與 {name} 上顯示的一致",
+        "authorize_body": "允許 {name} 與這台電腦配對嗎？",
+        "service_title": "允許 {name} 連線嗎？",
+        "service_body": "{name} 要求存取一項 Bluetooth 服務",
+        "display_title": "與 {name} 配對",
+        "type_code": "在 {name} 上輸入 {code}",
+        "pin_unsupported": "{name} 需要輸入 PIN 碼，請使用 bluetoothctl 配對",
+        "accept": "接受",
+        "reject": "拒絕"
+      }
     }
   },
   "notifications": {

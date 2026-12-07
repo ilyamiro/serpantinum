@@ -393,6 +393,10 @@
       "auto_update": {
         "title": "Avtomatik yeniləmələr",
         "desc": "Yeniləmələri arxa planda yüklə və qabıq yenidən başladıqda quraşdır"
+      },
+      "bluetooth_pairing_agent": {
+        "title": "Bluetooth qoşalaşdırma agenti",
+        "desc": "Bluetooth qoşalaşdırma sorğularını və keçid kodlarını təsdiqləmək üçün bildirişlər göstər"
       }
     },
     "display": {
@@ -1872,6 +1876,20 @@
       "unpair": "Cütləşdirməni ləğv et",
       "scan": "Axtar",
       "sign_in": "Daxil ol"
+    },
+    "bluetooth": {
+      "agent": {
+        "pair_title": "{name} ilə qoşalaşdırılsın?",
+        "confirm_body": "{code} kodunun {name} cihazında göstərilən kodla eyni olduğunu təsdiqləyin",
+        "authorize_body": "{name} cihazının bu kompüterlə qoşalaşmasına icazə verilsin?",
+        "service_title": "{name} cihazının qoşulmasına icazə verilsin?",
+        "service_body": "{name} bir Bluetooth xidmətinə giriş istəyir",
+        "display_title": "{name} ilə qoşalaşdırma",
+        "type_code": "{name} cihazında {code} kodunu daxil edin",
+        "pin_unsupported": "{name} üçün PIN kodu lazımdır. Onu bluetoothctl ilə qoşalaşdırın",
+        "accept": "Qəbul et",
+        "reject": "Rədd et"
+      }
     }
   },
   "notifications": {

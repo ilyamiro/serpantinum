@@ -393,6 +393,10 @@
       "auto_update": {
         "title": "Atualizações automáticas",
         "desc": "Baixar atualizações em segundo plano e instalar quando o shell reiniciar"
+      },
+      "bluetooth_pairing_agent": {
+        "title": "Agente de emparelhamento Bluetooth",
+        "desc": "Mostrar notificações para confirmar solicitações de emparelhamento e códigos Bluetooth"
       }
     },
     "display": {
@@ -1872,6 +1876,20 @@
       "unpair": "Desemparelhar",
       "scan": "Escanear",
       "sign_in": "Iniciar sessão"
+    },
+    "bluetooth": {
+      "agent": {
+        "pair_title": "Emparelhar com {name}?",
+        "confirm_body": "Confirme que o código {code} corresponde ao exibido em {name}",
+        "authorize_body": "Permitir que {name} emparelhe com este computador?",
+        "service_title": "Permitir que {name} se conecte?",
+        "service_body": "{name} deseja acessar um serviço Bluetooth",
+        "display_title": "Emparelhar com {name}",
+        "type_code": "Digite {code} em {name}",
+        "pin_unsupported": "{name} requer um código PIN. Emparelhe usando bluetoothctl",
+        "accept": "Aceitar",
+        "reject": "Recusar"
+      }
     }
   },
   "notifications": {

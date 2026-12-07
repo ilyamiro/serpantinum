@@ -393,6 +393,10 @@
       "auto_update": {
         "title": "Автоматические обновления",
         "desc": "Загружать обновления в фоне и устанавливать при перезапуске оболочки"
+      },
+      "bluetooth_pairing_agent": {
+        "title": "Агент сопряжения Bluetooth",
+        "desc": "Показывать уведомления для подтверждения запросов сопряжения и кодов Bluetooth"
       }
     },
     "display": {
@@ -1873,6 +1877,20 @@
       "unpair": "Забыть",
       "scan": "Сканировать",
       "sign_in": "Войти"
+    },
+    "bluetooth": {
+      "agent": {
+        "pair_title": "Подключить {name}?",
+        "confirm_body": "Подтвердите, что код {code} совпадает с кодом на {name}",
+        "authorize_body": "Разрешить {name} сопряжение с этим компьютером?",
+        "service_title": "Разрешить {name} подключение?",
+        "service_body": "{name} запрашивает доступ к службе Bluetooth",
+        "display_title": "Сопряжение с {name}",
+        "type_code": "Введите {code} на {name}",
+        "pin_unsupported": "{name} требует PIN-код. Выполните сопряжение через bluetoothctl",
+        "accept": "Принять",
+        "reject": "Отклонить"
+      }
     }
   },
   "notifications": {

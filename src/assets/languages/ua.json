@@ -393,6 +393,10 @@
       "auto_update": {
         "title": "Автоматичні оновлення",
         "desc": "Завантажувати оновлення у фоні та встановлювати під час перезапуску оболонки"
+      },
+      "bluetooth_pairing_agent": {
+        "title": "Агент сполучення Bluetooth",
+        "desc": "Показувати сповіщення для підтвердження запитів сполучення та кодів Bluetooth"
       }
     },
     "display": {
@@ -1873,6 +1877,20 @@
       "unpair": "Забути",
       "scan": "Сканувати",
       "sign_in": "Увійти"
+    },
+    "bluetooth": {
+      "agent": {
+        "pair_title": "Створити пару з {name}?",
+        "confirm_body": "Підтвердьте, що код {code} збігається з кодом на {name}",
+        "authorize_body": "Дозволити {name} створити пару з цим комп'ютером?",
+        "service_title": "Дозволити {name} підключитися?",
+        "service_body": "{name} запитує доступ до служби Bluetooth",
+        "display_title": "Створення пари з {name}",
+        "type_code": "Введіть {code} на {name}",
+        "pin_unsupported": "{name} вимагає PIN-код. Створіть пару через bluetoothctl",
+        "accept": "Прийняти",
+        "reject": "Відхилити"
+      }
     }
   },
   "notifications": {

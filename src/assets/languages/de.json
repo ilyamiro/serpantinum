@@ -393,6 +393,10 @@
       "auto_update": {
         "title": "Automatische Updates",
         "desc": "Updates im Hintergrund herunterladen und beim Neustart der Shell installieren"
+      },
+      "bluetooth_pairing_agent": {
+        "title": "Bluetooth-Kopplungsagent",
+        "desc": "Benachrichtigungen zum Bestätigen von Bluetooth-Kopplungsanfragen und Codes anzeigen"
       }
     },
     "display": {
@@ -1873,6 +1877,20 @@
       "unpair": "Entkoppeln",
       "scan": "Suchen",
       "sign_in": "Anmelden"
+    },
+    "bluetooth": {
+      "agent": {
+        "pair_title": "Mit {name} koppeln?",
+        "confirm_body": "Bestätige, dass der Code {code} mit dem auf {name} angezeigten übereinstimmt",
+        "authorize_body": "{name} erlauben, sich mit diesem Computer zu koppeln?",
+        "service_title": "{name} erlauben, sich zu verbinden?",
+        "service_body": "{name} möchte auf einen Bluetooth-Dienst zugreifen",
+        "display_title": "Mit {name} koppeln",
+        "type_code": "{code} auf {name} eingeben",
+        "pin_unsupported": "{name} erfordert eine PIN. Bitte über bluetoothctl koppeln",
+        "accept": "Annehmen",
+        "reject": "Ablehnen"
+      }
     }
   },
   "notifications": {

@@ -393,6 +393,10 @@
       "auto_update": {
         "title": "Mises à jour automatiques",
         "desc": "Télécharger les mises à jour en arrière-plan et les installer au redémarrage du shell"
+      },
+      "bluetooth_pairing_agent": {
+        "title": "Agent d'association Bluetooth",
+        "desc": "Afficher des notifications pour confirmer les demandes d'association et codes Bluetooth"
       }
     },
     "display": {
@@ -1872,6 +1876,20 @@
       "unpair": "Dissocier",
       "scan": "Analyser",
       "sign_in": "Se connecter"
+    },
+    "bluetooth": {
+      "agent": {
+        "pair_title": "Associer {name} ?",
+        "confirm_body": "Confirmer que le code {code} correspond à celui affiché sur {name}",
+        "authorize_body": "Autoriser {name} à s'associer à cet ordinateur ?",
+        "service_title": "Autoriser {name} à se connecter ?",
+        "service_body": "{name} souhaite accéder à un service Bluetooth",
+        "display_title": "Associer {name}",
+        "type_code": "Saisir {code} sur {name}",
+        "pin_unsupported": "{name} nécessite un code PIN. Associez-le avec bluetoothctl",
+        "accept": "Accepter",
+        "reject": "Refuser"
+      }
     }
   },
   "notifications": {

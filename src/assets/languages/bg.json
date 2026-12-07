@@ -393,6 +393,10 @@
       "auto_update": {
         "title": "Автоматични обновявания",
         "desc": "Изтегляне на обновявания във фонов режим и инсталиране при рестарт на обвивката"
+      },
+      "bluetooth_pairing_agent": {
+        "title": "Агент за Bluetooth сдвояване",
+        "desc": "Показване на известия за потвърждаване на заявки за Bluetooth сдвояване и кодове"
       }
     },
     "display": {
@@ -1872,6 +1876,20 @@
       "unpair": "Премахване на сдвояването",
       "scan": "Сканиране",
       "sign_in": "Вход"
+    },
+    "bluetooth": {
+      "agent": {
+        "pair_title": "Сдвояване с {name}?",
+        "confirm_body": "Потвърдете, че кодът {code} съвпада с показания на {name}",
+        "authorize_body": "Да се разреши ли на {name} да се сдвои с този компютър?",
+        "service_title": "Да се разреши ли на {name} да се свърже?",
+        "service_body": "{name} иска достъп до Bluetooth услуга",
+        "display_title": "Сдвояване с {name}",
+        "type_code": "Въведете {code} на {name}",
+        "pin_unsupported": "{name} изисква PIN код. Сдвоете го чрез bluetoothctl",
+        "accept": "Приеми",
+        "reject": "Отхвърли"
+      }
     }
   },
   "notifications": {

@@ -29,6 +29,7 @@ The daemon samples a feed only while a client holds a lease on it. A lease ends 
 | `watch locks` | Caps Lock and Num Lock in the on-screen display |
 | `watch compositor` | Workspaces, windows and keyboard layout on Sway, Niri, Mango and Umbriel |
 | `watch brightness`, `brightness get\|set\|raise\|lower\|backend` | Brightness sliders, keys and the on-screen display |
+| `bluetooth agent` | BlueZ pairing agent that confirms pairing requests and passkeys via desktop notifications |
 | `watch idle MARKER` | Idle inhibition and the sleep lock |
 | `screentime track`, `screentime stats [DATE]` | Counting and reading screen time |
 | `launcher rank`, `launcher log NAME`, `launcher files QUERY` | App ranking, launch counts and file search in the launcher |
@@ -59,6 +60,16 @@ Hyprland is read natively by the shell. Of Hyprland, the daemon follows only the
 ### Brightness
 
 Brightness drives the first backlight in `/sys/class/backlight`. When its file is not writable, it goes through logind, as `brightnessctl` does. Without a backlight it drives the first DDC/CI display through `ddcutil`, which then needs to be installed. `brightness backend` prints `backlight`, `ddc` or `none`, and `brightness get` prints `-1` when there is nothing to read.
+
+### Bluetooth pairing agent
+
+While `bluetooth agent` runs (started automatically by the shell unless `network.bluetooth.pairingAgent` is set to `false`), the daemon registers an `org.bluez.Agent1` pairing agent with the `DisplayYesNo` capability as BlueZ's default agent on the system bus.
+
+- Confirmation, pairing authorization and untrusted service authorization requests appear as critical desktop notifications with Accept and Reject buttons. Requests are never accepted automatically, and dismissing, timing out or locking the screen rejects them.
+- Displayed passkeys and PIN codes (for example when pairing a Bluetooth keyboard) appear as notifications and update as digits are typed.
+- Legacy PIN/passkey input requests cannot be answered from a notification, so they are rejected with a notice suggesting `bluetoothctl`.
+- The agent watches `org.bluez` on the system bus and re-registers automatically whenever BlueZ starts or restarts. On GNOME and KDE desktops it skips registration so it does not take over from the desktop's own agent.
+- Re-pairing a device that forgot this computer is blocked by BlueZ's default `JustWorksRepairing = never` setting. To have BlueZ route those requests through the pairing agent instead, set `JustWorksRepairing = confirm` in `/etc/bluetooth/main.conf` and restart `bluetoothd`.
 
 ### Idle
 
@@ -111,6 +122,7 @@ The daemon owns `org.serpantinum.Core` on the session bus, with one object per f
 | `/locks` | `org.serpantinum.Core.Locks` |
 | `/compositor` | `org.serpantinum.Core.Compositor` |
 | `/brightness` | `org.serpantinum.Core.Brightness` |
+| `/bluetooth` | `org.serpantinum.Core.Bluetooth` |
 | `/idle` | `org.serpantinum.Core.Idle` |
 | `/screentime` | `org.serpantinum.Core.ScreenTime` |
 | `/clipboard` | `org.serpantinum.Core.Clipboard` |

@@ -251,3 +251,9 @@ The configuration file is located at `~/.config/serpantinum/settings.json` (or `
 | Key | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
 | `inputs.passwordReveal` | `boolean` | `false` | Displays a show/hide password toggle button inside password input fields. |
+
+### Network
+
+| Key | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `network.bluetooth.pairingAgent` | `boolean` | `true` | Runs the BlueZ pairing agent so Bluetooth pairing confirmations, displayed passkeys and untrusted service authorizations are handled through desktop notifications. |
