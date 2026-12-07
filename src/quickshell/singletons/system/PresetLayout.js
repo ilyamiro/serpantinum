@@ -235,3 +235,63 @@ function fit(widgets, source, target, insets) {
     });
     return result;
 }
+
+function sized(e) {
+    return Number(e.iw) > 0 && Number(e.ih) > 0;
+}
+
+function placePanel(pos, size, newSize, from, to, k) {
+    if (pos < 0) return -1;
+    let pin = pinFor(pos, pos + size, 0, from);
+    let anchor = to * pin + (pos + size * pin - from * pin) * k;
+    return Math.max(0, Math.min(to - newSize, anchor - newSize * pin));
+}
+
+function fitLockscreen(layout, source, target) {
+    let k = Math.min(target.width / source.width, target.height / source.height);
+    let screen = Array.isArray(layout.screen) ? layout.screen : [];
+    let frames = screen.map(e => sized(e)
+        ? { wX: num(e.ix, 0), wY: num(e.iy, 0), wWidth: Number(e.iw), wHeight: Number(e.ih), wRotation: num(e.irotation, 0) }
+        : { wX: num(e.ix, 0) - 0.5, wY: num(e.iy, 0) - 0.5, wWidth: 1, wHeight: 1 });
+    let fitted = fit(frames, source, target, { top: 0, right: 0, bottom: 0, left: 0 });
+    let outScreen = screen.map(function(e, i) {
+        let f = fitted[i];
+        let o = Object.assign({}, e);
+        if (sized(e)) {
+            o.ix = f.wX;
+            o.iy = f.wY;
+            o.iw = f.wWidth;
+            o.ih = f.wHeight;
+        } else {
+            o.ix = f.wX + 0.5 * k;
+            o.iy = f.wY + 0.5 * k;
+        }
+        return o;
+    });
+
+    let p = layout.panel;
+    let s = Math.min(1, target.width / p.w, target.height / p.h);
+    let w = p.w * s;
+    let h = p.h * s;
+    let items = (Array.isArray(layout.items) ? layout.items : []).map(function(e) {
+        let o = Object.assign({}, e);
+        if (s >= 1) return o;
+        o.ix = num(e.ix, 0) * s;
+        o.iy = num(e.iy, 0) * s;
+        if (sized(e)) {
+            o.iw = Number(e.iw) * s;
+            o.ih = Number(e.ih) * s;
+        }
+        return o;
+    });
+    return {
+        screen: outScreen,
+        items: items,
+        panel: {
+            x: placePanel(p.x, p.w, w, source.width, target.width, k),
+            y: placePanel(p.y, p.h, h, source.height, target.height, k),
+            w: w,
+            h: h
+        }
+    };
+}
