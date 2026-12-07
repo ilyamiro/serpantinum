@@ -117,11 +117,10 @@ export default function Changelog({
 }): ReactNode {
   const groups = groupByMinor(releases);
   const latest = releases[0]?.version;
-  const name = current.id === 'serpantinum' ? 'Serpantinum' : `Serpantinum ${current.label}`;
   return (
     <Layout
       title={current.id === 'serpantinum' ? 'Changelog' : `${current.label} changelog`}
-      description={`Every ${name} release and what changed in it`}>
+      description={`Every ${current.label} release and what changed in it`}>
       <main className={styles.page}>
         <header className={styles.header}>
           {packages.length > 1 && (
