@@ -2753,6 +2753,9 @@
       "sudo_cancelled": "管理員驗證失敗或已取消。",
       "lock_failed": "無法取得更新鎖定。",
       "system_done": "系統更新步驟已完成。"
+    },
+    "service": {
+      "network_conflict": "偵測到其他網路服務已處於作用中或啟用狀態 ({services})，略過 NetworkManager 設定。"
     }
   },
   "datetime": {

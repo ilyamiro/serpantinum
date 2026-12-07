@@ -2753,6 +2753,9 @@
       "sudo_cancelled": "Autentikasi administrator gagal atau dibatalkan.",
       "lock_failed": "Tidak dapat memperoleh kunci pembaruan.",
       "system_done": "Langkah pembaruan sistem selesai."
+    },
+    "service": {
+      "network_conflict": "Melewati pengaturan NetworkManager karena layanan jaringan lain sudah aktif atau diaktifkan ({services})."
     }
   },
   "datetime": {

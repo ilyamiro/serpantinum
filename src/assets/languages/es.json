@@ -2754,6 +2754,9 @@
       "sudo_cancelled": "La autenticación de administrador falló o fue cancelada.",
       "lock_failed": "No se pudo obtener el bloqueo de actualización.",
       "system_done": "Pasos de actualización del sistema completados."
+    },
+    "service": {
+      "network_conflict": "Omitiendo la configuración de NetworkManager porque otro servicio de red ya está activo o habilitado ({services})."
     }
   },
   "datetime": {

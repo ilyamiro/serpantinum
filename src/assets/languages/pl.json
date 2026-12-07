@@ -1142,6 +1142,9 @@
       "sudo_cancelled": "Uwierzytelnianie administratora nie powiodło się lub zostało anulowane.",
       "lock_failed": "Nie udało się uzyskać blokady aktualizacji.",
       "system_done": "Systemowe kroki aktualizacji zakończone."
+    },
+    "service": {
+      "network_conflict": "Pomijanie konfiguracji NetworkManager, ponieważ inna usługa sieciowa jest już aktywna lub włączona ({services})."
     }
   },
   "guide": {

@@ -2753,6 +2753,9 @@
       "sudo_cancelled": "Beheerdersauthenticatie is mislukt of geannuleerd.",
       "lock_failed": "Kan de updatevergrendeling niet verkrijgen.",
       "system_done": "Systeemstappen van de update voltooid."
+    },
+    "service": {
+      "network_conflict": "Instellen van NetworkManager wordt overgeslagen omdat een andere netwerkdienst al actief of ingeschakeld is ({services})."
     }
   },
   "datetime": {

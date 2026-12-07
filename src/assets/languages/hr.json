@@ -2753,6 +2753,9 @@
       "sudo_cancelled": "Administratorska autentifikacija nije uspjela ili je otkazana.",
       "lock_failed": "Nije moguće dobiti zaključavanje ažuriranja.",
       "system_done": "Sistemski koraci ažuriranja su dovršeni."
+    },
+    "service": {
+      "network_conflict": "Preskače se postavljanje NetworkManagera jer je druga mrežna usluga već aktivna ili omogućena ({services})."
     }
   },
   "datetime": {

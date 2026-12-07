@@ -2753,6 +2753,9 @@
       "sudo_cancelled": "L'authentification administrateur a échoué ou a été annulée.",
       "lock_failed": "Impossible d'acquérir le verrou de mise à jour.",
       "system_done": "Étapes système de mise à jour terminées."
+    },
+    "service": {
+      "network_conflict": "Configuration de NetworkManager ignorée car un autre service réseau est déjà actif ou activé ({services})."
     }
   },
   "datetime": {

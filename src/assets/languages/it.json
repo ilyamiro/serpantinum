@@ -2753,6 +2753,9 @@
       "sudo_cancelled": "Autenticazione amministratore non riuscita o annullata.",
       "lock_failed": "Impossibile acquisire il blocco di aggiornamento.",
       "system_done": "Passaggi di aggiornamento di sistema completati."
+    },
+    "service": {
+      "network_conflict": "Configurazione di NetworkManager saltata perché un altro servizio di rete è già attivo o abilitato ({services})."
     }
   },
   "datetime": {

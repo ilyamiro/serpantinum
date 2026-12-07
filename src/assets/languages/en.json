@@ -2753,6 +2753,9 @@
       "sudo_cancelled": "Administrator authentication failed or was cancelled.",
       "lock_failed": "Could not acquire the update lock.",
       "system_done": "System update steps finished."
+    },
+    "service": {
+      "network_conflict": "Skipping NetworkManager setup because another network service is already active or enabled ({services})."
     }
   },
   "datetime": {

@@ -2060,6 +2060,9 @@
       "sudo_cancelled": "فشلت مصادقة المسؤول أو تم إلغاؤها.",
       "lock_failed": "تعذر الحصول على قفل التحديث.",
       "system_done": "اكتملت خطوات تحديث النظام."
+    },
+    "service": {
+      "network_conflict": "تخطي إعداد NetworkManager لأن خدمة شبكة أخرى نشطة أو مفعّلة بالفعل ({services})."
     }
   },
   "lock": {

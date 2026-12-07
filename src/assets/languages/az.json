@@ -2753,6 +2753,9 @@
       "sudo_cancelled": "Administrator təsdiqi uğursuz oldu və ya ləğv edildi.",
       "lock_failed": "Yeniləmə kilidi əldə edilə bilmədi.",
       "system_done": "Sistem yeniləmə addımları tamamlandı."
+    },
+    "service": {
+      "network_conflict": "Başqa bir şəbəkə xidməti artıq aktiv və ya aktivləşdirilmiş olduğu üçün NetworkManager quraşdırılması ötürülür ({services})."
     }
   },
   "datetime": {

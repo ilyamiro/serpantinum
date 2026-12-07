@@ -2754,6 +2754,9 @@
       "sudo_cancelled": "Administrator-Authentifizierung fehlgeschlagen oder abgebrochen.",
       "lock_failed": "Update-Sperre konnte nicht angefordert werden.",
       "system_done": "System-Updateschritte abgeschlossen."
+    },
+    "service": {
+      "network_conflict": "NetworkManager-Einrichtung wird übersprungen, da bereits ein anderer Netzwerkdienst aktiv oder aktiviert ist ({services})."
     }
   },
   "datetime": {

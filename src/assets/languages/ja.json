@@ -1136,6 +1136,9 @@
       "sudo_cancelled": "管理者認証に失敗したか、キャンセルされました。",
       "lock_failed": "更新ロックを取得できませんでした。",
       "system_done": "システム更新の手順が完了しました。"
+    },
+    "service": {
+      "network_conflict": "別のネットワークサービスがすでに有効または稼働中のため、NetworkManager の設定をスキップします ({services})。"
     }
   },
   "datetime": {

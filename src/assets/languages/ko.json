@@ -2753,6 +2753,9 @@
       "sudo_cancelled": "관리자 인증에 실패했거나 취소되었습니다.",
       "lock_failed": "업데이트 잠금을 획득할 수 없습니다.",
       "system_done": "시스템 업데이트 단계가 완료되었습니다."
+    },
+    "service": {
+      "network_conflict": "다른 네트워크 서비스가 이미 활성 상태이거나 활성화되어 있어 NetworkManager 설정을 건너뜁니다 ({services})."
     }
   },
   "datetime": {

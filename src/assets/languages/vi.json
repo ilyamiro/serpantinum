@@ -2753,6 +2753,9 @@
       "sudo_cancelled": "Xác thực quản trị thất bại hoặc đã bị hủy.",
       "lock_failed": "Không thể lấy khóa cập nhật.",
       "system_done": "Đã hoàn tất các bước cập nhật hệ thống."
+    },
+    "service": {
+      "network_conflict": "Bỏ qua thiết lập NetworkManager vì một dịch vụ mạng khác đã đang chạy hoặc đã được bật ({services})."
     }
   },
   "datetime": {

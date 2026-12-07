@@ -2753,6 +2753,9 @@
       "sudo_cancelled": "Yönetici kimlik doğrulaması başarısız oldu veya iptal edildi.",
       "lock_failed": "Güncelleme kilidi alınamadı.",
       "system_done": "Sistem güncelleme adımları tamamlandı."
+    },
+    "service": {
+      "network_conflict": "Başka bir ağ hizmeti zaten etkin veya etkinleştirilmiş olduğundan NetworkManager kurulumu atlanıyor ({services})."
     }
   },
   "datetime": {
