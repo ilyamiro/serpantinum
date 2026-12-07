@@ -180,7 +180,11 @@ Item {
                     anchors.fill: parent
                     anchors.margins: vinylBase.border.width
 
-                    readonly property bool hasReadyArt: artImgA.status === Image.Ready || artImgB.status === Image.Ready
+                    property bool hasReadyArt: false
+                    Binding on hasReadyArt {
+                        value: artImgA.status === Image.Ready || artImgB.status === Image.Ready
+                        delayed: true
+                    }
 
                     Rectangle {
                         id: maskRect

@@ -11,6 +11,11 @@ Item {
     property string blurUrl: root.activeArtUrl ? (root.activeArtUrl.startsWith("file://") || root.activeArtUrl.startsWith("http") ? root.activeArtUrl : "file://" + root.activeArtUrl) : ""
     property bool showingA: true
     property bool swapping: false
+    property bool hasReadyBlur: false
+    Binding on hasReadyBlur {
+        value: blurA.status === Image.Ready || blurB.status === Image.Ready
+        delayed: true
+    }
 
     Timer {
         id: swapEndTimer
@@ -39,7 +44,7 @@ Item {
     Item {
         anchors.fill: parent
         opacity: root.hasTargetPlayer ? 0.9 : 0.01
-        layer.enabled: blurCrossfader.visible && root.active && (blurA.status === Image.Ready || blurB.status === Image.Ready)
+        layer.enabled: blurCrossfader.visible && root.active && blurCrossfader.hasReadyBlur
         Behavior on opacity { NumberAnimation { duration: 800; easing.type: Easing.InOutQuad } }
 
         Image {
