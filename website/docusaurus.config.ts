@@ -1,6 +1,7 @@
 import {themes as prismThemes} from 'prism-react-renderer';
 import type {Config} from '@docusaurus/types';
 import type * as Preset from '@docusaurus/preset-classic';
+import changelogPlugin from './plugins/changelog';
 
 const CF_BEACON_TOKEN = 'c2690c3444a34bc4aed5966aa3778e88';
 const FONT_STYLESHEET_URL =
@@ -35,6 +36,8 @@ const config: Config = {
         ? 'http://localhost:8787'
         : 'https://api.serpantinum.dev',
   },
+
+  plugins: [changelogPlugin],
 
   clientModules: [require.resolve('./src/clientModules/themeMotion.ts')],
 
@@ -157,7 +160,7 @@ const config: Config = {
           position: 'left',
         },
         {
-          href: 'https://github.com/ilyamiro/serpantinum/blob/master/CHANGELOG.md',
+          to: '/changelog',
           label: 'Changelog',
           position: 'left',
           className: 'navbar-changelog-link',
