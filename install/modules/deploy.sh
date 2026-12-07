@@ -209,7 +209,7 @@ install_wallpapers() {
                     ([.assets[]? | select(.name == "manifest.txt")][0].browser_download_url // ""),
                     ([.assets[]? | select(.name == "SHA256SUMS")][0].browser_download_url // "")
                 ' <<< "$json" 2>/dev/null || true
-            )
+            ) || true
         fi
 
         if [ "$full_pack" = true ] && [ -n "$tag" ] && [ -n "$current" ] && [ "${tag#v}" = "$current" ] && wallpapers_dir_has_images "$wallpaper_dir"; then

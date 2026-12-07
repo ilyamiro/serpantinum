@@ -21,6 +21,8 @@ pm_prepare_repos() {
     if [ -f /etc/pacman.conf ]; then
         if grep -q "^#\[multilib\]" /etc/pacman.conf; then
             sudo sed -i '/^#\[multilib\]/{s/^#//;n;s/^#//}' /etc/pacman.conf
+            sudo pacman -Sy --noconfirm >/dev/null 2>&1 || true
+            PM_PACMAN_NEEDS_SYNC=false
         fi
     fi
 }
@@ -130,7 +132,7 @@ pm_install_batch() {
     done
 
     [ ${#batch[@]} -gt 0 ] || return 0
-    pm_start_helper_preclone
+    [ "${SELF_UPDATE_MODE:-false}" = true ] || pm_start_helper_preclone
     if sudo pacman -S --noconfirm --needed "${batch[@]}"; then
         local ok_tpl
         ok_tpl="$(t "installer.deps.install_ok" "pkg=__SERP_PKG__")"

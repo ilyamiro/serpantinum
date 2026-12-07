@@ -65,9 +65,9 @@ install_ski() {
     fi
 
     if [ "$used_prefetch" != true ] && [ -n "$current" ] && declare -f prefetch_dir >/dev/null; then
-        local current_marker
-        current_marker="$(prefetch_dir 2>/dev/null)/ski.current"
-        if [ "$(cat "$current_marker" 2>/dev/null)" = "$current" ]; then
+        local marker_dir
+        marker_dir="$(prefetch_dir 2>/dev/null || true)"
+        if [ -n "$marker_dir" ] && [ "$(cat "$marker_dir/ski.current" 2>/dev/null)" = "$current" ]; then
             echo -e "\e[32m  $(t "installer.ski.up_to_date" "version=$current")\e[0m"
             return 0
         fi
@@ -88,8 +88,8 @@ install_ski() {
                 (.tag_name // ""),
                 ([.assets[]? | select(.name | test("x86_64-linux\\.tar\\.gz$"))][0].browser_download_url // ""),
                 ([.assets[]? | select(.name == "SHA256SUMS")][0].browser_download_url // "")
-            ' <<< "$json"
-        )
+            ' <<< "$json" 2>/dev/null
+        ) || true
 
         if [ -z "$tag" ] || [ -z "$tarball_url" ]; then
             echo -e "\e[33m[ WARN ]\e[0m $(t "installer.ski.download_failed")"

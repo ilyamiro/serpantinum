@@ -124,6 +124,6 @@ t() {
     printf '%s' "$translated"
 }
 
-if [[ "${SERPANTINUM_INSTALLER:-0}" == "1" && -z "${_I18N_INSTALLER_LANG:-}" ]]; then
+if [[ "${SERPANTINUM_INSTALLER:-0}" == "1" && -z "${_I18N_INSTALLER_LANG:-}" ]] && command -v jq &>/dev/null; then
     export _I18N_INSTALLER_LANG="$(get_current_language)"
 fi

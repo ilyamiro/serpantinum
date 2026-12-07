@@ -140,7 +140,7 @@ install_fonts() {
                 echo -e "\e[36m[ INFO ]\e[0m Unpacking fonts..."
                 mv -f "$font_cache"/*.ttf "$target_fonts_dir/" 2>/dev/null || true
                 installed_new=true
-            elif curl -# -L --connect-timeout 15 --retry 3 "https://github.com/ryanoasis/nerd-fonts/releases/latest/download/Iosevka.zip" -o "$font_cache/Iosevka.zip"; then
+            elif ! declare -f download_iosevka_fonts >/dev/null && curl -# -L --connect-timeout 15 --retry 3 "https://github.com/ryanoasis/nerd-fonts/releases/latest/download/Iosevka.zip" -o "$font_cache/Iosevka.zip"; then
                 if [ -f "$font_cache/Iosevka.zip" ]; then
                     echo -e "\e[36m[ INFO ]\e[0m Unpacking fonts..."
                     unzip -qo "$font_cache/Iosevka.zip" '*.ttf' -x '*Mono*.ttf' -d "$target_fonts_dir/" 2>/dev/null || true

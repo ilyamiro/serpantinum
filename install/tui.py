@@ -51,7 +51,7 @@ WP_PROGRESS_RE = re.compile(r"(\d+)%\s*\((\d+)/(\d+)\)")
 MISSING_COUNT_RE = re.compile(r"\b(\d+)\s+missing\b", re.IGNORECASE)
 INSTALLING_PKG_RE = re.compile(r"(?:^::\s*|Installing\s+)([a-zA-Z0-9_.+-]+)")
 PACMAN_TXN_LINE_RE = re.compile(r"^\(\s*\d+/\d+\)\s+(.*)$")
-PACMAN_DL_TOTAL_RE = re.compile(r"\(\s*\d+/\d+\)\s+[\d.]+\s+[KMGT]?i?B\s.*?(\d{1,3})%\s*$")
+PACMAN_DL_TOTAL_RE = re.compile(r"\(\s*\d+/\d+\)\s+[\d.,]+\s+[KMGT]?i?B\s.*?(\d{1,3})%\s*$")
 SUDO_PROMPT_MARKER = "[serpantinum-sudo] "
 PROMPT_RE = re.compile(r"(?:\[[yYnN]/[yYnN]\]|\(y/n\)|password[^:]*:\s*|import[^?]*\?\s*|proceed[^?]*\?\s*|:\s*$|\?\s*$)", re.IGNORECASE)
 
@@ -2388,6 +2388,7 @@ class InstallerTUI:
                 os.remove(pids_file)
             except OSError:
                 pass
+        shutil.rmtree(os.path.join(stage_dir, "prefetch"), ignore_errors=True)
 
     def verify_sudo_password(self):
         if self.state.preview:
@@ -3124,6 +3125,9 @@ class InstallerTUI:
         return True
 
     def run(self):
+        prev_handlers = {}
+        for sig in (signal.SIGTERM, signal.SIGHUP):
+            prev_handlers[sig] = signal.signal(sig, _exit_on_signal)
         self.term.enter()
         try:
             running = True
@@ -3158,8 +3162,15 @@ class InstallerTUI:
                     running = self.handle_complete_key(key)
         finally:
             self._stop_sudo_keepalive()
+            self._stop_prefetch()
+            for sig, handler in prev_handlers.items():
+                signal.signal(sig, handler)
             self.term.leave()
         return self.state.action_result
+
+
+def _exit_on_signal(signum, frame):
+    raise SystemExit(128 + signum)
 
 
 def parse_args(argv):
