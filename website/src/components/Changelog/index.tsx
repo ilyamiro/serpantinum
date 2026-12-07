@@ -2,7 +2,7 @@ import type {ReactNode} from 'react';
 import Layout from '@theme/Layout';
 import Link from '@docusaurus/Link';
 import clsx from 'clsx';
-import type {ChangelogEntry, ChangelogRelease} from '@site/plugins/changelog';
+import type {ChangelogEntry, ChangelogPackage, ChangelogRelease} from '@site/plugins/changelog';
 
 import styles from './styles.module.css';
 
@@ -26,8 +26,6 @@ const TYPE_LABELS: Record<string, string> = {
   merge: 'Merge',
 };
 
-const REPO_URL = 'https://github.com/ilyamiro/serpantinum';
-
 const TOKEN_PATTERN = /(`[^`]+`|#\d+)/g;
 
 function groupByMinor(releases: ChangelogRelease[]): MinorGroup[] {
@@ -48,14 +46,14 @@ function plural(count: number, word: string): string {
   return `${count} ${word}${count === 1 ? '' : 's'}`;
 }
 
-function renderText(text: string, linkPullRequests: boolean): ReactNode[] {
+function renderText(text: string, linkPullRequests: boolean, repo: string): ReactNode[] {
   return text.split(TOKEN_PATTERN).map((part, index) => {
     if (part.startsWith('`') && part.endsWith('`') && part.length > 1) {
       return <code key={index}>{part.slice(1, -1)}</code>;
     }
     if (linkPullRequests && /^#\d+$/.test(part)) {
       return (
-        <Link key={index} href={`${REPO_URL}/pull/${part.slice(1)}`}>
+        <Link key={index} href={`${repo}/pull/${part.slice(1)}`}>
           {part}
         </Link>
       );
@@ -64,14 +62,14 @@ function renderText(text: string, linkPullRequests: boolean): ReactNode[] {
   });
 }
 
-function Entry({entry}: {entry: ChangelogEntry}): ReactNode {
+function Entry({entry, repo}: {entry: ChangelogEntry; repo: string}): ReactNode {
   const label = entry.type ? TYPE_LABELS[entry.type] : undefined;
   const content = (
     <>
       {label && <span className={clsx(styles.badge, styles[`badge_${entry.type}`])}>{label}</span>}
       <span className={styles.entryText}>
         {entry.scope && <span className={styles.scope}>{entry.scope}</span>}
-        {renderText(label ? entry.text : entry.type ? `${entry.type}: ${entry.text}` : entry.text, !entry.commit)}
+        {renderText(label ? entry.text : entry.type ? `${entry.type}: ${entry.text}` : entry.text, !entry.commit, repo)}
       </span>
       {entry.commit && <span className={styles.hash}>{entry.commit.slice(0, 7)}</span>}
     </>
@@ -79,7 +77,7 @@ function Entry({entry}: {entry: ChangelogEntry}): ReactNode {
   return (
     <li>
       {entry.commit ? (
-        <Link className={clsx(styles.entry, styles.entryLink)} href={`${REPO_URL}/commit/${entry.commit}`}>
+        <Link className={clsx(styles.entry, styles.entryLink)} href={`${repo}/commit/${entry.commit}`}>
           {content}
         </Link>
       ) : (
@@ -89,7 +87,7 @@ function Entry({entry}: {entry: ChangelogEntry}): ReactNode {
   );
 }
 
-function Release({release, latest}: {release: ChangelogRelease; latest: boolean}): ReactNode {
+function Release({release, latest, repo}: {release: ChangelogRelease; latest: boolean; repo: string}): ReactNode {
   return (
     <section id={`v${release.version}`} className={styles.release}>
       <div className={styles.releaseHeader}>
@@ -101,20 +99,44 @@ function Release({release, latest}: {release: ChangelogRelease; latest: boolean}
       </div>
       <ul className={styles.entries}>
         {release.entries.map((entry, index) => (
-          <Entry key={index} entry={entry} />
+          <Entry key={index} entry={entry} repo={repo} />
         ))}
       </ul>
     </section>
   );
 }
 
-export default function Changelog({releases}: {releases: ChangelogRelease[]}): ReactNode {
+export default function Changelog({
+  releases,
+  packages,
+  current,
+}: {
+  releases: ChangelogRelease[];
+  packages: ChangelogPackage[];
+  current: ChangelogPackage;
+}): ReactNode {
   const groups = groupByMinor(releases);
   const latest = releases[0]?.version;
+  const name = current.id === 'serpantinum' ? 'Serpantinum' : `Serpantinum ${current.label}`;
   return (
-    <Layout title="Changelog" description="Every Serpantinum release and what changed in it">
+    <Layout
+      title={current.id === 'serpantinum' ? 'Changelog' : `${current.label} changelog`}
+      description={`Every ${name} release and what changed in it`}>
       <main className={styles.page}>
         <header className={styles.header}>
+          {packages.length > 1 && (
+            <nav className={styles.tabs} aria-label="Packages">
+              {packages.map((entry) => (
+                <Link
+                  key={entry.id}
+                  to={entry.path}
+                  aria-current={entry.id === current.id ? 'page' : undefined}
+                  className={clsx(styles.tab, entry.id === current.id && styles.tabActive)}>
+                  {entry.label}
+                </Link>
+              ))}
+            </nav>
+          )}
           <h1 className={styles.title}>Changelog</h1>
           <nav className={styles.versionIndex} aria-label="Releases">
             {groups.map((group) => (
@@ -138,7 +160,7 @@ export default function Changelog({releases}: {releases: ChangelogRelease[]}): R
               <span className={styles.minorMeta}>{plural(group.releases.length, 'release')}</span>
             </div>
             {group.releases.map((release) => (
-              <Release key={release.version} release={release} latest={release.version === latest} />
+              <Release key={release.version} release={release} latest={release.version === latest} repo={current.repo} />
             ))}
           </div>
         ))}

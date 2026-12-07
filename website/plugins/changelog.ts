@@ -16,6 +16,17 @@ export interface ChangelogRelease {
   entries: ChangelogEntry[];
 }
 
+export interface ChangelogPackage {
+  id: string;
+  label: string;
+  path: string;
+  repo: string;
+}
+
+interface PackageSource extends ChangelogPackage {
+  remote: string | null;
+}
+
 interface Commit {
   hash: string;
   subject: string;
@@ -36,12 +47,45 @@ function parseEntry(line: string, commit: string | null): ChangelogEntry {
   return {type: match[1].toLowerCase(), scope: match[2] || null, text: match[3], commit};
 }
 
+const PACKAGES: PackageSource[] = [
+  {id: 'serpantinum', label: 'Serpantinum', path: '/changelog', repo: 'https://github.com/ilyamiro/serpantinum', remote: null},
+  {id: 'core', label: 'Core', path: '/changelog/core', repo: 'https://github.com/ilyamiro/serpantinum-core', remote: 'serpantinum-core'},
+  {id: 'audio', label: 'Audio', path: '/changelog/audio', repo: 'https://github.com/ilyamiro/serpantinum-audio', remote: 'serpantinum-audio'},
+  {id: 'gamma', label: 'Gamma', path: '/changelog/gamma', repo: 'https://github.com/ilyamiro/serpantinum-gamma', remote: 'serpantinum-gamma'},
+];
+
+const GIT_ENV = {
+  ...process.env,
+  GIT_TERMINAL_PROMPT: '0',
+  GIT_ASKPASS: 'true',
+  SSH_ASKPASS: 'true',
+  GCM_INTERACTIVE: 'never',
+};
+
+function git(args: string[], cwd: string): Promise<string> {
+  return promisify(execFile)('git', args, {cwd, env: GIT_ENV, maxBuffer: 64 * 1024 * 1024}).then(
+    ({stdout}) => stdout,
+  );
+}
+
+async function syncRemote(cacheDir: string, source: PackageSource): Promise<string | null> {
+  const dir = path.join(cacheDir, `${source.remote}.git`);
+  try {
+    if (fs.existsSync(dir)) {
+      await git(['fetch', '--quiet', 'origin', '+refs/heads/*:refs/heads/*'], dir);
+    } else {
+      await fs.promises.mkdir(cacheDir, {recursive: true});
+      await git(['clone', '--quiet', '--bare', '--filter=blob:none', `${source.repo}.git`, dir], cacheDir);
+    }
+    return dir;
+  } catch {
+    return fs.existsSync(dir) ? dir : null;
+  }
+}
+
 async function readCommits(repoDir: string): Promise<Commit[]> {
   try {
-    const {stdout} = await promisify(execFile)('git', ['log', '--format=%H%x1f%s'], {
-      cwd: repoDir,
-      maxBuffer: 64 * 1024 * 1024,
-    });
+    const stdout = await git(['log', '--format=%H%x1f%s', 'HEAD'], repoDir);
     return stdout
       .split('\n')
       .filter(Boolean)
@@ -77,29 +121,62 @@ function parseChangelog(source: string, commits: Commit[]): ChangelogRelease[] {
   return releases;
 }
 
-export default function changelogPlugin(context: LoadContext): Plugin<unknown> {
+async function loadPackage(source: PackageSource, repoDir: string, cacheDir: string): Promise<ChangelogRelease[] | null> {
+  if (!source.remote) {
+    const [changelog, commits] = await Promise.all([
+      fs.promises.readFile(path.join(repoDir, 'CHANGELOG.md'), 'utf8'),
+      readCommits(repoDir),
+    ]);
+    return parseChangelog(changelog, commits);
+  }
+  const dir = await syncRemote(cacheDir, source);
+  if (!dir) {
+    return null;
+  }
+  try {
+    const [changelog, commits] = await Promise.all([git(['show', 'HEAD:CHANGELOG.md'], dir), readCommits(dir)]);
+    return parseChangelog(changelog, commits);
+  } catch {
+    return null;
+  }
+}
+
+interface LoadedPackage {
+  source: ChangelogPackage;
+  releases: ChangelogRelease[];
+}
+
+export default function changelogPlugin(context: LoadContext): Plugin<LoadedPackage[]> {
   const repoDir = path.resolve(context.siteDir, '..');
   const changelogPath = path.join(repoDir, 'CHANGELOG.md');
+  const cacheDir = path.join(context.siteDir, 'node_modules', '.cache', 'serpantinum-changelog');
   return {
     name: 'serpantinum-changelog',
     getPathsToWatch() {
       return [changelogPath];
     },
     async loadContent() {
-      const [source, commits] = await Promise.all([
-        fs.promises.readFile(changelogPath, 'utf8'),
-        readCommits(repoDir),
-      ]);
-      return parseChangelog(source, commits);
+      const loaded = await Promise.all(
+        PACKAGES.map(async ({remote, ...source}) => {
+          const releases = await loadPackage({...source, remote}, repoDir, cacheDir);
+          return releases ? {source, releases} : null;
+        }),
+      );
+      return loaded.filter((entry): entry is LoadedPackage => entry !== null);
     },
     async contentLoaded({content, actions}) {
-      const data = await actions.createData('changelog.json', JSON.stringify(content));
-      actions.addRoute({
-        path: '/changelog',
-        component: '@site/src/components/Changelog/index.tsx',
-        modules: {releases: data},
-        exact: true,
-      });
+      const packages = content.map((entry) => entry.source);
+      const packagesData = await actions.createData('changelog-packages.json', JSON.stringify(packages));
+      for (const {source, releases} of content) {
+        const releasesData = await actions.createData(`changelog-${source.id}.json`, JSON.stringify(releases));
+        const packageData = await actions.createData(`changelog-${source.id}-package.json`, JSON.stringify(source));
+        actions.addRoute({
+          path: source.path,
+          component: '@site/src/components/Changelog/index.tsx',
+          modules: {releases: releasesData, packages: packagesData, current: packageData},
+          exact: true,
+        });
+      }
     },
   };
 }

@@ -30,6 +30,41 @@
   margin-bottom: 3rem;
 }
 
+.tabs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  padding: 3px;
+  gap: 2px;
+  margin-bottom: 1.5rem;
+  border-radius: 11px;
+  background: var(--surface-raised);
+}
+
+.tab {
+  height: 30px;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 1rem;
+  border-radius: 8px;
+  color: var(--text-muted);
+  font-size: 0.86rem;
+  font-weight: 500;
+  transition:
+    background-color 180ms ease,
+    color 180ms ease;
+}
+
+.tab:hover {
+  color: var(--ifm-font-color-base);
+  text-decoration: none;
+}
+
+.tabActive,
+.tabActive:hover {
+  background: rgba(var(--theme-primary-rgb), 0.18);
+  color: var(--ifm-color-primary);
+}
+
 .title {
   font-size: 2.85rem;
   font-weight: 500;
