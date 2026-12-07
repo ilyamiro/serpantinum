@@ -24,7 +24,14 @@
 }
 
 .festive .installBox,
-.festive .actionButton {
+.festive .heroNote {
+  margin: 1rem auto 0;
+  font-size: 0.9rem;
+  color: var(--ifm-font-color-base);
+  opacity: 0.7;
+}
+
+.actionButton {
   position: relative;
 }
 
