@@ -134,6 +134,13 @@ Item {
         } catch (e) {}
 
         try {
+            if (root.name === "mango" && MangoState.focusedOutput) {
+                let s = screenByName(MangoState.focusedOutput);
+                if (s) return s;
+            }
+        } catch (e) {}
+
+        try {
             if (root.name === "niri") {
                 let wsMap = NiriState.workspacesMap || {};
                 for (let id in wsMap) {
@@ -151,14 +158,6 @@ Item {
                 let s = ToplevelManager.activeToplevel.screens[0];
                 if (s) return s;
             }
-        } catch (e) {}
-
-        try {
-            if (Quickshell.cursorScreen) return Quickshell.cursorScreen;
-        } catch (e) {}
-
-        try {
-            if (Quickshell.primaryScreen) return Quickshell.primaryScreen;
         } catch (e) {}
 
         let screens = _screensList();
