@@ -127,8 +127,12 @@ Item {
             let cacheFile = Caching.stateDir + "/fonts_cache.txt";
             let force = forceRescan ? "true" : "false";
 
-            let cmd = "CACHE=\"" + cacheFile + "\"; ";
-            cmd += "if [ \"" + force + "\" = \"true\" ] || [ ! -f \"$CACHE\" ]; then ";
+            let cmd = "CACHE=\"" + cacheFile + "\"; STALE=false; ";
+            cmd += "if [ -f \"$CACHE\" ]; then ";
+            if (sys !== "") cmd += "grep -qF \"|" + sys + "/\" \"$CACHE\" || STALE=true; ";
+            cmd += "while IFS= read -r l; do [ -e \"${l#*|}\" ] || { STALE=true; break; }; done < \"$CACHE\"; ";
+            cmd += "fi; ";
+            cmd += "if [ \"" + force + "\" = \"true\" ] || [ ! -f \"$CACHE\" ] || [ \"$STALE\" = \"true\" ]; then ";
             cmd += "mkdir -p \"$(dirname \"$CACHE\")\"; ";
             cmd += "find ";
             if (sys !== "") cmd += "\"" + sys + "\" ";
