@@ -44,6 +44,7 @@ Item {
     property string pendingApplyId: ""
     property string lastError: ""
     readonly property int maxSharedImages: 10
+    readonly property int maxSharedClips: 10
 
     property bool popupOpen: false
     property string popupId: ""
@@ -240,9 +241,15 @@ Item {
     function withWidgetImages(list, preset) {
         let images = (preset.images && typeof preset.images === "object") ? preset.images : {};
         let out = [];
+        let clips = (preset.clips && typeof preset.clips === "object") ? preset.clips : {};
         list.forEach(function(entry) {
             if (entry.type !== "image") {
+                let clip = String(entry.wClip || "");
+                let clipFile = clips[clip] ? String(clips[clip].file || "") : "";
                 delete entry.wImage;
+                delete entry.wClip;
+                if (entry.type === "video" && /^clip-[0-9]$/.test(clip) && /^clip-[0-9]\.(mp4|webm|mkv|mov)$/.test(clipFile) && clipFile.indexOf(clip + ".") === 0)
+                    entry.wImagePath = root.widgetImagePath(preset.id, clipFile);
                 out.push(entry);
                 return;
             }
@@ -580,6 +587,19 @@ Item {
             images[name] = { file: name + (/\.jpe?g$/.test(source) ? ".jpg" : ".png") };
             imageSpec.push(name + " " + source);
         }
+        let clips = {};
+        let clipSpec = [];
+        let bundledClips = file.clips || {};
+        for (let name in bundledClips) {
+            let source = String(bundledClips[name]);
+            if (!/^clip-[0-9]$/.test(name) || !/^clips\/clip-[0-9]\.(mp4|webm|mkv|mov)$/.test(source) || source.indexOf("clips/" + name + ".") !== 0) continue;
+            clips[name] = { file: source.slice(6) };
+            clipSpec.push(name + " " + source);
+        }
+        let widgets = root.sanitizeWidgets(doc.widgets).filter(w => w.type !== "image" || !!images[w.wImage]);
+        widgets.forEach(function(w) {
+            if (w.wClip !== undefined && !clips[w.wClip]) delete w.wClip;
+        });
         let lockscreen = root.sanitizeLockscreen(doc.lockscreen);
         if (lockscreen) {
             let hasImage = entry => entry.iimage === "" || !!images[entry.iimage];
@@ -601,10 +621,11 @@ Item {
             shellVersion: String(doc.shellVersion || "").slice(0, 40),
             palette: palette,
             settings: settings,
-            widgets: root.sanitizeWidgets(doc.widgets).filter(w => w.type !== "image" || !!images[w.wImage]),
+            widgets: widgets,
             canvas: Layout.sourceCanvas(doc),
             lockscreen: lockscreen || undefined,
             images: images,
+            clips: clips,
             source: "file",
             wallpaper: file.wallpaper !== "" ? { file: "wallpaper.jpg" } : null,
             video: wallVideo ? { file: video } : undefined,
@@ -626,7 +647,7 @@ Item {
         installProc.local = true;
         installProc.command = ["bash", "-c", root.installFileScript, "_", file.dir, root.presetDir(file.id), file.wallpaper,
             wallVideo ? root.videoCopyPath(file.id, video) : root.wallpaperCopyPath(file.id), String(previewWidth), String(previewHeight), String(palette.base || "#1e1e2e"),
-            JSON.stringify(stored), imageSpec.join("\n"), root.widgetImagesDir, file.id, font, root.userFontsDir].concat(args);
+            JSON.stringify(stored), imageSpec.join("\n"), root.widgetImagesDir, file.id, font, root.userFontsDir, clipSpec.join("\n")].concat(args);
         installProc.running = true;
         return true;
     }
@@ -657,6 +678,17 @@ Item {
                 files["images/" + entry.wImage + ext] = path;
             }
             imageCount++;
+        });
+        let clipCount = 0;
+        entries.forEach(function(entry) {
+            if (!entry || entry.type !== "video" || clipCount >= root.maxSharedClips) return;
+            let path = String(entry.wImagePath || entry.imagePath || "");
+            if (path.indexOf("file://") === 0) path = decodeURIComponent(path.slice(7));
+            let ext = (path.match(/\.(mp4|webm|mkv|mov)$/i) || [""])[0].toLowerCase();
+            if (path.charAt(0) !== "/" || ext === "") return;
+            entry.wClip = "clip-" + clipCount;
+            files["clips/" + entry.wClip + ext] = path;
+            clipCount++;
         });
         let lockscreen = root.plain(preset.lockscreen);
         if (lockscreen && typeof lockscreen === "object") {
@@ -745,6 +777,13 @@ Item {
         + "    case \"$f\" in *.png) want=image/png ;; *) want=image/jpeg ;; esac\n"
         + "    [ \"$(file -b --mime-type \"$tmp/$f\")\" = \"$want\" ] || fail 15\n"
         + "done <<< \"$imgs\"\n"
+        + "clips=$(jq -r '(.clips // {}) | to_entries[] | .key as $k | (.value.file // \"\") as $f | select(($k | test(\"^clip-[0-9]$\")) and ($f | test(\"^clip-[0-9][.](mp4|webm|mkv|mov)$\")) and ($f | startswith($k + \".\")) and ((.value.sha256 // \"\") | test(\"^[0-9a-f]{64}$\"))) | $f + \" \" + .value.sha256' \"$tmp/preset.json\") || fail 13\n"
+        + "while read -r f sum; do\n"
+        + "    [ -n \"$f\" ] || continue\n"
+        + "    dl \"$base/$f\" \"$f\" 10M 300 || fail 12\n"
+        + "    [ \"$(sha256sum \"$tmp/$f\" | cut -d' ' -f1)\" = \"$sum\" ] || fail 14\n"
+        + "    case \"$(file -b --mime-type \"$tmp/$f\")\" in video/*) ;; *) fail 15 ;; esac\n"
+        + "done <<< \"$clips\"\n"
         + "font=$(jq -r '(.font.file // \"\") as $f | (.font.sha256 // \"\") as $s | select(($f | test(\"^font[.](ttf|otf|ttc)$\")) and ($s | test(\"^[0-9a-f]{64}$\"))) | $f + \" \" + $s' \"$tmp/preset.json\") || fail 13\n"
         + "if [ -n \"$font\" ]; then\n"
         + "    read -r f sum <<< \"$font\"\n"
@@ -765,7 +804,7 @@ Item {
         + "    mkdir -p \"$(dirname \"$8\")\" && cp -f \"$dir/wallpaper.jpg\" \"$8\" || exit 17\n"
         + "fi\n"
         + "mkdir -p \"$9\" || exit 17\n"
-        + "for f in \"$dir\"/image-*; do [ -f \"$f\" ] && { cp -f \"$f\" \"$9/$2-${f##*/}\" || exit 17; }; done\n"
+        + "for f in \"$dir\"/image-* \"$dir\"/clip-*; do [ -f \"$f\" ] && { cp -f \"$f\" \"$9/$2-${f##*/}\" || exit 17; }; done\n"
         + "for f in \"$dir\"/font.*; do [ -f \"$f\" ] && { mkdir -p \"${13}\" && cp -f \"$f\" \"${13}/preset-$2.${f##*.}\" || exit 17; }; done\n"
         + "exit 0\n"
 
@@ -787,8 +826,11 @@ Item {
         + "    out = os.path.join(home, 'Downloads')\n"
         + "doc = json.loads(doc)\n"
         + "files = {k: v for k, v in json.loads(files).items() if os.path.isfile(v)}\n"
-        + "names = {os.path.splitext(k[7:])[0] for k in files if k.startswith('images/')}\n"
+        + "names = {os.path.splitext(k.split('/', 1)[1])[0] for k in files if k.startswith(('images/', 'clips/'))}\n"
         + "doc['widgets'] = [w for w in doc.get('widgets', []) if w.get('type') != 'image' or w.get('wImage') in names]\n"
+        + "for w in doc['widgets']:\n"
+        + "    if w.get('wClip') not in names:\n"
+        + "        w.pop('wClip', None)\n"
         + "lock = doc.get('lockscreen')\n"
         + "if isinstance(lock, dict):\n"
         + "    for key in ('screen', 'items'):\n"
@@ -923,7 +965,8 @@ Item {
     readonly property string extractScript: "import hashlib, json, os, re, shutil, sys, tempfile, zipfile\n"
         + "src, root = sys.argv[1:3]\n"
         + "LIMIT = 110 * 1024 * 1024\n"
-        + "NAME = re.compile(r'^(preset\\.json|bar\\.png|dock\\.png|widgets\\.png|wallpaper\\.(jpg|jpeg|png|webp|mp4|webm|mkv|mov)|images/image-[0-9]\\.(jpg|jpeg|png|webp)|fonts/font\\.(ttf|otf|ttc))$')\n"
+        + "NAME = re.compile(r'^(preset\\.json|bar\\.png|dock\\.png|widgets\\.png|wallpaper\\.(jpg|jpeg|png|webp|mp4|webm|mkv|mov)|images/image-[0-9]\\.(jpg|jpeg|png|webp)|clips/clip-[0-9]\\.(mp4|webm|mkv|mov)|fonts/font\\.(ttf|otf|ttc))$')\n"
+        + "CLIP_LIMIT = 10 * 1024 * 1024\n"
         + "if os.path.getsize(src) > LIMIT:\n"
         + "    sys.exit(3)\n"
         + "with open(src, 'rb') as f:\n"
@@ -940,6 +983,8 @@ Item {
         + "        if name.startswith('/') or '\\\\' in name or '..' in name.split('/'):\n"
         + "            sys.exit(4)\n"
         + "        total += info.file_size\n"
+        + "        if name.startswith('clips/') and NAME.match(name) and info.file_size > CLIP_LIMIT:\n"
+        + "            sys.exit(3)\n"
         + "    if total > LIMIT:\n"
         + "        sys.exit(3)\n"
         + "    present = set()\n"
@@ -985,6 +1030,7 @@ Item {
         + "        'wallpaper': walls[0] if walls else '',\n"
         + "        'font': fonts[0] if fonts else '',\n"
         + "        'images': {os.path.splitext(n[7:])[0]: n for n in sorted(present) if n.startswith('images/')},\n"
+        + "        'clips': {os.path.splitext(n[6:])[0]: n for n in sorted(present) if n.startswith('clips/')},\n"
         + "        'snapshot': {'width': width, 'height': height, 'layers': layers}\n"
         + "    }))\n"
         + "except SystemExit:\n"
@@ -995,8 +1041,8 @@ Item {
         + "    sys.exit(5)\n"
 
     readonly property string installFileScript: "src=\"$1\"; tmp=\"$2.part\"; dir=\"$2\"; wall=\"$3\"; copy=\"$4\"; pw=\"$5\"; ph=\"$6\"; bg=\"$7\"; doc=\"$8\"\n"
-        + "imgs=\"$9\"; imgdir=\"${10}\"; id=\"${11}\"; font=\"${12}\"; fontdir=\"${13}\"\n"
-        + "shift 13\n"
+        + "imgs=\"$9\"; imgdir=\"${10}\"; id=\"${11}\"; font=\"${12}\"; fontdir=\"${13}\"; clips=\"${14}\"\n"
+        + "shift 14\n"
         + "fail() { rm -rf \"$tmp\"; exit \"$1\"; }\n"
         + "rm -rf \"$tmp\"; mkdir -p \"$tmp\" || exit 20\n"
         + "limits=(-limit area 400MP -limit memory 1GiB -limit map 1GiB -limit disk 2GiB)\n"
@@ -1041,6 +1087,11 @@ Item {
         + "    esac\n"
         + "    magick \"${limits[@]}\" \"$fmt:$src/$f[0]\" -auto-orient -strip -resize '2048x2048>' \"$tmp/$name.$out\" || fail 22\n"
         + "done <<< \"$imgs\"\n"
+        + "while read -r name f; do\n"
+        + "    [ -n \"$name\" ] || continue\n"
+        + "    case \"${f##*.}\" in mp4|webm|mkv|mov) ;; *) fail 21 ;; esac\n"
+        + "    cp -f \"$src/$f\" \"$tmp/$name.${f##*.}\" || fail 22\n"
+        + "done <<< \"$clips\"\n"
         + "if [ -n \"$font\" ]; then\n"
         + "    case \"$(head -c 4 \"$src/$font\" | od -An -tx1 | tr -d ' \\n')\" in\n"
         + "        00010000|74727565|4f54544f|74746366) cp -f \"$src/$font\" \"$tmp/${font#fonts/}\" || fail 22 ;;\n"
@@ -1056,7 +1107,7 @@ Item {
         + "    mkdir -p \"$(dirname \"$copy\")\" && cp -f \"$dir/wallpaper.jpg\" \"$copy\" || exit 26\n"
         + "fi\n"
         + "mkdir -p \"$imgdir\" || exit 26\n"
-        + "for f in \"$dir\"/image-*; do [ -f \"$f\" ] && { cp -f \"$f\" \"$imgdir/$id-${f##*/}\" || exit 26; }; done\n"
+        + "for f in \"$dir\"/image-* \"$dir\"/clip-*; do [ -f \"$f\" ] && { cp -f \"$f\" \"$imgdir/$id-${f##*/}\" || exit 26; }; done\n"
         + "for f in \"$dir\"/font.*; do [ -f \"$f\" ] && { mkdir -p \"$fontdir\" && cp -f \"$f\" \"$fontdir/preset-$id.${f##*.}\" || exit 26; }; done\n"
         + "exit 0\n"
 

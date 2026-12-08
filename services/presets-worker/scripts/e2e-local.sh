@@ -98,7 +98,7 @@ preset = {
     "theme": {"radius": 12, "activePreset": "evil", **({"fontFamily": os.environ["FONT_FAMILY"]} if os.environ.get("FONT_FAMILY") else {})},
     "lockscreen": {"backgroundMode": "wallpaper", "password": "hunter2"}
   },
-  "widgets": [{"type": "clock", "x": int(sys.argv[3])}, {"type": "image", "src": "/etc/passwd"}, {"type": "notes"}],
+  "widgets": [{"type": "clock", "x": int(sys.argv[3])}, {"type": "image", "src": "/etc/passwd"}, {"type": "notes"}] + [{"type": "video", "wClip": "clip-%d" % i, "imagePath": "/x.mp4"} for i in range(int(os.environ.get("WITH_CLIP") or 0))],
   "snapshot": {"width": 1920, "height": 1080},
   "wallpaper": "wallpaper.jpg"
 }
@@ -487,6 +487,38 @@ status=$(upload "$TOKEN_FIONA" "Font without family" 52 52 -F "font=@$WORK/font.
 expect_eq "font ignored without a font family" "$status/$(curl -s "$BASE/dev-files/presets/$(jq -r .id "$BODY")/preset.json" | jq 'has("font")')" "201/false"
 expect_eq "delete preset with font" "$(req DELETE "/v1/presets/$FONTED" "$TOKEN_FIONA")" 204
 expect_eq "font gone" "$(curl -s -o /dev/null -w '%{http_code}' "$BASE/dev-files/releases/p-$FONTED/font.ttf")" 404
+
+echo "video widgets"
+TOKEN_CLARA=$(login_as clara)
+fake_video "$WORK/clip.mp4" 4096
+fake_video "$WORK/bigclip.mp4" $((10 * 1024 * 1024))
+fake_video "$WORK/clip9.mp4" $((9 * 1024 * 1024))
+clip_sha=$(sha256sum "$WORK/clip.mp4" | cut -d' ' -f1)
+status=$(WITH_CLIP=1 upload "$TOKEN_CLARA" "Big clip" 60 60 -F "clip-0=@$WORK/bigclip.mp4;type=video/mp4")
+expect_eq "video widget over 10 MB rejected" "$status/$(jq -r .error "$BODY")" "413/too_large"
+status=$(WITH_CLIP=1 upload "$TOKEN_CLARA" "Bad clip" 61 61 -F "clip-0=@$WORK/notvideo.mp4;type=video/mp4")
+expect_eq "non-video widget clip rejected" "$status/$(jq -r .error "$BODY")" "422/invalid_video"
+status=$(WITH_CLIP=1 upload "$TOKEN_CLARA" "With clip" 62 62 -F "clip-0=@$WORK/clip.mp4;type=video/mp4")
+expect_eq "upload with video widget" "$status" 201
+CLIPPED=$(jq -r .id "$BODY")
+expect_eq "clip preset counts as image preset" "$(jq -r .video "$BODY")" false
+curl -s -o "$WORK/stored.json" "$BASE/dev-files/presets/$CLIPPED/preset.json"
+expect_eq "stored clip metadata" "$(jq -c '[.clips["clip-0"].file, .clips["clip-0"].sha256, (.widgets[] | select(.type == "video") | [.wClip, has("imagePath")])]' "$WORK/stored.json")" \
+  "[\"clip-0.mp4\",\"$clip_sha\",[\"clip-0\",false]]"
+curl -s -o "$WORK/gotclip.mp4" -w '%{content_type}' "$BASE/dev-files/releases/p-$CLIPPED/clip-0.mp4" >"$WORK/ct"
+expect_eq "clip content type" "$(cat "$WORK/ct")" video/mp4
+expect_eq "clip bytes match" "$(sha256sum "$WORK/gotclip.mp4" | cut -d' ' -f1)" "$clip_sha"
+status=$(WITH_CLIP=1 upload "$TOKEN_CLARA" "No clip file" 63 63)
+expect_eq "video widget without its clip keeps the widget" "$status/$(curl -s "$BASE/dev-files/presets/$(jq -r .id "$BODY")/preset.json" | jq -c '[has("clips"), (.widgets[] | select(.type == "video") | has("wClip"))]')" "201/[false,false]"
+nine=()
+for n in 0 1 2 3 4 5 6 7 8 9; do nine+=(-F "clip-$n=@$WORK/clip9.mp4;type=video/mp4"); done
+status=$(WITH_CLIP=10 upload "$TOKEN_CLARA" "Ten clips" 64 64 "${nine[@]}")
+expect_eq "upload with ten video widgets" "$status" 201
+status=$(WITH_CLIP=2 upload "$TOKEN_CLARA" "Over clip quota" 65 65 "${nine[@]:0:4}")
+expect_eq "daily video widget quota" "$status/$(jq -r .error "$BODY")" "429/quota_clip"
+expect_eq "me reports clip bytes" "$(req GET /v1/me "$TOKEN_CLARA" >/dev/null; jq -c '[.quota.clipToday, .quota.maxClipPerDay, .quota.videoToday]' "$BODY")" "[$((4112 + 10 * (9 * 1024 * 1024 + 16))),$((100 * 1024 * 1024)),0]"
+expect_eq "delete preset with clip" "$(req DELETE "/v1/presets/$CLIPPED" "$TOKEN_CLARA")" 204
+expect_eq "clip gone" "$(curl -s -o /dev/null -w '%{http_code}' "$BASE/dev-files/releases/p-$CLIPPED/clip-0.mp4")" 404
 
 echo
 echo "passed: $PASS  failed: $FAIL"

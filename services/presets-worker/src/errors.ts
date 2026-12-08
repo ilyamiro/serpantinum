@@ -6,6 +6,7 @@ export type ErrorCode =
   | "quota_live"
   | "quota_daily"
   | "quota_video"
+  | "quota_clip"
   | "duplicate"
   | "invalid_preset"
   | "invalid_image"

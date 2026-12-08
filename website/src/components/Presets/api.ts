@@ -163,6 +163,8 @@ export interface Me {
     maxVideosPerDay?: number;
     videoToday?: number;
     maxVideoPerDay?: number;
+    clipToday?: number;
+    maxClipPerDay?: number;
   };
 }
 
@@ -187,6 +189,7 @@ const ERROR_TEXT: Record<string, string> = {
   quota_live: 'You have reached the limit of published presets. Delete one to upload another.',
   quota_daily: 'You have reached the daily upload limit. Try again tomorrow.',
   quota_video: 'You have reached the daily limit for video presets. Try again tomorrow or use a smaller video.',
+  quota_clip: 'You have reached the daily limit for video widgets. Try again tomorrow or use smaller videos.',
   duplicate: 'A preset with this wallpaper and these widgets already exists.',
   invalid_preset: 'The preset file is not valid.',
   invalid_image: 'One of the images could not be accepted.',

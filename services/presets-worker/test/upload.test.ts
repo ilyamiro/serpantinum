@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { ApiError } from "../src/errors";
-import { checkFont, checkImage, checkOverlay, checkVideo, checkWidgetImage, MAX_FONT_BYTES, MAX_VIDEO_BYTES, parsePresetText, validateFields } from "../src/upload";
+import { checkClip, checkFont, checkImage, checkOverlay, checkVideo, checkWidgetImage, MAX_CLIP_BYTES, MAX_FONT_BYTES, MAX_VIDEO_BYTES, parsePresetText, validateFields } from "../src/upload";
 import { videoFormat } from "../src/video";
 import { makeJpeg, makePalette } from "./fixtures";
 
@@ -117,6 +117,29 @@ describe("parsePresetText", () => {
     expect(parsed.images).toEqual(["image-0"]);
   });
 
+  it("keeps clip references only on video widgets", () => {
+    const parsed = parsePresetText(
+      JSON.stringify({
+        ...base(),
+        widgets: [
+          { type: "video", wClip: "clip-0", imagePath: "/home/x/a.mp4" },
+          { type: "video", wClip: "clip-10" },
+          { type: "video" },
+          { type: "clock", wClip: "clip-1" },
+          { type: "image", wImage: "image-0", wClip: "clip-2" },
+        ],
+      }),
+    );
+    expect(parsed.widgets).toEqual([
+      { type: "video", wClip: "clip-0" },
+      { type: "video" },
+      { type: "video" },
+      { type: "clock" },
+      { type: "image", wImage: "image-0" },
+    ]);
+    expect(parsed.clips).toEqual(["clip-0"]);
+  });
+
   it("keeps a sanitized lockscreen layout and its image references", () => {
     const parsed = parsePresetText(
       JSON.stringify({
@@ -223,5 +246,19 @@ describe("videos", () => {
     expect(code(() => checkOverlay(png(1600, 900), 1600, 900))).toBe("ok");
     expect(code(() => checkOverlay(png(1601, 900), 1600, 900))).toBe("invalid_image");
     expect(code(() => checkOverlay(makeJpeg(10, 10), 1600, 900))).toBe("invalid_image");
+  });
+});
+
+describe("checkClip", () => {
+  const mp4 = (size: number) => {
+    const bytes = new Uint8Array(size);
+    bytes.set([0, 0, 0, 0x18, 0x66, 0x74, 0x79, 0x70, 0x69, 0x73, 0x6f, 0x6d]);
+    return new Blob([bytes]);
+  };
+
+  it("accepts videos up to the clip limit and rejects larger or non-video files", async () => {
+    expect(await checkClip(mp4(MAX_CLIP_BYTES))).toBe("mp4");
+    await expect(checkClip(mp4(MAX_CLIP_BYTES + 1))).rejects.toMatchObject({ code: "too_large" });
+    await expect(checkClip(new Blob([new Uint8Array(64)]))).rejects.toMatchObject({ code: "invalid_video" });
   });
 });

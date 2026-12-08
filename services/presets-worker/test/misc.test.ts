@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
   checkAccountAge,
+  checkClipQuota,
   checkImageQuota,
   checkUploadQuota,
   checkVideoQuota,
+  MAX_CLIP_BYTES_PER_DAY,
   MAX_LIVE,
   MAX_LIVE_VIDEO,
   MAX_PER_DAY,
@@ -24,7 +26,7 @@ import { EXPLORE_BUDGET, EXPLORE_MAX_DOWNLOADS, EXPLORE_SQL, pickExplore } from 
 import { COLOR_FILTER_SQL, FRESH_SQL, parseListQuery, TAG_FILTER_SQL, TOP_TAGS_SQL } from "../src/presets";
 
 describe("quota", () => {
-  const usage = (u: Partial<Usage> = {}): Usage => ({ live: 0, liveVideo: 0, today: 0, videosToday: 0, videoBytesToday: 0, ...u });
+  const usage = (u: Partial<Usage> = {}): Usage => ({ live: 0, liveVideo: 0, today: 0, videosToday: 0, videoBytesToday: 0, clipBytesToday: 0, ...u });
   it("allows under the limits", () => {
     expect(checkUploadQuota(usage())).toBeNull();
     expect(checkUploadQuota(usage({ live: MAX_LIVE - 1, today: MAX_PER_DAY - 1 }))).toBeNull();
@@ -51,6 +53,13 @@ describe("quota", () => {
     expect(checkVideoQuota(usage({ videoBytesToday: MAX_VIDEO_BYTES_PER_DAY - 10 }), 11)).toBe("quota_video");
     expect(checkVideoQuota(usage({ videosToday: MAX_VIDEOS_PER_DAY - 1 }), 1)).toBeNull();
     expect(checkVideoQuota(usage({ videosToday: MAX_VIDEOS_PER_DAY }), 1)).toBe("quota_video");
+  });
+  it("limits video widget bytes per day separately", () => {
+    expect(checkClipQuota(usage({ videoBytesToday: MAX_VIDEO_BYTES_PER_DAY }), MAX_CLIP_BYTES_PER_DAY)).toBeNull();
+    expect(checkClipQuota(usage({ clipBytesToday: MAX_CLIP_BYTES_PER_DAY - 10 }), 10)).toBeNull();
+    expect(checkClipQuota(usage({ clipBytesToday: MAX_CLIP_BYTES_PER_DAY - 10 }), 11)).toBe("quota_clip");
+    expect(checkClipQuota(usage({ clipBytesToday: MAX_CLIP_BYTES_PER_DAY }), 0)).toBeNull();
+    expect(checkVideoQuota(usage({ clipBytesToday: MAX_CLIP_BYTES_PER_DAY }), 1)).toBeNull();
   });
   it("requires accounts older than 30 days", () => {
     const now = Date.now();

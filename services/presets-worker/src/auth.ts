@@ -3,7 +3,7 @@ import { allowedOrigins, json, noContent } from "./http";
 import { ApiError } from "./errors";
 import { signState, verifyState } from "./state";
 import { randomHex, sha256Hex } from "./util";
-import { MAX_LIVE, MAX_LIVE_VIDEO, MAX_PER_DAY, MAX_VIDEO_BYTES_PER_DAY, MAX_VIDEOS_PER_DAY, usageOf } from "./quota";
+import { MAX_CLIP_BYTES_PER_DAY, MAX_LIVE, MAX_LIVE_VIDEO, MAX_PER_DAY, MAX_VIDEO_BYTES_PER_DAY, MAX_VIDEOS_PER_DAY, usageOf } from "./quota";
 
 export interface User {
   id: number;
@@ -190,6 +190,8 @@ export async function me(ctx: Ctx): Promise<Response> {
       maxVideosPerDay: MAX_VIDEOS_PER_DAY,
       videoToday: usage.videoBytesToday,
       maxVideoPerDay: MAX_VIDEO_BYTES_PER_DAY,
+      clipToday: usage.clipBytesToday,
+      maxClipPerDay: MAX_CLIP_BYTES_PER_DAY,
     },
   });
 }

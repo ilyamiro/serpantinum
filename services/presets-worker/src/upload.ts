@@ -10,9 +10,11 @@ import type { PresetRow } from "./presets";
 import { isValidTag, MAX_TAGS } from "./tags";
 import {
   checkAccountAge,
+  checkClipQuota,
   checkImageQuota,
   checkUploadQuota,
   checkVideoQuota,
+  MAX_CLIP_BYTES_PER_DAY,
   MAX_LIVE,
   MAX_LIVE_VIDEO,
   MAX_PER_DAY,
@@ -33,12 +35,15 @@ export const MAX_PRESET_BYTES = 256 * 1024;
 export const MAX_IMAGES = 10;
 export const MAX_IMAGE_BYTES = 2 * 1024 * 1024;
 export const MAX_VIDEO_BYTES = 50 * 1024 * 1024;
+export const MAX_CLIPS = 10;
+export const MAX_CLIP_BYTES = 10 * 1024 * 1024;
 export const MAX_OVERLAY_BYTES = 1536 * 1024;
 export const MAX_FONT_BYTES = 10 * 1024 * 1024;
 const MAX_IMAGE_EDGE = 2048;
 const IMAGE_NAME = /^image-[0-9]$/;
+const CLIP_NAME = /^clip-[0-9]$/;
 const MAX_REQUEST_BYTES =
-  MAX_WALLPAPER_BYTES + MAX_VIDEO_BYTES + MAX_OVERLAY_BYTES + (1 + LOCK_PREVIEW_FILES.length) * MAX_PREVIEW_BYTES + MAX_PRESET_BYTES + MAX_IMAGES * MAX_IMAGE_BYTES + MAX_FONT_BYTES + 64 * 1024;
+  MAX_WALLPAPER_BYTES + MAX_VIDEO_BYTES + MAX_OVERLAY_BYTES + (1 + LOCK_PREVIEW_FILES.length) * MAX_PREVIEW_BYTES + MAX_PRESET_BYTES + MAX_IMAGES * MAX_IMAGE_BYTES + MAX_CLIPS * MAX_CLIP_BYTES + MAX_FONT_BYTES + 64 * 1024;
 
 function asBlob(value: unknown): Blob | null {
   if (value && typeof value === "object" && "arrayBuffer" in value && "size" in value && "slice" in value) return value as Blob;
@@ -51,6 +56,15 @@ export async function checkVideo(blob: Blob): Promise<string> {
   }
   const format = videoFormat(new Uint8Array(await blob.slice(0, 64).arrayBuffer()));
   if (!format) throw new ApiError(422, "invalid_video", "Video wallpapers must be MP4, MOV, WebM or MKV.");
+  return format;
+}
+
+export async function checkClip(blob: Blob): Promise<string> {
+  if (blob.size > MAX_CLIP_BYTES) {
+    throw new ApiError(413, "too_large", `Video widgets can be at most ${MAX_CLIP_BYTES / 1024 / 1024} MB.`);
+  }
+  const format = videoFormat(new Uint8Array(await blob.slice(0, 64).arrayBuffer()));
+  if (!format) throw new ApiError(422, "invalid_video", "Video widgets must be MP4, MOV, WebM or MKV.");
   return format;
 }
 
@@ -107,15 +121,15 @@ export interface ParsedPreset {
   canvas: { width: number; height: number };
   lockscreen: Lockscreen | null;
   images: string[];
+  clips: string[];
 }
 
 function withImageRefs(widgets: Record<string, unknown>[]): Record<string, unknown>[] {
   return widgets.flatMap((widget) => {
-    if (widget.type !== "image") {
-      const { wImage: _, ...rest } = widget;
-      return [rest];
-    }
-    return typeof widget.wImage === "string" && IMAGE_NAME.test(widget.wImage) ? [widget] : [];
+    const { wImage, wClip, ...rest } = widget;
+    if (widget.type === "image") return typeof wImage === "string" && IMAGE_NAME.test(wImage) ? [{ ...rest, wImage }] : [];
+    if (widget.type === "video" && typeof wClip === "string" && CLIP_NAME.test(wClip)) return [{ ...rest, wClip }];
+    return [rest];
   });
 }
 
@@ -155,6 +169,7 @@ export function parsePresetText(text: string): ParsedPreset {
     canvas: canvasSize(data),
     lockscreen,
     images: [...new Set([...widgets.filter((w) => w.type === "image").map((w) => String(w.wImage)), ...lockImages])],
+    clips: [...new Set(widgets.filter((w) => typeof w.wClip === "string").map((w) => String(w.wClip)))],
   };
 }
 
@@ -288,6 +303,23 @@ export async function uploadPreset(ctx: Ctx): Promise<Response> {
     const info = checkWidgetImage(data);
     images.push({ name, file: `${name}.${info.ext}`, data, sha256: await sha256Hex(data), width: info.width, height: info.height });
   }
+  const clips: { name: string; file: string; data: Uint8Array; sha256: string }[] = [];
+  for (const name of parsed.clips) {
+    const blob = asBlob(form.get(name));
+    if (!blob) continue;
+    const format = await checkClip(blob);
+    const data = new Uint8Array(await blob.arrayBuffer());
+    clips.push({ name, file: `${name}.${format}`, data, sha256: await sha256Hex(data) });
+  }
+  const clipBytes = clips.reduce((n, clip) => n + clip.data.length, 0);
+  if (checkClipQuota(usage, clipBytes)) {
+    const left = Math.max(0, MAX_CLIP_BYTES_PER_DAY - usage.clipBytesToday);
+    throw new ApiError(
+      429,
+      "quota_clip",
+      `You can upload ${MAX_CLIP_BYTES_PER_DAY / 1024 / 1024} MB of video widgets per day. ${Math.floor(left / 1024 / 1024)} MB left today.`,
+    );
+  }
   const fontFamily = (parsed.settings.theme as Record<string, unknown> | undefined)?.fontFamily;
   const fontBlob = typeof fontFamily === "string" && fontFamily !== "" ? asBlob(form.get("font")) : null;
   let font: { file: string; data: Uint8Array; sha256: string } | null = null;
@@ -297,7 +329,14 @@ export async function uploadPreset(ctx: Ctx): Promise<Response> {
     font = { file: `font.${checkFont(data)}`, data, sha256: await sha256Hex(data) };
   }
   const imageNames = new Set(images.map((image) => image.name));
-  const widgets = parsed.widgets.filter((w) => w.type !== "image" || imageNames.has(String(w.wImage)));
+  const clipNames = new Set(clips.map((clip) => clip.name));
+  const widgets = parsed.widgets
+    .filter((w) => w.type !== "image" || imageNames.has(String(w.wImage)))
+    .map((w) => {
+      if (w.wClip === undefined || clipNames.has(String(w.wClip))) return w;
+      const { wClip: _, ...rest } = w;
+      return rest;
+    });
   const hasImage = (item: Record<string, unknown>) => item.iimage === "" || imageNames.has(String(item.iimage));
   const lockscreen = parsed.lockscreen
     ? { ...parsed.lockscreen, screen: parsed.lockscreen.screen.filter(hasImage), items: parsed.lockscreen.items.filter(hasImage) }
@@ -311,6 +350,7 @@ export async function uploadPreset(ctx: Ctx): Promise<Response> {
     canonicalJson({
       widgets,
       images: Object.fromEntries(images.map((image) => [image.name, image.sha256])),
+      ...(clips.length > 0 ? { clips: Object.fromEntries(clips.map((clip) => [clip.name, clip.sha256])) } : {}),
       ...(lockscreen ? { lockscreen } : {}),
     }),
   );
@@ -352,6 +392,9 @@ export async function uploadPreset(ctx: Ctx): Promise<Response> {
         },
       ]),
     ),
+    ...(clips.length > 0
+      ? { clips: Object.fromEntries(clips.map((clip) => [clip.name, { file: clip.file, url: storage.assetUrl(id, clip.file), sha256: clip.sha256 }])) }
+      : {}),
     wallpaper: {
       file: "wallpaper.jpg",
       url: urls.wallpaperUrl,
@@ -373,6 +416,7 @@ export async function uploadPreset(ctx: Ctx): Promise<Response> {
       wallpaperSha256,
       images: [
         ...images.map((image) => ({ file: image.file, data: image.data })),
+        ...clips.map((clip) => ({ file: clip.file, data: clip.data })),
         ...(overlay ? [{ file: OVERLAY_FILE, data: overlay }] : []),
         ...lockPreviews,
         ...(font ? [{ file: font.file, data: font.data }] : []),
@@ -415,7 +459,12 @@ export async function uploadPreset(ctx: Ctx): Promise<Response> {
         overlay ? storage.assetUrl(id, OVERLAY_FILE) : null,
         lockPreviews.length > 0 ? JSON.stringify(lockPreviews.map((image) => storage.assetUrl(id, image.file))) : null,
       ),
-      ctx.env.DB.prepare("INSERT INTO uploads(user_id, created, video_bytes) VALUES (?, ?, ?)").bind(user.id, now, videoBlob ? videoBlob.size : 0),
+      ctx.env.DB.prepare("INSERT INTO uploads(user_id, created, video_bytes, clip_bytes) VALUES (?, ?, ?, ?)").bind(
+        user.id,
+        now,
+        videoBlob ? videoBlob.size : 0,
+        clipBytes,
+      ),
       bumpListVersionStatement(ctx.env),
     ]);
   } catch (error) {

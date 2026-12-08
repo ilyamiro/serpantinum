@@ -20,10 +20,13 @@ const MAX_VIDEO_BYTES = 50 * 1024 * 1024;
 const MAX_BUNDLE_BYTES = 40 * 1024 * 1024 + MAX_VIDEO_BYTES;
 const MAX_ENTRY_BYTES = 40 * 1024 * 1024;
 const MAX_UNPACKED_BYTES = 80 * 1024 * 1024 + MAX_VIDEO_BYTES;
-const BUNDLE_ENTRY = /^(preset\.json|bar\.png|dock\.png|widgets\.png|lock-[01]\.png|wallpaper\.(jpe?g|png|webp|mp4|webm|mkv|mov)|images\/image-[0-9]\.(jpe?g|png|webp)|fonts\/font\.(ttf|otf|ttc))$/i;
+const BUNDLE_ENTRY = /^(preset\.json|bar\.png|dock\.png|widgets\.png|lock-[01]\.png|wallpaper\.(jpe?g|png|webp|mp4|webm|mkv|mov)|images\/image-[0-9]\.(jpe?g|png|webp)|clips\/clip-[0-9]\.(mp4|webm|mkv|mov)|fonts\/font\.(ttf|otf|ttc))$/i;
 const VIDEO_NAME = /\.(mp4|webm|mkv|mov)$/i;
 const MAX_OVERLAY_BYTES = 1536 * 1024;
 const IMAGE_NAME = /^image-[0-9]$/;
+const CLIP_NAME = /^clip-[0-9]$/;
+const CLIP_ENTRY = /^clips\//i;
+const MAX_CLIP_BYTES = 10 * 1024 * 1024;
 const MAX_IMAGE_BYTES = 2 * 1024 * 1024;
 const MAX_IMAGE_EDGE = 2048;
 const MAX_WALLPAPER_BYTES = 10 * 1024 * 1024;
@@ -75,6 +78,10 @@ function megabytes(bytes: number): string {
 
 function videoTooLarge(bytes: number): string {
   return `The video wallpaper is ${megabytes(bytes)}. Video wallpapers can be at most ${megabytes(MAX_VIDEO_BYTES)}.`;
+}
+
+function clipTooLarge(bytes: number): string {
+  return `A video widget is ${megabytes(bytes)}. Video widgets can be at most ${megabytes(MAX_CLIP_BYTES)}.`;
 }
 
 function isVideoFile(file: File): boolean {
@@ -296,6 +303,18 @@ function widgetImages(bundle: Bundle): Record<string, string> {
   return found;
 }
 
+function widgetClips(bundle: Bundle): Record<string, string> {
+  const widgets = Array.isArray(bundle.manifest.widgets) ? bundle.manifest.widgets : [];
+  const found: Record<string, string> = {};
+  for (const widget of widgets) {
+    const name = widget && typeof widget === 'object' ? (widget as {wClip?: unknown}).wClip : undefined;
+    if (typeof name !== 'string' || !CLIP_NAME.test(name) || found[name]) continue;
+    const file = Object.keys(bundle.files).find((key) => key.toLowerCase().startsWith(`clips/${name}.`));
+    if (file) found[name] = file;
+  }
+  return found;
+}
+
 async function sha256Hex(blob: Blob): Promise<string> {
   const digest = await crypto.subtle.digest('SHA-256', await blob.arrayBuffer());
   return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join('');
@@ -304,10 +323,15 @@ async function sha256Hex(blob: Blob): Promise<string> {
 function parseBundle(buffer: Uint8Array): Bundle {
   let files: Record<string, Uint8Array>;
   let oversizedVideo = 0;
+  let oversizedClip = 0;
   try {
     let total = 0;
     files = unzipSync(buffer, {
       filter: (entry) => {
+        if (CLIP_ENTRY.test(entry.name) && entry.originalSize > MAX_CLIP_BYTES) {
+          oversizedClip = entry.originalSize;
+          return false;
+        }
         const video = VIDEO_NAME.test(entry.name);
         if (video && entry.originalSize > MAX_VIDEO_BYTES) {
           oversizedVideo = entry.originalSize;
@@ -321,6 +345,7 @@ function parseBundle(buffer: Uint8Array): Bundle {
   } catch {
     throw new Error('This file is not a valid preset bundle.');
   }
+  if (oversizedClip > 0) throw new Error(`${clipTooLarge(oversizedClip)} Choose a shorter or smaller video and share the preset again.`);
   if (oversizedVideo > 0) throw new Error(`${videoTooLarge(oversizedVideo)} Choose a shorter or smaller video and share the preset again.`);
   const raw = files['preset.json'];
   if (!raw) throw new Error('The bundle has no preset.json.');
@@ -540,6 +565,7 @@ function Upload(): ReactNode {
 
   const quota = session.me?.quota;
   const videoLeft = quota?.maxVideoPerDay ? Math.max(0, quota.maxVideoPerDay - (quota.videoToday ?? 0)) : MAX_VIDEO_BYTES;
+  const clipLeft = quota?.maxClipPerDay ? Math.max(0, quota.maxClipPerDay - (quota.clipToday ?? 0)) : Infinity;
   const quotaFull =
     !!quota &&
     (isVideo
@@ -577,6 +603,15 @@ function Upload(): ReactNode {
       if (video && video.size > videoLeft) {
         setError(
           `You can upload ${megabytes(quota?.maxVideoPerDay ?? MAX_VIDEO_BYTES)} of video per day and have ${Math.floor(videoLeft / 1024 / 1024)} MB left today. This video is ${megabytes(video.size)}.`,
+        );
+        setSubmitting(false);
+        return;
+      }
+      const clips = Object.entries(widgetClips(bundle));
+      const clipBytes = clips.reduce((n, [, file]) => n + bundle.files[file].length, 0);
+      if (clipBytes > clipLeft) {
+        setError(
+          `You can upload ${megabytes(quota?.maxClipPerDay ?? 0)} of video widgets per day and have ${Math.floor(clipLeft / 1024 / 1024)} MB left today. The video widgets in this preset are ${megabytes(clipBytes)}.`,
         );
         setSubmitting(false);
         return;
@@ -630,6 +665,7 @@ function Upload(): ReactNode {
       }
       lockPreviews.forEach((blob, index) => form.set(`lockPreview${index}`, blob, `lock-${index}.jpg`));
       for (const [name, blob] of images) form.set(name, blob, `${name}.${blob.type === 'image/png' ? 'png' : 'jpg'}`);
+      for (const [name, file] of clips) form.set(name, toBlob(bundle.files[file], file), file.slice(6));
       if (bundleFont) form.set('font', new Blob([bundle.files[bundleFont] as BlobPart], {type: 'application/octet-stream'}), bundleFont.slice(6));
       const created = await apiFetch<PresetDetail>(base, '/v1/presets', {method: 'POST', body: form});
       setCachedDetail(created);
@@ -686,6 +722,9 @@ function Upload(): ReactNode {
           Image presets {quota.live} of {quota.maxLive}, {quota.today} of {quota.maxPerDay} today
           {quota.maxLiveVideo
             ? ` · Video presets ${quota.liveVideo ?? 0} of ${quota.maxLiveVideo}, ${quota.videosToday ?? 0} of ${quota.maxVideosPerDay ?? 0} today (${Math.ceil((quota.videoToday ?? 0) / 1024 / 1024)} of ${megabytes(quota.maxVideoPerDay ?? 0)})`
+            : ''}
+          {quota.maxClipPerDay
+            ? ` · Video widgets ${Math.ceil((quota.clipToday ?? 0) / 1024 / 1024)} of ${megabytes(quota.maxClipPerDay)} today`
             : ''}
         </p>
       )}
