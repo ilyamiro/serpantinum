@@ -1,6 +1,7 @@
 pragma Singleton
 import QtQuick
 import Quickshell
+import Quickshell.Io
 import Quickshell.Wayland
 import Quickshell.Hyprland
 import "../../"
@@ -26,10 +27,13 @@ Item {
     property int workspacesRevision: 0
     property int _fullscreenRevision: 0
     property bool _ready: false
+    property bool _startupPowerRestored: false
+    property int _startupPowerRetries: 0
 
     Component.onCompleted: {
         _ready = true;
         _syncActiveToplevelTarget();
+        _maybeRestoreMonitorPower();
     }
 
     Component.onDestruction: {
@@ -543,6 +547,68 @@ Item {
         return mList;
     }
 
+    function _hasDisabledMonitorSetting() {
+        if (typeof Config === "undefined") return false;
+        let ds = Config.getSetting("display", null);
+        if (!ds || !ds.monitors || typeof ds.monitors !== "object") return false;
+        let keys = Object.keys(ds.monitors);
+        for (let i = 0; i < keys.length; i++) {
+            let m = ds.monitors[keys[i]];
+            if (m && m.powerEnabled === false) return true;
+        }
+        return false;
+    }
+
+    function _maybeRestoreMonitorPower() {
+        if (root._startupPowerRestored || !root._ready || root.name === "unknown") return;
+        if (typeof Config === "undefined") return;
+        let hasDisabled = root._hasDisabledMonitorSetting();
+        if (!Config.dataReady && !hasDisabled) return;
+
+        root._startupPowerRestored = true;
+        if (!hasDisabled) return;
+
+        if (!startupOutputQueryProc.running) {
+            startupOutputQueryProc.running = true;
+        }
+    }
+
+    function _applyStartupMonitorPower(outputs) {
+        if (typeof Config === "undefined") return;
+        let ds = Config.getSetting("display", null);
+        if (!ds || !ds.monitors || typeof ds.monitors !== "object") return;
+        if (!Array.isArray(outputs) || outputs.length <= 1) return;
+
+        let monitors = ds.monitors;
+        let toDisable = [];
+        let remainingActive = 0;
+
+        for (let i = 0; i < outputs.length; i++) {
+            let m = outputs[i];
+            if (!m || !m.name) continue;
+            let wantOff = Boolean(monitors[m.name] && monitors[m.name].powerEnabled === false);
+            if (wantOff) {
+                if (m.active) toDisable.push(m);
+            } else {
+                if (m.active) remainingActive++;
+            }
+        }
+
+        // Never disable the last active monitor (e.g. external display unplugged before reboot).
+        if (remainingActive < 1 || toDisable.length === 0) return;
+
+        let cmds = [];
+        for (let i = 0; i < toDisable.length; i++) {
+            let m = toDisable[i];
+            let modeStr = (m.dimensions && m.framerate) ? (m.dimensions + "@" + m.framerate) : "preferred";
+            let cmd = root.outputEnableCommand(m.name, false, modeStr, m.scale);
+            if (cmd !== "") cmds.push(cmd);
+        }
+        if (cmds.length > 0) {
+            Quickshell.execDetached(["bash", "-c", cmds.join("; ")]);
+        }
+    }
+
     function outputEnableCommand(name, enabled, modeStr, scaleVal) {
         if (!name) return "";
         if (root.name === "niri") {
@@ -692,5 +758,40 @@ Item {
         ignoreUnknownSignals: true
         function onFullscreenChanged() { root._fullscreenRevision++; }
         function onScreensChanged() { root._fullscreenRevision++; }
+    }
+
+    Process {
+        id: startupOutputQueryProc
+        running: false
+        command: ["bash", "-c", root.outputQueryCommand()]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                let outputs = root.parseOutputsJson(this.text);
+                if (outputs.length === 0 && root._startupPowerRetries < 3) {
+                    root._startupPowerRetries++;
+                    startupPowerRetryTimer.restart();
+                    return;
+                }
+                root._applyStartupMonitorPower(outputs);
+            }
+        }
+    }
+
+    Timer {
+        id: startupPowerRetryTimer
+        interval: 500
+        repeat: false
+        onTriggered: {
+            if (!startupOutputQueryProc.running) {
+                startupOutputQueryProc.running = true;
+            }
+        }
+    }
+
+    Connections {
+        target: typeof Config !== "undefined" ? Config : null
+        ignoreUnknownSignals: true
+        function onSettingsLoaded() { root._maybeRestoreMonitorPower(); }
+        function onDataReadyChanged() { root._maybeRestoreMonitorPower(); }
     }
 }
