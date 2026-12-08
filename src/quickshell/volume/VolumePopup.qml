@@ -77,10 +77,14 @@ HostedPanel {
     }
 
     property string activeTab: "outputs"
-    readonly property int activeTabIndex: activeTab === "outputs" ? 0 : (activeTab === "inputs" ? 1 : 2)
+    readonly property int activeTabIndex: tabIndexOf(activeTab)
+
+    function tabIndexOf(tab) {
+        return tab === "outputs" ? 0 : (tab === "inputs" ? 1 : 2);
+    }
 
     onActiveTabChanged: {
-        let newIndex = window.activeTabIndex;
+        let newIndex = window.tabIndexOf(window.activeTab);
         if (bodyLoader.item) {
             bodyLoader.item.syncTabIndex(newIndex);
             bodyLoader.item.pokeGlass();
