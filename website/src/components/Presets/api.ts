@@ -24,9 +24,23 @@ const SESSION_CACHE_TTL_MS = 60_000;
 const TAGS_CACHE_TTL_MS = 300_000;
 
 let cachedSession: {token: string; me: Me; expires: number} | null = null;
+let likedIds: Set<string> | null = null;
 let inflightSession: {token: string; promise: Promise<Me>} | null = null;
 const tagsMemoryCache = new Map<string, {tags: TagCount[]; expires: number}>();
 const tagsInflightMap = new Map<string, Promise<TagCount[]>>();
+
+export function rememberLike(id: string, liked: boolean): void {
+  if (!likedIds) likedIds = new Set();
+  if (liked) likedIds.add(id);
+  else likedIds.delete(id);
+}
+
+export function personalizeDetail(detail: PresetDetail, me: Me | null): PresetDetail {
+  if (!me || !likedIds) return detail;
+  const likedByMe = likedIds.has(detail.id);
+  const mine = me.login.toLowerCase() === detail.author.login.toLowerCase();
+  return detail.likedByMe === likedByMe && detail.mine === mine ? detail : {...detail, likedByMe, mine};
+}
 
 export function consumeBootPrefetch<T>(url: string): Promise<T> | null {
   if (typeof window === 'undefined') return null;
@@ -137,6 +151,7 @@ export interface Me {
   avatar: string;
   isAdmin: boolean;
   banned: boolean;
+  liked?: string[];
   quota: {
     live: number;
     maxLive: number;
@@ -298,6 +313,7 @@ export function useSession(): SessionState {
       const token = getSession();
       if (!token) {
         cachedSession = null;
+        likedIds = null;
         setSignedIn(false);
         setMe(null);
         return;
@@ -320,11 +336,13 @@ export function useSession(): SessionState {
         }
         const data = await promise;
         cachedSession = {token, me: data, expires: Date.now() + SESSION_CACHE_TTL_MS};
+        likedIds = new Set(data.liked ?? []);
         setMe(data);
         setSignedIn(true);
       } catch (error) {
         if (error instanceof ApiError && error.status === 401) {
           cachedSession = null;
+          likedIds = null;
           setSession(null);
           setSignedIn(false);
           setMe(null);
@@ -353,6 +371,7 @@ export function useSession(): SessionState {
       setSession(null);
     }
     cachedSession = null;
+    likedIds = null;
     setSession(null);
     setSignedIn(false);
     setMe(null);

@@ -1,4 +1,5 @@
 import {
+  ApiError,
   apiFetch,
   consumeBootPrefetch,
   getSession,
@@ -30,6 +31,10 @@ export interface CommentItem {
 export interface CommentPage {
   comments: CommentItem[];
   next: number | null;
+}
+
+interface DetailResponse extends PresetDetail {
+  commentPage?: CommentPage;
 }
 
 export interface BrowsePage {
@@ -195,12 +200,17 @@ export function fetchPresetDetail(base: string, id: string, force = false): Prom
     if (inflight) return inflight;
   }
   const path = `/v1/presets/${encodeURIComponent(id)}`;
-  const boot = !force ? consumeBootPrefetch<PresetDetail | null>(`${base}${path}`) : null;
-  const loader = boot
-    ? boot.then((val) => val ?? apiFetch<PresetDetail>(base, path))
-    : apiFetch<PresetDetail>(base, path);
+  const publicPath = `${path}?comments=1`;
+  const load = () =>
+    apiFetch<DetailResponse>(base, publicPath, {auth: false}).catch((error) => {
+      if (error instanceof ApiError && error.status === 404 && getSession()) return apiFetch<DetailResponse>(base, path);
+      throw error;
+    });
+  const boot = !force ? consumeBootPrefetch<DetailResponse | null>(`${base}${publicPath}`) : null;
+  const loader = boot ? boot.then((val) => val ?? load()) : load();
   const promise = loader
-    .then((data) => {
+    .then(({commentPage, ...data}) => {
+      if (commentPage) commentsCache.set(id, {value: commentPage, expires: Date.now() + COMMENTS_TTL_MS});
       detailCache.set(key, {value: data, expires: Date.now() + DETAIL_TTL_MS});
       summaryMap.set(data.id, data);
       if (data.previewUrl) preloadImage(data.previewUrl, 'detail');
@@ -352,10 +362,13 @@ export function fetchCommentsPage(
   }
   const query = before ? `?before=${before}` : '';
   const path = `/v1/presets/${encodeURIComponent(presetId)}/comments${query}`;
-  const boot = before === null && !useAuth ? consumeBootPrefetch<CommentPage | null>(`${base}${path}`) : null;
-  const loader = boot
-    ? boot.then((val) => val ?? apiFetch<CommentPage>(base, path, {auth: useAuth}))
-    : apiFetch<CommentPage>(base, path, {auth: useAuth});
+  const request = () => apiFetch<CommentPage>(base, path, {auth: useAuth});
+  const loader =
+    before === null && !useAuth
+      ? fetchPresetDetail(base, presetId)
+          .catch(() => null)
+          .then(() => getCachedComments(presetId) ?? request())
+      : request();
   const promise = loader
     .then((page) => {
       if (before === null) {
@@ -454,5 +467,4 @@ export function prefetchPreset(base: string, preset: PresetSummary): void {
   rememberSummaries([preset]);
   if (preset.previewUrl) preloadImage(preset.previewUrl, 'detail');
   void fetchPresetDetail(base, preset.id).catch(() => {});
-  void fetchCommentsPage(base, preset.id, null, false).catch(() => {});
 }

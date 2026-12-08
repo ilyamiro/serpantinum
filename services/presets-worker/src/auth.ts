@@ -169,12 +169,16 @@ export async function logout(ctx: Ctx): Promise<Response> {
 
 export async function me(ctx: Ctx): Promise<Response> {
   const user = await requireUser(ctx);
-  const usage = await usageOf(ctx.env.DB, user.id, Date.now());
+  const [usage, liked] = await Promise.all([
+    usageOf(ctx.env.DB, user.id, Date.now()),
+    ctx.env.DB.prepare("SELECT preset_id FROM likes WHERE user_id = ?").bind(user.id).all<{ preset_id: string }>(),
+  ]);
   return json({
     login: user.login,
     avatar: user.avatar,
     isAdmin: user.isAdmin,
     banned: !!user.banned,
+    liked: liked.results.map((row) => row.preset_id),
     quota: {
       live: usage.live,
       maxLive: MAX_LIVE,

@@ -295,11 +295,17 @@ expect_eq "like twice is idempotent" "$(req PUT "/v1/presets/$ID1/like" "$TOKEN_
 expect_eq "second user like" "$(req PUT "/v1/presets/$ID1/like" "$TOKEN_CAROL")/$(jq .likes "$BODY")" "200/2"
 req GET "/v1/presets/$ID1" "$TOKEN_BOB" >/dev/null
 expect_eq "likedByMe true" "$(jq .likedByMe "$BODY")" true
+req GET /v1/me "$TOKEN_BOB" >/dev/null
+expect_eq "liked ids in /v1/me" "$(jq -r '.liked | join(",")' "$BODY")" "$ID1"
+req GET /v1/me "$TOKEN_ALICE" >/dev/null
+expect_eq "liked ids are per user" "$(jq '.liked | length' "$BODY")" 0
 expect_eq "liked filter needs auth" "$(req GET '/v1/presets?liked=1' '')" 401
 expect_eq "liked filter" "$(req GET '/v1/presets?liked=1' "$TOKEN_BOB")/$(jq -r '[.presets[].id] | join(",")' "$BODY")" "200/$ID1"
 expect_eq "liked filter is per user" "$(req GET '/v1/presets?liked=1' "$TOKEN_ALICE")/$(jq '.presets | length' "$BODY")" "200/0"
 expect_eq "unlike" "$(req DELETE "/v1/presets/$ID1/like" "$TOKEN_BOB")/$(jq .likes "$BODY")" "200/1"
 expect_eq "unlike twice is idempotent" "$(req DELETE "/v1/presets/$ID1/like" "$TOKEN_BOB")/$(jq .likes "$BODY")" "200/1"
+req GET /v1/me "$TOKEN_BOB" >/dev/null
+expect_eq "unlike leaves /v1/me liked" "$(jq '.liked | length' "$BODY")" 0
 
 echo "comments"
 comment() { req POST "/v1/presets/$1/comments" "$2" -H 'Content-Type: application/json' -d "$3"; }
@@ -316,6 +322,15 @@ DAVE_COMMENT=$(jq -r .id "$BODY")
 expect_eq "comment on unknown preset" "$(comment zzzzzzzzzz "$TOKEN_ALICE" '{"body":"hi"}')" 404
 expect_eq "list comments newest first" "$(req GET "/v1/presets/$ID1/comments" '')/$(jq -r '[.comments[].body] | join(",")' "$BODY")/$(jq .next "$BODY")" "200/love it,nice,cool preset/null"
 expect_eq "list comments before cursor" "$(req GET "/v1/presets/$ID1/comments?before=$CAROL_COMMENT" '')/$(jq -r '[.comments[].body] | join(",")' "$BODY")" "200/cool preset"
+detail_comments() { req GET "/v1/presets/$1?comments=1" "${2:-}" >/dev/null; jq -r 'if has("commentPage") then ([.commentPage.comments[].body] | join(",")) + "/" + (.commentPage.next | tostring) else "none" end' "$BODY"; }
+expect_eq "detail with comments" "$(detail_comments "$ID1")" "love it,nice,cool preset/null"
+expect_eq "detail with comments keeps detail fields" "$(jq -r '[.id, .comments, .likedByMe, .mine] | @csv' "$BODY")" "\"$ID1\",3,false,false"
+ccontrol=$(curl -s -o /dev/null -D - "$BASE/v1/presets/$ID1?comments=1" | tr -d '\r' | awk -F': ' 'tolower($1)=="cache-control"{print $2}')
+expect_eq "detail with comments is not kept by browsers" "$ccontrol" "no-cache"
+expect_eq "cached detail with comments" "$(detail_comments "$ID1")" "love it,nice,cool preset/null"
+expect_eq "plain detail has no comment page" "$(req GET "/v1/presets/$ID1" '')/$(jq 'has("commentPage")' "$BODY")" "200/false"
+expect_eq "signed-in detail ignores comments=1" "$(detail_comments "$ID1" "$TOKEN_ALICE")/$(jq .mine "$BODY")" "none/true"
+expect_eq "detail with comments on unknown preset" "$(req GET "/v1/presets/zzzzzzzzzz?comments=1" '')" 404
 expect_eq "other users cannot delete a comment" "$(req DELETE "/v1/presets/$ID1/comments/$BOB_COMMENT" "$TOKEN_DAVE")" 403
 expect_eq "author deletes own comment" "$(req DELETE "/v1/presets/$ID1/comments/$BOB_COMMENT" "$TOKEN_BOB")" 204
 expect_eq "preset owner deletes a comment" "$(req DELETE "/v1/presets/$ID1/comments/$DAVE_COMMENT" "$TOKEN_ALICE")" 204
@@ -323,12 +338,14 @@ expect_eq "deleted comment is gone" "$(req DELETE "/v1/presets/$ID1/comments/$DA
 expect_eq "comment on another preset's path" "$(req DELETE "/v1/presets/$ID3/comments/$CAROL_COMMENT" "$TOKEN_ADMIN")" 404
 req GET "/v1/presets/$ID1/comments" '' >/dev/null
 expect_eq "remaining comments" "$(jq -r '[.comments[].body] | join(",")' "$BODY")" "nice"
+expect_eq "deleting evicts the detail with comments" "$(detail_comments "$ID1")/$(jq .comments "$BODY")" "nice/null/1"
 expect_eq "comment count on the preset" "$(req GET "/v1/presets/$ID1" '')/$(jq .comments "$BODY")" "200/1"
 list_count() { req GET '/v1/presets?author=alice&sort=new' '' >/dev/null; jq -r --arg id "$ID1" ".presets[] | select(.id == \$id) | .$1" "$BODY"; }
 expect_eq "cached list has the comment count" "$(list_count comments)" 1
 TOKEN_ERIN=$(login_as erin)
 comment "$ID1" "$TOKEN_ERIN" '{"body":"great"}' >/dev/null
 ERIN_COMMENT=$(jq -r .id "$BODY")
+expect_eq "new comment evicts the detail with comments" "$(detail_comments "$ID1")" "great,nice/null"
 expect_eq "new comment refreshes the cached list" "$(list_count comments)" 2
 expect_eq "deleting refreshes the cached list" "$(req DELETE "/v1/presets/$ID1/comments/$ERIN_COMMENT" "$TOKEN_ERIN")/$(list_count comments)" "204/1"
 LIKES_BEFORE=$(list_count likes)
@@ -355,6 +372,7 @@ req GET "/v1/presets/$ID2" '' >/dev/null
 expect_eq "still visible after 2 distinct reports" "$(jq -r .id "$BODY")" "$ID2"
 expect_eq "report 3" "$(req POST "/v1/presets/$ID2/report" "$TOKEN_DAVE" -H 'Content-Type: application/json' -d '{"reason":"spam"}')" 204
 expect_eq "hidden after 3 reports (anonymous)" "$(req GET "/v1/presets/$ID2" '')" 404
+expect_eq "hidden detail with comments (anonymous)" "$(req GET "/v1/presets/$ID2?comments=1" '')" 404
 expect_eq "owner still sees hidden preset" "$(req GET "/v1/presets/$ID2" "$TOKEN_ALICE")/$(jq .hidden "$BODY")" "200/true"
 req GET '/v1/presets?author=alice&sort=new' '' >/dev/null
 expect_eq "hidden preset left the list" "$(jq '.presets | length' "$BODY")" 2
