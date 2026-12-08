@@ -440,6 +440,109 @@ Item {
         return "echo '[]'";
     }
 
+    function parseOutputsJson(rawText) {
+        let mList = [];
+        if (!rawText) return mList;
+        try {
+            let data = JSON.parse(String(rawText).trim());
+            if (root.name === "niri") {
+                if (data && typeof data === "object" && !Array.isArray(data)) {
+                    let keys = Object.keys(data);
+                    for (let i = 0; i < keys.length; i++) {
+                        let k = keys[i];
+                        let item = data[k];
+                        if (!item) continue;
+                        let modeIdx = (item.current_mode !== undefined && item.current_mode !== null) ? item.current_mode : 0;
+                        let modes = item.modes || [];
+                        let m = modes[modeIdx] || modes[0] || {};
+                        let w = m.width || 0;
+                        let h = m.height || 0;
+                        let rr = m.refresh_rate ? Math.round(m.refresh_rate / 1000) : 60;
+                        let sc = item.scale !== undefined ? item.scale : 1.0;
+                        let isOff = item.active === false || item.is_active === false || (modes.length > 0 && (item.current_mode === null || item.current_mode === undefined));
+                        mList.push({
+                            name: k,
+                            dimensions: w + "x" + h,
+                            framerate: rr.toString(),
+                            scale: sc,
+                            active: !isOff
+                        });
+                    }
+                }
+            } else if (root.name === "mango") {
+                if (Array.isArray(data)) {
+                    for (let i = 0; i < data.length; i++) {
+                        let item = data[i];
+                        mList.push({
+                            name: item.name || "",
+                            dimensions: (item.width || 0) + "x" + (item.height || 0),
+                            framerate: "60",
+                            scale: item.scale !== undefined ? item.scale : 1.0,
+                            active: item.active !== false
+                        });
+                    }
+                }
+            } else if (root.name === "umbriel") {
+                if (Array.isArray(data)) {
+                    for (let i = 0; i < data.length; i++) {
+                        let item = data[i];
+                        let modes = item.modes || [];
+                        let cm = modes.find(m => m.current) || {};
+                        let rr = cm.refresh_mhz ? Math.round(cm.refresh_mhz / 1000) : 60;
+                        mList.push({
+                            name: item.name || "",
+                            dimensions: (cm.width || 0) + "x" + (cm.height || 0),
+                            framerate: rr.toString(),
+                            scale: item.scale !== undefined ? item.scale : 1.0,
+                            active: item.enabled !== false
+                        });
+                    }
+                }
+            } else if (root.name === "sway") {
+                if (Array.isArray(data)) {
+                    for (let i = 0; i < data.length; i++) {
+                        let item = data[i];
+                        let name = item.name || "";
+                        let cm = item.current_mode || {};
+                        let w = cm.width || (item.rect ? item.rect.width : 0) || 0;
+                        let h = cm.height || (item.rect ? item.rect.height : 0) || 0;
+                        let rr = cm.refresh ? Math.round(cm.refresh / 1000) : 60;
+                        let sc = item.scale !== undefined ? item.scale : 1.0;
+                        let isOff = item.active === false;
+                        mList.push({
+                            name: name,
+                            dimensions: w + "x" + h,
+                            framerate: rr.toString(),
+                            scale: sc,
+                            active: !isOff
+                        });
+                    }
+                }
+            } else if (root.name === "hyprland") {
+                if (Array.isArray(data)) {
+                    for (let i = 0; i < data.length; i++) {
+                        let item = data[i];
+                        let name = item.name || "";
+                        let w = item.width || 0;
+                        let h = item.height || 0;
+                        let rr = item.refreshRate ? Math.round(item.refreshRate) : 60;
+                        let sc = item.scale !== undefined ? item.scale : 1.0;
+                        let isOff = item.disabled === true;
+                        mList.push({
+                            name: name,
+                            dimensions: w + "x" + h,
+                            framerate: rr.toString(),
+                            scale: sc,
+                            active: !isOff
+                        });
+                    }
+                }
+            }
+        } catch (e) {
+        }
+        return mList;
+    }
+
     function outputEnableCommand(name, enabled, modeStr, scaleVal) {
         if (!name) return "";
         if (root.name === "niri") {
