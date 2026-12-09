@@ -13,7 +13,14 @@ Scope {
     readonly property var activeWidgetsModel: (redactorWindowLoader.item && redactorWindowLoader.item.activeWidgetsModel) ? redactorWindowLoader.item.activeWidgetsModel : null
 
     function open(mon, widgetId) {
-        root.targetMonitorName = (mon && typeof mon === "string") ? mon.trim() : "";
+        let target = (mon && typeof mon === "string") ? mon.trim() : "";
+        if (target === "" && root.isActive) {
+            target = root.targetMonitorName;
+        } else if (target === "" && String(Quickshell.env("QS_WIDGET_MONITOR") || "").trim() === "") {
+            let focused = Compositor.focusedScreen();
+            target = focused ? focused.name : "";
+        }
+        root.targetMonitorName = target;
         root.targetSelectedWidgetId = (widgetId && typeof widgetId === "string") ? widgetId.trim() : "";
 
         if (redactorWindowLoader.item) {
@@ -34,7 +41,6 @@ Scope {
             rm.selectedId = "";
         }
         root.targetSelectedWidgetId = "";
-        root.targetMonitorName = "";
         root.isActive = false;
         Qt.callLater(gc);
     }

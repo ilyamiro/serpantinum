@@ -386,7 +386,7 @@ Item {
         let settings = root.sanitize(preset.settings);
         let finalSettings = Object.keys(settings).length > 0 ? root.withInstalledDockApps(root.withPresetVisuals(settings)) : null;
         let widgets = root.withWidgetImages(root.sanitizeWidgets(preset.widgets), preset);
-        let screen = Quickshell.screens.length > 0 ? Quickshell.screens[0] : null;
+        let screen = Compositor.focusedScreen();
         let monKey = screen ? screen.name.replace(/[^a-zA-Z0-9_-]/g, "_") : "";
         let fittedWidgets = screen ? root.fitWidgets(widgets, preset, settings, screen) : null;
         let lockData = root.withLockImages(root.sanitizeLockscreen(preset.lockscreen), preset);
