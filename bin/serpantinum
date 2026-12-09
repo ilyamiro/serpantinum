@@ -11,6 +11,11 @@ if [ -z "$SERPANTINUM_DIR" ] || [ ! -f "$SERPANTINUM_DIR/scripts/caching.sh" ]; 
     export SERPANTINUM_DIR="$TREE_ROOT/src"
 fi
 
+DAEMON_RUN_DIR="${XDG_RUNTIME_DIR:-/tmp}"
+[ -d "$DAEMON_RUN_DIR" ] || DAEMON_RUN_DIR="/tmp"
+DAEMON_PID_FILE="$DAEMON_RUN_DIR/serpantinumd.pid"
+LEGACY_PID_FILE="/tmp/serpantinumd.pid"
+
 is_alive() {
     local pid="$1"
     [ -n "$pid" ] || return 1
@@ -21,9 +26,17 @@ is_alive() {
     return 0
 }
 
+legacy_daemon_pid() {
+    [ "$LEGACY_PID_FILE" != "$DAEMON_PID_FILE" ] || return 0
+    local pid
+    pid="$(cat "$LEGACY_PID_FILE" 2>/dev/null)"
+    is_alive "$pid" && [[ "$(tr '\0' ' ' < "/proc/$pid/cmdline" 2>/dev/null)" == *serpantinumd* ]] && echo "$pid"
+}
+
 ensure_daemon() {
     local pid=""
-    [ -f "/tmp/serpantinumd.pid" ] && read -r pid < "/tmp/serpantinumd.pid" 2>/dev/null
+    [ -f "$DAEMON_PID_FILE" ] && read -r pid < "$DAEMON_PID_FILE" 2>/dev/null
+    is_alive "$pid" || pid="$(legacy_daemon_pid)"
 
     if [ -z "$pid" ] || ! is_alive "$pid"; then
         [ "$VERBOSE" = true ] && echo "$(t "cli.starting_daemon")"
@@ -31,7 +44,7 @@ ensure_daemon() {
 
         local count=0
         while [ "$count" -lt 15 ]; do
-            if [ -f "/tmp/serpantinumd.pid" ] && is_alive "$(cat "/tmp/serpantinumd.pid" 2>/dev/null)"; then
+            if [ -f "$DAEMON_PID_FILE" ] && is_alive "$(cat "$DAEMON_PID_FILE" 2>/dev/null)"; then
                 break
             fi
             sleep 0.1
@@ -265,9 +278,10 @@ if [ $# -eq 0 ]; then
 fi
 
 stop_daemon() {
+    terminate_and_wait "$(legacy_daemon_pid)" 3
     local pid=""
-    if [ -f "/tmp/serpantinumd.pid" ]; then
-        pid="$(cat "/tmp/serpantinumd.pid" 2>/dev/null)"
+    if [ -f "$DAEMON_PID_FILE" ]; then
+        pid="$(cat "$DAEMON_PID_FILE" 2>/dev/null)"
     fi
 
     if [ -n "$pid" ] && is_alive "$pid"; then
@@ -288,7 +302,7 @@ stop_daemon() {
     command -v serpantinum-core >/dev/null 2>&1 && serpantinum-core quit >/dev/null 2>&1
     command -v serpantinum-audio >/dev/null 2>&1 && serpantinum-audio ctl quit >/dev/null 2>&1
 
-    rm -f "/tmp/serpantinumd.pid" 2>/dev/null
+    rm -f "$DAEMON_PID_FILE" 2>/dev/null
 }
 
 cli_usage() {

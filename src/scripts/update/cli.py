@@ -91,19 +91,27 @@ class Translator:
         return val
 
 
+def _daemon_pid_files() -> list[Path]:
+    override = os.environ.get("SERPANTINUM_DAEMON_PID_FILE", "").strip()
+    if override:
+        return [Path(override)]
+    run_dir = Path(os.environ.get("XDG_RUNTIME_DIR", "").strip() or "/tmp")
+    if not run_dir.is_dir():
+        run_dir = Path("/tmp")
+    return [run_dir / "serpantinumd.pid", Path("/tmp/serpantinumd.pid")]
+
+
 def _is_daemon_running() -> bool:
-    pid_file = Path(os.environ.get("SERPANTINUM_DAEMON_PID_FILE", "").strip() or "/tmp/serpantinumd.pid")
-    if not pid_file.is_file():
-        return False
-    try:
-        pid = int(pid_file.read_text(encoding="utf-8").strip())
-        os.kill(pid, 0)
-        stat_txt = Path(f"/proc/{pid}/stat").read_text(encoding="utf-8")
-        if ") Z" in stat_txt:
-            return False
-        return True
-    except (OSError, ValueError):
-        return False
+    for pid_file in _daemon_pid_files():
+        try:
+            pid = int(pid_file.read_text(encoding="utf-8").strip())
+            os.kill(pid, 0)
+            stat_txt = Path(f"/proc/{pid}/stat").read_text(encoding="utf-8")
+            if ") Z" not in stat_txt:
+                return True
+        except (OSError, ValueError):
+            continue
+    return False
 
 
 def _prompt_restart(paths: UpdatePaths, tr: Translator, yes: bool, no_restart: bool, logger: UpdateLogger) -> int:

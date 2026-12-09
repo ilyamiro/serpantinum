@@ -177,7 +177,7 @@ class TestDaemonSingleInstance(unittest.TestCase):
 
     def test_lock_file_is_never_deleted_while_a_daemon_may_hold_it(self):
         for script in (DAEMON, REPO / "bin" / "serpantinum"):
-            self.assertNotIn('rm -f "/tmp/serpantinumd.lock"', script.read_text(encoding="utf-8"), script.name)
+            self.assertNotRegex(script.read_text(encoding="utf-8"), r'rm -f "[^"]*(serpantinumd\.lock|DAEMON_LOCK_FILE)', script.name)
 
 
 class TestWhatsNewCheck(unittest.TestCase):

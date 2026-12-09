@@ -42,7 +42,7 @@ These environment variables are read only by the update engine and shell integra
 | `SERPANTINUM_UPDATE_CRASH_WINDOW` | Crash-guard window in seconds | `30` |
 | `SERPANTINUM_SYSTEM_PREFIX` | Override `/usr/local` link prefix in host tests | `/usr/local` |
 | `SERPANTINUM_OS_RELEASE` | Override `/etc/os-release` path in host tests | `/etc/os-release` |
-| `SERPANTINUM_DAEMON_PID_FILE` | Override `/tmp/serpantinumd.pid` path in host tests | `/tmp/serpantinumd.pid` |
+| `SERPANTINUM_DAEMON_PID_FILE` | Override the daemon PID file path in host tests | `$XDG_RUNTIME_DIR/serpantinumd.pid` |
 
 ## Migrations note
 
