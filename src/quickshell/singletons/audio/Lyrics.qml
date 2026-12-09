@@ -152,12 +152,13 @@ Item {
         return Math.max(0.20, 0.38 - ((d - 2) * 0.08));
     }
 
-    property var _preparedWords: new WeakMap()
+    property var _preparedWords: ({})
 
     function _getPreparedWords(modelData) {
         let words = modelData.words;
         if (!words || words.length === 0) return null;
-        let cached = root._preparedWords.get(modelData);
+        let key = modelData.time + "|" + modelData.text;
+        let cached = root._preparedWords[key];
         if (cached) return cached;
         let n = words.length;
         let out = new Array(n);
@@ -176,7 +177,7 @@ Item {
             let esc = w.text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
             out[i] = { time: w.time, end: end, sp: sp, esc: esc };
         }
-        root._preparedWords.set(modelData, out);
+        root._preparedWords[key] = out;
         return out;
     }
 
@@ -295,7 +296,10 @@ Item {
         root.nextBoundaryTime = root.computeNextBoundary();
     }
 
-    onLyricsChanged: root.refreshForLyrics()
+    onLyricsChanged: {
+        root._preparedWords = ({});
+        root.refreshForLyrics();
+    }
     onHasLyricsChanged: root.refreshForLyrics()
 
     Timer {
