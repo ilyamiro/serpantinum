@@ -2935,11 +2935,11 @@
     "title": "新功能",
     "exit": "退出",
     "notes": {
-      "bar_dock": "附應用程式選擇器的列 Dock 模組",
-      "video_widget": "影片小工具外觀",
-      "github_compact": "GitHub 小工具的精簡版",
-      "lyrics_font_size": "歌詞外觀的字型大小調整",
-      "wallpaper_bing": "桌布搜尋現在可改用 Bing 作為備援"
+      "prism_focus": "專注模組新增 Prism 外觀",
+      "preset_leaderboard": "預設作者排行榜，可依下載量、按讚數或熱門程度排序",
+      "dock_reorder": "拖曳以重新排列列 Dock 中的應用程式",
+      "gallery_drag": "圖庫桌布選擇器支援拖曳捲動",
+      "performance": "效能改進：降低整個 Shell 的 CPU 與記憶體用量"
     }
   }
 }

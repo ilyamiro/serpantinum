@@ -2936,11 +2936,11 @@
     "title": "Was ist neu",
     "exit": "Beenden",
     "notes": {
-      "bar_dock": "Leisten-Dock-Modul mit App-Auswahl",
-      "video_widget": "Video-Ansicht für Widgets",
-      "github_compact": "Kompakte Variante des GitHub-Widgets",
-      "lyrics_font_size": "Schriftgrößenregler für die Liedtext-Ansichten",
-      "wallpaper_bing": "Die Hintergrundbildsuche greift jetzt auf Bing zurück"
+      "prism_focus": "Neuer Prism-Look für das Fokusmodul",
+      "preset_leaderboard": "Bestenliste der Preset-Autoren, sortiert nach Downloads, Likes oder Trends",
+      "dock_reorder": "Apps im Leisten-Dock per Ziehen neu anordnen",
+      "gallery_drag": "Ziehen zum Scrollen in der Galerie-Hintergrundauswahl",
+      "performance": "Leistungsverbesserungen: weniger CPU- und Speicherverbrauch in der ganzen Shell"
     }
   }
 }

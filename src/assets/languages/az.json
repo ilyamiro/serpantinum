@@ -2935,11 +2935,11 @@
     "title": "Yeniliklər",
     "exit": "Çıx",
     "notes": {
-      "bar_dock": "Tətbiq seçicisi ilə panel dok modulu",
-      "video_widget": "Vidjet üçün video görünüşü",
-      "github_compact": "GitHub vidjetinin kompakt variantı",
-      "lyrics_font_size": "Mahnı sözləri görünüşləri üçün şrift ölçüsü tənzimləməsi",
-      "wallpaper_bing": "Divar kağızı axtarışı indi ehtiyat olaraq Bing-dən istifadə edir"
+      "prism_focus": "Fokus modulu üçün yeni Prism görünüşü",
+      "preset_leaderboard": "Yükləmə, bəyənmə və ya trendə görə sıralanan preset müəllifləri reytinqi",
+      "dock_reorder": "Panel dokundakı tətbiqləri sürükləyərək yenidən sıralayın",
+      "gallery_drag": "Qalereya divar kağızı seçicisində sürükləyərək sürüşdürmə",
+      "performance": "Performans təkmilləşdirmələri: bütün qabıqda daha az CPU və yaddaş istifadəsi"
     }
   }
 }

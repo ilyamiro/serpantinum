@@ -2935,11 +2935,11 @@
     "title": "Wat is er nieuw",
     "exit": "Afsluiten",
     "notes": {
-      "bar_dock": "Dockmodule voor de balk met app-kiezer",
-      "video_widget": "Videoweergave voor widgets",
-      "github_compact": "Compacte variant van de GitHub-widget",
-      "lyrics_font_size": "Lettergrootte-instelling voor de songtekstweergaven",
-      "wallpaper_bing": "Achtergronden zoeken valt nu terug op Bing"
+      "prism_focus": "Nieuwe Prism-stijl voor de focusmodule",
+      "preset_leaderboard": "Ranglijst van preset-auteurs, gesorteerd op downloads, likes of trending",
+      "dock_reorder": "Sleep om apps in het balkdock te herschikken",
+      "gallery_drag": "Sleepscrollen in de galerij-achtergrondkiezer",
+      "performance": "Prestatieverbeteringen: minder CPU- en geheugengebruik in de hele shell"
     }
   }
 }

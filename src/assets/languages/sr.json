@@ -2944,11 +2944,11 @@
     "title": "Шта је ново",
     "exit": "Изађи",
     "notes": {
-      "bar_dock": "Modul doka na traci sa izborom aplikacija",
-      "video_widget": "Video prikaz za vidžete",
-      "github_compact": "Kompaktna varijanta GitHub vidžeta",
-      "lyrics_font_size": "Podešavanje veličine fonta za prikaze tekstova pesama",
-      "wallpaper_bing": "Pretraga pozadina sada koristi Bing kao rezervu"
+      "prism_focus": "Novi Prism izgled za modul fokusa",
+      "preset_leaderboard": "Rang lista autora preseta, sortirana po preuzimanjima, lajkovima ili popularnosti",
+      "dock_reorder": "Prevucite da promenite redosled aplikacija u doku trake",
+      "gallery_drag": "Skrolovanje prevlačenjem u galeriji pozadina",
+      "performance": "Poboljšanja performansi: manja potrošnja CPU-a i memorije u celoj ljusci"
     }
   }
 }

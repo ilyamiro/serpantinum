@@ -2935,11 +2935,11 @@
     "title": "Što je novo",
     "exit": "Izlaz",
     "notes": {
-      "bar_dock": "Modul doka na traci s odabirom aplikacija",
-      "video_widget": "Video prikaz za widgete",
-      "github_compact": "Kompaktna varijanta GitHub widgeta",
-      "lyrics_font_size": "Podešavanje veličine fonta za prikaze tekstova pjesama",
-      "wallpaper_bing": "Pretraga pozadina sada koristi Bing kao rezervu"
+      "prism_focus": "Novi Prism izgled za modul fokusa",
+      "preset_leaderboard": "Ljestvica autora predložaka, poredana po preuzimanjima, lajkovima ili popularnosti",
+      "dock_reorder": "Povucite za promjenu redoslijeda aplikacija u doku trake",
+      "gallery_drag": "Pomicanje povlačenjem u galeriji pozadina",
+      "performance": "Poboljšanja performansi: manja potrošnja CPU-a i memorije u cijeloj ljusci"
     }
   }
 }

@@ -2935,11 +2935,11 @@
     "title": "Co nowego",
     "exit": "Wyjdź",
     "notes": {
-      "bar_dock": "Moduł doku na pasku z wyborem aplikacji",
-      "video_widget": "Widok wideo dla widżetów",
-      "github_compact": "Kompaktowy wariant widżetu GitHub",
-      "lyrics_font_size": "Regulacja rozmiaru czcionki w widokach tekstów piosenek",
-      "wallpaper_bing": "Wyszukiwanie tapet korzysta teraz zapasowo z Binga"
+      "prism_focus": "Nowy wygląd Prism dla modułu fokusu",
+      "preset_leaderboard": "Ranking autorów presetów sortowany według pobrań, polubień lub popularności",
+      "dock_reorder": "Przeciągnij, aby zmienić kolejność aplikacji w doku paska",
+      "gallery_drag": "Przewijanie przeciąganiem w galerii tapet",
+      "performance": "Poprawa wydajności: mniejsze zużycie CPU i pamięci w całej powłoce"
     }
   }
 }

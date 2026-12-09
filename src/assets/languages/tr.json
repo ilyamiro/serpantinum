@@ -2935,11 +2935,11 @@
     "title": "Yenilikler",
     "exit": "Çık",
     "notes": {
-      "bar_dock": "Uygulama seçicili çubuk dock modülü",
-      "video_widget": "Video widget görünümü",
-      "github_compact": "GitHub widget'ı için kompakt varyant",
-      "lyrics_font_size": "Şarkı sözü görünümleri için yazı tipi boyutu ayarı",
-      "wallpaper_bing": "Duvar kağıdı araması artık yedek olarak Bing kullanıyor"
+      "prism_focus": "Odak modülü için yeni Prism görünümü",
+      "preset_leaderboard": "İndirme, beğeni veya trende göre sıralanan hazır ayar yazarları sıralaması",
+      "dock_reorder": "Çubuk dock'undaki uygulamaları sürükleyerek yeniden sıralayın",
+      "gallery_drag": "Galeri duvar kâğıdı seçicide sürükleyerek kaydırma",
+      "performance": "Performans iyileştirmeleri: tüm kabukta daha az CPU ve bellek kullanımı"
     }
   }
 }

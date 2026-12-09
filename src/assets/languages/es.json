@@ -2936,11 +2936,11 @@
     "title": "Novedades",
     "exit": "Salir",
     "notes": {
-      "bar_dock": "Módulo de dock en la barra con selector de aplicaciones",
-      "video_widget": "Vista de vídeo para widgets",
-      "github_compact": "Variante compacta del widget de GitHub",
-      "lyrics_font_size": "Control de tamaño de fuente para las vistas de letras",
-      "wallpaper_bing": "La búsqueda de fondos ahora usa Bing como alternativa"
+      "prism_focus": "Nuevo aspecto Prism para el módulo de enfoque",
+      "preset_leaderboard": "Clasificación de autores de presets, ordenada por descargas, me gusta o tendencias",
+      "dock_reorder": "Arrastra para reordenar las apps en el dock de la barra",
+      "gallery_drag": "Desplazamiento por arrastre en el selector de fondos en galería",
+      "performance": "Mejoras de rendimiento: menor uso de CPU y memoria en todo el shell"
     }
   }
 }

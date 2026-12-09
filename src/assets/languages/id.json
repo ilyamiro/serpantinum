@@ -2935,11 +2935,11 @@
     "title": "Yang baru",
     "exit": "Keluar",
     "notes": {
-      "bar_dock": "Modul dock bilah dengan pemilih aplikasi",
-      "video_widget": "Tampilan video untuk widget",
-      "github_compact": "Varian ringkas widget GitHub",
-      "lyrics_font_size": "Kontrol ukuran font untuk tampilan lirik",
-      "wallpaper_bing": "Pencarian wallpaper kini beralih ke Bing sebagai cadangan"
+      "prism_focus": "Tampilan Prism baru untuk modul fokus",
+      "preset_leaderboard": "Papan peringkat pembuat preset, diurutkan berdasarkan unduhan, suka, atau tren",
+      "dock_reorder": "Seret untuk mengubah urutan aplikasi di dock bilah",
+      "gallery_drag": "Gulir dengan menyeret di pemilih wallpaper galeri",
+      "performance": "Peningkatan performa: penggunaan CPU dan memori lebih rendah di seluruh shell"
     }
   }
 }
