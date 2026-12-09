@@ -254,7 +254,7 @@ fi
 
 CACHE_DIR="$QS_CACHE_RECORDING"
 SAVE_DIR="$(get_setting "screenshotDir" "")"
-[ -z "$SAVE_DIR" ] && SAVE_DIR="${XDG_PICTURES_DIR:-$HOME/Pictures}/Screenshots"
+[ -z "$SAVE_DIR" ] && SAVE_DIR="$(xdg_user_dir PICTURES Pictures)/Screenshots"
 RECORD_DIR="$(xdg_user_dir VIDEOS Videos)/Recordings"
 mkdir -p "$SAVE_DIR" "$RECORD_DIR"
 

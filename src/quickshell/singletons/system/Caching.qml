@@ -1,6 +1,7 @@
 pragma Singleton
 import QtQuick
 import Quickshell
+import Quickshell.Io
 
 QtObject {
     id: root
@@ -14,8 +15,8 @@ QtObject {
     readonly property string xdgDataHome: Quickshell.env("XDG_DATA_HOME") || (home + "/.local/share")
     readonly property string xdgStateHome: Quickshell.env("XDG_STATE_HOME") || (home + "/.local/state")
     readonly property string xdgCacheHome: Quickshell.env("XDG_CACHE_HOME") || (home + "/.cache")
-    readonly property string xdgPicturesDir: Quickshell.env("XDG_PICTURES_DIR") || (home + "/Pictures")
-    readonly property string xdgVideosDir: Quickshell.env("XDG_VIDEOS_DIR") || (home + "/Videos")
+    readonly property string xdgPicturesDir: xdgUserDir("PICTURES", "Pictures")
+    readonly property string xdgVideosDir: xdgUserDir("VIDEOS", "Videos")
 
     readonly property string configDir: Quickshell.env("QS_CONFIG_DIR") || (xdgConfigHome + "/serpantinum")
     readonly property string dataDir: Quickshell.env("QS_DATA_DIR") || (xdgDataHome + "/serpantinum")
@@ -23,6 +24,23 @@ QtObject {
     readonly property string cacheDir: Quickshell.env("QS_CACHE_DIR") || (xdgCacheHome + "/serpantinum")
     readonly property string runDir: Quickshell.env("QS_RUN_DIR") || ((xdgRuntimeDir !== "" ? xdgRuntimeDir : "/tmp") + "/serpantinum")
     readonly property string logDir: Quickshell.env("QS_LOG_DIR") || (runDir + "/logs")
+
+    property FileView _userDirsFile: FileView {
+        path: root.xdgConfigHome + "/user-dirs.dirs"
+        blockLoading: true
+        printErrors: false
+    }
+
+    function xdgUserDir(kind, fallback) {
+        let name = "XDG_" + kind + "_DIR";
+        let dir = Quickshell.env(name) || "";
+        if (!dir && _userDirsFile) {
+            let match = (_userDirsFile.text() || "").match(new RegExp("^\\s*" + name + "\\s*=\\s*\"?([^\"\\n]*)\"?", "m"));
+            if (match) dir = match[1].replace(/\$\{HOME\}|\$HOME/g, home);
+        }
+        dir = dir.replace(/\/+$/, "");
+        return (!dir || dir === home) ? (home + "/" + fallback) : dir;
+    }
 
     property var _ensuredDirs: ({})
 
