@@ -22,6 +22,11 @@ detect_system_language() {
 }
 
 get_current_language() {
+    if [[ "${SERPANTINUM_INSTALLER:-0}" == "1" && -n "${_I18N_INSTALLER_LANG:-}" ]]; then
+        printf '%s' "$_I18N_INSTALLER_LANG"
+        return
+    fi
+
     local lang=""
     if command -v get_setting &>/dev/null; then
         lang="$(get_setting "general" '{}' | jq -r '.language // empty' 2>/dev/null)"
@@ -118,3 +123,7 @@ t() {
 
     printf '%s' "$translated"
 }
+
+if [[ "${SERPANTINUM_INSTALLER:-0}" == "1" && -z "${_I18N_INSTALLER_LANG:-}" ]] && command -v jq &>/dev/null; then
+    export _I18N_INSTALLER_LANG="$(get_current_language)"
+fi

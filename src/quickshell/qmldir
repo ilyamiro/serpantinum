@@ -91,6 +91,7 @@ singleton SurfaceRegistry 1.0 singletons/system/SurfaceRegistry.qml
 singleton SurfaceField 1.0 singletons/system/SurfaceField.qml
 
 singleton SysData 1.0 singletons/info/SysData.qml
+singleton ScreenTime 1.0 singletons/info/ScreenTime.qml
 singleton SystemInfo 1.0 singletons/info/SystemInfo.qml
 
 ScreenToggleController 1.0 singletons/widgetcontrols/ScreenToggleController.qml

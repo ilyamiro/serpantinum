@@ -1,5 +1,7 @@
 export interface Env {
   DB: D1Database;
+  COMMENT_LIMITER: RateLimit;
+  EXPLORE_LIMITER: RateLimit;
   DEV_FILES?: KVNamespace;
   ENVIRONMENT: string;
   GITHUB_REPO: string;

@@ -9,7 +9,8 @@ fi
 source "$SCRIPT_DIR/caching.sh" 2>/dev/null || true
 
 arg="$1"
-command -v quickshell >/dev/null 2>&1 || exit 1
+qs="${SERPANTINUM_QUICKSHELL:-quickshell}"
+command -v "$qs" >/dev/null 2>&1 || exit 1
 
 percent_decode() {
     local escaped="${1//\\/\\\\}"
@@ -18,9 +19,9 @@ percent_decode() {
 
 ipc() {
     if [[ -n "$MAIN_QML" ]]; then
-        exec quickshell -p "$MAIN_QML" ipc call presets "$@" >/dev/null 2>&1
+        exec "$qs" -p "$MAIN_QML" ipc call presets "$@" >/dev/null 2>&1
     fi
-    exec quickshell ipc call presets "$@" >/dev/null 2>&1
+    exec "$qs" ipc call presets "$@" >/dev/null 2>&1
 }
 
 if [[ "$arg" == serpantinum://preset/* ]]; then

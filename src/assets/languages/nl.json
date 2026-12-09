@@ -84,6 +84,20 @@
       "search": {
         "title": "Webzoekmachine",
         "desc": "Zoekmachine voor zoekopdrachten die met ? beginnen"
+      },
+      "layout": {
+        "title": "Indeling van apps",
+        "desc": "Apps tonen als lijst of als raster van pictogrammen",
+        "list": "Lijst",
+        "grid": "Raster"
+      },
+      "grid_names": {
+        "title": "App-namen tonen",
+        "desc": "Namen onder de pictogrammen in het raster tonen, of alleen pictogrammen"
+      },
+      "grid_size": {
+        "title": "Rastergrootte",
+        "desc": "Aantal rijen en kolommen in het apps-raster"
       }
     },
     "notifications": {
@@ -320,7 +334,7 @@
       "presets": {
         "save": {
           "title": "Huidige opstelling opslaan",
-          "desc": "Alle instellingen, widgets en achtergronden opslaan als voorinstelling",
+          "desc": "Alle instellingen, widgets, achtergronden en het vergrendelscherm opslaan als voorinstelling",
           "button": "Voorinstelling opslaan"
         },
         "empty": "Nog geen voorinstellingen. Sla je huidige opstelling op om er een te maken",
@@ -349,7 +363,8 @@
           "done": "Preset geëxporteerd",
           "saved": "Opgeslagen in {path}",
           "failed": "Kan preset niet exporteren",
-          "button": "Delen"
+          "button": "Delen",
+          "too_many_images": "Gedeelde presets mogen maximaal {max} afbeeldingen bevatten. Deze heeft er {count}"
         },
         "community": {
           "installed": "Geïnstalleerd",
@@ -374,6 +389,14 @@
           "file_invalid": "Dit bestand is geen geldige preset",
           "file_toolarge": "Dit presetbestand is te groot"
         }
+      },
+      "auto_update": {
+        "title": "Automatische updates",
+        "desc": "Updates op de achtergrond downloaden en installeren bij het herstarten van de shell"
+      },
+      "bluetooth_pairing_agent": {
+        "title": "Bluetooth-koppelingsagent",
+        "desc": "Meldingen tonen om Bluetooth-koppelingsverzoeken en toegangscodes te bevestigen"
       }
     },
     "display": {
@@ -497,7 +520,8 @@
     "bar": {
       "accent": {
         "title": "Accentkleur",
-        "desc": "Kies welke themakleur deze module gebruikt"
+        "desc": "Kies welke themakleur deze module gebruikt",
+        "custom": "Aangepast"
       },
       "modules": {
         "vis": "Visualisator",
@@ -529,6 +553,7 @@
         "battery": "Batterij",
         "focus": "Focus",
         "sysmon": "Systeemmonitor",
+        "wellbeing": "Welzijn",
         "timedate": {
           "name": "Tijd & datum",
           "style": {
@@ -546,7 +571,9 @@
         "weather": "Weer",
         "clock": "Klok",
         "notifications": "Meldingen",
-        "usage": "Systeemgebruik"
+        "usage": "Systeemgebruik",
+        "microphone": "Microfoon",
+        "dock": "Dock"
       },
       "position": {
         "title": "Positie van balk",
@@ -680,6 +707,26 @@
           "disk": "Schijf"
         }
       },
+      "wellbeing": {
+        "style": {
+          "title": "Stijl",
+          "desc": "Kies het uiterlijk van de welzijnsmodule",
+          "name": {
+            "pill": "Pil",
+            "text": "Tekst",
+            "circle": "Cirkel",
+            "wave": "Golf"
+          },
+          "pill": "Schermtijd met een voortgangslijn op een pil",
+          "text": "Schermtijd met een voortgangslijn, zonder achtergrond",
+          "circle": "Voortgangsring rond het schermtijdpictogram",
+          "wave": "Golvende voortgangsring rond het schermtijdpictogram"
+        },
+        "show_time": {
+          "title": "Tijd tonen",
+          "desc": "Toon de schermtijd van vandaag naast het pictogram"
+        }
+      },
       "bat": {
         "show_percent": {
           "title": "Percentage tonen",
@@ -765,11 +812,15 @@
           "name": {
             "button": "Knop",
             "text": "Tekst",
-            "christmas": "Kerst"
+            "christmas": "Kerst",
+            "circle": "Cirkel",
+            "wave": "Golf"
           },
           "button": "Interactieve capsuleknop met achtergrond",
           "text": "Strakke tekst en pictogram zonder achtergrond",
-          "christmas": "Feestelijke pil met sneeuwkap en hulst"
+          "christmas": "Feestelijke pil met sneeuwkap en hulst",
+          "circle": "Voortgangsring rond het luidsprekerpictogram",
+          "wave": "Golvende voortgangsring rond het luidsprekerpictogram"
         }
       },
       "kb": {
@@ -823,11 +874,23 @@
           "name": {
             "classic": "Klassiek",
             "ambient": "Ambient",
-            "christmas": "Kerst"
+            "christmas": "Kerst",
+            "mini": "Mini"
           },
           "classic": "Albumminiatuur op een effen achtergrond",
           "ambient": "Vervaagde albumhoes achter de knoppen",
-          "christmas": "Besneeuwde speler met slinger en vallende sneeuw"
+          "christmas": "Besneeuwde speler met slinger en vallende sneeuw",
+          "mini": "Albumhoes en afspeeltijd op een accentachtergrond"
+        },
+        "time_mode": {
+          "title": "Tijdweergave",
+          "desc": "Toon hoeveel van het nummer voorbij is of hoeveel er nog over is",
+          "elapsed": "Verstreken tijd",
+          "remaining": "Resterende tijd"
+        },
+        "show_time": {
+          "title": "Tijd tonen",
+          "desc": "Toon de afspeeltijd naast de albumhoes"
         }
       },
       "thickness": {
@@ -888,6 +951,55 @@
           "christmas": "Elke app krijgt een eigen feestelijke versiering",
           "halloween": "Pompoenen, vleermuizen, spinnen en spoken waren rond in je apps"
         }
+      },
+      "ring_thickness": {
+        "title": "Ringdikte",
+        "desc": "Breedte van de voortgangsringlijn"
+      },
+      "mic": {
+        "style": {
+          "title": "Stijl",
+          "desc": "Kies het uiterlijk van de microfoonmodule",
+          "name": {
+            "button": "Knop",
+            "text": "Tekst",
+            "christmas": "Kerst",
+            "circle": "Cirkel",
+            "wave": "Golf"
+          },
+          "button": "Interactieve capsuleknop met achtergrond",
+          "text": "Strakke tekst en pictogram zonder achtergrond",
+          "christmas": "Feestelijke pil met sneeuwkap en hulst",
+          "circle": "Voortgangsring rond het microfoonpictogram",
+          "wave": "Golvende voortgangsring rond het microfoonpictogram"
+        },
+        "show_icon": {
+          "title": "Pictogram tonen",
+          "desc": "Microfoonpictogram tonen"
+        },
+        "show_percent": {
+          "title": "Percentage tonen",
+          "desc": "Microfoonvolume als percentage tonen"
+        }
+      },
+      "dock": {
+        "apps": {
+          "title": "Applicaties",
+          "desc": "Applicaties in het balk-dock toevoegen, verwijderen of herordenen",
+          "empty": "Geen applicaties geconfigureerd voor het balk-dock"
+        }
+      },
+      "focus": {
+        "style": {
+          "title": "Focusstijl",
+          "desc": "Kies het uiterlijk van de actieve venstermodule",
+          "name": {
+            "default": "Standaard",
+            "prism": "Prisma"
+          },
+          "default": "Sterpictogramknop met de titel van het actieve venster",
+          "prism": "Dichroïsche glazen capsule met spectrale caustics en brekingsgolf"
+        }
       }
     },
     "theme": {
@@ -903,7 +1015,8 @@
       "colors": {
         "title": "Kleurthema's",
         "desc": "Selecteer een vooraf gedefinieerd kleurenpalet of maak een eigen thema.",
-        "search": "Thema's zoeken..."
+        "search": "Thema's zoeken...",
+        "create": "Maken"
       },
       "wallpaper": {
         "title": "Achtergrondmap",
@@ -1002,8 +1115,15 @@
         "search_provider": {
           "title": "Zoekdienst voor achtergronden",
           "desc": "Waar de achtergrondkiezer online naar achtergronden zoekt",
-          "ddg": "DuckDuckGo",
+          "ddg": "Zoeken op het web",
           "wallhaven": "Wallhaven"
+        },
+        "picker_style": {
+          "title": "Kiezerstijl",
+          "desc": "Hoe achtergronden worden weergegeven in de achtergrondkiezer",
+          "classic": "Klassiek",
+          "grid": "Raster",
+          "gallery": "Galerij"
         }
       },
       "element_opacity": {
@@ -1076,6 +1196,7 @@
     },
     "file_picker": {
       "title": "Afbeelding kiezen",
+      "video_title": "Video kiezen",
       "input_placeholder": "Zoeken...",
       "not_found": "Geen bestanden gevonden",
       "no_file_selected": "Geen bestand geselecteerd",
@@ -1084,6 +1205,7 @@
         "home": "Persoonlijke map",
         "downloads": "Downloads",
         "pictures": "Afbeeldingen",
+        "videos": "Video's",
         "music": "Muziek",
         "documents": "Documenten"
       },
@@ -1368,6 +1490,10 @@
       "background": {
         "title": "Achtergrond achter apps tekenen",
         "desc": "Toon het dockpaneel achter de app-pictogrammen"
+      },
+      "icons_only": {
+        "title": "Alleen pictogrammen",
+        "desc": "Verberg het vak achter elke app en toon alleen het pictogram"
       }
     },
     "lyrics_picker": {
@@ -1378,6 +1504,7 @@
     "search": {
       "placeholder": "Instellingen zoeken...",
       "prompt": "Typ om instellingen te zoeken...",
+      "indexing": "Instellingen indexeren...",
       "no_results": "Geen instellingen gevonden",
       "results": "Zoekresultaten"
     },
@@ -1507,9 +1634,53 @@
   "updater": {
     "notification": {
       "app_name": "Bijwerken",
-      "action_open_guide": "Gids openen",
-      "update_available_title": "Update beschikbaar: v{remote}",
-      "update_available_body": "Huidige versie: v{local}. Klik om de changelog te bekijken en bij te werken."
+      "update_available_title": "Update beschikbaar",
+      "failed_title": "Update mislukt",
+      "available_body": "Serpantinum {version} is beschikbaar. Voer serpantinum update uit om het te installeren.",
+      "ready_body": "Serpantinum {version} is klaar. Herstart om bij te werken.",
+      "needs_system_body": "Serpantinum {version} heeft uw wachtwoord nodig om de installatie af te ronden.",
+      "action_restart": "Nu herstarten",
+      "action_update": "Bijwerken",
+      "action_details": "Details tonen"
+    },
+    "sidebar": {
+      "downloading": "Downloaden {pct}%",
+      "ready": "Herstart om bij te werken",
+      "needs_system": "Wachtwoord vereist",
+      "failed": "Update mislukt"
+    },
+    "about": {
+      "available": "Versie {version} is beschikbaar",
+      "available_cli": "Voer serpantinum update uit in een terminal om het te installeren.",
+      "downloading": "Update downloaden…",
+      "ready": "Versie {version} is klaar",
+      "needs_system_title": "Update heeft uw wachtwoord nodig",
+      "needs_system_desc": "Versie {version} vereist beheerdersrechten om de installatie te voltooien.",
+      "failed_title": "Update mislukt",
+      "failed_generic": "Kan de update niet voltooien.",
+      "needs_installer": "Voer de installer eenmalig uit om automatische updates in te schakelen.",
+      "rolled_back": "Versie {version} startte niet, dus Serpantinum is teruggekeerd naar {old}.",
+      "external_nix": "Versie {version} is beschikbaar. Werk uw flake-input bij.",
+      "external_package": "Versie {version} is beschikbaar. Werk bij via uw pakketbeheerder.",
+      "changelog": "Wijzigingen",
+      "restart_now": "Nu herstarten",
+      "update": "Bijwerken",
+      "retry": "Opnieuw proberen",
+      "show_log": "Logboek tonen",
+      "dismiss": "Sluiten",
+      "broken_links": "Sommige Serpantinum-opdrachten verwijzen nog naar een oude versie. Klik op Herstellen om dit op te lossen.",
+      "repair": "Herstellen"
+    },
+    "reasons": {
+      "system_rev": "Systeempakketten of configuratie",
+      "quickshell": "Nieuwere Quickshell-versie",
+      "ski": "Nieuwere Ski-versie",
+      "migration": "Systeemmigratie ({id})",
+      "build": "{name} bouwen vanaf broncode"
+    },
+    "terminal": {
+      "close_prompt": "Druk op Enter om dit venster te sluiten.",
+      "not_found": "Er is geen terminal-app gevonden. Open een terminal en voer serpantinum update uit."
     }
   },
   "polkit": {
@@ -1705,6 +1876,20 @@
       "unpair": "Ontkoppelen",
       "scan": "Scannen",
       "sign_in": "Inloggen"
+    },
+    "bluetooth": {
+      "agent": {
+        "pair_title": "Koppelen met {name}?",
+        "confirm_body": "Bevestig dat de code {code} overeenkomt met wat op {name} wordt getoond",
+        "authorize_body": "{name} toestaan om met deze computer te koppelen?",
+        "service_title": "{name} toestaan om verbinding te maken?",
+        "service_body": "{name} wil toegang tot een Bluetooth-service",
+        "display_title": "Koppelen met {name}",
+        "type_code": "Typ {code} op {name}",
+        "pin_unsupported": "{name} vereist een pincode. Koppel dit apparaat met bluetoothctl",
+        "accept": "Accepteren",
+        "reject": "Weigeren"
+      }
     }
   },
   "notifications": {
@@ -1776,7 +1961,6 @@
       }
     },
     "draw": {
-      "hex": "Hex",
       "notification": {
         "app_name": "Tekenactie",
         "saved_title": "Tekening opgeslagen",
@@ -2067,6 +2251,7 @@
       "music": "Muziek",
       "weather": "Weer",
       "image": "Afbeelding",
+      "video": "Video",
       "visualizer": "Visualisator",
       "user": "Gebruiker",
       "usage": "Gebruik",
@@ -2074,7 +2259,10 @@
       "github": "GitHub",
       "time": "Tijd",
       "notes": "Notities",
-      "text": "Tekst"
+      "text": "Tekst",
+      "uptime": "Uptime",
+      "calendar": "Kalender",
+      "wellbeing": "Welzijn"
     },
     "variants": {
       "digital": "Digitaal",
@@ -2096,7 +2284,10 @@
       "lyrics": "Songtekst",
       "simpleLyrics": "Eenvoudige songtekst",
       "circle": "Cirkel",
-      "graph": "Grafiek"
+      "graph": "Grafiek",
+      "cover": "Hoes",
+      "month": "Maand",
+      "week": "Week"
     },
     "presets": {
       "minimal": {
@@ -2131,13 +2322,16 @@
       "snakeSpeed": "Snelheid",
       "lyricsLines": "Regels",
       "lyricsAlignment": "Uitlijning",
+      "lyricsFontSize": "Lettergrootte",
       "textContent": "Tekst",
       "hideText": "Tekst verbergen",
       "lineThickness": "Dikte",
       "usageStyle": "Stijl",
       "visualizerStyle": "Visualizerstijl",
       "updateRate": "Updates per minuut",
-      "perMinute": "/min"
+      "perMinute": "/min",
+      "showVisualizer": "Visualizer tonen",
+      "muted": "Gedempt"
     },
     "align": {
       "left": "Links",
@@ -2157,6 +2351,27 @@
     "usageGraph": {
       "average": "Gem.",
       "peak": "Piek"
+    },
+    "user": {
+      "lock": "Vergrendelen",
+      "uptime": "Actief · {time}"
+    },
+    "uptime": {
+      "title": "Uptime",
+      "started": "Gestart",
+      "today": "Vandaag aan",
+      "machine": "Machine",
+      "days": "d",
+      "hours": "u",
+      "minutes": "min"
+    },
+    "calendarFace": {
+      "week": "Week {week}"
+    },
+    "weather": {
+      "now": "Nu",
+      "kmh": "km/u",
+      "mph": "mph"
     }
   },
   "cli": {
@@ -2236,7 +2451,47 @@
     "set_desc": "Een instelling wijzigen (notifications, idle, dock, sfx, theme, lang, wallpaper)",
     "trigger_desc": "Een eenmalige actie uitvoeren (idle, notifications, theme, firstlaunch)",
     "settings_desc": "Instellingenvenster openen (optioneel op een bepaald tabblad)",
-    "error_unknown_app": "Fout: onbekende app '{ID}'."
+    "error_unknown_app": "Fout: onbekende app '{ID}'.",
+    "update_desc": "Serpantinum-updates controleren, downloaden, toepassen of terugdraaien",
+    "update": {
+      "help_usage": "Gebruik: serpantinum update [check|status|rollback] [opties]",
+      "help_desc": "Serpantinum-updates controleren, downloaden, toepassen of terugdraaien.",
+      "help_cmd_update": "Controleren, downloaden, systeemstappen uitvoeren indien nodig en herstarten",
+      "help_cmd_check": "Controleren op beschikbare updates zonder te downloaden",
+      "help_cmd_status": "Huidige updatestatus tonen",
+      "help_cmd_rollback": "Terugkeren naar de vorige geïnstalleerde versie",
+      "external_nix": "Serpantinum wordt beheerd door Nix. Werk uw flake-input bij.",
+      "external_package": "Serpantinum wordt beheerd door uw pakketbeheerder. Werk het daar bij.",
+      "external_dev": "Serpantinum draait vanuit een ontwikkelmap. Gebruik git pull.",
+      "needs_installer": "Deze installatie heeft de installer nodig om over te stappen op zelfupdates. Voer uit: {cmd}",
+      "checking": "Controleren op updates...",
+      "check_failed": "Updatecontrole mislukt: {error}",
+      "up_to_date": "Serpantinum {version} is al up-to-date.",
+      "available_simple": "Update beschikbaar: {current} -> {version}",
+      "available_system": "Update beschikbaar: {current} -> {version} (vereist systeemstappen: {reasons})",
+      "downloading": "Serpantinum {version} downloaden...",
+      "busy": "Er is al een andere update bezig.",
+      "stage_failed": "Downloaden van update mislukt: {error}",
+      "running_system_steps": "Systeemstappen uitvoeren voor Serpantinum {version}...",
+      "system_failed": "Systeemstappen mislukt: {error}",
+      "cancelled": "Update geannuleerd.",
+      "ready": "Serpantinum {version} is klaar.",
+      "restart_prompt": "Shell nu herstarten om de update te voltooien? [Y/n]",
+      "restarting": "Serpantinum herstarten...",
+      "next_login": "Update klaar. Deze wordt toegepast bij de volgende aanmelding.",
+      "no_previous": "Geen vorige versie beschikbaar om terug te draaien.",
+      "rolled_back": "Teruggedraaid van {old} naar {new}.",
+      "status_state": "Status: {state}",
+      "status_kind": "Installatietype: {kind}",
+      "status_current": "Huidige versie: {version}",
+      "status_target": "Doelversie: {version}",
+      "status_tier": "Niveau: {tier}",
+      "status_error": "Fout: {code} ({message})",
+      "status_log": "Logboek: {path}",
+      "repairing_links": "Opdrachtkoppelingen van Serpantinum worden hersteld. Mogelijk zijn beheerdersrechten nodig.",
+      "links_repaired": "Opdrachtkoppelingen hersteld.",
+      "repair_failed": "Kan de opdrachtkoppelingen niet herstellen."
+    }
   },
   "daemon": {
     "already_running": "Daemon draait al. Afsluiten...",
@@ -2413,7 +2668,8 @@
       "packages_row": "Pakketoverzicht",
       "pkg_count_short": "{count} pakk.",
       "hint_fast_forward": "Doorspoelen",
-      "preview_mode_switched": "Voorbeeldmodus: {mode}"
+      "preview_mode_switched": "Voorbeeldmodus: {mode}",
+      "self_update_hint": "Voer de volgende keer serpantinum update uit of herstart wanneer de shell aangeeft dat een update klaarstaat."
     },
     "steps": {
       "prepare": "Telemetrie en omgeving voorbereiden",
@@ -2435,6 +2691,7 @@
     },
     "deps": {
       "syncing": "Systeempakketten synchroniseren en bijwerken (pacman -syyu)...",
+      "syncing_portage": "Portage-boom synchroniseren...",
       "all_installed": "-> Alle pakketten zijn al geïnstalleerd! Pakketdownloadfase wordt overgeslagen.",
       "missing_count": "-> {count} ontbrekende pakketten gevonden om te installeren.",
       "installing_title": "Systeempakketten en afhankelijkheden installeren...",
@@ -2443,6 +2700,7 @@
       "install_failed": "Kan {pkg} niet installeren",
       "enabling_copr": "COPR-repository {repo} wordt ingeschakeld...",
       "enabling_repo": "Repository {repo} wordt ingeschakeld...",
+      "enabling_overlay": "Gentoo-overlay {repo} inschakelen...",
       "enabling_terra": "Terra-repository wordt ingeschakeld...",
       "quickshell_outdated": "Quickshell {version} is te oud, {minimum} of nieuwer is vereist. Wordt bijgewerkt...",
       "quickshell_still_old": "Quickshell is nog steeds ouder dan {minimum}. Werk het handmatig bij, anders openen de instellingen niet."
@@ -2454,7 +2712,9 @@
       "sddm_no_wayland_compositor": "Geen ondersteunde Wayland-compositor voor het inlogscherm (kwin_wayland/weston) gevonden, X11 wordt gebruikt voor SDDM.",
       "sddm_no_xorg": "Xorg niet gevonden, {compositor} wordt gebruikt voor SDDM.",
       "sddm_no_backend": "Noch Xorg noch een ondersteunde Wayland-compositor voor het inlogscherm (kwin_wayland/weston) is gevonden in /usr/local/bin, /usr/bin of /bin.",
-      "sddm_skipped": "SDDM-configuratie overgeslagen: geen bruikbare displayserver of inlogcompositor gevonden. De huidige displaymanager blijft ongewijzigd."
+      "sddm_skipped": "SDDM-configuratie overgeslagen: geen bruikbare displayserver of inlogcompositor gevonden. De huidige displaymanager blijft ongewijzigd.",
+      "waiting_lock": "Wachten tot een achtergrond-update is voltooid...",
+      "links_failed": "Kan de opdrachtkoppelingen in {dir} niet aanmaken. Voer serpantinum update uit om ze te herstellen."
     },
     "audio": {
       "building": "Geen vooraf gebouwde audio-engine voor dit systeem, wordt gebouwd vanuit de broncode...",
@@ -2473,6 +2733,14 @@
       "installing": "Serpantinum-kernservices worden geïnstalleerd...",
       "unsupported_arch": "Vooraf gebouwde pakketten van de kernservices bestaan alleen voor x86_64, wordt overgeslagen.",
       "up_to_date": "-> Serpantinum-kernservices {version} zijn al geïnstalleerd."
+    },
+    "wallpapers": {
+      "downloading": "Achtergrondpakket downloaden...",
+      "installing": "Achtergronden installeren",
+      "up_to_date": "-> Achtergrondpakket {version} is al geïnstalleerd.",
+      "download_failed": "Kon het achtergrondpakket niet downloaden, wordt overgeslagen. Je kunt het later downloaden via github.com/ilyamiro/shell-wallpapers.",
+      "extract_failed": "Kon het achtergrondarchief niet uitpakken, wordt overgeslagen.",
+      "checksum_failed": "De download van het achtergrondpakket is niet door de checksumcontrole gekomen, wordt overgeslagen."
     },
     "gamma": {
       "checksum_failed": "De download van het blauwlichtfilter is niet door de checksumcontrole gekomen, wordt overgeslagen.",
@@ -2497,6 +2765,15 @@
       "resetting": "App-thema's terugzetten naar de systeemstandaard...",
       "removing": "Serpantinum-bestanden verwijderen...",
       "done": "Serpantinum is verwijderd. Haal de autostartregel uit je compositorconfiguratie als je die niet meer nodig hebt."
+    },
+    "self_update": {
+      "sudo_prompt": "Beheerdersrechten zijn vereist om de systeemstappen van de update te voltooien.",
+      "sudo_cancelled": "Beheerdersauthenticatie is mislukt of geannuleerd.",
+      "lock_failed": "Kan de updatevergrendeling niet verkrijgen.",
+      "system_done": "Systeemstappen van de update voltooid."
+    },
+    "service": {
+      "network_conflict": "Instellen van NetworkManager wordt overgeslagen omdat een andere netwerkdienst al actief of ingeschakeld is ({services})."
     }
   },
   "datetime": {
@@ -2641,7 +2918,15 @@
     }
   },
   "common": {
-    "select": "Selecteren..."
+    "select": "Selecteren...",
+    "color": {
+      "hex": "Hex",
+      "rgb": "RGB",
+      "hsl": "HSL",
+      "title": "Kies een kleur",
+      "apply": "Toepassen"
+    },
+    "cancel": "Annuleren"
   },
   "osd": {
     "keyboard_layout": "Toetsenbordindeling"
@@ -2650,10 +2935,11 @@
     "title": "Wat is er nieuw",
     "exit": "Afsluiten",
     "notes": {
-      "preset_sharing": "Oplossingen voor het delen van presets: gedeelde presets behouden nu al hun instellingen, balkstijlen en widgets",
-      "preset_scaling": "Preset-widgets passen zich aan het formaat en de beeldverhouding van je scherm aan",
-      "preset_images": "Afbeeldingswidgets in presets bevatten nu hun afbeeldingen",
-      "preset_widgets": "Notitie-, gebruikers- en GitHub-widgets kunnen nu in presets worden gedeeld"
+      "bar_dock": "Dockmodule voor de balk met app-kiezer",
+      "video_widget": "Videoweergave voor widgets",
+      "github_compact": "Compacte variant van de GitHub-widget",
+      "lyrics_font_size": "Lettergrootte-instelling voor de songtekstweergaven",
+      "wallpaper_bing": "Achtergronden zoeken valt nu terug op Bing"
     }
   }
 }

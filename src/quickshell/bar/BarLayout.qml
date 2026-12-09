@@ -137,13 +137,25 @@ Item {
         };
     }
 
-    property var moduleSettings: (typeof Config !== "undefined" && Config.rawSettings && Config.rawSettings.bar && Config.rawSettings.bar.modules) ? parseModuleSettings(Config.rawSettings.bar.modules) : defaultModuleSettings
+    property var moduleSettings: defaultModuleSettings
+    property string _lastModuleSettingsJson: ""
+
+    function syncModuleSettings() {
+        let ms = (typeof Config !== "undefined" && Config.rawSettings && Config.rawSettings.bar && Config.rawSettings.bar.modules) ? Config.rawSettings.bar.modules : null;
+        let parsed = parseModuleSettings(ms);
+        let serialized = JSON.stringify(parsed);
+        if (serialized !== contentWrapper._lastModuleSettingsJson) {
+            contentWrapper._lastModuleSettingsJson = serialized;
+            contentWrapper.moduleSettings = parsed;
+        }
+    }
+
+    Component.onCompleted: syncModuleSettings()
 
     Connections {
         target: (typeof Config !== "undefined") ? Config : null
-        function onSettingsLoaded() {
-            let ms = Config.rawSettings && Config.rawSettings.bar && Config.rawSettings.bar.modules ? Config.rawSettings.bar.modules : null;
-            contentWrapper.moduleSettings = parseModuleSettings(ms);
+        function onRawSettingsChanged() {
+            contentWrapper.syncModuleSettings();
         }
     }
 

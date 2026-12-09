@@ -27,6 +27,30 @@ BarFaceBase {
     readonly property bool isAmbient: mediaStyle === "ambient"
     readonly property bool showArtBackground: isAmbient
     readonly property bool isChristmas: mediaStyle === "christmas"
+    readonly property bool isMini: mediaStyle === "mini"
+    readonly property bool showRemaining: String(readSetting("mediaTimeMode", "", "elapsed")) === "remaining"
+    readonly property color miniAccent: themeAccent("media")
+    readonly property real miniPillThickness: s(isCompact ? 28 : 30)
+    readonly property real miniPillRadius: Math.max(0, ThemeBackend.borderRadius - s(2))
+    readonly property real miniThumbSize: s(isCompact ? 20 : 22)
+    readonly property real miniThumbInset: (miniPillThickness - miniThumbSize) / 2
+    readonly property real miniGap: s(isVertical ? 3 : 6)
+    readonly property real miniFontSize: s(isVertical ? (isCompact ? 8 : 9) : (isCompact ? 11 : 12))
+    readonly property bool miniShowTime: Boolean(readSetting("mediaShowTime", "", true))
+    readonly property bool miniShowThumb: !miniShowTime || Boolean(readSetting("mediaShowIcon", "", true))
+    readonly property real miniTextPad: s(isCompact ? 9 : 10)
+    readonly property real miniLeadPad: miniShowThumb ? miniThumbInset : miniTextPad
+    readonly property real miniPillLength: {
+        let both = miniShowThumb && miniShowTime;
+        let thumb = miniShowThumb ? miniThumbSize : 0;
+        let gap = both ? miniGap : 0;
+        if (isVertical) {
+            let text = miniShowTime ? miniTimeMetrics.height : 0;
+            return Math.max(miniPillThickness, miniThumbInset * 2 + thumb + gap + text);
+        }
+        let tail = miniShowTime ? Math.ceil(miniTimeMetrics.width) + miniTextPad : miniThumbInset;
+        return miniLeadPad + thumb + gap + tail;
+    }
     readonly property bool hatOnThumb: isChristmas && showIcon
     readonly property bool hatOnPlay: isChristmas && !showIcon && showControls
     readonly property real christmasUnit: s(isCompact ? 0.7 : 0.8)
@@ -76,6 +100,23 @@ BarFaceBase {
         return (url.startsWith("file://") || url.startsWith("http")) ? url : "file://" + url;
     }
 
+    readonly property string miniTimeText: {
+        if (isPreview) return showRemaining ? "-02:18" : "01:24";
+        if (!isMediaActive || !progressPlayer) return "--:--";
+        let pos = MprisController.livePosition;
+        let len = progressPlayer.length;
+        if (showRemaining && len > 0) return "-" + MprisController.formatTime(len - pos);
+        return MprisController.formatTime(pos);
+    }
+
+    TextMetrics {
+        id: miniTimeMetrics
+        font.family: ThemeBackend.fontFamily
+        font.weight: Font.Bold
+        font.pixelSize: root.miniFontSize
+        text: root.miniTimeText.replace(/[0-9]/g, "0")
+    }
+
     property real colWidth: s(configuredWidth - (isCompact ? 4 : 0))
     property real innerSpacing: s(isCompact ? 6 : 8)
     property real btnSpacing: s(isCompact ? 3 : 4)
@@ -92,6 +133,7 @@ BarFaceBase {
     property real targetLength: {
         if (module && !module.moduleActive) return 0;
         if (idleHidden) return 0;
+        if (isMini) return miniPillLength + s(isCompact ? 8 : 10);
         if (isVertical) return baseHeight;
         let iconW = 0;
         if (showIcon) {
@@ -207,7 +249,7 @@ BarFaceBase {
 
     Loader {
         anchors.fill: parent
-        sourceComponent: root.isVertical ? verticalBody : horizontalBody
+        sourceComponent: root.isMini ? miniBody : (root.isVertical ? verticalBody : horizontalBody)
     }
 
     component ChristmasHat: SantaHat {
@@ -625,6 +667,115 @@ BarFaceBase {
                             bulbColor: Festive.green
                             seed: 7
                         }
+                    }
+                }
+            }
+        }
+    }
+
+    Component {
+        id: miniBody
+
+        Item {
+            ClickButton {
+                id: miniPill
+                anchors.centerIn: parent
+                width: root.isVertical ? root.miniPillThickness : root.miniPillLength
+                height: root.isVertical ? root.miniPillLength : root.miniPillThickness
+                cornerRadius: root.miniPillRadius
+                horizontalPadding: 0
+                accentColor: root.isCompact ? Qt.lighter(root.miniAccent, 1.08) : root.miniAccent
+                textColor: ThemeBackend.base
+                enabled: !root.isPreview
+
+                onIsHoveredOrHighlightedChanged: {
+                    if (!root.isVertical || root.isPreview) return;
+                    if (isHoveredOrHighlighted) {
+                        let pt = root.anchorPointFor(module ? module : root);
+                        SideMusicController.itemEntered(barWindow ? barWindow.screen : null, pt.x, pt.y, root.isRightBar, false, true);
+                    } else {
+                        SideMusicController.itemExited();
+                    }
+                }
+
+                onClicked: {
+                    if (!root.isVertical) {
+                        root.togglePanel("music");
+                        return;
+                    }
+                    let pt = root.anchorPointFor(module ? module : root);
+                    SideMusicController.toggle(barWindow ? barWindow.screen : null, pt.x, pt.y, root.isRightBar, false, true);
+                }
+
+                Grid {
+                    x: root.isVertical ? (parent.width - width) / 2 : (I18n.rtl ? parent.width - width - root.miniLeadPad : root.miniLeadPad)
+                    y: (parent.height - height) / 2
+                    columns: root.isVertical ? 1 : 2
+                    columnSpacing: root.miniGap
+                    rowSpacing: root.miniGap
+                    layoutDirection: I18n.layoutDirection
+                    horizontalItemAlignment: Grid.AlignHCenter
+                    verticalItemAlignment: Grid.AlignVCenter
+
+                    Rectangle {
+                        id: miniThumb
+                        visible: root.miniShowThumb
+                        width: root.miniThumbSize
+                        height: root.miniThumbSize
+                        radius: Math.max(root.s(4), root.miniPillRadius - root.miniThumbInset)
+                        color: Qt.alpha(ThemeBackend.crust, 0.18)
+
+                        Text {
+                            anchors.centerIn: parent
+                            text: "󰎈"
+                            font.family: ThemeBackend.iconFont
+                            font.pixelSize: root.s(root.isCompact ? 11 : 12)
+                            color: miniPill.displayTextColor
+                            visible: !miniArtEffect.visible
+                        }
+
+                        BoundedImage {
+                            id: miniArtImg
+                            anchors.fill: parent
+                            source: root.ambientArtUrl
+                            fillMode: Image.PreserveAspectCrop
+                            visible: false
+                        }
+
+                        MultiEffect {
+                            id: miniArtEffect
+                            anchors.fill: miniArtImg
+                            source: miniArtImg
+                            maskEnabled: true
+                            maskSource: miniArtMask
+                            visible: root.ambientArtUrl !== "" && miniArtImg.status === Image.Ready
+                        }
+
+                        Item {
+                            id: miniArtMask
+                            anchors.fill: parent
+                            layer.enabled: true
+                            visible: false
+
+                            Rectangle {
+                                anchors.fill: parent
+                                radius: miniThumb.radius
+                                color: "black"
+                            }
+                        }
+                    }
+
+                    Text {
+                        visible: root.miniShowTime
+                        width: root.isVertical ? Math.min(Math.ceil(miniTimeMetrics.width), miniPill.width - root.s(4)) : Math.ceil(miniTimeMetrics.width)
+                        text: root.miniTimeText
+                        font.family: ThemeBackend.fontFamily
+                        font.weight: Font.Bold
+                        font.pixelSize: root.miniFontSize
+                        fontSizeMode: Text.HorizontalFit
+                        minimumPixelSize: root.s(6)
+                        horizontalAlignment: Text.AlignHCenter
+                        color: miniPill.displayTextColor
                     }
                 }
             }

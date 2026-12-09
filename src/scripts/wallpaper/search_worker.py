@@ -5,6 +5,7 @@ import http.client
 import json
 import os
 import re
+import shutil
 import signal
 import ssl
 import subprocess
@@ -18,6 +19,7 @@ SCRIPT_DIR = os.path.dirname(os.path.realpath(__file__))
 if SCRIPT_DIR not in sys.path:
     sys.path.insert(0, SCRIPT_DIR)
 
+import get_bing_links
 import get_ddg_links
 
 USER_AGENT = get_ddg_links.USER_AGENT
@@ -121,6 +123,36 @@ def fetch_bytes(url, referer=None, max_redirects=3):
         else:
             return None
     return None
+
+
+def full_image_reachable(url, referer=None):
+    curl_bin = shutil.which("curl")
+    if not curl_bin:
+        return True
+    for ref in dict.fromkeys((referer or "", "")):
+        cmd = [
+            curl_bin, "-s", "-f", "-L",
+            "--connect-timeout", "8",
+            "--max-time", "12",
+            "-r", "0-4095",
+            "-A", USER_AGENT,
+            "-H", "Accept: image/avif,image/webp,image/apng,image/*,*/*;q=0.8",
+        ]
+        if ref:
+            cmd.extend(["-e", ref])
+        cmd.append(url)
+        try:
+            proc = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=15)
+        except Exception:
+            return True
+        if proc.returncode == 6:
+            return False
+        if proc.returncode not in (0, 22):
+            return True
+        head = proc.stdout[:4096]
+        if detect_image_ext(head) or (len(head) >= 12 and head[4:8] == b"ftyp"):
+            return True
+    return False
 
 
 def emit_event(payload):
@@ -252,6 +284,29 @@ def iter_wallhaven_results(query, run_dir, status_out, max_results=0):
         status_out["state"] = "done" if emitted > 0 else "empty"
 
 
+def iter_web_results(query, screen_w, screen_h, max_pages, control_file, status_out):
+    seen = set()
+    engines = (get_ddg_links.iter_ddg_results, get_bing_links.iter_bing_results)
+    for engine in engines:
+        for item in engine(
+            query,
+            screen_w=screen_w,
+            screen_h=screen_h,
+            max_results=0,
+            max_pages=max_pages,
+            control_file=control_file,
+            status_out=status_out,
+            stop_event=STOP_EVENT,
+        ):
+            key = get_ddg_links.normalize_url(item["image"])
+            if key in seen:
+                continue
+            seen.add(key)
+            yield item
+        if STOP_EVENT.is_set() or status_out.get("state") not in ("rate_limited", "error"):
+            return
+
+
 def write_meta_atomic(meta_path, session_id, items):
     tmp_path = f"{meta_path}.tmp.{os.getpid()}"
     payload = {"sessionId": session_id, "items": items}
@@ -288,6 +343,8 @@ def download_thumb_task(candidate):
     raw = fetch_bytes(candidate["thumb"], referer=candidate.get("referer"))
     ext = detect_image_ext(raw)
     if not ext:
+        return None
+    if not full_image_reachable(candidate["image"], referer=candidate.get("referer")):
         return None
     return candidate, raw, ext
 
@@ -327,16 +384,7 @@ def run_search(args):
     if args.provider == "wallhaven":
         source_iter = iter_wallhaven_results(args.query, args.run_dir, status_out, max_results=0)
     else:
-        source_iter = get_ddg_links.iter_ddg_results(
-            args.query,
-            screen_w=args.width,
-            screen_h=args.height,
-            max_results=0,
-            max_pages=args.max_pages,
-            control_file=control_file,
-            status_out=status_out,
-            stop_event=STOP_EVENT,
-        )
+        source_iter = iter_web_results(args.query, args.width, args.height, args.max_pages, control_file, status_out)
 
     saved_items = []
     item_index = 0

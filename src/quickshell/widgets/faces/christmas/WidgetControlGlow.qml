@@ -20,16 +20,21 @@ Item {
         id: pulseTimeline
         running: glowRoot.running && glowRoot.activeGlow && glowRoot.visible
     }
-    readonly property real pulse: 0.775 + 0.225 * Math.cos(Math.PI * pulseTimeline.elapsed / 1.5)
 
     FestiveGlow {
         id: radialGlow
         anchors.centerIn: parent
         width: glowRoot.width + glowRoot.spreadX * glowRoot.u
         height: glowRoot.height + glowRoot.spreadY * glowRoot.u
-        opacity: glowRoot.activeGlow ? (0.55 + 0.45 * glowRoot.pulse) : glowRoot.baseOpacity
+        opacity: glowRoot.activeGlow ? 1.0 : glowRoot.baseOpacity
         tint: glowRoot.glowColor
         peakAlpha: 0.38
         midAlpha: 0.16
+        pulseOn: glowRoot.activeGlow ? 1 : 0
+        pulseTime: pulseTimeline.elapsed
+        pulsePeriod: 1.5
+        pulseLow: 0.55
+        pulseMin: 0.55
+        pulseMax: 1.0
     }
 }

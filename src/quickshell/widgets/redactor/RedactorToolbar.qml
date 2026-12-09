@@ -17,10 +17,12 @@ WidgetPicker {
     maxWidth: redactor.width - s(48)
     restoreLastSection: host.targetSelectedWidgetId === ""
 
-    opacity: (toolbar.panelOpen || !redactor.activeWidgetsModel || redactor.activeWidgetsModel.count === 0 || redactor.selectedId === "" || !redactor.toolbarObscured) ? 1.0 : 0.0
-    visible: opacity > 0
-    enabled: opacity > 0
-    Behavior on opacity { NumberAnimation { duration: 150; easing.type: Easing.OutQuad } }
+    readonly property real targetOpacity: (toolbar.panelOpen || !redactor.activeWidgetsModel || redactor.activeWidgetsModel.count === 0 || redactor.selectedId === "" || !redactor.toolbarObscured) ? 1.0 : 0.0
+    property real animatedOpacity: targetOpacity
+    Behavior on animatedOpacity { NumberAnimation { duration: 150; easing.type: Easing.OutQuad } }
+    opacity: animatedOpacity * redactor.openProgress
+    visible: animatedOpacity > 0
+    enabled: animatedOpacity > 0 && !redactorWindow.isClosing
 
     IconButton {
         size: toolbar.controlHeight

@@ -29,8 +29,8 @@ Rectangle {
     color: ThemeBackend.liquidGlass ? "transparent" : (mouse.pressed
         ? Qt.darker(ThemeBackend.surface0, 1.15)
         : (selected
-            ? (hover.hovered ? Qt.lighter(ThemeBackend.surface0, 1.30) : Qt.lighter(ThemeBackend.surface0, 1.24))
-            : (hover.hovered ? Qt.lighter(ThemeBackend.surface0, 1.10) : ThemeBackend.surface0)))
+            ? (mouse.containsMouse ? Qt.lighter(ThemeBackend.surface0, 1.30) : Qt.lighter(ThemeBackend.surface0, 1.24))
+            : (mouse.containsMouse ? Qt.lighter(ThemeBackend.surface0, 1.10) : ThemeBackend.surface0)))
 
     GlassFill {
         id: glass
@@ -39,7 +39,7 @@ Rectangle {
         radius: parent.radius
         tintColor: ThemeBackend.surface0
         tintAmount: styleCard.selected ? 0.45 : 0.25
-        press: mouse.pressed ? 0.8 : (hover.hovered ? 0.25 : 0)
+        press: mouse.pressed ? 0.8 : (mouse.containsMouse ? 0.25 : 0)
         pulse: Math.min(1, styleCard.flashOpacity * 2.5)
         Behavior on press { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
     }
@@ -47,20 +47,24 @@ Rectangle {
 
     Behavior on color { ColorAnimation { duration: 150 } }
 
-    scale: (mouse.pressed ? 0.985 : (hover.hovered ? 1.015 : 1.0)) * styleCard.popScale
+    scale: (mouse.pressed ? 0.985 : (mouse.containsMouse ? 1.015 : 1.0)) * styleCard.popScale
     Behavior on scale { NumberAnimation { duration: 250; easing.type: Easing.OutQuint } }
-
-    HoverHandler {
-        id: hover
-    }
 
     Rectangle {
         anchors.fill: parent
         radius: parent.radius
         color: "#ffffff"
         opacity: styleCard.flashOpacity
-        visible: !glass.active
-        PropertyAnimation on opacity { id: flashAnim; to: 0; duration: 400; easing.type: Easing.OutExpo }
+        visible: !glass.active && styleCard.flashOpacity > 0.001
+    }
+
+    NumberAnimation {
+        id: flashAnim
+        target: styleCard
+        property: "flashOpacity"
+        to: 0
+        duration: 400
+        easing.type: Easing.OutExpo
     }
 
     SequentialAnimation {

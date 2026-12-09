@@ -9,8 +9,8 @@ Rectangle {
     required property var tab
     required property string monName
     required property real tileWidth
-    required property var modelData
-    required property int index
+    property var modelData: ({})
+    property int index: 0
     readonly property var rootObj: tab.rootObj
 
     property color accentColor: ThemeBackend.surface0

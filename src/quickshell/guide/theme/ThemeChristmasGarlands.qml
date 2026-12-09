@@ -131,7 +131,9 @@ Item {
             width: b.width * 3.8
             height: width
             radius: width / 2
-            color: Qt.rgba(b.c.r, b.c.g, b.c.b, 0.15 * b.g)
+            color: b.c
+            opacity: 0.15 * b.g
+            visible: b.on && !b.burnt
         }
 
         Rectangle {
@@ -139,7 +141,9 @@ Item {
             width: b.width * 2.1
             height: width
             radius: width / 2
-            color: Qt.rgba(b.c.r, b.c.g, b.c.b, 0.32 * b.g)
+            color: b.c
+            opacity: 0.32 * b.g
+            visible: b.on && !b.burnt
         }
 
         Rectangle {
@@ -230,19 +234,9 @@ Item {
     }
 
     Canvas {
-        id: fairy
+        id: fairyWire
         width: gar.stableWidth
         height: 16 * gar.u
-        property real phase: 0
-        property bool lit: gar.lit
-        property color warm: Qt.tint(Festive.cream, Qt.rgba(Festive.gold.r, Festive.gold.g, Festive.gold.b, 0.35))
-        Timer {
-            interval: 110
-            repeat: true
-            running: gar.running
-            onTriggered: { fairy.phase = (fairy.phase + 0.045) % 1; fairy.requestPaint(); }
-        }
-        onLitChanged: requestPaint()
         onWidthChanged: requestPaint()
         onPaint: {
             let ctx = getContext("2d");
@@ -258,27 +252,82 @@ Item {
                 if (x === gar.hx(0)) ctx.moveTo(x, p.y); else ctx.lineTo(x, p.y);
             }
             ctx.stroke();
-            let i = 0;
-            for (let x = gar.hx(0) + 2 * u; x < gar.hx(1); x += 5.2 * u) {
-                let p = gar.swag(hooks, sags, hy, x);
-                let y = p.y + 0.4 * u;
-                if (lit) {
-                    let bri = 0.3 + 0.7 * (0.5 + 0.5 * Math.sin(phase * Math.PI * 2 * 3 - i * 0.55 + (i % 7) * 0.9));
+        }
+    }
+
+    Canvas {
+        id: fairy
+        width: gar.stableWidth
+        height: 16 * gar.u
+        property real phase: 0
+        property bool lit: gar.lit
+        property color warm: Qt.tint(Festive.cream, Qt.rgba(Festive.gold.r, Festive.gold.g, Festive.gold.b, 0.35))
+        property var pts: []
+        readonly property string warmRgb: "rgb(" + Math.round(warm.r * 255) + "," + Math.round(warm.g * 255) + "," + Math.round(warm.b * 255) + ")"
+
+        function rebuildPts() {
+            let list = [];
+            if (gar.span > 0) {
+                let u = gar.u;
+                let hooks = gar.fairyHooks, sags = gar.fairySags, hy = gar.fairyHookY;
+                let endX = gar.hx(1);
+                let step = 5.2 * u;
+                for (let x = gar.hx(0) + 2 * u; x < endX; x += step) {
+                    let p = gar.swag(hooks, sags, hy, x);
+                    list.push(x, p.y + 0.4 * u);
+                }
+            }
+            pts = list;
+            requestPaint();
+        }
+
+        Timer {
+            interval: 150
+            repeat: true
+            running: gar.running
+            onTriggered: { fairy.phase = (fairy.phase + 0.06) % 1; fairy.requestPaint(); }
+        }
+        onLitChanged: requestPaint()
+        onWidthChanged: rebuildPts()
+        Component.onCompleted: rebuildPts()
+        onPaint: {
+            let ctx = getContext("2d");
+            ctx.reset();
+            let list = fairy.pts;
+            let len = list.length;
+            if (len === 0) return;
+            let u = gar.u;
+            let twoPi = Math.PI * 2;
+            if (lit) {
+                let basePhase = phase * twoPi * 3;
+                let rGlow = 2.3 * u;
+                let rCore = 0.75 * u;
+                ctx.fillStyle = fairy.warmRgb;
+                for (let k = 0, i = 0; k < len; k += 2, i++) {
+                    let bri = 0.3 + 0.7 * (0.5 + 0.5 * Math.sin(basePhase - i * 0.55 + (i % 7) * 0.9));
+                    ctx.globalAlpha = 0.22 * bri;
                     ctx.beginPath();
-                    ctx.arc(x, y, 2.3 * u, 0, Math.PI * 2);
-                    ctx.fillStyle = Qt.rgba(warm.r, warm.g, warm.b, 0.22 * bri);
-                    ctx.fill();
-                    ctx.beginPath();
-                    ctx.arc(x, y, 0.75 * u, 0, Math.PI * 2);
-                    ctx.fillStyle = Qt.rgba(1, 0.97, 0.88, 0.35 + 0.65 * bri);
-                    ctx.fill();
-                } else {
-                    ctx.beginPath();
-                    ctx.arc(x, y, 0.65 * u, 0, Math.PI * 2);
-                    ctx.fillStyle = Qt.rgba(0.85, 0.78, 0.66, 0.4);
+                    ctx.arc(list[k], list[k + 1], rGlow, 0, twoPi);
                     ctx.fill();
                 }
-                i++;
+                ctx.fillStyle = "#fff7e0";
+                for (let k = 0, i = 0; k < len; k += 2, i++) {
+                    let bri = 0.3 + 0.7 * (0.5 + 0.5 * Math.sin(basePhase - i * 0.55 + (i % 7) * 0.9));
+                    ctx.globalAlpha = 0.35 + 0.65 * bri;
+                    ctx.beginPath();
+                    ctx.arc(list[k], list[k + 1], rCore, 0, twoPi);
+                    ctx.fill();
+                }
+                ctx.globalAlpha = 1.0;
+            } else {
+                let rOff = 0.65 * u;
+                ctx.fillStyle = "rgba(217,199,168,0.4)";
+                ctx.beginPath();
+                for (let k = 0; k < len; k += 2) {
+                    ctx.moveTo(list[k] + rOff, list[k + 1]);
+                    ctx.arc(list[k], list[k + 1], rOff, 0, twoPi);
+                }
+                ctx.fill();
             }
         }
     }

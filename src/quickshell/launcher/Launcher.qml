@@ -43,8 +43,15 @@ ShellOverlayWindow {
     readonly property real cornerBottomRight: bgCard.bottomRightRadius
     property int configRevision: 0
     property bool appsLoaded: false
+    property bool ranksDirty: false
+    property string _lastRankText: ""
+    property string _lastLauncherConfigJson: ""
+    property bool _destroyed: false
+    property bool _applyingSavedTab: false
     property real introItems: 0.0
     property int currentTabIndex: 0
+    property int selectedAppIndex: 0
+    property int selectedEmojiIndex: 0
 
     readonly property var tabs: [
         { id: "apps", labelKey: "applauncher.tab_applications", fallback: "Applications", placeholderKey: "applauncher.placeholder", placeholderFallback: "Start with > for a command...", debounce: 80, run: q => launcherWindow.executeFilter(q) },
@@ -78,14 +85,11 @@ ShellOverlayWindow {
     }
 
     onCurrentTabIndexChanged: {
-        saveLastTab();
         if (tabSwitch.currentIndex !== currentTabIndex) {
             tabSwitch.currentIndex = currentTabIndex;
         }
-        if (currentTabIndex !== 2 && emojiBatchAnim.running) {
-            emojiBatchAnim.running = false;
-            lastEmojiQuery = "\0";
-        }
+        if (_applyingSavedTab) return;
+        saveLastTab();
         runCurrentTabFilter(searchInput.text);
         launcherWindow.grabInputFocus();
     }
@@ -95,8 +99,16 @@ ShellOverlayWindow {
         path: (typeof Caching !== "undefined" && typeof Caching.getCacheDir === "function") ? (Caching.getCacheDir("launcher") + "/last_tab.txt") : ""
         watchChanges: true
         blockLoading: true
+        printErrors: false
         onFileChanged: reload()
-        onLoaded: launcherWindow.applySavedTab()
+        onLoaded: {
+            if (launcherWindow._destroyed) return;
+            let prev = launcherWindow.currentTabIndex;
+            launcherWindow.applySavedTab();
+            if (launcherWindow.isVisible && launcherWindow.currentTabIndex !== prev) {
+                launcherWindow.runCurrentTabFilter(searchInput.text);
+            }
+        }
     }
 
     function applySavedTab() {
@@ -105,11 +117,15 @@ ShellOverlayWindow {
             if (val !== "") {
                 let idx = parseInt(val);
                 if (!isNaN(idx) && (idx >= 0 && idx <= 3)) {
+                    launcherWindow._applyingSavedTab = true;
                     launcherWindow.currentTabIndex = idx;
                     tabSwitch.currentIndex = idx;
+                    launcherWindow._applyingSavedTab = false;
                 }
             }
-        } catch(e) {}
+        } catch(e) {
+            launcherWindow._applyingSavedTab = false;
+        }
     }
 
     function getItemProgress(idx) {
@@ -152,19 +168,34 @@ ShellOverlayWindow {
     }
 
     Component.onCompleted: {
+        if (typeof Config !== "undefined" && Config.rawSettings) {
+            _lastLauncherConfigJson = JSON.stringify(Config.rawSettings.launcher || null);
+        }
         if (smartRanking) {
             rankFetcher.running = true;
         }
         loadApps();
         appsLoaded = true;
-        runCurrentTabFilter("");
+        if (isVisible) {
+            runCurrentTabFilter("");
+        }
+    }
+
+    Component.onDestruction: {
+        _destroyed = true;
     }
 
     Connections {
         target: (typeof Config !== "undefined") ? Config : null
         function onSettingsLoaded() {
-            LauncherController.hide();
-            launcherWindow.configRevision++;
+            if (launcherWindow.isVisible) {
+                LauncherController.hide();
+            }
+            let nextJson = JSON.stringify((Config.rawSettings && Config.rawSettings.launcher) ? Config.rawSettings.launcher : null);
+            if (nextJson !== launcherWindow._lastLauncherConfigJson) {
+                launcherWindow._lastLauncherConfigJson = nextJson;
+                launcherWindow.configRevision++;
+            }
         }
     }
 
@@ -312,7 +343,13 @@ ShellOverlayWindow {
     }
 
     property real animatedLauncherHeight: targetLauncherHeight
+    onAnimatedLauncherHeightChanged: {
+        if (ThemeBackend.liquidGlass && launcherSurface.backdrop) {
+            launcherSurface.backdrop.pokeTrack();
+        }
+    }
     Behavior on animatedLauncherHeight {
+        enabled: launcherWindow.visible
         NumberAnimation {
             duration: 250
             easing.type: Easing.OutCubic
@@ -349,17 +386,22 @@ ShellOverlayWindow {
 
         stdout: StdioCollector {
             onStreamFinished: {
+                if (launcherWindow._destroyed) return;
                 try {
-                    if (this.text && this.text.trim().length > 0) {
-                        let firstRanks = !LauncherController.usageRanks;
-                        LauncherController.usageRanks = JSON.parse(this.text);
-                        if (firstRanks || !launcherWindow.isVisible || appModel.count === 0) {
-                            launcherWindow.loadApps();
-                            launcherWindow.appsLoaded = true;
-                            if (launcherWindow.currentTabIndex === 0) {
-                                launcherWindow.executeFilter(searchInput.text);
-                            }
+                    let raw = this.text ? this.text.trim() : "";
+                    if (raw.length === 0 || raw === launcherWindow._lastRankText) return;
+                    launcherWindow._lastRankText = raw;
+                    let firstRanks = !LauncherController.usageRanks;
+                    LauncherController.usageRanks = JSON.parse(raw);
+                    if (firstRanks || !launcherWindow.isVisible || appModel.count === 0) {
+                        launcherWindow.loadApps();
+                        launcherWindow.appsLoaded = true;
+                        launcherWindow.ranksDirty = false;
+                        if (launcherWindow.isVisible && launcherWindow.currentTabIndex === 0) {
+                            launcherWindow.executeFilter(searchInput.text);
                         }
+                    } else {
+                        launcherWindow.ranksDirty = true;
                     }
                 } catch(e) {}
             }
@@ -374,6 +416,7 @@ ShellOverlayWindow {
 
         stdout: StdioCollector {
             onStreamFinished: {
+                if (launcherWindow._destroyed) return;
                 try {
                     if (this.text && this.text.trim().length > 0) {
                         let parsed = JSON.parse(this.text);
@@ -401,17 +444,22 @@ ShellOverlayWindow {
         }
     }
 
+    readonly property var _fileExtIcons: ({
+        "png": "󰋩", "jpg": "󰋩", "jpeg": "󰋩", "webp": "󰋩", "gif": "󰋩", "svg": "󰋩",
+        "mp4": "󰕧", "mkv": "󰕧", "webm": "󰕧", "avi": "󰕧", "mov": "󰕧",
+        "mp3": "󰎆", "wav": "󰎆", "flac": "󰎆", "ogg": "󰎆", "m4a": "󰎆",
+        "zip": "󰛫", "tar": "󰛫", "gz": "󰛫", "xz": "󰛫", "7z": "󰛫", "rar": "󰛫", "bz2": "󰛫",
+        "pdf": "󰈦",
+        "js": "󰅩", "ts": "󰅩", "qml": "󰅩", "py": "󰅩", "sh": "󰅩", "rs": "󰅩", "c": "󰅩", "cpp": "󰅩", "h": "󰅩", "json": "󰅩", "html": "󰅩", "css": "󰅩", "nix": "󰅩",
+        "txt": "󰈙", "md": "󰈙", "doc": "󰈙", "docx": "󰈙", "odt": "󰈙"
+    })
+
     function getFileFontIcon(name, isDir) {
         if (isDir) return "󰉋";
-        let ext = name.split(".").pop().toLowerCase();
-        if (["png", "jpg", "jpeg", "webp", "gif", "svg"].indexOf(ext) !== -1) return "󰋩";
-        if (["mp4", "mkv", "webm", "avi", "mov"].indexOf(ext) !== -1) return "󰕧";
-        if (["mp3", "wav", "flac", "ogg", "m4a"].indexOf(ext) !== -1) return "󰎆";
-        if (["zip", "tar", "gz", "xz", "7z", "rar", "bz2"].indexOf(ext) !== -1) return "󰛫";
-        if (["pdf"].indexOf(ext) !== -1) return "󰈦";
-        if (["js", "ts", "qml", "py", "sh", "rs", "c", "cpp", "h", "json", "html", "css", "nix"].indexOf(ext) !== -1) return "󰅩";
-        if (["txt", "md", "doc", "docx", "odt"].indexOf(ext) !== -1) return "󰈙";
-        return "󰈔";
+        let dot = name.lastIndexOf(".");
+        if (dot === -1) return "󰈔";
+        let ext = name.substring(dot + 1).toLowerCase();
+        return _fileExtIcons[ext] || "󰈔";
     }
 
     Timer {
@@ -437,9 +485,10 @@ ShellOverlayWindow {
             launcherWindow.applySavedTab();
             tabSwitch.currentIndex = launcherWindow.currentTabIndex;
             restartItemsIntro();
-            if (!launcherWindow.appsLoaded) {
+            if (!launcherWindow.appsLoaded || launcherWindow.ranksDirty) {
                 launcherWindow.loadApps();
                 launcherWindow.appsLoaded = true;
+                launcherWindow.ranksDirty = false;
             }
             if (searchInput.text !== "") {
                 searchInput.clear();
@@ -451,15 +500,11 @@ ShellOverlayWindow {
             }
             launcherWindow.acquireFocus();
         } else {
-            if (emojiBatchAnim.running) {
-                emojiBatchAnim.running = false;
-                lastEmojiQuery = "\0";
-            }
             itemsIntroSequence.stop();
-            launcherWindow.appsLoaded = false;
             filterDebounceTimer.stop();
             launcherWindow.stopFocusAcquire();
             keyboardNavTimer.stop();
+            searchInput.releaseFocus();
             if (fileSearchProcess.running) {
                 fileSearchProcess.running = false;
             }
@@ -469,13 +514,14 @@ ShellOverlayWindow {
     onVisibleChanged: {
         if (!visible && !isVisible) {
             introItems = 0.0;
-            appList.resetScroll();
-            appGrid.resetScroll();
-            emojiGrid.resetScroll();
-            if (launcherWindow.smartRanking) {
-                loadApps();
-                executeFilter("");
+            if (emojiModel.count > 0) {
+                emojiModel.clear();
             }
+            lastEmojiQuery = "\0";
+            emojiTargetCount = 0;
+            Qt.callLater(function() {
+                if (!launcherWindow._destroyed && !launcherWindow.visible) gc();
+            });
         }
     }
 
@@ -589,7 +635,9 @@ ShellOverlayWindow {
                     kind: "app",
                     payload: e.id,
                     name: e.name,
+                    nameLower: (e.name || "").toLowerCase(),
                     description: e.comment || "",
+                    descLower: (e.comment || "").toLowerCase(),
                     searchTerms: [e.genericName || ""].concat(e.keywords || []).join(" ").toLowerCase(),
                     icon: e.icon || "",
                     fontIcon: "",
@@ -612,7 +660,9 @@ ShellOverlayWindow {
                 kind: "widget",
                 payload: w.id,
                 name: w.name,
+                nameLower: (w.name || "").toLowerCase(),
                 description: w.description || "",
+                descLower: (w.description || "").toLowerCase(),
                 searchTerms: "",
                 icon: w.icon || "",
                 fontIcon: w.fontIcon || "",
@@ -648,56 +698,17 @@ ShellOverlayWindow {
     }
 
     property var emojiSearch: null
-    property var emojiSearchComponent: null
     property bool emojiFilterPending: false
-    property var pendingEmojiResults: []
-    property int pendingEmojiCursor: 0
     property int emojiTargetCount: 0
     property string lastEmojiQuery: "\0"
 
-    FrameAnimation {
-        id: emojiBatchAnim
-        running: false
-        onTriggered: launcherWindow.pumpEmojiBatch()
-    }
-
-    function preloadEmojiSearch() {
-        if (emojiSearch || emojiSearchComponent) return;
-        let comp = Qt.createComponent(Qt.resolvedUrl("EmojiSearch.qml"), Component.Asynchronous);
-        emojiSearchComponent = comp;
+    function ensureEmojiSearch() {
+        if (emojiSearch) return emojiSearch;
+        let comp = Qt.createComponent(Qt.resolvedUrl("EmojiSearch.qml"));
         if (comp.status === Component.Ready) {
-            finishEmojiSearchLoad();
-        } else if (comp.status === Component.Loading) {
-            comp.statusChanged.connect(finishEmojiSearchLoad);
+            emojiSearch = comp.createObject(launcherWindow);
         } else {
             console.warn("Failed to load emoji search:", comp.errorString());
-            emojiSearchComponent = null;
-        }
-    }
-
-    function finishEmojiSearchLoad() {
-        let comp = emojiSearchComponent;
-        if (!comp) return;
-        if (comp.status === Component.Ready) {
-            if (!emojiSearch) {
-                emojiSearch = comp.createObject(launcherWindow);
-            }
-            if (emojiFilterPending) {
-                emojiFilterPending = false;
-                if (launcherWindow.currentTabIndex === 2) {
-                    executeEmojiFilter(searchInput.text);
-                }
-            }
-        } else if (comp.status === Component.Error) {
-            console.warn("Failed to load emoji search:", comp.errorString());
-            emojiSearchComponent = null;
-            emojiFilterPending = false;
-        }
-    }
-
-    function ensureEmojiSearch() {
-        if (!emojiSearch) {
-            preloadEmojiSearch();
         }
         return emojiSearch;
     }
@@ -712,10 +723,11 @@ ShellOverlayWindow {
             emojiFilterPending = true;
             return;
         }
+        emojiFilterPending = false;
 
-        if (normalizedQuery === lastEmojiQuery && !emojiBatchAnim.running && emojiModel.count === emojiTargetCount) {
-            emojiGrid.resetScroll();
-            emojiGrid.currentIndex = emojiModel.count > 0 ? 0 : -1;
+        if (normalizedQuery === lastEmojiQuery && emojiModel.count === emojiTargetCount) {
+            if (emojiGridLoader.item) emojiGridLoader.item.resetScroll();
+            launcherWindow.selectedEmojiIndex = emojiModel.count > 0 ? 0 : -1;
             return;
         }
 
@@ -723,57 +735,12 @@ ShellOverlayWindow {
         applyEmojiModelItems(results, normalizedQuery);
     }
 
-    function pumpEmojiBatch() {
-        let list = pendingEmojiResults;
-        let total = list.length;
-        let cursor = pendingEmojiCursor;
-        if (cursor >= total) {
-            emojiBatchAnim.running = false;
-            return;
-        }
-
-        let visibleBudget = (customItemCount + 2) * 5;
-        let chunkSize = cursor < visibleBudget ? 10 : 30;
-        let end = Math.min(total, cursor + chunkSize);
-
-        for (let i = cursor; i < end; i++) {
-            let target = list[i];
-            if (i < emojiModel.count) {
-                let cur = emojiModel.get(i);
-                if (cur.emoji !== target.emoji || cur.name !== target.name) {
-                    emojiModel.set(i, {
-                        emoji: target.emoji,
-                        name: target.name
-                    });
-                }
-            } else {
-                emojiModel.append({
-                    emoji: target.emoji,
-                    name: target.name
-                });
-            }
-        }
-
-        pendingEmojiCursor = end;
-        if (pendingEmojiCursor >= total) {
-            emojiBatchAnim.running = false;
-        }
-    }
-
     function applyEmojiModelItems(filtered, normalizedQuery) {
-        emojiBatchAnim.running = false;
-        pendingEmojiResults = filtered;
-        pendingEmojiCursor = 0;
         emojiTargetCount = filtered.length;
         lastEmojiQuery = normalizedQuery;
 
-        if (emojiModel.count > filtered.length) {
-            emojiModel.remove(filtered.length, emojiModel.count - filtered.length);
-        }
-
-        let visibleCount = customItemCount * 5;
-        let immediateExisting = Math.min(emojiModel.count, Math.min(filtered.length, visibleCount));
-        for (let i = 0; i < immediateExisting; i++) {
+        let minCount = Math.min(emojiModel.count, filtered.length);
+        for (let i = 0; i < minCount; i++) {
             let cur = emojiModel.get(i);
             let target = filtered[i];
             if (cur.emoji !== target.emoji || cur.name !== target.name) {
@@ -783,21 +750,21 @@ ShellOverlayWindow {
                 });
             }
         }
-        pendingEmojiCursor = immediateExisting;
 
-        if (pendingEmojiCursor < filtered.length && pendingEmojiCursor < 10) {
-            pumpEmojiBatch();
-        }
-        if (pendingEmojiCursor < filtered.length) {
-            emojiBatchAnim.running = true;
+        if (emojiModel.count > filtered.length) {
+            emojiModel.remove(filtered.length, emojiModel.count - filtered.length);
+        } else if (emojiModel.count < filtered.length) {
+            for (let i = emojiModel.count; i < filtered.length; i++) {
+                let target = filtered[i];
+                emojiModel.append({
+                    emoji: target.emoji,
+                    name: target.name
+                });
+            }
         }
 
-        emojiGrid.resetScroll();
-        if (emojiModel.count > 0) {
-            emojiGrid.currentIndex = 0;
-        } else {
-            emojiGrid.currentIndex = -1;
-        }
+        if (emojiGridLoader.item) emojiGridLoader.item.resetScroll();
+        launcherWindow.selectedEmojiIndex = emojiModel.count > 0 ? 0 : -1;
     }
 
     function executeFileSearch(query) {
@@ -819,16 +786,17 @@ ShellOverlayWindow {
 
     Connections {
         target: WindowTracker
+        enabled: launcherWindow.windowsTabActive
         function onUpdated() {
             if (!launcherWindow.windowsTabActive) return;
-            let cur = (appList.currentIndex >= 0 && appList.currentIndex < appModel.count) ? appModel.get(appList.currentIndex) : null;
+            let cur = (launcherWindow.selectedAppIndex >= 0 && launcherWindow.selectedAppIndex < appModel.count) ? appModel.get(launcherWindow.selectedAppIndex) : null;
             let selected = (cur && cur.kind === "window") ? cur.payload : "";
             launcherWindow.executeWindowFilter(searchInput.text);
             if (selected === "") return;
             for (let i = 0; i < appModel.count; i++) {
                 let it = appModel.get(i);
                 if (it && it.kind === "window" && it.payload === selected) {
-                    appList.currentIndex = i;
+                    launcherWindow.selectedAppIndex = i;
                     break;
                 }
             }
@@ -911,23 +879,17 @@ ShellOverlayWindow {
         }
 
         if (appModel.count > filtered.length) {
-            for (let i = appModel.count - 1; i >= filtered.length; i--) {
-                appModel.remove(i);
-            }
+            appModel.remove(filtered.length, appModel.count - filtered.length);
         } else if (appModel.count < filtered.length) {
             for (let i = appModel.count; i < filtered.length; i++) {
                 appModel.append(filtered[i]);
             }
         }
 
-        appList.resetScroll();
-        appGrid.resetScroll();
+        if (appListLoader.item) appListLoader.item.resetScroll();
+        if (appGridLoader.item) appGridLoader.item.resetScroll();
 
-        if (appModel.count > 0) {
-            appList.currentIndex = 0;
-        } else {
-            appList.currentIndex = -1;
-        }
+        launcherWindow.selectedAppIndex = appModel.count > 0 ? 0 : -1;
     }
 
     function executeFilter(query) {
@@ -998,8 +960,8 @@ ShellOverlayWindow {
 
         for (let i = 0; i < allApps.length; i++) {
             let app = allApps[i];
-            let nameLower = app.name ? app.name.toLowerCase() : "";
-            let descLower = app.description ? app.description.toLowerCase() : "";
+            let nameLower = app.nameLower || "";
+            let descLower = app.descLower || "";
             let termsLower = app.searchTerms || "";
 
             let matchQuality = 0;
@@ -1246,6 +1208,7 @@ ShellOverlayWindow {
             clip: true
 
             readonly property var activeTabSegment: {
+                if (!Festive.decorations) return { x: 0, w: 0 };
                 let opts = tabSwitch.options;
                 let count = opts ? opts.length : 0;
                 let idx = tabSwitch.currentIndex;
@@ -1268,7 +1231,7 @@ ShellOverlayWindow {
                 id: christmasUnderLoader
                 anchors.fill: parent
                 z: 0
-                active: Festive.decorations
+                active: Festive.decorations && launcherWindow.visible
                 sourceComponent: Component {
                     LauncherChristmasUnder {
                         host: launcherWindow
@@ -1279,8 +1242,8 @@ ShellOverlayWindow {
             Loader {
                 id: searchGlowLoader
                 z: 1
-                active: Festive.decorations
-                visible: contentContainer.visible && searchInput.visible && contentContainer.height >= searchInput.height
+                active: Festive.decorations && launcherWindow.visible
+                visible: active && contentContainer.visible && searchInput.visible && contentContainer.height >= searchInput.height
                 readonly property real cu: Math.max(0.5, searchInput.height / 36)
                 width: searchInput.width + 48 * cu
                 height: searchInput.height + 32 * cu
@@ -1307,13 +1270,13 @@ ShellOverlayWindow {
             Loader {
                 id: switchGlowLoader
                 z: 1
-                active: Festive.decorations
-                visible: contentContainer.visible && tabSwitch.visible && contentContainer.height >= (searchInput.height + tabSwitch.height + launcherWindow.s(8))
+                active: Festive.decorations && launcherWindow.visible
+                visible: active && contentContainer.visible && tabSwitch.visible && contentContainer.height >= (searchInput.height + tabSwitch.height + launcherWindow.s(8))
                 readonly property real cu: Math.max(0.5, tabSwitch.height / 28)
                 property real glideX: bgCard.activeTabSegment.x
                 property real glideW: bgCard.activeTabSegment.w
-                Behavior on glideX { NumberAnimation { duration: 250; easing.type: Easing.OutExpo } }
-                Behavior on glideW { NumberAnimation { duration: 250; easing.type: Easing.OutExpo } }
+                Behavior on glideX { enabled: Festive.decorations && launcherWindow.visible; NumberAnimation { duration: 250; easing.type: Easing.OutExpo } }
+                Behavior on glideW { enabled: Festive.decorations && launcherWindow.visible; NumberAnimation { duration: 250; easing.type: Easing.OutExpo } }
                 width: glideW + 44 * cu
                 height: tabSwitch.height + 28 * cu
                 x: contentContainer.x + tabSwitch.x + glideX - 22 * cu
@@ -1370,15 +1333,16 @@ ShellOverlayWindow {
                         return typeof I18n !== "undefined" ? I18n.t(t.placeholderKey, t.placeholderFallback) : t.placeholderFallback;
                     }
                     showClearButton: true
+                    isWidgetVisible: launcherWindow.visible
 
                     onHasFocusChanged: {
                         if (!searchInput.hasFocus && launcherWindow.isVisible) {
                             if (launcherWindow.currentTabIndex === 2) {
-                                emojiGrid.forceActiveFocus();
+                                if (emojiGridLoader.item) emojiGridLoader.item.focusView();
                             } else if (launcherWindow.appGridActive) {
-                                appGrid.forceActiveFocus();
+                                if (appGridLoader.item) appGridLoader.item.focusView();
                             } else {
-                                appList.forceActiveFocus();
+                                if (appListLoader.item) appListLoader.item.focusView();
                             }
                         }
                     }
@@ -1404,20 +1368,20 @@ ShellOverlayWindow {
                         launcherWindow.isKeyboardNav = true;
                         keyboardNavTimer.restart();
                         if (launcherWindow.currentTabIndex === 2) {
-                            if (emojiGrid.currentIndex + 5 < emojiModel.count) {
-                                emojiGrid.currentIndex += 5;
-                            } else if (emojiGrid.currentIndex < emojiModel.count - 1) {
-                                emojiGrid.currentIndex = emojiModel.count - 1;
+                            if (launcherWindow.selectedEmojiIndex + 5 < emojiModel.count) {
+                                launcherWindow.selectedEmojiIndex += 5;
+                            } else if (launcherWindow.selectedEmojiIndex < emojiModel.count - 1) {
+                                launcherWindow.selectedEmojiIndex = emojiModel.count - 1;
                             }
                         } else if (launcherWindow.appGridActive) {
-                            if (appList.currentIndex + launcherWindow.gridColumns < appModel.count) {
-                                appList.currentIndex += launcherWindow.gridColumns;
-                            } else if (appList.currentIndex < appModel.count - 1) {
-                                appList.currentIndex = appModel.count - 1;
+                            if (launcherWindow.selectedAppIndex + launcherWindow.gridColumns < appModel.count) {
+                                launcherWindow.selectedAppIndex += launcherWindow.gridColumns;
+                            } else if (launcherWindow.selectedAppIndex < appModel.count - 1) {
+                                launcherWindow.selectedAppIndex = appModel.count - 1;
                             }
                         } else {
-                            if (appList.currentIndex < appModel.count - 1) {
-                                appList.currentIndex++;
+                            if (launcherWindow.selectedAppIndex < appModel.count - 1) {
+                                launcherWindow.selectedAppIndex++;
                             }
                         }
                         event.accepted = true;
@@ -1426,16 +1390,16 @@ ShellOverlayWindow {
                         launcherWindow.isKeyboardNav = true;
                         keyboardNavTimer.restart();
                         if (launcherWindow.currentTabIndex === 2) {
-                            if (emojiGrid.currentIndex >= 5) {
-                                emojiGrid.currentIndex -= 5;
+                            if (launcherWindow.selectedEmojiIndex >= 5) {
+                                launcherWindow.selectedEmojiIndex -= 5;
                             }
                         } else if (launcherWindow.appGridActive) {
-                            if (appList.currentIndex >= launcherWindow.gridColumns) {
-                                appList.currentIndex -= launcherWindow.gridColumns;
+                            if (launcherWindow.selectedAppIndex >= launcherWindow.gridColumns) {
+                                launcherWindow.selectedAppIndex -= launcherWindow.gridColumns;
                             }
                         } else {
-                            if (appList.currentIndex > 0) {
-                                appList.currentIndex--;
+                            if (launcherWindow.selectedAppIndex > 0) {
+                                launcherWindow.selectedAppIndex--;
                             }
                         }
                         event.accepted = true;
@@ -1444,15 +1408,15 @@ ShellOverlayWindow {
                         if (launcherWindow.currentTabIndex === 2) {
                             launcherWindow.isKeyboardNav = true;
                             keyboardNavTimer.restart();
-                            if (emojiGrid.currentIndex > 0) {
-                                emojiGrid.currentIndex--;
+                            if (launcherWindow.selectedEmojiIndex > 0) {
+                                launcherWindow.selectedEmojiIndex--;
                             }
                             event.accepted = true;
                         } else if (launcherWindow.appGridActive) {
                             launcherWindow.isKeyboardNav = true;
                             keyboardNavTimer.restart();
-                            if (appList.currentIndex > 0) {
-                                appList.currentIndex--;
+                            if (launcherWindow.selectedAppIndex > 0) {
+                                launcherWindow.selectedAppIndex--;
                             }
                             event.accepted = true;
                         }
@@ -1461,24 +1425,24 @@ ShellOverlayWindow {
                         if (launcherWindow.currentTabIndex === 2) {
                             launcherWindow.isKeyboardNav = true;
                             keyboardNavTimer.restart();
-                            if (emojiGrid.currentIndex < emojiModel.count - 1) {
-                                emojiGrid.currentIndex++;
+                            if (launcherWindow.selectedEmojiIndex < emojiModel.count - 1) {
+                                launcherWindow.selectedEmojiIndex++;
                             }
                             event.accepted = true;
                         } else if (launcherWindow.appGridActive) {
                             launcherWindow.isKeyboardNav = true;
                             keyboardNavTimer.restart();
-                            if (appList.currentIndex < appModel.count - 1) {
-                                appList.currentIndex++;
+                            if (launcherWindow.selectedAppIndex < appModel.count - 1) {
+                                launcherWindow.selectedAppIndex++;
                             }
                             event.accepted = true;
                         }
                     }
                     Keys.onReturnPressed: function(event) {
                         if (launcherWindow.currentTabIndex === 2) {
-                            activateEmoji(emojiGrid.currentIndex);
+                            activateEmoji(launcherWindow.selectedEmojiIndex);
                         } else {
-                            activateIndex(appList.currentIndex);
+                            activateIndex(launcherWindow.selectedAppIndex);
                         }
                         event.accepted = true;
                     }
@@ -1529,941 +1493,1108 @@ ShellOverlayWindow {
                              ? Math.max(0.0, Math.min(1.0, (container.animProgress - 0.2) / 0.8))
                              : 1.0
 
-                    NumberAnimation {
-                        id: scrollAnim
-                        target: appList
-                        property: "contentY"
-                        duration: 250
-                        easing.type: Easing.OutCubic
-                    }
-
-                    Item {
-                        id: highlightGlassLayer
-                        visible: ThemeBackend.liquidGlass && appList.visible && morphHighlight.visible
-                        width: appList.width
-                        height: morphHighlight.height
-                        x: morphHighlight.x + launcherWindow.s(-20) * (1.0 - launcherWindow.getItemProgress(appList.currentIndex))
-                        y: morphHighlight.y - appList.contentY
-                        opacity: morphHighlight.opacity
-
-                        readonly property bool isMoving: Math.abs(morphHighlight.y - morphHighlight.targetY) > 0.5
-                        property real lift: (highlightLayerGlass.active && isMoving) ? 1.0 : 0.0
-                        Behavior on lift { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
-                        transform: Scale {
-                            origin.x: highlightGlassLayer.width / 2
-                            origin.y: highlightGlassLayer.height / 2
-                            xScale: 1.0 + 0.015 * highlightGlassLayer.lift
-                            yScale: 1.0 + 0.1 * highlightGlassLayer.lift
-                        }
-
-                        GlassFill {
-                            id: highlightLayerGlass
-                            anchors.fill: parent
-                            radius: morphHighlight.radius
-                            forceOpaque: true
-                            tintColor: Festive.decorations ? Festive.green : ThemeBackend.text
-                            tintAmount: Festive.decorations ? 0.22 : 0
-                            tintStrength: 1.0
-                            press: 0.6 + 0.4 * highlightGlassLayer.lift
-                        }
-                    }
-
-                    HoverHandler {
-                        id: listHover
-                        enabled: appList.visible
-                    }
-
-                    ListView {
-                        id: appList
+                    Loader {
+                        id: appListLoader
                         anchors.fill: parent
-                        visible: launcherWindow.currentTabIndex !== 2 && !launcherWindow.appGridActive
-                        clip: true
-                        model: appModel
-                        spacing: launcherWindow.s(4)
-                        currentIndex: 0
-                        boundsBehavior: Flickable.StopAtBounds
-                        cacheBuffer: launcherWindow.s(500)
-                        highlightFollowsCurrentItem: false
-
-                        Keys.forwardTo: [searchInput]
-
-                        Keys.onPressed: function(event) {
-                            if (event.text && event.text.length > 0 && event.key !== Qt.Key_Return && event.key !== Qt.Key_Enter && event.key !== Qt.Key_Escape && event.key !== Qt.Key_Tab && event.key !== Qt.Key_Backtab) {
-                                launcherWindow.grabInputFocus();
-                                searchInput.text += event.text;
-                                event.accepted = true;
-                            }
-                        }
-
-                        function getItemY(idx) {
-                            return idx * (launcherWindow.s(44) + spacing);
-                        }
-
-                        function resetScroll() {
-                            scrollAnim.stop();
-                            contentY = 0;
-                        }
-
-                        property bool scrolling: false
-
-                        Timer {
-                            id: scrollSettleTimer
-                            interval: 200
-                            onTriggered: appList.scrolling = false
-                        }
-
-                        function refreshHover() {
-                            if (!listHover.hovered || !visible) {
-                                hoverItem = null;
-                                return;
-                            }
-                            const px = contentX + listHover.point.position.x;
-                            const py = contentY + listHover.point.position.y;
-                            const item = itemAt(px, py) || itemAt(px, py - spacing);
-                            hoverItem = (item && !item.isSelected) ? item : null;
-                        }
-
-                        onCountChanged: refreshHover()
-
-                        readonly property point cursorPos: listHover.point.position
-                        onCursorPosChanged: refreshHover()
-
-                        Connections {
-                            target: listHover
-                            function onHoveredChanged() { appList.refreshHover(); }
-                        }
-
-                        onContentYChanged: {
-                            scrolling = true;
-                            scrollSettleTimer.restart();
-                            refreshHover();
-                            if (contentY < 0 && !moving && !flicking) {
-                                contentY = 0;
-                            }
-                        }
-
-                        function ensureVisible(idx, animated) {
-                            if (idx < 0 || appModel.count === 0) return;
-                            let itemH = launcherWindow.s(44);
-                            let step = itemH + spacing;
-                            let itemTop = idx * step;
-                            let itemBottom = itemTop + itemH;
-
-                            let curContentY = scrollAnim.running ? scrollAnim.to : contentY;
-                            let totalH = Math.max(0, appModel.count * step - spacing);
-                            let maxScroll = Math.max(0, totalH - height);
-                            let newContentY = curContentY;
-
-                            if (itemTop < curContentY) {
-                                newContentY = itemTop;
-                            } else if (itemBottom > curContentY + height) {
-                                newContentY = itemBottom - height;
-                            }
-
-                            newContentY = Math.max(0, Math.min(maxScroll, newContentY));
-
-                            if (Math.abs(newContentY - contentY) > 0.5) {
-                                if (animated) {
-                                    scrollAnim.stop();
-                                    scrollAnim.from = contentY;
-                                    scrollAnim.to = newContentY;
-                                    scrollAnim.start();
-                                } else {
-                                    scrollAnim.stop();
-                                    contentY = newContentY;
-                                }
-                            }
-                        }
-
-                        onCurrentIndexChanged: {
-                            if (currentIndex >= 0) {
-                                ensureVisible(currentIndex, launcherWindow.isKeyboardNav);
-                            }
-                            refreshHover();
-                        }
-
-                        property Item hoverItem: null
-
-                        GlassLens {
-                            id: rowHoverLens
-                            parent: appList.contentItem
-                            z: -1
-                            instant: appList.scrolling
-                            targetX: appList.hoverItem ? appList.hoverItem.x : 0
-                            targetY: appList.hoverItem ? appList.hoverItem.y : 0
-                            targetWidth: appList.hoverItem ? appList.hoverItem.width : 0
-                            targetHeight: appList.hoverItem ? appList.hoverItem.height : 0
-                            radius: ThemeBackend.borderRadius
-                            tintColor: ThemeBackend.surface0
-                            tintAmount: 0.3
-                            shadow: 0
-                            restPress: 0.2
-                            magnify: launcherWindow.s(4)
-                            press: appList.hoverItem && appList.hoverItem.pressed ? 0.8 : 0
-                        }
-
-                        Rectangle {
-                            id: morphHighlight
-                            parent: appList.contentItem
-                            z: 0
-                            visible: opacity > 0.001
-                            opacity: (appList.count > 0 && appList.currentIndex >= 0)
-                                     ? launcherWindow.getItemOpacity(appList.currentIndex)
-                                     : 0.0
-                            Behavior on opacity {
-                                enabled: !itemsIntroSequence.running && launcherWindow.isVisible && launcherWindow.introItems >= 1.0
-                                NumberAnimation {
-                                    duration: 170
-                                    easing.type: Easing.OutCubic
-                                }
-                            }
-                            x: 0
-                            width: appList.width
-                            height: launcherWindow.s(44)
-                            radius: ThemeBackend.borderRadius
-                            color: ThemeBackend.liquidGlass ? "transparent" : (Festive.decorations ? Festive.green : ThemeBackend.mauve)
-
-                            Loader {
+                        active: launcherWindow.visible && launcherWindow.currentTabIndex !== 2 && !launcherWindow.appGridActive
+                        visible: active
+                        sourceComponent: Component {
+                            Item {
+                                id: appListViewRoot
                                 anchors.fill: parent
-                                active: Festive.decorations
-                                sourceComponent: Component {
-                                    LauncherHighlightDecor {
-                                        u: launcherWindow.s(1)
-                                        radius: morphHighlight.radius
-                                        running: launcherWindow.christmasRunning
-                                    }
+
+                                function resetScroll() {
+                                    appList.resetScroll();
                                 }
-                            }
 
-                            property real targetY: (appList.currentIndex >= 0 && appModel.count > 0)
-                                                   ? appList.getItemY(appList.currentIndex)
-                                                   : 0
-                            y: targetY
+                                function focusView() {
+                                    appList.forceActiveFocus();
+                                }
 
-                            transform: Translate {
-                                x: launcherWindow.s(-20) * (1.0 - launcherWindow.getItemProgress(appList.currentIndex))
-                            }
-
-                            Behavior on y {
-                                enabled: launcherWindow.isKeyboardNav
                                 NumberAnimation {
+                                    id: scrollAnim
+                                    target: appList
+                                    property: "contentY"
                                     duration: 250
                                     easing.type: Easing.OutCubic
                                 }
-                            }
-                        }
 
-                        delegate: Item {
-                            id: delegateRoot
-                            width: ListView.view ? ListView.view.width : 0
-                            height: launcherWindow.s(44)
-                            clip: false
-                            z: 1
+                                Loader {
+                                    id: highlightGlassLoader
+                                    active: ThemeBackend.liquidGlass
+                                    sourceComponent: Component {
+                                        Item {
+                                            id: highlightGlassLayer
+                                            visible: appList.visible && morphHighlight.visible
+                                            width: appList.width
+                                            height: morphHighlight.height
+                                            x: morphHighlight.x + launcherWindow.s(-20) * (1.0 - launcherWindow.getItemProgress(appList.currentIndex))
+                                            y: morphHighlight.y - appList.contentY
+                                            opacity: morphHighlight.opacity
 
-                            property bool isSelected: index === appList.currentIndex
-                            readonly property bool pressed: ma.pressed
-                            Component.onDestruction: {
-                                if (appList.hoverItem === delegateRoot) appList.hoverItem = null;
-                            }
-
-                            opacity: launcherWindow.getItemOpacity(index)
-                            transform: Translate {
-                                x: launcherWindow.s(-20) * (1.0 - launcherWindow.getItemProgress(index))
-                            }
-
-                            Item {
-                                id: delegateContent
-                                anchors.fill: parent
-
-                                scale: ma.pressed ? 0.98 : 1.0
-                                Behavior on scale { NumberAnimation { duration: 150; easing.type: Easing.OutBack; easing.overshoot: 1.2 } }
-
-                                Rectangle {
-                                    anchors.fill: parent
-                                    radius: ThemeBackend.borderRadius
-                                    color: (ThemeBackend.liquidGlass || rowHoverGlass.active) ? "transparent" : ThemeBackend.surface0
-                                    opacity: ma.containsMouse && !delegateRoot.isSelected ? (ThemeBackend.liquidGlass ? 1.0 : 0.45) : 0
-
-                                    GlassFill {
-                                        id: rowHoverGlass
-                                        anchors.fill: parent
-                                        radius: parent.radius
-                                        allowed: ma.containsMouse && !delegateRoot.isSelected && !rowHoverLens.glassActive
-                                        tintColor: ThemeBackend.surface0
-                                        tintAmount: 0.3
-                                        press: ma.pressed ? 0.8 : 0.2
-                                    }
-                                    Behavior on opacity { NumberAnimation { duration: 120; easing.type: Easing.OutSine } }
-                                }
-
-                                RowLayout {
-                                    layoutDirection: I18n.layoutDirection
-                                    anchors.fill: parent
-                                    anchors.margins: launcherWindow.s(6)
-                                    anchors.leftMargin: I18n.rtl ? launcherWindow.s(10) : (launcherWindow.s(10) + (delegateRoot.isSelected ? launcherWindow.s(2) : 0))
-                                    anchors.rightMargin: I18n.rtl ? (launcherWindow.s(10) + (delegateRoot.isSelected ? launcherWindow.s(2) : 0)) : launcherWindow.s(10)
-                                    spacing: launcherWindow.s(10)
-
-                                    Behavior on anchors.leftMargin {
-                                        NumberAnimation { duration: 250; easing.type: Easing.OutBack; easing.overshoot: 1.15 }
-                                    }
-                                    Behavior on anchors.rightMargin {
-                                        NumberAnimation { duration: 250; easing.type: Easing.OutBack; easing.overshoot: 1.15 }
-                                    }
-
-                                    Item {
-                                        id: delegateIconArea
-                                        Layout.preferredWidth: launcherWindow.s(32)
-                                        Layout.preferredHeight: launcherWindow.s(32)
-                                        Layout.alignment: Qt.AlignVCenter
-
-                                        readonly property real boxRadius: launcherWindow.s(8)
-                                        readonly property real boxPadding: launcherWindow.s(4)
-
-                                        Rectangle {
-                                            anchors.fill: parent
-                                            anchors.topMargin: launcherWindow.s(1.5)
-                                            anchors.bottomMargin: -launcherWindow.s(1.5)
-                                            radius: parent.boxRadius
-                                            color: Qt.rgba(0, 0, 0, 0.12)
-                                            visible: !iconBoxGlass.active
-                                        }
-
-                                        Rectangle {
-                                            anchors.fill: parent
-                                            radius: parent.boxRadius
-                                            color: iconBoxGlass.active ? "transparent" : (delegateRoot.isSelected ? Qt.tint(ThemeBackend.surface2, Qt.rgba((Festive.decorations ? Festive.gold : ThemeBackend.mauve).r, (Festive.decorations ? Festive.gold : ThemeBackend.mauve).g, (Festive.decorations ? Festive.gold : ThemeBackend.mauve).b, 0.2)) : ThemeBackend.surface2)
-
-                                            GlassFill {
-                                                id: iconBoxGlass
-                                                anchors.fill: parent
-                                                radius: parent.radius
-                                                forceClear: delegateRoot.isSelected
-                                                tintColor: delegateRoot.isSelected ? ThemeBackend.text : ThemeBackend.surface2
-                                                tintAmount: delegateRoot.isSelected ? 0.1 : 0.3
+                                            readonly property bool isMoving: Math.abs(morphHighlight.y - morphHighlight.targetY) > 0.5
+                                            property real lift: (highlightLayerGlass.active && isMoving) ? 1.0 : 0.0
+                                            Behavior on lift { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
+                                            transform: Scale {
+                                                origin.x: highlightGlassLayer.width / 2
+                                                origin.y: highlightGlassLayer.height / 2
+                                                xScale: 1.0 + 0.015 * highlightGlassLayer.lift
+                                                yScale: 1.0 + 0.1 * highlightGlassLayer.lift
                                             }
 
-                                            Behavior on color { ColorAnimation { duration: 150; easing.type: Easing.OutCubic } }
+                                            GlassFill {
+                                                id: highlightLayerGlass
+                                                anchors.fill: parent
+                                                radius: morphHighlight.radius
+                                                forceOpaque: true
+                                                tintColor: Festive.decorations ? Festive.green : ThemeBackend.text
+                                                tintAmount: Festive.decorations ? 0.22 : 0
+                                                tintStrength: 1.0
+                                                press: 0.6 + 0.4 * highlightGlassLayer.lift
+                                            }
+                                        }
+                                    }
+                                }
+
+                                HoverHandler {
+                                    id: listHover
+                                    enabled: ThemeBackend.liquidGlass && appList.visible
+                                }
+
+                                Component {
+                                    id: rowHoverGlassComp
+                                    GlassFill {
+                                        anchors.fill: parent
+                                        radius: parent.glassRadius
+                                        tintColor: ThemeBackend.surface0
+                                        tintAmount: 0.3
+                                        press: parent.glassPressed ? 0.8 : 0.2
+                                    }
+                                }
+
+                                Component {
+                                    id: iconBoxGlassComp
+                                    GlassFill {
+                                        anchors.fill: parent
+                                        radius: parent.glassRadius
+                                        forceClear: parent.glassSelected
+                                        tintColor: parent.glassSelected ? ThemeBackend.text : ThemeBackend.surface2
+                                        tintAmount: parent.glassSelected ? 0.1 : 0.3
+                                    }
+                                }
+
+                                Component {
+                                    id: listSantaHatComp
+                                    SantaHat {
+                                        u: launcherWindow.s(0.42)
+                                        swaying: launcherWindow.christmasRunning
+                                        baseRotation: I18n.rtl ? -16 : 16
+                                        x: I18n.rtl ? -width * 0.22 : parent.iconWidth - width * 0.72
+                                        y: -launcherWindow.s(4.8)
+                                        enabled: false
+                                    }
+                                }
+
+                                ListView {
+                                    id: appList
+                                    anchors.fill: parent
+                                    clip: true
+                                    model: appModel
+                                    spacing: launcherWindow.s(4)
+                                    currentIndex: launcherWindow.selectedAppIndex
+                                    boundsBehavior: Flickable.StopAtBounds
+                                    cacheBuffer: launcherWindow.s(96)
+                                    highlightFollowsCurrentItem: false
+
+                                    readonly property bool rowHoverLensActive: rowHoverLensLoader.item !== null && rowHoverLensLoader.item.glassActive
+
+                                    Keys.forwardTo: [searchInput]
+
+                                    Keys.onPressed: function(event) {
+                                        if (event.text && event.text.length > 0 && event.key !== Qt.Key_Return && event.key !== Qt.Key_Enter && event.key !== Qt.Key_Escape && event.key !== Qt.Key_Tab && event.key !== Qt.Key_Backtab) {
+                                            launcherWindow.grabInputFocus();
+                                            searchInput.text += event.text;
+                                            event.accepted = true;
+                                        }
+                                    }
+
+                                    function getItemY(idx) {
+                                        return idx * (launcherWindow.s(44) + spacing);
+                                    }
+
+                                    function resetScroll() {
+                                        scrollAnim.stop();
+                                        contentY = 0;
+                                    }
+
+                                    property bool scrolling: false
+
+                                    Timer {
+                                        id: scrollSettleTimer
+                                        interval: 200
+                                        onTriggered: appList.scrolling = false
+                                    }
+
+                                    function refreshHover() {
+                                        if (!ThemeBackend.liquidGlass || !listHover.hovered || !visible) {
+                                            hoverItem = null;
+                                            return;
+                                        }
+                                        const px = contentX + listHover.point.position.x;
+                                        const py = contentY + listHover.point.position.y;
+                                        const item = itemAt(px, py) || itemAt(px, py - spacing);
+                                        hoverItem = (item && !item.isSelected) ? item : null;
+                                    }
+
+                                    onCountChanged: if (ThemeBackend.liquidGlass) refreshHover()
+
+                                    readonly property point cursorPos: listHover.point.position
+                                    onCursorPosChanged: if (ThemeBackend.liquidGlass) refreshHover()
+
+                                    Connections {
+                                        target: listHover
+                                        enabled: ThemeBackend.liquidGlass
+                                        function onHoveredChanged() { appList.refreshHover(); }
+                                    }
+
+                                    onContentYChanged: {
+                                        if (ThemeBackend.liquidGlass) {
+                                            scrolling = true;
+                                            scrollSettleTimer.restart();
+                                            refreshHover();
+                                            if (launcherSurface.backdrop) launcherSurface.backdrop.pokeTrack();
+                                        }
+                                        if (contentY < 0 && !moving && !flicking) {
+                                            contentY = 0;
+                                        }
+                                    }
+
+                                    function ensureVisible(idx, animated) {
+                                        if (idx < 0 || appModel.count === 0) return;
+                                        let itemH = launcherWindow.s(44);
+                                        let step = itemH + spacing;
+                                        let itemTop = idx * step;
+                                        let itemBottom = itemTop + itemH;
+
+                                        let curContentY = scrollAnim.running ? scrollAnim.to : contentY;
+                                        let totalH = Math.max(0, appModel.count * step - spacing);
+                                        let maxScroll = Math.max(0, totalH - height);
+                                        let newContentY = curContentY;
+
+                                        if (itemTop < curContentY) {
+                                            newContentY = itemTop;
+                                        } else if (itemBottom > curContentY + height) {
+                                            newContentY = itemBottom - height;
                                         }
 
-                                        Rectangle {
-                                            id: iconContainer
+                                        newContentY = Math.max(0, Math.min(maxScroll, newContentY));
+
+                                        if (Math.abs(newContentY - contentY) > 0.5) {
+                                            if (animated) {
+                                                scrollAnim.stop();
+                                                scrollAnim.from = contentY;
+                                                scrollAnim.to = newContentY;
+                                                scrollAnim.start();
+                                            } else {
+                                                scrollAnim.stop();
+                                                contentY = newContentY;
+                                            }
+                                        }
+                                    }
+
+                                    onCurrentIndexChanged: {
+                                        if (currentIndex >= 0) {
+                                            ensureVisible(currentIndex, launcherWindow.isKeyboardNav);
+                                        }
+                                        if (ThemeBackend.liquidGlass) refreshHover();
+                                    }
+
+                                    property Item hoverItem: null
+
+                                    Loader {
+                                        id: rowHoverLensLoader
+                                        parent: appList.contentItem
+                                        z: -1
+                                        active: ThemeBackend.liquidGlass
+                                        sourceComponent: Component {
+                                            GlassLens {
+                                                instant: appList.scrolling
+                                                targetX: appList.hoverItem ? appList.hoverItem.x : 0
+                                                targetY: appList.hoverItem ? appList.hoverItem.y : 0
+                                                targetWidth: appList.hoverItem ? appList.hoverItem.width : 0
+                                                targetHeight: appList.hoverItem ? appList.hoverItem.height : 0
+                                                radius: ThemeBackend.borderRadius
+                                                tintColor: ThemeBackend.surface0
+                                                tintAmount: 0.3
+                                                shadow: 0
+                                                restPress: 0.2
+                                                magnify: launcherWindow.s(4)
+                                                press: appList.hoverItem && appList.hoverItem.pressed ? 0.8 : 0
+                                            }
+                                        }
+                                    }
+
+                                    Rectangle {
+                                        id: morphHighlight
+                                        parent: appList.contentItem
+                                        z: 0
+                                        visible: opacity > 0.001
+                                        opacity: (appList.count > 0 && appList.currentIndex >= 0)
+                                                 ? launcherWindow.getItemOpacity(appList.currentIndex)
+                                                 : 0.0
+                                        Behavior on opacity {
+                                            enabled: !itemsIntroSequence.running && launcherWindow.isVisible && launcherWindow.introItems >= 1.0
+                                            NumberAnimation {
+                                                duration: 170
+                                                easing.type: Easing.OutCubic
+                                            }
+                                        }
+                                        x: 0
+                                        width: appList.width
+                                        height: launcherWindow.s(44)
+                                        radius: ThemeBackend.borderRadius
+                                        color: ThemeBackend.liquidGlass ? "transparent" : (Festive.decorations ? Festive.green : ThemeBackend.mauve)
+
+                                        Loader {
                                             anchors.fill: parent
-                                            anchors.margins: parent.boxPadding
-                                            radius: Math.max(0, parent.boxRadius - parent.boxPadding)
-                                            color: "transparent"
-                                            clip: true
+                                            active: Festive.decorations
+                                            sourceComponent: Component {
+                                                LauncherHighlightDecor {
+                                                    u: launcherWindow.s(1)
+                                                    radius: morphHighlight.radius
+                                                    running: launcherWindow.christmasRunning
+                                                }
+                                            }
+                                        }
 
-                                            Image {
-                                                id: delegateIcon
+                                        property real targetY: (appList.currentIndex >= 0 && appModel.count > 0)
+                                                               ? appList.getItemY(appList.currentIndex)
+                                                               : 0
+                                        y: targetY
+
+                                        transform: Translate {
+                                            x: launcherWindow.s(-20) * (1.0 - launcherWindow.getItemProgress(appList.currentIndex))
+                                        }
+
+                                        Behavior on y {
+                                            enabled: launcherWindow.isKeyboardNav
+                                            NumberAnimation {
+                                                duration: 250
+                                                easing.type: Easing.OutCubic
+                                            }
+                                        }
+                                    }
+
+                                    delegate: Item {
+                                        id: delegateRoot
+                                        width: ListView.view ? ListView.view.width : 0
+                                        height: launcherWindow.s(44)
+                                        clip: false
+                                        z: 1
+
+                                        readonly property bool isSelected: index === launcherWindow.selectedAppIndex
+                                        readonly property bool pressed: ma.pressed
+                                        readonly property bool inViewport: appList.height > 0 && (y + height) > appList.contentY && y < (appList.contentY + appList.height)
+                                        Component.onDestruction: {
+                                            if (appList.hoverItem === delegateRoot) appList.hoverItem = null;
+                                        }
+
+                                        opacity: launcherWindow.getItemOpacity(index)
+                                        transform: Translate {
+                                            x: launcherWindow.s(-20) * (1.0 - launcherWindow.getItemProgress(index))
+                                        }
+
+                                        Item {
+                                            id: delegateContent
+                                            anchors.fill: parent
+
+                                            scale: ma.pressed ? 0.98 : 1.0
+                                            Behavior on scale { NumberAnimation { duration: 150; easing.type: Easing.OutBack; easing.overshoot: 1.2 } }
+
+                                            Rectangle {
                                                 anchors.fill: parent
-                                                property bool failedLoad: false
-                                                cache: false
+                                                radius: ThemeBackend.borderRadius
+                                                readonly property bool rowHoverGlassActive: rowHoverGlassLoader.item !== null && rowHoverGlassLoader.item.active
+                                                color: (ThemeBackend.liquidGlass || rowHoverGlassActive) ? "transparent" : ThemeBackend.surface0
+                                                opacity: ma.containsMouse && !delegateRoot.isSelected ? (ThemeBackend.liquidGlass ? 1.0 : 0.45) : 0
 
-                                                visible: (!model.fontIcon || model.fontIcon === "") && source !== "" && status === Image.Ready && !failedLoad && !AppMatcher.iconMissing(source)
+                                                Loader {
+                                                    id: rowHoverGlassLoader
+                                                    anchors.fill: parent
+                                                    readonly property real glassRadius: parent.radius
+                                                    readonly property bool glassPressed: ma.pressed
+                                                    active: ThemeBackend.liquidGlass && delegateRoot.inViewport && ma.containsMouse && !delegateRoot.isSelected && !appList.rowHoverLensActive
+                                                    sourceComponent: rowHoverGlassComp
+                                                }
+                                                Behavior on opacity { NumberAnimation { duration: 120; easing.type: Easing.OutSine } }
+                                            }
 
-                                                source: {
-                                                    if (model.fontIcon && model.fontIcon !== "") return "";
-                                                    return AppMatcher.iconSource(model.icon);
+                                            RowLayout {
+                                                layoutDirection: I18n.layoutDirection
+                                                anchors.fill: parent
+                                                anchors.margins: launcherWindow.s(6)
+                                                anchors.leftMargin: I18n.rtl ? launcherWindow.s(10) : (launcherWindow.s(10) + (delegateRoot.isSelected ? launcherWindow.s(2) : 0))
+                                                anchors.rightMargin: I18n.rtl ? (launcherWindow.s(10) + (delegateRoot.isSelected ? launcherWindow.s(2) : 0)) : launcherWindow.s(10)
+                                                spacing: launcherWindow.s(10)
+
+                                                Behavior on anchors.leftMargin {
+                                                    NumberAnimation { duration: 250; easing.type: Easing.OutBack; easing.overshoot: 1.15 }
+                                                }
+                                                Behavior on anchors.rightMargin {
+                                                    NumberAnimation { duration: 250; easing.type: Easing.OutBack; easing.overshoot: 1.15 }
                                                 }
 
-                                                sourceSize: Qt.size(64, 64)
-                                                fillMode: Image.PreserveAspectFit
-                                                asynchronous: true
-                                                smooth: true
-                                                mipmap: true
+                                                Item {
+                                                    id: delegateIconArea
+                                                    Layout.preferredWidth: launcherWindow.s(32)
+                                                    Layout.preferredHeight: launcherWindow.s(32)
+                                                    Layout.alignment: Qt.AlignVCenter
 
-                                                onStatusChanged: {
-                                                    if (status === Image.Error) {
-                                                        failedLoad = true;
+                                                    readonly property real boxRadius: launcherWindow.s(8)
+                                                    readonly property real boxPadding: launcherWindow.s(4)
+                                                    readonly property bool iconGlassActive: iconBoxGlassLoader.item !== null && iconBoxGlassLoader.item.active
+
+                                                    Rectangle {
+                                                        anchors.fill: parent
+                                                        anchors.topMargin: launcherWindow.s(1.5)
+                                                        anchors.bottomMargin: -launcherWindow.s(1.5)
+                                                        radius: parent.boxRadius
+                                                        color: Qt.rgba(0, 0, 0, 0.12)
+                                                        visible: !delegateIconArea.iconGlassActive
+                                                    }
+
+                                                    Rectangle {
+                                                        anchors.fill: parent
+                                                        radius: parent.boxRadius
+                                                        color: delegateIconArea.iconGlassActive ? "transparent" : (delegateRoot.isSelected ? Qt.tint(ThemeBackend.surface2, Qt.rgba((Festive.decorations ? Festive.gold : ThemeBackend.mauve).r, (Festive.decorations ? Festive.gold : ThemeBackend.mauve).g, (Festive.decorations ? Festive.gold : ThemeBackend.mauve).b, 0.2)) : ThemeBackend.surface2)
+
+                                                        Loader {
+                                                            id: iconBoxGlassLoader
+                                                            anchors.fill: parent
+                                                            readonly property real glassRadius: parent.radius
+                                                            readonly property bool glassSelected: delegateRoot.isSelected
+                                                            active: ThemeBackend.liquidGlass && delegateRoot.inViewport
+                                                            sourceComponent: iconBoxGlassComp
+                                                        }
+
+                                                        Behavior on color { ColorAnimation { duration: 150; easing.type: Easing.OutCubic } }
+                                                    }
+
+                                                    Rectangle {
+                                                        id: iconContainer
+                                                        anchors.fill: parent
+                                                        anchors.margins: parent.boxPadding
+                                                        radius: Math.max(0, parent.boxRadius - parent.boxPadding)
+                                                        color: "transparent"
+                                                        clip: true
+
+                                                        Image {
+                                                            id: delegateIcon
+                                                            anchors.fill: parent
+                                                            property bool failedLoad: false
+                                                            cache: false
+
+                                                            visible: (!model.fontIcon || model.fontIcon === "") && source !== "" && status === Image.Ready && !failedLoad && !AppMatcher.iconMissing(source)
+
+                                                            source: {
+                                                                if (model.fontIcon && model.fontIcon !== "") return "";
+                                                                return AppMatcher.iconSource(model.icon);
+                                                            }
+
+                                                            sourceSize: Qt.size(64, 64)
+                                                            fillMode: Image.PreserveAspectFit
+                                                            asynchronous: true
+                                                            smooth: true
+                                                            mipmap: true
+
+                                                            onSourceChanged: failedLoad = false
+                                                            onStatusChanged: {
+                                                                if (status === Image.Error) {
+                                                                    failedLoad = true;
+                                                                }
+                                                            }
+                                                        }
+
+                                                        Text {
+                                                            id: delegateFontIcon
+                                                            anchors.centerIn: parent
+                                                            visible: !delegateIcon.visible
+                                                            text: {
+                                                                if (model.fontIcon && model.fontIcon !== "") return model.fontIcon;
+                                                                if (model.kind === "calc") return "󰃬";
+                                                                if (model.kind === "command") return "󰆍";
+                                                                return "󰵆";
+                                                            }
+                                                            font.family: ThemeBackend.iconFont
+                                                            font.pixelSize: launcherWindow.s(16)
+                                                            color: delegateRoot.isSelected ? (Festive.decorations ? Festive.gold : ThemeBackend.mauve) : ThemeBackend.subtext0
+                                                            verticalAlignment: Text.AlignVCenter
+                                                            horizontalAlignment: Text.AlignHCenter
+
+                                                            Behavior on color { ColorAnimation { duration: 150; easing.type: Easing.OutCubic } }
+                                                        }
+                                                    }
+
+                                                    Loader {
+                                                        z: 5
+                                                        readonly property real iconWidth: delegateIconArea.width
+                                                        active: Festive.decorations && delegateRoot.isSelected
+                                                        sourceComponent: listSantaHatComp
+                                                    }
+                                                }
+
+                                                ColumnLayout {
+                                                    Layout.fillWidth: true
+                                                    Layout.alignment: Qt.AlignVCenter
+                                                    spacing: launcherWindow.s(1)
+
+                                                    Text {
+                                                        id: delegateText
+                                                        Layout.fillWidth: true
+                                                        text: model.name
+                                                        font.family: ThemeBackend.fontFamily
+                                                        font.pixelSize: launcherWindow.s(12)
+                                                        font.weight: delegateRoot.isSelected ? Font.Bold : Font.Medium
+                                                        color: delegateRoot.isSelected ? (ThemeBackend.liquidGlass ? ThemeBackend.text : (Festive.decorations ? Festive.cream : ThemeBackend.crust)) : ThemeBackend.text
+                                                        horizontalAlignment: I18n.textAlignment
+                                                        elide: Text.ElideRight
+                                                        verticalAlignment: Text.AlignVCenter
+
+                                                        Behavior on color { ColorAnimation { duration: 150; easing.type: Easing.OutCubic } }
+                                                    }
+
+                                                    Text {
+                                                        id: delegateDesc
+                                                        Layout.fillWidth: true
+                                                        visible: model.description !== undefined && model.description !== null && model.description !== ""
+                                                        text: model.description || ""
+                                                        font.family: ThemeBackend.fontFamily
+                                                        font.pixelSize: launcherWindow.s(10)
+                                                        font.weight: Font.Normal
+                                                        color: delegateRoot.isSelected ? (ThemeBackend.liquidGlass ? ThemeBackend.text : (Festive.decorations ? Festive.cream : ThemeBackend.crust)) : ThemeBackend.subtext0
+                                                        horizontalAlignment: I18n.textAlignment
+                                                        opacity: delegateRoot.isSelected ? 0.9 : 0.85
+                                                        elide: Text.ElideRight
+                                                        verticalAlignment: Text.AlignVCenter
+
+                                                        Behavior on color { ColorAnimation { duration: 150; easing.type: Easing.OutCubic } }
                                                     }
                                                 }
                                             }
 
+                                            MouseArea {
+                                                id: ma
+                                                anchors.fill: parent
+                                                hoverEnabled: true
+                                                cursorShape: Qt.PointingHandCursor
+                                                onClicked: {
+                                                    launcherWindow.isKeyboardNav = false;
+                                                    launcherWindow.selectedAppIndex = index;
+                                                    activateIndex(index);
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    Loader {
+                        id: appGridLoader
+                        anchors.fill: parent
+                        active: launcherWindow.visible && launcherWindow.appGridActive
+                        visible: active
+                        sourceComponent: Component {
+                            Item {
+                                id: appGridViewRoot
+                                anchors.fill: parent
+
+                                function resetScroll() {
+                                    appGrid.resetScroll();
+                                }
+
+                                function focusView() {
+                                    appGrid.forceActiveFocus();
+                                }
+
+                                Component {
+                                    id: appGridGlassComp
+                                    GlassFill {
+                                        anchors.fill: parent
+                                        radius: parent.glassRadius
+                                        backdropOverride: launcherSurface.backdrop
+                                        forceOpaque: parent.glassSelected
+                                        tintColor: parent.glassSelected ? ThemeBackend.text : ThemeBackend.surface0
+                                        tintStrength: parent.glassSelected ? 1.0 : 0.5
+                                        tintAmount: parent.glassSelected ? 0 : 0.25
+                                        press: parent.glassPressed ? 0.8 : (parent.glassSelected ? 0.6 : (parent.glassHovered ? 0.25 : 0))
+                                    }
+                                }
+
+                                Component {
+                                    id: appGridSantaHatComp
+                                    SantaHat {
+                                        u: launcherWindow.s(0.42)
+                                        swaying: launcherWindow.christmasRunning
+                                        baseRotation: I18n.rtl ? -16 : 16
+                                        x: I18n.rtl ? -width * 0.12 : parent.cellContentWidth - width * 0.88
+                                        y: -launcherWindow.s(2.4)
+                                        enabled: false
+                                    }
+                                }
+
+                                GridView {
+                                    id: appGrid
+                                    anchors.fill: parent
+                                    clip: true
+                                    model: appModel
+                                    cellWidth: width / launcherWindow.gridColumns
+                                    cellHeight: launcherWindow.appGridCellHeight
+                                    currentIndex: -1
+                                    boundsBehavior: Flickable.StopAtBounds
+                                    cacheBuffer: Math.round(cellHeight * 0.5)
+                                    highlightFollowsCurrentItem: false
+
+                                    readonly property int selectedIndex: launcherWindow.selectedAppIndex
+                                    readonly property bool lensGlassActive: appGridLensLoader.item !== null && appGridLensLoader.item.glassActive
+
+                                    Keys.forwardTo: [searchInput]
+
+                                    Keys.onPressed: function(event) {
+                                        if (event.text && event.text.length > 0 && event.key !== Qt.Key_Return && event.key !== Qt.Key_Enter && event.key !== Qt.Key_Escape && event.key !== Qt.Key_Tab && event.key !== Qt.Key_Backtab) {
+                                            launcherWindow.grabInputFocus();
+                                            searchInput.text += event.text;
+                                            event.accepted = true;
+                                        }
+                                    }
+
+                                    function resetScroll() {
+                                        appGridScrollAnim.stop();
+                                        contentY = 0;
+                                    }
+
+                                    onContentYChanged: {
+                                        if (ThemeBackend.liquidGlass && launcherSurface.backdrop) {
+                                            launcherSurface.backdrop.pokeTrack();
+                                        }
+                                        if (contentY < 0 && !moving && !flicking) {
+                                            contentY = 0;
+                                        }
+                                    }
+
+                                    function ensureVisible(idx, animated) {
+                                        if (idx < 0 || appModel.count === 0) return;
+                                        let cols = launcherWindow.gridColumns;
+                                        let rowH = cellHeight;
+                                        let itemTop = Math.floor(idx / cols) * rowH;
+                                        let itemBottom = itemTop + rowH;
+
+                                        let curContentY = appGridScrollAnim.running ? appGridScrollAnim.to : contentY;
+                                        let totalH = Math.ceil(appModel.count / cols) * rowH;
+                                        let maxScroll = Math.max(0, totalH - height);
+                                        let newContentY = curContentY;
+
+                                        if (itemTop < curContentY) {
+                                            newContentY = itemTop;
+                                        } else if (itemBottom > curContentY + height) {
+                                            newContentY = itemBottom - height;
+                                        }
+
+                                        newContentY = Math.max(0, Math.min(maxScroll, newContentY));
+
+                                        if (Math.abs(newContentY - contentY) > 0.5) {
+                                            if (animated) {
+                                                appGridScrollAnim.stop();
+                                                appGridScrollAnim.from = contentY;
+                                                appGridScrollAnim.to = newContentY;
+                                                appGridScrollAnim.start();
+                                            } else {
+                                                appGridScrollAnim.stop();
+                                                contentY = newContentY;
+                                            }
+                                        }
+                                    }
+
+                                    onSelectedIndexChanged: {
+                                        if (visible && selectedIndex >= 0) {
+                                            ensureVisible(selectedIndex, launcherWindow.isKeyboardNav);
+                                        }
+                                    }
+
+                                    Loader {
+                                        id: appGridLensLoader
+                                        z: -1
+                                        active: ThemeBackend.liquidGlass
+                                        sourceComponent: Component {
+                                            GlassLens {
+                                                readonly property bool valid: appGrid.visible && appGrid.selectedIndex >= 0 && appGrid.selectedIndex < appGrid.count
+                                                targetX: valid ? (appGrid.selectedIndex % launcherWindow.gridColumns) * appGrid.cellWidth + launcherWindow.s(3) : 0
+                                                targetY: valid ? Math.floor(appGrid.selectedIndex / launcherWindow.gridColumns) * appGrid.cellHeight + launcherWindow.s(3) : 0
+                                                targetWidth: valid ? Math.max(0, appGrid.cellWidth - launcherWindow.s(6)) : 0
+                                                targetHeight: valid ? Math.max(0, appGrid.cellHeight - launcherWindow.s(6)) : 0
+                                                radius: ThemeBackend.borderRadius
+                                                forceOpaque: true
+                                                tintColor: Festive.decorations ? Festive.green : ThemeBackend.text
+                                                tintAmount: Festive.decorations ? 0.22 : 0
+                                                tintStrength: 1.0
+                                                shadow: 0
+                                                restPress: 0.6
+                                                followBackdropHover: false
+                                                fastDuration: 260
+                                                slowDuration: 260
+                                            }
+                                        }
+                                    }
+
+                                    NumberAnimation {
+                                        id: appGridScrollAnim
+                                        target: appGrid
+                                        property: "contentY"
+                                        duration: 250
+                                        easing.type: Easing.OutCubic
+                                    }
+
+                                    delegate: Item {
+                                        id: appGridDelegateRoot
+                                        width: appGrid.cellWidth
+                                        height: appGrid.cellHeight
+                                        clip: false
+
+                                        readonly property bool isSelected: index === appGrid.selectedIndex
+                                        readonly property bool lensHandled: isSelected && appGrid.lensGlassActive
+                                        readonly property bool inViewport: appGrid.height > 0 && (y + height) > appGrid.contentY && y < (appGrid.contentY + appGrid.height)
+                                        readonly property bool glassActive: appGridGlassLoader.item !== null && appGridGlassLoader.item.active
+
+                                        opacity: launcherWindow.getItemOpacity(Math.floor(index / launcherWindow.gridColumns))
+                                        transform: Translate {
+                                            y: launcherWindow.s(15) * (1.0 - launcherWindow.getItemProgress(Math.floor(index / launcherWindow.gridColumns)))
+                                        }
+
+                                        Item {
+                                            id: appGridDelegateContent
+                                            anchors.fill: parent
+                                            anchors.margins: launcherWindow.s(3)
+
+                                            scale: appGridMa.pressed ? 0.92 : (appGridDelegateRoot.isSelected ? 1.04 : (appGridMa.containsMouse ? 1.02 : 1.0))
+                                            Behavior on scale {
+                                                NumberAnimation { duration: 160; easing.type: Easing.OutBack; easing.overshoot: 1.25 }
+                                            }
+
+                                            Rectangle {
+                                                anchors.fill: parent
+                                                radius: ThemeBackend.borderRadius
+                                                color: (appGridDelegateRoot.glassActive || appGridDelegateRoot.lensHandled) ? "transparent" : (appGridDelegateRoot.isSelected
+                                                       ? (Festive.decorations ? Festive.green : ThemeBackend.mauve)
+                                                       : (appGridMa.containsMouse ? Qt.alpha(ThemeBackend.surface1, 0.7) : Qt.alpha(ThemeBackend.surface0, 0.45)))
+
+                                                Loader {
+                                                    id: appGridGlassLoader
+                                                    anchors.fill: parent
+                                                    readonly property real glassRadius: parent.radius
+                                                    readonly property bool glassSelected: appGridDelegateRoot.isSelected
+                                                    readonly property bool glassPressed: appGridMa.pressed
+                                                    readonly property bool glassHovered: appGridMa.containsMouse
+                                                    active: ThemeBackend.liquidGlass && appGridDelegateRoot.inViewport && !appGridDelegateRoot.lensHandled
+                                                    sourceComponent: appGridGlassComp
+                                                }
+
+                                                Behavior on color {
+                                                    ColorAnimation { duration: 150; easing.type: Easing.OutCubic }
+                                                }
+                                            }
+
+                                            Loader {
+                                                z: 5
+                                                readonly property real cellContentWidth: appGridDelegateContent.width
+                                                active: Festive.decorations && appGridDelegateRoot.isSelected
+                                                sourceComponent: appGridSantaHatComp
+                                            }
+
+                                            Item {
+                                                id: appGridIconArea
+                                                anchors.horizontalCenter: parent.horizontalCenter
+                                                anchors.verticalCenter: launcherWindow.gridShowNames ? undefined : parent.verticalCenter
+                                                anchors.top: launcherWindow.gridShowNames ? parent.top : undefined
+                                                anchors.topMargin: launcherWindow.s(8)
+                                                width: launcherWindow.s(36)
+                                                height: launcherWindow.s(36)
+
+                                                Image {
+                                                    id: appGridIcon
+                                                    anchors.fill: parent
+                                                    property bool failedLoad: false
+                                                    cache: false
+                                                    visible: (!model.fontIcon || model.fontIcon === "") && source !== "" && status === Image.Ready && !failedLoad && !AppMatcher.iconMissing(source)
+                                                    source: {
+                                                        if (model.fontIcon && model.fontIcon !== "") return "";
+                                                        return AppMatcher.iconSource(model.icon);
+                                                    }
+                                                    sourceSize: Qt.size(64, 64)
+                                                    fillMode: Image.PreserveAspectFit
+                                                    asynchronous: true
+                                                    smooth: true
+                                                    mipmap: true
+                                                    onSourceChanged: failedLoad = false
+                                                    onStatusChanged: {
+                                                        if (status === Image.Error) {
+                                                            failedLoad = true;
+                                                        }
+                                                    }
+                                                }
+
+                                                Text {
+                                                    anchors.centerIn: parent
+                                                    visible: !appGridIcon.visible
+                                                    text: (model.fontIcon && model.fontIcon !== "") ? model.fontIcon : "󰵆"
+                                                    font.family: ThemeBackend.iconFont
+                                                    font.pixelSize: launcherWindow.s(22)
+                                                    color: appGridDelegateRoot.isSelected ? ((appGridDelegateRoot.glassActive || appGridDelegateRoot.lensHandled) ? ThemeBackend.text : (Festive.decorations ? Festive.cream : ThemeBackend.crust)) : ThemeBackend.subtext0
+                                                    horizontalAlignment: Text.AlignHCenter
+                                                    verticalAlignment: Text.AlignVCenter
+                                                }
+                                            }
+
                                             Text {
-                                                id: delegateFontIcon
-                                                anchors.centerIn: parent
-                                                visible: !delegateIcon.visible
-                                                text: {
-                                                    if (model.fontIcon && model.fontIcon !== "") return model.fontIcon;
-                                                    if (model.kind === "calc") return "󰃬";
-                                                    if (model.kind === "command") return "󰆍";
-                                                    return "󰵆";
-                                                }
-                                                font.family: ThemeBackend.iconFont
-                                                font.pixelSize: launcherWindow.s(16)
-                                                color: delegateRoot.isSelected ? (Festive.decorations ? Festive.gold : ThemeBackend.mauve) : ThemeBackend.subtext0
-                                                verticalAlignment: Text.AlignVCenter
+                                                visible: launcherWindow.gridShowNames
+                                                anchors.left: parent.left
+                                                anchors.right: parent.right
+                                                anchors.bottom: parent.bottom
+                                                anchors.leftMargin: launcherWindow.s(4)
+                                                anchors.rightMargin: launcherWindow.s(4)
+                                                anchors.bottomMargin: launcherWindow.s(6)
+                                                text: model.name
+                                                font.family: ThemeBackend.fontFamily
+                                                font.pixelSize: launcherWindow.s(10)
+                                                font.weight: appGridDelegateRoot.isSelected ? Font.Bold : Font.Medium
+                                                color: appGridDelegateRoot.isSelected ? ((appGridDelegateRoot.glassActive || appGridDelegateRoot.lensHandled) ? ThemeBackend.text : (Festive.decorations ? Festive.cream : ThemeBackend.crust)) : ThemeBackend.text
+                                                elide: Text.ElideRight
                                                 horizontalAlignment: Text.AlignHCenter
+                                                maximumLineCount: 1
 
-                                                Behavior on color { ColorAnimation { duration: 150; easing.type: Easing.OutCubic } }
+                                                Behavior on color {
+                                                    ColorAnimation { duration: 150; easing.type: Easing.OutCubic }
+                                                }
                                             }
-                                        }
 
-                                        Loader {
-                                            z: 5
-                                            active: Festive.decorations && delegateRoot.isSelected
-                                            sourceComponent: Component {
-                                                SantaHat {
-                                                    u: launcherWindow.s(0.42)
-                                                    swaying: launcherWindow.christmasRunning
-                                                    baseRotation: I18n.rtl ? -16 : 16
-                                                    x: I18n.rtl ? -width * 0.22 : delegateIconArea.width - width * 0.72
-                                                    y: -launcherWindow.s(4.8)
-                                                    enabled: false
+                                            MouseArea {
+                                                id: appGridMa
+                                                anchors.fill: parent
+                                                hoverEnabled: true
+                                                cursorShape: Qt.PointingHandCursor
+                                                onClicked: {
+                                                    launcherWindow.isKeyboardNav = false;
+                                                    launcherWindow.selectedAppIndex = index;
+                                                    activateIndex(index);
+                                                }
+                                                onEntered: {
+                                                    if (!launcherWindow.isKeyboardNav) {
+                                                        launcherWindow.selectedAppIndex = index;
+                                                    }
                                                 }
                                             }
                                         }
                                     }
-
-                                    ColumnLayout {
-                                        Layout.fillWidth: true
-                                        Layout.alignment: Qt.AlignVCenter
-                                        spacing: launcherWindow.s(1)
-
-                                        Text {
-                                            id: delegateText
-                                            Layout.fillWidth: true
-                                            text: model.name
-                                            font.family: ThemeBackend.fontFamily
-                                            font.pixelSize: launcherWindow.s(12)
-                                            font.weight: delegateRoot.isSelected ? Font.Bold : Font.Medium
-                                            color: delegateRoot.isSelected ? (ThemeBackend.liquidGlass ? ThemeBackend.text : (Festive.decorations ? Festive.cream : ThemeBackend.crust)) : ThemeBackend.text
-                                            horizontalAlignment: I18n.textAlignment
-                                            elide: Text.ElideRight
-                                            verticalAlignment: Text.AlignVCenter
-
-                                            Behavior on color { ColorAnimation { duration: 150; easing.type: Easing.OutCubic } }
-                                        }
-
-                                        Text {
-                                            id: delegateDesc
-                                            Layout.fillWidth: true
-                                            visible: model.description !== undefined && model.description !== null && model.description !== ""
-                                            text: model.description || ""
-                                            font.family: ThemeBackend.fontFamily
-                                            font.pixelSize: launcherWindow.s(10)
-                                            font.weight: Font.Normal
-                                            color: delegateRoot.isSelected ? (ThemeBackend.liquidGlass ? ThemeBackend.text : (Festive.decorations ? Festive.cream : ThemeBackend.crust)) : ThemeBackend.subtext0
-                                            horizontalAlignment: I18n.textAlignment
-                                            opacity: delegateRoot.isSelected ? 0.9 : 0.85
-                                            elide: Text.ElideRight
-                                            verticalAlignment: Text.AlignVCenter
-
-                                            Behavior on color { ColorAnimation { duration: 150; easing.type: Easing.OutCubic } }
-                                        }
-                                    }
-                                }
-
-                                MouseArea {
-                                    id: ma
-                                    anchors.fill: parent
-                                    hoverEnabled: true
-                                    cursorShape: Qt.PointingHandCursor
-                                    onClicked: {
-                                        launcherWindow.isKeyboardNav = false;
-                                        appList.currentIndex = index;
-                                        activateIndex(index);
-                                    }
                                 }
                             }
                         }
                     }
 
-                    GridView {
-                        id: appGrid
+                    Loader {
+                        id: emojiGridLoader
                         anchors.fill: parent
-                        visible: launcherWindow.appGridActive
-                        clip: true
-                        model: appModel
-                        cellWidth: width / launcherWindow.gridColumns
-                        cellHeight: launcherWindow.appGridCellHeight
-                        currentIndex: -1
-                        boundsBehavior: Flickable.StopAtBounds
-                        cacheBuffer: launcherWindow.s(200)
-                        highlightFollowsCurrentItem: false
-
-                        readonly property int selectedIndex: appList.currentIndex
-
-                        Keys.forwardTo: [searchInput]
-
-                        Keys.onPressed: function(event) {
-                            if (event.text && event.text.length > 0 && event.key !== Qt.Key_Return && event.key !== Qt.Key_Enter && event.key !== Qt.Key_Escape && event.key !== Qt.Key_Tab && event.key !== Qt.Key_Backtab) {
-                                launcherWindow.grabInputFocus();
-                                searchInput.text += event.text;
-                                event.accepted = true;
-                            }
-                        }
-
-                        function resetScroll() {
-                            appGridScrollAnim.stop();
-                            contentY = 0;
-                        }
-
-                        onContentYChanged: {
-                            if (contentY < 0 && !moving && !flicking) {
-                                contentY = 0;
-                            }
-                        }
-
-                        function ensureVisible(idx, animated) {
-                            if (idx < 0 || appModel.count === 0) return;
-                            let cols = launcherWindow.gridColumns;
-                            let rowH = cellHeight;
-                            let itemTop = Math.floor(idx / cols) * rowH;
-                            let itemBottom = itemTop + rowH;
-
-                            let curContentY = appGridScrollAnim.running ? appGridScrollAnim.to : contentY;
-                            let totalH = Math.ceil(appModel.count / cols) * rowH;
-                            let maxScroll = Math.max(0, totalH - height);
-                            let newContentY = curContentY;
-
-                            if (itemTop < curContentY) {
-                                newContentY = itemTop;
-                            } else if (itemBottom > curContentY + height) {
-                                newContentY = itemBottom - height;
-                            }
-
-                            newContentY = Math.max(0, Math.min(maxScroll, newContentY));
-
-                            if (Math.abs(newContentY - contentY) > 0.5) {
-                                if (animated) {
-                                    appGridScrollAnim.stop();
-                                    appGridScrollAnim.from = contentY;
-                                    appGridScrollAnim.to = newContentY;
-                                    appGridScrollAnim.start();
-                                } else {
-                                    appGridScrollAnim.stop();
-                                    contentY = newContentY;
-                                }
-                            }
-                        }
-
-                        onSelectedIndexChanged: {
-                            if (visible && selectedIndex >= 0) {
-                                ensureVisible(selectedIndex, launcherWindow.isKeyboardNav);
-                            }
-                        }
-
-                        GlassLens {
-                            id: appGridLens
-                            z: -1
-                            readonly property bool valid: appGrid.visible && appGrid.selectedIndex >= 0 && appGrid.selectedIndex < appGrid.count
-                            targetX: valid ? (appGrid.selectedIndex % launcherWindow.gridColumns) * appGrid.cellWidth + launcherWindow.s(3) : 0
-                            targetY: valid ? Math.floor(appGrid.selectedIndex / launcherWindow.gridColumns) * appGrid.cellHeight + launcherWindow.s(3) : 0
-                            targetWidth: valid ? Math.max(0, appGrid.cellWidth - launcherWindow.s(6)) : 0
-                            targetHeight: valid ? Math.max(0, appGrid.cellHeight - launcherWindow.s(6)) : 0
-                            radius: ThemeBackend.borderRadius
-                            forceOpaque: true
-                            tintColor: Festive.decorations ? Festive.green : ThemeBackend.text
-                            tintAmount: Festive.decorations ? 0.22 : 0
-                            tintStrength: 1.0
-                            shadow: 0
-                            restPress: 0.6
-                            followBackdropHover: false
-                            fastDuration: 260
-                            slowDuration: 260
-                        }
-
-                        NumberAnimation {
-                            id: appGridScrollAnim
-                            target: appGrid
-                            property: "contentY"
-                            duration: 250
-                            easing.type: Easing.OutCubic
-                        }
-
-                        delegate: Item {
-                            id: appGridDelegateRoot
-                            width: appGrid.cellWidth
-                            height: appGrid.cellHeight
-                            clip: false
-
-                            readonly property bool isSelected: index === appGrid.selectedIndex
-                            readonly property bool lensHandled: isSelected && appGridLens.glassActive
-
-                            opacity: launcherWindow.getItemOpacity(Math.floor(index / launcherWindow.gridColumns))
-                            transform: Translate {
-                                y: launcherWindow.s(15) * (1.0 - launcherWindow.getItemProgress(Math.floor(index / launcherWindow.gridColumns)))
-                            }
-
+                        active: launcherWindow.visible && launcherWindow.currentTabIndex === 2
+                        visible: active
+                        sourceComponent: Component {
                             Item {
-                                id: appGridDelegateContent
+                                id: emojiGridViewRoot
                                 anchors.fill: parent
-                                anchors.margins: launcherWindow.s(3)
 
-                                scale: appGridMa.pressed ? 0.92 : (appGridDelegateRoot.isSelected ? 1.04 : (appGridMa.containsMouse ? 1.02 : 1.0))
-                                Behavior on scale {
-                                    NumberAnimation { duration: 160; easing.type: Easing.OutBack; easing.overshoot: 1.25 }
+                                function resetScroll() {
+                                    emojiGrid.resetScroll();
                                 }
 
-                                Rectangle {
-                                    anchors.fill: parent
-                                    radius: ThemeBackend.borderRadius
-                                    color: (appGridGlass.active || appGridDelegateRoot.lensHandled) ? "transparent" : (appGridDelegateRoot.isSelected
-                                           ? (Festive.decorations ? Festive.green : ThemeBackend.mauve)
-                                           : (appGridMa.containsMouse ? Qt.alpha(ThemeBackend.surface1, 0.7) : Qt.alpha(ThemeBackend.surface0, 0.45)))
+                                function focusView() {
+                                    emojiGrid.forceActiveFocus();
+                                }
 
+                                Component {
+                                    id: emojiGlassComp
                                     GlassFill {
-                                        id: appGridGlass
                                         anchors.fill: parent
-                                        radius: parent.radius
+                                        radius: parent.glassRadius
                                         backdropOverride: launcherSurface.backdrop
-                                        allowed: !appGridDelegateRoot.lensHandled
-                                        forceOpaque: appGridDelegateRoot.isSelected
-                                        tintColor: appGridDelegateRoot.isSelected ? ThemeBackend.text : ThemeBackend.surface0
-                                        tintStrength: appGridDelegateRoot.isSelected ? 1.0 : 0.5
-                                        tintAmount: appGridDelegateRoot.isSelected ? 0 : 0.25
-                                        press: appGridMa.pressed ? 0.8 : (appGridDelegateRoot.isSelected ? 0.6 : (appGridMa.containsMouse ? 0.25 : 0))
-                                    }
-
-                                    Behavior on color {
-                                        ColorAnimation { duration: 150; easing.type: Easing.OutCubic }
+                                        forceOpaque: parent.glassSelected
+                                        tintColor: parent.glassSelected ? ThemeBackend.text : ThemeBackend.surface0
+                                        tintStrength: parent.glassSelected ? 1.0 : 0.5
+                                        tintAmount: parent.glassSelected ? 0 : 0.25
+                                        press: parent.glassPressed ? 0.8 : (parent.glassSelected ? 0.6 : (parent.glassHovered ? 0.25 : 0))
                                     }
                                 }
 
-                                Loader {
-                                    z: 5
-                                    active: Festive.decorations && appGridDelegateRoot.isSelected
-                                    sourceComponent: Component {
-                                        SantaHat {
-                                            u: launcherWindow.s(0.42)
-                                            swaying: launcherWindow.christmasRunning
-                                            baseRotation: I18n.rtl ? -16 : 16
-                                            x: I18n.rtl ? -width * 0.12 : appGridDelegateContent.width - width * 0.88
-                                            y: -launcherWindow.s(2.4)
-                                            enabled: false
-                                        }
+                                Component {
+                                    id: emojiSantaHatComp
+                                    SantaHat {
+                                        u: launcherWindow.s(0.42)
+                                        swaying: launcherWindow.christmasRunning
+                                        baseRotation: I18n.rtl ? -16 : 16
+                                        x: I18n.rtl ? -width * 0.12 : parent.cellContentWidth - width * 0.88
+                                        y: -launcherWindow.s(2.4)
+                                        enabled: false
                                     }
                                 }
 
-                                Item {
-                                    id: appGridIconArea
-                                    anchors.horizontalCenter: parent.horizontalCenter
-                                    anchors.verticalCenter: launcherWindow.gridShowNames ? undefined : parent.verticalCenter
-                                    anchors.top: launcherWindow.gridShowNames ? parent.top : undefined
-                                    anchors.topMargin: launcherWindow.s(8)
-                                    width: launcherWindow.s(36)
-                                    height: launcherWindow.s(36)
+                                GridView {
+                                    id: emojiGrid
+                                    anchors.fill: parent
+                                    clip: true
+                                    model: emojiModel
+                                    cellWidth: width / 5
+                                    cellHeight: launcherWindow.s(60)
+                                    currentIndex: launcherWindow.selectedEmojiIndex
+                                    boundsBehavior: Flickable.StopAtBounds
+                                    cacheBuffer: Math.round(cellHeight * 0.5)
+                                    highlightFollowsCurrentItem: false
 
-                                    Image {
-                                        id: appGridIcon
-                                        anchors.fill: parent
-                                        property bool failedLoad: false
-                                        cache: false
-                                        visible: (!model.fontIcon || model.fontIcon === "") && source !== "" && status === Image.Ready && !failedLoad && !AppMatcher.iconMissing(source)
-                                        source: {
-                                            if (model.fontIcon && model.fontIcon !== "") return "";
-                                            return AppMatcher.iconSource(model.icon);
+                                    readonly property bool lensGlassActive: emojiLensLoader.item !== null && emojiLensLoader.item.glassActive
+
+                                    Keys.forwardTo: [searchInput]
+
+                                    Keys.onPressed: function(event) {
+                                        if (event.text && event.text.length > 0 && event.key !== Qt.Key_Return && event.key !== Qt.Key_Enter && event.key !== Qt.Key_Escape && event.key !== Qt.Key_Tab && event.key !== Qt.Key_Backtab) {
+                                            launcherWindow.grabInputFocus();
+                                            searchInput.text += event.text;
+                                            event.accepted = true;
                                         }
-                                        sourceSize: Qt.size(64, 64)
-                                        fillMode: Image.PreserveAspectFit
-                                        asynchronous: true
-                                        smooth: true
-                                        mipmap: true
-                                        onStatusChanged: {
-                                            if (status === Image.Error) {
-                                                failedLoad = true;
+                                    }
+
+                                    function resetScroll() {
+                                        emojiScrollAnim.stop();
+                                        contentY = 0;
+                                    }
+
+                                    onContentYChanged: {
+                                        if (ThemeBackend.liquidGlass && launcherSurface.backdrop) {
+                                            launcherSurface.backdrop.pokeTrack();
+                                        }
+                                        if (contentY < 0 && !moving && !flicking) {
+                                            contentY = 0;
+                                        }
+                                    }
+
+                                    function ensureVisible(idx, animated) {
+                                        if (idx < 0 || emojiModel.count === 0) return;
+                                        let row = Math.floor(idx / 5);
+                                        let rowH = cellHeight;
+                                        let itemTop = row * rowH;
+                                        let itemBottom = itemTop + rowH;
+
+                                        let curContentY = emojiScrollAnim.running ? emojiScrollAnim.to : contentY;
+                                        let totalRows = Math.ceil(emojiModel.count / 5);
+                                        let totalH = Math.max(0, totalRows * rowH);
+                                        let maxScroll = Math.max(0, totalH - height);
+                                        let newContentY = curContentY;
+
+                                        if (itemTop < curContentY) {
+                                            newContentY = itemTop;
+                                        } else if (itemBottom > curContentY + height) {
+                                            newContentY = itemBottom - height;
+                                        }
+
+                                        newContentY = Math.max(0, Math.min(maxScroll, newContentY));
+
+                                        if (Math.abs(newContentY - contentY) > 0.5) {
+                                            if (animated) {
+                                                emojiScrollAnim.stop();
+                                                emojiScrollAnim.from = contentY;
+                                                emojiScrollAnim.to = newContentY;
+                                                emojiScrollAnim.start();
+                                            } else {
+                                                emojiScrollAnim.stop();
+                                                contentY = newContentY;
                                             }
                                         }
                                     }
 
-                                    Text {
-                                        anchors.centerIn: parent
-                                        visible: !appGridIcon.visible
-                                        text: (model.fontIcon && model.fontIcon !== "") ? model.fontIcon : "󰵆"
-                                        font.family: ThemeBackend.iconFont
-                                        font.pixelSize: launcherWindow.s(22)
-                                        color: appGridDelegateRoot.isSelected ? ((appGridGlass.active || appGridDelegateRoot.lensHandled) ? ThemeBackend.text : (Festive.decorations ? Festive.cream : ThemeBackend.crust)) : ThemeBackend.subtext0
-                                        horizontalAlignment: Text.AlignHCenter
-                                        verticalAlignment: Text.AlignVCenter
-                                    }
-                                }
-
-                                Text {
-                                    visible: launcherWindow.gridShowNames
-                                    anchors.left: parent.left
-                                    anchors.right: parent.right
-                                    anchors.bottom: parent.bottom
-                                    anchors.leftMargin: launcherWindow.s(4)
-                                    anchors.rightMargin: launcherWindow.s(4)
-                                    anchors.bottomMargin: launcherWindow.s(6)
-                                    text: model.name
-                                    font.family: ThemeBackend.fontFamily
-                                    font.pixelSize: launcherWindow.s(10)
-                                    font.weight: appGridDelegateRoot.isSelected ? Font.Bold : Font.Medium
-                                    color: appGridDelegateRoot.isSelected ? ((appGridGlass.active || appGridDelegateRoot.lensHandled) ? ThemeBackend.text : (Festive.decorations ? Festive.cream : ThemeBackend.crust)) : ThemeBackend.text
-                                    elide: Text.ElideRight
-                                    horizontalAlignment: Text.AlignHCenter
-                                    maximumLineCount: 1
-
-                                    Behavior on color {
-                                        ColorAnimation { duration: 150; easing.type: Easing.OutCubic }
-                                    }
-                                }
-
-                                MouseArea {
-                                    id: appGridMa
-                                    anchors.fill: parent
-                                    hoverEnabled: true
-                                    cursorShape: Qt.PointingHandCursor
-                                    onClicked: {
-                                        launcherWindow.isKeyboardNav = false;
-                                        appList.currentIndex = index;
-                                        activateIndex(index);
-                                    }
-                                    onEntered: {
-                                        if (!launcherWindow.isKeyboardNav) {
-                                            appList.currentIndex = index;
+                                    onCurrentIndexChanged: {
+                                        if (currentIndex >= 0) {
+                                            ensureVisible(currentIndex, launcherWindow.isKeyboardNav);
                                         }
                                     }
-                                }
-                            }
-                        }
-                    }
 
-                    GridView {
-                        id: emojiGrid
-                        anchors.fill: parent
-                        visible: launcherWindow.currentTabIndex === 2
-                        clip: true
-                        model: emojiModel
-                        cellWidth: width / 5
-                        cellHeight: launcherWindow.s(60)
-                        currentIndex: 0
-                        boundsBehavior: Flickable.StopAtBounds
-                        cacheBuffer: launcherWindow.s(120)
-                        reuseItems: true
-                        highlightFollowsCurrentItem: false
-
-                        Keys.forwardTo: [searchInput]
-
-                        Keys.onPressed: function(event) {
-                            if (event.text && event.text.length > 0 && event.key !== Qt.Key_Return && event.key !== Qt.Key_Enter && event.key !== Qt.Key_Escape && event.key !== Qt.Key_Tab && event.key !== Qt.Key_Backtab) {
-                                launcherWindow.grabInputFocus();
-                                searchInput.text += event.text;
-                                event.accepted = true;
-                            }
-                        }
-
-                        function resetScroll() {
-                            emojiScrollAnim.stop();
-                            contentY = 0;
-                        }
-
-                        onContentYChanged: {
-                            if (contentY < 0 && !moving && !flicking) {
-                                contentY = 0;
-                            }
-                        }
-
-                        function ensureVisible(idx, animated) {
-                            if (idx < 0 || emojiModel.count === 0) return;
-                            let row = Math.floor(idx / 5);
-                            let rowH = cellHeight;
-                            let itemTop = row * rowH;
-                            let itemBottom = itemTop + rowH;
-
-                            let curContentY = emojiScrollAnim.running ? emojiScrollAnim.to : contentY;
-                            let totalRows = Math.ceil(emojiModel.count / 5);
-                            let totalH = Math.max(0, totalRows * rowH);
-                            let maxScroll = Math.max(0, totalH - height);
-                            let newContentY = curContentY;
-
-                            if (itemTop < curContentY) {
-                                newContentY = itemTop;
-                            } else if (itemBottom > curContentY + height) {
-                                newContentY = itemBottom - height;
-                            }
-
-                            newContentY = Math.max(0, Math.min(maxScroll, newContentY));
-
-                            if (Math.abs(newContentY - contentY) > 0.5) {
-                                if (animated) {
-                                    emojiScrollAnim.stop();
-                                    emojiScrollAnim.from = contentY;
-                                    emojiScrollAnim.to = newContentY;
-                                    emojiScrollAnim.start();
-                                } else {
-                                    emojiScrollAnim.stop();
-                                    contentY = newContentY;
-                                }
-                            }
-                        }
-
-                        onCurrentIndexChanged: {
-                            if (currentIndex >= 0) {
-                                ensureVisible(currentIndex, launcherWindow.isKeyboardNav);
-                            }
-                        }
-
-                        GlassLens {
-                            id: emojiLens
-                            z: -1
-                            readonly property bool valid: emojiGrid.currentIndex >= 0 && emojiGrid.currentIndex < emojiGrid.count
-                            targetX: valid ? (emojiGrid.currentIndex % 5) * emojiGrid.cellWidth + launcherWindow.s(3) : 0
-                            targetY: valid ? Math.floor(emojiGrid.currentIndex / 5) * emojiGrid.cellHeight + launcherWindow.s(3) : 0
-                            targetWidth: valid ? Math.max(0, emojiGrid.cellWidth - launcherWindow.s(6)) : 0
-                            targetHeight: valid ? Math.max(0, emojiGrid.cellHeight - launcherWindow.s(6)) : 0
-                            radius: ThemeBackend.borderRadius
-                            forceOpaque: true
-                            tintColor: Festive.decorations ? Festive.green : ThemeBackend.text
-                            tintAmount: Festive.decorations ? 0.22 : 0
-                            tintStrength: 1.0
-                            shadow: 0
-                            restPress: 0.6
-                            followBackdropHover: false
-                            fastDuration: 260
-                            slowDuration: 260
-                        }
-
-                        NumberAnimation {
-                            id: emojiScrollAnim
-                            target: emojiGrid
-                            property: "contentY"
-                            duration: 250
-                            easing.type: Easing.OutCubic
-                        }
-
-                        delegate: Item {
-                            id: emojiDelegateRoot
-                            width: emojiGrid.cellWidth
-                            height: emojiGrid.cellHeight
-                            clip: false
-
-                            readonly property bool isSelected: index === emojiGrid.currentIndex
-                            readonly property bool lensHandled: isSelected && emojiLens.glassActive
-
-                            opacity: launcherWindow.getItemOpacity(Math.floor(index / 5))
-                            transform: Translate {
-                                y: launcherWindow.s(15) * (1.0 - launcherWindow.getItemProgress(Math.floor(index / 5)))
-                            }
-
-                            Item {
-                                id: emojiDelegateContent
-                                anchors.fill: parent
-                                anchors.margins: launcherWindow.s(3)
-
-                                scale: emojiMa.pressed ? 0.92 : (emojiDelegateRoot.isSelected ? 1.04 : (emojiMa.containsMouse ? 1.02 : 1.0))
-                                Behavior on scale {
-                                    NumberAnimation { duration: 160; easing.type: Easing.OutBack; easing.overshoot: 1.25 }
-                                }
-
-                                Rectangle {
-                                    id: emojiBg
-                                    anchors.fill: parent
-                                    radius: ThemeBackend.borderRadius
-                                    color: (emojiGlass.active || emojiDelegateRoot.lensHandled) ? "transparent" : (emojiDelegateRoot.isSelected
-                                           ? (Festive.decorations ? Festive.green : ThemeBackend.mauve)
-                                           : (emojiMa.containsMouse ? Qt.alpha(ThemeBackend.surface1, 0.7) : Qt.alpha(ThemeBackend.surface0, 0.45)))
-
-                                    GlassFill {
-                                        id: emojiGlass
-                                        anchors.fill: parent
-                                        radius: parent.radius
-                                        backdropOverride: launcherSurface.backdrop
-                                        allowed: !emojiDelegateRoot.lensHandled
-                                        forceOpaque: emojiDelegateRoot.isSelected
-                                        tintColor: emojiDelegateRoot.isSelected ? ThemeBackend.text : ThemeBackend.surface0
-                                        tintStrength: emojiDelegateRoot.isSelected ? 1.0 : 0.5
-                                        tintAmount: emojiDelegateRoot.isSelected ? 0 : 0.25
-                                        press: emojiMa.pressed ? 0.8 : (emojiDelegateRoot.isSelected ? 0.6 : (emojiMa.containsMouse ? 0.25 : 0))
+                                    Loader {
+                                        id: emojiLensLoader
+                                        z: -1
+                                        active: ThemeBackend.liquidGlass
+                                        sourceComponent: Component {
+                                            GlassLens {
+                                                readonly property bool valid: emojiGrid.currentIndex >= 0 && emojiGrid.currentIndex < emojiGrid.count
+                                                targetX: valid ? (emojiGrid.currentIndex % 5) * emojiGrid.cellWidth + launcherWindow.s(3) : 0
+                                                targetY: valid ? Math.floor(emojiGrid.currentIndex / 5) * emojiGrid.cellHeight + launcherWindow.s(3) : 0
+                                                targetWidth: valid ? Math.max(0, emojiGrid.cellWidth - launcherWindow.s(6)) : 0
+                                                targetHeight: valid ? Math.max(0, emojiGrid.cellHeight - launcherWindow.s(6)) : 0
+                                                radius: ThemeBackend.borderRadius
+                                                forceOpaque: true
+                                                tintColor: Festive.decorations ? Festive.green : ThemeBackend.text
+                                                tintAmount: Festive.decorations ? 0.22 : 0
+                                                tintStrength: 1.0
+                                                shadow: 0
+                                                restPress: 0.6
+                                                followBackdropHover: false
+                                                fastDuration: 260
+                                                slowDuration: 260
+                                            }
+                                        }
                                     }
 
-                                    Behavior on color {
-                                        ColorAnimation { duration: 150; easing.type: Easing.OutCubic }
+                                    NumberAnimation {
+                                        id: emojiScrollAnim
+                                        target: emojiGrid
+                                        property: "contentY"
+                                        duration: 250
+                                        easing.type: Easing.OutCubic
+                                    }
+
+                                    delegate: Item {
+                                        id: emojiDelegateRoot
+                                        width: emojiGrid.cellWidth
+                                        height: emojiGrid.cellHeight
+                                        clip: false
+
+                                        readonly property bool isSelected: index === launcherWindow.selectedEmojiIndex
+                                        readonly property bool lensHandled: isSelected && emojiGrid.lensGlassActive
+                                        readonly property bool inViewport: emojiGrid.height > 0 && (y + height) > emojiGrid.contentY && y < (emojiGrid.contentY + emojiGrid.height)
+                                        readonly property bool glassActive: emojiGlassLoader.item !== null && emojiGlassLoader.item.active
+
+                                        opacity: launcherWindow.getItemOpacity(Math.floor(index / 5))
+                                        transform: Translate {
+                                            y: launcherWindow.s(15) * (1.0 - launcherWindow.getItemProgress(Math.floor(index / 5)))
+                                        }
+
+                                        Item {
+                                            id: emojiDelegateContent
+                                            anchors.fill: parent
+                                            anchors.margins: launcherWindow.s(3)
+
+                                            scale: emojiMa.pressed ? 0.92 : (emojiDelegateRoot.isSelected ? 1.04 : (emojiMa.containsMouse ? 1.02 : 1.0))
+                                            Behavior on scale {
+                                                NumberAnimation { duration: 160; easing.type: Easing.OutBack; easing.overshoot: 1.25 }
+                                            }
+
+                                            Rectangle {
+                                                id: emojiBg
+                                                anchors.fill: parent
+                                                radius: ThemeBackend.borderRadius
+                                                color: (emojiDelegateRoot.glassActive || emojiDelegateRoot.lensHandled) ? "transparent" : (emojiDelegateRoot.isSelected
+                                                       ? (Festive.decorations ? Festive.green : ThemeBackend.mauve)
+                                                       : (emojiMa.containsMouse ? Qt.alpha(ThemeBackend.surface1, 0.7) : Qt.alpha(ThemeBackend.surface0, 0.45)))
+
+                                                Loader {
+                                                    id: emojiGlassLoader
+                                                    anchors.fill: parent
+                                                    readonly property real glassRadius: parent.radius
+                                                    readonly property bool glassSelected: emojiDelegateRoot.isSelected
+                                                    readonly property bool glassPressed: emojiMa.pressed
+                                                    readonly property bool glassHovered: emojiMa.containsMouse
+                                                    active: ThemeBackend.liquidGlass && emojiDelegateRoot.inViewport && !emojiDelegateRoot.lensHandled
+                                                    sourceComponent: emojiGlassComp
+                                                }
+
+                                                Behavior on color {
+                                                    ColorAnimation { duration: 150; easing.type: Easing.OutCubic }
+                                                }
+                                            }
+
+                                            Loader {
+                                                z: 5
+                                                readonly property real cellContentWidth: emojiDelegateContent.width
+                                                active: Festive.decorations && emojiDelegateRoot.isSelected
+                                                sourceComponent: emojiSantaHatComp
+                                            }
+
+                                            Text {
+                                                anchors.horizontalCenter: parent.horizontalCenter
+                                                anchors.top: parent.top
+                                                anchors.bottom: emojiNameText.top
+                                                anchors.topMargin: launcherWindow.s(4)
+                                                anchors.bottomMargin: launcherWindow.s(1)
+                                                text: model.emoji
+                                                font.pixelSize: launcherWindow.s(22)
+                                                horizontalAlignment: Text.AlignHCenter
+                                                verticalAlignment: Text.AlignVCenter
+                                            }
+
+                                            Text {
+                                                id: emojiNameText
+                                                anchors.left: parent.left
+                                                anchors.right: parent.right
+                                                anchors.bottom: parent.bottom
+                                                anchors.leftMargin: launcherWindow.s(4)
+                                                anchors.rightMargin: launcherWindow.s(4)
+                                                anchors.bottomMargin: launcherWindow.s(4)
+                                                text: model.name
+                                                font.family: ThemeBackend.fontFamily
+                                                font.pixelSize: launcherWindow.s(9)
+                                                font.weight: emojiDelegateRoot.isSelected ? Font.Bold : Font.Normal
+                                                color: emojiDelegateRoot.isSelected ? ((emojiDelegateRoot.glassActive || emojiDelegateRoot.lensHandled) ? ThemeBackend.text : (Festive.decorations ? Festive.cream : ThemeBackend.crust)) : ThemeBackend.subtext0
+                                                elide: Text.ElideRight
+                                                horizontalAlignment: Text.AlignHCenter
+                                                maximumLineCount: 1
+
+                                                Behavior on color {
+                                                    ColorAnimation { duration: 150; easing.type: Easing.OutCubic }
+                                                }
+                                            }
+
+                                            MouseArea {
+                                                id: emojiMa
+                                                anchors.fill: parent
+                                                hoverEnabled: true
+                                                cursorShape: Qt.PointingHandCursor
+                                                onClicked: {
+                                                    launcherWindow.isKeyboardNav = false;
+                                                    launcherWindow.selectedEmojiIndex = index;
+                                                    activateEmoji(index);
+                                                }
+                                                onEntered: {
+                                                    if (!launcherWindow.isKeyboardNav) {
+                                                        launcherWindow.selectedEmojiIndex = index;
+                                                    }
+                                                }
+                                            }
+                                        }
                                     }
                                 }
 
                                 Loader {
-                                    z: 5
-                                    active: Festive.decorations && emojiDelegateRoot.isSelected
+                                    anchors.centerIn: parent
+                                    width: parent.width
+                                    height: launcherWindow.s(60)
+                                    active: launcherWindow.emojiTargetCount === 0 && !launcherWindow.emojiFilterPending && launcherWindow.emojiSearch !== null
+                                    visible: active
                                     sourceComponent: Component {
-                                        SantaHat {
-                                            u: launcherWindow.s(0.42)
-                                            swaying: launcherWindow.christmasRunning
-                                            baseRotation: I18n.rtl ? -16 : 16
-                                            x: I18n.rtl ? -width * 0.12 : emojiDelegateContent.width - width * 0.88
-                                            y: -launcherWindow.s(2.4)
-                                            enabled: false
+                                        Item {
+                                            anchors.fill: parent
+
+                                            ColumnLayout {
+                                                anchors.centerIn: parent
+                                                spacing: launcherWindow.s(6)
+                                                Text {
+                                                    Layout.alignment: Qt.AlignHCenter
+                                                    text: "🔍"
+                                                    font.pixelSize: launcherWindow.s(24)
+                                                }
+                                                Text {
+                                                    Layout.alignment: Qt.AlignHCenter
+                                                    text: typeof I18n !== "undefined" ? I18n.t("applauncher.no_emojis_found", "No emojis found") : "No emojis found"
+                                                    font.family: ThemeBackend.fontFamily
+                                                    font.pixelSize: launcherWindow.s(12)
+                                                    color: ThemeBackend.subtext0
+                                                }
+                                            }
                                         }
                                     }
                                 }
-
-                                Text {
-                                    anchors.horizontalCenter: parent.horizontalCenter
-                                    anchors.top: parent.top
-                                    anchors.bottom: emojiNameText.top
-                                    anchors.topMargin: launcherWindow.s(4)
-                                    anchors.bottomMargin: launcherWindow.s(1)
-                                    text: model.emoji
-                                    font.pixelSize: launcherWindow.s(22)
-                                    horizontalAlignment: Text.AlignHCenter
-                                    verticalAlignment: Text.AlignVCenter
-                                }
-
-                                Text {
-                                    id: emojiNameText
-                                    anchors.left: parent.left
-                                    anchors.right: parent.right
-                                    anchors.bottom: parent.bottom
-                                    anchors.leftMargin: launcherWindow.s(4)
-                                    anchors.rightMargin: launcherWindow.s(4)
-                                    anchors.bottomMargin: launcherWindow.s(4)
-                                    text: model.name
-                                    font.family: ThemeBackend.fontFamily
-                                    font.pixelSize: launcherWindow.s(9)
-                                    font.weight: emojiDelegateRoot.isSelected ? Font.Bold : Font.Normal
-                                    color: emojiDelegateRoot.isSelected ? ((emojiGlass.active || emojiDelegateRoot.lensHandled) ? ThemeBackend.text : (Festive.decorations ? Festive.cream : ThemeBackend.crust)) : ThemeBackend.subtext0
-                                    elide: Text.ElideRight
-                                    horizontalAlignment: Text.AlignHCenter
-                                    maximumLineCount: 1
-
-                                    Behavior on color {
-                                        ColorAnimation { duration: 150; easing.type: Easing.OutCubic }
-                                    }
-                                }
-
-                                MouseArea {
-                                    id: emojiMa
-                                    anchors.fill: parent
-                                    hoverEnabled: true
-                                    cursorShape: Qt.PointingHandCursor
-                                    onClicked: {
-                                        launcherWindow.isKeyboardNav = false;
-                                        emojiGrid.currentIndex = index;
-                                        activateEmoji(index);
-                                    }
-                                    onEntered: {
-                                        if (!launcherWindow.isKeyboardNav) {
-                                            emojiGrid.currentIndex = index;
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-
-                    Item {
-                        anchors.centerIn: parent
-                        visible: launcherWindow.currentTabIndex === 2 && launcherWindow.emojiTargetCount === 0 && !launcherWindow.emojiFilterPending && launcherWindow.emojiSearch !== null
-                        width: parent.width
-                        height: launcherWindow.s(60)
-
-                        ColumnLayout {
-                            anchors.centerIn: parent
-                            spacing: launcherWindow.s(6)
-                            Text {
-                                Layout.alignment: Qt.AlignHCenter
-                                text: "🔍"
-                                font.pixelSize: launcherWindow.s(24)
-                            }
-                            Text {
-                                Layout.alignment: Qt.AlignHCenter
-                                text: typeof I18n !== "undefined" ? I18n.t("applauncher.no_emojis_found", "No emojis found") : "No emojis found"
-                                font.family: ThemeBackend.fontFamily
-                                font.pixelSize: launcherWindow.s(12)
-                                color: ThemeBackend.subtext0
                             }
                         }
                     }
@@ -2473,8 +2604,8 @@ ShellOverlayWindow {
             Loader {
                 id: searchOverLoader
                 z: 15
-                active: Festive.decorations
-                visible: contentContainer.visible && searchInput.visible && contentContainer.height >= searchInput.height
+                active: Festive.decorations && launcherWindow.visible
+                visible: active && contentContainer.visible && searchInput.visible && contentContainer.height >= searchInput.height
                 x: contentContainer.x + searchInput.x
                 y: contentContainer.y + searchInput.y
                 width: searchInput.width
@@ -2493,8 +2624,8 @@ ShellOverlayWindow {
             Loader {
                 id: switchOverLoader
                 z: 15
-                active: Festive.decorations
-                visible: contentContainer.visible && tabSwitch.visible && contentContainer.height >= (searchInput.height + tabSwitch.height + launcherWindow.s(8))
+                active: Festive.decorations && launcherWindow.visible
+                visible: active && contentContainer.visible && tabSwitch.visible && contentContainer.height >= (searchInput.height + tabSwitch.height + launcherWindow.s(8))
                 x: contentContainer.x + tabSwitch.x
                 y: contentContainer.y + tabSwitch.y
                 width: tabSwitch.width
@@ -2514,7 +2645,7 @@ ShellOverlayWindow {
                 id: christmasOverLoader
                 anchors.fill: parent
                 z: 20
-                active: Festive.decorations
+                active: Festive.decorations && launcherWindow.visible
                 sourceComponent: Component {
                     LauncherChristmasOver {
                         host: launcherWindow

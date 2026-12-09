@@ -4,6 +4,7 @@ import Quickshell
 import Quickshell.Io
 import "../../"
 import "../../reusables/canvas"
+import "../../singletons/system/PresetLayout.js" as PresetLayout
 
 QtObject {
     id: root
@@ -145,19 +146,20 @@ QtObject {
 
     function setReference(w, h) {
         if (w <= 0 || h <= 0 || (w === root.refW && h === root.refH)) return;
-        let fx = w / root.refW;
-        let fy = h / root.refH;
-        let f = Math.min(fx, fy);
-        let m = root.screenItems;
-        for (let i = 0; i < m.count; i++) {
-            let e = m.get(i);
-            m.setProperty(i, "ix", e.ix * fx);
-            m.setProperty(i, "iy", e.iy * fy);
-            if (e.iw > 0 && e.ih > 0) {
-                m.setProperty(i, "iw", e.iw * f);
-                m.setProperty(i, "ih", e.ih * f);
+        let fitted = PresetLayout.fitLockscreen({
+            screen: root.modelToJson(root.screenItems),
+            items: root.modelToJson(root.panelItems),
+            panel: { x: root.panelX, y: root.panelY, w: root.panelW, h: root.panelH }
+        }, { width: root.refW, height: root.refH }, { width: w, height: h });
+        [[root.screenItems, fitted.screen], [root.panelItems, fitted.items]].forEach(function(pair) {
+            for (let i = 0; i < pair[0].count; i++) {
+                ["ix", "iy", "iw", "ih"].forEach(key => pair[0].setProperty(i, key, pair[1][i][key]));
             }
-        }
+        });
+        root.panelX = fitted.panel.x;
+        root.panelY = fitted.panel.y;
+        root.panelW = fitted.panel.w;
+        root.panelH = fitted.panel.h;
         root.refW = w;
         root.refH = h;
         root.touch();

@@ -1,5 +1,18 @@
 .pragma library
 
+var _dpPrev2 = new Int32Array(64);
+var _dpPrev = new Int32Array(64);
+var _dpCurr = new Int32Array(64);
+
+function _ensureDp(n) {
+    if (_dpPrev.length < n) {
+        let size = Math.max(n, _dpPrev.length * 2);
+        _dpPrev2 = new Int32Array(size);
+        _dpPrev = new Int32Array(size);
+        _dpCurr = new Int32Array(size);
+    }
+}
+
 function normalize(text) {
     if (!text) return "";
     let str = String(text);
@@ -29,6 +42,27 @@ function tokenize(query) {
         if (raw[i] && out.indexOf(raw[i]) === -1) out.push(raw[i]);
     }
     return out;
+}
+
+function prepareQuery(query) {
+    let norm = normalize(query);
+    if (!norm) return { norm: "", compact: "", tokens: [], highlightTokens: [] };
+    let raw = norm.split(" ");
+    let tokens = [];
+    let highlightTokens = [];
+    for (let i = 0; i < raw.length; i++) {
+        let w = raw[i];
+        if (w && tokens.indexOf(w) === -1) {
+            tokens.push(w);
+            if (w.length >= 2) highlightTokens.push(w);
+        }
+    }
+    return {
+        norm: norm,
+        compact: compact(norm),
+        tokens: tokens,
+        highlightTokens: highlightTokens
+    };
 }
 
 function acronym(words) {
@@ -75,32 +109,40 @@ function damerauDistance(a, b, maxDist) {
     if (la === 0) return lb;
     if (lb === 0) return la;
 
-    let prev2 = null;
-    let prev = new Array(lb + 1);
+    _ensureDp(lb + 1);
+    let prev2 = _dpPrev2;
+    let prev = _dpPrev;
+    let curr = _dpCurr;
+    let hasPrev2 = false;
+
     for (let j = 0; j <= lb; j++) prev[j] = j;
 
     for (let i = 1; i <= la; i++) {
-        let curr = new Array(lb + 1);
         curr[0] = i;
-        let rowMin = curr[0];
+        let rowMin = i;
         let ca = a.charCodeAt(i - 1);
+        let caPrev = i > 1 ? a.charCodeAt(i - 2) : -1;
 
         for (let j = 1; j <= lb; j++) {
-            let cost = ca === b.charCodeAt(j - 1) ? 0 : 1;
-            let val = Math.min(
-                prev[j] + 1,
-                curr[j - 1] + 1,
-                prev[j - 1] + cost
-            );
-            if (i > 1 && j > 1 && prev2 !== null && ca === b.charCodeAt(j - 2) && a.charCodeAt(i - 2) === b.charCodeAt(j - 1)) {
-                val = Math.min(val, prev2[j - 2] + 1);
+            let cb = b.charCodeAt(j - 1);
+            let cost = ca === cb ? 0 : 1;
+            let del = prev[j] + 1;
+            let ins = curr[j - 1] + 1;
+            let sub = prev[j - 1] + cost;
+            let val = del < ins ? (del < sub ? del : sub) : (ins < sub ? ins : sub);
+            if (hasPrev2 && j > 1 && ca === b.charCodeAt(j - 2) && caPrev === cb) {
+                let trans = prev2[j - 2] + 1;
+                if (trans < val) val = trans;
             }
             curr[j] = val;
             if (val < rowMin) rowMin = val;
         }
         if (rowMin > maxDist) return maxDist + 1;
+        let tmp = prev2;
         prev2 = prev;
         prev = curr;
+        curr = tmp;
+        hasPrev2 = true;
     }
     return prev[lb];
 }
@@ -207,7 +249,7 @@ function scoreToken(token, entry) {
     return best;
 }
 
-function scoreEntry(entry, rawQuery, tokens) {
+function scoreEntry(entry, rawQuery, tokens, preNormQ, preCompactQ) {
     if (!entry || !tokens || tokens.length === 0) return -1;
 
     let total = 0;
@@ -222,8 +264,8 @@ function scoreEntry(entry, rawQuery, tokens) {
     }
 
     let avg = total / tokens.length;
-    let normQ = normalize(rawQuery);
-    let compactQ = compact(normQ);
+    let normQ = preNormQ !== undefined ? preNormQ : normalize(rawQuery);
+    let compactQ = preCompactQ !== undefined ? preCompactQ : compact(normQ);
 
     if (normQ !== "") {
         if (entry.title === normQ) avg += 220;
@@ -247,10 +289,10 @@ function escapeHtml(text) {
         .replace(/"/g, "&quot;");
 }
 
-function highlightMatch(text, query, color) {
+function highlightMatch(text, queryOrTokens, color) {
     let raw = String(text || "");
     if (!raw) return "";
-    let tokens = tokenize(query).filter(t => t.length >= 2);
+    let tokens = Array.isArray(queryOrTokens) ? queryOrTokens : tokenize(queryOrTokens).filter(t => t.length >= 2);
     if (tokens.length === 0) return escapeHtml(raw);
 
     let lower = raw.toLowerCase();

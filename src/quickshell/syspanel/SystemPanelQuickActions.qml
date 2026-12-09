@@ -72,7 +72,7 @@ Item {
 
         Loader {
             anchors.fill: parent
-            active: Festive.decorations
+            active: Festive.decorations && view.panel.visible
             sourceComponent: Component {
                 Item {
                     id: qaUnder
@@ -148,7 +148,7 @@ Item {
         Loader {
             z: 3
             anchors.fill: parent
-            active: Festive.decorations
+            active: Festive.decorations && view.panel.visible
             sourceComponent: Component {
                 SystemPanelQuickActionChristmasDecor {
                     panel: view.panel

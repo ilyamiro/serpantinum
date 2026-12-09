@@ -48,6 +48,7 @@ ShellOverlayWindow {
         id: currentWidgetFile
         path: (typeof Caching !== "undefined" && Caching.runDir) ? (Caching.runDir + "/current_widget") : ""
         blockWrites: true
+        printErrors: false
     }
 
     Connections {
@@ -316,6 +317,13 @@ ShellOverlayWindow {
         if (!result) return null;
 
         let scale = masterWindow.globalUiScale || 1.0;
+
+        if (result.id === "wallpaper" && Wallpaper.pickerStyle !== "classic") {
+            let barSpace = effHidden ? 0 : SurfaceRegistry.barThickness;
+            let topSpace = bp === "top" ? barSpace : 0;
+            let bottomSpace = bp === "bottom" ? barSpace : 0;
+            return Object.assign({}, result, { ry: topSpace, h: scrH - topSpace - bottomSpace });
+        }
 
         if (effHidden && result.barRelative) {
             let offsetAdjustment = Math.round(46 * scale);

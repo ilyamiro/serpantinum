@@ -28,6 +28,11 @@ BarModuleCard {
             property string volStyle: variantId !== "" ? variantId : tab.volStyle
             property bool volShowIcon: tab.volShowIcon
             property bool volShowPercent: tab.volShowPercent
+            property real volLineThickness: tab.volLineThickness
+            property string micStyle: variantId !== "" ? variantId : tab.micStyle
+            property bool micShowIcon: tab.micShowIcon
+            property bool micShowPercent: tab.micShowPercent
+            property real micLineThickness: tab.micLineThickness
             property string batStyle: variantId !== "" ? variantId : tab.batStyle
             property bool batShowPercent: tab.batShowPercent
             property bool batShowIcon: tab.batShowIcon
@@ -36,11 +41,14 @@ BarModuleCard {
             property string weatherStyle: variantId !== "" ? variantId : tab.weatherStyle
             property bool weatherShowIcon: tab.weatherShowIcon
             property string trayStyle: variantId !== "" ? variantId : tab.trayStyle
+            property string focusStyle: variantId !== "" ? variantId : tab.focusStyle
             property string wifiAccent: tab.accentFor("wifi")
             property string btAccent: tab.accentFor("bt")
             property string volAccent: tab.accentFor("vol")
+            property string micAccent: tab.accentFor("mic")
             property string trayAccent: tab.accentFor("tray")
             property string batAccent: tab.accentFor("bat")
+            property string focusAccent: tab.accentFor("focus")
         }
     }
 

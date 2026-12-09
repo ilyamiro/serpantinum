@@ -108,7 +108,47 @@
     "set_desc": "تغيير إعداد (notifications, idle, dock, sfx, theme, lang, wallpaper)",
     "trigger_desc": "تشغيل إجراء لمرة واحدة (idle, notifications, theme, firstlaunch)",
     "settings_desc": "فتح نافذة الإعدادات (اختياريًا على تبويب محدد)",
-    "error_unknown_app": "خطأ: تطبيق غير معروف '{ID}'."
+    "error_unknown_app": "خطأ: تطبيق غير معروف '{ID}'.",
+    "update_desc": "التحقق من تحديثات Serpantinum أو تنزيلها أو تطبيقها أو التراجع عنها",
+    "update": {
+      "help_usage": "الاستخدام: serpantinum update [check|status|rollback] [خيارات]",
+      "help_desc": "التحقق من تحديثات Serpantinum أو تنزيلها أو تطبيقها أو التراجع عنها.",
+      "help_cmd_update": "تحقق، نزّل، نفّذ خطوات النظام عند الحاجة وأعد التشغيل",
+      "help_cmd_check": "تحقق من التحديثات المتوفرة دون تنزيل",
+      "help_cmd_status": "عرض حالة أداة التحديث الحالية",
+      "help_cmd_rollback": "التراجع إلى الإصدار المثبت السابق",
+      "external_nix": "يُدار Serpantinum عبر Nix. حدّث مدخل flake لتثبيت أحدث إصدار.",
+      "external_package": "يُدار Serpantinum عبر مدير الحزم. حدّثه من خلاله.",
+      "external_dev": "يعمل Serpantinum من نسخة تطويرية. اسحب التغييرات عبر git.",
+      "needs_installer": "يحتاج هذا التثبيت إلى المثبّت للانتقال إلى بنية التحديث الذاتي. شغّل: {cmd}",
+      "checking": "جارٍ التحقق من التحديثات...",
+      "check_failed": "فشل التحقق من التحديثات: {error}",
+      "up_to_date": "Serpantinum {version} محدّث بالفعل.",
+      "available_simple": "يتوفر تحديث: {current} -> {version}",
+      "available_system": "يتوفر تحديث: {current} -> {version} (يتطلب خطوات مسؤول: {reasons})",
+      "downloading": "جارٍ تنزيل Serpantinum {version}...",
+      "busy": "هناك تحديث آخر قيد التنفيذ بالفعل.",
+      "stage_failed": "فشل تنزيل التحديث: {error}",
+      "running_system_steps": "جارٍ تنفيذ خطوات النظام لـ Serpantinum {version}...",
+      "system_failed": "فشلت خطوات تحديث النظام: {error}",
+      "cancelled": "تم إلغاء التحديث.",
+      "ready": "Serpantinum {version} جاهز.",
+      "restart_prompt": "إعادة تشغيل الواجهة الآن لإنهاء التحديث؟ [Y/n]",
+      "restarting": "جارٍ إعادة تشغيل Serpantinum...",
+      "next_login": "التحديث جاهز. سيُطبّق عند تسجيل الدخول التالي.",
+      "no_previous": "لا يوجد إصدار سابق متاح للتراجع إليه.",
+      "rolled_back": "تم التراجع من {old} إلى {new}.",
+      "status_state": "الحالة: {state}",
+      "status_kind": "نوع التثبيت: {kind}",
+      "status_current": "الإصدار الحالي: {version}",
+      "status_target": "الإصدار المستهدف: {version}",
+      "status_tier": "المستوى: {tier}",
+      "status_error": "خطأ: {code} ({message})",
+      "status_log": "السجل: {path}",
+      "repairing_links": "جارٍ إصلاح روابط أوامر Serpantinum. قد تكون صلاحية المسؤول مطلوبة.",
+      "links_repaired": "تم إصلاح روابط الأوامر.",
+      "repair_failed": "تعذّر إصلاح روابط الأوامر."
+    }
   },
   "clipboard": {
     "clear": "مسح",
@@ -178,7 +218,8 @@
     "bar": {
       "accent": {
         "title": "لون التمييز",
-        "desc": "اختر لون السمة الذي تستخدمه هذه الوحدة"
+        "desc": "اختر لون السمة الذي تستخدمه هذه الوحدة",
+        "custom": "مخصص"
       },
       "autohide": {
         "desc": "إخفاء الشريط عند عدم تحويم مؤشر الفأرة فوقه",
@@ -278,6 +319,7 @@
         "media": "الوسائط",
         "network": "الشبكة",
         "sysmon": "مراقب النظام",
+        "wellbeing": "الرفاهية الرقمية",
         "timedate": {
           "name": "الوقت والتاريخ",
           "style": {
@@ -315,7 +357,9 @@
         },
         "clock": "الساعة",
         "notifications": "الإشعارات",
-        "usage": "استخدام النظام"
+        "usage": "استخدام النظام",
+        "microphone": "الميكروفون",
+        "dock": "الرصيف (Dock)"
       },
       "position": {
         "bottom": "أسفل",
@@ -356,6 +400,26 @@
           "ram": "الذاكرة",
           "temp": "الحرارة",
           "disk": "القرص"
+        }
+      },
+      "wellbeing": {
+        "style": {
+          "title": "النمط",
+          "desc": "اختر المظهر المرئي لوحدة الرفاهية",
+          "name": {
+            "pill": "كبسولة",
+            "text": "نص",
+            "circle": "دائري",
+            "wave": "موجة"
+          },
+          "pill": "وقت الشاشة مع خط تقدم على كبسولة",
+          "text": "وقت الشاشة مع خط تقدم بدون خلفية",
+          "circle": "حلقة تقدم حول أيقونة وقت الشاشة",
+          "wave": "حلقة تقدم متموجة حول أيقونة وقت الشاشة"
+        },
+        "show_time": {
+          "title": "إظهار الوقت",
+          "desc": "عرض وقت الشاشة اليوم بجانب الأيقونة"
         }
       },
       "time": {
@@ -412,11 +476,15 @@
           "name": {
             "button": "زر",
             "text": "نص",
-            "christmas": "عيد الميلاد"
+            "christmas": "عيد الميلاد",
+            "circle": "دائري",
+            "wave": "موجة"
           },
           "text": "نص وأيقونة نقيان بدون خلفية",
           "title": "النمط",
-          "christmas": "كبسولة احتفالية بغطاء ثلجي وبهشية"
+          "christmas": "كبسولة احتفالية بغطاء ثلجي وبهشية",
+          "circle": "حلقة تقدم حول أيقونة مكبر الصوت",
+          "wave": "حلقة تقدم متموجة حول أيقونة مكبر الصوت"
         }
       },
       "width": {
@@ -504,11 +572,23 @@
           "name": {
             "classic": "كلاسيكي",
             "ambient": "محيطي",
-            "christmas": "عيد الميلاد"
+            "christmas": "عيد الميلاد",
+            "mini": "مصغّر"
           },
           "classic": "صورة مصغرة للألبوم على خلفية بسيطة",
           "ambient": "غلاف ألبوم ضبابي خلف أزرار التحكم",
-          "christmas": "مشغل مثلج مع إكليل وثلج متساقط"
+          "christmas": "مشغل مثلج مع إكليل وثلج متساقط",
+          "mini": "غلاف الألبوم ووقت التشغيل على خلفية بلون التمييز"
+        },
+        "time_mode": {
+          "title": "عرض الوقت",
+          "desc": "اعرض الوقت المنقضي من الأغنية أو الوقت المتبقي منها",
+          "elapsed": "الوقت المنقضي",
+          "remaining": "الوقت المتبقي"
+        },
+        "show_time": {
+          "title": "إظهار الوقت",
+          "desc": "اعرض وقت التشغيل بجانب غلاف الألبوم"
         }
       },
       "thickness": {
@@ -568,6 +648,55 @@
           "default": "أيقونات علبة بسيطة",
           "christmas": "يحصل كل تطبيق على زينة احتفالية خاصة به",
           "halloween": "قرع وخفافيش وعناكب وأشباح تسكن تطبيقاتك"
+        }
+      },
+      "ring_thickness": {
+        "title": "سماكة الحلقة",
+        "desc": "عرض خط حلقة التقدم"
+      },
+      "mic": {
+        "style": {
+          "button": "زر تفاعلي على شكل حبة مع خلفية",
+          "desc": "اختر المظهر المرئي لوحدة الميكروفون",
+          "name": {
+            "button": "زر",
+            "text": "نص",
+            "christmas": "عيد الميلاد",
+            "circle": "دائري",
+            "wave": "موجة"
+          },
+          "text": "نص وأيقونة نقيان بدون خلفية",
+          "title": "النمط",
+          "christmas": "كبسولة احتفالية بغطاء ثلجي وبهشية",
+          "circle": "حلقة تقدم حول أيقونة الميكروفون",
+          "wave": "حلقة تقدم متموجة حول أيقونة الميكروفون"
+        },
+        "show_icon": {
+          "desc": "عرض أيقونة الميكروفون",
+          "title": "عرض الأيقونة"
+        },
+        "show_percent": {
+          "desc": "عرض النسبة المئوية لمستوى صوت الميكروفون",
+          "title": "عرض النسبة المئوية"
+        }
+      },
+      "dock": {
+        "apps": {
+          "title": "التطبيقات",
+          "desc": "إضافة أو إزالة أو إعادة ترتيب التطبيقات المعروضة في رصيف الشريط",
+          "empty": "لا توجد تطبيقات مهيأة لرصيف الشريط"
+        }
+      },
+      "focus": {
+        "style": {
+          "title": "نمط التركيز",
+          "desc": "اختر المظهر المرئي لوحدة النافذة النشطة",
+          "name": {
+            "default": "افتراضي",
+            "prism": "منشور"
+          },
+          "default": "زر أيقونة النجمة مع عنوان النافذة النشطة",
+          "prism": "كبسولة زجاجية متقزحة مع تموجات طيفية وموجة انكسار"
         }
       }
     },
@@ -805,6 +934,10 @@
       "background": {
         "title": "رسم خلفية خلف التطبيقات",
         "desc": "إظهار لوحة الشريط خلف أيقونات التطبيقات"
+      },
+      "icons_only": {
+        "title": "الأيقونات فقط",
+        "desc": "إخفاء المربع خلف كل تطبيق وإظهار أيقونته فقط"
       }
     },
     "file_picker": {
@@ -816,10 +949,12 @@
         "downloads": "التنزيلات",
         "home": "الرئيسية",
         "music": "الموسيقى",
-        "pictures": "الصور"
+        "pictures": "الصور",
+        "videos": "الفيديوهات"
       },
       "root": "الجذر",
       "title": "اختر صورة",
+      "video_title": "اختر فيديو",
       "done": "تم",
       "default": "افتراضي"
     },
@@ -892,7 +1027,7 @@
       "presets": {
         "save": {
           "title": "حفظ الإعداد الحالي",
-          "desc": "حفظ جميع الإعدادات والأدوات والخلفيات كإعداد مسبق",
+          "desc": "حفظ جميع الإعدادات والأدوات والخلفيات وشاشة القفل كإعداد مسبق",
           "button": "حفظ الإعداد المسبق"
         },
         "empty": "لا توجد إعدادات مسبقة بعد. احفظ إعدادك الحالي لإنشاء واحد",
@@ -921,7 +1056,8 @@
           "done": "تم تصدير الإعداد المسبق",
           "saved": "تم الحفظ في {path}",
           "failed": "تعذر تصدير الإعداد المسبق",
-          "button": "مشاركة"
+          "button": "مشاركة",
+          "too_many_images": "يمكن أن تحتوي الإعدادات المسبقة المشتركة على {max} صور كحد أقصى. هذا يحتوي على {count}"
         },
         "community": {
           "installed": "المثبّتة",
@@ -946,6 +1082,14 @@
           "file_invalid": "هذا الملف ليس إعدادًا مسبقًا صالحًا",
           "file_toolarge": "ملف الإعداد المسبق هذا كبير جدًا"
         }
+      },
+      "auto_update": {
+        "title": "التحديثات التلقائية",
+        "desc": "تنزيل التحديثات في الخلفية وتثبيتها عند إعادة تشغيل الواجهة"
+      },
+      "bluetooth_pairing_agent": {
+        "title": "وكيل إقران Bluetooth",
+        "desc": "إظهار إشعارات لتأكيد طلبات إقران Bluetooth ورموز المرور"
       }
     },
     "idle": {
@@ -1045,6 +1189,20 @@
       "search": {
         "title": "مزوّد البحث على الويب",
         "desc": "محرك البحث المستخدم عندما يبدأ الاستعلام بـ ?"
+      },
+      "layout": {
+        "title": "تخطيط التطبيقات",
+        "desc": "عرض التطبيقات كقائمة أو كشبكة من الأيقونات",
+        "list": "قائمة",
+        "grid": "شبكة"
+      },
+      "grid_names": {
+        "title": "إظهار أسماء التطبيقات",
+        "desc": "عرض الأسماء أسفل الأيقونات في الشبكة، أو إظهار الأيقونات فقط"
+      },
+      "grid_size": {
+        "title": "حجم الشبكة",
+        "desc": "عدد الصفوف والأعمدة في شبكة التطبيقات"
       }
     },
     "lyrics_picker": {
@@ -1191,6 +1349,7 @@
       "no_results": "لم يتم العثور على إعدادات مطابقة",
       "placeholder": "ابحث في الإعدادات...",
       "prompt": "اكتب للبحث في جميع الإعدادات...",
+      "indexing": "جارٍ فهرسة الإعدادات...",
       "results": "نتائج البحث"
     },
     "settings": "الإعدادات",
@@ -1238,7 +1397,8 @@
       "colors": {
         "desc": "اختر سمة ألوان جاهزة أو أنشئ سمة مخصصة بالكامل تناسب ذوقك.",
         "search": "ابحث في السمات...",
-        "title": "سمات الألوان"
+        "title": "سمات الألوان",
+        "create": "إنشاء"
       },
       "font": {
         "desc": "اختر الخط الافتراضي المستخدم في واجهة Serpantinum",
@@ -1346,8 +1506,15 @@
         "search_provider": {
           "title": "مزوّد البحث عن الخلفيات",
           "desc": "المكان الذي يبحث فيه منتقي الخلفيات عن خلفيات عبر الإنترنت",
-          "ddg": "DuckDuckGo",
+          "ddg": "بحث الويب",
           "wallhaven": "Wallhaven"
+        },
+        "picker_style": {
+          "title": "نمط المنتقي",
+          "desc": "طريقة ترتيب الخلفيات في منتقي الخلفيات",
+          "classic": "كلاسيكي",
+          "grid": "شبكة",
+          "gallery": "معرض"
         }
       },
       "element_opacity": {
@@ -1661,7 +1828,9 @@
       "sddm_no_wayland_compositor": "لم يتم العثور على مركّب Wayland مدعوم لشاشة تسجيل الدخول (kwin_wayland/weston)، سيتم استخدام X11 لـ SDDM.",
       "sddm_no_xorg": "لم يتم العثور على Xorg، سيتم استخدام {compositor} لـ SDDM.",
       "sddm_no_backend": "لم يتم العثور على Xorg ولا على مركّب Wayland مدعوم لشاشة تسجيل الدخول (kwin_wayland/weston) في /usr/local/bin أو /usr/bin أو /bin.",
-      "sddm_skipped": "تم تخطي إعداد SDDM: لم يتم العثور على خادم عرض أو مركّب لشاشة تسجيل الدخول صالح للاستخدام. لم يتم تغيير مدير العرض الحالي."
+      "sddm_skipped": "تم تخطي إعداد SDDM: لم يتم العثور على خادم عرض أو مركّب لشاشة تسجيل الدخول صالح للاستخدام. لم يتم تغيير مدير العرض الحالي.",
+      "waiting_lock": "بانتظار انتهاء التحديث في الخلفية...",
+      "links_failed": "تعذّر إنشاء روابط الأوامر في {dir}. شغّل serpantinum update لإصلاحها."
     },
     "deps": {
       "all_installed": "-> جميع الحزم مثبتة بالفعل! تخطي مرحلة تنزيل الحزم.",
@@ -1671,8 +1840,10 @@
       "installing_title": "جارٍ تثبيت حزم النظام والاعتماديات...",
       "missing_count": "مفقود {count} من الاعتماديات",
       "syncing": "جارٍ مزامنة وتحديث حزم النظام (pacman -Syyu)...",
+      "syncing_portage": "جارٍ مزامنة شجرة Portage...",
       "enabling_copr": "جارٍ تفعيل مستودع COPR {repo}...",
       "enabling_repo": "جارٍ تفعيل المستودع {repo}...",
+      "enabling_overlay": "جارٍ تفعيل مستودع Gentoo الإضافي {repo}...",
       "enabling_terra": "جارٍ تفعيل مستودع Terra...",
       "quickshell_outdated": "إصدار Quickshell {version} قديم جدًا، يلزم الإصدار {minimum} أو أحدث. جارٍ الترقية...",
       "quickshell_still_old": "إصدار Quickshell لا يزال أقدم من {minimum}. حدّثه يدويًا وإلا فلن تفتح الإعدادات."
@@ -1817,7 +1988,8 @@
       "packages_row": "نظرة عامة على الحزم",
       "pkg_count_short": "{count} حزمة",
       "hint_fast_forward": "تقديم سريع",
-      "preview_mode_switched": "نمط المعاينة: {mode}"
+      "preview_mode_switched": "نمط المعاينة: {mode}",
+      "self_update_hint": "في المرة القادمة، شغّل serpantinum update أو أعد التشغيل عندما تخبرك الواجهة بأن التحديث جاهز."
     },
     "steps": {
       "prepare": "تهيئة القياس عن بُعد والبيئة",
@@ -1855,6 +2027,14 @@
       "unsupported_arch": "الحزم المُجمَّعة مسبقًا للخدمات الأساسية متوفرة فقط لمعمارية x86_64، سيتم التخطي.",
       "up_to_date": "-> الخدمات الأساسية من Serpantinum {version} مثبّتة بالفعل."
     },
+    "wallpapers": {
+      "downloading": "جارٍ تنزيل حزمة الخلفيات...",
+      "installing": "جارٍ تثبيت الخلفيات",
+      "up_to_date": "-> حزمة الخلفيات {version} مثبتة بالفعل.",
+      "download_failed": "تعذّر تنزيل حزمة الخلفيات، سيتم التخطي. يمكنك تنزيلها لاحقًا من github.com/ilyamiro/shell-wallpapers.",
+      "extract_failed": "تعذّر فك ضغط أرشيف الخلفيات، سيتم التخطي.",
+      "checksum_failed": "فشل تنزيل حزمة الخلفيات في فحص المجموع الاختباري، سيتم التخطي."
+    },
     "gamma": {
       "checksum_failed": "فشل تنزيل مرشح الضوء الأزرق في فحص المجموع الاختباري، سيتم التخطي.",
       "download_failed": "تعذّر تنزيل مرشح الضوء الأزرق من Serpantinum، سيتم التخطي. يمكنك تثبيته لاحقًا من github.com/ilyamiro/serpantinum-gamma.",
@@ -1878,6 +2058,15 @@
       "resetting": "جارٍ إعادة سمات التطبيقات إلى الإعدادات الافتراضية للنظام...",
       "removing": "جارٍ إزالة ملفات Serpantinum...",
       "done": "تم إلغاء تثبيت Serpantinum. احذف سطر التشغيل التلقائي من إعدادات المؤلف إذا لم تعد بحاجة إليه."
+    },
+    "self_update": {
+      "sudo_prompt": "مطلوب إذن المسؤول لإكمال خطوات تحديث النظام.",
+      "sudo_cancelled": "فشلت مصادقة المسؤول أو تم إلغاؤها.",
+      "lock_failed": "تعذر الحصول على قفل التحديث.",
+      "system_done": "اكتملت خطوات تحديث النظام."
+    },
+    "service": {
+      "network_conflict": "تخطي إعداد NetworkManager لأن خدمة شبكة أخرى نشطة أو مفعّلة بالفعل ({services})."
     }
   },
   "lock": {
@@ -2026,6 +2215,20 @@
       "bluetooth": "بلوتوث",
       "ethernet": "إيثرنت",
       "wifi": "واي فاي"
+    },
+    "bluetooth": {
+      "agent": {
+        "pair_title": "الاقتران بـ {name}؟",
+        "confirm_body": "تأكد من تطابق الرمز {code} مع الرمز الظاهر على {name}",
+        "authorize_body": "السماح لـ {name} بالاقتران بهذا الحاسوب؟",
+        "service_title": "السماح لـ {name} بالاتصال؟",
+        "service_body": "يريد {name} الوصول إلى خدمة Bluetooth",
+        "display_title": "الاقتران بـ {name}",
+        "type_code": "اكتب {code} على {name}",
+        "pin_unsupported": "يتطلب {name} رمز PIN. قم بإقرانه باستخدام bluetoothctl",
+        "accept": "قبول",
+        "reject": "رفض"
+      }
     }
   },
   "notifications": {
@@ -2062,7 +2265,6 @@
   },
   "quickactions": {
     "draw": {
-      "hex": "Hex",
       "notification": {
         "app_name": "الرسم السريع",
         "copied_body": "تم نسخ الرسم إلى الحافظة",
@@ -2268,10 +2470,54 @@
   },
   "updater": {
     "notification": {
-      "action_open_guide": "فتح الدليل",
       "app_name": "التحديث",
-      "update_available_body": "الإصدار الحالي: v{local}. انقر لعرض سجل التغييرات والتحديث.",
-      "update_available_title": "يتوفر تحديث: v{remote}"
+      "update_available_title": "يتوفر تحديث",
+      "failed_title": "فشل التحديث",
+      "available_body": "Serpantinum {version} متوفر الآن. شغّل serpantinum update لتثبيته.",
+      "ready_body": "Serpantinum {version} جاهز. أعد التشغيل للتحديث.",
+      "needs_system_body": "يحتاج Serpantinum {version} إلى كلمة المرور لإكمال التثبيت.",
+      "action_restart": "إعادة التشغيل الآن",
+      "action_update": "تحديث",
+      "action_details": "عرض التفاصيل"
+    },
+    "sidebar": {
+      "downloading": "التنزيل {pct}%",
+      "ready": "أعد التشغيل للتحديث",
+      "needs_system": "التحديث يحتاج كلمة المرور",
+      "failed": "فشل التحديث"
+    },
+    "about": {
+      "available": "الإصدار {version} متوفر",
+      "available_cli": "شغّل serpantinum update في طرفية لتثبيته.",
+      "downloading": "جارٍ تنزيل التحديث…",
+      "ready": "الإصدار {version} جاهز",
+      "needs_system_title": "التحديث يحتاج إلى كلمة المرور",
+      "needs_system_desc": "يحتاج الإصدار {version} إلى صلاحيات المسؤول لإكمال التثبيت.",
+      "failed_title": "فشل التحديث",
+      "failed_generic": "تعذر إكمال التحديث.",
+      "needs_installer": "شغّل المثبّت مرة واحدة لتفعيل التحديثات التلقائية.",
+      "rolled_back": "لم يبدأ الإصدار {version}، لذلك عاد Serpantinum إلى {old}.",
+      "external_nix": "الإصدار {version} متوفر. حدّث مدخل flake لتثبيته.",
+      "external_package": "الإصدار {version} متوفر. حدّثه عبر مدير الحزم.",
+      "changelog": "سجل التغييرات",
+      "restart_now": "إعادة التشغيل الآن",
+      "update": "تحديث",
+      "retry": "إعادة المحاولة",
+      "show_log": "عرض السجل",
+      "dismiss": "إغلاق",
+      "broken_links": "لا تزال بعض أوامر Serpantinum تشير إلى إصدار قديم. انقر على إصلاح لإصلاحها.",
+      "repair": "إصلاح"
+    },
+    "reasons": {
+      "system_rev": "حزم أو إعدادات النظام",
+      "quickshell": "إصدار أحدث من Quickshell",
+      "ski": "إصدار أحدث من Ski",
+      "migration": "ترحيل النظام ({id})",
+      "build": "بناء {name} من المصدر"
+    },
+    "terminal": {
+      "close_prompt": "اضغط Enter لإغلاق هذه النافذة.",
+      "not_found": "لم يُعثر على تطبيق طرفية. افتح طرفية وشغّل serpantinum update."
     }
   },
   "volumepopup": {
@@ -2433,6 +2679,7 @@
       "snakeLength": "الطول",
       "snakeSpeed": "السرعة",
       "lyricsAlignment": "محاذاة الكلمات",
+      "lyricsFontSize": "حجم الخط",
       "lyricsLines": "عدد الأسطر",
       "textContent": "النص",
       "hideText": "إخفاء النص",
@@ -2440,7 +2687,9 @@
       "usageStyle": "النمط",
       "visualizerStyle": "نمط المرئي",
       "updateRate": "التحديثات في الدقيقة",
-      "perMinute": "/دقيقة"
+      "perMinute": "/دقيقة",
+      "showVisualizer": "إظهار المرئي الصوتي",
+      "muted": "كتم الصوت"
     },
     "system": {
       "desc": "مراقب الأداء ومفاتيح الطاقة والإعدادات السريعة",
@@ -2452,6 +2701,7 @@
       "clock": "الساعة",
       "github": "GitHub",
       "image": "الصورة",
+      "video": "فيديو",
       "music": "الموسيقى",
       "time": "الوقت",
       "usage": "الاستهلاك",
@@ -2459,7 +2709,10 @@
       "visualizer": "المرئيات الصوتية",
       "weather": "الطقس",
       "notes": "ملاحظات",
-      "text": "نص"
+      "text": "نص",
+      "uptime": "مدة التشغيل",
+      "calendar": "التقويم",
+      "wellbeing": "الرفاهية الرقمية"
     },
     "variants": {
       "analog": "عقارب",
@@ -2481,7 +2734,10 @@
       "rounded": "حواف مستديرة",
       "simpleLyrics": "كلمات مبسطة",
       "circle": "دائرة",
-      "graph": "رسم بياني"
+      "graph": "رسم بياني",
+      "cover": "الغلاف",
+      "month": "الشهر",
+      "week": "أسبوع"
     },
     "volume": {
       "desc": "إدارة أجهزة الصوت ومستويات الشدة",
@@ -2504,6 +2760,27 @@
     "usageGraph": {
       "average": "متوسط",
       "peak": "ذروة"
+    },
+    "user": {
+      "lock": "قفل",
+      "uptime": "يعمل · {time}"
+    },
+    "uptime": {
+      "title": "مدة التشغيل",
+      "started": "بدأ",
+      "today": "اليوم",
+      "machine": "الجهاز",
+      "days": "ي",
+      "hours": "س",
+      "minutes": "د"
+    },
+    "calendarFace": {
+      "week": "الأسبوع {week}"
+    },
+    "weather": {
+      "now": "الآن",
+      "kmh": "كم/س",
+      "mph": "ميل/س"
     }
   },
   "gov_alerts": {
@@ -2642,7 +2919,15 @@
     }
   },
   "common": {
-    "select": "اختيار..."
+    "select": "اختيار...",
+    "color": {
+      "hex": "Hex",
+      "rgb": "RGB",
+      "hsl": "HSL",
+      "title": "اختر لونًا",
+      "apply": "تطبيق"
+    },
+    "cancel": "إلغاء"
   },
   "osd": {
     "keyboard_layout": "تخطيط لوحة المفاتيح"
@@ -2651,10 +2936,11 @@
     "title": "ما الجديد",
     "exit": "خروج",
     "notes": {
-      "preset_sharing": "إصلاحات مشاركة الإعدادات المسبقة: تحتفظ الإعدادات المسبقة المشتركة الآن بكل إعداداتها وأنماط الشريط والأدوات",
-      "preset_scaling": "تتكيف أدوات الإعدادات المسبقة مع حجم شاشتك ونسبة أبعادها",
-      "preset_images": "أدوات الصور في الإعدادات المسبقة تأتي الآن مع صورها",
-      "preset_widgets": "يمكن الآن مشاركة أدوات الملاحظات والمستخدم وGitHub في الإعدادات المسبقة"
+      "bar_dock": "وحدة شريط الإرساء في الشريط مع منتقي التطبيقات",
+      "video_widget": "واجهة فيديو للأداة",
+      "github_compact": "نسخة مدمجة من أداة GitHub",
+      "lyrics_font_size": "التحكم في حجم الخط لواجهات كلمات الأغاني",
+      "wallpaper_bing": "يعود البحث عن الخلفيات الآن إلى Bing كبديل"
     }
   }
 }

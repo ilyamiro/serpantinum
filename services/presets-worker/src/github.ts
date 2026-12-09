@@ -1,5 +1,6 @@
 import { ApiError, GitHubError } from "./errors";
 import type { PresetUrls, PublishInput, Storage } from "./storage";
+import { contentTypeFor } from "./storage";
 
 export interface GitHubConfig {
   token: string;
@@ -92,6 +93,12 @@ export class GitHubStorage implements Storage {
       if (typeof asset.digest === "string" && asset.digest.toLowerCase() !== `sha256:${input.wallpaperSha256}`) {
         throw new ApiError(422, "invalid_image", "Wallpaper hash does not match wallpaperSha256.");
       }
+      if (input.video) {
+        const video = await this.uploadAsset(release, input.video.file, input.video.data);
+        if (typeof video.digest === "string" && video.digest.toLowerCase() !== `sha256:${input.video.sha256}`) {
+          throw new ApiError(422, "invalid_video", "Video hash does not match videoSha256.");
+        }
+      }
       for (const image of input.images) await this.uploadAsset(release, image.file, image.data);
       await this.commit(
         [
@@ -106,11 +113,11 @@ export class GitHubStorage implements Storage {
     }
   }
 
-  private async uploadAsset(release: { id: number; upload_url?: string }, name: string, data: Uint8Array): Promise<any> {
+  private async uploadAsset(release: { id: number; upload_url?: string }, name: string, data: Uint8Array | Blob): Promise<any> {
     const url = `${this.uploads}/repos/${this.config.repo}/releases/${release.id}/assets?name=${encodeURIComponent(name)}`;
     const response = await fetch(url, {
       method: "POST",
-      headers: this.headers({ "Content-Type": "image/jpeg" }),
+      headers: this.headers({ "Content-Type": contentTypeFor(name) }),
       body: data,
     });
     const text = await response.text();

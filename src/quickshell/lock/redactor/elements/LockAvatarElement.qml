@@ -12,7 +12,7 @@ Item {
     readonly property bool christmasRunning: Festive.decorations && el.visible
     readonly property real avatarRadius: el.variant === "rounded" ? Math.round(ThemeBackend.borderRadius * 1.5) : Math.round(el.side / 2)
     readonly property string avatarSource: {
-        if (el.ctx && el.ctx.faceIconPath !== undefined && el.ctx.faceIconPath !== "") return el.ctx.faceIconPath;
+        if (el.ctx && el.ctx.faceIconPath !== undefined) return el.ctx.faceIconPath;
         if (SystemInfo.avatarPath === "") return "";
         return SystemInfo.avatarPath.startsWith("file://") ? SystemInfo.avatarPath : "file://" + SystemInfo.avatarPath;
     }

@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Effects
 import "../../../"
 import "../../../reusables"
 import "../christmas"
@@ -19,33 +20,44 @@ Item {
     property real maxAspect: 1.3
     property bool isRound: false
 
-    readonly property bool christmasRunning: Festive.decorations && root.visible
-
-    property var currentTime: DateTime.now
+    readonly property bool christmasRunning: Festive.decorations && root.visible && !root.previewMode
 
     readonly property string hoursStr: {
         if (typeof DateTime !== "undefined" && DateTime.hour !== undefined && String(DateTime.hour) !== "") {
             return String(DateTime.hour).padStart(2, "0");
         }
-        return String(currentTime.getHours()).padStart(2, "0");
+        return String(new Date().getHours()).padStart(2, "0");
     }
 
     readonly property string minutesStr: {
         if (typeof DateTime !== "undefined" && DateTime.minute !== undefined && String(DateTime.minute) !== "") {
             return String(DateTime.minute).padStart(2, "0");
         }
-        return String(currentTime.getMinutes()).padStart(2, "0");
+        return String(new Date().getMinutes()).padStart(2, "0");
     }
+
+    readonly property real hatRoom: Festive.decorations ? root.height * 0.08 : 0
 
     MaterialDigitGrid {
         id: digitGrid
         anchors.centerIn: parent
+        anchors.verticalCenterOffset: root.hatRoom / 2
         hours: root.hoursStr
         minutes: root.minutesStr
         fitWidth: root.width * 0.94
-        fitHeight: root.height * 0.94
+        fitHeight: root.height * 0.94 - root.hatRoom
         colorA: ThemeBackend.onSurface ?? ThemeBackend.text
         colorB: Festive.decorations ? Festive.red : (ThemeBackend.primary ?? ThemeBackend.mauve)
+
+        layer.enabled: root.visible && width > 0 && height > 0
+        layer.smooth: true
+        layer.effect: MultiEffect {
+            shadowEnabled: true
+            shadowColor: "#000000"
+            shadowVerticalOffset: Scaler.s(3)
+            shadowBlur: 0.55
+            shadowOpacity: 0.5
+        }
     }
 
     Loader {
@@ -59,12 +71,11 @@ Item {
                 readonly property real u: Math.max(0.45, Math.min(width, height) / 140)
                 readonly property int targetCol: I18n.rtl ? 1 : 0
                 readonly property string targetChar: root.hoursStr.charAt(targetCol) || "0"
-                readonly property int digitIdx: (targetChar >= "0" && targetChar <= "9") ? Number(targetChar) : 0
-                readonly property var ink: digitGrid.inkRects[digitIdx]
-                readonly property real inkW: ink ? ink.width * digitGrid.scaleFactor : digitGrid.cellW * 0.65
-                readonly property real inkH: ink ? ink.height * digitGrid.scaleFactor : digitGrid.cellH * 0.85
-                readonly property real inkX: digitGrid.x + targetCol * digitGrid.cellW + (digitGrid.cellW - inkW) / 2
-                readonly property real inkY: digitGrid.y + digitGrid.cellH + (ink ? ink.y * digitGrid.scaleFactor : -inkH)
+                readonly property rect ink: digitGrid.inkRect(0, targetCol)
+                readonly property real inkW: ink.width
+                readonly property real inkH: ink.height
+                readonly property real inkX: digitGrid.x + ink.x
+                readonly property real inkY: digitGrid.y + ink.y
 
                 WidgetTwinkleStars {
                     u: decorLayer.u

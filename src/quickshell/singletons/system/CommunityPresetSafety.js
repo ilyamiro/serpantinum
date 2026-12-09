@@ -88,3 +88,41 @@ function sanitizeWidgets(allowlist, list) {
     }
     return result;
 }
+
+function sanitizeLockItems(list, ctx, maxCount) {
+    let result = [];
+    if (!Array.isArray(list)) return result;
+    for (let i = 0; i < list.length && result.length < maxCount; i++) {
+        let entry = list[i];
+        if (!isPlainObject(entry) || typeof entry.itype !== "string" || entry.itype === "") continue;
+        let clean = walk(entry, "", 0, ctx);
+        if (!clean || typeof clean.itype !== "string" || clean.itype === "") continue;
+        let image = clean.iimage === undefined ? "" : clean.iimage;
+        if (image !== "" && !/^image-[0-9]$/.test(image)) continue;
+        delete clean.objectName;
+        clean.iimage = image;
+        result.push(clean);
+    }
+    return result;
+}
+
+function sanitizeLockscreen(allowlist, data) {
+    if (!allowlist || !isPlainObject(data) || data.version !== 3) return null;
+    let ctx = makeContext(allowlist, false);
+    let maxCount = (allowlist.widgets || {}).maxCount || 40;
+    let numbers = function(src, keys) {
+        let out = {};
+        if (!isPlainObject(src)) return out;
+        keys.forEach(function(k) {
+            if (typeof src[k] === "number" && isFinite(src[k])) out[k] = src[k];
+        });
+        return out;
+    };
+    return {
+        version: 3,
+        ref: numbers(data.ref, ["w", "h"]),
+        panel: numbers(data.panel, ["x", "y", "w", "h", "opacity"]),
+        screen: sanitizeLockItems(data.screen, ctx, maxCount),
+        items: sanitizeLockItems(data.items, ctx, maxCount)
+    };
+}

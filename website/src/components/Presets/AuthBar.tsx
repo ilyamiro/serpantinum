@@ -1,6 +1,7 @@
 import type {ReactNode} from 'react';
 import Link from '@docusaurus/Link';
 import type {SessionState} from './api';
+import {avatarUrl} from './media';
 import styles from './styles.module.css';
 
 interface Props {
@@ -22,7 +23,7 @@ export default function AuthBar({session, showUpload = true}: Props): ReactNode 
       {session.signedIn && session.me ? (
         <>
           <span className={styles.userChip}>
-            <img src={session.me.avatar} alt="" className={styles.avatar} />
+            <img src={avatarUrl(session.me.avatar, 48)} alt="" width={20} height={20} decoding="async" className={styles.avatar} />
             {session.me.login}
           </span>
           <button type="button" className={styles.button} onClick={() => void session.signOut()}>

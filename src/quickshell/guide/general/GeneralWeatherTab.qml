@@ -7,7 +7,6 @@ import "../../reusables/guide"
 
 GuideTab {
     id: weatherTabRoot
-    deferredStages: 3
 
     onVisibleChanged: {
         if (!visible) {
@@ -216,156 +215,144 @@ GuideTab {
                 }
             }
 
-            Loader {
-                Layout.fillWidth: true
-                active: weatherTabRoot.deferredStage >= 1
-                sourceComponent: SettingsBlob {
-                    opacity: weatherTabRoot.alertsOn ? 1.0 : 0.5
+            SettingsBlob {
+                opacity: weatherTabRoot.alertsOn ? 1.0 : 0.5
 
-                    SettingsRow {
-                        rootObj: weatherTabRoot.rootObj
-                        icon: "󰖕"
-                        title: I18n.t("guide.weather.daily.title", "Twice-daily forecast")
-                        description: I18n.t("guide.weather.daily.desc", "Send a morning and evening summary of the day's conditions")
-                        settingId: "weather_daily_forecast"
-                        searchKeywords: "weather daily forecast morning evening summary briefing"
+                SettingsRow {
+                    rootObj: weatherTabRoot.rootObj
+                    icon: "󰖕"
+                    title: I18n.t("guide.weather.daily.title", "Twice-daily forecast")
+                    description: I18n.t("guide.weather.daily.desc", "Send a morning and evening summary of the day's conditions")
+                    settingId: "weather_daily_forecast"
+                    searchKeywords: "weather daily forecast morning evening summary briefing"
 
-                        Toggle {
-                            enabled: weatherTabRoot.alertsOn
-                            checked: weatherTabRoot.weatherAlerts.dailyForecast === true
-                            accentColor: ThemeBackend.mauve
-                            baseColor: ThemeBackend.surface1
-                            handleColor: ThemeBackend.crust
-                            handleOffColor: ThemeBackend.text
-                            onToggled: function(c) {
-                                weatherTabRoot.setAlert("dailyForecast", c);
-                            }
+                    Toggle {
+                        enabled: weatherTabRoot.alertsOn
+                        checked: weatherTabRoot.weatherAlerts.dailyForecast === true
+                        accentColor: ThemeBackend.mauve
+                        baseColor: ThemeBackend.surface1
+                        handleColor: ThemeBackend.crust
+                        handleOffColor: ThemeBackend.text
+                        onToggled: function(c) {
+                            weatherTabRoot.setAlert("dailyForecast", c);
                         }
                     }
+                }
 
-                    SettingsRow {
-                        rootObj: weatherTabRoot.rootObj
-                        icon: "󰖕"
-                        title: I18n.t("guide.weather.government.title", "Government warnings")
-                        description: I18n.t("guide.weather.government.desc", "Send official severe weather warnings for your location")
-                        settingId: "weather_government_warnings"
-                        searchKeywords: "weather government severe official alerts warnings advisory emergency"
+                SettingsRow {
+                    rootObj: weatherTabRoot.rootObj
+                    icon: "󰖕"
+                    title: I18n.t("guide.weather.government.title", "Government warnings")
+                    description: I18n.t("guide.weather.government.desc", "Send official severe weather warnings for your location")
+                    settingId: "weather_government_warnings"
+                    searchKeywords: "weather government severe official alerts warnings advisory emergency"
 
-                        Toggle {
-                            enabled: weatherTabRoot.alertsOn
-                            checked: weatherTabRoot.weatherAlerts.governmentWarnings === true
-                            accentColor: ThemeBackend.mauve
-                            baseColor: ThemeBackend.surface1
-                            handleColor: ThemeBackend.crust
-                            handleOffColor: ThemeBackend.text
-                            onToggled: function(c) {
-                                weatherTabRoot.setAlert("governmentWarnings", c);
-                            }
+                    Toggle {
+                        enabled: weatherTabRoot.alertsOn
+                        checked: weatherTabRoot.weatherAlerts.governmentWarnings === true
+                        accentColor: ThemeBackend.mauve
+                        baseColor: ThemeBackend.surface1
+                        handleColor: ThemeBackend.crust
+                        handleOffColor: ThemeBackend.text
+                        onToggled: function(c) {
+                            weatherTabRoot.setAlert("governmentWarnings", c);
                         }
                     }
+                }
 
-                    SettingsRow {
-                        rootObj: weatherTabRoot.rootObj
-                        icon: "󰋼"
-                        title: I18n.t("guide.weather.government.status.title", "Warning source status")
-                        description: weatherTabRoot.govStatusText()
-                        settingId: "weather_government_status"
-                        searchKeywords: "weather warning source status health connection feeds"
-                    }
+                SettingsRow {
+                    rootObj: weatherTabRoot.rootObj
+                    icon: "󰋼"
+                    title: I18n.t("guide.weather.government.status.title", "Warning source status")
+                    description: weatherTabRoot.govStatusText()
+                    settingId: "weather_government_status"
+                    searchKeywords: "weather warning source status health connection feeds"
                 }
             }
 
-            Loader {
-                Layout.fillWidth: true
-                active: weatherTabRoot.deferredStage >= 2
-                sourceComponent: SettingsBlob {
-                    opacity: weatherTabRoot.alertsOn ? 1.0 : 0.5
+            SettingsBlob {
+                opacity: weatherTabRoot.alertsOn ? 1.0 : 0.5
 
-                    SettingsRow {
-                        rootObj: weatherTabRoot.rootObj
-                        icon: "󰖔"
-                        title: I18n.t("guide.weather.quiet.title", "Quiet hours")
-                        description: I18n.t("guide.weather.quiet.desc", "Hold back non-urgent alerts during these hours. Severe government warnings, thunderstorms and ice still arrive")
-                        settingId: "weather_quiet_hours"
-                        searchKeywords: "weather quiet hours night sleep dnd mute schedule"
+                SettingsRow {
+                    rootObj: weatherTabRoot.rootObj
+                    icon: "󰖔"
+                    title: I18n.t("guide.weather.quiet.title", "Quiet hours")
+                    description: I18n.t("guide.weather.quiet.desc", "Hold back non-urgent alerts during these hours. Severe government warnings, thunderstorms and ice still arrive")
+                    settingId: "weather_quiet_hours"
+                    searchKeywords: "weather quiet hours night sleep dnd mute schedule"
 
-                        Toggle {
-                            enabled: weatherTabRoot.alertsOn
-                            checked: weatherTabRoot.weatherAlerts.quietHours === true
-                            accentColor: ThemeBackend.mauve
-                            baseColor: ThemeBackend.surface1
-                            handleColor: ThemeBackend.crust
-                            handleOffColor: ThemeBackend.text
-                            onToggled: function(c) {
-                                weatherTabRoot.setAlert("quietHours", c);
-                            }
+                    Toggle {
+                        enabled: weatherTabRoot.alertsOn
+                        checked: weatherTabRoot.weatherAlerts.quietHours === true
+                        accentColor: ThemeBackend.mauve
+                        baseColor: ThemeBackend.surface1
+                        handleColor: ThemeBackend.crust
+                        handleOffColor: ThemeBackend.text
+                        onToggled: function(c) {
+                            weatherTabRoot.setAlert("quietHours", c);
                         }
                     }
+                }
 
-                    Item {
-                        id: quietRangeHolder
-                        Layout.fillWidth: true
-                        Layout.preferredHeight: weatherTabRoot.quietOn ? quietRangeRow.implicitHeight : 0
-                        visible: Layout.preferredHeight > 0.5
-                        clip: true
-                        Behavior on Layout.preferredHeight { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
+                Item {
+                    id: quietRangeHolder
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: weatherTabRoot.quietOn ? quietRangeRow.implicitHeight : 0
+                    visible: Layout.preferredHeight > 0.5
+                    clip: true
+                    Behavior on Layout.preferredHeight { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
 
-                        SettingsRow {
-                            id: quietRangeRow
-                            width: parent.width
-                            rootObj: weatherTabRoot.rootObj
-                            icon: "󰔛"
-                            title: I18n.t("guide.weather.quiet.range.title", "Quiet period")
-                            description: I18n.t("guide.weather.quiet.range.desc", "Drag the handles to choose when alerts are held back")
-                            settingId: "weather_quiet_range"
-                            searchKeywords: "weather quiet period hours start end range night"
+                    SettingsRow {
+                        id: quietRangeRow
+                        width: parent.width
+                        rootObj: weatherTabRoot.rootObj
+                        icon: "󰔛"
+                        title: I18n.t("guide.weather.quiet.range.title", "Quiet period")
+                        description: I18n.t("guide.weather.quiet.range.desc", "Drag the handles to choose when alerts are held back")
+                        settingId: "weather_quiet_range"
+                        searchKeywords: "weather quiet period hours start end range night"
 
-                            TimeRangeSlider {
-                                start: weatherTabRoot.weatherAlerts.quietStart
-                                end: weatherTabRoot.weatherAlerts.quietEnd
-                                accentColor: ThemeBackend.mauve
-                                trackColor: ThemeBackend.surface2
-                                textColor: ThemeBackend.text
-                                subTextColor: ThemeBackend.subtext0
-                                onCommitted: function(st, en) {
-                                    weatherTabRoot.setAlert("quietStart", st);
-                                    weatherTabRoot.setAlert("quietEnd", en);
-                                }
+                        TimeRangeSlider {
+                            start: weatherTabRoot.weatherAlerts.quietStart
+                            end: weatherTabRoot.weatherAlerts.quietEnd
+                            accentColor: ThemeBackend.mauve
+                            trackColor: ThemeBackend.surface2
+                            textColor: ThemeBackend.text
+                            subTextColor: ThemeBackend.subtext0
+                            onCommitted: function(st, en) {
+                                weatherTabRoot.setAlert("quietStart", st);
+                                weatherTabRoot.setAlert("quietEnd", en);
                             }
                         }
                     }
                 }
             }
 
-            Loader {
-                Layout.fillWidth: true
-                active: weatherTabRoot.deferredStage >= 3
-                sourceComponent: SettingsBlob {
-                    opacity: weatherTabRoot.alertsOn ? 1.0 : 0.5
+            SettingsBlob {
+                opacity: weatherTabRoot.alertsOn ? 1.0 : 0.5
 
-                    Repeater {
-                        model: weatherTabRoot.forecastKinds
+                Repeater {
+                    model: weatherTabRoot.forecastKinds
 
-                        SettingsRow {
-                            required property var modelData
+                    SettingsRow {
+                        required property var modelData
 
-                            rootObj: weatherTabRoot.rootObj
-                            icon: "󰖕"
-                            title: I18n.t("guide.weather.kinds." + modelData.key + ".title", modelData.title)
-                            description: I18n.t("guide.weather.kinds." + modelData.key + ".desc", modelData.desc)
-                            settingId: "weather_kind_" + modelData.key
-                            searchKeywords: "weather alert forecast " + modelData.key + " " + modelData.title
+                        rootObj: weatherTabRoot.rootObj
+                        icon: "󰖕"
+                        title: I18n.t("guide.weather.kinds." + modelData.key + ".title", modelData.title)
+                        description: I18n.t("guide.weather.kinds." + modelData.key + ".desc", modelData.desc)
+                        settingId: "weather_kind_" + modelData.key
+                        searchKeywords: "weather alert forecast " + modelData.key + " " + modelData.title
 
-                            Toggle {
-                                enabled: weatherTabRoot.alertsOn
-                                checked: weatherTabRoot.weatherAlerts[modelData.key] === true
-                                accentColor: ThemeBackend.mauve
-                                baseColor: ThemeBackend.surface1
-                                handleColor: ThemeBackend.crust
-                                handleOffColor: ThemeBackend.text
-                                onToggled: function(c) {
-                                    weatherTabRoot.setAlert(modelData.key, c);
-                                }
+                        Toggle {
+                            enabled: weatherTabRoot.alertsOn
+                            checked: weatherTabRoot.weatherAlerts[modelData.key] === true
+                            accentColor: ThemeBackend.mauve
+                            baseColor: ThemeBackend.surface1
+                            handleColor: ThemeBackend.crust
+                            handleOffColor: ThemeBackend.text
+                            onToggled: function(c) {
+                                weatherTabRoot.setAlert(modelData.key, c);
                             }
                         }
                     }

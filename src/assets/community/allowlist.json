@@ -11,6 +11,7 @@
       "widgets",
       "wallpaperTransition",
       "lockscreen.backgroundMode",
+      "lockscreen.introMode",
       "lockscreen.introPool",
       "lockscreen.promptBackdropMode",
       "lockscreen.wallpaperBlur"

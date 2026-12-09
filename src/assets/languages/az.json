@@ -84,6 +84,20 @@
       "search": {
         "title": "Veb axtarış provayderi",
         "desc": "? ilə başlayan sorğular üçün istifadə olunan axtarış sistemi"
+      },
+      "layout": {
+        "title": "Tətbiqlərin düzülüşü",
+        "desc": "Tətbiqləri siyahı və ya ikon şəbəkəsi kimi göstər",
+        "list": "Siyahı",
+        "grid": "Şəbəkə"
+      },
+      "grid_names": {
+        "title": "Tətbiq adlarını göstər",
+        "desc": "Şəbəkədə ikonların altında adları göstər və ya yalnız ikonları göstər"
+      },
+      "grid_size": {
+        "title": "Şəbəkə ölçüsü",
+        "desc": "Tətbiq şəbəkəsində sətir və sütunların sayı"
       }
     },
     "notifications": {
@@ -320,7 +334,7 @@
       "presets": {
         "save": {
           "title": "Cari quruluşu saxla",
-          "desc": "Bütün ayarları, vidcetləri və divar kağızlarını hazır ayar kimi saxla",
+          "desc": "Bütün ayarları, vidcetləri, divar kağızlarını və kilid ekranını hazır ayar kimi saxla",
           "button": "Hazır ayarı saxla"
         },
         "empty": "Hələ hazır ayar yoxdur. Yaratmaq üçün cari quruluşunuzu saxlayın",
@@ -349,7 +363,8 @@
           "done": "Hazır ayar ixrac edildi",
           "saved": "{path} ünvanında saxlanıldı",
           "failed": "Hazır ayarı ixrac etmək mümkün olmadı",
-          "button": "Paylaş"
+          "button": "Paylaş",
+          "too_many_images": "Paylaşılan presetlərdə ən çox {max} şəkil ola bilər. Bunda {count} var"
         },
         "community": {
           "installed": "Quraşdırılanlar",
@@ -374,6 +389,14 @@
           "file_invalid": "Bu fayl etibarlı hazır ayar deyil",
           "file_toolarge": "Bu hazır ayar faylı çox böyükdür"
         }
+      },
+      "auto_update": {
+        "title": "Avtomatik yeniləmələr",
+        "desc": "Yeniləmələri arxa planda yüklə və qabıq yenidən başladıqda quraşdır"
+      },
+      "bluetooth_pairing_agent": {
+        "title": "Bluetooth qoşalaşdırma agenti",
+        "desc": "Bluetooth qoşalaşdırma sorğularını və keçid kodlarını təsdiqləmək üçün bildirişlər göstər"
       }
     },
     "display": {
@@ -497,7 +520,8 @@
     "bar": {
       "accent": {
         "title": "Vurğu rəngi",
-        "desc": "Bu modulun istifadə etdiyi mövzu rəngini seçin"
+        "desc": "Bu modulun istifadə etdiyi mövzu rəngini seçin",
+        "custom": "Xüsusi"
       },
       "modules": {
         "vis": "Səs görüntüləyicisi",
@@ -529,6 +553,7 @@
         "battery": "Batareya",
         "focus": "Diqqət",
         "sysmon": "Sistem izləyicisi",
+        "wellbeing": "Rəqəmsal rifah",
         "timedate": {
           "name": "Vaxt və tarix",
           "style": {
@@ -546,7 +571,9 @@
         "weather": "Hava",
         "clock": "Saat",
         "notifications": "Bildirişlər",
-        "usage": "Sistem istifadəsi"
+        "usage": "Sistem istifadəsi",
+        "microphone": "Mikrofon",
+        "dock": "Tətbiq rəfi"
       },
       "position": {
         "title": "Zolağın mövqeyi",
@@ -680,6 +707,26 @@
           "disk": "Disk"
         }
       },
+      "wellbeing": {
+        "style": {
+          "title": "Stil",
+          "desc": "Rifah modulunun görünüşünü seçin",
+          "name": {
+            "pill": "Kapsul",
+            "text": "Mətn",
+            "circle": "Dairə",
+            "wave": "Dalğa"
+          },
+          "pill": "Kapsul üzərində irəliləyiş xətti ilə ekran vaxtı",
+          "text": "İrəliləyiş xətti ilə ekran vaxtı, fonsuz",
+          "circle": "Ekran vaxtı ikonu ətrafında irəliləyiş halqası",
+          "wave": "Ekran vaxtı ikonu ətrafında dalğalı irəliləyiş halqası"
+        },
+        "show_time": {
+          "title": "Vaxtı göstər",
+          "desc": "Bugünkü ekran vaxtını ikonun yanında göstər"
+        }
+      },
       "bat": {
         "show_percent": {
           "title": "Faizi göstər",
@@ -765,11 +812,15 @@
           "name": {
             "button": "Düymə",
             "text": "Mətn",
-            "christmas": "Milad"
+            "christmas": "Milad",
+            "circle": "Dairə",
+            "wave": "Dalğa"
           },
           "button": "Arxa planlı interaktiv düymə",
           "text": "Arxa plansız sadə mətn və ikon",
-          "christmas": "Qar papaqlı və bənövşəyarpaqlı bayram kapsulu"
+          "christmas": "Qar papaqlı və bənövşəyarpaqlı bayram kapsulu",
+          "circle": "Dinamik ikonunun ətrafında irəliləyiş halqası",
+          "wave": "Dinamik ikonunun ətrafında dalğalı irəliləyiş halqası"
         }
       },
       "kb": {
@@ -823,11 +874,23 @@
           "name": {
             "classic": "Klassik",
             "ambient": "Ambient",
-            "christmas": "Milad"
+            "christmas": "Milad",
+            "mini": "Mini"
           },
           "classic": "Sadə fonda albom miniatürü",
           "ambient": "İdarəetmə düymələrinin arxasında bulanıq albom örtüyü",
-          "christmas": "Girlyandalı və yağan qarlı qarlı pleyer"
+          "christmas": "Girlyandalı və yağan qarlı qarlı pleyer",
+          "mini": "Albom üzlüyü və oxutma vaxtı vurğu rəngli fonda"
+        },
+        "time_mode": {
+          "title": "Vaxtın göstərilməsi",
+          "desc": "Mahnının nə qədərinin keçdiyini və ya nə qədər qaldığını göstər",
+          "elapsed": "Keçən vaxt",
+          "remaining": "Qalan vaxt"
+        },
+        "show_time": {
+          "title": "Vaxtı göstər",
+          "desc": "Oxutma vaxtını albom üzlüyünün yanında göstər"
         }
       },
       "thickness": {
@@ -888,6 +951,55 @@
           "christmas": "Hər tətbiq öz bayram bəzəyini alır",
           "halloween": "Balqabaqlar, yarasalar, hörümçəklər və xəyallar tətbiqlərinizə məskunlaşır"
         }
+      },
+      "ring_thickness": {
+        "title": "Halqanın qalınlığı",
+        "desc": "İrəliləyiş halqası xəttinin eni"
+      },
+      "mic": {
+        "style": {
+          "title": "Stil",
+          "desc": "Mikrofon modulunun görünüşünü seçin",
+          "name": {
+            "button": "Düymə",
+            "text": "Mətn",
+            "christmas": "Milad",
+            "circle": "Dairə",
+            "wave": "Dalğa"
+          },
+          "button": "Arxa planlı interaktiv düymə",
+          "text": "Arxa plansız sadə mətn və ikon",
+          "christmas": "Qar papaqlı və bənövşəyarpaqlı bayram kapsulu",
+          "circle": "Mikrofon ikonunun ətrafında irəliləyiş halqası",
+          "wave": "Mikrofon ikonunun ətrafında dalğalı irəliləyiş halqası"
+        },
+        "show_icon": {
+          "title": "İkonu göstər",
+          "desc": "Mikrofon ikonunu göstər"
+        },
+        "show_percent": {
+          "title": "Faizi göstər",
+          "desc": "Mikrofonun səs səviyyəsini faizlə göstər"
+        }
+      },
+      "dock": {
+        "apps": {
+          "title": "Tətbiqlər",
+          "desc": "Panel tətbiq rəfində göstərilən tətbiqləri əlavə edin, silin və ya yenidən sıralayın",
+          "empty": "Panel tətbiq rəfinə heç bir tətbiq əlavə edilməyib"
+        }
+      },
+      "focus": {
+        "style": {
+          "title": "Diqqət üslubu",
+          "desc": "Aktiv pəncərə modulunun vizual görünüşünü seçin",
+          "name": {
+            "default": "Standart",
+            "prism": "Prizma"
+          },
+          "default": "Aktiv pəncərə başlığı ilə ulduz nişanı düyməsi",
+          "prism": "Spektral parıltı və sınma dalğalı şüşə kapsul"
+        }
       }
     },
     "theme": {
@@ -903,7 +1015,8 @@
       "colors": {
         "title": "Rəng mövzuları",
         "desc": "Hazır rəng palitrası seçin və ya öz mövzunuzu yaradın.",
-        "search": "Mövzu axtar..."
+        "search": "Mövzu axtar...",
+        "create": "Yarat"
       },
       "wallpaper": {
         "title": "Fon şəkilləri qovluğu",
@@ -1002,8 +1115,15 @@
         "search_provider": {
           "title": "Divar kağızı axtarış təminatçısı",
           "desc": "Divar kağızı seçicisinin onlayn divar kağızı axtardığı yer",
-          "ddg": "DuckDuckGo",
+          "ddg": "Veb axtarış",
           "wallhaven": "Wallhaven"
+        },
+        "picker_style": {
+          "title": "Seçici üslubu",
+          "desc": "Divar kağızı seçicisində divar kağızlarının necə düzüldüyü",
+          "classic": "Klassik",
+          "grid": "Şəbəkə",
+          "gallery": "Qalereya"
         }
       },
       "element_opacity": {
@@ -1076,6 +1196,7 @@
     },
     "file_picker": {
       "title": "Şəkil seç",
+      "video_title": "Video seçin",
       "input_placeholder": "Axtar...",
       "not_found": "Fayl tapılmadı",
       "no_file_selected": "Fayl seçilməyib",
@@ -1084,6 +1205,7 @@
         "home": "Ev qovluğu",
         "downloads": "Endirilənlər",
         "pictures": "Şəkillər",
+        "videos": "Videolar",
         "music": "Musiqi",
         "documents": "Sənədlər"
       },
@@ -1365,6 +1487,10 @@
         "title": "Tətbiqlərin arxasında fon çək",
         "desc": "Tətbiq ikonalarının arxasında dok panelini göstər"
       },
+      "icons_only": {
+        "title": "Yalnız ikonlar",
+        "desc": "Hər tətbiqin arxasındakı qutunu gizlət və yalnız ikonunu göstər"
+      },
       "exclusive": {
         "desc": "Pəncərələrin dokun tutduğu yeri tutmasının qarşısını alır",
         "title": "Eksklüziv rejim"
@@ -1378,6 +1504,7 @@
     "search": {
       "placeholder": "Tənzimləmələri axtarın...",
       "prompt": "Axtarmaq üçün yazın...",
+      "indexing": "Parametrlər indeksləşdirilir...",
       "no_results": "Tənzimləmə tapılmadı",
       "results": "Axtarış nəticələri"
     },
@@ -1507,9 +1634,53 @@
   "updater": {
     "notification": {
       "app_name": "Yeniləmə",
-      "action_open_guide": "Bələdçini aç",
-      "update_available_title": "Yeniləmə mövcuddur: v{remote}",
-      "update_available_body": "Cari versiya: v{local}. Dəyişiklik tarixçəsinə baxmaq və yeniləmək üçün klikləyin."
+      "update_available_title": "Yeniləmə mövcuddur",
+      "failed_title": "Yeniləmə uğursuz oldu",
+      "available_body": "Serpantinum {version} mövcuddur. Quraşdırmaq üçün serpantinum update əmrini işə salın.",
+      "ready_body": "Serpantinum {version} hazırdır. Yeniləmək üçün yenidən başladın.",
+      "needs_system_body": "Serpantinum {version} quraşdırmasını tamamlamaq üçün şifrəniz tələb olunur.",
+      "action_restart": "İndi yenidən başlat",
+      "action_update": "Yenilə",
+      "action_details": "Təfərrüatlar"
+    },
+    "sidebar": {
+      "downloading": "Yüklənir {pct}%",
+      "ready": "Yeniləmək üçün yenidən başlat",
+      "needs_system": "Yeniləmə şifrə tələb edir",
+      "failed": "Yeniləmə uğursuz oldu"
+    },
+    "about": {
+      "available": "{version} versiyası mövcuddur",
+      "available_cli": "Quraşdırmaq üçün terminalda serpantinum update əmrini işə salın.",
+      "downloading": "Yeniləmə yüklənir…",
+      "ready": "{version} versiyası hazırdır",
+      "needs_system_title": "Yeniləmə şifrənizi tələb edir",
+      "needs_system_desc": "{version} versiyasını tamamlamaq üçün administrator icazəsi lazımdır.",
+      "failed_title": "Yeniləmə uğursuz oldu",
+      "failed_generic": "Yeniləməni tamamlamaq mümkün olmadı.",
+      "needs_installer": "Avtomatik yeniləmələri aktivləşdirmək üçün quraşdırıcını bir dəfə işə salın.",
+      "rolled_back": "{version} versiyası başlamadı, ona görə Serpantinum {old} versiyasına qayıtdı.",
+      "external_nix": "{version} versiyası mövcuddur. Flake girişinizi yeniləyin.",
+      "external_package": "{version} versiyası mövcuddur. Paket menecerindən yeniləyin.",
+      "changelog": "Dəyişikliklər",
+      "restart_now": "İndi yenidən başlat",
+      "update": "Yenilə",
+      "retry": "Yenidən cəhd et",
+      "show_log": "Jurnalı göstər",
+      "dismiss": "Bağla",
+      "broken_links": "Bəzi Serpantinum əmrləri hələ də köhnə versiyaya işarə edir. Düzəltmək üçün Bərpa et düyməsinə klikləyin.",
+      "repair": "Bərpa et"
+    },
+    "reasons": {
+      "system_rev": "Sistem paketləri və ya konfiqurasiya",
+      "quickshell": "Daha yeni Quickshell versiyası",
+      "ski": "Daha yeni Ski versiyası",
+      "migration": "Sistem miqrasiyası ({id})",
+      "build": "{name} mənbədən qurulur"
+    },
+    "terminal": {
+      "close_prompt": "Bu pəncərəni bağlamaq üçün Enter düyməsini basın.",
+      "not_found": "Terminal tətbiqi tapılmadı. Terminal açın və serpantinum update əmrini işə salın."
     }
   },
   "polkit": {
@@ -1705,6 +1876,20 @@
       "unpair": "Cütləşdirməni ləğv et",
       "scan": "Axtar",
       "sign_in": "Daxil ol"
+    },
+    "bluetooth": {
+      "agent": {
+        "pair_title": "{name} ilə qoşalaşdırılsın?",
+        "confirm_body": "{code} kodunun {name} cihazında göstərilən kodla eyni olduğunu təsdiqləyin",
+        "authorize_body": "{name} cihazının bu kompüterlə qoşalaşmasına icazə verilsin?",
+        "service_title": "{name} cihazının qoşulmasına icazə verilsin?",
+        "service_body": "{name} bir Bluetooth xidmətinə giriş istəyir",
+        "display_title": "{name} ilə qoşalaşdırma",
+        "type_code": "{name} cihazında {code} kodunu daxil edin",
+        "pin_unsupported": "{name} üçün PIN kodu lazımdır. Onu bluetoothctl ilə qoşalaşdırın",
+        "accept": "Qəbul et",
+        "reject": "Rədd et"
+      }
     }
   },
   "notifications": {
@@ -1784,7 +1969,6 @@
         "failed_title": "Export failed",
         "failed_body": "Could not save drawing"
       },
-      "hex": "Hex",
       "palette": "Palitra",
       "palette_default": "Defolt"
     },
@@ -2067,6 +2251,7 @@
       "music": "Musiqi",
       "weather": "Hava",
       "image": "Şəkil",
+      "video": "Video",
       "visualizer": "Səs görüntüləyicisi",
       "user": "İstifadəçi",
       "usage": "İstifadə",
@@ -2074,7 +2259,10 @@
       "github": "Github",
       "time": "Vaxt",
       "notes": "Qeydlər",
-      "text": "Mətn"
+      "text": "Mətn",
+      "uptime": "İş vaxtı",
+      "calendar": "Təqvim",
+      "wellbeing": "Rəqəmsal rifah"
     },
     "variants": {
       "digital": "Rəqəmsal",
@@ -2096,7 +2284,10 @@
       "lyrics": "Mahnı sözləri",
       "simpleLyrics": "Sadə mahnı mətni",
       "circle": "Dairə",
-      "graph": "Qrafik"
+      "graph": "Qrafik",
+      "cover": "Üz qabığı",
+      "month": "Ay",
+      "week": "Həftə"
     },
     "presets": {
       "minimal": {
@@ -2131,13 +2322,16 @@
       "snakeSpeed": "Sürət",
       "lyricsLines": "Sətirlər",
       "lyricsAlignment": "Hizalama",
+      "lyricsFontSize": "Şrift ölçüsü",
       "textContent": "Mətn",
       "hideText": "Mətni gizlət",
       "lineThickness": "Qalınlıq",
       "usageStyle": "Üslub",
       "visualizerStyle": "Vizuallaşdırıcı üslubu",
       "updateRate": "Dəqiqədə yeniləmə",
-      "perMinute": "/dəq"
+      "perMinute": "/dəq",
+      "showVisualizer": "Vizualizatoru göstər",
+      "muted": "Səssiz"
     },
     "align": {
       "left": "Sol",
@@ -2157,6 +2351,27 @@
     "usageGraph": {
       "average": "Orta",
       "peak": "Pik"
+    },
+    "user": {
+      "lock": "Kilidlə",
+      "uptime": "İşləyir · {time}"
+    },
+    "uptime": {
+      "title": "İş vaxtı",
+      "started": "Başladı",
+      "today": "Bu gün",
+      "machine": "Kompüter",
+      "days": "g",
+      "hours": "s",
+      "minutes": "dəq"
+    },
+    "calendarFace": {
+      "week": "Həftə {week}"
+    },
+    "weather": {
+      "now": "İndi",
+      "kmh": "km/saat",
+      "mph": "mil/saat"
     }
   },
   "cli": {
@@ -2236,7 +2451,47 @@
     "set_desc": "Ayarı dəyişmək (notifications, idle, dock, sfx, theme, lang, wallpaper)",
     "trigger_desc": "Birdəfəlik əməliyyat icra etmək (idle, notifications, theme, firstlaunch)",
     "settings_desc": "Ayarlar pəncərəsini aç (istəyə görə müəyyən tabda)",
-    "error_unknown_app": "Xəta: naməlum tətbiq '{ID}'."
+    "error_unknown_app": "Xəta: naməlum tətbiq '{ID}'.",
+    "update_desc": "Serpantinum yeniləmələrini yoxla, yüklə, tətbiq et və ya geri qaytar",
+    "update": {
+      "help_usage": "İstifadə: serpantinum update [check|status|rollback] [seçimlər]",
+      "help_desc": "Serpantinum yeniləmələrini yoxla, yüklə, tətbiq et və ya geri qaytar.",
+      "help_cmd_update": "Yoxla, yüklə, lazım olduqda sistem addımlarını icra et və yenidən başlat",
+      "help_cmd_check": "Yükləmədən mövcud yeniləmələri yoxla",
+      "help_cmd_status": "Cari yeniləmə vəziyyətini göstər",
+      "help_cmd_rollback": "Əvvəlki quraşdırılmış versiyaya qayıt",
+      "external_nix": "Serpantinum Nix ilə idarə olunur. Flake girişinizi yeniləyin.",
+      "external_package": "Serpantinum paket meneceri ilə idarə olunur. Onun vasitəsilə yeniləyin.",
+      "external_dev": "Serpantinum inkişaf qovluğundan işləyir. Dəyişiklikləri git ilə çəkin.",
+      "needs_installer": "Bu quraşdırma özünü yeniləyən struktura keçmək üçün quraşdırıcı tələb edir. İcra edin: {cmd}",
+      "checking": "Yeniləmələr yoxlanılır...",
+      "check_failed": "Yeniləmə yoxlanışı uğursuz oldu: {error}",
+      "up_to_date": "Serpantinum {version} artıq ən son versiyadadır.",
+      "available_simple": "Yeniləmə mövcuddur: {current} -> {version}",
+      "available_system": "Yeniləmə mövcuddur: {current} -> {version} (sistem addımları tələb olunur: {reasons})",
+      "downloading": "Serpantinum {version} yüklənir...",
+      "busy": "Başqa bir yeniləmə artıq davam edir.",
+      "stage_failed": "Yeniləmə yüklənmədi: {error}",
+      "running_system_steps": "Serpantinum {version} üçün sistem addımları icra olunur...",
+      "system_failed": "Sistem addımları uğursuz oldu: {error}",
+      "cancelled": "Yeniləmə ləğv edildi.",
+      "ready": "Serpantinum {version} hazırdır.",
+      "restart_prompt": "Yeniləməni tamamlamaq üçün qabığı indi yenidən başladaq? [Y/n]",
+      "restarting": "Serpantinum yenidən başladılır...",
+      "next_login": "Yeniləmə hazırdır. Növbəti girişdə tətbiq olunacaq.",
+      "no_previous": "Geri qayıtmaq üçün əvvəlki versiya yoxdur.",
+      "rolled_back": "{old} versiyasından {new} versiyasına qaytarıldı.",
+      "status_state": "Vəziyyət: {state}",
+      "status_kind": "Quraşdırma növü: {kind}",
+      "status_current": "Cari versiya: {version}",
+      "status_target": "Hədəf versiya: {version}",
+      "status_tier": "Səviyyə: {tier}",
+      "status_error": "Xəta: {code} ({message})",
+      "status_log": "Jurnal: {path}",
+      "repairing_links": "Serpantinum əmr keçidləri bərpa olunur. Administrator icazəsi tələb oluna bilər.",
+      "links_repaired": "Əmr keçidləri bərpa olundu.",
+      "repair_failed": "Əmr keçidləri bərpa oluna bilmədi."
+    }
   },
   "daemon": {
     "already_running": "Arxa plan xidməti artıq işləyir. Çıxılır...",
@@ -2413,7 +2668,8 @@
       "packages_row": "Paket icmalı",
       "pkg_count_short": "{count} paket",
       "hint_fast_forward": "İrəli ötür",
-      "preview_mode_switched": "Önizləmə rejimi: {mode}"
+      "preview_mode_switched": "Önizləmə rejimi: {mode}",
+      "self_update_hint": "Növbəti dəfə serpantinum update əmrini işə salın və ya qabıq yeniləmənin hazır olduğunu bildirdikdə yenidən başladın."
     },
     "steps": {
       "prepare": "Telemetriya və mühiti hazırla",
@@ -2435,6 +2691,7 @@
     },
     "deps": {
       "syncing": "Sistem paketləri sinxronlaşdırılır və yenilənir (pacman -syyu)...",
+      "syncing_portage": "Portage ağacı sinxronlaşdırılır...",
       "all_installed": "-> Bütün paketlər artıq quraşdırılıb! Paketlərin endirilməsi mərhələsi ötürülür.",
       "missing_count": "-> Quraşdırılmamış {count} paket tapıldı. Bu paketlər quraşdırılacaq.",
       "installing_title": "Sistem paketləri və asılılıqlar quraşdırılır...",
@@ -2443,6 +2700,7 @@
       "install_failed": "{pkg} quraşdırıla bilmədi",
       "enabling_copr": "COPR deposu {repo} aktivləşdirilir...",
       "enabling_repo": "{repo} deposu aktivləşdirilir...",
+      "enabling_overlay": "Gentoo overlay {repo} aktivləşdirilir...",
       "enabling_terra": "Terra deposu aktivləşdirilir...",
       "quickshell_outdated": "Quickshell {version} çox köhnədir, {minimum} və ya daha yenisi tələb olunur. Yenilənir...",
       "quickshell_still_old": "Quickshell hələ də {minimum} versiyasından köhnədir. Onu əl ilə yeniləyin, əks halda ayarlar açılmayacaq."
@@ -2454,7 +2712,9 @@
       "sddm_no_wayland_compositor": "Giriş ekranı üçün dəstəklənən Wayland kompozitoru (kwin_wayland/weston) tapılmadı, SDDM üçün X11 istifadə olunur.",
       "sddm_no_xorg": "Xorg tapılmadı, SDDM üçün {compositor} istifadə olunur.",
       "sddm_no_backend": "/usr/local/bin, /usr/bin və ya /bin içində nə Xorg, nə də giriş ekranı üçün dəstəklənən Wayland kompozitoru (kwin_wayland/weston) tapıldı.",
-      "sddm_skipped": "SDDM quraşdırılması ötürüldü: istifadə oluna bilən ekran serveri və ya giriş kompozitoru tapılmadı. Cari ekran meneceri dəyişdirilmədi."
+      "sddm_skipped": "SDDM quraşdırılması ötürüldü: istifadə oluna bilən ekran serveri və ya giriş kompozitoru tapılmadı. Cari ekran meneceri dəyişdirilmədi.",
+      "waiting_lock": "Arxa plan yeniləməsinin bitməsi gözlənilir...",
+      "links_failed": "{dir} qovluğunda əmr keçidləri yaradıla bilmədi. Onları düzəltmək üçün serpantinum update əmrini işə salın."
     },
     "audio": {
       "building": "Bu sistem üçün hazır səs mühərriki yoxdur, mənbədən qurulur...",
@@ -2473,6 +2733,14 @@
       "installing": "Serpantinum əsas xidmətləri quraşdırılır...",
       "unsupported_arch": "Əsas xidmətlərin hazır paketləri yalnız x86_64 üçün mövcuddur, keçilir.",
       "up_to_date": "-> Serpantinum əsas xidmətləri {version} artıq quraşdırılıb."
+    },
+    "wallpapers": {
+      "downloading": "Fon şəkilləri paketi endirilir...",
+      "installing": "Fon şəkilləri quraşdırılır",
+      "up_to_date": "-> Fon şəkilləri paketi {version} artıq quraşdırılıb.",
+      "download_failed": "Fon şəkilləri paketi endirilə bilmədi, keçilir. Sonra github.com/ilyamiro/shell-wallpapers ünvanından endirə bilərsiniz.",
+      "extract_failed": "Fon şəkilləri arxivi açıla bilmədi, keçilir.",
+      "checksum_failed": "Fon şəkilləri paketinin endirilməsi yoxlama cəmi yoxlamasından keçmədi, keçilir."
     },
     "gamma": {
       "checksum_failed": "Mavi işıq filtrinin yüklənməsi yoxlama cəmi yoxlamasından keçmədi, keçilir.",
@@ -2497,6 +2765,15 @@
       "resetting": "Tətbiq mövzuları sistem standartlarına qaytarılır...",
       "removing": "Serpantinum faylları silinir...",
       "done": "Serpantinum silindi. Artıq lazım deyilsə, avtomatik başlatma sətrini kompozitor konfiqurasiyasından silin."
+    },
+    "self_update": {
+      "sudo_prompt": "Sistem yeniləmə addımlarını tamamlamaq üçün administrator icazəsi tələb olunur.",
+      "sudo_cancelled": "Administrator təsdiqi uğursuz oldu və ya ləğv edildi.",
+      "lock_failed": "Yeniləmə kilidi əldə edilə bilmədi.",
+      "system_done": "Sistem yeniləmə addımları tamamlandı."
+    },
+    "service": {
+      "network_conflict": "Başqa bir şəbəkə xidməti artıq aktiv və ya aktivləşdirilmiş olduğu üçün NetworkManager quraşdırılması ötürülür ({services})."
     }
   },
   "datetime": {
@@ -2641,7 +2918,15 @@
     }
   },
   "common": {
-    "select": "Seçin..."
+    "select": "Seçin...",
+    "color": {
+      "hex": "Hex",
+      "rgb": "RGB",
+      "hsl": "HSL",
+      "title": "Rəng seçin",
+      "apply": "Tətbiq et"
+    },
+    "cancel": "Ləğv et"
   },
   "osd": {
     "keyboard_layout": "Klaviatura düzümü"
@@ -2650,10 +2935,11 @@
     "title": "Yeniliklər",
     "exit": "Çıx",
     "notes": {
-      "preset_sharing": "Presetlərin paylaşılmasında düzəlişlər: paylaşılan presetlər indi bütün ayarlarını, panel üslublarını və vidcetlərini saxlayır",
-      "preset_scaling": "Preset vidcetləri ekranınızın ölçüsünə və nisbətinə uyğunlaşır",
-      "preset_images": "Presetlərdəki şəkil vidcetləri indi öz şəkilləri ilə gəlir",
-      "preset_widgets": "Qeyd, istifadəçi və GitHub vidcetlərini indi presetlərdə paylaşmaq olar"
+      "bar_dock": "Tətbiq seçicisi ilə panel dok modulu",
+      "video_widget": "Vidjet üçün video görünüşü",
+      "github_compact": "GitHub vidjetinin kompakt variantı",
+      "lyrics_font_size": "Mahnı sözləri görünüşləri üçün şrift ölçüsü tənzimləməsi",
+      "wallpaper_bing": "Divar kağızı axtarışı indi ehtiyat olaraq Bing-dən istifadə edir"
     }
   }
 }

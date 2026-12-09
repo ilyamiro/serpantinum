@@ -101,7 +101,7 @@ All properties emit `PropertiesChanged`. The full list of members is in the [ser
 
 ### Installing and updating
 
-The install script downloads the latest release for `x86_64`, checks it against the published checksums and installs it to `/usr/local/bin`. On other architectures it prints a warning and leaves the shell without the blue light filter, so build it from source there. Running the installer again updates it, and it does nothing when the installed version is already the latest.
+The install script and self-updater download the pinned release for `x86_64`, check it against the published checksums, and store it inside the versioned install tree (symlinked from `/usr/local/bin` and `~/.local/bin`). On other architectures it prints a warning and leaves the shell without the blue light filter, so build it from source there. Updating Serpantinum updates the bundled binary together with the shell.
 
 The Arch packages bundle a release, and the Nix flake builds it from source.
 

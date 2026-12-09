@@ -6,10 +6,15 @@ ClockFaceMaterialAnalog 1.0 clock/ClockFaceMaterialAnalog.qml
 ClockFaceMaterialLumen 1.0 clock/ClockFaceMaterialLumen.qml
 ClockFaceMinimal 1.0 clock/ClockFaceMinimal.qml
 GithubFace 1.0 github/GithubFace.qml
+GithubFaceCompact 1.0 github/GithubFaceCompact.qml
 ImageFaceBase 1.0 image/ImageFaceBase.qml
 ImageFaceRect 1.0 image/ImageFaceRect.qml
 ImageFaceRound 1.0 image/ImageFaceRound.qml
 ImageFaceRounded 1.0 image/ImageFaceRounded.qml
+VideoFaceBase 1.0 video/VideoFaceBase.qml
+VideoFaceRect 1.0 video/VideoFaceRect.qml
+VideoFaceRound 1.0 video/VideoFaceRound.qml
+VideoFaceRounded 1.0 video/VideoFaceRounded.qml
 NotesFace 1.0 notes/NotesFace.qml
 TextFace 1.0 text/TextFace.qml
 TimerFace 1.0 timer/TimerFace.qml
@@ -24,3 +29,10 @@ WeatherFaceCompact 1.0 weather/WeatherFaceCompact.qml
 WeatherFaceFull 1.0 weather/WeatherFaceFull.qml
 WeatherFaceRound 1.0 weather/WeatherFaceRound.qml
 SnakeFace 1.0 snake/SnakeFace.qml
+UptimeFace 1.0 uptime/UptimeFace.qml
+CalendarFace 1.0 calendar/CalendarFace.qml
+CalendarFaceMonth 1.0 calendar/CalendarFaceMonth.qml
+WellbeingFace 1.0 wellbeing/WellbeingFace.qml
+WellbeingFaceCompact 1.0 wellbeing/WellbeingFaceCompact.qml
+WellbeingFaceCircle 1.0 wellbeing/WellbeingFaceCircle.qml
+WellbeingFaceWeek 1.0 wellbeing/WellbeingFaceWeek.qml

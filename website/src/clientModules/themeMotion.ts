@@ -2,20 +2,35 @@ import ExecutionEnvironment from '@docusaurus/ExecutionEnvironment';
 
 const HERO_ROUTES = new Set(['/', '/getting-started']);
 
-function syncChromeState() {
-  const root = document.documentElement;
-  const path = window.location.pathname.replace(/\/+$/, '') || '/';
-  if (HERO_ROUTES.has(path)) {
-    root.setAttribute('data-hero-page', 'true');
-  } else {
-    root.removeAttribute('data-hero-page');
-  }
+let isHeroPage: boolean | null = null;
+let isScrolled: boolean | null = null;
 
-  if (window.scrollY > 16) {
+function syncScrolledState() {
+  const nextScrolled = window.scrollY > 16;
+  if (nextScrolled === isScrolled) return;
+  isScrolled = nextScrolled;
+  const root = document.documentElement;
+  if (nextScrolled) {
     root.setAttribute('data-scrolled', 'true');
   } else {
     root.removeAttribute('data-scrolled');
   }
+}
+
+function syncChromeState() {
+  const root = document.documentElement;
+  const path = window.location.pathname.replace(/\/+$/, '') || '/';
+  const nextHero = HERO_ROUTES.has(path);
+  if (nextHero !== isHeroPage) {
+    isHeroPage = nextHero;
+    if (nextHero) {
+      root.setAttribute('data-hero-page', 'true');
+    } else {
+      root.removeAttribute('data-hero-page');
+    }
+  }
+
+  syncScrolledState();
 }
 
 if (ExecutionEnvironment.canUseDOM) {
@@ -27,17 +42,7 @@ if (ExecutionEnvironment.canUseDOM) {
     });
   });
 
-  window.addEventListener(
-    'scroll',
-    () => {
-      if (window.scrollY > 16) {
-        document.documentElement.setAttribute('data-scrolled', 'true');
-      } else {
-        document.documentElement.removeAttribute('data-scrolled');
-      }
-    },
-    {passive: true},
-  );
+  window.addEventListener('scroll', syncScrolledState, {passive: true});
 }
 
 export function onRouteDidUpdate() {

@@ -27,4 +27,45 @@ SettingsBlob {
             }
         }
     }
+
+    SettingsRow {
+        visible: Updater.kind === "script"
+        rootObj: section.tab.rootObj
+        settingId: "general_auto_update"
+        searchKeywords: "update automatic auto updates background download upgrade self update"
+        icon: "󰚰"
+        title: I18n.t("guide.general.auto_update.title") || "Automatic updates"
+        description: I18n.t("guide.general.auto_update.desc") || "Download updates in the background and install them when the shell restarts"
+
+        Toggle {
+            checked: section.tab.autoUpdate
+            accentColor: ThemeBackend.mauve
+            baseColor: ThemeBackend.surface1
+            handleColor: ThemeBackend.crust
+            handleOffColor: ThemeBackend.text
+            onToggled: function(c) {
+                section.tab.setGeneralSetting("autoUpdate", c);
+            }
+        }
+    }
+
+    SettingsRow {
+        rootObj: section.tab.rootObj
+        settingId: "network_bluetooth_pairing_agent"
+        searchKeywords: "bluetooth pairing agent passkey pin confirm authorization bluez"
+        icon: "󰂯"
+        title: I18n.t("guide.general.bluetooth_pairing_agent.title", "Bluetooth pairing agent")
+        description: I18n.t("guide.general.bluetooth_pairing_agent.desc", "Show notifications to confirm Bluetooth pairing requests and passkeys")
+
+        Toggle {
+            checked: Config.getSetting("network.bluetooth.pairingAgent", true) !== false
+            accentColor: ThemeBackend.mauve
+            baseColor: ThemeBackend.surface1
+            handleColor: ThemeBackend.crust
+            handleOffColor: ThemeBackend.text
+            onToggled: function(c) {
+                Config.setSetting("network.bluetooth.pairingAgent", c);
+            }
+        }
+    }
 }

@@ -5,10 +5,11 @@ Item {
     id: root
 
     readonly property var notes: [
-        I18n.t("whatsnew.notes.preset_sharing", "Preset sharing fixes: shared presets now keep all their settings, bar styles and widgets"),
-        I18n.t("whatsnew.notes.preset_scaling", "Preset widgets adapt to your screen size and aspect ratio"),
-        I18n.t("whatsnew.notes.preset_images", "Image widgets in presets now come with their pictures"),
-        I18n.t("whatsnew.notes.preset_widgets", "Notes, user and GitHub widgets can now be shared in presets")
+        I18n.t("whatsnew.notes.bar_dock", "Bar dock module with an app picker"),
+        I18n.t("whatsnew.notes.video_widget", "Video widget face"),
+        I18n.t("whatsnew.notes.github_compact", "Compact variant for the GitHub widget"),
+        I18n.t("whatsnew.notes.lyrics_font_size", "Font size control for the lyrics faces"),
+        I18n.t("whatsnew.notes.wallpaper_bing", "Wallpaper search now has a Bing fallback")
     ]
 
     implicitHeight: notesColumn.implicitHeight

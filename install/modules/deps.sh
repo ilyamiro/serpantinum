@@ -52,7 +52,7 @@ SUPPORTED_DISTROS=(
 REQUIRED_PKGS=(
     "kitty" "zbar" "tesseract" "tesseract-data-eng"
     "wl-clipboard" "qt6-multimedia"
-    "cliphist" "jq" "ddcutil" "curl"
+    "jq" "ddcutil" "curl"
     "bluez" "networkmanager" "matugen"
     "pipewire" "wireplumber" "pipewire-pulse" "pipewire-alsa" "libpulse" "python"
     "imagemagick" "file"
@@ -113,36 +113,55 @@ bootstrap_installer_deps() {
     if [ ${#missing[@]} -gt 0 ]; then
         pm_bootstrap_install "${missing[@]}"
     fi
-
-    pm_bootstrap_helper
 }
 
 install_fonts() {
     local target_fonts_dir="$HOME/.local/share/fonts/IosevkaNerdFont"
+    local installed_new=false
     if [ ! -d "$target_fonts_dir" ] || [ -z "$(ls -A "$target_fonts_dir" 2>/dev/null | grep -i "\.ttf")" ]; then
         local font_cache="${XDG_CACHE_HOME:-"$HOME/.cache"}/serpantinum-fonts"
-        mkdir -p "$font_cache" "$target_fonts_dir"
+        mkdir -p "$target_fonts_dir"
         echo -e "\n\e[36m[ INFO ]\e[0m Downloading Iosevka Nerd Font..."
-        if curl -# -L --connect-timeout 15 --retry 3 "https://github.com/ryanoasis/nerd-fonts/releases/latest/download/Iosevka.zip" -o "$font_cache/Iosevka.zip"; then
-            if [ -f "$font_cache/Iosevka.zip" ]; then
+        local prefetched=false
+        if declare -f prefetch_wait >/dev/null && prefetch_wait fast fonts; then
+            local pdir
+            pdir="$(prefetch_dir)"
+            if compgen -G "$pdir/fonts.ready/*.ttf" >/dev/null 2>&1; then
                 echo -e "\e[36m[ INFO ]\e[0m Unpacking fonts..."
-                unzip -qo "$font_cache/Iosevka.zip" -d "$font_cache/" 2>/dev/null || true
-                mv "$font_cache"/*.ttf "$target_fonts_dir/" 2>/dev/null || true
-                rm -f "$target_fonts_dir/"*Mono*.ttf 2>/dev/null || true
-                sudo mkdir -p /usr/share/fonts/IosevkaNerdFont
-                sudo cp -r "$target_fonts_dir/"* /usr/share/fonts/IosevkaNerdFont/ 2>/dev/null || true
+                mv -f "$pdir/fonts.ready"/*.ttf "$target_fonts_dir/" 2>/dev/null || true
+                rm -rf "$pdir/fonts.ready"
+                prefetched=true
+                installed_new=true
             fi
-        else
-            echo -e "\e[33m[ WARN ]\e[0m Failed to download fonts, skipping..."
         fi
-        rm -rf "$font_cache"
+        if [ "$prefetched" != true ]; then
+            mkdir -p "$font_cache"
+            if declare -f download_iosevka_fonts >/dev/null && download_iosevka_fonts "$font_cache"; then
+                echo -e "\e[36m[ INFO ]\e[0m Unpacking fonts..."
+                mv -f "$font_cache"/*.ttf "$target_fonts_dir/" 2>/dev/null || true
+                installed_new=true
+            elif ! declare -f download_iosevka_fonts >/dev/null && curl -# -L --connect-timeout 15 --retry 3 "https://github.com/ryanoasis/nerd-fonts/releases/latest/download/Iosevka.zip" -o "$font_cache/Iosevka.zip"; then
+                if [ -f "$font_cache/Iosevka.zip" ]; then
+                    echo -e "\e[36m[ INFO ]\e[0m Unpacking fonts..."
+                    unzip -qo "$font_cache/Iosevka.zip" '*.ttf' -x '*Mono*.ttf' -d "$target_fonts_dir/" 2>/dev/null || true
+                    installed_new=true
+                fi
+            else
+                echo -e "\e[33m[ WARN ]\e[0m Failed to download fonts, skipping..."
+            fi
+            rm -rf "$font_cache"
+        fi
+        if [ "$installed_new" = true ]; then
+            sudo mkdir -p /usr/share/fonts/IosevkaNerdFont
+            sudo cp -r "$target_fonts_dir/"* /usr/share/fonts/IosevkaNerdFont/ 2>/dev/null || true
+        fi
     fi
 
-    find "$HOME/.local/share/fonts" -type f -exec chmod 644 {} \; 2>/dev/null || true
-    find "$HOME/.local/share/fonts" -type d -exec chmod 755 {} \; 2>/dev/null || true
+    find "$HOME/.local/share/fonts" -type f -exec chmod 644 {} + 2>/dev/null || true
+    find "$HOME/.local/share/fonts" -type d -exec chmod 755 {} + 2>/dev/null || true
 
     if command -v fc-cache &>/dev/null; then
-        fc-cache -f "$HOME/.local/share/fonts" >/dev/null 2>&1 || true
+        fc-cache "$HOME/.local/share/fonts" >/dev/null 2>&1 || true
     fi
 }
 
@@ -268,9 +287,12 @@ install_dependencies() {
 
     if [ ${#MISSING_PKGS[@]} -eq 0 ]; then
         echo -e "\n\e[32m  $(t "installer.deps.all_installed")\e[0m\n"
+        [ "${SELF_UPDATE_MODE:-false}" = true ] || pm_bootstrap_helper
     else
         echo -e "\n\e[33m  $(t "installer.deps.missing_count" "count=${#MISSING_PKGS[@]}")\e[0m"
         echo -e "\n\e[36m[ INFO ]\e[0m $(t "installer.deps.installing_title")\n"
+
+        declare -f pm_sync_repos >/dev/null && pm_sync_repos
 
         local SAFE_JOBS=$(( $(nproc) / 2 ))
         [[ $SAFE_JOBS -lt 1 ]] && SAFE_JOBS=1
@@ -280,6 +302,8 @@ install_dependencies() {
             pm_install_batch "${MISSING_PKGS[@]}"
             MISSING_PKGS=("${PM_BATCH_LEFT[@]}")
         fi
+
+        [ "${SELF_UPDATE_MODE:-false}" = true ] || pm_bootstrap_helper
 
         for pkg in "${MISSING_PKGS[@]}"; do
             echo -e "\n\e[36m=================================================================\e[0m"
@@ -292,7 +316,6 @@ install_dependencies() {
                 echo -e "\n\e[31m[ FAILED ] $(t "installer.deps.install_failed" "pkg=$pkg")\e[0m"
                 FAILED_PKGS+=("$pkg")
             fi
-            sleep 0.2
         done
     fi
 

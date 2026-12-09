@@ -5,14 +5,20 @@ export type ErrorCode =
   | "account_too_new"
   | "quota_live"
   | "quota_daily"
-  | "duplicate_own"
-  | "duplicate_copy"
+  | "quota_video"
+  | "quota_clip"
+  | "duplicate"
   | "invalid_preset"
   | "invalid_image"
+  | "invalid_video"
+  | "invalid_font"
   | "too_large"
   | "not_found"
   | "rate_limited"
-  | "github_failed";
+  | "github_failed"
+  | "invalid_comment"
+  | "comment_limit"
+  | "comment_cooldown";
 
 export class ApiError extends Error {
   constructor(

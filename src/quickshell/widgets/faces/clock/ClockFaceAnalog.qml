@@ -9,6 +9,7 @@ Item {
     clip: true
 
     property bool previewMode: false
+    property real surfaceOpacity: 1.0
 
     property real minWidth: 100
     property real minHeight: 100
@@ -18,14 +19,14 @@ Item {
     property real maxAspect: 1.0
     property bool isRound: true
 
-    readonly property bool christmasRunning: Festive.decorations && root.visible
+    readonly property bool christmasRunning: Festive.decorations && root.visible && !root.previewMode
 
     property var fallbackTime: new Date()
-    readonly property var currentTime: DateTime.hasSeconds ? DateTime.now : fallbackTime
+    readonly property var currentTime: root.previewMode ? fallbackTime : (DateTime.hasSeconds ? DateTime.now : fallbackTime)
 
     Timer {
         interval: 1000
-        running: root.visible && !DateTime.hasSeconds
+        running: root.visible && !root.previewMode && !DateTime.hasSeconds
         repeat: true
         onTriggered: root.fallbackTime = new Date()
     }
@@ -33,16 +34,18 @@ Item {
     Rectangle {
         anchors.fill: parent
         radius: width / 2
-        color: Qt.alpha(ThemeBackend.surface0, ThemeBackend.elementOpacity)
+        color: Qt.alpha(ThemeBackend.surface0, ThemeBackend.elementOpacity * root.surfaceOpacity)
 
         WallpaperBlur {
             z: -1
+            opacity: root.surfaceOpacity
             anchors.fill: parent
             radius: parent.radius
         }
 
         Loader {
             active: Festive.decorations
+            opacity: root.surfaceOpacity
             anchors.fill: parent
             z: 0
             sourceComponent: Component {
@@ -86,6 +89,7 @@ Item {
             radius: width / 2
 
             Behavior on rotation {
+                enabled: root.visible && !root.previewMode
                 RotationAnimation {
                     duration: 1000
                     direction: RotationAnimation.Clockwise
@@ -105,6 +109,7 @@ Item {
             radius: width / 2
 
             Behavior on rotation {
+                enabled: root.visible && !root.previewMode
                 RotationAnimation {
                     duration: 1000
                     direction: RotationAnimation.Clockwise
@@ -124,6 +129,7 @@ Item {
             radius: width / 2
 
             Behavior on rotation {
+                enabled: root.visible && !root.previewMode
                 RotationAnimation {
                     duration: 1000
                     direction: RotationAnimation.Clockwise

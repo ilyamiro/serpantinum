@@ -12,7 +12,12 @@ GuideTab {
     property alias screenSelector: positionRow.screenSelector
     property alias posDropdown: positionRow.posDropdown
     property alias soundDropdown: soundSection.soundDropdown
-    property alias soundPickerPopup: soundPickerPopup
+    property bool _soundsLoaded: false
+
+    function openSoundPicker() {
+        soundPickerLoader.active = true;
+        if (soundPickerLoader.item) soundPickerLoader.item.openPicker();
+    }
 
     property bool selectorOpen: false
     property bool gridEnabled: false
@@ -269,7 +274,7 @@ GuideTab {
                         }
                     }
                 }
-                soundPickerPopup.close();
+                if (soundPickerLoader.item) soundPickerLoader.item.close();
             }
         }
     }
@@ -287,16 +292,25 @@ GuideTab {
             onImageSelected: function(filePath, fileName) {
                 notificationsTabRoot.updateNotifSetting("emptyGraphicPath", filePath);
             }
+            onClosed: Qt.callLater(function() {
+                if (!opened) emptyGraphicPickerLoader.active = false;
+            })
         }
     }
 
-    SoundPicker {
-        id: soundPickerPopup
-        rootObj: notificationsTabRoot.rootObj
-        onSoundSelected: function(filePath, fileName) {
-            if (filePath && filePath.trim() !== "" && fileName && fileName.trim() !== "") {
-                notificationsTabRoot.installSound(filePath, fileName);
+    Loader {
+        id: soundPickerLoader
+        active: false
+        sourceComponent: SoundPicker {
+            rootObj: notificationsTabRoot.rootObj
+            onSoundSelected: function(filePath, fileName) {
+                if (filePath && filePath.trim() !== "" && fileName && fileName.trim() !== "") {
+                    notificationsTabRoot.installSound(filePath, fileName);
+                }
             }
+            onClosed: Qt.callLater(function() {
+                if (!opened) soundPickerLoader.active = false;
+            })
         }
     }
 
@@ -304,7 +318,12 @@ GuideTab {
         id: reloadSoundsDebounceTimer
         interval: 220
         repeat: false
-        onTriggered: reloadSounds()
+        onTriggered: {
+            if (!notificationsTabRoot._soundsLoaded) {
+                notificationsTabRoot._soundsLoaded = true;
+                reloadSounds();
+            }
+        }
     }
 
     Component.onCompleted: {
@@ -315,12 +334,12 @@ GuideTab {
 
     onVisibleChanged: {
         if (visible) {
-            reloadSoundsDebounceTimer.restart();
+            if (!_soundsLoaded) reloadSoundsDebounceTimer.restart();
         } else {
             notifCfg.flush();
             reloadSoundsDebounceTimer.stop();
             selectorOpen = false;
-            soundPickerPopup.close();
+            if (soundPickerLoader.item) soundPickerLoader.item.close();
             if (emptyGraphicPickerLoader.item) emptyGraphicPickerLoader.item.close();
             if (posDropdown.isOpen) posDropdown.closePopup();
             if (soundDropdown.isOpen) soundDropdown.closePopup();

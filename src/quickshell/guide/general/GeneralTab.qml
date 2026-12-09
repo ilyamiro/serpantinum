@@ -29,7 +29,8 @@ GuideTab {
             "muteSfx": false,
             "sfxVolume": 100,
             "quickactions": true,
-            "dailyPing": true
+            "dailyPing": true,
+            "autoUpdate": true
         })
     }
 
@@ -39,6 +40,7 @@ GuideTab {
     readonly property real sfxVolume: Number(generalSettings.sfxVolume !== undefined ? generalSettings.sfxVolume : 100)
     readonly property bool quickactions: Boolean(generalSettings.quickactions !== undefined ? generalSettings.quickactions : true)
     readonly property bool dailyPing: Boolean(generalSettings.dailyPing !== undefined ? generalSettings.dailyPing : true)
+    readonly property bool autoUpdate: Boolean(generalSettings.autoUpdate !== undefined ? generalSettings.autoUpdate : true)
     property bool isLocEditOpen: false
 
     property alias langDropdown: profileSection.langDropdown
@@ -101,6 +103,9 @@ GuideTab {
             onImageSelected: function(filePath, fileName) {
                 generalTabRoot.setGeneralSetting("avatarPath", filePath);
             }
+            onClosed: Qt.callLater(function() {
+                if (!opened) imagePickerLoader.active = false;
+            })
         }
     }
 
@@ -109,6 +114,9 @@ GuideTab {
         active: false
         sourceComponent: LocationInfo {
             rootObj: generalTabRoot.rootObj
+            onClosed: Qt.callLater(function() {
+                if (!opened) locationPopupLoader.active = false;
+            })
         }
     }
 

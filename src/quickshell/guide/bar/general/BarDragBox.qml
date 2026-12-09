@@ -95,6 +95,7 @@ Rectangle {
                 property string moduleLabel: {
                     if (moduleId === "left") return I18n.t("guide.bar.modules.actions");
                     if (moduleId === "workspaces") return I18n.t("guide.bar.modules.workspaces.name");
+                    if (moduleId === "dock") return I18n.t("guide.bar.modules.dock");
                     if (moduleId === "focus") return I18n.t("guide.bar.modules.focus");
                     if (moduleId === "timedate") return I18n.t("guide.bar.modules.timedate.name");
                     if (moduleId === "info") return I18n.t("guide.bar.modules.info");
@@ -103,10 +104,12 @@ Rectangle {
                     if (moduleId === "vis") return I18n.t("guide.bar.modules.vis");
                     if (moduleId === "tray") return I18n.t("guide.bar.modules.tray");
                     if (moduleId === "sysmon") return I18n.t("guide.bar.modules.sysmon");
+                    if (moduleId === "wellbeing") return I18n.t("guide.bar.modules.wellbeing");
                     if (moduleId === "kb") return I18n.t("guide.bar.modules.keyboard");
                     if (moduleId === "wifi") return I18n.t("guide.bar.modules.network");
                     if (moduleId === "bt") return I18n.t("guide.bar.modules.bluetooth");
                     if (moduleId === "vol") return I18n.t("guide.bar.modules.volume");
+                    if (moduleId === "mic") return I18n.t("guide.bar.modules.microphone");
                     if (moduleId === "bat") return I18n.t("guide.bar.modules.battery");
                     return model.moduleLabel !== undefined ? model.moduleLabel : moduleId;
                 }

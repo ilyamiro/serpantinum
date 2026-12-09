@@ -8,6 +8,7 @@ CompositorStateBase {
 
     property int tagCount: 0
     property var occupiedByOutput: ({})
+    property string focusedOutput: ""
     property var clients: []
     signal clientsUpdated()
 
@@ -27,6 +28,8 @@ CompositorStateBase {
         root.applyWorkspaces(ws);
         root.assign("occupiedByOutput", ws.occupiedByOutput || {});
         if (ws.tagCount !== undefined && root.tagCount !== ws.tagCount) root.tagCount = ws.tagCount;
+        let focused = ws.focusedOutput || "";
+        if (root.focusedOutput !== focused) root.focusedOutput = focused;
         if (root.assign("clients", Array.isArray(state.windows) ? state.windows : [])) root.clientsUpdated();
         if (state.keyboard) {
             if (root.keyboardLayout !== state.keyboard.layout) root.keyboardLayout = state.keyboard.layout;

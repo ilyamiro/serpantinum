@@ -12,6 +12,7 @@ Item {
     clip: true
 
     property bool previewMode: false
+    property real surfaceOpacity: 1.0
 
     property real minWidth: 160
     property real minHeight: 60
@@ -42,7 +43,7 @@ Item {
 
     property real animCapacity: 0
     Behavior on animCapacity {
-        enabled: root.visible
+        enabled: root.visible && !root.previewMode
         NumberAnimation { duration: 1200; easing.type: Easing.OutQuint }
     }
 
@@ -77,11 +78,11 @@ Item {
         to: Math.PI * 2
         duration: root.isCharging ? 1200 : 2200
         loops: Animation.Infinite
-        running: root.visible && root.hasBattery && root.fillLevel > 0.0 && root.fillLevel < 1.0 && root.isActivelyCharging
+        running: root.visible && !root.previewMode && root.hasBattery && root.fillLevel > 0.0 && root.fillLevel < 1.0 && root.isActivelyCharging
     }
 
     onAnimCapacityChanged: {
-        if (root.visible && root.hasBattery && root.fillLevel > 0.0 && root.fillLevel < 1.0) {
+        if (root.visible && !root.previewMode && root.hasBattery && root.fillLevel > 0.0 && root.fillLevel < 1.0) {
             if (!waveAnimation.running) waveAnimation.start();
             if (!root.isActivelyCharging) waveSettleTimer.restart();
         }
@@ -91,12 +92,16 @@ Item {
         if (!visible) {
             waveAnimation.stop();
             waveSettleTimer.stop();
-        } else if (isActivelyCharging && hasBattery && fillLevel > 0.0 && fillLevel < 1.0) {
-            waveAnimation.start();
+        } else {
+            if (hasBattery && animCapacity !== batCapacity) animCapacity = batCapacity;
+            if (!root.previewMode && isActivelyCharging && hasBattery && fillLevel > 0.0 && fillLevel < 1.0) {
+                waveAnimation.start();
+            }
         }
     }
 
     onIsChargingChanged: {
+        if (root.previewMode) return;
         if (isCharging && visible && hasBattery && fillLevel > 0.0 && fillLevel < 1.0) {
             waveAnimation.start();
             waveSettleTimer.restart();
@@ -123,12 +128,13 @@ Item {
     Rectangle {
         id: bgContainer
         anchors.fill: parent
-        color: Qt.alpha(ThemeBackend.surface0, ThemeBackend.elementOpacity)
+        color: Qt.alpha(ThemeBackend.surface0, ThemeBackend.elementOpacity * root.surfaceOpacity)
         radius: ThemeBackend.borderRadius
         clip: true
 
         WallpaperBlur {
             z: -1
+            opacity: root.surfaceOpacity
             anchors.fill: parent
             radius: parent.radius
         }
@@ -223,17 +229,13 @@ Item {
             iconColor: root.batColorFlat
         }
 
-        Item {
-            anchors.left: parent.left
-            anchors.top: parent.top
-            anchors.bottom: parent.bottom
-            visible: root.hasBattery && root.fillLevel > 0.001
-
-            property real phaseOffset: Math.sin(root.wavePhase) - Math.cos(root.wavePhase)
-            property real centerOffset: root.fillLevel > 0.01 && root.fillLevel < 0.99 ? 0.375 * root.waveAmp * phaseOffset : 0
-
-            width: Math.max(0, Math.min(parent.width, (parent.width * root.fillLevel) + centerOffset))
-            clip: true
+        WaveClip {
+            anchors.fill: parent
+            visible: root.hasBattery
+            radius: bgContainer.radius
+            fillLevel: root.fillLevel
+            waveAmp: waveCanvas.waveAmp
+            phase: root.wavePhase
 
             BatteryContent {
                 width: bgContainer.width

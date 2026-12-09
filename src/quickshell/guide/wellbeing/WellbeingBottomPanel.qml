@@ -214,113 +214,119 @@ Item {
         }
     }
 
-    Rectangle {
-        id: appChartCard
+    Loader {
+        id: appChartLoader
         anchors.fill: parent
-        radius: ThemeBackend.borderRadius
-        color: gf7.active ? "transparent" : Qt.alpha(ThemeBackend.surface0, 0.4)
-
-        GlassFill {
-            id: gf7
+        active: bottomPanel.tab.selectedAppClass !== "" || bottomPanel.tab.appViewFocus > 0.001
+        visible: active
+        sourceComponent: Rectangle {
+            id: appChartCard
             anchors.fill: parent
-            radius: parent.radius
-            tintColor: Qt.alpha(ThemeBackend.surface0, 0.4)
-            tintAmount: 0.25
-        }
+            radius: ThemeBackend.borderRadius
+            color: gf7.active ? "transparent" : Qt.alpha(ThemeBackend.surface0, 0.4)
 
-        opacity: bottomPanel.tab.appViewFocus
-        visible: opacity > 0
-        transform: Translate { x: rootObj.s(30) * (1 - bottomPanel.tab.appViewFocus) }
-        scale: 0.95 + (0.05 * bottomPanel.tab.appViewFocus)
-
-        ColumnLayout {
-            anchors.fill: parent
-            anchors.margins: rootObj.s(12)
-            spacing: rootObj.s(10)
-
-            RowLayout {
-                Layout.alignment: Qt.AlignHCenter
-                spacing: rootObj.s(6)
-
-                IconButton {
-                    enabled: false
-                    size: rootObj.s(22)
-                    Layout.preferredWidth: rootObj.s(22)
-                    Layout.preferredHeight: rootObj.s(22)
-                    cornerRadius: ThemeBackend.borderRadius
-                    buttonIcon: "󰘖"
-                    iconFontSize: rootObj.s(13)
-                    accentColor: ThemeBackend.surface0
-                    textColor: bottomPanel.tab.textAccent
-                }
-
-                Text {
-                    font.family: ThemeBackend.fontFamily
-                    font.weight: Font.DemiBold
-                    font.pixelSize: rootObj.s(13)
-                    color: bottomPanel.tab.textMain
-                    text: I18n.t("guide.wellbeing.daily_usage")
-                }
+            GlassFill {
+                id: gf7
+                anchors.fill: parent
+                radius: parent.radius
+                tintColor: Qt.alpha(ThemeBackend.surface0, 0.4)
+                tintAmount: 0.25
             }
 
-            RowLayout {
-                Layout.fillWidth: true
-                Layout.fillHeight: true
-                spacing: rootObj.s(3)
+            opacity: bottomPanel.tab.appViewFocus
+            visible: opacity > 0
+            transform: Translate { x: rootObj.s(30) * (1 - bottomPanel.tab.appViewFocus) }
+            scale: 0.95 + (0.05 * bottomPanel.tab.appViewFocus)
 
-                Repeater {
-                    model: 48
-                    delegate: Item {
-                        Layout.fillWidth: true
-                        Layout.fillHeight: true
+            ColumnLayout {
+                anchors.fill: parent
+                anchors.margins: rootObj.s(12)
+                spacing: rootObj.s(10)
 
-                        Rectangle {
-                            anchors.bottom: parent.bottom
-                            width: parent.width
-                            height: Math.max(rootObj.s(4), parent.height * fill)
-                            radius: rootObj.s(2)
-                            readonly property real hourValue: (bottomPanel && bottomPanel.tab) ? (bottomPanel.tab.hourlyData[index] || 0) : 0
-                            property real fill: (bottomPanel && bottomPanel.tab) ? (hourValue / Math.max(bottomPanel.tab.maxHourlyTotal, 1)) * bottomPanel.tab.introAppBars : 0
-                            color: hourGlass.active ? "transparent" : (hourValue > 0 ? ThemeBackend.blue : ThemeBackend.surface1)
+                RowLayout {
+                    Layout.alignment: Qt.AlignHCenter
+                    spacing: rootObj.s(6)
 
-                            GlassFill {
-                                id: hourGlass
-                                anchors.fill: parent
-                                radius: parent.radius
-                                forceClear: parent.hourValue > 0
-                                tintColor: parent.hourValue > 0 ? ThemeBackend.blue : ThemeBackend.surface1
-                                tintAmount: parent.hourValue > 0 ? 0.6 : 0.22
-                                tintStrength: 1.0
-                            }
+                    IconButton {
+                        enabled: false
+                        size: rootObj.s(22)
+                        Layout.preferredWidth: rootObj.s(22)
+                        Layout.preferredHeight: rootObj.s(22)
+                        cornerRadius: ThemeBackend.borderRadius
+                        buttonIcon: "󰘖"
+                        iconFontSize: rootObj.s(13)
+                        accentColor: ThemeBackend.surface0
+                        textColor: bottomPanel.tab.textAccent
+                    }
 
-                            Behavior on fill {
-                                enabled: bottomPanel.tab.introAppBars === 1.0 && !bottomPanel.tab.hourlyCleared
-                                NumberAnimation { duration: 600; easing.type: Easing.OutQuint }
-                            }
-                            Behavior on color { ColorAnimation { duration: 400 } }
+                    Text {
+                        font.family: ThemeBackend.fontFamily
+                        font.weight: Font.DemiBold
+                        font.pixelSize: rootObj.s(13)
+                        color: bottomPanel.tab.textMain
+                        text: I18n.t("guide.wellbeing.daily_usage")
+                    }
+                }
 
-                            MouseArea {
-                                anchors.fill: parent
-                                hoverEnabled: true
-                                onEntered: { parent.opacity = 0.7 }
-                                onExited: { parent.opacity = 1.0 }
+                RowLayout {
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
+                    spacing: rootObj.s(3)
+
+                    Repeater {
+                        model: 48
+                        delegate: Item {
+                            Layout.fillWidth: true
+                            Layout.fillHeight: true
+
+                            Rectangle {
+                                anchors.bottom: parent.bottom
+                                width: parent.width
+                                height: Math.max(rootObj.s(4), parent.height * fill)
+                                radius: rootObj.s(2)
+                                readonly property real hourValue: (bottomPanel && bottomPanel.tab) ? (bottomPanel.tab.hourlyData[index] || 0) : 0
+                                property real fill: (bottomPanel && bottomPanel.tab) ? (hourValue / Math.max(bottomPanel.tab.maxHourlyTotal, 1)) * bottomPanel.tab.introAppBars : 0
+                                color: hourGlass.active ? "transparent" : (hourValue > 0 ? ThemeBackend.blue : ThemeBackend.surface1)
+
+                                GlassFill {
+                                    id: hourGlass
+                                    anchors.fill: parent
+                                    radius: parent.radius
+                                    forceClear: parent.hourValue > 0
+                                    tintColor: parent.hourValue > 0 ? ThemeBackend.blue : ThemeBackend.surface1
+                                    tintAmount: parent.hourValue > 0 ? 0.6 : 0.22
+                                    tintStrength: 1.0
+                                }
+
+                                Behavior on fill {
+                                    enabled: bottomPanel.tab.introAppBars === 1.0 && !bottomPanel.tab.hourlyCleared
+                                    NumberAnimation { duration: 600; easing.type: Easing.OutQuint }
+                                }
+                                Behavior on color { ColorAnimation { duration: 400 } }
+
+                                MouseArea {
+                                    anchors.fill: parent
+                                    hoverEnabled: true
+                                    onEntered: { parent.opacity = 0.7 }
+                                    onExited: { parent.opacity = 1.0 }
+                                }
                             }
                         }
                     }
                 }
-            }
 
-            RowLayout {
-                Layout.fillWidth: true
-                Text { font.family: ThemeBackend.fontFamily; font.weight: Font.Medium; font.pixelSize: rootObj.s(10); color: bottomPanel.tab.textDim; text: "00:00" }
-                Item { Layout.fillWidth: true }
-                Text { font.family: ThemeBackend.fontFamily; font.weight: Font.Medium; font.pixelSize: rootObj.s(10); color: bottomPanel.tab.textDim; text: "06:00" }
-                Item { Layout.fillWidth: true }
-                Text { font.family: ThemeBackend.fontFamily; font.weight: Font.Medium; font.pixelSize: rootObj.s(10); color: bottomPanel.tab.textDim; text: "12:00" }
-                Item { Layout.fillWidth: true }
-                Text { font.family: ThemeBackend.fontFamily; font.weight: Font.Medium; font.pixelSize: rootObj.s(10); color: bottomPanel.tab.textDim; text: "18:00" }
-                Item { Layout.fillWidth: true }
-                Text { font.family: ThemeBackend.fontFamily; font.weight: Font.Medium; font.pixelSize: rootObj.s(10); color: bottomPanel.tab.textDim; text: "23:00" }
+                RowLayout {
+                    Layout.fillWidth: true
+                    Text { font.family: ThemeBackend.fontFamily; font.weight: Font.Medium; font.pixelSize: rootObj.s(10); color: bottomPanel.tab.textDim; text: "00:00" }
+                    Item { Layout.fillWidth: true }
+                    Text { font.family: ThemeBackend.fontFamily; font.weight: Font.Medium; font.pixelSize: rootObj.s(10); color: bottomPanel.tab.textDim; text: "06:00" }
+                    Item { Layout.fillWidth: true }
+                    Text { font.family: ThemeBackend.fontFamily; font.weight: Font.Medium; font.pixelSize: rootObj.s(10); color: bottomPanel.tab.textDim; text: "12:00" }
+                    Item { Layout.fillWidth: true }
+                    Text { font.family: ThemeBackend.fontFamily; font.weight: Font.Medium; font.pixelSize: rootObj.s(10); color: bottomPanel.tab.textDim; text: "18:00" }
+                    Item { Layout.fillWidth: true }
+                    Text { font.family: ThemeBackend.fontFamily; font.weight: Font.Medium; font.pixelSize: rootObj.s(10); color: bottomPanel.tab.textDim; text: "23:00" }
+                }
             }
         }
     }

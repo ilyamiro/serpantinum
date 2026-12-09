@@ -27,65 +27,78 @@ Item {
         driftScale: 0.7
     }
 
-    Canvas {
-        id: bottomTrimCanvas
-        anchors.fill: parent
-        visible: decorRoot.mode === "card" && decorRoot.width >= 80 && decorRoot.height >= 56
-        property color colA: Festive.red
-        property color colB: Festive.cream
-        property real rad: decorRoot.cardRadius
-        property real unit: decorRoot.u
+    Loader {
+        active: decorRoot.mode === "card" && decorRoot.width >= 80 && decorRoot.height >= 56
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
+        height: Math.min(parent.height, Math.ceil(Math.max(4, 2.5 * decorRoot.u + 2)))
+        sourceComponent: Canvas {
+            id: bottomTrimCanvas
+            anchors.fill: parent
+            property color colA: Festive.red
+            property color colB: Festive.cream
+            property real rad: decorRoot.cardRadius
+            property real unit: decorRoot.u
+            property real fullH: decorRoot.height
 
-        onWidthChanged: requestPaint()
-        onHeightChanged: requestPaint()
-        onColAChanged: requestPaint()
-        onColBChanged: requestPaint()
-        onRadChanged: requestPaint()
-        onUnitChanged: requestPaint()
+            onWidthChanged: requestPaint()
+            onHeightChanged: requestPaint()
+            onFullHChanged: requestPaint()
+            onColAChanged: requestPaint()
+            onColBChanged: requestPaint()
+            onRadChanged: requestPaint()
+            onUnitChanged: requestPaint()
 
-        onPaint: {
-            let ctx = getContext("2d");
-            ctx.reset();
-            let w = width, h = height;
-            if (w <= 2 || h <= 2) return;
-            let r = Math.max(0, Math.min(rad, Math.min(w, h) / 2));
-            let barH = Math.max(2, 2.5 * unit);
+            onPaint: {
+                let ctx = getContext("2d");
+                ctx.reset();
+                let w = width, h = height, fh = fullH;
+                if (w <= 2 || h <= 2 || fh <= 2) return;
+                let r = Math.max(0, Math.min(rad, Math.min(w, fh) / 2));
+                let barH = Math.max(2, 2.5 * unit);
+                let yOff = fh - h;
 
-            ctx.save();
-            ctx.beginPath();
-            ctx.roundedRect(0, 0, w, h, r, r);
-            ctx.clip();
-
-            ctx.fillStyle = Qt.rgba(colB.r, colB.g, colB.b, 0.36);
-            ctx.fillRect(0, h - barH, w, barH);
-
-            let step = Math.max(7, 10 * unit);
-            ctx.fillStyle = Qt.rgba(colA.r, colA.g, colA.b, 0.38);
-            for (let sx = -barH; sx < w + step; sx += step) {
+                ctx.save();
+                ctx.translate(0, -yOff);
                 ctx.beginPath();
-                ctx.moveTo(sx, h);
-                ctx.lineTo(sx + step * 0.45, h);
-                ctx.lineTo(sx + step * 0.45 + barH, h - barH);
-                ctx.lineTo(sx + barH, h - barH);
-                ctx.closePath();
-                ctx.fill();
-            }
+                ctx.roundedRect(0, 0, w, fh, r, r);
+                ctx.clip();
 
-            ctx.restore();
+                ctx.fillStyle = Qt.rgba(colB.r, colB.g, colB.b, 0.36);
+                ctx.fillRect(0, fh - barH, w, barH);
+
+                let step = Math.max(7, 10 * unit);
+                ctx.fillStyle = Qt.rgba(colA.r, colA.g, colA.b, 0.38);
+                for (let sx = -barH; sx < w + step; sx += step) {
+                    ctx.beginPath();
+                    ctx.moveTo(sx, fh);
+                    ctx.lineTo(sx + step * 0.45, fh);
+                    ctx.lineTo(sx + step * 0.45 + barH, fh - barH);
+                    ctx.lineTo(sx + barH, fh - barH);
+                    ctx.closePath();
+                    ctx.fill();
+                }
+
+                ctx.restore();
+            }
         }
     }
 
-    WidgetTwinkleStars {
-        visible: decorRoot.mode === "graph" && decorRoot.width >= 95 && decorRoot.height >= 64
-        u: decorRoot.u * 0.85
-        running: decorRoot.running && decorRoot.visible && visible
-        seed: decorRoot.seed + 37
-        maxOpacity: 0.55
-        customPoints: [
-            { fx: 0.22, fy: 0.28, size: 5.2, gold: true },
-            { fx: 0.52, fy: 0.20, size: 4.4, gold: false },
-            { fx: 0.76, fy: 0.30, size: 5.0, gold: true }
-        ]
+    Loader {
+        active: decorRoot.mode === "graph" && decorRoot.width >= 95 && decorRoot.height >= 64
+        anchors.fill: parent
+        sourceComponent: WidgetTwinkleStars {
+            u: decorRoot.u * 0.85
+            running: decorRoot.running && decorRoot.visible
+            seed: decorRoot.seed + 37
+            maxOpacity: 0.55
+            customPoints: [
+                { fx: 0.22, fy: 0.28, size: 5.2, gold: true },
+                { fx: 0.52, fy: 0.20, size: 4.4, gold: false },
+                { fx: 0.76, fy: 0.30, size: 5.0, gold: true }
+            ]
+        }
     }
 
     FestiveHolly {

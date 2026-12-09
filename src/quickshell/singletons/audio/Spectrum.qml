@@ -72,6 +72,17 @@ RefCountedService {
             if (!root.processEnabled) return;
             let levels = JSON.parse(json);
             if (!Array.isArray(levels) || levels.length !== root.barCount) return;
+            let silent = true;
+            for (let i = 0; i < levels.length; i++) {
+                if (levels[i] > 0.0005) {
+                    silent = false;
+                    break;
+                }
+            }
+            if (silent) {
+                if (root.barLevels !== root.emptyLevels) root.barLevels = root.emptyLevels;
+                return;
+            }
             root.barLevels = levels;
         }
     }

@@ -77,8 +77,8 @@ make_images() {
 }
 
 make_preset() {
-  python3 - "$1" "$2" <<'PY'
-import json, sys
+  python3 - "$1" "$2" "${3:-10}" <<'PY'
+import json, os, sys
 seed = int(sys.argv[1])
 keys = ["base","mantle","crust","surface0","surface1","surface2","overlay0","overlay1","overlay2","text","subtext0","subtext1","blue","sapphire","teal","green","yellow","peach","maroon","red","pink","mauve"]
 palette = {k: "#%02x%02x%02x" % ((30 + i * 9 + seed * 40) % 256, (60 + i * 5 + seed * 70) % 256, (90 + i * 3 + seed * 100) % 256) for i, k in enumerate(keys)}
@@ -95,10 +95,10 @@ preset = {
     "notifications": {"soundFile": "/x.wav", "dnd": True, "position": "top"},
     "general": {"language": "en"},
     "idle": {"timeout": 5},
-    "theme": {"radius": 12, "activePreset": "evil"},
+    "theme": {"radius": 12, "activePreset": "evil", **({"fontFamily": os.environ["FONT_FAMILY"]} if os.environ.get("FONT_FAMILY") else {})},
     "lockscreen": {"backgroundMode": "wallpaper", "password": "hunter2"}
   },
-  "widgets": [{"type": "clock", "x": 10}, {"type": "image", "src": "/etc/passwd"}, {"type": "notes"}],
+  "widgets": [{"type": "clock", "x": int(sys.argv[3])}, {"type": "image", "src": "/etc/passwd"}, {"type": "notes"}] + [{"type": "video", "wClip": "clip-%d" % i, "imagePath": "/x.mp4"} for i in range(int(os.environ.get("WITH_CLIP") or 0))],
   "snapshot": {"width": 1920, "height": 1080},
   "wallpaper": "wallpaper.jpg"
 }
@@ -123,7 +123,7 @@ login_as() {
 upload() {
   local token="$1" name="$2" wall_seed="$3" palette_seed="$4"
   [ -f "$IMG/wall_${wall_seed}.jpg" ] || make_images "$wall_seed"
-  make_preset "$palette_seed" "$WORK/preset_${palette_seed}.json"
+  make_preset "$palette_seed" "$WORK/preset_${palette_seed}.json" "${WIDGET_X:-10}"
   local sha
   sha=$(sha256sum "$IMG/wall_${wall_seed}.jpg" | cut -d' ' -f1)
   local extra=("${@:5}")
@@ -148,7 +148,7 @@ TOKEN_ADMIN=$(login_as admin)
 expect_eq "dev-login returns 64 hex session" "$(echo -n "$TOKEN_ALICE" | grep -cE '^[0-9a-f]{64}$')" 1
 expect_eq "/v1/me" "$(req GET /v1/me "$TOKEN_ALICE")" 200
 expect_eq "me.login" "$(jq -r .login "$BODY")" alice
-expect_eq "me.quota.maxLive" "$(jq -r .quota.maxLive "$BODY")" 10
+expect_eq "me.quota limits" "$(jq -c '[.quota.maxLive, .quota.maxPerDay, .quota.maxLiveVideo, .quota.maxVideosPerDay, .quota.maxVideoPerDay]' "$BODY")" "[100,10,25,2,$((100 * 1024 * 1024))]"
 expect_eq "me.isAdmin false" "$(jq -r .isAdmin "$BODY")" false
 req GET /v1/me "$TOKEN_ADMIN" >/dev/null
 expect_eq "admin isAdmin" "$(jq -r .isAdmin "$BODY")" true
@@ -196,7 +196,7 @@ curl -s -o "$WORK/stored.json" -w '%{content_type}' "$PRESET_URL" >"$WORK/ct"
 expect_eq "preset.json content type" "$(cat "$WORK/ct")" "application/json; charset=utf-8"
 expect_eq "stored settings are sanitized" "$(jq -c .settings "$WORK/stored.json")" \
   '{"bar":{"height":52,"floating":true,"modules":[{"id":"clock"}]},"dock":{"size":48},"launcher":{"columns":4},"notifications":{"position":"top"},"theme":{"radius":12},"lockscreen":{"backgroundMode":"wallpaper"}}'
-expect_eq "stored widgets are sanitized" "$(jq -c .widgets "$WORK/stored.json")" '[{"type":"clock","x":10}]'
+expect_eq "stored widgets are sanitized" "$(jq -c .widgets "$WORK/stored.json")" '[{"type":"clock","x":10},{"type":"notes"}]'
 expect_eq "stored wallpaper metadata" "$(jq -c '.wallpaper | [.file, .sha256, .width, .height]' "$WORK/stored.json")" "[\"wallpaper.jpg\",\"$sha1\",1920,1080]"
 expect_eq "stored author" "$(jq -r .author.login "$WORK/stored.json")" alice
 expect_eq "snapshot is not stored" "$(jq 'has("snapshot")' "$WORK/stored.json")" false
@@ -209,14 +209,12 @@ expect_eq "preview bytes match" "$(sha256sum "$WORK/prev.jpg" | cut -d' ' -f1)" 
 expect_eq "unknown dev file" "$(curl -s -o /dev/null -w '%{http_code}' "$BASE/dev-files/presets/nothing/preset.json")" 404
 
 echo "duplicates"
-status=$(upload "$TOKEN_ALICE" "Alice dup wallpaper" 1 3)
-expect_eq "same wallpaper by same author" "$status/$(jq -r .error "$BODY")" "409/duplicate_own"
-status=$(upload "$TOKEN_ALICE" "Alice dup palette" 2 1)
-expect_eq "same palette by same author" "$status/$(jq -r .error "$BODY")" "409/duplicate_own"
-status=$(upload "$TOKEN_BOB" "Bob copy" 1 1)
-expect_eq "copy by another author" "$status/$(jq -r .error "$BODY")" "409/duplicate_copy"
-status=$(upload "$TOKEN_BOB" "Bob same wallpaper only" 1 4)
-expect_eq "same wallpaper but different palette is allowed" "$status" 201
+status=$(upload "$TOKEN_BOB" "Bob copy" 1 4)
+expect_eq "same wallpaper and widgets" "$status/$(jq -r .error "$BODY")" "409/duplicate"
+status=$(upload "$TOKEN_ALICE" "Alice copy" 1 1)
+expect_eq "same wallpaper and widgets by same author" "$status/$(jq -r .error "$BODY")" "409/duplicate"
+status=$(WIDGET_X=14 upload "$TOKEN_BOB" "Bob same wallpaper only" 1 4)
+expect_eq "same wallpaper with shifted widgets is allowed" "$status" 201
 ID_BOB=$(jq -r .id "$BODY")
 
 echo "quotas"
@@ -224,23 +222,31 @@ expect_eq "alice upload 2" "$(upload "$TOKEN_ALICE" "Alice two" 5 6)" 201
 ID2=$(jq -r .id "$BODY")
 expect_eq "alice upload 3" "$(upload "$TOKEN_ALICE" "Alice three" 7 8)" 201
 ID3=$(jq -r .id "$BODY")
-status=$(upload "$TOKEN_ALICE" "Alice four" 9 10)
+TOKEN_QUINN=$(login_as quinn)
+QUINN_IDS=()
+for i in $(seq 1 10); do
+  upload "$TOKEN_QUINN" "Quinn $i" $((100 + i)) $((100 + i)) >/dev/null
+  QUINN_IDS+=("$(jq -r .id "$BODY")")
+done
+status=$(upload "$TOKEN_QUINN" "Quinn eleven" 111 111)
 expect_eq "daily quota" "$status/$(jq -r .error "$BODY")" "429/quota_daily"
+for id in "${QUINN_IDS[@]}"; do req DELETE "/v1/presets/$id" "$TOKEN_QUINN" >/dev/null; done
+req GET /v1/me "$TOKEN_QUINN" >/dev/null
+expect_eq "deleting does not refund daily quota" "$(jq -c '[.quota.live, .quota.today]' "$BODY")" "[0,10]"
 req GET /v1/me "$TOKEN_ALICE" >/dev/null
 expect_eq "me quota after uploads" "$(jq -c '[.quota.live, .quota.today]' "$BODY")" "[3,3]"
 
 echo "list"
 expect_eq "list new" "$(req GET '/v1/presets?sort=new' '')" 200
-expect_eq "per-author collapse keeps 2 of alice + bob" "$(jq '.presets | length' "$BODY")" 3
-expect_eq "second alice preset carries authorMore" "$(jq '[.presets[] | select(.author.login=="alice")] | map(.authorMore // 0) | max' "$BODY")" 1
+expect_eq "list shows every preset of alice + bob" "$(jq '.presets | length' "$BODY")" 4
 expect_eq "next is null" "$(jq -r '.next' "$BODY")" null
 expect_eq "newest first" "$(jq -r '.presets[0].id' "$BODY")" "$ID3"
 req GET '/v1/presets?sort=new&author=alice' '' >/dev/null
-expect_eq "author filter disables collapse" "$(jq '.presets | length' "$BODY")" 3
+expect_eq "author filter" "$(jq '.presets | length' "$BODY")" 3
 req GET '/v1/presets?q=bob' '' >/dev/null
 expect_eq "search by name" "$(jq -r '.presets | map(.id) | join(",")' "$BODY")" "$ID_BOB"
 req GET '/v1/presets?tag=dark' '' >/dev/null
-expect_eq "tag filter" "$(jq '.presets | length' "$BODY")" 3
+expect_eq "tag filter" "$(jq '.presets | length' "$BODY")" 4
 req GET '/v1/presets?tag=light' '' >/dev/null
 expect_eq "tag filter no match" "$(jq '.presets | length' "$BODY")" 0
 req GET '/v1/presets?author=alice' '' >/dev/null
@@ -254,11 +260,15 @@ expect_eq "every preset has a color group" "$((alice_colored >= alice_total))" 1
 req GET '/v1/presets?author=alice&color=magenta' '' >/dev/null
 expect_eq "unknown color is ignored" "$(jq '.presets | length' "$BODY")" "$alice_total"
 req GET '/v1/presets?sort=popular' '' >/dev/null
-expect_eq "popular sort responds" "$(jq '.presets | length' "$BODY")" 3
+expect_eq "popular sort responds" "$(jq '.presets | length' "$BODY")" 4
 headers=$(curl -s -D - -o /dev/null "$BASE/v1/presets?sort=new")
-expect_eq "list is cacheable for 60 s" "$(echo "$headers" | grep -ci '^cache-control: public, max-age=60')" 1
+expect_eq "list is cacheable for 300 s" "$(echo "$headers" | grep -ci '^cache-control: public, max-age=300')" 1
+expect_eq "top tags" "$(req GET /v1/tags '')/$(jq -c '[.tags[] | select(.tag == "dark" or .tag == "minimal") | .tag] | sort' "$BODY")" '200/["dark","minimal"]'
+TAGS_FIRST=$(cat "$BODY")
+req GET /v1/tags '' >/dev/null
+expect_eq "top tags are stable across snapshot and cache" "$(cat "$BODY")" "$TAGS_FIRST"
 summary_keys=$(req GET '/v1/presets?sort=new' '' >/dev/null; jq -r '.presets[0] | keys | join(",")' "$BODY")
-expect_eq "summary shape" "$summary_keys" "accent,author,created,description,downloads,id,likes,name,previewUrl,tags"
+expect_eq "summary shape" "$summary_keys" "accent,author,comments,created,description,downloads,id,likes,name,previewUrl,tags,video"
 
 echo "detail"
 expect_eq "detail anonymous" "$(req GET "/v1/presets/$ID1" '')" 200
@@ -285,17 +295,73 @@ expect_eq "like twice is idempotent" "$(req PUT "/v1/presets/$ID1/like" "$TOKEN_
 expect_eq "second user like" "$(req PUT "/v1/presets/$ID1/like" "$TOKEN_CAROL")/$(jq .likes "$BODY")" "200/2"
 req GET "/v1/presets/$ID1" "$TOKEN_BOB" >/dev/null
 expect_eq "likedByMe true" "$(jq .likedByMe "$BODY")" true
+req GET /v1/me "$TOKEN_BOB" >/dev/null
+expect_eq "liked ids in /v1/me" "$(jq -r '.liked | join(",")' "$BODY")" "$ID1"
+req GET /v1/me "$TOKEN_ALICE" >/dev/null
+expect_eq "liked ids are per user" "$(jq '.liked | length' "$BODY")" 0
 expect_eq "liked filter needs auth" "$(req GET '/v1/presets?liked=1' '')" 401
 expect_eq "liked filter" "$(req GET '/v1/presets?liked=1' "$TOKEN_BOB")/$(jq -r '[.presets[].id] | join(",")' "$BODY")" "200/$ID1"
 expect_eq "liked filter is per user" "$(req GET '/v1/presets?liked=1' "$TOKEN_ALICE")/$(jq '.presets | length' "$BODY")" "200/0"
 expect_eq "unlike" "$(req DELETE "/v1/presets/$ID1/like" "$TOKEN_BOB")/$(jq .likes "$BODY")" "200/1"
 expect_eq "unlike twice is idempotent" "$(req DELETE "/v1/presets/$ID1/like" "$TOKEN_BOB")/$(jq .likes "$BODY")" "200/1"
+req GET /v1/me "$TOKEN_BOB" >/dev/null
+expect_eq "unlike leaves /v1/me liked" "$(jq '.liked | length' "$BODY")" 0
+
+echo "comments"
+comment() { req POST "/v1/presets/$1/comments" "$2" -H 'Content-Type: application/json' -d "$3"; }
+expect_eq "comment needs auth" "$(comment "$ID1" '' '{"body":"cool"}')" 401
+expect_eq "empty comment rejected" "$(comment "$ID1" "$TOKEN_BOB" '{"body":"   "}')/$(jq -r .error "$BODY")" "400/invalid_comment"
+expect_eq "long comment rejected" "$(comment "$ID1" "$TOKEN_BOB" "{\"body\":\"$(printf 'a%.0s' $(seq 1 201))\"}")/$(jq -r .error "$BODY")" "400/invalid_comment"
+expect_eq "bob comments" "$(comment "$ID1" "$TOKEN_BOB" '{"body":"  cool\n preset "}')/$(jq -r .body "$BODY")/$(jq -r .author.login "$BODY")" "201/cool preset/bob"
+BOB_COMMENT=$(jq -r .id "$BODY")
+expect_eq "cooldown blocks a second comment" "$(comment "$ID1" "$TOKEN_BOB" '{"body":"again"}')/$(jq -r .error "$BODY")" "429/comment_cooldown"
+expect_eq "carol comments" "$(comment "$ID1" "$TOKEN_CAROL" '{"body":"nice"}')" 201
+CAROL_COMMENT=$(jq -r .id "$BODY")
+expect_eq "dave comments" "$(comment "$ID1" "$TOKEN_DAVE" '{"body":"love it"}')" 201
+DAVE_COMMENT=$(jq -r .id "$BODY")
+expect_eq "comment on unknown preset" "$(comment zzzzzzzzzz "$TOKEN_ALICE" '{"body":"hi"}')" 404
+expect_eq "list comments newest first" "$(req GET "/v1/presets/$ID1/comments" '')/$(jq -r '[.comments[].body] | join(",")' "$BODY")/$(jq .next "$BODY")" "200/love it,nice,cool preset/null"
+expect_eq "list comments before cursor" "$(req GET "/v1/presets/$ID1/comments?before=$CAROL_COMMENT" '')/$(jq -r '[.comments[].body] | join(",")' "$BODY")" "200/cool preset"
+detail_comments() { req GET "/v1/presets/$1?comments=1" "${2:-}" >/dev/null; jq -r 'if has("commentPage") then ([.commentPage.comments[].body] | join(",")) + "/" + (.commentPage.next | tostring) else "none" end' "$BODY"; }
+expect_eq "detail with comments" "$(detail_comments "$ID1")" "love it,nice,cool preset/null"
+expect_eq "detail with comments keeps detail fields" "$(jq -r '[.id, .comments, .likedByMe, .mine] | @csv' "$BODY")" "\"$ID1\",3,false,false"
+ccontrol=$(curl -s -o /dev/null -D - "$BASE/v1/presets/$ID1?comments=1" | tr -d '\r' | awk -F': ' 'tolower($1)=="cache-control"{print $2}')
+expect_eq "detail with comments is not kept by browsers" "$ccontrol" "no-cache"
+expect_eq "cached detail with comments" "$(detail_comments "$ID1")" "love it,nice,cool preset/null"
+expect_eq "plain detail has no comment page" "$(req GET "/v1/presets/$ID1" '')/$(jq 'has("commentPage")' "$BODY")" "200/false"
+expect_eq "signed-in detail ignores comments=1" "$(detail_comments "$ID1" "$TOKEN_ALICE")/$(jq .mine "$BODY")" "none/true"
+expect_eq "detail with comments on unknown preset" "$(req GET "/v1/presets/zzzzzzzzzz?comments=1" '')" 404
+expect_eq "other users cannot delete a comment" "$(req DELETE "/v1/presets/$ID1/comments/$BOB_COMMENT" "$TOKEN_DAVE")" 403
+expect_eq "author deletes own comment" "$(req DELETE "/v1/presets/$ID1/comments/$BOB_COMMENT" "$TOKEN_BOB")" 204
+expect_eq "preset owner deletes a comment" "$(req DELETE "/v1/presets/$ID1/comments/$DAVE_COMMENT" "$TOKEN_ALICE")" 204
+expect_eq "deleted comment is gone" "$(req DELETE "/v1/presets/$ID1/comments/$DAVE_COMMENT" "$TOKEN_ADMIN")" 404
+expect_eq "comment on another preset's path" "$(req DELETE "/v1/presets/$ID3/comments/$CAROL_COMMENT" "$TOKEN_ADMIN")" 404
+req GET "/v1/presets/$ID1/comments" '' >/dev/null
+expect_eq "remaining comments" "$(jq -r '[.comments[].body] | join(",")' "$BODY")" "nice"
+expect_eq "deleting evicts the detail with comments" "$(detail_comments "$ID1")/$(jq .comments "$BODY")" "nice/null/1"
+expect_eq "comment count on the preset" "$(req GET "/v1/presets/$ID1" '')/$(jq .comments "$BODY")" "200/1"
+list_count() { req GET '/v1/presets?author=alice&sort=new' '' >/dev/null; jq -r --arg id "$ID1" ".presets[] | select(.id == \$id) | .$1" "$BODY"; }
+expect_eq "cached list has the comment count" "$(list_count comments)" 1
+TOKEN_ERIN=$(login_as erin)
+comment "$ID1" "$TOKEN_ERIN" '{"body":"great"}' >/dev/null
+ERIN_COMMENT=$(jq -r .id "$BODY")
+expect_eq "new comment evicts the detail with comments" "$(detail_comments "$ID1")" "great,nice/null"
+expect_eq "new comment refreshes the cached list" "$(list_count comments)" 2
+expect_eq "deleting refreshes the cached list" "$(req DELETE "/v1/presets/$ID1/comments/$ERIN_COMMENT" "$TOKEN_ERIN")/$(list_count comments)" "204/1"
+LIKES_BEFORE=$(list_count likes)
+req PUT "/v1/presets/$ID1/like" "$TOKEN_ERIN" >/dev/null
+expect_eq "like refreshes the cached list" "$(list_count likes)" "$((LIKES_BEFORE + 1))"
+req DELETE "/v1/presets/$ID1/like" "$TOKEN_ERIN" >/dev/null
 
 echo "cron trending"
 expect_eq "run scheduled handler" "$(curl -s -o /dev/null -w '%{http_code}' "$BASE/cdn-cgi/handler/scheduled")" 200
 sleep 1
 req GET '/v1/presets?sort=trending&tag=minimal' '' >/dev/null
 expect_eq "trending puts the downloaded preset first" "$(jq -r '.presets[0].id' "$BODY")" "$ID_BOB"
+expect_eq "suggestions" "$(req GET '/v1/fresh' '')" 200
+expect_eq "suggestions leave out presets on the first trending page" "$(jq '.presets | length' "$BODY")" 0
+expect_eq "new preset slots" "$(req GET '/v1/explore?n=4&exclude=bad!,abcdef' '')" 200
+expect_eq "new preset slots leave out presets on the first trending page" "$(jq '.presets | length' "$BODY")" 0
 
 echo "reports and moderation"
 expect_eq "report needs auth" "$(req POST "/v1/presets/$ID2/report" '' -H 'Content-Type: application/json' -d '{"reason":"x"}')" 401
@@ -306,6 +372,7 @@ req GET "/v1/presets/$ID2" '' >/dev/null
 expect_eq "still visible after 2 distinct reports" "$(jq -r .id "$BODY")" "$ID2"
 expect_eq "report 3" "$(req POST "/v1/presets/$ID2/report" "$TOKEN_DAVE" -H 'Content-Type: application/json' -d '{"reason":"spam"}')" 204
 expect_eq "hidden after 3 reports (anonymous)" "$(req GET "/v1/presets/$ID2" '')" 404
+expect_eq "hidden detail with comments (anonymous)" "$(req GET "/v1/presets/$ID2?comments=1" '')" 404
 expect_eq "owner still sees hidden preset" "$(req GET "/v1/presets/$ID2" "$TOKEN_ALICE")/$(jq .hidden "$BODY")" "200/true"
 req GET '/v1/presets?author=alice&sort=new' '' >/dev/null
 expect_eq "hidden preset left the list" "$(jq '.presets | length' "$BODY")" 2
@@ -319,6 +386,10 @@ expect_eq "admin unhide unknown" "$(req POST "/v1/admin/presets/zzzzzzzzzz/unhid
 echo "ban"
 expect_eq "non-admin cannot ban" "$(req POST /v1/admin/users/bob/ban "$TOKEN_ALICE")" 403
 expect_eq "admin bans carol" "$(req POST /v1/admin/users/carol/ban "$TOKEN_ADMIN")" 204
+expect_eq "banned user cannot comment" "$(comment "$ID1" "$TOKEN_CAROL" '{"body":"hey"}')/$(jq -r .error "$BODY")" "403/banned"
+req GET "/v1/presets/$ID1/comments" '' >/dev/null
+expect_eq "banned user's comments are hidden" "$(jq '.comments | length' "$BODY")" 0
+expect_eq "banned user's comments leave the count" "$(req GET "/v1/presets/$ID1" '')/$(jq .comments "$BODY")" "200/0"
 expect_eq "banned user cannot like" "$(req PUT "/v1/presets/$ID1/like" "$TOKEN_CAROL")/$(jq -r .error "$BODY")" "403/banned"
 expect_eq "banned user cannot upload" "$(upload "$TOKEN_CAROL" "Carol" 11 12)/$(jq -r .error "$BODY")" "403/banned"
 req GET /v1/me "$TOKEN_CAROL" >/dev/null
@@ -343,6 +414,111 @@ expect_eq "list reflects deletions after cache version bump" "$(jq '.presets | m
 echo "logout"
 expect_eq "logout" "$(req POST /v1/auth/logout "$TOKEN_DAVE")" 204
 expect_eq "session invalid after logout" "$(req GET /v1/me "$TOKEN_DAVE")" 401
+
+echo "live wallpapers"
+TOKEN_VERA=$(login_as vera)
+fake_video() {
+  { printf '\x00\x00\x00\x18ftypisom\x00\x00\x02\x00'; head -c "$2" /dev/urandom; } > "$1"
+}
+fake_video "$WORK/small.mp4" 1048576
+fake_video "$WORK/big.mp4" $((25 * 1024 * 1024))
+fake_video "$WORK/huge.mp4" $((50 * 1024 * 1024))
+"$IMG_CMD" -size 1600x900 xc:none -fill white -draw 'rectangle 0,0 1600,40' "PNG32:$WORK/overlay.png"
+head -c 4096 /dev/urandom > "$WORK/notvideo.mp4"
+small_sha=$(sha256sum "$WORK/small.mp4" | cut -d' ' -f1)
+big_sha=$(sha256sum "$WORK/big.mp4" | cut -d' ' -f1)
+status=$(upload "$TOKEN_VERA" "Too big" 30 30 -F "video=@$WORK/huge.mp4;type=video/mp4" \
+  --form-string "videoSha256=$(sha256sum "$WORK/huge.mp4" | cut -d' ' -f1)")
+expect_eq "video over 50 MB rejected" "$status/$(jq -r .error "$BODY")" "413/too_large"
+status=$(upload "$TOKEN_VERA" "Not a video" 31 31 -F "video=@$WORK/notvideo.mp4;type=video/mp4" \
+  --form-string "videoSha256=$(sha256sum "$WORK/notvideo.mp4" | cut -d' ' -f1)")
+expect_eq "non-video rejected" "$status/$(jq -r .error "$BODY")" "422/invalid_video"
+status=$(upload "$TOKEN_VERA" "Bad hash" 32 32 -F "video=@$WORK/small.mp4;type=video/mp4" --form-string "videoSha256=$big_sha")
+expect_eq "video hash mismatch rejected" "$status/$(jq -r .error "$BODY")" "422/invalid_video"
+status=$(upload "$TOKEN_VERA" "Live" 33 33 -F "video=@$WORK/small.mp4;type=video/mp4" --form-string "videoSha256=$small_sha" \
+  -F "overlay=@$WORK/overlay.png;type=image/png")
+expect_eq "live upload" "$status" 201
+LIVE=$(jq -r .id "$BODY")
+expect_eq "wallpaper stays a jpg" "$(jq -r .wallpaperUrl "$BODY")" "$BASE/dev-files/releases/p-$LIVE/wallpaper.jpg"
+expect_eq "video url" "$(jq -r .videoUrl "$BODY")" "$BASE/dev-files/releases/p-$LIVE/video.mp4"
+expect_eq "overlay url" "$(jq -r .overlayUrl "$BODY")" "$BASE/dev-files/releases/p-$LIVE/overlay.png"
+expect_eq "video flag" "$(jq -r .video "$BODY")" true
+curl -s -o "$WORK/got.mp4" -w '%{content_type}' "$BASE/dev-files/releases/p-$LIVE/video.mp4" >"$WORK/ct"
+expect_eq "video content type" "$(cat "$WORK/ct")" video/mp4
+expect_eq "video bytes match" "$(sha256sum "$WORK/got.mp4" | cut -d' ' -f1)" "$small_sha"
+curl -s -o "$WORK/stored.json" "$BASE/dev-files/presets/$LIVE/preset.json"
+expect_eq "stored video metadata" "$(jq -c '[.video.file, .video.sha256, .wallpaper.file]' "$WORK/stored.json")" "[\"video.mp4\",\"$small_sha\",\"wallpaper.jpg\"]"
+status=$(upload "$TOKEN_VERA" "Live again" 34 33 -F "video=@$WORK/small.mp4;type=video/mp4" --form-string "videoSha256=$small_sha")
+expect_eq "same video and widgets is a duplicate" "$status/$(jq -r .error "$BODY")" "409/duplicate"
+status=$(upload "$TOKEN_VERA" "Big live" 35 35 -F "video=@$WORK/big.mp4;type=video/mp4" --form-string "videoSha256=$big_sha")
+expect_eq "25 MB video upload" "$status" 201
+BIG=$(jq -r .id "$BODY")
+curl -s -o "$WORK/gotbig.mp4" "$BASE/dev-files/releases/p-$BIG/video.mp4"
+expect_eq "chunked video bytes match" "$(sha256sum "$WORK/gotbig.mp4" | cut -d' ' -f1)" "$big_sha"
+expect_eq "image preset has no video" "$(req GET "/v1/presets/$ID3" '' >/dev/null; jq -c '[.video, .videoUrl, .overlayUrl]' "$BODY")" "[false,null,null]"
+expect_eq "delete live preset" "$(req DELETE "/v1/presets/$BIG" "$TOKEN_VERA")" 204
+expect_eq "chunked video gone" "$(curl -s -o /dev/null -w '%{http_code}' "$BASE/dev-files/releases/p-$BIG/video.mp4")" 404
+req GET /v1/me "$TOKEN_VERA" >/dev/null
+expect_eq "me counts video presets apart from images" "$(jq -c '[.quota.live, .quota.today, .quota.liveVideo, .quota.videosToday, .quota.videoToday]' "$BODY")" "[0,0,1,2,$((1048592 + 25 * 1024 * 1024 + 16))]"
+fake_video "$WORK/extra.mp4" 1024
+status=$(upload "$TOKEN_VERA" "Extra live" 41 41 -F "video=@$WORK/extra.mp4;type=video/mp4" \
+  --form-string "videoSha256=$(sha256sum "$WORK/extra.mp4" | cut -d' ' -f1)")
+expect_eq "daily video preset quota" "$status/$(jq -r .error "$BODY")" "429/quota_video"
+status=$(upload "$TOKEN_VERA" "Image still fine" 37 37)
+expect_eq "image uploads unaffected by video quota" "$status" 201
+
+echo "fonts"
+TOKEN_FIONA=$(login_as fiona)
+{ printf '\x00\x01\x00\x00'; head -c 2048 /dev/urandom; } > "$WORK/font.ttf"
+{ printf 'wOFF'; head -c 2048 /dev/urandom; } > "$WORK/notfont.ttf"
+font_sha=$(sha256sum "$WORK/font.ttf" | cut -d' ' -f1)
+status=$(FONT_FAMILY="My Font" upload "$TOKEN_FIONA" "Bad font" 50 50 -F "font=@$WORK/notfont.ttf")
+expect_eq "non-font rejected" "$status/$(jq -r .error "$BODY")" "422/invalid_font"
+status=$(FONT_FAMILY="My Font" upload "$TOKEN_FIONA" "With font" 51 51 -F "font=@$WORK/font.ttf")
+expect_eq "upload with font" "$status" 201
+FONTED=$(jq -r .id "$BODY")
+curl -s -o "$WORK/stored.json" "$BASE/dev-files/presets/$FONTED/preset.json"
+expect_eq "stored font metadata" "$(jq -c '[.font.file, .font.sha256, .font.url, .settings.theme.fontFamily]' "$WORK/stored.json")" \
+  "[\"font.ttf\",\"$font_sha\",\"$BASE/dev-files/releases/p-$FONTED/font.ttf\",\"My Font\"]"
+curl -s -o "$WORK/got.ttf" -w '%{content_type}' "$BASE/dev-files/releases/p-$FONTED/font.ttf" >"$WORK/ct"
+expect_eq "font content type" "$(cat "$WORK/ct")" font/ttf
+expect_eq "font bytes match" "$(sha256sum "$WORK/got.ttf" | cut -d' ' -f1)" "$font_sha"
+status=$(upload "$TOKEN_FIONA" "Font without family" 52 52 -F "font=@$WORK/font.ttf")
+expect_eq "font ignored without a font family" "$status/$(curl -s "$BASE/dev-files/presets/$(jq -r .id "$BODY")/preset.json" | jq 'has("font")')" "201/false"
+expect_eq "delete preset with font" "$(req DELETE "/v1/presets/$FONTED" "$TOKEN_FIONA")" 204
+expect_eq "font gone" "$(curl -s -o /dev/null -w '%{http_code}' "$BASE/dev-files/releases/p-$FONTED/font.ttf")" 404
+
+echo "video widgets"
+TOKEN_CLARA=$(login_as clara)
+fake_video "$WORK/clip.mp4" 4096
+fake_video "$WORK/bigclip.mp4" $((10 * 1024 * 1024))
+fake_video "$WORK/clip9.mp4" $((9 * 1024 * 1024))
+clip_sha=$(sha256sum "$WORK/clip.mp4" | cut -d' ' -f1)
+status=$(WITH_CLIP=1 upload "$TOKEN_CLARA" "Big clip" 60 60 -F "clip-0=@$WORK/bigclip.mp4;type=video/mp4")
+expect_eq "video widget over 10 MB rejected" "$status/$(jq -r .error "$BODY")" "413/too_large"
+status=$(WITH_CLIP=1 upload "$TOKEN_CLARA" "Bad clip" 61 61 -F "clip-0=@$WORK/notvideo.mp4;type=video/mp4")
+expect_eq "non-video widget clip rejected" "$status/$(jq -r .error "$BODY")" "422/invalid_video"
+status=$(WITH_CLIP=1 upload "$TOKEN_CLARA" "With clip" 62 62 -F "clip-0=@$WORK/clip.mp4;type=video/mp4")
+expect_eq "upload with video widget" "$status" 201
+CLIPPED=$(jq -r .id "$BODY")
+expect_eq "clip preset counts as image preset" "$(jq -r .video "$BODY")" false
+curl -s -o "$WORK/stored.json" "$BASE/dev-files/presets/$CLIPPED/preset.json"
+expect_eq "stored clip metadata" "$(jq -c '[.clips["clip-0"].file, .clips["clip-0"].sha256, (.widgets[] | select(.type == "video") | [.wClip, has("imagePath")])]' "$WORK/stored.json")" \
+  "[\"clip-0.mp4\",\"$clip_sha\",[\"clip-0\",false]]"
+curl -s -o "$WORK/gotclip.mp4" -w '%{content_type}' "$BASE/dev-files/releases/p-$CLIPPED/clip-0.mp4" >"$WORK/ct"
+expect_eq "clip content type" "$(cat "$WORK/ct")" video/mp4
+expect_eq "clip bytes match" "$(sha256sum "$WORK/gotclip.mp4" | cut -d' ' -f1)" "$clip_sha"
+status=$(WITH_CLIP=1 upload "$TOKEN_CLARA" "No clip file" 63 63)
+expect_eq "video widget without its clip keeps the widget" "$status/$(curl -s "$BASE/dev-files/presets/$(jq -r .id "$BODY")/preset.json" | jq -c '[has("clips"), (.widgets[] | select(.type == "video") | has("wClip"))]')" "201/[false,false]"
+nine=()
+for n in 0 1 2 3 4 5 6 7 8 9; do nine+=(-F "clip-$n=@$WORK/clip9.mp4;type=video/mp4"); done
+status=$(WITH_CLIP=10 upload "$TOKEN_CLARA" "Ten clips" 64 64 "${nine[@]}")
+expect_eq "upload with ten video widgets" "$status" 201
+status=$(WITH_CLIP=2 upload "$TOKEN_CLARA" "Over clip quota" 65 65 "${nine[@]:0:4}")
+expect_eq "daily video widget quota" "$status/$(jq -r .error "$BODY")" "429/quota_clip"
+expect_eq "me reports clip bytes" "$(req GET /v1/me "$TOKEN_CLARA" >/dev/null; jq -c '[.quota.clipToday, .quota.maxClipPerDay, .quota.videoToday]' "$BODY")" "[$((4112 + 10 * (9 * 1024 * 1024 + 16))),$((100 * 1024 * 1024)),0]"
+expect_eq "delete preset with clip" "$(req DELETE "/v1/presets/$CLIPPED" "$TOKEN_CLARA")" 204
+expect_eq "clip gone" "$(curl -s -o /dev/null -w '%{http_code}' "$BASE/dev-files/releases/p-$CLIPPED/clip-0.mp4")" 404
 
 echo
 echo "passed: $PASS  failed: $FAIL"

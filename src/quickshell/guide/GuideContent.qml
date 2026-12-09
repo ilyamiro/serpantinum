@@ -15,6 +15,26 @@ Item {
         return w ? w.currentItem() : null;
     }
 
+    function slotItemAtOrder(order) {
+        let n = 0;
+        for (let i = 0; i < contentRepeater.count; i++) {
+            let w = contentRepeater.itemAt(i);
+            if (!w) continue;
+            if (w.hasSubtabs) {
+                let count = w.subLoadersRepeater.count;
+                if (order >= n && order < n + count) {
+                    let sub = w.subLoadersRepeater.itemAt(order - n);
+                    return sub ? sub.item : null;
+                }
+                n += count;
+            } else {
+                if (order === n) return w.singleLoader.item;
+                n += 1;
+            }
+        }
+        return null;
+    }
+
     readonly property real searchHeaderHeight: popup.s(64)
 
     component TabSlotLoader: Loader {
@@ -24,6 +44,10 @@ Item {
         property string slotFile: ""
         property bool slotEnabled: true
         property bool slotCurrent: true
+        property var slotHost: null
+        property bool pendingRelease: false
+        property bool _keepAliveCounted: false
+        readonly property bool itemKeepAlive: !!(item && item.keepAlive === true)
 
         property int tabIndex: slotTabIndex
         property int subTabIndex: slotSubTabIndex
@@ -32,8 +56,37 @@ Item {
         anchors.fill: parent
         asynchronous: false
         active: slotEnabled
-        visible: slotEnabled && (slotCurrent || opacity > 0.001)
+        enabled: slotEnabled && slotCurrent
+        visible: slotEnabled && (slotCurrent || opacity > 0.001 || itemKeepAlive)
         opacity: slotCurrent && status === Loader.Ready ? 1.0 : 0.0
+
+        function syncKeepAliveCount() {
+            let want = slotLoader.itemKeepAlive;
+            if (want === slotLoader._keepAliveCounted) return;
+            slotLoader._keepAliveCounted = want;
+            if (slotLoader.slotHost) {
+                slotLoader.slotHost.keepAliveCount += want ? 1 : -1;
+            }
+        }
+
+        onSlotCurrentChanged: {
+            if (slotCurrent) pendingRelease = false;
+        }
+
+        onItemKeepAliveChanged: {
+            syncKeepAliveCount();
+            if (!itemKeepAlive && pendingRelease && !slotCurrent) {
+                pendingRelease = false;
+                release();
+            }
+        }
+
+        Component.onDestruction: {
+            if (_keepAliveCounted && slotHost) {
+                _keepAliveCounted = false;
+                slotHost.keepAliveCount = Math.max(0, slotHost.keepAliveCount - 1);
+            }
+        }
 
         Behavior on opacity {
             NumberAnimation { duration: 150; easing.type: Easing.OutCubic }
@@ -72,7 +125,12 @@ Item {
                 if (order === slotLoader.order) slotLoader.ensureLoaded();
             }
             function onReleaseTab(order) {
-                if (order === slotLoader.order && order !== popup.currentSlot) slotLoader.release();
+                if (order !== slotLoader.order || (popup.visible && order === popup.currentSlot)) return;
+                if (slotLoader.itemKeepAlive) {
+                    slotLoader.pendingRelease = true;
+                    return;
+                }
+                slotLoader.release();
             }
         }
     }
@@ -110,7 +168,9 @@ Item {
             }
 
             property bool isCurrent: popup.currentTab === parentTabIndex
-            visible: isCurrent || opacity > 0.001
+            property int keepAliveCount: 0
+            enabled: isCurrent
+            visible: isCurrent || opacity > 0.001 || keepAliveCount > 0
             opacity: isCurrent ? 1.0 : 0.0
 
             Behavior on opacity {
@@ -133,6 +193,7 @@ Item {
 
             TabSlotLoader {
                 id: singleTabLoader
+                slotHost: tabContentWrapper
                 slotTabIndex: tabContentWrapper.parentTabIndex
                 slotSubTabIndex: -1
                 slotFile: tabContentWrapper.tabData.file || ""
@@ -146,6 +207,7 @@ Item {
 
                 delegate: TabSlotLoader {
                     id: subTabLoader
+                    slotHost: tabContentWrapper
                     required property int index
                     required property var modelData
                     property int subIndex: index
@@ -179,6 +241,7 @@ Item {
             z: -1
             anchors.fill: parent
             standalone: true
+            surfaceEnabled: searchOverlay.visible
             topLeftRadius: parent.topLeftRadius
             topRightRadius: parent.topRightRadius
             bottomLeftRadius: parent.bottomLeftRadius

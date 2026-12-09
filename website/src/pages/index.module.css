@@ -78,6 +78,13 @@
   gap: 0.75rem;
 }
 
+.heroNote {
+  margin: 1rem auto 0;
+  font-size: 0.9rem;
+  color: var(--ifm-font-color-base);
+  opacity: 0.7;
+}
+
 .installBox {
   display: inline-flex;
   align-items: center;
@@ -210,6 +217,10 @@
   transform: translate3d(0, 0, 0);
   animation: waveFloat 4.8s infinite cubic-bezier(0.445, 0.05, 0.55, 0.95);
   animation-delay: calc(var(--char-index) * -0.26s);
+}
+
+.heroOffscreen .waveChar {
+  animation-play-state: paused;
 }
 
 @keyframes waveFloat {

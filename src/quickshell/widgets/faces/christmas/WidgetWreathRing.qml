@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import "../../../"
+import "../../../reusables"
 
 Item {
     id: wreath
@@ -19,10 +20,13 @@ Item {
     readonly property real cx: width / 2
     readonly property real cy: height / 2
     readonly property real ringR: Math.max(8, diameter / 2 * (1 - insetRatio) - 2.6 * u)
+    readonly property var lightPalette: [Festive.red, Festive.gold, Festive.blue, Festive.green]
 
     Canvas {
         id: pineRing
-        anchors.fill: parent
+        anchors.centerIn: parent
+        width: Math.min(parent.width, Math.ceil(wreath.diameter + 8 * wreath.u))
+        height: Math.min(parent.height, Math.ceil(wreath.diameter + 8 * wreath.u))
         visible: wreath.diameter >= 36
         property color pine: Festive.green
         property color berry: Festive.red
@@ -63,6 +67,7 @@ Item {
 
             let n = Math.max(24, Math.min(110, Math.round((2 * Math.PI * r) / (2.5 * u))));
             let needle = 2.6 * u;
+            let segs = [[], [], []];
             for (let k = 0; k < n; k++) {
                 let a = (k / n) * Math.PI * 2;
                 let px = cx + Math.cos(a) * r;
@@ -71,11 +76,18 @@ Item {
                 let side = (k % 2 === 0) ? 1 : -1;
                 let na = tang + side * (0.65 + rnd() * 0.45);
                 let len = needle * (0.65 + rnd() * 0.45);
-                ctx.strokeStyle = (k % 3 === 0) ? light : (k % 3 === 1 ? mid : dark);
-                ctx.lineWidth = Math.max(0.65, 0.78 * u);
+                segs[k % 3].push(px, py, px + Math.cos(na) * len, py + Math.sin(na) * len);
+            }
+            let cols = [light, mid, dark];
+            ctx.lineWidth = Math.max(0.65, 0.78 * u);
+            for (let c = 0; c < 3; c++) {
+                let s = segs[c];
+                ctx.strokeStyle = cols[c];
                 ctx.beginPath();
-                ctx.moveTo(px, py);
-                ctx.lineTo(px + Math.cos(na) * len, py + Math.sin(na) * len);
+                for (let j = 0; j < s.length; j += 4) {
+                    ctx.moveTo(s[j], s[j + 1]);
+                    ctx.lineTo(s[j + 2], s[j + 3]);
+                }
                 ctx.stroke();
             }
 
@@ -120,37 +132,45 @@ Item {
         }
     }
 
+    FestiveTimeline {
+        id: glowTimeline
+        running: wreath.running && wreath.visible && wreath.diameter >= 64 && wreath.lightCount > 0
+    }
+
     Repeater {
         model: wreath.diameter >= 64 ? Math.max(0, Math.min(12, wreath.lightCount)) : 0
         delegate: Item {
             id: rimLight
             required property int index
             readonly property int total: Math.max(1, Math.min(12, wreath.lightCount))
-            readonly property var colors: [Festive.red, Festive.gold, Festive.blue, Festive.green]
-            readonly property color lightColor: colors[index % colors.length]
+            readonly property color lightColor: wreath.lightPalette[index % wreath.lightPalette.length]
             readonly property real angle: (index / total) * Math.PI * 2 + Math.PI / total
             readonly property real dotSize: Math.max(2.2, 3.0 * wreath.u)
-            property real glow: 1.0
+            readonly property real delayMs: (index * 370) % 1400
+            readonly property real halfMs: 850 + index * 90
+            readonly property real totalMs: delayMs + halfMs * 2
+            readonly property real glow: {
+                if (!glowTimeline.running) return 1.0;
+                let t = (glowTimeline.elapsed * 1000) % rimLight.totalMs;
+                if (t < rimLight.delayMs) return 1.0;
+                t -= rimLight.delayMs;
+                if (t < rimLight.halfMs) return 1.0 - 0.7 * (0.5 - 0.5 * Math.cos(Math.PI * (t / rimLight.halfMs)));
+                t -= rimLight.halfMs;
+                return 0.3 + 0.7 * (0.5 - 0.5 * Math.cos(Math.PI * (t / rimLight.halfMs)));
+            }
 
             width: dotSize * 3.0
             height: width
             x: wreath.cx + Math.cos(angle) * wreath.ringR - width / 2
             y: wreath.cy + Math.sin(angle) * wreath.ringR - height / 2
 
-            SequentialAnimation on glow {
-                running: wreath.running && wreath.visible
-                loops: Animation.Infinite
-                PauseAnimation { duration: (rimLight.index * 370) % 1400 }
-                NumberAnimation { to: 0.3; duration: 850 + rimLight.index * 90; easing.type: Easing.InOutSine }
-                NumberAnimation { to: 1.0; duration: 850 + rimLight.index * 90; easing.type: Easing.InOutSine }
-            }
-
             Rectangle {
                 anchors.centerIn: parent
                 width: parent.width
                 height: width
                 radius: width / 2
-                color: Qt.rgba(rimLight.lightColor.r, rimLight.lightColor.g, rimLight.lightColor.b, 0.25 * rimLight.glow)
+                color: rimLight.lightColor
+                opacity: 0.25 * rimLight.glow
             }
 
             Rectangle {

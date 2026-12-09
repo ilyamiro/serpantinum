@@ -62,6 +62,9 @@ Item {
     property string minute: ""
     property string second: ""
     property string amPm: ""
+    property int currentHour24: 0
+    property int currentMinuteInt: 0
+    property real minuteEpochMs: 0
     readonly property alias hours: root.hour
     readonly property alias minutes: root.minute
     readonly property alias seconds: root.second
@@ -85,6 +88,7 @@ Item {
     property string month: ""
     property string monthShort: ""
     property string year: ""
+    property string dateKey: ""
 
     function format(pattern, dateObj) {
         return Qt.formatDateTime(dateObj || now, pattern);
@@ -117,11 +121,18 @@ Item {
         let minuteKey = d.getHours() * 60 + d.getMinutes();
         if (forceAll || root._lastMinuteKey !== minuteKey) {
             root._lastMinuteKey = minuteKey;
+            root.currentHour24 = d.getHours();
+            root.currentMinuteInt = d.getMinutes();
+            root.minuteEpochMs = d.getTime();
 
             let curMin = Qt.formatDateTime(d, minuteFormat);
             if (root.minute !== curMin) root.minute = curMin;
 
             let curHour = Qt.formatDateTime(d, hourFormat);
+            if (amPmFormat !== "" && hourFormat.charAt(0) === "h") {
+                let h12 = String(d.getHours() % 12 || 12);
+                curHour = hourFormat === "hh" ? h12.padStart(2, "0") : h12;
+            }
             if (root.hour !== curHour) root.hour = curHour;
 
             let curAmPm = amPmFormat !== "" ? Qt.formatDateTime(d, amPmFormat) : "";
@@ -147,6 +158,7 @@ Item {
             root.month = d.toLocaleDateString(loc, "MMMM");
             root.monthShort = d.toLocaleDateString(loc, "MMM");
             root.year = Qt.formatDateTime(d, "yyyy");
+            root.dateKey = Qt.formatDate(d, "yyyy-MM-dd");
         }
 
         syncTimer(d);

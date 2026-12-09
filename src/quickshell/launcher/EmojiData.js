@@ -18184,10 +18184,21 @@ var emojis = [
   }
 ];
 
+var _lowerNames = null;
+
+function _ensureIndex() {
+    if (_lowerNames !== null) return;
+    _lowerNames = new Array(emojis.length);
+    for (var i = 0; i < emojis.length; i++) {
+        _lowerNames[i] = emojis[i].name.toLowerCase();
+    }
+}
+
 function search(query, limit) {
     if (!query || query.trim() === '') {
         return limit ? emojis.slice(0, limit) : emojis;
     }
+    _ensureIndex();
     var q = query.toLowerCase().trim();
     var words = q.split(/\s+/).filter(function(w) { return w.length > 0; });
     var results = [];
@@ -18195,7 +18206,7 @@ function search(query, limit) {
 
     for (var i = 0; i < emojis.length; i++) {
         var e = emojis[i];
-        var nameLower = e.name.toLowerCase();
+        var nameLower = _lowerNames[i];
         var matchScore = 0;
         var allMatched = true;
 
@@ -18216,8 +18227,9 @@ function search(query, limit) {
                 matchScore += 1500;
                 wordMatched = true;
             } else {
-                for (var k = 0; k < e.keywords.length; k++) {
-                    var kw = e.keywords[k];
+                var kws = e.keywords;
+                for (var k = 0; k < kws.length; k++) {
+                    var kw = kws[k];
                     if (kw === word) {
                         matchScore += 2000;
                         wordMatched = true;

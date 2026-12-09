@@ -1,8 +1,9 @@
 import QtQuick
 import Quickshell
 import Quickshell.Io
-import "faces"
+import Quickshell.Wayland
 import "../"
+import "../reusables"
 import "../singletons/widgetcontrols"
 
 Item {
@@ -14,8 +15,11 @@ Item {
 
     property bool isRedacting: false
 
-    function s(val) {
-        return Math.round(Scaler.s(val));
+    Component.onDestruction: {
+        if (saveTimer.running) {
+            saveTimer.stop();
+            loaderRoot.saveNow();
+        }
     }
 
     function resolveScreen() {
@@ -43,10 +47,30 @@ Item {
         return false;
     }
 
+    function flushPendingWidgets() {
+        if (loaderRoot._pendingWidgets.length === 0) return;
+        let pending = loaderRoot._pendingWidgets;
+        loaderRoot._pendingWidgets = [];
+        for (let i = 0; i < pending.length; i++) {
+            widgetsModel.append(pending[i]);
+        }
+    }
+
     function findWidgetIndex(widgetId) {
         let target = String(widgetId || "").trim();
         for (let i = 0; i < widgetsModel.count; i++) {
             if (String(widgetsModel.get(i).wId).trim() === target) return i;
+        }
+        if (loaderRoot._pendingWidgets.length > 0) {
+            for (let i = 0; i < loaderRoot._pendingWidgets.length; i++) {
+                if (String(loaderRoot._pendingWidgets[i].wId).trim() === target) {
+                    loaderRoot.flushPendingWidgets();
+                    for (let j = 0; j < widgetsModel.count; j++) {
+                        if (String(widgetsModel.get(j).wId).trim() === target) return j;
+                    }
+                    break;
+                }
+            }
         }
         return -1;
     }
@@ -128,7 +152,7 @@ Item {
 
         let type = item.wType || item.type || WidgetRegistry.defaultType;
         let variant = item.wVariant || item.variant || WidgetRegistry.defaultVariant(type);
-        let defSize = WidgetRegistry.defaultSize(type);
+        let defSize = WidgetRegistry.defaultSize(type, variant);
 
         let isStretchW = !!(item.stretchWidth || item.wStretchWidth);
         let isStretchH = !!(item.stretchHeight || item.wStretchHeight);
@@ -183,17 +207,37 @@ Item {
         };
     }
 
+    property var _pendingWidgets: []
+
+    FrameAnimation {
+        id: widgetAddPacer
+        running: loaderRoot._pendingWidgets.length > 0
+        onTriggered: {
+            let batch = loaderRoot._pendingWidgets;
+            if (batch.length === 0) return;
+            widgetsModel.append(batch[0]);
+            loaderRoot._pendingWidgets = batch.slice(1);
+        }
+    }
+
     function applyWidgetsArray(list, forceSave) {
         if (!Array.isArray(list)) return;
+        loaderRoot._pendingWidgets = [];
         widgetsModel.clear();
         let needSave = !!forceSave;
         let sw = loaderRoot.getScreenWidth();
         let sh = loaderRoot.getScreenHeight();
+        let records = [];
 
         for (let i = 0; i < list.length; i++) {
             let norm = loaderRoot.normalizeWidgetRecord(list[i], i, sw, sh);
             if (norm.generatedId) needSave = true;
-            widgetsModel.append(norm.record);
+            records.push(norm.record);
+        }
+
+        if (records.length > 0) {
+            widgetsModel.append(records[0]);
+            if (records.length > 1) loaderRoot._pendingWidgets = records.slice(1);
         }
 
         if (needSave) loaderRoot.saveNow();
@@ -206,6 +250,9 @@ Item {
             let item = widgetsModel.get(i);
             if (item.isRemoving) continue;
             data.push(loaderRoot.toJson(item));
+        }
+        for (let i = 0; i < loaderRoot._pendingWidgets.length; i++) {
+            data.push(loaderRoot.toJson(loaderRoot._pendingWidgets[i]));
         }
         layoutFile.save(data);
     }
@@ -220,10 +267,14 @@ Item {
             if (Array.isArray(data)) {
                 loaderRoot.applyWidgetsArray(data, false);
             } else if (data === null) {
+                loaderRoot._pendingWidgets = [];
                 widgetsModel.clear();
             }
         }
-        onLoadFailed: widgetsModel.clear()
+        onLoadFailed: {
+            loaderRoot._pendingWidgets = [];
+            widgetsModel.clear();
+        }
     }
 
     Timer {
@@ -290,7 +341,7 @@ Item {
             let idx = loaderRoot.findWidgetIndex(widgetId);
             if (idx < 0) return;
             widgetsModel.setProperty(idx, "wVariant", variant);
-            loaderRoot.saveNow();
+            saveTimer.restart();
         }
 
         function onImagePathChanged(monitor, widgetId, imagePath) {
@@ -298,12 +349,12 @@ Item {
             let idx = loaderRoot.findWidgetIndex(widgetId);
             if (idx < 0) return;
             widgetsModel.setProperty(idx, "wImagePath", imagePath);
-            loaderRoot.saveNow();
+            saveTimer.restart();
         }
 
         function onPropertyChanged(monitor, widgetId, propName, val) {
-            if (!loaderRoot.isTargetMonitor(monitor)) return;
-            if (WidgetRegistry.standardKeys.includes(propName)) return;
+            if (monitor && !loaderRoot.isTargetMonitor(monitor)) return;
+            if (WidgetRegistry.isStandardKey(propName)) return;
             let idx = loaderRoot.findWidgetIndex(widgetId);
             if (idx < 0) return;
             let p = loaderRoot.cloneProps(widgetsModel.get(idx).wProps);
@@ -316,8 +367,8 @@ Item {
             if (!loaderRoot.isTargetMonitor(monitor)) return;
             let target = String(widgetId).trim();
             if (loaderRoot.findWidgetIndex(target) >= 0) return;
-            let defSize = WidgetRegistry.defaultSize(type);
             let finalVariant = (variant && variant !== "") ? variant : WidgetRegistry.defaultVariant(type);
+            let defSize = WidgetRegistry.defaultSize(type, finalVariant, loaderRoot.resolveScreen());
             widgetsModel.append({
                 wType: type,
                 wVariant: finalVariant,
@@ -334,7 +385,7 @@ Item {
                 wProps: {},
                 isRemoving: false
             });
-            loaderRoot.saveNow();
+            saveTimer.restart();
         }
 
         function onWidgetRemoved(monitor, widgetId) {
@@ -342,23 +393,22 @@ Item {
             let idx = loaderRoot.findWidgetIndex(widgetId);
             if (idx < 0) return;
             widgetsModel.remove(idx, 1);
-            loaderRoot.saveNow();
+            saveTimer.restart();
         }
 
         function onWidgetsCleared(monitor) {
             if (!loaderRoot.isTargetMonitor(monitor)) return;
+            loaderRoot._pendingWidgets = [];
             widgetsModel.clear();
-            loaderRoot.saveNow();
+            saveTimer.restart();
         }
 
         function onBringToFrontRequested(monitor, widgetId) {
             if (!loaderRoot.isTargetMonitor(monitor)) return;
             let idx = loaderRoot.findWidgetIndex(widgetId);
             if (idx < 0 || idx >= widgetsModel.count - 1) return;
-            let obj = loaderRoot.toRecord(widgetsModel.get(idx));
-            widgetsModel.remove(idx, 1);
-            widgetsModel.append(obj);
-            loaderRoot.saveNow();
+            widgetsModel.move(idx, widgetsModel.count - 1, 1);
+            saveTimer.restart();
         }
 
         function onRedactModeChanged(monitor, active) {
@@ -495,28 +545,101 @@ Item {
                 if (item.isRemoving) continue;
                 data.push(loaderRoot.toJson(item));
             }
+            for (let i = 0; i < loaderRoot._pendingWidgets.length; i++) {
+                data.push(loaderRoot.toJson(loaderRoot._pendingWidgets[i]));
+            }
             return JSON.stringify(data);
         }
     }
 
-    Instantiator {
-        id: widgetInstantiator
-        model: widgetsModel
-        delegate: Widget {
-            screen: loaderRoot.screen
-            isRedacting: loaderRoot.isRedacting
-            visible: !loaderRoot.isRedacting && !(model.isRemoving || false)
-            wId: model.wId
-            wType: model.wType
-            wVariant: model.wVariant
-            wX: model.wX
-            wY: model.wY
-            wWidth: model.wWidth
-            wHeight: model.wHeight
-            wOpacity: model.wOpacity !== undefined ? model.wOpacity : 1.0
-            wRotation: (model.wRotation !== undefined && !isNaN(model.wRotation)) ? model.wRotation : 0
-            wImagePath: model.wImagePath || ""
-            customProps: model.wProps || ({})
+    PanelWindow {
+        id: hostWindow
+        screen: loaderRoot.screen
+        visible: !loaderRoot.isRedacting && widgetsModel.count > 0
+        color: "transparent"
+
+        WlrLayershell.namespace: "qs-widgets-" + loaderRoot.safeMonitorName
+        WlrLayershell.layer: WlrLayer.Bottom
+        WlrLayershell.keyboardFocus: hostWindow.anyKeyboardFocus ? Compositor.interactiveKeyboardFocus : WlrKeyboardFocus.None
+
+        exclusionMode: ExclusionMode.Ignore
+        focusable: hostWindow.anyKeyboardFocus
+
+        anchors {
+            top: true
+            bottom: true
+            left: true
+            right: true
+        }
+
+        property bool anyKeyboardFocus: false
+        property bool _syncQueued: false
+        property bool _destroyed: false
+        readonly property Item glassWallpaperProvider: hostWallpaperProvider
+
+        Component.onDestruction: _destroyed = true
+
+        WallpaperLayerProvider {
+            id: hostWallpaperProvider
+            hostScreen: loaderRoot.screen
+            active: hostWindow.visible && ThemeBackend.blurBackground
+        }
+
+        function queueSync() {
+            if (_syncQueued) return;
+            _syncQueued = true;
+            Qt.callLater(syncHostState);
+        }
+
+        function syncHostState() {
+            if (_destroyed) return;
+            _syncQueued = false;
+            let focus = false;
+            hostMask.regions.length = 0;
+            for (let i = 0; i < widgetRepeater.count; i++) {
+                let w = widgetRepeater.itemAt(i);
+                if (!w) continue;
+                if (w.effectiveKeyboardFocus) focus = true;
+                if (w.inputMaskRegion) hostMask.regions.push(w.inputMaskRegion);
+            }
+            hostWindow.anyKeyboardFocus = focus;
+        }
+
+        onAnyKeyboardFocusChanged: {
+            if (anyKeyboardFocus && typeof hostWindow.requestActivate === "function") {
+                hostWindow.requestActivate();
+            }
+        }
+
+        Region {
+            id: hostMask
+        }
+
+        mask: hostMask
+
+        Repeater {
+            id: widgetRepeater
+            model: widgetsModel
+            onItemAdded: hostWindow.queueSync()
+            onItemRemoved: hostWindow.queueSync()
+            delegate: Widget {
+                z: index
+                screen: loaderRoot.screen
+                isRedacting: loaderRoot.isRedacting
+                visible: !loaderRoot.isRedacting && !(model.isRemoving || false)
+                wId: model.wId
+                wType: model.wType
+                wVariant: model.wVariant
+                wX: model.wX
+                wY: model.wY
+                wWidth: model.wWidth
+                wHeight: model.wHeight
+                wOpacity: model.wOpacity !== undefined ? model.wOpacity : 1.0
+                wRotation: (model.wRotation !== undefined && !isNaN(model.wRotation)) ? model.wRotation : 0
+                wImagePath: model.wImagePath || ""
+                customProps: model.wProps || ({})
+                onEffectiveKeyboardFocusChanged: hostWindow.queueSync()
+            }
         }
     }
 }

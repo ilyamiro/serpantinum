@@ -13,7 +13,7 @@ Item {
     readonly property Item inputItem: hitArea
     property int snakeLength: 48
     property real snakeSpeed: 1
-    readonly property bool christmasRunning: Festive.decorations && root.visible
+    readonly property bool christmasRunning: Festive.decorations && root.visible && !root.previewMode
 
     property real minWidth: root.previewMode ? 50 : Math.round(Screen.width * Math.SQRT1_2 / 2)
     property real minHeight: root.previewMode ? 50 : Math.round(Screen.height * Math.SQRT1_2 / 2)
@@ -30,7 +30,8 @@ Item {
     Snake {
         id: snake
         anchors.fill: parent
-        running: root.visible
+        running: root.visible && !root.previewMode
+        renderStaticFrame: root.previewMode
         simKey: root.previewMode || root.widgetId === "" ? "" : "widget-" + root.widgetId
         segments: root.snakeLength
         speed: root.snakeSpeed

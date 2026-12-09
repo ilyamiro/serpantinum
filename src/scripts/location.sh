@@ -47,10 +47,10 @@ try_ipapi() {
             ip: (.ip // null),
             latitude: .latitude,
             longitude: .longitude,
-            city: (.city // "Unknown"),
-            region: (.region // "Unknown"),
+            city: (.city // null),
+            region: (.region // null),
             region_code: (.region_code // null),
-            country_name: (.country_name // "Unknown"),
+            country_name: (.country_name // null),
             country_code: (.country_code // null),
             postal: (.postal // null),
             timezone: (.timezone // "UTC"),
@@ -75,10 +75,10 @@ try_ip_api_com() {
             ip: (.query // null),
             latitude: .lat,
             longitude: .lon,
-            city: (.city // "Unknown"),
-            region: (.regionName // "Unknown"),
+            city: (.city // null),
+            region: (.regionName // null),
             region_code: (.region // null),
-            country_name: (.country // "Unknown"),
+            country_name: (.country // null),
             country_code: (.countryCode // null),
             postal: (.zip // null),
             timezone: (.timezone // "UTC"),
@@ -103,10 +103,10 @@ try_ipwhois() {
             ip: (.ip // null),
             latitude: .latitude,
             longitude: .longitude,
-            city: (.city // "Unknown"),
-            region: (.region // "Unknown"),
+            city: (.city // null),
+            region: (.region // null),
             region_code: (.region_code // null),
-            country_name: (.country // "Unknown"),
+            country_name: (.country // null),
             country_code: (.country_code // null),
             postal: (.postal // null),
             timezone: (.timezone.id // "UTC"),
@@ -182,7 +182,7 @@ resolve_location() {
     else
         log_debug "No location data or config available. Defaulting to fallback payload."
         local fallback
-        fallback='{"latitude": 0.0, "longitude": 0.0, "city": "Unknown", "region": "Unknown", "country_name": "Unknown", "timezone": "UTC", "updated_at": 0}'
+        fallback='{"latitude": 0.0, "longitude": 0.0, "city": "", "region": "", "country_name": "", "timezone": "UTC", "updated_at": 0}'
         save_location "$fallback"
         echo "$fallback"
     fi

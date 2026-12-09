@@ -16,8 +16,9 @@ Item {
     anchors.fill: parent
 
     property bool previewMode: false
+    property real surfaceOpacity: 1.0
 
-    readonly property bool christmasRunning: Festive.decorations && root.visible
+    readonly property bool christmasRunning: Festive.decorations && root.visible && !root.previewMode
     readonly property real decorU: Math.max(0.5, Math.min(root.width, root.height) / 140)
 
     property real minWidth: 150
@@ -38,21 +39,16 @@ Item {
     property bool showTime: true
     property bool showArtist: true
     property bool showBars: true
+    property bool showVisualizer: true
 
-    property bool isVisVisible: visible && showBars
+    property bool isVisVisible: visible && showBars && showVisualizer && !previewMode
 
-    property bool isSubscribed: false
-
-    onIsVisVisibleChanged: updateSubscription()
-
-    function updateSubscription() {
-        if (isVisVisible && !isSubscribed) {
-            isSubscribed = true;
-            Spectrum.registerConsumer();
-        } else if (!isVisVisible && isSubscribed) {
-            isSubscribed = false;
-            Spectrum.unregisterConsumer();
-        }
+    SubscriptionGate {
+        id: spectrumGate
+        target: Spectrum
+        acquire: "registerConsumer"
+        release: "unregisterConsumer"
+        wanted: root.isVisVisible
     }
 
     function updateVisibility() {
@@ -69,17 +65,7 @@ Item {
         else if (height <= 48) showBars = false;
     }
 
-    Component.onCompleted: {
-        updateVisibility();
-        updateSubscription();
-    }
-
-    Component.onDestruction: {
-        if (isSubscribed) {
-            isSubscribed = false;
-            Spectrum.unregisterConsumer();
-        }
-    }
+    Component.onCompleted: updateVisibility()
 
     onHeightChanged: updateVisibility()
     onWidthChanged: updateVisibility()
@@ -101,17 +87,19 @@ Item {
     Rectangle {
         id: bgContainer
         anchors.fill: parent
-        color: Qt.alpha(ThemeBackend.surface0, ThemeBackend.elementOpacity)
+        color: Qt.alpha(ThemeBackend.surface0, ThemeBackend.elementOpacity * root.surfaceOpacity)
         radius: ThemeBackend.borderRadius
 
         WallpaperBlur {
             z: -1
+            opacity: root.surfaceOpacity
             anchors.fill: parent
             radius: parent.radius
         }
 
         Loader {
             active: Festive.decorations
+            opacity: root.surfaceOpacity
             anchors.fill: parent
             sourceComponent: Rectangle {
                 radius: bgContainer.radius
@@ -130,13 +118,13 @@ Item {
             anchors.fill: parent
             radius: bgContainer.radius
             visible: false
-            layer.enabled: true
+            layer.enabled: root.visible && root.showBars && root.showVisualizer && width > 0 && height > 0
         }
 
         Item {
             anchors.fill: parent
-            visible: root.showBars
-            layer.enabled: true
+            visible: root.showBars && root.showVisualizer
+            layer.enabled: bgMask.layer.enabled
             layer.effect: MultiEffect {
                 maskEnabled: true
                 maskSource: bgMask
@@ -147,7 +135,7 @@ Item {
                 anchors.right: parent.right
                 anchors.bottom: parent.bottom
                 height: Math.max(20, parent.height * 0.55)
-                active: root.isSubscribed
+                active: spectrumGate.active
                 count: root.activeBars
                 spacing: root.barSpacing
                 rise: 0.5
@@ -188,13 +176,14 @@ Item {
                     anchors.fill: parent
                     radius: artRect.radius
                     visible: false
-                    layer.enabled: true
+                    layer.enabled: root.visible && root.showArt && artImg.opacity > 0.001 && width > 0 && height > 0
                 }
 
                 Item {
                     id: artMaskedContainer
                     anchors.fill: parent
-                    layer.enabled: true
+                    visible: artImg.opacity > 0.001
+                    layer.enabled: artMask.layer.enabled
                     layer.effect: MultiEffect {
                         maskEnabled: true
                         maskSource: artMask

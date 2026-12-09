@@ -15,30 +15,45 @@ Item {
     readonly property real lineWidth: s(1)
     readonly property real capLength: s(7)
 
+    readonly property int guideCount: snapOverlay.guideLines ? snapOverlay.guideLines.length : 0
+    readonly property int measureCount: snapOverlay.measureLines ? snapOverlay.measureLines.length : 0
+    property int guidePoolSize: 0
+    property int measurePoolSize: 0
+
+    onGuideCountChanged: if (guideCount > guidePoolSize) guidePoolSize = guideCount
+    onMeasureCountChanged: if (measureCount > measurePoolSize) measurePoolSize = measureCount
+
     Repeater {
-        model: snapOverlay.guideLines
+        model: snapOverlay.guidePoolSize
         delegate: Rectangle {
-            x: modelData.x
-            y: modelData.y
-            width: modelData.w
-            height: modelData.h
+            required property int index
+            readonly property var entry: (snapOverlay.guideLines && index < snapOverlay.guideLines.length) ? snapOverlay.guideLines[index] : null
+            visible: entry !== null
+            x: entry && entry.x !== undefined ? entry.x : 0
+            y: entry && entry.y !== undefined ? entry.y : 0
+            width: entry && entry.w !== undefined ? entry.w : 0
+            height: entry && entry.h !== undefined ? entry.h : 0
             color: ThemeBackend.mauve
         }
     }
 
     Repeater {
-        model: snapOverlay.measureLines
+        model: snapOverlay.measurePoolSize
         delegate: Item {
             id: measure
-            readonly property bool horizontal: modelData.horizontal
+            required property int index
+            readonly property var entry: (snapOverlay.measureLines && index < snapOverlay.measureLines.length) ? snapOverlay.measureLines[index] : null
+            readonly property bool horizontal: !!(entry && entry.horizontal)
+            readonly property real lineLen: entry && entry.length !== undefined ? entry.length : 0
             readonly property bool labelFits: horizontal
-                ? modelData.length >= measureLabel.width + snapOverlay.capLength * 2
-                : modelData.length >= measureLabel.height + snapOverlay.capLength * 2
+                ? lineLen >= measureLabel.width + snapOverlay.capLength * 2
+                : lineLen >= measureLabel.height + snapOverlay.capLength * 2
 
-            x: modelData.x
-            y: modelData.y
-            width: horizontal ? modelData.length : 0
-            height: horizontal ? 0 : modelData.length
+            visible: entry !== null
+            x: entry && entry.x !== undefined ? entry.x : 0
+            y: entry && entry.y !== undefined ? entry.y : 0
+            width: horizontal ? lineLen : 0
+            height: horizontal ? 0 : lineLen
 
             Rectangle {
                 x: measure.horizontal ? 0 : -width / 2
@@ -48,15 +63,20 @@ Item {
                 color: ThemeBackend.mauve
             }
 
-            Repeater {
-                model: 2
-                delegate: Rectangle {
-                    width: measure.horizontal ? snapOverlay.lineWidth : snapOverlay.capLength
-                    height: measure.horizontal ? snapOverlay.capLength : snapOverlay.lineWidth
-                    x: measure.horizontal ? index * measure.width - width / 2 : -width / 2
-                    y: measure.horizontal ? -height / 2 : index * measure.height - height / 2
-                    color: ThemeBackend.mauve
-                }
+            Rectangle {
+                width: measure.horizontal ? snapOverlay.lineWidth : snapOverlay.capLength
+                height: measure.horizontal ? snapOverlay.capLength : snapOverlay.lineWidth
+                x: -width / 2
+                y: -height / 2
+                color: ThemeBackend.mauve
+            }
+
+            Rectangle {
+                width: measure.horizontal ? snapOverlay.lineWidth : snapOverlay.capLength
+                height: measure.horizontal ? snapOverlay.capLength : snapOverlay.lineWidth
+                x: measure.horizontal ? measure.width - width / 2 : -width / 2
+                y: measure.horizontal ? -height / 2 : measure.height - height / 2
+                color: ThemeBackend.mauve
             }
 
             Rectangle {
@@ -75,7 +95,7 @@ Item {
                 Text {
                     id: measureText
                     anchors.centerIn: parent
-                    text: modelData.value
+                    text: measure.entry && measure.entry.value !== undefined ? measure.entry.value : ""
                     font.family: ThemeBackend.fontFamily
                     font.pixelSize: snapOverlay.s(11)
                     font.bold: true

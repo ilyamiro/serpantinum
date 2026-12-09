@@ -55,7 +55,18 @@ gamma_installed() {
 }
 
 gamma_running() {
-    gamma_installed 2>/dev/null && serpantinum-gamma status >/dev/null 2>&1
+    gamma_installed 2>/dev/null || return 1
+    local rc=0
+    serpantinum-gamma running >/dev/null 2>&1 || rc=$?
+    if [[ "$rc" -eq 2 ]]; then
+        serpantinum-gamma status >/dev/null 2>&1
+        return $?
+    fi
+    return "$rc"
+}
+
+is_zero_coords() {
+    [[ "$1" =~ ^-?0+(\.0+)?$ && "$2" =~ ^-?0+(\.0+)?$ ]]
 }
 
 target_args() {
@@ -104,7 +115,7 @@ gamma_set_auto() {
     gamma_start || return 1
     target_args "$output"
 
-    if awk -v lat="$lat" -v lon="$lon" 'BEGIN { exit !(lat == 0 && lon == 0) }'; then
+    if is_zero_coords "$lat" "$lon"; then
         gamma location clear || return 1
     else
         gamma location "$lat" "$lon" || return 1
@@ -113,6 +124,70 @@ gamma_set_auto() {
     log "Following the schedule on ${output:-every output} (night_temp=$temp lat=$lat lon=$lon)."
     gamma fallback "$FALLBACK_DAY_START" "$FALLBACK_NIGHT_START" &&
         gamma auto on "${TARGET[@]}" --day "$DAY_TEMP" --night "$temp"
+}
+
+gamma_apply() {
+    local lat="$1" lon="$2"
+    shift 2
+    local specs=("$@")
+    [[ ${#specs[@]} -gt 0 ]] || usage
+
+    local needs_start=0 has_auto=0 spec action
+    for spec in "${specs[@]}"; do
+        if [[ "$spec" == *=* ]]; then
+            action="${spec#*=}"
+        else
+            action="$spec"
+        fi
+        if [[ "$action" != "reset" ]]; then
+            needs_start=1
+        fi
+        if [[ "$action" == auto:* ]]; then
+            has_auto=1
+        fi
+    done
+
+    if [[ "$needs_start" -eq 0 ]]; then
+        gamma_running || return 0
+    else
+        gamma_start || return 1
+    fi
+
+    local opts=()
+    if [[ "$has_auto" -eq 1 ]]; then
+        if is_zero_coords "$lat" "$lon"; then
+            opts+=(--location clear)
+        else
+            opts+=(--location "$lat,$lon")
+        fi
+        opts+=(--fallback "$FALLBACK_DAY_START,$FALLBACK_NIGHT_START")
+    fi
+
+    local rc=0
+    gamma apply "${opts[@]}" "${specs[@]}" || rc=$?
+    if [[ "$rc" -ne 2 ]]; then
+        return "$rc"
+    fi
+
+    local output rest night
+    for spec in "${specs[@]}"; do
+        if [[ "$spec" == *=* ]]; then
+            output="${spec%%=*}"
+            action="${spec#*=}"
+        else
+            output=""
+            action="$spec"
+        fi
+        if [[ "$action" == "reset" ]]; then
+            gamma_reset "$output" || return 1
+        elif [[ "$action" == auto:* ]]; then
+            rest="${action#auto:}"
+            night="${rest##*:}"
+            gamma_set_auto "$night" "$output" "$lat" "$lon" || return 1
+        else
+            gamma_set_manual "$action" "$output" || return 1
+        fi
+    done
 }
 
 gamma_reset() {
@@ -168,6 +243,17 @@ case "$CMD" in
         else
             gamma_set_manual "$temp" "$output"
         fi
+        ;;
+    apply)
+        [[ $# -ge 3 ]] || usage
+        lat="$1"
+        lon="$2"
+        shift 2
+        if ! [[ "$lat" =~ ^-?[0-9]+(\.[0-9]+)?$ ]] || ! [[ "$lon" =~ ^-?[0-9]+(\.[0-9]+)?$ ]]; then
+            log "Latitude '$lat' or longitude '$lon' is not a valid number."
+            exit 1
+        fi
+        gamma_apply "$lat" "$lon" "$@"
         ;;
     reset)
         gamma_reset "${1:-}"

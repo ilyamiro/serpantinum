@@ -122,7 +122,7 @@ Item {
             fillMode: Image.PreserveAspectCrop
             asynchronous: true
             smooth: true
-            cache: false
+            cache: true
             visible: source !== ""
         }
 

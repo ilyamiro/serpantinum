@@ -18,6 +18,7 @@ GuideTab {
         defaults: ({
             "position": "top",
             "workspacesStyle": "pills",
+            "focusStyle": "default",
             "workspaceCount": 8,
             "hideEmptyWorkspaces": false,
             "timeStyle": "classic",
@@ -26,6 +27,10 @@ GuideTab {
             "visAlignment": "center",
             "visContinuous": false,
             "sysmonStyle": "wave",
+            "sysmonLineThickness": 2,
+            "wellbeingStyle": "pill",
+            "wellbeingShowTime": true,
+            "wellbeingLineThickness": 2,
             "menuStyle": "button",
             "wifiStyle": "button",
             "wifiShowIcon": true,
@@ -36,6 +41,11 @@ GuideTab {
             "volStyle": "button",
             "volShowIcon": true,
             "volShowPercent": true,
+            "volLineThickness": 2,
+            "micStyle": "button",
+            "micShowIcon": true,
+            "micShowPercent": true,
+            "micLineThickness": 2,
             "kbStyle": "button",
             "kbShowIcon": true,
             "mediaInfoMode": "duration",
@@ -44,24 +54,40 @@ GuideTab {
             "mediaShowControls": true,
             "mediaHideWhenIdle": false,
             "mediaStyle": "classic",
+            "mediaTimeMode": "elapsed",
+            "mediaShowTime": true,
             "batStyle": "classic",
             "batShowPercent": true,
             "batShowIcon": true,
             "weatherStyle": "default",
             "weatherShowIcon": true,
-            "trayStyle": "default"
+            "trayStyle": "default",
+            "dockApps": [
+                { "name": "Kitty", "comment": "Fast, feature-rich, GPU based terminal", "desktop_id": "kitty.desktop", "icon": "kitty" },
+                { "name": "Files", "comment": "Access and organize files", "desktop_id": "ski.desktop", "icon": "ski" }
+            ],
+            "dockIconsOnly": false,
+            "dockEnableScrolling": false,
+            "dockVisibleElements": 7,
+            "dockFocusRunning": true,
+            "dockShowRunningIndicators": true,
+            "dockShowRunningApps": true,
+            "dockRunningScope": "auto"
         })
     }
 
     readonly property var fallbackStyleKeys: ({
         "left": "menuStyle",
         "workspaces": "workspacesStyle",
+        "focus": "focusStyle",
         "timedate": "timeStyle",
         "sysmon": "sysmonStyle",
+        "wellbeing": "wellbeingStyle",
         "bat": "batStyle",
         "wifi": "wifiStyle",
         "bt": "btStyle",
         "vol": "volStyle",
+        "mic": "micStyle",
         "kb": "kbStyle",
         "media": "mediaStyle",
         "weather": "weatherStyle",
@@ -81,6 +107,7 @@ GuideTab {
     readonly property var barValues: barCfg.values
     readonly property string barPosition: String(barValues.position !== undefined ? barValues.position : "top")
     readonly property bool isSideBar: barPosition === "left" || barPosition === "right"
+    readonly property bool distinctPills: Boolean(barValues.distinctPills)
 
     readonly property string workspacesStyle: String(barValues.workspacesStyle || "pills")
     readonly property int workspaceCount: Number(barValues.workspaceCount !== undefined ? barValues.workspaceCount : 8)
@@ -116,6 +143,7 @@ GuideTab {
     readonly property bool visContinuous: Boolean(barValues.visContinuous)
 
     readonly property string sysmonStyle: String(barValues.sysmonStyle || (barValues.sysmon && barValues.sysmon.style) || "wave")
+    readonly property real sysmonLineThickness: Number(barValues.sysmonLineThickness !== undefined ? barValues.sysmonLineThickness : 2)
     readonly property var sysmonStats: {
         if (Array.isArray(barValues.sysmonStats)) return barValues.sysmonStats;
         if (barValues.sysmon && Array.isArray(barValues.sysmon.stats)) return barValues.sysmon.stats;
@@ -130,15 +158,22 @@ GuideTab {
         return ["cpu", "ram", "temp"];
     }
 
+    readonly property string wellbeingStyle: String(barValues.wellbeingStyle || "pill")
+    readonly property real wellbeingLineThickness: Number(barValues.wellbeingLineThickness !== undefined ? barValues.wellbeingLineThickness : 2)
+    readonly property bool wellbeingShowTime: Boolean(barValues.wellbeingShowTime !== undefined ? barValues.wellbeingShowTime : true)
+
     readonly property var menuStyles: BarModuleRegistry.variantList("left")
     readonly property var workspaceStyles: BarModuleRegistry.variantList("workspaces")
+    readonly property var focusStyles: BarModuleRegistry.variantList("focus")
     readonly property var timeStyles: BarModuleRegistry.variantList("timedate")
     readonly property var batStyles: BarModuleRegistry.variantList("bat")
     readonly property var wifiStyles: BarModuleRegistry.variantList("wifi")
     readonly property var btStyles: BarModuleRegistry.variantList("bt")
     readonly property var volStyles: BarModuleRegistry.variantList("vol")
+    readonly property var micStyles: BarModuleRegistry.variantList("mic")
     readonly property var kbStyles: BarModuleRegistry.variantList("kb")
     readonly property var sysmonStyles: BarModuleRegistry.variantList("sysmon")
+    readonly property var wellbeingStyles: BarModuleRegistry.variantList("wellbeing")
     readonly property var mediaStyles: BarModuleRegistry.variantList("media")
     readonly property var weatherStyles: BarModuleRegistry.variantList("weather")
 
@@ -155,7 +190,13 @@ GuideTab {
 
     readonly property string volStyle: String(barValues.volStyle || "button")
     readonly property bool volShowPercent: Boolean(barValues.volShowPercent !== undefined ? barValues.volShowPercent : true)
+    readonly property real volLineThickness: Number(barValues.volLineThickness !== undefined ? barValues.volLineThickness : 2)
     readonly property bool volShowIcon: (!volShowPercent) ? true : Boolean(barValues.volShowIcon !== undefined ? barValues.volShowIcon : true)
+
+    readonly property string micStyle: String(barValues.micStyle || "button")
+    readonly property bool micShowPercent: Boolean(barValues.micShowPercent !== undefined ? barValues.micShowPercent : true)
+    readonly property real micLineThickness: Number(barValues.micLineThickness !== undefined ? barValues.micLineThickness : 2)
+    readonly property bool micShowIcon: (!micShowPercent) ? true : Boolean(barValues.micShowIcon !== undefined ? barValues.micShowIcon : true)
 
     readonly property string kbStyle: String(barValues.kbStyle || "button")
     readonly property bool kbShowIcon: Boolean(barValues.kbShowIcon !== undefined ? barValues.kbShowIcon : true)
@@ -166,6 +207,8 @@ GuideTab {
     readonly property bool mediaShowControls: Boolean(barValues.mediaShowControls !== undefined ? barValues.mediaShowControls : true)
     readonly property bool mediaHideWhenIdle: Boolean(barValues.mediaHideWhenIdle)
     readonly property string mediaStyle: String(barValues.mediaStyle || "classic")
+    readonly property string mediaTimeMode: String(barValues.mediaTimeMode || "elapsed")
+    readonly property bool mediaShowTime: Boolean(barValues.mediaShowTime !== undefined ? barValues.mediaShowTime : true)
 
     readonly property string batStyle: String(barValues.batStyle || "classic")
     readonly property bool batShowPercent: Boolean(barValues.batShowPercent !== undefined ? barValues.batShowPercent : true)
@@ -174,6 +217,16 @@ GuideTab {
     readonly property string weatherStyle: String(barValues.weatherStyle || "default")
     readonly property bool weatherShowIcon: Boolean(barValues.weatherShowIcon !== undefined ? barValues.weatherShowIcon : true)
     readonly property string trayStyle: String(barValues.trayStyle || "default")
+    readonly property string focusStyle: String(barValues.focusStyle || "default")
+
+    readonly property var dockApps: Array.isArray(barValues.dockApps) ? barValues.dockApps : []
+    readonly property bool dockIconsOnly: Boolean(barValues.dockIconsOnly)
+    readonly property bool dockEnableScrolling: Boolean(barValues.dockEnableScrolling)
+    readonly property int dockVisibleElements: (!isNaN(parseInt(barValues.dockVisibleElements)) && parseInt(barValues.dockVisibleElements) > 0) ? parseInt(barValues.dockVisibleElements) : 7
+    readonly property bool dockFocusRunning: Boolean(barValues.dockFocusRunning !== undefined ? barValues.dockFocusRunning : true)
+    readonly property bool dockShowRunningIndicators: Boolean(barValues.dockShowRunningIndicators !== undefined ? barValues.dockShowRunningIndicators : true)
+    readonly property bool dockShowRunningApps: Boolean(barValues.dockShowRunningApps !== undefined ? barValues.dockShowRunningApps : true)
+    readonly property string dockRunningScope: barValues.dockRunningScope ? String(barValues.dockRunningScope) : "auto"
 
     property real barOpacity: ThemeBackend.elementOpacity
 
@@ -192,7 +245,7 @@ GuideTab {
 
     function accentFor(moduleId) {
         let name = String(barValues[moduleId + "Accent"] || "");
-        return ThemeBackend.accentNames.indexOf(name) !== -1 ? name : BarModuleRegistry.defaultAccent(moduleId);
+        return ThemeBackend.isAccentValue(name) ? name : BarModuleRegistry.defaultAccent(moduleId);
     }
 
     function setModuleAccent(moduleId, name) {
@@ -205,6 +258,7 @@ GuideTab {
     }
 
     function setWorkspacesStyle(styleName) { barCfg.set("workspacesStyle", styleName); }
+    function setFocusStyle(styleName) { barCfg.set("focusStyle", styleName); }
     function setWorkspaceCount(count) { barCfg.set("workspaceCount", count); }
     function setHideEmptyWorkspaces(val) { barCfg.set("hideEmptyWorkspaces", val); }
 
@@ -243,6 +297,7 @@ GuideTab {
     function setVisContinuous(val) { barCfg.set("visContinuous", val); }
     function setSysmonStyle(styleName) { barCfg.set("sysmonStyle", styleName); }
     function setSysmonStats(list) { barCfg.set("sysmonStats", list); }
+    function setWellbeingStyle(styleName) { barCfg.set("wellbeingStyle", styleName); }
     function setMenuStyle(styleName) { barCfg.set("menuStyle", styleName); }
     function setMenuItems(list) { if (list && list.length > 0) barCfg.set("menuItems", list); }
     function setMediaInfoMode(val) { barCfg.set("mediaInfoMode", val); }
@@ -251,12 +306,108 @@ GuideTab {
     function setMediaShowControls(val) { barCfg.set("mediaShowControls", val); }
     function setMediaHideWhenIdle(val) { barCfg.set("mediaHideWhenIdle", val); }
     function setMediaStyle(styleName) { barCfg.set("mediaStyle", styleName); }
+    function setMediaTimeMode(val) { barCfg.set("mediaTimeMode", val); }
+
+    function isAppInBarDock(desktopId) {
+        if (!desktopId) return false;
+        let target = String(desktopId).trim();
+        let targetLower = target.toLowerCase();
+        let targetNoExt = targetLower.endsWith(".desktop") ? targetLower.slice(0, -8) : targetLower;
+        let targetCid = (typeof AppMatcher !== "undefined") ? AppMatcher.canonicalId(target) : targetNoExt;
+        let list = dockApps || [];
+        for (let i = 0; i < list.length; i++) {
+            let it = list[i];
+            if (!it) continue;
+            let raw = String(it.desktop_id || it.id || "").trim();
+            if (!raw) continue;
+            if (raw === target) return true;
+            let rawLower = raw.toLowerCase();
+            if (rawLower === targetLower) return true;
+            let rawNoExt = rawLower.endsWith(".desktop") ? rawLower.slice(0, -8) : rawLower;
+            if (rawNoExt === targetNoExt) return true;
+            if (typeof AppMatcher !== "undefined") {
+                let rawCid = AppMatcher.canonicalId(raw);
+                if (rawCid && rawCid === targetCid) return true;
+            }
+        }
+        if (typeof AppMatcher !== "undefined") {
+            let targetRes = AppMatcher.resolve(target);
+            let targetResCid = targetRes ? AppMatcher.canonicalId(targetRes) : "";
+            for (let i = 0; i < list.length; i++) {
+                let it = list[i];
+                if (!it) continue;
+                let raw = String(it.desktop_id || it.id || "").trim();
+                if (!raw) continue;
+                let rawCid = AppMatcher.canonicalId(raw);
+                if (targetResCid && rawCid && rawCid === targetResCid) return true;
+                let rawRes = AppMatcher.resolve(raw);
+                let rawResCid = rawRes ? AppMatcher.canonicalId(rawRes) : "";
+                if (rawResCid && (rawResCid === targetCid || (targetResCid && rawResCid === targetResCid))) return true;
+            }
+        }
+        return false;
+    }
+
+    function addBarDockApp(entry) {
+        if (!entry) return;
+        let id = String(entry.id || entry.desktop_id || "").trim();
+        if (!id || isAppInBarDock(id)) return;
+        let list = dockApps ? dockApps.slice() : [];
+        list.push({
+            "name": entry.name || entry.title || id,
+            "comment": entry.comment || "",
+            "desktop_id": id,
+            "icon": entry.icon || ""
+        });
+        barCfg.set("dockApps", list);
+    }
+
+    function removeBarDockAppById(desktopId) {
+        if (!desktopId) return;
+        let target = String(desktopId).trim();
+        let targetLower = target.toLowerCase();
+        let targetNoExt = targetLower.endsWith(".desktop") ? targetLower.slice(0, -8) : targetLower;
+        let targetCid = (typeof AppMatcher !== "undefined") ? AppMatcher.canonicalId(target) : targetNoExt;
+        let list = dockApps ? dockApps.slice() : [];
+        for (let i = 0; i < list.length; i++) {
+            let it = list[i];
+            if (!it) continue;
+            let raw = String(it.desktop_id || it.id || "").trim();
+            let rawLower = raw.toLowerCase();
+            let rawNoExt = rawLower.endsWith(".desktop") ? rawLower.slice(0, -8) : rawLower;
+            let match = raw === target || rawLower === targetLower || rawNoExt === targetNoExt
+                || (typeof AppMatcher !== "undefined" && AppMatcher.canonicalId(raw) === targetCid);
+            if (match) {
+                list.splice(i, 1);
+                barCfg.set("dockApps", list);
+                return;
+            }
+        }
+    }
+
+    function moveBarDockApp(from, to) {
+        let list = dockApps ? dockApps.slice() : [];
+        if (from < 0 || from >= list.length || to < 0 || to >= list.length || from === to) return;
+        let moved = list.splice(from, 1)[0];
+        list.splice(to, 0, moved);
+        barCfg.set("dockApps", list);
+    }
+
+    function removeBarDockAppAt(idx) {
+        let list = dockApps ? dockApps.slice() : [];
+        if (idx >= 0 && idx < list.length) {
+            list.splice(idx, 1);
+            barCfg.set("dockApps", list);
+        }
+    }
 
     onVisibleChanged: {
         if (!visible) barCfg.flush();
     }
 
     Component.onCompleted: {
-        reloadWorkspaceMonitors();
+        if (Compositor.supportsPerMonitorWorkspaceNumbering) {
+            reloadWorkspaceMonitors();
+        }
     }
 }

@@ -74,6 +74,7 @@ Item {
             GlassFill {
                 id: glass
                 anchors.fill: parent
+                allowed: parent.opacity > 0.005
                 shadow: root.glassShadow
                 press: btnMa.pressed ? 1 : (root.isHoveredOrHighlighted ? 0.25 : 0)
                 pulse: Math.min(1, root.flashOpacity * 2.5)
@@ -103,7 +104,7 @@ Item {
             radius: root.cornerRadius
             color: "#ffffff"
             opacity: root.flashOpacity
-            visible: !glass.active
+            visible: !glass.active && root.flashOpacity > 0.001
             PropertyAnimation on opacity { id: btnFlashAnim; to: 0; duration: 400; easing.type: Easing.OutExpo }
         }
 

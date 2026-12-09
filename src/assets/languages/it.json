@@ -84,6 +84,20 @@
       "search": {
         "title": "Motore di ricerca web",
         "desc": "Motore usato quando la ricerca inizia con ?"
+      },
+      "layout": {
+        "title": "Disposizione delle app",
+        "desc": "Mostra le app come elenco o come griglia di icone",
+        "list": "Elenco",
+        "grid": "Griglia"
+      },
+      "grid_names": {
+        "title": "Mostra i nomi delle app",
+        "desc": "Mostra i nomi sotto le icone nella griglia, oppure solo le icone"
+      },
+      "grid_size": {
+        "title": "Dimensione della griglia",
+        "desc": "Numero di righe e colonne nella griglia delle app"
       }
     },
     "notifications": {
@@ -320,7 +334,7 @@
       "presets": {
         "save": {
           "title": "Salva la configurazione attuale",
-          "desc": "Salva tutte le impostazioni, i widget e gli sfondi come preimpostazione",
+          "desc": "Salva tutte le impostazioni, i widget, gli sfondi e la schermata di blocco come preimpostazione",
           "button": "Salva preimpostazione"
         },
         "empty": "Nessuna preimpostazione. Salva la configurazione attuale per crearne una",
@@ -349,7 +363,8 @@
           "done": "Preset esportato",
           "saved": "Salvato in {path}",
           "failed": "Impossibile esportare il preset",
-          "button": "Condividi"
+          "button": "Condividi",
+          "too_many_images": "I preset condivisi possono avere al massimo {max} immagini. Questo ne ha {count}"
         },
         "community": {
           "installed": "Installati",
@@ -374,6 +389,14 @@
           "file_invalid": "Questo file non è un preset valido",
           "file_toolarge": "Questo file preset è troppo grande"
         }
+      },
+      "auto_update": {
+        "title": "Aggiornamenti automatici",
+        "desc": "Scarica gli aggiornamenti in background e installali al riavvio della shell"
+      },
+      "bluetooth_pairing_agent": {
+        "title": "Agente di associazione Bluetooth",
+        "desc": "Mostra notifiche per confermare richieste di associazione e codici Bluetooth"
       }
     },
     "display": {
@@ -497,7 +520,8 @@
     "bar": {
       "accent": {
         "title": "Colore di accento",
-        "desc": "Scegli quale colore del tema usa questo modulo"
+        "desc": "Scegli quale colore del tema usa questo modulo",
+        "custom": "Personalizzato"
       },
       "modules": {
         "vis": "Visualizzatore",
@@ -529,6 +553,7 @@
         "battery": "Batteria",
         "focus": "Focus",
         "sysmon": "Monitor sistema",
+        "wellbeing": "Benessere",
         "timedate": {
           "name": "Ora e data",
           "style": {
@@ -546,7 +571,9 @@
         "weather": "Meteo",
         "clock": "Orologio",
         "notifications": "Notifiche",
-        "usage": "Utilizzo del sistema"
+        "usage": "Utilizzo del sistema",
+        "microphone": "Microfono",
+        "dock": "Dock"
       },
       "position": {
         "title": "Posizione barra",
@@ -680,6 +707,26 @@
           "disk": "Disco"
         }
       },
+      "wellbeing": {
+        "style": {
+          "title": "Stile",
+          "desc": "Scegli l'aspetto del modulo benessere",
+          "name": {
+            "pill": "Pillola",
+            "text": "Testo",
+            "circle": "Cerchio",
+            "wave": "Onda"
+          },
+          "pill": "Tempo di utilizzo con linea di avanzamento su una pillola",
+          "text": "Tempo di utilizzo con linea di avanzamento, senza sfondo",
+          "circle": "Anello di avanzamento attorno all'icona del tempo di utilizzo",
+          "wave": "Anello di avanzamento ondulato attorno all'icona del tempo di utilizzo"
+        },
+        "show_time": {
+          "title": "Mostra tempo",
+          "desc": "Mostra il tempo di utilizzo di oggi accanto all'icona"
+        }
+      },
       "bat": {
         "show_percent": {
           "title": "Mostra percentuale",
@@ -765,11 +812,15 @@
           "name": {
             "button": "Pulsante",
             "text": "Testo",
-            "christmas": "Natale"
+            "christmas": "Natale",
+            "circle": "Cerchio",
+            "wave": "Onda"
           },
           "button": "Pulsante interattivo con sfondo",
           "text": "Testo e icona puliti senza sfondo",
-          "christmas": "Pillola festiva con cappello di neve e agrifoglio"
+          "christmas": "Pillola festiva con cappello di neve e agrifoglio",
+          "circle": "Anello di avanzamento attorno all'icona dell'altoparlante",
+          "wave": "Anello di avanzamento ondulato attorno all'icona dell'altoparlante"
         }
       },
       "kb": {
@@ -823,11 +874,23 @@
           "name": {
             "classic": "Classico",
             "ambient": "Ambient",
-            "christmas": "Natale"
+            "christmas": "Natale",
+            "mini": "Mini"
           },
           "classic": "Miniatura dell'album su sfondo semplice",
           "ambient": "Copertina sfocata dietro i controlli",
-          "christmas": "Lettore innevato con ghirlanda e neve che cade"
+          "christmas": "Lettore innevato con ghirlanda e neve che cade",
+          "mini": "Copertina dell'album e tempo di riproduzione su uno sfondo d'accento"
+        },
+        "time_mode": {
+          "title": "Visualizzazione del tempo",
+          "desc": "Mostra quanto del brano è trascorso o quanto ne resta",
+          "elapsed": "Tempo trascorso",
+          "remaining": "Tempo rimanente"
+        },
+        "show_time": {
+          "title": "Mostra tempo",
+          "desc": "Mostra il tempo di riproduzione accanto alla copertina dell'album"
         }
       },
       "thickness": {
@@ -888,6 +951,55 @@
           "christmas": "Ogni app riceve la propria decorazione festiva",
           "halloween": "Zucche, pipistrelli, ragni e fantasmi infestano le tue app"
         }
+      },
+      "ring_thickness": {
+        "title": "Spessore dell'anello",
+        "desc": "Larghezza della linea dell'anello di avanzamento"
+      },
+      "mic": {
+        "style": {
+          "title": "Stile",
+          "desc": "Scegli l'aspetto del modulo del microfono",
+          "name": {
+            "button": "Pulsante",
+            "text": "Testo",
+            "christmas": "Natale",
+            "circle": "Cerchio",
+            "wave": "Onda"
+          },
+          "button": "Pulsante interattivo con sfondo",
+          "text": "Testo e icona puliti senza sfondo",
+          "christmas": "Pillola festiva con cappello di neve e agrifoglio",
+          "circle": "Anello di avanzamento attorno all'icona del microfono",
+          "wave": "Anello di avanzamento ondulato attorno all'icona del microfono"
+        },
+        "show_icon": {
+          "title": "Mostra icona",
+          "desc": "Mostra l'icona del microfono"
+        },
+        "show_percent": {
+          "title": "Mostra percentuale",
+          "desc": "Mostra la percentuale del volume del microfono"
+        }
+      },
+      "dock": {
+        "apps": {
+          "title": "Applicazioni",
+          "desc": "Aggiungi, rimuovi o riordina le applicazioni mostrate nella dock della barra",
+          "empty": "Nessuna applicazione configurata per la dock della barra"
+        }
+      },
+      "focus": {
+        "style": {
+          "title": "Stile focus",
+          "desc": "Scegli l'aspetto visivo del modulo della finestra attiva",
+          "name": {
+            "default": "Predefinito",
+            "prism": "Prisma"
+          },
+          "default": "Pulsante con icona stella e titolo della finestra attiva",
+          "prism": "Capsula in vetro dicroico con caustiche spettrali e onda di rifrazione"
+        }
       }
     },
     "theme": {
@@ -903,7 +1015,8 @@
       "colors": {
         "title": "Palette colori",
         "desc": "Scegli una combinazione di colori predefinita o crea un tema personalizzato.",
-        "search": "Cerca palette..."
+        "search": "Cerca palette...",
+        "create": "Crea"
       },
       "wallpaper": {
         "title": "Cartella sfondi",
@@ -1002,8 +1115,15 @@
         "search_provider": {
           "title": "Fornitore di ricerca sfondi",
           "desc": "Dove il selettore di sfondi cerca sfondi online",
-          "ddg": "DuckDuckGo",
+          "ddg": "Ricerca web",
           "wallhaven": "Wallhaven"
+        },
+        "picker_style": {
+          "title": "Stile del selettore",
+          "desc": "Come sono disposti gli sfondi nel selettore degli sfondi",
+          "classic": "Classico",
+          "grid": "Griglia",
+          "gallery": "Galleria"
         }
       },
       "element_opacity": {
@@ -1076,6 +1196,7 @@
     },
     "file_picker": {
       "title": "Scegli immagine",
+      "video_title": "Scegli video",
       "input_placeholder": "Cerca...",
       "not_found": "Nessun file trovato",
       "no_file_selected": "Nessun file selezionato",
@@ -1084,6 +1205,7 @@
         "home": "Home",
         "downloads": "Download",
         "pictures": "Immagini",
+        "videos": "Video",
         "music": "Musica",
         "documents": "Documenti"
       },
@@ -1368,6 +1490,10 @@
       "background": {
         "title": "Disegna uno sfondo dietro le app",
         "desc": "Mostra il pannello del dock dietro le icone delle app"
+      },
+      "icons_only": {
+        "title": "Solo icone",
+        "desc": "Nascondi il riquadro dietro ogni app e mostra solo la sua icona"
       }
     },
     "lyrics_picker": {
@@ -1378,6 +1504,7 @@
     "search": {
       "placeholder": "Cerca impostazioni...",
       "prompt": "Digita per cercare impostazioni...",
+      "indexing": "Indicizzazione delle impostazioni...",
       "no_results": "Nessuna impostazione trovata",
       "results": "Risultati della ricerca"
     },
@@ -1507,9 +1634,53 @@
   "updater": {
     "notification": {
       "app_name": "Aggiorna",
-      "action_open_guide": "Apri guida",
-      "update_available_title": "Aggiornamento disponibile: v{remote}",
-      "update_available_body": "Versione corrente: v{local}. Clicca per vedere cosa è cambiato e per aggiornare."
+      "update_available_title": "Aggiornamento disponibile",
+      "failed_title": "Aggiornamento non riuscito",
+      "available_body": "Serpantinum {version} è disponibile. Esegui serpantinum update per installarlo.",
+      "ready_body": "Serpantinum {version} è pronto. Riavvia per aggiornare.",
+      "needs_system_body": "Serpantinum {version} richiede la tua password per completare l'installazione.",
+      "action_restart": "Riavvia ora",
+      "action_update": "Aggiorna",
+      "action_details": "Mostra dettagli"
+    },
+    "sidebar": {
+      "downloading": "Download {pct}%",
+      "ready": "Riavvia per aggiornare",
+      "needs_system": "Richiede la password",
+      "failed": "Aggiornamento fallito"
+    },
+    "about": {
+      "available": "La versione {version} è disponibile",
+      "available_cli": "Esegui serpantinum update in un terminale per installarlo.",
+      "downloading": "Download aggiornamento…",
+      "ready": "La versione {version} è pronta",
+      "needs_system_title": "L'aggiornamento richiede la password",
+      "needs_system_desc": "La versione {version} richiede i privilegi di amministratore per completare.",
+      "failed_title": "Aggiornamento non riuscito",
+      "failed_generic": "Impossibile completare l'aggiornamento.",
+      "needs_installer": "Esegui l'installer una volta per attivare gli aggiornamenti automatici.",
+      "rolled_back": "La versione {version} non si è avviata, quindi Serpantinum è tornato alla {old}.",
+      "external_nix": "La versione {version} è disponibile. Aggiorna il tuo input flake.",
+      "external_package": "La versione {version} è disponibile. Aggiornala tramite il gestore pacchetti.",
+      "changelog": "Note di rilascio",
+      "restart_now": "Riavvia ora",
+      "update": "Aggiorna",
+      "retry": "Riprova",
+      "show_log": "Mostra log",
+      "dismiss": "Chiudi",
+      "broken_links": "Alcuni comandi di Serpantinum puntano ancora a una versione vecchia. Fai clic su Ripara per correggerli.",
+      "repair": "Ripara"
+    },
+    "reasons": {
+      "system_rev": "Pacchetti o configurazione di sistema",
+      "quickshell": "Versione più recente di Quickshell",
+      "ski": "Versione più recente di Ski",
+      "migration": "Migrazione di sistema ({id})",
+      "build": "Compilazione di {name} da sorgente"
+    },
+    "terminal": {
+      "close_prompt": "Premi Invio per chiudere questa finestra.",
+      "not_found": "Nessuna app terminale trovata. Apri un terminale ed esegui serpantinum update."
     }
   },
   "polkit": {
@@ -1705,6 +1876,20 @@
       "unpair": "Scollega",
       "scan": "Scansiona",
       "sign_in": "Accedi"
+    },
+    "bluetooth": {
+      "agent": {
+        "pair_title": "Associare con {name}?",
+        "confirm_body": "Conferma che il codice {code} corrisponde a quello mostrato su {name}",
+        "authorize_body": "Consentire a {name} di associarsi a questo computer?",
+        "service_title": "Consentire a {name} di connettersi?",
+        "service_body": "{name} vuole accedere a un servizio Bluetooth",
+        "display_title": "Associazione con {name}",
+        "type_code": "Digita {code} su {name}",
+        "pin_unsupported": "{name} richiede un codice PIN. Associalo con bluetoothctl",
+        "accept": "Accetta",
+        "reject": "Rifiuta"
+      }
     }
   },
   "notifications": {
@@ -1784,7 +1969,6 @@
         "failed_title": "Esportazione non riuscita",
         "failed_body": "Impossibile salvare il disegno"
       },
-      "hex": "Hex",
       "palette": "Tavolozza",
       "palette_default": "Predefinito"
     },
@@ -2067,6 +2251,7 @@
       "music": "Musica",
       "weather": "Meteo",
       "image": "Immagine",
+      "video": "Video",
       "visualizer": "Visualizzatore",
       "user": "Utente",
       "usage": "Utilizzo",
@@ -2074,7 +2259,10 @@
       "github": "Github",
       "time": "Ora",
       "notes": "Note",
-      "text": "Testo"
+      "text": "Testo",
+      "uptime": "Tempo di attività",
+      "calendar": "Calendario",
+      "wellbeing": "Benessere"
     },
     "variants": {
       "digital": "Digitale",
@@ -2096,7 +2284,10 @@
       "lyrics": "Testo",
       "simpleLyrics": "Testo semplice",
       "circle": "Cerchio",
-      "graph": "Grafico"
+      "graph": "Grafico",
+      "cover": "Copertina",
+      "month": "Mese",
+      "week": "Settimana"
     },
     "presets": {
       "minimal": {
@@ -2131,13 +2322,16 @@
       "snakeSpeed": "Velocità",
       "lyricsLines": "Righe",
       "lyricsAlignment": "Allineamento",
+      "lyricsFontSize": "Dimensione carattere",
       "textContent": "Testo",
       "hideText": "Nascondi testo",
       "lineThickness": "Spessore",
       "usageStyle": "Stile",
       "visualizerStyle": "Stile del visualizzatore",
       "updateRate": "Aggiornamenti al minuto",
-      "perMinute": "/min"
+      "perMinute": "/min",
+      "showVisualizer": "Mostra visualizzatore",
+      "muted": "Muto"
     },
     "align": {
       "left": "Sinistra",
@@ -2157,6 +2351,27 @@
     "usageGraph": {
       "average": "Media",
       "peak": "Picco"
+    },
+    "user": {
+      "lock": "Blocca",
+      "uptime": "Attivo · {time}"
+    },
+    "uptime": {
+      "title": "Tempo di attività",
+      "started": "Avviato",
+      "today": "Oggi",
+      "machine": "Macchina",
+      "days": "g",
+      "hours": "h",
+      "minutes": "min"
+    },
+    "calendarFace": {
+      "week": "Settimana {week}"
+    },
+    "weather": {
+      "now": "Ora",
+      "kmh": "km/h",
+      "mph": "mph"
     }
   },
   "cli": {
@@ -2236,7 +2451,47 @@
     "set_desc": "Modifica un'impostazione (notifications, idle, dock, sfx, theme, lang, wallpaper)",
     "trigger_desc": "Esegui un'azione singola (idle, notifications, theme, firstlaunch)",
     "settings_desc": "Apri la finestra delle impostazioni (facoltativamente su una scheda)",
-    "error_unknown_app": "Errore: app sconosciuta '{ID}'."
+    "error_unknown_app": "Errore: app sconosciuta '{ID}'.",
+    "update_desc": "Controlla, scarica, applica o ripristina gli aggiornamenti di Serpantinum",
+    "update": {
+      "help_usage": "Uso: serpantinum update [check|status|rollback] [opzioni]",
+      "help_desc": "Controlla, scarica, applica o ripristina gli aggiornamenti di Serpantinum.",
+      "help_cmd_update": "Controlla, scarica, applica eventuali passaggi di sistema e riavvia",
+      "help_cmd_check": "Controlla gli aggiornamenti disponibili senza scaricare",
+      "help_cmd_status": "Mostra lo stato attuale dell'aggiornamento",
+      "help_cmd_rollback": "Ripristina la versione installata precedente",
+      "external_nix": "Serpantinum è gestito da Nix. Aggiorna il tuo input flake.",
+      "external_package": "Serpantinum è gestito dal gestore pacchetti. Aggiornalo tramite esso.",
+      "external_dev": "Serpantinum è in esecuzione da un checkout di sviluppo. Usa git pull.",
+      "needs_installer": "Questa installazione richiede l'installer per passare al layout auto-aggiornante. Esegui: {cmd}",
+      "checking": "Controllo aggiornamenti...",
+      "check_failed": "Controllo aggiornamenti fallito: {error}",
+      "up_to_date": "Serpantinum {version} è già aggiornato.",
+      "available_simple": "Aggiornamento disponibile: {current} -> {version}",
+      "available_system": "Aggiornamento disponibile: {current} -> {version} (richiede passaggi di sistema: {reasons})",
+      "downloading": "Download di Serpantinum {version}...",
+      "busy": "Un altro aggiornamento è già in corso.",
+      "stage_failed": "Download aggiornamento fallito: {error}",
+      "running_system_steps": "Esecuzione passaggi di sistema per Serpantinum {version}...",
+      "system_failed": "Passaggi di sistema falliti: {error}",
+      "cancelled": "Aggiornamento annullato.",
+      "ready": "Serpantinum {version} è pronto.",
+      "restart_prompt": "Riavviare la shell ora per completare l'aggiornamento? [Y/n]",
+      "restarting": "Riavvio di Serpantinum...",
+      "next_login": "Aggiornamento pronto. Verrà applicato al prossimo accesso.",
+      "no_previous": "Nessuna versione precedente disponibile per il ripristino.",
+      "rolled_back": "Ripristinato da {old} a {new}.",
+      "status_state": "Stato: {state}",
+      "status_kind": "Tipo di installazione: {kind}",
+      "status_current": "Versione attuale: {version}",
+      "status_target": "Versione di destinazione: {version}",
+      "status_tier": "Livello: {tier}",
+      "status_error": "Errore: {code} ({message})",
+      "status_log": "Log: {path}",
+      "repairing_links": "Riparazione dei collegamenti ai comandi di Serpantinum. Potrebbe essere richiesta l'autorizzazione di amministratore.",
+      "links_repaired": "Collegamenti ai comandi riparati.",
+      "repair_failed": "Impossibile riparare i collegamenti ai comandi."
+    }
   },
   "daemon": {
     "already_running": "Il demone è già in esecuzione. Uscita...",
@@ -2413,10 +2668,12 @@
       "packages_row": "Panoramica pacchetti",
       "pkg_count_short": "{count} pacch.",
       "hint_fast_forward": "Avanzamento rapido",
-      "preview_mode_switched": "Modalità anteprima: {mode}"
+      "preview_mode_switched": "Modalità anteprima: {mode}",
+      "self_update_hint": "La prossima volta esegui serpantinum update oppure riavvia quando la shell segnala che un aggiornamento è pronto."
     },
     "deps": {
       "syncing": "Sincronizzazione e aggiornamento dei pacchetti di sistema (pacman -syyu)...",
+      "syncing_portage": "Sincronizzazione dell'albero Portage...",
       "all_installed": "-> Tutti i pacchetti sono già installati! Download dei pacchetti ignorato.",
       "missing_count": "-> Trovati {count} pacchetti mancanti da installare.",
       "installing_title": "Installazione dei pacchetti di sistema e delle dipendenze...",
@@ -2425,6 +2682,7 @@
       "install_failed": "Impossibile installare {pkg}",
       "enabling_copr": "Abilitazione del repository COPR {repo}...",
       "enabling_repo": "Abilitazione del repository {repo}...",
+      "enabling_overlay": "Attivazione dell'overlay Gentoo {repo}...",
       "enabling_terra": "Abilitazione del repository Terra...",
       "quickshell_outdated": "Quickshell {version} è troppo vecchio, è richiesta la versione {minimum} o successiva. Aggiornamento in corso...",
       "quickshell_still_old": "Quickshell è ancora più vecchio di {minimum}. Aggiornalo manualmente, altrimenti le impostazioni non si apriranno."
@@ -2436,7 +2694,9 @@
       "sddm_no_wayland_compositor": "Nessun compositor Wayland supportato per la schermata di accesso (kwin_wayland/weston) trovato, uso di X11 per SDDM.",
       "sddm_no_xorg": "Xorg non trovato, uso di {compositor} per SDDM.",
       "sddm_no_backend": "Né Xorg né un compositor Wayland supportato per la schermata di accesso (kwin_wayland/weston) sono stati trovati in /usr/local/bin, /usr/bin o /bin.",
-      "sddm_skipped": "Configurazione di SDDM saltata: nessun server grafico o compositor di accesso utilizzabile trovato. Il display manager attuale resta invariato."
+      "sddm_skipped": "Configurazione di SDDM saltata: nessun server grafico o compositor di accesso utilizzabile trovato. Il display manager attuale resta invariato.",
+      "waiting_lock": "In attesa del completamento di un aggiornamento in background...",
+      "links_failed": "Impossibile creare i collegamenti ai comandi in {dir}. Esegui serpantinum update per ripararli."
     },
     "audio": {
       "building": "Nessun motore audio precompilato per questo sistema, compilazione dai sorgenti...",
@@ -2455,6 +2715,14 @@
       "installing": "Installazione dei servizi principali di Serpantinum...",
       "unsupported_arch": "I pacchetti precompilati dei servizi principali esistono solo per x86_64, saltato.",
       "up_to_date": "-> I servizi principali di Serpantinum {version} sono già installati."
+    },
+    "wallpapers": {
+      "downloading": "Scaricamento del pacchetto di sfondi...",
+      "installing": "Installazione degli sfondi",
+      "up_to_date": "-> Il pacchetto di sfondi {version} è già installato.",
+      "download_failed": "Impossibile scaricare il pacchetto di sfondi, saltato. Puoi scaricarlo più tardi da github.com/ilyamiro/shell-wallpapers.",
+      "extract_failed": "Impossibile estrarre l'archivio degli sfondi, saltato.",
+      "checksum_failed": "Il download del pacchetto di sfondi non ha superato il controllo del checksum, saltato."
     },
     "gamma": {
       "checksum_failed": "Il download del filtro luce blu non ha superato il controllo del checksum, saltato.",
@@ -2497,6 +2765,15 @@
       "uninstall_stop": "Arresta Serpantinum e i demoni",
       "uninstall_reset": "Ripristina i temi delle app e i valori predefiniti di Qt",
       "uninstall_remove": "Rimuovi file e configurazioni di Serpantinum"
+    },
+    "self_update": {
+      "sudo_prompt": "Sono necessari i privilegi di amministratore per completare i passaggi di sistema.",
+      "sudo_cancelled": "Autenticazione amministratore non riuscita o annullata.",
+      "lock_failed": "Impossibile acquisire il blocco di aggiornamento.",
+      "system_done": "Passaggi di aggiornamento di sistema completati."
+    },
+    "service": {
+      "network_conflict": "Configurazione di NetworkManager saltata perché un altro servizio di rete è già attivo o abilitato ({services})."
     }
   },
   "datetime": {
@@ -2641,7 +2918,15 @@
     }
   },
   "common": {
-    "select": "Seleziona..."
+    "select": "Seleziona...",
+    "color": {
+      "hex": "Hex",
+      "rgb": "RGB",
+      "hsl": "HSL",
+      "title": "Scegli un colore",
+      "apply": "Applica"
+    },
+    "cancel": "Annulla"
   },
   "osd": {
     "keyboard_layout": "Layout tastiera"
@@ -2650,10 +2935,11 @@
     "title": "Novità",
     "exit": "Esci",
     "notes": {
-      "preset_sharing": "Correzioni alla condivisione dei preset: ora mantengono tutte le impostazioni, gli stili della barra e i widget",
-      "preset_scaling": "I widget dei preset si adattano alle dimensioni e alle proporzioni del tuo schermo",
-      "preset_images": "I widget immagine nei preset ora includono le loro immagini",
-      "preset_widgets": "Ora puoi condividere nei preset i widget di note, utente e GitHub"
+      "bar_dock": "Modulo dock nella barra con selettore di app",
+      "video_widget": "Vista video per i widget",
+      "github_compact": "Variante compatta del widget GitHub",
+      "lyrics_font_size": "Controllo della dimensione del carattere per le viste dei testi",
+      "wallpaper_bing": "La ricerca di sfondi ora usa Bing come alternativa"
     }
   }
 }

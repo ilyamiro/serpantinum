@@ -1,4 +1,4 @@
-import {useState, useEffect, useRef, type ReactNode} from 'react';
+import {useState, useEffect, useRef, useMemo, type ReactNode} from 'react';
 import Heading from '@theme/Heading';
 import Link from '@docusaurus/Link';
 
@@ -9,6 +9,17 @@ interface TimelinePoint {
   date: string;
   stars: number;
 }
+
+interface RepoStats {
+  totalStars: number;
+  totalCommits: number;
+  mergedPRs: number;
+  unmergedPRs: number;
+  totalForks: number;
+}
+
+const STATS_CACHE_KEY = 'serpantinum_gh_stats_v1';
+const STATS_CACHE_TTL = 10 * 60 * 1000;
 
 const INITIAL_POINTS: TimelinePoint[] = [
   {label: 'Mid Apr', date: 'Apr 15', stars: 280},
@@ -32,47 +43,49 @@ const INITIAL_POINTS: TimelinePoint[] = [
   {label: 'Current', date: 'Oct 12', stars: 7289},
 ];
 
+const INITIAL_STATS: RepoStats = {
+  totalStars: 7289,
+  totalCommits: 1400,
+  mergedPRs: 65,
+  unmergedPRs: 60,
+  totalForks: 312,
+};
+
 const MONTH_LABELS = ['Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct'];
+const COUNT_DURATION = 1400;
 
-function useCountUp(target: number, trigger: boolean, duration: number = 1400): number {
-  const [count, setCount] = useState(target);
-
-  useEffect(() => {
-    if (!trigger) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      setCount(target);
-      return;
+function readCachedStats(): RepoStats | null {
+  try {
+    const raw = sessionStorage.getItem(STATS_CACHE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as {ts: number; data: RepoStats};
+    if (Date.now() - parsed.ts < STATS_CACHE_TTL && parsed.data) {
+      return parsed.data;
     }
-    let startTimestamp: number | null = null;
-    let animFrame: number;
-
-    const step = (timestamp: number) => {
-      if (!startTimestamp) startTimestamp = timestamp;
-      const progress = Math.min((timestamp - startTimestamp) / duration, 1);
-      const ease = progress === 1 ? 1 : 1 - Math.pow(2, -10 * progress);
-      setCount(Math.round(target * ease));
-      if (progress < 1) {
-        animFrame = requestAnimationFrame(step);
-      }
-    };
-
-    animFrame = requestAnimationFrame(step);
-    return () => cancelAnimationFrame(animFrame);
-  }, [target, trigger, duration]);
-
-  return count;
+  } catch {}
+  return null;
 }
 
 export default function StarHistory(): ReactNode {
   const sectionRef = useRef<HTMLElement | null>(null);
-  const [points, setPoints] = useState<TimelinePoint[]>(INITIAL_POINTS);
-  const [totalStars, setTotalStars] = useState<number>(7289);
-  const [totalCommits, setTotalCommits] = useState<number>(1400);
-  const [mergedPRs, setMergedPRs] = useState<number>(65);
-  const [unmergedPRs, setUnmergedPRs] = useState<number>(60);
-  const [totalForks, setTotalForks] = useState<number>(312);
+  const starsRef = useRef<HTMLSpanElement | null>(null);
+  const commitsRef = useRef<HTMLSpanElement | null>(null);
+  const prsRef = useRef<HTMLSpanElement | null>(null);
+  const forksRef = useRef<HTMLSpanElement | null>(null);
+
+  const [stats, setStats] = useState<RepoStats>(INITIAL_STATS);
   const [hasScrolledIntoView, setHasScrolledIntoView] = useState<boolean>(false);
   const [shouldFetchStats, setShouldFetchStats] = useState<boolean>(false);
+
+  const points = useMemo<TimelinePoint[]>(
+    () =>
+      stats.totalStars === INITIAL_STATS.totalStars
+        ? INITIAL_POINTS
+        : INITIAL_POINTS.map((item, index) =>
+            index === INITIAL_POINTS.length - 1 ? {...item, stars: stats.totalStars} : item,
+          ),
+    [stats.totalStars],
+  );
 
   useEffect(() => {
     const el = sectionRef.current;
@@ -108,77 +121,114 @@ export default function StarHistory(): ReactNode {
 
   useEffect(() => {
     if (!shouldFetchStats) return;
+    const cached = readCachedStats();
+    if (cached) {
+      setStats(cached);
+      return;
+    }
+
     const controller = new AbortController();
     const {signal} = controller;
 
-    fetch('https://api.github.com/repos/ilyamiro/serpantinum', {signal})
-      .then((res) => (res.ok ? res.json() : Promise.reject()))
-      .then((json) => {
-        if (typeof json.stargazers_count === 'number') {
-          setTotalStars(json.stargazers_count);
-          setPoints((prev) =>
-            prev.map((item, index) =>
-              index === prev.length - 1
-                ? {...item, stars: json.stargazers_count}
-                : item,
-            ),
-          );
-        }
-        if (typeof json.forks_count === 'number') {
-          setTotalForks(json.forks_count);
-        }
-      })
-      .catch(() => {});
-
-    fetch(
-      'https://api.github.com/search/issues?q=repo:ilyamiro/serpantinum+type:pr+is:merged',
-      {signal},
-    )
-      .then((res) => (res.ok ? res.json() : Promise.reject()))
-      .then((json) => {
-        if (typeof json.total_count === 'number') {
-          setMergedPRs(json.total_count);
-        }
-      })
-      .catch(() => {});
-
-    fetch(
-      'https://api.github.com/search/issues?q=repo:ilyamiro/serpantinum+type:pr+is:unmerged',
-      {signal},
-    )
-      .then((res) => (res.ok ? res.json() : Promise.reject()))
-      .then((json) => {
-        if (typeof json.total_count === 'number') {
-          setUnmergedPRs(json.total_count);
-        }
-      })
-      .catch(() => {});
-
-    fetch('https://api.github.com/repos/ilyamiro/serpantinum/commits?per_page=1', {signal})
-      .then((res) => {
-        if (!res.ok) return;
-        const link = res.headers.get('link');
-        const match = link?.match(/[?&]page=(\d+)>;\s*rel="last"/);
-        if (match) {
+    Promise.allSettled([
+      fetch('https://api.github.com/repos/ilyamiro/serpantinum', {signal}).then((res) =>
+        res.ok ? res.json() : Promise.reject(),
+      ),
+      fetch(
+        'https://api.github.com/search/issues?q=repo:ilyamiro/serpantinum+type:pr+is:merged',
+        {signal},
+      ).then((res) => (res.ok ? res.json() : Promise.reject())),
+      fetch(
+        'https://api.github.com/search/issues?q=repo:ilyamiro/serpantinum+type:pr+is:unmerged',
+        {signal},
+      ).then((res) => (res.ok ? res.json() : Promise.reject())),
+      fetch('https://api.github.com/repos/ilyamiro/serpantinum/commits?per_page=1', {signal}).then(
+        (res) => {
+          if (!res.ok) return null;
+          const link = res.headers.get('link');
+          const match = link?.match(/[?&]page=(\d+)>;\s*rel="last"/);
+          if (!match) return null;
           const parsed = Number(match[1]);
-          if (Number.isFinite(parsed) && parsed > 0) {
-            setTotalCommits(parsed);
-          }
+          return Number.isFinite(parsed) && parsed > 0 ? parsed : null;
+        },
+      ),
+    ]).then(([repoRes, mergedRes, unmergedRes, commitsRes]) => {
+      if (signal.aborted) return;
+      const next: RepoStats = {...INITIAL_STATS};
+      let changed = false;
+
+      if (repoRes.status === 'fulfilled' && repoRes.value) {
+        if (typeof repoRes.value.stargazers_count === 'number') {
+          next.totalStars = repoRes.value.stargazers_count;
+          changed = true;
         }
-      })
-      .catch(() => {});
+        if (typeof repoRes.value.forks_count === 'number') {
+          next.totalForks = repoRes.value.forks_count;
+          changed = true;
+        }
+      }
+      if (mergedRes.status === 'fulfilled' && typeof mergedRes.value?.total_count === 'number') {
+        next.mergedPRs = mergedRes.value.total_count;
+        changed = true;
+      }
+      if (
+        unmergedRes.status === 'fulfilled' &&
+        typeof unmergedRes.value?.total_count === 'number'
+      ) {
+        next.unmergedPRs = unmergedRes.value.total_count;
+        changed = true;
+      }
+      if (commitsRes.status === 'fulfilled' && typeof commitsRes.value === 'number') {
+        next.totalCommits = commitsRes.value;
+        changed = true;
+      }
+
+      if (changed) {
+        setStats(next);
+        try {
+          sessionStorage.setItem(STATS_CACHE_KEY, JSON.stringify({ts: Date.now(), data: next}));
+        } catch {}
+      }
+    });
 
     return () => controller.abort();
   }, [shouldFetchStats]);
 
-  const totalPRs = mergedPRs + unmergedPRs;
+  const totalPRs = stats.mergedPRs + stats.unmergedPRs;
 
-  const displayStars = useCountUp(totalStars, hasScrolledIntoView);
-  const displayCommits = useCountUp(totalCommits, hasScrolledIntoView);
-  const displayPRs = useCountUp(totalPRs, hasScrolledIntoView);
-  const displayForks = useCountUp(totalForks, hasScrolledIntoView);
+  useEffect(() => {
+    if (!hasScrolledIntoView) return;
+    const targets = [stats.totalStars, stats.totalCommits, totalPRs, stats.totalForks];
+    const refs = [starsRef.current, commitsRef.current, prsRef.current, forksRef.current];
 
-  const maxStars = Math.max(8000, Math.ceil(totalStars / 1000) * 1000);
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      for (let i = 0; i < refs.length; i++) {
+        if (refs[i]) refs[i]!.textContent = targets[i].toLocaleString();
+      }
+      return;
+    }
+
+    let startTimestamp: number | null = null;
+    let animFrame = 0;
+
+    const step = (timestamp: number) => {
+      if (startTimestamp === null) startTimestamp = timestamp;
+      const progress = Math.min((timestamp - startTimestamp) / COUNT_DURATION, 1);
+      const ease = progress === 1 ? 1 : 1 - Math.pow(2, -10 * progress);
+      for (let i = 0; i < refs.length; i++) {
+        const el = refs[i];
+        if (el) el.textContent = Math.round(targets[i] * ease).toLocaleString();
+      }
+      if (progress < 1) {
+        animFrame = requestAnimationFrame(step);
+      }
+    };
+
+    animFrame = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(animFrame);
+  }, [hasScrolledIntoView, stats.totalStars, stats.totalCommits, totalPRs, stats.totalForks]);
+
+  const maxStars = Math.max(8000, Math.ceil(stats.totalStars / 1000) * 1000);
   const yTicks = [
     `${Math.round(maxStars / 1000)}k`,
     `${Math.round((maxStars * 0.75) / 1000)}k`,
@@ -206,26 +256,26 @@ export default function StarHistory(): ReactNode {
         <div className={styles.metaRow}>
           <div className={styles.statGroup}>
             <div className={styles.statItem}>
-              <span className={styles.statValue}>
-                {displayStars.toLocaleString()}
+              <span ref={starsRef} className={styles.statValue}>
+                {stats.totalStars.toLocaleString()}
               </span>
               <span className={styles.statLabel}>GitHub Stars</span>
             </div>
             <div className={styles.statItem}>
-              <span className={styles.statValue}>
-                {displayCommits.toLocaleString()}
+              <span ref={commitsRef} className={styles.statValue}>
+                {stats.totalCommits.toLocaleString()}
               </span>
               <span className={styles.statLabel}>Commits</span>
             </div>
             <div className={styles.statItem}>
-              <span className={styles.statValue}>
-                {displayPRs.toLocaleString()}
+              <span ref={prsRef} className={styles.statValue}>
+                {totalPRs.toLocaleString()}
               </span>
               <span className={styles.statLabel}>Pull Requests</span>
             </div>
             <div className={styles.statItem}>
-              <span className={styles.statValue}>
-                {displayForks.toLocaleString()}
+              <span ref={forksRef} className={styles.statValue}>
+                {stats.totalForks.toLocaleString()}
               </span>
               <span className={styles.statLabel}>Forks</span>
             </div>

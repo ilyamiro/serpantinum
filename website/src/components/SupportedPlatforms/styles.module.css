@@ -10,7 +10,7 @@
   flex-direction: column;
   gap: 3.5rem;
   content-visibility: auto;
-  contain-intrinsic-size: 1px 600px;
+  contain-intrinsic-size: auto 560px;
 }
 
 .group {

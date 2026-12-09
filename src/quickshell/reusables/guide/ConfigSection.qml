@@ -11,6 +11,7 @@ Item {
     property int _revision: 0
     property var _pendingPatch: ({})
     property bool _hasPending: false
+    property string _lastSectionJson: ""
 
     readonly property var values: {
         let _rev = root._revision;
@@ -144,12 +145,23 @@ Item {
     Connections {
         target: (typeof Config !== "undefined") ? Config : null
         function onRawSettingsChanged() {
-            root._revision++;
-        }
-        function onSettingsLoaded() {
+            if (!root.section || root.section === "") {
+                root._revision++;
+                return;
+            }
+            let sec = root._resolveSection(Config.rawSettings);
+            let nextJson = sec === undefined ? "" : JSON.stringify(sec);
+            if (nextJson === root._lastSectionJson) return;
+            root._lastSectionJson = nextJson;
             root._revision++;
         }
     }
 
+    Component.onCompleted: {
+        if (root.section && root.section !== "" && typeof Config !== "undefined") {
+            let sec = root._resolveSection(Config.rawSettings);
+            root._lastSectionJson = sec === undefined ? "" : JSON.stringify(sec);
+        }
+    }
     Component.onDestruction: root.flush()
 }

@@ -53,6 +53,7 @@ const sidebars: SidebarsConfig = {
       ],
     },
     'telemetry',
+    'FAQ',
   ],
 };
 

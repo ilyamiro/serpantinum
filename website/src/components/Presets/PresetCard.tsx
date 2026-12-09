@@ -1,28 +1,92 @@
-import type {ReactNode} from 'react';
+import {memo, type PointerEvent, type ReactNode} from 'react';
 import Link from '@docusaurus/Link';
 import {formatCount, type PresetSummary} from './api';
+import {prefetchPreset, rememberActiveSummary} from './cache';
+import {avatarUrl} from './media';
+import PresetImage from './PresetImage';
 import styles from './styles.module.css';
 
 interface Props {
+  base: string;
   preset: PresetSummary;
+  isNew?: boolean;
+  priority?: 'high' | 'eager' | 'lazy';
   onAuthor: (login: string) => void;
 }
 
-export default function PresetCard({preset, onAuthor}: Props): ReactNode {
+export default memo(function PresetCard({
+  base,
+  preset,
+  isNew = false,
+  priority = 'lazy',
+  onAuthor,
+}: Props): ReactNode {
   const [a, b] = preset.accent ?? [];
   const placeholder = a && b ? `linear-gradient(135deg, ${a}, ${b})` : undefined;
+  const immediatePrefetch = () => {
+    prefetchPreset(base, preset);
+  };
+
+  const pressPrefetch = (event: PointerEvent) => {
+    if (event.pointerType !== 'touch') immediatePrefetch();
+  };
+
+  const onNavigate = () => {
+    rememberActiveSummary(preset);
+    immediatePrefetch();
+  };
+
+  const loading = priority === 'lazy' ? 'lazy' : 'eager';
+  const fetchPriority = priority === 'high' ? 'high' : priority === 'lazy' ? 'low' : 'auto';
+  const target = `/presets/view?id=${preset.id}`;
+
   return (
     <article className={styles.card}>
-      <Link to={`/presets/view?id=${preset.id}`} className={styles.cardMedia} style={{backgroundImage: placeholder}}>
-        <img src={preset.previewUrl} alt={preset.name} loading="lazy" className={styles.cardImage} />
+      <Link
+        to={target}
+        className={styles.cardMedia}
+        style={{backgroundImage: placeholder}}
+        onFocus={immediatePrefetch}
+        onPointerDown={pressPrefetch}
+        onClick={onNavigate}>
+        <PresetImage
+          src={preset.previewUrl}
+          variant="card"
+          alt={preset.name}
+          loading={loading}
+          fetchPriority={fetchPriority}
+          className={styles.cardImage}
+        />
+        {preset.video && (
+          <span className={styles.liveBadge}>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M8 5.5v13l10.5-6.5z" />
+            </svg>
+            Live
+          </span>
+        )}
+        {isNew && <span className={styles.newBadge}>New</span>}
       </Link>
       <div className={styles.cardBody}>
-        <Link to={`/presets/view?id=${preset.id}`} className={styles.cardTitle}>
+        <Link
+          to={target}
+          className={styles.cardTitle}
+          onFocus={immediatePrefetch}
+          onPointerDown={pressPrefetch}
+          onClick={onNavigate}>
           {preset.name}
         </Link>
         <div className={styles.cardMeta}>
           <button type="button" className={styles.authorButton} onClick={() => onAuthor(preset.author.login)}>
-            <img src={preset.author.avatar} alt="" className={styles.avatar} />
+            <img
+              src={avatarUrl(preset.author.avatar, 48)}
+              alt=""
+              width={20}
+              height={20}
+              loading="lazy"
+              decoding="async"
+              className={styles.avatar}
+            />
             <span>{preset.author.login}</span>
           </button>
           <span className={styles.stats}>
@@ -38,6 +102,12 @@ export default function PresetCard({preset, onAuthor}: Props): ReactNode {
               </svg>
               {formatCount(preset.likes)}
             </span>
+            <span title="Comments">
+              <svg viewBox="0 0 24 24" className={styles.statIcon} aria-hidden="true">
+                <path d="M5 5h14a1 1 0 011 1v9a1 1 0 01-1 1h-8l-4 3.5V16H5a1 1 0 01-1-1V6a1 1 0 011-1z" />
+              </svg>
+              {formatCount(preset.comments ?? 0)}
+            </span>
           </span>
         </div>
         {preset.tags.length > 0 && (
@@ -49,12 +119,7 @@ export default function PresetCard({preset, onAuthor}: Props): ReactNode {
             ))}
           </div>
         )}
-        {preset.authorMore ? (
-          <button type="button" className={styles.moreChip} onClick={() => onAuthor(preset.author.login)}>
-            +{preset.authorMore} more by {preset.author.login}
-          </button>
-        ) : null}
       </div>
     </article>
   );
-}
+});

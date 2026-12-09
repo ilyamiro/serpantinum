@@ -1,5 +1,6 @@
 import QtQuick
 import "../"
+import "../../widgets"
 
 Loader {
     id: host
@@ -10,6 +11,11 @@ Loader {
     property string targetId: ""
     property string currentPath: ""
     property bool circleMask: false
+    readonly property string resolvedType: host.targetType.startsWith("widget:") ? host.targetType.substring(7) : host.targetType
+    readonly property bool videoOnly: {
+        let p = WidgetRegistry.pickerFor(host.resolvedType);
+        return !!(p && p.kind === "video");
+    }
     readonly property bool isOpen: host.active && host.item !== null && host.item.visible
 
     signal imagePicked(string targetType, string targetId, string filePath, string fileName)
@@ -35,8 +41,25 @@ Loader {
         }
     }
 
+    property bool _destroyed: false
+    Component.onDestruction: _destroyed = true
+
     sourceComponent: ImagePicker {
         rootObj: host.rootObj
+        videoOnly: host.videoOnly
+        property bool _wasOpened: false
+
+        onVisibleChanged: {
+            if (visible) {
+                _wasOpened = true;
+            } else if (_wasOpened) {
+                Qt.callLater(() => {
+                    if (!host._destroyed && host.item && !host.item.visible) {
+                        host.active = false;
+                    }
+                });
+            }
+        }
 
         onImageSelected: (filePath, fileName) => {
             let tType = host.targetType;

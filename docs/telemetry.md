@@ -34,12 +34,13 @@ To turn it off, uncheck **Settings → General → Daily ping**, or set it in `~
 
 The `install.sh` installer reports when an install starts and finishes, so failed installs and broken packages show up. Package installs from the AUR or Nix send none of this.
 
-When the installer finishes, it sends:
+When the installer finishes, it sends the report below. Automatic updates and `serpantinum update` send the same report when an update is installed, and follow the same setting.
 
 | Field | Example |
 | --- | --- |
 | Serpantinum version and the version you updated from | `2.5.4`, `2.5.3` |
 | Install type | fresh, update, reinstall, or migration from v1 |
+| How it was updated | installer, automatic update, or `serpantinum update` |
 | Distro | `Arch Linux` |
 | Selected compositors | `hyprland niri` |
 | Previous desktop environment | `KDE` |
@@ -50,7 +51,7 @@ When the installer finishes, it sends:
 
 These reports are tied to a random ID generated on your machine at first install. It is not derived from your hardware or accounts, and it only exists to link the start and finish of one install, and later updates, together.
 
-To turn it off, disable **Anonymous telemetry** in the installer menu. The choice is remembered for future updates, and with it off the installer sends nothing at all.
+To turn it off, disable **Anonymous telemetry** in the installer menu. The choice is remembered for future updates, and with it off neither the installer nor updates send anything at all.
 
 ## What is never stored
 

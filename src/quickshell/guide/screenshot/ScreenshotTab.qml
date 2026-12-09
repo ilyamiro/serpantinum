@@ -43,9 +43,17 @@ GuideTab {
     }
     property var availableScreenshotDirs: [defaultScreenshotDir]
 
+    property bool _dirsScanned: false
     ListModel { id: languageModel }
 
-    onSearchChanged: rebuildModel()
+    Timer {
+        id: searchDebounce
+        interval: 80
+        repeat: false
+        onTriggered: screenshotTabRoot.rebuildModel()
+    }
+
+    onSearchChanged: searchDebounce.restart()
 
     function rebuildModel() {
         let q = screenshotTabRoot.search.trim().toLowerCase();
@@ -153,6 +161,7 @@ GuideTab {
                 let cur = screenshotTabRoot.currentScreenshotDir;
                 if (cur && lines.indexOf(cur) === -1) lines.unshift(cur);
                 screenshotTabRoot.availableScreenshotDirs = lines;
+                screenshotTabRoot._dirsScanned = true;
             }
         }
     }
@@ -193,7 +202,7 @@ GuideTab {
     onVisibleChanged: {
         if (visible) {
             listCurrentScreenshotDir();
-            scanScreenshotDirs();
+            if (!_dirsScanned) scanScreenshotDirs();
             if (!screenshotTabRoot.loaded || Date.now() - screenshotTabRoot.lastLoadMs > 60000) loadLanguages();
         }
     }

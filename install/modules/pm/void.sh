@@ -317,8 +317,21 @@ void_configure_pipewire() {
 
 void_switch_to_networkmanager() {
     void_service_linked NetworkManager && return 0
+    local conflicts=() svc
+    for svc in iwd connmand connman; do
+        if void_service_linked "$svc" && [ ! -e "/etc/sv/$svc/down" ] && [ ! -e "/var/service/$svc/down" ]; then
+            conflicts+=("$svc")
+        fi
+    done
+    if [ ${#conflicts[@]} -gt 0 ]; then
+        local list=""
+        for svc in "${conflicts[@]}"; do
+            list="${list:+$list, }$svc"
+        done
+        echo -e "\e[33m[ WARN ]\e[0m $(t "installer.service.network_conflict" "services=$list")"
+        return 0
+    fi
     void_link_service_for_next_boot NetworkManager || return 0
-    local svc
     for svc in dhcpcd wpa_supplicant; do
         void_disable_service_at_boot "$svc"
     done
@@ -330,7 +343,7 @@ pm_setup_services() {
     if [ "$init_sys" != "runit" ] || [ ! -d /var/service ]; then
         enable_system_service "dbus" "$init_sys"
         enable_system_service "bluetoothd" "$init_sys"
-        enable_system_service "NetworkManager" "$init_sys"
+        setup_network_manager "$init_sys"
         enable_system_service "power-profiles-daemon" "$init_sys"
         return 0
     fi

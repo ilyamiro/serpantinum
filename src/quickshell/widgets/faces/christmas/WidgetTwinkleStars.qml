@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import "../../../"
+import "../../../reusables"
 
 Item {
     id: starsRoot
@@ -47,6 +48,11 @@ Item {
         return out;
     }
 
+    FestiveTimeline {
+        id: twinkleTimeline
+        running: starsRoot.running && starsRoot.visible && starsRoot.spots.length > 0
+    }
+
     Repeater {
         model: starsRoot.spots
         delegate: Item {
@@ -57,15 +63,19 @@ Item {
             height: width
             x: Math.max(0, Math.min(starsRoot.width - width, starsRoot.width * modelData.fx - width / 2))
             y: Math.max(0, Math.min(starsRoot.height - height, starsRoot.height * modelData.fy - height / 2))
-            property real tw: 0.25
-
-            SequentialAnimation on tw {
-                running: starsRoot.running && starsRoot.visible
-                loops: Animation.Infinite
-                PauseAnimation { duration: (starItem.index * 470 + starsRoot.seed * 13) % 1300 }
-                NumberAnimation { to: 1.0; duration: starItem.modelData.period; easing.type: Easing.InOutSine }
-                NumberAnimation { to: 0.25; duration: starItem.modelData.period; easing.type: Easing.InOutSine }
-                PauseAnimation { duration: Math.round(starItem.modelData.period * 0.6) }
+            readonly property real delayMs: (starItem.index * 470 + starsRoot.seed * 13) % 1300
+            readonly property real periodMs: Math.max(1, starItem.modelData.period)
+            readonly property real restMs: Math.round(periodMs * 0.6)
+            readonly property real totalMs: delayMs + periodMs * 2 + restMs
+            readonly property real tw: {
+                if (!twinkleTimeline.running) return 0.25;
+                let t = (twinkleTimeline.elapsed * 1000) % starItem.totalMs;
+                if (t < starItem.delayMs) return 0.25;
+                t -= starItem.delayMs;
+                if (t < starItem.periodMs) return 0.25 + 0.75 * (0.5 - 0.5 * Math.cos(Math.PI * (t / starItem.periodMs)));
+                t -= starItem.periodMs;
+                if (t < starItem.periodMs) return 1.0 - 0.75 * (0.5 - 0.5 * Math.cos(Math.PI * (t / starItem.periodMs)));
+                return 0.25;
             }
 
             opacity: starsRoot.maxOpacity * (starsRoot.running ? tw : 0.65)

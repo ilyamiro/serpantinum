@@ -53,6 +53,7 @@ The configuration file is located at `~/.config/serpantinum/settings.json` (or `
 | `general.avatarPath` | `string` | `""` | Absolute path to custom profile picture. |
 | `general.quickactions` | `boolean` | `true` | Enables the floating quick-actions overlay. |
 | `general.muteSfx` | `boolean` | `false` | Mutes all sound effects. |
+| `general.autoUpdate` | `boolean` | `true` | Downloads new releases in the background and installs them on shell restart (script installs only). When off, the shell only notifies you, and `serpantinum update` installs the release. |
 | `general.sfxVolume` | `number` | `100` | UI sound effects volume level (`0` to `100`). |
 | `general.screenshotCaptureOnRelease` | `boolean` | `false` | Immediately captures region when releasing mouse drag without manual shutter confirmation. |
 | `general.weatherInterval` | `number` | `15` | Weather update polling frequency in minutes (`1` to `1440`). |
@@ -123,7 +124,11 @@ The configuration file is located at `~/.config/serpantinum/settings.json` (or `
 | `bar.visAlignment` | `string` | `"center"` | Visualizer spectrum alignment: `"center"`, `"top"`, `"bottom"`, `"left"`, or `"right"`. |
 | `bar.visContinuous` | `boolean` | `false` | Renders a continuous waveform line instead of discrete frequency bars. |
 | `bar.sysmonStyle` | `string` | `"wave"` | Resource monitor style: `"wave"`, `"circle"`, or `"christmas"`. |
+| `bar.sysmonLineThickness` | `number` | `2` | Ring line thickness for the `"wave"` and `"circle"` styles (`1` to `5`). |
 | `bar.sysmonStats` | `array` | `["cpu", "ram", "temp"]` | Monitored resource metrics: subset of `["cpu", "ram", "temp", "disk"]`. |
+| `bar.wellbeingStyle` | `string` | `"pill"` | Screen time module style: `"pill"`, `"text"`, `"circle"`, or `"wave"`. |
+| `bar.wellbeingLineThickness` | `number` | `2` | Ring line thickness for the `"circle"` and `"wave"` styles (`1` to `5`). |
+| `bar.wellbeingShowTime` | `boolean` | `true` | Displays today's screen time next to the icon. |
 | `bar.batStyle` | `string` | `"classic"` | Battery module visual style: `"classic"`, `"minimal"`, `"text"`, `"button"`, or `"christmas"`. |
 | `bar.batShowPercent` | `boolean` | `true` | Displays numeric percentage charge level. |
 | `bar.batShowIcon` | `boolean` | `true` | Displays battery status glyph. |
@@ -133,9 +138,14 @@ The configuration file is located at `~/.config/serpantinum/settings.json` (or `
 | `bar.btStyle` | `string` | `"button"` | Bluetooth module visual style: `"button"`, `"text"`, or `"christmas"`. |
 | `bar.btShowIcon` | `boolean` | `true` | Displays Bluetooth status icon. |
 | `bar.btShowName` | `boolean` | `true` | Displays connected Bluetooth device alias. |
-| `bar.volStyle` | `string` | `"button"` | Audio volume module visual style: `"button"`, `"text"`, or `"christmas"`. |
+| `bar.volStyle` | `string` | `"button"` | Audio volume module visual style: `"button"`, `"text"`, `"circle"`, `"wave"`, or `"christmas"`. |
 | `bar.volShowIcon` | `boolean` | `true` | Displays speaker icon. |
 | `bar.volShowPercent` | `boolean` | `true` | Displays numeric volume percentage. |
+| `bar.volLineThickness` | `number` | `2` | Ring line thickness for the `"circle"` and `"wave"` styles (`1` to `5`). |
+| `bar.micStyle` | `string` | `"button"` | Microphone module visual style: `"button"`, `"text"`, `"circle"`, `"wave"`, or `"christmas"`. |
+| `bar.micShowIcon` | `boolean` | `true` | Displays microphone icon. |
+| `bar.micShowPercent` | `boolean` | `true` | Displays numeric microphone volume percentage. |
+| `bar.micLineThickness` | `number` | `2` | Ring line thickness for the `"circle"` and `"wave"` styles (`1` to `5`). |
 | `bar.kbStyle` | `string` | `"button"` | Keyboard layout module visual style: `"button"`, `"text"`, or `"christmas"`. |
 | `bar.kbShowIcon` | `boolean` | `true` | Displays keyboard glyph. |
 | `bar.mediaInfoMode` | `string` | `"duration"` | Secondary line of the media module: `"duration"` or `"author"` (top and bottom bars). |
@@ -143,9 +153,19 @@ The configuration file is located at `~/.config/serpantinum/settings.json` (or `
 | `bar.mediaShowIcon` | `boolean` | `true` | Displays album art or music icon. |
 | `bar.mediaShowControls` | `boolean` | `true` | Displays previous, play and next buttons. |
 | `bar.mediaHideWhenIdle` | `boolean` | `false` | Hides the media module while nothing is playing. |
-| `bar.mediaStyle` | `string` | `"classic"` | Media module visual style: `"classic"`, `"ambient"`, or `"christmas"`. |
+| `bar.mediaStyle` | `string` | `"classic"` | Media module visual style: `"classic"`, `"ambient"`, `"christmas"`, or `"mini"`. |
+| `bar.mediaShowTime` | `boolean` | `true` | Shows the playback time in the `"mini"` media style. Album art stays visible when this and `mediaShowIcon` are both off. |
+| `bar.mediaTimeMode` | `string` | `"elapsed"` | Time shown by the `"mini"` media style: `"elapsed"` or `"remaining"`. |
 | `bar.weatherStyle` | `string` | `"default"` | Weather module visual style: `"default"` or `"christmas"`. |
 | `bar.weatherShowIcon` | `boolean` | `true` | Displays the weather condition icon next to the temperature. |
+| `bar.dockApps` | `array` | `[Kitty, Files]` | Pinned application entries (`{ name, comment, desktop_id, icon }`) shown in the bar dock module. |
+| `bar.dockIconsOnly` | `boolean` | `false` | Hides the tile background behind each app icon in the bar dock. |
+| `bar.dockEnableScrolling` | `boolean` | `false` | Limits visible bar dock items and enables wheel/touchpad scrolling. |
+| `bar.dockVisibleElements` | `integer` | `7` | Number of bar dock items visible at once when scrolling is enabled (`1` to `20`). |
+| `bar.dockFocusRunning` | `boolean` | `true` | Focuses an open window instead of launching a new instance on left-click. |
+| `bar.dockShowRunningIndicators` | `boolean` | `true` | Displays running indicator pills/dots on open apps in the bar dock. |
+| `bar.dockShowRunningApps` | `boolean` | `true` | Shows unpinned running applications in the bar dock. |
+| `bar.dockRunningScope` | `string` | `"auto"` | Scope for running windows: `"auto"`, `"all"`, `"output"`, or `"workspace"`. |
 
 ### Launcher
 
@@ -231,3 +251,9 @@ The configuration file is located at `~/.config/serpantinum/settings.json` (or `
 | Key | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
 | `inputs.passwordReveal` | `boolean` | `false` | Displays a show/hide password toggle button inside password input fields. |
+
+### Network
+
+| Key | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `network.bluetooth.pairingAgent` | `boolean` | `true` | Runs the BlueZ pairing agent so Bluetooth pairing confirmations, displayed passkeys and untrusted service authorizations are handled through desktop notifications. |

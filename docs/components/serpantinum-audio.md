@@ -50,7 +50,7 @@ The bar, widget, lock screen and music popup visualizers read their spectrum fro
 
 ### Installing and updating
 
-The install script downloads the latest release for `x86_64` or `aarch64`, checks it against the published checksums and installs it to `/usr/local/bin`. Prebuilt binaries need glibc 2.39 or newer. On other systems, such as Void Linux musl, the installer installs a compiler and the PipeWire development files and builds it from source. Running the installer again updates it.
+The install script and self-updater download the pinned release for `x86_64` or `aarch64`, check it against the published checksums, and store it inside the versioned install tree (symlinked from `/usr/local/bin` and `~/.local/bin`). Prebuilt binaries need glibc 2.39 or newer. On other systems, such as Void Linux musl, the installer or `serpantinum update` installs a compiler and the PipeWire development files and builds it from source. Updating Serpantinum updates the bundled binary together with the shell.
 
 The Arch packages bundle a release, and the Nix flake builds it from source.
 

@@ -9,9 +9,49 @@ import "../reusables/guide"
 
 GuideTab {
     id: idleTabRoot
-    deferredStages: 6
 
     property var expandedActionMap: ({})
+    property string crawlingIdleAction: ""
+    property bool crawlingIdleBox: false
+    property int _crawlIdx: 0
+
+    function crawlStep() {
+        if (!idleEnabled) {
+            if (!crawlingIdleBox) {
+                crawlingIdleBox = true;
+                return true;
+            }
+        }
+        if (_crawlIdx < actionIdsList.length) {
+            crawlingIdleAction = actionIdsList[_crawlIdx++];
+            return true;
+        }
+        crawlingIdleAction = "";
+        crawlingIdleBox = false;
+        _crawlIdx = 0;
+        return false;
+    }
+
+    Connections {
+        target: idleTabRoot.rootObj || null
+        ignoreUnknownSignals: true
+        function onHighlightTokenChanged() {
+            let sid = idleTabRoot.rootObj ? String(idleTabRoot.rootObj.highlightedSettingId || "") : "";
+            if (sid.indexOf("idle_") !== 0) return;
+            let rest = sid.slice(5);
+            for (let i = 0; i < idleTabRoot.actionIdsList.length; i++) {
+                let aid = idleTabRoot.actionIdsList[i];
+                if (rest.indexOf(aid + "_") === 0) {
+                    if (!idleTabRoot.expandedActionMap[aid]) {
+                        let map = Object.assign({}, idleTabRoot.expandedActionMap);
+                        map[aid] = true;
+                        idleTabRoot.expandedActionMap = map;
+                    }
+                    return;
+                }
+            }
+        }
+    }
 
     function toggleActionExpanded(id) {
         let map = Object.assign({}, idleTabRoot.expandedActionMap);
@@ -541,7 +581,7 @@ GuideTab {
                     anchors.left: parent.left
                     anchors.right: parent.right
                     anchors.top: parent.top
-                    active: !idleTabRoot.deferredBuilding || idleTabRoot.deferredStage > actionCard.index
+                    active: actionCard.isCardOpen || expandableSettingsWrapper.openProgress > 0.001 || idleTabRoot.crawlingIdleAction === actionCard.actId
                     sourceComponent: ColumnLayout {
                         spacing: rootObj.s(6)
 
@@ -797,106 +837,110 @@ GuideTab {
                 }
             }
 
-            Rectangle {
+            Loader {
+                id: actionsBoxLoader
                 Layout.fillWidth: true
-                implicitHeight: actionsBoxCol.implicitHeight + rootObj.s(24)
-                radius: ThemeBackend.borderRadius
-                color: gf1.active ? "transparent" : Qt.alpha(ThemeBackend.surface0, 0.4)
-
-                GlassFill {
-                    id: gf1
-                    anchors.fill: parent
-                    radius: parent.radius
-                    tintColor: Qt.alpha(ThemeBackend.surface0, 0.4)
-                    tintAmount: 0.25
-                }
+                active: idleTabRoot.idleEnabled || idleTabRoot.crawlingIdleBox
                 visible: idleTabRoot.idleEnabled
+                sourceComponent: Rectangle {
+                    implicitHeight: actionsBoxCol.implicitHeight + rootObj.s(24)
+                    radius: ThemeBackend.borderRadius
+                    color: gf1.active ? "transparent" : Qt.alpha(ThemeBackend.surface0, 0.4)
 
-                ColumnLayout {
-                    id: actionsBoxCol
-                    anchors.left: parent.left
-                    anchors.right: parent.right
-                    anchors.top: parent.top
-                    anchors.margins: rootObj.s(12)
-                    spacing: rootObj.s(10)
+                    GlassFill {
+                        id: gf1
+                        anchors.fill: parent
+                        radius: parent.radius
+                        tintColor: Qt.alpha(ThemeBackend.surface0, 0.4)
+                        tintAmount: 0.25
+                    }
 
-                    RowLayout {
-                        Layout.fillWidth: true
-                        spacing: rootObj.s(12)
+                    ColumnLayout {
+                        id: actionsBoxCol
+                        anchors.left: parent.left
+                        anchors.right: parent.right
+                        anchors.top: parent.top
+                        anchors.margins: rootObj.s(12)
+                        spacing: rootObj.s(10)
 
-                        IconButton {
-                            enabled: false
-                            size: rootObj.s(32)
-                            Layout.preferredWidth: rootObj.s(32)
-                            Layout.preferredHeight: rootObj.s(32)
-                            Layout.alignment: Qt.AlignVCenter
-                            cornerRadius: ThemeBackend.borderRadius
-                            buttonIcon: "󰔛"
-                            iconFontSize: rootObj.s(16)
-                            accentColor: ThemeBackend.surface0
-                            textColor: "#ffffff"
+                        RowLayout {
+                            Layout.fillWidth: true
+                            spacing: rootObj.s(12)
+
+                            IconButton {
+                                enabled: false
+                                size: rootObj.s(32)
+                                Layout.preferredWidth: rootObj.s(32)
+                                Layout.preferredHeight: rootObj.s(32)
+                                Layout.alignment: Qt.AlignVCenter
+                                cornerRadius: ThemeBackend.borderRadius
+                                buttonIcon: "󰔛"
+                                iconFontSize: rootObj.s(16)
+                                accentColor: ThemeBackend.surface0
+                                textColor: "#ffffff"
+                            }
+
+                            ColumnLayout {
+                                Layout.fillWidth: true
+                                Layout.minimumWidth: 0
+                                Layout.alignment: Qt.AlignVCenter
+                                spacing: rootObj.s(2)
+
+                                Text {
+                                    Layout.fillWidth: true
+                                    text: I18n.t("guide.idle.actions_header.title", "Idle Timeout Objects")
+                                    font.family: ThemeBackend.fontFamily
+                                    font.pixelSize: rootObj.s(14)
+                                    color: ThemeBackend.text
+                                    elide: Text.ElideRight
+                                }
+
+                                Text {
+                                    Layout.fillWidth: true
+                                    text: I18n.t("guide.idle.actions_header.desc", "Configure timeouts, built-in triggers, and custom commands")
+                                    font.family: ThemeBackend.fontFamily
+                                    font.pixelSize: rootObj.s(11)
+                                    color: ThemeBackend.subtext0
+                                    elide: Text.ElideRight
+                                }
+                            }
+
+                            IconButton {
+                                Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                                size: rootObj.s(32)
+                                Layout.preferredWidth: rootObj.s(32)
+                                Layout.preferredHeight: rootObj.s(32)
+                                cornerRadius: rootObj.s(8)
+                                buttonIcon: "󰐕"
+                                iconFontSize: rootObj.s(14)
+                                accentColor: ThemeBackend.surface0
+                                textColor: isHoveredOrHighlighted ? ThemeBackend.text : ThemeBackend.overlay2
+                                onClicked: {
+                                    idleTabRoot.createNewAction();
+                                }
+                            }
                         }
 
                         ColumnLayout {
                             Layout.fillWidth: true
-                            Layout.minimumWidth: 0
-                            Layout.alignment: Qt.AlignVCenter
-                            spacing: rootObj.s(2)
+                            spacing: rootObj.s(8)
 
-                            Text {
-                                Layout.fillWidth: true
-                                text: I18n.t("guide.idle.actions_header.title", "Idle Timeout Objects")
-                                font.family: ThemeBackend.fontFamily
-                                font.pixelSize: rootObj.s(14)
-                                color: ThemeBackend.text
-                                elide: Text.ElideRight
-                            }
-
-                            Text {
-                                Layout.fillWidth: true
-                                text: I18n.t("guide.idle.actions_header.desc", "Configure timeouts, built-in triggers, and custom commands")
-                                font.family: ThemeBackend.fontFamily
-                                font.pixelSize: rootObj.s(11)
-                                color: ThemeBackend.subtext0
-                                elide: Text.ElideRight
+                            Repeater {
+                                model: idleTabRoot.actionIdsList
+                                delegate: actionCardDelegate
                             }
                         }
 
-                        IconButton {
-                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            size: rootObj.s(32)
-                            Layout.preferredWidth: rootObj.s(32)
-                            Layout.preferredHeight: rootObj.s(32)
-                            cornerRadius: rootObj.s(8)
-                            buttonIcon: "󰐕"
-                            iconFontSize: rootObj.s(14)
-                            accentColor: ThemeBackend.surface0
-                            textColor: isHoveredOrHighlighted ? ThemeBackend.text : ThemeBackend.overlay2
-                            onClicked: {
-                                idleTabRoot.createNewAction();
-                            }
+                        Text {
+                            Layout.fillWidth: true
+                            Layout.topMargin: rootObj.s(2)
+                            wrapMode: Text.WordWrap
+                            horizontalAlignment: Text.AlignHCenter
+                            text: I18n.t("guide.idle.pipeline_notice", "Order: Dim Screen < Lock Session < Display Off < Suspend. Actions violating this order are excluded.")
+                            font.family: ThemeBackend.fontFamily
+                            font.pixelSize: rootObj.s(10)
+                            color: Qt.alpha(ThemeBackend.subtext0, 0.6)
                         }
-                    }
-
-                    ColumnLayout {
-                        Layout.fillWidth: true
-                        spacing: rootObj.s(8)
-
-                        Repeater {
-                            model: idleTabRoot.actionIdsList
-                            delegate: actionCardDelegate
-                        }
-                    }
-
-                    Text {
-                        Layout.fillWidth: true
-                        Layout.topMargin: rootObj.s(2)
-                        wrapMode: Text.WordWrap
-                        horizontalAlignment: Text.AlignHCenter
-                        text: I18n.t("guide.idle.pipeline_notice", "Order: Dim Screen < Lock Session < Display Off < Suspend. Actions violating this order are excluded.")
-                        font.family: ThemeBackend.fontFamily
-                        font.pixelSize: rootObj.s(10)
-                        color: Qt.alpha(ThemeBackend.subtext0, 0.6)
                     }
                 }
             }

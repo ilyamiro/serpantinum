@@ -14,11 +14,14 @@ BarModuleCard {
     styles: card.tab.mediaStyles
     currentStyle: card.tab.mediaStyle
     styleSettingId: "bar_media_style"
-    styleKeywords: "media song track style look visual classic ambient album art blur background christmas festive snow"
+    styleKeywords: "media song track style look visual classic ambient album art blur background christmas festive snow mini small compact"
     styleIcon: "󰝚"
     styleTitle: I18n.t("guide.bar.media.style.title", "Media style")
     styleDescription: I18n.t("guide.bar.media.style.desc", "Choose the visual appearance of the media module")
     onStyleSelected: id => card.tab.setMediaStyle(id)
+    showAccent: isMini
+
+    readonly property bool isMini: card.tab.mediaStyle === "mini"
 
     widgetComponent: Component {
         BarPreviewWidget {
@@ -27,6 +30,9 @@ BarModuleCard {
             property int mediaWidth: tab.mediaWidth
             property bool mediaShowIcon: tab.mediaShowIcon
             property bool mediaShowControls: tab.mediaShowControls
+            property string mediaTimeMode: tab.mediaTimeMode
+            property bool mediaShowTime: tab.mediaShowTime
+            property string mediaAccent: tab.accentFor("media")
         }
     }
 
@@ -38,9 +44,9 @@ BarModuleCard {
         icon: "󰥔"
         title: I18n.t("guide.bar.media.info_mode.title", "Secondary info")
         description: I18n.t("guide.bar.media.info_mode.desc", "Choose whether to show the song duration or its author")
-        visible: !card.tab.isSideBar
-        searchable: !card.tab.isSideBar
-        hiddenByConfig: card.tab.isSideBar
+        visible: !card.tab.isSideBar && !card.isMini
+        searchable: !card.tab.isSideBar && !card.isMini
+        hiddenByConfig: card.tab.isSideBar || card.isMini
 
         Switch {
             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
@@ -71,9 +77,9 @@ BarModuleCard {
         icon: "󰩨"
         title: I18n.t("guide.bar.media.width.title", "Width")
         description: I18n.t("guide.bar.media.width.desc", "Width of the song title area")
-        visible: !card.tab.isSideBar
-        searchable: !card.tab.isSideBar
-        hiddenByConfig: card.tab.isSideBar
+        visible: !card.tab.isSideBar && !card.isMini
+        searchable: !card.tab.isSideBar && !card.isMini
+        hiddenByConfig: card.tab.isSideBar || card.isMini
 
         Draggable {
             id: mediaSizeSlider
@@ -113,12 +119,40 @@ BarModuleCard {
         Toggle {
             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
             checked: card.tab.mediaShowIcon
+            enabled: !card.isMini || !checked || card.tab.mediaShowTime
             accentColor: ThemeBackend.mauve
             baseColor: ThemeBackend.surface1
             handleColor: ThemeBackend.crust
             handleOffColor: ThemeBackend.text
             onToggled: function(c) {
-                card.tab.setMediaShowIcon(c);
+                if (card.isMini) card.tab.setPairedToggle("mediaShowIcon", "mediaShowTime", c);
+                else card.tab.setMediaShowIcon(c);
+            }
+        }
+    }
+
+    SettingsRow {
+        rootObj: card.rootObj
+        settingId: "bar_media_show_time"
+        searchKeywords: "media song track time elapsed remaining position duration clock"
+        baseColor: Qt.alpha(ThemeBackend.surface1, 0.35)
+        icon: "󰥔"
+        title: I18n.t("guide.bar.media.show_time.title", "Show time")
+        description: I18n.t("guide.bar.media.show_time.desc", "Display the playback time next to the album art")
+        visible: card.isMini
+        searchable: card.isMini
+        hiddenByConfig: !card.isMini
+
+        Toggle {
+            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+            checked: card.tab.mediaShowTime
+            enabled: !checked || card.tab.mediaShowIcon
+            accentColor: ThemeBackend.mauve
+            baseColor: ThemeBackend.surface1
+            handleColor: ThemeBackend.crust
+            handleOffColor: ThemeBackend.text
+            onToggled: function(c) {
+                card.tab.setPairedToggle("mediaShowTime", "mediaShowIcon", c);
             }
         }
     }
@@ -131,6 +165,9 @@ BarModuleCard {
         icon: "󰐊"
         title: I18n.t("guide.bar.media.show_controls.title", "Show controls")
         description: I18n.t("guide.bar.media.show_controls.desc", "Display the previous, play and next buttons")
+        visible: !card.isMini
+        searchable: !card.isMini
+        hiddenByConfig: card.isMini
 
         Toggle {
             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
@@ -141,6 +178,39 @@ BarModuleCard {
             handleOffColor: ThemeBackend.text
             onToggled: function(c) {
                 card.tab.setMediaShowControls(c);
+            }
+        }
+    }
+
+    SettingsRow {
+        rootObj: card.rootObj
+        settingId: "bar_media_time_mode"
+        searchKeywords: "media song track time elapsed passed remaining left countdown duration position"
+        baseColor: Qt.alpha(ThemeBackend.surface1, 0.35)
+        icon: "󰔟"
+        title: I18n.t("guide.bar.media.time_mode.title", "Time display")
+        description: I18n.t("guide.bar.media.time_mode.desc", "Show how much of the song has passed or how much is left")
+        visible: card.isMini && card.tab.mediaShowTime
+        searchable: card.isMini && card.tab.mediaShowTime
+        hiddenByConfig: !card.isMini || !card.tab.mediaShowTime
+
+        Switch {
+            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+            implicitWidth: rootObj.s(200)
+            implicitHeight: rootObj.s(32)
+            cornerRadius: ThemeBackend.borderRadius
+            fontPixelSize: rootObj.s(11)
+            options: [
+                I18n.t("guide.bar.media.time_mode.elapsed", "Time passed"),
+                I18n.t("guide.bar.media.time_mode.remaining", "Time left")
+            ]
+            currentIndex: card.tab.mediaTimeMode === "remaining" ? 1 : 0
+            accentColor: ThemeBackend.mauve
+            baseColor: ThemeBackend.surface0
+            textColor: ThemeBackend.text
+            activeTextColor: ThemeBackend.crust
+            onToggled: function(idx) {
+                card.tab.setMediaTimeMode(idx === 1 ? "remaining" : "elapsed");
             }
         }
     }

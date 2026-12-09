@@ -84,6 +84,20 @@
       "search": {
         "title": "Công cụ tìm kiếm web",
         "desc": "Công cụ tìm kiếm dùng khi truy vấn bắt đầu bằng ?"
+      },
+      "layout": {
+        "title": "Bố cục ứng dụng",
+        "desc": "Hiển thị ứng dụng dạng danh sách hoặc lưới biểu tượng",
+        "list": "Danh sách",
+        "grid": "Lưới"
+      },
+      "grid_names": {
+        "title": "Hiển thị tên ứng dụng",
+        "desc": "Hiển thị tên bên dưới biểu tượng trong lưới, hoặc chỉ hiển thị biểu tượng"
+      },
+      "grid_size": {
+        "title": "Kích thước lưới",
+        "desc": "Số hàng và cột trong lưới ứng dụng"
       }
     },
     "notifications": {
@@ -320,7 +334,7 @@
       "presets": {
         "save": {
           "title": "Lưu thiết lập hiện tại",
-          "desc": "Lưu tất cả cài đặt, tiện ích và hình nền thành một cấu hình sẵn",
+          "desc": "Lưu tất cả cài đặt, tiện ích, hình nền và màn hình khóa thành một cấu hình sẵn",
           "button": "Lưu cấu hình sẵn"
         },
         "empty": "Chưa có cấu hình sẵn nào. Hãy lưu thiết lập hiện tại để tạo một cấu hình",
@@ -349,7 +363,8 @@
           "done": "Đã xuất cài đặt sẵn",
           "saved": "Đã lưu vào {path}",
           "failed": "Không thể xuất cài đặt sẵn",
-          "button": "Chia sẻ"
+          "button": "Chia sẻ",
+          "too_many_images": "Preset được chia sẻ chỉ có thể chứa tối đa {max} hình ảnh. Preset này có {count}"
         },
         "community": {
           "installed": "Đã cài đặt",
@@ -374,6 +389,14 @@
           "file_invalid": "Tệp này không phải là cấu hình sẵn hợp lệ",
           "file_toolarge": "Tệp cấu hình sẵn này quá lớn"
         }
+      },
+      "auto_update": {
+        "title": "Tự động cập nhật",
+        "desc": "Tải bản cập nhật ở nền và cài đặt khi khởi động lại shell"
+      },
+      "bluetooth_pairing_agent": {
+        "title": "Tác nhân ghép nối Bluetooth",
+        "desc": "Hiển thị thông báo để xác nhận yêu cầu ghép nối và mã khóa Bluetooth"
       }
     },
     "display": {
@@ -497,7 +520,8 @@
     "bar": {
       "accent": {
         "title": "Màu nhấn",
-        "desc": "Chọn màu chủ đề mà mô-đun này sử dụng"
+        "desc": "Chọn màu chủ đề mà mô-đun này sử dụng",
+        "custom": "Tùy chỉnh"
       },
       "modules": {
         "vis": "Trình hiển thị âm thanh",
@@ -529,6 +553,7 @@
         "battery": "Pin",
         "focus": "Tiêu điểm",
         "sysmon": "Trình theo dõi hệ thống",
+        "wellbeing": "Sức khỏe số",
         "timedate": {
           "name": "Thời gian & ngày",
           "style": {
@@ -546,7 +571,9 @@
         "weather": "Thời tiết",
         "clock": "Đồng hồ",
         "notifications": "Thông báo",
-        "usage": "Mức sử dụng hệ thống"
+        "usage": "Mức sử dụng hệ thống",
+        "microphone": "Micrô",
+        "dock": "Dock"
       },
       "position": {
         "title": "Vị trí thanh tác vụ",
@@ -680,6 +707,26 @@
           "disk": "Ổ đĩa"
         }
       },
+      "wellbeing": {
+        "style": {
+          "title": "Kiểu dáng",
+          "desc": "Chọn giao diện của mô-đun sức khỏe số",
+          "name": {
+            "pill": "Viên thuốc",
+            "text": "Văn bản",
+            "circle": "Vòng tròn",
+            "wave": "Sóng"
+          },
+          "pill": "Thời gian sử dụng với thanh tiến độ trên viên thuốc",
+          "text": "Thời gian sử dụng với thanh tiến độ, không nền",
+          "circle": "Vòng tiến độ quanh biểu tượng thời gian sử dụng",
+          "wave": "Vòng tiến độ gợn sóng quanh biểu tượng thời gian sử dụng"
+        },
+        "show_time": {
+          "title": "Hiện thời gian",
+          "desc": "Hiển thị thời gian sử dụng hôm nay cạnh biểu tượng"
+        }
+      },
       "bat": {
         "show_percent": {
           "title": "Hiển thị phần trăm",
@@ -765,11 +812,15 @@
           "name": {
             "button": "Nút bấm",
             "text": "Văn bản",
-            "christmas": "Giáng sinh"
+            "christmas": "Giáng sinh",
+            "circle": "Vòng tròn",
+            "wave": "Sóng"
           },
           "button": "Nút tương tác có nền",
           "text": "Biểu tượng và văn bản không có nền",
-          "christmas": "Viên lễ hội với mũ tuyết và nhựa ruồi"
+          "christmas": "Viên lễ hội với mũ tuyết và nhựa ruồi",
+          "circle": "Vòng tiến trình quanh biểu tượng loa",
+          "wave": "Vòng tiến trình gợn sóng quanh biểu tượng loa"
         }
       },
       "kb": {
@@ -823,11 +874,23 @@
           "name": {
             "classic": "Cổ điển",
             "ambient": "Ambient",
-            "christmas": "Giáng sinh"
+            "christmas": "Giáng sinh",
+            "mini": "Mini"
           },
           "classic": "Ảnh thu nhỏ album trên nền trơn",
           "ambient": "Ảnh bìa album mờ phía sau các nút điều khiển",
-          "christmas": "Trình phát phủ tuyết với dây trang trí và tuyết rơi"
+          "christmas": "Trình phát phủ tuyết với dây trang trí và tuyết rơi",
+          "mini": "Ảnh bìa album và thời gian phát trên nền màu nhấn"
+        },
+        "time_mode": {
+          "title": "Hiển thị thời gian",
+          "desc": "Hiển thị thời gian đã phát hoặc thời gian còn lại của bài hát",
+          "elapsed": "Thời gian đã phát",
+          "remaining": "Thời gian còn lại"
+        },
+        "show_time": {
+          "title": "Hiện thời gian",
+          "desc": "Hiển thị thời gian phát bên cạnh ảnh bìa album"
         }
       },
       "thickness": {
@@ -888,6 +951,55 @@
           "christmas": "Mỗi ứng dụng có một món trang trí lễ hội riêng",
           "halloween": "Bí ngô, dơi, nhện và hồn ma ám vào ứng dụng của bạn"
         }
+      },
+      "ring_thickness": {
+        "title": "Độ dày vòng",
+        "desc": "Độ rộng đường vòng tiến trình"
+      },
+      "mic": {
+        "style": {
+          "title": "Kiểu dáng",
+          "desc": "Chọn giao diện của mô-đun micrô",
+          "name": {
+            "button": "Nút bấm",
+            "text": "Văn bản",
+            "christmas": "Giáng sinh",
+            "circle": "Vòng tròn",
+            "wave": "Sóng"
+          },
+          "button": "Nút tương tác có nền",
+          "text": "Biểu tượng và văn bản không có nền",
+          "christmas": "Viên lễ hội với mũ tuyết và nhựa ruồi",
+          "circle": "Vòng tiến trình quanh biểu tượng micrô",
+          "wave": "Vòng tiến trình gợn sóng quanh biểu tượng micrô"
+        },
+        "show_icon": {
+          "title": "Hiển thị biểu tượng",
+          "desc": "Hiển thị biểu tượng micrô"
+        },
+        "show_percent": {
+          "title": "Hiển thị phần trăm",
+          "desc": "Hiển thị phần trăm âm lượng micrô"
+        }
+      },
+      "dock": {
+        "apps": {
+          "title": "Ứng dụng",
+          "desc": "Thêm, xóa hoặc sắp xếp lại các ứng dụng hiển thị trong dock trên thanh",
+          "empty": "Không có ứng dụng nào được cấu hình cho dock trên thanh"
+        }
+      },
+      "focus": {
+        "style": {
+          "title": "Kiểu tiêu điểm",
+          "desc": "Chọn giao diện hiển thị của mô-đun cửa sổ đang hoạt động",
+          "name": {
+            "default": "Mặc định",
+            "prism": "Lăng kính"
+          },
+          "default": "Nút biểu tượng ngôi sao cùng tiêu đề cửa sổ đang hoạt động",
+          "prism": "Viên nang kính lưỡng sắc với vân sáng phổ và sóng khúc xạ"
+        }
       }
     },
     "theme": {
@@ -903,7 +1015,8 @@
       "colors": {
         "title": "Chủ đề màu sắc",
         "desc": "Chọn một bảng màu có sẵn hoặc tạo chủ đề tùy chỉnh của riêng bạn.",
-        "search": "Tìm kiếm chủ đề..."
+        "search": "Tìm kiếm chủ đề...",
+        "create": "Tạo"
       },
       "wallpaper": {
         "title": "Thư mục hình nền",
@@ -1002,8 +1115,15 @@
         "search_provider": {
           "title": "Nguồn tìm kiếm hình nền",
           "desc": "Nơi trình chọn hình nền tìm hình nền trực tuyến",
-          "ddg": "DuckDuckGo",
+          "ddg": "Tìm kiếm trên web",
           "wallhaven": "Wallhaven"
+        },
+        "picker_style": {
+          "title": "Kiểu bộ chọn",
+          "desc": "Cách hình nền được sắp xếp trong bộ chọn hình nền",
+          "classic": "Cổ điển",
+          "grid": "Lưới",
+          "gallery": "Thư viện"
         }
       },
       "element_opacity": {
@@ -1076,6 +1196,7 @@
     },
     "file_picker": {
       "title": "Chọn hình ảnh",
+      "video_title": "Chọn video",
       "input_placeholder": "Tìm kiếm...",
       "not_found": "Không tìm thấy tệp nào",
       "no_file_selected": "Chưa chọn tệp nào",
@@ -1084,6 +1205,7 @@
         "home": "Thư mục cá nhân",
         "downloads": "Tải xuống",
         "pictures": "Hình ảnh",
+        "videos": "Video",
         "music": "Âm nhạc",
         "documents": "Tài liệu"
       },
@@ -1368,6 +1490,10 @@
       "background": {
         "title": "Vẽ nền phía sau ứng dụng",
         "desc": "Hiển thị bảng dock phía sau biểu tượng ứng dụng"
+      },
+      "icons_only": {
+        "title": "Chỉ biểu tượng",
+        "desc": "Ẩn khung phía sau mỗi ứng dụng và chỉ hiển thị biểu tượng của nó"
       }
     },
     "lyrics_picker": {
@@ -1378,6 +1504,7 @@
     "search": {
       "placeholder": "Tìm kiếm cài đặt...",
       "prompt": "Nhập để tìm kiếm cài đặt...",
+      "indexing": "Đang lập chỉ mục cài đặt...",
       "no_results": "Không tìm thấy cài đặt",
       "results": "Kết quả tìm kiếm"
     },
@@ -1507,9 +1634,53 @@
   "updater": {
     "notification": {
       "app_name": "Cập nhật",
-      "action_open_guide": "Mở hướng dẫn",
-      "update_available_title": "Có bản cập nhật: v{remote}",
-      "update_available_body": "Phiên bản hiện tại: v{local}. Nhấp để xem thay đổi và cập nhật."
+      "update_available_title": "Có bản cập nhật",
+      "failed_title": "Cập nhật thất bại",
+      "available_body": "Serpantinum {version} đã sẵn sàng. Hãy chạy serpantinum update để cài đặt.",
+      "ready_body": "Serpantinum {version} đã sẵn sàng. Khởi động lại để cập nhật.",
+      "needs_system_body": "Serpantinum {version} cần mật khẩu của bạn để hoàn tất cài đặt.",
+      "action_restart": "Khởi động lại ngay",
+      "action_update": "Cập nhật",
+      "action_details": "Xem chi tiết"
+    },
+    "sidebar": {
+      "downloading": "Đang tải {pct}%",
+      "ready": "Khởi động lại để cập nhật",
+      "needs_system": "Cần mật khẩu",
+      "failed": "Cập nhật thất bại"
+    },
+    "about": {
+      "available": "Phiên bản {version} đã có",
+      "available_cli": "Hãy chạy serpantinum update trong terminal để cài đặt.",
+      "downloading": "Đang tải bản cập nhật…",
+      "ready": "Phiên bản {version} đã sẵn sàng",
+      "needs_system_title": "Cập nhật cần mật khẩu của bạn",
+      "needs_system_desc": "Phiên bản {version} cần quyền quản trị để hoàn tất cài đặt.",
+      "failed_title": "Cập nhật thất bại",
+      "failed_generic": "Không thể hoàn tất cập nhật.",
+      "needs_installer": "Chạy trình cài đặt một lần để bật tự động cập nhật.",
+      "rolled_back": "Phiên bản {version} không khởi động được nên Serpantinum đã quay về {old}.",
+      "external_nix": "Phiên bản {version} đã có. Hãy cập nhật flake input của bạn.",
+      "external_package": "Phiên bản {version} đã có. Hãy cập nhật qua trình quản lý gói.",
+      "changelog": "Nhật ký thay đổi",
+      "restart_now": "Khởi động lại ngay",
+      "update": "Cập nhật",
+      "retry": "Thử lại",
+      "show_log": "Xem nhật ký",
+      "dismiss": "Đóng",
+      "broken_links": "Một số lệnh Serpantinum vẫn trỏ đến phiên bản cũ. Nhấn Sửa để khắc phục.",
+      "repair": "Sửa"
+    },
+    "reasons": {
+      "system_rev": "Gói hoặc cấu hình hệ thống",
+      "quickshell": "Phiên bản Quickshell mới hơn",
+      "ski": "Phiên bản Ski mới hơn",
+      "migration": "Di chuyển hệ thống ({id})",
+      "build": "Biên dịch {name} từ mã nguồn"
+    },
+    "terminal": {
+      "close_prompt": "Nhấn Enter để đóng cửa sổ này.",
+      "not_found": "Không tìm thấy ứng dụng terminal. Hãy mở terminal và chạy serpantinum update."
     }
   },
   "polkit": {
@@ -1705,6 +1876,20 @@
       "unpair": "Hủy ghép nối",
       "scan": "Quét",
       "sign_in": "Đăng nhập"
+    },
+    "bluetooth": {
+      "agent": {
+        "pair_title": "Ghép nối với {name}?",
+        "confirm_body": "Xác nhận mã {code} khớp với mã hiển thị trên {name}",
+        "authorize_body": "Cho phép {name} ghép nối với máy tính này?",
+        "service_title": "Cho phép {name} kết nối?",
+        "service_body": "{name} muốn truy cập một dịch vụ Bluetooth",
+        "display_title": "Ghép nối với {name}",
+        "type_code": "Nhập {code} trên {name}",
+        "pin_unsupported": "{name} yêu cầu mã PIN. Hãy ghép nối bằng bluetoothctl",
+        "accept": "Chấp nhận",
+        "reject": "Từ chối"
+      }
     }
   },
   "notifications": {
@@ -1784,7 +1969,6 @@
         "failed_title": "Export failed",
         "failed_body": "Could not save drawing"
       },
-      "hex": "Hex",
       "palette": "Bảng màu",
       "palette_default": "Mặc định"
     },
@@ -2067,6 +2251,7 @@
       "music": "Nhạc",
       "weather": "Thời tiết",
       "image": "Hình ảnh",
+      "video": "Video",
       "visualizer": "Trình trực quan hóa",
       "user": "Người dùng",
       "usage": "Mức sử dụng",
@@ -2074,7 +2259,10 @@
       "github": "Github",
       "time": "Thời gian",
       "notes": "Ghi chú",
-      "text": "Văn bản"
+      "text": "Văn bản",
+      "uptime": "Thời gian hoạt động",
+      "calendar": "Lịch",
+      "wellbeing": "Sức khỏe số"
     },
     "variants": {
       "digital": "Điện tử",
@@ -2096,7 +2284,10 @@
       "lyrics": "Lời bài hát",
       "simpleLyrics": "Lời bài hát đơn giản",
       "circle": "Hình tròn",
-      "graph": "Biểu đồ"
+      "graph": "Biểu đồ",
+      "cover": "Bìa",
+      "month": "Tháng",
+      "week": "Tuần"
     },
     "presets": {
       "minimal": {
@@ -2131,13 +2322,16 @@
       "snakeSpeed": "Tốc độ",
       "lyricsLines": "Dòng",
       "lyricsAlignment": "Căn chỉnh",
+      "lyricsFontSize": "Cỡ chữ",
       "textContent": "Văn bản",
       "hideText": "Ẩn văn bản",
       "lineThickness": "Độ dày",
       "usageStyle": "Kiểu",
       "visualizerStyle": "Kiểu trình hiển thị",
       "updateRate": "Số lần cập nhật mỗi phút",
-      "perMinute": "/phút"
+      "perMinute": "/phút",
+      "showVisualizer": "Hiện bộ hiển thị âm thanh",
+      "muted": "Tắt tiếng"
     },
     "align": {
       "left": "Trái",
@@ -2157,6 +2351,27 @@
     "usageGraph": {
       "average": "TB",
       "peak": "Đỉnh"
+    },
+    "user": {
+      "lock": "Khóa",
+      "uptime": "Hoạt động · {time}"
+    },
+    "uptime": {
+      "title": "Thời gian hoạt động",
+      "started": "Bắt đầu",
+      "today": "Hôm nay",
+      "machine": "Máy",
+      "days": "ng",
+      "hours": "g",
+      "minutes": "ph"
+    },
+    "calendarFace": {
+      "week": "Tuần {week}"
+    },
+    "weather": {
+      "now": "Bây giờ",
+      "kmh": "km/h",
+      "mph": "mph"
     }
   },
   "cli": {
@@ -2236,7 +2451,47 @@
     "set_desc": "Thay đổi một cài đặt (notifications, idle, dock, sfx, theme, lang, wallpaper)",
     "trigger_desc": "Chạy một hành động một lần (idle, notifications, theme, firstlaunch)",
     "settings_desc": "Mở cửa sổ cài đặt (có thể chọn tab cụ thể)",
-    "error_unknown_app": "Lỗi: ứng dụng không xác định '{ID}'."
+    "error_unknown_app": "Lỗi: ứng dụng không xác định '{ID}'.",
+    "update_desc": "Kiểm tra, tải xuống, áp dụng hoặc hoàn tác cập nhật Serpantinum",
+    "update": {
+      "help_usage": "Cách dùng: serpantinum update [check|status|rollback] [tùy chọn]",
+      "help_desc": "Kiểm tra, tải xuống, áp dụng hoặc hoàn tác cập nhật Serpantinum.",
+      "help_cmd_update": "Kiểm tra, tải xuống, chạy bước hệ thống nếu cần và khởi động lại",
+      "help_cmd_check": "Kiểm tra bản cập nhật khả dụng mà không tải xuống",
+      "help_cmd_status": "Hiển thị trạng thái cập nhật hiện tại",
+      "help_cmd_rollback": "Quay lại phiên bản đã cài trước đó",
+      "external_nix": "Serpantinum được quản lý bởi Nix. Hãy cập nhật flake input của bạn.",
+      "external_package": "Serpantinum được quản lý bởi trình quản lý gói. Hãy cập nhật qua đó.",
+      "external_dev": "Serpantinum đang chạy từ bản mã nguồn phát triển. Hãy dùng git pull.",
+      "needs_installer": "Bản cài đặt này cần trình cài đặt để chuyển sang bố cục tự cập nhật. Chạy: {cmd}",
+      "checking": "Đang kiểm tra cập nhật...",
+      "check_failed": "Kiểm tra cập nhật thất bại: {error}",
+      "up_to_date": "Serpantinum {version} đã là phiên bản mới nhất.",
+      "available_simple": "Có bản cập nhật: {current} -> {version}",
+      "available_system": "Có bản cập nhật: {current} -> {version} (cần bước quản trị: {reasons})",
+      "downloading": "Đang tải Serpantinum {version}...",
+      "busy": "Một bản cập nhật khác đang chạy.",
+      "stage_failed": "Tải bản cập nhật thất bại: {error}",
+      "running_system_steps": "Đang chạy các bước hệ thống cho Serpantinum {version}...",
+      "system_failed": "Các bước cập nhật hệ thống thất bại: {error}",
+      "cancelled": "Đã hủy cập nhật.",
+      "ready": "Serpantinum {version} đã sẵn sàng.",
+      "restart_prompt": "Khởi động lại shell ngay bây giờ để hoàn tất cập nhật? [Y/n]",
+      "restarting": "Đang khởi động lại Serpantinum...",
+      "next_login": "Bản cập nhật đã sẵn sàng và sẽ áp dụng ở lần đăng nhập tới.",
+      "no_previous": "Không có phiên bản trước đó để quay lại.",
+      "rolled_back": "Đã quay lại từ {old} về {new}.",
+      "status_state": "Trạng thái: {state}",
+      "status_kind": "Loại cài đặt: {kind}",
+      "status_current": "Phiên bản hiện tại: {version}",
+      "status_target": "Phiên bản đích: {version}",
+      "status_tier": "Mức độ: {tier}",
+      "status_error": "Lỗi: {code} ({message})",
+      "status_log": "Nhật ký: {path}",
+      "repairing_links": "Đang sửa liên kết lệnh của Serpantinum. Có thể cần quyền quản trị viên.",
+      "links_repaired": "Đã sửa liên kết lệnh.",
+      "repair_failed": "Không thể sửa liên kết lệnh."
+    }
   },
   "daemon": {
     "already_running": "Daemon đang chạy rồi. Đang thoát...",
@@ -2413,10 +2668,12 @@
       "packages_row": "Tổng quan gói",
       "pkg_count_short": "{count} gói",
       "hint_fast_forward": "Tua nhanh",
-      "preview_mode_switched": "Chế độ xem trước: {mode}"
+      "preview_mode_switched": "Chế độ xem trước: {mode}",
+      "self_update_hint": "Lần tới, hãy chạy serpantinum update hoặc chỉ cần khởi động lại khi shell báo bản cập nhật đã sẵn sàng."
     },
     "deps": {
       "syncing": "Đang đồng bộ hóa và cập nhật các gói hệ thống (pacman -syyu)...",
+      "syncing_portage": "Đang đồng bộ cây Portage...",
       "all_installed": "-> Tất cả các gói đã được cài đặt sẵn! Bỏ qua giai đoạn tải xuống gói.",
       "missing_count": "-> Tìm thấy {count} gói còn thiếu cần cài đặt.",
       "installing_title": "Đang cài đặt các gói hệ thống và phần phụ thuộc...",
@@ -2425,6 +2682,7 @@
       "install_failed": "Cài đặt thất bại {pkg}",
       "enabling_copr": "Đang bật kho lưu trữ COPR {repo}...",
       "enabling_repo": "Đang bật kho lưu trữ {repo}...",
+      "enabling_overlay": "Đang bật overlay Gentoo {repo}...",
       "enabling_terra": "Đang bật kho lưu trữ Terra...",
       "quickshell_outdated": "Quickshell {version} quá cũ, cần {minimum} trở lên. Đang nâng cấp...",
       "quickshell_still_old": "Quickshell vẫn cũ hơn {minimum}. Hãy cập nhật thủ công, nếu không cài đặt sẽ không mở được."
@@ -2436,7 +2694,9 @@
       "sddm_no_wayland_compositor": "Không tìm thấy compositor Wayland được hỗ trợ cho màn hình đăng nhập (kwin_wayland/weston), SDDM dùng X11.",
       "sddm_no_xorg": "Không tìm thấy Xorg, SDDM dùng {compositor}.",
       "sddm_no_backend": "Không tìm thấy Xorg hay compositor Wayland được hỗ trợ cho màn hình đăng nhập (kwin_wayland/weston) trong /usr/local/bin, /usr/bin hoặc /bin.",
-      "sddm_skipped": "Bỏ qua thiết lập SDDM: không tìm thấy máy chủ hiển thị hoặc compositor đăng nhập khả dụng. Trình quản lý đăng nhập hiện tại được giữ nguyên."
+      "sddm_skipped": "Bỏ qua thiết lập SDDM: không tìm thấy máy chủ hiển thị hoặc compositor đăng nhập khả dụng. Trình quản lý đăng nhập hiện tại được giữ nguyên.",
+      "waiting_lock": "Đang chờ bản cập nhật nền hoàn tất...",
+      "links_failed": "Không thể tạo liên kết lệnh trong {dir}. Hãy chạy serpantinum update để sửa chúng."
     },
     "audio": {
       "building": "Không có công cụ âm thanh dựng sẵn cho hệ thống này, đang biên dịch từ mã nguồn...",
@@ -2455,6 +2715,14 @@
       "installing": "Đang cài đặt các dịch vụ lõi Serpantinum...",
       "unsupported_arch": "Gói dựng sẵn của các dịch vụ lõi chỉ có cho x86_64, bỏ qua.",
       "up_to_date": "-> Các dịch vụ lõi Serpantinum {version} đã được cài đặt."
+    },
+    "wallpapers": {
+      "downloading": "Đang tải xuống gói hình nền...",
+      "installing": "Đang cài đặt hình nền",
+      "up_to_date": "-> Gói hình nền {version} đã được cài đặt.",
+      "download_failed": "Không thể tải xuống gói hình nền, bỏ qua. Bạn có thể tải xuống sau từ github.com/ilyamiro/shell-wallpapers.",
+      "extract_failed": "Không thể giải nén tệp lưu trữ hình nền, bỏ qua.",
+      "checksum_failed": "Bản tải xuống gói hình nền không qua được bước kiểm tra checksum, bỏ qua."
     },
     "gamma": {
       "checksum_failed": "Bản tải xuống bộ lọc ánh sáng xanh không qua được bước kiểm tra checksum, bỏ qua.",
@@ -2497,6 +2765,15 @@
       "uninstall_stop": "Dừng Serpantinum và các tiến trình nền",
       "uninstall_reset": "Đặt lại chủ đề ứng dụng và mặc định Qt",
       "uninstall_remove": "Xóa tệp và cấu hình của Serpantinum"
+    },
+    "self_update": {
+      "sudo_prompt": "Cần quyền quản trị để hoàn tất các bước cập nhật hệ thống.",
+      "sudo_cancelled": "Xác thực quản trị thất bại hoặc đã bị hủy.",
+      "lock_failed": "Không thể lấy khóa cập nhật.",
+      "system_done": "Đã hoàn tất các bước cập nhật hệ thống."
+    },
+    "service": {
+      "network_conflict": "Bỏ qua thiết lập NetworkManager vì một dịch vụ mạng khác đã đang chạy hoặc đã được bật ({services})."
     }
   },
   "datetime": {
@@ -2641,7 +2918,15 @@
     }
   },
   "common": {
-    "select": "Chọn..."
+    "select": "Chọn...",
+    "color": {
+      "hex": "Hex",
+      "rgb": "RGB",
+      "hsl": "HSL",
+      "title": "Chọn màu",
+      "apply": "Áp dụng"
+    },
+    "cancel": "Hủy"
   },
   "osd": {
     "keyboard_layout": "Bố cục bàn phím"
@@ -2650,10 +2935,11 @@
     "title": "Có gì mới",
     "exit": "Thoát",
     "notes": {
-      "preset_sharing": "Sửa lỗi chia sẻ preset: preset được chia sẻ giờ giữ lại toàn bộ cài đặt, kiểu thanh và widget",
-      "preset_scaling": "Widget của preset tự điều chỉnh theo kích thước và tỷ lệ màn hình của bạn",
-      "preset_images": "Widget hình ảnh trong preset giờ đi kèm hình ảnh của chúng",
-      "preset_widgets": "Giờ có thể chia sẻ widget ghi chú, người dùng và GitHub trong preset"
+      "bar_dock": "Mô-đun dock trên thanh với trình chọn ứng dụng",
+      "video_widget": "Giao diện video cho widget",
+      "github_compact": "Biến thể thu gọn của widget GitHub",
+      "lyrics_font_size": "Điều chỉnh cỡ chữ cho các giao diện lời bài hát",
+      "wallpaper_bing": "Tìm kiếm hình nền giờ dùng Bing làm phương án dự phòng"
     }
   }
 }

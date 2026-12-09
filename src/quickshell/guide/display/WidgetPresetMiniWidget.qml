@@ -43,7 +43,8 @@ Item {
     y: isStretchH ? 0 : resolvedPos.y
     width: isQuarterTurn ? resolvedH : resolvedW
     height: isQuarterTurn ? resolvedW : resolvedH
-    opacity: modelData.wOpacity !== undefined ? modelData.wOpacity : (modelData.opacity !== undefined ? modelData.opacity : 1.0)
+    readonly property real widgetOpacity: modelData.wOpacity !== undefined ? modelData.wOpacity : (modelData.opacity !== undefined ? modelData.opacity : 1.0)
+    opacity: (widgetFaceLoader.item && widgetFaceLoader.item.surfaceOpacity !== undefined) ? 1.0 : widgetOpacity
 
     Loader {
         id: widgetFaceLoader
@@ -68,6 +69,7 @@ Item {
                 if ("imagePath" in item) item.imagePath = modelData.imagePath || modelData.wImagePath || "";
                 if ("wImagePath" in item) item.wImagePath = modelData.imagePath || modelData.wImagePath || "";
                 if ("previewMode" in item) item.previewMode = true;
+                if ("surfaceOpacity" in item) item.surfaceOpacity = miniWidgetContainer.widgetOpacity;
                 if ("screen" in item) item.screen = miniWidgetContainer.tab.getScreen(miniWidgetContainer.monName);
                 let vProps = WidgetRegistry.variantProps(miniWidgetContainer.typeStr, miniWidgetContainer.variantStr);
                 if (vProps) CanvasGeometry.applyCustomProps(item, vProps);
@@ -76,29 +78,32 @@ Item {
         }
     }
 
-    Rectangle {
+    Loader {
         anchors.fill: widgetFaceLoader
         rotation: widgetFaceLoader.rotation
-        visible: widgetFaceLoader.status === Loader.Error
-        radius: ThemeBackend.borderRadius
-        color: gf1.active ? "transparent" : Qt.alpha(ThemeBackend.surface0, 0.72)
+        active: widgetFaceLoader.status === Loader.Error
+        visible: active
+        sourceComponent: Rectangle {
+            radius: ThemeBackend.borderRadius
+            color: gf1.active ? "transparent" : Qt.alpha(ThemeBackend.surface0, 0.72)
 
-        GlassFill {
-            id: gf1
-            anchors.fill: parent
-            radius: parent.radius
-            tintColor: Qt.alpha(ThemeBackend.surface0, 0.72)
-            tintAmount: 0.25
-        }
+            GlassFill {
+                id: gf1
+                anchors.fill: parent
+                radius: parent.radius
+                tintColor: Qt.alpha(ThemeBackend.surface0, 0.72)
+                tintAmount: 0.25
+            }
 
-        readonly property var typeInfo: (typeof WidgetRegistry !== "undefined" && WidgetRegistry.types && WidgetRegistry.types[miniWidgetContainer.typeStr]) ? WidgetRegistry.types[miniWidgetContainer.typeStr] : null
+            readonly property var typeInfo: (typeof WidgetRegistry !== "undefined" && WidgetRegistry.types && WidgetRegistry.types[miniWidgetContainer.typeStr]) ? WidgetRegistry.types[miniWidgetContainer.typeStr] : null
 
-        Text {
-            anchors.centerIn: parent
-            text: (parent.typeInfo && parent.typeInfo.icon) ? parent.typeInfo.icon : "󰕰"
-            font.family: ThemeBackend.fontFamily
-            font.pixelSize: Math.max(12, Math.min(parent.width * 0.4, parent.height * 0.45))
-            color: ThemeBackend.mauve
+            Text {
+                anchors.centerIn: parent
+                text: (parent.typeInfo && parent.typeInfo.icon) ? parent.typeInfo.icon : "󰕰"
+                font.family: ThemeBackend.fontFamily
+                font.pixelSize: Math.max(12, Math.min(parent.width * 0.4, parent.height * 0.45))
+                color: ThemeBackend.mauve
+            }
         }
     }
 }

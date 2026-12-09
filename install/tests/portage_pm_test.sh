@@ -178,12 +178,30 @@ EOF
     cat > "$sb/bin/systemctl" <<'EOF'
 #!/usr/bin/env bash
 if [[ "$1" == "is-enabled" ]]; then
-    grep -qxF "$2" "$MOCK_STATE/systemd_enabled" 2>/dev/null
-    exit $?
+    if grep -qxF "$2" "$MOCK_STATE/systemd_enabled" 2>/dev/null; then
+        echo "enabled"
+        exit 0
+    fi
+    exit 1
 fi
 if [[ "$1" == "is-active" ]]; then
-    grep -qxF "$2" "$MOCK_STATE/systemd_active" 2>/dev/null
-    exit $?
+    if grep -qxF "$2" "$MOCK_STATE/systemd_active" 2>/dev/null; then
+        echo "active"
+        exit 0
+    fi
+    exit 3
+fi
+if [[ "$1" == "list-units" ]]; then
+    while IFS= read -r u; do
+        [ -n "$u" ] && printf '%s loaded active running %s\n' "$u" "$u"
+    done < "$MOCK_STATE/systemd_active"
+    exit 0
+fi
+if [[ "$1" == "list-unit-files" ]]; then
+    while IFS= read -r u; do
+        [ -n "$u" ] && printf '%s enabled disabled\n' "$u"
+    done < "$MOCK_STATE/systemd_enabled"
+    exit 0
 fi
 echo "systemctl $*" >> "$MOCK_STATE/calls.log"
 EOF
@@ -328,7 +346,7 @@ assert_not_contains "systemd PM_SDDM_EXTRA_PKGS omits display-manager-init" "dis
 
 SPOT_RESOLVE="$(PATH="$SB/bin:$TOOLS_BIN" bash -c '
     source "'"$REPO_ROOT"'/install/modules/pm/portage.sh"
-    for p in sddm wf-recorder weston qt6ct make adw-gtk-theme tesseract-data-eng qt6-multimedia qt6-wayland qt6-declarative qt6-svg hyprland mangowm matugen quickshell cliphist; do
+    for p in sddm wf-recorder weston qt6ct make adw-gtk-theme tesseract-data-eng qt6-multimedia qt6-wayland qt6-declarative qt6-svg hyprland mangowm matugen quickshell; do
         printf "%s=%s\n" "$p" "$(pm_resolve_name "$p")"
     done
 ')"
@@ -600,6 +618,23 @@ assert_contains "systemd enables NetworkManager" "systemctl enable --now Network
 assert_contains "systemd enables bluetooth" "systemctl enable --now bluetooth.service" "$SYS_CALLS"
 assert_contains "systemd enables power-profiles-daemon" "systemctl enable --now power-profiles-daemon.service" "$SYS_CALLS"
 
+SB="$(setup_sandbox services_systemd_conflict)"
+echo "systemd-networkd.service" > "$SB/systemd_active"
+SYS_CONFLICT_OUT="$(
+    PATH="$SB/bin:$TOOLS_BIN" MOCK_STATE="$SB" PORTAGE_INIT_SYSTEM="systemd" \
+    I18N_DIR="$REPO_ROOT/src/assets/languages" SERPANTINUM_DIR="$REPO_ROOT/src" LANG=C bash -c '
+        source "'"$REPO_ROOT"'/src/scripts/i18n.sh"
+        source "'"$REPO_ROOT"'/install/modules/service.sh"
+        source "'"$REPO_ROOT"'/install/modules/pm/portage.sh"
+        pm_setup_services systemd
+    '
+)"
+SYS_CONFLICT_CALLS="$(cat "$SB/calls.log")"
+assert_not_contains "gentoo systemd skips NetworkManager when systemd-networkd active" "NetworkManager" "$SYS_CONFLICT_CALLS"
+assert_contains "gentoo systemd still enables bluetooth" "systemctl enable --now bluetooth.service" "$SYS_CONFLICT_CALLS"
+assert_contains "gentoo systemd still enables power-profiles-daemon" "systemctl enable --now power-profiles-daemon.service" "$SYS_CONFLICT_CALLS"
+assert_contains "gentoo systemd warns on systemd-networkd conflict" "systemd-networkd.service" "$SYS_CONFLICT_OUT"
+
 SB="$(setup_sandbox services_openrc)"
 rm -f "$SB/bin/systemctl"
 PATH="$SB/bin:$TOOLS_BIN" MOCK_STATE="$SB" PORTAGE_INIT_SYSTEM="openrc" PORTAGE_INIT_D_DIR="$SB/init.d" bash -c '
@@ -617,16 +652,54 @@ assert_contains "openrc deletes dhcpcd" "rc-update del dhcpcd default" "$ORC_CAL
 assert_contains "openrc deletes wpa_supplicant" "rc-update del wpa_supplicant default" "$ORC_CALLS"
 assert_contains "openrc starts NetworkManager when no net active" "rc-service NetworkManager start" "$ORC_CALLS"
 
-SB="$(setup_sandbox services_openrc_net)"
+SB="$(setup_sandbox services_openrc_dhcpcd)"
 rm -f "$SB/bin/systemctl"
-echo "net.eth0" > "$SB/rc_active"
-touch "$SB/init.d/net.lo" "$SB/init.d/net.eth0"
+echo "dhcpcd" > "$SB/rc_active"
 PATH="$SB/bin:$TOOLS_BIN" MOCK_STATE="$SB" PORTAGE_INIT_SYSTEM="openrc" PORTAGE_INIT_D_DIR="$SB/init.d" bash -c '
     source "'"$REPO_ROOT"'/install/modules/service.sh"
     source "'"$REPO_ROOT"'/install/modules/pm/portage.sh"
     pm_setup_services openrc
 '
-assert_not_contains "openrc skips starting NetworkManager while net.eth0 active" "rc-service NetworkManager start" "$(cat "$SB/calls.log")"
+ORC_DHCP_CALLS="$(cat "$SB/calls.log")"
+assert_contains "openrc dhcpcd handover adds NetworkManager" "rc-update add NetworkManager default" "$ORC_DHCP_CALLS"
+assert_contains "openrc dhcpcd handover removes dhcpcd" "rc-update del dhcpcd default" "$ORC_DHCP_CALLS"
+assert_not_contains "openrc dhcpcd handover skips starting NetworkManager mid-install" "rc-service NetworkManager start" "$ORC_DHCP_CALLS"
+
+SB="$(setup_sandbox services_openrc_net)"
+rm -f "$SB/bin/systemctl"
+echo "net.eth0" > "$SB/rc_active"
+touch "$SB/init.d/net.lo" "$SB/init.d/net.eth0"
+ORC_NET_OUT="$(
+    PATH="$SB/bin:$TOOLS_BIN" MOCK_STATE="$SB" PORTAGE_INIT_SYSTEM="openrc" PORTAGE_INIT_D_DIR="$SB/init.d" \
+    I18N_DIR="$REPO_ROOT/src/assets/languages" SERPANTINUM_DIR="$REPO_ROOT/src" LANG=C bash -c '
+        source "'"$REPO_ROOT"'/src/scripts/i18n.sh"
+        source "'"$REPO_ROOT"'/install/modules/service.sh"
+        source "'"$REPO_ROOT"'/install/modules/pm/portage.sh"
+        pm_setup_services openrc
+    '
+)"
+ORC_NET_CALLS="$(cat "$SB/calls.log")"
+assert_not_contains "openrc skips starting NetworkManager while net.eth0 active" "rc-service NetworkManager start" "$ORC_NET_CALLS"
+assert_not_contains "openrc skips adding NetworkManager while net.eth0 active" "rc-update add NetworkManager default" "$ORC_NET_CALLS"
+assert_not_contains "openrc does not delete dhcpcd while net.eth0 active" "rc-update del dhcpcd default" "$ORC_NET_CALLS"
+assert_contains "openrc warns about net.eth0 conflict" "net.eth0" "$ORC_NET_OUT"
+
+SB="$(setup_sandbox services_openrc_net_enabled)"
+rm -f "$SB/bin/systemctl"
+printf ' net.eth0 | default\n' > "$SB/rc_enabled"
+ORC_NET_EN_OUT="$(
+    PATH="$SB/bin:$TOOLS_BIN" MOCK_STATE="$SB" PORTAGE_INIT_SYSTEM="openrc" PORTAGE_INIT_D_DIR="$SB/init.d" \
+    I18N_DIR="$REPO_ROOT/src/assets/languages" SERPANTINUM_DIR="$REPO_ROOT/src" LANG=C bash -c '
+        source "'"$REPO_ROOT"'/src/scripts/i18n.sh"
+        source "'"$REPO_ROOT"'/install/modules/service.sh"
+        source "'"$REPO_ROOT"'/install/modules/pm/portage.sh"
+        pm_setup_services openrc
+    '
+)"
+ORC_NET_EN_CALLS="$(cat "$SB/calls.log")"
+assert_not_contains "openrc skips adding NetworkManager when net.eth0 enabled" "rc-update add NetworkManager default" "$ORC_NET_EN_CALLS"
+assert_not_contains "openrc skips starting NetworkManager when net.eth0 enabled" "rc-service NetworkManager start" "$ORC_NET_EN_CALLS"
+assert_contains "openrc warns about enabled net.eth0 conflict" "net.eth0" "$ORC_NET_EN_OUT"
 
 SB="$(setup_sandbox dm_systemd)"
 echo "gdm.service" > "$SB/systemd_enabled"

@@ -33,7 +33,7 @@ Rectangle {
 
     Layout.fillWidth: true
     Layout.preferredHeight: rootObj.s(280)
-    radius: ThemeBackend.borderRadius
+    radius: Math.min(ThemeBackend.borderRadius, rootObj.s(32))
     color: gf8.active ? "transparent" : Qt.alpha(ThemeBackend.surface0, 0.4)
 
     GlassFill {
@@ -98,7 +98,6 @@ Rectangle {
                             readonly property int dayIdx: Math.floor(index / 24)
                             readonly property int hourIdx: index % 24
                             readonly property real val: chart.cellValue(dayIdx, hourIdx)
-                            readonly property bool hovered: chart.hoverDay === dayIdx && chart.hoverHour === hourIdx
 
                             x: hourIdx * (gridArea.cellW + chart.gap)
                             y: dayIdx * (gridArea.cellH + chart.gap)

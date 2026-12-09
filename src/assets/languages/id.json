@@ -84,6 +84,20 @@
       "search": {
         "title": "Penyedia pencarian web",
         "desc": "Mesin pencari yang digunakan saat kueri diawali ?"
+      },
+      "layout": {
+        "title": "Tata letak aplikasi",
+        "desc": "Tampilkan aplikasi sebagai daftar atau kisi ikon",
+        "list": "Daftar",
+        "grid": "Kisi"
+      },
+      "grid_names": {
+        "title": "Tampilkan nama aplikasi",
+        "desc": "Tampilkan nama di bawah ikon pada kisi, atau hanya ikon"
+      },
+      "grid_size": {
+        "title": "Ukuran kisi",
+        "desc": "Jumlah baris dan kolom pada kisi aplikasi"
       }
     },
     "notifications": {
@@ -320,7 +334,7 @@
       "presets": {
         "save": {
           "title": "Simpan pengaturan saat ini",
-          "desc": "Simpan semua pengaturan, widget, dan wallpaper sebagai preset",
+          "desc": "Simpan semua pengaturan, widget, wallpaper, dan layar kunci sebagai preset",
           "button": "Simpan preset"
         },
         "empty": "Belum ada preset. Simpan pengaturan saat ini untuk membuatnya",
@@ -349,7 +363,8 @@
           "done": "Preset diekspor",
           "saved": "Disimpan di {path}",
           "failed": "Tidak dapat mengekspor preset",
-          "button": "Bagikan"
+          "button": "Bagikan",
+          "too_many_images": "Preset yang dibagikan dapat berisi paling banyak {max} gambar. Preset ini berisi {count}"
         },
         "community": {
           "installed": "Terpasang",
@@ -374,6 +389,14 @@
           "file_invalid": "File ini bukan preset yang valid",
           "file_toolarge": "File preset ini terlalu besar"
         }
+      },
+      "auto_update": {
+        "title": "Pembaruan otomatis",
+        "desc": "Unduh pembaruan di latar belakang dan pasang saat shell dimulai ulang"
+      },
+      "bluetooth_pairing_agent": {
+        "title": "Agen pemasangan Bluetooth",
+        "desc": "Tampilkan notifikasi untuk mengonfirmasi permintaan pemasangan dan kode Bluetooth"
       }
     },
     "display": {
@@ -497,7 +520,8 @@
     "bar": {
       "accent": {
         "title": "Warna aksen",
-        "desc": "Pilih warna tema yang digunakan modul ini"
+        "desc": "Pilih warna tema yang digunakan modul ini",
+        "custom": "Kustom"
       },
       "modules": {
         "vis": "Visualisator",
@@ -529,6 +553,7 @@
         "battery": "Baterai",
         "focus": "Fokus",
         "sysmon": "Monitor sistem",
+        "wellbeing": "Kebugaran Digital",
         "timedate": {
           "name": "Waktu & tanggal",
           "style": {
@@ -546,7 +571,9 @@
         "weather": "Cuaca",
         "clock": "Jam",
         "notifications": "Notifikasi",
-        "usage": "Penggunaan sistem"
+        "usage": "Penggunaan sistem",
+        "microphone": "Mikrofon",
+        "dock": "Dok"
       },
       "position": {
         "title": "Posisi bilah",
@@ -680,6 +707,26 @@
           "disk": "Disk"
         }
       },
+      "wellbeing": {
+        "style": {
+          "title": "Gaya",
+          "desc": "Pilih tampilan visual modul kebugaran",
+          "name": {
+            "pill": "Pil",
+            "text": "Teks",
+            "circle": "Lingkaran",
+            "wave": "Gelombang"
+          },
+          "pill": "Waktu layar dengan garis progres di atas pil",
+          "text": "Waktu layar dengan garis progres, tanpa latar",
+          "circle": "Cincin progres di sekitar ikon waktu layar",
+          "wave": "Cincin progres bergelombang di sekitar ikon waktu layar"
+        },
+        "show_time": {
+          "title": "Tampilkan waktu",
+          "desc": "Tampilkan waktu layar hari ini di samping ikon"
+        }
+      },
       "bat": {
         "show_percent": {
           "title": "Tampilkan persentase",
@@ -765,11 +812,15 @@
           "name": {
             "button": "Tombol",
             "text": "Teks",
-            "christmas": "Natal"
+            "christmas": "Natal",
+            "circle": "Lingkaran",
+            "wave": "Gelombang"
           },
           "button": "Tombol kapsul interaktif dengan latar belakang",
           "text": "Teks dan ikon bersih tanpa latar belakang",
-          "christmas": "Pil meriah dengan tudung salju dan holly"
+          "christmas": "Pil meriah dengan tudung salju dan holly",
+          "circle": "Cincin progres di sekitar ikon speaker",
+          "wave": "Cincin progres bergelombang di sekitar ikon speaker"
         }
       },
       "kb": {
@@ -823,11 +874,23 @@
           "name": {
             "classic": "Klasik",
             "ambient": "Ambien",
-            "christmas": "Natal"
+            "christmas": "Natal",
+            "mini": "Mini"
           },
           "classic": "Gambar mini album di latar polos",
           "ambient": "Sampul album buram di balik kontrol",
-          "christmas": "Pemutar bersalju dengan untaian dan salju turun"
+          "christmas": "Pemutar bersalju dengan untaian dan salju turun",
+          "mini": "Sampul album dan waktu putar di atas latar warna aksen"
+        },
+        "time_mode": {
+          "title": "Tampilan waktu",
+          "desc": "Tampilkan berapa lama lagu sudah berjalan atau berapa yang tersisa",
+          "elapsed": "Waktu berlalu",
+          "remaining": "Sisa waktu"
+        },
+        "show_time": {
+          "title": "Tampilkan waktu",
+          "desc": "Tampilkan waktu putar di samping sampul album"
         }
       },
       "thickness": {
@@ -888,6 +951,55 @@
           "christmas": "Setiap aplikasi mendapat dekorasi meriahnya sendiri",
           "halloween": "Labu, kelelawar, laba-laba, dan hantu menghantui aplikasimu"
         }
+      },
+      "ring_thickness": {
+        "title": "Ketebalan cincin",
+        "desc": "Lebar garis cincin progres"
+      },
+      "mic": {
+        "style": {
+          "title": "Gaya",
+          "desc": "Pilih tampilan visual modul mikrofon",
+          "name": {
+            "button": "Tombol",
+            "text": "Teks",
+            "christmas": "Natal",
+            "circle": "Lingkaran",
+            "wave": "Gelombang"
+          },
+          "button": "Tombol kapsul interaktif dengan latar belakang",
+          "text": "Teks dan ikon bersih tanpa latar belakang",
+          "christmas": "Pil meriah dengan tudung salju dan holly",
+          "circle": "Cincin progres di sekitar ikon mikrofon",
+          "wave": "Cincin progres bergelombang di sekitar ikon mikrofon"
+        },
+        "show_icon": {
+          "title": "Tampilkan ikon",
+          "desc": "Tampilkan ikon mikrofon"
+        },
+        "show_percent": {
+          "title": "Tampilkan persentase",
+          "desc": "Tampilkan persentase volume mikrofon"
+        }
+      },
+      "dock": {
+        "apps": {
+          "title": "Aplikasi",
+          "desc": "Tambah, hapus, atau ubah urutan aplikasi yang ditampilkan di dok bilah",
+          "empty": "Tidak ada aplikasi yang dikonfigurasikan untuk dok bilah"
+        }
+      },
+      "focus": {
+        "style": {
+          "title": "Gaya fokus",
+          "desc": "Pilih tampilan visual modul jendela aktif",
+          "name": {
+            "default": "Bawaan",
+            "prism": "Prisma"
+          },
+          "default": "Tombol ikon bintang dengan judul jendela aktif",
+          "prism": "Kapsul kaca dikroik dengan kaustik spektral dan sapuan refraksi"
+        }
       }
     },
     "theme": {
@@ -903,7 +1015,8 @@
       "colors": {
         "title": "Tema warna",
         "desc": "Pilih prasetel palet warna yang telah ditentukan atau buat tema kustom Anda sendiri.",
-        "search": "Cari tema..."
+        "search": "Cari tema...",
+        "create": "Buat"
       },
       "wallpaper": {
         "title": "Direktori gambar latar",
@@ -1002,8 +1115,15 @@
         "search_provider": {
           "title": "Penyedia pencarian wallpaper",
           "desc": "Tempat pemilih wallpaper mencari wallpaper secara online",
-          "ddg": "DuckDuckGo",
+          "ddg": "Pencarian web",
           "wallhaven": "Wallhaven"
+        },
+        "picker_style": {
+          "title": "Gaya pemilih",
+          "desc": "Cara wallpaper ditata di pemilih wallpaper",
+          "classic": "Klasik",
+          "grid": "Kisi",
+          "gallery": "Galeri"
         }
       },
       "element_opacity": {
@@ -1076,6 +1196,7 @@
     },
     "file_picker": {
       "title": "Pilih gambar",
+      "video_title": "Pilih video",
       "input_placeholder": "Cari...",
       "not_found": "Berkas tidak ditemukan",
       "no_file_selected": "Tidak ada berkas yang dipilih",
@@ -1084,6 +1205,7 @@
         "home": "Beranda",
         "downloads": "Unduhan",
         "pictures": "Gambar",
+        "videos": "Video",
         "music": "Musik",
         "documents": "Dokumen"
       },
@@ -1368,6 +1490,10 @@
       "background": {
         "title": "Gambar latar di belakang aplikasi",
         "desc": "Tampilkan panel dock di belakang ikon aplikasi"
+      },
+      "icons_only": {
+        "title": "Hanya ikon",
+        "desc": "Sembunyikan kotak di belakang setiap aplikasi dan tampilkan hanya ikonnya"
       }
     },
     "lyrics_picker": {
@@ -1378,6 +1504,7 @@
     "search": {
       "placeholder": "Cari pengaturan...",
       "prompt": "Ketik untuk mencari pengaturan...",
+      "indexing": "Mengindeks pengaturan...",
       "no_results": "Pengaturan tidak ditemukan",
       "results": "Hasil pencarian"
     },
@@ -1507,9 +1634,53 @@
   "updater": {
     "notification": {
       "app_name": "Pembaruan",
-      "action_open_guide": "Buka panduan",
-      "update_available_title": "Pembaruan tersedia: v{remote}",
-      "update_available_body": "Versi saat ini: v{local}. Klik untuk melihat catatan rilis dan memperbarui."
+      "update_available_title": "Pembaruan tersedia",
+      "failed_title": "Pembaruan gagal",
+      "available_body": "Serpantinum {version} tersedia. Jalankan serpantinum update untuk memasangnya.",
+      "ready_body": "Serpantinum {version} siap. Mulai ulang untuk memperbarui.",
+      "needs_system_body": "Serpantinum {version} memerlukan kata sandi Anda untuk menyelesaikan pemasangan.",
+      "action_restart": "Mulai ulang sekarang",
+      "action_update": "Perbarui",
+      "action_details": "Lihat detail"
+    },
+    "sidebar": {
+      "downloading": "Mengunduh {pct}%",
+      "ready": "Mulai ulang untuk memperbarui",
+      "needs_system": "Memerlukan kata sandi",
+      "failed": "Pembaruan gagal"
+    },
+    "about": {
+      "available": "Versi {version} tersedia",
+      "available_cli": "Jalankan serpantinum update di terminal untuk memasangnya.",
+      "downloading": "Mengunduh pembaruan…",
+      "ready": "Versi {version} siap",
+      "needs_system_title": "Pembaruan memerlukan kata sandi Anda",
+      "needs_system_desc": "Versi {version} memerlukan izin administrator untuk menyelesaikan pemasangan.",
+      "failed_title": "Pembaruan gagal",
+      "failed_generic": "Tidak dapat menyelesaikan pembaruan.",
+      "needs_installer": "Jalankan pemasang sekali untuk mengaktifkan pembaruan otomatis.",
+      "rolled_back": "Versi {version} gagal dimulai, jadi Serpantinum kembali ke {old}.",
+      "external_nix": "Versi {version} tersedia. Perbarui input flake Anda untuk memasangnya.",
+      "external_package": "Versi {version} tersedia. Perbarui melalui manajer paket Anda.",
+      "changelog": "Catatan perubahan",
+      "restart_now": "Mulai ulang sekarang",
+      "update": "Perbarui",
+      "retry": "Coba lagi",
+      "show_log": "Lihat log",
+      "dismiss": "Tutup",
+      "broken_links": "Beberapa perintah Serpantinum masih mengarah ke versi lama. Klik Perbaiki untuk memperbaikinya.",
+      "repair": "Perbaiki"
+    },
+    "reasons": {
+      "system_rev": "Paket atau konfigurasi sistem",
+      "quickshell": "Versi Quickshell lebih baru",
+      "ski": "Versi Ski lebih baru",
+      "migration": "Migrasi sistem ({id})",
+      "build": "Membangun {name} dari sumber"
+    },
+    "terminal": {
+      "close_prompt": "Tekan Enter untuk menutup jendela ini.",
+      "not_found": "Tidak ada aplikasi terminal yang ditemukan. Buka terminal dan jalankan serpantinum update."
     }
   },
   "polkit": {
@@ -1705,6 +1876,20 @@
       "unpair": "Putuskan pasangan",
       "scan": "Pindai",
       "sign_in": "Masuk"
+    },
+    "bluetooth": {
+      "agent": {
+        "pair_title": "Pasangkan dengan {name}?",
+        "confirm_body": "Pastikan kode {code} sesuai dengan yang ditampilkan di {name}",
+        "authorize_body": "Izinkan {name} berpasangan dengan komputer ini?",
+        "service_title": "Izinkan {name} terhubung?",
+        "service_body": "{name} ingin mengakses layanan Bluetooth",
+        "display_title": "Pasangkan dengan {name}",
+        "type_code": "Ketik {code} di {name}",
+        "pin_unsupported": "{name} memerlukan kode PIN. Pasangkan menggunakan bluetoothctl",
+        "accept": "Terima",
+        "reject": "Tolak"
+      }
     }
   },
   "notifications": {
@@ -1776,7 +1961,6 @@
       }
     },
     "draw": {
-      "hex": "Heks",
       "notification": {
         "app_name": "DrawAction",
         "saved_title": "Gambar disimpan",
@@ -2067,6 +2251,7 @@
       "music": "Musik",
       "weather": "Cuaca",
       "image": "Gambar",
+      "video": "Video",
       "visualizer": "Visualisator",
       "user": "Pengguna",
       "usage": "Penggunaan",
@@ -2074,7 +2259,10 @@
       "github": "Github",
       "time": "Waktu",
       "notes": "Catatan",
-      "text": "Teks"
+      "text": "Teks",
+      "uptime": "Waktu aktif",
+      "calendar": "Kalender",
+      "wellbeing": "Kebugaran Digital"
     },
     "variants": {
       "digital": "Digital",
@@ -2096,7 +2284,10 @@
       "lyrics": "Lirik",
       "simpleLyrics": "Lirik Sederhana",
       "circle": "Lingkaran",
-      "graph": "Grafik"
+      "graph": "Grafik",
+      "cover": "Sampul",
+      "month": "Bulan",
+      "week": "Minggu"
     },
     "presets": {
       "minimal": {
@@ -2131,13 +2322,16 @@
       "snakeSpeed": "Kecepatan",
       "lyricsLines": "Baris",
       "lyricsAlignment": "Perataan",
+      "lyricsFontSize": "Ukuran font",
       "textContent": "Teks",
       "hideText": "Sembunyikan teks",
       "lineThickness": "Ketebalan",
       "usageStyle": "Gaya",
       "visualizerStyle": "Gaya visualizer",
       "updateRate": "Pembaruan per menit",
-      "perMinute": "/mnt"
+      "perMinute": "/mnt",
+      "showVisualizer": "Tampilkan visualizer",
+      "muted": "Bisukan"
     },
     "align": {
       "left": "Kiri",
@@ -2157,6 +2351,27 @@
     "usageGraph": {
       "average": "Rata-rata",
       "peak": "Puncak"
+    },
+    "user": {
+      "lock": "Kunci",
+      "uptime": "Aktif · {time}"
+    },
+    "uptime": {
+      "title": "Waktu aktif",
+      "started": "Dimulai",
+      "today": "Hari ini",
+      "machine": "Mesin",
+      "days": "h",
+      "hours": "j",
+      "minutes": "mnt"
+    },
+    "calendarFace": {
+      "week": "Minggu {week}"
+    },
+    "weather": {
+      "now": "Sekarang",
+      "kmh": "km/j",
+      "mph": "mph"
     }
   },
   "cli": {
@@ -2236,7 +2451,47 @@
     "set_desc": "Ubah pengaturan (notifications, idle, dock, sfx, theme, lang, wallpaper)",
     "trigger_desc": "Jalankan tindakan sekali jalan (idle, notifications, theme, firstlaunch)",
     "settings_desc": "Buka jendela pengaturan (opsional pada tab tertentu)",
-    "error_unknown_app": "Kesalahan: aplikasi tidak dikenal '{ID}'."
+    "error_unknown_app": "Kesalahan: aplikasi tidak dikenal '{ID}'.",
+    "update_desc": "Periksa, unduh, terapkan, atau kembalikan pembaruan Serpantinum",
+    "update": {
+      "help_usage": "Penggunaan: serpantinum update [check|status|rollback] [opsi]",
+      "help_desc": "Periksa, unduh, terapkan, atau kembalikan pembaruan Serpantinum.",
+      "help_cmd_update": "Periksa, unduh, jalankan langkah sistem jika perlu, dan mulai ulang",
+      "help_cmd_check": "Periksa pembaruan yang tersedia tanpa mengunduh",
+      "help_cmd_status": "Tampilkan status pembaru saat ini",
+      "help_cmd_rollback": "Kembalikan ke versi terpasang sebelumnya",
+      "external_nix": "Serpantinum dikelola oleh Nix. Perbarui input flake Anda.",
+      "external_package": "Serpantinum dikelola oleh manajer paket Anda. Perbarui melaluinya.",
+      "external_dev": "Serpantinum berjalan dari salinan pengembangan. Tarik perubahan dengan git.",
+      "needs_installer": "Instalasi ini memerlukan pemasang untuk beralih ke tata letak pembaruan mandiri. Jalankan: {cmd}",
+      "checking": "Memeriksa pembaruan...",
+      "check_failed": "Pemeriksaan pembaruan gagal: {error}",
+      "up_to_date": "Serpantinum {version} sudah terbaru.",
+      "available_simple": "Pembaruan tersedia: {current} -> {version}",
+      "available_system": "Pembaruan tersedia: {current} -> {version} (memerlukan langkah administrator: {reasons})",
+      "downloading": "Mengunduh Serpantinum {version}...",
+      "busy": "Pembaruan lain sedang berlangsung.",
+      "stage_failed": "Unduhan pembaruan gagal: {error}",
+      "running_system_steps": "Menjalankan langkah sistem untuk Serpantinum {version}...",
+      "system_failed": "Langkah pembaruan sistem gagal: {error}",
+      "cancelled": "Pembaruan dibatalkan.",
+      "ready": "Serpantinum {version} siap.",
+      "restart_prompt": "Mulai ulang shell sekarang untuk menyelesaikan pembaruan? [Y/n]",
+      "restarting": "Memulai ulang Serpantinum...",
+      "next_login": "Pembaruan siap. Akan diterapkan saat masuk berikutnya.",
+      "no_previous": "Tidak ada versi sebelumnya untuk dikembalikan.",
+      "rolled_back": "Dikembalikan dari {old} ke {new}.",
+      "status_state": "Status: {state}",
+      "status_kind": "Jenis instalasi: {kind}",
+      "status_current": "Versi saat ini: {version}",
+      "status_target": "Versi target: {version}",
+      "status_tier": "Tingkat: {tier}",
+      "status_error": "Kesalahan: {code} ({message})",
+      "status_log": "Log: {path}",
+      "repairing_links": "Memperbaiki tautan perintah Serpantinum. Izin administrator mungkin diperlukan.",
+      "links_repaired": "Tautan perintah diperbaiki.",
+      "repair_failed": "Tidak dapat memperbaiki tautan perintah."
+    }
   },
   "daemon": {
     "already_running": "Daemon sudah berjalan. Keluar...",
@@ -2413,10 +2668,12 @@
       "packages_row": "Ringkasan paket",
       "pkg_count_short": "{count} paket",
       "hint_fast_forward": "Percepat",
-      "preview_mode_switched": "Mode pratinjau: {mode}"
+      "preview_mode_switched": "Mode pratinjau: {mode}",
+      "self_update_hint": "Lain kali, jalankan serpantinum update atau cukup mulai ulang saat shell memberi tahu pembaruan sudah siap."
     },
     "deps": {
       "syncing": "Menyinkronkan dan memperbarui paket sistem (pacman -Syyu)...",
+      "syncing_portage": "Menyinkronkan pohon Portage...",
       "all_installed": "-> Semua paket sudah terinstal! Melewati tahap pengunduhan paket.",
       "missing_count": "-> Ditemukan {count} paket yang hilang untuk diinstal.",
       "installing_title": "Menginstal paket sistem dan dependensi...",
@@ -2425,6 +2682,7 @@
       "install_failed": "Gagal menginstal {pkg}",
       "enabling_copr": "Mengaktifkan repositori COPR {repo}...",
       "enabling_repo": "Mengaktifkan repositori {repo}...",
+      "enabling_overlay": "Mengaktifkan overlay Gentoo {repo}...",
       "enabling_terra": "Mengaktifkan repositori Terra...",
       "quickshell_outdated": "Quickshell {version} terlalu lama, diperlukan {minimum} atau lebih baru. Meningkatkan versi...",
       "quickshell_still_old": "Quickshell masih lebih lama dari {minimum}. Perbarui secara manual, jika tidak pengaturan tidak akan terbuka."
@@ -2436,7 +2694,9 @@
       "sddm_no_wayland_compositor": "Compositor Wayland yang didukung untuk layar login (kwin_wayland/weston) tidak ditemukan, SDDM menggunakan X11.",
       "sddm_no_xorg": "Xorg tidak ditemukan, SDDM menggunakan {compositor}.",
       "sddm_no_backend": "Xorg maupun compositor Wayland yang didukung untuk layar login (kwin_wayland/weston) tidak ditemukan di /usr/local/bin, /usr/bin atau /bin.",
-      "sddm_skipped": "Pengaturan SDDM dilewati: tidak ada server tampilan atau compositor login yang dapat digunakan. Display manager saat ini tidak diubah."
+      "sddm_skipped": "Pengaturan SDDM dilewati: tidak ada server tampilan atau compositor login yang dapat digunakan. Display manager saat ini tidak diubah.",
+      "waiting_lock": "Menunggu pembaruan latar belakang selesai...",
+      "links_failed": "Tidak dapat membuat tautan perintah di {dir}. Jalankan serpantinum update untuk memperbaikinya."
     },
     "audio": {
       "building": "Tidak ada mesin audio prakompilasi untuk sistem ini, membangun dari sumber...",
@@ -2455,6 +2715,14 @@
       "installing": "Memasang layanan inti Serpantinum...",
       "unsupported_arch": "Paket prakompilasi layanan inti hanya tersedia untuk x86_64, dilewati.",
       "up_to_date": "-> Layanan inti Serpantinum {version} sudah terpasang."
+    },
+    "wallpapers": {
+      "downloading": "Mengunduh paket gambar latar...",
+      "installing": "Memasang gambar latar",
+      "up_to_date": "-> Paket gambar latar {version} sudah terpasang.",
+      "download_failed": "Tidak dapat mengunduh paket gambar latar, dilewati. Anda dapat mengunduhnya nanti dari github.com/ilyamiro/shell-wallpapers.",
+      "extract_failed": "Tidak dapat membongkar arsip gambar latar, dilewati.",
+      "checksum_failed": "Unduhan paket gambar latar gagal pemeriksaan checksum, dilewati."
     },
     "gamma": {
       "checksum_failed": "Unduhan filter cahaya biru gagal pemeriksaan checksum, dilewati.",
@@ -2497,6 +2765,15 @@
       "uninstall_stop": "Hentikan Serpantinum dan daemon",
       "uninstall_reset": "Kembalikan tema aplikasi dan bawaan Qt",
       "uninstall_remove": "Hapus berkas dan konfigurasi Serpantinum"
+    },
+    "self_update": {
+      "sudo_prompt": "Izin administrator diperlukan untuk menyelesaikan langkah pembaruan sistem.",
+      "sudo_cancelled": "Autentikasi administrator gagal atau dibatalkan.",
+      "lock_failed": "Tidak dapat memperoleh kunci pembaruan.",
+      "system_done": "Langkah pembaruan sistem selesai."
+    },
+    "service": {
+      "network_conflict": "Melewati pengaturan NetworkManager karena layanan jaringan lain sudah aktif atau diaktifkan ({services})."
     }
   },
   "datetime": {
@@ -2641,7 +2918,15 @@
     }
   },
   "common": {
-    "select": "Pilih..."
+    "select": "Pilih...",
+    "color": {
+      "hex": "Heks",
+      "rgb": "RGB",
+      "hsl": "HSL",
+      "title": "Pilih warna",
+      "apply": "Terapkan"
+    },
+    "cancel": "Batal"
   },
   "osd": {
     "keyboard_layout": "Tata letak papan ketik"
@@ -2650,10 +2935,11 @@
     "title": "Yang baru",
     "exit": "Keluar",
     "notes": {
-      "preset_sharing": "Perbaikan berbagi preset: preset yang dibagikan kini menyimpan semua pengaturan, gaya bilah, dan widget",
-      "preset_scaling": "Widget preset menyesuaikan dengan ukuran dan rasio layar Anda",
-      "preset_images": "Widget gambar dalam preset kini disertai gambarnya",
-      "preset_widgets": "Widget catatan, pengguna, dan GitHub kini dapat dibagikan dalam preset"
+      "bar_dock": "Modul dock bilah dengan pemilih aplikasi",
+      "video_widget": "Tampilan video untuk widget",
+      "github_compact": "Varian ringkas widget GitHub",
+      "lyrics_font_size": "Kontrol ukuran font untuk tampilan lirik",
+      "wallpaper_bing": "Pencarian wallpaper kini beralih ke Bing sebagai cadangan"
     }
   }
 }

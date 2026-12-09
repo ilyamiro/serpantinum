@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import "../../../"
+import "../../../reusables"
 import "../christmas"
 import "../../../bar/faces/christmas"
 
@@ -38,37 +39,47 @@ Item {
             NumberAnimation { duration: 350; easing.type: Easing.OutCubic }
         }
 
+        readonly property var bulbPalette: [Festive.red, Festive.gold, Festive.green, Festive.blue]
+
+        FestiveTimeline {
+            id: rimTimeline
+            running: decor.running && decor.playing && decor.visible
+        }
+
         Repeater {
             model: 8
             delegate: Item {
                 id: lightDot
                 required property int index
-                readonly property var bulbColors: [Festive.red, Festive.gold, Festive.green, Festive.blue]
-                readonly property color lightColor: bulbColors[index % bulbColors.length]
+                readonly property color lightColor: rimLights.bulbPalette[index % rimLights.bulbPalette.length]
                 readonly property real angle: (index / 8) * Math.PI * 2 + 0.25
                 readonly property real orbitR: Math.max(4, decor.rad - 1.4 * decor.u)
                 readonly property real dotSize: Math.max(2.2, 3.2 * decor.u)
-                property real glow: 1.0
+                readonly property real delayMs: (index * 310) % 1200
+                readonly property real halfMs: 750 + index * 95
+                readonly property real totalMs: delayMs + halfMs * 2
+                readonly property real glow: {
+                    if (!rimTimeline.running) return 1.0;
+                    let t = (rimTimeline.elapsed * 1000) % lightDot.totalMs;
+                    if (t < lightDot.delayMs) return 1.0;
+                    t -= lightDot.delayMs;
+                    if (t < lightDot.halfMs) return 1.0 - 0.7 * (0.5 - 0.5 * Math.cos(Math.PI * (t / lightDot.halfMs)));
+                    t -= lightDot.halfMs;
+                    return 0.3 + 0.7 * (0.5 - 0.5 * Math.cos(Math.PI * (t / lightDot.halfMs)));
+                }
 
                 width: dotSize * 3.0
                 height: width
                 x: decor.width / 2 + Math.cos(angle) * orbitR - width / 2
                 y: decor.height / 2 + Math.sin(angle) * orbitR - height / 2
 
-                SequentialAnimation on glow {
-                    running: decor.running && decor.playing && decor.visible
-                    loops: Animation.Infinite
-                    PauseAnimation { duration: (lightDot.index * 310) % 1200 }
-                    NumberAnimation { to: 0.3; duration: 750 + lightDot.index * 95; easing.type: Easing.InOutSine }
-                    NumberAnimation { to: 1.0; duration: 750 + lightDot.index * 95; easing.type: Easing.InOutSine }
-                }
-
                 Rectangle {
                     anchors.centerIn: parent
                     width: parent.width
                     height: width
                     radius: width / 2
-                    color: Qt.rgba(lightDot.lightColor.r, lightDot.lightColor.g, lightDot.lightColor.b, 0.26 * lightDot.glow)
+                    color: lightDot.lightColor
+                    opacity: 0.26 * lightDot.glow
                 }
 
                 Rectangle {

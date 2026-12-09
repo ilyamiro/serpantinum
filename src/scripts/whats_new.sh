@@ -36,7 +36,7 @@ check_status() {
     previous="${previous#v}"
     [ "$previous" = "$installed" ] && previous=""
 
-    if [ -z "$release" ] || [ "$seen" = "$release" ] || [ -z "$installed" ] || ! version_at_least "$installed" "$release"; then
+    if [ -z "$release" ] || { [ -n "$seen" ] && version_at_least "$seen" "$release"; } || [ -z "$installed" ] || ! version_at_least "$installed" "$release"; then
         status="SKIP"
     else
         status="SHOW"

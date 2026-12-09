@@ -84,6 +84,8 @@ GuideTab {
         }
     }
 
+    property bool _dirsScanned: false
+
     Process {
         id: wallpaperDirScanner
         running: false
@@ -96,10 +98,8 @@ GuideTab {
             "dirs = set()\n" +
             "candidates = [\n" +
             "    os.path.join(home, \"Pictures\"),\n" +
-            "    os.path.join(home, \"Pictures\", \"Wallpapers\"),\n" +
             "    os.path.join(home, \"Wallpapers\"),\n" +
             "    os.path.join(home, \"Videos\"),\n" +
-            "    os.path.join(home, \"Videos\", \"Wallpapers\"),\n" +
             "    os.path.join(home, \".local/share/wallpapers\"),\n" +
             "    \"/usr/share/backgrounds\",\n" +
             "    \"/usr/share/wallpapers\"\n" +
@@ -127,6 +127,7 @@ GuideTab {
                     lines.unshift(wallpaperTabRoot.currentWallpaperDir);
                 }
                 wallpaperTabRoot.availableWallpaperDirs = lines;
+                wallpaperTabRoot._dirsScanned = true;
             }
         }
     }
@@ -136,8 +137,10 @@ GuideTab {
         interval: 220
         repeat: false
         onTriggered: {
-            wallpaperDirScanner.running = false;
-            wallpaperDirScanner.running = true;
+            if (!wallpaperTabRoot._dirsScanned) {
+                wallpaperDirScanner.running = false;
+                wallpaperDirScanner.running = true;
+            }
             currentWallpaper.refresh();
         }
     }

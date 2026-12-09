@@ -3,6 +3,7 @@
     "language": "en",
     "avatarPath": "",
     "muteSfx": false,
+    "autoUpdate": true,
     "weatherInterval": 30,
     "weatherUnit": "metric"
   },
@@ -100,7 +101,7 @@
     }
   },
   "notifications": {
-    "dnd": true,
+    "dnd": false,
     "position": "top right",
     "sound": true,
     "soundFile": ""

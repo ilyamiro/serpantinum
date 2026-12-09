@@ -17,6 +17,24 @@ Item {
     property string kernelVersion: ""
     property string uptime: ""
     property int uptimeSeconds: 0
+    property real bootTime: 0
+    property int uptimeConsumers: 0
+
+    function registerUptime() {
+        root.uptimeConsumers++;
+    }
+
+    function unregisterUptime() {
+        root.uptimeConsumers = Math.max(0, root.uptimeConsumers - 1);
+    }
+
+    Timer {
+        interval: 30000
+        repeat: true
+        running: root.uptimeConsumers > 0
+        triggeredOnStart: true
+        onTriggered: uptimeFile.reload()
+    }
 
     property string cpuModel: ""
     property int cpuCores: 0
@@ -217,6 +235,7 @@ Item {
             if (parts.length > 0) {
                 let sec = Math.floor(parseFloat(parts[0]));
                 root.uptimeSeconds = sec;
+                root.bootTime = Date.now() - sec * 1000;
                 let d = Math.floor(sec / 86400);
                 let h = Math.floor((sec % 86400) / 3600);
                 let m = Math.floor((sec % 3600) / 60);

@@ -10,6 +10,7 @@
   align-items: center;
   box-sizing: border-box;
   border-radius: 14px;
+  contain: layout style;
 }
 
 .previewSection:focus-visible {
@@ -41,6 +42,7 @@
   cursor: grab;
   user-select: none;
   touch-action: pan-y;
+  contain: layout paint style;
 }
 
 .viewportDragging {

@@ -25,6 +25,7 @@ let
     weatherInterval = mkOpt types.ints.positive "Minutes between weather refreshes.";
     weatherUnit = mkOpt (types.enum [ "metric" "imperial" "standard" ]) "Units for weather display.";
     quickactions = mkOpt types.bool "Show the quick actions panel.";
+    autoUpdate = mkOpt types.bool "Download updates in the background and install them when the shell restarts.";
     location = mkOption {
       type = freeform {
         city = mkOpt types.str "Location city name.";
@@ -55,7 +56,11 @@ let
     visAlignment = mkOpt (types.enum [ "center" "left" "right" "top" "bottom" ]) "Visualizer alignment within the bar.";
     visContinuous = mkOpt types.bool "Render the visualizer as a continuous wave instead of discrete bars.";
     sysmonStyle = mkOpt (types.enum [ "wave" "circle" "christmas" ]) "System monitor display style.";
+    sysmonLineThickness = mkOpt (types.numbers.between 1 5) "Line thickness of the system monitor rings (wave and circle styles).";
     sysmonStats = mkOpt (types.listOf (types.enum [ "cpu" "ram" "temp" "disk" ])) "Resource metrics shown by the system monitor.";
+    wellbeingStyle = mkOpt (types.enum [ "pill" "text" "circle" "wave" ]) "Screen time module display style.";
+    wellbeingLineThickness = mkOpt (types.numbers.between 1 5) "Line thickness of the wellbeing ring (circle and wave styles).";
+    wellbeingShowTime = mkOpt types.bool "Show today's screen time next to the wellbeing icon.";
     batStyle = mkOpt (types.enum [ "classic" "minimal" "text" "button" "christmas" ]) "Battery module display style.";
     batShowPercent = mkOpt types.bool "Show the battery charge percentage.";
     batShowIcon = mkOpt types.bool "Show the battery icon.";
@@ -65,9 +70,14 @@ let
     btStyle = mkOpt (types.enum [ "button" "text" "christmas" ]) "Bluetooth module display style.";
     btShowIcon = mkOpt types.bool "Show the Bluetooth status icon.";
     btShowName = mkOpt types.bool "Show the connected Bluetooth device name.";
-    volStyle = mkOpt (types.enum [ "button" "text" "christmas" ]) "Volume module display style.";
+    volStyle = mkOpt (types.enum [ "button" "text" "circle" "wave" "christmas" ]) "Volume module display style.";
     volShowIcon = mkOpt types.bool "Show the volume speaker icon.";
     volShowPercent = mkOpt types.bool "Show the volume percentage.";
+    volLineThickness = mkOpt (types.numbers.between 1 5) "Line thickness of the volume ring (circle and wave styles).";
+    micStyle = mkOpt (types.enum [ "button" "text" "circle" "wave" "christmas" ]) "Microphone module display style.";
+    micShowIcon = mkOpt types.bool "Show the microphone icon.";
+    micShowPercent = mkOpt types.bool "Show the microphone volume percentage.";
+    micLineThickness = mkOpt (types.numbers.between 1 5) "Line thickness of the microphone ring (circle and wave styles).";
     kbStyle = mkOpt (types.enum [ "button" "text" "christmas" ]) "Keyboard layout module display style.";
     kbShowIcon = mkOpt types.bool "Show the keyboard layout icon.";
     mediaInfoMode = mkOpt (types.enum [ "duration" "author" ]) "Secondary line of the media module: song duration or author.";
@@ -75,9 +85,19 @@ let
     mediaShowIcon = mkOpt types.bool "Show the album art or music icon in the media module.";
     mediaShowControls = mkOpt types.bool "Show the previous, play and next buttons in the media module.";
     mediaHideWhenIdle = mkOpt types.bool "Hide the media module while nothing is playing.";
-    mediaStyle = mkOpt (types.enum [ "classic" "ambient" "christmas" ]) "Media module display style.";
+    mediaStyle = mkOpt (types.enum [ "classic" "ambient" "christmas" "mini" ]) "Media module display style.";
+    mediaShowTime = mkOpt types.bool "Show the playback time in the mini media style. The album art stays visible when this is off.";
+    mediaTimeMode = mkOpt (types.enum [ "elapsed" "remaining" ]) "Time shown by the mini media style: time passed or time left.";
     weatherStyle = mkOpt (types.enum [ "default" "christmas" ]) "Weather module display style.";
     weatherShowIcon = mkOpt types.bool "Show the weather condition icon next to the temperature.";
+    dockApps = mkOpt (types.listOf (types.attrsOf types.anything)) "Pinned applications displayed in the bar dock module.";
+    dockIconsOnly = mkOpt types.bool "Hide the background tile behind each app icon in the bar dock.";
+    dockEnableScrolling = mkOpt types.bool "Limit visible items and allow scrolling in the bar dock.";
+    dockVisibleElements = mkOpt (types.ints.between 1 20) "Number of bar dock items visible at the same time when scrolling is enabled.";
+    dockFocusRunning = mkOpt types.bool "Focus an existing window instead of launching a new instance when clicking a bar dock app.";
+    dockShowRunningIndicators = mkOpt types.bool "Show running dot or pill indicators on open bar dock apps.";
+    dockShowRunningApps = mkOpt types.bool "Display unpinned running applications in the bar dock.";
+    dockRunningScope = mkOpt (types.enum [ "auto" "all" "output" "workspace" ]) "Filter running windows displayed and controlled by the bar dock.";
     groupColors = mkOpt (types.attrsOf types.str) "Hex accent colors keyed by grouped module pill ID, e.g. { g_sysmon = \"#ffb59c\"; }.";
     time = mkOption {
       type = freeform {

@@ -24,12 +24,18 @@ Item {
     Layout.topMargin: rootObj.s(6)
     Layout.bottomMargin: rootObj.s(4)
 
-    ImagePicker {
-        id: backgroundPicker
-        rootObj: preview.rootObj
-        nameFilters: ["*.png", "*.jpg", "*.jpeg", "*.webp", "*.svg", "*.gif", "*.mp4", "*.mkv", "*.mov", "*.webm"]
-        onImageSelected: function(filePath, fileName) {
-            preview.tab.setCustomBackground(filePath);
+    Loader {
+        id: backgroundPickerLoader
+        active: false
+        sourceComponent: ImagePicker {
+            rootObj: preview.rootObj
+            nameFilters: ["*.png", "*.jpg", "*.jpeg", "*.webp", "*.svg", "*.gif", "*.mp4", "*.mkv", "*.mov", "*.webm"]
+            onImageSelected: function(filePath, fileName) {
+                preview.tab.setCustomBackground(filePath);
+            }
+            onClosed: Qt.callLater(function() {
+                if (!opened) backgroundPickerLoader.active = false;
+            })
         }
     }
 
@@ -61,7 +67,7 @@ Item {
             visible: opacity > 0 && source !== ""
             opacity: preview.tab.customBackgroundActive ? 0.0 : 1.0
             Behavior on opacity { NumberAnimation { duration: 250 } }
-            source: preview.wallpaperPath !== "" && !preview.wallpaperIsVideo ? "file://" + preview.wallpaperPath : ""
+            source: (opacity > 0 || !preview.tab.customBackgroundActive) && preview.wallpaperPath !== "" && !preview.wallpaperIsVideo ? "file://" + preview.wallpaperPath : ""
             fillMode: Image.PreserveAspectCrop
             asynchronous: true
             smooth: true
@@ -73,7 +79,7 @@ Item {
             visible: opacity > 0 && source !== ""
             opacity: preview.tab.customBackgroundActive && !preview.customVideo ? 1.0 : 0.0
             Behavior on opacity { NumberAnimation { duration: 250 } }
-            source: preview.customPath !== "" && !preview.tab.isVideoPath(preview.customPath) ? "file://" + preview.customPath : ""
+            source: (opacity > 0 || (preview.tab.customBackgroundActive && !preview.customVideo)) && preview.customPath !== "" && !preview.tab.isVideoPath(preview.customPath) ? "file://" + preview.customPath : ""
             fillMode: Image.PreserveAspectCrop
             asynchronous: true
             smooth: true
@@ -164,7 +170,10 @@ Item {
             enabled: !preview.following
             opacity: preview.following ? 0.45 : 1.0
             Behavior on opacity { NumberAnimation { duration: 250 } }
-            onClicked: backgroundPicker.openPicker(preview.tab.currentCustomBackground, false)
+            onClicked: {
+                backgroundPickerLoader.active = true;
+                if (backgroundPickerLoader.item) backgroundPickerLoader.item.openPicker(preview.tab.currentCustomBackground, false);
+            }
         }
 
         Switch {
@@ -202,7 +211,7 @@ Item {
             }
 
             Text {
-                text: preview.shownPath.replace(Quickshell.env("HOME"), "~")
+                text: Caching.home !== "" ? preview.shownPath.replace(Caching.home, "~") : preview.shownPath
                 font.family: ThemeBackend.fontFamily
                 font.pixelSize: rootObj.s(10)
                 color: Qt.rgba(1, 1, 1, 0.75)

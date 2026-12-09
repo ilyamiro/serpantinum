@@ -26,8 +26,8 @@ GuideModal {
             presetNameInput.triggerShake();
             return;
         }
-        savePresetPopup.saveRequested(name);
         close();
+        savePresetPopup.saveRequested(name);
     }
 
     RowLayout {

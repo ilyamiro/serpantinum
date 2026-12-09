@@ -3,7 +3,7 @@ import { allowedOrigins, json, noContent } from "./http";
 import { ApiError } from "./errors";
 import { signState, verifyState } from "./state";
 import { randomHex, sha256Hex } from "./util";
-import { MAX_LIVE, MAX_PER_DAY } from "./quota";
+import { MAX_CLIP_BYTES_PER_DAY, MAX_LIVE, MAX_LIVE_VIDEO, MAX_PER_DAY, MAX_VIDEO_BYTES_PER_DAY, MAX_VIDEOS_PER_DAY, usageOf } from "./quota";
 
 export interface User {
   id: number;
@@ -16,17 +16,22 @@ export interface User {
 
 export const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 
-function adminLogins(ctx: Ctx): string[] {
+export function adminLogins(ctx: Ctx): string[] {
   return ctx.env.ADMIN_LOGINS.split(",")
     .map((l) => l.trim().toLowerCase())
     .filter(Boolean);
 }
 
-export async function authenticate(ctx: Ctx): Promise<User | null> {
+export function bearerToken(ctx: Ctx): string | null {
   const header = ctx.req.headers.get("Authorization") ?? "";
   const match = header.match(/^Bearer ([0-9a-f]{64})$/i);
-  if (!match) return null;
-  const hash = await sha256Hex(match[1].toLowerCase());
+  return match ? match[1].toLowerCase() : null;
+}
+
+export async function authenticate(ctx: Ctx): Promise<User | null> {
+  const token = bearerToken(ctx);
+  if (!token) return null;
+  const hash = await sha256Hex(token);
   const row = await ctx.env.DB.prepare(
     "SELECT u.id, u.login, u.avatar, u.github_created, u.banned FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.hash = ? AND s.expires > ?",
   )
@@ -164,17 +169,29 @@ export async function logout(ctx: Ctx): Promise<Response> {
 
 export async function me(ctx: Ctx): Promise<Response> {
   const user = await requireUser(ctx);
-  const live = await ctx.env.DB.prepare("SELECT COUNT(*) AS n FROM presets WHERE author_id = ?")
-    .bind(user.id)
-    .first<{ n: number }>();
-  const today = await ctx.env.DB.prepare("SELECT COUNT(*) AS n FROM uploads WHERE user_id = ? AND created > ?")
-    .bind(user.id, Date.now() - 24 * 60 * 60 * 1000)
-    .first<{ n: number }>();
+  const [usage, liked] = await Promise.all([
+    usageOf(ctx.env.DB, user.id, Date.now()),
+    ctx.env.DB.prepare("SELECT preset_id FROM likes WHERE user_id = ?").bind(user.id).all<{ preset_id: string }>(),
+  ]);
   return json({
     login: user.login,
     avatar: user.avatar,
     isAdmin: user.isAdmin,
     banned: !!user.banned,
-    quota: { live: live?.n ?? 0, maxLive: MAX_LIVE, today: today?.n ?? 0, maxPerDay: MAX_PER_DAY },
+    liked: liked.results.map((row) => row.preset_id),
+    quota: {
+      live: usage.live,
+      maxLive: MAX_LIVE,
+      liveVideo: usage.liveVideo,
+      maxLiveVideo: MAX_LIVE_VIDEO,
+      today: usage.today,
+      maxPerDay: MAX_PER_DAY,
+      videosToday: usage.videosToday,
+      maxVideosPerDay: MAX_VIDEOS_PER_DAY,
+      videoToday: usage.videoBytesToday,
+      maxVideoPerDay: MAX_VIDEO_BYTES_PER_DAY,
+      clipToday: usage.clipBytesToday,
+      maxClipPerDay: MAX_CLIP_BYTES_PER_DAY,
+    },
   });
 }

@@ -12,38 +12,31 @@ Scope {
     property string targetSelectedWidgetId: ""
     readonly property var activeWidgetsModel: (redactorWindowLoader.item && redactorWindowLoader.item.activeWidgetsModel) ? redactorWindowLoader.item.activeWidgetsModel : null
 
-    function cleanupRunFiles() {
-        if (Caching.runDir) {
-            Quickshell.execDetached(["rm", "-f", Caching.runDir + "/redactor_selected_widget", Caching.runDir + "/redactor_target_monitor"]);
-        }
-    }
-
     function open(mon, widgetId) {
         root.targetMonitorName = (mon && typeof mon === "string") ? mon.trim() : "";
         root.targetSelectedWidgetId = (widgetId && typeof widgetId === "string") ? widgetId.trim() : "";
 
         if (redactorWindowLoader.item) {
             let win = redactorWindowLoader.item;
-            if (root.targetMonitorName !== "" && win.monitorName !== root.targetMonitorName) {
-                win.monitorName = root.targetMonitorName;
-            }
             if (win.redactorMode) {
                 win.redactorMode.selectedId = root.targetSelectedWidgetId;
             }
         }
 
         root.isActive = true;
-        root.cleanupRunFiles();
     }
 
     function close() {
         if (redactorWindowLoader.item && redactorWindowLoader.item.redactorMode) {
-            redactorWindowLoader.item.redactorMode.selectedId = "";
+            let rm = redactorWindowLoader.item.redactorMode;
+            if (typeof rm.finishNudge === "function") rm.finishNudge();
+            if (typeof rm.saveConfig === "function") rm.saveConfig();
+            rm.selectedId = "";
         }
         root.targetSelectedWidgetId = "";
         root.targetMonitorName = "";
         root.isActive = false;
-        root.cleanupRunFiles();
+        Qt.callLater(gc);
     }
 
     function toggle(mon, widgetId) {
@@ -69,6 +62,13 @@ Scope {
 
         function close(): void {
             root.close();
+        }
+    }
+
+    Connections {
+        target: WidgetSync
+        function onRedactorOpenRequested(monitor, widgetId) {
+            root.open(monitor, widgetId);
         }
     }
 

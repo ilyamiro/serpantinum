@@ -1,5 +1,5 @@
 import QtQuick
-import QtQuick.Effects
+import QtQuick.Window
 import "../../../reusables"
 import "../../../"
 
@@ -12,7 +12,7 @@ Item {
     property string shape: "rect"
     property string imagePath: ""
 
-    readonly property bool christmasRunning: Festive.decorations && root.visible
+    readonly property bool christmasRunning: Festive.decorations && root.visible && !root.previewMode
 
     readonly property bool roundShape: root.shape === "round"
     readonly property bool roundedShape: root.shape === "rounded"
@@ -45,41 +45,49 @@ Item {
             smooth: true
             antialiasing: true
             allowAnimation: true
-            playing: true
-            visible: root.shape === "rect" && status === Image.Ready
+            playing: root.visible && !root.previewMode && (!root.Window.window || root.Window.window.visible)
+            visible: status === Image.Ready
+            opacity: root.shape === "rect" ? 1.0 : 0.001
         }
 
-        Item {
-            id: maskContainer
+        Loader {
             anchors.fill: parent
-            visible: false
-            layer.enabled: root.shape !== "rect"
-            layer.smooth: true
-            layer.mipmap: root.roundShape
-            layer.samples: root.roundShape ? 4 : 0
-            layer.textureSize: root.roundShape ? Qt.size(
-                Math.max(1, Math.ceil(width * (Screen.devicePixelRatio ? Screen.devicePixelRatio : 1) * 2)),
-                Math.max(1, Math.ceil(height * (Screen.devicePixelRatio ? Screen.devicePixelRatio : 1) * 2))
-            ) : Qt.size(0, 0)
-
-            Rectangle {
-                x: root.roundedShape ? Math.round((parent.width - (srcImage.paintedWidth > 0 ? srcImage.paintedWidth : parent.width)) / 2) : 0
-                y: root.roundedShape ? Math.round((parent.height - (srcImage.paintedHeight > 0 ? srcImage.paintedHeight : parent.height)) / 2) : 0
-                width: root.roundedShape ? Math.round(srcImage.paintedWidth > 0 ? srcImage.paintedWidth : parent.width) : parent.width
-                height: root.roundedShape ? Math.round(srcImage.paintedHeight > 0 ? srcImage.paintedHeight : parent.height) : parent.height
-                radius: root.cornerRadius
-                color: "white"
-                antialiasing: true
+            active: root.roundShape && root.imagePath !== "" && srcImage.status === Image.Ready && srcImage.image !== null
+            sourceComponent: ShaderEffect {
+                anchors.fill: parent
+                property variant src: srcImage.image
+                property vector2d itemSize: Qt.vector2d(width, height)
+                property vector2d texSize: Qt.vector2d(
+                    srcImage.image ? srcImage.image.implicitWidth : width,
+                    srcImage.image ? srcImage.image.implicitHeight : height
+                )
+                property real radius: Math.min(width, height) / 2
+                property real expandProgress: 0.0
+                property real fitMargin: 0.0
+                property real dpr: (Screen.devicePixelRatio && Screen.devicePixelRatio > 0) ? Screen.devicePixelRatio : 1
+                fragmentShader: "file://" + Caching.serpantinumDir + "/assets/shaders/ui/rounded_image.frag.qsb"
             }
         }
 
-        MultiEffect {
+        Loader {
             anchors.fill: parent
-            source: srcImage
-            autoPaddingEnabled: false
-            maskEnabled: true
-            maskSource: maskContainer
-            visible: root.shape !== "rect" && root.imagePath !== "" && srcImage.status === Image.Ready
+            active: root.roundedShape && root.imagePath !== "" && srcImage.status === Image.Ready && srcImage.image !== null
+            sourceComponent: Item {
+                anchors.fill: parent
+                ShaderEffect {
+                    readonly property real pw: srcImage.paintedWidth > 0 ? srcImage.paintedWidth : parent.width
+                    readonly property real ph: srcImage.paintedHeight > 0 ? srcImage.paintedHeight : parent.height
+                    x: Math.round((parent.width - pw) / 2)
+                    y: Math.round((parent.height - ph) / 2)
+                    width: Math.round(pw)
+                    height: Math.round(ph)
+                    property variant src: srcImage.image
+                    property vector2d itemSize: Qt.vector2d(width, height)
+                    property vector4d radii: Qt.vector4d(root.cornerRadius, root.cornerRadius, root.cornerRadius, root.cornerRadius)
+                    property real fillAlpha: 0.0
+                    fragmentShader: "file://" + Caching.serpantinumDir + "/assets/shaders/ui/rounded_mask.frag.qsb"
+                }
+            }
         }
 
         Item {

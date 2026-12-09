@@ -49,13 +49,61 @@ html[data-theme-ready='true'] .waveContainer::after {
 
 .waveSvg {
   position: absolute;
-  top: 0;
   left: 0;
   width: 200%;
-  height: 100%;
+  display: block;
   will-change: transform;
   transform: translate3d(0, 0, 0);
   backface-visibility: hidden;
+}
+
+.waveBand1 {
+  top: 7.5%;
+  height: 12.5%;
+}
+
+.waveBand2 {
+  top: 28%;
+  height: 14%;
+}
+
+.waveBand3 {
+  top: 51%;
+  height: 14%;
+}
+
+.waveBand4 {
+  top: 73%;
+  height: 14%;
+}
+
+.waveFill {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  pointer-events: none;
+  transition: background-color 550ms ease;
+}
+
+.waveFill1 {
+  top: 20%;
+  background-color: var(--homepage-wave-1);
+}
+
+.waveFill2 {
+  top: 42%;
+  background-color: var(--homepage-wave-2);
+}
+
+.waveFill3 {
+  top: 65%;
+  background-color: var(--homepage-wave-3);
+}
+
+.waveFill4 {
+  top: 87%;
+  background-color: var(--homepage-wave-4);
 }
 
 .waveSvg path {

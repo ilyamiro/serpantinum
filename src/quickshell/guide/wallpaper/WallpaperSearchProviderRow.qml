@@ -17,7 +17,7 @@ SettingsRow {
     icon: "󰍉"
     title: I18n.t("guide.theme.wallpaper.search_provider.title", "Wallpaper search provider")
     description: I18n.t("guide.theme.wallpaper.search_provider.desc", "Where the wallpaper picker searches for wallpapers online")
-    searchKeywords: "wallpaper search provider online internet duckduckgo ddg bing wallhaven source download"
+    searchKeywords: "wallpaper search provider online internet web duckduckgo ddg bing wallhaven source download"
 
     Dropdown {
         id: providerDropdown

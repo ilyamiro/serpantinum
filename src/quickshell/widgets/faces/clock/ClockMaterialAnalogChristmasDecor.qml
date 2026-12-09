@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import "../../../"
+import "../../../reusables"
 import "../../../bar/faces/christmas"
 
 Item {
@@ -15,38 +16,48 @@ Item {
     readonly property real cx: width / 2
     readonly property real cy: height / 2
 
+    readonly property var lightPalette: [Festive.red, Festive.gold, Festive.green, Festive.blue]
+
+    FestiveTimeline {
+        id: lobeTimeline
+        running: decor.running && decor.visible && decor.size >= 64
+    }
+
     Repeater {
         model: decor.size >= 64 ? 12 : 0
         delegate: Item {
             id: lobeLight
             required property int index
 
-            readonly property var palette: [Festive.red, Festive.gold, Festive.green, Festive.blue]
-            readonly property color lightColor: palette[index % palette.length]
+            readonly property color lightColor: decor.lightPalette[index % decor.lightPalette.length]
             readonly property real angle: (index / 12) * Math.PI * 2
             readonly property real r: decor.size * 0.43
             readonly property real dotSize: Math.max(2.2, 2.8 * decor.u)
-            property real glow: 1.0
+            readonly property real delayMs: (index * 310) % 1300
+            readonly property real halfMs: 850 + (index % 4) * 140
+            readonly property real totalMs: delayMs + halfMs * 2
+            readonly property real glow: {
+                if (!lobeTimeline.running) return 1.0;
+                let t = (lobeTimeline.elapsed * 1000) % lobeLight.totalMs;
+                if (t < lobeLight.delayMs) return 1.0;
+                t -= lobeLight.delayMs;
+                if (t < lobeLight.halfMs) return 1.0 - 0.72 * (0.5 - 0.5 * Math.cos(Math.PI * (t / lobeLight.halfMs)));
+                t -= lobeLight.halfMs;
+                return 0.28 + 0.72 * (0.5 - 0.5 * Math.cos(Math.PI * (t / lobeLight.halfMs)));
+            }
 
             width: dotSize * 2.8
             height: width
             x: decor.cx + r * Math.sin(angle) - width / 2
             y: decor.cy - r * Math.cos(angle) - height / 2
 
-            SequentialAnimation on glow {
-                running: decor.running && decor.visible
-                loops: Animation.Infinite
-                PauseAnimation { duration: (lobeLight.index * 310) % 1300 }
-                NumberAnimation { to: 0.28; duration: 850 + (lobeLight.index % 4) * 140; easing.type: Easing.InOutSine }
-                NumberAnimation { to: 1.0; duration: 850 + (lobeLight.index % 4) * 140; easing.type: Easing.InOutSine }
-            }
-
             Rectangle {
                 anchors.centerIn: parent
                 width: parent.width
                 height: width
                 radius: width / 2
-                color: Qt.rgba(lobeLight.lightColor.r, lobeLight.lightColor.g, lobeLight.lightColor.b, 0.24 * lobeLight.glow)
+                color: lobeLight.lightColor
+                opacity: 0.24 * lobeLight.glow
             }
 
             Rectangle {

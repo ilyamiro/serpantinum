@@ -8,6 +8,7 @@ Item {
     id: root
 
     readonly property bool isRunning: matugenProcess.running
+    property bool suppressAutoGenerate: false
     property string lastWallpaper: ""
     property string matugenBaseDir: {
         let dir = "";
@@ -16,11 +17,21 @@ Item {
         } else if (typeof Caching !== "undefined" && Caching.serpantinumDir) {
             dir = Caching.serpantinumDir + "/src/assets/matugen";
         } else {
-            dir = Caching.dataDir + "/src/assets/matugen";
+            dir = Caching.dataDir + "/current/src/assets/matugen";
         }
         return dir;
     }
     property string configPath: matugenBaseDir + "/config.toml"
+    readonly property string generateScriptPath: {
+        if (typeof Caching !== "undefined" && Caching.serpantinumDir) {
+            return Caching.serpantinumDir + "/scripts/theming/matugen_generate.py";
+        }
+        let resolved = Qt.resolvedUrl("../../../scripts/theming/matugen_generate.py").toString();
+        if (resolved.indexOf("file://") === 0) {
+            resolved = resolved.substring(7);
+        }
+        return resolved;
+    }
     readonly property string stateDir: Caching.stateDir
     readonly property string palettePath: stateDir + "/matugen/palette.json"
 
@@ -63,7 +74,7 @@ Item {
     }
 
     function isMatugenTheme() {
-        let themeConfig = Config.getSetting("theme", { "matugen": true, "activePreset": "Matugen" });
+        let themeConfig = Config.peekSetting("theme", { "matugen": true, "activePreset": "Matugen" });
 
         if (themeConfig.matugen !== undefined) {
             return themeConfig.matugen === true;
@@ -183,6 +194,9 @@ Item {
     }
 
     function generate(imagePath, mode, schemeType) {
+        if (root.suppressAutoGenerate) {
+            return false;
+        }
         if (!imagePath || imagePath.trim() === "") {
             return false;
         }
@@ -194,7 +208,7 @@ Item {
         if (/\.(mp4|mkv|mov|webm)$/i.test(cleanPath)) {
             cleanPath = Caching.getCacheDir("wallpaper") + "/current_wallpaper.png";
         }
-        let themeConfig = Config.getSetting("theme", {});
+        let themeConfig = Config.peekSetting("theme", {});
         let selectedMode = mode || themeConfig.mode || "dark";
         let selectedType = schemeType || themeConfig.schemeType || "scheme-tonal-spot";
 
@@ -239,12 +253,14 @@ Item {
 
         matugenProcess.reqType = "image";
         matugenProcess.command = [
-            "bash", "-c",
-            "mkdir -p \"$(dirname \"$5\")\" || exit 1; " +
-            "tmp=\"$5.tmp.$$\"; " +
-            "if nice -n 15 matugen image \"$1\" -c \"$4\" -m \"$2\" -t \"$3\" --source-color-index 0 -j hex > \"$tmp\"; " +
-            "then mv -f \"$tmp\" \"$5\"; else rm -f \"$tmp\"; exit 1; fi",
-            "_", cleanPath, selectedMode, selectedType, root.configPath, root.palettePath
+            "python3",
+            root.generateScriptPath,
+            cleanPath,
+            selectedMode,
+            selectedType,
+            root.configPath,
+            root.palettePath,
+            root.stateDir
         ];
         root.generationStarted();
         matugenProcess.running = true;
@@ -326,9 +342,6 @@ Item {
                 root._lastGeneratedSchemeType = root._currentSchemeType;
                 root._lastGeneratedStaticJson = root._currentStaticJson;
 
-                if (matugenProcess.reqType === "image") {
-                    Quickshell.execDetached(["bash", "-c", "cp -f \"$1/qs_colors.json\" \"$1/qs_matugen_colors.json\" 2>/dev/null || true", "_", root.stateDir]);
-                }
                 AppTheming.apply();
             }
 

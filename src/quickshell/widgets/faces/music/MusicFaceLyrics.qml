@@ -15,6 +15,7 @@ Item {
     clip: true
 
     property bool previewMode: false
+    property real surfaceOpacity: 1.0
 
     readonly property bool christmasRunning: Festive.decorations && root.visible
     readonly property real decorU: Math.max(0.5, Math.min(root.width, root.height) / 140)
@@ -29,12 +30,13 @@ Item {
 
     SubscriptionGate {
         target: Lyrics
-        wanted: root.visible
+        wanted: root.visible && !root.previewMode
     }
 
     property var widgetData: null
     property var widget: null
     property string lyricsAlignment: "left"
+    property real lyricsFontSize: 100
 
     function updateLyricsAlignment() {
         let w = root.widgetData || root.widget || (parent && (parent.widgetData || parent.widget || parent.item)) || null;
@@ -51,7 +53,7 @@ Item {
     onWidgetChanged: updateLyricsAlignment()
 
     Connections {
-        target: root.widgetData || root.widget || (parent ? (parent.widgetData || parent.widget || parent.item) : null)
+        target: (root.widgetData || root.widget || (parent ? (parent.widgetData || parent.widget || parent.item) : null)) || null
         ignoreUnknownSignals: true
         function onLyricsAlignmentChanged() {
             root.updateLyricsAlignment();
@@ -212,7 +214,7 @@ Item {
     readonly property real effectiveSize: Math.sqrt((root.width / Math.max(1, refWidth)) * (root.height / Math.max(1, refHeight)))
     readonly property real fontScale: Math.pow(Math.max(0.3, effectiveSize), 0.38)
 
-    readonly property real baseActiveFont: Math.max(Scaler.s(11), Math.min(root.height * 0.24, Scaler.s(15) * fontScale))
+    readonly property real baseActiveFont: Math.max(Scaler.s(11), Math.min(root.height * 0.24, Scaler.s(15) * fontScale)) * Math.max(50, Math.min(200, root.lyricsFontSize)) / 100
 
     Component.onCompleted: updateLyricsAlignment()
 
@@ -227,12 +229,14 @@ Item {
     Rectangle {
         id: bgContainer
         anchors.fill: parent
-        color: Qt.alpha(ThemeBackend.surface0, ThemeBackend.elementOpacity)
+        color: Qt.alpha(ThemeBackend.surface0, ThemeBackend.elementOpacity * root.surfaceOpacity)
         radius: root.widgetRadius
         clip: true
 
         WallpaperBlur {
             z: -1
+            surfaceEnabled: root.visible && !(artMaskedContainer.visible && bgArtImg.opacity >= 0.999 && root.surfaceOpacity >= 0.999)
+            opacity: root.surfaceOpacity
             anchors.fill: parent
             radius: parent.radius
         }
@@ -243,14 +247,15 @@ Item {
             radius: root.widgetRadius
             color: "#ffffff"
             visible: false
-            layer.enabled: true
+            layer.enabled: root.visible && artMaskedContainer.visible && width > 0 && height > 0
         }
 
         Item {
             id: artMaskedContainer
             anchors.fill: parent
             visible: Lyrics.isMediaActive && Boolean(MprisController.artUrl)
-            layer.enabled: true
+            opacity: root.surfaceOpacity
+            layer.enabled: bgMask.layer.enabled
             layer.effect: MultiEffect {
                 maskEnabled: true
                 maskSource: bgMask
@@ -265,7 +270,7 @@ Item {
                 fillMode: Image.PreserveAspectCrop
                 asynchronous: true
                 opacity: (status === Image.Ready && source !== "") ? 1.0 : 0.0
-                layer.enabled: true
+                layer.enabled: root.visible && artMaskedContainer.visible && opacity > 0.001 && width > 0 && height > 0
                 layer.effect: MultiEffect {
                     blurEnabled: true
                     blur: 0.55
@@ -289,6 +294,7 @@ Item {
 
         Loader {
             active: Festive.decorations
+            opacity: root.surfaceOpacity
             anchors.fill: parent
             sourceComponent: Rectangle {
                 radius: root.widgetRadius

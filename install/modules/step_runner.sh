@@ -18,6 +18,7 @@ export SERPANTINUM_INSTALLER=1
 source "$PROJECT_ROOT/src/scripts/i18n.sh"
 source "$MODULES_DIR/os_release.sh"
 source "$MODULES_DIR/pm.sh"
+[ -f "$MODULES_DIR/prefetch.sh" ] && source "$MODULES_DIR/prefetch.sh"
 source "$MODULES_DIR/deps.sh"
 source "$MODULES_DIR/ski.sh"
 source "$MODULES_DIR/daemons.sh"
@@ -58,6 +59,7 @@ case "$STEP" in
         if [ "${ENABLE_TELEMETRY:-false}" = true ] && [ -f "$MODULES_DIR/telemetry.sh" ]; then
             bash "$MODULES_DIR/telemetry.sh" --mode init --version "$TARGET_VERSION" --id "$TELEMETRY_ID" --enabled "$ENABLE_TELEMETRY"
         fi
+        declare -f start_install_prefetch >/dev/null && start_install_prefetch
         printf '[ OK ] %s (%s)\n' "$TARGET_VERSION" "$TARGET_COMMIT"
         ;;
     migrate)
@@ -70,6 +72,9 @@ case "$STEP" in
         ;;
     deps)
         install_dependencies "$INSTALL_STATE" "$IS_REINSTALL" "${SELECTED_COMPOSITORS[@]}"
+        if [[ "$INSTALL_STATE" == "current" && "$IS_REINSTALL" != "true" ]]; then
+            python3 -I "$PROJECT_ROOT/src/scripts/update/engine.py" migrations --scope system --tree "$PROJECT_ROOT" || FAILED_PKGS+=("migrations")
+        fi
         ;;
     ski)
         install_ski
@@ -99,15 +104,24 @@ case "$STEP" in
         configure_ski_defaults
         setup_services
         hand_over_from_easyeffects
+        hand_over_from_cliphist
         printf '[ OK ] %s\n' "$(t "installer.steps.config")"
         ;;
     finalize)
-        write_version_state "$TARGET_VERSION" "$TARGET_COMMIT" "$TELEMETRY_ID" "$ENABLE_TELEMETRY" "${SELECTED_COMPOSITORS[*]}" "$OPT_SDDM" "$SDDM_WAYLAND" "$INSTALL_FULL_WALLPAPERS"
+        local_sys_rev=""
+        if [ ${#FAILED_PKGS[@]} -eq 0 ]; then
+            local_sys_rev="$(get_system_rev "$PROJECT_ROOT")"
+        fi
+        write_version_state "$TARGET_VERSION" "$TARGET_COMMIT" "$TELEMETRY_ID" "$ENABLE_TELEMETRY" "${SELECTED_COMPOSITORS[*]}" "$OPT_SDDM" "$SDDM_WAYLAND" "$INSTALL_FULL_WALLPAPERS" "$local_sys_rev"
         if [[ "$INSTALL_STATE" == "legacy" || "$INSTALL_STATE" == "fresh" || "$IS_REINSTALL" == true ]]; then
             rm -f "${XDG_STATE_HOME:-$HOME/.local/state}/serpantinum/first_launch.done" "$HOME/.local/state/serpantinum/first_launch.done" "$HOME/.local/state/quickshell/first_launch.done"
         fi
         if [ "${ENABLE_TELEMETRY:-false}" = true ] && [ -f "$MODULES_DIR/telemetry.sh" ]; then
-            bash "$MODULES_DIR/telemetry.sh" --mode done --version "$TARGET_VERSION" --old-version "$OLD_VERSION" --install-state "$INSTALL_STATE" --compositor "${SELECTED_COMPOSITORS[*]}" --id "$TELEMETRY_ID" --enabled "$ENABLE_TELEMETRY" --failed "${FAILED_PKGS[*]}"
+            bash "$MODULES_DIR/telemetry.sh" --mode done --version "$TARGET_VERSION" --old-version "$OLD_VERSION" --install-state "$INSTALL_STATE" --compositor "${SELECTED_COMPOSITORS[*]}" --id "$TELEMETRY_ID" --enabled "$ENABLE_TELEMETRY" --failed "${FAILED_PKGS[*]}" --method installer
+        fi
+        declare -f stop_install_prefetch >/dev/null && stop_install_prefetch
+        if [ -n "${SERPANTINUM_STAGE_LIBEXEC_DIR:-}" ] && [ -d "$SERPANTINUM_STAGE_LIBEXEC_DIR" ]; then
+            rm -rf "$SERPANTINUM_STAGE_LIBEXEC_DIR"
         fi
         printf '[ OK ] %s\n' "$(t "installer.steps.finalize")"
         ;;

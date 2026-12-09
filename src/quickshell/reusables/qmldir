@@ -23,6 +23,7 @@ SystemUsageCard 1.0 display/SystemUsageCard.qml
 SystemUsageCircle 1.0 display/SystemUsageCircle.qml
 SystemUsageGraph 1.0 display/SystemUsageGraph.qml
 FluidWave 1.0 display/FluidWave.qml
+WaveClip 1.0 display/WaveClip.qml
 FocusPanel 1.0 display/focustimer/FocusPanel.qml
 FocusTimeCard 1.0 display/focustimer/FocusTimeCard.qml
 FocusTimerControls 1.0 display/focustimer/FocusTimerControls.qml
@@ -32,6 +33,7 @@ FocusPomodoroPanel 1.0 display/focustimer/FocusPomodoroPanel.qml
 LiquidFill 1.0 display/LiquidFill.qml
 MarqueeText 1.0 display/MarqueeText.qml
 WallpaperBlur 1.0 display/WallpaperBlur.qml
+WallpaperLayerProvider 1.0 display/WallpaperLayerProvider.qml
 LiquidGlass 1.0 display/LiquidGlass.qml
 AttachedSurface 1.0 display/AttachedSurface.qml
 GlassFill 1.0 display/GlassFill.qml
@@ -68,6 +70,9 @@ TimeSelector 1.0 inputs/TimeSelector.qml
 TimeRangeSlider 1.0 inputs/TimeRangeSlider.qml
 Toggle 1.0 inputs/Toggle.qml
 Checkbox 1.0 inputs/Checkbox.qml
+ColorPicker 1.0 inputs/ColorPicker.qml
+ColorPickerPopup 1.0 inputs/ColorPickerPopup.qml
+AccentSelector 1.0 inputs/AccentSelector.qml
 
 ConfigSection 1.0 guide/ConfigSection.qml
 GuideModal 1.0 guide/GuideModal.qml
@@ -75,7 +80,6 @@ GuideSearchAnchor 1.0 guide/GuideSearchAnchor.qml
 SettingsRow 1.0 guide/SettingsRow.qml
 SettingsGroup 1.0 guide/SettingsGroup.qml
 SettingsBlob 1.0 guide/SettingsBlob.qml
-CollapsibleSection 1.0 guide/CollapsibleSection.qml
 RevealableSettingsRow 1.0 guide/RevealableSettingsRow.qml
 DragChipEditor 1.0 guide/DragChipEditor.qml
 GuideScrollView 1.0 guide/GuideScrollView.qml

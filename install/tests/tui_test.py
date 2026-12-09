@@ -321,5 +321,58 @@ class InteractionAndPreviewSafetyTests(unittest.TestCase):
         self.assertIn("section_config", data["installer"]["ui"])
 
 
+class DepsProgressTests(unittest.TestCase):
+    def feed(self, lines, installed):
+        app = RenderAndAlignmentTests.make_app(self)
+        app.state.package_installed = installed
+        step = tui.StepItem("deps", "deps")
+        tracker = {}
+        ratios = []
+        for ln in lines:
+            app._parse_step_progress(step, ln, tracker)
+            ratios.append(round(step.sub_ratio, 4))
+        return step, ratios
+
+    def test_pacman_batch_download_and_install_advance_progress(self):
+        step, ratios = self.feed([
+            "-> Found 2 missing packages to install.",
+            " Total (  0/40)     1.0 MiB  1.0 MiB/s 00:10 [----------]   0%",
+            " Total ( 20/40)    50.0 MiB  5.0 MiB/s 00:05 [#####-----]  50%",
+            " Total ( 40/40)   100.0 MiB  5.0 MiB/s 00:00 [##########] 100%",
+            "(  1/40) installing libfoo                [##########] 100%",
+            "( 12/40) installing kitty                 [##########] 100%",
+            "( 39/40) installing jq                    [##########] 100%",
+            ":: Running post-transaction hooks...",
+            "[ OK ] Installed kitty",
+            "[ OK ] Installed jq",
+        ], {"kitty": False, "jq": False, "ffmpeg": True})
+        self.assertEqual(ratios, sorted(ratios))
+        self.assertEqual(ratios[:7], [0.05, 0.05, 0.275, 0.5, 0.5, 0.725, 0.95])
+        self.assertEqual(ratios[-1], 0.95)
+
+    def test_pacman_batch_without_downloads_uses_install_lines(self):
+        step, ratios = self.feed([
+            "-> Found 4 missing packages to install.",
+            "(  1/90) installing kitty    [##########] 100%",
+            "(  2/90) installing libbar   [##########] 100%",
+            "( 50/90) installing grim     [##########] 100%",
+            "( 51/90) reinstalling grim   [##########] 100%",
+        ], {"kitty": False, "grim": False, "jq": False, "satty": False})
+        self.assertEqual(ratios, [0.05, 0.275, 0.275, 0.5, 0.5])
+        self.assertEqual(step.sub_text, "grim (2/4)")
+
+    def test_per_package_flow_never_moves_backwards(self):
+        step, ratios = self.feed([
+            "-> Found 2 missing packages to install.",
+            "(1/1) installing kitty  [##########] 100%",
+            "[ OK ] Installed kitty",
+            "(1/3) installing libbaz [##########] 100%",
+            "(3/3) installing jq     [##########] 100%",
+            "[ OK ] Installed jq",
+        ], {"kitty": False, "jq": False})
+        self.assertEqual(ratios, sorted(ratios))
+        self.assertEqual(ratios[-1], 0.95)
+
+
 if __name__ == "__main__":
     unittest.main()

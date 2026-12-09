@@ -109,9 +109,16 @@ RefCountedService {
         else setDesktop();
     }
 
+    function _syncHyprlandToplevelTarget() {
+        let raw = (Compositor.name === "hyprland" && typeof Hyprland !== "undefined") ? Hyprland.activeToplevel : null;
+        let t = (raw !== undefined && raw !== null) ? raw : null;
+        if (hyprlandToplevelConn.target !== t) hyprlandToplevelConn.target = t;
+    }
+
     Connections {
-        target: Compositor.name === "hyprland" ? Hyprland : null
+        target: (Compositor.name === "hyprland" && typeof Hyprland !== "undefined") ? Hyprland : null
         function onActiveToplevelChanged() {
+            root._syncHyprlandToplevelTarget();
             Hyprland.refreshToplevels();
             root.updateHyprland();
         }
@@ -123,7 +130,8 @@ RefCountedService {
     }
 
     Connections {
-        target: Compositor.name === "hyprland" ? Hyprland.activeToplevel : null
+        id: hyprlandToplevelConn
+        target: null
         function onLastIpcObjectChanged() { root.updateHyprland(); }
         function onTitleChanged() { root.updateHyprland(); }
     }
@@ -148,5 +156,12 @@ RefCountedService {
         function onWindowsUpdated() { root.updateUmbriel(); }
     }
 
-    Component.onCompleted: update()
+    Component.onCompleted: {
+        _syncHyprlandToplevelTarget();
+        update();
+    }
+
+    Component.onDestruction: {
+        hyprlandToplevelConn.target = null;
+    }
 }

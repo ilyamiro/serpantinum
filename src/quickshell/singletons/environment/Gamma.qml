@@ -12,7 +12,7 @@ Item {
     property var defaultDisplaySettings: ({ "monitors": {} })
     property var pendingTargets: ({})
     property var appliedStates: ({})
-    property var currentJob: null
+    property var currentBatch: []
     property bool isBusy: false
     property bool initialSettingsApplied: false
     property int _stateRevision: 0
@@ -114,22 +114,33 @@ Item {
             return;
         }
 
-        let key = keys[0];
-        let target = pendingTargets[key];
-        delete pendingTargets[key];
+        let batch = [];
+        let specs = [];
+        for (let i = 0; i < keys.length; i++) {
+            let key = keys[i];
+            let target = pendingTargets[key];
+            delete pendingTargets[key];
+            if (!target) continue;
+            batch.push({ "key": key, "target": target });
+            let prefix = target.monName ? (target.monName + "=") : "";
+            if (target.enabled) {
+                let kelvin = kelvinFromTemp(target.temp);
+                if (target.autoMode) {
+                    specs.push(prefix + "auto:6500:" + kelvin.toString());
+                } else {
+                    specs.push(prefix + kelvin.toString());
+                }
+            } else {
+                specs.push(prefix + "reset");
+            }
+        }
+        if (batch.length === 0) return;
 
-        currentJob = target;
+        currentBatch = batch;
         isBusy = true;
 
-        let cmd = ["bash", scriptPath];
-        if (target.enabled) {
-            let kelvin = kelvinFromTemp(target.temp);
-            let modeStr = target.autoMode ? "auto" : "manual";
-            let coords = getCoordinates();
-            cmd.push("set", kelvin.toString(), target.monName, modeStr, coords.lat.toString(), coords.lon.toString());
-        } else {
-            cmd.push("reset", target.monName);
-        }
+        let coords = getCoordinates();
+        let cmd = ["bash", scriptPath, "apply", coords.lat.toString(), coords.lon.toString()].concat(specs);
 
         runnerProcess.command = cmd;
         runnerProcess.running = true;
@@ -137,30 +148,36 @@ Item {
 
     function onJobFinished(exitCode) {
         isBusy = false;
-        if (!currentJob) {
+        let finishedBatch = currentBatch || [];
+        currentBatch = [];
+        if (finishedBatch.length === 0) {
             scheduleNext();
             return;
         }
 
-        let finishedJob = currentJob;
-        let key = finishedJob.monName || "global";
-
         if (exitCode !== 0) {
-            if (finishedJob.retries > 0) {
-                finishedJob.retries -= 1;
-                currentJob = null;
-                if (!pendingTargets[key]) {
-                    pendingTargets[key] = finishedJob;
+            let shouldRetry = false;
+            for (let i = 0; i < finishedBatch.length; i++) {
+                let item = finishedBatch[i];
+                let job = item.target;
+                let key = item.key;
+                if (job.retries > 0) {
+                    job.retries -= 1;
+                    if (!pendingTargets[key]) {
+                        pendingTargets[key] = job;
+                    }
+                    shouldRetry = true;
+                } else {
+                    delete appliedStates[key];
                 }
+            }
+            if (shouldRetry) {
                 retryTimer.interval = 200;
                 retryTimer.restart();
                 return;
-            } else {
-                delete appliedStates[key];
             }
         }
 
-        currentJob = null;
         scheduleNext();
     }
 
@@ -189,8 +206,8 @@ Item {
         return false;
     }
 
-    function apply(monName, enabled, temp, autoMode) {
-        if (!isConnected(monName)) return;
+    function queueApply(monName, enabled, temp, autoMode) {
+        if (!isConnected(monName)) return false;
         let key = monName || "global";
         let normEn = !!enabled;
         let normAu = !!autoMode;
@@ -198,7 +215,7 @@ Item {
 
         let prev = appliedStates[key];
         if (prev && prev.enabled === normEn && prev.temp === normTemp && prev.autoMode === normAu) {
-            return;
+            return false;
         }
 
         appliedStates[key] = {
@@ -214,7 +231,13 @@ Item {
             "autoMode": normAu,
             "retries": 3
         };
-        scheduleNext();
+        return true;
+    }
+
+    function apply(monName, enabled, temp, autoMode) {
+        if (queueApply(monName, enabled, temp, autoMode)) {
+            scheduleNext();
+        }
     }
 
     function applyForMonitor(monName) {
@@ -244,12 +267,13 @@ Item {
                         current.monitors[keys[i]].enabled = enabled;
                         let mTemp = current.monitors[keys[i]].temperature !== undefined ? current.monitors[keys[i]].temperature : temp;
                         let mAuto = current.monitors[keys[i]].auto !== undefined ? current.monitors[keys[i]].auto : autoMode;
-                        apply(keys[i], enabled, mTemp, mAuto);
+                        queueApply(keys[i], enabled, mTemp, mAuto);
                     }
                 }
                 Config.setSetting("display", current);
             }
-            apply("", enabled, temp, autoMode);
+            queueApply("", enabled, temp, autoMode);
+            scheduleNext();
             root.settingsChanged();
             return;
         }
@@ -273,12 +297,13 @@ Item {
                         current.monitors[keys[i]].auto = autoMode;
                         let mEn = current.monitors[keys[i]].enabled !== undefined ? current.monitors[keys[i]].enabled : anyEnabled;
                         let mTemp = current.monitors[keys[i]].temperature !== undefined ? current.monitors[keys[i]].temperature : temp;
-                        apply(keys[i], mEn, mTemp, autoMode);
+                        queueApply(keys[i], mEn, mTemp, autoMode);
                     }
                 }
                 Config.setSetting("display", current);
             }
-            apply("", anyEnabled, temp, autoMode);
+            queueApply("", anyEnabled, temp, autoMode);
+            scheduleNext();
             root.settingsChanged();
             return;
         }
@@ -303,12 +328,13 @@ Item {
                         current.monitors[keys[i]].temperature = numTemp;
                         let mEn = current.monitors[keys[i]].enabled !== undefined ? current.monitors[keys[i]].enabled : anyEnabled;
                         let mAuto = current.monitors[keys[i]].auto !== undefined ? current.monitors[keys[i]].auto : autoMode;
-                        apply(keys[i], mEn, numTemp, mAuto);
+                        queueApply(keys[i], mEn, numTemp, mAuto);
                     }
                 }
                 Config.setSetting("display", current);
             }
-            apply("", anyEnabled, numTemp, autoMode);
+            queueApply("", anyEnabled, numTemp, autoMode);
+            scheduleNext();
             root.settingsChanged();
             return;
         }
@@ -354,9 +380,12 @@ Item {
     function toggleAll() {
         let target = !root.isAnyEnabled();
         let monNames = [];
-        let ds = (typeof Config !== "undefined" && typeof Config.getSetting === "function") ? Config.getSetting("display", defaultDisplaySettings) : defaultDisplaySettings;
-        let mons = (ds && ds.monitors) ? ds.monitors : {};
-        for (let m in mons) {
+        let hasConfig = typeof Config !== "undefined" && typeof Config.getSetting === "function";
+        let current = hasConfig ? Config.getSetting("display", defaultDisplaySettings) : ({ "monitors": {} });
+        if (!current || typeof current !== "object") current = ({ "monitors": {} });
+        if (!current.monitors || typeof current.monitors !== "object") current.monitors = {};
+
+        for (let m in current.monitors) {
             if (monNames.indexOf(m) === -1) {
                 monNames.push(m);
             }
@@ -370,9 +399,73 @@ Item {
             }
         }
         if (monNames.length > 0) {
-            for (let i = 0; i < monNames.length; i++) {
-                setEnabled(monNames[i], target);
+            let changed = false;
+            if (current.enabled !== undefined && current.enabled !== target) {
+                current.enabled = target;
+                changed = true;
             }
+            for (let i = 0; i < monNames.length; i++) {
+                let m = monNames[i];
+                if (!current.monitors[m] || typeof current.monitors[m] !== "object") {
+                    current.monitors[m] = {};
+                }
+                if (current.monitors[m].enabled !== target) {
+                    current.monitors[m].enabled = target;
+                    changed = true;
+                }
+            }
+            if (hasConfig && changed) {
+                Config.setSetting("display", current);
+            }
+
+            if (!target) {
+                let fallbackTemp = getSavedTemperature("");
+                let anyConnectedReset = false;
+                for (let i = 0; i < monNames.length; i++) {
+                    let m = monNames[i];
+                    if (!isConnected(m)) continue;
+                    let mSet = current.monitors[m] || {};
+                    let mTemp = mSet.temperature !== undefined ? Number(mSet.temperature) : fallbackTemp;
+                    let prev = appliedStates[m];
+                    if (!prev || prev.enabled) {
+                        anyConnectedReset = true;
+                    }
+                    appliedStates[m] = {
+                        "enabled": false,
+                        "temp": mTemp,
+                        "autoMode": false
+                    };
+                    delete pendingTargets[m];
+                }
+                let prevGlobal = appliedStates["global"];
+                if (anyConnectedReset || !prevGlobal || prevGlobal.enabled) {
+                    appliedStates["global"] = {
+                        "enabled": false,
+                        "temp": fallbackTemp,
+                        "autoMode": false
+                    };
+                    pendingTargets["global"] = {
+                        "monName": "",
+                        "enabled": false,
+                        "temp": fallbackTemp,
+                        "autoMode": false,
+                        "retries": 3
+                    };
+                    scheduleNext();
+                }
+            } else {
+                let fallbackTemp = getSavedTemperature("");
+                delete pendingTargets["global"];
+                for (let i = 0; i < monNames.length; i++) {
+                    let m = monNames[i];
+                    let mSet = current.monitors[m] || {};
+                    let isAu = mSet.auto !== undefined ? Boolean(mSet.auto) : false;
+                    let mTemp = mSet.temperature !== undefined ? Number(mSet.temperature) : fallbackTemp;
+                    queueApply(m, true, mTemp, isAu);
+                }
+                scheduleNext();
+            }
+            root.settingsChanged();
         } else {
             setEnabled("", target);
         }
@@ -416,10 +509,11 @@ Item {
                     let prev = appliedStates[mName];
 
                     if (isEn || (prev && prev.enabled)) {
-                        apply(mName, isEn, temp, isAu);
+                        queueApply(mName, isEn, temp, isAu);
                     }
                 }
             }
+            scheduleNext();
         } else if (ds.enabled !== undefined) {
             let temp = ds.temperature !== undefined ? ds.temperature : getSavedTemperature("");
             let autoMode = ds.auto !== undefined ? ds.auto : false;
@@ -449,9 +543,10 @@ Item {
                 let temp = mSet.temperature !== undefined ? mSet.temperature : getSavedTemperature(mName);
                 let prev = appliedStates[mName];
                 if (prev) delete appliedStates[mName];
-                apply(mName, true, temp, true);
+                queueApply(mName, true, temp, true);
             }
         }
+        scheduleNext();
     }
 
     Timer {

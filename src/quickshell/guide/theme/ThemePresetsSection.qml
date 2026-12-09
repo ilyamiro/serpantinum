@@ -7,7 +7,12 @@ import "../../reusables/guide"
 Rectangle {
     id: section
     required property var tab
+    property Flickable scrollView: null
     readonly property var rootObj: tab.rootObj
+
+    readonly property real gridTopInScroll: section.y + themesGrid.y
+    readonly property real viewTop: scrollView ? (scrollView.contentY - gridTopInScroll - rootObj.s(320)) : -1e9
+    readonly property real viewBottom: scrollView ? (scrollView.contentY + scrollView.height - gridTopInScroll + rootObj.s(320)) : 1e9
 
     Layout.fillWidth: true
     implicitHeight: themesSectionCol.implicitHeight + rootObj.s(12)
@@ -22,6 +27,36 @@ Rectangle {
         tintAmount: 0.25
     }
     clip: true
+
+    Timer {
+        id: searchDebounce
+        interval: 90
+        repeat: false
+        property string pendingText: ""
+        onTriggered: section.tab.themeSearchText = pendingText
+    }
+
+    Component {
+        id: sharedDividerComp
+        Item {
+            Rectangle {
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.verticalCenter: parent.verticalCenter
+                height: 1
+                color: Qt.alpha(ThemeBackend.surface1, 0.4)
+            }
+        }
+    }
+
+    Component {
+        id: sharedTileComp
+        ThemePresetTile {
+            tab: parent.tab
+            modelData: parent.themeData
+            itemIndex: parent.itemIndex
+        }
+    }
 
     ColumnLayout {
         id: themesSectionCol
@@ -43,20 +78,18 @@ Rectangle {
             borderWidth: 0
             color: highlightFlash > 0.001 ? Qt.rgba(ThemeBackend.mauve.r, ThemeBackend.mauve.g, ThemeBackend.mauve.b, highlightFlash * 0.18) : "transparent"
 
-            IconButton {
+            ClickButton {
                 Layout.alignment: Qt.AlignVCenter
-                size: rootObj.s(32)
-                Layout.preferredWidth: rootObj.s(32)
-                Layout.preferredHeight: rootObj.s(32)
-                cornerRadius: rootObj.s(8)
+                implicitHeight: rootObj.s(32)
+                buttonText: I18n.t("guide.theme.colors.create", "Create")
                 buttonIcon: "󰐕"
+                accentColor: ThemeBackend.mauve
+                textColor: ThemeBackend.crust
+                cornerRadius: ThemeBackend.borderRadius
+                horizontalPadding: rootObj.s(14)
                 iconFontSize: rootObj.s(14)
-                accentColor: ThemeBackend.surface0
-                textColor: isHoveredOrHighlighted ? ThemeBackend.text : ThemeBackend.overlay2
-                onClicked: {
-                    if (typeof Sounds !== "undefined") Sounds.playSfx("reusables/clickbutton/click.wav");
-                    section.tab.openThemeEditorForNew();
-                }
+                textFontSize: rootObj.s(12)
+                onTriggered: section.tab.openThemeEditorForNew()
             }
 
             Input {
@@ -72,7 +105,10 @@ Rectangle {
                 cornerRadius: ThemeBackend.borderRadius
                 fontPixelSize: rootObj.s(11)
                 charSpacing: 1
-                onTextEdited: newText => section.tab.themeSearchText = newText
+                onTextEdited: function(newText) {
+                    searchDebounce.pendingText = newText;
+                    searchDebounce.restart();
+                }
             }
         }
 
@@ -89,18 +125,28 @@ Rectangle {
             Layout.rightMargin: rootObj.s(12)
             Layout.topMargin: rootObj.s(12)
             Layout.bottomMargin: rootObj.s(12)
-            columns: 3
+            columns: 4
             rowSpacing: rootObj.s(10)
             columnSpacing: rootObj.s(10)
 
             Repeater {
                 model: section.tab.filteredUserPresets
-                delegate: ThemePresetDelegate { tab: section.tab }
+                delegate: ThemePresetDelegate {
+                    tab: section.tab
+                    sectionItem: section
+                    dividerComponent: sharedDividerComp
+                    tileComponent: sharedTileComp
+                }
             }
 
             Repeater {
                 model: section.tab.filteredSystemPresets
-                delegate: ThemePresetDelegate { tab: section.tab }
+                delegate: ThemePresetDelegate {
+                    tab: section.tab
+                    sectionItem: section
+                    dividerComponent: sharedDividerComp
+                    tileComponent: sharedTileComp
+                }
             }
         }
     }

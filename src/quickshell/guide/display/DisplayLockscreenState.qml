@@ -28,7 +28,7 @@ GuideTab {
     }
 
     readonly property var lockscreenSettings: lockCfg.values
-    property bool fingerprintSupported: false
+    property bool fingerprintSupported: DisplayCache.fingerprintState === 1
     readonly property string currentBackgroundMode: lockscreenSettings.backgroundMode === "custom" ? "custom" : "follow"
     readonly property string currentCustomBackground: lockscreenSettings.customBackground ? String(lockscreenSettings.customBackground) : ""
     readonly property var intro: LockIntro.settings(lockscreenSettings)
@@ -59,10 +59,17 @@ GuideTab {
     Process {
         id: fingerprintProbe
         command: ["serpantinum-core", "system", "fingerprint"]
-        onExited: (exitCode) => displayLockscreenRoot.fingerprintSupported = exitCode === 0
+        onExited: (exitCode) => {
+            DisplayCache.fingerprintState = exitCode === 0 ? 1 : 0;
+            displayLockscreenRoot.fingerprintSupported = exitCode === 0;
+        }
     }
 
-    Component.onCompleted: fingerprintProbe.running = true
+    Component.onCompleted: {
+        if (DisplayCache.fingerprintState === -1) {
+            fingerprintProbe.running = true;
+        }
+    }
 
     function isVideoPath(path) {
         let lp = String(path || "").toLowerCase();
