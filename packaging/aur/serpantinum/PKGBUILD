@@ -31,7 +31,7 @@ optdepends=(
 conflicts=('quickshell-git')
 backup=('etc/pam.d/serpantinum')
 install=serpantinum.install
-_skiver=0.7.8
+_skiver=0.7.9
 _audiover=0.4.1
 _gammaver=0.7.1
 _corever=0.10.0
@@ -41,7 +41,7 @@ source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz"
         "serpantinum-gamma-$_gammaver-x86_64-linux.tar.gz::https://github.com/ilyamiro/serpantinum-gamma/releases/download/v$_gammaver/serpantinum-gamma-$_gammaver-x86_64-linux.tar.gz"
         "serpantinum-core-$_corever-x86_64-linux.tar.gz::https://github.com/ilyamiro/serpantinum-core/releases/download/v$_corever/serpantinum-core-$_corever-x86_64-linux.tar.gz")
 sha256sums=('63dde78567668c0882b6da28f5f310179f2ccb21991dbd136551c6ae473f08d6'
-            'cf9aa157554cd0e4ad0b50579154dc14ab438d85d46281fafe082e9bc9bbc905'
+            '5fd076c79e0bed56339ece78bf860938fc3cb424b3761a5e0a43a9c7d33009e0'
             '1ecd2cb33c041673c4801847044c53abcbdf57ee2d0a66e9003efd67f7f1187c'
             '55e52fcb891f26c33795d7c84a8f8cb3a609f78a2682fc0ccbc0c1d6ca6baf7f'
             'e02cf6df173f9a1244c4dfce23df60deb08b891852beabf217dabd3d0a718a9d')
