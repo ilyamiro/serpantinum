@@ -10,6 +10,7 @@ Item {
     readonly property bool isRunning: matugenProcess.running
     property bool suppressAutoGenerate: false
     property string lastWallpaper: ""
+    property string _suppressedWallpaper: ""
     property string matugenBaseDir: {
         let dir = "";
         if (typeof Caching !== "undefined" && Caching.qsDir) {
@@ -193,8 +194,15 @@ Item {
         return out;
     }
 
+    function takeSuppressedWallpaper() {
+        let path = root._suppressedWallpaper;
+        root._suppressedWallpaper = "";
+        return path;
+    }
+
     function generate(imagePath, mode, schemeType) {
         if (root.suppressAutoGenerate) {
+            root._suppressedWallpaper = imagePath || "";
             return false;
         }
         if (!imagePath || imagePath.trim() === "") {

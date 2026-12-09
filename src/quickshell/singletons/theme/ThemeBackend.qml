@@ -67,6 +67,7 @@ Item {
     property string matugenConfigPath: Caching.stateDir + "/qs_matugen_colors.json"
 
     property bool _readInProgress: false
+    property string _lastThemeSignature: ""
     property var matugenColors: null
     property var _colorQueue: []
     property int colorsPerFrame: 3
@@ -269,18 +270,26 @@ Item {
 
         let customColors = themeConfig.colors || themeConfig.palette || (themeConfig.base !== undefined ? themeConfig : null);
 
-        if (root.isMatugenTheme()) {
+        let isMatugen = root.isMatugenTheme();
+        let signature = JSON.stringify([isMatugen, themeConfig.mode, themeConfig.schemeType, customColors, themeConfig.wallpaper, Config.peekSetting("wallpaper", "")]);
+        let themeChanged = signature !== root._lastThemeSignature;
+        root._lastThemeSignature = signature;
+
+        if (isMatugen) {
             root.applyMatugenColors();
-            let wp = themeConfig.wallpaper || Config.peekSetting("wallpaper", "") || Wallpaper.getWallpaperPath("");
             if (typeof Matugen !== "undefined" && typeof Matugen.generate === "function") {
-                Matugen.generate(wp, themeConfig.mode, themeConfig.schemeType);
+                let skipped = Matugen.takeSuppressedWallpaper();
+                if (themeChanged || skipped !== "") {
+                    let wp = skipped || themeConfig.wallpaper || Config.peekSetting("wallpaper", "") || Matugen.lastWallpaper || Wallpaper.getWallpaperPath("");
+                    Matugen.generate(wp, themeConfig.mode, themeConfig.schemeType);
+                }
             }
             root._readInProgress = false;
         } else {
             root._readInProgress = false;
             if (customColors) {
                 root.applyColorObject(customColors);
-                if (typeof Matugen !== "undefined" && typeof Matugen.generateFromStatic === "function") {
+                if (themeChanged && typeof Matugen !== "undefined" && typeof Matugen.generateFromStatic === "function") {
                     Matugen.generateFromStatic(customColors, themeConfig.mode);
                 }
             } else {
