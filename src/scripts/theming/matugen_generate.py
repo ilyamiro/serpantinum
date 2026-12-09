@@ -44,6 +44,12 @@ def resolve_config_output(config_path):
 
 def atomic_write(path, data):
     path = Path(path)
+    if not path.is_symlink() and path.is_file():
+        try:
+            if path.read_bytes() == data:
+                return False
+        except OSError:
+            pass
     path.parent.mkdir(parents=True, exist_ok=True)
     fd, tmp = tempfile.mkstemp(prefix="." + path.name + ".", suffix=".tmp", dir=str(path.parent))
     try:
@@ -57,6 +63,7 @@ def atomic_write(path, data):
         except OSError:
             pass
         raise
+    return True
 
 
 def build_base_key(image_path, scheme_type, config_path, template_path, matugen_bin):

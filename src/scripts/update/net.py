@@ -1,6 +1,7 @@
 import errno
 import hashlib
 import http.client
+import json
 import os
 import socket
 import tempfile
@@ -73,10 +74,118 @@ def build_file_url(files_base: str, rel_path: str) -> str:
     return base + quoted
 
 
-def _open_url(url: str, engine_version: str, timeout: float):
+def _open_url(url: str, engine_version: str, timeout: float, extra_headers: dict[str, str] | None = None):
     validate_download_url(url)
-    req = urllib.request.Request(url, headers={"User-Agent": user_agent(engine_version)})
+    headers = {"User-Agent": user_agent(engine_version)}
+    if extra_headers:
+        headers.update(extra_headers)
+    req = urllib.request.Request(url, headers=headers)
     return urllib.request.urlopen(req, timeout=timeout)
+
+
+def _write_cache_atomic(path: Path, data: bytes) -> None:
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        fd, tmp = tempfile.mkstemp(prefix="." + path.name + ".", suffix=".tmp", dir=str(path.parent))
+        try:
+            with os.fdopen(fd, "wb") as handle:
+                handle.write(data)
+            os.replace(tmp, path)
+        except BaseException:
+            try:
+                os.unlink(tmp)
+            except OSError:
+                pass
+            raise
+    except OSError:
+        pass
+
+
+def _load_cached_manifest(url: str, cache_path: Path, meta_path: Path) -> tuple[bytes | None, dict[str, str]]:
+    try:
+        meta = json.loads(meta_path.read_text(encoding="utf-8"))
+        if not isinstance(meta, dict) or meta.get("url") != url:
+            return None, {}
+        expected_hash = meta.get("sha256")
+        if not isinstance(expected_hash, str) or not expected_hash:
+            return None, {}
+        cached = cache_path.read_bytes()
+        if hashlib.sha256(cached).hexdigest() != expected_hash:
+            return None, {}
+        headers: dict[str, str] = {}
+        etag = meta.get("etag")
+        if isinstance(etag, str) and etag.strip():
+            headers["If-None-Match"] = etag.strip()
+        last_mod = meta.get("last_modified")
+        if isinstance(last_mod, str) and last_mod.strip():
+            headers["If-Modified-Since"] = last_mod.strip()
+        if not headers:
+            return None, {}
+        return cached, headers
+    except (OSError, ValueError, TypeError):
+        return None, {}
+
+
+def fetch_bytes_conditional(
+    url: str,
+    engine_version: str,
+    cache_path: Path,
+    meta_path: Path,
+    timeout: float = DEFAULT_TIMEOUT,
+    retries: int = DEFAULT_RETRIES,
+    backoff: tuple[float, ...] | None = None,
+) -> bytes:
+    validate_download_url(url)
+    delays = backoff if backoff is not None else retry_backoff()
+    cached_bytes, cond_headers = _load_cached_manifest(url, cache_path, meta_path)
+    last_exc: Exception | None = None
+
+    for attempt in range(retries):
+        try:
+            with _open_url(url, engine_version, timeout, extra_headers=cond_headers or None) as resp:
+                data = resp.read()
+                content_len = resp.headers.get("Content-Length") if hasattr(resp, "headers") and resp.headers else None
+                if content_len is not None:
+                    try:
+                        expected = int(content_len)
+                        if len(data) != expected:
+                            raise NetworkError(f"truncated response for {url}: got {len(data)} of {expected} bytes")
+                    except ValueError:
+                        pass
+                hdrs = resp.headers if hasattr(resp, "headers") and resp.headers else None
+                etag = hdrs.get("ETag") if hdrs else None
+                last_mod = hdrs.get("Last-Modified") if hdrs else None
+                if etag or last_mod:
+                    meta_obj = {
+                        "url": url,
+                        "etag": etag.strip() if isinstance(etag, str) else None,
+                        "last_modified": last_mod.strip() if isinstance(last_mod, str) else None,
+                        "sha256": hashlib.sha256(data).hexdigest(),
+                    }
+                    _write_cache_atomic(cache_path, data)
+                    _write_cache_atomic(meta_path, (json.dumps(meta_obj, sort_keys=True) + "\n").encode("utf-8"))
+                return data
+        except urllib.error.HTTPError as exc:
+            code = exc.code
+            exc.close()
+            if code == 304 and cached_bytes is not None:
+                return cached_bytes
+            if code == 404:
+                raise NetworkError(f"HTTP 404 for {url}", status_code=404) from exc
+            if 400 <= code < 500:
+                raise NetworkError(f"HTTP {code} for {url}", status_code=code) from exc
+            last_exc = NetworkError(f"HTTP {code} for {url}", status_code=code)
+        except (urllib.error.URLError, http.client.HTTPException, TimeoutError, socket.timeout, OSError, NetworkError) as exc:
+            last_exc = exc
+
+        if attempt + 1 < retries:
+            delay = delays[min(attempt, len(delays) - 1)] if delays else 0.0
+            if delay > 0:
+                time.sleep(delay)
+
+    if isinstance(last_exc, NetworkError):
+        raise last_exc
+    raise NetworkError(f"failed to fetch {url}: {last_exc}") from last_exc
 
 
 def fetch_bytes(
@@ -85,7 +194,19 @@ def fetch_bytes(
     timeout: float = DEFAULT_TIMEOUT,
     retries: int = DEFAULT_RETRIES,
     backoff: tuple[float, ...] | None = None,
+    cache_path: Path | None = None,
+    meta_path: Path | None = None,
 ) -> bytes:
+    if cache_path is not None and meta_path is not None:
+        return fetch_bytes_conditional(
+            url,
+            engine_version=engine_version,
+            cache_path=cache_path,
+            meta_path=meta_path,
+            timeout=timeout,
+            retries=retries,
+            backoff=backoff,
+        )
     validate_download_url(url)
     delays = backoff if backoff is not None else retry_backoff()
     last_exc: Exception | None = None

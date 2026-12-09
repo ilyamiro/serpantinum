@@ -873,7 +873,12 @@ def check_for_update(
 
     url = manifest_url()
     try:
-        manifest_raw = fetch_bytes(url, engine_version=current_version or "0.0.0")
+        manifest_raw = fetch_bytes(
+            url,
+            engine_version=current_version or "0.0.0",
+            cache_path=paths.manifest_cache_file,
+            meta_path=paths.manifest_cache_meta_file,
+        )
     except NetworkError as exc:
         logger.info(f"background check skipped ({exc})")
         existing = read_status(paths.status_file)

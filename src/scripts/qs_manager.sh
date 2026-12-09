@@ -118,8 +118,14 @@ if [[ "$ACTION" =~ ^[0-9]+$ ]]; then
     exit 0
 fi
 
-QS_NETWORK_CACHE="${QS_CACHE_NETWORK:-$QS_CACHE_DIR/network}"
-NETWORK_MODE_FILE="$QS_NETWORK_CACHE/mode"
+if [ -n "${QS_RUN_NETWORK:-}" ]; then
+    QS_NETWORK_RUN="$QS_RUN_NETWORK"
+elif [ -n "${XDG_RUNTIME_DIR:-}" ]; then
+    QS_NETWORK_RUN="$QS_RUN_DIR/network"
+else
+    QS_NETWORK_RUN="${QS_CACHE_NETWORK:-$QS_CACHE_DIR/network}"
+fi
+NETWORK_MODE_FILE="$QS_NETWORK_RUN/mode"
 
 if [[ "$ACTION" == "close" ]]; then
     send_qs_ipc "close" "" ""
@@ -155,7 +161,7 @@ if [[ "$ACTION" == "open" || "$ACTION" == "toggle" ]]; then
     log_widget_launch "$TARGET" &
     case "$TARGET" in
         network)
-            [[ -d "$QS_NETWORK_CACHE" ]] || mkdir -p "$QS_NETWORK_CACHE"
+            [[ -d "$QS_NETWORK_RUN" ]] || mkdir -p "$QS_NETWORK_RUN"
             [[ -n "$SUBTARGET" ]] && echo "$SUBTARGET" > "$NETWORK_MODE_FILE"
             ;;
         wallpaper)

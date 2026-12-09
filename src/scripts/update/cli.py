@@ -322,7 +322,12 @@ def _cmd_check(paths: UpdatePaths, tr: Translator, as_json: bool) -> int:
         return 3
 
     try:
-        raw = fetch_bytes(manifest_url(), engine_version=current_ver or "0.0.0")
+        raw = fetch_bytes(
+            manifest_url(),
+            engine_version=current_ver or "0.0.0",
+            cache_path=paths.manifest_cache_file,
+            meta_path=paths.manifest_cache_meta_file,
+        )
         parsed = parse_manifest_json(raw)
         validate_bootstrap_manifest(parsed)
     except (NetworkError, ManifestError) as exc:
@@ -506,7 +511,12 @@ def _cmd_update(paths: UpdatePaths, tr: Translator, yes: bool, no_restart: bool)
 
     print(tr.t("cli.update.checking"))
     try:
-        manifest_raw = fetch_bytes(manifest_url(), engine_version=current_ver or "0.0.0")
+        manifest_raw = fetch_bytes(
+            manifest_url(),
+            engine_version=current_ver or "0.0.0",
+            cache_path=paths.manifest_cache_file,
+            meta_path=paths.manifest_cache_meta_file,
+        )
         parsed = parse_manifest_json(manifest_raw)
         validate_bootstrap_manifest(parsed)
     except (NetworkError, ManifestError) as exc:

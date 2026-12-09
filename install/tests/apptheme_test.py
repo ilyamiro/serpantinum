@@ -1114,6 +1114,84 @@ class RobustnessTests(Sandbox):
         empty = subprocess.run([sys.executable, str(ENGINE), "apply", "--enabled="], env=env, capture_output=True, text=True)
         self.assertEqual(empty.returncode, 0, empty.stderr)
 
+    def test_fresh_apply_skips_state_write_and_fsync(self):
+        self.install("kitty")
+        self.set_palette("dark")
+        self.write(self.cfg("kitty/kitty.conf"), "font_size 11\n")
+        res1 = apptheme.apply(self.ctx, enabled_override=["kitty"], mode="dark")
+        self.assertTrue(res1["ok"])
+        st1 = self.ctx.state_file.stat()
+        fsync_calls = []
+        orig_fsync = apptheme.os.fsync
+        def spy_fsync(fd):
+            fsync_calls.append(fd)
+            return orig_fsync(fd)
+        apptheme.os.fsync = spy_fsync
+        try:
+            res2 = apptheme.apply(self.ctx, enabled_override=["kitty"], mode="dark")
+        finally:
+            apptheme.os.fsync = orig_fsync
+        self.assertTrue(res2["ok"])
+        self.assertFalse(res2["apps"]["kitty"]["changed"])
+        st2 = self.ctx.state_file.stat()
+        self.assertEqual(st1.st_ino, st2.st_ino)
+        self.assertEqual(st1.st_mtime_ns, st2.st_mtime_ns)
+        self.assertEqual(fsync_calls, [])
+
+    def test_regenerable_output_skips_fsync_but_user_config_and_state_sync(self):
+        self.install("kitty")
+        self.set_palette("dark")
+        self.write(self.cfg("kitty/kitty.conf"), "font_size 11\n")
+        synced_paths = []
+        orig_atomic = apptheme.atomic_write
+        def spy_atomic(path, data, follow_symlink=False, sync=True):
+            written = orig_atomic(path, data, follow_symlink=follow_symlink, sync=sync)
+            if written and sync:
+                synced_paths.append(Path(path).name)
+            return written
+        apptheme.atomic_write = spy_atomic
+        try:
+            res = apptheme.apply(self.ctx, enabled_override=["kitty"], mode="dark")
+        finally:
+            apptheme.atomic_write = orig_atomic
+        self.assertTrue(res["ok"])
+        self.assertIn("apps-state.json", synced_paths)
+        self.assertIn("kitty.conf", synced_paths)
+        self.assertNotIn("serpantinum.conf", synced_paths)
+
+    def test_lock_and_stage_use_runtime_dir_with_fallback(self):
+        self.install("kitty")
+        self.set_palette("dark")
+        self.write(self.cfg("kitty/kitty.conf"), "font_size 11\n")
+        apptheme.apply(self.ctx, enabled_override=["kitty"], mode="dark")
+        self.assertTrue((self.tmp / "run" / "serpantinum" / "matugen" / "apptheme.lock").is_file())
+        self.assertFalse((self.ctx.work / "apptheme.lock").exists())
+        saved_rt = os.environ.pop("XDG_RUNTIME_DIR", None)
+        saved_qs_run = os.environ.pop("QS_RUN_DIR", None)
+        try:
+            fallback_ctx = apptheme.Context()
+            self.assertEqual(fallback_ctx.run_work, fallback_ctx.work)
+        finally:
+            if saved_rt is not None:
+                os.environ["XDG_RUNTIME_DIR"] = saved_rt
+            if saved_qs_run is not None:
+                os.environ["QS_RUN_DIR"] = saved_qs_run
+
+    def test_matugen_generate_skips_unchanged_atomic_write(self):
+        gen_path = REPO / "src" / "scripts" / "theming" / "matugen_generate.py"
+        spec = importlib.util.spec_from_file_location("matugen_generate", gen_path)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        target = self.tmp / "cached.json"
+        self.assertTrue(mod.atomic_write(target, b'{"a":1}\n'))
+        st1 = target.stat()
+        self.assertFalse(mod.atomic_write(target, b'{"a":1}\n'))
+        st2 = target.stat()
+        self.assertEqual(st1.st_ino, st2.st_ino)
+        self.assertEqual(st1.st_mtime_ns, st2.st_mtime_ns)
+        self.assertTrue(mod.atomic_write(target, b'{"a":2}\n'))
+        self.assertEqual(target.read_bytes(), b'{"a":2}\n')
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

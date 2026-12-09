@@ -354,12 +354,13 @@ def run_search(args):
     os.makedirs(args.cache_dir, exist_ok=True)
     os.makedirs(args.run_dir, exist_ok=True)
 
+    meta_dir = args.run_dir or args.cache_dir
     control_file = os.path.join(args.run_dir, "ddg_search_control")
-    map_file = os.path.join(args.cache_dir, "search_map.txt")
-    meta_file = os.path.join(args.cache_dir, "search_meta.json")
-    session_file = os.path.join(args.cache_dir, "current_search_session")
+    map_file = os.path.join(meta_dir, "search_map.txt")
+    meta_file = os.path.join(meta_dir, "search_meta.json")
+    session_file = os.path.join(meta_dir, "current_search_session")
 
-    clear_previous_cache(args.search_dir, args.cache_dir)
+    clear_previous_cache(args.search_dir, meta_dir)
 
     with open(session_file, "w", encoding="utf-8") as f:
         f.write(f"{args.session}\n")
@@ -529,7 +530,8 @@ def run_search(args):
         else:
             pool.shutdown(wait=True)
 
-    write_meta_atomic(meta_file, args.session, saved_items)
+    if unsaved_meta > 0 or not os.path.isfile(meta_file):
+        write_meta_atomic(meta_file, args.session, saved_items)
 
     if is_stopped(control_file):
         return

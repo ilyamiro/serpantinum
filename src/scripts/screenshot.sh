@@ -252,7 +252,12 @@ if [ "$COLOR_PICKER_MODE" = true ]; then
     exec quickshell ${MAIN_QML:+-p "$MAIN_QML"} ipc call screenshotOverlay colorPicker "$FREEZE_IMG" "$TARGET_MON"
 fi
 
-CACHE_DIR="$QS_CACHE_RECORDING"
+if [ -n "${XDG_RUNTIME_DIR:-}" ] && [ -n "${QS_RUN_RECORDING:-}" ]; then
+    CACHE_DIR="$QS_RUN_RECORDING"
+else
+    CACHE_DIR="$QS_CACHE_RECORDING"
+fi
+mkdir -p "$CACHE_DIR"
 SAVE_DIR="$(get_setting "screenshotDir" "")"
 [ -z "$SAVE_DIR" ] && SAVE_DIR="$(xdg_user_dir PICTURES Pictures)/Screenshots"
 RECORD_DIR="$(xdg_user_dir VIDEOS Videos)/Recordings"
