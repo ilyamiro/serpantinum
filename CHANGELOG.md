@@ -1,3 +1,73 @@
+### 2.7.3
+
+- feat(whatsnew): add 2.7.3 release notes
+- fix(weather): merge bilingual CAP alerts into one notification in the system language (#688)
+- fix: resolve localized Pictures and Videos folders (#654)
+- fix(presets): carry video widget clips through sharing and install
+- fix(volume): keep tab highlight in sync when switching tabs by click
+- perf(presets): open presets with one public request and prefetch on press
+- fix(display): make monitor power toggle follow live compositor state
+- chore(install): require Ski 0.7.8
+- chore(aur): bundle Ski 0.7.8
+- fix(installer): harden prefetch fallbacks, self-update, multilib sync and TUI cleanup
+- perf(installer): batch pacman installs and prefetch release downloads in the background
+- fix(slider): break value bubble loader binding loop
+- fix(music): defer art-ready layer toggles so DPR changes can't free items mid-walk (#682)
+- fix(presets): pin the lockscreen panel and items to their edges or center when rescaling
+- style(website): label changelog tabs with repository names
+- feat(website): add package tabs to the changelog for core, audio and gamma
+- fix(website): keep festive hero button styles when adding the FAQ note
+- feat(bluetooth): integrate BlueZ pairing agent in shell and settings
+- chore: pin serpantinum-core 0.10.0
+- chore(github): add detailed bug report template linking the FAQ
+- docs(website): add FAQ page and link it from the homepage
+- fix(install): skip enabling NetworkManager when another network service is active
+- perf: optimize clipboard delegates, glass culling, and hidden-state reclamation
+- feat(website): label merge commits in the changelog
+- fix(theme): rebuild font cache when cached paths are gone or from another install
+- feat(website): add a changelog page grouped by release with commit links
+- chore: update flake.lock
+- fix(guide): show 12h AM/PM and drop fake seconds in time style previews
+- chore: pin serpantinum-core 0.9.1
+- fix(mango): open launcher and popups on the focused monitor
+- perf(workspaces): drive morph spin, springs, and shape morphs with pause-stepped motion
+- perf(presets): set 5m author leaderboard TTL and version-cached previews
+- perf(presets-worker): lower author leaderboard cache and snapshot TTL to 2m
+- fix: avoid undefined Connections.target bindings for activeToplevel
+- feat(presets): add author leaderboard with downloads, likes, and trending sorts
+- chore(install): require Ski 0.7.7
+- chore(aur): bundle Ski 0.7.7
+- fix(wallpaper): let gallery card clicks reach cards after drag scrolling change
+- style(popouts): connect desktop and dock menu boxes into one surface
+- fix(visualizer): emit level changes so widget visualizers keep animating
+- perf: optimize widgets, widget redactor, and festive decor for RAM and CPU
+- feat(bar): drag to reorder bar dock apps in a dock-style editor
+- feat(wallpaper): allow drag scrolling in gallery picker style
+- fix(datetime): format hours in 12h mode when AM/PM is separated (#676)
+- perf: optimize launcher views, glass shader culling, and search
+- perf(network): optimize NetworkPopup, shared button controls, and Bluetooth profile polling
+- perf(volume): optimize VolumePopup and shared slider/switch controls for RAM and CPU
+- perf: optimize calendar popup, dashboard, and festive rendering
+- perf(presets): rebuild the new preset pool at most hourly
+- fix(daemon): filter noisy Quickshell D-Bus MPRIS and SNI watcher warnings
+- perf(media): optimize MusicPopup, audio/lyrics components, and media scripts
+- fix(nix): update serpantinum-gamma 0.7.1 cargoHash
+- perf: optimize SystemPanel, NotificationBox, and shared blur/mask controls
+- perf(wallpaper): optimize WallpaperPicker and classic, grid, and gallery looks
+- fix: guard Dropdown search field refs now that it's loaded lazily
+- perf: optimize GuidePopup, all guide tabs, and shared controls for RAM and CPU
+- fix(website): smooth snake stop deceleration and natural cursor lingering
+- fix(guide): unload dock subsettings when dock is disabled
+- fix: silence missing current_widget FileView warnings in Bar and Main
+- fix: resolve crossThickness binding loop in FocusFace
+- fix(install): preserve symlinked config directories during deployment
+- perf: reuse Matugen palettes across mode switches and batch Night Light toggles
+- feat(bar): add Prism shader look and style selector for focus module
+- perf(presets): optimize preset view loading and preview delivery
+- perf(website): optimize front page rendering and snake pointer responsiveness
+- fix: remove duplicate signal handlers in WallpaperBlur
+- perf: consolidate widget host window and cut idle shader and spectrum redraws
+
 ### 2.7.2
 
 - feat(whatsnew): add 2.7.2 release notes
