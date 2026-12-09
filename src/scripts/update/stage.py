@@ -572,6 +572,7 @@ def stage_manifest(
                         "bytes_total": bytes_total,
                     },
                 },
+                durable=False,
             )
             if progress_cb is not None:
                 progress_cb(files_done, total_items, bytes_done, bytes_total)
@@ -811,7 +812,7 @@ def check_for_update(
     auto_update = read_auto_update_setting(paths)
 
     try:
-        atomic_write_text(paths.last_check_file, f"{time.time()}\n")
+        atomic_write_text(paths.last_check_file, f"{time.time()}\n", durable=False)
     except OSError:
         pass
 

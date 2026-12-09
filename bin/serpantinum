@@ -50,6 +50,36 @@ if [[ "$1" == "msg" && -n "$2" && "$2" != "-h" && "$2" != "--help" ]]; then
     exec "$SERPANTINUM_DIR/scripts/qs_manager.sh" "$@"
 fi
 
+case "$1" in
+    brightness)
+        shift
+        exec serpantinum-core brightness "$@"
+        ;;
+    volume)
+        shift
+        exec "$SERPANTINUM_DIR/scripts/volume.sh" "$@"
+        ;;
+    lock)
+        shift
+        exec "$SERPANTINUM_DIR/scripts/lock.sh" "$@"
+        ;;
+    reload)
+        shift
+        exec "$SERPANTINUM_DIR/scripts/reload.sh" "$@"
+        ;;
+    update)
+        shift
+        exec python3 -I "$SERPANTINUM_DIR/scripts/update/engine.py" cli "$@"
+        ;;
+    ipc)
+        if [[ "$2" != "-h" && "$2" != "--help" && -f "$SERPANTINUM_DIR/quickshell/Shell.qml" ]]; then
+            ensure_daemon
+            shift
+            exec quickshell -p "$SERPANTINUM_DIR/quickshell/Shell.qml" ipc "$@"
+        fi
+        ;;
+esac
+
 source "$SERPANTINUM_DIR/scripts/caching.sh"
 source "$SERPANTINUM_DIR/scripts/config.sh"
 source "$SERPANTINUM_DIR/scripts/i18n.sh"

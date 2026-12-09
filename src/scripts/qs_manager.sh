@@ -6,9 +6,7 @@ else
     SCRIPT_DIR="$(pwd -P)"
 fi
 
-source "$SCRIPT_DIR/caching.sh" 2>/dev/null || true
-source "$SCRIPT_DIR/config.sh" 2>/dev/null || true
-source "$SCRIPT_DIR/i18n.sh" 2>/dev/null || true
+QS_CACHE_FAST=1 source "$SCRIPT_DIR/caching.sh" 2>/dev/null || true
 
 ACTION="$1"
 TARGET="$2"
@@ -27,20 +25,27 @@ log_widget_launch() {
     [[ -z "$target" ]] && return
 
     local app_name="$target"
-    if command -v t &>/dev/null; then
-        case "$target" in
-            wallpaper) app_name="$(t "widgets.wallpaper.name")" ;;
-            network) app_name="$(t "widgets.network.name")" ;;
-            volume) app_name="$(t "widgets.volume.name")" ;;
-            settings) app_name="$(t "widgets.guide.name")" ;;
-            calendar) app_name="$(t "widgets.calendar.name")" ;;
-            music) app_name="$(t "widgets.music.name")" ;;
-            notifications) app_name="$(t "widgets.notifications.name")" ;;
-            system) app_name="$(t "widgets.system.name")" ;;
-        esac
-    fi
-
     if command -v serpantinum-core &>/dev/null; then
+        case "$target" in
+            wallpaper|network|volume|settings|calendar|music|notifications|system)
+                if ! command -v t &>/dev/null; then
+                    source "$SCRIPT_DIR/config.sh" 2>/dev/null || true
+                    source "$SCRIPT_DIR/i18n.sh" 2>/dev/null || true
+                fi
+                if command -v t &>/dev/null; then
+                    case "$target" in
+                        wallpaper) app_name="$(t "widgets.wallpaper.name")" ;;
+                        network) app_name="$(t "widgets.network.name")" ;;
+                        volume) app_name="$(t "widgets.volume.name")" ;;
+                        settings) app_name="$(t "widgets.guide.name")" ;;
+                        calendar) app_name="$(t "widgets.calendar.name")" ;;
+                        music) app_name="$(t "widgets.music.name")" ;;
+                        notifications) app_name="$(t "widgets.notifications.name")" ;;
+                        system) app_name="$(t "widgets.system.name")" ;;
+                    esac
+                fi
+                ;;
+        esac
         serpantinum-core launcher log "$target" >/dev/null 2>&1 &
         if [[ -n "$app_name" && "$app_name" != "$target" && "$app_name" != "widgets."* ]]; then
             serpantinum-core launcher log "$app_name" >/dev/null 2>&1 &
@@ -113,7 +118,7 @@ if [[ "$ACTION" =~ ^[0-9]+$ ]]; then
     exit 0
 fi
 
-QS_NETWORK_CACHE="$QS_CACHE_NETWORK"
+QS_NETWORK_CACHE="${QS_CACHE_NETWORK:-$QS_CACHE_DIR/network}"
 NETWORK_MODE_FILE="$QS_NETWORK_CACHE/mode"
 
 if [[ "$ACTION" == "close" ]]; then
@@ -154,7 +159,8 @@ if [[ "$ACTION" == "open" || "$ACTION" == "toggle" ]]; then
             [[ -n "$SUBTARGET" ]] && echo "$SUBTARGET" > "$NETWORK_MODE_FILE"
             ;;
         wallpaper)
-            [[ -n "$QS_CACHE_WALLPAPER" && -d "$QS_CACHE_WALLPAPER/thumbs" ]] && rm -rf "$QS_CACHE_WALLPAPER/thumbs" &
+            WP_CACHE="${QS_CACHE_WALLPAPER:-$QS_CACHE_DIR/wallpaper}"
+            [[ -n "$WP_CACHE" && -d "$WP_CACHE/thumbs" ]] && rm -rf "$WP_CACHE/thumbs" &
             SUBTARGET=""
             ;;
     esac

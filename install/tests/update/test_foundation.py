@@ -21,6 +21,7 @@ import kind
 import lock
 import manifest
 import paths
+import stage
 import status
 import store
 import tree
@@ -416,6 +417,96 @@ class TestKindAndEngineCli(unittest.TestCase):
             self.assertIn("state", parsed)
             self.assertIn("kind", parsed)
             self.assertIn("current", parsed)
+
+
+class TestStatusWritesAndDurability(unittest.TestCase):
+    def test_atomic_write_durable_flag_controls_fsync(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            with mock.patch.object(status.os, "fsync", wraps=os.fsync) as fsync_mock:
+                status.atomic_write_text(root / "durable.txt", "hello\n")
+                self.assertEqual(fsync_mock.call_count, 1)
+                status.atomic_write_text(root / "nondurable.txt", "world\n", durable=False)
+                self.assertEqual(fsync_mock.call_count, 1)
+            self.assertEqual((root / "durable.txt").read_text(encoding="utf-8"), "hello\n")
+            self.assertEqual((root / "nondurable.txt").read_text(encoding="utf-8"), "world\n")
+
+    def test_write_status_noop_when_unchanged_and_writes_on_semantic_change(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            st_path = Path(tmp) / "status.json"
+            first = status.write_status(st_path, {"state": "idle", "kind": "script", "current": "2.6.0"})
+            self.assertTrue(st_path.is_file())
+            first_stat = st_path.stat()
+
+            with mock.patch.object(status, "atomic_write_json", wraps=status.atomic_write_json) as write_mock:
+                second = status.write_status(st_path, {"state": "idle", "kind": "script", "current": "2.6.0"})
+                self.assertEqual(write_mock.call_count, 0)
+                self.assertEqual(second["updated_at"], first["updated_at"])
+                self.assertEqual(st_path.stat().st_ino, first_stat.st_ino)
+
+                third = status.write_status(
+                    st_path,
+                    {"state": "available", "kind": "script", "current": "2.6.0", "target": "2.7.0"},
+                )
+                self.assertEqual(write_mock.call_count, 1)
+                self.assertEqual(third["state"], "available")
+                self.assertEqual(third["target"], "2.7.0")
+                on_disk = json.loads(st_path.read_text(encoding="utf-8"))
+                self.assertEqual(on_disk["state"], "available")
+                self.assertEqual(on_disk["target"], "2.7.0")
+
+    def test_check_last_check_and_progress_skip_fsync_while_durable_paths_fsync(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            base = root / "base"
+            state = root / "state"
+            vtree = base / "versions" / "2.6.0-aaaaaaaaaaaa"
+            vtree.mkdir(parents=True)
+            (vtree / "version.txt").write_text("2.6.0\n", encoding="utf-8")
+            tree.atomic_symlink(base / "current", "versions/2.6.0-aaaaaaaaaaaa")
+            up = paths.UpdatePaths.resolve(base=base, state_dir=state, tree_root=vtree)
+
+            manifest_data = make_sample_manifest(
+                {
+                    "version.txt": file_entry(b"2.6.0\n", "644"),
+                    "src/scripts/update/engine.py": file_entry(b"print('ok')\n", "755"),
+                },
+                version="2.6.0",
+            )
+            raw_manifest = json.dumps(manifest_data).encode("utf-8")
+
+            with mock.patch.object(stage, "detect_kind", return_value="script"), \
+                 mock.patch.object(stage, "check_layout_links", return_value=(True, [])), \
+                 mock.patch.object(stage, "fetch_bytes", return_value=raw_manifest), \
+                 mock.patch.object(status.os, "fsync", wraps=os.fsync) as fsync_mock:
+                res1, rc1 = stage.check_for_update(up, qs_probe=False, ski_probe=False)
+                self.assertEqual(rc1, 0)
+                self.assertEqual(res1["state"], "idle")
+                self.assertEqual(fsync_mock.call_count, 1)
+
+                res2, rc2 = stage.check_for_update(up, qs_probe=False, ski_probe=False)
+                self.assertEqual(rc2, 0)
+                self.assertEqual(res2["state"], "idle")
+                self.assertEqual(fsync_mock.call_count, 1)
+
+            with mock.patch.object(status.os, "fsync", wraps=os.fsync) as fsync_mock:
+                status.write_status(
+                    up.status_file,
+                    {
+                        "state": "downloading",
+                        "kind": "script",
+                        "current": "2.6.0",
+                        "target": "2.7.0",
+                        "progress": {"files_done": 1, "files_total": 2, "bytes_done": 10, "bytes_total": 20},
+                    },
+                    durable=False,
+                )
+                self.assertEqual(fsync_mock.call_count, 0)
+                status.write_status(
+                    up.status_file,
+                    {"state": "ready", "kind": "script", "current": "2.6.0", "target": "2.7.0"},
+                )
+                self.assertEqual(fsync_mock.call_count, 1)
 
 
 if __name__ == "__main__":
