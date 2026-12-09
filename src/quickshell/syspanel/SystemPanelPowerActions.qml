@@ -167,8 +167,16 @@ RowLayout {
             Rectangle {
                 anchors.fill: parent; radius: actionCapsule.radius; color: "#ffffff"
                 opacity: actionCapsule.flashOpacity
-                visible: !capsuleGlass.active
-                PropertyAnimation on opacity { id: cardFlashAnim; to: 0; duration: 500; easing.type: Easing.OutExpo }
+                visible: !capsuleGlass.active && actionCapsule.flashOpacity > 0.001
+            }
+
+            NumberAnimation {
+                id: cardFlashAnim
+                target: actionCapsule
+                property: "flashOpacity"
+                to: 0
+                duration: 500
+                easing.type: Easing.OutExpo
             }
 
             Rectangle {

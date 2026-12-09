@@ -59,13 +59,7 @@ Item {
         }
     }
 
-    property real currentTimeTicker: 0
-    Timer {
-        interval: 10000
-        running: root.visible && !root.previewMode && root.notesList.length > 0 && !root.isViewing
-        repeat: true
-        onTriggered: root.currentTimeTicker = Date.now()
-    }
+    readonly property real currentTimeTicker: DateTime.minuteEpochMs
 
     readonly property var displayNotesList: {
         let dummy = I18n.currentLang;

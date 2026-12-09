@@ -44,6 +44,7 @@ ShellOverlayWindow {
     property int configRevision: 0
     property bool appsLoaded: false
     property bool ranksDirty: false
+    property bool _rankFetchNeeded: true
     property string _lastRankText: ""
     property string _lastLauncherConfigJson: ""
     property bool _destroyed: false
@@ -176,13 +177,13 @@ ShellOverlayWindow {
         if (typeof Config !== "undefined" && Config.rawSettings) {
             _lastLauncherConfigJson = JSON.stringify(Config.rawSettings.launcher || null);
         }
-        if (smartRanking) {
-            rankFetcher.running = true;
-        }
-        loadApps();
-        appsLoaded = true;
-        if (isVisible) {
-            runCurrentTabFilter("");
+        if (!isVisible) {
+            if (smartRanking) {
+                _rankFetchNeeded = false;
+                rankFetcher.running = true;
+            }
+            loadApps();
+            appsLoaded = true;
         }
     }
 
@@ -500,11 +501,13 @@ ShellOverlayWindow {
             }
             filterDebounceTimer.stop();
             runCurrentTabFilter("");
-            if (launcherWindow.smartRanking && !rankFetcher.running) {
+            if (launcherWindow.smartRanking && launcherWindow._rankFetchNeeded && !rankFetcher.running) {
+                launcherWindow._rankFetchNeeded = false;
                 rankFetcher.running = true;
             }
             launcherWindow.acquireFocus();
         } else {
+            launcherWindow._rankFetchNeeded = true;
             itemsIntroSequence.stop();
             filterDebounceTimer.stop();
             launcherWindow.stopFocusAcquire();

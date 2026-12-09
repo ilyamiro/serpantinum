@@ -2,6 +2,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import "DirState.js" as DirState
 
 QtObject {
     id: root
@@ -42,12 +43,13 @@ QtObject {
         return (!dir || dir === home) ? (home + "/" + fallback) : dir;
     }
 
-    property var _ensuredDirs: ({})
+    function _flushPendingDirs() {
+        let batch = DirState.drain();
+        if (batch.length > 0) Quickshell.execDetached(["mkdir", "-p"].concat(batch));
+    }
 
     function _ensureDir(dirPath) {
-        if (!dirPath || _ensuredDirs[dirPath]) return;
-        _ensuredDirs[dirPath] = true;
-        Quickshell.execDetached(["mkdir", "-p", dirPath]);
+        if (DirState.claim(dirPath)) Qt.callLater(root._flushPendingDirs);
     }
 
     function _ensureSubdir(base, envName, sub) {

@@ -64,7 +64,7 @@ Item {
                         property real ringPulse: 0.0
                         property real flashFade: 0.0
                         property bool hasFired: false
-                        readonly property bool fillVfxActive: eqView.lightningActive && (sliderDelegate.flashFade > 0.001 || (sliderDelegate.trackPulse > 0.001 && sliderDelegate.trackPulse < 0.999))
+                        readonly property bool fillVfxActive: sliderDelegate.flashFade > 0.001 || (eqView.lightningActive && sliderDelegate.trackPulse > 0.001 && sliderDelegate.trackPulse < 0.999)
 
                         onDistChanged: {
                             if (dist <= 0.05) {
@@ -199,7 +199,7 @@ Item {
                                         height: (1 - eqSlider.visualPosition) * parent.height
                                         y: eqSlider.visualPosition * parent.height
 
-                                        layer.enabled: root.active && eqView.visible && height > 0
+                                        layer.enabled: root.active && eqView.visible && height > 0 && sliderDelegate.fillVfxActive
                                         layer.effect: MultiEffect {
                                             maskEnabled: true
                                             maskSource: eqFillMask
@@ -210,7 +210,7 @@ Item {
                                             anchors.fill: parent
                                             radius: ThemeBackend.borderRadius
                                             visible: false
-                                            layer.enabled: root.active && eqView.visible && eqFillWrap.height > 0
+                                            layer.enabled: root.active && eqView.visible && eqFillWrap.height > 0 && sliderDelegate.fillVfxActive
                                         }
 
                                         GlassFill {
@@ -227,6 +227,7 @@ Item {
 
                                         Rectangle {
                                             anchors.fill: parent
+                                            radius: ThemeBackend.borderRadius
                                             color: eqFillGlass.active ? "transparent" : (root ? root.eqAccentColor : ThemeBackend.mauve)
 
                                             Rectangle {
@@ -353,9 +354,17 @@ Item {
                                         anchors.fill: parent
                                         radius: parent.radius
                                         color: "#ffffff"
-                                        visible: opacity > 0.001
+                                        visible: eqHandle.flashOpacity > 0.001
                                         opacity: eqHandle.flashOpacity
-                                        PropertyAnimation on opacity { id: eqHandleFlashAnim; to: 0; duration: 250; easing.type: Easing.OutCubic }
+                                    }
+
+                                    NumberAnimation {
+                                        id: eqHandleFlashAnim
+                                        target: eqHandle
+                                        property: "flashOpacity"
+                                        to: 0
+                                        duration: 250
+                                        easing.type: Easing.OutCubic
                                     }
 
                                     scale: (targetScale * popScale) + (sliderDelegate.hitPulse * 0.4 * (1.0 - root.eqLightningFade))

@@ -1370,9 +1370,6 @@ ShellOverlayWindow {
                                         draggingV = false;
                                         clipDragAnim.stop();
                                         clipDelegateWrapper.isDismissing = false;
-                                        if (model.type !== "image" && clipDelegateCard.canExpand) {
-                                            clipboardWindow.fetchFullText(clipDelegateWrapper.clipIdString);
-                                        }
                                     }
 
                                     onPositionChanged: (mouse) => {

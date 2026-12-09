@@ -279,12 +279,48 @@ Item {
         }
     }
 
+    function nextQuietIntervalMs() {
+        if (root.evaluatedFetchedAt === 0) return 60000;
+        let s = Rules.settingsOf(root.settings());
+        if (!s.quietHours) return 1000;
+        let startH = Number(s.quietStart);
+        let endH = Number(s.quietEnd);
+        if (isNaN(startH) || isNaN(endH) || startH === endH) return 1000;
+        let now = new Date();
+        let target = new Date(now.getFullYear(), now.getMonth(), now.getDate(), endH, 0, 0, 0);
+        if (target.getTime() <= now.getTime()) {
+            target = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, endH, 0, 0, 0);
+        }
+        return Math.max(1000, Math.round(target.getTime() - now.getTime()) + 500);
+    }
+
+    function rescheduleQuietTimer() {
+        let needed = root.stateLoaded && root.alertsEnabled && (root.lastQuiet || root.evaluatedFetchedAt === 0);
+        if (!needed) {
+            quietTimer.stop();
+            return;
+        }
+        quietTimer.interval = root.nextQuietIntervalMs();
+        quietTimer.restart();
+    }
+
+    onStateLoadedChanged: root.rescheduleQuietTimer()
+    onAlertsEnabledChanged: root.rescheduleQuietTimer()
+    onLastQuietChanged: root.rescheduleQuietTimer()
+    onEvaluatedFetchedAtChanged: root.rescheduleQuietTimer()
+
     Connections {
         target: Config
         function onSettingsLoaded() {
             root.alertsEnabled = root.settings().enabled !== false;
             root.lastQuiet = root.isQuietNow();
+            root.rescheduleQuietTimer();
             root.maybeReload();
+        }
+        function onRawSettingsChanged() {
+            root.alertsEnabled = root.settings().enabled !== false;
+            root.lastQuiet = root.isQuietNow();
+            root.rescheduleQuietTimer();
         }
     }
 
@@ -306,8 +342,7 @@ Item {
     Timer {
         id: quietTimer
         interval: 60000
-        repeat: true
-        running: root.stateLoaded && root.alertsEnabled && (root.lastQuiet || root.evaluatedFetchedAt === 0)
+        repeat: false
         onTriggered: {
             if (!root.stateLoaded || !root.alertsEnabled) return;
             let quiet = root.isQuietNow();
@@ -317,11 +352,13 @@ Item {
                 root.maybeReload();
             }
             root.lastQuiet = quiet;
+            root.rescheduleQuietTimer();
         }
     }
 
     Component.onCompleted: {
         root.alertsEnabled = root.settings().enabled !== false;
         root.lastQuiet = root.isQuietNow();
+        root.rescheduleQuietTimer();
     }
 }

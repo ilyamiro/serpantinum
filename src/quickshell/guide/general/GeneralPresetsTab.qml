@@ -1296,8 +1296,16 @@ GuideTab {
                         radius: ThemeBackend.borderRadius
                         color: "#ffffff"
                         opacity: copySettingsBtn.flashOpacity
-                        visible: !copyBtnGlass.active
-                        PropertyAnimation on opacity { id: copyBtnFlashAnim; to: 0; duration: 400; easing.type: Easing.OutExpo }
+                        visible: !copyBtnGlass.active && copySettingsBtn.flashOpacity > 0.001
+                    }
+
+                    NumberAnimation {
+                        id: copyBtnFlashAnim
+                        target: copySettingsBtn
+                        property: "flashOpacity"
+                        to: 0
+                        duration: 400
+                        easing.type: Easing.OutExpo
                     }
                 }
 

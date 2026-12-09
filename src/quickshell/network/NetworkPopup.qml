@@ -188,7 +188,6 @@ HostedPanel {
             powerMinSpinTimer.stop();
             introPlayTimer.stop();
             popupWindowRoot.stopFocusTimer();
-            mainPollerTimer.stop();
             popupWindowRoot.pendingWifiId = "";
             popupWindowRoot.pendingWifiSsid = "";
             popupWindowRoot.pendingPairThenConnect = "";
@@ -278,6 +277,7 @@ HostedPanel {
         visible: false
         Connections {
             target: Bluetooth
+            enabled: popupWindowRoot.visible
             ignoreUnknownSignals: true
             function onDefaultAdapterChanged() {
                 popupWindowRoot.rebuildBtData(false);
@@ -285,6 +285,7 @@ HostedPanel {
         }
         Connections {
             target: Bluetooth.defaultAdapter || null
+            enabled: popupWindowRoot.visible
             ignoreUnknownSignals: true
             function onEnabledChanged() {
                 if (popupWindowRoot.visible) popupWindowRoot.startBtScan();
@@ -296,6 +297,7 @@ HostedPanel {
         }
         Connections {
             target: (Bluetooth.defaultAdapter && Bluetooth.defaultAdapter.devices) ? Bluetooth.defaultAdapter.devices : null
+            enabled: popupWindowRoot.visible
             ignoreUnknownSignals: true
             function onObjectInsertedPost(object, index) {
                 popupWindowRoot.requestBtRebuild();
@@ -516,7 +518,7 @@ HostedPanel {
     }
 
     readonly property string cacheDir: Caching.getCacheDir("network")
-    readonly property string modeFilePath: cacheDir + "/mode"
+    readonly property string modeFilePath: (Caching.xdgRuntimeDir !== "" ? Caching.getRunDir("network") : cacheDir) + "/mode"
 
     Shortcut {
         sequence: "Tab"
@@ -1482,6 +1484,9 @@ HostedPanel {
         interval: popupWindowRoot.hasPendingOps ? 1000 : 3000
         running: popupWindowRoot.visible && popupWindowRoot.activeMode === "bt" && popupWindowRoot.isBtConn
         repeat: true
+        onRunningChanged: {
+            if (!running) btProfilePoller.running = false;
+        }
         onTriggered: {
             if (!btProfilePoller.running) btProfilePoller.running = true;
         }

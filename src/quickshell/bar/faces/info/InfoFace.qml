@@ -107,19 +107,20 @@ BarFaceBase {
                 visible: root.isTimerActive
 
                 Repeater {
-                    model: root.timerEntries
+                    model: root.timerEntries.length
 
                     AxisFlow {
                         id: timerItem
                         vertical: root.isVertical
                         horizontalItemAlignment: Grid.AlignHCenter
                         verticalItemAlignment: Grid.AlignVCenter
-                        required property var modelData
-                        readonly property color entryColor: modelData.colorType === "green" ? root.greenColor : ThemeBackend.mauve
+                        required property int index
+                        readonly property var entry: root.timerEntries[index] || ({ icon: "", time: "", colorType: "" })
+                        readonly property color entryColor: entry.colorType === "green" ? root.greenColor : ThemeBackend.mauve
                         spacing: root.isVertical ? root.s(root.isCompact ? 3 : 4) : root.s(root.isCompact ? 5 : 6)
 
                         Text {
-                            text: timerItem.modelData.icon
+                            text: timerItem.entry.icon
                             font.family: ThemeBackend.iconFont
                             font.pixelSize: root.isVertical ? root.s(root.isCompact ? 10 : 11) : root.s(root.isCompact ? 11 : 12)
                             color: root.isCompact ? Qt.lighter(timerItem.entryColor, 1.08) : timerItem.entryColor
@@ -127,7 +128,7 @@ BarFaceBase {
                         }
 
                         Text {
-                            text: timerItem.modelData.time
+                            text: timerItem.entry.time
                             font.family: ThemeBackend.fontFamily
                             font.pixelSize: root.isVertical ? root.s(root.isCompact ? 11 : 12) : root.s(root.isCompact ? 13 : 14)
                             font.weight: Font.Bold

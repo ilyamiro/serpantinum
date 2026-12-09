@@ -11,11 +11,14 @@ Item {
     property int maxRetries: 0
     property string splitMarker: "\n"
     property bool running: false
+    property bool deduplicate: false
+    property var messageHandler: null
 
     property int _retries: 0
     property bool _restarting: false
     property bool _exhausted: false
     property bool _destroying: false
+    property string _lastRaw: ""
 
     signal message(string json)
     signal exited(int exitCode, int exitStatus)
@@ -27,6 +30,7 @@ Item {
     }
 
     onActiveChanged: {
+        _lastRaw = "";
         if (!active) {
             restartTimer.stop();
             _restarting = false;
@@ -49,6 +53,7 @@ Item {
             splitMarker: root.splitMarker
             onRead: data => {
                 if (!root.active) return;
+                if (root.deduplicate && data === root._lastRaw) return;
                 let parsed;
                 try {
                     parsed = JSON.parse(data);
@@ -57,11 +62,17 @@ Item {
                 }
                 if (parsed !== undefined && parsed !== null) {
                     root._retries = 0;
-                    root.message(data);
+                    if (root.deduplicate) root._lastRaw = data;
+                    if (typeof root.messageHandler === "function") {
+                        root.messageHandler(parsed);
+                    } else {
+                        root.message(data);
+                    }
                 }
             }
         }
         onExited: (exitCode, exitStatus) => {
+            root._lastRaw = "";
             root.exited(exitCode, exitStatus);
             if (!root.active) return;
             if (root.maxRetries > 0 && root._retries >= root.maxRetries) {

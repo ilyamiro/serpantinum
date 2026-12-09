@@ -132,14 +132,17 @@ Item {
             anchors.fill: parent
             radius: dockButton.cornerRadius
             color: "#ffffff"
-            visible: face.showButtonBox
+            visible: face.showButtonBox && dockButton.flashOpacity > 0.001
             opacity: dockButton.flashOpacity
-            PropertyAnimation on opacity {
-                id: btnFlashAnim
-                to: 0
-                duration: 360
-                easing.type: Easing.OutExpo
-            }
+        }
+
+        NumberAnimation {
+            id: btnFlashAnim
+            target: dockButton
+            property: "flashOpacity"
+            to: 0
+            duration: 360
+            easing.type: Easing.OutExpo
         }
     }
 

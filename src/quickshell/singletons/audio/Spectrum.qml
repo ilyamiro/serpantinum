@@ -65,12 +65,12 @@ RefCountedService {
     JsonStreamProcess {
         id: visualizerProcess
         active: root.processEnabled
+        deduplicate: true
         maxRetries: 5
         restartInterval: 500
         command: ["serpantinum-audio", "visualizer", "--bars", String(root.barCount), "--framerate", "60", "--sensitivity", "150"]
-        onMessage: json => {
+        messageHandler: function(levels) {
             if (!root.processEnabled) return;
-            let levels = JSON.parse(json);
             if (!Array.isArray(levels) || levels.length !== root.barCount) return;
             let silent = true;
             for (let i = 0; i < levels.length; i++) {

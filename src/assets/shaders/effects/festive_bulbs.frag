@@ -74,11 +74,30 @@ void main() {
     float gh = h - 2.0 * ub;
     vec2 gc = vec2(w * 0.5, 2.0 * ub + gh * 0.5);
     float reach = 2.1 * w + h;
-    float swagSpan = span / max(swags, 1.0);
+    float reach2 = reach * reach;
+    float minAnchorY = hookY + min(0.75 * sag, sag) + 0.25 * u;
+    float maxAnchorY = hookY + max(0.75 * sag, sag) + 0.25 * u;
+    if (p.y < minAnchorY - reach || p.y > maxAnchorY + reach) {
+        fragColor = vec4(0.0);
+        return;
+    }
 
-    int n = int(count);
-    for (int k = 0; k < MAX_BULBS; k++) {
-        if (k >= n) break;
+    float swagSpan = span / max(swags, 1.0);
+    int n = min(int(count), MAX_BULBS);
+    int kStart = 0;
+    int kEnd = n;
+    float stepX = swagSpan * xScale;
+    if (stepX > 0.0001) {
+        float baseX = leftInset * xScale;
+        int iMin = int(floor(((p.x - reach) - baseX) / stepX - 0.75));
+        int iMax = int(ceil(((p.x + reach) - baseX) / stepX - 0.25));
+        kStart = max(0, iMin * 3);
+        kEnd = min(n, (iMax + 1) * 3);
+    }
+
+    for (int off = 0; off < MAX_BULBS; off++) {
+        int k = kStart + off;
+        if (k >= kEnd) break;
         int i = k / 3;
         int j = k - i * 3;
         float t = 0.25 * float(j + 1);
@@ -86,7 +105,7 @@ void main() {
             (leftInset + swagSpan * (float(i) + t)) * xScale,
             hookY + sag * 4.0 * t * (1.0 - t) + 0.25 * u);
         vec2 rel = p - anchor;
-        if (dot(rel, rel) > reach * reach) continue;
+        if (dot(rel, rel) > reach2) continue;
 
         float tilt = -radians(useFixed > 0.5 ? fixedTilt : (hash(float(k) + 0.5) - 0.5) * 16.0);
         vec2 q = vec2(rel.x * cos(tilt) - rel.y * sin(tilt), rel.x * sin(tilt) + rel.y * cos(tilt)) + vec2(w * 0.5, 0.0);

@@ -487,7 +487,6 @@ Item {
                                 drawCanvas._queue.push({ type: "fill_bg", color: freezeCol });
                                 
                                 drawCanvas.markDirty(Qt.rect(0, 0, drawCanvas.width, drawCanvas.height));
-                                drawCanvas.requestPaint();
                                 return;
                             }
 
@@ -514,9 +513,8 @@ Item {
                                 x2: initialSegment.x2, y2: initialSegment.y2
                             });
                             
-                            var rad = s(20);
-                            drawCanvas.markDirty(Qt.rect(mouse.x - rad, mouse.y - rad, rad*2, rad*2));
-                            drawCanvas.requestPaint();
+                            var rad = Math.max(s(20), root.actualToolSize * 0.75 + s(4));
+                            drawCanvas.markDirty(Qt.rect(mouse.x - rad, mouse.y - rad, rad * 2, rad * 2));
                         }
 
                         function extendStroke(mouse) {
@@ -539,17 +537,16 @@ Item {
                                     x2: segment.x2, y2: segment.y2
                                 });
                                 
-                                var rad = s(20);
+                                var rad = Math.max(s(20), root.actualToolSize * 0.75 + s(4));
                                 var minX = Math.min(drawCanvas.lastX, mouse.x) - rad;
                                 var minY = Math.min(drawCanvas.lastY, mouse.y) - rad;
-                                var w = Math.abs(mouse.x - drawCanvas.lastX) + rad*2;
-                                var h = Math.abs(mouse.y - drawCanvas.lastY) + rad*2;
+                                var w = Math.abs(mouse.x - drawCanvas.lastX) + rad * 2;
+                                var h = Math.abs(mouse.y - drawCanvas.lastY) + rad * 2;
                                 
                                 drawCanvas.lastX = mouse.x;
                                 drawCanvas.lastY = mouse.y;
                                 
                                 drawCanvas.markDirty(Qt.rect(minX, minY, w, h));
-                                drawCanvas.requestPaint();
                             }
                         }
 

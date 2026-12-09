@@ -118,6 +118,61 @@ Item {
         }
     }
 
+    function applyFontListText(rawText) {
+        let lines = (rawText || "").trim().split('\n');
+        let newPaths = {};
+        let names = [];
+        let seen = new Set();
+
+        for (let i = 0; i < lines.length; i++) {
+            let line = lines[i].trim();
+            if (line === "") continue;
+
+            let idx = line.indexOf('|');
+            if (idx !== -1) {
+                let fName = line.substring(0, idx).trim();
+                if (fName.toLowerCase().indexOf("symbols nerd font") !== -1) continue;
+
+                let fPath = line.substring(idx + 1).trim();
+                let key = fName.toLowerCase();
+
+                newPaths[key] = fPath;
+
+                if (!seen.has(key)) {
+                    seen.add(key);
+                    names.push(fName);
+                }
+            }
+        }
+
+        root.availableFontPaths = newPaths;
+        root.bundledNames = names;
+        root.updateActiveFontLoader();
+        if (staticFontLoader.status === FontLoader.Ready) {
+            let cur = root.fontFamily;
+            root.fontFamily = "";
+            root.fontFamily = cur;
+        }
+    }
+
+    FileView {
+        id: fontCacheView
+        path: Caching.stateDir ? (Caching.stateDir + "/fonts_cache.txt") : ""
+        watchChanges: false
+        printErrors: false
+        onLoaded: {
+            let txt = typeof text === "function" ? text() : text;
+            let sys = Caching.serpantinumDir ? (Caching.serpantinumDir + "/assets/fonts") : "";
+            let valid = Boolean(txt && txt.trim().length > 0 && (sys === "" || txt.indexOf("|" + sys + "/") !== -1));
+            if (valid) {
+                root.applyFontListText(txt);
+            } else {
+                fontFetcher.running = true;
+            }
+        }
+        onLoadFailed: fontFetcher.running = true
+    }
+
     Process {
         id: fontFetcher
         property bool forceRescan: false
@@ -146,45 +201,11 @@ Item {
 
             return ["bash", "-c", cmd];
         }
-        running: true
+        running: false
         stdout: StdioCollector {
             onStreamFinished: {
                 fontFetcher.forceRescan = false;
-
-                let lines = this.text.trim().split('\n');
-                let newPaths = {};
-                let names = [];
-                let seen = new Set();
-
-                for (let i = 0; i < lines.length; i++) {
-                    let line = lines[i].trim();
-                    if (line === "") continue;
-
-                    let idx = line.indexOf('|');
-                    if (idx !== -1) {
-                        let fName = line.substring(0, idx).trim();
-                        if (fName.toLowerCase().indexOf("symbols nerd font") !== -1) continue;
-
-                        let fPath = line.substring(idx + 1).trim();
-                        let key = fName.toLowerCase();
-
-                        newPaths[key] = fPath;
-
-                        if (!seen.has(key)) {
-                            seen.add(key);
-                            names.push(fName);
-                        }
-                    }
-                }
-
-                root.availableFontPaths = newPaths;
-                root.bundledNames = names;
-                root.updateActiveFontLoader();
-                if (staticFontLoader.status === FontLoader.Ready) {
-                    let cur = root.fontFamily;
-                    root.fontFamily = "";
-                    root.fontFamily = cur;
-                }
+                root.applyFontListText(this.text);
             }
         }
     }

@@ -39,9 +39,25 @@ Item {
         Quickshell.execDetached(["bash", root.helperScript, "--mark", root.release]);
     }
 
+    function versionAtLeast(a, b) {
+        let pa = String(a || "").replace(/^v/, "").split(".").map(x => parseInt(x, 10) || 0);
+        let pb = String(b || "").replace(/^v/, "").split(".").map(x => parseInt(x, 10) || 0);
+        let len = Math.max(pa.length, pb.length);
+        for (let i = 0; i < len; i++) {
+            let va = i < pa.length ? pa[i] : 0;
+            let vb = i < pb.length ? pb[i] : 0;
+            if (va !== vb) return va > vb;
+        }
+        return true;
+    }
+
     function check(force) {
         root._forceOpen = force;
-        checkProcess.running = true;
+        if (force || seenFileView.path === "") {
+            checkProcess.running = true;
+            return;
+        }
+        seenFileView.reload();
     }
 
     Connections {
@@ -61,6 +77,20 @@ Item {
         interval: 1200
         repeat: false
         onTriggered: root.show(previous, current)
+    }
+
+    FileView {
+        id: seenFileView
+        path: (typeof Caching !== "undefined" && Caching.stateDir) ? (Caching.stateDir + "/whats_new.seen") : ""
+        preload: false
+        printErrors: false
+        onLoaded: {
+            let raw = typeof text === "function" ? text() : text;
+            let seen = raw ? raw.trim() : "";
+            if (seen !== "" && root.versionAtLeast(seen, root.release)) return;
+            checkProcess.running = true;
+        }
+        onLoadFailed: checkProcess.running = true
     }
 
     Process {

@@ -15,9 +15,29 @@ Item {
         return lp.endsWith(".mp4") || lp.endsWith(".mkv") || lp.endsWith(".mov") || lp.endsWith(".webm") || lp.indexOf("000_") !== -1;
     }
 
+    function syncFromWallpaper() {
+        let current = root.screenName ? Wallpaper.getWallpaperPath(root.screenName) : Wallpaper.getWallpaperPath("");
+        if (current && current.startsWith("/")) {
+            if (current !== root.path) {
+                root.path = current;
+                root.revision++;
+            }
+            return true;
+        }
+        return false;
+    }
+
     function refresh() {
+        if (root.syncFromWallpaper()) return;
         wallFetcher.running = false;
         wallFetcher.running = true;
+    }
+
+    Connections {
+        target: Wallpaper
+        function onScreenWallpaperPathsChanged() {
+            root.syncFromWallpaper();
+        }
     }
 
     Timer {

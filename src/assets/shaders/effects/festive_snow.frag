@@ -34,15 +34,16 @@ float segDist(vec2 p, vec2 a, vec2 b) {
 }
 
 float flakeDist(vec2 q, float c) {
-    float d = 1e5;
-    for (int i = 0; i < 6; i++) {
-        float ang = float(i) * PI / 3.0;
-        vec2 dir = vec2(cos(ang), sin(ang));
-        d = min(d, segDist(q, vec2(0.0), dir * (c - 0.5)));
-        vec2 m = dir * c * 0.58;
-        d = min(d, segDist(q, m, m + vec2(cos(ang + 0.8), sin(ang + 0.8)) * c * 0.38));
-        d = min(d, segDist(q, m, m + vec2(cos(ang - 0.8), sin(ang - 0.8)) * c * 0.38));
-    }
+    q = abs(q);
+    vec2 n60 = vec2(-0.8660254037844386, 0.5);
+    float d60 = dot(q, n60);
+    if (d60 > 0.0) q -= 2.0 * d60 * n60;
+    vec2 n30 = vec2(-0.5, 0.8660254037844386);
+    float d30 = dot(q, n30);
+    if (d30 > 0.0) q -= 2.0 * d30 * n30;
+    float d = segDist(q, vec2(0.0), vec2(c - 0.5, 0.0));
+    vec2 m = vec2(c * 0.58, 0.0);
+    d = min(d, segDist(q, m, m + vec2(0.6967067093471654, 0.7173560908995228) * (c * 0.38)));
     return d;
 }
 
@@ -96,8 +97,10 @@ void main() {
         vec2 pos = spawn + vec2(cos(ang), sin(ang)) * mag * age + vec2(drift, 0.0);
 
         float r = (3.0 + 1.1 * (2.0 * hash(vec2(fi, cycle + 23.1)) - 1.0)) * u * 0.5;
-        float d = length(p - pos);
-        if (d >= r) continue;
+        vec2 dp = p - pos;
+        float d2 = dot(dp, dp);
+        if (d2 >= r * r) continue;
+        float d = sqrt(d2);
         float t = age / life;
         float fade = min(t * 10.0, 1.0) * (1.0 - clamp((t - 0.75) * 4.0, 0.0, 1.0));
         float k = 1.0 - d / r;

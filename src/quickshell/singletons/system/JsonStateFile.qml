@@ -15,6 +15,7 @@ Item {
     property string _pendingWriteText: ""
     property bool _hasPendingWrite: false
     property bool _pendingReload: false
+    property var loadedHandler: null
 
     signal loaded(string json)
     signal loadFailed()
@@ -109,17 +110,26 @@ Item {
             try {
                 if (trimmed === "") {
                     root._lastSyncedText = "";
-                    root.loaded("null");
+                    if (typeof root.loadedHandler === "function") {
+                        root.loadedHandler(null);
+                    } else {
+                        root.loaded("null");
+                    }
                 } else {
+                    let parsed;
                     let ok = true;
                     try {
-                        JSON.parse(trimmed);
+                        parsed = JSON.parse(trimmed);
                     } catch (e) {
                         ok = false;
                     }
                     if (ok) {
                         root._lastSyncedText = trimmed;
-                        root.loaded(trimmed);
+                        if (typeof root.loadedHandler === "function") {
+                            root.loadedHandler(parsed);
+                        } else {
+                            root.loaded(trimmed);
+                        }
                     } else {
                         root._lastSyncedText = "";
                         root.loadFailed();

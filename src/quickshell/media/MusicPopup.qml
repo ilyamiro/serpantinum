@@ -441,7 +441,7 @@ MusicEqualizerState {
             Loader {
                 z: 0
                 anchors.fill: parent
-                active: Festive.decorations
+                active: Festive.decorations && popupRoot.active
                 sourceComponent: Component {
                     MusicChristmasUnder {
                         root: popupRoot
@@ -484,7 +484,7 @@ MusicEqualizerState {
                         anchors.left: parent.left
                         anchors.right: parent.right
                         height: Math.max(2, popupRoot.s(2.4))
-                        active: Festive.decorations
+                        active: Festive.decorations && popupRoot.active
                         sourceComponent: Component {
                             FestiveCandyFrame {
                                 enabled: false
@@ -599,7 +599,7 @@ MusicEqualizerState {
         Loader {
             z: 200
             anchors.fill: parent
-            active: Festive.decorations
+            active: Festive.decorations && popupRoot.active
             sourceComponent: Component {
                 MusicChristmasOver {
                     root: popupRoot

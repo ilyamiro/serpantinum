@@ -123,6 +123,7 @@ Item {
         picker.cursorX = Math.max(0, Math.min(picker.width, lx));
         picker.cursorY = Math.max(0, Math.min(picker.height, ly));
         let pt = logicalToPixel(picker.cursorX, picker.cursorY);
+        if (picker.hasSample && pt.x === picker.pixelX && pt.y === picker.pixelY) return;
         picker.pixelX = pt.x;
         picker.pixelY = pt.y;
         samplerCanvas.requestPaint();
@@ -380,81 +381,78 @@ Item {
             color: picker.sampledColor
             border.width: s(1.5)
             border.color: picker.sampledLuma > 0.62 ? Qt.rgba(0, 0, 0, 0.45) : Qt.rgba(1, 1, 1, 0.35)
+        }
 
-            Canvas {
-                id: loupeCanvas
-                anchors.centerIn: parent
-                width: loupeContainer.innerSize
-                height: loupeContainer.innerSize
-                renderTarget: Canvas.Image
-                renderStrategy: Canvas.Immediate
+        Canvas {
+            id: loupeCanvas
+            anchors.centerIn: loupeFrame
+            width: loupeContainer.innerSize
+            height: loupeContainer.innerSize
+            renderTarget: Canvas.Image
+            renderStrategy: Canvas.Immediate
 
-                onPaint: {
-                    let ctx = getContext("2d");
-                    let w = width;
-                    let h = height;
-                    let r = w / 2;
-                    let gs = picker.gridSize;
-                    let half = picker.halfGrid;
-                    let data = picker.gridData;
+            onPaint: {
+                let ctx = getContext("2d");
+                let w = width;
+                let h = height;
+                let r = w / 2;
+                let gs = picker.gridSize;
+                let half = picker.halfGrid;
+                let data = picker.gridData;
 
-                    ctx.clearRect(0, 0, w, h);
-                    ctx.save();
-                    ctx.beginPath();
-                    ctx.arc(r, r, r, 0, Math.PI * 2);
-                    ctx.clip();
+                ctx.clearRect(0, 0, w, h);
+                ctx.save();
+                ctx.beginPath();
+                ctx.arc(r, r, r, 0, Math.PI * 2);
+                ctx.clip();
 
-                    if (data && data.length >= gs * gs * 4) {
-                        let cell = w / gs;
-                        for (let row = 0; row < gs; row++) {
-                            let y0 = Math.floor(row * cell);
-                            let y1 = Math.ceil((row + 1) * cell);
-                            for (let col = 0; col < gs; col++) {
-                                let x0 = Math.floor(col * cell);
-                                let x1 = Math.ceil((col + 1) * cell);
-                                let idx = (row * gs + col) * 4;
-                                ctx.fillStyle = "rgb(" + data[idx] + "," + data[idx + 1] + "," + data[idx + 2] + ")";
-                                ctx.fillRect(x0, y0, x1 - x0, y1 - y0);
-                            }
+                if (data && data.length >= gs * gs * 4) {
+                    let cell = w / gs;
+                    for (let row = 0; row < gs; row++) {
+                        let y0 = Math.floor(row * cell);
+                        let y1 = Math.ceil((row + 1) * cell);
+                        for (let col = 0; col < gs; col++) {
+                            let x0 = Math.floor(col * cell);
+                            let x1 = Math.ceil((col + 1) * cell);
+                            let idx = (row * gs + col) * 4;
+                            ctx.fillStyle = "rgb(" + data[idx] + "," + data[idx + 1] + "," + data[idx + 2] + ")";
+                            ctx.fillRect(x0, y0, x1 - x0, y1 - y0);
                         }
-
-                        ctx.lineWidth = 1;
-                        ctx.strokeStyle = picker.sampledLuma > 0.55 ? "rgba(0, 0, 0, 0.14)" : "rgba(255, 255, 255, 0.12)";
-                        for (let i = 1; i < gs; i++) {
-                            let pos = Math.round(i * cell) + 0.5;
-                            ctx.beginPath();
-                            ctx.moveTo(pos, 0);
-                            ctx.lineTo(pos, h);
-                            ctx.stroke();
-
-                            ctx.beginPath();
-                            ctx.moveTo(0, pos);
-                            ctx.lineTo(w, pos);
-                            ctx.stroke();
-                        }
-
-                        let cx = Math.floor(half * cell);
-                        let cy = Math.floor(half * cell);
-                        let cw = Math.ceil((half + 1) * cell) - cx;
-                        let ch = Math.ceil((half + 1) * cell) - cy;
-
-                        ctx.lineWidth = Math.max(1.5, s(1.5));
-                        ctx.strokeStyle = "rgba(0, 0, 0, 0.85)";
-                        ctx.strokeRect(cx - 0.5, cy - 0.5, cw + 1, ch + 1);
-
-                        ctx.lineWidth = Math.max(1.5, s(1.5));
-                        ctx.strokeStyle = "rgba(255, 255, 255, 0.96)";
-                        ctx.strokeRect(cx + 1, cy + 1, cw - 2, ch - 2);
                     }
 
-                    ctx.restore();
-
+                    ctx.lineWidth = 1;
+                    ctx.strokeStyle = picker.sampledLuma > 0.55 ? "rgba(0, 0, 0, 0.14)" : "rgba(255, 255, 255, 0.12)";
                     ctx.beginPath();
-                    ctx.arc(r, r, r - 0.75, 0, Math.PI * 2);
-                    ctx.lineWidth = Math.max(1.2, s(1.2));
-                    ctx.strokeStyle = picker.sampledLuma > 0.62 ? "rgba(0, 0, 0, 0.25)" : "rgba(255, 255, 255, 0.55)";
+                    for (let i = 1; i < gs; i++) {
+                        let pos = Math.round(i * cell) + 0.5;
+                        ctx.moveTo(pos, 0);
+                        ctx.lineTo(pos, h);
+                        ctx.moveTo(0, pos);
+                        ctx.lineTo(w, pos);
+                    }
                     ctx.stroke();
+
+                    let cx = Math.floor(half * cell);
+                    let cy = Math.floor(half * cell);
+                    let cw = Math.ceil((half + 1) * cell) - cx;
+                    let ch = Math.ceil((half + 1) * cell) - cy;
+
+                    ctx.lineWidth = Math.max(1.5, s(1.5));
+                    ctx.strokeStyle = "rgba(0, 0, 0, 0.85)";
+                    ctx.strokeRect(cx - 0.5, cy - 0.5, cw + 1, ch + 1);
+
+                    ctx.lineWidth = Math.max(1.5, s(1.5));
+                    ctx.strokeStyle = "rgba(255, 255, 255, 0.96)";
+                    ctx.strokeRect(cx + 1, cy + 1, cw - 2, ch - 2);
                 }
+
+                ctx.restore();
+
+                ctx.beginPath();
+                ctx.arc(r, r, r - 0.75, 0, Math.PI * 2);
+                ctx.lineWidth = Math.max(1.2, s(1.2));
+                ctx.strokeStyle = picker.sampledLuma > 0.62 ? "rgba(0, 0, 0, 0.25)" : "rgba(255, 255, 255, 0.55)";
+                ctx.stroke();
             }
         }
     }

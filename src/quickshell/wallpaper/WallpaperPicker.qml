@@ -691,7 +691,7 @@ HostedPanel {
             let existingFile = window.srcDir + "/" + window.getOriginalFileName(safeFileName);
             let targetSaveName = safeFileName.replace(/\.webp$/i, ".jpg");
             let destFile = window.srcDir + "/" + targetSaveName;
-            let cacheDir = Caching.getCacheDir("wallpaper");
+            let cacheDir = window.searchRunDir;
 
             if (alreadyExists) {
                 window.setWallpaperOnMonitors(existingFile, randomTransition);
@@ -835,15 +835,20 @@ HostedPanel {
 
     function refreshForDisplay() {
         window._refreshedForDisplay = true;
-        if (!window.targetWallName) {
-            let scName = masterWindow.screen ? masterWindow.screen.name : "";
-            let current = (typeof Wallpaper !== "undefined") ? Wallpaper.getWallpaper(scName) : "";
-            if (current) window.targetWallName = current;
-        }
+        let scName = masterWindow.screen ? masterWindow.screen.name : "";
+        let activeWallpaper = (typeof Wallpaper !== "undefined") ? Wallpaper.getWallpaper(scName) : "";
         window.initialFocusSet = false;
-        window.trackerResolved = false;
-        wallpaperMonitorTracker.running = false;
-        wallpaperMonitorTracker.running = true;
+        if (activeWallpaper !== "") {
+            window.trackerResolved = true;
+            let newTarget = (window.widgetArg !== "") ? window.widgetArg : activeWallpaper;
+            if (newTarget !== "") {
+                window.targetWallName = newTarget;
+            }
+        } else {
+            window.trackerResolved = false;
+            wallpaperMonitorTracker.running = false;
+            wallpaperMonitorTracker.running = true;
+        }
         wallpaperHistoryReader.reload();
         window.isFilterAnimating = true;
         filterAnimationTimer.restart();
@@ -1034,7 +1039,7 @@ HostedPanel {
             "--provider", provider,
             "--search-dir", rawSearchDir,
             "--cache-dir", Caching.getCacheDir("wallpaper"),
-            "--run-dir", Caching.getRunDir("wallpaper"),
+            "--run-dir", window.searchRunDir,
             "--width", String(screenW),
             "--height", String(screenH),
             "--max-results", String(window.maxSearchWallpapers),
@@ -1048,7 +1053,8 @@ HostedPanel {
     }
 
     readonly property string homeDir: "file://" + Quickshell.env("HOME")
-    readonly property string searchDir: "file://" + Caching.getCacheDir("wallpaper") + "/search_thumbs"
+    readonly property string searchRunDir: Caching.xdgRuntimeDir !== "" ? Caching.getRunDir("wallpaper") : Caching.getCacheDir("wallpaper")
+    readonly property string searchDir: "file://" + window.searchRunDir + "/search_thumbs"
 
     readonly property real itemWidth: window.s(400)
     readonly property real itemHeight: window.s(420)
@@ -3203,7 +3209,7 @@ HostedPanel {
         Quickshell.execDetached(["bash", "-c", "mkdir -p '" + decodeURIComponent(window.searchDir.replace("file://", "")) + "'"]);
 
         searchStateReader.path = Caching.getCacheDir("wallpaper") + "/search_state.json";
-        searchMetaReader.path = Caching.getCacheDir("wallpaper") + "/search_meta.json";
+        searchMetaReader.path = window.searchRunDir + "/search_meta.json";
         indexDiskReader.path = Caching.getCacheDir("wallpaper") + "/current_index.json";
         window.syncFromSrcModel();
         indexerDebounceTimer.restart();
