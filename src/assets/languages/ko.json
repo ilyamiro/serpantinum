@@ -2490,7 +2490,8 @@
       "status_log": "로그: {path}",
       "repairing_links": "Serpantinum 명령 링크를 복구하는 중입니다. 관리자 권한이 필요할 수 있습니다.",
       "links_repaired": "명령 링크를 복구했습니다.",
-      "repair_failed": "명령 링크를 복구할 수 없습니다."
+      "repair_failed": "명령 링크를 복구할 수 없습니다.",
+      "requirements_missing": "Serpantinum {version}에 설치되지 않은 시스템 구성 요소가 아직 필요합니다. 위의 경고를 확인한 뒤 serpantinum update를 다시 실행하세요."
     }
   },
   "daemon": {

@@ -869,7 +869,8 @@
       "status_log": "ログ: {path}",
       "repairing_links": "Serpantinum のコマンドリンクを修復しています。管理者権限が必要な場合があります。",
       "links_repaired": "コマンドリンクを修復しました。",
-      "repair_failed": "コマンドリンクを修復できませんでした。"
+      "repair_failed": "コマンドリンクを修復できませんでした。",
+      "requirements_missing": "Serpantinum {version} には、インストールできなかったシステムコンポーネントがまだ必要です。上の警告を確認してから、serpantinum update をもう一度実行してください。"
     }
   },
   "daemon": {

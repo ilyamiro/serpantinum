@@ -2491,7 +2491,8 @@
       "status_log": "Protokoll: {path}",
       "repairing_links": "Befehlslinks von Serpantinum werden repariert. Möglicherweise sind Administratorrechte erforderlich.",
       "links_repaired": "Befehlslinks repariert.",
-      "repair_failed": "Die Befehlslinks konnten nicht repariert werden."
+      "repair_failed": "Die Befehlslinks konnten nicht repariert werden.",
+      "requirements_missing": "Serpantinum {version} benötigt noch Systemkomponenten, die nicht installiert werden konnten. Prüfe die Warnungen oben und führe serpantinum update erneut aus."
     }
   },
   "daemon": {

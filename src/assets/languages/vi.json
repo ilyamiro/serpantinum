@@ -2490,7 +2490,8 @@
       "status_log": "Nhật ký: {path}",
       "repairing_links": "Đang sửa liên kết lệnh của Serpantinum. Có thể cần quyền quản trị viên.",
       "links_repaired": "Đã sửa liên kết lệnh.",
-      "repair_failed": "Không thể sửa liên kết lệnh."
+      "repair_failed": "Không thể sửa liên kết lệnh.",
+      "requirements_missing": "Serpantinum {version} vẫn cần các thành phần hệ thống chưa được cài đặt. Hãy xem các cảnh báo ở trên, sau đó chạy lại serpantinum update."
     }
   },
   "daemon": {

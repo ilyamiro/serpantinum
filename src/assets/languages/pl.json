@@ -875,7 +875,8 @@
       "status_log": "Dziennik: {path}",
       "repairing_links": "Naprawianie dowiązań poleceń Serpantinum. Mogą być wymagane uprawnienia administratora.",
       "links_repaired": "Dowiązania poleceń zostały naprawione.",
-      "repair_failed": "Nie udało się naprawić dowiązań poleceń."
+      "repair_failed": "Nie udało się naprawić dowiązań poleceń.",
+      "requirements_missing": "Serpantinum {version} nadal wymaga komponentów systemowych, których nie udało się zainstalować. Sprawdź ostrzeżenia powyżej i ponownie uruchom serpantinum update."
     }
   },
   "daemon": {

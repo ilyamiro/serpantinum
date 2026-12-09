@@ -2490,7 +2490,8 @@
       "status_log": "Jurnal: {path}",
       "repairing_links": "Serpantinum əmr keçidləri bərpa olunur. Administrator icazəsi tələb oluna bilər.",
       "links_repaired": "Əmr keçidləri bərpa olundu.",
-      "repair_failed": "Əmr keçidləri bərpa oluna bilmədi."
+      "repair_failed": "Əmr keçidləri bərpa oluna bilmədi.",
+      "requirements_missing": "Serpantinum {version} üçün quraşdırılmayan sistem komponentləri hələ də lazımdır. Yuxarıdakı xəbərdarlıqları yoxlayın və serpantinum update əmrini yenidən işə salın."
     }
   },
   "daemon": {

@@ -2490,7 +2490,8 @@
       "status_log": "日志: {path}",
       "repairing_links": "正在修复 Serpantinum 命令链接，可能需要管理员权限。",
       "links_repaired": "命令链接已修复。",
-      "repair_failed": "无法修复命令链接。"
+      "repair_failed": "无法修复命令链接。",
+      "requirements_missing": "Serpantinum {version} 仍需要未能安装的系统组件。请查看上方的警告，然后重新运行 serpantinum update。"
     }
   },
   "daemon": {

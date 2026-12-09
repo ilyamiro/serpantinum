@@ -147,7 +147,8 @@
       "status_log": "السجل: {path}",
       "repairing_links": "جارٍ إصلاح روابط أوامر Serpantinum. قد تكون صلاحية المسؤول مطلوبة.",
       "links_repaired": "تم إصلاح روابط الأوامر.",
-      "repair_failed": "تعذّر إصلاح روابط الأوامر."
+      "repair_failed": "تعذّر إصلاح روابط الأوامر.",
+      "requirements_missing": "لا يزال Serpantinum {version} يحتاج إلى مكونات نظام لم يتم تثبيتها. راجع التحذيرات أعلاه، ثم شغّل serpantinum update مرة أخرى."
     }
   },
   "clipboard": {

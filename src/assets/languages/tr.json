@@ -2490,7 +2490,8 @@
       "status_log": "Günlük: {path}",
       "repairing_links": "Serpantinum komut bağlantıları onarılıyor. Yönetici izni gerekebilir.",
       "links_repaired": "Komut bağlantıları onarıldı.",
-      "repair_failed": "Komut bağlantıları onarılamadı."
+      "repair_failed": "Komut bağlantıları onarılamadı.",
+      "requirements_missing": "Serpantinum {version} hâlâ yüklenemeyen sistem bileşenlerine ihtiyaç duyuyor. Yukarıdaki uyarıları kontrol edin ve serpantinum update komutunu yeniden çalıştırın."
     }
   },
   "daemon": {

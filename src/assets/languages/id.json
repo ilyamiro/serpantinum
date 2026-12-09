@@ -2490,7 +2490,8 @@
       "status_log": "Log: {path}",
       "repairing_links": "Memperbaiki tautan perintah Serpantinum. Izin administrator mungkin diperlukan.",
       "links_repaired": "Tautan perintah diperbaiki.",
-      "repair_failed": "Tidak dapat memperbaiki tautan perintah."
+      "repair_failed": "Tidak dapat memperbaiki tautan perintah.",
+      "requirements_missing": "Serpantinum {version} masih memerlukan komponen sistem yang gagal dipasang. Periksa peringatan di atas, lalu jalankan serpantinum update lagi."
     }
   },
   "daemon": {

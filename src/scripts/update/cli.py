@@ -558,6 +558,9 @@ def _cmd_update(paths: UpdatePaths, tr: Translator, yes: bool, no_restart: bool)
         if proc.returncode != 0:
             print(tr.t("cli.update.system_failed", error=f"exit {proc.returncode}"), file=sys.stderr)
             return 1
+        if not is_pending_activatable(paths, pending_dir):
+            print(tr.t("cli.update.requirements_missing", version=target_ver), file=sys.stderr)
+            return 1
 
     print(tr.t("cli.update.ready", version=target_ver))
     return _prompt_restart(paths, tr, yes=yes, no_restart=no_restart, logger=logger)

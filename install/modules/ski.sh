@@ -4,7 +4,23 @@ SKI_REPO="ilyamiro/Ski"
 SKI_PREFIX="/usr/local"
 
 ski_release_json() {
-    curl -fsSL --connect-timeout 15 --retry 3 "https://api.github.com/repos/$SKI_REPO/releases/latest"
+    curl -fsSL --connect-timeout 15 --retry 3 "https://api.github.com/repos/$SKI_REPO/releases/latest" 2>/dev/null \
+        || ski_release_json_from_redirect
+}
+
+ski_release_json_from_redirect() {
+    local url tag base
+    url="$(curl -fsSLI -o /dev/null -w '%{url_effective}' --connect-timeout 15 --retry 3 "https://github.com/$SKI_REPO/releases/latest")" || return 1
+    tag="${url##*/}"
+    [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || return 1
+    base="https://github.com/$SKI_REPO/releases/download/$tag"
+    jq -n --arg tag "$tag" --arg base "$base" --arg archive "ski-${tag#v}-x86_64-linux.tar.gz" '{
+        tag_name: $tag,
+        assets: [
+            {name: $archive, browser_download_url: ($base + "/" + $archive)},
+            {name: "SHA256SUMS", browser_download_url: ($base + "/SHA256SUMS")}
+        ]
+    }'
 }
 
 ski_version_stamp() {

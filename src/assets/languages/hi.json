@@ -2490,7 +2490,8 @@
       "status_log": "लॉग: {path}",
       "repairing_links": "Serpantinum के कमांड लिंक ठीक किए जा रहे हैं। व्यवस्थापक अनुमति की आवश्यकता हो सकती है।",
       "links_repaired": "कमांड लिंक ठीक कर दिए गए।",
-      "repair_failed": "कमांड लिंक ठीक नहीं किए जा सके।"
+      "repair_failed": "कमांड लिंक ठीक नहीं किए जा सके।",
+      "requirements_missing": "Serpantinum {version} को अभी भी ऐसे सिस्टम घटकों की ज़रूरत है जो इंस्टॉल नहीं हुए। ऊपर दी गई चेतावनियाँ देखें, फिर serpantinum update दोबारा चलाएँ।"
     }
   },
   "daemon": {

@@ -2490,7 +2490,8 @@
       "status_log": "Log: {path}",
       "repairing_links": "Reparando os links de comandos do Serpantinum. Pode ser necessária permissão de administrador.",
       "links_repaired": "Links de comandos reparados.",
-      "repair_failed": "Não foi possível reparar os links de comandos."
+      "repair_failed": "Não foi possível reparar os links de comandos.",
+      "requirements_missing": "O Serpantinum {version} ainda precisa de componentes do sistema que não foram instalados. Verifique os avisos acima e execute serpantinum update novamente."
     }
   },
   "daemon": {

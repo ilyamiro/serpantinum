@@ -2490,7 +2490,8 @@
       "status_log": "گزارش: {path}",
       "repairing_links": "در حال ترمیم پیوندهای فرمان Serpantinum. ممکن است مجوز مدیر لازم باشد.",
       "links_repaired": "پیوندهای فرمان ترمیم شدند.",
-      "repair_failed": "ترمیم پیوندهای فرمان ممکن نشد."
+      "repair_failed": "ترمیم پیوندهای فرمان ممکن نشد.",
+      "requirements_missing": "Serpantinum {version} هنوز به اجزای سیستمی نیاز دارد که نصب نشدند. هشدارهای بالا را بررسی کنید و دوباره serpantinum update را اجرا کنید."
     }
   },
   "daemon": {

@@ -2490,7 +2490,8 @@
       "status_log": "Zapisnik: {path}",
       "repairing_links": "Popravljanje poveznica naredbi Serpantinuma. Možda će biti potrebna administratorska dozvola.",
       "links_repaired": "Poveznice naredbi su popravljene.",
-      "repair_failed": "Nije moguće popraviti poveznice naredbi."
+      "repair_failed": "Nije moguće popraviti poveznice naredbi.",
+      "requirements_missing": "Serpantinum {version} još treba sistemske komponente koje se nisu instalirale. Provjerite upozorenja iznad, zatim ponovno pokrenite serpantinum update."
     }
   },
   "daemon": {

@@ -2490,7 +2490,8 @@
       "status_log": "Logboek: {path}",
       "repairing_links": "Opdrachtkoppelingen van Serpantinum worden hersteld. Mogelijk zijn beheerdersrechten nodig.",
       "links_repaired": "Opdrachtkoppelingen hersteld.",
-      "repair_failed": "Kan de opdrachtkoppelingen niet herstellen."
+      "repair_failed": "Kan de opdrachtkoppelingen niet herstellen.",
+      "requirements_missing": "Serpantinum {version} heeft nog systeemonderdelen nodig die niet zijn geïnstalleerd. Bekijk de waarschuwingen hierboven en voer serpantinum update opnieuw uit."
     }
   },
   "daemon": {

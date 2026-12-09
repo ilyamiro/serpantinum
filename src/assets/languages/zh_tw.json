@@ -2490,7 +2490,8 @@
       "status_log": "日誌: {path}",
       "repairing_links": "正在修復 Serpantinum 指令連結，可能需要管理員權限。",
       "links_repaired": "指令連結已修復。",
-      "repair_failed": "無法修復指令連結。"
+      "repair_failed": "無法修復指令連結。",
+      "requirements_missing": "Serpantinum {version} 仍需要未能安裝的系統元件。請查看上方的警告，然後重新執行 serpantinum update。"
     }
   },
   "daemon": {

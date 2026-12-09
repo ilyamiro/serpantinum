@@ -2499,7 +2499,8 @@
       "status_log": "Дневник: {path}",
       "repairing_links": "Поправљање веза до команди Serpantinum-а. Можда ће бити потребна администраторска дозвола.",
       "links_repaired": "Везе до команди су поправљене.",
-      "repair_failed": "Није могуће поправити везе до команди."
+      "repair_failed": "Није могуће поправити везе до команди.",
+      "requirements_missing": "Serpantinum {version} i dalje zahteva sistemske komponente koje nisu instalirane. Proverite upozorenja iznad, pa ponovo pokrenite serpantinum update."
     }
   },
   "daemon": {
