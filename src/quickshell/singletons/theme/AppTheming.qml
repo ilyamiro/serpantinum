@@ -89,6 +89,7 @@ Item {
         let theme = Config.getSetting("theme", {});
         theme.apps = enabled;
         Config.setSetting("theme", theme);
+        Config.flushWrite();
         _pendingEnabled = enabled.length > 0 ? enabled.join(",") : "-";
         apply(false);
     }

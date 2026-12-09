@@ -10,6 +10,7 @@ Item {
     property bool printErrors: false
     property bool preload: true
     property string lastWrittenText: ""
+    property string _lastSyncedText: ""
     property bool _inCallback: false
     property string _pendingWriteText: ""
     property bool _hasPendingWrite: false
@@ -20,6 +21,7 @@ Item {
 
     onPathChanged: {
         lastWrittenText = "";
+        _lastSyncedText = "";
         _pendingWriteText = "";
         _hasPendingWrite = false;
         _pendingReload = false;
@@ -37,6 +39,10 @@ Item {
             _pendingWriteText = "";
             _hasPendingWrite = false;
             _pendingReload = false;
+            let trimmed = textOut.trim();
+            if (trimmed === root._lastSyncedText) return;
+            root.lastWrittenText = trimmed;
+            root._lastSyncedText = trimmed;
             fileView.setText(textOut);
             return;
         }
@@ -59,14 +65,23 @@ Item {
     function save(obj) {
         if (!root.path) return;
         let payload = JSON.stringify(obj);
-        root.lastWrittenText = payload.trim();
+        if (payload === undefined) return;
+        let trimmed = payload.trim();
         let textOut = payload + "\n";
-        if (_inCallback) {
+        if (_inCallback || _hasPendingWrite) {
+            if (trimmed === root._lastSyncedText) {
+                _pendingWriteText = "";
+                _hasPendingWrite = false;
+                return;
+            }
             _pendingWriteText = textOut;
             _hasPendingWrite = true;
             Qt.callLater(root._flushPending);
             return;
         }
+        if (trimmed === root._lastSyncedText) return;
+        root.lastWrittenText = trimmed;
+        root._lastSyncedText = trimmed;
         fileView.setText(textOut);
     }
 
@@ -86,11 +101,14 @@ Item {
             let raw = typeof text === "function" ? text() : text;
             let trimmed = raw ? String(raw).trim() : "";
             if (root.lastWrittenText !== "" && trimmed === root.lastWrittenText) {
+                root._lastSyncedText = trimmed;
                 return;
             }
+            root.lastWrittenText = "";
             root._inCallback = true;
             try {
                 if (trimmed === "") {
+                    root._lastSyncedText = "";
                     root.loaded("null");
                 } else {
                     let ok = true;
@@ -99,14 +117,21 @@ Item {
                     } catch (e) {
                         ok = false;
                     }
-                    if (ok) root.loaded(trimmed);
-                    else root.loadFailed();
+                    if (ok) {
+                        root._lastSyncedText = trimmed;
+                        root.loaded(trimmed);
+                    } else {
+                        root._lastSyncedText = "";
+                        root.loadFailed();
+                    }
                 }
             } finally {
                 root._inCallback = false;
             }
         }
         onLoadFailed: {
+            root.lastWrittenText = "";
+            root._lastSyncedText = "";
             root._inCallback = true;
             try {
                 root.loadFailed();

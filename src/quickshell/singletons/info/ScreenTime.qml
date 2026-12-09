@@ -199,16 +199,12 @@ RefCountedService {
     FileView {
         id: stateFile
         path: root.active ? Caching.getRunDir("focustime") + "/focustime_state.json" : ""
+        watchChanges: root.active
         printErrors: false
+        onFileChanged: {
+            if (root.active) stateFile.reload();
+        }
         onLoaded: root.parse(stateFile.text())
         onLoadFailed: root.clear()
-    }
-
-    Timer {
-        interval: 5000
-        repeat: true
-        running: root.active
-        triggeredOnStart: true
-        onTriggered: stateFile.reload()
     }
 }

@@ -373,11 +373,18 @@ GuideTab {
     }
 
     property bool liveReadPending: false
+    readonly property bool watchLiveFile: tabRoot.isTodaySelected && tabRoot.visible && tabRoot.selectedAppClass === ""
 
     FileView {
         id: liveFileReader
         path: tabRoot.stateFilePath
+        watchChanges: tabRoot.watchLiveFile
         printErrors: false
+        onFileChanged: {
+            if (!tabRoot.watchLiveFile) return;
+            tabRoot.liveReadPending = true;
+            liveFileReader.reload();
+        }
         onLoaded: {
             if (!tabRoot.liveReadPending) return;
             tabRoot.liveReadPending = false;
@@ -396,8 +403,8 @@ GuideTab {
     }
 
     Timer {
-        interval: tabRoot.selectedAppClass === "" ? 1000 : 15000
-        running: tabRoot.isTodaySelected && tabRoot.visible
+        interval: 15000
+        running: tabRoot.isTodaySelected && tabRoot.visible && tabRoot.selectedAppClass !== ""
         repeat: true
         onTriggered: tabRoot.requestDataUpdate()
     }

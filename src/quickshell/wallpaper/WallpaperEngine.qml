@@ -300,7 +300,7 @@ ShellRoot {
                     ]
                     onExited: exitCode => {
                         if (exitCode === 0 && typeof Matugen !== "undefined" && typeof Matugen.generate === "function") {
-                            Matugen.generate(barWindow.wpSnapshotPath);
+                            Matugen.generate(barWindow.wpSnapshotPath, "", "", videoSnapshotProcess.targetPath);
                         }
                     }
                 }

@@ -1098,6 +1098,7 @@ GuideTab {
                 }
 
                 function triggerCopy() {
+                    Config.flushWrite();
                     Quickshell.execDetached(["bash", "-c", "wl-copy < \"$1\"", "_", Config.settingsJsonPath]);
                     copyBtnPopAnim.restart();
                     flashOpacity = 0.18;

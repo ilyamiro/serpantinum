@@ -78,9 +78,13 @@ ShellOverlayWindow {
         filterDebounceTimer.restart();
     }
 
+    property string _lastSavedTab: ""
+
     function saveLastTab() {
-        if (lastTabWatcher.path !== "") {
-            lastTabWatcher.setText(currentTabIndex + "\n");
+        let next = String(currentTabIndex);
+        if (lastTabWatcher.path !== "" && next !== launcherWindow._lastSavedTab) {
+            launcherWindow._lastSavedTab = next;
+            lastTabWatcher.setText(next + "\n");
         }
     }
 
@@ -117,6 +121,7 @@ ShellOverlayWindow {
             if (val !== "") {
                 let idx = parseInt(val);
                 if (!isNaN(idx) && (idx >= 0 && idx <= 3)) {
+                    launcherWindow._lastSavedTab = String(idx);
                     launcherWindow._applyingSavedTab = true;
                     launcherWindow.currentTabIndex = idx;
                     tabSwitch.currentIndex = idx;

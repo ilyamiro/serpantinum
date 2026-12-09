@@ -404,9 +404,6 @@ HostedPanel {
             if (exitCode === 0) {
                 window.downloadErrorMessage = "";
                 window.setWallpaperOnMonitors(targetDestFile, targetTransition);
-                if (typeof Matugen !== "undefined" && typeof Matugen.generate === "function") {
-                    Matugen.generate(targetDestFile);
-                }
             } else {
                 window.downloadErrorMessage = I18n.t("wallpaper.notifications.download_failed", "Download failed");
                 downloadErrorTimer.restart();
@@ -461,18 +458,6 @@ HostedPanel {
             window.flushSearchBatch();
             if (window.searchStatus === "searching" || window.searchStatus === "waiting") {
                 window.searchStatus = searchProxyModel.count > 0 ? "done" : (exitCode === 0 ? "empty" : "error");
-            }
-        }
-    }
-
-    Process {
-        id: videoSnapshotProcess
-        running: false
-        property string snapPath: Caching.getCacheDir("wallpaper") + "/current_wallpaper.png"
-
-        onExited: (exitCode) => {
-            if (typeof Matugen !== "undefined" && typeof Matugen.generate === "function") {
-                Matugen.generate(snapPath);
             }
         }
     }
@@ -710,9 +695,6 @@ HostedPanel {
 
             if (alreadyExists) {
                 window.setWallpaperOnMonitors(existingFile, randomTransition);
-                if (typeof Matugen !== "undefined" && typeof Matugen.generate === "function") {
-                    Matugen.generate(existingFile);
-                }
             } else {
                 let meta = window.searchMetaLookup[safeFileName] || {};
                 window.downloadToken++;
@@ -742,34 +724,11 @@ HostedPanel {
 
         let lookup = window.thumbLookup[safeFileName] || window.thumbLookup[window.getCleanBaseName(safeFileName)] || {};
         let finalPath = lookup.filePath || (window.srcDir + "/" + realFileName);
-        let posterPath = lookup.posterPath || "";
 
         window.setWallpaperOnMonitors(finalPath, randomTransition);
-
-        let isVid = isVideo || window.isVideoTarget(safeFileName) || finalPath.toLowerCase().match(/\.(mp4|mkv|mov|webm)$/) !== null;
-
-        if (isVid) {
-            if (posterPath && posterPath !== "") {
-                if (typeof Matugen !== "undefined" && typeof Matugen.generate === "function") {
-                    Matugen.generate(posterPath);
-                }
-            } else {
-                let snap = Caching.getCacheDir("wallpaper") + "/current_wallpaper.png";
-                videoSnapshotProcess.command = [
-                    "bash", "-c",
-                    "ffmpeg -y -hide_banner -loglevel error -ss 0.5 -i \"$1\" -frames:v 1 -q:v 2 \"$2\" 2>/dev/null || ffmpeg -y -hide_banner -loglevel error -i \"$1\" -frames:v 1 -q:v 2 \"$2\" 2>/dev/null",
-                    "_",
-                    finalPath,
-                    snap
-                ];
-                videoSnapshotProcess.running = true;
-            }
-        } else {
-            if (typeof Matugen !== "undefined" && typeof Matugen.generate === "function") {
-                Matugen.generate(finalPath);
-            }
-        }
     }
+
+    property bool _searchSessionActive: false
 
     QtObject {
         id: searchState
@@ -777,16 +736,25 @@ HostedPanel {
         property bool searched: false
         property string lastName: ""
         property int sessionId: 0
+        property string _lastSavedJson: ""
+        property bool _hasPersistedState: false
 
         readonly property string filePath: Caching.getCacheDir("wallpaper") + "/search_state.json"
 
-        function save() {
-            let data = JSON.stringify({
+        function serialized() {
+            return JSON.stringify({
                 query: searchState.query,
                 searched: searchState.searched,
                 lastName: searchState.lastName,
                 sessionId: searchState.sessionId
             });
+        }
+
+        function save() {
+            let data = searchState.serialized();
+            if (data === searchState._lastSavedJson) return;
+            searchState._lastSavedJson = data;
+            searchState._hasPersistedState = true;
             searchStateFile.setText(data + "\n");
         }
     }
@@ -917,14 +885,19 @@ HostedPanel {
                     Caching.getRunDir("wallpaper")
                 ]);
             } else {
-                searchState.save();
-                window.sendSearchCommand("stop");
-                searchProcess.running = false;
-                Quickshell.execDetached([
-                    window.scriptDir + "/search_control.sh",
-                    "stop",
-                    Caching.getRunDir("wallpaper")
-                ]);
+                if (searchState._hasPersistedState) {
+                    searchState.save();
+                }
+                if (searchProcess.running || window._searchSessionActive) {
+                    window._searchSessionActive = false;
+                    window.sendSearchCommand("stop");
+                    searchProcess.running = false;
+                    Quickshell.execDetached([
+                        window.scriptDir + "/search_control.sh",
+                        "stop",
+                        Caching.getRunDir("wallpaper")
+                    ]);
+                }
             }
             Qt.callLater(function() {
                 if (!window._destroyed && !window.visible) gc();
@@ -1070,6 +1043,7 @@ HostedPanel {
             "--on-demand"
         ];
         searchProcess.running = true;
+        window._searchSessionActive = true;
         view.forceActiveFocus();
     }
 
@@ -1310,8 +1284,11 @@ HostedPanel {
                     searchState.searched = !!data.searched;
                     searchState.lastName = data.lastName || "";
                     searchState.sessionId = data.sessionId || 0;
+                    searchState._lastSavedJson = searchState.serialized();
+                    searchState._hasPersistedState = true;
 
                     if (searchState.searched) {
+                        window._searchSessionActive = true;
                         searchInput.text = searchState.query;
                         window.searchQuery = searchState.query;
                         window.hasSearched = true;

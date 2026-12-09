@@ -145,4 +145,6 @@ ShellRoot {
         Updater.start();
         CommunityPresets.registerUrlHandler();
     }
+
+    Component.onDestruction: Config.flushOnExit()
 }
