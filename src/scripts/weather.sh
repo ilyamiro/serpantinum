@@ -1,8 +1,15 @@
 #!/usr/bin/env bash
 
-QS_CACHE_FAST=1 source "$(dirname "$(realpath "${BASH_SOURCE[0]}")")/caching.sh"
-source "$(dirname "$(realpath "${BASH_SOURCE[0]}")")/config.sh"
-source "$(dirname "$(realpath "${BASH_SOURCE[0]}")")/i18n.sh"
+if [ -n "${SERPANTINUM_DIR:-}" ] && [ -f "$SERPANTINUM_DIR/scripts/caching.sh" ]; then
+    SCRIPT_DIR="$SERPANTINUM_DIR/scripts"
+elif [[ "${BASH_SOURCE[0]}" == /* && ! -L "${BASH_SOURCE[0]}" ]]; then
+    SCRIPT_DIR="${BASH_SOURCE[0]%/*}"
+else
+    SCRIPT_DIR="$(dirname "$(realpath "${BASH_SOURCE[0]}")")"
+fi
+QS_CACHE_FAST=1 source "$SCRIPT_DIR/caching.sh"
+source "$SCRIPT_DIR/config.sh"
+source "$SCRIPT_DIR/i18n.sh"
 
 qs_ensure_cache "weather"
 
@@ -92,6 +99,10 @@ SETTINGS_LOADED=false
 SETTINGS_INTERVAL=1800
 SETTINGS_LANG=""
 SETTINGS_LOC_JSON=""
+SETTINGS_LOC_LAT=""
+SETTINGS_LOC_LON=""
+SETTINGS_LOC_TZ=""
+SETTINGS_LOC_TS=""
 
 load_general_settings() {
     if [[ "$SETTINGS_LOADED" == "true" ]]; then
@@ -102,14 +113,19 @@ load_general_settings() {
     local parsed
     parsed=$(jq -r '
         (.general // {}) as $g |
+        ($g.location // null) as $l |
         [
             ((($g.weatherInterval // 30) | tonumber? // 30) * 60 | if . < 60 then 1800 else floor end | tostring),
             ($g.language // ""),
-            (if $g.location != null then ($g.location | tojson) else "" end)
+            (if $l != null then ($l.latitude // "" | tostring) else "" end),
+            (if $l != null then ($l.longitude // "" | tostring) else "" end),
+            (if $l != null then ($l.timezone // "") else "" end),
+            (if $l != null then ($l.updated_at // 0 | tostring) else "" end),
+            (if $l != null then ($l | tojson) else "" end)
         ] | join("\u001f")
     ' "$CONFIG_SETTINGS_JSON" 2>/dev/null)
     if [[ -n "$parsed" ]]; then
-        IFS=$'\x1f' read -r SETTINGS_INTERVAL SETTINGS_LANG SETTINGS_LOC_JSON <<< "$parsed"
+        IFS=$'\x1f' read -r SETTINGS_INTERVAL SETTINGS_LANG SETTINGS_LOC_LAT SETTINGS_LOC_LON SETTINGS_LOC_TZ SETTINGS_LOC_TS SETTINGS_LOC_JSON <<< "$parsed"
     fi
     [[ "$SETTINGS_INTERVAL" =~ ^[0-9]+$ ]] || SETTINGS_INTERVAL=1800
 }
@@ -145,11 +161,10 @@ get_location() {
     local loc_json="$SETTINGS_LOC_JSON"
 
     if [[ -z "$loc_json" || "$loc_json" == "null" ]]; then
-        script_dir="$(dirname "$(realpath "${BASH_SOURCE[0]}")")"
         if [[ "$VERBOSE" == "true" ]]; then
-            loc_json="$("${script_dir}/location.sh" --verbose)"
+            loc_json="$("${SCRIPT_DIR}/location.sh" --verbose)"
         else
-            loc_json="$("${script_dir}/location.sh")"
+            loc_json="$("${SCRIPT_DIR}/location.sh")"
         fi
     fi
     echo "$loc_json"
@@ -220,11 +235,11 @@ curl_meteo() {
     local url="$1" host response status
     host="${url#https://}"
     host="${host%%/*}"
-    response=$(curl -s --fail-with-body --max-time 15 "$url")
+    response=$(curl -s --fail-with-body --connect-timeout 5 --max-time 15 "$url")
     status=$?
     if [[ $status -ne 0 && $status -ne 22 ]]; then
         log_debug "Direct request to ${host} failed with curl exit ${status}, retrying through open-meteo.com..."
-        response=$(curl -s --fail-with-body --max-time 15 --connect-to "${host}:443:open-meteo.com:443" "$url")
+        response=$(curl -s --fail-with-body --connect-timeout 5 --max-time 15 --connect-to "${host}:443:open-meteo.com:443" "$url")
         status=$?
     fi
     printf '%s' "$response"
@@ -233,11 +248,20 @@ curl_meteo() {
 
 get_data() {
     log_debug "Entering get_data routine..."
-    loc_json=$(get_location)
-
-    local loc_fields
-    loc_fields=$(printf '%s' "$loc_json" | jq -r '[(.latitude // "" | tostring), (.longitude // "" | tostring), (.timezone // ""), (.updated_at // 0 | tostring)] | join("\u001f")' 2>/dev/null)
-    IFS=$'\x1f' read -r lat lon tz loc_ts <<< "$loc_fields"
+    if [[ -z "$LOC_ARG" || "$LOC_ARG" == "null" || "$LOC_ARG" == "{}" ]]; then
+        load_general_settings
+    fi
+    if [[ ( -z "$LOC_ARG" || "$LOC_ARG" == "null" || "$LOC_ARG" == "{}" ) && -n "$SETTINGS_LOC_JSON" && "$SETTINGS_LOC_JSON" != "null" ]]; then
+        lat="$SETTINGS_LOC_LAT"
+        lon="$SETTINGS_LOC_LON"
+        tz="$SETTINGS_LOC_TZ"
+        loc_ts="$SETTINGS_LOC_TS"
+    else
+        loc_json=$(get_location)
+        local loc_fields
+        loc_fields=$(printf '%s' "$loc_json" | jq -r '[(.latitude // "" | tostring), (.longitude // "" | tostring), (.timezone // ""), (.updated_at // 0 | tostring)] | join("\u001f")' 2>/dev/null)
+        IFS=$'\x1f' read -r lat lon tz loc_ts <<< "$loc_fields"
+    fi
 
     [[ -z "$lat" || "$lat" == "null" ]] && lat="0.0"
     [[ -z "$lon" || "$lon" == "null" ]] && lon="0.0"
@@ -462,9 +486,15 @@ elif [[ "$ACTION" == "--json" ]]; then
     CACHE_LIMIT="$SETTINGS_INTERVAL"
     PENDING_RETRY_LIMIT=3600
 
-    loc_json=$(get_location)
-    cur_loc_fields=$(printf '%s' "$loc_json" | jq -r '[(.latitude // "" | tostring), (.longitude // "" | tostring), (.updated_at // 0 | tostring)] | join("\u001f")' 2>/dev/null)
-    IFS=$'\x1f' read -r cur_lat cur_lon cur_loc_updated <<< "$cur_loc_fields"
+    if [[ ( -z "$LOC_ARG" || "$LOC_ARG" == "null" || "$LOC_ARG" == "{}" ) && -n "$SETTINGS_LOC_JSON" && "$SETTINGS_LOC_JSON" != "null" ]]; then
+        cur_lat="$SETTINGS_LOC_LAT"
+        cur_lon="$SETTINGS_LOC_LON"
+        cur_loc_updated="$SETTINGS_LOC_TS"
+    else
+        loc_json=$(get_location)
+        cur_loc_fields=$(printf '%s' "$loc_json" | jq -r '[(.latitude // "" | tostring), (.longitude // "" | tostring), (.updated_at // 0 | tostring)] | join("\u001f")' 2>/dev/null)
+        IFS=$'\x1f' read -r cur_lat cur_lon cur_loc_updated <<< "$cur_loc_fields"
+    fi
 
     [[ -z "$cur_lat" || "$cur_lat" == "null" ]] && cur_lat="0.0"
     [[ -z "$cur_lon" || "$cur_lon" == "null" ]] && cur_lon="0.0"
@@ -556,36 +586,36 @@ elif [[ "$ACTION" == "--nav" ]]; then
     fi
 
 elif [[ "$ACTION" == "--icon" ]]; then
-    cat "$json_file" | jq -r '.forecast[0].icon'
+    jq -r '.forecast[0].icon' "$json_file"
 
-elif [[ "$ACTION" == "--temp" ]]; then 
-    t=$(cat "$json_file" | jq -r '.forecast[0].max // empty' 2>/dev/null)
+elif [[ "$ACTION" == "--temp" ]]; then
+    t=$(jq -r '.forecast[0].max // empty' "$json_file" 2>/dev/null)
     echo "${t:---}${UNIT_SYM}"
 
-elif [[ "$ACTION" == "--hex" ]]; then 
-    cat "$json_file" | jq -r '.forecast[0].hex'
+elif [[ "$ACTION" == "--hex" ]]; then
+    jq -r '.forecast[0].hex' "$json_file"
 
 elif [[ "$ACTION" == "--current-icon" ]]; then
-    icon=$(cat "$json_file" | jq -r '.current_icon // empty' 2>/dev/null)
-    if [[ -z "$icon" || "$icon" == "null" ]]; then 
+    icon=$(jq -r '.current_icon // empty' "$json_file" 2>/dev/null)
+    if [[ -z "$icon" || "$icon" == "null" ]]; then
         get_data
-        icon=$(cat "$json_file" | jq -r '.current_icon')
+        icon=$(jq -r '.current_icon' "$json_file")
     fi
     echo "$icon"
 
-elif [[ "$ACTION" == "--current-temp" ]]; then 
-    t=$(cat "$json_file" | jq -r '.current_temp // empty' 2>/dev/null)
-    if [[ -z "$t" || "$t" == "null" ]]; then 
+elif [[ "$ACTION" == "--current-temp" ]]; then
+    t=$(jq -r '.current_temp // empty' "$json_file" 2>/dev/null)
+    if [[ -z "$t" || "$t" == "null" ]]; then
         get_data
-        t=$(cat "$json_file" | jq -r '.current_temp // "--"')
+        t=$(jq -r '.current_temp // "--"' "$json_file")
     fi
     echo "${t}${UNIT_SYM}"
 
 elif [[ "$ACTION" == "--current-hex" ]]; then
-    hex=$(cat "$json_file" | jq -r '.current_hex // empty' 2>/dev/null)
-    if [[ -z "$hex" || "$hex" == "null" ]]; then 
+    hex=$(jq -r '.current_hex // empty' "$json_file" 2>/dev/null)
+    if [[ -z "$hex" || "$hex" == "null" ]]; then
         get_data
-        hex=$(cat "$json_file" | jq -r '.current_hex')
+        hex=$(jq -r '.current_hex' "$json_file")
     fi
     echo "$hex"
 fi

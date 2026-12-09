@@ -98,10 +98,16 @@ if [ "$VIDEO_BACKEND" = "wf-recorder" ]; then
 fi
 
 export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
-SCRIPT_DIR="$(dirname "$(realpath "${BASH_SOURCE[0]}")")"
-source "$SCRIPT_DIR/caching.sh"
-source "$SCRIPT_DIR/i18n.sh"
+if [ -n "${SERPANTINUM_DIR:-}" ] && [ -f "$SERPANTINUM_DIR/scripts/caching.sh" ]; then
+    SCRIPT_DIR="$SERPANTINUM_DIR/scripts"
+elif [[ "${BASH_SOURCE[0]}" == /* && ! -L "${BASH_SOURCE[0]}" ]]; then
+    SCRIPT_DIR="${BASH_SOURCE[0]%/*}"
+else
+    SCRIPT_DIR="$(dirname "$(realpath "${BASH_SOURCE[0]}")")"
+fi
+QS_CACHE_FAST=1 source "$SCRIPT_DIR/caching.sh"
 source "$SCRIPT_DIR/config.sh"
+source "$SCRIPT_DIR/i18n.sh"
 [ "${SERPANTINUM_SET_RHI_BACKEND:-}" = "1" ] && unset QSG_RHI_BACKEND SERPANTINUM_SET_RHI_BACKEND
 [ "${SERPANTINUM_SET_VK_DISABLE:-}" = "1" ] && unset VK_LOADER_DRIVERS_DISABLE SERPANTINUM_SET_VK_DISABLE
 qs_ensure_cache "screenshot"
@@ -257,11 +263,18 @@ if [ -n "${XDG_RUNTIME_DIR:-}" ] && [ -n "${QS_RUN_RECORDING:-}" ]; then
 else
     CACHE_DIR="$QS_CACHE_RECORDING"
 fi
-mkdir -p "$CACHE_DIR"
-SAVE_DIR="$(get_setting "screenshotDir" "")"
-[ -z "$SAVE_DIR" ] && SAVE_DIR="$(xdg_user_dir PICTURES Pictures)/Screenshots"
-RECORD_DIR="$(xdg_user_dir VIDEOS Videos)/Recordings"
-mkdir -p "$SAVE_DIR" "$RECORD_DIR"
+[[ -d "$CACHE_DIR" ]] || mkdir -p "$CACHE_DIR"
+
+resolve_save_dir() {
+    SAVE_DIR="$(get_setting "screenshotDir" "")"
+    [ -z "$SAVE_DIR" ] && SAVE_DIR="$(xdg_user_dir PICTURES Pictures)/Screenshots"
+    [[ -d "$SAVE_DIR" ]] || mkdir -p "$SAVE_DIR"
+}
+
+resolve_record_dir() {
+    RECORD_DIR="$(xdg_user_dir VIDEOS Videos)/Recordings"
+    [[ -d "$RECORD_DIR" ]] || mkdir -p "$RECORD_DIR"
+}
 
 REQUIRED_CMDS=("grim" "wl-copy" "quickshell")
 [ "$EDIT_MODE" = true ] && REQUIRED_CMDS+=("satty")
@@ -310,6 +323,7 @@ if [ -f "$CACHE_DIR/rec_pid" ]; then
         kill -9 "$REC_PID" 2>/dev/null
         
         if [ -f "$FINAL_FILE" ]; then
+            resolve_record_dir
             (
                 VIDEO_THUMB="$QS_RUN_SCREENSHOT/thumb_$$.png"
                 if command -v ffmpeg &> /dev/null; then
@@ -678,12 +692,11 @@ if [ "$OCR_MODE" = true ]; then
     exit 0
 fi
 
-time=$(date +'%Y-%m-%d-%H%M%S')
-FILENAME="$SAVE_DIR/Screenshot_$time.png"
-VID_FILENAME="$RECORD_DIR/Recording_$time.mp4"
-
 if [ "$FULL_MODE" = true ] || [ -n "$GEOMETRY" ]; then
     if [ "$RECORD_MODE" = true ]; then
+        resolve_record_dir
+        time=$(date +'%Y-%m-%d-%H%M%S')
+        VID_FILENAME="$RECORD_DIR/Recording_$time.mp4"
         if [ "$VIDEO_BACKEND" = "wf-recorder" ]; then
             WF_ARGS=(-f "$VID_FILENAME")
             if [ -n "$GEOMETRY" ]; then
@@ -803,6 +816,10 @@ if [ "$FULL_MODE" = true ] || [ -n "$GEOMETRY" ]; then
     else
         grim -l 0 "$TMP_SCREENSHOT"
     fi
+
+    resolve_save_dir
+    time=$(date +'%Y-%m-%d-%H%M%S')
+    FILENAME="$SAVE_DIR/Screenshot_$time.png"
 
     if [ "$EDIT_MODE" = true ]; then
         GSK_RENDERER=gl satty --filename "$TMP_SCREENSHOT" --output-filename "$FILENAME" --init-tool brush --copy-command "wl-copy --type image/png"

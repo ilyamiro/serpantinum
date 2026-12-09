@@ -28,7 +28,9 @@ get_current_language() {
     fi
 
     local lang=""
-    if command -v get_setting &>/dev/null; then
+    if [[ -n "${CONFIG_SETTINGS_JSON:-}" && -s "$CONFIG_SETTINGS_JSON" ]]; then
+        lang="$(jq -r '.general.language // empty' "$CONFIG_SETTINGS_JSON" 2>/dev/null)"
+    elif command -v get_setting &>/dev/null; then
         lang="$(get_setting "general" '{}' | jq -r '.language // empty' 2>/dev/null)"
     fi
 

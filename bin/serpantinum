@@ -1,12 +1,42 @@
 #!/usr/bin/env bash
 
-BIN_DIR="$(dirname "$(realpath "${BASH_SOURCE[0]}")")"
-TREE_ROOT="$(dirname "$BIN_DIR")"
-if [ "$(basename "$(dirname "$TREE_ROOT")")" = "versions" ]; then
+_src="${BASH_SOURCE[0]}"
+if [[ "$_src" == /* && ! -L "$_src" && "$_src" != *//* && "$_src" != */./* && "$_src" != */../* && "$_src" != */. && "$_src" != */.. ]]; then
+    BIN_DIR="${_src%/*}"
+    : "${BIN_DIR:=/}"
+    TREE_ROOT="${BIN_DIR%/*}"
+    : "${TREE_ROOT:=/}"
+    if [[ -L "$BIN_DIR" || -L "$TREE_ROOT" ]]; then
+        BIN_DIR="$(cd -P -- "$BIN_DIR" && pwd -P)"
+        TREE_ROOT="${BIN_DIR%/*}"
+        : "${TREE_ROOT:=/}"
+    fi
+elif [[ "$_src" == */* && ! -L "$_src" ]]; then
+    BIN_DIR="$(cd -P -- "${_src%/*}" && pwd -P)"
+    TREE_ROOT="${BIN_DIR%/*}"
+    : "${TREE_ROOT:=/}"
+else
+    _src="$(realpath "$_src")"
+    BIN_DIR="${_src%/*}"
+    : "${BIN_DIR:=/}"
+    TREE_ROOT="${BIN_DIR%/*}"
+    : "${TREE_ROOT:=/}"
+fi
+_parent="${TREE_ROOT%/*}"
+if [[ "${_parent##*/}" == "versions" ]]; then
+    _base="${_parent%/*}"
+    if [[ -n "$SERPANTINUM_DIR" && "$SERPANTINUM_DIR" != "${_base}"/* ]]; then
+        BIN_DIR="$(cd -P -- "$BIN_DIR" && pwd -P)"
+        TREE_ROOT="${BIN_DIR%/*}"
+        : "${TREE_ROOT:=/}"
+        _parent="${TREE_ROOT%/*}"
+        _base="${_parent%/*}"
+    fi
     case "$SERPANTINUM_DIR" in
-        "$(dirname "$(dirname "$TREE_ROOT")")"/*) unset SERPANTINUM_DIR ;;
+        "${_base}"/*) unset SERPANTINUM_DIR ;;
     esac
 fi
+unset _src _parent _base
 if [ -z "$SERPANTINUM_DIR" ] || [ ! -f "$SERPANTINUM_DIR/scripts/caching.sh" ]; then
     export SERPANTINUM_DIR="$TREE_ROOT/src"
 fi
@@ -57,7 +87,8 @@ if [[ "$1" == "msg" && -n "$2" && "$2" != "-h" && "$2" != "--help" ]]; then
     ensure_daemon
     shift
     [[ "$1" == "workspace" ]] && shift
-    exec "$SERPANTINUM_DIR/scripts/qs_manager.sh" "$@"
+    source "$SERPANTINUM_DIR/scripts/qs_manager.sh" "$@"
+    exit $?
 fi
 
 case "$1" in
@@ -67,15 +98,40 @@ case "$1" in
         ;;
     volume)
         shift
-        exec "$SERPANTINUM_DIR/scripts/volume.sh" "$@"
+        source "$SERPANTINUM_DIR/scripts/volume.sh" "$@"
+        exit $?
         ;;
     lock)
         shift
-        exec "$SERPANTINUM_DIR/scripts/lock.sh" "$@"
+        source "$SERPANTINUM_DIR/scripts/lock.sh" "$@"
+        exit $?
         ;;
     reload)
         shift
-        exec "$SERPANTINUM_DIR/scripts/reload.sh" "$@"
+        source "$SERPANTINUM_DIR/scripts/reload.sh" "$@"
+        exit $?
+        ;;
+    exit|suspend|hibernate|reboot|poweroff)
+        if [ -f "$SERPANTINUM_DIR/scripts/system/$1.sh" ]; then
+            _cmd="$1"
+            shift
+            source "$SERPANTINUM_DIR/scripts/system/${_cmd}.sh" "$@"
+            exit $?
+        fi
+        ;;
+    redactor|weather|location|screenshot|location_manual|gamma|settings)
+        if [ -f "$SERPANTINUM_DIR/scripts/$1.sh" ]; then
+            _cmd="$1"
+            shift
+            source "$SERPANTINUM_DIR/scripts/${_cmd}.sh" "$@"
+            exit $?
+        fi
+        ;;
+    colorpicker)
+        ensure_daemon
+        shift
+        source "$SERPANTINUM_DIR/scripts/screenshot.sh" --color-picker "$@"
+        exit $?
         ;;
     update)
         shift
@@ -90,7 +146,7 @@ case "$1" in
         ;;
 esac
 
-source "$SERPANTINUM_DIR/scripts/caching.sh"
+QS_CACHE_FAST=1 source "$SERPANTINUM_DIR/scripts/caching.sh"
 source "$SERPANTINUM_DIR/scripts/config.sh"
 source "$SERPANTINUM_DIR/scripts/i18n.sh"
 
@@ -144,7 +200,8 @@ get_installed_version() {
     echo "$ver"
 }
 
-current_lang_setting="$(get_setting "general" '{}' | jq -r '.language // empty')"
+_config_ensure_settings
+current_lang_setting="$(jq -r '.general.language // empty' "$CONFIG_SETTINGS_JSON" 2>/dev/null)"
 if [ -z "$current_lang_setting" ]; then
     env_lang="${LANGUAGE:-${LANG:-en}}"
     env_lang_short="${env_lang:0:2}"
@@ -329,7 +386,7 @@ cli_cfg_apply() {
     shift
     _config_ensure_settings
     local tmp="${CONFIG_SETTINGS_JSON}.tmp"
-    if jq "$@" "$filter" "$CONFIG_SETTINGS_JSON" > "$tmp" 2>/dev/null && jq . "$tmp" >/dev/null 2>&1; then
+    if jq "$@" "$filter" "$CONFIG_SETTINGS_JSON" > "$tmp" 2>/dev/null && [ -s "$tmp" ]; then
         mv "$tmp" "$CONFIG_SETTINGS_JSON"
     else
         rm -f "$tmp"
@@ -345,13 +402,7 @@ cli_cfg_get() {
 }
 
 cli_cfg_set() {
-    local value
-    if [ -n "$2" ] && printf '%s' "$2" | jq . >/dev/null 2>&1; then
-        value="$2"
-    else
-        value="$(jq -Rn --arg v "$2" '$v')"
-    fi
-    cli_cfg_apply 'setpath($p | split("."); $v)' --arg p "$1" --argjson v "$value"
+    cli_cfg_apply 'setpath($p | split("."); (if $raw == "" then "" else (try ($raw | fromjson) catch $raw) end))' --arg p "$1" --arg raw "$2"
 }
 
 cli_config() {
