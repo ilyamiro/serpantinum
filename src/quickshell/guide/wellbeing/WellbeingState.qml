@@ -386,6 +386,7 @@ GuideTab {
             liveFileReader.reload();
         }
         onLoaded: {
+            liveRetryTimer.stop();
             if (!tabRoot.liveReadPending) return;
             tabRoot.liveReadPending = false;
             let raw = liveFileReader.text().trim();
@@ -399,7 +400,20 @@ GuideTab {
                 tabRoot.lastLiveRaw = "";
             }
         }
-        onLoadFailed: tabRoot.liveReadPending = false
+        onLoadFailed: {
+            tabRoot.liveReadPending = false;
+            if (tabRoot.watchLiveFile) liveRetryTimer.restart();
+        }
+    }
+
+    Timer {
+        id: liveRetryTimer
+        interval: 2000
+        onTriggered: {
+            if (!tabRoot.watchLiveFile) return;
+            tabRoot.liveReadPending = true;
+            liveFileReader.reload();
+        }
     }
 
     Timer {

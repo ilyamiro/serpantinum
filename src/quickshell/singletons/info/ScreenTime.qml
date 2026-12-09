@@ -204,7 +204,19 @@ RefCountedService {
         onFileChanged: {
             if (root.active) stateFile.reload();
         }
-        onLoaded: root.parse(stateFile.text())
-        onLoadFailed: root.clear()
+        onLoaded: {
+            retryTimer.stop();
+            root.parse(stateFile.text());
+        }
+        onLoadFailed: {
+            root.clear();
+            if (root.active) retryTimer.restart();
+        }
+    }
+
+    Timer {
+        id: retryTimer
+        interval: 2000
+        onTriggered: if (root.active) stateFile.reload()
     }
 }
