@@ -47,6 +47,7 @@ ShellOverlayWindow {
     FileView {
         id: currentWidgetFile
         path: (typeof Caching !== "undefined" && Caching.runDir) ? (Caching.runDir + "/current_widget") : ""
+        preload: false
         blockWrites: true
         printErrors: false
     }

@@ -68,7 +68,7 @@ RefCountedService {
     }
 
     Connections {
-        target: NiriState
+        target: Compositor.name === "niri" ? NiriState : null
         enabled: Compositor.name === "niri" && root.active
         function onKeyboardLayoutChanged() { root.applyNiriLayout(); }
         function onShortKeyboardLayoutChanged() { root.applyNiriLayout(); }
@@ -88,7 +88,7 @@ RefCountedService {
     }
 
     Connections {
-        target: SwayState
+        target: Compositor.name === "sway" ? SwayState : null
         enabled: Compositor.name === "sway" && root.active
         function onKeyboardLayoutChanged() { root.applySwayLayout(); }
         function onShortKeyboardLayoutChanged() { root.applySwayLayout(); }
@@ -101,7 +101,7 @@ RefCountedService {
     }
 
     Connections {
-        target: MangoState
+        target: Compositor.name === "mango" ? MangoState : null
         enabled: Compositor.name === "mango" && root.active
         function onKeyboardLayoutChanged() { root.applyMangoLayout(); }
         function onKeyboardReadyChanged() { root.applyMangoLayout(); }
@@ -113,7 +113,7 @@ RefCountedService {
     }
 
     Connections {
-        target: UmbrielState
+        target: Compositor.name === "umbriel" ? UmbrielState : null
         enabled: Compositor.name === "umbriel" && root.active
         function onKeyboardLayoutChanged() { root.applyUmbrielLayout(); }
         function onKeyboardReadyChanged() { root.applyUmbrielLayout(); }

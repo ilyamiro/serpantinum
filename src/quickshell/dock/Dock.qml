@@ -34,9 +34,13 @@ Scope {
                     active: dockRoot.dockEnabled
 
                     Scope {
-                        DockExclusionWindow {
-                            modelData: dockScope.modelData
-                            dockWindow: dockPanel
+                        LazyLoader {
+                            active: dockPanel.dockExclusive
+
+                            DockExclusionWindow {
+                                modelData: dockScope.modelData
+                                dockWindow: dockPanel
+                            }
                         }
 
                         DockWindow {

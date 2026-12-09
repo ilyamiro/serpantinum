@@ -208,6 +208,7 @@ Item {
                     if (trimmed.length > 0) {
                         let parsed = JSON.parse(trimmed);
                         if (parsed && typeof parsed === "object") {
+                            config.lastWrittenContent = JSON.stringify(parsed, null, 2);
                             if (!config.areEqual(config.rawSettings, parsed)) {
                                 config.rawSettings = parsed;
                                 config.settingsLoaded();
@@ -228,8 +229,10 @@ Item {
     }
 
     Component.onDestruction: {
+        if (!dataReady) return;
         let targetObj = pendingPayload !== null ? pendingPayload : rawSettings;
         let str = JSON.stringify(targetObj, null, 2);
+        if (pendingPayload === null && (str === lastWrittenContent || (lastWrittenContent === "" && str === "{}"))) return;
         lastWrittenContent = str;
         Quickshell.execDetached(["bash", "-c", writerScript, "_", settingsJsonPath, str + "\n"]);
     }

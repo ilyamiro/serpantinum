@@ -109,6 +109,9 @@ Item {
 
     function subscribe() {
         subscribers++;
+        if (root.hasLyrics || root.isMediaActive) {
+            syncPositionNow();
+        }
         triggerSearch();
     }
 
@@ -269,8 +272,26 @@ Item {
 
     onCurrentPositionChanged: root.nextBoundaryTime = root.computeNextBoundary()
 
+    function syncPositionNow() {
+        let pos = -1;
+        if (root.player) {
+            if (typeof root.player.positionChanged === "function") {
+                root.player.positionChanged();
+            }
+            pos = root.player.position;
+        } else {
+            pos = MprisController.livePosition;
+        }
+        if (typeof pos === "number" && isFinite(pos) && pos >= 0) {
+            root.polledPosition = pos;
+            root.currentPosition = pos;
+        }
+    }
+
     function refreshForLyrics() {
-        if (root.hasLyrics && positionTimer.running) root.currentPosition = root.polledPosition;
+        if (root.hasLyrics && root.subscribers > 0) {
+            root.syncPositionNow();
+        }
         root.nextBoundaryTime = root.computeNextBoundary();
     }
 
@@ -281,7 +302,7 @@ Item {
         id: positionTimer
         interval: 100
         repeat: true
-        running: root.subscribers > 0 && root.isMediaActive && (root.player ? root.player.isPlaying : false)
+        running: root.subscribers > 0 && root.hasLyrics && root.isMediaActive && (root.player ? root.player.isPlaying : false)
         onRunningChanged: {
             if (running) positionTimer.interval = 25;
         }
@@ -294,11 +315,7 @@ Item {
             } else {
                 root.applyPosition(MprisController.livePosition);
             }
-            if (!root.hasLyrics) {
-                positionTimer.interval = 250;
-            } else {
-                positionTimer.interval = (root.nextBoundaryTime - root.polledPosition < 0.3) ? 25 : 100;
-            }
+            positionTimer.interval = (root.nextBoundaryTime - root.polledPosition < 0.3) ? 25 : 100;
         }
     }
 
@@ -315,6 +332,7 @@ Item {
 
     Connections {
         target: MprisController
+        enabled: root.subscribers > 0
         function onLivePositionChanged() {
             if (!root.player || !root.player.isPlaying) {
                 root.currentPosition = MprisController.livePosition;
@@ -329,6 +347,7 @@ Item {
 
     Connections {
         target: root.player
+        enabled: root.subscribers > 0
         function onPositionChanged() {
             if (!root.player) return;
             if (root.player.isPlaying) {

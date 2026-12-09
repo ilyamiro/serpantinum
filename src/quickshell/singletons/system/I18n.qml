@@ -45,8 +45,7 @@ Item {
     FileView {
         id: fallbackFileView
         path: root.i18nDir + "/en.json"
-        watchChanges: true
-        onFileChanged: reload()
+        watchChanges: false
         onLoaded: {
             let txt = typeof text === "function" ? text() : text;
             if (txt && txt.trim().length > 0) {
@@ -61,8 +60,7 @@ Item {
     FileView {
         id: langFileView
         path: root.currentLang !== "en" ? (root.i18nDir + "/" + root.currentLang + ".json") : ""
-        watchChanges: true
-        onFileChanged: reload()
+        watchChanges: false
         onLoaded: {
             let txt = typeof text === "function" ? text() : text;
             if (txt && txt.trim().length > 0) {

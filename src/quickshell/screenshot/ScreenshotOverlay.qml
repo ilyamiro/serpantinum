@@ -437,26 +437,31 @@ ShellOverlayWindow {
     FileView {
         id: audioPrefsWriter
         path: Caching.getStateDir("screenshot") + "/audio_prefs"
+        preload: false
     }
 
     FileView {
         id: videoModeFile
         path: Caching.getCacheDir("screenshot") + "/video_mode"
+        preload: false
     }
 
     FileView {
         id: videoBackendFile
         path: Caching.getCacheDir("screenshot") + "/video_backend"
+        preload: false
     }
 
     FileView {
         id: geometryFile
         path: Caching.getCacheDir("screenshot") + "/geometry"
+        preload: false
     }
 
     FileView {
         id: geometryVideoFile
         path: Caching.getCacheDir("screenshot") + "/geometry_video"
+        preload: false
     }
 
     FileView {

@@ -400,9 +400,17 @@ Item {
             anchors.fill: parent
             radius: parent.radius
             color: "#ffffff"
-            visible: !glass.active
+            visible: !glass.active && root.flashOpacity > 0.001
             opacity: root.flashOpacity
-            PropertyAnimation on opacity { id: btnFlashAnim; to: 0; duration: 400; easing.type: Easing.OutExpo }
+        }
+
+        NumberAnimation {
+            id: btnFlashAnim
+            target: root
+            property: "flashOpacity"
+            to: 0
+            duration: 400
+            easing.type: Easing.OutExpo
         }
 
         SequentialAnimation {
@@ -478,7 +486,6 @@ Item {
                 id: popupBg
                 radius: Math.min(root.cornerRadius, 16)
                 color: popupGlass.active ? "transparent" : root.dropdownColor
-                layer.enabled: !ThemeBackend.liquidGlass
                 property var glassBackdropItem: root.glassBackdrop
 
                 GlassFill {
@@ -720,9 +727,17 @@ Item {
                         anchors.fill: parent
                         radius: parent.radius
                         color: "#ffffff"
-                        visible: !delegateGlass.active
+                        visible: !delegateGlass.active && delegateRect.flashOpacity > 0.001
                         opacity: delegateRect.flashOpacity
-                        PropertyAnimation on opacity { id: itemFlashAnim; to: 0; duration: 400; easing.type: Easing.OutExpo }
+                    }
+
+                    NumberAnimation {
+                        id: itemFlashAnim
+                        target: delegateRect
+                        property: "flashOpacity"
+                        to: 0
+                        duration: 400
+                        easing.type: Easing.OutExpo
                     }
 
                     Text {

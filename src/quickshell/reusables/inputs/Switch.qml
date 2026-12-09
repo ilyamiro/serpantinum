@@ -309,7 +309,15 @@ Item {
             opacity: root.flashOpacity
             visible: !baseGlass.active && root.flashOpacity > 0.001
             z: 2
-            PropertyAnimation on opacity { id: btnFlashAnim; to: 0; duration: 400; easing.type: Easing.OutExpo }
+        }
+
+        NumberAnimation {
+            id: btnFlashAnim
+            target: root
+            property: "flashOpacity"
+            to: 0
+            duration: 400
+            easing.type: Easing.OutExpo
         }
     }
 
