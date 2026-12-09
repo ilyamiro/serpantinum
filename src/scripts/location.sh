@@ -122,6 +122,34 @@ try_ipwhois() {
     return 1
 }
 
+try_ip2location() {
+    log_debug "ipwho.is failed. Falling back to ip2location.io..."
+    local resp
+    resp="$(curl -s --max-time 5 "https://api.ip2location.io/" 2>/dev/null)"
+    if echo "$resp" | jq -e '(.error | not) and .latitude != null and .longitude != null' >/dev/null 2>&1; then
+        echo "$resp" | jq -c '{
+            ip: (.ip // null),
+            latitude: .latitude,
+            longitude: .longitude,
+            city: (.city_name // null),
+            region: (.region_name // null),
+            region_code: null,
+            country_name: (.country_name // null),
+            country_code: (.country_code // null),
+            postal: (.zip_code // null),
+            timezone: null,
+            utc_offset: (.time_zone // null),
+            currency: null,
+            languages: null,
+            asn: (if .asn then "AS" + .asn else null end),
+            org: (.as // null),
+            source: "ip2location.io"
+        }'
+        return 0
+    fi
+    return 1
+}
+
 fetch_ip_location() {
     local res
     if res="$(try_ipapi)" && [[ -n "$res" ]]; then
@@ -133,6 +161,10 @@ fetch_ip_location() {
         return 0
     fi
     if res="$(try_ipwhois)" && [[ -n "$res" ]]; then
+        echo "$res"
+        return 0
+    fi
+    if res="$(try_ip2location)" && [[ -n "$res" ]]; then
         echo "$res"
         return 0
     fi
