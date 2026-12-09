@@ -26,6 +26,16 @@ render_wallpaper_progress() {
 }
 
 get_wallpaper_dir() {
+    local settings="${XDG_CONFIG_HOME:-$HOME/.config}/serpantinum/settings.json"
+    local saved=""
+    if [ -s "$settings" ] && command -v jq &>/dev/null; then
+        saved="$(jq -r '[.wallpaperDir, .wallpaper_dir] | map(select(type == "string" and length > 0)) | .[0] // ""' "$settings" 2>/dev/null || true)"
+    fi
+    if [ -n "$saved" ]; then
+        echo "$saved"
+        return 0
+    fi
+
     local user_pics=""
     if [ -f "$HOME/.config/user-dirs.dirs" ]; then
         user_pics=$(grep '^XDG_PICTURES_DIR' "$HOME/.config/user-dirs.dirs" 2>/dev/null | cut -d= -f2 | tr -d '"' | sed "s|\$HOME|$HOME|g")
@@ -284,12 +294,12 @@ install_wallpapers() {
 
         if [ "$total" -gt 0 ]; then
             for file in "${files[@]}"; do
-                mv -f "$file" "$wallpaper_dir/" 2>/dev/null || cp "$file" "$wallpaper_dir/" 2>/dev/null || true
+                mv -f "$file" "$wallpaper_dir/" 2>/dev/null || cp "$file" "$wallpaper_dir/" 2>/dev/null || continue
                 count=$((count + 1))
                 render_wallpaper_progress "$count" "$total" "$progress_label"
             done
             echo ""
-            if [ "$used_release_tag" = true ] && [ -n "$tag" ]; then
+            if [ "$used_release_tag" = true ] && [ -n "$tag" ] && [ "$count" -eq "$total" ]; then
                 mkdir -p "$(dirname "$(wallpapers_version_stamp)")"
                 printf '%s\n' "${tag#v}" > "$(wallpapers_version_stamp)"
             fi
@@ -307,7 +317,7 @@ install_wallpapers() {
 
         if [ "$total" -gt 0 ]; then
             for pic in "${random_pics[@]}"; do
-                mv -f "$pic" "$wallpaper_dir/" 2>/dev/null || cp "$pic" "$wallpaper_dir/" 2>/dev/null || true
+                mv -f "$pic" "$wallpaper_dir/" 2>/dev/null || cp "$pic" "$wallpaper_dir/" 2>/dev/null || continue
                 count=$((count + 1))
                 render_wallpaper_progress "$count" "$total" "$progress_label"
             done
