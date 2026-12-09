@@ -66,7 +66,7 @@ xdg_user_dir() {
         dir="$(xdg-user-dir "$kind" 2>/dev/null)"
     fi
 
-    if [ -z "$dir" ] || [ "$dir" = "$HOME" ]; then
+    if [ -z "${dir%/}" ] || [ "${dir%/}" = "$HOME" ]; then
         local dirs_file="${XDG_CONFIG_HOME:-$HOME/.config}/user-dirs.dirs"
         if [ -f "$dirs_file" ]; then
             line="$(grep -m1 "^[[:space:]]*${var}[[:space:]]*=" "$dirs_file" 2>/dev/null || true)"
@@ -80,11 +80,16 @@ xdg_user_dir() {
         fi
     fi
 
+    # xdg-user-dirs writes "$HOME/" when the Videos folder is disabled, and an
+    # explicitly set XDG_VIDEOS_DIR may also carry a trailing slash. Normalize
+    # it so both are treated as HOME and fall back to the usable folder.
+    dir="${dir%/}"
+
     if [ -z "$dir" ] || [ "$dir" = "$HOME" ]; then
         dir="$HOME/$fallback"
     fi
 
-    printf '%s\n' "${dir%/}"
+    printf '%s\n' "$dir"
 }
 
 if [ "$VIDEO_BACKEND" = "wf-recorder" ]; then
