@@ -131,6 +131,55 @@ class TestCrashGuardSessionCheck(unittest.TestCase):
         self.assertIn('[ "$STOP_REQUESTED" = false ] && session_is_alive', guard)
 
 
+class TestDaemonSingleInstance(unittest.TestCase):
+    def helpers_src(self) -> str:
+        body = DAEMON.read_text(encoding="utf-8")
+        parts = []
+        for name in ("is_alive", "is_daemon", "lock_holder"):
+            match = re.search(rf"^{name}\(\) \{{\n.*?^\}}\n", body, re.S | re.M)
+            self.assertIsNotNone(match, name)
+            parts.append(match.group(0))
+        return "".join(parts)
+
+    def run_helpers(self, script: str, lock: Path) -> str:
+        proc = subprocess.run(
+            ["bash", "-c", self.helpers_src() + script, "_", str(lock)],
+            capture_output=True,
+            text=True,
+            timeout=10,
+        )
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        return proc.stdout.strip()
+
+    def test_lock_holder_finds_the_daemon_holding_the_lock(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            lock = Path(tmp) / "serpantinumd.lock"
+            fake_daemon = Path(tmp) / "serpantinumd"
+            fake_daemon.write_text('exec 9>"$1"\nflock -n 9 || exit 1\nwhile :; do sleep 0.1; done\n', encoding="utf-8")
+            holder = subprocess.Popen(["bash", str(fake_daemon), str(lock)])
+            opener = None
+            try:
+                deadline = time.monotonic() + 5
+                while time.monotonic() < deadline and self.run_helpers('lock_holder "$1"', lock) != str(holder.pid):
+                    time.sleep(0.05)
+                opener = subprocess.Popen(["bash", "-c", 'exec 9>"$1"; exec sleep 30', "_", str(lock)])
+                time.sleep(0.2)
+                self.assertEqual(self.run_helpers('lock_holder "$1"', lock), str(holder.pid))
+                self.assertEqual(self.run_helpers(f"is_daemon {holder.pid} && echo yes || echo no", lock), "yes")
+                self.assertEqual(self.run_helpers(f"is_daemon {opener.pid} && echo yes || echo no", lock), "no")
+            finally:
+                holder.kill()
+                holder.wait()
+                if opener is not None:
+                    opener.kill()
+                    opener.wait()
+            self.assertEqual(self.run_helpers('lock_holder "$1"', lock), "")
+
+    def test_lock_file_is_never_deleted_while_a_daemon_may_hold_it(self):
+        for script in (DAEMON, REPO / "bin" / "serpantinum"):
+            self.assertNotIn('rm -f "/tmp/serpantinumd.lock"', script.read_text(encoding="utf-8"), script.name)
+
+
 class TestWhatsNewCheck(unittest.TestCase):
     def check(self, installed: str, release: str, seen: str | None) -> str:
         with tempfile.TemporaryDirectory() as tmp:

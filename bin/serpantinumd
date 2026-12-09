@@ -35,6 +35,26 @@ is_alive() {
     return 0
 }
 
+is_daemon() {
+    is_alive "$1" || return 1
+    local cmdline
+    cmdline="$(tr '\0' ' ' < "/proc/$1/cmdline" 2>/dev/null)"
+    [[ "$cmdline" == *serpantinumd* ]]
+}
+
+lock_holder() {
+    local fd pid
+    for fd in /proc/[0-9]*/fd/9; do
+        [ "$(readlink "$fd" 2>/dev/null)" = "$1" ] || continue
+        pid="${fd#/proc/}"
+        pid="${pid%%/*}"
+        if grep -q '^lock:.*FLOCK' "/proc/$pid/fdinfo/9" 2>/dev/null; then
+            echo "$pid"
+            return
+        fi
+    done
+}
+
 terminate_and_wait() {
     local pid="$1"
     local timeout="${2:-2}"
@@ -172,7 +192,6 @@ if [ "$COMMAND" == "stop" ]; then
     command -v serpantinum-audio >/dev/null 2>&1 && serpantinum-audio ctl quit >/dev/null 2>&1
 
     rm -f "/tmp/serpantinumd.pid" 2>/dev/null
-    rm -f "/tmp/serpantinumd.lock" 2>/dev/null
     echo "$(t "daemon.cli.stopped")"
     exit 0
 fi
@@ -233,6 +252,13 @@ if [ "$COMMAND" == "start" ]; then
             exit 1
         fi
 
+        holder_pid="$(lock_holder "/tmp/serpantinumd.lock")"
+        if is_daemon "$holder_pid"; then
+            echo "$holder_pid" > "/tmp/serpantinumd.pid"
+            echo "$(t "daemon.already_running")"
+            exit 1
+        fi
+
         pkill -KILL -f "serpantinum-core screentime track" 2>/dev/null
         if [ -n "$MAIN_QML" ]; then
             pkill -KILL -f "quickshell.*$MAIN_QML" 2>/dev/null
@@ -243,6 +269,13 @@ if [ "$COMMAND" == "start" ]; then
             echo "$(t "daemon.already_running")"
             exit 1
         fi
+    fi
+
+    existing_pid=""
+    [ -f "/tmp/serpantinumd.pid" ] && existing_pid="$(cat "/tmp/serpantinumd.pid" 2>/dev/null)"
+    if [ -n "$existing_pid" ] && [ "$existing_pid" != "$$" ] && is_daemon "$existing_pid"; then
+        echo "$(t "daemon.already_running")"
+        exit 1
     fi
 
     echo $$ > "/tmp/serpantinumd.pid"
@@ -282,7 +315,6 @@ if [ "$COMMAND" == "start" ]; then
         trap - SIGINT SIGTERM SIGHUP EXIT
         exec 9>&- 2>/dev/null
         rm -f "/tmp/serpantinumd.pid" 2>/dev/null
-        rm -f "/tmp/serpantinumd.lock" 2>/dev/null
         unset SERPANTINUM_DIR MAIN_QML
         exec "$BASE_DIR/current/bin/serpantinumd" "${DAEMON_ARGS[@]}"
     }
@@ -299,8 +331,7 @@ if [ "$COMMAND" == "start" ]; then
         stop_children
 
         exec 9>&- 2>/dev/null
-        rm -f "/tmp/serpantinumd.pid" 2>/dev/null
-        rm -f "/tmp/serpantinumd.lock" 2>/dev/null
+        [ "$(cat "/tmp/serpantinumd.pid" 2>/dev/null)" = "$$" ] && rm -f "/tmp/serpantinumd.pid" 2>/dev/null
         exit 0
     }
 
@@ -337,6 +368,10 @@ if [ "$COMMAND" == "start" ]; then
                 exec_current_daemon
             fi
         fi
+    fi
+
+    if [ -n "$BASE_DIR" ] && [ -x "$BASE_DIR/current/bin/serpantinumd" ] && [ "$(realpath "$BASE_DIR/current" 2>/dev/null)" != "$TREE_ROOT" ]; then
+        exec_current_daemon
     fi
 
     [ "$VERBOSE" = true ] && echo "$(t "daemon.launching")"
