@@ -50,9 +50,12 @@ float fbm(vec2 p) {
     float v = 0.0;
     v += 0.50 * noise(p);
     v += 0.28 * noise(p * 2.13 + vec2(17.3, 9.2));
-    v += 0.14 * noise(p * 4.47 + vec2(31.7, 43.1));
-    v += 0.08 * noise(p * 9.11 + vec2(11.9, 67.4));
+    v += 0.22 * noise(p * 4.47 + vec2(31.7, 43.1));
     return v;
+}
+
+float fbm2(vec2 p) {
+    return 0.64 * noise(p) + 0.36 * noise(p * 2.13 + vec2(17.3, 9.2));
 }
 
 float evalMinDist(vec2 p, vec3 p0, vec3 p1, vec3 p2, vec3 p3) {
@@ -110,16 +113,11 @@ void main() {
     maxD = max(maxD, evalMinDist(vec2(aspect, 0.0), pt0, pt1, pt2, pt3));
     maxD = max(maxD, evalMinDist(vec2(0.0, 1.0), pt0, pt1, pt2, pt3));
     maxD = max(maxD, evalMinDist(vec2(aspect, 1.0), pt0, pt1, pt2, pt3));
-    maxD = max(maxD, evalMinDist(vec2(aspect * 0.5, 0.0), pt0, pt1, pt2, pt3));
-    maxD = max(maxD, evalMinDist(vec2(aspect * 0.5, 1.0), pt0, pt1, pt2, pt3));
-    maxD = max(maxD, evalMinDist(vec2(0.0, 0.5), pt0, pt1, pt2, pt3));
-    maxD = max(maxD, evalMinDist(vec2(aspect, 0.5), pt0, pt1, pt2, pt3));
-    maxD = max(maxD, evalMinDist(vec2(aspect * 0.5, 0.5), pt0, pt1, pt2, pt3));
 
     vec2 seedOff = vec2(hash1(seed * 19.1 + 3.3), hash1(seed * 29.7 + 8.1)) * 17.0;
     vec2 warp = vec2(
-        fbm(p * 3.1 + seedOff),
-        fbm(p * 3.1 + seedOff + vec2(13.7, 29.3))
+        fbm2(p * 3.1 + seedOff),
+        fbm2(p * 3.1 + seedOff + vec2(13.7, 29.3))
     ) - 0.5;
     float detail = fbm(p * 6.4 + warp * 1.45 + seedOff * 0.5);
     float fine = noise(p * 24.0 + warp * 2.5 + seedOff);
@@ -155,34 +153,38 @@ void main() {
         shot.rgb = mix(shot.rgb, toastCol * shot.a, scorchMid * 0.75);
         shot.rgb = mix(shot.rgb, charCol * shot.a, charEdge * 0.95);
 
-        float charCrack = pow(max(0.0, noise(p * 34.0 + warp * 2.0 + seedOff)), 3.5);
-        float coalGlow = charCrack * charEdge * (0.6 + 0.4 * sin(time * 14.0 + fine * 12.0));
-        vec3 coalCol = mix(vec3(0.85, 0.18, 0.04), redColor.rgb, 0.45);
-        shot.rgb = clamp(shot.rgb + coalCol * coalGlow * 0.85 * shot.a, 0.0, shot.a);
+        if (charEdge > 0.0) {
+            float charCrack = pow(max(0.0, noise(p * 34.0 + warp * 2.0 + seedOff)), 3.5);
+            float coalGlow = charCrack * charEdge * (0.6 + 0.4 * sin(time * 14.0 + fine * 12.0));
+            vec3 coalCol = mix(vec3(0.85, 0.18, 0.04), redColor.rgb, 0.45);
+            shot.rgb = clamp(shot.rgb + coalCol * coalGlow * 0.85 * shot.a, 0.0, shot.a);
+        }
 
         accum = shot * paperMask;
     }
-
-    float flickerNoise = noise(p * 16.0 - vec2(0.0, time * 4.5) + seedOff);
-    float flicker = 0.68 + 0.32 * sin(time * 18.0 + flickerNoise * 10.0);
-    float bandW = mix(0.014, 0.030, flickerNoise);
-
-    float emberVis = startFade * endFade;
-    float core = exp(-abs(d - 0.002) / max(bandW * 0.22, 0.002)) * (0.75 + 0.25 * flicker);
-    float mid = exp(-abs(d - 0.005) / max(bandW * 0.58, 0.004)) * flicker;
-    float outer = exp(-abs(d + 0.004) / max(bandW * 1.15, 0.008)) * (0.7 + 0.3 * flicker);
 
     vec3 coreCol = mix(vec3(1.0, 0.96, 0.80), yellowColor.rgb, 0.35);
     vec3 midCol = mix(vec3(1.0, 0.44, 0.08), peachColor.rgb, 0.48);
     vec3 outerCol = mix(vec3(0.68, 0.08, 0.03), redColor.rgb, 0.52);
 
-    float rimA = clamp((outer * 0.65 + mid * 0.85 + core * 0.95) * emberVis, 0.0, 1.0);
-    vec3 rimCol = outerCol * outer * 0.65 + midCol * mid * 0.95 + coreCol * core * 1.15;
-    rimCol = clamp(rimCol / max(outer * 0.65 + mid * 0.95 + core * 1.15, 0.001), 0.0, 1.0);
-    rimCol = mix(rimCol, coreCol, clamp(core * 0.85, 0.0, 1.0));
+    if (abs(d) < 0.25) {
+        float flickerNoise = noise(p * 16.0 - vec2(0.0, time * 4.5) + seedOff);
+        float flicker = 0.68 + 0.32 * sin(time * 18.0 + flickerNoise * 10.0);
+        float bandW = mix(0.014, 0.030, flickerNoise);
 
-    vec4 emberPremul = vec4(rimCol * rimA, rimA);
-    accum = emberPremul + accum * (1.0 - emberPremul.a);
+        float emberVis = startFade * endFade;
+        float core = exp(-abs(d - 0.002) / max(bandW * 0.22, 0.002)) * (0.75 + 0.25 * flicker);
+        float mid = exp(-abs(d - 0.005) / max(bandW * 0.58, 0.004)) * flicker;
+        float outer = exp(-abs(d + 0.004) / max(bandW * 1.15, 0.008)) * (0.7 + 0.3 * flicker);
+
+        float rimA = clamp((outer * 0.65 + mid * 0.85 + core * 0.95) * emberVis, 0.0, 1.0);
+        vec3 rimCol = outerCol * outer * 0.65 + midCol * mid * 0.95 + coreCol * core * 1.15;
+        rimCol = clamp(rimCol / max(outer * 0.65 + mid * 0.95 + core * 1.15, 0.001), 0.0, 1.0);
+        rimCol = mix(rimCol, coreCol, clamp(core * 0.85, 0.0, 1.0));
+
+        vec4 emberPremul = vec4(rimCol * rimA, rimA);
+        accum = emberPremul + accum * (1.0 - emberPremul.a);
+    }
 
     float fleckAlpha = 0.0;
     vec3 fleckRgb = vec3(0.0);
@@ -192,8 +194,10 @@ void main() {
         float minDBelow = evalMinDist(p + vec2(0.0, 0.09), pt0, pt1, pt2, pt3);
         float fieldBelow = clamp(0.76 * (minDBelow / maxD) + 0.24 * normDetail, 0.0, 1.0);
         float spawnField = min(burnField, fieldBelow);
+        float age = front - spawnField;
 
         for (int i = 0; i < 2; i++) {
+            if (age <= -0.06 || age >= 0.32) break;
             float fi = float(i);
             float sc = mix(18.0, 11.0, fi);
             float speed = mix(0.28, 0.46, fi);
@@ -213,7 +217,6 @@ void main() {
             float shape = smoothstep(r, r * 0.18, length(dp));
             if (shape <= 0.001) continue;
 
-            float age = front - spawnField;
             float lifeSpan = mix(0.22, 0.36, h.x);
             float life = clamp((age + 0.04) / lifeSpan, 0.0, 1.0);
             float alive = smoothstep(-0.02, 0.035, age + 0.04) * (1.0 - smoothstep(0.45, 1.0, life));
