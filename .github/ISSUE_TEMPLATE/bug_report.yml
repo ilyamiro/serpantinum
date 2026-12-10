@@ -56,7 +56,7 @@ body:
     attributes:
       label: Serpantinum version
       description: Output of `serpantinum -V`
-      placeholder: "2.7.2"
+      placeholder: "2.7.3"
     validations:
       required: true
 
