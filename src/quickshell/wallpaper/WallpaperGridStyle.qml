@@ -37,6 +37,7 @@ Item {
     Connections {
         target: root.host
         function onSnapRequested(index) {
+            scrollSettle.stop();
             grid.forceLayout();
             let totalRows = Math.ceil(grid.count / grid.columns);
             let row = Math.floor(Math.max(0, index) / grid.columns);
@@ -114,7 +115,7 @@ Item {
         cellWidth: Math.round((cellHeight - root.gap) * 16 / 9 + root.gap)
 
         model: root.host.wallpaperModel
-        currentIndex: root.host.pickerView.currentIndex
+        currentIndex: scrollMouse.scrolling ? -1 : root.host.pickerView.currentIndex
         interactive: false
         keyNavigationEnabled: false
         cacheBuffer: Math.round(cellHeight * 0.5)
@@ -124,7 +125,7 @@ Item {
         preferredHighlightBegin: 0
         preferredHighlightEnd: height
         highlightFollowsCurrentItem: true
-        highlightMoveDuration: root.snapping ? 0 : 320
+        highlightMoveDuration: root.snapping || scrollMouse.scrolling ? 0 : 320
 
         add: Transition {
             enabled: root.host.allowAddAnimation && !root.snapping
@@ -188,6 +189,7 @@ Item {
         color: Qt.alpha(ThemeBackend.surface1, 0.45)
 
         Rectangle {
+            id: scrollHandle
             width: parent.width
             radius: width / 2
             height: Math.max(root.host.s(24), parent.height * scrollTrack.ratio)
@@ -195,6 +197,62 @@ Item {
             y: travel > 0 ? (parent.height - height) * Math.max(0, Math.min(1, (grid.contentY - grid.originY) / travel)) : 0
             color: Festive.decorations ? Festive.gold : ThemeBackend.text
             opacity: 0.75
+        }
+
+        NumberAnimation {
+            id: scrollSettle
+            target: grid
+            property: "contentY"
+            duration: 180
+            easing.type: Easing.OutCubic
+            onStopped: scrollMouse.scrolling = false
+        }
+
+        MouseArea {
+            id: scrollMouse
+            anchors.fill: parent
+            anchors.leftMargin: -root.host.s(14)
+            anchors.rightMargin: -root.host.s(14)
+            preventStealing: true
+            property real grabOffset: 0
+            property bool scrolling: false
+            readonly property bool blocked: root.host.isScrollingBlocked || root.host.isApplying
+
+            function scrollTo(mouseY) {
+                if (blocked) return;
+                let space = scrollTrack.height - scrollHandle.height;
+                if (space <= 0 || scrollHandle.travel <= 0) return;
+                let ratio = Math.max(0, Math.min(1, (mouseY - grabOffset) / space));
+                grid.contentY = grid.originY + ratio * scrollHandle.travel;
+                selectVisibleRow();
+            }
+
+            function settle() {
+                let top = Math.round((grid.contentY - grid.originY) / grid.cellHeight);
+                scrollSettle.to = grid.originY + top * grid.cellHeight;
+                scrollSettle.start();
+            }
+
+            function selectVisibleRow() {
+                let cols = grid.columns;
+                let cur = Math.max(0, root.host.pickerView.currentIndex);
+                let top = Math.round((grid.contentY - grid.originY) / grid.cellHeight);
+                let row = Math.max(top, Math.min(top + grid.rows - 1, Math.floor(cur / cols)));
+                let next = Math.min(grid.count - 1, row * cols + cur % cols);
+                if (next !== cur) root.host.stepToNextValidIndex(next - cur);
+            }
+
+            onPressed: (mouse) => {
+                scrollSettle.stop();
+                scrolling = true;
+                let onHandle = mouse.y >= scrollHandle.y && mouse.y <= scrollHandle.y + scrollHandle.height;
+                grabOffset = onHandle ? mouse.y - scrollHandle.y : scrollHandle.height / 2;
+                if (!onHandle) scrollTo(mouse.y);
+            }
+            onPositionChanged: (mouse) => scrollTo(mouse.y)
+            onReleased: settle()
+            onCanceled: settle()
+            onWheel: (wheel) => root.host.handleWheel(wheel, root.host.gridColumns)
         }
     }
 }
