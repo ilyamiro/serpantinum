@@ -2112,3 +2112,18 @@
     min-width: 0;
   }
 }
+
+@media (max-width: 600px) {
+  .leaderboardHeader .tabs {
+    display: flex;
+    width: 100%;
+  }
+
+  .leaderboardHeader .tab {
+    flex: 1 1 0;
+    height: auto;
+    min-height: 30px;
+    padding: 0.3rem 0.5rem;
+    line-height: 1.2;
+  }
+}
