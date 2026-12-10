@@ -454,6 +454,8 @@ Item {
         let lines = result && Array.isArray(result.lines) ? result.lines : [];
         if (lines.length === 0) {
             root.currentResult = null;
+            root.syncOffset = 0;
+            root.syncMode = "";
             root.loading = false;
             root.hasLyrics = false;
             root.lyrics = [];
@@ -466,11 +468,145 @@ Item {
         root.unsynced = result.synced === false;
         root.source = result.source || "";
         root.alternatives = Array.isArray(result.alternatives) ? result.alternatives : [];
-        root.lyrics = lines;
+        let own = result.offset !== undefined && result.offset !== null;
+        let learned = (!own && result.synced !== false && sameVersion(result)) ? learnedDelay(root.playerName) : 0;
+        root.syncOffset = own ? (Number(result.offset) || 0) : learned;
+        root.syncMode = own ? (result.syncMode || "") : (learned !== 0 ? "learned" : "");
+        root.lyrics = shiftLines(lines, root.syncOffset);
         root.hasLyrics = true;
         root.loading = false;
         putMemCache(key, result);
         if (shouldSaveToDisk !== false) saveLyricsToDisk(key, result);
+    }
+
+    // ---- Timing offset: seconds the lyrics are moved by, kept per song ----------------------
+    // Positive when the song reaches a line later than the lyrics say (a longer video intro, a
+    // player that reports its position early). The shown lines carry the moved times, so seeking
+    // by clicking a line and the word highlight follow it.
+    property real syncOffset: 0
+    // "" (as found), "manual" (set by hand for this song) or "learned" (this player's usual delay)
+    property string syncMode: ""
+
+    // ---- What each player's delay usually is, learned from offsets set by hand ----------------
+    // A player that reports its position early or late moves every song by the same amount, so
+    // once a few songs agree, new ones on that player start with it. Only songs whose lyrics last
+    // as long as the track count: another version (a longer intro) says nothing about the player.
+    readonly property string playerName: {
+        try {
+            return player ? String(player.identity || player.desktopEntry || "") : "";
+        } catch (e) {
+            return "";
+        }
+    }
+    property var playerDelays: ({})
+    readonly property int learnSamples: 8
+
+    function sameVersion(result) {
+        let a = result ? Number(result.duration) : 0;
+        let b = getPlayerDurationSec();
+        return a > 0 && b > 0 && Math.abs(a - b) <= 2.0;
+    }
+
+    function median(values) {
+        let v = values.slice().sort(function(x, y) { return x - y; });
+        let m = v.length >> 1;
+        return v.length % 2 ? v[m] : (v[m - 1] + v[m]) / 2;
+    }
+
+    // The delay new songs on this player start with: needs two songs that agree within 0.35 s
+    function learnedDelay(name) {
+        let list = (root.playerDelays && root.playerDelays[name]) || [];
+        if (list.length < 2) return 0;
+        let offs = list.map(function(e) { return e.offset; });
+        let mid = median(offs);
+        let spread = median(offs.map(function(o) { return Math.abs(o - mid); }));
+        if (spread > 0.35 || Math.abs(mid) < 0.05) return 0;
+        return Math.round(mid * 100) / 100;
+    }
+
+    property var pendingSample: null
+
+    Timer {
+        id: learnTimer
+        interval: 4000
+        onTriggered: {
+            let p = root.pendingSample;
+            root.pendingSample = null;
+            if (!p || p.name === "") return;
+            let all = Object.assign({}, root.playerDelays || {});
+            let list = (all[p.name] || []).filter(function(e) { return e.key !== p.key; });
+            list.push({ key: p.key, offset: p.offset });
+            while (list.length > root.learnSamples) list.shift();
+            all[p.name] = list;
+            root.playerDelays = all;
+            playerDelaysFile.save(all);
+        }
+    }
+
+    JsonStateFile {
+        id: playerDelaysFile
+        printErrors: false
+        path: Caching.getStateDir("lyrics") + "/player-delays.json"
+        onLoaded: function(json) {
+            try {
+                let parsed = JSON.parse(json);
+                if (parsed && typeof parsed === "object") root.playerDelays = parsed;
+            } catch (e) {}
+        }
+    }
+
+    function shiftLines(lines, delta) {
+        if (!delta) return lines;
+        return lines.map(function(l) {
+            let out = Object.assign({}, l, { time: l.time + delta });
+            if (l.endTime !== undefined) out.endTime = l.endTime + delta;
+            if (l.words && l.words.length > 0) {
+                out.words = l.words.map(function(w) {
+                    return Object.assign({}, w, { time: w.time + delta, endTime: w.endTime + delta });
+                });
+            }
+            return out;
+        });
+    }
+
+    function setSyncOffset(value, mode) {
+        let res = root.currentResult;
+        let key = root.activeFetchKey;
+        if (!res || !root.hasLyrics || root.unsynced || key === "") return;
+        let v = Math.max(-60, Math.min(60, Math.round(value * 100) / 100));
+        let updated = Object.assign({}, res, { offset: v, syncMode: v === 0 && mode === "manual" ? "" : mode });
+        root.currentResult = updated;
+        root.syncOffset = v;
+        root.syncMode = updated.syncMode;
+        root.lyrics = shiftLines(res.lines, v);
+        root.syncPositionNow();
+        putMemCache(key, updated);
+        saveLyricsToDisk(key, updated);
+        if (mode === "manual" && sameVersion(res)) {
+            root.pendingSample = { name: root.playerName, key: key, offset: v };
+            learnTimer.restart();
+        }
+    }
+
+    // While armed, a click on a line sets the offset instead of seeking
+    property bool tapSyncArmed: false
+    onActiveFetchKeyChanged: tapSyncArmed = false
+
+    function nudgeSync(delta) {
+        setSyncOffset(root.syncOffset + delta, "manual");
+    }
+
+    function resetSync() {
+        setSyncOffset(0, "manual");
+    }
+
+    // "This line is being sung now": the most exact way to set the offset by hand
+    function syncLineToNow(index) {
+        let ly = root.lyrics;
+        if (!ly || index < 0 || index >= ly.length) return;
+        root.syncPositionNow();
+        root.tapSyncArmed = false;
+        setSyncOffset(root.syncOffset + (root.currentPosition - ly[index].time), "manual");
     }
 
     // Swaps in one of the other lyrics the search found, and keeps it for this song
@@ -480,6 +616,8 @@ Item {
         if (!alts || index < 0 || index >= alts.length || key === "" || !root.hasLyrics) return;
         let current = Object.assign({}, root.currentResult || {});
         delete current.alternatives;
+        delete current.offset;
+        delete current.syncMode;
         let chosen = alts[index];
         let rest = alts.slice();
         rest.splice(index, 1, current);

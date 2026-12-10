@@ -51,6 +51,8 @@ Item {
     property bool showRomanization: true
 
     property real activeItemCenterY: 0
+    // Line under the pointer while tap-to-sync is armed: drawn as the one that would be set
+    property int hoveredLine: -1
 
     readonly property real autoY: {
         let center = root.height * root.centerRatio;
@@ -233,6 +235,7 @@ Item {
                     height: Math.max(root.lineHeight, lineBlock.implicitHeight)
                     readonly property alias lineTextItem: lineText
                     readonly property var lineData: modelData
+                    readonly property int lineIndex: index
 
                     readonly property bool isCurrent: index === Lyrics.currentIndex
                     readonly property bool inViewport: {
@@ -306,10 +309,10 @@ Item {
                         font.family: root.fontFamily
                         font.weight: root.fontWeight
                         font.pixelSize: root.baseActiveFont
-                        color: (index === Lyrics.currentIndex && (!modelData.words || modelData.words.length === 0)) ? root.activeLineColor : root.inactiveLineColor
+                        color: (index === root.hoveredLine || (index === Lyrics.currentIndex && (!modelData.words || modelData.words.length === 0))) ? root.activeLineColor : root.inactiveLineColor
                         opacity: {
                             if (!lineDelegate.isWithinRange) return 0.0;
-                            if (index === Lyrics.currentIndex) return 1.0;
+                            if (index === Lyrics.currentIndex || index === root.hoveredLine) return 1.0;
                             if (root.inactiveOpacity >= 0) return root.inactiveOpacity;
                             return (typeof Lyrics !== "undefined" && typeof Lyrics.getLineOpacity === "function") ? Lyrics.getLineOpacity(index, Lyrics.currentIndex) : 0.4;
                         }
@@ -405,10 +408,14 @@ Item {
         function updateHoverCursor(mx, my) {
             let item = root.hitLineAt(mx, my);
             hoverSeekable = !Lyrics.unsynced && Boolean(item && item.lineData && item.lineData.time !== undefined);
+            root.hoveredLine = (Lyrics.tapSyncArmed && item) ? item.lineIndex : -1;
         }
 
         onEntered: updateHoverCursor(mouseX, mouseY)
-        onExited: hoverSeekable = false
+        onExited: {
+            hoverSeekable = false;
+            root.hoveredLine = -1;
+        }
 
         onPressed: mouse => {
             pressedItem = root.hitLineAt(mouse.x, mouse.y);
@@ -446,6 +453,9 @@ Item {
                 root.animate = true;
                 userScrollTimer.restart();
                 root.targetY = root.clampY(scrollContainer.y);
+            } else if (Lyrics.tapSyncArmed && pressedItem && !Lyrics.unsynced) {
+                Lyrics.syncLineToNow(pressedItem.lineIndex);
+                root.hoveredLine = -1;
             } else if (!Lyrics.unsynced && pressedItem && pressedItem.lineData && pressedItem.lineData.time !== undefined && !isNaN(pressedItem.lineData.time)) {
                 root.seekToTimestamp(pressedItem.lineData.time);
             }

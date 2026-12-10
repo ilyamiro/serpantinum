@@ -1851,6 +1851,13 @@
     "searching_lyrics": "Searching lyrics...",
     "no_lyrics": "No lyrics found",
     "select_local_file": "Select a local file",
+    "lyrics_sync": {
+      "tap_hint": "Click the line being sung right now",
+      "source": "Lyrics: %1",
+      "unsynced": "no timestamps",
+      "manual": "timing set by hand",
+      "learned": "usual delay of %1"
+    },
     "lyrics": "Lyrics"
   },
   "network": {

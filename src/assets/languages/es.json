@@ -1852,6 +1852,13 @@
     "searching_lyrics": "Buscando letra...",
     "no_lyrics": "No se encontró la letra",
     "select_local_file": "Seleccionar un archivo local",
+    "lyrics_sync": {
+      "tap_hint": "Toca el verso que se está cantando ahora",
+      "source": "Letra: %1",
+      "unsynced": "sin tiempos",
+      "manual": "tiempo ajustado a mano",
+      "learned": "retraso habitual de %1"
+    },
     "lyrics": "Letra"
   },
   "network": {
