@@ -141,7 +141,10 @@ Item {
             Connections {
                 target: root
                 function onBackdropOverrideChanged() { rt.resolve(); }
-                function onParentChanged() { rt.resolve(); }
+                function onParentChanged() {
+                    rt.resolve();
+                    rt.watchAncestors();
+                }
                 function onWidthChanged() { rt.refresh(); }
                 function onHeightChanged() { rt.refresh(); }
                 function onXChanged() { rt.refresh(); }
@@ -169,10 +172,60 @@ Item {
             }
             onBackdropChanged: {
                 register();
+                watchAncestors();
                 refresh(true);
             }
             Component.onCompleted: resolve()
-            Component.onDestruction: unregister()
+            Component.onDestruction: {
+                unwatchAncestors();
+                unregister();
+            }
+
+            property var watchedAncestors: []
+            property var ancestorPoke: null
+            readonly property var ancestorSignals: ["xChanged", "yChanged", "scaleChanged", "rotationChanged"]
+
+            function unwatchAncestors() {
+                const list = rt.watchedAncestors;
+                const fn = rt.ancestorPoke;
+                for (let i = 0; i < list.length; i++) {
+                    const e = list[i];
+                    if (!e) continue;
+                    for (let j = 0; j < rt.ancestorSignals.length; j++) {
+                        try { e[rt.ancestorSignals[j]].disconnect(fn); } catch (err) {}
+                    }
+                }
+                rt.watchedAncestors = [];
+            }
+
+            function watchAncestors() {
+                unwatchAncestors();
+                const bd = rt.backdrop;
+                if (!bd) return;
+                if (!rt.ancestorPoke) rt.ancestorPoke = () => rt.refresh();
+                const fn = rt.ancestorPoke;
+                const shared = [];
+                let b = bd;
+                let d = 0;
+                while (b && d < 64) {
+                    shared.push(b);
+                    b = b.parent;
+                    d++;
+                }
+                const list = [];
+                let e = root.parent;
+                d = 0;
+                while (e && d < 64 && shared.indexOf(e) < 0) {
+                    for (let j = 0; j < rt.ancestorSignals.length; j++) {
+                        const sig = e[rt.ancestorSignals[j]];
+                        if (sig && sig.connect) sig.connect(fn);
+                    }
+                    list.push(e);
+                    e = e.parent;
+                    d++;
+                }
+                rt.watchedAncestors = list;
+            }
 
             property rect sampleRect: Qt.rect(0, 0, 1, 1)
             property int turns: 0
@@ -227,6 +280,8 @@ Item {
                 target: rt.backdrop
                 ignoreUnknownSignals: true
                 function onFrameChanged() { rt.refresh(); }
+                function onCursorXChanged() { if (root.followBackdropHover) rt.refresh(); }
+                function onCursorYChanged() { if (root.followBackdropHover) rt.refresh(); }
             }
 
             function cornerRadius(i) {

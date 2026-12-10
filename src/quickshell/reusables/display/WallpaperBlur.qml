@@ -44,8 +44,12 @@ Item {
         scrollOwner = findScrollOwner();
         nestLevel = (standalone || inheritedOwner !== null) ? 0 : Nesting.nestLevel(root, null, true);
         completed = true;
-        if (active) refreshGeometry();
+        if (active) {
+            watchAncestors();
+            refreshGeometry();
+        }
     }
+    Component.onDestruction: unwatchAncestors()
     readonly property bool transitioning: engine ? (engine.transitionProgress > 0.0 && engine.transitionProgress < 1.0) : false
     readonly property bool needsOldLayer: engine !== null && (transitioning || engine.isPreloading || engine.transitionProgress < 1.0)
     property int frame: 0
@@ -124,6 +128,46 @@ Item {
         sharedProvider = findSharedProvider();
         parentBlur = findParentBlur();
         scrollOwner = findScrollOwner();
+        if (active) {
+            watchAncestors();
+            pokeTrack();
+        }
+    }
+
+    property var watchedAncestors: []
+    property var ancestorPoke: null
+    readonly property var ancestorSignals: ["xChanged", "yChanged", "scaleChanged", "rotationChanged"]
+
+    function unwatchAncestors() {
+        const list = root.watchedAncestors;
+        const fn = root.ancestorPoke;
+        for (let i = 0; i < list.length; i++) {
+            const e = list[i];
+            if (!e) continue;
+            for (let j = 0; j < root.ancestorSignals.length; j++) {
+                try { e[root.ancestorSignals[j]].disconnect(fn); } catch (err) {}
+            }
+        }
+        root.watchedAncestors = [];
+    }
+
+    function watchAncestors() {
+        unwatchAncestors();
+        if (!root.ancestorPoke) root.ancestorPoke = () => root.pokeTrack();
+        const fn = root.ancestorPoke;
+        const list = [];
+        let e = root.parent;
+        let d = 0;
+        while (e && d < 64) {
+            for (let j = 0; j < root.ancestorSignals.length; j++) {
+                const sig = e[root.ancestorSignals[j]];
+                if (sig && sig.connect) sig.connect(fn);
+            }
+            list.push(e);
+            e = e.parent;
+            d++;
+        }
+        root.watchedAncestors = list;
     }
     readonly property var effectiveScreenOverride: screenOverride ? screenOverride : inheritedScreen
     readonly property bool snapshotMode: useSnapshot || inheritedOwner !== null
@@ -303,9 +347,11 @@ Item {
 
     onActiveChanged: {
         if (active) {
+            watchAncestors();
             refreshGeometry();
             pokeTrack();
         } else {
+            unwatchAncestors();
             trackingGeometry = false;
             trackSettle.stop();
         }
@@ -317,6 +363,14 @@ Item {
         function onWidthChanged() { root.pokeTrack(); }
         function onHeightChanged() { root.pokeTrack(); }
         function onVisibleChanged() { root.pokeTrack(); }
+        function onMarginsChanged() { root.pokeTrack(); }
+        function onAnchorsChanged() { root.pokeTrack(); }
+    }
+
+    Connections {
+        target: root.active ? root.coordOwner : null
+        ignoreUnknownSignals: true
+        function onGlassCoordOffsetChanged() { root.pokeTrack(); }
     }
 
     Connections {
