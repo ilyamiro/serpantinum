@@ -77,7 +77,7 @@ On OpenRC, the installer adds `dbus`, `elogind`, `bluetooth`, `power-profiles-da
 
 ## Arch Linux and derivatives
 
-Arch Linux and its derivatives (EndeavourOS, Manjaro, CachyOS, Garuda, Artix and others) are supported on systemd, OpenRC and other init systems. Umbriel is installed from the AUR package `umbriel-git`, so an AUR helper is required; the installer sets up `yay` if none is present.
+Arch Linux and its derivatives (EndeavourOS, Manjaro, CachyOS, Garuda, Artix and others) are supported on systemd, OpenRC and other init systems. Umbriel is installed from the official `extra` repository.
 
 ## Build from source on Arch
 

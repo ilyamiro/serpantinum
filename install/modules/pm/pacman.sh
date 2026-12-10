@@ -5,7 +5,6 @@ PM_EXTRA_PKGS=(unzip fontconfig base-devel)
 PM_AUDIO_BUILD_PKGS=(base-devel pkgconf pipewire)
 
 declare -A PM_PKG_MAP=(
-    [umbriel]="umbriel-git"
     [lspci]="pciutils"
 )
 
