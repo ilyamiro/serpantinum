@@ -26,7 +26,7 @@ Item {
     readonly property real k: Math.max(0.6, Math.min(1.8, Math.min(root.width / 300, root.height / 300)))
     function u(v) { return v * root.k; }
 
-    readonly property bool christmasRunning: Festive.decorations && root.visible
+    readonly property bool christmasRunning: Festive.decorations && root.visible && !root.previewMode
 
     property var player: MprisController.activePlayer
     property bool isMediaActive: player !== null && player.playbackState !== MprisPlaybackState.Stopped && player.trackTitle !== ""
@@ -37,7 +37,7 @@ Item {
         target: Spectrum
         acquire: "registerConsumer"
         release: "unregisterConsumer"
-        wanted: root.visible && root.showVisualizer
+        wanted: root.visible && root.showVisualizer && !root.previewMode
     }
 
     function formatTime(sec) {
@@ -51,12 +51,12 @@ Item {
         anchors.fill: parent
         radius: ThemeBackend.borderRadius
         visible: false
-        layer.enabled: true
+        layer.enabled: root.visible && width > 0 && height > 0
     }
 
     Item {
         anchors.fill: parent
-        layer.enabled: true
+        layer.enabled: bgMask.layer.enabled
         layer.effect: MultiEffect {
             maskEnabled: true
             maskSource: bgMask
@@ -68,6 +68,7 @@ Item {
 
             WallpaperBlur {
                 z: -1
+                surfaceEnabled: root.visible && !(artImg.opacity >= 0.999 && root.surfaceOpacity >= 0.999)
                 opacity: root.surfaceOpacity
                 anchors.fill: parent
             }
@@ -136,7 +137,7 @@ Item {
             font.weight: Font.Bold
             font.pixelSize: root.u(16)
             marqueeSpacing: 30
-            active: root.isMediaActive
+            active: root.isMediaActive && !root.previewMode
         }
 
         Text {
@@ -158,6 +159,7 @@ Item {
             from: 0.0
             to: root.player ? root.player.length : 100.0
             value: MprisController.livePosition
+            active: root.visible && !root.previewMode
             playing: root.player ? root.player.isPlaying : false
             waveColor: Festive.decorations ? Festive.red : ThemeBackend.mauve
             strokeWidth: handleSize * 0.5

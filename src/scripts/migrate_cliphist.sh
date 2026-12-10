@@ -1,7 +1,10 @@
 #!/usr/bin/env bash
 
+MARKER="${QS_STATE_DIR:-${XDG_STATE_HOME:-$HOME/.local/state}/serpantinum}/cliphist-migrated"
+[ -f "$MARKER" ] && exit 0
+
 SCRIPT_DIR="$(dirname "$(realpath "${BASH_SOURCE[0]}")")"
-source "$SCRIPT_DIR/caching.sh"
+QS_CACHE_FAST=1 source "$SCRIPT_DIR/caching.sh"
 
 MARKER="$QS_STATE_DIR/cliphist-migrated"
 CORE_VERSION_NEEDED="0.9.0"

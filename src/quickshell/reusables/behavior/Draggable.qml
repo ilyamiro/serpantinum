@@ -98,7 +98,7 @@ Item {
         const span = root.vertical ? root.height : root.width;
         const d = Math.abs(animPosition - lastPosition) * span;
         lastPosition = animPosition;
-        if (!handleGlass.active || d < 0.05) return;
+        if (!root.visible || !handleGlass.active || d < 0.05) return;
         flow = Math.min(1, flow + d / 28);
         if (!flowDecay.running) flowDecay.start();
     }
@@ -106,6 +106,11 @@ Item {
     FrameAnimation {
         id: flowDecay
         onTriggered: {
+            if (!root.visible) {
+                root.flow = 0;
+                stop();
+                return;
+            }
             root.flow *= Math.pow(0.88, frameTime / 0.016);
             if (root.flow < 0.01) {
                 root.flow = 0;
@@ -115,7 +120,7 @@ Item {
     }
 
     Behavior on animPosition {
-        enabled: !root.isDragging
+        enabled: root.visible && !root.isDragging
         NumberAnimation {
             duration: 250
             easing.type: Easing.OutCubic
@@ -123,6 +128,7 @@ Item {
     }
 
     property bool isHoveredOrHighlighted: (sliderMa.containsMouse || root.action_highlight) && root.enabled
+    property bool valueBubbleVisible: false
     property bool handleShouldShow: root.enabled && (root.alwaysShowHandle || root.isDragging)
 
     property real targetScale: {
@@ -225,6 +231,7 @@ Item {
             width: root.vertical ? bgTrack.width : Math.max(0, Math.min(bgTrack.width, handle.x + handle.width))
             height: root.vertical ? Math.max(0, Math.min(bgTrack.height, bgTrack.height - handle.y)) : bgTrack.height
             opacity: root.animPosition > 0.001 ? 1.0 : 0.0
+            visible: opacity > 0.001
 
             Rectangle {
                 anchors.fill: parent
@@ -338,8 +345,16 @@ Item {
             radius: parent.radius
             color: "#ffffff"
             opacity: handle.flashOpacity
-            visible: !handleGlass.active
-            PropertyAnimation on opacity { id: handleFlashAnim; to: 0; duration: 250; easing.type: Easing.OutCubic }
+            visible: !handleGlass.active && handle.flashOpacity > 0.001
+        }
+
+        NumberAnimation {
+            id: handleFlashAnim
+            target: handle
+            property: "flashOpacity"
+            to: 0
+            duration: 250
+            easing.type: Easing.OutCubic
         }
 
         Text {
@@ -358,7 +373,7 @@ Item {
 
     Loader {
         id: valueBubbleLoader
-        active: root.showTooltip && (root.isHoveredOrHighlighted || (item && item.opacity > 0.001))
+        active: root.showTooltip && (root.isHoveredOrHighlighted || root.valueBubbleVisible)
         sourceComponent: Rectangle {
             id: valueBubble
             property real previewVal: root.valueAtPos(sliderMa.mouseX, sliderMa.mouseY)
@@ -367,6 +382,8 @@ Item {
             visible: opacity > 0.001
             opacity: shouldShow ? 1.0 : 0.0
             scale: shouldShow ? 1.0 : 0.85
+            onVisibleChanged: root.valueBubbleVisible = visible
+            Component.onCompleted: root.valueBubbleVisible = visible
 
             Behavior on opacity {
                 NumberAnimation {

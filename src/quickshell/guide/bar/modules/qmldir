@@ -13,3 +13,4 @@ BarWellbeingCard 1.0 BarWellbeingCard.qml
 BarMediaCard 1.0 BarMediaCard.qml
 BarDockAppPicker 1.0 BarDockAppPicker.qml
 BarDockCard 1.0 BarDockCard.qml
+BarDockAppsEditor 1.0 BarDockAppsEditor.qml

@@ -1,4 +1,4 @@
-import {memo, useEffect, useRef, type ReactNode} from 'react';
+import {memo, type PointerEvent, type ReactNode} from 'react';
 import Link from '@docusaurus/Link';
 import {formatCount, type PresetSummary} from './api';
 import {prefetchPreset, rememberActiveSummary} from './cache';
@@ -14,8 +14,6 @@ interface Props {
   onAuthor: (login: string) => void;
 }
 
-const HOVER_PREFETCH_DELAY_MS = 60;
-
 export default memo(function PresetCard({
   base,
   preset,
@@ -25,33 +23,12 @@ export default memo(function PresetCard({
 }: Props): ReactNode {
   const [a, b] = preset.accent ?? [];
   const placeholder = a && b ? `linear-gradient(135deg, ${a}, ${b})` : undefined;
-  const hoverTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  useEffect(
-    () => () => {
-      if (hoverTimer.current) clearTimeout(hoverTimer.current);
-    },
-    [],
-  );
-
-  const schedulePrefetch = () => {
-    if (hoverTimer.current) return;
-    hoverTimer.current = setTimeout(() => {
-      hoverTimer.current = null;
-      prefetchPreset(base, preset);
-    }, HOVER_PREFETCH_DELAY_MS);
-  };
-
-  const cancelPrefetch = () => {
-    if (hoverTimer.current) {
-      clearTimeout(hoverTimer.current);
-      hoverTimer.current = null;
-    }
-  };
-
   const immediatePrefetch = () => {
-    cancelPrefetch();
     prefetchPreset(base, preset);
+  };
+
+  const pressPrefetch = (event: PointerEvent) => {
+    if (event.pointerType !== 'touch') immediatePrefetch();
   };
 
   const onNavigate = () => {
@@ -64,17 +41,13 @@ export default memo(function PresetCard({
   const target = `/presets/view?id=${preset.id}`;
 
   return (
-    <article
-      className={styles.card}
-      onPointerEnter={schedulePrefetch}
-      onPointerLeave={cancelPrefetch}>
+    <article className={styles.card}>
       <Link
         to={target}
         className={styles.cardMedia}
         style={{backgroundImage: placeholder}}
         onFocus={immediatePrefetch}
-        onPointerDown={immediatePrefetch}
-        onTouchStart={immediatePrefetch}
+        onPointerDown={pressPrefetch}
         onClick={onNavigate}>
         <PresetImage
           src={preset.previewUrl}
@@ -99,8 +72,7 @@ export default memo(function PresetCard({
           to={target}
           className={styles.cardTitle}
           onFocus={immediatePrefetch}
-          onPointerDown={immediatePrefetch}
-          onTouchStart={immediatePrefetch}
+          onPointerDown={pressPrefetch}
           onClick={onNavigate}>
           {preset.name}
         </Link>

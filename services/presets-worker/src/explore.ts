@@ -12,7 +12,7 @@ export const EXPLORE_DEFAULT = 8;
 export const EXPLORE_MAX = 12;
 const EXCLUDE_MAX = 200;
 const POOL_TTL = 60;
-const POOL_MAX_AGE_MS = 10 * 60 * 1000;
+const POOL_MAX_AGE_MS = 60 * 60 * 1000;
 const ID_RE = /^[a-z0-9]{6,32}$/;
 
 export const EXPLORE_SQL = `${SELECT_PRESET} WHERE p.hidden = 0 AND p.created > ? AND p.exposure < ? AND p.downloads < ? AND p.id NOT IN (SELECT id FROM presets WHERE hidden = 0 ORDER BY trending DESC, created DESC, id DESC LIMIT ?)`;

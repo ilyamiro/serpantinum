@@ -576,6 +576,9 @@ EOF
 portage_openrc_net_active() {
     if command -v rc-service &>/dev/null; then
         rc-service dhcpcd status &>/dev/null && return 0
+        if ! rc-service NetworkManager status &>/dev/null && rc-service wpa_supplicant status &>/dev/null; then
+            return 0
+        fi
         local svc
         for svc in "$PORTAGE_INIT_D_DIR"/net.*; do
             [ -e "$svc" ] || continue
@@ -586,7 +589,74 @@ portage_openrc_net_active() {
     return 1
 }
 
+portage_openrc_conflicting_managers() {
+    local nm_present=false
+    if openrc_unit_present "NetworkManager"; then
+        nm_present=true
+    fi
+
+    local nm_iwd=false
+    if [ "$nm_present" = true ] && nm_uses_iwd_backend; then
+        nm_iwd=true
+    fi
+
+    local -A seen=()
+    local -a conflicts=()
+    local svc
+
+    for svc in connmand connman; do
+        if openrc_unit_present "$svc" && [ -z "${seen[$svc]:-}" ]; then
+            seen["$svc"]=1
+            conflicts+=("$svc")
+        fi
+    done
+
+    if [ "$nm_iwd" != true ] && openrc_unit_present "iwd" && [ -z "${seen[iwd]:-}" ]; then
+        seen["iwd"]=1
+        conflicts+=("iwd")
+    fi
+
+    for svc in "$PORTAGE_INIT_D_DIR"/net.*; do
+        [ -e "$svc" ] || continue
+        svc="${svc##*/}"
+        [ "$svc" = "net.lo" ] && continue
+        if openrc_unit_present "$svc" && [ -z "${seen[$svc]:-}" ]; then
+            seen["$svc"]=1
+            conflicts+=("$svc")
+        fi
+    done
+
+    if command -v rc-update &>/dev/null; then
+        while IFS= read -r svc; do
+            [ -n "$svc" ] || continue
+            [ "$svc" = "net.lo" ] && continue
+            if [[ "$svc" == net.* ]] && [ -z "${seen[$svc]:-}" ]; then
+                seen["$svc"]=1
+                conflicts+=("$svc")
+            fi
+        done < <(rc-update show 2>/dev/null | awk -F'|' '{gsub(/^[[:space:]]+|[[:space:]]+$/, "", $1); print $1}')
+    fi
+
+    if [ ${#conflicts[@]} -gt 0 ]; then
+        printf '%s\n' "${conflicts[@]}"
+    fi
+}
+
 portage_setup_openrc_networkmanager() {
+    local conflicts=() line
+    while IFS= read -r line; do
+        [ -n "$line" ] && conflicts+=("$line")
+    done < <(portage_openrc_conflicting_managers)
+
+    if [ ${#conflicts[@]} -gt 0 ]; then
+        local list="" item
+        for item in "${conflicts[@]}"; do
+            list="${list:+$list, }$item"
+        done
+        echo -e "\e[33m[ WARN ]\e[0m $(t "installer.service.network_conflict" "services=$list")"
+        return 0
+    fi
+
     sudo rc-update add NetworkManager default 2>/dev/null || true
     sudo rc-update del dhcpcd default 2>/dev/null || true
     sudo rc-update del wpa_supplicant default 2>/dev/null || true
@@ -600,7 +670,7 @@ pm_setup_services() {
     if [ "$init_sys" = "systemd" ]; then
         systemctl --user enable pipewire.socket pipewire-pulse.socket wireplumber.service 2>/dev/null || true
         systemctl --user start pipewire.socket pipewire-pulse.socket wireplumber.service 2>/dev/null || true
-        enable_system_service "NetworkManager" "$init_sys"
+        setup_network_manager "$init_sys"
         enable_system_service "bluetooth" "$init_sys"
         enable_system_service "power-profiles-daemon" "$init_sys"
         return 0
@@ -615,7 +685,7 @@ pm_setup_services() {
         return 0
     fi
 
-    enable_system_service "NetworkManager" "$init_sys"
+    setup_network_manager "$init_sys"
     enable_system_service "bluetooth" "$init_sys"
     enable_system_service "power-profiles-daemon" "$init_sys"
 }

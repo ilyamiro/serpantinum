@@ -19,35 +19,51 @@ Item {
 
     property bool showSeconds: true
 
-    readonly property bool christmasRunning: Festive.decorations && root.visible
+    readonly property bool christmasRunning: Festive.decorations && root.visible && !root.previewMode
+    readonly property real faceSize: Math.min(root.width, root.height)
 
     property real hourAngle: 0
     property real minuteAngle: 0
     property real secondAngle: 0
-    property var glow: new Array(12).fill(0)
-    property var glowSource: new Array(12).fill(0)
+    property vector4d weights0: Qt.vector4d(0, 0, 0, 0)
+    property vector4d weights1: Qt.vector4d(0, 0, 0, 0)
+    property vector4d weights2: Qt.vector4d(0, 0, 0, 0)
+    property var _scratch: ({ intensity: new Array(12).fill(0), source: new Array(12).fill(0) })
 
     function tick() {
         let d = new Date();
         let s = d.getSeconds();
         let m = d.getMinutes();
         let ms = d.getMilliseconds();
-        root.hourAngle = (d.getHours() % 12) * 30 + m * 0.5 + s * (0.5 / 60);
-        root.minuteAngle = m * 6 + s * 0.1;
-        root.secondAngle = (s + ms / 1000) * 6;
+        let hAng = (d.getHours() % 12) * 30 + m * 0.5 + s * (0.5 / 60);
+        let mAng = m * 6 + s * 0.1;
+        let sAng = (s + ms / 1000) * 6;
+        root.hourAngle = hAng;
+        root.minuteAngle = mAng;
+        root.secondAngle = sAng;
 
-        let intensity = new Array(12);
-        let source = new Array(12);
+        let intensity = root._scratch.intensity;
+        let source = root._scratch.source;
+        let showSec = root.showSeconds;
         for (let k = 0; k < 12; k++) {
             let target = k * 30;
-            let iHour = root.beam(root.hourAngle, target, 45);
-            let iMin = root.beam(root.minuteAngle, target, 40);
-            let iSec = root.showSeconds ? root.beam(root.secondAngle, target, 32) * 0.85 : 0;
-            intensity[k] = Math.max(iHour, iMin, iSec);
-            source[k] = (iSec >= iHour && iSec >= iMin) ? 2 : (iMin >= iHour ? 1 : 0);
+            let iHour = root.beam(hAng, target, 45);
+            let iMin = root.beam(mAng, target, 40);
+            let iSec = showSec ? root.beam(sAng, target, 32) * 0.85 : 0;
+            let val = Math.max(iHour, iMin, iSec);
+            let src = (iSec >= iHour && iSec >= iMin) ? 2 : (iMin >= iHour ? 1 : 0);
+            intensity[k] = val;
+            source[k] = src;
+            let idx = (k === 0) ? 11 : (k - 1);
+            let del = numbersRepeater.itemAt(idx);
+            if (del) {
+                if (del.intensity !== val) del.intensity = val;
+                if (del.sourceIdx !== src) del.sourceIdx = src;
+            }
         }
-        root.glow = intensity;
-        root.glowSource = source;
+        root.weights0 = Qt.vector4d(intensity[0], intensity[1], intensity[2], intensity[3]);
+        root.weights1 = Qt.vector4d(intensity[4], intensity[5], intensity[6], intensity[7]);
+        root.weights2 = Qt.vector4d(intensity[8], intensity[9], intensity[10], intensity[11]);
     }
 
     function glowColor(sourceIdx) {
@@ -56,7 +72,7 @@ Item {
 
     Timer {
         interval: root.showSeconds ? 40 : 1000
-        running: root.visible
+        running: root.visible && !root.previewMode
         repeat: true
         onTriggered: root.tick()
     }
@@ -90,7 +106,7 @@ Item {
     readonly property color secondHandColor: resolveColor("tertiary", ThemeBackend.teal)
     readonly property color numberColor: resolveColor("on_primary_container", ThemeBackend.text)
 
-    readonly property real handWidth: Math.min(root.width, root.height) * 0.054
+    readonly property real handWidth: root.faceSize * 0.054
     readonly property real secondHandWidth: root.handWidth
 
     function normDeg(deg) {
@@ -121,10 +137,10 @@ Item {
             property vector2d itemSize: Qt.vector2d(width, height)
             property color fillColor: root.dialColor
 
-            property vector4d weights0: Qt.vector4d(root.glow[0], root.glow[1], root.glow[2], root.glow[3])
-            property vector4d weights1: Qt.vector4d(root.glow[4], root.glow[5], root.glow[6], root.glow[7])
-            property vector4d weights2: Qt.vector4d(root.glow[8], root.glow[9], root.glow[10], root.glow[11])
-            property vector4d params: Qt.vector4d(Math.min(width, height) * 0.435, Math.min(width, height) * 0.042, 0.0, 0.0)
+            property vector4d weights0: root.weights0
+            property vector4d weights1: root.weights1
+            property vector4d weights2: root.weights2
+            property vector4d params: Qt.vector4d(root.faceSize * 0.435, root.faceSize * 0.042, 0.0, 0.0)
 
             fragmentShader: "file://" + Caching.serpantinumDir + "/assets/shaders/gauges/clock_lumen_dial.frag.qsb"
         }
@@ -134,6 +150,7 @@ Item {
             anchors.fill: parent
 
             Repeater {
+                id: numbersRepeater
                 model: 12
 
                 Item {
@@ -141,19 +158,20 @@ Item {
                     required property int index
 
                     readonly property int hourVal: index + 1
-                    readonly property real angleDeg: (hourVal % 12) * 30
-                    readonly property real angleRad: angleDeg * (Math.PI / 180)
+                    readonly property real angleRad: ((hourVal % 12) * 30) * (Math.PI / 180)
+                    readonly property real sinA: Math.sin(angleRad)
+                    readonly property real cosA: Math.cos(angleRad)
 
-                    readonly property int glowIndex: hourVal % 12
-                    readonly property real intensity: root.glow[glowIndex]
-                    readonly property color activeColor: root.glowColor(root.glowSource[glowIndex])
+                    property real intensity: 0
+                    property int sourceIdx: 0
+                    readonly property color activeColor: root.glowColor(sourceIdx)
 
-                    readonly property real rDist: Math.min(root.width, root.height) * (0.382 + 0.028 * intensity)
+                    readonly property real rDist: root.faceSize * (0.382 + 0.028 * intensity)
 
-                    width: Math.min(root.width, root.height) * 0.11
+                    width: root.faceSize * 0.11
                     height: width
-                    x: (root.width / 2) + rDist * Math.sin(angleRad) - width / 2
-                    y: (root.height / 2) - rDist * Math.cos(angleRad) - height / 2
+                    x: (root.width / 2) + rDist * sinA - width / 2
+                    y: (root.height / 2) - rDist * cosA - height / 2
                     visible: intensity > 0.001
 
                     Rectangle {
@@ -170,7 +188,7 @@ Item {
                         anchors.centerIn: parent
                         text: numDelegate.hourVal
                         font.family: ThemeBackend.fontFamily
-                        font.pixelSize: Math.min(root.width, root.height) * 0.054
+                        font.pixelSize: root.faceSize * 0.054
                         font.weight: Font.Bold
                         color: numDelegate.intensity > 0.5 ? root.numberColor : numDelegate.activeColor
                         opacity: numDelegate.intensity

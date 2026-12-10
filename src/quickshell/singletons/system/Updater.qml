@@ -302,6 +302,7 @@ Singleton {
     function openTerminalUpdate() {
         if (!root.terminalScript || terminalProc.running) return;
         root.terminalMissing = false;
+        terminalProc.environment = AppMatcher.launchEnvironment;
         terminalProc.command = [
             "bash",
             root.terminalScript,
@@ -331,9 +332,26 @@ Singleton {
         }
     }
 
+    function _scheduleDelayFromTimestamp(rawText) {
+        let txt = rawText ? String(rawText).trim() : "";
+        let lastTs = txt !== "" ? parseFloat(txt) : NaN;
+        if (isNaN(lastTs) || lastTs <= 0) {
+            initialDelayTimer.interval = 1500;
+        } else {
+            let remaining = Math.max(0, root.checkIntervalMs - (Date.now() - lastTs * 1000));
+            initialDelayTimer.interval = Math.max(1500, Math.round(remaining));
+        }
+        initialDelayTimer.running = true;
+    }
+
     function scheduleInitialCheck() {
-        if (!root.engineScript || checkDelayProc.running) return;
-        checkDelayProc.running = true;
+        if (!root.engineScript) return;
+        if (!root.updateStateDir) {
+            initialDelayTimer.interval = 1500;
+            initialDelayTimer.running = true;
+            return;
+        }
+        lastCheckFileView.reload();
     }
 
     Component.onCompleted: root.start()
@@ -401,14 +419,35 @@ Singleton {
         }
     }
 
+    FileView {
+        id: activationFileView
+        path: root.updateStateDir ? (root.updateStateDir + "/activation.json") : ""
+        preload: false
+        printErrors: false
+        onLoaded: {
+            if (root.engineScript) {
+                confirmProc.running = true;
+            }
+        }
+    }
+
+    FileView {
+        id: lastCheckFileView
+        path: root.updateStateDir ? (root.updateStateDir + "/last_check") : ""
+        preload: false
+        printErrors: false
+        onLoaded: root._scheduleDelayFromTimestamp(this.text())
+        onLoadFailed: root._scheduleDelayFromTimestamp("")
+    }
+
     Timer {
         id: confirmTimer
         interval: 20000
         repeat: false
         running: false
         onTriggered: {
-            if (root.engineScript) {
-                confirmProc.running = true;
+            if (root.engineScript && root.updateStateDir) {
+                activationFileView.reload();
             }
         }
     }
@@ -466,24 +505,6 @@ Singleton {
     }
 
     Process {
-        id: checkDelayProc
-        running: false
-        command: ["python3", "-I", root.engineScript, "check", "--delay"]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                let out = this.text ? this.text.trim() : "";
-                let delay = parseInt(out, 10);
-                if (isNaN(delay) || delay <= 0) {
-                    initialDelayTimer.interval = 1500;
-                } else {
-                    initialDelayTimer.interval = Math.max(1500, delay);
-                }
-                initialDelayTimer.running = true;
-            }
-        }
-    }
-
-    Process {
         id: checkProc
         running: false
         command: ["python3", "-I", root.engineScript, "check", "--json", "--stage-if-auto"]
@@ -505,7 +526,6 @@ Singleton {
     Process {
         id: terminalProc
         running: false
-        environment: AppMatcher.launchEnvironment
         onExited: function(code, status) {
             if (code === 0) return;
             root.terminalMissing = true;

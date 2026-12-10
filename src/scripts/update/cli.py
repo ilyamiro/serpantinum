@@ -91,19 +91,27 @@ class Translator:
         return val
 
 
+def _daemon_pid_files() -> list[Path]:
+    override = os.environ.get("SERPANTINUM_DAEMON_PID_FILE", "").strip()
+    if override:
+        return [Path(override)]
+    run_dir = Path(os.environ.get("XDG_RUNTIME_DIR", "").strip() or "/tmp")
+    if not run_dir.is_dir():
+        run_dir = Path("/tmp")
+    return [run_dir / "serpantinumd.pid", Path("/tmp/serpantinumd.pid")]
+
+
 def _is_daemon_running() -> bool:
-    pid_file = Path(os.environ.get("SERPANTINUM_DAEMON_PID_FILE", "").strip() or "/tmp/serpantinumd.pid")
-    if not pid_file.is_file():
-        return False
-    try:
-        pid = int(pid_file.read_text(encoding="utf-8").strip())
-        os.kill(pid, 0)
-        stat_txt = Path(f"/proc/{pid}/stat").read_text(encoding="utf-8")
-        if ") Z" in stat_txt:
-            return False
-        return True
-    except (OSError, ValueError):
-        return False
+    for pid_file in _daemon_pid_files():
+        try:
+            pid = int(pid_file.read_text(encoding="utf-8").strip())
+            os.kill(pid, 0)
+            stat_txt = Path(f"/proc/{pid}/stat").read_text(encoding="utf-8")
+            if ") Z" not in stat_txt:
+                return True
+        except (OSError, ValueError):
+            continue
+    return False
 
 
 def _prompt_restart(paths: UpdatePaths, tr: Translator, yes: bool, no_restart: bool, logger: UpdateLogger) -> int:
@@ -314,7 +322,12 @@ def _cmd_check(paths: UpdatePaths, tr: Translator, as_json: bool) -> int:
         return 3
 
     try:
-        raw = fetch_bytes(manifest_url(), engine_version=current_ver or "0.0.0")
+        raw = fetch_bytes(
+            manifest_url(),
+            engine_version=current_ver or "0.0.0",
+            cache_path=paths.manifest_cache_file,
+            meta_path=paths.manifest_cache_meta_file,
+        )
         parsed = parse_manifest_json(raw)
         validate_bootstrap_manifest(parsed)
     except (NetworkError, ManifestError) as exc:
@@ -498,7 +511,12 @@ def _cmd_update(paths: UpdatePaths, tr: Translator, yes: bool, no_restart: bool)
 
     print(tr.t("cli.update.checking"))
     try:
-        manifest_raw = fetch_bytes(manifest_url(), engine_version=current_ver or "0.0.0")
+        manifest_raw = fetch_bytes(
+            manifest_url(),
+            engine_version=current_ver or "0.0.0",
+            cache_path=paths.manifest_cache_file,
+            meta_path=paths.manifest_cache_meta_file,
+        )
         parsed = parse_manifest_json(manifest_raw)
         validate_bootstrap_manifest(parsed)
     except (NetworkError, ManifestError) as exc:
@@ -557,6 +575,9 @@ def _cmd_update(paths: UpdatePaths, tr: Translator, yes: bool, no_restart: bool)
             return 4
         if proc.returncode != 0:
             print(tr.t("cli.update.system_failed", error=f"exit {proc.returncode}"), file=sys.stderr)
+            return 1
+        if not is_pending_activatable(paths, pending_dir):
+            print(tr.t("cli.update.requirements_missing", version=target_ver), file=sys.stderr)
             return 1
 
     print(tr.t("cli.update.ready", version=target_ver))

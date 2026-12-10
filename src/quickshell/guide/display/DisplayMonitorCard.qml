@@ -18,7 +18,7 @@ Rectangle {
     property string monName: modelData.name
     property var monSettings: (monDelegate.tab && monDelegate.tab.displaySettings && monDelegate.tab.displaySettings.monitors && monDelegate.tab.displaySettings.monitors[monName]) ? monDelegate.tab.displaySettings.monitors[monName] : ({})
 
-    property bool monitorPowered: monSettings && monSettings.powerEnabled !== undefined ? monSettings.powerEnabled : (modelData && modelData.active !== undefined ? modelData.active : true)
+    property bool monitorPowered: modelData && modelData.active !== undefined ? modelData.active : true
     property bool filterEnabled: monSettings && monSettings.enabled !== undefined ? monSettings.enabled : false
     property bool filterAuto: monSettings && monSettings.auto !== undefined ? monSettings.auto : false
     property real currentTemp: monSettings && monSettings.temperature !== undefined ? monSettings.temperature : 50
@@ -64,9 +64,6 @@ Rectangle {
 
     onMonSettingsChanged: {
         if (!monSettings) return;
-        if (monSettings.powerEnabled !== undefined) {
-            monitorPowered = monSettings.powerEnabled;
-        }
         filterEnabled = monSettings.enabled !== undefined ? monSettings.enabled : false;
         filterAuto = monSettings.auto !== undefined ? monSettings.auto : false;
         if (monDelegate.tab.pendingMonName !== monName && !temperatureSlider.pressed) {
@@ -75,7 +72,7 @@ Rectangle {
     }
 
     onModelDataChanged: {
-        if (monSettings.powerEnabled === undefined && modelData.active !== undefined) {
+        if (modelData.active !== undefined) {
             monitorPowered = modelData.active;
         }
         if (monDelegate.tab.pendingMonScaleName !== monName) {
@@ -136,7 +133,6 @@ Rectangle {
                 handleOffColor: ThemeBackend.text
                 onToggled: function(c) {
                     monDelegate.monitorPowered = c;
-                    monDelegate.tab.updateMonitorSetting(monDelegate.monName, "powerEnabled", c);
                     monDelegate.tab.applyMonitorPower(monDelegate.monName, c);
                 }
 

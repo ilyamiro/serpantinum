@@ -50,7 +50,9 @@ DockWindowApps {
         if (typeof DockAppMenuController !== "undefined" && DockAppMenuController.isVisible) {
             DockAppMenuController.hide();
         }
-        dockWindowRoot._recomputeRunningInfo();
+        if (dockWindowRoot.effectiveRunningScope === "workspace") {
+            dockWindowRoot._recomputeRunningInfo();
+        }
     }
 
     readonly property bool isEffectivelyExclusive: dockWindowRoot.initialized && dockEnabled && dockExclusive && !effectiveAutohide && !isFullscreenActive && !editMode && (dockAppsModel.count > 0)

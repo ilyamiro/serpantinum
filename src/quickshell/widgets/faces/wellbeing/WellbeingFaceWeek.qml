@@ -27,10 +27,10 @@ Item {
 
     SubscriptionGate {
         target: ScreenTime
-        wanted: root.visible
+        wanted: root.visible && !root.previewMode
     }
 
-    readonly property bool christmasRunning: Festive.decorations && root.visible
+    readonly property bool christmasRunning: Festive.decorations && root.visible && !root.previewMode
 
     readonly property int totalSeconds: ScreenTime.totalSeconds
     readonly property int averageSeconds: ScreenTime.averageSeconds
@@ -43,7 +43,7 @@ Item {
     readonly property real innerRadius: Math.min(root.u(14), Math.max(root.u(6), ThemeBackend.borderRadius))
 
     property real animWeekTotal: weekTotalSeconds
-    Behavior on animWeekTotal { enabled: root.visible; NumberAnimation { duration: 700; easing.type: Easing.OutQuint } }
+    Behavior on animWeekTotal { enabled: root.visible && !root.previewMode; NumberAnimation { duration: 700; easing.type: Easing.OutQuint } }
 
     property color tone: {
         if (Festive.decorations) {
@@ -55,7 +55,7 @@ Item {
         if (hasGoal && ratio >= 0.85) return ThemeBackend.yellow;
         return ThemeBackend.mauve;
     }
-    Behavior on tone { ColorAnimation { duration: 300 } }
+    Behavior on tone { enabled: root.visible && !root.previewMode; ColorAnimation { duration: 300 } }
 
     readonly property var weekBars: {
         let items = [];
@@ -289,18 +289,19 @@ Item {
                 spacing: root.u(4)
 
                 Repeater {
-                    model: root.weekBars
+                    model: root.weekBars.length
 
                     Rectangle {
                         id: barCol
-                        required property var modelData
-                        readonly property real barFraction: Math.max(0, Math.min(1, modelData.total / root.chartMax))
+                        required property int index
+                        readonly property var entry: index < root.weekBars.length ? root.weekBars[index] : null
+                        readonly property real barFraction: entry ? Math.max(0, Math.min(1, entry.total / root.chartMax)) : 0
 
                         Layout.fillWidth: true
                         Layout.fillHeight: true
                         Layout.preferredWidth: 1
                         radius: Math.max(root.u(4), root.innerRadius - root.u(4))
-                        color: barCol.modelData.isToday ? Qt.alpha(ThemeBackend.surface2, ThemeBackend.elementOpacity) : "transparent"
+                        color: (barCol.entry && barCol.entry.isToday) ? Qt.alpha(ThemeBackend.surface2, ThemeBackend.elementOpacity) : "transparent"
 
                         ColumnLayout {
                             anchors.fill: parent
@@ -312,11 +313,11 @@ Item {
 
                             Text {
                                 Layout.alignment: Qt.AlignHCenter
-                                text: root.compactBarLabel(barCol.modelData.total)
-                                color: barCol.modelData.isToday ? root.tone : (barCol.modelData.isPeak ? (Festive.decorations ? Festive.gold : ThemeBackend.peach) : ThemeBackend.overlay1)
+                                text: barCol.entry ? root.compactBarLabel(barCol.entry.total) : ""
+                                color: (barCol.entry && barCol.entry.isToday) ? root.tone : ((barCol.entry && barCol.entry.isPeak) ? (Festive.decorations ? Festive.gold : ThemeBackend.peach) : ThemeBackend.overlay1)
                                 font.family: ThemeBackend.fontFamily
                                 font.pixelSize: Math.max(7, root.u(9.5))
-                                font.weight: (barCol.modelData.isToday || barCol.modelData.isPeak) ? Font.Black : Font.Bold
+                                font.weight: (barCol.entry && (barCol.entry.isToday || barCol.entry.isPeak)) ? Font.Black : Font.Bold
                             }
 
                             Item {
@@ -327,7 +328,7 @@ Item {
                                     anchors.horizontalCenter: parent.horizontalCenter
                                     anchors.bottom: parent.bottom
                                     width: Math.min(parent.width - root.u(4), root.u(20))
-                                    height: barCol.modelData.total > 0
+                                    height: (barCol.entry && barCol.entry.total > 0)
                                         ? Math.max(root.u(8), parent.height * barCol.barFraction)
                                         : root.u(4)
                                     topLeftRadius: Math.min(root.u(7), width / 2, height / 2)
@@ -335,22 +336,22 @@ Item {
                                     bottomLeftRadius: Math.min(root.u(2.5), height / 2)
                                     bottomRightRadius: Math.min(root.u(2.5), height / 2)
                                     color: {
-                                        if (barCol.modelData.total <= 0) return barCol.modelData.isToday ? ThemeBackend.overlay0 : ThemeBackend.surface2;
-                                        if (barCol.modelData.isToday) return root.tone;
-                                        if (barCol.modelData.isPeak) return Festive.decorations ? Festive.gold : ThemeBackend.peach;
+                                        if (!barCol.entry || barCol.entry.total <= 0) return (barCol.entry && barCol.entry.isToday) ? ThemeBackend.overlay0 : ThemeBackend.surface2;
+                                        if (barCol.entry.isToday) return root.tone;
+                                        if (barCol.entry.isPeak) return Festive.decorations ? Festive.gold : ThemeBackend.peach;
                                         return ThemeBackend.overlay0;
                                     }
-                                    Behavior on height { NumberAnimation { duration: 480; easing.type: Easing.OutQuint } }
+                                    Behavior on height { enabled: root.visible && !root.previewMode; NumberAnimation { duration: 480; easing.type: Easing.OutQuint } }
                                 }
                             }
 
                             Text {
                                 Layout.alignment: Qt.AlignHCenter
-                                text: barCol.modelData.label
-                                color: barCol.modelData.isToday ? ThemeBackend.text : ThemeBackend.overlay1
+                                text: barCol.entry ? barCol.entry.label : ""
+                                color: (barCol.entry && barCol.entry.isToday) ? ThemeBackend.text : ThemeBackend.overlay1
                                 font.family: ThemeBackend.fontFamily
                                 font.pixelSize: Math.max(8, root.u(10))
-                                font.weight: barCol.modelData.isToday ? Font.Black : Font.Bold
+                                font.weight: (barCol.entry && barCol.entry.isToday) ? Font.Black : Font.Bold
                             }
                         }
                     }

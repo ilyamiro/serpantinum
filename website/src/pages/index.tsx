@@ -139,6 +139,9 @@ function HomepageHeader() {
             Get started
           </Link>
         </div>
+        <p className={styles.heroNote}>
+          Stuck or have a question? Read the <Link to="/faq">FAQ</Link>.
+        </p>
       </div>
     </header>
   );

@@ -255,6 +255,20 @@
       "unpair": "ペアリング解除",
       "scan": "スキャン",
       "sign_in": "サインイン"
+    },
+    "bluetooth": {
+      "agent": {
+        "pair_title": "{name} とペアリングしますか？",
+        "confirm_body": "コード {code} が {name} に表示されているものと一致するか確認してください",
+        "authorize_body": "{name} とこのコンピューターのペアリングを許可しますか？",
+        "service_title": "{name} の接続を許可しますか？",
+        "service_body": "{name} が Bluetooth サービスへのアクセスを要求しています",
+        "display_title": "{name} とペアリング",
+        "type_code": "{name} で {code} を入力してください",
+        "pin_unsupported": "{name} には PIN コードが必要です。bluetoothctl でペアリングしてください",
+        "accept": "承認",
+        "reject": "拒否"
+      }
     }
   },
   "notifications": {
@@ -855,7 +869,8 @@
       "status_log": "ログ: {path}",
       "repairing_links": "Serpantinum のコマンドリンクを修復しています。管理者権限が必要な場合があります。",
       "links_repaired": "コマンドリンクを修復しました。",
-      "repair_failed": "コマンドリンクを修復できませんでした。"
+      "repair_failed": "コマンドリンクを修復できませんでした。",
+      "requirements_missing": "Serpantinum {version} には、インストールできなかったシステムコンポーネントがまだ必要です。上の警告を確認してから、serpantinum update をもう一度実行してください。"
     }
   },
   "daemon": {
@@ -1136,6 +1151,9 @@
       "sudo_cancelled": "管理者認証に失敗したか、キャンセルされました。",
       "lock_failed": "更新ロックを取得できませんでした。",
       "system_done": "システム更新の手順が完了しました。"
+    },
+    "service": {
+      "network_conflict": "別のネットワークサービスがすでに有効または稼働中のため、NetworkManager の設定をスキップします ({services})。"
     }
   },
   "datetime": {
@@ -1538,6 +1556,10 @@
       "auto_update": {
         "title": "自動更新",
         "desc": "バックグラウンドで更新をダウンロードし、シェルの再起動時に適用する"
+      },
+      "bluetooth_pairing_agent": {
+        "title": "Bluetooth ペアリングエージェント",
+        "desc": "Bluetooth ペアリング要求やパスキーを確認するための通知を表示します"
       }
     },
     "display": {
@@ -2914,11 +2936,11 @@
     "title": "新機能",
     "exit": "終了",
     "notes": {
-      "bar_dock": "アプリ選択付きのバー Dock モジュール",
-      "video_widget": "ウィジェットのビデオフェイス",
-      "github_compact": "GitHub ウィジェットのコンパクト版",
-      "lyrics_font_size": "歌詞フェイスのフォントサイズ調整",
-      "wallpaper_bing": "壁紙検索で Bing へのフォールバックに対応"
+      "prism_focus": "フォーカスモジュールに新しい Prism スタイル",
+      "preset_leaderboard": "ダウンロード数、いいね、トレンドで並べ替えできるプリセット作者ランキング",
+      "dock_reorder": "ドラッグでバーのドック内のアプリを並べ替え",
+      "gallery_drag": "ギャラリー壁紙ピッカーでドラッグスクロール",
+      "performance": "パフォーマンス改善：シェル全体で CPU とメモリの使用量を削減"
     }
   }
 }

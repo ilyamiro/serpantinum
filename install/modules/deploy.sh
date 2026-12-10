@@ -18,18 +18,24 @@ render_wallpaper_progress() {
         filled=$(( current * bar_width / total ))
     fi
     local empty=$(( bar_width - filled ))
-    local bar_fill=""
-    local bar_empty=""
-    if [ "$filled" -gt 0 ]; then
-        bar_fill=$(printf "%*s" "$filled" "" | tr ' ' '=')
-    fi
-    if [ "$empty" -gt 0 ]; then
-        bar_empty=$(printf "%*s" "$empty" "" | tr ' ' ' ')
-    fi
+    local full_bar="=============================="
+    local empty_bar="                              "
+    local bar_fill="${full_bar:0:filled}"
+    local bar_empty="${empty_bar:0:empty}"
     printf "\r\e[36m[ INFO ]\e[0m %s \e[32m[%s%s]\e[0m %3d%% (%d/%d)" "$label" "$bar_fill" "$bar_empty" "$percent" "$current" "$total"
 }
 
 get_wallpaper_dir() {
+    local settings="${XDG_CONFIG_HOME:-$HOME/.config}/serpantinum/settings.json"
+    local saved=""
+    if [ -s "$settings" ] && command -v jq &>/dev/null; then
+        saved="$(jq -r '[.wallpaperDir, .wallpaper_dir] | map(select(type == "string" and length > 0)) | .[0] // ""' "$settings" 2>/dev/null || true)"
+    fi
+    if [ -n "$saved" ]; then
+        echo "$saved"
+        return 0
+    fi
+
     local user_pics=""
     if [ -f "$HOME/.config/user-dirs.dirs" ]; then
         user_pics=$(grep '^XDG_PICTURES_DIR' "$HOME/.config/user-dirs.dirs" 2>/dev/null | cut -d= -f2 | tr -d '"' | sed "s|\$HOME|$HOME|g")
@@ -154,66 +160,106 @@ install_wallpapers() {
 
     local current json tag tarball_url manifest_url sums_url
     current="$(wallpapers_installed_version)"
-    json="$(wallpapers_release_json 2>/dev/null || true)"
     tag=""
     tarball_url=""
     manifest_url=""
     sums_url=""
 
-    if [ -n "$json" ]; then
-        tag="$(jq -r '.tag_name // empty' <<< "$json" 2>/dev/null || true)"
-        tarball_url="$(jq -r '([.assets[]? | select(.name == "wallpapers.tar.gz")][0] // [.assets[]? | select(.name | test("\\.tar\\.gz$"))][0]).browser_download_url // empty' <<< "$json" 2>/dev/null || true)"
-        manifest_url="$(jq -r '[.assets[]? | select(.name == "manifest.txt")][0].browser_download_url // empty' <<< "$json" 2>/dev/null || true)"
-        sums_url="$(jq -r '[.assets[]? | select(.name == "SHA256SUMS")][0].browser_download_url // empty' <<< "$json" 2>/dev/null || true)"
-    fi
-
-    if [ "$full_pack" = true ] && [ -n "$tag" ] && [ -n "$current" ] && [ "${tag#v}" = "$current" ] && wallpapers_dir_has_images "$wallpaper_dir"; then
-        echo -e "\e[32m  $(t "installer.wallpapers.up_to_date" "version=$current")\e[0m"
-        return 0
-    fi
-
     local cache="${XDG_CACHE_HOME:-$HOME/.cache}"
     mkdir -p "$cache"
-    local work
-    work="$(mktemp -d "$cache/serpantinum-wallpapers.XXXXXX")"
+    local work=""
     local progress_label
     progress_label="$(t "installer.wallpapers.installing")"
-
-    echo -e "\n\e[36m[ INFO ]\e[0m $(t "installer.wallpapers.downloading")"
-
-    if [ "$full_pack" != true ]; then
-        if install_random_wallpapers_from_manifest "$wallpaper_dir" "$work" "$tag" "$manifest_url" "$sums_url" "$progress_label"; then
-            rm -rf "$work" "$cache/serpantinum-wallpapers"
-            return 0
-        fi
-    fi
 
     local archive=""
     local downloaded=false
     local used_release_tag=false
 
-    if [ -n "$tarball_url" ]; then
-        local asset_path="${tarball_url%%\?*}"
-        archive="$work/${asset_path##*/}"
-        if wallpapers_download_archive "$tarball_url" "$archive"; then
-            downloaded=true
-            used_release_tag=true
-            if [ -n "$sums_url" ] && wallpapers_download_sums "$sums_url" "$work/SHA256SUMS"; then
-                if ! (cd "$work" && grep -F " ${archive##*/}" SHA256SUMS | sha256sum -c --quiet -); then
-                    echo -e "\e[31m[ FAILED ]\e[0m $(t "installer.wallpapers.checksum_failed")"
-                    rm -rf "$work"
-                    return 0
+    if [ "$full_pack" = true ] && declare -f prefetch_wait >/dev/null; then
+        local pdir
+        if pdir="$(prefetch_dir)" && { [ -f "$pdir/wallpapers.pid" ] || [ -f "$pdir/wallpapers.done" ]; }; then
+            if ! prefetch_wait wallpapers wallpapers && [ "$(cat "$pdir/wallpapers.current" 2>/dev/null)" = "$current" ] && [ -n "$current" ] && wallpapers_dir_has_images "$wallpaper_dir"; then
+                echo -e "\e[32m  $(t "installer.wallpapers.up_to_date" "version=$current")\e[0m"
+                return 0
+            fi
+            if [ -d "$pdir/wallpapers.ready" ]; then
+                local ready_dir="$pdir/wallpapers.ready"
+                local archive_name
+                tag="$(cat "$ready_dir/tag" 2>/dev/null || true)"
+                archive_name="$(cat "$ready_dir/archive_name" 2>/dev/null || true)"
+                if [ -n "$archive_name" ] && [ -f "$ready_dir/$archive_name" ] && { [ ! -s "$ready_dir/SHA256SUMS" ] || (cd "$ready_dir" && grep -F " $archive_name" SHA256SUMS | sha256sum -c --quiet - >/dev/null 2>&1); }; then
+                    echo -e "\n\e[36m[ INFO ]\e[0m $(t "installer.wallpapers.downloading")"
+                    work="$ready_dir"
+                    archive="$ready_dir/$archive_name"
+                    downloaded=true
+                    if [ "$(cat "$ready_dir/used_release_tag" 2>/dev/null || true)" = "true" ]; then
+                        used_release_tag=true
+                    fi
+                else
+                    rm -rf "$ready_dir"
+                    tag=""
                 fi
             fi
         fi
     fi
 
     if [ "$downloaded" != true ]; then
-        archive="$work/wallpapers.tar.gz"
-        if wallpapers_download_archive "https://github.com/$WALLPAPERS_REPO/releases/latest/download/wallpapers.tar.gz" "$archive"; then
-            downloaded=true
-        elif wallpapers_download_archive "https://github.com/$WALLPAPERS_REPO/archive/refs/heads/master.tar.gz" "$archive"; then
-            downloaded=true
+        json="$(wallpapers_release_json 2>/dev/null || true)"
+
+        if [ -n "$json" ]; then
+            {
+                IFS= read -r tag
+                IFS= read -r tarball_url
+                IFS= read -r manifest_url
+                IFS= read -r sums_url
+            } < <(
+                jq -r '
+                    (.tag_name // ""),
+                    (([.assets[]? | select(.name == "wallpapers.tar.gz")][0] // [.assets[]? | select(.name | test("\\.tar\\.gz$"))][0]).browser_download_url // ""),
+                    ([.assets[]? | select(.name == "manifest.txt")][0].browser_download_url // ""),
+                    ([.assets[]? | select(.name == "SHA256SUMS")][0].browser_download_url // "")
+                ' <<< "$json" 2>/dev/null || true
+            ) || true
+        fi
+
+        if [ "$full_pack" = true ] && [ -n "$tag" ] && [ -n "$current" ] && [ "${tag#v}" = "$current" ] && wallpapers_dir_has_images "$wallpaper_dir"; then
+            echo -e "\e[32m  $(t "installer.wallpapers.up_to_date" "version=$current")\e[0m"
+            return 0
+        fi
+
+        work="$(mktemp -d "$cache/serpantinum-wallpapers.XXXXXX")"
+        echo -e "\n\e[36m[ INFO ]\e[0m $(t "installer.wallpapers.downloading")"
+
+        if [ "$full_pack" != true ]; then
+            if install_random_wallpapers_from_manifest "$wallpaper_dir" "$work" "$tag" "$manifest_url" "$sums_url" "$progress_label"; then
+                rm -rf "$work" "$cache/serpantinum-wallpapers"
+                return 0
+            fi
+        fi
+
+        if [ -n "$tarball_url" ]; then
+            local asset_path="${tarball_url%%\?*}"
+            archive="$work/${asset_path##*/}"
+            if wallpapers_download_archive "$tarball_url" "$archive"; then
+                downloaded=true
+                used_release_tag=true
+                if [ -n "$sums_url" ] && wallpapers_download_sums "$sums_url" "$work/SHA256SUMS"; then
+                    if ! (cd "$work" && grep -F " ${archive##*/}" SHA256SUMS | sha256sum -c --quiet -); then
+                        echo -e "\e[31m[ FAILED ]\e[0m $(t "installer.wallpapers.checksum_failed")"
+                        rm -rf "$work"
+                        return 0
+                    fi
+                fi
+            fi
+        fi
+
+        if [ "$downloaded" != true ]; then
+            archive="$work/wallpapers.tar.gz"
+            if wallpapers_download_archive "https://github.com/$WALLPAPERS_REPO/releases/latest/download/wallpapers.tar.gz" "$archive"; then
+                downloaded=true
+            elif wallpapers_download_archive "https://github.com/$WALLPAPERS_REPO/archive/refs/heads/master.tar.gz" "$archive"; then
+                downloaded=true
+            fi
         fi
     fi
 
@@ -248,12 +294,12 @@ install_wallpapers() {
 
         if [ "$total" -gt 0 ]; then
             for file in "${files[@]}"; do
-                mv -f "$file" "$wallpaper_dir/" 2>/dev/null || cp "$file" "$wallpaper_dir/" 2>/dev/null || true
+                mv -f "$file" "$wallpaper_dir/" 2>/dev/null || cp "$file" "$wallpaper_dir/" 2>/dev/null || continue
                 count=$((count + 1))
                 render_wallpaper_progress "$count" "$total" "$progress_label"
             done
             echo ""
-            if [ "$used_release_tag" = true ] && [ -n "$tag" ]; then
+            if [ "$used_release_tag" = true ] && [ -n "$tag" ] && [ "$count" -eq "$total" ]; then
                 mkdir -p "$(dirname "$(wallpapers_version_stamp)")"
                 printf '%s\n' "${tag#v}" > "$(wallpapers_version_stamp)"
             fi
@@ -271,7 +317,7 @@ install_wallpapers() {
 
         if [ "$total" -gt 0 ]; then
             for pic in "${random_pics[@]}"; do
-                mv -f "$pic" "$wallpaper_dir/" 2>/dev/null || cp "$pic" "$wallpaper_dir/" 2>/dev/null || true
+                mv -f "$pic" "$wallpaper_dir/" 2>/dev/null || cp "$pic" "$wallpaper_dir/" 2>/dev/null || continue
                 count=$((count + 1))
                 render_wallpaper_progress "$count" "$total" "$progress_label"
             done
@@ -401,7 +447,7 @@ setup_sddm() {
         if [ -d "$sddm_theme_src/font" ]; then
             sudo mkdir -p /usr/share/fonts/TTF
             sudo cp -r "$sddm_theme_src/font/"*.ttf /usr/share/fonts/TTF/ 2>/dev/null || true
-            fc-cache -f /usr/share/fonts >/dev/null 2>&1 || true
+            sudo fc-cache /usr/share/fonts/TTF >/dev/null 2>&1 || fc-cache /usr/share/fonts/TTF >/dev/null 2>&1 || true
         fi
     fi
 

@@ -151,6 +151,10 @@
   margin-bottom: 0.9rem;
 }
 
+.toolbarTight {
+  margin-bottom: 0.5rem;
+}
+
 .tabs {
   display: inline-flex;
   padding: 3px;
@@ -1669,5 +1673,442 @@
   .previewFrame img.carouselSlide {
     transition-duration: 1ms;
     transform: none;
+  }
+}
+
+.leaderboard {
+  display: flex;
+  flex-direction: column;
+  gap: 1.4rem;
+}
+
+.leaderboardHeader {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.leaderboardContent {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  width: 100%;
+  max-width: 1420px;
+  margin: 0 auto;
+}
+
+.medalIcon {
+  display: block;
+  flex-shrink: 0;
+}
+
+.podium {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.1rem;
+  align-items: end;
+}
+
+.podiumCard {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.95rem;
+  width: 100%;
+  padding: 1.15rem;
+  border: none;
+  border-radius: 16px;
+  background: var(--homepage-card-bg);
+  color: var(--ifm-font-color-base);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    transform 220ms var(--ease-out),
+    background-color 200ms ease;
+}
+
+.podiumCard:hover {
+  transform: translateY(-2px);
+  background: var(--homepage-card-bg-hover);
+}
+
+.podiumCard:focus-visible {
+  outline: 2px solid var(--ifm-color-primary);
+  outline-offset: 2px;
+}
+
+.podiumGold {
+  order: 2;
+  padding: 1.35rem 1.25rem 1.2rem;
+  background: linear-gradient(
+    180deg,
+    rgba(245, 197, 66, 0.06) 0%,
+    var(--homepage-card-bg) 52%
+  );
+}
+
+.podiumGold:hover {
+  background: linear-gradient(
+    180deg,
+    rgba(245, 197, 66, 0.09) 0%,
+    var(--homepage-card-bg-hover) 52%
+  );
+}
+
+.podiumSilver {
+  order: 1;
+  background: linear-gradient(
+    180deg,
+    rgba(186, 198, 214, 0.05) 0%,
+    var(--homepage-card-bg) 52%
+  );
+}
+
+.podiumSilver:hover {
+  background: linear-gradient(
+    180deg,
+    rgba(186, 198, 214, 0.08) 0%,
+    var(--homepage-card-bg-hover) 52%
+  );
+}
+
+.podiumBronze {
+  order: 3;
+  background: linear-gradient(
+    180deg,
+    rgba(217, 138, 84, 0.05) 0%,
+    var(--homepage-card-bg) 52%
+  );
+}
+
+.podiumBronze:hover {
+  background: linear-gradient(
+    180deg,
+    rgba(217, 138, 84, 0.08) 0%,
+    var(--homepage-card-bg-hover) 52%
+  );
+}
+
+.podiumTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.podiumMedalBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--ifm-heading-color);
+}
+
+.podiumPresetCount {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  background: var(--surface-raised);
+  color: var(--text-muted);
+  font-size: 0.76rem;
+  font-weight: 500;
+}
+
+.podiumIdentity {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.45rem;
+}
+
+.podiumAvatar {
+  border-radius: 50%;
+  object-fit: cover;
+  background: var(--surface-raised);
+  padding: 2px;
+}
+
+.podiumGold .podiumAvatar {
+  width: 72px;
+  height: 72px;
+  box-shadow: 0 0 0 2.5px #f5c542;
+}
+
+.podiumSilver .podiumAvatar {
+  width: 60px;
+  height: 60px;
+  box-shadow: 0 0 0 2.5px #bac6d6;
+}
+
+.podiumBronze .podiumAvatar {
+  width: 60px;
+  height: 60px;
+  box-shadow: 0 0 0 2.5px #d98a54;
+}
+
+.podiumName {
+  font-size: 1.12rem;
+  font-weight: 700;
+  color: var(--ifm-heading-color);
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.podiumGold .podiumName {
+  font-size: 1.24rem;
+}
+
+.podiumHighlight {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.3rem;
+  padding: 0.22rem 0.75rem;
+  border-radius: 999px;
+  background: rgba(var(--theme-primary-rgb), 0.14);
+  color: var(--ifm-color-primary);
+  font-size: 0.82rem;
+}
+
+.podiumHighlight strong {
+  font-size: 0.96rem;
+  font-weight: 700;
+}
+
+.podiumStats {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.podiumStats span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.podiumPreviews {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.45rem;
+  margin-top: auto;
+}
+
+.podiumThumb {
+  display: block;
+  aspect-ratio: 16 / 10;
+  border-radius: 8px;
+  overflow: hidden;
+  background-color: var(--surface-raised);
+}
+
+.podiumThumbImg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 320ms var(--ease-out);
+}
+
+.podiumCard:hover .podiumThumbImg {
+  transform: scale(1.02);
+}
+
+.podiumSkeleton {
+  aspect-ratio: auto;
+  height: 270px;
+  border-radius: 16px;
+}
+
+.podiumSkeletonFirst {
+  height: 300px;
+}
+
+.leaderboardList {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.leaderboardRow {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) auto auto 18px;
+  align-items: center;
+  gap: 0.9rem;
+  width: 100%;
+  padding: 0.65rem 1rem;
+  border: none;
+  border-radius: 13px;
+  background: var(--homepage-card-bg);
+  color: var(--ifm-font-color-base);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color 180ms ease,
+    transform 180ms var(--ease-out);
+}
+
+.leaderboardRow:hover {
+  background: var(--homepage-card-bg-hover);
+  transform: translateY(-1px);
+}
+
+.leaderboardRow:focus-visible {
+  outline: 2px solid var(--ifm-color-primary);
+  outline-offset: 2px;
+}
+
+.leaderboardRank {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--ifm-font-family-monospace);
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.leaderboardAuthor {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.leaderboardAvatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: var(--surface-raised);
+  flex-shrink: 0;
+}
+
+.leaderboardAuthorText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.leaderboardName {
+  font-size: 0.96rem;
+  font-weight: 600;
+  color: var(--ifm-heading-color);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.leaderboardSub {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.leaderboardThumbs {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.leaderboardThumb {
+  display: block;
+  width: 56px;
+  aspect-ratio: 16 / 10;
+  border-radius: 6px;
+  overflow: hidden;
+  background-color: var(--surface-raised);
+}
+
+.leaderboardThumbImg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.leaderboardMetrics {
+  display: inline-flex;
+  align-items: center;
+  gap: 1.1rem;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.leaderboardMetric {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  min-width: 56px;
+  justify-content: flex-end;
+}
+
+.leaderboardStatActive {
+  color: var(--ifm-color-primary);
+  font-weight: 600;
+}
+
+.leaderboardArrow {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: var(--text-muted);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition:
+    transform 180ms var(--ease-out),
+    stroke 180ms ease;
+}
+
+.leaderboardRow:hover .leaderboardArrow {
+  transform: translateX(3px);
+  stroke: var(--ifm-color-primary);
+}
+
+.leaderboardRowSkeleton {
+  aspect-ratio: auto;
+  height: 62px;
+  border-radius: 13px;
+}
+
+@media (max-width: 860px) {
+  .podium {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: stretch;
+  }
+
+  .podiumGold,
+  .podiumSilver,
+  .podiumBronze {
+    order: 0;
+  }
+
+  .leaderboardThumbs {
+    display: none;
+  }
+
+  .leaderboardRow {
+    grid-template-columns: 36px minmax(0, 1fr) auto 16px;
+    gap: 0.65rem;
+    padding: 0.6rem 0.75rem;
+  }
+
+  .leaderboardMetrics {
+    gap: 0.7rem;
+  }
+
+  .leaderboardMetric {
+    min-width: 0;
   }
 }

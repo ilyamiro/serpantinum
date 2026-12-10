@@ -119,7 +119,7 @@ ColumnLayout {
             readonly property real su: progBar.handleSize > 0 ? progBar.handleSize / 17 : 1
 
             Loader {
-                active: Festive.decorations
+                active: Festive.decorations && controls.root.active
                 x: progBar.progressX - width / 2
                 y: progBar.cy - height / 2
                 width: 56 * progBarSlot.su
@@ -139,6 +139,7 @@ ColumnLayout {
             WavySeekBar {
                 id: progBar
                 anchors.fill: parent
+                active: root.active
                 from: 0.0
                 to: root.targetPlayer ? root.targetPlayer.length : 100.0
                 value: root.currentLivePosition
@@ -176,7 +177,7 @@ ColumnLayout {
 
             Loader {
                 anchors.fill: progBar
-                active: Festive.decorations
+                active: Festive.decorations && controls.root.active
                 sourceComponent: Component {
                     MusicSeekChristmasDecor {
                         cy: progBar.cy
@@ -239,7 +240,7 @@ ColumnLayout {
             readonly property bool isPlaying: Boolean(root.targetPlayer && root.targetPlayer.isPlaying)
 
             Loader {
-                active: Festive.decorations
+                active: Festive.decorations && controls.root.active
                 anchors.centerIn: playPauseBtn
                 width: playPauseBtn.width + 40 * playPauseSlot.cu
                 height: playPauseBtn.height + 40 * playPauseSlot.cu
@@ -275,7 +276,7 @@ ColumnLayout {
 
             Loader {
                 anchors.fill: playPauseBtn
-                active: Festive.decorations
+                active: Festive.decorations && controls.root.active
                 sourceComponent: Component {
                     MusicPlayChristmasDecor {
                         cornerRadius: playPauseBtn.cornerRadius

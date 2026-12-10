@@ -393,6 +393,10 @@
       "auto_update": {
         "title": "Automatische updates",
         "desc": "Updates op de achtergrond downloaden en installeren bij het herstarten van de shell"
+      },
+      "bluetooth_pairing_agent": {
+        "title": "Bluetooth-koppelingsagent",
+        "desc": "Meldingen tonen om Bluetooth-koppelingsverzoeken en toegangscodes te bevestigen"
       }
     },
     "display": {
@@ -1872,6 +1876,20 @@
       "unpair": "Ontkoppelen",
       "scan": "Scannen",
       "sign_in": "Inloggen"
+    },
+    "bluetooth": {
+      "agent": {
+        "pair_title": "Koppelen met {name}?",
+        "confirm_body": "Bevestig dat de code {code} overeenkomt met wat op {name} wordt getoond",
+        "authorize_body": "{name} toestaan om met deze computer te koppelen?",
+        "service_title": "{name} toestaan om verbinding te maken?",
+        "service_body": "{name} wil toegang tot een Bluetooth-service",
+        "display_title": "Koppelen met {name}",
+        "type_code": "Typ {code} op {name}",
+        "pin_unsupported": "{name} vereist een pincode. Koppel dit apparaat met bluetoothctl",
+        "accept": "Accepteren",
+        "reject": "Weigeren"
+      }
     }
   },
   "notifications": {
@@ -2472,7 +2490,8 @@
       "status_log": "Logboek: {path}",
       "repairing_links": "Opdrachtkoppelingen van Serpantinum worden hersteld. Mogelijk zijn beheerdersrechten nodig.",
       "links_repaired": "Opdrachtkoppelingen hersteld.",
-      "repair_failed": "Kan de opdrachtkoppelingen niet herstellen."
+      "repair_failed": "Kan de opdrachtkoppelingen niet herstellen.",
+      "requirements_missing": "Serpantinum {version} heeft nog systeemonderdelen nodig die niet zijn geïnstalleerd. Bekijk de waarschuwingen hierboven en voer serpantinum update opnieuw uit."
     }
   },
   "daemon": {
@@ -2753,6 +2772,9 @@
       "sudo_cancelled": "Beheerdersauthenticatie is mislukt of geannuleerd.",
       "lock_failed": "Kan de updatevergrendeling niet verkrijgen.",
       "system_done": "Systeemstappen van de update voltooid."
+    },
+    "service": {
+      "network_conflict": "Instellen van NetworkManager wordt overgeslagen omdat een andere netwerkdienst al actief of ingeschakeld is ({services})."
     }
   },
   "datetime": {
@@ -2914,11 +2936,11 @@
     "title": "Wat is er nieuw",
     "exit": "Afsluiten",
     "notes": {
-      "bar_dock": "Dockmodule voor de balk met app-kiezer",
-      "video_widget": "Videoweergave voor widgets",
-      "github_compact": "Compacte variant van de GitHub-widget",
-      "lyrics_font_size": "Lettergrootte-instelling voor de songtekstweergaven",
-      "wallpaper_bing": "Achtergronden zoeken valt nu terug op Bing"
+      "prism_focus": "Nieuwe Prism-stijl voor de focusmodule",
+      "preset_leaderboard": "Ranglijst van preset-auteurs, gesorteerd op downloads, likes of trending",
+      "dock_reorder": "Sleep om apps in het balkdock te herschikken",
+      "gallery_drag": "Sleepscrollen in de galerij-achtergrondkiezer",
+      "performance": "Prestatieverbeteringen: minder CPU- en geheugengebruik in de hele shell"
     }
   }
 }

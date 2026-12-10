@@ -393,6 +393,10 @@
       "auto_update": {
         "title": "Actualizaciones automáticas",
         "desc": "Descargar actualizaciones en segundo plano e instalarlas al reiniciar el entorno"
+      },
+      "bluetooth_pairing_agent": {
+        "title": "Agente de emparejamiento Bluetooth",
+        "desc": "Mostrar notificaciones para confirmar solicitudes de emparejamiento y códigos Bluetooth"
       }
     },
     "display": {
@@ -1873,6 +1877,20 @@
       "unpair": "Desvincular",
       "scan": "Escanear",
       "sign_in": "Iniciar sesión"
+    },
+    "bluetooth": {
+      "agent": {
+        "pair_title": "¿Emparejar con {name}?",
+        "confirm_body": "Confirma que el código {code} coincide con el mostrado en {name}",
+        "authorize_body": "¿Permitir que {name} se empareje con este equipo?",
+        "service_title": "¿Permitir que {name} se conecte?",
+        "service_body": "{name} quiere acceder a un servicio de Bluetooth",
+        "display_title": "Emparejar con {name}",
+        "type_code": "Escribe {code} en {name}",
+        "pin_unsupported": "{name} requiere un código PIN. Emparéjalo usando bluetoothctl",
+        "accept": "Aceptar",
+        "reject": "Rechazar"
+      }
     }
   },
   "notifications": {
@@ -2473,7 +2491,8 @@
       "status_log": "Registro: {path}",
       "repairing_links": "Reparando los enlaces de comandos de Serpantinum. Puede que se necesite permiso de administrador.",
       "links_repaired": "Enlaces de comandos reparados.",
-      "repair_failed": "No se pudieron reparar los enlaces de comandos."
+      "repair_failed": "No se pudieron reparar los enlaces de comandos.",
+      "requirements_missing": "Serpantinum {version} aún necesita componentes del sistema que no se instalaron. Revisa las advertencias de arriba y vuelve a ejecutar serpantinum update."
     }
   },
   "daemon": {
@@ -2754,6 +2773,9 @@
       "sudo_cancelled": "La autenticación de administrador falló o fue cancelada.",
       "lock_failed": "No se pudo obtener el bloqueo de actualización.",
       "system_done": "Pasos de actualización del sistema completados."
+    },
+    "service": {
+      "network_conflict": "Omitiendo la configuración de NetworkManager porque otro servicio de red ya está activo o habilitado ({services})."
     }
   },
   "datetime": {
@@ -2915,11 +2937,11 @@
     "title": "Novedades",
     "exit": "Salir",
     "notes": {
-      "bar_dock": "Módulo de dock en la barra con selector de aplicaciones",
-      "video_widget": "Vista de vídeo para widgets",
-      "github_compact": "Variante compacta del widget de GitHub",
-      "lyrics_font_size": "Control de tamaño de fuente para las vistas de letras",
-      "wallpaper_bing": "La búsqueda de fondos ahora usa Bing como alternativa"
+      "prism_focus": "Nuevo aspecto Prism para el módulo de enfoque",
+      "preset_leaderboard": "Clasificación de autores de presets, ordenada por descargas, me gusta o tendencias",
+      "dock_reorder": "Arrastra para reordenar las apps en el dock de la barra",
+      "gallery_drag": "Desplazamiento por arrastre en el selector de fondos en galería",
+      "performance": "Mejoras de rendimiento: menor uso de CPU y memoria en todo el shell"
     }
   }
 }

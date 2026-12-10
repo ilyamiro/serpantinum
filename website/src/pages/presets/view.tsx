@@ -13,6 +13,8 @@ import {
   apiFetch,
   errorText,
   formatCount,
+  personalizeDetail,
+  rememberLike,
   usePresetsApi,
   useSession,
   type PresetDetail,
@@ -44,7 +46,8 @@ function View(): ReactNode {
   const {search} = useLocation();
   const id = new URLSearchParams(search).get('id') ?? '';
 
-  const initialDetail = id ? getCachedDetail(id) : null;
+  const cachedInitialDetail = id ? getCachedDetail(id) : null;
+  const initialDetail = cachedInitialDetail && personalizeDetail(cachedInitialDetail, session.me);
   const initialSummary = initialDetail ?? (id ? getCachedSummary(id) : null);
 
   const [detail, setDetail] = useState<PresetDetail | null>(initialDetail);
@@ -65,6 +68,8 @@ function View(): ReactNode {
   const [burst, setBurst] = useState(0);
   const hintTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const prevSignedIn = useRef<boolean | null>(null);
+  const meRef = useRef(session.me);
+  meRef.current = session.me;
 
   useEffect(() => {
     if (!id) {
@@ -79,7 +84,8 @@ function View(): ReactNode {
     const authChanged = prevSignedIn.current !== null && prevSignedIn.current !== session.signedIn;
     if (session.ready) prevSignedIn.current = session.signedIn;
 
-    const cachedDetail = authChanged ? null : getCachedDetail(id);
+    const storedDetail = authChanged ? null : getCachedDetail(id);
+    const cachedDetail = storedDetail && personalizeDetail(storedDetail, session.me);
     const cachedSummary = cachedDetail ?? getCachedSummary(id);
 
     setDetail(cachedDetail);
@@ -106,8 +112,9 @@ function View(): ReactNode {
 
     let cancelled = false;
     fetchPresetDetail(base, id, authChanged)
-      .then((data) => {
+      .then((loaded) => {
         if (cancelled) return;
+        const data = personalizeDetail(loaded, meRef.current);
         setDetail(data);
         setSummary(data);
         setError('');
@@ -137,6 +144,10 @@ function View(): ReactNode {
       cancelled = true;
     };
   }, [base, id, session.signedIn]);
+
+  useEffect(() => {
+    setDetail((current) => current && personalizeDetail(current, session.me));
+  }, [session.me]);
 
   useEffect(
     () => () => {
@@ -182,6 +193,7 @@ function View(): ReactNode {
       likes: Math.max(0, previous.likes + (liking ? 1 : -1)),
     };
     setBusy(true);
+    rememberLike(previous.id, liking);
     setDetail(optimistic);
     setSummary(optimistic);
     setCachedDetail(optimistic);
@@ -198,6 +210,7 @@ function View(): ReactNode {
       });
       invalidateBrowseCaches();
     } catch (err) {
+      rememberLike(previous.id, previous.likedByMe);
       setDetail(previous);
       setSummary(previous);
       setCachedDetail(previous);
@@ -527,7 +540,7 @@ function View(): ReactNode {
 }
 
 function viewBootScript(apiBase: string): string {
-  return `(function(){try{if(document.readyState!=='loading'||window.__serpBooted)return;window.__serpBooted=1;var b=${JSON.stringify(apiBase)};if(!b)return;var id=new URLSearchParams(location.search).get('id');if(!id)return;var tok=null;try{tok=localStorage.getItem('serpantinum.presets.session')}catch(e){}var h=tok?{Authorization:'Bearer '+tok}:{};var st=window.__serpPrefetch=window.__serpPrefetch||{};var enc=encodeURIComponent(id);var detailUrl=b+'/v1/presets/'+enc;st[detailUrl]=st[detailUrl]||fetch(detailUrl,{headers:h}).then(function(r){return r.ok?r.json():null}).catch(function(){return null});st[detailUrl].then(function(d){if(!d||!d.previewUrl)return;var img=new Image();img.decoding='async';if(/^https:\\/\\/(raw\\.githubusercontent\\.com|github\\.com)\\//i.test(d.previewUrl)){var raw=encodeURIComponent(d.previewUrl.replace(/^https?:\\/\\//i,''));img.sizes='(max-width: 960px) 100vw, 70vw';img.srcset='https://wsrv.nl/?url='+raw+'&w=960&output=webp&q=86&we 960w, https://wsrv.nl/?url='+raw+'&w=1280&output=webp&q=86&we 1280w, https://wsrv.nl/?url='+raw+'&w=1600&output=webp&q=86&we 1600w';img.src='https://wsrv.nl/?url='+raw+'&w=1600&output=webp&q=86&we'}else{img.src=d.previewUrl}});var commentsUrl=b+'/v1/presets/'+enc+'/comments';st[commentsUrl]=st[commentsUrl]||fetch(commentsUrl).then(function(r){return r.ok?r.json():null}).catch(function(){return null});}catch(e){}})();`;
+  return `(function(){try{if(document.readyState!=='loading'||window.__serpBooted)return;window.__serpBooted=1;var b=${JSON.stringify(apiBase)};if(!b)return;var id=new URLSearchParams(location.search).get('id');if(!id)return;var st=window.__serpPrefetch=window.__serpPrefetch||{};var enc=encodeURIComponent(id);var detailUrl=b+'/v1/presets/'+enc+'?comments=1';st[detailUrl]=st[detailUrl]||fetch(detailUrl).then(function(r){return r.ok?r.json():null}).catch(function(){return null});st[detailUrl].then(function(d){if(!d||!d.previewUrl)return;var img=new Image();img.decoding='async';if(/^https:\\/\\/(raw\\.githubusercontent\\.com|github\\.com)\\//i.test(d.previewUrl)){var raw=encodeURIComponent(d.previewUrl.replace(/^https?:\\/\\//i,''));img.sizes='(max-width: 960px) 100vw, 70vw';img.srcset='https://wsrv.nl/?url='+raw+'&w=960&output=webp&q=86&we 960w, https://wsrv.nl/?url='+raw+'&w=1280&output=webp&q=86&we 1280w, https://wsrv.nl/?url='+raw+'&w=1600&output=webp&q=86&we 1600w';img.src='https://wsrv.nl/?url='+raw+'&w=1600&output=webp&q=86&we'}else{img.src=d.previewUrl}});}catch(e){}})();`;
 }
 
 export default function PresetViewPage(): ReactNode {

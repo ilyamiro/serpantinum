@@ -48,6 +48,7 @@ Item {
     property real popScale: 1.0
 
     property bool isHoveredOrHighlighted: (btnMa.containsMouse || root.action_highlight) && !root.isTriggered
+    readonly property bool hasContent: root.buttonText !== "" || root.subText !== "" || root.buttonIcon !== ""
 
     function reset() {
         resetTimer.stop();
@@ -277,6 +278,7 @@ Item {
         color: root.accentColor
         scale: btnShape.scale
         opacity: root.isHoveredOrHighlighted && !root.isTriggered ? 0.18 : 0.0
+        visible: opacity > 0.001
         z: -2
         Behavior on opacity { NumberAnimation { duration: 250 } }
     }
@@ -312,48 +314,61 @@ Item {
             NumberAnimation { target: root; property: "popScale"; to: 1.0; duration: 400; easing.type: Easing.OutQuint }
         }
 
-        FluidWave {
-            id: waveCanvas
-            anchors.fill: parent
-            property real wavePhase: 0.0
-            NumberAnimation on wavePhase {
-                running: root.fillLevel > 0.0 && root.fillLevel < 1.0
-                loops: Animation.Infinite
-                from: 0; to: Math.PI * 2; duration: 800
-            }
-
-            radius: root.cornerRadius
-            fillLevel: root.fillLevel
-            waveAmp: {
-                if (root.fillLevel >= 0.99) return 0;
-                let span = root.vertical ? height : width;
-                return Math.min(10, Math.min(span * root.fillLevel, span - span * root.fillLevel)) * Math.sin(root.fillLevel * Math.PI);
-            }
-            phase: wavePhase
-            vertical: root.vertical ? 1.0 : 0.0
-            color1: Qt.darker(root.accentColor, 1.15)
-            color2: root.accentColor
-            visible: !glass.active && root.fillLevel > 0.001
+        property real wavePhase: 0.0
+        NumberAnimation on wavePhase {
+            running: root.visible && root.fillLevel > 0.0 && root.fillLevel < 1.0
+            loops: Animation.Infinite
+            from: 0; to: Math.PI * 2; duration: 800
         }
 
-        LiquidFill {
-            id: liquidFill
-            anchors.centerIn: parent
-            width: root.vertical ? parent.height : parent.width
-            height: root.vertical ? parent.width : parent.height
-            rotation: root.vertical ? -90 : 0
-            radius: root.effectiveRadius
-            fillLevel: root.fillLevel
-            waveAmp: waveCanvas.waveAmp
-            phase: waveCanvas.wavePhase
-            color1: Qt.lighter(root.accentColor, 1.1)
-            color2: root.accentColor
-            bodyAlpha: 0.4
-            visible: glass.active && root.fillLevel > 0.001
-            property real lift: (root.fillLevel > 0.001 && root.fillLevel < 0.999) ? 1.0 : 0.0
-            Behavior on lift { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
-            transformOrigin: root.vertical ? Item.Center : Item.Left
-            scale: 1.0 + 0.07 * lift
+        readonly property real waveAmp: {
+            if (root.fillLevel <= 0.001 || root.fillLevel >= 0.99) return 0;
+            let span = root.vertical ? height : width;
+            return Math.min(10, Math.min(span * root.fillLevel, span - span * root.fillLevel)) * Math.sin(root.fillLevel * Math.PI);
+        }
+
+        Loader {
+            anchors.fill: parent
+            active: !glass.active && root.fillLevel > 0.001
+            sourceComponent: Component {
+                FluidWave {
+                    anchors.fill: parent
+                    radius: root.cornerRadius
+                    fillLevel: root.fillLevel
+                    waveAmp: btnShape.waveAmp
+                    phase: btnShape.wavePhase
+                    vertical: root.vertical ? 1.0 : 0.0
+                    color1: Qt.darker(root.accentColor, 1.15)
+                    color2: root.accentColor
+                }
+            }
+        }
+
+        Loader {
+            anchors.fill: parent
+            active: glass.active && root.fillLevel > 0.001
+            sourceComponent: Component {
+                Item {
+                    anchors.fill: parent
+                    LiquidFill {
+                        anchors.centerIn: parent
+                        width: root.vertical ? parent.height : parent.width
+                        height: root.vertical ? parent.width : parent.height
+                        rotation: root.vertical ? -90 : 0
+                        radius: root.effectiveRadius
+                        fillLevel: root.fillLevel
+                        waveAmp: btnShape.waveAmp
+                        phase: btnShape.wavePhase
+                        color1: Qt.lighter(root.accentColor, 1.1)
+                        color2: root.accentColor
+                        bodyAlpha: 0.4
+                        property real lift: (root.fillLevel > 0.001 && root.fillLevel < 0.999) ? 1.0 : 0.0
+                        Behavior on lift { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
+                        transformOrigin: root.vertical ? Item.Center : Item.Left
+                        scale: 1.0 + 0.07 * lift
+                    }
+                }
+            }
         }
 
         Rectangle {
@@ -361,31 +376,50 @@ Item {
             radius: root.effectiveRadius
             color: "#ffffff"
             opacity: root.flashOpacity
-            visible: !glass.active
-            PropertyAnimation on opacity { id: btnFlashAnim; to: 0; duration: 400; easing.type: Easing.OutExpo }
+            visible: !glass.active && root.flashOpacity > 0.001
         }
 
-        ButtonContent {
-            id: mainContent
-            width: btnShape.width
-            height: btnShape.height
-            contentTextColor: root.isHoveredOrHighlighted ? root.textColor : root.restTextColor
-            currentFill: root.fillLevel
+        NumberAnimation {
+            id: btnFlashAnim
+            target: root
+            property: "flashOpacity"
+            to: 0
+            duration: 400
+            easing.type: Easing.OutExpo
         }
 
-        WaveClip {
+        Loader {
             anchors.fill: parent
-            radius: root.cornerRadius
-            fillLevel: root.fillLevel
-            waveAmp: waveCanvas.waveAmp
-            phase: waveCanvas.wavePhase
-            vertical: root.vertical
+            active: root.hasContent
+            sourceComponent: Component {
+                ButtonContent {
+                    width: btnShape.width
+                    height: btnShape.height
+                    contentTextColor: root.isHoveredOrHighlighted ? root.textColor : root.restTextColor
+                    currentFill: root.fillLevel
+                }
+            }
+        }
 
-            ButtonContent {
-                width: btnShape.width
-                height: btnShape.height
-                contentTextColor: root.filledTextColor
-                currentFill: root.fillLevel
+        Loader {
+            anchors.fill: parent
+            active: root.hasContent && root.fillLevel > 0.001
+            sourceComponent: Component {
+                WaveClip {
+                    anchors.fill: parent
+                    radius: root.cornerRadius
+                    fillLevel: root.fillLevel
+                    waveAmp: btnShape.waveAmp
+                    phase: btnShape.wavePhase
+                    vertical: root.vertical
+
+                    ButtonContent {
+                        width: btnShape.width
+                        height: btnShape.height
+                        contentTextColor: root.filledTextColor
+                        currentFill: root.fillLevel
+                    }
+                }
             }
         }
 

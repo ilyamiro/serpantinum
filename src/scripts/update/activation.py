@@ -292,6 +292,8 @@ def post_activate(paths: UpdatePaths, logger: UpdateLogger | None = None, migrat
 
 
 def confirm(paths: UpdatePaths, logger: UpdateLogger | None = None) -> int:
+    if not paths.activation_file.is_file():
+        return 0
     logger = logger or UpdateLogger(paths.log_file, paths.log_rotated_file)
     with UpdateLock(paths.lock_file, blocking=True, timeout=LOCK_TIMEOUT_SEC):
         act = read_activation(paths)

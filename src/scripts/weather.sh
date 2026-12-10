@@ -1,8 +1,15 @@
 #!/usr/bin/env bash
 
-source "$(dirname "$(realpath "${BASH_SOURCE[0]}")")/caching.sh"
-source "$(dirname "$(realpath "${BASH_SOURCE[0]}")")/config.sh"
-source "$(dirname "$(realpath "${BASH_SOURCE[0]}")")/i18n.sh"
+if [ -n "${SERPANTINUM_DIR:-}" ] && [ -f "$SERPANTINUM_DIR/scripts/caching.sh" ]; then
+    SCRIPT_DIR="$SERPANTINUM_DIR/scripts"
+elif [[ "${BASH_SOURCE[0]}" == /* && ! -L "${BASH_SOURCE[0]}" ]]; then
+    SCRIPT_DIR="${BASH_SOURCE[0]%/*}"
+else
+    SCRIPT_DIR="$(dirname "$(realpath "${BASH_SOURCE[0]}")")"
+fi
+QS_CACHE_FAST=1 source "$SCRIPT_DIR/caching.sh"
+source "$SCRIPT_DIR/config.sh"
+source "$SCRIPT_DIR/i18n.sh"
 
 qs_ensure_cache "weather"
 
@@ -12,7 +19,11 @@ cache_dir="$QS_CACHE_WEATHER"
 json_file="${cache_dir}/weather.json"
 raw_file="${cache_dir}/forecast_raw.json"
 aqi_file="${cache_dir}/air_quality_raw.json"
-view_file="${cache_dir}/view_id"
+view_dir="$cache_dir"
+if [[ -n "${XDG_RUNTIME_DIR:-}" && -n "${QS_RUN_WEATHER:-}" ]]; then
+    view_dir="$QS_RUN_WEATHER"
+fi
+view_file="${view_dir}/view_id"
 
 VERBOSE=false
 ACTION=""
@@ -84,21 +95,76 @@ keep_mtime() {
     [ -n "$mtime" ] && touch -d "@$mtime" "$json_file"
 }
 
+SETTINGS_LOADED=false
+SETTINGS_INTERVAL=1800
+SETTINGS_LANG=""
+SETTINGS_LOC_JSON=""
+SETTINGS_LOC_LAT=""
+SETTINGS_LOC_LON=""
+SETTINGS_LOC_TZ=""
+SETTINGS_LOC_TS=""
+
+load_general_settings() {
+    if [[ "$SETTINGS_LOADED" == "true" ]]; then
+        return
+    fi
+    SETTINGS_LOADED=true
+    _config_ensure_settings
+    local parsed
+    parsed=$(jq -r '
+        (.general // {}) as $g |
+        ($g.location // null) as $l |
+        [
+            ((($g.weatherInterval // 30) | tonumber? // 30) * 60 | if . < 60 then 1800 else floor end | tostring),
+            ($g.language // ""),
+            (if $l != null then ($l.latitude // "" | tostring) else "" end),
+            (if $l != null then ($l.longitude // "" | tostring) else "" end),
+            (if $l != null then ($l.timezone // "") else "" end),
+            (if $l != null then ($l.updated_at // 0 | tostring) else "" end),
+            (if $l != null then ($l | tojson) else "" end)
+        ] | join("\u001f")
+    ' "$CONFIG_SETTINGS_JSON" 2>/dev/null)
+    if [[ -n "$parsed" ]]; then
+        IFS=$'\x1f' read -r SETTINGS_INTERVAL SETTINGS_LANG SETTINGS_LOC_LAT SETTINGS_LOC_LON SETTINGS_LOC_TZ SETTINGS_LOC_TS SETTINGS_LOC_JSON <<< "$parsed"
+    fi
+    [[ "$SETTINGS_INTERVAL" =~ ^[0-9]+$ ]] || SETTINGS_INTERVAL=1800
+}
+
+current_lang() {
+    if [[ "${SERPANTINUM_INSTALLER:-0}" == "1" && -n "${_I18N_INSTALLER_LANG:-}" ]]; then
+        printf '%s' "$_I18N_INSTALLER_LANG"
+        return
+    fi
+    load_general_settings
+    if [[ -n "$SETTINGS_LANG" && "$SETTINGS_LANG" != "null" && -f "${I18N_DIR}/${SETTINGS_LANG}.json" ]]; then
+        printf '%s' "$SETTINGS_LANG"
+        return
+    fi
+    detect_system_language
+}
+
+write_if_changed() {
+    local dst="$1" tmp="$2"
+    if [[ -f "$dst" ]] && cmp -s "$tmp" "$dst"; then
+        rm -f "$tmp"
+        return 0
+    fi
+    mv -f "$tmp" "$dst"
+}
+
 get_location() {
     if [[ -n "$LOC_ARG" && "$LOC_ARG" != "null" && "$LOC_ARG" != "{}" ]]; then
         echo "$LOC_ARG"
         return
     fi
-    local gen_json loc_json
-    gen_json="$(get_setting "general" '{}')"
-    loc_json="$(echo "$gen_json" | jq -c '.location // empty' 2>/dev/null)"
+    load_general_settings
+    local loc_json="$SETTINGS_LOC_JSON"
 
     if [[ -z "$loc_json" || "$loc_json" == "null" ]]; then
-        script_dir="$(dirname "$(realpath "${BASH_SOURCE[0]}")")"
         if [[ "$VERBOSE" == "true" ]]; then
-            loc_json="$("${script_dir}/location.sh" --verbose)"
+            loc_json="$("${SCRIPT_DIR}/location.sh" --verbose)"
         else
-            loc_json="$("${script_dir}/location.sh")"
+            loc_json="$("${SCRIPT_DIR}/location.sh")"
         fi
     fi
     echo "$loc_json"
@@ -106,34 +172,48 @@ get_location() {
 
 write_dummy_data() {
     log_debug "Writing fallback dummy data to $json_file"
-    local desc_offline
-    desc_offline="$(t "weather.desc.offline")"
-    final_json="["
-    for i in {0..4}; do
-        future_date=$(date -d "+$i days")
-        f_day_raw=$(date -d "$future_date" "+%a")
-        f_full_day_raw=$(date -d "$future_date" "+%A")
-        f_m_raw=$(date -d "$future_date" "+%b")
-        f_d_raw=$(date -d "$future_date" "+%d")
-
-        f_day="$(t "weather.days.${f_day_raw,,}")"
-        f_full_day="$(t "weather.days.${f_full_day_raw,,}")"
-        f_month="$(t "weather.months.${f_m_raw,,}")"
-        f_date_num="${f_d_raw} ${f_month}"
-
-        final_json="${final_json} {
-            \"id\": \"${i}\",
-            \"day\": \"${f_day}\",
-            \"day_full\": \"${f_full_day}\",
-            \"date\": \"${f_date_num}\",
-            \"icon\": \"\",
-            \"hex\": \"#cdd6f4\",
-            \"desc\": \"${desc_offline}\",
-            \"hourly\": []
-        },"
-    done
-    final_json="${final_json%,}]"
-    echo "{ \"latitude\": 0.0, \"longitude\": 0.0, \"location_updated_at\": 0, \"lang\": \"$(get_current_language)\", \"unit\": \"${UNIT}\", \"unit_sym\": \"${UNIT_SYM}\", \"offline\": true, \"current_icon\": \"\", \"current_hex\": \"#cdd6f4\", \"forecast\": ${final_json} }" > "${json_file}"
+    local lang i18n_json today_ymd tmp_out
+    lang="$(current_lang)"
+    i18n_json="$(get_weather_i18n_json "$lang")"
+    today_ymd="$(date +%Y-%m-%d)"
+    tmp_out="${json_file}.tmp.$$"
+    jq -n \
+        --arg today "$today_ymd" \
+        --arg lang "$lang" \
+        --arg unit "$UNIT" \
+        --arg unit_sym "$UNIT_SYM" \
+        --argjson i18n "$i18n_json" '
+        ($today | strptime("%Y-%m-%d") | mktime) as $base |
+        ($i18n.offline // "weather.desc.offline") as $offline_desc |
+        {
+            latitude: 0.0,
+            longitude: 0.0,
+            location_updated_at: 0,
+            lang: $lang,
+            unit: $unit,
+            unit_sym: $unit_sym,
+            offline: true,
+            current_icon: "",
+            current_hex: "#cdd6f4",
+            forecast: [
+                range(0; 5) as $i |
+                ($base + ($i * 86400)) as $ts |
+                ($ts | strftime("%a") | ascii_downcase) as $wd_short |
+                ($ts | strftime("%A") | ascii_downcase) as $wd_full |
+                ($ts | strftime("%b") | ascii_downcase) as $mon_short |
+                {
+                    id: ($i | tostring),
+                    day: ($i18n.days[$wd_short] // $wd_short),
+                    day_full: ($i18n.days[$wd_full] // $wd_full),
+                    date: (($ts | strftime("%d")) + " " + ($i18n.months[$mon_short] // $mon_short)),
+                    icon: "",
+                    hex: "#cdd6f4",
+                    desc: $offline_desc,
+                    hourly: []
+                }
+            ]
+        }
+    ' > "$tmp_out" && write_if_changed "$json_file" "$tmp_out" || rm -f "$tmp_out"
 }
 
 mark_offline_if_stale() {
@@ -155,36 +235,33 @@ curl_meteo() {
     local url="$1" host response status
     host="${url#https://}"
     host="${host%%/*}"
-    response=$(curl -s --fail-with-body --max-time 15 "$url")
+    response=$(curl -s --fail-with-body --connect-timeout 5 --max-time 15 "$url")
     status=$?
     if [[ $status -ne 0 && $status -ne 22 ]]; then
         log_debug "Direct request to ${host} failed with curl exit ${status}, retrying through open-meteo.com..."
-        response=$(curl -s --fail-with-body --max-time 15 --connect-to "${host}:443:open-meteo.com:443" "$url")
+        response=$(curl -s --fail-with-body --connect-timeout 5 --max-time 15 --connect-to "${host}:443:open-meteo.com:443" "$url")
         status=$?
     fi
     printf '%s' "$response"
     return $status
 }
 
-fetch_air_quality() {
-    local aqi_url aqi_api
-    aqi_url="https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${1}&longitude=${2}&timezone=${3}&current=us_aqi&hourly=us_aqi"
-    aqi_api=$(curl_meteo "$aqi_url")
-    if [ -n "$aqi_api" ] && echo "$aqi_api" | jq -e '.hourly.us_aqi' >/dev/null 2>&1; then
-        echo "$aqi_api" > "$aqi_file"
-    else
-        rm -f "$aqi_file"
-    fi
-}
-
 get_data() {
     log_debug "Entering get_data routine..."
-    loc_json=$(get_location)
-    
-    lat=$(echo "$loc_json" | jq -r '.latitude // empty' 2>/dev/null)
-    lon=$(echo "$loc_json" | jq -r '.longitude // empty' 2>/dev/null)
-    tz=$(echo "$loc_json" | jq -r '.timezone // empty' 2>/dev/null)
-    loc_ts=$(echo "$loc_json" | jq -r '.updated_at // 0' 2>/dev/null)
+    if [[ -z "$LOC_ARG" || "$LOC_ARG" == "null" || "$LOC_ARG" == "{}" ]]; then
+        load_general_settings
+    fi
+    if [[ ( -z "$LOC_ARG" || "$LOC_ARG" == "null" || "$LOC_ARG" == "{}" ) && -n "$SETTINGS_LOC_JSON" && "$SETTINGS_LOC_JSON" != "null" ]]; then
+        lat="$SETTINGS_LOC_LAT"
+        lon="$SETTINGS_LOC_LON"
+        tz="$SETTINGS_LOC_TZ"
+        loc_ts="$SETTINGS_LOC_TS"
+    else
+        loc_json=$(get_location)
+        local loc_fields
+        loc_fields=$(printf '%s' "$loc_json" | jq -r '[(.latitude // "" | tostring), (.longitude // "" | tostring), (.timezone // ""), (.updated_at // 0 | tostring)] | join("\u001f")' 2>/dev/null)
+        IFS=$'\x1f' read -r lat lon tz loc_ts <<< "$loc_fields"
+    fi
 
     [[ -z "$lat" || "$lat" == "null" ]] && lat="0.0"
     [[ -z "$lon" || "$lon" == "null" ]] && lon="0.0"
@@ -205,38 +282,59 @@ get_data() {
     esac
 
     forecast_url="https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&timezone=${tz}&current=temperature_2m,weather_code,is_day&hourly=temperature_2m,apparent_temperature,precipitation_probability,weather_code,relative_humidity_2m,wind_speed_10m,precipitation,snowfall,visibility,wind_gusts_10m,uv_index&daily=sunrise,sunset&past_days=1${OM_TEMP_UNIT}${OM_WIND_UNIT}"
+    aqi_url="https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${lat}&longitude=${lon}&timezone=${tz}&current=us_aqi&hourly=us_aqi"
     log_debug "Constructed Open-Meteo Target URL: $forecast_url"
 
-    log_debug "Executing curl payload fetch..."
-    raw_api=$(curl_meteo "$forecast_url")
-    curl_status=$?
-    log_debug "Curl exit status code: $curl_status"
-    if [ $curl_status -eq 22 ] && echo "$raw_api" | jq -e '.error' >/dev/null 2>&1; then
-        log_debug "Open-Meteo explicitly returned an API validation error: $(echo "$raw_api" | jq -c '.reason // .')"
-        raw_api=""
+    local f_tmp="${raw_file}.tmp.$$"
+    local a_tmp="${aqi_file}.tmp.$$"
+    local f_pid a_pid curl_status=0 aqi_status=0
+
+    log_debug "Executing parallel curl payload fetches..."
+    ( curl_meteo "$forecast_url" > "$f_tmp" ) &
+    f_pid=$!
+    ( curl_meteo "$aqi_url" > "$a_tmp" ) &
+    a_pid=$!
+
+    wait "$f_pid" || curl_status=$?
+    wait "$a_pid" || aqi_status=$?
+    log_debug "Curl exit status code: $curl_status (aqi: $aqi_status)"
+
+    local forecast_ok=true
+    if [[ ! -s "$f_tmp" ]]; then
+        forecast_ok=false
+    elif [ $curl_status -eq 22 ] && jq -e '.error' "$f_tmp" >/dev/null 2>&1; then
+        log_debug "Open-Meteo explicitly returned an API validation error: $(jq -c '.reason // .' "$f_tmp")"
+        forecast_ok=false
     elif [ $curl_status -ne 0 ]; then
         log_debug "Network error during forecast download."
-        raw_api=""
-    else
-        log_debug "Successfully downloaded API payload. Payload size: ${#raw_api} bytes."
+        forecast_ok=false
     fi
-    
-    if [ -z "$raw_api" ]; then
+
+    if [[ "$forecast_ok" != "true" ]]; then
+        rm -f "$f_tmp" "$a_tmp"
         log_debug "Raw API data is empty. Reverting to dummy data structures."
         mark_offline_if_stale
         return
     fi
 
-    echo "$raw_api" > "$raw_file"
-    fetch_air_quality "$lat" "$lon" "$tz"
+    printf '\n' >> "$f_tmp"
+    write_if_changed "$raw_file" "$f_tmp"
+
+    if [[ $aqi_status -eq 0 && -s "$a_tmp" ]] && jq -e '.hourly.us_aqi' "$a_tmp" >/dev/null 2>&1; then
+        printf '\n' >> "$a_tmp"
+        write_if_changed "$aqi_file" "$a_tmp"
+    else
+        rm -f "$a_tmp" "$aqi_file"
+    fi
+
     fetched_at=$(date +%s)
     process_forecast
 }
 
 process_forecast() {
-    local lang i18n_json is_kelvin=false processed_json
+    local lang i18n_json is_kelvin=false processed_json tmp_out
     [[ "$UNIT" == "standard" ]] && is_kelvin=true
-    lang="$(get_current_language)"
+    lang="$(current_lang)"
     i18n_json="$(get_weather_i18n_json "$lang")"
 
     jq_filter='
@@ -371,7 +469,9 @@ process_forecast() {
 
     if [ ! -z "$processed_json" ]; then
         log_debug "Successfully completed dataset restructuring. Committing payload to disk: $json_file"
-        echo "$processed_json" > "${json_file}"
+        tmp_out="${json_file}.tmp.$$"
+        printf '%s\n' "$processed_json" > "$tmp_out"
+        write_if_changed "${json_file}" "$tmp_out"
     else
         log_debug "Data filtering phase returned an empty payload. Retaining dummy block."
         mark_offline_if_stale
@@ -382,24 +482,35 @@ if [[ "$ACTION" == "--getdata" ]]; then
     get_data
 
 elif [[ "$ACTION" == "--json" ]]; then
-    CACHE_LIMIT=$(get_setting "general" '{}' | jq -r '((.weatherInterval // 30) | tonumber? // 30) * 60 | if . < 60 then 1800 else floor end' 2>/dev/null)
-    [[ "$CACHE_LIMIT" =~ ^[0-9]+$ ]] || CACHE_LIMIT=1800
+    load_general_settings
+    CACHE_LIMIT="$SETTINGS_INTERVAL"
     PENDING_RETRY_LIMIT=3600
 
-    loc_json=$(get_location)
-    cur_lat=$(echo "$loc_json" | jq -r '.latitude // empty' 2>/dev/null)
-    cur_lon=$(echo "$loc_json" | jq -r '.longitude // empty' 2>/dev/null)
-    cur_loc_updated=$(echo "$loc_json" | jq -r '.updated_at // 0' 2>/dev/null)
+    if [[ ( -z "$LOC_ARG" || "$LOC_ARG" == "null" || "$LOC_ARG" == "{}" ) && -n "$SETTINGS_LOC_JSON" && "$SETTINGS_LOC_JSON" != "null" ]]; then
+        cur_lat="$SETTINGS_LOC_LAT"
+        cur_lon="$SETTINGS_LOC_LON"
+        cur_loc_updated="$SETTINGS_LOC_TS"
+    else
+        loc_json=$(get_location)
+        cur_loc_fields=$(printf '%s' "$loc_json" | jq -r '[(.latitude // "" | tostring), (.longitude // "" | tostring), (.updated_at // 0 | tostring)] | join("\u001f")' 2>/dev/null)
+        IFS=$'\x1f' read -r cur_lat cur_lon cur_loc_updated <<< "$cur_loc_fields"
+    fi
 
     [[ -z "$cur_lat" || "$cur_lat" == "null" ]] && cur_lat="0.0"
     [[ -z "$cur_lon" || "$cur_lon" == "null" ]] && cur_lon="0.0"
     [[ -z "$cur_loc_updated" || "$cur_loc_updated" == "null" ]] && cur_loc_updated=0
 
     if [ -f "$json_file" ]; then
-        cached_unit=$(jq -r '.unit // empty' "$json_file" 2>/dev/null)
-        cached_loc_updated=$(jq -r '.location_updated_at // 0' "$json_file" 2>/dev/null)
-        cached_lat=$(jq -r '.latitude // empty' "$json_file" 2>/dev/null)
-        cached_lon=$(jq -r '.longitude // empty' "$json_file" 2>/dev/null)
+        cached_fields=$(jq -r '[
+            (.unit // ""),
+            (.location_updated_at // 0 | tostring),
+            (.latitude // "" | tostring),
+            (.longitude // "" | tostring),
+            (.lang // ""),
+            ((.offline // false) | tostring),
+            (.fetched_at // 0 | tostring)
+        ] | join("\u001f")' "$json_file" 2>/dev/null)
+        IFS=$'\x1f' read -r cached_unit cached_loc_updated cached_lat cached_lon cached_lang cached_offline cached_fetched_at <<< "$cached_fields"
 
         if [[ "$cached_unit" != "$UNIT" || "$cached_loc_updated" != "$cur_loc_updated" || "$cached_lat" != "$cur_lat" || "$cached_lon" != "$cur_lon" ]]; then
             log_debug "Location or unit mismatch. Refreshing immediately..."
@@ -408,9 +519,9 @@ elif [[ "$ACTION" == "--json" ]]; then
             exit 0
         fi
 
-        cached_lang=$(jq -r '.lang // empty' "$json_file" 2>/dev/null)
-        if [[ "$cached_lang" != "$(get_current_language)" ]]; then
-            if [[ "$(jq -r '.offline // false' "$json_file" 2>/dev/null)" == "true" ]]; then
+        active_lang="$(current_lang)"
+        if [[ "$cached_lang" != "$active_lang" ]]; then
+            if [[ "$cached_offline" == "true" ]]; then
                 log_debug "Language changed. Rewriting offline data..."
                 keep_mtime write_dummy_data
             elif [ -f "$raw_file" ]; then
@@ -418,7 +529,7 @@ elif [[ "$ACTION" == "--json" ]]; then
                 lat="$cached_lat"
                 lon="$cached_lon"
                 loc_ts="$cached_loc_updated"
-                fetched_at=$(jq -r '.fetched_at // 0' "$json_file" 2>/dev/null)
+                fetched_at="${cached_fetched_at:-0}"
                 keep_mtime process_forecast
             else
                 log_debug "Language changed and no cached forecast. Refreshing immediately..."
@@ -430,8 +541,7 @@ elif [[ "$ACTION" == "--json" ]]; then
         current_time=$(date +%s)
         diff=$((current_time - file_time))
         log_debug "JSON cache file age: $diff seconds (Limit: $CACHE_LIMIT)"
-        offline_desc="$(t "weather.desc.offline")"
-        if grep -q "\"desc\": \"${offline_desc}\"" "$json_file"; then
+        if [[ "$cached_offline" == "true" ]]; then
             log_debug "Cache contains offline dummy data. Retry limit check: $diff vs $PENDING_RETRY_LIMIT"
             if [ $diff -gt $PENDING_RETRY_LIMIT ]; then
                 log_debug "Wiping and updating background cache due to stale offline marker."
@@ -453,10 +563,12 @@ elif [[ "$ACTION" == "--json" ]]; then
     fi
 
 elif [[ "$ACTION" == "--view-listener" ]]; then
+    mkdir -p "$view_dir"
     if [ ! -f "$view_file" ]; then echo "0" > "$view_file"; fi
     tail -F "$view_file"
 
 elif [[ "$ACTION" == "--nav" ]]; then
+    mkdir -p "$view_dir"
     if [ ! -f "$view_file" ]; then echo "0" > "$view_file"; fi
     current=$(cat "$view_file")
     direction="$DIRECTION"
@@ -474,36 +586,36 @@ elif [[ "$ACTION" == "--nav" ]]; then
     fi
 
 elif [[ "$ACTION" == "--icon" ]]; then
-    cat "$json_file" | jq -r '.forecast[0].icon'
+    jq -r '.forecast[0].icon' "$json_file"
 
-elif [[ "$ACTION" == "--temp" ]]; then 
-    t=$(cat "$json_file" | jq -r '.forecast[0].max // empty' 2>/dev/null)
+elif [[ "$ACTION" == "--temp" ]]; then
+    t=$(jq -r '.forecast[0].max // empty' "$json_file" 2>/dev/null)
     echo "${t:---}${UNIT_SYM}"
 
-elif [[ "$ACTION" == "--hex" ]]; then 
-    cat "$json_file" | jq -r '.forecast[0].hex'
+elif [[ "$ACTION" == "--hex" ]]; then
+    jq -r '.forecast[0].hex' "$json_file"
 
 elif [[ "$ACTION" == "--current-icon" ]]; then
-    icon=$(cat "$json_file" | jq -r '.current_icon // empty' 2>/dev/null)
-    if [[ -z "$icon" || "$icon" == "null" ]]; then 
+    icon=$(jq -r '.current_icon // empty' "$json_file" 2>/dev/null)
+    if [[ -z "$icon" || "$icon" == "null" ]]; then
         get_data
-        icon=$(cat "$json_file" | jq -r '.current_icon')
+        icon=$(jq -r '.current_icon' "$json_file")
     fi
     echo "$icon"
 
-elif [[ "$ACTION" == "--current-temp" ]]; then 
-    t=$(cat "$json_file" | jq -r '.current_temp // empty' 2>/dev/null)
-    if [[ -z "$t" || "$t" == "null" ]]; then 
+elif [[ "$ACTION" == "--current-temp" ]]; then
+    t=$(jq -r '.current_temp // empty' "$json_file" 2>/dev/null)
+    if [[ -z "$t" || "$t" == "null" ]]; then
         get_data
-        t=$(cat "$json_file" | jq -r '.current_temp // "--"')
+        t=$(jq -r '.current_temp // "--"' "$json_file")
     fi
     echo "${t}${UNIT_SYM}"
 
 elif [[ "$ACTION" == "--current-hex" ]]; then
-    hex=$(cat "$json_file" | jq -r '.current_hex // empty' 2>/dev/null)
-    if [[ -z "$hex" || "$hex" == "null" ]]; then 
+    hex=$(jq -r '.current_hex // empty' "$json_file" 2>/dev/null)
+    if [[ -z "$hex" || "$hex" == "null" ]]; then
         get_data
-        hex=$(cat "$json_file" | jq -r '.current_hex')
+        hex=$(jq -r '.current_hex' "$json_file")
     fi
     echo "$hex"
 fi

@@ -1,12 +1,23 @@
 #!/usr/bin/env bash
 
-declare -F qs_ensure_cache >/dev/null || source "$(dirname "$(realpath "${BASH_SOURCE[0]}")")/caching.sh"
+declare -F qs_ensure_cache >/dev/null || {
+    if [ -n "${SERPANTINUM_DIR:-}" ] && [ -f "$SERPANTINUM_DIR/scripts/caching.sh" ]; then
+        source "$SERPANTINUM_DIR/scripts/caching.sh"
+    elif [[ "${BASH_SOURCE[0]}" == /* && ! -L "${BASH_SOURCE[0]}" ]]; then
+        source "${BASH_SOURCE[0]%/*}/caching.sh"
+    else
+        source "$(dirname "$(realpath "${BASH_SOURCE[0]}")")/caching.sh"
+    fi
+}
 
 CONFIG_SETTINGS_JSON="${QS_SETTINGS:-$HOME/.config/serpantinum/settings.json}"
 
 _config_ensure_settings() {
-    local dir
-    dir="$(dirname "$CONFIG_SETTINGS_JSON")"
+    local dir="."
+    if [[ "$CONFIG_SETTINGS_JSON" == */* ]]; then
+        dir="${CONFIG_SETTINGS_JSON%/*}"
+        : "${dir:=/}"
+    fi
     [[ -d "$dir" ]] || mkdir -p "$dir"
     [[ -s "$CONFIG_SETTINGS_JSON" ]] || echo '{}' > "$CONFIG_SETTINGS_JSON"
 }

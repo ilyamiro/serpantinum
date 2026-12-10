@@ -103,9 +103,13 @@ class TestInstallerIntegration(unittest.TestCase):
         env["XDG_STATE_HOME"] = str(home / ".local" / "state")
         env["XDG_CACHE_HOME"] = str(home / ".cache")
         env["XDG_CONFIG_HOME"] = str(home / ".config")
+        runtime = root / "run"
+        runtime.mkdir(parents=True, exist_ok=True)
+        env["XDG_RUNTIME_DIR"] = str(runtime)
         env.pop("QS_STATE_DIR", None)
         env.pop("QS_CACHE_DIR", None)
         env.pop("QS_CONFIG_DIR", None)
+        env.pop("QS_RUN_DIR", None)
         env["SERPANTINUM_SYSTEM_PREFIX"] = str(sys_prefix)
         env["SERPANTINUM_SKIP_DAEMON_RESTART"] = "1"
         env["SERPANTINUM_SKIP_SUDO_KEEPALIVE"] = "1"

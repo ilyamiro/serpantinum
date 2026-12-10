@@ -570,7 +570,16 @@ FocusScope {
                     radius: submitButton.cornerRadius
                     color: "#ffffff"
                     opacity: submitButton.flashOpacity
-                    PropertyAnimation on opacity { id: submitFlashAnim; to: 0; duration: 400; easing.type: Easing.OutExpo }
+                    visible: submitButton.flashOpacity > 0.001
+                }
+
+                NumberAnimation {
+                    id: submitFlashAnim
+                    target: submitButton
+                    property: "flashOpacity"
+                    to: 0
+                    duration: 400
+                    easing.type: Easing.OutExpo
                 }
 
                 MouseArea {

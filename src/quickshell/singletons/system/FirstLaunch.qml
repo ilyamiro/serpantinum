@@ -30,7 +30,11 @@ Item {
         interval: 350
         repeat: false
         onTriggered: {
-            initProcess.running = true;
+            if (doneMarkerView.path !== "") {
+                doneMarkerView.reload();
+            } else {
+                initProcess.running = true;
+            }
         }
     }
 
@@ -123,6 +127,15 @@ Item {
             Quickshell.execDetached(["bash", root.helperScript, "--open-guide"]);
             root.firstLaunchFinished();
         }
+    }
+
+    FileView {
+        id: doneMarkerView
+        path: (typeof Caching !== "undefined" && Caching.stateDir) ? (Caching.stateDir + "/first_launch.done") : ""
+        preload: false
+        printErrors: false
+        onLoaded: root.firstLaunchSkipped()
+        onLoadFailed: initProcess.running = true
     }
 
     Process {

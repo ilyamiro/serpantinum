@@ -5,11 +5,11 @@ Item {
     id: root
 
     readonly property var notes: [
-        I18n.t("whatsnew.notes.bar_dock", "Bar dock module with an app picker"),
-        I18n.t("whatsnew.notes.video_widget", "Video widget face"),
-        I18n.t("whatsnew.notes.github_compact", "Compact variant for the GitHub widget"),
-        I18n.t("whatsnew.notes.lyrics_font_size", "Font size control for the lyrics faces"),
-        I18n.t("whatsnew.notes.wallpaper_bing", "Wallpaper search now has a Bing fallback")
+        I18n.t("whatsnew.notes.prism_focus", "New Prism look for the focus module"),
+        I18n.t("whatsnew.notes.preset_leaderboard", "Preset author leaderboard, sorted by downloads, likes or trending"),
+        I18n.t("whatsnew.notes.dock_reorder", "Drag to reorder apps in the bar dock"),
+        I18n.t("whatsnew.notes.gallery_drag", "Drag scrolling in the gallery wallpaper picker"),
+        I18n.t("whatsnew.notes.performance", "Performance improvements: lower CPU and memory use across the shell")
     ]
 
     implicitHeight: notesColumn.implicitHeight

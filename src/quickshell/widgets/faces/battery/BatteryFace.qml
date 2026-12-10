@@ -43,7 +43,7 @@ Item {
 
     property real animCapacity: 0
     Behavior on animCapacity {
-        enabled: root.visible
+        enabled: root.visible && !root.previewMode
         NumberAnimation { duration: 1200; easing.type: Easing.OutQuint }
     }
 
@@ -78,11 +78,11 @@ Item {
         to: Math.PI * 2
         duration: root.isCharging ? 1200 : 2200
         loops: Animation.Infinite
-        running: root.visible && root.hasBattery && root.fillLevel > 0.0 && root.fillLevel < 1.0 && root.isActivelyCharging
+        running: root.visible && !root.previewMode && root.hasBattery && root.fillLevel > 0.0 && root.fillLevel < 1.0 && root.isActivelyCharging
     }
 
     onAnimCapacityChanged: {
-        if (root.visible && root.hasBattery && root.fillLevel > 0.0 && root.fillLevel < 1.0) {
+        if (root.visible && !root.previewMode && root.hasBattery && root.fillLevel > 0.0 && root.fillLevel < 1.0) {
             if (!waveAnimation.running) waveAnimation.start();
             if (!root.isActivelyCharging) waveSettleTimer.restart();
         }
@@ -92,12 +92,16 @@ Item {
         if (!visible) {
             waveAnimation.stop();
             waveSettleTimer.stop();
-        } else if (isActivelyCharging && hasBattery && fillLevel > 0.0 && fillLevel < 1.0) {
-            waveAnimation.start();
+        } else {
+            if (hasBattery && animCapacity !== batCapacity) animCapacity = batCapacity;
+            if (!root.previewMode && isActivelyCharging && hasBattery && fillLevel > 0.0 && fillLevel < 1.0) {
+                waveAnimation.start();
+            }
         }
     }
 
     onIsChargingChanged: {
+        if (root.previewMode) return;
         if (isCharging && visible && hasBattery && fillLevel > 0.0 && fillLevel < 1.0) {
             waveAnimation.start();
             waveSettleTimer.restart();

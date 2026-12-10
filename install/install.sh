@@ -93,11 +93,20 @@ if [[ -z "$PROJECT_ROOT" || ! -f "$PROJECT_ROOT/install/modules/deps.sh" || ! -d
     if [ ! -d "$CACHE_BASE/.git" ]; then
         rm -rf "$CACHE_BASE"
         mkdir -p "$CACHE_BASE"
-        git clone "https://github.com/${REPO_SLUG}.git" "$CACHE_BASE"
+        _clone_args=(--depth 1 --single-branch)
+        if [ -n "${SERPANTINUM_BRANCH:-}" ]; then
+            _clone_args+=(--branch "$SERPANTINUM_BRANCH")
+        fi
+        git clone "${_clone_args[@]}" "https://github.com/${REPO_SLUG}.git" "$CACHE_BASE"
     else
         git -C "$CACHE_BASE" remote set-url origin "https://github.com/${REPO_SLUG}.git" 2>/dev/null || true
-        git -C "$CACHE_BASE" fetch origin 2>/dev/null || true
-        git -C "$CACHE_BASE" reset --hard origin/HEAD 2>/dev/null || git -C "$CACHE_BASE" reset --hard origin/main 2>/dev/null || git -C "$CACHE_BASE" reset --hard origin/master 2>/dev/null || true
+        if [ -n "${SERPANTINUM_BRANCH:-}" ]; then
+            git -C "$CACHE_BASE" fetch --depth 1 origin "$SERPANTINUM_BRANCH" 2>/dev/null || true
+            git -C "$CACHE_BASE" reset --hard FETCH_HEAD 2>/dev/null || true
+        else
+            git -C "$CACHE_BASE" fetch --depth 1 origin HEAD 2>/dev/null || true
+            git -C "$CACHE_BASE" reset --hard FETCH_HEAD 2>/dev/null || git -C "$CACHE_BASE" reset --hard origin/HEAD 2>/dev/null || git -C "$CACHE_BASE" reset --hard origin/main 2>/dev/null || git -C "$CACHE_BASE" reset --hard origin/master 2>/dev/null || true
+        fi
     fi
     INSTALL_DIR="$CACHE_BASE/install"
     PROJECT_ROOT="$CACHE_BASE"
@@ -111,6 +120,7 @@ MODULES_DIR="$INSTALL_DIR/modules"
 source "$PROJECT_ROOT/src/scripts/i18n.sh"
 source "$MODULES_DIR/os_release.sh"
 source "$MODULES_DIR/pm.sh"
+[ -f "$MODULES_DIR/prefetch.sh" ] && source "$MODULES_DIR/prefetch.sh"
 source "$MODULES_DIR/deps.sh"
 source "$MODULES_DIR/ski.sh"
 source "$MODULES_DIR/daemons.sh"
@@ -297,7 +307,7 @@ fi
 
 mkdir -p "${XDG_CACHE_HOME:-$HOME/.cache}"
 export SERPANTINUM_STAGE_LIBEXEC_DIR="$(mktemp -d "${XDG_CACHE_HOME:-$HOME/.cache}/serpantinum-libexec.XXXXXX")"
-trap '[ -n "${SERPANTINUM_STAGE_LIBEXEC_DIR:-}" ] && rm -rf "$SERPANTINUM_STAGE_LIBEXEC_DIR" 2>/dev/null || true' EXIT
+trap 'declare -f stop_install_prefetch >/dev/null && stop_install_prefetch; [ -n "${SERPANTINUM_STAGE_LIBEXEC_DIR:-}" ] && rm -rf "$SERPANTINUM_STAGE_LIBEXEC_DIR" 2>/dev/null || true' EXIT
 
 check_supported_os
 bootstrap_installer_deps
@@ -332,6 +342,8 @@ if [[ "$INSTALL_STATE" == "legacy" ]]; then
 elif [[ "$INSTALL_STATE" == "fresh" || "$IS_REINSTALL" == true ]]; then
     backup_compositors "${SELECTED_COMPOSITORS[@]}"
 fi
+
+declare -f start_install_prefetch >/dev/null && start_install_prefetch
 
 install_dependencies "$INSTALL_STATE" "$IS_REINSTALL" "${SELECTED_COMPOSITORS[@]}"
 if [[ "$INSTALL_STATE" == "current" && "$IS_REINSTALL" != "true" ]]; then

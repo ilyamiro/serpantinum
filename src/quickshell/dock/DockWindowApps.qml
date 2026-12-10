@@ -162,6 +162,28 @@ DockWindowState {
         id: runningAppsModel
     }
 
+    function _inPinnedSet(pinnedSet, rawId) {
+        if (!rawId) return false;
+        let id = String(rawId).trim();
+        if (!id) return false;
+        if (pinnedSet[id]) return true;
+        let lower = id.toLowerCase();
+        if (pinnedSet[lower]) return true;
+        let noExt = lower.endsWith(".desktop") ? lower.slice(0, -8) : lower;
+        if (pinnedSet[noExt] || pinnedSet[noExt + ".desktop"]) return true;
+        if (typeof AppMatcher !== "undefined") {
+            let cid = AppMatcher.canonicalId(id);
+            if (cid && (pinnedSet[cid] || pinnedSet[cid + ".desktop"])) return true;
+            let res = AppMatcher.resolve(id);
+            if (res) {
+                if (pinnedSet[res] || pinnedSet[res.toLowerCase()]) return true;
+                let resCid = AppMatcher.canonicalId(res);
+                if (resCid && (pinnedSet[resCid] || pinnedSet[resCid + ".desktop"])) return true;
+            }
+        }
+        return false;
+    }
+
     function _syncRunningApps() {
         if (!dockWindow.showRunningApps || dockWindow.editMode) {
             if (runningAppsModel.count > 0) runningAppsModel.clear();
@@ -213,11 +235,10 @@ DockWindowState {
             if (!cid) cid = gKey;
 
             let isPinned = false;
-            if (dId && (pinnedSet[dId] || pinnedSet[dId.toLowerCase()])) isPinned = true;
-            if (!isPinned && rawApp && (pinnedSet[rawApp] || pinnedSet[rawApp.toLowerCase()])) isPinned = true;
+            if (gKey && pinnedSet[gKey]) isPinned = true;
             if (!isPinned && cid && (pinnedSet[cid] || pinnedSet[cid.toLowerCase()])) isPinned = true;
-            if (!isPinned && gKey && pinnedSet[gKey]) isPinned = true;
-            if (!isPinned && (dockWindow.isAppInDock(dId) || (rawApp && dockWindow.isAppInDock(rawApp)))) isPinned = true;
+            if (!isPinned && dockWindow._inPinnedSet(pinnedSet, dId)) isPinned = true;
+            if (!isPinned && dockWindow._inPinnedSet(pinnedSet, rawApp)) isPinned = true;
             if (isPinned) continue;
 
             if (seenCids[cid]) continue;

@@ -37,6 +37,11 @@ Item {
     }
 
     Component.onDestruction: {
+        if (hasUnsyncedChanges && redactorMode && redactorMode.redactorWindow) {
+            hasUnsyncedChanges = false;
+            syncTimer.stop();
+            WidgetSync.setGeometry(redactorMode.redactorWindow.safeMonitorName, String(widgetProxy.wId), model.wX, model.wY, model.wWidth, model.wHeight, widgetProxy.wOpacity, widgetProxy.wRotation);
+        }
         if (redactorMode && redactorMode.shownProxy === widgetProxy) {
             redactorMode.shownProxy = null;
         }
@@ -67,9 +72,12 @@ Item {
     readonly property bool previewReady: preview.status === Loader.Ready
     property bool previewSettled: false
 
+    property var _cachedOtherBoxes: null
+
     function startResize() {
         widgetProxy.resizing = true;
         widgetProxy.bringToFront();
+        widgetProxy._cachedOtherBoxes = redactorMode.otherBoxes(widgetProxy);
         widgetProxy.resizeStartW = model.wWidth;
         widgetProxy.resizeStartH = model.wHeight;
         widgetProxy.resizeStartX = model.wX;
@@ -78,6 +86,7 @@ Item {
 
     function finishResize() {
         widgetProxy.resizing = false;
+        widgetProxy._cachedOtherBoxes = null;
         widgetProxy.finalizeSync();
     }
 
@@ -121,6 +130,7 @@ Item {
         let edges = { left: ex < 0, right: ex > 0, top: ey < 0, bottom: ey > 0 };
         let isCorner = ex !== 0 && ey !== 0;
         let free = !redactorMode.gridEnabled && (modifiers & Qt.ControlModifier) === 0;
+        let others = widgetProxy._cachedOtherBoxes !== null ? widgetProxy._cachedOtherBoxes : redactorMode.otherBoxes(widgetProxy);
         let result = CanvasGeometry.calculateRotatedResize({
             constraints: preview.item,
             startX: widgetProxy.resizeStartX,
@@ -137,7 +147,7 @@ Item {
             gridEnabled: redactorMode.gridEnabled,
             gridStep: redactorMode.gridStep,
             freeSnap: free,
-            otherBoxes: redactorMode.otherBoxes(widgetProxy),
+            otherBoxes: others,
             snapThreshold: redactorMode.snapThreshold,
             lockedAspect: widgetProxy.isAspectLocked ? preview.item.minAspect : 0
         });
@@ -147,7 +157,7 @@ Item {
         model.wX = result.x;
         model.wY = result.y;
 
-        redactorMode.presentOverlay(widgetProxy, result.box, { lines: result.lines, refs: [] });
+        redactorMode.presentOverlay(widgetProxy, result.box, { lines: result.lines, refs: [] }, others);
         widgetProxy.triggerSync();
     }
 
@@ -272,6 +282,7 @@ Item {
             redactorMode.selectedId = widgetProxy.wId;
             redactorMode.host.targetSelectedWidgetId = widgetProxy.wId;
             widgetProxy.bringToFront();
+            widgetProxy._cachedOtherBoxes = redactorMode.otherBoxes(widgetProxy);
             let localPos = mapToItem(redactorMode.workspaceArea, mouse.x, mouse.y);
             startDragX = localPos.x;
             startDragY = localPos.y;
@@ -284,10 +295,11 @@ Item {
             let localPos = mapToItem(redactorMode.workspaceArea, mouse.x, mouse.y);
             let rawX = startWidgetX + (localPos.x - startDragX);
             let rawY = startWidgetY + (localPos.y - startDragY);
+            let others = widgetProxy._cachedOtherBoxes !== null ? widgetProxy._cachedOtherBoxes : redactorMode.otherBoxes(widgetProxy);
 
             let snapInfo = CanvasGeometry.calculateSnap(
                 widgetProxy.width, widgetProxy.height, rawX, rawY,
-                redactorMode.otherBoxes(widgetProxy),
+                others,
                 redactorMode.safeWidth, redactorMode.safeHeight,
                 {
                     gridEnabled: redactorMode.gridEnabled,
@@ -300,12 +312,18 @@ Item {
             model.wX = snapInfo.x;
             model.wY = snapInfo.y;
 
-            redactorMode.presentOverlay(widgetProxy, snapInfo.box, snapInfo);
+            redactorMode.presentOverlay(widgetProxy, snapInfo.box, snapInfo, others);
             widgetProxy.triggerSync();
         }
 
-        onReleased: widgetProxy.finalizeSync()
-        onCanceled: widgetProxy.finalizeSync()
+        onReleased: {
+            widgetProxy._cachedOtherBoxes = null;
+            widgetProxy.finalizeSync();
+        }
+        onCanceled: {
+            widgetProxy._cachedOtherBoxes = null;
+            widgetProxy.finalizeSync();
+        }
     }
 
     Item {

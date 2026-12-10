@@ -402,6 +402,10 @@
       "auto_update": {
         "title": "Аутоматска ажурирања",
         "desc": "Преузми ажурирања у позадини и инсталирај при поновном покретању љуске"
+      },
+      "bluetooth_pairing_agent": {
+        "title": "Агент за Bluetooth упаривање",
+        "desc": "Прикажи обавештења за потврду захтева за Bluetooth упаривање и кодова"
       }
     },
     "display": {
@@ -1881,6 +1885,20 @@
       "unpair": "Уклони упаривање",
       "scan": "Скенирај",
       "sign_in": "Пријави се"
+    },
+    "bluetooth": {
+      "agent": {
+        "pair_title": "Упарити са {name}?",
+        "confirm_body": "Потврдите да се кôд {code} поклапа са оним приказаним на {name}",
+        "authorize_body": "Дозволити уређају {name} да се упари са овим рачунаром?",
+        "service_title": "Дозволити уређају {name} да се повеже?",
+        "service_body": "{name} жели приступ Bluetooth услузи",
+        "display_title": "Упаривање са {name}",
+        "type_code": "Унесите {code} на {name}",
+        "pin_unsupported": "{name} захтева PIN кôд. Упарите га помоћу bluetoothctl",
+        "accept": "Прихвати",
+        "reject": "Одбиј"
+      }
     }
   },
   "notifications": {
@@ -2481,7 +2499,8 @@
       "status_log": "Дневник: {path}",
       "repairing_links": "Поправљање веза до команди Serpantinum-а. Можда ће бити потребна администраторска дозвола.",
       "links_repaired": "Везе до команди су поправљене.",
-      "repair_failed": "Није могуће поправити везе до команди."
+      "repair_failed": "Није могуће поправити везе до команди.",
+      "requirements_missing": "Serpantinum {version} i dalje zahteva sistemske komponente koje nisu instalirane. Proverite upozorenja iznad, pa ponovo pokrenite serpantinum update."
     }
   },
   "daemon": {
@@ -2762,6 +2781,9 @@
       "sudo_cancelled": "Администраторска аутентификација није успела или је отказана.",
       "lock_failed": "Није могуће добити закључавање ажурирања.",
       "system_done": "Системски кораци ажурирања су завршени."
+    },
+    "service": {
+      "network_conflict": "Прескаче се подешавање NetworkManager-а јер је друга мрежна услуга већ активна или омогућена ({services})."
     }
   },
   "datetime": {
@@ -2923,11 +2945,11 @@
     "title": "Шта је ново",
     "exit": "Изађи",
     "notes": {
-      "bar_dock": "Modul doka na traci sa izborom aplikacija",
-      "video_widget": "Video prikaz za vidžete",
-      "github_compact": "Kompaktna varijanta GitHub vidžeta",
-      "lyrics_font_size": "Podešavanje veličine fonta za prikaze tekstova pesama",
-      "wallpaper_bing": "Pretraga pozadina sada koristi Bing kao rezervu"
+      "prism_focus": "Novi Prism izgled za modul fokusa",
+      "preset_leaderboard": "Rang lista autora preseta, sortirana po preuzimanjima, lajkovima ili popularnosti",
+      "dock_reorder": "Prevucite da promenite redosled aplikacija u doku trake",
+      "gallery_drag": "Skrolovanje prevlačenjem u galeriji pozadina",
+      "performance": "Poboljšanja performansi: manja potrošnja CPU-a i memorije u celoj ljusci"
     }
   }
 }

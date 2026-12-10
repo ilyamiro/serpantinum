@@ -1222,6 +1222,8 @@ Item {
         }
     }
 
+    property string _lastSavedTab: ""
+
     Timer {
         id: saveTabDebounceTimer
         interval: 350
@@ -1230,7 +1232,10 @@ Item {
             let t = root.currentTabModel;
             let st = root.hasSubTabs ? root.currentTabModel.subtabs[root.currentSubTab] : null;
             let val = t ? (t.key + (st ? ":" + st.key : "")) : "";
-            if (val !== "") lastTabWatcher.setText(val + "\n");
+            if (val !== "" && val !== root._lastSavedTab) {
+                root._lastSavedTab = val;
+                lastTabWatcher.setText(val + "\n");
+            }
         }
     }
 
@@ -1254,6 +1259,7 @@ Item {
             try {
                 let val = text().trim();
                 if (val !== "") {
+                    root._lastSavedTab = val;
                     if (val.indexOf(":") !== -1) {
                         let parts = val.split(":");
                         root.gotoTab(parts[0], parts[1]);

@@ -393,6 +393,10 @@
       "auto_update": {
         "title": "Automatische Updates",
         "desc": "Updates im Hintergrund herunterladen und beim Neustart der Shell installieren"
+      },
+      "bluetooth_pairing_agent": {
+        "title": "Bluetooth-Kopplungsagent",
+        "desc": "Benachrichtigungen zum Bestätigen von Bluetooth-Kopplungsanfragen und Codes anzeigen"
       }
     },
     "display": {
@@ -1873,6 +1877,20 @@
       "unpair": "Entkoppeln",
       "scan": "Suchen",
       "sign_in": "Anmelden"
+    },
+    "bluetooth": {
+      "agent": {
+        "pair_title": "Mit {name} koppeln?",
+        "confirm_body": "Bestätige, dass der Code {code} mit dem auf {name} angezeigten übereinstimmt",
+        "authorize_body": "{name} erlauben, sich mit diesem Computer zu koppeln?",
+        "service_title": "{name} erlauben, sich zu verbinden?",
+        "service_body": "{name} möchte auf einen Bluetooth-Dienst zugreifen",
+        "display_title": "Mit {name} koppeln",
+        "type_code": "{code} auf {name} eingeben",
+        "pin_unsupported": "{name} erfordert eine PIN. Bitte über bluetoothctl koppeln",
+        "accept": "Annehmen",
+        "reject": "Ablehnen"
+      }
     }
   },
   "notifications": {
@@ -2473,7 +2491,8 @@
       "status_log": "Protokoll: {path}",
       "repairing_links": "Befehlslinks von Serpantinum werden repariert. Möglicherweise sind Administratorrechte erforderlich.",
       "links_repaired": "Befehlslinks repariert.",
-      "repair_failed": "Die Befehlslinks konnten nicht repariert werden."
+      "repair_failed": "Die Befehlslinks konnten nicht repariert werden.",
+      "requirements_missing": "Serpantinum {version} benötigt noch Systemkomponenten, die nicht installiert werden konnten. Prüfe die Warnungen oben und führe serpantinum update erneut aus."
     }
   },
   "daemon": {
@@ -2754,6 +2773,9 @@
       "sudo_cancelled": "Administrator-Authentifizierung fehlgeschlagen oder abgebrochen.",
       "lock_failed": "Update-Sperre konnte nicht angefordert werden.",
       "system_done": "System-Updateschritte abgeschlossen."
+    },
+    "service": {
+      "network_conflict": "NetworkManager-Einrichtung wird übersprungen, da bereits ein anderer Netzwerkdienst aktiv oder aktiviert ist ({services})."
     }
   },
   "datetime": {
@@ -2915,11 +2937,11 @@
     "title": "Was ist neu",
     "exit": "Beenden",
     "notes": {
-      "bar_dock": "Leisten-Dock-Modul mit App-Auswahl",
-      "video_widget": "Video-Ansicht für Widgets",
-      "github_compact": "Kompakte Variante des GitHub-Widgets",
-      "lyrics_font_size": "Schriftgrößenregler für die Liedtext-Ansichten",
-      "wallpaper_bing": "Die Hintergrundbildsuche greift jetzt auf Bing zurück"
+      "prism_focus": "Neuer Prism-Look für das Fokusmodul",
+      "preset_leaderboard": "Bestenliste der Preset-Autoren, sortiert nach Downloads, Likes oder Trends",
+      "dock_reorder": "Apps im Leisten-Dock per Ziehen neu anordnen",
+      "gallery_drag": "Ziehen zum Scrollen in der Galerie-Hintergrundauswahl",
+      "performance": "Leistungsverbesserungen: weniger CPU- und Speicherverbrauch in der ganzen Shell"
     }
   }
 }

@@ -25,14 +25,14 @@ Item {
     readonly property real k: Math.max(0.6, Math.min(1.8, Math.min(root.width / 280, root.height / 300)))
     function u(v) { return v * root.k; }
 
-    readonly property string dateKey: Qt.formatDate(DateTime.now, "yyyy-MM-dd")
+    readonly property string dateKey: DateTime.dateKey !== "" ? DateTime.dateKey : Qt.formatDate(new Date(), "yyyy-MM-dd")
     readonly property var today: {
         let p = root.dateKey.split("-");
         return new Date(parseInt(p[0]), parseInt(p[1]) - 1, parseInt(p[2]));
     }
     readonly property var loc: Qt.locale(I18n.qtLocaleName)
 
-    readonly property bool christmasRunning: Festive.decorations && root.visible
+    readonly property bool christmasRunning: Festive.decorations && root.visible && !root.previewMode
     readonly property color accent: Festive.decorations ? Festive.red : ThemeBackend.mauve
 
     readonly property real chipRadius: Math.min(root.u(12), Math.max(root.u(5), ThemeBackend.borderRadius))

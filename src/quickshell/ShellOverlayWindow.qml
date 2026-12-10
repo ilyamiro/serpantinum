@@ -19,7 +19,7 @@ PanelWindow {
     property int maxFocusRetries: 4
     property int _focusAttempts: 0
 
-    readonly property bool isFullscreenActive: overlayWindow.trackFullscreen ? Compositor.isFullscreenOn(overlayWindow.screen) : false
+    readonly property bool isFullscreenActive: (overlayWindow.overlayOpen && overlayWindow.trackFullscreen) ? Compositor.isFullscreenOn(overlayWindow.screen) : false
     readonly property bool isBarEffectivelyHidden: SurfaceRegistry.barAutohide || isFullscreenActive || !SurfaceRegistry.isBarEnabledOnScreen(overlayWindow.screen)
     readonly property Item barHoleItem: barHole
 

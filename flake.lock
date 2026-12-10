@@ -42,11 +42,11 @@
     "ski": {
       "flake": false,
       "locked": {
-        "lastModified": 1796330885,
-        "narHash": "sha256-owMJNhoJDsxwNPP3jHytzmXw3gu0clvjriGWr47my+8=",
+        "lastModified": 1796586337,
+        "narHash": "sha256-CT5z6MeVijeG4YGtjbh/ncSllmFGsr7tyfc+rKlByvg=",
         "owner": "ilyamiro",
         "repo": "Ski",
-        "rev": "13cf910797e87808fd418999db91c0a1dbae99b0",
+        "rev": "a8850097476bc3ccd6c93c734788a27809f283d0",
         "type": "github"
       },
       "original": {

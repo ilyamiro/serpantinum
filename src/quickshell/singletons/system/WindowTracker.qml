@@ -583,26 +583,26 @@ RefCountedService {
     }
 
     Connections {
-        target: (typeof NiriState !== "undefined") ? NiriState : null
+        target: (Compositor.name === "niri" && typeof NiriState !== "undefined") ? NiriState : null
         enabled: root.active && Compositor.name === "niri"
         function onWindowsUpdated() { root._requestRebuild(); }
         function onWindowsMapChanged() { root._requestRebuild(); }
     }
 
     Connections {
-        target: SwayState
+        target: Compositor.name === "sway" ? SwayState : null
         enabled: root.active && Compositor.name === "sway"
         function onWindowsUpdated() { root._requestRebuild(); }
     }
 
     Connections {
-        target: MangoState
+        target: Compositor.name === "mango" ? MangoState : null
         enabled: root.active && Compositor.name === "mango"
         function onClientsUpdated() { root._requestRebuild(); }
     }
 
     Connections {
-        target: UmbrielState
+        target: Compositor.name === "umbriel" ? UmbrielState : null
         enabled: root.active && Compositor.name === "umbriel"
         function onWindowsUpdated() { root._requestRebuild(); }
     }

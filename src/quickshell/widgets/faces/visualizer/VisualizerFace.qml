@@ -11,7 +11,7 @@ Item {
 
     property bool previewMode: false
 
-    readonly property bool christmasRunning: Festive.decorations && root.visible
+    readonly property bool christmasRunning: Festive.decorations && root.visible && !root.previewMode
 
     property real minWidth: 50
     property real minHeight: 50
@@ -20,7 +20,7 @@ Item {
     property real minAspect: 0
     property real maxAspect: 99999
 
-    property bool isVisVisible: visible
+    property bool isVisVisible: visible && !previewMode
 
     SubscriptionGate {
         id: spectrumGate

@@ -14,7 +14,7 @@ BarFaceBase {
     readonly property color moduleAccent: themeAccent("vis")
 
     property bool showLayout: isPreview || !barWindow || barWindow.isStartupReady
-    property bool isVisVisible: moduleActive && showLayout
+    property bool isVisVisible: moduleActive && showLayout && root.visible
     property bool isFaceVisible: showLayout
     readonly property bool shouldSubscribe: isVisVisible
 

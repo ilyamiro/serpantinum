@@ -4,6 +4,8 @@ import {
   checkCommentQuota,
   COMMENT_COOLDOWN_MS,
   COMMENT_MAX_LENGTH,
+  COMMENT_PAGE_SIZE,
+  commentPage,
   LIST_COMMENTS_SQL,
   MAX_COMMENTS_PER_DAY,
   MAX_COMMENTS_PER_PRESET,
@@ -66,5 +68,40 @@ describe("comment listing", () => {
   it("pages by id", () => {
     expect(bodies(Number.MAX_SAFE_INTEGER, 2)).toEqual(["third", "second"]);
     expect(bodies(4, 2)).toEqual(["first"]);
+  });
+});
+
+describe("commentPage", () => {
+  const db = new DatabaseSync(":memory:");
+  db.exec("CREATE TABLE users (id INTEGER, login TEXT, avatar TEXT, banned INTEGER)");
+  db.exec("CREATE TABLE comments (id INTEGER PRIMARY KEY, preset_id TEXT, user_id INTEGER, body TEXT, created INTEGER)");
+  db.exec("INSERT INTO users VALUES (1, 'alice', 'a.png', 0)");
+  const add = db.prepare("INSERT INTO comments(preset_id, user_id, body, created) VALUES (?, ?, ?, ?)");
+  for (let i = 1; i <= COMMENT_PAGE_SIZE + 2; i++) add.run("many", 1, `c${i}`, i);
+  add.run("few", 1, "only", 100);
+  const env = {
+    DB: {
+      prepare: (sql: string) => ({
+        bind: (...args: unknown[]) => ({
+          all: async () => ({ results: db.prepare(sql).all(...(args as (string | number)[])) }),
+        }),
+      }),
+    },
+  } as unknown as Parameters<typeof commentPage>[0];
+
+  it("returns a full first page with a cursor to the rest", async () => {
+    const first = await commentPage(env, "many", Number.MAX_SAFE_INTEGER);
+    expect(first.comments).toHaveLength(COMMENT_PAGE_SIZE);
+    expect(first.comments[0]).toEqual({ id: COMMENT_PAGE_SIZE + 2, body: `c${COMMENT_PAGE_SIZE + 2}`, created: COMMENT_PAGE_SIZE + 2, author: { login: "alice", avatar: "a.png" } });
+    expect(first.next).toBe(3);
+    const rest = await commentPage(env, "many", first.next!);
+    expect(rest.comments.map((c) => c.body)).toEqual(["c2", "c1"]);
+    expect(rest.next).toBeNull();
+  });
+  it("has no cursor when everything fits", async () => {
+    expect(await commentPage(env, "few", Number.MAX_SAFE_INTEGER)).toEqual({
+      comments: [{ id: COMMENT_PAGE_SIZE + 3, body: "only", created: 100, author: { login: "alice", avatar: "a.png" } }],
+      next: null,
+    });
   });
 });

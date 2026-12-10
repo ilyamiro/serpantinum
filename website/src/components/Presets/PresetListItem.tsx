@@ -1,4 +1,4 @@
-import {memo, useEffect, useRef, type ReactNode} from 'react';
+import {memo, type PointerEvent, type ReactNode} from 'react';
 import Link from '@docusaurus/Link';
 import {formatCount, type PresetSummary} from './api';
 import {prefetchPreset, rememberActiveSummary} from './cache';
@@ -11,37 +11,14 @@ interface Props {
   eager?: boolean;
 }
 
-const HOVER_PREFETCH_DELAY_MS = 60;
-
 export default memo(function PresetListItem({base = '', preset, eager = false}: Props): ReactNode {
   const [a, b] = preset.accent ?? [];
-  const hoverTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  useEffect(
-    () => () => {
-      if (hoverTimer.current) clearTimeout(hoverTimer.current);
-    },
-    [],
-  );
-
-  const schedulePrefetch = () => {
-    if (!base || hoverTimer.current) return;
-    hoverTimer.current = setTimeout(() => {
-      hoverTimer.current = null;
-      prefetchPreset(base, preset);
-    }, HOVER_PREFETCH_DELAY_MS);
-  };
-
-  const cancelPrefetch = () => {
-    if (hoverTimer.current) {
-      clearTimeout(hoverTimer.current);
-      hoverTimer.current = null;
-    }
-  };
-
   const immediatePrefetch = () => {
-    cancelPrefetch();
     if (base) prefetchPreset(base, preset);
+  };
+
+  const pressPrefetch = (event: PointerEvent) => {
+    if (event.pointerType !== 'touch') immediatePrefetch();
   };
 
   const onNavigate = () => {
@@ -53,11 +30,8 @@ export default memo(function PresetListItem({base = '', preset, eager = false}: 
     <Link
       to={`/presets/view?id=${preset.id}`}
       className={styles.freshItem}
-      onPointerEnter={schedulePrefetch}
-      onPointerLeave={cancelPrefetch}
       onFocus={immediatePrefetch}
-      onPointerDown={immediatePrefetch}
-      onTouchStart={immediatePrefetch}
+      onPointerDown={pressPrefetch}
       onClick={onNavigate}>
       <span
         className={styles.freshThumb}

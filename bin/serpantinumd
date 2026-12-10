@@ -3,6 +3,11 @@
 VERBOSE=false
 USE_VULKAN=false
 DAEMON_ARGS=("$@")
+DAEMON_RUN_DIR="${XDG_RUNTIME_DIR:-/tmp}"
+[ -d "$DAEMON_RUN_DIR" ] || DAEMON_RUN_DIR="/tmp"
+DAEMON_PID_FILE="$DAEMON_RUN_DIR/serpantinumd.pid"
+DAEMON_LOCK_FILE="$DAEMON_RUN_DIR/serpantinumd.lock"
+LEGACY_PID_FILE="/tmp/serpantinumd.pid"
 
 BIN_DIR="$(dirname "$(realpath "${BASH_SOURCE[0]}")")"
 TREE_ROOT="$(dirname "$BIN_DIR")"
@@ -33,6 +38,45 @@ is_alive() {
     stat=$(<"/proc/$pid/stat") 2>/dev/null || return 1
     [[ "$stat" =~ \)\ Z ]] && return 1
     return 0
+}
+
+is_daemon() {
+    is_alive "$1" || return 1
+    local cmdline
+    cmdline="$(tr '\0' ' ' < "/proc/$1/cmdline" 2>/dev/null)"
+    [[ "$cmdline" == *serpantinumd* ]]
+}
+
+legacy_daemon_pid() {
+    [ "$LEGACY_PID_FILE" != "$DAEMON_PID_FILE" ] || return 0
+    local pid
+    pid="$(cat "$LEGACY_PID_FILE" 2>/dev/null)"
+    is_daemon "$pid" && echo "$pid"
+}
+
+legacy_daemon_pids() {
+    [ "$LEGACY_PID_FILE" != "$DAEMON_PID_FILE" ] || return 0
+    local fd pid target
+    for fd in /proc/[0-9]*/fd/9; do
+        target="$(readlink "$fd" 2>/dev/null)"
+        [ "$target" = "/tmp/serpantinumd.lock" ] || [ "$target" = "/tmp/serpantinumd.lock (deleted)" ] || continue
+        pid="${fd#/proc/}"
+        pid="${pid%%/*}"
+        [ "$pid" != "$$" ] && is_daemon "$pid" && echo "$pid"
+    done
+}
+
+lock_holder() {
+    local fd pid
+    for fd in /proc/[0-9]*/fd/9; do
+        [ "$(readlink "$fd" 2>/dev/null)" = "$1" ] || continue
+        pid="${fd#/proc/}"
+        pid="${pid%%/*}"
+        if grep -q '^lock:.*FLOCK' "/proc/$pid/fdinfo/9" 2>/dev/null; then
+            echo "$pid"
+            return
+        fi
+    done
 }
 
 terminate_and_wait() {
@@ -147,9 +191,10 @@ if [ -z "$COMMAND" ]; then
 fi
 
 if [ "$COMMAND" == "stop" ]; then
+    terminate_and_wait "$(legacy_daemon_pid)" 3
     pid=""
-    if [ -f "/tmp/serpantinumd.pid" ]; then
-        pid="$(cat "/tmp/serpantinumd.pid" 2>/dev/null)"
+    if [ -f "$DAEMON_PID_FILE" ]; then
+        pid="$(cat "$DAEMON_PID_FILE" 2>/dev/null)"
     fi
 
     if [ -n "$pid" ] && is_alive "$pid"; then
@@ -171,17 +216,17 @@ if [ "$COMMAND" == "stop" ]; then
     command -v serpantinum-core >/dev/null 2>&1 && serpantinum-core quit >/dev/null 2>&1
     command -v serpantinum-audio >/dev/null 2>&1 && serpantinum-audio ctl quit >/dev/null 2>&1
 
-    rm -f "/tmp/serpantinumd.pid" 2>/dev/null
-    rm -f "/tmp/serpantinumd.lock" 2>/dev/null
+    rm -f "$DAEMON_PID_FILE" 2>/dev/null
     echo "$(t "daemon.cli.stopped")"
     exit 0
 fi
 
 if [ "$COMMAND" == "status" ]; then
     pid=""
-    if [ -f "/tmp/serpantinumd.pid" ]; then
-        pid="$(cat "/tmp/serpantinumd.pid" 2>/dev/null)"
+    if [ -f "$DAEMON_PID_FILE" ]; then
+        pid="$(cat "$DAEMON_PID_FILE" 2>/dev/null)"
     fi
+    is_alive "$pid" || pid="$(legacy_daemon_pid)"
     if [ -n "$pid" ] && is_alive "$pid"; then
         echo "$(t "daemon.cli.status_running" PID="$pid")"
         exit 0
@@ -222,13 +267,20 @@ configure_vulkan() {
 }
 
 if [ "$COMMAND" == "start" ]; then
-    exec 9>"/tmp/serpantinumd.lock"
+    exec 9>"$DAEMON_LOCK_FILE"
 
     if ! flock -n 9; then
         existing_pid=""
-        [ -f "/tmp/serpantinumd.pid" ] && existing_pid="$(cat "/tmp/serpantinumd.pid" 2>/dev/null)"
+        [ -f "$DAEMON_PID_FILE" ] && existing_pid="$(cat "$DAEMON_PID_FILE" 2>/dev/null)"
 
         if [ -n "$existing_pid" ] && is_alive "$existing_pid"; then
+            echo "$(t "daemon.already_running")"
+            exit 1
+        fi
+
+        holder_pid="$(lock_holder "$DAEMON_LOCK_FILE")"
+        if is_daemon "$holder_pid"; then
+            echo "$holder_pid" > "$DAEMON_PID_FILE"
             echo "$(t "daemon.already_running")"
             exit 1
         fi
@@ -245,7 +297,22 @@ if [ "$COMMAND" == "start" ]; then
         fi
     fi
 
-    echo $$ > "/tmp/serpantinumd.pid"
+    existing_pid=""
+    [ -f "$DAEMON_PID_FILE" ] && existing_pid="$(cat "$DAEMON_PID_FILE" 2>/dev/null)"
+    if [ -n "$existing_pid" ] && [ "$existing_pid" != "$$" ] && is_daemon "$existing_pid"; then
+        echo "$(t "daemon.already_running")"
+        exit 1
+    fi
+
+    if [ "$LEGACY_PID_FILE" != "$DAEMON_PID_FILE" ]; then
+        for legacy_pid in $(legacy_daemon_pids); do
+            terminate_and_wait "$legacy_pid" 3
+        done
+        { exec 8>>"/tmp/serpantinumd.lock"; } 2>/dev/null && flock -w 2 8 2>/dev/null
+        echo $$ > "$LEGACY_PID_FILE" 2>/dev/null
+    fi
+
+    echo $$ > "$DAEMON_PID_FILE"
 
     CLEANUP_DONE=false
     STOP_REQUESTED=false
@@ -272,17 +339,17 @@ if [ "$COMMAND" == "start" ]; then
             [ -n "$group" ] && kill -KILL -- "-$group" 2>/dev/null
         done
         pkill -KILL -f "serpantinum-core screentime track" 2>/dev/null
-        bash "$SERPANTINUM_DIR/scripts/gamma.sh" stop 9>&- >/dev/null 2>&1
-        command -v serpantinum-core >/dev/null 2>&1 && serpantinum-core quit 9>&- >/dev/null 2>&1
-        command -v serpantinum-audio >/dev/null 2>&1 && serpantinum-audio ctl quit 9>&- >/dev/null 2>&1
+        bash "$SERPANTINUM_DIR/scripts/gamma.sh" stop 8>&- 9>&- >/dev/null 2>&1
+        command -v serpantinum-core >/dev/null 2>&1 && serpantinum-core quit 8>&- 9>&- >/dev/null 2>&1
+        command -v serpantinum-audio >/dev/null 2>&1 && serpantinum-audio ctl quit 8>&- 9>&- >/dev/null 2>&1
     }
 
     exec_current_daemon() {
         CLEANUP_DONE=true
         trap - SIGINT SIGTERM SIGHUP EXIT
-        exec 9>&- 2>/dev/null
-        rm -f "/tmp/serpantinumd.pid" 2>/dev/null
-        rm -f "/tmp/serpantinumd.lock" 2>/dev/null
+        exec 8>&- 9>&- 2>/dev/null
+        rm -f "$DAEMON_PID_FILE" 2>/dev/null
+        [ "$(cat "$LEGACY_PID_FILE" 2>/dev/null)" = "$$" ] && rm -f "$LEGACY_PID_FILE" 2>/dev/null
         unset SERPANTINUM_DIR MAIN_QML
         exec "$BASE_DIR/current/bin/serpantinumd" "${DAEMON_ARGS[@]}"
     }
@@ -298,9 +365,9 @@ if [ "$COMMAND" == "start" ]; then
 
         stop_children
 
-        exec 9>&- 2>/dev/null
-        rm -f "/tmp/serpantinumd.pid" 2>/dev/null
-        rm -f "/tmp/serpantinumd.lock" 2>/dev/null
+        exec 8>&- 9>&- 2>/dev/null
+        [ "$(cat "$DAEMON_PID_FILE" 2>/dev/null)" = "$$" ] && rm -f "$DAEMON_PID_FILE" 2>/dev/null
+        [ "$(cat "$LEGACY_PID_FILE" 2>/dev/null)" = "$$" ] && rm -f "$LEGACY_PID_FILE" 2>/dev/null
         exit 0
     }
 
@@ -339,16 +406,20 @@ if [ "$COMMAND" == "start" ]; then
         fi
     fi
 
+    if [ -n "$BASE_DIR" ] && [ -x "$BASE_DIR/current/bin/serpantinumd" ] && [ "$(realpath "$BASE_DIR/current" 2>/dev/null)" != "$TREE_ROOT" ]; then
+        exec_current_daemon
+    fi
+
     [ "$VERBOSE" = true ] && echo "$(t "daemon.launching")"
 
     (
-        bash "$SERPANTINUM_DIR/scripts/migrate_niri_overview.sh"
-        bash "$SERPANTINUM_DIR/scripts/migrate_easyeffects.sh"
-        bash "$SERPANTINUM_DIR/scripts/migrate_cliphist.sh"
+        [ -f "$STATE_DIR_ROOT/niri-overview-migrated" ] || bash "$SERPANTINUM_DIR/scripts/migrate_niri_overview.sh"
+        [ -f "$STATE_DIR_ROOT/easyeffects-migrated" ] || bash "$SERPANTINUM_DIR/scripts/migrate_easyeffects.sh"
+        [ -f "$STATE_DIR_ROOT/cliphist-migrated" ] || bash "$SERPANTINUM_DIR/scripts/migrate_cliphist.sh"
         command -v serpantinum-audio >/dev/null 2>&1 && serpantinum-audio start
-    ) 9>&- >/dev/null 2>&1 &
+    ) 8>&- 9>&- >/dev/null 2>&1 &
 
-    setsid bash "$SERPANTINUM_DIR/quickshell/guide/wellbeing/launch_daemon.sh" 9>&- &
+    setsid bash "$SERPANTINUM_DIR/quickshell/guide/wellbeing/launch_daemon.sh" 8>&- 9>&- &
     LAUNCH_PID=$!
 
     # On NVIDIA, keep wallpaper video decoding off the NVIDIA GPU: NVDEC keeps it at
@@ -357,12 +428,33 @@ if [ "$COMMAND" == "start" ]; then
         export QT_FFMPEG_DECODING_HW_DEVICE_TYPES="${QT_FFMPEG_DECODING_HW_DEVICE_TYPES-$(wallpaper_decoder)}"
     fi
     [ "$USE_VULKAN" = true ] && configure_vulkan
+    QS_LOG_RULES="quickshell.dbus.properties.warning=false;quickshell.service.sni.watcher.warning=false"
+    [ -n "${QT_LOGGING_RULES:-}" ] && QS_LOG_RULES="${QS_LOG_RULES};${QT_LOGGING_RULES}"
     QS_START_TIME="$(date +%s)"
-    setsid quickshell -p "$MAIN_QML" 9>&- &
+    setsid quickshell --log-rules "$QS_LOG_RULES" -p "$MAIN_QML" 8>&- 9>&- &
     QS_PID=$!
 
+    SWEEP_PID=""
+    if [ "$LEGACY_PID_FILE" != "$DAEMON_PID_FILE" ]; then
+        sleep 5 8>&- 9>&- &
+        SWEEP_PID=$!
+    fi
+
     while kill -0 "$QS_PID" 2>/dev/null; do
-        wait "$QS_PID" 2>/dev/null
+        if [ -z "$SWEEP_PID" ]; then
+            wait "$QS_PID" 2>/dev/null
+            continue
+        fi
+        wait -n "$QS_PID" "$SWEEP_PID" 2>/dev/null
+        kill -0 "$SWEEP_PID" 2>/dev/null && continue
+        SWEEP_PID=""
+        for legacy_pid in $(legacy_daemon_pids); do
+            for child in $(pgrep -P "$legacy_pid"); do
+                kill -TERM -- "-$child" 2>/dev/null
+            done
+            kill -KILL "$legacy_pid" 2>/dev/null
+        done
+        echo $$ > "$LEGACY_PID_FILE" 2>/dev/null
     done
 
     if [ "$STOP_REQUESTED" = false ] && [ -n "$BASE_DIR" ] && [ -f "$UPDATE_STATE_DIR/activation.json" ] && [ -f "$ENGINE_PY" ]; then

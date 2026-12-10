@@ -385,6 +385,14 @@ GuideTab {
         }
     }
 
+    function moveBarDockApp(from, to) {
+        let list = dockApps ? dockApps.slice() : [];
+        if (from < 0 || from >= list.length || to < 0 || to >= list.length || from === to) return;
+        let moved = list.splice(from, 1)[0];
+        list.splice(to, 0, moved);
+        barCfg.set("dockApps", list);
+    }
+
     function removeBarDockAppAt(idx) {
         let list = dockApps ? dockApps.slice() : [];
         if (idx >= 0 && idx < list.length) {

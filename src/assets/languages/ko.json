@@ -393,6 +393,10 @@
       "auto_update": {
         "title": "자동 업데이트",
         "desc": "백그라운드에서 업데이트를 다운로드하고 셸이 재시작될 때 설치합니다"
+      },
+      "bluetooth_pairing_agent": {
+        "title": "Bluetooth 페어링 에이전트",
+        "desc": "Bluetooth 페어링 요청과 패스키를 확인하는 알림 표시"
       }
     },
     "display": {
@@ -1872,6 +1876,20 @@
       "unpair": "페어링 해제",
       "scan": "검색",
       "sign_in": "로그인"
+    },
+    "bluetooth": {
+      "agent": {
+        "pair_title": "{name}와(과) 페어링할까요?",
+        "confirm_body": "코드 {code}이(가) {name}에 표시된 코드와 일치하는지 확인하세요",
+        "authorize_body": "{name}이(가) 이 컴퓨터와 페어링하도록 허용할까요?",
+        "service_title": "{name}의 연결을 허용할까요?",
+        "service_body": "{name}이(가) Bluetooth 서비스에 접근하려 합니다",
+        "display_title": "{name}와(과) 페어링",
+        "type_code": "{name}에서 {code}을(를) 입력하세요",
+        "pin_unsupported": "{name}에는 PIN 코드가 필요합니다. bluetoothctl로 페어링하세요",
+        "accept": "수락",
+        "reject": "거부"
+      }
     }
   },
   "notifications": {
@@ -2472,7 +2490,8 @@
       "status_log": "로그: {path}",
       "repairing_links": "Serpantinum 명령 링크를 복구하는 중입니다. 관리자 권한이 필요할 수 있습니다.",
       "links_repaired": "명령 링크를 복구했습니다.",
-      "repair_failed": "명령 링크를 복구할 수 없습니다."
+      "repair_failed": "명령 링크를 복구할 수 없습니다.",
+      "requirements_missing": "Serpantinum {version}에 설치되지 않은 시스템 구성 요소가 아직 필요합니다. 위의 경고를 확인한 뒤 serpantinum update를 다시 실행하세요."
     }
   },
   "daemon": {
@@ -2753,6 +2772,9 @@
       "sudo_cancelled": "관리자 인증에 실패했거나 취소되었습니다.",
       "lock_failed": "업데이트 잠금을 획득할 수 없습니다.",
       "system_done": "시스템 업데이트 단계가 완료되었습니다."
+    },
+    "service": {
+      "network_conflict": "다른 네트워크 서비스가 이미 활성 상태이거나 활성화되어 있어 NetworkManager 설정을 건너뜁니다 ({services})."
     }
   },
   "datetime": {
@@ -2914,11 +2936,11 @@
     "title": "새로운 기능",
     "exit": "나가기",
     "notes": {
-      "bar_dock": "앱 선택기가 있는 바 독 모듈",
-      "video_widget": "위젯용 비디오 페이스",
-      "github_compact": "GitHub 위젯의 컴팩트 버전",
-      "lyrics_font_size": "가사 페이스의 글꼴 크기 조절",
-      "wallpaper_bing": "배경화면 검색이 이제 Bing으로 대체 검색합니다"
+      "prism_focus": "포커스 모듈의 새로운 Prism 스타일",
+      "preset_leaderboard": "다운로드, 좋아요, 트렌드순으로 정렬되는 프리셋 작성자 순위",
+      "dock_reorder": "드래그하여 바 독의 앱 순서 변경",
+      "gallery_drag": "갤러리 배경화면 선택기에서 드래그 스크롤",
+      "performance": "성능 개선: 셸 전체의 CPU 및 메모리 사용량 감소"
     }
   }
 }

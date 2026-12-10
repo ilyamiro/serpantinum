@@ -261,6 +261,20 @@
       "unpair": "Rozparuj",
       "scan": "Skanuj",
       "sign_in": "Zaloguj się"
+    },
+    "bluetooth": {
+      "agent": {
+        "pair_title": "Sparować z {name}?",
+        "confirm_body": "Potwierdź, że kod {code} zgadza się z kodem wyświetlanym na {name}",
+        "authorize_body": "Zezwolić urządzeniu {name} na sparowanie z tym komputerem?",
+        "service_title": "Zezwolić urządzeniu {name} na połączenie?",
+        "service_body": "{name} chce uzyskać dostęp do usługi Bluetooth",
+        "display_title": "Parowanie z {name}",
+        "type_code": "Wpisz {code} na {name}",
+        "pin_unsupported": "{name} wymaga kodu PIN. Sparuj je za pomocą bluetoothctl",
+        "accept": "Akceptuj",
+        "reject": "Odrzuć"
+      }
     }
   },
   "notifications": {
@@ -861,7 +875,8 @@
       "status_log": "Dziennik: {path}",
       "repairing_links": "Naprawianie dowiązań poleceń Serpantinum. Mogą być wymagane uprawnienia administratora.",
       "links_repaired": "Dowiązania poleceń zostały naprawione.",
-      "repair_failed": "Nie udało się naprawić dowiązań poleceń."
+      "repair_failed": "Nie udało się naprawić dowiązań poleceń.",
+      "requirements_missing": "Serpantinum {version} nadal wymaga komponentów systemowych, których nie udało się zainstalować. Sprawdź ostrzeżenia powyżej i ponownie uruchom serpantinum update."
     }
   },
   "daemon": {
@@ -1142,6 +1157,9 @@
       "sudo_cancelled": "Uwierzytelnianie administratora nie powiodło się lub zostało anulowane.",
       "lock_failed": "Nie udało się uzyskać blokady aktualizacji.",
       "system_done": "Systemowe kroki aktualizacji zakończone."
+    },
+    "service": {
+      "network_conflict": "Pomijanie konfiguracji NetworkManager, ponieważ inna usługa sieciowa jest już aktywna lub włączona ({services})."
     }
   },
   "guide": {
@@ -1538,6 +1556,10 @@
       "auto_update": {
         "title": "Automatyczne aktualizacje",
         "desc": "Pobieraj aktualizacje w tle i instaluj po ponownym uruchomieniu powłoki"
+      },
+      "bluetooth_pairing_agent": {
+        "title": "Agent parowania Bluetooth",
+        "desc": "Pokazuj powiadomienia do potwierdzania żądań parowania Bluetooth i kodów"
       }
     },
     "display": {
@@ -2914,11 +2936,11 @@
     "title": "Co nowego",
     "exit": "Wyjdź",
     "notes": {
-      "bar_dock": "Moduł doku na pasku z wyborem aplikacji",
-      "video_widget": "Widok wideo dla widżetów",
-      "github_compact": "Kompaktowy wariant widżetu GitHub",
-      "lyrics_font_size": "Regulacja rozmiaru czcionki w widokach tekstów piosenek",
-      "wallpaper_bing": "Wyszukiwanie tapet korzysta teraz zapasowo z Binga"
+      "prism_focus": "Nowy wygląd Prism dla modułu fokusu",
+      "preset_leaderboard": "Ranking autorów presetów sortowany według pobrań, polubień lub popularności",
+      "dock_reorder": "Przeciągnij, aby zmienić kolejność aplikacji w doku paska",
+      "gallery_drag": "Przewijanie przeciąganiem w galerii tapet",
+      "performance": "Poprawa wydajności: mniejsze zużycie CPU i pamięci w całej powłoce"
     }
   }
 }

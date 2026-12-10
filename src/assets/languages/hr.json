@@ -393,6 +393,10 @@
       "auto_update": {
         "title": "Automatska ažuriranja",
         "desc": "Preuzmi ažuriranja u pozadini i instaliraj pri ponovnom pokretanju ljuske"
+      },
+      "bluetooth_pairing_agent": {
+        "title": "Agent za Bluetooth uparivanje",
+        "desc": "Prikazuj obavijesti za potvrdu zahtjeva za Bluetooth uparivanje i kodova"
       }
     },
     "display": {
@@ -1872,6 +1876,20 @@
       "unpair": "Ukloni uparivanje",
       "scan": "Skeniraj",
       "sign_in": "Prijavi se"
+    },
+    "bluetooth": {
+      "agent": {
+        "pair_title": "Upariti s {name}?",
+        "confirm_body": "Potvrdite da kod {code} odgovara kodu prikazanom na {name}",
+        "authorize_body": "Dopustiti uređaju {name} uparivanje s ovim računalom?",
+        "service_title": "Dopustiti uređaju {name} povezivanje?",
+        "service_body": "{name} želi pristupiti Bluetooth usluzi",
+        "display_title": "Uparivanje s {name}",
+        "type_code": "Upišite {code} na {name}",
+        "pin_unsupported": "{name} zahtijeva PIN kod. Uparite ga pomoću bluetoothctl",
+        "accept": "Prihvati",
+        "reject": "Odbij"
+      }
     }
   },
   "notifications": {
@@ -2472,7 +2490,8 @@
       "status_log": "Zapisnik: {path}",
       "repairing_links": "Popravljanje poveznica naredbi Serpantinuma. Možda će biti potrebna administratorska dozvola.",
       "links_repaired": "Poveznice naredbi su popravljene.",
-      "repair_failed": "Nije moguće popraviti poveznice naredbi."
+      "repair_failed": "Nije moguće popraviti poveznice naredbi.",
+      "requirements_missing": "Serpantinum {version} još treba sistemske komponente koje se nisu instalirale. Provjerite upozorenja iznad, zatim ponovno pokrenite serpantinum update."
     }
   },
   "daemon": {
@@ -2753,6 +2772,9 @@
       "sudo_cancelled": "Administratorska autentifikacija nije uspjela ili je otkazana.",
       "lock_failed": "Nije moguće dobiti zaključavanje ažuriranja.",
       "system_done": "Sistemski koraci ažuriranja su dovršeni."
+    },
+    "service": {
+      "network_conflict": "Preskače se postavljanje NetworkManagera jer je druga mrežna usluga već aktivna ili omogućena ({services})."
     }
   },
   "datetime": {
@@ -2914,11 +2936,11 @@
     "title": "Što je novo",
     "exit": "Izlaz",
     "notes": {
-      "bar_dock": "Modul doka na traci s odabirom aplikacija",
-      "video_widget": "Video prikaz za widgete",
-      "github_compact": "Kompaktna varijanta GitHub widgeta",
-      "lyrics_font_size": "Podešavanje veličine fonta za prikaze tekstova pjesama",
-      "wallpaper_bing": "Pretraga pozadina sada koristi Bing kao rezervu"
+      "prism_focus": "Novi Prism izgled za modul fokusa",
+      "preset_leaderboard": "Ljestvica autora predložaka, poredana po preuzimanjima, lajkovima ili popularnosti",
+      "dock_reorder": "Povucite za promjenu redoslijeda aplikacija u doku trake",
+      "gallery_drag": "Pomicanje povlačenjem u galeriji pozadina",
+      "performance": "Poboljšanja performansi: manja potrošnja CPU-a i memorije u cijeloj ljusci"
     }
   }
 }

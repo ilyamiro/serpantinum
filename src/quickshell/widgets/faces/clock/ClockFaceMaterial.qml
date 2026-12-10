@@ -20,22 +20,20 @@ Item {
     property real maxAspect: 1.3
     property bool isRound: false
 
-    readonly property bool christmasRunning: Festive.decorations && root.visible
-
-    property var currentTime: DateTime.now
+    readonly property bool christmasRunning: Festive.decorations && root.visible && !root.previewMode
 
     readonly property string hoursStr: {
         if (typeof DateTime !== "undefined" && DateTime.hour !== undefined && String(DateTime.hour) !== "") {
             return String(DateTime.hour).padStart(2, "0");
         }
-        return String(currentTime.getHours()).padStart(2, "0");
+        return String(new Date().getHours()).padStart(2, "0");
     }
 
     readonly property string minutesStr: {
         if (typeof DateTime !== "undefined" && DateTime.minute !== undefined && String(DateTime.minute) !== "") {
             return String(DateTime.minute).padStart(2, "0");
         }
-        return String(currentTime.getMinutes()).padStart(2, "0");
+        return String(new Date().getMinutes()).padStart(2, "0");
     }
 
     readonly property real hatRoom: Festive.decorations ? root.height * 0.08 : 0
@@ -51,7 +49,7 @@ Item {
         colorA: ThemeBackend.onSurface ?? ThemeBackend.text
         colorB: Festive.decorations ? Festive.red : (ThemeBackend.primary ?? ThemeBackend.mauve)
 
-        layer.enabled: true
+        layer.enabled: root.visible && width > 0 && height > 0
         layer.smooth: true
         layer.effect: MultiEffect {
             shadowEnabled: true

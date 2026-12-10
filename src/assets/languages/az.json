@@ -393,6 +393,10 @@
       "auto_update": {
         "title": "Avtomatik yeniləmələr",
         "desc": "Yeniləmələri arxa planda yüklə və qabıq yenidən başladıqda quraşdır"
+      },
+      "bluetooth_pairing_agent": {
+        "title": "Bluetooth qoşalaşdırma agenti",
+        "desc": "Bluetooth qoşalaşdırma sorğularını və keçid kodlarını təsdiqləmək üçün bildirişlər göstər"
       }
     },
     "display": {
@@ -1872,6 +1876,20 @@
       "unpair": "Cütləşdirməni ləğv et",
       "scan": "Axtar",
       "sign_in": "Daxil ol"
+    },
+    "bluetooth": {
+      "agent": {
+        "pair_title": "{name} ilə qoşalaşdırılsın?",
+        "confirm_body": "{code} kodunun {name} cihazında göstərilən kodla eyni olduğunu təsdiqləyin",
+        "authorize_body": "{name} cihazının bu kompüterlə qoşalaşmasına icazə verilsin?",
+        "service_title": "{name} cihazının qoşulmasına icazə verilsin?",
+        "service_body": "{name} bir Bluetooth xidmətinə giriş istəyir",
+        "display_title": "{name} ilə qoşalaşdırma",
+        "type_code": "{name} cihazında {code} kodunu daxil edin",
+        "pin_unsupported": "{name} üçün PIN kodu lazımdır. Onu bluetoothctl ilə qoşalaşdırın",
+        "accept": "Qəbul et",
+        "reject": "Rədd et"
+      }
     }
   },
   "notifications": {
@@ -2472,7 +2490,8 @@
       "status_log": "Jurnal: {path}",
       "repairing_links": "Serpantinum əmr keçidləri bərpa olunur. Administrator icazəsi tələb oluna bilər.",
       "links_repaired": "Əmr keçidləri bərpa olundu.",
-      "repair_failed": "Əmr keçidləri bərpa oluna bilmədi."
+      "repair_failed": "Əmr keçidləri bərpa oluna bilmədi.",
+      "requirements_missing": "Serpantinum {version} üçün quraşdırılmayan sistem komponentləri hələ də lazımdır. Yuxarıdakı xəbərdarlıqları yoxlayın və serpantinum update əmrini yenidən işə salın."
     }
   },
   "daemon": {
@@ -2753,6 +2772,9 @@
       "sudo_cancelled": "Administrator təsdiqi uğursuz oldu və ya ləğv edildi.",
       "lock_failed": "Yeniləmə kilidi əldə edilə bilmədi.",
       "system_done": "Sistem yeniləmə addımları tamamlandı."
+    },
+    "service": {
+      "network_conflict": "Başqa bir şəbəkə xidməti artıq aktiv və ya aktivləşdirilmiş olduğu üçün NetworkManager quraşdırılması ötürülür ({services})."
     }
   },
   "datetime": {
@@ -2914,11 +2936,11 @@
     "title": "Yeniliklər",
     "exit": "Çıx",
     "notes": {
-      "bar_dock": "Tətbiq seçicisi ilə panel dok modulu",
-      "video_widget": "Vidjet üçün video görünüşü",
-      "github_compact": "GitHub vidjetinin kompakt variantı",
-      "lyrics_font_size": "Mahnı sözləri görünüşləri üçün şrift ölçüsü tənzimləməsi",
-      "wallpaper_bing": "Divar kağızı axtarışı indi ehtiyat olaraq Bing-dən istifadə edir"
+      "prism_focus": "Fokus modulu üçün yeni Prism görünüşü",
+      "preset_leaderboard": "Yükləmə, bəyənmə və ya trendə görə sıralanan preset müəllifləri reytinqi",
+      "dock_reorder": "Panel dokundakı tətbiqləri sürükləyərək yenidən sıralayın",
+      "gallery_drag": "Qalereya divar kağızı seçicisində sürükləyərək sürüşdürmə",
+      "performance": "Performans təkmilləşdirmələri: bütün qabıqda daha az CPU və yaddaş istifadəsi"
     }
   }
 }

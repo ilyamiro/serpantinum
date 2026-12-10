@@ -24,14 +24,14 @@ Item {
     readonly property real k: Math.max(0.6, Math.min(1.8, Math.min(root.width / 300, root.height / 320)))
     function u(v) { return v * root.k; }
 
-    readonly property string dateKey: Qt.formatDate(DateTime.now, "yyyy-MM-dd")
+    readonly property string dateKey: DateTime.dateKey !== "" ? DateTime.dateKey : Qt.formatDate(new Date(), "yyyy-MM-dd")
     readonly property var today: {
         let p = root.dateKey.split("-");
         return new Date(parseInt(p[0]), parseInt(p[1]) - 1, parseInt(p[2]));
     }
     readonly property var loc: Qt.locale(I18n.qtLocaleName)
 
-    readonly property bool christmasRunning: Festive.decorations && root.visible
+    readonly property bool christmasRunning: Festive.decorations && root.visible && !root.previewMode
 
     readonly property string monthName: {
         let m = root.loc.standaloneMonthName(root.today.getMonth(), Locale.LongFormat);
@@ -158,12 +158,15 @@ Item {
                     Layout.preferredWidth: 1
                     Layout.preferredHeight: 1
 
-                    CalendarCookie {
+                    Loader {
+                        active: modelData.isToday
                         anchors.centerIn: parent
                         width: Math.min(parent.width, parent.height) * 1.05
                         height: width
-                        visible: modelData.isToday
-                        color: Festive.decorations ? Festive.red : ThemeBackend.mauve
+                        sourceComponent: CalendarCookie {
+                            anchors.fill: parent
+                            color: Festive.decorations ? Festive.red : ThemeBackend.mauve
+                        }
                     }
 
                     Text {

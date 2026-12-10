@@ -155,7 +155,12 @@ def cmd_stage(args: argparse.Namespace) -> int:
         )
     current_ver, _ = read_current_version_and_manifest(paths)
     try:
-        raw = fetch_bytes(manifest_url(), engine_version=current_ver or "0.0.0")
+        raw = fetch_bytes(
+            manifest_url(),
+            engine_version=current_ver or "0.0.0",
+            cache_path=paths.manifest_cache_file,
+            meta_path=paths.manifest_cache_meta_file,
+        )
     except NetworkError as exc:
         from stage import _write_error
         running_tree = resolve_running_tree(paths)

@@ -393,6 +393,10 @@
       "auto_update": {
         "title": "Pembaruan otomatis",
         "desc": "Unduh pembaruan di latar belakang dan pasang saat shell dimulai ulang"
+      },
+      "bluetooth_pairing_agent": {
+        "title": "Agen pemasangan Bluetooth",
+        "desc": "Tampilkan notifikasi untuk mengonfirmasi permintaan pemasangan dan kode Bluetooth"
       }
     },
     "display": {
@@ -1872,6 +1876,20 @@
       "unpair": "Putuskan pasangan",
       "scan": "Pindai",
       "sign_in": "Masuk"
+    },
+    "bluetooth": {
+      "agent": {
+        "pair_title": "Pasangkan dengan {name}?",
+        "confirm_body": "Pastikan kode {code} sesuai dengan yang ditampilkan di {name}",
+        "authorize_body": "Izinkan {name} berpasangan dengan komputer ini?",
+        "service_title": "Izinkan {name} terhubung?",
+        "service_body": "{name} ingin mengakses layanan Bluetooth",
+        "display_title": "Pasangkan dengan {name}",
+        "type_code": "Ketik {code} di {name}",
+        "pin_unsupported": "{name} memerlukan kode PIN. Pasangkan menggunakan bluetoothctl",
+        "accept": "Terima",
+        "reject": "Tolak"
+      }
     }
   },
   "notifications": {
@@ -2472,7 +2490,8 @@
       "status_log": "Log: {path}",
       "repairing_links": "Memperbaiki tautan perintah Serpantinum. Izin administrator mungkin diperlukan.",
       "links_repaired": "Tautan perintah diperbaiki.",
-      "repair_failed": "Tidak dapat memperbaiki tautan perintah."
+      "repair_failed": "Tidak dapat memperbaiki tautan perintah.",
+      "requirements_missing": "Serpantinum {version} masih memerlukan komponen sistem yang gagal dipasang. Periksa peringatan di atas, lalu jalankan serpantinum update lagi."
     }
   },
   "daemon": {
@@ -2753,6 +2772,9 @@
       "sudo_cancelled": "Autentikasi administrator gagal atau dibatalkan.",
       "lock_failed": "Tidak dapat memperoleh kunci pembaruan.",
       "system_done": "Langkah pembaruan sistem selesai."
+    },
+    "service": {
+      "network_conflict": "Melewati pengaturan NetworkManager karena layanan jaringan lain sudah aktif atau diaktifkan ({services})."
     }
   },
   "datetime": {
@@ -2914,11 +2936,11 @@
     "title": "Yang baru",
     "exit": "Keluar",
     "notes": {
-      "bar_dock": "Modul dock bilah dengan pemilih aplikasi",
-      "video_widget": "Tampilan video untuk widget",
-      "github_compact": "Varian ringkas widget GitHub",
-      "lyrics_font_size": "Kontrol ukuran font untuk tampilan lirik",
-      "wallpaper_bing": "Pencarian wallpaper kini beralih ke Bing sebagai cadangan"
+      "prism_focus": "Tampilan Prism baru untuk modul fokus",
+      "preset_leaderboard": "Papan peringkat pembuat preset, diurutkan berdasarkan unduhan, suka, atau tren",
+      "dock_reorder": "Seret untuk mengubah urutan aplikasi di dock bilah",
+      "gallery_drag": "Gulir dengan menyeret di pemilih wallpaper galeri",
+      "performance": "Peningkatan performa: penggunaan CPU dan memori lebih rendah di seluruh shell"
     }
   }
 }

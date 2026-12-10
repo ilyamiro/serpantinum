@@ -22,6 +22,7 @@ export interface PublishInput {
 }
 
 export const IMAGE_FILES = Array.from({ length: 10 }, (_, n) => n).flatMap((n) => [`image-${n}.jpg`, `image-${n}.png`]);
+export const CLIP_FILES = Array.from({ length: 10 }, (_, n) => n).flatMap((n) => Object.keys(VIDEO_TYPES).map((ext) => `clip-${n}.${ext}`));
 export const VIDEO_FILES = Object.keys(VIDEO_TYPES).map((ext) => `video.${ext}`);
 export const OVERLAY_FILE = "overlay.png";
 export const LOCK_PREVIEW_FILES = ["lock-0.jpg", "lock-1.jpg"];
@@ -77,7 +78,7 @@ export class LocalStorage implements Storage {
   async remove(id: string): Promise<void> {
     await this.kv.delete(`releases/p-${id}/wallpaper.jpg`);
     for (const file of VIDEO_FILES) await this.deleteLarge(`releases/p-${id}/${file}`);
-    for (const file of [...IMAGE_FILES, OVERLAY_FILE, ...LOCK_PREVIEW_FILES, ...FONT_FILES]) await this.kv.delete(`releases/p-${id}/${file}`);
+    for (const file of [...IMAGE_FILES, ...CLIP_FILES, OVERLAY_FILE, ...LOCK_PREVIEW_FILES, ...FONT_FILES]) await this.kv.delete(`releases/p-${id}/${file}`);
     await this.kv.delete(`presets/${id}/preset.json`);
     await this.kv.delete(`presets/${id}/preview.jpg`);
   }

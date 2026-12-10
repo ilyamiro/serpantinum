@@ -11,6 +11,7 @@ import "../"
 import "../reusables"
 
 Item {
+    id: cardLayerRoot
     required property var window
     required property Item orbitContainer
     required property var coreRepeater
@@ -22,7 +23,7 @@ Item {
 
     Repeater {
         id: orbitRepeater
-        model: window.orbitModel
+        model: (cardLayerRoot.visible || window.currentPower) ? window.orbitModel : null
 
         delegate: Item {
             id: floatCardDelegateContainer
@@ -65,29 +66,8 @@ Item {
             }
 
             property int myParentIdx: (typeof model !== "undefined" && model !== null && typeof model.parentIndex !== "undefined") ? model.parentIndex : ((typeof parentIndex !== "undefined" && parentIndex !== null) ? parentIndex : -1)
-
-            property int siblingsCount: {
-                let c = 0;
-                let m = window.orbitModel;
-                if (m && typeof m.count === "number") {
-                    for (let i = 0; i < m.count; i++) {
-                        let d = m.get(i);
-                        if (d && (typeof d.parentIndex !== "undefined" ? d.parentIndex : -1) === myParentIdx) c++;
-                    }
-                }
-                return Math.max(1, c);
-            }
-            property int localIndex: {
-                let idx = 0;
-                let m = window.orbitModel;
-                if (m && typeof m.count === "number" && typeof index === "number") {
-                    for (let i = 0; i < index && i < m.count; i++) {
-                        let d = m.get(i);
-                        if (d && (typeof d.parentIndex !== "undefined" ? d.parentIndex : -1) === myParentIdx) idx++;
-                    }
-                }
-                return idx;
-            }
+            property int siblingsCount: (typeof model !== "undefined" && model !== null && typeof model.siblingsCount !== "undefined" && model.siblingsCount > 0) ? model.siblingsCount : 1
+            property int localIndex: (typeof model !== "undefined" && model !== null && typeof model.localIndex !== "undefined") ? model.localIndex : 0
 
             property real unifiedRatio: window.activeMode === "wifi" || window.activeMode === "eth" ? 0.0 : window.multiTransitionState
 
@@ -97,10 +77,11 @@ Item {
             property real safeMultiShift: window.activeMode === "wifi" || window.activeMode === "eth" ? 0.0 : window.multiTransitionState
             property var pItem: (myParentIdx !== -1 && myParentIdx >= 0 && myParentIdx < coreRepeater.count) ? coreRepeater.itemAt(myParentIdx) : null
 
-            property real safeParentX: (pItem && !isNaN(pItem.x)) ? (orbitContainer.width / 2) + (Math.cos(parentCoreAngle) * (pItem.myOrbitRadiusX || 0) * safeMultiShift * (pItem.activeTransition || 0)) : (orbitContainer.width / 2)
-            property real safeParentY: (pItem && !isNaN(pItem.y)) ? (orbitContainer.height / 2) + (Math.sin(parentCoreAngle) * (pItem.myOrbitRadiusY || 0) * safeMultiShift * (pItem.activeTransition || 0)) : (orbitContainer.height / 2)
-
             property real parentBaseAngle: pItem ? pItem.animatedBaseAngle : 0
+            property real parentCoreAngle: (myParentIdx !== -1 && safeMultiShift > 0.0001) ? ((window.globalOrbitAngle * 1.5) + parentBaseAngle) : parentBaseAngle
+
+            property real safeParentX: (myParentIdx !== -1 && safeMultiShift > 0.0001 && pItem && !isNaN(pItem.x)) ? (orbitContainer.width / 2) + (Math.cos(parentCoreAngle) * (pItem.myOrbitRadiusX || 0) * safeMultiShift * (pItem.activeTransition || 0)) : (orbitContainer.width / 2)
+            property real safeParentY: (myParentIdx !== -1 && safeMultiShift > 0.0001 && pItem && !isNaN(pItem.y)) ? (orbitContainer.height / 2) + (Math.sin(parentCoreAngle) * (pItem.myOrbitRadiusY || 0) * safeMultiShift * (pItem.activeTransition || 0)) : (orbitContainer.height / 2)
 
             property real targetSingleBaseAngle: (index / Math.max(1, window.orbitModel.count)) * Math.PI * 2
             property real singleBaseAngle: targetSingleBaseAngle
@@ -113,8 +94,7 @@ Item {
             property real nodeOffset: targetNodeOffset
             Behavior on nodeOffset { enabled: window.visible; NumberAnimation { duration: 800; easing.type: Easing.OutExpo } }
 
-            property real parentCoreAngle: (window.globalOrbitAngle * 1.5) + parentBaseAngle
-            property real multiLiveAngle: myParentIdx === -1 ? singleLiveAngle : (parentCoreAngle + nodeOffset)
+            property real multiLiveAngle: (myParentIdx === -1 || unifiedRatio <= 0.0001) ? singleLiveAngle : (parentCoreAngle + nodeOffset)
 
             property int ringIndex: (typeof isInfoNode !== "undefined" && isInfoNode) ? 0 : index % 2
             property real targetRingOffset: ringIndex * window.s(32)
@@ -127,9 +107,9 @@ Item {
             property real multiRadX: (typeof isInfoNode !== "undefined" && isInfoNode) ? (myParentIdx === -1 ? 0 : (window.activeCoreCount > 2 ? window.s(165) : window.s(149))) : window.s(270) + ringOffset
             property real multiRadY: (typeof isInfoNode !== "undefined" && isInfoNode) ? (myParentIdx === -1 ? 0 : (window.activeCoreCount > 2 ? window.s(165) : window.s(149))) : window.s(190) + ringOffset
 
-            property real currentRadX: window.activeMode === "eth" ? window.s(253) : ((singleRadX * (1 - unifiedRatio)) + (multiRadX * unifiedRatio))
-            property real currentRadY: window.activeMode === "eth" ? window.s(154) : ((singleRadY * (1 - unifiedRatio)) + (multiRadY * unifiedRatio))
-            property real currentAngle: (singleLiveAngle * (1 - unifiedRatio)) + (multiLiveAngle * unifiedRatio)
+            property real currentRadX: window.activeMode === "eth" ? window.s(253) : (unifiedRatio <= 0.0001 ? singleRadX : ((singleRadX * (1 - unifiedRatio)) + (multiRadX * unifiedRatio)))
+            property real currentRadY: window.activeMode === "eth" ? window.s(154) : (unifiedRatio <= 0.0001 ? singleRadY : ((singleRadY * (1 - unifiedRatio)) + (multiRadY * unifiedRatio)))
+            property real currentAngle: unifiedRatio <= 0.0001 ? singleLiveAngle : ((singleLiveAngle * (1 - unifiedRatio)) + (multiLiveAngle * unifiedRatio))
 
             property real pwrDrift: window.currentPower ? 0 : window.s(32)
             Behavior on pwrDrift { enabled: window.visible; NumberAnimation { duration: 600; easing.type: Easing.OutQuint } }
@@ -138,28 +118,29 @@ Item {
             property real animRadY: (currentRadY + pwrDrift) * entryAnim
 
             property real targetX: {
-                let tx = myParentIdx === -1
+                let tx = (myParentIdx === -1 || safeMultiShift <= 0.0001)
                     ? (orbitContainer.width / 2) - (width / 2) + Math.cos(currentAngle) * animRadX
                     : safeParentX - (width / 2) + Math.cos(currentAngle) * animRadX;
                 return isNaN(tx) ? (orbitContainer.width / 2 - width / 2) : tx;
             }
 
             property real targetY: {
-                let ty = myParentIdx === -1
+                let ty = (myParentIdx === -1 || safeMultiShift <= 0.0001)
                     ? (orbitContainer.height / 2) - (height / 2) + Math.sin(currentAngle) * animRadY
                     : safeParentY - (height / 2) + Math.sin(currentAngle) * animRadY;
                 return isNaN(ty) ? (orbitContainer.height / 2 - height / 2) : ty;
             }
 
-            property real liveBob: myParentIdx === -1 && (typeof isInfoNode !== "undefined" && isInfoNode)
+            property real liveBob: myParentIdx === -1 && (typeof isInfoNode !== "undefined" && isInfoNode) && unifiedRatio < 0.999
                 ? Math.sin(window.globalOrbitAngle * 6) * window.s(10) * (1 - unifiedRatio)
                 : 0
 
             x: targetX
             y: targetY + liveBob
 
-            property bool isHoveredOrHighlighted: isMyActionable ? fillBtn.isHoveredOrHighlighted : clickBtn.isHoveredOrHighlighted
-            property real currentPopScale: isMyActionable ? fillBtn.popScale : clickBtn.popScale
+            property bool isHoveredOrHighlighted: btnLoader.item ? btnLoader.item.isHoveredOrHighlighted : false
+            property real currentPopScale: btnLoader.item ? btnLoader.item.popScale : 1.0
+            property real currentFillLevel: (isMyActionable && btnLoader.item) ? btnLoader.item.fillLevel : 0.0
 
             scale: (!isLoaded ? 0.0 : (isHoveredOrHighlighted ? dynamicScale * 1.025 : dynamicScale)) * currentPopScale
             Behavior on scale { enabled: window.visible; NumberAnimation { duration: 250; easing.type: Easing.OutQuint } }
@@ -292,44 +273,50 @@ Item {
                 visible: ThemeBackend.liquidGlass
             }
 
-            FillButton {
-                id: fillBtn
-                visible: isMyActionable
-                enabled: !isMyBusy && !window.isBtOpBusy(itemId)
+            Loader {
+                id: btnLoader
                 anchors.fill: parent
-                cornerRadius: ThemeBackend.borderRadius
-                fillDuration: 600
-                buttonText: ""
-                buttonIcon: ""
-                accentColor: window.activeColor
-                baseColor: isAccentGlass ? window.activeColor : ThemeBackend.base
-                hoverColor: isAccentGlass ? window.activeColor : ThemeBackend.surface0
-                bgOpacity: isAccentGlass ? 2.0 : ThemeBackend.elementOpacity
-                textColor: dynamicTextColor
-                filledTextColor: filledContentColor
-                action_highlight: isHighlighted
-                contentAlignment: Qt.AlignLeft
-                horizontalPadding: window.s(10)
-                textFontSize: window.s(12)
-                iconFontSize: window.s(18)
-                fillLevel: myFillLevel
-                onTriggered: floatCardDelegateContainer.handleTrigger()
+                sourceComponent: floatCardDelegateContainer.isMyActionable ? fillBtnComp : clickBtnComp
             }
 
-            ClickButton {
-                id: clickBtn
-                visible: !isMyActionable
-                enabled: !isMyBusy && !window.isBtOpBusy(itemId)
-                anchors.fill: parent
-                cornerRadius: ThemeBackend.borderRadius
-                accentColor: isAccentGlass ? window.activeColor : ThemeBackend.surface0
-                glassTintScale: isAccentGlass ? 2.6 : 1.0
-                bgOpacity: ThemeBackend.elementOpacity
-                textColor: dynamicTextColor
-                action_highlight: isHighlighted
-                buttonText: ""
-                buttonIcon: ""
-                onTriggered: floatCardDelegateContainer.handleTrigger()
+            Component {
+                id: fillBtnComp
+                FillButton {
+                    enabled: !floatCardDelegateContainer.isMyBusy && !window.isBtOpBusy(floatCardDelegateContainer.itemId)
+                    cornerRadius: ThemeBackend.borderRadius
+                    fillDuration: 600
+                    buttonText: ""
+                    buttonIcon: ""
+                    accentColor: window.activeColor
+                    baseColor: floatCardDelegateContainer.isAccentGlass ? window.activeColor : ThemeBackend.base
+                    hoverColor: floatCardDelegateContainer.isAccentGlass ? window.activeColor : ThemeBackend.surface0
+                    bgOpacity: floatCardDelegateContainer.isAccentGlass ? 2.0 : ThemeBackend.elementOpacity
+                    textColor: floatCardDelegateContainer.dynamicTextColor
+                    filledTextColor: floatCardDelegateContainer.filledContentColor
+                    action_highlight: floatCardDelegateContainer.isHighlighted
+                    contentAlignment: Qt.AlignLeft
+                    horizontalPadding: window.s(10)
+                    textFontSize: window.s(12)
+                    iconFontSize: window.s(18)
+                    fillLevel: floatCardDelegateContainer.myFillLevel
+                    onTriggered: floatCardDelegateContainer.handleTrigger()
+                }
+            }
+
+            Component {
+                id: clickBtnComp
+                ClickButton {
+                    enabled: !floatCardDelegateContainer.isMyBusy && !window.isBtOpBusy(floatCardDelegateContainer.itemId)
+                    cornerRadius: ThemeBackend.borderRadius
+                    accentColor: floatCardDelegateContainer.isAccentGlass ? window.activeColor : ThemeBackend.surface0
+                    glassTintScale: floatCardDelegateContainer.isAccentGlass ? 2.6 : 1.0
+                    bgOpacity: ThemeBackend.elementOpacity
+                    textColor: floatCardDelegateContainer.dynamicTextColor
+                    action_highlight: floatCardDelegateContainer.isHighlighted
+                    buttonText: ""
+                    buttonIcon: ""
+                    onTriggered: floatCardDelegateContainer.handleTrigger()
+                }
             }
 
             Item {
@@ -369,76 +356,86 @@ Item {
                             font.pixelSize: window.s(12)
                             color: dynamicTextColor
                             marqueeSpacing: window.s(30)
-                            active: window.visible
+                            active: window.visible && floatCardDelegateContainer.visible && cardLayerRoot.visible
 
                             Behavior on color { enabled: window.visible; ColorAnimation { duration: 250 } }
                         }
                     }
                 }
 
-                Item {
-                    id: filledClipItem
-                    anchors.left: parent.left
-                    anchors.top: parent.top
-                    anchors.bottom: parent.bottom
-                    width: parent.width * (isMyActionable ? fillBtn.fillLevel : 0.0)
-                    clip: true
-                    visible: width > 0
-
-                    Item {
-                        width: cardContentOverlay.width
-                        height: cardContentOverlay.height
-                        anchors.left: parent.left
-                        anchors.top: parent.top
-
+                Loader {
+                    anchors.fill: parent
+                    active: floatCardDelegateContainer.currentFillLevel > 0.001
+                    sourceComponent: Component {
                         Item {
                             anchors.fill: parent
-                            anchors.leftMargin: window.s(10)
-                            anchors.rightMargin: window.s(10)
 
-                            Row {
-                                anchors.verticalCenter: parent.verticalCenter
-                                spacing: window.s(6)
-                                height: parent.height
-
-                                Text {
-                                    visible: myButtonIcon !== ""
-                                    text: myButtonIcon
-                                    font.family: ThemeBackend.iconFont
-                                    font.pixelSize: window.s(18)
-                                    color: floatCardDelegateContainer.filledContentColor
-                                    anchors.verticalCenter: parent.verticalCenter
-                                }
+                            Item {
+                                id: filledClipItem
+                                anchors.left: parent.left
+                                anchors.top: parent.top
+                                anchors.bottom: parent.bottom
+                                width: parent.width * floatCardDelegateContainer.currentFillLevel
+                                clip: true
+                                visible: width > 0
 
                                 Item {
-                                    width: marqueeClip.width
-                                    height: parent.height
-                                    clip: true
+                                    width: cardContentOverlay.width
+                                    height: cardContentOverlay.height
+                                    anchors.left: parent.left
+                                    anchors.top: parent.top
 
                                     Item {
-                                        height: parent.height
-                                        width: marqueeClip.textWidth + marqueeClip.marqueeSpacing
-                                        x: marqueeClip.scrollX
+                                        anchors.fill: parent
+                                        anchors.leftMargin: window.s(10)
+                                        anchors.rightMargin: window.s(10)
 
                                         Row {
                                             anchors.verticalCenter: parent.verticalCenter
-                                            spacing: marqueeClip.marqueeSpacing
+                                            spacing: window.s(6)
+                                            height: parent.height
 
                                             Text {
-                                                text: myButtonText
-                                                font.family: ThemeBackend.fontFamily
-                                                font.weight: Font.Bold
-                                                font.pixelSize: window.s(12)
+                                                visible: floatCardDelegateContainer.myButtonIcon !== ""
+                                                text: floatCardDelegateContainer.myButtonIcon
+                                                font.family: ThemeBackend.iconFont
+                                                font.pixelSize: window.s(18)
                                                 color: floatCardDelegateContainer.filledContentColor
+                                                anchors.verticalCenter: parent.verticalCenter
                                             }
 
-                                            Text {
-                                                text: myButtonText
-                                                font.family: ThemeBackend.fontFamily
-                                                font.weight: Font.Bold
-                                                font.pixelSize: window.s(12)
-                                                color: floatCardDelegateContainer.filledContentColor
-                                                visible: marqueeClip.canMarquee
+                                            Item {
+                                                width: marqueeClip.width
+                                                height: parent.height
+                                                clip: true
+
+                                                Item {
+                                                    height: parent.height
+                                                    width: marqueeClip.textWidth + marqueeClip.marqueeSpacing
+                                                    x: marqueeClip.scrollX
+
+                                                    Row {
+                                                        anchors.verticalCenter: parent.verticalCenter
+                                                        spacing: marqueeClip.marqueeSpacing
+
+                                                        Text {
+                                                            text: floatCardDelegateContainer.myButtonText
+                                                            font.family: ThemeBackend.fontFamily
+                                                            font.weight: Font.Bold
+                                                            font.pixelSize: window.s(12)
+                                                            color: floatCardDelegateContainer.filledContentColor
+                                                        }
+
+                                                        Text {
+                                                            text: floatCardDelegateContainer.myButtonText
+                                                            font.family: ThemeBackend.fontFamily
+                                                            font.weight: Font.Bold
+                                                            font.pixelSize: window.s(12)
+                                                            color: floatCardDelegateContainer.filledContentColor
+                                                            visible: marqueeClip.canMarquee
+                                                        }
+                                                    }
+                                                }
                                             }
                                         }
                                     }

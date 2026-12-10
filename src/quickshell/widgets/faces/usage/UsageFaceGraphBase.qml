@@ -20,7 +20,7 @@ Item {
     property bool isRound: false
 
     property bool compactMode: root.height < Scaler.s(100) || root.width < Scaler.s(140)
-    readonly property bool christmasRunning: Festive.decorations && root.visible
+    readonly property bool christmasRunning: Festive.decorations && root.visible && !root.previewMode
     readonly property real cardRadius: root.compactMode ? Scaler.s(Math.max(0, ThemeBackend.clampedBorderRadius - 2)) : Scaler.s(ThemeBackend.clampedBorderRadius)
     readonly property int decorSeed: root.metric === "ram" ? 227 : (root.metric === "temp" ? 257 : 211)
 
@@ -34,7 +34,7 @@ Item {
         acquire: "acquireHistory"
         release: "releaseHistory"
         acquireArg: root.sampleInterval
-        wanted: root.visible
+        wanted: root.visible && !root.previewMode
     }
 
     function lastOf(list) {
@@ -122,7 +122,7 @@ Item {
         title: root.metricTitle
         valueText: root.metricValueText
         sampleInterval: root.sampleInterval * 1000
-        isLive: root.visible
+        isLive: root.visible && !root.previewMode
         compact: root.compactMode
         scaleFunc: Scaler.s
     }

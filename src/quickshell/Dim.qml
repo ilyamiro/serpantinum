@@ -13,8 +13,47 @@ Scope {
 
     signal clicked()
 
+    property bool _mounted: false
+    property bool _fadedIn: false
+
+    Component.onCompleted: {
+        if (dimScope.active) {
+            dimScope._mounted = true;
+            Qt.callLater(function() {
+                if (dimScope.active) dimScope._fadedIn = true;
+            });
+        }
+    }
+
+    onActiveChanged: {
+        if (dimScope.active) {
+            unmountTimer.stop();
+            if (!dimScope._mounted) {
+                dimScope._fadedIn = false;
+                dimScope._mounted = true;
+                Qt.callLater(function() {
+                    if (dimScope.active) dimScope._fadedIn = true;
+                });
+            } else {
+                dimScope._fadedIn = true;
+            }
+        } else {
+            dimScope._fadedIn = false;
+            if (dimScope._mounted) unmountTimer.restart();
+        }
+    }
+
+    Timer {
+        id: unmountTimer
+        interval: Math.max(50, dimScope.duration + 50)
+        repeat: false
+        onTriggered: {
+            if (!dimScope.active) dimScope._mounted = false;
+        }
+    }
+
     Variants {
-        model: Quickshell.screens
+        model: dimScope._mounted ? Quickshell.screens : []
 
         PanelWindow {
             id: dimWindow
@@ -46,7 +85,7 @@ Scope {
                 id: dimRect
                 anchors.fill: parent
                 color: "black"
-                opacity: dimScope.active ? dimScope.opacity : 0.0
+                opacity: (dimScope.active && dimScope._fadedIn) ? dimScope.opacity : 0.0
 
                 Behavior on opacity {
                     NumberAnimation {

@@ -34,6 +34,19 @@ BarPillFaceBase {
 
     property var ethDevice: null
     property var wifiDevice: null
+    property var connectedNetwork: null
+    property bool _updateQueued: false
+
+    function scheduleUpdate() {
+        if (root._updateQueued) return;
+        root._updateQueued = true;
+        Qt.callLater(root._flushUpdate);
+    }
+
+    function _flushUpdate() {
+        root._updateQueued = false;
+        root.updateNetworkData();
+    }
 
     Component.onCompleted: {
         findDevices();
@@ -113,6 +126,7 @@ BarPillFaceBase {
         }
 
         if (!isWifiEnabled) {
+            if (root.connectedNetwork !== null) root.connectedNetwork = null;
             wifiSsid = "";
             wifiIcon = "󰤮";
             return;
@@ -127,6 +141,7 @@ BarPillFaceBase {
                 break;
             }
         }
+        if (root.connectedNetwork !== connectedNet) root.connectedNetwork = connectedNet;
 
         if (connectedNet) {
             wifiSsid = connectedNet.name || connectedNet.ssid || "";
@@ -148,10 +163,10 @@ BarPillFaceBase {
         Connections {
             target: Networking
             ignoreUnknownSignals: true
-            function onWifiEnabledChanged() { root.updateNetworkData(); }
+            function onWifiEnabledChanged() { root.scheduleUpdate(); }
             function onDevicesChanged() {
                 root.findDevices();
-                root.updateNetworkData();
+                root.scheduleUpdate();
             }
         }
 
@@ -160,40 +175,48 @@ BarPillFaceBase {
             ignoreUnknownSignals: true
             function onObjectInsertedPost(object, index) {
                 root.findDevices();
-                root.updateNetworkData();
+                root.scheduleUpdate();
             }
             function onObjectRemovedPost(object, index) {
                 root.findDevices();
-                root.updateNetworkData();
+                root.scheduleUpdate();
             }
             function onCountChanged() {
                 root.findDevices();
-                root.updateNetworkData();
+                root.scheduleUpdate();
             }
         }
 
         Connections {
             target: root.ethDevice || null
             ignoreUnknownSignals: true
-            function onConnectedChanged() { root.updateNetworkData(); }
-            function onStateChanged() { root.updateNetworkData(); }
-            function onHasLinkChanged() { root.updateNetworkData(); }
+            function onConnectedChanged() { root.scheduleUpdate(); }
+            function onStateChanged() { root.scheduleUpdate(); }
+            function onHasLinkChanged() { root.scheduleUpdate(); }
         }
 
         Connections {
             target: root.wifiDevice || null
             ignoreUnknownSignals: true
-            function onConnectedChanged() { root.updateNetworkData(); }
-            function onStateChanged() { root.updateNetworkData(); }
-            function onNetworksChanged() { root.updateNetworkData(); }
+            function onConnectedChanged() { root.scheduleUpdate(); }
+            function onStateChanged() { root.scheduleUpdate(); }
+            function onNetworksChanged() { root.scheduleUpdate(); }
         }
 
         Connections {
             target: (root.wifiDevice && root.wifiDevice.networks) ? root.wifiDevice.networks : null
             ignoreUnknownSignals: true
-            function onObjectInsertedPost(object, index) { root.updateNetworkData(); }
-            function onObjectRemovedPost(object, index) { root.updateNetworkData(); }
-            function onCountChanged() { root.updateNetworkData(); }
+            function onObjectInsertedPost(object, index) { root.scheduleUpdate(); }
+            function onObjectRemovedPost(object, index) { root.scheduleUpdate(); }
+            function onCountChanged() { root.scheduleUpdate(); }
+        }
+
+        Connections {
+            target: root.connectedNetwork || null
+            ignoreUnknownSignals: true
+            function onSignalStrengthChanged() { root.scheduleUpdate(); }
+            function onNameChanged() { root.scheduleUpdate(); }
+            function onSsidChanged() { root.scheduleUpdate(); }
         }
 
         Repeater {
@@ -207,14 +230,14 @@ BarPillFaceBase {
                     } else if (device && device.type === DeviceType.Wifi) {
                         root.wifiDevice = device;
                     }
-                    root.updateNetworkData();
+                    root.scheduleUpdate();
                 }
                 Connections {
                     target: device || null
                     ignoreUnknownSignals: true
-                    function onStateChanged() { root.updateNetworkData(); }
-                    function onConnectedChanged() { root.updateNetworkData(); }
-                    function onHasLinkChanged() { root.updateNetworkData(); }
+                    function onStateChanged() { root.scheduleUpdate(); }
+                    function onConnectedChanged() { root.scheduleUpdate(); }
+                    function onHasLinkChanged() { root.scheduleUpdate(); }
                 }
             }
         }
@@ -224,15 +247,12 @@ BarPillFaceBase {
             model: root.wifiDevice ? root.wifiDevice.networks : null
             Item {
                 property var network: modelData
-                Component.onCompleted: root.updateNetworkData()
+                Component.onCompleted: root.scheduleUpdate()
                 Connections {
                     target: network || null
                     ignoreUnknownSignals: true
-                    function onSignalStrengthChanged() { root.updateNetworkData(); }
-                    function onStateChanged() { root.updateNetworkData(); }
-                    function onConnectedChanged() { root.updateNetworkData(); }
-                    function onNameChanged() { root.updateNetworkData(); }
-                    function onSsidChanged() { root.updateNetworkData(); }
+                    function onStateChanged() { root.scheduleUpdate(); }
+                    function onConnectedChanged() { root.scheduleUpdate(); }
                 }
             }
         }

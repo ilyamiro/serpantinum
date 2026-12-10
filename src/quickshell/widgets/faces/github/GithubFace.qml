@@ -21,7 +21,17 @@ Item {
     property real minAspect: minWidth / maxHeight
     property real maxAspect: maxWidth / minHeight
     property bool isRound: false
-    readonly property bool christmasRunning: Festive.decorations && root.visible
+    readonly property bool christmasRunning: Festive.decorations && root.visible && !root.previewMode
+    readonly property var levelColors: [
+        githubData.getColorForLevel(0),
+        githubData.getColorForLevel(1),
+        githubData.getColorForLevel(2),
+        githubData.getColorForLevel(3),
+        githubData.getColorForLevel(4)
+    ]
+    readonly property real cellRadius: Math.max(2, Math.min(Scaler.s(4), Math.round(root.cellSize * 0.22)))
+    readonly property real festiveBorderW: Festive.decorations ? Math.max(1, Scaler.s(1)) : 0
+    readonly property color festiveBorderColor: Festive.decorations ? Qt.alpha(Festive.gold, 0.85) : "transparent"
 
     property alias username: githubData.username
     property alias rawContributionsList: githubData.rawContributionsList
@@ -45,9 +55,13 @@ Item {
     property real cellSize: Math.max(Scaler.s(10), Math.floor((availH - (6 * spacing)) / 7))
     property bool isResizing: false
 
+    property bool _destroyed: false
+    Component.onDestruction: _destroyed = true
+
     GithubData {
         id: githubData
-        onContributionsProcessed: Qt.callLater(root.scrollToLatest)
+        previewMode: root.previewMode
+        onContributionsProcessed: Qt.callLater(() => { if (!root._destroyed) root.scrollToLatest(); })
     }
 
     Timer {
@@ -431,129 +445,197 @@ Item {
                         }
                     }
 
-                    Row {
-                        id: weeksRow
-                        spacing: 0
+                    Item {
+                        id: weeksHost
+                        width: weeksRow.width
                         height: parent.height
 
-                        Repeater {
-                            model: root.weeks
+                        Row {
+                            id: weeksRow
+                            spacing: 0
+                            height: parent.height
 
-                            delegate: Row {
-                                id: weekRow
-                                spacing: 0
-                                height: parent.height
-                                readonly property var weekData: modelData
-                                z: weekHoverHandler.hovered ? 3 : 1
+                            Repeater {
+                                id: weeksRepeater
+                                model: root.weeks
 
-                                HoverHandler {
-                                    id: weekHoverHandler
-                                }
+                                delegate: Row {
+                                    id: weekRow
+                                    spacing: 0
+                                    height: parent.height
+                                    readonly property var weekData: modelData
+                                    readonly property real monthOffset: (weekData.isNewMonth && index > 0) ? root.monthGap : 0
 
-                                Item {
-                                    width: (weekData.isNewMonth && index > 0) ? root.monthGap : 0
-                                    height: 1
-                                }
+                                    Item {
+                                        width: weekRow.monthOffset
+                                        height: 1
+                                    }
 
-                                Column {
-                                    spacing: root.spacing
-                                    width: root.cellSize
-                                    anchors.verticalCenter: parent.verticalCenter
+                                    Column {
+                                        id: dayCol
+                                        spacing: root.spacing
+                                        width: root.cellSize
+                                        anchors.verticalCenter: parent.verticalCenter
 
-                                    Repeater {
-                                        model: weekData.days
+                                        Repeater {
+                                            model: weekData.days
 
-                                        delegate: Rectangle {
-                                            id: cellBox
-                                            readonly property var dayObj: modelData
-                                            readonly property bool isHovered: (tileMa.containsMouse || tileHoverHandler.hovered) && cellBox.dayObj !== null
-                                            readonly property color baseColor: cellBox.dayObj ? root.getColorForLevel(cellBox.dayObj.level) : "transparent"
-
-                                            property real popScale: 1.0
-                                            property real flashOpacity: 0.0
-
-                                            z: cellBox.isHovered ? 2 : 1
-                                            width: root.cellSize
-                                            height: root.cellSize
-                                            radius: Math.max(2, Math.min(Scaler.s(4), Math.round(root.cellSize * 0.22)))
-                                            color: cellBox.dayObj === null ? "transparent" : (tileMa.pressed ? Qt.darker(cellBox.baseColor, 1.12) : (cellBox.isHovered ? Qt.lighter(cellBox.baseColor, 1.12) : cellBox.baseColor))
-                                            border.width: (Festive.decorations && cellBox.dayObj && cellBox.dayObj.level >= 4) ? Math.max(1, Scaler.s(1)) : 0
-                                            border.color: Festive.decorations ? Qt.alpha(Festive.gold, 0.85) : "transparent"
-                                            Behavior on color { ColorAnimation { duration: 150 } }
-
-                                            scale: (cellBox.dayObj === null ? 1.0 : (tileMa.pressed ? 1.08 : (cellBox.isHovered ? 1.04 : 1.0))) * cellBox.popScale
-                                            Behavior on scale {
-                                                NumberAnimation {
-                                                    duration: 250
-                                                    easing.type: Easing.OutQuint
-                                                }
-                                            }
-
-                                            SequentialAnimation {
-                                                id: tilePopAnim
-                                                NumberAnimation {
-                                                    target: cellBox
-                                                    property: "popScale"
-                                                    to: 1.1
-                                                    duration: 110
-                                                    easing.type: Easing.OutQuad
-                                                }
-                                                NumberAnimation {
-                                                    target: cellBox
-                                                    property: "popScale"
-                                                    to: 1.0
-                                                    duration: 400
-                                                    easing.type: Easing.OutQuint
-                                                }
-                                            }
-
-                                            Rectangle {
-                                                anchors.fill: parent
-                                                radius: cellBox.radius
-                                                color: "#ffffff"
-                                                opacity: cellBox.flashOpacity
-                                                clip: true
-
-                                                PropertyAnimation on opacity {
-                                                    id: tileFlashAnim
-                                                    to: 0
-                                                    duration: 400
-                                                    easing.type: Easing.OutExpo
-                                                }
-                                            }
-
-                                            HoverHandler {
-                                                id: tileHoverHandler
-                                                enabled: !root.isResizing && cellBox.dayObj !== null
-                                                cursorShape: Qt.PointingHandCursor
-                                            }
-
-                                            MouseArea {
-                                                id: tileMa
-                                                anchors.fill: parent
-                                                enabled: !root.isResizing && cellBox.dayObj !== null
-                                                hoverEnabled: true
-                                                cursorShape: Qt.PointingHandCursor
-
-                                                onClicked: {
-                                                    if (cellBox.dayObj) {
-                                                        tilePopAnim.start();
-                                                        cellBox.flashOpacity = 0.4;
-                                                        tileFlashAnim.start();
-                                                        if (typeof Sounds !== "undefined") {
-                                                            Sounds.playSfx("reusables/iconbutton/click.wav");
-                                                        }
-                                                        root.selectedDay = cellBox.dayObj;
-                                                    }
-                                                }
+                                            delegate: Rectangle {
+                                                readonly property var dayObj: modelData
+                                                width: root.cellSize
+                                                height: root.cellSize
+                                                radius: root.cellRadius
+                                                color: dayObj === null ? "transparent" : root.levelColors[Math.max(0, Math.min(4, dayObj.level || 0))]
+                                                border.width: (Festive.decorations && dayObj && dayObj.level >= 4) ? root.festiveBorderW : 0
+                                                border.color: (Festive.decorations && dayObj && dayObj.level >= 4) ? root.festiveBorderColor : "transparent"
                                             }
                                         }
                                     }
-                                }
 
-                                Item {
-                                    width: root.spacing
-                                    height: 1
+                                    Item {
+                                        width: root.spacing
+                                        height: 1
+                                    }
+                                }
+                            }
+                        }
+
+                        Rectangle {
+                            id: activeCellOverlay
+                            property var dayObj: null
+                            property real popScale: 1.0
+                            property real flashOpacity: 0.0
+                            property bool isHovered: false
+                            property bool isPressed: false
+                            readonly property color baseColor: dayObj ? root.levelColors[Math.max(0, Math.min(4, dayObj.level || 0))] : "transparent"
+
+                            z: 5
+                            visible: dayObj !== null && (isHovered || isPressed || popScale > 1.001 || flashOpacity > 0.001)
+                            width: root.cellSize
+                            height: root.cellSize
+                            radius: root.cellRadius
+                            color: dayObj === null ? "transparent" : (isPressed ? Qt.darker(baseColor, 1.12) : (isHovered ? Qt.lighter(baseColor, 1.12) : baseColor))
+                            border.width: (Festive.decorations && dayObj && dayObj.level >= 4) ? root.festiveBorderW : 0
+                            border.color: (Festive.decorations && dayObj && dayObj.level >= 4) ? root.festiveBorderColor : "transparent"
+                            Behavior on color { enabled: activeCellOverlay.visible; ColorAnimation { duration: 150 } }
+
+                            scale: (dayObj === null ? 1.0 : (isPressed ? 1.08 : (isHovered ? 1.04 : 1.0))) * popScale
+                            Behavior on scale {
+                                enabled: activeCellOverlay.visible
+                                NumberAnimation {
+                                    duration: 250
+                                    easing.type: Easing.OutQuint
+                                }
+                            }
+
+                            SequentialAnimation {
+                                id: tilePopAnim
+                                NumberAnimation {
+                                    target: activeCellOverlay
+                                    property: "popScale"
+                                    to: 1.1
+                                    duration: 110
+                                    easing.type: Easing.OutQuad
+                                }
+                                NumberAnimation {
+                                    target: activeCellOverlay
+                                    property: "popScale"
+                                    to: 1.0
+                                    duration: 400
+                                    easing.type: Easing.OutQuint
+                                }
+                            }
+
+                            Rectangle {
+                                anchors.fill: parent
+                                radius: activeCellOverlay.radius
+                                color: "#ffffff"
+                                opacity: activeCellOverlay.flashOpacity
+                                visible: opacity > 0.001
+                                clip: true
+
+                                NumberAnimation {
+                                    id: tileFlashAnim
+                                    target: activeCellOverlay
+                                    property: "flashOpacity"
+                                    to: 0
+                                    duration: 400
+                                    easing.type: Easing.OutExpo
+                                }
+                            }
+                        }
+
+                        MouseArea {
+                            id: gridMa
+                            anchors.fill: parent
+                            enabled: !root.isResizing && !root.previewMode
+                            hoverEnabled: true
+                            cursorShape: activeCellOverlay.isHovered ? Qt.PointingHandCursor : Qt.ArrowCursor
+
+                            function hitCell(mx, my) {
+                                let count = weeksRepeater.count;
+                                if (count <= 0) return null;
+                                let colH = 7 * root.cellSize + 6 * root.spacing;
+                                let topY = (weeksHost.height - colH) / 2;
+                                let relY = my - topY;
+                                if (relY < 0 || relY >= colH) return null;
+                                let strideY = root.cellSize + root.spacing;
+                                let dayIdx = Math.floor(relY / strideY);
+                                if (dayIdx < 0 || dayIdx >= 7 || (relY - dayIdx * strideY) > root.cellSize) return null;
+
+                                for (let i = 0; i < count; i++) {
+                                    let wr = weeksRepeater.itemAt(i);
+                                    if (!wr) continue;
+                                    let cellX = wr.x + wr.monthOffset;
+                                    if (mx >= cellX && mx <= cellX + root.cellSize) {
+                                        let wd = wr.weekData;
+                                        if (!wd || !wd.days || dayIdx >= wd.days.length) return null;
+                                        let d = wd.days[dayIdx];
+                                        if (!d) return null;
+                                        return { day: d, x: cellX, y: topY + dayIdx * strideY };
+                                    }
+                                    if (mx < cellX) break;
+                                }
+                                return null;
+                            }
+
+                            function updateHover(mx, my) {
+                                let hit = hitCell(mx, my);
+                                if (hit) {
+                                    activeCellOverlay.x = hit.x;
+                                    activeCellOverlay.y = hit.y;
+                                    activeCellOverlay.dayObj = hit.day;
+                                    activeCellOverlay.isHovered = true;
+                                } else {
+                                    activeCellOverlay.isHovered = false;
+                                }
+                            }
+
+                            onPositionChanged: (mouse) => updateHover(mouse.x, mouse.y)
+                            onEntered: updateHover(mouseX, mouseY)
+                            onExited: {
+                                activeCellOverlay.isHovered = false;
+                                activeCellOverlay.isPressed = false;
+                            }
+                            onPressed: (mouse) => {
+                                updateHover(mouse.x, mouse.y);
+                                activeCellOverlay.isPressed = activeCellOverlay.isHovered;
+                            }
+                            onReleased: activeCellOverlay.isPressed = false
+                            onCanceled: activeCellOverlay.isPressed = false
+                            onClicked: (mouse) => {
+                                let hit = hitCell(mouse.x, mouse.y);
+                                if (hit && hit.day) {
+                                    activeCellOverlay.x = hit.x;
+                                    activeCellOverlay.y = hit.y;
+                                    activeCellOverlay.dayObj = hit.day;
+                                    tilePopAnim.restart();
+                                    activeCellOverlay.flashOpacity = 0.4;
+                                    tileFlashAnim.restart();
+                                    if (typeof Sounds !== "undefined") {
+                                        Sounds.playSfx("reusables/iconbutton/click.wav");
+                                    }
+                                    root.selectedDay = hit.day;
                                 }
                             }
                         }

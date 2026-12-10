@@ -67,6 +67,7 @@ Item {
     property string matugenConfigPath: Caching.stateDir + "/qs_matugen_colors.json"
 
     property bool _readInProgress: false
+    property string _lastThemeSignature: ""
     property var matugenColors: null
     property var _colorQueue: []
     property int colorsPerFrame: 3
@@ -117,6 +118,61 @@ Item {
         }
     }
 
+    function applyFontListText(rawText) {
+        let lines = (rawText || "").trim().split('\n');
+        let newPaths = {};
+        let names = [];
+        let seen = new Set();
+
+        for (let i = 0; i < lines.length; i++) {
+            let line = lines[i].trim();
+            if (line === "") continue;
+
+            let idx = line.indexOf('|');
+            if (idx !== -1) {
+                let fName = line.substring(0, idx).trim();
+                if (fName.toLowerCase().indexOf("symbols nerd font") !== -1) continue;
+
+                let fPath = line.substring(idx + 1).trim();
+                let key = fName.toLowerCase();
+
+                newPaths[key] = fPath;
+
+                if (!seen.has(key)) {
+                    seen.add(key);
+                    names.push(fName);
+                }
+            }
+        }
+
+        root.availableFontPaths = newPaths;
+        root.bundledNames = names;
+        root.updateActiveFontLoader();
+        if (staticFontLoader.status === FontLoader.Ready) {
+            let cur = root.fontFamily;
+            root.fontFamily = "";
+            root.fontFamily = cur;
+        }
+    }
+
+    FileView {
+        id: fontCacheView
+        path: Caching.stateDir ? (Caching.stateDir + "/fonts_cache.txt") : ""
+        watchChanges: false
+        printErrors: false
+        onLoaded: {
+            let txt = typeof text === "function" ? text() : text;
+            let sys = Caching.serpantinumDir ? (Caching.serpantinumDir + "/assets/fonts") : "";
+            let valid = Boolean(txt && txt.trim().length > 0 && (sys === "" || txt.indexOf("|" + sys + "/") !== -1));
+            if (valid) {
+                root.applyFontListText(txt);
+            } else {
+                fontFetcher.running = true;
+            }
+        }
+        onLoadFailed: fontFetcher.running = true
+    }
+
     Process {
         id: fontFetcher
         property bool forceRescan: false
@@ -127,8 +183,12 @@ Item {
             let cacheFile = Caching.stateDir + "/fonts_cache.txt";
             let force = forceRescan ? "true" : "false";
 
-            let cmd = "CACHE=\"" + cacheFile + "\"; ";
-            cmd += "if [ \"" + force + "\" = \"true\" ] || [ ! -f \"$CACHE\" ]; then ";
+            let cmd = "CACHE=\"" + cacheFile + "\"; STALE=false; ";
+            cmd += "if [ -f \"$CACHE\" ]; then ";
+            if (sys !== "") cmd += "grep -qF \"|" + sys + "/\" \"$CACHE\" || STALE=true; ";
+            cmd += "while IFS= read -r l; do [ -e \"${l#*|}\" ] || { STALE=true; break; }; done < \"$CACHE\"; ";
+            cmd += "fi; ";
+            cmd += "if [ \"" + force + "\" = \"true\" ] || [ ! -f \"$CACHE\" ] || [ \"$STALE\" = \"true\" ]; then ";
             cmd += "mkdir -p \"$(dirname \"$CACHE\")\"; ";
             cmd += "find ";
             if (sys !== "") cmd += "\"" + sys + "\" ";
@@ -141,45 +201,11 @@ Item {
 
             return ["bash", "-c", cmd];
         }
-        running: true
+        running: false
         stdout: StdioCollector {
             onStreamFinished: {
                 fontFetcher.forceRescan = false;
-
-                let lines = this.text.trim().split('\n');
-                let newPaths = {};
-                let names = [];
-                let seen = new Set();
-
-                for (let i = 0; i < lines.length; i++) {
-                    let line = lines[i].trim();
-                    if (line === "") continue;
-
-                    let idx = line.indexOf('|');
-                    if (idx !== -1) {
-                        let fName = line.substring(0, idx).trim();
-                        if (fName.toLowerCase().indexOf("symbols nerd font") !== -1) continue;
-
-                        let fPath = line.substring(idx + 1).trim();
-                        let key = fName.toLowerCase();
-
-                        newPaths[key] = fPath;
-
-                        if (!seen.has(key)) {
-                            seen.add(key);
-                            names.push(fName);
-                        }
-                    }
-                }
-
-                root.availableFontPaths = newPaths;
-                root.bundledNames = names;
-                root.updateActiveFontLoader();
-                if (staticFontLoader.status === FontLoader.Ready) {
-                    let cur = root.fontFamily;
-                    root.fontFamily = "";
-                    root.fontFamily = cur;
-                }
+                root.applyFontListText(this.text);
             }
         }
     }
@@ -265,18 +291,26 @@ Item {
 
         let customColors = themeConfig.colors || themeConfig.palette || (themeConfig.base !== undefined ? themeConfig : null);
 
-        if (root.isMatugenTheme()) {
+        let isMatugen = root.isMatugenTheme();
+        let signature = JSON.stringify([isMatugen, themeConfig.mode, themeConfig.schemeType, customColors, themeConfig.wallpaper, Config.peekSetting("wallpaper", "")]);
+        let themeChanged = signature !== root._lastThemeSignature;
+        root._lastThemeSignature = signature;
+
+        if (isMatugen) {
             root.applyMatugenColors();
-            let wp = themeConfig.wallpaper || Config.peekSetting("wallpaper", "") || Wallpaper.getWallpaperPath("");
             if (typeof Matugen !== "undefined" && typeof Matugen.generate === "function") {
-                Matugen.generate(wp, themeConfig.mode, themeConfig.schemeType);
+                let skipped = Matugen.takeSuppressedWallpaper();
+                if (themeChanged || skipped !== "") {
+                    let wp = skipped || themeConfig.wallpaper || Config.peekSetting("wallpaper", "") || Matugen.lastWallpaper || Wallpaper.getWallpaperPath("");
+                    Matugen.generate(wp, themeConfig.mode, themeConfig.schemeType);
+                }
             }
             root._readInProgress = false;
         } else {
             root._readInProgress = false;
             if (customColors) {
                 root.applyColorObject(customColors);
-                if (typeof Matugen !== "undefined" && typeof Matugen.generateFromStatic === "function") {
+                if (themeChanged && typeof Matugen !== "undefined" && typeof Matugen.generateFromStatic === "function") {
                     Matugen.generateFromStatic(customColors, themeConfig.mode);
                 }
             } else {

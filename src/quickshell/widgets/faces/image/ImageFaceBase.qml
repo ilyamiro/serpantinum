@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Window
 import "../../../reusables"
 import "../../../"
 
@@ -11,7 +12,7 @@ Item {
     property string shape: "rect"
     property string imagePath: ""
 
-    readonly property bool christmasRunning: Festive.decorations && root.visible
+    readonly property bool christmasRunning: Festive.decorations && root.visible && !root.previewMode
 
     readonly property bool roundShape: root.shape === "round"
     readonly property bool roundedShape: root.shape === "rounded"
@@ -44,7 +45,7 @@ Item {
             smooth: true
             antialiasing: true
             allowAnimation: true
-            playing: root.visible
+            playing: root.visible && !root.previewMode && (!root.Window.window || root.Window.window.visible)
             visible: status === Image.Ready
             opacity: root.shape === "rect" ? 1.0 : 0.001
         }

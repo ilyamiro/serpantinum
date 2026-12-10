@@ -1,4 +1,14 @@
-import {apiFetch, consumeBootPrefetch, getSession, type PresetDetail, type PresetSummary} from './api';
+import {
+  ApiError,
+  apiFetch,
+  consumeBootPrefetch,
+  getSession,
+  type AuthorLeaderboardEntry,
+  type AuthorLeaderboardPreview,
+  type AuthorSort,
+  type PresetDetail,
+  type PresetSummary,
+} from './api';
 import {preloadImage} from './media';
 
 interface CacheEntry<T> {
@@ -23,15 +33,80 @@ export interface CommentPage {
   next: number | null;
 }
 
+interface DetailResponse extends PresetDetail {
+  commentPage?: CommentPage;
+}
+
 export interface BrowsePage {
   presets: PresetSummary[];
   next: string | null;
 }
 
 const LIST_TTL_MS = 60_000;
+const AUTHORS_TTL_MS = 300_000;
 const DETAIL_TTL_MS = 60_000;
 const COMMENTS_TTL_MS = 30_000;
 const SUMMARY_SESSION_KEY = 'presets:lastSummary';
+const AUTHOR_PREVIEWS_STORAGE_KEY = 'serpantinum.presets.authorPreviews';
+
+interface StoredAuthorPreviews {
+  base: string;
+  version: number;
+  previews: Record<string, AuthorLeaderboardPreview[]>;
+}
+
+interface AuthorsResponse {
+  version?: number;
+  authors: AuthorLeaderboardEntry[];
+}
+
+function readStoredAuthorPreviews(base: string): StoredAuthorPreviews | null {
+  try {
+    const raw = window.localStorage.getItem(AUTHOR_PREVIEWS_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as StoredAuthorPreviews | null;
+    if (parsed && parsed.base === base && typeof parsed.version === 'number' && parsed.previews) {
+      return parsed;
+    }
+  } catch {}
+  return null;
+}
+
+function syncAuthorPreviews(
+  base: string,
+  version: number | undefined,
+  authors: AuthorLeaderboardEntry[],
+): AuthorLeaderboardEntry[] {
+  const stored = readStoredAuthorPreviews(base);
+  const sameVersion = typeof version === 'number' && stored?.version === version;
+  const nextPreviews: Record<string, AuthorLeaderboardPreview[]> = sameVersion ? {...stored.previews} : {};
+  let dirty = !sameVersion;
+
+  const merged = authors.map((author) => {
+    const cached = sameVersion ? stored?.previews[author.login] : undefined;
+    const previews = cached ?? author.previews;
+    if (!cached) {
+      nextPreviews[author.login] = author.previews;
+      dirty = true;
+    }
+    return previews === author.previews ? author : {...author, previews};
+  });
+
+  if (typeof version === 'number' && dirty) {
+    try {
+      const payload: StoredAuthorPreviews = {base, version, previews: nextPreviews};
+      window.localStorage.setItem(AUTHOR_PREVIEWS_STORAGE_KEY, JSON.stringify(payload));
+    } catch {}
+  }
+
+  for (const author of merged.slice(0, 12)) {
+    for (const preview of author.previews) {
+      if (preview.previewUrl) preloadImage(preview.previewUrl, 'thumb');
+    }
+  }
+
+  return merged;
+}
 
 const summaryMap = new Map<string, PresetSummary>();
 const detailCache = new Map<string, CacheEntry<PresetDetail>>();
@@ -46,6 +121,8 @@ const commentsCache = new Map<string, CacheEntry<CommentPage>>();
 const commentsInflight = new Map<string, Promise<CommentPage>>();
 const authorCache = new Map<string, CacheEntry<PresetSummary[]>>();
 const authorInflight = new Map<string, Promise<PresetSummary[]>>();
+const leaderboardCache = new Map<string, CacheEntry<AuthorLeaderboardEntry[]>>();
+const leaderboardInflight = new Map<string, Promise<AuthorLeaderboardEntry[]>>();
 
 function authScope(useAuth: boolean): string {
   if (!useAuth) return 'anon';
@@ -111,6 +188,7 @@ export function invalidateBrowseCaches(): void {
   listCache.clear();
   freshCache.clear();
   authorCache.clear();
+  leaderboardCache.clear();
 }
 
 export function fetchPresetDetail(base: string, id: string, force = false): Promise<PresetDetail> {
@@ -122,12 +200,17 @@ export function fetchPresetDetail(base: string, id: string, force = false): Prom
     if (inflight) return inflight;
   }
   const path = `/v1/presets/${encodeURIComponent(id)}`;
-  const boot = !force ? consumeBootPrefetch<PresetDetail | null>(`${base}${path}`) : null;
-  const loader = boot
-    ? boot.then((val) => val ?? apiFetch<PresetDetail>(base, path))
-    : apiFetch<PresetDetail>(base, path);
+  const publicPath = `${path}?comments=1`;
+  const load = () =>
+    apiFetch<DetailResponse>(base, publicPath, {auth: false}).catch((error) => {
+      if (error instanceof ApiError && error.status === 404 && getSession()) return apiFetch<DetailResponse>(base, path);
+      throw error;
+    });
+  const boot = !force ? consumeBootPrefetch<DetailResponse | null>(`${base}${publicPath}`) : null;
+  const loader = boot ? boot.then((val) => val ?? load()) : load();
   const promise = loader
-    .then((data) => {
+    .then(({commentPage, ...data}) => {
+      if (commentPage) commentsCache.set(id, {value: commentPage, expires: Date.now() + COMMENTS_TTL_MS});
       detailCache.set(key, {value: data, expires: Date.now() + DETAIL_TTL_MS});
       summaryMap.set(data.id, data);
       if (data.previewUrl) preloadImage(data.previewUrl, 'detail');
@@ -279,10 +362,13 @@ export function fetchCommentsPage(
   }
   const query = before ? `?before=${before}` : '';
   const path = `/v1/presets/${encodeURIComponent(presetId)}/comments${query}`;
-  const boot = before === null && !useAuth ? consumeBootPrefetch<CommentPage | null>(`${base}${path}`) : null;
-  const loader = boot
-    ? boot.then((val) => val ?? apiFetch<CommentPage>(base, path, {auth: useAuth}))
-    : apiFetch<CommentPage>(base, path, {auth: useAuth});
+  const request = () => apiFetch<CommentPage>(base, path, {auth: useAuth});
+  const loader =
+    before === null && !useAuth
+      ? fetchPresetDetail(base, presetId)
+          .catch(() => null)
+          .then(() => getCachedComments(presetId) ?? request())
+      : request();
   const promise = loader
     .then((page) => {
       if (before === null) {
@@ -323,6 +409,47 @@ export function fetchAuthorPresets(base: string, login: string): Promise<PresetS
   return promise;
 }
 
+export function getCachedAuthorsLeaderboard(base: string, sort: AuthorSort): AuthorLeaderboardEntry[] | null {
+  const key = `${base}:${sort}`;
+  const entry = leaderboardCache.get(key);
+  if (!entry) return null;
+  if (Date.now() > entry.expires) {
+    leaderboardCache.delete(key);
+    return null;
+  }
+  return entry.value;
+}
+
+export function fetchAuthorsLeaderboard(
+  base: string,
+  sort: AuthorSort,
+  force = false,
+): Promise<AuthorLeaderboardEntry[]> {
+  const key = `${base}:${sort}`;
+  if (!force) {
+    const cached = getCachedAuthorsLeaderboard(base, sort);
+    if (cached) return Promise.resolve(cached);
+    const inflight = leaderboardInflight.get(key);
+    if (inflight) return inflight;
+  }
+  const path = `/v1/authors?sort=${sort}`;
+  const boot = !force ? consumeBootPrefetch<AuthorsResponse | null>(`${base}${path}`) : null;
+  const loader = boot
+    ? boot.then((val) => val ?? apiFetch<AuthorsResponse>(base, path, {auth: false}))
+    : apiFetch<AuthorsResponse>(base, path, {auth: false});
+  const promise = loader
+    .then((data) => {
+      const authors = syncAuthorPreviews(base, data.version, data.authors);
+      leaderboardCache.set(key, {value: authors, expires: Date.now() + AUTHORS_TTL_MS});
+      return authors;
+    })
+    .finally(() => {
+      leaderboardInflight.delete(key);
+    });
+  leaderboardInflight.set(key, promise);
+  return promise;
+}
+
 let routePreloaded = false;
 
 export function preloadViewRoute(): void {
@@ -340,5 +467,4 @@ export function prefetchPreset(base: string, preset: PresetSummary): void {
   rememberSummaries([preset]);
   if (preset.previewUrl) preloadImage(preset.previewUrl, 'detail');
   void fetchPresetDetail(base, preset.id).catch(() => {});
-  void fetchCommentsPage(base, preset.id, null, false).catch(() => {});
 }

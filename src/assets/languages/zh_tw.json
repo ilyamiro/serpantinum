@@ -393,6 +393,10 @@
       "auto_update": {
         "title": "自動更新",
         "desc": "在背景下載更新並於桌面重新啟動時安裝"
+      },
+      "bluetooth_pairing_agent": {
+        "title": "Bluetooth 配對代理程式",
+        "desc": "顯示通知以確認 Bluetooth 配對要求與配對碼"
       }
     },
     "display": {
@@ -1872,6 +1876,20 @@
       "unpair": "取消配對",
       "scan": "掃描",
       "sign_in": "登入"
+    },
+    "bluetooth": {
+      "agent": {
+        "pair_title": "要與 {name} 配對嗎？",
+        "confirm_body": "確認配對碼 {code} 與 {name} 上顯示的一致",
+        "authorize_body": "允許 {name} 與這台電腦配對嗎？",
+        "service_title": "允許 {name} 連線嗎？",
+        "service_body": "{name} 要求存取一項 Bluetooth 服務",
+        "display_title": "與 {name} 配對",
+        "type_code": "在 {name} 上輸入 {code}",
+        "pin_unsupported": "{name} 需要輸入 PIN 碼，請使用 bluetoothctl 配對",
+        "accept": "接受",
+        "reject": "拒絕"
+      }
     }
   },
   "notifications": {
@@ -2472,7 +2490,8 @@
       "status_log": "日誌: {path}",
       "repairing_links": "正在修復 Serpantinum 指令連結，可能需要管理員權限。",
       "links_repaired": "指令連結已修復。",
-      "repair_failed": "無法修復指令連結。"
+      "repair_failed": "無法修復指令連結。",
+      "requirements_missing": "Serpantinum {version} 仍需要未能安裝的系統元件。請查看上方的警告，然後重新執行 serpantinum update。"
     }
   },
   "daemon": {
@@ -2753,6 +2772,9 @@
       "sudo_cancelled": "管理員驗證失敗或已取消。",
       "lock_failed": "無法取得更新鎖定。",
       "system_done": "系統更新步驟已完成。"
+    },
+    "service": {
+      "network_conflict": "偵測到其他網路服務已處於作用中或啟用狀態 ({services})，略過 NetworkManager 設定。"
     }
   },
   "datetime": {
@@ -2914,11 +2936,11 @@
     "title": "新功能",
     "exit": "退出",
     "notes": {
-      "bar_dock": "附應用程式選擇器的列 Dock 模組",
-      "video_widget": "影片小工具外觀",
-      "github_compact": "GitHub 小工具的精簡版",
-      "lyrics_font_size": "歌詞外觀的字型大小調整",
-      "wallpaper_bing": "桌布搜尋現在可改用 Bing 作為備援"
+      "prism_focus": "專注模組新增 Prism 外觀",
+      "preset_leaderboard": "預設作者排行榜，可依下載量、按讚數或熱門程度排序",
+      "dock_reorder": "拖曳以重新排列列 Dock 中的應用程式",
+      "gallery_drag": "圖庫桌布選擇器支援拖曳捲動",
+      "performance": "效能改進：降低整個 Shell 的 CPU 與記憶體用量"
     }
   }
 }

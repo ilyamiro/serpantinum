@@ -31,21 +31,13 @@ Item {
     property bool isHoveredOrHighlighted: (btnMa.containsMouse || root.action_highlight) && root.enabled
 
     property real bgOpacity: 1.0
+    property bool glassAllowed: true
+    readonly property bool glassActive: glassLoader.item !== null && glassLoader.item.active
     function withBgOpacity(c) { return Qt.rgba(c.r, c.g, c.b, c.a * root.bgOpacity); }
 
-    Rectangle {
-        id: btnShape
-        anchors.fill: parent
-        radius: root.cornerRadius
-        clip: !glass.active
-        color: glass.active ? "transparent" : root.withBgOpacity(!root.enabled ? root.accentColor : (btnMa.pressed ? Qt.darker(root.accentColor, 1.12) : (root.isHoveredOrHighlighted ? Qt.lighter(root.accentColor, 1.12) : root.accentColor)))
-        opacity: root.enabled ? 1.0 : 0.5
-
-        Behavior on color { ColorAnimation { duration: 150 } }
-        Behavior on opacity { NumberAnimation { duration: 150 } }
-
+    Component {
+        id: glassComp
         GlassFill {
-            id: glass
             anchors.fill: parent
             radius: root.cornerRadius
             tintColor: root.accentColor
@@ -55,6 +47,25 @@ Item {
             pulse: Math.min(1, root.flashOpacity * 2.5)
             Behavior on press { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
             Behavior on tintAmount { NumberAnimation { duration: 150 } }
+        }
+    }
+
+    Rectangle {
+        id: btnShape
+        anchors.fill: parent
+        radius: root.cornerRadius
+        clip: !root.glassActive
+        color: root.glassActive ? "transparent" : root.withBgOpacity(!root.enabled ? root.accentColor : (btnMa.pressed ? Qt.darker(root.accentColor, 1.12) : (root.isHoveredOrHighlighted ? Qt.lighter(root.accentColor, 1.12) : root.accentColor)))
+        opacity: root.enabled ? 1.0 : 0.5
+
+        Behavior on color { ColorAnimation { duration: 150 } }
+        Behavior on opacity { NumberAnimation { duration: 150 } }
+
+        Loader {
+            id: glassLoader
+            anchors.fill: parent
+            active: ThemeBackend.liquidGlass && root.glassAllowed
+            sourceComponent: glassComp
         }
 
         scale: (!root.enabled ? 1.0 : (btnMa.pressed ? 1.08 : (root.isHoveredOrHighlighted ? 1.04 : 1.0))) * root.popScale
@@ -129,8 +140,16 @@ Item {
             radius: root.cornerRadius
             color: "#ffffff"
             opacity: root.flashOpacity
-            visible: !glass.active
-            PropertyAnimation on opacity { id: btnFlashAnim; to: 0; duration: 400; easing.type: Easing.OutExpo }
+            visible: !root.glassActive && root.flashOpacity > 0.001
+        }
+
+        NumberAnimation {
+            id: btnFlashAnim
+            target: root
+            property: "flashOpacity"
+            to: 0
+            duration: 400
+            easing.type: Easing.OutExpo
         }
 
         MouseArea {

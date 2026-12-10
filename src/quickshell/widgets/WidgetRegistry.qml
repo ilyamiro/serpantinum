@@ -19,11 +19,21 @@ QtObject {
         "anchorVertical", "isRemoving", "wProps"
     ]
 
+    readonly property var standardKeySet: {
+        let map = {};
+        for (let i = 0; i < standardKeys.length; i++) map[standardKeys[i]] = true;
+        return map;
+    }
+
+    function isStandardKey(key) {
+        return !!standardKeySet[key];
+    }
+
     function extractProps(obj) {
         let out = {};
         if (!obj) return out;
         for (let k in obj) {
-            if (!standardKeys.includes(k) && typeof obj[k] !== "function") {
+            if (!standardKeySet[k] && typeof obj[k] !== "function") {
                 out[k] = obj[k];
             }
         }
@@ -86,7 +96,8 @@ QtObject {
             name: I18n.t("widgets.types.visualizer"),
             icon: String.fromCodePoint(0xF147D),
             category: "media",
-            defaultWidth: Math.round((Quickshell.screens && Quickshell.screens.length > 0 ? Quickshell.screens[0].width : 1920) / 2),
+            defaultWidth: 960,
+            defaultWidthRatio: 0.5,
             defaultHeight: 180,
             defaultVariant: "bars",
             variants: {
@@ -109,8 +120,10 @@ QtObject {
             name: I18n.t("widgets.types.snake", "Snake"),
             icon: String.fromCodePoint(0xF150E),
             category: "media",
-            defaultWidth: Math.round((Quickshell.screens && Quickshell.screens.length > 0 ? Quickshell.screens[0].width : 1920) / 2),
-            defaultHeight: Math.round((Quickshell.screens && Quickshell.screens.length > 0 ? Quickshell.screens[0].height : 1080) / 2),
+            defaultWidth: 960,
+            defaultWidthRatio: 0.5,
+            defaultHeight: 540,
+            defaultHeightRatio: 0.5,
             defaultVariant: "default",
             variants: {
                 "default": { file: "faces/snake/SnakeFace.qml", icon: "1", label: I18n.t("widgets.variants.default", "Default") }
@@ -711,9 +724,16 @@ QtObject {
         return t.variants[variant] || t.variants[t.defaultVariant] || null;
     }
 
+    property var _faceUrlCache: ({})
+
     function faceFile(type, variant) {
         let v = _variantEntry(type, variant);
-        return v ? Qt.resolvedUrl(v.file) : "";
+        if (!v || !v.file) return "";
+        let cached = _faceUrlCache[v.file];
+        if (cached !== undefined) return cached;
+        let url = Qt.resolvedUrl(v.file);
+        _faceUrlCache[v.file] = url;
+        return url;
     }
 
     function variantProps(type, variant) {
@@ -746,15 +766,15 @@ QtObject {
         return types[type] ? types[type].defaultVariant : "";
     }
 
-    function defaultSize(type, variant) {
+    function defaultSize(type, variant, screen) {
         let t = types[type];
         if (!t) return { w: 250, h: 120 };
         let v = (variant && t.variants) ? t.variants[variant] : null;
         if (v && v.defaultWidth && v.defaultHeight) return { w: v.defaultWidth, h: v.defaultHeight };
-        return {
-            w: t.defaultWidth || 250,
-            h: t.defaultHeight || 120
-        };
+        let scr = screen || ((Quickshell.screens && Quickshell.screens.length > 0) ? Quickshell.screens[0] : null);
+        let w = t.defaultWidthRatio ? Math.round(((scr && scr.width > 0) ? scr.width : 1920) * t.defaultWidthRatio) : (t.defaultWidth || 250);
+        let h = t.defaultHeightRatio ? Math.round(((scr && scr.height > 0) ? scr.height : 1080) * t.defaultHeightRatio) : (t.defaultHeight || 120);
+        return { w: w, h: h };
     }
 
     function typeList() {

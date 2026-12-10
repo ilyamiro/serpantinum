@@ -11,11 +11,20 @@ Item {
     property string blurUrl: root.activeArtUrl ? (root.activeArtUrl.startsWith("file://") || root.activeArtUrl.startsWith("http") ? root.activeArtUrl : "file://" + root.activeArtUrl) : ""
     property bool showingA: true
     property bool swapping: false
+    property bool hasReadyBlur: false
+    Binding on hasReadyBlur {
+        value: blurA.status === Image.Ready || blurB.status === Image.Ready
+        delayed: true
+    }
 
     Timer {
         id: swapEndTimer
-        interval: 800
-        onTriggered: blurCrossfader.swapping = false
+        interval: 850
+        onTriggered: {
+            blurCrossfader.swapping = false;
+            if (blurCrossfader.showingA) blurB.source = "";
+            else blurA.source = "";
+        }
     }
 
     Timer {
@@ -35,7 +44,7 @@ Item {
     Item {
         anchors.fill: parent
         opacity: root.hasTargetPlayer ? 0.9 : 0.01
-        layer.enabled: true
+        layer.enabled: blurCrossfader.visible && root.active && blurCrossfader.hasReadyBlur
         Behavior on opacity { NumberAnimation { duration: 800; easing.type: Easing.InOutQuad } }
 
         Image {
@@ -44,20 +53,27 @@ Item {
             anchors.margins: -96
             fillMode: Image.PreserveAspectCrop
             asynchronous: true
+            cache: false
             sourceSize: Qt.size(256, 256)
             visible: false
         }
 
-        MultiEffect {
+        Loader {
             anchors.fill: blurA
-            source: blurA
             z: blurCrossfader.showingA ? 2 : 1
-            autoPaddingEnabled: false
-            blurEnabled: true
-            blurMax: 64
-            blur: 0.7
-            opacity: blurA.status === Image.Ready && (blurCrossfader.showingA || blurCrossfader.swapping) ? 1.0 : 0.01
-            Behavior on opacity { NumberAnimation { duration: 800; easing.type: Easing.InOutQuad } }
+            active: blurCrossfader.visible && root.active && blurA.status === Image.Ready && (blurCrossfader.showingA || blurCrossfader.swapping)
+            sourceComponent: Component {
+                MultiEffect {
+                    anchors.fill: parent
+                    source: blurA
+                    autoPaddingEnabled: false
+                    blurEnabled: true
+                    blurMax: 64
+                    blur: 0.7
+                    opacity: blurA.status === Image.Ready && (blurCrossfader.showingA || blurCrossfader.swapping) ? 1.0 : 0.01
+                    Behavior on opacity { NumberAnimation { duration: 800; easing.type: Easing.InOutQuad } }
+                }
+            }
         }
 
         Image {
@@ -66,20 +82,27 @@ Item {
             anchors.margins: -96
             fillMode: Image.PreserveAspectCrop
             asynchronous: true
+            cache: false
             sourceSize: Qt.size(256, 256)
             visible: false
         }
 
-        MultiEffect {
+        Loader {
             anchors.fill: blurB
-            source: blurB
             z: !blurCrossfader.showingA ? 2 : 1
-            autoPaddingEnabled: false
-            blurEnabled: true
-            blurMax: 64
-            blur: 0.7
-            opacity: blurB.status === Image.Ready && (!blurCrossfader.showingA || blurCrossfader.swapping) ? 1.0 : 0.01
-            Behavior on opacity { NumberAnimation { duration: 800; easing.type: Easing.InOutQuad } }
+            active: blurCrossfader.visible && root.active && blurB.status === Image.Ready && (!blurCrossfader.showingA || blurCrossfader.swapping)
+            sourceComponent: Component {
+                MultiEffect {
+                    anchors.fill: parent
+                    source: blurB
+                    autoPaddingEnabled: false
+                    blurEnabled: true
+                    blurMax: 64
+                    blur: 0.7
+                    opacity: blurB.status === Image.Ready && (!blurCrossfader.showingA || blurCrossfader.swapping) ? 1.0 : 0.01
+                    Behavior on opacity { NumberAnimation { duration: 800; easing.type: Easing.InOutQuad } }
+                }
+            }
         }
     }
 
@@ -97,6 +120,8 @@ Item {
     onBlurUrlChanged: {
         if (!blurUrl) {
             swapTimer.stop();
+            swapEndTimer.stop();
+            swapping = false;
             blurA.source = "";
             blurB.source = "";
             return;

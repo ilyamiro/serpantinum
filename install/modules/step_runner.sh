@@ -18,6 +18,7 @@ export SERPANTINUM_INSTALLER=1
 source "$PROJECT_ROOT/src/scripts/i18n.sh"
 source "$MODULES_DIR/os_release.sh"
 source "$MODULES_DIR/pm.sh"
+[ -f "$MODULES_DIR/prefetch.sh" ] && source "$MODULES_DIR/prefetch.sh"
 source "$MODULES_DIR/deps.sh"
 source "$MODULES_DIR/ski.sh"
 source "$MODULES_DIR/daemons.sh"
@@ -58,6 +59,7 @@ case "$STEP" in
         if [ "${ENABLE_TELEMETRY:-false}" = true ] && [ -f "$MODULES_DIR/telemetry.sh" ]; then
             bash "$MODULES_DIR/telemetry.sh" --mode init --version "$TARGET_VERSION" --id "$TELEMETRY_ID" --enabled "$ENABLE_TELEMETRY"
         fi
+        declare -f start_install_prefetch >/dev/null && start_install_prefetch
         printf '[ OK ] %s (%s)\n' "$TARGET_VERSION" "$TARGET_COMMIT"
         ;;
     migrate)
@@ -117,6 +119,7 @@ case "$STEP" in
         if [ "${ENABLE_TELEMETRY:-false}" = true ] && [ -f "$MODULES_DIR/telemetry.sh" ]; then
             bash "$MODULES_DIR/telemetry.sh" --mode done --version "$TARGET_VERSION" --old-version "$OLD_VERSION" --install-state "$INSTALL_STATE" --compositor "${SELECTED_COMPOSITORS[*]}" --id "$TELEMETRY_ID" --enabled "$ENABLE_TELEMETRY" --failed "${FAILED_PKGS[*]}" --method installer
         fi
+        declare -f stop_install_prefetch >/dev/null && stop_install_prefetch
         if [ -n "${SERPANTINUM_STAGE_LIBEXEC_DIR:-}" ] && [ -d "$SERPANTINUM_STAGE_LIBEXEC_DIR" ]; then
             rm -rf "$SERPANTINUM_STAGE_LIBEXEC_DIR"
         fi

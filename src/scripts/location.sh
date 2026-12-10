@@ -1,7 +1,14 @@
 #!/usr/bin/env bash
 
-source "$(dirname "$(realpath "${BASH_SOURCE[0]}")")/caching.sh"
-source "$(dirname "$(realpath "${BASH_SOURCE[0]}")")/config.sh"
+if [ -n "${SERPANTINUM_DIR:-}" ] && [ -f "$SERPANTINUM_DIR/scripts/caching.sh" ]; then
+    SCRIPT_DIR="$SERPANTINUM_DIR/scripts"
+elif [[ "${BASH_SOURCE[0]}" == /* && ! -L "${BASH_SOURCE[0]}" ]]; then
+    SCRIPT_DIR="${BASH_SOURCE[0]%/*}"
+else
+    SCRIPT_DIR="$(dirname "$(realpath "${BASH_SOURCE[0]}")")"
+fi
+QS_CACHE_FAST=1 source "$SCRIPT_DIR/caching.sh"
+source "$SCRIPT_DIR/config.sh"
 
 export LC_ALL=C
 
@@ -23,9 +30,8 @@ log_debug() {
 }
 
 get_existing_location() {
-    local gen
-    gen="$(get_setting "general" '{}')"
-    echo "$gen" | jq -c '.location // empty' 2>/dev/null
+    _config_ensure_settings
+    jq -c '.general.location // empty' "$CONFIG_SETTINGS_JSON" 2>/dev/null
 }
 
 save_location() {
@@ -35,7 +41,7 @@ save_location() {
     local updated
     updated="$(echo "$gen" | jq --argjson loc "$loc_data" '.location = $loc')"
     set_setting "general" "$updated"
-    "$(dirname "$(realpath "${BASH_SOURCE[0]}")")/weather.sh" --getdata >/dev/null 2>&1 &
+    "$SCRIPT_DIR/weather.sh" --getdata >/dev/null 2>&1 &
 }
 
 try_ipapi() {
@@ -140,27 +146,28 @@ fetch_ip_location() {
 }
 
 resolve_location() {
-    local existing
-    existing="$(get_existing_location)"
-
-    local source
-    source="$(echo "$existing" | jq -r '.source // empty' 2>/dev/null)"
-
-    if [[ "$source" == "manual" && "$FORCE_REFRESH" == "false" ]]; then
-        echo "$existing"
-        return
-    fi
-
-    if [[ "$FORCE_REFRESH" == "false" && -n "$existing" && "$existing" != "null" ]]; then
-        local updated_at current_time diff
-        updated_at=$(echo "$existing" | jq -r '.updated_at // 0')
-        current_time=$(date +%s)
-        diff=$((current_time - updated_at))
-        log_debug "Found location in config. Age: $diff seconds."
-        if [ $diff -lt 86400 ]; then
-            log_debug "Config location is fresh. Returning existing data."
-            echo "$existing"
-            return
+    local existing=""
+    if [[ "$FORCE_REFRESH" == "false" ]]; then
+        _config_ensure_settings
+        local loc_fields source updated_at
+        loc_fields="$(jq -r '(.general.location // empty) | [(.source // ""), (.updated_at // 0 | tostring), tojson] | join("\u001f")' "$CONFIG_SETTINGS_JSON" 2>/dev/null)"
+        if [[ -n "$loc_fields" ]]; then
+            IFS=$'\x1f' read -r source updated_at existing <<< "$loc_fields"
+            if [[ "$source" == "manual" ]]; then
+                echo "$existing"
+                return
+            fi
+            if [[ -n "$existing" && "$existing" != "null" ]]; then
+                local current_time diff
+                current_time=$(date +%s)
+                diff=$((current_time - updated_at))
+                log_debug "Found location in config. Age: $diff seconds."
+                if [ $diff -lt 86400 ]; then
+                    log_debug "Config location is fresh. Returning existing data."
+                    echo "$existing"
+                    return
+                fi
+            fi
         fi
     fi
 
@@ -176,15 +183,18 @@ resolve_location() {
         final_loc=$(echo "$raw_loc" | jq --argjson ts "$now" '. + {updated_at: $ts}')
         save_location "$final_loc"
         echo "$final_loc"
-    elif [[ -n "$existing" && "$existing" != "null" ]]; then
-        log_debug "All providers failed. Falling back to existing config location."
-        echo "$existing"
     else
-        log_debug "No location data or config available. Defaulting to fallback payload."
-        local fallback
-        fallback='{"latitude": 0.0, "longitude": 0.0, "city": "", "region": "", "country_name": "", "timezone": "UTC", "updated_at": 0}'
-        save_location "$fallback"
-        echo "$fallback"
+        [[ "$FORCE_REFRESH" == "true" ]] && existing="$(get_existing_location)"
+        if [[ -n "$existing" && "$existing" != "null" ]]; then
+            log_debug "All providers failed. Falling back to existing config location."
+            echo "$existing"
+        else
+            log_debug "No location data or config available. Defaulting to fallback payload."
+            local fallback
+            fallback='{"latitude": 0.0, "longitude": 0.0, "city": "", "region": "", "country_name": "", "timezone": "UTC", "updated_at": 0}'
+            save_location "$fallback"
+            echo "$fallback"
+        fi
     fi
 }
 

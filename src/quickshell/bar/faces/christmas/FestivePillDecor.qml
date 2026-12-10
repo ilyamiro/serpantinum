@@ -154,62 +154,70 @@ Item {
         running: decor.running && decor.visible
     }
 
-    FestiveHolly {
-        visible: decor.roomForHolly
-        u: decor.u * 0.36
-        mirrored: !decor.mirrored
-        leafColor: Festive.green
-        berryColor: Festive.red
-        x: decor.mirrored ? decor.width - width - decor.corner * 0.3 - decor.u : decor.corner * 0.3 + decor.u
-        y: decor.height - height - decor.u * 0.4
+    Loader {
+        active: decor.roomForHolly
+        sourceComponent: Component {
+            FestiveHolly {
+                u: decor.u * 0.36
+                mirrored: !decor.mirrored
+                leafColor: Festive.green
+                berryColor: Festive.red
+                x: decor.mirrored ? decor.width - width - decor.corner * 0.3 - decor.u : decor.corner * 0.3 + decor.u
+                y: decor.height - height - decor.u * 0.4
+            }
+        }
     }
 
-    Canvas {
-        id: garland
-        visible: decor.showGarland
+    Loader {
         anchors.fill: parent
-        property color pine: Festive.green
-        onVisibleChanged: if (visible) requestPaint()
-        onWidthChanged: requestPaint()
-        onHeightChanged: requestPaint()
-        onPineChanged: requestPaint()
-        Connections {
-            target: decor
-            function onUChanged() { garland.requestPaint(); }
-            function onRadiusChanged() { garland.requestPaint(); }
-            function onCompactChanged() { garland.requestPaint(); }
-        }
-        onPaint: {
-            let ctx = getContext("2d");
-            ctx.reset();
-            let w = width;
-            if (w <= 0 || !visible) return;
-            let u = decor.u, gy = decor.garlandY, x0 = decor.garlandInset, x1 = w - decor.garlandInset;
-            if (x1 - x0 < u * 6) return;
-            let rnd = Festive.rng(decor.seed * 13 + 5);
-            let sag = u * 0.9;
-            function yAt(x) { let t = (x - x0) / (x1 - x0); return gy - sag + sag * 4 * t * (1 - t) * 0.5; }
-            ctx.lineCap = "round";
-            ctx.strokeStyle = Qt.darker(pine, 1.8);
-            ctx.lineWidth = Math.max(1, u * 1.1);
-            ctx.beginPath();
-            ctx.moveTo(x0, yAt(x0));
-            for (let x = x0; x <= x1; x += 1) ctx.lineTo(x, yAt(x));
-            ctx.stroke();
-            let light = Qt.lighter(pine, 1.35), dark = Qt.darker(pine, 1.4);
-            let n = Math.ceil((x1 - x0) / Math.max(1, u * 0.9));
-            ctx.lineWidth = Math.max(0.7, u * 0.6);
-            for (let k = 0; k <= n; k++) {
-                let x = x0 + (x1 - x0) * k / n;
-                let y = yAt(x);
-                let side = k % 2 === 0 ? 1 : -1;
-                let ang = side * (0.7 + rnd() * 0.6) + (rnd() < 0.5 ? Math.PI : 0);
-                let len = u * (1.3 + rnd() * 0.7);
-                ctx.strokeStyle = k % 3 === 0 ? light : (k % 3 === 1 ? pine : dark);
-                ctx.beginPath();
-                ctx.moveTo(x, y);
-                ctx.lineTo(x + Math.cos(ang) * len, y + Math.sin(ang) * len);
-                ctx.stroke();
+        active: decor.showGarland
+        sourceComponent: Component {
+            Canvas {
+                id: garland
+                anchors.fill: parent
+                property color pine: Festive.green
+                onWidthChanged: requestPaint()
+                onHeightChanged: requestPaint()
+                onPineChanged: requestPaint()
+                Connections {
+                    target: decor
+                    function onUChanged() { garland.requestPaint(); }
+                    function onRadiusChanged() { garland.requestPaint(); }
+                    function onCompactChanged() { garland.requestPaint(); }
+                }
+                onPaint: {
+                    let ctx = getContext("2d");
+                    ctx.reset();
+                    let w = width;
+                    if (w <= 0) return;
+                    let u = decor.u, gy = decor.garlandY, x0 = decor.garlandInset, x1 = w - decor.garlandInset;
+                    if (x1 - x0 < u * 6) return;
+                    let rnd = Festive.rng(decor.seed * 13 + 5);
+                    let sag = u * 0.9;
+                    function yAt(x) { let t = (x - x0) / (x1 - x0); return gy - sag + sag * 4 * t * (1 - t) * 0.5; }
+                    ctx.lineCap = "round";
+                    ctx.strokeStyle = Qt.darker(pine, 1.8);
+                    ctx.lineWidth = Math.max(1, u * 1.1);
+                    ctx.beginPath();
+                    ctx.moveTo(x0, yAt(x0));
+                    for (let x = x0; x <= x1; x += 1) ctx.lineTo(x, yAt(x));
+                    ctx.stroke();
+                    let light = Qt.lighter(pine, 1.35), dark = Qt.darker(pine, 1.4);
+                    let n = Math.ceil((x1 - x0) / Math.max(1, u * 0.9));
+                    ctx.lineWidth = Math.max(0.7, u * 0.6);
+                    for (let k = 0; k <= n; k++) {
+                        let x = x0 + (x1 - x0) * k / n;
+                        let y = yAt(x);
+                        let side = k % 2 === 0 ? 1 : -1;
+                        let ang = side * (0.7 + rnd() * 0.6) + (rnd() < 0.5 ? Math.PI : 0);
+                        let len = u * (1.3 + rnd() * 0.7);
+                        ctx.strokeStyle = k % 3 === 0 ? light : (k % 3 === 1 ? pine : dark);
+                        ctx.beginPath();
+                        ctx.moveTo(x, y);
+                        ctx.lineTo(x + Math.cos(ang) * len, y + Math.sin(ang) * len);
+                        ctx.stroke();
+                    }
+                }
             }
         }
     }
@@ -277,56 +285,64 @@ Item {
         }
     }
 
-    SantaHat {
-        visible: decor.showHat && decor.width >= decor.u * 24
-        u: decor.u * (decor.compact ? 0.3 : 0.34)
-        swaying: decor.running && decor.visible
-        baseRotation: decor.mirrored ? 18 : -18
-        x: decor.mirrored ? decor.width - width * 0.72 - decor.corner * 0.15 : -width * 0.28 + decor.corner * 0.15
-        y: -height * 0.5
+    Loader {
+        active: decor.showHat && decor.width >= decor.u * 24
+        sourceComponent: Component {
+            SantaHat {
+                u: decor.u * (decor.compact ? 0.3 : 0.34)
+                swaying: decor.running && decor.visible
+                baseRotation: decor.mirrored ? 18 : -18
+                x: decor.mirrored ? decor.width - width * 0.72 - decor.corner * 0.15 : -width * 0.28 + decor.corner * 0.15
+                y: -height * 0.5
+            }
+        }
     }
 
-    Item {
-        id: spark
-        visible: decor.showSparkle && !decor.showGarland && decor.width >= decor.u * 28
-        readonly property real tw: Festive.sequence(sparkTimeline.elapsed * 1000, 0, [
-            [null, 2200 + (decor.seed * 397) % 1900],
-            [1, 420, 1],
-            [0, 560, 1]
-        ])
-        width: 5 * decor.u
-        height: width
-        x: decor.mirrored ? decor.corner * 0.5 + decor.u : decor.width - width - decor.corner * 0.5 - decor.u
-        y: decor.height - height - decor.u * 1.2
-        opacity: decor.running ? tw : 0
-        scale: 0.55 + 0.5 * tw
-        rotation: tw * 50
+    Loader {
+        active: decor.showSparkle && !decor.showGarland && decor.width >= decor.u * 28
+        sourceComponent: Component {
+            Item {
+                id: spark
+                readonly property real tw: Festive.sequence(sparkTimeline.elapsed * 1000, 0, [
+                    [null, 2200 + (decor.seed * 397) % 1900],
+                    [1, 420, 1],
+                    [0, 560, 1]
+                ])
+                width: 5 * decor.u
+                height: width
+                x: decor.mirrored ? decor.corner * 0.5 + decor.u : decor.width - width - decor.corner * 0.5 - decor.u
+                y: decor.height - height - decor.u * 1.2
+                opacity: decor.running ? tw : 0
+                scale: 0.55 + 0.5 * tw
+                rotation: tw * 50
 
-        FestiveTimeline {
-            id: sparkTimeline
-            running: decor.running && spark.visible && decor.visible
-        }
+                FestiveTimeline {
+                    id: sparkTimeline
+                    running: decor.running && spark.visible && decor.visible
+                }
 
-        Rectangle {
-            anchors.centerIn: parent
-            width: parent.width
-            height: Math.max(1, decor.u * 0.9)
-            radius: height / 2
-            color: Festive.gold
-        }
-        Rectangle {
-            anchors.centerIn: parent
-            width: Math.max(1, decor.u * 0.9)
-            height: parent.height
-            radius: width / 2
-            color: Festive.gold
-        }
-        Rectangle {
-            anchors.centerIn: parent
-            width: parent.width * 0.4
-            height: width
-            radius: width / 2
-            color: Festive.snow
+                Rectangle {
+                    anchors.centerIn: parent
+                    width: parent.width
+                    height: Math.max(1, decor.u * 0.9)
+                    radius: height / 2
+                    color: Festive.gold
+                }
+                Rectangle {
+                    anchors.centerIn: parent
+                    width: Math.max(1, decor.u * 0.9)
+                    height: parent.height
+                    radius: width / 2
+                    color: Festive.gold
+                }
+                Rectangle {
+                    anchors.centerIn: parent
+                    width: parent.width * 0.4
+                    height: width
+                    radius: width / 2
+                    color: Festive.snow
+                }
+            }
         }
     }
 }

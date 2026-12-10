@@ -1,5 +1,6 @@
 import { adminLogins, authenticate, bearerToken, requireActive, requireAdmin, requireUser } from "./auth";
 import type { User } from "./auth";
+import { commentPage } from "./comments";
 import type { Env } from "./env";
 import { ApiError, GitHubError } from "./errors";
 import type { Ctx } from "./http";
@@ -16,12 +17,12 @@ const DETAIL_TTL = 60;
 const AUTO_HIDE_REPORTS = 3;
 const MAX_REPORTS_PER_DAY = 20;
 
-export function detailCacheKey(id: string): Request {
-  return new Request(`https://detail-cache.invalid/v1/presets/${encodeURIComponent(id)}`);
+export function detailCacheKey(id: string, withComments = false): Request {
+  return new Request(`https://detail-cache.invalid/v1/presets/${encodeURIComponent(id)}${withComments ? "?comments=1" : ""}`);
 }
 
 export function evictDetailCache(ctx: Ctx, id: string): void {
-  ctx.ec.waitUntil(caches.default.delete(detailCacheKey(id)));
+  ctx.ec.waitUntil(Promise.all([caches.default.delete(detailCacheKey(id)), caches.default.delete(detailCacheKey(id, true))]));
 }
 
 export interface PresetRow {
@@ -119,7 +120,7 @@ export async function bumpListVersion(env: Env): Promise<void> {
   await bumpListVersionStatement(env).run();
 }
 
-async function listCacheVersion(env: Env): Promise<string> {
+export async function listCacheVersion(env: Env): Promise<string> {
   const rows = await env.DB.prepare("SELECT key, value FROM meta WHERE key IN ('list_version', 'counts_version')").all<{ key: string; value: number }>();
   const value = (key: string) => rows.results.find((row) => row.key === key)?.value ?? 0;
   return `${value("list_version")}.${value("counts_version")}`;
@@ -328,18 +329,21 @@ export async function visibleRow(env: Env, id: string, user: User | null): Promi
 export async function getPreset(ctx: Ctx): Promise<Response> {
   const token = bearerToken(ctx);
   if (!token) {
-    const key = detailCacheKey(ctx.params.id);
+    const withComments = ctx.url.searchParams.get("comments") === "1";
+    const key = detailCacheKey(ctx.params.id, withComments);
     const cache = caches.default;
-    const hit = await cache.match(key);
-    if (hit) return new Response(hit.body, { status: hit.status, headers: hit.headers });
-    const row = assertVisible(await loadRow(ctx.env, ctx.params.id), null);
-    const body = JSON.stringify(formatDetail(row, null, false));
     const headers = {
       "Content-Type": "application/json; charset=utf-8",
-      "Cache-Control": `public, max-age=${DETAIL_TTL}, stale-while-revalidate=300`,
+      "Cache-Control": withComments ? "no-cache" : `public, max-age=${DETAIL_TTL}, stale-while-revalidate=300`,
       Vary: "Authorization",
     };
-    ctx.ec.waitUntil(cache.put(key, new Response(body, { headers })));
+    const hit = await cache.match(key);
+    if (hit) return new Response(hit.body, { status: hit.status, headers: withComments ? headers : hit.headers });
+    const row = assertVisible(await loadRow(ctx.env, ctx.params.id), null);
+    const detail = formatDetail(row, null, false);
+    const body = JSON.stringify(withComments ? { ...detail, commentPage: await commentPage(ctx.env, row.id, Number.MAX_SAFE_INTEGER) } : detail);
+    const stored = { ...headers, "Cache-Control": `public, max-age=${DETAIL_TTL}` };
+    ctx.ec.waitUntil(cache.put(key, new Response(body, { headers: withComments ? stored : headers })));
     return new Response(body, { headers });
   }
   const hash = await sha256Hex(token);
@@ -472,6 +476,7 @@ export async function setHidden(ctx: Ctx, hidden: boolean): Promise<Response> {
     .run();
   if (result.meta.changes === 0) throw new ApiError(404, "not_found", "Preset not found.");
   await bumpListVersion(ctx.env);
+  evictDetailCache(ctx, ctx.params.id);
   return noContent();
 }
 

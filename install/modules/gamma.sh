@@ -14,16 +14,8 @@ gamma_installed_version() {
     serpantinum-gamma --version 2>/dev/null | awk '{print $2}'
 }
 
-gamma_install_prebuilt() {
-    local json="$1" work="$2" dest_dir="$3" tarball_url sums_url archive
-
-    tarball_url="$(jq -r '[.assets[] | select(.name | test("-x86_64-linux\\.tar\\.gz$"))][0].browser_download_url // empty' <<< "$json")"
-    sums_url="$(jq -r '[.assets[] | select(.name == "SHA256SUMS")][0].browser_download_url // empty' <<< "$json")"
-    [ -n "$tarball_url" ] && [ -n "$sums_url" ] || return 1
-
-    archive="$work/${tarball_url##*/}"
-    curl -fsSL --connect-timeout 15 --retry 3 "$tarball_url" -o "$archive" || return 1
-    curl -fsSL --connect-timeout 15 --retry 3 "$sums_url" -o "$work/SHA256SUMS" || return 1
+gamma_install_from_archive() {
+    local work="$1" archive="$2" dest_dir="$3"
     if ! (cd "$work" && grep -F " ${archive##*/}" SHA256SUMS | sha256sum -c --quiet -); then
         echo -e "\e[31m[ FAILED ]\e[0m $(t "installer.gamma.checksum_failed")"
         return 1
@@ -34,6 +26,25 @@ gamma_install_prebuilt() {
     "$work/stage/usr/bin/serpantinum-gamma" --version >/dev/null 2>&1 || return 1
 
     install -Dm755 "$work/stage/usr/bin/serpantinum-gamma" "$dest_dir/serpantinum-gamma" || return 1
+}
+
+gamma_install_prebuilt() {
+    local json="$1" work="$2" dest_dir="$3" tarball_url sums_url archive
+
+    {
+        IFS= read -r tarball_url
+        IFS= read -r sums_url
+    } < <(
+        jq -r '
+            ([.assets[]? | select(.name | test("-x86_64-linux\\.tar\\.gz$"))][0].browser_download_url // ""),
+            ([.assets[]? | select(.name == "SHA256SUMS")][0].browser_download_url // "")
+        ' <<< "$json"
+    )
+    [ -n "$tarball_url" ] && [ -n "$sums_url" ] || return 1
+
+    archive="$work/${tarball_url##*/}"
+    curl --fail-early -fsSL --connect-timeout 15 --retry 3 "$tarball_url" -o "$archive" "$sums_url" -o "$work/SHA256SUMS" || return 1
+    gamma_install_from_archive "$work" "$archive" "$dest_dir"
 }
 
 install_gamma_daemon() {
@@ -66,6 +77,22 @@ install_gamma_daemon() {
     fi
 
     tag="v$pinned"
+    if declare -f prefetch_wait >/dev/null && prefetch_wait fast gamma; then
+        local pdir ready_dir ptag archive_name
+        pdir="$(prefetch_dir)"
+        ready_dir="$pdir/gamma.ready"
+        ptag="$(cat "$ready_dir/tag" 2>/dev/null || true)"
+        archive_name="$(cat "$ready_dir/archive_name" 2>/dev/null || true)"
+        if [ "$ptag" = "$tag" ] && [ -n "$archive_name" ] && [ -f "$ready_dir/$archive_name" ] && [ -s "$ready_dir/SHA256SUMS" ] && (cd "$ready_dir" && grep -F " $archive_name" SHA256SUMS | sha256sum -c --quiet - >/dev/null 2>&1); then
+            if gamma_install_from_archive "$ready_dir" "$ready_dir/$archive_name" "$dest_dir"; then
+                echo -e "\e[32m[ OK ] $(t "installer.gamma.installed" "version=$pinned")\e[0m"
+                rm -rf "$ready_dir"
+                return 0
+            fi
+        fi
+        rm -rf "$ready_dir"
+    fi
+
     if ! json="$(gamma_release_json "$tag")" || [ -z "$json" ]; then
         echo -e "\e[33m[ WARN ]\e[0m $(t "installer.gamma.download_failed")"
         [ -n "$current" ] || FAILED_PKGS+=("serpantinum-gamma")

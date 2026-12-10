@@ -8,10 +8,17 @@ import "../../"
 Singleton {
     id: root
 
+    function isIgnoredPlayer(p) {
+        if (!p) return true;
+        let bus = p.dbusName || "";
+        return bus === "org.mpris.MediaPlayer2.playerctld" || bus.startsWith("org.mpris.MediaPlayer2.playerctld.");
+    }
+
     readonly property var _playerWatch: {
         let players = Mpris.players.values;
         let states = [];
         for (let i = 0; i < players.length; i++) {
+            if (isIgnoredPlayer(players[i])) continue;
             states.push(players[i].isPlaying);
             states.push(players[i].canControl);
             states.push(players[i].dbusName);
@@ -24,7 +31,7 @@ Singleton {
     readonly property MprisPlayer activePlayer: {
         let _ = _playerWatch;
         try {
-            let players = Mpris.players.values.filter(p => p).sort((a, b) => (a.dbusName || "").localeCompare(b.dbusName || ""));
+            let players = Mpris.players.values.filter(p => !isIgnoredPlayer(p)).sort((a, b) => (a.dbusName || "").localeCompare(b.dbusName || ""));
             let playing = players.find(p => p.isPlaying);
             if (playing) return playing;
             let last = root.lastPlayingBus !== "" ? players.find(p => p.dbusName === root.lastPlayingBus) : null;
@@ -45,7 +52,7 @@ Singleton {
         let list = [];
         let vals = Mpris.players.values;
         for (let i = 0; i < vals.length; i++) {
-            if (vals[i]) list.push(vals[i]);
+            if (!isIgnoredPlayer(vals[i])) list.push(vals[i]);
         }
         return list;
     }
@@ -149,10 +156,28 @@ Singleton {
     property string artRawUrl: ""
     property string grad: ""
     property string textColor: "#cdd6f4"
-    property string deviceIcon: "󰓃"
-    property string deviceName: "Speaker"
+    property string _fetchedDeviceIcon: "󰓃"
+    property string _fetchedDeviceName: "Speaker"
+    readonly property string deviceIcon: {
+        let sink = Audio.effectiveSink;
+        if (!sink) return root._fetchedDeviceIcon;
+        let name = String(sink.name || "");
+        if (name.indexOf("bluez") !== -1) return "󰂯";
+        return "󰓃";
+    }
+    readonly property string deviceName: {
+        let sink = Audio.effectiveSink;
+        if (!sink) return root._fetchedDeviceName;
+        let name = String(sink.name || "");
+        let desc = String(sink.description || sink.nickname || "");
+        if (name.indexOf("bluez") !== -1) return desc || "Bluetooth Audio";
+        if (name.indexOf("usb") !== -1) return "USB Audio";
+        if (name.indexOf("pci") !== -1) return "Speaker";
+        return desc || "Speaker";
+    }
     property bool fetchPending: false
     property string fetchArtUrl: ""
+    property double lastCompletedFetchAt: 0
 
     onActivePlayerChanged: {
         if (root.activePlayer && root.activePlayer.isPlaying) {
@@ -206,7 +231,10 @@ Singleton {
             root.queueFetch();
         }
         function onPlaybackStateChanged() {
-            root.queueFetch();
+            let curTrack = root.activePlayerId + "\n" + root.trackTitle + "\n" + root.trackArtist;
+            if (curTrack !== root.artTrack || root.currentArtUrl !== root.artRawUrl || root.artUrl === "") {
+                root.queueFetch();
+            }
         }
     }
 
@@ -235,8 +263,9 @@ Singleton {
                 if (txt !== "") {
                     try {
                         let d = JSON.parse(txt);
-                        root.deviceIcon = d.deviceIcon || "󰓃";
-                        root.deviceName = d.deviceName || "Speaker";
+                        root.lastCompletedFetchAt = Date.now();
+                        root._fetchedDeviceIcon = d.deviceIcon || "󰓃";
+                        root._fetchedDeviceName = d.deviceName || "Speaker";
 
                         if (d.playerId !== root.activePlayerId || d.title !== root.trackTitle || d.artist !== root.trackArtist) {
                             return;
@@ -277,6 +306,12 @@ Singleton {
             root.artUrl = "";
             root.grad = "";
             root.textColor = "#cdd6f4";
+            root.lastCompletedFetchAt = 0;
+            return;
+        }
+        let curTrack = root.activePlayerId + "\n" + root.trackTitle + "\n" + root.trackArtist;
+        let curRaw = root.currentArtUrl;
+        if (curTrack === root.artTrack && curRaw === root.artRawUrl && root.artUrl !== "" && root.artWidth >= 400 && (Date.now() - root.lastCompletedFetchAt) < 5000) {
             return;
         }
         if (artFetchProc.running) {
@@ -294,6 +329,7 @@ Singleton {
     }
 
     function forceArtRefresh() {
+        root.lastCompletedFetchAt = 0;
         root.fetchArt();
     }
 }

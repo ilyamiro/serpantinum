@@ -393,6 +393,10 @@
       "auto_update": {
         "title": "Otomatik güncellemeler",
         "desc": "Güncellemeleri arka planda indir ve kabuk yeniden başladığında kur"
+      },
+      "bluetooth_pairing_agent": {
+        "title": "Bluetooth eşleştirme aracısı",
+        "desc": "Bluetooth eşleştirme isteklerini ve geçiş kodlarını onaylamak için bildirim göster"
       }
     },
     "display": {
@@ -1872,6 +1876,20 @@
       "unpair": "Eşleşmeyi kaldır",
       "scan": "Tara",
       "sign_in": "Oturum aç"
+    },
+    "bluetooth": {
+      "agent": {
+        "pair_title": "{name} ile eşleştirilsin mi?",
+        "confirm_body": "{code} kodunun {name} üzerinde gösterilen kodla eşleştiğini onaylayın",
+        "authorize_body": "{name} cihazının bu bilgisayarla eşleşmesine izin verilsin mi?",
+        "service_title": "{name} cihazının bağlanmasına izin verilsin mi?",
+        "service_body": "{name} bir Bluetooth hizmetine erişmek istiyor",
+        "display_title": "{name} ile eşleştir",
+        "type_code": "{name} üzerinde {code} kodunu yazın",
+        "pin_unsupported": "{name} bir PIN kodu gerektiriyor. bluetoothctl kullanarak eşleştirin",
+        "accept": "Kabul et",
+        "reject": "Reddet"
+      }
     }
   },
   "notifications": {
@@ -2472,7 +2490,8 @@
       "status_log": "Günlük: {path}",
       "repairing_links": "Serpantinum komut bağlantıları onarılıyor. Yönetici izni gerekebilir.",
       "links_repaired": "Komut bağlantıları onarıldı.",
-      "repair_failed": "Komut bağlantıları onarılamadı."
+      "repair_failed": "Komut bağlantıları onarılamadı.",
+      "requirements_missing": "Serpantinum {version} hâlâ yüklenemeyen sistem bileşenlerine ihtiyaç duyuyor. Yukarıdaki uyarıları kontrol edin ve serpantinum update komutunu yeniden çalıştırın."
     }
   },
   "daemon": {
@@ -2753,6 +2772,9 @@
       "sudo_cancelled": "Yönetici kimlik doğrulaması başarısız oldu veya iptal edildi.",
       "lock_failed": "Güncelleme kilidi alınamadı.",
       "system_done": "Sistem güncelleme adımları tamamlandı."
+    },
+    "service": {
+      "network_conflict": "Başka bir ağ hizmeti zaten etkin veya etkinleştirilmiş olduğundan NetworkManager kurulumu atlanıyor ({services})."
     }
   },
   "datetime": {
@@ -2914,11 +2936,11 @@
     "title": "Yenilikler",
     "exit": "Çık",
     "notes": {
-      "bar_dock": "Uygulama seçicili çubuk dock modülü",
-      "video_widget": "Video widget görünümü",
-      "github_compact": "GitHub widget'ı için kompakt varyant",
-      "lyrics_font_size": "Şarkı sözü görünümleri için yazı tipi boyutu ayarı",
-      "wallpaper_bing": "Duvar kağıdı araması artık yedek olarak Bing kullanıyor"
+      "prism_focus": "Odak modülü için yeni Prism görünümü",
+      "preset_leaderboard": "İndirme, beğeni veya trende göre sıralanan hazır ayar yazarları sıralaması",
+      "dock_reorder": "Çubuk dock'undaki uygulamaları sürükleyerek yeniden sıralayın",
+      "gallery_drag": "Galeri duvar kâğıdı seçicide sürükleyerek kaydırma",
+      "performance": "Performans iyileştirmeleri: tüm kabukta daha az CPU ve bellek kullanımı"
     }
   }
 }

@@ -147,7 +147,8 @@
       "status_log": "السجل: {path}",
       "repairing_links": "جارٍ إصلاح روابط أوامر Serpantinum. قد تكون صلاحية المسؤول مطلوبة.",
       "links_repaired": "تم إصلاح روابط الأوامر.",
-      "repair_failed": "تعذّر إصلاح روابط الأوامر."
+      "repair_failed": "تعذّر إصلاح روابط الأوامر.",
+      "requirements_missing": "لا يزال Serpantinum {version} يحتاج إلى مكونات نظام لم يتم تثبيتها. راجع التحذيرات أعلاه، ثم شغّل serpantinum update مرة أخرى."
     }
   },
   "clipboard": {
@@ -1086,6 +1087,10 @@
       "auto_update": {
         "title": "التحديثات التلقائية",
         "desc": "تنزيل التحديثات في الخلفية وتثبيتها عند إعادة تشغيل الواجهة"
+      },
+      "bluetooth_pairing_agent": {
+        "title": "وكيل إقران Bluetooth",
+        "desc": "إظهار إشعارات لتأكيد طلبات إقران Bluetooth ورموز المرور"
       }
     },
     "idle": {
@@ -2060,6 +2065,9 @@
       "sudo_cancelled": "فشلت مصادقة المسؤول أو تم إلغاؤها.",
       "lock_failed": "تعذر الحصول على قفل التحديث.",
       "system_done": "اكتملت خطوات تحديث النظام."
+    },
+    "service": {
+      "network_conflict": "تخطي إعداد NetworkManager لأن خدمة شبكة أخرى نشطة أو مفعّلة بالفعل ({services})."
     }
   },
   "lock": {
@@ -2208,6 +2216,20 @@
       "bluetooth": "بلوتوث",
       "ethernet": "إيثرنت",
       "wifi": "واي فاي"
+    },
+    "bluetooth": {
+      "agent": {
+        "pair_title": "الاقتران بـ {name}؟",
+        "confirm_body": "تأكد من تطابق الرمز {code} مع الرمز الظاهر على {name}",
+        "authorize_body": "السماح لـ {name} بالاقتران بهذا الحاسوب؟",
+        "service_title": "السماح لـ {name} بالاتصال؟",
+        "service_body": "يريد {name} الوصول إلى خدمة Bluetooth",
+        "display_title": "الاقتران بـ {name}",
+        "type_code": "اكتب {code} على {name}",
+        "pin_unsupported": "يتطلب {name} رمز PIN. قم بإقرانه باستخدام bluetoothctl",
+        "accept": "قبول",
+        "reject": "رفض"
+      }
     }
   },
   "notifications": {
@@ -2915,11 +2937,11 @@
     "title": "ما الجديد",
     "exit": "خروج",
     "notes": {
-      "bar_dock": "وحدة شريط الإرساء في الشريط مع منتقي التطبيقات",
-      "video_widget": "واجهة فيديو للأداة",
-      "github_compact": "نسخة مدمجة من أداة GitHub",
-      "lyrics_font_size": "التحكم في حجم الخط لواجهات كلمات الأغاني",
-      "wallpaper_bing": "يعود البحث عن الخلفيات الآن إلى Bing كبديل"
+      "prism_focus": "مظهر Prism جديد لوحدة التركيز",
+      "preset_leaderboard": "لوحة صدارة لمؤلفي الإعدادات المسبقة مرتبة حسب التنزيلات أو الإعجابات أو الرائج",
+      "dock_reorder": "اسحب لإعادة ترتيب التطبيقات في رصيف الشريط",
+      "gallery_drag": "التمرير بالسحب في منتقي الخلفيات بنمط المعرض",
+      "performance": "تحسينات في الأداء: استهلاك أقل للمعالج والذاكرة في كامل الواجهة"
     }
   }
 }

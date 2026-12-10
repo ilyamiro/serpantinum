@@ -242,5 +242,58 @@ bash -c '
 assert_eq "corrupt archive installs no files and does not abort" "0" "$(find "$H/Pictures/Wallpapers" -maxdepth 1 -type f | wc -l)"
 assert_eq "corrupt archive cleans temp work dirs" "0" "$(find "$H/.cache" -maxdepth 1 -name 'serpantinum-wallpapers.*' | wc -l)"
 
+wallpaper_dir_for() {
+    HOME="$1" XDG_CONFIG_HOME="${2:-$1/.config}" bash -c '
+        source "'"$REPO_ROOT"'/install/modules/deploy.sh"
+        get_wallpaper_dir
+    '
+}
+
+H="$TMP_ROOT/case_dir_xdg"
+mkdir -p "$H/.config"
+printf 'XDG_PICTURES_DIR="$HOME/Изображения"\n' > "$H/.config/user-dirs.dirs"
+assert_eq "no saved dir follows XDG pictures dir" "$H/Изображения/Wallpapers" "$(wallpaper_dir_for "$H")"
+
+H="$TMP_ROOT/case_dir_saved"
+mkdir -p "$H/.config/serpantinum"
+printf 'XDG_PICTURES_DIR="$HOME/Изображения"\n' > "$H/.config/user-dirs.dirs"
+printf '{"wallpaperDir":"%s"}' "$H/Pictures/Wallpapers" > "$H/.config/serpantinum/settings.json"
+assert_eq "saved wallpaperDir wins over XDG pictures dir" "$H/Pictures/Wallpapers" "$(wallpaper_dir_for "$H")"
+
+printf '{"wallpaperDir":"","wallpaper_dir":"%s"}' "$H/legacy" > "$H/.config/serpantinum/settings.json"
+assert_eq "empty wallpaperDir falls back to legacy wallpaper_dir" "$H/legacy" "$(wallpaper_dir_for "$H")"
+
+printf '{"wallpaperDir":""}' > "$H/.config/serpantinum/settings.json"
+assert_eq "empty saved dir falls back to XDG pictures dir" "$H/Изображения/Wallpapers" "$(wallpaper_dir_for "$H")"
+
+printf 'not json' > "$H/.config/serpantinum/settings.json"
+assert_eq "unreadable settings fall back to XDG pictures dir" "$H/Изображения/Wallpapers" "$(wallpaper_dir_for "$H")"
+
+H="$TMP_ROOT/case_dir_xdg_config"
+mkdir -p "$H/cfg/serpantinum"
+printf '{"wallpaperDir":"%s"}' "$H/custom" > "$H/cfg/serpantinum/settings.json"
+assert_eq "saved dir is read from XDG_CONFIG_HOME" "$H/custom" "$(wallpaper_dir_for "$H" "$H/cfg")"
+
+H="$TMP_ROOT/case_copy_fail"
+DOWNLOAD_LOG="$TMP_ROOT/case_copy_fail.log"
+HOME="$H" XDG_CACHE_HOME="$H/.cache" XDG_STATE_HOME="$H/.local/state" \
+I18N_DIR="$REPO_ROOT/src/assets/languages" SERPANTINUM_DIR="$REPO_ROOT/src" \
+FIXTURES="$FIXTURES" DOWNLOAD_LOG="$DOWNLOAD_LOG" \
+bash -c '
+    set -e
+    source "'"$REPO_ROOT"'/src/scripts/i18n.sh"
+    source "'"$REPO_ROOT"'/install/modules/deploy.sh"
+    get_wallpaper_dir() { echo "$HOME/Pictures/Wallpapers"; }
+    wallpapers_release_json() {
+        printf "{\"tag_name\":\"v2026.11.29\",\"assets\":[{\"name\":\"wallpapers.tar.gz\",\"browser_download_url\":\"https://example.test/wallpapers.tar.gz\"}]}"
+    }
+    wallpapers_download_archive() { cp "$FIXTURES/wallpapers.tar.gz" "$2"; }
+    mv() { [[ "${@: -1}" == "$HOME/Pictures/Wallpapers/" ]] && return 1; command mv "$@"; }
+    cp() { [[ "${@: -1}" == "$HOME/Pictures/Wallpapers/" ]] && return 1; command cp "$@"; }
+    install_wallpapers true
+' > "$TMP_ROOT/case_copy_fail.out"
+assert_eq "failed copies are not counted" "0" "$(tr '\r' '\n' < "$TMP_ROOT/case_copy_fail.out" | grep -cE '\([1-9][0-9]*/5\)' || true)"
+assert_eq "failed copies do not stamp the pack version" "0" "$([ -e "$H/.local/state/serpantinum/wallpapers-version" ] && echo 1 || echo 0)"
+
 echo "Passed: $PASS, Failed: $FAIL"
 [ "$FAIL" -eq 0 ]

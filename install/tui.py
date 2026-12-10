@@ -50,6 +50,8 @@ ANSI_RE = re.compile(r"\x1b(?:\][^\x07\x1b]*(?:\x07|\x1b\\)|\[[0-?]*[ -/]*[@-~]|
 WP_PROGRESS_RE = re.compile(r"(\d+)%\s*\((\d+)/(\d+)\)")
 MISSING_COUNT_RE = re.compile(r"\b(\d+)\s+missing\b", re.IGNORECASE)
 INSTALLING_PKG_RE = re.compile(r"(?:^::\s*|Installing\s+)([a-zA-Z0-9_.+-]+)")
+PACMAN_TXN_LINE_RE = re.compile(r"^\(\s*\d+/\d+\)\s+(.*)$")
+PACMAN_DL_TOTAL_RE = re.compile(r"\(\s*\d+/\d+\)\s+[\d.,]+\s+[KMGT]?i?B\s.*?(\d{1,3})%\s*$")
 SUDO_PROMPT_MARKER = "[serpantinum-sudo] "
 PROMPT_RE = re.compile(r"(?:\[[yYnN]/[yYnN]\]|\(y/n\)|password[^:]*:\s*|import[^?]*\?\s*|proceed[^?]*\?\s*|:\s*$|\?\s*$)", re.IGNORECASE)
 
@@ -2360,6 +2362,34 @@ class InstallerTUI:
     def _stop_sudo_keepalive(self):
         self.sudo_keepalive_stop.set()
 
+    def _stop_prefetch(self):
+        stage_dir = getattr(self, "stage_libexec_dir", "")
+        if not stage_dir:
+            return
+        pids_file = os.path.join(stage_dir, "prefetch", "pids")
+        if os.path.isfile(pids_file):
+            try:
+                with open(pids_file, "r", encoding="utf-8") as fh:
+                    for raw in fh:
+                        raw = raw.strip()
+                        if not raw.isdigit():
+                            continue
+                        pid = int(raw)
+                        try:
+                            os.killpg(pid, signal.SIGTERM)
+                        except OSError:
+                            try:
+                                os.kill(pid, signal.SIGTERM)
+                            except OSError:
+                                pass
+            except OSError:
+                pass
+            try:
+                os.remove(pids_file)
+            except OSError:
+                pass
+        shutil.rmtree(os.path.join(stage_dir, "prefetch"), ignore_errors=True)
+
     def verify_sudo_password(self):
         if self.state.preview:
             self.auth_busy = True
@@ -2478,8 +2508,12 @@ class InstallerTUI:
             if mc:
                 tracker["total"] = max(1, int(mc.group(1)))
                 tracker["done"] = 0
+                tracker.pop("fetched", None)
+                tracker["installed"] = set()
                 step.sub_ratio = 0.05
                 step.sub_text = f"0/{tracker['total']}"
+                return
+            if self._track_pacman_package(step, clean, tracker):
                 return
             if "Installing " in clean or clean.startswith(":: "):
                 pm = INSTALLING_PKG_RE.search(clean)
@@ -2494,9 +2528,36 @@ class InstallerTUI:
                 tot = tracker.get("total", 0)
                 if tot > 0:
                     tracker["done"] = min(tot, tracker.get("done", 0) + 1)
-                    step.sub_ratio = min(0.95, tracker["done"] / tot)
+                    step.sub_ratio = max(step.sub_ratio, min(0.95, tracker["done"] / tot))
                     cur_pkg = tracker.get("current", "")
                     step.sub_text = f"{cur_pkg} ({tracker['done']}/{tot})" if cur_pkg else f"{tracker['done']}/{tot}"
+
+    def _track_pacman_package(self, step, clean, tracker):
+        tot = tracker.get("total", 0)
+        if tot <= 0:
+            return False
+        dl = PACMAN_DL_TOTAL_RE.search(clean)
+        if dl:
+            tracker["fetched"] = max(tracker.get("fetched", 0.0), min(100, int(dl.group(1))) / 100)
+        else:
+            txn = PACMAN_TXN_LINE_RE.match(clean)
+            if not txn:
+                return False
+            name = next((tok for tok in txn.group(1).split() if self.state.package_installed.get(tok) is False), None)
+            if name is None:
+                return False
+            tracker.setdefault("installed", set()).add(name)
+            tracker["current"] = name
+        installed = len(tracker.get("installed", ()))
+        if "fetched" in tracker:
+            ratio = 0.05 + 0.45 * tracker["fetched"] + 0.45 * installed / tot
+        else:
+            ratio = 0.05 + 0.9 * installed / tot
+        step.sub_ratio = max(step.sub_ratio, min(0.95, ratio))
+        cur = tracker.get("current", "")
+        count = f"({max(installed, tracker.get('done', 0))}/{tot})"
+        step.sub_text = f"{cur} {count}" if cur else count
+        return True
 
     def _handle_progress_key(self, key, master_fd=None):
         if key is None:
@@ -2740,6 +2801,7 @@ class InstallerTUI:
 
         self.run_total_duration = time.monotonic() - self.run_started_at
         self._stop_sudo_keepalive()
+        self._stop_prefetch()
         self.sudo_password = ""
 
         if not self.state.preview and self.failed_pkgs_file and os.path.isfile(self.failed_pkgs_file):
@@ -3063,6 +3125,9 @@ class InstallerTUI:
         return True
 
     def run(self):
+        prev_handlers = {}
+        for sig in (signal.SIGTERM, signal.SIGHUP):
+            prev_handlers[sig] = signal.signal(sig, _exit_on_signal)
         self.term.enter()
         try:
             running = True
@@ -3097,8 +3162,15 @@ class InstallerTUI:
                     running = self.handle_complete_key(key)
         finally:
             self._stop_sudo_keepalive()
+            self._stop_prefetch()
+            for sig, handler in prev_handlers.items():
+                signal.signal(sig, handler)
             self.term.leave()
         return self.state.action_result
+
+
+def _exit_on_signal(signum, frame):
+    raise SystemExit(128 + signum)
 
 
 def parse_args(argv):

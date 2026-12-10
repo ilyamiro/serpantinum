@@ -84,14 +84,10 @@ Item {
         property color shade: Festive.snowShade
         property real rTL: decor.rTL
         property real rTR: decor.rTR
-        property real rBL: decor.rBL
-        property real rBR: decor.rBR
         onSnowChanged: requestPaint()
         onShadeChanged: requestPaint()
         onRTLChanged: requestPaint()
         onRTRChanged: requestPaint()
-        onRBLChanged: requestPaint()
-        onRBRChanged: requestPaint()
         onPaint: {
             let ctx = getContext("2d");
             ctx.reset();
@@ -100,7 +96,7 @@ Item {
             let u = decor.u;
 
             ctx.save();
-            decor.traceRoundedRect(ctx, 0, 0, w, h, rTL, rTR, rBR, rBL);
+            decor.traceRoundedRect(ctx, 0, 0, w, h, rTL, rTR, 0, 0);
             ctx.clip();
 
             let r = Festive.rng(4167);

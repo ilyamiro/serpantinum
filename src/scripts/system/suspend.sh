@@ -1,11 +1,23 @@
 #!/usr/bin/env bash
 
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-LOCK_SCRIPT="$(cd "$SCRIPT_DIR/.." && pwd)/lock.sh"
+if [ -n "${SERPANTINUM_DIR:-}" ] && [ -f "$SERPANTINUM_DIR/scripts/lock.sh" ]; then
+    LOCK_SCRIPT="$SERPANTINUM_DIR/scripts/lock.sh"
+elif [[ "${BASH_SOURCE[0]}" == /* && ! -L "${BASH_SOURCE[0]}" ]]; then
+    _sdir="${BASH_SOURCE[0]%/*}"
+    LOCK_SCRIPT="${_sdir%/*}/lock.sh"
+    unset _sdir
+else
+    SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+    LOCK_SCRIPT="$(cd "$SCRIPT_DIR/.." && pwd)/lock.sh"
+fi
 
 if [ -f "$LOCK_SCRIPT" ]; then
-    bash "$LOCK_SCRIPT" &
-    sleep 0.5
+    LOCK_MARKER="${QS_RUN_LOCK:-${QS_RUN_DIR:-${XDG_RUNTIME_DIR:-/tmp}/serpantinum}/lock}/locked"
+    ( source "$LOCK_SCRIPT" ) &
+    for _ in {1..5}; do
+        [ -f "$LOCK_MARKER" ] && break
+        sleep 0.1
+    done
 fi
 
 if command -v systemctl &>/dev/null && [ -d /run/systemd/system ]; then

@@ -3,7 +3,7 @@ import { allowedOrigins, json, noContent } from "./http";
 import { ApiError } from "./errors";
 import { signState, verifyState } from "./state";
 import { randomHex, sha256Hex } from "./util";
-import { MAX_LIVE, MAX_LIVE_VIDEO, MAX_PER_DAY, MAX_VIDEO_BYTES_PER_DAY, MAX_VIDEOS_PER_DAY, usageOf } from "./quota";
+import { MAX_CLIP_BYTES_PER_DAY, MAX_LIVE, MAX_LIVE_VIDEO, MAX_PER_DAY, MAX_VIDEO_BYTES_PER_DAY, MAX_VIDEOS_PER_DAY, usageOf } from "./quota";
 
 export interface User {
   id: number;
@@ -169,12 +169,16 @@ export async function logout(ctx: Ctx): Promise<Response> {
 
 export async function me(ctx: Ctx): Promise<Response> {
   const user = await requireUser(ctx);
-  const usage = await usageOf(ctx.env.DB, user.id, Date.now());
+  const [usage, liked] = await Promise.all([
+    usageOf(ctx.env.DB, user.id, Date.now()),
+    ctx.env.DB.prepare("SELECT preset_id FROM likes WHERE user_id = ?").bind(user.id).all<{ preset_id: string }>(),
+  ]);
   return json({
     login: user.login,
     avatar: user.avatar,
     isAdmin: user.isAdmin,
     banned: !!user.banned,
+    liked: liked.results.map((row) => row.preset_id),
     quota: {
       live: usage.live,
       maxLive: MAX_LIVE,
@@ -186,6 +190,8 @@ export async function me(ctx: Ctx): Promise<Response> {
       maxVideosPerDay: MAX_VIDEOS_PER_DAY,
       videoToday: usage.videoBytesToday,
       maxVideoPerDay: MAX_VIDEO_BYTES_PER_DAY,
+      clipToday: usage.clipBytesToday,
+      maxClipPerDay: MAX_CLIP_BYTES_PER_DAY,
     },
   });
 }

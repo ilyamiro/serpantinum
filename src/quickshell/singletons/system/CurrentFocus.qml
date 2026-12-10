@@ -18,10 +18,16 @@ RefCountedService {
 
     onActivated: {
         Compositor.subscribe();
+        if (Compositor.name === "hyprland" && typeof Hyprland !== "undefined") {
+            root.hyprlandEmpty = false;
+            _syncHyprlandToplevelTarget();
+            Hyprland.refreshToplevels();
+        }
         update();
     }
 
     onDeactivated: {
+        hyprlandToplevelConn.target = null;
         Compositor.unsubscribe();
     }
 
@@ -109,9 +115,17 @@ RefCountedService {
         else setDesktop();
     }
 
+    function _syncHyprlandToplevelTarget() {
+        let raw = (Compositor.name === "hyprland" && typeof Hyprland !== "undefined") ? Hyprland.activeToplevel : null;
+        let t = (raw !== undefined && raw !== null) ? raw : null;
+        if (hyprlandToplevelConn.target !== t) hyprlandToplevelConn.target = t;
+    }
+
     Connections {
-        target: Compositor.name === "hyprland" ? Hyprland : null
+        target: (Compositor.name === "hyprland" && typeof Hyprland !== "undefined") ? Hyprland : null
+        enabled: root.active
         function onActiveToplevelChanged() {
+            root._syncHyprlandToplevelTarget();
             Hyprland.refreshToplevels();
             root.updateHyprland();
         }
@@ -123,30 +137,45 @@ RefCountedService {
     }
 
     Connections {
-        target: Compositor.name === "hyprland" ? Hyprland.activeToplevel : null
+        id: hyprlandToplevelConn
+        target: null
+        enabled: root.active
         function onLastIpcObjectChanged() { root.updateHyprland(); }
         function onTitleChanged() { root.updateHyprland(); }
     }
 
     Connections {
         target: Compositor.name === "niri" ? NiriState : null
+        enabled: root.active
         function onWindowsUpdated() { root.updateNiri(); }
     }
 
     Connections {
         target: Compositor.name === "sway" ? SwayState : null
+        enabled: root.active
         function onWindowsUpdated() { root.updateSway(); }
     }
 
     Connections {
         target: Compositor.name === "mango" ? MangoState : null
+        enabled: root.active
         function onClientsUpdated() { root.updateMango(); }
     }
 
     Connections {
         target: Compositor.name === "umbriel" ? UmbrielState : null
+        enabled: root.active
         function onWindowsUpdated() { root.updateUmbriel(); }
     }
 
-    Component.onCompleted: update()
+    Component.onCompleted: {
+        if (root.active) {
+            _syncHyprlandToplevelTarget();
+            update();
+        }
+    }
+
+    Component.onDestruction: {
+        hyprlandToplevelConn.target = null;
+    }
 }

@@ -63,14 +63,20 @@ Item {
             height: width
             x: Math.max(0, Math.min(starsRoot.width - width, starsRoot.width * modelData.fx - width / 2))
             y: Math.max(0, Math.min(starsRoot.height - height, starsRoot.height * modelData.fy - height / 2))
-            readonly property real tw: twinkleTimeline.running
-                ? Festive.sequence(twinkleTimeline.elapsed * 1000, 0.25, [
-                    [null, (starItem.index * 470 + starsRoot.seed * 13) % 1300, 0],
-                    [1.0, starItem.modelData.period, 1],
-                    [0.25, starItem.modelData.period, 1],
-                    [null, Math.round(starItem.modelData.period * 0.6), 0]
-                ])
-                : 0.25
+            readonly property real delayMs: (starItem.index * 470 + starsRoot.seed * 13) % 1300
+            readonly property real periodMs: Math.max(1, starItem.modelData.period)
+            readonly property real restMs: Math.round(periodMs * 0.6)
+            readonly property real totalMs: delayMs + periodMs * 2 + restMs
+            readonly property real tw: {
+                if (!twinkleTimeline.running) return 0.25;
+                let t = (twinkleTimeline.elapsed * 1000) % starItem.totalMs;
+                if (t < starItem.delayMs) return 0.25;
+                t -= starItem.delayMs;
+                if (t < starItem.periodMs) return 0.25 + 0.75 * (0.5 - 0.5 * Math.cos(Math.PI * (t / starItem.periodMs)));
+                t -= starItem.periodMs;
+                if (t < starItem.periodMs) return 1.0 - 0.75 * (0.5 - 0.5 * Math.cos(Math.PI * (t / starItem.periodMs)));
+                return 0.25;
+            }
 
             opacity: starsRoot.maxOpacity * (starsRoot.running ? tw : 0.65)
             scale: 0.58 + 0.42 * tw

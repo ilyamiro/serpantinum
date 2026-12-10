@@ -1,7 +1,15 @@
 #!/usr/bin/env bash
 
-source "$(dirname "$(realpath "${BASH_SOURCE[0]}")")/config.sh"
-source "$(dirname "$(realpath "${BASH_SOURCE[0]}")")/i18n.sh"
+if [ -n "${SERPANTINUM_DIR:-}" ] && [ -f "$SERPANTINUM_DIR/scripts/caching.sh" ]; then
+    SCRIPT_DIR="$SERPANTINUM_DIR/scripts"
+elif [[ "${BASH_SOURCE[0]}" == /* && ! -L "${BASH_SOURCE[0]}" ]]; then
+    SCRIPT_DIR="${BASH_SOURCE[0]%/*}"
+else
+    SCRIPT_DIR="$(dirname "$(realpath "${BASH_SOURCE[0]}")")"
+fi
+QS_CACHE_FAST=1 source "$SCRIPT_DIR/caching.sh"
+source "$SCRIPT_DIR/config.sh"
+source "$SCRIPT_DIR/i18n.sh"
 
 lat="$1"
 lon="$2"
@@ -71,4 +79,4 @@ json="$(jq -n \
 gen="$(get_setting "general" '{}')"
 updated="$(echo "$gen" | jq --argjson loc "$json" '.location = $loc')"
 set_setting "general" "$updated"
-"$(dirname "$(realpath "${BASH_SOURCE[0]}")")/weather.sh" --getdata >/dev/null 2>&1 &
+"$SCRIPT_DIR/weather.sh" --getdata >/dev/null 2>&1 &

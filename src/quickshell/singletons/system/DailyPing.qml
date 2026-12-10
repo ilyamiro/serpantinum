@@ -11,10 +11,19 @@ Item {
     readonly property bool enabled: Config.dataReady && Config.getSetting("general.dailyPing", true) !== false
     property string lastPingDay: ""
     property bool stateLoaded: false
+    property bool started: false
+    property bool startupDone: false
     property var pending: null
 
+    onEnabledChanged: {
+        if (!root.enabled && root.pending) {
+            root.pending.abort();
+            root.pending = null;
+        }
+    }
+
     function start() {
-        startupTimer.start();
+        root.started = true;
     }
 
     function tryPing() {
@@ -42,9 +51,10 @@ Item {
         id: startupTimer
         interval: 60 * 1000
         repeat: false
+        running: root.started && !root.startupDone && root.enabled
         onTriggered: {
+            root.startupDone = true;
             root.tryPing();
-            hourlyTimer.start();
         }
     }
 
@@ -52,6 +62,7 @@ Item {
         id: hourlyTimer
         interval: 60 * 60 * 1000
         repeat: true
+        running: root.started && root.startupDone && root.enabled
         onTriggered: root.tryPing()
     }
 

@@ -57,22 +57,61 @@ Item {
     property real currentPosition: 0
     property var activeSession: null
 
-    readonly property int currentIndex: {
-        if (!hasLyrics || lyrics.length === 0) return -1;
-        let pos = currentPosition;
+    function findLineIndex(ly, pos) {
+        if (!ly || ly.length === 0) return -1;
+        let lo = 0;
+        let hi = ly.length - 1;
         let idx = -1;
-        for (let i = 0; i < lyrics.length; i++) {
-            if (pos >= lyrics[i].time) {
-                idx = i;
+        while (lo <= hi) {
+            let mid = (lo + hi) >> 1;
+            if (pos >= ly[mid].time) {
+                idx = mid;
+                lo = mid + 1;
             } else {
-                break;
+                hi = mid - 1;
             }
         }
         return idx;
     }
 
+    function cancelSession(session) {
+        if (!session) return;
+        session.done = true;
+        if (session.xhrs && session.xhrs.length > 0) {
+            let list = session.xhrs;
+            session.xhrs = [];
+            for (let i = 0; i < list.length; i++) {
+                try { list[i].abort(); } catch (e) {}
+            }
+        }
+    }
+
+    function trackXhr(session, xhr) {
+        if (!session.xhrs) session.xhrs = [];
+        session.xhrs.push(xhr);
+    }
+
+    function putMemCache(key, list) {
+        let mem = getMemCache();
+        if (!mem) return;
+        if (mem[key] !== undefined) delete mem[key];
+        mem[key] = list;
+        let keys = Object.keys(mem);
+        while (keys.length > 50) {
+            delete mem[keys.shift()];
+        }
+    }
+
+    readonly property int currentIndex: {
+        if (!hasLyrics || lyrics.length === 0) return -1;
+        return findLineIndex(lyrics, currentPosition);
+    }
+
     function subscribe() {
         subscribers++;
+        if (root.hasLyrics || root.isMediaActive) {
+            syncPositionNow();
+        }
         triggerSearch();
     }
 
@@ -82,11 +121,12 @@ Item {
             searchTimeoutTimer.stop();
             cacheReadProcess.targetKey = "";
             fileReadProcess.targetKey = "";
+            cancelSession(activeSession);
+            activeSession = null;
             if (loading) {
                 loading = false;
                 lastFetchedKey = "";
                 activeFetchKey = "";
-                activeSession = null;
             }
         }
     }
@@ -112,47 +152,58 @@ Item {
         return Math.max(0.20, 0.38 - ((d - 2) * 0.08));
     }
 
+    property var _preparedWords: ({})
+
+    function _getPreparedWords(modelData) {
+        let words = modelData.words;
+        if (!words || words.length === 0) return null;
+        let key = modelData.time + "|" + modelData.text;
+        let cached = root._preparedWords[key];
+        if (cached) return cached;
+        let n = words.length;
+        let out = new Array(n);
+        for (let i = 0; i < n; i++) {
+            let w = words[i];
+            let end = (w.endTime !== undefined && w.endTime > w.time) ? w.endTime : (i < n - 1 ? words[i + 1].time : (w.time + 0.8));
+            let sp = "";
+            if (i < n - 1) {
+                let nextW = words[i + 1];
+                if (!w.text.endsWith(" ") && !nextW.text.startsWith(" ")) {
+                    if (/\S/.test(w.text) && !/^[,.\!?:;)\]]/.test(nextW.text)) {
+                        sp = " ";
+                    }
+                }
+            }
+            let esc = w.text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+            out[i] = { time: w.time, end: end, sp: sp, esc: esc };
+        }
+        root._preparedWords[key] = out;
+        return out;
+    }
+
     function renderActiveLineText(modelData, pos, highlightColor, textColor) {
-        if (!modelData.words || modelData.words.length === 0) {
+        let prepared = root._getPreparedWords(modelData);
+        if (!prepared) {
             return modelData.text !== "" ? modelData.text : "♪";
         }
+        let n = prepared.length;
         let activeIdx = -1;
-        for (let i = 0; i < modelData.words.length; i++) {
-            let w = modelData.words[i];
-            let end = (w.endTime !== undefined && w.endTime > w.time) ? w.endTime : (i < modelData.words.length - 1 ? modelData.words[i + 1].time : (w.time + 0.8));
-            if (pos >= w.time && pos < end) {
+        for (let i = 0; i < n; i++) {
+            let w = prepared[i];
+            if (pos >= w.time && pos < w.end) {
                 activeIdx = i;
                 break;
             }
         }
         let highlight = highlightColor ? highlightColor.toString() : "#cba6f7";
         let baseText = textColor ? textColor.toString() : "#cdd6f4";
-        let parsedTextCol = Qt.color(baseText);
+        let parsedTextCol = (textColor && textColor.r !== undefined) ? textColor : Qt.color(baseText);
         let upcoming = Qt.rgba(parsedTextCol.r, parsedTextCol.g, parsedTextCol.b, 0.40).toString();
         let html = "";
-        for (let i = 0; i < modelData.words.length; i++) {
-            let w = modelData.words[i];
-            let end = (w.endTime !== undefined && w.endTime > w.time) ? w.endTime : (i < modelData.words.length - 1 ? modelData.words[i + 1].time : (w.time + 0.8));
-
-            let space = "";
-            if (i < modelData.words.length - 1) {
-                let nextW = modelData.words[i + 1];
-                if (!w.text.endsWith(" ") && !nextW.text.startsWith(" ")) {
-                    if (/\S/.test(w.text) && !/^[,.\!?:;)\]]/.test(nextW.text)) {
-                        space = " ";
-                    }
-                }
-            }
-
-            let escaped = w.text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-
-            if (i === activeIdx) {
-                html += "<font color='" + highlight + "'>" + escaped + "</font>" + space;
-            } else if (pos >= end || (activeIdx !== -1 && i < activeIdx)) {
-                html += "<font color='" + baseText + "'>" + escaped + "</font>" + space;
-            } else {
-                html += "<font color='" + upcoming + "'>" + escaped + "</font>" + space;
-            }
+        for (let i = 0; i < n; i++) {
+            let w = prepared[i];
+            let col = i === activeIdx ? highlight : ((pos >= w.end || (activeIdx !== -1 && i < activeIdx)) ? baseText : upcoming);
+            html += "<font color='" + col + "'>" + w.esc + "</font>" + w.sp;
         }
         return html.trim();
     }
@@ -164,11 +215,7 @@ Item {
         let ly = root.lyrics;
         if (!root.hasLyrics || !ly || ly.length === 0) return Infinity;
         let p = root.currentPosition;
-        let idx = -1;
-        for (let i = 0; i < ly.length; i++) {
-            if (p >= ly[i].time) idx = i;
-            else break;
-        }
+        let idx = findLineIndex(ly, p);
         let best = Infinity;
         if (idx + 1 < ly.length) best = ly[idx + 1].time;
         if (idx >= 0) {
@@ -176,7 +223,7 @@ Item {
             if (words) {
                 for (let i = 0; i < words.length; i++) {
                     let w = words[i];
-                    let end = (w.endTime !== undefined && w.endTime > w.time) ? w.endTime : (i < words.length - 1 ? words[i + 1].time : (w.time + 0.8));
+                    let end = w._end !== undefined ? w._end : ((w.endTime !== undefined && w.endTime > w.time) ? w.endTime : (i < words.length - 1 ? words[i + 1].time : (w.time + 0.8)));
                     if (w.time > p && w.time < best) best = w.time;
                     if (end > p && end < best) best = end;
                 }
@@ -226,19 +273,40 @@ Item {
 
     onCurrentPositionChanged: root.nextBoundaryTime = root.computeNextBoundary()
 
+    function syncPositionNow() {
+        let pos = -1;
+        if (root.player) {
+            if (typeof root.player.positionChanged === "function") {
+                root.player.positionChanged();
+            }
+            pos = root.player.position;
+        } else {
+            pos = MprisController.livePosition;
+        }
+        if (typeof pos === "number" && isFinite(pos) && pos >= 0) {
+            root.polledPosition = pos;
+            root.currentPosition = pos;
+        }
+    }
+
     function refreshForLyrics() {
-        if (root.hasLyrics && positionTimer.running) root.currentPosition = root.polledPosition;
+        if (root.hasLyrics && root.subscribers > 0) {
+            root.syncPositionNow();
+        }
         root.nextBoundaryTime = root.computeNextBoundary();
     }
 
-    onLyricsChanged: root.refreshForLyrics()
+    onLyricsChanged: {
+        root._preparedWords = ({});
+        root.refreshForLyrics();
+    }
     onHasLyricsChanged: root.refreshForLyrics()
 
     Timer {
         id: positionTimer
         interval: 100
         repeat: true
-        running: root.subscribers > 0 && root.isMediaActive && (root.player ? root.player.isPlaying : false)
+        running: root.subscribers > 0 && root.hasLyrics && root.isMediaActive && (root.player ? root.player.isPlaying : false)
         onRunningChanged: {
             if (running) positionTimer.interval = 25;
         }
@@ -251,11 +319,7 @@ Item {
             } else {
                 root.applyPosition(MprisController.livePosition);
             }
-            if (!root.hasLyrics) {
-                positionTimer.interval = 250;
-            } else {
-                positionTimer.interval = (root.nextBoundaryTime - root.polledPosition < 0.3) ? 25 : 100;
-            }
+            positionTimer.interval = (root.nextBoundaryTime - root.polledPosition < 0.3) ? 25 : 100;
         }
     }
 
@@ -272,6 +336,7 @@ Item {
 
     Connections {
         target: MprisController
+        enabled: root.subscribers > 0
         function onLivePositionChanged() {
             if (!root.player || !root.player.isPlaying) {
                 root.currentPosition = MprisController.livePosition;
@@ -286,6 +351,7 @@ Item {
 
     Connections {
         target: root.player
+        enabled: root.subscribers > 0
         function onPositionChanged() {
             if (!root.player) return;
             if (root.player.isPlaying) {
@@ -322,6 +388,7 @@ Item {
         if (!isMediaActive || currentTrackKey === "") {
             lastFetchedKey = "";
             activeFetchKey = "";
+            cancelSession(activeSession);
             activeSession = null;
             lyrics = [];
             hasLyrics = false;
@@ -339,7 +406,7 @@ Item {
 
         lastFetchedKey = currentTrackKey;
         activeFetchKey = currentTrackKey;
-        if (activeSession) activeSession.done = true;
+        cancelSession(activeSession);
         activeSession = null;
         searchTimeoutTimer.stop();
         cacheReadProcess.targetKey = "";
@@ -650,12 +717,12 @@ Item {
     function applyLyrics(parsedList, key, shouldSaveToDisk) {
         if (key !== root.activeFetchKey) return;
         searchTimeoutTimer.stop();
+        cancelSession(activeSession);
         root.lyrics = parsedList;
         root.hasLyrics = parsedList && parsedList.length > 0;
         root.loading = false;
         if (root.hasLyrics) {
-            let mem = getMemCache();
-            if (mem) mem[key] = parsedList;
+            putMemCache(key, parsedList);
             if (shouldSaveToDisk !== false) {
                 saveLyricsToDisk(key, parsedList);
             }
@@ -723,7 +790,7 @@ Item {
         } catch (e) {}
         album = cleanString(album);
 
-        if (activeSession) activeSession.done = true;
+        cancelSession(activeSession);
 
         let session = {
             key: requestKey,
@@ -737,7 +804,8 @@ Item {
             hasWordLyrics: false,
             netEaseDone: false,
             lrclibDone: false,
-            lineCandidate: null
+            lineCandidate: null,
+            xhrs: []
         };
 
         activeSession = session;
@@ -753,6 +821,7 @@ Item {
 
         let url = "https://music.163.com/api/cloudsearch/pc?s=" + encodeURIComponent(query) + "&type=1&limit=8&offset=0";
         let xhr = new XMLHttpRequest();
+        trackXhr(session, xhr);
         xhr.open("GET", url);
         xhr.setRequestHeader("Referer", "https://music.163.com");
         xhr.setRequestHeader("User-Agent", "Mozilla/5.0");
@@ -786,6 +855,7 @@ Item {
         if (query === "") query = session.title;
         let url = "https://music.163.com/api/search/get/web?csrf_token=&hlpretag=&hlposttag=&s=" + encodeURIComponent(query) + "&type=1&offset=0&total=true&limit=8";
         let xhr = new XMLHttpRequest();
+        trackXhr(session, xhr);
         xhr.open("GET", url);
         xhr.setRequestHeader("Referer", "https://music.163.com");
         xhr.setRequestHeader("User-Agent", "Mozilla/5.0");
@@ -816,6 +886,7 @@ Item {
     function fetchNetEaseLyric(songId, session) {
         let url = "https://music.163.com/api/song/lyric?id=" + songId + "&lv=1&kv=1&tv=-1&yv=1";
         let xhr = new XMLHttpRequest();
+        trackXhr(session, xhr);
         xhr.open("GET", url);
         xhr.setRequestHeader("Referer", "https://music.163.com");
         xhr.setRequestHeader("User-Agent", "Mozilla/5.0");
@@ -874,6 +945,7 @@ Item {
 
         let url = "https://lrclib.net/api/get?" + params;
         let xhr = new XMLHttpRequest();
+        trackXhr(session, xhr);
         xhr.open("GET", url);
         xhr.setRequestHeader("Lrclib-Client", "serpantinum-shell");
 
@@ -914,6 +986,7 @@ Item {
 
         let url = "https://lrclib.net/api/search?q=" + encodeURIComponent(uniq[idx]);
         let xhr = new XMLHttpRequest();
+        trackXhr(session, xhr);
         xhr.open("GET", url);
         xhr.setRequestHeader("Lrclib-Client", "serpantinum-shell");
 
@@ -950,6 +1023,7 @@ Item {
 
         let url = "https://lrclib.net/api/get?" + params;
         let xhr = new XMLHttpRequest();
+        trackXhr(session, xhr);
         xhr.open("GET", url);
         xhr.setRequestHeader("Lrclib-Client", "serpantinum-shell");
 
@@ -1000,9 +1074,7 @@ Item {
             parsed = parseLrc(content);
         }
         if (parsed && parsed.length > 0) {
-            if (root.activeSession) {
-                root.activeSession.done = true;
-            }
+            cancelSession(root.activeSession);
             root.activeFetchKey = key;
             root.lastFetchedKey = key;
             applyLyrics(parsed, key, true);
@@ -1021,8 +1093,7 @@ Item {
             if (key === "" || key !== root.currentTrackKey || key !== root.activeFetchKey) return;
 
             if (Array.isArray(parsed) && parsed.length > 0) {
-                let mem = root.getMemCache();
-                if (mem) mem[key] = parsed;
+                root.putMemCache(key, parsed);
                 root.applyLyrics(parsed, key, false);
                 return;
             }

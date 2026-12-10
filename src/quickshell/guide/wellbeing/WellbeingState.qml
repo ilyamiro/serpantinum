@@ -373,12 +373,20 @@ GuideTab {
     }
 
     property bool liveReadPending: false
+    readonly property bool watchLiveFile: tabRoot.isTodaySelected && tabRoot.visible && tabRoot.selectedAppClass === ""
 
     FileView {
         id: liveFileReader
         path: tabRoot.stateFilePath
+        watchChanges: tabRoot.watchLiveFile
         printErrors: false
+        onFileChanged: {
+            if (!tabRoot.watchLiveFile) return;
+            tabRoot.liveReadPending = true;
+            liveFileReader.reload();
+        }
         onLoaded: {
+            liveRetryTimer.stop();
             if (!tabRoot.liveReadPending) return;
             tabRoot.liveReadPending = false;
             let raw = liveFileReader.text().trim();
@@ -392,12 +400,25 @@ GuideTab {
                 tabRoot.lastLiveRaw = "";
             }
         }
-        onLoadFailed: tabRoot.liveReadPending = false
+        onLoadFailed: {
+            tabRoot.liveReadPending = false;
+            if (tabRoot.watchLiveFile) liveRetryTimer.restart();
+        }
     }
 
     Timer {
-        interval: tabRoot.selectedAppClass === "" ? 1000 : 15000
-        running: tabRoot.isTodaySelected && tabRoot.visible
+        id: liveRetryTimer
+        interval: 2000
+        onTriggered: {
+            if (!tabRoot.watchLiveFile) return;
+            tabRoot.liveReadPending = true;
+            liveFileReader.reload();
+        }
+    }
+
+    Timer {
+        interval: 15000
+        running: tabRoot.isTodaySelected && tabRoot.visible && tabRoot.selectedAppClass !== ""
         repeat: true
         onTriggered: tabRoot.requestDataUpdate()
     }

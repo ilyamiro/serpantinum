@@ -263,3 +263,9 @@ The configuration file is located at `~/.config/serpantinum/settings.json` (or `
 | `gestures.workspaceSwipeDistance` | `number` | `250` | Travel distance in pixels (`80` to `800`) for 1:1 workspace swipes on Hyprland. |
 | `gestures.threeFinger` | `object` | `{...}` | Three-finger swipe actions for `left`, `right`, `up`, `down`, plus optional `leftCommand`, `rightCommand`, `upCommand`, `downCommand`. |
 | `gestures.fourFinger` | `object` | `{...}` | Four-finger swipe actions for `left`, `right`, `up`, `down`, plus optional `leftCommand`, `rightCommand`, `upCommand`, `downCommand`. |
+
+### Network
+
+| Key | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `network.bluetooth.pairingAgent` | `boolean` | `true` | Runs the BlueZ pairing agent so Bluetooth pairing confirmations, displayed passkeys and untrusted service authorizations are handled through desktop notifications. |

@@ -1,15 +1,50 @@
 #!/usr/bin/env bash
 
-BIN_DIR="$(dirname "$(realpath "${BASH_SOURCE[0]}")")"
-TREE_ROOT="$(dirname "$BIN_DIR")"
-if [ "$(basename "$(dirname "$TREE_ROOT")")" = "versions" ]; then
+_src="${BASH_SOURCE[0]}"
+if [[ "$_src" == /* && ! -L "$_src" && "$_src" != *//* && "$_src" != */./* && "$_src" != */../* && "$_src" != */. && "$_src" != */.. ]]; then
+    BIN_DIR="${_src%/*}"
+    : "${BIN_DIR:=/}"
+    TREE_ROOT="${BIN_DIR%/*}"
+    : "${TREE_ROOT:=/}"
+    if [[ -L "$BIN_DIR" || -L "$TREE_ROOT" ]]; then
+        BIN_DIR="$(cd -P -- "$BIN_DIR" && pwd -P)"
+        TREE_ROOT="${BIN_DIR%/*}"
+        : "${TREE_ROOT:=/}"
+    fi
+elif [[ "$_src" == */* && ! -L "$_src" ]]; then
+    BIN_DIR="$(cd -P -- "${_src%/*}" && pwd -P)"
+    TREE_ROOT="${BIN_DIR%/*}"
+    : "${TREE_ROOT:=/}"
+else
+    _src="$(realpath "$_src")"
+    BIN_DIR="${_src%/*}"
+    : "${BIN_DIR:=/}"
+    TREE_ROOT="${BIN_DIR%/*}"
+    : "${TREE_ROOT:=/}"
+fi
+_parent="${TREE_ROOT%/*}"
+if [[ "${_parent##*/}" == "versions" ]]; then
+    _base="${_parent%/*}"
+    if [[ -n "$SERPANTINUM_DIR" && "$SERPANTINUM_DIR" != "${_base}"/* ]]; then
+        BIN_DIR="$(cd -P -- "$BIN_DIR" && pwd -P)"
+        TREE_ROOT="${BIN_DIR%/*}"
+        : "${TREE_ROOT:=/}"
+        _parent="${TREE_ROOT%/*}"
+        _base="${_parent%/*}"
+    fi
     case "$SERPANTINUM_DIR" in
-        "$(dirname "$(dirname "$TREE_ROOT")")"/*) unset SERPANTINUM_DIR ;;
+        "${_base}"/*) unset SERPANTINUM_DIR ;;
     esac
 fi
+unset _src _parent _base
 if [ -z "$SERPANTINUM_DIR" ] || [ ! -f "$SERPANTINUM_DIR/scripts/caching.sh" ]; then
     export SERPANTINUM_DIR="$TREE_ROOT/src"
 fi
+
+DAEMON_RUN_DIR="${XDG_RUNTIME_DIR:-/tmp}"
+[ -d "$DAEMON_RUN_DIR" ] || DAEMON_RUN_DIR="/tmp"
+DAEMON_PID_FILE="$DAEMON_RUN_DIR/serpantinumd.pid"
+LEGACY_PID_FILE="/tmp/serpantinumd.pid"
 
 is_alive() {
     local pid="$1"
@@ -21,20 +56,25 @@ is_alive() {
     return 0
 }
 
+legacy_daemon_pid() {
+    [ "$LEGACY_PID_FILE" != "$DAEMON_PID_FILE" ] || return 0
+    local pid
+    pid="$(cat "$LEGACY_PID_FILE" 2>/dev/null)"
+    is_alive "$pid" && [[ "$(tr '\0' ' ' < "/proc/$pid/cmdline" 2>/dev/null)" == *serpantinumd* ]] && echo "$pid"
+}
+
 ensure_daemon() {
     local pid=""
-    [ -f "/tmp/serpantinumd.pid" ] && read -r pid < "/tmp/serpantinumd.pid" 2>/dev/null
+    [ -f "$DAEMON_PID_FILE" ] && read -r pid < "$DAEMON_PID_FILE" 2>/dev/null
+    is_alive "$pid" || pid="$(legacy_daemon_pid)"
 
     if [ -z "$pid" ] || ! is_alive "$pid"; then
-        rm -f "/tmp/serpantinumd.pid" 2>/dev/null
-        rm -f "/tmp/serpantinumd.lock" 2>/dev/null
-
         [ "$VERBOSE" = true ] && echo "$(t "cli.starting_daemon")"
         "$BIN_DIR/serpantinumd" start > /dev/null 2>&1 &
 
         local count=0
         while [ "$count" -lt 15 ]; do
-            if [ -f "/tmp/serpantinumd.pid" ] && is_alive "$(cat "/tmp/serpantinumd.pid" 2>/dev/null)"; then
+            if [ -f "$DAEMON_PID_FILE" ] && is_alive "$(cat "$DAEMON_PID_FILE" 2>/dev/null)"; then
                 break
             fi
             sleep 0.1
@@ -47,10 +87,66 @@ if [[ "$1" == "msg" && -n "$2" && "$2" != "-h" && "$2" != "--help" ]]; then
     ensure_daemon
     shift
     [[ "$1" == "workspace" ]] && shift
-    exec "$SERPANTINUM_DIR/scripts/qs_manager.sh" "$@"
+    source "$SERPANTINUM_DIR/scripts/qs_manager.sh" "$@"
+    exit $?
 fi
 
-source "$SERPANTINUM_DIR/scripts/caching.sh"
+case "$1" in
+    brightness)
+        shift
+        exec serpantinum-core brightness "$@"
+        ;;
+    volume)
+        shift
+        source "$SERPANTINUM_DIR/scripts/volume.sh" "$@"
+        exit $?
+        ;;
+    lock)
+        shift
+        source "$SERPANTINUM_DIR/scripts/lock.sh" "$@"
+        exit $?
+        ;;
+    reload)
+        shift
+        source "$SERPANTINUM_DIR/scripts/reload.sh" "$@"
+        exit $?
+        ;;
+    exit|suspend|hibernate|reboot|poweroff)
+        if [ -f "$SERPANTINUM_DIR/scripts/system/$1.sh" ]; then
+            _cmd="$1"
+            shift
+            source "$SERPANTINUM_DIR/scripts/system/${_cmd}.sh" "$@"
+            exit $?
+        fi
+        ;;
+    redactor|weather|location|screenshot|location_manual|gamma|settings)
+        if [ -f "$SERPANTINUM_DIR/scripts/$1.sh" ]; then
+            _cmd="$1"
+            shift
+            source "$SERPANTINUM_DIR/scripts/${_cmd}.sh" "$@"
+            exit $?
+        fi
+        ;;
+    colorpicker)
+        ensure_daemon
+        shift
+        source "$SERPANTINUM_DIR/scripts/screenshot.sh" --color-picker "$@"
+        exit $?
+        ;;
+    update)
+        shift
+        exec python3 -I "$SERPANTINUM_DIR/scripts/update/engine.py" cli "$@"
+        ;;
+    ipc)
+        if [[ "$2" != "-h" && "$2" != "--help" && -f "$SERPANTINUM_DIR/quickshell/Shell.qml" ]]; then
+            ensure_daemon
+            shift
+            exec quickshell -p "$SERPANTINUM_DIR/quickshell/Shell.qml" ipc "$@"
+        fi
+        ;;
+esac
+
+QS_CACHE_FAST=1 source "$SERPANTINUM_DIR/scripts/caching.sh"
 source "$SERPANTINUM_DIR/scripts/config.sh"
 source "$SERPANTINUM_DIR/scripts/i18n.sh"
 
@@ -104,7 +200,8 @@ get_installed_version() {
     echo "$ver"
 }
 
-current_lang_setting="$(get_setting "general" '{}' | jq -r '.language // empty')"
+_config_ensure_settings
+current_lang_setting="$(jq -r '.general.language // empty' "$CONFIG_SETTINGS_JSON" 2>/dev/null)"
 if [ -z "$current_lang_setting" ]; then
     env_lang="${LANGUAGE:-${LANG:-en}}"
     env_lang_short="${env_lang:0:2}"
@@ -238,9 +335,10 @@ if [ $# -eq 0 ]; then
 fi
 
 stop_daemon() {
+    terminate_and_wait "$(legacy_daemon_pid)" 3
     local pid=""
-    if [ -f "/tmp/serpantinumd.pid" ]; then
-        pid="$(cat "/tmp/serpantinumd.pid" 2>/dev/null)"
+    if [ -f "$DAEMON_PID_FILE" ]; then
+        pid="$(cat "$DAEMON_PID_FILE" 2>/dev/null)"
     fi
 
     if [ -n "$pid" ] && is_alive "$pid"; then
@@ -261,8 +359,7 @@ stop_daemon() {
     command -v serpantinum-core >/dev/null 2>&1 && serpantinum-core quit >/dev/null 2>&1
     command -v serpantinum-audio >/dev/null 2>&1 && serpantinum-audio ctl quit >/dev/null 2>&1
 
-    rm -f "/tmp/serpantinumd.pid" 2>/dev/null
-    rm -f "/tmp/serpantinumd.lock" 2>/dev/null
+    rm -f "$DAEMON_PID_FILE" 2>/dev/null
 }
 
 cli_usage() {
@@ -289,7 +386,7 @@ cli_cfg_apply() {
     shift
     _config_ensure_settings
     local tmp="${CONFIG_SETTINGS_JSON}.tmp"
-    if jq "$@" "$filter" "$CONFIG_SETTINGS_JSON" > "$tmp" 2>/dev/null && jq . "$tmp" >/dev/null 2>&1; then
+    if jq "$@" "$filter" "$CONFIG_SETTINGS_JSON" > "$tmp" 2>/dev/null && [ -s "$tmp" ]; then
         mv "$tmp" "$CONFIG_SETTINGS_JSON"
     else
         rm -f "$tmp"
@@ -305,13 +402,7 @@ cli_cfg_get() {
 }
 
 cli_cfg_set() {
-    local value
-    if [ -n "$2" ] && printf '%s' "$2" | jq . >/dev/null 2>&1; then
-        value="$2"
-    else
-        value="$(jq -Rn --arg v "$2" '$v')"
-    fi
-    cli_cfg_apply 'setpath($p | split("."); $v)' --arg p "$1" --argjson v "$value"
+    cli_cfg_apply 'setpath($p | split("."); (if $raw == "" then "" else (try ($raw | fromjson) catch $raw) end))' --arg p "$1" --arg raw "$2"
 }
 
 cli_config() {
@@ -715,7 +806,9 @@ if [[ "$1" == "launch" ]]; then
     if [ -n "$QML_FILE" ]; then
         ensure_daemon
         export SERPANTINUM_TARGET_FILE="$QML_FILE"
-        exec quickshell -p "$SERPANTINUM_DIR/quickshell/Runner.qml"
+        QS_LOG_RULES="quickshell.dbus.properties.warning=false;quickshell.service.sni.watcher.warning=false"
+        [ -n "${QT_LOGGING_RULES:-}" ] && QS_LOG_RULES="${QS_LOG_RULES};${QT_LOGGING_RULES}"
+        exec quickshell --log-rules "$QS_LOG_RULES" -p "$SERPANTINUM_DIR/quickshell/Runner.qml"
     else
         echo "$(t "cli.error_qml_not_found" NAME="${QML_NAME}" DIR="$SERPANTINUM_DIR/quickshell/")"
         exit 1

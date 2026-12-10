@@ -173,6 +173,14 @@ class UpdatePaths:
         return self.update_state_dir / "last_notified"
 
     @property
+    def manifest_cache_file(self) -> Path:
+        return self.update_state_dir / "manifest.cache.json"
+
+    @property
+    def manifest_cache_meta_file(self) -> Path:
+        return self.update_state_dir / "manifest.cache.meta.json"
+
+    @property
     def update_cache_dir(self) -> Path:
         return self.cache_dir / "update"
 

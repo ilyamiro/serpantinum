@@ -177,7 +177,7 @@ RowLayout {
         enabled: bottomSectionSwitch.currentIndex === 2
             ? (root.hasTargetPlayer && !Lyrics.loading)
             : (bottomSectionSwitch.currentIndex === 1
-                ? (Math.abs(root.balanceSlider.value) >= 0.005 || root.eqData.mono === true || root.eqData.swap === true || String(root.eqData.dynamics || "off") !== "off")
+                ? (Math.abs(root.liveBalance) >= 0.005 || root.eqData.mono === true || root.eqData.swap === true || String(root.eqData.dynamics || "off") !== "off")
                 : !(root.eqData && root.eqData.dyneq === true))
         opacity: bottomSectionSwitch.currentIndex === 2
             ? (root.hasTargetPlayer && !Lyrics.loading ? 1.0 : 0.45)
@@ -198,7 +198,7 @@ RowLayout {
                 root.savedEqData = Object.assign({}, temp);
                 root.lastEqUpdate = Date.now();
                 root.triggerEqLightning();
-                root.execCmd(Caching.qsDir + "/media/equalizer.sh apply");
+                root.execEq(["apply"]);
             }
         }
     }

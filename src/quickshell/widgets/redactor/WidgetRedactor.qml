@@ -13,14 +13,18 @@ Scope {
     readonly property var activeWidgetsModel: (redactorWindowLoader.item && redactorWindowLoader.item.activeWidgetsModel) ? redactorWindowLoader.item.activeWidgetsModel : null
 
     function open(mon, widgetId) {
-        root.targetMonitorName = (mon && typeof mon === "string") ? mon.trim() : "";
+        let target = (mon && typeof mon === "string") ? mon.trim() : "";
+        if (target === "" && root.isActive) {
+            target = root.targetMonitorName;
+        } else if (target === "" && String(Quickshell.env("QS_WIDGET_MONITOR") || "").trim() === "") {
+            let focused = Compositor.focusedScreen();
+            target = focused ? focused.name : "";
+        }
+        root.targetMonitorName = target;
         root.targetSelectedWidgetId = (widgetId && typeof widgetId === "string") ? widgetId.trim() : "";
 
         if (redactorWindowLoader.item) {
             let win = redactorWindowLoader.item;
-            if (root.targetMonitorName !== "" && win.monitorName !== root.targetMonitorName) {
-                win.monitorName = root.targetMonitorName;
-            }
             if (win.redactorMode) {
                 win.redactorMode.selectedId = root.targetSelectedWidgetId;
             }
@@ -31,11 +35,14 @@ Scope {
 
     function close() {
         if (redactorWindowLoader.item && redactorWindowLoader.item.redactorMode) {
-            redactorWindowLoader.item.redactorMode.selectedId = "";
+            let rm = redactorWindowLoader.item.redactorMode;
+            if (typeof rm.finishNudge === "function") rm.finishNudge();
+            if (typeof rm.saveConfig === "function") rm.saveConfig();
+            rm.selectedId = "";
         }
         root.targetSelectedWidgetId = "";
-        root.targetMonitorName = "";
         root.isActive = false;
+        Qt.callLater(gc);
     }
 
     function toggle(mon, widgetId) {
