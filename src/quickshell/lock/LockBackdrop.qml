@@ -146,6 +146,22 @@ Item {
         }
     }
 
+    // lock-video: keep the scene repainting while the background is a video
+    Rectangle {
+        width: 1
+        height: 1
+        opacity: 0.01
+        z: 100
+        visible: screenRoot.backgroundIsVideo
+        NumberAnimation on x {
+            from: 0
+            to: 1
+            duration: 1000
+            loops: Animation.Infinite
+            running: screenRoot.backgroundIsVideo
+        }
+    }
+
     MultiEffect {
         id: blurEffect
         source: wallpaperContainer
