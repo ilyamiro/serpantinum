@@ -390,7 +390,7 @@ Item {
         } else if (root.name === "mango") {
             Quickshell.execDetached(["mmsg", "dispatch", "view," + wsId]);
         } else if (root.name === "umbriel") {
-            UmbrielState.dispatch("workspace-switch", outputName ? [String(wsId), "--output", outputName] : [String(wsId)]);
+            UmbrielState.focusWorkspace(wsId, outputName);
         } else if (root.name === "hyprland") {
             if (typeof Hyprland !== "undefined") {
                 if (Hyprland.usingLua !== false) {

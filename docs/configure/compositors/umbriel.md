@@ -14,7 +14,7 @@ Configuration is stored in `~/.config/umbriel`. The main file is `config.toml`, 
 - `autostart` - startup processes
 - `keybinds` - keybindings for compositor actions and shell controls
 
-The bundled files use the current action syntax, where an action and its arguments are separated by spaces (`workspace-switch 3`, `spawn kitty`). Older Umbriel builds used a colon (`spawn:kitty`) and reject these files, so use a current build. Validate a config without starting the compositor using `umbriel config validate -c ~/.config/umbriel/config.toml`.
+The bundled files use the current action syntax, where an action and its arguments are separated by spaces (`workspace-switch --index 3`, `spawn kitty`). Older Umbriel builds used a colon (`spawn:kitty`) and reject these files, so use a current build. Validate a config without starting the compositor using `umbriel config validate -c ~/.config/umbriel/config.toml`.
 
 :::warning[NixOS]
 Nixpkgs currently ships an older snapshot of Umbriel that still uses the colon syntax and rejects these files. Use the upstream flake, which provides current builds. Add `inputs.umbriel.url = "github:noctalia-dev/umbriel";`, then import its module and enable it:
@@ -69,8 +69,8 @@ Window and workspace controls use native Umbriel actions:
 | `Mod+Ctrl+Up`, `Mod+Ctrl+Down` | `window-move-to-workspace-previous`, `window-move-to-workspace-next` |
 | `Mod+Shift+Left`, `Mod+Shift+Right` | `window-modify-primary-extent` by -0.05 and +0.05 |
 | `Mod+Shift+Up`, `Mod+Shift+Down` | `window-modify-secondary-extent` by -0.05 and +0.05 |
-| `Mod+1` to `Mod+9` | `workspace-switch <n>` |
-| `Mod+Shift+1` to `Mod+Shift+9` | `window-move-to-workspace <n>` |
+| `Mod+1` to `Mod+9` | `workspace-switch --index <n>` |
+| `Mod+Shift+1` to `Mod+Shift+9` | `window-move-to-workspace --index <n>` |
 
 Moving a window to a workspace follows it there. Volume and brightness keys repeat while held, while launchers and toggles do not.
 
