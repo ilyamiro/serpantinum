@@ -169,7 +169,10 @@ Item {
             if (i < n - 1) {
                 let nextW = words[i + 1];
                 if (!w.text.endsWith(" ") && !nextW.text.startsWith(" ")) {
-                    if (/\S/.test(w.text) && !/^[,.\!?:;)\]]/.test(nextW.text)) {
+                    // Japanese, Chinese and Korean syllables are timed one by one with no space between
+                    let cjk = /[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af\uff00-\uffef]$/.test(w.text)
+                        || /^[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af\uff00-\uffef]/.test(nextW.text);
+                    if (!cjk && /\S/.test(w.text) && !/^[,.\!?:;)\]]/.test(nextW.text)) {
                         sp = " ";
                     }
                 }
