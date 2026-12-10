@@ -4,7 +4,6 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Services.Mpris
 import "../../"
-import "LyricsMatch.js" as LyricsMatch
 
 Item {
     id: root
@@ -55,7 +54,19 @@ Item {
     property string activeFetchKey: ""
     property string lastFetchedKey: ""
     property real currentPosition: 0
-    property var activeSession: null
+    // Lyrics without timestamps: shown whole and scrolled along with the song
+    property bool unsynced: false
+    property string source: ""
+    // Other lyrics the search found, best first, in the same shape as the result
+    property var alternatives: []
+    // The whole result shown now, as the core gave it
+    property var currentResult: null
+
+    readonly property real unsyncedProgress: {
+        if (!unsynced || !hasLyrics) return 0;
+        let len = getPlayerDurationSec();
+        return len > 0 ? Math.max(0, Math.min(1, currentPosition / len)) : 0;
+    }
 
     function findLineIndex(ly, pos) {
         if (!ly || ly.length === 0) return -1;
@@ -74,28 +85,20 @@ Item {
         return idx;
     }
 
-    function cancelSession(session) {
-        if (!session) return;
-        session.done = true;
-        if (session.xhrs && session.xhrs.length > 0) {
-            let list = session.xhrs;
-            session.xhrs = [];
-            for (let i = 0; i < list.length; i++) {
-                try { list[i].abort(); } catch (e) {}
-            }
-        }
+    function cancelSession() {
+        findProcess.targetKey = "";
+        findProcess.nextCommand = [];
+        findProcess.running = false;
+        fileProcess.targetKey = "";
+        fileProcess.nextCommand = [];
+        fileProcess.running = false;
     }
 
-    function trackXhr(session, xhr) {
-        if (!session.xhrs) session.xhrs = [];
-        session.xhrs.push(xhr);
-    }
-
-    function putMemCache(key, list) {
+    function putMemCache(key, result) {
         let mem = getMemCache();
         if (!mem) return;
         if (mem[key] !== undefined) delete mem[key];
-        mem[key] = list;
+        mem[key] = result;
         let keys = Object.keys(mem);
         while (keys.length > 50) {
             delete mem[keys.shift()];
@@ -103,7 +106,7 @@ Item {
     }
 
     readonly property int currentIndex: {
-        if (!hasLyrics || lyrics.length === 0) return -1;
+        if (!hasLyrics || unsynced || lyrics.length === 0) return -1;
         return findLineIndex(lyrics, currentPosition);
     }
 
@@ -120,9 +123,7 @@ Item {
         if (subscribers === 0) {
             searchTimeoutTimer.stop();
             cacheReadProcess.targetKey = "";
-            fileReadProcess.targetKey = "";
-            cancelSession(activeSession);
-            activeSession = null;
+            cancelSession();
             if (loading) {
                 loading = false;
                 lastFetchedKey = "";
@@ -131,19 +132,17 @@ Item {
         }
     }
 
+    // MPRIS gives microseconds; some players send milliseconds or seconds
     function getPlayerDurationSec() {
-        if (!root.player || !root.player.length) return 0;
-        return LyricsMatch.durationSecondsFromMpris(root.player.length);
-    }
-
-    function pickBestNetEaseSong(songs, session) {
-        let wantT = session ? session.title : root.trackTitle;
-        let wantA = session ? session.artist : root.trackArtist;
-        let targetDur = session && session.durationSec > 0 ? session.durationSec : getPlayerDurationSec();
-        return LyricsMatch.pickBestNetEaseSong(songs, wantT, wantA, targetDur);
+        let len = root.player ? Number(root.player.length) : 0;
+        if (!isFinite(len) || len <= 0) return 0;
+        if (len >= 1000000) return len / 1000000.0;
+        if (len > 1000) return len / 1000.0;
+        return len;
     }
 
     function getLineOpacity(idx, curIdx) {
+        if (root.unsynced) return 0.90;
         if (curIdx < 0) return 0.50;
         if (idx === curIdx) return 1.0;
         let d = Math.abs(idx - curIdx);
@@ -215,6 +214,7 @@ Item {
         let ly = root.lyrics;
         if (!root.hasLyrics || !ly || ly.length === 0) return Infinity;
         let p = root.currentPosition;
+        if (root.unsynced) return p + 1.0;
         let idx = findLineIndex(ly, p);
         let best = Infinity;
         if (idx + 1 < ly.length) best = ly[idx + 1].time;
@@ -325,10 +325,11 @@ Item {
 
     Timer {
         id: searchTimeoutTimer
-        interval: 10000
+        interval: 20000
         repeat: false
         onTriggered: {
-            if (root.loading && root.activeSession && !root.activeSession.done) {
+            if (root.loading) {
+                cancelSession();
                 root.loading = false;
             }
         }
@@ -388,10 +389,11 @@ Item {
         if (!isMediaActive || currentTrackKey === "") {
             lastFetchedKey = "";
             activeFetchKey = "";
-            cancelSession(activeSession);
-            activeSession = null;
+            cancelSession();
             lyrics = [];
             hasLyrics = false;
+            unsynced = false;
+            alternatives = [];
             loading = false;
             searchTimeoutTimer.stop();
             return;
@@ -406,13 +408,14 @@ Item {
 
         lastFetchedKey = currentTrackKey;
         activeFetchKey = currentTrackKey;
-        cancelSession(activeSession);
-        activeSession = null;
+        cancelSession();
         searchTimeoutTimer.stop();
         cacheReadProcess.targetKey = "";
         if (isNewKey) resetPositionGuards();
         lyrics = [];
         hasLyrics = false;
+        unsynced = false;
+        alternatives = [];
         loading = true;
         lastAttemptAt = Date.now();
         checkCacheAndFetch(currentTrackKey);
@@ -420,8 +423,8 @@ Item {
 
     function checkCacheAndFetch(key) {
         let mem = getMemCache();
-        if (mem && mem[key] && Array.isArray(mem[key]) && mem[key].length > 0) {
-            applyLyrics(mem[key], key, false);
+        if (mem && mem[key] && Array.isArray(mem[key].lines) && mem[key].lines.length > 0) {
+            applyResult(mem[key], key, false);
             return;
         }
 
@@ -433,344 +436,55 @@ Item {
     }
 
     function cacheFilePath(key) {
-        return Caching.getCacheDir("lyrics") + "/" + Qt.md5(key) + ".json";
+        return Caching.getCacheDir("lyrics-v3") + "/" + Qt.md5(key) + ".json";
     }
 
-    function saveLyricsToDisk(key, parsedList) {
-        if (!key || !parsedList || parsedList.length === 0) return;
+    function saveLyricsToDisk(key, result) {
+        if (!key || !result || !result.lines || result.lines.length === 0) return;
         try {
             saveLyricsProcess.path = root.cacheFilePath(key);
-            saveLyricsProcess.save(parsedList);
+            saveLyricsProcess.save(result);
         } catch (e) {}
     }
 
-    function cleanString(str) {
-        return LyricsMatch.cleanString(str);
-    }
-
-    function parseYrc(yrcText) {
-        if (!yrcText || typeof yrcText !== "string") return null;
-        let lines = yrcText.split("\n");
-        let result = [];
-        let hasAnyWord = false;
-
-        for (let i = 0; i < lines.length; i++) {
-            let line = lines[i].trim();
-            if (!line) continue;
-
-            let lineTime = -1;
-            let content = "";
-
-            let msMatch = line.match(/^\[(\d+),(\d+)\](.*)$/);
-            if (msMatch) {
-                lineTime = parseFloat(msMatch[1]) / 1000.0;
-                content = msMatch[3];
-            } else {
-                let lrcMatch = line.match(/^\[(\d{1,2}):(\d{1,2}(?:\.\d{1,3})?)\](.*)$/);
-                if (lrcMatch) {
-                    lineTime = parseFloat(lrcMatch[1]) * 60 + parseFloat(lrcMatch[2]);
-                    content = lrcMatch[3];
-                }
-            }
-
-            if (lineTime < 0) continue;
-
-            let words = [];
-            let wordRegex = /\((\d+),(\d+)(?:,\d+)?\)([^\(\[\n\r]*)/g;
-            let match;
-
-            while ((match = wordRegex.exec(content)) !== null) {
-                let rawStart = parseFloat(match[1]) / 1000.0;
-                let dur = parseFloat(match[2]) / 1000.0;
-                let wStart = (rawStart < lineTime) ? (lineTime + rawStart) : rawStart;
-                let wEnd = wStart + (dur > 0 ? dur : 0.25);
-                let wText = match[3];
-                if (wText !== "") {
-                    words.push({ time: wStart, endTime: wEnd, text: wText });
-                }
-            }
-
-            if (words.length === 0) {
-                let altRegex = /<(\d+),(\d+)>([^<]*)/g;
-                while ((match = altRegex.exec(content)) !== null) {
-                    let rawStart = parseFloat(match[1]) / 1000.0;
-                    let dur = parseFloat(match[2]) / 1000.0;
-                    let wStart = (rawStart < lineTime) ? (lineTime + rawStart) : rawStart;
-                    let wEnd = wStart + (dur > 0 ? dur : 0.25);
-                    let wText = match[3];
-                    if (wText !== "") {
-                        words.push({ time: wStart, endTime: wEnd, text: wText });
-                    }
-                }
-            }
-
-            let cleanLine = content.replace(/\(\d+,\d+(?:,\d+)?\)/g, "").replace(/<\d+,\d+>/g, "").trim();
-            if (cleanLine === "" && words.length > 0) {
-                cleanLine = words.map(function(w) { return w.text; }).join("").trim();
-            }
-
-            if (words.length > 0) {
-                hasAnyWord = true;
-                result.push({
-                    time: lineTime,
-                    text: cleanLine,
-                    words: words
-                });
-            } else if (cleanLine !== "") {
-                result.push({
-                    time: lineTime,
-                    text: cleanLine,
-                    words: []
-                });
-            }
-        }
-
-        if (hasAnyWord && result.length > 0) {
-            result.sort(function(a, b) { return a.time - b.time; });
-            return result;
-        }
-        return null;
-    }
-
-    function parseEnhancedLrc(lrcText) {
-        if (!lrcText || typeof lrcText !== "string") return null;
-        let lines = lrcText.split("\n");
-        let result = [];
-        let hasAnyWord = false;
-
-        for (let i = 0; i < lines.length; i++) {
-            let line = lines[i].trim();
-            if (!line) continue;
-
-            let lineTimeMatch = line.match(/^\[(\d{1,2}):(\d{1,2}(?:\.\d{1,3})?)\]/);
-            if (!lineTimeMatch) continue;
-
-            let lineTime = parseFloat(lineTimeMatch[1]) * 60 + parseFloat(lineTimeMatch[2]);
-            let content = line.replace(/^\[\d{1,2}:\d{1,2}(?:\.\d{1,3})?\]/, "").trim();
-
-            let wordRegex = /<(\d{1,2}):(\d{1,2}(?:\.\d{1,3})?)>\s*([^<]*)/g;
-            let wordMatch;
-            let words = [];
-
-            while ((wordMatch = wordRegex.exec(content)) !== null) {
-                let wTime = parseFloat(wordMatch[1]) * 60 + parseFloat(wordMatch[2]);
-                let wText = wordMatch[3].trim();
-                if (wText !== "") {
-                    words.push({ time: wTime, endTime: wTime + 0.3, text: wText });
-                }
-            }
-
-            for (let j = 0; j < words.length - 1; j++) {
-                words[j].endTime = words[j + 1].time;
-            }
-
-            if (words.length > 0) {
-                hasAnyWord = true;
-                let cleanLine = content.replace(/<\d{1,2}:\d{1,2}(?:\.\d{1,3})?>/g, " ").replace(/\s+/g, " ").trim();
-                result.push({
-                    time: lineTime,
-                    text: cleanLine,
-                    words: words
-                });
-            } else {
-                result.push({
-                    time: lineTime,
-                    text: content.trim(),
-                    words: []
-                });
-            }
-        }
-
-        if (hasAnyWord && result.length > 0) {
-            result.sort(function(a, b) { return a.time - b.time; });
-            return result;
-        }
-        return null;
-    }
-
-    function parseWordSynced(raw) {
-        if (!raw) return null;
-        let data = raw;
-        if (typeof raw === "string") {
-            let trimmed = raw.trim();
-            if (trimmed.startsWith("{") || trimmed.startsWith("[")) {
-                try {
-                    data = JSON.parse(trimmed);
-                } catch(e) {
-                    data = null;
-                }
-            }
-        }
-
-        if (data && typeof data === "object") {
-            let linesArr = Array.isArray(data) ? data : (data.lines || data.lyrics || data.sync || null);
-            if (Array.isArray(linesArr) && linesArr.length > 0) {
-                let parsed = [];
-                for (let i = 0; i < linesArr.length; i++) {
-                    let l = linesArr[i];
-                    let lineTime = 0;
-                    if (l.time !== undefined) lineTime = parseFloat(l.time);
-                    else if (l.start_ms !== undefined) lineTime = parseFloat(l.start_ms) / 1000;
-                    else if (l.startTime !== undefined) lineTime = parseFloat(l.startTime) / 1000;
-                    else if (l.start !== undefined) lineTime = parseFloat(l.start) > 1000 ? parseFloat(l.start) / 1000 : parseFloat(l.start);
-
-                    let wordsArr = l.words || l.syllables || [];
-                    let words = [];
-                    let lineText = l.text || l.line || "";
-
-                    if (Array.isArray(wordsArr) && wordsArr.length > 0) {
-                        for (let j = 0; j < wordsArr.length; j++) {
-                            let w = wordsArr[j];
-                            let wTime = lineTime;
-                            if (w.time !== undefined) wTime = parseFloat(w.time);
-                            else if (w.start_ms !== undefined) wTime = parseFloat(w.start_ms) / 1000;
-                            else if (w.startTime !== undefined) wTime = parseFloat(w.startTime) / 1000;
-                            else if (w.start !== undefined) wTime = parseFloat(w.start) > 1000 ? parseFloat(w.start) / 1000 : parseFloat(w.start);
-
-                            let wEnd = wTime + 0.3;
-                            if (w.endTime !== undefined) wEnd = parseFloat(w.endTime) > 1000 ? parseFloat(w.endTime) / 1000 : parseFloat(w.endTime);
-                            else if (w.end_ms !== undefined) wEnd = parseFloat(w.end_ms) / 1000;
-                            else if (w.duration !== undefined) wEnd = wTime + (parseFloat(w.duration) > 1000 ? parseFloat(w.duration) / 1000 : parseFloat(w.duration));
-
-                            let wText = w.text !== undefined ? w.text : (w.word !== undefined ? w.word : "");
-                            if (wText !== "") {
-                                words.push({ time: wTime, endTime: wEnd, text: wText });
-                            }
-                        }
-
-                        for (let j = 0; j < words.length - 1; j++) {
-                            if (words[j].endTime <= words[j].time) {
-                                words[j].endTime = words[j + 1].time;
-                            }
-                        }
-                    }
-
-                    if (words.length > 0 && lineText === "") {
-                        lineText = words.map(function(item) { return item.text; }).join(" ").trim();
-                    }
-
-                    if (words.length > 0 || lineText !== "") {
-                        if (words.length > 0 && lineTime === 0) {
-                            lineTime = words[0].time;
-                        }
-                        parsed.push({
-                            time: lineTime,
-                            text: lineText,
-                            words: words
-                        });
-                    }
-                }
-
-                if (parsed.length > 0 && parsed.some(function(p) { return p.words && p.words.length > 0; })) {
-                    parsed.sort(function(a, b) { return a.time - b.time; });
-                    return parsed;
-                }
-            }
-        }
-
-        if (typeof raw === "string") {
-            return parseEnhancedLrc(raw);
-        }
-
-        return null;
-    }
-
-    function parseWordLevelLyrics(raw) {
-        if (!raw) return null;
-        let res = parseYrc(raw);
-        if (res && res.length > 0) return res;
-        res = parseWordSynced(raw);
-        if (res && res.length > 0) return res;
-        return null;
-    }
-
-    function parseLrc(lrcText) {
-        if (!lrcText || typeof lrcText !== "string") return [];
-        let lines = lrcText.split("\n");
-        let result = [];
-        let timeRegex = /\[(\d{1,2}):(\d{1,2}(?:\.\d{1,3})?)\]/g;
-
-        for (let i = 0; i < lines.length; i++) {
-            let line = lines[i].trim();
-            if (!line) continue;
-
-            let times = [];
-            let match;
-            timeRegex.lastIndex = 0;
-
-            while ((match = timeRegex.exec(line)) !== null) {
-                times.push(parseFloat(match[1]) * 60 + parseFloat(match[2]));
-            }
-
-            if (times.length > 0) {
-                let text = line.replace(/\[\d{1,2}:\d{1,2}(?:\.\d{1,3})?\]/g, "").trim();
-                for (let j = 0; j < times.length; j++) {
-                    result.push({ time: times[j], text: text, words: [] });
-                }
-            }
-        }
-
-        result.sort(function(a, b) { return a.time - b.time; });
-        return result;
-    }
-
-    function applyLyrics(parsedList, key, shouldSaveToDisk) {
+    // A result of `serpantinum-core lyrics find|file`: {found, source, synced, word, lines, alternatives}
+    function applyResult(result, key, shouldSaveToDisk) {
         if (key !== root.activeFetchKey) return;
         searchTimeoutTimer.stop();
-        cancelSession(activeSession);
-        root.lyrics = parsedList;
-        root.hasLyrics = parsedList && parsedList.length > 0;
+        let lines = result && Array.isArray(result.lines) ? result.lines : [];
+        if (lines.length === 0) {
+            root.currentResult = null;
+            root.loading = false;
+            root.hasLyrics = false;
+            root.lyrics = [];
+            root.unsynced = false;
+            root.source = "";
+            root.alternatives = [];
+            return;
+        }
+        root.currentResult = result;
+        root.unsynced = result.synced === false;
+        root.source = result.source || "";
+        root.alternatives = Array.isArray(result.alternatives) ? result.alternatives : [];
+        root.lyrics = lines;
+        root.hasLyrics = true;
         root.loading = false;
-        if (root.hasLyrics) {
-            putMemCache(key, parsedList);
-            if (shouldSaveToDisk !== false) {
-                saveLyricsToDisk(key, parsedList);
-            }
-        }
+        putMemCache(key, result);
+        if (shouldSaveToDisk !== false) saveLyricsToDisk(key, result);
     }
 
-    function checkCompletion(session) {
-        if (session.key !== root.activeFetchKey || session.done) return;
-        if (session.netEaseDone && session.lrclibDone) {
-            session.done = true;
-            searchTimeoutTimer.stop();
-            if (session.lineCandidate && session.lineCandidate.length > 0) {
-                applyLyrics(session.lineCandidate, session.key, true);
-            } else {
-                root.loading = false;
-                root.hasLyrics = false;
-                root.lyrics = [];
-            }
-        }
-    }
-
-    function applyLrclibRecord(resp, session) {
-        if (!resp) return false;
-        let rawLyricsFile = resp.lyricsfile || resp.lyricsFile || resp.lyrics_file;
-        let wordLyrics = null;
-        try {
-            wordLyrics = parseWordLevelLyrics(rawLyricsFile) || parseWordLevelLyrics(resp.syncedLyrics);
-        } catch (e) {
-            wordLyrics = null;
-        }
-        if (wordLyrics && wordLyrics.length > 0) {
-            session.hasWordLyrics = true;
-            session.done = true;
-            session.lrclibDone = true;
-            applyLyrics(wordLyrics, session.key, true);
-            return true;
-        }
-        if (resp.syncedLyrics && String(resp.syncedLyrics).trim() !== "") {
-            let lines = parseLrc(resp.syncedLyrics);
-            if (lines && lines.length > 0) {
-                session.lineCandidate = lines;
-                session.lrclibDone = true;
-                session.done = true;
-                applyLyrics(lines, session.key, true);
-                return true;
-            }
-        }
-        return false;
+    // Swaps in one of the other lyrics the search found, and keeps it for this song
+    function useAlternative(index) {
+        let alts = root.alternatives;
+        let key = root.activeFetchKey;
+        if (!alts || index < 0 || index >= alts.length || key === "" || !root.hasLyrics) return;
+        let current = Object.assign({}, root.currentResult || {});
+        delete current.alternatives;
+        let chosen = alts[index];
+        let rest = alts.slice();
+        rest.splice(index, 1, current);
+        let result = Object.assign({}, chosen, { found: true, alternatives: rest });
+        applyResult(result, key, true);
     }
 
     function fetchLyrics(artist, title, requestKey) {
@@ -779,8 +493,6 @@ Item {
         hasLyrics = false;
         lyrics = [];
 
-        let cleanT = cleanString(title);
-        let cleanA = cleanString(artist);
         let album = "";
         try {
             if (root.player && root.player.trackAlbum)
@@ -788,267 +500,28 @@ Item {
             else if (root.player && root.player.metadata && root.player.metadata["xesam:album"])
                 album = String(root.player.metadata["xesam:album"] || "");
         } catch (e) {}
-        album = cleanString(album);
 
-        cancelSession(activeSession);
+        let cmd = ["serpantinum-core", "lyrics", "find", "--title", String(title || "")];
+        if (artist && String(artist).trim() !== "") cmd.push("--artist", String(artist));
+        if (album.trim() !== "") cmd.push("--album", album);
+        let dur = getPlayerDurationSec();
+        if (dur > 1) cmd.push("--duration", dur.toFixed(1));
 
-        let session = {
-            key: requestKey,
-            artist: cleanA,
-            title: cleanT !== "" ? cleanT : title,
-            rawTitle: title || "",
-            rawArtist: artist || "",
-            album: album,
-            durationSec: getPlayerDurationSec(),
-            done: false,
-            hasWordLyrics: false,
-            netEaseDone: false,
-            lrclibDone: false,
-            lineCandidate: null,
-            xhrs: []
-        };
-
-        activeSession = session;
         searchTimeoutTimer.restart();
-
-        fetchNetEase(session);
-        fetchLrclib(session);
+        startCore(findProcess, cmd, requestKey);
     }
 
-    function fetchNetEase(session) {
-        let query = (session.artist + " " + session.title).trim();
-        if (query === "") query = session.title;
-
-        let url = "https://music.163.com/api/cloudsearch/pc?s=" + encodeURIComponent(query) + "&type=1&limit=8&offset=0";
-        let xhr = new XMLHttpRequest();
-        trackXhr(session, xhr);
-        xhr.open("GET", url);
-        xhr.setRequestHeader("Referer", "https://music.163.com");
-        xhr.setRequestHeader("User-Agent", "Mozilla/5.0");
-
-        xhr.onreadystatechange = function() {
-            if (xhr.readyState !== XMLHttpRequest.DONE) return;
-            if (session.key !== root.activeFetchKey || session.done) return;
-
-            if (xhr.status === 200) {
-                try {
-                    let resp = JSON.parse(xhr.responseText);
-                    let songs = resp.result && resp.result.songs ? resp.result.songs : [];
-                    let bestSong = pickBestNetEaseSong(songs, session);
-
-                    if (bestSong && bestSong.id) {
-                        fetchNetEaseLyric(bestSong.id, session);
-                        return;
-                    }
-                } catch(e) {}
-            }
-
-            fetchNetEaseLegacy(session);
-        };
-
-        xhr.send();
-    }
-
-    function fetchNetEaseLegacy(session) {
-        if (session.key !== root.activeFetchKey || session.done) return;
-        let query = (session.artist + " " + session.title).trim();
-        if (query === "") query = session.title;
-        let url = "https://music.163.com/api/search/get/web?csrf_token=&hlpretag=&hlposttag=&s=" + encodeURIComponent(query) + "&type=1&offset=0&total=true&limit=8";
-        let xhr = new XMLHttpRequest();
-        trackXhr(session, xhr);
-        xhr.open("GET", url);
-        xhr.setRequestHeader("Referer", "https://music.163.com");
-        xhr.setRequestHeader("User-Agent", "Mozilla/5.0");
-
-        xhr.onreadystatechange = function() {
-            if (xhr.readyState !== XMLHttpRequest.DONE) return;
-            if (session.key !== root.activeFetchKey || session.done) return;
-
-            if (xhr.status === 200) {
-                try {
-                    let resp = JSON.parse(xhr.responseText);
-                    let songs = resp.result && resp.result.songs ? resp.result.songs : [];
-                    let bestSong = pickBestNetEaseSong(songs, session);
-                    if (bestSong && bestSong.id) {
-                        fetchNetEaseLyric(bestSong.id, session);
-                        return;
-                    }
-                } catch(e) {}
-            }
-
-            session.netEaseDone = true;
-            checkCompletion(session);
-        };
-
-        xhr.send();
-    }
-
-    function fetchNetEaseLyric(songId, session) {
-        let url = "https://music.163.com/api/song/lyric?id=" + songId + "&lv=1&kv=1&tv=-1&yv=1";
-        let xhr = new XMLHttpRequest();
-        trackXhr(session, xhr);
-        xhr.open("GET", url);
-        xhr.setRequestHeader("Referer", "https://music.163.com");
-        xhr.setRequestHeader("User-Agent", "Mozilla/5.0");
-
-        xhr.onreadystatechange = function() {
-            if (xhr.readyState !== XMLHttpRequest.DONE) return;
-            if (session.key !== root.activeFetchKey || session.done) return;
-
-            if (xhr.status === 200) {
-                try {
-                    let resp = JSON.parse(xhr.responseText);
-                    let wordLyrics = null;
-
-                    if (resp.yrc && resp.yrc.lyric) {
-                        wordLyrics = parseWordLevelLyrics(resp.yrc.lyric);
-                    }
-                    if (!wordLyrics && resp.klyric && resp.klyric.lyric) {
-                        wordLyrics = parseWordLevelLyrics(resp.klyric.lyric);
-                    }
-
-                    if (wordLyrics && wordLyrics.length > 0) {
-                        session.hasWordLyrics = true;
-                        session.done = true;
-                        applyLyrics(wordLyrics, session.key, true);
-                        return;
-                    }
-
-                    if (resp.lrc && resp.lrc.lyric) {
-                        let lines = parseLrc(resp.lrc.lyric);
-                        if (lines && lines.length > 0) {
-                            if (!session.lineCandidate || lines.length > session.lineCandidate.length) {
-                                session.lineCandidate = lines;
-                            }
-                        }
-                    }
-                } catch(e) {}
-            }
-
-            session.netEaseDone = true;
-            checkCompletion(session);
-        };
-
-        xhr.send();
-    }
-
-    function fetchLrclib(session) {
-        if (session.artist === "" || session.title === "") {
-            fetchLrclibSearch(session, 0);
-            return;
+    // Starts the process, or restarts it once the previous run has stopped
+    function startCore(proc, cmd, key) {
+        proc.targetKey = key;
+        proc.nextCommand = cmd;
+        if (proc.running) {
+            proc.running = false;
+        } else {
+            proc.command = cmd;
+            proc.nextCommand = [];
+            proc.running = true;
         }
-
-        let params = "track_name=" + encodeURIComponent(session.title) + "&artist_name=" + encodeURIComponent(session.artist);
-        if (session.durationSec && session.durationSec > 1) {
-            params += "&duration=" + encodeURIComponent(String(Math.round(session.durationSec)));
-        }
-
-        let url = "https://lrclib.net/api/get?" + params;
-        let xhr = new XMLHttpRequest();
-        trackXhr(session, xhr);
-        xhr.open("GET", url);
-        xhr.setRequestHeader("Lrclib-Client", "serpantinum-shell");
-
-        xhr.onreadystatechange = function() {
-            if (xhr.readyState !== XMLHttpRequest.DONE) return;
-            if (session.key !== root.activeFetchKey || session.done) return;
-
-            if (xhr.status === 200) {
-                try {
-                    let resp = JSON.parse(xhr.responseText);
-                    if (applyLrclibRecord(resp, session))
-                        return;
-                } catch(e) {}
-            }
-
-            fetchLrclibSearch(session, 0);
-        };
-
-        xhr.send();
-    }
-
-    function fetchLrclibSearch(session, attempt) {
-        if (session.key !== root.activeFetchKey || session.done) return;
-
-        let uniq = LyricsMatch.buildLrclibSearchQueries(session);
-        if (uniq.length === 0) {
-            session.lrclibDone = true;
-            checkCompletion(session);
-            return;
-        }
-
-        let idx = Math.max(0, attempt || 0);
-        if (idx >= uniq.length) {
-            session.lrclibDone = true;
-            checkCompletion(session);
-            return;
-        }
-
-        let url = "https://lrclib.net/api/search?q=" + encodeURIComponent(uniq[idx]);
-        let xhr = new XMLHttpRequest();
-        trackXhr(session, xhr);
-        xhr.open("GET", url);
-        xhr.setRequestHeader("Lrclib-Client", "serpantinum-shell");
-
-        xhr.onreadystatechange = function() {
-            if (xhr.readyState !== XMLHttpRequest.DONE) return;
-            if (session.key !== root.activeFetchKey || session.done) return;
-
-            if (xhr.status === 200) {
-                try {
-                    let list = JSON.parse(xhr.responseText);
-                    let best = LyricsMatch.pickBestLrclibResult(list, session);
-                    if (best) {
-                        if (applyLrclibRecord(best, session))
-                            return;
-                        if (best.id) {
-                            fetchLrclibById(best, session, uniq, idx);
-                            return;
-                        }
-                    }
-                } catch(e) {}
-            }
-
-            fetchLrclibSearch(session, idx + 1);
-        };
-
-        xhr.send();
-    }
-
-    function fetchLrclibById(best, session, queries, idx) {
-        let params = "track_name=" + encodeURIComponent(best.trackName || best.name || session.title)
-            + "&artist_name=" + encodeURIComponent(best.artistName || session.artist);
-        if (best.albumName) params += "&album_name=" + encodeURIComponent(best.albumName);
-        if (best.duration) params += "&duration=" + encodeURIComponent(String(Math.round(Number(best.duration))));
-
-        let url = "https://lrclib.net/api/get?" + params;
-        let xhr = new XMLHttpRequest();
-        trackXhr(session, xhr);
-        xhr.open("GET", url);
-        xhr.setRequestHeader("Lrclib-Client", "serpantinum-shell");
-
-        xhr.onreadystatechange = function() {
-            if (xhr.readyState !== XMLHttpRequest.DONE) return;
-            if (session.key !== root.activeFetchKey || session.done) return;
-
-            let applied = false;
-            if (xhr.status === 200) {
-                try {
-                    applied = applyLrclibRecord(JSON.parse(xhr.responseText), session);
-                } catch(e) {}
-            }
-            if (!applied)
-                applied = applyLrclibRecord(best, session);
-            if (session.done) return;
-            if (applied) {
-                session.lrclibDone = true;
-                checkCompletion(session);
-                return;
-            }
-            fetchLrclibSearch(session, idx + 1);
-        };
-
-        xhr.send();
     }
 
     function loadLocalLyricsFile(filePath) {
@@ -1062,22 +535,56 @@ Item {
         } catch (e) {}
 
         let key = root.currentTrackKey;
-        fileReadProcess.targetKey = key;
-        if (fileReadProcess.path === cleanPath) fileReadProcess.reload();
-        else fileReadProcess.path = cleanPath;
+        cancelSession();
+        root.activeFetchKey = key;
+        root.lastFetchedKey = key;
+        startCore(fileProcess, ["serpantinum-core", "lyrics", "file", cleanPath], key);
     }
 
-    function loadLocalLyricsContent(content, key) {
-        if (!content || key !== root.currentTrackKey) return;
-        let parsed = parseWordLevelLyrics(content);
-        if (!parsed || parsed.length === 0) {
-            parsed = parseLrc(content);
+    component CoreProcess: Process {
+        id: proc
+        property string targetKey: ""
+        property var nextCommand: []
+        signal result(var parsed, string key)
+
+        running: false
+        onRunningChanged: {
+            if (!running && proc.nextCommand.length > 0) {
+                proc.command = proc.nextCommand;
+                proc.nextCommand = [];
+                proc.running = true;
+            }
         }
-        if (parsed && parsed.length > 0) {
-            cancelSession(root.activeSession);
-            root.activeFetchKey = key;
-            root.lastFetchedKey = key;
-            applyLyrics(parsed, key, true);
+        stdout: StdioCollector {
+            onStreamFinished: {
+                if (proc.nextCommand.length > 0) return;
+                let key = proc.targetKey;
+                if (key === "" || key !== root.currentTrackKey || key !== root.activeFetchKey) return;
+                // A run stopped early prints nothing: a newer run or the timeout takes over
+                let raw = this.text ? this.text.trim() : "";
+                if (raw === "") return;
+                let parsed = null;
+                try {
+                    parsed = JSON.parse(raw);
+                } catch (e) {
+                    parsed = null;
+                }
+                proc.result(parsed, key);
+            }
+        }
+    }
+
+    CoreProcess {
+        id: findProcess
+        onResult: function(parsed, key) {
+            root.applyResult(parsed && parsed.found ? parsed : null, key, true);
+        }
+    }
+
+    CoreProcess {
+        id: fileProcess
+        onResult: function(parsed, key) {
+            if (parsed && parsed.found) root.applyResult(parsed, key, true);
         }
     }
 
@@ -1085,16 +592,22 @@ Item {
         id: cacheReadProcess
         printErrors: false
         property string targetKey: ""
-        onLoaded: function(json) { handleRead(JSON.parse(json)); }
+        onLoaded: function(json) {
+            let parsed = null;
+            try {
+                parsed = JSON.parse(json);
+            } catch (e) {}
+            handleRead(parsed);
+        }
         onLoadFailed: handleRead(null)
 
         function handleRead(parsed) {
             let key = cacheReadProcess.targetKey;
             if (key === "" || key !== root.currentTrackKey || key !== root.activeFetchKey) return;
 
-            if (Array.isArray(parsed) && parsed.length > 0) {
+            if (parsed && Array.isArray(parsed.lines) && parsed.lines.length > 0) {
                 root.putMemCache(key, parsed);
-                root.applyLyrics(parsed, key, false);
+                root.applyResult(parsed, key, false);
                 return;
             }
 
@@ -1106,17 +619,5 @@ Item {
         id: saveLyricsProcess
         printErrors: false
         preload: false
-    }
-
-    FileView {
-        id: fileReadProcess
-        printErrors: false
-        property string targetKey: ""
-        onLoaded: {
-            let content = text();
-            if (targetKey !== "" && targetKey === root.currentTrackKey && content.trim() !== "") {
-                root.loadLocalLyricsContent(content, targetKey);
-            }
-        }
     }
 }

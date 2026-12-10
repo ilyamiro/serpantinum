@@ -47,11 +47,18 @@ Item {
     property string fontFamily: (typeof ThemeBackend !== "undefined" && ThemeBackend.fontFamily) ? ThemeBackend.fontFamily : "sans-serif"
     property int fontWeight: Font.Bold
     property real centerRatio: 0.44
+    // Pronunciation (romaji, pinyin, ...) under lines written in another script
+    property bool showRomanization: true
 
     property real activeItemCenterY: 0
 
     readonly property real autoY: {
         let center = root.height * root.centerRatio;
+        if (Lyrics.unsynced && Lyrics.hasLyrics) {
+            // No timestamps: move through the text as the song goes on
+            let colH = lyricsColumn.height;
+            return center - (root.lineHeight / 2) - Math.max(0, colH - root.lineHeight) * Lyrics.unsyncedProgress;
+        }
         if (Lyrics.currentIndex >= 0 && Lyrics.hasLyrics) {
             if (root.activeItemCenterY > 0) {
                 return center - root.activeItemCenterY;
@@ -223,7 +230,7 @@ Item {
                 delegate: Item {
                     id: lineDelegate
                     width: lyricsColumn.width
-                    height: Math.max(root.lineHeight, lineText.implicitHeight)
+                    height: Math.max(root.lineHeight, lineBlock.implicitHeight)
                     readonly property alias lineTextItem: lineText
                     readonly property var lineData: modelData
 
@@ -235,7 +242,7 @@ Item {
                     }
 
                     readonly property bool isWithinRange: {
-                        if (root.userScrolling) return true;
+                        if (root.userScrolling || Lyrics.unsynced) return true;
                         let behind = root.effectiveLinesBehind;
                         let after = root.effectiveLinesAfter;
                         if (behind < 0 && after < 0) return true;
@@ -274,6 +281,14 @@ Item {
                         }
                     }
 
+                    // Not a Column: lines out of range hide, and must keep their height
+                    Item {
+                        id: lineBlock
+                        width: parent.width
+                        implicitHeight: lineText.implicitHeight + (romanText.reading !== "" ? romanText.implicitHeight : 0)
+                        height: implicitHeight
+                        anchors.verticalCenter: parent.verticalCenter
+
                     Text {
                         id: lineText
                         width: Math.min(parent.width - (root.sideMargin * 2), implicitWidth)
@@ -286,7 +301,6 @@ Item {
                             }
                             return root.sideMargin;
                         }
-                        anchors.verticalCenter: parent.verticalCenter
                         horizontalAlignment: root.effectiveHorizontalAlignment
                         wrapMode: Text.WordWrap
                         font.family: root.fontFamily
@@ -341,6 +355,35 @@ Item {
                             }
                         }
                     }
+
+                    Text {
+                        id: romanText
+                        readonly property string reading: (root.showRomanization && modelData.roman) ? String(modelData.roman) : ""
+                        visible: reading !== "" && lineText.visible
+                        y: lineText.implicitHeight
+                        width: Math.min(parent.width - (root.sideMargin * 2), implicitWidth)
+                        x: {
+                            if (root.effectiveHorizontalAlignment === Text.AlignHCenter) {
+                                return Math.round((parent.width - width) / 2);
+                            }
+                            if (root.effectiveHorizontalAlignment === Text.AlignRight) {
+                                return parent.width - root.sideMargin - width;
+                            }
+                            return root.sideMargin;
+                        }
+                        horizontalAlignment: root.effectiveHorizontalAlignment
+                        wrapMode: Text.WordWrap
+                        textFormat: Text.PlainText
+                        text: reading
+                        font.family: root.fontFamily
+                        font.weight: Font.Medium
+                        font.pixelSize: Math.round(root.baseActiveFont * 0.62)
+                        color: lineText.color
+                        opacity: lineText.opacity * 0.7
+                        scale: lineText.scale
+                        transformOrigin: root.effectiveTransformOrigin
+                    }
+                    }
                 }
             }
         }
@@ -361,7 +404,7 @@ Item {
 
         function updateHoverCursor(mx, my) {
             let item = root.hitLineAt(mx, my);
-            hoverSeekable = Boolean(item && item.lineData && item.lineData.time !== undefined);
+            hoverSeekable = !Lyrics.unsynced && Boolean(item && item.lineData && item.lineData.time !== undefined);
         }
 
         onEntered: updateHoverCursor(mouseX, mouseY)
@@ -403,7 +446,7 @@ Item {
                 root.animate = true;
                 userScrollTimer.restart();
                 root.targetY = root.clampY(scrollContainer.y);
-            } else if (pressedItem && pressedItem.lineData && pressedItem.lineData.time !== undefined && !isNaN(pressedItem.lineData.time)) {
+            } else if (!Lyrics.unsynced && pressedItem && pressedItem.lineData && pressedItem.lineData.time !== undefined && !isNaN(pressedItem.lineData.time)) {
                 root.seekToTimestamp(pressedItem.lineData.time);
             }
             pressedItem = null;
