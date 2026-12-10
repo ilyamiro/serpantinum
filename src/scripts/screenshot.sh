@@ -325,6 +325,7 @@ if [ -f "$CACHE_DIR/rec_pid" ]; then
         if [ -f "$FINAL_FILE" ]; then
             resolve_record_dir
             (
+                find "$QS_RUN_SCREENSHOT" -maxdepth 1 -name 'thumb_*.png' -mmin +10 -delete 2>/dev/null
                 VIDEO_THUMB="$QS_RUN_SCREENSHOT/thumb_$$.png"
                 if command -v ffmpeg &> /dev/null; then
                     ffmpeg -ss 00:00:00.500 -i "$FINAL_FILE" -vframes 1 "$VIDEO_THUMB" -y &>/dev/null
@@ -336,15 +337,7 @@ if [ -f "$CACHE_DIR/rec_pid" ]; then
                 notif_action="$(t "screenshot.notifications.open_folder")"
                 notif_title="$(t "screenshot.notifications.recording_saved_title")"
                 notif_body="$(t "screenshot.notifications.recording_saved_body" "file=$(basename "$FINAL_FILE")" "folder=$RECORD_DIR")"
-                ACTION=$(serpantinum-core notify --app "$notif_app" --icon "$NOTIF_ICON" --action "default=$notif_action" -- "$notif_title" "$notif_body")
-                rm -f "$VIDEO_THUMB"
-                if [ "$ACTION" = "default" ]; then
-                    if command -v ski &> /dev/null; then
-                        ski "$RECORD_DIR"
-                    else
-                        xdg-open "$RECORD_DIR"
-                    fi
-                fi
+                serpantinum-core notify --no-wait --app "$notif_app" --icon "$NOTIF_ICON" --action "open-folder:$(jq -rn --arg p "$RECORD_DIR" '$p | @uri')=$notif_action" -- "$notif_title" "$notif_body"
             ) &
         else
             notif_app="$(t "screenshot.notifications.recorder_app_name")"
@@ -681,14 +674,13 @@ if [ "$OCR_MODE" = true ]; then
         printf '%s' "$OCR_TEXT" | wl-copy
         notif_preview=$(printf '%s' "${OCR_TEXT:0:200}" | sed 's/&/\&amp;/g; s/</\&lt;/g; s/>/\&gt;/g')
         if [ "$OCR_CONF" -lt 65 ]; then
-            ACTION=$(serpantinum-core notify --app "$notif_app" --action "default=$notif_action" -- "$(t "screenshot.notifications.ocr_uncertain_title")" "$notif_hint"$'\n'"$notif_preview")
+            serpantinum-core notify --no-wait --app "$notif_app" --action "open-settings:screenshot=$notif_action" -- "$(t "screenshot.notifications.ocr_uncertain_title")" "$notif_hint"$'\n'"$notif_preview"
         else
             serpantinum-core notify --app "$notif_app" -- "$(t "screenshot.notifications.ocr_copied_title")" "$notif_preview"
         fi
     else
-        ACTION=$(serpantinum-core notify --app "$notif_app" --action "default=$notif_action" -- "$(t "screenshot.notifications.ocr_empty_title")" "$(t "screenshot.notifications.ocr_empty_body") $notif_hint")
+        serpantinum-core notify --no-wait --app "$notif_app" --action "open-settings:screenshot=$notif_action" -- "$(t "screenshot.notifications.ocr_empty_title")" "$(t "screenshot.notifications.ocr_empty_body") $notif_hint"
     fi
-    [ "$ACTION" = "default" ] && bash "$SCRIPT_DIR/qs_manager.sh" open settings screenshot
     exit 0
 fi
 
@@ -831,20 +823,11 @@ if [ "$FULL_MODE" = true ] || [ -n "$GEOMETRY" ]; then
 
     if [ -s "$FILENAME" ]; then
         wl-copy --type image/png < "$FILENAME"
-        (
-            notif_app="$(t "screenshot.notifications.screenshot_app_name")"
-            notif_action="$(t "screenshot.notifications.open_folder")"
-            notif_title="$(t "screenshot.notifications.screenshot_saved_title")"
-            notif_body="$(t "screenshot.notifications.screenshot_saved_body" "file=Screenshot_$time.png" "folder=$SAVE_DIR")"
-            ACTION=$(serpantinum-core notify --app "$notif_app" --icon "$FILENAME" --action "default=$notif_action" -- "$notif_title" "$notif_body")
-            if [ "$ACTION" = "default" ]; then
-                if command -v ski &> /dev/null; then
-                    ski "$SAVE_DIR"
-                else
-                    xdg-open "$SAVE_DIR"
-                fi
-            fi
-        ) &
+        notif_app="$(t "screenshot.notifications.screenshot_app_name")"
+        notif_action="$(t "screenshot.notifications.open_folder")"
+        notif_title="$(t "screenshot.notifications.screenshot_saved_title")"
+        notif_body="$(t "screenshot.notifications.screenshot_saved_body" "file=Screenshot_$time.png" "folder=$SAVE_DIR")"
+        serpantinum-core notify --no-wait --app "$notif_app" --icon "$FILENAME" --action "open-folder:$(jq -rn --arg p "$SAVE_DIR" '$p | @uri')=$notif_action" -- "$notif_title" "$notif_body"
     fi
     exit 0
 fi

@@ -2,6 +2,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Services.Notifications
+import "../"
 
 Item {
     id: root
@@ -327,6 +328,28 @@ Item {
         }
         root._isBatchUpdating = false;
         rebuildGroups();
+    }
+
+    function invokeAction(n, identifier) {
+        if (!n || !n.actions) return;
+        let id = String(identifier || "");
+        for (let i = 0; i < n.actions.length; i++) {
+            if (n.actions[i].identifier === id) {
+                n.actions[i].invoke();
+                break;
+            }
+        }
+        if (id.startsWith("open-folder:")) {
+            let dir = "";
+            try {
+                dir = decodeURIComponent(id.substring(12));
+            } catch (e) {}
+            if (dir !== "") {
+                AppMatcher.execDetached(["sh", "-c", "if command -v ski >/dev/null 2>&1; then exec ski \"$1\"; else exec xdg-open \"$1\"; fi", "sh", dir + "/"]);
+            }
+        } else if (id.startsWith("open-settings:")) {
+            Quickshell.execDetached(["bash", Caching.serpantinumDir + "/scripts/settings.sh", "open", id.substring(14)]);
+        }
     }
 
     function removePopup(uid) {

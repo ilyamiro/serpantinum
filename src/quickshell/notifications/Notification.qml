@@ -373,8 +373,8 @@ Rectangle {
                         if (!mainAction && n.actions.length > 0) {
                             mainAction = n.actions[0];
                         }
-                        if (mainAction && typeof mainAction.invoke === "function") {
-                            mainAction.invoke();
+                        if (mainAction) {
+                            NotificationManager.invokeAction(n, mainAction.identifier);
                         }
                     }
                 }
@@ -983,14 +983,7 @@ Rectangle {
                                             textColor: isPrimary ? ThemeBackend.crust : typeRoot.mutedText
                                             onTriggered: {
                                                 var n = delegateWrapper ? delegateWrapper.realNotif : null;
-                                                if (n && n.actions) {
-                                                    for (var i = 0; i < n.actions.length; i++) {
-                                                        if (n.actions[i].identifier === modelData.id) {
-                                                            n.actions[i].invoke();
-                                                            break;
-                                                        }
-                                                    }
-                                                }
+                                                NotificationManager.invokeAction(n, modelData.id);
                                                 if (delegateWrapper && typeof delegateWrapper.removeThisNotif === "function") {
                                                     delegateWrapper.removeThisNotif();
                                                 }
