@@ -18,6 +18,7 @@ GuideTab {
         "blurBackground": false,
         "blurStyle": "blur",
         "christmasDecorations": false,
+        "liquidBlurStrength": 1.0,
         "activePreset": "Matugen",
         "matugen": true,
         "mode": "dark",
@@ -48,6 +49,7 @@ GuideTab {
     readonly property int currentBorderRadius: themeSettings.borderRadius !== undefined ? Number(themeSettings.borderRadius) : ThemeBackend.borderRadius
     readonly property int currentElementOpacity: themeSettings.elementOpacity !== undefined ? Number(themeSettings.elementOpacity) : 100
     readonly property string currentBlurStyle: themeSettings.blurStyle === "liquid" ? "liquid" : "blur"
+    readonly property real currentLiquidBlur: themeSettings.liquidBlurStrength !== undefined ? Number(themeSettings.liquidBlurStrength) : 1.0
     readonly property bool currentBlurBackground: themeSettings.blurBackground !== undefined ? Boolean(themeSettings.blurBackground) : false
     readonly property bool currentChristmasDecorations: themeSettings.christmasDecorations === true
     readonly property string currentPreset: themeSettings.activePreset !== undefined ? String(themeSettings.activePreset) : "Matugen"
@@ -335,6 +337,10 @@ GuideTab {
 
     function setElementOpacityDebounced(val) {
         themeCfg.setDebounced("elementOpacity", val, 100);
+    }
+
+    function setLiquidBlurDebounced(val) {
+        themeCfg.setDebounced("liquidBlurStrength", val, 100);
     }
 
     function flushThemeSettings() {
