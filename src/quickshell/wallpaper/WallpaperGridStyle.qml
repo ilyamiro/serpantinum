@@ -214,7 +214,9 @@ Item {
             anchors.leftMargin: -root.host.s(14)
             anchors.rightMargin: -root.host.s(14)
             preventStealing: true
+            cursorShape: blocked ? Qt.ArrowCursor : (pressed ? Qt.ClosedHandCursor : Qt.OpenHandCursor)
             property real grabOffset: 0
+            property int column: 0
             property bool scrolling: false
             readonly property bool blocked: root.host.isScrollingBlocked || root.host.isApplying
 
@@ -238,13 +240,14 @@ Item {
                 let cur = Math.max(0, root.host.pickerView.currentIndex);
                 let top = Math.round((grid.contentY - grid.originY) / grid.cellHeight);
                 let row = Math.max(top, Math.min(top + grid.rows - 1, Math.floor(cur / cols)));
-                let next = Math.min(grid.count - 1, row * cols + cur % cols);
+                let next = Math.min(grid.count - 1, row * cols + column);
                 if (next !== cur) root.host.stepToNextValidIndex(next - cur);
             }
 
             onPressed: (mouse) => {
                 scrollSettle.stop();
                 scrolling = true;
+                column = Math.max(0, root.host.pickerView.currentIndex) % grid.columns;
                 let onHandle = mouse.y >= scrollHandle.y && mouse.y <= scrollHandle.y + scrollHandle.height;
                 grabOffset = onHandle ? mouse.y - scrollHandle.y : scrollHandle.height / 2;
                 if (!onHandle) scrollTo(mouse.y);
