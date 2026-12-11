@@ -39,11 +39,25 @@ ski_stage_install() {
     sudo install -Dm644 "$stage/usr/share/applications/ski.desktop" "$prefix/share/applications/ski.desktop" || return 1
     sudo install -Dm644 "$stage/usr/share/icons/hicolor/scalable/apps/ski.svg" "$prefix/share/icons/hicolor/scalable/apps/ski.svg" || return 1
     sudo install -Dm644 "$stage/usr/share/xdg-desktop-portal/portals/ski.portal" "$prefix/share/xdg-desktop-portal/portals/ski.portal" || return 1
-    sudo mkdir -p -m 755 "$prefix/share/dbus-1/services" || return 1
+    local svc_dir="$prefix/share/dbus-1/services" tmp
+    sudo mkdir -p -m 755 "$svc_dir" || return 1
+    tmp="$(mktemp)" || return 1
     for name in org.freedesktop.impl.portal.desktop.ski org.freedesktop.FileManager1; do
-        sed "s|/usr/bin/ski|$prefix/bin/ski|" "$stage/usr/share/dbus-1/services/$name.service" \
-            | sudo tee "$prefix/share/dbus-1/services/$name.service" >/dev/null || return 1
+        sed "s|/usr/bin/ski|$prefix/bin/ski|" "$stage/usr/share/dbus-1/services/$name.service" >"$tmp" || { rm -f "$tmp"; return 1; }
+        if ! sudo install -Dm644 "$tmp" "$svc_dir/$name.service" 2>/dev/null; then
+            # Bedrock Linux: $prefix/share/dbus-1/services can be a read-only
+            # fuse.crossfs view, where writes fail with ENOSYS/EROFS and can
+            # truncate the existing activation file to zero bytes. D-Bus also
+            # scans /usr/share/dbus-1/services, so install the file there.
+            if [ "$svc_dir" = /usr/share/dbus-1/services ]; then
+                rm -f "$tmp"
+                return 1
+            fi
+            sudo mkdir -p -m 755 /usr/share/dbus-1/services || { rm -f "$tmp"; return 1; }
+            sudo install -Dm644 "$tmp" "/usr/share/dbus-1/services/$name.service" || { rm -f "$tmp"; return 1; }
+        fi
     done
+    rm -f "$tmp"
     sudo install -Dm644 "$stage/usr/share/licenses/ski/LICENSE" "$prefix/share/licenses/ski/LICENSE" || return 1
 }
 
