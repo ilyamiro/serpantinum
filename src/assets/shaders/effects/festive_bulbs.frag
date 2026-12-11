@@ -83,7 +83,7 @@ void main() {
     }
 
     float swagSpan = span / max(swags, 1.0);
-    int n = min(int(count), MAX_BULBS);
+    int n = int(min(count, float(MAX_BULBS)));
     int kStart = 0;
     int kEnd = n;
     float stepX = swagSpan * xScale;
@@ -91,8 +91,8 @@ void main() {
         float baseX = leftInset * xScale;
         int iMin = int(floor(((p.x - reach) - baseX) / stepX - 0.75));
         int iMax = int(ceil(((p.x + reach) - baseX) / stepX - 0.25));
-        kStart = max(0, iMin * 3);
-        kEnd = min(n, (iMax + 1) * 3);
+        kStart = iMin > 0 ? iMin * 3 : 0;
+        kEnd = (iMax + 1) * 3 < n ? (iMax + 1) * 3 : n;
     }
 
     for (int off = 0; off < MAX_BULBS; off++) {
