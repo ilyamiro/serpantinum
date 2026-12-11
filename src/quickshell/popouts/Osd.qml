@@ -189,6 +189,7 @@ PanelWindow {
         "showNumLock": true,
         "showAirplane": true,
         "showKeyboardLayout": false,
+        "brightnessOnlyOnKeys": false,
         "attachToBar": true
     })
 

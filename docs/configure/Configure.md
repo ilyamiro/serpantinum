@@ -214,6 +214,7 @@ The configuration file is located at `~/.config/serpantinum/settings.json` (or `
 | `osd.showNumLock` | `boolean` | `true` | Displays popout banner when toggling NumLock. |
 | `osd.showAirplane` | `boolean` | `true` | Displays popout banner when toggling Airplane mode. |
 | `osd.showKeyboardLayout` | `boolean` | `false` | Displays popout banner when switching keyboard layout. |
+| `osd.brightnessOnlyOnKeys` | `boolean` | `false` | Shows the brightness popout only for the brightness keys, not for changes from other tools such as automatic brightness. |
 | `osd.attachToBar` | `boolean` | `true` | Automatically offsets position relative to status bar when placed near the same edge. |
 
 ### Notifications

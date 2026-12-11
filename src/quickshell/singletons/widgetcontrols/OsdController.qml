@@ -64,6 +64,15 @@ Item {
         return osd.orientation !== "vertical";
     }
 
+    function readBrightnessOnlyOnKeys() {
+        if (typeof Config === "undefined") return false;
+        let osd = (Config.rawSettings && Config.rawSettings.osd) ? Config.rawSettings.osd : null;
+        if (!osd && typeof Config.getSetting === "function") {
+            osd = Config.getSetting("osd", null);
+        }
+        return !!osd && osd.brightnessOnlyOnKeys === true;
+    }
+
     function syncKeyboardLayoutSetting() {
         let enabled = readWantsKeyboardLayout();
         if (enabled === controller.wantsKeyboardLayout) return;
@@ -220,7 +229,7 @@ Item {
         }
         if (controller.lastBrightness !== controller.sysBrightness) {
             controller.lastBrightness = controller.sysBrightness;
-            controller.show("brightness");
+            if (!controller.readBrightnessOnlyOnKeys()) controller.show("brightness");
         }
     }
 
