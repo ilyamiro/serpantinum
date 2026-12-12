@@ -82,8 +82,9 @@ BarFaceBase {
                     color: root.isCompact ? Qt.lighter(ThemeBackend.red, 1.08) : ThemeBackend.red
 
                     SequentialAnimation on opacity {
-                        running: root.isRecording
+                        running: root.isRecording && root.visible && (!root.widget || root.widget.moduleActive)
                         loops: Animation.Infinite
+                        onRunningChanged: if (!running) recDot.opacity = 1.0
                         NumberAnimation { to: 0.3; duration: 600; easing.type: Easing.InOutSine }
                         NumberAnimation { to: 1.0; duration: 600; easing.type: Easing.InOutSine }
                     }
