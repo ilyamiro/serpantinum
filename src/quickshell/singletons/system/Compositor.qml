@@ -348,20 +348,23 @@ Item {
         return false;
     }
 
-    function workspaceCountFor(outputName, fallbackCount) {
+    // indexOffset: workspaces before this output's block when numbering per monitor,
+    // so ids are compared against the count as positions inside the block
+    function workspaceCountFor(outputName, fallbackCount, indexOffset) {
         let rev = root.workspacesRevision;
         if (rev < 0) return 2;
 
         let base = (fallbackCount !== undefined && fallbackCount !== null && Number(fallbackCount) > 0) ? Math.floor(Number(fallbackCount)) : 8;
-        let act = activeWorkspaceIndexFor(outputName);
+        let offset = Number(indexOffset) > 0 ? Math.floor(Number(indexOffset)) : 0;
+        let act = activeWorkspaceIndexFor(outputName) - offset;
         let count = base;
         if (act >= count) count = act + 1;
         if (root.name === "niri" && NiriState.maxWorkspaceIndex >= count) count = NiriState.maxWorkspaceIndex + 1;
         if (root.name === "hyprland" && typeof Hyprland !== "undefined" && Hyprland.workspaces && Hyprland.workspaces.values) {
             for (let ws of Hyprland.workspaces.values) {
-                if (!ws || ws.id <= count) continue;
+                if (!ws || ws.id - offset <= count) continue;
                 if (outputName && (!ws.monitor || ws.monitor.name !== outputName)) continue;
-                if (root.isWorkspaceOccupied(outputName, ws.id - 1)) count = ws.id;
+                if (root.isWorkspaceOccupied(outputName, ws.id - 1)) count = ws.id - offset;
             }
         }
         if (root.name === "sway") {

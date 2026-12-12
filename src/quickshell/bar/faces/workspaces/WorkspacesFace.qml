@@ -75,7 +75,7 @@ BarFaceBase {
     property int workspaceCount: {
         let rev = Compositor.workspacesRevision;
         if (rev < 0) return 2;
-        let count = Compositor.workspaceCountFor(myOutput, baseWorkspaceCount);
+        let count = Compositor.workspaceCountFor(myOutput, baseWorkspaceCount, perMonitorNumbering ? hyprBase : 0);
         if (blockSize > 0) count = Math.min(count, blockSize);
         return Math.max(2, count);
     }
