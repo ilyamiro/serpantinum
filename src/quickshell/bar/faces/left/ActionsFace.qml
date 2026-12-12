@@ -23,7 +23,7 @@ BarFaceBase {
     readonly property bool iconOnly: menuStyle === "icon"
     readonly property bool xmas: menuStyle === "christmas"
     readonly property real px: s(10) / 10
-    readonly property bool decorActive: showLayout && moduleActive && root.visible
+    readonly property bool decorActive: showLayout && moduleActive && root.visible && (!barWindow || barWindow.isRevealed !== false)
 
     readonly property var helpButton: {
         let dummy = menuRepeater.count;
@@ -152,6 +152,7 @@ BarFaceBase {
                     FestiveTimeline {
                         id: swayTimeline
                         running: root.decorActive && menuBtn.visible && root.xmas
+                        hold: true
                     }
 
                     Rectangle {
@@ -177,6 +178,7 @@ BarFaceBase {
                         FestiveTimeline {
                             id: haloTimeline
                             running: halo.visible && root.decorActive
+                            hold: true
                         }
                     }
 
@@ -198,6 +200,7 @@ BarFaceBase {
                             FestiveTimeline {
                                 id: wispTimeline
                                 running: root.decorActive && root.xmas && root.visible
+                                hold: true
                             }
                         }
                     }
