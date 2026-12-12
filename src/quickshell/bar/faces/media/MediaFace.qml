@@ -59,7 +59,7 @@ BarFaceBase {
         let base = isCompact ? Qt.lighter(ThemeBackend.surface0, 1.18) : ThemeBackend.surface0;
         return isChristmas ? Qt.tint(base, Qt.rgba(Festive.green.r, Festive.green.g, Festive.green.b, 0.2)) : base;
     }
-    readonly property bool christmasRunning: isChristmas && isFaceVisible && root.visible && moduleActive && (!barWindow || (barWindow.visible !== false && barWindow.isStartupReady !== false))
+    readonly property bool christmasRunning: isChristmas && isFaceVisible && root.visible && moduleActive && barShown && (!barWindow || (barWindow.visible !== false && barWindow.isStartupReady !== false))
     readonly property var progressPlayer: isVertical ? targetPlayer : player
     readonly property real playProgress: {
         if (isPreview) return 0.42;

@@ -135,7 +135,7 @@ BarPillFaceBase {
                     compact: root.isCompact
                     hovered: volPill.isHoveredOrHighlighted
                     active: volPill.isActive
-                    running: root.isFaceVisible
+                    running: root.isFaceVisible && root.barShown
                     mirrored: I18n.rtl
                     seed: 37
                     bulbColor: Festive.green
@@ -167,7 +167,7 @@ BarPillFaceBase {
                     compact: root.isCompact
                     hovered: volSide.isHoveredOrHighlighted
                     active: root.isSoundActive
-                    running: root.isFaceVisible
+                    running: root.isFaceVisible && root.barShown
                     mirrored: I18n.rtl
                     seed: 37
                     bulbColor: Festive.green

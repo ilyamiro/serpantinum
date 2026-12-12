@@ -27,7 +27,7 @@ Item {
 
     readonly property bool animate: {
         if (!widget || !face.visible) return false;
-        if (widget.moduleActive === false) return false;
+        if (widget.moduleActive === false || widget.barShown === false) return false;
         let bw = widget.barWindow;
         return !bw || bw.isStartupReady === undefined || Boolean(bw.isStartupReady);
     }

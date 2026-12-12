@@ -121,7 +121,7 @@ Item {
 
     FestiveTimeline {
         id: twinkleTimeline
-        running: Boolean(face.visible && face.widget && face.widget.moduleActive
+        running: Boolean(face.visible && face.widget && face.widget.moduleActive && face.widget.barShown !== false
             && face.activeIdx >= 0
             && (!face.widget.barWindow || face.widget.barWindow.isStartupReady !== false))
     }

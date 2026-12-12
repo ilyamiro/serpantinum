@@ -30,7 +30,7 @@ BarFaceBase {
     readonly property bool showIcon: Boolean(readSetting("weatherShowIcon", "", true))
     readonly property bool iconShown: showIcon && !isWeatherLoading && weatherIcon !== ""
 
-    readonly property bool animateDecor: isChristmas && visible && moduleActive && (!barWindow || barWindow.isStartupReady === undefined || Boolean(barWindow.isStartupReady))
+    readonly property bool animateDecor: isChristmas && visible && moduleActive && barShown && (!barWindow || barWindow.isStartupReady === undefined || Boolean(barWindow.isStartupReady))
     readonly property bool showHolly: isChristmas && !isVertical && !isCompact && !isWeatherLoading
     readonly property real decorU: s(10) / 10 * (isCompact ? 0.86 : 1)
 

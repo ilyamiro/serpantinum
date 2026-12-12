@@ -200,6 +200,7 @@ Scope {
                         }
 
                         readonly property bool isRevealed: autohideCtrl.isRevealed
+                        readonly property bool contentShown: isRevealed || barLayout.opacity > 0
                         readonly property bool positionChanging: autohideCtrl.positionChanging
 
                         Timer {

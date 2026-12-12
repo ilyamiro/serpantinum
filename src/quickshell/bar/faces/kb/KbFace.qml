@@ -121,7 +121,7 @@ BarPillFaceBase {
                     compact: root.isCompact
                     hovered: kbPill.isHoveredOrHighlighted
                     active: false
-                    running: root.isFaceVisible
+                    running: root.isFaceVisible && root.barShown
                     mirrored: I18n.rtl
                     seed: 41
                     bulbColor: Festive.red
@@ -155,7 +155,7 @@ BarPillFaceBase {
                     compact: root.isCompact
                     hovered: kbSide.isHoveredOrHighlighted
                     active: false
-                    running: root.isFaceVisible
+                    running: root.isFaceVisible && root.barShown
                     mirrored: I18n.rtl
                     seed: 41
                     bulbColor: Festive.red

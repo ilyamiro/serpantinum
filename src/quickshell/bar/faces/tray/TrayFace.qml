@@ -25,7 +25,7 @@ BarFaceBase {
     readonly property string trayStyle: String(readSetting("trayStyle", "", "default"))
     readonly property bool isChristmas: trayStyle === "christmas"
     readonly property bool isHalloween: trayStyle === "halloween"
-    readonly property bool decorRunning: (isChristmas || isHalloween) && showLayout && root.visible && moduleActive && (!barWindow || barWindow.visible !== false)
+    readonly property bool decorRunning: (isChristmas || isHalloween) && showLayout && root.visible && moduleActive && barShown && (!barWindow || barWindow.visible !== false)
     readonly property var decorKinds: ["hat", "holly", "snow", "bow", "star", "bell"]
     readonly property var halloweenKinds: ["pumpkin", "bat", "spider", "hat", "ghost", "web"]
     readonly property var christmasByCategory: ({ "music": "bell", "chat": "bow", "games": "hat", "network": "snow", "updates": "star" })

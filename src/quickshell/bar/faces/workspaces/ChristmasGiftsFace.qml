@@ -37,7 +37,7 @@ Item {
         return Qt.rgba(a.r + (b.r - a.r) * t, a.g + (b.g - a.g) * t, a.b + (b.b - a.b) * t, a.a + (b.a - a.a) * t);
     }
 
-    readonly property bool animating: Boolean(face.visible && face.widget && face.widget.moduleActive
+    readonly property bool animating: Boolean(face.visible && face.widget && face.widget.moduleActive && face.widget.barShown !== false
         && face.activeIdx >= 0
         && (!face.widget.barWindow || face.widget.barWindow.isStartupReady !== false))
 
