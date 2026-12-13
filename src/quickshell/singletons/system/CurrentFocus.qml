@@ -1,7 +1,6 @@
 pragma Singleton
 import QtQuick
 import Quickshell
-import Quickshell.Wayland
 import Quickshell.Hyprland
 import "../../"
 
@@ -39,8 +38,6 @@ RefCountedService {
             _syncHyprlandToplevelTarget();
             _syncWaylandToplevelTarget();
             Hyprland.refreshToplevels();
-        } else {
-            _syncWaylandToplevelTarget();
         }
         update();
     }
@@ -84,15 +81,6 @@ RefCountedService {
             ? root._hyprTitleOverride
             : (t.title || waylandTitle || ipc.title || ipc.initialTitle);
         setWindow(cls, title);
-    }
-
-    function updateWayland() {
-        let t = (typeof ToplevelManager !== "undefined") ? ToplevelManager.activeToplevel : null;
-        if (!t) {
-            setDesktop();
-            return;
-        }
-        setWindow(t.appId || "", t.title || "");
     }
 
     function updateNiri() {
@@ -146,7 +134,7 @@ RefCountedService {
         else if (Compositor.name === "umbriel") updateUmbriel();
         else if (Compositor.name === "sway") updateSway();
         else if (Compositor.name === "hyprland") updateHyprland();
-        else updateWayland();
+        else setDesktop();
     }
 
     function _syncHyprlandToplevelTarget() {
@@ -156,12 +144,7 @@ RefCountedService {
     }
 
     function _syncWaylandToplevelTarget() {
-        let raw = null;
-        if (Compositor.name === "hyprland" && typeof Hyprland !== "undefined") {
-            raw = Hyprland.activeToplevel ? Hyprland.activeToplevel.wayland : null;
-        } else if (Compositor.name !== "niri" && Compositor.name !== "mango" && Compositor.name !== "umbriel" && Compositor.name !== "sway" && typeof ToplevelManager !== "undefined") {
-            raw = ToplevelManager.activeToplevel;
-        }
+        let raw = (Compositor.name === "hyprland" && typeof Hyprland !== "undefined" && Hyprland.activeToplevel) ? Hyprland.activeToplevel.wayland : null;
         let t = (raw !== undefined && raw !== null) ? raw : null;
         if (waylandToplevelConn.target !== t) waylandToplevelConn.target = t;
     }
@@ -231,35 +214,21 @@ RefCountedService {
     }
 
     Connections {
-        target: (Compositor.name !== "hyprland" && Compositor.name !== "niri" && Compositor.name !== "mango" && Compositor.name !== "umbriel" && Compositor.name !== "sway" && typeof ToplevelManager !== "undefined") ? ToplevelManager : null
-        enabled: root.active
-        function onActiveToplevelChanged() {
-            root._syncWaylandToplevelTarget();
-            root.updateWayland();
-        }
-    }
-
-    Connections {
         id: waylandToplevelConn
         target: null
         enabled: root.active
         function onTitleChanged() {
-            if (Compositor.name === "hyprland") {
-                let t = Hyprland.activeToplevel;
-                let wt = waylandToplevelConn.target;
-                if (t && t.address && wt) {
-                    root._hasHyprTitleOverride = true;
-                    root._hyprTitleAddr = root._normAddr(t.address);
-                    root._hyprTitleOverride = wt.title || "";
-                }
-                root.updateHyprland();
-            } else {
-                root.updateWayland();
+            let t = Hyprland.activeToplevel;
+            let wt = waylandToplevelConn.target;
+            if (t && t.address && wt) {
+                root._hasHyprTitleOverride = true;
+                root._hyprTitleAddr = root._normAddr(t.address);
+                root._hyprTitleOverride = wt.title || "";
             }
+            root.updateHyprland();
         }
         function onAppIdChanged() {
-            if (Compositor.name === "hyprland") root.updateHyprland();
-            else root.updateWayland();
+            root.updateHyprland();
         }
     }
 
