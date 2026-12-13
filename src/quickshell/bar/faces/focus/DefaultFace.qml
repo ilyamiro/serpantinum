@@ -85,8 +85,9 @@ Item {
 
                     property string targetText: face.displayText
                     onTargetTextChanged: {
-                        if (face.isVertical) return;
-                        if (titleTextMain.text === "" || targetText === "") {
+                        if (face.isVertical || !face.visible || titleTextMain.text === "" || targetText === "") {
+                            if (titleFadeAnim.running) titleFadeAnim.stop();
+                            titleTextMain.opacity = 1.0;
                             titleTextMain.text = targetText;
                             return;
                         }
