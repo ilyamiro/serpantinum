@@ -13,6 +13,7 @@ Item {
     property bool sysPanelOpen: false
     property real lastNotifTime: 0
     property bool _isBatchUpdating: false
+    readonly property int maxHistory: 150
 
     ListModel { id: historyModel }
     ListModel { id: popupsModel }
@@ -189,7 +190,6 @@ Item {
                 "actionsJson": nData.actionsJson,
                 "hasActions": nData.hasActions,
                 "uid": nData.uid,
-                "notif": nData.notif,
                 "timestamp": ts,
                 "urgency": nData.urgency,
                 "read": nData.read
@@ -260,6 +260,16 @@ Item {
             if (!root._isBatchUpdating) {
                 root.rebuildGroups();
             }
+        }
+    }
+
+    function trimHistory() {
+        while (historyModel.count > root.maxHistory) {
+            let uid = historyModel.get(historyModel.count - 1).uid;
+            let n = root.liveNotifs[uid];
+            delete root.liveNotifs[uid];
+            historyModel.remove(historyModel.count - 1, 1);
+            if (n) n.expire();
         }
     }
 
@@ -442,7 +452,11 @@ Item {
                 "read":        false
             };
 
+            root._isBatchUpdating = true;
             historyModel.insert(0, notifData);
+            root.trimHistory();
+            root._isBatchUpdating = false;
+            root.rebuildGroups();
 
             if (!root.isStartup && !root.sysPanelOpen) {
                 let newPopup = {
