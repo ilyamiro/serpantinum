@@ -141,6 +141,10 @@ class UpdatePaths:
         return self.update_state_dir / "activation.json"
 
     @property
+    def clean_stop_file(self) -> Path:
+        return self.update_state_dir / "clean_stop"
+
+    @property
     def migrations_applied_file(self) -> Path:
         return self.update_state_dir / "migrations.applied"
 

@@ -44,6 +44,17 @@ These environment variables are read only by the update engine and shell integra
 | `SERPANTINUM_OS_RELEASE` | Override `/etc/os-release` path in host tests | `/etc/os-release` |
 | `SERPANTINUM_DAEMON_PID_FILE` | Override the daemon PID file path in host tests | `$XDG_RUNTIME_DIR/serpantinumd.pid` |
 
+## Start confirmation
+
+A new tree stays unconfirmed until the shell has run for `SERPANTINUM_UPDATE_CONFIRM_DELAY` seconds. It is rolled back with one of these reasons:
+
+- `start_failed`: Quickshell exited on its own within the crash window while the session was still alive. The log line includes its exit code.
+- `never_confirmed`: two earlier starts ended without a confirmation.
+
+A start that is stopped on purpose within the crash window (restart, logout, reboot, or a `SIGHUP`, `SIGINT` or `SIGTERM` sent to Quickshell) leaves a `clean_stop` marker in the update state directory, and the next `preflight` takes that start off the count.
+
+When both trees have the same version, `rolled_back_from` and `rolled_back_to` also name the commits, for example `2.7.3 (f231d6a)`.
+
 ## Migrations note
 
 Rollback switches `current` back to `previous` without undoing already-applied migrations. Migration scripts must back up every file they modify (using `backup_file` from `migrate_lib.sh`) and keep user configuration readable by the previous release whenever possible.

@@ -21,6 +21,8 @@ for extra in (str(INSTALL_DIR), str(UPDATE_DIR), str(TEST_DIR)):
         sys.path.insert(0, extra)
 
 import activation
+import deploy_local
+import engine
 import fixture
 import migrations
 import stage
@@ -215,6 +217,68 @@ class TestActivationMigrationsTelemetry(unittest.TestCase):
             self.assertEqual(st["state"], "rolled_back")
             self.assertEqual(st["rolled_back_from"], "2.7.1")
             self.assertEqual(st["rolled_back_to"], "2.7.0")
+            self.assertEqual(st["rollback_reason"], "never_confirmed")
+
+    def deploy_two_builds_of_one_version(self, root: Path):
+        repo = make_repo_with_telemetry(root, version="2.7.3", system_rev=1)
+        upaths, _ = tsb.install_initial_tree(root, repo, version="2.7.3", system_rev=1)
+        commits = []
+        for name in ("first", "second"):
+            (repo / "src" / "build.txt").write_text(name, encoding="utf-8")
+            tsb.run_git(repo, "add", "-A")
+            tsb.run_git(repo, "commit", "-m", f"chore: {name}")
+            commits.append(tsb.run_git(repo, "rev-parse", "HEAD"))
+            deploy_local.deploy_local(upaths, repo, "2.7.3", commits[-1])
+        return upaths, commits
+
+    def start(self, upaths) -> str:
+        action = activation.preflight(upaths, qs_probe=False, ski_probe=False)
+        if action != "rollback":
+            activation.post_activate(upaths)
+        return action
+
+    def test_clean_stops_do_not_count_as_failed_starts(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            upaths, _ = self.deploy_two_builds_of_one_version(Path(tmp))
+            current = os.readlink(upaths.current_link)
+            for _ in range(5):
+                self.assertEqual(self.start(upaths), "run")
+                self.assertFalse(upaths.clean_stop_file.exists())
+                upaths.clean_stop_file.touch()
+            self.assertEqual(self.start(upaths), "run")
+            self.assertEqual(activation.read_activation(upaths)["started"], 1)
+            self.assertEqual(self.start(upaths), "run")
+            self.assertEqual(self.start(upaths), "rollback")
+            self.assertNotEqual(os.readlink(upaths.current_link), current)
+
+    def test_stale_clean_stop_marker_never_goes_below_zero(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            upaths, _ = self.deploy_two_builds_of_one_version(Path(tmp))
+            upaths.clean_stop_file.touch()
+            self.assertEqual(activation.preflight(upaths, qs_probe=False, ski_probe=False), "run")
+            self.assertEqual(activation.read_activation(upaths)["started"], 0)
+            self.assertFalse(upaths.clean_stop_file.exists())
+            activation.clear_activation(upaths)
+            upaths.clean_stop_file.touch()
+            self.assertEqual(activation.preflight(upaths, qs_probe=False, ski_probe=False), "run")
+            self.assertFalse(upaths.clean_stop_file.exists())
+
+    def test_same_version_rollback_names_commits_and_exit_code(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            upaths, (good, bad) = self.deploy_two_builds_of_one_version(Path(tmp))
+            args = ["rollback", "--reason", "start_failed", "--exit-code", "139"]
+            args += ["--base", str(upaths.base), "--state", str(upaths.state_dir)]
+            self.assertEqual(engine.main(args), 0)
+            st = status.read_status(upaths.status_file)
+            self.assertEqual(st["rolled_back_from"], f"2.7.3 ({bad[:7]})")
+            self.assertEqual(st["rolled_back_to"], f"2.7.3 ({good[:7]})")
+            self.assertEqual(st["current"], "2.7.3")
+            self.assertIn(
+                f"rolled back from 2.7.3 ({bad[:7]}) to 2.7.3 ({good[:7]}) (reason=start_failed, exit_code=139)",
+                upaths.log_file.read_text(encoding="utf-8"),
+            )
+            self.assertEqual(upaths.blocked_file.read_text(encoding="utf-8").strip(), "2.7.3")
+            self.assertIn('SERPANTINUM_VERSION="2.7.3"', upaths.version_state_file.read_text(encoding="utf-8"))
 
     def test_system_tier_blocks_activation_until_satisfied(self):
         with tempfile.TemporaryDirectory() as tmp:

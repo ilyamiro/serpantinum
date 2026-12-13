@@ -318,6 +318,9 @@ if [ "$COMMAND" == "start" ]; then
     STOP_REQUESTED=false
     LAUNCH_PID=""
     QS_PID=""
+    QS_START_TIME=""
+    START_COUNTED=false
+    CRASH_WINDOW="${SERPANTINUM_UPDATE_CRASH_WINDOW:-30}"
 
     stop_children() {
         local group
@@ -380,8 +383,26 @@ if [ "$COMMAND" == "start" ]; then
         [ -S "$sock" ]
     }
 
+    within_crash_window() {
+        [ -z "$QS_START_TIME" ] || [ $(( $(date +%s) - QS_START_TIME )) -lt "$CRASH_WINDOW" ]
+    }
+
+    mark_clean_stop() {
+        [ "$START_COUNTED" = true ] && [ -f "$UPDATE_STATE_DIR/activation.json" ] || return 0
+        within_crash_window || return 0
+        : > "$UPDATE_STATE_DIR/clean_stop"
+    }
+
+    stopped_by_signal() {
+        case "$1" in
+            129|130|143) return 0 ;;
+        esac
+        return 1
+    }
+
     on_signal() {
         STOP_REQUESTED=true
+        mark_clean_stop
         cleanup
     }
 
@@ -399,6 +420,7 @@ if [ "$COMMAND" == "start" ]; then
             exec_current_daemon
         fi
         if [ -f "$UPDATE_STATE_DIR/activation.json" ]; then
+            START_COUNTED=true
             post_action="$(python3 -I "$ENGINE_PY" post-activate --base "$BASE_DIR" --state "$STATE_DIR_ROOT" 2>>"$UPDATE_STATE_DIR/update.log" || echo "ok")"
             if [ "$post_action" = "rollback" ]; then
                 exec_current_daemon
@@ -457,15 +479,16 @@ if [ "$COMMAND" == "start" ]; then
         echo $$ > "$LEGACY_PID_FILE" 2>/dev/null
     done
 
-    if [ "$STOP_REQUESTED" = false ] && [ -n "$BASE_DIR" ] && [ -f "$UPDATE_STATE_DIR/activation.json" ] && [ -f "$ENGINE_PY" ]; then
-        crash_window="${SERPANTINUM_UPDATE_CRASH_WINDOW:-30}"
-        elapsed=$(( $(date +%s) - QS_START_TIME ))
-        if [ "$elapsed" -lt "$crash_window" ]; then
-            sleep "${SERPANTINUM_UPDATE_SESSION_GRACE:-2}" &
-            wait $!
-        fi
-        if [ "$elapsed" -lt "$crash_window" ] && [ "$STOP_REQUESTED" = false ] && session_is_alive; then
-            if python3 -I "$ENGINE_PY" rollback --reason start_failed --base "$BASE_DIR" --state "$STATE_DIR_ROOT" 2>>"$UPDATE_STATE_DIR/update.log"; then
+    wait "$QS_PID" 2>/dev/null
+    QS_EXIT=$?
+
+    if [ "$STOP_REQUESTED" = false ] && [ "$START_COUNTED" = true ] && [ -f "$UPDATE_STATE_DIR/activation.json" ] && within_crash_window; then
+        sleep "${SERPANTINUM_UPDATE_SESSION_GRACE:-2}" &
+        wait $!
+        if stopped_by_signal "$QS_EXIT" || ! session_is_alive; then
+            mark_clean_stop
+        elif [ "$STOP_REQUESTED" = false ]; then
+            if python3 -I "$ENGINE_PY" rollback --reason start_failed --exit-code "$QS_EXIT" --base "$BASE_DIR" --state "$STATE_DIR_ROOT" 2>>"$UPDATE_STATE_DIR/update.log"; then
                 stop_children
                 exec_current_daemon
             fi

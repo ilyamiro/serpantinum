@@ -104,6 +104,17 @@ def _tree_version_and_commit(tree_dir: Path) -> tuple[str | None, str | None]:
     return None, None
 
 
+def _rollback_labels(
+    failed_ver: str | None,
+    failed_commit: str | None,
+    restored_ver: str | None,
+    restored_commit: str | None,
+) -> tuple[str | None, str | None]:
+    if failed_ver and failed_ver == restored_ver and failed_commit and restored_commit:
+        return f"{failed_ver} ({failed_commit[:7]})", f"{restored_ver} ({restored_commit[:7]})"
+    return failed_ver, restored_ver
+
+
 def is_pending_activatable(
     paths: UpdatePaths,
     pending_dir: Path,
@@ -150,6 +161,7 @@ def _do_rollback_unlocked(
     reason: str,
     logger: UpdateLogger,
     record_blocked: bool = True,
+    exit_code: int | None = None,
 ) -> int:
     prev_rel = read_link_target(paths.previous_link)
     cur_rel = read_link_target(paths.current_link)
@@ -163,8 +175,9 @@ def _do_rollback_unlocked(
         logger.error(f"rollback failed: previous target missing ({prev_dir})")
         return 1
 
-    failed_ver, _ = _tree_version_and_commit(cur_dir)
+    failed_ver, failed_commit = _tree_version_and_commit(cur_dir)
     restored_ver, restored_commit = _tree_version_and_commit(prev_dir)
+    failed_label, restored_label = _rollback_labels(failed_ver, failed_commit, restored_ver, restored_commit)
 
     atomic_symlink(paths.current_link, prev_rel)
     atomic_symlink(paths.previous_link, cur_rel)
@@ -188,14 +201,15 @@ def _do_rollback_unlocked(
             "state": "rolled_back",
             "kind": "script",
             "current": restored_ver,
-            "rolled_back_from": failed_ver,
-            "rolled_back_to": restored_ver,
+            "rolled_back_from": failed_label,
+            "rolled_back_to": restored_label,
             "rollback_reason": reason,
             "error_code": err_code,
             "error_message": err_msg,
         },
     )
-    logger.warn(f"rolled back from {failed_ver} to {restored_ver} (reason={reason})")
+    detail = f"reason={reason}" if exit_code is None else f"reason={reason}, exit_code={exit_code}"
+    logger.warn(f"rolled back from {failed_label} to {restored_label} ({detail})")
     return 0
 
 
@@ -208,8 +222,14 @@ def preflight(
     logger = logger or UpdateLogger(paths.log_file, paths.log_rotated_file)
     with UpdateLock(paths.lock_file, blocking=True, timeout=LOCK_TIMEOUT_SEC):
         act = read_activation(paths)
+        if paths.clean_stop_file.is_file():
+            if act is not None and int(act.get("started", 0)) > 0:
+                act["started"] = int(act["started"]) - 1
+                write_activation(paths, act)
+            paths.clean_stop_file.unlink()
+
         if act is not None and not act.get("confirmed") and int(act.get("started", 0)) >= 2:
-            if _do_rollback_unlocked(paths, reason="start_failed", logger=logger) == 0:
+            if _do_rollback_unlocked(paths, reason="never_confirmed", logger=logger) == 0:
                 return "rollback"
             clear_activation(paths)
             return "run"
@@ -335,10 +355,15 @@ def confirm(paths: UpdatePaths, logger: UpdateLogger | None = None) -> int:
         return 0
 
 
-def rollback(paths: UpdatePaths, reason: str = "manual", logger: UpdateLogger | None = None) -> int:
+def rollback(
+    paths: UpdatePaths,
+    reason: str = "manual",
+    logger: UpdateLogger | None = None,
+    exit_code: int | None = None,
+) -> int:
     logger = logger or UpdateLogger(paths.log_file, paths.log_rotated_file)
     with UpdateLock(paths.lock_file, blocking=True, timeout=LOCK_TIMEOUT_SEC):
-        return _do_rollback_unlocked(paths, reason=reason, logger=logger)
+        return _do_rollback_unlocked(paths, reason=reason, logger=logger, exit_code=exit_code)
 
 
 def apply_update(paths: UpdatePaths, logger: UpdateLogger | None = None) -> int:

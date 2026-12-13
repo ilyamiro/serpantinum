@@ -126,9 +126,36 @@ class TestCrashGuardSessionCheck(unittest.TestCase):
 
     def test_crash_guard_waits_for_logout_signals_and_checks_session(self):
         body = DAEMON.read_text(encoding="utf-8")
-        guard = body[body.index('crash_window="${SERPANTINUM_UPDATE_CRASH_WINDOW:-30}"'):]
+        guard = body[body.index("QS_EXIT=$?"):]
         self.assertLess(guard.index("wait $!"), guard.index("rollback --reason start_failed"))
-        self.assertIn('[ "$STOP_REQUESTED" = false ] && session_is_alive', guard)
+        self.assertLess(guard.index("! session_is_alive"), guard.index("rollback --reason start_failed"))
+        self.assertLess(guard.index("stopped_by_signal"), guard.index("rollback --reason start_failed"))
+
+    def test_clean_stop_marker_only_for_counted_unconfirmed_early_stops(self):
+        body = DAEMON.read_text(encoding="utf-8")
+        src = "".join(
+            re.search(rf"^    {name}\(\) \{{\n.*?^    \}}\n", body, re.S | re.M).group(0)
+            for name in ("within_crash_window", "mark_clean_stop")
+        )
+        cases = (
+            ("true", "0", True, True),
+            ("true", "", True, True),
+            ("true", "31", True, False),
+            ("false", "0", True, False),
+            ("true", "0", False, False),
+        )
+        for counted, age, has_activation, expected in cases:
+            with self.subTest(counted=counted, age=age, has_activation=has_activation):
+                with tempfile.TemporaryDirectory() as tmp:
+                    if has_activation:
+                        (Path(tmp) / "activation.json").write_text("{}", encoding="utf-8")
+                    began = f"$(( $(date +%s) - {age} ))" if age else ""
+                    script = (
+                        f'{src}START_COUNTED={counted}\nCRASH_WINDOW=30\nUPDATE_STATE_DIR="$1"\n'
+                        f'QS_START_TIME={began}\nmark_clean_stop\n'
+                    )
+                    subprocess.run(["bash", "-c", script, "_", tmp], check=True)
+                    self.assertEqual((Path(tmp) / "clean_stop").exists(), expected)
 
 
 class TestDaemonSingleInstance(unittest.TestCase):
