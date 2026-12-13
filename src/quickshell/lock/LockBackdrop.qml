@@ -57,8 +57,7 @@ Item {
             source: (screenRoot.currentFreezePath !== "" && screenRoot.root.freezeTimestamp !== "") ? ("file://" + screenRoot.currentFreezePath) : ""
             fillMode: Image.PreserveAspectCrop
             asynchronous: false
-            cache: false
-            sourceSize: Qt.size(Math.ceil(parent.width * (Screen.devicePixelRatio || 1)), Math.ceil(parent.height * (Screen.devicePixelRatio || 1)))
+            cache: true
             opacity: (status === Image.Ready && source.toString() !== "") ? 1.0 : 0.0
 
             onStatusChanged: {
@@ -126,8 +125,7 @@ Item {
             source: (screenRoot.currentFreezePath !== "" && screenRoot.root.freezeTimestamp !== "") ? ("file://" + screenRoot.currentFreezePath) : ""
             fillMode: Image.PreserveAspectCrop
             asynchronous: false
-            cache: false
-            sourceSize: Qt.size(Math.ceil(parent.width * (Screen.devicePixelRatio || 1)), Math.ceil(parent.height * (Screen.devicePixelRatio || 1)))
+            cache: true
             opacity: (screenRoot.inputActive && backdrop.showFrozenDesktop && status === Image.Ready && source.toString() !== "") ? 1.0 : 0.0
 
             Behavior on opacity {
