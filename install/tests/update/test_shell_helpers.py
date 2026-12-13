@@ -207,6 +207,47 @@ class TestDaemonSingleInstance(unittest.TestCase):
             self.assertNotRegex(script.read_text(encoding="utf-8"), r'rm -f "[^"]*(serpantinumd\.lock|DAEMON_LOCK_FILE)', script.name)
 
 
+class TestFirstLaunchOnUsedInstalls(unittest.TestCase):
+    def run_helper(self, home: Path, action: str) -> str:
+        env = {"PATH": os.environ.get("PATH", ""), "HOME": str(home), "XDG_RUNTIME_DIR": str(home / "run")}
+        script = REPO / "src" / "scripts" / "first_launch.sh"
+        return subprocess.run(["bash", str(script), action], env=env, capture_output=True, text=True).stdout.strip()
+
+    def first_start(self, existing: tuple) -> tuple[Path, Path, str]:
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        home = Path(tmp.name)
+        state = home / ".local" / "state" / "serpantinum"
+        state.mkdir(parents=True)
+        for name in existing:
+            (state / name).touch()
+        self.run_helper(home, "--skip-if-already-used")
+        self.assertTrue((state / "first-launch-checked").exists())
+        return home, state, self.run_helper(home, "--check").split("|")[0]
+
+    def test_used_install_without_the_done_marker_is_skipped(self):
+        for marker in ("niri-overview-migrated", "easyeffects-migrated", "cliphist-migrated"):
+            with self.subTest(marker=marker):
+                self.assertEqual(self.first_start((marker,))[2], "SKIP")
+
+    def test_fresh_install_still_gets_the_first_launch(self):
+        self.assertEqual(self.first_start(())[2], "FIRST")
+        self.assertEqual(self.first_start(("cliphist-migrated", "first-launch-checked"))[2], "FIRST")
+
+    def test_first_launch_can_still_be_replayed_after_the_check(self):
+        home, state, result = self.first_start(("cliphist-migrated",))
+        self.assertEqual(result, "SKIP")
+        self.run_helper(home, "--reset")
+        self.run_helper(home, "--skip-if-already-used")
+        self.assertEqual(self.run_helper(home, "--check").split("|")[0], "FIRST")
+
+    def test_installer_marks_the_check_done_when_it_requests_a_first_launch(self):
+        for name in ("install.sh", "modules/step_runner.sh"):
+            body = (REPO / "install" / name).read_text(encoding="utf-8")
+            block = body[body.index("/first_launch.done"):]
+            self.assertIn("serpantinum/first-launch-checked", block[: block.index("fi\n")], name)
+
+
 class TestWhatsNewCheck(unittest.TestCase):
     def check(self, installed: str, release: str, seen: str | None) -> str:
         with tempfile.TemporaryDirectory() as tmp:

@@ -434,6 +434,8 @@ if [ "$COMMAND" == "start" ]; then
 
     [ "$VERBOSE" = true ] && echo "$(t "daemon.launching")"
 
+    [ -f "$STATE_DIR_ROOT/first-launch-checked" ] || bash "$SERPANTINUM_DIR/scripts/first_launch.sh" --skip-if-already-used 8>&- 9>&- >/dev/null 2>&1
+
     (
         [ -f "$STATE_DIR_ROOT/niri-overview-migrated" ] || bash "$SERPANTINUM_DIR/scripts/migrate_niri_overview.sh"
         [ -f "$STATE_DIR_ROOT/easyeffects-migrated" ] || bash "$SERPANTINUM_DIR/scripts/migrate_easyeffects.sh"

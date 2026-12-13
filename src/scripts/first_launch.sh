@@ -8,6 +8,7 @@ source "$SCRIPT_DIR/config.sh" 2>/dev/null || true
 
 STATE_DIR="${QS_STATE_DIR:-$HOME/.local/state/serpantinum}"
 FLAG_FILE="$STATE_DIR/first_launch.done"
+CHECKED_FILE="$STATE_DIR/first-launch-checked"
 
 check_status() {
     mkdir -p "$STATE_DIR"
@@ -48,6 +49,18 @@ open_guide() {
     fi
 }
 
+skip_if_already_used() {
+    [ -f "$CHECKED_FILE" ] && return
+    mkdir -p "$STATE_DIR"
+    local marker
+    for marker in niri-overview-migrated easyeffects-migrated cliphist-migrated; do
+        if [ ! -f "$FLAG_FILE" ] && [ -f "$STATE_DIR/$marker" ]; then
+            touch "$FLAG_FILE"
+        fi
+    done
+    touch "$CHECKED_FILE"
+}
+
 reset_state() {
     rm -f "$FLAG_FILE"
 }
@@ -55,6 +68,9 @@ reset_state() {
 case "$1" in
     --check)
         check_status
+        ;;
+    --skip-if-already-used)
+        skip_if_already_used
         ;;
     --open-guide)
         open_guide
