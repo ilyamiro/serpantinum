@@ -11,6 +11,9 @@ Scope {
     id: root
 
     property string freezeTimestamp: ""
+    property bool capturing: false
+    property string relockMode: ""
+    readonly property bool unlockStarted: root.isUnlocking || fingerprintUnlockTimer.running
     property bool staticLock: false
     property string introAnimation: "wave"
     property bool isUnlocking: false
@@ -52,6 +55,10 @@ Scope {
         return ThemeBackend.text;
     }
 
+    onUnlockStartedChanged: {
+        if (unlockStarted) Quickshell.execDetached(["rm", "-f", Caching.getRunDir("lock") + "/locked"]);
+    }
+
     function updateScreenCount() {
         root.connectedScreenCount = Quickshell.screens ? Quickshell.screens.length : 1;
     }
@@ -60,6 +67,7 @@ Scope {
         SystemInfo.fetch();
         root.updateScreenCount();
         Quickshell.execDetached(["rm", "-f", Caching.getRunDir("lock") + "/locked"]);
+        root.removeFreezeFiles("*");
         root.defaultPamDir = pam.configDirectory;
         root.defaultPamConfig = pam.config;
         noFpPamBuilder.running = true;
@@ -90,23 +98,27 @@ Scope {
             if (mons && mons.length > 0) {
                 for (let i = 0; i < mons.length; i++) {
                     let m = mons[i];
-                    cmd += "grim -o \"" + m + "\" -l 0 \"$dir/lock_freeze_" + m + "_" + ts + ".png\" & ";
+                    cmd += "timeout 3 grim -o \"" + m + "\" -l 0 \"$dir/lock_freeze_" + m + "_" + ts + ".png\" & ";
                 }
                 cmd += "wait; ";
                 let firstMon = mons[0];
                 cmd += "ln -sf \"$dir/lock_freeze_" + firstMon + "_" + ts + ".png\" \"$dir/lock_freeze_default_" + ts + ".png\" 2>/dev/null || cp -f \"$dir/lock_freeze_" + firstMon + "_" + ts + ".png\" \"$dir/lock_freeze_default_" + ts + ".png\" 2>/dev/null || true;";
             } else {
-                cmd += "grim -l 0 \"$dir/lock_freeze_default_" + ts + ".png\" || exit 1;";
+                cmd += "timeout 3 grim -l 0 \"$dir/lock_freeze_default_" + ts + ".png\" || exit 1;";
             }
             return ["bash", "-c", cmd];
         }
 
         onExited: (exitCode) => {
-            grimTimeoutTimer.stop();
+            if (!root.capturing) {
+                root.removeFreezeFiles(timeStamp);
+                return;
+            }
             if (exitCode === 0) {
                 root.freezeTimestamp = timeStamp;
             } else {
                 root.freezeTimestamp = "";
+                root.removeFreezeFiles(timeStamp);
             }
             root.doLock();
         }
@@ -116,10 +128,7 @@ Scope {
         id: grimTimeoutTimer
         interval: 500
         repeat: false
-        onTriggered: {
-            grimLockSnapProcess.running = false;
-            root.doLock();
-        }
+        onTriggered: root.doLock()
     }
 
     Process {
@@ -361,19 +370,27 @@ Scope {
         }
     }
 
+    function removeFreezeFiles(timeStamp) {
+        Quickshell.execDetached(["bash", "-c", "rm -f \"$1\"/lock_freeze_*_$2.png", "rm-freeze", Caching.getRunDir("screenshot"), timeStamp]);
+    }
+
     function lockStatic() {
+        if (root.unlockStarted) root.relockMode = "static";
         if (rootLock.locked) return;
-        grimLockSnapProcess.running = false;
-        grimTimeoutTimer.stop();
         root.staticLock = true;
         root.freezeTimestamp = "";
         root.doLock();
     }
 
     function lock() {
-        if (rootLock.locked) return;
+        if (root.unlockStarted && root.relockMode === "") root.relockMode = "normal";
+        if (rootLock.locked || root.capturing) return;
         root.staticLock = false;
         root.introAnimation = LockIntro.pick(Config.peekSetting("lockscreen", {}));
+        if (grimLockSnapProcess.running) {
+            root.doLock();
+            return;
+        }
         let ts = Date.now().toString();
         let mons = [];
         if (Quickshell.screens) {
@@ -385,12 +402,14 @@ Scope {
         }
         grimLockSnapProcess.screenNames = mons;
         grimLockSnapProcess.timeStamp = ts;
-        grimLockSnapProcess.running = false;
+        root.capturing = true;
         grimLockSnapProcess.running = true;
         grimTimeoutTimer.restart();
     }
 
     function doLock() {
+        root.capturing = false;
+        root.relockMode = "";
         grimTimeoutTimer.stop();
         SystemInfo.fetch();
         root.updateScreenCount();
@@ -434,17 +453,25 @@ Scope {
         root.stopAuth();
     }
 
+    function relock() {
+        let mode = root.relockMode;
+        root.relockMode = "";
+        if (mode === "static") root.lockStatic();
+        else if (mode === "normal") root.lock();
+    }
+
     function completeUnlock() {
-        if (!rootLock.locked) return;
+        if (!rootLock.locked || !root.isUnlocking) return;
         rootLock.locked = false;
         root.isUnlocking = false;
         passwordLockoutTimer.stop();
         root.stopAuth();
         Quickshell.execDetached(["rm", "-f", Caching.getRunDir("lock") + "/locked"]);
         if (root.freezeTimestamp !== "") {
-            Quickshell.execDetached(["bash", "-c", "rm -f " + Caching.getRunDir("screenshot") + "/lock_freeze_*_" + root.freezeTimestamp + ".png"]);
+            root.removeFreezeFiles(root.freezeTimestamp);
             root.freezeTimestamp = "";
         }
+        if (root.relockMode !== "") Qt.callLater(root.relock);
     }
 
     IpcHandler {
