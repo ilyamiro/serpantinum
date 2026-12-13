@@ -352,6 +352,7 @@ Singleton {
             return;
         }
         lastCheckFileView.reload();
+        lastCheckFileView.text();
     }
 
     Component.onCompleted: root.start()
@@ -448,6 +449,7 @@ Singleton {
         onTriggered: {
             if (root.engineScript && root.updateStateDir) {
                 activationFileView.reload();
+                activationFileView.text();
             }
         }
     }
@@ -485,6 +487,7 @@ Singleton {
         running: false
         command: ["python3", "-I", root.engineScript, "confirm"]
         onExited: function(code, status) {
+            if (code !== 0) confirmTimer.restart();
             statusFileView.reload();
         }
     }
