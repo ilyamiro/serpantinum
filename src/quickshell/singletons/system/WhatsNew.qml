@@ -58,6 +58,7 @@ Item {
             return;
         }
         seenFileView.reload();
+        seenFileView.text();
     }
 
     Connections {

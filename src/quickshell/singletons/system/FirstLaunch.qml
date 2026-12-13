@@ -32,6 +32,7 @@ Item {
         onTriggered: {
             if (doneMarkerView.path !== "") {
                 doneMarkerView.reload();
+                doneMarkerView.text();
             } else {
                 initProcess.running = true;
             }
