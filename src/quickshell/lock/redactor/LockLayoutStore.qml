@@ -15,8 +15,9 @@ QtObject {
         root.redactorOpenRequested(monitor || "");
     }
 
-    readonly property real screenW: Quickshell.screens.length > 0 ? Quickshell.screens[0].width : 1920
-    readonly property real screenH: Quickshell.screens.length > 0 ? Quickshell.screens[0].height : 1080
+    readonly property var referenceScreen: Quickshell.screens.find(s => s.width >= root.defaultPanelW && s.height >= root.defaultPanelH) || Quickshell.screens[0] || null
+    readonly property real screenW: root.referenceScreen ? root.referenceScreen.width : 1920
+    readonly property real screenH: root.referenceScreen ? root.referenceScreen.height : 1080
 
     readonly property real defaultPanelW: 1280
     readonly property real defaultPanelH: 566
@@ -40,6 +41,7 @@ QtObject {
 
     readonly property real noFingerprintShift: 69
     property bool fingerprintSupported: true
+    readonly property real defaultScale: Math.min(1, root.refW / root.defaultPanelW, root.refH / root.defaultPanelH)
 
     property real panelW: root.defaultPanelW
     property real panelH: root.defaultPanelH
@@ -117,24 +119,30 @@ QtObject {
         ];
     }
 
+    function scaledPanelItems(supported) {
+        let s = root.defaultScale;
+        return root.defaultPanelItems(supported).map(e => Object.assign(e, { ix: e.ix * s, iy: e.iy * s, iw: e.iw * s, ih: e.ih * s }));
+    }
+
     function panelMatchesDefaults(supported) {
-        let defaults = root.defaultPanelItems(supported);
+        let defaults = root.scaledPanelItems(supported);
+        if (Math.abs(root.panelW - root.defaultPanelW * root.defaultScale) > 0.5 || Math.abs(root.panelH - root.defaultPanelH * root.defaultScale) > 0.5) return false;
         if (root.panelItems.count !== defaults.length) return false;
         for (let i = 0; i < defaults.length; i++) {
             let e = root.panelItems.get(i);
             let d = defaults[i];
-            if (e.itype !== d.itype || e.ivariant !== d.ivariant || Math.round(e.ix) !== d.ix || Math.round(e.iy) !== d.iy) return false;
+            if (e.itype !== d.itype || e.ivariant !== d.ivariant || Math.round(e.ix) !== Math.round(d.ix) || Math.round(e.iy) !== Math.round(d.iy)) return false;
         }
         return true;
     }
 
     function setFingerprintSupported(supported) {
         if (supported === root.fingerprintSupported) return;
-        let followsDefaults = root.panelMatchesDefaults(root.fingerprintSupported) && root.panelW === root.defaultPanelW && root.panelH === root.defaultPanelH;
+        let followsDefaults = root.panelMatchesDefaults(root.fingerprintSupported);
         root.fingerprintSupported = supported;
         if (!followsDefaults) return;
         root.applying = true;
-        root.fill(root.panelItems, root.defaultPanelItems());
+        root.fill(root.panelItems, root.scaledPanelItems());
         root.applying = false;
         root.revision++;
     }
@@ -146,6 +154,11 @@ QtObject {
 
     function setReference(w, h) {
         if (w <= 0 || h <= 0 || (w === root.refW && h === root.refH)) return;
+        root.fitTo(w, h);
+        root.touch();
+    }
+
+    function fitTo(w, h) {
         let fitted = PresetLayout.fitLockscreen({
             screen: root.modelToJson(root.screenItems),
             items: root.modelToJson(root.panelItems),
@@ -162,7 +175,6 @@ QtObject {
         root.panelH = fitted.panel.h;
         root.refW = w;
         root.refH = h;
-        root.touch();
     }
 
     function ensureRequired(scope) {
@@ -291,15 +303,15 @@ QtObject {
 
     function applyDefaults() {
         root.applying = true;
-        root.panelW = root.defaultPanelW;
-        root.panelH = root.defaultPanelH;
+        root.refW = root.screenW;
+        root.refH = root.screenH;
+        root.panelW = root.defaultPanelW * root.defaultScale;
+        root.panelH = root.defaultPanelH * root.defaultScale;
         root.panelX = -1;
         root.panelY = -1;
         root.panelOpacity = 1.0;
-        root.refW = root.screenW;
-        root.refH = root.screenH;
         root.fill(root.screenItems, root.defaultScreenItems());
-        root.fill(root.panelItems, root.defaultPanelItems());
+        root.fill(root.panelItems, root.scaledPanelItems());
         root.applying = false;
         root.revision++;
     }
@@ -412,6 +424,7 @@ QtObject {
         else root.loadList("panel", Array.isArray(data.items) ? data.items : []);
         root.ensureRequired("screen");
         root.ensureRequired("panel");
+        if (root.panelW > root.refW || root.panelH > root.refH) root.fitTo(root.refW, root.refH);
         root.applying = false;
         root.revision++;
         return true;
