@@ -85,9 +85,8 @@ audio_build_from_source() {
     install -Dm755 "$src_dir/serpantinum-audio" "$dest_dir/serpantinum-audio"
 }
 
-hand_over_from_easyeffects() {
+start_audio_engine() {
     command -v serpantinum-audio >/dev/null 2>&1 || return 0
-    bash "$SERPANTINUM_DIR/scripts/migrate_easyeffects.sh" 2>/dev/null || true
     serpantinum-audio start >/dev/null 2>&1 || true
 }
 

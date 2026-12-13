@@ -2515,11 +2515,6 @@
       "status_running": "El demonio de serpantinum está en ejecución (PID: {PID}).",
       "status_stopped": "El demonio de serpantinum no está en ejecución.",
       "unknown_arg": "Argumento desconocido: {ARG}"
-    },
-    "app_name": "Serpantinum",
-    "easyeffects": {
-      "title": "EasyEffects sigue activado",
-      "body": "Serpantinum ahora tiene su propio motor de audio y EasyEffects puede interferir con él. Si solo usabas EasyEffects para Serpantinum, evita que se inicie al iniciar sesión."
     }
   },
   "installer": {

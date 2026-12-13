@@ -2514,11 +2514,6 @@
       "status_running": "Демонът на Serpantinum работи (PID: {PID}).",
       "status_stopped": "Демонът на Serpantinum не работи.",
       "unknown_arg": "Неизвестен аргумент: {ARG}"
-    },
-    "app_name": "Serpantinum",
-    "easyeffects": {
-      "title": "EasyEffects все още е активен",
-      "body": "Serpantinum вече има собствен аудио двигател и EasyEffects може да му пречи. Ако сте използвали EasyEffects само за Serpantinum, спрете стартирането му при вход."
     }
   },
   "installer": {

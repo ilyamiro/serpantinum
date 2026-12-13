@@ -2514,11 +2514,6 @@
       "status_running": "Serpantinum ডেমন চলছে (PID: {PID})।",
       "status_stopped": "Serpantinum ডেমন চলছে না।",
       "unknown_arg": "অজানা আর্গুমেন্ট: {ARG}"
-    },
-    "app_name": "Serpantinum",
-    "easyeffects": {
-      "title": "EasyEffects এখনো চালু আছে",
-      "body": "Serpantinum-এর এখন নিজস্ব অডিও ইঞ্জিন আছে, এবং EasyEffects এতে সমস্যা করতে পারে। আপনি যদি শুধু Serpantinum-এর জন্য EasyEffects ব্যবহার করে থাকেন, তবে লগইনে এটি অটো-স্টার্ট বন্ধ করে দিন।"
     }
   },
   "installer": {

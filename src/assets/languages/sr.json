@@ -2523,11 +2523,6 @@
       "status_running": "Serpantinum сервис је покренут (ПИД: {PID}).",
       "status_stopped": "Serpantinum сервис није покренут.",
       "unknown_arg": "Непознат аргумент: {ARG}"
-    },
-    "app_name": "Serpantinum",
-    "easyeffects": {
-      "title": "EasyEffects је још увек омогућен",
-      "body": "Serpantinum сада има сопствени аудио-погон, а EasyEffects може да омета његов рад. Ако сте EasyEffects користили само за Serpantinum, онемогућите његово покретање при пријављивању."
     }
   },
   "installer": {

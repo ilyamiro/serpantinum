@@ -179,12 +179,7 @@
       "usage": "الاستخدام: serpantinumd [start|stop|restart|status]"
     },
     "launching": "جارٍ إطلاق خدمة خلفية Serpantinum...",
-    "shutting_down": "جارٍ إيقاف خدمة خلفية Serpantinum...",
-    "app_name": "Serpantinum",
-    "easyeffects": {
-      "title": "لا يزال EasyEffects مفعّلًا",
-      "body": "أصبح لدى Serpantinum الآن محرك صوت خاص به، وقد يتعارض EasyEffects معه. إذا كنت تستخدم EasyEffects من أجل Serpantinum فقط، فأوقف تشغيله التلقائي عند تسجيل الدخول."
-    }
+    "shutting_down": "جارٍ إيقاف خدمة خلفية Serpantinum..."
   },
   "datetime": {
     "full_date": "dddd، MMMM dd",

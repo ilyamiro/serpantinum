@@ -103,7 +103,7 @@ case "$STEP" in
         init_serpantinum_config "$PROJECT_ROOT" "$WALLPAPER_DIR" "$INSTALL_STATE" "$IS_REINSTALL"
         configure_ski_defaults
         setup_services
-        hand_over_from_easyeffects
+        start_audio_engine
         hand_over_from_cliphist
         printf '[ OK ] %s\n' "$(t "installer.steps.config")"
         ;;

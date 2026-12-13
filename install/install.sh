@@ -363,7 +363,7 @@ init_serpantinum_config "$PROJECT_ROOT" "$WALLPAPER_DIR" "$INSTALL_STATE" "$IS_R
 configure_ski_defaults
 
 setup_services
-hand_over_from_easyeffects
+start_audio_engine
 hand_over_from_cliphist
 FINAL_SYS_REV=""
 if [ ${#FAILED_PKGS[@]} -eq 0 ]; then

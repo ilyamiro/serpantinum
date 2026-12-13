@@ -2515,11 +2515,6 @@
       "status_running": "Службу serpantinum запущено (PID: {PID}).",
       "status_stopped": "Службу serpantinum не запущено.",
       "unknown_arg": "Невідомий аргумент: {ARG}"
-    },
-    "app_name": "Serpantinum",
-    "easyeffects": {
-      "title": "EasyEffects досі увімкнено",
-      "body": "Тепер Serpantinum має власний аудіорушій, і EasyEffects може йому заважати. Якщо ви використовували EasyEffects лише для Serpantinum, вимкніть його запуск під час входу в систему."
     }
   },
   "installer": {

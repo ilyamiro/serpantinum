@@ -893,11 +893,6 @@
       "status_running": "Serpantinum デーモンが実行中です (PID: {PID})。",
       "status_stopped": "Serpantinum デーモンは実行されていません。",
       "unknown_arg": "不明な引数: {ARG}"
-    },
-    "app_name": "Serpantinum",
-    "easyeffects": {
-      "title": "EasyEffects がまだ有効です",
-      "body": "Serpantinum に独自のオーディオエンジンが搭載され、EasyEffects はそれと干渉する可能性があります。EasyEffects を Serpantinum のためだけに使っていた場合は、ログイン時に起動しないようにしてください。"
     }
   },
   "installer": {

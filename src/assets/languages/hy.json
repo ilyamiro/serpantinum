@@ -2514,11 +2514,6 @@
       "status_running": "Serpantinum-ի սպասարկիչն աշխատում է (PID՝ {PID})։",
       "status_stopped": "Serpantinum-ի սպասարկիչը չի աշխատում։",
       "unknown_arg": "Անհայտ փաստարկ՝ {ARG}"
-    },
-    "app_name": "Serpantinum",
-    "easyeffects": {
-      "title": "EasyEffects-ը դեռ միացված է",
-      "body": "Serpantinum-ն այժմ ունի իր սեփական ձայնային շարժիչը, և EasyEffects-ը կարող է խանգարել դրան։ Եթե EasyEffects-ն օգտագործում էիք միայն Serpantinum-ի համար, անջատեք դրա գործարկումը մուտք գործելիս։"
     }
   },
   "installer": {
