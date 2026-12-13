@@ -1,5 +1,6 @@
 import React, {useRef, useEffect} from 'react';
 import useBaseUrl from '@docusaurus/useBaseUrl';
+import {FESTIVE} from '@site/src/festive';
 import styles from './styles.module.css';
 
 const VS_SOURCE = `
@@ -122,6 +123,7 @@ export default function AnimatedLogo(): React.JSX.Element {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const shadowCanvasRef = useRef<HTMLCanvasElement>(null);
   const logoUrl = useBaseUrl('/img/logo.svg');
+  const decorationsUrl = useBaseUrl('/img/logo-festive.webp');
   const animStateRef = useRef({
     startTime: 0,
     animId: 0,
@@ -260,7 +262,7 @@ export default function AnimatedLogo(): React.JSX.Element {
       const offCtx = offscreen.getContext('2d');
       if (offCtx) {
         const logoTargetHeight = Math.round(height * 0.96);
-        const logoTargetWidth = Math.round(logoTargetHeight * 0.88);
+        const logoTargetWidth = Math.round(logoTargetHeight * (FESTIVE ? 1 : 0.88));
         const padX = Math.round((width - logoTargetWidth) / 2);
         const padY = Math.round((height - logoTargetHeight) / 2);
         offCtx.drawImage(img, padX, padY, logoTargetWidth, logoTargetHeight);
@@ -560,6 +562,16 @@ export default function AnimatedLogo(): React.JSX.Element {
       title="Serpantinum">
       <canvas ref={shadowCanvasRef} className={styles.shadowCanvas} aria-hidden="true" />
       <canvas ref={canvasRef} className={styles.canvas} width={378} height={378} />
+      {FESTIVE && (
+        <img
+          src={decorationsUrl}
+          className={styles.decorations}
+          width={1024}
+          height={1024}
+          alt=""
+          draggable={false}
+        />
+      )}
     </div>
   );
 }

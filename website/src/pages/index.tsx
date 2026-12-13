@@ -163,6 +163,9 @@ export default function Home(): ReactNode {
           type="image/svg+xml"
           fetchPriority="high"
         />
+        {FESTIVE && (
+          <link rel="preload" href="/img/logo-festive.webp" as="image" type="image/webp" />
+        )}
         <link
           rel="preload"
           href="/img/previews/preview_4-1280.webp"
