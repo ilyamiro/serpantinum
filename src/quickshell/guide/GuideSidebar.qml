@@ -41,18 +41,8 @@ Rectangle {
         radius: sidebar.itemRadius(height)
 
         readonly property color fg: isCurrent ? sidebar.activeColor : (subMa.containsMouse ? ThemeBackend.text : sidebar.idleColor)
-        color: (!isCurrent && subMa.containsMouse && !subHoverGlass.active) ? sidebar.hoverFill : "transparent"
+        color: (!isCurrent && subMa.containsMouse) ? (ThemeBackend.liquidGlass ? ThemeBackend.glassPlatterHover : sidebar.hoverFill) : "transparent"
         Behavior on color { ColorAnimation { duration: 90 } }
-
-        GlassFill {
-            id: subHoverGlass
-            anchors.fill: parent
-            radius: parent.radius
-            allowed: subMa.containsMouse && !subRow.isCurrent
-            tintColor: ThemeBackend.surface1
-            tintAmount: 0.25
-            press: subMa.pressed ? 0.8 : 0.2
-        }
 
         RowLayout {
             layoutDirection: I18n.layoutDirection
@@ -124,28 +114,34 @@ Rectangle {
     x: I18n.rtl ? (parent.width - width) : 0
     anchors.top: parent.top
     anchors.bottom: parent.bottom
+    anchors.topMargin: ThemeBackend.liquidGlass ? popup.s(8) : 0
+    anchors.bottomMargin: ThemeBackend.liquidGlass ? popup.s(8) : 0
+    anchors.leftMargin: ThemeBackend.liquidGlass && !I18n.rtl ? popup.s(8) : 0
+    anchors.rightMargin: ThemeBackend.liquidGlass && I18n.rtl ? popup.s(8) : 0
     width: popup.compact ? popup.s(64) : popup.s(232)
-    color: sidebarGlass.active ? "transparent" : Qt.alpha(ThemeBackend.surface0, 0.4)
+    color: (ThemeBackend.liquidGlass && sidebarBlur.active) ? "transparent" : Qt.alpha(ThemeBackend.surface0, 0.4)
 
-    topLeftRadius: !I18n.rtl ? ThemeBackend.clampedBorderRadius : 0
-    bottomLeftRadius: !I18n.rtl ? ThemeBackend.clampedBorderRadius : 0
-    topRightRadius: I18n.rtl ? ThemeBackend.clampedBorderRadius : 0
-    bottomRightRadius: I18n.rtl ? ThemeBackend.clampedBorderRadius : 0
+    readonly property real insetRadius: ThemeBackend.concentricRadius(ThemeBackend.clampedBorderRadius, popup.s(8))
+    topLeftRadius: ThemeBackend.liquidGlass ? insetRadius : (!I18n.rtl ? ThemeBackend.clampedBorderRadius : 0)
+    bottomLeftRadius: ThemeBackend.liquidGlass ? insetRadius : (!I18n.rtl ? ThemeBackend.clampedBorderRadius : 0)
+    topRightRadius: ThemeBackend.liquidGlass ? insetRadius : (I18n.rtl ? ThemeBackend.clampedBorderRadius : 0)
+    bottomRightRadius: ThemeBackend.liquidGlass ? insetRadius : (I18n.rtl ? ThemeBackend.clampedBorderRadius : 0)
 
     Behavior on width { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
 
     opacity: popup.introSidebar
     transform: Translate { x: (I18n.rtl ? popup.s(30) : popup.s(-30)) * (1.0 - popup.introSidebar) }
 
-    GlassFill {
-        id: sidebarGlass
+    WallpaperBlur {
+        id: sidebarBlur
+        z: -1
         anchors.fill: parent
+        standalone: true
+        surfaceEnabled: ThemeBackend.liquidGlass && popup.visible
         topLeftRadius: sidebar.topLeftRadius
         topRightRadius: sidebar.topRightRadius
         bottomLeftRadius: sidebar.bottomLeftRadius
         bottomRightRadius: sidebar.bottomRightRadius
-        tintColor: ThemeBackend.surface0
-        tintAmount: 0.2
     }
 
     ColumnLayout {
@@ -204,18 +200,11 @@ Rectangle {
                 id: activeHighlight
                 z: -1
                 radius: sidebar.itemRadius(height)
-                color: activeGlass.active ? "transparent" : Qt.alpha(sidebar.activeColor, 0.16)
+                color: ThemeBackend.liquidGlass ? Qt.alpha(sidebar.activeColor, 0.24) : Qt.alpha(sidebar.activeColor, 0.16)
+                border.width: ThemeBackend.liquidGlass ? 1 : 0
+                border.color: Qt.alpha(sidebar.activeColor, 0.42)
                 property bool ready: false
                 Timer { interval: 500; running: true; onTriggered: activeHighlight.ready = true }
-
-                GlassFill {
-                    id: activeGlass
-                    anchors.fill: parent
-                    radius: parent.radius
-                    tintColor: sidebar.activeColor
-                    tintAmount: 0.22
-                    press: 0.3 + 0.7 * activeHighlight.lift
-                }
 
                 readonly property Item activeRow: {
                     void tabsRepeater.count;
@@ -230,7 +219,7 @@ Rectangle {
                 readonly property real targetH: activeRow ? activeRow.height : sidebar.headerH
 
                 readonly property bool isMoving: Math.abs(y - targetY) > 0.5 || Math.abs(x - targetX) > 0.5 || Math.abs(width - targetW) > 0.5
-                property real lift: (activeGlass.active && isMoving) ? 1.0 : 0.0
+                property real lift: (ThemeBackend.liquidGlass && isMoving) ? 1.0 : 0.0
                 Behavior on lift { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
                 scale: 1.0 + 0.04 * lift
                 opacity: popup.getTabOpacity(sidebar.curTab)
@@ -312,19 +301,8 @@ Rectangle {
                             property bool active: false
                             Component.onCompleted: active = Qt.binding(() => tabDelegate.hasSubtabs ? (sidebar.curTab === tabDelegate.tabIndex && !tabDelegate.isExpanded) : (sidebar.curTab === tabDelegate.tabIndex))
                             readonly property color fg: active ? sidebar.activeColor : (headerMa.containsMouse ? ThemeBackend.text : sidebar.idleColor)
-                            color: (!active && headerMa.containsMouse && !headerHoverGlass.active) ? sidebar.hoverFill : "transparent"
+                            color: (!active && headerMa.containsMouse) ? (ThemeBackend.liquidGlass ? ThemeBackend.glassPlatterHover : sidebar.hoverFill) : "transparent"
                             Behavior on color { ColorAnimation { duration: 90 } }
-
-
-                            GlassFill {
-                                id: headerHoverGlass
-                                anchors.fill: parent
-                                radius: parent.radius
-                                allowed: headerMa.containsMouse && !header.active
-                                tintColor: ThemeBackend.surface1
-                                tintAmount: 0.25
-                                press: headerMa.pressed ? 0.8 : 0.2
-                            }
 
                             RowLayout {
                                 layoutDirection: I18n.layoutDirection

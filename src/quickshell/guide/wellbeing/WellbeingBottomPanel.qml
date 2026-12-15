@@ -159,15 +159,7 @@ Item {
                                 Rectangle {
                                     anchors.fill: parent
                                     radius: rootObj.s(5)
-                                    color: pbTrack1.active ? "transparent" : ThemeBackend.surface1
-
-                                    GlassFill {
-                                        id: pbTrack1
-                                        anchors.fill: parent
-                                        radius: parent.radius
-                                        tintColor: ThemeBackend.surface1
-                                        tintAmount: 0.22
-                                    }
+                                    color: ThemeBackend.liquidGlass ? ThemeBackend.glassWell : ThemeBackend.surface1
                                 }
                                 Item {
                                     height: parent.height
@@ -181,17 +173,6 @@ Item {
                                         anchors.fill: parent
                                         radius: rootObj.s(5)
                                         color: ThemeBackend.mauve
-                                        visible: !pbFill1.active
-                                    }
-
-                                    GlassFill {
-                                        id: pbFill1
-                                        anchors.fill: parent
-                                        radius: rootObj.s(5)
-                                        forceClear: true
-                                        tintColor: ThemeBackend.mauve
-                                        tintAmount: 0.6
-                                        tintStrength: 1.0
                                     }
                                 }
                             }
@@ -286,17 +267,7 @@ Item {
                                 radius: rootObj.s(2)
                                 readonly property real hourValue: (bottomPanel && bottomPanel.tab) ? (bottomPanel.tab.hourlyData[index] || 0) : 0
                                 property real fill: (bottomPanel && bottomPanel.tab) ? (hourValue / Math.max(bottomPanel.tab.maxHourlyTotal, 1)) * bottomPanel.tab.introAppBars : 0
-                                color: hourGlass.active ? "transparent" : (hourValue > 0 ? ThemeBackend.blue : ThemeBackend.surface1)
-
-                                GlassFill {
-                                    id: hourGlass
-                                    anchors.fill: parent
-                                    radius: parent.radius
-                                    forceClear: parent.hourValue > 0
-                                    tintColor: parent.hourValue > 0 ? ThemeBackend.blue : ThemeBackend.surface1
-                                    tintAmount: parent.hourValue > 0 ? 0.6 : 0.22
-                                    tintStrength: 1.0
-                                }
+                                color: hourValue > 0 ? ThemeBackend.blue : (ThemeBackend.liquidGlass ? ThemeBackend.glassWell : ThemeBackend.surface1)
 
                                 Behavior on fill {
                                     enabled: bottomPanel.tab.introAppBars === 1.0 && !bottomPanel.tab.hourlyCleared

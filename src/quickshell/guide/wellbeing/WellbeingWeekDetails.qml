@@ -145,15 +145,7 @@ Item {
                             Rectangle {
                                 anchors.fill: parent
                                 radius: rootObj.s(5)
-                                color: pbTrack2.active ? "transparent" : ThemeBackend.surface1
-
-                                GlassFill {
-                                    id: pbTrack2
-                                    anchors.fill: parent
-                                    radius: parent.radius
-                                    tintColor: ThemeBackend.surface1
-                                    tintAmount: 0.22
-                                }
+                                color: ThemeBackend.liquidGlass ? ThemeBackend.glassWell : ThemeBackend.surface1
                             }
                             Item {
                                 height: parent.height
@@ -167,17 +159,6 @@ Item {
                                     anchors.fill: parent
                                     radius: rootObj.s(5)
                                     color: ThemeBackend.mauve
-                                    visible: !pbFill2.active
-                                }
-
-                                GlassFill {
-                                    id: pbFill2
-                                    anchors.fill: parent
-                                    radius: rootObj.s(5)
-                                    forceClear: true
-                                    tintColor: ThemeBackend.mauve
-                                    tintAmount: 0.6
-                                    tintStrength: 1.0
                                 }
                             }
                         }

@@ -226,7 +226,7 @@ Item {
     Rectangle {
         id: searchOverlay
         anchors.fill: parent
-        color: Qt.alpha(ThemeBackend.base, ThemeBackend.elementOpacity)
+        color: ThemeBackend.liquidGlass ? ThemeBackend.glassContentPane : Qt.alpha(ThemeBackend.base, ThemeBackend.elementOpacity)
         topRightRadius: !I18n.rtl ? ThemeBackend.clampedBorderRadius : 0
         bottomRightRadius: !I18n.rtl ? ThemeBackend.clampedBorderRadius : 0
         topLeftRadius: I18n.rtl ? ThemeBackend.clampedBorderRadius : 0
@@ -241,7 +241,7 @@ Item {
             z: -1
             anchors.fill: parent
             standalone: true
-            surfaceEnabled: searchOverlay.visible
+            surfaceEnabled: searchOverlay.visible && !ThemeBackend.liquidGlass
             topLeftRadius: parent.topLeftRadius
             topRightRadius: parent.topRightRadius
             bottomLeftRadius: parent.bottomLeftRadius
