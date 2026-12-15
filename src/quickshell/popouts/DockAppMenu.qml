@@ -69,9 +69,10 @@ PopoutMenuWindow {
     readonly property real cornerRadius: ThemeBackend.borderRadius !== undefined && ThemeBackend.borderRadius !== null
         ? ThemeBackend.borderRadius
         : s(12)
-    readonly property real boxRadius: Math.max(0, Math.min(cornerRadius, s(18.5)))
-    readonly property real itemRadius: ThemeBackend.liquidGlass ? ThemeBackend.concentricRadius(boxRadius, s(4)) : Math.max(s(8), boxRadius - s(4))
-    readonly property real windowItemRadius: ThemeBackend.liquidGlass ? ThemeBackend.concentricRadius(boxRadius, s(4)) : Math.max(s(7), boxRadius - s(4))
+    readonly property real menuPad: ThemeBackend.liquidGlass ? s(5) : s(4)
+    readonly property real boxRadius: ThemeBackend.liquidGlass ? Math.max(0, Math.min(cornerRadius, s(14))) : Math.max(0, Math.min(cornerRadius, s(18.5)))
+    readonly property real itemRadius: ThemeBackend.liquidGlass ? ThemeBackend.concentricRadius(boxRadius, menuPad) : Math.max(s(8), boxRadius - s(4))
+    readonly property real windowItemRadius: ThemeBackend.liquidGlass ? ThemeBackend.concentricRadius(boxRadius, menuPad) : Math.max(s(7), boxRadius - s(4))
 
     readonly property real menuOffset: DockAppMenuController.source === "bardock" ? s(10) : (s(16) + (dockSettings.floating ? s(8) : 0))
     readonly property real dockButtonSize: DockAppMenuController.buttonSize > 0 ? DockAppMenuController.buttonSize : (dockSettings.elementSize ? s(dockSettings.elementSize) : s(44))
@@ -149,20 +150,22 @@ PopoutMenuWindow {
 
         Rectangle {
             Layout.fillWidth: true
-            Layout.preferredHeight: dockAppMenuWindow.s(32) + dockAppMenuWindow.s(8)
+            Layout.preferredHeight: dockAppMenuWindow.s(32) + dockAppMenuWindow.menuPad * 2
             color: "transparent"
             radius: dockAppMenuWindow.boxRadius
             clip: true
 
             Item {
                 anchors.fill: parent
-                anchors.margins: dockAppMenuWindow.s(4)
+                anchors.margins: dockAppMenuWindow.menuPad
 
                 ClickButton {
                     anchors.fill: parent
                     cornerRadius: dockAppMenuWindow.itemRadius
+                    glassFlat: true
+                    textFontWeight: ThemeBackend.liquidGlass ? Font.DemiBold : Font.Bold
                     contentAlignment: Qt.AlignLeft
-                    horizontalPadding: dockAppMenuWindow.s(40)
+                    horizontalPadding: ThemeBackend.liquidGlass ? dockAppMenuWindow.s(36) : dockAppMenuWindow.s(40)
                     textFontSize: dockAppMenuWindow.s(12)
                     buttonText: DockAppMenuController.appName || DockAppMenuController.desktopId
                     accentColor: ThemeBackend.surface0
@@ -185,8 +188,8 @@ PopoutMenuWindow {
                     anchors.left: parent.left
                     anchors.leftMargin: dockAppMenuWindow.s(10)
                     anchors.verticalCenter: parent.verticalCenter
-                    width: dockAppMenuWindow.s(20)
-                    height: dockAppMenuWindow.s(20)
+                    width: ThemeBackend.liquidGlass ? dockAppMenuWindow.s(18) : dockAppMenuWindow.s(20)
+                    height: width
                     source: AppMatcher.iconSource(DockAppMenuController.appIcon)
                     sourceSize.width: width
                     sourceSize.height: height
@@ -208,18 +211,34 @@ PopoutMenuWindow {
                         id: badgeText
                         anchors.centerIn: parent
                         text: String(dockAppMenuWindow.windowsList ? dockAppMenuWindow.windowsList.length : 0)
-                        color: ThemeBackend.subtext0
+                        color: ThemeBackend.liquidGlass ? ThemeBackend.subtext1 : ThemeBackend.subtext0
                         font.pixelSize: dockAppMenuWindow.s(10)
                         font.weight: Font.Bold
+
+                        Binding {
+                            target: badgeText
+                            property: "font.family"
+                            value: ThemeBackend.fontFamily
+                            when: ThemeBackend.liquidGlass
+                        }
                     }
                 }
             }
         }
 
         Rectangle {
+            visible: ThemeBackend.liquidGlass && dockAppMenuWindow.hasWindows
+            Layout.fillWidth: true
+            Layout.leftMargin: dockAppMenuWindow.s(10)
+            Layout.rightMargin: dockAppMenuWindow.s(10)
+            Layout.preferredHeight: 1
+            color: ThemeBackend.glassHairline
+        }
+
+        Rectangle {
             visible: dockAppMenuWindow.hasWindows
             Layout.fillWidth: true
-            Layout.preferredHeight: windowsCol.implicitHeight + dockAppMenuWindow.s(8)
+            Layout.preferredHeight: windowsCol.implicitHeight + dockAppMenuWindow.menuPad * 2
             color: "transparent"
             radius: dockAppMenuWindow.boxRadius
             clip: true
@@ -229,8 +248,8 @@ PopoutMenuWindow {
                 anchors.left: parent.left
                 anchors.right: parent.right
                 anchors.verticalCenter: parent.verticalCenter
-                anchors.margins: dockAppMenuWindow.s(4)
-                spacing: dockAppMenuWindow.s(2)
+                anchors.margins: dockAppMenuWindow.menuPad
+                spacing: ThemeBackend.liquidGlass ? dockAppMenuWindow.s(1) : dockAppMenuWindow.s(2)
 
                 Repeater {
                     model: dockAppMenuWindow.windowsList
@@ -247,8 +266,10 @@ PopoutMenuWindow {
                             Layout.fillWidth: true
                             Layout.fillHeight: true
                             cornerRadius: dockAppMenuWindow.windowItemRadius
+                            glassFlat: true
+                            iconSlotWidth: ThemeBackend.liquidGlass ? dockAppMenuWindow.s(18) : 0
                             contentAlignment: Qt.AlignLeft
-                            horizontalPadding: dockAppMenuWindow.s(8)
+                            horizontalPadding: ThemeBackend.liquidGlass ? dockAppMenuWindow.s(10) : dockAppMenuWindow.s(8)
                             buttonIcon: "󰖲"
                             iconFontSize: dockAppMenuWindow.s(13)
                             textFontSize: dockAppMenuWindow.s(11)
@@ -257,9 +278,9 @@ PopoutMenuWindow {
                                 let ws = (modelData.workspaceLabel !== undefined && modelData.workspaceLabel !== "") ? (" [" + modelData.workspaceLabel + "]") : "";
                                 return t + ws;
                             }
-                            accentColor: modelData.focused ? ThemeBackend.mauve : ThemeBackend.surface0
+                            accentColor: modelData.focused ? (ThemeBackend.liquidGlass ? ThemeBackend.primary : ThemeBackend.mauve) : ThemeBackend.surface0
                             bgOpacity: ThemeBackend.elementOpacity
-                            textColor: modelData.focused ? ThemeBackend.crust : ThemeBackend.text
+                            textColor: modelData.focused ? (ThemeBackend.liquidGlass ? ThemeBackend.glassContrastText(ThemeBackend.primary) : ThemeBackend.crust) : ThemeBackend.text
                             onClicked: {
                                 if (typeof WindowTracker !== "undefined") {
                                     WindowTracker.focusWindow(modelData);
@@ -304,8 +325,17 @@ PopoutMenuWindow {
         }
 
         Rectangle {
+            visible: ThemeBackend.liquidGlass
             Layout.fillWidth: true
-            Layout.preferredHeight: actionsCol.implicitHeight + dockAppMenuWindow.s(8)
+            Layout.leftMargin: dockAppMenuWindow.s(10)
+            Layout.rightMargin: dockAppMenuWindow.s(10)
+            Layout.preferredHeight: 1
+            color: ThemeBackend.glassHairline
+        }
+
+        Rectangle {
+            Layout.fillWidth: true
+            Layout.preferredHeight: actionsCol.implicitHeight + dockAppMenuWindow.menuPad * 2
             color: "transparent"
             radius: dockAppMenuWindow.boxRadius
             clip: true
@@ -315,15 +345,17 @@ PopoutMenuWindow {
                 anchors.left: parent.left
                 anchors.right: parent.right
                 anchors.verticalCenter: parent.verticalCenter
-                anchors.margins: dockAppMenuWindow.s(4)
-                spacing: dockAppMenuWindow.s(2)
+                anchors.margins: dockAppMenuWindow.menuPad
+                spacing: ThemeBackend.liquidGlass ? dockAppMenuWindow.s(1) : dockAppMenuWindow.s(2)
 
                 ClickButton {
                     Layout.fillWidth: true
                     Layout.preferredHeight: dockAppMenuWindow.s(29)
                     cornerRadius: dockAppMenuWindow.itemRadius
+                    glassFlat: true
+                    iconSlotWidth: ThemeBackend.liquidGlass ? dockAppMenuWindow.s(18) : 0
                     contentAlignment: Qt.AlignLeft
-                    horizontalPadding: dockAppMenuWindow.s(8)
+                    horizontalPadding: ThemeBackend.liquidGlass ? dockAppMenuWindow.s(10) : dockAppMenuWindow.s(8)
                     buttonIcon: "󰐕"
                     iconFontSize: dockAppMenuWindow.s(14)
                     textFontSize: dockAppMenuWindow.s(11)
@@ -344,8 +376,10 @@ PopoutMenuWindow {
                     Layout.fillWidth: true
                     Layout.preferredHeight: dockAppMenuWindow.s(29)
                     cornerRadius: dockAppMenuWindow.itemRadius
+                    glassFlat: true
+                    iconSlotWidth: ThemeBackend.liquidGlass ? dockAppMenuWindow.s(18) : 0
                     contentAlignment: Qt.AlignLeft
-                    horizontalPadding: dockAppMenuWindow.s(8)
+                    horizontalPadding: ThemeBackend.liquidGlass ? dockAppMenuWindow.s(10) : dockAppMenuWindow.s(8)
                     buttonIcon: DockAppMenuController.isPinned ? "󰤰" : "󰤱"
                     iconFontSize: dockAppMenuWindow.s(14)
                     textFontSize: dockAppMenuWindow.s(11)
