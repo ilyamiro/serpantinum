@@ -23,21 +23,12 @@ Item {
     property color gradColor2: Qt.lighter(root.accentColor, 1.05)
     property color gradColor3: Qt.lighter(root.accentColor, 1.10)
     property color backgroundColor: "#1e1e2e"
-    readonly property bool lightHandle: (0.2126 * root.handleColor.r + 0.7152 * root.handleColor.g + 0.0722 * root.handleColor.b) > 0.5
+    readonly property bool lightHandle: ThemeBackend.liquidGlass || (0.2126 * root.handleColor.r + 0.7152 * root.handleColor.g + 0.0722 * root.handleColor.b) > 0.5
 
     property color handleColor: root.accentColor
     property color handleHoverColor: Qt.lighter(root.handleColor, 1.15)
     property color handleDragColor: Qt.lighter(root.handleColor, 1.30)
     property color handleBorderColor: Qt.rgba(0, 0, 0, root.isDragging ? 0.20 : 0.10)
-
-    readonly property real accentHue: Math.max(0, root.accentColor.hslHue)
-    readonly property real accentSat: root.accentColor.hslSaturation
-    readonly property real accentLight: root.accentColor.hslLightness
-    readonly property real glassTint: 0.12 + 0.16 * root.accentSat
-    readonly property real glassFrost: 0.8 + 2.4 * root.accentLight
-    readonly property real glassRim: 0.3 + 0.5 * root.accentSat
-    readonly property real glassSaturation: 1.0 + 0.5 * root.accentSat
-    readonly property real glassThickness: 0.5 + 0.7 * (0.5 + 0.5 * Math.sin(root.accentHue * 6.2832))
 
     property real cornerRadius: (root.vertical ? width : height) / 2
     property real handleSize: root.vertical ? root.width : root.height

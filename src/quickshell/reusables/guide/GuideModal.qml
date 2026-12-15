@@ -77,18 +77,9 @@ Popup {
 
     background: Rectangle {
         radius: modalRoot.cornerRadius
-        color: (ThemeBackend.liquidGlass && modalBlur.active) ? "transparent" : (ThemeBackend.liquidGlass ? ThemeBackend.glassContentPane : ThemeBackend.base)
-        border.width: ThemeBackend.liquidGlass && !modalBlur.active ? 1 : 0
+        color: ThemeBackend.liquidGlass ? ThemeBackend.glassContentPane : ThemeBackend.base
+        border.width: ThemeBackend.liquidGlass ? 1 : 0
         border.color: ThemeBackend.glassHairline
-
-        WallpaperBlur {
-            id: modalBlur
-            z: -1
-            anchors.fill: parent
-            radius: parent.radius
-            standalone: true
-            surfaceEnabled: ThemeBackend.liquidGlass && modalRoot.visible
-        }
     }
 
     contentItem: ColumnLayout {

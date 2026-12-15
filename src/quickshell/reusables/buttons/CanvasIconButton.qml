@@ -18,6 +18,13 @@ Item {
     property color textColor: ThemeBackend.crust
     property real bgOpacity: 1.0
     property real glassShadow: 1
+    readonly property bool isAccentButton: !ThemeBackend.isNeutralColor(accentColor)
+    readonly property color displayTextColor: {
+        if (!ThemeBackend.liquidGlass) return textColor;
+        if (isAccentButton && bgOpacity > 0.2 && accentColor.a > 0.35) return ThemeBackend.glassContrastText(accentColor);
+        const l = 0.2126 * textColor.r + 0.7152 * textColor.g + 0.0722 * textColor.b;
+        return (!ThemeBackend.isLightTheme && l < 0.45) || (ThemeBackend.isLightTheme && l > 0.65) ? ThemeBackend.text : textColor;
+    }
     function withBgOpacity(c) { return Qt.rgba(c.r, c.g, c.b, c.a * root.bgOpacity); }
 
     property bool action_highlight: false
@@ -52,8 +59,8 @@ Item {
             id: glass
             anchors.fill: parent
             allowed: root.bgOpacity > 0.01
-            role: !ThemeBackend.isNeutralColor(root.accentColor) ? "accent" : "elevated"
-            shadow: !ThemeBackend.isNeutralColor(root.accentColor) ? 1 : 0
+            role: root.isAccentButton ? "accent" : "elevated"
+            shadow: root.isAccentButton ? 1 : 0
             press: btnMa.pressed ? 1 : (root.isHoveredOrHighlighted ? 0.35 : 0)
             pulse: Math.min(1, root.flashOpacity * 2.5)
             Behavior on press { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
@@ -89,6 +96,7 @@ Item {
             Connections {
                 target: root
                 function onTextColorChanged() { iconCanvas.requestPaint() }
+                function onDisplayTextColorChanged() { iconCanvas.requestPaint() }
                 function onIconSizeChanged() { iconCanvas.requestPaint() }
             }
         }

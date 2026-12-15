@@ -363,9 +363,10 @@ Rectangle {
     readonly property bool glassActive: ThemeBackend.liquidGlass && (!root.inBlob || root.blobPlacement.nested)
     color: {
         if (root.glassActive) {
-            if (root.highlightFlash > 0.001) return Qt.alpha(ThemeBackend.mauve, root.highlightFlash * 0.16);
-            if (root.clickable && root._cardHovered) return ThemeBackend.glassPlatterHover;
-            return ThemeBackend.glassPlatter;
+            let base = (root.clickable && root._cardHovered) ? ThemeBackend.glassPlatterHover : ThemeBackend.glassPlatter;
+            if (root.dimmed) base = Qt.alpha(base, base.a * 0.5);
+            if (root.highlightFlash > 0.001) return Qt.tint(base, Qt.alpha(ThemeBackend.mauve, root.highlightFlash * 0.16));
+            return base;
         }
         return stateColor;
     }

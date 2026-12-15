@@ -25,7 +25,7 @@ Item {
     readonly property bool isAccentButton: !ThemeBackend.isNeutralColor(accentColor)
     readonly property color displayTextColor: {
         if (!ThemeBackend.liquidGlass) return textColor;
-        if (isAccentButton && bgOpacity > 0.2) return ThemeBackend.glassContrastText(accentColor);
+        if (isAccentButton && bgOpacity > 0.2 && accentColor.a > 0.35) return ThemeBackend.glassContrastText(accentColor);
         const l = 0.2126 * textColor.r + 0.7152 * textColor.g + 0.0722 * textColor.b;
         return (!ThemeBackend.isLightTheme && l < 0.45) || (ThemeBackend.isLightTheme && l > 0.65) ? ThemeBackend.text : textColor;
     }

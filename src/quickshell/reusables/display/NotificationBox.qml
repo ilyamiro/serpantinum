@@ -26,6 +26,7 @@ Item {
     property real borderWidth: 0
     property bool hasShadow: false
     property bool standaloneBlur: false
+    function pokeBlur() { if (standaloneBlurItem.active) standaloneBlurItem.pokeTrack(); }
     property var blurScreen: null
     property color shadowColor: Qt.rgba(0, 0, 0, 0.22)
     property real emptyGraphicSize: root.s(148)

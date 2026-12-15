@@ -188,7 +188,9 @@ Item {
             font.family: "JetBrains Mono"
             font.weight: Font.Bold
             font.pixelSize: root.fontPixelSize
-            color: (isSelected && !pillGlass.active) ? root.activeTextColor : root.textColor
+            color: isSelected
+                ? (pillGlass.active ? (!ThemeBackend.isNeutralColor(root.accentColor) ? ThemeBackend.glassContrastText(root.accentColor) : ThemeBackend.text) : root.activeTextColor)
+                : root.textColor
             visible: !isEditing
             Behavior on color { ColorAnimation { duration: 250 } }
         }
@@ -199,13 +201,17 @@ Item {
             font.family: "JetBrains Mono"
             font.weight: Font.Bold
             font.pixelSize: root.fontPixelSize
-            color: (isSelected && !pillGlass.active) ? root.activeTextColor : root.accentColor
+            color: isSelected
+                ? (pillGlass.active ? (!ThemeBackend.isNeutralColor(root.accentColor) ? ThemeBackend.glassContrastText(root.accentColor) : ThemeBackend.text) : root.activeTextColor)
+                : root.accentColor
             visible: isEditing
             maximumLength: 2
             validator: RegularExpressionValidator { regularExpression: /^[0-9]{1,2}$/ }
             selectByMouse: false
             selectionColor: "transparent"
-            selectedTextColor: (isSelected && !pillGlass.active) ? root.activeTextColor : root.accentColor
+            selectedTextColor: isSelected
+                ? (pillGlass.active ? (!ThemeBackend.isNeutralColor(root.accentColor) ? ThemeBackend.glassContrastText(root.accentColor) : ThemeBackend.text) : root.activeTextColor)
+                : root.accentColor
             horizontalAlignment: TextInput.AlignHCenter
 
             function commitValue() {
@@ -294,7 +300,19 @@ Item {
             radius: parent.radius
             tintColor: root.baseColor
             tintAmount: 0.22
+            press: (hoursSeg.isEditing || minsSeg.isEditing || secsSeg.isEditing) ? 0.35 : 0
+            Behavior on press { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
             Behavior on tintAmount { NumberAnimation { duration: 150 } }
+        }
+
+        Rectangle {
+            anchors.fill: parent
+            radius: parent.radius
+            color: "transparent"
+            border.width: ThemeBackend.liquidGlass && (hoursSeg.isEditing || minsSeg.isEditing || secsSeg.isEditing) ? 1.5 : 0
+            border.color: Qt.alpha(root.accentColor, 0.72)
+            visible: border.width > 0
+            z: 2
         }
 
         Rectangle {
@@ -311,7 +329,7 @@ Item {
             x: targetX
             y: mainRow.y + activeSegItem.y
             radius: root.s(8)
-            z: pillGlass.active ? 2 : 0
+            z: 0
             color: pillGlass.active ? "transparent" : root.accentColor
 
             GlassFill {

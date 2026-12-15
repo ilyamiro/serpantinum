@@ -60,7 +60,6 @@ Item {
     property bool isOpen: false
     property int visibleCount: 0
 
-    readonly property Item glassBackdrop: glass.backdrop
     readonly property real popupPadding: 4
     readonly property bool popupHovered: popupLoader.item !== null && popupLoader.item.listHovered
     property bool isHoveredOrHighlighted: (btnMa.containsMouse || root.action_highlight) && root.enabled
@@ -485,18 +484,9 @@ Item {
             background: Rectangle {
                 id: popupBg
                 radius: Math.min(root.cornerRadius, 16)
-                color: (ThemeBackend.liquidGlass && popupBlur.active) ? "transparent" : (ThemeBackend.liquidGlass ? ThemeBackend.glassContentPane : root.dropdownColor)
-                border.width: ThemeBackend.liquidGlass && !popupBlur.active ? 1 : 0
+                color: ThemeBackend.liquidGlass ? ThemeBackend.glassContentPane : root.dropdownColor
+                border.width: ThemeBackend.liquidGlass ? 1 : 0
                 border.color: ThemeBackend.glassHairline
-
-                WallpaperBlur {
-                    id: popupBlur
-                    z: -1
-                    anchors.fill: parent
-                    radius: parent.radius
-                    standalone: true
-                    surfaceEnabled: ThemeBackend.liquidGlass && popup.visible
-                }
             }
 
             onAboutToShow: {
@@ -536,7 +526,6 @@ Item {
             contentItem: ListView {
                 id: listView
                 readonly property bool hasOverflow: contentHeight > height + 1
-                readonly property Item glassBackdrop: root.glassBackdrop
                 readonly property int selectedIndex: root.currentIndex
                 readonly property color accentColor: root.accentColor
                 readonly property color textColor: root.textColor
@@ -592,16 +581,13 @@ Item {
                 GlassLens {
                     id: hoverLens
                     parent: listView.contentItem
-                    z: 0
+                    z: -1
                     instant: listView.scrolling
                     targetX: listView.hoverItem ? listView.hoverItem.x : 0
                     targetY: listView.hoverItem ? listView.hoverItem.y : 0
                     targetWidth: listView.hoverItem ? listView.hoverItem.width : 0
                     targetHeight: listView.hoverItem ? listView.hoverItem.height : 0
                     radius: Math.max(2, Math.min(root.cornerRadius - 4, 16))
-                    backdropOverride: root.glassBackdrop
-                    followBackdropHover: false
-                    forceClear: true
                     tintColor: root.textColor
                     tintAmount: 0.14
                     tintStrength: 1.0
@@ -645,7 +631,6 @@ Item {
                     readonly property var view: ListView.view
                     readonly property bool isSelected: !!view && view.selectedIndex === realIndex
                     property bool shown: root.isEditing
-                    property var glassBackdropItem: view ? view.glassBackdrop : null
 
                     Timer {
                         id: showTimer

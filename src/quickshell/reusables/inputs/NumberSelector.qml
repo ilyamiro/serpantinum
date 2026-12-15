@@ -270,6 +270,16 @@ Item {
             Behavior on tintAmount { NumberAnimation { duration: 150 } }
         }
 
+        Rectangle {
+            anchors.fill: parent
+            radius: parent.radius
+            color: "transparent"
+            border.width: ThemeBackend.liquidGlass && root.isEditing ? 1.5 : 0
+            border.color: Qt.alpha(root.accentColor, 0.72)
+            visible: border.width > 0
+            z: 2
+        }
+
         scale: (root.isEditing ? 1.02 : 1.0) * root.focusPop
         Behavior on scale { NumberAnimation { duration: 250; easing.type: Easing.OutQuint } }
         transform: Translate { id: shakeT; x: 0 }
