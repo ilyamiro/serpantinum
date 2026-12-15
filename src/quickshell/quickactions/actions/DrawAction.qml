@@ -662,8 +662,6 @@ Item {
                 color: ThemeBackend.liquidGlass
                     ? (ThemeBackend.isLightTheme ? Qt.rgba(0.95, 0.96, 0.98, 0.86) : Qt.rgba(0.14, 0.15, 0.20, 0.86))
                     : root.panelBgColor
-                border.width: ThemeBackend.liquidGlass ? 1 : 0
-                border.color: ThemeBackend.liquidGlass ? ThemeBackend.glassSubtleBorder : "transparent"
 
                 Loader {
                     anchors.centerIn: parent
@@ -859,8 +857,6 @@ Item {
             color: ThemeBackend.liquidGlass
                 ? (ThemeBackend.isLightTheme ? Qt.rgba(0.95, 0.96, 0.98, 0.90) : Qt.rgba(0.14, 0.15, 0.20, 0.90))
                 : root.popupBgColor
-            border.width: ThemeBackend.liquidGlass ? 1 : 0
-            border.color: ThemeBackend.liquidGlass ? ThemeBackend.glassSubtleBorder : "transparent"
 
             WallpaperBlur {
                 id: sizePopupBlur
@@ -1073,8 +1069,6 @@ Item {
             color: ThemeBackend.liquidGlass
                 ? (ThemeBackend.isLightTheme ? Qt.rgba(0.95, 0.96, 0.98, 0.92) : Qt.rgba(0.14, 0.15, 0.20, 0.92))
                 : root.popupBgColor
-            border.width: ThemeBackend.liquidGlass ? 1 : 0
-            border.color: ThemeBackend.liquidGlass ? ThemeBackend.glassSubtleBorder : "transparent"
 
             WallpaperBlur {
                 id: colorPopupBlur
@@ -1224,8 +1218,6 @@ Item {
             color: ThemeBackend.liquidGlass
                 ? (ThemeBackend.isLightTheme ? Qt.rgba(0.95, 0.96, 0.98, 0.86) : Qt.rgba(0.14, 0.15, 0.20, 0.86))
                 : root.panelBgColor
-            border.width: ThemeBackend.liquidGlass ? 1 : 0
-            border.color: ThemeBackend.liquidGlass ? ThemeBackend.glassSubtleBorder : "transparent"
 
             Loader {
                 anchors.centerIn: parent

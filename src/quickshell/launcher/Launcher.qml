@@ -1470,6 +1470,7 @@ ShellOverlayWindow {
                        : (searchInput.y + searchInput.height + launcherWindow.s(8))
                     height: launcherWindow.s(28)
                     cornerRadius: ThemeBackend.liquidGlass ? ThemeBackend.concentricRadius(launcherWindow.cornerRadius, launcherWindow.s(14)) : ThemeBackend.borderRadius
+                    effectiveRadius: ThemeBackend.liquidGlass ? Math.min(tabSwitch.height / 2, searchInput.effectiveRadius) : tabSwitch.cornerRadius
                     fontPixelSize: launcherWindow.s(11)
                     baseColor: Festive.decorations ? Qt.tint(ThemeBackend.surface0, Qt.rgba(Festive.red.r, Festive.red.g, Festive.red.b, 0.16)) : ThemeBackend.surface0
                     bgOpacity: ThemeBackend.liquidGlass ? 1.0 : (ThemeBackend.glassActive ? 0.0 : 1.0)

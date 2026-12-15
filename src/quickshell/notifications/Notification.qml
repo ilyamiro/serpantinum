@@ -533,8 +533,6 @@ Rectangle {
                 ? "transparent"
                 : ((cardHover.pressed && !cardHover.draggingH && !cardHover.draggingV) ? ThemeBackend.glassPlatterPressed : (cardHover.containsMouse && !cardHover.draggingH && !cardHover.draggingV ? ThemeBackend.glassPlatterHover : ThemeBackend.glassPlatter)))
             : ThemeBackend.faded((cardHover.pressed && !cardHover.draggingH && !cardHover.draggingV) ? Qt.darker(baseColor, 1.1) : (cardHover.containsMouse && !cardHover.draggingH && !cardHover.draggingV ? Qt.lighter(baseColor, 1.05) : baseColor))
-        border.width: (ThemeBackend.liquidGlass && !notifBlur.active) ? 1 : 0
-        border.color: ThemeBackend.glassSubtleBorder
 
         scale: (cardHover.pressed && !cardHover.draggingH && !cardHover.draggingV) ? 0.98 : 1.0
 

@@ -85,8 +85,6 @@ ShellOverlayWindow {
         width: popup.s(680)
         height: hero.y + hero.height + cardLayout.implicitHeight + popup.s(22) + popup.s(28)
         color: ThemeBackend.liquidGlass ? ThemeBackend.glassContentPane : ThemeBackend.base
-        border.width: ThemeBackend.liquidGlass ? 1 : 0
-        border.color: ThemeBackend.liquidGlass ? ThemeBackend.glassSubtleBorder : "transparent"
         radius: ThemeBackend.clampedBorderRadius
         opacity: popup.reveal
         scale: 0.94 + 0.06 * popup.reveal

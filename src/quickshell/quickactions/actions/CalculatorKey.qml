@@ -50,8 +50,6 @@ ClickButton {
             if (key.alt) return Qt.alpha(ThemeBackend.blue, 0.24);
             return Qt.alpha(ThemeBackend.text, ThemeBackend.isLightTheme ? 0.08 : 0.11);
         }
-        border.width: key.isGlassAccentKey ? 0 : 1
-        border.color: ThemeBackend.glassSubtleBorder
     }
 
     accentColor: {

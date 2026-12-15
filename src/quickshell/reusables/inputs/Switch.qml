@@ -115,7 +115,7 @@ Item {
     property bool glassAccentThumb: false
     property bool anyOptionPressed: false
     property point pointerLocal: Qt.point(width * 0.5, height * 0.5)
-    readonly property real effectiveRadius: ThemeBackend.glassControlRadius(root.cornerRadius, height)
+    property real effectiveRadius: ThemeBackend.glassControlRadius(root.cornerRadius, height)
     function withBgOpacity(c) { return Qt.rgba(c.r, c.g, c.b, c.a * root.bgOpacity); }
 
     Rectangle {

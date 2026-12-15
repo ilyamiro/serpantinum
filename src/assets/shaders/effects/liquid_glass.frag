@@ -56,6 +56,8 @@ const float FRESNEL = 0.55;
 const float INNER_SHADOW = 0.07;
 const float BROAD_SPEC = 0.14;
 const float GRAIN = 0.003;
+const float REFRACT = 0.29;
+const float MAX_BEND = 0.46;
 const vec2 lightDir = vec2(-0.55, -0.83);
 
 float sdRoundBox(vec2 p, vec2 b, vec4 r) {
@@ -248,11 +250,6 @@ vec3 blurredAt(vec2 p, float rad, float lod, int taps, vec3 backing, float isPur
     return acc.a > 1e-4 * wsum ? acc.rgb / acc.a : vec3(0.0);
 }
 
-vec2 displacement(vec3 normal, float index, float travel) {
-    vec3 r = refract(vec3(0.0, 0.0, -1.0), normal, 1.0 / index);
-    return r.xy / max(-r.z, 0.22) * travel;
-}
-
 void main() {
     vec2 p = qt_TexCoord0 * itemSize - itemSize * 0.5;
     float dist;
@@ -300,10 +297,16 @@ void main() {
     float bz = bezel <= 0.01 ? 0.0 : bezel;
     bool hasBezel = bz > 0.01;
 
+    vec2 bendHalf = itemSize * 0.5 - glassPad;
+    vec4 bendRadii = max(radii, vec4(bz));
+    bool bendCard = hasBezel && fieldInfo.x < 0.5;
     vec2 g = vec2(0.0, -1.0);
     if (t < max(bz, 4.0) + 2.0) {
         const vec2 e = vec2(0.75, 0.0);
-        vec2 grad = vec2(sdf(p + e.xy) - sdf(p - e.xy), sdf(p + e.yx) - sdf(p - e.yx));
+        vec2 grad = bendCard
+            ? vec2(sdRoundBox(p + e.xy, bendHalf, bendRadii) - sdRoundBox(p - e.xy, bendHalf, bendRadii),
+                   sdRoundBox(p + e.yx, bendHalf, bendRadii) - sdRoundBox(p - e.yx, bendHalf, bendRadii))
+            : vec2(sdf(p + e.xy) - sdf(p - e.xy), sdf(p + e.yx) - sdf(p - e.yx));
         if (length(grad) > 0.0001) g = normalize(grad);
     }
 
@@ -319,15 +322,16 @@ void main() {
         : 0.0;
 
     float edgeFall = om * om;
-    float warpK = 1.0 + mix(0.644, 0.20, pureLens) * motion + mix(0.368, 0.12, pureLens) * energy;
-    vec2 liquidWarp = -g * edgeFall * bz * 0.349;
-    vec2 lensWarp = -g * ease * bz * 0.10;
-    vec2 warp = hasBezel ? (pureLens > 0.5 ? lensWarp : liquidWarp) * warpK : vec2(0.0);
-    vec2 dG = hasBezel ? (displacement(normal, ior, th) + warp) : vec2(0.0);
-
     float spread = hasBezel
         ? dispersion * mix(0.35 + 1.2 * edgeFall, ease, pureLens) * (1.0 + mix(2.2, 0.65, pureLens) * motion + mix(0.55, 0.25, pureLens) * energy)
         : 0.0;
+    float bend = hasBezel ? min(REFRACT * th / bz * (ior - 1.0) * 2.0, MAX_BEND / (1.0 + spread)) : 0.0;
+    float bendFall = edgeFall;
+    if (bendCard) {
+        float bo = 1.0 - clamp(max(-sdRoundBox(p, bendHalf, bendRadii), 0.0) / bz, 0.0, 1.0);
+        bendFall = bo * bo;
+    }
+    vec2 dG = -g * bendFall * bz * bend;
     vec2 dR = dG * (1.0 + spread);
     vec2 dB = dG * (1.0 - spread);
 
@@ -424,9 +428,6 @@ void main() {
         float topSheen = topFactor * 0.028 * mix(1.0, 0.55, isLight);
         float lensGlow = pureLens * (0.02 + 0.025 * clamp(energy, 0.0, 1.0));
         premul = body + vec3(edgeHi + broad + men + topSheen + lensGlow + energy * mix(0.022, 0.01, pureLens)) + fringe;
-    } else {
-        float edgeLine = exp(-t / 0.85);
-        premul = isLight < 0.5 ? (body + vec3(edgeLine * 0.12)) : (body * (1.0 - edgeLine * 0.08));
     }
 
     float gn = hash12(gl_FragCoord.xy) + hash12(gl_FragCoord.xy * 1.7 + 17.0) - 1.0;

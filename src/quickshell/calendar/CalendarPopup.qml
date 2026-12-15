@@ -678,8 +678,6 @@ Item {
                     color: ThemeBackend.liquidGlass
                         ? Qt.alpha(ThemeBackend.text, ThemeBackend.isLightTheme ? 0.04 : 0.05)
                         : (Festive.decorations ? Qt.alpha(Qt.tint(ThemeBackend.surface0, Qt.rgba(Festive.green.r, Festive.green.g, Festive.green.b, 0.16)), 0.28) : Qt.alpha(ThemeBackend.surface0, 0.2))
-                    border.width: ThemeBackend.liquidGlass ? 1 : 0
-                    border.color: ThemeBackend.liquidGlass ? ThemeBackend.glassSubtleBorder : "transparent"
                     radius: window.calendarCardRadius
 
                     opacity: window.introCalendar
@@ -1526,8 +1524,6 @@ Item {
                                         visible: ThemeBackend.liquidGlass
                                         radius: parent.cornerRadius
                                         color: Qt.alpha(ThemeBackend.text, ThemeBackend.isLightTheme ? 0.05 : 0.06)
-                                        border.width: 1
-                                        border.color: ThemeBackend.glassSubtleBorder
                                     }
 
                                     buttonIcon: index === 0 ? "" : index === 1 ? "" : index === 2 ? "" : ""

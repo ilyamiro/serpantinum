@@ -474,8 +474,6 @@ Item {
                 bottomLeftRadius: root.bottomLeftRadius
                 bottomRightRadius: root.bottomRightRadius
                 color: ThemeBackend.glassPlatter
-                border.width: 1
-                border.color: ThemeBackend.glassSubtleBorder
             }
         }
     }
