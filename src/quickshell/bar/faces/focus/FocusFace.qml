@@ -28,6 +28,7 @@ BarFaceBase {
     readonly property bool isFaceVisible: isFocused
 
     readonly property real maxLength: s(300)
+    readonly property real defaultCross: s(36)
 
     property real targetLength: (moduleActive && isFocused && faceLoader.item)
         ? Math.min(maxLength, isVertical ? faceLoader.item.implicitHeight : faceLoader.item.implicitWidth)
@@ -35,8 +36,8 @@ BarFaceBase {
 
     function syncImplicitSize() {
         let cross = isPreview
-            ? s(36)
-            : (module ? module.thickness : (parent ? (isVertical ? parent.width : parent.height) : s(36)));
+            ? defaultCross
+            : (module ? module.thickness : (parent ? (isVertical ? parent.width : parent.height) : defaultCross));
         implicitWidth = isVertical ? cross : targetLength;
         implicitHeight = isVertical ? targetLength : cross;
     }
