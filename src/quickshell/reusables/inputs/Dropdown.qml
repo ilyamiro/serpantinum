@@ -60,7 +60,7 @@ Item {
     property bool isOpen: false
     property int visibleCount: 0
 
-    readonly property real popupPadding: 4
+    readonly property real popupPadding: ThemeBackend.liquidGlass ? 5 : 4
     readonly property bool popupHovered: popupLoader.item !== null && popupLoader.item.listHovered
     property bool isHoveredOrHighlighted: (btnMa.containsMouse || root.action_highlight) && root.enabled
     readonly property real charSlotStep: searchFieldLoader.item ? searchFieldLoader.item.charSlotStep : 0
@@ -271,12 +271,13 @@ Item {
         GlassFill {
             id: glass
             anchors.fill: parent
-            role: "well"
+            role: root.isEditing ? "well" : "elevated"
+            shadow: 0
             radius: parent.radius
             tintColor: (root.isOpen || root.isHoveredOrHighlighted) ? root.hoverColor : root.baseColor
-            tintAmount: (root.isOpen || root.isHoveredOrHighlighted) ? 0.36 : 0.26
-            press: btnMa.pressed ? 1 : (root.isOpen ? 0.5 : (root.isHoveredOrHighlighted ? 0.2 : 0))
-            Behavior on press { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
+            tintAmount: root.isEditing ? 0.30 : ((root.isOpen || root.isHoveredOrHighlighted) ? 0.52 : 0.44)
+            press: btnMa.pressed ? 1 : (root.isOpen ? 0.45 : (root.isHoveredOrHighlighted ? 0.25 : 0))
+            Behavior on press { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
             Behavior on tintAmount { NumberAnimation { duration: 150 } }
         }
 
@@ -382,16 +383,48 @@ Item {
                 }
             }
 
-            ChevronIcon {
-                id: chevronWrapper
+            Item {
                 Layout.alignment: Qt.AlignVCenter
                 implicitWidth: root.iconSize
                 implicitHeight: root.iconSize
                 width: root.iconSize
                 height: root.iconSize
-                color: root.iconColor
-                rotation: root.isOpen ? 90 : -90
-                Behavior on rotation { NumberAnimation { duration: 250; easing.type: Easing.OutBack } }
+
+                ChevronIcon {
+                    id: chevronWrapper
+                    anchors.fill: parent
+                    visible: !ThemeBackend.liquidGlass
+                    color: root.iconColor
+                    rotation: root.isOpen ? 90 : -90
+                    Behavior on rotation { NumberAnimation { duration: 250; easing.type: Easing.OutBack } }
+                }
+
+                Item {
+                    anchors.fill: parent
+                    visible: ThemeBackend.liquidGlass
+
+                    ChevronIcon {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        y: Math.round(parent.height * 0.04)
+                        width: Math.round(root.iconSize * 0.68)
+                        height: Math.round(root.iconSize * 0.52)
+                        armLength: Math.max(3.5, root.iconSize * 0.26)
+                        armThickness: Math.max(1.4, root.iconSize * 0.10)
+                        color: root.iconColor
+                        rotation: 90
+                    }
+
+                    ChevronIcon {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        y: Math.round(parent.height * 0.44)
+                        width: Math.round(root.iconSize * 0.68)
+                        height: Math.round(root.iconSize * 0.52)
+                        armLength: Math.max(3.5, root.iconSize * 0.26)
+                        armThickness: Math.max(1.4, root.iconSize * 0.10)
+                        color: root.iconColor
+                        rotation: -90
+                    }
+                }
             }
         }
 
@@ -484,14 +517,24 @@ Item {
 
             background: Rectangle {
                 id: popupBg
-                radius: Math.min(root.cornerRadius, 16)
-                color: ThemeBackend.liquidGlass ? ThemeBackend.glassContentPane : root.dropdownColor
+                radius: ThemeBackend.liquidGlass ? Math.max(0, Math.min(root.cornerRadius, 14)) : Math.min(root.cornerRadius, 16)
+                color: (ThemeBackend.liquidGlass && popupBlur.active) ? "transparent" : (ThemeBackend.liquidGlass ? ThemeBackend.glassContentPane : root.dropdownColor)
+
+                WallpaperBlur {
+                    id: popupBlur
+                    z: -1
+                    anchors.fill: parent
+                    radius: popupBg.radius
+                    surfaceEnabled: ThemeBackend.liquidGlass
+                    panelShadow: 1.0
+                }
             }
 
             onAboutToShow: {
                 root.updatePopupDirection();
                 root.visibleCount = Math.min(root.filteredOptions.length, Math.max(1, Math.floor((root.popupMaxHeight + 2) / 34)));
                 root.isOpen = true;
+                if (popupBlur.active) popupBlur.pokeTrack();
             }
 
             onAboutToHide: {
@@ -500,6 +543,7 @@ Item {
 
             onOpened: {
                 root.opened();
+                if (popupBlur.active) popupBlur.pokeTrack();
             }
 
             onClosed: {
@@ -513,13 +557,13 @@ Item {
             }
 
             enter: Transition {
-                NumberAnimation { property: "opacity"; from: 0.0; to: 1.0; duration: 250; easing.type: Easing.OutQuint }
-                NumberAnimation { property: "scale"; from: ThemeBackend.liquidGlass ? 0.82 : 0.9; to: 1.0; duration: ThemeBackend.liquidGlass ? 380 : 200; easing.type: ThemeBackend.liquidGlass ? Easing.OutBack : Easing.OutQuint }
+                NumberAnimation { property: "opacity"; from: 0.0; to: 1.0; duration: ThemeBackend.liquidGlass ? 90 : 250; easing.type: ThemeBackend.liquidGlass ? Easing.OutCubic : Easing.OutQuint }
+                NumberAnimation { property: "scale"; from: ThemeBackend.liquidGlass ? 0.97 : 0.9; to: 1.0; duration: ThemeBackend.liquidGlass ? 90 : 200; easing.type: ThemeBackend.liquidGlass ? Easing.OutCubic : Easing.OutQuint }
             }
 
             exit: Transition {
-                NumberAnimation { property: "opacity"; from: 1.0; to: 0.0; duration: 150; easing.type: Easing.InQuint }
-                NumberAnimation { property: "scale"; from: 1.0; to: 0.9; duration: 150; easing.type: Easing.InQuint }
+                NumberAnimation { property: "opacity"; from: 1.0; to: 0.0; duration: 150; easing.type: ThemeBackend.liquidGlass ? Easing.OutCubic : Easing.InQuint }
+                NumberAnimation { property: "scale"; from: 1.0; to: ThemeBackend.liquidGlass ? 1.0 : 0.9; duration: 150; easing.type: Easing.InQuint }
             }
 
             contentItem: ListView {
@@ -534,7 +578,7 @@ Item {
                 verticalLayoutDirection: root.openUpward ? ListView.BottomToTop : ListView.TopToBottom
                 boundsBehavior: Flickable.StopAtBounds
                 clip: true
-                spacing: 2
+                spacing: ThemeBackend.liquidGlass ? 1 : 2
                 model: root.filteredOptions
 
                 HoverHandler {
@@ -556,7 +600,7 @@ Item {
                     contentItem: Rectangle {
                         radius: 2
                         color: ThemeBackend.liquidGlass ? Qt.alpha(root.textColor, (vScrollBar.pressed || vScrollBar.hovered) ? 0.6 : 0.3) : ((vScrollBar.pressed || vScrollBar.hovered) ? root.accentColor : root.borderColor)
-                        Behavior on color { ColorAnimation { duration: 150 } }
+                        Behavior on color { enabled: !ThemeBackend.liquidGlass; ColorAnimation { duration: 150 } }
                     }
 
                     background: Rectangle {
@@ -568,17 +612,17 @@ Item {
                     id: delegateRect
                     width: listView.width
                     height: 32
-                    radius: Math.max(2, Math.min(root.cornerRadius - 4, 16))
+                    radius: ThemeBackend.liquidGlass ? ThemeBackend.concentricRadius(popupBg.radius, root.popupPadding) : Math.max(2, Math.min(root.cornerRadius - 4, 16))
 
                     property int realIndex: root.options.indexOf(modelData)
                     readonly property bool pressed: itemMa.pressed
                     readonly property var view: ListView.view
                     readonly property bool isSelected: !!view && view.selectedIndex === realIndex
-                    property bool shown: root.isEditing
+                    property bool shown: root.isEditing || ThemeBackend.liquidGlass
 
                     Timer {
                         id: showTimer
-                        running: root.isOpen && !root.isEditing && index < root.visibleCount && !delegateRect.shown
+                        running: !ThemeBackend.liquidGlass && root.isOpen && !root.isEditing && index < root.visibleCount && !delegateRect.shown
                         interval: index * 40 + 20
                         onTriggered: {
                             if (!delegateRect.shown) {
@@ -594,11 +638,11 @@ Item {
                         target: root
                         function onIsOpenChanged() {
                             if (root.isOpen) {
-                                if (root.isEditing || index >= root.visibleCount) {
+                                if (root.isEditing || ThemeBackend.liquidGlass || index >= root.visibleCount) {
                                     delegateRect.shown = true;
                                 }
                             } else {
-                                delegateRect.shown = false;
+                                delegateRect.shown = ThemeBackend.liquidGlass;
                             }
                         }
                         function onIsEditingChanged() {
@@ -609,7 +653,7 @@ Item {
                     }
 
                     Component.onCompleted: {
-                        if (root.isEditing || (root.isOpen && index >= root.visibleCount)) {
+                        if (root.isEditing || ThemeBackend.liquidGlass || (root.isOpen && index >= root.visibleCount)) {
                             delegateRect.shown = true;
                         }
                     }
@@ -629,9 +673,9 @@ Item {
                     Behavior on color { enabled: !ThemeBackend.liquidGlass; ColorAnimation { duration: 150 } }
 
                     scale: ThemeBackend.liquidGlass
-                        ? (itemMa.pressed ? 0.98 : 1.0)
+                        ? 1.0
                         : (itemMa.pressed ? 0.96 : (itemMa.containsMouse ? 1.02 : 1.0))
-                    Behavior on scale { NumberAnimation { duration: ThemeBackend.liquidGlass ? 120 : 250; easing.type: ThemeBackend.liquidGlass ? Easing.OutCubic : Easing.OutQuint } }
+                    Behavior on scale { enabled: !ThemeBackend.liquidGlass; NumberAnimation { duration: 250; easing.type: Easing.OutQuint } }
 
                     property real flashOpacity: 0.0
 
@@ -666,7 +710,7 @@ Item {
                             : root.textColor
                         elide: Text.ElideRight
                         verticalAlignment: Text.AlignVCenter
-                        Behavior on color { ColorAnimation { duration: 150 } }
+                        Behavior on color { enabled: !ThemeBackend.liquidGlass; ColorAnimation { duration: 150 } }
                     }
 
                     MouseArea {
