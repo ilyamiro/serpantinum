@@ -194,7 +194,7 @@ Item {
             color: dockWindow.dockIconsOnly
                 ? "transparent"
                 : (ThemeBackend.liquidGlass
-                    ? (btnMa.pressed ? ThemeBackend.glassPlatterPressed : (btnMa.containsMouse ? ThemeBackend.glassPlatterHover : ThemeBackend.glassPlatter))
+                    ? (btnMa.pressed ? ThemeBackend.glassPlatterPressed : (btnMa.containsMouse ? ThemeBackend.glassPlatterHover : "transparent"))
                     : Qt.alpha(btnMa.pressed ? Qt.darker(dockButton.btnColor, 1.12) : (btnMa.containsMouse ? Qt.lighter(dockButton.btnColor, 1.12) : dockButton.btnColor), ThemeBackend.elementOpacity))
 
             Behavior on color {
@@ -217,7 +217,7 @@ Item {
             Image {
                 id: appIcon
                 anchors.fill: parent
-                anchors.margins: dockWindow.s(Math.round(dockWindow.dockElementSize * 0.14))
+                anchors.margins: dockWindow.s(Math.round(dockWindow.dockElementSize * (ThemeBackend.liquidGlass ? 0.06 : 0.14)))
                 fillMode: Image.PreserveAspectFit
                 asynchronous: true
                 smooth: true

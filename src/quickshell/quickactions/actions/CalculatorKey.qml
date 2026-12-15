@@ -27,6 +27,32 @@ ClickButton {
     horizontalPadding: 4
     bgOpacity: ThemeBackend.elementOpacity
     action_highlight: key.active
+    glassFlat: ThemeBackend.liquidGlass
+
+    readonly property bool isGlassAccentKey: key.kind === "primary"
+        || (key.kind === "operator" && key.buttonText !== "( )" && key.buttonText !== "()" && key.buttonText !== "%")
+
+    Rectangle {
+        z: -1
+        anchors.fill: parent
+        visible: ThemeBackend.liquidGlass
+        radius: Math.min(width, height) / 2
+        color: {
+            if (Festive.decorations) {
+                if (key.kind === "primary") return ThemeBackend.glassAccent(Festive.red, 0.88);
+                if (key.isGlassAccentKey) return ThemeBackend.glassAccent(Festive.green, 0.78);
+                return Qt.alpha(ThemeBackend.text, ThemeBackend.isLightTheme ? 0.08 : 0.11);
+            }
+            if (key.isGlassAccentKey) {
+                return ThemeBackend.glassAccent(ThemeBackend.blue, key.kind === "primary" ? 0.90 : 0.76);
+            }
+            if (key.kind === "danger" || key.kind === "operator") return Qt.alpha(ThemeBackend.text, ThemeBackend.isLightTheme ? 0.15 : 0.19);
+            if (key.alt) return Qt.alpha(ThemeBackend.blue, 0.24);
+            return Qt.alpha(ThemeBackend.text, ThemeBackend.isLightTheme ? 0.08 : 0.11);
+        }
+        border.width: key.isGlassAccentKey ? 0 : 1
+        border.color: ThemeBackend.glassSubtleBorder
+    }
 
     accentColor: {
         if (Festive.decorations) {
@@ -45,6 +71,12 @@ ClickButton {
             if (key.kind === "primary") return Festive.cream;
             if (key.kind === "operator" || key.active) return Festive.gold;
             if (key.kind === "danger") return Festive.red;
+            return ThemeBackend.text;
+        }
+        if (ThemeBackend.liquidGlass && key.isGlassAccentKey) {
+            return ThemeBackend.glassContrastText(ThemeBackend.blue);
+        }
+        if (ThemeBackend.liquidGlass && key.kind === "operator") {
             return ThemeBackend.text;
         }
         if (key.kind === "primary") return ThemeBackend.mantle;

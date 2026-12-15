@@ -245,7 +245,7 @@ Item {
                         font.family: ThemeBackend.fontFamily
                         font.pixelSize: root.textFeels
                         font.weight: Font.Medium
-                        color: ThemeBackend.subtext0
+                        color: ThemeBackend.liquidGlass ? ThemeBackend.subtext1 : ThemeBackend.subtext0
                         elide: Text.ElideRight
                     }
                 }
@@ -279,7 +279,7 @@ Item {
                         font.family: ThemeBackend.fontFamily
                         font.pixelSize: root.textDesc
                         font.weight: Font.Medium
-                        color: ThemeBackend.subtext0
+                        color: ThemeBackend.liquidGlass ? ThemeBackend.subtext1 : ThemeBackend.subtext0
                         horizontalAlignment: Text.AlignRight
                         Layout.fillWidth: true
                         elide: Text.ElideRight
@@ -304,7 +304,7 @@ Item {
 
                             Text {
                                 text: entry ? (Math.round(parseFloat(entry.temp)) + "°") : ""
-                                color: ThemeBackend.subtext0
+                                color: ThemeBackend.liquidGlass ? ThemeBackend.text : ThemeBackend.subtext0
                                 font.family: ThemeBackend.fontFamily
                                 font.pixelSize: root.forecastTemp
                                 font.weight: Font.Medium
@@ -325,7 +325,7 @@ Item {
 
                             Text {
                                 text: entry ? root.formatHour(entry.time) : ""
-                                color: ThemeBackend.subtext0
+                                color: ThemeBackend.liquidGlass ? ThemeBackend.subtext1 : ThemeBackend.subtext0
                                 font.family: ThemeBackend.fontFamily
                                 font.pixelSize: root.forecastTime
                                 font.weight: Font.Normal

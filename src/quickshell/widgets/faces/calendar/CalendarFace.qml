@@ -232,7 +232,9 @@ Item {
                     Layout.preferredWidth: 1
                     Layout.preferredHeight: root.u(50)
                     radius: root.chipRadius
-                    color: modelData.isToday ? root.accent : Qt.alpha(ThemeBackend.surface1, ThemeBackend.elementOpacity * 0.45)
+                    color: modelData.isToday
+                        ? root.accent
+                        : (ThemeBackend.liquidGlass ? Qt.alpha(ThemeBackend.text, 0.08) : Qt.alpha(ThemeBackend.surface1, ThemeBackend.elementOpacity * 0.45))
 
                     Column {
                         anchors.centerIn: parent
@@ -241,7 +243,7 @@ Item {
                         Text {
                             anchors.horizontalCenter: parent.horizontalCenter
                             text: modelData.label
-                            color: modelData.isToday ? Qt.alpha(ThemeBackend.base, 0.7) : ThemeBackend.overlay1
+                            color: modelData.isToday ? Qt.alpha(ThemeBackend.base, 0.7) : (ThemeBackend.liquidGlass ? ThemeBackend.subtext1 : ThemeBackend.overlay1)
                             font.family: ThemeBackend.fontFamily
                             font.pixelSize: Math.max(8, root.u(10))
                             font.weight: Font.Black

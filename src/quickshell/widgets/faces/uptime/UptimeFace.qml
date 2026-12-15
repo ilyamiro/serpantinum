@@ -99,7 +99,7 @@ Item {
 
         Text {
             text: parent.label
-            color: ThemeBackend.subtext0
+            color: ThemeBackend.liquidGlass ? ThemeBackend.subtext1 : ThemeBackend.subtext0
             font.family: ThemeBackend.fontFamily
             font.pixelSize: Math.max(8, root.u(12))
         }
@@ -166,8 +166,9 @@ Item {
 
             Loader {
                 anchors.fill: parent
+                active: !ThemeBackend.liquidGlass
                 opacity: 0.55
-                Component.onCompleted: setSource(Qt.resolvedUrl("../../../notifications/styles/MaterialDecor.qml"), { card: decorCard })
+                Component.onCompleted: if (active) setSource(Qt.resolvedUrl("../../../notifications/styles/MaterialDecor.qml"), { card: decorCard })
             }
 
             Loader {
@@ -304,7 +305,7 @@ Item {
                 x: track.width * modelData / 24 - (modelData === 0 ? 0 : modelData === 24 ? width : width / 2)
                 anchors.bottom: parent.bottom
                 text: modelData
-                color: ThemeBackend.overlay1
+                color: ThemeBackend.liquidGlass ? ThemeBackend.subtext1 : ThemeBackend.overlay1
                 font.family: ThemeBackend.fontFamily
                 font.pixelSize: Math.max(8, root.u(9))
             }

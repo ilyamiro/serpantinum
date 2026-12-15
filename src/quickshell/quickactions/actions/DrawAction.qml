@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
+import QtQuick.Effects
 import Quickshell
 import Quickshell.Io
 import "../../"
@@ -241,6 +242,17 @@ Item {
     Shortcut { enabled: root.visible && root.isActiveTab; sequence: "Ctrl+Z"; onActivated: root.undo() }
     Shortcut { enabled: root.visible && root.isActiveTab; sequence: "Ctrl+Shift+Z"; onActivated: root.redo() }
 
+    Rectangle {
+        id: drawCornerMask
+        anchors.centerIn: parent
+        width: orientedRoot.width
+        height: orientedRoot.height
+        radius: Math.min(root.s(12), ThemeBackend.borderRadius)
+        visible: false
+        layer.enabled: ThemeBackend.liquidGlass && root.widgetVisible && width > 0 && height > 0
+        layer.smooth: true
+    }
+
     Item {
         id: orientedRoot
         anchors.centerIn: parent
@@ -249,6 +261,12 @@ Item {
         height: (root.counterRotation % 180 !== 0) ? parent.width : parent.height
         rotation: root.counterRotation
         clip: true
+        layer.enabled: drawCornerMask.layer.enabled
+        layer.smooth: true
+        layer.effect: MultiEffect {
+            maskEnabled: true
+            maskSource: drawCornerMask
+        }
 
         Rectangle {
             anchors.fill: parent
@@ -640,8 +658,12 @@ Item {
                 id: zoomPill
                 width: zoomRow.width + s(24)
                 height: s(44)
-                radius: ThemeBackend.borderRadius
-                color: (ThemeBackend.liquidGlass && zoomBlur.active) ? "transparent" : root.panelBgColor
+                radius: ThemeBackend.liquidGlass ? height / 2 : ThemeBackend.borderRadius
+                color: ThemeBackend.liquidGlass
+                    ? (ThemeBackend.isLightTheme ? Qt.rgba(0.95, 0.96, 0.98, 0.86) : Qt.rgba(0.14, 0.15, 0.20, 0.86))
+                    : root.panelBgColor
+                border.width: ThemeBackend.liquidGlass ? 1 : 0
+                border.color: ThemeBackend.liquidGlass ? ThemeBackend.glassSubtleBorder : "transparent"
 
                 Loader {
                     anchors.centerIn: parent
@@ -669,6 +691,7 @@ Item {
                     anchors.fill: parent
                     radius: parent.radius
                     glassVariant: "clear"
+                    surfaceEnabled: !ThemeBackend.liquidGlass
                 }
 
                 Row {
@@ -833,13 +856,18 @@ Item {
             width: s(260)
             height: s(64)
             radius: ThemeBackend.borderRadius
-            color: (ThemeBackend.liquidGlass && sizePopupBlur.active) ? "transparent" : root.popupBgColor
+            color: ThemeBackend.liquidGlass
+                ? (ThemeBackend.isLightTheme ? Qt.rgba(0.95, 0.96, 0.98, 0.90) : Qt.rgba(0.14, 0.15, 0.20, 0.90))
+                : root.popupBgColor
+            border.width: ThemeBackend.liquidGlass ? 1 : 0
+            border.color: ThemeBackend.liquidGlass ? ThemeBackend.glassSubtleBorder : "transparent"
 
             WallpaperBlur {
                 id: sizePopupBlur
                 z: -1
                 anchors.fill: parent
                 radius: parent.radius
+                surfaceEnabled: !ThemeBackend.liquidGlass
             }
 
             Loader {
@@ -1042,13 +1070,18 @@ Item {
             width: s(320)
             height: s(400)
             radius: ThemeBackend.borderRadius
-            color: (ThemeBackend.liquidGlass && colorPopupBlur.active) ? "transparent" : root.popupBgColor
+            color: ThemeBackend.liquidGlass
+                ? (ThemeBackend.isLightTheme ? Qt.rgba(0.95, 0.96, 0.98, 0.92) : Qt.rgba(0.14, 0.15, 0.20, 0.92))
+                : root.popupBgColor
+            border.width: ThemeBackend.liquidGlass ? 1 : 0
+            border.color: ThemeBackend.liquidGlass ? ThemeBackend.glassSubtleBorder : "transparent"
 
             WallpaperBlur {
                 id: colorPopupBlur
                 z: -1
                 anchors.fill: parent
                 radius: parent.radius
+                surfaceEnabled: !ThemeBackend.liquidGlass
             }
 
             Loader {
@@ -1186,9 +1219,13 @@ Item {
             
             width: toolRow.width + s(32)
             height: s(48)
-            radius: ThemeBackend.borderRadius
+            radius: ThemeBackend.liquidGlass ? height / 2 : ThemeBackend.borderRadius
             
-            color: (ThemeBackend.liquidGlass && toolbarBlur.active) ? "transparent" : root.panelBgColor
+            color: ThemeBackend.liquidGlass
+                ? (ThemeBackend.isLightTheme ? Qt.rgba(0.95, 0.96, 0.98, 0.86) : Qt.rgba(0.14, 0.15, 0.20, 0.86))
+                : root.panelBgColor
+            border.width: ThemeBackend.liquidGlass ? 1 : 0
+            border.color: ThemeBackend.liquidGlass ? ThemeBackend.glassSubtleBorder : "transparent"
 
             Loader {
                 anchors.centerIn: parent
@@ -1215,6 +1252,7 @@ Item {
                 z: -1
                 anchors.fill: parent
                 radius: parent.radius
+                surfaceEnabled: !ThemeBackend.liquidGlass
             }
 
             Loader {
