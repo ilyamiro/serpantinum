@@ -62,9 +62,9 @@ Item {
         anchors.fill: parent
 
         scale: ThemeBackend.liquidGlass
-            ? (!root.enabled ? 1.0 : (btnMa.pressed ? 0.94 : 1.0))
+            ? (!root.enabled ? 1.0 : (btnMa.pressed ? 1.08 : 1.0))
             : ((!root.enabled ? 1.0 : (btnMa.pressed ? 0.96 : (root.isHoveredOrHighlighted ? 1.04 : 1.0))) * root.popScale)
-        Behavior on scale { NumberAnimation { duration: ThemeBackend.liquidGlass ? 140 : 250; easing.type: ThemeBackend.liquidGlass ? Easing.OutCubic : Easing.OutQuint } }
+        Behavior on scale { NumberAnimation { duration: ThemeBackend.liquidGlass ? 260 : 250; easing.type: ThemeBackend.liquidGlass ? Easing.OutBack : Easing.OutQuint; easing.overshoot: 2.2 } }
 
         SequentialAnimation {
             id: btnPopAnim
@@ -87,6 +87,8 @@ Item {
                 id: glass
                 anchors.fill: parent
                 allowed: parent.opacity > 0.005 && (root.glassSurface || root.isAccentButton || root.isHoveredOrHighlighted || btnMa.pressed)
+                lens: true
+                lensAmount: root.enabled ? Math.min(1, press * 1.4) : 0
                 role: root.isAccentButton ? "accent" : (root.glassSurface ? "elevated" : "hover")
                 shadow: 0
                 rim: root.isAccentButton ? 0.55 : (btnMa.pressed ? 0.45 : (root.glassSurface ? 0.40 : 0.20))

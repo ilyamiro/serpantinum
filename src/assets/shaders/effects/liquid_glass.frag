@@ -326,9 +326,8 @@ void main() {
         : 0.0;
 
     float edgeFall = om * om;
-    float wobble = sin(dot(p, vec2(0.11, 0.09)) + t * 0.35) * 0.5 + 0.5;
     float warpK = 1.0 + mix(0.644, 0.20, pureLens) * motion + mix(0.368, 0.12, pureLens) * energy;
-    vec2 liquidWarp = -g * edgeFall * bz * (0.294 + 0.11 * wobble) + vec2(-g.y, g.x) * edgeFall * bz * 0.092 * (wobble - 0.5);
+    vec2 liquidWarp = -g * edgeFall * bz * 0.349;
     vec2 lensWarp = -g * ease * bz * 0.10;
     vec2 warp = hasBezel ? (pureLens > 0.5 ? lensWarp : liquidWarp) * warpK : vec2(0.0);
     vec2 dG = hasBezel ? (displacement(normal, ior, th) + warp) : vec2(0.0);
@@ -346,7 +345,7 @@ void main() {
     vec2 zq = p / max(glassSize * 0.5, vec2(1.0));
     float zr = clamp(length(zq), 0.0, 1.0);
     float zoomAmt = pureLens > 0.5
-        ? (0.025 + 0.03 * clamp(energy, 0.0, 1.0) + 0.02 * motion)
+        ? (0.03 + 0.07 * clamp(energy, 0.0, 1.0) + 0.03 * motion)
         : (hasBezel ? (LENS_ZOOM + 0.129 * clamp(energy, 0.0, 1.0) + 0.064 * motion) : 0.0);
     float lensK = 1.0 - smoothstep(LENS_FULL, LENS_NONE, max(glassSize.x, glassSize.y) * 0.5);
     float yAspect = mix(0.88, 1.0, pureLens);

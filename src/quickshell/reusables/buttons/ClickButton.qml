@@ -92,6 +92,8 @@ Item {
             id: glass
             anchors.fill: parent
             allowed: root.effectiveBgOpacity > 0.01 && !root.glassFlat
+            lens: true
+            lensAmount: root.enabled ? Math.min(1, press * 1.4) : 0
             role: root.isAccentButton ? "accent" : "elevated"
             shadow: 0
             press: (btnMa.pressed && root.enabled) ? 1 : (root.isHoveredOrHighlighted ? 0.35 : 0)
@@ -107,9 +109,9 @@ Item {
         Behavior on opacity { NumberAnimation { duration: 150 } }
 
         scale: ThemeBackend.liquidGlass
-            ? (root.glassFlat ? 1.0 : ((btnMa.pressed && root.enabled) ? 0.96 : 1.0))
+            ? (root.glassFlat ? 1.0 : ((btnMa.pressed && root.enabled) ? 1.04 : 1.0))
             : (((btnMa.pressed && root.enabled) ? 0.985 : (root.isHoveredOrHighlighted ? 1.015 : 1.0)) * root.popScale)
-        Behavior on scale { NumberAnimation { duration: ThemeBackend.liquidGlass ? 140 : 250; easing.type: ThemeBackend.liquidGlass ? Easing.OutCubic : Easing.OutQuint } }
+        Behavior on scale { NumberAnimation { duration: ThemeBackend.liquidGlass ? 260 : 250; easing.type: ThemeBackend.liquidGlass ? Easing.OutBack : Easing.OutQuint; easing.overshoot: 2.2 } }
 
         SequentialAnimation {
             id: btnPopAnim

@@ -56,6 +56,8 @@ Item {
     readonly property real blurPad: liquid ? 0 : 64 * Math.max(1, blurStrength)
     readonly property bool isGlassBackdrop: true
     readonly property Item blurTexture: (!root.liquid && sceneLoader.item) ? sceneLoader.item.blurTexture : null
+    readonly property Item texture: (root.liquid && sceneLoader.item) ? sceneLoader.item.texture : null
+    property int consumers: 0
 
     property bool standalone: false
     property bool surfaceEnabled: true
@@ -389,6 +391,7 @@ Item {
         running: root.active && (root.trackingGeometry || root.transitioning)
         onTriggered: {
             if (root.refreshGeometry()) trackSettle.restart();
+            if (root.consumers > 0) root.frame++;
         }
     }
 
@@ -475,6 +478,7 @@ Item {
         sourceComponent: Component {
             Item {
                 readonly property Item blurTexture: standardBlurLoader.item ? standardBlurLoader.item.blurTexture : null
+                property alias texture: glassTexture
 
                 Loader {
                     id: localLayers
@@ -769,6 +773,18 @@ Item {
                             }
                         }
                     }
+                }
+
+                ShaderEffectSource {
+                    id: glassTexture
+                    anchors.fill: parent
+                    sourceItem: (root.liquid && root.consumers > 0) ? rendered : null
+                    live: root.liquid && root.consumers > 0
+                    hideSource: false
+                    mipmap: true
+                    visible: false
+                    smooth: true
+                    format: ShaderEffectSource.RGBA8
                 }
             }
         }

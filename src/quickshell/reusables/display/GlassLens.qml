@@ -223,6 +223,9 @@ Item {
         opacity: Math.max(0.08, 1.0 - root.externalLensFade * root.lensReveal)
         role: root.role !== "" ? root.role : (!ThemeBackend.isNeutralColor(root.tintColor) ? "accent" : "elevated")
         allowed: root.allowed
+        lens: true
+        lensAmount: root.lensReveal
+        lensMotion: root.motion
         topLeftRadius: root.topLeftRadius
         topRightRadius: root.topRightRadius
         bottomLeftRadius: root.bottomLeftRadius

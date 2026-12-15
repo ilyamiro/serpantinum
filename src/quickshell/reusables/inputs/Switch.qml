@@ -214,8 +214,8 @@ Item {
                     press: root.anyOptionPressed ? 0.30 : 0.0
                     externalLensFade: 0.0
                     pulse: 0
-                    magnify: 8
-                    maxMagnify: 0.04
+                    magnify: 12
+                    maxMagnify: 0.08
                     fastDuration: 150
                     slowDuration: 330
                     liftDuration: 200
