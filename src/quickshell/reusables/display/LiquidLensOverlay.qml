@@ -28,8 +28,6 @@ Item {
     property real saturation: 1.12
     property color tintColor: ThemeBackend.base
     property real tintAmount: 0.0
-    property point cursorPos: Qt.point(width * 0.5, height * 0.5)
-    property real hover: 0
 
     readonly property bool liveActive: ThemeBackend.liquidGlass
         && sourceItem !== null
@@ -104,8 +102,6 @@ Item {
                 energy: root.energy
                 motion: root.motion
                 morph: root.morph
-                hover: root.hover
-                cursorPos: Qt.point(root.cursorPos.x + root.glassPad, root.cursorPos.y + root.glassPad)
                 sourceRect: Qt.rect(lensRoot.frameX / lensRoot.srcW, lensRoot.frameY / lensRoot.srcH, lensRoot.frameW / lensRoot.srcW, lensRoot.frameH / lensRoot.srcH)
                 validRect: Qt.rect(lensRoot.vx0, lensRoot.vy0, lensRoot.vx1 - lensRoot.vx0, lensRoot.vy1 - lensRoot.vy0)
                 unpremul: 1

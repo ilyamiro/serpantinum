@@ -751,8 +751,6 @@ Item {
                                     : root.validRect
                                 unpremul: 1
                                 clear: (root.clearVariant && !ThemeBackend.glassTinted) ? 1 : 0
-                                cursorPos: Qt.point(root.cursorX + root.glassShadowPad, root.cursorY + root.glassShadowPad)
-                                hover: root.hoverAmount
                             }
                         }
                     }
@@ -769,29 +767,6 @@ Item {
                     smooth: true
                     format: ShaderEffectSource.RGBA8
                 }
-            }
-        }
-    }
-
-    HoverHandler {
-        id: pointer
-        enabled: root.liquid && root.active
-    }
-
-    property real hoverAmount: pointer.hovered ? 1.0 : 0.0
-    Behavior on hoverAmount { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
-
-    property real cursorX: width / 2
-    property real cursorY: height / 2
-    Behavior on cursorX { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
-    Behavior on cursorY { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
-
-    Connections {
-        target: pointer
-        function onPointChanged() {
-            if (pointer.hovered) {
-                root.cursorX = pointer.point.position.x;
-                root.cursorY = pointer.point.position.y;
             }
         }
     }

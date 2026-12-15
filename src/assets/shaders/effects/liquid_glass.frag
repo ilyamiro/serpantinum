@@ -18,8 +18,6 @@ layout(std140, binding = 0) uniform buf {
     float saturation;
     float tintAmount;
     vec4 srcRect;
-    vec2 cursor;
-    float hover;
     float clear;
     float glassPad;
     float shadowAmt;
@@ -309,11 +307,6 @@ void main() {
         if (length(grad) > 0.0001) g = normalize(grad);
     }
 
-    vec2 toCursor = cursor - itemSize * 0.5 - p;
-    float cd = length(toCursor);
-    float reach = max(44.0, min(itemSize.x, itemSize.y) * 0.55) * (1.0 + 0.35 * morph);
-    float near = hover * exp(-cd * cd / (2.0 * reach * reach));
-
     float u = hasBezel ? clamp(t / bz, 0.0, 1.0) : 1.0;
     float om = 1.0 - u;
     float ease = om * om * om;
@@ -372,8 +365,7 @@ void main() {
     col = mix(vec3(l), col, saturation);
     l = dot(col, vec3(0.2126, 0.7152, 0.0722));
 
-    vec2 cursorDir = cd > 0.001 ? toCursor / cd : normalize(lightDir);
-    vec2 L = normalize(mix(normalize(lightDir), cursorDir, hover * 0.25));
+    vec2 L = normalize(lightDir);
     float facing = dot(g, L);
     float topLeft = pow(max(facing, 0.0), 2.2);
     float botRight = pow(max(-facing, 0.0), 2.6);
@@ -413,8 +405,8 @@ void main() {
         float wide = exp(-t / 3.8);
         float dirRim = 0.55 * topLeft + 0.26 * botRight + 0.08;
         float rimScale = rim * mix(1.0, 0.66, isLight) * mix(1.0, 1.18, clear);
-        float edgeHi = (hair * dirRim + wide * 0.075 * (0.25 + topLeft)) * rimScale * (1.0 + 0.30 * near + mix(0.50, 0.22, pureLens) * energy);
-        float broad = exp(-t / max(bz * 0.44, 2.0)) * pow(max(facing, 0.0), 2.2) * BROAD_SPEC * rimScale * (1.0 + 0.30 * near);
+        float edgeHi = (hair * dirRim + wide * 0.075 * (0.25 + topLeft)) * rimScale * (1.0 + mix(0.50, 0.22, pureLens) * energy);
+        float broad = exp(-t / max(bz * 0.44, 2.0)) * pow(max(facing, 0.0), 2.2) * BROAD_SPEC * rimScale;
         float mx = (t - bz * 0.48) / (bz * 0.24 + 1.0);
         float men = exp(-mx * mx) * 0.045 * (0.35 + topLeft + 0.4 * botRight) * rimScale * (1.0 - pureLens * 0.65);
 
@@ -430,9 +422,8 @@ void main() {
             ? max(-g.y, 0.0) * (1.0 - smoothstep(0.0, max(bz * 1.4, 6.0), t))
             : (1.0 - smoothstep(0.0, max(glassSize.y * 0.26, 12.0), p.y + glassSize.y * 0.5));
         float topSheen = topFactor * 0.028 * mix(1.0, 0.55, isLight);
-        float cursorGlow = near * hover * 0.036 * mix(1.0, 0.42, isLight);
         float lensGlow = pureLens * (0.02 + 0.025 * clamp(energy, 0.0, 1.0));
-        premul = body + vec3(edgeHi + broad + men + topSheen + cursorGlow + lensGlow + energy * mix(0.022, 0.01, pureLens)) + fringe;
+        premul = body + vec3(edgeHi + broad + men + topSheen + lensGlow + energy * mix(0.022, 0.01, pureLens)) + fringe;
     } else {
         float edgeLine = exp(-t / 0.85);
         premul = isLight < 0.5 ? (body + vec3(edgeLine * 0.12)) : (body * (1.0 - edgeLine * 0.08));
