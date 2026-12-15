@@ -321,10 +321,10 @@ Item {
             activeAmount: root.glassReveal
             motion: root.flow
             energy: root.glassReveal
-            ior: 1.60
-            dispersion: 0.07
-            rim: 0.94
-            shadowAmt: 0.36
+            ior: 1.32
+            dispersion: 0.028
+            rim: 0.76
+            shadowAmt: 0.32
         }
 
         Text {

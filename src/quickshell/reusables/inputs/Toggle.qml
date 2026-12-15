@@ -150,10 +150,10 @@ Item {
                     activeAmount: handle.glassReveal
                     motion: root.stretch
                     energy: handle.glassReveal
-                    ior: 1.62
-                    dispersion: 0.075
-                    rim: 0.96
-                    shadowAmt: 0.36
+                    ior: 1.34
+                    dispersion: 0.032
+                    rim: 0.78
+                    shadowAmt: 0.32
                 }
             }
 

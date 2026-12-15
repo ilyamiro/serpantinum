@@ -21,12 +21,12 @@ Item {
     property real energy: activeAmount
     property real motion: 0
     property real morph: 0
-    property real frost: 0.25
-    property real ior: 1.58
-    property real dispersion: 0.065
-    property real rim: 0.92
-    property real saturation: 1.18
-    property color tintColor: ThemeBackend.isLightTheme ? "#ffffff" : ThemeBackend.base
+    property real frost: 0.12
+    property real ior: 1.28
+    property real dispersion: 0.024
+    property real rim: 0.72
+    property real saturation: 1.12
+    property color tintColor: ThemeBackend.base
     property real tintAmount: 0.0
     property point cursorPos: Qt.point(width * 0.5, height * 0.5)
     property real hover: 0
@@ -93,8 +93,8 @@ Item {
                 bottomRightRadius: root.bottomRightRadius
                 tintColor: root.tintColor
                 tintAmount: root.tintAmount
-                bezel: Math.max(4, Math.min(18, Math.min(root.width, root.height) * 0.42))
-                thickness: bezel * 1.25
+                bezel: Math.max(3, Math.min(6, Math.min(root.width, root.height) * 0.20))
+                thickness: bezel * 0.55
                 ior: root.ior
                 dispersion: root.dispersion
                 frost: root.frost

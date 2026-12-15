@@ -135,23 +135,29 @@ Rectangle {
         onXChanged: if (ThemeBackend.liquidGlass && sidebarBlur.active) sidebarBlur.pokeTrack()
     }
 
-    WallpaperBlur {
-        id: sidebarBlur
-        z: -1
+    Item {
+        id: sidebarVisual
         anchors.fill: parent
-        standalone: true
-        surfaceEnabled: ThemeBackend.liquidGlass && popup.visible
-        rim: 0.62
-        topLeftRadius: sidebar.topLeftRadius
-        topRightRadius: sidebar.topRightRadius
-        bottomLeftRadius: sidebar.bottomLeftRadius
-        bottomRightRadius: sidebar.bottomRightRadius
-    }
+        z: 0
 
-    ColumnLayout {
-        anchors.fill: parent
-        anchors.margins: popup.s(12)
-        spacing: popup.s(8)
+        WallpaperBlur {
+            id: sidebarBlur
+            z: -1
+            anchors.fill: parent
+            standalone: true
+            surfaceEnabled: ThemeBackend.liquidGlass && popup.visible
+            rim: 0.62
+            topLeftRadius: sidebar.topLeftRadius
+            topRightRadius: sidebar.topRightRadius
+            bottomLeftRadius: sidebar.bottomLeftRadius
+            bottomRightRadius: sidebar.bottomRightRadius
+        }
+
+        ColumnLayout {
+            id: sidebarCol
+            anchors.fill: parent
+            anchors.margins: popup.s(12)
+            spacing: popup.s(8)
 
         RowLayout {
             layoutDirection: I18n.layoutDirection
@@ -546,27 +552,6 @@ Rectangle {
                 }
             }
             }
-
-            LiquidLensOverlay {
-                id: sidebarLens
-                z: 5
-                sourceItem: tabsFlickable
-                x: activeHighlight.x
-                y: activeHighlight.y - tabsFlickable.contentY
-                width: activeHighlight.width
-                height: activeHighlight.height
-                radius: activeHighlight.radius
-                activeAmount: activeHighlight.lift
-                motion: activeHighlight.stretchNorm
-                energy: activeHighlight.lift
-                shadowAmt: 0.28
-                transform: Scale {
-                    origin.x: sidebarLens.width * 0.5
-                    origin.y: sidebarLens.height * 0.5
-                    xScale: 1.0 + 0.03 * activeHighlight.lift - 0.035 * activeHighlight.stretchNorm
-                    yScale: 1.0 + 0.03 * activeHighlight.lift + 0.04 * activeHighlight.stretchNorm
-                }
-            }
         }
 
         ClickButton {
@@ -594,6 +579,28 @@ Rectangle {
             accentColor: Updater.state === "error" ? ThemeBackend.red : (Updater.state === "needs_system" ? ThemeBackend.peach : (Updater.state === "downloading" ? ThemeBackend.mauve : ThemeBackend.green))
             textColor: ThemeBackend.crust
             onClicked: popup.gotoTab("about")
+        }
+        }
+    }
+
+    LiquidLensOverlay {
+        id: sidebarLens
+        z: 5
+        sourceItem: sidebarVisual
+        x: sidebarCol.x + tabsViewport.x + activeHighlight.x
+        y: sidebarCol.y + tabsViewport.y + activeHighlight.y - tabsFlickable.contentY
+        width: activeHighlight.width
+        height: activeHighlight.height
+        radius: activeHighlight.radius
+        activeAmount: activeHighlight.lift
+        motion: activeHighlight.stretchNorm
+        energy: activeHighlight.lift
+        shadowAmt: 0.26
+        transform: Scale {
+            origin.x: sidebarLens.width * 0.5
+            origin.y: sidebarLens.height * 0.5
+            xScale: 1.0 + 0.025 * activeHighlight.lift - 0.025 * activeHighlight.stretchNorm
+            yScale: 1.0 + 0.025 * activeHighlight.lift + 0.035 * activeHighlight.stretchNorm
         }
     }
 }
