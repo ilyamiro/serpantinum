@@ -141,9 +141,12 @@ Scope {
                 radius: parent.radius
                 standalone: true
                 surfaceEnabled: ThemeBackend.liquidGlass && polkitWindow.visible
+                tint: ThemeBackend.isLightTheme ? 0.45 : 0.42
+                blurStrength: 1.4
+                saturation: 0.85
             }
 
-            layer.enabled: true
+            layer.enabled: !ThemeBackend.liquidGlass
             layer.effect: MultiEffect {
                 shadowEnabled: true
                 shadowColor: Qt.rgba(0, 0, 0, 0.4)
@@ -251,7 +254,11 @@ Scope {
                     Layout.fillWidth: true
                     implicitHeight: errorText.implicitHeight + polkitWindow.s(12)
                     radius: polkitWindow.crSmall
-                    color: Qt.alpha(ThemeBackend.red, 0.12)
+                    color: ThemeBackend.liquidGlass
+                        ? Qt.alpha(ThemeBackend.red, ThemeBackend.isLightTheme ? 0.16 : 0.24)
+                        : Qt.alpha(ThemeBackend.red, 0.12)
+                    border.width: ThemeBackend.liquidGlass ? 1 : 0
+                    border.color: ThemeBackend.liquidGlass ? Qt.alpha(ThemeBackend.red, 0.35) : "transparent"
                     visible: PolkitService.errorMessage !== ""
 
                     RowLayout {
@@ -264,13 +271,17 @@ Scope {
                             text: "󰅚"
                             font.family: ThemeBackend.iconFont
                             font.pixelSize: polkitWindow.s(14)
-                            color: ThemeBackend.red
+                            color: ThemeBackend.liquidGlass
+                                ? (ThemeBackend.isLightTheme ? Qt.darker(ThemeBackend.red, 1.15) : Qt.lighter(ThemeBackend.red, 1.18))
+                                : ThemeBackend.red
                         }
 
                         Text {
                             id: errorText
                             text: PolkitService.errorMessage
-                            color: ThemeBackend.red
+                            color: ThemeBackend.liquidGlass
+                                ? (ThemeBackend.isLightTheme ? Qt.darker(ThemeBackend.red, 1.15) : Qt.lighter(ThemeBackend.red, 1.18))
+                                : ThemeBackend.red
                             font.family: ThemeBackend.fontFamily
                             font.pixelSize: polkitWindow.s(12)
                             font.weight: Font.Medium

@@ -52,6 +52,24 @@ Item {
         }
     }
 
+    WallpaperBlur {
+        id: powerContainerBlur
+        z: 99
+        x: powerContainer.x
+        y: powerContainer.y
+        width: powerContainer.width
+        height: powerContainer.height
+        radius: powerContainer.radius
+        visible: powerContainer.visible && powerContainer.height > 1
+        opacity: powerContainer.opacity
+        screenOverride: screenRoot.surface.screen
+        useSnapshot: true
+        surfaceEnabled: ThemeBackend.liquidGlass && powerContainer.visible && powerContainer.height > 1
+        tint: ThemeBackend.isLightTheme ? 0.44 : 0.42
+        blurStrength: 1.45
+        saturation: 0.85
+    }
+
     Rectangle {
         id: powerContainer
         z: 100
@@ -80,24 +98,25 @@ Item {
         color: (ThemeBackend.liquidGlass && powerContainerBlur.active) ? "transparent" : Qt.rgba(ThemeBackend.surface0.r, ThemeBackend.surface0.g, ThemeBackend.surface0.b, 0.45 * ThemeBackend.elementOpacity)
 
         WallpaperBlur {
-            id: powerContainerBlur
+            id: powerContainerLegacyBlur
             z: -1
             anchors.fill: parent
             radius: parent.radius
             screenOverride: screenRoot.surface.screen
             useSnapshot: true
+            surfaceEnabled: !ThemeBackend.liquidGlass && powerContainer.visible && powerContainer.height > 1
         }
 
         Behavior on height {
             NumberAnimation {
-                duration: 340
-                easing.type: Easing.OutBack
+                duration: ThemeBackend.liquidGlass ? 180 : 340
+                easing.type: ThemeBackend.liquidGlass ? Easing.OutCubic : Easing.OutBack
                 easing.overshoot: 1.15
             }
         }
         Behavior on opacity {
             NumberAnimation {
-                duration: 250
+                duration: ThemeBackend.liquidGlass ? 160 : 250
                 easing.type: Easing.OutCubic
             }
         }
@@ -114,9 +133,11 @@ Item {
 
             FillButton {
                 Layout.fillWidth: true
+                glassFlat: ThemeBackend.liquidGlass
                 buttonIcon: "󰒲"
                 buttonText: I18n.t("lock.power.suspend")
                 accentColor: ThemeBackend.mauve
+                restTextColor: ThemeBackend.liquidGlass ? ThemeBackend.text : ThemeBackend.mauve
                 baseColor: ThemeBackend.surface0
                 hoverColor: ThemeBackend.surface1
                 fillDuration: 1100
@@ -125,9 +146,11 @@ Item {
 
             FillButton {
                 Layout.fillWidth: true
+                glassFlat: ThemeBackend.liquidGlass
                 buttonIcon: "󰑓"
                 buttonText: I18n.t("lock.power.reboot")
                 accentColor: ThemeBackend.blue
+                restTextColor: ThemeBackend.liquidGlass ? ThemeBackend.text : ThemeBackend.blue
                 baseColor: ThemeBackend.surface0
                 hoverColor: ThemeBackend.surface1
                 fillDuration: 1200
@@ -136,9 +159,11 @@ Item {
 
             FillButton {
                 Layout.fillWidth: true
+                glassFlat: ThemeBackend.liquidGlass
                 buttonIcon: "󰐥"
                 buttonText: I18n.t("lock.power.power_off")
                 accentColor: ThemeBackend.red
+                restTextColor: ThemeBackend.liquidGlass ? (ThemeBackend.isLightTheme ? Qt.darker(ThemeBackend.red, 1.15) : Qt.lighter(ThemeBackend.red, 1.12)) : ThemeBackend.red
                 baseColor: ThemeBackend.surface0
                 hoverColor: ThemeBackend.surface1
                 fillDuration: 2000

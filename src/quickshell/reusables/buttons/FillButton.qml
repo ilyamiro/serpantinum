@@ -34,6 +34,7 @@ Item {
     property int fillDuration: 800
     property int autoResetTimeout: 1200
     property bool action_highlight: false
+    property bool glassFlat: false
 
     property real iconTextWidth: buttonIcon !== "" ? iconFontSize : 0
     property real textColWidth: Math.max(buttonText !== "" ? buttonText.length * (textFontSize * 0.6) : 0, subText !== "" ? subText.length * (textFontSize * 0.4) : 0)
@@ -290,14 +291,18 @@ Item {
         anchors.fill: parent
         radius: root.effectiveRadius
         clip: !ThemeBackend.liquidGlass
-        color: ThemeBackend.liquidGlass ? "transparent" : Qt.alpha(root.isHoveredOrHighlighted ? root.hoverColor : root.baseColor, Math.min(1, root.bgOpacity * (root.isHoveredOrHighlighted ? root.hoverColor.a : root.baseColor.a)))
+        color: ThemeBackend.liquidGlass
+            ? (root.glassFlat
+                ? (root.isHoveredOrHighlighted ? ThemeBackend.glassPlatterHover : ThemeBackend.glassPlatter)
+                : "transparent")
+            : Qt.alpha(root.isHoveredOrHighlighted ? root.hoverColor : root.baseColor, Math.min(1, root.bgOpacity * (root.isHoveredOrHighlighted ? root.hoverColor.a : root.baseColor.a)))
 
         Behavior on color { enabled: !ThemeBackend.liquidGlass; ColorAnimation { duration: 150 } }
 
         GlassFill {
             id: glass
             anchors.fill: parent
-            allowed: root.effectiveBgOpacity > 0.01
+            allowed: root.effectiveBgOpacity > 0.01 && !root.glassFlat
             shadow: 0
             press: (btnMa.pressed && !root.isTriggered) ? 0.6 + 0.4 * root.fillLevel : (root.isHoveredOrHighlighted ? 0.25 : 0)
             pulse: Math.min(1, root.flashOpacity * 2.5)
@@ -334,7 +339,7 @@ Item {
 
         Loader {
             anchors.fill: parent
-            active: !glass.active && root.fillLevel > 0.001
+            active: !ThemeBackend.liquidGlass && root.fillLevel > 0.001
             sourceComponent: Component {
                 FluidWave {
                     anchors.fill: parent
@@ -351,7 +356,7 @@ Item {
 
         Loader {
             anchors.fill: parent
-            active: glass.active && root.fillLevel > 0.001
+            active: ThemeBackend.liquidGlass && root.fillLevel > 0.001
             sourceComponent: Component {
                 Item {
                     anchors.fill: parent
@@ -381,7 +386,7 @@ Item {
             radius: root.effectiveRadius
             color: "#ffffff"
             opacity: root.flashOpacity
-            visible: !glass.active && root.flashOpacity > 0.001
+            visible: !ThemeBackend.liquidGlass && root.flashOpacity > 0.001
         }
 
         NumberAnimation {

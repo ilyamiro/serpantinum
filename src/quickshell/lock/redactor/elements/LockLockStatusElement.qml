@@ -49,7 +49,8 @@ Item {
         iconFontSize: Scaler.s(15)
         buttonText: el.statusText
         textFontSize: Scaler.s(13)
-        bgOpacity: (ThemeBackend.liquidGlass && statusBlur.active) ? 0.0 : 1.0
+        glassFlat: ThemeBackend.liquidGlass && el.lockScope === "panel"
+        bgOpacity: (ThemeBackend.liquidGlass && (statusBlur.active || el.lockScope === "panel")) ? 0.0 : 1.0
         accentColor: el.plain
             ? "transparent"
             : (Festive.decorations
