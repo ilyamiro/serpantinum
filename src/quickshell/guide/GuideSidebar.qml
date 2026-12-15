@@ -118,7 +118,9 @@ Rectangle {
     anchors.topMargin: insetPad
     anchors.bottomMargin: insetPad
     width: popup.compact ? popup.s(64) : popup.s(232)
-    color: (ThemeBackend.liquidGlass && sidebarBlur.active) ? "transparent" : Qt.alpha(ThemeBackend.surface0, 0.4)
+    color: ThemeBackend.liquidGlass ? ThemeBackend.glassPlatter : Qt.alpha(ThemeBackend.surface0, 0.4)
+    border.width: ThemeBackend.liquidGlass ? 1 : 0
+    border.color: ThemeBackend.glassHairline
 
     readonly property real insetRadius: ThemeBackend.concentricRadius(ThemeBackend.clampedBorderRadius, popup.s(8))
     topLeftRadius: ThemeBackend.liquidGlass ? insetRadius : (!I18n.rtl ? ThemeBackend.clampedBorderRadius : 0)
@@ -131,19 +133,6 @@ Rectangle {
     opacity: popup.introSidebar
     transform: Translate {
         x: (I18n.rtl ? popup.s(30) : popup.s(-30)) * (1.0 - popup.introSidebar)
-        onXChanged: if (ThemeBackend.liquidGlass && sidebarBlur.active) sidebarBlur.pokeTrack()
-    }
-
-    WallpaperBlur {
-        id: sidebarBlur
-        z: -1
-        anchors.fill: parent
-        standalone: true
-        surfaceEnabled: ThemeBackend.liquidGlass && popup.visible
-        topLeftRadius: sidebar.topLeftRadius
-        topRightRadius: sidebar.topRightRadius
-        bottomLeftRadius: sidebar.bottomLeftRadius
-        bottomRightRadius: sidebar.bottomRightRadius
     }
 
     ColumnLayout {

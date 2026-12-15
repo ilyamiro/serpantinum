@@ -98,6 +98,7 @@ Rectangle {
         z: -1
         anchors.fill: parent
         radius: root.radius
+        glassVariant: "clear"
         surfaceEnabled: !root.isGrouped && !root.isSolid
         standalone: true
     }

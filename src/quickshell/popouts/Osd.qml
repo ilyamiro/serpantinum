@@ -416,7 +416,11 @@ PanelWindow {
                     Layout.preferredWidth: osdWindow.s(28)
                     Layout.preferredHeight: osdWindow.s(22)
                     radius: osdWindow.s(6)
-                    color: osdWindow.isToggleActive ? Qt.rgba(osdWindow.toggleActiveColor.r, osdWindow.toggleActiveColor.g, osdWindow.toggleActiveColor.b, 0.2) : ThemeBackend.surface1
+                    color: osdWindow.isToggleActive
+                        ? (ThemeBackend.liquidGlass ? ThemeBackend.glassAccent(osdWindow.toggleActiveColor, 0.28) : Qt.rgba(osdWindow.toggleActiveColor.r, osdWindow.toggleActiveColor.g, osdWindow.toggleActiveColor.b, 0.2))
+                        : (ThemeBackend.liquidGlass ? ThemeBackend.glassWell : ThemeBackend.surface1)
+                    border.width: ThemeBackend.liquidGlass ? 1 : 0
+                    border.color: osdWindow.isToggleActive ? Qt.alpha(osdWindow.toggleActiveColor, 0.45) : ThemeBackend.glassHairline
 
                     Text {
                         anchors.centerIn: parent

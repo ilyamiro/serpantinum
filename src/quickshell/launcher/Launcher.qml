@@ -1326,12 +1326,12 @@ ShellOverlayWindow {
                     height: launcherWindow.s(36)
 
                     baseColor: Festive.decorations ? Qt.tint(ThemeBackend.surface0, Qt.rgba(Festive.green.r, Festive.green.g, Festive.green.b, 0.16)) : ThemeBackend.surface0
-                    bgOpacity: ThemeBackend.glassActive ? 0.0 : 1.0
+                    bgOpacity: ThemeBackend.liquidGlass ? 1.0 : (ThemeBackend.glassActive ? 0.0 : 1.0)
                     accentColor: Festive.decorations ? Festive.gold : ThemeBackend.mauve
                     textColor: ThemeBackend.text
                     subTextColor: ThemeBackend.subtext0
                     borderColor: Festive.decorations ? Qt.alpha(Festive.gold, 0.45) : Qt.alpha(ThemeBackend.surface2, 0.6)
-                    cornerRadius: ThemeBackend.borderRadius
+                    cornerRadius: ThemeBackend.liquidGlass ? ThemeBackend.concentricRadius(launcherWindow.cornerRadius, launcherWindow.s(14)) : ThemeBackend.borderRadius
                     fontPixelSize: launcherWindow.s(12)
                     charSpacing: 1
 
@@ -1469,10 +1469,10 @@ ShellOverlayWindow {
                        ? (searchInput.y - height - launcherWindow.s(8))
                        : (searchInput.y + searchInput.height + launcherWindow.s(8))
                     height: launcherWindow.s(28)
-                    cornerRadius: ThemeBackend.borderRadius
+                    cornerRadius: ThemeBackend.liquidGlass ? ThemeBackend.concentricRadius(launcherWindow.cornerRadius, launcherWindow.s(14)) : ThemeBackend.borderRadius
                     fontPixelSize: launcherWindow.s(11)
                     baseColor: Festive.decorations ? Qt.tint(ThemeBackend.surface0, Qt.rgba(Festive.red.r, Festive.red.g, Festive.red.b, 0.16)) : ThemeBackend.surface0
-                    bgOpacity: ThemeBackend.glassActive ? 0.0 : 1.0
+                    bgOpacity: ThemeBackend.liquidGlass ? 1.0 : (ThemeBackend.glassActive ? 0.0 : 1.0)
                     accentColor: Festive.decorations ? Festive.green : ThemeBackend.mauve
                     textColor: ThemeBackend.text
                     activeTextColor: Festive.decorations ? Festive.cream : ThemeBackend.crust

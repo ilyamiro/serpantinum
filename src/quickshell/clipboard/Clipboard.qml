@@ -666,12 +666,12 @@ ShellOverlayWindow {
                         Layout.preferredHeight: clipboardWindow.s(36)
 
                         baseColor: Festive.decorations ? Qt.tint(ThemeBackend.surface0, Qt.rgba(Festive.green.r, Festive.green.g, Festive.green.b, 0.16)) : ThemeBackend.surface0
-                        bgOpacity: ThemeBackend.glassActive ? 0.0 : 1.0
+                        bgOpacity: ThemeBackend.liquidGlass ? 1.0 : (ThemeBackend.glassActive ? 0.0 : 1.0)
                         accentColor: Festive.decorations ? Festive.gold : ThemeBackend.mauve
                         textColor: ThemeBackend.text
                         subTextColor: ThemeBackend.subtext0
                         borderColor: Festive.decorations ? Qt.alpha(Festive.gold, 0.45) : Qt.alpha(ThemeBackend.surface2, 0.6)
-                        cornerRadius: Math.min(ThemeBackend.borderRadius, clipboardWindow.s(10))
+                        cornerRadius: ThemeBackend.liquidGlass ? ThemeBackend.concentricRadius(clipboardWindow.cornerRadius, clipboardWindow.s(14)) : Math.min(ThemeBackend.borderRadius, clipboardWindow.s(10))
                         fontPixelSize: clipboardWindow.s(12)
                         charSpacing: 1
 
@@ -738,13 +738,13 @@ ShellOverlayWindow {
                         Layout.preferredWidth: clipboardWindow.s(80)
                         Layout.preferredHeight: clipboardWindow.s(36)
                         horizontalPadding: clipboardWindow.s(10)
-                        cornerRadius: Math.min(ThemeBackend.borderRadius, clipboardWindow.s(10))
+                        cornerRadius: ThemeBackend.liquidGlass ? ThemeBackend.concentricRadius(clipboardWindow.cornerRadius, clipboardWindow.s(14)) : Math.min(ThemeBackend.borderRadius, clipboardWindow.s(10))
                         buttonText: typeof I18n !== "undefined" ? (I18n.t("clipboard.clear") || "Clear") : "Clear"
                         textFontSize: clipboardWindow.s(11)
                         buttonIcon: "󰆴"
                         iconFontSize: clipboardWindow.s(14)
                         accentColor: Festive.decorations ? Qt.tint(ThemeBackend.surface0, Qt.rgba(Festive.red.r, Festive.red.g, Festive.red.b, clearBtn.enabled ? 0.22 : 0.08)) : ThemeBackend.surface0
-                        bgOpacity: ThemeBackend.glassActive ? 0.0 : 1.0
+                        bgOpacity: ThemeBackend.liquidGlass ? 1.0 : (ThemeBackend.glassActive ? 0.0 : 1.0)
                         textColor: ThemeBackend.text
                         visible: true
 
@@ -1258,7 +1258,7 @@ ShellOverlayWindow {
                                 transform: Translate { x: clipDelegateWrapper.dragX }
                                 opacity: Math.max(0.0, 1.0 - (Math.abs(clipDelegateWrapper.dragX) / (clipDelegateCard.width * 0.75)))
 
-                                radius: Math.min(ThemeBackend.borderRadius, clipboardWindow.s(12))
+                                radius: ThemeBackend.liquidGlass ? ThemeBackend.concentricRadius(clipboardWindow.cornerRadius, clipboardWindow.s(14)) : Math.min(ThemeBackend.borderRadius, clipboardWindow.s(12))
                                 readonly property bool glassRow: !isImage && ThemeBackend.liquidGlass
                                 color: {
                                     if (glassRow) {

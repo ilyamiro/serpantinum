@@ -575,6 +575,7 @@ Item {
     AttachedSurface {
         id: barSurface
         kind: "bar"
+        glassVariant: "clear"
         publishShape: true
         filletRadius: Math.max(contentWrapper.isFill ? contentWrapper.cornerRadius : 0, solidBackground.topLeftRadius, solidBackground.topRightRadius, solidBackground.bottomRightRadius, solidBackground.bottomLeftRadius)
         visible: solidBackground.visible
@@ -677,6 +678,7 @@ Item {
                 z: -1
                 anchors.fill: parent
                 radius: parent.radius
+                glassVariant: "clear"
                 surfaceEnabled: !contentWrapper || !contentWrapper.isSolid
                 standalone: true
             }

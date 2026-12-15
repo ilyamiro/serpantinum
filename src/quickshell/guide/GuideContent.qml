@@ -139,6 +139,18 @@ Item {
     scale: 0.95 + (0.05 * popup.introContent)
     transform: Translate { y: popup.s(20) * (1.0 - popup.introContent) }
 
+    readonly property real paneRadius: ThemeBackend.concentricRadius(ThemeBackend.clampedBorderRadius, popup.s(8))
+
+    Rectangle {
+        anchors.fill: parent
+        z: -1
+        visible: ThemeBackend.liquidGlass
+        radius: contentArea.paneRadius
+        color: ThemeBackend.glassContentPane
+        border.width: 1
+        border.color: ThemeBackend.glassHairline
+    }
+
     Item {
         id: body
         anchors.top: parent.top
@@ -227,10 +239,12 @@ Item {
         id: searchOverlay
         anchors.fill: parent
         color: ThemeBackend.liquidGlass ? ThemeBackend.glassContentPane : Qt.alpha(ThemeBackend.base, ThemeBackend.elementOpacity)
-        topRightRadius: !I18n.rtl ? ThemeBackend.clampedBorderRadius : 0
-        bottomRightRadius: !I18n.rtl ? ThemeBackend.clampedBorderRadius : 0
-        topLeftRadius: I18n.rtl ? ThemeBackend.clampedBorderRadius : 0
-        bottomLeftRadius: I18n.rtl ? ThemeBackend.clampedBorderRadius : 0
+        border.width: ThemeBackend.liquidGlass ? 1 : 0
+        border.color: ThemeBackend.glassHairline
+        topRightRadius: ThemeBackend.liquidGlass ? contentArea.paneRadius : (!I18n.rtl ? ThemeBackend.clampedBorderRadius : 0)
+        bottomRightRadius: ThemeBackend.liquidGlass ? contentArea.paneRadius : (!I18n.rtl ? ThemeBackend.clampedBorderRadius : 0)
+        topLeftRadius: ThemeBackend.liquidGlass ? contentArea.paneRadius : (I18n.rtl ? ThemeBackend.clampedBorderRadius : 0)
+        bottomLeftRadius: ThemeBackend.liquidGlass ? contentArea.paneRadius : (I18n.rtl ? ThemeBackend.clampedBorderRadius : 0)
         property real reveal: popup.searchActive ? 1.0 : 0.0
         Behavior on reveal { NumberAnimation { duration: 250; easing.type: Easing.OutQuint } }
         visible: popup.searchActive || reveal > 0.001

@@ -8,6 +8,7 @@ Item {
 
     property string variant: "filled"
     property var ctx: null
+    property string lockScope: "panel"
 
     readonly property bool plain: el.variant === "plain"
     readonly property bool christmasRunning: Festive.decorations && el.visible
@@ -27,6 +28,18 @@ Item {
         }
     }
 
+    WallpaperBlur {
+        id: userBlur
+        z: -1
+        anchors.fill: parent
+        radius: ThemeBackend.borderRadius
+        glassVariant: "clear"
+        standalone: true
+        screenOverride: el.ctx ? el.ctx.surface.screen : null
+        useSnapshot: el.ctx !== null
+        surfaceEnabled: ThemeBackend.liquidGlass && !el.plain && el.ctx !== null && el.lockScope === "screen" && el.visible
+    }
+
     ClickButton {
         anchors.fill: parent
         cornerRadius: ThemeBackend.borderRadius
@@ -35,6 +48,7 @@ Item {
         iconFontSize: Scaler.s(15)
         buttonText: el.userName
         textFontSize: Scaler.s(13)
+        bgOpacity: (ThemeBackend.liquidGlass && userBlur.active) ? 0.0 : 1.0
         accentColor: el.plain
             ? "transparent"
             : (Festive.decorations

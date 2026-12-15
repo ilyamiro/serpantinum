@@ -937,6 +937,7 @@ ShellOverlayWindow {
                     id: toolbarBlur
                     z: -1
                     anchors.fill: parent
+                    glassVariant: "clear"
                     surfaceEnabled: ThemeBackend.liquidGlass
                     topLeftRadius: parent.radius
                     topRightRadius: parent.radius
@@ -1572,6 +1573,7 @@ ShellOverlayWindow {
                     id: qrBlur
                     z: -1
                     anchors.fill: parent
+                    glassVariant: "clear"
                     surfaceEnabled: ThemeBackend.liquidGlass
                     topLeftRadius: parent.radius
                     topRightRadius: parent.radius

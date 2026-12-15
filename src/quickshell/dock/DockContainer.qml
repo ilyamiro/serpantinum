@@ -235,6 +235,7 @@ Item {
 
     AttachedSurface {
         kind: "dock"
+        glassVariant: "clear"
         blur: dockWindow.dockBackground
         offset: Qt.point(containerRoot.x + dockTransform.x, containerRoot.y + dockTransform.y)
         visible: containerRoot.visible && containerRoot.width > 0 && containerRoot.height > 0

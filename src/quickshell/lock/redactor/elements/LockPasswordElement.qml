@@ -8,6 +8,7 @@ Item {
 
     property string variant: "filled"
     property var ctx: null
+    property string lockScope: "panel"
     property alias input: field
 
     readonly property var sr: el.ctx
@@ -32,6 +33,18 @@ Item {
             spreadX: 16
             spreadY: 14
         }
+    }
+
+    WallpaperBlur {
+        id: passwordBlur
+        z: -1
+        anchors.fill: parent
+        radius: ThemeBackend.borderRadius
+        glassVariant: "clear"
+        standalone: true
+        screenOverride: el.ctx ? el.ctx.surface.screen : null
+        useSnapshot: el.ctx !== null
+        surfaceEnabled: ThemeBackend.liquidGlass && el.ctx !== null && el.lockScope === "screen" && el.visible
     }
 
     PasswordInput {

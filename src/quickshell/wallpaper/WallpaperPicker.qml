@@ -2631,6 +2631,7 @@ HostedPanel {
 
         WallpaperBlur {
             id: filterBarBlur
+            glassVariant: "clear"
             surfaceEnabled: window.visible && !window.toolbarOnArc
             z: -1
             anchors.fill: parent
@@ -2658,8 +2659,10 @@ HostedPanel {
                 transform: Translate { x: window.arcShift(notifDrawer, 0); y: window.arcShift(notifDrawer, 1) }
                 property real paddingLeft: window.showSpinner ? window.s(36) : window.s(12)
                 property real targetWidth: window.showNotification ? Math.min(notifTextDrawer.implicitWidth + paddingLeft + window.s(16), window.s(300)) : 0
-                width: targetWidth; visible: width > 0.1; radius: ThemeBackend.borderRadius; clip: true; anchors.verticalCenter: parent ? parent.verticalCenter : undefined
-                color: Qt.alpha(Festive.decorations ? Qt.tint(ThemeBackend.surface0, Qt.rgba(Festive.green.r, Festive.green.g, Festive.green.b, 0.12)) : ThemeBackend.surface0, ThemeBackend.elementOpacity)
+                width: targetWidth; visible: width > 0.1; radius: ThemeBackend.liquidGlass ? ThemeBackend.concentricRadius(ThemeBackend.borderRadius, window.s(7)) : ThemeBackend.borderRadius; clip: true; anchors.verticalCenter: parent ? parent.verticalCenter : undefined
+                color: ThemeBackend.liquidGlass ? ThemeBackend.glassPlatter : Qt.alpha(Festive.decorations ? Qt.tint(ThemeBackend.surface0, Qt.rgba(Festive.green.r, Festive.green.g, Festive.green.b, 0.12)) : ThemeBackend.surface0, ThemeBackend.elementOpacity)
+                border.width: ThemeBackend.liquidGlass ? 1 : 0
+                border.color: ThemeBackend.glassHairline
                 Behavior on width { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
                 Behavior on color { ColorAnimation { duration: 250 } }
 
@@ -2698,15 +2701,19 @@ HostedPanel {
                 transform: Translate { x: window.arcShift(monitorDrawer, 0); y: window.arcShift(monitorDrawer, 1) }
                 property real expandedWidth: window.s(34) + monitorSelector.implicitWidth + window.s(6)
                 width: visible ? (window.isMonitorSelectorOpen ? expandedWidth : window.s(34)) : 0
-                radius: ThemeBackend.borderRadius; clip: true; anchors.verticalCenter: parent ? parent.verticalCenter : undefined
-                color: Qt.alpha(
-                    Festive.decorations
-                        ? (window.isMonitorSelectorOpen
-                            ? Qt.tint(ThemeBackend.surface2, Qt.rgba(Festive.green.r, Festive.green.g, Festive.green.b, 0.18))
-                            : Qt.tint(ThemeBackend.surface0, Qt.rgba(Festive.green.r, Festive.green.g, Festive.green.b, 0.10)))
-                        : (window.isMonitorSelectorOpen ? ThemeBackend.surface2 : ThemeBackend.surface0),
-                    ThemeBackend.elementOpacity
-                )
+                radius: ThemeBackend.liquidGlass ? ThemeBackend.concentricRadius(ThemeBackend.borderRadius, window.s(7)) : ThemeBackend.borderRadius; clip: true; anchors.verticalCenter: parent ? parent.verticalCenter : undefined
+                color: ThemeBackend.liquidGlass
+                    ? (window.isMonitorSelectorOpen ? ThemeBackend.glassPlatterElevated : ThemeBackend.glassPlatter)
+                    : Qt.alpha(
+                        Festive.decorations
+                            ? (window.isMonitorSelectorOpen
+                                ? Qt.tint(ThemeBackend.surface2, Qt.rgba(Festive.green.r, Festive.green.g, Festive.green.b, 0.18))
+                                : Qt.tint(ThemeBackend.surface0, Qt.rgba(Festive.green.r, Festive.green.g, Festive.green.b, 0.10)))
+                            : (window.isMonitorSelectorOpen ? ThemeBackend.surface2 : ThemeBackend.surface0),
+                        ThemeBackend.elementOpacity
+                    )
+                border.width: ThemeBackend.liquidGlass ? 1 : 0
+                border.color: ThemeBackend.glassHairline
                 Behavior on width { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
                 Behavior on color { ColorAnimation { duration: 250 } }
 
@@ -2846,8 +2853,12 @@ HostedPanel {
                         Rectangle {
                             anchors.fill: parent
                             implicitWidth: filterText.contentWidth + window.s(16)
-                            radius: ThemeBackend.borderRadius
-                            color: Qt.alpha(window.currentFilter === modelData.name ? ThemeBackend.surface2 : (filterMouse.containsMouse ? ThemeBackend.surface1 : ThemeBackend.surface0), ThemeBackend.elementOpacity)
+                            radius: ThemeBackend.liquidGlass ? ThemeBackend.concentricRadius(ThemeBackend.borderRadius, window.s(7)) : ThemeBackend.borderRadius
+                            color: ThemeBackend.liquidGlass
+                                ? (window.currentFilter === modelData.name ? ThemeBackend.glassPlatterElevated : (filterMouse.containsMouse ? ThemeBackend.glassPlatterHover : ThemeBackend.glassPlatter))
+                                : Qt.alpha(window.currentFilter === modelData.name ? ThemeBackend.surface2 : (filterMouse.containsMouse ? ThemeBackend.surface1 : ThemeBackend.surface0), ThemeBackend.elementOpacity)
+                            border.width: ThemeBackend.liquidGlass ? 1 : 0
+                            border.color: window.currentFilter === modelData.name ? ThemeBackend.glassTopHighlight : ThemeBackend.glassHairline
                             scale: window.currentFilter === modelData.name ? 1.05 : (filterMouse.containsMouse ? 1.03 : 1.0)
                             Behavior on scale { NumberAnimation { duration: 250; easing.type: Easing.OutQuint } }
                             Behavior on color { ColorAnimation { duration: 250 } }

@@ -39,8 +39,8 @@ Scope {
         }
 
         property real crLarge: ThemeBackend.borderRadius
-        property real crMedium: Math.max(0, ThemeBackend.borderRadius - 2)
-        property real crSmall: Math.max(0, ThemeBackend.borderRadius - 4)
+        property real crMedium: ThemeBackend.liquidGlass ? ThemeBackend.concentricRadius(crLarge, s(12)) : Math.max(0, ThemeBackend.borderRadius - 2)
+        property real crSmall: ThemeBackend.liquidGlass ? ThemeBackend.concentricRadius(crLarge, s(14)) : Math.max(0, ThemeBackend.borderRadius - 4)
 
         property real toolbarHeight: s(32)
         property real actionHeight: s(42)
@@ -172,7 +172,9 @@ Scope {
                         Layout.preferredHeight: polkitWindow.s(44)
                         Layout.alignment: Qt.AlignTop
                         radius: polkitWindow.crMedium
-                        color: ThemeBackend.surface0
+                        color: ThemeBackend.liquidGlass ? ThemeBackend.glassPlatter : ThemeBackend.surface0
+                        border.width: ThemeBackend.liquidGlass ? 1 : 0
+                        border.color: ThemeBackend.glassHairline
 
                         Image {
                             id: polkitIconImage

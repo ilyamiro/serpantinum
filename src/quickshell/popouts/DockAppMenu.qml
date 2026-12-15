@@ -70,8 +70,8 @@ PopoutMenuWindow {
         ? ThemeBackend.borderRadius
         : s(12)
     readonly property real boxRadius: Math.max(0, Math.min(cornerRadius, s(18.5)))
-    readonly property real itemRadius: Math.max(s(8), boxRadius - s(4))
-    readonly property real windowItemRadius: Math.max(s(7), boxRadius - s(4))
+    readonly property real itemRadius: ThemeBackend.liquidGlass ? ThemeBackend.concentricRadius(boxRadius, s(4)) : Math.max(s(8), boxRadius - s(4))
+    readonly property real windowItemRadius: ThemeBackend.liquidGlass ? ThemeBackend.concentricRadius(boxRadius, s(4)) : Math.max(s(7), boxRadius - s(4))
 
     readonly property real menuOffset: DockAppMenuController.source === "bardock" ? s(10) : (s(16) + (dockSettings.floating ? s(8) : 0))
     readonly property real dockButtonSize: DockAppMenuController.buttonSize > 0 ? DockAppMenuController.buttonSize : (dockSettings.elementSize ? s(dockSettings.elementSize) : s(44))
@@ -202,7 +202,9 @@ PopoutMenuWindow {
                     width: Math.max(height, badgeText.implicitWidth + dockAppMenuWindow.s(10))
                     height: dockAppMenuWindow.s(18)
                     radius: height / 2
-                    color: Qt.alpha(ThemeBackend.base, 0.6)
+                    color: ThemeBackend.liquidGlass ? ThemeBackend.glassWell : Qt.alpha(ThemeBackend.base, 0.6)
+                    border.width: ThemeBackend.liquidGlass ? 1 : 0
+                    border.color: ThemeBackend.glassHairline
 
                     Text {
                         id: badgeText

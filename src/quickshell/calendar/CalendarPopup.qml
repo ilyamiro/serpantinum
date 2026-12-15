@@ -23,8 +23,8 @@ Item {
     implicitHeight: vertical ? window.s(980) : window.s(420)
 
     readonly property real panelRadius: Math.min(ThemeBackend.borderRadius, window.s(28))
-    readonly property real calendarCardRadius: Math.min(ThemeBackend.borderRadius, window.s(26))
-    readonly property real calendarNavRadius: Math.max(window.s(8), calendarCardRadius - window.s(12))
+    readonly property real calendarCardRadius: ThemeBackend.liquidGlass ? ThemeBackend.concentricRadius(panelRadius, window.vertical ? window.s(12) : window.s(16)) : Math.min(ThemeBackend.borderRadius, window.s(26))
+    readonly property real calendarNavRadius: ThemeBackend.liquidGlass ? ThemeBackend.concentricRadius(calendarCardRadius, window.s(10)) : Math.max(window.s(8), calendarCardRadius - window.s(12))
     property color backgroundColor: Qt.alpha(ThemeBackend.base, ThemeBackend.elementOpacity)
     property real cornerTopLeft: panelRadius
     property real cornerTopRight: panelRadius

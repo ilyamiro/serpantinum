@@ -325,7 +325,7 @@ HostedPanel {
                                 border.color: window.activeMute ? window.displayMuteColor : window.displayTabColor
                                 border.width: window.s(1.5)
                                 z: -2
-                                visible: !window.activeMute
+                                visible: !window.activeMute && !ThemeBackend.liquidGlass
                                 opacity: coreSlot.pulseOp
                                 scale: coreSlot.pulseSc
                             }
@@ -746,7 +746,7 @@ HostedPanel {
                                 ColumnLayout {
                                     anchors.centerIn: parent
                                     spacing: window.s(8)
-                                    Text { Layout.alignment: Qt.AlignHCenter; font.family: ThemeBackend.iconFont; font.pixelSize: window.s(28); color: ThemeBackend.surface2; text: "󰖁" }
+                                    Text { Layout.alignment: Qt.AlignHCenter; font.family: ThemeBackend.iconFont; font.pixelSize: window.s(28); color: ThemeBackend.liquidGlass ? ThemeBackend.overlay1 : ThemeBackend.surface2; text: "󰖁" }
                                     Text { Layout.alignment: Qt.AlignHCenter; font.family: ThemeBackend.fontFamily; font.pixelSize: window.s(13); color: ThemeBackend.overlay0; text: I18n.t("volumepopup.no_active_streams") }
                                 }
                             }

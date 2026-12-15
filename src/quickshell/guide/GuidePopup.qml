@@ -1369,10 +1369,11 @@ Item {
         scale: 0.95 + (0.05 * introBase)
 
         Rectangle {
+            readonly property real glassPad: ThemeBackend.liquidGlass ? root.s(8) : 0
             anchors.fill: parent
             radius: ThemeBackend.clampedBorderRadius
-            color: ThemeBackend.liquidGlass ? ThemeBackend.glassContentPane : Qt.alpha(ThemeBackend.base, ThemeBackend.elementOpacity)
-            border.width: ThemeBackend.liquidGlass ? 1 : 0
+            color: (ThemeBackend.liquidGlass && mainBgBlur.active) ? "transparent" : (ThemeBackend.liquidGlass ? ThemeBackend.glassContentPane : Qt.alpha(ThemeBackend.base, ThemeBackend.elementOpacity))
+            border.width: ThemeBackend.liquidGlass && !mainBgBlur.active ? 1 : 0
             border.color: ThemeBackend.glassHairline
             property Item glassBackdropItem: mainBgBlur
 
@@ -1380,7 +1381,7 @@ Item {
                 id: mainBgBlur
                 z: -1
                 anchors.fill: parent
-                surfaceEnabled: !ThemeBackend.liquidGlass
+                surfaceEnabled: root.visible
                 topLeftRadius: parent.topLeftRadius
                 topRightRadius: parent.topRightRadius
                 bottomLeftRadius: parent.bottomLeftRadius
@@ -1395,9 +1396,10 @@ Item {
             GuideContent {
                 id: contentArea
                 popup: root
-                x: I18n.rtl ? 0 : (sidebar.width + (ThemeBackend.liquidGlass ? root.s(16) : 0))
-                width: Math.max(0, parent.width - sidebar.width - (ThemeBackend.liquidGlass ? root.s(16) : 0))
-                height: parent.height
+                x: I18n.rtl ? parent.glassPad : (sidebar.width + parent.glassPad * 2)
+                y: parent.glassPad
+                width: Math.max(0, parent.width - sidebar.width - parent.glassPad * 3)
+                height: Math.max(0, parent.height - parent.glassPad * 2)
             }
         }
     }
