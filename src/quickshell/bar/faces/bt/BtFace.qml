@@ -194,7 +194,6 @@ BarPillFaceBase {
             id: btPill
             property bool initAnimTrigger: root.showLayout
             property bool isActive: root.isBtOn
-            glassFlat: true
 
             height: s(root.isCompact ? 28 : 30)
             maxWidth: s(root.isCompact ? 156 : 160)
@@ -205,13 +204,8 @@ BarPillFaceBase {
             iconFontSize: s(root.isCompact ? 14 : 15)
             buttonText: root.showName ? root.btDevice : ""
             textFontSize: s(root.isCompact ? 11 : 12)
-            textFontWeight: ThemeBackend.liquidGlass ? Font.DemiBold : -1
-            accentColor: ThemeBackend.liquidGlass && !root.isChristmasStyle
-                ? ThemeBackend.surface0
-                : root.festiveFill(isActive ? (root.isCompact ? Qt.lighter(root.moduleAccent, 1.08) : root.moduleAccent) : (root.isCompact ? Qt.lighter(ThemeBackend.surface0, 1.18) : ThemeBackend.surface0), isActive)
-            textColor: ThemeBackend.liquidGlass
-                ? (isActive ? ThemeBackend.text : Qt.alpha(ThemeBackend.text, 0.65))
-                : (isActive ? ThemeBackend.base : (root.isCompact ? Qt.lighter(ThemeBackend.text, 1.05) : ThemeBackend.text))
+            accentColor: root.festiveFill(isActive ? (root.isCompact ? Qt.lighter(root.moduleAccent, 1.08) : root.moduleAccent) : (root.isCompact ? Qt.lighter(ThemeBackend.surface0, 1.18) : ThemeBackend.surface0), isActive)
+            textColor: isActive ? ThemeBackend.base : (root.isCompact ? Qt.lighter(ThemeBackend.text, 1.05) : ThemeBackend.text)
 
             property real targetWidth: (root.isDesktop || (!root.showIcon && !root.showName)) ? 0 : implicitWidth
             width: targetWidth
@@ -246,7 +240,6 @@ BarPillFaceBase {
 
         ClickButton {
             id: btSide
-            glassFlat: true
             width: s(root.isCompact ? 28 : 30)
             height: (root.showIcon || root.showName) ? s(root.isCompact ? 28 : 30) : 0
             cornerRadius: Math.max(0, ThemeBackend.borderRadius - s(2))
@@ -255,13 +248,8 @@ BarPillFaceBase {
             iconFontSize: s(root.isCompact ? 14 : 15)
             buttonText: (!root.showIcon && root.showName) ? (root.btDevice.length > 3 ? root.btDevice.substring(0, 3) : root.btDevice) : ""
             textFontSize: s(root.isCompact ? 9 : 10)
-            textFontWeight: ThemeBackend.liquidGlass ? Font.DemiBold : -1
-            accentColor: ThemeBackend.liquidGlass && !root.isChristmasStyle
-                ? ThemeBackend.surface0
-                : root.festiveFill(root.isBtOn ? (root.isCompact ? Qt.lighter(root.moduleAccent, 1.08) : root.moduleAccent) : (root.isCompact ? Qt.lighter(ThemeBackend.surface0, 1.18) : ThemeBackend.surface0), root.isBtOn)
-            textColor: ThemeBackend.liquidGlass
-                ? (root.isBtOn ? ThemeBackend.text : Qt.alpha(ThemeBackend.text, 0.65))
-                : (root.isBtOn ? ThemeBackend.base : (root.isCompact ? Qt.lighter(ThemeBackend.text, 1.05) : ThemeBackend.text))
+            accentColor: root.festiveFill(root.isBtOn ? (root.isCompact ? Qt.lighter(root.moduleAccent, 1.08) : root.moduleAccent) : (root.isCompact ? Qt.lighter(ThemeBackend.surface0, 1.18) : ThemeBackend.surface0), root.isBtOn)
+            textColor: root.isBtOn ? ThemeBackend.base : (root.isCompact ? Qt.lighter(ThemeBackend.text, 1.05) : ThemeBackend.text)
             onClicked: root.togglePanel("network", "bt")
 
             Loader {

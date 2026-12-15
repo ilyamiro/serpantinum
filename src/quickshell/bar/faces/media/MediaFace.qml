@@ -326,7 +326,7 @@ BarFaceBase {
                                 width: root.s(root.isCompact ? 26 : 28)
                                 height: root.s(root.isCompact ? 26 : 28)
                                 radius: root.s(root.isCompact ? 9 : 10)
-                                color: ThemeBackend.liquidGlass ? (root.hasArt ? "transparent" : Qt.alpha(ThemeBackend.text, 0.10)) : (root.isCompact ? Qt.lighter(ThemeBackend.surface1, 1.1) : ThemeBackend.surface1)
+                                color: ThemeBackend.liquidGlass ? (root.hasArt ? "transparent" : ThemeBackend.glassPlatter) : (root.isCompact ? Qt.lighter(ThemeBackend.surface1, 1.1) : ThemeBackend.surface1)
                                 clip: !root.isChristmas
                                 anchors.verticalCenter: parent.verticalCenter
 
@@ -335,7 +335,7 @@ BarFaceBase {
                                     text: "󰎈"
                                     font.family: ThemeBackend.iconFont
                                     font.pixelSize: root.s(root.isCompact ? 13 : 14)
-                                    color: ThemeBackend.liquidGlass ? Qt.alpha(ThemeBackend.text, 0.85) : (root.isCompact ? ThemeBackend.text : ThemeBackend.subtext0)
+                                    color: root.isCompact ? ThemeBackend.text : ThemeBackend.subtext0
                                     visible: !root.hasArt
                                 }
 
@@ -393,7 +393,7 @@ BarFaceBase {
                                     text: root.isPreview ? I18n.t("guide.bar.media.preview.title", "Song title") : (isMediaActive ? (player ? player.trackTitle : "") : I18n.t("music.nothing_playing"))
                                     color: ThemeBackend.text
                                     font.family: ThemeBackend.fontFamily
-                                    font.weight: ThemeBackend.liquidGlass ? Font.DemiBold : Font.Black
+                                    font.weight: Font.Black
                                     font.pixelSize: root.s(root.isCompact ? 11 : 12)
                                     marqueeSpacing: root.s(40)
                                     speed: 30
@@ -405,9 +405,9 @@ BarFaceBase {
                                         ? (root.isPreview ? I18n.t("guide.bar.media.preview.author", "Song author") : (isMediaActive && player ? (player.trackArtist || "") : ""))
                                         : (root.isPreview ? "01:24 / 03:42" : (isMediaActive && player ? (MprisController.formatTime(MprisController.livePosition) + " / " + MprisController.formatTime(player.length)) : ""))
                                     font.family: ThemeBackend.fontFamily
-                                    font.weight: ThemeBackend.liquidGlass ? Font.Medium : Font.Black
+                                    font.weight: Font.Black
                                     font.pixelSize: root.s(root.isCompact ? 9 : 10)
-                                    color: ThemeBackend.liquidGlass ? Qt.alpha(ThemeBackend.text, 0.75) : (root.isCompact ? ThemeBackend.overlay2 : ThemeBackend.subtext0)
+                                    color: root.isCompact ? ThemeBackend.overlay2 : ThemeBackend.subtext0
                                     width: parent.width
                                     elide: Text.ElideRight
                                     visible: isMediaActive
@@ -431,7 +431,7 @@ BarFaceBase {
                             iconFontSize: root.s(root.isCompact ? 7 : 8)
                             accentColor: root.buttonFill
                             bgOpacity: ThemeBackend.liquidGlass ? 1.0 : root.barOpacity
-                            textColor: ThemeBackend.liquidGlass ? (isHoveredOrHighlighted ? ThemeBackend.text : Qt.alpha(ThemeBackend.text, 0.85)) : (isHoveredOrHighlighted ? ThemeBackend.text : (root.isCompact ? ThemeBackend.subtext0 : ThemeBackend.overlay2))
+                            textColor: isHoveredOrHighlighted ? ThemeBackend.text : (root.isCompact ? ThemeBackend.subtext0 : ThemeBackend.overlay2)
                             anchors.verticalCenter: parent.verticalCenter
                             onClicked: if (player && player.canGoPrevious) player.previous()
 
@@ -450,7 +450,7 @@ BarFaceBase {
                             iconFontSize: root.s(root.isCompact ? 9 : 10)
                             accentColor: root.buttonFill
                             bgOpacity: ThemeBackend.liquidGlass ? 1.0 : root.barOpacity
-                            textColor: ThemeBackend.liquidGlass ? ThemeBackend.text : (isHoveredOrHighlighted ? ThemeBackend.green : (root.isCompact ? Qt.lighter(ThemeBackend.text, 1.1) : ThemeBackend.text))
+                            textColor: isHoveredOrHighlighted ? ThemeBackend.green : (root.isCompact ? Qt.lighter(ThemeBackend.text, 1.1) : ThemeBackend.text)
                             anchors.verticalCenter: parent.verticalCenter
                             onClicked: if (player && player.canTogglePlaying) player.togglePlaying()
 
@@ -475,7 +475,7 @@ BarFaceBase {
                             iconFontSize: root.s(root.isCompact ? 7 : 8)
                             accentColor: root.buttonFill
                             bgOpacity: ThemeBackend.liquidGlass ? 1.0 : root.barOpacity
-                            textColor: ThemeBackend.liquidGlass ? (isHoveredOrHighlighted ? ThemeBackend.text : Qt.alpha(ThemeBackend.text, 0.85)) : (isHoveredOrHighlighted ? ThemeBackend.text : (root.isCompact ? ThemeBackend.subtext0 : ThemeBackend.overlay2))
+                            textColor: isHoveredOrHighlighted ? ThemeBackend.text : (root.isCompact ? ThemeBackend.subtext0 : ThemeBackend.overlay2)
                             anchors.verticalCenter: parent.verticalCenter
                             onClicked: if (player && player.canGoNext) player.next()
 
@@ -526,7 +526,7 @@ BarFaceBase {
                     width: root.s(root.isCompact ? 26 : 28)
                     height: root.s(root.isCompact ? 26 : 28)
                     radius: root.s(root.isCompact ? 7 : 8)
-                    color: ThemeBackend.liquidGlass ? (isMediaActive && root.activeArtUrl !== "" ? "transparent" : Qt.alpha(ThemeBackend.text, 0.10)) : (root.isCompact ? Qt.lighter(ThemeBackend.surface1, 1.1) : ThemeBackend.surface1)
+                    color: ThemeBackend.liquidGlass ? (isMediaActive && root.activeArtUrl !== "" ? "transparent" : ThemeBackend.glassPlatter) : (root.isCompact ? Qt.lighter(ThemeBackend.surface1, 1.1) : ThemeBackend.surface1)
                     clip: !root.isChristmas
 
                     Text {
@@ -534,7 +534,7 @@ BarFaceBase {
                         text: "󰎈"
                         font.family: ThemeBackend.fontFamily
                         font.pixelSize: root.s(root.isCompact ? 12 : 13)
-                        color: ThemeBackend.liquidGlass ? Qt.alpha(ThemeBackend.text, 0.85) : (root.isCompact ? ThemeBackend.text : ThemeBackend.subtext0)
+                        color: root.isCompact ? ThemeBackend.text : ThemeBackend.subtext0
                         visible: !isMediaActive || root.activeArtUrl === ""
                     }
 

@@ -168,7 +168,6 @@ BarPillFaceBase {
 
             ClickButton {
                 id: batButton
-                glassFlat: true
                 height: root.pillHeight
                 width: root.isVertical ? height : Math.max(s(root.isCompact ? 32 : 36), implicitWidth)
                 cornerRadius: root.lockLook ? ThemeBackend.borderRadius : Math.max(0, ThemeBackend.borderRadius - s(2))
@@ -177,11 +176,8 @@ BarPillFaceBase {
                 iconFontSize: s(root.isCompact ? 14 : 15)
                 buttonText: (!root.isVertical && root.effectiveShowPercent) ? root.batPercent : ""
                 textFontSize: s(root.isCompact ? 11 : 12)
-                textFontWeight: ThemeBackend.liquidGlass ? Font.DemiBold : -1
-                accentColor: ThemeBackend.liquidGlass ? ThemeBackend.surface0 : Qt.lighter(ThemeBackend.surface0, root.isCompact && !root.lockLook ? 1.18 : 1.28)
-                textColor: ThemeBackend.liquidGlass
-                    ? ((!root.isDesktop && !root.isCharging && root.batCap < 10) ? ThemeBackend.red : ThemeBackend.text)
-                    : (root.lockLook ? root.lockBatColor : root.batDynamicColor)
+                accentColor: Qt.lighter(ThemeBackend.surface0, root.isCompact && !root.lockLook ? 1.18 : 1.28)
+                textColor: root.lockLook ? root.lockBatColor : root.batDynamicColor
                 onClicked: root.togglePanel("system")
             }
         }
@@ -241,15 +237,15 @@ BarPillFaceBase {
                 width: targetWidth
                 Behavior on width { NumberAnimation { duration: 480; easing.type: Easing.OutQuint } }
 
-                scale: ThemeBackend.liquidGlass ? (batMouseArea.pressed ? 0.96 : 1.0) : (batMouseArea.pressed ? 0.94 : (batMouseArea.containsMouse ? 1.04 : 1.0))
+                scale: batMouseArea.pressed ? 0.94 : (batMouseArea.containsMouse ? 1.04 : 1.0)
                 Behavior on scale { NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
 
-                radius: ThemeBackend.liquidGlass ? ThemeBackend.glassControlRadius(Math.max(0, ThemeBackend.borderRadius - s(2)), height) : Math.max(0, ThemeBackend.borderRadius - s(2))
+                radius: Math.max(0, ThemeBackend.borderRadius - s(2))
                 property color baseColor: root.isCompact ? Qt.lighter(ThemeBackend.surface0, 1.18) : ThemeBackend.surface0
                 color: ThemeBackend.liquidGlass
-                    ? (batMouseArea.pressed ? ThemeBackend.glassPlatterPressed : (batMouseArea.containsMouse ? ThemeBackend.glassPlatterHover : "transparent"))
+                    ? (batMouseArea.pressed ? ThemeBackend.glassPlatterPressed : (batMouseArea.containsMouse ? ThemeBackend.glassPlatterHover : ThemeBackend.glassPlatter))
                     : (batMouseArea.pressed ? Qt.darker(baseColor, 1.15) : (batMouseArea.containsMouse ? Qt.lighter(baseColor, 1.08) : baseColor))
-                Behavior on color { enabled: !ThemeBackend.liquidGlass; ColorAnimation { duration: 150 } }
+                Behavior on color { ColorAnimation { duration: 150 } }
                 property color baseBorderColor: root.isCompact ? ThemeBackend.surface2 : ThemeBackend.surface1
                 clip: true
 
@@ -307,9 +303,7 @@ BarPillFaceBase {
                         text: (!root.isDesktop && root.batStyle === "minimal" && root.isCharging) ? "󱐋" : root.batIcon
                         font.family: ThemeBackend.fontFamily
                         font.pixelSize: root.isDesktop ? s(root.isCompact ? 15 : 16) : s(root.isCompact ? 12 : 13.5)
-                        color: ThemeBackend.liquidGlass
-                            ? ((!root.isDesktop && !root.isCharging && root.batCap < 10) ? ThemeBackend.red : ThemeBackend.text)
-                            : (contentRow.festive ? root.festiveInk : (root.isDesktop ? ThemeBackend.red : (root.isCompact ? ThemeBackend.text : ThemeBackend.subtext0)))
+                        color: contentRow.festive ? root.festiveInk : (root.isDesktop ? ThemeBackend.red : (root.isCompact ? ThemeBackend.text : ThemeBackend.subtext0))
                         style: contentRow.festive ? Text.Outline : Text.Normal
                         styleColor: root.festiveHalo
                         anchors.verticalCenter: parent.verticalCenter
@@ -321,10 +315,8 @@ BarPillFaceBase {
                         text: root.batPercent
                         font.family: ThemeBackend.fontFamily
                         font.pixelSize: s(root.isCompact ? 11 : 12.6)
-                        font.weight: ThemeBackend.liquidGlass ? Font.DemiBold : Font.Bold
-                        color: ThemeBackend.liquidGlass
-                            ? ((!root.isDesktop && !root.isCharging && root.batCap < 10) ? ThemeBackend.red : ThemeBackend.text)
-                            : (contentRow.festive ? root.festiveInk : ThemeBackend.text)
+                        font.bold: true
+                        color: contentRow.festive ? root.festiveInk : ThemeBackend.text
                         style: contentRow.festive ? Text.Outline : Text.Normal
                         styleColor: root.festiveHalo
                         anchors.verticalCenter: parent.verticalCenter
@@ -334,7 +326,7 @@ BarPillFaceBase {
                 WaveClip {
                     id: waveClipBox
                     anchors.fill: parent
-                    visible: !ThemeBackend.liquidGlass && !root.isChristmasStyle && !root.isDesktop
+                    visible: !root.isChristmasStyle && !root.isDesktop
                     radius: batPill.radius
                     fillLevel: batPill.fillRatio
                     waveAmp: pillWave.waveAmp
@@ -449,16 +441,16 @@ BarPillFaceBase {
                 Behavior on width { NumberAnimation { duration: 480; easing.type: Easing.OutQuint } }
                 Behavior on height { NumberAnimation { duration: 480; easing.type: Easing.OutQuint } }
 
-                radius: ThemeBackend.liquidGlass ? ThemeBackend.glassControlRadius(Math.max(0, ThemeBackend.borderRadius - s(2)), width) : Math.max(0, ThemeBackend.borderRadius - s(2))
+                radius: Math.max(0, ThemeBackend.borderRadius - s(2))
                 property color baseColor: root.isCompact ? Qt.lighter(ThemeBackend.surface0, 1.18) : ThemeBackend.surface0
                 color: ThemeBackend.liquidGlass
-                    ? (sideBatMouseArea.pressed ? ThemeBackend.glassPlatterPressed : (sideBatMouseArea.containsMouse ? ThemeBackend.glassPlatterHover : "transparent"))
+                    ? (sideBatMouseArea.pressed ? ThemeBackend.glassPlatterPressed : (sideBatMouseArea.containsMouse ? ThemeBackend.glassPlatterHover : ThemeBackend.glassPlatter))
                     : (sideBatMouseArea.pressed ? Qt.darker(baseColor, 1.15) : (sideBatMouseArea.containsMouse ? Qt.lighter(baseColor, 1.08) : baseColor))
-                Behavior on color { enabled: !ThemeBackend.liquidGlass; ColorAnimation { duration: 150 } }
+                Behavior on color { ColorAnimation { duration: 150 } }
                 property color baseBorderColor: root.isCompact ? ThemeBackend.surface2 : ThemeBackend.surface1
                 clip: true
 
-                scale: ThemeBackend.liquidGlass ? (sideBatMouseArea.pressed ? 0.96 : 1.0) : (sideBatMouseArea.pressed ? 0.94 : (sideBatMouseArea.containsMouse ? 1.04 : 1.0))
+                scale: sideBatMouseArea.pressed ? 0.94 : (sideBatMouseArea.containsMouse ? 1.04 : 1.0)
                 Behavior on scale { NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
 
                 property real value: root.isDesktop ? 0.0 : (root.isPreview ? 0.82 : (UPower.displayDevice.ready ? UPower.displayDevice.percentage : 0.0))
@@ -538,9 +530,7 @@ BarPillFaceBase {
                         font.family: ThemeBackend.fontFamily
                         font.pixelSize: root.isDesktop ? s(root.isCompact ? 15 : 16) : s(root.isCompact ? 12 : 13)
                         readonly property bool festive: root.isChristmasStyle && !root.isDesktop && !ThemeBackend.liquidGlass
-                        color: ThemeBackend.liquidGlass
-                            ? ((!root.isDesktop && !root.isCharging && root.batCap < 10) ? ThemeBackend.red : ThemeBackend.text)
-                            : (festive ? root.festiveInk : (root.isDesktop ? ThemeBackend.red : (root.isCompact ? ThemeBackend.text : ThemeBackend.subtext0)))
+                        color: festive ? root.festiveInk : (root.isDesktop ? ThemeBackend.red : (root.isCompact ? ThemeBackend.text : ThemeBackend.subtext0))
                         style: festive ? Text.Outline : Text.Normal
                         styleColor: root.festiveHalo
                     }
@@ -549,7 +539,7 @@ BarPillFaceBase {
                 WaveClip {
                     id: sideWaveClipBox
                     anchors.fill: parent
-                    visible: !ThemeBackend.liquidGlass && !root.isChristmasStyle && !root.isDesktop && root.effectiveShowIcon
+                    visible: !root.isChristmasStyle && !root.isDesktop && root.effectiveShowIcon
                     radius: batBtn.radius
                     fillLevel: batBtn.fillRatio
                     waveAmp: sideBatWave.waveAmp

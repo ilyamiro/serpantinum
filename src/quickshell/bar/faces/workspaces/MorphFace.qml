@@ -181,9 +181,9 @@ Item {
                 height: morphFaceRoot.isVertical ? (shown ? morphFaceRoot.slotSize : 0) : morphFaceRoot.slotSize
 
                 readonly property color targetColor: isActive
-                    ? (ThemeBackend.liquidGlass ? ThemeBackend.text : ((widget && widget.isCompact) ? Qt.lighter(morphFaceRoot.accent, 1.05) : morphFaceRoot.accent))
+                    ? ((widget && widget.isCompact) ? Qt.lighter(morphFaceRoot.accent, 1.05) : morphFaceRoot.accent)
                     : (ThemeBackend.liquidGlass
-                        ? (isOccupied ? Qt.alpha(ThemeBackend.text, 0.55) : Qt.alpha(ThemeBackend.text, 0.25))
+                        ? (isOccupied ? ThemeBackend.glassPlatterElevated : ThemeBackend.glassPlatter)
                         : (isOccupied
                             ? Qt.alpha(ThemeBackend.surface2, ThemeBackend.elementOpacity)
                             : Qt.alpha((widget && widget.isCompact) ? ThemeBackend.surface1 : ThemeBackend.surface0, ThemeBackend.elementOpacity)))

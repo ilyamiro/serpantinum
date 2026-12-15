@@ -86,7 +86,6 @@ BarPillFaceBase {
         ClickButton {
             id: kbPill
             property bool initAnimTrigger: root.skipIntroAnim
-            glassFlat: true
             height: s(root.lockLook ? 36 : (root.isCompact ? 28 : 30))
             maxWidth: s(root.isCompact ? 96 : 100)
             cornerRadius: root.lockLook ? ThemeBackend.borderRadius : Math.max(0, ThemeBackend.borderRadius - s(2))
@@ -95,9 +94,8 @@ BarPillFaceBase {
             iconFontSize: s(root.isCompact ? 14 : 15)
             buttonText: root.kbLayout
             textFontSize: s(root.isCompact ? 11 : 12)
-            textFontWeight: ThemeBackend.liquidGlass ? Font.DemiBold : -1
             accentColor: root.festiveFill(root.lockLook ? Qt.lighter(ThemeBackend.surface0, 1.28) : (root.isCompact ? Qt.lighter(ThemeBackend.surface0, 1.18) : ThemeBackend.surface0), false)
-            textColor: ThemeBackend.liquidGlass ? ThemeBackend.text : (isHoveredOrHighlighted ? ThemeBackend.text : (root.isCompact ? Qt.lighter(ThemeBackend.text, 1.05) : ThemeBackend.text))
+            textColor: isHoveredOrHighlighted ? ThemeBackend.text : (root.isCompact ? Qt.lighter(ThemeBackend.text, 1.05) : ThemeBackend.text)
 
             property real targetWidth: Math.max(s(root.isCompact ? (root.showIcon ? 48 : 32) : (root.showIcon ? 52 : 36)), implicitWidth)
             width: targetWidth
@@ -137,16 +135,14 @@ BarPillFaceBase {
 
         ClickButton {
             id: kbSide
-            glassFlat: true
             width: s(root.isCompact ? 28 : 30)
             height: s(root.isCompact ? 28 : 30)
             cornerRadius: Math.max(0, ThemeBackend.borderRadius - s(2))
             horizontalPadding: 0
             buttonText: root.kbLayout
             textFontSize: s(root.isCompact ? 11 : 12)
-            textFontWeight: ThemeBackend.liquidGlass ? Font.DemiBold : -1
             accentColor: root.festiveFill(root.lockLook ? Qt.lighter(ThemeBackend.surface0, 1.28) : (root.isCompact ? Qt.lighter(ThemeBackend.surface0, 1.18) : ThemeBackend.surface0), false)
-            textColor: ThemeBackend.liquidGlass ? ThemeBackend.text : (isHoveredOrHighlighted ? ThemeBackend.text : (root.isCompact ? Qt.lighter(ThemeBackend.text, 1.05) : ThemeBackend.text))
+            textColor: isHoveredOrHighlighted ? ThemeBackend.text : (root.isCompact ? Qt.lighter(ThemeBackend.text, 1.05) : ThemeBackend.text)
 
             onClicked: root.switchLayout()
 

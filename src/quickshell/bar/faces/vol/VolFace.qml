@@ -100,7 +100,6 @@ BarPillFaceBase {
             id: volPill
             property bool initAnimTrigger: root.isPreview
             property bool isActive: root.isSoundActive
-            glassFlat: true
 
             height: s(root.isCompact ? 28 : 30)
             maxWidth: s(root.isCompact ? 96 : 100)
@@ -110,14 +109,9 @@ BarPillFaceBase {
             iconFontSize: s(root.isCompact ? 14 : 15)
             buttonText: root.showPercent ? root.volPercent : ""
             textFontSize: s(root.isCompact ? 11 : 12)
-            textFontWeight: ThemeBackend.liquidGlass ? Font.DemiBold : -1
             acceptedButtons: Qt.LeftButton | Qt.RightButton
-            accentColor: ThemeBackend.liquidGlass && !root.isChristmasStyle
-                ? ThemeBackend.surface0
-                : root.festiveFill(isActive ? (root.isCompact ? Qt.lighter(root.moduleAccent, 1.08) : root.moduleAccent) : (root.isCompact ? Qt.lighter(ThemeBackend.surface1, 1.12) : ThemeBackend.surface1), isActive)
-            textColor: ThemeBackend.liquidGlass
-                ? (isActive ? ThemeBackend.text : Qt.alpha(ThemeBackend.text, 0.65))
-                : (isActive ? ThemeBackend.base : (root.isCompact ? ThemeBackend.text : ThemeBackend.subtext0))
+            accentColor: root.festiveFill(isActive ? (root.isCompact ? Qt.lighter(root.moduleAccent, 1.08) : root.moduleAccent) : (root.isCompact ? Qt.lighter(ThemeBackend.surface1, 1.12) : ThemeBackend.surface1), isActive)
+            textColor: isActive ? ThemeBackend.base : (root.isCompact ? ThemeBackend.text : ThemeBackend.subtext0)
 
             property real targetWidth: (root.showIcon || root.showPercent) ? implicitWidth : 0
             width: targetWidth
@@ -160,12 +154,8 @@ BarPillFaceBase {
             cornerRadius: Math.max(0, ThemeBackend.borderRadius - s(2))
             buttonIcon: root.showIcon ? root.volIcon : ""
             iconFontSize: s(root.isCompact ? 14 : 15)
-            accentColor: ThemeBackend.liquidGlass && !root.isChristmasStyle
-                ? ThemeBackend.surface0
-                : root.festiveFill(root.isSoundActive ? (root.isCompact ? Qt.lighter(root.moduleAccent, 1.08) : root.moduleAccent) : (root.isCompact ? Qt.lighter(ThemeBackend.surface1, 1.12) : ThemeBackend.surface1), root.isSoundActive)
-            textColor: ThemeBackend.liquidGlass
-                ? (root.isSoundActive ? ThemeBackend.text : Qt.alpha(ThemeBackend.text, 0.65))
-                : (root.isSoundActive ? ThemeBackend.base : (root.isCompact ? ThemeBackend.text : ThemeBackend.subtext0))
+            accentColor: root.festiveFill(root.isSoundActive ? (root.isCompact ? Qt.lighter(root.moduleAccent, 1.08) : root.moduleAccent) : (root.isCompact ? Qt.lighter(ThemeBackend.surface1, 1.12) : ThemeBackend.surface1), root.isSoundActive)
+            textColor: root.isSoundActive ? ThemeBackend.base : (root.isCompact ? ThemeBackend.text : ThemeBackend.subtext0)
             onClicked: root.togglePanel("volume", root.panelTab)
 
             Loader {
@@ -195,9 +185,7 @@ BarPillFaceBase {
             readonly property int circleSize: root.s(root.isCompact ? 22 : 28)
             readonly property bool showSidePercent: !root.isVertical && root.showIcon && root.showPercent
             readonly property bool hovered: circleMouse.containsMouse
-            readonly property color ringColor: ThemeBackend.liquidGlass
-                ? (root.isSoundActive ? Qt.alpha(ThemeBackend.text, 0.88) : Qt.alpha(ThemeBackend.text, 0.50))
-                : (root.isSoundActive ? root.moduleAccent : ThemeBackend.subtext0)
+            readonly property color ringColor: root.isSoundActive ? root.moduleAccent : ThemeBackend.subtext0
 
             property real animValue: initAnimTrigger ? Math.max(0, Math.min(1, root.sysVolume / 100)) : 0
             Behavior on animValue { NumberAnimation { duration: 400; easing.type: Easing.OutQuint } }
@@ -222,8 +210,8 @@ BarPillFaceBase {
                         anchors.fill: parent
                         property vector2d itemSize: Qt.vector2d(width, height)
                         property real fillRatio: volCircle.animValue
-                        property real strokeWidth: (ThemeBackend.liquidGlass ? 1.5 : root.lineThickness) * root.s(100) / 100
-                        property real useSineWave: (ThemeBackend.liquidGlass ? false : root.isWaveStyle) ? 1.0 : 0.0
+                        property real strokeWidth: root.lineThickness * root.s(100) / 100
+                        property real useSineWave: root.isWaveStyle ? 1.0 : 0.0
                         property color accentColor: volCircle.hovered ? Qt.lighter(volCircle.ringColor, 1.15) : volCircle.ringColor
                         property vector4d params: Qt.vector4d(root.s(0.9), 0.0, 0.0, 0.0)
 

@@ -139,7 +139,7 @@ BarFaceBase {
                 text: root.weatherIcon
                 font.family: ThemeBackend.iconFont
                 font.pixelSize: root.isVertical ? root.s(root.isCompact ? 16 : 18) : root.s(root.isCompact ? 18 : 20)
-                color: ThemeBackend.liquidGlass ? Qt.alpha(ThemeBackend.text, 0.92) : Qt.tint(root.weatherHex, Qt.rgba(ThemeBackend.mauve.r, ThemeBackend.mauve.g, ThemeBackend.mauve.b, root.isCompact ? 0.3 : 0.4))
+                color: Qt.tint(root.weatherHex, Qt.rgba(ThemeBackend.mauve.r, ThemeBackend.mauve.g, ThemeBackend.mauve.b, root.isCompact ? 0.3 : 0.4))
                 visible: root.iconShown
             }
 
@@ -148,8 +148,8 @@ BarFaceBase {
                 text: root.weatherTemp
                 font.family: ThemeBackend.fontFamily
                 font.pixelSize: root.isVertical ? root.s(root.isCompact ? 11 : 12) : root.s(root.isCompact ? 14 : 15)
-                font.weight: ThemeBackend.liquidGlass ? Font.DemiBold : Font.Black
-                toColor: ThemeBackend.liquidGlass ? ThemeBackend.text : (root.isChristmas ? Qt.lighter(ThemeBackend.blue, 1.12) : ThemeBackend.blue)
+                font.weight: Font.Black
+                toColor: root.isChristmas ? Qt.lighter(ThemeBackend.blue, 1.12) : ThemeBackend.blue
                 visible: !root.isWeatherLoading
             }
 

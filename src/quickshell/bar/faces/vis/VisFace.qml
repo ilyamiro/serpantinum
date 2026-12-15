@@ -111,7 +111,7 @@ BarFaceBase {
             ? "start"
             : ((root.visAlignment === "bottom" || root.visAlignment === "right") ? "end" : "center")
         count: root.visContinuous ? root.sampleCount : root.barCount
-        color: ThemeBackend.liquidGlass ? Qt.alpha(ThemeBackend.text, 0.72) : (root.isCompact ? Qt.lighter(root.moduleAccent, 1.08) : root.moduleAccent)
+        color: root.isCompact ? Qt.lighter(root.moduleAccent, 1.08) : root.moduleAccent
         previewDemo: root.isPreview
 
         mirrored: root.visContinuous
