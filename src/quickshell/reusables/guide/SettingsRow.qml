@@ -360,27 +360,22 @@ Rectangle {
         }
         return base;
     }
-    readonly property bool glassActive: rowGlassLoader.item !== null && rowGlassLoader.item.active
-    color: root.glassActive ? (root.highlightFlash > 0.001 ? Qt.alpha(ThemeBackend.mauve, root.highlightFlash * 0.12) : "transparent") : stateColor
+    readonly property bool glassActive: ThemeBackend.liquidGlass && (!root.inBlob || root.blobPlacement.nested)
+    color: {
+        if (root.glassActive) {
+            if (root.highlightFlash > 0.001) return Qt.alpha(ThemeBackend.mauve, root.highlightFlash * 0.16);
+            if (root.clickable && root._cardHovered) return ThemeBackend.glassPlatterHover;
+            return ThemeBackend.glassPlatter;
+        }
+        return stateColor;
+    }
+    border.width: root.glassActive ? 1 : 0
+    border.color: ThemeBackend.glassHairline
     clip: true
 
     implicitHeight: contentCol.implicitHeight + root.verticalPadding * 2
 
     Behavior on color { ColorAnimation { duration: 150 } }
-
-    Loader {
-        id: rowGlassLoader
-        anchors.fill: parent
-        active: ThemeBackend.liquidGlass && (!root.inBlob || root.blobPlacement.nested)
-        sourceComponent: GlassFill {
-            radius: root.cornerRadius
-            tintColor: ThemeBackend.surface0
-            tintAmount: (root.clickable && root._cardHovered ? 0.34 : 0.26) * (root.dimmed ? 0.5 : 1.0)
-            press: root.clickable && root._cardHovered ? 0.2 : 0
-            Behavior on press { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
-            Behavior on tintAmount { NumberAnimation { duration: 150 } }
-        }
-    }
 
     Loader {
         id: cardMaLoader

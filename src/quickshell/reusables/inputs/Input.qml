@@ -222,14 +222,27 @@ FocusScope {
         color: glass.active ? "transparent" : root.withBgOpacity(root.isHoveredOrHighlighted ? Qt.darker(root.baseColor, 1.14) : root.baseColor)
         Behavior on color { ColorAnimation { duration: 150 } }
 
+        Rectangle {
+            id: focusRing
+            anchors.fill: parent
+            radius: parent.radius
+            color: "transparent"
+            border.width: ThemeBackend.liquidGlass && (root.hasFocus || root.hasError) ? 1.5 : 0
+            border.color: Qt.alpha(root.activeSignalColor, 0.72)
+            visible: border.width > 0
+            z: 2
+        }
+
         GlassFill {
             id: glass
             anchors.fill: parent
+            allowed: root.bgOpacity > 0.01
+            role: "well"
             radius: parent.radius
             tintColor: root.baseColor
-            press: root.hasFocus ? 0.55 : (root.isHoveredOrHighlighted ? 0.2 : 0)
-            Behavior on press { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
-            tintAmount: (root.hasFocus ? 0.38 : (root.isHoveredOrHighlighted ? 0.3 : 0.22)) * root.bgOpacity
+            press: root.hasFocus ? 0.35 : (root.isHoveredOrHighlighted ? 0.15 : 0)
+            Behavior on press { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
+            tintAmount: (root.hasFocus ? 0.32 : (root.isHoveredOrHighlighted ? 0.26 : 0.22)) * root.bgOpacity
             Behavior on tintAmount { NumberAnimation { duration: 150 } }
         }
 
@@ -273,8 +286,8 @@ FocusScope {
                     fontFamily: root.fontFamily
                     fontPixelSize: root.fontPixelSize
                     textColor: root.textColor
-                    placeholderColor: glass.active ? "#ffffff" : root.subTextColor
-                    placeholderOpacity: glass.active ? 1.0 : 0.45
+                    placeholderColor: root.subTextColor
+                    placeholderOpacity: glass.active ? 0.78 : 0.45
                     selectionColor: root.activeSignalColor
                     caretColor: root.caretColor
                     horizontalAlignment: root.horizontalAlignment
@@ -354,8 +367,8 @@ FocusScope {
                         text: root.placeholderText
                         font.family: root.fontFamily
                         font.pixelSize: root.fontPixelSize
-                        color: glass.active ? "#ffffff" : root.subTextColor
-                        opacity: (innerTextEdit.text.length === 0) ? (glass.active ? 1.0 : 0.45) : 0.0
+                        color: root.subTextColor
+                        opacity: (innerTextEdit.text.length === 0) ? (glass.active ? 0.78 : 0.45) : 0.0
                         Behavior on opacity { NumberAnimation { duration: 150 } }
                     }
 

@@ -131,6 +131,7 @@ Item {
         GlassFill {
             id: baseGlass
             anchors.fill: parent
+            role: "well"
             radius: root.cornerRadius
             tintColor: root.baseColor
             tintAmount: 0.22 * root.bgOpacity
@@ -241,22 +242,8 @@ Item {
                         bottomLeftRadius: optionItem.index === 0 ? root.cornerRadius : root.smallRadius
                         topRightRadius: optionItem.index === root.options.length - 1 ? root.cornerRadius : root.smallRadius
                         bottomRightRadius: optionItem.index === root.options.length - 1 ? root.cornerRadius : root.smallRadius
-                        color: (root.currentIndex === optionItem.index || optionGlass.active) ? "transparent" : (optionMa.containsMouse ? "#1affffff" : "transparent")
-                        Behavior on color { ColorAnimation { duration: 250 } }
-
-                        GlassFill {
-                            id: optionGlass
-                            anchors.fill: parent
-                            topLeftRadius: parent.topLeftRadius
-                            topRightRadius: parent.topRightRadius
-                            bottomLeftRadius: parent.bottomLeftRadius
-                            bottomRightRadius: parent.bottomRightRadius
-                            allowed: !!root && optionMa.containsMouse && root.enabled && root.currentIndex !== optionItem.index
-                            tintColor: root ? root.textColor : "transparent"
-                            tintAmount: 0.12
-                            tintStrength: 1.0
-                            press: optionMa.pressed ? 0.8 : 0.25
-                        }
+                        color: root.currentIndex === optionItem.index ? "transparent" : (optionMa.containsMouse ? (ThemeBackend.liquidGlass ? ThemeBackend.glassPlatter : "#1affffff") : "transparent")
+                        Behavior on color { ColorAnimation { duration: 150 } }
                     }
 
                     Text {
@@ -267,12 +254,16 @@ Item {
                         verticalAlignment: Text.AlignVCenter
                         text: optionItem.modelData
                         font.family: ThemeBackend.fontFamily
-                        font.weight: Font.Normal
+                        font.weight: root.currentIndex === optionItem.index ? Font.DemiBold : Font.Normal
                         font.pixelSize: root.fontPixelSize
                         fontSizeMode: Text.Fit
                         minimumPixelSize: root.minFontPixelSize
-                        color: (root.currentIndex === optionItem.index && !ThemeBackend.liquidGlass) ? root.activeTextColor : root.textColor
-                        Behavior on color { ColorAnimation { duration: 250 } }
+                        color: {
+                            if (root.currentIndex !== optionItem.index) return root.textColor;
+                            if (!ThemeBackend.liquidGlass) return root.activeTextColor;
+                            return !ThemeBackend.isNeutralColor(root.accentColor) ? ThemeBackend.glassContrastText(root.accentColor) : ThemeBackend.text;
+                        }
+                        Behavior on color { ColorAnimation { duration: 150 } }
                     }
 
                     MouseArea {

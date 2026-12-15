@@ -485,19 +485,17 @@ Item {
             background: Rectangle {
                 id: popupBg
                 radius: Math.min(root.cornerRadius, 16)
-                color: popupGlass.active ? "transparent" : root.dropdownColor
-                property var glassBackdropItem: root.glassBackdrop
+                color: (ThemeBackend.liquidGlass && popupBlur.active) ? "transparent" : (ThemeBackend.liquidGlass ? ThemeBackend.glassContentPane : root.dropdownColor)
+                border.width: ThemeBackend.liquidGlass && !popupBlur.active ? 1 : 0
+                border.color: ThemeBackend.glassHairline
 
-                GlassFill {
-                    id: popupGlass
+                WallpaperBlur {
+                    id: popupBlur
+                    z: -1
                     anchors.fill: parent
                     radius: parent.radius
-                    backdropOverride: root.glassBackdrop
-                    followBackdropHover: false
-                    tintColor: root.dropdownColor
-                    tintAmount: 0.45
-                    tintStrength: 1.0
-                    shadow: 1
+                    standalone: true
+                    surfaceEnabled: ThemeBackend.liquidGlass && popup.visible
                 }
             }
 
@@ -695,7 +693,11 @@ Item {
                     }
                     Behavior on opacity { NumberAnimation { duration: 250; easing.type: Easing.OutQuint } }
 
-                    color: delegateGlass.active ? "transparent" : (root.currentIndex === realIndex ? (ThemeBackend.liquidGlass ? Qt.alpha(root.accentColor, 0.28) : root.accentColor) : ((itemMa.pressed && !hoverLens.glassActive) ? Qt.darker(root.hoverColor, 1.1) : ((itemMa.containsMouse && !hoverLens.glassActive) ? root.hoverColor : "transparent")))
+                    color: root.currentIndex === realIndex
+                        ? (ThemeBackend.liquidGlass ? ThemeBackend.glassAccent(root.accentColor, 0.82) : root.accentColor)
+                        : ((itemMa.pressed && !hoverLens.glassActive)
+                            ? (ThemeBackend.liquidGlass ? ThemeBackend.glassPlatterPressed : Qt.darker(root.hoverColor, 1.1))
+                            : ((itemMa.containsMouse && !hoverLens.glassActive) ? (ThemeBackend.liquidGlass ? ThemeBackend.glassPlatterHover : root.hoverColor) : "transparent"))
                     Behavior on color { ColorAnimation { duration: 150 } }
 
                     scale: itemMa.pressed ? 0.96 : ((itemMa.containsMouse && !hoverLens.glassActive) ? 1.02 : 1.0)
@@ -707,27 +709,12 @@ Item {
 
                     property real flashOpacity: 0.0
 
-                    GlassFill {
-                        id: delegateGlass
-                        anchors.fill: parent
-                        radius: parent.radius
-                        allowed: delegateRect.isSelected || (itemMa.containsMouse && !hoverLens.glassActive)
-                        forceClear: true
-                        backdropOverride: delegateRect.glassBackdropItem
-                        followBackdropHover: false
-                        tintColor: !delegateRect.view ? "transparent" : (delegateRect.isSelected ? delegateRect.view.accentColor : delegateRect.view.textColor)
-                        tintAmount: delegateRect.isSelected ? 0.5 : 0.14
-                        tintStrength: 1.0
-                        press: itemMa.pressed ? 0.8 : (itemMa.containsMouse ? 0.25 : 0)
-                        Behavior on press { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
-                    }
-
                     Rectangle {
                         id: itemFlashAnimRect
                         anchors.fill: parent
                         radius: parent.radius
                         color: "#ffffff"
-                        visible: !delegateGlass.active && delegateRect.flashOpacity > 0.001
+                        visible: delegateRect.flashOpacity > 0.001
                         opacity: delegateRect.flashOpacity
                     }
 
@@ -748,7 +735,9 @@ Item {
                         text: modelData
                         font.family: root.useOptionAsFontFamily ? modelData : root.fontFamily
                         font.pixelSize: root.fontPixelSize
-                        color: (delegateRect.isSelected && !delegateGlass.active && !ThemeBackend.liquidGlass) ? root.activeTextColor : root.textColor
+                        color: delegateRect.isSelected
+                            ? (ThemeBackend.liquidGlass ? ThemeBackend.glassContrastText(root.accentColor) : root.activeTextColor)
+                            : root.textColor
                         elide: Text.ElideRight
                         verticalAlignment: Text.AlignVCenter
                         Behavior on color { ColorAnimation { duration: 150 } }

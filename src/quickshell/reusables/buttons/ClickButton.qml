@@ -60,7 +60,13 @@ Item {
 
     property real bgOpacity: 1.0
     property real glassTintScale: 1.0
-    readonly property color displayTextColor: (glass.active && (0.2126 * textColor.r + 0.7152 * textColor.g + 0.0722 * textColor.b) < 0.5) ? ThemeBackend.text : textColor
+    readonly property bool isAccentButton: !ThemeBackend.isNeutralColor(accentColor)
+    readonly property color displayTextColor: {
+        if (!glass.active) return textColor;
+        if (isAccentButton) return ThemeBackend.glassContrastText(accentColor);
+        const l = 0.2126 * textColor.r + 0.7152 * textColor.g + 0.0722 * textColor.b;
+        return (!ThemeBackend.isLightTheme && l < 0.45) || (ThemeBackend.isLightTheme && l > 0.65) ? ThemeBackend.text : textColor;
+    }
     function withBgOpacity(c) { return Qt.rgba(c.r, c.g, c.b, c.a * root.bgOpacity); }
 
     Rectangle {
@@ -74,13 +80,15 @@ Item {
         GlassFill {
             id: glass
             anchors.fill: parent
-            shadow: 1
-            press: (btnMa.pressed && root.enabled) ? 1 : (root.isHoveredOrHighlighted ? 0.25 : 0)
+            allowed: root.bgOpacity > 0.01
+            role: root.isAccentButton ? "accent" : "elevated"
+            shadow: root.isAccentButton ? 1 : 0
+            press: (btnMa.pressed && root.enabled) ? 1 : (root.isHoveredOrHighlighted ? 0.35 : 0)
             pulse: Math.min(1, root.flashOpacity * 2.5)
-            Behavior on press { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
+            Behavior on press { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
             radius: root.cornerRadius
             tintColor: root.accentColor
-            tintAmount: ((btnMa.pressed && root.enabled) ? 0.55 : (root.isHoveredOrHighlighted ? 0.42 : 0.3)) * root.bgOpacity * root.glassTintScale
+            tintAmount: ((btnMa.pressed && root.enabled) ? 0.62 : (root.isHoveredOrHighlighted ? 0.52 : 0.44)) * root.bgOpacity * root.glassTintScale
             Behavior on tintAmount { NumberAnimation { duration: 150 } }
         }
 

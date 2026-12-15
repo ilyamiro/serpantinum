@@ -304,13 +304,23 @@ FocusScope {
             GlassFill {
                 id: glass
                 anchors.fill: parent
+                role: "well"
                 radius: parent.radius
                 tintColor: bgShape.stateColor
-                tintAmount: root.hasFocus ? 0.38 : 0.26
-                press: root.hasFocus ? 0.55 : (root.isHoveredOrHighlighted ? 0.2 : 0)
+                tintAmount: root.hasFocus ? 0.32 : 0.22
+                press: root.hasFocus ? 0.35 : (root.isHoveredOrHighlighted ? 0.15 : 0)
                 pulse: Math.min(1, root.typePulse + root.errorPulse)
-                Behavior on press { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
+                Behavior on press { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
                 Behavior on tintAmount { NumberAnimation { duration: 150 } }
+            }
+
+            Rectangle {
+                anchors.fill: parent
+                radius: parent.radius
+                color: "transparent"
+                border.width: ThemeBackend.liquidGlass && (root.hasFocus || root.showError || root.showSuccess) ? 1.5 : 0
+                border.color: Qt.alpha(root.activeSignalColor, 0.75)
+                visible: border.width > 0
             }
         }
 

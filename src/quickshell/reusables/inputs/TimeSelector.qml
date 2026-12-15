@@ -290,6 +290,7 @@ Item {
         GlassFill {
             id: glass
             anchors.fill: parent
+            role: "well"
             radius: parent.radius
             tintColor: root.baseColor
             tintAmount: 0.22

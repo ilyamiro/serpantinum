@@ -72,16 +72,10 @@ Item {
             width: parent.width
             height: root.trackHeight
             radius: height / 2
-            color: trackGlass.active ? "transparent" : Qt.alpha(root.trackColor, ThemeBackend.elementOpacity)
+            color: ThemeBackend.liquidGlass ? ThemeBackend.glassWell : Qt.alpha(root.trackColor, ThemeBackend.elementOpacity)
+            border.width: ThemeBackend.liquidGlass ? 1 : 0
+            border.color: ThemeBackend.glassHairline
             clip: true
-
-            GlassFill {
-                id: trackGlass
-                anchors.fill: parent
-                radius: parent.radius
-                tintColor: root.trackColor
-                tintAmount: 0.3
-            }
 
             Repeater {
                 model: root.segments
@@ -93,21 +87,7 @@ Item {
                     height: track.height
                     clip: true
 
-                    GlassFill {
-                        id: segGlass
-                        width: parent.width
-                        height: parent.height
-                        radius: track.radius
-                        forceClear: true
-                        tintColor: root.accentColor
-                        tintAmount: 0.6
-                        tintStrength: 1.0
-                        press: root.dragging ? 0.5 : (hover.containsMouse ? 0.2 : 0)
-                        Behavior on press { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
-                    }
-
                     Rectangle {
-                        visible: !segGlass.active
                         width: parent.width
                         height: parent.height
                         radius: track.radius
@@ -130,21 +110,14 @@ Item {
                 height: root.handleSize
                 radius: height / 2
                 scale: isActive ? 1.12 : 1.0
-                color: handleGlass.active ? "transparent" : (isActive
-                    ? Qt.lighter(root.accentColor, 1.3)
-                    : (hover.containsMouse ? Qt.lighter(root.accentColor, 1.15) : root.accentColor))
+                color: ThemeBackend.liquidGlass
+                    ? "#ffffff"
+                    : (isActive
+                        ? Qt.lighter(root.accentColor, 1.3)
+                        : (hover.containsMouse ? Qt.lighter(root.accentColor, 1.15) : root.accentColor))
+                border.width: ThemeBackend.liquidGlass ? 1 : 0
+                border.color: Qt.rgba(0, 0, 0, 0.14)
                 Behavior on scale { NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
-
-                GlassFill {
-                    id: handleGlass
-                    anchors.fill: parent
-                    radius: parent.radius
-                    tintColor: root.accentColor
-                    tintAmount: 0.6
-                    tintStrength: 1.0
-                    press: handle.isActive ? 0.5 : (hover.containsMouse ? 0.2 : 0)
-                    Behavior on press { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
-                }
             }
         }
 

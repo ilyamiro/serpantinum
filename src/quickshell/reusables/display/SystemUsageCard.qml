@@ -125,18 +125,14 @@ Item {
         anchors.fill: parent
         radius: root.cardRadius
         opacity: root.surfaceOpacity
-        color: cardGlass.active ? "transparent" : Qt.alpha(root.colorBase, root.bgOpacity)
-
-        GlassFill {
-            id: cardGlass
-            anchors.fill: parent
-            allowed: !root.blurred
-            radius: root.cardRadius
-            tintColor: root.colorBase
-            tintAmount: 0.3 * root.bgOpacity
-        }
+        color: (ThemeBackend.liquidGlass && blurLoader.item && blurLoader.item.active)
+            ? "transparent"
+            : (ThemeBackend.liquidGlass ? ThemeBackend.glassPlatter : Qt.alpha(root.colorBase, root.bgOpacity))
+        border.width: ThemeBackend.liquidGlass && !(blurLoader.item && blurLoader.item.active) ? 1 : 0
+        border.color: ThemeBackend.glassHairline
 
         Loader {
+            id: blurLoader
             z: -1
             anchors.fill: parent
             active: root.blurred

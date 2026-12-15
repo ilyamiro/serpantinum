@@ -22,7 +22,13 @@ Item {
     property color textColor: ThemeBackend.crust
     property real bgOpacity: 1.0
     property real glassShadow: 1
-    readonly property color displayTextColor: (ThemeBackend.liquidGlass && (0.2126 * textColor.r + 0.7152 * textColor.g + 0.0722 * textColor.b) < 0.5) ? ThemeBackend.text : textColor
+    readonly property bool isAccentButton: !ThemeBackend.isNeutralColor(accentColor)
+    readonly property color displayTextColor: {
+        if (!ThemeBackend.liquidGlass) return textColor;
+        if (isAccentButton && bgOpacity > 0.2) return ThemeBackend.glassContrastText(accentColor);
+        const l = 0.2126 * textColor.r + 0.7152 * textColor.g + 0.0722 * textColor.b;
+        return (!ThemeBackend.isLightTheme && l < 0.45) || (ThemeBackend.isLightTheme && l > 0.65) ? ThemeBackend.text : textColor;
+    }
 
     activeFocusOnTab: root.enabled
     Keys.onPressed: (event) => {
@@ -74,14 +80,16 @@ Item {
             GlassFill {
                 id: glass
                 anchors.fill: parent
-                allowed: parent.opacity > 0.005
-                shadow: root.glassShadow
-                press: btnMa.pressed ? 1 : (root.isHoveredOrHighlighted ? 0.25 : 0)
+                allowed: parent.opacity > 0.005 && (root.isAccentButton || root.isHoveredOrHighlighted || btnMa.pressed || root.glassShadow > 0.5)
+                role: root.isAccentButton ? "accent" : ((btnMa.pressed || root.isHoveredOrHighlighted) ? "elevated" : "platter")
+                shadow: root.isAccentButton ? 1 : 0
+                rim: (root.isAccentButton || root.isHoveredOrHighlighted || btnMa.pressed) ? 0.45 : 0.25
+                press: btnMa.pressed ? 1 : (root.isHoveredOrHighlighted ? 0.35 : 0)
                 pulse: Math.min(1, root.flashOpacity * 2.5)
-                Behavior on press { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
+                Behavior on press { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
                 radius: root.cornerRadius
                 tintColor: root.accentColor
-                tintAmount: btnMa.pressed ? 0.55 : (root.isHoveredOrHighlighted ? 0.42 : 0.3)
+                tintAmount: btnMa.pressed ? 0.62 : (root.isHoveredOrHighlighted ? 0.52 : 0.44)
                 Behavior on tintAmount { NumberAnimation { duration: 150 } }
             }
         }

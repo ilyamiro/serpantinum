@@ -164,7 +164,7 @@ GuideModal {
                 readonly property bool isSelected: picker._itemSelected(modelData)
                 readonly property bool pressed: rowMa.pressed
                 readonly property bool lensWanted: rowMa.containsMouse
-                readonly property color contentOnSelected: rowGlass.active ? ThemeBackend.text : ThemeBackend.crust
+                readonly property color contentOnSelected: ThemeBackend.liquidGlass ? ThemeBackend.glassContrastText(ThemeBackend.mauve) : ThemeBackend.crust
                 readonly property string itemTitle: String(modelData.title || modelData.name || modelData.id || "")
                 readonly property string itemSubtitle: String(modelData.subtitle || modelData.comment || modelData.id || "")
                 readonly property string itemIconSource: String(modelData.iconSource || "")
@@ -173,7 +173,9 @@ GuideModal {
                 width: pickerList.width - picker.s(6)
                 height: picker.s(44)
                 radius: ThemeBackend.borderRadius
-                color: rowGlass.active ? "transparent" : (isSelected ? ThemeBackend.mauve : ((rowMa.containsMouse && !pickerLens.glassActive) ? Qt.alpha(ThemeBackend.surface1, 0.4) : Qt.alpha(ThemeBackend.surface0, 0.25)))
+                color: ThemeBackend.liquidGlass
+                    ? (isSelected ? ThemeBackend.glassAccent(ThemeBackend.mauve, 0.82) : "transparent")
+                    : (isSelected ? ThemeBackend.mauve : ((rowMa.containsMouse && !pickerLens.glassActive) ? Qt.alpha(ThemeBackend.surface1, 0.4) : Qt.alpha(ThemeBackend.surface0, 0.25)))
 
                 Behavior on color { ColorAnimation { duration: 150 } }
 
@@ -183,18 +185,6 @@ GuideModal {
                 }
                 Component.onDestruction: {
                     if (pickerList.hoverItem === row) pickerList.hoverItem = null;
-                }
-
-                GlassFill {
-                    id: rowGlass
-                    anchors.fill: parent
-                    radius: parent.radius
-                    allowed: row.isSelected || (rowMa.containsMouse && !pickerLens.glassActive)
-                    forceClear: row.isSelected
-                    tintColor: row.isSelected ? ThemeBackend.text : ThemeBackend.surface0
-                    tintAmount: row.isSelected ? 0.1 : 0.3
-                    tintStrength: row.isSelected ? 1.0 : 0.5
-                    press: rowMa.pressed ? 0.8 : (row.isSelected ? 0.6 : 0.2)
                 }
 
                 RowLayout {
@@ -208,17 +198,10 @@ GuideModal {
                         implicitHeight: picker.s(28)
                         Layout.alignment: Qt.AlignVCenter
                         radius: Math.round(picker.s(28) * 0.28)
-                        color: iconGlass.active ? "transparent" : (row.isSelected ? Qt.tint(ThemeBackend.surface0, Qt.rgba(ThemeBackend.mauve.r, ThemeBackend.mauve.g, ThemeBackend.mauve.b, 0.2)) : ThemeBackend.surface0)
+                        color: ThemeBackend.liquidGlass
+                            ? (row.itemIconSource !== "" ? "transparent" : (row.isSelected ? Qt.rgba(0, 0, 0, 0.14) : ThemeBackend.glassPlatter))
+                            : (row.isSelected ? Qt.tint(ThemeBackend.surface0, Qt.rgba(ThemeBackend.mauve.r, ThemeBackend.mauve.g, ThemeBackend.mauve.b, 0.2)) : ThemeBackend.surface0)
                         clip: true
-
-                        GlassFill {
-                            id: iconGlass
-                            anchors.fill: parent
-                            radius: parent.radius
-                            forceClear: row.isSelected
-                            tintColor: row.isSelected ? ThemeBackend.text : ThemeBackend.surface2
-                            tintAmount: row.isSelected ? 0.1 : 0.3
-                        }
 
                         Image {
                             id: rowIconImg
@@ -242,7 +225,7 @@ GuideModal {
                             font.family: ThemeBackend.fontFamily
                             font.pixelSize: row.itemIconGlyph !== "" ? picker.s(14) : picker.s(12)
                             font.bold: row.itemIconGlyph === ""
-                            color: row.isSelected ? (rowGlass.active ? ThemeBackend.text : ThemeBackend.mauve) : ThemeBackend.text
+                            color: row.isSelected ? row.contentOnSelected : ThemeBackend.text
                         }
                     }
 

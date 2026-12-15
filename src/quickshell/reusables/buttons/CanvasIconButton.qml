@@ -51,13 +51,15 @@ Item {
         GlassFill {
             id: glass
             anchors.fill: parent
-            shadow: root.glassShadow
-            press: btnMa.pressed ? 1 : (root.isHoveredOrHighlighted ? 0.25 : 0)
+            allowed: root.bgOpacity > 0.01
+            role: !ThemeBackend.isNeutralColor(root.accentColor) ? "accent" : "elevated"
+            shadow: !ThemeBackend.isNeutralColor(root.accentColor) ? 1 : 0
+            press: btnMa.pressed ? 1 : (root.isHoveredOrHighlighted ? 0.35 : 0)
             pulse: Math.min(1, root.flashOpacity * 2.5)
-            Behavior on press { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
+            Behavior on press { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
             radius: root.cornerRadius
             tintColor: root.accentColor
-            tintAmount: (btnMa.pressed ? 0.55 : (root.isHoveredOrHighlighted ? 0.42 : 0.3)) * root.bgOpacity
+            tintAmount: (btnMa.pressed ? 0.62 : (root.isHoveredOrHighlighted ? 0.52 : 0.44)) * root.bgOpacity
             Behavior on tintAmount { NumberAnimation { duration: 150 } }
         }
 

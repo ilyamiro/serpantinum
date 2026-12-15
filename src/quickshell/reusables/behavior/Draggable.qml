@@ -98,7 +98,7 @@ Item {
         const span = root.vertical ? root.height : root.width;
         const d = Math.abs(animPosition - lastPosition) * span;
         lastPosition = animPosition;
-        if (!root.visible || !handleGlass.active || d < 0.05) return;
+        if (!root.visible || !ThemeBackend.liquidGlass || d < 0.05) return;
         flow = Math.min(1, flow + d / 28);
         if (!flowDecay.running) flowDecay.start();
     }
@@ -204,17 +204,11 @@ Item {
         id: bgTrack
         anchors.fill: parent
         radius: root.cornerRadius
-        color: trackGlass.active ? "transparent" : root.backgroundColor
+        color: ThemeBackend.liquidGlass ? ThemeBackend.glassWell : root.backgroundColor
+        border.width: ThemeBackend.liquidGlass ? 1 : 0
+        border.color: ThemeBackend.glassHairline
         opacity: root.enabled ? 1.0 : 0.5
         clip: true
-
-        GlassFill {
-            id: trackGlass
-            anchors.fill: parent
-            radius: root.cornerRadius
-            tintColor: root.backgroundColor
-            tintAmount: 0.1
-        }
 
         Behavior on color { ColorAnimation { duration: 150 } }
         Behavior on opacity {
@@ -236,7 +230,6 @@ Item {
             Rectangle {
                 anchors.fill: parent
                 radius: root.cornerRadius
-                visible: !fillGlass.active
 
                 gradient: Gradient {
                     orientation: root.vertical ? Gradient.Vertical : Gradient.Horizontal
@@ -244,22 +237,6 @@ Item {
                     GradientStop { position: 0.5; color: root.gradColor2; Behavior on color { ColorAnimation { duration: 150 } } }
                     GradientStop { position: 1.0; color: root.vertical ? root.gradColor1 : root.gradColor3; Behavior on color { ColorAnimation { duration: 150 } } }
                 }
-            }
-
-            GlassFill {
-                id: fillGlass
-                anchors.fill: parent
-                radius: root.cornerRadius
-                forceClear: true
-                tintColor: root.accentColor
-                tintAmount: root.glassTint
-                tintStrength: 1.0
-                frost: root.glassFrost
-                rim: root.glassRim
-                saturation: root.glassSaturation
-                thickness: Math.max(3, Math.min(14, Math.min(width, height) * 0.28)) * root.glassThickness
-                press: root.isDragging ? 0.5 : (root.isHoveredOrHighlighted ? 0.2 : 0)
-                Behavior on press { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
             }
 
             Behavior on opacity { NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
@@ -278,23 +255,9 @@ Item {
         radius: Math.min(width, height) / 2
         x: root.vertical ? (root.width - width) / 2 : root.animPosition * (root.width - width)
         y: root.vertical ? (1.0 - root.animPosition) * (root.height - height) : (root.height - height) / 2
-        color: handleGlass.active ? "transparent" : (root.isDragging ? root.handleDragColor : (root.isHoveredOrHighlighted ? root.handleHoverColor : root.handleColor))
-
-        GlassFill {
-            id: handleGlass
-            anchors.fill: parent
-            radius: parent.radius
-            tintColor: root.handleColor
-            tintAmount: root.glassTint * 0.8
-            frost: root.glassFrost
-            rim: root.glassRim
-            saturation: root.glassSaturation
-            thickness: Math.max(3, Math.min(14, Math.min(width, height) * 0.28)) * root.glassThickness
-            shadow: 1
-            press: root.isDragging ? 1 : (root.isHoveredOrHighlighted ? 0.3 : 0)
-            pulse: Math.min(1, handle.flashOpacity * 2.5)
-            Behavior on press { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
-        }
+        color: ThemeBackend.liquidGlass ? "#ffffff" : (root.isDragging ? root.handleDragColor : (root.isHoveredOrHighlighted ? root.handleHoverColor : root.handleColor))
+        border.width: ThemeBackend.liquidGlass ? 1 : 0
+        border.color: Qt.rgba(0, 0, 0, 0.14)
 
         property real popScale: 1.0
         property real flashOpacity: 0.0
@@ -345,7 +308,7 @@ Item {
             radius: parent.radius
             color: "#ffffff"
             opacity: handle.flashOpacity
-            visible: !handleGlass.active && handle.flashOpacity > 0.001
+            visible: handle.flashOpacity > 0.001
         }
 
         NumberAnimation {

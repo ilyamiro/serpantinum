@@ -46,7 +46,7 @@ Item {
     property real stretch: 0.0
 
     onCheckedChanged: {
-        if (handleGlass.active) stretchAnim.restart();
+        if (ThemeBackend.liquidGlass) stretchAnim.restart();
     }
 
     SequentialAnimation {
@@ -89,21 +89,16 @@ Item {
             implicitWidth: root.trackWidth
             implicitHeight: root.trackHeight
             radius: Math.min(height / 2, root.cornerRadius)
-            color: trackGlass.active ? "transparent" : (root.checked ? root.accentColor : (root.isHoveredOrHighlighted ? Qt.lighter(root.baseColor, 1.2) : root.baseColor))
+            color: ThemeBackend.liquidGlass
+                ? (root.checked ? root.accentColor : (root.isHoveredOrHighlighted ? ThemeBackend.glassPlatter : ThemeBackend.glassWell))
+                : (root.checked ? root.accentColor : (root.isHoveredOrHighlighted ? Qt.lighter(root.baseColor, 1.2) : root.baseColor))
+            border.width: ThemeBackend.liquidGlass && !root.checked ? 1 : 0
+            border.color: ThemeBackend.glassHairline
             opacity: root.enabled ? 1.0 : 0.5
             Layout.alignment: Qt.AlignVCenter
 
             Behavior on color { ColorAnimation { duration: 250 } }
             Behavior on opacity { NumberAnimation { duration: 150 } }
-
-            GlassFill {
-                id: trackGlass
-                anchors.fill: parent
-                radius: parent.radius
-                tintColor: root.checked ? root.accentColor : root.baseColor
-                tintAmount: root.checked ? 0.7 : (root.isHoveredOrHighlighted ? 0.4 : 0.3)
-                Behavior on tintAmount { NumberAnimation { duration: 250 } }
-            }
 
             scale: (!root.enabled ? 1.0 : (btnMa.pressed ? 0.95 : (root.isHoveredOrHighlighted ? 1.04 : 1.0))) * root.popScale
             Behavior on scale { NumberAnimation { duration: 250; easing.type: Easing.OutQuint } }
@@ -111,24 +106,14 @@ Item {
             Rectangle {
                 id: handle
                 readonly property real inset: Math.max(2, Math.round(parent.height / 8))
-                width: parent.height - inset * 2 + (handleGlass.active && btnMa.pressed ? 8 : 0) + (handleGlass.active ? 10 * root.stretch : 0)
+                width: parent.height - inset * 2 + (ThemeBackend.liquidGlass && btnMa.pressed ? 8 : 0) + (ThemeBackend.liquidGlass ? 10 * root.stretch : 0)
                 height: parent.height - inset * 2
                 radius: Math.min(height / 2, Math.max(0, root.cornerRadius - inset))
                 anchors.verticalCenter: parent.verticalCenter
                 x: root.checked ? parent.width - width - inset : inset
-                color: handleGlass.active ? "transparent" : (root.checked ? root.handleColor : root.handleOffColor)
-
-                GlassFill {
-                    id: handleGlass
-                    anchors.fill: parent
-                    radius: parent.radius
-                    tintColor: root.checked ? root.handleColor : root.handleOffColor
-                    tintAmount: 0.45
-                    shadow: 1
-                    press: btnMa.pressed ? 1 : 0
-                    pulse: Math.min(1, root.flashOpacity * 2.5)
-                    Behavior on press { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
-                }
+                color: ThemeBackend.liquidGlass ? "#ffffff" : (root.checked ? root.handleColor : root.handleOffColor)
+                border.width: ThemeBackend.liquidGlass ? 1 : 0
+                border.color: Qt.rgba(0, 0, 0, 0.12)
 
                 Behavior on width { NumberAnimation { duration: 250; easing.type: Easing.OutBack; easing.overshoot: 1.3 } }
                 Behavior on x { NumberAnimation { duration: 250; easing.type: Easing.OutBack; easing.overshoot: 1.2 } }
@@ -141,7 +126,7 @@ Item {
                 radius: parent.radius
                 color: "#ffffff"
                 opacity: root.flashOpacity
-                visible: !trackGlass.active && root.flashOpacity > 0.001
+                visible: root.flashOpacity > 0.001
             }
 
             NumberAnimation {

@@ -261,11 +261,12 @@ Item {
         GlassFill {
             id: glass
             anchors.fill: parent
+            role: "well"
             radius: parent.radius
             tintColor: root.baseColor
-            press: root.isEditing ? 0.55 : (root.isHoveredOrHighlighted ? 0.2 : 0)
-            Behavior on press { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
-            tintAmount: (root.isEditing ? 0.38 : (root.isHoveredOrHighlighted ? 0.3 : 0.22))
+            press: root.isEditing ? 0.35 : (root.isHoveredOrHighlighted ? 0.15 : 0)
+            Behavior on press { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
+            tintAmount: (root.isEditing ? 0.32 : (root.isHoveredOrHighlighted ? 0.26 : 0.22))
             Behavior on tintAmount { NumberAnimation { duration: 150 } }
         }
 

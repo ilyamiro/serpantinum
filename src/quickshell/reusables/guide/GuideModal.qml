@@ -77,14 +77,17 @@ Popup {
 
     background: Rectangle {
         radius: modalRoot.cornerRadius
-        color: modalGlass.active ? "transparent" : ThemeBackend.base
+        color: (ThemeBackend.liquidGlass && modalBlur.active) ? "transparent" : (ThemeBackend.liquidGlass ? ThemeBackend.glassContentPane : ThemeBackend.base)
+        border.width: ThemeBackend.liquidGlass && !modalBlur.active ? 1 : 0
+        border.color: ThemeBackend.glassHairline
 
-        GlassFill {
-            id: modalGlass
+        WallpaperBlur {
+            id: modalBlur
+            z: -1
             anchors.fill: parent
             radius: parent.radius
-            tintColor: ThemeBackend.base
-            tintAmount: modalRoot.glassTintAmount
+            standalone: true
+            surfaceEnabled: ThemeBackend.liquidGlass && modalRoot.visible
         }
     }
 
