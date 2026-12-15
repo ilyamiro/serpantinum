@@ -197,9 +197,18 @@ Item {
         id: bgTrack
         anchors.fill: parent
         radius: root.cornerRadius
-        color: ThemeBackend.liquidGlass ? ThemeBackend.glassWell : root.backgroundColor
+        color: trackGlass.active ? "transparent" : root.backgroundColor
         opacity: root.enabled ? 1.0 : 0.5
         clip: true
+
+        GlassFill {
+            id: trackGlass
+            anchors.fill: parent
+            radius: parent.radius
+            role: "well"
+            tintColor: root.backgroundColor
+            tintAmount: 0.24
+        }
 
         Behavior on color { ColorAnimation { duration: 150 } }
         Behavior on opacity {
@@ -246,7 +255,20 @@ Item {
         radius: Math.min(width, height) / 2
         x: root.vertical ? (root.width - width) / 2 : root.animPosition * (root.width - width)
         y: root.vertical ? (1.0 - root.animPosition) * (root.height - height) : (root.height - height) / 2
-        color: ThemeBackend.liquidGlass ? Qt.rgba(1, 1, 1, 1.0 - 0.86 * root.glassReveal) : (root.isDragging ? root.handleDragColor : (root.isHoveredOrHighlighted ? root.handleHoverColor : root.handleColor))
+        color: handleGlass.active ? "transparent" : (root.isDragging ? root.handleDragColor : (root.isHoveredOrHighlighted ? root.handleHoverColor : root.handleColor))
+
+        GlassFill {
+            id: handleGlass
+            anchors.fill: parent
+            radius: handle.radius
+            role: "thumb"
+            tintColor: "#ffffff"
+            shadow: 0.90
+            rim: 0.78
+            press: root.isDragging ? 0.6 : (root.isHoveredOrHighlighted ? 0.2 : 0)
+            opacity: Math.max(0.0, 1.0 - 0.86 * root.glassReveal)
+            Behavior on press { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
+        }
 
         property real popScale: 1.0
         property real flashOpacity: 0.0

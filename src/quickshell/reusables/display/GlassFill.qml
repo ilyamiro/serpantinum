@@ -30,10 +30,10 @@ Item {
     readonly property real roleCode: {
         if (role === "well") return 3.0;
         if (isAccent) return 2.0;
-        if (role === "elevated" || shadow > 0) return 1.0;
+        if (role === "elevated" || role === "thumb" || shadow > 0) return 1.0;
         return 0.0;
     }
-    readonly property real effectiveShadow: role === "well" ? 0.0 : (shadow > 0 ? Math.min(1.0, shadow) : (role === "elevated" ? 0.45 : 0.0))
+    readonly property real effectiveShadow: role === "well" ? 0.0 : (shadow > 0 ? Math.min(1.0, shadow) : (role === "thumb" ? 0.90 : (role === "elevated" ? 0.45 : 0.0)))
     readonly property real pad: effectiveShadow > 0.01 ? 10 : 0
 
     readonly property color computedFill: {
@@ -42,6 +42,10 @@ Item {
             const w = ThemeBackend.glassWell;
             const boost = interaction * (ThemeBackend.isLightTheme ? 0.035 : 0.07);
             return Qt.rgba(w.r, w.g, w.b, Math.min(0.42, w.a + boost));
+        }
+        if (role === "thumb") {
+            const a = ThemeBackend.isLightTheme ? 0.95 : (ThemeBackend.glassTinted ? 0.92 : 0.84);
+            return Qt.rgba(1, 1, 1, Math.min(0.98, a + interaction * 0.06));
         }
         if (role === "hover") {
             const base = ThemeBackend.glassPlatterHover;

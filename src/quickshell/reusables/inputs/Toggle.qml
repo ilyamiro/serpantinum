@@ -100,18 +100,31 @@ Item {
                 id: trackVisual
                 anchors.fill: parent
                 radius: Math.min(height / 2, root.cornerRadius)
-                color: ThemeBackend.liquidGlass
-                    ? (root.checked ? ThemeBackend.glassAccentColor(root.accentColor) : (root.isHoveredOrHighlighted ? ThemeBackend.glassPlatter : ThemeBackend.glassWell))
+                color: trackGlass.active
+                    ? "transparent"
                     : (root.checked ? root.accentColor : (root.isHoveredOrHighlighted ? Qt.lighter(root.baseColor, 1.2) : root.baseColor))
 
                 Behavior on color { ColorAnimation { duration: 250 } }
+
+                GlassFill {
+                    id: trackGlass
+                    anchors.fill: parent
+                    radius: parent.radius
+                    role: root.checked ? "accent" : "well"
+                    tintColor: root.checked ? root.accentColor : root.baseColor
+                    tintAmount: root.checked ? 0.62 : 0.24
+                    rim: root.checked ? 0.65 : 0.45
+                    press: btnMa.pressed ? 0.45 : (root.isHoveredOrHighlighted ? 0.18 : 0)
+                    Behavior on press { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
+                    Behavior on tintAmount { NumberAnimation { duration: 220 } }
+                }
 
                 Rectangle {
                     anchors.fill: parent
                     radius: parent.radius
                     color: "#ffffff"
                     opacity: root.flashOpacity
-                    visible: root.flashOpacity > 0.001
+                    visible: !trackGlass.active && root.flashOpacity > 0.001
                 }
             }
 
@@ -119,11 +132,13 @@ Item {
                 id: handle
                 z: 2
                 readonly property real inset: Math.max(2, Math.round(parent.height / 8))
+                readonly property real baseThumbH: parent.height - inset * 2
+                readonly property real baseThumbW: ThemeBackend.liquidGlass ? Math.round(baseThumbH * 1.28) : baseThumbH
                 property real glassReveal: (ThemeBackend.liquidGlass && (btnMa.pressed || root.stretch > 0.015)) ? 1.0 : 0.0
                 Behavior on glassReveal { NumberAnimation { duration: 170; easing.type: Easing.OutCubic } }
 
-                width: parent.height - inset * 2 + (ThemeBackend.liquidGlass && btnMa.pressed ? 9 : 0) + (ThemeBackend.liquidGlass ? 11 * root.stretch : 0)
-                height: parent.height - inset * 2 + (ThemeBackend.liquidGlass ? 4 * glassReveal : 0)
+                width: baseThumbW + (ThemeBackend.liquidGlass && btnMa.pressed ? 7 : 0) + (ThemeBackend.liquidGlass ? 9 * root.stretch : 0)
+                height: baseThumbH + (ThemeBackend.liquidGlass ? 4 * glassReveal : 0)
                 readonly property real radius: Math.min(height / 2, Math.max(0, root.cornerRadius - inset + (ThemeBackend.liquidGlass ? 2 * glassReveal : 0)))
                 anchors.verticalCenter: parent.verticalCenter
                 x: root.checked ? parent.width - width - inset : inset
@@ -134,9 +149,22 @@ Item {
                 Rectangle {
                     anchors.fill: parent
                     radius: handle.radius
-                    color: ThemeBackend.liquidGlass ? "#ffffff" : (root.checked ? root.handleColor : root.handleOffColor)
-                    opacity: ThemeBackend.liquidGlass ? (1.0 - 0.88 * handle.glassReveal) : 1.0
+                    visible: !handleGlass.active
+                    color: root.checked ? root.handleColor : root.handleOffColor
                     Behavior on color { ColorAnimation { duration: 150 } }
+                }
+
+                GlassFill {
+                    id: handleGlass
+                    anchors.fill: parent
+                    radius: handle.radius
+                    role: "thumb"
+                    tintColor: "#ffffff"
+                    shadow: 0.92
+                    rim: 0.80
+                    press: btnMa.pressed ? 0.6 : (root.isHoveredOrHighlighted ? 0.2 : 0)
+                    opacity: Math.max(0.0, 1.0 - 0.88 * handle.glassReveal)
+                    Behavior on press { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
                 }
 
                 LiquidLensOverlay {
