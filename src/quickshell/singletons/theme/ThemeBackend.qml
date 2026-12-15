@@ -57,11 +57,41 @@ Item {
         return Math.max(4, outerRadius - inset);
     }
 
+    function _colorClose(a, b, tol) {
+        return Math.max(Math.abs(a.r - b.r), Math.abs(a.g - b.g), Math.abs(a.b - b.b)) <= tol;
+    }
+
     function isNeutralColor(c) {
+        if (!c) return true;
+        const surfaces = [crust, mantle, base, surface0, surface1, surface2];
+        for (let i = 0; i < surfaces.length; i++) {
+            const s = surfaces[i];
+            if (_colorClose(c, s, 0.05)) return true;
+        }
+        const accents = [blue, sapphire, peach, green, red, mauve, pink, yellow, maroon, teal];
+        for (let i = 0; i < accents.length; i++) {
+            if (_colorClose(c, accents[i], 0.04)) return false;
+        }
+        const extras = [overlay0, overlay1, overlay2, _text, _subtext0, _subtext1, text, subtext0, subtext1];
+        for (let i = 0; i < extras.length; i++) {
+            if (_colorClose(c, extras[i], 0.04)) return true;
+        }
+        const factors = [0.85, 1.15, 1.28];
+        for (let i = 0; i < surfaces.length; i++) {
+            const s = surfaces[i];
+            for (let j = 0; j < factors.length; j++) {
+                const f = factors[j];
+                const sr = Math.min(1, s.r * f);
+                const sg = Math.min(1, s.g * f);
+                const sb = Math.min(1, s.b * f);
+                if (Math.max(Math.abs(c.r - sr), Math.abs(c.g - sg), Math.abs(c.b - sb)) <= 0.04) return true;
+            }
+        }
         const mx = Math.max(c.r, Math.max(c.g, c.b));
         const mn = Math.min(c.r, Math.min(c.g, c.b));
-        const sat = mx > 0.001 ? (mx - mn) / mx : 0;
-        return sat < 0.24;
+        const chroma = mx - mn;
+        const sat = mx > 0.001 ? chroma / mx : 0;
+        return chroma < 0.14 || (sat < 0.18 && chroma < 0.18);
     }
     property color surface0: "#313244"
     property color surface1: "#45475a"

@@ -26,10 +26,7 @@ Item {
     property real press: 0
     property real pulse: 0
     property bool allowed: true
-    property bool forceClear: false
-    property bool forceOpaque: false
-    property bool followBackdropHover: true
-    property Item backdropOverride: null
+    property string role: ""
 
     property real magnify: 0
     property real maxMagnify: 0.16
@@ -169,7 +166,7 @@ Item {
     GlassFill {
         id: glass
         anchors.fill: parent
-        role: "elevated"
+        role: root.role !== "" ? root.role : (!ThemeBackend.isNeutralColor(root.tintColor) ? "accent" : "elevated")
         allowed: root.allowed
         topLeftRadius: root.topLeftRadius
         topRightRadius: root.topRightRadius

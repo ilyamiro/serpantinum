@@ -24,7 +24,6 @@ layout(std140, binding = 0) uniform buf {
     float glassPad;
     float shadowAmt;
     float energy;
-    float nest;
     float morph;
     float motion;
     vec4 sampleBounds;
@@ -283,7 +282,7 @@ void main() {
     vec2 ps = p + (vec2(p.x, p.y * 0.94) * (1.0 - zoomAmt * (1.0 - zr * zr)) - p) * lensK;
 
     bool interior = t >= bz && near < 0.02;
-    int taps = interior ? 10 : (frost <= 2.0 ? 8 : TAPS);
+    int taps = interior ? 8 : (frost <= 2.0 ? 8 : TAPS);
     float lod = blurLod(rad, taps);
     vec3 col = blurredAt(ps + dG, rad, lod, taps);
     if (!interior && spread > 0.005 && dot(dG, dG) > 0.35) {
@@ -319,8 +318,8 @@ void main() {
 
     float regDarkA = clamp(tintAmount + 0.18 * l, 0.20, 0.50);
     float clrDarkA = clamp(tintAmount * 0.50 + 0.10 * l, 0.06, 0.24);
-    float regLightA = clamp(tintAmount + 0.22 * (1.0 - l), 0.42, 0.70);
-    float clrLightA = clamp(tintAmount * 0.50 + 0.14 * (1.0 - l), 0.16, 0.38);
+    float regLightA = clamp(tintAmount + 0.16 + 0.28 * (1.0 - l), 0.40, 0.70);
+    float clrLightA = clamp(tintAmount * 0.50 + 0.09 + 0.20 * (1.0 - l), 0.16, 0.38);
     float veilA = mix(mix(regDarkA, clrDarkA, clear), mix(regLightA, clrLightA, clear), isLight);
 
     vec3 body = mix(col, veil, veilA);
@@ -334,7 +333,10 @@ void main() {
     float rimScale = rim * mix(1.0, 0.68, isLight) * mix(1.0, 1.18, clear);
     float edgeHi = (hair * (0.20 + 0.80 * spec) + wide * 0.09 * (0.30 + spec)) * rimScale * (1.0 + 0.35 * near + 0.65 * energy);
     float broad = exp(-t / (bz * 0.42)) * pow(max(facing, 0.0), 2.2) * BROAD_SPEC * rimScale * (1.0 + 0.35 * near);
-    float topSheen = (1.0 - smoothstep(0.0, max(glassSize.y * 0.28, 12.0), p.y + glassSize.y * 0.5)) * 0.032 * mix(1.0, 0.65, isLight);
+    float topFactor = fieldInfo.x > 0.5
+        ? max(-g.y, 0.0) * (1.0 - smoothstep(0.0, bz * 1.6, t))
+        : (1.0 - smoothstep(0.0, max(glassSize.y * 0.28, 12.0), p.y + glassSize.y * 0.5));
+    float topSheen = topFactor * 0.032 * mix(1.0, 0.65, isLight);
     float cursorGlow = near * hover * 0.035 * mix(1.0, 0.45, isLight);
 
     vec3 premul = body + vec3(edgeHi + broad + topSheen + cursorGlow + energy * 0.025);

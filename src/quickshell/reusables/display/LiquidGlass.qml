@@ -25,7 +25,6 @@ ShaderEffect {
     property real glassPad: 0
     property real shadowAmt: 0
     property real energy: 0
-    property real nest: 0
     property real morph: 0
     property real motion: 0
     property rect validRect: Qt.rect(0, 0, 1, 1)

@@ -666,7 +666,6 @@ Item {
                                 rim: root.clearVariant ? Math.max(root.rim, 0.58) : root.rim
                                 saturation: root.clearVariant ? 1.24 : 1.34
                                 dispersion: root.clearVariant ? 0.045 : 0.035
-                                nest: 0
                                 bezel: root.bezelSize
                                 field: root.field
                                 validRect: root.validRect
