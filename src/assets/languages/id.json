@@ -1136,7 +1136,8 @@
         "style": {
           "blur": "Buram",
           "liquid": "Kaca cair"
-        }
+        },
+        "desc_liquid": "Material kaca cair refraktif pada permukaan mengambang dan kontrol shell"
       },
       "christmas_decorations": {
         "title": "Aktifkan dekorasi Natal",
@@ -1192,6 +1193,12 @@
         "open": "Buka di pengaturan",
         "website": "Kunjungi situs web",
         "new": "Baru"
+      },
+      "glass_tone": {
+        "title": "Tampilan kaca cair",
+        "desc": "Pilih antara kaca bening bercahaya dan kaca berwarna dengan kontras lebih tinggi",
+        "clear": "Bening",
+        "tinted": "Berwarna"
       }
     },
     "file_picker": {

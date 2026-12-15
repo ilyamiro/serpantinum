@@ -1136,7 +1136,8 @@
         "style": {
           "blur": "Bulanıqlıq",
           "liquid": "Maye şüşə"
-        }
+        },
+        "desc_liquid": "Üzən qabıq səthləri və idarəetmə elementlərində sındırıcı maye şüşə materialı"
       },
       "christmas_decorations": {
         "title": "Milad bəzəklərini aktiv et",
@@ -1192,6 +1193,12 @@
         "open": "Ayarlarda aç",
         "website": "Sayta keçin",
         "new": "Yeni"
+      },
+      "glass_tone": {
+        "title": "Maye şüşə görünüşü",
+        "desc": "Parlaq şəffaf şüşə ilə daha yüksək kontrastlı tonlanmış şüşə arasında seçim edin",
+        "clear": "Şəffaf",
+        "tinted": "Tonlanmış"
       }
     },
     "file_picker": {

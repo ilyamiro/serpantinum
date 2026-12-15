@@ -11,7 +11,7 @@ ScrollBar {
     }
 
     property real barWidth: s(4)
-    property color barColor: ThemeBackend.surface2
+    property color barColor: ThemeBackend.liquidGlass ? Qt.alpha(ThemeBackend.text, (root.pressed || root.hovered) ? 0.55 : 0.32) : ThemeBackend.surface2
     property bool hoveredActive: false
 
     active: hoveredActive || (parent !== null && (parent.moving === true || parent.movingVertically === true || parent.movingHorizontally === true))

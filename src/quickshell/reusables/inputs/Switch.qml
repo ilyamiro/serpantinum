@@ -134,7 +134,7 @@ Item {
             role: "well"
             radius: root.cornerRadius
             tintColor: root.baseColor
-            tintAmount: 0.22 * root.bgOpacity
+            tintAmount: 0.22 * (ThemeBackend.liquidGlass ? (root.bgOpacity > 0.01 ? 1.0 : 0.0) : root.bgOpacity)
         }
 
         readonly property Item currentTabItem: (root.itemsRevision >= 0 && tabsRepeater && root.options && root.currentIndex >= 0 && root.currentIndex < tabsRepeater.count)
@@ -176,15 +176,16 @@ Item {
             active: ThemeBackend.liquidGlass
             sourceComponent: Component {
                 GlassLens {
+                    readonly property real inset: Math.min(3, Math.max(2, Math.round(bgShape.height * 0.08)))
                     shown: bgShape.currentTabItem !== null
-                    targetX: bgShape.currentTabItem ? bgShape.currentTabItem.x : 0
-                    targetY: 0
-                    targetWidth: bgShape.currentTabItem ? bgShape.currentTabItem.width : 0
-                    targetHeight: bgShape.height
-                    topLeftRadius: bgShape.hlTopLeftRadius
-                    bottomLeftRadius: bgShape.hlBottomLeftRadius
-                    topRightRadius: bgShape.hlTopRightRadius
-                    bottomRightRadius: bgShape.hlBottomRightRadius
+                    targetX: bgShape.currentTabItem ? (bgShape.currentTabItem.x + inset) : 0
+                    targetY: inset
+                    targetWidth: bgShape.currentTabItem ? Math.max(0, bgShape.currentTabItem.width - inset * 2) : 0
+                    targetHeight: Math.max(0, bgShape.height - inset * 2)
+                    topLeftRadius: Math.max(2, bgShape.hlTopLeftRadius - inset)
+                    bottomLeftRadius: Math.max(2, bgShape.hlBottomLeftRadius - inset)
+                    topRightRadius: Math.max(2, bgShape.hlTopRightRadius - inset)
+                    bottomRightRadius: Math.max(2, bgShape.hlBottomRightRadius - inset)
                     tintColor: root.accentColor
                     tintAmount: 0.4
                     shadow: 1

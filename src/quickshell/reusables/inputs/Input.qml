@@ -235,14 +235,15 @@ FocusScope {
 
         GlassFill {
             id: glass
+            readonly property real effBgOpacity: ThemeBackend.liquidGlass ? (root.bgOpacity > 0.01 ? 1.0 : 0.0) : root.bgOpacity
             anchors.fill: parent
-            allowed: root.bgOpacity > 0.01
+            allowed: effBgOpacity > 0.01
             role: "well"
             radius: parent.radius
             tintColor: root.baseColor
             press: root.hasFocus ? 0.35 : (root.isHoveredOrHighlighted ? 0.15 : 0)
             Behavior on press { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
-            tintAmount: (root.hasFocus ? 0.32 : (root.isHoveredOrHighlighted ? 0.26 : 0.22)) * root.bgOpacity
+            tintAmount: (root.hasFocus ? 0.32 : (root.isHoveredOrHighlighted ? 0.26 : 0.22)) * effBgOpacity
             Behavior on tintAmount { NumberAnimation { duration: 150 } }
         }
 

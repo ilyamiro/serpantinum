@@ -144,8 +144,8 @@ Item {
         id: bgRect
         anchors.fill: parent
         radius: root.cornerRadius
-        color: (ThemeBackend.liquidGlass && standaloneBlurItem.active) ? "transparent" : (ThemeBackend.liquidGlass ? ThemeBackend.glassPlatter : root.baseColor)
-        border.width: ThemeBackend.liquidGlass && !standaloneBlurItem.active ? 1 : 0
+        color: (ThemeBackend.liquidGlass && standaloneBlurItem.active) ? "transparent" : (ThemeBackend.liquidGlass && root.baseColor.a > 0.01 ? ThemeBackend.glassPlatter : root.baseColor)
+        border.width: ThemeBackend.liquidGlass && !standaloneBlurItem.active && root.baseColor.a > 0.01 ? 1 : 0
         border.color: ThemeBackend.glassHairline
         clip: true
 
@@ -269,7 +269,7 @@ Item {
                                 text: "󰂚"
                                 font.family: ThemeBackend.iconFont
                                 font.pixelSize: root.s(40)
-                                color: ThemeBackend.surface2
+                                color: ThemeBackend.liquidGlass ? ThemeBackend.overlay1 : ThemeBackend.surface2
                             }
                         }
 
@@ -279,7 +279,7 @@ Item {
                             font.family: ThemeBackend.fontFamily
                             font.weight: Font.Medium
                             font.pixelSize: root.s(12)
-                            color: ThemeBackend.liquidGlass ? ThemeBackend.text : ThemeBackend.overlay0
+                            color: ThemeBackend.liquidGlass ? ThemeBackend.subtext0 : ThemeBackend.overlay0
                         }
                     }
                 }

@@ -1136,7 +1136,8 @@
         "style": {
           "blur": "Sfocatura",
           "liquid": "Vetro liquido"
-        }
+        },
+        "desc_liquid": "Materiale vetro liquido rifrattivo su superfici fluttuanti e controlli"
       },
       "christmas_decorations": {
         "title": "Attiva le decorazioni natalizie",
@@ -1192,6 +1193,12 @@
         "open": "Apri nelle impostazioni",
         "website": "Visita il sito web",
         "new": "Novità"
+      },
+      "glass_tone": {
+        "title": "Aspetto vetro liquido",
+        "desc": "Scegli tra vetro trasparente luminoso e vetro colorato a contrasto maggiore",
+        "clear": "Trasparente",
+        "tinted": "Colorato"
       }
     },
     "file_picker": {

@@ -29,6 +29,7 @@ Item {
     property color textColor: ThemeBackend.text
     property color restTextColor: root.accentColor
     property real bgOpacity: 1.0
+    readonly property real effectiveBgOpacity: ThemeBackend.liquidGlass ? (root.bgOpacity > 0.01 ? Math.max(1.0, root.bgOpacity) : 0.0) : root.bgOpacity
     property color filledTextColor: ThemeBackend.crust
     property int fillDuration: 800
     property int autoResetTimeout: 1200
@@ -265,6 +266,7 @@ Item {
         color: Qt.rgba(0, 0, 0, 0.14)
         scale: btnShape.scale
         opacity: root.isTriggered ? 0.06 : (root.isHoveredOrHighlighted ? 0.24 : 0.14)
+        visible: !glass.active
         z: -2
         Behavior on opacity { NumberAnimation { duration: 150 } }
     }
@@ -278,7 +280,7 @@ Item {
         color: root.accentColor
         scale: btnShape.scale
         opacity: root.isHoveredOrHighlighted && !root.isTriggered ? 0.18 : 0.0
-        visible: opacity > 0.001
+        visible: !glass.active && opacity > 0.001
         z: -2
         Behavior on opacity { NumberAnimation { duration: 250 } }
     }
@@ -295,13 +297,14 @@ Item {
         GlassFill {
             id: glass
             anchors.fill: parent
+            allowed: root.effectiveBgOpacity > 0.01
             shadow: 1
             press: (btnMa.pressed && !root.isTriggered) ? 0.6 + 0.4 * root.fillLevel : (root.isHoveredOrHighlighted ? 0.25 : 0)
             pulse: Math.min(1, root.flashOpacity * 2.5)
             Behavior on press { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
             radius: root.effectiveRadius
             tintColor: root.isHoveredOrHighlighted ? root.hoverColor : root.baseColor
-            tintAmount: (root.isHoveredOrHighlighted ? 0.4 : 0.28) * root.bgOpacity
+            tintAmount: (root.isHoveredOrHighlighted ? 0.4 : 0.28) * root.effectiveBgOpacity
             Behavior on tintAmount { NumberAnimation { duration: 150 } }
         }
 

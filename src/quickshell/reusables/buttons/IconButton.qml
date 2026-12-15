@@ -22,10 +22,11 @@ Item {
     property color textColor: ThemeBackend.crust
     property real bgOpacity: 1.0
     property real glassShadow: 1
+    readonly property real effectiveBgOpacity: ThemeBackend.liquidGlass ? (root.bgOpacity > 0.01 ? 1.0 : 0.0) : root.bgOpacity
     readonly property bool isAccentButton: !ThemeBackend.isNeutralColor(accentColor)
     readonly property color displayTextColor: {
         if (!ThemeBackend.liquidGlass) return textColor;
-        if (isAccentButton && bgOpacity > 0.2 && accentColor.a > 0.35) return ThemeBackend.glassContrastText(accentColor);
+        if (isAccentButton && effectiveBgOpacity > 0.2 && accentColor.a > 0.35) return ThemeBackend.glassContrastText(accentColor);
         const l = 0.2126 * textColor.r + 0.7152 * textColor.g + 0.0722 * textColor.b;
         return (!ThemeBackend.isLightTheme && l < 0.45) || (ThemeBackend.isLightTheme && l > 0.65) ? ThemeBackend.text : textColor;
     }
@@ -72,7 +73,7 @@ Item {
             radius: root.cornerRadius
             clip: !glass.active
             color: ThemeBackend.liquidGlass ? "transparent" : (!root.enabled ? root.accentColor : (btnMa.pressed ? Qt.darker(root.accentColor, 1.12) : (root.isHoveredOrHighlighted ? Qt.lighter(root.accentColor, 1.12) : root.accentColor)))
-            opacity: (root.enabled ? 1.0 : 0.5) * root.bgOpacity
+            opacity: (root.enabled ? 1.0 : 0.5) * root.effectiveBgOpacity
 
             Behavior on color { ColorAnimation { duration: 150 } }
             Behavior on opacity { NumberAnimation { duration: 150 } }

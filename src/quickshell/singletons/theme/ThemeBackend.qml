@@ -21,9 +21,11 @@ Item {
     property real elementOpacity: 1.0
     property bool blurBackground: false
     property string blurStyle: "blur"
+    property string glassTone: "clear"
     readonly property real liquidGlassOpacity: 0.1
     readonly property bool glassActive: blurBackground && elementOpacity < 0.999
     readonly property bool liquidGlass: blurBackground && blurStyle === "liquid"
+    readonly property bool glassTinted: liquidGlass && glassTone === "tinted"
 
     property color base: "#1e1e2e"
     property color mantle: "#181825"
@@ -31,18 +33,24 @@ Item {
     property color _text: "#cdd6f4"
     property color _subtext0: "#a6adc8"
     property color _subtext1: "#bac2de"
+    property color _overlay0: "#6c7086"
+    property color _overlay1: "#7f849c"
+    property color _overlay2: "#9399b2"
     readonly property bool isLightTheme: (0.2126 * base.r + 0.7152 * base.g + 0.0722 * base.b) > 0.5
     readonly property color text: liquidGlass ? (isLightTheme ? "#141418" : "#ffffff") : _text
     readonly property color subtext1: liquidGlass ? (isLightTheme ? Qt.rgba(0.08, 0.08, 0.10, 0.78) : Qt.rgba(1, 1, 1, 0.78)) : _subtext1
     readonly property color subtext0: liquidGlass ? (isLightTheme ? Qt.rgba(0.08, 0.08, 0.10, 0.58) : Qt.rgba(1, 1, 1, 0.58)) : _subtext0
-    readonly property color glassPlatter: isLightTheme ? Qt.rgba(1, 1, 1, 0.44) : Qt.rgba(1, 1, 1, 0.075)
-    readonly property color glassPlatterElevated: isLightTheme ? Qt.rgba(1, 1, 1, 0.62) : Qt.rgba(1, 1, 1, 0.12)
-    readonly property color glassPlatterHover: isLightTheme ? Qt.rgba(1, 1, 1, 0.76) : Qt.rgba(1, 1, 1, 0.17)
-    readonly property color glassPlatterPressed: isLightTheme ? Qt.rgba(1, 1, 1, 0.88) : Qt.rgba(1, 1, 1, 0.23)
-    readonly property color glassWell: isLightTheme ? Qt.rgba(0, 0, 0, 0.075) : Qt.rgba(0, 0, 0, 0.26)
-    readonly property color glassHairline: isLightTheme ? Qt.rgba(0, 0, 0, 0.10) : Qt.rgba(1, 1, 1, 0.15)
-    readonly property color glassTopHighlight: isLightTheme ? Qt.rgba(1, 1, 1, 0.72) : Qt.rgba(1, 1, 1, 0.22)
-    readonly property color glassContentPane: isLightTheme ? Qt.rgba(base.r, base.g, base.b, 0.92) : Qt.rgba(base.r, base.g, base.b, 0.88)
+    readonly property color overlay2: liquidGlass ? (isLightTheme ? Qt.rgba(0.08, 0.08, 0.10, 0.48) : Qt.rgba(1, 1, 1, 0.48)) : _overlay2
+    readonly property color overlay1: liquidGlass ? (isLightTheme ? Qt.rgba(0.08, 0.08, 0.10, 0.40) : Qt.rgba(1, 1, 1, 0.40)) : _overlay1
+    readonly property color overlay0: liquidGlass ? (isLightTheme ? Qt.rgba(0.08, 0.08, 0.10, 0.34) : Qt.rgba(1, 1, 1, 0.34)) : _overlay0
+    readonly property color glassPlatter: isLightTheme ? Qt.rgba(1, 1, 1, glassTinted ? 0.56 : 0.44) : Qt.rgba(1, 1, 1, glassTinted ? 0.11 : 0.075)
+    readonly property color glassPlatterElevated: isLightTheme ? Qt.rgba(1, 1, 1, glassTinted ? 0.72 : 0.62) : Qt.rgba(1, 1, 1, glassTinted ? 0.16 : 0.12)
+    readonly property color glassPlatterHover: isLightTheme ? Qt.rgba(1, 1, 1, glassTinted ? 0.84 : 0.76) : Qt.rgba(1, 1, 1, glassTinted ? 0.22 : 0.17)
+    readonly property color glassPlatterPressed: isLightTheme ? Qt.rgba(1, 1, 1, glassTinted ? 0.92 : 0.88) : Qt.rgba(1, 1, 1, glassTinted ? 0.28 : 0.23)
+    readonly property color glassWell: isLightTheme ? Qt.rgba(0, 0, 0, glassTinted ? 0.095 : 0.075) : Qt.rgba(0, 0, 0, glassTinted ? 0.32 : 0.26)
+    readonly property color glassHairline: isLightTheme ? Qt.rgba(0, 0, 0, glassTinted ? 0.13 : 0.10) : Qt.rgba(1, 1, 1, glassTinted ? 0.19 : 0.15)
+    readonly property color glassTopHighlight: isLightTheme ? Qt.rgba(1, 1, 1, 0.72) : Qt.rgba(1, 1, 1, 0.24)
+    readonly property color glassContentPane: isLightTheme ? Qt.rgba(base.r, base.g, base.b, glassTinted ? 0.95 : 0.90) : Qt.rgba(base.r, base.g, base.b, glassTinted ? 0.92 : 0.86)
 
     function glassAccent(c, alpha) {
         return Qt.alpha(c, alpha !== undefined ? alpha : (isLightTheme ? 0.88 : 0.78));
@@ -72,11 +80,11 @@ Item {
         for (let i = 0; i < accents.length; i++) {
             if (_colorClose(c, accents[i], 0.04)) return false;
         }
-        const extras = [overlay0, overlay1, overlay2, _text, _subtext0, _subtext1, text, subtext0, subtext1];
+        const extras = [_overlay0, _overlay1, _overlay2, overlay0, overlay1, overlay2, _text, _subtext0, _subtext1, text, subtext0, subtext1];
         for (let i = 0; i < extras.length; i++) {
             if (_colorClose(c, extras[i], 0.04)) return true;
         }
-        const factors = [0.85, 1.15, 1.28];
+        const factors = [0.85, 1.15, 1.28, 1.55];
         for (let i = 0; i < surfaces.length; i++) {
             const s = surfaces[i];
             for (let j = 0; j < factors.length; j++) {
@@ -96,9 +104,6 @@ Item {
     property color surface0: "#313244"
     property color surface1: "#45475a"
     property color surface2: "#585b70"
-    property color overlay0: "#6c7086"
-    property color overlay1: "#7f849c"
-    property color overlay2: "#9399b2"
     property color blue: "#89b4fa"
     readonly property color primary: blue
     property color sapphire: "#74c7ec"
@@ -334,6 +339,7 @@ Item {
         const pct = themeConfig.elementOpacity !== undefined ? Number(themeConfig.elementOpacity) : 100;
         root.blurBackground = themeConfig.blurBackground !== undefined ? Boolean(themeConfig.blurBackground) : false;
         root.blurStyle = themeConfig.blurStyle === "liquid" ? "liquid" : "blur";
+        root.glassTone = themeConfig.glassTone === "tinted" ? "tinted" : "clear";
         root.elementOpacity = root.liquidGlass ? root.liquidGlassOpacity : (isNaN(pct) ? 1.0 : Math.max(0, Math.min(1.0, pct / 100.0)));
     }
 
@@ -402,7 +408,7 @@ Item {
             let hexColor = resolveHex(c[names[i]]);
             if (!hexColor) continue;
             let nextColor = Qt.color(hexColor);
-            let slot = (names[i] === "text" || names[i] === "subtext0" || names[i] === "subtext1") ? "_" + names[i] : names[i];
+            let slot = (names[i] === "text" || names[i] === "subtext0" || names[i] === "subtext1" || names[i] === "overlay0" || names[i] === "overlay1" || names[i] === "overlay2") ? "_" + names[i] : names[i];
             if (root[slot].toString() !== nextColor.toString()) {
                 queue.push({ name: slot, value: nextColor });
             }

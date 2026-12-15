@@ -111,13 +111,22 @@ Item {
             ShaderEffect {
                 anchors.fill: parent
                 property vector2d itemSize: Qt.vector2d(width, height)
-                property color baseColor: root.baseColor
-                property color hoverColor: root.hoverColor
+                property color baseColor: ThemeBackend.liquidGlass ? ThemeBackend.glassWell : root.baseColor
+                property color hoverColor: ThemeBackend.liquidGlass ? ThemeBackend.glassPlatterHover : root.hoverColor
                 property color accentColor: root.accentColor
-                property color checkColor: root.checkColor
+                property color checkColor: ThemeBackend.liquidGlass ? ThemeBackend.glassContrastText(root.accentColor) : root.checkColor
                 property vector4d params: Qt.vector4d(root.cornerRadius, 0.0, root.fill, root.draw)
                 property vector4d params2: Qt.vector4d(root.hover, Math.max(1.5, root.size * 0.1), 0.0, 0.0)
                 fragmentShader: "file://" + Caching.serpantinumDir + "/assets/shaders/ui/checkbox.frag.qsb"
+            }
+
+            Rectangle {
+                anchors.fill: parent
+                radius: root.cornerRadius
+                color: "transparent"
+                border.width: ThemeBackend.liquidGlass ? 1 : 0
+                border.color: root.checked ? Qt.rgba(1, 1, 1, ThemeBackend.isLightTheme ? 0.28 : 0.22) : ThemeBackend.glassHairline
+                visible: ThemeBackend.liquidGlass
             }
         }
 
