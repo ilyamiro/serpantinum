@@ -157,6 +157,8 @@ Item {
         anchors.bottom: parent.bottom
         anchors.left: parent.left
         anchors.right: parent.right
+        opacity: ThemeBackend.liquidGlass ? (1.0 - searchOverlay.reveal) : 1.0
+        enabled: !popup.searchActive
     Repeater {
         id: contentRepeater
         model: popup.tabsModel
@@ -238,9 +240,8 @@ Item {
     Rectangle {
         id: searchOverlay
         anchors.fill: parent
-        color: ThemeBackend.liquidGlass ? ThemeBackend.glassContentPane : Qt.alpha(ThemeBackend.base, ThemeBackend.elementOpacity)
-        border.width: ThemeBackend.liquidGlass ? 1 : 0
-        border.color: ThemeBackend.glassHairline
+        color: ThemeBackend.liquidGlass ? "transparent" : Qt.alpha(ThemeBackend.base, ThemeBackend.elementOpacity)
+        clip: ThemeBackend.liquidGlass
         topRightRadius: ThemeBackend.liquidGlass ? contentArea.paneRadius : (!I18n.rtl ? ThemeBackend.clampedBorderRadius : 0)
         bottomRightRadius: ThemeBackend.liquidGlass ? contentArea.paneRadius : (!I18n.rtl ? ThemeBackend.clampedBorderRadius : 0)
         topLeftRadius: ThemeBackend.liquidGlass ? contentArea.paneRadius : (I18n.rtl ? ThemeBackend.clampedBorderRadius : 0)

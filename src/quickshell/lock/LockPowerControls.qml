@@ -43,7 +43,7 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             size: screenRoot.s(48)
             cornerRadius: ThemeBackend.borderRadius
-            bgOpacity: ThemeBackend.liquidGlass ? 0.0 : 1.0
+            bgOpacity: (ThemeBackend.liquidGlass && powerToggleBlur.active) ? 0.0 : 1.0
             buttonIcon: screenRoot.powerMenuOpen ? "󰅖" : "󰐥"
             iconFontSize: screenRoot.s(20)
             accentColor: screenRoot.powerMenuOpen ? ThemeBackend.surface2 : Qt.lighter(ThemeBackend.surface0, 1.28)

@@ -119,7 +119,7 @@ Item {
         anchors.fill: parent
         radius: root.cornerRadius
         color: ThemeBackend.liquidGlass ? "transparent" : root.withBgOpacity(root.baseColor)
-        clip: !baseGlass.active
+        clip: !baseGlass.active && !bgShape.lensGlassActive
         opacity: root.enabled ? 1.0 : 0.5
 
         Behavior on color { ColorAnimation { duration: 150 } }
@@ -131,6 +131,7 @@ Item {
         GlassFill {
             id: baseGlass
             anchors.fill: parent
+            allowed: root.bgOpacity > 0.01
             role: "well"
             radius: root.cornerRadius
             tintColor: root.baseColor
@@ -182,10 +183,10 @@ Item {
                     targetY: inset
                     targetWidth: bgShape.currentTabItem ? Math.max(0, bgShape.currentTabItem.width - inset * 2) : 0
                     targetHeight: Math.max(0, bgShape.height - inset * 2)
-                    topLeftRadius: Math.max(2, bgShape.hlTopLeftRadius - inset)
-                    bottomLeftRadius: Math.max(2, bgShape.hlBottomLeftRadius - inset)
-                    topRightRadius: Math.max(2, bgShape.hlTopRightRadius - inset)
-                    bottomRightRadius: Math.max(2, bgShape.hlBottomRightRadius - inset)
+                    topLeftRadius: bgShape.hlTopLeftRadius <= 0 ? 0 : Math.min(bgShape.hlTopLeftRadius, Math.max(2, bgShape.hlTopLeftRadius - inset))
+                    bottomLeftRadius: bgShape.hlBottomLeftRadius <= 0 ? 0 : Math.min(bgShape.hlBottomLeftRadius, Math.max(2, bgShape.hlBottomLeftRadius - inset))
+                    topRightRadius: bgShape.hlTopRightRadius <= 0 ? 0 : Math.min(bgShape.hlTopRightRadius, Math.max(2, bgShape.hlTopRightRadius - inset))
+                    bottomRightRadius: bgShape.hlBottomRightRadius <= 0 ? 0 : Math.min(bgShape.hlBottomRightRadius, Math.max(2, bgShape.hlBottomRightRadius - inset))
                     tintColor: root.accentColor
                     tintAmount: 0.4
                     shadow: 1
@@ -231,7 +232,7 @@ Item {
                     TextMetrics {
                         id: optMetrics
                         font.family: ThemeBackend.fontFamily
-                        font.weight: Font.Normal
+                        font.weight: Font.DemiBold
                         font.pixelSize: root.fontPixelSize
                         text: optionItem.modelData
                         onWidthChanged: root.recalculateLayout()

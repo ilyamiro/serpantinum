@@ -62,7 +62,8 @@ Item {
     }
 
     function concentricRadius(outerRadius, inset) {
-        return Math.max(4, outerRadius - inset);
+        if (outerRadius <= 0) return 0;
+        return Math.min(outerRadius, Math.max(4, outerRadius - inset));
     }
 
     function _colorClose(a, b, tol) {

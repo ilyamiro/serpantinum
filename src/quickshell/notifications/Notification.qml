@@ -517,6 +517,8 @@ Rectangle {
             Translate {
                 x: typeRoot.dragX
                 y: typeRoot.dragY
+                onXChanged: if (ThemeBackend.liquidGlass && notifBlur.active) notifBlur.pokeTrack()
+                onYChanged: if (ThemeBackend.liquidGlass && notifBlur.active) notifBlur.pokeTrack()
             }
         ]
         opacity: Math.max(0.0, 1.0 - (Math.abs(typeRoot.dragX) / (typeRoot.width * 0.75)))

@@ -37,7 +37,11 @@ RowLayout {
 
             opacity: panel.introActions
             transform: [
-                Translate { id: shakeTranslate; x: 0 },
+                Translate {
+                    id: shakeTranslate
+                    x: 0
+                    onXChanged: if (ThemeBackend.liquidGlass && capsuleBlur.active) capsuleBlur.pokeTrack()
+                },
                 Translate {
                     x: (panel.isLeftAnchored ? -panel.rowSlideDistance : panel.rowSlideDistance) * (1.0 - panel.introActions)
                     onXChanged: if (ThemeBackend.liquidGlass && capsuleBlur.active) capsuleBlur.pokeTrack()
