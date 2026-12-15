@@ -2492,7 +2492,13 @@
       "links_repaired": "Poveznice naredbi su popravljene.",
       "repair_failed": "Nije moguće popraviti poveznice naredbi.",
       "requirements_missing": "Serpantinum {version} još treba sistemske komponente koje se nisu instalirale. Provjerite upozorenja iznad, zatim ponovno pokrenite serpantinum update."
-    }
+    },
+    "timer_desc": "Pokreni, pauziraj ili poništi odbrojavanje",
+    "stopwatch_desc": "Pokreni, pauziraj, zabilježi krug ili poništi štopericu",
+    "pomodoro_desc": "Pokreni, pauziraj ili preskoči faze pomodora i promijeni njihovo trajanje",
+    "error_invalid_duration": "Pogreška: nevažeće trajanje: {VALUE}. Koristite 25, 25m, 1h30m, 90s ili 05:00",
+    "error_stopwatch_not_running": "Pogreška: štoperica nije pokrenuta",
+    "error_value_range": "Pogreška: {VALUE} je izvan raspona, koristite od {MIN} do {MAX}"
   },
   "daemon": {
     "already_running": "Servis je već pokrenut. Izlaz...",

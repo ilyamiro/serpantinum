@@ -2501,7 +2501,13 @@
       "links_repaired": "Везе до команди су поправљене.",
       "repair_failed": "Није могуће поправити везе до команди.",
       "requirements_missing": "Serpantinum {version} i dalje zahteva sistemske komponente koje nisu instalirane. Proverite upozorenja iznad, pa ponovo pokrenite serpantinum update."
-    }
+    },
+    "timer_desc": "Покрени, паузирај или ресетуј одбројавање",
+    "stopwatch_desc": "Покрени, паузирај, забележи круг или ресетуј штоперицу",
+    "pomodoro_desc": "Покрени, паузирај или прескочи фазе помодора и промени њихово трајање",
+    "error_invalid_duration": "Грешка: неважеће трајање: {VALUE}. Користите 25, 25m, 1h30m, 90s или 05:00",
+    "error_stopwatch_not_running": "Грешка: штоперица није покренута",
+    "error_value_range": "Грешка: {VALUE} је ван опсега, користите од {MIN} до {MAX}"
   },
   "daemon": {
     "already_running": "Сервис је већ покренут. Излаз...",

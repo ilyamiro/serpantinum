@@ -2492,7 +2492,13 @@
       "links_repaired": "命令链接已修复。",
       "repair_failed": "无法修复命令链接。",
       "requirements_missing": "Serpantinum {version} 仍需要未能安装的系统组件。请查看上方的警告，然后重新运行 serpantinum update。"
-    }
+    },
+    "timer_desc": "开始、暂停或重置倒计时器",
+    "stopwatch_desc": "开始、暂停、计圈或重置秒表",
+    "pomodoro_desc": "开始、暂停或跳过番茄钟阶段并修改时长",
+    "error_invalid_duration": "错误：无效的时长：{VALUE}。请使用 25、25m、1h30m、90s 或 05:00",
+    "error_stopwatch_not_running": "错误：秒表未在运行",
+    "error_value_range": "错误：{VALUE} 超出范围，请使用 {MIN} 到 {MAX}"
   },
   "daemon": {
     "already_running": "守护进程已在运行。正在退出...",

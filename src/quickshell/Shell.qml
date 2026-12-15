@@ -13,6 +13,7 @@ ShellRoot {
     readonly property bool quickactionsEnabled: Config.getSetting("general.quickactions", true) !== false
     readonly property bool dockEnabled: Config.getSetting("dock.enabled", true) !== false
     readonly property bool bluetoothPairingAgentEnabled: Config.getSetting("network.bluetooth.pairingAgent", true) !== false
+    readonly property bool focusTimerLoaded: FocusTimer.stateLoaded
 
     onBluetoothPairingAgentEnabledChanged: {
         if (!bluetoothPairingAgentEnabled) btAgentRestartTimer.stop();

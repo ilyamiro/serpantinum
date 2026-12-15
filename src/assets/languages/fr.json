@@ -2492,7 +2492,13 @@
       "links_repaired": "Liens de commandes réparés.",
       "repair_failed": "Impossible de réparer les liens de commandes.",
       "requirements_missing": "Serpantinum {version} a encore besoin de composants système qui n'ont pas pu être installés. Vérifiez les avertissements ci-dessus, puis relancez serpantinum update."
-    }
+    },
+    "timer_desc": "Démarrer, mettre en pause ou réinitialiser le minuteur",
+    "stopwatch_desc": "Démarrer, mettre en pause, enregistrer un tour ou réinitialiser le chronomètre",
+    "pomodoro_desc": "Démarrer, mettre en pause ou passer les phases pomodoro et modifier leur durée",
+    "error_invalid_duration": "Erreur : durée invalide : {VALUE}. Utilisez 25, 25m, 1h30m, 90s ou 05:00",
+    "error_stopwatch_not_running": "Erreur : le chronomètre n'est pas en marche",
+    "error_value_range": "Erreur : {VALUE} est hors limites, utilisez {MIN} à {MAX}"
   },
   "daemon": {
     "already_running": "Le démon est déjà en cours d'exécution. Arrêt...",

@@ -2492,7 +2492,13 @@
       "links_repaired": "Əmr keçidləri bərpa olundu.",
       "repair_failed": "Əmr keçidləri bərpa oluna bilmədi.",
       "requirements_missing": "Serpantinum {version} üçün quraşdırılmayan sistem komponentləri hələ də lazımdır. Yuxarıdakı xəbərdarlıqları yoxlayın və serpantinum update əmrini yenidən işə salın."
-    }
+    },
+    "timer_desc": "Geri sayım taymerini başlat, dayandır və ya sıfırla",
+    "stopwatch_desc": "Saniyəölçəni başlat, dayandır, dövrə qeyd et və ya sıfırla",
+    "pomodoro_desc": "Pomodoro mərhələlərini başlat, dayandır və ya ötür, müddətlərini dəyiş",
+    "error_invalid_duration": "Xəta: yanlış müddət: {VALUE}. 25, 25m, 1h30m, 90s və ya 05:00 istifadə edin",
+    "error_stopwatch_not_running": "Xəta: saniyəölçən işləmir",
+    "error_value_range": "Xəta: {VALUE} aralıqdan kənardır, {MIN}–{MAX} istifadə edin"
   },
   "daemon": {
     "already_running": "Arxa plan xidməti artıq işləyir. Çıxılır...",

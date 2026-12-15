@@ -2493,7 +2493,13 @@
       "links_repaired": "Befehlslinks repariert.",
       "repair_failed": "Die Befehlslinks konnten nicht repariert werden.",
       "requirements_missing": "Serpantinum {version} benötigt noch Systemkomponenten, die nicht installiert werden konnten. Prüfe die Warnungen oben und führe serpantinum update erneut aus."
-    }
+    },
+    "timer_desc": "Countdown-Timer starten, pausieren oder zurücksetzen",
+    "stopwatch_desc": "Stoppuhr starten, pausieren, Runde nehmen oder zurücksetzen",
+    "pomodoro_desc": "Pomodoro-Phasen starten, pausieren oder überspringen und ihre Dauer ändern",
+    "error_invalid_duration": "Fehler: ungültige Dauer: {VALUE}. Verwende 25, 25m, 1h30m, 90s oder 05:00",
+    "error_stopwatch_not_running": "Fehler: Die Stoppuhr läuft nicht",
+    "error_value_range": "Fehler: {VALUE} liegt außerhalb des Bereichs, verwende {MIN} bis {MAX}"
   },
   "daemon": {
     "already_running": "Daemon läuft bereits. Beenden...",

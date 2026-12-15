@@ -2492,7 +2492,13 @@
       "links_repaired": "Tautan perintah diperbaiki.",
       "repair_failed": "Tidak dapat memperbaiki tautan perintah.",
       "requirements_missing": "Serpantinum {version} masih memerlukan komponen sistem yang gagal dipasang. Periksa peringatan di atas, lalu jalankan serpantinum update lagi."
-    }
+    },
+    "timer_desc": "Mulai, jeda, atau atur ulang penghitung waktu mundur",
+    "stopwatch_desc": "Mulai, jeda, catat putaran, atau atur ulang stopwatch",
+    "pomodoro_desc": "Mulai, jeda, atau lewati fase pomodoro dan ubah durasinya",
+    "error_invalid_duration": "Kesalahan: durasi tidak valid: {VALUE}. Gunakan 25, 25m, 1h30m, 90s, atau 05:00",
+    "error_stopwatch_not_running": "Kesalahan: stopwatch tidak berjalan",
+    "error_value_range": "Kesalahan: {VALUE} di luar rentang, gunakan {MIN} sampai {MAX}"
   },
   "daemon": {
     "already_running": "Daemon sudah berjalan. Keluar...",

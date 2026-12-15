@@ -2492,7 +2492,13 @@
       "links_repaired": "Đã sửa liên kết lệnh.",
       "repair_failed": "Không thể sửa liên kết lệnh.",
       "requirements_missing": "Serpantinum {version} vẫn cần các thành phần hệ thống chưa được cài đặt. Hãy xem các cảnh báo ở trên, sau đó chạy lại serpantinum update."
-    }
+    },
+    "timer_desc": "Bắt đầu, tạm dừng hoặc đặt lại bộ hẹn giờ đếm ngược",
+    "stopwatch_desc": "Bắt đầu, tạm dừng, ghi vòng hoặc đặt lại đồng hồ bấm giờ",
+    "pomodoro_desc": "Bắt đầu, tạm dừng hoặc bỏ qua các giai đoạn pomodoro và đổi thời lượng",
+    "error_invalid_duration": "Lỗi: thời lượng không hợp lệ: {VALUE}. Dùng 25, 25m, 1h30m, 90s hoặc 05:00",
+    "error_stopwatch_not_running": "Lỗi: đồng hồ bấm giờ không chạy",
+    "error_value_range": "Lỗi: {VALUE} nằm ngoài phạm vi, dùng từ {MIN} đến {MAX}"
   },
   "daemon": {
     "already_running": "Daemon đang chạy rồi. Đang thoát...",

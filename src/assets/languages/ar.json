@@ -149,7 +149,13 @@
       "links_repaired": "تم إصلاح روابط الأوامر.",
       "repair_failed": "تعذّر إصلاح روابط الأوامر.",
       "requirements_missing": "لا يزال Serpantinum {version} يحتاج إلى مكونات نظام لم يتم تثبيتها. راجع التحذيرات أعلاه، ثم شغّل serpantinum update مرة أخرى."
-    }
+    },
+    "timer_desc": "تشغيل المؤقت التنازلي أو إيقافه مؤقتًا أو إعادة تعيينه",
+    "stopwatch_desc": "تشغيل ساعة الإيقاف أو إيقافها مؤقتًا أو تسجيل لفة أو إعادة تعيينها",
+    "pomodoro_desc": "تشغيل مراحل بومودورو أو إيقافها مؤقتًا أو تخطيها وتغيير مددها",
+    "error_invalid_duration": "خطأ: مدة غير صالحة: {VALUE}. استخدم 25 أو 25m أو 1h30m أو 90s أو 05:00",
+    "error_stopwatch_not_running": "خطأ: ساعة الإيقاف لا تعمل",
+    "error_value_range": "خطأ: {VALUE} خارج النطاق، استخدم من {MIN} إلى {MAX}"
   },
   "clipboard": {
     "clear": "مسح",

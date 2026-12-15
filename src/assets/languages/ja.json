@@ -871,7 +871,13 @@
       "links_repaired": "コマンドリンクを修復しました。",
       "repair_failed": "コマンドリンクを修復できませんでした。",
       "requirements_missing": "Serpantinum {version} には、インストールできなかったシステムコンポーネントがまだ必要です。上の警告を確認してから、serpantinum update をもう一度実行してください。"
-    }
+    },
+    "timer_desc": "カウントダウンタイマーを開始、一時停止、リセット",
+    "stopwatch_desc": "ストップウォッチを開始、一時停止、ラップ記録、リセット",
+    "pomodoro_desc": "ポモドーロのフェーズを開始、一時停止、スキップし、長さを変更",
+    "error_invalid_duration": "エラー: 無効な時間: {VALUE}。25、25m、1h30m、90s、05:00 の形式を使用してください",
+    "error_stopwatch_not_running": "エラー: ストップウォッチは動作していません",
+    "error_value_range": "エラー: {VALUE} は範囲外です。{MIN}〜{MAX} を使用してください"
   },
   "daemon": {
     "already_running": "デーモンは既に実行中です。終了します...",

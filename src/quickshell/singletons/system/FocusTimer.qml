@@ -1,6 +1,7 @@
 pragma Singleton
 import QtQuick
 import Quickshell
+import Quickshell.Io
 import "../../"
 
 Item {
@@ -331,6 +332,115 @@ Item {
     function adjustPomoSetting(key, delta, min, max) {
         root[key] = Math.max(min, Math.min(max, root[key] + delta));
         saveState();
+    }
+
+    readonly property var pomoSettingLimits: ({
+        work: { key: "pomoWorkLimit", min: 5, max: 60 },
+        short: { key: "pomoShortBreakLimit", min: 1, max: 15 },
+        long: { key: "pomoLongBreakLimit", min: 5, max: 45 },
+        sessions: { key: "pomoTargetSessions", min: 1, max: 10 }
+    })
+
+    function isModeRunning(mode) {
+        return [isTimerRunning, isStopwatchRunning, isPomoRunning][mode];
+    }
+
+    function startMode(mode) {
+        if (!isModeRunning(mode)) toggleMode(mode);
+    }
+
+    function pauseMode(mode) {
+        if (isModeRunning(mode)) toggleMode(mode);
+    }
+
+    function setTimer(ms) {
+        timerTargetEpoch = 0;
+        setTimerPreset(ms);
+        updateExportedState();
+    }
+
+    function resetStopwatch() {
+        swStartEpoch = 0;
+        stopwatchLapOrReset();
+    }
+
+    function statusJson() {
+        let now = Date.now();
+        let timerMs = timerTargetEpoch > 0 ? Math.max(0, timerTargetEpoch - now) : timerRemainingMs;
+        let swMs = swStartEpoch > 0 ? swAccumulatedMs + (now - swStartEpoch) : swAccumulatedMs;
+        let pomoMs = pomoTargetEpoch > 0 ? Math.max(0, pomoTargetEpoch - now) : pomoRemainingMs;
+        return JSON.stringify({
+            timer: {
+                running: isTimerRunning,
+                remaining: formatTime(timerMs, false),
+                remainingMs: timerMs,
+                preset: formatTime(timerPresetMs, false),
+                presetMs: timerPresetMs
+            },
+            stopwatch: {
+                running: isStopwatchRunning,
+                elapsed: formatTime(swMs, true),
+                elapsedMs: swMs,
+                laps: swLapData.map(l => ({ total: formatTime(l.total, true), lap: formatTime(l.diff, true) }))
+            },
+            pomodoro: {
+                running: isPomoRunning,
+                phase: ["focus", "short_break", "long_break"][pomoState],
+                remaining: formatTime(pomoMs, false),
+                remainingMs: pomoMs,
+                session: pomoSessionsCount,
+                work: pomoWorkLimit,
+                short: pomoShortBreakLimit,
+                long: pomoLongBreakLimit,
+                sessions: pomoTargetSessions
+            }
+        });
+    }
+
+    IpcHandler {
+        target: "timer"
+
+        function status(): string { return root.statusJson(); }
+
+        function timerStart(ms: int): void {
+            if (ms > 0) root.setTimer(ms);
+            root.startMode(0);
+        }
+        function timerPause(): void { root.pauseMode(0); }
+        function timerToggle(): void {
+            if (root.isTimerRunning) root.pauseMode(0);
+            else root.startMode(0);
+        }
+        function timerReset(): void { root.resetTimer(); }
+        function timerSet(ms: int): void { root.setTimer(ms); }
+
+        function stopwatchStart(): void { root.startMode(1); }
+        function stopwatchPause(): void { root.pauseMode(1); }
+        function stopwatchToggle(): void {
+            if (root.isStopwatchRunning) root.pauseMode(1);
+            else root.startMode(1);
+        }
+        function stopwatchLap(): bool {
+            if (!root.isStopwatchRunning) return false;
+            root.stopwatchLapOrReset();
+            return true;
+        }
+        function stopwatchReset(): void { root.resetStopwatch(); }
+
+        function pomodoroStart(): void { root.startMode(2); }
+        function pomodoroPause(): void { root.pauseMode(2); }
+        function pomodoroToggle(): void {
+            if (root.isPomoRunning) root.pauseMode(2);
+            else root.startMode(2);
+        }
+        function pomodoroSkip(): void { root.skipPomoPhase(); }
+        function pomodoroSet(setting: string, value: int): bool {
+            let limit = root.pomoSettingLimits[setting];
+            if (!limit || value < limit.min || value > limit.max) return false;
+            root[limit.key] = value;
+            root.saveState();
+            return true;
+        }
     }
 
     Timer {

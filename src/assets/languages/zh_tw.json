@@ -2492,7 +2492,13 @@
       "links_repaired": "指令連結已修復。",
       "repair_failed": "無法修復指令連結。",
       "requirements_missing": "Serpantinum {version} 仍需要未能安裝的系統元件。請查看上方的警告，然後重新執行 serpantinum update。"
-    }
+    },
+    "timer_desc": "開始、暫停或重設倒數計時器",
+    "stopwatch_desc": "開始、暫停、計圈或重設碼錶",
+    "pomodoro_desc": "開始、暫停或略過番茄鐘階段並修改時長",
+    "error_invalid_duration": "錯誤：無效的時長：{VALUE}。請使用 25、25m、1h30m、90s 或 05:00",
+    "error_stopwatch_not_running": "錯誤：碼錶未在執行",
+    "error_value_range": "錯誤：{VALUE} 超出範圍，請使用 {MIN} 到 {MAX}"
   },
   "daemon": {
     "already_running": "常駐程式已在執行中。正在結束...",

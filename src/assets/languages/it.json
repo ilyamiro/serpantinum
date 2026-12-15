@@ -2492,7 +2492,13 @@
       "links_repaired": "Collegamenti ai comandi riparati.",
       "repair_failed": "Impossibile riparare i collegamenti ai comandi.",
       "requirements_missing": "Serpantinum {version} richiede ancora componenti di sistema che non sono stati installati. Controlla gli avvisi sopra, poi esegui di nuovo serpantinum update."
-    }
+    },
+    "timer_desc": "Avvia, metti in pausa o azzera il timer",
+    "stopwatch_desc": "Avvia, metti in pausa, registra un giro o azzera il cronometro",
+    "pomodoro_desc": "Avvia, metti in pausa o salta le fasi del pomodoro e modificane la durata",
+    "error_invalid_duration": "Errore: durata non valida: {VALUE}. Usa 25, 25m, 1h30m, 90s o 05:00",
+    "error_stopwatch_not_running": "Errore: il cronometro non è in funzione",
+    "error_value_range": "Errore: {VALUE} è fuori intervallo, usa da {MIN} a {MAX}"
   },
   "daemon": {
     "already_running": "Il demone è già in esecuzione. Uscita...",

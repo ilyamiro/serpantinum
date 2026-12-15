@@ -877,7 +877,13 @@
       "links_repaired": "Dowiązania poleceń zostały naprawione.",
       "repair_failed": "Nie udało się naprawić dowiązań poleceń.",
       "requirements_missing": "Serpantinum {version} nadal wymaga komponentów systemowych, których nie udało się zainstalować. Sprawdź ostrzeżenia powyżej i ponownie uruchom serpantinum update."
-    }
+    },
+    "timer_desc": "Uruchom, wstrzymaj lub zresetuj minutnik",
+    "stopwatch_desc": "Uruchom, wstrzymaj, zapisz okrążenie lub zresetuj stoper",
+    "pomodoro_desc": "Uruchom, wstrzymaj lub pomiń fazy pomodoro i zmień ich długość",
+    "error_invalid_duration": "Błąd: nieprawidłowy czas: {VALUE}. Użyj 25, 25m, 1h30m, 90s lub 05:00",
+    "error_stopwatch_not_running": "Błąd: stoper nie jest uruchomiony",
+    "error_value_range": "Błąd: {VALUE} jest poza zakresem, użyj od {MIN} do {MAX}"
   },
   "daemon": {
     "already_running": "Demon jest już uruchomiony. Kończenie pracy...",

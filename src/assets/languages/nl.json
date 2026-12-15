@@ -2492,7 +2492,13 @@
       "links_repaired": "Opdrachtkoppelingen hersteld.",
       "repair_failed": "Kan de opdrachtkoppelingen niet herstellen.",
       "requirements_missing": "Serpantinum {version} heeft nog systeemonderdelen nodig die niet zijn geïnstalleerd. Bekijk de waarschuwingen hierboven en voer serpantinum update opnieuw uit."
-    }
+    },
+    "timer_desc": "Afteltimer starten, pauzeren of resetten",
+    "stopwatch_desc": "Stopwatch starten, pauzeren, ronde vastleggen of resetten",
+    "pomodoro_desc": "Pomodorofasen starten, pauzeren of overslaan en hun duur wijzigen",
+    "error_invalid_duration": "Fout: ongeldige duur: {VALUE}. Gebruik 25, 25m, 1h30m, 90s of 05:00",
+    "error_stopwatch_not_running": "Fout: de stopwatch loopt niet",
+    "error_value_range": "Fout: {VALUE} valt buiten het bereik, gebruik {MIN} tot {MAX}"
   },
   "daemon": {
     "already_running": "Daemon draait al. Afsluiten...",

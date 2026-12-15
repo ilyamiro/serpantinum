@@ -2492,7 +2492,13 @@
       "links_repaired": "Komut bağlantıları onarıldı.",
       "repair_failed": "Komut bağlantıları onarılamadı.",
       "requirements_missing": "Serpantinum {version} hâlâ yüklenemeyen sistem bileşenlerine ihtiyaç duyuyor. Yukarıdaki uyarıları kontrol edin ve serpantinum update komutunu yeniden çalıştırın."
-    }
+    },
+    "timer_desc": "Geri sayım zamanlayıcısını başlat, duraklat veya sıfırla",
+    "stopwatch_desc": "Kronometreyi başlat, duraklat, tur kaydet veya sıfırla",
+    "pomodoro_desc": "Pomodoro aşamalarını başlat, duraklat veya atla ve sürelerini değiştir",
+    "error_invalid_duration": "Hata: geçersiz süre: {VALUE}. 25, 25m, 1h30m, 90s veya 05:00 kullanın",
+    "error_stopwatch_not_running": "Hata: kronometre çalışmıyor",
+    "error_value_range": "Hata: {VALUE} aralık dışında, {MIN} ile {MAX} arasında kullanın"
   },
   "daemon": {
     "already_running": "Arka plan programı zaten çalışıyor. Çıkılıyor...",

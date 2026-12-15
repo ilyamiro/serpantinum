@@ -227,6 +227,9 @@ show_help() {
     echo "  info <topic>                 $(t "cli.info_desc")"
     echo "  set <topic> [value]          $(t "cli.set_desc")"
     echo "  trigger <action> [args]      $(t "cli.trigger_desc")"
+    echo "  timer <action> [duration]    $(t "cli.timer_desc")"
+    echo "  stopwatch <action>           $(t "cli.stopwatch_desc")"
+    echo "  pomodoro <action>            $(t "cli.pomodoro_desc")"
     echo ""
     echo "$(t "cli.script_commands")"
     echo "  exit                         $(t "cli.scripts.exit")"
@@ -260,6 +263,8 @@ show_help() {
     echo "  serpantinum msg open network wifi"
     echo "  serpantinum msg toggle launcher"
     echo "  serpantinum msg toggle clipboard"
+    echo "  serpantinum timer start 25m"
+    echo "  serpantinum pomodoro toggle"
     echo "  serpantinum weather --current-temp"
     echo "  serpantinum kill"
     echo "  serpantinum restart"
@@ -757,6 +762,106 @@ cli_trigger() {
     esac
 }
 
+cli_duration_ms() {
+    local value="${1,,}" h=0 m=0 s=0
+    if [[ "$value" =~ ^[0-9]+$ ]]; then
+        m=$((10#$value))
+    elif [[ "$value" =~ ^(([0-9]+):)?([0-9]+):([0-9]{2})$ ]]; then
+        h=$((10#${BASH_REMATCH[2]:-0})); m=$((10#${BASH_REMATCH[3]})); s=$((10#${BASH_REMATCH[4]}))
+    elif [[ -n "$value" && "$value" =~ ^(([0-9]+)h)?(([0-9]+)m)?(([0-9]+)s)?$ ]]; then
+        h=$((10#${BASH_REMATCH[2]:-0})); m=$((10#${BASH_REMATCH[4]:-0})); s=$((10#${BASH_REMATCH[6]:-0}))
+    else
+        return 1
+    fi
+    local total=$(( h * 3600 + m * 60 + s ))
+    (( total > 0 && total < 360000 )) || return 1
+    echo $(( total * 1000 ))
+}
+
+cli_require_duration() {
+    if ! cli_duration_ms "$1"; then
+        echo "$(t "cli.error_invalid_duration" VALUE="$1")" >&2
+        exit 1
+    fi
+}
+
+cli_focus_status() {
+    local json
+    json="$(cli_ipc timer status)" || exit 1
+    json="$(jq -c --arg s "$1" '.[$s]' <<< "$json")"
+    if [ -z "$2" ]; then
+        jq . <<< "$json"
+    elif jq -e --arg k "$2" 'has($k)' <<< "$json" >/dev/null 2>&1; then
+        jq -r --arg k "$2" '.[$k] | if type == "array" then .[] | tojson else . end' <<< "$json"
+    else
+        cli_usage "$1 status [$(jq -r 'keys_unsorted | join("|")' <<< "$json")]"
+    fi
+}
+
+cli_timer() {
+    local ms
+    case "${1:-}" in
+        start)
+            if [ -n "$2" ]; then
+                ms="$(cli_require_duration "$2")" || exit 1
+            fi
+            cli_ipc timer timerStart "${ms:-0}"
+            ;;
+        set)
+            [ -n "$2" ] || cli_usage "timer set <duration>"
+            ms="$(cli_require_duration "$2")" || exit 1
+            cli_ipc timer timerSet "$ms"
+            ;;
+        pause) cli_ipc timer timerPause ;;
+        toggle) cli_ipc timer timerToggle ;;
+        reset) cli_ipc timer timerReset ;;
+        status) cli_focus_status timer "$2" ;;
+        *) cli_usage "timer <start [duration]|pause|toggle|reset|set <duration>|status [key]>" ;;
+    esac
+}
+
+cli_stopwatch() {
+    case "${1:-}" in
+        start) cli_ipc timer stopwatchStart ;;
+        pause) cli_ipc timer stopwatchPause ;;
+        toggle) cli_ipc timer stopwatchToggle ;;
+        reset) cli_ipc timer stopwatchReset ;;
+        lap)
+            if [ "$(cli_ipc timer stopwatchLap)" != "true" ]; then
+                echo "$(t "cli.error_stopwatch_not_running")" >&2
+                exit 1
+            fi
+            ;;
+        status) cli_focus_status stopwatch "$2" ;;
+        *) cli_usage "stopwatch <start|pause|toggle|lap|reset|status [key]>" ;;
+    esac
+}
+
+cli_pomodoro() {
+    case "${1:-}" in
+        start) cli_ipc timer pomodoroStart ;;
+        pause) cli_ipc timer pomodoroPause ;;
+        toggle) cli_ipc timer pomodoroToggle ;;
+        skip) cli_ipc timer pomodoroSkip ;;
+        set)
+            local min max
+            case "${2:-}" in
+                work) min=5; max=60 ;;
+                short) min=1; max=15 ;;
+                long) min=5; max=45 ;;
+                sessions) min=1; max=10 ;;
+                *) cli_usage "pomodoro set <work|short|long|sessions> <value>" ;;
+            esac
+            if [[ ! "$3" =~ ^[0-9]+$ ]] || (( 10#$3 < min || 10#$3 > max )) || [ "$(cli_ipc timer pomodoroSet "$2" "$((10#$3))")" != "true" ]; then
+                echo "$(t "cli.error_value_range" VALUE="$3" MIN="$min" MAX="$max")" >&2
+                exit 1
+            fi
+            ;;
+        status) cli_focus_status pomodoro "$2" ;;
+        *) cli_usage "pomodoro <start|pause|toggle|skip|set <work|short|long|sessions> <value>|status [key]>" ;;
+    esac
+}
+
 if [[ "$1" == "kill" ]]; then
     stop_daemon
     echo "$(t "cli.daemon_stopped")"
@@ -881,6 +986,12 @@ case "$1" in
     trigger)
         shift
         cli_trigger "$@"
+        exit $?
+        ;;
+    timer|stopwatch|pomodoro)
+        _cmd="$1"
+        shift
+        "cli_${_cmd}" "$@"
         exit $?
         ;;
     brightness)

@@ -2492,7 +2492,13 @@
       "links_repaired": "Command links repaired.",
       "repair_failed": "Could not repair the command links.",
       "requirements_missing": "Serpantinum {version} still needs system components that didn't install. Check the warnings above, then run serpantinum update again."
-    }
+    },
+    "timer_desc": "Start, pause or reset the countdown timer",
+    "stopwatch_desc": "Start, pause, lap or reset the stopwatch",
+    "pomodoro_desc": "Start, pause or skip pomodoro phases and change their lengths",
+    "error_invalid_duration": "Error: invalid duration: {VALUE}. Use 25, 25m, 1h30m, 90s or 05:00",
+    "error_stopwatch_not_running": "Error: the stopwatch is not running",
+    "error_value_range": "Error: {VALUE} is out of range, use {MIN} to {MAX}"
   },
   "daemon": {
     "already_running": "Daemon is already running. Exiting...",

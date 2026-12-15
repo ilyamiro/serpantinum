@@ -20,6 +20,7 @@ slug: /cli/client
 | `info` | Print the current state of a setting. |
 | `set` | Change a setting. |
 | `trigger` | Run a one-off action. |
+| `timer`, `stopwatch`, `pomodoro` | Control the timers from the quick actions panel. |
 | `ipc` | Send raw IPC calls to the running shell. |
 | `kill`, `restart` | Stop or restart the daemon. |
 | [Script shortcuts](#script-shortcuts) | Wrappers around the bundled scripts, such as `lock`, `volume` or `reboot`. |
@@ -161,6 +162,45 @@ Runs a one-off action:
 - `serpantinum trigger theme reload`: Reload colors.
 - `serpantinum trigger theme generate <image> [mode] [scheme]`: Generate colors from an image.
 
+## Timers
+
+These commands drive the same timer, stopwatch and pomodoro as the quick actions panel and the timer widget. Changes show up in the shell right away and survive restarts.
+
+Durations accept `25` (minutes), `25m`, `1h30m`, `90s`, `05:00` or `1:30:00`, up to 99 hours 59 minutes 59 seconds.
+
+`status` prints the state as JSON. Add a key to print just that value, for example `serpantinum timer status remaining`.
+
+### `timer`
+
+- `serpantinum timer start [duration]`: Start or resume the countdown. With a duration, start a new countdown of that length.
+- `serpantinum timer pause`: Pause the countdown.
+- `serpantinum timer toggle`: Pause if running, otherwise start.
+- `serpantinum timer reset`: Stop and return to the preset length.
+- `serpantinum timer set <duration>`: Stop and set a new preset length without starting.
+- `serpantinum timer status [running|remaining|remainingMs|preset|presetMs]`
+
+### `stopwatch`
+
+- `serpantinum stopwatch start`: Start or resume.
+- `serpantinum stopwatch pause`: Pause.
+- `serpantinum stopwatch toggle`: Pause if running, otherwise start.
+- `serpantinum stopwatch lap`: Record a lap. Fails if the stopwatch is not running.
+- `serpantinum stopwatch reset`: Stop, clear the time and laps.
+- `serpantinum stopwatch status [running|elapsed|elapsedMs|laps]`
+
+### `pomodoro`
+
+- `serpantinum pomodoro start`: Start or resume the current phase.
+- `serpantinum pomodoro pause`: Pause.
+- `serpantinum pomodoro toggle`: Pause if running, otherwise start.
+- `serpantinum pomodoro skip`: End the current phase and move to the next one.
+- `serpantinum pomodoro set <setting> <value>`: Change a phase length in minutes or the number of sessions before a long break:
+  - `work`: 5 to 60
+  - `short`: 1 to 15
+  - `long`: 5 to 45
+  - `sessions`: 1 to 10
+- `serpantinum pomodoro status [running|phase|remaining|remainingMs|session|work|short|long|sessions]`: `phase` is `focus`, `short_break` or `long_break`, and `session` counts finished focus sessions.
+
 ## Script shortcuts
 
 ### `screenshot`
@@ -297,7 +337,7 @@ Terminates desktop session:
 
 ## Keybinding examples
 
-Panels and workspaces go through `msg`, everything else through `set`, `trigger` or the script shortcuts:
+Panels and workspaces go through `msg`, timers through `timer`, `stopwatch` and `pomodoro`, and everything else through `set`, `trigger` or the script shortcuts:
 
 ```
 serpantinum msg toggle launcher
@@ -307,6 +347,8 @@ serpantinum set notifications dnd toggle
 serpantinum set wallpaper random
 serpantinum set idle caffeine toggle
 serpantinum trigger notifications clear
+serpantinum timer start 25m
+serpantinum pomodoro toggle
 serpantinum volume raise
 serpantinum screenshot --full
 ```

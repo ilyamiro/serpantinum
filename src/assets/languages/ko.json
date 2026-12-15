@@ -2492,7 +2492,13 @@
       "links_repaired": "명령 링크를 복구했습니다.",
       "repair_failed": "명령 링크를 복구할 수 없습니다.",
       "requirements_missing": "Serpantinum {version}에 설치되지 않은 시스템 구성 요소가 아직 필요합니다. 위의 경고를 확인한 뒤 serpantinum update를 다시 실행하세요."
-    }
+    },
+    "timer_desc": "카운트다운 타이머 시작, 일시정지 또는 초기화",
+    "stopwatch_desc": "스톱워치 시작, 일시정지, 랩 기록 또는 초기화",
+    "pomodoro_desc": "뽀모도로 단계 시작, 일시정지 또는 건너뛰기 및 길이 변경",
+    "error_invalid_duration": "오류: 잘못된 시간: {VALUE}. 25, 25m, 1h30m, 90s 또는 05:00 형식을 사용하세요",
+    "error_stopwatch_not_running": "오류: 스톱워치가 실행 중이 아닙니다",
+    "error_value_range": "오류: {VALUE}이(가) 범위를 벗어났습니다. {MIN}~{MAX}를 사용하세요"
   },
   "daemon": {
     "already_running": "데몬이 이미 실행 중입니다. 종료합니다...",
