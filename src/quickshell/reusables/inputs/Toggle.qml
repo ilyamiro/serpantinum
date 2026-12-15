@@ -51,8 +51,8 @@ Item {
 
     SequentialAnimation {
         id: stretchAnim
-        NumberAnimation { target: root; property: "stretch"; to: 1.0; duration: 120; easing.type: Easing.OutCubic }
-        NumberAnimation { target: root; property: "stretch"; to: 0.0; duration: 400; easing.type: Easing.OutBack; easing.overshoot: 1.4 }
+        NumberAnimation { target: root; property: "stretch"; to: 1.0; duration: 90; easing.type: Easing.OutCubic }
+        NumberAnimation { target: root; property: "stretch"; to: 0.0; duration: 220; easing.type: Easing.OutCubic }
     }
 
     property bool isHoveredOrHighlighted: (btnMa.containsMouse || root.action_highlight) && root.enabled
@@ -134,17 +134,19 @@ Item {
                 readonly property real inset: Math.max(2, Math.round(parent.height / 8))
                 readonly property real baseThumbH: parent.height - inset * 2
                 readonly property real baseThumbW: ThemeBackend.liquidGlass ? Math.round(baseThumbH * 1.28) : baseThumbH
-                property real glassReveal: (ThemeBackend.liquidGlass && (btnMa.pressed || root.stretch > 0.015)) ? 1.0 : 0.0
-                Behavior on glassReveal { NumberAnimation { duration: 170; easing.type: Easing.OutCubic } }
+                property real slidePos: root.checked ? 1.0 : 0.0
+                Behavior on slidePos { NumberAnimation { duration: 240; easing.type: Easing.OutBack; easing.overshoot: 0.85 } }
+                readonly property bool sliding: Math.abs(slidePos - (root.checked ? 1.0 : 0.0)) > 0.02
+                property real pressStretch: (ThemeBackend.liquidGlass && btnMa.pressed) ? 1.0 : 0.0
+                Behavior on pressStretch { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
+                property real glassReveal: (ThemeBackend.liquidGlass && (btnMa.pressed || sliding || root.stretch > 0.02)) ? 1.0 : 0.0
+                Behavior on glassReveal { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
 
-                width: baseThumbW + (ThemeBackend.liquidGlass && btnMa.pressed ? 7 : 0) + (ThemeBackend.liquidGlass ? 9 * root.stretch : 0)
+                width: baseThumbW + (ThemeBackend.liquidGlass ? Math.max(7 * pressStretch, 9 * root.stretch) : 0)
                 height: baseThumbH + (ThemeBackend.liquidGlass ? 4 * glassReveal : 0)
                 readonly property real radius: Math.min(height / 2, Math.max(0, root.cornerRadius - inset + (ThemeBackend.liquidGlass ? 2 * glassReveal : 0)))
                 anchors.verticalCenter: parent.verticalCenter
-                x: root.checked ? parent.width - width - inset : inset
-
-                Behavior on width { NumberAnimation { duration: 250; easing.type: Easing.OutBack; easing.overshoot: 1.3 } }
-                Behavior on x { NumberAnimation { duration: 250; easing.type: Easing.OutBack; easing.overshoot: 1.2 } }
+                x: inset + slidePos * Math.max(0, parent.width - width - inset * 2)
 
                 Rectangle {
                     anchors.fill: parent
@@ -163,7 +165,7 @@ Item {
                     shadow: 0.92
                     rim: 0.80
                     press: btnMa.pressed ? 0.6 : (root.isHoveredOrHighlighted ? 0.2 : 0)
-                    opacity: Math.max(0.0, 1.0 - 0.88 * handle.glassReveal)
+                    opacity: Math.max(0.0, 1.0 - 0.92 * handle.glassReveal)
                     Behavior on press { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
                 }
 
@@ -176,7 +178,7 @@ Item {
                     sampleHeight: handle.height
                     radius: handle.radius
                     activeAmount: handle.glassReveal
-                    motion: root.stretch
+                    motion: Math.max(root.stretch, handle.pressStretch * 0.4)
                     energy: handle.glassReveal
                     ior: 1.34
                     dispersion: 0.032
@@ -213,8 +215,10 @@ Item {
             if (!root.enabled) return;
             root.checked = !root.checked;
             btnPopAnim.start();
-            root.flashOpacity = 0.2;
-            btnFlashAnim.start();
+            if (!ThemeBackend.liquidGlass) {
+                root.flashOpacity = 0.2;
+                btnFlashAnim.start();
+            }
             if (typeof Sounds !== "undefined") {
                 Sounds.playSfx(root.toggleSound);
             }
