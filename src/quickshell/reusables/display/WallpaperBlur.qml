@@ -16,6 +16,7 @@ Item {
     property real blurStrength: 1.0
     property real tint: 0.0
     property real rim: 0.88
+    property real saturation: -1
     property string glassVariant: "regular"
     property Item maskItem: null
     property Item field: null
@@ -36,7 +37,9 @@ Item {
     }
     readonly property real effectiveShadow: {
         if (!liquid) return 0;
+        if (nestedGlass) return 0;
         if (panelShadow >= 0) return panelShadow;
+        if (isDesktopWidget) return 0;
         if (effectiveMaxRadius <= 0.5) return 0;
         if (parentBlur !== null) return 0;
         return field === null ? 1.0 : 0.0;
@@ -46,7 +49,7 @@ Item {
         ? bezelOverride
         : (effectiveMaxRadius <= 0.5
             ? 0
-            : Math.min(effectiveMaxRadius * 0.85, Math.min(16, Math.min(width, height) * 0.25)))
+            : Math.max(6, Math.min(22, Math.min(width, height) * 0.30)))
 
     readonly property bool liquid: ThemeBackend.liquidGlass
     readonly property bool clearVariant: glassVariant === "clear"
@@ -66,6 +69,8 @@ Item {
         sharedProvider = findSharedProvider();
         parentBlur = findParentBlur();
         scrollOwner = findScrollOwner();
+        nestedHost = findNestedHost();
+        desktopWidgetHost = findDesktopWidgetHost();
         completed = true;
         if (active) {
             watchAncestors();
@@ -84,6 +89,10 @@ Item {
     property Item sharedProvider: null
     property Item parentBlur: null
     property Item scrollOwner: null
+    property Item nestedHost: null
+    property Item desktopWidgetHost: null
+    readonly property bool nestedGlass: root.liquid && root.nestedHost !== null
+    readonly property bool isDesktopWidget: root.liquid && root.desktopWidgetHost !== null && !root.nestedGlass
     property rect sharedCropRect: Qt.rect(0, 0, 1, 1)
     readonly property var inheritedScreen: inheritedOwner ? inheritedOwner.glassScreen : null
     readonly property Item inheritedSpace: (inheritedOwner && inheritedOwner.glassSpace) ? inheritedOwner.glassSpace : null
@@ -145,12 +154,36 @@ Item {
         return null;
     }
 
+    function findNestedHost() {
+        let e = root.parent;
+        let d = 0;
+        while (e && d < 64) {
+            if (e.glassNestedHost === true) return e;
+            e = e.parent;
+            d++;
+        }
+        return null;
+    }
+
+    function findDesktopWidgetHost() {
+        let e = root.parent;
+        let d = 0;
+        while (e && d < 64) {
+            if (e.glassDesktopWidget === true) return e;
+            e = e.parent;
+            d++;
+        }
+        return null;
+    }
+
     onParentChanged: {
         inheritedOwner = findInheritedOwner();
         coordOwner = findCoordOwner();
         sharedProvider = findSharedProvider();
         parentBlur = findParentBlur();
         scrollOwner = findScrollOwner();
+        nestedHost = findNestedHost();
+        desktopWidgetHost = findDesktopWidgetHost();
         if (active) {
             watchAncestors();
             pokeTrack();
@@ -411,15 +444,33 @@ Item {
     }
 
     FileView {
-        path: (root.active && !root.engine && !root.useSharedProvider && !root.useSharedBlur) ? root.snapshotPath : ""
+        path: (root.active && !root.nestedGlass && !root.engine && !root.useSharedProvider && !root.useSharedBlur) ? root.snapshotPath : ""
         watchChanges: true
         onFileChanged: root.revision++
     }
 
     Loader {
+        id: nestedGlassLoader
+        anchors.fill: parent
+        active: root.active && root.nestedGlass
+        sourceComponent: Component {
+            Rectangle {
+                anchors.fill: parent
+                topLeftRadius: root.topLeftRadius
+                topRightRadius: root.topRightRadius
+                bottomLeftRadius: root.bottomLeftRadius
+                bottomRightRadius: root.bottomRightRadius
+                color: ThemeBackend.glassPlatter
+                border.width: 1
+                border.color: ThemeBackend.glassSubtleBorder
+            }
+        }
+    }
+
+    Loader {
         id: sceneLoader
         anchors.fill: parent
-        active: root.active
+        active: root.active && !root.nestedGlass
         onLoaded: root.refreshTexture()
         sourceComponent: Component {
             Item {
@@ -692,14 +743,14 @@ Item {
                                 bottomRightRadius: root.bottomRightRadius
                                 tintColor: ThemeBackend.base
                                 tintAmount: root.clearVariant
-                                    ? Math.max(root.tint, ThemeBackend.glassTinted ? 0.20 : 0.08)
-                                    : Math.max(root.tint, ThemeBackend.glassTinted ? 0.34 : 0.16)
+                                    ? Math.max(root.tint, ThemeBackend.glassTinted ? 0.16 : 0.06)
+                                    : Math.max(root.tint, ThemeBackend.glassTinted ? 0.26 : 0.10)
                                 frost: root.clearVariant
-                                    ? Math.max(ThemeBackend.glassTinted ? 10.0 : 6.0, root.blurStrength * (ThemeBackend.glassTinted ? 12.0 : 7.5))
-                                    : Math.max(ThemeBackend.glassTinted ? 30.0 : 24.0, root.blurStrength * (ThemeBackend.glassTinted ? 34.0 : 26.0))
-                                rim: root.clearVariant ? Math.max(root.rim, 0.92) : Math.max(root.rim, 0.88)
-                                saturation: root.clearVariant ? 1.18 : 1.24
-                                dispersion: root.clearVariant ? 0.032 : 0.018
+                                    ? Math.max(ThemeBackend.glassTinted ? 4.5 : 2.2, root.blurStrength * (ThemeBackend.glassTinted ? 5.5 : 3.2))
+                                    : Math.max(ThemeBackend.glassTinted ? 11.0 : 5.5, root.blurStrength * (ThemeBackend.glassTinted ? 13.0 : 7.5))
+                                rim: root.clearVariant ? Math.max(root.rim, 0.78) : Math.max(root.rim, 0.72)
+                                saturation: root.saturation >= 0 ? root.saturation : (root.clearVariant ? 1.28 : 1.32)
+                                dispersion: root.clearVariant ? 0.055 : 0.042
                                 bezel: root.bezelSize
                                 field: root.field
                                 sourceRect: (root.glassShadowPad > 0 && root.width > 0 && root.height > 0)

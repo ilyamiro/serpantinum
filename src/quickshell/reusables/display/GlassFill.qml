@@ -51,10 +51,10 @@ Item {
         }
         if (role === "segment") {
             const a = ThemeBackend.isLightTheme
-                ? (ThemeBackend.glassTinted ? 0.92 : 0.88)
-                : (ThemeBackend.glassTinted ? 0.34 : 0.30);
-            const boost = interaction * (ThemeBackend.isLightTheme ? 0.06 : 0.08);
-            return Qt.rgba(1, 1, 1, Math.min(ThemeBackend.isLightTheme ? 0.96 : 0.44, a + boost));
+                ? (ThemeBackend.glassTinted ? 0.90 : 0.85)
+                : (ThemeBackend.glassTinted ? 0.24 : 0.18);
+            const boost = interaction * (ThemeBackend.isLightTheme ? 0.03 : 0.025);
+            return Qt.rgba(1, 1, 1, Math.min(ThemeBackend.isLightTheme ? 0.94 : 0.28, a + boost));
         }
         if (role === "hover") {
             const base = ThemeBackend.glassPlatterHover;

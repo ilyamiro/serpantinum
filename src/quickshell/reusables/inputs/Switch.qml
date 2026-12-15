@@ -210,49 +210,16 @@ Item {
                     tintColor: root.glassAccentThumb ? root.accentColor : "#ffffff"
                     tintAmount: root.glassAccentThumb ? 0.52 : 0.35
                     shadow: 0
-                    restPress: 0.30
-                    press: root.anyOptionPressed ? 0.85 : 0.0
-                    externalLensFade: ThemeBackend.isLightTheme ? 0.14 : 0.28
-                    pulse: Math.min(1, root.flashOpacity * 2.5)
-                    magnify: 1000
-                    maxMagnify: 0.12
+                    restPress: 0.12
+                    press: root.anyOptionPressed ? 0.30 : 0.0
+                    externalLensFade: 0.0
+                    pulse: 0
+                    magnify: 8
+                    maxMagnify: 0.04
                     fastDuration: 150
                     slowDuration: 330
                     liftDuration: 200
                 }
-            }
-        }
-
-        LiquidLensOverlay {
-            id: switchDroplet
-            z: 1
-            readonly property var lens: activeTabHighlightLoader.item
-            readonly property bool isAccent: root.glassAccentThumb && !ThemeBackend.isNeutralColor(root.accentColor)
-            sourceItem: switchTrack
-            x: lens ? lens.x : 0
-            y: lens ? lens.y : 0
-            width: lens ? lens.width : 0
-            height: lens ? lens.height : 0
-            topLeftRadius: lens ? lens.topLeftRadius : 0
-            topRightRadius: lens ? lens.topRightRadius : 0
-            bottomLeftRadius: lens ? lens.bottomLeftRadius : 0
-            bottomRightRadius: lens ? lens.bottomRightRadius : 0
-            activeAmount: lens ? lens.lensReveal : 0
-            motion: lens ? lens.motion : 0
-            energy: lens ? lens.lensReveal * 0.75 : 0
-            hover: root.anyOptionPressed ? 1.0 : 0.0
-            cursorPos: Qt.point(root.pointerLocal.x - x, root.pointerLocal.y - y)
-            tintColor: isAccent ? ThemeBackend.glassAccentColor(root.accentColor) : (ThemeBackend.isLightTheme ? "#ffffff" : "#eef2f8")
-            tintAmount: isAccent ? 0.32 : (ThemeBackend.isLightTheme ? 0.72 : 0.26)
-            frost: 0.26
-            rim: 0.76
-            shadowAmt: 0.0
-            glassPad: 2
-            transform: Scale {
-                origin.x: switchDroplet.width / 2
-                origin.y: switchDroplet.height / 2
-                xScale: switchDroplet.lens ? switchDroplet.lens.stretchXScale : 1
-                yScale: switchDroplet.lens ? switchDroplet.lens.stretchYScale : 1
             }
         }
 
@@ -375,8 +342,10 @@ Item {
                                 root.toggled(optionItem.index);
                             }
                             btnPopAnim.start();
-                            root.flashOpacity = 0.2;
-                            btnFlashAnim.start();
+                            if (!ThemeBackend.liquidGlass) {
+                                root.flashOpacity = 0.2;
+                                btnFlashAnim.start();
+                            }
                             if (typeof Sounds !== "undefined") {
                                 Sounds.playSfx(root.switchSound);
                             }

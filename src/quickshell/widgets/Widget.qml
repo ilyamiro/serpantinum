@@ -6,6 +6,8 @@ import "../reusables/canvas/CanvasGeometry.js" as CanvasGeometry
 Item {
     id: root
 
+    readonly property bool glassDesktopWidget: true
+
     property var screen: null
     property string wId: Quickshell.env("QS_WIDGET_ID") || "preview"
     property string wType: WidgetRegistry.defaultType

@@ -51,12 +51,12 @@ layout(binding = 1) uniform sampler2D src;
 
 const int TAPS = 16;
 const float GOLDEN = 2.39996323;
-const float LENS_ZOOM = 0.022;
-const float LENS_FULL = 140.0;
-const float LENS_NONE = 380.0;
-const float FRESNEL = 0.28;
-const float INNER_SHADOW = 0.04;
-const float BROAD_SPEC = 0.055;
+const float LENS_ZOOM = 0.028;
+const float LENS_FULL = 150.0;
+const float LENS_NONE = 420.0;
+const float FRESNEL = 0.44;
+const float INNER_SHADOW = 0.07;
+const float BROAD_SPEC = 0.14;
 const float GRAIN = 0.003;
 const vec2 lightDir = vec2(-0.55, -0.83);
 
@@ -315,15 +315,16 @@ void main() {
     float u = hasBezel ? clamp(t / bz, 0.0, 1.0) : 1.0;
     float om = 1.0 - u;
     float ease = om * om * om;
-    float slope = hasBezel ? min(ease * mix(2.2, 2.8, pureLens), 3.0) : 0.0;
+    float om4 = om * om * om * om;
+    float slope = hasBezel ? min((om * om * om) / pow(max(1.0 - om4, 1e-3), 0.72), 4.8) : 0.0;
 
     vec3 normal = normalize(vec3(g * slope - bulge, 1.0));
     float th = hasBezel
-        ? thickness * mix(mix(0.85, 1.05, clear), 0.72, pureLens) * (1.0 + 0.08 * near + mix(0.32, 0.18, pureLens) * energy + mix(0.35, 0.22, pureLens) * motion)
+        ? thickness * mix(mix(1.05, 1.25, clear), 0.78, pureLens) * (1.0 + 0.08 * near + mix(0.32, 0.18, pureLens) * energy + mix(0.35, 0.22, pureLens) * motion)
         : 0.0;
 
     float warpK = 1.0 + mix(0.35, 0.20, pureLens) * motion + mix(0.20, 0.12, pureLens) * energy;
-    vec2 warp = hasBezel ? (-g * ease * bz * mix(mix(0.12, 0.18, clear), 0.08, pureLens) * warpK) : vec2(0.0);
+    vec2 warp = hasBezel ? (-g * ease * bz * mix(mix(0.22, 0.30, clear), 0.10, pureLens) * warpK) : vec2(0.0);
     vec2 dG = hasBezel ? (displacement(normal, ior, th) + warp) : vec2(0.0);
 
     float spread = hasBezel
@@ -333,7 +334,7 @@ void main() {
     vec2 dB = dG * (1.0 - spread);
 
     float rad = hasBezel
-        ? frost * mix(mix(0.76, 0.42, clear), 1.0, smoothstep(0.0, bz, t))
+        ? frost * mix(mix(0.55, 0.28, clear), 1.0, smoothstep(0.0, bz, t))
         : frost;
     vec2 glassSize = itemSize - 2.0 * glassPad;
     vec2 zq = p / max(glassSize * 0.5, vec2(1.0));
@@ -379,23 +380,20 @@ void main() {
         col = mix(col, env, clamp(fres * FRESNEL * mix(1.0, 0.55, pureLens) * (0.30 + 0.70 * max(facing, 0.0)), 0.0, 0.35));
     }
 
-    vec3 darkVeil = mix(vec3(0.06, 0.07, 0.10), tcol, 0.45);
+    vec3 darkVeil = mix(vec3(0.08, 0.09, 0.13), tcol, 0.48);
     vec3 lightVeil = mix(vec3(0.96, 0.97, 0.99), tcol, 0.35);
 
     vec3 body = col;
     if (pureLens < 0.5) {
         if (isLight < 0.5) {
-            float regMaxL = mix(0.29, 0.21, smoothstep(0.16, 0.36, tintAmount));
-            float regScale = l > 1e-4 ? min(1.0, (regMaxL * (1.0 - exp(-l / regMaxL))) / l) : 1.0;
-            vec3 regBody = mix(col * regScale, darkVeil, clamp(tintAmount * 0.55, 0.08, 0.24));
-
-            float clrDim = 1.0 - 0.46 * smoothstep(0.18, 0.70, l);
-            vec3 clrBody = mix(col * clrDim, darkVeil, clamp(tintAmount * 0.45, 0.05, 0.16));
-
-            body = mix(regBody, clrBody, clear);
+            float hiDamp = 1.0 / (1.0 + max(0.0, l - 0.58) * 0.45);
+            vec3 regCol = col * hiDamp;
+            float regDarkA = clamp(tintAmount * 0.85 + 0.16 * smoothstep(0.42, 0.94, l), 0.06, 0.44);
+            float clrDarkA = clamp(tintAmount * 0.45 + 0.14 * smoothstep(0.46, 0.95, l), 0.03, 0.24);
+            body = mix(regCol, darkVeil, mix(regDarkA, clrDarkA, clear));
         } else {
-            float regLift = clamp(0.46 + tintAmount * 0.48 + 0.24 * smoothstep(0.12, 0.78, 1.0 - l), 0.48, 0.74);
-            float clrLift = clamp(0.28 + tintAmount * 0.36 + 0.24 * smoothstep(0.16, 0.82, 1.0 - l), 0.30, 0.60);
+            float regLift = clamp(0.32 + tintAmount * 0.44 + 0.22 * smoothstep(0.14, 0.80, 1.0 - l), 0.34, 0.68);
+            float clrLift = clamp(0.16 + tintAmount * 0.36 + 0.20 * smoothstep(0.18, 0.84, 1.0 - l), 0.18, 0.48);
             body = mix(col, lightVeil, mix(regLift, clrLift, clear));
         }
     }
@@ -405,28 +403,30 @@ void main() {
         float counter = exp(-t / max(bz * 0.55, 2.0)) * max(-facing, 0.0);
         body *= 1.0 - INNER_SHADOW * counter * mix(1.0, 0.35, isLight);
 
-        float hair = exp(-t / 0.95);
-        float wide = exp(-t / 3.0);
-        float dirRim = 0.40 * topLeft + 0.18 * botRight;
-        float rimScale = rim * mix(1.0, 0.62, isLight) * mix(1.0, 1.15, clear);
-        float edgeHi = (hair * dirRim + wide * 0.045 * topLeft) * rimScale * (1.0 + 0.25 * near + mix(0.45, 0.20, pureLens) * energy);
-        float broad = exp(-t / max(bz * 0.45, 2.0)) * pow(max(facing, 0.0), 2.4) * BROAD_SPEC * rimScale * (1.0 + 0.25 * near);
+        float hair = exp(-t / 1.05);
+        float wide = exp(-t / 3.8);
+        float dirRim = 0.55 * topLeft + 0.26 * botRight + 0.08;
+        float rimScale = rim * mix(1.0, 0.66, isLight) * mix(1.0, 1.18, clear);
+        float edgeHi = (hair * dirRim + wide * 0.075 * (0.25 + topLeft)) * rimScale * (1.0 + 0.30 * near + mix(0.50, 0.22, pureLens) * energy);
+        float broad = exp(-t / max(bz * 0.44, 2.0)) * pow(max(facing, 0.0), 2.2) * BROAD_SPEC * rimScale * (1.0 + 0.30 * near);
+        float mx = (t - bz * 0.48) / (bz * 0.24 + 1.0);
+        float men = exp(-mx * mx) * 0.045 * (0.35 + topLeft + 0.4 * botRight) * rimScale * (1.0 - pureLens * 0.65);
 
         vec3 fringe = vec3(0.0);
-        if (clear > 0.5 && pureLens < 0.5 && t < bz * 1.4) {
-            float fb = (t - bz * 0.35) / (bz * 0.25 + 1.0);
+        if (pureLens < 0.5 && t < bz * 1.6) {
+            float fb = (t - bz * 0.38) / (bz * 0.24 + 1.0);
             float fringeBand = exp(-fb * fb) * ease;
             float fringePhase = dot(g, vec2(0.7, 0.45)) * 0.9 + t / (bz * 1.6);
-            fringe = (spectrum(fringePhase) - 0.5) * fringeBand * 0.028 * topLeft * rimScale * (1.0 + 1.5 * motion);
+            fringe = (spectrum(fringePhase) - 0.5) * fringeBand * (0.025 + 0.04 * topLeft) * rimScale * (1.0 + 1.5 * motion);
         }
 
         float topFactor = fieldInfo.x > 0.5
-            ? max(-g.y, 0.0) * (1.0 - smoothstep(0.0, max(bz * 1.2, 6.0), t))
-            : (1.0 - smoothstep(0.0, max(glassSize.y * 0.24, 12.0), p.y + glassSize.y * 0.5));
-        float topSheen = topFactor * 0.018 * mix(1.0, 0.50, isLight);
-        float cursorGlow = near * hover * 0.032 * mix(1.0, 0.40, isLight);
+            ? max(-g.y, 0.0) * (1.0 - smoothstep(0.0, max(bz * 1.4, 6.0), t))
+            : (1.0 - smoothstep(0.0, max(glassSize.y * 0.26, 12.0), p.y + glassSize.y * 0.5));
+        float topSheen = topFactor * 0.028 * mix(1.0, 0.55, isLight);
+        float cursorGlow = near * hover * 0.036 * mix(1.0, 0.42, isLight);
         float lensGlow = pureLens * (0.02 + 0.025 * clamp(energy, 0.0, 1.0));
-        premul = body + vec3(edgeHi + broad + topSheen + cursorGlow + lensGlow + energy * mix(0.02, 0.01, pureLens)) + fringe;
+        premul = body + vec3(edgeHi + broad + men + topSheen + cursorGlow + lensGlow + energy * mix(0.022, 0.01, pureLens)) + fringe;
     } else {
         float edgeLine = exp(-t / 0.85);
         premul = isLight < 0.5 ? (body + vec3(edgeLine * 0.12)) : (body * (1.0 - edgeLine * 0.08));

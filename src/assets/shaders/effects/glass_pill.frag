@@ -107,7 +107,7 @@ void main() {
 
     vec3 bodyPremul = fillColor.rgb * (1.0 + (0.025 - 0.04 * yNorm) * (1.0 - isLight * 0.5));
     vec3 hiCol = mix(vec3(1.0), mix(vec3(1.0), min(vec3(1.0), straightCol + 0.35), 0.28), isAccent);
-    float lightAmt = rimHi + topSheen + interact * 0.055;
+    float lightAmt = rimHi + topSheen + interact * 0.015;
 
     float finalA = clamp(bodyA + lightAmt * (1.0 - bodyA), 0.0, 1.0);
     vec3 finalRgb = clamp(bodyPremul + hiCol * lightAmt, 0.0, finalA);
