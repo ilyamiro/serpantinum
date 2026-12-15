@@ -330,7 +330,7 @@ HostedPanel {
         readonly property Item glassBackdropItem: sidebarBlur
         readonly property Item glassWallpaperProvider: wallpaperProvider
         anchors.fill: parent
-        color: ThemeBackend.liquidGlass ? "transparent" : Qt.alpha(ThemeBackend.base, ThemeBackend.elementOpacity)
+        color: ThemeBackend.liquidGlass ? ThemeBackend.glassContentPane : Qt.alpha(ThemeBackend.base, ThemeBackend.elementOpacity)
         radius: Math.min(ThemeBackend.borderRadius, root.s(28))
         topLeftRadius: root.isLeftAnchored ? 0 : radius
         bottomLeftRadius: root.isLeftAnchored ? 0 : radius
