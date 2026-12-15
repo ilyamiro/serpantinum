@@ -27,6 +27,58 @@ Item {
     property real lensAmount: 0
     property real lensMotion: 0
     property Item backdropOverride: null
+    property bool pill: true
+    property real lensTint: 0
+    property Item backdropOwner: null
+    readonly property bool lensReady: lensLoader.item !== null && lensLoader.item.ready
+    readonly property real lensPad: !pill && shadow > 0.01 ? 16 : 0
+
+    function findBackdrop() {
+        if (root.backdropOverride) {
+            root.backdropOwner = null;
+            return root.backdropOverride;
+        }
+        let e = root.parent;
+        let d = 0;
+        while (e && d < 48) {
+            if (e.glassBackdropItem !== undefined) {
+                root.backdropOwner = e;
+                return e.glassBackdropItem;
+            }
+            e = e.parent;
+            d++;
+        }
+        root.backdropOwner = null;
+        let a = root.parent;
+        d = 0;
+        while (a && d < 32) {
+            const kids = a.children;
+            if (kids) {
+                for (let i = 0; i < kids.length; i++) {
+                    if (kids[i] && kids[i].isGlassBackdrop === true && kids[i].surfaceEnabled !== false) return kids[i];
+                }
+            }
+            a = a.parent;
+            d++;
+        }
+        a = root.parent;
+        d = 0;
+        while (a && d < 32) {
+            const kids = a.children;
+            if (kids) {
+                for (let i = 0; i < kids.length; i++) {
+                    const sub = kids[i] ? kids[i].children : null;
+                    if (!sub) continue;
+                    for (let j = 0; j < sub.length; j++) {
+                        if (sub[j] && sub[j].isGlassBackdrop === true && sub[j].surfaceEnabled !== false) return sub[j];
+                    }
+                }
+            }
+            a = a.parent;
+            d++;
+        }
+        return null;
+    }
 
     readonly property bool active: ThemeBackend.liquidGlass && allowed && tintColor.a > 0.02 && visible && width > 0 && height > 0
     readonly property bool isAccent: role === "accent" || (role === "auto" && !ThemeBackend.isNeutralColor(tintColor))
@@ -77,6 +129,7 @@ Item {
     }
 
     Loader {
+        id: lensLoader
         anchors.fill: parent
         active: root.active && root.lens && root.lensAmount > 0.01
         visible: active
@@ -88,7 +141,7 @@ Item {
         anchors.centerIn: parent
         width: root.width + root.pad * 2
         height: root.height + root.pad * 2
-        active: root.active
+        active: root.active && root.pill
         visible: active
         sourceComponent: pillShaderComp
     }
@@ -116,59 +169,11 @@ Item {
 
             property Item backdrop: null
             property Item registeredBackdrop: null
-            property Item explicitOwner: null
             property int resolveAttempts: 0
             readonly property bool ready: backdrop !== null && backdrop.active && backdrop.texture !== null
 
-            function findBackdrop() {
-                if (root.backdropOverride) {
-                    rt.explicitOwner = null;
-                    return root.backdropOverride;
-                }
-                let e = root.parent;
-                let d = 0;
-                while (e && d < 48) {
-                    if (e.glassBackdropItem !== undefined) {
-                        rt.explicitOwner = e;
-                        return e.glassBackdropItem;
-                    }
-                    e = e.parent;
-                    d++;
-                }
-                rt.explicitOwner = null;
-                let a = root.parent;
-                d = 0;
-                while (a && d < 32) {
-                    const kids = a.children;
-                    if (kids) {
-                        for (let i = 0; i < kids.length; i++) {
-                            if (kids[i] && kids[i].isGlassBackdrop === true && kids[i].surfaceEnabled !== false) return kids[i];
-                        }
-                    }
-                    a = a.parent;
-                    d++;
-                }
-                a = root.parent;
-                d = 0;
-                while (a && d < 32) {
-                    const kids = a.children;
-                    if (kids) {
-                        for (let i = 0; i < kids.length; i++) {
-                            const sub = kids[i] ? kids[i].children : null;
-                            if (!sub) continue;
-                            for (let j = 0; j < sub.length; j++) {
-                                if (sub[j] && sub[j].isGlassBackdrop === true && sub[j].surfaceEnabled !== false) return sub[j];
-                            }
-                        }
-                    }
-                    a = a.parent;
-                    d++;
-                }
-                return null;
-            }
-
             function resolve() {
-                rt.backdrop = rt.findBackdrop();
+                rt.backdrop = root.findBackdrop();
             }
 
             function register() {
@@ -187,7 +192,7 @@ Item {
             }
 
             Connections {
-                target: rt.explicitOwner
+                target: root.backdropOwner
                 ignoreUnknownSignals: true
                 function onGlassBackdropItemChanged() { rt.resolve(); }
             }
@@ -353,8 +358,8 @@ Item {
             Loader {
                 id: lensFrame
                 anchors.centerIn: parent
-                width: rt.turns % 2 === 0 ? root.width : root.height
-                height: rt.turns % 2 === 0 ? root.height : root.width
+                width: (rt.turns % 2 === 0 ? root.width : root.height) + root.lensPad * 2
+                height: (rt.turns % 2 === 0 ? root.height : root.width) + root.lensPad * 2
                 rotation: rt.turns * 90
                 visible: rt.ready
                 active: rt.ready
@@ -364,9 +369,11 @@ Item {
                         src: rt.backdrop ? rt.backdrop.texture : null
                         sourceRect: rt.frameRect
                         unpremul: 1
-                        clear: 1
-                        tintColor: ThemeBackend.base
-                        tintAmount: 0
+                        glassPad: root.lensPad
+                        shadowAmt: root.lensPad > 0 ? root.shadow : 0
+                        clear: root.lensTint > 0 ? 0 : 1
+                        tintColor: root.lensTint > 0 ? root.tintColor : ThemeBackend.base
+                        tintAmount: root.lensTint
                         topLeftRadius: rt.cornerRadius(0)
                         topRightRadius: rt.cornerRadius(1)
                         bottomRightRadius: rt.cornerRadius(2)
@@ -374,7 +381,7 @@ Item {
                         bezel: Math.max(3, Math.min(10, Math.min(root.width, root.height) * 0.24))
                         thickness: bezel * 0.6
                         ior: 1.3
-                        frost: 0.3
+                        frost: root.frost > 0 ? root.frost : 0.3
                         dispersion: 0.03
                         rim: 0.35
                         saturation: 1.1

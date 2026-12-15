@@ -129,7 +129,7 @@ Item {
         Behavior on color { enabled: !ThemeBackend.liquidGlass; ColorAnimation { duration: 150 } }
         Behavior on opacity { NumberAnimation { duration: 150 } }
 
-        scale: ThemeBackend.liquidGlass ? 1.0 : root.popScale
+        scale: root.popScale
         Behavior on scale { NumberAnimation { duration: 250; easing.type: Easing.OutQuint } }
 
         readonly property Item currentTabItem: (root.itemsRevision >= 0 && tabsRepeater && root.options && root.currentIndex >= 0 && root.currentIndex < tabsRepeater.count)
@@ -213,12 +213,12 @@ Item {
                     restPress: 0.12
                     press: root.anyOptionPressed ? 0.30 : 0.0
                     externalLensFade: 0.0
-                    pulse: 0
-                    magnify: 12
-                    maxMagnify: 0.08
-                    fastDuration: 150
-                    slowDuration: 330
-                    liftDuration: 200
+                    pulse: Math.min(1, root.flashOpacity * 2.5)
+                    magnify: 1000
+                    maxMagnify: 0.12
+                    fastDuration: 200
+                    slowDuration: 350
+                    liftDuration: 250
                 }
             }
         }
@@ -275,7 +275,7 @@ Item {
                         topRightRadius: ThemeBackend.liquidGlass ? glassHoverR : (optionItem.index === root.options.length - 1 ? root.cornerRadius : root.smallRadius)
                         bottomRightRadius: ThemeBackend.liquidGlass ? glassHoverR : (optionItem.index === root.options.length - 1 ? root.cornerRadius : root.smallRadius)
                         color: (root.currentIndex === optionItem.index || optionItem.pillOverlaps) ? "transparent" : (optionMa.containsMouse ? (ThemeBackend.liquidGlass ? ThemeBackend.glassPlatterHover : "#1affffff") : "transparent")
-                        Behavior on color { enabled: !ThemeBackend.liquidGlass; ColorAnimation { duration: 150 } }
+                        Behavior on color { ColorAnimation { duration: 150 } }
                     }
 
                     Text {
@@ -342,10 +342,8 @@ Item {
                                 root.toggled(optionItem.index);
                             }
                             btnPopAnim.start();
-                            if (!ThemeBackend.liquidGlass) {
-                                root.flashOpacity = 0.2;
-                                btnFlashAnim.start();
-                            }
+                            root.flashOpacity = 0.2;
+                            btnFlashAnim.start();
                             if (typeof Sounds !== "undefined") {
                                 Sounds.playSfx(root.switchSound);
                             }

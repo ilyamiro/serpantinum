@@ -60,6 +60,7 @@ Item {
     property bool isOpen: false
     property int visibleCount: 0
 
+    property Item glassBackdrop: null
     readonly property real popupPadding: ThemeBackend.liquidGlass ? 5 : 4
     readonly property bool popupHovered: popupLoader.item !== null && popupLoader.item.listHovered
     property bool isHoveredOrHighlighted: (btnMa.containsMouse || root.action_highlight) && root.enabled
@@ -518,23 +519,28 @@ Item {
             background: Rectangle {
                 id: popupBg
                 radius: ThemeBackend.liquidGlass ? Math.max(0, Math.min(root.cornerRadius, 14)) : Math.min(root.cornerRadius, 16)
-                color: (ThemeBackend.liquidGlass && popupBlur.active) ? "transparent" : (ThemeBackend.liquidGlass ? ThemeBackend.glassContentPane : root.dropdownColor)
+                color: popupGlass.lensReady ? "transparent" : (ThemeBackend.liquidGlass ? ThemeBackend.glassContentPane : root.dropdownColor)
 
-                WallpaperBlur {
-                    id: popupBlur
-                    z: -1
+                GlassFill {
+                    id: popupGlass
                     anchors.fill: parent
-                    radius: popupBg.radius
-                    surfaceEnabled: ThemeBackend.liquidGlass
-                    panelShadow: 1.0
+                    radius: parent.radius
+                    pill: false
+                    lens: true
+                    lensAmount: 1
+                    lensTint: 0.45
+                    backdropOverride: root.glassBackdrop
+                    tintColor: root.dropdownColor
+                    frost: 2.2
+                    shadow: 1
                 }
             }
 
             onAboutToShow: {
                 root.updatePopupDirection();
                 root.visibleCount = Math.min(root.filteredOptions.length, Math.max(1, Math.floor((root.popupMaxHeight + 2) / 34)));
+                root.glassBackdrop = glass.findBackdrop();
                 root.isOpen = true;
-                if (popupBlur.active) popupBlur.pokeTrack();
             }
 
             onAboutToHide: {
@@ -543,7 +549,6 @@ Item {
 
             onOpened: {
                 root.opened();
-                if (popupBlur.active) popupBlur.pokeTrack();
             }
 
             onClosed: {
@@ -557,13 +562,13 @@ Item {
             }
 
             enter: Transition {
-                NumberAnimation { property: "opacity"; from: 0.0; to: 1.0; duration: ThemeBackend.liquidGlass ? 90 : 250; easing.type: ThemeBackend.liquidGlass ? Easing.OutCubic : Easing.OutQuint }
-                NumberAnimation { property: "scale"; from: ThemeBackend.liquidGlass ? 0.97 : 0.9; to: 1.0; duration: ThemeBackend.liquidGlass ? 90 : 200; easing.type: ThemeBackend.liquidGlass ? Easing.OutCubic : Easing.OutQuint }
+                NumberAnimation { property: "opacity"; from: 0.0; to: 1.0; duration: 250; easing.type: Easing.OutQuint }
+                NumberAnimation { property: "scale"; from: ThemeBackend.liquidGlass ? 0.82 : 0.9; to: 1.0; duration: ThemeBackend.liquidGlass ? 380 : 200; easing.type: ThemeBackend.liquidGlass ? Easing.OutBack : Easing.OutQuint }
             }
 
             exit: Transition {
-                NumberAnimation { property: "opacity"; from: 1.0; to: 0.0; duration: 150; easing.type: ThemeBackend.liquidGlass ? Easing.OutCubic : Easing.InQuint }
-                NumberAnimation { property: "scale"; from: 1.0; to: ThemeBackend.liquidGlass ? 1.0 : 0.9; duration: 150; easing.type: Easing.InQuint }
+                NumberAnimation { property: "opacity"; from: 1.0; to: 0.0; duration: 150; easing.type: Easing.InQuint }
+                NumberAnimation { property: "scale"; from: 1.0; to: 0.9; duration: 150; easing.type: Easing.InQuint }
             }
 
             contentItem: ListView {
@@ -581,9 +586,66 @@ Item {
                 spacing: ThemeBackend.liquidGlass ? 1 : 2
                 model: root.filteredOptions
 
+                Timer {
+                    id: scrollSettleTimer
+                    interval: 200
+                    onTriggered: listView.scrolling = false
+                }
+
+                function refreshHover() {
+                    if (!listHover.hovered || !visible) {
+                        hoverItem = null;
+                        return;
+                    }
+                    const px = contentX + cursorX;
+                    const py = contentY + cursorY;
+                    hoverItem = itemAt(px, py) || itemAt(px, py - spacing);
+                }
+
+                function scheduleHoverRefresh() {
+                    Qt.callLater(refreshHover);
+                }
+
+                onCountChanged: scheduleHoverRefresh()
+                onScrollingChanged: scheduleHoverRefresh()
+                onContentYChanged: {
+                    scrolling = true;
+                    scrollSettleTimer.restart();
+                    refreshHover();
+                    scheduleHoverRefresh();
+                }
+
+                property real cursorX: 0
+                property real cursorY: 0
+                onCursorXChanged: refreshHover()
+                onCursorYChanged: refreshHover()
+
                 HoverHandler {
                     id: listHover
                     parent: listView
+                    onHoveredChanged: listView.refreshHover()
+                }
+
+                GlassLens {
+                    id: hoverLens
+                    parent: listView.contentItem
+                    z: 0
+                    instant: listView.scrolling
+                    targetX: listView.hoverItem ? listView.hoverItem.x : 0
+                    targetY: listView.hoverItem ? listView.hoverItem.y : 0
+                    targetWidth: listView.hoverItem ? listView.hoverItem.width : 0
+                    targetHeight: listView.hoverItem ? listView.hoverItem.height : 0
+                    radius: ThemeBackend.concentricRadius(popupBg.radius, root.popupPadding)
+                    backdropOverride: root.glassBackdrop
+                    role: "hover"
+                    tintColor: root.textColor
+                    tintAmount: 0.14
+                    tintStrength: 1.0
+                    shadow: 0
+                    restPress: 0.25
+                    fastDuration: 180
+                    slowDuration: 180
+                    press: listView.hoverItem && listView.hoverItem.pressed ? 0.8 : 0
                 }
 
                 ScrollBar.vertical: ScrollBar {
@@ -618,11 +680,11 @@ Item {
                     readonly property bool pressed: itemMa.pressed
                     readonly property var view: ListView.view
                     readonly property bool isSelected: !!view && view.selectedIndex === realIndex
-                    property bool shown: root.isEditing || ThemeBackend.liquidGlass
+                    property bool shown: root.isEditing
 
                     Timer {
                         id: showTimer
-                        running: !ThemeBackend.liquidGlass && root.isOpen && !root.isEditing && index < root.visibleCount && !delegateRect.shown
+                        running: root.isOpen && !root.isEditing && index < root.visibleCount && !delegateRect.shown
                         interval: index * 40 + 20
                         onTriggered: {
                             if (!delegateRect.shown) {
@@ -638,11 +700,11 @@ Item {
                         target: root
                         function onIsOpenChanged() {
                             if (root.isOpen) {
-                                if (root.isEditing || ThemeBackend.liquidGlass || index >= root.visibleCount) {
+                                if (root.isEditing || index >= root.visibleCount) {
                                     delegateRect.shown = true;
                                 }
                             } else {
-                                delegateRect.shown = ThemeBackend.liquidGlass;
+                                delegateRect.shown = false;
                             }
                         }
                         function onIsEditingChanged() {
@@ -653,9 +715,10 @@ Item {
                     }
 
                     Component.onCompleted: {
-                        if (root.isEditing || ThemeBackend.liquidGlass || (root.isOpen && index >= root.visibleCount)) {
+                        if (root.isEditing || (root.isOpen && index >= root.visibleCount)) {
                             delegateRect.shown = true;
                         }
+                        listView.scheduleHoverRefresh();
                     }
 
                     opacity: (root.isEditing || shown) ? 1.0 : 0.0
@@ -667,15 +730,17 @@ Item {
 
                     color: root.currentIndex === realIndex
                         ? (ThemeBackend.liquidGlass ? ThemeBackend.glassAccent(root.accentColor, 0.86) : root.accentColor)
-                        : (itemMa.pressed
-                            ? (ThemeBackend.liquidGlass ? ThemeBackend.glassPlatterPressed : Qt.darker(root.hoverColor, 1.1))
-                            : (itemMa.containsMouse ? (ThemeBackend.liquidGlass ? ThemeBackend.glassPlatterHover : root.hoverColor) : "transparent"))
-                    Behavior on color { enabled: !ThemeBackend.liquidGlass; ColorAnimation { duration: 150 } }
+                        : (hoverLens.glassActive
+                            ? "transparent"
+                            : (itemMa.pressed ? Qt.darker(root.hoverColor, 1.1) : (itemMa.containsMouse ? root.hoverColor : "transparent")))
+                    Behavior on color { ColorAnimation { duration: 150 } }
 
-                    scale: ThemeBackend.liquidGlass
-                        ? 1.0
-                        : (itemMa.pressed ? 0.96 : (itemMa.containsMouse ? 1.02 : 1.0))
-                    Behavior on scale { enabled: !ThemeBackend.liquidGlass; NumberAnimation { duration: 250; easing.type: Easing.OutQuint } }
+                    scale: itemMa.pressed ? 0.96 : ((itemMa.containsMouse && !hoverLens.glassActive) ? 1.02 : 1.0)
+                    Behavior on scale { NumberAnimation { duration: 250; easing.type: Easing.OutQuint } }
+
+                    Component.onDestruction: {
+                        if (listView.hoverItem === delegateRect) listView.hoverItem = null;
+                    }
 
                     property real flashOpacity: 0.0
 
@@ -718,6 +783,15 @@ Item {
                         anchors.fill: parent
                         hoverEnabled: true
                         cursorShape: Qt.PointingHandCursor
+
+                        function trackCursor(mouse) {
+                            const p = itemMa.mapToItem(listView, mouse.x, mouse.y);
+                            listView.cursorX = p.x;
+                            listView.cursorY = p.y;
+                        }
+
+                        onPositionChanged: (mouse) => trackCursor(mouse)
+                        onEntered: listView.scheduleHoverRefresh()
 
                         onClicked: {
                             let selectedVal = modelData;

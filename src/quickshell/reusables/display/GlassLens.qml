@@ -27,6 +27,7 @@ Item {
     property real pulse: 0
     property bool allowed: true
     property string role: ""
+    property Item backdropOverride: null
 
     property real magnify: 0
     property real maxMagnify: 0.16
@@ -226,6 +227,7 @@ Item {
         lens: true
         lensAmount: root.lensReveal
         lensMotion: root.motion
+        backdropOverride: root.backdropOverride
         topLeftRadius: root.topLeftRadius
         topRightRadius: root.topRightRadius
         bottomLeftRadius: root.bottomLeftRadius
