@@ -44,6 +44,16 @@ RefCountedService {
         root.netPrimed = false;
     }
 
+    function formatGb(gb) {
+        const units = "GTPEZY";
+        let i = 0;
+        while (gb >= 1023.95 && i < units.length - 1) {
+            gb /= 1024;
+            i++;
+        }
+        return gb.toFixed(1) + units[i];
+    }
+
     function pushHistory(list, value) {
         let next = list.length >= root.historySize ? list.slice(1) : list.slice();
         next.push(isNaN(value) ? 0 : Number(value));

@@ -501,6 +501,7 @@ GuideTab {
                                         if (index === 1) return SystemInfo.cpuModel !== "" ? SystemInfo.cpuModel + (SystemInfo.cpuCores > 0 ? " (" + SystemInfo.cpuCores + ")" : "") : I18n.t("guide.about.unknown");
                                         if (index === 2) return SystemInfo.gpuModel !== "" ? SystemInfo.gpuModel : I18n.t("guide.about.unknown");
                                         if (index === 3) return SystemInfo.totalRamGb > 0 ? SystemInfo.totalRamGb + " GB" : I18n.t("guide.about.unknown");
+                                        if (SystemInfo.diskTotalGb >= 1024) return SysData.formatGb(SystemInfo.diskUsedGb) + "B / " + SysData.formatGb(SystemInfo.diskTotalGb) + "B";
                                         return SystemInfo.diskTotalGb > 0 ? SystemInfo.diskUsedGb + " / " + SystemInfo.diskTotalGb + " GB" : I18n.t("guide.about.unknown");
                                     }
                                     font.pixelSize: rootObj.s(12)

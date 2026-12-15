@@ -71,11 +71,11 @@ Item {
     readonly property string metricTitle: {
         if (root.metric === "ram") return I18n.t("quickactions.systemusage.ram");
         if (root.metric === "temp") return I18n.t("quickactions.systemusage.temp");
-        if (root.metric === "disk") return SysData.diskTotalGb > 0 ? (SysData.diskTotalGb.toFixed(1) + "G") : "";
+        if (root.metric === "disk") return SysData.diskTotalGb > 0 ? SysData.formatGb(SysData.diskTotalGb) : "";
         return I18n.t("quickactions.systemusage.cpu");
     }
 
-    readonly property string metricSubText: root.metric === "disk" ? (SysData.diskGb > 0 ? (SysData.diskGb.toFixed(1) + "G") : "...") : ""
+    readonly property string metricSubText: root.metric === "disk" ? (SysData.diskGb > 0 ? SysData.formatGb(SysData.diskGb) : "...") : ""
 
     readonly property string metricValueText: {
         if (root.metric === "ram") return root.animAux.toFixed(1) + "G";
