@@ -88,23 +88,23 @@ Item {
             id: track
             implicitWidth: root.trackWidth
             implicitHeight: root.trackHeight
-            opacity: root.enabled ? 1.0 : 0.5
+            opacity: root.enabled ? 1.0 : (ThemeBackend.liquidGlass ? 0.4 : 0.5)
             Layout.alignment: Qt.AlignVCenter
 
             Behavior on opacity { NumberAnimation { duration: 150 } }
 
-            scale: (!root.enabled ? 1.0 : (btnMa.pressed ? 0.96 : (root.isHoveredOrHighlighted ? 1.04 : 1.0))) * root.popScale
+            scale: ThemeBackend.liquidGlass ? 1.0 : ((!root.enabled ? 1.0 : (btnMa.pressed ? 0.96 : (root.isHoveredOrHighlighted ? 1.04 : 1.0))) * root.popScale)
             Behavior on scale { NumberAnimation { duration: 250; easing.type: Easing.OutQuint } }
 
             Rectangle {
                 id: trackVisual
                 anchors.fill: parent
                 radius: Math.min(height / 2, root.cornerRadius)
-                color: trackGlass.active
+                color: ThemeBackend.liquidGlass
                     ? "transparent"
                     : (root.checked ? root.accentColor : (root.isHoveredOrHighlighted ? Qt.lighter(root.baseColor, 1.2) : root.baseColor))
 
-                Behavior on color { ColorAnimation { duration: 250 } }
+                Behavior on color { enabled: !ThemeBackend.liquidGlass; ColorAnimation { duration: 250 } }
 
                 GlassFill {
                     id: trackGlass
@@ -124,7 +124,7 @@ Item {
                     radius: parent.radius
                     color: "#ffffff"
                     opacity: root.flashOpacity
-                    visible: !trackGlass.active && root.flashOpacity > 0.001
+                    visible: !ThemeBackend.liquidGlass && root.flashOpacity > 0.001
                 }
             }
 
@@ -133,7 +133,7 @@ Item {
                 z: 2
                 readonly property real inset: Math.max(2, Math.round(parent.height / 8))
                 readonly property real baseThumbH: parent.height - inset * 2
-                readonly property real baseThumbW: ThemeBackend.liquidGlass ? Math.round(baseThumbH * 1.28) : baseThumbH
+                readonly property real baseThumbW: ThemeBackend.liquidGlass ? Math.round(baseThumbH * 1.44) : baseThumbH
                 property real slidePos: root.checked ? 1.0 : 0.0
                 Behavior on slidePos { NumberAnimation { duration: 240; easing.type: Easing.OutBack; easing.overshoot: 0.85 } }
                 readonly property bool sliding: Math.abs(slidePos - (root.checked ? 1.0 : 0.0)) > 0.02
@@ -142,8 +142,8 @@ Item {
                 property real glassReveal: (ThemeBackend.liquidGlass && (btnMa.pressed || sliding || root.stretch > 0.02)) ? 1.0 : 0.0
                 Behavior on glassReveal { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
 
-                width: baseThumbW + (ThemeBackend.liquidGlass ? Math.max(7 * pressStretch, 9 * root.stretch) : 0)
-                height: baseThumbH + (ThemeBackend.liquidGlass ? 4 * glassReveal : 0)
+                width: baseThumbW + (ThemeBackend.liquidGlass ? Math.max(5 * pressStretch, 7 * root.stretch) : 0)
+                height: baseThumbH + (ThemeBackend.liquidGlass ? 3 * glassReveal : 0)
                 readonly property real radius: Math.min(height / 2, Math.max(0, root.cornerRadius - inset + (ThemeBackend.liquidGlass ? 2 * glassReveal : 0)))
                 anchors.verticalCenter: parent.verticalCenter
                 x: inset + slidePos * Math.max(0, parent.width - width - inset * 2)
@@ -151,9 +151,9 @@ Item {
                 Rectangle {
                     anchors.fill: parent
                     radius: handle.radius
-                    visible: !handleGlass.active
+                    visible: !ThemeBackend.liquidGlass
                     color: root.checked ? root.handleColor : root.handleOffColor
-                    Behavior on color { ColorAnimation { duration: 150 } }
+                    Behavior on color { enabled: !ThemeBackend.liquidGlass; ColorAnimation { duration: 150 } }
                 }
 
                 LiquidLensOverlay {
@@ -168,13 +168,14 @@ Item {
                     activeAmount: handle.glassReveal
                     motion: Math.max(root.stretch, handle.pressStretch * 0.4)
                     energy: handle.glassReveal * 0.75
-                    tintColor: ThemeBackend.isLightTheme ? "#ffffff" : "#eef2f8"
-                    tintAmount: 0.06
-                    frost: 0.30
+                    tintColor: "#ffffff"
+                    tintAmount: 0.72
+                    frost: 0.34
                     ior: 1.30
                     dispersion: 0.025
-                    rim: 0.68
-                    shadowAmt: 0.28
+                    rim: 0.88
+                    shadowAmt: 0.0
+                    glassPad: 2
                 }
 
                 GlassFill {
@@ -185,10 +186,10 @@ Item {
                     role: "thumb"
                     tintColor: "#ffffff"
                     shadow: 0.92
-                    rim: 0.80
-                    press: btnMa.pressed ? 0.45 : (root.isHoveredOrHighlighted ? 0.18 : 0)
-                    opacity: Math.max(0.36, 1.0 - 0.62 * handle.glassReveal)
-                    Behavior on press { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
+                    rim: 0.82
+                    press: btnMa.pressed ? 0.90 : (handle.glassReveal > 0.02 ? 0.75 : (root.isHoveredOrHighlighted ? 0.25 : 0))
+                    opacity: Math.max(0.84, 1.0 - 0.14 * handle.glassReveal)
+                    Behavior on press { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
                 }
             }
 

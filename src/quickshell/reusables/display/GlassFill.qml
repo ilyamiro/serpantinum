@@ -31,6 +31,7 @@ Item {
         if (role === "thumb") return 4.0;
         if (role === "well") return 3.0;
         if (isAccent) return 2.0;
+        if (role === "segment") return 1.0;
         if (role === "elevated") return 1.0;
         return 0.0;
     }
@@ -47,6 +48,13 @@ Item {
         if (role === "thumb") {
             const a = ThemeBackend.isLightTheme ? 0.96 : (ThemeBackend.glassTinted ? 0.96 : 0.94);
             return Qt.rgba(1, 1, 1, Math.min(0.99, a + interaction * 0.04));
+        }
+        if (role === "segment") {
+            const a = ThemeBackend.isLightTheme
+                ? (ThemeBackend.glassTinted ? 0.92 : 0.88)
+                : (ThemeBackend.glassTinted ? 0.34 : 0.30);
+            const boost = interaction * (ThemeBackend.isLightTheme ? 0.06 : 0.08);
+            return Qt.rgba(1, 1, 1, Math.min(ThemeBackend.isLightTheme ? 0.96 : 0.44, a + boost));
         }
         if (role === "hover") {
             const base = ThemeBackend.glassPlatterHover;

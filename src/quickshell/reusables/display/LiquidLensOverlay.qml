@@ -16,8 +16,8 @@ Item {
     property real sampleY: y
     property real sampleWidth: width
     property real sampleHeight: height
-    property real glassPad: 6
-    property real shadowAmt: 0.34
+    property real glassPad: 4
+    property real shadowAmt: 0.0
     property real energy: activeAmount
     property real motion: 0
     property real morph: 0
