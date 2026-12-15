@@ -341,7 +341,7 @@ Item {
                                 IconButton {
                                     Layout.alignment: Qt.AlignHCenter
                                     size: s(48)
-                                    cornerRadius: ThemeBackend.liquidGlass ? ThemeBackend.concentricRadius(ThemeBackend.borderRadius, s(8)) : ThemeBackend.borderRadius
+                                    cornerRadius: ThemeBackend.borderRadius
                                     glassSurface: true
                                     buttonIcon: tile.modelData.icon || ""
                                     iconFontSize: s(22)
@@ -426,7 +426,7 @@ Item {
 
                             implicitHeight: root.controlHeight
                             horizontalPadding: s(12)
-                            cornerRadius: ThemeBackend.liquidGlass ? ThemeBackend.concentricRadius(ThemeBackend.borderRadius, s(4)) : ThemeBackend.borderRadius
+                            cornerRadius: ThemeBackend.borderRadius
                             buttonIcon: chip.modelData.icon || ""
                             iconFontSize: s(15)
                             buttonText: chip.modelData.name || ""
