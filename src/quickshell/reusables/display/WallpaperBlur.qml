@@ -82,6 +82,8 @@ Item {
     Component.onDestruction: unwatchAncestors()
     readonly property bool transitioning: engine ? (engine.transitionProgress > 0.0 && engine.transitionProgress < 1.0) : false
     readonly property bool needsOldLayer: engine !== null && (transitioning || engine.isPreloading || engine.transitionProgress < 1.0)
+    readonly property bool incomingPending: engine !== null && (engine.activeLayer === 0 ? (engine.isVideoA && !engine.snapReadyA) : (engine.isVideoB && !engine.snapReadyB))
+    readonly property bool incomingWaiting: useSharedProvider ? sharedProvider.incomingWaiting : (incomingPending || (sceneLoader.item !== null && sceneLoader.item.newLoading))
     property int frame: 0
 
     property var screenOverride: null
@@ -273,6 +275,11 @@ Item {
     visible: active
     clip: false
 
+    FrameAnimation {
+        running: root.active && root.transitioning
+        onTriggered: if (root.Window.window) root.Window.window.update()
+    }
+
     signal blurUpdateNeeded()
 
     function refreshTexture() {
@@ -301,6 +308,9 @@ Item {
         pokeTrack();
     }
     onLiquidChanged: refreshTexture()
+    onTransitioningChanged: refreshTexture()
+    onNeedsOldLayerChanged: refreshTexture()
+    onIncomingWaitingChanged: refreshTexture()
     onTintChanged: refreshTexture()
     onBlurStrengthChanged: refreshTexture()
 
@@ -479,55 +489,28 @@ Item {
             Item {
                 readonly property Item blurTexture: standardBlurLoader.item ? standardBlurLoader.item.blurTexture : null
                 property alias texture: glassTexture
+                readonly property bool newLoading: localLayers.item !== null && localLayers.item.newLayer.loading
 
                 Loader {
                     id: localLayers
                     active: !root.useSharedProvider && !root.useSharedBlur
                     sourceComponent: Component {
                         Item {
-                            property alias oldLayer: oldLayerItem
-                            property alias newLayer: newLayerItem
+                            readonly property Item oldLayer: root.incomingSlot === 0 ? slotB : slotA
+                            readonly property Item newLayer: root.incomingSlot === 0 ? slotA : slotB
 
-                            Item {
-                                id: oldLayerItem
-                                width: root.screenWidth
-                                height: root.screenHeight
-                                visible: false
-                                layer.enabled: root.needsOldLayer
-                                layer.textureSize: root.textureSize
-                                layer.smooth: true
-
-                                Image {
-                                    anchors.fill: parent
-                                    source: root.needsOldLayer ? root.oldSource : ""
-                                    fillMode: Image.PreserveAspectCrop
-                                    asynchronous: true
-                                    cache: true
-                                    smooth: true
-                                    sourceSize: root.textureSize
-                                    onStatusChanged: root.refreshTexture()
-                                }
+                            WallpaperSlotLayer {
+                                id: slotA
+                                slot: 0
+                                host: root
+                                onImageStatusChanged: root.refreshTexture()
                             }
 
-                            Item {
-                                id: newLayerItem
-                                width: root.screenWidth
-                                height: root.screenHeight
-                                visible: false
-                                layer.enabled: true
-                                layer.textureSize: root.textureSize
-                                layer.smooth: true
-
-                                Image {
-                                    anchors.fill: parent
-                                    source: root.newSource
-                                    fillMode: Image.PreserveAspectCrop
-                                    asynchronous: true
-                                    cache: true
-                                    smooth: true
-                                    sourceSize: root.textureSize
-                                    onStatusChanged: root.refreshTexture()
-                                }
+                            WallpaperSlotLayer {
+                                id: slotB
+                                slot: 1
+                                host: root
+                                onImageStatusChanged: root.refreshTexture()
                             }
                         }
                     }
@@ -560,11 +543,11 @@ Item {
                                     rotation: root.imageRotation
 
                                     readonly property Item activeNewLayer: root.useSharedProvider ? root.sharedProvider.newLayer : (localLayers.item ? localLayers.item.newLayer : null)
-                                    readonly property Item activeOldLayer: root.needsOldLayer ? (root.useSharedProvider ? root.sharedProvider.oldLayer : (localLayers.item ? localLayers.item.oldLayer : null)) : activeNewLayer
+                                    readonly property Item activeOldLayer: (root.needsOldLayer || root.incomingWaiting) ? (root.useSharedProvider ? root.sharedProvider.oldLayer : (localLayers.item ? localLayers.item.oldLayer : null)) : activeNewLayer
                                     property variant oldTex: activeOldLayer
                                     property variant newTex: activeNewLayer
                                     property vector2d itemSize: Qt.vector2d(width, height)
-                                    property real progress: root.engine ? (root.engine.isPreloading ? -1.0 : root.engine.transitionProgress) : 1.0
+                                    property real progress: root.engine ? ((root.engine.isPreloading || root.incomingWaiting) ? -1.0 : root.engine.transitionProgress) : 1.0
                                     property real transitionType: root.engine ? root.engine.activeTransitionType : 0
                                     property vector2d origin: Qt.vector2d(root.engine ? root.engine.transitionOriginX : 0.5, root.engine ? root.engine.transitionOriginY : 0.5)
                                     property vector4d params: Qt.vector4d(root.engine ? (root.engine.activeTransitionType === 8 ? root.engine.hexSize : (root.engine.wipeIsVertical ? 1.0 : 0.0)) : 0.0, root.engine ? root.engine.swipeDirection : 0, root.engine ? root.engine.transitionSeed : 0.0, 0.0)
