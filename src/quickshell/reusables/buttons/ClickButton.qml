@@ -60,6 +60,7 @@ Item {
 
     property real bgOpacity: 1.0
     property real glassTintScale: 1.0
+    readonly property real effectiveRadius: ThemeBackend.glassControlRadius(root.cornerRadius, height)
     readonly property real effectiveBgOpacity: ThemeBackend.liquidGlass ? (root.bgOpacity > 0.01 ? 1.0 : 0.0) : root.bgOpacity
     readonly property bool isAccentButton: !ThemeBackend.isNeutralColor(accentColor)
     readonly property color displayTextColor: {
@@ -73,7 +74,7 @@ Item {
     Rectangle {
         id: btnShape
         anchors.fill: parent
-        radius: root.cornerRadius
+        radius: root.effectiveRadius
         clip: !glass.active
         color: glass.active ? "transparent" : root.withBgOpacity((btnMa.pressed && root.enabled) ? Qt.darker(root.accentColor, 1.28) : (root.isHoveredOrHighlighted ? Qt.darker(root.accentColor, 1.14) : root.accentColor))
         opacity: 1.0
@@ -87,7 +88,7 @@ Item {
             press: (btnMa.pressed && root.enabled) ? 1 : (root.isHoveredOrHighlighted ? 0.35 : 0)
             pulse: Math.min(1, root.flashOpacity * 2.5)
             Behavior on press { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
-            radius: root.cornerRadius
+            radius: root.effectiveRadius
             tintColor: root.accentColor
             tintAmount: ((btnMa.pressed && root.enabled) ? 0.62 : (root.isHoveredOrHighlighted ? 0.52 : 0.44)) * root.effectiveBgOpacity * root.glassTintScale
             Behavior on tintAmount { NumberAnimation { duration: 150 } }

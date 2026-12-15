@@ -371,7 +371,7 @@ Rectangle {
         return stateColor;
     }
     border.width: root.glassActive ? 1 : 0
-    border.color: ThemeBackend.glassHairline
+    border.color: ThemeBackend.glassSubtleBorder
     clip: true
 
     implicitHeight: contentCol.implicitHeight + root.verticalPadding * 2
@@ -414,9 +414,11 @@ Rectangle {
             font.pixelSize: root.s(root.iconFontSize)
             color: {
                 let tc = root._effectiveIconText;
-                return (ThemeBackend.liquidGlass && (0.2126 * tc.r + 0.7152 * tc.g + 0.0722 * tc.b) < 0.5) ? ThemeBackend.text : tc;
+                if (!ThemeBackend.liquidGlass) return tc;
+                if (!ThemeBackend.isNeutralColor(tc)) return tc;
+                return root.dimmed ? ThemeBackend.subtext0 : ThemeBackend.subtext1;
             }
-            opacity: 0.5
+            opacity: ThemeBackend.liquidGlass ? (root.dimmed ? 0.65 : 0.92) : 0.5
         }
     }
 

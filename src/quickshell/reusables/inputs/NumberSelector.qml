@@ -250,7 +250,7 @@ Item {
     Rectangle {
         id: bgShape
         anchors.fill: parent
-        radius: root.cornerRadius
+        radius: ThemeBackend.glassControlRadius(root.cornerRadius, height)
         clip: true
         color: glass.active ? "transparent" : (root.isHoveredOrHighlighted ? Qt.darker(root.baseColor, 1.14) : root.baseColor)
         opacity: root.enabled ? 1.0 : 0.5

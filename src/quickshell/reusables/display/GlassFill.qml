@@ -25,38 +25,40 @@ Item {
 
     readonly property bool active: ThemeBackend.liquidGlass && allowed && tintColor.a > 0.02 && visible && width > 0 && height > 0
     readonly property bool isAccent: role === "accent" || (role === "auto" && !ThemeBackend.isNeutralColor(tintColor))
+    readonly property color resolvedAccent: isAccent ? ThemeBackend.glassAccentColor(tintColor) : tintColor
     readonly property real interaction: Math.max(0, Math.min(1, press + pulse * 0.45))
 
     readonly property color computedFill: {
         if (!active) return "transparent";
         if (role === "well") {
             const w = ThemeBackend.glassWell;
-            const boost = interaction * (ThemeBackend.isLightTheme ? 0.04 : 0.08);
-            return Qt.rgba(w.r, w.g, w.b, Math.min(0.42, w.a + boost));
+            const boost = interaction * (ThemeBackend.isLightTheme ? 0.035 : 0.07);
+            return Qt.rgba(w.r, w.g, w.b, Math.min(0.40, w.a + boost));
         }
         if (role === "hover") {
             const base = ThemeBackend.glassPlatterHover;
             return Qt.rgba(base.r, base.g, base.b, Math.min(0.92, base.a + interaction * 0.08));
         }
         if (isAccent) {
-            const a = Math.min(0.94, Math.max(0.12, tintAmount * 1.45 + interaction * 0.14)) * Math.min(1, tintColor.a);
-            return Qt.rgba(tintColor.r, tintColor.g, tintColor.b, a);
+            const a = Math.min(0.94, Math.max(0.24, tintAmount * 1.48 + interaction * 0.14)) * Math.min(1, tintColor.a);
+            return Qt.rgba(resolvedAccent.r, resolvedAccent.g, resolvedAccent.b, a);
         }
         const elevated = role === "elevated" || shadow > 0;
         const base = elevated ? ThemeBackend.glassPlatterElevated : ThemeBackend.glassPlatter;
-        const boost = interaction * (ThemeBackend.isLightTheme ? 0.24 : 0.11);
-        return Qt.rgba(base.r, base.g, base.b, Math.min(0.90, base.a + boost));
+        const boost = interaction * (ThemeBackend.isLightTheme ? 0.14 : 0.09);
+        return Qt.rgba(base.r, base.g, base.b, Math.min(0.95, base.a + boost));
     }
 
     readonly property color computedBorder: {
         if (!active) return "transparent";
         if (role === "well") {
-            const h = ThemeBackend.glassHairline;
-            return Qt.rgba(h.r, h.g, h.b, Math.min(0.40, h.a + interaction * 0.16));
+            const b = ThemeBackend.glassSubtleBorder;
+            return Qt.rgba(b.r, b.g, b.b, Math.min(0.22, b.a + interaction * 0.08));
         }
-        if (isAccent) return Qt.rgba(1, 1, 1, (ThemeBackend.isLightTheme ? 0.30 : 0.22) * Math.min(1, tintColor.a));
-        const h = ThemeBackend.glassHairline;
-        return Qt.rgba(h.r, h.g, h.b, Math.min(0.36, h.a + interaction * 0.08));
+        if (isAccent) return Qt.rgba(1, 1, 1, (ThemeBackend.isLightTheme ? 0.28 : 0.22) * Math.min(1, tintColor.a));
+        const elevated = role === "elevated" || shadow > 0;
+        const h = elevated ? ThemeBackend.glassHairline : ThemeBackend.glassSubtleBorder;
+        return Qt.rgba(h.r, h.g, h.b, Math.min(0.28, h.a + interaction * 0.07));
     }
 
     readonly property color computedTopFill: {

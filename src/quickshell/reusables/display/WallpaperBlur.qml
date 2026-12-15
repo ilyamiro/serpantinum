@@ -666,7 +666,7 @@ Item {
                                     : Math.max(root.tint, ThemeBackend.glassTinted ? 0.36 : 0.24)
                                 frost: root.clearVariant
                                     ? Math.max(ThemeBackend.glassTinted ? 4.5 : 2.0, root.blurStrength * (ThemeBackend.glassTinted ? 5.5 : 3.0))
-                                    : Math.max(ThemeBackend.glassTinted ? 10.5 : 8.0, root.blurStrength * (ThemeBackend.glassTinted ? 16.0 : 13.5))
+                                    : Math.max(ThemeBackend.glassTinted ? 13.0 : 10.5, root.blurStrength * (ThemeBackend.glassTinted ? 18.0 : 15.5))
                                 rim: root.clearVariant ? Math.max(root.rim, 0.58) : root.rim
                                 saturation: root.clearVariant ? (ThemeBackend.glassTinted ? 1.28 : 1.24) : 1.34
                                 dispersion: root.clearVariant ? (ThemeBackend.glassTinted ? 0.038 : 0.045) : 0.035

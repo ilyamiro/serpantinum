@@ -340,7 +340,7 @@ Item {
                             ? (itemMouseArea.pressed ? ThemeBackend.glassPlatterPressed : (itemMouseArea.containsMouse ? ThemeBackend.glassPlatterHover : ThemeBackend.glassPlatter))
                             : Qt.alpha(itemMouseArea.containsMouse ? Qt.lighter(ThemeBackend.surface1, 1.04) : ThemeBackend.surface1, ThemeBackend.elementOpacity)
                         border.width: ThemeBackend.liquidGlass ? 1 : 0
-                        border.color: ThemeBackend.glassHairline
+                        border.color: ThemeBackend.glassSubtleBorder
                         clip: true
 
                         Behavior on color { ColorAnimation { duration: 150; easing.type: Easing.OutCubic } }
@@ -532,7 +532,7 @@ Item {
                         anchors.margins: Scaler.s(8)
                         color: ThemeBackend.liquidGlass ? ThemeBackend.glassPlatter : Qt.alpha(ThemeBackend.surface1, ThemeBackend.elementOpacity)
                         border.width: ThemeBackend.liquidGlass ? 1 : 0
-                        border.color: ThemeBackend.glassHairline
+                        border.color: ThemeBackend.glassSubtleBorder
                         radius: root.viewerRadius
                         clip: true
 

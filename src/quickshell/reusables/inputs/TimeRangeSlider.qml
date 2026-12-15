@@ -74,7 +74,7 @@ Item {
             radius: height / 2
             color: ThemeBackend.liquidGlass ? ThemeBackend.glassWell : Qt.alpha(root.trackColor, ThemeBackend.elementOpacity)
             border.width: ThemeBackend.liquidGlass ? 1 : 0
-            border.color: ThemeBackend.glassHairline
+            border.color: ThemeBackend.glassSubtleBorder
             clip: true
 
             Repeater {

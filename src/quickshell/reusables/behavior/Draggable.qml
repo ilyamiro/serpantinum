@@ -197,7 +197,7 @@ Item {
         radius: root.cornerRadius
         color: ThemeBackend.liquidGlass ? ThemeBackend.glassWell : root.backgroundColor
         border.width: ThemeBackend.liquidGlass ? 1 : 0
-        border.color: ThemeBackend.glassHairline
+        border.color: ThemeBackend.glassSubtleBorder
         opacity: root.enabled ? 1.0 : 0.5
         clip: true
 

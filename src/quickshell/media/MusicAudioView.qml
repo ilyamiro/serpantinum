@@ -28,7 +28,7 @@ Item {
             radius: ThemeBackend.borderRadius
             color: ThemeBackend.liquidGlass ? ThemeBackend.glassPlatter : Qt.alpha(ThemeBackend.surface0 || "#313244", ThemeBackend.elementOpacity)
             border.width: ThemeBackend.liquidGlass ? 1 : 0
-            border.color: ThemeBackend.glassHairline
+            border.color: ThemeBackend.glassSubtleBorder
 
             Item {
                 id: balanceControl
@@ -89,7 +89,7 @@ Item {
                         radius: height / 2
                         color: ThemeBackend.liquidGlass ? ThemeBackend.glassWell : Qt.alpha(ThemeBackend.surface2 || "#585b70", ThemeBackend.elementOpacity)
                         border.width: ThemeBackend.liquidGlass ? 1 : 0
-                        border.color: ThemeBackend.glassHairline
+                        border.color: ThemeBackend.glassSubtleBorder
                         clip: true
 
                         Item {

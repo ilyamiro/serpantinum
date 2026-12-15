@@ -1369,11 +1369,11 @@ Item {
         scale: 0.95 + (0.05 * introBase)
 
         Rectangle {
-            readonly property real glassPad: ThemeBackend.liquidGlass ? root.s(8) : 0
+            readonly property real windowRadius: (ThemeBackend.liquidGlass && ThemeBackend.borderRadius > 0) ? Math.max(ThemeBackend.clampedBorderRadius, root.s(18)) : ThemeBackend.clampedBorderRadius
             anchors.fill: parent
-            radius: ThemeBackend.clampedBorderRadius
-            color: (ThemeBackend.liquidGlass && mainBgBlur.active) ? "transparent" : (ThemeBackend.liquidGlass ? ThemeBackend.glassContentPane : Qt.alpha(ThemeBackend.base, ThemeBackend.elementOpacity))
-            border.width: ThemeBackend.liquidGlass && !mainBgBlur.active ? 1 : 0
+            radius: windowRadius
+            color: ThemeBackend.liquidGlass ? ThemeBackend.glassContentPane : Qt.alpha(ThemeBackend.base, ThemeBackend.elementOpacity)
+            border.width: ThemeBackend.liquidGlass ? 1 : 0
             border.color: ThemeBackend.glassHairline
             property Item glassBackdropItem: mainBgBlur
 
@@ -1381,7 +1381,7 @@ Item {
                 id: mainBgBlur
                 z: -1
                 anchors.fill: parent
-                surfaceEnabled: root.visible
+                surfaceEnabled: root.visible && !ThemeBackend.liquidGlass
                 topLeftRadius: parent.topLeftRadius
                 topRightRadius: parent.topRightRadius
                 bottomLeftRadius: parent.bottomLeftRadius
@@ -1396,10 +1396,11 @@ Item {
             GuideContent {
                 id: contentArea
                 popup: root
-                x: I18n.rtl ? parent.glassPad : (sidebar.width + parent.glassPad * 2)
-                y: parent.glassPad
-                width: Math.max(0, parent.width - sidebar.width - parent.glassPad * 3)
-                height: Math.max(0, parent.height - parent.glassPad * 2)
+                outerRadius: parent.windowRadius
+                x: I18n.rtl ? 0 : (sidebar.width + sidebar.insetPad)
+                y: 0
+                width: Math.max(0, parent.width - sidebar.width - sidebar.insetPad)
+                height: parent.height
             }
         }
     }

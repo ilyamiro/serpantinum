@@ -33,7 +33,7 @@ Item {
         id: statusBlur
         z: -1
         anchors.fill: parent
-        radius: ThemeBackend.borderRadius
+        radius: ThemeBackend.glassControlRadius(ThemeBackend.borderRadius, height)
         glassVariant: "clear"
         standalone: true
         screenOverride: el.ctx ? el.ctx.surface.screen : null

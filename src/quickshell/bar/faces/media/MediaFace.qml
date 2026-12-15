@@ -328,7 +328,7 @@ BarFaceBase {
                                 radius: root.s(root.isCompact ? 9 : 10)
                                 color: ThemeBackend.liquidGlass ? (root.hasArt ? "transparent" : ThemeBackend.glassPlatter) : (root.isCompact ? Qt.lighter(ThemeBackend.surface1, 1.1) : ThemeBackend.surface1)
                                 border.width: ThemeBackend.liquidGlass ? 1 : 0
-                                border.color: ThemeBackend.glassHairline
+                                border.color: ThemeBackend.glassSubtleBorder
                                 clip: !root.isChristmas
                                 anchors.verticalCenter: parent.verticalCenter
 
@@ -530,7 +530,7 @@ BarFaceBase {
                     radius: root.s(root.isCompact ? 7 : 8)
                     color: ThemeBackend.liquidGlass ? (isMediaActive && root.activeArtUrl !== "" ? "transparent" : ThemeBackend.glassPlatter) : (root.isCompact ? Qt.lighter(ThemeBackend.surface1, 1.1) : ThemeBackend.surface1)
                     border.width: ThemeBackend.liquidGlass ? 1 : 0
-                    border.color: ThemeBackend.glassHairline
+                    border.color: ThemeBackend.glassSubtleBorder
                     clip: !root.isChristmas
 
                     Text {

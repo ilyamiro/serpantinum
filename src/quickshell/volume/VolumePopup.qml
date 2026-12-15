@@ -364,7 +364,7 @@ HostedPanel {
                                 anchors.fill: parent
                                 radius: ThemeBackend.borderRadius
                                 color: ThemeBackend.liquidGlass ? ThemeBackend.glassPlatter : (Festive.decorations ? Qt.tint(ThemeBackend.base, Qt.rgba(Festive.green.r, Festive.green.g, Festive.green.b, 0.10)) : ThemeBackend.base)
-                                border.color: ThemeBackend.liquidGlass ? ThemeBackend.glassHairline : (window.activeMute ? window.displayMuteColor : Qt.lighter(window.displayTabColor, 1.1))
+                                border.color: ThemeBackend.liquidGlass ? ThemeBackend.glassSubtleBorder : (window.activeMute ? window.displayMuteColor : Qt.lighter(window.displayTabColor, 1.1))
                                 border.width: ThemeBackend.liquidGlass ? 1 : (Festive.decorations ? 0 : 2)
                                 clip: true
                                 Behavior on border.color { ColorAnimation { duration: 250 } }
@@ -878,7 +878,7 @@ HostedPanel {
                                             ? Qt.tint(isHovered ? ThemeBackend.surface1 : ThemeBackend.surface0, Qt.rgba(Festive.green.r, Festive.green.g, Festive.green.b, isHovered ? 0.12 : 0.08))
                                             : (isHovered ? ThemeBackend.surface1 : ThemeBackend.surface0)))
                                 border.width: ThemeBackend.liquidGlass ? 1 : 0
-                                border.color: isActiveNode ? Qt.alpha(window.displayTabColor, 0.55) : ThemeBackend.glassHairline
+                                border.color: isActiveNode ? Qt.alpha(window.displayTabColor, 0.55) : ThemeBackend.glassSubtleBorder
                                 Behavior on color { ColorAnimation { duration: 200 } }
 
                                 MouseArea {

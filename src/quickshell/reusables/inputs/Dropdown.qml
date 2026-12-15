@@ -261,7 +261,7 @@ Item {
     Rectangle {
         id: mainBtn
         anchors.fill: parent
-        radius: root.cornerRadius
+        radius: ThemeBackend.glassControlRadius(root.cornerRadius, height)
         color: glass.active ? "transparent" : ((root.isOpen || root.isHoveredOrHighlighted) ? root.hoverColor : root.baseColor)
         opacity: root.enabled ? 1.0 : 0.5
 
@@ -271,6 +271,7 @@ Item {
         GlassFill {
             id: glass
             anchors.fill: parent
+            role: "well"
             radius: parent.radius
             tintColor: (root.isOpen || root.isHoveredOrHighlighted) ? root.hoverColor : root.baseColor
             tintAmount: (root.isOpen || root.isHoveredOrHighlighted) ? 0.36 : 0.26

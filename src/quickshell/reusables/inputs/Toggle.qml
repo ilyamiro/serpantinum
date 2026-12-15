@@ -90,10 +90,10 @@ Item {
             implicitHeight: root.trackHeight
             radius: Math.min(height / 2, root.cornerRadius)
             color: ThemeBackend.liquidGlass
-                ? (root.checked ? root.accentColor : (root.isHoveredOrHighlighted ? ThemeBackend.glassPlatter : ThemeBackend.glassWell))
+                ? (root.checked ? ThemeBackend.glassAccentColor(root.accentColor) : (root.isHoveredOrHighlighted ? ThemeBackend.glassPlatter : ThemeBackend.glassWell))
                 : (root.checked ? root.accentColor : (root.isHoveredOrHighlighted ? Qt.lighter(root.baseColor, 1.2) : root.baseColor))
             border.width: ThemeBackend.liquidGlass && !root.checked ? 1 : 0
-            border.color: ThemeBackend.glassHairline
+            border.color: ThemeBackend.glassSubtleBorder
             opacity: root.enabled ? 1.0 : 0.5
             Layout.alignment: Qt.AlignVCenter
 

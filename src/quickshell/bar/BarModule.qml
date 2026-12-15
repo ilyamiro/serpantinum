@@ -90,7 +90,7 @@ Rectangle {
             ? (distinctPills ? (ThemeBackend.liquidGlass ? ThemeBackend.glassPlatter : Qt.alpha(Qt.darker(ThemeBackend.surface0, 1.15), root.barOpacity)) : "transparent")
             : Qt.alpha(ThemeBackend.base, root.barOpacity))
     border.width: !isGrouped && ThemeBackend.liquidGlass && isSolid && distinctPills ? 1 : 0
-    border.color: ThemeBackend.glassHairline
+    border.color: ThemeBackend.glassSubtleBorder
     clip: true
 
     WallpaperBlur {

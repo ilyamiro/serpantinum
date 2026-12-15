@@ -289,7 +289,7 @@ FocusScope {
         Rectangle {
             id: bgShape
             anchors.fill: parent
-            radius: root.cornerRadius
+            radius: ThemeBackend.glassControlRadius(root.cornerRadius, height)
             clip: true
             opacity: root.enabled ? 1.0 : 0.5
             readonly property color stateColor: {
@@ -331,7 +331,7 @@ FocusScope {
             anchors.verticalCenter: parent.verticalCenter
             size: root.lockButtonSize
             iconSize: Math.round(root.lockButtonSize * 0.72)
-            cornerRadius: Math.max(4, root.cornerRadius - 4)
+            cornerRadius: ThemeBackend.liquidGlass ? Math.max(0, bgShape.radius - 4) : Math.max(4, root.cornerRadius - 4)
 
             property real busyRotation: 0.0
             property real spinBlur: 0.0

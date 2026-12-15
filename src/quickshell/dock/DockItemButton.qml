@@ -197,7 +197,7 @@ Item {
                     ? (btnMa.pressed ? ThemeBackend.glassPlatterPressed : (btnMa.containsMouse ? ThemeBackend.glassPlatterHover : ThemeBackend.glassPlatter))
                     : Qt.alpha(btnMa.pressed ? Qt.darker(dockButton.btnColor, 1.12) : (btnMa.containsMouse ? Qt.lighter(dockButton.btnColor, 1.12) : dockButton.btnColor), ThemeBackend.elementOpacity))
             border.width: ThemeBackend.liquidGlass && !dockWindow.dockIconsOnly ? 1 : 0
-            border.color: ThemeBackend.glassHairline
+            border.color: ThemeBackend.glassSubtleBorder
 
             Behavior on color {
                 ColorAnimation { duration: 150 }

@@ -669,7 +669,7 @@ Item {
                     ? (ThemeBackend.liquidGlass ? ThemeBackend.glassPlatter : Qt.alpha(Qt.darker(ThemeBackend.surface0, 1.15), (barWindow && barWindow.barOpacity !== undefined) ? barWindow.barOpacity : 1.0))
                     : Qt.alpha(ThemeBackend.base, (barWindow && barWindow.barOpacity !== undefined) ? barWindow.barOpacity : 1.0))
             border.width: ThemeBackend.liquidGlass && contentWrapper.isSolid && contentWrapper.distinctPills ? 1 : 0
-            border.color: ThemeBackend.glassHairline
+            border.color: ThemeBackend.glassSubtleBorder
             radius: ThemeBackend.borderRadius
             property Item blurSurface: groupBlur
 

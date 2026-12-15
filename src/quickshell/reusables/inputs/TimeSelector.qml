@@ -285,7 +285,7 @@ Item {
     Rectangle {
         id: bgShape
         anchors.fill: parent
-        radius: root.cornerRadius
+        radius: ThemeBackend.glassControlRadius(root.cornerRadius, height)
         color: glass.active ? "transparent" : root.baseColor
         clip: true
         opacity: root.enabled ? 1.0 : 0.5

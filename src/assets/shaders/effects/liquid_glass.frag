@@ -312,14 +312,17 @@ void main() {
     float tintLuma = dot(tcol, vec3(0.2126, 0.7152, 0.0722));
     float isLight = step(0.5, tintLuma);
 
+    float hiDamp = mix(1.0 / (1.0 + max(0.0, l - 0.48) * 0.65), 1.0, isLight);
+    col *= hiDamp;
+
     vec3 darkVeil = mix(vec3(0.07, 0.08, 0.11), tcol, 0.48);
     vec3 lightVeil = mix(vec3(0.96, 0.97, 0.99), tcol, 0.40);
     vec3 veil = mix(darkVeil, lightVeil, isLight);
 
-    float regDarkA = clamp(tintAmount + 0.18 * l, 0.20, 0.50);
-    float clrDarkA = clamp(tintAmount * 0.50 + 0.10 * l, 0.06, 0.24);
-    float regLightA = clamp(tintAmount + 0.16 + 0.28 * (1.0 - l), 0.40, 0.70);
-    float clrLightA = clamp(tintAmount * 0.50 + 0.09 + 0.20 * (1.0 - l), 0.16, 0.38);
+    float regDarkA = clamp(tintAmount + 0.34 * smoothstep(0.22, 0.88, l), 0.22, 0.68);
+    float clrDarkA = clamp(tintAmount * 0.52 + 0.24 * smoothstep(0.32, 0.92, l), 0.08, 0.40);
+    float regLightA = clamp(tintAmount + 0.18 + 0.36 * smoothstep(0.12, 0.78, 1.0 - l), 0.42, 0.78);
+    float clrLightA = clamp(tintAmount * 0.52 + 0.10 + 0.28 * smoothstep(0.18, 0.85, 1.0 - l), 0.18, 0.48);
     float veilA = mix(mix(regDarkA, clrDarkA, clear), mix(regLightA, clrLightA, clear), isLight);
 
     vec3 body = mix(col, veil, veilA);
@@ -331,7 +334,7 @@ void main() {
     float hair = exp(-t / 1.05);
     float wide = exp(-t / 4.2);
     float rimScale = rim * mix(1.0, 0.68, isLight) * mix(1.0, 1.18, clear);
-    float edgeHi = (hair * (0.20 + 0.80 * spec) + wide * 0.09 * (0.30 + spec)) * rimScale * (1.0 + 0.35 * near + 0.65 * energy);
+    float edgeHi = (hair * (0.14 + 0.86 * spec) + wide * 0.09 * (0.28 + spec)) * rimScale * (1.0 + 0.35 * near + 0.65 * energy);
     float broad = exp(-t / (bz * 0.42)) * pow(max(facing, 0.0), 2.2) * BROAD_SPEC * rimScale * (1.0 + 0.35 * near);
     float topFactor = fieldInfo.x > 0.5
         ? max(-g.y, 0.0) * (1.0 - smoothstep(0.0, bz * 1.6, t))

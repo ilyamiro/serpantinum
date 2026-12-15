@@ -25,7 +25,7 @@ Rectangle {
     readonly property color hoverFill: Qt.alpha(ThemeBackend.text, 0.06)
 
     function itemRadius(h) {
-        return Math.min(h / 2, ThemeBackend.borderRadius);
+        return ThemeBackend.liquidGlass ? ThemeBackend.glassControlRadius(ThemeBackend.borderRadius, h) : Math.min(h / 2, ThemeBackend.borderRadius);
     }
 
     component SubRow: Rectangle {
@@ -40,7 +40,7 @@ Rectangle {
         Layout.preferredHeight: sidebar.subH
         radius: sidebar.itemRadius(height)
 
-        readonly property color fg: isCurrent ? sidebar.activeColor : (subMa.containsMouse ? ThemeBackend.text : sidebar.idleColor)
+        readonly property color fg: isCurrent ? (ThemeBackend.liquidGlass ? ThemeBackend.text : sidebar.activeColor) : (subMa.containsMouse ? ThemeBackend.text : sidebar.idleColor)
         color: (!isCurrent && subMa.containsMouse) ? (ThemeBackend.liquidGlass ? ThemeBackend.glassPlatterHover : sidebar.hoverFill) : "transparent"
         Behavior on color { ColorAnimation { duration: 90 } }
 
@@ -111,18 +111,19 @@ Rectangle {
         return pos;
     }
 
-    readonly property real insetPad: ThemeBackend.liquidGlass ? popup.s(8) : 0
+    readonly property real insetPad: ThemeBackend.liquidGlass ? popup.s(10) : 0
+    z: ThemeBackend.liquidGlass ? 2 : 0
     x: I18n.rtl ? (parent.width - width - insetPad) : insetPad
     anchors.top: parent.top
     anchors.bottom: parent.bottom
     anchors.topMargin: insetPad
     anchors.bottomMargin: insetPad
     width: popup.compact ? popup.s(64) : popup.s(232)
-    color: ThemeBackend.liquidGlass ? ThemeBackend.glassPlatter : Qt.alpha(ThemeBackend.surface0, 0.4)
-    border.width: ThemeBackend.liquidGlass ? 1 : 0
+    color: (ThemeBackend.liquidGlass && sidebarBlur.active) ? "transparent" : (ThemeBackend.liquidGlass ? ThemeBackend.glassPlatter : Qt.alpha(ThemeBackend.surface0, 0.4))
+    border.width: ThemeBackend.liquidGlass && !sidebarBlur.active ? 1 : 0
     border.color: ThemeBackend.glassHairline
 
-    readonly property real insetRadius: ThemeBackend.concentricRadius(ThemeBackend.clampedBorderRadius, popup.s(8))
+    readonly property real insetRadius: ThemeBackend.concentricRadius(parent ? parent.radius : ThemeBackend.clampedBorderRadius, insetPad)
     topLeftRadius: ThemeBackend.liquidGlass ? insetRadius : (!I18n.rtl ? ThemeBackend.clampedBorderRadius : 0)
     bottomLeftRadius: ThemeBackend.liquidGlass ? insetRadius : (!I18n.rtl ? ThemeBackend.clampedBorderRadius : 0)
     topRightRadius: ThemeBackend.liquidGlass ? insetRadius : (I18n.rtl ? ThemeBackend.clampedBorderRadius : 0)
@@ -133,6 +134,31 @@ Rectangle {
     opacity: popup.introSidebar
     transform: Translate {
         x: (I18n.rtl ? popup.s(30) : popup.s(-30)) * (1.0 - popup.introSidebar)
+        onXChanged: if (ThemeBackend.liquidGlass && sidebarBlur.active) sidebarBlur.pokeTrack()
+    }
+
+    Rectangle {
+        z: -2
+        anchors.fill: parent
+        anchors.topMargin: popup.s(4)
+        anchors.bottomMargin: -popup.s(4)
+        anchors.leftMargin: -popup.s(2)
+        anchors.rightMargin: -popup.s(2)
+        radius: sidebar.insetRadius
+        color: Qt.rgba(0, 0, 0, ThemeBackend.isLightTheme ? 0.08 : 0.26)
+        visible: ThemeBackend.liquidGlass && sidebarBlur.active
+    }
+
+    WallpaperBlur {
+        id: sidebarBlur
+        z: -1
+        anchors.fill: parent
+        standalone: true
+        surfaceEnabled: ThemeBackend.liquidGlass && popup.visible
+        topLeftRadius: sidebar.topLeftRadius
+        topRightRadius: sidebar.topRightRadius
+        bottomLeftRadius: sidebar.bottomLeftRadius
+        bottomRightRadius: sidebar.bottomRightRadius
     }
 
     ColumnLayout {
@@ -191,9 +217,9 @@ Rectangle {
                 id: activeHighlight
                 z: -1
                 radius: sidebar.itemRadius(height)
-                color: ThemeBackend.liquidGlass ? Qt.alpha(sidebar.activeColor, 0.24) : Qt.alpha(sidebar.activeColor, 0.16)
+                color: ThemeBackend.liquidGlass ? ThemeBackend.glassPlatterElevated : Qt.alpha(sidebar.activeColor, 0.16)
                 border.width: ThemeBackend.liquidGlass ? 1 : 0
-                border.color: Qt.alpha(sidebar.activeColor, 0.42)
+                border.color: ThemeBackend.glassHairline
                 property bool ready: false
                 Timer { interval: 500; running: true; onTriggered: activeHighlight.ready = true }
 
@@ -281,7 +307,7 @@ Rectangle {
                             Layout.rightMargin: popup.s(10)
                             Layout.preferredHeight: 1
                             visible: !!tabDelegate.modelData.separatorBefore
-                            color: Qt.alpha(ThemeBackend.surface2, 0.4)
+                            color: ThemeBackend.liquidGlass ? ThemeBackend.glassSubtleBorder : Qt.alpha(ThemeBackend.surface2, 0.4)
                         }
 
                         Rectangle {
@@ -291,7 +317,7 @@ Rectangle {
                             radius: sidebar.itemRadius(height)
                             property bool active: false
                             Component.onCompleted: active = Qt.binding(() => tabDelegate.hasSubtabs ? (sidebar.curTab === tabDelegate.tabIndex && !tabDelegate.isExpanded) : (sidebar.curTab === tabDelegate.tabIndex))
-                            readonly property color fg: active ? sidebar.activeColor : (headerMa.containsMouse ? ThemeBackend.text : sidebar.idleColor)
+                            readonly property color fg: active ? (ThemeBackend.liquidGlass ? ThemeBackend.text : sidebar.activeColor) : (headerMa.containsMouse ? ThemeBackend.text : sidebar.idleColor)
                             color: (!active && headerMa.containsMouse) ? (ThemeBackend.liquidGlass ? ThemeBackend.glassPlatterHover : sidebar.hoverFill) : "transparent"
                             Behavior on color { ColorAnimation { duration: 90 } }
 

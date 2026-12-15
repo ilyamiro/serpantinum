@@ -155,7 +155,7 @@ Item {
 
                                     color: ThemeBackend.liquidGlass ? ThemeBackend.glassWell : Qt.rgba((ThemeBackend.surface0 ? ThemeBackend.surface0.r : 0.2), (ThemeBackend.surface0 ? ThemeBackend.surface0.g : 0.2), (ThemeBackend.surface0 ? ThemeBackend.surface0.b : 0.3), 0.7 * ThemeBackend.elementOpacity)
                                     border.width: ThemeBackend.liquidGlass ? 1 : 0
-                                    border.color: ThemeBackend.glassHairline
+                                    border.color: ThemeBackend.glassSubtleBorder
 
                                     layer.enabled: root.active && eqView.visible && width > 0 && height > 0
                                     layer.effect: MultiEffect {

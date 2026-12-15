@@ -211,12 +211,13 @@ FocusScope {
     }
 
     property real bgOpacity: 1.0
+    readonly property real effectiveRadius: root.multiLine ? root.cornerRadius : ThemeBackend.glassControlRadius(root.cornerRadius, height)
     function withBgOpacity(c) { return Qt.rgba(c.r, c.g, c.b, c.a * root.bgOpacity); }
 
     Rectangle {
         id: bgShape
         anchors.fill: parent
-        radius: root.cornerRadius
+        radius: root.effectiveRadius
         clip: true
         opacity: root.enabled ? 1.0 : 0.5
         color: glass.active ? "transparent" : root.withBgOpacity(root.isHoveredOrHighlighted ? Qt.darker(root.baseColor, 1.14) : root.baseColor)

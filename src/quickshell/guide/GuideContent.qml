@@ -8,6 +8,7 @@ import "../reusables/buttons"
 Item {
     id: contentArea
     required property var popup
+    property real outerRadius: ThemeBackend.clampedBorderRadius
     property alias searchInput: searchField
     property alias searchResults: resultsList
     function currentActiveItem() {
@@ -139,18 +140,6 @@ Item {
     scale: 0.95 + (0.05 * popup.introContent)
     transform: Translate { y: popup.s(20) * (1.0 - popup.introContent) }
 
-    readonly property real paneRadius: ThemeBackend.concentricRadius(ThemeBackend.clampedBorderRadius, popup.s(8))
-
-    Rectangle {
-        anchors.fill: parent
-        z: -1
-        visible: ThemeBackend.liquidGlass
-        radius: contentArea.paneRadius
-        color: ThemeBackend.glassContentPane
-        border.width: 1
-        border.color: ThemeBackend.glassHairline
-    }
-
     Item {
         id: body
         anchors.top: parent.top
@@ -242,10 +231,10 @@ Item {
         anchors.fill: parent
         color: ThemeBackend.liquidGlass ? "transparent" : Qt.alpha(ThemeBackend.base, ThemeBackend.elementOpacity)
         clip: ThemeBackend.liquidGlass
-        topRightRadius: ThemeBackend.liquidGlass ? contentArea.paneRadius : (!I18n.rtl ? ThemeBackend.clampedBorderRadius : 0)
-        bottomRightRadius: ThemeBackend.liquidGlass ? contentArea.paneRadius : (!I18n.rtl ? ThemeBackend.clampedBorderRadius : 0)
-        topLeftRadius: ThemeBackend.liquidGlass ? contentArea.paneRadius : (I18n.rtl ? ThemeBackend.clampedBorderRadius : 0)
-        bottomLeftRadius: ThemeBackend.liquidGlass ? contentArea.paneRadius : (I18n.rtl ? ThemeBackend.clampedBorderRadius : 0)
+        topRightRadius: !I18n.rtl ? contentArea.outerRadius : 0
+        bottomRightRadius: !I18n.rtl ? contentArea.outerRadius : 0
+        topLeftRadius: I18n.rtl ? contentArea.outerRadius : 0
+        bottomLeftRadius: I18n.rtl ? contentArea.outerRadius : 0
         property real reveal: popup.searchActive ? 1.0 : 0.0
         Behavior on reveal { NumberAnimation { duration: 250; easing.type: Easing.OutQuint } }
         visible: popup.searchActive || reveal > 0.001

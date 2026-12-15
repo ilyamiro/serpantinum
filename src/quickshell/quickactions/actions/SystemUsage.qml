@@ -213,7 +213,7 @@ Item {
                     radius: root.s(14)
                     color: ThemeBackend.liquidGlass ? ThemeBackend.glassPlatter : root.alpha(root.cSurface1, 0.5 * ThemeBackend.elementOpacity)
                     border.width: ThemeBackend.liquidGlass ? 1 : 0
-                    border.color: ThemeBackend.glassHairline
+                    border.color: ThemeBackend.glassSubtleBorder
 
                     RowLayout {
                         anchors.fill: parent
@@ -248,7 +248,7 @@ Item {
                     radius: root.s(14)
                     color: ThemeBackend.liquidGlass ? ThemeBackend.glassPlatter : root.alpha(root.cSurface1, 0.5 * ThemeBackend.elementOpacity)
                     border.width: ThemeBackend.liquidGlass ? 1 : 0
-                    border.color: ThemeBackend.glassHairline
+                    border.color: ThemeBackend.glassSubtleBorder
 
                     RowLayout {
                         anchors.fill: parent

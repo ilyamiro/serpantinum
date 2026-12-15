@@ -112,12 +112,14 @@ Item {
     onFontPixelSizeChanged: recalculateLayout()
 
     property real bgOpacity: 1.0
+    property bool glassAccentThumb: false
+    readonly property real effectiveRadius: ThemeBackend.glassControlRadius(root.cornerRadius, height)
     function withBgOpacity(c) { return Qt.rgba(c.r, c.g, c.b, c.a * root.bgOpacity); }
 
     Rectangle {
         id: bgShape
         anchors.fill: parent
-        radius: root.cornerRadius
+        radius: root.effectiveRadius
         color: ThemeBackend.liquidGlass ? "transparent" : root.withBgOpacity(root.baseColor)
         clip: !baseGlass.active && !bgShape.lensGlassActive
         opacity: root.enabled ? 1.0 : 0.5
@@ -133,7 +135,7 @@ Item {
             anchors.fill: parent
             allowed: root.bgOpacity > 0.01
             role: "well"
-            radius: root.cornerRadius
+            radius: root.effectiveRadius
             tintColor: root.baseColor
             tintAmount: 0.22 * (ThemeBackend.liquidGlass ? (root.bgOpacity > 0.01 ? 1.0 : 0.0) : root.bgOpacity)
         }
@@ -141,10 +143,10 @@ Item {
         readonly property Item currentTabItem: (root.itemsRevision >= 0 && tabsRepeater && root.options && root.currentIndex >= 0 && root.currentIndex < tabsRepeater.count)
             ? tabsRepeater.itemAt(root.currentIndex)
             : null
-        readonly property real hlTopLeftRadius: (!I18n.rtl ? root.currentIndex === 0 : root.currentIndex === root.options.length - 1) ? root.cornerRadius : root.smallRadius
-        readonly property real hlBottomLeftRadius: (!I18n.rtl ? root.currentIndex === 0 : root.currentIndex === root.options.length - 1) ? root.cornerRadius : root.smallRadius
-        readonly property real hlTopRightRadius: (!I18n.rtl ? root.currentIndex === root.options.length - 1 : root.currentIndex === 0) ? root.cornerRadius : root.smallRadius
-        readonly property real hlBottomRightRadius: (!I18n.rtl ? root.currentIndex === root.options.length - 1 : root.currentIndex === 0) ? root.cornerRadius : root.smallRadius
+        readonly property real hlTopLeftRadius: (!I18n.rtl ? root.currentIndex === 0 : root.currentIndex === root.options.length - 1) ? root.effectiveRadius : root.smallRadius
+        readonly property real hlBottomLeftRadius: (!I18n.rtl ? root.currentIndex === 0 : root.currentIndex === root.options.length - 1) ? root.effectiveRadius : root.smallRadius
+        readonly property real hlTopRightRadius: (!I18n.rtl ? root.currentIndex === root.options.length - 1 : root.currentIndex === 0) ? root.effectiveRadius : root.smallRadius
+        readonly property real hlBottomRightRadius: (!I18n.rtl ? root.currentIndex === root.options.length - 1 : root.currentIndex === 0) ? root.effectiveRadius : root.smallRadius
 
         readonly property bool lensGlassActive: activeTabHighlightLoader.item !== null && activeTabHighlightLoader.item.glassActive
 
@@ -178,17 +180,19 @@ Item {
             sourceComponent: Component {
                 GlassLens {
                     readonly property real inset: Math.min(3, Math.max(2, Math.round(bgShape.height * 0.08)))
+                    readonly property real thumbRadius: root.effectiveRadius <= 0 ? 0 : Math.min(targetHeight / 2, Math.max(2, root.effectiveRadius - inset))
                     shown: bgShape.currentTabItem !== null
                     targetX: bgShape.currentTabItem ? (bgShape.currentTabItem.x + inset) : 0
                     targetY: inset
                     targetWidth: bgShape.currentTabItem ? Math.max(0, bgShape.currentTabItem.width - inset * 2) : 0
                     targetHeight: Math.max(0, bgShape.height - inset * 2)
-                    topLeftRadius: bgShape.hlTopLeftRadius <= 0 ? 0 : Math.min(bgShape.hlTopLeftRadius, Math.max(2, bgShape.hlTopLeftRadius - inset))
-                    bottomLeftRadius: bgShape.hlBottomLeftRadius <= 0 ? 0 : Math.min(bgShape.hlBottomLeftRadius, Math.max(2, bgShape.hlBottomLeftRadius - inset))
-                    topRightRadius: bgShape.hlTopRightRadius <= 0 ? 0 : Math.min(bgShape.hlTopRightRadius, Math.max(2, bgShape.hlTopRightRadius - inset))
-                    bottomRightRadius: bgShape.hlBottomRightRadius <= 0 ? 0 : Math.min(bgShape.hlBottomRightRadius, Math.max(2, bgShape.hlBottomRightRadius - inset))
-                    tintColor: root.accentColor
-                    tintAmount: 0.4
+                    topLeftRadius: thumbRadius
+                    bottomLeftRadius: thumbRadius
+                    topRightRadius: thumbRadius
+                    bottomRightRadius: thumbRadius
+                    role: (root.glassAccentThumb && !ThemeBackend.isNeutralColor(root.accentColor)) ? "accent" : "elevated"
+                    tintColor: root.glassAccentThumb ? root.accentColor : ThemeBackend.surface1
+                    tintAmount: root.glassAccentThumb ? 0.44 : 0.35
                     shadow: 1
                     restPress: 0.35
                     pulse: Math.min(1, root.flashOpacity * 2.5)
@@ -240,10 +244,12 @@ Item {
 
                     Rectangle {
                         anchors.fill: parent
-                        topLeftRadius: optionItem.index === 0 ? root.cornerRadius : root.smallRadius
-                        bottomLeftRadius: optionItem.index === 0 ? root.cornerRadius : root.smallRadius
-                        topRightRadius: optionItem.index === root.options.length - 1 ? root.cornerRadius : root.smallRadius
-                        bottomRightRadius: optionItem.index === root.options.length - 1 ? root.cornerRadius : root.smallRadius
+                        anchors.margins: ThemeBackend.liquidGlass ? 2 : 0
+                        readonly property real glassHoverR: root.effectiveRadius <= 0 ? 0 : Math.min(height / 2, Math.max(2, root.effectiveRadius - 2))
+                        topLeftRadius: ThemeBackend.liquidGlass ? glassHoverR : (optionItem.index === 0 ? root.cornerRadius : root.smallRadius)
+                        bottomLeftRadius: ThemeBackend.liquidGlass ? glassHoverR : (optionItem.index === 0 ? root.cornerRadius : root.smallRadius)
+                        topRightRadius: ThemeBackend.liquidGlass ? glassHoverR : (optionItem.index === root.options.length - 1 ? root.cornerRadius : root.smallRadius)
+                        bottomRightRadius: ThemeBackend.liquidGlass ? glassHoverR : (optionItem.index === root.options.length - 1 ? root.cornerRadius : root.smallRadius)
                         color: root.currentIndex === optionItem.index ? "transparent" : (optionMa.containsMouse ? (ThemeBackend.liquidGlass ? ThemeBackend.glassPlatter : "#1affffff") : "transparent")
                         Behavior on color { ColorAnimation { duration: 150 } }
                     }
@@ -263,7 +269,7 @@ Item {
                         color: {
                             if (root.currentIndex !== optionItem.index) return root.textColor;
                             if (!ThemeBackend.liquidGlass) return root.activeTextColor;
-                            return !ThemeBackend.isNeutralColor(root.accentColor) ? ThemeBackend.glassContrastText(root.accentColor) : ThemeBackend.text;
+                            return (root.glassAccentThumb && !ThemeBackend.isNeutralColor(root.accentColor)) ? ThemeBackend.glassContrastText(root.accentColor) : ThemeBackend.text;
                         }
                         Behavior on color { ColorAnimation { duration: 150 } }
                     }
@@ -297,7 +303,7 @@ Item {
 
         Rectangle {
             anchors.fill: parent
-            radius: root.cornerRadius
+            radius: root.effectiveRadius
             color: "#ffffff"
             opacity: root.flashOpacity
             visible: !baseGlass.active && root.flashOpacity > 0.001
