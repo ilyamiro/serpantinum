@@ -1140,7 +1140,6 @@ ShellOverlayWindow {
                             z: isSelected ? 2 : 1
 
                             property bool isSelected: index === clipList.currentIndex
-                            property real selectFlash: 0.0
                             readonly property real effectiveViewH: Math.max(clipList.height, clipboardWindow.targetLauncherHeight - searchRow.height - clipboardWindow.s(38))
                             readonly property bool inViewport: clipboardWindow.visible && effectiveViewH > 0 && (y + height) > clipList.contentY && y < (clipList.contentY + effectiveViewH)
 
@@ -1153,20 +1152,6 @@ ShellOverlayWindow {
                                 property: "opacity"
                                 to: 1.0
                                 duration: 250
-                                easing.type: Easing.OutCubic
-                            }
-
-                            onIsSelectedChanged: {
-                                if (isSelected && ThemeBackend.liquidGlass) selectFlashAnim.restart();
-                            }
-
-                            NumberAnimation {
-                                id: selectFlashAnim
-                                target: clipDelegateWrapper
-                                property: "selectFlash"
-                                from: 1.0
-                                to: 0.0
-                                duration: 520
                                 easing.type: Easing.OutCubic
                             }
 

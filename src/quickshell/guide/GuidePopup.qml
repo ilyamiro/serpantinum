@@ -1395,8 +1395,8 @@ Item {
             GuideContent {
                 id: contentArea
                 popup: root
-                x: I18n.rtl ? 0 : (sidebar.width + (ThemeBackend.liquidGlass ? root.s(8) : 0))
-                width: Math.max(0, parent.width - sidebar.width - (ThemeBackend.liquidGlass ? root.s(8) : 0))
+                x: I18n.rtl ? 0 : (sidebar.width + (ThemeBackend.liquidGlass ? root.s(16) : 0))
+                width: Math.max(0, parent.width - sidebar.width - (ThemeBackend.liquidGlass ? root.s(16) : 0))
                 height: parent.height
             }
         }

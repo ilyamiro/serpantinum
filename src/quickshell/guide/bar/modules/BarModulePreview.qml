@@ -29,7 +29,7 @@ Rectangle {
     Layout.fillWidth: true
     implicitHeight: rootObj.s(tab.isSideBar ? sideHeight : 72)
     radius: ThemeBackend.borderRadius
-    color: ThemeBackend.glassActive ? ThemeBackend.faded(ThemeBackend.base) : Qt.darker(ThemeBackend.mantle, 1.1)
+    color: ThemeBackend.liquidGlass ? "transparent" : (ThemeBackend.glassActive ? ThemeBackend.faded(ThemeBackend.base) : Qt.darker(ThemeBackend.mantle, 1.1))
     clip: true
 
     readonly property bool onScreen: box.tab.inView(box)
@@ -45,6 +45,7 @@ Rectangle {
     GlassFill {
         z: -1
         anchors.fill: parent
+        role: "platter"
         radius: parent.radius
         allowed: box.onScreen
         tintColor: ThemeBackend.base

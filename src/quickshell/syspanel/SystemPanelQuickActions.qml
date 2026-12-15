@@ -11,6 +11,7 @@ Item {
     property alias coffee: coffeeBtn
 
     readonly property var idleService: ShellRouter.idleService
+    signal motionTick()
 
     component QuickActionBtn : Rectangle {
         id: qaBtn
@@ -30,24 +31,21 @@ Item {
         property bool festiveShowHat: false
         property bool festiveShowHolly: false
 
-        property real togglePulse: 0.0
-
-        onIsActiveChanged: {
-            if (ThemeBackend.liquidGlass) togglePulseAnim.restart();
-        }
-
-        SequentialAnimation {
-            id: togglePulseAnim
-            NumberAnimation { target: qaBtn; property: "togglePulse"; to: 1.0; duration: 90; easing.type: Easing.OutQuad }
-            NumberAnimation { target: qaBtn; property: "togglePulse"; to: 0.0; duration: 560; easing.type: Easing.OutCubic }
-        }
-
         signal leftClicked()
         signal rightClicked()
 
-        color: (ThemeBackend.liquidGlass && qaBlur.active)
-            ? (isActive ? ThemeBackend.glassAccent(activeColor, 0.84) : (qaMa.pressed ? ThemeBackend.glassPlatterPressed : (qaMa.containsMouse ? ThemeBackend.glassPlatterHover : "transparent")))
+        readonly property color glassHoverTint: ThemeBackend.isLightTheme ? Qt.rgba(0, 0, 0, 0.05) : Qt.rgba(1, 1, 1, 0.08)
+        readonly property color glassPressedTint: ThemeBackend.isLightTheme ? Qt.rgba(0, 0, 0, 0.11) : Qt.rgba(1, 1, 1, 0.16)
+
+        color: ThemeBackend.liquidGlass
+            ? (isActive
+                ? ThemeBackend.glassAccent(activeColor, 0.86)
+                : (qaBlur.active
+                    ? (qaMa.pressed ? glassPressedTint : (qaMa.containsMouse ? glassHoverTint : "transparent"))
+                    : (qaMa.pressed ? ThemeBackend.glassPlatterPressed : (qaMa.containsMouse ? ThemeBackend.glassPlatterHover : ThemeBackend.glassPlatter))))
             : (isActive ? activeColor : ThemeBackend.faded(qaMa.containsMouse ? ThemeBackend.surface1 : Qt.darker(ThemeBackend.surface0, 1.04)))
+        border.width: ThemeBackend.liquidGlass && (isActive || !qaBlur.active) ? 1 : 0
+        border.color: isActive ? Qt.rgba(1, 1, 1, ThemeBackend.isLightTheme ? 0.30 : 0.24) : ThemeBackend.glassHairline
 
         WallpaperBlur {
             id: qaBlur
@@ -55,7 +53,14 @@ Item {
             anchors.fill: parent
             radius: parent.radius
             standalone: true
-            surfaceEnabled: ThemeBackend.liquidGlass && view.panel.visible
+            surfaceEnabled: ThemeBackend.liquidGlass && view.panel.visible && !qaBtn.isActive
+        }
+
+        Connections {
+            target: view
+            function onMotionTick() {
+                if (ThemeBackend.liquidGlass && qaBlur.active) qaBlur.pokeTrack();
+            }
         }
         Behavior on color {
             enabled: view.panel.visible
@@ -170,7 +175,10 @@ Item {
     Layout.preferredHeight: view.panel.s(73)
     Layout.maximumHeight: view.panel.s(73)
     opacity: view.panel.introQuickActions
-    transform: Translate { x: (view.panel.isLeftAnchored ? -view.panel.rowSlideDistance : view.panel.rowSlideDistance) * (1.0 - view.panel.introQuickActions) }
+    transform: Translate {
+        x: (view.panel.isLeftAnchored ? -view.panel.rowSlideDistance : view.panel.rowSlideDistance) * (1.0 - view.panel.introQuickActions)
+        onXChanged: if (ThemeBackend.liquidGlass) view.motionTick()
+    }
 
     RowLayout {
         anchors.fill: parent

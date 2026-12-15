@@ -111,13 +111,12 @@ Rectangle {
         return pos;
     }
 
-    x: I18n.rtl ? (parent.width - width) : 0
+    readonly property real insetPad: ThemeBackend.liquidGlass ? popup.s(8) : 0
+    x: I18n.rtl ? (parent.width - width - insetPad) : insetPad
     anchors.top: parent.top
     anchors.bottom: parent.bottom
-    anchors.topMargin: ThemeBackend.liquidGlass ? popup.s(8) : 0
-    anchors.bottomMargin: ThemeBackend.liquidGlass ? popup.s(8) : 0
-    anchors.leftMargin: ThemeBackend.liquidGlass && !I18n.rtl ? popup.s(8) : 0
-    anchors.rightMargin: ThemeBackend.liquidGlass && I18n.rtl ? popup.s(8) : 0
+    anchors.topMargin: insetPad
+    anchors.bottomMargin: insetPad
     width: popup.compact ? popup.s(64) : popup.s(232)
     color: (ThemeBackend.liquidGlass && sidebarBlur.active) ? "transparent" : Qt.alpha(ThemeBackend.surface0, 0.4)
 
@@ -130,7 +129,10 @@ Rectangle {
     Behavior on width { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
 
     opacity: popup.introSidebar
-    transform: Translate { x: (I18n.rtl ? popup.s(30) : popup.s(-30)) * (1.0 - popup.introSidebar) }
+    transform: Translate {
+        x: (I18n.rtl ? popup.s(30) : popup.s(-30)) * (1.0 - popup.introSidebar)
+        onXChanged: if (ThemeBackend.liquidGlass && sidebarBlur.active) sidebarBlur.pokeTrack()
+    }
 
     WallpaperBlur {
         id: sidebarBlur

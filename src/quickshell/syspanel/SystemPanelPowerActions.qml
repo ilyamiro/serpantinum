@@ -38,11 +38,17 @@ RowLayout {
             opacity: panel.introActions
             transform: [
                 Translate { id: shakeTranslate; x: 0 },
-                Translate { x: (panel.isLeftAnchored ? -panel.rowSlideDistance : panel.rowSlideDistance) * (1.0 - panel.introActions) }
+                Translate {
+                    x: (panel.isLeftAnchored ? -panel.rowSlideDistance : panel.rowSlideDistance) * (1.0 - panel.introActions)
+                    onXChanged: if (ThemeBackend.liquidGlass && capsuleBlur.active) capsuleBlur.pokeTrack()
+                }
             ]
 
+            readonly property color glassHoverTint: ThemeBackend.isLightTheme ? Qt.rgba(0, 0, 0, 0.05) : Qt.rgba(1, 1, 1, 0.08)
+            readonly property color glassPressedTint: ThemeBackend.isLightTheme ? Qt.rgba(0, 0, 0, 0.11) : Qt.rgba(1, 1, 1, 0.16)
+
             color: (ThemeBackend.liquidGlass && capsuleBlur.active)
-                ? ((actionMa.pressed && !isDisabled) ? ThemeBackend.glassPlatterPressed : ((actionMa.containsMouse && !isDisabled) ? ThemeBackend.glassPlatterHover : "transparent"))
+                ? ((actionMa.pressed && !isDisabled) ? glassPressedTint : ((actionMa.containsMouse && !isDisabled) ? glassHoverTint : "transparent"))
                 : ThemeBackend.faded((actionMa.containsMouse && !isDisabled) ? ThemeBackend.surface1 : Qt.darker(ThemeBackend.surface0, 1.04))
 
             WallpaperBlur {
@@ -167,7 +173,7 @@ RowLayout {
             Rectangle {
                 anchors.fill: parent; radius: actionCapsule.radius; color: "#ffffff"
                 opacity: actionCapsule.flashOpacity
-                visible: !ThemeBackend.liquidGlass && actionCapsule.flashOpacity > 0.001
+                visible: actionCapsule.flashOpacity > 0.001
             }
 
             NumberAnimation {

@@ -854,18 +854,6 @@ Item {
                 readonly property Item targetProxy: redactorMode.shownProxy
                 readonly property bool chromeVisible: bottomChrome.visible
 
-                WallpaperBlur {
-                    id: chromeBackdrop
-                    standalone: true
-                    surfaceEnabled: ThemeBackend.liquidGlass && bottomChrome.visible
-                    opacity: 0
-                    x: bottomChrome.x
-                    y: bottomChrome.y
-                    width: bottomChrome.width
-                    height: bottomChrome.height
-                    radius: 0
-                }
-
                 EditorChrome {
                     id: bottomChrome
                     onVisibleChanged: {
@@ -888,7 +876,6 @@ Item {
                     boundsHeight: redactorMode.safeHeight
                     limitY: (redactorMode.toolbar.targetOpacity > 0.1 && !redactorMode.toolbarObscured) ? redactorMode.toolbar.y : redactorMode.safeHeight
                     selectionGap: targetProxy ? targetProxy.selectionGap : redactorMode.s(8)
-                    glassBackdropItem: chromeBackdrop
 
                     itemWidth: targetProxy ? targetProxy.wWidth : 0
                     itemHeight: targetProxy ? targetProxy.wHeight : 0

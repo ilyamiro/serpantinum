@@ -1231,9 +1231,10 @@ Variants {
                 height: (floatingWidget.activeEdge === "bottom" || floatingWidget.activeEdge === "top") ? floatingWidget.s(11) : peekBarLength
                 radius: Math.min(floatingWidget.containerRadius, Math.min(width, height) / 2)
 
-                color: Qt.alpha(Festive.decorations ? Qt.tint(ThemeBackend.base, Qt.rgba(Festive.green.r, Festive.green.g, Festive.green.b, 0.14)) : ThemeBackend.base, ThemeBackend.elementOpacity)
+                color: (ThemeBackend.liquidGlass && peekBlur.active) ? "transparent" : Qt.alpha(Festive.decorations ? Qt.tint(ThemeBackend.base, Qt.rgba(Festive.green.r, Festive.green.g, Festive.green.b, 0.14)) : ThemeBackend.base, ThemeBackend.elementOpacity)
 
                 WallpaperBlur {
+                    id: peekBlur
                     z: -1
                     anchors.fill: parent
                     radius: parent.radius
@@ -2072,7 +2073,9 @@ Variants {
                                             font.family: ThemeBackend.fontFamily
                                             font.pixelSize: floatingWidget.s(10)
                                             font.weight: Font.Bold
-                                            color: highlightGlass.active ? ThemeBackend.text : (Festive.decorations ? Festive.cream : ThemeBackend.crust)
+                                            color: highlightGlass.active
+                                                ? ThemeBackend.glassContrastText(Festive.decorations ? Festive.green : ThemeBackend.mauve)
+                                                : (Festive.decorations ? Festive.cream : ThemeBackend.crust)
                                             rotation: (floatingWidget.activeEdge === "right" || floatingWidget.activeEdge === "bottom") ? 90 : -90
                                         }
                                     }

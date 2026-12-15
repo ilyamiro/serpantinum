@@ -1993,8 +1993,6 @@ ShellOverlayWindow {
                                     GlassFill {
                                         anchors.fill: parent
                                         radius: parent.glassRadius
-                                        backdropOverride: launcherSurface.backdrop
-                                        forceOpaque: parent.glassSelected
                                         tintColor: parent.glassSelected ? ThemeBackend.text : ThemeBackend.surface0
                                         tintStrength: parent.glassSelected ? 1.0 : 0.5
                                         tintAmount: parent.glassSelected ? 0 : 0.25
@@ -2104,13 +2102,12 @@ ShellOverlayWindow {
                                                 targetWidth: valid ? Math.max(0, appGrid.cellWidth - launcherWindow.s(6)) : 0
                                                 targetHeight: valid ? Math.max(0, appGrid.cellHeight - launcherWindow.s(6)) : 0
                                                 radius: ThemeBackend.borderRadius
-                                                forceOpaque: true
+                                                role: Festive.decorations ? "accent" : "elevated"
                                                 tintColor: Festive.decorations ? Festive.green : ThemeBackend.text
-                                                tintAmount: Festive.decorations ? 0.22 : 0
+                                                tintAmount: Festive.decorations ? 0.45 : 0
                                                 tintStrength: 1.0
                                                 shadow: 0
                                                 restPress: 0.6
-                                                followBackdropHover: false
                                                 fastDuration: 260
                                                 slowDuration: 260
                                             }
@@ -2293,8 +2290,6 @@ ShellOverlayWindow {
                                     GlassFill {
                                         anchors.fill: parent
                                         radius: parent.glassRadius
-                                        backdropOverride: launcherSurface.backdrop
-                                        forceOpaque: parent.glassSelected
                                         tintColor: parent.glassSelected ? ThemeBackend.text : ThemeBackend.surface0
                                         tintStrength: parent.glassSelected ? 1.0 : 0.5
                                         tintAmount: parent.glassSelected ? 0 : 0.25
@@ -2404,13 +2399,12 @@ ShellOverlayWindow {
                                                 targetWidth: valid ? Math.max(0, emojiGrid.cellWidth - launcherWindow.s(6)) : 0
                                                 targetHeight: valid ? Math.max(0, emojiGrid.cellHeight - launcherWindow.s(6)) : 0
                                                 radius: ThemeBackend.borderRadius
-                                                forceOpaque: true
+                                                role: Festive.decorations ? "accent" : "elevated"
                                                 tintColor: Festive.decorations ? Festive.green : ThemeBackend.text
-                                                tintAmount: Festive.decorations ? 0.22 : 0
+                                                tintAmount: Festive.decorations ? 0.45 : 0
                                                 tintStrength: 1.0
                                                 shadow: 0
                                                 restPress: 0.6
-                                                followBackdropHover: false
                                                 fastDuration: 260
                                                 slowDuration: 260
                                             }

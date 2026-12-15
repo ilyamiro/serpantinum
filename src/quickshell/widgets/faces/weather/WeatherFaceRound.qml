@@ -53,10 +53,11 @@ Item {
         height: root.pillLength
         radius: root.pillRadius
         rotation: 45
-        color: ThemeBackend.liquidGlass ? "transparent" : Qt.alpha(ThemeBackend.surface0, ThemeBackend.elementOpacity * root.surfaceOpacity)
+        color: (ThemeBackend.liquidGlass && widgetBgBlur.active) ? "transparent" : Qt.alpha(ThemeBackend.surface0, ThemeBackend.elementOpacity * root.surfaceOpacity)
         antialiasing: true
 
         WallpaperBlur {
+            id: widgetBgBlur
             z: -1
             opacity: root.surfaceOpacity
             anchors.fill: parent

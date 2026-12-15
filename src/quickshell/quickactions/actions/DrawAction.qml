@@ -73,12 +73,10 @@ Item {
     property color themeBaseColor: ThemeBackend.base
     
     property color panelBgColor: {
-        if (ThemeBackend.liquidGlass) return "transparent";
         let base = Festive.decorations ? Qt.tint(themeBaseColor, Qt.rgba(Festive.green.r, Festive.green.g, Festive.green.b, 0.16)) : themeBaseColor;
         return Qt.rgba(base.r, base.g, base.b, ThemeBackend.glassActive ? ThemeBackend.elementOpacity : 0.85);
     }
     property color popupBgColor: {
-        if (ThemeBackend.liquidGlass) return "transparent";
         let base = Festive.decorations ? Qt.tint(themeBaseColor, Qt.rgba(Festive.green.r, Festive.green.g, Festive.green.b, 0.14)) : themeBaseColor;
         return Qt.rgba(base.r, base.g, base.b, ThemeBackend.glassActive ? ThemeBackend.elementOpacity : 0.98);
     }
@@ -643,7 +641,7 @@ Item {
                 width: zoomRow.width + s(24)
                 height: s(44)
                 radius: ThemeBackend.borderRadius
-                color: root.panelBgColor
+                color: (ThemeBackend.liquidGlass && zoomBlur.active) ? "transparent" : root.panelBgColor
 
                 Loader {
                     anchors.centerIn: parent
@@ -666,6 +664,7 @@ Item {
                 }
 
                 WallpaperBlur {
+                    id: zoomBlur
                     z: -1
                     anchors.fill: parent
                     radius: parent.radius
@@ -834,9 +833,10 @@ Item {
             width: s(260)
             height: s(64)
             radius: ThemeBackend.borderRadius
-            color: root.popupBgColor
+            color: (ThemeBackend.liquidGlass && sizePopupBlur.active) ? "transparent" : root.popupBgColor
 
             WallpaperBlur {
+                id: sizePopupBlur
                 z: -1
                 anchors.fill: parent
                 radius: parent.radius
@@ -1042,9 +1042,10 @@ Item {
             width: s(320)
             height: s(400)
             radius: ThemeBackend.borderRadius
-            color: root.popupBgColor
+            color: (ThemeBackend.liquidGlass && colorPopupBlur.active) ? "transparent" : root.popupBgColor
 
             WallpaperBlur {
+                id: colorPopupBlur
                 z: -1
                 anchors.fill: parent
                 radius: parent.radius
@@ -1187,7 +1188,7 @@ Item {
             height: s(48)
             radius: ThemeBackend.borderRadius
             
-            color: root.panelBgColor
+            color: (ThemeBackend.liquidGlass && toolbarBlur.active) ? "transparent" : root.panelBgColor
 
             Loader {
                 anchors.centerIn: parent
@@ -1210,6 +1211,7 @@ Item {
             }
 
             WallpaperBlur {
+                id: toolbarBlur
                 z: -1
                 anchors.fill: parent
                 radius: parent.radius

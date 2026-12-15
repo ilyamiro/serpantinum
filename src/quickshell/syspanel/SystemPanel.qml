@@ -386,7 +386,10 @@ HostedPanel {
                     radius: root.boxRadius
                     color: (ThemeBackend.liquidGlass && userBlur.active) ? "transparent" : ThemeBackend.faded(Qt.darker(ThemeBackend.surface0, 1.04))
                     opacity: root.introTop
-                    transform: Translate { x: (root.isLeftAnchored ? -root.rowSlideDistance : root.rowSlideDistance) * (1.0 - root.introTop) }
+                    transform: Translate {
+                        x: (root.isLeftAnchored ? -root.rowSlideDistance : root.rowSlideDistance) * (1.0 - root.introTop)
+                        onXChanged: if (ThemeBackend.liquidGlass && userBlur.active) userBlur.pokeTrack()
+                    }
 
                     WallpaperBlur {
                         id: userBlur
@@ -555,7 +558,10 @@ HostedPanel {
                     baseColor: ThemeBackend.faded(Qt.darker(ThemeBackend.surface0, 1.04))
                     rootContext: root
                     opacity: root.introNotifs
-                    transform: Translate { x: (root.isLeftAnchored ? -root.rowSlideDistance : root.rowSlideDistance) * (1.0 - root.introNotifs) }
+                    transform: Translate {
+                        x: (root.isLeftAnchored ? -root.rowSlideDistance : root.rowSlideDistance) * (1.0 - root.introNotifs)
+                        onXChanged: if (ThemeBackend.liquidGlass) notifsBox.pokeBlur()
+                    }
                 }
 
                 SystemPanelPowerActions {
@@ -571,7 +577,10 @@ HostedPanel {
                     color: (root.isDesktop || (ThemeBackend.liquidGlass && batteryBlur.active)) ? "transparent" : ThemeBackend.faded(Qt.darker(ThemeBackend.surface0, 1.04))
                     clip: true
                     opacity: root.introCore
-                    transform: Translate { x: (root.isLeftAnchored ? -root.rowSlideDistance : root.rowSlideDistance) * (1.0 - root.introCore) }
+                    transform: Translate {
+                        x: (root.isLeftAnchored ? -root.rowSlideDistance : root.rowSlideDistance) * (1.0 - root.introCore)
+                        onXChanged: if (ThemeBackend.liquidGlass && batteryBlur.active) batteryBlur.pokeTrack()
+                    }
 
                     property real fillLevel: root.animCapacity / 100
                     property real maxWaveAmp: root.isCharging ? root.s(10) : root.s(6.5)
@@ -690,9 +699,10 @@ HostedPanel {
                     Item {
                         id: profileSwitchWrapper
                         anchors.fill: root.isDesktop ? parent : undefined
+                        anchors.margins: (root.isDesktop && ThemeBackend.liquidGlass) ? root.s(4) : 0
                         anchors.right: root.isDesktop ? undefined : parent.right
                         anchors.verticalCenter: root.isDesktop ? undefined : parent.verticalCenter
-                        anchors.rightMargin: root.isDesktop ? 0 : root.s(12)
+                        anchors.rightMargin: root.isDesktop ? (ThemeBackend.liquidGlass ? root.s(4) : 0) : root.s(12)
                         implicitWidth: root.isDesktop ? parent.width : profileSwitch.implicitWidth
                         implicitHeight: profileSwitch.implicitHeight
 
@@ -726,7 +736,7 @@ HostedPanel {
                             anchors.fill: parent
                             implicitWidth: root.isDesktop ? parent.width : (PowerProfiles.hasPerformanceProfile ? root.s(240) : root.s(162))
                             implicitHeight: root.isDesktop ? root.s(48) : root.s(52)
-                            cornerRadius: root.s(15)
+                            cornerRadius: (root.isDesktop && ThemeBackend.liquidGlass) ? ThemeBackend.concentricRadius(root.s(15), root.s(4)) : root.s(15)
                             fontPixelSize: root.isDesktop ? root.s(14) : root.s(22)
                             options: {
                                 if (root.isDesktop) {

@@ -288,9 +288,6 @@ Item {
         enabled: window.visible
         NumberAnimation { duration: 650; easing.type: Easing.OutCubic }
     }
-    onStripPosChanged: {
-        if (ThemeBackend.liquidGlass && bodyLoader.item) bodyLoader.item.pokeGlass();
-    }
     readonly property real focusStrength: Math.max(0, Math.min(1, 1 - window.stripPos / Math.max(1, window.stripDayStarts[1] || 8)))
     readonly property real stripSpin: Math.max(-28, Math.min(28, (window.stripStart - window.stripPos) * 9))
 
@@ -524,8 +521,6 @@ Item {
             id: bodyRoot
             readonly property bool calendarHovered: calHover.hovered
             readonly property int dayFontSize: window.s(11.5)
-            function pokeGlass() {
-            }
             radius: window.panelRadius
             topLeftRadius: window.cornerTopLeft
             topRightRadius: window.cornerTopRight

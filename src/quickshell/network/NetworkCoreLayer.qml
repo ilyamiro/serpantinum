@@ -334,7 +334,7 @@ Item {
                                                 Layout.alignment: Qt.AlignHCenter
                                                 Layout.preferredWidth: pwdLayer.width - window.s(30); height: window.s(32)
                                                 radius: ThemeBackend.borderRadius
-                                                color: ThemeBackend.surface0
+                                                color: ThemeBackend.liquidGlass ? ThemeBackend.glassWell : ThemeBackend.surface0
                                                 border.color: wifiPasswordField.activeFocus ? (ThemeBackend.liquidGlass ? ThemeBackend.text : ThemeBackend.crust) : "transparent"
                                                 border.width: 1
                                                 Behavior on border.color { enabled: window.visible; ColorAnimation { duration: 250 } }
