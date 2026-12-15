@@ -71,12 +71,10 @@ PopoutMenuWindow {
         ? ThemeBackend.borderRadius
         : s(12)
 
-    readonly property real glassMenuRadius: Math.max(0, Math.min(cornerRadius, s(14)))
-    readonly property real menuPad: ThemeBackend.liquidGlass ? s(5) : s(4)
-    readonly property real iconBoxRadius: ThemeBackend.liquidGlass ? glassMenuRadius : Math.max(0, Math.min(cornerRadius, s(22)))
-    readonly property real rowBoxRadius: ThemeBackend.liquidGlass ? glassMenuRadius : Math.max(0, Math.min(cornerRadius, s(18.5)))
-    readonly property real iconButtonRadius: ThemeBackend.liquidGlass ? ThemeBackend.concentricRadius(glassMenuRadius, menuPad) : Math.max(s(8), iconBoxRadius - s(4))
-    readonly property real rowButtonRadius: ThemeBackend.liquidGlass ? ThemeBackend.concentricRadius(glassMenuRadius, menuPad) : Math.max(s(8), rowBoxRadius - s(4))
+    readonly property real iconBoxRadius: Math.max(0, Math.min(cornerRadius, s(22)))
+    readonly property real rowBoxRadius: Math.max(0, Math.min(cornerRadius, s(18.5)))
+    readonly property real iconButtonRadius: ThemeBackend.liquidGlass ? ThemeBackend.concentricRadius(iconBoxRadius, s(4)) : Math.max(s(8), iconBoxRadius - s(4))
+    readonly property real rowButtonRadius: ThemeBackend.liquidGlass ? ThemeBackend.concentricRadius(rowBoxRadius, s(4)) : Math.max(s(8), rowBoxRadius - s(4))
 
     readonly property color menuBackgroundColor: (typeof ThemeBackend !== "undefined" && ThemeBackend.base) ? ThemeBackend.base : "#1e1e2e"
     readonly property color buttonColor: (typeof ThemeBackend !== "undefined" && ThemeBackend.surface0) ? ThemeBackend.surface0 : "#313244"
@@ -177,15 +175,12 @@ PopoutMenuWindow {
         readonly property real ledgeRadius: Math.min(desktopMenuWindow.rowBoxRadius, Math.max(0, clickButtonsBox.width - iconButtonsBox.width))
         readonly property real topR: desktopMenuWindow.iconBoxRadius
         readonly property real bottomR: desktopMenuWindow.rowBoxRadius
-        readonly property real unifiedR: desktopMenuWindow.glassMenuRadius
         color: Qt.alpha(desktopMenuWindow.menuBackgroundColor, ThemeBackend.elementOpacity)
-        filletRadius: ThemeBackend.liquidGlass ? 0 : ledgeRadius
-        rects: ThemeBackend.liquidGlass
-            ? [{ x: contentCol.x, y: contentCol.y, w: contentCol.width, h: contentCol.height, r: [unifiedR, unifiedR, unifiedR, unifiedR] }]
-            : [
-                { x: iconRowLayout.x + iconButtonsBox.x, y: iconRowLayout.y + iconButtonsBox.y, w: iconButtonsBox.width, h: iconButtonsBox.height, r: [topR, topR, 0, 0] },
-                { x: clickButtonsBox.x, y: clickButtonsBox.y, w: clickButtonsBox.width, h: settingsBox.y + settingsBox.height - clickButtonsBox.y, r: [desktopMenuWindow.alignRight ? ledgeRadius : 0, desktopMenuWindow.alignRight ? 0 : ledgeRadius, bottomR, bottomR] }
-            ]
+        filletRadius: ledgeRadius
+        rects: [
+            { x: iconRowLayout.x + iconButtonsBox.x, y: iconRowLayout.y + iconButtonsBox.y, w: iconButtonsBox.width, h: iconButtonsBox.height, r: [topR, topR, 0, 0] },
+            { x: clickButtonsBox.x, y: clickButtonsBox.y, w: clickButtonsBox.width, h: settingsBox.y + settingsBox.height - clickButtonsBox.y, r: [desktopMenuWindow.alignRight ? ledgeRadius : 0, desktopMenuWindow.alignRight ? 0 : ledgeRadius, bottomR, bottomR] }
+        ]
     }
 
     Column {
@@ -202,15 +197,14 @@ PopoutMenuWindow {
             spacing: 0
 
             Item {
-                visible: !ThemeBackend.liquidGlass && desktopMenuWindow.alignRight
+                visible: desktopMenuWindow.alignRight
                 Layout.fillWidth: true
             }
 
             Rectangle {
                 id: iconButtonsBox
-                Layout.fillWidth: ThemeBackend.liquidGlass
-                Layout.preferredWidth: ThemeBackend.liquidGlass ? -1 : (iconRow.implicitWidth + desktopMenuWindow.s(8))
-                Layout.preferredHeight: iconRow.implicitHeight + desktopMenuWindow.menuPad * 2
+                Layout.preferredWidth: iconRow.implicitWidth + desktopMenuWindow.s(8)
+                Layout.preferredHeight: iconRow.implicitHeight + desktopMenuWindow.s(8)
                 color: "transparent"
                 radius: desktopMenuWindow.iconBoxRadius
                 clip: true
@@ -218,7 +212,7 @@ PopoutMenuWindow {
                 Row {
                     id: iconRow
                     anchors.centerIn: parent
-                    spacing: ThemeBackend.liquidGlass ? desktopMenuWindow.s(4) : desktopMenuWindow.s(3)
+                    spacing: desktopMenuWindow.s(3)
 
                     IconButton {
                         visible: desktopMenuWindow.isWidgetMode
@@ -226,6 +220,7 @@ PopoutMenuWindow {
                         height: desktopMenuWindow.s(36)
                         size: height
                         cornerRadius: desktopMenuWindow.iconButtonRadius
+                        preserveRadius: true
                         accentColor: ThemeBackend.liquidGlass ? desktopMenuWindow.buttonColor : desktopMenuWindow.primaryButtonColor
                         bgOpacity: ThemeBackend.elementOpacity
                         textColor: ThemeBackend.liquidGlass ? ThemeBackend.text : desktopMenuWindow.primaryTextColor
@@ -240,6 +235,7 @@ PopoutMenuWindow {
                         height: desktopMenuWindow.s(36)
                         size: height
                         cornerRadius: desktopMenuWindow.iconButtonRadius
+                        preserveRadius: true
                         accentColor: ThemeBackend.liquidGlass ? desktopMenuWindow.buttonColor : desktopMenuWindow.primaryButtonColor
                         bgOpacity: ThemeBackend.elementOpacity
                         textColor: ThemeBackend.liquidGlass ? ThemeBackend.text : desktopMenuWindow.primaryTextColor
@@ -258,6 +254,7 @@ PopoutMenuWindow {
                         height: desktopMenuWindow.s(36)
                         size: height
                         cornerRadius: desktopMenuWindow.iconButtonRadius
+                        preserveRadius: true
                         accentColor: desktopMenuWindow.isNightLightActive ? ((typeof ThemeBackend !== "undefined" && ThemeBackend.peach) ? ThemeBackend.peach : "#fab387") : desktopMenuWindow.buttonColor
                         bgOpacity: ThemeBackend.elementOpacity
                         textColor: desktopMenuWindow.isNightLightActive ? ((typeof ThemeBackend !== "undefined" && ThemeBackend.crust) ? ThemeBackend.crust : ((typeof ThemeBackend !== "undefined" && ThemeBackend.base) ? ThemeBackend.base : "#1e1e2e")) : ((typeof ThemeBackend !== "undefined" && ThemeBackend.text) ? ThemeBackend.text : "#cdd6f4")
@@ -274,6 +271,7 @@ PopoutMenuWindow {
                         height: desktopMenuWindow.s(36)
                         size: height
                         cornerRadius: desktopMenuWindow.iconButtonRadius
+                        preserveRadius: true
                         accentColor: desktopMenuWindow.buttonColor
                         bgOpacity: ThemeBackend.elementOpacity
                         textColor: ThemeBackend.text
@@ -292,6 +290,7 @@ PopoutMenuWindow {
                         height: desktopMenuWindow.s(36)
                         size: height
                         cornerRadius: desktopMenuWindow.iconButtonRadius
+                        preserveRadius: true
                         accentColor: desktopMenuWindow.buttonColor
                         bgOpacity: ThemeBackend.elementOpacity
                         textColor: ThemeBackend.text
@@ -306,6 +305,7 @@ PopoutMenuWindow {
                         height: desktopMenuWindow.s(36)
                         size: height
                         cornerRadius: desktopMenuWindow.iconButtonRadius
+                        preserveRadius: true
                         accentColor: (typeof ThemeBackend !== "undefined" && ThemeBackend.red) ? Qt.rgba(ThemeBackend.red.r, ThemeBackend.red.g, ThemeBackend.red.b, 0.22) : "#452026"
                         bgOpacity: ThemeBackend.elementOpacity
                         textColor: (typeof ThemeBackend !== "undefined" && ThemeBackend.red) ? ThemeBackend.red : "#f38ba8"
@@ -324,23 +324,15 @@ PopoutMenuWindow {
             }
 
             Item {
-                visible: !ThemeBackend.liquidGlass && !desktopMenuWindow.alignRight
+                visible: !desktopMenuWindow.alignRight
                 Layout.fillWidth: true
             }
         }
 
         Rectangle {
-            visible: ThemeBackend.liquidGlass
-            x: desktopMenuWindow.s(10)
-            width: parent.width - desktopMenuWindow.s(20)
-            height: 1
-            color: ThemeBackend.glassHairline
-        }
-
-        Rectangle {
             id: clickButtonsBox
             width: parent.width
-            height: clickButtonsCol.implicitHeight + desktopMenuWindow.menuPad * 2
+            height: clickButtonsCol.implicitHeight + desktopMenuWindow.s(8)
             color: "transparent"
             radius: desktopMenuWindow.rowBoxRadius
             clip: true
@@ -350,7 +342,7 @@ PopoutMenuWindow {
                 anchors.left: parent.left
                 anchors.right: parent.right
                 anchors.verticalCenter: parent.verticalCenter
-                anchors.margins: desktopMenuWindow.menuPad
+                anchors.margins: desktopMenuWindow.s(4)
                 spacing: ThemeBackend.liquidGlass ? desktopMenuWindow.s(1) : desktopMenuWindow.s(2)
 
                 ClickButton {
@@ -445,7 +437,7 @@ PopoutMenuWindow {
         Rectangle {
             id: settingsBox
             width: parent.width
-            height: settingsCol.implicitHeight + desktopMenuWindow.menuPad * 2
+            height: settingsCol.implicitHeight + desktopMenuWindow.s(8)
             color: "transparent"
             radius: desktopMenuWindow.rowBoxRadius
             clip: true
@@ -455,7 +447,7 @@ PopoutMenuWindow {
                 anchors.left: parent.left
                 anchors.right: parent.right
                 anchors.verticalCenter: parent.verticalCenter
-                anchors.margins: desktopMenuWindow.menuPad
+                anchors.margins: desktopMenuWindow.s(4)
 
                 ClickButton {
                     width: parent.width

@@ -49,7 +49,7 @@ Item {
         ? bezelOverride
         : (effectiveMaxRadius <= 0.5
             ? 0
-            : Math.max(6, Math.min(22, Math.min(width, height) * 0.30)))
+            : Math.min(effectiveMaxRadius, Math.max(6, Math.min(22, Math.min(width, height) * 0.30))))
 
     readonly property bool liquid: ThemeBackend.liquidGlass
     readonly property bool clearVariant: glassVariant === "clear"

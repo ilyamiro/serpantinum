@@ -117,16 +117,24 @@ void prepareField() {
     pairX3 = vec4(max(ownX0.w, ownX1.x), max(ownX0.w, ownX1.y), max(ownX1.x, ownX1.y), 0.0);
 }
 
-void blendPair(float a, float b, float k, float x, inout float all, inout float own, inout float deep) {
+float sdUnionBox(vec2 q, vec4 sa, vec4 sb) {
+    vec2 lo = min(sa.xy, sb.xy);
+    vec2 hi = max(sa.xy + sa.zw, sb.xy + sb.zw);
+    vec2 h = (hi - lo) * 0.5;
+    vec2 d = abs(q - (lo + h)) - h;
+    return min(max(d.x, d.y), 0.0) + length(max(d, 0.0));
+}
+
+void blendPair(vec2 q, vec4 sa, vec4 sb, float a, float b, float k, float x, inout float all, inout float own, inout float deep) {
     if (k <= 0.0) return;
     float hi = max(a, b);
     if (hi < k) {
-        float s = smin(a, b, k);
+        float s = max(smin(a, b, k), sdUnionBox(q, sa, sb));
         all = min(all, s);
         own = min(own, s + x);
     }
     float kIn = k + 3.0 * bezel;
-    if (hi < kIn) deep = min(deep, smin(a, b, kIn));
+    if (hi < kIn) deep = min(deep, max(smin(a, b, kIn), sdUnionBox(q, sa, sb)));
 }
 
 void fieldEval(vec2 p, out float dist, out float selfDist, out float cover, out float upMask) {
@@ -144,21 +152,21 @@ void fieldEval(vec2 p, out float dist, out float selfDist, out float cover, out 
     float own = min(min(min(d0 + ownX0.x, d1 + ownX0.y), min(d2 + ownX0.z, d3 + ownX0.w)), min(d4 + ownX1.x, d5 + ownX1.y));
     float up = min(min(min(d0 + upX0.x, d1 + upX0.y), min(d2 + upX0.z, d3 + upX0.w)), min(d4 + upX1.x, d5 + upX1.y));
     float deep = 1e9;
-    blendPair(d0, d1, pairK0.x, pairX0.x, all, own, deep);
-    blendPair(d0, d2, pairK0.y, pairX0.y, all, own, deep);
-    blendPair(d0, d3, pairK0.z, pairX0.z, all, own, deep);
-    blendPair(d0, d4, pairK0.w, pairX0.w, all, own, deep);
-    blendPair(d0, d5, pairK1.x, pairX1.x, all, own, deep);
-    blendPair(d1, d2, pairK1.y, pairX1.y, all, own, deep);
-    blendPair(d1, d3, pairK1.z, pairX1.z, all, own, deep);
-    blendPair(d1, d4, pairK1.w, pairX1.w, all, own, deep);
-    blendPair(d1, d5, pairK2.x, pairX2.x, all, own, deep);
-    blendPair(d2, d3, pairK2.y, pairX2.y, all, own, deep);
-    blendPair(d2, d4, pairK2.z, pairX2.z, all, own, deep);
-    blendPair(d2, d5, pairK2.w, pairX2.w, all, own, deep);
-    blendPair(d3, d4, pairK3.x, pairX3.x, all, own, deep);
-    blendPair(d3, d5, pairK3.y, pairX3.y, all, own, deep);
-    blendPair(d4, d5, pairK3.z, pairX3.z, all, own, deep);
+    blendPair(q, fs0, fs1, d0, d1, pairK0.x, pairX0.x, all, own, deep);
+    blendPair(q, fs0, fs2, d0, d2, pairK0.y, pairX0.y, all, own, deep);
+    blendPair(q, fs0, fs3, d0, d3, pairK0.z, pairX0.z, all, own, deep);
+    blendPair(q, fs0, fs4, d0, d4, pairK0.w, pairX0.w, all, own, deep);
+    blendPair(q, fs0, fs5, d0, d5, pairK1.x, pairX1.x, all, own, deep);
+    blendPair(q, fs1, fs2, d1, d2, pairK1.y, pairX1.y, all, own, deep);
+    blendPair(q, fs1, fs3, d1, d3, pairK1.z, pairX1.z, all, own, deep);
+    blendPair(q, fs1, fs4, d1, d4, pairK1.w, pairX1.w, all, own, deep);
+    blendPair(q, fs1, fs5, d1, d5, pairK2.x, pairX2.x, all, own, deep);
+    blendPair(q, fs2, fs3, d2, d3, pairK2.y, pairX2.y, all, own, deep);
+    blendPair(q, fs2, fs4, d2, d4, pairK2.z, pairX2.z, all, own, deep);
+    blendPair(q, fs2, fs5, d2, d5, pairK2.w, pairX2.w, all, own, deep);
+    blendPair(q, fs3, fs4, d3, d4, pairK3.x, pairX3.x, all, own, deep);
+    blendPair(q, fs3, fs5, d3, d5, pairK3.y, pairX3.y, all, own, deep);
+    blendPair(q, fs4, fs5, d4, d5, pairK3.z, pairX3.z, all, own, deep);
     dist = all < 0.0 ? min(all, deep) : all;
     cover = max(clamp(0.5 - own, 0.0, 1.0) - clamp(0.5 - up, 0.0, 1.0), 0.0);
     upMask = clamp(0.5 + up, 0.0, 1.0);
