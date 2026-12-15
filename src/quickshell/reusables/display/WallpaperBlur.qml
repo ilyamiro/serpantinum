@@ -49,7 +49,7 @@ Item {
         ? bezelOverride
         : (effectiveMaxRadius <= 0.5
             ? 0
-            : Math.min(effectiveMaxRadius, Math.max(6, Math.min(22, Math.min(width, height) * 0.30))))
+            : Math.max(5, Math.min(26, Math.min(width, height) * 0.36)))
 
     readonly property bool liquid: ThemeBackend.liquidGlass
     readonly property bool clearVariant: glassVariant === "clear"
@@ -745,12 +745,10 @@ Item {
                                 tintAmount: root.clearVariant
                                     ? Math.max(root.tint, ThemeBackend.glassTinted ? 0.16 : 0.06)
                                     : Math.max(root.tint, ThemeBackend.glassTinted ? 0.26 : 0.10)
-                                frost: root.clearVariant
-                                    ? Math.max(ThemeBackend.glassTinted ? 4.5 : 2.2, root.blurStrength * (ThemeBackend.glassTinted ? 5.5 : 3.2))
-                                    : Math.max(ThemeBackend.glassTinted ? 11.0 : 5.5, root.blurStrength * (ThemeBackend.glassTinted ? 13.0 : 7.5))
+                                frost: Math.max(0.5, root.blurStrength * 2.7) * (root.clearVariant ? (ThemeBackend.glassTinted ? 0.9 : 0.6) : (ThemeBackend.glassTinted ? 1.4 : 1.0))
                                 rim: root.clearVariant ? Math.max(root.rim, 0.78) : Math.max(root.rim, 0.72)
                                 saturation: root.saturation >= 0 ? root.saturation : (root.clearVariant ? 1.28 : 1.32)
-                                dispersion: root.clearVariant ? 0.055 : 0.042
+                                dispersion: 0.11
                                 bezel: root.bezelSize
                                 field: root.field
                                 sourceRect: (root.glassShadowPad > 0 && root.width > 0 && root.height > 0)

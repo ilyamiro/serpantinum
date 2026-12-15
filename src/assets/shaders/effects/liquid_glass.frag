@@ -51,10 +51,10 @@ layout(binding = 1) uniform sampler2D src;
 
 const int TAPS = 16;
 const float GOLDEN = 2.39996323;
-const float LENS_ZOOM = 0.028;
-const float LENS_FULL = 150.0;
+const float LENS_ZOOM = 0.045;
+const float LENS_FULL = 180.0;
 const float LENS_NONE = 420.0;
-const float FRESNEL = 0.44;
+const float FRESNEL = 0.55;
 const float INNER_SHADOW = 0.07;
 const float BROAD_SPEC = 0.14;
 const float GRAIN = 0.003;
@@ -299,8 +299,7 @@ void main() {
     }
 
     float t = max(-dist, 0.0);
-    float maxR = max(max(radii.x, radii.y), max(radii.z, radii.w));
-    float bz = bezel <= 0.01 ? 0.0 : (fieldInfo.x > 0.5 ? bezel : min(bezel, maxR));
+    float bz = bezel <= 0.01 ? 0.0 : bezel;
     bool hasBezel = bz > 0.01;
 
     vec2 g = vec2(0.0, -1.0);
@@ -314,44 +313,44 @@ void main() {
     float cd = length(toCursor);
     float reach = max(44.0, min(itemSize.x, itemSize.y) * 0.55) * (1.0 + 0.35 * morph);
     float near = hover * exp(-cd * cd / (2.0 * reach * reach));
-    float sigma = reach * 0.55;
-    float bulgeH = hasBezel
-        ? hover * exp(-cd * cd / (2.0 * sigma * sigma)) * mix(0.10, 0.05, pureLens) * (1.0 + 1.1 * morph + 0.8 * motion) * thickness
-        : 0.0;
-    vec2 bulge = bulgeH * toCursor / (sigma * sigma);
 
     float u = hasBezel ? clamp(t / bz, 0.0, 1.0) : 1.0;
     float om = 1.0 - u;
     float ease = om * om * om;
     float om4 = om * om * om * om;
-    float slope = hasBezel ? min((om * om * om) / pow(max(1.0 - om4, 1e-3), 0.72), 4.8) : 0.0;
+    float slope = hasBezel ? min((om * om * om) / pow(max(1.0 - om4, 1e-3), 0.75), 7.0) : 0.0;
 
-    vec3 normal = normalize(vec3(g * slope - bulge, 1.0));
+    vec3 normal = normalize(vec3(g * slope, 1.0));
     float th = hasBezel
-        ? thickness * mix(mix(1.05, 1.25, clear), 0.78, pureLens) * (1.0 + 0.08 * near + mix(0.32, 0.18, pureLens) * energy + mix(0.35, 0.22, pureLens) * motion)
+        ? thickness * mix(1.35, 0.78, pureLens) * (1.0 + mix(0.74, 0.18, pureLens) * energy + mix(0.64, 0.22, pureLens) * motion)
         : 0.0;
 
-    float warpK = 1.0 + mix(0.35, 0.20, pureLens) * motion + mix(0.20, 0.12, pureLens) * energy;
-    vec2 warp = hasBezel ? (-g * ease * bz * mix(mix(0.22, 0.30, clear), 0.10, pureLens) * warpK) : vec2(0.0);
+    float edgeFall = om * om;
+    float wobble = sin(dot(p, vec2(0.11, 0.09)) + t * 0.35) * 0.5 + 0.5;
+    float warpK = 1.0 + mix(0.644, 0.20, pureLens) * motion + mix(0.368, 0.12, pureLens) * energy;
+    vec2 liquidWarp = -g * edgeFall * bz * (0.294 + 0.11 * wobble) + vec2(-g.y, g.x) * edgeFall * bz * 0.092 * (wobble - 0.5);
+    vec2 lensWarp = -g * ease * bz * 0.10;
+    vec2 warp = hasBezel ? (pureLens > 0.5 ? lensWarp : liquidWarp) * warpK : vec2(0.0);
     vec2 dG = hasBezel ? (displacement(normal, ior, th) + warp) : vec2(0.0);
 
     float spread = hasBezel
-        ? dispersion * ease * (1.0 + mix(1.4, 0.65, pureLens) * motion + mix(0.35, 0.25, pureLens) * energy)
+        ? dispersion * mix(0.35 + 1.2 * edgeFall, ease, pureLens) * (1.0 + mix(2.2, 0.65, pureLens) * motion + mix(0.55, 0.25, pureLens) * energy)
         : 0.0;
     vec2 dR = dG * (1.0 + spread);
     vec2 dB = dG * (1.0 - spread);
 
     float rad = hasBezel
-        ? frost * mix(mix(0.55, 0.28, clear), 1.0, smoothstep(0.0, bz, t))
+        ? frost * mix(mix(0.45, 0.28, pureLens), 1.0, smoothstep(0.0, bz, t))
         : frost;
     vec2 glassSize = itemSize - 2.0 * glassPad;
     vec2 zq = p / max(glassSize * 0.5, vec2(1.0));
     float zr = clamp(length(zq), 0.0, 1.0);
     float zoomAmt = pureLens > 0.5
         ? (0.025 + 0.03 * clamp(energy, 0.0, 1.0) + 0.02 * motion)
-        : (hasBezel ? (LENS_ZOOM * mix(0.5, 1.0, clear) + 0.05 * clamp(energy, 0.0, 1.0) + 0.035 * motion) : 0.0);
+        : (hasBezel ? (LENS_ZOOM + 0.129 * clamp(energy, 0.0, 1.0) + 0.064 * motion) : 0.0);
     float lensK = 1.0 - smoothstep(LENS_FULL, LENS_NONE, max(glassSize.x, glassSize.y) * 0.5);
-    vec2 ps = p + (p * (1.0 - zoomAmt * (1.0 - zr * zr)) - p) * lensK;
+    float yAspect = mix(0.88, 1.0, pureLens);
+    vec2 ps = p + (vec2(p.x, p.y * yAspect) * (1.0 - zoomAmt * (1.0 - zr * zr)) - p) * lensK;
 
     int taps = frost <= 2.0 ? 8 : TAPS;
     float lod = blurLod(rad, taps);
@@ -385,7 +384,7 @@ void main() {
         vec4 e = fetchLod4(p + g * (t + bz * 1.1), min(lod + 2.0, 6.0));
         vec3 env = pureLens > 0.5 ? resolveSample(e, tcol, pureLens) : (e.a > 1e-3 ? e.rgb / e.a : col);
         env = env * 1.08 + 0.02;
-        col = mix(col, env, clamp(fres * FRESNEL * mix(1.0, 0.55, pureLens) * (0.30 + 0.70 * max(facing, 0.0)), 0.0, 0.35));
+        col = mix(col, env, clamp(fres * FRESNEL * mix(1.0, 0.55, pureLens) * (0.40 + 0.60 * max(facing, 0.0)), 0.0, 0.60));
     }
 
     vec3 darkVeil = mix(vec3(0.08, 0.09, 0.13), tcol, 0.48);
@@ -396,12 +395,12 @@ void main() {
         if (isLight < 0.5) {
             float hiDamp = 1.0 / (1.0 + max(0.0, l - 0.58) * 0.45);
             vec3 regCol = col * hiDamp;
-            float regDarkA = clamp(tintAmount * 0.85 + 0.16 * smoothstep(0.42, 0.94, l), 0.06, 0.44);
-            float clrDarkA = clamp(tintAmount * 0.45 + 0.14 * smoothstep(0.46, 0.95, l), 0.03, 0.24);
+            float regDarkA = clamp(tintAmount * 0.60 + 0.10 * smoothstep(0.50, 0.95, l), 0.04, 0.24);
+            float clrDarkA = clamp(tintAmount * 0.35 + 0.08 * smoothstep(0.55, 0.96, l), 0.02, 0.14);
             body = mix(regCol, darkVeil, mix(regDarkA, clrDarkA, clear));
         } else {
-            float regLift = clamp(0.32 + tintAmount * 0.44 + 0.22 * smoothstep(0.14, 0.80, 1.0 - l), 0.34, 0.68);
-            float clrLift = clamp(0.16 + tintAmount * 0.36 + 0.20 * smoothstep(0.18, 0.84, 1.0 - l), 0.18, 0.48);
+            float regLift = clamp(0.16 + tintAmount * 0.30 + 0.14 * smoothstep(0.20, 0.85, 1.0 - l), 0.16, 0.42);
+            float clrLift = clamp(0.08 + tintAmount * 0.25 + 0.12 * smoothstep(0.24, 0.88, 1.0 - l), 0.08, 0.28);
             body = mix(col, lightVeil, mix(regLift, clrLift, clear));
         }
     }
@@ -421,11 +420,11 @@ void main() {
         float men = exp(-mx * mx) * 0.045 * (0.35 + topLeft + 0.4 * botRight) * rimScale * (1.0 - pureLens * 0.65);
 
         vec3 fringe = vec3(0.0);
-        if (pureLens < 0.5 && t < bz * 1.6) {
-            float fb = (t - bz * 0.38) / (bz * 0.24 + 1.0);
-            float fringeBand = exp(-fb * fb) * ease;
-            float fringePhase = dot(g, vec2(0.7, 0.45)) * 0.9 + t / (bz * 1.6);
-            fringe = (spectrum(fringePhase) - 0.5) * fringeBand * (0.025 + 0.04 * topLeft) * rimScale * (1.0 + 1.5 * motion);
+        if (pureLens < 0.5 && t < bz * 2.5) {
+            float fb = (t - bz * 0.42) / (bz * 0.22 + 1.0);
+            float fringeBand = exp(-fb * fb);
+            float fringePhase = dot(g, vec2(0.7, 0.45)) * 0.9 + t / (bz * 1.6) + 0.15 * dot(p, vec2(0.004, 0.003));
+            fringe = (spectrum(fringePhase) - 0.5) * fringeBand * (0.04 + 0.08 * topLeft) * rimScale * (1.0 + 3.0 * motion);
         }
 
         float topFactor = fieldInfo.x > 0.5
