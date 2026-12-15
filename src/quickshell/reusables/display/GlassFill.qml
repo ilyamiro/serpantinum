@@ -13,7 +13,7 @@ Item {
     property color tintColor: ThemeBackend.base
     property real tintAmount: 0.35
     property real frost: 0
-    property real rim: 0.45
+    property real rim: 0.55
     property real saturation: 1.0
     property real thickness: -1
     property real tintStrength: 0.5
@@ -27,88 +27,57 @@ Item {
     readonly property bool isAccent: role === "accent" || (role === "auto" && !ThemeBackend.isNeutralColor(tintColor))
     readonly property color resolvedAccent: isAccent ? ThemeBackend.glassAccentColor(tintColor) : tintColor
     readonly property real interaction: Math.max(0, Math.min(1, press + pulse * 0.45))
+    readonly property real roleCode: {
+        if (role === "well") return 3.0;
+        if (isAccent) return 2.0;
+        if (role === "elevated" || shadow > 0) return 1.0;
+        return 0.0;
+    }
+    readonly property real effectiveShadow: role === "well" ? 0.0 : (shadow > 0 ? Math.min(1.0, shadow) : (role === "elevated" ? 0.45 : 0.0))
+    readonly property real pad: effectiveShadow > 0.01 ? 10 : 0
 
     readonly property color computedFill: {
         if (!active) return "transparent";
         if (role === "well") {
             const w = ThemeBackend.glassWell;
             const boost = interaction * (ThemeBackend.isLightTheme ? 0.035 : 0.07);
-            return Qt.rgba(w.r, w.g, w.b, Math.min(0.40, w.a + boost));
+            return Qt.rgba(w.r, w.g, w.b, Math.min(0.42, w.a + boost));
         }
         if (role === "hover") {
             const base = ThemeBackend.glassPlatterHover;
-            return Qt.rgba(base.r, base.g, base.b, Math.min(0.92, base.a + interaction * 0.08));
+            return Qt.rgba(base.r, base.g, base.b, Math.min(0.90, base.a + interaction * 0.08));
         }
         if (isAccent) {
-            const a = Math.min(0.94, Math.max(0.24, tintAmount * 1.48 + interaction * 0.14)) * Math.min(1, tintColor.a);
+            const cap = ThemeBackend.glassTinted ? 0.84 : 0.68;
+            const a = Math.min(cap, Math.max(0.28, tintAmount * 1.24 + interaction * 0.14)) * Math.min(1, tintColor.a);
             return Qt.rgba(resolvedAccent.r, resolvedAccent.g, resolvedAccent.b, a);
         }
         const elevated = role === "elevated" || shadow > 0;
         const base = elevated ? ThemeBackend.glassPlatterElevated : ThemeBackend.glassPlatter;
-        const boost = interaction * (ThemeBackend.isLightTheme ? 0.14 : 0.09);
-        return Qt.rgba(base.r, base.g, base.b, Math.min(0.95, base.a + boost));
+        const boost = interaction * (ThemeBackend.isLightTheme ? 0.14 : 0.10);
+        return Qt.rgba(base.r, base.g, base.b, Math.min(0.92, base.a + boost));
     }
 
-    readonly property color computedTopFill: {
-        if (!active) return "transparent";
-        const f = computedFill;
-        if (role === "well") {
-            return Qt.rgba(f.r, f.g, f.b, Math.min(0.46, f.a + (ThemeBackend.isLightTheme ? 0.025 : 0.05)));
-        }
-        if (isAccent) {
-            return Qt.rgba(Math.min(1, f.r + 0.07), Math.min(1, f.g + 0.07), Math.min(1, f.b + 0.07), Math.min(0.96, f.a + 0.04));
-        }
-        return Qt.rgba(f.r, f.g, f.b, Math.min(0.94, f.a + (ThemeBackend.isLightTheme ? 0.09 : 0.05)));
+    Loader {
+        anchors.centerIn: parent
+        width: root.width + root.pad * 2
+        height: root.height + root.pad * 2
+        active: root.active
+        visible: active
+        sourceComponent: pillShaderComp
     }
 
-    readonly property color computedBottomFill: {
-        if (!active) return "transparent";
-        const f = computedFill;
-        if (role === "well") {
-            return Qt.rgba(f.r, f.g, f.b, Math.max(0.03, f.a - (ThemeBackend.isLightTheme ? 0.015 : 0.04)));
-        }
-        if (isAccent) {
-            return Qt.rgba(Math.max(0, f.r * 0.94), Math.max(0, f.g * 0.94), Math.max(0, f.b * 0.94), f.a);
-        }
-        return Qt.rgba(f.r, f.g, f.b, Math.max(0.03, f.a - (ThemeBackend.isLightTheme ? 0.05 : 0.02)));
-    }
+    Component {
+        id: pillShaderComp
 
-    Rectangle {
-        id: platter
-        anchors.fill: parent
-        visible: root.active
-        topLeftRadius: root.topLeftRadius
-        topRightRadius: root.topRightRadius
-        bottomLeftRadius: root.bottomLeftRadius
-        bottomRightRadius: root.bottomRightRadius
-        gradient: Gradient {
-            GradientStop { position: 0.0; color: root.computedTopFill }
-            GradientStop { position: 1.0; color: root.computedBottomFill }
-        }
-
-        Rectangle {
-            id: topHighlight
-            readonly property real rLeft: Math.min(parent.topLeftRadius, parent.width * 0.5, parent.height * 0.5)
-            readonly property real rRight: Math.min(parent.topRightRadius, parent.width * 0.5, parent.height * 0.5)
-            readonly property real insetLeft: Math.max(2, rLeft > 1 ? Math.ceil(rLeft - Math.sqrt(Math.max(0, 2 * rLeft - 1))) + 1 : 2)
-            readonly property real insetRight: Math.max(2, rRight > 1 ? Math.ceil(rRight - Math.sqrt(Math.max(0, 2 * rRight - 1))) + 1 : 2)
-            readonly property color hiColor: ThemeBackend.glassTopHighlight
-            visible: (root.shadow > 0 || root.role === "elevated" || root.isAccent) && root.height >= 14 && (parent.width - insetLeft - insetRight) > 2
-            anchors.left: parent.left
-            anchors.right: parent.right
-            anchors.top: parent.top
-            anchors.leftMargin: insetLeft
-            anchors.rightMargin: insetRight
-            anchors.topMargin: 1
-            height: 1
-            opacity: root.isAccent ? 0.40 : (ThemeBackend.isLightTheme ? 0.60 : 0.46)
-            gradient: Gradient {
-                orientation: Gradient.Horizontal
-                GradientStop { position: 0.0; color: "transparent" }
-                GradientStop { position: 0.16; color: topHighlight.hiColor }
-                GradientStop { position: 0.84; color: topHighlight.hiColor }
-                GradientStop { position: 1.0; color: "transparent" }
-            }
+        ShaderEffect {
+            anchors.fill: parent
+            property vector2d itemSize: Qt.vector2d(width, height)
+            property vector4d radii: Qt.vector4d(root.topLeftRadius, root.topRightRadius, root.bottomRightRadius, root.bottomLeftRadius)
+            property color fillColor: root.computedFill
+            property vector4d params: Qt.vector4d(root.roleCode, ThemeBackend.isLightTheme ? 1.0 : 0.0, root.interaction, root.rim)
+            property vector4d opt: Qt.vector4d(root.effectiveShadow, root.pad, Math.max(4, Math.min(14, Math.min(root.width, root.height) * 0.34)), ThemeBackend.glassTinted ? 1.0 : 0.0)
+            fragmentShader: "file://" + Caching.serpantinumDir + "/assets/shaders/effects/glass_pill.frag.qsb"
         }
     }
 }

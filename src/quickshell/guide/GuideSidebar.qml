@@ -214,7 +214,7 @@ Rectangle {
                     id: activeHighlight
                     z: -1
                     radius: Math.min(width / 2, height / 2, sidebar.itemRadius(targetH))
-                    color: ThemeBackend.liquidGlass ? ThemeBackend.glassPlatterElevated : Qt.alpha(sidebar.activeColor, 0.16)
+                    color: activeGlass.active ? "transparent" : Qt.alpha(sidebar.activeColor, 0.16)
                     property bool ready: false
                     Timer { interval: 500; running: true; onTriggered: activeHighlight.ready = true }
                     Connections {
@@ -222,6 +222,17 @@ Rectangle {
                         function onLiquidGlassChanged() {
                             activeHighlight.snapVert();
                         }
+                    }
+
+                    GlassFill {
+                        id: activeGlass
+                        anchors.fill: parent
+                        radius: parent.radius
+                        role: "elevated"
+                        shadow: 0.45
+                        rim: 0.56
+                        tintColor: ThemeBackend.surface1
+                        tintAmount: 0.32
                     }
 
                     readonly property Item activeRow: {

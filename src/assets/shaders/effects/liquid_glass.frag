@@ -54,9 +54,9 @@ const float GOLDEN = 2.39996323;
 const float LENS_ZOOM = 0.032;
 const float LENS_FULL = 160.0;
 const float LENS_NONE = 440.0;
-const float FRESNEL = 0.44;
-const float INNER_SHADOW = 0.11;
-const float BROAD_SPEC = 0.14;
+const float FRESNEL = 0.54;
+const float INNER_SHADOW = 0.12;
+const float BROAD_SPEC = 0.19;
 const float GRAIN = 0.0035;
 const vec2 lightDir = vec2(-0.55, -0.83);
 
@@ -178,6 +178,10 @@ vec4 fetchLod4(vec2 p, float lod) {
 
 float ign(vec2 p) {
     return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715))));
+}
+
+vec3 spectrum(float x) {
+    return 0.5 + 0.5 * cos(6.2831853 * (x + vec3(0.0, 0.33, 0.67)));
 }
 
 float hash12(vec2 p) {
@@ -334,17 +338,17 @@ void main() {
         col = mix(col, env, clamp(fres * FRESNEL * mix(1.0, 0.55, pureLens) * (0.35 + 0.65 * max(facing, 0.0)), 0.0, 0.50));
     }
 
-    float hiDamp = mix(1.0 / (1.0 + max(0.0, l - 0.48) * 0.65), 1.0, max(isLight, pureLens));
+    float hiDamp = mix(1.0 / (1.0 + max(0.0, l - 0.55) * 0.58), 1.0, max(isLight, pureLens));
     col *= hiDamp;
 
     vec3 darkVeil = mix(vec3(0.07, 0.08, 0.11), tcol, 0.48);
     vec3 lightVeil = mix(vec3(0.96, 0.97, 0.99), tcol, 0.40);
     vec3 veil = mix(darkVeil, lightVeil, isLight);
 
-    float regDarkA = clamp(tintAmount + 0.34 * smoothstep(0.22, 0.88, l), 0.22, 0.68);
-    float clrDarkA = clamp(tintAmount * 0.52 + 0.24 * smoothstep(0.32, 0.92, l), 0.08, 0.40);
-    float regLightA = clamp(tintAmount + 0.18 + 0.36 * smoothstep(0.12, 0.78, 1.0 - l), 0.42, 0.78);
-    float clrLightA = clamp(tintAmount * 0.52 + 0.10 + 0.28 * smoothstep(0.18, 0.85, 1.0 - l), 0.18, 0.48);
+    float regDarkA = clamp(tintAmount + 0.24 * smoothstep(0.35, 0.92, l), 0.10, 0.48);
+    float clrDarkA = clamp(tintAmount * 0.45 + 0.18 * smoothstep(0.42, 0.94, l), 0.04, 0.28);
+    float regLightA = clamp(tintAmount + 0.14 + 0.32 * smoothstep(0.14, 0.80, 1.0 - l), 0.34, 0.72);
+    float clrLightA = clamp(tintAmount * 0.45 + 0.08 + 0.24 * smoothstep(0.20, 0.86, 1.0 - l), 0.12, 0.42);
     float veilA = mix(mix(regDarkA, clrDarkA, clear), mix(regLightA, clrLightA, clear), isLight) * (1.0 - pureLens * 0.92);
 
     vec3 body = mix(col, veil, veilA);
@@ -356,16 +360,25 @@ void main() {
     float hair = exp(-t / 1.05);
     float wide = exp(-t / 4.2);
     float rimScale = rim * mix(1.0, 0.68, isLight) * mix(1.0, 1.18, clear);
-    float edgeHi = (hair * (0.14 + 0.86 * spec) + wide * 0.09 * (0.28 + spec)) * rimScale * (1.0 + 0.35 * near + mix(0.65, 0.25, pureLens) * energy);
+    float edgeHi = (hair * (0.14 + 0.86 * spec) + wide * 0.10 * (0.28 + spec)) * rimScale * (1.0 + 0.35 * near + mix(0.65, 0.25, pureLens) * energy);
     float broad = exp(-t / (bz * 0.42)) * pow(max(facing, 0.0), 2.2) * BROAD_SPEC * rimScale * (1.0 + 0.35 * near);
+    float mx = (t - bz * 0.48) / (bz * 0.22 + 1.0);
+    float men = exp(-mx * mx) * 0.068 * (0.35 + spec) * rimScale * (1.0 - pureLens * 0.65);
+    vec3 fringe = vec3(0.0);
+    if (t < bz * 2.2 && pureLens < 0.5) {
+        float fb = (t - bz * 0.40) / (bz * 0.22 + 1.0);
+        float fringeBand = exp(-fb * fb);
+        float fringePhase = dot(g, vec2(0.7, 0.45)) * 0.9 + t / (bz * 1.6) + 0.12 * dot(p, vec2(0.004, 0.003));
+        fringe = (spectrum(fringePhase) - 0.5) * fringeBand * (0.032 + 0.065 * spec) * rimScale * (1.0 + 2.0 * motion);
+    }
     float topFactor = fieldInfo.x > 0.5
         ? max(-g.y, 0.0) * (1.0 - smoothstep(0.0, bz * 1.6, t))
         : (1.0 - smoothstep(0.0, max(glassSize.y * 0.28, 12.0), p.y + glassSize.y * 0.5));
-    float topSheen = topFactor * 0.032 * mix(1.0, 0.65, isLight);
-    float cursorGlow = near * hover * 0.035 * mix(1.0, 0.45, isLight);
+    float topSheen = topFactor * 0.042 * mix(1.0, 0.65, isLight);
+    float cursorGlow = near * hover * 0.042 * mix(1.0, 0.45, isLight);
 
     float lensGlow = pureLens * (0.02 + 0.025 * clamp(energy, 0.0, 1.0));
-    vec3 premul = body + vec3(edgeHi + broad + topSheen + cursorGlow + lensGlow + energy * mix(0.025, 0.01, pureLens));
+    vec3 premul = body + vec3(edgeHi + broad + men + topSheen + cursorGlow + lensGlow + energy * mix(0.025, 0.01, pureLens)) + fringe;
 
     float gn = hash12(gl_FragCoord.xy) + hash12(gl_FragCoord.xy * 1.7 + 17.0) - 1.0;
     premul += vec3(gn * GRAIN);

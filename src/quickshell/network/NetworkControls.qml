@@ -153,10 +153,23 @@ Item {
             scale: pwrMa.pressed ? 0.95 : (pwrMa.containsMouse ? 1.05 : 1.0)
             Behavior on scale { enabled: window.visible; NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
     
-            color: ThemeBackend.liquidGlass
-                ? (window.currentPower ? ThemeBackend.glassAccent(window.activeColor, 0.86) : (pwrMa.pressed ? ThemeBackend.glassPlatterPressed : (pwrMa.containsMouse ? ThemeBackend.glassPlatterHover : ThemeBackend.glassPlatterElevated)))
+            color: powerGlass.active
+                ? "transparent"
                 : (window.currentPower ? "transparent" : Qt.alpha(pwrMa.containsMouse ? Qt.lighter(ThemeBackend.base, 1.6) : Qt.lighter(ThemeBackend.base, 1.3), ThemeBackend.elementOpacity))
             Behavior on color { enabled: window.visible; ColorAnimation { duration: 200 } }
+
+            GlassFill {
+                id: powerGlass
+                anchors.fill: parent
+                z: -1
+                radius: parent.radius
+                shadow: 0.9
+                rim: 0.68
+                tintColor: window.currentPower ? window.activeColor : ThemeBackend.surface1
+                tintAmount: window.currentPower ? 0.46 : 0.32
+                press: pwrMa.pressed ? 0.8 : (pwrMa.containsMouse ? 0.25 : 0)
+                Behavior on press { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
+            }
 
             Rectangle {
                 anchors.fill: parent

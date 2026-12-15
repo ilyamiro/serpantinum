@@ -662,14 +662,14 @@ Item {
                                 bottomRightRadius: root.bottomRightRadius
                                 tintColor: ThemeBackend.base
                                 tintAmount: root.clearVariant
-                                    ? Math.max(root.tint, ThemeBackend.glassTinted ? 0.24 : 0.14)
-                                    : Math.max(root.tint, ThemeBackend.glassTinted ? 0.36 : 0.24)
+                                    ? Math.max(root.tint, ThemeBackend.glassTinted ? 0.18 : 0.08)
+                                    : Math.max(root.tint, ThemeBackend.glassTinted ? 0.28 : 0.13)
                                 frost: root.clearVariant
-                                    ? Math.max(ThemeBackend.glassTinted ? 4.5 : 2.0, root.blurStrength * (ThemeBackend.glassTinted ? 5.5 : 3.0))
-                                    : Math.max(ThemeBackend.glassTinted ? 13.0 : 10.5, root.blurStrength * (ThemeBackend.glassTinted ? 18.0 : 15.5))
-                                rim: root.clearVariant ? Math.max(root.rim, 0.58) : root.rim
-                                saturation: root.clearVariant ? (ThemeBackend.glassTinted ? 1.28 : 1.24) : 1.34
-                                dispersion: root.clearVariant ? (ThemeBackend.glassTinted ? 0.038 : 0.045) : 0.035
+                                    ? Math.max(ThemeBackend.glassTinted ? 3.5 : 1.6, root.blurStrength * (ThemeBackend.glassTinted ? 4.5 : 2.4))
+                                    : Math.max(ThemeBackend.glassTinted ? 8.5 : 4.0, root.blurStrength * (ThemeBackend.glassTinted ? 10.5 : 5.2))
+                                rim: root.clearVariant ? Math.max(root.rim, 0.68) : Math.max(root.rim, 0.62)
+                                saturation: root.clearVariant ? (ThemeBackend.glassTinted ? 1.32 : 1.30) : 1.38
+                                dispersion: root.clearVariant ? (ThemeBackend.glassTinted ? 0.045 : 0.068) : (ThemeBackend.glassTinted ? 0.04 : 0.055)
                                 bezel: root.bezelSize
                                 field: root.field
                                 validRect: root.validRect

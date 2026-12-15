@@ -126,8 +126,25 @@ Item {
                             from: 0; to: Math.PI * 2; duration: 800
                         }
 
-                        color: ThemeBackend.liquidGlass ? ThemeBackend.glassPlatter : "transparent"
+                        color: coreGlass.active ? "transparent" : (ThemeBackend.liquidGlass ? ThemeBackend.glassPlatter : "transparent")
                         gradient: ThemeBackend.liquidGlass ? null : legacyGradient
+
+                        GlassFill {
+                            id: coreGlass
+                            anchors.fill: parent
+                            z: -1
+                            radius: parent.radius
+                            role: (centralCore.isDangerState && window.currentConn && !coreContainer.showPassword) ? "accent" : "elevated"
+                            shadow: 0.85
+                            rim: 0.68
+                            tintColor: {
+                                if (centralCore.isDangerState && window.currentConn && !coreContainer.showPassword) return ThemeBackend.red;
+                                return ThemeBackend.surface1;
+                            }
+                            tintAmount: (centralCore.isDangerState && window.currentConn && !coreContainer.showPassword) ? 0.42 : 0.30
+                            press: coreMa.pressed ? 0.8 : (coreMa.containsMouse ? 0.3 : 0)
+                            Behavior on press { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
+                        }
 
                         readonly property Gradient legacyGradient: Gradient {
                             orientation: Gradient.Vertical
