@@ -294,7 +294,7 @@ FocusScope {
         Rectangle {
             id: bgShape
             anchors.fill: parent
-            radius: ThemeBackend.glassControlRadius(root.cornerRadius, height)
+            radius: root.cornerRadius
             clip: true
             opacity: root.enabled ? 1.0 : (ThemeBackend.liquidGlass ? 0.4 : 0.5)
             readonly property color stateColor: {

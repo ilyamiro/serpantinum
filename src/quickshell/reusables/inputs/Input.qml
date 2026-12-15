@@ -217,7 +217,7 @@ FocusScope {
     }
 
     property real bgOpacity: 1.0
-    readonly property real effectiveRadius: root.multiLine ? root.cornerRadius : ThemeBackend.glassControlRadius(root.cornerRadius, height)
+    readonly property real effectiveRadius: root.cornerRadius
     function withBgOpacity(c) { return Qt.rgba(c.r, c.g, c.b, c.a * root.bgOpacity); }
 
     Rectangle {

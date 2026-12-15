@@ -532,6 +532,7 @@ Item {
 
                                 ShaderEffect {
                                     id: blend
+                                    visible: activeNewLayer !== null && activeNewLayer.hasTexture
                                     x: root.imageX + root.blurPad
                                     y: root.imageY + root.blurPad
                                     width: root.screenWidth
@@ -541,7 +542,8 @@ Item {
                                     rotation: root.imageRotation
 
                                     readonly property Item activeNewLayer: root.useSharedProvider ? root.sharedProvider.newLayer : (localLayers.item ? localLayers.item.newLayer : null)
-                                    readonly property Item activeOldLayer: (root.needsOldLayer || root.incomingWaiting) ? (root.useSharedProvider ? root.sharedProvider.oldLayer : (localLayers.item ? localLayers.item.oldLayer : null)) : activeNewLayer
+                                    readonly property Item heldOldLayer: (root.needsOldLayer || root.incomingWaiting) ? (root.useSharedProvider ? root.sharedProvider.oldLayer : (localLayers.item ? localLayers.item.oldLayer : null)) : null
+                                    readonly property Item activeOldLayer: (heldOldLayer !== null && heldOldLayer.hasTexture) ? heldOldLayer : activeNewLayer
                                     property variant oldTex: activeOldLayer
                                     property variant newTex: activeNewLayer
                                     property vector2d itemSize: Qt.vector2d(width, height)

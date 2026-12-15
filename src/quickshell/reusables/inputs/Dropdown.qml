@@ -262,7 +262,7 @@ Item {
     Rectangle {
         id: mainBtn
         anchors.fill: parent
-        radius: ThemeBackend.glassControlRadius(root.cornerRadius, height)
+        radius: root.cornerRadius
         color: ThemeBackend.liquidGlass ? "transparent" : ((root.isOpen || root.isHoveredOrHighlighted) ? root.hoverColor : root.baseColor)
         opacity: root.enabled ? 1.0 : (ThemeBackend.liquidGlass ? 0.4 : 0.5)
 
@@ -518,7 +518,7 @@ Item {
 
             background: Rectangle {
                 id: popupBg
-                radius: ThemeBackend.liquidGlass ? Math.max(0, Math.min(root.cornerRadius, 14)) : Math.min(root.cornerRadius, 16)
+                radius: Math.min(root.cornerRadius, 16)
                 color: popupGlass.lensReady ? "transparent" : (ThemeBackend.liquidGlass ? ThemeBackend.glassContentPane : root.dropdownColor)
 
                 GlassFill {

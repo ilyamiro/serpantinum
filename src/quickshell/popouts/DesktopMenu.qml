@@ -220,7 +220,6 @@ PopoutMenuWindow {
                         height: desktopMenuWindow.s(36)
                         size: height
                         cornerRadius: desktopMenuWindow.iconButtonRadius
-                        preserveRadius: true
                         accentColor: ThemeBackend.liquidGlass ? desktopMenuWindow.buttonColor : desktopMenuWindow.primaryButtonColor
                         bgOpacity: ThemeBackend.elementOpacity
                         textColor: ThemeBackend.liquidGlass ? ThemeBackend.text : desktopMenuWindow.primaryTextColor
@@ -235,7 +234,6 @@ PopoutMenuWindow {
                         height: desktopMenuWindow.s(36)
                         size: height
                         cornerRadius: desktopMenuWindow.iconButtonRadius
-                        preserveRadius: true
                         accentColor: ThemeBackend.liquidGlass ? desktopMenuWindow.buttonColor : desktopMenuWindow.primaryButtonColor
                         bgOpacity: ThemeBackend.elementOpacity
                         textColor: ThemeBackend.liquidGlass ? ThemeBackend.text : desktopMenuWindow.primaryTextColor
@@ -254,7 +252,6 @@ PopoutMenuWindow {
                         height: desktopMenuWindow.s(36)
                         size: height
                         cornerRadius: desktopMenuWindow.iconButtonRadius
-                        preserveRadius: true
                         accentColor: desktopMenuWindow.isNightLightActive ? ((typeof ThemeBackend !== "undefined" && ThemeBackend.peach) ? ThemeBackend.peach : "#fab387") : desktopMenuWindow.buttonColor
                         bgOpacity: ThemeBackend.elementOpacity
                         textColor: desktopMenuWindow.isNightLightActive ? ((typeof ThemeBackend !== "undefined" && ThemeBackend.crust) ? ThemeBackend.crust : ((typeof ThemeBackend !== "undefined" && ThemeBackend.base) ? ThemeBackend.base : "#1e1e2e")) : ((typeof ThemeBackend !== "undefined" && ThemeBackend.text) ? ThemeBackend.text : "#cdd6f4")
@@ -271,7 +268,6 @@ PopoutMenuWindow {
                         height: desktopMenuWindow.s(36)
                         size: height
                         cornerRadius: desktopMenuWindow.iconButtonRadius
-                        preserveRadius: true
                         accentColor: desktopMenuWindow.buttonColor
                         bgOpacity: ThemeBackend.elementOpacity
                         textColor: ThemeBackend.text
@@ -290,7 +286,6 @@ PopoutMenuWindow {
                         height: desktopMenuWindow.s(36)
                         size: height
                         cornerRadius: desktopMenuWindow.iconButtonRadius
-                        preserveRadius: true
                         accentColor: desktopMenuWindow.buttonColor
                         bgOpacity: ThemeBackend.elementOpacity
                         textColor: ThemeBackend.text
@@ -305,7 +300,6 @@ PopoutMenuWindow {
                         height: desktopMenuWindow.s(36)
                         size: height
                         cornerRadius: desktopMenuWindow.iconButtonRadius
-                        preserveRadius: true
                         accentColor: (typeof ThemeBackend !== "undefined" && ThemeBackend.red) ? Qt.rgba(ThemeBackend.red.r, ThemeBackend.red.g, ThemeBackend.red.b, 0.22) : "#452026"
                         bgOpacity: ThemeBackend.elementOpacity
                         textColor: (typeof ThemeBackend !== "undefined" && ThemeBackend.red) ? ThemeBackend.red : "#f38ba8"

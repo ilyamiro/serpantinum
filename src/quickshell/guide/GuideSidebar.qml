@@ -25,7 +25,7 @@ Rectangle {
     readonly property color hoverFill: Qt.alpha(ThemeBackend.text, 0.06)
 
     function itemRadius(h) {
-        return ThemeBackend.liquidGlass ? ThemeBackend.glassControlRadius(ThemeBackend.borderRadius, h) : Math.min(h / 2, ThemeBackend.borderRadius);
+        return Math.min(h / 2, ThemeBackend.borderRadius);
     }
 
     component SubRow: Rectangle {

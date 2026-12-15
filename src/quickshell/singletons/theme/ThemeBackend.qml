@@ -80,13 +80,6 @@ Item {
         return l > 0.55 ? "#141418" : "#ffffff";
     }
 
-    function glassControlRadius(cornerRadius, height) {
-        if (!liquidGlass || cornerRadius <= 0 || height <= 0) return cornerRadius;
-        if (height >= 32 && height <= 48) return height / 2;
-        if (height < 32) return Math.min(cornerRadius, Math.min(height / 2, 7));
-        return cornerRadius;
-    }
-
     function concentricRadius(outerRadius, inset) {
         if (outerRadius <= 0) return 0;
         return Math.min(outerRadius, Math.max(4, outerRadius - inset));

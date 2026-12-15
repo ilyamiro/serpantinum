@@ -63,7 +63,7 @@ Item {
     property bool glassFlat: false
     property real iconSlotWidth: 0
     property int textFontWeight: -1
-    readonly property real effectiveRadius: ThemeBackend.glassControlRadius(root.cornerRadius, height)
+    readonly property real effectiveRadius: root.cornerRadius
     readonly property real effectiveBgOpacity: ThemeBackend.liquidGlass ? (root.bgOpacity > 0.01 ? 1.0 : 0.0) : root.bgOpacity
     readonly property bool isAccentButton: !ThemeBackend.isNeutralColor(accentColor)
     readonly property color displayTextColor: {

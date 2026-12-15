@@ -29,7 +29,7 @@ Item {
             id: powerToggleBlur
             z: -1
             anchors.fill: powerControlToggle
-            radius: ThemeBackend.glassControlRadius(ThemeBackend.borderRadius, height)
+            radius: ThemeBackend.borderRadius
             glassVariant: "clear"
             screenOverride: screenRoot.surface.screen
             useSnapshot: true

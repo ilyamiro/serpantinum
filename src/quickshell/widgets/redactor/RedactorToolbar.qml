@@ -27,7 +27,6 @@ WidgetPicker {
     IconButton {
         size: toolbar.controlHeight
         cornerRadius: ThemeBackend.borderRadius
-        preserveRadius: true
         glassSurface: true
         buttonIcon: "󰕰"
         iconFontSize: s(16)
@@ -47,7 +46,6 @@ WidgetPicker {
     IconButton {
         size: toolbar.controlHeight
         cornerRadius: ThemeBackend.borderRadius
-        preserveRadius: true
         glassSurface: true
         buttonIcon: "󰑐"
         iconFontSize: s(16)

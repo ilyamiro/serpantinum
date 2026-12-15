@@ -387,7 +387,6 @@ Scope {
                             anchors.verticalCenter: parent.verticalCenter
                             size: Scaler.s(52)
                             cornerRadius: ThemeBackend.borderRadius
-                            preserveRadius: true
                             glassSurface: true
                             buttonIcon: "󰅁"
                             iconFontSize: Scaler.s(24)
@@ -405,7 +404,6 @@ Scope {
                             anchors.verticalCenter: parent.verticalCenter
                             size: Scaler.s(52)
                             cornerRadius: ThemeBackend.borderRadius
-                            preserveRadius: true
                             glassSurface: true
                             buttonIcon: "󰅂"
                             iconFontSize: Scaler.s(24)
@@ -498,7 +496,6 @@ Scope {
                         IconButton {
                             size: toolbar.controlHeight
                             cornerRadius: ThemeBackend.borderRadius
-                            preserveRadius: true
                             glassSurface: true
                             buttonIcon: "󰕰"
                             iconFontSize: Scaler.s(16)
@@ -510,7 +507,6 @@ Scope {
                         IconButton {
                             size: toolbar.controlHeight
                             cornerRadius: ThemeBackend.borderRadius
-                            preserveRadius: true
                             glassSurface: true
                             buttonIcon: "󰑐"
                             iconFontSize: Scaler.s(16)

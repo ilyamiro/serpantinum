@@ -22,9 +22,8 @@ Item {
     property color textColor: ThemeBackend.crust
     property real bgOpacity: 1.0
     property real glassShadow: 1
-    property bool preserveRadius: false
     property bool glassSurface: false
-    readonly property real effectiveRadius: (ThemeBackend.liquidGlass && root.preserveRadius) ? root.cornerRadius : ThemeBackend.glassControlRadius(root.cornerRadius, height)
+    readonly property real effectiveRadius: root.cornerRadius
     readonly property real effectiveBgOpacity: ThemeBackend.liquidGlass ? (root.bgOpacity > 0.01 ? 1.0 : 0.0) : root.bgOpacity
     readonly property bool isAccentButton: !ThemeBackend.isNeutralColor(accentColor)
     readonly property color displayTextColor: {

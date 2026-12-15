@@ -14,6 +14,7 @@ Item {
     readonly property bool ready: img.source == "" || img.status === Image.Ready || img.status === Image.Error
     readonly property bool loading: shown !== "" && img.status === Image.Loading
     property string shown: ""
+    readonly property bool hasTexture: shown !== ""
 
     function sync() {
         const w = layerRoot.wanted;
@@ -27,7 +28,7 @@ Item {
     width: host ? host.screenWidth : 1
     height: host ? host.screenHeight : 1
     visible: false
-    layer.enabled: shown !== ""
+    layer.enabled: hasTexture
     layer.textureSize: host ? host.textureSize : Qt.size(1, 1)
     layer.smooth: true
 
