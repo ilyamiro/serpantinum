@@ -163,7 +163,7 @@ Item {
                             if (centralCore.isDangerState && window.currentConn && !coreContainer.showPassword) return Qt.tint(Qt.lighter(window.activeColor, 1.1), Qt.rgba(ThemeBackend.red.r, ThemeBackend.red.g, ThemeBackend.red.b, 0.45));
                             return window.currentConn || coreContainer.showPassword ? Qt.lighter(window.activeColor, 1.1) : ThemeBackend.surface1;
                         }
-                        border.width: ThemeBackend.liquidGlass ? 1 : window.s(2)
+                        border.width: ThemeBackend.liquidGlass ? 0 : window.s(2)
                         Behavior on border.color { enabled: window.visible; ColorAnimation { duration: 250 } }
 
                         Rectangle {

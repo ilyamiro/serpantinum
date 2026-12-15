@@ -486,8 +486,6 @@ Item {
                 id: popupBg
                 radius: Math.min(root.cornerRadius, 16)
                 color: ThemeBackend.liquidGlass ? ThemeBackend.glassContentPane : root.dropdownColor
-                border.width: ThemeBackend.liquidGlass ? 1 : 0
-                border.color: ThemeBackend.glassHairline
             }
 
             onAboutToShow: {

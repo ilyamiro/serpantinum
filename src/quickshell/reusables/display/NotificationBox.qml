@@ -145,8 +145,6 @@ Item {
         anchors.fill: parent
         radius: root.cornerRadius
         color: (ThemeBackend.liquidGlass && standaloneBlurItem.active) ? "transparent" : (ThemeBackend.liquidGlass && root.baseColor.a > 0.01 ? ThemeBackend.glassPlatter : root.baseColor)
-        border.width: ThemeBackend.liquidGlass && !standaloneBlurItem.active && root.baseColor.a > 0.01 ? 1 : 0
-        border.color: ThemeBackend.glassHairline
         clip: true
 
         WallpaperBlur {
@@ -587,8 +585,6 @@ Item {
                                     height: groupHeaderCard.height
                                     radius: groupStyle.cardRadius
                                     color: ThemeBackend.liquidGlass ? ThemeBackend.glassPlatter : ThemeBackend.faded(Qt.darker(ThemeBackend.surface1, 1.08))
-                                    border.width: ThemeBackend.liquidGlass ? 1 : 0
-                                    border.color: ThemeBackend.glassSubtleBorder
                                     z: -1
                                     opacity: Math.max(0.0, 1.0 - groupWrapper.groupExpandProgress * 2.0)
                                 }
@@ -620,8 +616,6 @@ Item {
                                     color: ThemeBackend.liquidGlass
                                         ? ((groupHeaderMa.pressed && !groupHeaderMa.draggingH && !groupHeaderMa.draggingV) ? ThemeBackend.glassPlatterPressed : (groupHeaderMa.containsMouse && !groupHeaderMa.draggingH && !groupHeaderMa.draggingV ? ThemeBackend.glassPlatterHover : ThemeBackend.glassPlatter))
                                         : ThemeBackend.faded((groupHeaderMa.pressed && !groupHeaderMa.draggingH && !groupHeaderMa.draggingV) ? Qt.darker(baseColor, 1.1) : (groupHeaderMa.containsMouse && !groupHeaderMa.draggingH && !groupHeaderMa.draggingV ? Qt.lighter(baseColor, 1.05) : baseColor))
-                                    border.width: ThemeBackend.liquidGlass ? 1 : 0
-                                    border.color: ThemeBackend.glassSubtleBorder
                                     scale: (groupHeaderMa.pressed && !groupHeaderMa.draggingH && !groupHeaderMa.draggingV) ? 0.98 : 1.0
                                     Behavior on color { enabled: !groupHeaderMa.draggingH && !groupHeaderMa.draggingV; ColorAnimation { duration: 150 } }
                                     Behavior on scale { enabled: !groupHeaderMa.draggingH && !groupHeaderMa.draggingV; NumberAnimation { duration: 150; easing.type: Easing.OutQuint } }

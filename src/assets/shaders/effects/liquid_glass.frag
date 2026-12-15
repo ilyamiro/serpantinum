@@ -277,7 +277,7 @@ void main() {
     vec2 glassSize = itemSize - 2.0 * glassPad;
     vec2 zq = p / max(glassSize * 0.5, vec2(1.0));
     float zr = clamp(length(zq), 0.0, 1.0);
-    float zoomAmt = LENS_ZOOM * mix(0.65, 1.25, clear) + 0.08 * clamp(energy, 0.0, 1.0) + 0.045 * motion;
+    float zoomAmt = LENS_ZOOM * mix(0.65, 1.25, clear) + 0.08 * clamp(energy, 0.0, 1.0) + 0.045 * motion + 0.055 * clear * (1.0 - smoothstep(0.0, 0.04, tintAmount));
     float lensK = 1.0 - smoothstep(LENS_FULL, LENS_NONE, max(glassSize.x, glassSize.y) * 0.5);
     vec2 ps = p + (vec2(p.x, p.y * 0.94) * (1.0 - zoomAmt * (1.0 - zr * zr)) - p) * lensK;
 
@@ -312,7 +312,8 @@ void main() {
     float tintLuma = dot(tcol, vec3(0.2126, 0.7152, 0.0722));
     float isLight = step(0.5, tintLuma);
 
-    float hiDamp = mix(1.0 / (1.0 + max(0.0, l - 0.48) * 0.65), 1.0, isLight);
+    float pureLens = clear * (1.0 - smoothstep(0.0, 0.04, tintAmount));
+    float hiDamp = mix(1.0 / (1.0 + max(0.0, l - 0.48) * 0.65), 1.0, max(isLight, pureLens));
     col *= hiDamp;
 
     vec3 darkVeil = mix(vec3(0.07, 0.08, 0.11), tcol, 0.48);
@@ -323,7 +324,7 @@ void main() {
     float clrDarkA = clamp(tintAmount * 0.52 + 0.24 * smoothstep(0.32, 0.92, l), 0.08, 0.40);
     float regLightA = clamp(tintAmount + 0.18 + 0.36 * smoothstep(0.12, 0.78, 1.0 - l), 0.42, 0.78);
     float clrLightA = clamp(tintAmount * 0.52 + 0.10 + 0.28 * smoothstep(0.18, 0.85, 1.0 - l), 0.18, 0.48);
-    float veilA = mix(mix(regDarkA, clrDarkA, clear), mix(regLightA, clrLightA, clear), isLight);
+    float veilA = mix(mix(regDarkA, clrDarkA, clear), mix(regLightA, clrLightA, clear), isLight) * (1.0 - pureLens * 0.92);
 
     vec3 body = mix(col, veil, veilA);
 
@@ -342,7 +343,8 @@ void main() {
     float topSheen = topFactor * 0.032 * mix(1.0, 0.65, isLight);
     float cursorGlow = near * hover * 0.035 * mix(1.0, 0.45, isLight);
 
-    vec3 premul = body + vec3(edgeHi + broad + topSheen + cursorGlow + energy * 0.025);
+    float lensGlow = pureLens * (0.035 + 0.035 * clamp(energy, 0.0, 1.0));
+    vec3 premul = body + vec3(edgeHi + broad + topSheen + cursorGlow + lensGlow + energy * 0.025);
 
     float gn = hash12(gl_FragCoord.xy) + hash12(gl_FragCoord.xy * 1.7 + 17.0) - 1.0;
     premul += vec3(gn * GRAIN);

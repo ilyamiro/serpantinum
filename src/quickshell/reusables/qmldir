@@ -39,6 +39,7 @@ AttachedSurface 1.0 display/AttachedSurface.qml
 GlassFill 1.0 display/GlassFill.qml
 MaterialDigitGrid 1.0 display/MaterialDigitGrid.qml
 GlassLens 1.0 display/GlassLens.qml
+LiquidLensOverlay 1.0 display/LiquidLensOverlay.qml
 Snake 1.0 display/Snake.qml
 FestiveGlow 1.0 display/FestiveGlow.qml
 SettledCanvas 1.0 display/SettledCanvas.qml

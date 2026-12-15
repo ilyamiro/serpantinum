@@ -306,16 +306,6 @@ Item {
         }
 
         Rectangle {
-            anchors.fill: parent
-            radius: parent.radius
-            color: "transparent"
-            border.width: ThemeBackend.liquidGlass && (hoursSeg.isEditing || minsSeg.isEditing || secsSeg.isEditing) ? 1.5 : 0
-            border.color: Qt.alpha(root.accentColor, 0.72)
-            visible: border.width > 0
-            z: 2
-        }
-
-        Rectangle {
             id: activePill
             property var activeSegItem: root.activeSegment === 0 ? hoursSeg : (root.activeSegment === 1 ? minsSeg : secsSeg)
             readonly property real targetX: mainRow.x + activeSegItem.x

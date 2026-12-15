@@ -1373,8 +1373,6 @@ Item {
             anchors.fill: parent
             radius: windowRadius
             color: ThemeBackend.liquidGlass ? ThemeBackend.glassContentPane : Qt.alpha(ThemeBackend.base, ThemeBackend.elementOpacity)
-            border.width: ThemeBackend.liquidGlass ? 1 : 0
-            border.color: ThemeBackend.glassHairline
             property Item glassBackdropItem: mainBgBlur
 
             WallpaperBlur {

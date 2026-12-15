@@ -154,8 +154,6 @@ Item {
                                     radius: ThemeBackend.borderRadius
 
                                     color: ThemeBackend.liquidGlass ? ThemeBackend.glassWell : Qt.rgba((ThemeBackend.surface0 ? ThemeBackend.surface0.r : 0.2), (ThemeBackend.surface0 ? ThemeBackend.surface0.g : 0.2), (ThemeBackend.surface0 ? ThemeBackend.surface0.b : 0.3), 0.7 * ThemeBackend.elementOpacity)
-                                    border.width: ThemeBackend.liquidGlass ? 1 : 0
-                                    border.color: ThemeBackend.glassSubtleBorder
 
                                     layer.enabled: root.active && eqView.visible && width > 0 && height > 0
                                     layer.effect: MultiEffect {
@@ -268,8 +266,6 @@ Item {
                                     property color handleDragColor: Qt.lighter(root.eqAccentColor, 1.30)
 
                                     color: ThemeBackend.liquidGlass ? "#ffffff" : (eqSlider.pressed ? handleDragColor : (eqSlider.hovered ? handleHoverColor : handleColor))
-                                    border.width: ThemeBackend.liquidGlass ? 1 : 0
-                                    border.color: Qt.rgba(0, 0, 0, 0.14)
                                     Behavior on color { ColorAnimation { duration: 150 } }
 
                                     property real targetScale: {

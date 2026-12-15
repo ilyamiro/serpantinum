@@ -678,8 +678,6 @@ Item {
                     color: ThemeBackend.liquidGlass
                         ? ThemeBackend.glassPlatter
                         : (Festive.decorations ? Qt.alpha(Qt.tint(ThemeBackend.surface0, Qt.rgba(Festive.green.r, Festive.green.g, Festive.green.b, 0.16)), 0.28) : Qt.alpha(ThemeBackend.surface0, 0.2))
-                    border.width: ThemeBackend.liquidGlass ? 1 : 0
-                    border.color: ThemeBackend.glassSubtleBorder
                     radius: window.calendarCardRadius
 
                     opacity: window.introCalendar
@@ -1161,8 +1159,6 @@ Item {
                                                 color: ThemeBackend.liquidGlass
                                                     ? (hourPill.isHighlighted ? ThemeBackend.glassAccent(Festive.decorations ? Festive.green : window.textAccent, 0.86) : (hrMa.containsMouse ? ThemeBackend.glassPlatterHover : ThemeBackend.glassPlatter))
                                                     : (hourPill.isHighlighted ? (Festive.decorations ? Festive.green : window.textAccent) : (hrMa.containsMouse ? Qt.lighter(ThemeBackend.surface0, 1.12) : ThemeBackend.surface0))
-                                                border.width: ThemeBackend.liquidGlass ? 1 : 0
-                                                border.color: hourPill.isHighlighted ? Qt.rgba(1, 1, 1, 0.24) : ThemeBackend.glassSubtleBorder
                                                 Behavior on color { enabled: hourStrip.stripSettled; ColorAnimation { duration: 150 } }
 
                                                 ColumnLayout {
@@ -1381,8 +1377,6 @@ Item {
                                 color: ThemeBackend.liquidGlass
                                     ? Qt.alpha(Festive.decorations ? Festive.red : window.textAccent, 0.28)
                                     : Qt.alpha(Festive.decorations ? Festive.red : window.textAccent, 0.2)
-                                border.width: ThemeBackend.liquidGlass ? 1 : 0
-                                border.color: Qt.alpha(Festive.decorations ? Festive.red : window.textAccent, 0.45)
                                 Behavior on color { ColorAnimation { duration: 150 } }
 
                                 Loader {

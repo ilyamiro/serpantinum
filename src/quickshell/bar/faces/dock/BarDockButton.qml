@@ -69,8 +69,6 @@ Item {
             : (ThemeBackend.liquidGlass
                 ? (btnMa.pressed ? ThemeBackend.glassPlatterPressed : (btnMa.containsMouse ? ThemeBackend.glassPlatterHover : ThemeBackend.glassPlatter))
                 : Qt.alpha(btnMa.pressed ? Qt.darker(ThemeBackend.surface0, 1.12) : (btnMa.containsMouse ? Qt.lighter(ThemeBackend.surface0, 1.12) : ThemeBackend.surface0), face.barOpacity))
-        border.width: ThemeBackend.liquidGlass && face.showButtonBox ? 1 : 0
-        border.color: ThemeBackend.glassSubtleBorder
 
         Behavior on color {
             ColorAnimation { duration: 150 }

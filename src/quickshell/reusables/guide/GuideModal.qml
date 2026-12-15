@@ -78,8 +78,6 @@ Popup {
     background: Rectangle {
         radius: modalRoot.cornerRadius
         color: ThemeBackend.liquidGlass ? ThemeBackend.glassContentPane : ThemeBackend.base
-        border.width: ThemeBackend.liquidGlass ? 1 : 0
-        border.color: ThemeBackend.glassHairline
     }
 
     contentItem: ColumnLayout {

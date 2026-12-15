@@ -2661,8 +2661,6 @@ HostedPanel {
                 property real targetWidth: window.showNotification ? Math.min(notifTextDrawer.implicitWidth + paddingLeft + window.s(16), window.s(300)) : 0
                 width: targetWidth; visible: width > 0.1; radius: ThemeBackend.liquidGlass ? ThemeBackend.concentricRadius(ThemeBackend.borderRadius, window.s(7)) : ThemeBackend.borderRadius; clip: true; anchors.verticalCenter: parent ? parent.verticalCenter : undefined
                 color: ThemeBackend.liquidGlass ? ThemeBackend.glassPlatter : Qt.alpha(Festive.decorations ? Qt.tint(ThemeBackend.surface0, Qt.rgba(Festive.green.r, Festive.green.g, Festive.green.b, 0.12)) : ThemeBackend.surface0, ThemeBackend.elementOpacity)
-                border.width: ThemeBackend.liquidGlass ? 1 : 0
-                border.color: ThemeBackend.glassSubtleBorder
                 Behavior on width { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
                 Behavior on color { ColorAnimation { duration: 250 } }
 
@@ -2712,8 +2710,6 @@ HostedPanel {
                             : (window.isMonitorSelectorOpen ? ThemeBackend.surface2 : ThemeBackend.surface0),
                         ThemeBackend.elementOpacity
                     )
-                border.width: ThemeBackend.liquidGlass ? 1 : 0
-                border.color: ThemeBackend.glassSubtleBorder
                 Behavior on width { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
                 Behavior on color { ColorAnimation { duration: 250 } }
 
@@ -2857,8 +2853,6 @@ HostedPanel {
                             color: ThemeBackend.liquidGlass
                                 ? (window.currentFilter === modelData.name ? ThemeBackend.glassPlatterElevated : (filterMouse.containsMouse ? ThemeBackend.glassPlatterHover : ThemeBackend.glassPlatter))
                                 : Qt.alpha(window.currentFilter === modelData.name ? ThemeBackend.surface2 : (filterMouse.containsMouse ? ThemeBackend.surface1 : ThemeBackend.surface0), ThemeBackend.elementOpacity)
-                            border.width: ThemeBackend.liquidGlass ? 1 : 0
-                            border.color: window.currentFilter === modelData.name ? ThemeBackend.glassHairline : ThemeBackend.glassSubtleBorder
                             scale: window.currentFilter === modelData.name ? 1.05 : (filterMouse.containsMouse ? 1.03 : 1.0)
                             Behavior on scale { NumberAnimation { duration: 250; easing.type: Easing.OutQuint } }
                             Behavior on color { ColorAnimation { duration: 250 } }

@@ -370,8 +370,6 @@ Rectangle {
         }
         return stateColor;
     }
-    border.width: root.glassActive ? 1 : 0
-    border.color: ThemeBackend.glassSubtleBorder
     clip: true
 
     implicitHeight: contentCol.implicitHeight + root.verticalPadding * 2

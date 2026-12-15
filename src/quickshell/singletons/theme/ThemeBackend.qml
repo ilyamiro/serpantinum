@@ -43,7 +43,7 @@ Item {
     readonly property color overlay2: liquidGlass ? (isLightTheme ? Qt.rgba(0.08, 0.08, 0.10, 0.50) : Qt.rgba(1, 1, 1, 0.50)) : _overlay2
     readonly property color overlay1: liquidGlass ? (isLightTheme ? Qt.rgba(0.08, 0.08, 0.10, 0.42) : Qt.rgba(1, 1, 1, 0.42)) : _overlay1
     readonly property color overlay0: liquidGlass ? (isLightTheme ? Qt.rgba(0.08, 0.08, 0.10, 0.36) : Qt.rgba(1, 1, 1, 0.36)) : _overlay0
-    readonly property color glassPlatter: isLightTheme ? Qt.rgba(1, 1, 1, glassTinted ? 0.72 : 0.58) : Qt.rgba(1, 1, 1, glassTinted ? 0.085 : 0.065)
+    readonly property color glassPlatter: isLightTheme ? Qt.rgba(1, 1, 1, glassTinted ? 0.84 : 0.74) : Qt.rgba(1, 1, 1, glassTinted ? 0.085 : 0.065)
     readonly property color glassPlatterElevated: isLightTheme ? Qt.rgba(1, 1, 1, glassTinted ? 0.94 : 0.88) : Qt.rgba(1, 1, 1, glassTinted ? 0.22 : 0.18)
     readonly property color glassPlatterHover: isLightTheme ? Qt.rgba(1, 1, 1, glassTinted ? 0.86 : 0.78) : Qt.rgba(1, 1, 1, glassTinted ? 0.15 : 0.12)
     readonly property color glassPlatterPressed: isLightTheme ? Qt.rgba(0.95, 0.96, 0.98, glassTinted ? 0.92 : 0.86) : Qt.rgba(1, 1, 1, glassTinted ? 0.24 : 0.20)
@@ -51,7 +51,7 @@ Item {
     readonly property color glassSubtleBorder: isLightTheme ? Qt.rgba(0, 0, 0, glassTinted ? 0.085 : 0.065) : Qt.rgba(1, 1, 1, glassTinted ? 0.085 : 0.065)
     readonly property color glassHairline: isLightTheme ? Qt.rgba(0, 0, 0, glassTinted ? 0.12 : 0.09) : Qt.rgba(1, 1, 1, glassTinted ? 0.16 : 0.12)
     readonly property color glassTopHighlight: isLightTheme ? Qt.rgba(1, 1, 1, 0.82) : Qt.rgba(1, 1, 1, 0.30)
-    readonly property color glassContentPane: isLightTheme ? Qt.rgba(base.r, base.g, base.b, glassTinted ? 0.98 : 0.95) : Qt.rgba(base.r, base.g, base.b, glassTinted ? 0.97 : 0.94)
+    readonly property color glassContentPane: isLightTheme ? Qt.rgba(base.r * 0.96, base.g * 0.96, base.b * 0.97, glassTinted ? 0.98 : 0.95) : Qt.rgba(base.r, base.g, base.b, glassTinted ? 0.97 : 0.94)
 
     function glassAccentColor(c) {
         if (!c) return c;

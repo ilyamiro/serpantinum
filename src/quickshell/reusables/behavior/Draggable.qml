@@ -82,6 +82,8 @@ Item {
 
     property real flow: 0
     property real lastPosition: 0
+    property real glassReveal: (ThemeBackend.liquidGlass && (root.isDragging || root.flow > 0.03)) ? 1.0 : 0.0
+    Behavior on glassReveal { NumberAnimation { duration: 170; easing.type: Easing.OutCubic } }
 
     Component.onCompleted: lastPosition = animPosition
 
@@ -196,8 +198,6 @@ Item {
         anchors.fill: parent
         radius: root.cornerRadius
         color: ThemeBackend.liquidGlass ? ThemeBackend.glassWell : root.backgroundColor
-        border.width: ThemeBackend.liquidGlass ? 1 : 0
-        border.color: ThemeBackend.glassSubtleBorder
         opacity: root.enabled ? 1.0 : 0.5
         clip: true
 
@@ -246,9 +246,7 @@ Item {
         radius: Math.min(width, height) / 2
         x: root.vertical ? (root.width - width) / 2 : root.animPosition * (root.width - width)
         y: root.vertical ? (1.0 - root.animPosition) * (root.height - height) : (root.height - height) / 2
-        color: ThemeBackend.liquidGlass ? "#ffffff" : (root.isDragging ? root.handleDragColor : (root.isHoveredOrHighlighted ? root.handleHoverColor : root.handleColor))
-        border.width: ThemeBackend.liquidGlass ? 1 : 0
-        border.color: Qt.rgba(0, 0, 0, 0.14)
+        color: ThemeBackend.liquidGlass ? Qt.rgba(1, 1, 1, 1.0 - 0.86 * root.glassReveal) : (root.isDragging ? root.handleDragColor : (root.isHoveredOrHighlighted ? root.handleHoverColor : root.handleColor))
 
         property real popScale: 1.0
         property real flashOpacity: 0.0
@@ -311,13 +309,32 @@ Item {
             easing.type: Easing.OutCubic
         }
 
+        LiquidLensOverlay {
+            z: 1
+            anchors.fill: parent
+            sourceItem: bgTrack
+            sampleX: handle.x
+            sampleY: handle.y
+            sampleWidth: handle.width
+            sampleHeight: handle.height
+            radius: handle.radius
+            activeAmount: root.glassReveal
+            motion: root.flow
+            energy: root.glassReveal
+            ior: 1.60
+            dispersion: 0.07
+            rim: 0.94
+            shadowAmt: 0.36
+        }
+
         Text {
             id: handleText
+            z: 3
             anchors.fill: parent
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter
             text: root.valueFormatter(root.effectiveValue)
-            color: root.lightHandle ? Qt.hsla(root.accentColor.hslHue, root.accentColor.hslSaturation, 0.12, 1.0) : "#ffffff"
+            color: (ThemeBackend.liquidGlass && root.glassReveal > 0.45) ? ThemeBackend.text : (root.lightHandle ? Qt.hsla(root.accentColor.hslHue, root.accentColor.hslSaturation, 0.12, 1.0) : "#ffffff")
             font.family: ThemeBackend.fontFamily
             font.weight: Font.Bold
             font.pixelSize: Math.max(8, Math.round(root.handleSize * 0.42 * handle.fontScale))

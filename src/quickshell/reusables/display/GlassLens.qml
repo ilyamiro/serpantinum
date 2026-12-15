@@ -30,9 +30,9 @@ Item {
 
     property real magnify: 0
     property real maxMagnify: 0.16
-    property int fastDuration: 200
-    property int slowDuration: 350
-    property int liftDuration: 240
+    property int fastDuration: 155
+    property int slowDuration: 340
+    property int liftDuration: 220
     property int fadeDuration: 160
 
     readonly property bool glassActive: glass.active
@@ -51,12 +51,58 @@ Item {
     property bool _destroyed: false
     property real lastCenterX: 0
     property real lastCenterY: 0
+    property real lastFrameX: 0
+    property real lastFrameY: 0
+    property real motionX: 0
+    property real motionY: 0
+    readonly property real motion: Math.min(1, Math.max(motionX, motionY))
 
-    property real lift: (glass.active && moving) ? 1.0 : 0.0
+    property real lift: (glass.active && (moving || press > 0.05)) ? 1.0 : 0.0
     Behavior on lift { NumberAnimation { duration: root.liftDuration; easing.type: Easing.OutCubic } }
+    readonly property real lensReveal: Math.max(lift, motion * 0.85)
 
-    function runEdge(anim, value) {
+    function trackVelocity() {
+        const cx = (actualLeft + actualRight) * 0.5;
+        const cy = (actualTop + actualBottom) * 0.5;
+        const dx = Math.abs(cx - lastFrameX);
+        const dy = Math.abs(cy - lastFrameY);
+        lastFrameX = cx;
+        lastFrameY = cy;
+        if (!placed || !glass.active || settling) return;
+        if (dx > 0.25) {
+            motionX = Math.min(1, motionX + dx / 26);
+            if (!motionDecay.running) motionDecay.start();
+        }
+        if (dy > 0.25) {
+            motionY = Math.min(1, motionY + dy / 26);
+            if (!motionDecay.running) motionDecay.start();
+        }
+    }
+
+    onActualLeftChanged: trackVelocity()
+    onActualRightChanged: trackVelocity()
+    onActualTopChanged: trackVelocity()
+    onActualBottomChanged: trackVelocity()
+
+    FrameAnimation {
+        id: motionDecay
+        onTriggered: {
+            const k = Math.pow(0.86, frameTime / 0.016);
+            root.motionX *= k;
+            root.motionY *= k;
+            if (root.motionX < 0.008 && root.motionY < 0.008) {
+                root.motionX = 0;
+                root.motionY = 0;
+                stop();
+            }
+        }
+    }
+
+    function runEdge(anim, value, fast) {
         anim.stop();
+        anim.duration = fast ? fastDuration : slowDuration;
+        anim.easing.type = fast ? Easing.OutCubic : Easing.OutBack;
+        anim.easing.overshoot = fast ? 0 : 0.72;
         anim.to = value;
         anim.start();
     }
@@ -82,6 +128,10 @@ Item {
         }
         lastCenterX = targetX + targetWidth / 2;
         lastCenterY = targetY + targetHeight / 2;
+        lastFrameX = lastCenterX;
+        lastFrameY = lastCenterY;
+        motionX = 0;
+        motionY = 0;
     }
 
     function sync() {
@@ -93,16 +143,16 @@ Item {
         }
         const cx = targetX + targetWidth / 2;
         const cy = targetY + targetHeight / 2;
-        if (cx > lastCenterX) { rightAnim.duration = fastDuration; leftAnim.duration = slowDuration; }
-        else if (cx < lastCenterX) { leftAnim.duration = fastDuration; rightAnim.duration = slowDuration; }
-        if (cy > lastCenterY) { bottomAnim.duration = fastDuration; topAnim.duration = slowDuration; }
-        else if (cy < lastCenterY) { topAnim.duration = fastDuration; bottomAnim.duration = slowDuration; }
+        const movingRight = cx > lastCenterX + 0.5;
+        const movingLeft = cx < lastCenterX - 0.5;
+        const movingDown = cy > lastCenterY + 0.5;
+        const movingUp = cy < lastCenterY - 0.5;
         lastCenterX = cx;
         lastCenterY = cy;
-        runEdge(leftAnim, targetX);
-        runEdge(rightAnim, targetX + targetWidth);
-        runEdge(topAnim, targetY);
-        runEdge(bottomAnim, targetY + targetHeight);
+        runEdge(leftAnim, targetX, movingLeft);
+        runEdge(rightAnim, targetX + targetWidth, movingRight);
+        runEdge(topAnim, targetY, movingUp);
+        runEdge(bottomAnim, targetY + targetHeight, movingDown);
     }
 
     function scheduleSync() {
@@ -156,16 +206,21 @@ Item {
     }
     Behavior on opacity { enabled: ThemeBackend.liquidGlass; NumberAnimation { duration: root.fadeDuration; easing.type: Easing.OutCubic } }
 
+    property real externalLensFade: 0
+    readonly property real stretchXScale: 1 + Math.min(root.maxMagnify, root.magnify / Math.max(1, root.width)) * root.lift + 0.08 * root.motionX - 0.035 * root.motionY
+    readonly property real stretchYScale: 1 + Math.min(root.maxMagnify, root.magnify / Math.max(1, root.height)) * root.lift + 0.08 * root.motionY - 0.035 * root.motionX
+
     transform: Scale {
         origin.x: root.width / 2
         origin.y: root.height / 2
-        xScale: 1 + Math.min(root.maxMagnify, root.magnify / Math.max(1, root.width)) * root.lift
-        yScale: 1 + Math.min(root.maxMagnify, root.magnify / Math.max(1, root.height)) * root.lift
+        xScale: root.stretchXScale
+        yScale: root.stretchYScale
     }
 
     GlassFill {
         id: glass
         anchors.fill: parent
+        opacity: Math.max(0.08, 1.0 - root.externalLensFade * root.lensReveal)
         role: root.role !== "" ? root.role : (!ThemeBackend.isNeutralColor(root.tintColor) ? "accent" : "elevated")
         allowed: root.allowed
         topLeftRadius: root.topLeftRadius

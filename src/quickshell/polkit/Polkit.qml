@@ -173,8 +173,6 @@ Scope {
                         Layout.alignment: Qt.AlignTop
                         radius: polkitWindow.crMedium
                         color: ThemeBackend.liquidGlass ? ThemeBackend.glassPlatter : ThemeBackend.surface0
-                        border.width: ThemeBackend.liquidGlass ? 1 : 0
-                        border.color: ThemeBackend.glassSubtleBorder
 
                         Image {
                             id: polkitIconImage

@@ -73,8 +73,6 @@ Item {
             height: root.trackHeight
             radius: height / 2
             color: ThemeBackend.liquidGlass ? ThemeBackend.glassWell : Qt.alpha(root.trackColor, ThemeBackend.elementOpacity)
-            border.width: ThemeBackend.liquidGlass ? 1 : 0
-            border.color: ThemeBackend.glassSubtleBorder
             clip: true
 
             Repeater {
@@ -115,8 +113,6 @@ Item {
                     : (isActive
                         ? Qt.lighter(root.accentColor, 1.3)
                         : (hover.containsMouse ? Qt.lighter(root.accentColor, 1.15) : root.accentColor))
-                border.width: ThemeBackend.liquidGlass ? 1 : 0
-                border.color: Qt.rgba(0, 0, 0, 0.14)
                 Behavior on scale { NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
             }
         }

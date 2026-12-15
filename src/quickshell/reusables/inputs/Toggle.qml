@@ -84,49 +84,77 @@ Item {
             Layout.alignment: Qt.AlignVCenter
         }
 
-        Rectangle {
+        Item {
             id: track
             implicitWidth: root.trackWidth
             implicitHeight: root.trackHeight
-            radius: Math.min(height / 2, root.cornerRadius)
-            color: ThemeBackend.liquidGlass
-                ? (root.checked ? ThemeBackend.glassAccentColor(root.accentColor) : (root.isHoveredOrHighlighted ? ThemeBackend.glassPlatter : ThemeBackend.glassWell))
-                : (root.checked ? root.accentColor : (root.isHoveredOrHighlighted ? Qt.lighter(root.baseColor, 1.2) : root.baseColor))
-            border.width: ThemeBackend.liquidGlass && !root.checked ? 1 : 0
-            border.color: ThemeBackend.glassSubtleBorder
             opacity: root.enabled ? 1.0 : 0.5
             Layout.alignment: Qt.AlignVCenter
 
-            Behavior on color { ColorAnimation { duration: 250 } }
             Behavior on opacity { NumberAnimation { duration: 150 } }
 
-            scale: (!root.enabled ? 1.0 : (btnMa.pressed ? 0.95 : (root.isHoveredOrHighlighted ? 1.04 : 1.0))) * root.popScale
+            scale: (!root.enabled ? 1.0 : (btnMa.pressed ? 0.96 : (root.isHoveredOrHighlighted ? 1.04 : 1.0))) * root.popScale
             Behavior on scale { NumberAnimation { duration: 250; easing.type: Easing.OutQuint } }
 
             Rectangle {
+                id: trackVisual
+                anchors.fill: parent
+                radius: Math.min(height / 2, root.cornerRadius)
+                color: ThemeBackend.liquidGlass
+                    ? (root.checked ? ThemeBackend.glassAccentColor(root.accentColor) : (root.isHoveredOrHighlighted ? ThemeBackend.glassPlatter : ThemeBackend.glassWell))
+                    : (root.checked ? root.accentColor : (root.isHoveredOrHighlighted ? Qt.lighter(root.baseColor, 1.2) : root.baseColor))
+
+                Behavior on color { ColorAnimation { duration: 250 } }
+
+                Rectangle {
+                    anchors.fill: parent
+                    radius: parent.radius
+                    color: "#ffffff"
+                    opacity: root.flashOpacity
+                    visible: root.flashOpacity > 0.001
+                }
+            }
+
+            Item {
                 id: handle
+                z: 2
                 readonly property real inset: Math.max(2, Math.round(parent.height / 8))
-                width: parent.height - inset * 2 + (ThemeBackend.liquidGlass && btnMa.pressed ? 8 : 0) + (ThemeBackend.liquidGlass ? 10 * root.stretch : 0)
-                height: parent.height - inset * 2
-                radius: Math.min(height / 2, Math.max(0, root.cornerRadius - inset))
+                property real glassReveal: (ThemeBackend.liquidGlass && (btnMa.pressed || root.stretch > 0.015)) ? 1.0 : 0.0
+                Behavior on glassReveal { NumberAnimation { duration: 170; easing.type: Easing.OutCubic } }
+
+                width: parent.height - inset * 2 + (ThemeBackend.liquidGlass && btnMa.pressed ? 9 : 0) + (ThemeBackend.liquidGlass ? 11 * root.stretch : 0)
+                height: parent.height - inset * 2 + (ThemeBackend.liquidGlass ? 4 * glassReveal : 0)
+                readonly property real radius: Math.min(height / 2, Math.max(0, root.cornerRadius - inset + (ThemeBackend.liquidGlass ? 2 * glassReveal : 0)))
                 anchors.verticalCenter: parent.verticalCenter
                 x: root.checked ? parent.width - width - inset : inset
-                color: ThemeBackend.liquidGlass ? "#ffffff" : (root.checked ? root.handleColor : root.handleOffColor)
-                border.width: ThemeBackend.liquidGlass ? 1 : 0
-                border.color: Qt.rgba(0, 0, 0, 0.12)
 
                 Behavior on width { NumberAnimation { duration: 250; easing.type: Easing.OutBack; easing.overshoot: 1.3 } }
                 Behavior on x { NumberAnimation { duration: 250; easing.type: Easing.OutBack; easing.overshoot: 1.2 } }
-                Behavior on color { ColorAnimation { duration: 150 } }
-            }
 
+                Rectangle {
+                    anchors.fill: parent
+                    radius: handle.radius
+                    color: ThemeBackend.liquidGlass ? "#ffffff" : (root.checked ? root.handleColor : root.handleOffColor)
+                    opacity: ThemeBackend.liquidGlass ? (1.0 - 0.88 * handle.glassReveal) : 1.0
+                    Behavior on color { ColorAnimation { duration: 150 } }
+                }
 
-            Rectangle {
-                anchors.fill: parent
-                radius: parent.radius
-                color: "#ffffff"
-                opacity: root.flashOpacity
-                visible: root.flashOpacity > 0.001
+                LiquidLensOverlay {
+                    anchors.fill: parent
+                    sourceItem: trackVisual
+                    sampleX: handle.x
+                    sampleY: handle.y
+                    sampleWidth: handle.width
+                    sampleHeight: handle.height
+                    radius: handle.radius
+                    activeAmount: handle.glassReveal
+                    motion: root.stretch
+                    energy: handle.glassReveal
+                    ior: 1.62
+                    dispersion: 0.075
+                    rim: 0.96
+                    shadowAmt: 0.36
+                }
             }
 
             NumberAnimation {

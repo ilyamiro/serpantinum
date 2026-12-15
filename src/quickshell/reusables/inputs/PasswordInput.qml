@@ -313,15 +313,6 @@ FocusScope {
                 Behavior on press { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
                 Behavior on tintAmount { NumberAnimation { duration: 150 } }
             }
-
-            Rectangle {
-                anchors.fill: parent
-                radius: parent.radius
-                color: "transparent"
-                border.width: ThemeBackend.liquidGlass && (root.hasFocus || root.showError || root.showSuccess) ? 1.5 : 0
-                border.color: Qt.alpha(root.activeSignalColor, 0.75)
-                visible: border.width > 0
-            }
         }
 
         CanvasIconButton {

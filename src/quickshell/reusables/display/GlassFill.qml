@@ -49,18 +49,6 @@ Item {
         return Qt.rgba(base.r, base.g, base.b, Math.min(0.95, base.a + boost));
     }
 
-    readonly property color computedBorder: {
-        if (!active) return "transparent";
-        if (role === "well") {
-            const b = ThemeBackend.glassSubtleBorder;
-            return Qt.rgba(b.r, b.g, b.b, Math.min(0.22, b.a + interaction * 0.08));
-        }
-        if (isAccent) return Qt.rgba(1, 1, 1, (ThemeBackend.isLightTheme ? 0.28 : 0.22) * Math.min(1, tintColor.a));
-        const elevated = role === "elevated" || shadow > 0;
-        const h = elevated ? ThemeBackend.glassHairline : ThemeBackend.glassSubtleBorder;
-        return Qt.rgba(h.r, h.g, h.b, Math.min(0.28, h.a + interaction * 0.07));
-    }
-
     readonly property color computedTopFill: {
         if (!active) return "transparent";
         const f = computedFill;
@@ -93,8 +81,6 @@ Item {
         topRightRadius: root.topRightRadius
         bottomLeftRadius: root.bottomLeftRadius
         bottomRightRadius: root.bottomRightRadius
-        border.width: root.rim > 0.05 ? 1 : 0
-        border.color: root.computedBorder
         gradient: Gradient {
             GradientStop { position: 0.0; color: root.computedTopFill }
             GradientStop { position: 1.0; color: root.computedBottomFill }

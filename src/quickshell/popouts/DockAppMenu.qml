@@ -203,8 +203,6 @@ PopoutMenuWindow {
                     height: dockAppMenuWindow.s(18)
                     radius: height / 2
                     color: ThemeBackend.liquidGlass ? ThemeBackend.glassWell : Qt.alpha(ThemeBackend.base, 0.6)
-                    border.width: ThemeBackend.liquidGlass ? 1 : 0
-                    border.color: ThemeBackend.glassSubtleBorder
 
                     Text {
                         id: badgeText

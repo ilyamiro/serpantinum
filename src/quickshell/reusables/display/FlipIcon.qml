@@ -48,8 +48,6 @@ Item {
             }
             return root.withBgOpacity(!root.enabled ? root.accentColor : (btnMa.pressed ? Qt.darker(root.accentColor, 1.12) : (root.isHoveredOrHighlighted ? Qt.lighter(root.accentColor, 1.12) : root.accentColor)));
         }
-        border.width: root.glassActive && (btnMa.pressed || root.isHoveredOrHighlighted) ? 1 : 0
-        border.color: ThemeBackend.glassHairline
         opacity: root.enabled ? 1.0 : 0.5
 
         Behavior on color { ColorAnimation { duration: 150 } }

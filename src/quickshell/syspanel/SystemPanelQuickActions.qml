@@ -44,8 +44,6 @@ Item {
                     ? (qaMa.pressed ? glassPressedTint : (qaMa.containsMouse ? glassHoverTint : "transparent"))
                     : (qaMa.pressed ? ThemeBackend.glassPlatterPressed : (qaMa.containsMouse ? ThemeBackend.glassPlatterHover : ThemeBackend.glassPlatter))))
             : (isActive ? activeColor : ThemeBackend.faded(qaMa.containsMouse ? ThemeBackend.surface1 : Qt.darker(ThemeBackend.surface0, 1.04)))
-        border.width: ThemeBackend.liquidGlass && (isActive || !qaBlur.active) ? 1 : 0
-        border.color: isActive ? Qt.rgba(1, 1, 1, ThemeBackend.isLightTheme ? 0.30 : 0.24) : ThemeBackend.glassHairline
 
         WallpaperBlur {
             id: qaBlur

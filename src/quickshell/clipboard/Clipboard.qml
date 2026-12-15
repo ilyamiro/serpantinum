@@ -1273,8 +1273,6 @@ ShellOverlayWindow {
                                     }
                                     return isImage ? ThemeBackend.surface0 : (clipCardMa.containsMouse ? Qt.lighter(ThemeBackend.surface1, 1.04) : ThemeBackend.surface1);
                                 }
-                                border.width: glassRow ? 1 : 0
-                                border.color: clipDelegateWrapper.isSelected ? ThemeBackend.glassHairline : ThemeBackend.glassSubtleBorder
                                 clip: true
 
                                 Behavior on color { enabled: clipboardWindow.visible && clipDelegateWrapper.inViewport; ColorAnimation { duration: 150; easing.type: Easing.OutCubic } }

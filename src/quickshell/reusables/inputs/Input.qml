@@ -223,17 +223,6 @@ FocusScope {
         color: glass.active ? "transparent" : root.withBgOpacity(root.isHoveredOrHighlighted ? Qt.darker(root.baseColor, 1.14) : root.baseColor)
         Behavior on color { ColorAnimation { duration: 150 } }
 
-        Rectangle {
-            id: focusRing
-            anchors.fill: parent
-            radius: parent.radius
-            color: "transparent"
-            border.width: ThemeBackend.liquidGlass && (root.hasFocus || root.hasError) ? 1.5 : 0
-            border.color: Qt.alpha(root.activeSignalColor, 0.72)
-            visible: border.width > 0
-            z: 2
-        }
-
         GlassFill {
             id: glass
             readonly property real effBgOpacity: ThemeBackend.liquidGlass ? (root.bgOpacity > 0.01 ? 1.0 : 0.0) : root.bgOpacity

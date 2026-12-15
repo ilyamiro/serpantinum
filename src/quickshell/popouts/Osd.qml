@@ -419,8 +419,6 @@ PanelWindow {
                     color: osdWindow.isToggleActive
                         ? (ThemeBackend.liquidGlass ? ThemeBackend.glassAccent(osdWindow.toggleActiveColor, 0.28) : Qt.rgba(osdWindow.toggleActiveColor.r, osdWindow.toggleActiveColor.g, osdWindow.toggleActiveColor.b, 0.2))
                         : (ThemeBackend.liquidGlass ? ThemeBackend.glassWell : ThemeBackend.surface1)
-                    border.width: ThemeBackend.liquidGlass ? 1 : 0
-                    border.color: osdWindow.isToggleActive ? Qt.alpha(osdWindow.toggleActiveColor, 0.45) : ThemeBackend.glassSubtleBorder
 
                     Text {
                         anchors.centerIn: parent

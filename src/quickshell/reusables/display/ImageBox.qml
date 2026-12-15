@@ -44,8 +44,6 @@ Item {
         color: ThemeBackend.liquidGlass
             ? (root.backgroundColor.a > 0.02 ? (root.isPressed ? ThemeBackend.glassPlatterPressed : (root.isHoveredOrHighlighted ? ThemeBackend.glassPlatterHover : ThemeBackend.glassPlatter)) : "transparent")
             : root.backgroundColor
-        border.width: ThemeBackend.liquidGlass && root.backgroundColor.a > 0.02 ? 1 : 0
-        border.color: ThemeBackend.glassSubtleBorder
         clip: true
 
         scale: (!root.interactive ? 1.0 : (root.isPressed ? 0.94 : (root.isHoveredOrHighlighted ? 1.04 : 1.0))) * root.popScale

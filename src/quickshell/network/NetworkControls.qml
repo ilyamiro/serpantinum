@@ -156,8 +156,6 @@ Item {
             color: ThemeBackend.liquidGlass
                 ? (window.currentPower ? ThemeBackend.glassAccent(window.activeColor, 0.86) : (pwrMa.pressed ? ThemeBackend.glassPlatterPressed : (pwrMa.containsMouse ? ThemeBackend.glassPlatterHover : ThemeBackend.glassPlatterElevated)))
                 : (window.currentPower ? "transparent" : Qt.alpha(pwrMa.containsMouse ? Qt.lighter(ThemeBackend.base, 1.6) : Qt.lighter(ThemeBackend.base, 1.3), ThemeBackend.elementOpacity))
-            border.width: ThemeBackend.liquidGlass ? 1 : 0
-            border.color: window.currentPower ? Qt.rgba(1, 1, 1, 0.24) : ThemeBackend.glassHairline
             Behavior on color { enabled: window.visible; ColorAnimation { duration: 200 } }
 
             Rectangle {

@@ -120,8 +120,6 @@ Rectangle {
     anchors.bottomMargin: insetPad
     width: popup.compact ? popup.s(64) : popup.s(232)
     color: (ThemeBackend.liquidGlass && sidebarBlur.active) ? "transparent" : (ThemeBackend.liquidGlass ? ThemeBackend.glassPlatter : Qt.alpha(ThemeBackend.surface0, 0.4))
-    border.width: ThemeBackend.liquidGlass && !sidebarBlur.active ? 1 : 0
-    border.color: ThemeBackend.glassHairline
 
     readonly property real insetRadius: ThemeBackend.concentricRadius(parent ? parent.radius : ThemeBackend.clampedBorderRadius, insetPad)
     topLeftRadius: ThemeBackend.liquidGlass ? insetRadius : (!I18n.rtl ? ThemeBackend.clampedBorderRadius : 0)
@@ -137,24 +135,13 @@ Rectangle {
         onXChanged: if (ThemeBackend.liquidGlass && sidebarBlur.active) sidebarBlur.pokeTrack()
     }
 
-    Rectangle {
-        z: -2
-        anchors.fill: parent
-        anchors.topMargin: popup.s(4)
-        anchors.bottomMargin: -popup.s(4)
-        anchors.leftMargin: -popup.s(2)
-        anchors.rightMargin: -popup.s(2)
-        radius: sidebar.insetRadius
-        color: Qt.rgba(0, 0, 0, ThemeBackend.isLightTheme ? 0.08 : 0.26)
-        visible: ThemeBackend.liquidGlass && sidebarBlur.active
-    }
-
     WallpaperBlur {
         id: sidebarBlur
         z: -1
         anchors.fill: parent
         standalone: true
         surfaceEnabled: ThemeBackend.liquidGlass && popup.visible
+        rim: 0.62
         topLeftRadius: sidebar.topLeftRadius
         topRightRadius: sidebar.topRightRadius
         bottomLeftRadius: sidebar.bottomLeftRadius
@@ -204,56 +191,119 @@ Rectangle {
             Item { visible: popup.compact; Layout.fillWidth: true }
         }
 
-        Flickable {
-            id: tabsFlickable
+        Item {
+            id: tabsViewport
             Layout.fillWidth: true
             Layout.fillHeight: true
-            contentHeight: tabsCol.implicitHeight + popup.s(8)
-            contentWidth: width
-            clip: true
-            boundsBehavior: Flickable.StopAtBounds
 
-            Rectangle {
-                id: activeHighlight
-                z: -1
-                radius: sidebar.itemRadius(height)
-                color: ThemeBackend.liquidGlass ? ThemeBackend.glassPlatterElevated : Qt.alpha(sidebar.activeColor, 0.16)
-                border.width: ThemeBackend.liquidGlass ? 1 : 0
-                border.color: ThemeBackend.glassHairline
-                property bool ready: false
-                Timer { interval: 500; running: true; onTriggered: activeHighlight.ready = true }
+            Flickable {
+                id: tabsFlickable
+                anchors.fill: parent
+                contentHeight: tabsCol.implicitHeight + popup.s(8)
+                contentWidth: width
+                clip: true
+                boundsBehavior: Flickable.StopAtBounds
 
-                readonly property Item activeRow: {
-                    void tabsRepeater.count;
-                    let td = sidebar.curTab >= 0 ? tabsRepeater.itemAt(sidebar.curTab) : null;
-                    if (!td) return null;
-                    return td.isExpanded ? (td.rowItem(sidebar.curSub, sidebar.expSub) || td.headerItem) : td.headerItem;
+                Rectangle {
+                    id: activeHighlight
+                    z: -1
+                    radius: Math.min(width / 2, height / 2, sidebar.itemRadius(targetH))
+                    color: ThemeBackend.liquidGlass ? ThemeBackend.glassPlatterElevated : Qt.alpha(sidebar.activeColor, 0.16)
+                    property bool ready: false
+                    Timer { interval: 500; running: true; onTriggered: activeHighlight.ready = true }
+                    Connections {
+                        target: ThemeBackend
+                        function onLiquidGlassChanged() {
+                            activeHighlight.snapVert();
+                        }
+                    }
+
+                    readonly property Item activeRow: {
+                        void tabsRepeater.count;
+                        let td = sidebar.curTab >= 0 ? tabsRepeater.itemAt(sidebar.curTab) : null;
+                        if (!td) return null;
+                        return td.isExpanded ? (td.rowItem(sidebar.curSub, sidebar.expSub) || td.headerItem) : td.headerItem;
+                    }
+                    readonly property var activePos: activeRow ? sidebar.posIn(activeRow, tabsCol) : ({ x: 0, y: 0 })
+                    readonly property real targetX: activePos.x
+                    readonly property real targetY: activePos.y
+                    readonly property real targetW: activeRow ? activeRow.width : 0
+                    readonly property real targetH: activeRow ? activeRow.height : sidebar.headerH
+
+                    property real actualTop: 0
+                    property real actualBottom: sidebar.headerH
+                    property real lastTargetCenterY: 0
+                    property bool placed: false
+
+                    function snapVert() {
+                        topEdgeAnim.stop();
+                        bottomEdgeAnim.stop();
+                        actualTop = targetY;
+                        actualBottom = targetY + targetH;
+                        lastTargetCenterY = targetY + targetH * 0.5;
+                    }
+
+                    function syncVert() {
+                        if (!activeRow) return;
+                        if (!placed || !ready || !ThemeBackend.liquidGlass) {
+                            snapVert();
+                            placed = true;
+                            return;
+                        }
+                        const cy = targetY + targetH * 0.5;
+                        const goingDown = cy > lastTargetCenterY + 0.5;
+                        const goingUp = cy < lastTargetCenterY - 0.5;
+                        lastTargetCenterY = cy;
+                        topEdgeAnim.stop();
+                        topEdgeAnim.duration = goingUp ? 145 : 320;
+                        topEdgeAnim.easing.type = goingUp ? Easing.OutCubic : Easing.OutBack;
+                        topEdgeAnim.easing.overshoot = goingUp ? 0 : 0.65;
+                        topEdgeAnim.to = targetY;
+                        topEdgeAnim.start();
+                        bottomEdgeAnim.stop();
+                        bottomEdgeAnim.duration = goingDown ? 145 : 320;
+                        bottomEdgeAnim.easing.type = goingDown ? Easing.OutCubic : Easing.OutBack;
+                        bottomEdgeAnim.easing.overshoot = goingDown ? 0 : 0.65;
+                        bottomEdgeAnim.to = targetY + targetH;
+                        bottomEdgeAnim.start();
+                    }
+
+                    onTargetYChanged: syncVert()
+                    onTargetHChanged: syncVert()
+                    onActiveRowChanged: syncVert()
+                    Component.onCompleted: syncVert()
+
+                    NumberAnimation { id: topEdgeAnim; target: activeHighlight; property: "actualTop"; duration: 250; easing.type: Easing.OutQuint }
+                    NumberAnimation { id: bottomEdgeAnim; target: activeHighlight; property: "actualBottom"; duration: 250; easing.type: Easing.OutQuint }
+
+                    readonly property real currentH: Math.max(0, actualBottom - actualTop)
+                    readonly property real stretchNorm: Math.min(1, Math.max(0, (currentH - targetH) / Math.max(24, targetH * 1.4)))
+                    readonly property bool isMoving: Math.abs(actualTop - targetY) > 0.5 || Math.abs(actualBottom - (targetY + targetH)) > 0.5 || Math.abs(x - targetX) > 0.5 || Math.abs(width - targetW) > 0.5
+                    property real lift: (ThemeBackend.liquidGlass && isMoving) ? 1.0 : 0.0
+                    Behavior on lift { NumberAnimation { duration: 210; easing.type: Easing.OutCubic } }
+                    opacity: popup.getTabOpacity(sidebar.curTab) * (ThemeBackend.liquidGlass ? (1.0 - 0.72 * lift) : 1.0)
+                    transform: [
+                        Scale {
+                            origin.x: activeHighlight.width * 0.5
+                            origin.y: activeHighlight.height * 0.5
+                            xScale: 1.0 + 0.03 * activeHighlight.lift - 0.035 * activeHighlight.stretchNorm
+                            yScale: 1.0 + 0.03 * activeHighlight.lift + 0.04 * activeHighlight.stretchNorm
+                        },
+                        Translate { x: (I18n.rtl ? popup.s(24) : popup.s(-24)) * (1.0 - popup.getTabProgress(sidebar.curTab)) }
+                    ]
+
+                    visible: activeRow !== null
+
+                    x: targetX
+                    y: ThemeBackend.liquidGlass ? actualTop : targetY
+                    width: targetW
+                    height: ThemeBackend.liquidGlass ? currentH : targetH
+
+                    Behavior on x { enabled: activeHighlight.ready; NumberAnimation { duration: 250; easing.type: Easing.OutQuint } }
+                    Behavior on y { enabled: activeHighlight.ready && !ThemeBackend.liquidGlass; NumberAnimation { duration: 250; easing.type: Easing.OutQuint } }
+                    Behavior on width { enabled: activeHighlight.ready; NumberAnimation { duration: 250; easing.type: Easing.OutQuint } }
+                    Behavior on height { enabled: activeHighlight.ready && !ThemeBackend.liquidGlass; NumberAnimation { duration: 250; easing.type: Easing.OutQuint } }
                 }
-                readonly property var activePos: activeRow ? sidebar.posIn(activeRow, tabsCol) : ({ x: 0, y: 0 })
-                readonly property real targetX: activePos.x
-                readonly property real targetY: activePos.y
-                readonly property real targetW: activeRow ? activeRow.width : 0
-                readonly property real targetH: activeRow ? activeRow.height : sidebar.headerH
-
-                readonly property bool isMoving: Math.abs(y - targetY) > 0.5 || Math.abs(x - targetX) > 0.5 || Math.abs(width - targetW) > 0.5
-                property real lift: (ThemeBackend.liquidGlass && isMoving) ? 1.0 : 0.0
-                Behavior on lift { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
-                scale: 1.0 + 0.04 * lift
-                opacity: popup.getTabOpacity(sidebar.curTab)
-                transform: Translate { x: (I18n.rtl ? popup.s(24) : popup.s(-24)) * (1.0 - popup.getTabProgress(sidebar.curTab)) }
-
-                visible: activeRow !== null
-
-                x: targetX
-                y: targetY
-                width: targetW
-                height: targetH
-
-                Behavior on x { enabled: activeHighlight.ready; NumberAnimation { duration: 250; easing.type: Easing.OutQuint } }
-                Behavior on y { enabled: activeHighlight.ready; NumberAnimation { duration: 250; easing.type: Easing.OutQuint } }
-                Behavior on width { enabled: activeHighlight.ready; NumberAnimation { duration: 250; easing.type: Easing.OutQuint } }
-                Behavior on height { enabled: activeHighlight.ready; NumberAnimation { duration: 250; easing.type: Easing.OutQuint } }
-            }
 
             ColumnLayout {
                 id: tabsCol
@@ -493,6 +543,28 @@ Rectangle {
                             }
                         }
                     }
+                }
+            }
+            }
+
+            LiquidLensOverlay {
+                id: sidebarLens
+                z: 5
+                sourceItem: tabsFlickable
+                x: activeHighlight.x
+                y: activeHighlight.y - tabsFlickable.contentY
+                width: activeHighlight.width
+                height: activeHighlight.height
+                radius: activeHighlight.radius
+                activeAmount: activeHighlight.lift
+                motion: activeHighlight.stretchNorm
+                energy: activeHighlight.lift
+                shadowAmt: 0.28
+                transform: Scale {
+                    origin.x: sidebarLens.width * 0.5
+                    origin.y: sidebarLens.height * 0.5
+                    xScale: 1.0 + 0.03 * activeHighlight.lift - 0.035 * activeHighlight.stretchNorm
+                    yScale: 1.0 + 0.03 * activeHighlight.lift + 0.04 * activeHighlight.stretchNorm
                 }
             }
         }

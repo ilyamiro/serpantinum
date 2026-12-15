@@ -28,8 +28,6 @@ Rectangle {
     color: ThemeBackend.liquidGlass
         ? ThemeBackend.glassAccent(highlight.accent, 0.86)
         : ((widget && widget.isCompact) ? Qt.lighter(highlight.accent, 1.05) : highlight.accent)
-    border.width: ThemeBackend.liquidGlass ? 1 : 0
-    border.color: Qt.rgba(1, 1, 1, 0.22)
 
     property int prevIdx: 0
 
@@ -37,10 +35,18 @@ Rectangle {
         if (curIdx >= 0 && prevIdx >= 0) {
             if (curIdx > prevIdx) {
                 endAnim.duration = highlight.fastDuration;
+                endAnim.easing.type = Easing.OutCubic;
+                endAnim.easing.overshoot = 0;
                 startAnim.duration = highlight.slowDuration;
+                startAnim.easing.type = ThemeBackend.liquidGlass ? Easing.OutBack : highlight.slideEasing;
+                startAnim.easing.overshoot = ThemeBackend.liquidGlass ? 0.72 : 0;
             } else if (curIdx < prevIdx) {
                 startAnim.duration = highlight.fastDuration;
+                startAnim.easing.type = Easing.OutCubic;
+                startAnim.easing.overshoot = 0;
                 endAnim.duration = highlight.slowDuration;
+                endAnim.easing.type = ThemeBackend.liquidGlass ? Easing.OutBack : highlight.slideEasing;
+                endAnim.easing.overshoot = ThemeBackend.liquidGlass ? 0.72 : 0;
             }
         }
         if (curIdx >= 0) {
@@ -55,10 +61,16 @@ Rectangle {
     Behavior on actualEnd { NumberAnimation { id: endAnim; duration: highlight.baseDuration; easing.type: highlight.slideEasing } }
 
     readonly property bool isMoving: Math.abs(actualStart - targetStart) > 0.5 || Math.abs(actualEnd - targetEnd) > 0.5
+    readonly property real targetSpan: Math.max(1, targetEnd - targetStart)
+    readonly property real stretchNorm: Math.min(1, Math.max(0, ((actualEnd - actualStart) - targetSpan) / Math.max(12, targetSpan)))
     property real lift: (highlight.glassActive && isMoving) ? 1.0 : 0.0
-    Behavior on lift { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
-    scale: 1.0 + 0.14 * lift
-    transformOrigin: Item.Center
+    Behavior on lift { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
+    transform: Scale {
+        origin.x: highlight.width * 0.5
+        origin.y: highlight.height * 0.5
+        xScale: highlight.isVertical ? (1.0 + 0.08 * highlight.lift - 0.08 * highlight.stretchNorm) : (1.0 + 0.14 * highlight.lift)
+        yScale: highlight.isVertical ? (1.0 + 0.14 * highlight.lift) : (1.0 + 0.08 * highlight.lift - 0.08 * highlight.stretchNorm)
+    }
 
     x: isVertical ? layoutOffsetX + (layoutWidth - width) / 2 : (useLayoutOffsetOnMain ? layoutOffsetX + actualStart : actualStart)
     y: isVertical ? (useLayoutOffsetOnMain ? layoutOffsetY + actualStart : actualStart) : layoutOffsetY + (layoutHeight - height) / 2

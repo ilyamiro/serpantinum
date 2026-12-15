@@ -16,8 +16,6 @@ Rectangle {
 
     radius: root.cornerRadius
     color: ThemeBackend.liquidGlass ? ThemeBackend.glassPlatter : root.baseColor
-    border.width: ThemeBackend.liquidGlass ? 1 : 0
-    border.color: ThemeBackend.glassSubtleBorder
     clip: true
 
     implicitHeight: blobCol.implicitHeight

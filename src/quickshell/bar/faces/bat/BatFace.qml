@@ -245,8 +245,6 @@ BarPillFaceBase {
                 color: ThemeBackend.liquidGlass
                     ? (batMouseArea.pressed ? ThemeBackend.glassPlatterPressed : (batMouseArea.containsMouse ? ThemeBackend.glassPlatterHover : ThemeBackend.glassPlatter))
                     : (batMouseArea.pressed ? Qt.darker(baseColor, 1.15) : (batMouseArea.containsMouse ? Qt.lighter(baseColor, 1.08) : baseColor))
-                border.width: ThemeBackend.liquidGlass ? 1 : 0
-                border.color: ThemeBackend.glassSubtleBorder
                 Behavior on color { ColorAnimation { duration: 150 } }
                 property color baseBorderColor: root.isCompact ? ThemeBackend.surface2 : ThemeBackend.surface1
                 clip: true
@@ -448,8 +446,6 @@ BarPillFaceBase {
                 color: ThemeBackend.liquidGlass
                     ? (sideBatMouseArea.pressed ? ThemeBackend.glassPlatterPressed : (sideBatMouseArea.containsMouse ? ThemeBackend.glassPlatterHover : ThemeBackend.glassPlatter))
                     : (sideBatMouseArea.pressed ? Qt.darker(baseColor, 1.15) : (sideBatMouseArea.containsMouse ? Qt.lighter(baseColor, 1.08) : baseColor))
-                border.width: ThemeBackend.liquidGlass ? 1 : 0
-                border.color: ThemeBackend.glassSubtleBorder
                 Behavior on color { ColorAnimation { duration: 150 } }
                 property color baseBorderColor: root.isCompact ? ThemeBackend.surface2 : ThemeBackend.surface1
                 clip: true

@@ -128,8 +128,6 @@ Item {
         color: (ThemeBackend.liquidGlass && blurLoader.item && blurLoader.item.active)
             ? "transparent"
             : (ThemeBackend.liquidGlass ? ThemeBackend.glassPlatter : Qt.alpha(root.colorBase, root.bgOpacity))
-        border.width: ThemeBackend.liquidGlass && !(blurLoader.item && blurLoader.item.active) ? 1 : 0
-        border.color: ThemeBackend.glassHairline
 
         Loader {
             id: blurLoader
