@@ -1,3 +1,7 @@
+<p align="center">
+  <a href="https://ko-fi.com/ilyamiro"><img src="https://ko-fi.com/img/githubbutton_sm.svg" alt="Support me on Ko-fi" width="193" height="26" /></a>
+</p>
+
 <div align="center">
   <img src="docs/assets/banner.png" alt="Serpantinum" width="850" />
 </div>
@@ -5,9 +9,7 @@
 <br />
 
 <p align="center">
-  <a href="https://ko-fi.com/ilyamiro"><img src="https://ko-fi.com/img/githubbutton_sm.svg" alt="Support me on Ko-fi" width="357" height="48" /></a>
-  &nbsp;&nbsp;
-  <a href="https://trendshift.io/repositories/24767"><img src="https://trendshift.io/api/badge/trendshift/repositories/24767/monthly?language=QML" alt="ilyamiro/serpantinum | Trendshift" width="226" height="48" /></a>
+  <a href="https://trendshift.io/repositories/24767"><img src="https://trendshift.io/api/badge/trendshift/repositories/24767/monthly?language=QML" alt="ilyamiro/serpantinum | Trendshift" width="250" height="53" /></a>
 </p>
 
 <p align="center">
