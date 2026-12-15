@@ -38,16 +38,16 @@ Item {
     property color _overlay2: "#9399b2"
     readonly property bool isLightTheme: (0.2126 * base.r + 0.7152 * base.g + 0.0722 * base.b) > 0.5
     readonly property color text: liquidGlass ? (isLightTheme ? "#141418" : "#ffffff") : _text
-    readonly property color subtext1: liquidGlass ? (isLightTheme ? Qt.rgba(0.08, 0.08, 0.10, 0.80) : Qt.rgba(1, 1, 1, 0.80)) : _subtext1
-    readonly property color subtext0: liquidGlass ? (isLightTheme ? Qt.rgba(0.08, 0.08, 0.10, 0.60) : Qt.rgba(1, 1, 1, 0.62)) : _subtext0
-    readonly property color overlay2: liquidGlass ? (isLightTheme ? Qt.rgba(0.08, 0.08, 0.10, 0.50) : Qt.rgba(1, 1, 1, 0.50)) : _overlay2
-    readonly property color overlay1: liquidGlass ? (isLightTheme ? Qt.rgba(0.08, 0.08, 0.10, 0.42) : Qt.rgba(1, 1, 1, 0.42)) : _overlay1
-    readonly property color overlay0: liquidGlass ? (isLightTheme ? Qt.rgba(0.08, 0.08, 0.10, 0.36) : Qt.rgba(1, 1, 1, 0.36)) : _overlay0
-    readonly property color glassPlatter: isLightTheme ? Qt.rgba(1, 1, 1, glassTinted ? 0.84 : 0.74) : Qt.rgba(1, 1, 1, glassTinted ? 0.085 : 0.065)
-    readonly property color glassPlatterElevated: isLightTheme ? Qt.rgba(1, 1, 1, glassTinted ? 0.94 : 0.88) : Qt.rgba(1, 1, 1, glassTinted ? 0.22 : 0.18)
-    readonly property color glassPlatterHover: isLightTheme ? Qt.rgba(1, 1, 1, glassTinted ? 0.86 : 0.78) : Qt.rgba(1, 1, 1, glassTinted ? 0.15 : 0.12)
-    readonly property color glassPlatterPressed: isLightTheme ? Qt.rgba(0.95, 0.96, 0.98, glassTinted ? 0.92 : 0.86) : Qt.rgba(1, 1, 1, glassTinted ? 0.24 : 0.20)
-    readonly property color glassWell: isLightTheme ? Qt.rgba(0, 0, 0, glassTinted ? 0.085 : 0.065) : Qt.rgba(0, 0, 0, glassTinted ? 0.30 : 0.24)
+    readonly property color subtext1: liquidGlass ? (isLightTheme ? Qt.rgba(0.08, 0.08, 0.10, 0.78) : Qt.rgba(1, 1, 1, 0.78)) : _subtext1
+    readonly property color subtext0: liquidGlass ? (isLightTheme ? Qt.rgba(0.08, 0.08, 0.10, 0.64) : Qt.rgba(1, 1, 1, 0.64)) : _subtext0
+    readonly property color overlay2: liquidGlass ? (isLightTheme ? Qt.rgba(0.08, 0.08, 0.10, 0.56) : Qt.rgba(1, 1, 1, 0.56)) : _overlay2
+    readonly property color overlay1: liquidGlass ? (isLightTheme ? Qt.rgba(0.08, 0.08, 0.10, 0.52) : Qt.rgba(1, 1, 1, 0.52)) : _overlay1
+    readonly property color overlay0: liquidGlass ? (isLightTheme ? Qt.rgba(0.08, 0.08, 0.10, 0.48) : Qt.rgba(1, 1, 1, 0.48)) : _overlay0
+    readonly property color glassPlatter: isLightTheme ? Qt.rgba(1, 1, 1, glassTinted ? 0.68 : 0.58) : Qt.rgba(1, 1, 1, glassTinted ? 0.14 : 0.11)
+    readonly property color glassPlatterElevated: isLightTheme ? Qt.rgba(1, 1, 1, glassTinted ? 0.88 : 0.80) : Qt.rgba(1, 1, 1, glassTinted ? 0.22 : 0.18)
+    readonly property color glassPlatterHover: isLightTheme ? Qt.rgba(0, 0, 0, glassTinted ? 0.08 : 0.06) : Qt.rgba(1, 1, 1, glassTinted ? 0.20 : 0.16)
+    readonly property color glassPlatterPressed: isLightTheme ? Qt.rgba(0, 0, 0, glassTinted ? 0.14 : 0.11) : Qt.rgba(1, 1, 1, glassTinted ? 0.28 : 0.24)
+    readonly property color glassWell: isLightTheme ? Qt.rgba(0, 0, 0, glassTinted ? 0.09 : 0.07) : Qt.rgba(0, 0, 0, glassTinted ? 0.32 : 0.26)
     readonly property color glassSubtleBorder: isLightTheme ? Qt.rgba(0, 0, 0, glassTinted ? 0.085 : 0.065) : Qt.rgba(1, 1, 1, glassTinted ? 0.085 : 0.065)
     readonly property color glassHairline: isLightTheme ? Qt.rgba(0, 0, 0, glassTinted ? 0.12 : 0.09) : Qt.rgba(1, 1, 1, glassTinted ? 0.16 : 0.12)
     readonly property color glassTopHighlight: isLightTheme ? Qt.rgba(1, 1, 1, 0.82) : Qt.rgba(1, 1, 1, 0.30)
@@ -56,14 +56,14 @@ Item {
     function glassAccentColor(c) {
         if (!c) return c;
         const luma = 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b;
-        if (isLightTheme || luma <= 0.44 || isNeutralColor(c)) return c;
+        if (isLightTheme || luma <= 0.48 || isNeutralColor(c)) return c;
         const h = Math.max(0, c.hslHue);
-        const s = c.hslSaturation > 0.15 ? Math.min(0.72, c.hslSaturation * 0.82) : c.hslSaturation;
-        const l = Math.min(c.hslLightness, 0.48);
+        const s = c.hslSaturation > 0.15 ? Math.min(0.88, c.hslSaturation) : c.hslSaturation;
+        const l = Math.min(c.hslLightness, 0.52);
         let tuned = Qt.hsla(h, s, l, c.a);
         const nluma = 0.2126 * tuned.r + 0.7152 * tuned.g + 0.0722 * tuned.b;
-        if (nluma > 0.40) {
-            const k = 0.40 / nluma;
+        if (nluma > 0.45) {
+            const k = 0.45 / nluma;
             tuned = Qt.rgba(tuned.r * k, tuned.g * k, tuned.b * k, c.a);
         }
         return tuned;
@@ -71,7 +71,7 @@ Item {
 
     function glassAccent(c, alpha) {
         const tuned = glassAccentColor(c);
-        return Qt.alpha(tuned, alpha !== undefined ? alpha : (isLightTheme ? 0.88 : 0.86));
+        return Qt.alpha(tuned, alpha !== undefined ? alpha : (isLightTheme ? 0.90 : 0.88));
     }
 
     function glassContrastText(bgColor) {
@@ -82,7 +82,8 @@ Item {
 
     function glassControlRadius(cornerRadius, height) {
         if (!liquidGlass || cornerRadius <= 0 || height <= 0) return cornerRadius;
-        if (height <= 48) return height / 2;
+        if (height >= 32 && height <= 48) return height / 2;
+        if (height < 32) return Math.min(cornerRadius, Math.min(height / 2, 7));
         return cornerRadius;
     }
 
