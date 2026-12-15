@@ -744,9 +744,9 @@ Item {
 
                                             Rectangle {
                                                 anchors.fill: parent
-                                                radius: root.s(10)
+                                                radius: ThemeBackend.liquidGlass ? ThemeBackend.concentricRadius(groupStyle.cardRadius, root.s(10)) : root.s(10)
                                                 visible: !groupStyle.isMaterial
-                                                color: ThemeBackend.liquidGlass ? ThemeBackend.glassPlatterElevated : ThemeBackend.faded(ThemeBackend.surface2)
+                                                color: ThemeBackend.liquidGlass ? Qt.alpha(ThemeBackend.text, 0.08) : ThemeBackend.faded(ThemeBackend.surface2)
                                             }
 
                                             Rectangle {
