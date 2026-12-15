@@ -1555,9 +1555,11 @@ ShellOverlayWindow {
                                                 anchors.fill: parent
                                                 role: Festive.decorations ? "accent" : "elevated"
                                                 radius: morphHighlight.radius
-                                                tintColor: Festive.decorations ? Festive.green : ThemeBackend.surface1
-                                                tintAmount: Festive.decorations ? 0.45 : 0.35
-                                                press: 0.35 + 0.45 * highlightGlassLayer.lift
+                                                tintColor: Festive.decorations ? Festive.green : ThemeBackend.text
+                                                tintAmount: Festive.decorations ? 0.45 : (ThemeBackend.isLightTheme ? 0.10 : 0.14)
+                                                rim: 0.36
+                                                shadow: 0
+                                                press: 0.15 + 0.35 * highlightGlassLayer.lift
                                             }
                                         }
                                     }
@@ -1925,9 +1927,11 @@ ShellOverlayWindow {
                                                         font.family: ThemeBackend.fontFamily
                                                         font.pixelSize: launcherWindow.s(10)
                                                         font.weight: Font.Normal
-                                                        color: delegateRoot.isSelected ? (ThemeBackend.liquidGlass ? ThemeBackend.text : (Festive.decorations ? Festive.cream : ThemeBackend.crust)) : ThemeBackend.subtext0
+                                                        color: delegateRoot.isSelected
+                                                            ? (ThemeBackend.liquidGlass ? Qt.alpha(ThemeBackend.text, 0.90) : (Festive.decorations ? Festive.cream : ThemeBackend.crust))
+                                                            : (ThemeBackend.liquidGlass ? ThemeBackend.subtext1 : ThemeBackend.subtext0)
                                                         horizontalAlignment: I18n.textAlignment
-                                                        opacity: delegateRoot.isSelected ? 0.9 : 0.85
+                                                        opacity: ThemeBackend.liquidGlass ? 0.94 : (delegateRoot.isSelected ? 0.9 : 0.85)
                                                         elide: Text.ElideRight
                                                         verticalAlignment: Text.AlignVCenter
 

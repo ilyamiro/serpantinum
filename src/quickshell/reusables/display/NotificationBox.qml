@@ -145,7 +145,7 @@ Item {
         anchors.fill: parent
         radius: root.cornerRadius
         color: (ThemeBackend.liquidGlass && standaloneBlurItem.active) ? "transparent" : (ThemeBackend.liquidGlass && root.baseColor.a > 0.01 ? ThemeBackend.glassPlatter : root.baseColor)
-        clip: true
+        clip: !ThemeBackend.liquidGlass
 
         WallpaperBlur {
             id: standaloneBlurItem

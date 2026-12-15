@@ -147,6 +147,9 @@ Rectangle {
             standalone: true
             surfaceEnabled: ThemeBackend.liquidGlass && popup.visible
             rim: 0.62
+            tint: ThemeBackend.isLightTheme ? 0.30 : 0.28
+            blurStrength: 1.35
+            saturation: 0.72
             topLeftRadius: sidebar.topLeftRadius
             topRightRadius: sidebar.topRightRadius
             bottomLeftRadius: sidebar.bottomLeftRadius
@@ -229,10 +232,10 @@ Rectangle {
                         anchors.fill: parent
                         radius: parent.radius
                         role: "elevated"
-                        shadow: 0.45
-                        rim: 0.56
+                        shadow: 0
+                        rim: 0.42
                         tintColor: ThemeBackend.surface1
-                        tintAmount: 0.32
+                        tintAmount: 0.26
                     }
 
                     readonly property Item activeRow: {

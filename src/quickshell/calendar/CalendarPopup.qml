@@ -625,7 +625,7 @@ Item {
                     readonly property bool todayCell: isToday
                     readonly property bool hovered: dayHover.hovered
                     readonly property color accentColor: isToday ? (Festive.decorations ? Festive.red : window.textAccent) : "transparent"
-                    readonly property color rawTextColor: isCurrentMonth ? ThemeBackend.text : ThemeBackend.subtext0
+                    readonly property color rawTextColor: isCurrentMonth ? ThemeBackend.text : Qt.alpha(ThemeBackend.text, 0.38)
                     readonly property color displayTextColor: isToday
                         ? ThemeBackend.glassContrastText(accentColor)
                         : rawTextColor
@@ -638,7 +638,7 @@ Item {
                     clip: true
                     color: isToday
                         ? ThemeBackend.glassAccent(accentColor, 0.88)
-                        : (hovered ? ThemeBackend.glassPlatterHover : (!isCurrentMonth ? Qt.alpha(ThemeBackend.glassWell, 0.35) : "transparent"))
+                        : (hovered ? ThemeBackend.glassPlatterHover : "transparent")
                     scale: hovered ? 1.03 : 1.0
                     Behavior on color { ColorAnimation { duration: 150 } }
                     Behavior on scale { NumberAnimation { duration: 200; easing.type: Easing.OutQuint } }
@@ -676,8 +676,10 @@ Item {
                     Layout.preferredHeight: window.vertical ? window.s(290) : window.s(330)
                     Layout.alignment: Qt.AlignVCenter
                     color: ThemeBackend.liquidGlass
-                        ? ThemeBackend.glassPlatter
+                        ? Qt.alpha(ThemeBackend.text, ThemeBackend.isLightTheme ? 0.04 : 0.05)
                         : (Festive.decorations ? Qt.alpha(Qt.tint(ThemeBackend.surface0, Qt.rgba(Festive.green.r, Festive.green.g, Festive.green.b, 0.16)), 0.28) : Qt.alpha(ThemeBackend.surface0, 0.2))
+                    border.width: ThemeBackend.liquidGlass ? 1 : 0
+                    border.color: ThemeBackend.liquidGlass ? ThemeBackend.glassSubtleBorder : "transparent"
                     radius: window.calendarCardRadius
 
                     opacity: window.introCalendar
@@ -861,7 +863,7 @@ Item {
                                     font.family: ThemeBackend.fontFamily
                                     font.weight: Font.Black
                                     font.pixelSize: window.s(11.5)
-                                    color: ThemeBackend.overlay0
+                                    color: ThemeBackend.liquidGlass ? ThemeBackend.subtext1 : ThemeBackend.overlay0
                                     horizontalAlignment: Text.AlignHCenter
                                 }
                             }
@@ -1044,7 +1046,7 @@ Item {
                                     Layout.alignment: Qt.AlignHCenter
                                     text: DateTime.time
                                     font.family: ThemeBackend.fontFamily
-                                    font.weight: Font.Black
+                                    font.weight: ThemeBackend.liquidGlass ? Font.Bold : Font.Black
                                     font.pixelSize: {
                                         let baseSize = window.s(70);
                                         let len = (DateTime.time || "").length;
@@ -1053,7 +1055,7 @@ Item {
                                         return Math.round(Math.max(window.s(32), baseSize * scaleFactor));
                                     }
                                     color: ThemeBackend.text
-                                    style: Text.Outline
+                                    style: ThemeBackend.liquidGlass ? Text.Normal : Text.Outline
                                     styleColor: Qt.alpha(ThemeBackend.crust, 0.4)
 
                                     Loader {
@@ -1090,8 +1092,8 @@ Item {
                                     font.family: ThemeBackend.fontFamily
                                     font.weight: Font.Bold
                                     font.pixelSize: window.s(15)
-                                    color: ThemeBackend.subtext0
-                                    opacity: 0.9
+                                    color: ThemeBackend.liquidGlass ? ThemeBackend.subtext1 : ThemeBackend.subtext0
+                                    opacity: ThemeBackend.liquidGlass ? 0.95 : 0.9
                                 }
                             }
                         }
@@ -1157,7 +1159,7 @@ Item {
                                                 anchors.fill: parent
                                                 radius: Math.min(window.s(16), ThemeBackend.borderRadius * 1.25)
                                                 color: ThemeBackend.liquidGlass
-                                                    ? (hourPill.isHighlighted ? ThemeBackend.glassAccent(Festive.decorations ? Festive.green : window.textAccent, 0.86) : (hrMa.containsMouse ? ThemeBackend.glassPlatterHover : ThemeBackend.glassPlatter))
+                                                    ? (hourPill.isHighlighted ? ThemeBackend.glassAccent(Festive.decorations ? Festive.green : window.textAccent, 0.86) : (hrMa.containsMouse ? ThemeBackend.glassPlatterHover : Qt.alpha(ThemeBackend.text, ThemeBackend.isLightTheme ? 0.05 : 0.07)))
                                                     : (hourPill.isHighlighted ? (Festive.decorations ? Festive.green : window.textAccent) : (hrMa.containsMouse ? Qt.lighter(ThemeBackend.surface0, 1.12) : ThemeBackend.surface0))
                                                 Behavior on color { enabled: hourStrip.stripSettled; ColorAnimation { duration: 150 } }
 
@@ -1516,6 +1518,17 @@ Item {
                                     Layout.preferredHeight: window.s(40)
                                     cornerRadius: window.s(9)
                                     horizontalPadding: window.s(8)
+                                    glassFlat: ThemeBackend.liquidGlass
+
+                                    Rectangle {
+                                        z: -1
+                                        anchors.fill: parent
+                                        visible: ThemeBackend.liquidGlass
+                                        radius: parent.cornerRadius
+                                        color: Qt.alpha(ThemeBackend.text, ThemeBackend.isLightTheme ? 0.05 : 0.06)
+                                        border.width: 1
+                                        border.color: ThemeBackend.glassSubtleBorder
+                                    }
 
                                     buttonIcon: index === 0 ? "" : index === 1 ? "" : index === 2 ? "" : ""
                                     buttonText: window.offline ? "--" : window.targetDayData ? (
@@ -1530,7 +1543,9 @@ Item {
                                     textFontSize: window.s(11.5)
 
                                     accentColor: ThemeBackend.surface0
-                                    textColor: isHoveredOrHighlighted ? window.textAccent : ThemeBackend.overlay0
+                                    textColor: ThemeBackend.liquidGlass
+                                        ? (isHoveredOrHighlighted ? ThemeBackend.text : ThemeBackend.subtext1)
+                                        : (isHoveredOrHighlighted ? window.textAccent : ThemeBackend.overlay0)
                                 }
                             }
                         }

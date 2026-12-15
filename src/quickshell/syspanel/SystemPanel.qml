@@ -575,7 +575,7 @@ HostedPanel {
                     Layout.maximumHeight: Layout.preferredHeight
                     radius: root.isDesktop ? root.s(15) : root.boxRadius
                     color: (root.isDesktop || (ThemeBackend.liquidGlass && batteryBlur.active)) ? "transparent" : ThemeBackend.faded(Qt.darker(ThemeBackend.surface0, 1.04))
-                    clip: true
+                    clip: !ThemeBackend.liquidGlass
                     opacity: root.introCore
                     transform: Translate {
                         x: (root.isLeftAnchored ? -root.rowSlideDistance : root.rowSlideDistance) * (1.0 - root.introCore)

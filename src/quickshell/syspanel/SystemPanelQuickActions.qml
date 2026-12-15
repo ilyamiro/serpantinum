@@ -38,11 +38,9 @@ Item {
         readonly property color glassPressedTint: ThemeBackend.isLightTheme ? Qt.rgba(0, 0, 0, 0.11) : Qt.rgba(1, 1, 1, 0.16)
 
         color: ThemeBackend.liquidGlass
-            ? (isActive
-                ? ThemeBackend.glassAccent(activeColor, 0.86)
-                : (qaBlur.active
-                    ? (qaMa.pressed ? glassPressedTint : (qaMa.containsMouse ? glassHoverTint : "transparent"))
-                    : (qaMa.pressed ? ThemeBackend.glassPlatterPressed : (qaMa.containsMouse ? ThemeBackend.glassPlatterHover : ThemeBackend.glassPlatter))))
+            ? (qaBlur.active
+                ? (qaMa.pressed ? glassPressedTint : (qaMa.containsMouse ? glassHoverTint : "transparent"))
+                : (qaMa.pressed ? ThemeBackend.glassPlatterPressed : (qaMa.containsMouse ? ThemeBackend.glassPlatterHover : ThemeBackend.glassPlatter)))
             : (isActive ? activeColor : ThemeBackend.faded(qaMa.containsMouse ? ThemeBackend.surface1 : Qt.darker(ThemeBackend.surface0, 1.04)))
 
         WallpaperBlur {
@@ -51,7 +49,7 @@ Item {
             anchors.fill: parent
             radius: parent.radius
             standalone: true
-            surfaceEnabled: ThemeBackend.liquidGlass && view.panel.visible && !qaBtn.isActive
+            surfaceEnabled: ThemeBackend.liquidGlass && view.panel.visible
         }
 
         Connections {
@@ -119,6 +117,15 @@ Item {
                     }
                 }
             }
+        }
+
+        Rectangle {
+            anchors.centerIn: parent
+            visible: ThemeBackend.liquidGlass && qaBtn.isActive
+            width: Math.min(parent.width, parent.height) * 0.62
+            height: width
+            radius: width / 2
+            color: ThemeBackend.glassAccent(qaBtn.activeColor, 0.92)
         }
 
         Text {

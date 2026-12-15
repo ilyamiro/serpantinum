@@ -27,7 +27,7 @@ RowLayout {
             Layout.fillWidth: true
             Layout.fillHeight: true
             radius: panel.boxRadius
-            clip: true
+            clip: !ThemeBackend.liquidGlass
 
             property bool isHibernate: cmd === "hibernate"
             property bool isDisabled: isHibernate && !panel.canHibernate
