@@ -1,10 +1,29 @@
-<div align="center">
+<p align="center">
   <a href="https://ko-fi.com/ilyamiro">
-    <img src="https://ko-fi.com/img/githubbutton_sm.svg" alt="ko-fi" />
+    <img src="https://ko-fi.com/img/githubbutton_sm.svg" alt="Support me on Ko-fi" width="431" height="58" />
   </a>
-</div>
+  &nbsp;&nbsp;
+  <a href="https://trendshift.io/repositories/24767">
+    <img src="https://trendshift.io/api/badge/trendshift/repositories/24767/monthly?language=QML" alt="ilyamiro/serpantinum | Trendshift" width="274" height="58" />
+  </a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/ilyamiro/serpantinum/stargazers">
+    <img src="https://badgen.net/github/stars/ilyamiro/serpantinum?icon=github&scale=2" alt="GitHub stars" />
+  </a>
+  &nbsp;
+  <a href="https://github.com/ilyamiro/serpantinum/releases/latest">
+    <img src="https://badgen.net/github/release/ilyamiro/serpantinum?icon=github&scale=2" alt="Latest release" />
+  </a>
+  &nbsp;
+  <a href="https://github.com/ilyamiro/serpantinum/blob/master/LICENSE.md">
+    <img src="https://badgen.net/github/license/ilyamiro/serpantinum?scale=2" alt="License" />
+  </a>
+</p>
 
 <div align="center">
+  <br />
   <img src="docs/assets/banner.png" alt="Serpantinum" width="850" />
 </div>
 
