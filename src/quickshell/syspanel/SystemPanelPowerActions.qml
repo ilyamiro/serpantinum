@@ -27,7 +27,7 @@ RowLayout {
             Layout.fillWidth: true
             Layout.fillHeight: true
             radius: panel.boxRadius
-            clip: !capsuleGlass.active
+            clip: true
 
             property bool isHibernate: cmd === "hibernate"
             property bool isDisabled: isHibernate && !panel.canHibernate
@@ -41,17 +41,17 @@ RowLayout {
                 Translate { x: (panel.isLeftAnchored ? -panel.rowSlideDistance : panel.rowSlideDistance) * (1.0 - panel.introActions) }
             ]
 
-            color: capsuleGlass.active ? "transparent" : ThemeBackend.faded((actionMa.containsMouse && !isDisabled) ? ThemeBackend.surface1 : Qt.darker(ThemeBackend.surface0, 1.04))
+            color: (ThemeBackend.liquidGlass && capsuleBlur.active)
+                ? ((actionMa.pressed && !isDisabled) ? ThemeBackend.glassPlatterPressed : ((actionMa.containsMouse && !isDisabled) ? ThemeBackend.glassPlatterHover : "transparent"))
+                : ThemeBackend.faded((actionMa.containsMouse && !isDisabled) ? ThemeBackend.surface1 : Qt.darker(ThemeBackend.surface0, 1.04))
 
-            GlassFill {
-                id: capsuleGlass
+            WallpaperBlur {
+                id: capsuleBlur
+                z: -1
                 anchors.fill: parent
                 radius: parent.radius
-                tintColor: (actionMa.containsMouse && !isDisabled) ? ThemeBackend.surface1 : ThemeBackend.surface0
-                tintAmount: 0.3
-                press: (actionMa.pressed && !isDisabled) ? 0.6 + 0.4 * actionCapsule.fillLevel : ((actionMa.containsMouse && !isDisabled) ? 0.25 : 0)
-                pulse: Math.min(1, actionCapsule.flashOpacity * 2.5)
-                Behavior on press { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
+                standalone: true
+                surfaceEnabled: ThemeBackend.liquidGlass && panel.visible
             }
             Behavior on color {
                 enabled: panel.visible
@@ -110,7 +110,7 @@ RowLayout {
 
             Loader {
                 anchors.fill: parent
-                active: panel.visible && actionCapsule.fillLevel > 0.001 && !capsuleGlass.active
+                active: panel.visible && actionCapsule.fillLevel > 0.001 && !ThemeBackend.liquidGlass
                 sourceComponent: Component {
                     FluidWave {
                         anchors.fill: parent
@@ -129,7 +129,7 @@ RowLayout {
                 anchors.centerIn: parent
                 width: parent.height
                 height: parent.width
-                active: panel.visible && capsuleGlass.active && actionCapsule.fillLevel > 0.001
+                active: panel.visible && ThemeBackend.liquidGlass && actionCapsule.fillLevel > 0.001
                 sourceComponent: Component {
                     LiquidFill {
                         anchors.fill: parent
@@ -159,7 +159,7 @@ RowLayout {
                         disabled: actionCapsule.isDisabled
                         danger: actionCapsule.isDanger
                         fillLevel: actionCapsule.fillLevel
-                        glassActive: capsuleGlass.active
+                        glassActive: ThemeBackend.liquidGlass
                     }
                 }
             }
@@ -167,7 +167,7 @@ RowLayout {
             Rectangle {
                 anchors.fill: parent; radius: actionCapsule.radius; color: "#ffffff"
                 opacity: actionCapsule.flashOpacity
-                visible: !capsuleGlass.active && actionCapsule.flashOpacity > 0.001
+                visible: !ThemeBackend.liquidGlass && actionCapsule.flashOpacity > 0.001
             }
 
             NumberAnimation {
@@ -219,7 +219,7 @@ RowLayout {
                             anchors.centerIn: parent
                             font.family: ThemeBackend.iconFont
                             font.pixelSize: panel.s(19)
-                            color: capsuleGlass.active ? ThemeBackend.text : ThemeBackend.crust
+                            color: ThemeBackend.liquidGlass ? ThemeBackend.text : ThemeBackend.crust
                             text: icon
                         }
                     }

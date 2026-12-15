@@ -33,7 +33,7 @@ Item {
         property real togglePulse: 0.0
 
         onIsActiveChanged: {
-            if (qaGlass.active) togglePulseAnim.restart();
+            if (ThemeBackend.liquidGlass) togglePulseAnim.restart();
         }
 
         SequentialAnimation {
@@ -45,19 +45,17 @@ Item {
         signal leftClicked()
         signal rightClicked()
 
-        color: qaGlass.active ? "transparent" : (isActive ? activeColor : ThemeBackend.faded(qaMa.containsMouse ? ThemeBackend.surface1 : Qt.darker(ThemeBackend.surface0, 1.04)))
+        color: (ThemeBackend.liquidGlass && qaBlur.active)
+            ? (isActive ? ThemeBackend.glassAccent(activeColor, 0.84) : (qaMa.pressed ? ThemeBackend.glassPlatterPressed : (qaMa.containsMouse ? ThemeBackend.glassPlatterHover : "transparent")))
+            : (isActive ? activeColor : ThemeBackend.faded(qaMa.containsMouse ? ThemeBackend.surface1 : Qt.darker(ThemeBackend.surface0, 1.04)))
 
-        GlassFill {
-            id: qaGlass
+        WallpaperBlur {
+            id: qaBlur
+            z: -1
             anchors.fill: parent
             radius: parent.radius
-            tintColor: qaBtn.isActive ? qaBtn.activeColor : (qaMa.containsMouse ? ThemeBackend.surface1 : ThemeBackend.surface0)
-            tintAmount: qaBtn.isActive ? 0.6 : 0.3
-            shadow: 1
-            press: qaMa.pressed ? 1 : (qaMa.containsMouse ? 0.25 : 0)
-            pulse: qaBtn.togglePulse
-            Behavior on press { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
-            Behavior on tintAmount { NumberAnimation { duration: 150 } }
+            standalone: true
+            surfaceEnabled: ThemeBackend.liquidGlass && view.panel.visible
         }
         Behavior on color {
             enabled: view.panel.visible
@@ -86,7 +84,7 @@ Item {
                         anchors.fill: parent
                         radius: qaBtn.radius
                         visible: !qaBtn.isActive
-                        color: Qt.rgba(Festive.green.r, Festive.green.g, Festive.green.b, qaGlass.active ? 0.08 : 0.1)
+                        color: Qt.rgba(Festive.green.r, Festive.green.g, Festive.green.b, ThemeBackend.liquidGlass ? 0.08 : 0.1)
                     }
 
                     Rectangle {
@@ -125,7 +123,9 @@ Item {
             font.family: qaBtn.customFontFamily !== "" ? qaBtn.customFontFamily : ThemeBackend.iconFont
             font.pixelSize: qaBtn.customFontSize > 0 ? qaBtn.customFontSize : view.panel.s(18)
             font.weight: qaBtn.customFontSize > 0 ? Font.Bold : Font.Normal
-            color: (qaBtn.isActive && !qaGlass.active) ? ThemeBackend.crust : ((qaBtn.isActive || qaMa.containsMouse) ? ThemeBackend.text : ThemeBackend.subtext0)
+            color: qaBtn.isActive
+                ? (ThemeBackend.liquidGlass ? ThemeBackend.glassContrastText(qaBtn.activeColor) : ThemeBackend.crust)
+                : (qaMa.containsMouse ? ThemeBackend.text : ThemeBackend.subtext0)
             text: qaBtn.iconText
             Behavior on color {
                 enabled: view.panel.visible
