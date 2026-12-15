@@ -151,11 +151,12 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: Qt.alpha(ThemeBackend.surface0, ThemeBackend.elementOpacity * root.surfaceOpacity)
+        color: (ThemeBackend.liquidGlass && notesBgBlur.active) ? "transparent" : Qt.alpha(ThemeBackend.surface0, ThemeBackend.elementOpacity * root.surfaceOpacity)
         radius: ThemeBackend.clampedBorderRadius
         clip: true
 
         WallpaperBlur {
+            id: notesBgBlur
             z: -1
             opacity: root.surfaceOpacity
             anchors.fill: parent
@@ -335,18 +336,12 @@ Item {
                         id: noteItemCard
                         anchors.fill: parent
                         radius: ThemeBackend.borderRadius
-                        color: noteGlass.active ? "transparent" : Qt.alpha(itemMouseArea.containsMouse ? Qt.lighter(ThemeBackend.surface1, 1.04) : ThemeBackend.surface1, ThemeBackend.elementOpacity)
+                        color: ThemeBackend.liquidGlass
+                            ? (itemMouseArea.pressed ? ThemeBackend.glassPlatterPressed : (itemMouseArea.containsMouse ? ThemeBackend.glassPlatterHover : ThemeBackend.glassPlatter))
+                            : Qt.alpha(itemMouseArea.containsMouse ? Qt.lighter(ThemeBackend.surface1, 1.04) : ThemeBackend.surface1, ThemeBackend.elementOpacity)
+                        border.width: ThemeBackend.liquidGlass ? 1 : 0
+                        border.color: ThemeBackend.glassHairline
                         clip: true
-
-                        GlassFill {
-                            id: noteGlass
-                            anchors.fill: parent
-                            radius: parent.radius
-                            tintColor: ThemeBackend.surface1
-                            tintAmount: 0.3
-                            press: itemMouseArea.pressed ? 0.8 : (itemMouseArea.containsMouse ? 0.2 : 0)
-                            Behavior on press { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
-                        }
 
                         Behavior on color { ColorAnimation { duration: 150; easing.type: Easing.OutCubic } }
 
@@ -535,17 +530,11 @@ Item {
                         id: viewerCard
                         anchors.fill: parent
                         anchors.margins: Scaler.s(8)
-                        color: viewerGlass.active ? "transparent" : Qt.alpha(ThemeBackend.surface1, ThemeBackend.elementOpacity)
+                        color: ThemeBackend.liquidGlass ? ThemeBackend.glassPlatter : Qt.alpha(ThemeBackend.surface1, ThemeBackend.elementOpacity)
+                        border.width: ThemeBackend.liquidGlass ? 1 : 0
+                        border.color: ThemeBackend.glassHairline
                         radius: root.viewerRadius
                         clip: true
-
-                        GlassFill {
-                            id: viewerGlass
-                            anchors.fill: parent
-                            radius: parent.radius
-                            tintColor: ThemeBackend.surface1
-                            tintAmount: 0.3
-                        }
 
                         ColumnLayout {
                             anchors.fill: parent

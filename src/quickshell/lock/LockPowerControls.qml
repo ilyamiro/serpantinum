@@ -26,9 +26,11 @@ Item {
         Behavior on opacity { NumberAnimation { duration: 400; easing.type: Easing.OutCubic } }
 
         WallpaperBlur {
+            id: powerToggleBlur
             z: -1
             anchors.fill: powerControlToggle
             radius: ThemeBackend.borderRadius
+            glassVariant: "clear"
             screenOverride: screenRoot.surface.screen
             useSnapshot: true
             standalone: true
@@ -41,6 +43,7 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             size: screenRoot.s(48)
             cornerRadius: ThemeBackend.borderRadius
+            bgOpacity: ThemeBackend.liquidGlass ? 0.0 : 1.0
             buttonIcon: screenRoot.powerMenuOpen ? "󰅖" : "󰐥"
             iconFontSize: screenRoot.s(20)
             accentColor: screenRoot.powerMenuOpen ? ThemeBackend.surface2 : Qt.lighter(ThemeBackend.surface0, 1.28)
@@ -74,9 +77,10 @@ Item {
         visible: height > 0 || opacity > 0
         opacity: screenRoot.powerMenuOpen ? 1.0 : 0.0
 
-        color: Qt.rgba(ThemeBackend.surface0.r, ThemeBackend.surface0.g, ThemeBackend.surface0.b, 0.45 * ThemeBackend.elementOpacity)
+        color: (ThemeBackend.liquidGlass && powerContainerBlur.active) ? "transparent" : Qt.rgba(ThemeBackend.surface0.r, ThemeBackend.surface0.g, ThemeBackend.surface0.b, 0.45 * ThemeBackend.elementOpacity)
 
         WallpaperBlur {
+            id: powerContainerBlur
             z: -1
             anchors.fill: parent
             radius: parent.radius

@@ -131,8 +131,17 @@ Scope {
             width: polkitWindow.s(520)
             implicitHeight: cardLayout.implicitHeight + (polkitWindow.s(18) * 2)
             height: implicitHeight
-            color: ThemeBackend.base
+            color: (ThemeBackend.liquidGlass && polkitBlur.active) ? "transparent" : ThemeBackend.base
             radius: polkitWindow.crLarge
+
+            WallpaperBlur {
+                id: polkitBlur
+                z: -1
+                anchors.fill: parent
+                radius: parent.radius
+                standalone: true
+                surfaceEnabled: ThemeBackend.liquidGlass && polkitWindow.visible
+            }
 
             layer.enabled: true
             layer.effect: MultiEffect {

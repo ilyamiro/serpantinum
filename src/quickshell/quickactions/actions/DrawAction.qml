@@ -73,10 +73,12 @@ Item {
     property color themeBaseColor: ThemeBackend.base
     
     property color panelBgColor: {
+        if (ThemeBackend.liquidGlass) return "transparent";
         let base = Festive.decorations ? Qt.tint(themeBaseColor, Qt.rgba(Festive.green.r, Festive.green.g, Festive.green.b, 0.16)) : themeBaseColor;
         return Qt.rgba(base.r, base.g, base.b, ThemeBackend.glassActive ? ThemeBackend.elementOpacity : 0.85);
     }
     property color popupBgColor: {
+        if (ThemeBackend.liquidGlass) return "transparent";
         let base = Festive.decorations ? Qt.tint(themeBaseColor, Qt.rgba(Festive.green.r, Festive.green.g, Festive.green.b, 0.14)) : themeBaseColor;
         return Qt.rgba(base.r, base.g, base.b, ThemeBackend.glassActive ? ThemeBackend.elementOpacity : 0.98);
     }
@@ -667,6 +669,7 @@ Item {
                     z: -1
                     anchors.fill: parent
                     radius: parent.radius
+                    glassVariant: "clear"
                 }
 
                 Row {

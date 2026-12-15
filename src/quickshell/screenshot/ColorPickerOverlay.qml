@@ -500,12 +500,13 @@ Item {
             id: readoutBg
             anchors.fill: parent
             radius: ThemeBackend.borderRadius
-            color: ThemeBackend.liquidGlass ? Qt.alpha(ThemeBackend.base, ThemeBackend.elementOpacity) : ThemeBackend.base
-            border.width: s(1)
+            color: (ThemeBackend.liquidGlass && readoutBlur.active) ? "transparent" : ThemeBackend.base
+            border.width: ThemeBackend.liquidGlass && !picker.copiedFlash ? 0 : s(1)
             border.color: picker.copiedFlash ? ThemeBackend.green : Qt.alpha(ThemeBackend.surface2, 0.5)
             Behavior on border.color { ColorAnimation { duration: 160 } }
 
             WallpaperBlur {
+                id: readoutBlur
                 z: -1
                 anchors.fill: parent
                 surfaceEnabled: ThemeBackend.liquidGlass

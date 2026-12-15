@@ -84,10 +84,19 @@ ShellOverlayWindow {
         anchors.centerIn: parent
         width: popup.s(680)
         height: hero.y + hero.height + cardLayout.implicitHeight + popup.s(22) + popup.s(28)
-        color: ThemeBackend.base
+        color: (ThemeBackend.liquidGlass && whatsNewBlur.active) ? "transparent" : ThemeBackend.base
         radius: ThemeBackend.clampedBorderRadius
         opacity: popup.reveal
         scale: 0.94 + 0.06 * popup.reveal
+
+        WallpaperBlur {
+            id: whatsNewBlur
+            z: -1
+            anchors.fill: parent
+            radius: parent.radius
+            standalone: true
+            surfaceEnabled: ThemeBackend.liquidGlass && popup.visible
+        }
 
         layer.enabled: true
         layer.effect: MultiEffect {

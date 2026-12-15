@@ -50,7 +50,7 @@ Item {
             width: dashboard.shellWidth
             height: LockLayoutStore.panelH
             radius: ThemeBackend.borderRadius * 1.5
-            color: Qt.alpha(ThemeBackend.surface0, ThemeBackend.elementOpacity * LockLayoutStore.panelOpacity)
+            color: (ThemeBackend.liquidGlass && lockDashboardBlur.active) ? "transparent" : Qt.alpha(ThemeBackend.surface0, ThemeBackend.elementOpacity * LockLayoutStore.panelOpacity)
             clip: true
 
             opacity: screenRoot.centerReveal
@@ -67,6 +67,7 @@ Item {
             Behavior on y { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
 
             WallpaperBlur {
+                id: lockDashboardBlur
                 z: -1
                 anchors.fill: parent
                 radius: mainDashboardShell.radius
