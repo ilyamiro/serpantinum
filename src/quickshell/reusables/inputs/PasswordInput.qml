@@ -292,24 +292,6 @@ FocusScope {
         transform: Translate { id: shakeT; x: 0 }
 
         Rectangle {
-            id: focusRing
-            anchors.fill: bgShape
-            anchors.margins: -3
-            radius: bgShape.radius > 0 ? bgShape.radius + 3 : 3
-            color: "transparent"
-            border.width: 3
-            border.color: root.showError
-                ? Qt.alpha(ThemeBackend.glassAccentColor(root.errorColor), 0.72)
-                : (root.showSuccess
-                    ? Qt.alpha(ThemeBackend.glassAccentColor(root.successColor), 0.60)
-                    : Qt.alpha(ThemeBackend.glassAccentColor(root.accentColor), 0.50))
-            opacity: (ThemeBackend.liquidGlass && (root.showError || root.showSuccess || root.hasFocus)) ? 1.0 : 0.0
-            visible: ThemeBackend.liquidGlass && opacity > 0.001
-            Behavior on opacity { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
-            Behavior on border.color { ColorAnimation { duration: 140 } }
-        }
-
-        Rectangle {
             id: bgShape
             anchors.fill: parent
             radius: ThemeBackend.glassControlRadius(root.cornerRadius, height)

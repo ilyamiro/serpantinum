@@ -387,6 +387,8 @@ Scope {
                             anchors.verticalCenter: parent.verticalCenter
                             size: Scaler.s(52)
                             cornerRadius: ThemeBackend.borderRadius
+                            preserveRadius: true
+                            glassSurface: true
                             buttonIcon: "󰅁"
                             iconFontSize: Scaler.s(24)
                             accentColor: ThemeBackend.surface0
@@ -403,6 +405,8 @@ Scope {
                             anchors.verticalCenter: parent.verticalCenter
                             size: Scaler.s(52)
                             cornerRadius: ThemeBackend.borderRadius
+                            preserveRadius: true
+                            glassSurface: true
                             buttonIcon: "󰅂"
                             iconFontSize: Scaler.s(24)
                             accentColor: ThemeBackend.surface0
@@ -494,6 +498,8 @@ Scope {
                         IconButton {
                             size: toolbar.controlHeight
                             cornerRadius: ThemeBackend.borderRadius
+                            preserveRadius: true
+                            glassSurface: true
                             buttonIcon: "󰕰"
                             iconFontSize: Scaler.s(16)
                             accentColor: win.gridOn ? ThemeBackend.mauve : ThemeBackend.surface0
@@ -504,6 +510,8 @@ Scope {
                         IconButton {
                             size: toolbar.controlHeight
                             cornerRadius: ThemeBackend.borderRadius
+                            preserveRadius: true
+                            glassSurface: true
                             buttonIcon: "󰑐"
                             iconFontSize: Scaler.s(16)
                             accentColor: ThemeBackend.surface0

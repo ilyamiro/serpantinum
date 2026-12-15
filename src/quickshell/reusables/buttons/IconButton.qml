@@ -23,6 +23,7 @@ Item {
     property real bgOpacity: 1.0
     property real glassShadow: 1
     property bool preserveRadius: false
+    property bool glassSurface: false
     readonly property real effectiveRadius: (ThemeBackend.liquidGlass && root.preserveRadius) ? root.cornerRadius : ThemeBackend.glassControlRadius(root.cornerRadius, height)
     readonly property real effectiveBgOpacity: ThemeBackend.liquidGlass ? (root.bgOpacity > 0.01 ? 1.0 : 0.0) : root.bgOpacity
     readonly property bool isAccentButton: !ThemeBackend.isNeutralColor(accentColor)
@@ -85,16 +86,16 @@ Item {
             GlassFill {
                 id: glass
                 anchors.fill: parent
-                allowed: parent.opacity > 0.005 && (root.isAccentButton || root.isHoveredOrHighlighted || btnMa.pressed)
-                role: root.isAccentButton ? "accent" : "hover"
+                allowed: parent.opacity > 0.005 && (root.glassSurface || root.isAccentButton || root.isHoveredOrHighlighted || btnMa.pressed)
+                role: root.isAccentButton ? "accent" : (root.glassSurface ? "elevated" : "hover")
                 shadow: 0
-                rim: root.isAccentButton ? 0.55 : (btnMa.pressed ? 0.35 : 0.20)
+                rim: root.isAccentButton ? 0.55 : (btnMa.pressed ? 0.45 : (root.glassSurface ? 0.40 : 0.20))
                 press: btnMa.pressed ? 1 : (root.isHoveredOrHighlighted ? 0.35 : 0)
                 pulse: Math.min(1, root.flashOpacity * 2.5)
                 Behavior on press { NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
                 radius: root.effectiveRadius
                 tintColor: root.accentColor
-                tintAmount: btnMa.pressed ? 0.62 : (root.isHoveredOrHighlighted ? 0.56 : 0.52)
+                tintAmount: btnMa.pressed ? 0.62 : (root.isHoveredOrHighlighted ? 0.56 : (root.glassSurface ? 0.44 : 0.52))
                 Behavior on tintAmount { NumberAnimation { duration: 150 } }
             }
         }

@@ -221,23 +221,6 @@ FocusScope {
     function withBgOpacity(c) { return Qt.rgba(c.r, c.g, c.b, c.a * root.bgOpacity); }
 
     Rectangle {
-        id: focusRing
-        anchors.fill: bgShape
-        anchors.margins: -3
-        radius: bgShape.radius > 0 ? bgShape.radius + 3 : 3
-        color: "transparent"
-        border.width: 3
-        border.color: root.hasError
-            ? Qt.alpha(ThemeBackend.glassAccentColor(root.errorColor), 0.72)
-            : Qt.alpha(ThemeBackend.glassAccentColor(root.accentColor), 0.50)
-        opacity: (ThemeBackend.liquidGlass && (root.hasError || root.hasFocus)) ? 1.0 : 0.0
-        visible: ThemeBackend.liquidGlass && opacity > 0.001
-        Behavior on opacity { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
-        Behavior on border.color { ColorAnimation { duration: 140 } }
-        transform: Translate { x: shakeT.x }
-    }
-
-    Rectangle {
         id: bgShape
         anchors.fill: parent
         radius: root.effectiveRadius

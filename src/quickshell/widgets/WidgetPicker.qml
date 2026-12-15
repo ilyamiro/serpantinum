@@ -342,6 +342,8 @@ Item {
                                     Layout.alignment: Qt.AlignHCenter
                                     size: s(48)
                                     cornerRadius: ThemeBackend.liquidGlass ? ThemeBackend.concentricRadius(ThemeBackend.borderRadius, s(8)) : ThemeBackend.borderRadius
+                                    preserveRadius: true
+                                    glassSurface: true
                                     buttonIcon: tile.modelData.icon || ""
                                     iconFontSize: s(22)
                                     accentColor: ThemeBackend.surface0
