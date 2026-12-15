@@ -75,30 +75,32 @@ Item {
         id: btnShape
         anchors.fill: parent
         radius: root.effectiveRadius
-        clip: !glass.active
-        color: glass.active ? "transparent" : root.withBgOpacity((btnMa.pressed && root.enabled) ? Qt.darker(root.accentColor, 1.28) : (root.isHoveredOrHighlighted ? Qt.darker(root.accentColor, 1.14) : root.accentColor))
-        opacity: 1.0
+        clip: !ThemeBackend.liquidGlass
+        color: ThemeBackend.liquidGlass ? "transparent" : root.withBgOpacity((btnMa.pressed && root.enabled) ? Qt.darker(root.accentColor, 1.28) : (root.isHoveredOrHighlighted ? Qt.darker(root.accentColor, 1.14) : root.accentColor))
+        opacity: root.enabled ? 1.0 : (ThemeBackend.liquidGlass ? 0.4 : 1.0)
 
         GlassFill {
             id: glass
             anchors.fill: parent
             allowed: root.effectiveBgOpacity > 0.01
             role: root.isAccentButton ? "accent" : "elevated"
-            shadow: root.isAccentButton ? 1 : 0
+            shadow: 0
             press: (btnMa.pressed && root.enabled) ? 1 : (root.isHoveredOrHighlighted ? 0.35 : 0)
             pulse: Math.min(1, root.flashOpacity * 2.5)
-            Behavior on press { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
+            Behavior on press { NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
             radius: root.effectiveRadius
             tintColor: root.accentColor
-            tintAmount: ((btnMa.pressed && root.enabled) ? 0.62 : (root.isHoveredOrHighlighted ? 0.52 : 0.44)) * root.effectiveBgOpacity * root.glassTintScale
+            tintAmount: ((btnMa.pressed && root.enabled) ? 0.62 : (root.isHoveredOrHighlighted ? 0.56 : (root.isAccentButton ? 0.52 : 0.44))) * root.effectiveBgOpacity * root.glassTintScale
             Behavior on tintAmount { NumberAnimation { duration: 150 } }
         }
 
-        Behavior on color { ColorAnimation { duration: 150 } }
+        Behavior on color { enabled: !ThemeBackend.liquidGlass; ColorAnimation { duration: 150 } }
         Behavior on opacity { NumberAnimation { duration: 150 } }
 
-        scale: ((btnMa.pressed && root.enabled) ? 0.985 : (root.isHoveredOrHighlighted ? 1.015 : 1.0)) * root.popScale
-        Behavior on scale { NumberAnimation { duration: 250; easing.type: Easing.OutQuint } }
+        scale: ThemeBackend.liquidGlass
+            ? ((btnMa.pressed && root.enabled) ? 0.96 : 1.0)
+            : (((btnMa.pressed && root.enabled) ? 0.985 : (root.isHoveredOrHighlighted ? 1.015 : 1.0)) * root.popScale)
+        Behavior on scale { NumberAnimation { duration: ThemeBackend.liquidGlass ? 140 : 250; easing.type: ThemeBackend.liquidGlass ? Easing.OutCubic : Easing.OutQuint } }
 
         SequentialAnimation {
             id: btnPopAnim

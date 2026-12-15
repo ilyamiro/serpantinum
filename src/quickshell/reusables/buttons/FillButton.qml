@@ -266,7 +266,7 @@ Item {
         color: Qt.rgba(0, 0, 0, 0.14)
         scale: btnShape.scale
         opacity: root.isTriggered ? 0.06 : (root.isHoveredOrHighlighted ? 0.24 : 0.14)
-        visible: !glass.active
+        visible: !ThemeBackend.liquidGlass
         z: -2
         Behavior on opacity { NumberAnimation { duration: 150 } }
     }
@@ -280,7 +280,7 @@ Item {
         color: root.accentColor
         scale: btnShape.scale
         opacity: root.isHoveredOrHighlighted && !root.isTriggered ? 0.18 : 0.0
-        visible: !glass.active && opacity > 0.001
+        visible: !ThemeBackend.liquidGlass && opacity > 0.001
         z: -2
         Behavior on opacity { NumberAnimation { duration: 250 } }
     }
@@ -289,16 +289,16 @@ Item {
         id: btnShape
         anchors.fill: parent
         radius: root.effectiveRadius
-        clip: !glass.active
-        color: glass.active ? "transparent" : Qt.alpha(root.isHoveredOrHighlighted ? root.hoverColor : root.baseColor, Math.min(1, root.bgOpacity * (root.isHoveredOrHighlighted ? root.hoverColor.a : root.baseColor.a)))
+        clip: !ThemeBackend.liquidGlass
+        color: ThemeBackend.liquidGlass ? "transparent" : Qt.alpha(root.isHoveredOrHighlighted ? root.hoverColor : root.baseColor, Math.min(1, root.bgOpacity * (root.isHoveredOrHighlighted ? root.hoverColor.a : root.baseColor.a)))
 
-        Behavior on color { ColorAnimation { duration: 150 } }
+        Behavior on color { enabled: !ThemeBackend.liquidGlass; ColorAnimation { duration: 150 } }
 
         GlassFill {
             id: glass
             anchors.fill: parent
             allowed: root.effectiveBgOpacity > 0.01
-            shadow: 1
+            shadow: 0
             press: (btnMa.pressed && !root.isTriggered) ? 0.6 + 0.4 * root.fillLevel : (root.isHoveredOrHighlighted ? 0.25 : 0)
             pulse: Math.min(1, root.flashOpacity * 2.5)
             Behavior on press { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
@@ -308,7 +308,9 @@ Item {
             Behavior on tintAmount { NumberAnimation { duration: 150 } }
         }
 
-        scale: (btnMa.pressed && !root.isTriggered ? 0.96 : (root.isHoveredOrHighlighted ? 1.02 : 1.0)) * root.popScale
+        scale: ThemeBackend.liquidGlass
+            ? ((btnMa.pressed && !root.isTriggered) ? 0.97 : 1.0)
+            : ((btnMa.pressed && !root.isTriggered ? 0.96 : (root.isHoveredOrHighlighted ? 1.02 : 1.0)) * root.popScale)
         Behavior on scale { NumberAnimation { duration: 250; easing.type: Easing.OutQuint } }
 
         SequentialAnimation {
