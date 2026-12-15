@@ -44,8 +44,8 @@ Item {
             return Qt.rgba(w.r, w.g, w.b, Math.min(0.42, w.a + boost));
         }
         if (role === "thumb") {
-            const a = ThemeBackend.isLightTheme ? 0.95 : (ThemeBackend.glassTinted ? 0.92 : 0.84);
-            return Qt.rgba(1, 1, 1, Math.min(0.98, a + interaction * 0.06));
+            const a = ThemeBackend.isLightTheme ? 0.90 : (ThemeBackend.glassTinted ? 0.82 : 0.72);
+            return Qt.rgba(1, 1, 1, Math.min(0.95, a + interaction * 0.05));
         }
         if (role === "hover") {
             const base = ThemeBackend.glassPlatterHover;

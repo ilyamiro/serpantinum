@@ -156,20 +156,8 @@ Item {
                     Behavior on color { ColorAnimation { duration: 150 } }
                 }
 
-                GlassFill {
-                    id: handleGlass
-                    anchors.fill: parent
-                    radius: handle.radius
-                    role: "thumb"
-                    tintColor: "#ffffff"
-                    shadow: 0.92
-                    rim: 0.80
-                    press: btnMa.pressed ? 0.6 : (root.isHoveredOrHighlighted ? 0.2 : 0)
-                    opacity: Math.max(0.0, 1.0 - 0.92 * handle.glassReveal)
-                    Behavior on press { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
-                }
-
                 LiquidLensOverlay {
+                    z: 0
                     anchors.fill: parent
                     sourceItem: trackVisual
                     sampleX: handle.x
@@ -179,11 +167,28 @@ Item {
                     radius: handle.radius
                     activeAmount: handle.glassReveal
                     motion: Math.max(root.stretch, handle.pressStretch * 0.4)
-                    energy: handle.glassReveal
-                    ior: 1.34
-                    dispersion: 0.032
-                    rim: 0.78
-                    shadowAmt: 0.32
+                    energy: handle.glassReveal * 0.75
+                    tintColor: ThemeBackend.isLightTheme ? "#ffffff" : "#eef2f8"
+                    tintAmount: 0.06
+                    frost: 0.30
+                    ior: 1.30
+                    dispersion: 0.025
+                    rim: 0.68
+                    shadowAmt: 0.28
+                }
+
+                GlassFill {
+                    id: handleGlass
+                    z: 1
+                    anchors.fill: parent
+                    radius: handle.radius
+                    role: "thumb"
+                    tintColor: "#ffffff"
+                    shadow: 0.92
+                    rim: 0.80
+                    press: btnMa.pressed ? 0.45 : (root.isHoveredOrHighlighted ? 0.18 : 0)
+                    opacity: Math.max(0.36, 1.0 - 0.62 * handle.glassReveal)
+                    Behavior on press { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
                 }
             }
 
