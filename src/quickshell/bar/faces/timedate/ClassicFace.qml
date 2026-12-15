@@ -38,8 +38,8 @@ Item {
                 text: widget ? widget.timeStr : (typeof DateTime !== "undefined" ? DateTime.time : "12:00")
                 font.family: ThemeBackend.fontFamily
                 font.pixelSize: widget ? widget.s(widget.isCompact ? 14 : 15) : 15
-                font.weight: Font.Black
-                color: (widget && widget.isCompact) ? Qt.lighter(ThemeBackend.blue, 1.1) : ThemeBackend.blue
+                font.weight: ThemeBackend.liquidGlass ? Font.DemiBold : Font.Black
+                color: ThemeBackend.liquidGlass ? ThemeBackend.text : ((widget && widget.isCompact) ? Qt.lighter(ThemeBackend.blue, 1.1) : ThemeBackend.blue)
             }
 
             Text {
@@ -49,8 +49,8 @@ Item {
                 text: widget ? widget.dateStr : (typeof DateTime !== "undefined" ? DateTime.fullDate : "Mon, Jan 1")
                 font.family: ThemeBackend.fontFamily
                 font.pixelSize: widget ? widget.s(widget.isCompact ? 9 : 10) : 10
-                font.weight: Font.Bold
-                color: (widget && widget.isCompact) ? Qt.lighter(ThemeBackend.subtext0, 1.08) : ThemeBackend.subtext0
+                font.weight: ThemeBackend.liquidGlass ? Font.Medium : Font.Bold
+                color: ThemeBackend.liquidGlass ? Qt.alpha(ThemeBackend.text, 0.78) : ((widget && widget.isCompact) ? Qt.lighter(ThemeBackend.subtext0, 1.08) : ThemeBackend.subtext0)
             }
         }
     }
@@ -67,8 +67,8 @@ Item {
                 text: classicFaceRoot.hours
                 font.family: ThemeBackend.fontFamily
                 font.pixelSize: widget ? widget.s(widget.isCompact ? 13 : 14) : 14
-                font.weight: Font.Black
-                color: (widget && widget.isCompact) ? Qt.lighter(ThemeBackend.blue, 1.1) : ThemeBackend.blue
+                font.weight: ThemeBackend.liquidGlass ? Font.DemiBold : Font.Black
+                color: ThemeBackend.liquidGlass ? ThemeBackend.text : ((widget && widget.isCompact) ? Qt.lighter(ThemeBackend.blue, 1.1) : ThemeBackend.blue)
             }
 
             Text {
@@ -77,8 +77,8 @@ Item {
                 text: classicFaceRoot.minutes
                 font.family: ThemeBackend.fontFamily
                 font.pixelSize: widget ? widget.s(widget.isCompact ? 13 : 14) : 14
-                font.weight: Font.Black
-                color: (widget && widget.isCompact) ? Qt.lighter(ThemeBackend.sapphire, 1.1) : ThemeBackend.sapphire
+                font.weight: ThemeBackend.liquidGlass ? Font.DemiBold : Font.Black
+                color: ThemeBackend.liquidGlass ? ThemeBackend.text : ((widget && widget.isCompact) ? Qt.lighter(ThemeBackend.sapphire, 1.1) : ThemeBackend.sapphire)
             }
 
             Text {
@@ -87,8 +87,8 @@ Item {
                 text: classicFaceRoot.seconds
                 font.family: ThemeBackend.fontFamily
                 font.pixelSize: widget ? widget.s(widget.isCompact ? 11 : 12) : 12
-                font.weight: Font.Bold
-                color: (widget && widget.isCompact) ? Qt.lighter(ThemeBackend.teal, 1.1) : ThemeBackend.teal
+                font.weight: ThemeBackend.liquidGlass ? Font.Medium : Font.Bold
+                color: ThemeBackend.liquidGlass ? Qt.alpha(ThemeBackend.text, 0.78) : ((widget && widget.isCompact) ? Qt.lighter(ThemeBackend.teal, 1.1) : ThemeBackend.teal)
             }
 
             Text {
@@ -98,7 +98,7 @@ Item {
                 font.family: ThemeBackend.fontFamily
                 font.pixelSize: widget ? widget.s(widget.isCompact ? 8 : 9) : 9
                 font.weight: Font.Bold
-                color: ThemeBackend.subtext0
+                color: ThemeBackend.liquidGlass ? Qt.alpha(ThemeBackend.text, 0.78) : ThemeBackend.subtext0
             }
 
             Item {
@@ -112,7 +112,7 @@ Item {
                     width: parent.width
                     height: 2
                     radius: 1
-                    color: ThemeBackend.surface1
+                    color: ThemeBackend.liquidGlass ? ThemeBackend.glassHairline : ThemeBackend.surface1
                 }
             }
 
@@ -122,7 +122,7 @@ Item {
                 text: widget ? widget.dayStr : (typeof DateTime !== "undefined" ? DateTime.day : "18")
                 font.family: ThemeBackend.fontFamily
                 font.pixelSize: widget ? widget.s(widget.isCompact ? 11 : 12) : 12
-                font.weight: Font.Bold
+                font.weight: ThemeBackend.liquidGlass ? Font.DemiBold : Font.Bold
                 color: ThemeBackend.text
             }
 
@@ -132,8 +132,8 @@ Item {
                 text: widget ? widget.monthStr : (typeof DateTime !== "undefined" ? DateTime.monthShort : "Sep")
                 font.family: ThemeBackend.fontFamily
                 font.pixelSize: widget ? widget.s(widget.isCompact ? 9 : 10) : 10
-                font.weight: Font.Bold
-                color: (widget && widget.isCompact) ? Qt.lighter(ThemeBackend.subtext0, 1.08) : ThemeBackend.subtext0
+                font.weight: ThemeBackend.liquidGlass ? Font.Medium : Font.Bold
+                color: ThemeBackend.liquidGlass ? Qt.alpha(ThemeBackend.text, 0.78) : ((widget && widget.isCompact) ? Qt.lighter(ThemeBackend.subtext0, 1.08) : ThemeBackend.subtext0)
             }
         }
     }

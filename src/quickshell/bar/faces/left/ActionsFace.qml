@@ -113,7 +113,9 @@ BarFaceBase {
             iconFontSize: root.s(root.isCompact ? 14 : 15)
             accentColor: menuBtn.active ? menuBtn.activeColor : (root.isCompact ? Qt.lighter(ThemeBackend.surface0, 1.18) : ThemeBackend.surface0)
             bgOpacity: menuBtn.active ? 1.0 : root.barOpacity
-            textColor: menuBtn.active ? ThemeBackend.crust : (isHoveredOrHighlighted ? ThemeBackend.text : (root.isCompact ? ThemeBackend.subtext0 : ThemeBackend.overlay2))
+            textColor: ThemeBackend.liquidGlass
+                ? (menuBtn.active ? ThemeBackend.glassContrastText(menuBtn.activeColor) : (isHoveredOrHighlighted ? ThemeBackend.text : Qt.alpha(ThemeBackend.text, 0.90)))
+                : (menuBtn.active ? ThemeBackend.crust : (isHoveredOrHighlighted ? ThemeBackend.text : (root.isCompact ? ThemeBackend.subtext0 : ThemeBackend.overlay2)))
             onClicked: menuBtn.clicked()
         }
 

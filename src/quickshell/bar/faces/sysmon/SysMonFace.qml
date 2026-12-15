@@ -151,9 +151,9 @@ BarFaceBase {
 
             property vector2d itemSize: Qt.vector2d(width, height)
             property real fillRatio: circleRoot.fillRatio
-            property real strokeWidth: root.lineThickness * root.s(100) / 100
-            property real useSineWave: circleRoot.useSineWave ? 1.0 : 0.0
-            property color accentColor: circleRoot.accentColor
+            property real strokeWidth: (ThemeBackend.liquidGlass ? 1.5 : root.lineThickness) * root.s(100) / 100
+            property real useSineWave: (ThemeBackend.liquidGlass ? false : circleRoot.useSineWave) ? 1.0 : 0.0
+            property color accentColor: ThemeBackend.liquidGlass ? (circleRoot.fillRatio >= 0.85 ? ThemeBackend.red : Qt.alpha(ThemeBackend.text, 0.88)) : circleRoot.accentColor
             property vector4d params: Qt.vector4d(root.s(0.9), 0.0, 0.0, 0.0)
 
             fragmentShader: "file://" + Caching.serpantinumDir + "/assets/shaders/gauges/circular_wave_gauge.frag.qsb"

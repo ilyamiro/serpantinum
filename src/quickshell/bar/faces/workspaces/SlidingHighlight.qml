@@ -22,11 +22,12 @@ Rectangle {
     property int slideEasing: Easing.OutExpo
     property int opacityDuration: 250
     property bool useLayoutOffsetOnMain: false
+    property bool monochrome: false
 
     readonly property bool glassActive: ThemeBackend.liquidGlass
 
     color: ThemeBackend.liquidGlass
-        ? ThemeBackend.glassAccent(highlight.accent, 0.86)
+        ? (highlight.monochrome ? ThemeBackend.text : ThemeBackend.glassAccent(highlight.accent, 0.86))
         : ((widget && widget.isCompact) ? Qt.lighter(highlight.accent, 1.05) : highlight.accent)
 
     property int prevIdx: 0

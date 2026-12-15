@@ -12,9 +12,15 @@ Item {
     readonly property int activeIdx: widget ? Number(widget.activeIndex) : -1
     readonly property var shownIndices: widget ? widget.shownIndices : []
 
-    readonly property real spacingVal: widget ? widget.s(widget.isCompact ? 7 : 8) : 8
-    readonly property real activeLen: widget ? widget.s(widget.isCompact ? 34 : 36) : 36
-    readonly property real inactiveLen: widget ? widget.s(widget.isCompact ? 16 : 18) : 18
+    readonly property real spacingVal: ThemeBackend.liquidGlass
+        ? (widget ? widget.s(widget.isCompact ? 6 : 7) : 7)
+        : (widget ? widget.s(widget.isCompact ? 7 : 8) : 8)
+    readonly property real activeLen: ThemeBackend.liquidGlass
+        ? (widget ? widget.s(widget.isCompact ? 20 : 22) : 22)
+        : (widget ? widget.s(widget.isCompact ? 34 : 36) : 36)
+    readonly property real inactiveLen: ThemeBackend.liquidGlass
+        ? (widget ? widget.s(widget.isCompact ? 8 : 9) : 9)
+        : (widget ? widget.s(widget.isCompact ? 16 : 18) : 18)
 
     readonly property real settledLength: {
         const shown = pillsFaceRoot.shownIndices;
@@ -46,7 +52,8 @@ Item {
         widget: pillsFaceRoot.widget
         isVertical: pillsFaceRoot.isVertical
         crossThickness: pillsFaceRoot.inactiveLen
-        radius: widget ? widget.s(widget.isCompact ? 7 : 8) : 8
+        radius: ThemeBackend.liquidGlass ? (pillsFaceRoot.inactiveLen / 2) : (widget ? widget.s(widget.isCompact ? 7 : 8) : 8)
+        monochrome: true
         layoutOffsetX: wsLayout.x
         layoutOffsetY: wsLayout.y
         layoutWidth: wsLayout.width
@@ -99,11 +106,11 @@ Item {
                 Rectangle {
                     id: wsVisualShape
                     anchors.fill: parent
-                    radius: widget ? widget.s(widget.isCompact ? 8 : 10) : 10
+                    radius: ThemeBackend.liquidGlass ? (Math.min(width, height) / 2) : (widget ? widget.s(widget.isCompact ? 8 : 10) : 10)
                     color: wsPill.isActive
                         ? "transparent"
                         : (ThemeBackend.liquidGlass
-                            ? (wsPill.isHovered ? ThemeBackend.glassPlatterHover : (wsPill.isOccupied ? ThemeBackend.glassPlatterElevated : ThemeBackend.glassPlatter))
+                            ? (wsPill.isHovered ? Qt.alpha(ThemeBackend.text, 0.78) : (wsPill.isOccupied ? Qt.alpha(ThemeBackend.text, 0.55) : Qt.alpha(ThemeBackend.text, 0.25)))
                             : Qt.alpha(wsPill.isOccupied ? ThemeBackend.surface2 : ((widget && widget.isCompact) ? ThemeBackend.surface1 : ThemeBackend.surface0), ThemeBackend.elementOpacity))
 
                     Behavior on color { ColorAnimation { duration: 200 } }

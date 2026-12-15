@@ -299,6 +299,7 @@ BarPillFaceBase {
             id: wifiPill
             property bool initAnimTrigger: root.showLayout
             property bool isActive: root.isActive
+            glassFlat: true
 
             height: s(root.isCompact ? 28 : 30)
             maxWidth: s(root.isCompact ? 156 : 160)
@@ -308,8 +309,13 @@ BarPillFaceBase {
             iconFontSize: s(root.isCompact ? 14 : 15)
             buttonText: root.showName ? root.effectiveName : ""
             textFontSize: s(root.isCompact ? 11 : 12)
-            accentColor: root.festiveFill(isActive ? (root.isCompact ? Qt.lighter(root.moduleAccent, 1.08) : root.moduleAccent) : (root.isCompact ? Qt.lighter(ThemeBackend.surface0, 1.18) : ThemeBackend.surface0), isActive)
-            textColor: isActive ? ThemeBackend.base : (root.isCompact ? Qt.lighter(ThemeBackend.text, 1.05) : ThemeBackend.text)
+            textFontWeight: ThemeBackend.liquidGlass ? Font.DemiBold : -1
+            accentColor: ThemeBackend.liquidGlass && !root.isChristmasStyle
+                ? ThemeBackend.surface0
+                : root.festiveFill(isActive ? (root.isCompact ? Qt.lighter(root.moduleAccent, 1.08) : root.moduleAccent) : (root.isCompact ? Qt.lighter(ThemeBackend.surface0, 1.18) : ThemeBackend.surface0), isActive)
+            textColor: ThemeBackend.liquidGlass
+                ? (isActive ? ThemeBackend.text : Qt.alpha(ThemeBackend.text, 0.65))
+                : (isActive ? ThemeBackend.base : (root.isCompact ? Qt.lighter(ThemeBackend.text, 1.05) : ThemeBackend.text))
 
             property real targetWidth: (root.showIcon || root.showName) ? implicitWidth : 0
             width: targetWidth
@@ -344,6 +350,7 @@ BarPillFaceBase {
 
         ClickButton {
             id: wifiSide
+            glassFlat: true
             width: s(root.isCompact ? 28 : 30)
             height: (root.showIcon || root.showName) ? s(root.isCompact ? 28 : 30) : 0
             cornerRadius: Math.max(0, ThemeBackend.borderRadius - s(2))
@@ -352,8 +359,13 @@ BarPillFaceBase {
             iconFontSize: s(root.isCompact ? 14 : 15)
             buttonText: (!root.showIcon && root.showName) ? (root.effectiveName.length > 3 ? root.effectiveName.substring(0, 3) : root.effectiveName) : ""
             textFontSize: s(root.isCompact ? 9 : 10)
-            accentColor: root.festiveFill(root.isActive ? (root.isCompact ? Qt.lighter(root.moduleAccent, 1.08) : root.moduleAccent) : (root.isCompact ? Qt.lighter(ThemeBackend.surface0, 1.18) : ThemeBackend.surface0), root.isActive)
-            textColor: root.isActive ? ThemeBackend.base : (root.isCompact ? Qt.lighter(ThemeBackend.text, 1.05) : ThemeBackend.text)
+            textFontWeight: ThemeBackend.liquidGlass ? Font.DemiBold : -1
+            accentColor: ThemeBackend.liquidGlass && !root.isChristmasStyle
+                ? ThemeBackend.surface0
+                : root.festiveFill(root.isActive ? (root.isCompact ? Qt.lighter(root.moduleAccent, 1.08) : root.moduleAccent) : (root.isCompact ? Qt.lighter(ThemeBackend.surface0, 1.18) : ThemeBackend.surface0), root.isActive)
+            textColor: ThemeBackend.liquidGlass
+                ? (root.isActive ? ThemeBackend.text : Qt.alpha(ThemeBackend.text, 0.65))
+                : (root.isActive ? ThemeBackend.base : (root.isCompact ? Qt.lighter(ThemeBackend.text, 1.05) : ThemeBackend.text))
             onClicked: root.togglePanel("network", "wifi")
 
             Loader {

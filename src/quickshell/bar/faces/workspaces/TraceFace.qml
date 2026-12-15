@@ -292,9 +292,9 @@ Item {
                     border.color: Qt.alpha(ThemeBackend.surface2, 0.45)
 
                     color: wsSlot.isActive
-                        ? (ThemeBackend.liquidGlass ? ThemeBackend.glassAccent(traceFaceRoot.accent, 0.88) : ((widget && widget.isCompact) ? Qt.lighter(traceFaceRoot.accent, 1.05) : traceFaceRoot.accent))
+                        ? (ThemeBackend.liquidGlass ? ThemeBackend.text : ((widget && widget.isCompact) ? Qt.lighter(traceFaceRoot.accent, 1.05) : traceFaceRoot.accent))
                         : (ThemeBackend.liquidGlass
-                            ? (wsSlot.isHovered ? ThemeBackend.glassPlatterHover : (wsSlot.isOccupied ? ThemeBackend.glassPlatterElevated : ThemeBackend.glassPlatter))
+                            ? (wsSlot.isHovered ? Qt.alpha(ThemeBackend.text, 0.78) : (wsSlot.isOccupied ? Qt.alpha(ThemeBackend.text, 0.55) : Qt.alpha(ThemeBackend.text, 0.25)))
                             : (wsSlot.isOccupied
                                 ? Qt.alpha(ThemeBackend.surface2, ThemeBackend.elementOpacity)
                                 : Qt.alpha((widget && widget.isCompact) ? ThemeBackend.surface1 : ThemeBackend.surface0, ThemeBackend.elementOpacity)))

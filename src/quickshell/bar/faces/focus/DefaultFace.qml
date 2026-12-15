@@ -49,7 +49,9 @@ Item {
             iconFontSize: face.s(face.isCompact ? 14 : 15)
             accentColor: face.isCompact ? Qt.lighter(ThemeBackend.surface0, 1.18) : ((face.isVertical && face.isSolid && !face.distinctPills) ? "transparent" : ThemeBackend.surface0)
             bgOpacity: face.barOpacity
-            textColor: isHoveredOrHighlighted ? ThemeBackend.text : (face.isCompact ? ThemeBackend.subtext0 : ThemeBackend.overlay2)
+            textColor: ThemeBackend.liquidGlass
+                ? (isHoveredOrHighlighted ? ThemeBackend.text : Qt.alpha(ThemeBackend.text, 0.85))
+                : (isHoveredOrHighlighted ? ThemeBackend.text : (face.isCompact ? ThemeBackend.subtext0 : ThemeBackend.overlay2))
             onClicked: if (face.widget) face.widget.togglePanel("applauncher")
         }
 
@@ -77,7 +79,7 @@ Item {
                     font.family: face.isVertical ? Qt.application.font.family : ThemeBackend.fontFamily
                     font.pixelSize: face.s(face.isCompact ? 11 : 12)
                     font.weight: face.isVertical ? Font.Normal : Font.DemiBold
-                    color: (face.isVertical || face.isCompact) ? ThemeBackend.text : ThemeBackend.subtext1
+                    color: ThemeBackend.liquidGlass ? ThemeBackend.text : ((face.isVertical || face.isCompact) ? ThemeBackend.text : ThemeBackend.subtext1)
                     anchors.left: parent.left
                     anchors.verticalCenter: parent.verticalCenter
                     elide: Text.ElideRight
