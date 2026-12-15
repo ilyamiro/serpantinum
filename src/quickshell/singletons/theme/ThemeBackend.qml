@@ -31,9 +31,38 @@ Item {
     property color _text: "#cdd6f4"
     property color _subtext0: "#a6adc8"
     property color _subtext1: "#bac2de"
-    readonly property color text: liquidGlass ? "#ffffff" : _text
-    readonly property color subtext0: liquidGlass ? "#ffffff" : _subtext0
-    readonly property color subtext1: liquidGlass ? "#ffffff" : _subtext1
+    readonly property bool isLightTheme: (0.2126 * base.r + 0.7152 * base.g + 0.0722 * base.b) > 0.5
+    readonly property color text: liquidGlass ? (isLightTheme ? "#141418" : "#ffffff") : _text
+    readonly property color subtext1: liquidGlass ? (isLightTheme ? Qt.rgba(0.08, 0.08, 0.10, 0.78) : Qt.rgba(1, 1, 1, 0.78)) : _subtext1
+    readonly property color subtext0: liquidGlass ? (isLightTheme ? Qt.rgba(0.08, 0.08, 0.10, 0.58) : Qt.rgba(1, 1, 1, 0.58)) : _subtext0
+    readonly property color glassPlatter: isLightTheme ? Qt.rgba(1, 1, 1, 0.44) : Qt.rgba(1, 1, 1, 0.075)
+    readonly property color glassPlatterElevated: isLightTheme ? Qt.rgba(1, 1, 1, 0.62) : Qt.rgba(1, 1, 1, 0.12)
+    readonly property color glassPlatterHover: isLightTheme ? Qt.rgba(1, 1, 1, 0.76) : Qt.rgba(1, 1, 1, 0.17)
+    readonly property color glassPlatterPressed: isLightTheme ? Qt.rgba(1, 1, 1, 0.88) : Qt.rgba(1, 1, 1, 0.23)
+    readonly property color glassWell: isLightTheme ? Qt.rgba(0, 0, 0, 0.075) : Qt.rgba(0, 0, 0, 0.26)
+    readonly property color glassHairline: isLightTheme ? Qt.rgba(0, 0, 0, 0.10) : Qt.rgba(1, 1, 1, 0.15)
+    readonly property color glassTopHighlight: isLightTheme ? Qt.rgba(1, 1, 1, 0.72) : Qt.rgba(1, 1, 1, 0.22)
+    readonly property color glassContentPane: isLightTheme ? Qt.rgba(base.r, base.g, base.b, 0.92) : Qt.rgba(base.r, base.g, base.b, 0.88)
+
+    function glassAccent(c, alpha) {
+        return Qt.alpha(c, alpha !== undefined ? alpha : (isLightTheme ? 0.88 : 0.78));
+    }
+
+    function glassContrastText(bgColor) {
+        const l = 0.2126 * bgColor.r + 0.7152 * bgColor.g + 0.0722 * bgColor.b;
+        return l > 0.55 ? "#141418" : "#ffffff";
+    }
+
+    function concentricRadius(outerRadius, inset) {
+        return Math.max(4, outerRadius - inset);
+    }
+
+    function isNeutralColor(c) {
+        const mx = Math.max(c.r, Math.max(c.g, c.b));
+        const mn = Math.min(c.r, Math.min(c.g, c.b));
+        const sat = mx > 0.001 ? (mx - mn) / mx : 0;
+        return sat < 0.24;
+    }
     property color surface0: "#313244"
     property color surface1: "#45475a"
     property color surface2: "#585b70"

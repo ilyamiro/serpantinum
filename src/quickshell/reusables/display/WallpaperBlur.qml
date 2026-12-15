@@ -4,7 +4,6 @@ import Quickshell
 import Quickshell.Io
 import "../../"
 import "../"
-import "glassNesting.js" as Nesting
 
 Item {
     id: root
@@ -16,19 +15,17 @@ Item {
     property real bottomRightRadius: radius
     property real blurStrength: 1.0
     property real tint: 0.0
-    property real rim: 0.45
+    property real rim: 0.52
+    property string glassVariant: "regular"
     property Item maskItem: null
     property Item field: null
     property real bezelSize: Math.max(5, Math.min(26, Math.min(width, height) * 0.36))
 
     readonly property bool liquid: ThemeBackend.liquidGlass
+    readonly property bool clearVariant: glassVariant === "clear"
     readonly property real blurPad: liquid ? 0 : 64 * Math.max(1, blurStrength)
     readonly property bool isGlassBackdrop: true
-    readonly property Item texture: sceneLoader.item ? sceneLoader.item.texture : null
     readonly property Item blurTexture: (!root.liquid && sceneLoader.item) ? sceneLoader.item.blurTexture : null
-    property int consumers: 0
-    property int nestLevel: 0
-    readonly property real nest: Math.min(1, nestLevel * 0.5)
 
     property bool standalone: false
     property bool surfaceEnabled: true
@@ -42,7 +39,6 @@ Item {
         sharedProvider = findSharedProvider();
         parentBlur = findParentBlur();
         scrollOwner = findScrollOwner();
-        nestLevel = (standalone || inheritedOwner !== null) ? 0 : Nesting.nestLevel(root, null, true);
         completed = true;
         if (active) {
             watchAncestors();
@@ -218,9 +214,7 @@ Item {
     signal blurUpdateNeeded()
 
     function refreshTexture() {
-        if (root.liquid) {
-            if (root.consumers > 0 && root.texture) root.texture.scheduleUpdate();
-        } else if (root.active) {
+        if (!root.liquid && root.active) {
             root.blurUpdateNeeded();
         }
     }
@@ -244,7 +238,6 @@ Item {
         refreshTexture();
         pokeTrack();
     }
-    onConsumersChanged: refreshTexture()
     onLiquidChanged: refreshTexture()
     onTintChanged: refreshTexture()
     onBlurStrengthChanged: refreshTexture()
@@ -336,7 +329,6 @@ Item {
         running: root.active && (root.trackingGeometry || root.transitioning)
         onTriggered: {
             if (root.refreshGeometry()) trackSettle.restart();
-            if (root.consumers > 0) root.frame++;
         }
     }
 
@@ -404,7 +396,6 @@ Item {
         onLoaded: root.refreshTexture()
         sourceComponent: Component {
             Item {
-                property alias texture: glassTexture
                 readonly property Item blurTexture: standardBlurLoader.item ? standardBlurLoader.item.blurTexture : null
 
                 Loader {
@@ -660,7 +651,6 @@ Item {
                     Loader {
                         anchors.fill: parent
                         active: root.liquid
-                        onLoaded: root.refreshTexture()
                         sourceComponent: Component {
                             LiquidGlass {
                                 id: glassEffect
@@ -671,32 +661,22 @@ Item {
                                 bottomLeftRadius: root.bottomLeftRadius
                                 bottomRightRadius: root.bottomRightRadius
                                 tintColor: ThemeBackend.base
-                                tintAmount: Math.max(root.tint, 0.12) * (1 - 0.5 * root.nest)
-                                frost: Math.max(0.5, root.blurStrength * 2.5) * 1.08 * (1 - 0.5 * root.nest)
-                                rim: root.rim * (1 - 0.35 * root.nest)
-                                nest: root.nest
+                                tintAmount: root.clearVariant ? Math.max(root.tint, 0.14) : Math.max(root.tint, 0.24)
+                                frost: root.clearVariant ? Math.max(2.0, root.blurStrength * 3.0) : Math.max(8.0, root.blurStrength * 13.5)
+                                rim: root.clearVariant ? Math.max(root.rim, 0.58) : root.rim
+                                saturation: root.clearVariant ? 1.24 : 1.34
+                                dispersion: root.clearVariant ? 0.045 : 0.035
+                                nest: 0
                                 bezel: root.bezelSize
                                 field: root.field
                                 validRect: root.validRect
                                 unpremul: 1
-                                clear: root.nestLevel >= 1 ? 1 : 0
+                                clear: root.clearVariant ? 1 : 0
                                 cursorPos: Qt.point(root.cursorX, root.cursorY)
                                 hover: root.hoverAmount
                             }
                         }
                     }
-                }
-
-                ShaderEffectSource {
-                    id: glassTexture
-                    anchors.fill: parent
-                    sourceItem: (root.liquid && root.consumers > 0) ? rendered : null
-                    live: root.liquid && root.consumers > 0 && root.transitioning
-                    mipmap: true
-                    visible: false
-                    smooth: true
-                    format: ShaderEffectSource.RGBA8
-                    onSourceItemChanged: if (sourceItem) scheduleUpdate()
                 }
             }
         }

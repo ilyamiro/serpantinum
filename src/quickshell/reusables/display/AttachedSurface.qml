@@ -17,6 +17,7 @@ Item {
     property real filletRadius: 0
     property color color: Qt.alpha(ThemeBackend.base, ThemeBackend.elementOpacity)
     property bool blur: true
+    property string glassVariant: "regular"
     property string surfaceId: kind + ":" + Math.random().toString(36).slice(2)
 
     readonly property var hostWindow: QsWindow.window
@@ -331,11 +332,13 @@ Item {
         standalone: true
         radius: 0
         field: root
+        glassVariant: root.glassVariant
         surfaceEnabled: root.blur
     }
 
     ShaderEffect {
         anchors.fill: parent
+        visible: !(ThemeBackend.liquidGlass && fieldBlur.active)
         property color color: root.color
         property vector2d itemSize: root.itemSize
         property vector2d origin: root.origin

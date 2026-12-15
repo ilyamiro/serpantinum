@@ -14,10 +14,10 @@ ShaderEffect {
     property real bezel: Math.max(5, Math.min(26, Math.min(width, height) * 0.36))
     property real thickness: bezel * 1.15
     property real ior: 1.5
-    property real dispersion: 0.11
-    property real frost: 1.5
-    property real rim: 0.45
-    property real saturation: 1.25
+    property real dispersion: 0.035
+    property real frost: 12.0
+    property real rim: 0.52
+    property real saturation: 1.32
     property rect sourceRect: Qt.rect(0, 0, 1, 1)
     property point cursorPos: Qt.point(0, 0)
     property real hover: 0

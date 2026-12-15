@@ -169,6 +169,7 @@ Item {
     GlassFill {
         id: glass
         anchors.fill: parent
+        role: "elevated"
         allowed: root.allowed
         topLeftRadius: root.topLeftRadius
         topRightRadius: root.topRightRadius
@@ -178,11 +179,7 @@ Item {
         tintAmount: root.tintAmount
         tintStrength: root.tintStrength
         shadow: root.shadow
-        forceClear: root.forceClear
-        forceOpaque: root.forceOpaque
-        followBackdropHover: root.followBackdropHover
-        backdropOverride: root.backdropOverride
-        press: Math.min(1, Math.max(root.press, root.restPress + (1 - root.restPress) * root.lift))
+        press: Math.min(1, Math.max(root.press, root.restPress * 0.35 + 0.45 * root.lift))
         pulse: root.pulse
     }
 }
