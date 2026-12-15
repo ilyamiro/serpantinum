@@ -155,8 +155,10 @@ Item {
             acceptedButtons: Qt.NoButton
         }
 
-        scale: (!root.enabled ? 1.0 : (segmentMa.pressed && !isEditing ? 0.94 : (isHovered && !isEditing ? 1.04 : 1.0))) * popScale
-        Behavior on scale { NumberAnimation { duration: 250; easing.type: Easing.OutQuint } }
+        scale: ThemeBackend.liquidGlass
+            ? (!root.enabled ? 1.0 : (segmentMa.pressed && !isEditing ? 0.96 : 1.0))
+            : ((!root.enabled ? 1.0 : (segmentMa.pressed && !isEditing ? 0.94 : (isHovered && !isEditing ? 1.04 : 1.0))) * popScale)
+        Behavior on scale { NumberAnimation { duration: ThemeBackend.liquidGlass ? 140 : 250; easing.type: ThemeBackend.liquidGlass ? Easing.OutCubic : Easing.OutQuint } }
 
         SequentialAnimation {
             id: segPopAnim
@@ -169,7 +171,7 @@ Item {
             radius: root.s(8)
             color: "#ffffff"
             opacity: flashOpacity
-            visible: !pillGlass.active && segRoot.flashOpacity > 0.001
+            visible: !ThemeBackend.liquidGlass && segRoot.flashOpacity > 0.001
         }
 
         NumberAnimation {
@@ -189,7 +191,7 @@ Item {
             font.weight: Font.Bold
             font.pixelSize: root.fontPixelSize
             color: isSelected
-                ? (pillGlass.active ? (!ThemeBackend.isNeutralColor(root.accentColor) ? ThemeBackend.glassContrastText(root.accentColor) : ThemeBackend.text) : root.activeTextColor)
+                ? (ThemeBackend.liquidGlass ? ThemeBackend.text : root.activeTextColor)
                 : root.textColor
             visible: !isEditing
             Behavior on color { ColorAnimation { duration: 250 } }
@@ -202,7 +204,7 @@ Item {
             font.weight: Font.Bold
             font.pixelSize: root.fontPixelSize
             color: isSelected
-                ? (pillGlass.active ? (!ThemeBackend.isNeutralColor(root.accentColor) ? ThemeBackend.glassContrastText(root.accentColor) : ThemeBackend.text) : root.activeTextColor)
+                ? (ThemeBackend.liquidGlass ? ThemeBackend.text : root.activeTextColor)
                 : root.accentColor
             visible: isEditing
             maximumLength: 2
@@ -210,7 +212,7 @@ Item {
             selectByMouse: false
             selectionColor: "transparent"
             selectedTextColor: isSelected
-                ? (pillGlass.active ? (!ThemeBackend.isNeutralColor(root.accentColor) ? ThemeBackend.glassContrastText(root.accentColor) : ThemeBackend.text) : root.activeTextColor)
+                ? (ThemeBackend.liquidGlass ? ThemeBackend.text : root.activeTextColor)
                 : root.accentColor
             horizontalAlignment: TextInput.AlignHCenter
 
@@ -286,11 +288,11 @@ Item {
         id: bgShape
         anchors.fill: parent
         radius: ThemeBackend.glassControlRadius(root.cornerRadius, height)
-        color: glass.active ? "transparent" : root.baseColor
+        color: ThemeBackend.liquidGlass ? "transparent" : root.baseColor
         clip: true
-        opacity: root.enabled ? 1.0 : 0.5
+        opacity: root.enabled ? 1.0 : (ThemeBackend.liquidGlass ? 0.4 : 0.5)
         
-        Behavior on color { ColorAnimation { duration: 150 } }
+        Behavior on color { enabled: !ThemeBackend.liquidGlass; ColorAnimation { duration: 150 } }
         Behavior on opacity { NumberAnimation { duration: 150 } }
 
         GlassFill {
@@ -310,33 +312,19 @@ Item {
             property var activeSegItem: root.activeSegment === 0 ? hoursSeg : (root.activeSegment === 1 ? minsSeg : secsSeg)
             readonly property real targetX: mainRow.x + activeSegItem.x
             readonly property real targetWidth: activeSegItem.width
-            readonly property bool isMoving: Math.abs(x - targetX) > 0.5 || Math.abs(width - targetWidth) > 0.5
-            property real lift: (pillGlass.active && isMoving) ? 1.0 : 0.0
-            Behavior on lift { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
-            scale: 1.0 + 0.12 * lift
             width: targetWidth
             height: activeSegItem.height
             x: targetX
             y: mainRow.y + activeSegItem.y
-            radius: root.s(8)
+            radius: ThemeBackend.liquidGlass
+                ? ThemeBackend.concentricRadius(bgShape.radius, Math.min(root.horizontalPadding, root.verticalPadding))
+                : root.s(8)
             z: 0
-            color: pillGlass.active ? "transparent" : root.accentColor
+            color: ThemeBackend.liquidGlass ? ThemeBackend.glassPlatterElevated : root.accentColor
 
-            GlassFill {
-                id: pillGlass
-                anchors.fill: parent
-                radius: parent.radius
-                tintColor: root.accentColor
-                tintAmount: 0.4
-                shadow: 1
-                press: 0.35 + 0.65 * activePill.lift
-                pulse: Math.min(1, activePill.activeSegItem.flashOpacity * 2.5)
-                Behavior on tintAmount { NumberAnimation { duration: 150 } }
-            }
-
-            Behavior on x { NumberAnimation { duration: 250; easing.type: Easing.OutQuint } }
-            Behavior on width { NumberAnimation { duration: 250; easing.type: Easing.OutQuint } }
-            Behavior on color { ColorAnimation { duration: 150 } }
+            Behavior on x { NumberAnimation { duration: 220; easing.type: Easing.OutQuint } }
+            Behavior on width { NumberAnimation { duration: 220; easing.type: Easing.OutQuint } }
+            Behavior on color { enabled: !ThemeBackend.liquidGlass; ColorAnimation { duration: 150 } }
         }
 
         Row {

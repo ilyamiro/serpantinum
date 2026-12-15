@@ -226,14 +226,17 @@ FocusScope {
     }
 
     onHasFocusChanged: {
-        if (hasFocus) {
+        if (hasFocus && !ThemeBackend.liquidGlass) {
             focusPopAnim.restart();
         }
         lockButton.requestPaint();
     }
 
     onHasErrorChanged: {
-        if (hasError) root._statusDismissed = false;
+        if (hasError) {
+            root._statusDismissed = false;
+            if (ThemeBackend.liquidGlass) root.triggerShake();
+        }
     }
     onHasSuccessChanged: {
         if (hasSuccess) root._statusDismissed = false;
@@ -282,24 +285,44 @@ FocusScope {
     Item {
         id: contentContainer
         anchors.fill: parent
-        scale: (root.showError ? 1.02 : (root.isBusy ? 0.98 : 1.0)) * root.focusPop
+        scale: ThemeBackend.liquidGlass
+            ? (root.isBusy ? 0.99 : 1.0)
+            : ((root.showError ? 1.02 : (root.isBusy ? 0.98 : 1.0)) * root.focusPop)
         Behavior on scale { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
         transform: Translate { id: shakeT; x: 0 }
+
+        Rectangle {
+            id: focusRing
+            anchors.fill: bgShape
+            anchors.margins: -3
+            radius: bgShape.radius > 0 ? bgShape.radius + 3 : 3
+            color: "transparent"
+            border.width: 3
+            border.color: root.showError
+                ? Qt.alpha(ThemeBackend.glassAccentColor(root.errorColor), 0.72)
+                : (root.showSuccess
+                    ? Qt.alpha(ThemeBackend.glassAccentColor(root.successColor), 0.60)
+                    : Qt.alpha(ThemeBackend.glassAccentColor(root.accentColor), 0.50))
+            opacity: (ThemeBackend.liquidGlass && (root.showError || root.showSuccess || root.hasFocus)) ? 1.0 : 0.0
+            visible: ThemeBackend.liquidGlass && opacity > 0.001
+            Behavior on opacity { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
+            Behavior on border.color { ColorAnimation { duration: 140 } }
+        }
 
         Rectangle {
             id: bgShape
             anchors.fill: parent
             radius: ThemeBackend.glassControlRadius(root.cornerRadius, height)
             clip: true
-            opacity: root.enabled ? 1.0 : 0.5
+            opacity: root.enabled ? 1.0 : (ThemeBackend.liquidGlass ? 0.4 : 0.5)
             readonly property color stateColor: {
                 if (root.hasFocus) return root.focusColor;
                 if (charField.inputText.length > 0) return root.activeColor;
                 if (root.isHoveredOrHighlighted) return root.hoverColor;
                 return root.baseColor;
             }
-            color: glass.active ? "transparent" : stateColor
-            Behavior on color { ColorAnimation { duration: 150 } }
+            color: ThemeBackend.liquidGlass ? "transparent" : stateColor
+            Behavior on color { enabled: !ThemeBackend.liquidGlass; ColorAnimation { duration: 150 } }
 
             GlassFill {
                 id: glass
@@ -504,7 +527,7 @@ FocusScope {
             height: size
 
             property int size: Math.max(20, root.height - 8)
-            property int cornerRadius: Math.max(4, root.cornerRadius - 4)
+            property int cornerRadius: ThemeBackend.liquidGlass ? Math.min(size / 2, Math.max(4, Math.round(bgShape.radius - 4))) : Math.max(4, root.cornerRadius - 4)
             property real popScale: 1.0
             property real flashOpacity: 0.0
             property bool isHoveredOrHighlighted: (submitMa.containsMouse || root.action_highlight) && root.enabled && !root.isBusy
@@ -526,20 +549,23 @@ FocusScope {
                 anchors.fill: parent
                 radius: submitButton.cornerRadius
                 clip: true
+                readonly property color resolvedAccent: ThemeBackend.liquidGlass ? ThemeBackend.glassAccentColor(submitButton.currentAccent) : submitButton.currentAccent
                 color: !root.enabled || root.isBusy
-                    ? submitButton.currentAccent
+                    ? resolvedAccent
                     : (submitMa.pressed
-                        ? Qt.darker(submitButton.currentAccent, 1.12)
+                        ? Qt.darker(resolvedAccent, 1.12)
                         : (submitButton.isHoveredOrHighlighted
-                            ? Qt.lighter(submitButton.currentAccent, 1.12)
-                            : submitButton.currentAccent))
-                opacity: root.enabled && !root.isBusy ? 1.0 : 0.5
+                            ? Qt.lighter(resolvedAccent, 1.12)
+                            : resolvedAccent))
+                opacity: root.enabled && !root.isBusy ? 1.0 : (ThemeBackend.liquidGlass ? 0.4 : 0.5)
 
                 Behavior on color { ColorAnimation { duration: 150 } }
                 Behavior on opacity { NumberAnimation { duration: 150 } }
 
-                scale: (!root.enabled || root.isBusy ? 1.0 : (submitMa.pressed ? 1.08 : (submitButton.isHoveredOrHighlighted ? 1.04 : 1.0))) * submitButton.popScale
-                Behavior on scale { NumberAnimation { duration: 250; easing.type: Easing.OutQuint } }
+                scale: ThemeBackend.liquidGlass
+                    ? ((!root.enabled || root.isBusy) ? 1.0 : (submitMa.pressed ? 0.92 : 1.0))
+                    : ((!root.enabled || root.isBusy ? 1.0 : (submitMa.pressed ? 1.08 : (submitButton.isHoveredOrHighlighted ? 1.04 : 1.0))) * submitButton.popScale)
+                Behavior on scale { NumberAnimation { duration: ThemeBackend.liquidGlass ? 140 : 250; easing.type: ThemeBackend.liquidGlass ? Easing.OutCubic : Easing.OutQuint } }
 
                 SequentialAnimation {
                     id: submitPopAnim
@@ -553,7 +579,7 @@ FocusScope {
                     width: submitButton.size * 0.38
                     height: submitButton.size * 0.38
                     rotation: I18n.rtl ? 0 : 180
-                    color: root.baseColor
+                    color: ThemeBackend.liquidGlass ? ThemeBackend.glassContrastText(submitButton.currentAccent) : root.baseColor
 
                     NumberAnimation {
                         id: chevronSpinAnim
@@ -617,7 +643,7 @@ FocusScope {
             fontPixelSize: root.fontPixelSize
             textColor: root.textColor
             placeholderColor: root.subTextColor
-            placeholderOpacity: 0.45
+            placeholderOpacity: ThemeBackend.liquidGlass ? 0.78 : 0.45
             hidePlaceholderOnFocus: true
             selectionColor: root.activeSignalColor
             caretColor: root.caretColor

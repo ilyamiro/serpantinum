@@ -262,10 +262,10 @@ Item {
         id: mainBtn
         anchors.fill: parent
         radius: ThemeBackend.glassControlRadius(root.cornerRadius, height)
-        color: glass.active ? "transparent" : ((root.isOpen || root.isHoveredOrHighlighted) ? root.hoverColor : root.baseColor)
-        opacity: root.enabled ? 1.0 : 0.5
+        color: ThemeBackend.liquidGlass ? "transparent" : ((root.isOpen || root.isHoveredOrHighlighted) ? root.hoverColor : root.baseColor)
+        opacity: root.enabled ? 1.0 : (ThemeBackend.liquidGlass ? 0.4 : 0.5)
 
-        Behavior on color { ColorAnimation { duration: 150 } }
+        Behavior on color { enabled: !ThemeBackend.liquidGlass; ColorAnimation { duration: 150 } }
         Behavior on opacity { NumberAnimation { duration: 150 } }
 
         GlassFill {
@@ -537,64 +537,9 @@ Item {
                 spacing: 2
                 model: root.filteredOptions
 
-                Timer {
-                    id: scrollSettleTimer
-                    interval: 200
-                    onTriggered: listView.scrolling = false
-                }
-
-                function refreshHover() {
-                    if (!listHover.hovered || !visible) {
-                        hoverItem = null;
-                        return;
-                    }
-                    const px = contentX + cursorX;
-                    const py = contentY + cursorY;
-                    hoverItem = itemAt(px, py) || itemAt(px, py - spacing);
-                }
-
-                function scheduleHoverRefresh() {
-                    Qt.callLater(refreshHover);
-                }
-
-                onCountChanged: scheduleHoverRefresh()
-                onScrollingChanged: scheduleHoverRefresh()
-                onContentYChanged: {
-                    scrolling = true;
-                    scrollSettleTimer.restart();
-                    refreshHover();
-                    scheduleHoverRefresh();
-                }
-
-                property real cursorX: 0
-                property real cursorY: 0
-                onCursorXChanged: refreshHover()
-                onCursorYChanged: refreshHover()
-
                 HoverHandler {
                     id: listHover
                     parent: listView
-                    onHoveredChanged: listView.refreshHover()
-                }
-
-                GlassLens {
-                    id: hoverLens
-                    parent: listView.contentItem
-                    z: -1
-                    instant: listView.scrolling
-                    targetX: listView.hoverItem ? listView.hoverItem.x : 0
-                    targetY: listView.hoverItem ? listView.hoverItem.y : 0
-                    targetWidth: listView.hoverItem ? listView.hoverItem.width : 0
-                    targetHeight: listView.hoverItem ? listView.hoverItem.height : 0
-                    radius: Math.max(2, Math.min(root.cornerRadius - 4, 16))
-                    tintColor: root.textColor
-                    tintAmount: 0.14
-                    tintStrength: 1.0
-                    shadow: 0
-                    restPress: 0.25
-                    fastDuration: 180
-                    slowDuration: 180
-                    press: listView.hoverItem && listView.hoverItem.pressed ? 0.8 : 0
                 }
 
                 ScrollBar.vertical: ScrollBar {
@@ -667,7 +612,6 @@ Item {
                         if (root.isEditing || (root.isOpen && index >= root.visibleCount)) {
                             delegateRect.shown = true;
                         }
-                        listView.scheduleHoverRefresh();
                     }
 
                     opacity: (root.isEditing || shown) ? 1.0 : 0.0
@@ -678,18 +622,16 @@ Item {
                     Behavior on opacity { NumberAnimation { duration: 250; easing.type: Easing.OutQuint } }
 
                     color: root.currentIndex === realIndex
-                        ? (ThemeBackend.liquidGlass ? ThemeBackend.glassAccent(root.accentColor, 0.82) : root.accentColor)
-                        : ((itemMa.pressed && !hoverLens.glassActive)
+                        ? (ThemeBackend.liquidGlass ? ThemeBackend.glassAccent(root.accentColor, 0.86) : root.accentColor)
+                        : (itemMa.pressed
                             ? (ThemeBackend.liquidGlass ? ThemeBackend.glassPlatterPressed : Qt.darker(root.hoverColor, 1.1))
-                            : ((itemMa.containsMouse && !hoverLens.glassActive) ? (ThemeBackend.liquidGlass ? ThemeBackend.glassPlatterHover : root.hoverColor) : "transparent"))
-                    Behavior on color { ColorAnimation { duration: 150 } }
+                            : (itemMa.containsMouse ? (ThemeBackend.liquidGlass ? ThemeBackend.glassPlatterHover : root.hoverColor) : "transparent"))
+                    Behavior on color { enabled: !ThemeBackend.liquidGlass; ColorAnimation { duration: 150 } }
 
-                    scale: itemMa.pressed ? 0.96 : ((itemMa.containsMouse && !hoverLens.glassActive) ? 1.02 : 1.0)
-                    Behavior on scale { NumberAnimation { duration: 250; easing.type: Easing.OutQuint } }
-
-                    Component.onDestruction: {
-                        if (listView.hoverItem === delegateRect) listView.hoverItem = null;
-                    }
+                    scale: ThemeBackend.liquidGlass
+                        ? (itemMa.pressed ? 0.98 : 1.0)
+                        : (itemMa.pressed ? 0.96 : (itemMa.containsMouse ? 1.02 : 1.0))
+                    Behavior on scale { NumberAnimation { duration: ThemeBackend.liquidGlass ? 120 : 250; easing.type: ThemeBackend.liquidGlass ? Easing.OutCubic : Easing.OutQuint } }
 
                     property real flashOpacity: 0.0
 
@@ -732,15 +674,6 @@ Item {
                         anchors.fill: parent
                         hoverEnabled: true
                         cursorShape: Qt.PointingHandCursor
-
-                        function trackCursor(mouse) {
-                            const p = itemMa.mapToItem(listView, mouse.x, mouse.y);
-                            listView.cursorX = p.x;
-                            listView.cursorY = p.y;
-                        }
-
-                        onPositionChanged: (mouse) => trackCursor(mouse)
-                        onEntered: listView.scheduleHoverRefresh()
 
                         onClicked: {
                             let selectedVal = modelData;

@@ -134,23 +134,6 @@ GuideModal {
             model: picker.filteredItems
             spacing: picker.s(4)
             boundsBehavior: Flickable.StopAtBounds
-            property Item hoverItem: null
-
-            GlassLens {
-                id: pickerLens
-                z: -1
-                targetX: pickerList.hoverItem ? pickerList.hoverItem.x : 0
-                targetY: pickerList.hoverItem ? pickerList.hoverItem.y : 0
-                targetWidth: pickerList.hoverItem ? pickerList.hoverItem.width : 0
-                targetHeight: pickerList.hoverItem ? pickerList.hoverItem.height : 0
-                radius: ThemeBackend.borderRadius
-                tintColor: ThemeBackend.surface0
-                tintAmount: 0.3
-                shadow: 0
-                restPress: 0.2
-                magnify: picker.s(4)
-                press: pickerList.hoverItem && pickerList.hoverItem.pressed ? 0.8 : 0
-            }
 
             ScrollBar.vertical: StyledScrollBar {
                 rootObj: picker.rootObj
@@ -163,7 +146,6 @@ GuideModal {
 
                 readonly property bool isSelected: picker._itemSelected(modelData)
                 readonly property bool pressed: rowMa.pressed
-                readonly property bool lensWanted: rowMa.containsMouse
                 readonly property color contentOnSelected: ThemeBackend.liquidGlass ? ThemeBackend.glassContrastText(ThemeBackend.mauve) : ThemeBackend.crust
                 readonly property string itemTitle: String(modelData.title || modelData.name || modelData.id || "")
                 readonly property string itemSubtitle: String(modelData.subtitle || modelData.comment || modelData.id || "")
@@ -174,18 +156,10 @@ GuideModal {
                 height: picker.s(44)
                 radius: ThemeBackend.borderRadius
                 color: ThemeBackend.liquidGlass
-                    ? (isSelected ? ThemeBackend.glassAccent(ThemeBackend.mauve, 0.82) : "transparent")
-                    : (isSelected ? ThemeBackend.mauve : ((rowMa.containsMouse && !pickerLens.glassActive) ? Qt.alpha(ThemeBackend.surface1, 0.4) : Qt.alpha(ThemeBackend.surface0, 0.25)))
+                    ? (isSelected ? ThemeBackend.glassAccent(ThemeBackend.mauve, 0.86) : (rowMa.pressed ? ThemeBackend.glassPlatterPressed : (rowMa.containsMouse ? ThemeBackend.glassPlatterHover : "transparent")))
+                    : (isSelected ? ThemeBackend.mauve : (rowMa.containsMouse ? Qt.alpha(ThemeBackend.surface1, 0.4) : Qt.alpha(ThemeBackend.surface0, 0.25)))
 
-                Behavior on color { ColorAnimation { duration: 150 } }
-
-                onLensWantedChanged: {
-                    if (lensWanted) pickerList.hoverItem = row;
-                    else if (pickerList.hoverItem === row) pickerList.hoverItem = null;
-                }
-                Component.onDestruction: {
-                    if (pickerList.hoverItem === row) pickerList.hoverItem = null;
-                }
+                Behavior on color { enabled: !ThemeBackend.liquidGlass; ColorAnimation { duration: 150 } }
 
                 RowLayout {
                     anchors.fill: parent

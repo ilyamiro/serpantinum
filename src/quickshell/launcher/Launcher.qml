@@ -1700,23 +1700,7 @@ ShellOverlayWindow {
                                         id: rowHoverLensLoader
                                         parent: appList.contentItem
                                         z: -1
-                                        active: ThemeBackend.liquidGlass
-                                        sourceComponent: Component {
-                                            GlassLens {
-                                                instant: appList.scrolling
-                                                targetX: appList.hoverItem ? appList.hoverItem.x : 0
-                                                targetY: appList.hoverItem ? appList.hoverItem.y : 0
-                                                targetWidth: appList.hoverItem ? appList.hoverItem.width : 0
-                                                targetHeight: appList.hoverItem ? appList.hoverItem.height : 0
-                                                radius: ThemeBackend.borderRadius
-                                                tintColor: ThemeBackend.surface0
-                                                tintAmount: 0.3
-                                                shadow: 0
-                                                restPress: 0.2
-                                                magnify: launcherWindow.s(4)
-                                                press: appList.hoverItem && appList.hoverItem.pressed ? 0.8 : 0
-                                            }
-                                        }
+                                        active: false
                                     }
 
                                     Rectangle {
@@ -1803,7 +1787,7 @@ ShellOverlayWindow {
                                                     ? (appList.rowHoverLensActive ? "transparent" : (ma.pressed ? ThemeBackend.glassPlatterPressed : ThemeBackend.glassPlatterHover))
                                                     : ThemeBackend.surface0
                                                 opacity: ma.containsMouse && !delegateRoot.isSelected ? (ThemeBackend.liquidGlass ? 1.0 : 0.45) : 0
-                                                Behavior on opacity { NumberAnimation { duration: 120; easing.type: Easing.OutSine } }
+                                                Behavior on opacity { enabled: !ThemeBackend.liquidGlass; NumberAnimation { duration: 120; easing.type: Easing.OutSine } }
                                             }
 
                                             RowLayout {

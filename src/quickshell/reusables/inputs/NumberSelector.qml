@@ -41,7 +41,7 @@ Item {
     property int horizontalPadding: 4
     property int verticalPadding: 4
     property int buttonSize: root.height - (root.verticalPadding * 2)
-    property int buttonCornerRadius: Math.max(2, root.cornerRadius - 2)
+    property int buttonCornerRadius: ThemeBackend.liquidGlass ? Math.max(4, Math.round(bgShape.radius - root.verticalPadding)) : Math.max(2, root.cornerRadius - 2)
 
     property string fontFamily: ThemeBackend.fontFamily
     property int fontPixelSize: 12
@@ -248,14 +248,28 @@ Item {
     }
 
     Rectangle {
+        id: focusRing
+        anchors.fill: bgShape
+        anchors.margins: -3
+        radius: bgShape.radius > 0 ? bgShape.radius + 3 : 3
+        color: "transparent"
+        border.width: 3
+        border.color: Qt.alpha(ThemeBackend.glassAccentColor(root.accentColor), 0.50)
+        opacity: (ThemeBackend.liquidGlass && root.isEditing) ? 1.0 : 0.0
+        visible: ThemeBackend.liquidGlass && opacity > 0.001
+        Behavior on opacity { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
+        transform: Translate { x: shakeT.x }
+    }
+
+    Rectangle {
         id: bgShape
         anchors.fill: parent
         radius: ThemeBackend.glassControlRadius(root.cornerRadius, height)
         clip: true
-        color: glass.active ? "transparent" : (root.isHoveredOrHighlighted ? Qt.darker(root.baseColor, 1.14) : root.baseColor)
-        opacity: root.enabled ? 1.0 : 0.5
+        color: ThemeBackend.liquidGlass ? "transparent" : (root.isHoveredOrHighlighted ? Qt.darker(root.baseColor, 1.14) : root.baseColor)
+        opacity: root.enabled ? 1.0 : (ThemeBackend.liquidGlass ? 0.4 : 0.5)
 
-        Behavior on color { ColorAnimation { duration: 150 } }
+        Behavior on color { enabled: !ThemeBackend.liquidGlass; ColorAnimation { duration: 150 } }
         Behavior on opacity { NumberAnimation { duration: 150 } }
 
         GlassFill {
@@ -270,7 +284,7 @@ Item {
             Behavior on tintAmount { NumberAnimation { duration: 150 } }
         }
 
-        scale: (root.isEditing ? 1.02 : 1.0) * root.focusPop
+        scale: ThemeBackend.liquidGlass ? 1.0 : ((root.isEditing ? 1.02 : 1.0) * root.focusPop)
         Behavior on scale { NumberAnimation { duration: 250; easing.type: Easing.OutQuint } }
         transform: Translate { id: shakeT; x: 0 }
     }

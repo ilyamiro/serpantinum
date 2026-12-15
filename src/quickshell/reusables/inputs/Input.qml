@@ -170,8 +170,14 @@ FocusScope {
         }
     }
 
+    onHasErrorChanged: {
+        if (ThemeBackend.liquidGlass && hasError) {
+            root.triggerShake();
+        }
+    }
+
     onHasFocusChanged: {
-        if (hasFocus) {
+        if (hasFocus && !ThemeBackend.liquidGlass) {
             focusPopAnim.restart();
         }
     }
@@ -215,13 +221,30 @@ FocusScope {
     function withBgOpacity(c) { return Qt.rgba(c.r, c.g, c.b, c.a * root.bgOpacity); }
 
     Rectangle {
+        id: focusRing
+        anchors.fill: bgShape
+        anchors.margins: -3
+        radius: bgShape.radius > 0 ? bgShape.radius + 3 : 3
+        color: "transparent"
+        border.width: 3
+        border.color: root.hasError
+            ? Qt.alpha(ThemeBackend.glassAccentColor(root.errorColor), 0.72)
+            : Qt.alpha(ThemeBackend.glassAccentColor(root.accentColor), 0.50)
+        opacity: (ThemeBackend.liquidGlass && (root.hasError || root.hasFocus)) ? 1.0 : 0.0
+        visible: ThemeBackend.liquidGlass && opacity > 0.001
+        Behavior on opacity { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
+        Behavior on border.color { ColorAnimation { duration: 140 } }
+        transform: Translate { x: shakeT.x }
+    }
+
+    Rectangle {
         id: bgShape
         anchors.fill: parent
         radius: root.effectiveRadius
         clip: true
-        opacity: root.enabled ? 1.0 : 0.5
-        color: glass.active ? "transparent" : root.withBgOpacity(root.isHoveredOrHighlighted ? Qt.darker(root.baseColor, 1.14) : root.baseColor)
-        Behavior on color { ColorAnimation { duration: 150 } }
+        opacity: root.enabled ? 1.0 : (ThemeBackend.liquidGlass ? 0.4 : 0.5)
+        color: ThemeBackend.liquidGlass ? "transparent" : root.withBgOpacity(root.isHoveredOrHighlighted ? Qt.darker(root.baseColor, 1.14) : root.baseColor)
+        Behavior on color { enabled: !ThemeBackend.liquidGlass; ColorAnimation { duration: 150 } }
 
         GlassFill {
             id: glass
@@ -237,7 +260,9 @@ FocusScope {
             Behavior on tintAmount { NumberAnimation { duration: 150 } }
         }
 
-        scale: (root.hasError ? 1.04 : (root.isBusy ? 0.98 : 1.0)) * root.focusPop
+        scale: ThemeBackend.liquidGlass
+            ? (root.isBusy ? 0.99 : 1.0)
+            : ((root.hasError ? 1.04 : (root.isBusy ? 0.98 : 1.0)) * root.focusPop)
         Behavior on scale { NumberAnimation { duration: 250; easing.type: Easing.OutQuint } }
         transform: Translate { id: shakeT; x: 0 }
     }
@@ -254,7 +279,7 @@ FocusScope {
             text: root.leadingIcon
             font.family: root.iconFont
             font.pixelSize: root.fontPixelSize
-            color: (root.hasFocus || root.action_highlight) ? root.activeSignalColor : root.subTextColor
+            color: (root.hasFocus || root.action_highlight || (ThemeBackend.liquidGlass && root.hasError)) ? (ThemeBackend.liquidGlass ? ThemeBackend.glassAccentColor(root.activeSignalColor) : root.activeSignalColor) : root.subTextColor
             Behavior on color { ColorAnimation { duration: 150 } }
             Layout.alignment: Qt.AlignVCenter
         }
