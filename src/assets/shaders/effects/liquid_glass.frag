@@ -129,7 +129,7 @@ void blendPair(float a, float b, float k, float x, inout float all, inout float 
     if (hi < kIn) deep = min(deep, smin(a, b, kIn));
 }
 
-void fieldEval(vec2 p, out float dist, out float cover, out float upMask) {
+void fieldEval(vec2 p, out float dist, out float selfDist, out float cover, out float upMask) {
     vec2 q = screenPos(p);
     float d0 = sdShape(q, fs0, fr0);
     float d1 = sdShape(q, fs1, fr1);
@@ -137,6 +137,9 @@ void fieldEval(vec2 p, out float dist, out float cover, out float upMask) {
     float d3 = sdShape(q, fs3, fr3);
     float d4 = sdShape(q, fs4, fr4);
     float d5 = sdShape(q, fs5, fr5);
+    vec4 selfX0 = step(vec4(0.5), fo0) * 1e9;
+    vec2 selfX1 = step(vec2(0.5), fo1.xy) * 1e9;
+    selfDist = min(min(min(d0 + selfX0.x, d1 + selfX0.y), min(d2 + selfX0.z, d3 + selfX0.w)), min(d4 + selfX1.x, d5 + selfX1.y));
     float all = min(min(min(d0, d1), min(d2, d3)), min(d4, d5));
     float own = min(min(min(d0 + ownX0.x, d1 + ownX0.y), min(d2 + ownX0.z, d3 + ownX0.w)), min(d4 + ownX1.x, d5 + ownX1.y));
     float up = min(min(min(d0 + upX0.x, d1 + upX0.y), min(d2 + upX0.z, d3 + upX0.w)), min(d4 + upX1.x, d5 + upX1.y));
@@ -164,10 +167,23 @@ void fieldEval(vec2 p, out float dist, out float cover, out float upMask) {
 float sdf(vec2 p) {
     if (fieldInfo.x > 0.5) {
         float d;
+        float od;
         float c;
         float u;
-        fieldEval(p, d, c, u);
+        fieldEval(p, d, od, c, u);
         return d;
+    }
+    return sdfCard(p);
+}
+
+float shadowSdf(vec2 p) {
+    if (fieldInfo.x > 0.5) {
+        float d;
+        float od;
+        float c;
+        float u;
+        fieldEval(p, d, od, c, u);
+        return od;
     }
     return sdfCard(p);
 }
@@ -237,8 +253,9 @@ void main() {
     float coverage;
     float upMask = 1.0;
     if (fieldInfo.x > 0.5) {
+        float ownDist;
         prepareField();
-        fieldEval(p, dist, coverage, upMask);
+        fieldEval(p, dist, ownDist, coverage, upMask);
         if (coverage <= 0.0 && shadowAmt <= 0.0) {
             fragColor = vec4(0.0);
             return;
@@ -256,11 +273,11 @@ void main() {
     float shadow = 0.0;
     if (shadowAmt > 0.0 && upMask > 0.01) {
         if (pureLens > 0.5) {
-            float sd = sdf(p - vec2(0.0, 1.0));
+            float sd = shadowSdf(p - vec2(0.0, 1.0));
             shadow = 0.20 * shadowAmt * (1.0 - smoothstep(-0.5, 4.0, sd)) * upMask;
         } else {
-            float dKey = sdf(p - vec2(0.0, 9.0));
-            float dAmb = sdf(p - vec2(0.0, 1.0));
+            float dKey = shadowSdf(p - vec2(0.0, 9.0));
+            float dAmb = shadowSdf(p - vec2(0.0, 1.0));
             float sKey = 1.0 - smoothstep(-2.0, 28.0, dKey);
             float sAmb = 1.0 - smoothstep(-1.0, 4.0, dAmb);
             float keyA = mix(0.22, 0.11, isLight) * sKey * sKey;
@@ -372,8 +389,8 @@ void main() {
             float regScale = l > 1e-4 ? min(1.0, (regMaxL * (1.0 - exp(-l / regMaxL))) / l) : 1.0;
             vec3 regBody = mix(col * regScale, darkVeil, clamp(tintAmount * 0.55, 0.08, 0.24));
 
-            float clrDim = 1.0 - 0.36 * smoothstep(0.28, 0.85, l);
-            vec3 clrBody = mix(col * clrDim, darkVeil, clamp(tintAmount * 0.40, 0.04, 0.14));
+            float clrDim = 1.0 - 0.46 * smoothstep(0.18, 0.70, l);
+            vec3 clrBody = mix(col * clrDim, darkVeil, clamp(tintAmount * 0.45, 0.05, 0.16));
 
             body = mix(regBody, clrBody, clear);
         } else {
@@ -411,7 +428,7 @@ void main() {
         float lensGlow = pureLens * (0.02 + 0.025 * clamp(energy, 0.0, 1.0));
         premul = body + vec3(edgeHi + broad + topSheen + cursorGlow + lensGlow + energy * mix(0.02, 0.01, pureLens)) + fringe;
     } else {
-        float edgeLine = exp(-t / 0.85) * max(g.y, 0.0);
+        float edgeLine = exp(-t / 0.85);
         premul = isLight < 0.5 ? (body + vec3(edgeLine * 0.12)) : (body * (1.0 - edgeLine * 0.08));
     }
 

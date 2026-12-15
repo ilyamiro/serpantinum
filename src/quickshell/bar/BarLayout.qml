@@ -576,6 +576,7 @@ Item {
         id: barSurface
         kind: "bar"
         glassVariant: "clear"
+        bezelSize: contentWrapper.isFill ? 0 : -1
         publishShape: true
         filletRadius: Math.max(contentWrapper.isFill ? contentWrapper.cornerRadius : 0, solidBackground.topLeftRadius, solidBackground.topRightRadius, solidBackground.bottomRightRadius, solidBackground.bottomLeftRadius)
         visible: solidBackground.visible

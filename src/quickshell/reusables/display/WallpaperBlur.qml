@@ -20,16 +20,17 @@ Item {
     property Item maskItem: null
     property Item field: null
     property real panelShadow: -1
+    property real bezelOverride: -1
     readonly property real effectiveMaxRadius: {
         if (field !== null) {
-            return Math.max(
-                field.r0.x, field.r0.y, field.r0.z, field.r0.w,
-                field.r1.x, field.r1.y, field.r1.z, field.r1.w,
-                field.r2.x, field.r2.y, field.r2.z, field.r2.w,
-                field.r3.x, field.r3.y, field.r3.z, field.r3.w,
-                field.r4.x, field.r4.y, field.r4.z, field.r4.w,
-                field.r5.x, field.r5.y, field.r5.z, field.r5.w
-            );
+            let m = 0;
+            if (field.o0.x < 0.5) m = Math.max(m, field.r0.x, field.r0.y, field.r0.z, field.r0.w);
+            if (field.o0.y < 0.5) m = Math.max(m, field.r1.x, field.r1.y, field.r1.z, field.r1.w);
+            if (field.o0.z < 0.5) m = Math.max(m, field.r2.x, field.r2.y, field.r2.z, field.r2.w);
+            if (field.o0.w < 0.5) m = Math.max(m, field.r3.x, field.r3.y, field.r3.z, field.r3.w);
+            if (field.o1.x < 0.5) m = Math.max(m, field.r4.x, field.r4.y, field.r4.z, field.r4.w);
+            if (field.o1.y < 0.5) m = Math.max(m, field.r5.x, field.r5.y, field.r5.z, field.r5.w);
+            return m;
         }
         return Math.max(topLeftRadius, topRightRadius, bottomLeftRadius, bottomRightRadius);
     }
@@ -41,9 +42,11 @@ Item {
         return field === null ? 1.0 : 0.0;
     }
     readonly property real glassShadowPad: effectiveShadow > 0.01 ? 28 : 0
-    property real bezelSize: effectiveMaxRadius <= 0.5
-        ? 0
-        : Math.min(effectiveMaxRadius * 0.85, Math.min(16, Math.min(width, height) * 0.25))
+    property real bezelSize: bezelOverride >= 0
+        ? bezelOverride
+        : (effectiveMaxRadius <= 0.5
+            ? 0
+            : Math.min(effectiveMaxRadius * 0.85, Math.min(16, Math.min(width, height) * 0.25)))
 
     readonly property bool liquid: ThemeBackend.liquidGlass
     readonly property bool clearVariant: glassVariant === "clear"

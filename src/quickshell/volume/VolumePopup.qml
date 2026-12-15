@@ -589,7 +589,7 @@ HostedPanel {
                                         gradColor3: window.activeMute
                                             ? (Festive.decorations ? Qt.darker(Festive.red, 1.25) : ThemeBackend.surface2)
                                             : (Festive.decorations ? Qt.lighter(Festive.green, 1.15) : Qt.lighter(window.tabColor, 1.10))
-                                        cornerRadius: window.s(5)
+                                        cornerRadius: ThemeBackend.liquidGlass ? height / 2 : window.s(5)
                                         handleSize: window.s(18)
 
                                         handleColor: window.activeMute
@@ -788,7 +788,7 @@ HostedPanel {
                                         gradColor1: (controlsRow.row && controlsRow.row.nodeMute) ? ThemeBackend.surface2 : window.displayTabColor
                                         gradColor2: (controlsRow.row && controlsRow.row.nodeMute) ? ThemeBackend.surface2 : Qt.lighter(window.displayTabColor, 1.05)
                                         gradColor3: (controlsRow.row && controlsRow.row.nodeMute) ? ThemeBackend.surface2 : Qt.lighter(window.displayTabColor, 1.10)
-                                        cornerRadius: window.s(5)
+                                        cornerRadius: ThemeBackend.liquidGlass ? height / 2 : window.s(5)
                                         handleSize: window.s(18)
 
                                         handleColor: (controlsRow.row && controlsRow.row.nodeMute) ? ThemeBackend.overlay0 : Qt.lighter(window.displayTabColor, 1.15)

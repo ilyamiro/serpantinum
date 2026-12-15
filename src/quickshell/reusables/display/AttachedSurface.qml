@@ -19,6 +19,7 @@ Item {
     property bool blur: true
     property string glassVariant: "regular"
     property real panelShadow: -1
+    property real bezelSize: -1
     property string surfaceId: kind + ":" + Math.random().toString(36).slice(2)
 
     readonly property var hostWindow: QsWindow.window
@@ -335,6 +336,7 @@ Item {
         field: root
         glassVariant: root.glassVariant
         panelShadow: root.panelShadow >= 0 ? root.panelShadow : (ThemeBackend.liquidGlass && root.edges.length === 0 && root.kind !== "bar" ? 1.0 : 0.0)
+        bezelOverride: root.bezelSize
         surfaceEnabled: root.blur
     }
 
