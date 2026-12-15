@@ -384,20 +384,10 @@ HostedPanel {
                     Layout.preferredHeight: root.s(54)
                     Layout.maximumHeight: root.s(54)
                     radius: root.boxRadius
-                    color: (ThemeBackend.liquidGlass && userBlur.active) ? "transparent" : ThemeBackend.faded(Qt.darker(ThemeBackend.surface0, 1.04))
+                    color: ThemeBackend.liquidGlass ? ThemeBackend.glassPlatter : ThemeBackend.faded(Qt.darker(ThemeBackend.surface0, 1.04))
                     opacity: root.introTop
                     transform: Translate {
                         x: (root.isLeftAnchored ? -root.rowSlideDistance : root.rowSlideDistance) * (1.0 - root.introTop)
-                        onXChanged: if (ThemeBackend.liquidGlass && userBlur.active) userBlur.pokeTrack()
-                    }
-
-                    WallpaperBlur {
-                        id: userBlur
-                        z: -1
-                        anchors.fill: parent
-                        radius: parent.radius
-                        standalone: true
-                        surfaceEnabled: ThemeBackend.liquidGlass && root.visible
                     }
 
                     RowLayout {
@@ -554,13 +544,11 @@ HostedPanel {
                     Layout.minimumHeight: root.s(68)
                     cornerRadius: root.boxRadius
                     cardRadius: root.cardRadius
-                    standaloneBlur: ThemeBackend.liquidGlass
                     baseColor: ThemeBackend.faded(Qt.darker(ThemeBackend.surface0, 1.04))
                     rootContext: root
                     opacity: root.introNotifs
                     transform: Translate {
                         x: (root.isLeftAnchored ? -root.rowSlideDistance : root.rowSlideDistance) * (1.0 - root.introNotifs)
-                        onXChanged: if (ThemeBackend.liquidGlass) notifsBox.pokeBlur()
                     }
                 }
 
@@ -574,12 +562,11 @@ HostedPanel {
                     Layout.preferredHeight: root.isDesktop ? root.s(52) : root.s(72)
                     Layout.maximumHeight: Layout.preferredHeight
                     radius: root.isDesktop ? root.s(15) : root.boxRadius
-                    color: (root.isDesktop || (ThemeBackend.liquidGlass && batteryBlur.active)) ? "transparent" : ThemeBackend.faded(Qt.darker(ThemeBackend.surface0, 1.04))
+                    color: root.isDesktop ? "transparent" : (ThemeBackend.liquidGlass ? ThemeBackend.glassPlatter : ThemeBackend.faded(Qt.darker(ThemeBackend.surface0, 1.04)))
                     clip: !ThemeBackend.liquidGlass
                     opacity: root.introCore
                     transform: Translate {
                         x: (root.isLeftAnchored ? -root.rowSlideDistance : root.rowSlideDistance) * (1.0 - root.introCore)
-                        onXChanged: if (ThemeBackend.liquidGlass && batteryBlur.active) batteryBlur.pokeTrack()
                     }
 
                     property real fillLevel: root.animCapacity / 100
@@ -598,15 +585,6 @@ HostedPanel {
                     readonly property color festiveCandyB: festiveBatLow ? Qt.darker(Festive.red, 2.1) : Festive.cream
                     readonly property color festiveInk: festiveBatLow ? Festive.cream : Qt.darker(festiveCandyA, 3.2)
                     readonly property color festiveHalo: festiveBatLow ? Qt.alpha(Qt.darker(Festive.red, 2.6), 0.9) : Qt.alpha(Festive.cream, 0.85)
-
-                    WallpaperBlur {
-                        id: batteryBlur
-                        z: -1
-                        anchors.fill: parent
-                        radius: parent.radius
-                        standalone: true
-                        surfaceEnabled: ThemeBackend.liquidGlass && root.visible
-                    }
 
                     Loader {
                         anchors.fill: parent

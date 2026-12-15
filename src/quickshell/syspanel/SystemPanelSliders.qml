@@ -28,20 +28,10 @@ Rectangle {
     Layout.preferredHeight: slidersCol.implicitHeight + panel.s(20)
     Layout.maximumHeight: slidersCol.implicitHeight + panel.s(20)
     radius: panel.boxRadius
-    color: (ThemeBackend.liquidGlass && slidersBlur.active) ? "transparent" : ThemeBackend.faded(Qt.darker(ThemeBackend.surface0, 1.04))
+    color: ThemeBackend.liquidGlass ? ThemeBackend.glassPlatter : ThemeBackend.faded(Qt.darker(ThemeBackend.surface0, 1.04))
     opacity: panel.introSliders
     transform: Translate {
         x: (panel.isLeftAnchored ? -panel.rowSlideDistance : panel.rowSlideDistance) * (1.0 - panel.introSliders)
-        onXChanged: if (ThemeBackend.liquidGlass && slidersBlur.active) slidersBlur.pokeTrack()
-    }
-
-    WallpaperBlur {
-        id: slidersBlur
-        z: -1
-        anchors.fill: parent
-        radius: parent.radius
-        standalone: true
-        surfaceEnabled: ThemeBackend.liquidGlass && panel.visible
     }
 
     ColumnLayout {
