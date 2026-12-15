@@ -15,11 +15,35 @@ Item {
     property real bottomRightRadius: radius
     property real blurStrength: 1.0
     property real tint: 0.0
-    property real rim: 0.52
+    property real rim: 0.88
     property string glassVariant: "regular"
     property Item maskItem: null
     property Item field: null
-    property real bezelSize: Math.max(5, Math.min(26, Math.min(width, height) * 0.36))
+    property real panelShadow: -1
+    readonly property real effectiveMaxRadius: {
+        if (field !== null) {
+            return Math.max(
+                field.r0.x, field.r0.y, field.r0.z, field.r0.w,
+                field.r1.x, field.r1.y, field.r1.z, field.r1.w,
+                field.r2.x, field.r2.y, field.r2.z, field.r2.w,
+                field.r3.x, field.r3.y, field.r3.z, field.r3.w,
+                field.r4.x, field.r4.y, field.r4.z, field.r4.w,
+                field.r5.x, field.r5.y, field.r5.z, field.r5.w
+            );
+        }
+        return Math.max(topLeftRadius, topRightRadius, bottomLeftRadius, bottomRightRadius);
+    }
+    readonly property real effectiveShadow: {
+        if (!liquid) return 0;
+        if (panelShadow >= 0) return panelShadow;
+        if (effectiveMaxRadius <= 0.5) return 0;
+        if (parentBlur !== null) return 0;
+        return field === null ? 1.0 : 0.0;
+    }
+    readonly property real glassShadowPad: effectiveShadow > 0.01 ? 28 : 0
+    property real bezelSize: effectiveMaxRadius <= 0.5
+        ? 0
+        : Math.min(effectiveMaxRadius * 0.85, Math.min(16, Math.min(width, height) * 0.25))
 
     readonly property bool liquid: ThemeBackend.liquidGlass
     readonly property bool clearVariant: glassVariant === "clear"
@@ -650,32 +674,45 @@ Item {
 
                     Loader {
                         anchors.fill: parent
+                        anchors.margins: -root.glassShadowPad
                         active: root.liquid
                         sourceComponent: Component {
                             LiquidGlass {
                                 id: glassEffect
                                 anchors.fill: parent
                                 src: content
+                                glassPad: root.glassShadowPad
+                                shadowAmt: root.effectiveShadow
                                 topLeftRadius: root.topLeftRadius
                                 topRightRadius: root.topRightRadius
                                 bottomLeftRadius: root.bottomLeftRadius
                                 bottomRightRadius: root.bottomRightRadius
                                 tintColor: ThemeBackend.base
                                 tintAmount: root.clearVariant
-                                    ? Math.max(root.tint, ThemeBackend.glassTinted ? 0.18 : 0.08)
-                                    : Math.max(root.tint, ThemeBackend.glassTinted ? 0.28 : 0.13)
+                                    ? Math.max(root.tint, ThemeBackend.glassTinted ? 0.20 : 0.08)
+                                    : Math.max(root.tint, ThemeBackend.glassTinted ? 0.34 : 0.16)
                                 frost: root.clearVariant
-                                    ? Math.max(ThemeBackend.glassTinted ? 3.5 : 1.6, root.blurStrength * (ThemeBackend.glassTinted ? 4.5 : 2.4))
-                                    : Math.max(ThemeBackend.glassTinted ? 8.5 : 4.0, root.blurStrength * (ThemeBackend.glassTinted ? 10.5 : 5.2))
-                                rim: root.clearVariant ? Math.max(root.rim, 0.68) : Math.max(root.rim, 0.62)
-                                saturation: root.clearVariant ? (ThemeBackend.glassTinted ? 1.32 : 1.30) : 1.38
-                                dispersion: root.clearVariant ? (ThemeBackend.glassTinted ? 0.045 : 0.068) : (ThemeBackend.glassTinted ? 0.04 : 0.055)
+                                    ? Math.max(ThemeBackend.glassTinted ? 10.0 : 6.0, root.blurStrength * (ThemeBackend.glassTinted ? 12.0 : 7.5))
+                                    : Math.max(ThemeBackend.glassTinted ? 30.0 : 24.0, root.blurStrength * (ThemeBackend.glassTinted ? 34.0 : 26.0))
+                                rim: root.clearVariant ? Math.max(root.rim, 0.92) : Math.max(root.rim, 0.88)
+                                saturation: root.clearVariant ? 1.18 : 1.24
+                                dispersion: root.clearVariant ? 0.032 : 0.018
                                 bezel: root.bezelSize
                                 field: root.field
-                                validRect: root.validRect
+                                sourceRect: (root.glassShadowPad > 0 && root.width > 0 && root.height > 0)
+                                    ? Qt.rect(-root.glassShadowPad / root.width, -root.glassShadowPad / root.height, (root.width + root.glassShadowPad * 2) / root.width, (root.height + root.glassShadowPad * 2) / root.height)
+                                    : Qt.rect(0, 0, 1, 1)
+                                validRect: (root.glassShadowPad > 0 && root.width > 0 && root.height > 0)
+                                    ? Qt.rect(
+                                        (root.glassShadowPad + root.validRect.x * root.width) / (root.width + root.glassShadowPad * 2),
+                                        (root.glassShadowPad + root.validRect.y * root.height) / (root.height + root.glassShadowPad * 2),
+                                        (root.validRect.width * root.width) / (root.width + root.glassShadowPad * 2),
+                                        (root.validRect.height * root.height) / (root.height + root.glassShadowPad * 2)
+                                    )
+                                    : root.validRect
                                 unpremul: 1
                                 clear: (root.clearVariant && !ThemeBackend.glassTinted) ? 1 : 0
-                                cursorPos: Qt.point(root.cursorX, root.cursorY)
+                                cursorPos: Qt.point(root.cursorX + root.glassShadowPad, root.cursorY + root.glassShadowPad)
                                 hover: root.hoverAmount
                             }
                         }

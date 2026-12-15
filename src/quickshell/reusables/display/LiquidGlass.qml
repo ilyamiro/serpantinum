@@ -30,7 +30,7 @@ ShaderEffect {
     property rect validRect: Qt.rect(0, 0, 1, 1)
     property real unpremul: 0
     property Item field: null
-    property vector4d fieldInfo: field ? Qt.vector4d(1, field.smoothing, field.origin.x, field.origin.y) : Qt.vector4d(0, 0, 0, 0)
+    property vector4d fieldInfo: field ? Qt.vector4d(1, field.smoothing, field.origin.x - glassPad, field.origin.y - glassPad) : Qt.vector4d(0, 0, 0, 0)
     property vector4d fs0: field ? field.s0 : Qt.vector4d(0, 0, 0, 0)
     property vector4d fs1: field ? field.s1 : Qt.vector4d(0, 0, 0, 0)
     property vector4d fs2: field ? field.s2 : Qt.vector4d(0, 0, 0, 0)
