@@ -211,9 +211,9 @@ Item {
             Repeater {
                 id: tabsRepeater
                 model: root.options
-                onCountChanged: root.recalculateLayout()
-                onItemAdded: root.itemsRevision++
-                onItemRemoved: root.itemsRevision++
+                onCountChanged: if (typeof root !== "undefined" && root) root.recalculateLayout()
+                onItemAdded: if (typeof root !== "undefined" && root) root.itemsRevision++
+                onItemRemoved: if (typeof root !== "undefined" && root) root.itemsRevision++
 
                 Item {
                     id: optionItem
@@ -227,15 +227,15 @@ Item {
                         : (root.options && root.options.length > 0 ? (parent.width / root.options.length) : 0)
                     height: parent.height
 
-                    Component.onCompleted: root.recalculateLayout()
+                    Component.onCompleted: if (typeof root !== "undefined" && root) root.recalculateLayout()
 
                     TextMetrics {
                         id: optMetrics
                         font.family: ThemeBackend.fontFamily
                         font.weight: Font.DemiBold
-                        font.pixelSize: root.fontPixelSize
+                        font.pixelSize: (typeof root !== "undefined" && root) ? root.fontPixelSize : 11
                         text: optionItem.modelData
-                        onWidthChanged: root.recalculateLayout()
+                        onWidthChanged: if (typeof root !== "undefined" && root) root.recalculateLayout()
                     }
 
                     Rectangle {
