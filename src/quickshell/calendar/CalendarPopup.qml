@@ -525,7 +525,6 @@ Item {
             readonly property bool calendarHovered: calHover.hovered
             readonly property int dayFontSize: window.s(11.5)
             function pokeGlass() {
-                if (calendarGlass.backdrop) calendarGlass.backdrop.pokeTrack();
             }
             radius: window.panelRadius
             topLeftRadius: window.cornerTopLeft
@@ -630,31 +629,26 @@ Item {
                     id: dayCell
                     readonly property bool todayCell: isToday
                     readonly property bool hovered: dayHover.hovered
-                    readonly property color accentColor: isToday ? (Festive.decorations ? Festive.red : window.textAccent) : (!isCurrentMonth ? ThemeBackend.surface0 : "transparent")
-                    readonly property bool needsGlass: isToday || !isCurrentMonth
-                    readonly property bool glassActive: dayGlassLoader.item !== null && dayGlassLoader.item.active
+                    readonly property color accentColor: isToday ? (Festive.decorations ? Festive.red : window.textAccent) : "transparent"
                     readonly property color rawTextColor: isCurrentMonth ? ThemeBackend.text : ThemeBackend.subtext0
-                    readonly property color displayTextColor: (glassActive && (0.2126 * rawTextColor.r + 0.7152 * rawTextColor.g + 0.0722 * rawTextColor.b) < 0.5) ? ThemeBackend.text : rawTextColor
+                    readonly property color displayTextColor: isToday
+                        ? ThemeBackend.glassContrastText(accentColor)
+                        : rawTextColor
                     Layout.fillWidth: true
                     Layout.fillHeight: true
                     Layout.preferredWidth: 1
                     Layout.preferredHeight: 1
                     z: todayCell && Festive.decorations ? 2 : 0
-                    radius: window.s(5)
-                    clip: !glassActive
-                    color: glassActive ? "transparent" : (hovered ? Qt.darker(accentColor, 1.14) : accentColor)
-                    scale: hovered ? 1.015 : 1.0
+                    radius: isToday ? Math.min(width, height) / 2 : window.s(6)
+                    clip: true
+                    color: isToday
+                        ? ThemeBackend.glassAccent(accentColor, 0.88)
+                        : (hovered ? ThemeBackend.glassPlatterHover : (!isCurrentMonth ? Qt.alpha(ThemeBackend.glassWell, 0.35) : "transparent"))
+                    scale: hovered ? 1.03 : 1.0
                     Behavior on color { ColorAnimation { duration: 150 } }
-                    Behavior on scale { NumberAnimation { duration: 250; easing.type: Easing.OutQuint } }
+                    Behavior on scale { NumberAnimation { duration: 200; easing.type: Easing.OutQuint } }
 
                     HoverHandler { id: dayHover }
-
-                    Loader {
-                        id: dayGlassLoader
-                        anchors.fill: parent
-                        active: dayCell.needsGlass
-                        sourceComponent: dayCellGlassComp
-                    }
 
                     Text {
                         anchors.verticalCenter: parent.verticalCenter
@@ -662,27 +656,12 @@ Item {
                         width: Math.min(Math.ceil(implicitWidth), Math.ceil(parent.width) + 2)
                         text: dayNum
                         font.family: ThemeBackend.fontFamily
-                        font.weight: Font.Bold
+                        font.weight: isToday ? Font.Black : Font.Bold
                         font.pixelSize: bodyRoot.dayFontSize
                         color: dayCell.displayTextColor
                         horizontalAlignment: Text.AlignHCenter
                         elide: Text.ElideRight
                     }
-                }
-            }
-
-            Component {
-                id: dayCellGlassComp
-                GlassFill {
-                    readonly property Item cell: parent ? parent.parent : null
-                    anchors.fill: parent
-                    shadow: 1
-                    radius: window.s(5)
-                    press: cell && cell.hovered ? 0.25 : 0
-                    Behavior on press { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
-                    tintColor: cell ? cell.accentColor : "transparent"
-                    tintAmount: (cell && cell.hovered ? 0.42 : 0.3) * (cell && cell.todayCell ? 2.6 : 1.0)
-                    Behavior on tintAmount { NumberAnimation { duration: 150 } }
                 }
             }
 
@@ -701,19 +680,15 @@ Item {
                     Layout.preferredWidth: window.s(270)
                     Layout.preferredHeight: window.vertical ? window.s(290) : window.s(330)
                     Layout.alignment: Qt.AlignVCenter
-                    color: calendarGlass.active ? "transparent" : (Festive.decorations ? Qt.alpha(Qt.tint(ThemeBackend.surface0, Qt.rgba(Festive.green.r, Festive.green.g, Festive.green.b, 0.16)), 0.28) : Qt.alpha(ThemeBackend.surface0, 0.2))
+                    color: ThemeBackend.liquidGlass
+                        ? ThemeBackend.glassPlatter
+                        : (Festive.decorations ? Qt.alpha(Qt.tint(ThemeBackend.surface0, Qt.rgba(Festive.green.r, Festive.green.g, Festive.green.b, 0.16)), 0.28) : Qt.alpha(ThemeBackend.surface0, 0.2))
+                    border.width: ThemeBackend.liquidGlass ? 1 : 0
+                    border.color: ThemeBackend.glassHairline
                     radius: window.calendarCardRadius
 
                     opacity: window.introCalendar
                     transform: Translate { x: -window.s(40) * (1.0 - window.introCalendar) }
-
-                    GlassFill {
-                        id: calendarGlass
-                        anchors.fill: parent
-                        radius: parent.radius
-                        tintColor: Festive.decorations ? Qt.tint(ThemeBackend.surface0, Qt.rgba(Festive.green.r, Festive.green.g, Festive.green.b, 0.16)) : ThemeBackend.surface0
-                        tintAmount: 0.25
-                    }
 
                     HoverHandler { id: calHover }
 
@@ -1166,7 +1141,7 @@ Item {
                                             readonly property int slotIndex: hourStrip.poolBase + ((index - hourStrip.poolBase) % hourStrip.poolSize + hourStrip.poolSize) % hourStrip.poolSize
                                             readonly property var slotData: slotIndex >= 0 && slotIndex < window.stripSlots.length ? window.stripSlots[slotIndex] : null
                                             readonly property bool isHighlighted: slotIndex === window.liveHourIndex
-                                            readonly property bool glassActive: hourGlassLoader.item !== null && hourGlassLoader.item.active
+                                            readonly property bool glassActive: ThemeBackend.liquidGlass
 
                                             property real hoverScale: hrMa.containsMouse && !isHighlighted ? 1.04 : 1.0
                                             Behavior on hoverScale { NumberAnimation { duration: 150 } }
@@ -1188,26 +1163,12 @@ Item {
                                                 id: hourPillRect
                                                 anchors.fill: parent
                                                 radius: Math.min(window.s(16), ThemeBackend.borderRadius * 1.25)
-                                                color: hourPill.glassActive ? "transparent" : (hourPill.isHighlighted ? (Festive.decorations ? Festive.green : window.textAccent) : (hrMa.containsMouse ? Qt.lighter(ThemeBackend.surface0, 1.12) : ThemeBackend.surface0))
+                                                color: ThemeBackend.liquidGlass
+                                                    ? (hourPill.isHighlighted ? ThemeBackend.glassAccent(Festive.decorations ? Festive.green : window.textAccent, 0.86) : (hrMa.containsMouse ? ThemeBackend.glassPlatterHover : ThemeBackend.glassPlatter))
+                                                    : (hourPill.isHighlighted ? (Festive.decorations ? Festive.green : window.textAccent) : (hrMa.containsMouse ? Qt.lighter(ThemeBackend.surface0, 1.12) : ThemeBackend.surface0))
+                                                border.width: ThemeBackend.liquidGlass ? 1 : 0
+                                                border.color: hourPill.isHighlighted ? Qt.rgba(1, 1, 1, 0.24) : ThemeBackend.glassHairline
                                                 Behavior on color { enabled: hourStrip.stripSettled; ColorAnimation { duration: 150 } }
-
-                                                Loader {
-                                                    id: hourGlassLoader
-                                                    anchors.fill: parent
-                                                    active: ThemeBackend.liquidGlass
-                                                    sourceComponent: Component {
-                                                        GlassFill {
-                                                            anchors.fill: parent
-                                                            radius: hourPillRect.radius
-                                                            forceClear: true
-                                                            tintColor: hourPill.isHighlighted ? (Festive.decorations ? Festive.green : window.textAccent) : ThemeBackend.surface0
-                                                            tintAmount: hourPill.isHighlighted ? 0.4 : 0.2
-                                                            tintStrength: 1.0
-                                                            press: hrMa.pressed ? 0.8 : (hrMa.containsMouse ? 0.25 : 0)
-                                                            Behavior on press { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
-                                                        }
-                                                    }
-                                                }
 
                                                 ColumnLayout {
                                                     anchors.centerIn: parent
@@ -1219,7 +1180,9 @@ Item {
                                                         font.family: ThemeBackend.fontFamily
                                                         font.weight: Font.Bold
                                                         font.pixelSize: window.s(10.5)
-                                                        color: (hourPill.isHighlighted && !hourPill.glassActive) ? (Festive.decorations ? Festive.cream : ThemeBackend.base) : (hrMa.containsMouse || hourPill.isHighlighted ? ThemeBackend.text : ThemeBackend.overlay1)
+                                                        color: hourPill.isHighlighted
+                                                            ? (ThemeBackend.liquidGlass ? ThemeBackend.glassContrastText(Festive.decorations ? Festive.green : window.textAccent) : (Festive.decorations ? Festive.cream : ThemeBackend.base))
+                                                            : (hrMa.containsMouse ? ThemeBackend.text : ThemeBackend.subtext0)
                                                         Behavior on color { enabled: hourStrip.stripSettled; ColorAnimation { duration: 150 } }
                                                     }
 
@@ -1228,7 +1191,9 @@ Item {
                                                         text: hourPill.slotData ? (hourPill.slotData.icon || (window.dayData ? window.dayData.icon : "")) : ""
                                                         font.family: ThemeBackend.fontFamily
                                                         font.pixelSize: window.s(16)
-                                                        color: (hourPill.isHighlighted && !hourPill.glassActive) ? (Festive.decorations ? Festive.cream : ThemeBackend.base) : (hourPill.slotData ? (hourPill.slotData.hex || ThemeBackend.text) : ThemeBackend.text)
+                                                        color: hourPill.isHighlighted
+                                                            ? (ThemeBackend.liquidGlass ? ThemeBackend.glassContrastText(Festive.decorations ? Festive.green : window.textAccent) : (Festive.decorations ? Festive.cream : ThemeBackend.base))
+                                                            : (hourPill.slotData ? (hourPill.slotData.hex || ThemeBackend.text) : ThemeBackend.text)
                                                     }
 
                                                     Text {
@@ -1237,7 +1202,9 @@ Item {
                                                         font.family: ThemeBackend.fontFamily
                                                         font.weight: Font.Black
                                                         font.pixelSize: window.s(12)
-                                                        color: (hourPill.isHighlighted && !hourPill.glassActive) ? (Festive.decorations ? Festive.cream : ThemeBackend.base) : ThemeBackend.text
+                                                        color: hourPill.isHighlighted
+                                                            ? (ThemeBackend.liquidGlass ? ThemeBackend.glassContrastText(Festive.decorations ? Festive.green : window.textAccent) : (Festive.decorations ? Festive.cream : ThemeBackend.base))
+                                                            : ThemeBackend.text
                                                     }
                                                 }
 
@@ -1406,28 +1373,22 @@ Item {
                                 Behavior on actualRight { NumberAnimation { id: dayRightAnim; duration: 250; easing.type: Easing.OutExpo } }
 
                                 readonly property bool isMoving: Math.abs(actualLeft - targetLeft) > 0.5 || Math.abs(actualRight - targetRight) > 0.5
-                                property real lift: (dayHighlightGlass.active && isMoving) ? 1.0 : 0.0
+                                property real lift: (ThemeBackend.liquidGlass && isMoving) ? 1.0 : 0.0
                                 Behavior on lift { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
 
                                 x: actualLeft
                                 width: Math.max(0, actualRight - actualLeft)
                                 height: parent.height
                                 radius: window.s(9)
-                                scale: 1.0 + 0.1 * lift
+                                scale: 1.0 + 0.06 * lift
                                 transformOrigin: Item.Center
                                 visible: dayRepeater.count > 0
-                                color: dayHighlightGlass.active ? "transparent" : Qt.alpha(Festive.decorations ? Festive.red : window.textAccent, 0.2)
+                                color: ThemeBackend.liquidGlass
+                                    ? Qt.alpha(Festive.decorations ? Festive.red : window.textAccent, 0.28)
+                                    : Qt.alpha(Festive.decorations ? Festive.red : window.textAccent, 0.2)
+                                border.width: ThemeBackend.liquidGlass ? 1 : 0
+                                border.color: Qt.alpha(Festive.decorations ? Festive.red : window.textAccent, 0.45)
                                 Behavior on color { ColorAnimation { duration: 150 } }
-
-                                GlassFill {
-                                    id: dayHighlightGlass
-                                    anchors.fill: parent
-                                    radius: parent.radius
-                                    tintColor: Festive.decorations ? Festive.red : window.textAccent
-                                    tintAmount: 0.4
-                                    shadow: 1
-                                    press: 0.35 + 0.65 * dayHighlight.lift
-                                }
 
                                 Loader {
                                     z: 5
@@ -1471,32 +1432,14 @@ Item {
                                         Layout.preferredWidth: 1
 
                                         readonly property bool selected: index === window.targetWeatherView
-                                        readonly property bool glassActive: dayCellGlassLoader.item !== null && dayCellGlassLoader.item.active
                                         readonly property real dMin: Number(modelData.min)
                                         readonly property real dMax: Number(modelData.max)
                                         readonly property bool hasRange: !window.offline && !isNaN(dMin) && !isNaN(dMax) && isFinite(window.rangeMin) && isFinite(window.rangeMax)
                                         readonly property real span: Math.max(0.0001, window.rangeMax - window.rangeMin)
 
                                         radius: window.s(9)
-                                        color: (selected || glassActive) ? "transparent" : (dayMa.containsMouse ? Qt.alpha(ThemeBackend.surface0, 0.6) : "transparent")
+                                        color: selected ? "transparent" : (dayMa.containsMouse ? (ThemeBackend.liquidGlass ? ThemeBackend.glassPlatterHover : Qt.alpha(ThemeBackend.surface0, 0.6)) : "transparent")
                                         Behavior on color { ColorAnimation { duration: 150 } }
-
-                                        Loader {
-                                            id: dayCellGlassLoader
-                                            anchors.fill: parent
-                                            active: ThemeBackend.liquidGlass && dayMa.containsMouse && !dayCell.selected
-                                            sourceComponent: Component {
-                                                GlassFill {
-                                                    anchors.fill: parent
-                                                    radius: dayCell.radius
-                                                    forceClear: true
-                                                    tintColor: ThemeBackend.surface0
-                                                    tintAmount: 0.2
-                                                    tintStrength: 1.0
-                                                    press: dayMa.pressed ? 0.8 : 0.25
-                                                }
-                                            }
-                                        }
 
                                         ColumnLayout {
                                             anchors.fill: parent

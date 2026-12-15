@@ -141,7 +141,7 @@ Item {
             anchors.bottomMargin: -window.s(2)
             radius: width / 2
             color: Qt.rgba(0, 0, 0, 0.16)
-            visible: !powerGlass.active
+            visible: !ThemeBackend.liquidGlass
             z: -1
         }
     
@@ -153,26 +153,17 @@ Item {
             scale: pwrMa.pressed ? 0.95 : (pwrMa.containsMouse ? 1.05 : 1.0)
             Behavior on scale { enabled: window.visible; NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
     
-            color: (window.currentPower || powerGlass.active) ? "transparent" : Qt.alpha(pwrMa.containsMouse ? Qt.lighter(ThemeBackend.base, 1.6) : Qt.lighter(ThemeBackend.base, 1.3), ThemeBackend.elementOpacity)
-            Behavior on color { enabled: window.visible; ColorAnimation { duration: 250 } }
-    
-    
-            GlassFill {
-                id: powerGlass
-                anchors.fill: parent
-                radius: parent.radius
-                shadow: 1
-                tintColor: window.currentPower ? window.activeColor : ThemeBackend.surface0
-                tintAmount: window.currentPower ? 0.45 : 0.3
-                press: pwrMa.pressed ? 0.8 : (pwrMa.containsMouse ? 0.25 : 0)
-                Behavior on press { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
-                Behavior on tintAmount { NumberAnimation { duration: 800; easing.type: Easing.InOutQuint } }
-            }
+            color: ThemeBackend.liquidGlass
+                ? (window.currentPower ? ThemeBackend.glassAccent(window.activeColor, 0.86) : (pwrMa.pressed ? ThemeBackend.glassPlatterPressed : (pwrMa.containsMouse ? ThemeBackend.glassPlatterHover : ThemeBackend.glassPlatterElevated)))
+                : (window.currentPower ? "transparent" : Qt.alpha(pwrMa.containsMouse ? Qt.lighter(ThemeBackend.base, 1.6) : Qt.lighter(ThemeBackend.base, 1.3), ThemeBackend.elementOpacity))
+            border.width: ThemeBackend.liquidGlass ? 1 : 0
+            border.color: window.currentPower ? Qt.rgba(1, 1, 1, 0.24) : ThemeBackend.glassHairline
+            Behavior on color { enabled: window.visible; ColorAnimation { duration: 200 } }
 
             Rectangle {
                 anchors.fill: parent
                 radius: parent.radius
-                visible: !powerGlass.active
+                visible: !ThemeBackend.liquidGlass
                 opacity: window.currentPower ? ThemeBackend.elementOpacity : 0.0
                 Behavior on opacity { enabled: window.powerAnimAllowed && window.visible; NumberAnimation { duration: 800; easing.type: Easing.InOutQuint } }
                 gradient: Gradient {
@@ -188,7 +179,9 @@ Item {
                 font.family: ThemeBackend.fontFamily
                 font.pixelSize: window.s(54)
                 scale: 1.0 + ((20.0 / 54.0) - 1.0) * powerToggleContainer.pwrMorph
-                color: powerGlass.active ? ThemeBackend.text : (window.currentPower ? ThemeBackend.crust : ThemeBackend.subtext0)
+                color: window.currentPower
+                    ? (ThemeBackend.liquidGlass ? ThemeBackend.glassContrastText(window.activeColor) : ThemeBackend.crust)
+                    : ThemeBackend.subtext0
                 text: window.currentPowerPending ? "󰑮" : ""
                 Behavior on color { enabled: window.powerAnimAllowed && window.visible; ColorAnimation { duration: 800; easing.type: Easing.InOutQuint } }
     

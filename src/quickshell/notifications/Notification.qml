@@ -482,7 +482,9 @@ Rectangle {
         implicitHeight: cardContent.implicitHeight + typeRoot.contentTopPad + typeRoot.contentBottomPad
 
         property color baseColor: typeRoot.readState === false ? Qt.lighter(typeRoot.cardSurface, 1.05) : typeRoot.cardSurface
-        color: ThemeBackend.faded((cardHover.pressed && !cardHover.draggingH && !cardHover.draggingV) ? Qt.darker(baseColor, 1.1) : (cardHover.containsMouse && !cardHover.draggingH && !cardHover.draggingV ? Qt.lighter(baseColor, 1.05) : baseColor))
+        color: (ThemeBackend.liquidGlass && notifBlur.active)
+            ? "transparent"
+            : ThemeBackend.faded((cardHover.pressed && !cardHover.draggingH && !cardHover.draggingV) ? Qt.darker(baseColor, 1.1) : (cardHover.containsMouse && !cardHover.draggingH && !cardHover.draggingV ? Qt.lighter(baseColor, 1.05) : baseColor))
 
         scale: (cardHover.pressed && !cardHover.draggingH && !cardHover.draggingV) ? 0.98 : 1.0
 
@@ -664,19 +666,11 @@ Rectangle {
                         anchors.fill: parent
                         radius: parent.boxRadius
                         visible: typeRoot.iconBoxVisible
-                        color: iconBoxGlass.active ? "transparent" : ThemeBackend.faded(typeRoot.urgency === 2 ? Qt.tint(ThemeBackend.surface2, Qt.rgba(visualItem.urgentDeepRed.r, visualItem.urgentDeepRed.g, visualItem.urgentDeepRed.b, 0.12)) : ThemeBackend.surface2)
+                        color: ThemeBackend.liquidGlass
+                            ? (typeRoot.urgency === 2 ? Qt.alpha(ThemeBackend.red, 0.30) : ThemeBackend.glassPlatterElevated)
+                            : ThemeBackend.faded(typeRoot.urgency === 2 ? Qt.tint(ThemeBackend.surface2, Qt.rgba(visualItem.urgentDeepRed.r, visualItem.urgentDeepRed.g, visualItem.urgentDeepRed.b, 0.12)) : ThemeBackend.surface2)
 
                         Behavior on color { ColorAnimation { duration: 250 } }
-
-                        GlassFill {
-                            id: iconBoxGlass
-                            anchors.fill: parent
-                            radius: parent.radius
-                            tintColor: typeRoot.urgency === 2 ? ThemeBackend.red : ThemeBackend.surface2
-                            tintAmount: typeRoot.urgency === 2 ? 0.3 : 0.35
-                            tintStrength: 1.0
-                            pulse: typeRoot.arrive
-                        }
                     }
 
                     Rectangle {

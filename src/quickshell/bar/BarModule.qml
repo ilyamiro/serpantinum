@@ -84,7 +84,13 @@ Rectangle {
     }
 
     radius: ThemeBackend.borderRadius
-    color: isGrouped || pillGlass.active ? "transparent" : (isSolid ? (distinctPills ? Qt.alpha(Qt.darker(ThemeBackend.surface0, 1.15), root.barOpacity) : "transparent") : Qt.alpha(ThemeBackend.base, root.barOpacity))
+    color: (isGrouped || (ThemeBackend.liquidGlass && ownBlur.active))
+        ? "transparent"
+        : (isSolid
+            ? (distinctPills ? (ThemeBackend.liquidGlass ? ThemeBackend.glassPlatter : Qt.alpha(Qt.darker(ThemeBackend.surface0, 1.15), root.barOpacity)) : "transparent")
+            : Qt.alpha(ThemeBackend.base, root.barOpacity))
+    border.width: !isGrouped && ThemeBackend.liquidGlass && isSolid && distinctPills ? 1 : 0
+    border.color: ThemeBackend.glassHairline
     clip: true
 
     WallpaperBlur {
@@ -94,16 +100,6 @@ Rectangle {
         radius: root.radius
         surfaceEnabled: !root.isGrouped && !root.isSolid
         standalone: true
-    }
-
-    GlassFill {
-        id: pillGlass
-        anchors.fill: parent
-        z: -1
-        radius: root.radius
-        allowed: !root.isGrouped && root.isSolid && root.distinctPills
-        tintColor: ThemeBackend.surface0
-        tintAmount: 0.3
     }
 
     readonly property bool isFaceVisible: faceLoader.item ? (faceLoader.item.isFaceVisible !== undefined ? faceLoader.item.isFaceVisible : true) : true

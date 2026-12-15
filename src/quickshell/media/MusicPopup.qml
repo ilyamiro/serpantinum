@@ -392,7 +392,7 @@ MusicEqualizerState {
             id: innerBg
             anchors.fill: parent
             anchors.margins: ThemeBackend.liquidGlass ? 0 : popupRoot.s(3)
-            color: Qt.alpha(ThemeBackend.base, ThemeBackend.elementOpacity)
+            color: (ThemeBackend.liquidGlass && bgBlur.active) ? "transparent" : Qt.alpha(ThemeBackend.base, ThemeBackend.elementOpacity)
             radius: ThemeBackend.borderRadius
             readonly property Item glassBackdropItem: bgBlur
 

@@ -1553,12 +1553,11 @@ ShellOverlayWindow {
                                             GlassFill {
                                                 id: highlightLayerGlass
                                                 anchors.fill: parent
+                                                role: Festive.decorations ? "accent" : "elevated"
                                                 radius: morphHighlight.radius
-                                                forceOpaque: true
-                                                tintColor: Festive.decorations ? Festive.green : ThemeBackend.text
-                                                tintAmount: Festive.decorations ? 0.22 : 0
-                                                tintStrength: 1.0
-                                                press: 0.6 + 0.4 * highlightGlassLayer.lift
+                                                tintColor: Festive.decorations ? Festive.green : ThemeBackend.surface1
+                                                tintAmount: Festive.decorations ? 0.45 : 0.35
+                                                press: 0.35 + 0.45 * highlightGlassLayer.lift
                                             }
                                         }
                                     }
@@ -1567,28 +1566,6 @@ ShellOverlayWindow {
                                 HoverHandler {
                                     id: listHover
                                     enabled: ThemeBackend.liquidGlass && appList.visible
-                                }
-
-                                Component {
-                                    id: rowHoverGlassComp
-                                    GlassFill {
-                                        anchors.fill: parent
-                                        radius: parent.glassRadius
-                                        tintColor: ThemeBackend.surface0
-                                        tintAmount: 0.3
-                                        press: parent.glassPressed ? 0.8 : 0.2
-                                    }
-                                }
-
-                                Component {
-                                    id: iconBoxGlassComp
-                                    GlassFill {
-                                        anchors.fill: parent
-                                        radius: parent.glassRadius
-                                        forceClear: parent.glassSelected
-                                        tintColor: parent.glassSelected ? ThemeBackend.text : ThemeBackend.surface2
-                                        tintAmount: parent.glassSelected ? 0.1 : 0.3
-                                    }
                                 }
 
                                 Component {
@@ -1822,18 +1799,10 @@ ShellOverlayWindow {
                                             Rectangle {
                                                 anchors.fill: parent
                                                 radius: ThemeBackend.borderRadius
-                                                readonly property bool rowHoverGlassActive: rowHoverGlassLoader.item !== null && rowHoverGlassLoader.item.active
-                                                color: (ThemeBackend.liquidGlass || rowHoverGlassActive) ? "transparent" : ThemeBackend.surface0
+                                                color: ThemeBackend.liquidGlass
+                                                    ? (appList.rowHoverLensActive ? "transparent" : (ma.pressed ? ThemeBackend.glassPlatterPressed : ThemeBackend.glassPlatterHover))
+                                                    : ThemeBackend.surface0
                                                 opacity: ma.containsMouse && !delegateRoot.isSelected ? (ThemeBackend.liquidGlass ? 1.0 : 0.45) : 0
-
-                                                Loader {
-                                                    id: rowHoverGlassLoader
-                                                    anchors.fill: parent
-                                                    readonly property real glassRadius: parent.radius
-                                                    readonly property bool glassPressed: ma.pressed
-                                                    active: ThemeBackend.liquidGlass && delegateRoot.inViewport && ma.containsMouse && !delegateRoot.isSelected && !appList.rowHoverLensActive
-                                                    sourceComponent: rowHoverGlassComp
-                                                }
                                                 Behavior on opacity { NumberAnimation { duration: 120; easing.type: Easing.OutSine } }
                                             }
 
@@ -1860,7 +1829,7 @@ ShellOverlayWindow {
 
                                                     readonly property real boxRadius: launcherWindow.s(8)
                                                     readonly property real boxPadding: launcherWindow.s(4)
-                                                    readonly property bool iconGlassActive: iconBoxGlassLoader.item !== null && iconBoxGlassLoader.item.active
+                                                    readonly property bool iconGlassActive: ThemeBackend.liquidGlass
 
                                                     Rectangle {
                                                         anchors.fill: parent
@@ -1874,16 +1843,9 @@ ShellOverlayWindow {
                                                     Rectangle {
                                                         anchors.fill: parent
                                                         radius: parent.boxRadius
-                                                        color: delegateIconArea.iconGlassActive ? "transparent" : (delegateRoot.isSelected ? Qt.tint(ThemeBackend.surface2, Qt.rgba((Festive.decorations ? Festive.gold : ThemeBackend.mauve).r, (Festive.decorations ? Festive.gold : ThemeBackend.mauve).g, (Festive.decorations ? Festive.gold : ThemeBackend.mauve).b, 0.2)) : ThemeBackend.surface2)
-
-                                                        Loader {
-                                                            id: iconBoxGlassLoader
-                                                            anchors.fill: parent
-                                                            readonly property real glassRadius: parent.radius
-                                                            readonly property bool glassSelected: delegateRoot.isSelected
-                                                            active: ThemeBackend.liquidGlass && delegateRoot.inViewport
-                                                            sourceComponent: iconBoxGlassComp
-                                                        }
+                                                        color: delegateIconArea.iconGlassActive
+                                                            ? (delegateIcon.visible ? "transparent" : ThemeBackend.glassPlatter)
+                                                            : (delegateRoot.isSelected ? Qt.tint(ThemeBackend.surface2, Qt.rgba((Festive.decorations ? Festive.gold : ThemeBackend.mauve).r, (Festive.decorations ? Festive.gold : ThemeBackend.mauve).g, (Festive.decorations ? Festive.gold : ThemeBackend.mauve).b, 0.2)) : ThemeBackend.surface2)
 
                                                         Behavior on color { ColorAnimation { duration: 150; easing.type: Easing.OutCubic } }
                                                     }

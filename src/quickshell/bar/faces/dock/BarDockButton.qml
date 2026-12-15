@@ -64,23 +64,16 @@ Item {
         anchors.fill: parent
         radius: dockButton.cornerRadius
         clip: true
-        color: (!face.showButtonBox || btnGlass.active)
-            ? "transparent"
-            : Qt.alpha(btnMa.pressed ? Qt.darker(ThemeBackend.surface0, 1.12) : (btnMa.containsMouse ? Qt.lighter(ThemeBackend.surface0, 1.12) : ThemeBackend.surface0), face.barOpacity)
+        color: !face.showButtonBox
+            ? (ThemeBackend.liquidGlass && (btnMa.pressed || btnMa.containsMouse) ? (btnMa.pressed ? ThemeBackend.glassPlatterPressed : ThemeBackend.glassPlatterHover) : "transparent")
+            : (ThemeBackend.liquidGlass
+                ? (btnMa.pressed ? ThemeBackend.glassPlatterPressed : (btnMa.containsMouse ? ThemeBackend.glassPlatterHover : ThemeBackend.glassPlatter))
+                : Qt.alpha(btnMa.pressed ? Qt.darker(ThemeBackend.surface0, 1.12) : (btnMa.containsMouse ? Qt.lighter(ThemeBackend.surface0, 1.12) : ThemeBackend.surface0), face.barOpacity))
+        border.width: ThemeBackend.liquidGlass && face.showButtonBox ? 1 : 0
+        border.color: ThemeBackend.glassHairline
 
         Behavior on color {
             ColorAnimation { duration: 150 }
-        }
-
-        GlassFill {
-            id: btnGlass
-            allowed: face.showButtonBox
-            anchors.fill: parent
-            radius: parent.radius
-            tintColor: ThemeBackend.surface0
-            tintAmount: 0.3
-            press: btnMa.pressed ? 1.0 : (btnMa.containsMouse ? 0.3 : 0.0)
-            Behavior on press { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
         }
 
         transformOrigin: Item.Center

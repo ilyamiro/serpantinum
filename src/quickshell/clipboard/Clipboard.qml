@@ -789,34 +789,6 @@ ShellOverlayWindow {
                     }
 
                     Component {
-                        id: rowGlassComp
-                        GlassFill {
-                            anchors.fill: parent
-                            radius: parent ? parent.cardRadius : 0
-                            allowed: true
-                            forceClear: parent ? parent.selected : false
-                            tintColor: (parent && parent.selected) ? (Festive.decorations ? Festive.green : ThemeBackend.text) : ThemeBackend.surface1
-                            tintAmount: (parent && parent.selected) ? (Festive.decorations ? 0.2 : 0.1) : 0.3
-                            tintStrength: 1.0
-                            press: parent ? (parent.pressed ? 0.8 : (parent.selected ? 0.6 : (parent.hovered ? 0.25 : 0))) : 0
-                            pulse: parent ? parent.flash : 0
-                        }
-                    }
-
-                    Component {
-                        id: iconGlassComp
-                        GlassFill {
-                            anchors.fill: parent
-                            radius: parent ? parent.iconRadius : 0
-                            allowed: true
-                            forceClear: parent ? parent.selected : false
-                            tintColor: (parent && parent.selected) ? ThemeBackend.text : ThemeBackend.surface2
-                            tintAmount: (parent && parent.selected) ? 0.1 : 0.3
-                            tintStrength: 1.0
-                        }
-                    }
-
-                    Component {
                         id: imageCardComp
                         Item {
                             id: imgHost
@@ -1185,7 +1157,7 @@ ShellOverlayWindow {
                             }
 
                             onIsSelectedChanged: {
-                                if (isSelected && rowGlassLoader.item && rowGlassLoader.item.active) selectFlashAnim.restart();
+                                if (isSelected && ThemeBackend.liquidGlass) selectFlashAnim.restart();
                             }
 
                             NumberAnimation {
@@ -1304,28 +1276,23 @@ ShellOverlayWindow {
                                 radius: Math.min(ThemeBackend.borderRadius, clipboardWindow.s(12))
                                 readonly property bool glassRow: !isImage && ThemeBackend.liquidGlass
                                 color: {
-                                    if (glassRow) return "transparent";
+                                    if (glassRow) {
+                                        if (clipDelegateWrapper.isSelected) return ThemeBackend.glassPlatterElevated;
+                                        if (clipCardMa.pressed) return ThemeBackend.glassPlatterPressed;
+                                        if (clipCardMa.containsMouse) return ThemeBackend.glassPlatterHover;
+                                        return ThemeBackend.glassPlatter;
+                                    }
                                     if (clipDelegateWrapper.isSelected) {
                                         let accent = Festive.decorations ? Festive.green : ThemeBackend.mauve;
                                         return isImage ? ThemeBackend.surface0 : Qt.tint(ThemeBackend.surface1, Qt.alpha(Qt.tint(accent, Qt.alpha(ThemeBackend.text, 0.22)), 0.15));
                                     }
                                     return isImage ? ThemeBackend.surface0 : (clipCardMa.containsMouse ? Qt.lighter(ThemeBackend.surface1, 1.04) : ThemeBackend.surface1);
                                 }
+                                border.width: glassRow ? 1 : 0
+                                border.color: clipDelegateWrapper.isSelected ? ThemeBackend.glassTopHighlight : ThemeBackend.glassHairline
                                 clip: true
 
                                 Behavior on color { enabled: clipboardWindow.visible && clipDelegateWrapper.inViewport; ColorAnimation { duration: 150; easing.type: Easing.OutCubic } }
-
-                                Loader {
-                                    id: rowGlassLoader
-                                    anchors.fill: parent
-                                    active: clipDelegateCard.glassRow && clipDelegateWrapper.inViewport
-                                    readonly property real cardRadius: clipDelegateCard.radius
-                                    readonly property bool selected: clipDelegateWrapper.isSelected
-                                    readonly property bool pressed: clipCardMa.pressed
-                                    readonly property bool hovered: clipCardMa.containsMouse
-                                    readonly property real flash: clipDelegateWrapper.selectFlash
-                                    sourceComponent: rowGlassComp
-                                }
 
                                 Loader {
                                     id: imageCardLoader
@@ -1469,7 +1436,7 @@ ShellOverlayWindow {
                                     width: clipboardWindow.s(30)
                                     height: clipboardWindow.s(30)
                                     radius: clipboardWindow.s(8)
-                                    color: clipDelegateCard.glassRow ? "transparent" : ThemeBackend.surface2
+                                    color: clipDelegateCard.glassRow ? ThemeBackend.glassPlatterElevated : ThemeBackend.surface2
                                     clip: true
                                     z: 3
                                     visible: (clipDelegateCard.isImage || clipDelegateWrapper.itemExpandProgress < 0.99) && opacity > 0.001
@@ -1477,21 +1444,12 @@ ShellOverlayWindow {
 
                                     Behavior on color { enabled: clipboardWindow.visible && clipDelegateWrapper.inViewport; ColorAnimation { duration: 150; easing.type: Easing.OutCubic } }
 
-                                    Loader {
-                                        id: iconGlassLoader
-                                        anchors.fill: parent
-                                        active: rowGlassLoader.item !== null && clipTypeIcon.visible
-                                        readonly property real iconRadius: clipTypeIcon.radius
-                                        readonly property bool selected: clipDelegateWrapper.isSelected
-                                        sourceComponent: iconGlassComp
-                                    }
-
                                     Text {
                                         id: delegateFontIcon
                                         anchors.centerIn: parent
                                         font.family: ThemeBackend.iconFont
                                         font.pixelSize: clipboardWindow.s(14)
-                                        color: (!clipDelegateCard.isImage && clipDelegateWrapper.isSelected) || ThemeBackend.liquidGlass ? ThemeBackend.text : ThemeBackend.subtext0
+                                        color: (!clipDelegateCard.isImage && clipDelegateWrapper.isSelected) ? ThemeBackend.text : ThemeBackend.subtext0
                                         text: model.type === "image" ? "󰋩" : "󰈙"
 
                                         Behavior on color { enabled: clipboardWindow.visible && clipDelegateWrapper.inViewport; ColorAnimation { duration: 150; easing.type: Easing.OutCubic } }
@@ -1514,7 +1472,7 @@ ShellOverlayWindow {
                                     readonly property int iconSize: clipboardWindow.s(26.4)
                                     x: I18n.rtl ? clipboardWindow.s(8) : (parent.width - iconSize - clipboardWindow.s(8))
                                     y: clipboardWindow.s(12.8)
-                                    readonly property bool allowGlass: clipDelegateWrapper.inViewport && (!clipDelegateCard.glassRow || rowGlassLoader.item !== null)
+                                    readonly property bool allowGlass: clipDelegateWrapper.inViewport
                                     readonly property bool isFlipped: clipDelegateWrapper.itemExpandProgress > 0.5
                                     function triggerExpand() {
                                         clipList.currentIndex = index;

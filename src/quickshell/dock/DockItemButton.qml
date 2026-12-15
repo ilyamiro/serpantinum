@@ -191,21 +191,16 @@ Item {
             anchors.fill: parent
             radius: dockButton.cornerRadius
             clip: true
-            color: (dockWindow.dockIconsOnly || dockBtnGlass.active) ? "transparent" : Qt.alpha(btnMa.pressed ? Qt.darker(dockButton.btnColor, 1.12) : (btnMa.containsMouse ? Qt.lighter(dockButton.btnColor, 1.12) : dockButton.btnColor), ThemeBackend.elementOpacity)
+            color: dockWindow.dockIconsOnly
+                ? "transparent"
+                : (ThemeBackend.liquidGlass
+                    ? (btnMa.pressed ? ThemeBackend.glassPlatterPressed : (btnMa.containsMouse ? ThemeBackend.glassPlatterHover : ThemeBackend.glassPlatter))
+                    : Qt.alpha(btnMa.pressed ? Qt.darker(dockButton.btnColor, 1.12) : (btnMa.containsMouse ? Qt.lighter(dockButton.btnColor, 1.12) : dockButton.btnColor), ThemeBackend.elementOpacity))
+            border.width: ThemeBackend.liquidGlass && !dockWindow.dockIconsOnly ? 1 : 0
+            border.color: ThemeBackend.glassHairline
 
             Behavior on color {
                 ColorAnimation { duration: 150 }
-            }
-
-            GlassFill {
-                id: dockBtnGlass
-                allowed: !dockWindow.dockIconsOnly
-                anchors.fill: parent
-                radius: parent.radius
-                tintColor: dockButton.btnColor
-                tintAmount: 0.3
-                press: btnMa.pressed ? 1 : Math.max(btnMa.containsMouse ? 0.3 : 0, 0.3 * Math.max(0, Math.min(1, (dockButton.baseHoverScale - 1.0) / Math.max(0.01, dockButton.hoverScaleDelta))))
-                Behavior on press { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
             }
 
             transformOrigin: Item.Center

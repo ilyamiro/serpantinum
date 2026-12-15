@@ -153,15 +153,9 @@ Item {
                                     width: root.s(12); height: eqSlider.availableHeight
                                     radius: ThemeBackend.borderRadius
 
-                                    color: trackGlass.active ? "transparent" : Qt.rgba((ThemeBackend.surface0 ? ThemeBackend.surface0.r : 0.2), (ThemeBackend.surface0 ? ThemeBackend.surface0.g : 0.2), (ThemeBackend.surface0 ? ThemeBackend.surface0.b : 0.3), 0.7 * ThemeBackend.elementOpacity)
-
-                                    GlassFill {
-                                        id: trackGlass
-                                        anchors.fill: parent
-                                        radius: parent.radius
-                                        tintColor: ThemeBackend.surface0
-                                        tintAmount: 0.3
-                                    }
+                                    color: ThemeBackend.liquidGlass ? ThemeBackend.glassWell : Qt.rgba((ThemeBackend.surface0 ? ThemeBackend.surface0.r : 0.2), (ThemeBackend.surface0 ? ThemeBackend.surface0.g : 0.2), (ThemeBackend.surface0 ? ThemeBackend.surface0.b : 0.3), 0.7 * ThemeBackend.elementOpacity)
+                                    border.width: ThemeBackend.liquidGlass ? 1 : 0
+                                    border.color: ThemeBackend.glassHairline
 
                                     layer.enabled: root.active && eqView.visible && width > 0 && height > 0
                                     layer.effect: MultiEffect {
@@ -213,22 +207,10 @@ Item {
                                             layer.enabled: root.active && eqView.visible && eqFillWrap.height > 0 && sliderDelegate.fillVfxActive
                                         }
 
-                                        GlassFill {
-                                            id: eqFillGlass
-                                            anchors.fill: parent
-                                            radius: ThemeBackend.borderRadius
-                                            forceClear: true
-                                            tintColor: (root ? root.eqAccentColor : ThemeBackend.mauve)
-                                            tintAmount: 0.6
-                                            tintStrength: 1.0
-                                            press: eqSlider.pressed ? 0.5 : (eqSlider.hovered ? 0.2 : 0)
-                                            Behavior on press { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
-                                        }
-
                                         Rectangle {
                                             anchors.fill: parent
                                             radius: ThemeBackend.borderRadius
-                                            color: eqFillGlass.active ? "transparent" : (root ? root.eqAccentColor : ThemeBackend.mauve)
+                                            color: root ? root.eqAccentColor : ThemeBackend.mauve
 
                                             Rectangle {
                                                 anchors.fill: parent
@@ -285,18 +267,9 @@ Item {
                                     property color handleHoverColor: Qt.lighter(root.eqAccentColor, 1.15)
                                     property color handleDragColor: Qt.lighter(root.eqAccentColor, 1.30)
 
-                                    color: eqHandleGlass.active ? "transparent" : (eqSlider.pressed ? handleDragColor : (eqSlider.hovered ? handleHoverColor : handleColor))
-
-                                    GlassFill {
-                                        id: eqHandleGlass
-                                        anchors.fill: parent
-                                        radius: parent.radius
-                                        tintColor: parent.handleColor
-                                        tintAmount: 0.4
-                                        shadow: 1
-                                        press: eqSlider.pressed ? 1 : (eqSlider.hovered ? 0.3 : 0)
-                                        Behavior on press { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
-                                    }
+                                    color: ThemeBackend.liquidGlass ? "#ffffff" : (eqSlider.pressed ? handleDragColor : (eqSlider.hovered ? handleHoverColor : handleColor))
+                                    border.width: ThemeBackend.liquidGlass ? 1 : 0
+                                    border.color: Qt.rgba(0, 0, 0, 0.14)
                                     Behavior on color { ColorAnimation { duration: 150 } }
 
                                     property real targetScale: {

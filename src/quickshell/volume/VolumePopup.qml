@@ -229,7 +229,7 @@ HostedPanel {
                 readonly property Item glassBackdropItem: bgBlur
                 anchors.fill: parent
                 radius: ThemeBackend.borderRadius
-                color: Qt.alpha(ThemeBackend.base, ThemeBackend.elementOpacity)
+                color: (ThemeBackend.liquidGlass && bgBlur.active) ? "transparent" : Qt.alpha(ThemeBackend.base, ThemeBackend.elementOpacity)
                 clip: true
 
                 WallpaperBlur {
@@ -281,14 +281,14 @@ HostedPanel {
                                     coreSlot.pulseOp = 0.12 + Math.sin(t * 2.5) * 0.05;
                                     coreSlot.pulseSc = 1.008 + Math.cos(t * 3.0) * 0.005;
                                 }
-                                if (!coreGlass.active) {
+                                if (!ThemeBackend.liquidGlass) {
                                     coreSlot.haloSc = 1.0075 - 0.0075 * Math.cos(t * 1.5707963);
                                 }
                             }
 
                             Timer {
                                 interval: 60
-                                running: window.visible && (!window.activeMute || !coreGlass.active)
+                                running: window.visible && (!window.activeMute || !ThemeBackend.liquidGlass)
                                 repeat: true
                                 onTriggered: coreSlot.updatePulse()
                             }
@@ -336,7 +336,7 @@ HostedPanel {
                                 height: width
                                 radius: ThemeBackend.borderRadius
                                 color: window.activeMute ? window.displayMuteColor : window.displayTabColor
-                                visible: !coreGlass.active
+                                visible: !ThemeBackend.liquidGlass
                                 opacity: window.activeMute ? 0.15 : 0.06
                                 scale: coreSlot.haloSc
                                 z: -1
@@ -346,7 +346,7 @@ HostedPanel {
                             Loader {
                                 z: -1
                                 anchors.fill: centralCore
-                                active: !coreGlass.active
+                                active: !ThemeBackend.liquidGlass
                                 sourceComponent: Component {
                                     MultiEffect {
                                         source: centralCore
@@ -363,10 +363,10 @@ HostedPanel {
                                 id: centralCore
                                 anchors.fill: parent
                                 radius: ThemeBackend.borderRadius
-                                color: coreGlass.active ? "transparent" : (Festive.decorations ? Qt.tint(ThemeBackend.base, Qt.rgba(Festive.green.r, Festive.green.g, Festive.green.b, 0.10)) : ThemeBackend.base)
-                                border.color: window.activeMute ? window.displayMuteColor : Qt.lighter(window.displayTabColor, 1.1)
-                                border.width: (coreGlass.active || Festive.decorations) ? 0 : 2
-                                clip: !coreGlass.active
+                                color: ThemeBackend.liquidGlass ? ThemeBackend.glassPlatter : (Festive.decorations ? Qt.tint(ThemeBackend.base, Qt.rgba(Festive.green.r, Festive.green.g, Festive.green.b, 0.10)) : ThemeBackend.base)
+                                border.color: ThemeBackend.liquidGlass ? ThemeBackend.glassHairline : (window.activeMute ? window.displayMuteColor : Qt.lighter(window.displayTabColor, 1.1))
+                                border.width: ThemeBackend.liquidGlass ? 1 : (Festive.decorations ? 0 : 2)
+                                clip: true
                                 Behavior on border.color { ColorAnimation { duration: 250 } }
 
                                 property real orbWavePhase: 0.8
@@ -386,20 +386,9 @@ HostedPanel {
                                     duration: 1200
                                 }
 
-                                GlassFill {
-                                    id: coreGlass
-                                    anchors.fill: parent
-                                    radius: parent.radius
-                                    tintColor: ThemeBackend.surface0
-                                    tintAmount: 0.3
-                                    shadow: 1
-                                    press: coreMa.containsMouse ? 0.25 : 0
-                                    Behavior on press { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
-                                }
-
                                 Loader {
                                     anchors.fill: parent
-                                    active: window.activeVol > 0 && !coreGlass.active
+                                    active: window.activeVol > 0 && !ThemeBackend.liquidGlass
                                     sourceComponent: Component {
                                         FluidWave {
                                             radius: ThemeBackend.borderRadius
@@ -417,7 +406,7 @@ HostedPanel {
                                     anchors.centerIn: parent
                                     width: parent.height
                                     height: parent.width
-                                    active: coreGlass.active && window.activeVol > 0
+                                    active: ThemeBackend.liquidGlass && window.activeVol > 0
                                     sourceComponent: Component {
                                         LiquidFill {
                                             rotation: -90
@@ -453,7 +442,7 @@ HostedPanel {
 
                                 Loader {
                                     anchors.fill: parent
-                                    active: window.activeVol > 0 && (!coreGlass.active || window.activeMute)
+                                    active: window.activeVol > 0 && (!ThemeBackend.liquidGlass || window.activeMute)
                                     sourceComponent: Component {
                                         WaveClip {
                                             radius: ThemeBackend.borderRadius
@@ -474,7 +463,7 @@ HostedPanel {
                                                 font.family: ThemeBackend.fontFamily
                                                 font.weight: Font.Black
                                                 font.pixelSize: window.s(26)
-                                                color: coreGlass.active ? ThemeBackend.text : (Festive.decorations ? (window.activeMute ? Festive.cream : window.festiveTabInk) : ThemeBackend.crust)
+                                                color: ThemeBackend.liquidGlass ? ThemeBackend.text : (Festive.decorations ? (window.activeMute ? Festive.cream : window.festiveTabInk) : ThemeBackend.crust)
                                                 text: window.activeMute ? I18n.t("volumepopup.mute") : window.activeVol + "%"
                                             }
                                         }
@@ -881,25 +870,16 @@ HostedPanel {
 
                                 property bool isHovered: cardMa.containsMouse && !isActiveNode
 
-                                color: delegateGlass.active
-                                    ? "transparent"
+                                color: ThemeBackend.liquidGlass
+                                    ? (isActiveNode ? Qt.alpha(window.displayTabColor, 0.28) : (isHovered ? ThemeBackend.glassPlatterHover : ThemeBackend.glassPlatter))
                                     : (isActiveNode
                                         ? window.displayTabColor
                                         : (Festive.decorations
                                             ? Qt.tint(isHovered ? ThemeBackend.surface1 : ThemeBackend.surface0, Qt.rgba(Festive.green.r, Festive.green.g, Festive.green.b, isHovered ? 0.12 : 0.08))
                                             : (isHovered ? ThemeBackend.surface1 : ThemeBackend.surface0)))
-                                Behavior on color { ColorAnimation { duration: 250 } }
-
-                                GlassFill {
-                                    id: delegateGlass
-                                    anchors.fill: parent
-                                    radius: parent.radius
-                                    tintColor: delegateRoot.isActiveNode ? window.displayTabColor : ThemeBackend.surface0
-                                    tintAmount: delegateRoot.isActiveNode ? 0.55 : 0.3
-                                    press: delegateRoot.isHovered ? 0.25 : 0
-                                    Behavior on press { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
-                                    Behavior on tintAmount { NumberAnimation { duration: 250 } }
-                                }
+                                border.width: ThemeBackend.liquidGlass ? 1 : 0
+                                border.color: isActiveNode ? Qt.alpha(window.displayTabColor, 0.55) : ThemeBackend.glassHairline
+                                Behavior on color { ColorAnimation { duration: 200 } }
 
                                 MouseArea {
                                     id: cardMa
@@ -928,7 +908,7 @@ HostedPanel {
 
                                         Text {
                                             font.family: ThemeBackend.iconFont; font.pixelSize: window.s(18)
-                                            color: isActiveNode && !delegateGlass.active ? (Festive.decorations ? window.festiveTabInk : ThemeBackend.crust) : ThemeBackend.text
+                                            color: isActiveNode && !ThemeBackend.liquidGlass ? (Festive.decorations ? window.festiveTabInk : ThemeBackend.crust) : ThemeBackend.text
                                             Behavior on color { ColorAnimation { duration: 250 } }
                                             text: {
                                                 if (window.activeTab === "inputs") return "󰍬";
@@ -945,13 +925,13 @@ HostedPanel {
                                             Text {
                                                 Layout.fillWidth: true; elide: Text.ElideRight
                                                 font.family: ThemeBackend.fontFamily; font.weight: Font.Bold; font.pixelSize: window.s(13)
-                                                color: isActiveNode && !delegateGlass.active ? (Festive.decorations ? window.festiveTabInk : ThemeBackend.crust) : ThemeBackend.text
+                                                color: isActiveNode && !ThemeBackend.liquidGlass ? (Festive.decorations ? window.festiveTabInk : ThemeBackend.crust) : ThemeBackend.text
                                                 text: delegateRoot.nodeDesc
                                             }
                                             Text {
                                                 Layout.fillWidth: true; elide: Text.ElideRight
                                                 font.family: ThemeBackend.fontFamily; font.pixelSize: window.s(10.5)
-                                                color: isActiveNode && !delegateGlass.active ? (Festive.decorations ? Qt.alpha(window.festiveTabInk, 0.82) : Qt.darker(ThemeBackend.crust, 1.5)) : ThemeBackend.subtext0
+                                                color: isActiveNode && !ThemeBackend.liquidGlass ? (Festive.decorations ? Qt.alpha(window.festiveTabInk, 0.82) : Qt.darker(ThemeBackend.crust, 1.5)) : ThemeBackend.subtext0
                                                 text: isActiveNode ? I18n.t("volumepopup.active_default") : delegateRoot.nodeNameStr
                                             }
                                         }

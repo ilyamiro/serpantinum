@@ -513,19 +513,9 @@ PanelWindow {
                         Rectangle {
                             anchors.fill: parent
                             visible: !rootItemDelegate.isSep
-                            radius: trayMenuWindow.s(4)
-                            color: (rootHoverGlass.active || rootHoverLens.glassActive) ? "transparent" : (itemMouse.containsMouse ? ThemeBackend.surface0 : "transparent")
+                            radius: trayMenuWindow.s(6)
+                            color: rootHoverLens.glassActive ? "transparent" : (itemMouse.containsMouse ? (ThemeBackend.liquidGlass ? ThemeBackend.glassPlatterHover : ThemeBackend.surface0) : "transparent")
                             opacity: (modelData && modelData.enabled) ? 1.0 : 0.4
-
-                            GlassFill {
-                                id: rootHoverGlass
-                                anchors.fill: parent
-                                radius: parent.radius
-                                allowed: itemMouse.containsMouse && !rootHoverLens.glassActive
-                                tintColor: ThemeBackend.surface0
-                                tintAmount: 0.3
-                                press: itemMouse.pressed ? 0.8 : 0.2
-                            }
 
                             Image {
                                 id: itemIcon
@@ -802,19 +792,9 @@ PanelWindow {
                             Rectangle {
                                 anchors.fill: parent
                                 visible: !subItemDelegate.isSep
-                                radius: trayMenuWindow.s(4)
-                                color: (subHoverGlass.active || subHoverLens.glassActive) ? "transparent" : (subItemMouse.containsMouse ? ThemeBackend.surface0 : "transparent")
+                                radius: trayMenuWindow.s(6)
+                                color: subHoverLens.glassActive ? "transparent" : (subItemMouse.containsMouse ? (ThemeBackend.liquidGlass ? ThemeBackend.glassPlatterHover : ThemeBackend.surface0) : "transparent")
                                 opacity: (modelData && modelData.enabled) ? 1.0 : 0.4
-
-                                GlassFill {
-                                    id: subHoverGlass
-                                    anchors.fill: parent
-                                    radius: parent.radius
-                                    allowed: subItemMouse.containsMouse && !subHoverLens.glassActive
-                                    tintColor: ThemeBackend.surface0
-                                    tintAmount: 0.3
-                                    press: subItemMouse.pressed ? 0.8 : 0.2
-                                }
 
                                 Image {
                                     id: subItemIcon

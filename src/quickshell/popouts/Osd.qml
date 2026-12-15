@@ -306,6 +306,7 @@ PanelWindow {
 
     AttachedSurface {
         kind: "osd"
+        glassVariant: "clear"
         visible: osdContainer.opacity > 0.001 && osdContainer.width > 0 && osdContainer.height > 0
         opacity: osdContainer.opacity
         rects: [{ x: osdContainer.x, y: osdContainer.y, w: osdContainer.width, h: osdContainer.height, r: [osdBox.topLeftRadius, osdBox.topRightRadius, osdBox.bottomRightRadius, osdBox.bottomLeftRadius] }]

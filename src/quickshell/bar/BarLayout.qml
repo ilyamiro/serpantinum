@@ -662,9 +662,13 @@ Item {
             visible: metrics.v && (barWindow ? !barWindow.positionChanging : true) && (contentWrapper.isVertical ? height > 0 : width > 0) && (!contentWrapper.isSolid || contentWrapper.distinctPills)
             opacity: visible ? 1.0 : 0.0
 
-            color: (groupGlass.active || (ThemeBackend.liquidGlass && groupBlur.active)) ? "transparent" : ((contentWrapper.isSolid && contentWrapper.distinctPills)
-                ? Qt.alpha(Qt.darker(ThemeBackend.surface0, 1.15), (barWindow && barWindow.barOpacity !== undefined) ? barWindow.barOpacity : 1.0)
-                : Qt.alpha(ThemeBackend.base, (barWindow && barWindow.barOpacity !== undefined) ? barWindow.barOpacity : 1.0))
+            color: (ThemeBackend.liquidGlass && groupBlur.active)
+                ? "transparent"
+                : ((contentWrapper.isSolid && contentWrapper.distinctPills)
+                    ? (ThemeBackend.liquidGlass ? ThemeBackend.glassPlatter : Qt.alpha(Qt.darker(ThemeBackend.surface0, 1.15), (barWindow && barWindow.barOpacity !== undefined) ? barWindow.barOpacity : 1.0))
+                    : Qt.alpha(ThemeBackend.base, (barWindow && barWindow.barOpacity !== undefined) ? barWindow.barOpacity : 1.0))
+            border.width: ThemeBackend.liquidGlass && contentWrapper.isSolid && contentWrapper.distinctPills ? 1 : 0
+            border.color: ThemeBackend.glassHairline
             radius: ThemeBackend.borderRadius
             property Item blurSurface: groupBlur
 
@@ -675,16 +679,6 @@ Item {
                 radius: parent.radius
                 surfaceEnabled: !contentWrapper || !contentWrapper.isSolid
                 standalone: true
-            }
-
-            GlassFill {
-                id: groupGlass
-                anchors.fill: parent
-                z: -1
-                radius: parent.radius
-                allowed: !!contentWrapper && contentWrapper.isSolid && contentWrapper.distinctPills
-                tintColor: ThemeBackend.surface0
-                tintAmount: 0.3
             }
 
             Behavior on x {

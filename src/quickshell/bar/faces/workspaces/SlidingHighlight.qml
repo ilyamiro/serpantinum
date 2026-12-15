@@ -23,18 +23,13 @@ Rectangle {
     property int opacityDuration: 250
     property bool useLayoutOffsetOnMain: false
 
-    readonly property bool glassActive: highlightGlass.active
+    readonly property bool glassActive: ThemeBackend.liquidGlass
 
-    color: highlightGlass.active ? "transparent" : ((widget && widget.isCompact) ? Qt.lighter(highlight.accent, 1.05) : highlight.accent)
-
-    GlassFill {
-        id: highlightGlass
-        anchors.fill: parent
-        radius: parent.radius
-        tintColor: highlight.accent
-        tintAmount: 0.5
-        press: 0.3 + 0.7 * highlight.lift
-    }
+    color: ThemeBackend.liquidGlass
+        ? ThemeBackend.glassAccent(highlight.accent, 0.86)
+        : ((widget && widget.isCompact) ? Qt.lighter(highlight.accent, 1.05) : highlight.accent)
+    border.width: ThemeBackend.liquidGlass ? 1 : 0
+    border.color: Qt.rgba(1, 1, 1, 0.22)
 
     property int prevIdx: 0
 
@@ -60,7 +55,7 @@ Rectangle {
     Behavior on actualEnd { NumberAnimation { id: endAnim; duration: highlight.baseDuration; easing.type: highlight.slideEasing } }
 
     readonly property bool isMoving: Math.abs(actualStart - targetStart) > 0.5 || Math.abs(actualEnd - targetEnd) > 0.5
-    property real lift: (highlightGlass.active && isMoving) ? 1.0 : 0.0
+    property real lift: (highlight.glassActive && isMoving) ? 1.0 : 0.0
     Behavior on lift { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
     scale: 1.0 + 0.14 * lift
     transformOrigin: Item.Center
