@@ -60,11 +60,14 @@ Item {
 
     property real bgOpacity: 1.0
     property real glassTintScale: 1.0
+    property bool glassFlat: false
+    property real iconSlotWidth: 0
+    property int textFontWeight: -1
     readonly property real effectiveRadius: ThemeBackend.glassControlRadius(root.cornerRadius, height)
     readonly property real effectiveBgOpacity: ThemeBackend.liquidGlass ? (root.bgOpacity > 0.01 ? 1.0 : 0.0) : root.bgOpacity
     readonly property bool isAccentButton: !ThemeBackend.isNeutralColor(accentColor)
     readonly property color displayTextColor: {
-        if (!glass.active) return textColor;
+        if (!ThemeBackend.liquidGlass) return textColor;
         if (isAccentButton && effectiveBgOpacity > 0.2 && accentColor.a > 0.35) return ThemeBackend.glassContrastText(accentColor);
         const l = 0.2126 * textColor.r + 0.7152 * textColor.g + 0.0722 * textColor.b;
         return (!ThemeBackend.isLightTheme && l < 0.45) || (ThemeBackend.isLightTheme && l > 0.65) ? ThemeBackend.text : textColor;
@@ -74,15 +77,21 @@ Item {
     Rectangle {
         id: btnShape
         anchors.fill: parent
-        radius: root.effectiveRadius
+        radius: (ThemeBackend.liquidGlass && root.glassFlat) ? root.cornerRadius : root.effectiveRadius
         clip: !ThemeBackend.liquidGlass
-        color: ThemeBackend.liquidGlass ? "transparent" : root.withBgOpacity((btnMa.pressed && root.enabled) ? Qt.darker(root.accentColor, 1.28) : (root.isHoveredOrHighlighted ? Qt.darker(root.accentColor, 1.14) : root.accentColor))
+        color: ThemeBackend.liquidGlass
+            ? (root.glassFlat
+                ? (root.isAccentButton && root.effectiveBgOpacity > 0.01
+                    ? ThemeBackend.glassAccent(root.accentColor, (btnMa.pressed && root.enabled) ? 0.96 : (root.isHoveredOrHighlighted ? 0.92 : 0.86))
+                    : ((btnMa.pressed && root.enabled) ? ThemeBackend.glassPlatterPressed : (root.isHoveredOrHighlighted ? ThemeBackend.glassPlatterHover : "transparent")))
+                : "transparent")
+            : root.withBgOpacity((btnMa.pressed && root.enabled) ? Qt.darker(root.accentColor, 1.28) : (root.isHoveredOrHighlighted ? Qt.darker(root.accentColor, 1.14) : root.accentColor))
         opacity: root.enabled ? 1.0 : (ThemeBackend.liquidGlass ? 0.4 : 1.0)
 
         GlassFill {
             id: glass
             anchors.fill: parent
-            allowed: root.effectiveBgOpacity > 0.01
+            allowed: root.effectiveBgOpacity > 0.01 && !root.glassFlat
             role: root.isAccentButton ? "accent" : "elevated"
             shadow: 0
             press: (btnMa.pressed && root.enabled) ? 1 : (root.isHoveredOrHighlighted ? 0.35 : 0)
@@ -98,7 +107,7 @@ Item {
         Behavior on opacity { NumberAnimation { duration: 150 } }
 
         scale: ThemeBackend.liquidGlass
-            ? ((btnMa.pressed && root.enabled) ? 0.96 : 1.0)
+            ? (root.glassFlat ? 1.0 : ((btnMa.pressed && root.enabled) ? 0.96 : 1.0))
             : (((btnMa.pressed && root.enabled) ? 0.985 : (root.isHoveredOrHighlighted ? 1.015 : 1.0)) * root.popScale)
         Behavior on scale { NumberAnimation { duration: ThemeBackend.liquidGlass ? 140 : 250; easing.type: ThemeBackend.liquidGlass ? Easing.OutCubic : Easing.OutQuint } }
 
@@ -116,10 +125,11 @@ Item {
                 Item {
                     anchors.fill: parent
                     readonly property real rawTextWidth: Math.max(mainLabel.visible ? mainLabel.implicitWidth : 0, subLabel.visible ? subLabel.implicitWidth : 0)
-                    readonly property real calculatedContentWidth: (iconLabel.visible ? iconLabel.implicitWidth : 0)
+                    readonly property real iconMeasuredWidth: iconLabel.visible ? (root.iconSlotWidth > 0 ? root.iconSlotWidth : iconLabel.implicitWidth) : 0
+                    readonly property real calculatedContentWidth: iconMeasuredWidth
                                                                  + (iconLabel.visible && textCol.visible ? mainRow.spacing : 0)
                                                                  + (textCol.visible ? root.boundedTextWidth : 0)
-                    readonly property real availableTextWidth: Math.max(0, root.width - (root.horizontalPadding * 2) - (iconLabel.visible ? (iconLabel.implicitWidth + mainRow.spacing) : 0))
+                    readonly property real availableTextWidth: Math.max(0, root.width - (root.horizontalPadding * 2) - (iconLabel.visible ? (iconMeasuredWidth + mainRow.spacing) : 0))
 
                     RowLayout {
                         id: mainRow
@@ -142,6 +152,8 @@ Item {
                             font.pixelSize: root.iconFontSize
                             color: root.displayTextColor
                             Layout.alignment: Qt.AlignVCenter
+                            Layout.preferredWidth: root.iconSlotWidth > 0 ? root.iconSlotWidth : -1
+                            horizontalAlignment: root.iconSlotWidth > 0 ? Text.AlignHCenter : Text.AlignLeft
                         }
 
                         ColumnLayout {
@@ -155,7 +167,7 @@ Item {
                                 visible: root.buttonText !== ""
                                 text: root.buttonText
                                 font.family: ThemeBackend.fontFamily
-                                font.weight: Font.Bold
+                                font.weight: root.textFontWeight >= 0 ? root.textFontWeight : ((ThemeBackend.liquidGlass && root.glassFlat) ? Font.Normal : Font.Bold)
                                 font.pixelSize: root.textFontSize
                                 color: root.displayTextColor
                                 horizontalAlignment: root.contentAlignment === Qt.AlignHCenter ? Text.AlignHCenter : I18n.textAlignment
@@ -186,7 +198,7 @@ Item {
             radius: root.cornerRadius
             color: "#ffffff"
             opacity: root.flashOpacity
-            visible: !glass.active && root.flashOpacity > 0.001
+            visible: !ThemeBackend.liquidGlass && root.flashOpacity > 0.001
         }
 
         NumberAnimation {
