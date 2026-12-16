@@ -2398,25 +2398,6 @@
     "error_shell_qml_not_found": "錯誤：無法在 {DIR} 中解析 shell.qml 的路徑",
     "error_unknown_command": "錯誤：未知的指令「{CMD}」。",
     "error_unknown_target": "錯誤：未知的目標「{TARGET}」。",
-    "launch_help": {
-      "usage": "用法：serpantinum launch <start> [引數...]",
-      "description": "直接以執行器模式啟動獨立元件。",
-      "available_targets": "可用目標：",
-      "target_start": "啟動初始設定介面"
-    },
-    "msg_help": {
-      "usage": "用法：serpantinum msg <command|workspace> [引數...]",
-      "description": "直接傳送版面配置、工作區與視窗管理訊息。",
-      "available_commands": "可用訊息：",
-      "cmd_workspace": "切換至工作區 <num>（附加「move」可移動目前視窗）",
-      "cmd_open": "開啟受管理的 UI 面板（network、guide、wallpaper、applauncher）",
-      "cmd_toggle": "切換受管理的 UI 面板",
-      "cmd_close": "關閉任何作用中的 shell 覆蓋層"
-    },
-    "ipc_help": {
-      "usage": "用法：serpantinum ipc call <target> <method> [引數...]",
-      "description": "直接向執行中的 quickshell 執行個體發送 IPC 呼叫。"
-    },
     "scripts": {
       "exit": "終止圖形工作階段並結束合成器",
       "lock": "啟動鎖定畫面介面",
@@ -2498,7 +2479,193 @@
     "pomodoro_desc": "開始、暫停或略過番茄鐘階段並修改時長",
     "error_invalid_duration": "錯誤：無效的時長：{VALUE}。請使用 25、25m、1h30m、90s 或 05:00",
     "error_stopwatch_not_running": "錯誤：碼錶未在執行",
-    "error_value_range": "錯誤：{VALUE} 超出範圍，請使用 {MIN} 到 {MAX}"
+    "error_value_range": "錯誤：{VALUE} 超出範圍，請使用 {MIN} 到 {MAX}",
+    "help": {
+      "arguments": "引數：",
+      "targets": "目標：",
+      "details": "執行 'serpantinum <command> --help' 查看指令詳情。",
+      "more": "執行 'serpantinum {CMD} --help' 查看詳情。",
+      "start": "開始或繼續",
+      "pause": "暫停",
+      "toggle": "執行中則暫停，否則開始",
+      "verbose": "輸出除錯資訊",
+      "monitor": "要使用的螢幕",
+      "duration": "25（分鐘）、25m、1h30m、90s、05:00 或 1:30:00",
+      "notifications_clear": "清除所有通知",
+      "launch": {
+        "start": "執行初始設定精靈"
+      },
+      "settings": {
+        "open": "開啟設定，可指定分頁和子分頁",
+        "toggle": "設定已開啟則關閉，否則開啟",
+        "close": "關閉設定"
+      },
+      "msg": {
+        "workspace": "切換到工作區，加上 move 則將作用中視窗移過去",
+        "number": "workspace <num> [move] 的簡寫",
+        "open": "開啟面板，可指定子分頁",
+        "toggle": "開啟面板，已開啟則關閉",
+        "close": "關閉所有開啟的浮層",
+        "airplane": "切換飛航模式（Wi-Fi 和藍牙）",
+        "bar_autohide": "切換列自動隱藏",
+        "t_launcher": "應用程式啟動器",
+        "t_clipboard": "剪貼簿紀錄",
+        "t_network": "網路管理員，可指定分頁",
+        "t_volume": "音訊混音器和裝置選擇",
+        "t_settings": "設定，可指定分頁",
+        "t_calendar": "日曆、時鐘和行程",
+        "t_music": "媒體播放器控制",
+        "t_wallpaper": "桌布選擇器",
+        "t_notifications": "通知紀錄",
+        "t_system": "系統監視器和電源控制"
+      },
+      "ipc": {
+        "call": "呼叫外殼 IPC 目標的方法",
+        "show": "列出 IPC 目標及其方法"
+      },
+      "config": {
+        "get": "輸出設定。巢狀鍵以點分隔",
+        "set": "變更設定。值以 JSON 讀取，否則以文字讀取",
+        "dump": "輸出整個設定檔",
+        "path": "輸出設定檔路徑",
+        "edit": "以 $VISUAL 或 $EDITOR 開啟設定檔"
+      },
+      "info": {
+        "notifications": "勿擾",
+        "idle": "閒置狀態、咖啡因、抑制項和各動作的逾時",
+        "dock": "Dock 的顯示和自動隱藏",
+        "sfx": "介面音效是否靜音",
+        "theme": "目前預設集、桌布顏色、已套用主題的應用程式和內建預設集",
+        "lang": "目前語言和可用語言",
+        "wallpaper": "目前桌布路徑",
+        "monitors": "作用中的螢幕及其尺寸和更新率",
+        "updates": "已安裝版本與最新版本的比較",
+        "note": "未指定鍵時，以 JSON 輸出整個群組。"
+      },
+      "set": {
+        "dnd": "勿擾",
+        "caffeine": "保持螢幕常亮",
+        "dock_enabled": "顯示 Dock",
+        "dock_autohide": "隱藏 Dock，直到滑鼠移過",
+        "sfx_mute": "將介面音效靜音",
+        "matugen": "從桌布產生顏色",
+        "preset": "套用內建預設集並關閉 Matugen",
+        "app": "以外殼調色盤為應用程式重新上色",
+        "lang": "變更介面語言",
+        "wallpaper_path": "將檔案設為桌布",
+        "wallpaper_pick": "從桌布資料夾中選擇桌布",
+        "wallpaper_playback": "播放或暫停影片桌布",
+        "wallpaper_clear": "移除桌布",
+        "note_switch": "未帶值的開關會切換狀態。",
+        "note_screen": "螢幕是螢幕名稱。未指定時所有螢幕都會變更。",
+        "note_transition": "轉場效果：fade（預設）、wipe、circle、swipe、paint、wave、blinds、clock、hex、ink。"
+      },
+      "trigger": {
+        "idle": "立即執行閒置動作",
+        "firstlaunch": "執行初始設定，或重設以便再次執行",
+        "theme_reload": "重新載入顏色",
+        "theme_generate": "從圖片產生顏色。配色方案是 Matugen 方案，例如 scheme-tonal-spot"
+      },
+      "timer": {
+        "start": "開始或繼續。指定時長則開始新的倒數",
+        "reset": "停止並回到預設時長",
+        "set": "停止並設定新的預設時長，不開始",
+        "status": "以 JSON 輸出狀態，或只輸出一個鍵：running、remaining、remainingMs、preset、presetMs"
+      },
+      "stopwatch": {
+        "lap": "記錄一圈。碼錶未執行時失敗",
+        "reset": "停止並清除時間和圈數",
+        "status": "以 JSON 輸出狀態，或只輸出一個鍵：running、elapsed、elapsedMs、laps"
+      },
+      "pomodoro": {
+        "start": "開始或繼續目前階段",
+        "skip": "結束目前階段並進入下一階段",
+        "work": "專注時長（分鐘）",
+        "short": "短休息時長（分鐘）",
+        "long": "長休息時長（分鐘）",
+        "sessions": "長休息前的專注次數",
+        "status": "以 JSON 輸出狀態，或只輸出一個鍵：running、phase、remaining、remainingMs、session、work、short、long、sessions"
+      },
+      "lock": {
+        "static": "立即鎖定，不播放開場動畫",
+        "reauth": "在鎖定畫面重新開始密碼和指紋驗證"
+      },
+      "redactor": {
+        "open": "開啟編輯器，可指定螢幕和選取的小工具"
+      },
+      "lock_redactor": {
+        "toggle": "編輯器已開啟則關閉，否則開啟（預設）",
+        "open": "開啟編輯器，可指定螢幕",
+        "close": "關閉編輯器"
+      },
+      "volume": {
+        "raise": "將輸出音量提高 5%",
+        "lower": "將輸出音量降低 5%",
+        "mute": "切換輸出靜音",
+        "mic_raise": "將麥克風音量提高 5%",
+        "mic_lower": "將麥克風音量降低 5%",
+        "mic_mute": "切換麥克風靜音"
+      },
+      "brightness": {
+        "get": "以百分比輸出亮度（預設）",
+        "set": "以百分比設定亮度",
+        "raise": "將亮度提高 5%",
+        "lower": "將亮度降低 5%",
+        "backend": "輸出後端：backlight、ddc 或 none"
+      },
+      "weather": {
+        "current_temp": "輸出目前溫度",
+        "current_icon": "輸出目前天氣圖示",
+        "current_hex": "輸出目前天氣顏色",
+        "temp": "輸出今天的最高溫度",
+        "icon": "輸出今天的預報圖示",
+        "hex": "輸出今天的預報顏色",
+        "json": "以 JSON 輸出預報，過舊時重新整理",
+        "getdata": "下載最新預報",
+        "nav": "顯示預報中的下一天或前一天",
+        "view_listener": "立即並在每次變化時輸出目前顯示的預報日",
+        "unit": "溫度單位：°C、°F 或 K",
+        "location": "使用這些座標取代已儲存的位置"
+      },
+      "location": {
+        "refresh": "重新查詢位置，而不是使用已儲存的位置"
+      },
+      "location_manual": {
+        "coords": "儲存這些座標，查詢地點和時區，並重新整理天氣"
+      },
+      "screenshot": {
+        "full": "立即擷取目前聚焦的螢幕",
+        "edit": "在 Satty 編輯器中開啟擷圖",
+        "record": "開始或停止螢幕錄影",
+        "scan_qr": "掃描所選區域中的 QR 碼",
+        "ocr": "複製所選區域中的文字",
+        "color_picker": "開啟取色器",
+        "geometry": "要擷取的區域",
+        "backend": "錄影後端",
+        "desk_vol": "錄影中的桌面音訊音量",
+        "desk_mute": "錄影時將桌面音訊靜音",
+        "mic_vol": "錄影中的麥克風音量",
+        "mic_mute": "錄影時將麥克風靜音",
+        "mic_dev": "要錄音的麥克風",
+        "copy_color": "複製顏色並在通知中顯示",
+        "color_formats": "通知中顯示的該顏色其他格式",
+        "quiet": "複製顏色但不發送通知",
+        "source": "裁切這張已擷取的圖片，而不是重新擷取",
+        "crop": "要保留的來源圖片區域",
+        "logical_size": "裁切區域所對應的螢幕尺寸",
+        "note": "未帶選項時開啟區域選擇。"
+      },
+      "gamma": {
+        "set": "設定色溫（1000-10000 K）。使用 auto 時，它是日夜排程的夜間色溫",
+        "apply": "一次變更多個輸出。動作為色溫、reset 或 auto:<夜間色溫>",
+        "reset": "回到 6500 K 並關閉排程",
+        "status": "輸出 running 或 stopped",
+        "start": "若 serpantinum-gamma 未執行則啟動它",
+        "stop": "停止 serpantinum-gamma",
+        "note_output": "未指定輸出時，所有輸出都會變更。",
+        "note_schedule": "沒有座標或為 0 0 時，排程在 19:00 切換到夜間，06:30 切換到白天。"
+      }
+    }
   },
   "daemon": {
     "already_running": "常駐程式已在執行中。正在結束...",

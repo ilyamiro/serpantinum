@@ -2398,25 +2398,6 @@
     "error_shell_qml_not_found": "Pogreška: nije moguće pronaći putanju do shell.qml u {DIR}",
     "error_unknown_command": "Pogreška: nepoznata naredba '{CMD}'.",
     "error_unknown_target": "Pogreška: nepoznato odredište '{TARGET}'.",
-    "launch_help": {
-      "usage": "Upotreba: serpantinum launch <start> [argumenti...]",
-      "description": "Pokreni samostalne komponente izravno u načinu pokretača.",
-      "available_targets": "Dostupna odredišta:",
-      "target_start": "Pokreni sučelje za početno postavljanje"
-    },
-    "msg_help": {
-      "usage": "Upotreba: serpantinum msg <command|workspace> [argumenti...]",
-      "description": "Izravno šalji poruke za upravljanje rasporedom, radnim prostorima i prozorima.",
-      "available_commands": "Dostupne poruke:",
-      "cmd_workspace": "Prijeđi na radni prostor <num> (dodaj 'move' za premještanje aktivnog prozora)",
-      "cmd_open": "Otvori upravljanu ploču sučelja (mreža, vodič, pozadina, pokretač aplikacija)",
-      "cmd_toggle": "Uključi ili isključi upravljanu ploču sučelja",
-      "cmd_close": "Zatvori sve aktivne slojeve ljuske"
-    },
-    "ipc_help": {
-      "usage": "Upotreba: serpantinum ipc call <target> <method> [argumenti...]",
-      "description": "Izravno pošalji IPC poziv pokrenutoj instanci Quickshella."
-    },
     "scripts": {
       "exit": "Završi grafičku sesiju i izađi iz upravitelja kompozicije",
       "lock": "Aktiviraj sučelje zaključanog zaslona",
@@ -2498,7 +2479,193 @@
     "pomodoro_desc": "Pokreni, pauziraj ili preskoči faze pomodora i promijeni njihovo trajanje",
     "error_invalid_duration": "Pogreška: nevažeće trajanje: {VALUE}. Koristite 25, 25m, 1h30m, 90s ili 05:00",
     "error_stopwatch_not_running": "Pogreška: štoperica nije pokrenuta",
-    "error_value_range": "Pogreška: {VALUE} je izvan raspona, koristite od {MIN} do {MAX}"
+    "error_value_range": "Pogreška: {VALUE} je izvan raspona, koristite od {MIN} do {MAX}",
+    "help": {
+      "arguments": "Argumenti:",
+      "targets": "Ciljevi:",
+      "details": "Pokreni 'serpantinum <command> --help' za pojedinosti o naredbi.",
+      "more": "Pokreni 'serpantinum {CMD} --help' za pojedinosti.",
+      "start": "Pokreni ili nastavi",
+      "pause": "Pauziraj",
+      "toggle": "Pauziraj ako radi, inače pokreni",
+      "verbose": "Ispisuj poruke za otklanjanje pogrešaka",
+      "monitor": "Monitor koji se koristi",
+      "duration": "25 (minuta), 25m, 1h30m, 90s, 05:00 ili 1:30:00",
+      "notifications_clear": "Očisti sve obavijesti",
+      "launch": {
+        "start": "Pokreni čarobnjak za početno postavljanje"
+      },
+      "settings": {
+        "open": "Otvori postavke, po želji na kartici i potkartici",
+        "toggle": "Zatvori postavke ako su otvorene, inače ih otvori",
+        "close": "Zatvori postavke"
+      },
+      "msg": {
+        "workspace": "Prijeđi na radni prostor ili premjesti aktivni prozor tamo s move",
+        "number": "Kratica za workspace <num> [move]",
+        "open": "Otvori ploču, po želji na potkartici",
+        "toggle": "Otvori ploču ili je zatvori ako je otvorena",
+        "close": "Zatvori svaki otvoreni sloj",
+        "airplane": "Uključi ili isključi način rada u zrakoplovu (Wi-Fi i Bluetooth)",
+        "bar_autohide": "Uključi ili isključi automatsko skrivanje trake",
+        "t_launcher": "Pokretač aplikacija",
+        "t_clipboard": "Povijest međuspremnika",
+        "t_network": "Upravitelj mreže, po želji na kartici",
+        "t_volume": "Mikser zvuka i odabir uređaja",
+        "t_settings": "Postavke, po želji na kartici",
+        "t_calendar": "Kalendar, sat i raspored",
+        "t_music": "Kontrole medijskog playera",
+        "t_wallpaper": "Odabir pozadine",
+        "t_notifications": "Povijest obavijesti",
+        "t_system": "Monitor sustava i kontrole napajanja"
+      },
+      "ipc": {
+        "call": "Pozovi metodu IPC cilja ljuske",
+        "show": "Navedi IPC ciljeve i njihove metode"
+      },
+      "config": {
+        "get": "Ispiši postavku. Ugniježđeni ključevi odvajaju se točkama",
+        "set": "Promijeni postavku. Vrijednost se čita kao JSON, inače kao tekst",
+        "dump": "Ispiši cijelu datoteku postavki",
+        "path": "Ispiši putanju datoteke postavki",
+        "edit": "Otvori datoteku postavki u $VISUAL ili $EDITOR"
+      },
+      "info": {
+        "notifications": "Ne ometaj",
+        "idle": "Stanje mirovanja, kofein, blokade i vremena radnji",
+        "dock": "Vidljivost i automatsko skrivanje doka",
+        "sfx": "Jesu li zvukovi sučelja utišani",
+        "theme": "Aktivni predložak, boje pozadine, obojane aplikacije i ugrađeni predlošci",
+        "lang": "Aktivni i dostupni jezici",
+        "wallpaper": "Putanja trenutne pozadine",
+        "monitors": "Aktivni monitori s veličinom i frekvencijom osvježavanja",
+        "updates": "Instalirana verzija u usporedbi s najnovijim izdanjem",
+        "note": "Bez ključa cijela se grupa ispisuje kao JSON."
+      },
+      "set": {
+        "dnd": "Ne ometaj",
+        "caffeine": "Ne daj zaslonu da se ugasi",
+        "dock_enabled": "Prikaži dok",
+        "dock_autohide": "Sakrij dok dok pokazivač ne prijeđe preko njega",
+        "sfx_mute": "Utišaj zvukove sučelja",
+        "matugen": "Generiraj boje iz pozadine",
+        "preset": "Primijeni ugrađeni predložak i isključi Matugen",
+        "app": "Oboji aplikaciju paletom ljuske",
+        "lang": "Promijeni jezik sučelja",
+        "wallpaper_path": "Postavi datoteku kao pozadinu",
+        "wallpaper_pick": "Odaberi pozadinu iz mape s pozadinama",
+        "wallpaper_playback": "Pokreni ili pauziraj video pozadinu",
+        "wallpaper_clear": "Ukloni pozadinu",
+        "note_switch": "Prekidači bez vrijednosti mijenjaju stanje.",
+        "note_screen": "Zaslon je naziv monitora. Bez njega se mijenjaju svi monitori.",
+        "note_transition": "Prijelazi: fade (zadano), wipe, circle, swipe, paint, wave, blinds, clock, hex, ink."
+      },
+      "trigger": {
+        "idle": "Izvrši radnju mirovanja sada",
+        "firstlaunch": "Pokreni početno postavljanje ili ga poništi da se ponovno pokrene",
+        "theme_reload": "Ponovno učitaj boje",
+        "theme_generate": "Generiraj boje iz slike. Shema je Matugen shema poput scheme-tonal-spot"
+      },
+      "timer": {
+        "start": "Pokreni ili nastavi. S trajanjem pokreće novo odbrojavanje",
+        "reset": "Zaustavi i vrati zadano trajanje",
+        "set": "Zaustavi i postavi novo trajanje bez pokretanja",
+        "status": "Ispiši stanje kao JSON ili jedan ključ: running, remaining, remainingMs, preset, presetMs"
+      },
+      "stopwatch": {
+        "lap": "Zabilježi krug. Ne radi ako štoperica nije pokrenuta",
+        "reset": "Zaustavi i očisti vrijeme i krugove",
+        "status": "Ispiši stanje kao JSON ili jedan ključ: running, elapsed, elapsedMs, laps"
+      },
+      "pomodoro": {
+        "start": "Pokreni ili nastavi trenutnu fazu",
+        "skip": "Završi trenutnu fazu i prijeđi na sljedeću",
+        "work": "Trajanje fokusa u minutama",
+        "short": "Trajanje kratke pauze u minutama",
+        "long": "Trajanje duge pauze u minutama",
+        "sessions": "Sesije fokusa prije duge pauze",
+        "status": "Ispiši stanje kao JSON ili jedan ključ: running, phase, remaining, remainingMs, session, work, short, long, sessions"
+      },
+      "lock": {
+        "static": "Zaključaj odmah, bez uvodne animacije",
+        "reauth": "Ponovno pokreni provjeru lozinke i otiska prsta na zaključanom zaslonu"
+      },
+      "redactor": {
+        "open": "Otvori uređivač, po želji na monitoru s odabranim widgetom"
+      },
+      "lock_redactor": {
+        "toggle": "Zatvori uređivač ako je otvoren, inače ga otvori (zadano)",
+        "open": "Otvori uređivač, po želji na monitoru",
+        "close": "Zatvori uređivač"
+      },
+      "volume": {
+        "raise": "Pojačaj izlazni zvuk za 5%",
+        "lower": "Stišaj izlazni zvuk za 5%",
+        "mute": "Utišaj ili uključi izlaz",
+        "mic_raise": "Pojačaj mikrofon za 5%",
+        "mic_lower": "Stišaj mikrofon za 5%",
+        "mic_mute": "Utišaj ili uključi mikrofon"
+      },
+      "brightness": {
+        "get": "Ispiši svjetlinu u postocima (zadano)",
+        "set": "Postavi svjetlinu u postocima",
+        "raise": "Povećaj svjetlinu za 5%",
+        "lower": "Smanji svjetlinu za 5%",
+        "backend": "Ispiši pozadinski sustav: backlight, ddc ili none"
+      },
+      "weather": {
+        "current_temp": "Ispiši trenutnu temperaturu",
+        "current_icon": "Ispiši ikonu trenutnog vremena",
+        "current_hex": "Ispiši boju trenutnog vremena",
+        "temp": "Ispiši današnju najvišu temperaturu",
+        "icon": "Ispiši ikonu današnje prognoze",
+        "hex": "Ispiši boju današnje prognoze",
+        "json": "Ispiši prognozu kao JSON i osvježi je ako je stara",
+        "getdata": "Preuzmi novu prognozu",
+        "nav": "Prikaži sljedeći ili prethodni dan prognoze",
+        "view_listener": "Ispisuj prikazani dan prognoze sada i pri svakoj promjeni",
+        "unit": "Jedinica temperature: °C, °F ili K",
+        "location": "Koristi ove koordinate umjesto spremljene lokacije"
+      },
+      "location": {
+        "refresh": "Ponovno odredi lokaciju umjesto spremljene"
+      },
+      "location_manual": {
+        "coords": "Spremi koordinate, pronađi mjesto i vremensku zonu i osvježi vrijeme"
+      },
+      "screenshot": {
+        "full": "Odmah snimi monitor u fokusu",
+        "edit": "Otvori snimku u uređivaču Satty",
+        "record": "Pokreni ili zaustavi snimanje zaslona",
+        "scan_qr": "Traži QR kodove u odabranom području",
+        "ocr": "Kopiraj tekst iz odabranog područja",
+        "color_picker": "Otvori birač boja",
+        "geometry": "Područje za snimanje",
+        "backend": "Pozadinski sustav snimanja",
+        "desk_vol": "Glasnoća zvuka radne površine u snimkama",
+        "desk_mute": "Utišaj zvuk radne površine u snimkama",
+        "mic_vol": "Glasnoća mikrofona u snimkama",
+        "mic_mute": "Utišaj mikrofon u snimkama",
+        "mic_dev": "Mikrofon za snimanje",
+        "copy_color": "Kopiraj boju i prikaži je u obavijesti",
+        "color_formats": "Drugi formati te boje za obavijest",
+        "quiet": "Kopiraj boju bez obavijesti",
+        "source": "Izreži ovu već snimljenu sliku umjesto ponovnog snimanja",
+        "crop": "Područje izvorne slike koje se zadržava",
+        "logical_size": "Veličina zaslona na koju se odnosi područje rezanja",
+        "note": "Bez opcija otvara se odabir područja."
+      },
+      "gamma": {
+        "set": "Postavi temperaturu (1000-10000 K). S auto to je noćna temperatura dnevnog i noćnog rasporeda",
+        "apply": "Promijeni više izlaza odjednom. Radnja je temperatura, reset ili auto:<noćna temperatura>",
+        "reset": "Vrati na 6500 K i isključi raspored",
+        "status": "Ispiši running ili stopped",
+        "start": "Pokreni serpantinum-gamma ako ne radi",
+        "stop": "Zaustavi serpantinum-gamma",
+        "note_output": "Bez izlaza mijenjaju se svi izlazi.",
+        "note_schedule": "Bez koordinata ili s 0 0 raspored prelazi na noć u 19:00 i na dan u 06:30."
+      }
+    }
   },
   "daemon": {
     "already_running": "Servis je već pokrenut. Izlaz...",

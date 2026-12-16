@@ -2398,25 +2398,6 @@
     "error_shell_qml_not_found": "Fout: kan pad naar shell.qml niet vinden in {DIR}",
     "error_unknown_command": "Fout: onbekende opdracht '{CMD}'.",
     "error_unknown_target": "Fout: onbekend doel '{TARGET}'.",
-    "launch_help": {
-      "usage": "Gebruik: serpantinum launch <start> [argumenten...]",
-      "description": "Zelfstandige componenten rechtstreeks starten in runner-modus.",
-      "available_targets": "Beschikbare doelen:",
-      "target_start": "Start de installatie-interface van de startwizard"
-    },
-    "msg_help": {
-      "usage": "Gebruik: serpantinum msg <opdracht|werkblad> [argumenten...]",
-      "description": "Direct layout-, werkblad- en vensterbeheerberichten verzenden.",
-      "available_commands": "Beschikbare berichten:",
-      "cmd_workspace": "Wissel naar werkblad <num> (voeg 'move' toe om actief venster te verplaatsen)",
-      "cmd_open": "Open een beheerd UI-paneel (network, guide, wallpaper, applauncher)",
-      "cmd_toggle": "Schakel een beheerd UI-paneel om",
-      "cmd_close": "Sluit elke actieve shell-overlay"
-    },
-    "ipc_help": {
-      "usage": "Gebruik: serpantinum ipc call <doel> <methode> [argumenten...]",
-      "description": "Stuur een IPC-aanroep direct naar het actieve quickshell-exemplaar."
-    },
     "scripts": {
       "exit": "Grafische sessie beëindigen en compositor afsluiten",
       "lock": "Vergrendelscherm activeren",
@@ -2498,7 +2479,193 @@
     "pomodoro_desc": "Pomodorofasen starten, pauzeren of overslaan en hun duur wijzigen",
     "error_invalid_duration": "Fout: ongeldige duur: {VALUE}. Gebruik 25, 25m, 1h30m, 90s of 05:00",
     "error_stopwatch_not_running": "Fout: de stopwatch loopt niet",
-    "error_value_range": "Fout: {VALUE} valt buiten het bereik, gebruik {MIN} tot {MAX}"
+    "error_value_range": "Fout: {VALUE} valt buiten het bereik, gebruik {MIN} tot {MAX}",
+    "help": {
+      "arguments": "Argumenten:",
+      "targets": "Doelen:",
+      "details": "Voer 'serpantinum <command> --help' uit voor details over een opdracht.",
+      "more": "Voer 'serpantinum {CMD} --help' uit voor details.",
+      "start": "Starten of hervatten",
+      "pause": "Pauzeren",
+      "toggle": "Pauzeren als het loopt, anders starten",
+      "verbose": "Foutopsporingsuitvoer tonen",
+      "monitor": "Te gebruiken monitor",
+      "duration": "25 (minuten), 25m, 1h30m, 90s, 05:00 of 1:30:00",
+      "notifications_clear": "Alle meldingen wissen",
+      "launch": {
+        "start": "De installatiewizard uitvoeren"
+      },
+      "settings": {
+        "open": "De instellingen openen, optioneel op een tabblad en subtabblad",
+        "toggle": "De instellingen sluiten als ze open zijn, anders openen",
+        "close": "De instellingen sluiten"
+      },
+      "msg": {
+        "workspace": "Naar een werkruimte gaan, of met move het actieve venster daarheen verplaatsen",
+        "number": "Afkorting voor workspace <num> [move]",
+        "open": "Een paneel openen, optioneel op een subtabblad",
+        "toggle": "Een paneel openen, of sluiten als het open is",
+        "close": "Elke open overlay sluiten",
+        "airplane": "Vliegtuigmodus schakelen (wifi en Bluetooth)",
+        "bar_autohide": "Automatisch verbergen van de balk schakelen",
+        "t_launcher": "App-starter",
+        "t_clipboard": "Klembordgeschiedenis",
+        "t_network": "Netwerkbeheer, optioneel op een tabblad",
+        "t_volume": "Audiomixer en apparaatkeuze",
+        "t_settings": "Instellingen, optioneel op een tabblad",
+        "t_calendar": "Agenda, klok en planning",
+        "t_music": "Mediaspelerbediening",
+        "t_wallpaper": "Achtergrondkiezer",
+        "t_notifications": "Meldingsgeschiedenis",
+        "t_system": "Systeemmonitor en energiebediening"
+      },
+      "ipc": {
+        "call": "Een methode van een IPC-doel van de shell aanroepen",
+        "show": "De IPC-doelen en hun methoden tonen"
+      },
+      "config": {
+        "get": "Een instelling tonen. Geneste sleutels worden met punten gescheiden",
+        "set": "Een instelling wijzigen. De waarde wordt als JSON gelezen, anders als tekst",
+        "dump": "Het hele instellingenbestand tonen",
+        "path": "Het pad van het instellingenbestand tonen",
+        "edit": "Het instellingenbestand openen in $VISUAL of $EDITOR"
+      },
+      "info": {
+        "notifications": "Niet storen",
+        "idle": "Inactiviteitsstatus, cafeïne, blokkeringen en wachttijden van acties",
+        "dock": "Zichtbaarheid en automatisch verbergen van het dock",
+        "sfx": "Of interfacegeluiden gedempt zijn",
+        "theme": "Actieve voorinstelling, achtergrondkleuren, gethematiseerde apps en meegeleverde voorinstellingen",
+        "lang": "Actieve en beschikbare talen",
+        "wallpaper": "Pad van de huidige achtergrond",
+        "monitors": "Actieve monitoren met grootte en verversingssnelheid",
+        "updates": "Geïnstalleerde versie vergeleken met de nieuwste release",
+        "note": "Zonder sleutel wordt de hele groep als JSON getoond."
+      },
+      "set": {
+        "dnd": "Niet storen",
+        "caffeine": "Het scherm wakker houden",
+        "dock_enabled": "Het dock tonen",
+        "dock_autohide": "Het dock verbergen tot de muis erover gaat",
+        "sfx_mute": "Interfacegeluiden dempen",
+        "matugen": "Kleuren uit de achtergrond genereren",
+        "preset": "Een meegeleverde voorinstelling toepassen en Matugen uitzetten",
+        "app": "Een app herkleuren met het palet van de shell",
+        "lang": "De taal van de interface wijzigen",
+        "wallpaper_path": "Een bestand als achtergrond instellen",
+        "wallpaper_pick": "Een achtergrond uit de achtergrondmap kiezen",
+        "wallpaper_playback": "Een video-achtergrond afspelen of pauzeren",
+        "wallpaper_clear": "De achtergrond verwijderen",
+        "note_switch": "Schakelaars zonder waarde worden omgeschakeld.",
+        "note_screen": "Het scherm is een monitornaam. Zonder scherm veranderen alle monitoren.",
+        "note_transition": "Overgangen: fade (standaard), wipe, circle, swipe, paint, wave, blinds, clock, hex, ink."
+      },
+      "trigger": {
+        "idle": "Nu een inactiviteitsactie uitvoeren",
+        "firstlaunch": "De eerste installatie uitvoeren, of resetten zodat die opnieuw draait",
+        "theme_reload": "De kleuren opnieuw laden",
+        "theme_generate": "Kleuren uit een afbeelding genereren. Het schema is een Matugen-schema zoals scheme-tonal-spot"
+      },
+      "timer": {
+        "start": "Starten of hervatten. Met een duur start een nieuwe aftelling",
+        "reset": "Stoppen en terug naar de ingestelde duur",
+        "set": "Stoppen en een nieuwe ingestelde duur kiezen zonder te starten",
+        "status": "De status als JSON tonen, of één sleutel: running, remaining, remainingMs, preset, presetMs"
+      },
+      "stopwatch": {
+        "lap": "Een ronde vastleggen. Mislukt als de stopwatch niet loopt",
+        "reset": "Stoppen en de tijd en rondes wissen",
+        "status": "De status als JSON tonen, of één sleutel: running, elapsed, elapsedMs, laps"
+      },
+      "pomodoro": {
+        "start": "De huidige fase starten of hervatten",
+        "skip": "De huidige fase beëindigen en naar de volgende gaan",
+        "work": "Focusduur in minuten",
+        "short": "Duur van de korte pauze in minuten",
+        "long": "Duur van de lange pauze in minuten",
+        "sessions": "Focussessies voor een lange pauze",
+        "status": "De status als JSON tonen, of één sleutel: running, phase, remaining, remainingMs, session, work, short, long, sessions"
+      },
+      "lock": {
+        "static": "Meteen vergrendelen, zonder introductieanimatie",
+        "reauth": "Wachtwoord- en vingerafdrukcontrole op het vergrendelscherm herstarten"
+      },
+      "redactor": {
+        "open": "De editor openen, optioneel op een monitor met een widget geselecteerd"
+      },
+      "lock_redactor": {
+        "toggle": "De editor sluiten als hij open is, anders openen (standaard)",
+        "open": "De editor openen, optioneel op een monitor",
+        "close": "De editor sluiten"
+      },
+      "volume": {
+        "raise": "Uitvoervolume met 5% verhogen",
+        "lower": "Uitvoervolume met 5% verlagen",
+        "mute": "Uitvoer dempen of dempen opheffen",
+        "mic_raise": "Microfoonvolume met 5% verhogen",
+        "mic_lower": "Microfoonvolume met 5% verlagen",
+        "mic_mute": "Microfoon dempen of dempen opheffen"
+      },
+      "brightness": {
+        "get": "De helderheid in procenten tonen (standaard)",
+        "set": "De helderheid in procenten instellen",
+        "raise": "De helderheid met 5% verhogen",
+        "lower": "De helderheid met 5% verlagen",
+        "backend": "De backend tonen: backlight, ddc of none"
+      },
+      "weather": {
+        "current_temp": "De huidige temperatuur tonen",
+        "current_icon": "Het huidige weerpictogram tonen",
+        "current_hex": "De huidige weerkleur tonen",
+        "temp": "De hoogste temperatuur van vandaag tonen",
+        "icon": "Het voorspellingspictogram van vandaag tonen",
+        "hex": "De voorspellingskleur van vandaag tonen",
+        "json": "De voorspelling als JSON tonen en vernieuwen als die oud is",
+        "getdata": "Een nieuwe voorspelling downloaden",
+        "nav": "De volgende of vorige dag van de voorspelling tonen",
+        "view_listener": "De getoonde voorspellingsdag nu en bij elke wijziging tonen",
+        "unit": "Temperatuureenheid: °C, °F of K",
+        "location": "Deze coördinaten gebruiken in plaats van de opgeslagen locatie"
+      },
+      "location": {
+        "refresh": "De locatie opnieuw opzoeken in plaats van de opgeslagen te gebruiken"
+      },
+      "location_manual": {
+        "coords": "Deze coördinaten opslaan, plaats en tijdzone zoeken en het weer vernieuwen"
+      },
+      "screenshot": {
+        "full": "De actieve monitor meteen vastleggen",
+        "edit": "De opname openen in de Satty-editor",
+        "record": "Een schermopname starten of stoppen",
+        "scan_qr": "Het gekozen gebied scannen op QR-codes",
+        "ocr": "De tekst in het gekozen gebied kopiëren",
+        "color_picker": "De kleurkiezer openen",
+        "geometry": "Vast te leggen gebied",
+        "backend": "Opname-backend",
+        "desk_vol": "Volume van bureaubladgeluid in opnames",
+        "desk_mute": "Bureaubladgeluid dempen in opnames",
+        "mic_vol": "Microfoonvolume in opnames",
+        "mic_mute": "De microfoon dempen in opnames",
+        "mic_dev": "Op te nemen microfoon",
+        "copy_color": "Een kleur kopiëren en in een melding tonen",
+        "color_formats": "Andere notaties van die kleur voor de melding",
+        "quiet": "De kleur kopiëren zonder melding",
+        "source": "Deze vastgelegde afbeelding bijsnijden in plaats van opnieuw vast te leggen",
+        "crop": "Te behouden gebied van de bronafbeelding",
+        "logical_size": "Schermgrootte waar het bijsnijgebied naar verwijst",
+        "note": "Zonder opties opent de gebiedsselectie."
+      },
+      "gamma": {
+        "set": "De temperatuur instellen (1000-10000 K). Met auto is dit de nachttemperatuur van het dag-en-nachtschema",
+        "apply": "Meerdere uitgangen tegelijk wijzigen. De actie is een temperatuur, reset of auto:<nachttemperatuur>",
+        "reset": "Terug naar 6500 K en het schema uitzetten",
+        "status": "running of stopped tonen",
+        "start": "serpantinum-gamma starten als het niet draait",
+        "stop": "serpantinum-gamma stoppen",
+        "note_output": "Zonder uitgang veranderen alle uitgangen.",
+        "note_schedule": "Zonder coördinaten, of met 0 0, schakelt het schema om 19:00 naar nacht en om 06:30 naar dag."
+      }
+    }
   },
   "daemon": {
     "already_running": "Daemon draait al. Afsluiten...",

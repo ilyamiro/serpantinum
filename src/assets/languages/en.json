@@ -2398,25 +2398,6 @@
     "error_shell_qml_not_found": "Error: could not resolve path to shell.qml in {DIR}",
     "error_unknown_command": "Error: unknown command '{CMD}'.",
     "error_unknown_target": "Error: unknown target '{TARGET}'.",
-    "launch_help": {
-      "usage": "Usage: serpantinum launch <start> [arguments...]",
-      "description": "Launch standalone components directly in runner mode.",
-      "available_targets": "Available targets:",
-      "target_start": "Launch the start setup interface"
-    },
-    "msg_help": {
-      "usage": "Usage: serpantinum msg <command|workspace> [arguments...]",
-      "description": "Send layout, workspace, and window management messages directly.",
-      "available_commands": "Available messages:",
-      "cmd_workspace": "Switch to workspace <num> (append 'move' to send active window)",
-      "cmd_open": "Open a managed UI panel (network, guide, wallpaper, applauncher)",
-      "cmd_toggle": "Toggle a managed UI panel",
-      "cmd_close": "Close any active shell overlay"
-    },
-    "ipc_help": {
-      "usage": "Usage: serpantinum ipc call <target> <method> [arguments...]",
-      "description": "Send an IPC call directly to the running quickshell instance."
-    },
     "scripts": {
       "exit": "Terminate graphical session and exit compositor",
       "lock": "Activate the lockscreen interface",
@@ -2498,7 +2479,193 @@
     "pomodoro_desc": "Start, pause or skip pomodoro phases and change their lengths",
     "error_invalid_duration": "Error: invalid duration: {VALUE}. Use 25, 25m, 1h30m, 90s or 05:00",
     "error_stopwatch_not_running": "Error: the stopwatch is not running",
-    "error_value_range": "Error: {VALUE} is out of range, use {MIN} to {MAX}"
+    "error_value_range": "Error: {VALUE} is out of range, use {MIN} to {MAX}",
+    "help": {
+      "arguments": "Arguments:",
+      "targets": "Targets:",
+      "details": "Run 'serpantinum <command> --help' for details on a command.",
+      "more": "Run 'serpantinum {CMD} --help' for details.",
+      "start": "Start or resume",
+      "pause": "Pause",
+      "toggle": "Pause if running, otherwise start",
+      "verbose": "Print debug output",
+      "monitor": "Monitor to use",
+      "duration": "25 (minutes), 25m, 1h30m, 90s, 05:00 or 1:30:00",
+      "notifications_clear": "Clear all notifications",
+      "launch": {
+        "start": "Run the first-time setup wizard"
+      },
+      "settings": {
+        "open": "Open the settings, optionally on a tab and subtab",
+        "toggle": "Close the settings if they are open, otherwise open them",
+        "close": "Close the settings"
+      },
+      "msg": {
+        "workspace": "Switch to a workspace, or move the active window there with move",
+        "number": "Shorthand for workspace <num> [move]",
+        "open": "Open a panel, optionally on a subtab",
+        "toggle": "Open a panel, or close it if it is open",
+        "close": "Close any open overlay",
+        "airplane": "Toggle airplane mode (Wi-Fi and Bluetooth)",
+        "bar_autohide": "Toggle bar autohide",
+        "t_launcher": "App launcher",
+        "t_clipboard": "Clipboard history",
+        "t_network": "Network manager, optionally on a tab",
+        "t_volume": "Audio mixer and device picker",
+        "t_settings": "Settings, optionally on a tab",
+        "t_calendar": "Calendar, clock and schedule",
+        "t_music": "Media player controls",
+        "t_wallpaper": "Wallpaper picker",
+        "t_notifications": "Notification history",
+        "t_system": "System monitor and power controls"
+      },
+      "ipc": {
+        "call": "Call a method of a shell IPC target",
+        "show": "List the IPC targets and their methods"
+      },
+      "config": {
+        "get": "Print a setting. Keys use dots for nested values",
+        "set": "Change a setting. The value is read as JSON, otherwise as text",
+        "dump": "Print the whole settings file",
+        "path": "Print the settings file path",
+        "edit": "Open the settings file in $VISUAL or $EDITOR"
+      },
+      "info": {
+        "notifications": "Do not disturb",
+        "idle": "Idle state, caffeine, inhibitors and action timeouts",
+        "dock": "Dock visibility and autohide",
+        "sfx": "Whether interface sounds are muted",
+        "theme": "Active preset, wallpaper colors, themed apps and bundled presets",
+        "lang": "Active and available languages",
+        "wallpaper": "Current wallpaper path",
+        "monitors": "Active monitors with size and refresh rate",
+        "updates": "Installed version compared with the latest release",
+        "note": "Without a key, the whole group is printed as JSON."
+      },
+      "set": {
+        "dnd": "Do not disturb",
+        "caffeine": "Keep the screen awake",
+        "dock_enabled": "Show the dock",
+        "dock_autohide": "Hide the dock until it is hovered",
+        "sfx_mute": "Mute interface sounds",
+        "matugen": "Generate colors from the wallpaper",
+        "preset": "Apply a bundled preset and turn Matugen off",
+        "app": "Recolor an app with the shell palette",
+        "lang": "Change the interface language",
+        "wallpaper_path": "Set a wallpaper file",
+        "wallpaper_pick": "Pick a wallpaper from the wallpaper folder",
+        "wallpaper_playback": "Play or pause a video wallpaper",
+        "wallpaper_clear": "Remove the wallpaper",
+        "note_switch": "Switches without a value toggle.",
+        "note_screen": "The screen is a monitor name. Without one, every monitor changes.",
+        "note_transition": "Transitions: fade (default), wipe, circle, swipe, paint, wave, blinds, clock, hex, ink."
+      },
+      "trigger": {
+        "idle": "Run an idle action now",
+        "firstlaunch": "Run the first launch setup, or reset it so it runs again",
+        "theme_reload": "Reload the colors",
+        "theme_generate": "Generate colors from an image. The scheme is a Matugen scheme such as scheme-tonal-spot"
+      },
+      "timer": {
+        "start": "Start or resume. With a duration, start a new countdown",
+        "reset": "Stop and return to the preset length",
+        "set": "Stop and set a new preset length without starting",
+        "status": "Print the state as JSON, or one key: running, remaining, remainingMs, preset, presetMs"
+      },
+      "stopwatch": {
+        "lap": "Record a lap. Fails if the stopwatch is not running",
+        "reset": "Stop and clear the time and laps",
+        "status": "Print the state as JSON, or one key: running, elapsed, elapsedMs, laps"
+      },
+      "pomodoro": {
+        "start": "Start or resume the current phase",
+        "skip": "End the current phase and move to the next one",
+        "work": "Focus length in minutes",
+        "short": "Short break length in minutes",
+        "long": "Long break length in minutes",
+        "sessions": "Focus sessions before a long break",
+        "status": "Print the state as JSON, or one key: running, phase, remaining, remainingMs, session, work, short, long, sessions"
+      },
+      "lock": {
+        "static": "Lock right away, without the intro animation",
+        "reauth": "Restart password and fingerprint checks on the lock screen"
+      },
+      "redactor": {
+        "open": "Open the editor, optionally on a monitor with a widget selected"
+      },
+      "lock_redactor": {
+        "toggle": "Close the editor if it is open, otherwise open it (default)",
+        "open": "Open the editor, optionally on a monitor",
+        "close": "Close the editor"
+      },
+      "volume": {
+        "raise": "Raise the output volume by 5%",
+        "lower": "Lower the output volume by 5%",
+        "mute": "Mute or unmute the output",
+        "mic_raise": "Raise the microphone volume by 5%",
+        "mic_lower": "Lower the microphone volume by 5%",
+        "mic_mute": "Mute or unmute the microphone"
+      },
+      "brightness": {
+        "get": "Print the brightness in percent (default)",
+        "set": "Set the brightness in percent",
+        "raise": "Raise the brightness by 5%",
+        "lower": "Lower the brightness by 5%",
+        "backend": "Print the backend: backlight, ddc or none"
+      },
+      "weather": {
+        "current_temp": "Print the current temperature",
+        "current_icon": "Print the current weather icon",
+        "current_hex": "Print the current weather color",
+        "temp": "Print today's highest temperature",
+        "icon": "Print today's forecast icon",
+        "hex": "Print today's forecast color",
+        "json": "Print the forecast as JSON, refreshing it when it is old",
+        "getdata": "Download a fresh forecast",
+        "nav": "Show the next or previous day in the forecast",
+        "view_listener": "Print the shown forecast day now and on every change",
+        "unit": "Temperature unit: °C, °F or K",
+        "location": "Use these coordinates instead of the saved location"
+      },
+      "location": {
+        "refresh": "Look up the location again instead of using the saved one"
+      },
+      "location_manual": {
+        "coords": "Save these coordinates, find the place and time zone, and refresh the weather"
+      },
+      "screenshot": {
+        "full": "Capture the focused monitor right away",
+        "edit": "Open the capture in the Satty editor",
+        "record": "Start or stop a screen recording",
+        "scan_qr": "Scan the selected area for QR codes",
+        "ocr": "Copy the text in the selected area",
+        "color_picker": "Open the color picker",
+        "geometry": "Area to capture",
+        "backend": "Recording backend",
+        "desk_vol": "Desktop audio volume in recordings",
+        "desk_mute": "Mute desktop audio in recordings",
+        "mic_vol": "Microphone volume in recordings",
+        "mic_mute": "Mute the microphone in recordings",
+        "mic_dev": "Microphone to record",
+        "copy_color": "Copy a color and show it in a notification",
+        "color_formats": "Other formats of that color to show in the notification",
+        "quiet": "Copy the color without a notification",
+        "source": "Crop this captured image instead of capturing again",
+        "crop": "Area of the source image to keep",
+        "logical_size": "Screen size that the crop area refers to",
+        "note": "Without options, the selection overlay opens."
+      },
+      "gamma": {
+        "set": "Set the temperature (1000-10000 K). With auto, it is the night temperature of the day and night schedule",
+        "apply": "Change several outputs at once. The action is a temperature, reset or auto:<night temperature>",
+        "reset": "Go back to 6500 K and turn the schedule off",
+        "status": "Print running or stopped",
+        "start": "Start serpantinum-gamma if it is not running",
+        "stop": "Stop serpantinum-gamma",
+        "note_output": "Without an output, every output changes.",
+        "note_schedule": "Without coordinates, or with 0 0, the schedule switches to night at 19:00 and to day at 06:30."
+      }
+    }
   },
   "daemon": {
     "already_running": "Daemon is already running. Exiting...",

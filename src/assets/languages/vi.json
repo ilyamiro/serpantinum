@@ -2398,25 +2398,6 @@
     "error_shell_qml_not_found": "Lỗi: không tìm thấy đường dẫn đến shell.qml trong {DIR}",
     "error_unknown_command": "Lỗi: lệnh không xác định '{CMD}'.",
     "error_unknown_target": "Lỗi: mục tiêu không xác định '{TARGET}'.",
-    "launch_help": {
-      "usage": "Cách dùng: serpantinum launch <start> [đối số...]",
-      "description": "Khởi chạy trực tiếp các thành phần độc lập ở chế độ chạy.",
-      "available_targets": "Các mục tiêu khả dụng:",
-      "target_start": "Khởi chạy giao diện thiết lập ban đầu"
-    },
-    "msg_help": {
-      "usage": "Cách dùng: serpantinum msg <lệnh|không_gian_làm_việc> [đối số...]",
-      "description": "Gửi trực tiếp thông điệp quản lý bố cục, không gian làm việc và cửa sổ.",
-      "available_commands": "Các thông điệp khả dụng:",
-      "cmd_workspace": "Chuyển đến không gian làm việc <số> (thêm 'move' để chuyển cửa sổ đang hoạt động)",
-      "cmd_open": "Mở bảng giao diện quản lý (network, guide, wallpaper, applauncher)",
-      "cmd_toggle": "Bật/tắt bảng giao diện quản lý",
-      "cmd_close": "Đóng mọi lớp phủ shell đang hoạt động"
-    },
-    "ipc_help": {
-      "usage": "Cách dùng: serpantinum ipc call <mục_tiêu> <phương_thức> [đối số...]",
-      "description": "Gửi lệnh gọi IPC trực tiếp đến phiên bản quickshell đang chạy."
-    },
     "scripts": {
       "exit": "Kết thúc phiên đồ họa và thoát compositor",
       "lock": "Kích hoạt giao diện màn hình khóa",
@@ -2498,7 +2479,193 @@
     "pomodoro_desc": "Bắt đầu, tạm dừng hoặc bỏ qua các giai đoạn pomodoro và đổi thời lượng",
     "error_invalid_duration": "Lỗi: thời lượng không hợp lệ: {VALUE}. Dùng 25, 25m, 1h30m, 90s hoặc 05:00",
     "error_stopwatch_not_running": "Lỗi: đồng hồ bấm giờ không chạy",
-    "error_value_range": "Lỗi: {VALUE} nằm ngoài phạm vi, dùng từ {MIN} đến {MAX}"
+    "error_value_range": "Lỗi: {VALUE} nằm ngoài phạm vi, dùng từ {MIN} đến {MAX}",
+    "help": {
+      "arguments": "Đối số:",
+      "targets": "Mục tiêu:",
+      "details": "Chạy 'serpantinum <command> --help' để xem chi tiết về một lệnh.",
+      "more": "Chạy 'serpantinum {CMD} --help' để xem chi tiết.",
+      "start": "Bắt đầu hoặc tiếp tục",
+      "pause": "Tạm dừng",
+      "toggle": "Tạm dừng nếu đang chạy, nếu không thì bắt đầu",
+      "verbose": "In thông tin gỡ lỗi",
+      "monitor": "Màn hình sẽ dùng",
+      "duration": "25 (phút), 25m, 1h30m, 90s, 05:00 hoặc 1:30:00",
+      "notifications_clear": "Xóa mọi thông báo",
+      "launch": {
+        "start": "Chạy trình hướng dẫn thiết lập ban đầu"
+      },
+      "settings": {
+        "open": "Mở cài đặt, có thể ở một thẻ và thẻ con",
+        "toggle": "Đóng cài đặt nếu đang mở, nếu không thì mở",
+        "close": "Đóng cài đặt"
+      },
+      "msg": {
+        "workspace": "Chuyển sang không gian làm việc, hoặc dùng move để chuyển cửa sổ đang hoạt động tới đó",
+        "number": "Viết tắt của workspace <num> [move]",
+        "open": "Mở một bảng, có thể ở một thẻ con",
+        "toggle": "Mở một bảng, hoặc đóng nếu đang mở",
+        "close": "Đóng mọi lớp phủ đang mở",
+        "airplane": "Bật/tắt chế độ máy bay (Wi-Fi và Bluetooth)",
+        "bar_autohide": "Bật/tắt tự ẩn thanh",
+        "t_launcher": "Trình khởi chạy ứng dụng",
+        "t_clipboard": "Lịch sử bảng nhớ tạm",
+        "t_network": "Trình quản lý mạng, có thể ở một thẻ",
+        "t_volume": "Bộ trộn âm thanh và chọn thiết bị",
+        "t_settings": "Cài đặt, có thể ở một thẻ",
+        "t_calendar": "Lịch, đồng hồ và lịch trình",
+        "t_music": "Điều khiển trình phát đa phương tiện",
+        "t_wallpaper": "Trình chọn hình nền",
+        "t_notifications": "Lịch sử thông báo",
+        "t_system": "Giám sát hệ thống và điều khiển nguồn"
+      },
+      "ipc": {
+        "call": "Gọi một phương thức của mục tiêu IPC của shell",
+        "show": "Liệt kê các mục tiêu IPC và phương thức của chúng"
+      },
+      "config": {
+        "get": "In một cài đặt. Khóa lồng nhau được phân tách bằng dấu chấm",
+        "set": "Đổi một cài đặt. Giá trị được đọc dưới dạng JSON, nếu không thì dạng văn bản",
+        "dump": "In toàn bộ tệp cài đặt",
+        "path": "In đường dẫn tệp cài đặt",
+        "edit": "Mở tệp cài đặt trong $VISUAL hoặc $EDITOR"
+      },
+      "info": {
+        "notifications": "Không làm phiền",
+        "idle": "Trạng thái nhàn rỗi, caffeine, bộ chặn và thời gian chờ của các hành động",
+        "dock": "Hiển thị và tự ẩn dock",
+        "sfx": "Âm thanh giao diện có bị tắt không",
+        "theme": "Bộ mẫu đang dùng, màu hình nền, ứng dụng theo chủ đề và bộ mẫu có sẵn",
+        "lang": "Ngôn ngữ đang dùng và ngôn ngữ có sẵn",
+        "wallpaper": "Đường dẫn hình nền hiện tại",
+        "monitors": "Màn hình đang hoạt động với kích thước và tần số quét",
+        "updates": "Phiên bản đã cài so với bản phát hành mới nhất",
+        "note": "Không có khóa thì cả nhóm được in dưới dạng JSON."
+      },
+      "set": {
+        "dnd": "Không làm phiền",
+        "caffeine": "Giữ màn hình luôn sáng",
+        "dock_enabled": "Hiện dock",
+        "dock_autohide": "Ẩn dock cho tới khi di chuột qua",
+        "sfx_mute": "Tắt âm thanh giao diện",
+        "matugen": "Tạo màu từ hình nền",
+        "preset": "Áp dụng bộ mẫu có sẵn và tắt Matugen",
+        "app": "Tô lại màu ứng dụng bằng bảng màu của shell",
+        "lang": "Đổi ngôn ngữ giao diện",
+        "wallpaper_path": "Đặt một tệp làm hình nền",
+        "wallpaper_pick": "Chọn hình nền từ thư mục hình nền",
+        "wallpaper_playback": "Phát hoặc tạm dừng hình nền video",
+        "wallpaper_clear": "Gỡ hình nền",
+        "note_switch": "Công tắc không có giá trị sẽ được đảo trạng thái.",
+        "note_screen": "Màn hình là tên của một màn hình. Không có thì mọi màn hình đều thay đổi.",
+        "note_transition": "Hiệu ứng chuyển: fade (mặc định), wipe, circle, swipe, paint, wave, blinds, clock, hex, ink."
+      },
+      "trigger": {
+        "idle": "Chạy ngay một hành động nhàn rỗi",
+        "firstlaunch": "Chạy thiết lập ban đầu, hoặc đặt lại để nó chạy lại",
+        "theme_reload": "Tải lại màu",
+        "theme_generate": "Tạo màu từ một hình ảnh. Lược đồ là lược đồ Matugen như scheme-tonal-spot"
+      },
+      "timer": {
+        "start": "Bắt đầu hoặc tiếp tục. Có thời lượng thì bắt đầu đếm ngược mới",
+        "reset": "Dừng và trở về thời lượng đặt sẵn",
+        "set": "Dừng và đặt thời lượng mới mà không bắt đầu",
+        "status": "In trạng thái dưới dạng JSON, hoặc một khóa: running, remaining, remainingMs, preset, presetMs"
+      },
+      "stopwatch": {
+        "lap": "Ghi một vòng. Thất bại nếu đồng hồ bấm giờ không chạy",
+        "reset": "Dừng và xóa thời gian cùng các vòng",
+        "status": "In trạng thái dưới dạng JSON, hoặc một khóa: running, elapsed, elapsedMs, laps"
+      },
+      "pomodoro": {
+        "start": "Bắt đầu hoặc tiếp tục giai đoạn hiện tại",
+        "skip": "Kết thúc giai đoạn hiện tại và chuyển sang giai đoạn tiếp theo",
+        "work": "Thời lượng tập trung tính bằng phút",
+        "short": "Thời lượng nghỉ ngắn tính bằng phút",
+        "long": "Thời lượng nghỉ dài tính bằng phút",
+        "sessions": "Số phiên tập trung trước khi nghỉ dài",
+        "status": "In trạng thái dưới dạng JSON, hoặc một khóa: running, phase, remaining, remainingMs, session, work, short, long, sessions"
+      },
+      "lock": {
+        "static": "Khóa ngay, không có hoạt ảnh mở đầu",
+        "reauth": "Khởi động lại việc kiểm tra mật khẩu và vân tay trên màn hình khóa"
+      },
+      "redactor": {
+        "open": "Mở trình chỉnh sửa, có thể trên một màn hình với tiện ích được chọn"
+      },
+      "lock_redactor": {
+        "toggle": "Đóng trình chỉnh sửa nếu đang mở, nếu không thì mở (mặc định)",
+        "open": "Mở trình chỉnh sửa, có thể trên một màn hình",
+        "close": "Đóng trình chỉnh sửa"
+      },
+      "volume": {
+        "raise": "Tăng âm lượng đầu ra 5%",
+        "lower": "Giảm âm lượng đầu ra 5%",
+        "mute": "Tắt hoặc bật tiếng đầu ra",
+        "mic_raise": "Tăng âm lượng micrô 5%",
+        "mic_lower": "Giảm âm lượng micrô 5%",
+        "mic_mute": "Tắt hoặc bật micrô"
+      },
+      "brightness": {
+        "get": "In độ sáng theo phần trăm (mặc định)",
+        "set": "Đặt độ sáng theo phần trăm",
+        "raise": "Tăng độ sáng 5%",
+        "lower": "Giảm độ sáng 5%",
+        "backend": "In backend: backlight, ddc hoặc none"
+      },
+      "weather": {
+        "current_temp": "In nhiệt độ hiện tại",
+        "current_icon": "In biểu tượng thời tiết hiện tại",
+        "current_hex": "In màu thời tiết hiện tại",
+        "temp": "In nhiệt độ cao nhất hôm nay",
+        "icon": "In biểu tượng dự báo hôm nay",
+        "hex": "In màu dự báo hôm nay",
+        "json": "In dự báo dưới dạng JSON, làm mới nếu đã cũ",
+        "getdata": "Tải dự báo mới",
+        "nav": "Hiện ngày tiếp theo hoặc trước đó trong dự báo",
+        "view_listener": "In ngày dự báo đang hiện ngay bây giờ và mỗi khi thay đổi",
+        "unit": "Đơn vị nhiệt độ: °C, °F hoặc K",
+        "location": "Dùng các tọa độ này thay cho vị trí đã lưu"
+      },
+      "location": {
+        "refresh": "Tìm lại vị trí thay vì dùng vị trí đã lưu"
+      },
+      "location_manual": {
+        "coords": "Lưu các tọa độ này, tìm địa điểm và múi giờ, rồi làm mới thời tiết"
+      },
+      "screenshot": {
+        "full": "Chụp ngay màn hình đang được chọn",
+        "edit": "Mở ảnh chụp trong trình chỉnh sửa Satty",
+        "record": "Bắt đầu hoặc dừng quay màn hình",
+        "scan_qr": "Quét mã QR trong vùng đã chọn",
+        "ocr": "Sao chép văn bản trong vùng đã chọn",
+        "color_picker": "Mở trình chọn màu",
+        "geometry": "Vùng cần chụp",
+        "backend": "Backend quay",
+        "desk_vol": "Âm lượng âm thanh màn hình trong bản quay",
+        "desk_mute": "Tắt âm thanh màn hình trong bản quay",
+        "mic_vol": "Âm lượng micrô trong bản quay",
+        "mic_mute": "Tắt micrô trong bản quay",
+        "mic_dev": "Micrô cần ghi",
+        "copy_color": "Sao chép một màu và hiện nó trong thông báo",
+        "color_formats": "Các định dạng khác của màu đó để hiện trong thông báo",
+        "quiet": "Sao chép màu mà không có thông báo",
+        "source": "Cắt ảnh đã chụp này thay vì chụp lại",
+        "crop": "Vùng của ảnh gốc cần giữ",
+        "logical_size": "Kích thước màn hình mà vùng cắt dựa vào",
+        "note": "Không có tùy chọn thì trình chọn vùng sẽ mở."
+      },
+      "gamma": {
+        "set": "Đặt nhiệt độ (1000-10000 K). Với auto, đây là nhiệt độ ban đêm của lịch ngày và đêm",
+        "apply": "Đổi nhiều đầu ra cùng lúc. Hành động là một nhiệt độ, reset hoặc auto:<nhiệt độ ban đêm>",
+        "reset": "Trở về 6500 K và tắt lịch",
+        "status": "In running hoặc stopped",
+        "start": "Khởi động serpantinum-gamma nếu nó chưa chạy",
+        "stop": "Dừng serpantinum-gamma",
+        "note_output": "Không có đầu ra thì mọi đầu ra đều thay đổi.",
+        "note_schedule": "Không có tọa độ, hoặc với 0 0, lịch chuyển sang đêm lúc 19:00 và sang ngày lúc 06:30."
+      }
+    }
   },
   "daemon": {
     "already_running": "Daemon đang chạy rồi. Đang thoát...",

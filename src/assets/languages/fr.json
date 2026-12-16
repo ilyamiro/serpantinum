@@ -2398,25 +2398,6 @@
     "error_shell_qml_not_found": "Erreur : impossible de résoudre le chemin vers shell.qml dans {DIR}",
     "error_unknown_command": "Erreur : commande inconnue '{CMD}'.",
     "error_unknown_target": "Erreur : cible inconnue '{TARGET}'.",
-    "launch_help": {
-      "usage": "Utilisation : serpantinum launch <start> [arguments...]",
-      "description": "Lancer des composants autonomes directement en mode exécutable.",
-      "available_targets": "Cibles disponibles :",
-      "target_start": "Lancer l'interface de configuration initiale"
-    },
-    "msg_help": {
-      "usage": "Utilisation : serpantinum msg <commande|espace_de_travail> [arguments...]",
-      "description": "Envoyer directement des messages de disposition, d'espace de travail et de gestion des fenêtres.",
-      "available_commands": "Messages disponibles :",
-      "cmd_workspace": "Basculer vers l'espace de travail <num> (ajoutez 'move' pour déplacer la fenêtre active)",
-      "cmd_open": "Ouvrir un panneau d'interface géré (network, guide, wallpaper, applauncher)",
-      "cmd_toggle": "Basculer l'affichage d'un panneau d'interface géré",
-      "cmd_close": "Fermer toute surimpression active du shell"
-    },
-    "ipc_help": {
-      "usage": "Utilisation : serpantinum ipc call <cible> <méthode> [arguments...]",
-      "description": "Envoyer un appel IPC directement à l'instance quickshell en cours d'exécution."
-    },
     "scripts": {
       "exit": "Mettre fin à la session graphique et quitter le compositeur",
       "lock": "Activer l'écran de verrouillage",
@@ -2498,7 +2479,193 @@
     "pomodoro_desc": "Démarrer, mettre en pause ou passer les phases pomodoro et modifier leur durée",
     "error_invalid_duration": "Erreur : durée invalide : {VALUE}. Utilisez 25, 25m, 1h30m, 90s ou 05:00",
     "error_stopwatch_not_running": "Erreur : le chronomètre n'est pas en marche",
-    "error_value_range": "Erreur : {VALUE} est hors limites, utilisez {MIN} à {MAX}"
+    "error_value_range": "Erreur : {VALUE} est hors limites, utilisez {MIN} à {MAX}",
+    "help": {
+      "arguments": "Arguments :",
+      "targets": "Cibles :",
+      "details": "Lancez 'serpantinum <command> --help' pour les détails d'une commande.",
+      "more": "Lancez 'serpantinum {CMD} --help' pour les détails.",
+      "start": "Démarrer ou reprendre",
+      "pause": "Mettre en pause",
+      "toggle": "Mettre en pause s'il tourne, sinon démarrer",
+      "verbose": "Afficher les informations de débogage",
+      "monitor": "Écran à utiliser",
+      "duration": "25 (minutes), 25m, 1h30m, 90s, 05:00 ou 1:30:00",
+      "notifications_clear": "Effacer toutes les notifications",
+      "launch": {
+        "start": "Lancer l'assistant de première configuration"
+      },
+      "settings": {
+        "open": "Ouvrir les paramètres, éventuellement sur un onglet et un sous-onglet",
+        "toggle": "Fermer les paramètres s'ils sont ouverts, sinon les ouvrir",
+        "close": "Fermer les paramètres"
+      },
+      "msg": {
+        "workspace": "Aller sur un espace de travail, ou y déplacer la fenêtre active avec move",
+        "number": "Raccourci pour workspace <num> [move]",
+        "open": "Ouvrir un panneau, éventuellement sur un sous-onglet",
+        "toggle": "Ouvrir un panneau, ou le fermer s'il est ouvert",
+        "close": "Fermer toute superposition ouverte",
+        "airplane": "Activer ou désactiver le mode avion (Wi-Fi et Bluetooth)",
+        "bar_autohide": "Activer ou désactiver le masquage automatique de la barre",
+        "t_launcher": "Lanceur d'applications",
+        "t_clipboard": "Historique du presse-papiers",
+        "t_network": "Gestionnaire réseau, éventuellement sur un onglet",
+        "t_volume": "Mélangeur audio et choix du périphérique",
+        "t_settings": "Paramètres, éventuellement sur un onglet",
+        "t_calendar": "Calendrier, horloge et agenda",
+        "t_music": "Commandes du lecteur multimédia",
+        "t_wallpaper": "Sélecteur de fonds d'écran",
+        "t_notifications": "Historique des notifications",
+        "t_system": "Moniteur système et commandes d'alimentation"
+      },
+      "ipc": {
+        "call": "Appeler une méthode d'une cible IPC du shell",
+        "show": "Lister les cibles IPC et leurs méthodes"
+      },
+      "config": {
+        "get": "Afficher un paramètre. Les clés imbriquées sont séparées par des points",
+        "set": "Modifier un paramètre. La valeur est lue comme JSON, sinon comme texte",
+        "dump": "Afficher tout le fichier de paramètres",
+        "path": "Afficher le chemin du fichier de paramètres",
+        "edit": "Ouvrir le fichier de paramètres dans $VISUAL ou $EDITOR"
+      },
+      "info": {
+        "notifications": "Ne pas déranger",
+        "idle": "État d'inactivité, caféine, inhibiteurs et délais des actions",
+        "dock": "Visibilité et masquage automatique du dock",
+        "sfx": "Si les sons de l'interface sont coupés",
+        "theme": "Préréglage actif, couleurs du fond d'écran, applications thémées et préréglages inclus",
+        "lang": "Langue active et langues disponibles",
+        "wallpaper": "Chemin du fond d'écran actuel",
+        "monitors": "Écrans actifs avec taille et fréquence de rafraîchissement",
+        "updates": "Version installée comparée à la dernière version",
+        "note": "Sans clé, tout le groupe est affiché en JSON."
+      },
+      "set": {
+        "dnd": "Ne pas déranger",
+        "caffeine": "Garder l'écran allumé",
+        "dock_enabled": "Afficher le dock",
+        "dock_autohide": "Masquer le dock jusqu'au survol",
+        "sfx_mute": "Couper les sons de l'interface",
+        "matugen": "Générer les couleurs à partir du fond d'écran",
+        "preset": "Appliquer un préréglage inclus et désactiver Matugen",
+        "app": "Recolorer une application avec la palette du shell",
+        "lang": "Changer la langue de l'interface",
+        "wallpaper_path": "Définir un fichier comme fond d'écran",
+        "wallpaper_pick": "Choisir un fond d'écran dans le dossier des fonds d'écran",
+        "wallpaper_playback": "Lire ou mettre en pause un fond d'écran vidéo",
+        "wallpaper_clear": "Retirer le fond d'écran",
+        "note_switch": "Les interrupteurs sans valeur basculent.",
+        "note_screen": "L'écran est un nom de moniteur. Sans lui, tous les écrans changent.",
+        "note_transition": "Transitions : fade (par défaut), wipe, circle, swipe, paint, wave, blinds, clock, hex, ink."
+      },
+      "trigger": {
+        "idle": "Lancer une action d'inactivité maintenant",
+        "firstlaunch": "Lancer la première configuration, ou la réinitialiser pour qu'elle se relance",
+        "theme_reload": "Recharger les couleurs",
+        "theme_generate": "Générer des couleurs à partir d'une image. Le schéma est un schéma Matugen comme scheme-tonal-spot"
+      },
+      "timer": {
+        "start": "Démarrer ou reprendre. Avec une durée, lance un nouveau compte à rebours",
+        "reset": "Arrêter et revenir à la durée prédéfinie",
+        "set": "Arrêter et définir une nouvelle durée prédéfinie sans démarrer",
+        "status": "Afficher l'état en JSON, ou une clé : running, remaining, remainingMs, preset, presetMs"
+      },
+      "stopwatch": {
+        "lap": "Enregistrer un tour. Échoue si le chronomètre ne tourne pas",
+        "reset": "Arrêter et effacer le temps et les tours",
+        "status": "Afficher l'état en JSON, ou une clé : running, elapsed, elapsedMs, laps"
+      },
+      "pomodoro": {
+        "start": "Démarrer ou reprendre la phase en cours",
+        "skip": "Terminer la phase en cours et passer à la suivante",
+        "work": "Durée de concentration en minutes",
+        "short": "Durée de la pause courte en minutes",
+        "long": "Durée de la pause longue en minutes",
+        "sessions": "Sessions de concentration avant une pause longue",
+        "status": "Afficher l'état en JSON, ou une clé : running, phase, remaining, remainingMs, session, work, short, long, sessions"
+      },
+      "lock": {
+        "static": "Verrouiller tout de suite, sans l'animation d'introduction",
+        "reauth": "Relancer la vérification du mot de passe et de l'empreinte sur l'écran de verrouillage"
+      },
+      "redactor": {
+        "open": "Ouvrir l'éditeur, éventuellement sur un écran avec un widget sélectionné"
+      },
+      "lock_redactor": {
+        "toggle": "Fermer l'éditeur s'il est ouvert, sinon l'ouvrir (par défaut)",
+        "open": "Ouvrir l'éditeur, éventuellement sur un écran",
+        "close": "Fermer l'éditeur"
+      },
+      "volume": {
+        "raise": "Augmenter le volume de sortie de 5%",
+        "lower": "Baisser le volume de sortie de 5%",
+        "mute": "Couper ou rétablir le son de sortie",
+        "mic_raise": "Augmenter le volume du micro de 5%",
+        "mic_lower": "Baisser le volume du micro de 5%",
+        "mic_mute": "Couper ou rétablir le micro"
+      },
+      "brightness": {
+        "get": "Afficher la luminosité en pourcentage (par défaut)",
+        "set": "Définir la luminosité en pourcentage",
+        "raise": "Augmenter la luminosité de 5%",
+        "lower": "Baisser la luminosité de 5%",
+        "backend": "Afficher le backend : backlight, ddc ou none"
+      },
+      "weather": {
+        "current_temp": "Afficher la température actuelle",
+        "current_icon": "Afficher l'icône de la météo actuelle",
+        "current_hex": "Afficher la couleur de la météo actuelle",
+        "temp": "Afficher la température maximale du jour",
+        "icon": "Afficher l'icône des prévisions du jour",
+        "hex": "Afficher la couleur des prévisions du jour",
+        "json": "Afficher les prévisions en JSON, en les actualisant si elles sont anciennes",
+        "getdata": "Télécharger de nouvelles prévisions",
+        "nav": "Afficher le jour suivant ou précédent des prévisions",
+        "view_listener": "Afficher le jour de prévision affiché maintenant et à chaque changement",
+        "unit": "Unité de température : °C, °F ou K",
+        "location": "Utiliser ces coordonnées au lieu de la position enregistrée"
+      },
+      "location": {
+        "refresh": "Rechercher à nouveau la position au lieu d'utiliser celle enregistrée"
+      },
+      "location_manual": {
+        "coords": "Enregistrer ces coordonnées, trouver le lieu et le fuseau horaire, et actualiser la météo"
+      },
+      "screenshot": {
+        "full": "Capturer tout de suite l'écran actif",
+        "edit": "Ouvrir la capture dans l'éditeur Satty",
+        "record": "Démarrer ou arrêter un enregistrement d'écran",
+        "scan_qr": "Chercher des codes QR dans la zone sélectionnée",
+        "ocr": "Copier le texte de la zone sélectionnée",
+        "color_picker": "Ouvrir la pipette",
+        "geometry": "Zone à capturer",
+        "backend": "Backend d'enregistrement",
+        "desk_vol": "Volume du son du bureau dans les enregistrements",
+        "desk_mute": "Couper le son du bureau dans les enregistrements",
+        "mic_vol": "Volume du micro dans les enregistrements",
+        "mic_mute": "Couper le micro dans les enregistrements",
+        "mic_dev": "Micro à enregistrer",
+        "copy_color": "Copier une couleur et l'afficher dans une notification",
+        "color_formats": "Autres formats de cette couleur à afficher dans la notification",
+        "quiet": "Copier la couleur sans notification",
+        "source": "Recadrer cette image déjà capturée au lieu de recapturer",
+        "crop": "Zone de l'image source à garder",
+        "logical_size": "Taille d'écran à laquelle se rapporte la zone de recadrage",
+        "note": "Sans option, la sélection de zone s'ouvre."
+      },
+      "gamma": {
+        "set": "Définir la température (1000-10000 K). Avec auto, c'est la température de nuit du programme jour et nuit",
+        "apply": "Modifier plusieurs sorties à la fois. L'action est une température, reset ou auto:<température de nuit>",
+        "reset": "Revenir à 6500 K et désactiver le programme",
+        "status": "Afficher running ou stopped",
+        "start": "Démarrer serpantinum-gamma s'il ne tourne pas",
+        "stop": "Arrêter serpantinum-gamma",
+        "note_output": "Sans sortie, toutes les sorties changent.",
+        "note_schedule": "Sans coordonnées, ou avec 0 0, le programme passe en nuit à 19:00 et en jour à 06:30."
+      }
+    }
   },
   "daemon": {
     "already_running": "Le démon est déjà en cours d'exécution. Arrêt...",

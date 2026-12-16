@@ -36,6 +36,12 @@ log() {
 }
 
 usage() {
+    local help_dir="${SERPANTINUM_DIR:+$SERPANTINUM_DIR/scripts}"
+    [ -f "$help_dir/cli_help.sh" ] || help_dir="$(dirname "$(realpath "${BASH_SOURCE[0]}")")"
+    set +eu
+    source "$help_dir/i18n.sh"
+    source "$help_dir/cli_help.sh"
+    cli_help gamma >&2
     exit 1
 }
 

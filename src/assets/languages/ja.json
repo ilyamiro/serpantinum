@@ -777,25 +777,6 @@
     "error_shell_qml_not_found": "エラー: {DIR} 内で shell.qml へのパスを解決できませんでした",
     "error_unknown_command": "エラー: 不明なコマンド '{CMD}' です。",
     "error_unknown_target": "エラー: 不明な対象 '{TARGET}' です。",
-    "launch_help": {
-      "usage": "使用法: serpantinum launch <start> [引数...]",
-      "description": "ランナーモードでスタンドアロンコンポーネントを直接起動します。",
-      "available_targets": "利用可能な対象:",
-      "target_start": "初期設定インターフェースを起動"
-    },
-    "msg_help": {
-      "usage": "使用法: serpantinum msg <command|workspace> [引数...]",
-      "description": "レイアウト、ワークスペース、ウィンドウ管理メッセージを直接送信します。",
-      "available_commands": "利用可能なメッセージ:",
-      "cmd_workspace": "ワークスペース <num> に切り替え ('move' を付加するとアクティブウィンドウを移動)",
-      "cmd_open": "管理対象のUIパネルを開く (network, guide, wallpaper, applauncher)",
-      "cmd_toggle": "管理対象のUIパネルの表示を切り替える",
-      "cmd_close": "アクティブなシェルオーバーレイを閉じる"
-    },
-    "ipc_help": {
-      "usage": "使用法: serpantinum ipc call <target> <method> [引数...]",
-      "description": "実行中の quickshell インスタンスに直接 IPC 呼び出しを送信します。"
-    },
     "scripts": {
       "exit": "グラフィカルセッションを終了してコンポジターを抜ける",
       "lock": "ロック画面を起動",
@@ -877,7 +858,193 @@
     "pomodoro_desc": "ポモドーロのフェーズを開始、一時停止、スキップし、長さを変更",
     "error_invalid_duration": "エラー: 無効な時間: {VALUE}。25、25m、1h30m、90s、05:00 の形式を使用してください",
     "error_stopwatch_not_running": "エラー: ストップウォッチは動作していません",
-    "error_value_range": "エラー: {VALUE} は範囲外です。{MIN}〜{MAX} を使用してください"
+    "error_value_range": "エラー: {VALUE} は範囲外です。{MIN}〜{MAX} を使用してください",
+    "help": {
+      "arguments": "引数:",
+      "targets": "対象:",
+      "details": "コマンドの詳細は 'serpantinum <command> --help' を実行してください。",
+      "more": "詳細は 'serpantinum {CMD} --help' を実行してください。",
+      "start": "開始または再開",
+      "pause": "一時停止",
+      "toggle": "実行中なら一時停止、そうでなければ開始",
+      "verbose": "デバッグ出力を表示",
+      "monitor": "使用するモニター",
+      "duration": "25 (分)、25m、1h30m、90s、05:00 または 1:30:00",
+      "notifications_clear": "すべての通知を消去",
+      "launch": {
+        "start": "初期設定ウィザードを実行"
+      },
+      "settings": {
+        "open": "設定を開く (タブとサブタブも指定可能)",
+        "toggle": "設定が開いていれば閉じ、そうでなければ開く",
+        "close": "設定を閉じる"
+      },
+      "msg": {
+        "workspace": "ワークスペースを切り替える。move を付けるとアクティブなウィンドウを移動",
+        "number": "workspace <num> [move] の省略形",
+        "open": "パネルを開く (サブタブも指定可能)",
+        "toggle": "パネルを開く。開いていれば閉じる",
+        "close": "開いているオーバーレイを閉じる",
+        "airplane": "機内モードを切り替える (Wi-Fi と Bluetooth)",
+        "bar_autohide": "バーの自動非表示を切り替える",
+        "t_launcher": "アプリランチャー",
+        "t_clipboard": "クリップボード履歴",
+        "t_network": "ネットワーク管理 (タブも指定可能)",
+        "t_volume": "オーディオミキサーとデバイス選択",
+        "t_settings": "設定 (タブも指定可能)",
+        "t_calendar": "カレンダー、時計、予定",
+        "t_music": "メディアプレーヤーの操作",
+        "t_wallpaper": "壁紙ピッカー",
+        "t_notifications": "通知履歴",
+        "t_system": "システムモニターと電源操作"
+      },
+      "ipc": {
+        "call": "シェルの IPC 対象のメソッドを呼び出す",
+        "show": "IPC 対象とそのメソッドを一覧表示"
+      },
+      "config": {
+        "get": "設定を表示する。入れ子のキーはドットで区切る",
+        "set": "設定を変更する。値は JSON として、無理ならテキストとして読み込まれる",
+        "dump": "設定ファイル全体を表示",
+        "path": "設定ファイルのパスを表示",
+        "edit": "設定ファイルを $VISUAL または $EDITOR で開く"
+      },
+      "info": {
+        "notifications": "おやすみモード",
+        "idle": "アイドル状態、カフェイン、抑制要因、各アクションのタイムアウト",
+        "dock": "Dock の表示と自動非表示",
+        "sfx": "インターフェース音がミュートされているか",
+        "theme": "有効なプリセット、壁紙の色、テーマ対象のアプリ、同梱のプリセット",
+        "lang": "現在の言語と利用可能な言語",
+        "wallpaper": "現在の壁紙のパス",
+        "monitors": "有効なモニターとサイズ、リフレッシュレート",
+        "updates": "インストール済みのバージョンと最新リリースの比較",
+        "note": "キーを指定しない場合、グループ全体を JSON で表示します。"
+      },
+      "set": {
+        "dnd": "おやすみモード",
+        "caffeine": "画面をスリープさせない",
+        "dock_enabled": "Dock を表示",
+        "dock_autohide": "カーソルを合わせるまで Dock を隠す",
+        "sfx_mute": "インターフェース音をミュート",
+        "matugen": "壁紙から色を生成",
+        "preset": "同梱のプリセットを適用して Matugen をオフにする",
+        "app": "シェルのパレットでアプリを再配色",
+        "lang": "インターフェースの言語を変更",
+        "wallpaper_path": "ファイルを壁紙に設定",
+        "wallpaper_pick": "壁紙フォルダーから壁紙を選ぶ",
+        "wallpaper_playback": "動画壁紙を再生または一時停止",
+        "wallpaper_clear": "壁紙を削除",
+        "note_switch": "値のないスイッチは切り替わります。",
+        "note_screen": "画面はモニター名です。省略するとすべてのモニターが変わります。",
+        "note_transition": "トランジション: fade (既定)、wipe、circle、swipe、paint、wave、blinds、clock、hex、ink。"
+      },
+      "trigger": {
+        "idle": "アイドル時のアクションを今すぐ実行",
+        "firstlaunch": "初期設定を実行する。または再び実行されるようにリセットする",
+        "theme_reload": "色を再読み込み",
+        "theme_generate": "画像から色を生成する。スキームは scheme-tonal-spot などの Matugen のスキーム"
+      },
+      "timer": {
+        "start": "開始または再開。時間を指定すると新しいカウントダウンを開始",
+        "reset": "停止して設定時間に戻す",
+        "set": "開始せずに停止して新しい設定時間を指定",
+        "status": "状態を JSON で表示、または 1 つのキー: running、remaining、remainingMs、preset、presetMs"
+      },
+      "stopwatch": {
+        "lap": "ラップを記録する。ストップウォッチが動いていないと失敗",
+        "reset": "停止して時間とラップを消去",
+        "status": "状態を JSON で表示、または 1 つのキー: running、elapsed、elapsedMs、laps"
+      },
+      "pomodoro": {
+        "start": "現在のフェーズを開始または再開",
+        "skip": "現在のフェーズを終えて次へ進む",
+        "work": "集中時間 (分)",
+        "short": "短い休憩の長さ (分)",
+        "long": "長い休憩の長さ (分)",
+        "sessions": "長い休憩までの集中セッション数",
+        "status": "状態を JSON で表示、または 1 つのキー: running、phase、remaining、remainingMs、session、work、short、long、sessions"
+      },
+      "lock": {
+        "static": "導入アニメーションなしですぐにロック",
+        "reauth": "ロック画面でパスワードと指紋の確認をやり直す"
+      },
+      "redactor": {
+        "open": "エディターを開く (モニターと選択するウィジェットも指定可能)"
+      },
+      "lock_redactor": {
+        "toggle": "エディターが開いていれば閉じ、そうでなければ開く (既定)",
+        "open": "エディターを開く (モニターも指定可能)",
+        "close": "エディターを閉じる"
+      },
+      "volume": {
+        "raise": "出力の音量を 5% 上げる",
+        "lower": "出力の音量を 5% 下げる",
+        "mute": "出力のミュートを切り替える",
+        "mic_raise": "マイクの音量を 5% 上げる",
+        "mic_lower": "マイクの音量を 5% 下げる",
+        "mic_mute": "マイクのミュートを切り替える"
+      },
+      "brightness": {
+        "get": "明るさをパーセントで表示 (既定)",
+        "set": "明るさをパーセントで設定",
+        "raise": "明るさを 5% 上げる",
+        "lower": "明るさを 5% 下げる",
+        "backend": "バックエンドを表示: backlight、ddc または none"
+      },
+      "weather": {
+        "current_temp": "現在の気温を表示",
+        "current_icon": "現在の天気アイコンを表示",
+        "current_hex": "現在の天気の色を表示",
+        "temp": "今日の最高気温を表示",
+        "icon": "今日の予報アイコンを表示",
+        "hex": "今日の予報の色を表示",
+        "json": "予報を JSON で表示し、古ければ更新",
+        "getdata": "最新の予報をダウンロード",
+        "nav": "予報の次の日または前の日を表示",
+        "view_listener": "表示中の予報の日を今と変更のたびに表示",
+        "unit": "気温の単位: °C、°F または K",
+        "location": "保存済みの位置の代わりにこの座標を使う"
+      },
+      "location": {
+        "refresh": "保存済みの位置を使わずに位置を調べ直す"
+      },
+      "location_manual": {
+        "coords": "この座標を保存し、地名とタイムゾーンを調べて天気を更新"
+      },
+      "screenshot": {
+        "full": "フォーカス中のモニターをすぐにキャプチャ",
+        "edit": "キャプチャを Satty エディターで開く",
+        "record": "画面録画を開始または停止",
+        "scan_qr": "選択範囲の QR コードを読み取る",
+        "ocr": "選択範囲のテキストをコピー",
+        "color_picker": "カラーピッカーを開く",
+        "geometry": "キャプチャする範囲",
+        "backend": "録画のバックエンド",
+        "desk_vol": "録画中のデスクトップ音声の音量",
+        "desk_mute": "録画中のデスクトップ音声をミュート",
+        "mic_vol": "録画中のマイク音量",
+        "mic_mute": "録画中のマイクをミュート",
+        "mic_dev": "録音するマイク",
+        "copy_color": "色をコピーして通知に表示",
+        "color_formats": "通知に表示するその色の他の形式",
+        "quiet": "通知なしで色をコピー",
+        "source": "撮り直さずにキャプチャ済みのこの画像を切り抜く",
+        "crop": "残す元画像の範囲",
+        "logical_size": "切り抜き範囲の基準となる画面サイズ",
+        "note": "オプションなしでは範囲選択が開きます。"
+      },
+      "gamma": {
+        "set": "色温度を設定 (1000-10000 K)。auto では昼夜スケジュールの夜の色温度になる",
+        "apply": "複数の出力を一度に変更。アクションは色温度、reset または auto:<夜の色温度>",
+        "reset": "6500 K に戻してスケジュールをオフにする",
+        "status": "running または stopped を表示",
+        "start": "serpantinum-gamma が動いていなければ起動",
+        "stop": "serpantinum-gamma を停止",
+        "note_output": "出力を省略するとすべての出力が変わります。",
+        "note_schedule": "座標がない場合や 0 0 の場合、スケジュールは 19:00 に夜、06:30 に昼へ切り替わります。"
+      }
+    }
   },
   "daemon": {
     "already_running": "デーモンは既に実行中です。終了します...",

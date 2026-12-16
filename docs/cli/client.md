@@ -31,6 +31,8 @@ slug: /cli/client
 - `-V, --version`: Print installed version and exit.
 - `-h, --help`: Show usage help and exit.
 
+Every command also takes `-h` or `--help`, anywhere after the command name. It prints the command's arguments in the shell's language and runs nothing, so `serpantinum reboot --help` is safe. Add a topic to narrow it down: `serpantinum set wallpaper --help` lists only the wallpaper arguments. A command given wrong arguments prints its usage and points to its help.
+
 ## Commands
 
 ### `msg`
@@ -85,6 +87,7 @@ Runs standalone interface components in runner mode:
 
 Sends raw IPC calls directly to the running shell:
 
+- `serpantinum ipc show`: List the IPC targets and their methods.
 - `serpantinum ipc call <target> <method> [args...]`: Forward call to target object.
   - `ipc call main handleCommand <cmd> <target> <arg>`: Dispatch generic UI command.
   - `ipc call main forceReload`: Force reload shell components.
@@ -150,7 +153,7 @@ Changes a setting. Switches take `on`, `off` or `toggle` and default to `toggle`
 - `serpantinum set theme preset <name>`: Apply a bundled preset and turn Matugen off.
 - `serpantinum set theme app <id> [on|off|toggle]`: Recolor an app with the shell palette. See [App theming](../configure/AppTheming.md).
 - `serpantinum set lang <code>`
-- `serpantinum set wallpaper <path|random|next|prev|play|pause|clear> [screen]`: `screen` is a monitor name and defaults to `all`. A path may also take a transition after the screen.
+- `serpantinum set wallpaper <path|random|next|prev|play|pause|clear> [screen]`: `screen` is a monitor name and defaults to `all`. A path may also take a transition after the screen: `fade` (default), `wipe`, `circle`, `swipe`, `paint`, `wave`, `blinds`, `clock`, `hex` or `ink`.
 
 ### `trigger`
 
@@ -160,7 +163,7 @@ Runs a one-off action:
 - `serpantinum trigger notifications clear`: Clear all notifications.
 - `serpantinum trigger firstlaunch <trigger|reset>`: Run or reset the first launch setup.
 - `serpantinum trigger theme reload`: Reload colors.
-- `serpantinum trigger theme generate <image> [mode] [scheme]`: Generate colors from an image.
+- `serpantinum trigger theme generate <image> [dark|light] [scheme]`: Generate colors from an image. `scheme` is a Matugen scheme such as `scheme-tonal-spot`.
 
 ## Timers
 
@@ -212,6 +215,7 @@ Captures screen images, records video, or decodes QR codes:
 - `serpantinum screenshot --edit`: Open screenshot in Satty image editor.
 - `serpantinum screenshot --record`: Toggle screen video recording (start or stop).
 - `serpantinum screenshot --scan-qr`: Scan selected region for QR codes.
+- `serpantinum screenshot --ocr`: Copy the text in the selected region.
 - `serpantinum screenshot --color-picker`: Open the screen color picker directly.
 - `serpantinum screenshot --geometry <X,Y WxH>`: Set capture crop region.
 - `serpantinum screenshot --monitor <name>`: Set target monitor output.
@@ -221,6 +225,13 @@ Captures screen images, records video, or decodes QR codes:
 - `serpantinum screenshot --mic-vol <0.0-1.0>`: Set microphone audio volume multiplier.
 - `serpantinum screenshot --mic-mute <true|false>`: Mute microphone audio in recording.
 - `serpantinum screenshot --mic-dev <name>`: Set microphone input device name.
+
+The screenshot overlay also uses these:
+
+- `serpantinum screenshot --copy-color <value>`: Copy a color and show it in a notification.
+- `serpantinum screenshot --color-hex <value>`, `--color-rgb <value>`, `--color-hsl <value>`: Other formats of that color to show in the notification.
+- `serpantinum screenshot --quiet`: Copy the color without a notification.
+- `serpantinum screenshot --source <image> --crop <X,Y WxH> --logical-size <WxH>`: Crop an image that was already captured instead of capturing again. The crop region refers to a screen of the logical size.
 
 ### `colorpicker`
 
@@ -249,7 +260,6 @@ Controls display backlight and external monitor brightness:
 - `serpantinum brightness raise`: Increase brightness by 5%.
 - `serpantinum brightness lower`: Decrease brightness by 5%.
 - `serpantinum brightness backend`: Print active backend (`backlight`, `ddc`, or `none`).
-- `serpantinum brightness watch`: Watch backlight changes with inotify.
 
 ### `weather`
 
@@ -289,6 +299,7 @@ Sets geographic coordinates manually:
 Controls color temperature and the day/night schedule through [serpantinum-gamma](https://github.com/ilyamiro/serpantinum-gamma), which it starts when needed. Serpantinum stops it on exit, and the compositor then restores normal colors.
 
 - `serpantinum gamma set <temperature> [output] [mode] [latitude] [longitude]`: Set temperature (1000-10000K) manually (`mode=manual`), or use it as the night temperature of the solar schedule (`mode=auto`). Without coordinates, or with `0 0`, the schedule fades to night at 19:00 and to day at 06:30. Without an output, every output is changed.
+- `serpantinum gamma apply <latitude> <longitude> <[output=]action>...`: Change several outputs at once. Each action is a temperature, `reset` or `auto:<night temperature>`.
 - `serpantinum gamma reset [output]`: Reset color temperature to 6500K daylight neutral and turn the schedule off.
 - `serpantinum gamma status [output]`: Print status (`running` or `stopped`).
 - `serpantinum gamma start`: Start serpantinum-gamma if it is not running.
@@ -300,6 +311,8 @@ Controls color temperature and the day/night schedule through [serpantinum-gamma
 Activates lock screen:
 
 - `serpantinum lock`: Trigger lock screen interface immediately.
+- `serpantinum lock --static`: Lock right away, without the intro animation.
+- `serpantinum lock --reauth`: Restart password and fingerprint checks on the lock screen.
 
 ### `redactor`
 

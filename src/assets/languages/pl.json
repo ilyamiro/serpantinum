@@ -783,25 +783,6 @@
     "error_shell_qml_not_found": "Błąd: nie można odnaleźć ścieżki do shell.qml w {DIR}",
     "error_unknown_command": "Błąd: nieznane polecenie '{CMD}'.",
     "error_unknown_target": "Błąd: nieznany cel '{TARGET}'.",
-    "launch_help": {
-      "usage": "Użycie: serpantinum launch <start> [argumenty...]",
-      "description": "Uruchom komponenty bezpośrednio w trybie wykonawczym.",
-      "available_targets": "Dostępne cele:",
-      "target_start": "Uruchom interfejs konfiguracji startowej"
-    },
-    "msg_help": {
-      "usage": "Użycie: serpantinum msg <polecenie|workspace> [argumenty...]",
-      "description": "Wysyłaj polecenia układu, obszarów roboczych i zarządzania oknami bezpośrednio.",
-      "available_commands": "Dostępne komunikaty:",
-      "cmd_workspace": "Przełącz na obszar roboczy <num> (dodaj 'move', aby przenieść aktywne okno)",
-      "cmd_open": "Otwórz zarządzany panel UI (network, guide, wallpaper, applauncher)",
-      "cmd_toggle": "Przełącz widoczność zarządzanego panelu UI",
-      "cmd_close": "Zamknij każdą aktywną nakładkę powłoki"
-    },
-    "ipc_help": {
-      "usage": "Użycie: serpantinum ipc call <cel> <metoda> [argumenty...]",
-      "description": "Wyślij wywołanie IPC bezpośrednio do uruchomionej instancji quickshell."
-    },
     "scripts": {
       "exit": "Zakończ sesję graficzną i zamknij kompozytor",
       "lock": "Aktywuj interfejs blokady ekranu",
@@ -883,7 +864,193 @@
     "pomodoro_desc": "Uruchom, wstrzymaj lub pomiń fazy pomodoro i zmień ich długość",
     "error_invalid_duration": "Błąd: nieprawidłowy czas: {VALUE}. Użyj 25, 25m, 1h30m, 90s lub 05:00",
     "error_stopwatch_not_running": "Błąd: stoper nie jest uruchomiony",
-    "error_value_range": "Błąd: {VALUE} jest poza zakresem, użyj od {MIN} do {MAX}"
+    "error_value_range": "Błąd: {VALUE} jest poza zakresem, użyj od {MIN} do {MAX}",
+    "help": {
+      "arguments": "Argumenty:",
+      "targets": "Cele:",
+      "details": "Uruchom 'serpantinum <command> --help', aby zobaczyć szczegóły polecenia.",
+      "more": "Uruchom 'serpantinum {CMD} --help', aby zobaczyć szczegóły.",
+      "start": "Uruchom lub wznów",
+      "pause": "Wstrzymaj",
+      "toggle": "Wstrzymaj, jeśli działa, w przeciwnym razie uruchom",
+      "verbose": "Wypisuj informacje diagnostyczne",
+      "monitor": "Używany monitor",
+      "duration": "25 (minut), 25m, 1h30m, 90s, 05:00 lub 1:30:00",
+      "notifications_clear": "Wyczyść wszystkie powiadomienia",
+      "launch": {
+        "start": "Uruchom kreator pierwszej konfiguracji"
+      },
+      "settings": {
+        "open": "Otwórz ustawienia, opcjonalnie na karcie i podkarcie",
+        "toggle": "Zamknij ustawienia, jeśli są otwarte, w przeciwnym razie je otwórz",
+        "close": "Zamknij ustawienia"
+      },
+      "msg": {
+        "workspace": "Przejdź do obszaru roboczego lub przenieś tam aktywne okno z move",
+        "number": "Skrót dla workspace <num> [move]",
+        "open": "Otwórz panel, opcjonalnie na podkarcie",
+        "toggle": "Otwórz panel lub zamknij go, jeśli jest otwarty",
+        "close": "Zamknij każdą otwartą nakładkę",
+        "airplane": "Przełącz tryb samolotowy (Wi-Fi i Bluetooth)",
+        "bar_autohide": "Przełącz automatyczne ukrywanie paska",
+        "t_launcher": "Program uruchamiający aplikacje",
+        "t_clipboard": "Historia schowka",
+        "t_network": "Menedżer sieci, opcjonalnie na karcie",
+        "t_volume": "Mikser dźwięku i wybór urządzenia",
+        "t_settings": "Ustawienia, opcjonalnie na karcie",
+        "t_calendar": "Kalendarz, zegar i plan",
+        "t_music": "Sterowanie odtwarzaczem",
+        "t_wallpaper": "Wybór tapety",
+        "t_notifications": "Historia powiadomień",
+        "t_system": "Monitor systemu i sterowanie zasilaniem"
+      },
+      "ipc": {
+        "call": "Wywołaj metodę celu IPC powłoki",
+        "show": "Wypisz cele IPC i ich metody"
+      },
+      "config": {
+        "get": "Wypisz ustawienie. Zagnieżdżone klucze oddziela się kropkami",
+        "set": "Zmień ustawienie. Wartość jest czytana jako JSON, a w przeciwnym razie jako tekst",
+        "dump": "Wypisz cały plik ustawień",
+        "path": "Wypisz ścieżkę pliku ustawień",
+        "edit": "Otwórz plik ustawień w $VISUAL lub $EDITOR"
+      },
+      "info": {
+        "notifications": "Nie przeszkadzać",
+        "idle": "Stan bezczynności, kofeina, blokady i limity czasu akcji",
+        "dock": "Widoczność i automatyczne ukrywanie doku",
+        "sfx": "Czy dźwięki interfejsu są wyciszone",
+        "theme": "Aktywny preset, kolory tapety, aplikacje z motywem i wbudowane presety",
+        "lang": "Aktywny i dostępne języki",
+        "wallpaper": "Ścieżka bieżącej tapety",
+        "monitors": "Aktywne monitory z rozmiarem i częstotliwością odświeżania",
+        "updates": "Zainstalowana wersja w porównaniu z najnowszym wydaniem",
+        "note": "Bez klucza cała grupa jest wypisywana jako JSON."
+      },
+      "set": {
+        "dnd": "Nie przeszkadzać",
+        "caffeine": "Nie wygaszaj ekranu",
+        "dock_enabled": "Pokazuj dok",
+        "dock_autohide": "Ukrywaj dok, dopóki kursor nie najedzie",
+        "sfx_mute": "Wycisz dźwięki interfejsu",
+        "matugen": "Generuj kolory z tapety",
+        "preset": "Zastosuj wbudowany preset i wyłącz Matugen",
+        "app": "Przebarw aplikację paletą powłoki",
+        "lang": "Zmień język interfejsu",
+        "wallpaper_path": "Ustaw plik jako tapetę",
+        "wallpaper_pick": "Wybierz tapetę z folderu tapet",
+        "wallpaper_playback": "Odtwórz lub wstrzymaj tapetę wideo",
+        "wallpaper_clear": "Usuń tapetę",
+        "note_switch": "Przełączniki bez wartości zmieniają stan na przeciwny.",
+        "note_screen": "Ekran to nazwa monitora. Bez niej zmieniają się wszystkie monitory.",
+        "note_transition": "Przejścia: fade (domyślne), wipe, circle, swipe, paint, wave, blinds, clock, hex, ink."
+      },
+      "trigger": {
+        "idle": "Wykonaj teraz akcję bezczynności",
+        "firstlaunch": "Uruchom pierwszą konfigurację lub zresetuj ją, aby uruchomiła się ponownie",
+        "theme_reload": "Wczytaj ponownie kolory",
+        "theme_generate": "Generuj kolory z obrazu. Schemat to schemat Matugen, np. scheme-tonal-spot"
+      },
+      "timer": {
+        "start": "Uruchom lub wznów. Z czasem trwania rozpoczyna nowe odliczanie",
+        "reset": "Zatrzymaj i wróć do ustawionego czasu",
+        "set": "Zatrzymaj i ustaw nowy czas bez uruchamiania",
+        "status": "Wypisz stan jako JSON lub jeden klucz: running, remaining, remainingMs, preset, presetMs"
+      },
+      "stopwatch": {
+        "lap": "Zapisz okrążenie. Nie działa, gdy stoper nie jest uruchomiony",
+        "reset": "Zatrzymaj i wyczyść czas oraz okrążenia",
+        "status": "Wypisz stan jako JSON lub jeden klucz: running, elapsed, elapsedMs, laps"
+      },
+      "pomodoro": {
+        "start": "Uruchom lub wznów bieżącą fazę",
+        "skip": "Zakończ bieżącą fazę i przejdź do następnej",
+        "work": "Czas skupienia w minutach",
+        "short": "Czas krótkiej przerwy w minutach",
+        "long": "Czas długiej przerwy w minutach",
+        "sessions": "Sesje skupienia przed długą przerwą",
+        "status": "Wypisz stan jako JSON lub jeden klucz: running, phase, remaining, remainingMs, session, work, short, long, sessions"
+      },
+      "lock": {
+        "static": "Zablokuj od razu, bez animacji wejścia",
+        "reauth": "Uruchom ponownie sprawdzanie hasła i odcisku palca na ekranie blokady"
+      },
+      "redactor": {
+        "open": "Otwórz edytor, opcjonalnie na monitorze z wybranym widżetem"
+      },
+      "lock_redactor": {
+        "toggle": "Zamknij edytor, jeśli jest otwarty, w przeciwnym razie go otwórz (domyślnie)",
+        "open": "Otwórz edytor, opcjonalnie na monitorze",
+        "close": "Zamknij edytor"
+      },
+      "volume": {
+        "raise": "Zwiększ głośność wyjścia o 5%",
+        "lower": "Zmniejsz głośność wyjścia o 5%",
+        "mute": "Wycisz lub przywróć wyjście",
+        "mic_raise": "Zwiększ głośność mikrofonu o 5%",
+        "mic_lower": "Zmniejsz głośność mikrofonu o 5%",
+        "mic_mute": "Wycisz lub przywróć mikrofon"
+      },
+      "brightness": {
+        "get": "Wypisz jasność w procentach (domyślnie)",
+        "set": "Ustaw jasność w procentach",
+        "raise": "Zwiększ jasność o 5%",
+        "lower": "Zmniejsz jasność o 5%",
+        "backend": "Wypisz backend: backlight, ddc lub none"
+      },
+      "weather": {
+        "current_temp": "Wypisz bieżącą temperaturę",
+        "current_icon": "Wypisz ikonę bieżącej pogody",
+        "current_hex": "Wypisz kolor bieżącej pogody",
+        "temp": "Wypisz dzisiejszą najwyższą temperaturę",
+        "icon": "Wypisz ikonę dzisiejszej prognozy",
+        "hex": "Wypisz kolor dzisiejszej prognozy",
+        "json": "Wypisz prognozę jako JSON, odświeżając ją, gdy jest stara",
+        "getdata": "Pobierz świeżą prognozę",
+        "nav": "Pokaż następny lub poprzedni dzień prognozy",
+        "view_listener": "Wypisuj pokazany dzień prognozy teraz i przy każdej zmianie",
+        "unit": "Jednostka temperatury: °C, °F lub K",
+        "location": "Użyj tych współrzędnych zamiast zapisanej lokalizacji"
+      },
+      "location": {
+        "refresh": "Ustal lokalizację ponownie zamiast używać zapisanej"
+      },
+      "location_manual": {
+        "coords": "Zapisz współrzędne, znajdź miejsce i strefę czasową oraz odśwież pogodę"
+      },
+      "screenshot": {
+        "full": "Od razu przechwyć aktywny monitor",
+        "edit": "Otwórz zrzut w edytorze Satty",
+        "record": "Rozpocznij lub zatrzymaj nagrywanie ekranu",
+        "scan_qr": "Szukaj kodów QR w zaznaczonym obszarze",
+        "ocr": "Skopiuj tekst z zaznaczonego obszaru",
+        "color_picker": "Otwórz próbnik kolorów",
+        "geometry": "Obszar do przechwycenia",
+        "backend": "Backend nagrywania",
+        "desk_vol": "Głośność dźwięku pulpitu w nagraniach",
+        "desk_mute": "Wycisz dźwięk pulpitu w nagraniach",
+        "mic_vol": "Głośność mikrofonu w nagraniach",
+        "mic_mute": "Wycisz mikrofon w nagraniach",
+        "mic_dev": "Mikrofon do nagrywania",
+        "copy_color": "Skopiuj kolor i pokaż go w powiadomieniu",
+        "color_formats": "Inne formaty tego koloru do pokazania w powiadomieniu",
+        "quiet": "Skopiuj kolor bez powiadomienia",
+        "source": "Przytnij ten przechwycony obraz zamiast przechwytywać ponownie",
+        "crop": "Obszar obrazu źródłowego do zachowania",
+        "logical_size": "Rozmiar ekranu, do którego odnosi się obszar przycięcia",
+        "note": "Bez opcji otwiera się zaznaczanie obszaru."
+      },
+      "gamma": {
+        "set": "Ustaw temperaturę (1000-10000 K). Z auto to temperatura nocna harmonogramu dnia i nocy",
+        "apply": "Zmień kilka wyjść naraz. Akcja to temperatura, reset lub auto:<temperatura nocna>",
+        "reset": "Wróć do 6500 K i wyłącz harmonogram",
+        "status": "Wypisz running lub stopped",
+        "start": "Uruchom serpantinum-gamma, jeśli nie działa",
+        "stop": "Zatrzymaj serpantinum-gamma",
+        "note_output": "Bez wyjścia zmieniają się wszystkie wyjścia.",
+        "note_schedule": "Bez współrzędnych lub z 0 0 harmonogram przechodzi na noc o 19:00 i na dzień o 06:30."
+      }
+    }
   },
   "daemon": {
     "already_running": "Demon jest już uruchomiony. Kończenie pracy...",

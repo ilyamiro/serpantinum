@@ -83,7 +83,35 @@ ensure_daemon() {
     fi
 }
 
-if [[ "$1" == "msg" && -n "$2" && "$2" != "-h" && "$2" != "--help" ]]; then
+_hargs=("$@")
+while [[ "${_hargs[0]}" == "-v" || "${_hargs[0]}" == "--verbose" ]]; do
+    _hargs=("${_hargs[@]:1}")
+done
+_want_help=false
+case "${_hargs[0]}" in
+    ""|-*|update) ;;
+    ipc) [[ "${_hargs[1]}" == "-h" || "${_hargs[1]}" == "--help" ]] && _want_help=true ;;
+    *)
+        for _a in "${_hargs[@]:1}"; do
+            if [[ "$_a" == "-h" || "$_a" == "--help" ]]; then
+                _want_help=true
+                break
+            fi
+        done
+        ;;
+esac
+if [ "$_want_help" = true ]; then
+    QS_CACHE_FAST=1 source "$SERPANTINUM_DIR/scripts/caching.sh"
+    source "$SERPANTINUM_DIR/scripts/config.sh"
+    source "$SERPANTINUM_DIR/scripts/i18n.sh"
+    source "$SERPANTINUM_DIR/scripts/cli_help.sh"
+    cli_help "${_hargs[0]}" "${_hargs[1]}" && exit 0
+    echo "$(t "cli.error_unknown_command" CMD="${_hargs[0]}")" >&2
+    exit 1
+fi
+unset _hargs _want_help _a
+
+if [[ "$1" == "msg" && -n "$2" ]]; then
     ensure_daemon
     shift
     [[ "$1" == "workspace" ]] && shift
@@ -149,6 +177,7 @@ esac
 QS_CACHE_FAST=1 source "$SERPANTINUM_DIR/scripts/caching.sh"
 source "$SERPANTINUM_DIR/scripts/config.sh"
 source "$SERPANTINUM_DIR/scripts/i18n.sh"
+source "$SERPANTINUM_DIR/scripts/cli_help.sh"
 
 if [ -z "$MAIN_QML" ]; then
     export MAIN_QML="$(find "$SERPANTINUM_DIR/quickshell" -type f \( -name "Shell.qml" -o -name "Bar.qml" \) 2>/dev/null | head -n 1)"
@@ -216,10 +245,10 @@ show_help() {
     echo "$(t "cli.description")"
     echo ""
     echo "$(t "cli.commands")"
-    echo "  launch <target> [args...]   $(t "cli.launch_desc")"
+    echo "  launch <target> [args...]    $(t "cli.launch_desc")"
     echo "  settings [tab]               $(t "cli.settings_desc")"
-    echo "  msg <action|workspace> ...  $(t "cli.msg_desc")"
-    echo "  ipc ...                      $(t "cli.ipc_desc")"
+    echo "  msg <action> [target]        $(t "cli.msg_desc")"
+    echo "  ipc <call|show> [args...]    $(t "cli.ipc_desc")"
     echo "  kill                         $(t "cli.kill_desc")"
     echo "  restart                      $(t "cli.restart_desc")"
     echo "  update [check|status|rollback] $(t "cli.update_desc")"
@@ -229,31 +258,33 @@ show_help() {
     echo "  trigger <action> [args]      $(t "cli.trigger_desc")"
     echo "  timer <action> [duration]    $(t "cli.timer_desc")"
     echo "  stopwatch <action>           $(t "cli.stopwatch_desc")"
-    echo "  pomodoro <action>            $(t "cli.pomodoro_desc")"
+    echo "  pomodoro <action> [args]     $(t "cli.pomodoro_desc")"
     echo ""
     echo "$(t "cli.script_commands")"
     echo "  exit                         $(t "cli.scripts.exit")"
-    echo "  lock                         $(t "cli.scripts.lock")"
+    echo "  lock [--static|--reauth]     $(t "cli.scripts.lock")"
     echo "  suspend                      $(t "cli.scripts.suspend")"
     echo "  hibernate                    $(t "cli.scripts.hibernate")"
     echo "  reboot                       $(t "cli.scripts.reboot")"
     echo "  poweroff                     $(t "cli.scripts.poweroff")"
     echo "  redactor [monitor] [widget]  $(t "cli.scripts.redactor")"
     echo "  lock-redactor [action]       $(t "cli.scripts.lock_redactor")"
-    echo "  volume                       $(t "cli.scripts.volume")"
+    echo "  volume <action>              $(t "cli.scripts.volume")"
     echo "  reload                       $(t "cli.scripts.reload")"
-    echo "  weather                      $(t "cli.scripts.weather")"
-    echo "  location                     $(t "cli.scripts.location")"
-    echo "  screenshot                   $(t "cli.scripts.screenshot")"
-    echo "  colorpicker                  $(t "cli.scripts.colorpicker")"
-    echo "  brightness                   $(t "cli.scripts.brightness")"
-    echo "  location_manual              $(t "cli.scripts.location_manual")"
-    echo "  gamma                        $(t "cli.scripts.gamma")"
+    echo "  weather <option>             $(t "cli.scripts.weather")"
+    echo "  location [--refresh]         $(t "cli.scripts.location")"
+    echo "  screenshot [options]         $(t "cli.scripts.screenshot")"
+    echo "  colorpicker [--monitor <m>]  $(t "cli.scripts.colorpicker")"
+    echo "  brightness [action]          $(t "cli.scripts.brightness")"
+    echo "  location_manual <lat> <lon>  $(t "cli.scripts.location_manual")"
+    echo "  gamma <action> [args]        $(t "cli.scripts.gamma")"
     echo ""
     echo "$(t "cli.options")"
     echo "  -v, --verbose                $(t "cli.verbose_desc")"
     echo "  -V, --version                $(t "cli.version_desc")"
     echo "  -h, --help                   $(t "cli.help_desc")"
+    echo ""
+    echo "$(t "cli.help.details")"
     echo ""
     echo "$(t "cli.examples")"
     echo "  serpantinum launch start"
@@ -269,45 +300,7 @@ show_help() {
     echo "  serpantinum kill"
     echo "  serpantinum restart"
     echo "  serpantinum update"
-    echo ""
-}
-
-show_launch_help() {
-    echo "$(t "cli.launch_help.usage")"
-    echo ""
-    echo "$(t "cli.launch_help.description")"
-    echo ""
-    echo "$(t "cli.launch_help.available_targets")"
-    echo "  start            $(t "cli.launch_help.target_start")"
-    echo ""
-    echo "$(t "cli.options")"
-    echo "  -h, --help      $(t "cli.help_desc")"
-    echo ""
-}
-
-show_msg_help() {
-    echo "$(t "cli.msg_help.usage")"
-    echo ""
-    echo "$(t "cli.msg_help.description")"
-    echo ""
-    echo "$(t "cli.msg_help.available_commands")"
-    echo "  workspace <num> [move]   $(t "cli.msg_help.cmd_workspace")"
-    echo "  open <target> [sub]      $(t "cli.msg_help.cmd_open")"
-    echo "  toggle <target> [sub]    $(t "cli.msg_help.cmd_toggle")"
-    echo "  close                    $(t "cli.msg_help.cmd_close")"
-    echo ""
-    echo "$(t "cli.options")"
-    echo "  -h, --help               $(t "cli.help_desc")"
-    echo ""
-}
-
-show_ipc_help() {
-    echo "$(t "cli.ipc_help.usage")"
-    echo ""
-    echo "$(t "cli.ipc_help.description")"
-    echo ""
-    echo "$(t "cli.options")"
-    echo "  -h, --help               $(t "cli.help_desc")"
+    echo "  serpantinum set wallpaper --help"
     echo ""
 }
 
@@ -369,6 +362,7 @@ stop_daemon() {
 
 cli_usage() {
     echo "$(t "cli.usage_label") serpantinum $*" >&2
+    echo "$(t "cli.help.more" CMD="${1%% *}")" >&2
     exit 1
 }
 
@@ -881,10 +875,6 @@ if [[ "$1" == "update" ]]; then
 fi
 
 if [[ "$1" == "launch" ]]; then
-    if [[ "$2" == "-h" || "$2" == "--help" ]]; then
-        show_launch_help
-        exit 0
-    fi
     if [ -z "$2" ]; then
         echo "$(t "cli.error_missing_qml")"
         echo "$(t "cli.launch_usage")"
@@ -898,7 +888,7 @@ if [[ "$1" == "launch" ]]; then
             ;;
         *)
             echo "$(t "cli.error_unknown_target" TARGET="$2")"
-            show_launch_help
+            cli_help launch
             exit 1
             ;;
     esac
@@ -932,8 +922,8 @@ if [[ "$1" == "settings" ]]; then
 fi
 
 if [[ "$1" == "msg" ]]; then
-    if [[ "$2" == "-h" || "$2" == "--help" || -z "$2" ]]; then
-        show_msg_help
+    if [ -z "$2" ]; then
+        cli_help msg
         exit 0
     fi
     ensure_daemon
@@ -945,11 +935,6 @@ if [[ "$1" == "msg" ]]; then
 fi
 
 if [[ "$1" == "ipc" ]]; then
-    if [[ "$2" == "-h" || "$2" == "--help" ]]; then
-        show_ipc_help
-        exit 0
-    fi
-
     ensure_daemon
 
     SHELL_QML=$(find "$SERPANTINUM_DIR/quickshell" -type f -name "Shell.qml" 2>/dev/null | head -n 1)

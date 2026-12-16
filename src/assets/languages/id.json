@@ -2398,25 +2398,6 @@
     "error_shell_qml_not_found": "Kesalahan: tidak dapat menemukan jalur ke shell.qml di {DIR}",
     "error_unknown_command": "Kesalahan: perintah tidak dikenal '{CMD}'.",
     "error_unknown_target": "Kesalahan: target tidak dikenal '{TARGET}'.",
-    "launch_help": {
-      "usage": "Penggunaan: serpantinum launch <start> [argumen...]",
-      "description": "Luncurkan komponen mandiri langsung dalam mode eksekusi.",
-      "available_targets": "Target yang tersedia:",
-      "target_start": "Luncurkan antarmuka pengaturan awal"
-    },
-    "msg_help": {
-      "usage": "Penggunaan: serpantinum msg <command|workspace> [argumen...]",
-      "description": "Kirim pesan tata letak, ruang kerja, dan pengelolaan jendela secara langsung.",
-      "available_commands": "Pesan yang tersedia:",
-      "cmd_workspace": "Beralih ke ruang kerja <num> (tambahkan 'move' untuk mengirim jendela aktif)",
-      "cmd_open": "Buka panel UI terkelola (network, guide, wallpaper, applauncher)",
-      "cmd_toggle": "Alihkan panel UI terkelola",
-      "cmd_close": "Tutup semua hamparan shell yang aktif"
-    },
-    "ipc_help": {
-      "usage": "Penggunaan: serpantinum ipc call <target> <method> [argumen...]",
-      "description": "Kirim panggilan IPC langsung ke instans quickshell yang sedang berjalan."
-    },
     "scripts": {
       "exit": "Hentikan sesi grafis dan keluar dari kompositor",
       "lock": "Aktifkan antarmuka layar kunci",
@@ -2498,7 +2479,193 @@
     "pomodoro_desc": "Mulai, jeda, atau lewati fase pomodoro dan ubah durasinya",
     "error_invalid_duration": "Kesalahan: durasi tidak valid: {VALUE}. Gunakan 25, 25m, 1h30m, 90s, atau 05:00",
     "error_stopwatch_not_running": "Kesalahan: stopwatch tidak berjalan",
-    "error_value_range": "Kesalahan: {VALUE} di luar rentang, gunakan {MIN} sampai {MAX}"
+    "error_value_range": "Kesalahan: {VALUE} di luar rentang, gunakan {MIN} sampai {MAX}",
+    "help": {
+      "arguments": "Argumen:",
+      "targets": "Target:",
+      "details": "Jalankan 'serpantinum <command> --help' untuk detail sebuah perintah.",
+      "more": "Jalankan 'serpantinum {CMD} --help' untuk detailnya.",
+      "start": "Mulai atau lanjutkan",
+      "pause": "Jeda",
+      "toggle": "Jeda jika berjalan, jika tidak mulai",
+      "verbose": "Tampilkan keluaran debug",
+      "monitor": "Monitor yang dipakai",
+      "duration": "25 (menit), 25m, 1h30m, 90s, 05:00 atau 1:30:00",
+      "notifications_clear": "Hapus semua notifikasi",
+      "launch": {
+        "start": "Jalankan wizard penyiapan awal"
+      },
+      "settings": {
+        "open": "Buka pengaturan, opsional pada tab dan subtab",
+        "toggle": "Tutup pengaturan jika terbuka, jika tidak buka",
+        "close": "Tutup pengaturan"
+      },
+      "msg": {
+        "workspace": "Pindah ke ruang kerja, atau pindahkan jendela aktif ke sana dengan move",
+        "number": "Singkatan untuk workspace <num> [move]",
+        "open": "Buka panel, opsional pada subtab",
+        "toggle": "Buka panel, atau tutup jika sedang terbuka",
+        "close": "Tutup overlay yang terbuka",
+        "airplane": "Alihkan mode pesawat (Wi-Fi dan Bluetooth)",
+        "bar_autohide": "Alihkan sembunyi otomatis bilah",
+        "t_launcher": "Peluncur aplikasi",
+        "t_clipboard": "Riwayat papan klip",
+        "t_network": "Pengelola jaringan, opsional pada tab",
+        "t_volume": "Mixer audio dan pemilih perangkat",
+        "t_settings": "Pengaturan, opsional pada tab",
+        "t_calendar": "Kalender, jam, dan jadwal",
+        "t_music": "Kontrol pemutar media",
+        "t_wallpaper": "Pemilih wallpaper",
+        "t_notifications": "Riwayat notifikasi",
+        "t_system": "Monitor sistem dan kontrol daya"
+      },
+      "ipc": {
+        "call": "Panggil metode dari target IPC shell",
+        "show": "Tampilkan target IPC dan metodenya"
+      },
+      "config": {
+        "get": "Tampilkan pengaturan. Kunci bertingkat dipisah dengan titik",
+        "set": "Ubah pengaturan. Nilai dibaca sebagai JSON, jika tidak sebagai teks",
+        "dump": "Tampilkan seluruh berkas pengaturan",
+        "path": "Tampilkan jalur berkas pengaturan",
+        "edit": "Buka berkas pengaturan di $VISUAL atau $EDITOR"
+      },
+      "info": {
+        "notifications": "Jangan ganggu",
+        "idle": "Status idle, kafein, penghambat, dan batas waktu aksi",
+        "dock": "Visibilitas dan sembunyi otomatis dock",
+        "sfx": "Apakah suara antarmuka dibisukan",
+        "theme": "Preset aktif, warna wallpaper, aplikasi bertema, dan preset bawaan",
+        "lang": "Bahasa aktif dan yang tersedia",
+        "wallpaper": "Jalur wallpaper saat ini",
+        "monitors": "Monitor aktif dengan ukuran dan laju penyegaran",
+        "updates": "Versi terpasang dibandingkan dengan rilis terbaru",
+        "note": "Tanpa kunci, seluruh grup ditampilkan sebagai JSON."
+      },
+      "set": {
+        "dnd": "Jangan ganggu",
+        "caffeine": "Jaga layar tetap menyala",
+        "dock_enabled": "Tampilkan dock",
+        "dock_autohide": "Sembunyikan dock sampai kursor diarahkan",
+        "sfx_mute": "Bisukan suara antarmuka",
+        "matugen": "Buat warna dari wallpaper",
+        "preset": "Terapkan preset bawaan dan matikan Matugen",
+        "app": "Warnai ulang aplikasi dengan palet shell",
+        "lang": "Ubah bahasa antarmuka",
+        "wallpaper_path": "Atur berkas sebagai wallpaper",
+        "wallpaper_pick": "Pilih wallpaper dari folder wallpaper",
+        "wallpaper_playback": "Putar atau jeda wallpaper video",
+        "wallpaper_clear": "Hapus wallpaper",
+        "note_switch": "Sakelar tanpa nilai akan dialihkan.",
+        "note_screen": "Layar adalah nama monitor. Tanpa itu, semua monitor berubah.",
+        "note_transition": "Transisi: fade (bawaan), wipe, circle, swipe, paint, wave, blinds, clock, hex, ink."
+      },
+      "trigger": {
+        "idle": "Jalankan aksi idle sekarang",
+        "firstlaunch": "Jalankan penyiapan awal, atau setel ulang agar berjalan lagi",
+        "theme_reload": "Muat ulang warna",
+        "theme_generate": "Buat warna dari gambar. Skema adalah skema Matugen seperti scheme-tonal-spot"
+      },
+      "timer": {
+        "start": "Mulai atau lanjutkan. Dengan durasi, mulai hitung mundur baru",
+        "reset": "Hentikan dan kembali ke durasi preset",
+        "set": "Hentikan dan atur durasi preset baru tanpa memulai",
+        "status": "Tampilkan status sebagai JSON, atau satu kunci: running, remaining, remainingMs, preset, presetMs"
+      },
+      "stopwatch": {
+        "lap": "Catat putaran. Gagal jika stopwatch tidak berjalan",
+        "reset": "Hentikan dan hapus waktu serta putaran",
+        "status": "Tampilkan status sebagai JSON, atau satu kunci: running, elapsed, elapsedMs, laps"
+      },
+      "pomodoro": {
+        "start": "Mulai atau lanjutkan fase saat ini",
+        "skip": "Akhiri fase saat ini dan lanjut ke berikutnya",
+        "work": "Durasi fokus dalam menit",
+        "short": "Durasi istirahat pendek dalam menit",
+        "long": "Durasi istirahat panjang dalam menit",
+        "sessions": "Sesi fokus sebelum istirahat panjang",
+        "status": "Tampilkan status sebagai JSON, atau satu kunci: running, phase, remaining, remainingMs, session, work, short, long, sessions"
+      },
+      "lock": {
+        "static": "Kunci langsung, tanpa animasi pembuka",
+        "reauth": "Mulai ulang pemeriksaan kata sandi dan sidik jari di layar kunci"
+      },
+      "redactor": {
+        "open": "Buka editor, opsional di monitor dengan widget terpilih"
+      },
+      "lock_redactor": {
+        "toggle": "Tutup editor jika terbuka, jika tidak buka (bawaan)",
+        "open": "Buka editor, opsional di monitor",
+        "close": "Tutup editor"
+      },
+      "volume": {
+        "raise": "Naikkan volume keluaran 5%",
+        "lower": "Turunkan volume keluaran 5%",
+        "mute": "Bisukan atau aktifkan keluaran",
+        "mic_raise": "Naikkan volume mikrofon 5%",
+        "mic_lower": "Turunkan volume mikrofon 5%",
+        "mic_mute": "Bisukan atau aktifkan mikrofon"
+      },
+      "brightness": {
+        "get": "Tampilkan kecerahan dalam persen (bawaan)",
+        "set": "Atur kecerahan dalam persen",
+        "raise": "Naikkan kecerahan 5%",
+        "lower": "Turunkan kecerahan 5%",
+        "backend": "Tampilkan backend: backlight, ddc atau none"
+      },
+      "weather": {
+        "current_temp": "Tampilkan suhu saat ini",
+        "current_icon": "Tampilkan ikon cuaca saat ini",
+        "current_hex": "Tampilkan warna cuaca saat ini",
+        "temp": "Tampilkan suhu tertinggi hari ini",
+        "icon": "Tampilkan ikon prakiraan hari ini",
+        "hex": "Tampilkan warna prakiraan hari ini",
+        "json": "Tampilkan prakiraan sebagai JSON, perbarui jika sudah lama",
+        "getdata": "Unduh prakiraan baru",
+        "nav": "Tampilkan hari berikutnya atau sebelumnya dalam prakiraan",
+        "view_listener": "Tampilkan hari prakiraan yang terlihat sekarang dan setiap berubah",
+        "unit": "Satuan suhu: °C, °F atau K",
+        "location": "Gunakan koordinat ini, bukan lokasi tersimpan"
+      },
+      "location": {
+        "refresh": "Cari lokasi lagi, bukan memakai yang tersimpan"
+      },
+      "location_manual": {
+        "coords": "Simpan koordinat ini, cari tempat dan zona waktu, lalu perbarui cuaca"
+      },
+      "screenshot": {
+        "full": "Tangkap monitor yang difokuskan langsung",
+        "edit": "Buka tangkapan di editor Satty",
+        "record": "Mulai atau hentikan rekaman layar",
+        "scan_qr": "Pindai area terpilih untuk kode QR",
+        "ocr": "Salin teks di area terpilih",
+        "color_picker": "Buka pemilih warna",
+        "geometry": "Area yang ditangkap",
+        "backend": "Backend perekaman",
+        "desk_vol": "Volume audio desktop dalam rekaman",
+        "desk_mute": "Bisukan audio desktop dalam rekaman",
+        "mic_vol": "Volume mikrofon dalam rekaman",
+        "mic_mute": "Bisukan mikrofon dalam rekaman",
+        "mic_dev": "Mikrofon yang direkam",
+        "copy_color": "Salin warna dan tampilkan di notifikasi",
+        "color_formats": "Format lain dari warna itu untuk ditampilkan di notifikasi",
+        "quiet": "Salin warna tanpa notifikasi",
+        "source": "Potong gambar yang sudah ditangkap ini alih-alih menangkap lagi",
+        "crop": "Area gambar sumber yang disimpan",
+        "logical_size": "Ukuran layar yang menjadi acuan area potong",
+        "note": "Tanpa opsi, pemilihan area akan terbuka."
+      },
+      "gamma": {
+        "set": "Atur suhu (1000-10000 K). Dengan auto, ini menjadi suhu malam jadwal siang dan malam",
+        "apply": "Ubah beberapa keluaran sekaligus. Aksi berupa suhu, reset atau auto:<suhu malam>",
+        "reset": "Kembali ke 6500 K dan matikan jadwal",
+        "status": "Tampilkan running atau stopped",
+        "start": "Jalankan serpantinum-gamma jika belum berjalan",
+        "stop": "Hentikan serpantinum-gamma",
+        "note_output": "Tanpa keluaran, semua keluaran berubah.",
+        "note_schedule": "Tanpa koordinat, atau dengan 0 0, jadwal beralih ke malam pukul 19:00 dan ke siang pukul 06:30."
+      }
+    }
   },
   "daemon": {
     "already_running": "Daemon sudah berjalan. Keluar...",

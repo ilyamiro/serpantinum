@@ -2398,25 +2398,6 @@
     "error_shell_qml_not_found": "오류: {DIR}에서 shell.qml 경로를 찾을 수 없습니다",
     "error_unknown_command": "오류: 알 수 없는 명령 '{CMD}'.",
     "error_unknown_target": "오류: 알 수 없는 대상 '{TARGET}'.",
-    "launch_help": {
-      "usage": "사용법: serpantinum launch <start> [인자...]",
-      "description": "독립 실행 컴포넌트를 러너 모드로 바로 실행합니다.",
-      "available_targets": "사용 가능한 대상:",
-      "target_start": "초기 설정 인터페이스를 실행합니다"
-    },
-    "msg_help": {
-      "usage": "사용법: serpantinum msg <명령|작업공간> [인자...]",
-      "description": "레이아웃, 작업 공간, 창 관리 메시지를 직접 전송합니다.",
-      "available_commands": "사용 가능한 메시지:",
-      "cmd_workspace": "<num>번 작업 공간으로 전환합니다 ('move'를 덧붙이면 활성 창도 함께 이동)",
-      "cmd_open": "관리되는 UI 패널을 엽니다 (network, guide, wallpaper, applauncher)",
-      "cmd_toggle": "관리되는 UI 패널을 토글합니다",
-      "cmd_close": "활성화된 셸 오버레이를 닫습니다"
-    },
-    "ipc_help": {
-      "usage": "사용법: serpantinum ipc call <대상> <메서드> [인자...]",
-      "description": "실행 중인 quickshell 인스턴스에 IPC 호출을 직접 전송합니다."
-    },
     "scripts": {
       "exit": "그래픽 세션을 종료하고 컴포지터를 빠져나갑니다",
       "lock": "잠금 화면을 활성화합니다",
@@ -2498,7 +2479,193 @@
     "pomodoro_desc": "뽀모도로 단계 시작, 일시정지 또는 건너뛰기 및 길이 변경",
     "error_invalid_duration": "오류: 잘못된 시간: {VALUE}. 25, 25m, 1h30m, 90s 또는 05:00 형식을 사용하세요",
     "error_stopwatch_not_running": "오류: 스톱워치가 실행 중이 아닙니다",
-    "error_value_range": "오류: {VALUE}이(가) 범위를 벗어났습니다. {MIN}~{MAX}를 사용하세요"
+    "error_value_range": "오류: {VALUE}이(가) 범위를 벗어났습니다. {MIN}~{MAX}를 사용하세요",
+    "help": {
+      "arguments": "인수:",
+      "targets": "대상:",
+      "details": "명령의 자세한 내용은 'serpantinum <command> --help'를 실행하세요.",
+      "more": "자세한 내용은 'serpantinum {CMD} --help'를 실행하세요.",
+      "start": "시작 또는 재개",
+      "pause": "일시 정지",
+      "toggle": "실행 중이면 일시 정지, 아니면 시작",
+      "verbose": "디버그 출력 표시",
+      "monitor": "사용할 모니터",
+      "duration": "25 (분), 25m, 1h30m, 90s, 05:00 또는 1:30:00",
+      "notifications_clear": "모든 알림 지우기",
+      "launch": {
+        "start": "초기 설정 마법사 실행"
+      },
+      "settings": {
+        "open": "설정 열기 (탭과 하위 탭 지정 가능)",
+        "toggle": "설정이 열려 있으면 닫고, 아니면 열기",
+        "close": "설정 닫기"
+      },
+      "msg": {
+        "workspace": "작업 공간으로 전환하거나 move로 활성 창을 그곳으로 이동",
+        "number": "workspace <num> [move]의 줄임",
+        "open": "패널 열기 (하위 탭 지정 가능)",
+        "toggle": "패널 열기, 열려 있으면 닫기",
+        "close": "열린 오버레이 닫기",
+        "airplane": "비행기 모드 전환 (Wi-Fi 및 Bluetooth)",
+        "bar_autohide": "바 자동 숨김 전환",
+        "t_launcher": "앱 실행기",
+        "t_clipboard": "클립보드 기록",
+        "t_network": "네트워크 관리자 (탭 지정 가능)",
+        "t_volume": "오디오 믹서와 장치 선택",
+        "t_settings": "설정 (탭 지정 가능)",
+        "t_calendar": "캘린더, 시계, 일정",
+        "t_music": "미디어 플레이어 제어",
+        "t_wallpaper": "배경화면 선택기",
+        "t_notifications": "알림 기록",
+        "t_system": "시스템 모니터와 전원 제어"
+      },
+      "ipc": {
+        "call": "셸 IPC 대상의 메서드 호출",
+        "show": "IPC 대상과 메서드 목록 표시"
+      },
+      "config": {
+        "get": "설정 출력. 중첩된 키는 점으로 구분",
+        "set": "설정 변경. 값은 JSON으로, 안 되면 텍스트로 읽음",
+        "dump": "설정 파일 전체 출력",
+        "path": "설정 파일 경로 출력",
+        "edit": "설정 파일을 $VISUAL 또는 $EDITOR로 열기"
+      },
+      "info": {
+        "notifications": "방해 금지",
+        "idle": "유휴 상태, 카페인, 억제 요인, 동작별 시간 제한",
+        "dock": "Dock 표시와 자동 숨김",
+        "sfx": "인터페이스 소리가 음소거되었는지",
+        "theme": "활성 프리셋, 배경화면 색상, 테마 적용 앱, 기본 제공 프리셋",
+        "lang": "현재 언어와 사용 가능한 언어",
+        "wallpaper": "현재 배경화면 경로",
+        "monitors": "크기와 주사율을 포함한 활성 모니터",
+        "updates": "설치된 버전과 최신 릴리스 비교",
+        "note": "키가 없으면 그룹 전체를 JSON으로 출력합니다."
+      },
+      "set": {
+        "dnd": "방해 금지",
+        "caffeine": "화면 꺼짐 방지",
+        "dock_enabled": "Dock 표시",
+        "dock_autohide": "마우스를 올릴 때까지 Dock 숨기기",
+        "sfx_mute": "인터페이스 소리 음소거",
+        "matugen": "배경화면에서 색상 생성",
+        "preset": "기본 제공 프리셋을 적용하고 Matugen 끄기",
+        "app": "셸 팔레트로 앱 색상 바꾸기",
+        "lang": "인터페이스 언어 변경",
+        "wallpaper_path": "파일을 배경화면으로 설정",
+        "wallpaper_pick": "배경화면 폴더에서 배경화면 고르기",
+        "wallpaper_playback": "동영상 배경화면 재생 또는 일시 정지",
+        "wallpaper_clear": "배경화면 제거",
+        "note_switch": "값이 없는 스위치는 전환됩니다.",
+        "note_screen": "화면은 모니터 이름입니다. 없으면 모든 모니터가 바뀝니다.",
+        "note_transition": "전환 효과: fade (기본값), wipe, circle, swipe, paint, wave, blinds, clock, hex, ink."
+      },
+      "trigger": {
+        "idle": "유휴 동작을 지금 실행",
+        "firstlaunch": "초기 설정을 실행하거나 다시 실행되도록 초기화",
+        "theme_reload": "색상 다시 불러오기",
+        "theme_generate": "이미지에서 색상 생성. 스킴은 scheme-tonal-spot 같은 Matugen 스킴"
+      },
+      "timer": {
+        "start": "시작 또는 재개. 시간을 주면 새 카운트다운 시작",
+        "reset": "정지하고 설정된 시간으로 되돌리기",
+        "set": "시작하지 않고 정지한 뒤 새 시간 설정",
+        "status": "상태를 JSON으로, 또는 키 하나만 출력: running, remaining, remainingMs, preset, presetMs"
+      },
+      "stopwatch": {
+        "lap": "랩 기록. 스톱워치가 실행 중이 아니면 실패",
+        "reset": "정지하고 시간과 랩 지우기",
+        "status": "상태를 JSON으로, 또는 키 하나만 출력: running, elapsed, elapsedMs, laps"
+      },
+      "pomodoro": {
+        "start": "현재 단계 시작 또는 재개",
+        "skip": "현재 단계를 끝내고 다음으로 이동",
+        "work": "집중 시간 (분)",
+        "short": "짧은 휴식 시간 (분)",
+        "long": "긴 휴식 시간 (분)",
+        "sessions": "긴 휴식 전 집중 세션 수",
+        "status": "상태를 JSON으로, 또는 키 하나만 출력: running, phase, remaining, remainingMs, session, work, short, long, sessions"
+      },
+      "lock": {
+        "static": "시작 애니메이션 없이 바로 잠그기",
+        "reauth": "잠금 화면에서 비밀번호와 지문 확인 다시 시작"
+      },
+      "redactor": {
+        "open": "편집기 열기 (모니터와 선택할 위젯 지정 가능)"
+      },
+      "lock_redactor": {
+        "toggle": "편집기가 열려 있으면 닫고, 아니면 열기 (기본값)",
+        "open": "편집기 열기 (모니터 지정 가능)",
+        "close": "편집기 닫기"
+      },
+      "volume": {
+        "raise": "출력 볼륨 5% 높이기",
+        "lower": "출력 볼륨 5% 낮추기",
+        "mute": "출력 음소거 전환",
+        "mic_raise": "마이크 볼륨 5% 높이기",
+        "mic_lower": "마이크 볼륨 5% 낮추기",
+        "mic_mute": "마이크 음소거 전환"
+      },
+      "brightness": {
+        "get": "밝기를 퍼센트로 출력 (기본값)",
+        "set": "밝기를 퍼센트로 설정",
+        "raise": "밝기 5% 높이기",
+        "lower": "밝기 5% 낮추기",
+        "backend": "백엔드 출력: backlight, ddc 또는 none"
+      },
+      "weather": {
+        "current_temp": "현재 기온 출력",
+        "current_icon": "현재 날씨 아이콘 출력",
+        "current_hex": "현재 날씨 색상 출력",
+        "temp": "오늘 최고 기온 출력",
+        "icon": "오늘 예보 아이콘 출력",
+        "hex": "오늘 예보 색상 출력",
+        "json": "예보를 JSON으로 출력하고, 오래되었으면 새로 고침",
+        "getdata": "새 예보 내려받기",
+        "nav": "예보의 다음 날 또는 이전 날 표시",
+        "view_listener": "표시 중인 예보 날짜를 지금과 바뀔 때마다 출력",
+        "unit": "온도 단위: °C, °F 또는 K",
+        "location": "저장된 위치 대신 이 좌표 사용"
+      },
+      "location": {
+        "refresh": "저장된 위치 대신 위치를 다시 찾기"
+      },
+      "location_manual": {
+        "coords": "이 좌표를 저장하고 장소와 시간대를 찾아 날씨 새로 고침"
+      },
+      "screenshot": {
+        "full": "포커스된 모니터를 바로 캡처",
+        "edit": "캡처를 Satty 편집기로 열기",
+        "record": "화면 녹화 시작 또는 중지",
+        "scan_qr": "선택 영역에서 QR 코드 스캔",
+        "ocr": "선택 영역의 텍스트 복사",
+        "color_picker": "색상 선택기 열기",
+        "geometry": "캡처할 영역",
+        "backend": "녹화 백엔드",
+        "desk_vol": "녹화 시 데스크톱 오디오 볼륨",
+        "desk_mute": "녹화 시 데스크톱 오디오 음소거",
+        "mic_vol": "녹화 시 마이크 볼륨",
+        "mic_mute": "녹화 시 마이크 음소거",
+        "mic_dev": "녹음할 마이크",
+        "copy_color": "색상을 복사하고 알림에 표시",
+        "color_formats": "알림에 표시할 그 색상의 다른 형식",
+        "quiet": "알림 없이 색상 복사",
+        "source": "다시 캡처하지 않고 이미 캡처한 이 이미지를 자르기",
+        "crop": "남길 원본 이미지 영역",
+        "logical_size": "자르기 영역의 기준이 되는 화면 크기",
+        "note": "옵션이 없으면 영역 선택이 열립니다."
+      },
+      "gamma": {
+        "set": "색온도 설정 (1000-10000 K). auto이면 주야간 일정의 야간 색온도",
+        "apply": "여러 출력을 한 번에 변경. 동작은 색온도, reset 또는 auto:<야간 색온도>",
+        "reset": "6500 K로 되돌리고 일정 끄기",
+        "status": "running 또는 stopped 출력",
+        "start": "serpantinum-gamma가 실행 중이 아니면 시작",
+        "stop": "serpantinum-gamma 중지",
+        "note_output": "출력이 없으면 모든 출력이 바뀝니다.",
+        "note_schedule": "좌표가 없거나 0 0이면 일정은 19:00에 야간으로, 06:30에 주간으로 바뀝니다."
+      }
+    }
   },
   "daemon": {
     "already_running": "데몬이 이미 실행 중입니다. 종료합니다...",

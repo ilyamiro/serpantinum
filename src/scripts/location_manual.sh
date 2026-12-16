@@ -15,6 +15,8 @@ lat="$1"
 lon="$2"
 
 if [[ -z "$lat" || -z "$lon" ]]; then
+    source "$SCRIPT_DIR/cli_help.sh"
+    cli_help location_manual >&2
     exit 1
 fi
 

@@ -2398,25 +2398,6 @@
     "error_shell_qml_not_found": "Hata: {DIR} içinde shell.qml yolu çözümlenemedi",
     "error_unknown_command": "Hata: bilinmeyen komut '{CMD}'.",
     "error_unknown_target": "Hata: bilinmeyen hedef '{TARGET}'.",
-    "launch_help": {
-      "usage": "Kullanım: serpantinum launch <start> [argümanlar...]",
-      "description": "Bağımsız bileşenleri doğrudan çalıştırıcı modunda başlatın.",
-      "available_targets": "Kullanılabilir hedefler:",
-      "target_start": "Başlangıç kurulum arayüzünü başlat"
-    },
-    "msg_help": {
-      "usage": "Kullanım: serpantinum msg <komut|çalışma_alanı> [argümanlar...]",
-      "description": "Yerleşim, çalışma alanı ve pencere yönetimi mesajlarını doğrudan gönderin.",
-      "available_commands": "Kullanılabilir mesajlar:",
-      "cmd_workspace": "<num> numaralı çalışma alanına geç (etkin pencereyi göndermek için 'move' ekleyin)",
-      "cmd_open": "Yönetilen bir arayüz panelini aç (network, guide, wallpaper, applauncher)",
-      "cmd_toggle": "Yönetilen bir arayüz panelini aç/kapat",
-      "cmd_close": "Etkin herhangi bir kabuk katmanını kapat"
-    },
-    "ipc_help": {
-      "usage": "Kullanım: serpantinum ipc call <hedef> <yöntem> [argümanlar...]",
-      "description": "Çalışan quickshell örneğine doğrudan bir IPC çağrısı gönderin."
-    },
     "scripts": {
       "exit": "Grafik oturumunu sonlandır ve birleştiriciden çık",
       "lock": "Kilit ekranı arayüzünü etkinleştir",
@@ -2498,7 +2479,193 @@
     "pomodoro_desc": "Pomodoro aşamalarını başlat, duraklat veya atla ve sürelerini değiştir",
     "error_invalid_duration": "Hata: geçersiz süre: {VALUE}. 25, 25m, 1h30m, 90s veya 05:00 kullanın",
     "error_stopwatch_not_running": "Hata: kronometre çalışmıyor",
-    "error_value_range": "Hata: {VALUE} aralık dışında, {MIN} ile {MAX} arasında kullanın"
+    "error_value_range": "Hata: {VALUE} aralık dışında, {MIN} ile {MAX} arasında kullanın",
+    "help": {
+      "arguments": "Argümanlar:",
+      "targets": "Hedefler:",
+      "details": "Bir komutun ayrıntıları için 'serpantinum <command> --help' çalıştırın.",
+      "more": "Ayrıntılar için 'serpantinum {CMD} --help' çalıştırın.",
+      "start": "Başlat veya devam et",
+      "pause": "Duraklat",
+      "toggle": "Çalışıyorsa duraklat, değilse başlat",
+      "verbose": "Hata ayıklama çıktısı yazdır",
+      "monitor": "Kullanılacak monitör",
+      "duration": "25 (dakika), 25m, 1h30m, 90s, 05:00 veya 1:30:00",
+      "notifications_clear": "Tüm bildirimleri temizle",
+      "launch": {
+        "start": "İlk kurulum sihirbazını çalıştır"
+      },
+      "settings": {
+        "open": "Ayarları aç, isteğe bağlı olarak bir sekme ve alt sekmede",
+        "toggle": "Ayarlar açıksa kapat, değilse aç",
+        "close": "Ayarları kapat"
+      },
+      "msg": {
+        "workspace": "Bir çalışma alanına geç veya move ile etkin pencereyi oraya taşı",
+        "number": "workspace <num> [move] için kısayol",
+        "open": "Bir paneli aç, isteğe bağlı olarak bir alt sekmede",
+        "toggle": "Bir paneli aç veya açıksa kapat",
+        "close": "Açık olan her katmanı kapat",
+        "airplane": "Uçak modunu aç/kapat (Wi-Fi ve Bluetooth)",
+        "bar_autohide": "Çubuğun otomatik gizlenmesini aç/kapat",
+        "t_launcher": "Uygulama başlatıcı",
+        "t_clipboard": "Pano geçmişi",
+        "t_network": "Ağ yöneticisi, isteğe bağlı olarak bir sekmede",
+        "t_volume": "Ses karıştırıcı ve cihaz seçici",
+        "t_settings": "Ayarlar, isteğe bağlı olarak bir sekmede",
+        "t_calendar": "Takvim, saat ve program",
+        "t_music": "Medya oynatıcı denetimleri",
+        "t_wallpaper": "Duvar kağıdı seçici",
+        "t_notifications": "Bildirim geçmişi",
+        "t_system": "Sistem izleyici ve güç denetimleri"
+      },
+      "ipc": {
+        "call": "Kabuğun bir IPC hedefinin yöntemini çağır",
+        "show": "IPC hedeflerini ve yöntemlerini listele"
+      },
+      "config": {
+        "get": "Bir ayarı yazdır. İç içe anahtarlar noktayla ayrılır",
+        "set": "Bir ayarı değiştir. Değer JSON olarak, olmazsa metin olarak okunur",
+        "dump": "Tüm ayar dosyasını yazdır",
+        "path": "Ayar dosyasının yolunu yazdır",
+        "edit": "Ayar dosyasını $VISUAL veya $EDITOR ile aç"
+      },
+      "info": {
+        "notifications": "Rahatsız etmeyin",
+        "idle": "Boşta durumu, kafein, engelleyiciler ve eylem süreleri",
+        "dock": "Dock görünürlüğü ve otomatik gizleme",
+        "sfx": "Arayüz seslerinin kapalı olup olmadığı",
+        "theme": "Etkin hazır ayar, duvar kağıdı renkleri, temalı uygulamalar ve yerleşik hazır ayarlar",
+        "lang": "Etkin ve kullanılabilir diller",
+        "wallpaper": "Geçerli duvar kağıdının yolu",
+        "monitors": "Boyut ve yenileme hızıyla etkin monitörler",
+        "updates": "En son sürümle karşılaştırılan kurulu sürüm",
+        "note": "Anahtar olmadan tüm grup JSON olarak yazdırılır."
+      },
+      "set": {
+        "dnd": "Rahatsız etmeyin",
+        "caffeine": "Ekranı uyanık tut",
+        "dock_enabled": "Dock'u göster",
+        "dock_autohide": "İmleç üzerine gelene kadar dock'u gizle",
+        "sfx_mute": "Arayüz seslerini kapat",
+        "matugen": "Renkleri duvar kağıdından üret",
+        "preset": "Yerleşik bir hazır ayarı uygula ve Matugen'i kapat",
+        "app": "Bir uygulamayı kabuk paletiyle yeniden renklendir",
+        "lang": "Arayüz dilini değiştir",
+        "wallpaper_path": "Bir dosyayı duvar kağıdı yap",
+        "wallpaper_pick": "Duvar kağıdı klasöründen bir duvar kağıdı seç",
+        "wallpaper_playback": "Video duvar kağıdını oynat veya duraklat",
+        "wallpaper_clear": "Duvar kağıdını kaldır",
+        "note_switch": "Değer verilmeyen anahtarlar durum değiştirir.",
+        "note_screen": "Ekran bir monitör adıdır. Verilmezse tüm monitörler değişir.",
+        "note_transition": "Geçişler: fade (varsayılan), wipe, circle, swipe, paint, wave, blinds, clock, hex, ink."
+      },
+      "trigger": {
+        "idle": "Bir boşta eylemini şimdi çalıştır",
+        "firstlaunch": "İlk kurulumu çalıştır veya yeniden çalışması için sıfırla",
+        "theme_reload": "Renkleri yeniden yükle",
+        "theme_generate": "Bir görüntüden renk üret. Şema, scheme-tonal-spot gibi bir Matugen şemasıdır"
+      },
+      "timer": {
+        "start": "Başlat veya devam et. Süre verilirse yeni bir geri sayım başlatır",
+        "reset": "Durdur ve ayarlı süreye dön",
+        "set": "Durdur ve başlatmadan yeni bir ayarlı süre belirle",
+        "status": "Durumu JSON olarak veya tek bir anahtarı yazdır: running, remaining, remainingMs, preset, presetMs"
+      },
+      "stopwatch": {
+        "lap": "Tur kaydet. Kronometre çalışmıyorsa başarısız olur",
+        "reset": "Durdur, süreyi ve turları temizle",
+        "status": "Durumu JSON olarak veya tek bir anahtarı yazdır: running, elapsed, elapsedMs, laps"
+      },
+      "pomodoro": {
+        "start": "Geçerli aşamayı başlat veya devam ettir",
+        "skip": "Geçerli aşamayı bitir ve sonrakine geç",
+        "work": "Odak süresi (dakika)",
+        "short": "Kısa mola süresi (dakika)",
+        "long": "Uzun mola süresi (dakika)",
+        "sessions": "Uzun moladan önceki odak oturumları",
+        "status": "Durumu JSON olarak veya tek bir anahtarı yazdır: running, phase, remaining, remainingMs, session, work, short, long, sessions"
+      },
+      "lock": {
+        "static": "Giriş animasyonu olmadan hemen kilitle",
+        "reauth": "Kilit ekranında parola ve parmak izi denetimini yeniden başlat"
+      },
+      "redactor": {
+        "open": "Düzenleyiciyi aç, isteğe bağlı olarak bir monitörde seçili bir widget ile"
+      },
+      "lock_redactor": {
+        "toggle": "Düzenleyici açıksa kapat, değilse aç (varsayılan)",
+        "open": "Düzenleyiciyi aç, isteğe bağlı olarak bir monitörde",
+        "close": "Düzenleyiciyi kapat"
+      },
+      "volume": {
+        "raise": "Çıkış sesini %5 artır",
+        "lower": "Çıkış sesini %5 azalt",
+        "mute": "Çıkışın sesini kapat veya aç",
+        "mic_raise": "Mikrofon sesini %5 artır",
+        "mic_lower": "Mikrofon sesini %5 azalt",
+        "mic_mute": "Mikrofonu kapat veya aç"
+      },
+      "brightness": {
+        "get": "Parlaklığı yüzde olarak yazdır (varsayılan)",
+        "set": "Parlaklığı yüzde olarak ayarla",
+        "raise": "Parlaklığı %5 artır",
+        "lower": "Parlaklığı %5 azalt",
+        "backend": "Arka ucu yazdır: backlight, ddc veya none"
+      },
+      "weather": {
+        "current_temp": "Geçerli sıcaklığı yazdır",
+        "current_icon": "Geçerli hava durumu simgesini yazdır",
+        "current_hex": "Geçerli hava durumu rengini yazdır",
+        "temp": "Bugünün en yüksek sıcaklığını yazdır",
+        "icon": "Bugünün tahmin simgesini yazdır",
+        "hex": "Bugünün tahmin rengini yazdır",
+        "json": "Tahmini JSON olarak yazdır, eskiyse yenile",
+        "getdata": "Yeni bir tahmin indir",
+        "nav": "Tahminin sonraki veya önceki gününü göster",
+        "view_listener": "Gösterilen tahmin gününü şimdi ve her değişiklikte yazdır",
+        "unit": "Sıcaklık birimi: °C, °F veya K",
+        "location": "Kayıtlı konum yerine bu koordinatları kullan"
+      },
+      "location": {
+        "refresh": "Kayıtlı konumu kullanmak yerine konumu yeniden bul"
+      },
+      "location_manual": {
+        "coords": "Bu koordinatları kaydet, yeri ve saat dilimini bul, hava durumunu yenile"
+      },
+      "screenshot": {
+        "full": "Odaktaki monitörü hemen yakala",
+        "edit": "Yakalamayı Satty düzenleyicisinde aç",
+        "record": "Ekran kaydını başlat veya durdur",
+        "scan_qr": "Seçili alanda QR kodu ara",
+        "ocr": "Seçili alandaki metni kopyala",
+        "color_picker": "Renk seçiciyi aç",
+        "geometry": "Yakalanacak alan",
+        "backend": "Kayıt arka ucu",
+        "desk_vol": "Kayıtlarda masaüstü sesinin düzeyi",
+        "desk_mute": "Kayıtlarda masaüstü sesini kapat",
+        "mic_vol": "Kayıtlarda mikrofon düzeyi",
+        "mic_mute": "Kayıtlarda mikrofonu kapat",
+        "mic_dev": "Kaydedilecek mikrofon",
+        "copy_color": "Bir rengi kopyala ve bildirimde göster",
+        "color_formats": "Bildirimde gösterilecek bu rengin diğer biçimleri",
+        "quiet": "Rengi bildirim olmadan kopyala",
+        "source": "Yeniden yakalamak yerine bu yakalanmış görüntüyü kırp",
+        "crop": "Kaynak görüntünün tutulacak alanı",
+        "logical_size": "Kırpma alanının dayandığı ekran boyutu",
+        "note": "Seçenek olmadan alan seçimi açılır."
+      },
+      "gamma": {
+        "set": "Sıcaklığı ayarla (1000-10000 K). auto ile gündüz ve gece programının gece sıcaklığı olur",
+        "apply": "Birden çok çıkışı aynı anda değiştir. Eylem bir sıcaklık, reset veya auto:<gece sıcaklığı> olur",
+        "reset": "6500 K'ye dön ve programı kapat",
+        "status": "running veya stopped yazdır",
+        "start": "Çalışmıyorsa serpantinum-gamma'yı başlat",
+        "stop": "serpantinum-gamma'yı durdur",
+        "note_output": "Çıkış verilmezse tüm çıkışlar değişir.",
+        "note_schedule": "Koordinat olmadan veya 0 0 ile program 19:00'da geceye, 06:30'da gündüze geçer."
+      }
+    }
   },
   "daemon": {
     "already_running": "Arka plan programı zaten çalışıyor. Çıkılıyor...",
