@@ -97,11 +97,19 @@ mutate_only() {
     jq -c "$@" "$JQ_DEFAULTS | $filter" "$STATE_FILE" > "$STATE_FILE.tmp.$$" 2>/dev/null && mv -f "$STATE_FILE.tmp.$$" "$STATE_FILE"
 }
 
+proc_start_time() {
+    local stat fields
+    read -r stat 2>/dev/null < "/proc/$1/stat" || return 1
+    read -ra fields <<< "${stat##*) }"
+    printf '%s\n' "${fields[19]}"
+}
+
 stop_test() {
     if [ -f "$TEST_PID_FILE" ]; then
-        local pid=""
-        read -r pid < "$TEST_PID_FILE" 2>/dev/null || true
-        if [[ "$pid" =~ ^[0-9]+$ ]]; then
+        local pid="" start=""
+        read -r pid start 2>/dev/null < "$TEST_PID_FILE" || true
+        if [[ "$pid" =~ ^[0-9]+$ ]] && [ -n "$start" ] &&
+           [ "$(proc_start_time "$pid")" = "$start" ]; then
             kill "$pid" >/dev/null 2>&1 || true
         fi
         rm -f "$TEST_PID_FILE"
@@ -151,7 +159,7 @@ PY
         cleanup_test() {
             [ -n "$player_pid" ] && kill "$player_pid" >/dev/null 2>&1 || true
             local cur_pid=""
-            read -r cur_pid < "$TEST_PID_FILE" 2>/dev/null || true
+            read -r cur_pid _ 2>/dev/null < "$TEST_PID_FILE" || true
             if [ "$cur_pid" = "$BASHPID" ]; then
                 rm -f "$TEST_PID_FILE"
             fi
@@ -162,8 +170,9 @@ PY
             "$TEST_FILE" >/dev/null 2>&1 &
         player_pid=$!
         wait "$player_pid"
+        player_pid=""
     ) &
-    printf '%s\n' "$!" > "$TEST_PID_FILE"
+    printf '%s %s\n' "$!" "$(proc_start_time "$!")" > "$TEST_PID_FILE"
 }
 
 cmd=$1
