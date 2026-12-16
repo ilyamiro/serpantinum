@@ -32,12 +32,8 @@ Item {
         vertical: face.isVertical
         horizontalItemAlignment: Grid.AlignHCenter
         verticalItemAlignment: Grid.AlignVCenter
-        anchors.left: face.isVertical ? undefined : parent.left
-        anchors.leftMargin: face.isVertical ? 0 : face.startPadding
-        anchors.verticalCenter: face.isVertical ? undefined : parent.verticalCenter
-        anchors.top: face.isVertical ? parent.top : undefined
-        anchors.topMargin: face.isVertical ? face.startPadding : 0
-        anchors.horizontalCenter: face.isVertical ? parent.horizontalCenter : undefined
+        x: face.isVertical ? Math.round((parent.width - width) / 2) : face.startPadding
+        y: face.isVertical ? face.startPadding : Math.round((parent.height - height) / 2)
         spacing: (face.isVertical && face.isSolid && !face.distinctPills) ? 0 : face.s(face.isCompact ? 5 : 6)
 
         IconButton {

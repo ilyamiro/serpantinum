@@ -157,12 +157,8 @@ BarFaceBase {
     Loader {
         id: faceLoader
         z: 2
-        anchors.left: root.isVertical ? undefined : parent.left
-        anchors.leftMargin: root.isVertical ? 0 : s(isCompact ? 18 : 22) / 2
-        anchors.verticalCenter: root.isVertical ? undefined : parent.verticalCenter
-        anchors.top: root.isVertical ? parent.top : undefined
-        anchors.topMargin: root.isVertical ? s(isCompact ? 18 : 22) / 2 : 0
-        anchors.horizontalCenter: root.isVertical ? parent.horizontalCenter : undefined
+        x: root.isVertical ? Math.round((parent.width - width) / 2) : s(isCompact ? 18 : 22) / 2
+        y: root.isVertical ? s(isCompact ? 18 : 22) / 2 : Math.round((parent.height - height) / 2)
         source: BarModuleRegistry.variantFaceFile("workspaces", root.workspacesStyle)
         onLoaded: {
             if (item) item.widget = root;
