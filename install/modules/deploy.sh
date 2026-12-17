@@ -692,6 +692,41 @@ deploy_compositor_config() {
     fi
 }
 
+read_keyboard_layout() {
+    local core="$1" json
+    KEYBOARD_LAYOUT=()
+    [ -x "$core" ] || core="$(command -v serpantinum-core)" || return 0
+    json="$("$core" keymap 2>/dev/null)" || return 0
+    jq -e '[.layout, .variant, .options] | all(test("^[A-Za-z0-9_,:/()+.-]*$")) and .[0] != ""' <<< "$json" >/dev/null 2>&1 || return 0
+    mapfile -t KEYBOARD_LAYOUT < <(jq -r '.layout, .variant, .options, (.unmatched | join(", "))' <<< "$json")
+}
+
+write_keyboard_layout() {
+    local comp="$1" config_dir="$2"
+    local layout="${KEYBOARD_LAYOUT[0]:-}" variant="${KEYBOARD_LAYOUT[1]:-}" options="${KEYBOARD_LAYOUT[2]:-}"
+    [ -n "$layout" ] || return 0
+
+    local file prefix=""
+    case "$comp" in
+        hyprland) file="config/settings.lua"; prefix="kb_" ;;
+        niri) file="config/input.kdl" ;;
+        sway) file="configDir/input"; prefix="xkb_" ;;
+        mango) file="config/input.conf"; prefix="xkb_rules_" ;;
+        umbriel) file="config/input.toml" ;;
+        *) return 0 ;;
+    esac
+
+    [[ ",$options" == *",grp:"* ]] || options="${options:+$options,}grp:alt_shift_toggle"
+
+    local line="^([[:space:]]*)${prefix}layout([[:space:]=]+\"?)us(\"?,?)\$"
+    local written="\\1${prefix}layout\\2${layout}\\3"
+    [ -z "$variant" ] || written+="\\n\\1${prefix}variant\\2${variant}\\3"
+    sed -i -E \
+        -e "s|$line|$written|" \
+        -e "s|^([[:space:]]*${prefix}options[[:space:]=]+\"?)grp:alt_shift_toggle(\"?,?)\$|\\1${options}\\2|" \
+        "$config_dir/$file"
+}
+
 deploy_package() {
     local REPO_ROOT="$1"
     local OLD_COMMIT="$2"
@@ -735,6 +770,10 @@ deploy_package() {
         deploy_args+=(--fresh)
     fi
 
+    if [ "$is_update" != "true" ]; then
+        read_keyboard_layout "$libexec_dir/serpantinum-core"
+    fi
+
     python3 -I "$REPO_ROOT/src/scripts/update/engine.py" "${deploy_args[@]}" >/dev/null
 
     if [ "$is_update" != "true" ]; then
@@ -764,8 +803,16 @@ deploy_package() {
 
             if [ -n "$SRC_COMP_DIR" ]; then
                 deploy_compositor_config "$SRC_COMP_DIR" "$TARGET_CONFIG_DIR" "$BACKUP_DIR"
+                write_keyboard_layout "$comp" "$TARGET_CONFIG_DIR"
             fi
         done
+
+        if [ -n "${KEYBOARD_LAYOUT[0]:-}" ]; then
+            echo "  $(t "osd.keyboard_layout"): ${KEYBOARD_LAYOUT[0]}${KEYBOARD_LAYOUT[1]:+ (${KEYBOARD_LAYOUT[1]})}"
+            if [ -n "${KEYBOARD_LAYOUT[3]:-}" ]; then
+                echo -e "\e[33m[ WARN ]\e[0m $(t "installer.deploy.keyboard_options_lost" "options=${KEYBOARD_LAYOUT[3]}")"
+            fi
+        fi
     fi
 
     local pair name rel target links_failed=false

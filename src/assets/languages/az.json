@@ -2883,7 +2883,8 @@
       "sddm_no_backend": "/usr/local/bin, /usr/bin və ya /bin içində nə Xorg, nə də giriş ekranı üçün dəstəklənən Wayland kompozitoru (kwin_wayland/weston) tapıldı.",
       "sddm_skipped": "SDDM quraşdırılması ötürüldü: istifadə oluna bilən ekran serveri və ya giriş kompozitoru tapılmadı. Cari ekran meneceri dəyişdirilmədi.",
       "waiting_lock": "Arxa plan yeniləməsinin bitməsi gözlənilir...",
-      "links_failed": "{dir} qovluğunda əmr keçidləri yaradıla bilmədi. Onları düzəltmək üçün serpantinum update əmrini işə salın."
+      "links_failed": "{dir} qovluğunda əmr keçidləri yaradıla bilmədi. Onları düzəltmək üçün serpantinum update əmrini işə salın.",
+      "keyboard_options_lost": "Bu klaviatura seçimlərini saxlamaq mümkün olmadı: {options}"
     },
     "audio": {
       "building": "Bu sistem üçün hazır səs mühərriki yoxdur, mənbədən qurulur...",

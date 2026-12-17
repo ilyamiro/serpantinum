@@ -1262,7 +1262,8 @@
       "sddm_no_backend": "/usr/local/bin、/usr/bin、/bin のいずれにも Xorg と、ログイン画面用に対応する Wayland コンポジター（kwin_wayland/weston）が見つかりませんでした。",
       "sddm_skipped": "SDDM のセットアップをスキップしました。使用可能なディスプレイサーバーまたはログイン用コンポジターが見つかりません。現在のディスプレイマネージャーは変更されません。",
       "waiting_lock": "バックグラウンド更新の完了を待っています...",
-      "links_failed": "{dir} にコマンドリンクを作成できませんでした。serpantinum update を実行して修復してください。"
+      "links_failed": "{dir} にコマンドリンクを作成できませんでした。serpantinum update を実行して修復してください。",
+      "keyboard_options_lost": "次のキーボードオプションは引き継げませんでした: {options}"
     },
     "audio": {
       "building": "このシステム用のビルド済みオーディオエンジンがないため、ソースからビルドしています...",

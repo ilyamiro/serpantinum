@@ -2865,7 +2865,8 @@
       "sddm_no_backend": "Ni Xorg ni un compositeur Wayland compatible pour l'écran de connexion (kwin_wayland/weston) n'ont été trouvés dans /usr/local/bin, /usr/bin ou /bin.",
       "sddm_skipped": "Configuration de SDDM ignorée : aucun serveur d'affichage ni compositeur d'écran de connexion utilisable trouvé. Le gestionnaire de connexion actuel reste inchangé.",
       "waiting_lock": "En attente de la fin d'une mise à jour en arrière-plan...",
-      "links_failed": "Impossible de créer les liens de commandes dans {dir}. Exécutez serpantinum update pour les réparer."
+      "links_failed": "Impossible de créer les liens de commandes dans {dir}. Exécutez serpantinum update pour les réparer.",
+      "keyboard_options_lost": "Impossible de conserver ces options du clavier : {options}"
     },
     "audio": {
       "building": "Aucun moteur audio précompilé pour ce système, compilation depuis les sources...",

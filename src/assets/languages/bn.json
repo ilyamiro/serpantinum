@@ -2901,7 +2901,8 @@
       "sddm_no_backend": "/usr/local/bin, /usr/bin বা /bin-এ Xorg কিংবা কোনো সমর্থিত Wayland গ্রিটার কম্পোজিটর (kwin_wayland/weston) পাওয়া যায়নি।",
       "sddm_skipped": "SDDM সেটআপ স্কিপ করা হচ্ছে: কার্যকর কোনো ডিসপ্লে সার্ভার বা গ্রিটার কম্পোজিটর পাওয়া যায়নি। বর্তমান ডিসপ্লে ম্যানেজার আগের মতোই রাখা হয়েছে।",
       "waiting_lock": "ব্যাকগ্রাউন্ড আপডেট শেষ হওয়ার জন্য অপেক্ষা করা হচ্ছে...",
-      "links_failed": "{dir}-এ কমান্ড লিংক তৈরি করা যায়নি। রিপেয়ার করতে serpantinum update চালান।"
+      "links_failed": "{dir}-এ কমান্ড লিংক তৈরি করা যায়নি। রিপেয়ার করতে serpantinum update চালান।",
+      "keyboard_options_lost": "এই কীবোর্ড বিকল্পগুলো রাখা যায়নি: {options}"
     },
     "gamma": {
       "installing": "Serpantinum ব্লু লাইট ফিল্টার ইনস্টল হচ্ছে...",

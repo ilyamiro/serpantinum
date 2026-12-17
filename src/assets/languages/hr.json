@@ -2883,7 +2883,8 @@
       "sddm_no_backend": "Ni Xorg ni podržani Waylandov kompozitor za zaslon dobrodošlice (kwin_wayland/weston) nisu pronađeni u direktorijima /usr/local/bin, /usr/bin ili /bin.",
       "sddm_skipped": "Preskače se postavljanje SDDM-a: nije pronađen upotrebljiv poslužitelj zaslona ni kompozitor za zaslon dobrodošlice. Trenutačni upravitelj zaslona ostaje nepromijenjen.",
       "waiting_lock": "Čekanje završetka pozadinskog ažuriranja...",
-      "links_failed": "Nije moguće stvoriti poveznice naredbi u {dir}. Pokrenite serpantinum update da biste ih popravili."
+      "links_failed": "Nije moguće stvoriti poveznice naredbi u {dir}. Pokrenite serpantinum update da biste ih popravili.",
+      "keyboard_options_lost": "Ove opcije tipkovnice nije bilo moguće zadržati: {options}"
     },
     "gamma": {
       "installing": "Instaliranje filtra plavog svjetla Serpantinum...",

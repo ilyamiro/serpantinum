@@ -2865,7 +2865,8 @@
       "sddm_no_backend": "/usr/local/bin, /usr/bin veya /bin içinde ne Xorg ne de giriş ekranı için desteklenen bir Wayland kompozitörü (kwin_wayland/weston) bulundu.",
       "sddm_skipped": "SDDM kurulumu atlandı: kullanılabilir bir ekran sunucusu veya giriş kompozitörü bulunamadı. Mevcut ekran yöneticisi değiştirilmedi.",
       "waiting_lock": "Arka plandaki güncellemenin bitmesi bekleniyor...",
-      "links_failed": "{dir} içinde komut bağlantıları oluşturulamadı. Onarmak için serpantinum update komutunu çalıştırın."
+      "links_failed": "{dir} içinde komut bağlantıları oluşturulamadı. Onarmak için serpantinum update komutunu çalıştırın.",
+      "keyboard_options_lost": "Bu klavye seçenekleri korunamadı: {options}"
     },
     "audio": {
       "building": "Bu sistem için hazır ses motoru yok, kaynaktan derleniyor...",

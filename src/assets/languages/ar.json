@@ -1999,7 +1999,8 @@
       "sddm_no_backend": "لم يتم العثور على Xorg ولا على مركّب Wayland مدعوم لشاشة تسجيل الدخول (kwin_wayland/weston) في /usr/local/bin أو /usr/bin أو /bin.",
       "sddm_skipped": "تم تخطي إعداد SDDM: لم يتم العثور على خادم عرض أو مركّب لشاشة تسجيل الدخول صالح للاستخدام. لم يتم تغيير مدير العرض الحالي.",
       "waiting_lock": "بانتظار انتهاء التحديث في الخلفية...",
-      "links_failed": "تعذّر إنشاء روابط الأوامر في {dir}. شغّل serpantinum update لإصلاحها."
+      "links_failed": "تعذّر إنشاء روابط الأوامر في {dir}. شغّل serpantinum update لإصلاحها.",
+      "keyboard_options_lost": "تعذّر الاحتفاظ بخيارات لوحة المفاتيح هذه: {options}"
     },
     "deps": {
       "all_installed": "-> جميع الحزم مثبتة بالفعل! تخطي مرحلة تنزيل الحزم.",

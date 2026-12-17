@@ -2883,7 +2883,8 @@
       "sddm_no_backend": "Nem o Xorg nem um compositor Wayland compatível para a tela de login (kwin_wayland/weston) foram encontrados em /usr/local/bin, /usr/bin ou /bin.",
       "sddm_skipped": "Configuração do SDDM ignorada: nenhum servidor gráfico ou compositor de login utilizável encontrado. O gerenciador de login atual permanece inalterado.",
       "waiting_lock": "Aguardando a conclusão de uma atualização em segundo plano...",
-      "links_failed": "Não foi possível criar os links de comandos em {dir}. Execute serpantinum update para repará-los."
+      "links_failed": "Não foi possível criar os links de comandos em {dir}. Execute serpantinum update para repará-los.",
+      "keyboard_options_lost": "Não foi possível manter estas opções do teclado: {options}"
     },
     "audio": {
       "building": "Não há mecanismo de áudio pré-compilado para este sistema, compilando a partir do código-fonte...",

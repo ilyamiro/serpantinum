@@ -2865,7 +2865,8 @@
       "sddm_no_backend": "Xorg maupun compositor Wayland yang didukung untuk layar login (kwin_wayland/weston) tidak ditemukan di /usr/local/bin, /usr/bin atau /bin.",
       "sddm_skipped": "Pengaturan SDDM dilewati: tidak ada server tampilan atau compositor login yang dapat digunakan. Display manager saat ini tidak diubah.",
       "waiting_lock": "Menunggu pembaruan latar belakang selesai...",
-      "links_failed": "Tidak dapat membuat tautan perintah di {dir}. Jalankan serpantinum update untuk memperbaikinya."
+      "links_failed": "Tidak dapat membuat tautan perintah di {dir}. Jalankan serpantinum update untuk memperbaikinya.",
+      "keyboard_options_lost": "Opsi papan ketik ini tidak dapat dipertahankan: {options}"
     },
     "audio": {
       "building": "Tidak ada mesin audio prakompilasi untuk sistem ini, membangun dari sumber...",

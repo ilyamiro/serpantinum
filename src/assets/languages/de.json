@@ -2884,7 +2884,8 @@
       "sddm_no_backend": "Weder Xorg noch ein unterstützter Wayland-Compositor für den Anmeldebildschirm (kwin_wayland/weston) wurde in /usr/local/bin, /usr/bin oder /bin gefunden.",
       "sddm_skipped": "SDDM-Einrichtung übersprungen: Kein nutzbarer Displayserver oder Anmelde-Compositor gefunden. Der aktuelle Display-Manager bleibt unverändert.",
       "waiting_lock": "Warten auf den Abschluss eines Hintergrund-Updates...",
-      "links_failed": "Die Befehlslinks in {dir} konnten nicht erstellt werden. Führen Sie serpantinum update aus, um sie zu reparieren."
+      "links_failed": "Die Befehlslinks in {dir} konnten nicht erstellt werden. Führen Sie serpantinum update aus, um sie zu reparieren.",
+      "keyboard_options_lost": "Diese Tastaturoptionen konnten nicht übernommen werden: {options}"
     },
     "audio": {
       "building": "Keine vorkompilierte Audio-Engine für dieses System, wird aus dem Quellcode gebaut...",

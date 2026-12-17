@@ -2901,7 +2901,8 @@
       "sddm_no_backend": "Neither Xorg nor a supported Wayland greeter compositor (kwin_wayland/weston) was found in /usr/local/bin, /usr/bin or /bin.",
       "sddm_skipped": "Skipping SDDM setup: no usable display server or greeter compositor found. The current display manager is left unchanged.",
       "waiting_lock": "Waiting for a background update to finish...",
-      "links_failed": "Could not create the command links in {dir}. Run serpantinum update to repair them."
+      "links_failed": "Could not create the command links in {dir}. Run serpantinum update to repair them.",
+      "keyboard_options_lost": "Could not keep these keyboard options: {options}"
     },
     "gamma": {
       "installing": "Installing the Serpantinum blue light filter...",

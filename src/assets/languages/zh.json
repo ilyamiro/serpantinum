@@ -2865,7 +2865,8 @@
       "sddm_no_backend": "在 /usr/local/bin、/usr/bin 或 /bin 中既未找到 Xorg，也未找到登录界面支持的 Wayland 合成器（kwin_wayland/weston）。",
       "sddm_skipped": "已跳过 SDDM 设置：未找到可用的显示服务器或登录合成器。当前显示管理器保持不变。",
       "waiting_lock": "正在等待后台更新完成...",
-      "links_failed": "无法在 {dir} 中创建命令链接。请运行 serpantinum update 进行修复。"
+      "links_failed": "无法在 {dir} 中创建命令链接。请运行 serpantinum update 进行修复。",
+      "keyboard_options_lost": "无法保留以下键盘选项：{options}"
     },
     "audio": {
       "building": "此系统没有预编译的音频引擎，正在从源代码构建...",

@@ -41,13 +41,17 @@ run_deploy() {
     local fake_data="$fake_home/.local/share"
     local fake_state="$fake_home/.local/state"
     local fake_sys="$case_dir/sys"
-    mkdir -p "$fake_home/.local/bin" "$fake_home/.config" "$fake_data" "$fake_state" "$fake_sys/bin"
+    mkdir -p "$fake_home/.local/bin" "$fake_home/.config" "$fake_data" "$fake_state" "$fake_sys/bin" "$case_dir/libexec"
+    printf '#!/bin/sh\n[ "$1" = keymap ] && [ -n "$FAKE_KEYMAP" ] && echo "$FAKE_KEYMAP"\n' > "$case_dir/libexec/serpantinum-core"
+    chmod +x "$case_dir/libexec/serpantinum-core"
 
     HOME="$fake_home" \
     XDG_CONFIG_HOME="$fake_config" \
     XDG_DATA_HOME="$fake_data" \
     XDG_STATE_HOME="$fake_state" \
     SERPANTINUM_SYSTEM_PREFIX="$fake_sys" \
+    SERPANTINUM_STAGE_LIBEXEC_DIR="$case_dir/libexec" \
+    FAKE_KEYMAP="${FAKE_KEYMAP:-}" \
     PROJECT_ROOT="$REPO_ROOT" \
     SERPANTINUM_DIR="$REPO_ROOT/src" \
     I18N_DIR="$REPO_ROOT/src/assets/languages" \
@@ -320,6 +324,49 @@ ln -s "$C/dotfiles/kitty/kitty.conf" "$C/home/.config/kitty/kitty.conf"
 run_deploy "$C" fresh false
 assert_eq "kitty_per_file: dotfiles kitty.conf not overwritten" "USER_KITTY" "$(cat "$C/dotfiles/kitty/kitty.conf")"
 assert_true "kitty_per_file: deployed kitty.conf is regular file" test -f "$C/home/.config/kitty/kitty.conf" -a ! -L "$C/home/.config/kitty/kitty.conf"
+
+layout_lines() {
+    local cfg="$1/home/.config"
+    grep -hE '(layout|variant|options)[[:space:]=]+"?[a-z]' \
+        "$cfg/hypr/config/settings.lua" "$cfg/niri/config/input.kdl" "$cfg/sway/configDir/input" \
+        "$cfg/mango/config/input.conf" "$cfg/umbriel/config/input.toml" | sed 's/^[[:space:]]*//'
+}
+
+ALL_COMPOSITORS=(hyprland niri sway mango umbriel)
+KEPT_LAYOUT='kb_layout = "us,de",
+kb_variant = "dvorak,nodeadkeys",
+kb_options = "grp:win_space_toggle,caps:escape",
+layout "us,de"
+variant "dvorak,nodeadkeys"
+options "grp:win_space_toggle,caps:escape"
+xkb_layout "us,de"
+xkb_variant "dvorak,nodeadkeys"
+xkb_options "grp:win_space_toggle,caps:escape"
+xkb_rules_layout=us,de
+xkb_rules_variant=dvorak,nodeadkeys
+xkb_rules_options=grp:win_space_toggle,caps:escape
+layout = "us,de"
+variant = "dvorak,nodeadkeys"
+options = "grp:win_space_toggle,caps:escape"'
+KEYMAP='{"layout":"us,de","variant":"dvorak,nodeadkeys","options":"grp:win_space_toggle,caps:escape","unmatched":["mystery(one)"]}'
+
+C="$TMP_ROOT/case_layout_fresh"
+OUT="$(FAKE_KEYMAP="$KEYMAP" run_deploy "$C" fresh false "${ALL_COMPOSITORS[@]}")"
+assert_eq "layout_fresh: kept in every compositor" "$KEPT_LAYOUT" "$(layout_lines "$C")"
+assert_true "layout_fresh: layout reported" grep -qF "us,de (dvorak,nodeadkeys)" <<< "$OUT"
+assert_true "layout_fresh: lost option reported" grep -qF "mystery(one)" <<< "$OUT"
+BEFORE="$(layout_lines "$C")"
+FAKE_KEYMAP='{"layout":"fr","variant":"","options":"","unmatched":[]}' run_deploy "$C" current false "${ALL_COMPOSITORS[@]}" >/dev/null
+assert_eq "layout_update: untouched" "$BEFORE" "$(layout_lines "$C")"
+FAKE_KEYMAP='{"layout":"ru","variant":"","options":"caps:escape","unmatched":[]}' run_deploy "$C" current true "${ALL_COMPOSITORS[@]}" >/dev/null
+assert_eq "layout_reinstall: kept with our toggle" 'kb_layout = "ru",
+kb_options = "caps:escape,grp:alt_shift_toggle",' "$(layout_lines "$C" | head -n 2)"
+
+C="$TMP_ROOT/case_layout_unknown"
+run_deploy "$C" fresh false "${ALL_COMPOSITORS[@]}" >/dev/null
+assert_true "layout_unknown: shipped configs unchanged" diff -r "$REPO_ROOT/compositors/niri" "$C/home/.config/niri"
+FAKE_KEYMAP='{"layout":"us|x","variant":"","options":"","unmatched":[]}' run_deploy "$C" current true "${ALL_COMPOSITORS[@]}" >/dev/null
+assert_true "layout_invalid: shipped configs unchanged" diff -r "$REPO_ROOT/compositors/hyprland" "$C/home/.config/hypr"
 
 echo "Passed: $PASS, Failed: $FAIL"
 [ "$FAIL" -eq 0 ]
