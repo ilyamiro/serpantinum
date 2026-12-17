@@ -20,9 +20,9 @@ Item {
 
     readonly property bool christmasRunning: Festive.decorations && root.visible && !root.previewMode
     readonly property bool isStacked: (width / height) < 1.25
-    readonly property color hourColor: Festive.decorations ? Festive.red : ThemeBackend.mauve
+    readonly property color hourColor: Festive.decorations ? Festive.red : (ThemeBackend.liquidGlass ? ThemeBackend.text : ThemeBackend.mauve)
     readonly property color minuteColor: ThemeBackend.text
-    readonly property color dateColor: ThemeBackend.subtext0
+    readonly property color dateColor: ThemeBackend.liquidGlass ? Qt.alpha(ThemeBackend.text, 0.90) : ThemeBackend.subtext0
     readonly property string stackedDateText: root.meridiemText !== "" ? root.meridiemText + "  ·  " + root.dateText : root.dateText
 
     readonly property string timeFormat: (typeof DateTime !== "undefined" && DateTime.timeFormat) ? DateTime.timeFormat : "HH:mm:ss"
@@ -65,7 +65,7 @@ Item {
             font.pixelSize: parent.font.pixelSize
             font.weight: parent.font.weight
             font.letterSpacing: parent.font.letterSpacing
-            color: Qt.rgba(0, 0, 0, 0.32)
+            color: ThemeBackend.liquidGlass ? Qt.rgba(0, 0, 0, ThemeBackend.isLightTheme ? 0.16 : 0.45) : Qt.rgba(0, 0, 0, 0.32)
             text: parent.text
             z: -1
         }

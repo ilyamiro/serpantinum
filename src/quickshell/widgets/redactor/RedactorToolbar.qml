@@ -27,6 +27,7 @@ WidgetPicker {
     IconButton {
         size: toolbar.controlHeight
         cornerRadius: ThemeBackend.borderRadius
+        glassSurface: true
         buttonIcon: "󰕰"
         iconFontSize: s(16)
         accentColor: redactor.gridEnabled ? ThemeBackend.mauve : ThemeBackend.surface0
@@ -45,6 +46,7 @@ WidgetPicker {
     IconButton {
         size: toolbar.controlHeight
         cornerRadius: ThemeBackend.borderRadius
+        glassSurface: true
         buttonIcon: "󰑐"
         iconFontSize: s(16)
         accentColor: ThemeBackend.surface0

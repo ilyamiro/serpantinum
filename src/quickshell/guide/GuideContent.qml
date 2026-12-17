@@ -8,6 +8,7 @@ import "../reusables/buttons"
 Item {
     id: contentArea
     required property var popup
+    property real outerRadius: ThemeBackend.clampedBorderRadius
     property alias searchInput: searchField
     property alias searchResults: resultsList
     function currentActiveItem() {
@@ -145,6 +146,8 @@ Item {
         anchors.bottom: parent.bottom
         anchors.left: parent.left
         anchors.right: parent.right
+        opacity: ThemeBackend.liquidGlass ? (1.0 - searchOverlay.reveal) : 1.0
+        enabled: !popup.searchActive
     Repeater {
         id: contentRepeater
         model: popup.tabsModel
@@ -226,11 +229,12 @@ Item {
     Rectangle {
         id: searchOverlay
         anchors.fill: parent
-        color: Qt.alpha(ThemeBackend.base, ThemeBackend.elementOpacity)
-        topRightRadius: !I18n.rtl ? ThemeBackend.clampedBorderRadius : 0
-        bottomRightRadius: !I18n.rtl ? ThemeBackend.clampedBorderRadius : 0
-        topLeftRadius: I18n.rtl ? ThemeBackend.clampedBorderRadius : 0
-        bottomLeftRadius: I18n.rtl ? ThemeBackend.clampedBorderRadius : 0
+        color: ThemeBackend.liquidGlass ? "transparent" : Qt.alpha(ThemeBackend.base, ThemeBackend.elementOpacity)
+        clip: ThemeBackend.liquidGlass
+        topRightRadius: !I18n.rtl ? contentArea.outerRadius : 0
+        bottomRightRadius: !I18n.rtl ? contentArea.outerRadius : 0
+        topLeftRadius: I18n.rtl ? contentArea.outerRadius : 0
+        bottomLeftRadius: I18n.rtl ? contentArea.outerRadius : 0
         property real reveal: popup.searchActive ? 1.0 : 0.0
         Behavior on reveal { NumberAnimation { duration: 250; easing.type: Easing.OutQuint } }
         visible: popup.searchActive || reveal > 0.001
@@ -241,7 +245,7 @@ Item {
             z: -1
             anchors.fill: parent
             standalone: true
-            surfaceEnabled: searchOverlay.visible
+            surfaceEnabled: searchOverlay.visible && !ThemeBackend.liquidGlass
             topLeftRadius: parent.topLeftRadius
             topRightRadius: parent.topRightRadius
             bottomLeftRadius: parent.bottomLeftRadius

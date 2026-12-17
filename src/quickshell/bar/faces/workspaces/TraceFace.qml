@@ -288,13 +288,13 @@ Item {
 
                     scale: wsSlot.hoverScale * wsSlot.landingScale * (1.0 + 0.28 * wsSlot.dominoBoost)
 
-                    border.width: (!wsSlot.isActive && !wsSlot.isOccupied && !nodeGlass.active) ? 1 : 0
+                    border.width: (!wsSlot.isActive && !wsSlot.isOccupied && !ThemeBackend.liquidGlass) ? 1 : 0
                     border.color: Qt.alpha(ThemeBackend.surface2, 0.45)
 
-                    color: nodeGlass.active
-                        ? "transparent"
-                        : (wsSlot.isActive
-                            ? ((widget && widget.isCompact) ? Qt.lighter(traceFaceRoot.accent, 1.05) : traceFaceRoot.accent)
+                    color: wsSlot.isActive
+                        ? (ThemeBackend.liquidGlass ? ThemeBackend.glassAccent(traceFaceRoot.accent, 0.88) : ((widget && widget.isCompact) ? Qt.lighter(traceFaceRoot.accent, 1.05) : traceFaceRoot.accent))
+                        : (ThemeBackend.liquidGlass
+                            ? (wsSlot.isHovered ? ThemeBackend.glassPlatterHover : (wsSlot.isOccupied ? ThemeBackend.glassPlatterElevated : ThemeBackend.glassPlatter))
                             : (wsSlot.isOccupied
                                 ? Qt.alpha(ThemeBackend.surface2, ThemeBackend.elementOpacity)
                                 : Qt.alpha((widget && widget.isCompact) ? ThemeBackend.surface1 : ThemeBackend.surface0, ThemeBackend.elementOpacity)))
@@ -302,16 +302,6 @@ Item {
                     Behavior on color {
                         enabled: wsSlot.ready
                         ColorAnimation { duration: 220 }
-                    }
-
-                    GlassFill {
-                        id: nodeGlass
-                        anchors.fill: parent
-                        radius: parent.radius
-                        allowed: wsSlot.isActive || wsSlot.isOccupied
-                        tintColor: wsSlot.isActive ? traceFaceRoot.accent : ThemeBackend.surface2
-                        tintAmount: wsSlot.isActive ? 0.5 : 0.32
-                        press: wsSlot.pressed ? 0.8 : (wsSlot.isHovered ? 0.3 : (wsSlot.isActive ? 0.3 : 0.0))
                     }
 
                     Rectangle {

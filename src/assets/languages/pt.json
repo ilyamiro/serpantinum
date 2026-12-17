@@ -1136,7 +1136,8 @@
         "style": {
           "blur": "Desfoque",
           "liquid": "Vidro líquido"
-        }
+        },
+        "desc_liquid": "Material de vidro líquido refrativo em superfícies flutuantes e controles"
       },
       "christmas_decorations": {
         "title": "Ativar decorações de Natal",
@@ -1192,6 +1193,12 @@
         "open": "Abrir nas configurações",
         "website": "Visitar o site",
         "new": "Novo"
+      },
+      "glass_tone": {
+        "title": "Aparência do vidro líquido",
+        "desc": "Escolha entre vidro transparente luminoso e vidro colorido com maior contraste",
+        "clear": "Transparente",
+        "tinted": "Colorido"
       }
     },
     "file_picker": {

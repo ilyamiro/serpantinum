@@ -930,12 +930,14 @@ ShellOverlayWindow {
 
             Rectangle {
                 anchors.fill: parent
-                color: ThemeBackend.liquidGlass ? Qt.alpha(ThemeBackend.base, ThemeBackend.elementOpacity) : ThemeBackend.base
+                color: (ThemeBackend.liquidGlass && toolbarBlur.active) ? "transparent" : ThemeBackend.base
                 radius: ThemeBackend.borderRadius
 
                 WallpaperBlur {
+                    id: toolbarBlur
                     z: -1
                     anchors.fill: parent
+                    glassVariant: "clear"
                     surfaceEnabled: ThemeBackend.liquidGlass
                     topLeftRadius: parent.radius
                     topRightRadius: parent.radius
@@ -966,7 +968,7 @@ ShellOverlayWindow {
                 anchors.top: toolbar.fitsOutsideBottom ? parent.bottom : undefined
                 anchors.topMargin: toolbar.fitsOutsideBottom ? s(4) : 0
 
-                color: ThemeBackend.liquidGlass ? Qt.alpha(ThemeBackend.base, ThemeBackend.elementOpacity) : ThemeBackend.base
+                color: (ThemeBackend.liquidGlass && backendBlur.active) ? "transparent" : ThemeBackend.base
                 radius: ThemeBackend.borderRadius
                 z: 50
                 opacity: showMenu ? 1.0 : 0.0
@@ -978,6 +980,7 @@ ShellOverlayWindow {
                 visible: opacity > 0
 
                 WallpaperBlur {
+                    id: backendBlur
                     z: -1
                     anchors.fill: parent
                     surfaceEnabled: ThemeBackend.liquidGlass
@@ -997,18 +1000,7 @@ ShellOverlayWindow {
                         width: ListView.view.width
                         height: s(40)
                         radius: ThemeBackend.borderRadius
-                        color: (backendItemGlass.active || !maBackendItem.containsMouse) ? "transparent" : ThemeBackend.surface0
-
-                        GlassFill {
-                            id: backendItemGlass
-                            anchors.fill: parent
-                            radius: parent.radius
-                            allowed: maBackendItem.containsMouse
-                            tintColor: ThemeBackend.text
-                            tintAmount: 0.14
-                            tintStrength: 1.0
-                            press: 0.25
-                        }
+                        color: maBackendItem.containsMouse ? (ThemeBackend.liquidGlass ? ThemeBackend.glassPlatterHover : ThemeBackend.surface0) : "transparent"
 
                         RowLayout {
                             anchors.fill: parent
@@ -1076,7 +1068,7 @@ ShellOverlayWindow {
                 anchors.top: toolbar.fitsOutsideBottom ? parent.bottom : undefined
                 anchors.topMargin: toolbar.fitsOutsideBottom ? s(4) : 0
 
-                color: ThemeBackend.liquidGlass ? Qt.alpha(ThemeBackend.base, ThemeBackend.elementOpacity) : ThemeBackend.base
+                color: (ThemeBackend.liquidGlass && micBlur.active) ? "transparent" : ThemeBackend.base
                 radius: ThemeBackend.borderRadius
                 z: 50
                 opacity: showMenu ? 1.0 : 0.0
@@ -1088,6 +1080,7 @@ ShellOverlayWindow {
                 visible: opacity > 0
 
                 WallpaperBlur {
+                    id: micBlur
                     z: -1
                     anchors.fill: parent
                     surfaceEnabled: ThemeBackend.liquidGlass
@@ -1116,18 +1109,7 @@ ShellOverlayWindow {
                         width: ListView.view.width
                         height: micDropdown.itemHeight
                         radius: ThemeBackend.borderRadius
-                        color: (micItemGlass.active || !maList.containsMouse) ? "transparent" : ThemeBackend.surface0
-
-                        GlassFill {
-                            id: micItemGlass
-                            anchors.fill: parent
-                            radius: parent.radius
-                            allowed: maList.containsMouse
-                            tintColor: ThemeBackend.text
-                            tintAmount: 0.14
-                            tintStrength: 1.0
-                            press: 0.25
-                        }
+                        color: maList.containsMouse ? (ThemeBackend.liquidGlass ? ThemeBackend.glassPlatterHover : ThemeBackend.surface0) : "transparent"
 
                         RowLayout {
                             anchors.fill: parent
@@ -1585,11 +1567,13 @@ ShellOverlayWindow {
                 width: qrPopupLayout.implicitWidth + s(32)
                 height: s(52)
                 radius: ThemeBackend.borderRadius
-                color: ThemeBackend.liquidGlass ? Qt.alpha(ThemeBackend.base, ThemeBackend.elementOpacity) : ThemeBackend.base
+                color: (ThemeBackend.liquidGlass && qrBlur.active) ? "transparent" : ThemeBackend.base
 
                 WallpaperBlur {
+                    id: qrBlur
                     z: -1
                     anchors.fill: parent
+                    glassVariant: "clear"
                     surfaceEnabled: ThemeBackend.liquidGlass
                     topLeftRadius: parent.radius
                     topRightRadius: parent.radius

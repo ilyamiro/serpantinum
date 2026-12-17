@@ -200,10 +200,42 @@ SettingsBlob {
 
     SettingsRow {
         rootObj: section.tab.rootObj
+        settingId: "glass_tone"
+        visible: section.tab.currentBlurBackground && section.tab.currentBlurStyle === "liquid"
+        icon: "󰃟"
+        title: I18n.t("guide.theme.glass_tone.title", "Liquid glass appearance")
+        description: I18n.t("guide.theme.glass_tone.desc", "Choose between luminous clear glass and higher-contrast tinted glass")
+        searchKeywords: "liquid glass clear tinted contrast opacity frost veil"
+
+        Switch {
+            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+            implicitWidth: rootObj.s(200)
+            implicitHeight: rootObj.s(32)
+            cornerRadius: ThemeBackend.borderRadius
+            fontPixelSize: rootObj.s(11)
+            options: [
+                I18n.t("guide.theme.glass_tone.clear", "Clear"),
+                I18n.t("guide.theme.glass_tone.tinted", "Tinted")
+            ]
+            currentIndex: section.tab.currentGlassTone === "tinted" ? 1 : 0
+            accentColor: ThemeBackend.mauve
+            baseColor: ThemeBackend.surface1
+            textColor: ThemeBackend.text
+            activeTextColor: ThemeBackend.crust
+            onValueChanged: function(index, value) {
+                section.tab.updateGlassToneSetting(index === 1 ? "tinted" : "clear");
+            }
+        }
+    }
+
+    SettingsRow {
+        rootObj: section.tab.rootObj
         settingId: "blur_background"
         icon: "󰂵"
         title: I18n.t("guide.theme.blur_background.title", "Add a blurred wallpaper background")
-        description: I18n.t("guide.theme.blur_background.desc", "Blur the wallpaper behind every element that uses transparency")
+        description: (section.tab.currentBlurBackground && section.tab.currentBlurStyle === "liquid")
+            ? I18n.t("guide.theme.blur_background.desc_liquid", "Refractive liquid glass material across floating shell surfaces and controls")
+            : I18n.t("guide.theme.blur_background.desc", "Blur the wallpaper behind every element that uses transparency")
         searchKeywords: "blur blurred wallpaper background frosted glass liquid glass apple transparency opacity"
 
         Switch {

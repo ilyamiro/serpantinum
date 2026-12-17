@@ -1136,7 +1136,8 @@
         "style": {
           "blur": "Flou",
           "liquid": "Verre liquide"
-        }
+        },
+        "desc_liquid": "Matériau verre liquide réfractif sur les surfaces flottantes et les contrôles"
       },
       "christmas_decorations": {
         "title": "Activer les décorations de Noël",
@@ -1192,6 +1193,12 @@
         "open": "Ouvrir dans les paramètres",
         "website": "Visiter le site web",
         "new": "Nouveau"
+      },
+      "glass_tone": {
+        "title": "Apparence du verre liquide",
+        "desc": "Choisir entre un verre transparent lumineux et un verre teinté plus contrasté",
+        "clear": "Transparent",
+        "tinted": "Teinté"
       }
     },
     "file_picker": {

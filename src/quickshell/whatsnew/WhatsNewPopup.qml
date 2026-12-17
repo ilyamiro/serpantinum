@@ -84,10 +84,19 @@ ShellOverlayWindow {
         anchors.centerIn: parent
         width: popup.s(680)
         height: hero.y + hero.height + cardLayout.implicitHeight + popup.s(22) + popup.s(28)
-        color: ThemeBackend.base
+        color: ThemeBackend.liquidGlass ? ThemeBackend.glassContentPane : ThemeBackend.base
         radius: ThemeBackend.clampedBorderRadius
         opacity: popup.reveal
         scale: 0.94 + 0.06 * popup.reveal
+
+        WallpaperBlur {
+            id: whatsNewBlur
+            z: -1
+            anchors.fill: parent
+            radius: parent.radius
+            standalone: true
+            surfaceEnabled: false
+        }
 
         layer.enabled: true
         layer.effect: MultiEffect {
@@ -125,12 +134,13 @@ ShellOverlayWindow {
 
                 Rectangle {
                     anchors.fill: parent
-                    color: Qt.alpha(ThemeBackend.mauve, 0.16)
+                    color: ThemeBackend.liquidGlass ? "transparent" : Qt.alpha(ThemeBackend.mauve, 0.16)
                 }
 
                 Snake {
                     anchors.fill: parent
-                    running: true
+                    visible: !ThemeBackend.liquidGlass
+                    running: !ThemeBackend.liquidGlass
                     unit: popup.s(55) / 100
                     speed: 0.25
                     segments: 32
@@ -140,8 +150,18 @@ ShellOverlayWindow {
 
                 Loader {
                     anchors.fill: parent
+                    active: !ThemeBackend.liquidGlass
                     opacity: popup.newReveal
-                    Component.onCompleted: setSource(Qt.resolvedUrl("../notifications/styles/MaterialDecor.qml"), { card: decorCard })
+                    Component.onCompleted: if (active) setSource(Qt.resolvedUrl("../notifications/styles/MaterialDecor.qml"), { card: decorCard })
+                }
+
+                Rectangle {
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.bottom: parent.bottom
+                    height: 1
+                    visible: ThemeBackend.liquidGlass
+                    color: ThemeBackend.glassSubtleBorder
                 }
             }
 
@@ -285,7 +305,7 @@ ShellOverlayWindow {
                 buttonText: popup.christmas ? I18n.t("whatsnew.christmas.no", "No thanks") : I18n.t("whatsnew.exit", "Exit")
                 textFontSize: popup.s(12)
                 accentColor: popup.christmas ? ThemeBackend.surface0 : ThemeBackend.mauve
-                textColor: popup.christmas ? ThemeBackend.subtext0 : ThemeBackend.crust
+                textColor: popup.christmas ? ThemeBackend.subtext0 : (ThemeBackend.liquidGlass ? ThemeBackend.glassContrastText(ThemeBackend.mauve) : ThemeBackend.crust)
                 enabled: !popup.closing
                 onClicked: popup.close()
             }

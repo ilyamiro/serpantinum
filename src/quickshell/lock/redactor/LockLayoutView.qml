@@ -102,6 +102,7 @@ Item {
                         } else {
                             if (item.variant !== undefined) item.variant = Qt.binding(() => slot.sVariant);
                             if (item.ctx !== undefined) item.ctx = Qt.binding(() => view.ctx);
+                            if (item.lockScope !== undefined) item.lockScope = Qt.binding(() => view.scope);
                             if (LockElementRegistry.providesPasswordInput(slot.sType)) view.passwordItem = item;
                         }
                         slot.syncCustomProps();

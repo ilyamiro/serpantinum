@@ -8,6 +8,7 @@ Item {
 
     property string variant: "filled"
     property var ctx: null
+    property string lockScope: "panel"
 
     readonly property bool plain: el.variant === "plain"
     readonly property bool failed: !!(el.ctx && el.ctx.lockUI.failed)
@@ -28,6 +29,18 @@ Item {
         }
     }
 
+    WallpaperBlur {
+        id: statusBlur
+        z: -1
+        anchors.fill: parent
+        radius: ThemeBackend.borderRadius
+        glassVariant: "clear"
+        standalone: true
+        screenOverride: el.ctx ? el.ctx.surface.screen : null
+        useSnapshot: el.ctx !== null
+        surfaceEnabled: ThemeBackend.liquidGlass && !el.plain && el.ctx !== null && el.lockScope === "screen" && el.visible
+    }
+
     ClickButton {
         anchors.fill: parent
         cornerRadius: ThemeBackend.borderRadius
@@ -36,6 +49,8 @@ Item {
         iconFontSize: Scaler.s(15)
         buttonText: el.statusText
         textFontSize: Scaler.s(13)
+        glassFlat: ThemeBackend.liquidGlass && el.lockScope === "panel"
+        bgOpacity: (ThemeBackend.liquidGlass && (statusBlur.active || el.lockScope === "panel")) ? 0.0 : 1.0
         accentColor: el.plain
             ? "transparent"
             : (Festive.decorations

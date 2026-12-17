@@ -11,6 +11,7 @@ Notification {
 
     fullSummary: model ? (model.summary || I18n.t("notifications.types.default.fallback_summary")) : ""
     fullBody: model ? (model.body || "") : ""
+    hasAppIcon: notifIcon.visible
 
     iconArea: [
         Item {
@@ -34,10 +35,10 @@ Notification {
                 anchors.horizontalCenterOffset: (faceRoot.isMaterial && fallbackMetricsLoader.item) ? width / 2 - (fallbackMetricsLoader.item.tightBoundingRect.x + fallbackMetricsLoader.item.tightBoundingRect.width / 2) : 1
                 anchors.verticalCenterOffset: (faceRoot.isMaterial && fallbackMetricsLoader.item) ? height / 2 - (baselineOffset + fallbackMetricsLoader.item.tightBoundingRect.y + fallbackMetricsLoader.item.tightBoundingRect.height / 2) : -1
                 visible: !notifIcon.visible && !faceRoot.isChristmas
-                text: "󰋽"
-                font.family: ThemeBackend.fontFamily
+                text: (ThemeBackend.liquidGlass && faceRoot.urgency === 2) ? "󰀪" : "󰋽"
+                font.family: (ThemeBackend.liquidGlass && faceRoot.urgency === 2) ? ThemeBackend.iconFont : ThemeBackend.fontFamily
                 font.pixelSize: s(22)
-                color: faceRoot.isMaterial ? faceRoot.accentColor : faceRoot.bodyText
+                color: (ThemeBackend.liquidGlass && faceRoot.urgency === 2) ? ThemeBackend.red : (faceRoot.isMaterial ? faceRoot.accentColor : faceRoot.bodyText)
 
                 Loader {
                     id: fallbackMetricsLoader

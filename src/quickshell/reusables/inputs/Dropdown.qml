@@ -60,8 +60,8 @@ Item {
     property bool isOpen: false
     property int visibleCount: 0
 
-    readonly property Item glassBackdrop: glass.backdrop
-    readonly property real popupPadding: 4
+    property Item glassBackdrop: null
+    readonly property real popupPadding: ThemeBackend.liquidGlass ? 5 : 4
     readonly property bool popupHovered: popupLoader.item !== null && popupLoader.item.listHovered
     property bool isHoveredOrHighlighted: (btnMa.containsMouse || root.action_highlight) && root.enabled
     readonly property real charSlotStep: searchFieldLoader.item ? searchFieldLoader.item.charSlotStep : 0
@@ -263,20 +263,22 @@ Item {
         id: mainBtn
         anchors.fill: parent
         radius: root.cornerRadius
-        color: glass.active ? "transparent" : ((root.isOpen || root.isHoveredOrHighlighted) ? root.hoverColor : root.baseColor)
-        opacity: root.enabled ? 1.0 : 0.5
+        color: ThemeBackend.liquidGlass ? "transparent" : ((root.isOpen || root.isHoveredOrHighlighted) ? root.hoverColor : root.baseColor)
+        opacity: root.enabled ? 1.0 : (ThemeBackend.liquidGlass ? 0.4 : 0.5)
 
-        Behavior on color { ColorAnimation { duration: 150 } }
+        Behavior on color { enabled: !ThemeBackend.liquidGlass; ColorAnimation { duration: 150 } }
         Behavior on opacity { NumberAnimation { duration: 150 } }
 
         GlassFill {
             id: glass
             anchors.fill: parent
+            role: root.isEditing ? "well" : "elevated"
+            shadow: 0
             radius: parent.radius
             tintColor: (root.isOpen || root.isHoveredOrHighlighted) ? root.hoverColor : root.baseColor
-            tintAmount: (root.isOpen || root.isHoveredOrHighlighted) ? 0.36 : 0.26
-            press: btnMa.pressed ? 1 : (root.isOpen ? 0.5 : (root.isHoveredOrHighlighted ? 0.2 : 0))
-            Behavior on press { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
+            tintAmount: root.isEditing ? 0.30 : ((root.isOpen || root.isHoveredOrHighlighted) ? 0.52 : 0.44)
+            press: btnMa.pressed ? 1 : (root.isOpen ? 0.45 : (root.isHoveredOrHighlighted ? 0.25 : 0))
+            Behavior on press { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
             Behavior on tintAmount { NumberAnimation { duration: 150 } }
         }
 
@@ -382,16 +384,48 @@ Item {
                 }
             }
 
-            ChevronIcon {
-                id: chevronWrapper
+            Item {
                 Layout.alignment: Qt.AlignVCenter
                 implicitWidth: root.iconSize
                 implicitHeight: root.iconSize
                 width: root.iconSize
                 height: root.iconSize
-                color: root.iconColor
-                rotation: root.isOpen ? 90 : -90
-                Behavior on rotation { NumberAnimation { duration: 250; easing.type: Easing.OutBack } }
+
+                ChevronIcon {
+                    id: chevronWrapper
+                    anchors.fill: parent
+                    visible: !ThemeBackend.liquidGlass
+                    color: root.iconColor
+                    rotation: root.isOpen ? 90 : -90
+                    Behavior on rotation { NumberAnimation { duration: 250; easing.type: Easing.OutBack } }
+                }
+
+                Item {
+                    anchors.fill: parent
+                    visible: ThemeBackend.liquidGlass
+
+                    ChevronIcon {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        y: Math.round(parent.height * 0.04)
+                        width: Math.round(root.iconSize * 0.68)
+                        height: Math.round(root.iconSize * 0.52)
+                        armLength: Math.max(3.5, root.iconSize * 0.26)
+                        armThickness: Math.max(1.4, root.iconSize * 0.10)
+                        color: root.iconColor
+                        rotation: 90
+                    }
+
+                    ChevronIcon {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        y: Math.round(parent.height * 0.44)
+                        width: Math.round(root.iconSize * 0.68)
+                        height: Math.round(root.iconSize * 0.52)
+                        armLength: Math.max(3.5, root.iconSize * 0.26)
+                        armThickness: Math.max(1.4, root.iconSize * 0.10)
+                        color: root.iconColor
+                        rotation: -90
+                    }
+                }
             }
         }
 
@@ -485,18 +519,19 @@ Item {
             background: Rectangle {
                 id: popupBg
                 radius: Math.min(root.cornerRadius, 16)
-                color: popupGlass.active ? "transparent" : root.dropdownColor
-                property var glassBackdropItem: root.glassBackdrop
+                color: popupGlass.lensReady ? "transparent" : (ThemeBackend.liquidGlass ? ThemeBackend.glassContentPane : root.dropdownColor)
 
                 GlassFill {
                     id: popupGlass
                     anchors.fill: parent
                     radius: parent.radius
+                    pill: false
+                    lens: true
+                    lensAmount: 1
+                    lensTint: 0.45
                     backdropOverride: root.glassBackdrop
-                    followBackdropHover: false
                     tintColor: root.dropdownColor
-                    tintAmount: 0.45
-                    tintStrength: 1.0
+                    frost: 2.2
                     shadow: 1
                 }
             }
@@ -504,6 +539,7 @@ Item {
             onAboutToShow: {
                 root.updatePopupDirection();
                 root.visibleCount = Math.min(root.filteredOptions.length, Math.max(1, Math.floor((root.popupMaxHeight + 2) / 34)));
+                root.glassBackdrop = glass.findBackdrop();
                 root.isOpen = true;
             }
 
@@ -538,7 +574,6 @@ Item {
             contentItem: ListView {
                 id: listView
                 readonly property bool hasOverflow: contentHeight > height + 1
-                readonly property Item glassBackdrop: root.glassBackdrop
                 readonly property int selectedIndex: root.currentIndex
                 readonly property color accentColor: root.accentColor
                 readonly property color textColor: root.textColor
@@ -548,7 +583,7 @@ Item {
                 verticalLayoutDirection: root.openUpward ? ListView.BottomToTop : ListView.TopToBottom
                 boundsBehavior: Flickable.StopAtBounds
                 clip: true
-                spacing: 2
+                spacing: ThemeBackend.liquidGlass ? 1 : 2
                 model: root.filteredOptions
 
                 Timer {
@@ -600,10 +635,9 @@ Item {
                     targetY: listView.hoverItem ? listView.hoverItem.y : 0
                     targetWidth: listView.hoverItem ? listView.hoverItem.width : 0
                     targetHeight: listView.hoverItem ? listView.hoverItem.height : 0
-                    radius: Math.max(2, Math.min(root.cornerRadius - 4, 16))
+                    radius: ThemeBackend.concentricRadius(popupBg.radius, root.popupPadding)
                     backdropOverride: root.glassBackdrop
-                    followBackdropHover: false
-                    forceClear: true
+                    role: "hover"
                     tintColor: root.textColor
                     tintAmount: 0.14
                     tintStrength: 1.0
@@ -628,7 +662,7 @@ Item {
                     contentItem: Rectangle {
                         radius: 2
                         color: ThemeBackend.liquidGlass ? Qt.alpha(root.textColor, (vScrollBar.pressed || vScrollBar.hovered) ? 0.6 : 0.3) : ((vScrollBar.pressed || vScrollBar.hovered) ? root.accentColor : root.borderColor)
-                        Behavior on color { ColorAnimation { duration: 150 } }
+                        Behavior on color { enabled: !ThemeBackend.liquidGlass; ColorAnimation { duration: 150 } }
                     }
 
                     background: Rectangle {
@@ -640,14 +674,13 @@ Item {
                     id: delegateRect
                     width: listView.width
                     height: 32
-                    radius: Math.max(2, Math.min(root.cornerRadius - 4, 16))
+                    radius: ThemeBackend.liquidGlass ? ThemeBackend.concentricRadius(popupBg.radius, root.popupPadding) : Math.max(2, Math.min(root.cornerRadius - 4, 16))
 
                     property int realIndex: root.options.indexOf(modelData)
                     readonly property bool pressed: itemMa.pressed
                     readonly property var view: ListView.view
                     readonly property bool isSelected: !!view && view.selectedIndex === realIndex
                     property bool shown: root.isEditing
-                    property var glassBackdropItem: view ? view.glassBackdrop : null
 
                     Timer {
                         id: showTimer
@@ -695,7 +728,11 @@ Item {
                     }
                     Behavior on opacity { NumberAnimation { duration: 250; easing.type: Easing.OutQuint } }
 
-                    color: delegateGlass.active ? "transparent" : (root.currentIndex === realIndex ? (ThemeBackend.liquidGlass ? Qt.alpha(root.accentColor, 0.28) : root.accentColor) : ((itemMa.pressed && !hoverLens.glassActive) ? Qt.darker(root.hoverColor, 1.1) : ((itemMa.containsMouse && !hoverLens.glassActive) ? root.hoverColor : "transparent")))
+                    color: root.currentIndex === realIndex
+                        ? (ThemeBackend.liquidGlass ? ThemeBackend.glassAccent(root.accentColor, 0.86) : root.accentColor)
+                        : (hoverLens.glassActive
+                            ? "transparent"
+                            : (itemMa.pressed ? Qt.darker(root.hoverColor, 1.1) : (itemMa.containsMouse ? root.hoverColor : "transparent")))
                     Behavior on color { ColorAnimation { duration: 150 } }
 
                     scale: itemMa.pressed ? 0.96 : ((itemMa.containsMouse && !hoverLens.glassActive) ? 1.02 : 1.0)
@@ -707,27 +744,12 @@ Item {
 
                     property real flashOpacity: 0.0
 
-                    GlassFill {
-                        id: delegateGlass
-                        anchors.fill: parent
-                        radius: parent.radius
-                        allowed: delegateRect.isSelected || (itemMa.containsMouse && !hoverLens.glassActive)
-                        forceClear: true
-                        backdropOverride: delegateRect.glassBackdropItem
-                        followBackdropHover: false
-                        tintColor: !delegateRect.view ? "transparent" : (delegateRect.isSelected ? delegateRect.view.accentColor : delegateRect.view.textColor)
-                        tintAmount: delegateRect.isSelected ? 0.5 : 0.14
-                        tintStrength: 1.0
-                        press: itemMa.pressed ? 0.8 : (itemMa.containsMouse ? 0.25 : 0)
-                        Behavior on press { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
-                    }
-
                     Rectangle {
                         id: itemFlashAnimRect
                         anchors.fill: parent
                         radius: parent.radius
                         color: "#ffffff"
-                        visible: !delegateGlass.active && delegateRect.flashOpacity > 0.001
+                        visible: delegateRect.flashOpacity > 0.001
                         opacity: delegateRect.flashOpacity
                     }
 
@@ -748,10 +770,12 @@ Item {
                         text: modelData
                         font.family: root.useOptionAsFontFamily ? modelData : root.fontFamily
                         font.pixelSize: root.fontPixelSize
-                        color: (delegateRect.isSelected && !delegateGlass.active && !ThemeBackend.liquidGlass) ? root.activeTextColor : root.textColor
+                        color: delegateRect.isSelected
+                            ? (ThemeBackend.liquidGlass ? ThemeBackend.glassContrastText(root.accentColor) : root.activeTextColor)
+                            : root.textColor
                         elide: Text.ElideRight
                         verticalAlignment: Text.AlignVCenter
-                        Behavior on color { ColorAnimation { duration: 150 } }
+                        Behavior on color { enabled: !ThemeBackend.liquidGlass; ColorAnimation { duration: 150 } }
                     }
 
                     MouseArea {

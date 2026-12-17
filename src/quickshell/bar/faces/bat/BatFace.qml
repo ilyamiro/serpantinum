@@ -242,19 +242,11 @@ BarPillFaceBase {
 
                 radius: Math.max(0, ThemeBackend.borderRadius - s(2))
                 property color baseColor: root.isCompact ? Qt.lighter(ThemeBackend.surface0, 1.18) : ThemeBackend.surface0
-                color: batPillGlass.active ? "transparent" : (batMouseArea.pressed ? Qt.darker(baseColor, 1.15) : (batMouseArea.containsMouse ? Qt.lighter(baseColor, 1.08) : baseColor))
+                color: ThemeBackend.liquidGlass
+                    ? (batMouseArea.pressed ? ThemeBackend.glassPlatterPressed : (batMouseArea.containsMouse ? ThemeBackend.glassPlatterHover : ThemeBackend.glassPlatter))
+                    : (batMouseArea.pressed ? Qt.darker(baseColor, 1.15) : (batMouseArea.containsMouse ? Qt.lighter(baseColor, 1.08) : baseColor))
                 Behavior on color { ColorAnimation { duration: 150 } }
                 property color baseBorderColor: root.isCompact ? ThemeBackend.surface2 : ThemeBackend.surface1
-
-                GlassFill {
-                    id: batPillGlass
-                    anchors.fill: parent
-                    radius: parent.radius
-                    tintColor: parent.baseColor
-                    tintAmount: 0.3
-                    press: batMouseArea.pressed ? 1 : (batMouseArea.containsMouse ? 0.25 : 0)
-                    Behavior on press { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
-                }
                 clip: true
 
                 Timer {
@@ -281,7 +273,7 @@ BarPillFaceBase {
                         marching: root.isActivelyCharging && batPill.fillRatio < 0.995 && root.isFaceVisible
                         colorA: root.candyA
                         colorB: root.candyB
-                        opacity: batPillGlass.active ? 0.0 : 1.0
+                        opacity: ThemeBackend.liquidGlass ? 0.0 : 1.0
                     }
                 }
 
@@ -296,14 +288,14 @@ BarPillFaceBase {
                     vertical: 0.0
                     color1: (root.batStyle === "minimal") ? root.calmBatFillColor : Qt.lighter(batPill.accentColor, 1.20)
                     color2: (root.batStyle === "minimal") ? root.calmBatFillColor : batPill.accentColor
-                    opacity: batPillGlass.active ? 0.0 : 1.0
+                    opacity: ThemeBackend.liquidGlass ? 0.0 : 1.0
                 }
 
                 Row {
                     id: contentRow
                     anchors.centerIn: parent
                     spacing: root.isDesktop ? 0 : s(root.isCompact ? 5 : 6)
-                    readonly property bool festive: root.isChristmasStyle && !root.isDesktop && !batPillGlass.active
+                    readonly property bool festive: root.isChristmasStyle && !root.isDesktop && !ThemeBackend.liquidGlass
 
                     Text {
                         id: batIconText
@@ -350,7 +342,7 @@ BarPillFaceBase {
                             text: batIconText.text
                             font.family: batIconText.font.family
                             font.pixelSize: batIconText.font.pixelSize
-                            color: batPillGlass.active ? ThemeBackend.text : Qt.rgba(ThemeBackend.crust.r, ThemeBackend.crust.g, ThemeBackend.crust.b, 0.85)
+                            color: ThemeBackend.liquidGlass ? ThemeBackend.text : Qt.rgba(ThemeBackend.crust.r, ThemeBackend.crust.g, ThemeBackend.crust.b, 0.85)
                             anchors.verticalCenter: parent.verticalCenter
                         }
 
@@ -360,7 +352,7 @@ BarPillFaceBase {
                             font.family: batPercentText.font.family
                             font.pixelSize: batPercentText.font.pixelSize
                             font.bold: batPercentText.font.bold
-                            color: batPillGlass.active ? ThemeBackend.text : ThemeBackend.crust
+                            color: ThemeBackend.liquidGlass ? ThemeBackend.text : ThemeBackend.crust
                             anchors.verticalCenter: parent.verticalCenter
                         }
                     }
@@ -451,18 +443,10 @@ BarPillFaceBase {
 
                 radius: Math.max(0, ThemeBackend.borderRadius - s(2))
                 property color baseColor: root.isCompact ? Qt.lighter(ThemeBackend.surface0, 1.18) : ThemeBackend.surface0
-                color: batBtnGlass.active ? "transparent" : (sideBatMouseArea.pressed ? Qt.darker(baseColor, 1.15) : (sideBatMouseArea.containsMouse ? Qt.lighter(baseColor, 1.08) : baseColor))
+                color: ThemeBackend.liquidGlass
+                    ? (sideBatMouseArea.pressed ? ThemeBackend.glassPlatterPressed : (sideBatMouseArea.containsMouse ? ThemeBackend.glassPlatterHover : ThemeBackend.glassPlatter))
+                    : (sideBatMouseArea.pressed ? Qt.darker(baseColor, 1.15) : (sideBatMouseArea.containsMouse ? Qt.lighter(baseColor, 1.08) : baseColor))
                 Behavior on color { ColorAnimation { duration: 150 } }
-
-                GlassFill {
-                    id: batBtnGlass
-                    anchors.fill: parent
-                    radius: parent.radius
-                    tintColor: parent.baseColor
-                    tintAmount: 0.3
-                    press: sideBatMouseArea.pressed ? 1 : (sideBatMouseArea.containsMouse ? 0.25 : 0)
-                    Behavior on press { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
-                }
                 property color baseBorderColor: root.isCompact ? ThemeBackend.surface2 : ThemeBackend.surface1
                 clip: true
 
@@ -514,7 +498,7 @@ BarPillFaceBase {
                         marching: root.isActivelyCharging && batBtn.fillRatio < 0.995 && root.isFaceVisible
                         colorA: root.candyA
                         colorB: root.candyB
-                        opacity: batBtnGlass.active ? 0.0 : 1.0
+                        opacity: ThemeBackend.liquidGlass ? 0.0 : 1.0
                     }
                 }
 
@@ -529,7 +513,7 @@ BarPillFaceBase {
                     vertical: 1.0
                     color1: (root.batStyle === "minimal") ? root.calmBatFillColor : Qt.lighter(batBtn.accentColor, 1.20)
                     color2: (root.batStyle === "minimal") ? root.calmBatFillColor : batBtn.accentColor
-                    opacity: batBtnGlass.active ? 0.0 : 1.0
+                    opacity: ThemeBackend.liquidGlass ? 0.0 : 1.0
                 }
 
                 Item {
@@ -545,7 +529,7 @@ BarPillFaceBase {
                         text: (!root.isDesktop && root.batStyle === "minimal" && root.isCharging) ? "󱐋" : root.batIcon
                         font.family: ThemeBackend.fontFamily
                         font.pixelSize: root.isDesktop ? s(root.isCompact ? 15 : 16) : s(root.isCompact ? 12 : 13)
-                        readonly property bool festive: root.isChristmasStyle && !root.isDesktop && !batBtnGlass.active
+                        readonly property bool festive: root.isChristmasStyle && !root.isDesktop && !ThemeBackend.liquidGlass
                         color: festive ? root.festiveInk : (root.isDesktop ? ThemeBackend.red : (root.isCompact ? ThemeBackend.text : ThemeBackend.subtext0))
                         style: festive ? Text.Outline : Text.Normal
                         styleColor: root.festiveHalo
@@ -568,7 +552,7 @@ BarPillFaceBase {
                         text: sideBatIconText.text
                         font.family: sideBatIconText.font.family
                         font.pixelSize: sideBatIconText.font.pixelSize
-                        color: batBtnGlass.active ? ThemeBackend.text : Qt.rgba(ThemeBackend.crust.r, ThemeBackend.crust.g, ThemeBackend.crust.b, 0.85)
+                        color: ThemeBackend.liquidGlass ? ThemeBackend.text : Qt.rgba(ThemeBackend.crust.r, ThemeBackend.crust.g, ThemeBackend.crust.b, 0.85)
                     }
                 }
 

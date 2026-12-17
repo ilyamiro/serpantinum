@@ -1136,7 +1136,8 @@
         "style": {
           "blur": "Bulanıklık",
           "liquid": "Sıvı cam"
-        }
+        },
+        "desc_liquid": "Yüzen kabuk yüzeyleri ve denetimlerde kırılmalı sıvı cam malzemesi"
       },
       "christmas_decorations": {
         "title": "Noel süslemelerini etkinleştir",
@@ -1192,6 +1193,12 @@
         "open": "Ayarlarda aç",
         "website": "Web sitesini ziyaret et",
         "new": "Yeni"
+      },
+      "glass_tone": {
+        "title": "Sıvı cam görünümü",
+        "desc": "Parlak şeffaf cam ile daha yüksek kontrastlı renkli cam arasında seçim yapın",
+        "clear": "Şeffaf",
+        "tinted": "Renkli"
       }
     },
     "file_picker": {

@@ -23,7 +23,8 @@ Rectangle {
     }
 
     property bool showIcon: true
-    readonly property color mutedText: ThemeBackend.blurBackground ? ThemeBackend.text : ThemeBackend.subtext1
+    property bool hasAppIcon: false
+    readonly property color mutedText: ThemeBackend.liquidGlass ? ThemeBackend.subtext0 : (ThemeBackend.blurBackground ? ThemeBackend.text : ThemeBackend.subtext1)
     readonly property color bodyText: ThemeBackend.blurBackground ? ThemeBackend.text : ThemeBackend.subtext0
     property int urgency: model && typeof model.urgency !== "undefined" ? model.urgency : 1
 
@@ -109,9 +110,13 @@ Rectangle {
         }
     }
 
-    onDelegateWrapperChanged: Qt.callLater(playPopupSound)
+    onDelegateWrapperChanged: {
+        Qt.callLater(playPopupSound);
+        startLiquidArrive();
+    }
     onIsPopupChanged: {
         if (isPopup) Qt.callLater(playPopupSound);
+        startLiquidArrive();
     }
 
     function updateTimeText() {
@@ -177,6 +182,18 @@ Rectangle {
 
     onTimestampChanged: updateTimeText()
     property real arrive: 0.0
+    property bool _arrivePlayed: false
+    readonly property real arriveOffsetX: (ThemeBackend.liquidGlass && typeRoot.isPopup)
+        ? (typeRoot.arrive * s(56) * ((typeRoot.Window.window && typeRoot.Window.window.isLeft) ? -1 : 1))
+        : 0
+    readonly property real arriveOpacity: (ThemeBackend.liquidGlass && typeRoot.isPopup) ? (1.0 - typeRoot.arrive * 0.85) : 1.0
+
+    function startLiquidArrive() {
+        if (!ThemeBackend.liquidGlass || !typeRoot.isPopup || typeRoot._arrivePlayed) return;
+        typeRoot._arrivePlayed = true;
+        typeRoot.arrive = 1.0;
+        arriveAnim.restart();
+    }
 
     NumberAnimation {
         id: arriveAnim
@@ -184,14 +201,14 @@ Rectangle {
         property: "arrive"
         from: 1.0
         to: 0.0
-        duration: 900
+        duration: 300
         easing.type: Easing.OutCubic
     }
 
     Component.onCompleted: {
         updateTimeText();
         Qt.callLater(playPopupSound);
-        if (ThemeBackend.liquidGlass) arriveAnim.start();
+        startLiquidArrive();
     }
 
     function s(val) { return root && typeof root.s === "function" ? root.s(val) : val; }
@@ -459,8 +476,37 @@ Rectangle {
         layer.enabled: typeRoot.roundClip && typeRoot.visible
     }
 
+    WallpaperBlur {
+        id: notifBlur
+        z: 0
+        anchors.fill: visualItem
+        radius: visualItem.radius
+        standalone: true
+        panelShadow: (ThemeBackend.liquidGlass && typeRoot.isPopup) ? 1.0 : 0.0
+        surfaceEnabled: (ThemeBackend.liquidGlass ? typeRoot.isPopup : true) && typeRoot.visible && (!typeRoot.Window.window || typeRoot.Window.window.visible)
+        screenOverride: (typeRoot.root && typeRoot.root.glassScreen) ? typeRoot.root.glassScreen : null
+        useSnapshot: !!(typeRoot.root && typeRoot.root.glassScreen)
+        scale: visualItem.scale
+        opacity: visualItem.opacity
+        transform: [
+            Scale {
+                origin.x: visualItem.width / 2
+                origin.y: visualItem.height / 2
+                xScale: ThemeBackend.liquidGlass ? 1.0 - 0.1 * visualItem.dragFraction : 1.0
+                yScale: ThemeBackend.liquidGlass ? 1.0 + 0.03 * visualItem.dragFraction : 1.0
+            },
+            Translate {
+                x: typeRoot.dragX + typeRoot.arriveOffsetX
+                y: typeRoot.dragY
+                onXChanged: if (ThemeBackend.liquidGlass && notifBlur.active) notifBlur.pokeTrack()
+                onYChanged: if (ThemeBackend.liquidGlass && notifBlur.active) notifBlur.pokeTrack()
+            }
+        ]
+    }
+
     Rectangle {
         id: visualItem
+        z: 1
         readonly property Item glassBackdropItem: notifBlur
         readonly property color urgentDeepRed: {
             let h = ThemeBackend.red.hsvHue;
@@ -482,26 +528,19 @@ Rectangle {
         implicitHeight: cardContent.implicitHeight + typeRoot.contentTopPad + typeRoot.contentBottomPad
 
         property color baseColor: typeRoot.readState === false ? Qt.lighter(typeRoot.cardSurface, 1.05) : typeRoot.cardSurface
-        color: ThemeBackend.faded((cardHover.pressed && !cardHover.draggingH && !cardHover.draggingV) ? Qt.darker(baseColor, 1.1) : (cardHover.containsMouse && !cardHover.draggingH && !cardHover.draggingV ? Qt.lighter(baseColor, 1.05) : baseColor))
+        color: ThemeBackend.liquidGlass
+            ? (notifBlur.active
+                ? "transparent"
+                : ((cardHover.pressed && !cardHover.draggingH && !cardHover.draggingV) ? ThemeBackend.glassPlatterPressed : (cardHover.containsMouse && !cardHover.draggingH && !cardHover.draggingV ? ThemeBackend.glassPlatterHover : ThemeBackend.glassPlatter)))
+            : ThemeBackend.faded((cardHover.pressed && !cardHover.draggingH && !cardHover.draggingV) ? Qt.darker(baseColor, 1.1) : (cardHover.containsMouse && !cardHover.draggingH && !cardHover.draggingV ? Qt.lighter(baseColor, 1.05) : baseColor))
 
         scale: (cardHover.pressed && !cardHover.draggingH && !cardHover.draggingV) ? 0.98 : 1.0
-
-        WallpaperBlur {
-            id: notifBlur
-            z: -1
-            anchors.fill: parent
-            radius: visualItem.radius
-            standalone: true
-            surfaceEnabled: typeRoot.visible && (!typeRoot.Window.window || typeRoot.Window.window.visible)
-            screenOverride: (typeRoot.root && typeRoot.root.glassScreen) ? typeRoot.root.glassScreen : null
-            useSnapshot: !!(typeRoot.root && typeRoot.root.glassScreen)
-        }
 
         Behavior on implicitHeight {
             enabled: !cardHover.draggingV
             NumberAnimation { duration: 250; easing.type: Easing.OutCubic }
         }
-        Behavior on color { enabled: !cardHover.draggingH && !cardHover.draggingV; ColorAnimation { duration: 150 } }
+        Behavior on color { enabled: !ThemeBackend.liquidGlass && !cardHover.draggingH && !cardHover.draggingV; ColorAnimation { duration: 150 } }
         Behavior on scale { enabled: !cardHover.draggingH && !cardHover.draggingV; NumberAnimation { duration: 150; easing.type: Easing.OutQuint } }
 
         readonly property real dragFraction: Math.min(1.0, Math.abs(typeRoot.dragX) / Math.max(1, typeRoot.width * 0.75))
@@ -513,11 +552,11 @@ Rectangle {
                 yScale: ThemeBackend.liquidGlass ? 1.0 + 0.03 * visualItem.dragFraction : 1.0
             },
             Translate {
-                x: typeRoot.dragX
+                x: typeRoot.dragX + typeRoot.arriveOffsetX
                 y: typeRoot.dragY
             }
         ]
-        opacity: Math.max(0.0, 1.0 - (Math.abs(typeRoot.dragX) / (typeRoot.width * 0.75)))
+        opacity: Math.max(0.0, 1.0 - (Math.abs(typeRoot.dragX) / (typeRoot.width * 0.75))) * typeRoot.arriveOpacity
 
         Loader {
             id: urgencyGlowLoader
@@ -648,7 +687,7 @@ Rectangle {
                     Layout.preferredHeight: typeRoot.showIcon ? s(40) : 0
                     visible: typeRoot.showIcon
 
-                    readonly property real boxRadius: s(10)
+                    readonly property real boxRadius: ThemeBackend.liquidGlass ? ThemeBackend.concentricRadius(typeRoot.cardRadius, s(10)) : s(10)
                     readonly property real boxPadding: s(5)
 
                     Rectangle {
@@ -663,27 +702,19 @@ Rectangle {
                     Rectangle {
                         anchors.fill: parent
                         radius: parent.boxRadius
-                        visible: typeRoot.iconBoxVisible
-                        color: iconBoxGlass.active ? "transparent" : ThemeBackend.faded(typeRoot.urgency === 2 ? Qt.tint(ThemeBackend.surface2, Qt.rgba(visualItem.urgentDeepRed.r, visualItem.urgentDeepRed.g, visualItem.urgentDeepRed.b, 0.12)) : ThemeBackend.surface2)
+                        visible: typeRoot.iconBoxVisible && (!ThemeBackend.liquidGlass || !typeRoot.hasAppIcon)
+                        color: ThemeBackend.liquidGlass
+                            ? (typeRoot.urgency === 2 ? Qt.alpha(ThemeBackend.red, 0.24) : Qt.alpha(ThemeBackend.text, 0.08))
+                            : ThemeBackend.faded(typeRoot.urgency === 2 ? Qt.tint(ThemeBackend.surface2, Qt.rgba(visualItem.urgentDeepRed.r, visualItem.urgentDeepRed.g, visualItem.urgentDeepRed.b, 0.12)) : ThemeBackend.surface2)
 
-                        Behavior on color { ColorAnimation { duration: 250 } }
-
-                        GlassFill {
-                            id: iconBoxGlass
-                            anchors.fill: parent
-                            radius: parent.radius
-                            tintColor: typeRoot.urgency === 2 ? ThemeBackend.red : ThemeBackend.surface2
-                            tintAmount: typeRoot.urgency === 2 ? 0.3 : 0.35
-                            tintStrength: 1.0
-                            pulse: typeRoot.arrive
-                        }
+                        Behavior on color { enabled: !ThemeBackend.liquidGlass; ColorAnimation { duration: 250 } }
                     }
 
                     Rectangle {
                         id: iconContainer
                         anchors.fill: parent
-                        anchors.margins: typeRoot.iconFullBleed ? 0 : parent.boxPadding
-                        radius: typeRoot.iconFullBleed ? parent.boxRadius : Math.max(0, parent.boxRadius - parent.boxPadding)
+                        anchors.margins: (typeRoot.iconFullBleed || (ThemeBackend.liquidGlass && typeRoot.hasAppIcon)) ? 0 : parent.boxPadding
+                        radius: (typeRoot.iconFullBleed || (ThemeBackend.liquidGlass && typeRoot.hasAppIcon)) ? parent.boxRadius : Math.max(0, parent.boxRadius - parent.boxPadding)
                         color: "transparent"
                         clip: true
                     }

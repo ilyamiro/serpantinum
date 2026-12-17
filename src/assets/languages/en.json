@@ -1022,7 +1022,8 @@
         "style": {
           "blur": "Blur",
           "liquid": "Liquid glass"
-        }
+        },
+        "desc_liquid": "Refractive liquid glass material across floating shell surfaces and controls"
       },
       "christmas_decorations": {
         "title": "Enable christmas decorations",
@@ -1192,6 +1193,12 @@
         "open": "Open in settings",
         "website": "Visit website",
         "new": "New"
+      },
+      "glass_tone": {
+        "title": "Liquid glass appearance",
+        "desc": "Choose between luminous clear glass and higher-contrast tinted glass",
+        "clear": "Clear",
+        "tinted": "Tinted"
       }
     },
     "file_picker": {

@@ -41,20 +41,10 @@ Item {
         id: container
         anchors.fill: parent
         radius: root.cornerRadius
-        color: glass.active ? "transparent" : root.backgroundColor
+        color: ThemeBackend.liquidGlass
+            ? (root.backgroundColor.a > 0.02 ? (root.isPressed ? ThemeBackend.glassPlatterPressed : (root.isHoveredOrHighlighted ? ThemeBackend.glassPlatterHover : ThemeBackend.glassPlatter)) : "transparent")
+            : root.backgroundColor
         clip: true
-
-        GlassFill {
-            id: glass
-            anchors.fill: parent
-            radius: parent.radius
-            tintColor: root.backgroundColor
-            tintAmount: 0.3
-            shadow: root.interactive ? 1 : 0
-            press: root.isPressed ? 1 : (root.isHoveredOrHighlighted ? 0.25 : 0)
-            pulse: Math.min(1, root.flashOpacity * 2.5)
-            Behavior on press { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
-        }
 
         scale: (!root.interactive ? 1.0 : (root.isPressed ? 0.94 : (root.isHoveredOrHighlighted ? 1.04 : 1.0))) * root.popScale
         Behavior on scale { NumberAnimation { duration: 250; easing.type: Easing.OutQuint } }
@@ -112,7 +102,7 @@ Item {
             radius: root.imageRadius >= 0 ? root.imageRadius : Math.max(0, root.cornerRadius - root.borderWidth)
             color: "#ffffff"
             opacity: root.flashOpacity
-            visible: !glass.active && root.flashOpacity > 0.001
+            visible: root.flashOpacity > 0.001
         }
 
         NumberAnimation {

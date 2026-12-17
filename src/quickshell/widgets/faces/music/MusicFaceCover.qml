@@ -50,23 +50,30 @@ Item {
         id: bgMask
         anchors.fill: parent
         radius: ThemeBackend.borderRadius
+        antialiasing: true
         visible: false
         layer.enabled: root.visible && width > 0 && height > 0
+        layer.smooth: true
+        layer.samples: ThemeBackend.liquidGlass ? 4 : 0
     }
 
     Item {
         anchors.fill: parent
         layer.enabled: bgMask.layer.enabled
+        layer.smooth: true
         layer.effect: MultiEffect {
             maskEnabled: true
             maskSource: bgMask
+            maskThresholdMin: ThemeBackend.liquidGlass ? 0.45 : 0.0
+            maskSpreadAtMin: ThemeBackend.liquidGlass ? 0.12 : 1.0
         }
 
         Rectangle {
             anchors.fill: parent
-            color: Qt.alpha(ThemeBackend.surface0, ThemeBackend.elementOpacity * root.surfaceOpacity)
+            color: (ThemeBackend.liquidGlass && widgetBgBlur.active) ? "transparent" : Qt.alpha(ThemeBackend.surface0, ThemeBackend.elementOpacity * root.surfaceOpacity)
 
             WallpaperBlur {
+                id: widgetBgBlur
                 z: -1
                 surfaceEnabled: root.visible && !(artImg.opacity >= 0.999 && root.surfaceOpacity >= 0.999)
                 opacity: root.surfaceOpacity
@@ -210,7 +217,7 @@ Item {
                 anchors.left: parent.left
                 anchors.verticalCenter: parent.verticalCenter
                 text: root.isMediaActive ? root.formatTime(MprisController.livePosition) : "--:--"
-                color: ThemeBackend.subtext0
+                color: ThemeBackend.liquidGlass ? ThemeBackend.subtext1 : ThemeBackend.subtext0
                 font.family: ThemeBackend.fontFamily
                 font.pixelSize: Math.max(8, root.u(10))
                 font.weight: Font.Bold
@@ -248,7 +255,7 @@ Item {
                 anchors.right: parent.right
                 anchors.verticalCenter: parent.verticalCenter
                 text: root.isMediaActive && root.player ? root.formatTime(root.player.length) : "--:--"
-                color: ThemeBackend.subtext0
+                color: ThemeBackend.liquidGlass ? ThemeBackend.subtext1 : ThemeBackend.subtext0
                 font.family: ThemeBackend.fontFamily
                 font.pixelSize: Math.max(8, root.u(10))
                 font.weight: Font.Bold

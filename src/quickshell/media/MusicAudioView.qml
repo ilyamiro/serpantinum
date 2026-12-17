@@ -26,15 +26,7 @@ Item {
             opacity: root.audioIntroBalance
             transform: Translate { y: root.s(14) * (1 - root.audioIntroBalance) }
             radius: ThemeBackend.borderRadius
-            color: balanceCardGlass.active ? "transparent" : Qt.alpha(ThemeBackend.surface0 || "#313244", ThemeBackend.elementOpacity)
-
-            GlassFill {
-                id: balanceCardGlass
-                anchors.fill: parent
-                radius: parent.radius
-                tintColor: ThemeBackend.surface0
-                tintAmount: 0.3
-            }
+            color: ThemeBackend.liquidGlass ? ThemeBackend.glassPlatter : Qt.alpha(ThemeBackend.surface0 || "#313244", ThemeBackend.elementOpacity)
 
             Item {
                 id: balanceControl
@@ -93,16 +85,8 @@ Item {
                         width: balanceSlider.availableWidth
                         height: balanceSlider.trackHeight
                         radius: height / 2
-                        color: balanceTrackGlass.active ? "transparent" : Qt.alpha(ThemeBackend.surface2 || "#585b70", ThemeBackend.elementOpacity)
+                        color: ThemeBackend.liquidGlass ? ThemeBackend.glassWell : Qt.alpha(ThemeBackend.surface2 || "#585b70", ThemeBackend.elementOpacity)
                         clip: true
-
-                        GlassFill {
-                            id: balanceTrackGlass
-                            anchors.fill: parent
-                            radius: parent.radius
-                            tintColor: ThemeBackend.surface2
-                            tintAmount: 0.3
-                        }
 
                         Item {
                             property real handleCenter: balanceSlider.handleSize / 2 + balanceSlider.visualPosition * (parent.width - balanceSlider.handleSize)
@@ -113,23 +97,8 @@ Item {
                             opacity: width > 0.5 ? 1.0 : 0.0
                             Behavior on opacity { NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
 
-                            GlassFill {
-                                id: balanceFillGlass
-                                x: balanceFillRect.x
-                                width: balanceFillRect.width
-                                height: balanceFillRect.height
-                                radius: balanceFillRect.radius
-                                forceClear: true
-                                tintColor: Festive.decorations ? Festive.green : ThemeBackend.mauve
-                                tintAmount: 0.6
-                                tintStrength: 1.0
-                                press: balanceSlider.pressed ? 0.5 : (balanceSlider.hovered ? 0.2 : 0)
-                                Behavior on press { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
-                            }
-
                             Rectangle {
                                 id: balanceFillRect
-                                visible: !balanceFillGlass.active
                                 x: balanceSlider.value < 0 ? 0 : -height / 2
                                 width: parent.width + height / 2
                                 height: parent.height
@@ -154,20 +123,11 @@ Item {
                         width: balanceSlider.handleSize
                         height: balanceSlider.handleSize
                         radius: height / 2
-                        color: balanceHandleGlass.active ? "transparent" : (balanceSlider.pressed
-                            ? Qt.lighter(handleAccent, 1.30)
-                            : (balanceSlider.hovered ? Qt.lighter(handleAccent, 1.15) : handleAccent))
-
-                        GlassFill {
-                            id: balanceHandleGlass
-                            anchors.fill: parent
-                            radius: parent.radius
-                            tintColor: balanceHandle.handleAccent
-                            tintAmount: 0.45
-                            shadow: 1
-                            press: balanceSlider.pressed ? 1 : (balanceSlider.hovered ? 0.3 : 0)
-                            Behavior on press { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
-                        }
+                        color: ThemeBackend.liquidGlass
+                            ? "#ffffff"
+                            : (balanceSlider.pressed
+                                ? Qt.lighter(handleAccent, 1.30)
+                                : (balanceSlider.hovered ? Qt.lighter(handleAccent, 1.15) : handleAccent))
                         scale: balanceSlider.pressed ? 1.25 : (balanceSlider.hovered ? 1.12 : 1.0)
 
                         Behavior on color { ColorAnimation { duration: 150 } }

@@ -100,19 +100,13 @@ Item {
                     id: wsVisualShape
                     anchors.fill: parent
                     radius: widget ? widget.s(widget.isCompact ? 8 : 10) : 10
-                    color: (wsPill.isActive || pillsShapeGlass.active) ? "transparent" : Qt.alpha(wsPill.isOccupied ? ThemeBackend.surface2 : ((widget && widget.isCompact) ? ThemeBackend.surface1 : ThemeBackend.surface0), ThemeBackend.elementOpacity)
+                    color: wsPill.isActive
+                        ? "transparent"
+                        : (ThemeBackend.liquidGlass
+                            ? (wsPill.isHovered ? ThemeBackend.glassPlatterHover : (wsPill.isOccupied ? ThemeBackend.glassPlatterElevated : ThemeBackend.glassPlatter))
+                            : Qt.alpha(wsPill.isOccupied ? ThemeBackend.surface2 : ((widget && widget.isCompact) ? ThemeBackend.surface1 : ThemeBackend.surface0), ThemeBackend.elementOpacity))
 
-                    GlassFill {
-                        id: pillsShapeGlass
-                        anchors.fill: parent
-                        radius: parent.radius
-                        allowed: !wsPill.isActive
-                        tintColor: wsPill.isOccupied ? ThemeBackend.surface2 : ThemeBackend.surface0
-                        tintAmount: 0.3
-                        press: wsPill.pressed ? 0.8 : (wsPill.isHovered ? 0.25 : 0)
-                    }
-
-                    Behavior on color { ColorAnimation { duration: 250 } }
+                    Behavior on color { ColorAnimation { duration: 200 } }
 
                     scale: wsPill.pressed ? 0.88 : (wsPill.isHovered ? 1.08 : 1.0)
                     Behavior on scale { NumberAnimation { duration: 250; easing.type: Easing.OutQuint } }

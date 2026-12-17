@@ -16,7 +16,7 @@ Item {
     property int textFontSize: 12
 
     property bool checked: false
-    property color accentColor: ThemeBackend.mauve
+    property color accentColor: ThemeBackend.liquidGlass ? ThemeBackend.blue : ThemeBackend.mauve
     property color baseColor: ThemeBackend.surface0
     property color hoverColor: ThemeBackend.surface2
     property color checkColor: ThemeBackend.crust
@@ -104,19 +104,21 @@ Item {
             implicitWidth: root.size
             implicitHeight: root.size
             Layout.alignment: Qt.AlignVCenter
-            opacity: root.enabled ? 1.0 : 0.5
-            scale: (btnMa.pressed ? 0.92 : (root.hover > 0.5 ? 1.06 : 1.0)) * root.popScale
-            Behavior on scale { NumberAnimation { duration: 250; easing.type: Easing.OutQuint } }
+            opacity: root.enabled ? 1.0 : (ThemeBackend.liquidGlass ? 0.4 : 0.5)
+            scale: ThemeBackend.liquidGlass
+                ? (btnMa.pressed ? 0.92 : 1.0)
+                : ((btnMa.pressed ? 0.92 : (root.hover > 0.5 ? 1.06 : 1.0)) * root.popScale)
+            Behavior on scale { NumberAnimation { duration: ThemeBackend.liquidGlass ? 140 : 250; easing.type: ThemeBackend.liquidGlass ? Easing.OutCubic : Easing.OutQuint } }
 
             ShaderEffect {
                 anchors.fill: parent
                 property vector2d itemSize: Qt.vector2d(width, height)
-                property color baseColor: root.baseColor
-                property color hoverColor: root.hoverColor
-                property color accentColor: root.accentColor
-                property color checkColor: root.checkColor
-                property vector4d params: Qt.vector4d(root.cornerRadius, 0.0, root.fill, root.draw)
-                property vector4d params2: Qt.vector4d(root.hover, Math.max(1.5, root.size * 0.1), 0.0, 0.0)
+                property color baseColor: ThemeBackend.liquidGlass ? ThemeBackend.glassWell : root.baseColor
+                property color hoverColor: ThemeBackend.liquidGlass ? ThemeBackend.glassPlatterHover : root.hoverColor
+                property color accentColor: ThemeBackend.liquidGlass ? ThemeBackend.glassAccent(root.accentColor, 0.90) : root.accentColor
+                property color checkColor: ThemeBackend.liquidGlass ? ThemeBackend.glassContrastText(root.accentColor) : root.checkColor
+                property vector4d params: Qt.vector4d(root.cornerRadius, ThemeBackend.liquidGlass ? 0.25 : 0.0, root.fill, root.draw)
+                property vector4d params2: Qt.vector4d(root.hover, Math.max(1.5, root.size * 0.1), ThemeBackend.isLightTheme ? 0.0 : 1.0, 0.0)
                 fragmentShader: "file://" + Caching.serpantinumDir + "/assets/shaders/ui/checkbox.frag.qsb"
             }
         }

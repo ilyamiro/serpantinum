@@ -107,6 +107,7 @@ Loader {
         IconButton {
             size: Scaler.s(34)
             cornerRadius: ThemeBackend.borderRadius
+            glassSurface: true
             buttonIcon: (loader.setting && loader.setting.icon) ? loader.setting.icon : ""
             iconFontSize: Scaler.s((loader.setting && loader.setting.iconFontSize) ? loader.setting.iconFontSize : 16)
             accentColor: CanvasGeometry.resolveThemeColor((loader.setting && loader.setting.accentColor) ? loader.setting.accentColor : "surface0", ThemeBackend)

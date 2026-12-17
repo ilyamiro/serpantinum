@@ -32,41 +32,26 @@ Item {
 
     property real bgOpacity: 1.0
     property bool glassAllowed: true
-    readonly property bool glassActive: glassLoader.item !== null && glassLoader.item.active
+    readonly property bool glassActive: ThemeBackend.liquidGlass && root.glassAllowed
     function withBgOpacity(c) { return Qt.rgba(c.r, c.g, c.b, c.a * root.bgOpacity); }
-
-    Component {
-        id: glassComp
-        GlassFill {
-            anchors.fill: parent
-            radius: root.cornerRadius
-            tintColor: root.accentColor
-            tintAmount: (btnMa.pressed ? 0.55 : (root.isHoveredOrHighlighted ? 0.42 : 0.3)) * root.bgOpacity
-            shadow: 1
-            press: btnMa.pressed ? 1 : (root.isHoveredOrHighlighted ? 0.25 : 0)
-            pulse: Math.min(1, root.flashOpacity * 2.5)
-            Behavior on press { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
-            Behavior on tintAmount { NumberAnimation { duration: 150 } }
-        }
-    }
 
     Rectangle {
         id: btnShape
         anchors.fill: parent
         radius: root.cornerRadius
-        clip: !root.glassActive
-        color: root.glassActive ? "transparent" : root.withBgOpacity(!root.enabled ? root.accentColor : (btnMa.pressed ? Qt.darker(root.accentColor, 1.12) : (root.isHoveredOrHighlighted ? Qt.lighter(root.accentColor, 1.12) : root.accentColor)))
+        clip: true
+        color: {
+            if (root.glassActive) {
+                if (btnMa.pressed) return ThemeBackend.glassPlatterPressed;
+                if (root.isHoveredOrHighlighted) return ThemeBackend.glassPlatterHover;
+                return "transparent";
+            }
+            return root.withBgOpacity(!root.enabled ? root.accentColor : (btnMa.pressed ? Qt.darker(root.accentColor, 1.12) : (root.isHoveredOrHighlighted ? Qt.lighter(root.accentColor, 1.12) : root.accentColor)));
+        }
         opacity: root.enabled ? 1.0 : 0.5
 
         Behavior on color { ColorAnimation { duration: 150 } }
         Behavior on opacity { NumberAnimation { duration: 150 } }
-
-        Loader {
-            id: glassLoader
-            anchors.fill: parent
-            active: ThemeBackend.liquidGlass && root.glassAllowed
-            sourceComponent: glassComp
-        }
 
         scale: (!root.enabled ? 1.0 : (btnMa.pressed ? 1.08 : (root.isHoveredOrHighlighted ? 1.04 : 1.0))) * root.popScale
         Behavior on scale { NumberAnimation { duration: 250; easing.type: Easing.OutQuint } }

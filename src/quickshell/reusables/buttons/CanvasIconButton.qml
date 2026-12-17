@@ -18,6 +18,15 @@ Item {
     property color textColor: ThemeBackend.crust
     property real bgOpacity: 1.0
     property real glassShadow: 1
+    readonly property real effectiveRadius: root.cornerRadius
+    readonly property real effectiveBgOpacity: ThemeBackend.liquidGlass ? (root.bgOpacity > 0.01 ? 1.0 : 0.0) : root.bgOpacity
+    readonly property bool isAccentButton: !ThemeBackend.isNeutralColor(accentColor)
+    readonly property color displayTextColor: {
+        if (!ThemeBackend.liquidGlass) return textColor;
+        if (isAccentButton && effectiveBgOpacity > 0.2 && accentColor.a > 0.35) return ThemeBackend.glassContrastText(accentColor);
+        const l = 0.2126 * textColor.r + 0.7152 * textColor.g + 0.0722 * textColor.b;
+        return (!ThemeBackend.isLightTheme && l < 0.45) || (ThemeBackend.isLightTheme && l > 0.65) ? ThemeBackend.text : textColor;
+    }
     function withBgOpacity(c) { return Qt.rgba(c.r, c.g, c.b, c.a * root.bgOpacity); }
 
     property bool action_highlight: false
@@ -40,29 +49,34 @@ Item {
     Rectangle {
         id: btnShape
         anchors.fill: parent
-        radius: root.cornerRadius
-        clip: !glass.active
-        color: glass.active ? "transparent" : root.withBgOpacity(!root.enabled ? root.accentColor : (btnMa.pressed ? Qt.darker(root.accentColor, 1.12) : (root.isHoveredOrHighlighted ? Qt.lighter(root.accentColor, 1.12) : root.accentColor)))
-        opacity: root.enabled ? 1.0 : 0.5
+        radius: root.effectiveRadius
+        clip: !ThemeBackend.liquidGlass
+        color: ThemeBackend.liquidGlass ? "transparent" : root.withBgOpacity(!root.enabled ? root.accentColor : (btnMa.pressed ? Qt.darker(root.accentColor, 1.12) : (root.isHoveredOrHighlighted ? Qt.lighter(root.accentColor, 1.12) : root.accentColor)))
+        opacity: root.enabled ? 1.0 : (ThemeBackend.liquidGlass ? 0.4 : 0.5)
 
-        Behavior on color { ColorAnimation { duration: 150 } }
+        Behavior on color { enabled: !ThemeBackend.liquidGlass; ColorAnimation { duration: 150 } }
         Behavior on opacity { NumberAnimation { duration: 150 } }
 
         GlassFill {
             id: glass
             anchors.fill: parent
-            shadow: root.glassShadow
-            press: btnMa.pressed ? 1 : (root.isHoveredOrHighlighted ? 0.25 : 0)
+            allowed: root.effectiveBgOpacity > 0.01 && (root.isAccentButton || root.isHoveredOrHighlighted || btnMa.pressed)
+            role: root.isAccentButton ? "accent" : "hover"
+            shadow: 0
+            rim: root.isAccentButton ? 0.55 : (btnMa.pressed ? 0.35 : 0.20)
+            press: btnMa.pressed ? 1 : (root.isHoveredOrHighlighted ? 0.35 : 0)
             pulse: Math.min(1, root.flashOpacity * 2.5)
-            Behavior on press { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
-            radius: root.cornerRadius
+            Behavior on press { NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
+            radius: root.effectiveRadius
             tintColor: root.accentColor
-            tintAmount: (btnMa.pressed ? 0.55 : (root.isHoveredOrHighlighted ? 0.42 : 0.3)) * root.bgOpacity
+            tintAmount: (btnMa.pressed ? 0.62 : (root.isHoveredOrHighlighted ? 0.56 : 0.52)) * root.effectiveBgOpacity
             Behavior on tintAmount { NumberAnimation { duration: 150 } }
         }
 
-        scale: (!root.enabled ? 1.0 : (btnMa.pressed ? 1.08 : (root.isHoveredOrHighlighted ? 1.04 : 1.0))) * root.popScale
-        Behavior on scale { NumberAnimation { duration: 250; easing.type: Easing.OutQuint } }
+        scale: ThemeBackend.liquidGlass
+            ? (!root.enabled ? 1.0 : (btnMa.pressed ? 0.94 : 1.0))
+            : ((!root.enabled ? 1.0 : (btnMa.pressed ? 1.08 : (root.isHoveredOrHighlighted ? 1.04 : 1.0))) * root.popScale)
+        Behavior on scale { NumberAnimation { duration: ThemeBackend.liquidGlass ? 140 : 250; easing.type: ThemeBackend.liquidGlass ? Easing.OutCubic : Easing.OutQuint } }
 
         SequentialAnimation {
             id: btnPopAnim
@@ -87,6 +101,7 @@ Item {
             Connections {
                 target: root
                 function onTextColorChanged() { iconCanvas.requestPaint() }
+                function onDisplayTextColorChanged() { iconCanvas.requestPaint() }
                 function onIconSizeChanged() { iconCanvas.requestPaint() }
             }
         }

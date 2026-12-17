@@ -73,8 +73,8 @@ PopoutMenuWindow {
 
     readonly property real iconBoxRadius: Math.max(0, Math.min(cornerRadius, s(22)))
     readonly property real rowBoxRadius: Math.max(0, Math.min(cornerRadius, s(18.5)))
-    readonly property real iconButtonRadius: Math.max(s(8), iconBoxRadius - s(4))
-    readonly property real rowButtonRadius: Math.max(s(8), rowBoxRadius - s(4))
+    readonly property real iconButtonRadius: ThemeBackend.liquidGlass ? ThemeBackend.concentricRadius(iconBoxRadius, s(4)) : Math.max(s(8), iconBoxRadius - s(4))
+    readonly property real rowButtonRadius: ThemeBackend.liquidGlass ? ThemeBackend.concentricRadius(rowBoxRadius, s(4)) : Math.max(s(8), rowBoxRadius - s(4))
 
     readonly property color menuBackgroundColor: (typeof ThemeBackend !== "undefined" && ThemeBackend.base) ? ThemeBackend.base : "#1e1e2e"
     readonly property color buttonColor: (typeof ThemeBackend !== "undefined" && ThemeBackend.surface0) ? ThemeBackend.surface0 : "#313244"
@@ -220,9 +220,9 @@ PopoutMenuWindow {
                         height: desktopMenuWindow.s(36)
                         size: height
                         cornerRadius: desktopMenuWindow.iconButtonRadius
-                        accentColor: desktopMenuWindow.primaryButtonColor
+                        accentColor: ThemeBackend.liquidGlass ? desktopMenuWindow.buttonColor : desktopMenuWindow.primaryButtonColor
                         bgOpacity: ThemeBackend.elementOpacity
-                        textColor: desktopMenuWindow.primaryTextColor
+                        textColor: ThemeBackend.liquidGlass ? ThemeBackend.text : desktopMenuWindow.primaryTextColor
                         buttonIcon: "󰏫"
                         iconFontSize: desktopMenuWindow.s(16)
                         onClicked: desktopMenuWindow.openRedactor(DesktopMenuController.targetWidgetId)
@@ -234,9 +234,9 @@ PopoutMenuWindow {
                         height: desktopMenuWindow.s(36)
                         size: height
                         cornerRadius: desktopMenuWindow.iconButtonRadius
-                        accentColor: desktopMenuWindow.primaryButtonColor
+                        accentColor: ThemeBackend.liquidGlass ? desktopMenuWindow.buttonColor : desktopMenuWindow.primaryButtonColor
                         bgOpacity: ThemeBackend.elementOpacity
-                        textColor: desktopMenuWindow.primaryTextColor
+                        textColor: ThemeBackend.liquidGlass ? ThemeBackend.text : desktopMenuWindow.primaryTextColor
                         buttonIcon: "󰒝"
                         iconFontSize: desktopMenuWindow.s(16)
                         onClicked: {
@@ -337,22 +337,24 @@ PopoutMenuWindow {
                 anchors.right: parent.right
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.margins: desktopMenuWindow.s(4)
-                spacing: desktopMenuWindow.s(2)
+                spacing: ThemeBackend.liquidGlass ? desktopMenuWindow.s(1) : desktopMenuWindow.s(2)
 
                 ClickButton {
                     visible: desktopMenuWindow.isWidgetMode
                     width: parent.width
                     height: desktopMenuWindow.s(29)
                     cornerRadius: desktopMenuWindow.rowButtonRadius
+                    glassFlat: true
+                    iconSlotWidth: ThemeBackend.liquidGlass ? desktopMenuWindow.s(18) : 0
                     contentAlignment: Qt.AlignLeft
                     horizontalPadding: desktopMenuWindow.s(10)
                     buttonIcon: "󰕰"
                     iconFontSize: desktopMenuWindow.s(15)
                     textFontSize: desktopMenuWindow.s(12)
                     buttonText: I18n.t("guide.display.widgets.open", "Open redactor")
-                    accentColor: desktopMenuWindow.primaryButtonColor
+                    accentColor: ThemeBackend.liquidGlass ? desktopMenuWindow.buttonColor : desktopMenuWindow.primaryButtonColor
                     bgOpacity: ThemeBackend.elementOpacity
-                    textColor: desktopMenuWindow.primaryTextColor
+                    textColor: ThemeBackend.liquidGlass ? ThemeBackend.text : desktopMenuWindow.primaryTextColor
                     onClicked: desktopMenuWindow.openRedactor("")
                 }
 
@@ -361,6 +363,8 @@ PopoutMenuWindow {
                     width: parent.width
                     height: desktopMenuWindow.s(29)
                     cornerRadius: desktopMenuWindow.rowButtonRadius
+                    glassFlat: true
+                    iconSlotWidth: ThemeBackend.liquidGlass ? desktopMenuWindow.s(18) : 0
                     contentAlignment: Qt.AlignLeft
                     horizontalPadding: desktopMenuWindow.s(10)
                     buttonIcon: "󰸉"
@@ -381,6 +385,8 @@ PopoutMenuWindow {
                     width: parent.width
                     height: desktopMenuWindow.s(29)
                     cornerRadius: desktopMenuWindow.rowButtonRadius
+                    glassFlat: true
+                    iconSlotWidth: ThemeBackend.liquidGlass ? desktopMenuWindow.s(18) : 0
                     contentAlignment: Qt.AlignLeft
                     horizontalPadding: desktopMenuWindow.s(10)
                     buttonIcon: "󰕰"
@@ -398,6 +404,8 @@ PopoutMenuWindow {
                     width: parent.width
                     height: desktopMenuWindow.s(29)
                     cornerRadius: desktopMenuWindow.rowButtonRadius
+                    glassFlat: true
+                    iconSlotWidth: ThemeBackend.liquidGlass ? desktopMenuWindow.s(18) : 0
                     contentAlignment: Qt.AlignLeft
                     horizontalPadding: desktopMenuWindow.s(10)
                     buttonIcon: "󰏘"
@@ -410,6 +418,14 @@ PopoutMenuWindow {
                     onClicked: desktopMenuWindow.openGuide("theme")
                 }
             }
+        }
+
+        Rectangle {
+            visible: ThemeBackend.liquidGlass
+            x: desktopMenuWindow.s(10)
+            width: parent.width - desktopMenuWindow.s(20)
+            height: 1
+            color: ThemeBackend.glassHairline
         }
 
         Rectangle {
@@ -431,6 +447,8 @@ PopoutMenuWindow {
                     width: parent.width
                     height: desktopMenuWindow.s(29)
                     cornerRadius: desktopMenuWindow.rowButtonRadius
+                    glassFlat: true
+                    iconSlotWidth: ThemeBackend.liquidGlass ? desktopMenuWindow.s(18) : 0
                     contentAlignment: Qt.AlignLeft
                     horizontalPadding: desktopMenuWindow.s(10)
                     buttonIcon: "󰒓"

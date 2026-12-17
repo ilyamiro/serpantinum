@@ -1136,7 +1136,8 @@
         "style": {
           "blur": "Weichzeichnen",
           "liquid": "Liquid Glass"
-        }
+        },
+        "desc_liquid": "Lichtbrechendes Flüssigglas-Material für schwebende Oberflächen und Steuerelemente"
       },
       "christmas_decorations": {
         "title": "Weihnachtsdekorationen aktivieren",
@@ -1192,6 +1193,12 @@
         "open": "In den Einstellungen öffnen",
         "website": "Website besuchen",
         "new": "Neu"
+      },
+      "glass_tone": {
+        "title": "Flüssigglas-Erscheinungsbild",
+        "desc": "Zwischen klarem, leuchtendem Glas und kontrastreicherem getöntem Glas wählen",
+        "clear": "Klar",
+        "tinted": "Getönt"
       }
     },
     "file_picker": {

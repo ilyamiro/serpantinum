@@ -1369,15 +1369,17 @@ Item {
         scale: 0.95 + (0.05 * introBase)
 
         Rectangle {
+            readonly property real windowRadius: (ThemeBackend.liquidGlass && ThemeBackend.borderRadius > 0) ? Math.max(ThemeBackend.clampedBorderRadius, root.s(18)) : ThemeBackend.clampedBorderRadius
             anchors.fill: parent
-            radius: ThemeBackend.clampedBorderRadius
-            color: Qt.alpha(ThemeBackend.base, ThemeBackend.elementOpacity)
+            radius: windowRadius
+            color: ThemeBackend.liquidGlass ? ThemeBackend.glassContentPane : Qt.alpha(ThemeBackend.base, ThemeBackend.elementOpacity)
             property Item glassBackdropItem: mainBgBlur
 
             WallpaperBlur {
                 id: mainBgBlur
                 z: -1
                 anchors.fill: parent
+                surfaceEnabled: root.visible && !ThemeBackend.liquidGlass
                 topLeftRadius: parent.topLeftRadius
                 topRightRadius: parent.topRightRadius
                 bottomLeftRadius: parent.bottomLeftRadius
@@ -1392,8 +1394,10 @@ Item {
             GuideContent {
                 id: contentArea
                 popup: root
-                x: I18n.rtl ? 0 : sidebar.width
-                width: Math.max(0, parent.width - sidebar.width)
+                outerRadius: parent.windowRadius
+                x: I18n.rtl ? 0 : (sidebar.width + sidebar.insetPad)
+                y: 0
+                width: Math.max(0, parent.width - sidebar.width - sidebar.insetPad)
                 height: parent.height
             }
         }

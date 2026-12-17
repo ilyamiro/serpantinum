@@ -360,27 +360,21 @@ Rectangle {
         }
         return base;
     }
-    readonly property bool glassActive: rowGlassLoader.item !== null && rowGlassLoader.item.active
-    color: root.glassActive ? (root.highlightFlash > 0.001 ? Qt.alpha(ThemeBackend.mauve, root.highlightFlash * 0.12) : "transparent") : stateColor
+    readonly property bool glassActive: ThemeBackend.liquidGlass && (!root.inBlob || root.blobPlacement.nested)
+    color: {
+        if (root.glassActive) {
+            let base = (root.clickable && root._cardHovered) ? ThemeBackend.glassPlatterHover : ThemeBackend.glassPlatter;
+            if (root.dimmed) base = Qt.alpha(base, base.a * 0.5);
+            if (root.highlightFlash > 0.001) return Qt.tint(base, Qt.alpha(ThemeBackend.mauve, root.highlightFlash * 0.16));
+            return base;
+        }
+        return stateColor;
+    }
     clip: true
 
     implicitHeight: contentCol.implicitHeight + root.verticalPadding * 2
 
     Behavior on color { ColorAnimation { duration: 150 } }
-
-    Loader {
-        id: rowGlassLoader
-        anchors.fill: parent
-        active: ThemeBackend.liquidGlass && (!root.inBlob || root.blobPlacement.nested)
-        sourceComponent: GlassFill {
-            radius: root.cornerRadius
-            tintColor: ThemeBackend.surface0
-            tintAmount: (root.clickable && root._cardHovered ? 0.34 : 0.26) * (root.dimmed ? 0.5 : 1.0)
-            press: root.clickable && root._cardHovered ? 0.2 : 0
-            Behavior on press { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
-            Behavior on tintAmount { NumberAnimation { duration: 150 } }
-        }
-    }
 
     Loader {
         id: cardMaLoader
@@ -418,9 +412,11 @@ Rectangle {
             font.pixelSize: root.s(root.iconFontSize)
             color: {
                 let tc = root._effectiveIconText;
-                return (ThemeBackend.liquidGlass && (0.2126 * tc.r + 0.7152 * tc.g + 0.0722 * tc.b) < 0.5) ? ThemeBackend.text : tc;
+                if (!ThemeBackend.liquidGlass) return tc;
+                if (!ThemeBackend.isNeutralColor(tc)) return tc;
+                return root.dimmed ? ThemeBackend.subtext0 : ThemeBackend.subtext1;
             }
-            opacity: 0.5
+            opacity: ThemeBackend.liquidGlass ? (root.dimmed ? 0.65 : 0.92) : 0.5
         }
     }
 

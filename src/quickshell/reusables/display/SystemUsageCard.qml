@@ -97,7 +97,7 @@ Item {
     property color filledTitleColor: Qt.rgba(ThemeBackend.crust.r, ThemeBackend.crust.g, ThemeBackend.crust.b, 0.85)
     property color filledSubTextColor: ThemeBackend.crust
 
-    readonly property bool glassActive: cardGlass.active || (root.blurred && ThemeBackend.liquidGlass)
+    readonly property bool glassActive: ThemeBackend.liquidGlass
     readonly property color effFilledTextColor: glassActive ? ThemeBackend.text : filledTextColor
     readonly property color effFilledMidTextColor: glassActive ? Qt.alpha(ThemeBackend.text, 0.7) : filledMidTextColor
     readonly property color effFilledTitleColor: glassActive ? Qt.alpha(ThemeBackend.text, 0.85) : filledTitleColor
@@ -125,18 +125,12 @@ Item {
         anchors.fill: parent
         radius: root.cardRadius
         opacity: root.surfaceOpacity
-        color: cardGlass.active ? "transparent" : Qt.alpha(root.colorBase, root.bgOpacity)
-
-        GlassFill {
-            id: cardGlass
-            anchors.fill: parent
-            allowed: !root.blurred
-            radius: root.cardRadius
-            tintColor: root.colorBase
-            tintAmount: 0.3 * root.bgOpacity
-        }
+        color: (ThemeBackend.liquidGlass && blurLoader.item && blurLoader.item.active)
+            ? "transparent"
+            : (ThemeBackend.liquidGlass ? ThemeBackend.glassPlatter : Qt.alpha(root.colorBase, root.bgOpacity))
 
         Loader {
+            id: blurLoader
             z: -1
             anchors.fill: parent
             active: root.blurred

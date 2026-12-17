@@ -551,6 +551,7 @@ Item {
                                 }
                                 return Qt.alpha(itemMouseArea.containsMouse ? Qt.lighter(ThemeBackend.surface1, 1.04) : ThemeBackend.surface1, ThemeBackend.elementOpacity);
                             }
+                            readonly property color selectedInk: noteGlass.active ? ThemeBackend.glassContrastText(ThemeBackend.mauve) : ThemeBackend.crust
                             color: noteGlass.active ? "transparent" : legacyColor
                             clip: true
 
@@ -591,7 +592,7 @@ Item {
                                             anchors.centerIn: parent
                                             font.family: root.nerdFont
                                             font.pixelSize: root.s(14)
-                                            color: (noteDelegateWrapper.isSelected && !noteGlass.active) ? ThemeBackend.crust : (noteDelegateWrapper.isSelected ? ThemeBackend.text : ThemeBackend.subtext0)
+                                            color: noteDelegateWrapper.isSelected ? noteItemCard.selectedInk : ThemeBackend.subtext0
                                             text: "󰈙"
 
                                             Behavior on color { ColorAnimation { duration: 150; easing.type: Easing.OutCubic } }
@@ -606,7 +607,7 @@ Item {
 
                                     Text {
                                         text: modelData.title || I18n.t("quickactions.notes.new_note_title")
-                                        color: (noteDelegateWrapper.isSelected && !noteGlass.active) ? ThemeBackend.crust : ThemeBackend.text
+                                        color: noteDelegateWrapper.isSelected ? noteItemCard.selectedInk : ThemeBackend.text
                                         font.family: ThemeBackend.fontFamily
                                         font.pixelSize: root.s(12)
                                         font.weight: noteDelegateWrapper.isSelected ? Font.Bold : Font.Medium
@@ -618,7 +619,7 @@ Item {
 
                                     Text {
                                         text: NotesFormat.listSnippet(modelData.content)
-                                        color: (noteDelegateWrapper.isSelected && !noteGlass.active) ? ThemeBackend.crust : (noteDelegateWrapper.isSelected ? ThemeBackend.text : ThemeBackend.subtext0)
+                                        color: noteDelegateWrapper.isSelected ? noteItemCard.selectedInk : ThemeBackend.subtext0
                                         opacity: noteDelegateWrapper.isSelected ? 0.9 : 0.85
                                         font.family: ThemeBackend.fontFamily
                                         font.pixelSize: root.s(10)
@@ -636,7 +637,7 @@ Item {
 
                                     Text {
                                         text: root.formatRelativeTime(modelData.updatedAt)
-                                        color: (noteDelegateWrapper.isSelected && !noteGlass.active) ? ThemeBackend.crust : (noteDelegateWrapper.isSelected ? ThemeBackend.text : ThemeBackend.subtext1)
+                                        color: noteDelegateWrapper.isSelected ? noteItemCard.selectedInk : ThemeBackend.subtext1
                                         font.family: ThemeBackend.fontFamily
                                         font.pixelSize: root.s(10)
 

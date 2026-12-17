@@ -57,10 +57,11 @@ Item {
     Rectangle {
         id: cardBg
         anchors.fill: parent
-        color: Qt.alpha(ThemeBackend.surface0, ThemeBackend.elementOpacity * root.surfaceOpacity)
+        color: (ThemeBackend.liquidGlass && widgetBgBlur.active) ? "transparent" : Qt.alpha(ThemeBackend.surface0, ThemeBackend.elementOpacity * root.surfaceOpacity)
         radius: ThemeBackend.borderRadius
 
         WallpaperBlur {
+            id: widgetBgBlur
             z: -1
             opacity: root.surfaceOpacity
             anchors.fill: parent
@@ -133,7 +134,7 @@ Item {
                     Layout.preferredWidth: 1
                     text: modelData
                     horizontalAlignment: Text.AlignHCenter
-                    color: ThemeBackend.overlay0
+                    color: ThemeBackend.liquidGlass ? ThemeBackend.subtext1 : ThemeBackend.overlay0
                     font.family: ThemeBackend.fontFamily
                     font.pixelSize: Math.max(8, root.u(11))
                     font.weight: Font.Black
@@ -172,7 +173,13 @@ Item {
                     Text {
                         anchors.centerIn: parent
                         text: modelData.day
-                        color: modelData.isToday ? ThemeBackend.base : (Festive.decorations && modelData.isChristmas ? Festive.gold : (modelData.isCurrentMonth ? ThemeBackend.text : ThemeBackend.surface2))
+                        color: modelData.isToday
+                            ? (ThemeBackend.liquidGlass ? ThemeBackend.glassContrastText(Festive.decorations ? Festive.red : ThemeBackend.mauve) : ThemeBackend.base)
+                            : (Festive.decorations && modelData.isChristmas
+                                ? Festive.gold
+                                : (modelData.isCurrentMonth
+                                    ? ThemeBackend.text
+                                    : (ThemeBackend.liquidGlass ? Qt.alpha(ThemeBackend.text, 0.42) : ThemeBackend.surface2)))
                         font.family: ThemeBackend.fontFamily
                         font.pixelSize: Math.max(8, root.u(13))
                         font.weight: modelData.isToday || (Festive.decorations && modelData.isChristmas) ? Font.Black : Font.Bold

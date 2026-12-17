@@ -1136,7 +1136,8 @@
         "style": {
           "blur": "Desenfoque",
           "liquid": "Cristal líquido"
-        }
+        },
+        "desc_liquid": "Material de cristal líquido refractivo en superficies flotantes y controles"
       },
       "christmas_decorations": {
         "title": "Activar decoraciones navideñas",
@@ -1192,6 +1193,12 @@
         "open": "Abrir en ajustes",
         "website": "Visitar el sitio web",
         "new": "Nuevo"
+      },
+      "glass_tone": {
+        "title": "Apariencia de cristal líquido",
+        "desc": "Elige entre cristal transparente luminoso y cristal tintado con mayor contraste",
+        "clear": "Transparente",
+        "tinted": "Tintado"
       }
     },
     "file_picker": {

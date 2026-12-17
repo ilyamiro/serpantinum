@@ -326,17 +326,9 @@ BarFaceBase {
                                 width: root.s(root.isCompact ? 26 : 28)
                                 height: root.s(root.isCompact ? 26 : 28)
                                 radius: root.s(root.isCompact ? 9 : 10)
-                                color: mediaThumbGlass.active ? "transparent" : (root.isCompact ? Qt.lighter(ThemeBackend.surface1, 1.1) : ThemeBackend.surface1)
-                                clip: !mediaThumbGlass.active && !root.isChristmas
+                                color: ThemeBackend.liquidGlass ? (root.hasArt ? "transparent" : ThemeBackend.glassPlatter) : (root.isCompact ? Qt.lighter(ThemeBackend.surface1, 1.1) : ThemeBackend.surface1)
+                                clip: !root.isChristmas
                                 anchors.verticalCenter: parent.verticalCenter
-
-                                GlassFill {
-                                    id: mediaThumbGlass
-                                    anchors.fill: parent
-                                    radius: parent.radius
-                                    tintColor: ThemeBackend.surface1
-                                    tintAmount: 0.3
-                                }
 
                                 Text {
                                     anchors.centerIn: parent
@@ -534,16 +526,8 @@ BarFaceBase {
                     width: root.s(root.isCompact ? 26 : 28)
                     height: root.s(root.isCompact ? 26 : 28)
                     radius: root.s(root.isCompact ? 7 : 8)
-                    color: sideThumbGlass.active ? "transparent" : (root.isCompact ? Qt.lighter(ThemeBackend.surface1, 1.1) : ThemeBackend.surface1)
-                    clip: !sideThumbGlass.active && !root.isChristmas
-
-                    GlassFill {
-                        id: sideThumbGlass
-                        anchors.fill: parent
-                        radius: parent.radius
-                        tintColor: ThemeBackend.surface1
-                        tintAmount: 0.3
-                    }
+                    color: ThemeBackend.liquidGlass ? (isMediaActive && root.activeArtUrl !== "" ? "transparent" : ThemeBackend.glassPlatter) : (root.isCompact ? Qt.lighter(ThemeBackend.surface1, 1.1) : ThemeBackend.surface1)
+                    clip: !root.isChristmas
 
                     Text {
                         anchors.centerIn: parent

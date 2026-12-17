@@ -2467,7 +2467,8 @@
         "style": {
           "blur": "Rozmycie",
           "liquid": "Płynne szkło"
-        }
+        },
+        "desc_liquid": "Załamujący światło materiał płynnego szkła na pływających powierzchniach i kontrolkach"
       },
       "christmas_decorations": {
         "title": "Włącz świąteczne dekoracje",
@@ -2523,6 +2524,12 @@
         "open": "Otwórz w ustawieniach",
         "website": "Odwiedź stronę",
         "new": "Nowość"
+      },
+      "glass_tone": {
+        "title": "Wygląd płynnego szkła",
+        "desc": "Wybierz między jasnym przezroczystym szkłem a przyciemnianym o wyższym kontraście",
+        "clear": "Przezroczyste",
+        "tinted": "Przyciemniane"
       }
     },
     "file_picker": {

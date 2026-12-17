@@ -342,6 +342,7 @@ Item {
                                     Layout.alignment: Qt.AlignHCenter
                                     size: s(48)
                                     cornerRadius: ThemeBackend.borderRadius
+                                    glassSurface: true
                                     buttonIcon: tile.modelData.icon || ""
                                     iconFontSize: s(22)
                                     accentColor: ThemeBackend.surface0

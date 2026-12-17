@@ -168,8 +168,8 @@ Item {
             implicitHeight: banner.rootObj.s(30)
             buttonText: I18n.t("guide.theme.community_banner.open", "Open in settings")
             buttonIcon: "󰡉"
-            accentColor: Qt.darker(ThemeBackend.mauve, 1.3)
-            textColor: ThemeBackend.crust
+            accentColor: ThemeBackend.liquidGlass ? ThemeBackend.surface1 : Qt.darker(ThemeBackend.mauve, 1.3)
+            textColor: ThemeBackend.liquidGlass ? ThemeBackend.text : ThemeBackend.crust
             cornerRadius: Math.min(ThemeBackend.borderRadius, banner.rootObj.s(8))
             horizontalPadding: banner.rootObj.s(14)
             iconFontSize: banner.rootObj.s(13)

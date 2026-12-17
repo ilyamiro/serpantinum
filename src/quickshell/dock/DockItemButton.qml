@@ -191,21 +191,14 @@ Item {
             anchors.fill: parent
             radius: dockButton.cornerRadius
             clip: true
-            color: (dockWindow.dockIconsOnly || dockBtnGlass.active) ? "transparent" : Qt.alpha(btnMa.pressed ? Qt.darker(dockButton.btnColor, 1.12) : (btnMa.containsMouse ? Qt.lighter(dockButton.btnColor, 1.12) : dockButton.btnColor), ThemeBackend.elementOpacity)
+            color: dockWindow.dockIconsOnly
+                ? "transparent"
+                : (ThemeBackend.liquidGlass
+                    ? (btnMa.pressed ? ThemeBackend.glassPlatterPressed : (btnMa.containsMouse ? ThemeBackend.glassPlatterHover : "transparent"))
+                    : Qt.alpha(btnMa.pressed ? Qt.darker(dockButton.btnColor, 1.12) : (btnMa.containsMouse ? Qt.lighter(dockButton.btnColor, 1.12) : dockButton.btnColor), ThemeBackend.elementOpacity))
 
             Behavior on color {
                 ColorAnimation { duration: 150 }
-            }
-
-            GlassFill {
-                id: dockBtnGlass
-                allowed: !dockWindow.dockIconsOnly
-                anchors.fill: parent
-                radius: parent.radius
-                tintColor: dockButton.btnColor
-                tintAmount: 0.3
-                press: btnMa.pressed ? 1 : Math.max(btnMa.containsMouse ? 0.3 : 0, 0.3 * Math.max(0, Math.min(1, (dockButton.baseHoverScale - 1.0) / Math.max(0.01, dockButton.hoverScaleDelta))))
-                Behavior on press { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
             }
 
             transformOrigin: Item.Center
@@ -224,7 +217,7 @@ Item {
             Image {
                 id: appIcon
                 anchors.fill: parent
-                anchors.margins: dockWindow.s(Math.round(dockWindow.dockElementSize * 0.14))
+                anchors.margins: dockWindow.s(Math.round(dockWindow.dockElementSize * (ThemeBackend.liquidGlass ? 0.06 : 0.14)))
                 fillMode: Image.PreserveAspectFit
                 asynchronous: true
                 smooth: true

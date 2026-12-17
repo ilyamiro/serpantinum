@@ -1136,7 +1136,8 @@
         "style": {
           "blur": "模糊",
           "liquid": "液态玻璃"
-        }
+        },
+        "desc_liquid": "在悬浮界面表面与控件上应用折射液态玻璃材质"
       },
       "christmas_decorations": {
         "title": "启用圣诞装饰",
@@ -1192,6 +1193,12 @@
         "open": "在设置中打开",
         "website": "访问网站",
         "new": "新"
+      },
+      "glass_tone": {
+        "title": "液态玻璃外观",
+        "desc": "在通透明亮的透明玻璃和对比度更高的着色玻璃之间选择",
+        "clear": "透明",
+        "tinted": "着色"
       }
     },
     "file_picker": {

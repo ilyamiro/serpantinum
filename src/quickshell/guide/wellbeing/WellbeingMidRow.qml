@@ -82,7 +82,7 @@ RowLayout {
                             anchors.fill: parent
                             radius: rootObj.s(3)
                             color: ThemeBackend.surface2
-                            visible: !model.isTarget && !weekBarGlass.active
+                            visible: !model.isTarget
                             opacity: barMa.containsMouse ? 0.7 : 1.0
                             Behavior on color { ColorAnimation { duration: 400; easing.type: Easing.OutCubic } }
                         }
@@ -90,7 +90,7 @@ RowLayout {
                         Rectangle {
                             anchors.fill: parent
                             radius: rootObj.s(3)
-                            visible: model.isTarget && !weekBarGlass.active
+                            visible: model.isTarget
                             opacity: barMa.containsMouse ? 0.7 : 1.0
                             gradient: Gradient {
                                 GradientStop { position: 0.0; color: ThemeBackend.mauve }
@@ -108,17 +108,6 @@ RowLayout {
                             font.pixelSize: rootObj.s(11)
                             color: model.isTarget ? middleSection.tab.textMain : middleSection.tab.textSub
                             text: middleSection.tab.formatTimeList(model.total)
-                        }
-
-                        GlassFill {
-                            id: weekBarGlass
-                            anchors.fill: parent
-                            radius: rootObj.s(3)
-                            forceClear: model.isTarget
-                            tintColor: model.isTarget ? ThemeBackend.mauve : ThemeBackend.surface2
-                            tintAmount: model.isTarget ? 0.6 : 0.22
-                            tintStrength: 1.0
-                            opacity: barMa.containsMouse ? 0.7 : 1.0
                         }
                     }
 
@@ -188,20 +177,8 @@ RowLayout {
                         height: rootObj.s(22)
                         radius: rootObj.s(3)
                         property real intensity: Math.min(1.0, 0.3 + 0.7 * (model.total / middleSection.tab.maxMonthTotal))
-                        color: monthGlass.active || model.total === -1 ? "transparent" : (model.total === 0 ? ThemeBackend.surface2 : Qt.rgba(ThemeBackend.mauve.r, ThemeBackend.mauve.g, ThemeBackend.mauve.b, intensity))
+                        color: model.total === -1 ? "transparent" : (model.total === 0 ? (ThemeBackend.liquidGlass ? ThemeBackend.glassWell : ThemeBackend.surface2) : Qt.rgba(ThemeBackend.mauve.r, ThemeBackend.mauve.g, ThemeBackend.mauve.b, intensity))
                         Behavior on color { ColorAnimation { duration: 700; easing.type: Easing.OutQuint } }
-
-
-                        GlassFill {
-                            id: monthGlass
-                            anchors.fill: parent
-                            radius: parent.radius
-                            allowed: model.total !== -1
-                            forceClear: model.total > 0
-                            tintColor: model.total > 0 ? ThemeBackend.mauve : ThemeBackend.surface2
-                            tintAmount: model.total > 0 ? 0.25 + 0.45 * parent.intensity : 0.22
-                            tintStrength: 1.0
-                        }
 
                         visible: model.total !== -1
                         scale: 0.7 + (0.3 * middleSection.tab.introMidRight)

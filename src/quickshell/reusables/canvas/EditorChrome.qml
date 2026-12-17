@@ -178,6 +178,7 @@ ColumnLayout {
             visible: chrome.showRotate
             size: chrome.s(34)
             cornerRadius: ThemeBackend.borderRadius
+            glassSurface: true
             buttonIcon: "󰑖"
             iconFontSize: chrome.s(16)
             accentColor: ThemeBackend.surface0
@@ -189,6 +190,7 @@ ColumnLayout {
             visible: chrome.showReset
             size: chrome.s(34)
             cornerRadius: ThemeBackend.borderRadius
+            glassSurface: true
             buttonIcon: "󰑐"
             iconFontSize: chrome.s(15)
             accentColor: ThemeBackend.surface0
@@ -200,6 +202,7 @@ ColumnLayout {
             visible: chrome.showDuplicate
             size: chrome.s(34)
             cornerRadius: ThemeBackend.borderRadius
+            glassSurface: true
             buttonIcon: "󰆏"
             iconFontSize: chrome.s(15)
             accentColor: ThemeBackend.surface0
@@ -211,6 +214,7 @@ ColumnLayout {
             visible: chrome.showDelete
             size: chrome.s(34)
             cornerRadius: ThemeBackend.borderRadius
+            glassSurface: true
             iconFontSize: chrome.s(18)
             onClicked: chrome.deleteClicked()
         }

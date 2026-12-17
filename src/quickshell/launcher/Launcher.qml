@@ -1326,12 +1326,12 @@ ShellOverlayWindow {
                     height: launcherWindow.s(36)
 
                     baseColor: Festive.decorations ? Qt.tint(ThemeBackend.surface0, Qt.rgba(Festive.green.r, Festive.green.g, Festive.green.b, 0.16)) : ThemeBackend.surface0
-                    bgOpacity: ThemeBackend.glassActive ? 0.0 : 1.0
+                    bgOpacity: ThemeBackend.liquidGlass ? 1.0 : (ThemeBackend.glassActive ? 0.0 : 1.0)
                     accentColor: Festive.decorations ? Festive.gold : ThemeBackend.mauve
                     textColor: ThemeBackend.text
                     subTextColor: ThemeBackend.subtext0
                     borderColor: Festive.decorations ? Qt.alpha(Festive.gold, 0.45) : Qt.alpha(ThemeBackend.surface2, 0.6)
-                    cornerRadius: ThemeBackend.borderRadius
+                    cornerRadius: ThemeBackend.liquidGlass ? ThemeBackend.concentricRadius(launcherWindow.cornerRadius, launcherWindow.s(14)) : ThemeBackend.borderRadius
                     fontPixelSize: launcherWindow.s(12)
                     charSpacing: 1
 
@@ -1469,10 +1469,10 @@ ShellOverlayWindow {
                        ? (searchInput.y - height - launcherWindow.s(8))
                        : (searchInput.y + searchInput.height + launcherWindow.s(8))
                     height: launcherWindow.s(28)
-                    cornerRadius: ThemeBackend.borderRadius
+                    cornerRadius: ThemeBackend.liquidGlass ? ThemeBackend.concentricRadius(launcherWindow.cornerRadius, launcherWindow.s(14)) : ThemeBackend.borderRadius
                     fontPixelSize: launcherWindow.s(11)
                     baseColor: Festive.decorations ? Qt.tint(ThemeBackend.surface0, Qt.rgba(Festive.red.r, Festive.red.g, Festive.red.b, 0.16)) : ThemeBackend.surface0
-                    bgOpacity: ThemeBackend.glassActive ? 0.0 : 1.0
+                    bgOpacity: ThemeBackend.liquidGlass ? 1.0 : (ThemeBackend.glassActive ? 0.0 : 1.0)
                     accentColor: Festive.decorations ? Festive.green : ThemeBackend.mauve
                     textColor: ThemeBackend.text
                     activeTextColor: Festive.decorations ? Festive.cream : ThemeBackend.crust
@@ -1553,12 +1553,13 @@ ShellOverlayWindow {
                                             GlassFill {
                                                 id: highlightLayerGlass
                                                 anchors.fill: parent
+                                                role: Festive.decorations ? "accent" : "elevated"
                                                 radius: morphHighlight.radius
-                                                forceOpaque: true
                                                 tintColor: Festive.decorations ? Festive.green : ThemeBackend.text
-                                                tintAmount: Festive.decorations ? 0.22 : 0
-                                                tintStrength: 1.0
-                                                press: 0.6 + 0.4 * highlightGlassLayer.lift
+                                                tintAmount: Festive.decorations ? 0.45 : (ThemeBackend.isLightTheme ? 0.10 : 0.14)
+                                                rim: 0.36
+                                                shadow: 0
+                                                press: 0.15 + 0.35 * highlightGlassLayer.lift
                                             }
                                         }
                                     }
@@ -1567,28 +1568,6 @@ ShellOverlayWindow {
                                 HoverHandler {
                                     id: listHover
                                     enabled: ThemeBackend.liquidGlass && appList.visible
-                                }
-
-                                Component {
-                                    id: rowHoverGlassComp
-                                    GlassFill {
-                                        anchors.fill: parent
-                                        radius: parent.glassRadius
-                                        tintColor: ThemeBackend.surface0
-                                        tintAmount: 0.3
-                                        press: parent.glassPressed ? 0.8 : 0.2
-                                    }
-                                }
-
-                                Component {
-                                    id: iconBoxGlassComp
-                                    GlassFill {
-                                        anchors.fill: parent
-                                        radius: parent.glassRadius
-                                        forceClear: parent.glassSelected
-                                        tintColor: parent.glassSelected ? ThemeBackend.text : ThemeBackend.surface2
-                                        tintAmount: parent.glassSelected ? 0.1 : 0.3
-                                    }
                                 }
 
                                 Component {
@@ -1723,23 +1702,7 @@ ShellOverlayWindow {
                                         id: rowHoverLensLoader
                                         parent: appList.contentItem
                                         z: -1
-                                        active: ThemeBackend.liquidGlass
-                                        sourceComponent: Component {
-                                            GlassLens {
-                                                instant: appList.scrolling
-                                                targetX: appList.hoverItem ? appList.hoverItem.x : 0
-                                                targetY: appList.hoverItem ? appList.hoverItem.y : 0
-                                                targetWidth: appList.hoverItem ? appList.hoverItem.width : 0
-                                                targetHeight: appList.hoverItem ? appList.hoverItem.height : 0
-                                                radius: ThemeBackend.borderRadius
-                                                tintColor: ThemeBackend.surface0
-                                                tintAmount: 0.3
-                                                shadow: 0
-                                                restPress: 0.2
-                                                magnify: launcherWindow.s(4)
-                                                press: appList.hoverItem && appList.hoverItem.pressed ? 0.8 : 0
-                                            }
-                                        }
+                                        active: false
                                     }
 
                                     Rectangle {
@@ -1822,19 +1785,11 @@ ShellOverlayWindow {
                                             Rectangle {
                                                 anchors.fill: parent
                                                 radius: ThemeBackend.borderRadius
-                                                readonly property bool rowHoverGlassActive: rowHoverGlassLoader.item !== null && rowHoverGlassLoader.item.active
-                                                color: (ThemeBackend.liquidGlass || rowHoverGlassActive) ? "transparent" : ThemeBackend.surface0
+                                                color: ThemeBackend.liquidGlass
+                                                    ? (appList.rowHoverLensActive ? "transparent" : (ma.pressed ? ThemeBackend.glassPlatterPressed : ThemeBackend.glassPlatterHover))
+                                                    : ThemeBackend.surface0
                                                 opacity: ma.containsMouse && !delegateRoot.isSelected ? (ThemeBackend.liquidGlass ? 1.0 : 0.45) : 0
-
-                                                Loader {
-                                                    id: rowHoverGlassLoader
-                                                    anchors.fill: parent
-                                                    readonly property real glassRadius: parent.radius
-                                                    readonly property bool glassPressed: ma.pressed
-                                                    active: ThemeBackend.liquidGlass && delegateRoot.inViewport && ma.containsMouse && !delegateRoot.isSelected && !appList.rowHoverLensActive
-                                                    sourceComponent: rowHoverGlassComp
-                                                }
-                                                Behavior on opacity { NumberAnimation { duration: 120; easing.type: Easing.OutSine } }
+                                                Behavior on opacity { enabled: !ThemeBackend.liquidGlass; NumberAnimation { duration: 120; easing.type: Easing.OutSine } }
                                             }
 
                                             RowLayout {
@@ -1860,7 +1815,7 @@ ShellOverlayWindow {
 
                                                     readonly property real boxRadius: launcherWindow.s(8)
                                                     readonly property real boxPadding: launcherWindow.s(4)
-                                                    readonly property bool iconGlassActive: iconBoxGlassLoader.item !== null && iconBoxGlassLoader.item.active
+                                                    readonly property bool iconGlassActive: ThemeBackend.liquidGlass
 
                                                     Rectangle {
                                                         anchors.fill: parent
@@ -1874,16 +1829,9 @@ ShellOverlayWindow {
                                                     Rectangle {
                                                         anchors.fill: parent
                                                         radius: parent.boxRadius
-                                                        color: delegateIconArea.iconGlassActive ? "transparent" : (delegateRoot.isSelected ? Qt.tint(ThemeBackend.surface2, Qt.rgba((Festive.decorations ? Festive.gold : ThemeBackend.mauve).r, (Festive.decorations ? Festive.gold : ThemeBackend.mauve).g, (Festive.decorations ? Festive.gold : ThemeBackend.mauve).b, 0.2)) : ThemeBackend.surface2)
-
-                                                        Loader {
-                                                            id: iconBoxGlassLoader
-                                                            anchors.fill: parent
-                                                            readonly property real glassRadius: parent.radius
-                                                            readonly property bool glassSelected: delegateRoot.isSelected
-                                                            active: ThemeBackend.liquidGlass && delegateRoot.inViewport
-                                                            sourceComponent: iconBoxGlassComp
-                                                        }
+                                                        color: delegateIconArea.iconGlassActive
+                                                            ? (delegateIcon.visible ? "transparent" : ThemeBackend.glassPlatter)
+                                                            : (delegateRoot.isSelected ? Qt.tint(ThemeBackend.surface2, Qt.rgba((Festive.decorations ? Festive.gold : ThemeBackend.mauve).r, (Festive.decorations ? Festive.gold : ThemeBackend.mauve).g, (Festive.decorations ? Festive.gold : ThemeBackend.mauve).b, 0.2)) : ThemeBackend.surface2)
 
                                                         Behavior on color { ColorAnimation { duration: 150; easing.type: Easing.OutCubic } }
                                                     }
@@ -1979,9 +1927,11 @@ ShellOverlayWindow {
                                                         font.family: ThemeBackend.fontFamily
                                                         font.pixelSize: launcherWindow.s(10)
                                                         font.weight: Font.Normal
-                                                        color: delegateRoot.isSelected ? (ThemeBackend.liquidGlass ? ThemeBackend.text : (Festive.decorations ? Festive.cream : ThemeBackend.crust)) : ThemeBackend.subtext0
+                                                        color: delegateRoot.isSelected
+                                                            ? (ThemeBackend.liquidGlass ? Qt.alpha(ThemeBackend.text, 0.90) : (Festive.decorations ? Festive.cream : ThemeBackend.crust))
+                                                            : (ThemeBackend.liquidGlass ? ThemeBackend.subtext1 : ThemeBackend.subtext0)
                                                         horizontalAlignment: I18n.textAlignment
-                                                        opacity: delegateRoot.isSelected ? 0.9 : 0.85
+                                                        opacity: ThemeBackend.liquidGlass ? 0.94 : (delegateRoot.isSelected ? 0.9 : 0.85)
                                                         elide: Text.ElideRight
                                                         verticalAlignment: Text.AlignVCenter
 
@@ -2031,8 +1981,6 @@ ShellOverlayWindow {
                                     GlassFill {
                                         anchors.fill: parent
                                         radius: parent.glassRadius
-                                        backdropOverride: launcherSurface.backdrop
-                                        forceOpaque: parent.glassSelected
                                         tintColor: parent.glassSelected ? ThemeBackend.text : ThemeBackend.surface0
                                         tintStrength: parent.glassSelected ? 1.0 : 0.5
                                         tintAmount: parent.glassSelected ? 0 : 0.25
@@ -2142,13 +2090,12 @@ ShellOverlayWindow {
                                                 targetWidth: valid ? Math.max(0, appGrid.cellWidth - launcherWindow.s(6)) : 0
                                                 targetHeight: valid ? Math.max(0, appGrid.cellHeight - launcherWindow.s(6)) : 0
                                                 radius: ThemeBackend.borderRadius
-                                                forceOpaque: true
+                                                role: Festive.decorations ? "accent" : "elevated"
                                                 tintColor: Festive.decorations ? Festive.green : ThemeBackend.text
-                                                tintAmount: Festive.decorations ? 0.22 : 0
+                                                tintAmount: Festive.decorations ? 0.45 : 0
                                                 tintStrength: 1.0
                                                 shadow: 0
                                                 restPress: 0.6
-                                                followBackdropHover: false
                                                 fastDuration: 260
                                                 slowDuration: 260
                                             }
@@ -2331,8 +2278,6 @@ ShellOverlayWindow {
                                     GlassFill {
                                         anchors.fill: parent
                                         radius: parent.glassRadius
-                                        backdropOverride: launcherSurface.backdrop
-                                        forceOpaque: parent.glassSelected
                                         tintColor: parent.glassSelected ? ThemeBackend.text : ThemeBackend.surface0
                                         tintStrength: parent.glassSelected ? 1.0 : 0.5
                                         tintAmount: parent.glassSelected ? 0 : 0.25
@@ -2442,13 +2387,12 @@ ShellOverlayWindow {
                                                 targetWidth: valid ? Math.max(0, emojiGrid.cellWidth - launcherWindow.s(6)) : 0
                                                 targetHeight: valid ? Math.max(0, emojiGrid.cellHeight - launcherWindow.s(6)) : 0
                                                 radius: ThemeBackend.borderRadius
-                                                forceOpaque: true
+                                                role: Festive.decorations ? "accent" : "elevated"
                                                 tintColor: Festive.decorations ? Festive.green : ThemeBackend.text
-                                                tintAmount: Festive.decorations ? 0.22 : 0
+                                                tintAmount: Festive.decorations ? 0.45 : 0
                                                 tintStrength: 1.0
                                                 shadow: 0
                                                 restPress: 0.6
-                                                followBackdropHover: false
                                                 fastDuration: 260
                                                 slowDuration: 260
                                             }

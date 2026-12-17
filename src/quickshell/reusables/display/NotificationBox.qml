@@ -26,6 +26,7 @@ Item {
     property real borderWidth: 0
     property bool hasShadow: false
     property bool standaloneBlur: false
+    function pokeBlur() { if (standaloneBlurItem.active) standaloneBlurItem.pokeTrack(); }
     property var blurScreen: null
     property color shadowColor: Qt.rgba(0, 0, 0, 0.22)
     property real emptyGraphicSize: root.s(148)
@@ -143,18 +144,11 @@ Item {
         id: bgRect
         anchors.fill: parent
         radius: root.cornerRadius
-        color: bgGlass.active ? "transparent" : root.baseColor
-        clip: true
-
-        GlassFill {
-            id: bgGlass
-            anchors.fill: parent
-            radius: parent.radius
-            tintColor: ThemeBackend.surface0
-            tintAmount: 0.3
-        }
+        color: (ThemeBackend.liquidGlass && standaloneBlurItem.active) ? "transparent" : (ThemeBackend.liquidGlass && root.baseColor.a > 0.01 ? ThemeBackend.glassPlatter : root.baseColor)
+        clip: !ThemeBackend.liquidGlass
 
         WallpaperBlur {
+            id: standaloneBlurItem
             z: -1
             anchors.fill: parent
             radius: parent.radius
@@ -273,7 +267,7 @@ Item {
                                 text: "󰂚"
                                 font.family: ThemeBackend.iconFont
                                 font.pixelSize: root.s(40)
-                                color: ThemeBackend.surface2
+                                color: ThemeBackend.liquidGlass ? ThemeBackend.overlay1 : ThemeBackend.surface2
                             }
                         }
 
@@ -283,7 +277,7 @@ Item {
                             font.family: ThemeBackend.fontFamily
                             font.weight: Font.Medium
                             font.pixelSize: root.s(12)
-                            color: ThemeBackend.liquidGlass ? ThemeBackend.text : ThemeBackend.overlay0
+                            color: ThemeBackend.liquidGlass ? ThemeBackend.subtext0 : ThemeBackend.overlay0
                         }
                     }
                 }
@@ -590,18 +584,9 @@ Item {
                                     anchors.topMargin: root.s(4)
                                     height: groupHeaderCard.height
                                     radius: groupStyle.cardRadius
-                                    color: stackGlass.active ? "transparent" : ThemeBackend.faded(Qt.darker(ThemeBackend.surface1, 1.08))
+                                    color: ThemeBackend.liquidGlass ? ThemeBackend.glassPlatter : ThemeBackend.faded(Qt.darker(ThemeBackend.surface1, 1.08))
                                     z: -1
                                     opacity: Math.max(0.0, 1.0 - groupWrapper.groupExpandProgress * 2.0)
-
-                                    GlassFill {
-                                        id: stackGlass
-                                        anchors.fill: parent
-                                        radius: parent.radius
-                                        tintColor: ThemeBackend.surface1
-                                        tintAmount: 0.3
-                                        press: 0.1
-                                    }
                                 }
 
                                 Rectangle {
@@ -628,21 +613,13 @@ Item {
                                         maskThresholdMin: 0.5
                                         maskSpreadAtMin: 1.0
                                     }
-                                    color: headerGlass.active ? "transparent" : ThemeBackend.faded((groupHeaderMa.pressed && !groupHeaderMa.draggingH && !groupHeaderMa.draggingV) ? Qt.darker(baseColor, 1.1) : (groupHeaderMa.containsMouse && !groupHeaderMa.draggingH && !groupHeaderMa.draggingV ? Qt.lighter(baseColor, 1.05) : baseColor))
+                                    color: ThemeBackend.liquidGlass
+                                        ? ((groupHeaderMa.pressed && !groupHeaderMa.draggingH && !groupHeaderMa.draggingV) ? ThemeBackend.glassPlatterPressed : (groupHeaderMa.containsMouse && !groupHeaderMa.draggingH && !groupHeaderMa.draggingV ? ThemeBackend.glassPlatterHover : ThemeBackend.glassPlatter))
+                                        : ThemeBackend.faded((groupHeaderMa.pressed && !groupHeaderMa.draggingH && !groupHeaderMa.draggingV) ? Qt.darker(baseColor, 1.1) : (groupHeaderMa.containsMouse && !groupHeaderMa.draggingH && !groupHeaderMa.draggingV ? Qt.lighter(baseColor, 1.05) : baseColor))
                                     scale: (groupHeaderMa.pressed && !groupHeaderMa.draggingH && !groupHeaderMa.draggingV) ? 0.98 : 1.0
                                     Behavior on color { enabled: !groupHeaderMa.draggingH && !groupHeaderMa.draggingV; ColorAnimation { duration: 150 } }
                                     Behavior on scale { enabled: !groupHeaderMa.draggingH && !groupHeaderMa.draggingV; NumberAnimation { duration: 150; easing.type: Easing.OutQuint } }
                                     clip: true
-
-                                    GlassFill {
-                                        id: headerGlass
-                                        anchors.fill: parent
-                                        radius: parent.radius
-                                        tintColor: parent.baseColor
-                                        tintAmount: 0.3
-                                        press: groupHeaderMa.pressed ? 0.8 : (groupHeaderMa.containsMouse ? 0.2 : 0)
-                                        Behavior on press { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
-                                    }
 
                                     Loader {
                                         id: groupDecorUnder
@@ -767,18 +744,9 @@ Item {
 
                                             Rectangle {
                                                 anchors.fill: parent
-                                                radius: root.s(10)
+                                                radius: ThemeBackend.liquidGlass ? ThemeBackend.concentricRadius(groupStyle.cardRadius, root.s(10)) : root.s(10)
                                                 visible: !groupStyle.isMaterial
-                                                color: groupIconGlass.active ? "transparent" : ThemeBackend.faded(ThemeBackend.surface2)
-
-                                                GlassFill {
-                                                    id: groupIconGlass
-                                                    anchors.fill: parent
-                                                    radius: parent.radius
-                                                    tintColor: ThemeBackend.surface2
-                                                    tintAmount: 0.35
-                                                    tintStrength: 1.0
-                                                }
+                                                color: ThemeBackend.liquidGlass ? Qt.alpha(ThemeBackend.text, 0.08) : ThemeBackend.faded(ThemeBackend.surface2)
                                             }
 
                                             Rectangle {
@@ -812,7 +780,7 @@ Item {
                                                     text: "󰒓"
                                                     font.family: ThemeBackend.iconFont
                                                     font.pixelSize: root.s(22)
-                                                    color: ThemeBackend.liquidGlass ? ThemeBackend.text : ThemeBackend.subtext0
+                                                    color: ThemeBackend.subtext0
                                                 }
 
                                                 Text {
@@ -855,7 +823,7 @@ Item {
                                                     text: "󰋽"
                                                     font.family: ThemeBackend.fontFamily
                                                     font.pixelSize: root.s(22)
-                                                    color: ThemeBackend.liquidGlass ? ThemeBackend.text : ThemeBackend.subtext0
+                                                    color: ThemeBackend.subtext0
                                                 }
                                             }
                                         }
@@ -883,7 +851,7 @@ Item {
                                                     text: "·"
                                                     font.family: ThemeBackend.fontFamily
                                                     font.pixelSize: root.s(11)
-                                                    color: ThemeBackend.liquidGlass ? ThemeBackend.text : ThemeBackend.subtext1
+                                                    color: ThemeBackend.subtext1
                                                     visible: opacity > 0.001
                                                     opacity: Math.max(0.0, 1.0 - groupWrapper.groupExpandProgress * 2.0)
                                                 }
@@ -905,7 +873,7 @@ Item {
                                                     text: timeText
                                                     font.family: ThemeBackend.fontFamily
                                                     font.pixelSize: root.s(11)
-                                                    color: ThemeBackend.liquidGlass ? ThemeBackend.text : ThemeBackend.subtext1
+                                                    color: ThemeBackend.subtext1
                                                     visible: opacity > 0.001
                                                     opacity: Math.max(0.0, 1.0 - groupWrapper.groupExpandProgress * 2.0)
                                                 }
@@ -944,16 +912,7 @@ Item {
                                                 Rectangle {
                                                     anchors.fill: parent
                                                     radius: root.s(8)
-                                                    color: countGlass.active ? "transparent" : ThemeBackend.faded(ThemeBackend.surface2)
-
-                                                    GlassFill {
-                                                        id: countGlass
-                                                        anchors.fill: parent
-                                                        radius: parent.radius
-                                                        tintColor: ThemeBackend.surface2
-                                                        tintAmount: 0.35
-                                                        tintStrength: 1.0
-                                                    }
+                                                    color: ThemeBackend.liquidGlass ? ThemeBackend.glassPlatterElevated : ThemeBackend.faded(ThemeBackend.surface2)
                                                 }
 
                                                 Text {

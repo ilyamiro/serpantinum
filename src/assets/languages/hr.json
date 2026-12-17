@@ -1022,7 +1022,8 @@
         "style": {
           "blur": "Zamućenje",
           "liquid": "Tekuće staklo"
-        }
+        },
+        "desc_liquid": "Refraktivni materijal tekućeg stakla na plutajućim površinama i kontrolama"
       },
       "christmas_decorations": {
         "title": "Uključi božićne ukrase",
@@ -1192,6 +1193,12 @@
         "open": "Otvori u postavkama",
         "website": "Posjetite web-stranicu",
         "new": "Novo"
+      },
+      "glass_tone": {
+        "title": "Izgled tekućeg stakla",
+        "desc": "Odaberite između bistrog stakla i zatamnjenog stakla s većim kontrastom",
+        "clear": "Bistro",
+        "tinted": "Zatamnjeno"
       }
     },
     "file_picker": {

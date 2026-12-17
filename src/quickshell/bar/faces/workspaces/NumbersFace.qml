@@ -77,24 +77,16 @@ Item {
                 Rectangle {
                     anchors.fill: parent
                     radius: numbersFaceRoot.pillRadius
-                    color: numbersHoverGlass.active ? "transparent" : wsPill.isHovered
-                        ? Qt.alpha(ThemeBackend.text, 0.1)
-                        : (wsPill.isActive ? "transparent" : (wsPill.isOccupied ? Qt.alpha(ThemeBackend.text, 0.15) : "transparent"))
+                    color: wsPill.isActive
+                        ? "transparent"
+                        : (wsPill.isHovered
+                            ? (ThemeBackend.liquidGlass ? ThemeBackend.glassPlatterHover : Qt.alpha(ThemeBackend.text, 0.1))
+                            : (wsPill.isOccupied ? (ThemeBackend.liquidGlass ? ThemeBackend.glassPlatter : Qt.alpha(ThemeBackend.text, 0.15)) : "transparent"))
 
-                    Behavior on color { ColorAnimation { duration: 250 } }
+                    Behavior on color { ColorAnimation { duration: 200 } }
 
                     scale: wsPill.isHovered && !wsPill.isActive ? 1.08 : 1.0
                     Behavior on scale { NumberAnimation { duration: 250; easing.type: Easing.OutBack } }
-
-                    GlassFill {
-                        id: numbersHoverGlass
-                        anchors.fill: parent
-                        radius: parent.radius
-                        allowed: wsPill.isHovered && !wsPill.isActive
-                        tintColor: ThemeBackend.text
-                        tintAmount: 0.15
-                        press: wsPill.pressed ? 0.8 : 0.25
-                    }
                 }
 
                 Text {
@@ -105,7 +97,7 @@ Item {
                     font.weight: wsPill.isActive ? Font.Black : (wsPill.isOccupied ? Font.Bold : Font.Medium)
 
                     color: wsPill.isActive
-                        ? (activeHighlight.glassActive ? ThemeBackend.text : ThemeBackend.crust)
+                        ? (ThemeBackend.liquidGlass ? ThemeBackend.glassContrastText(activeHighlight.accent) : ThemeBackend.crust)
                         : (wsPill.isHovered
                             ? ThemeBackend.text
                             : (wsPill.isOccupied

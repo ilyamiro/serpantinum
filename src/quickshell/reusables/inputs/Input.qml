@@ -170,8 +170,14 @@ FocusScope {
         }
     }
 
+    onHasErrorChanged: {
+        if (ThemeBackend.liquidGlass && hasError) {
+            root.triggerShake();
+        }
+    }
+
     onHasFocusChanged: {
-        if (hasFocus) {
+        if (hasFocus && !ThemeBackend.liquidGlass) {
             focusPopAnim.restart();
         }
     }
@@ -211,29 +217,35 @@ FocusScope {
     }
 
     property real bgOpacity: 1.0
+    readonly property real effectiveRadius: root.cornerRadius
     function withBgOpacity(c) { return Qt.rgba(c.r, c.g, c.b, c.a * root.bgOpacity); }
 
     Rectangle {
         id: bgShape
         anchors.fill: parent
-        radius: root.cornerRadius
+        radius: root.effectiveRadius
         clip: true
-        opacity: root.enabled ? 1.0 : 0.5
-        color: glass.active ? "transparent" : root.withBgOpacity(root.isHoveredOrHighlighted ? Qt.darker(root.baseColor, 1.14) : root.baseColor)
-        Behavior on color { ColorAnimation { duration: 150 } }
+        opacity: root.enabled ? 1.0 : (ThemeBackend.liquidGlass ? 0.4 : 0.5)
+        color: ThemeBackend.liquidGlass ? "transparent" : root.withBgOpacity(root.isHoveredOrHighlighted ? Qt.darker(root.baseColor, 1.14) : root.baseColor)
+        Behavior on color { enabled: !ThemeBackend.liquidGlass; ColorAnimation { duration: 150 } }
 
         GlassFill {
             id: glass
+            readonly property real effBgOpacity: ThemeBackend.liquidGlass ? (root.bgOpacity > 0.01 ? 1.0 : 0.0) : root.bgOpacity
             anchors.fill: parent
+            allowed: effBgOpacity > 0.01
+            role: "well"
             radius: parent.radius
             tintColor: root.baseColor
-            press: root.hasFocus ? 0.55 : (root.isHoveredOrHighlighted ? 0.2 : 0)
-            Behavior on press { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
-            tintAmount: (root.hasFocus ? 0.38 : (root.isHoveredOrHighlighted ? 0.3 : 0.22)) * root.bgOpacity
+            press: root.hasFocus ? 0.35 : (root.isHoveredOrHighlighted ? 0.15 : 0)
+            Behavior on press { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
+            tintAmount: (root.hasFocus ? 0.32 : (root.isHoveredOrHighlighted ? 0.26 : 0.22)) * effBgOpacity
             Behavior on tintAmount { NumberAnimation { duration: 150 } }
         }
 
-        scale: (root.hasError ? 1.04 : (root.isBusy ? 0.98 : 1.0)) * root.focusPop
+        scale: ThemeBackend.liquidGlass
+            ? (root.isBusy ? 0.99 : 1.0)
+            : ((root.hasError ? 1.04 : (root.isBusy ? 0.98 : 1.0)) * root.focusPop)
         Behavior on scale { NumberAnimation { duration: 250; easing.type: Easing.OutQuint } }
         transform: Translate { id: shakeT; x: 0 }
     }
@@ -250,7 +262,7 @@ FocusScope {
             text: root.leadingIcon
             font.family: root.iconFont
             font.pixelSize: root.fontPixelSize
-            color: (root.hasFocus || root.action_highlight) ? root.activeSignalColor : root.subTextColor
+            color: (root.hasFocus || root.action_highlight || (ThemeBackend.liquidGlass && root.hasError)) ? (ThemeBackend.liquidGlass ? ThemeBackend.glassAccentColor(root.activeSignalColor) : root.activeSignalColor) : root.subTextColor
             Behavior on color { ColorAnimation { duration: 150 } }
             Layout.alignment: Qt.AlignVCenter
         }
@@ -273,8 +285,8 @@ FocusScope {
                     fontFamily: root.fontFamily
                     fontPixelSize: root.fontPixelSize
                     textColor: root.textColor
-                    placeholderColor: glass.active ? "#ffffff" : root.subTextColor
-                    placeholderOpacity: glass.active ? 1.0 : 0.45
+                    placeholderColor: root.subTextColor
+                    placeholderOpacity: glass.active ? 0.78 : 0.45
                     selectionColor: root.activeSignalColor
                     caretColor: root.caretColor
                     horizontalAlignment: root.horizontalAlignment
@@ -354,8 +366,8 @@ FocusScope {
                         text: root.placeholderText
                         font.family: root.fontFamily
                         font.pixelSize: root.fontPixelSize
-                        color: glass.active ? "#ffffff" : root.subTextColor
-                        opacity: (innerTextEdit.text.length === 0) ? (glass.active ? 1.0 : 0.45) : 0.0
+                        color: root.subTextColor
+                        opacity: (innerTextEdit.text.length === 0) ? (glass.active ? 0.78 : 0.45) : 0.0
                         Behavior on opacity { NumberAnimation { duration: 150 } }
                     }
 

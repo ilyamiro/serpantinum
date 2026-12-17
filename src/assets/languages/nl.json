@@ -1136,7 +1136,8 @@
         "style": {
           "blur": "Vervagen",
           "liquid": "Liquid glass"
-        }
+        },
+        "desc_liquid": "Lichtbrekend vloeibaar glasmateriaal op zwevende oppervlakken en bedieningselementen"
       },
       "christmas_decorations": {
         "title": "Kerstversiering inschakelen",
@@ -1192,6 +1193,12 @@
         "open": "Openen in instellingen",
         "website": "Website bezoeken",
         "new": "Nieuw"
+      },
+      "glass_tone": {
+        "title": "Vloeibaar glas-weergave",
+        "desc": "Kies tussen helder transparant glas en getint glas met hoger contrast",
+        "clear": "Helder",
+        "tinted": "Getint"
       }
     },
     "file_picker": {

@@ -1136,7 +1136,8 @@
         "style": {
           "blur": "Làm mờ",
           "liquid": "Kính lỏng"
-        }
+        },
+        "desc_liquid": "Chất liệu kính lỏng khúc xạ trên các bề mặt nổi và điều khiển của shell"
       },
       "christmas_decorations": {
         "title": "Bật trang trí Giáng sinh",
@@ -1192,6 +1193,12 @@
         "open": "Mở trong cài đặt",
         "website": "Truy cập trang web",
         "new": "Mới"
+      },
+      "glass_tone": {
+        "title": "Giao diện kính lỏng",
+        "desc": "Chọn giữa kính trong suốt sáng rõ và kính phủ màu có độ tương phản cao hơn",
+        "clear": "Trong suốt",
+        "tinted": "Phủ màu"
       }
     },
     "file_picker": {

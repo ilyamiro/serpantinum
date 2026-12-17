@@ -138,7 +138,16 @@ ShellRoot {
                 property var pendingChange: null
                 property bool capturingFrame: false
                 property bool frozenActive: false
-                readonly property bool transitionBusy: transitionAnim.running || videoWarmUpTimer.running || capturingFrame
+                readonly property bool transitionBusy: transitionAnim.running || videoWarmUpTimer.running || decodeWaitTimer.running || capturingFrame
+                property string preloadSource: ""
+                readonly property size blurTextureSize: Qt.size(Math.max(1, Math.round(barWindow.screen.width / (ThemeBackend.liquidGlass ? 2 : 4))), Math.max(1, Math.round(barWindow.screen.height / (ThemeBackend.liquidGlass ? 2 : 4))))
+                readonly property bool incomingDecoded: {
+                    const img = barWindow.activeLayer === 0 ? imgA : imgB;
+                    const mainDone = img.source == "" || img.status === Image.Ready || img.status === Image.Error;
+                    const blurDone = blurPreload.source == "" || blurPreload.status === Image.Ready || blurPreload.status === Image.Error;
+                    return mainDone && blurDone;
+                }
+                onIncomingDecodedChanged: if (barWindow.incomingDecoded && decodeWaitTimer.running) barWindow.triggerTransition()
                 property real transitionProgress: 1.0
                 property bool isPreloading: false
                 property int activeTransitionType: 0
@@ -251,6 +260,25 @@ ShellRoot {
                     interval: 250
                     repeat: false
                     onTriggered: barWindow.triggerTransition()
+                }
+
+                Timer {
+                    id: decodeWaitTimer
+                    interval: 1500
+                    repeat: false
+                    onTriggered: barWindow.triggerTransition()
+                }
+
+                Image {
+                    id: blurPreload
+                    visible: false
+                    width: 0
+                    height: 0
+                    source: barWindow.preloadSource
+                    fillMode: Image.PreserveAspectCrop
+                    asynchronous: true
+                    cache: true
+                    sourceSize: barWindow.blurTextureSize
                 }
 
                 Process {
@@ -371,8 +399,17 @@ ShellRoot {
                     }
                 }
 
+                function triggerWhenDecoded() {
+                    if (barWindow.incomingDecoded) {
+                        barWindow.triggerTransition();
+                        return;
+                    }
+                    decodeWaitTimer.restart();
+                }
+
                 function triggerTransition() {
                     videoWarmUpTimer.stop();
+                    decodeWaitTimer.stop();
                     barWindow.isPreloading = false;
                     transitionAnim.restart();
                 }
@@ -390,6 +427,7 @@ ShellRoot {
                 }
 
                 function completeTransition() {
+                    barWindow.preloadSource = "";
                     barWindow.clearOutgoingLayer();
                     barWindow.frozenActive = false;
                 }
@@ -398,6 +436,7 @@ ShellRoot {
                     captureWait.stop();
                     transitionAnim.stop();
                     videoWarmUpTimer.stop();
+                    decodeWaitTimer.stop();
                     barWindow.capturingFrame = false;
                     barWindow.frozenActive = true;
                     let next = barWindow.pendingChange;
@@ -457,6 +496,8 @@ ShellRoot {
 
                     transitionAnim.stop();
                     videoWarmUpTimer.stop();
+                    decodeWaitTimer.stop();
+                    barWindow.preloadSource = vid ? "" : "file://" + cleanPath;
                     barWindow.transitionProgress = 0.0;
                     barWindow.isPreloading = true;
 
@@ -468,7 +509,7 @@ ShellRoot {
                             barWindow.playA();
                             videoWarmUpTimer.restart();
                         } else {
-                            barWindow.triggerTransition();
+                            barWindow.triggerWhenDecoded();
                         }
                     } else {
                         barWindow.pathB = cleanPath;
@@ -478,7 +519,7 @@ ShellRoot {
                             barWindow.playB();
                             videoWarmUpTimer.restart();
                         } else {
-                            barWindow.triggerTransition();
+                            barWindow.triggerWhenDecoded();
                         }
                     }
 

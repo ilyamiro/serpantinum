@@ -72,15 +72,15 @@ Item {
             width: parent.width
             height: root.trackHeight
             radius: height / 2
-            color: trackGlass.active ? "transparent" : Qt.alpha(root.trackColor, ThemeBackend.elementOpacity)
+            color: ThemeBackend.liquidGlass ? "transparent" : Qt.alpha(root.trackColor, ThemeBackend.elementOpacity)
             clip: true
 
             GlassFill {
-                id: trackGlass
                 anchors.fill: parent
                 radius: parent.radius
+                role: "well"
                 tintColor: root.trackColor
-                tintAmount: 0.3
+                tintAmount: 0.24
             }
 
             Repeater {
@@ -93,25 +93,12 @@ Item {
                     height: track.height
                     clip: true
 
-                    GlassFill {
-                        id: segGlass
-                        width: parent.width
-                        height: parent.height
-                        radius: track.radius
-                        forceClear: true
-                        tintColor: root.accentColor
-                        tintAmount: 0.6
-                        tintStrength: 1.0
-                        press: root.dragging ? 0.5 : (hover.containsMouse ? 0.2 : 0)
-                        Behavior on press { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
-                    }
-
                     Rectangle {
-                        visible: !segGlass.active
                         width: parent.width
                         height: parent.height
                         radius: track.radius
-                        color: root.dragging ? Qt.lighter(root.accentColor, 1.12) : root.accentColor
+                        readonly property color baseSegColor: root.dragging ? Qt.lighter(root.accentColor, 1.12) : root.accentColor
+                        color: ThemeBackend.liquidGlass ? ThemeBackend.glassAccentColor(baseSegColor) : baseSegColor
                     }
                 }
             }
@@ -129,21 +116,23 @@ Item {
                 width: root.handleSize
                 height: root.handleSize
                 radius: height / 2
-                scale: isActive ? 1.12 : 1.0
-                color: handleGlass.active ? "transparent" : (isActive
-                    ? Qt.lighter(root.accentColor, 1.3)
-                    : (hover.containsMouse ? Qt.lighter(root.accentColor, 1.15) : root.accentColor))
+                scale: isActive ? 1.08 : 1.0
+                color: ThemeBackend.liquidGlass
+                    ? "transparent"
+                    : (isActive
+                        ? Qt.lighter(root.accentColor, 1.3)
+                        : (hover.containsMouse ? Qt.lighter(root.accentColor, 1.15) : root.accentColor))
                 Behavior on scale { NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
 
                 GlassFill {
-                    id: handleGlass
                     anchors.fill: parent
                     radius: parent.radius
-                    tintColor: root.accentColor
-                    tintAmount: 0.6
-                    tintStrength: 1.0
-                    press: handle.isActive ? 0.5 : (hover.containsMouse ? 0.2 : 0)
-                    Behavior on press { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
+                    role: "thumb"
+                    tintColor: "#ffffff"
+                    shadow: 0.90
+                    rim: 0.80
+                    press: handle.isActive ? 0.75 : (hover.containsMouse ? 0.22 : 0)
+                    Behavior on press { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
                 }
             }
         }

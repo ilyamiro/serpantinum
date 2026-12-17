@@ -1136,7 +1136,8 @@
         "style": {
           "blur": "흐림",
           "liquid": "리퀴드 글라스"
-        }
+        },
+        "desc_liquid": "떠 있는 셸 표면과 컨트롤 전반에 굴절 리퀴드 글래스 재질을 적용합니다"
       },
       "christmas_decorations": {
         "title": "크리스마스 장식 사용",
@@ -1192,6 +1193,12 @@
         "open": "설정에서 열기",
         "website": "웹사이트 방문",
         "new": "신규"
+      },
+      "glass_tone": {
+        "title": "리퀴드 글래스 모양",
+        "desc": "투명하고 밝은 유리와 대비가 더 높은 틴트 유리 중 선택합니다",
+        "clear": "투명",
+        "tinted": "틴트"
       }
     },
     "file_picker": {

@@ -15,19 +15,11 @@ Rectangle {
     default property alias content: blobCol.data
 
     radius: root.cornerRadius
-    color: blobGlass.active ? "transparent" : root.baseColor
+    color: ThemeBackend.liquidGlass ? ThemeBackend.glassPlatter : root.baseColor
     clip: true
 
     implicitHeight: blobCol.implicitHeight
     Layout.preferredHeight: implicitHeight
-
-    GlassFill {
-        id: blobGlass
-        anchors.fill: parent
-        radius: root.cornerRadius
-        tintColor: ThemeBackend.surface0
-        tintAmount: 0.26
-    }
 
     ColumnLayout {
         id: blobCol

@@ -112,85 +112,110 @@ Item {
     onFontPixelSizeChanged: recalculateLayout()
 
     property real bgOpacity: 1.0
+    property bool glassAccentThumb: false
+    property bool anyOptionPressed: false
+    property point pointerLocal: Qt.point(width * 0.5, height * 0.5)
+    readonly property real effectiveRadius: root.cornerRadius
     function withBgOpacity(c) { return Qt.rgba(c.r, c.g, c.b, c.a * root.bgOpacity); }
 
     Rectangle {
         id: bgShape
         anchors.fill: parent
-        radius: root.cornerRadius
+        radius: root.effectiveRadius
         color: ThemeBackend.liquidGlass ? "transparent" : root.withBgOpacity(root.baseColor)
-        clip: !baseGlass.active
-        opacity: root.enabled ? 1.0 : 0.5
+        clip: !ThemeBackend.liquidGlass && !baseGlass.active && !bgShape.lensGlassActive
+        opacity: root.enabled ? 1.0 : (ThemeBackend.liquidGlass ? 0.4 : 0.5)
 
-        Behavior on color { ColorAnimation { duration: 150 } }
+        Behavior on color { enabled: !ThemeBackend.liquidGlass; ColorAnimation { duration: 150 } }
         Behavior on opacity { NumberAnimation { duration: 150 } }
 
         scale: root.popScale
         Behavior on scale { NumberAnimation { duration: 250; easing.type: Easing.OutQuint } }
 
-        GlassFill {
-            id: baseGlass
-            anchors.fill: parent
-            radius: root.cornerRadius
-            tintColor: root.baseColor
-            tintAmount: 0.22 * root.bgOpacity
-        }
-
         readonly property Item currentTabItem: (root.itemsRevision >= 0 && tabsRepeater && root.options && root.currentIndex >= 0 && root.currentIndex < tabsRepeater.count)
             ? tabsRepeater.itemAt(root.currentIndex)
             : null
-        readonly property real hlTopLeftRadius: (!I18n.rtl ? root.currentIndex === 0 : root.currentIndex === root.options.length - 1) ? root.cornerRadius : root.smallRadius
-        readonly property real hlBottomLeftRadius: (!I18n.rtl ? root.currentIndex === 0 : root.currentIndex === root.options.length - 1) ? root.cornerRadius : root.smallRadius
-        readonly property real hlTopRightRadius: (!I18n.rtl ? root.currentIndex === root.options.length - 1 : root.currentIndex === 0) ? root.cornerRadius : root.smallRadius
-        readonly property real hlBottomRightRadius: (!I18n.rtl ? root.currentIndex === root.options.length - 1 : root.currentIndex === 0) ? root.cornerRadius : root.smallRadius
+        readonly property real hlTopLeftRadius: (!I18n.rtl ? root.currentIndex === 0 : root.currentIndex === root.options.length - 1) ? root.effectiveRadius : root.smallRadius
+        readonly property real hlBottomLeftRadius: (!I18n.rtl ? root.currentIndex === 0 : root.currentIndex === root.options.length - 1) ? root.effectiveRadius : root.smallRadius
+        readonly property real hlTopRightRadius: (!I18n.rtl ? root.currentIndex === root.options.length - 1 : root.currentIndex === 0) ? root.effectiveRadius : root.smallRadius
+        readonly property real hlBottomRightRadius: (!I18n.rtl ? root.currentIndex === root.options.length - 1 : root.currentIndex === 0) ? root.effectiveRadius : root.smallRadius
 
         readonly property bool lensGlassActive: activeTabHighlightLoader.item !== null && activeTabHighlightLoader.item.glassActive
+        readonly property bool pillArrived: {
+            if (!ThemeBackend.liquidGlass) return true;
+            const lens = activeTabHighlightLoader.item;
+            if (!lens || !lens.placed || !currentTabItem || lens.width <= 0) return true;
+            const lensCenter = lens.x + lens.width * 0.5;
+            const tabCenter = currentTabItem.x + currentTabItem.width * 0.5;
+            return Math.abs(lensCenter - tabCenter) <= Math.max(8, currentTabItem.width * 0.28);
+        }
 
-        Rectangle {
-            id: solidHighlight
-            visible: !bgShape.lensGlassActive && bgShape.currentTabItem !== null
-            y: 0
-            height: bgShape.height
-            x: bgShape.currentTabItem ? bgShape.currentTabItem.x : 0
-            width: bgShape.currentTabItem ? bgShape.currentTabItem.width : 0
+        Item {
+            id: switchTrack
+            anchors.fill: parent
             z: 0
-            color: root.accentColor
-            topLeftRadius: bgShape.hlTopLeftRadius
-            bottomLeftRadius: bgShape.hlBottomLeftRadius
-            topRightRadius: bgShape.hlTopRightRadius
-            bottomRightRadius: bgShape.hlBottomRightRadius
 
-            Behavior on x { NumberAnimation { duration: 250; easing.type: Easing.OutExpo } }
-            Behavior on width { NumberAnimation { duration: 250; easing.type: Easing.OutExpo } }
-            Behavior on color { ColorAnimation { duration: 150 } }
-            Behavior on topLeftRadius { NumberAnimation { duration: 150 } }
-            Behavior on bottomLeftRadius { NumberAnimation { duration: 150 } }
-            Behavior on topRightRadius { NumberAnimation { duration: 150 } }
-            Behavior on bottomRightRadius { NumberAnimation { duration: 150 } }
+            GlassFill {
+                id: baseGlass
+                anchors.fill: parent
+                allowed: root.bgOpacity > 0.01
+                role: "well"
+                radius: root.effectiveRadius
+                tintColor: root.baseColor
+                tintAmount: 0.22 * (ThemeBackend.liquidGlass ? (root.bgOpacity > 0.01 ? 1.0 : 0.0) : root.bgOpacity)
+            }
+
+            Rectangle {
+                id: solidHighlight
+                visible: !ThemeBackend.liquidGlass && bgShape.currentTabItem !== null
+                y: 0
+                height: bgShape.height
+                x: bgShape.currentTabItem ? bgShape.currentTabItem.x : 0
+                width: bgShape.currentTabItem ? bgShape.currentTabItem.width : 0
+                z: 0
+                color: root.accentColor
+                topLeftRadius: bgShape.hlTopLeftRadius
+                bottomLeftRadius: bgShape.hlBottomLeftRadius
+                topRightRadius: bgShape.hlTopRightRadius
+                bottomRightRadius: bgShape.hlBottomRightRadius
+
+                Behavior on x { NumberAnimation { duration: 250; easing.type: Easing.OutExpo } }
+                Behavior on width { NumberAnimation { duration: 250; easing.type: Easing.OutExpo } }
+                Behavior on color { ColorAnimation { duration: 150 } }
+                Behavior on topLeftRadius { NumberAnimation { duration: 150 } }
+                Behavior on bottomLeftRadius { NumberAnimation { duration: 150 } }
+                Behavior on topRightRadius { NumberAnimation { duration: 150 } }
+                Behavior on bottomRightRadius { NumberAnimation { duration: 150 } }
+            }
         }
 
         Loader {
             id: activeTabHighlightLoader
-            z: bgShape.lensGlassActive ? 2 : 0
+            z: 2
             active: ThemeBackend.liquidGlass
             sourceComponent: Component {
                 GlassLens {
+                    readonly property real inset: Math.min(3, Math.max(2, Math.round(bgShape.height * 0.08)))
+                    readonly property real thumbRadius: root.effectiveRadius <= 0 ? 0 : Math.min(targetHeight / 2, Math.max(2, root.effectiveRadius - inset))
                     shown: bgShape.currentTabItem !== null
-                    targetX: bgShape.currentTabItem ? bgShape.currentTabItem.x : 0
-                    targetY: 0
-                    targetWidth: bgShape.currentTabItem ? bgShape.currentTabItem.width : 0
-                    targetHeight: bgShape.height
-                    topLeftRadius: bgShape.hlTopLeftRadius
-                    bottomLeftRadius: bgShape.hlBottomLeftRadius
-                    topRightRadius: bgShape.hlTopRightRadius
-                    bottomRightRadius: bgShape.hlBottomRightRadius
-                    tintColor: root.accentColor
-                    tintAmount: 0.4
-                    shadow: 1
-                    restPress: 0.35
+                    targetX: bgShape.currentTabItem ? (bgShape.currentTabItem.x + inset) : 0
+                    targetY: inset
+                    targetWidth: bgShape.currentTabItem ? Math.max(0, bgShape.currentTabItem.width - inset * 2) : 0
+                    targetHeight: Math.max(0, bgShape.height - inset * 2)
+                    topLeftRadius: thumbRadius
+                    bottomLeftRadius: thumbRadius
+                    topRightRadius: thumbRadius
+                    bottomRightRadius: thumbRadius
+                    role: (root.glassAccentThumb && !ThemeBackend.isNeutralColor(root.accentColor)) ? "accent" : "segment"
+                    tintColor: root.glassAccentThumb ? root.accentColor : "#ffffff"
+                    tintAmount: root.glassAccentThumb ? 0.52 : 0.35
+                    shadow: 0
+                    restPress: 0.12
+                    press: root.anyOptionPressed ? 0.30 : 0.0
+                    externalLensFade: 0.0
                     pulse: Math.min(1, root.flashOpacity * 2.5)
                     magnify: 1000
-                    maxMagnify: 0.16
+                    maxMagnify: 0.12
                     fastDuration: 200
                     slowDuration: 350
                     liftDuration: 250
@@ -203,14 +228,14 @@ Item {
             layoutDirection: I18n.layoutDirection
             anchors.fill: parent
             spacing: 0
-            z: bgShape.lensGlassActive ? 3 : 1
+            z: 4
 
             Repeater {
                 id: tabsRepeater
                 model: root.options
-                onCountChanged: root.recalculateLayout()
-                onItemAdded: root.itemsRevision++
-                onItemRemoved: root.itemsRevision++
+                onCountChanged: if (typeof root !== "undefined" && root) root.recalculateLayout()
+                onItemAdded: if (typeof root !== "undefined" && root) root.itemsRevision++
+                onItemRemoved: if (typeof root !== "undefined" && root) root.itemsRevision++
 
                 Item {
                     id: optionItem
@@ -218,45 +243,39 @@ Item {
                     required property int index
 
                     readonly property real fitWidth: Math.max(28, Math.ceil(optMetrics.width) + root.horizontalPadding * 2)
+                    readonly property bool isVisuallyActive: root.currentIndex === optionItem.index && bgShape.pillArrived
+                    readonly property bool pillOverlaps: {
+                        if (!ThemeBackend.liquidGlass) return false;
+                        const lens = activeTabHighlightLoader.item;
+                        return Boolean(lens && lens.width > 0 && lens.x < optionItem.x + optionItem.width - 2 && (lens.x + lens.width) > optionItem.x + 2);
+                    }
 
                     width: (root.allocatedWidths && root.allocatedWidths.length > optionItem.index)
                         ? root.allocatedWidths[optionItem.index]
                         : (root.options && root.options.length > 0 ? (parent.width / root.options.length) : 0)
                     height: parent.height
 
-                    Component.onCompleted: root.recalculateLayout()
+                    Component.onCompleted: if (typeof root !== "undefined" && root) root.recalculateLayout()
 
                     TextMetrics {
                         id: optMetrics
                         font.family: ThemeBackend.fontFamily
-                        font.weight: Font.Normal
-                        font.pixelSize: root.fontPixelSize
+                        font.weight: Font.DemiBold
+                        font.pixelSize: (typeof root !== "undefined" && root) ? root.fontPixelSize : 11
                         text: optionItem.modelData
-                        onWidthChanged: root.recalculateLayout()
+                        onWidthChanged: if (typeof root !== "undefined" && root) root.recalculateLayout()
                     }
 
                     Rectangle {
                         anchors.fill: parent
-                        topLeftRadius: optionItem.index === 0 ? root.cornerRadius : root.smallRadius
-                        bottomLeftRadius: optionItem.index === 0 ? root.cornerRadius : root.smallRadius
-                        topRightRadius: optionItem.index === root.options.length - 1 ? root.cornerRadius : root.smallRadius
-                        bottomRightRadius: optionItem.index === root.options.length - 1 ? root.cornerRadius : root.smallRadius
-                        color: (root.currentIndex === optionItem.index || optionGlass.active) ? "transparent" : (optionMa.containsMouse ? "#1affffff" : "transparent")
-                        Behavior on color { ColorAnimation { duration: 250 } }
-
-                        GlassFill {
-                            id: optionGlass
-                            anchors.fill: parent
-                            topLeftRadius: parent.topLeftRadius
-                            topRightRadius: parent.topRightRadius
-                            bottomLeftRadius: parent.bottomLeftRadius
-                            bottomRightRadius: parent.bottomRightRadius
-                            allowed: !!root && optionMa.containsMouse && root.enabled && root.currentIndex !== optionItem.index
-                            tintColor: root ? root.textColor : "transparent"
-                            tintAmount: 0.12
-                            tintStrength: 1.0
-                            press: optionMa.pressed ? 0.8 : 0.25
-                        }
+                        anchors.margins: ThemeBackend.liquidGlass ? 2 : 0
+                        readonly property real glassHoverR: root.effectiveRadius <= 0 ? 0 : Math.min(height / 2, Math.max(2, root.effectiveRadius - 2))
+                        topLeftRadius: ThemeBackend.liquidGlass ? glassHoverR : (optionItem.index === 0 ? root.cornerRadius : root.smallRadius)
+                        bottomLeftRadius: ThemeBackend.liquidGlass ? glassHoverR : (optionItem.index === 0 ? root.cornerRadius : root.smallRadius)
+                        topRightRadius: ThemeBackend.liquidGlass ? glassHoverR : (optionItem.index === root.options.length - 1 ? root.cornerRadius : root.smallRadius)
+                        bottomRightRadius: ThemeBackend.liquidGlass ? glassHoverR : (optionItem.index === root.options.length - 1 ? root.cornerRadius : root.smallRadius)
+                        color: (root.currentIndex === optionItem.index || optionItem.pillOverlaps) ? "transparent" : (optionMa.containsMouse ? (ThemeBackend.liquidGlass ? ThemeBackend.glassPlatterHover : "#1affffff") : "transparent")
+                        Behavior on color { ColorAnimation { duration: 150 } }
                     }
 
                     Text {
@@ -267,12 +286,16 @@ Item {
                         verticalAlignment: Text.AlignVCenter
                         text: optionItem.modelData
                         font.family: ThemeBackend.fontFamily
-                        font.weight: Font.Normal
+                        font.weight: optionItem.isVisuallyActive ? Font.DemiBold : Font.Normal
                         font.pixelSize: root.fontPixelSize
                         fontSizeMode: Text.Fit
                         minimumPixelSize: root.minFontPixelSize
-                        color: (root.currentIndex === optionItem.index && !ThemeBackend.liquidGlass) ? root.activeTextColor : root.textColor
-                        Behavior on color { ColorAnimation { duration: 250 } }
+                        color: {
+                            if (!optionItem.isVisuallyActive) return root.textColor;
+                            if (!ThemeBackend.liquidGlass) return root.activeTextColor;
+                            return (root.glassAccentThumb && !ThemeBackend.isNeutralColor(root.accentColor)) ? ThemeBackend.glassContrastText(root.accentColor) : ThemeBackend.text;
+                        }
+                        Behavior on color { ColorAnimation { duration: 150 } }
                     }
 
                     MouseArea {
@@ -281,6 +304,35 @@ Item {
                         enabled: root.enabled
                         hoverEnabled: true
                         cursorShape: root.enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
+
+                        onPressed: (mouse) => {
+                            if (!root.enabled) return;
+                            root.anyOptionPressed = true;
+                            root.pointerLocal = optionItem.mapToItem(bgShape, mouse.x, mouse.y);
+                        }
+
+                        onPositionChanged: (mouse) => {
+                            if (!pressed || !root.enabled) return;
+                            const p = optionItem.mapToItem(bgShape, mouse.x, mouse.y);
+                            root.pointerLocal = p;
+                            for (let i = 0; i < tabsRepeater.count; i++) {
+                                const it = tabsRepeater.itemAt(i);
+                                if (it && p.x >= it.x && p.x <= it.x + it.width) {
+                                    if (root.currentIndex !== i) {
+                                        root.currentIndex = i;
+                                        root.valueChanged(i, root.options[i]);
+                                        root.toggled(i);
+                                        if (typeof Sounds !== "undefined") {
+                                            Sounds.playSfx(root.switchSound);
+                                        }
+                                    }
+                                    break;
+                                }
+                            }
+                        }
+
+                        onReleased: root.anyOptionPressed = false
+                        onCanceled: root.anyOptionPressed = false
 
                         onClicked: {
                             if (!root.enabled) return;
@@ -304,7 +356,7 @@ Item {
 
         Rectangle {
             anchors.fill: parent
-            radius: root.cornerRadius
+            radius: root.effectiveRadius
             color: "#ffffff"
             opacity: root.flashOpacity
             visible: !baseGlass.active && root.flashOpacity > 0.001

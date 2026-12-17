@@ -138,10 +138,11 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: Qt.alpha(ThemeBackend.surface0, ThemeBackend.elementOpacity * root.surfaceOpacity)
+        color: (ThemeBackend.liquidGlass && widgetBgBlur.active) ? "transparent" : Qt.alpha(ThemeBackend.surface0, ThemeBackend.elementOpacity * root.surfaceOpacity)
         radius: root.cardRadius
 
         WallpaperBlur {
+            id: widgetBgBlur
             z: -1
             opacity: root.surfaceOpacity
             anchors.fill: parent

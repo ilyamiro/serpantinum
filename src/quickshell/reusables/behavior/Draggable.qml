@@ -23,21 +23,12 @@ Item {
     property color gradColor2: Qt.lighter(root.accentColor, 1.05)
     property color gradColor3: Qt.lighter(root.accentColor, 1.10)
     property color backgroundColor: "#1e1e2e"
-    readonly property bool lightHandle: (0.2126 * root.handleColor.r + 0.7152 * root.handleColor.g + 0.0722 * root.handleColor.b) > 0.5
+    readonly property bool lightHandle: ThemeBackend.liquidGlass || (0.2126 * root.handleColor.r + 0.7152 * root.handleColor.g + 0.0722 * root.handleColor.b) > 0.5
 
     property color handleColor: root.accentColor
     property color handleHoverColor: Qt.lighter(root.handleColor, 1.15)
     property color handleDragColor: Qt.lighter(root.handleColor, 1.30)
     property color handleBorderColor: Qt.rgba(0, 0, 0, root.isDragging ? 0.20 : 0.10)
-
-    readonly property real accentHue: Math.max(0, root.accentColor.hslHue)
-    readonly property real accentSat: root.accentColor.hslSaturation
-    readonly property real accentLight: root.accentColor.hslLightness
-    readonly property real glassTint: 0.12 + 0.16 * root.accentSat
-    readonly property real glassFrost: 0.8 + 2.4 * root.accentLight
-    readonly property real glassRim: 0.3 + 0.5 * root.accentSat
-    readonly property real glassSaturation: 1.0 + 0.5 * root.accentSat
-    readonly property real glassThickness: 0.5 + 0.7 * (0.5 + 0.5 * Math.sin(root.accentHue * 6.2832))
 
     property real cornerRadius: (root.vertical ? width : height) / 2
     property real handleSize: root.vertical ? root.width : root.height
@@ -91,6 +82,8 @@ Item {
 
     property real flow: 0
     property real lastPosition: 0
+    property real glassReveal: (ThemeBackend.liquidGlass && (root.isDragging || root.flow > 0.03)) ? 1.0 : 0.0
+    Behavior on glassReveal { NumberAnimation { duration: 170; easing.type: Easing.OutCubic } }
 
     Component.onCompleted: lastPosition = animPosition
 
@@ -98,7 +91,7 @@ Item {
         const span = root.vertical ? root.height : root.width;
         const d = Math.abs(animPosition - lastPosition) * span;
         lastPosition = animPosition;
-        if (!root.visible || !handleGlass.active || d < 0.05) return;
+        if (!root.visible || !ThemeBackend.liquidGlass || d < 0.05) return;
         flow = Math.min(1, flow + d / 28);
         if (!flowDecay.running) flowDecay.start();
     }
@@ -133,6 +126,11 @@ Item {
 
     property real targetScale: {
         if (!root.handleShouldShow) return 0.0;
+        if (ThemeBackend.liquidGlass) {
+            if (root.isDragging) return 1.08;
+            if (root.alwaysShowHandle || root.isHoveredOrHighlighted) return 1.02;
+            return 1.0;
+        }
         if (root.isDragging) return 1.40;
         if (root.alwaysShowHandle || root.isHoveredOrHighlighted) return 1.23;
         return 1.0;
@@ -204,19 +202,20 @@ Item {
         id: bgTrack
         anchors.fill: parent
         radius: root.cornerRadius
-        color: trackGlass.active ? "transparent" : root.backgroundColor
-        opacity: root.enabled ? 1.0 : 0.5
+        color: ThemeBackend.liquidGlass ? "transparent" : root.backgroundColor
+        opacity: root.enabled ? 1.0 : (ThemeBackend.liquidGlass ? 0.4 : 0.5)
         clip: true
 
         GlassFill {
             id: trackGlass
             anchors.fill: parent
-            radius: root.cornerRadius
+            radius: parent.radius
+            role: "well"
             tintColor: root.backgroundColor
-            tintAmount: 0.1
+            tintAmount: 0.24
         }
 
-        Behavior on color { ColorAnimation { duration: 150 } }
+        Behavior on color { enabled: !ThemeBackend.liquidGlass; ColorAnimation { duration: 150 } }
         Behavior on opacity {
             NumberAnimation {
                 duration: 150
@@ -234,32 +233,17 @@ Item {
             visible: opacity > 0.001
 
             Rectangle {
+                id: fillRect
                 anchors.fill: parent
                 radius: root.cornerRadius
-                visible: !fillGlass.active
+                readonly property color resolvedAccent: ThemeBackend.liquidGlass ? ThemeBackend.glassAccentColor(root.accentColor) : root.accentColor
 
                 gradient: Gradient {
                     orientation: root.vertical ? Gradient.Vertical : Gradient.Horizontal
-                    GradientStop { position: 0.0; color: root.vertical ? root.gradColor3 : root.gradColor1; Behavior on color { ColorAnimation { duration: 150 } } }
-                    GradientStop { position: 0.5; color: root.gradColor2; Behavior on color { ColorAnimation { duration: 150 } } }
-                    GradientStop { position: 1.0; color: root.vertical ? root.gradColor1 : root.gradColor3; Behavior on color { ColorAnimation { duration: 150 } } }
+                    GradientStop { position: 0.0; color: ThemeBackend.liquidGlass ? fillRect.resolvedAccent : (root.vertical ? root.gradColor3 : root.gradColor1); Behavior on color { ColorAnimation { duration: 150 } } }
+                    GradientStop { position: 0.5; color: ThemeBackend.liquidGlass ? Qt.lighter(fillRect.resolvedAccent, 1.04) : root.gradColor2; Behavior on color { ColorAnimation { duration: 150 } } }
+                    GradientStop { position: 1.0; color: ThemeBackend.liquidGlass ? Qt.lighter(fillRect.resolvedAccent, 1.08) : (root.vertical ? root.gradColor1 : root.gradColor3); Behavior on color { ColorAnimation { duration: 150 } } }
                 }
-            }
-
-            GlassFill {
-                id: fillGlass
-                anchors.fill: parent
-                radius: root.cornerRadius
-                forceClear: true
-                tintColor: root.accentColor
-                tintAmount: root.glassTint
-                tintStrength: 1.0
-                frost: root.glassFrost
-                rim: root.glassRim
-                saturation: root.glassSaturation
-                thickness: Math.max(3, Math.min(14, Math.min(width, height) * 0.28)) * root.glassThickness
-                press: root.isDragging ? 0.5 : (root.isHoveredOrHighlighted ? 0.2 : 0)
-                Behavior on press { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
             }
 
             Behavior on opacity { NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
@@ -273,49 +257,74 @@ Item {
         readonly property real fontScale: textLength <= 2 ? 1.0 : Math.max(0.65, 1.0 - (textLength - 2) * 0.09)
         readonly property real textPadding: Math.min(10, Math.max(4, Math.round(root.handleSize * 0.25)))
 
-        width: root.showValueBubble ? Math.max(root.handleSize, Math.round(handleText.contentWidth + textPadding)) : root.handleSize
-        height: root.handleSize
+        readonly property real baseWidth: root.showValueBubble ? Math.max(root.handleSize, Math.round(handleText.contentWidth + textPadding)) : root.handleSize
+        readonly property real dragStretch: ThemeBackend.liquidGlass ? (0.15 * Math.min(1.0, Math.max(root.flow, root.isDragging ? 0.45 : 0.0))) : 0.0
+
+        width: root.vertical ? baseWidth : Math.round(baseWidth * (1.0 + dragStretch))
+        height: root.vertical ? Math.round(root.handleSize * (1.0 + dragStretch)) : root.handleSize
         radius: Math.min(width, height) / 2
         x: root.vertical ? (root.width - width) / 2 : root.animPosition * (root.width - width)
         y: root.vertical ? (1.0 - root.animPosition) * (root.height - height) : (root.height - height) / 2
-        color: handleGlass.active ? "transparent" : (root.isDragging ? root.handleDragColor : (root.isHoveredOrHighlighted ? root.handleHoverColor : root.handleColor))
+        color: ThemeBackend.liquidGlass ? "transparent" : (root.isDragging ? root.handleDragColor : (root.isHoveredOrHighlighted ? root.handleHoverColor : root.handleColor))
+
+        LiquidLensOverlay {
+            z: 0
+            anchors.fill: parent
+            sourceItem: bgTrack
+            sampleX: handle.x
+            sampleY: handle.y
+            sampleWidth: handle.width
+            sampleHeight: handle.height
+            radius: handle.radius
+            activeAmount: root.glassReveal
+            motion: root.flow
+            energy: root.glassReveal * 0.75
+            tintColor: "#ffffff"
+            tintAmount: 0.65
+            frost: 0.30
+            ior: 1.30
+            dispersion: 0.025
+            rim: 0.84
+            shadowAmt: 0.0
+            glassPad: 2
+        }
 
         GlassFill {
             id: handleGlass
+            z: 1
             anchors.fill: parent
-            radius: parent.radius
-            tintColor: root.handleColor
-            tintAmount: root.glassTint * 0.8
-            frost: root.glassFrost
-            rim: root.glassRim
-            saturation: root.glassSaturation
-            thickness: Math.max(3, Math.min(14, Math.min(width, height) * 0.28)) * root.glassThickness
-            shadow: 1
-            press: root.isDragging ? 1 : (root.isHoveredOrHighlighted ? 0.3 : 0)
-            pulse: Math.min(1, handle.flashOpacity * 2.5)
-            Behavior on press { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
+            radius: handle.radius
+            role: "thumb"
+            tintColor: "#ffffff"
+            shadow: 0.90
+            rim: 0.80
+            press: root.isDragging ? 0.80 : (root.isHoveredOrHighlighted ? 0.25 : 0)
+            opacity: Math.max(0.84, 1.0 - 0.14 * root.glassReveal)
+            Behavior on press { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
         }
 
         property real popScale: 1.0
         property real flashOpacity: 0.0
 
-        opacity: root.enabled ? 1.0 : 0.5
-        scale: root.targetScale * popScale
+        opacity: root.enabled ? 1.0 : (ThemeBackend.liquidGlass ? 0.4 : 0.5)
+        scale: root.targetScale * (ThemeBackend.liquidGlass ? 1.0 : popScale)
         transform: Scale {
             origin.x: handle.width / 2
             origin.y: handle.height / 2
-            xScale: root.vertical ? 1 - 0.12 * root.flow : 1 + 0.45 * root.flow
-            yScale: root.vertical ? 1 + 0.45 * root.flow : 1 - 0.12 * root.flow
+            xScale: ThemeBackend.liquidGlass ? 1.0 : (root.vertical ? 1 - 0.12 * root.flow : 1 + 0.45 * root.flow)
+            yScale: ThemeBackend.liquidGlass ? 1.0 : (root.vertical ? 1 + 0.45 * root.flow : 1 - 0.12 * root.flow)
         }
 
-        Behavior on color { ColorAnimation { duration: 150 } }
+        Behavior on color { enabled: !ThemeBackend.liquidGlass; ColorAnimation { duration: 150 } }
         Behavior on width {
+            enabled: !root.isDragging
             NumberAnimation {
                 duration: 150
                 easing.type: Easing.OutCubic
             }
         }
         Behavior on height {
+            enabled: !root.isDragging
             NumberAnimation {
                 duration: 150
                 easing.type: Easing.OutCubic
@@ -345,7 +354,7 @@ Item {
             radius: parent.radius
             color: "#ffffff"
             opacity: handle.flashOpacity
-            visible: !handleGlass.active && handle.flashOpacity > 0.001
+            visible: handle.flashOpacity > 0.001
         }
 
         NumberAnimation {
@@ -359,11 +368,12 @@ Item {
 
         Text {
             id: handleText
+            z: 3
             anchors.fill: parent
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter
             text: root.valueFormatter(root.effectiveValue)
-            color: root.lightHandle ? Qt.hsla(root.accentColor.hslHue, root.accentColor.hslSaturation, 0.12, 1.0) : "#ffffff"
+            color: ThemeBackend.liquidGlass ? "#141418" : (root.lightHandle ? Qt.hsla(root.accentColor.hslHue, root.accentColor.hslSaturation, 0.12, 1.0) : "#ffffff")
             font.family: ThemeBackend.fontFamily
             font.weight: Font.Bold
             font.pixelSize: Math.max(8, Math.round(root.handleSize * 0.42 * handle.fontScale))

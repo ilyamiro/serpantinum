@@ -330,13 +330,13 @@ HostedPanel {
         readonly property Item glassBackdropItem: sidebarBlur
         readonly property Item glassWallpaperProvider: wallpaperProvider
         anchors.fill: parent
-        color: Qt.alpha(ThemeBackend.base, ThemeBackend.elementOpacity)
+        color: ThemeBackend.liquidGlass ? ThemeBackend.glassContentPane : Qt.alpha(ThemeBackend.base, ThemeBackend.elementOpacity)
         radius: Math.min(ThemeBackend.borderRadius, root.s(28))
         topLeftRadius: root.isLeftAnchored ? 0 : radius
         bottomLeftRadius: root.isLeftAnchored ? 0 : radius
         topRightRadius: root.isLeftAnchored ? radius : 0
         bottomRightRadius: root.isLeftAnchored ? radius : 0
-        clip: true
+        clip: !ThemeBackend.liquidGlass
         opacity: root.introContent
 
         WallpaperLayerProvider {
@@ -349,7 +349,7 @@ HostedPanel {
             id: sidebarBlur
             z: -1
             anchors.fill: parent
-            surfaceEnabled: root.visible
+            surfaceEnabled: root.visible && !ThemeBackend.liquidGlass
             topLeftRadius: parent.topLeftRadius
             topRightRadius: parent.topRightRadius
             bottomLeftRadius: parent.bottomLeftRadius
@@ -376,7 +376,7 @@ HostedPanel {
             ColumnLayout {
                 anchors.fill: parent
                 anchors.margins: root.s(8)
-                spacing: root.s(5)
+                spacing: ThemeBackend.liquidGlass ? root.s(8) : root.s(5)
 
                 Rectangle {
                     id: userBox
@@ -384,16 +384,10 @@ HostedPanel {
                     Layout.preferredHeight: root.s(54)
                     Layout.maximumHeight: root.s(54)
                     radius: root.boxRadius
-                    color: userGlass.active ? "transparent" : ThemeBackend.faded(Qt.darker(ThemeBackend.surface0, 1.04))
+                    color: ThemeBackend.liquidGlass ? ThemeBackend.glassPlatter : ThemeBackend.faded(Qt.darker(ThemeBackend.surface0, 1.04))
                     opacity: root.introTop
-                    transform: Translate { x: (root.isLeftAnchored ? -root.rowSlideDistance : root.rowSlideDistance) * (1.0 - root.introTop) }
-
-                    GlassFill {
-                        id: userGlass
-                        anchors.fill: parent
-                        radius: parent.radius
-                        tintColor: ThemeBackend.surface0
-                        tintAmount: 0.3
+                    transform: Translate {
+                        x: (root.isLeftAnchored ? -root.rowSlideDistance : root.rowSlideDistance) * (1.0 - root.introTop)
                     }
 
                     RowLayout {
@@ -553,7 +547,9 @@ HostedPanel {
                     baseColor: ThemeBackend.faded(Qt.darker(ThemeBackend.surface0, 1.04))
                     rootContext: root
                     opacity: root.introNotifs
-                    transform: Translate { x: (root.isLeftAnchored ? -root.rowSlideDistance : root.rowSlideDistance) * (1.0 - root.introNotifs) }
+                    transform: Translate {
+                        x: (root.isLeftAnchored ? -root.rowSlideDistance : root.rowSlideDistance) * (1.0 - root.introNotifs)
+                    }
                 }
 
                 SystemPanelPowerActions {
@@ -566,10 +562,12 @@ HostedPanel {
                     Layout.preferredHeight: root.isDesktop ? root.s(52) : root.s(72)
                     Layout.maximumHeight: Layout.preferredHeight
                     radius: root.isDesktop ? root.s(15) : root.boxRadius
-                    color: (root.isDesktop || batteryGlass.active) ? "transparent" : ThemeBackend.faded(Qt.darker(ThemeBackend.surface0, 1.04))
-                    clip: true
+                    color: root.isDesktop ? "transparent" : (ThemeBackend.liquidGlass ? ThemeBackend.glassPlatter : ThemeBackend.faded(Qt.darker(ThemeBackend.surface0, 1.04)))
+                    clip: !ThemeBackend.liquidGlass
                     opacity: root.introCore
-                    transform: Translate { x: (root.isLeftAnchored ? -root.rowSlideDistance : root.rowSlideDistance) * (1.0 - root.introCore) }
+                    transform: Translate {
+                        x: (root.isLeftAnchored ? -root.rowSlideDistance : root.rowSlideDistance) * (1.0 - root.introCore)
+                    }
 
                     property real fillLevel: root.animCapacity / 100
                     property real maxWaveAmp: root.isCharging ? root.s(10) : root.s(6.5)
@@ -577,7 +575,7 @@ HostedPanel {
                     readonly property real clampedWaveAmp: (fillLevel < 0.99 && waveAmp > 0) ? Math.min(waveAmp, Math.min(width * fillLevel, width * (1.0 - fillLevel))) : 0
                     property real wavePhase: 0.0
                     NumberAnimation on wavePhase {
-                        running: root.visible && !root.isDesktop && batteryBox.fillLevel > 0.0 && batteryBox.fillLevel < 1.0 && (!Festive.decorations || batteryGlass.active)
+                        running: root.visible && !root.isDesktop && batteryBox.fillLevel > 0.0 && batteryBox.fillLevel < 1.0 && (!Festive.decorations || ThemeBackend.liquidGlass)
                         loops: Animation.Infinite
                         from: 0; to: Math.PI * 2; duration: root.isCharging ? 1200 : 2200
                     }
@@ -588,18 +586,9 @@ HostedPanel {
                     readonly property color festiveInk: festiveBatLow ? Festive.cream : Qt.darker(festiveCandyA, 3.2)
                     readonly property color festiveHalo: festiveBatLow ? Qt.alpha(Qt.darker(Festive.red, 2.6), 0.9) : Qt.alpha(Festive.cream, 0.85)
 
-                    GlassFill {
-                        id: batteryGlass
-                        anchors.fill: parent
-                        allowed: !root.isDesktop
-                        radius: parent.radius
-                        tintColor: ThemeBackend.surface0
-                        tintAmount: 0.3
-                    }
-
                     Loader {
                         anchors.fill: parent
-                        active: !Festive.decorations && !batteryGlass.active && root.visible && !root.isDesktop && batteryBox.fillLevel > 0.001
+                        active: !Festive.decorations && !ThemeBackend.liquidGlass && root.visible && !root.isDesktop && batteryBox.fillLevel > 0.001
                         sourceComponent: Component {
                             FluidWave {
                                 anchors.fill: parent
@@ -616,7 +605,7 @@ HostedPanel {
 
                     Loader {
                         anchors.fill: parent
-                        active: batteryGlass.active && root.visible && !root.isDesktop && batteryBox.fillLevel > 0.001
+                        active: ThemeBackend.liquidGlass && root.visible && !root.isDesktop && batteryBox.fillLevel > 0.001
                         sourceComponent: Component {
                             LiquidFill {
                                 anchors.fill: parent
@@ -626,7 +615,7 @@ HostedPanel {
                                 phase: batteryBox.wavePhase
                                 color1: Qt.alpha(Qt.lighter(root.batColorFlat, 1.1), 0.6)
                                 color2: Qt.alpha(root.batColorFlat, 0.6)
-                                bodyAlpha: 0.18
+                                bodyAlpha: 0.22
                             }
                         }
                     }
@@ -643,7 +632,7 @@ HostedPanel {
                                 marching: root.isCharging && root.visible && batteryBox.fillLevel < 0.995
                                 colorA: batteryBox.festiveCandyA
                                 colorB: batteryBox.festiveCandyB
-                                opacity: batteryGlass.active ? 0.28 : 1.0
+                                opacity: ThemeBackend.liquidGlass ? 0.28 : 1.0
                             }
                         }
                     }
@@ -656,7 +645,7 @@ HostedPanel {
                                 anchors.fill: parent
                                 contentTextColor: ThemeBackend.text
                                 iconColor: root.batColorFlat
-                                glass: batteryGlass.active
+                                glass: ThemeBackend.liquidGlass
                             }
                         }
                     }
@@ -669,17 +658,17 @@ HostedPanel {
                                 anchors.fill: parent
                                 radius: batteryBox.radius
                                 fillLevel: batteryBox.fillLevel
-                                waveAmp: (!Festive.decorations || batteryGlass.active) ? batteryBox.clampedWaveAmp : 0
+                                waveAmp: (!Festive.decorations || ThemeBackend.liquidGlass) ? batteryBox.clampedWaveAmp : 0
                                 phase: batteryBox.wavePhase
 
                                 BatteryContent {
                                     width: batteryBox.width
                                     height: batteryBox.height
-                                    festive: Festive.decorations && !batteryGlass.active
+                                    festive: Festive.decorations && !ThemeBackend.liquidGlass
                                     festiveHalo: batteryBox.festiveHalo
-                                    contentTextColor: festive ? batteryBox.festiveInk : (batteryGlass.active ? ThemeBackend.text : ThemeBackend.crust)
-                                    iconColor: festive ? batteryBox.festiveInk : (batteryGlass.active ? ThemeBackend.text : ThemeBackend.crust)
-                                    glass: batteryGlass.active
+                                    contentTextColor: festive ? batteryBox.festiveInk : (ThemeBackend.liquidGlass ? ThemeBackend.text : ThemeBackend.crust)
+                                    iconColor: festive ? batteryBox.festiveInk : (ThemeBackend.liquidGlass ? ThemeBackend.text : ThemeBackend.crust)
+                                    glass: ThemeBackend.liquidGlass
                                 }
                             }
                         }
@@ -688,9 +677,10 @@ HostedPanel {
                     Item {
                         id: profileSwitchWrapper
                         anchors.fill: root.isDesktop ? parent : undefined
+                        anchors.margins: (root.isDesktop && ThemeBackend.liquidGlass) ? root.s(4) : 0
                         anchors.right: root.isDesktop ? undefined : parent.right
                         anchors.verticalCenter: root.isDesktop ? undefined : parent.verticalCenter
-                        anchors.rightMargin: root.isDesktop ? 0 : root.s(12)
+                        anchors.rightMargin: root.isDesktop ? (ThemeBackend.liquidGlass ? root.s(4) : 0) : root.s(12)
                         implicitWidth: root.isDesktop ? parent.width : profileSwitch.implicitWidth
                         implicitHeight: profileSwitch.implicitHeight
 
@@ -724,7 +714,7 @@ HostedPanel {
                             anchors.fill: parent
                             implicitWidth: root.isDesktop ? parent.width : (PowerProfiles.hasPerformanceProfile ? root.s(240) : root.s(162))
                             implicitHeight: root.isDesktop ? root.s(48) : root.s(52)
-                            cornerRadius: root.s(15)
+                            cornerRadius: (root.isDesktop && ThemeBackend.liquidGlass) ? ThemeBackend.concentricRadius(root.s(15), root.s(4)) : root.s(15)
                             fontPixelSize: root.isDesktop ? root.s(14) : root.s(22)
                             options: {
                                 if (root.isDesktop) {

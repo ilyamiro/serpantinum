@@ -126,8 +126,25 @@ Item {
                             from: 0; to: Math.PI * 2; duration: 800
                         }
 
-                        color: "transparent"
-                        gradient: coreGlass.active ? null : legacyGradient
+                        color: coreGlass.active ? "transparent" : (ThemeBackend.liquidGlass ? ThemeBackend.glassPlatter : "transparent")
+                        gradient: ThemeBackend.liquidGlass ? null : legacyGradient
+
+                        GlassFill {
+                            id: coreGlass
+                            anchors.fill: parent
+                            z: -1
+                            radius: parent.radius
+                            role: (centralCore.isDangerState && window.currentConn && !coreContainer.showPassword) ? "accent" : "elevated"
+                            shadow: 0.85
+                            rim: 0.68
+                            tintColor: {
+                                if (centralCore.isDangerState && window.currentConn && !coreContainer.showPassword) return ThemeBackend.red;
+                                return ThemeBackend.surface1;
+                            }
+                            tintAmount: (centralCore.isDangerState && window.currentConn && !coreContainer.showPassword) ? 0.42 : 0.30
+                            press: coreMa.pressed ? 0.8 : (coreMa.containsMouse ? 0.3 : 0)
+                            Behavior on press { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
+                        }
 
                         readonly property Gradient legacyGradient: Gradient {
                             orientation: Gradient.Vertical
@@ -154,6 +171,10 @@ Item {
                         }
 
                         border.color: {
+                            if (ThemeBackend.liquidGlass) {
+                                if (centralCore.isDangerState && window.currentConn && !coreContainer.showPassword) return Qt.alpha(ThemeBackend.red, 0.65);
+                                return (window.currentConn || coreContainer.showPassword) ? Qt.alpha(window.activeColor, 0.55) : ThemeBackend.glassHairline;
+                            }
                             if (!window.currentPower) return ThemeBackend.crust;
                             if (coreContainer.isMyDisconnecting) return ThemeBackend.surface0;
                             if (centralCore.isDangerState && window.currentConn && !coreContainer.showPassword) return Qt.tint(Qt.lighter(window.activeColor, 1.1), Qt.rgba(ThemeBackend.red.r, ThemeBackend.red.g, ThemeBackend.red.b, 0.45));
@@ -162,24 +183,11 @@ Item {
                         border.width: ThemeBackend.liquidGlass ? 0 : window.s(2)
                         Behavior on border.color { enabled: window.visible; ColorAnimation { duration: 250 } }
 
-                        GlassFill {
-                            id: coreGlass
-                            anchors.fill: parent
-                            radius: parent.radius
-                            tintColor: ThemeBackend.surface0
-                            tintAmount: 0.3
-                            shadow: 1
-                            press: centralCore.disconnectFill > 0 ? 0.6 + 0.4 * centralCore.disconnectFill : (coreMa.containsMouse ? 0.25 : 0)
-                            pulse: Math.min(1, centralCore.flashOpacity * 2.5)
-                            Behavior on press { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
-                            Behavior on tintAmount { NumberAnimation { duration: 250 } }
-                        }
-
                         Rectangle {
                             anchors.fill: parent
                             radius: parent.radius
                             color: "#ffffff"
-                            visible: !coreGlass.active && centralCore.flashOpacity > 0.001
+                            visible: centralCore.flashOpacity > 0.001
                             opacity: centralCore.flashOpacity
                         }
 
@@ -194,7 +202,7 @@ Item {
 
                         Loader {
                             anchors.fill: parent
-                            active: window.visible && !coreGlass.active && centralCore.disconnectFill > 0.001
+                            active: window.visible && !ThemeBackend.liquidGlass && centralCore.disconnectFill > 0.001
                             sourceComponent: Component {
                                 FluidWave {
                                     anchors.fill: parent
@@ -212,7 +220,7 @@ Item {
 
                         Loader {
                             anchors.fill: parent
-                            active: coreGlass.active && centralCore.disconnectFill > 0.001
+                            active: ThemeBackend.liquidGlass && centralCore.disconnectFill > 0.001
                             sourceComponent: Component {
                                 Item {
                                     anchors.fill: parent
@@ -242,8 +250,8 @@ Item {
                             height: width
                             radius: width / 2
                             color: centralCore.isDangerState && window.currentConn && !coreContainer.showPassword ? ThemeBackend.red : window.activeColor
-                            opacity: coreGlass.active ? 0.0 : ((window.currentConn || coreContainer.showPassword) && !coreContainer.isMyDisconnecting ? (centralCore.isDangerState && !coreContainer.showPassword ? 0.45 : 0.15) : 0.0)
-                            visible: !coreGlass.active && opacity > 0.001
+                            opacity: ThemeBackend.liquidGlass ? 0.0 : ((window.currentConn || coreContainer.showPassword) && !coreContainer.isMyDisconnecting ? (centralCore.isDangerState && !coreContainer.showPassword ? 0.45 : 0.15) : 0.0)
+                            visible: !ThemeBackend.liquidGlass && opacity > 0.001
                             scale: visible ? window.haloBreathScale : 1.0
                             z: -1
                             Behavior on color { enabled: window.visible; ColorAnimation { duration: 250 } }
@@ -331,20 +339,20 @@ Item {
                                             anchors.centerIn: parent
                                             spacing: window.s(6)
 
-                                            Text { Layout.alignment: Qt.AlignHCenter; font.family: ThemeBackend.fontFamily; font.pixelSize: window.s(28); color: coreGlass.active ? ThemeBackend.text : ThemeBackend.crust; text: "󰤨" }
+                                            Text { Layout.alignment: Qt.AlignHCenter; font.family: ThemeBackend.fontFamily; font.pixelSize: window.s(28); color: ThemeBackend.liquidGlass ? ThemeBackend.text : ThemeBackend.crust; text: "󰤨" }
 
                                             Text {
                                                 Layout.alignment: Qt.AlignHCenter; Layout.maximumWidth: pwdLayer.width - window.s(30)
                                                 font.family: ThemeBackend.fontFamily; font.weight: Font.Bold; font.pixelSize: window.s(12)
-                                                color: coreGlass.active ? ThemeBackend.text : ThemeBackend.crust; text: window.pendingWifiSsid; elide: Text.ElideRight
+                                                color: ThemeBackend.liquidGlass ? ThemeBackend.text : ThemeBackend.crust; text: window.pendingWifiSsid; elide: Text.ElideRight
                                             }
 
                                             Rectangle {
                                                 Layout.alignment: Qt.AlignHCenter
                                                 Layout.preferredWidth: pwdLayer.width - window.s(30); height: window.s(32)
                                                 radius: ThemeBackend.borderRadius
-                                                color: ThemeBackend.surface0
-                                                border.color: wifiPasswordField.activeFocus ? (coreGlass.active ? ThemeBackend.text : ThemeBackend.crust) : "transparent"
+                                                color: ThemeBackend.liquidGlass ? ThemeBackend.glassWell : ThemeBackend.surface0
+                                                border.color: wifiPasswordField.activeFocus ? (ThemeBackend.liquidGlass ? ThemeBackend.text : ThemeBackend.crust) : "transparent"
                                                 border.width: 1
                                                 Behavior on border.color { enabled: window.visible; ColorAnimation { duration: 250 } }
 
@@ -422,7 +430,7 @@ Item {
                                                 Layout.alignment: Qt.AlignHCenter
                                                 font.family: ThemeBackend.fontFamily
                                                 font.pixelSize: window.s(40) - (window.s(12) * coreContainer.multiShift)
-                                                color: coreContainer.isMyDisconnecting ? ThemeBackend.overlay1 : (coreGlass.active ? ThemeBackend.text : ThemeBackend.crust)
+                                                color: coreContainer.isMyDisconnecting ? ThemeBackend.overlay1 : (ThemeBackend.liquidGlass ? ThemeBackend.text : ThemeBackend.crust)
                                                 text: coreContainer.isMyDisconnecting ? "" : (coreMa.containsMouse ? (window.activeMode === "wifi" ? "󰖪" : (window.activeMode === "eth" ? "󰈂" : "󰂲")) : (coreContainer.myDevice ? (coreContainer.myDevice.icon || (window.activeMode === "wifi" ? "󰤨" : (window.activeMode === "eth" ? "󰈀" : "󰂯"))) : ""))
                                                 Behavior on color { enabled: window.visible; ColorAnimation { duration: 250 } }
                                             }
@@ -441,7 +449,7 @@ Item {
                                                 horizontalAlignment: Text.AlignHCenter
                                                 font.family: ThemeBackend.fontFamily; font.weight: Font.Black
                                                 font.pixelSize: window.s(14) - (window.s(3) * coreContainer.multiShift)
-                                                color: coreContainer.isMyDisconnecting ? ThemeBackend.overlay1 : (coreGlass.active ? ThemeBackend.text : ThemeBackend.crust)
+                                                color: coreContainer.isMyDisconnecting ? ThemeBackend.overlay1 : (ThemeBackend.liquidGlass ? ThemeBackend.text : ThemeBackend.crust)
                                                 text: coreContainer.myDevice ? (window.activeMode === "wifi" ? (coreContainer.myDevice.ssid || "") : (coreContainer.myDevice.name || "")) : ""
                                                 elide: Text.ElideRight
                                                 Behavior on color { enabled: window.visible; ColorAnimation { duration: 250 } }
@@ -450,7 +458,7 @@ Item {
                                                 id: coreStatusText
                                                 Layout.alignment: Qt.AlignHCenter
                                                 font.family: ThemeBackend.fontFamily; font.weight: Font.Bold; font.pixelSize: window.s(10)
-                                                color: coreContainer.isMyDisconnecting ? ThemeBackend.overlay1 : (coreGlass.active ? Qt.alpha(ThemeBackend.text, coreMa.containsMouse ? 1.0 : 0.7) : (coreMa.containsMouse ? ThemeBackend.crust : "#99000000"))
+                                                color: coreContainer.isMyDisconnecting ? ThemeBackend.overlay1 : (ThemeBackend.liquidGlass ? Qt.alpha(ThemeBackend.text, coreMa.containsMouse ? 1.0 : 0.7) : (coreMa.containsMouse ? ThemeBackend.crust : "#99000000"))
                                                 text: coreContainer.isMyDisconnecting ? (I18n.t("network.status.disconnecting") || "Disconnecting...") : (centralCore.disconnectFill > 0.01 ? (I18n.t("network.status.hold") || "Hold to Disconnect") : (I18n.t("network.status.connected") || "Connected"))
                                                 Behavior on color { enabled: window.visible; ColorAnimation { duration: 250 } }
                                             }

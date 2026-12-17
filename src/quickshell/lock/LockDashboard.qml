@@ -34,7 +34,28 @@ Item {
             color: Qt.rgba(0, 0, 0, 0.14 * LockLayoutStore.panelOpacity)
             opacity: mainDashboardShell.opacity
             scale: mainDashboardShell.scale
+            visible: mainDashboardShell.visible && !ThemeBackend.liquidGlass
+            transform: Scale {
+                origin.x: mainDashboardShell.width / 2
+                origin.y: mainDashboardShell.height / 2
+                xScale: screenRoot.isUnlocking ? screenRoot.foldScaleX : 1.0
+                yScale: screenRoot.isUnlocking ? screenRoot.foldScaleY : 1.0
+            }
+        }
+
+        WallpaperBlur {
+            id: lockDashboardBlur
+            x: mainDashboardShell.x
+            y: mainDashboardShell.y
+            width: mainDashboardShell.width
+            height: mainDashboardShell.height
+            radius: mainDashboardShell.radius
+            opacity: mainDashboardShell.opacity * LockLayoutStore.panelOpacity
+            scale: mainDashboardShell.scale
             visible: mainDashboardShell.visible
+            screenOverride: screenRoot.surface.screen
+            useSnapshot: true
+            surfaceEnabled: mainDashboardShell.visible
             transform: Scale {
                 origin.x: mainDashboardShell.width / 2
                 origin.y: mainDashboardShell.height / 2
@@ -45,12 +66,13 @@ Item {
 
         Rectangle {
             id: mainDashboardShell
+            readonly property bool glassNestedHost: true
             x: dashboard.panelLeft + (LockLayoutStore.panelW - dashboard.shellWidth) / 2
             y: dashboard.panelTop + (screenRoot.inputActive ? 0 : screenRoot.s(90))
             width: dashboard.shellWidth
             height: LockLayoutStore.panelH
             radius: ThemeBackend.borderRadius * 1.5
-            color: Qt.alpha(ThemeBackend.surface0, ThemeBackend.elementOpacity * LockLayoutStore.panelOpacity)
+            color: (ThemeBackend.liquidGlass && lockDashboardBlur.active) ? "transparent" : Qt.alpha(ThemeBackend.surface0, ThemeBackend.elementOpacity * LockLayoutStore.panelOpacity)
             clip: true
 
             opacity: screenRoot.centerReveal
@@ -65,15 +87,6 @@ Item {
             }
 
             Behavior on y { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
-
-            WallpaperBlur {
-                z: -1
-                anchors.fill: parent
-                radius: mainDashboardShell.radius
-                opacity: LockLayoutStore.panelOpacity
-                screenOverride: screenRoot.surface.screen
-                useSnapshot: true
-            }
 
             LockLayoutView {
                 id: panelView

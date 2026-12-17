@@ -21,9 +21,11 @@ Item {
     property real elementOpacity: 1.0
     property bool blurBackground: false
     property string blurStyle: "blur"
+    property string glassTone: "clear"
     readonly property real liquidGlassOpacity: 0.1
     readonly property bool glassActive: blurBackground && elementOpacity < 0.999
     readonly property bool liquidGlass: blurBackground && blurStyle === "liquid"
+    readonly property bool glassTinted: liquidGlass && glassTone === "tinted"
 
     property color base: "#1e1e2e"
     property color mantle: "#181825"
@@ -31,15 +33,97 @@ Item {
     property color _text: "#cdd6f4"
     property color _subtext0: "#a6adc8"
     property color _subtext1: "#bac2de"
-    readonly property color text: liquidGlass ? "#ffffff" : _text
-    readonly property color subtext0: liquidGlass ? "#ffffff" : _subtext0
-    readonly property color subtext1: liquidGlass ? "#ffffff" : _subtext1
+    property color _overlay0: "#6c7086"
+    property color _overlay1: "#7f849c"
+    property color _overlay2: "#9399b2"
+    readonly property bool isLightTheme: (0.2126 * base.r + 0.7152 * base.g + 0.0722 * base.b) > 0.5
+    readonly property color text: liquidGlass ? (isLightTheme ? "#141418" : "#ffffff") : _text
+    readonly property color subtext1: liquidGlass ? (isLightTheme ? Qt.rgba(0.08, 0.08, 0.10, 0.78) : Qt.rgba(1, 1, 1, 0.78)) : _subtext1
+    readonly property color subtext0: liquidGlass ? (isLightTheme ? Qt.rgba(0.08, 0.08, 0.10, 0.64) : Qt.rgba(1, 1, 1, 0.64)) : _subtext0
+    readonly property color overlay2: liquidGlass ? (isLightTheme ? Qt.rgba(0.08, 0.08, 0.10, 0.56) : Qt.rgba(1, 1, 1, 0.56)) : _overlay2
+    readonly property color overlay1: liquidGlass ? (isLightTheme ? Qt.rgba(0.08, 0.08, 0.10, 0.52) : Qt.rgba(1, 1, 1, 0.52)) : _overlay1
+    readonly property color overlay0: liquidGlass ? (isLightTheme ? Qt.rgba(0.08, 0.08, 0.10, 0.48) : Qt.rgba(1, 1, 1, 0.48)) : _overlay0
+    readonly property color glassPlatter: isLightTheme ? Qt.rgba(1, 1, 1, glassTinted ? 0.68 : 0.58) : Qt.rgba(1, 1, 1, glassTinted ? 0.14 : 0.11)
+    readonly property color glassPlatterElevated: isLightTheme ? Qt.rgba(1, 1, 1, glassTinted ? 0.88 : 0.80) : Qt.rgba(1, 1, 1, glassTinted ? 0.22 : 0.18)
+    readonly property color glassPlatterHover: isLightTheme ? Qt.rgba(0, 0, 0, glassTinted ? 0.08 : 0.06) : Qt.rgba(1, 1, 1, glassTinted ? 0.20 : 0.16)
+    readonly property color glassPlatterPressed: isLightTheme ? Qt.rgba(0, 0, 0, glassTinted ? 0.14 : 0.11) : Qt.rgba(1, 1, 1, glassTinted ? 0.28 : 0.24)
+    readonly property color glassWell: isLightTheme ? Qt.rgba(0, 0, 0, glassTinted ? 0.09 : 0.07) : Qt.rgba(0, 0, 0, glassTinted ? 0.32 : 0.26)
+    readonly property color glassSubtleBorder: isLightTheme ? Qt.rgba(0, 0, 0, glassTinted ? 0.085 : 0.065) : Qt.rgba(1, 1, 1, glassTinted ? 0.085 : 0.065)
+    readonly property color glassHairline: isLightTheme ? Qt.rgba(0, 0, 0, glassTinted ? 0.12 : 0.09) : Qt.rgba(1, 1, 1, glassTinted ? 0.16 : 0.12)
+    readonly property color glassTopHighlight: isLightTheme ? Qt.rgba(1, 1, 1, 0.82) : Qt.rgba(1, 1, 1, 0.30)
+    readonly property color glassContentPane: isLightTheme ? Qt.rgba(base.r * 0.96, base.g * 0.96, base.b * 0.97, glassTinted ? 0.98 : 0.95) : Qt.rgba(base.r, base.g, base.b, glassTinted ? 0.97 : 0.94)
+
+    function glassAccentColor(c) {
+        if (!c) return c;
+        const luma = 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b;
+        if (isLightTheme || luma <= 0.48 || isNeutralColor(c)) return c;
+        const h = Math.max(0, c.hslHue);
+        const s = c.hslSaturation > 0.15 ? Math.min(0.88, c.hslSaturation) : c.hslSaturation;
+        const l = Math.min(c.hslLightness, 0.52);
+        let tuned = Qt.hsla(h, s, l, c.a);
+        const nluma = 0.2126 * tuned.r + 0.7152 * tuned.g + 0.0722 * tuned.b;
+        if (nluma > 0.45) {
+            const k = 0.45 / nluma;
+            tuned = Qt.rgba(tuned.r * k, tuned.g * k, tuned.b * k, c.a);
+        }
+        return tuned;
+    }
+
+    function glassAccent(c, alpha) {
+        const tuned = glassAccentColor(c);
+        return Qt.alpha(tuned, alpha !== undefined ? alpha : (isLightTheme ? 0.90 : 0.88));
+    }
+
+    function glassContrastText(bgColor) {
+        const c = liquidGlass ? glassAccentColor(bgColor) : bgColor;
+        const l = 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b;
+        return l > 0.55 ? "#141418" : "#ffffff";
+    }
+
+    function concentricRadius(outerRadius, inset) {
+        if (outerRadius <= 0) return 0;
+        return Math.min(outerRadius, Math.max(4, outerRadius - inset));
+    }
+
+    function _colorClose(a, b, tol) {
+        return Math.max(Math.abs(a.r - b.r), Math.abs(a.g - b.g), Math.abs(a.b - b.b)) <= tol;
+    }
+
+    function isNeutralColor(c) {
+        if (!c) return true;
+        const surfaces = [crust, mantle, base, surface0, surface1, surface2];
+        for (let i = 0; i < surfaces.length; i++) {
+            const s = surfaces[i];
+            if (_colorClose(c, s, 0.05)) return true;
+        }
+        const accents = [blue, sapphire, peach, green, red, mauve, pink, yellow, maroon, teal];
+        for (let i = 0; i < accents.length; i++) {
+            if (_colorClose(c, accents[i], 0.04)) return false;
+        }
+        const extras = [_overlay0, _overlay1, _overlay2, overlay0, overlay1, overlay2, _text, _subtext0, _subtext1, text, subtext0, subtext1];
+        for (let i = 0; i < extras.length; i++) {
+            if (_colorClose(c, extras[i], 0.04)) return true;
+        }
+        const factors = [0.85, 1.15, 1.28, 1.55];
+        for (let i = 0; i < surfaces.length; i++) {
+            const s = surfaces[i];
+            for (let j = 0; j < factors.length; j++) {
+                const f = factors[j];
+                const sr = Math.min(1, s.r * f);
+                const sg = Math.min(1, s.g * f);
+                const sb = Math.min(1, s.b * f);
+                if (Math.max(Math.abs(c.r - sr), Math.abs(c.g - sg), Math.abs(c.b - sb)) <= 0.04) return true;
+            }
+        }
+        const mx = Math.max(c.r, Math.max(c.g, c.b));
+        const mn = Math.min(c.r, Math.min(c.g, c.b));
+        const chroma = mx - mn;
+        const sat = mx > 0.001 ? chroma / mx : 0;
+        return chroma < 0.14 || (sat < 0.18 && chroma < 0.18);
+    }
     property color surface0: "#313244"
     property color surface1: "#45475a"
     property color surface2: "#585b70"
-    property color overlay0: "#6c7086"
-    property color overlay1: "#7f849c"
-    property color overlay2: "#9399b2"
     property color blue: "#89b4fa"
     readonly property color primary: blue
     property color sapphire: "#74c7ec"
@@ -275,6 +359,7 @@ Item {
         const pct = themeConfig.elementOpacity !== undefined ? Number(themeConfig.elementOpacity) : 100;
         root.blurBackground = themeConfig.blurBackground !== undefined ? Boolean(themeConfig.blurBackground) : false;
         root.blurStyle = themeConfig.blurStyle === "liquid" ? "liquid" : "blur";
+        root.glassTone = themeConfig.glassTone === "tinted" ? "tinted" : "clear";
         root.elementOpacity = root.liquidGlass ? root.liquidGlassOpacity : (isNaN(pct) ? 1.0 : Math.max(0, Math.min(1.0, pct / 100.0)));
     }
 
@@ -343,7 +428,7 @@ Item {
             let hexColor = resolveHex(c[names[i]]);
             if (!hexColor) continue;
             let nextColor = Qt.color(hexColor);
-            let slot = (names[i] === "text" || names[i] === "subtext0" || names[i] === "subtext1") ? "_" + names[i] : names[i];
+            let slot = (names[i] === "text" || names[i] === "subtext0" || names[i] === "subtext1" || names[i] === "overlay0" || names[i] === "overlay1" || names[i] === "overlay2") ? "_" + names[i] : names[i];
             if (root[slot].toString() !== nextColor.toString()) {
                 queue.push({ name: slot, value: nextColor });
             }

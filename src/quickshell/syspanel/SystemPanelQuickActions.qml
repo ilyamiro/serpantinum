@@ -11,6 +11,7 @@ Item {
     property alias coffee: coffeeBtn
 
     readonly property var idleService: ShellRouter.idleService
+    signal motionTick()
 
     component QuickActionBtn : Rectangle {
         id: qaBtn
@@ -30,34 +31,32 @@ Item {
         property bool festiveShowHat: false
         property bool festiveShowHolly: false
 
-        property real togglePulse: 0.0
-
-        onIsActiveChanged: {
-            if (qaGlass.active) togglePulseAnim.restart();
-        }
-
-        SequentialAnimation {
-            id: togglePulseAnim
-            NumberAnimation { target: qaBtn; property: "togglePulse"; to: 1.0; duration: 90; easing.type: Easing.OutQuad }
-            NumberAnimation { target: qaBtn; property: "togglePulse"; to: 0.0; duration: 560; easing.type: Easing.OutCubic }
-        }
-
         signal leftClicked()
         signal rightClicked()
 
-        color: qaGlass.active ? "transparent" : (isActive ? activeColor : ThemeBackend.faded(qaMa.containsMouse ? ThemeBackend.surface1 : Qt.darker(ThemeBackend.surface0, 1.04)))
+        readonly property color glassHoverTint: ThemeBackend.isLightTheme ? Qt.rgba(0, 0, 0, 0.05) : Qt.rgba(1, 1, 1, 0.08)
+        readonly property color glassPressedTint: ThemeBackend.isLightTheme ? Qt.rgba(0, 0, 0, 0.11) : Qt.rgba(1, 1, 1, 0.16)
 
-        GlassFill {
-            id: qaGlass
+        color: ThemeBackend.liquidGlass
+            ? (qaBlur.active
+                ? (qaMa.pressed ? glassPressedTint : (qaMa.containsMouse ? glassHoverTint : "transparent"))
+                : (qaMa.pressed ? ThemeBackend.glassPlatterPressed : (qaMa.containsMouse ? ThemeBackend.glassPlatterHover : ThemeBackend.glassPlatter)))
+            : (isActive ? activeColor : ThemeBackend.faded(qaMa.containsMouse ? ThemeBackend.surface1 : Qt.darker(ThemeBackend.surface0, 1.04)))
+
+        WallpaperBlur {
+            id: qaBlur
+            z: -1
             anchors.fill: parent
             radius: parent.radius
-            tintColor: qaBtn.isActive ? qaBtn.activeColor : (qaMa.containsMouse ? ThemeBackend.surface1 : ThemeBackend.surface0)
-            tintAmount: qaBtn.isActive ? 0.6 : 0.3
-            shadow: 1
-            press: qaMa.pressed ? 1 : (qaMa.containsMouse ? 0.25 : 0)
-            pulse: qaBtn.togglePulse
-            Behavior on press { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
-            Behavior on tintAmount { NumberAnimation { duration: 150 } }
+            standalone: true
+            surfaceEnabled: ThemeBackend.liquidGlass && view.panel.visible
+        }
+
+        Connections {
+            target: view
+            function onMotionTick() {
+                if (ThemeBackend.liquidGlass && qaBlur.active) qaBlur.pokeTrack();
+            }
         }
         Behavior on color {
             enabled: view.panel.visible
@@ -86,7 +85,7 @@ Item {
                         anchors.fill: parent
                         radius: qaBtn.radius
                         visible: !qaBtn.isActive
-                        color: Qt.rgba(Festive.green.r, Festive.green.g, Festive.green.b, qaGlass.active ? 0.08 : 0.1)
+                        color: Qt.rgba(Festive.green.r, Festive.green.g, Festive.green.b, ThemeBackend.liquidGlass ? 0.08 : 0.1)
                     }
 
                     Rectangle {
@@ -120,12 +119,23 @@ Item {
             }
         }
 
+        Rectangle {
+            anchors.centerIn: parent
+            visible: ThemeBackend.liquidGlass && qaBtn.isActive
+            width: Math.min(parent.width, parent.height) * 0.62
+            height: width
+            radius: width / 2
+            color: ThemeBackend.glassAccent(qaBtn.activeColor, 0.92)
+        }
+
         Text {
             anchors.centerIn: parent
             font.family: qaBtn.customFontFamily !== "" ? qaBtn.customFontFamily : ThemeBackend.iconFont
             font.pixelSize: qaBtn.customFontSize > 0 ? qaBtn.customFontSize : view.panel.s(18)
             font.weight: qaBtn.customFontSize > 0 ? Font.Bold : Font.Normal
-            color: (qaBtn.isActive && !qaGlass.active) ? ThemeBackend.crust : ((qaBtn.isActive || qaMa.containsMouse) ? ThemeBackend.text : ThemeBackend.subtext0)
+            color: qaBtn.isActive
+                ? (ThemeBackend.liquidGlass ? ThemeBackend.glassContrastText(qaBtn.activeColor) : ThemeBackend.crust)
+                : (qaMa.containsMouse ? ThemeBackend.text : ThemeBackend.subtext0)
             text: qaBtn.iconText
             Behavior on color {
                 enabled: view.panel.visible
@@ -170,7 +180,10 @@ Item {
     Layout.preferredHeight: view.panel.s(73)
     Layout.maximumHeight: view.panel.s(73)
     opacity: view.panel.introQuickActions
-    transform: Translate { x: (view.panel.isLeftAnchored ? -view.panel.rowSlideDistance : view.panel.rowSlideDistance) * (1.0 - view.panel.introQuickActions) }
+    transform: Translate {
+        x: (view.panel.isLeftAnchored ? -view.panel.rowSlideDistance : view.panel.rowSlideDistance) * (1.0 - view.panel.introQuickActions)
+        onXChanged: if (ThemeBackend.liquidGlass) view.motionTick()
+    }
 
     RowLayout {
         anchors.fill: parent

@@ -228,7 +228,7 @@ PanelWindow {
         Item {
             id: artFade
             anchors.fill: parent
-            opacity: ambientArtBackground.shown ? 1.0 : 0.0
+            opacity: ambientArtBackground.shown ? (ThemeBackend.liquidGlass ? 0.62 : 1.0) : 0.0
 
             Behavior on opacity { NumberAnimation { duration: 300; easing.type: Easing.OutCubic } }
 
@@ -253,7 +253,7 @@ PanelWindow {
             Rectangle {
                 anchors.fill: parent
                 color: ThemeBackend.base
-                opacity: 0.52
+                opacity: ThemeBackend.liquidGlass ? 0.34 : 0.52
             }
         }
     }

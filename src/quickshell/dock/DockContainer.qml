@@ -21,8 +21,10 @@ Item {
     }
 
     property real dynamicCornerRadius: (dockWindow.dockFloating || dockWindow.editMode)
-        ? ThemeBackend.borderRadius
-        : Math.max(0, Math.min(dockWindow.outerCornerRadius, (dockWindow.isVertical ? width : height) * 0.5))
+        ? (ThemeBackend.liquidGlass
+            ? Math.min(Math.max(ThemeBackend.borderRadius, dockWindow.s(22)), (dockWindow.isVertical ? width : height) * 0.5)
+            : ThemeBackend.borderRadius)
+        : Math.max(0, Math.min(ThemeBackend.liquidGlass ? Math.max(dockWindow.outerCornerRadius, dockWindow.s(22)) : dockWindow.outerCornerRadius, (dockWindow.isVertical ? width : height) * 0.5))
 
     readonly property real dockSideRadius: dynamicCornerRadius * (1.0 - outerCornerProgress)
     readonly property real topLeftCorner: (dockWindow.dockPosition === "top" || dockWindow.dockPosition === "left") ? dockSideRadius : dynamicCornerRadius
@@ -235,6 +237,8 @@ Item {
 
     AttachedSurface {
         kind: "dock"
+        glassVariant: "clear"
+        panelShadow: ThemeBackend.liquidGlass ? 1.0 : -1
         blur: dockWindow.dockBackground
         offset: Qt.point(containerRoot.x + dockTransform.x, containerRoot.y + dockTransform.y)
         visible: containerRoot.visible && containerRoot.width > 0 && containerRoot.height > 0

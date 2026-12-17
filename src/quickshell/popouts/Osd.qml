@@ -270,6 +270,12 @@ PanelWindow {
         iconFontSize: osdWindow.s(15)
         accentColor: ThemeBackend.surface1
         textColor: {
+            if (ThemeBackend.liquidGlass) {
+                if (isHoveredOrHighlighted) return ThemeBackend.text;
+                if (osdWindow.isMutedState) return Qt.alpha(ThemeBackend.text, 0.50);
+                if (osdWindow.isToggleKind) return osdWindow.isToggleActive ? ThemeBackend.text : Qt.alpha(ThemeBackend.text, 0.50);
+                return ThemeBackend.text;
+            }
             if (isHoveredOrHighlighted) return ThemeBackend.text;
             if (osdWindow.isMutedState) return ThemeBackend.overlay0;
             if (osdWindow.isToggleKind) return osdWindow.isToggleActive ? osdWindow.toggleActiveColor : ThemeBackend.overlay0;
@@ -285,13 +291,15 @@ PanelWindow {
         backgroundColor: ThemeBackend.surface1
         showValueBubble: false
 
-        readonly property color activeColor: osdWindow.isMutedState ? ThemeBackend.surface2 : osdWindow.currentKind.color
+        readonly property color activeColor: ThemeBackend.liquidGlass
+            ? (osdWindow.isMutedState ? Qt.alpha(ThemeBackend.text, 0.35) : "#ffffff")
+            : (osdWindow.isMutedState ? ThemeBackend.surface2 : osdWindow.currentKind.color)
 
         accentColor: activeColor
         gradColor1: activeColor
         gradColor2: Qt.lighter(activeColor, 1.05)
         gradColor3: Qt.lighter(activeColor, 1.10)
-        cornerRadius: osdWindow.s(5)
+        cornerRadius: ThemeBackend.liquidGlass ? (vertical ? width / 2 : height / 2) : osdWindow.s(5)
         handleSize: osdWindow.s(22)
 
         handleColor: osdWindow.isMutedState ? ThemeBackend.overlay0 : Qt.lighter(activeColor, 1.15)
@@ -306,6 +314,8 @@ PanelWindow {
 
     AttachedSurface {
         kind: "osd"
+        glassVariant: "clear"
+        bezelSize: osdWindow.isAttached ? (osdWindow.isFill ? 0 : Math.min(osdWindow.cornerRadius * 0.85, Math.min(16, osdWindow.barHeight * 0.25))) : -1
         visible: osdContainer.opacity > 0.001 && osdContainer.width > 0 && osdContainer.height > 0
         opacity: osdContainer.opacity
         rects: [{ x: osdContainer.x, y: osdContainer.y, w: osdContainer.width, h: osdContainer.height, r: [osdBox.topLeftRadius, osdBox.topRightRadius, osdBox.bottomRightRadius, osdBox.bottomLeftRadius] }]
@@ -415,7 +425,9 @@ PanelWindow {
                     Layout.preferredWidth: osdWindow.s(28)
                     Layout.preferredHeight: osdWindow.s(22)
                     radius: osdWindow.s(6)
-                    color: osdWindow.isToggleActive ? Qt.rgba(osdWindow.toggleActiveColor.r, osdWindow.toggleActiveColor.g, osdWindow.toggleActiveColor.b, 0.2) : ThemeBackend.surface1
+                    color: osdWindow.isToggleActive
+                        ? (ThemeBackend.liquidGlass ? ThemeBackend.glassAccent(osdWindow.toggleActiveColor, 0.28) : Qt.rgba(osdWindow.toggleActiveColor.r, osdWindow.toggleActiveColor.g, osdWindow.toggleActiveColor.b, 0.2))
+                        : (ThemeBackend.liquidGlass ? ThemeBackend.glassWell : ThemeBackend.surface1)
 
                     Text {
                         anchors.centerIn: parent
@@ -448,8 +460,8 @@ PanelWindow {
                         text: Math.round(verticalSlider.effectiveValue).toString()
                         font.family: ThemeBackend.fontFamily
                         font.pixelSize: osdWindow.s(13)
-                        font.bold: true
-                        color: osdWindow.isMutedState ? ThemeBackend.overlay0 : ThemeBackend.text
+                        font.weight: ThemeBackend.liquidGlass ? Font.DemiBold : Font.Bold
+                        color: osdWindow.isMutedState ? (ThemeBackend.liquidGlass ? Qt.alpha(ThemeBackend.text, 0.50) : ThemeBackend.overlay0) : ThemeBackend.text
                     }
                 }
             }
@@ -541,8 +553,8 @@ PanelWindow {
                         text: Math.round(horizontalSlider.effectiveValue).toString()
                         font.family: ThemeBackend.fontFamily
                         font.pixelSize: osdWindow.s(13)
-                        font.bold: true
-                        color: osdWindow.isMutedState ? ThemeBackend.overlay0 : ThemeBackend.text
+                        font.weight: ThemeBackend.liquidGlass ? Font.DemiBold : Font.Bold
+                        color: osdWindow.isMutedState ? (ThemeBackend.liquidGlass ? Qt.alpha(ThemeBackend.text, 0.50) : ThemeBackend.overlay0) : ThemeBackend.text
                     }
                 }
             }

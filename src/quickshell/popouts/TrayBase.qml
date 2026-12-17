@@ -123,6 +123,9 @@ PanelWindow {
         let raw = (typeof ThemeBackend !== "undefined" && ThemeBackend.borderRadius !== undefined && ThemeBackend.borderRadius !== null)
             ? ThemeBackend.borderRadius
             : s(12);
+        if (ThemeBackend.liquidGlass && !isSolid) {
+            return Math.max(0, Math.min(raw, s(14)));
+        }
         let threshold = s(32);
         let maxLimit = s(44);
         if (raw <= threshold) {
@@ -132,6 +135,9 @@ PanelWindow {
         let range = maxLimit - threshold;
         return threshold + range * (1.0 - Math.exp(-excess / range));
     }
+
+    readonly property real menuPad: ThemeBackend.liquidGlass ? s(5) : s(8)
+    readonly property real rowRadius: ThemeBackend.liquidGlass ? ThemeBackend.concentricRadius(cornerRadius, menuPad) : s(6)
 
     property real menuMargin: isSolid ? 0 : s(20)
 
@@ -157,7 +163,7 @@ PanelWindow {
     SpringProgress {
         id: reveal
         open: trayMenuWindow.mountedReady && trayMenuWindow.isVisible
-        openDuration: 520
+        openDuration: (ThemeBackend.liquidGlass && !trayMenuWindow.isSolid) ? 90 : 520
         closeDuration: 150
     }
 
@@ -240,7 +246,7 @@ PanelWindow {
         return h;
     }
 
-    property real rawHeight: entriesHeight(menuEntries) + s(16)
+    property real rawHeight: entriesHeight(menuEntries) + menuPad * 2
     property real targetMenuHeight: Math.max(s(40), rawHeight)
     property real menuHeight: targetMenuHeight
 
@@ -388,7 +394,7 @@ PanelWindow {
                     }
                     return trayMenuWindow.clampedX;
                 }
-                let slideOffset = trayMenuWindow.s(16) * (1.0 - animProgress);
+                let slideOffset = ThemeBackend.liquidGlass ? 0 : (trayMenuWindow.s(16) * (1.0 - animProgress));
                 if (trayMenuWindow.isSideBar) {
                     return trayMenuWindow.alignRight ? (trayMenuWindow.clampedX + slideOffset) : (trayMenuWindow.clampedX - slideOffset);
                 }
@@ -405,7 +411,7 @@ PanelWindow {
                     }
                     return trayMenuWindow.clampedY;
                 }
-                let slideOffset = trayMenuWindow.s(16) * (1.0 - animProgress);
+                let slideOffset = ThemeBackend.liquidGlass ? 0 : (trayMenuWindow.s(16) * (1.0 - animProgress));
                 if (!trayMenuWindow.isSideBar) {
                     return trayMenuWindow.alignBottom ? (trayMenuWindow.clampedY + slideOffset) : (trayMenuWindow.clampedY - slideOffset);
                 }
@@ -426,8 +432,12 @@ PanelWindow {
                 return trayMenuWindow.menuHeight;
             }
 
-            opacity: trayMenuWindow.isSolid ? ((trayMenuWindow.isVisible || animProgress > 0.001) ? 1.0 : 0.0) : Math.max(0.0, Math.min(1.0, animProgress * 1.5))
-            scale: !trayMenuWindow.isSolid ? (0.92 + (0.08 * animProgress)) : 1.0
+            opacity: trayMenuWindow.isSolid
+                ? ((trayMenuWindow.isVisible || animProgress > 0.001) ? 1.0 : 0.0)
+                : (ThemeBackend.liquidGlass ? Math.max(0.0, Math.min(1.0, animProgress)) : Math.max(0.0, Math.min(1.0, animProgress * 1.5)))
+            scale: !trayMenuWindow.isSolid
+                ? (ThemeBackend.liquidGlass ? (trayMenuWindow.isVisible ? (0.97 + 0.03 * animProgress) : 1.0) : (0.92 + (0.08 * animProgress)))
+                : 1.0
 
             transformOrigin: {
                 if (trayMenuWindow.isSideBar) {
@@ -468,44 +478,17 @@ PanelWindow {
                 ListView {
                     id: menuList
                     anchors.fill: parent
-                    anchors.margins: trayMenuWindow.s(8)
+                    anchors.margins: trayMenuWindow.menuPad
                     model: menuOpener.children
                     clip: true
                     spacing: 0
                     cacheBuffer: 3000
                     interactive: contentHeight > height
-                    property Item hoverItem: null
-
-                    GlassLens {
-                        id: rootHoverLens
-                        z: -1
-                        targetX: menuList.hoverItem ? menuList.hoverItem.x : 0
-                        targetY: menuList.hoverItem ? menuList.hoverItem.y : 0
-                        targetWidth: menuList.hoverItem ? menuList.hoverItem.width : 0
-                        targetHeight: menuList.hoverItem ? menuList.hoverItem.height : 0
-                        radius: trayMenuWindow.s(4)
-                        tintColor: ThemeBackend.surface0
-                        tintAmount: 0.3
-                        shadow: 0
-                        restPress: 0.2
-                        magnify: trayMenuWindow.s(3)
-                        press: menuList.hoverItem && menuList.hoverItem.pressed ? 0.8 : 0
-                    }
 
                     delegate: Item {
                         id: rootItemDelegate
                         width: menuList.width
                         height: trayMenuWindow.entryHeight(trayMenuWindow.menuEntries, index)
-                        readonly property bool pressed: itemMouse.pressed
-                        readonly property bool lensWanted: itemMouse.containsMouse
-
-                        onLensWantedChanged: {
-                            if (lensWanted) menuList.hoverItem = rootItemDelegate;
-                            else if (menuList.hoverItem === rootItemDelegate) menuList.hoverItem = null;
-                        }
-                        Component.onDestruction: {
-                            if (menuList.hoverItem === rootItemDelegate) menuList.hoverItem = null;
-                        }
 
                         property bool isSep: modelData ? modelData.isSeparator : false
                         property bool hasChildren: modelData ? (modelData.hasChildren === true) : false
@@ -513,19 +496,11 @@ PanelWindow {
                         Rectangle {
                             anchors.fill: parent
                             visible: !rootItemDelegate.isSep
-                            radius: trayMenuWindow.s(4)
-                            color: (rootHoverGlass.active || rootHoverLens.glassActive) ? "transparent" : (itemMouse.containsMouse ? ThemeBackend.surface0 : "transparent")
+                            radius: trayMenuWindow.rowRadius
+                            color: ThemeBackend.liquidGlass
+                                ? (itemMouse.pressed ? ThemeBackend.glassPlatterPressed : (itemMouse.containsMouse ? ThemeBackend.glassPlatterHover : "transparent"))
+                                : (itemMouse.containsMouse ? ThemeBackend.surface0 : "transparent")
                             opacity: (modelData && modelData.enabled) ? 1.0 : 0.4
-
-                            GlassFill {
-                                id: rootHoverGlass
-                                anchors.fill: parent
-                                radius: parent.radius
-                                allowed: itemMouse.containsMouse && !rootHoverLens.glassActive
-                                tintColor: ThemeBackend.surface0
-                                tintAmount: 0.3
-                                press: itemMouse.pressed ? 0.8 : 0.2
-                            }
 
                             Image {
                                 id: itemIcon
@@ -600,7 +575,7 @@ PanelWindow {
                         Rectangle {
                             width: parent.width - trayMenuWindow.s(16)
                             height: 1
-                            color: ThemeBackend.surface0
+                            color: ThemeBackend.liquidGlass ? ThemeBackend.glassHairline : ThemeBackend.surface0
                             anchors.centerIn: parent
                             visible: rootItemDelegate.isSep && rootItemDelegate.height > 0
                         }
@@ -664,7 +639,7 @@ PanelWindow {
 
                 property var subMenuEntries: (subMenuOpener.children && subMenuOpener.children.values) ? subMenuOpener.children.values : []
 
-                property real subMenuRawHeight: trayMenuWindow.entriesHeight(subMenuEntries) + trayMenuWindow.s(16)
+                property real subMenuRawHeight: trayMenuWindow.entriesHeight(subMenuEntries) + trayMenuWindow.menuPad * 2
                 property real subMenuTargetHeight: Math.max(trayMenuWindow.s(40), subMenuRawHeight)
                 property real subMenuHeight: subMenuTargetHeight
                 readonly property bool settled: active && popoutProgress > 0.95
@@ -754,47 +729,20 @@ PanelWindow {
 
                     ListView {
                         id: subListView
-                        x: trayMenuWindow.s(8) - (submenuPopout.expandRight ? 0 : submenuPopout.fullWidth - submenuPopout.width)
-                        y: trayMenuWindow.s(8)
-                        width: submenuPopout.fullWidth - trayMenuWindow.s(16)
-                        height: parent.height - trayMenuWindow.s(16)
+                        x: trayMenuWindow.menuPad - (submenuPopout.expandRight ? 0 : submenuPopout.fullWidth - submenuPopout.width)
+                        y: trayMenuWindow.menuPad
+                        width: submenuPopout.fullWidth - trayMenuWindow.menuPad * 2
+                        height: parent.height - trayMenuWindow.menuPad * 2
                         model: subMenuOpener.children
                         clip: true
                         spacing: 0
                         cacheBuffer: 3000
                         interactive: contentHeight > height
-                        property Item hoverItem: null
-
-                        GlassLens {
-                            id: subHoverLens
-                            z: -1
-                            targetX: subListView.hoverItem ? subListView.hoverItem.x : 0
-                            targetY: subListView.hoverItem ? subListView.hoverItem.y : 0
-                            targetWidth: subListView.hoverItem ? subListView.hoverItem.width : 0
-                            targetHeight: subListView.hoverItem ? subListView.hoverItem.height : 0
-                            radius: trayMenuWindow.s(4)
-                            tintColor: ThemeBackend.surface0
-                            tintAmount: 0.3
-                            shadow: 0
-                            restPress: 0.2
-                            magnify: trayMenuWindow.s(3)
-                            press: subListView.hoverItem && subListView.hoverItem.pressed ? 0.8 : 0
-                        }
 
                         delegate: Item {
                             id: subItemDelegate
                             width: subListView.width
                             height: trayMenuWindow.entryHeight(submenuPopout.subMenuEntries, index)
-                            readonly property bool pressed: subItemMouse.pressed
-                            readonly property bool lensWanted: subItemMouse.containsMouse
-
-                            onLensWantedChanged: {
-                                if (lensWanted) subListView.hoverItem = subItemDelegate;
-                                else if (subListView.hoverItem === subItemDelegate) subListView.hoverItem = null;
-                            }
-                            Component.onDestruction: {
-                                if (subListView.hoverItem === subItemDelegate) subListView.hoverItem = null;
-                            }
 
                             property bool isSep: modelData ? modelData.isSeparator : false
                             property bool hasChildren: modelData ? (modelData.hasChildren === true) : false
@@ -802,19 +750,11 @@ PanelWindow {
                             Rectangle {
                                 anchors.fill: parent
                                 visible: !subItemDelegate.isSep
-                                radius: trayMenuWindow.s(4)
-                                color: (subHoverGlass.active || subHoverLens.glassActive) ? "transparent" : (subItemMouse.containsMouse ? ThemeBackend.surface0 : "transparent")
+                                radius: trayMenuWindow.rowRadius
+                                color: ThemeBackend.liquidGlass
+                                    ? (subItemMouse.pressed ? ThemeBackend.glassPlatterPressed : (subItemMouse.containsMouse ? ThemeBackend.glassPlatterHover : "transparent"))
+                                    : (subItemMouse.containsMouse ? ThemeBackend.surface0 : "transparent")
                                 opacity: (modelData && modelData.enabled) ? 1.0 : 0.4
-
-                                GlassFill {
-                                    id: subHoverGlass
-                                    anchors.fill: parent
-                                    radius: parent.radius
-                                    allowed: subItemMouse.containsMouse && !subHoverLens.glassActive
-                                    tintColor: ThemeBackend.surface0
-                                    tintAmount: 0.3
-                                    press: subItemMouse.pressed ? 0.8 : 0.2
-                                }
 
                                 Image {
                                     id: subItemIcon
@@ -889,7 +829,7 @@ PanelWindow {
                             Rectangle {
                                 width: parent.width - trayMenuWindow.s(16)
                                 height: 1
-                                color: ThemeBackend.surface0
+                                color: ThemeBackend.liquidGlass ? ThemeBackend.glassHairline : ThemeBackend.surface0
                                 anchors.centerIn: parent
                                 visible: subItemDelegate.isSep && subItemDelegate.height > 0
                             }

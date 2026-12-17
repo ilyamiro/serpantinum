@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import "../../"
+import "../"
 
 Item {
     id: provider
@@ -15,6 +16,8 @@ Item {
     readonly property var engine: screenName !== "" ? (Wallpaper.engines[screenName] || null) : null
     readonly property bool transitioning: engine ? (engine.transitionProgress > 0.0 && engine.transitionProgress < 1.0) : false
     readonly property bool needsOldLayer: engine !== null && (transitioning || engine.isPreloading || engine.transitionProgress < 1.0)
+    readonly property bool incomingPending: engine !== null && (engine.activeLayer === 0 ? (engine.isVideoA && !engine.snapReadyA) : (engine.isVideoB && !engine.snapReadyB))
+    readonly property bool incomingWaiting: incomingPending || (layerLoader.item !== null && layerLoader.item.newLayer.loading)
     readonly property real screenWidth: hostScreen ? hostScreen.width : 1
     readonly property real screenHeight: hostScreen ? hostScreen.height : 1
     readonly property size textureSize: Qt.size(Math.max(1, Math.round(screenWidth / (liquid ? 2 : 4))), Math.max(1, Math.round(screenHeight / (liquid ? 2 : 4))))
@@ -47,9 +50,6 @@ Item {
         onFileChanged: provider.revision++
     }
 
-    readonly property string newSource: layerSource(incomingSlot)
-    readonly property string oldSource: needsOldLayer ? layerSource(incomingSlot === 0 ? 1 : 0) : ""
-
     readonly property Item oldLayer: layerLoader.item ? layerLoader.item.oldLayer : null
     readonly property Item newLayer: layerLoader.item ? layerLoader.item.newLayer : null
     readonly property bool ready: !live || (layerLoader.item !== null && layerLoader.item.newReady)
@@ -64,51 +64,22 @@ Item {
         onLoaded: provider.textureReady()
         sourceComponent: Component {
             Item {
-                property alias oldLayer: oldLayerItem
-                property alias newLayer: newLayerItem
-                readonly property bool newReady: newImg.source == "" || newImg.status === Image.Ready || newImg.status === Image.Error
+                readonly property Item oldLayer: provider.incomingSlot === 0 ? slotB : slotA
+                readonly property Item newLayer: provider.incomingSlot === 0 ? slotA : slotB
+                readonly property bool newReady: newLayer.ready
 
-                Item {
-                    id: oldLayerItem
-                    width: provider.screenWidth
-                    height: provider.screenHeight
-                    visible: false
-                    layer.enabled: provider.needsOldLayer
-                    layer.textureSize: provider.textureSize
-                    layer.smooth: true
-
-                    Image {
-                        anchors.fill: parent
-                        source: provider.oldSource
-                        fillMode: Image.PreserveAspectCrop
-                        asynchronous: true
-                        cache: true
-                        smooth: true
-                        sourceSize: provider.textureSize
-                        onStatusChanged: provider.textureReady()
-                    }
+                WallpaperSlotLayer {
+                    id: slotA
+                    slot: 0
+                    host: provider
+                    onImageStatusChanged: provider.textureReady()
                 }
 
-                Item {
-                    id: newLayerItem
-                    width: provider.screenWidth
-                    height: provider.screenHeight
-                    visible: false
-                    layer.enabled: true
-                    layer.textureSize: provider.textureSize
-                    layer.smooth: true
-
-                    Image {
-                        id: newImg
-                        anchors.fill: parent
-                        source: provider.newSource
-                        fillMode: Image.PreserveAspectCrop
-                        asynchronous: true
-                        cache: true
-                        smooth: true
-                        sourceSize: provider.textureSize
-                        onStatusChanged: provider.textureReady()
-                    }
+                WallpaperSlotLayer {
+                    id: slotB
+                    slot: 1
+                    host: provider
+                    onImageStatusChanged: provider.textureReady()
                 }
             }
         }

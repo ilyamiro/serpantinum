@@ -100,9 +100,9 @@ PanelWindow {
                 property: "animProgress"
                 from: menuContainer.animProgress > 0.8 ? 0.2 : 0.0
                 to: 1.0
-                duration: popoutWin.openDuration
-                easing.type: Easing.OutBack
-                easing.overshoot: popoutWin.overshoot
+                duration: ThemeBackend.liquidGlass ? 80 : popoutWin.openDuration
+                easing.type: ThemeBackend.liquidGlass ? Easing.OutCubic : Easing.OutBack
+                easing.overshoot: ThemeBackend.liquidGlass ? 0 : popoutWin.overshoot
             }
 
             NumberAnimation {
@@ -110,8 +110,8 @@ PanelWindow {
                 target: menuContainer
                 property: "animProgress"
                 to: 0.0
-                duration: popoutWin.closeDuration
-                easing.type: Easing.InCubic
+                duration: ThemeBackend.liquidGlass ? 150 : popoutWin.closeDuration
+                easing.type: ThemeBackend.liquidGlass ? Easing.OutCubic : Easing.InCubic
                 onFinished: {
                     if (!popoutWin.menuOpen) {
                         menuContainer.animProgress = 0.0;
@@ -124,13 +124,13 @@ PanelWindow {
             width: popoutWin.menuWidth
             height: popoutWin.menuHeight
 
-            opacity: Math.max(0.0, Math.min(1.0, animProgress * 2.5))
+            opacity: ThemeBackend.liquidGlass ? Math.max(0.0, Math.min(1.0, animProgress)) : Math.max(0.0, Math.min(1.0, animProgress * 2.5))
 
             transform: Scale {
                 origin.x: popoutWin.anchorX - popoutWin.menuX
                 origin.y: popoutWin.anchorY - popoutWin.menuY
-                xScale: Math.max(0.0, menuContainer.animProgress)
-                yScale: Math.max(0.0, menuContainer.animProgress)
+                xScale: ThemeBackend.liquidGlass ? (popoutWin.menuOpen ? (0.97 + 0.03 * Math.max(0.0, menuContainer.animProgress)) : 1.0) : Math.max(0.0, menuContainer.animProgress)
+                yScale: ThemeBackend.liquidGlass ? (popoutWin.menuOpen ? (0.97 + 0.03 * Math.max(0.0, menuContainer.animProgress)) : 1.0) : Math.max(0.0, menuContainer.animProgress)
             }
         }
     }

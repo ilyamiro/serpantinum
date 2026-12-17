@@ -56,6 +56,13 @@ void main() {
     float fillMask = clamp(wave - length(p) + 0.5, 0.0, 1.0);
     col = over(col, accentColor, fillMask);
 
+    float borderAlpha = clamp(params.y, 0.0, 1.0);
+    if (borderAlpha > 0.001) {
+        float borderBand = clamp(d + 1.5, 0.0, 1.0) * (1.0 - fillMask);
+        float borderTone = params2.z;
+        col = over(col, vec4(vec3(borderTone), borderAlpha), borderBand);
+    }
+
     vec2 a = vec2(-0.24, 0.02) * s;
     vec2 b = vec2(-0.07, 0.19) * s;
     vec2 c = vec2(0.25, -0.17) * s;

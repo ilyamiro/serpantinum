@@ -4,7 +4,6 @@ import Quickshell
 import Quickshell.Io
 import "../../"
 import "../"
-import "glassNesting.js" as Nesting
 
 Item {
     id: root
@@ -16,19 +15,49 @@ Item {
     property real bottomRightRadius: radius
     property real blurStrength: 1.0
     property real tint: 0.0
-    property real rim: 0.45
+    property real rim: 0.88
+    property real saturation: -1
+    property string glassVariant: "regular"
     property Item maskItem: null
     property Item field: null
-    property real bezelSize: Math.max(5, Math.min(26, Math.min(width, height) * 0.36))
+    property real panelShadow: -1
+    property real bezelOverride: -1
+    readonly property real effectiveMaxRadius: {
+        if (field !== null) {
+            let m = 0;
+            if (field.o0.x < 0.5) m = Math.max(m, field.r0.x, field.r0.y, field.r0.z, field.r0.w);
+            if (field.o0.y < 0.5) m = Math.max(m, field.r1.x, field.r1.y, field.r1.z, field.r1.w);
+            if (field.o0.z < 0.5) m = Math.max(m, field.r2.x, field.r2.y, field.r2.z, field.r2.w);
+            if (field.o0.w < 0.5) m = Math.max(m, field.r3.x, field.r3.y, field.r3.z, field.r3.w);
+            if (field.o1.x < 0.5) m = Math.max(m, field.r4.x, field.r4.y, field.r4.z, field.r4.w);
+            if (field.o1.y < 0.5) m = Math.max(m, field.r5.x, field.r5.y, field.r5.z, field.r5.w);
+            return m;
+        }
+        return Math.max(topLeftRadius, topRightRadius, bottomLeftRadius, bottomRightRadius);
+    }
+    readonly property real effectiveShadow: {
+        if (!liquid) return 0;
+        if (nestedGlass) return 0;
+        if (panelShadow >= 0) return panelShadow;
+        if (isDesktopWidget) return 0;
+        if (effectiveMaxRadius <= 0.5) return 0;
+        if (parentBlur !== null) return 0;
+        return field === null ? 1.0 : 0.0;
+    }
+    readonly property real glassShadowPad: effectiveShadow > 0.01 ? 28 : 0
+    property real bezelSize: bezelOverride >= 0
+        ? bezelOverride
+        : (effectiveMaxRadius <= 0.5
+            ? 0
+            : Math.max(5, Math.min(26, Math.min(width, height) * 0.36)))
 
     readonly property bool liquid: ThemeBackend.liquidGlass
+    readonly property bool clearVariant: glassVariant === "clear"
     readonly property real blurPad: liquid ? 0 : 64 * Math.max(1, blurStrength)
     readonly property bool isGlassBackdrop: true
-    readonly property Item texture: sceneLoader.item ? sceneLoader.item.texture : null
     readonly property Item blurTexture: (!root.liquid && sceneLoader.item) ? sceneLoader.item.blurTexture : null
+    readonly property Item texture: (root.liquid && sceneLoader.item) ? sceneLoader.item.texture : null
     property int consumers: 0
-    property int nestLevel: 0
-    readonly property real nest: Math.min(1, nestLevel * 0.5)
 
     property bool standalone: false
     property bool surfaceEnabled: true
@@ -42,7 +71,8 @@ Item {
         sharedProvider = findSharedProvider();
         parentBlur = findParentBlur();
         scrollOwner = findScrollOwner();
-        nestLevel = (standalone || inheritedOwner !== null) ? 0 : Nesting.nestLevel(root, null, true);
+        nestedHost = findNestedHost();
+        desktopWidgetHost = findDesktopWidgetHost();
         completed = true;
         if (active) {
             watchAncestors();
@@ -52,6 +82,8 @@ Item {
     Component.onDestruction: unwatchAncestors()
     readonly property bool transitioning: engine ? (engine.transitionProgress > 0.0 && engine.transitionProgress < 1.0) : false
     readonly property bool needsOldLayer: engine !== null && (transitioning || engine.isPreloading || engine.transitionProgress < 1.0)
+    readonly property bool incomingPending: engine !== null && (engine.activeLayer === 0 ? (engine.isVideoA && !engine.snapReadyA) : (engine.isVideoB && !engine.snapReadyB))
+    readonly property bool incomingWaiting: useSharedProvider ? sharedProvider.incomingWaiting : (incomingPending || (sceneLoader.item !== null && sceneLoader.item.newLoading))
     property int frame: 0
 
     property var screenOverride: null
@@ -61,6 +93,10 @@ Item {
     property Item sharedProvider: null
     property Item parentBlur: null
     property Item scrollOwner: null
+    property Item nestedHost: null
+    property Item desktopWidgetHost: null
+    readonly property bool nestedGlass: root.liquid && root.nestedHost !== null
+    readonly property bool isDesktopWidget: root.liquid && root.desktopWidgetHost !== null && !root.nestedGlass
     property rect sharedCropRect: Qt.rect(0, 0, 1, 1)
     readonly property var inheritedScreen: inheritedOwner ? inheritedOwner.glassScreen : null
     readonly property Item inheritedSpace: (inheritedOwner && inheritedOwner.glassSpace) ? inheritedOwner.glassSpace : null
@@ -122,12 +158,36 @@ Item {
         return null;
     }
 
+    function findNestedHost() {
+        let e = root.parent;
+        let d = 0;
+        while (e && d < 64) {
+            if (e.glassNestedHost === true) return e;
+            e = e.parent;
+            d++;
+        }
+        return null;
+    }
+
+    function findDesktopWidgetHost() {
+        let e = root.parent;
+        let d = 0;
+        while (e && d < 64) {
+            if (e.glassDesktopWidget === true) return e;
+            e = e.parent;
+            d++;
+        }
+        return null;
+    }
+
     onParentChanged: {
         inheritedOwner = findInheritedOwner();
         coordOwner = findCoordOwner();
         sharedProvider = findSharedProvider();
         parentBlur = findParentBlur();
         scrollOwner = findScrollOwner();
+        nestedHost = findNestedHost();
+        desktopWidgetHost = findDesktopWidgetHost();
         if (active) {
             watchAncestors();
             pokeTrack();
@@ -215,12 +275,15 @@ Item {
     visible: active
     clip: false
 
+    FrameAnimation {
+        running: root.active && root.transitioning
+        onTriggered: if (root.Window.window) root.Window.window.update()
+    }
+
     signal blurUpdateNeeded()
 
     function refreshTexture() {
-        if (root.liquid) {
-            if (root.consumers > 0 && root.texture) root.texture.scheduleUpdate();
-        } else if (root.active) {
+        if (!root.liquid && root.active) {
             root.blurUpdateNeeded();
         }
     }
@@ -244,8 +307,10 @@ Item {
         refreshTexture();
         pokeTrack();
     }
-    onConsumersChanged: refreshTexture()
     onLiquidChanged: refreshTexture()
+    onTransitioningChanged: refreshTexture()
+    onNeedsOldLayerChanged: refreshTexture()
+    onIncomingWaitingChanged: refreshTexture()
     onTintChanged: refreshTexture()
     onBlurStrengthChanged: refreshTexture()
 
@@ -392,69 +457,58 @@ Item {
     }
 
     FileView {
-        path: (root.active && !root.engine && !root.useSharedProvider && !root.useSharedBlur) ? root.snapshotPath : ""
+        path: (root.active && !root.nestedGlass && !root.engine && !root.useSharedProvider && !root.useSharedBlur) ? root.snapshotPath : ""
         watchChanges: true
         onFileChanged: root.revision++
     }
 
     Loader {
+        id: nestedGlassLoader
+        anchors.fill: parent
+        active: root.active && root.nestedGlass
+        sourceComponent: Component {
+            Rectangle {
+                anchors.fill: parent
+                topLeftRadius: root.topLeftRadius
+                topRightRadius: root.topRightRadius
+                bottomLeftRadius: root.bottomLeftRadius
+                bottomRightRadius: root.bottomRightRadius
+                color: ThemeBackend.glassPlatter
+            }
+        }
+    }
+
+    Loader {
         id: sceneLoader
         anchors.fill: parent
-        active: root.active
+        active: root.active && !root.nestedGlass
         onLoaded: root.refreshTexture()
         sourceComponent: Component {
             Item {
-                property alias texture: glassTexture
                 readonly property Item blurTexture: standardBlurLoader.item ? standardBlurLoader.item.blurTexture : null
+                property alias texture: glassTexture
+                readonly property bool newLoading: localLayers.item !== null && localLayers.item.newLayer.loading
 
                 Loader {
                     id: localLayers
                     active: !root.useSharedProvider && !root.useSharedBlur
                     sourceComponent: Component {
                         Item {
-                            property alias oldLayer: oldLayerItem
-                            property alias newLayer: newLayerItem
+                            readonly property Item oldLayer: root.incomingSlot === 0 ? slotB : slotA
+                            readonly property Item newLayer: root.incomingSlot === 0 ? slotA : slotB
 
-                            Item {
-                                id: oldLayerItem
-                                width: root.screenWidth
-                                height: root.screenHeight
-                                visible: false
-                                layer.enabled: root.needsOldLayer
-                                layer.textureSize: root.textureSize
-                                layer.smooth: true
-
-                                Image {
-                                    anchors.fill: parent
-                                    source: root.needsOldLayer ? root.oldSource : ""
-                                    fillMode: Image.PreserveAspectCrop
-                                    asynchronous: true
-                                    cache: true
-                                    smooth: true
-                                    sourceSize: root.textureSize
-                                    onStatusChanged: root.refreshTexture()
-                                }
+                            WallpaperSlotLayer {
+                                id: slotA
+                                slot: 0
+                                host: root
+                                onImageStatusChanged: root.refreshTexture()
                             }
 
-                            Item {
-                                id: newLayerItem
-                                width: root.screenWidth
-                                height: root.screenHeight
-                                visible: false
-                                layer.enabled: true
-                                layer.textureSize: root.textureSize
-                                layer.smooth: true
-
-                                Image {
-                                    anchors.fill: parent
-                                    source: root.newSource
-                                    fillMode: Image.PreserveAspectCrop
-                                    asynchronous: true
-                                    cache: true
-                                    smooth: true
-                                    sourceSize: root.textureSize
-                                    onStatusChanged: root.refreshTexture()
-                                }
+                            WallpaperSlotLayer {
+                                id: slotB
+                                slot: 1
+                                host: root
+                                onImageStatusChanged: root.refreshTexture()
                             }
                         }
                     }
@@ -478,6 +532,7 @@ Item {
 
                                 ShaderEffect {
                                     id: blend
+                                    visible: activeNewLayer !== null && activeNewLayer.hasTexture
                                     x: root.imageX + root.blurPad
                                     y: root.imageY + root.blurPad
                                     width: root.screenWidth
@@ -487,11 +542,12 @@ Item {
                                     rotation: root.imageRotation
 
                                     readonly property Item activeNewLayer: root.useSharedProvider ? root.sharedProvider.newLayer : (localLayers.item ? localLayers.item.newLayer : null)
-                                    readonly property Item activeOldLayer: root.needsOldLayer ? (root.useSharedProvider ? root.sharedProvider.oldLayer : (localLayers.item ? localLayers.item.oldLayer : null)) : activeNewLayer
+                                    readonly property Item heldOldLayer: (root.needsOldLayer || root.incomingWaiting) ? (root.useSharedProvider ? root.sharedProvider.oldLayer : (localLayers.item ? localLayers.item.oldLayer : null)) : null
+                                    readonly property Item activeOldLayer: (heldOldLayer !== null && heldOldLayer.hasTexture) ? heldOldLayer : activeNewLayer
                                     property variant oldTex: activeOldLayer
                                     property variant newTex: activeNewLayer
                                     property vector2d itemSize: Qt.vector2d(width, height)
-                                    property real progress: root.engine ? (root.engine.isPreloading ? -1.0 : root.engine.transitionProgress) : 1.0
+                                    property real progress: root.engine ? ((root.engine.isPreloading || root.incomingWaiting) ? -1.0 : root.engine.transitionProgress) : 1.0
                                     property real transitionType: root.engine ? root.engine.activeTransitionType : 0
                                     property vector2d origin: Qt.vector2d(root.engine ? root.engine.transitionOriginX : 0.5, root.engine ? root.engine.transitionOriginY : 0.5)
                                     property vector4d params: Qt.vector4d(root.engine ? (root.engine.activeTransitionType === 8 ? root.engine.hexSize : (root.engine.wipeIsVertical ? 1.0 : 0.0)) : 0.0, root.engine ? root.engine.swipeDirection : 0, root.engine ? root.engine.transitionSeed : 0.0, 0.0)
@@ -659,29 +715,42 @@ Item {
 
                     Loader {
                         anchors.fill: parent
+                        anchors.margins: -root.glassShadowPad
                         active: root.liquid
-                        onLoaded: root.refreshTexture()
                         sourceComponent: Component {
                             LiquidGlass {
                                 id: glassEffect
                                 anchors.fill: parent
                                 src: content
+                                glassPad: root.glassShadowPad
+                                shadowAmt: root.effectiveShadow
                                 topLeftRadius: root.topLeftRadius
                                 topRightRadius: root.topRightRadius
                                 bottomLeftRadius: root.bottomLeftRadius
                                 bottomRightRadius: root.bottomRightRadius
                                 tintColor: ThemeBackend.base
-                                tintAmount: Math.max(root.tint, 0.12) * (1 - 0.5 * root.nest)
-                                frost: Math.max(0.5, root.blurStrength * 2.5) * 1.08 * (1 - 0.5 * root.nest)
-                                rim: root.rim * (1 - 0.35 * root.nest)
-                                nest: root.nest
+                                tintAmount: root.clearVariant
+                                    ? Math.max(root.tint, ThemeBackend.glassTinted ? 0.16 : 0.06)
+                                    : Math.max(root.tint, ThemeBackend.glassTinted ? 0.26 : 0.10)
+                                frost: Math.max(0.5, root.blurStrength * 2.7) * (root.clearVariant ? (ThemeBackend.glassTinted ? 0.9 : 0.6) : (ThemeBackend.glassTinted ? 1.4 : 1.0))
+                                rim: root.clearVariant ? Math.max(root.rim, 0.78) : Math.max(root.rim, 0.72)
+                                saturation: root.saturation >= 0 ? root.saturation : (root.clearVariant ? 1.28 : 1.32)
+                                dispersion: 0.11
                                 bezel: root.bezelSize
                                 field: root.field
-                                validRect: root.validRect
+                                sourceRect: (root.glassShadowPad > 0 && root.width > 0 && root.height > 0)
+                                    ? Qt.rect(-root.glassShadowPad / root.width, -root.glassShadowPad / root.height, (root.width + root.glassShadowPad * 2) / root.width, (root.height + root.glassShadowPad * 2) / root.height)
+                                    : Qt.rect(0, 0, 1, 1)
+                                validRect: (root.glassShadowPad > 0 && root.width > 0 && root.height > 0)
+                                    ? Qt.rect(
+                                        (root.glassShadowPad + root.validRect.x * root.width) / (root.width + root.glassShadowPad * 2),
+                                        (root.glassShadowPad + root.validRect.y * root.height) / (root.height + root.glassShadowPad * 2),
+                                        (root.validRect.width * root.width) / (root.width + root.glassShadowPad * 2),
+                                        (root.validRect.height * root.height) / (root.height + root.glassShadowPad * 2)
+                                    )
+                                    : root.validRect
                                 unpremul: 1
-                                clear: root.nestLevel >= 1 ? 1 : 0
-                                cursorPos: Qt.point(root.cursorX, root.cursorY)
-                                hover: root.hoverAmount
+                                clear: (root.clearVariant && !ThemeBackend.glassTinted) ? 1 : 0
                             }
                         }
                     }
@@ -691,36 +760,13 @@ Item {
                     id: glassTexture
                     anchors.fill: parent
                     sourceItem: (root.liquid && root.consumers > 0) ? rendered : null
-                    live: root.liquid && root.consumers > 0 && root.transitioning
+                    live: root.liquid && root.consumers > 0
+                    hideSource: false
                     mipmap: true
                     visible: false
                     smooth: true
                     format: ShaderEffectSource.RGBA8
-                    onSourceItemChanged: if (sourceItem) scheduleUpdate()
                 }
-            }
-        }
-    }
-
-    HoverHandler {
-        id: pointer
-        enabled: root.liquid && root.active
-    }
-
-    property real hoverAmount: pointer.hovered ? 1.0 : 0.0
-    Behavior on hoverAmount { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
-
-    property real cursorX: width / 2
-    property real cursorY: height / 2
-    Behavior on cursorX { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
-    Behavior on cursorY { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
-
-    Connections {
-        target: pointer
-        function onPointChanged() {
-            if (pointer.hovered) {
-                root.cursorX = pointer.point.position.x;
-                root.cursorY = pointer.point.position.y;
             }
         }
     }

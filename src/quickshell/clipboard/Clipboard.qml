@@ -666,12 +666,12 @@ ShellOverlayWindow {
                         Layout.preferredHeight: clipboardWindow.s(36)
 
                         baseColor: Festive.decorations ? Qt.tint(ThemeBackend.surface0, Qt.rgba(Festive.green.r, Festive.green.g, Festive.green.b, 0.16)) : ThemeBackend.surface0
-                        bgOpacity: ThemeBackend.glassActive ? 0.0 : 1.0
+                        bgOpacity: ThemeBackend.liquidGlass ? 1.0 : (ThemeBackend.glassActive ? 0.0 : 1.0)
                         accentColor: Festive.decorations ? Festive.gold : ThemeBackend.mauve
                         textColor: ThemeBackend.text
                         subTextColor: ThemeBackend.subtext0
                         borderColor: Festive.decorations ? Qt.alpha(Festive.gold, 0.45) : Qt.alpha(ThemeBackend.surface2, 0.6)
-                        cornerRadius: Math.min(ThemeBackend.borderRadius, clipboardWindow.s(10))
+                        cornerRadius: ThemeBackend.liquidGlass ? ThemeBackend.concentricRadius(clipboardWindow.cornerRadius, clipboardWindow.s(14)) : Math.min(ThemeBackend.borderRadius, clipboardWindow.s(10))
                         fontPixelSize: clipboardWindow.s(12)
                         charSpacing: 1
 
@@ -738,13 +738,13 @@ ShellOverlayWindow {
                         Layout.preferredWidth: clipboardWindow.s(80)
                         Layout.preferredHeight: clipboardWindow.s(36)
                         horizontalPadding: clipboardWindow.s(10)
-                        cornerRadius: Math.min(ThemeBackend.borderRadius, clipboardWindow.s(10))
+                        cornerRadius: ThemeBackend.liquidGlass ? ThemeBackend.concentricRadius(clipboardWindow.cornerRadius, clipboardWindow.s(14)) : Math.min(ThemeBackend.borderRadius, clipboardWindow.s(10))
                         buttonText: typeof I18n !== "undefined" ? (I18n.t("clipboard.clear") || "Clear") : "Clear"
                         textFontSize: clipboardWindow.s(11)
                         buttonIcon: "󰆴"
                         iconFontSize: clipboardWindow.s(14)
                         accentColor: Festive.decorations ? Qt.tint(ThemeBackend.surface0, Qt.rgba(Festive.red.r, Festive.red.g, Festive.red.b, clearBtn.enabled ? 0.22 : 0.08)) : ThemeBackend.surface0
-                        bgOpacity: ThemeBackend.glassActive ? 0.0 : 1.0
+                        bgOpacity: ThemeBackend.liquidGlass ? 1.0 : (ThemeBackend.glassActive ? 0.0 : 1.0)
                         textColor: ThemeBackend.text
                         visible: true
 
@@ -786,34 +786,6 @@ ShellOverlayWindow {
                         if (str.indexOf("\n") !== -1 || str.length > 45) return true;
                         sharedTextMeasure.text = str;
                         return sharedTextMeasure.lineCount >= 2 || sharedTextMeasure.paintedHeight > clipboardWindow.s(18);
-                    }
-
-                    Component {
-                        id: rowGlassComp
-                        GlassFill {
-                            anchors.fill: parent
-                            radius: parent ? parent.cardRadius : 0
-                            allowed: true
-                            forceClear: parent ? parent.selected : false
-                            tintColor: (parent && parent.selected) ? (Festive.decorations ? Festive.green : ThemeBackend.text) : ThemeBackend.surface1
-                            tintAmount: (parent && parent.selected) ? (Festive.decorations ? 0.2 : 0.1) : 0.3
-                            tintStrength: 1.0
-                            press: parent ? (parent.pressed ? 0.8 : (parent.selected ? 0.6 : (parent.hovered ? 0.25 : 0))) : 0
-                            pulse: parent ? parent.flash : 0
-                        }
-                    }
-
-                    Component {
-                        id: iconGlassComp
-                        GlassFill {
-                            anchors.fill: parent
-                            radius: parent ? parent.iconRadius : 0
-                            allowed: true
-                            forceClear: parent ? parent.selected : false
-                            tintColor: (parent && parent.selected) ? ThemeBackend.text : ThemeBackend.surface2
-                            tintAmount: (parent && parent.selected) ? 0.1 : 0.3
-                            tintStrength: 1.0
-                        }
                     }
 
                     Component {
@@ -1168,7 +1140,6 @@ ShellOverlayWindow {
                             z: isSelected ? 2 : 1
 
                             property bool isSelected: index === clipList.currentIndex
-                            property real selectFlash: 0.0
                             readonly property real effectiveViewH: Math.max(clipList.height, clipboardWindow.targetLauncherHeight - searchRow.height - clipboardWindow.s(38))
                             readonly property bool inViewport: clipboardWindow.visible && effectiveViewH > 0 && (y + height) > clipList.contentY && y < (clipList.contentY + effectiveViewH)
 
@@ -1181,20 +1152,6 @@ ShellOverlayWindow {
                                 property: "opacity"
                                 to: 1.0
                                 duration: 250
-                                easing.type: Easing.OutCubic
-                            }
-
-                            onIsSelectedChanged: {
-                                if (isSelected && rowGlassLoader.item && rowGlassLoader.item.active) selectFlashAnim.restart();
-                            }
-
-                            NumberAnimation {
-                                id: selectFlashAnim
-                                target: clipDelegateWrapper
-                                property: "selectFlash"
-                                from: 1.0
-                                to: 0.0
-                                duration: 520
                                 easing.type: Easing.OutCubic
                             }
 
@@ -1301,10 +1258,15 @@ ShellOverlayWindow {
                                 transform: Translate { x: clipDelegateWrapper.dragX }
                                 opacity: Math.max(0.0, 1.0 - (Math.abs(clipDelegateWrapper.dragX) / (clipDelegateCard.width * 0.75)))
 
-                                radius: Math.min(ThemeBackend.borderRadius, clipboardWindow.s(12))
+                                radius: ThemeBackend.liquidGlass ? ThemeBackend.concentricRadius(clipboardWindow.cornerRadius, clipboardWindow.s(14)) : Math.min(ThemeBackend.borderRadius, clipboardWindow.s(12))
                                 readonly property bool glassRow: !isImage && ThemeBackend.liquidGlass
                                 color: {
-                                    if (glassRow) return "transparent";
+                                    if (glassRow) {
+                                        if (clipDelegateWrapper.isSelected) return ThemeBackend.glassPlatterElevated;
+                                        if (clipCardMa.pressed) return ThemeBackend.glassPlatterPressed;
+                                        if (clipCardMa.containsMouse) return ThemeBackend.glassPlatterHover;
+                                        return ThemeBackend.glassPlatter;
+                                    }
                                     if (clipDelegateWrapper.isSelected) {
                                         let accent = Festive.decorations ? Festive.green : ThemeBackend.mauve;
                                         return isImage ? ThemeBackend.surface0 : Qt.tint(ThemeBackend.surface1, Qt.alpha(Qt.tint(accent, Qt.alpha(ThemeBackend.text, 0.22)), 0.15));
@@ -1314,18 +1276,6 @@ ShellOverlayWindow {
                                 clip: true
 
                                 Behavior on color { enabled: clipboardWindow.visible && clipDelegateWrapper.inViewport; ColorAnimation { duration: 150; easing.type: Easing.OutCubic } }
-
-                                Loader {
-                                    id: rowGlassLoader
-                                    anchors.fill: parent
-                                    active: clipDelegateCard.glassRow && clipDelegateWrapper.inViewport
-                                    readonly property real cardRadius: clipDelegateCard.radius
-                                    readonly property bool selected: clipDelegateWrapper.isSelected
-                                    readonly property bool pressed: clipCardMa.pressed
-                                    readonly property bool hovered: clipCardMa.containsMouse
-                                    readonly property real flash: clipDelegateWrapper.selectFlash
-                                    sourceComponent: rowGlassComp
-                                }
 
                                 Loader {
                                     id: imageCardLoader
@@ -1469,7 +1419,7 @@ ShellOverlayWindow {
                                     width: clipboardWindow.s(30)
                                     height: clipboardWindow.s(30)
                                     radius: clipboardWindow.s(8)
-                                    color: clipDelegateCard.glassRow ? "transparent" : ThemeBackend.surface2
+                                    color: clipDelegateCard.glassRow ? ThemeBackend.glassPlatterElevated : ThemeBackend.surface2
                                     clip: true
                                     z: 3
                                     visible: (clipDelegateCard.isImage || clipDelegateWrapper.itemExpandProgress < 0.99) && opacity > 0.001
@@ -1477,21 +1427,12 @@ ShellOverlayWindow {
 
                                     Behavior on color { enabled: clipboardWindow.visible && clipDelegateWrapper.inViewport; ColorAnimation { duration: 150; easing.type: Easing.OutCubic } }
 
-                                    Loader {
-                                        id: iconGlassLoader
-                                        anchors.fill: parent
-                                        active: rowGlassLoader.item !== null && clipTypeIcon.visible
-                                        readonly property real iconRadius: clipTypeIcon.radius
-                                        readonly property bool selected: clipDelegateWrapper.isSelected
-                                        sourceComponent: iconGlassComp
-                                    }
-
                                     Text {
                                         id: delegateFontIcon
                                         anchors.centerIn: parent
                                         font.family: ThemeBackend.iconFont
                                         font.pixelSize: clipboardWindow.s(14)
-                                        color: (!clipDelegateCard.isImage && clipDelegateWrapper.isSelected) || ThemeBackend.liquidGlass ? ThemeBackend.text : ThemeBackend.subtext0
+                                        color: (!clipDelegateCard.isImage && clipDelegateWrapper.isSelected) ? ThemeBackend.text : ThemeBackend.subtext0
                                         text: model.type === "image" ? "󰋩" : "󰈙"
 
                                         Behavior on color { enabled: clipboardWindow.visible && clipDelegateWrapper.inViewport; ColorAnimation { duration: 150; easing.type: Easing.OutCubic } }
@@ -1514,7 +1455,7 @@ ShellOverlayWindow {
                                     readonly property int iconSize: clipboardWindow.s(26.4)
                                     x: I18n.rtl ? clipboardWindow.s(8) : (parent.width - iconSize - clipboardWindow.s(8))
                                     y: clipboardWindow.s(12.8)
-                                    readonly property bool allowGlass: clipDelegateWrapper.inViewport && (!clipDelegateCard.glassRow || rowGlassLoader.item !== null)
+                                    readonly property bool allowGlass: clipDelegateWrapper.inViewport
                                     readonly property bool isFlipped: clipDelegateWrapper.itemExpandProgress > 0.5
                                     function triggerExpand() {
                                         clipList.currentIndex = index;
