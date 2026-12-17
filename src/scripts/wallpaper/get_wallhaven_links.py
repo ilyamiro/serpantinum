@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+import traceback
+import http.client
 import sys, json, time, os
 import urllib.request, urllib.parse
 
@@ -11,7 +13,7 @@ def get_state():
     try:
         with open(CONTROL_FILE, "r") as f:
             return f.read().strip()
-    except Exception:
+    except OSError:
         return "run"
 
 def main():
@@ -60,7 +62,7 @@ def main():
                 break
             except BrokenPipeError:
                 os._exit(0)
-            except Exception:
+            except (OSError, ValueError, http.client.HTTPException):
                 time.sleep(2)
 
         if not data:
@@ -88,4 +90,5 @@ if __name__ == "__main__":
     except KeyboardInterrupt:
         os._exit(1)
     except Exception:
+        traceback.print_exc()
         os._exit(1)

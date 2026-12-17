@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+import zlib
+import traceback
 import gzip
 import http.client
 import json
@@ -85,7 +87,7 @@ def get_state(control_file=CONTROL_FILE):
     try:
         with open(control_file, "r", encoding="utf-8") as f:
             return f.read().strip()
-    except Exception:
+    except OSError:
         return "run"
 
 
@@ -123,7 +125,7 @@ def domain_matches(host, domain_list):
 def normalize_url(url):
     try:
         parsed = urllib.parse.urlsplit(url)
-    except Exception:
+    except ValueError:
         return url
     host = parsed.netloc.lower()
     if host.startswith("www."):
@@ -146,7 +148,7 @@ def parse_host(url):
     try:
         host = urllib.parse.urlsplit(url).netloc.lower()
         return host[4:] if host.startswith("www.") else host
-    except Exception:
+    except ValueError:
         return ""
 
 
@@ -287,14 +289,14 @@ class DdgHttpClient:
         if conn is not None:
             try:
                 conn.close()
-            except Exception:
+            except OSError:
                 pass
 
     def close(self):
         for conn in list(self.conns.values()):
             try:
                 conn.close()
-            except Exception:
+            except OSError:
                 pass
         self.conns.clear()
 
@@ -339,10 +341,10 @@ class DdgHttpClient:
                     if encoding == "gzip" and raw:
                         try:
                             raw = gzip.decompress(raw)
-                        except Exception:
+                        except (OSError, EOFError, zlib.error):
                             pass
                     return status, raw.decode("utf-8", errors="replace")
-                except Exception:
+                except (OSError, http.client.HTTPException):
                     self._drop_conn(parsed.scheme, parsed.hostname, parsed.port)
                     if attempt == 1:
                         return 0, ""
@@ -593,4 +595,5 @@ if __name__ == "__main__":
     except KeyboardInterrupt:
         os._exit(1)
     except Exception:
+        traceback.print_exc()
         os._exit(1)

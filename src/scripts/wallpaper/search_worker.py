@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+import traceback
 import argparse
 import concurrent.futures
 import http.client
@@ -79,7 +80,7 @@ def drop_host_conn(scheme, host, port):
     if conn is not None:
         try:
             conn.close()
-        except Exception:
+        except OSError:
             pass
 
 
@@ -116,7 +117,7 @@ def fetch_bytes(url, referer=None, max_redirects=3):
                 if status == 200 and body:
                     return body
                 return None
-            except Exception:
+            except (OSError, http.client.HTTPException, ValueError):
                 drop_host_conn(parsed.scheme, parsed.hostname, parsed.port)
                 if attempt == 1:
                     return None
@@ -143,7 +144,7 @@ def full_image_reachable(url, referer=None):
         cmd.append(url)
         try:
             proc = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=15)
-        except Exception:
+        except (OSError, subprocess.SubprocessError):
             return True
         if proc.returncode == 6:
             return False
@@ -224,7 +225,7 @@ def start_stdin_reader(demand_state, default_batch):
                         base = max(demand_state["target"], demand_state["saved"])
                         demand_state["target"] = base + step
                     WAKE_EVENT.set()
-        except Exception:
+        except (OSError, ValueError):
             pass
         STOP_EVENT.set()
         WAKE_EVENT.set()
@@ -267,7 +268,7 @@ def iter_wallhaven_results(query, run_dir, status_out, max_results=0):
                 "height": 0,
                 "title": "",
             }
-    except Exception:
+    except (OSError, ValueError):
         if emitted == 0:
             status_out["state"] = "error"
     finally:
@@ -275,10 +276,10 @@ def iter_wallhaven_results(query, run_dir, status_out, max_results=0):
             try:
                 proc.terminate()
                 proc.wait(timeout=2)
-            except Exception:
+            except (subprocess.TimeoutExpired, OSError):
                 try:
                     proc.kill()
-                except Exception:
+                except OSError:
                     pass
     if "state" not in status_out:
         status_out["state"] = "done" if emitted > 0 else "empty"
@@ -314,7 +315,8 @@ def write_meta_atomic(meta_path, session_id, items):
         with open(tmp_path, "w", encoding="utf-8") as f:
             json.dump(payload, f, ensure_ascii=False)
         os.replace(tmp_path, meta_path)
-    except Exception:
+    except (OSError, TypeError, ValueError) as exc:
+        print(f"search_worker: could not write search metadata: {exc}", file=sys.stderr)
         try:
             os.unlink(tmp_path)
         except OSError:
@@ -415,7 +417,8 @@ def run_search(args):
                 return
             try:
                 res = fut.result()
-            except Exception:
+            except Exception as exc:
+                print(f"search_worker: candidate fetch failed: {exc}", file=sys.stderr)
                 res = None
             if not res:
                 continue
@@ -430,7 +433,8 @@ def run_search(args):
                 with open(map_file, "a", encoding="utf-8") as mf:
                     mf.write(f"{filename}|{cand['image']}|{cand.get('referer', '')}\n")
                 os.replace(tmppath, filepath)
-            except Exception:
+            except OSError as exc:
+                print(f"search_worker: could not save {filename}: {exc}", file=sys.stderr)
                 try:
                     os.unlink(tmppath)
                 except OSError:
@@ -586,5 +590,6 @@ if __name__ == "__main__":
     except KeyboardInterrupt:
         os._exit(0)
     except Exception:
+        traceback.print_exc()
         emit_event({"type": "status", "state": "error", "count": 0})
         os._exit(1)

@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+import http.client
 import argparse
 import json
 import os
@@ -48,7 +49,7 @@ def resolve_from_cache(cache_dir, filename):
             for item in data.get("items", []):
                 if item.get("fileName") == filename:
                     return item.get("fullUrl", ""), item.get("referer", "")
-        except Exception:
+        except (OSError, ValueError, AttributeError):
             pass
     map_path = os.path.join(cache_dir, "search_map.txt")
     if os.path.isfile(map_path):
@@ -58,7 +59,7 @@ def resolve_from_cache(cache_dir, filename):
                     parts = line.rstrip("\r\n").split("|")
                     if len(parts) >= 2 and parts[0] == filename:
                         return parts[1], parts[2] if len(parts) >= 3 else ""
-        except Exception:
+        except (OSError, ValueError):
             pass
     return "", ""
 
@@ -93,7 +94,7 @@ def download_attempt(url, out_path, referer):
         try:
             proc = subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=30)
             return proc.returncode == 0
-        except Exception:
+        except (OSError, subprocess.SubprocessError):
             return False
 
     headers = {"User-Agent": USER_AGENT, "Accept": ACCEPT_HEADER}
@@ -104,7 +105,7 @@ def download_attempt(url, out_path, referer):
         with urllib.request.urlopen(req, timeout=25) as resp, open(out_path, "wb") as out:
             shutil.copyfileobj(resp, out)
         return True
-    except Exception:
+    except (OSError, ValueError, http.client.HTTPException):
         return False
 
 

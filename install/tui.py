@@ -33,7 +33,7 @@ def _load_logo_pixel_module():
         mod = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(mod)
         return mod
-    except Exception:
+    except (ImportError, OSError, SyntaxError):
         return None
 
 
@@ -453,7 +453,7 @@ class I18n:
                 saved = data.get("general", {}).get("language")
                 if isinstance(saved, str) and saved and os.path.isfile(os.path.join(self.i18n_dir, f"{saved}.json")):
                     return saved
-            except Exception:
+            except (OSError, ValueError, AttributeError):
                 pass
         locale = os.environ.get("LC_ALL") or os.environ.get("LC_MESSAGES") or os.environ.get("LANG") or ""
         low = locale.lower()
@@ -473,7 +473,7 @@ class I18n:
         try:
             with open(path, "r", encoding="utf-8") as fh:
                 return json.load(fh)
-        except Exception:
+        except (OSError, ValueError):
             return {}
 
     def _lookup(self, store, key):
@@ -524,7 +524,7 @@ class Terminal:
                     self.cell_w = max(4, xpixel // cols)
                     self.cell_h = max(8, ypixel // rows)
                 return
-        except Exception:
+        except (OSError, struct.error):
             pass
         size = shutil.get_terminal_size((80, 24))
         self.cols = size.columns
@@ -554,7 +554,7 @@ class Terminal:
                 reply.extend(chunk)
                 if b"\x1b[" in reply and reply.endswith(b"c"):
                     break
-        except Exception:
+        except (OSError, ValueError):
             pass
 
         text = reply.decode("ascii", errors="ignore")
@@ -605,30 +605,30 @@ class Terminal:
                 self.write(LOGO_PIXEL_MOD.build_kitty_clear_seq())
                 self._last_kitty_placement = None
             self.write("\x1b[?2026l\x1b[0m\x1b[?25h\x1b[?1049l")
-        except Exception:
+        except (OSError, ValueError):
             pass
         if self.orig_attrs is not None:
             try:
                 termios.tcsetattr(self.in_fd, termios.TCSADRAIN, self.orig_attrs)
-            except Exception:
+            except (termios.error, OSError):
                 pass
             self.orig_attrs = None
         if self._prev_winch is not None:
             try:
                 signal.signal(signal.SIGWINCH, self._prev_winch)
-            except Exception:
+            except (ValueError, TypeError, OSError):
                 pass
             self._prev_winch = None
         if self.owns_in:
             try:
                 os.close(self.in_fd)
-            except Exception:
+            except OSError:
                 pass
             self.owns_in = False
         if self.owns_out:
             try:
                 os.close(self.out_fd)
-            except Exception:
+            except OSError:
                 pass
             self.owns_out = False
 
@@ -859,7 +859,7 @@ def build_preview_state(project_root, state_mode, auth_demo):
                 val = fh.read().strip()
                 if val:
                     target_version = val
-        except Exception:
+        except (OSError, ValueError):
             pass
     required = list(DEFAULT_REQUIRED_PKGS)
     simulated_missing = {"quickshell", "matugen", "satty", "gpu-screen-recorder", "adw-gtk-theme", "sddm"}
@@ -2489,7 +2489,7 @@ class InstallerTUI:
             try:
                 with open(self.install_log_file, "a", encoding="utf-8") as fh:
                     fh.write(clean + "\n")
-            except Exception:
+            except OSError:
                 pass
 
     def _parse_step_progress(self, step, line, tracker):
@@ -2635,7 +2635,7 @@ class InstallerTUI:
         try:
             winsize = struct.pack("HHHH", max(24, self.term.rows), max(80, self.term.cols), 0, 0)
             fcntl.ioctl(slave_fd, termios.TIOCSWINSZ, winsize)
-        except Exception:
+        except OSError:
             pass
 
         proc = subprocess.Popen(
@@ -2809,7 +2809,7 @@ class InstallerTUI:
                 with open(self.failed_pkgs_file, "r", encoding="utf-8") as fh:
                     self.state.failed_pkgs = [ln.strip() for ln in fh if ln.strip()]
                 os.remove(self.failed_pkgs_file)
-            except Exception:
+            except (OSError, ValueError):
                 pass
 
         if aborted:
@@ -3213,7 +3213,7 @@ def main(argv=None):
         try:
             with open(args.result, "w", encoding="utf-8") as fh:
                 json.dump(payload, fh)
-        except Exception:
+        except (OSError, TypeError, ValueError):
             pass
 
     if action == "aborted":
