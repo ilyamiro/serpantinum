@@ -271,6 +271,15 @@ resolve_save_dir() {
     [[ -d "$SAVE_DIR" ]] || mkdir -p "$SAVE_DIR"
 }
 
+unique_path() {
+    local base="${1%.*}" ext="${1##*.}" candidate="$1" n=1
+    while [ -e "$candidate" ]; do
+        candidate="$base-$n.$ext"
+        n=$((n + 1))
+    done
+    printf '%s' "$candidate"
+}
+
 resolve_record_dir() {
     RECORD_DIR="$(xdg_user_dir VIDEOS Videos)/Recordings"
     [[ -d "$RECORD_DIR" ]] || mkdir -p "$RECORD_DIR"
@@ -688,7 +697,7 @@ if [ "$FULL_MODE" = true ] || [ -n "$GEOMETRY" ]; then
     if [ "$RECORD_MODE" = true ]; then
         resolve_record_dir
         time=$(date +'%Y-%m-%d-%H%M%S')
-        VID_FILENAME="$RECORD_DIR/Recording_$time.mp4"
+        VID_FILENAME="$(unique_path "$RECORD_DIR/Recording_$time.mp4")"
         if [ "$VIDEO_BACKEND" = "wf-recorder" ]; then
             WF_ARGS=(-f "$VID_FILENAME")
             if [ -n "$GEOMETRY" ]; then
@@ -800,7 +809,8 @@ if [ "$FULL_MODE" = true ] || [ -n "$GEOMETRY" ]; then
         exit 0
     fi
 
-    TMP_SCREENSHOT="/tmp/instant_snap_$$.png"
+    TMP_SCREENSHOT="$(mktemp -p "$CACHE_DIR" instant_snap_XXXXXX.png 2>/dev/null || mktemp --suffix=.png)"
+    trap 'rm -f "$TMP_SCREENSHOT"' EXIT
     if [ -n "$GEOMETRY" ]; then
         capture_region "$TMP_SCREENSHOT"
     elif [ -n "$TARGET_MON" ]; then
@@ -811,7 +821,7 @@ if [ "$FULL_MODE" = true ] || [ -n "$GEOMETRY" ]; then
 
     resolve_save_dir
     time=$(date +'%Y-%m-%d-%H%M%S')
-    FILENAME="$SAVE_DIR/Screenshot_$time.png"
+    FILENAME="$(unique_path "$SAVE_DIR/Screenshot_$time.png")"
 
     if [ "$EDIT_MODE" = true ]; then
         GSK_RENDERER=gl satty --filename "$TMP_SCREENSHOT" --output-filename "$FILENAME" --init-tool brush --copy-command "wl-copy --type image/png"
@@ -826,7 +836,7 @@ if [ "$FULL_MODE" = true ] || [ -n "$GEOMETRY" ]; then
         notif_app="$(t "screenshot.notifications.screenshot_app_name")"
         notif_action="$(t "screenshot.notifications.open_folder")"
         notif_title="$(t "screenshot.notifications.screenshot_saved_title")"
-        notif_body="$(t "screenshot.notifications.screenshot_saved_body" "file=Screenshot_$time.png" "folder=$SAVE_DIR")"
+        notif_body="$(t "screenshot.notifications.screenshot_saved_body" "file=${FILENAME##*/}" "folder=$SAVE_DIR")"
         serpantinum-core notify --no-wait --app "$notif_app" --icon "$FILENAME" --action "open-folder:$(jq -rn --arg p "$SAVE_DIR" '$p | @uri')=$notif_action" -- "$notif_title" "$notif_body"
     fi
     exit 0
