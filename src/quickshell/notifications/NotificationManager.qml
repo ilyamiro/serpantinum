@@ -1,6 +1,7 @@
 pragma Singleton
 import QtQuick
 import Quickshell
+import Quickshell.Io
 import Quickshell.Services.Notifications
 import "../"
 
@@ -383,6 +384,11 @@ Item {
                 break;
             }
         }
+    }
+
+    Process {
+        running: true
+        command: ["serpantinum-core", "notifications", "claim", String(Quickshell.processId)]
     }
 
     NotificationServer {

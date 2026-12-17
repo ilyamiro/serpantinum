@@ -81,6 +81,8 @@ Keybinds belong to the compositor, not the shell, and **a keybinds tab is not co
 Your edits survive updates. They do **not** survive "Reinstall".
 
 ### 7. How do I add a Russian (or any other) keyboard layout?
+The installer keeps the layouts in use when it writes the compositor config. To change them later:
+
 Hyprland: open `~/.config/hypr/config/settings.lua` and change the input block:
 ```lua
 kb_layout  = "us,ru",
@@ -153,7 +155,7 @@ remember_window_size no
 - **Garbled text after updating to 2.7.0:** `rm ~/.local/state/serpantinum/fonts_cache.txt`, then `serpantinum restart`.
 
 ### 15. Notifications look like plain blue boxes, show in the wrong place, or don't appear in the notification center. Waybar shows up.
-Another notification daemon or bar is running: **mako, dunst, swaync, kdeconnect, Waybar**, or a leftover shell. Remove it from autostart or uninstall it, then reboot.
+Another notification server or bar is running. Serpantinum stops **mako, dunst, swaync** and similar daemons by itself when it starts, without uninstalling or disabling them, so update first if one of them still shows up. Anything else, such as **Waybar**, a leftover shell or another desktop's own notifications, has to be removed from autostart or uninstalled, then reboot.
 If `notify-send` shows nothing at all, check whether **Do not disturb** is on in the side panel.
 
 ### 16. App icons are missing or show as purple/black squares
