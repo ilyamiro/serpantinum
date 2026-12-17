@@ -20,7 +20,8 @@ const MAX_VIDEO_BYTES = 50 * 1024 * 1024;
 const MAX_BUNDLE_BYTES = 40 * 1024 * 1024 + MAX_VIDEO_BYTES;
 const MAX_ENTRY_BYTES = 40 * 1024 * 1024;
 const MAX_UNPACKED_BYTES = 80 * 1024 * 1024 + MAX_VIDEO_BYTES;
-const BUNDLE_ENTRY = /^(preset\.json|bar\.png|dock\.png|widgets\.png|lock-[01]\.png|wallpaper\.(jpe?g|png|webp|mp4|webm|mkv|mov)|images\/image-[0-9]\.(jpe?g|png|webp)|clips\/clip-[0-9]\.(mp4|webm|mkv|mov)|fonts\/font\.(ttf|otf|ttc))$/i;
+const BUNDLE_ENTRY = /^(preset\.json|bar\.png|dock\.png|widgets\.png|lock-[01]\.png|wallpaper\.(jpe?g|png|webp|mp4|webm|mkv|mov)|wallpaper-still\.jpg|images\/image-[0-9]\.(jpe?g|png|webp)|clips\/clip-[0-9]\.(mp4|webm|mkv|mov)|fonts\/font\.(ttf|otf|ttc))$/i;
+const WALLPAPER_STILL = 'wallpaper-still.jpg';
 const VIDEO_NAME = /\.(mp4|webm|mkv|mov)$/i;
 const MAX_OVERLAY_BYTES = 1536 * 1024;
 const IMAGE_NAME = /^image-[0-9]$/;
@@ -161,6 +162,13 @@ function toBlob(bytes: Uint8Array, name: string): Blob {
 
 async function loadBitmap(blob: Blob): Promise<ImageBitmap> {
   return createImageBitmap(blob);
+}
+
+async function wallpaperFrame(bundle: Bundle, source: Blob, video: boolean, replaced: boolean): Promise<ImageBitmap> {
+  if (!video) return loadBitmap(source);
+  const still = replaced ? undefined : bundle.files[WALLPAPER_STILL];
+  const image = still ? await loadBitmap(toBlob(still, WALLPAPER_STILL)).catch(() => null) : null;
+  return image ?? videoFrame(source);
 }
 
 function canvasBlob(canvas: HTMLCanvasElement, quality: number): Promise<Blob> {
@@ -508,7 +516,7 @@ function Upload(): ReactNode {
           const video = replacement ? isVideoFile(replacement) : VIDEO_NAME.test(bundleWallpaper);
           let image: ImageBitmap;
           try {
-            image = video ? await videoFrame(source) : await loadBitmap(source);
+            image = await wallpaperFrame(bundle, source, video, !!replacement);
           } catch (err) {
             if (!cancelled && video) {
               setError("This browser can't read the video wallpaper, so no preview can be made. Use an MP4 or WebM video.");
@@ -616,7 +624,7 @@ function Upload(): ReactNode {
         setSubmitting(false);
         return;
       }
-      const frame = video ? await videoFrame(wallpaperSource) : await loadBitmap(wallpaperSource);
+      const frame = await wallpaperFrame(bundle, wallpaperSource, isVideo, !!replacement);
       const encoded = await encodeJpeg(frame, MAX_EDGE, MAX_WALLPAPER_BYTES);
       let overlay: Blob | null = null;
       if (video && overlayRef.current) {
