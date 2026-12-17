@@ -13,7 +13,7 @@ DockWindowState {
     property int dockAppsRevision: 0
 
     function _recomputeRunningInfo() {
-        let groups = (typeof WindowTracker !== "undefined" && WindowTracker.groups) ? WindowTracker.groups : {};
+        let groups = WindowTracker.groups ? WindowTracker.groups : {};
         let newMap = {};
         let currentOutput = dockWindow.myOutput;
         let currentWs = dockWindow.activeIndex;
@@ -68,23 +68,17 @@ DockWindowState {
             newMap[gKey] = grpInfo;
             if (grp.desktopId) {
                 newMap[grp.desktopId] = grpInfo;
-                if (typeof AppMatcher !== "undefined") {
-                    newMap[AppMatcher.canonicalId(grp.desktopId)] = grpInfo;
-                }
+                newMap[AppMatcher.canonicalId(grp.desktopId)] = grpInfo;
             }
             if (grp.appId) {
                 newMap[grp.appId] = grpInfo;
-                if (typeof AppMatcher !== "undefined") {
-                    newMap[AppMatcher.canonicalId(grp.appId)] = grpInfo;
-                }
+                newMap[AppMatcher.canonicalId(grp.appId)] = grpInfo;
                 newMap["app:" + String(grp.appId).toLowerCase()] = grpInfo;
             }
-            if (typeof AppMatcher !== "undefined") {
-                let resolved = AppMatcher.resolve(grp.appId || grp.desktopId);
-                if (resolved) {
-                    newMap[resolved] = grpInfo;
-                    newMap[AppMatcher.canonicalId(resolved)] = grpInfo;
-                }
+            let resolved = AppMatcher.resolve(grp.appId || grp.desktopId);
+            if (resolved) {
+                newMap[resolved] = grpInfo;
+                newMap[AppMatcher.canonicalId(resolved)] = grpInfo;
             }
         }
 
@@ -97,25 +91,25 @@ DockWindowState {
         let raw = String(desktopId).trim();
         let lower = raw.toLowerCase();
         let cid = lower.endsWith(".desktop") ? lower.slice(0, -8) : lower;
-        return runningInfoMap[raw] || runningInfoMap[cid] || runningInfoMap["app:" + cid] || (typeof AppMatcher !== "undefined" ? runningInfoMap[AppMatcher.canonicalId(desktopId)] : null) || null;
+        return runningInfoMap[raw] || runningInfoMap[cid] || runningInfoMap["app:" + cid] || (runningInfoMap[AppMatcher.canonicalId(desktopId)]) || null;
     }
 
     Connections {
-        target: (typeof WindowTracker !== "undefined") ? WindowTracker : null
+        target: WindowTracker
         function onUpdated() {
             dockWindow._recomputeRunningInfo();
         }
     }
 
     Connections {
-        target: (typeof DockAppMenuController !== "undefined") ? DockAppMenuController : null
+        target: DockAppMenuController
         function onRequestPin(dId, name, icon) {
             if (DockAppMenuController.source !== "dock") return;
-            let cid = (typeof AppMatcher !== "undefined") ? AppMatcher.canonicalId(dId) : String(dId).toLowerCase().replace(/\.desktop$/, "");
+            let cid = AppMatcher.canonicalId(dId);
             for (let r = runningAppsModel.count - 1; r >= 0; r--) {
                 let rItem = runningAppsModel.get(r);
                 if (!rItem) continue;
-                let rCid = rItem.canonical_id || ((typeof AppMatcher !== "undefined") ? AppMatcher.canonicalId(rItem.desktop_id) : "");
+                let rCid = rItem.canonical_id || (AppMatcher.canonicalId(rItem.desktop_id));
                 if (rItem.desktop_id === dId || (cid && rCid === cid) || dockWindow.isAppInDock(rItem.desktop_id)) {
                     runningAppsModel.remove(r);
                 }
@@ -124,7 +118,7 @@ DockWindowState {
                 dockWindow._syncRunningApps();
                 return;
             }
-            let ent = (typeof AppMatcher !== "undefined") ? AppMatcher.entry(dId) : null;
+            let ent = AppMatcher.entry(dId);
             let finalName = name || (ent ? ent.name : dId);
             let finalIcon = icon || (ent ? ent.icon : dId);
             let finalComment = ent ? (ent.comment || "") : "";
@@ -139,10 +133,10 @@ DockWindowState {
         }
         function onRequestUnpin(dId) {
             if (DockAppMenuController.source !== "dock") return;
-            let cid = (typeof AppMatcher !== "undefined") ? AppMatcher.canonicalId(dId) : dId.toLowerCase();
+            let cid = AppMatcher.canonicalId(dId);
             for (let i = 0; i < dockAppsModel.count; i++) {
                 let it = dockAppsModel.get(i);
-                if (it && (it.desktop_id === dId || ((typeof AppMatcher !== "undefined") && AppMatcher.canonicalId(it.desktop_id) === cid))) {
+                if (it && (it.desktop_id === dId || (AppMatcher.canonicalId(it.desktop_id) === cid))) {
                     dockAppsModel.remove(i);
                     dockWindow.saveApps();
                     dockWindow._syncRunningApps();
@@ -171,15 +165,13 @@ DockWindowState {
         if (pinnedSet[lower]) return true;
         let noExt = lower.endsWith(".desktop") ? lower.slice(0, -8) : lower;
         if (pinnedSet[noExt] || pinnedSet[noExt + ".desktop"]) return true;
-        if (typeof AppMatcher !== "undefined") {
-            let cid = AppMatcher.canonicalId(id);
-            if (cid && (pinnedSet[cid] || pinnedSet[cid + ".desktop"])) return true;
-            let res = AppMatcher.resolve(id);
-            if (res) {
-                if (pinnedSet[res] || pinnedSet[res.toLowerCase()]) return true;
-                let resCid = AppMatcher.canonicalId(res);
-                if (resCid && (pinnedSet[resCid] || pinnedSet[resCid + ".desktop"])) return true;
-            }
+        let cid = AppMatcher.canonicalId(id);
+        if (cid && (pinnedSet[cid] || pinnedSet[cid + ".desktop"])) return true;
+        let res = AppMatcher.resolve(id);
+        if (res) {
+            if (pinnedSet[res] || pinnedSet[res.toLowerCase()]) return true;
+            let resCid = AppMatcher.canonicalId(res);
+            if (resCid && (pinnedSet[resCid] || pinnedSet[resCid + ".desktop"])) return true;
         }
         return false;
     }
@@ -190,7 +182,7 @@ DockWindowState {
             return;
         }
 
-        let groups = (typeof WindowTracker !== "undefined" && WindowTracker.groups) ? WindowTracker.groups : {};
+        let groups = WindowTracker.groups ? WindowTracker.groups : {};
         let pinnedSet = {};
         for (let p = 0; p < dockAppsModel.count; p++) {
             let item = dockAppsModel.get(p);
@@ -202,21 +194,19 @@ DockWindowState {
                 let noExt = lower.endsWith(".desktop") ? lower.slice(0, -8) : lower;
                 pinnedSet[noExt] = true;
                 pinnedSet[noExt + ".desktop"] = true;
-                if (typeof AppMatcher !== "undefined") {
-                    let cid = AppMatcher.canonicalId(did);
-                    if (cid) {
-                        pinnedSet[cid] = true;
-                        pinnedSet[cid + ".desktop"] = true;
-                    }
-                    let res = AppMatcher.resolve(did);
-                    if (res) {
-                        pinnedSet[res] = true;
-                        pinnedSet[res.toLowerCase()] = true;
-                        let resCid = AppMatcher.canonicalId(res);
-                        if (resCid) {
-                            pinnedSet[resCid] = true;
-                            pinnedSet[resCid + ".desktop"] = true;
-                        }
+                let cid = AppMatcher.canonicalId(did);
+                if (cid) {
+                    pinnedSet[cid] = true;
+                    pinnedSet[cid + ".desktop"] = true;
+                }
+                let res = AppMatcher.resolve(did);
+                if (res) {
+                    pinnedSet[res] = true;
+                    pinnedSet[res.toLowerCase()] = true;
+                    let resCid = AppMatcher.canonicalId(res);
+                    if (resCid) {
+                        pinnedSet[resCid] = true;
+                        pinnedSet[resCid + ".desktop"] = true;
                     }
                 }
             }
@@ -231,7 +221,7 @@ DockWindowState {
             let dId = grp.desktopId || "";
             let rawApp = grp.appId || "";
             if (!dId && !rawApp) continue;
-            let cid = dId !== "" ? ((typeof AppMatcher !== "undefined") ? AppMatcher.canonicalId(dId) : dId.toLowerCase()) : ((typeof AppMatcher !== "undefined") ? AppMatcher.canonicalId(rawApp) : rawApp.toLowerCase());
+            let cid = dId !== "" ? (AppMatcher.canonicalId(dId)) : (AppMatcher.canonicalId(rawApp));
             if (!cid) cid = gKey;
 
             let isPinned = false;
@@ -244,8 +234,8 @@ DockWindowState {
             if (seenCids[cid]) continue;
             seenCids[cid] = true;
 
-            let ent = (typeof AppMatcher !== "undefined" && dId !== "") ? AppMatcher.entry(dId) : null;
-            if (!ent && typeof AppMatcher !== "undefined" && rawApp !== "") ent = AppMatcher.entry(rawApp);
+            let ent = (dId !== "") ? AppMatcher.entry(dId) : null;
+            if (!ent && rawApp !== "") ent = AppMatcher.entry(rawApp);
             let appName = ent ? (ent.name || "") : (rawApp || "App");
             let appIcon = ent ? (ent.icon || "") : (rawApp || "");
             let appComment = ent ? (ent.comment || "") : "";
@@ -350,7 +340,7 @@ DockWindowState {
         current.exclusive = dockExclusive;
         current.onTop = dockOnTop;
         current.smartAutohide = smartAutohide;
-        if (typeof Config !== "undefined" && typeof Config.setSetting === "function") {
+        if (typeof Config.setSetting === "function") {
             Config.setSetting("dock", current);
         }
     }
@@ -360,7 +350,7 @@ DockWindowState {
         let target = String(desktopId).trim();
         let targetLower = target.toLowerCase();
         let targetNoExt = targetLower.endsWith(".desktop") ? targetLower.slice(0, -8) : targetLower;
-        let targetCid = (typeof AppMatcher !== "undefined") ? AppMatcher.canonicalId(target) : targetNoExt;
+        let targetCid = AppMatcher.canonicalId(target);
 
         for (let i = 0; i < dockAppsModel.count; i++) {
             let it = dockAppsModel.get(i);
@@ -372,25 +362,21 @@ DockWindowState {
             let curNoExt = curLower.endsWith(".desktop") ? curLower.slice(0, -8) : curLower;
             if (curNoExt === targetNoExt) return true;
 
-            if (typeof AppMatcher !== "undefined") {
-                let curCid = AppMatcher.canonicalId(cur);
-                if (curCid && curCid === targetCid) return true;
-            }
+            let curCid = AppMatcher.canonicalId(cur);
+            if (curCid && curCid === targetCid) return true;
         }
 
-        if (typeof AppMatcher !== "undefined") {
-            let targetRes = AppMatcher.resolve(target);
-            let targetResCid = targetRes ? AppMatcher.canonicalId(targetRes) : "";
-            for (let i = 0; i < dockAppsModel.count; i++) {
-                let it = dockAppsModel.get(i);
-                if (!it || !it.desktop_id) continue;
-                let cur = String(it.desktop_id).trim();
-                let curCid = AppMatcher.canonicalId(cur);
-                if (targetResCid && curCid && curCid === targetResCid) return true;
-                let curRes = AppMatcher.resolve(cur);
-                let curResCid = curRes ? AppMatcher.canonicalId(curRes) : "";
-                if (curResCid && (curResCid === targetCid || (targetResCid && curResCid === targetResCid))) return true;
-            }
+        let targetRes = AppMatcher.resolve(target);
+        let targetResCid = targetRes ? AppMatcher.canonicalId(targetRes) : "";
+        for (let i = 0; i < dockAppsModel.count; i++) {
+            let it = dockAppsModel.get(i);
+            if (!it || !it.desktop_id) continue;
+            let cur = String(it.desktop_id).trim();
+            let curCid = AppMatcher.canonicalId(cur);
+            if (targetResCid && curCid && curCid === targetResCid) return true;
+            let curRes = AppMatcher.resolve(cur);
+            let curResCid = curRes ? AppMatcher.canonicalId(curRes) : "";
+            if (curResCid && (curResCid === targetCid || (targetResCid && curResCid === targetResCid))) return true;
         }
         return false;
     }
@@ -398,11 +384,11 @@ DockWindowState {
     function addApp(entry) {
         if (!entry) return;
         let id = entry.id || entry.desktop_id || "";
-        let cid = (typeof AppMatcher !== "undefined") ? AppMatcher.canonicalId(id) : String(id).toLowerCase().replace(/\.desktop$/, "");
+        let cid = AppMatcher.canonicalId(id);
         for (let r = runningAppsModel.count - 1; r >= 0; r--) {
             let rItem = runningAppsModel.get(r);
             if (!rItem) continue;
-            let rCid = rItem.canonical_id || ((typeof AppMatcher !== "undefined") ? AppMatcher.canonicalId(rItem.desktop_id) : "");
+            let rCid = rItem.canonical_id || (AppMatcher.canonicalId(rItem.desktop_id));
             if (rItem.desktop_id === id || (cid && rCid === cid) || dockWindow.isAppInDock(rItem.desktop_id)) {
                 runningAppsModel.remove(r);
             }
@@ -422,10 +408,10 @@ DockWindowState {
     }
 
     function removeAppByDesktopId(desktopId) {
-        let cid = (typeof AppMatcher !== "undefined") ? AppMatcher.canonicalId(desktopId) : String(desktopId).toLowerCase().replace(/\.desktop$/, "");
+        let cid = AppMatcher.canonicalId(desktopId);
         for (let i = 0; i < dockAppsModel.count; i++) {
             let it = dockAppsModel.get(i);
-            if (it && (it.desktop_id === desktopId || ((typeof AppMatcher !== "undefined") && AppMatcher.canonicalId(it.desktop_id) === cid))) {
+            if (it && (it.desktop_id === desktopId || (AppMatcher.canonicalId(it.desktop_id) === cid))) {
                 dockAppsModel.remove(i, 1);
                 saveApps();
                 dockWindow._syncRunningApps();
@@ -442,20 +428,16 @@ DockWindowState {
         current.exclusive = dockExclusive;
         current.onTop = dockOnTop;
         current.smartAutohide = smartAutohide;
-        if (typeof Config !== "undefined" && typeof Config.setSetting === "function") {
+        if (typeof Config.setSetting === "function") {
             Config.setSetting("dock", current);
         }
-        if (typeof Sounds !== "undefined") {
-            Sounds.playSfx(val ? "guide/barconfig/out.wav" : "guide/barconfig/in.wav");
-        }
+        Sounds.playSfx(val ? "guide/barconfig/out.wav" : "guide/barconfig/in.wav");
     }
 
     function launchApp(desktopId) {
-        if (typeof DesktopEntries !== "undefined") {
-            let entry = DesktopEntries.byId(desktopId) || DesktopEntries.byId(String(desktopId).replace(/\.desktop$/, ""));
-            if (entry) {
-                AppMatcher.launch(entry);
-            }
+        let entry = DesktopEntries.byId(desktopId) || DesktopEntries.byId(String(desktopId).replace(/\.desktop$/, ""));
+        if (entry) {
+            AppMatcher.launch(entry);
         }
     }
 
@@ -497,9 +479,7 @@ DockWindowState {
         }
 
         if (targetWin) {
-            if (typeof WindowTracker !== "undefined") {
-                WindowTracker.focusWindow(targetWin);
-            }
+            WindowTracker.focusWindow(targetWin);
         } else {
             dockWindow.launchApp(desktopId);
         }

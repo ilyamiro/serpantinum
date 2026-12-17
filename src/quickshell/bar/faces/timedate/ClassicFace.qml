@@ -9,10 +9,10 @@ Item {
 
     readonly property bool isVertical: widget ? widget.orientation === "vertical" : false
 
-    readonly property string hours: (widget && widget.hourStr !== undefined && widget.hourStr !== "") ? String(widget.hourStr) : (typeof DateTime !== "undefined" && DateTime.hours ? String(DateTime.hours) : "14")
-    readonly property string minutes: (widget && widget.minuteStr !== undefined) ? String(widget.minuteStr) : (typeof DateTime !== "undefined" && DateTime.minutes ? String(DateTime.minutes) : "")
-    readonly property string seconds: (widget && widget.secondStr !== undefined) ? String(widget.secondStr) : (typeof DateTime !== "undefined" && DateTime.seconds ? String(DateTime.seconds) : "")
-    readonly property string ampm: (widget && widget.ampmStr !== undefined) ? String(widget.ampmStr) : (typeof DateTime !== "undefined" && DateTime.ampm ? String(DateTime.ampm) : "")
+    readonly property string hours: (widget && widget.hourStr !== undefined && widget.hourStr !== "") ? String(widget.hourStr) : (DateTime.hours ? String(DateTime.hours) : "14")
+    readonly property string minutes: (widget && widget.minuteStr !== undefined) ? String(widget.minuteStr) : (DateTime.minutes ? String(DateTime.minutes) : "")
+    readonly property string seconds: (widget && widget.secondStr !== undefined) ? String(widget.secondStr) : (DateTime.seconds ? String(DateTime.seconds) : "")
+    readonly property string ampm: (widget && widget.ampmStr !== undefined) ? String(widget.ampmStr) : (DateTime.ampm ? String(DateTime.ampm) : "")
     readonly property bool hasMinutes: minutes !== ""
     readonly property bool hasSeconds: seconds !== ""
 
@@ -35,7 +35,7 @@ Item {
             Text {
                 id: timeText
                 anchors.left: parent.left
-                text: widget ? widget.timeStr : (typeof DateTime !== "undefined" ? DateTime.time : "12:00")
+                text: widget ? widget.timeStr : DateTime.time
                 font.family: ThemeBackend.fontFamily
                 font.pixelSize: widget ? widget.s(widget.isCompact ? 14 : 15) : 15
                 font.weight: Font.Black
@@ -46,7 +46,7 @@ Item {
                 id: dateText
                 visible: widget ? widget.showDate : true
                 anchors.left: parent.left
-                text: widget ? widget.dateStr : (typeof DateTime !== "undefined" ? DateTime.fullDate : "Mon, Jan 1")
+                text: widget ? widget.dateStr : DateTime.fullDate
                 font.family: ThemeBackend.fontFamily
                 font.pixelSize: widget ? widget.s(widget.isCompact ? 9 : 10) : 10
                 font.weight: Font.Bold
@@ -119,7 +119,7 @@ Item {
             Text {
                 visible: widget ? widget.showDate : true
                 anchors.horizontalCenter: parent.horizontalCenter
-                text: widget ? widget.dayStr : (typeof DateTime !== "undefined" ? DateTime.day : "18")
+                text: widget ? widget.dayStr : DateTime.day
                 font.family: ThemeBackend.fontFamily
                 font.pixelSize: widget ? widget.s(widget.isCompact ? 11 : 12) : 12
                 font.weight: Font.Bold
@@ -129,7 +129,7 @@ Item {
             Text {
                 visible: widget ? widget.showDate : true
                 anchors.horizontalCenter: parent.horizontalCenter
-                text: widget ? widget.monthStr : (typeof DateTime !== "undefined" ? DateTime.monthShort : "Sep")
+                text: widget ? widget.monthStr : DateTime.monthShort
                 font.family: ThemeBackend.fontFamily
                 font.pixelSize: widget ? widget.s(widget.isCompact ? 9 : 10) : 10
                 font.weight: Font.Bold

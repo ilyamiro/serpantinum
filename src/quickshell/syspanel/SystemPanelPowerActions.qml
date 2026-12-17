@@ -80,7 +80,7 @@ RowLayout {
             Connections {
                 target: panel
                 function onVisibleChanged() {
-                    if (actionCapsule.chargingSoundHandle !== -1 && typeof Sounds !== "undefined") {
+                    if (actionCapsule.chargingSoundHandle !== -1) {
                         Sounds.stopSfx(actionCapsule.chargingSoundHandle);
                         actionCapsule.chargingSoundHandle = -1;
                     }
@@ -245,20 +245,18 @@ RowLayout {
                             I18n.t("syspanel.actions.hibernate_error_body")
                         ]);
                     } else if (!actionCapsule.triggered) {
-                        if (actionCapsule.chargingSoundHandle !== -1 && typeof Sounds !== "undefined") {
+                        if (actionCapsule.chargingSoundHandle !== -1) {
                             Sounds.stopSfx(actionCapsule.chargingSoundHandle);
                             actionCapsule.chargingSoundHandle = -1;
                         }
-                        if (typeof Sounds !== "undefined") {
-                            actionCapsule.chargingSoundHandle = Sounds.playUntilStopped("reusables/fillbutton/charge_loop.wav", 0.6, false);
-                        }
+                        actionCapsule.chargingSoundHandle = Sounds.playUntilStopped("reusables/fillbutton/charge_loop.wav", 0.6, false);
                         drainAnim.stop();
                         fillAnim.start();
                     }
                 }
                 onReleased: {
                     if (!isDisabled && !actionCapsule.triggered && actionCapsule.fillLevel < 1.0) {
-                        if (actionCapsule.chargingSoundHandle !== -1 && typeof Sounds !== "undefined") {
+                        if (actionCapsule.chargingSoundHandle !== -1) {
                             Sounds.stopSfx(actionCapsule.chargingSoundHandle);
                             actionCapsule.chargingSoundHandle = -1;
                         }
@@ -268,7 +266,7 @@ RowLayout {
                 }
                 onCanceled: {
                     if (!isDisabled && !actionCapsule.triggered) {
-                        if (actionCapsule.chargingSoundHandle !== -1 && typeof Sounds !== "undefined") {
+                        if (actionCapsule.chargingSoundHandle !== -1) {
                             Sounds.stopSfx(actionCapsule.chargingSoundHandle);
                             actionCapsule.chargingSoundHandle = -1;
                         }
@@ -284,13 +282,11 @@ RowLayout {
                 onFinished: {
                     actionCapsule.triggered = true;
                     actionCapsule.flashOpacity = 0.6;
-                    if (actionCapsule.chargingSoundHandle !== -1 && typeof Sounds !== "undefined") {
+                    if (actionCapsule.chargingSoundHandle !== -1) {
                         Sounds.stopSfx(actionCapsule.chargingSoundHandle);
                         actionCapsule.chargingSoundHandle = -1;
                     }
-                    if (typeof Sounds !== "undefined") {
-                        Sounds.playSfx("reusables/fillbutton/button.wav");
-                    }
+                    Sounds.playSfx("reusables/fillbutton/button.wav");
                     cardFlashAnim.start();
                     drainAnim.start();
                     ShellRouter.close("system");
@@ -306,7 +302,7 @@ RowLayout {
             Timer {
                 id: exitTimer; interval: 500
                 onTriggered: {
-                    if (actionCapsule.chargingSoundHandle !== -1 && typeof Sounds !== "undefined") {
+                    if (actionCapsule.chargingSoundHandle !== -1) {
                         Sounds.stopSfx(actionCapsule.chargingSoundHandle);
                         actionCapsule.chargingSoundHandle = -1;
                     }

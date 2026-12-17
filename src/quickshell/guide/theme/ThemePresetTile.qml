@@ -212,9 +212,7 @@ Rectangle {
             btnPopAnim.start();
             delegateContainer.flashOpacity = 0.15;
             btnFlashAnim.start();
-            if (typeof Sounds !== "undefined") {
-                Sounds.playSfx("reusables/clickbutton/click.wav");
-            }
+            Sounds.playSfx("reusables/clickbutton/click.wav");
             delegateContainer.tab.applyPreset(delegateContainer.modelData);
         }
     }

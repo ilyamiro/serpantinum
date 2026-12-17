@@ -317,7 +317,7 @@ ShellRoot {
                                 barWindow.snapReadyB = true;
                                 barWindow.snapRevB++;
                             }
-                            if (typeof Matugen !== "undefined" && typeof Matugen.generate === "function") {
+                            if (typeof Matugen.generate === "function") {
                                 Matugen.generate(barWindow.wpSnapshotPath, "", "", videoSnapshotProcess.targetPath);
                             }
                         }
@@ -408,7 +408,7 @@ ShellRoot {
                 }
 
                 function interruptWith(path, ttype) {
-                    if (typeof DesktopMenuController !== "undefined" && DesktopMenuController.isMenuShuffle) {
+                    if (DesktopMenuController.isMenuShuffle) {
                         let isTargetScreen = !DesktopMenuController.screen || !DesktopMenuController.screen.name || (barWindow.screen && DesktopMenuController.screen.name === barWindow.screen.name);
                         if (isTargetScreen) {
                             ttype = { type: 2, originX: DesktopMenuController.menuOriginX, originY: DesktopMenuController.menuOriginY };
@@ -516,7 +516,7 @@ ShellRoot {
                         chosenType = ttype;
                     }
 
-                    if (typeof DesktopMenuController !== "undefined" && DesktopMenuController.isMenuShuffle) {
+                    if (DesktopMenuController.isMenuShuffle) {
                         let isTargetScreen = !DesktopMenuController.screen || !DesktopMenuController.screen.name || (barWindow.screen && DesktopMenuController.screen.name === barWindow.screen.name);
                         if (isTargetScreen) {
                             fromMenu = true;
@@ -545,9 +545,7 @@ ShellRoot {
                         barWindow.transitionOriginY = 0.15 + Math.random() * 0.70;
                     }
 
-                    if (typeof DesktopMenuController !== "undefined") {
-                        DesktopMenuController.isMenuShuffle = false;
-                    }
+                    DesktopMenuController.isMenuShuffle = false;
 
                     let cleanPath = String(path).trim();
                     let slash = cleanPath.lastIndexOf("/");
@@ -572,7 +570,7 @@ ShellRoot {
                         videoSnapshotProcess.running = false;
                         videoSnapshotProcess.running = true;
                     } else {
-                        if (typeof Matugen !== "undefined" && typeof Matugen.generate === "function") {
+                        if (typeof Matugen.generate === "function") {
                             Matugen.generate(cleanPath);
                         }
                     }

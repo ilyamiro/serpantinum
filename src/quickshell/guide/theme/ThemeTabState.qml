@@ -150,7 +150,7 @@ GuideTab {
         return result;
     }
 
-    readonly property var matugenColors: (typeof ThemeBackend !== "undefined" && ThemeBackend.matugenColors) ? ThemeBackend.matugenColors : ({})
+    readonly property var matugenColors: ThemeBackend.matugenColors ? ThemeBackend.matugenColors : ({})
     readonly property color prevMatugenBase: (matugenColors && matugenColors.base) ? matugenColors.base : ThemeBackend.base
     readonly property color prevMatugenText: (matugenColors && matugenColors.text) ? matugenColors.text : ThemeBackend.text
     readonly property color prevMatugenBlue: (matugenColors && matugenColors.blue) ? matugenColors.blue : ThemeBackend.blue
@@ -272,7 +272,7 @@ GuideTab {
                         PresetCache.systemPresets = themeTabRoot.systemPresets;
                         PresetCache.userPresets = usr;
                     }
-                } catch(e) {}
+                } catch (e) { console.warn("ThemeTabState: parsing presets failed", e); }
             }
         }
     }
@@ -322,9 +322,7 @@ GuideTab {
 
     function setBorderRadius(val) {
         themeCfg.set("borderRadius", val);
-        if (typeof ThemeBackend !== "undefined") {
-            ThemeBackend.reloadColors();
-        }
+        ThemeBackend.reloadColors();
     }
 
     function setBorderRadiusDebounced(val) {
@@ -410,25 +408,23 @@ GuideTab {
         AppTheming.requestColorSchemeSync();
 
         if (isMatugen) {
-            if (typeof ThemeBackend !== "undefined") {
-                let applied = (typeof ThemeBackend.applyMatugenColors === "function") && ThemeBackend.applyMatugenColors();
-                if (!applied && themeTabRoot.matugenColors && Object.keys(themeTabRoot.matugenColors).length > 0) {
-                    ThemeBackend.applyColorObject(themeTabRoot.matugenColors.colors || themeTabRoot.matugenColors);
-                }
+            let applied = (typeof ThemeBackend.applyMatugenColors === "function") && ThemeBackend.applyMatugenColors();
+            if (!applied && themeTabRoot.matugenColors && Object.keys(themeTabRoot.matugenColors).length > 0) {
+                ThemeBackend.applyColorObject(themeTabRoot.matugenColors.colors || themeTabRoot.matugenColors);
             }
 
             if (themeTabRoot.currentWallpaperPath && themeTabRoot.currentWallpaperPath !== "") {
-                if (typeof Matugen !== "undefined" && typeof Matugen.generate === "function") {
+                if (typeof Matugen.generate === "function") {
                     Matugen.generate(themeTabRoot.currentWallpaperPath, themeTabRoot.currentMode, themeSettings.schemeType);
                 }
-            } else if (typeof ThemeBackend !== "undefined") {
+            } else {
                 ThemeBackend.reloadColors();
             }
         } else {
-            if (typeof ThemeBackend !== "undefined" && typeof ThemeBackend.applyColorObject === "function") {
+            if (typeof ThemeBackend.applyColorObject === "function") {
                 ThemeBackend.applyColorObject(modelData.colors);
             }
-            if (typeof Matugen !== "undefined" && typeof Matugen.generateFromStatic === "function") {
+            if (typeof Matugen.generateFromStatic === "function") {
                 Matugen.generateFromStatic(modelData.colors, themeTabRoot.currentMode);
             }
         }

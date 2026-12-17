@@ -117,7 +117,7 @@ GuideTab {
     onCurrentScreenshotDirChanged: listCurrentScreenshotDir()
 
     function updateScreenshotDir(value) {
-        if (typeof Config !== "undefined" && !Config.dataReady) return;
+        if (!Config.dataReady) return;
         rootCfg.set("screenshotDir", value);
     }
 
@@ -127,7 +127,7 @@ GuideTab {
     }
 
     function updateCaptureOnRelease(value) {
-        if (typeof Config !== "undefined" && !Config.dataReady) return;
+        if (!Config.dataReady) return;
         generalCfg.set("screenshotCaptureOnRelease", value);
     }
 

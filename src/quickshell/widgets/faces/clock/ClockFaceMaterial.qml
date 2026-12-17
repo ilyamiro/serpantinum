@@ -23,14 +23,14 @@ Item {
     readonly property bool christmasRunning: Festive.decorations && root.visible && !root.previewMode
 
     readonly property string hoursStr: {
-        if (typeof DateTime !== "undefined" && DateTime.hour !== undefined && String(DateTime.hour) !== "") {
+        if (DateTime.hour !== undefined && String(DateTime.hour) !== "") {
             return String(DateTime.hour).padStart(2, "0");
         }
         return String(new Date().getHours()).padStart(2, "0");
     }
 
     readonly property string minutesStr: {
-        if (typeof DateTime !== "undefined" && DateTime.minute !== undefined && String(DateTime.minute) !== "") {
+        if (DateTime.minute !== undefined && String(DateTime.minute) !== "") {
             return String(DateTime.minute).padStart(2, "0");
         }
         return String(new Date().getMinutes()).padStart(2, "0");

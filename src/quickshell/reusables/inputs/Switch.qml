@@ -292,9 +292,7 @@ Item {
                             btnPopAnim.start();
                             root.flashOpacity = 0.2;
                             btnFlashAnim.start();
-                            if (typeof Sounds !== "undefined") {
-                                Sounds.playSfx(root.switchSound);
-                            }
+                            Sounds.playSfx(root.switchSound);
                             root.clicked();
                         }
                     }

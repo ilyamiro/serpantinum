@@ -80,10 +80,10 @@ Item {
     }
 
     function getEffectiveBackgroundColor() {
-        let baseBg = (typeof ThemeBackend !== "undefined" && ThemeBackend.surface0) ? ThemeBackend.surface0 : Qt.color("#313244");
+        let baseBg = ThemeBackend.surface0 ? ThemeBackend.surface0 : Qt.color("#313244");
         if (Lyrics.isMediaActive && Boolean(MprisController.artUrl)) {
-            let artCol = (typeof MprisController !== "undefined" && (MprisController.dominantColor || MprisController.backgroundColor)) ? (MprisController.dominantColor || MprisController.backgroundColor) : "";
-            let crust = (typeof ThemeBackend !== "undefined" && ThemeBackend.crust) ? ThemeBackend.crust : Qt.color("#11111b");
+            let artCol = ((MprisController.dominantColor || MprisController.backgroundColor)) ? (MprisController.dominantColor || MprisController.backgroundColor) : "";
+            let crust = ThemeBackend.crust ? ThemeBackend.crust : Qt.color("#11111b");
             if (artCol) {
                 let c = Qt.color(artCol);
                 return Qt.rgba(
@@ -104,12 +104,10 @@ Item {
     }
 
     function getThemePrimaryColor() {
-        if (typeof ThemeBackend !== "undefined") {
-            if (ThemeBackend.primary) return Qt.color(ThemeBackend.primary);
-            if (ThemeBackend.blue) return Qt.color(ThemeBackend.blue);
-            if (ThemeBackend.mauve) return Qt.color(ThemeBackend.mauve);
-        }
-        if (typeof MprisController !== "undefined" && MprisController.primaryColor) {
+        if (ThemeBackend.primary) return Qt.color(ThemeBackend.primary);
+        if (ThemeBackend.blue) return Qt.color(ThemeBackend.blue);
+        if (ThemeBackend.mauve) return Qt.color(ThemeBackend.mauve);
+        if (MprisController.primaryColor) {
             return Qt.color(MprisController.primaryColor);
         }
         return Qt.color("#89b4fa");
@@ -180,24 +178,22 @@ Item {
             }
         }
 
-        if (typeof ThemeBackend !== "undefined") {
-            let palette = [
-                ThemeBackend.peach,
-                ThemeBackend.yellow,
-                ThemeBackend.teal,
-                ThemeBackend.green,
-                ThemeBackend.sapphire,
-                ThemeBackend.mauve,
-                ThemeBackend.pink
-            ];
-            for (let i = 0; i < palette.length; i++) {
-                if (!palette[i]) continue;
-                let c = Qt.color(palette[i]);
-                let cr = getContrastRatio(c, bg);
-                let sim = areColorsTooSimilar(c, bg);
-                if (cr >= 5.0 && !sim) {
-                    return c;
-                }
+        let palette = [
+            ThemeBackend.peach,
+            ThemeBackend.yellow,
+            ThemeBackend.teal,
+            ThemeBackend.green,
+            ThemeBackend.sapphire,
+            ThemeBackend.mauve,
+            ThemeBackend.pink
+        ];
+        for (let i = 0; i < palette.length; i++) {
+            if (!palette[i]) continue;
+            let c = Qt.color(palette[i]);
+            let cr = getContrastRatio(c, bg);
+            let sim = areColorsTooSimilar(c, bg);
+            if (cr >= 5.0 && !sim) {
+                return c;
             }
         }
 
@@ -377,7 +373,7 @@ Item {
                     horizontalPadding: Scaler.s(14)
                     cornerRadius: Scaler.s(8)
                     buttonIcon: "󰈔"
-                    buttonText: typeof I18n !== "undefined" ? I18n.t("music.select_local_file", "Select a local file") : "Select a local file"
+                    buttonText: I18n.t("music.select_local_file", "Select a local file")
                     iconFontSize: Scaler.s(14)
                     textFontSize: Scaler.s(11)
                     accentColor: Festive.decorations ? Qt.tint(ThemeBackend.surface0, Qt.rgba(Festive.green.r, Festive.green.g, Festive.green.b, 0.28)) : ThemeBackend.surface0

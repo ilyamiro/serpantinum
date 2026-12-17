@@ -20,24 +20,24 @@ BarFaceBase {
 
     property bool showDate: {
         let dummy = configRevision;
-        if (typeof Config !== "undefined" && Config.rawSettings && Config.rawSettings.bar) {
+        if (Config.rawSettings && Config.rawSettings.bar) {
             if (Config.rawSettings.bar.timeShowDate !== undefined) return Boolean(Config.rawSettings.bar.timeShowDate);
             if (Config.rawSettings.bar.showDate !== undefined) return Boolean(Config.rawSettings.bar.showDate);
         }
         return true;
     }
 
-    readonly property string timeStr: (typeof DateTime !== "undefined" && DateTime.time) ? DateTime.time : (isVertical ? "14:28" : "")
-    readonly property string timeOnlyStr: (typeof DateTime !== "undefined" && DateTime.timeOnly) ? DateTime.timeOnly : (isVertical ? "14:28" : "")
-    readonly property string hourStr: (typeof DateTime !== "undefined" && DateTime.hours) ? DateTime.hours : "14"
-    readonly property string minuteStr: (typeof DateTime !== "undefined" && DateTime.minutes) ? DateTime.minutes : "28"
-    readonly property string secondStr: (typeof DateTime !== "undefined" && DateTime.seconds) ? DateTime.seconds : ""
-    readonly property string ampmStr: (typeof DateTime !== "undefined" && DateTime.ampm) ? DateTime.ampm : ""
-    readonly property string timeAmPmStr: (typeof DateTime !== "undefined" && DateTime.amPm) ? DateTime.amPm : ""
-    readonly property string dayStr: (typeof DateTime !== "undefined" && DateTime.day) ? DateTime.day : "18"
-    readonly property string monthStr: (typeof DateTime !== "undefined" && DateTime.monthShort) ? DateTime.monthShort : "Sep"
-    readonly property string weekdayStr: (typeof DateTime !== "undefined" && DateTime.weekdayShort) ? DateTime.weekdayShort : ""
-    readonly property string fullDateStr: (typeof DateTime !== "undefined" && DateTime.fullDate) ? DateTime.fullDate : (isVertical ? "Fri, Sep 18" : "")
+    readonly property string timeStr: DateTime.time ? DateTime.time : (isVertical ? "14:28" : "")
+    readonly property string timeOnlyStr: DateTime.timeOnly ? DateTime.timeOnly : (isVertical ? "14:28" : "")
+    readonly property string hourStr: DateTime.hours ? DateTime.hours : "14"
+    readonly property string minuteStr: DateTime.minutes ? DateTime.minutes : "28"
+    readonly property string secondStr: DateTime.seconds ? DateTime.seconds : ""
+    readonly property string ampmStr: DateTime.ampm ? DateTime.ampm : ""
+    readonly property string timeAmPmStr: DateTime.amPm ? DateTime.amPm : ""
+    readonly property string dayStr: DateTime.day ? DateTime.day : "18"
+    readonly property string monthStr: DateTime.monthShort ? DateTime.monthShort : "Sep"
+    readonly property string weekdayStr: DateTime.weekdayShort ? DateTime.weekdayShort : ""
+    readonly property string fullDateStr: DateTime.fullDate ? DateTime.fullDate : (isVertical ? "Fri, Sep 18" : "")
     property int typeInIndex: 0
     property string dateStr: fullDateStr.substring(0, typeInIndex)
 

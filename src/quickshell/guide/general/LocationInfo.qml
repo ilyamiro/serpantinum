@@ -7,14 +7,14 @@ import "../../reusables"
 GuideModal {
     id: locationInfoRoot
 
-    title: typeof I18n !== "undefined" ? I18n.t("guide.general.location.popup_title", "Location information") : "Location information"
+    title: I18n.t("guide.general.location.popup_title", "Location information")
     preferredWidth: s(560)
     height: s(640)
     padding: s(20)
     cornerRadius: ThemeBackend.borderRadius
     contentSpacing: s(12)
 
-    readonly property var locationModel: (typeof Location !== "undefined" && Location.entries) ? Location.entries : []
+    readonly property var locationModel: Location.entries ? Location.entries : []
 
     Rectangle {
         Layout.fillWidth: true

@@ -204,7 +204,7 @@ MusicPlayerState {
             if (!parsed.pending) {
                 root.savedEqData = Object.assign({}, parsed);
             }
-        } catch(e) {}
+        } catch (e) { console.warn("MusicEqualizerState: parsing equalizer state failed", e); }
     }
 
     FileView {

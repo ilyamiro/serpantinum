@@ -9,11 +9,11 @@ Item {
     id: root
 
     readonly property bool hasBattery: Boolean(UPower.displayDevice.ready && UPower.displayDevice.isLaptopBattery && UPower.displayDevice.isPresent)
-    readonly property bool isDesktop: UPower.displayDevice.ready ? !root.hasBattery : (typeof SystemInfo !== "undefined" ? SystemInfo.isDesktop : true)
+    readonly property bool isDesktop: UPower.displayDevice.ready ? !root.hasBattery : SystemInfo.isDesktop
     readonly property int batteryPercentage: (UPower.displayDevice.ready && root.hasBattery) ? Math.round(UPower.displayDevice.percentage * 100) : 0
     readonly property bool isCharging: root.hasBattery && UPower.displayDevice.ready && (UPower.displayDevice.state === UPowerDeviceState.Charging || UPower.displayDevice.state === UPowerDeviceState.FullyCharged)
     readonly property string stateFilePath: {
-        let base = (typeof Caching !== "undefined" && Caching.runDir) ? Caching.getRunDir() : "/tmp/serpantinum";
+        let base = Caching.runDir ? Caching.getRunDir() : "/tmp/serpantinum";
         return base + "/battery_notif_state.json";
     }
 
@@ -176,7 +176,7 @@ Item {
     }
 
     function checkBattery() {
-        if (!root.hasBattery || root.isDesktop || !UPower.displayDevice.ready || (typeof I18n !== "undefined" && !I18n.isReady)) return;
+        if (!root.hasBattery || root.isDesktop || !UPower.displayDevice.ready || (!I18n.isReady)) return;
 
         let pct = root.batteryPercentage;
         let state = UPower.displayDevice.state;
@@ -263,7 +263,7 @@ Item {
     }
 
     Connections {
-        target: (typeof I18n !== "undefined") ? I18n : null
+        target: I18n
         function onLanguageChanged() { root.checkBattery(); }
     }
 

@@ -91,9 +91,7 @@ HostedPanel {
         }
         if (window._lastTabIndex !== newIndex) {
             window._lastTabIndex = newIndex;
-            if (typeof Sounds !== "undefined") {
-                Sounds.playSfx("reusables/switch/sfx.wav");
-            }
+            Sounds.playSfx("reusables/switch/sfx.wav");
         }
     }
 

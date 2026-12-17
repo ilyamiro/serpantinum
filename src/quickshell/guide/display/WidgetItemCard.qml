@@ -27,7 +27,7 @@ Rectangle {
     }
 
     property string wType: modelData.wType || modelData.type || "time"
-    property var typeInfo: (typeof WidgetRegistry !== "undefined" && WidgetRegistry.types && WidgetRegistry.types[wType]) ? WidgetRegistry.types[wType] : null
+    property var typeInfo: (WidgetRegistry.types && WidgetRegistry.types[wType]) ? WidgetRegistry.types[wType] : null
 
     RowLayout {
         anchors.fill: parent

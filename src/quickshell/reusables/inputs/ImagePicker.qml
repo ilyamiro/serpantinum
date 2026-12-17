@@ -9,8 +9,8 @@ FilePicker {
     preferredWidth: Scaler.s(1180)
     previewWidth: Scaler.s(440)
     titleText: videoOnly
-        ? (typeof I18n !== "undefined" ? I18n.t("guide.file_picker.video_title", "Choose video") : "Choose video")
-        : (typeof I18n !== "undefined" ? I18n.t("guide.file_picker.title") : "Choose image")
+        ? (I18n.t("guide.file_picker.video_title", "Choose video"))
+        : (I18n.t("guide.file_picker.title"))
     fileIcon: videoOnly ? "󰕧" : "󰋩"
     property bool allowVideo: false
     property bool videoOnly: false
@@ -20,9 +20,9 @@ FilePicker {
     showPreview: true
 
     extraPlaces: videoOnly ? [
-        { name: typeof I18n !== "undefined" ? I18n.t("guide.file_picker.places.videos", "Videos") : "Videos", icon: "󰕧", path: "file://" + Caching.xdgVideosDir }
+        { name: I18n.t("guide.file_picker.places.videos", "Videos"), icon: "󰕧", path: "file://" + Caching.xdgVideosDir }
     ] : [
-        { name: typeof I18n !== "undefined" ? I18n.t("guide.file_picker.places.pictures", "Pictures") : "Pictures", icon: "󰋩", path: "file://" + Caching.xdgPicturesDir }
+        { name: I18n.t("guide.file_picker.places.pictures", "Pictures"), icon: "󰋩", path: "file://" + Caching.xdgPicturesDir }
     ]
 
     property bool showCircleMask: false

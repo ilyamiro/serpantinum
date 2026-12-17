@@ -133,9 +133,7 @@ Item {
                 btnPopAnim.start();
                 root.flashOpacity = 0.4;
                 btnFlashAnim.start();
-                if (typeof Sounds !== "undefined") {
-                    Sounds.playSfx(root.clickSound);
-                }
+                Sounds.playSfx(root.clickSound);
                 root.clicked();
                 root.triggered();
             }

@@ -18,7 +18,7 @@ SearchableListPicker {
 
     function loadAllDesktopApps() {
         let list = [];
-        if (typeof DesktopEntries !== "undefined" && DesktopEntries.applications && DesktopEntries.applications.values) {
+        if (DesktopEntries.applications && DesktopEntries.applications.values) {
             let entries = DesktopEntries.applications.values;
             for (let i = 0; i < entries.length; i++) {
                 let e = entries[i];
@@ -65,7 +65,7 @@ SearchableListPicker {
     }
 
     Connections {
-        target: (typeof DesktopEntries !== "undefined" && DesktopEntries.applications) ? DesktopEntries.applications : null
+        target: DesktopEntries.applications ? DesktopEntries.applications : null
         function onValuesChanged() {
             if (appPicker.opened) appPicker.loadAllDesktopApps();
         }

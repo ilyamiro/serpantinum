@@ -35,18 +35,16 @@ Singleton {
     property bool _started: false
     property string _lastNotifiedKey: ""
 
-    readonly property string engineScript: (typeof Caching !== "undefined" && Caching.serpantinumDir)
+    readonly property string engineScript: Caching.serpantinumDir
         ? (Caching.serpantinumDir + "/scripts/update/engine.py")
         : ""
-    readonly property string terminalScript: (typeof Caching !== "undefined" && Caching.serpantinumDir)
+    readonly property string terminalScript: Caching.serpantinumDir
         ? (Caching.serpantinumDir + "/scripts/update/open_terminal.sh")
         : ""
-    readonly property string cliPath: (typeof Caching !== "undefined" && Caching.serpantinumDir)
+    readonly property string cliPath: Caching.serpantinumDir
         ? (Caching.serpantinumDir + "/../bin/serpantinum")
         : "serpantinum"
-    readonly property string updateStateDir: (typeof Caching !== "undefined")
-        ? (Caching.stateDir + "/update")
-        : ""
+    readonly property string updateStateDir: (Caching.stateDir + "/update")
     readonly property int checkIntervalMs: {
         let raw = Quickshell.env("SERPANTINUM_UPDATE_CHECK_INTERVAL");
         let secs = raw ? parseFloat(raw) : 3600;
@@ -99,7 +97,7 @@ Singleton {
     }
 
     function _openAboutTab() {
-        let serpDir = (typeof Caching !== "undefined" && Caching.serpantinumDir) ? Caching.serpantinumDir : "";
+        let serpDir = Caching.serpantinumDir ? Caching.serpantinumDir : "";
         if (serpDir) {
             Quickshell.execDetached(["bash", "-c", "[ -f \"$1/scripts/settings.sh\" ] && exec bash \"$1/scripts/settings.sh\" open about", "_", serpDir]);
         }
@@ -292,7 +290,7 @@ Singleton {
     }
 
     function launcherTerminalCommand() {
-        let launcher = (typeof Config !== "undefined" && Config.rawSettings) ? Config.rawSettings.launcher : null;
+        let launcher = Config.rawSettings ? Config.rawSettings.launcher : null;
         if (launcher && launcher.terminalCommand !== undefined && launcher.terminalCommand !== null) {
             return String(launcher.terminalCommand);
         }
@@ -359,7 +357,7 @@ Singleton {
 
     FileView {
         id: pkgVersionFileView
-        path: (typeof Caching !== "undefined" && Caching.serpantinumDir ? Caching.serpantinumDir : "") + "/version.txt"
+        path: (Caching.serpantinumDir ? Caching.serpantinumDir : "") + "/version.txt"
         onFileChanged: pkgVersionFileView.reload()
         onLoaded: {
             let content = this.text();
@@ -374,7 +372,7 @@ Singleton {
 
     FileView {
         id: versionFileView
-        path: (typeof Caching !== "undefined" ? Caching.stateDir : "") + "/version"
+        path: Caching.stateDir + "/version"
         onFileChanged: versionFileView.reload()
         onLoaded: {
             let content = this.text();
@@ -406,7 +404,7 @@ Singleton {
             try {
                 let parsed = JSON.parse(raw);
                 root.applyStatusObject(parsed);
-            } catch (e) {}
+            } catch (e) { console.warn("Updater: parsing status file failed", e); }
         }
     }
 
@@ -502,7 +500,7 @@ Singleton {
                 if (!out) return;
                 try {
                     root.applyStatusObject(JSON.parse(out));
-                } catch (e) {}
+                } catch (e) { console.warn("Updater: parsing status failed", e); }
             }
         }
     }
@@ -517,7 +515,7 @@ Singleton {
                 if (!out) return;
                 try {
                     root.applyStatusObject(JSON.parse(out));
-                } catch (e) {}
+                } catch (e) { console.warn("Updater: parsing check result failed", e); }
             }
         }
         onExited: function(code, status) {

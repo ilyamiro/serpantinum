@@ -85,9 +85,7 @@ Rectangle {
                 accentColor: monWidgetCard.showPresets ? ThemeBackend.surface2 : ThemeBackend.surface0
                 textColor: ThemeBackend.text
                 onClicked: {
-                    if (typeof Sounds !== "undefined") {
-                        Sounds.playSfx("reusables/clickbutton/click.wav");
-                    }
+                    Sounds.playSfx("reusables/clickbutton/click.wav");
                     monWidgetCard.showPresets = !monWidgetCard.showPresets;
                     if (monWidgetCard.showPresets) monWidgetCard.tab.reloadPresets();
                 }

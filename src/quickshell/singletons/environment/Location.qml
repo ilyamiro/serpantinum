@@ -7,7 +7,7 @@ import "../../"
 Item {
     id: root
 
-    property var locationData: (typeof Config !== "undefined" && Config.rawSettings && Config.rawSettings.general && Config.rawSettings.general.location) ? Config.rawSettings.general.location : ({})
+    property var locationData: (Config.rawSettings && Config.rawSettings.general && Config.rawSettings.general.location) ? Config.rawSettings.general.location : ({})
     property bool isDetecting: false
 
     function cleanPlace(value) {
@@ -53,7 +53,7 @@ Item {
     signal locationUpdated()
 
     Connections {
-        target: typeof Config !== "undefined" ? Config : null
+        target: Config
         function onSettingsLoaded() {
             let gs = Config.getSetting("general", {});
             root.locationData = gs && gs.location ? gs.location : {};
@@ -108,7 +108,7 @@ Item {
     }
 
     Component.onCompleted: {
-        if (typeof Config !== "undefined" && Config.dataReady) {
+        if (Config.dataReady) {
             let gs = Config.getSetting("general", {});
             if (gs && gs.location) {
                 root.locationData = gs.location;

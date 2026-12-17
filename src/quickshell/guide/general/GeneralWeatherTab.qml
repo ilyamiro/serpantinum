@@ -63,7 +63,7 @@ GuideTab {
     readonly property var weatherAlerts: alertsCfg.values
     readonly property bool alertsOn: Boolean(weatherAlerts.enabled)
     readonly property bool quietOn: alertsOn && Boolean(weatherAlerts.quietHours)
-    readonly property bool govAvailable: typeof GovAlerts !== "undefined"
+    readonly property bool govAvailable: true
 
     readonly property var forecastKinds: [
         { key: "rain_soon", title: "Rain soon", desc: "Rain is expected within the next few hours" },
@@ -83,7 +83,7 @@ GuideTab {
     ]
 
     function setAlert(key, value) {
-        if (typeof Config !== "undefined" && !Config.dataReady) return;
+        if (!Config.dataReady) return;
         alertsCfg.set(key, value);
     }
 
@@ -143,12 +143,10 @@ GuideTab {
                         onValueChanged: {
                             let val = Math.round(value);
                             if (val !== weatherTabRoot.weatherInterval && val >= 1) {
-                                if (typeof Config === "undefined" || Config.dataReady) {
+                                if (Config.dataReady) {
                                     generalCfg.set("weatherInterval", val);
                                 }
-                                if (typeof Weather !== "undefined") {
-                                    Weather.refreshInterval = val * 60000;
-                                }
+                                Weather.refreshInterval = val * 60000;
                             }
                         }
                     }
@@ -182,12 +180,10 @@ GuideTab {
                         fontPixelSize: rootObj.s(11)
                         onValueChanged: function(index, value) {
                             let u = weatherTabRoot.weatherUnitCodes[index];
-                            if (typeof Config === "undefined" || Config.dataReady) {
+                            if (Config.dataReady) {
                                 generalCfg.set("weatherUnit", u);
                             }
-                            if (typeof Weather !== "undefined") {
-                                Weather.unit = u;
-                            }
+                            Weather.unit = u;
                         }
                     }
                 }

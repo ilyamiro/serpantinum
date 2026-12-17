@@ -147,10 +147,10 @@ Variants {
 
             property var rawDockSettings: {
                 let dummy = configRevision;
-                if (typeof Config !== "undefined" && Config.rawSettings && Config.rawSettings.dock) {
+                if (Config.rawSettings && Config.rawSettings.dock) {
                     return Config.rawSettings.dock;
                 }
-                if (typeof Config !== "undefined" && typeof Config.getSetting === "function") {
+                if (typeof Config.getSetting === "function") {
                     return Config.getSetting("dock", defaultDockSettings);
                 }
                 return defaultDockSettings;
@@ -179,7 +179,7 @@ Variants {
             property bool isDockActive: dockEnabled && (dockItemCount > 0 || dockEditMode)
 
             property real dockOuterCornerRadius: {
-                let br = (typeof ThemeBackend !== "undefined" && ThemeBackend.borderRadius !== undefined) ? ThemeBackend.borderRadius : 8;
+                let br = (ThemeBackend.borderRadius !== undefined) ? ThemeBackend.borderRadius : 8;
                 return br <= 16 ? br * 2 : Math.min(32, 32 - 16 * Math.exp(-(br - 16) / 12));
             }
 
@@ -325,7 +325,7 @@ Variants {
             }
 
             Connections {
-                target: (typeof Config !== "undefined") ? Config : null
+                target: Config
                 function onDataReadyChanged() { floatingWidget.configRevision++; }
                 function onRawSettingsChanged() { floatingWidget.configRevision++; }
             }

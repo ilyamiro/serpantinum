@@ -8,25 +8,25 @@ Item {
     id: root
 
     property int refreshInterval: {
-        let gs = (typeof Config !== "undefined" && typeof Config.peekSetting === "function")
+        let gs = (typeof Config.peekSetting === "function")
             ? Config.peekSetting("general", {})
-            : ((typeof Config !== "undefined" && Config.rawSettings) ? Config.rawSettings.general : null);
+            : (Config.rawSettings ? Config.rawSettings.general : null);
         let mins = (gs && gs.weatherInterval !== undefined) ? Number(gs.weatherInterval) : 30;
         return (!isNaN(mins) && mins > 0 ? mins : 30) * 60000;
     }
     property string unit: {
-        let gs = (typeof Config !== "undefined" && typeof Config.peekSetting === "function")
+        let gs = (typeof Config.peekSetting === "function")
             ? Config.peekSetting("general", {})
-            : ((typeof Config !== "undefined" && Config.rawSettings) ? Config.rawSettings.general : null);
+            : (Config.rawSettings ? Config.rawSettings.general : null);
         return (gs && gs.weatherUnit !== undefined) ? gs.weatherUnit : "metric";
     }
     property var customLocation: null
 
     readonly property var activeLocation: customLocation !== null 
         ? customLocation 
-        : ((typeof Location !== "undefined" && Location.locationData && Object.keys(Location.locationData).length > 0) 
+        : ((Location.locationData && Object.keys(Location.locationData).length > 0) 
             ? Location.locationData 
-            : ((typeof Config !== "undefined" && Config.rawSettings && Config.rawSettings.general && Config.rawSettings.general.location) 
+            : ((Config.rawSettings && Config.rawSettings.general && Config.rawSettings.general.location) 
                 ? Config.rawSettings.general.location 
                 : null))
 
@@ -37,7 +37,7 @@ Item {
     property int currentIsDay: 1
     property string currentTemp: ""
     property string currentTempFormatted: "--°"
-    property string currentHex: (typeof ThemeBackend !== "undefined" && ThemeBackend.yellow) ? ThemeBackend.yellow.toString() : "#f9e2af"
+    property string currentHex: ThemeBackend.yellow ? ThemeBackend.yellow.toString() : "#f9e2af"
     property string unitSym: "°C"
     property real latitude: 0.0
     property real longitude: 0.0
@@ -66,19 +66,19 @@ Item {
     }
 
     Connections {
-        target: typeof Location !== "undefined" ? Location : null
+        target: Location
         function onLocationUpdated() {
             root.checkLocationUpdate();
         }
     }
 
     Connections {
-        target: typeof Config !== "undefined" ? Config : null
+        target: Config
         function onSettingsLoaded() {
             root.checkLocationUpdate();
-            let gs = (typeof Config !== "undefined" && typeof Config.peekSetting === "function")
+            let gs = (typeof Config.peekSetting === "function")
                 ? Config.peekSetting("general", {})
-                : ((typeof Config !== "undefined" && Config.rawSettings) ? Config.rawSettings.general : null);
+                : (Config.rawSettings ? Config.rawSettings.general : null);
             if (gs) {
                 if (gs.weatherInterval !== undefined) {
                     let mins = Number(gs.weatherInterval);
@@ -98,7 +98,7 @@ Item {
         if (root.customLocation !== null) {
             return JSON.stringify(root.customLocation);
         }
-        if (typeof Location !== "undefined" && Location.hasValidCoordinates) {
+        if (Location.hasValidCoordinates) {
             return Location.fingerprint;
         }
         return JSON.stringify(root.activeLocation || {});
@@ -246,12 +246,12 @@ Item {
 
     Component.onCompleted: {
         root._lastLocationFingerprint = root.currentLocationFingerprint();
-        if (typeof Location !== "undefined" && Location.hasValidCoordinates) {
+        if (Location.hasValidCoordinates) {
             root.latitude = Location.coordinates.lat;
             root.longitude = Location.coordinates.lon;
         }
         root._lastUnit = root.unit;
-        if (typeof Config !== "undefined" && Config.dataReady) {
+        if (Config.dataReady) {
             root.refresh(false);
         }
     }

@@ -24,7 +24,7 @@ GuideTab {
     property real pendingMonScaleVal: 1.0
 
     readonly property string detectedCity: {
-        if (typeof Location !== "undefined" && Location.city && Location.city !== "Unknown") {
+        if (Location.city && Location.city !== "Unknown") {
             return Location.city;
         }
         let genSet = Config.getSetting("general", {});
@@ -35,7 +35,7 @@ GuideTab {
     }
 
     readonly property real detectedLat: {
-        if (typeof Location !== "undefined" && Location.latitude !== undefined && Location.latitude !== 0) {
+        if (Location.latitude !== undefined && Location.latitude !== 0) {
             return Location.latitude;
         }
         let genSet = Config.getSetting("general", {});
@@ -46,7 +46,7 @@ GuideTab {
     }
 
     readonly property real detectedLon: {
-        if (typeof Location !== "undefined" && Location.longitude !== undefined && Location.longitude !== 0) {
+        if (Location.longitude !== undefined && Location.longitude !== 0) {
             return Location.longitude;
         }
         let genSet = Config.getSetting("general", {});
@@ -57,12 +57,10 @@ GuideTab {
     }
 
     readonly property bool is24Hour: {
-        if (typeof DateTime !== "undefined") {
-            if (typeof DateTime.is24Hour === "boolean") return DateTime.is24Hour;
-            if (typeof DateTime.use24Hour === "boolean") return DateTime.use24Hour;
-            if (typeof DateTime.clock24 === "boolean") return DateTime.clock24;
-            if (typeof DateTime.clock24h === "boolean") return DateTime.clock24h;
-        }
+        if (typeof DateTime.is24Hour === "boolean") return DateTime.is24Hour;
+        if (typeof DateTime.use24Hour === "boolean") return DateTime.use24Hour;
+        if (typeof DateTime.clock24 === "boolean") return DateTime.clock24;
+        if (typeof DateTime.clock24h === "boolean") return DateTime.clock24h;
         let dtSet = Config.getSetting("datetime", {});
         if (typeof dtSet.clock24 === "boolean") return dtSet.clock24;
         if (typeof dtSet.clock24h === "boolean") return dtSet.clock24h;
@@ -501,7 +499,7 @@ GuideTab {
     }
 
     Connections {
-        target: typeof Location !== "undefined" ? Location : null
+        target: Location
         enabled: displayTabRoot.visible
         function onLocationUpdated() {
             displayTabRoot.refreshDisplaySettings();
@@ -509,7 +507,7 @@ GuideTab {
     }
 
     Connections {
-        target: typeof Gamma !== "undefined" ? Gamma : null
+        target: Gamma
         enabled: displayTabRoot.visible
         ignoreUnknownSignals: true
         function onSettingsChanged() {

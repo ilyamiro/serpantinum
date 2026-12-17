@@ -18,7 +18,7 @@ PanelWindow {
     readonly property real effectiveWindowHeight: dockWindow.height > 0 ? dockWindow.height : screenHeight
 
     Connections {
-        target: (typeof Config !== "undefined") ? Config : null
+        target: Config
         function onDataReadyChanged() { dockWindow.configRevision++; }
         function onRawSettingsChanged() { dockWindow.configRevision++; }
     }
@@ -56,10 +56,10 @@ PanelWindow {
 
     property var rawDockSettings: {
         let dummy = configRevision;
-        if (typeof Config !== "undefined" && Config.rawSettings && Config.rawSettings.dock) {
+        if (Config.rawSettings && Config.rawSettings.dock) {
             return Config.rawSettings.dock;
         }
-        if (typeof Config !== "undefined" && typeof Config.getSetting === "function") {
+        if (typeof Config.getSetting === "function") {
             return Config.getSetting("dock", defaultDockSettings);
         }
         return defaultDockSettings;
@@ -71,7 +71,7 @@ PanelWindow {
         let val = undefined;
         if (rawDockSettings && rawDockSettings.onTop !== undefined) {
             val = rawDockSettings.onTop;
-        } else if (typeof Config !== "undefined" && Config.rawSettings && Config.rawSettings["dock.onTop"] !== undefined) {
+        } else if (Config.rawSettings && Config.rawSettings["dock.onTop"] !== undefined) {
             val = Config.rawSettings["dock.onTop"];
         }
         if (val === undefined || val === null) return true;
@@ -88,7 +88,7 @@ PanelWindow {
         if (rawDockSettings) {
             val = rawDockSettings.exclusive !== undefined ? rawDockSettings.exclusive : rawDockSettings.exclusiveMode;
         }
-        if (val === undefined && typeof Config !== "undefined" && Config.rawSettings) {
+        if (val === undefined && Config.rawSettings) {
             val = Config.rawSettings["dock.exclusive"] !== undefined ? Config.rawSettings["dock.exclusive"] : Config.rawSettings["dock.exclusiveMode"];
         }
         if (val === undefined || val === null) return false;
@@ -101,7 +101,7 @@ PanelWindow {
         let val = undefined;
         if (rawDockSettings && rawDockSettings.smartAutohide !== undefined) {
             val = rawDockSettings.smartAutohide;
-        } else if (typeof Config !== "undefined" && Config.rawSettings && Config.rawSettings["dock.smartAutohide"] !== undefined) {
+        } else if (Config.rawSettings && Config.rawSettings["dock.smartAutohide"] !== undefined) {
             val = Config.rawSettings["dock.smartAutohide"];
         }
         if (val === undefined || val === null) return true;
@@ -162,7 +162,7 @@ PanelWindow {
         let val = undefined;
         if (rawDockSettings && rawDockSettings.hoverScale !== undefined) {
             val = rawDockSettings.hoverScale;
-        } else if (typeof Config !== "undefined" && Config.rawSettings && Config.rawSettings["dock.hoverScale"] !== undefined) {
+        } else if (Config.rawSettings && Config.rawSettings["dock.hoverScale"] !== undefined) {
             val = Config.rawSettings["dock.hoverScale"];
         }
         let parsed = parseFloat(val);
@@ -174,7 +174,7 @@ PanelWindow {
         let val = undefined;
         if (rawDockSettings && rawDockSettings.cascadeScale !== undefined) {
             val = rawDockSettings.cascadeScale;
-        } else if (typeof Config !== "undefined" && Config.rawSettings && Config.rawSettings["dock.cascadeScale"] !== undefined) {
+        } else if (Config.rawSettings && Config.rawSettings["dock.cascadeScale"] !== undefined) {
             val = Config.rawSettings["dock.cascadeScale"];
         }
         if (val === undefined || val === null) return false;
@@ -186,7 +186,7 @@ PanelWindow {
     property bool dockIconsOnly: {
         let val = undefined;
         if (rawDockSettings && rawDockSettings.iconsOnly !== undefined) val = rawDockSettings.iconsOnly;
-        else if (typeof Config !== "undefined" && Config.rawSettings && Config.rawSettings["dock.iconsOnly"] !== undefined) val = Config.rawSettings["dock.iconsOnly"];
+        else if (Config.rawSettings && Config.rawSettings["dock.iconsOnly"] !== undefined) val = Config.rawSettings["dock.iconsOnly"];
         if (val === undefined || val === null) return false;
         if (typeof val === "boolean") return val;
         if (typeof val === "string") return val.toLowerCase() === "true" || val === "1";
@@ -196,7 +196,7 @@ PanelWindow {
     property bool focusRunning: {
         let val = undefined;
         if (rawDockSettings && rawDockSettings.focusRunning !== undefined) val = rawDockSettings.focusRunning;
-        else if (typeof Config !== "undefined" && Config.rawSettings && Config.rawSettings["dock.focusRunning"] !== undefined) val = Config.rawSettings["dock.focusRunning"];
+        else if (Config.rawSettings && Config.rawSettings["dock.focusRunning"] !== undefined) val = Config.rawSettings["dock.focusRunning"];
         if (val === undefined || val === null) return true;
         if (typeof val === "boolean") return val;
         if (typeof val === "string") return val.toLowerCase() === "true" || val === "1";
@@ -206,7 +206,7 @@ PanelWindow {
     property bool showRunningIndicators: {
         let val = undefined;
         if (rawDockSettings && rawDockSettings.showRunningIndicators !== undefined) val = rawDockSettings.showRunningIndicators;
-        else if (typeof Config !== "undefined" && Config.rawSettings && Config.rawSettings["dock.showRunningIndicators"] !== undefined) val = Config.rawSettings["dock.showRunningIndicators"];
+        else if (Config.rawSettings && Config.rawSettings["dock.showRunningIndicators"] !== undefined) val = Config.rawSettings["dock.showRunningIndicators"];
         if (val === undefined || val === null) return true;
         if (typeof val === "boolean") return val;
         if (typeof val === "string") return val.toLowerCase() === "true" || val === "1";
@@ -216,7 +216,7 @@ PanelWindow {
     property bool showRunningApps: {
         let val = undefined;
         if (rawDockSettings && rawDockSettings.showRunningApps !== undefined) val = rawDockSettings.showRunningApps;
-        else if (typeof Config !== "undefined" && Config.rawSettings && Config.rawSettings["dock.showRunningApps"] !== undefined) val = Config.rawSettings["dock.showRunningApps"];
+        else if (Config.rawSettings && Config.rawSettings["dock.showRunningApps"] !== undefined) val = Config.rawSettings["dock.showRunningApps"];
         if (val === undefined || val === null) return true;
         if (typeof val === "boolean") return val;
         if (typeof val === "string") return val.toLowerCase() === "true" || val === "1";
@@ -226,7 +226,7 @@ PanelWindow {
     property string runningScopeSetting: {
         let val = undefined;
         if (rawDockSettings && rawDockSettings.runningScope !== undefined) val = rawDockSettings.runningScope;
-        else if (typeof Config !== "undefined" && Config.rawSettings && Config.rawSettings["dock.runningScope"] !== undefined) val = Config.rawSettings["dock.runningScope"];
+        else if (Config.rawSettings && Config.rawSettings["dock.runningScope"] !== undefined) val = Config.rawSettings["dock.runningScope"];
         return (typeof val === "string" && val !== "") ? val : "auto";
     }
 
@@ -245,7 +245,7 @@ PanelWindow {
                   (rawDockSettings.scrollEnabled !== undefined ? rawDockSettings.scrollEnabled :
                   (rawDockSettings.scrolling !== undefined ? rawDockSettings.scrolling : undefined)));
         }
-        if (val === undefined && typeof Config !== "undefined" && Config.rawSettings) {
+        if (val === undefined && Config.rawSettings) {
             val = Config.rawSettings["dock.enableScrolling"] !== undefined ? Config.rawSettings["dock.enableScrolling"] :
                   (Config.rawSettings["dock.scrollingEnabled"] !== undefined ? Config.rawSettings["dock.scrollingEnabled"] :
                   (Config.rawSettings["enableScrolling"] !== undefined ? Config.rawSettings["enableScrolling"] : undefined));
@@ -270,7 +270,7 @@ PanelWindow {
                   (rawDockSettings.scrollingItemCount !== undefined ? rawDockSettings.scrollingItemCount :
                   (rawDockSettings.itemCount !== undefined ? rawDockSettings.itemCount : undefined))))))));
         }
-        if (val === undefined && typeof Config !== "undefined" && Config.rawSettings) {
+        if (val === undefined && Config.rawSettings) {
             val = Config.rawSettings["dock.visibleElements"] !== undefined ? Config.rawSettings["dock.visibleElements"] :
                   (Config.rawSettings["dock.scrollingElements"] !== undefined ? Config.rawSettings["dock.scrollingElements"] :
                   (Config.rawSettings["visibleElements"] !== undefined ? Config.rawSettings["visibleElements"] : undefined));
@@ -300,7 +300,7 @@ PanelWindow {
     readonly property bool isVertical: dockPosition === "left" || dockPosition === "right"
 
     function s(val) {
-        return (typeof Scaler !== "undefined" && Scaler.s) ? Scaler.s(val) : val;
+        return Scaler.s ? Scaler.s(val) : val;
     }
 
     property real cornerRadius: ThemeBackend.borderRadius <= 16 ? ThemeBackend.borderRadius * 2 : Math.min(32, 32 - 16 * Math.exp(-(ThemeBackend.borderRadius - 16) / 12))

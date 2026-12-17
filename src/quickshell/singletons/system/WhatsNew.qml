@@ -82,7 +82,7 @@ Item {
 
     FileView {
         id: seenFileView
-        path: (typeof Caching !== "undefined" && Caching.stateDir) ? (Caching.stateDir + "/whats_new.seen") : ""
+        path: Caching.stateDir ? (Caching.stateDir + "/whats_new.seen") : ""
         preload: false
         printErrors: false
         onLoaded: {

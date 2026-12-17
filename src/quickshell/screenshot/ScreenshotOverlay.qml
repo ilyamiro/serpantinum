@@ -1147,7 +1147,7 @@ ShellOverlayWindow {
                                 spacing: 0
 
                                 Text {
-                                    text: (typeof Audio !== "undefined" && Audio.getNodeName) ? Audio.getNodeName(modelData) : (modelData.description || modelData.name)
+                                    text: Audio.getNodeName ? Audio.getNodeName(modelData) : (modelData.description || modelData.name)
                                     color: root.micDevice === modelData.name ? ThemeBackend.mauve : ThemeBackend.text
                                     font.family: ThemeBackend.fontFamily
                                     font.pixelSize: s(12)
@@ -1157,7 +1157,7 @@ ShellOverlayWindow {
                                 }
                                 Text {
                                     visible: text !== ""
-                                    text: (typeof Audio !== "undefined" && Audio.getNodeSubDesc) ? Audio.getNodeSubDesc(modelData) : ""
+                                    text: Audio.getNodeSubDesc ? Audio.getNodeSubDesc(modelData) : ""
                                     color: ThemeBackend.subtext0
                                     font.family: ThemeBackend.fontFamily
                                     font.pixelSize: s(10)

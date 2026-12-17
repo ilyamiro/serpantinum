@@ -55,7 +55,6 @@ Item {
     }
 
     function readWantsKeyboardLayout() {
-        if (typeof Config === "undefined") return false;
         let osd = (Config.rawSettings && Config.rawSettings.osd) ? Config.rawSettings.osd : null;
         if (!osd && typeof Config.getSetting === "function") {
             osd = Config.getSetting("osd", null);
@@ -118,7 +117,7 @@ Item {
     }
 
     Connections {
-        target: (typeof Config !== "undefined") ? Config : null
+        target: Config
         function onSettingsLoaded() { controller.syncKeyboardLayoutSetting(); }
         function onRawSettingsChanged() { controller.syncKeyboardLayoutSetting(); }
     }

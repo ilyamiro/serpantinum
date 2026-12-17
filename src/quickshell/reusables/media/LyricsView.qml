@@ -8,7 +8,7 @@ Item {
     visible: Lyrics.hasLyrics
 
     function s(val) {
-        return (typeof Scaler !== "undefined") ? Scaler.s(val) : val;
+        return Scaler.s(val);
     }
 
     property bool animate: false
@@ -42,9 +42,9 @@ Item {
 
     property real inactiveOpacity: -1
 
-    property color activeLineColor: (typeof ThemeBackend !== "undefined" && ThemeBackend.mauve) ? ThemeBackend.mauve : "#cba6f7"
-    property color inactiveLineColor: (typeof ThemeBackend !== "undefined" && ThemeBackend.text) ? ThemeBackend.text : "#cdd6f4"
-    property string fontFamily: (typeof ThemeBackend !== "undefined" && ThemeBackend.fontFamily) ? ThemeBackend.fontFamily : "sans-serif"
+    property color activeLineColor: ThemeBackend.mauve ? ThemeBackend.mauve : "#cba6f7"
+    property color inactiveLineColor: ThemeBackend.text ? ThemeBackend.text : "#cdd6f4"
+    property string fontFamily: ThemeBackend.fontFamily ? ThemeBackend.fontFamily : "sans-serif"
     property int fontWeight: Font.Bold
     property real centerRatio: 0.44
 
@@ -104,15 +104,11 @@ Item {
     }
 
     function seekToTimestamp(t) {
-        let p = (typeof Lyrics !== "undefined" && Lyrics.player) ? Lyrics.player : ((typeof MprisController !== "undefined" && MprisController.activePlayer) ? MprisController.activePlayer : null);
+        let p = Lyrics.player ? Lyrics.player : (MprisController.activePlayer ? MprisController.activePlayer : null);
         if (p && p.canSeek) {
             p.position = t;
-            if (typeof Lyrics !== "undefined") {
-                Lyrics.noteSeek(t);
-            }
-            if (typeof MprisController !== "undefined") {
-                MprisController.livePosition = t;
-            }
+            Lyrics.noteSeek(t);
+            MprisController.livePosition = t;
         }
     }
 
@@ -240,7 +236,7 @@ Item {
                         let after = root.effectiveLinesAfter;
                         if (behind < 0 && after < 0) return true;
 
-                        let cur = (typeof Lyrics !== "undefined" && Lyrics.currentIndex >= 0) ? Lyrics.currentIndex : 0;
+                        let cur = (Lyrics.currentIndex >= 0) ? Lyrics.currentIndex : 0;
                         let diff = index - cur;
                         if (diff < 0) {
                             return behind < 0 || (-diff) <= behind;
@@ -297,7 +293,7 @@ Item {
                             if (!lineDelegate.isWithinRange) return 0.0;
                             if (index === Lyrics.currentIndex) return 1.0;
                             if (root.inactiveOpacity >= 0) return root.inactiveOpacity;
-                            return (typeof Lyrics !== "undefined" && typeof Lyrics.getLineOpacity === "function") ? Lyrics.getLineOpacity(index, Lyrics.currentIndex) : 0.4;
+                            return (typeof Lyrics.getLineOpacity === "function") ? Lyrics.getLineOpacity(index, Lyrics.currentIndex) : 0.4;
                         }
                         visible: opacity > 0.0
                         scale: {

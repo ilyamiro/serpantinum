@@ -35,7 +35,7 @@ ShellOverlayWindow {
     }
 
     function reportWidgetState() {
-        if (typeof Caching === "undefined" || !Caching.runDir) return;
+        if (!Caching.runDir) return;
         let sName = (masterWindow.currentActive === "hidden" || !masterWindow.screen) ? "" : (masterWindow.screen.name || "");
         let payload = JSON.stringify({
             widget: masterWindow.currentActive,
@@ -46,14 +46,14 @@ ShellOverlayWindow {
 
     FileView {
         id: currentWidgetFile
-        path: (typeof Caching !== "undefined" && Caching.runDir) ? (Caching.runDir + "/current_widget") : ""
+        path: Caching.runDir ? (Caching.runDir + "/current_widget") : ""
         preload: false
         blockWrites: true
         printErrors: false
     }
 
     Connections {
-        target: (typeof Caching !== "undefined") ? Caching : null
+        target: Caching
         function onRunDirChanged() {
             masterWindow.reportWidgetState();
         }
@@ -240,7 +240,7 @@ ShellOverlayWindow {
 
     Component.onDestruction: {
         ShellRouter.unregisterMaster(masterWindow);
-        if (typeof Caching !== "undefined" && Caching.runDir) {
+        if (Caching.runDir) {
             currentWidgetFile.setText("{\"widget\":\"hidden\",\"screen\":\"\"}\n");
         }
     }
@@ -286,7 +286,7 @@ ShellOverlayWindow {
     }
 
     function applyConfigSettings() {
-        let parsed = (typeof Config !== "undefined" && Config.rawSettings) ? Config.rawSettings : {};
+        let parsed = Config.rawSettings ? Config.rawSettings : {};
         let sVal = undefined;
 
         if (parsed.general && parsed.general.uiScale !== undefined) {
@@ -302,7 +302,7 @@ ShellOverlayWindow {
     }
 
     Connections {
-        target: (typeof Config !== "undefined") ? Config : null
+        target: Config
         function onSettingsLoaded() {
             masterWindow.applyConfigSettings();
         }

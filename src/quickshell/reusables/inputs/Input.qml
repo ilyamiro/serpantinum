@@ -120,7 +120,7 @@ FocusScope {
 
     function clear() {
         let nonEmpty = root.multiLine ? (multiLoader.item && multiLoader.item.editorText !== "") : (singleLoader.item && singleLoader.item.inputText !== "");
-        if (nonEmpty && typeof Sounds !== "undefined") {
+        if (nonEmpty) {
             Sounds.playSfx(root.keySound);
         }
         if (root.multiLine) {
@@ -151,9 +151,7 @@ FocusScope {
 
     function triggerShake() {
         shakeAnim.restart();
-        if (typeof Sounds !== "undefined") {
-            Sounds.playSfx(root.errorSound);
-        }
+        Sounds.playSfx(root.errorSound);
     }
 
     function updateScroll() {
@@ -295,9 +293,7 @@ FocusScope {
                     onCopyRequested: function(sel) { root.copyToClipboard(sel); }
                     onTextEdited: function(newText) {
                         root.text = newText;
-                        if (typeof Sounds !== "undefined") {
-                            Sounds.playSfx(root.keySound);
-                        }
+                        Sounds.playSfx(root.keySound);
                         root.textEdited(newText);
                     }
                     onAccepted: function(finalText) {
@@ -400,9 +396,7 @@ FocusScope {
                                     typingPop.popOpacity = 0.0;
                                 }
                                 root.text = text;
-                                if (typeof Sounds !== "undefined") {
-                                    Sounds.playSfx(root.keySound);
-                                }
+                                Sounds.playSfx(root.keySound);
                                 root.textEdited(text);
                             }
                         }
@@ -501,9 +495,7 @@ FocusScope {
                 cursorShape: Qt.PointingHandCursor
                 visible: root.showClearButton && trailingWrapper.hasInputText
                 onClicked: {
-                    if (typeof Sounds !== "undefined") {
-                        Sounds.playSfx(root.clickSound);
-                    }
+                    Sounds.playSfx(root.clickSound);
                     root.clear();
                     root.forceInputFocus();
                     root.clicked();

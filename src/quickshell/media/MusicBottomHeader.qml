@@ -23,9 +23,9 @@ RowLayout {
         implicitHeight: root.s(26)
         implicitWidth: root.s(224)
         options: [
-            typeof I18n !== "undefined" ? I18n.t("music.equalizer", "Equalizer") : "Equalizer",
-            typeof I18n !== "undefined" ? I18n.t("music.audio.title", "Audio") : "Audio",
-            typeof I18n !== "undefined" ? I18n.t("music.lyrics", "Lyrics") : "Lyrics"
+            I18n.t("music.equalizer", "Equalizer"),
+            I18n.t("music.audio.title", "Audio"),
+            I18n.t("music.lyrics", "Lyrics")
         ]
         currentIndex: 0
         accentColor: Festive.decorations ? Festive.green : (ThemeBackend.mauve || "#cba6f7")
@@ -80,8 +80,8 @@ RowLayout {
         horizontalPadding: root.s(8)
         buttonIcon: root.audioTestRunning ? "󰓛" : "󰋋"
         buttonText: root.audioTestRunning
-            ? (typeof I18n !== "undefined" ? I18n.t("music.audio.stop_test", "Stop") : "Stop")
-            : (typeof I18n !== "undefined" ? I18n.t("music.audio.test", "Test") : "Test")
+            ? (I18n.t("music.audio.stop_test", "Stop"))
+            : (I18n.t("music.audio.test", "Test"))
         textFontSize: root.s(11.5)
         iconFontSize: root.s(12)
         accentColor: root.audioTestRunning
@@ -107,7 +107,7 @@ RowLayout {
         cornerRadius: ThemeBackend.borderRadius
         horizontalPadding: root.s(12)
         contentAlignment: Qt.AlignLeft
-        buttonText: typeof I18n !== "undefined" ? I18n.t("music.eq.dynamic", "Dynamic") : "Dynamic"
+        buttonText: I18n.t("music.eq.dynamic", "Dynamic")
         textFontSize: root.s(11.5)
         clickSound: dynamicEqToggle.toggleSound
         accentColor: ThemeBackend.surface0 || "#313244"
@@ -148,10 +148,10 @@ RowLayout {
             : (bottomSectionSwitch.currentIndex === 1 ? "󰑐" : "")
         buttonText: {
             if (bottomSectionSwitch.currentIndex === 2) {
-                return typeof I18n !== "undefined" ? I18n.t("music.select_local_file", "Select file") : "Select file";
+                return I18n.t("music.select_local_file", "Select file");
             }
             if (bottomSectionSwitch.currentIndex === 1) {
-                return typeof I18n !== "undefined" ? I18n.t("music.audio.reset", "Reset") : "Reset";
+                return I18n.t("music.audio.reset", "Reset");
             }
             return root.eqData && root.eqData.pending ? I18n.t("music.eq.apply") : I18n.t("music.eq.saved");
         }

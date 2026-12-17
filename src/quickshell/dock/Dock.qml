@@ -8,15 +8,15 @@ Scope {
     property int configRevision: 0
 
     Connections {
-        target: (typeof Config !== "undefined") ? Config : null
+        target: Config
         function onDataReadyChanged() { dockRoot.configRevision++; }
         function onRawSettingsChanged() { dockRoot.configRevision++; }
     }
 
     readonly property bool dockEnabled: {
         let dummy = configRevision;
-        if (typeof Config !== "undefined" && Config.dataReady === false) return false;
-        if (typeof Config !== "undefined" && Config.rawSettings && Config.rawSettings.dock && Config.rawSettings.dock.enabled !== undefined) {
+        if (Config.dataReady === false) return false;
+        if (Config.rawSettings && Config.rawSettings.dock && Config.rawSettings.dock.enabled !== undefined) {
             return Boolean(Config.rawSettings.dock.enabled);
         }
         return true;

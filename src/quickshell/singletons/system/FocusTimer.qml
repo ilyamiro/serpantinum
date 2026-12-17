@@ -141,7 +141,7 @@ Item {
         if (typeof rawData === "string") {
             let txt = rawData.trim();
             if (txt !== "") {
-                try { data = JSON.parse(txt); } catch (e) {}
+                try { data = JSON.parse(txt); } catch (e) { console.warn("FocusTimer: parsing saved state failed", e); }
             }
         } else if (rawData && typeof rawData === "object") {
             data = rawData;

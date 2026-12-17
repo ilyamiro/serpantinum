@@ -25,7 +25,7 @@ BarFaceBase {
 
     property int baseWorkspaceCount: {
         let dummy = configRevision;
-        if (typeof Config !== "undefined" && Config.rawSettings) {
+        if (Config.rawSettings) {
             if (Config.rawSettings.bar && Config.rawSettings.bar.workspaceCount !== undefined) {
                 return Math.max(2, Math.min(10, Config.rawSettings.bar.workspaceCount));
             }
@@ -41,7 +41,7 @@ BarFaceBase {
 
     readonly property var workspacesSettings: {
         let dummy = configRevision;
-        if (typeof Config !== "undefined" && Config.rawSettings && Config.rawSettings.bar && Config.rawSettings.bar.workspaces)
+        if (Config.rawSettings && Config.rawSettings.bar && Config.rawSettings.bar.workspaces)
             return Config.rawSettings.bar.workspaces;
         return {};
     }

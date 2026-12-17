@@ -16,7 +16,7 @@ Item {
     Component.onDestruction: {
         _destroyed = true;
         if (_activeXhr) {
-            try { _activeXhr.abort(); } catch (e) {}
+            _activeXhr.abort();
             _activeXhr = null;
         }
     }
@@ -51,8 +51,8 @@ Item {
     function getColorForLevel(lvl) {
         let accent = Festive.decorations
             ? Festive.green
-            : ((typeof ThemeBackend !== "undefined" && ThemeBackend.green) ? ThemeBackend.green : Qt.color("#a6e3a1"));
-        let baseSurface = (typeof ThemeBackend !== "undefined" && ThemeBackend.surface1) ? ThemeBackend.surface1 : Qt.color("#313244");
+            : (ThemeBackend.green ? ThemeBackend.green : Qt.color("#a6e3a1"));
+        let baseSurface = ThemeBackend.surface1 ? ThemeBackend.surface1 : Qt.color("#313244");
         if (lvl <= 0) return Qt.alpha(baseSurface, ThemeBackend.elementOpacity);
         if (lvl === 1) return Qt.rgba(accent.r, accent.g, accent.b, 0.35);
         if (lvl === 2) return Qt.rgba(accent.r, accent.g, accent.b, 0.58);
@@ -203,7 +203,7 @@ Item {
             };
             cacheSaveProcess.path = dataRoot.cacheFilePath(user, year);
             cacheSaveProcess.setText(JSON.stringify(obj));
-        } catch (e) {}
+        } catch (e) { console.warn("GithubData: saving cache failed", e); }
     }
 
     function fetchContributions(user, year) {
@@ -216,7 +216,7 @@ Item {
         dataRoot.hasError = false;
 
         if (dataRoot._activeXhr) {
-            try { dataRoot._activeXhr.abort(); } catch (e) {}
+            dataRoot._activeXhr.abort();
             dataRoot._activeXhr = null;
         }
 
@@ -257,7 +257,7 @@ Item {
                         dataRoot.saveCachedData(cleanUser, year, resp.contributions, tot);
                         return;
                     }
-                } catch (e) {}
+                } catch (e) { console.warn("GithubData: parsing API response failed", e); }
             }
             fetchGithubHtml(cleanUser, year);
         };
@@ -324,7 +324,7 @@ Item {
                         dataRoot.saveCachedData(cleanUser, year, list, totalVal);
                         return;
                     }
-                } catch (e) {}
+                } catch (e) { console.warn("GithubData: parsing contributions page failed", e); }
             }
             dataRoot.loading = false;
             dataRoot.hasError = true;
@@ -344,7 +344,7 @@ Item {
                 restored = true;
                 if (u !== "") {
                     dataRoot.loadUser(u, false);
-                } else if (typeof SystemInfo !== "undefined" && SystemInfo.username !== "") {
+                } else if (SystemInfo.username !== "") {
                     dataRoot.loadUser(SystemInfo.username, false);
                 }
                 return;
@@ -378,7 +378,7 @@ Item {
                         dataRoot.processContributions(parsed.contributions, parsed.total);
                         return;
                     }
-                } catch (e) {}
+                } catch (e) { console.warn("GithubData: parsing cached data failed", e); }
             }
             dataRoot.fetchContributions(u, yr);
         }

@@ -335,9 +335,7 @@ Item {
                         onTextEdited: function(newText) {
                             if (root.isEditing) {
                                 root.searchText = newText;
-                                if (typeof Sounds !== "undefined") {
-                                    Sounds.playSfx(root.keySound);
-                                }
+                                Sounds.playSfx(root.keySound);
                                 root.filterData();
                                 root.searchChanged(newText);
                                 if (root.isPathSelector && legacyPathScanner.item && newText.length > 0) {
@@ -432,9 +430,7 @@ Item {
                 root.flashOpacity = 0.2;
                 btnFlashAnim.start();
 
-                if (typeof Sounds !== "undefined") {
-                    Sounds.playSfx(root.clickSound);
-                }
+                Sounds.playSfx(root.clickSound);
                 root.clicked();
 
                 if (root.isEditing) {
@@ -656,9 +652,7 @@ Item {
                         onTriggered: {
                             if (!delegateRect.shown) {
                                 delegateRect.shown = true;
-                                if (typeof Sounds !== "undefined") {
-                                    Sounds.playSfx(root.listSound, 0.75);
-                                }
+                                Sounds.playSfx(root.listSound, 0.75);
                             }
                         }
                     }
@@ -781,9 +775,7 @@ Item {
                             }
                             popup.close();
                             root.stopEditing();
-                            if (typeof Sounds !== "undefined") {
-                                Sounds.playSfx(root.clickSound);
-                            }
+                            Sounds.playSfx(root.clickSound);
                         }
                     }
                 }

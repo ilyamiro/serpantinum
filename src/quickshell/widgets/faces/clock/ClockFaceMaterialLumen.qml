@@ -86,7 +86,7 @@ Item {
     Component.onCompleted: root.tick()
 
     function resolveColor(token, fallback) {
-        if (typeof ThemeBackend !== "undefined" && ThemeBackend.matugenColors) {
+        if (ThemeBackend.matugenColors) {
             var val = ThemeBackend.matugenColors[token];
             if (val) {
                 if (typeof val === "string") return Qt.color(val);

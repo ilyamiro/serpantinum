@@ -27,7 +27,7 @@ Item {
     readonly property real gridStep: Scaler.s(20)
     readonly property real unit: 1 / Math.max(scene.k, 0.05)
     readonly property real snapThreshold: 12 * scene.unit
-    readonly property bool showDistances: !(typeof Config !== "undefined" && Config.rawSettings && Config.rawSettings.widgets && Config.rawSettings.widgets.showDistances === false)
+    readonly property bool showDistances: !(Config.rawSettings && Config.rawSettings.widgets && Config.rawSettings.widgets.showDistances === false)
     readonly property var selectedWidget: scene.selectedProxy ? scene.selectedProxy.faceItem : null
     readonly property var currentWidget: scene.selectedWidget
     readonly property var activeWidget: scene.selectedWidget
@@ -539,10 +539,8 @@ Item {
                         if (!item) return;
                         proxy.needsRef = true;
                         if (LockElementRegistry.isWidget(proxy.pType)) {
-                            try {
-                                if (item.imagePath !== undefined) item.imagePath = Qt.binding(() => proxy.pImage);
-                                if (item.surfaceOpacity !== undefined) item.surfaceOpacity = Qt.binding(() => proxy.pOpacity);
-                            } catch (e) {}
+                            if (item.imagePath !== undefined) item.imagePath = Qt.binding(() => proxy.pImage);
+                            if (item.surfaceOpacity !== undefined) item.surfaceOpacity = Qt.binding(() => proxy.pOpacity);
                             proxy.applyVariantAndCustomProps();
                             if (model.iw > 0 && model.ih > 0) {
                                 let res = CanvasGeometry.clampResize(scene.constraints(proxy), model.iw, model.ih, 0, 0, true);

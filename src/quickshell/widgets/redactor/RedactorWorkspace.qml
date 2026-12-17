@@ -78,7 +78,7 @@ Item {
     property var measureLines: []
     readonly property real gridStep: s(20)
     readonly property real snapThreshold: s(12)
-    readonly property bool showDistances: !(typeof Config !== "undefined" && Config.rawSettings && Config.rawSettings.widgets && Config.rawSettings.widgets.showDistances === false)
+    readonly property bool showDistances: !(Config.rawSettings && Config.rawSettings.widgets && Config.rawSettings.widgets.showDistances === false)
 
     readonly property Item selectedProxy: {
         if (!selectedId) return null;
@@ -984,7 +984,7 @@ Item {
                         wProps: WidgetRegistry.extractProps(item)
                     });
                 }
-            } catch (e) {}
+            } catch (e) { console.warn("RedactorWorkspace: loading widgets failed", e); }
         }
         redactorMode.isReady = true;
         redactorMode.propsRevision++;

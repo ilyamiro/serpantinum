@@ -1470,7 +1470,7 @@ HostedPanel {
                         popupWindowRoot.btAudioProfiles = JSON.parse(text);
                         popupWindowRoot.requestBtRebuild();
                     }
-                } catch(e) {}
+                } catch (e) { console.warn("NetworkPopup: parsing Bluetooth audio profiles failed", e); }
             }
         }
     }

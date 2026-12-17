@@ -32,7 +32,7 @@ Item {
     readonly property bool isOnlyElsewhere: runningInfo !== null && runningInfo.count === 0 && runningInfo.elsewhere.length > 0
 
     function openAppMenu(mode) {
-        if (face.isPreview || typeof DockAppMenuController === "undefined" || !face.barWindow) return;
+        if (face.isPreview || !face.barWindow) return;
         let pt = dockButton.mapToItem(null, 0, 0);
         let origin = SurfaceRegistry.windowOrigin(face.barWindow, face.barWindow.screen);
         let globX = origin.x + pt.x + (dockButton.width / 2);
@@ -267,7 +267,7 @@ Item {
                     btnPopAnim.start();
                     dockButton.flashOpacity = 0.4;
                     btnFlashAnim.start();
-                    if (typeof Sounds !== "undefined") Sounds.playSfx("reusables/iconbutton/click.wav");
+                    Sounds.playSfx("reusables/iconbutton/click.wav");
                 }
                 face.launchApp(model.desktop_id);
                 return;
@@ -279,19 +279,19 @@ Item {
             }
 
             if (mouse.button === Qt.LeftButton) {
-                if (typeof DockAppMenuController !== "undefined" && DockAppMenuController.isVisible && DockAppMenuController.source === "bardock" && !DockAppMenuController.isSameApp(DockAppMenuController.desktopId, model.desktop_id)) {
+                if (DockAppMenuController.isVisible && DockAppMenuController.source === "bardock" && !DockAppMenuController.isSameApp(DockAppMenuController.desktopId, model.desktop_id)) {
                     dockButton.openAppMenu("show");
                     return;
                 }
 
-                if (typeof DockAppMenuController !== "undefined" && DockAppMenuController.isVisible && DockAppMenuController.source === "bardock" && DockAppMenuController.isSameApp(DockAppMenuController.desktopId, model.desktop_id)) {
+                if (DockAppMenuController.isVisible && DockAppMenuController.source === "bardock" && DockAppMenuController.isSameApp(DockAppMenuController.desktopId, model.desktop_id)) {
                     DockAppMenuController.hide();
                 }
 
                 if (dockButton.pinned) btnPopAnim.start();
                 dockButton.flashOpacity = 0.4;
                 btnFlashAnim.start();
-                if (typeof Sounds !== "undefined") Sounds.playSfx("reusables/iconbutton/click.wav");
+                Sounds.playSfx("reusables/iconbutton/click.wav");
                 face.activateOrLaunch(model.desktop_id, mouse.modifiers);
             }
         }

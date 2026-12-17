@@ -8,7 +8,7 @@ Item {
     id: root
 
     readonly property string serpantinumDir: {
-        if (typeof Caching !== "undefined" && Caching.serpantinumDir) {
+        if (Caching.serpantinumDir) {
             return Caching.serpantinumDir;
         }
         return "";
@@ -89,10 +89,10 @@ Item {
 
         if (wp.length > 0) {
             try {
-                if (typeof Matugen !== "undefined" && typeof Matugen.generate === "function") {
+                if (typeof Matugen.generate === "function") {
                     Matugen.generate(wp, "", "");
                 }
-            } catch (e) {}
+            } catch (e) { console.warn("FirstLaunch: generating colors failed", e); }
 
             Wallpaper.setWallpaper("all", wp, "fade");
             launchStageTimer.interval = 900;
@@ -132,7 +132,7 @@ Item {
 
     FileView {
         id: doneMarkerView
-        path: (typeof Caching !== "undefined" && Caching.stateDir) ? (Caching.stateDir + "/first_launch.done") : ""
+        path: Caching.stateDir ? (Caching.stateDir + "/first_launch.done") : ""
         preload: false
         printErrors: false
         onLoaded: root.firstLaunchSkipped()

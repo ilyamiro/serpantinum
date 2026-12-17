@@ -609,7 +609,7 @@ QtObject {
         let autohide = false;
         let isFill = false;
 
-        if (typeof Config !== "undefined" && Config.rawSettings && Config.rawSettings.bar) {
+        if (Config.rawSettings && Config.rawSettings.bar) {
             let b = Config.rawSettings.bar;
             if (b.position !== undefined) pos = String(b.position).toLowerCase().trim();
             if (b.autohide !== undefined) autohide = !!b.autohide;

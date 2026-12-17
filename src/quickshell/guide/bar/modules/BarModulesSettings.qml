@@ -10,7 +10,7 @@ GuideTab {
     id: barModulesRoot
 
     property real cardRadius: ThemeBackend.clampedBorderRadius
-    property bool isDesktop: (typeof UPower !== "undefined" && UPower.displayDevice && UPower.displayDevice.ready) ? !UPower.displayDevice.isLaptopBattery : (typeof SystemInfo !== "undefined" ? SystemInfo.isDesktop : false)
+    property bool isDesktop: (UPower.displayDevice && UPower.displayDevice.ready) ? !UPower.displayDevice.isLaptopBattery : SystemInfo.isDesktop
 
     ConfigSection {
         id: barCfg
@@ -313,7 +313,7 @@ GuideTab {
         let target = String(desktopId).trim();
         let targetLower = target.toLowerCase();
         let targetNoExt = targetLower.endsWith(".desktop") ? targetLower.slice(0, -8) : targetLower;
-        let targetCid = (typeof AppMatcher !== "undefined") ? AppMatcher.canonicalId(target) : targetNoExt;
+        let targetCid = AppMatcher.canonicalId(target);
         let list = dockApps || [];
         for (let i = 0; i < list.length; i++) {
             let it = list[i];
@@ -325,25 +325,21 @@ GuideTab {
             if (rawLower === targetLower) return true;
             let rawNoExt = rawLower.endsWith(".desktop") ? rawLower.slice(0, -8) : rawLower;
             if (rawNoExt === targetNoExt) return true;
-            if (typeof AppMatcher !== "undefined") {
-                let rawCid = AppMatcher.canonicalId(raw);
-                if (rawCid && rawCid === targetCid) return true;
-            }
+            let rawCid = AppMatcher.canonicalId(raw);
+            if (rawCid && rawCid === targetCid) return true;
         }
-        if (typeof AppMatcher !== "undefined") {
-            let targetRes = AppMatcher.resolve(target);
-            let targetResCid = targetRes ? AppMatcher.canonicalId(targetRes) : "";
-            for (let i = 0; i < list.length; i++) {
-                let it = list[i];
-                if (!it) continue;
-                let raw = String(it.desktop_id || it.id || "").trim();
-                if (!raw) continue;
-                let rawCid = AppMatcher.canonicalId(raw);
-                if (targetResCid && rawCid && rawCid === targetResCid) return true;
-                let rawRes = AppMatcher.resolve(raw);
-                let rawResCid = rawRes ? AppMatcher.canonicalId(rawRes) : "";
-                if (rawResCid && (rawResCid === targetCid || (targetResCid && rawResCid === targetResCid))) return true;
-            }
+        let targetRes = AppMatcher.resolve(target);
+        let targetResCid = targetRes ? AppMatcher.canonicalId(targetRes) : "";
+        for (let i = 0; i < list.length; i++) {
+            let it = list[i];
+            if (!it) continue;
+            let raw = String(it.desktop_id || it.id || "").trim();
+            if (!raw) continue;
+            let rawCid = AppMatcher.canonicalId(raw);
+            if (targetResCid && rawCid && rawCid === targetResCid) return true;
+            let rawRes = AppMatcher.resolve(raw);
+            let rawResCid = rawRes ? AppMatcher.canonicalId(rawRes) : "";
+            if (rawResCid && (rawResCid === targetCid || (targetResCid && rawResCid === targetResCid))) return true;
         }
         return false;
     }
@@ -367,7 +363,7 @@ GuideTab {
         let target = String(desktopId).trim();
         let targetLower = target.toLowerCase();
         let targetNoExt = targetLower.endsWith(".desktop") ? targetLower.slice(0, -8) : targetLower;
-        let targetCid = (typeof AppMatcher !== "undefined") ? AppMatcher.canonicalId(target) : targetNoExt;
+        let targetCid = AppMatcher.canonicalId(target);
         let list = dockApps ? dockApps.slice() : [];
         for (let i = 0; i < list.length; i++) {
             let it = list[i];
@@ -376,7 +372,7 @@ GuideTab {
             let rawLower = raw.toLowerCase();
             let rawNoExt = rawLower.endsWith(".desktop") ? rawLower.slice(0, -8) : rawLower;
             let match = raw === target || rawLower === targetLower || rawNoExt === targetNoExt
-                || (typeof AppMatcher !== "undefined" && AppMatcher.canonicalId(raw) === targetCid);
+                || (AppMatcher.canonicalId(raw) === targetCid);
             if (match) {
                 list.splice(i, 1);
                 barCfg.set("dockApps", list);

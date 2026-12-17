@@ -150,8 +150,8 @@ RefCountedService {
             onStreamFinished: {
                 let keyboards = [];
                 try {
-                    keyboards = JSON.parse(this.text).keyboards || [];
-                } catch (e) {}
+                    if (this.text.trim() !== "") keyboards = JSON.parse(this.text).keyboards || [];
+                } catch (e) { console.warn("KeyboardLayout: parsing devices failed", e); }
                 let kb = keyboards.find(k => k.main === true) || keyboards[0] || null;
                 root.mainKeyboard = kb ? String(kb.name || "") : "";
                 root.applyLayoutName(kb ? kb.active_keymap : "");

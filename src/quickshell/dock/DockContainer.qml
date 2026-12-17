@@ -257,7 +257,7 @@ Item {
             z: -1
             acceptedButtons: Qt.LeftButton | Qt.RightButton
             onClicked: {
-                if (typeof DockAppMenuController !== "undefined" && DockAppMenuController.isVisible) {
+                if (DockAppMenuController.isVisible) {
                     DockAppMenuController.hide();
                 }
             }

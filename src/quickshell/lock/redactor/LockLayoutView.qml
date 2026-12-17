@@ -95,10 +95,8 @@ Item {
                     onLoaded: {
                         if (!item) return;
                         if (LockElementRegistry.isWidget(slot.sType)) {
-                            try {
-                                if (item.imagePath !== undefined) item.imagePath = Qt.binding(() => view.mediaReady ? slot.sImage : "");
-                                if (item.surfaceOpacity !== undefined) item.surfaceOpacity = Qt.binding(() => slot.sOpacity);
-                            } catch (e) {}
+                            if (item.imagePath !== undefined) item.imagePath = Qt.binding(() => view.mediaReady ? slot.sImage : "");
+                            if (item.surfaceOpacity !== undefined) item.surfaceOpacity = Qt.binding(() => slot.sOpacity);
                         } else {
                             if (item.variant !== undefined) item.variant = Qt.binding(() => slot.sVariant);
                             if (item.ctx !== undefined) item.ctx = Qt.binding(() => view.ctx);

@@ -152,7 +152,7 @@ Item {
 
     FontLoader {
         id: fontLoader
-        source: (typeof Caching !== "undefined" && Caching.serpantinumDir && Caching.serpantinumDir !== "")
+        source: (Caching.serpantinumDir && Caching.serpantinumDir !== "")
             ? ("file://" + Caching.serpantinumDir + "/assets/fonts/GoogleSansFlex.ttf")
             : Qt.resolvedUrl("../../../assets/fonts/GoogleSansFlex.ttf")
     }

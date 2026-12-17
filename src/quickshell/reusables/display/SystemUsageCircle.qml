@@ -19,7 +19,7 @@ Item {
 
     property var scaleFunc: null
     function s(val) {
-        return typeof scaleFunc === "function" ? scaleFunc(val) : (typeof Scaler !== "undefined" ? Scaler.s(val) : val);
+        return typeof scaleFunc === "function" ? scaleFunc(val) : (Scaler.s(val));
     }
 
     property string fontFamily: ThemeBackend.fontFamily

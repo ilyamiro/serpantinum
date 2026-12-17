@@ -29,8 +29,7 @@ Item {
 
     readonly property real auraMargin: 8
 
-    readonly property bool isSelected: typeof DesktopMenuController !== "undefined"
-        && DesktopMenuController.isVisible
+    readonly property bool isSelected: DesktopMenuController.isVisible
         && DesktopMenuController.mode === "widget"
         && DesktopMenuController.targetWidgetId === String(root.wId)
         && (!DesktopMenuController.screen || !root.screen || !DesktopMenuController.screen.name || !root.screen.name || DesktopMenuController.screen.name === root.screen.name)
@@ -129,18 +128,16 @@ Item {
         Behavior on rotation { enabled: root.initialized && !root.isRedacting; NumberAnimation { duration: 150; easing.type: Easing.OutQuad } }
         onLoaded: {
             if (item) {
-                try {
-                    item.visible = Qt.binding(() => root.visible);
-                    if (item.widgetId !== undefined) {
-                        item.widgetId = Qt.binding(() => String(root.wId));
-                    }
-                    if (item.imagePath !== undefined) {
-                        item.imagePath = Qt.binding(() => root.wImagePath);
-                    }
-                    if (item.surfaceOpacity !== undefined) {
-                        item.surfaceOpacity = Qt.binding(() => root.wOpacity);
-                    }
-                } catch (e) {}
+                item.visible = Qt.binding(() => root.visible);
+                if (item.widgetId !== undefined) {
+                    item.widgetId = Qt.binding(() => String(root.wId));
+                }
+                if (item.imagePath !== undefined) {
+                    item.imagePath = Qt.binding(() => root.wImagePath);
+                }
+                if (item.surfaceOpacity !== undefined) {
+                    item.surfaceOpacity = Qt.binding(() => root.wOpacity);
+                }
             }
             root.applyVariantAndCustomProps();
             root.updateEffectiveSize();

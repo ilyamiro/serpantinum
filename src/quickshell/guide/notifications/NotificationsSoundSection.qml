@@ -95,7 +95,7 @@ SettingsBlob {
                 if (index >= 0 && index < section.tab.soundList.length) {
                     let targetPath = section.tab.soundList[index].path;
                     section.tab.updateNotifSetting("soundFile", targetPath);
-                    if (typeof Sounds !== "undefined" && typeof Sounds.play === "function") {
+                    if (typeof Sounds.play === "function") {
                         Sounds.play(targetPath);
                     }
                 }

@@ -115,15 +115,15 @@ QtObject {
                 preferredWidth: Scaler.s(960)
                 preferredHeight: Scaler.s(640)
                 previewWidth: Scaler.s(340)
-                titleText: typeof I18n !== "undefined" ? I18n.t("guide.lyrics_picker.title", "Select lyrics file") : "Select lyrics file"
+                titleText: I18n.t("guide.lyrics_picker.title", "Select lyrics file")
                 nameFilters: ["*.lrc", "*.txt", "*.yrc"]
                 showPreview: true
 
                 places: [
-                    { name: typeof I18n !== "undefined" ? I18n.t("guide.file_picker.places.home") : "Home", icon: "󰋜", path: "file://" + (Quickshell.env("HOME") || "") },
-                    { name: typeof I18n !== "undefined" ? I18n.t("guide.file_picker.places.downloads") : "Downloads", icon: "󰇚", path: "file://" + (Quickshell.env("HOME") || "") + "/Downloads" },
-                    { name: typeof I18n !== "undefined" ? I18n.t("guide.file_picker.places.music", "Music") : "Music", icon: "󰎈", path: "file://" + (Quickshell.env("HOME") || "") + "/Music" },
-                    { name: typeof I18n !== "undefined" ? I18n.t("guide.file_picker.places.documents") : "Documents", icon: "󰈙", path: "file://" + (Quickshell.env("HOME") || "") + "/Documents" }
+                    { name: I18n.t("guide.file_picker.places.home"), icon: "󰋜", path: "file://" + (Quickshell.env("HOME") || "") },
+                    { name: I18n.t("guide.file_picker.places.downloads"), icon: "󰇚", path: "file://" + (Quickshell.env("HOME") || "") + "/Downloads" },
+                    { name: I18n.t("guide.file_picker.places.music", "Music"), icon: "󰎈", path: "file://" + (Quickshell.env("HOME") || "") + "/Music" },
+                    { name: I18n.t("guide.file_picker.places.documents"), icon: "󰈙", path: "file://" + (Quickshell.env("HOME") || "") + "/Documents" }
                 ]
 
                 onFileSelected: function(filePath, fileName) {
@@ -186,7 +186,7 @@ QtObject {
                                                     return filePicker.selectedFileName;
                                                 }
                                             }
-                                            return typeof I18n !== "undefined" ? I18n.t("guide.lyrics_picker.no_lyrics_selected", "No lyrics selected") : "No lyrics selected";
+                                            return I18n.t("guide.lyrics_picker.no_lyrics_selected", "No lyrics selected");
                                         }
                                         font.family: ThemeBackend.fontFamily
                                         font.weight: Font.Bold

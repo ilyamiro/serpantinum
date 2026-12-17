@@ -180,7 +180,7 @@ Rectangle {
                     onPressed: {
                         editor.dragIndex = tile.index;
                         editor.dropIndex = tile.index;
-                        if (typeof Sounds !== "undefined") Sounds.playSfx("guide/barconfig/out.wav");
+                        Sounds.playSfx("guide/barconfig/out.wav");
                     }
 
                     onPositionChanged: function(mouse) {
@@ -203,7 +203,7 @@ Rectangle {
                         editor.dropIndex = -1;
                         floatWrapper.x = 0;
                         floatWrapper.y = 0;
-                        if (typeof Sounds !== "undefined") Sounds.playSfx("guide/barconfig/in.wav");
+                        Sounds.playSfx("guide/barconfig/in.wav");
                         if (!wasDragging) return;
                         let ed = editor;
                         let tab = ed.tab;

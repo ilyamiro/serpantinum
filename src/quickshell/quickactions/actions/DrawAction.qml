@@ -127,11 +127,11 @@ Item {
         printErrors: false
         onLoaded: {
             try {
-                let parsed = JSON.parse(text());
+                let parsed = text().trim() !== "" ? JSON.parse(text()) : null;
                 if (parsed && parsed.length > 0) {
                     root.colorPalettes = parsed;
                 }
-            } catch(e) {}
+            } catch (e) { console.warn("DrawAction: parsing palettes failed", e); }
         }
     }
 

@@ -202,7 +202,7 @@ Scope {
                         Text {
                             text: {
                                 if (PolkitService.flow && PolkitService.flow.message) return PolkitService.flow.message;
-                                return typeof I18n !== "undefined" ? I18n.t("polkit.default_message") : "An application is requesting administrative rights.";
+                                return I18n.t("polkit.default_message");
                             }
                             color: ThemeBackend.text
                             font.family: ThemeBackend.fontFamily
@@ -216,7 +216,7 @@ Scope {
                         Text {
                             text: {
                                 if (PolkitService.flow && PolkitService.flow.actionId) return PolkitService.flow.actionId;
-                                return typeof I18n !== "undefined" ? I18n.t("polkit.default_description") : "Authentication is needed to run this action as superuser.";
+                                return I18n.t("polkit.default_description");
                             }
                             color: ThemeBackend.subtext0
                             font.family: ThemeBackend.fontFamily
@@ -305,7 +305,7 @@ Scope {
                             if (p.endsWith(":")) p = p.slice(0, -1);
                             return p;
                         }
-                        return typeof I18n !== "undefined" ? I18n.t("polkit.password_placeholder") : "Password";
+                        return I18n.t("polkit.password_placeholder");
                     }
 
                     onAccepted: polkitWindow.submitPassword()

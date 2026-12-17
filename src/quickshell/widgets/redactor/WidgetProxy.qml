@@ -348,18 +348,16 @@ Item {
             }
             onLoaded: {
                 if (item) {
-                    try {
-                        item.visible = Qt.binding(() => redactorMode.redactorWindow.visible);
-                        if (item.widgetId !== undefined) {
-                            item.widgetId = Qt.binding(() => String(widgetProxy.wId));
-                        }
-                        if (item.imagePath !== undefined) {
-                            item.imagePath = Qt.binding(() => widgetProxy.wImagePath);
-                        }
-                        if (item.surfaceOpacity !== undefined) {
-                            item.surfaceOpacity = Qt.binding(() => widgetProxy.wOpacity);
-                        }
-                    } catch (e) {}
+                    item.visible = Qt.binding(() => redactorMode.redactorWindow.visible);
+                    if (item.widgetId !== undefined) {
+                        item.widgetId = Qt.binding(() => String(widgetProxy.wId));
+                    }
+                    if (item.imagePath !== undefined) {
+                        item.imagePath = Qt.binding(() => widgetProxy.wImagePath);
+                    }
+                    if (item.surfaceOpacity !== undefined) {
+                        item.surfaceOpacity = Qt.binding(() => widgetProxy.wOpacity);
+                    }
 
                     widgetProxy.applyVariantAndCustomProps();
 

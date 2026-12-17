@@ -64,7 +64,7 @@ PopoutMenuWindow {
         }
     }
 
-    readonly property var dockSettings: (typeof Config !== "undefined" && Config.rawSettings && Config.rawSettings.dock) ? Config.rawSettings.dock : ({})
+    readonly property var dockSettings: (Config.rawSettings && Config.rawSettings.dock) ? Config.rawSettings.dock : ({})
 
     readonly property real cornerRadius: ThemeBackend.borderRadius !== undefined && ThemeBackend.borderRadius !== null
         ? ThemeBackend.borderRadius
@@ -170,10 +170,8 @@ PopoutMenuWindow {
                     textColor: ThemeBackend.text
                     onClicked: {
                         if (dockAppMenuWindow.hasWindows) {
-                            if (typeof WindowTracker !== "undefined") {
-                                WindowTracker.focusWindow(dockAppMenuWindow.windowsList[0]);
-                            }
-                        } else if (typeof DesktopEntries !== "undefined" && DockAppMenuController.desktopId) {
+                            WindowTracker.focusWindow(dockAppMenuWindow.windowsList[0]);
+                        } else if (DockAppMenuController.desktopId) {
                             let entry = DesktopEntries.byId(DockAppMenuController.desktopId) || DesktopEntries.byId(String(DockAppMenuController.desktopId).replace(/\.desktop$/, ""));
                             if (entry) AppMatcher.launch(entry);
                         }
@@ -261,9 +259,7 @@ PopoutMenuWindow {
                             bgOpacity: ThemeBackend.elementOpacity
                             textColor: modelData.focused ? ThemeBackend.crust : ThemeBackend.text
                             onClicked: {
-                                if (typeof WindowTracker !== "undefined") {
-                                    WindowTracker.focusWindow(modelData);
-                                }
+                                WindowTracker.focusWindow(modelData);
                                 DockAppMenuController.hide();
                             }
                         }
@@ -291,9 +287,7 @@ PopoutMenuWindow {
                                     NumberAnimation { duration: 250; easing.type: Easing.OutCubic }
                                 }
                                 onClicked: {
-                                    if (typeof WindowTracker !== "undefined") {
-                                        WindowTracker.close(modelData);
-                                    }
+                                    WindowTracker.close(modelData);
                                     DockAppMenuController.hide();
                                 }
                             }
@@ -332,7 +326,7 @@ PopoutMenuWindow {
                     bgOpacity: ThemeBackend.elementOpacity
                     textColor: ThemeBackend.text
                     onClicked: {
-                        if (typeof DesktopEntries !== "undefined" && DockAppMenuController.desktopId) {
+                        if (DockAppMenuController.desktopId) {
                             let entry = DesktopEntries.byId(DockAppMenuController.desktopId) || DesktopEntries.byId(String(DockAppMenuController.desktopId).replace(/\.desktop$/, ""));
                             if (entry) AppMatcher.launch(entry);
                         }

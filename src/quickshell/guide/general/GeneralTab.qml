@@ -72,12 +72,12 @@ GuideTab {
     }
 
     function setGeneralSetting(key, value) {
-        if (typeof Config !== "undefined" && !Config.dataReady) return;
+        if (!Config.dataReady) return;
         generalCfg.set(key, value);
     }
 
     function setGeneralSettingDebounced(key, value) {
-        if (typeof Config !== "undefined" && !Config.dataReady) return;
+        if (!Config.dataReady) return;
         generalCfg.setDebounced(key, value, 100);
     }
 

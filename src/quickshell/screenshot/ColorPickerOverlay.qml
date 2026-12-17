@@ -135,9 +135,7 @@ Item {
         if (next !== picker.formatIndex) {
             picker.formatIndex = next;
             picker.formatChanged(next);
-            if (typeof Sounds !== "undefined") {
-                Sounds.playSfx("reusables/switch/sfx.wav");
-            }
+            Sounds.playSfx("reusables/switch/sfx.wav");
         }
     }
 
@@ -150,9 +148,7 @@ Item {
         let r = picker.sampleR;
         let g = picker.sampleG;
         let b = picker.sampleB;
-        if (typeof Sounds !== "undefined") {
-            Sounds.playSfx("reusables/iconbutton/click.wav");
-        }
+        Sounds.playSfx("reusables/iconbutton/click.wav");
         if (keepOpen) {
             triggerCopiedFlash(val);
         }

@@ -11,11 +11,11 @@ Item {
     readonly property bool isCompact: widget ? widget.isCompact : false
     readonly property bool showDate: widget ? widget.showDate : true
 
-    readonly property string timeStr: (typeof DateTime !== "undefined" && DateTime.timeShort) ? DateTime.timeShort : "14:28"
-    readonly property string hourStr: widget ? widget.hourStr : (typeof DateTime !== "undefined" && DateTime.hours ? DateTime.hours : "14")
-    readonly property string minuteStr: widget ? widget.minuteStr : (typeof DateTime !== "undefined" && DateTime.minutes ? DateTime.minutes : "28")
-    readonly property string shortDateStr: (typeof DateTime !== "undefined" && DateTime.shortDate) ? DateTime.shortDate : "18 Sep"
-    readonly property string dayStr: (typeof DateTime !== "undefined" && DateTime.dayShort) ? DateTime.dayShort : "18"
+    readonly property string timeStr: DateTime.timeShort ? DateTime.timeShort : "14:28"
+    readonly property string hourStr: widget ? widget.hourStr : (DateTime.hours ? DateTime.hours : "14")
+    readonly property string minuteStr: widget ? widget.minuteStr : (DateTime.minutes ? DateTime.minutes : "28")
+    readonly property string shortDateStr: DateTime.shortDate ? DateTime.shortDate : "18 Sep"
+    readonly property string dayStr: DateTime.dayShort ? DateTime.dayShort : "18"
 
     readonly property color pillColor: isCompact ? Qt.lighter(ThemeBackend.blue, 1.1) : ThemeBackend.blue
     readonly property color inkColor: pill.displayTextColor

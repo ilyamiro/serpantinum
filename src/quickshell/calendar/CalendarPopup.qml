@@ -233,7 +233,7 @@ Item {
         return window.dayData && window.dayData.hex ? window.dayData.hex : ThemeBackend.mauve;
     }
 
-    readonly property string cityName: (typeof Location !== "undefined" && Location.city && Location.city !== "") ? Location.city : (window.weatherData && window.weatherData.city ? window.weatherData.city : "")
+    readonly property string cityName: (Location.city && Location.city !== "") ? Location.city : (window.weatherData && window.weatherData.city ? window.weatherData.city : "")
 
     readonly property int hourCount: window.vertical ? 6 : 8
 

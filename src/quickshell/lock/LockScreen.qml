@@ -119,7 +119,7 @@ FocusScope {
         }
         if (isNaN(hour)) return str;
 
-        if (typeof DateTime !== "undefined" && DateTime.is12Hour) {
+        if (DateTime.is12Hour) {
             let period = hour >= 12 ? "PM" : "AM";
             let h12 = hour % 12;
             if (h12 === 0) h12 = 12;
@@ -168,7 +168,7 @@ FocusScope {
             return;
         }
 
-        let ch = (typeof DateTime !== "undefined" && DateTime.now) ? DateTime.now.getHours() : new Date().getHours();
+        let ch = DateTime.now ? DateTime.now.getHours() : new Date().getHours();
         let bestIdx = 0;
         let minDiff = 999;
         for (let i = 0; i < allHourly.length; i++) {
@@ -207,7 +207,7 @@ FocusScope {
     onWeatherFullDataChanged: updateForecastData()
 
     Connections {
-        target: typeof DateTime !== "undefined" ? DateTime : null
+        target: DateTime
         function onHourChanged() {
             lockScreenRoot.updateForecastData();
         }
@@ -544,7 +544,7 @@ FocusScope {
             if (rootLock.locked && !lockScreenRoot.isUnlocking) {
                 lockScreenRoot.restoreFocus();
                 if (typeof clockModule !== "undefined") {
-                    clockModule.currentTime = (typeof DateTime !== "undefined" && DateTime.now) ? DateTime.now : new Date();
+                    clockModule.currentTime = DateTime.now ? DateTime.now : new Date();
                 }
             }
         }

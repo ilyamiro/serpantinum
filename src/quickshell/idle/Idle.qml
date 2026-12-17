@@ -68,9 +68,9 @@ Item {
     })
 
     property var idleSettings: {
-        let s = (typeof Config !== "undefined" && Config.rawSettings) ? Config.rawSettings["idle"] : undefined;
+        let s = Config.rawSettings ? Config.rawSettings["idle"] : undefined;
         if (s !== undefined && s !== null) return s;
-        if (typeof Config !== "undefined" && typeof Config.getSetting === "function") {
+        if (typeof Config.getSetting === "function") {
             return Config.getSetting("idle", idleRoot.defaultIdleSettings);
         }
         return idleRoot.defaultIdleSettings;
@@ -83,7 +83,6 @@ Item {
     property int caffeineMinutesLeft: caffeineSecondsLeft > 0 ? Math.max(1, Math.ceil(caffeineSecondsLeft / 60)) : 0
 
     function _persistCaffeine(enabled) {
-        if (typeof Config === "undefined") return;
         let idleObj = Object.assign({}, Config.getSetting("idle", {}));
         idleObj.manualInhibit = enabled;
         idleObj.caffeineStartTime = enabled ? idleRoot.caffeineStartTime : 0;
@@ -146,7 +145,6 @@ Item {
     }
 
     function syncCaffeineFromConfig() {
-        if (typeof Config === "undefined") return;
         let idleObj = Config.getSetting("idle", {}) || {};
         let endTime = Number(idleObj.caffeineEndTime) || 0;
         if (!idleObj.manualInhibit) {
@@ -178,12 +176,12 @@ Item {
     }
 
     Connections {
-        target: typeof Config !== "undefined" ? Config : null
+        target: Config
         function onSettingsLoaded() {
             idleRoot.idleSettings = Qt.binding(function() {
-                let s = (typeof Config !== "undefined" && Config.rawSettings) ? Config.rawSettings["idle"] : undefined;
+                let s = Config.rawSettings ? Config.rawSettings["idle"] : undefined;
                 if (s !== undefined && s !== null) return s;
-                if (typeof Config !== "undefined" && typeof Config.getSetting === "function") {
+                if (typeof Config.getSetting === "function") {
                     return Config.getSetting("idle", idleRoot.defaultIdleSettings);
                 }
                 return idleRoot.defaultIdleSettings;
@@ -573,14 +571,14 @@ Item {
     }
 
     readonly property var inhibitHostWindow: {
-        let engines = (typeof Wallpaper !== "undefined" && Wallpaper.engines) ? Wallpaper.engines : null;
+        let engines = Wallpaper.engines ? Wallpaper.engines : null;
         if (engines) {
             for (let k in engines) {
                 let w = engines[k];
                 if (w && w.visible) return w;
             }
         }
-        let bars = (typeof SurfaceRegistry !== "undefined") ? SurfaceRegistry.windowsOf("bars") : [];
+        let bars = SurfaceRegistry.windowsOf("bars");
         for (let i = 0; i < bars.length; i++) {
             if (bars[i] && bars[i].visible) return bars[i];
         }

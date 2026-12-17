@@ -23,7 +23,7 @@ Item {
     property color handleHoverColor: Qt.lighter(waveColor, 1.15)
 
     function s(val) {
-        return (typeof Scaler !== "undefined") ? Scaler.s(val) : val;
+        return Scaler.s(val);
     }
 
     property real handleSize: height < 30 ? Math.max(8, Math.min(14, height * 0.75)) : bar.s(17)

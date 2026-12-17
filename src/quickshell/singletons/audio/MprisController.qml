@@ -292,7 +292,7 @@ Singleton {
                             root.grad = d.grad || "";
                             root.textColor = d.textColor || "#cdd6f4";
                         }
-                    } catch(e) {}
+                    } catch (e) { console.warn("MprisController: parsing art data failed", e); }
                 }
             }
         }

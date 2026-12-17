@@ -22,15 +22,15 @@ BarModuleCard {
         BarPreviewWidget {
             isPreview: false
             property bool showDate: tab.timeShowDate
-            property string timeStr: (typeof DateTime !== "undefined" && DateTime.time) ? DateTime.time : "14:28"
-            property string hourStr: (typeof DateTime !== "undefined" && DateTime.hour) ? DateTime.hour : "14"
-            property string minuteStr: (typeof DateTime !== "undefined" && DateTime.minute) ? DateTime.minute : "28"
-            property string secondStr: (typeof DateTime !== "undefined" && DateTime.second) ? DateTime.second : ""
-            property string ampmStr: (typeof DateTime !== "undefined" && DateTime.ampm) ? DateTime.ampm : ""
-            property string dayStr: (typeof DateTime !== "undefined" && DateTime.day) ? DateTime.day : "18"
-            property string monthStr: (typeof DateTime !== "undefined" && DateTime.monthShort) ? DateTime.monthShort : "Sep"
-            property string fullDateStr: (typeof DateTime !== "undefined" && DateTime.fullDate) ? DateTime.fullDate : "Fri, Sep 18"
-            property string dateStr: (typeof DateTime !== "undefined" && DateTime.fullDate) ? DateTime.fullDate : "Fri, Sep 18"
+            property string timeStr: DateTime.time ? DateTime.time : "14:28"
+            property string hourStr: DateTime.hour ? DateTime.hour : "14"
+            property string minuteStr: DateTime.minute ? DateTime.minute : "28"
+            property string secondStr: DateTime.second ? DateTime.second : ""
+            property string ampmStr: DateTime.ampm ? DateTime.ampm : ""
+            property string dayStr: DateTime.day ? DateTime.day : "18"
+            property string monthStr: DateTime.monthShort ? DateTime.monthShort : "Sep"
+            property string fullDateStr: DateTime.fullDate ? DateTime.fullDate : "Fri, Sep 18"
+            property string dateStr: DateTime.fullDate ? DateTime.fullDate : "Fri, Sep 18"
         }
     }
 

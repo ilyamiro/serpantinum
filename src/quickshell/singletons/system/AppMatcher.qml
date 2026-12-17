@@ -28,7 +28,7 @@ Item {
     }
 
     function rebuild() {
-        let entries = (typeof DesktopEntries !== "undefined" && DesktopEntries.applications && DesktopEntries.applications.values)
+        let entries = (DesktopEntries.applications && DesktopEntries.applications.values)
             ? DesktopEntries.applications.values : [];
         let byId = {};
         let idKeys = {};
@@ -65,7 +65,7 @@ Item {
         let cidKey = canonicalId(key);
         let tail = cidKey.substring(cidKey.lastIndexOf(".") + 1);
         let id = Internal.lookupKey(key, cidKey, tail);
-        if (id === undefined && typeof DesktopEntries !== "undefined" && typeof DesktopEntries.heuristicLookup === "function") {
+        if (id === undefined && typeof DesktopEntries.heuristicLookup === "function") {
             let found = DesktopEntries.heuristicLookup(String(appId));
             if (found && found.id) id = canonicalId(found.id);
         }
@@ -87,7 +87,7 @@ Item {
     }
 
     Connections {
-        target: (typeof DesktopEntries !== "undefined") ? DesktopEntries : null
+        target: DesktopEntries
         function onApplicationsChanged() {
             Internal.markDirty();
             root.indexChanged();
@@ -148,7 +148,7 @@ Item {
     }
 
     Connections {
-        target: (typeof DesktopEntries !== "undefined" && DesktopEntries.applications) ? DesktopEntries.applications : null
+        target: DesktopEntries.applications ? DesktopEntries.applications : null
         function onValuesChanged() {
             Internal.markDirty();
             root.indexChanged();

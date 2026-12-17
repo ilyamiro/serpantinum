@@ -13,9 +13,9 @@ Item {
     property string _suppressedWallpaper: ""
     property string matugenBaseDir: {
         let dir = "";
-        if (typeof Caching !== "undefined" && Caching.qsDir) {
+        if (Caching.qsDir) {
             dir = Caching.serpantinumDir + "/assets/matugen";
-        } else if (typeof Caching !== "undefined" && Caching.serpantinumDir) {
+        } else if (Caching.serpantinumDir) {
             dir = Caching.serpantinumDir + "/src/assets/matugen";
         } else {
             dir = Caching.dataDir + "/current/src/assets/matugen";
@@ -24,7 +24,7 @@ Item {
     }
     property string configPath: matugenBaseDir + "/config.toml"
     readonly property string generateScriptPath: {
-        if (typeof Caching !== "undefined" && Caching.serpantinumDir) {
+        if (Caching.serpantinumDir) {
             return Caching.serpantinumDir + "/scripts/theming/matugen_generate.py";
         }
         let resolved = Qt.resolvedUrl("../../../scripts/theming/matugen_generate.py").toString();
@@ -69,6 +69,7 @@ Item {
                 let parsed = JSON.parse(colorsJson);
                 return root.generateFromStatic(parsed, mode);
             } catch(e) {
+                console.warn("Matugen: parsing static colors failed", e);
                 return false;
             }
         }

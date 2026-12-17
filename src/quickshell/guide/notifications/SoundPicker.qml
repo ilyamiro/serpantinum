@@ -9,13 +9,13 @@ FilePicker {
 
     preferredWidth: Scaler.s(1040)
     previewWidth: Scaler.s(340)
-    titleText: typeof I18n !== "undefined" ? I18n.t("guide.sound_picker.title", "Select notification sound") : "Select notification sound"
+    titleText: I18n.t("guide.sound_picker.title", "Select notification sound")
     nameFilters: ["*.wav", "*.ogg", "*.mp3", "*.flac", "*.opus", "*.oga", "*.m4a", "*.aac"]
     showPreview: true
 
     extraPlaces: [
-        { name: typeof I18n !== "undefined" ? I18n.t("guide.sound_picker.places.user_sounds", "User sounds") : "User sounds", icon: "󰎈", path: "file://" + Caching.xdgDataHome + "/sounds" },
-        { name: typeof I18n !== "undefined" ? I18n.t("guide.sound_picker.places.system_sounds", "System sounds") : "System sounds", icon: "󰓃", path: "file:///usr/share/sounds" }
+        { name: I18n.t("guide.sound_picker.places.user_sounds", "User sounds"), icon: "󰎈", path: "file://" + Caching.xdgDataHome + "/sounds" },
+        { name: I18n.t("guide.sound_picker.places.system_sounds", "System sounds"), icon: "󰓃", path: "file:///usr/share/sounds" }
     ]
 
     signal soundSelected(string filePath, string fileName)
@@ -91,7 +91,7 @@ FilePicker {
                                         return soundPickerRoot.selectedFileName;
                                     }
                                 }
-                                return typeof I18n !== "undefined" ? I18n.t("guide.sound_picker.no_sound_selected", "No sound selected") : "No sound selected";
+                                return I18n.t("guide.sound_picker.no_sound_selected", "No sound selected");
                             }
                             font.family: ThemeBackend.fontFamily
                             font.weight: Font.Bold
@@ -125,7 +125,7 @@ FilePicker {
                         enabled: soundPickerRoot.selectedFilePath !== ""
                         opacity: enabled ? 1.0 : 0.4
                         onClicked: {
-                            if (typeof Sounds !== "undefined" && typeof Sounds.play === "function") {
+                            if (typeof Sounds.play === "function") {
                                 Sounds.play(soundPickerRoot.selectedFilePath);
                             }
                         }

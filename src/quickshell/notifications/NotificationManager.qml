@@ -354,7 +354,7 @@ Item {
             let dir = "";
             try {
                 dir = decodeURIComponent(id.substring(12));
-            } catch (e) {}
+            } catch (e) { console.warn("NotificationManager: decoding folder path failed", e); }
             if (dir !== "") {
                 AppMatcher.execDetached(["bash", "-c", "if command -v ski >/dev/null 2>&1; then exec ski \"$1\"; else exec xdg-open \"$1\"; fi", "_", dir + "/"]);
             }
@@ -375,7 +375,7 @@ Item {
                     if (Array.isArray(uList) && uList.indexOf(uid) !== -1) {
                         matches = true;
                     }
-                } catch (e) {}
+                } catch (e) { console.warn("NotificationManager: parsing grouped notification ids failed", e); }
             }
             if (matches) {
                 if (i < popupsModel.count) {

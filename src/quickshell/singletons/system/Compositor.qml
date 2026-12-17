@@ -9,7 +9,7 @@ Item {
     id: root
 
     readonly property string name: {
-        const desktop = (typeof SystemInfo !== "undefined" && SystemInfo.desktopEnv) ? SystemInfo.desktopEnv.toLowerCase() : "";
+        const desktop = SystemInfo.desktopEnv ? SystemInfo.desktopEnv.toLowerCase() : "";
         if (Quickshell.env("NIRI_SOCKET") || desktop.indexOf("niri") !== -1) return "niri";
         if (Quickshell.env("MANGO_INSTANCE_SIGNATURE") || desktop.indexOf("mango") !== -1) return "mango";
         if (Quickshell.env("UMBRIEL_SOCKET") || desktop.indexOf("umbriel") !== -1) return "umbriel";
@@ -61,7 +61,7 @@ Item {
     }
 
     function _syncActiveToplevelTarget() {
-        let raw = (root._ready && typeof ToplevelManager !== "undefined") ? ToplevelManager.activeToplevel : null;
+        let raw = root._ready ? ToplevelManager.activeToplevel : null;
         let t = (raw !== undefined && raw !== null) ? raw : null;
         if (activeToplevelConn.target !== t) activeToplevelConn.target = t;
     }
@@ -174,7 +174,7 @@ Item {
         } catch (e) {}
 
         try {
-            if (typeof ToplevelManager !== "undefined" && ToplevelManager.activeToplevel && ToplevelManager.activeToplevel.screens && ToplevelManager.activeToplevel.screens.length > 0) {
+            if (ToplevelManager.activeToplevel && ToplevelManager.activeToplevel.screens && ToplevelManager.activeToplevel.screens.length > 0) {
                 let s = ToplevelManager.activeToplevel.screens[0];
                 if (s) return s;
             }
@@ -224,25 +224,23 @@ Item {
         let targetName = (target && target.name) ? String(target.name) : (typeof screen === "string" ? String(screen).trim() : "");
 
         try {
-            if (typeof ToplevelManager !== "undefined") {
-                let active = ToplevelManager.activeToplevel;
-                if (active && active.fullscreen) {
-                    if (active.screens && active.screens.length > 0) {
-                        if (!target && targetName === "") return true;
-                        for (let i = 0; i < active.screens.length; i++) {
-                            let s = active.screens[i];
-                            if (s === target || (targetName !== "" && s && s.name === targetName)) {
-                                return true;
-                            }
-                        }
-                    } else {
-                        if (!target && targetName === "") return true;
-                        let allScreens = _screensList();
-                        if (allScreens.length <= 1) return true;
-                        let foc = focusedScreen();
-                        if (foc && (foc === target || (targetName !== "" && foc.name === targetName))) {
+            let active = ToplevelManager.activeToplevel;
+            if (active && active.fullscreen) {
+                if (active.screens && active.screens.length > 0) {
+                    if (!target && targetName === "") return true;
+                    for (let i = 0; i < active.screens.length; i++) {
+                        let s = active.screens[i];
+                        if (s === target || (targetName !== "" && s && s.name === targetName)) {
                             return true;
                         }
+                    }
+                } else {
+                    if (!target && targetName === "") return true;
+                    let allScreens = _screensList();
+                    if (allScreens.length <= 1) return true;
+                    let foc = focusedScreen();
+                    if (foc && (foc === target || (targetName !== "" && foc.name === targetName))) {
+                        return true;
                     }
                 }
             }
@@ -600,7 +598,7 @@ Item {
     }
 
     Connections {
-        target: (root._ready && typeof ToplevelManager !== "undefined") ? ToplevelManager : null
+        target: root._ready ? ToplevelManager : null
         function onActiveToplevelChanged() {
             root._syncActiveToplevelTarget();
             root._bumpFullscreen();

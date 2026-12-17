@@ -174,9 +174,7 @@ Item {
             btnPopAnim.start();
             root.flashOpacity = 0.2;
             btnFlashAnim.start();
-            if (typeof Sounds !== "undefined") {
-                Sounds.playSfx(root.toggleSound);
-            }
+            Sounds.playSfx(root.toggleSound);
             root.toggled(root.checked);
             root.clicked();
             root.triggered();

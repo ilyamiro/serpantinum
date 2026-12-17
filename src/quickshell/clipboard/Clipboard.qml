@@ -47,7 +47,7 @@ ShellOverlayWindow {
     }
 
     Connections {
-        target: (typeof Config !== "undefined") ? Config : null
+        target: Config
         function onSettingsLoaded() {
             if (clipboardWindow.isVisible) {
                 ClipboardController.hide();
@@ -224,8 +224,8 @@ ShellOverlayWindow {
         let q = rawTrimmed.toLowerCase();
         let filtered = [];
 
-        let pinnedLabel = typeof I18n !== "undefined" ? I18n.t("clipboard.pinned", "Pinned") : "Pinned";
-        let recentLabel = typeof I18n !== "undefined" ? I18n.t("clipboard.recent", "Recent") : "Recent";
+        let pinnedLabel = I18n.t("clipboard.pinned", "Pinned");
+        let recentLabel = I18n.t("clipboard.recent", "Recent");
 
         for (let i = 0; i < clipboardWindow.allFetchedClips.length; i++) {
             let item = clipboardWindow.allFetchedClips[i];
@@ -372,20 +372,20 @@ ShellOverlayWindow {
 
     function fetchNextClipPage() {
         if (clipFetcherProc.running || !clipboardWindow.hasMoreClips) return;
-        let cacheDir = (typeof Caching !== "undefined" && Caching.getCacheDir) ? Caching.getCacheDir("clipboard") : "";
+        let cacheDir = Caching.getCacheDir ? Caching.getCacheDir("clipboard") : "";
         let command = ["serpantinum-core", "clipboard", "list", clipboardWindow.clipOffset.toString(), clipboardWindow.clipPageSize.toString()];
         clipFetcherProc.command = cacheDir ? command.concat(["--cache-dir", cacheDir]) : command;
         clipFetcherProc.running = true;
     }
 
     function copyClip(id) {
-        if (typeof Sounds !== "undefined") Sounds.playSfx("system/quick_click.wav");
+        Sounds.playSfx("system/quick_click.wav");
         Quickshell.execDetached(["serpantinum-core", "clipboard", "copy", id.toString()]);
         closeClipboard();
     }
 
     function pinClip(id, index) {
-        let cacheDir = (typeof Caching !== "undefined" && Caching.getCacheDir) ? Caching.getCacheDir("clipboard") : "";
+        let cacheDir = Caching.getCacheDir ? Caching.getCacheDir("clipboard") : "";
         let cmd = ["serpantinum-core", "clipboard", "pin", id.toString()];
         Quickshell.execDetached(cacheDir ? cmd.concat(["--cache-dir", cacheDir]) : cmd);
         for (let i = 0; i < clipboardWindow.allFetchedClips.length; i++) {
@@ -398,7 +398,7 @@ ShellOverlayWindow {
     }
 
     function deleteClip(id) {
-        let cacheDir = (typeof Caching !== "undefined" && Caching.getCacheDir) ? Caching.getCacheDir("clipboard") : "";
+        let cacheDir = Caching.getCacheDir ? Caching.getCacheDir("clipboard") : "";
         let cmd = ["serpantinum-core", "clipboard", "delete", id.toString()];
         Quickshell.execDetached(cacheDir ? cmd.concat(["--cache-dir", cacheDir]) : cmd);
         clipboardWindow.allFetchedClips = clipboardWindow.allFetchedClips.filter(item => item.id.toString() !== id.toString());
@@ -414,7 +414,7 @@ ShellOverlayWindow {
         clipboardWindow.allFetchedClips = [];
         clipBoxModel.clear();
         clipList.resetScroll();
-        let cacheDir = (typeof Caching !== "undefined" && Caching.getCacheDir) ? Caching.getCacheDir("clipboard") : "";
+        let cacheDir = Caching.getCacheDir ? Caching.getCacheDir("clipboard") : "";
         let cmd = ["serpantinum-core", "clipboard", "wipe"];
         Quickshell.execDetached(cacheDir ? cmd.concat(["--cache-dir", cacheDir]) : cmd);
     }
@@ -675,7 +675,7 @@ ShellOverlayWindow {
                         fontPixelSize: clipboardWindow.s(12)
                         charSpacing: 1
 
-                        placeholderText: typeof I18n !== "undefined" ? I18n.t("clipboard.search", "Search clipboard") : "Search clipboard"
+                        placeholderText: I18n.t("clipboard.search", "Search clipboard")
                         showClearButton: true
 
                         onHasFocusChanged: {
@@ -739,7 +739,7 @@ ShellOverlayWindow {
                         Layout.preferredHeight: clipboardWindow.s(36)
                         horizontalPadding: clipboardWindow.s(10)
                         cornerRadius: Math.min(ThemeBackend.borderRadius, clipboardWindow.s(10))
-                        buttonText: typeof I18n !== "undefined" ? (I18n.t("clipboard.clear") || "Clear") : "Clear"
+                        buttonText: (I18n.t("clipboard.clear") || "Clear")
                         textFontSize: clipboardWindow.s(11)
                         buttonIcon: "󰆴"
                         iconFontSize: clipboardWindow.s(14)

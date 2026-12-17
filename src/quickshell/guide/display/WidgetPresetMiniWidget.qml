@@ -14,11 +14,11 @@ Item {
     required property int index
 
     readonly property string typeStr: modelData.type || modelData.wType || "time"
-    readonly property var defSize: (typeof WidgetRegistry !== "undefined" && typeof WidgetRegistry.defaultSize === "function")
+    readonly property var defSize: (typeof WidgetRegistry.defaultSize === "function")
         ? WidgetRegistry.defaultSize(typeStr)
         : ({ w: 250, h: 120 })
 
-    readonly property string defVariant: (typeof WidgetRegistry !== "undefined" && typeof WidgetRegistry.defaultVariant === "function")
+    readonly property string defVariant: (typeof WidgetRegistry.defaultVariant === "function")
         ? WidgetRegistry.defaultVariant(typeStr)
         : "default"
 
@@ -95,7 +95,7 @@ Item {
                 tintAmount: 0.25
             }
 
-            readonly property var typeInfo: (typeof WidgetRegistry !== "undefined" && WidgetRegistry.types && WidgetRegistry.types[miniWidgetContainer.typeStr]) ? WidgetRegistry.types[miniWidgetContainer.typeStr] : null
+            readonly property var typeInfo: (WidgetRegistry.types && WidgetRegistry.types[miniWidgetContainer.typeStr]) ? WidgetRegistry.types[miniWidgetContainer.typeStr] : null
 
             Text {
                 anchors.centerIn: parent

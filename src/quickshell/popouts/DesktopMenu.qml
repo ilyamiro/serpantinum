@@ -67,7 +67,7 @@ PopoutMenuWindow {
         onActivated: DesktopMenuController.hide()
     }
 
-    readonly property real cornerRadius: (typeof ThemeBackend !== "undefined" && ThemeBackend.borderRadius !== undefined && ThemeBackend.borderRadius !== null)
+    readonly property real cornerRadius: (ThemeBackend.borderRadius !== undefined && ThemeBackend.borderRadius !== null)
         ? ThemeBackend.borderRadius
         : s(12)
 
@@ -76,14 +76,14 @@ PopoutMenuWindow {
     readonly property real iconButtonRadius: Math.max(s(8), iconBoxRadius - s(4))
     readonly property real rowButtonRadius: Math.max(s(8), rowBoxRadius - s(4))
 
-    readonly property color menuBackgroundColor: (typeof ThemeBackend !== "undefined" && ThemeBackend.base) ? ThemeBackend.base : "#1e1e2e"
-    readonly property color buttonColor: (typeof ThemeBackend !== "undefined" && ThemeBackend.surface0) ? ThemeBackend.surface0 : "#313244"
+    readonly property color menuBackgroundColor: ThemeBackend.base ? ThemeBackend.base : "#1e1e2e"
+    readonly property color buttonColor: ThemeBackend.surface0 ? ThemeBackend.surface0 : "#313244"
     readonly property color primaryButtonColor: {
-        if (typeof ThemeBackend !== "undefined" && ThemeBackend.primary) return ThemeBackend.primary;
-        if (typeof ThemeBackend !== "undefined" && ThemeBackend.blue) return ThemeBackend.blue;
+        if (ThemeBackend.primary) return ThemeBackend.primary;
+        if (ThemeBackend.blue) return ThemeBackend.blue;
         return "#89b4fa";
     }
-    readonly property color primaryTextColor: (typeof ThemeBackend !== "undefined" && ThemeBackend.base) ? ThemeBackend.base : "#1e1e2e"
+    readonly property color primaryTextColor: ThemeBackend.base ? ThemeBackend.base : "#1e1e2e"
 
     property real menuOffset: s(3)
 
@@ -127,7 +127,7 @@ PopoutMenuWindow {
     }
 
     function toggleNightLight() {
-        if (typeof Sounds !== "undefined" && typeof Sounds.playSfx === "function") {
+        if (typeof Sounds.playSfx === "function") {
             Sounds.playSfx("system/quick_click.wav");
         }
         Gamma.toggleAll();
@@ -153,7 +153,7 @@ PopoutMenuWindow {
 
     function lockScreen() {
         DesktopMenuController.hide();
-        let dir = (typeof Caching !== "undefined" && Caching.serpantinumDir) ? Caching.serpantinumDir : "";
+        let dir = Caching.serpantinumDir ? Caching.serpantinumDir : "";
         let scriptPath = dir ? (dir + "/scripts/lock.sh") : "lock.sh";
         Quickshell.execDetached(["bash", scriptPath]);
     }
@@ -252,9 +252,9 @@ PopoutMenuWindow {
                         height: desktopMenuWindow.s(36)
                         size: height
                         cornerRadius: desktopMenuWindow.iconButtonRadius
-                        accentColor: desktopMenuWindow.isNightLightActive ? ((typeof ThemeBackend !== "undefined" && ThemeBackend.peach) ? ThemeBackend.peach : "#fab387") : desktopMenuWindow.buttonColor
+                        accentColor: desktopMenuWindow.isNightLightActive ? (ThemeBackend.peach ? ThemeBackend.peach : "#fab387") : desktopMenuWindow.buttonColor
                         bgOpacity: ThemeBackend.elementOpacity
-                        textColor: desktopMenuWindow.isNightLightActive ? ((typeof ThemeBackend !== "undefined" && ThemeBackend.crust) ? ThemeBackend.crust : ((typeof ThemeBackend !== "undefined" && ThemeBackend.base) ? ThemeBackend.base : "#1e1e2e")) : ((typeof ThemeBackend !== "undefined" && ThemeBackend.text) ? ThemeBackend.text : "#cdd6f4")
+                        textColor: desktopMenuWindow.isNightLightActive ? (ThemeBackend.crust ? ThemeBackend.crust : (ThemeBackend.base ? ThemeBackend.base : "#1e1e2e")) : (ThemeBackend.text ? ThemeBackend.text : "#cdd6f4")
                         buttonIcon: "󰖔"
                         iconOffsetY: -1
                         iconFontSize: desktopMenuWindow.s(16)
@@ -300,16 +300,14 @@ PopoutMenuWindow {
                         height: desktopMenuWindow.s(36)
                         size: height
                         cornerRadius: desktopMenuWindow.iconButtonRadius
-                        accentColor: (typeof ThemeBackend !== "undefined" && ThemeBackend.red) ? Qt.rgba(ThemeBackend.red.r, ThemeBackend.red.g, ThemeBackend.red.b, 0.22) : "#452026"
+                        accentColor: ThemeBackend.red ? Qt.rgba(ThemeBackend.red.r, ThemeBackend.red.g, ThemeBackend.red.b, 0.22) : "#452026"
                         bgOpacity: ThemeBackend.elementOpacity
-                        textColor: (typeof ThemeBackend !== "undefined" && ThemeBackend.red) ? ThemeBackend.red : "#f38ba8"
+                        textColor: ThemeBackend.red ? ThemeBackend.red : "#f38ba8"
                         onClicked: {
                             let wId = DesktopMenuController.targetWidgetId;
                             if (wId) {
                                 let mon = (desktopMenuWindow.screen && desktopMenuWindow.screen.name) ? desktopMenuWindow.screen.name : ((DesktopMenuController.screen && DesktopMenuController.screen.name) ? DesktopMenuController.screen.name : "");
-                                if (typeof WidgetSync !== "undefined") {
-                                    WidgetSync.removeWidget(mon, wId);
-                                }
+                                WidgetSync.removeWidget(mon, wId);
                             }
                             DesktopMenuController.hide();
                         }

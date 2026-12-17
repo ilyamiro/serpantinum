@@ -108,7 +108,7 @@ Item {
     }
 
     function currentLocationKey() {
-        if (typeof Location !== "undefined" && Location.hasValidCoordinates) {
+        if (Location.hasValidCoordinates) {
             return Location.fingerprint;
         }
         let d = Weather.data || {};

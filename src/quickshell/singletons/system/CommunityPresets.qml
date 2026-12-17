@@ -1179,7 +1179,7 @@ Item {
                     list = (Array.isArray(list) ? list : []).filter(p => p && root.validId(p.id));
                     list.sort((a, b) => String(a.name || "").localeCompare(String(b.name || "")));
                     root.installed = list;
-                } catch (e) {}
+                } catch (e) { console.warn("CommunityPresets: parsing installed presets failed", e); }
                 if (root.pendingApplyId !== "" && root.installingId === "") {
                     let target = root.installed.find(p => p.id === root.pendingApplyId);
                     root.pendingApplyId = "";

@@ -22,7 +22,7 @@ BarFaceBase {
 
     readonly property var timerEntries: FocusTimer.entries
     readonly property bool isTimerActive: timerEntries.length > 0
-    readonly property color greenColor: (typeof ThemeBackend !== "undefined" && ThemeBackend.green !== undefined) ? ThemeBackend.green : Qt.rgba(166/255, 227/255, 161/255, 1.0)
+    readonly property color greenColor: (ThemeBackend.green !== undefined) ? ThemeBackend.green : Qt.rgba(166/255, 227/255, 161/255, 1.0)
 
     readonly property bool hasActiveContent: isRecording || isTimerActive
 

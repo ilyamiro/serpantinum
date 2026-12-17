@@ -22,7 +22,7 @@ BarFaceBase {
         if (widget && widget !== root && widget.barCount !== undefined) return widget.barCount;
         if (module && module.barCount !== undefined) return module.barCount;
         let dummy = configRevision;
-        if (typeof Config !== "undefined" && Config.rawSettings) {
+        if (Config.rawSettings) {
             let bs = Config.rawSettings.bar || {};
             if (bs.visBarCount !== undefined) return Math.max(4, Math.min(64, bs.visBarCount));
             if (!isVertical && bs.vis && bs.vis.barCount !== undefined) return Math.max(4, Math.min(64, bs.vis.barCount));
@@ -35,7 +35,7 @@ BarFaceBase {
         if (widget && widget !== root && widget.visAlignment !== undefined) return widget.visAlignment;
         if (module && module.visAlignment !== undefined) return module.visAlignment;
         let dummy = configRevision;
-        if (typeof Config !== "undefined" && Config.rawSettings) {
+        if (Config.rawSettings) {
             let bs = Config.rawSettings.bar || {};
             if (bs.visAlignment) return bs.visAlignment;
             if (!isVertical && bs.vis && bs.vis.alignment) return bs.vis.alignment;
@@ -47,7 +47,7 @@ BarFaceBase {
         if (widget && widget !== root && widget.visContinuous !== undefined) return widget.visContinuous;
         if (module && module.visContinuous !== undefined) return module.visContinuous;
         let dummy = configRevision;
-        if (typeof Config !== "undefined" && Config.rawSettings) {
+        if (Config.rawSettings) {
             let bs = Config.rawSettings.bar || {};
             if (bs.visContinuous !== undefined) return Boolean(bs.visContinuous);
             if (!isVertical && bs.vis && bs.vis.continuous !== undefined) return Boolean(bs.vis.continuous);

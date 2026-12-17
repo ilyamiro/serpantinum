@@ -16,7 +16,7 @@ BarFaceBase {
     property var menuItems: {
         if (widget && widget !== root && widget.menuItems !== undefined) return widget.menuItems;
         let dummy = configRevision;
-        let bs = (typeof Config !== "undefined" && Config.rawSettings && Config.rawSettings.bar) ? Config.rawSettings.bar : {};
+        let bs = (Config.rawSettings && Config.rawSettings.bar) ? Config.rawSettings.bar : {};
         return BarModuleRegistry.menuItemsFromSettings(bs);
     }
 
@@ -38,11 +38,11 @@ BarFaceBase {
     }
 
     readonly property var idleService: ShellRouter.idleService
-    readonly property bool nightLightActive: (typeof Gamma !== "undefined") ? Gamma.anyEnabled : false
+    readonly property bool nightLightActive: Gamma.anyEnabled
     readonly property bool caffeineActive: root.idleService ? root.idleService.caffeineActive : false
 
     function toggleNightLight() {
-        if (typeof Gamma !== "undefined" && typeof Gamma.toggleAll === "function") {
+        if (typeof Gamma.toggleAll === "function") {
             Gamma.toggleAll();
         }
     }
@@ -314,7 +314,7 @@ BarFaceBase {
             hoverEnabled: true
             cursorShape: Qt.PointingHandCursor
             onClicked: {
-                if (typeof Sounds !== "undefined") Sounds.playSfx("reusables/iconbutton/click.wav");
+                Sounds.playSfx("reusables/iconbutton/click.wav");
                 menuBtn.clicked();
             }
         }

@@ -26,9 +26,7 @@ GuideTab {
     }
 
     function activateTab() {
-        if (typeof SystemInfo !== "undefined") {
-            SystemInfo.fetch();
-        }
+        SystemInfo.fetch();
     }
 
     onVisibleChanged: {
@@ -83,7 +81,7 @@ GuideTab {
                             Image {
                                 id: aboutLogo
                                 anchors.fill: parent
-                                source: "file://" + (typeof Caching !== "undefined" && Caching.serpantinumDir ? Caching.serpantinumDir : (rootObj && rootObj.appPaths ? rootObj.appPaths.serpantinumDir : "")) + "/assets/logo.svg"
+                                source: "file://" + (Caching.serpantinumDir ? Caching.serpantinumDir : (rootObj && rootObj.appPaths ? rootObj.appPaths.serpantinumDir : "")) + "/assets/logo.svg"
                                 sourceSize: Qt.size(Math.ceil(rootObj.s(160) * Screen.devicePixelRatio), Math.ceil(rootObj.s(160) * Screen.devicePixelRatio))
                                 fillMode: Image.PreserveAspectFit
                                 smooth: true
@@ -496,7 +494,6 @@ GuideTab {
 
                                 MarqueeText {
                                     text: {
-                                        if (typeof SystemInfo === "undefined") return I18n.t("guide.about.unknown");
                                         if (index === 0) return SystemInfo.hostname !== "" ? SystemInfo.hostname : I18n.t("guide.about.unknown");
                                         if (index === 1) return SystemInfo.cpuModel !== "" ? SystemInfo.cpuModel + (SystemInfo.cpuCores > 0 ? " (" + SystemInfo.cpuCores + ")" : "") : I18n.t("guide.about.unknown");
                                         if (index === 2) return SystemInfo.gpuModel !== "" ? SystemInfo.gpuModel : I18n.t("guide.about.unknown");
@@ -580,7 +577,6 @@ GuideTab {
 
                                 MarqueeText {
                                     text: {
-                                        if (typeof SystemInfo === "undefined") return index === 0 ? I18n.t("guide.about.system.default_os") : I18n.t("guide.about.unknown");
                                         if (index === 0) return SystemInfo.osName !== "" ? SystemInfo.osName : I18n.t("guide.about.system.default_os");
                                         if (index === 1) return SystemInfo.kernelVersion !== "" ? SystemInfo.kernelVersion : I18n.t("guide.about.unknown");
                                         if (index === 2) return SystemInfo.desktopEnv !== "" ? SystemInfo.desktopEnv : I18n.t("guide.about.unknown");

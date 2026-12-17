@@ -478,7 +478,7 @@ Item {
             width: parent.width
             horizontalAlignment: Text.AlignHCenter
             wrapMode: Text.WordWrap
-            text: typeof I18n !== "undefined" ? I18n.t("music.eq.dynamic_active", "Adapting to your sound") : "Adapting to your sound"
+            text: I18n.t("music.eq.dynamic_active", "Adapting to your sound")
             color: ThemeBackend.text || "#cdd6f4"
             font.family: ThemeBackend.fontFamily
             font.pixelSize: root.s(18)

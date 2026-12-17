@@ -57,7 +57,7 @@ GuideModal {
 
     function getWallpaperSource(monName) {
         let p = "";
-        if (typeof Wallpaper !== "undefined" && Wallpaper.screenWallpaperPaths) {
+        if (Wallpaper.screenWallpaperPaths) {
             if (Wallpaper.screenWallpaperPaths[monName]) {
                 p = Wallpaper.screenWallpaperPaths[monName];
             } else {
@@ -75,7 +75,7 @@ GuideModal {
             let lp = p.toLowerCase();
             isVid = lp.endsWith(".mp4") || lp.endsWith(".mkv") || lp.endsWith(".mov") || lp.endsWith(".webm");
         }
-        let cacheDir = (typeof Caching !== "undefined" && typeof Caching.getCacheDir === "function")
+        let cacheDir = (typeof Caching.getCacheDir === "function")
             ? Caching.getCacheDir("wallpaper") : "";
         if (isVid || !p) {
             let monSnap = (cacheDir && monName) ? (cacheDir + "/current_wallpaper_" + monName + ".png") : "";
@@ -90,7 +90,7 @@ GuideModal {
     }
 
     function resolveDimension(val, screenDim, defVal) {
-        if (typeof WidgetRegistry !== "undefined" && typeof WidgetRegistry.resolveDimension === "function") {
+        if (typeof WidgetRegistry.resolveDimension === "function") {
             return WidgetRegistry.resolveDimension(val, screenDim, defVal);
         }
         if (typeof val === "string" && val.indexOf("%") !== -1) {
@@ -101,7 +101,7 @@ GuideModal {
     }
 
     function resolvePosition(cfg, sw, sh, w, h) {
-        if (typeof WidgetRegistry !== "undefined" && typeof WidgetRegistry.resolvePosition === "function") {
+        if (typeof WidgetRegistry.resolvePosition === "function") {
             return WidgetRegistry.resolvePosition(cfg, sw, sh, w, h);
         }
         let anchor = (cfg.anchor || "").toLowerCase();
@@ -128,17 +128,15 @@ GuideModal {
     function getFaceUrl(type, variant) {
         if (!type) return "";
         let vKey = variant || "";
-        if (typeof WidgetRegistry !== "undefined") {
-            if (typeof WidgetRegistry.faceFile === "function") {
-                let f = WidgetRegistry.faceFile(type, vKey);
-                if (f && f !== "") return f;
-            }
-            if (WidgetRegistry.types && WidgetRegistry.types[type]) {
-                let t = WidgetRegistry.types[type];
-                let v = (vKey && t.variants && t.variants[vKey]) ? t.variants[vKey] : (t.variants ? t.variants[t.defaultVariant] : null);
-                if (v && v.file) {
-                    return Qt.resolvedUrl("../../widgets/" + v.file);
-                }
+        if (typeof WidgetRegistry.faceFile === "function") {
+            let f = WidgetRegistry.faceFile(type, vKey);
+            if (f && f !== "") return f;
+        }
+        if (WidgetRegistry.types && WidgetRegistry.types[type]) {
+            let t = WidgetRegistry.types[type];
+            let v = (vKey && t.variants && t.variants[vKey]) ? t.variants[vKey] : (t.variants ? t.variants[t.defaultVariant] : null);
+            if (v && v.file) {
+                return Qt.resolvedUrl("../../widgets/" + v.file);
             }
         }
         let cap = type.charAt(0).toUpperCase() + type.slice(1);
@@ -199,10 +197,10 @@ GuideModal {
                             required property int index
 
                             readonly property string typeStr: modelData.type || modelData.wType || "time"
-                            readonly property var defSize: (typeof WidgetRegistry !== "undefined" && typeof WidgetRegistry.defaultSize === "function")
+                            readonly property var defSize: (typeof WidgetRegistry.defaultSize === "function")
                                 ? WidgetRegistry.defaultSize(typeStr)
                                 : ({ w: 250, h: 120 })
-                            readonly property string defVariant: (typeof WidgetRegistry !== "undefined" && typeof WidgetRegistry.defaultVariant === "function")
+                            readonly property string defVariant: (typeof WidgetRegistry.defaultVariant === "function")
                                 ? WidgetRegistry.defaultVariant(typeStr)
                                 : "default"
                             readonly property string variantStr: modelData.variant || modelData.wVariant || curMiniContainer.defVariant

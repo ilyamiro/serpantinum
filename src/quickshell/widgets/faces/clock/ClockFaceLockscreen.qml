@@ -25,11 +25,11 @@ Item {
     readonly property color dateColor: ThemeBackend.subtext0
     readonly property string stackedDateText: root.meridiemText !== "" ? root.meridiemText + "  ·  " + root.dateText : root.dateText
 
-    readonly property string timeFormat: (typeof DateTime !== "undefined" && DateTime.timeFormat) ? DateTime.timeFormat : "HH:mm:ss"
+    readonly property string timeFormat: DateTime.timeFormat ? DateTime.timeFormat : "HH:mm:ss"
     readonly property bool is12h: root.timeFormat.includes("h") || root.timeFormat.toLowerCase().includes("ap")
     readonly property string hourFmt: root.is12h ? (root.timeFormat.includes("hh") ? "hh" : "h") : (root.timeFormat.includes("H") && !root.timeFormat.includes("HH") ? "H" : "HH")
     readonly property string hoursText: {
-        let h24 = (typeof DateTime !== "undefined") ? DateTime.currentHour24 : (new Date()).getHours();
+        let h24 = DateTime.currentHour24;
         if (root.is12h) {
             let h12 = String(h24 % 12 || 12);
             return root.hourFmt === "hh" ? h12.padStart(2, "0") : h12;
@@ -38,15 +38,15 @@ Item {
         return root.hourFmt === "HH" ? hs.padStart(2, "0") : hs;
     }
     readonly property string minutesText: {
-        let m = (typeof DateTime !== "undefined") ? DateTime.currentMinuteInt : (new Date()).getMinutes();
+        let m = DateTime.currentMinuteInt;
         return String(m).padStart(2, "0");
     }
     readonly property string meridiemText: {
         if (!root.is12h) return "";
-        let h24 = (typeof DateTime !== "undefined") ? DateTime.currentHour24 : (new Date()).getHours();
+        let h24 = DateTime.currentHour24;
         return h24 >= 12 ? "PM" : "AM";
     }
-    readonly property string dateKey: (typeof DateTime !== "undefined" && DateTime.dateKey !== "") ? DateTime.dateKey : Qt.formatDate(new Date(), "yyyy-MM-dd")
+    readonly property string dateKey: (DateTime.dateKey !== "") ? DateTime.dateKey : Qt.formatDate(new Date(), "yyyy-MM-dd")
     readonly property string dateText: {
         let p = root.dateKey.split("-");
         let d = new Date(parseInt(p[0]), parseInt(p[1]) - 1, parseInt(p[2]));

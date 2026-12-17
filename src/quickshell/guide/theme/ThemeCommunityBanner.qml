@@ -64,7 +64,7 @@ Item {
         anchors.fill: parent
         cursorShape: Qt.PointingHandCursor
         onClicked: {
-            if (typeof Sounds !== "undefined") Sounds.playSfx("reusables/clickbutton/click.wav");
+            Sounds.playSfx("reusables/clickbutton/click.wav");
             Qt.openUrlExternally(CommunityPresets.browseUrl);
         }
     }

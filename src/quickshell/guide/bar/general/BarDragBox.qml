@@ -267,15 +267,11 @@ Rectangle {
                         onPressed: {
                             dragBoxRoot.tab.clearPendingGroup();
                             cursorShape = Qt.ClosedHandCursor
-                            if (typeof Sounds !== "undefined") {
-                                Sounds.playSfx("guide/barconfig/out.wav");
-                            }
+                            Sounds.playSfx("guide/barconfig/out.wav");
                         }
                         onReleased: {
                             cursorShape = Qt.OpenHandCursor
-                            if (typeof Sounds !== "undefined") {
-                                Sounds.playSfx("guide/barconfig/in.wav");
-                            }
+                            Sounds.playSfx("guide/barconfig/in.wav");
                             floatWrapper.Drag.drop();
                             if (dragBoxRoot.tab.currentPlaceholderList !== "") {
                                 dragBoxRoot.tab.executeDrop(delegateRoot);

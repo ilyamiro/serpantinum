@@ -435,6 +435,7 @@ QtObject {
         try {
             data = JSON.parse(text);
         } catch (e) {
+            console.warn("LockLayoutStore: parsing layout failed", e);
             return false;
         }
         return root.applyData(data);

@@ -55,13 +55,11 @@ Item {
         let propsJson = "{\"application.id\":\"serpantinum-sfx\",\"application.name\":\"serpantinum-sfx\",\"media.role\":\"event\"}";
         try {
             if (dur > 0) {
-                Quickshell.execDetached(["bash", "-c",
-                    "exec timeout \"$1\" pw-play -P \"$2\" \"$3\" \"$4\" >/dev/null 2>&1",
-                    "_", String(dur), propsJson, "--volume=" + vol.toString(), cleanPath]);
+                Quickshell.execDetached(["timeout", String(dur), "pw-play", "-P", propsJson, "--volume=" + vol.toString(), cleanPath]);
             } else {
                 Quickshell.execDetached(["pw-play", "-P", propsJson, "--volume=" + vol.toString(), cleanPath]);
             }
-        } catch(e) {}
+        } catch (e) { console.warn("Sounds: starting playback failed", e); }
     }
 
     Component {
@@ -85,17 +83,18 @@ Item {
         let id = root.nextHandleId++;
         let propsJson = "{\"application.id\":\"serpantinum-sfx\",\"application.name\":\"serpantinum-sfx\",\"media.role\":\"event\"}";
 
-        let script;
+        let command;
         if (doLoop) {
-            script =
+            let script =
                 "trap 'kill $CPID 2>/dev/null; exit' TERM; " +
                 "while :; do pw-play -P \"$3\" \"$2\" \"$1\" & CPID=$!; wait $CPID; done";
+            command = ["bash", "-c", script, "_", cleanPath, volFlag, propsJson];
         } else {
-            script = "exec pw-play -P \"$3\" \"$2\" \"$1\"";
+            command = ["pw-play", "-P", propsJson, volFlag, cleanPath];
         }
 
         let proc = stoppableProcess.createObject(root, {
-            "command": ["bash", "-c", script, "_", cleanPath, volFlag, propsJson],
+            "command": command,
             "handleId": id
         });
         proc.running = true;

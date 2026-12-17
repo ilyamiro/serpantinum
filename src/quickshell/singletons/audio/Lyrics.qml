@@ -38,12 +38,10 @@ Item {
     property var localCache: ({})
 
     function getMemCache() {
-        try {
-            if (typeof globalThis !== "undefined" && globalThis) {
-                if (!globalThis._serpantinumLyrics) globalThis._serpantinumLyrics = {};
-                return globalThis._serpantinumLyrics;
-            }
-        } catch(e) {}
+        if (typeof globalThis !== "undefined" && globalThis) {
+            if (!globalThis._serpantinumLyrics) globalThis._serpantinumLyrics = {};
+            return globalThis._serpantinumLyrics;
+        }
         if (!root.localCache) root.localCache = {};
         return root.localCache;
     }
@@ -420,7 +418,7 @@ Item {
         try {
             saveLyricsProcess.path = root.cacheFilePath(key);
             saveLyricsProcess.save(parsedList);
-        } catch (e) {}
+        } catch (e) { console.warn("Lyrics: saving lyrics failed", e); }
     }
 
     function applyLyrics(parsedList, key, shouldSaveToDisk) {
@@ -468,14 +466,12 @@ Item {
 
         let album = "";
         let length = 0;
-        try {
-            if (root.player && root.player.trackAlbum)
-                album = String(root.player.trackAlbum || "");
-            else if (root.player && root.player.metadata && root.player.metadata["xesam:album"])
-                album = String(root.player.metadata["xesam:album"] || "");
-            if (root.player && root.player.length)
-                length = Number(root.player.length) || 0;
-        } catch (e) {}
+        if (root.player && root.player.trackAlbum)
+            album = String(root.player.trackAlbum || "");
+        else if (root.player && root.player.metadata && root.player.metadata["xesam:album"])
+            album = String(root.player.metadata["xesam:album"] || "");
+        if (root.player && root.player.length)
+            length = Number(root.player.length) || 0;
 
         stopSearch();
         findProcess.pendingKey = requestKey;
@@ -492,7 +488,7 @@ Item {
         }
         try {
             cleanPath = decodeURIComponent(cleanPath);
-        } catch (e) {}
+        } catch (e) { console.warn("Lyrics: decoding the lyrics path failed", e); }
 
         stopFileRead();
         fileProcess.pendingKey = root.currentTrackKey;

@@ -12,7 +12,7 @@ Item {
     property string _lastLang: ""
 
     readonly property string timeFormat: {
-        if (typeof Config !== "undefined" && Config.rawSettings) {
+        if (Config.rawSettings) {
             if (Config.rawSettings.bar && Config.rawSettings.bar.time && Config.rawSettings.bar.time.format !== undefined) {
                 return Config.rawSettings.bar.time.format;
             }
@@ -71,7 +71,7 @@ Item {
     readonly property string ampm: root.amPm.toUpperCase().replace(/\./g, "")
 
     readonly property string fullDatePattern: {
-        if (typeof I18n === "undefined" || !I18n.isReady) return "dddd, MMMM dd";
+        if (!I18n.isReady) return "dddd, MMMM dd";
         let pattern = I18n.t("datetime.full_date");
         return (pattern && pattern !== "datetime.full_date") ? pattern : "dddd, MMMM dd";
     }
@@ -143,11 +143,11 @@ Item {
         }
 
         let curDay = d.getDate();
-        let curLang = (typeof I18n !== "undefined" && I18n.currentLang) ? I18n.currentLang : "en";
+        let curLang = I18n.currentLang ? I18n.currentLang : "en";
         if (forceAll || root._lastDay !== curDay || root._lastLang !== curLang) {
             root._lastDay = curDay;
             root._lastLang = curLang;
-            let loc = Qt.locale(typeof I18n !== "undefined" ? I18n.qtLocaleName : curLang);
+            let loc = Qt.locale(I18n.qtLocaleName);
             root.fullDate = d.toLocaleDateString(loc, fullDatePattern);
             root.shortDate = d.toLocaleDateString(loc, "d MMM");
             root.dateBadge = d.toLocaleDateString(loc, "d MMM").toUpperCase();
@@ -177,14 +177,14 @@ Item {
     }
 
     Connections {
-        target: typeof Config !== "undefined" ? Config : null
+        target: Config
         function onSettingsLoaded() {
             root.updateTime(true);
         }
     }
 
     Connections {
-        target: typeof I18n !== "undefined" ? I18n : null
+        target: I18n
         function onLanguageChanged() {
             root.updateTime(true);
         }

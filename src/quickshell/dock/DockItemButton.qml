@@ -109,7 +109,6 @@ Item {
     }
 
     function openAppMenu(mode) {
-        if (typeof DockAppMenuController === "undefined") return;
         let pt = dockButton.mapToItem(null, 0, 0);
         let origin = SurfaceRegistry.windowOrigin(dockWindow, dockWindow.screen);
         let globX = origin.x + pt.x + (dockButton.width / 2);
@@ -396,9 +395,7 @@ Item {
                 if (dockWindow.editMode) {
                     dockWindow.dragSourceIndex = dockButton.itemIndex;
                     dockWindow.dropTargetIndex = dockButton.itemIndex;
-                    if (typeof Sounds !== "undefined") {
-                        Sounds.playSfx("guide/barconfig/out.wav");
-                    }
+                    Sounds.playSfx("guide/barconfig/out.wav");
                 }
             }
 
@@ -410,9 +407,7 @@ Item {
                 }
                 dockWindow.dragSourceIndex = dockButton.itemIndex;
                 dockWindow.dropTargetIndex = dockButton.itemIndex;
-                if (typeof Sounds !== "undefined") {
-                    Sounds.playSfx("guide/barconfig/out.wav");
-                }
+                Sounds.playSfx("guide/barconfig/out.wav");
             }
 
             onPositionChanged: function(mouse) {
@@ -437,9 +432,7 @@ Item {
                                                 (pt.x < -dockWindow.s(16) || pt.x > dockContainer.width + dockWindow.s(16) ||
                                                  pt.y < -dockWindow.s(16) || pt.y > dockContainer.height + dockWindow.s(16));
                         if (completelyOutside) {
-                            if (typeof Sounds !== "undefined") {
-                                Sounds.playSfx("guide/barconfig/in.wav");
-                            }
+                            Sounds.playSfx("guide/barconfig/in.wav");
                             if (model.desktop_id && model.desktop_id !== "") {
                                 dockWindow.removeAppByDesktopId(model.desktop_id);
                             } else if (dockWindow.dragSourceIndex >= 0 && dockWindow.dragSourceIndex < dockWindow.dockAppsModel.count) {
@@ -448,12 +441,10 @@ Item {
                                 dockWindow._syncRunningApps();
                             }
                         } else if (dockWindow.dragSourceIndex !== -1 && dockWindow.dropTargetIndex !== -1 && dockWindow.dragSourceIndex !== dockWindow.dropTargetIndex) {
-                            if (typeof Sounds !== "undefined") {
-                                Sounds.playSfx("guide/barconfig/in.wav");
-                            }
+                            Sounds.playSfx("guide/barconfig/in.wav");
                             dockWindow.dockAppsModel.move(dockWindow.dragSourceIndex, dockWindow.dropTargetIndex, 1);
                             dockWindow.saveApps();
-                        } else if (typeof Sounds !== "undefined") {
+                        } else {
                             Sounds.playSfx("guide/barconfig/in.wav");
                         }
                     }
@@ -472,7 +463,7 @@ Item {
                         btnPopAnim.start();
                         dockButton.flashOpacity = 0.4;
                         btnFlashAnim.start();
-                        if (typeof Sounds !== "undefined") Sounds.playSfx("reusables/iconbutton/click.wav");
+                        Sounds.playSfx("reusables/iconbutton/click.wav");
                     }
                     dockWindow.launchApp(model.desktop_id);
                     return;
@@ -484,19 +475,19 @@ Item {
                 }
 
                 if (mouse.button === Qt.LeftButton) {
-                    if (typeof DockAppMenuController !== "undefined" && DockAppMenuController.isVisible && !DockAppMenuController.isSameApp(DockAppMenuController.desktopId, model.desktop_id)) {
+                    if (DockAppMenuController.isVisible && !DockAppMenuController.isSameApp(DockAppMenuController.desktopId, model.desktop_id)) {
                         dockButton.openAppMenu("show");
                         return;
                     }
 
-                    if (typeof DockAppMenuController !== "undefined" && DockAppMenuController.isVisible && DockAppMenuController.isSameApp(DockAppMenuController.desktopId, model.desktop_id)) {
+                    if (DockAppMenuController.isVisible && DockAppMenuController.isSameApp(DockAppMenuController.desktopId, model.desktop_id)) {
                         DockAppMenuController.hide();
                     }
 
                     if (dockButton.pinned) btnPopAnim.start();
                     dockButton.flashOpacity = 0.4;
                     btnFlashAnim.start();
-                    if (typeof Sounds !== "undefined") Sounds.playSfx("reusables/iconbutton/click.wav");
+                    Sounds.playSfx("reusables/iconbutton/click.wav");
                     dockWindow.activateOrLaunch(model.desktop_id, mouse.modifiers);
                 }
             }

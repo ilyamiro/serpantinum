@@ -100,7 +100,7 @@ Item {
     }
 
     readonly property var displayNotesList: {
-        let dummy = (typeof I18n !== "undefined" ? I18n.currentLang : "");
+        let dummy = I18n.currentLang;
         let raw = root.notesList || [];
         let hasPinned = false;
         for (let i = 0; i < raw.length; i++) {
@@ -160,7 +160,7 @@ Item {
     }
 
     function formatRelativeTime(timestamp) {
-        let fmt = (typeof Config !== "undefined" && Config.rawSettings && Config.rawSettings.bar && Config.rawSettings.bar.time && Config.rawSettings.bar.time.format !== undefined) ? Config.rawSettings.bar.time.format : "HH:mm";
+        let fmt = (Config.rawSettings && Config.rawSettings.bar && Config.rawSettings.bar.time && Config.rawSettings.bar.time.format !== undefined) ? Config.rawSettings.bar.time.format : "HH:mm";
         return NotesFormat.formatRelativeTime(timestamp, I18n, fmt);
     }
 
@@ -184,7 +184,7 @@ Item {
                 if (Array.isArray(data)) {
                     root.notesList = data;
                 }
-            } catch (e) {}
+            } catch (e) { console.warn("Notes: parsing notes failed", e); }
         }
         root.stateLoaded = true;
     }

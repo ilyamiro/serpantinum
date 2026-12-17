@@ -169,7 +169,6 @@ Item {
     }
 
     function playTickThrottled(vol) {
-        if (typeof Sounds === "undefined") return;
         let now = Date.now();
         if (now - root._lastTickTime >= 50) {
             root._lastTickTime = now;

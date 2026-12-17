@@ -64,7 +64,7 @@ ShellOverlayWindow {
     }
 
     Connections {
-        target: (typeof Config !== "undefined") ? Config : null
+        target: Config
         function onSettingsLoaded() {
             DashboardController.hide();
         }

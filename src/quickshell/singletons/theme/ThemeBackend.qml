@@ -78,7 +78,7 @@ Item {
 
     FontLoader {
         id: iconFontLoader
-        source: (typeof Caching !== "undefined" && Caching.serpantinumDir && Caching.serpantinumDir !== "")
+        source: (Caching.serpantinumDir && Caching.serpantinumDir !== "")
             ? ("file://" + Caching.serpantinumDir + "/assets/fonts/SymbolsNerdFontMono-Regular.ttf")
             : ""
     }
@@ -246,7 +246,7 @@ Item {
     }
 
     Connections {
-        target: typeof Matugen !== "undefined" ? Matugen : null
+        target: Matugen
         function onGenerationFinished(success) {
             root._readInProgress = false;
             if (success) {
@@ -296,7 +296,7 @@ Item {
 
         if (isMatugen) {
             root.applyMatugenColors();
-            if (typeof Matugen !== "undefined" && typeof Matugen.generate === "function") {
+            if (typeof Matugen.generate === "function") {
                 let skipped = Matugen.takeSuppressedWallpaper();
                 if (themeChanged || skipped !== "") {
                     let wp = skipped || themeConfig.wallpaper || Config.peekSetting("wallpaper", "") || Matugen.lastWallpaper || Wallpaper.getWallpaperPath("");
@@ -308,7 +308,7 @@ Item {
             root._readInProgress = false;
             if (customColors) {
                 root.applyColorObject(customColors);
-                if (themeChanged && typeof Matugen !== "undefined" && typeof Matugen.generateFromStatic === "function") {
+                if (themeChanged && typeof Matugen.generateFromStatic === "function") {
                     Matugen.generateFromStatic(customColors, themeConfig.mode);
                 }
             } else {
@@ -387,7 +387,7 @@ Item {
                             root.applyColorObject(target);
                         }
                     }
-                } catch(e) {}
+                } catch (e) { console.warn("ThemeBackend: parsing matugen colors failed", e); }
             }
         }
     }
@@ -410,7 +410,7 @@ Item {
                         }
                         root.applyColorObject(target);
                     }
-                } catch(e) {}
+                } catch (e) { console.warn("ThemeBackend: parsing matugen colors failed", e); }
             }
         }
     }

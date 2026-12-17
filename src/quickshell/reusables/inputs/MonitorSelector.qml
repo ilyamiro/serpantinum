@@ -10,7 +10,7 @@ Row {
     spacing: root.s(6)
 
     function s(val) {
-        return (typeof Scaler !== "undefined" && Scaler.s) ? Scaler.s(val) : val;
+        return Scaler.s ? Scaler.s(val) : val;
     }
 
     property bool allowEmpty: false
@@ -131,13 +131,13 @@ Row {
             onStreamFinished: {
                 let names = [];
                 try {
-                    let parsed = JSON.parse(this.text);
+                    let parsed = this.text.trim() !== "" ? JSON.parse(this.text) : null;
                     if (Array.isArray(parsed)) {
                         for (let i = 0; i < parsed.length; i++) {
                             if (parsed[i] && parsed[i].name) names.push(parsed[i].name);
                         }
                     }
-                } catch (e) {}
+                } catch (e) { console.warn("MonitorSelector: parsing monitors failed", e); }
                 if (names.length > 0) {
                     root.updateMonitors(names);
                 } else {

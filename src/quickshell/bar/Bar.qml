@@ -15,7 +15,7 @@ Scope {
     property int configRevision: 0
 
     Connections {
-        target: (typeof Config !== "undefined") ? Config : null
+        target: Config
         function onDataReadyChanged() { barScope.configRevision++; }
         function onRawSettingsChanged() { barScope.configRevision++; }
     }
@@ -81,8 +81,8 @@ Scope {
                 readonly property string screenName: (screenBarScope.modelData && screenBarScope.modelData.name) ? screenBarScope.modelData.name : ""
                 readonly property bool monitorEnabled: {
                     let dummy = barScope.configRevision;
-                    if (typeof Config !== "undefined" && Config.dataReady === false) return false;
-                    return (typeof Config !== "undefined" && typeof Config.isBarEnabledOnScreen === "function")
+                    if (Config.dataReady === false) return false;
+                    return (typeof Config.isBarEnabledOnScreen === "function")
                         ? Config.isBarEnabledOnScreen(screenBarScope.screenName)
                         : true;
                 }
@@ -101,10 +101,10 @@ Scope {
 
                         property bool hideBarInRedactor: {
                             let dummy = configRevision;
-                            if (typeof Config !== "undefined" && Config.rawSettings && Config.rawSettings.widgets && Config.rawSettings.widgets.hideBarInRedactor !== undefined) {
+                            if (Config.rawSettings && Config.rawSettings.widgets && Config.rawSettings.widgets.hideBarInRedactor !== undefined) {
                                 return Config.rawSettings.widgets.hideBarInRedactor;
                             }
-                            if (typeof Config !== "undefined" && Config.rawSettings && Config.rawSettings.bar && Config.rawSettings.bar.hideBarInRedactor !== undefined) {
+                            if (Config.rawSettings && Config.rawSettings.bar && Config.rawSettings.bar.hideBarInRedactor !== undefined) {
                                 return Config.rawSettings.bar.hideBarInRedactor;
                             }
                             return true;
@@ -121,7 +121,7 @@ Scope {
                         property int configRevision: 0
 
                         Connections {
-                            target: (typeof Config !== "undefined") ? Config : null
+                            target: Config
                             function onDataReadyChanged() {
                                 barWindowRoot.configRevision++;
                             }
@@ -131,7 +131,7 @@ Scope {
                         }
 
                         Component.onCompleted: {
-                            if (typeof Config !== "undefined" && Config.dataReady) {
+                            if (Config.dataReady) {
                                 barWindowRoot.configRevision++;
                             }
                             let name = (barWindowRoot.modelData && barWindowRoot.modelData.name) ? barWindowRoot.modelData.name : (barWindowRoot.screen ? barWindowRoot.screen.name : "");
@@ -157,27 +157,26 @@ Scope {
                         property bool isSolid: barStyle === "solid" || barStyle === "fill"
                         property bool distinctPills: {
                             let dummy = configRevision;
-                            return (typeof Config !== "undefined" && Config.rawSettings && Config.rawSettings.bar && Config.rawSettings.bar.distinctPills !== undefined) ? Config.rawSettings.bar.distinctPills : false;
+                            return (Config.rawSettings && Config.rawSettings.bar && Config.rawSettings.bar.distinctPills !== undefined) ? Config.rawSettings.bar.distinctPills : false;
                         }
                         property bool centerByEdges: {
                             let dummy = configRevision;
-                            return (typeof Config !== "undefined" && Config.rawSettings && Config.rawSettings.bar && Config.rawSettings.bar.centerByEdges !== undefined) ? Config.rawSettings.bar.centerByEdges : true;
+                            return (Config.rawSettings && Config.rawSettings.bar && Config.rawSettings.bar.centerByEdges !== undefined) ? Config.rawSettings.bar.centerByEdges : true;
                         }
 
                         property bool barConfigReady: {
                             let dummy = configRevision;
-                            if (typeof Config === "undefined") return true;
                             if (Config.dataReady !== undefined) return Config.dataReady;
                             return true;
                         }
 
                         property bool autohide: {
                             let dummy = configRevision;
-                            return (typeof Config !== "undefined" && Config.rawSettings && Config.rawSettings.bar && Config.rawSettings.bar.autohide !== undefined) ? Config.rawSettings.bar.autohide : false;
+                            return (Config.rawSettings && Config.rawSettings.bar && Config.rawSettings.bar.autohide !== undefined) ? Config.rawSettings.bar.autohide : false;
                         }
                         property int autohideTimeout: {
                             let dummy = configRevision;
-                            return (typeof Config !== "undefined" && Config.rawSettings && Config.rawSettings.bar && Config.rawSettings.bar.autohideTimeout !== undefined) ? Config.rawSettings.bar.autohideTimeout : 1000;
+                            return (Config.rawSettings && Config.rawSettings.bar && Config.rawSettings.bar.autohideTimeout !== undefined) ? Config.rawSettings.bar.autohideTimeout : 1000;
                         }
                         property real barOpacity: ThemeBackend.elementOpacity
 
@@ -187,7 +186,7 @@ Scope {
                         }
 
                         readonly property bool trayMenuHovered: TrayMenuController.isVisible && TrayMenuController.menuHovered && TrayMenuController.screen === barWindowRoot.screen
-                        readonly property bool barDockMenuOpen: typeof DockAppMenuController !== "undefined" && DockAppMenuController.isVisible && DockAppMenuController.source === "bardock" && (!DockAppMenuController.screen || !barWindowRoot.screen || DockAppMenuController.screen.name === barWindowRoot.screen.name)
+                        readonly property bool barDockMenuOpen: DockAppMenuController.isVisible && DockAppMenuController.source === "bardock" && (!DockAppMenuController.screen || !barWindowRoot.screen || DockAppMenuController.screen.name === barWindowRoot.screen.name)
                         readonly property bool pointerInside: barHover.hovered || trayMenuHovered || barDockMenuOpen
 
                         EdgeAutohideController {
@@ -228,14 +227,14 @@ Scope {
 
                         property string barPosition: {
                             let dummy = configRevision;
-                            return (typeof Config !== "undefined" && Config.rawSettings && Config.rawSettings.bar && Config.rawSettings.bar.position !== undefined) ? Config.rawSettings.bar.position : "top";
+                            return (Config.rawSettings && Config.rawSettings.bar && Config.rawSettings.bar.position !== undefined) ? Config.rawSettings.bar.position : "top";
                         }
 
                         onBarPositionChanged: autohideCtrl.triggerPositionChange()
 
                         property real barWidthPercent: {
                             let dummy = configRevision;
-                            return (typeof Config !== "undefined" && Config.rawSettings && Config.rawSettings.bar && Config.rawSettings.bar.width !== undefined) ? Config.rawSettings.bar.width : 100;
+                            return (Config.rawSettings && Config.rawSettings.bar && Config.rawSettings.bar.width !== undefined) ? Config.rawSettings.bar.width : 100;
                         }
                         property real edgePadding: (autohide && !isFill) ? s(4) : 0
                         property real effectiveBarWidth: Math.round(isVertical ? barWindowRoot.width : ((barWindowRoot.width - (autohide ? edgePadding * 2 : 0)) * (barWidthPercent / 100.0)))
@@ -267,7 +266,7 @@ Scope {
                         readonly property real maxThickness: 48
                         property real thicknessSetting: {
                             let dummy = configRevision;
-                            let v = (typeof Config !== "undefined" && Config.rawSettings && Config.rawSettings.bar && Config.rawSettings.bar.height !== undefined) ? Number(Config.rawSettings.bar.height) : baseThickness;
+                            let v = (Config.rawSettings && Config.rawSettings.bar && Config.rawSettings.bar.height !== undefined) ? Number(Config.rawSettings.bar.height) : baseThickness;
                             if (isNaN(v)) v = baseThickness;
                             return Math.max(minThickness, Math.min(maxThickness, v));
                         }

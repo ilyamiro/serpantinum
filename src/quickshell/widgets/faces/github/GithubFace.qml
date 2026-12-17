@@ -632,9 +632,7 @@ Item {
                                     tilePopAnim.restart();
                                     activeCellOverlay.flashOpacity = 0.4;
                                     tileFlashAnim.restart();
-                                    if (typeof Sounds !== "undefined") {
-                                        Sounds.playSfx("reusables/iconbutton/click.wav");
-                                    }
+                                    Sounds.playSfx("reusables/iconbutton/click.wav");
                                     root.selectedDay = hit.day;
                                 }
                             }

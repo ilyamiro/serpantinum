@@ -142,7 +142,7 @@ PanelWindow {
 
                 onShownChanged: {
                     if (shown && twRoot.soundEnabled && modelData !== " ") {
-                        if (typeof Sounds !== "undefined") Sounds.playSfx(twRoot.typeSfx);
+                        Sounds.playSfx(twRoot.typeSfx);
                     }
                 }
 
@@ -631,7 +631,7 @@ PanelWindow {
                     Sounds.stopSfx(window.exitSoundHandle);
                     window.exitSoundHandle = -1;
                 }
-                if (startBtn.chargingSoundHandle !== -1 && typeof Sounds !== "undefined") {
+                if (startBtn.chargingSoundHandle !== -1) {
                     Sounds.stopSfx(startBtn.chargingSoundHandle);
                     startBtn.chargingSoundHandle = -1;
                 }

@@ -63,8 +63,8 @@ ShellOverlayWindow {
 
     readonly property var activeTab: tabs[currentTabIndex] || tabs[0]
     readonly property var tabTitles: {
-        let _lang = (typeof I18n !== "undefined") ? I18n.currentLang : "";
-        return tabs.map(t => (typeof I18n !== "undefined") ? I18n.t(t.labelKey, t.fallback) : t.fallback);
+        let _lang = I18n.currentLang;
+        return tabs.map(t => I18n.t(t.labelKey, t.fallback));
     }
 
     function runCurrentTabFilter(query) {
@@ -101,7 +101,7 @@ ShellOverlayWindow {
 
     FileView {
         id: lastTabWatcher
-        path: (typeof Caching !== "undefined" && typeof Caching.getCacheDir === "function") ? (Caching.getCacheDir("launcher") + "/last_tab.txt") : ""
+        path: (typeof Caching.getCacheDir === "function") ? (Caching.getCacheDir("launcher") + "/last_tab.txt") : ""
         watchChanges: true
         blockLoading: true
         printErrors: false
@@ -174,7 +174,7 @@ ShellOverlayWindow {
     }
 
     Component.onCompleted: {
-        if (typeof Config !== "undefined" && Config.rawSettings) {
+        if (Config.rawSettings) {
             _lastLauncherConfigJson = JSON.stringify(Config.rawSettings.launcher || null);
         }
         if (!isVisible) {
@@ -192,7 +192,7 @@ ShellOverlayWindow {
     }
 
     Connections {
-        target: (typeof Config !== "undefined") ? Config : null
+        target: Config
         function onSettingsLoaded() {
             if (launcherWindow.isVisible) {
                 LauncherController.hide();
@@ -206,7 +206,7 @@ ShellOverlayWindow {
     }
 
     Connections {
-        target: (typeof I18n !== "undefined") ? I18n : null
+        target: I18n
         function onLanguageChanged() {
             if (launcherWindow.isVisible) {
                 launcherWindow.loadApps();
@@ -218,7 +218,7 @@ ShellOverlayWindow {
     }
 
     Connections {
-        target: (typeof DesktopEntries !== "undefined") ? DesktopEntries : null
+        target: DesktopEntries
         function onApplicationsChanged() {
             if (launcherWindow.isVisible) {
                 launcherWindow.loadApps();
@@ -232,7 +232,7 @@ ShellOverlayWindow {
     }
 
     Connections {
-        target: (typeof DesktopEntries !== "undefined" && DesktopEntries.applications) ? DesktopEntries.applications : null
+        target: DesktopEntries.applications ? DesktopEntries.applications : null
         function onValuesChanged() {
             if (launcherWindow.isVisible) {
                 launcherWindow.loadApps();
@@ -260,10 +260,10 @@ ShellOverlayWindow {
 
     property var rawLauncherSettings: {
         let dummy = configRevision;
-        if (typeof Config !== "undefined" && Config.rawSettings && Config.rawSettings.launcher) {
+        if (Config.rawSettings && Config.rawSettings.launcher) {
             return Config.rawSettings.launcher;
         }
-        if (typeof Config !== "undefined" && typeof Config.getSetting === "function") {
+        if (typeof Config.getSetting === "function") {
             return Config.getSetting("launcher", defaultLauncherSettings);
         }
         return defaultLauncherSettings;
@@ -409,7 +409,7 @@ ShellOverlayWindow {
                     } else {
                         launcherWindow.ranksDirty = true;
                     }
-                } catch(e) {}
+                } catch (e) { console.warn("Launcher: applying app list failed", e); }
             }
         }
     }
@@ -445,7 +445,7 @@ ShellOverlayWindow {
                     } else if (launcherWindow.currentTabIndex === 1) {
                         launcherWindow.applyModelItems([]);
                     }
-                } catch(e) {}
+                } catch (e) { console.warn("Launcher: applying clipboard list failed", e); }
             }
         }
     }
@@ -613,7 +613,7 @@ ShellOverlayWindow {
     function loadApps() {
         let arr = [];
 
-        if (typeof DesktopEntries !== "undefined" && DesktopEntries.applications && DesktopEntries.applications.values) {
+        if (DesktopEntries.applications && DesktopEntries.applications.values) {
             let entries = DesktopEntries.applications.values;
             for (let i = 0; i < entries.length; i++) {
                 let e = entries[i];
@@ -655,7 +655,7 @@ ShellOverlayWindow {
         }
 
         let widgetList = (typeof WindowRegistry !== "undefined" && WindowRegistry.getWidgetLauncherEntries)
-            ? WindowRegistry.getWidgetLauncherEntries(typeof I18n !== "undefined" ? I18n : null)
+            ? WindowRegistry.getWidgetLauncherEntries(I18n)
             : [];
 
         for (let j = 0; j < widgetList.length; j++) {
@@ -838,7 +838,7 @@ ShellOverlayWindow {
             let parts = [];
             if (appName && appName !== title) parts.push(appName);
             if (w.workspaceLabel) {
-                parts.push(typeof I18n !== "undefined" ? I18n.t("applauncher.window_workspace", { ws: w.workspaceLabel }) : ("Workspace " + w.workspaceLabel));
+                parts.push(I18n.t("applauncher.window_workspace", { ws: w.workspaceLabel }));
             }
             if (w.output) parts.push(w.output);
 
@@ -915,7 +915,7 @@ ShellOverlayWindow {
                 filtered.push(launcherWindow.makeItem(
                     "command",
                     "> " + cmd,
-                    typeof I18n !== "undefined" ? I18n.t("applauncher.command_run", { cmd: cmd }) : ("Execute command: " + cmd),
+                    I18n.t("applauncher.command_run", { cmd: cmd }),
                     "",
                     "󰆍",
                     10000000,
@@ -925,7 +925,7 @@ ShellOverlayWindow {
                 filtered.push(launcherWindow.makeItem(
                     "hint",
                     "> ...",
-                    typeof I18n !== "undefined" ? I18n.t("applauncher.command_hint") : "Type a command to execute",
+                    I18n.t("applauncher.command_hint"),
                     "",
                     "󰆍",
                     10000000,
@@ -941,8 +941,8 @@ ShellOverlayWindow {
                 term.length > 0 ? "search" : "hint",
                 term.length > 0 ? "? " + term : "? ...",
                 term.length > 0
-                    ? (typeof I18n !== "undefined" ? I18n.t("applauncher.search_run", { provider: provider.name }) : ("Search " + provider.name))
-                    : (typeof I18n !== "undefined" ? I18n.t("applauncher.search_hint", { provider: provider.name }) : "Type to search the web"),
+                    ? (I18n.t("applauncher.search_run", { provider: provider.name }))
+                    : (I18n.t("applauncher.search_hint", { provider: provider.name })),
                 "",
                 "󰖟",
                 10000000,
@@ -958,7 +958,7 @@ ShellOverlayWindow {
             filtered.push(launcherWindow.makeItem(
                 "calc",
                 rawTrimmed + " = " + mathResult,
-                typeof I18n !== "undefined" ? I18n.t("applauncher.calc_result") : "Calculation result (Enter to copy)",
+                I18n.t("applauncher.calc_result"),
                 "",
                 "󰃬",
                 9000000,
@@ -1336,9 +1336,9 @@ ShellOverlayWindow {
                     charSpacing: 1
 
                     placeholderText: {
-                        let _lang = (typeof I18n !== "undefined") ? I18n.currentLang : "";
+                        let _lang = I18n.currentLang;
                         let t = launcherWindow.activeTab;
-                        return typeof I18n !== "undefined" ? I18n.t(t.placeholderKey, t.placeholderFallback) : t.placeholderFallback;
+                        return I18n.t(t.placeholderKey, t.placeholderFallback);
                     }
                     showClearButton: true
                     isWidgetVisible: launcherWindow.visible
@@ -2594,7 +2594,7 @@ ShellOverlayWindow {
                                                 }
                                                 Text {
                                                     Layout.alignment: Qt.AlignHCenter
-                                                    text: typeof I18n !== "undefined" ? I18n.t("applauncher.no_emojis_found", "No emojis found") : "No emojis found"
+                                                    text: I18n.t("applauncher.no_emojis_found", "No emojis found")
                                                     font.family: ThemeBackend.fontFamily
                                                     font.pixelSize: launcherWindow.s(12)
                                                     color: ThemeBackend.subtext0

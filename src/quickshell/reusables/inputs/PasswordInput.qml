@@ -35,11 +35,11 @@ FocusScope {
     property var validator: null
 
     property bool persistReveal: true
-    property bool isRevealed: (persistReveal && typeof Config !== "undefined") ? Config.getSetting("inputs.passwordReveal", false) : false
+    property bool isRevealed: persistReveal ? Config.getSetting("inputs.passwordReveal", false) : false
     property bool _isUpdatingFromConfig: false
 
     Connections {
-        target: (root.persistReveal && typeof Config !== "undefined") ? Config : null
+        target: root.persistReveal ? Config : null
         function onSettingsLoaded() {
             let saved = Config.getSetting("inputs.passwordReveal", false);
             if (root.isRevealed !== saved) {
@@ -114,7 +114,7 @@ FocusScope {
     }
 
     function clear() {
-        if (charField.inputText !== "" && typeof Sounds !== "undefined") {
+        if (charField.inputText !== "") {
             Sounds.playSfx(root.keySound);
         }
         charField.clear();
@@ -133,17 +133,13 @@ FocusScope {
         root.dismissStatus();
         let updated = charField.insertText(newStr);
         root.text = updated;
-        if (typeof Sounds !== "undefined") {
-            Sounds.playSfx(root.keySound);
-        }
+        Sounds.playSfx(root.keySound);
         root.textEdited(updated);
     }
 
     function triggerShake() {
         shakeAnim.restart();
-        if (typeof Sounds !== "undefined") {
-            Sounds.playSfx(root.errorSound);
-        }
+        Sounds.playSfx(root.errorSound);
     }
 
     function dismissStatus() {
@@ -198,9 +194,7 @@ FocusScope {
     onIsRevealedChanged: {
         submitButton.triggerSpin();
         if (!root.persistReveal || root._isUpdatingFromConfig) return;
-        if (typeof Config !== "undefined") {
-            Config.setSetting("inputs.passwordReveal", root.isRevealed);
-        }
+        Config.setSetting("inputs.passwordReveal", root.isRevealed);
     }
 
     property real typePulse: 0.0
@@ -649,9 +643,7 @@ FocusScope {
             onTextEdited: function(newText) {
                 root.dismissStatus();
                 root.text = newText;
-                if (typeof Sounds !== "undefined") {
-                    Sounds.playSfx(root.keySound);
-                }
+                Sounds.playSfx(root.keySound);
                 root.textEdited(newText);
             }
 

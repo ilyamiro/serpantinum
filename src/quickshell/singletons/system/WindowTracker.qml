@@ -65,7 +65,7 @@ RefCountedService {
             rawList = root._collectUmbrielWindows();
         } else if (Compositor.name === "hyprland" && typeof Hyprland !== "undefined" && Hyprland.toplevels && Hyprland.toplevels.values) {
             rawList = root._collectHyprlandWindows();
-        } else if (typeof ToplevelManager !== "undefined" && ToplevelManager.toplevels && ToplevelManager.toplevels.values) {
+        } else if (ToplevelManager.toplevels && ToplevelManager.toplevels.values) {
             rawList = root._collectWaylandWindows();
         }
 
@@ -195,7 +195,6 @@ RefCountedService {
 
     function _collectNiriWindows() {
         let list = [];
-        if (typeof NiriState === "undefined") return list;
 
         let wMap = NiriState.windowsMap || {};
         let wsMap = NiriState.workspacesMap || {};
@@ -478,7 +477,7 @@ RefCountedService {
         let nid = (typeof win === "object") ? win.nativeId : win;
         if (nid === undefined || nid === null || nid === "") return;
         let ws = (typeof win === "object" && win.workspaceLabel !== undefined) ? win.workspaceLabel : "";
-        if (!ws && typeof NiriState !== "undefined" && NiriState.windowsMap && NiriState.workspacesMap) {
+        if (!ws && NiriState.windowsMap && NiriState.workspacesMap) {
             let nw = NiriState.windowsMap[nid];
             if (nw && nw.workspace_id !== undefined) {
                 let nws = NiriState.workspacesMap[nw.workspace_id];
@@ -544,13 +543,13 @@ RefCountedService {
     }
 
     Connections {
-        target: (typeof ToplevelManager !== "undefined" && ToplevelManager.toplevels) ? ToplevelManager.toplevels : null
+        target: ToplevelManager.toplevels ? ToplevelManager.toplevels : null
         enabled: root.active
         function onValuesChanged() { root._requestRebuild(); }
     }
 
     Connections {
-        target: (typeof ToplevelManager !== "undefined") ? ToplevelManager : null
+        target: ToplevelManager
         enabled: root.active
         function onActiveToplevelChanged() { root._requestRebuild(); }
     }
@@ -583,7 +582,7 @@ RefCountedService {
     }
 
     Connections {
-        target: (Compositor.name === "niri" && typeof NiriState !== "undefined") ? NiriState : null
+        target: (Compositor.name === "niri") ? NiriState : null
         enabled: root.active && Compositor.name === "niri"
         function onWindowsUpdated() { root._requestRebuild(); }
         function onWindowsMapChanged() { root._requestRebuild(); }

@@ -234,7 +234,7 @@ GuideTab {
                         notificationsTabRoot.soundList = [];
                         notificationsTabRoot.updateNotifSetting("soundFile", "");
                     }
-                } catch (e) {}
+                } catch (e) { console.warn("NotificationsTab: loading sound list failed", e); }
             }
         }
     }
@@ -267,7 +267,7 @@ GuideTab {
                     if (sPath !== "") {
                         notificationsTabRoot.updateNotifSetting("soundFile", sPath);
                         notificationsTabRoot.reloadSounds();
-                        if (typeof Sounds !== "undefined" && typeof Sounds.play === "function") {
+                        if (typeof Sounds.play === "function") {
                             Sounds.play(sPath);
                         }
                     }

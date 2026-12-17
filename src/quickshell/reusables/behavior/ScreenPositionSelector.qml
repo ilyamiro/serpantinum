@@ -18,7 +18,7 @@ Item {
 
     property int configRevision: 0
     Connections {
-        target: (typeof Config !== "undefined") ? Config : null
+        target: Config
         function onSettingsLoaded() {
             root.configRevision++;
         }
@@ -26,10 +26,10 @@ Item {
 
     property var rawBarSettings: {
         let dummy = configRevision;
-        return (typeof Config !== "undefined" && Config.rawSettings && Config.rawSettings.bar) ? Config.rawSettings.bar : ({});
+        return (Config.rawSettings && Config.rawSettings.bar) ? Config.rawSettings.bar : ({});
     }
 
-    property var targetScreen: (typeof Compositor !== "undefined" && typeof Compositor.focusedScreen === "function" && Compositor.focusedScreen()) ? Compositor.focusedScreen() : (Quickshell.screens.length > 0 ? Quickshell.screens[0] : null)
+    property var targetScreen: (typeof Compositor.focusedScreen === "function" && Compositor.focusedScreen()) ? Compositor.focusedScreen() : (Quickshell.screens.length > 0 ? Quickshell.screens[0] : null)
     property real screenRealWidth: (targetScreen && targetScreen.width > 0) ? targetScreen.width : 1920
     property real screenRealHeight: (targetScreen && targetScreen.height > 0) ? targetScreen.height : 1080
 
@@ -91,7 +91,7 @@ Item {
     signal dragFinished()
 
     function s(val) {
-        return (typeof Scaler !== "undefined") ? Scaler.s(val) : val;
+        return Scaler.s(val);
     }
 
     implicitWidth: 300
@@ -210,9 +210,7 @@ Item {
                 dragOffsetX = mouse.x - dragBox.x;
                 dragOffsetY = mouse.y - dragBox.y;
 
-                if (typeof Sounds !== "undefined") {
-                    Sounds.playSfx(root.clickSound);
-                }
+                Sounds.playSfx(root.clickSound);
 
                 root.dragStarted();
             }

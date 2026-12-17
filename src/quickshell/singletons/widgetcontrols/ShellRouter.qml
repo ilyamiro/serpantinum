@@ -32,14 +32,14 @@ QtObject {
 
     function _standaloneController(id) {
         switch (id) {
-        case "launcher": return typeof LauncherController !== "undefined" ? LauncherController : null;
-        case "clipboard": return typeof ClipboardController !== "undefined" ? ClipboardController : null;
-        case "calendar": return typeof DashboardController !== "undefined" ? DashboardController : null;
-        case "desktopmenu": return typeof DesktopMenuController !== "undefined" ? DesktopMenuController : null;
-        case "dockappmenu": return typeof DockAppMenuController !== "undefined" ? DockAppMenuController : null;
-        case "traymenu": return typeof TrayMenuController !== "undefined" ? TrayMenuController : null;
-        case "sidemusic": return typeof SideMusicController !== "undefined" ? SideMusicController : null;
-        case "floating": return typeof FloatingController !== "undefined" ? FloatingController : null;
+        case "launcher": return LauncherController;
+        case "clipboard": return ClipboardController;
+        case "calendar": return DashboardController;
+        case "desktopmenu": return DesktopMenuController;
+        case "dockappmenu": return DockAppMenuController;
+        case "traymenu": return TrayMenuController;
+        case "sidemusic": return SideMusicController;
+        case "floating": return FloatingController;
         default: return null;
         }
     }

@@ -46,9 +46,7 @@ Item {
         if (!root.enabled) return;
         root.checked = !root.checked;
         popAnim.restart();
-        if (typeof Sounds !== "undefined") {
-            Sounds.playSfx(root.toggleSound);
-        }
+        Sounds.playSfx(root.toggleSound);
         root.clicked();
         root.toggled(root.checked);
     }

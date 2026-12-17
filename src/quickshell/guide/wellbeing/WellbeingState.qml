@@ -433,7 +433,7 @@ GuideTab {
                 try {
                     let data = JSON.parse(raw);
                     tabRoot.updateFromData(data);
-                } catch(e) {}
+                } catch (e) { console.warn("WellbeingState: parsing live usage failed", e); }
             }
         }
     }
@@ -641,7 +641,7 @@ GuideTab {
             let a = allKnownApps[i];
             add(a.class, a.name, a.icon, a.class);
         }
-        if (typeof DesktopEntries !== "undefined" && DesktopEntries.applications && DesktopEntries.applications.values) {
+        if (DesktopEntries.applications && DesktopEntries.applications.values) {
             let entries = DesktopEntries.applications.values;
             for (let i = 0; i < entries.length; i++) {
                 let e = entries[i];

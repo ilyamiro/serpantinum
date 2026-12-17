@@ -26,9 +26,7 @@ Item {
     function isSameApp(idA, idB) {
         if (!idA || !idB) return false;
         if (idA === idB) return true;
-        if (typeof AppMatcher !== "undefined") {
-            return AppMatcher.canonicalId(idA) === AppMatcher.canonicalId(idB);
-        }
+        return AppMatcher.canonicalId(idA) === AppMatcher.canonicalId(idB);
         let a = String(idA).toLowerCase().replace(/\.desktop$/, "");
         let b = String(idB).toLowerCase().replace(/\.desktop$/, "");
         return a === b;

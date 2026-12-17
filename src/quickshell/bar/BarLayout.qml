@@ -141,7 +141,7 @@ Item {
     property string _lastModuleSettingsJson: ""
 
     function syncModuleSettings() {
-        let ms = (typeof Config !== "undefined" && Config.rawSettings && Config.rawSettings.bar && Config.rawSettings.bar.modules) ? Config.rawSettings.bar.modules : null;
+        let ms = (Config.rawSettings && Config.rawSettings.bar && Config.rawSettings.bar.modules) ? Config.rawSettings.bar.modules : null;
         let parsed = parseModuleSettings(ms);
         let serialized = JSON.stringify(parsed);
         if (serialized !== contentWrapper._lastModuleSettingsJson) {
@@ -153,7 +153,7 @@ Item {
     Component.onCompleted: syncModuleSettings()
 
     Connections {
-        target: (typeof Config !== "undefined") ? Config : null
+        target: Config
         function onRawSettingsChanged() {
             contentWrapper.syncModuleSettings();
         }
@@ -329,7 +329,7 @@ Item {
         if (typeof WindowRegistry !== "undefined" && typeof WindowRegistry.getLayout === "function") {
             let scrW = (barWindow && barWindow.screen) ? barWindow.screen.width : (contentWrapper.width || 1920);
             let scrH = (barWindow && barWindow.screen) ? barWindow.screen.height : 1080;
-            let scale = (typeof Scaler !== "undefined" && Scaler.uiScale !== undefined) ? Scaler.uiScale : 1.0;
+            let scale = (Scaler.uiScale !== undefined) ? Scaler.uiScale : 1.0;
             let bp = (barWindow && barWindow.barPosition) ? barWindow.barPosition : "top";
             let layout = WindowRegistry.getLayout("system", 0, 0, scrW, scrH, scale, bp);
             if (layout && layout.w) return layout.w;

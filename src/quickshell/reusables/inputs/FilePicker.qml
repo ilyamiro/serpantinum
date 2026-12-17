@@ -52,12 +52,12 @@ Popup {
     onClosed: _decrementModalCount()
     Component.onDestruction: _decrementModalCount()
     property var nameFilters: ["*"]
-    property string titleText: typeof I18n !== "undefined" ? I18n.t("guide.file_picker.title") : ""
-    property string doneButtonText: typeof I18n !== "undefined" ? I18n.t("guide.file_picker.done") : "Done"
+    property string titleText: I18n.t("guide.file_picker.title")
+    property string doneButtonText: I18n.t("guide.file_picker.done")
     property string fileIcon: "󰈔"
     readonly property var defaultPlaces: [
-        { name: typeof I18n !== "undefined" ? I18n.t("guide.file_picker.places.home", "Home") : "Home", icon: "󰋜", path: "file://" + Caching.home },
-        { name: typeof I18n !== "undefined" ? I18n.t("guide.file_picker.places.downloads", "Downloads") : "Downloads", icon: "󰇚", path: "file://" + Caching.home + "/Downloads" }
+        { name: I18n.t("guide.file_picker.places.home", "Home"), icon: "󰋜", path: "file://" + Caching.home },
+        { name: I18n.t("guide.file_picker.places.downloads", "Downloads"), icon: "󰇚", path: "file://" + Caching.home + "/Downloads" }
     ]
     property var places: defaultPlaces
     property var extraPlaces: []
@@ -211,7 +211,7 @@ Popup {
         }
         try {
             p = decodeURIComponent(p);
-        } catch (e) {}
+        } catch (e) { console.warn("FilePicker: decoding the initial path failed", e); }
 
         if (p !== "") {
             selectedFilePath = p;
@@ -510,9 +510,9 @@ Popup {
                                         let rawPath = folderModel.folder.toString().replace("file://", "");
                                         try {
                                             rawPath = decodeURIComponent(rawPath);
-                                        } catch (e) {}
+                                        } catch (e) { console.warn("FilePicker: decoding the folder path failed", e); }
                                         let parts = rawPath.split("/").filter(p => p !== "");
-                                        let rootName = typeof I18n !== "undefined" ? I18n.t("guide.file_picker.root") : "Root";
+                                        let rootName = I18n.t("guide.file_picker.root");
                                         let arr = [{ name: rootName, path: "file:///" }];
                                         let cp = "file://";
                                         for (let i = 0; i < parts.length; i++) {
@@ -604,7 +604,7 @@ Popup {
                         leadingIcon: "󰍉"
                         showClearButton: true
                         placeholderText: {
-                            let raw = typeof I18n !== "undefined" ? I18n.t("guide.file_picker.input_placeholder") : "Search...";
+                            let raw = I18n.t("guide.file_picker.input_placeholder");
                             let cleaned = raw.replace(/^[\uE000-\uF8FF\s]+/g, "").trim();
                             return cleaned !== "" ? cleaned : "Search...";
                         }
@@ -638,7 +638,7 @@ Popup {
 
                     Text {
                         anchors.centerIn: parent
-                        text: typeof I18n !== "undefined" ? I18n.t("guide.file_picker.not_found") : "No files found"
+                        text: I18n.t("guide.file_picker.not_found")
                         color: ThemeBackend.subtext0
                         font.pixelSize: Scaler.s(14)
                         font.family: ThemeBackend.fontFamily
@@ -776,7 +776,7 @@ Popup {
                             return pickerRoot.selectedFileName;
                         }
                     }
-                    return typeof I18n !== "undefined" ? I18n.t("guide.file_picker.no_file_selected") : "No file selected";
+                    return I18n.t("guide.file_picker.no_file_selected");
                 }
                 color: pickerRoot.selectedFileName !== "" ? ThemeBackend.text : ThemeBackend.subtext0
                 font.pixelSize: Scaler.s(14)
