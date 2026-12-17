@@ -150,7 +150,7 @@ HostedPanel {
                 slidersBox.brightnessSlider.value = root.sysBrightness;
             }
 
-            if (root.usesDdcBrightness) {
+            if (!Brightness.isBacklight) {
                 Brightness.refresh();
                 briPollerTimer.interval = 10000;
                 briPollerTimer.restart();
@@ -172,7 +172,7 @@ HostedPanel {
             NotificationManager.sysPanelOpen = true;
             resetAndPlayIntro();
             root.scheduleFocus();
-            if (root.usesDdcBrightness) {
+            if (!Brightness.isBacklight) {
                 Brightness.refresh();
                 briPollerTimer.interval = 10000;
                 briPollerTimer.restart();

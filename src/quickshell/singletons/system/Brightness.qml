@@ -11,6 +11,8 @@ Item {
     property string backend: ""
     property bool initialized: false
     readonly property bool isDdc: backend === "ddc"
+    readonly property bool isBacklight: backend === "backlight"
+    readonly property bool available: backend !== "none"
 
     property int _pendingPercent: -1
 
