@@ -3129,11 +3129,10 @@
     "title": "Co nowego",
     "exit": "Wyjdź",
     "notes": {
-      "prism_focus": "Nowy wygląd Prism dla modułu fokusu",
-      "preset_leaderboard": "Ranking autorów presetów sortowany według pobrań, polubień lub popularności",
-      "dock_reorder": "Przeciągnij, aby zmienić kolejność aplikacji w doku paska",
-      "gallery_drag": "Przewijanie przeciąganiem w galerii tapet",
-      "performance": "Poprawa wydajności: mniejsze zużycie CPU i pamięci w całej powłoce"
+      "cli_timers": "Polecenia minutnika, stopera i Pomodoro w CLI",
+      "cli_help": "Przetłumaczone --help dla każdego polecenia serpantinum",
+      "bangla": "Tłumaczenie na bengalski",
+      "fixes": "Poprawki błędów i wydajności"
     },
     "christmas": {
       "question": "Zastosować świąteczny preset?",

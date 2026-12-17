@@ -3129,11 +3129,10 @@
     "title": "Yang baru",
     "exit": "Keluar",
     "notes": {
-      "prism_focus": "Tampilan Prism baru untuk modul fokus",
-      "preset_leaderboard": "Papan peringkat pembuat preset, diurutkan berdasarkan unduhan, suka, atau tren",
-      "dock_reorder": "Seret untuk mengubah urutan aplikasi di dock bilah",
-      "gallery_drag": "Gulir dengan menyeret di pemilih wallpaper galeri",
-      "performance": "Peningkatan performa: penggunaan CPU dan memori lebih rendah di seluruh shell"
+      "cli_timers": "Perintah timer, stopwatch, dan Pomodoro di CLI",
+      "cli_help": "--help terjemahan untuk setiap perintah serpantinum",
+      "bangla": "Terjemahan bahasa Bengali",
+      "fixes": "Perbaikan bug dan peningkatan performa"
     },
     "christmas": {
       "question": "Terapkan preset Natal?",

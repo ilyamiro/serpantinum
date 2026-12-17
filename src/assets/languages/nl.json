@@ -3129,11 +3129,10 @@
     "title": "Wat is er nieuw",
     "exit": "Afsluiten",
     "notes": {
-      "prism_focus": "Nieuwe Prism-stijl voor de focusmodule",
-      "preset_leaderboard": "Ranglijst van preset-auteurs, gesorteerd op downloads, likes of trending",
-      "dock_reorder": "Sleep om apps in het balkdock te herschikken",
-      "gallery_drag": "Sleepscrollen in de galerij-achtergrondkiezer",
-      "performance": "Prestatieverbeteringen: minder CPU- en geheugengebruik in de hele shell"
+      "cli_timers": "Timer-, stopwatch- en Pomodoro-commando's in de CLI",
+      "cli_help": "Vertaalde --help voor elk serpantinum-commando",
+      "bangla": "Bengaalse vertaling",
+      "fixes": "Bugfixes en prestatieverbeteringen"
     },
     "christmas": {
       "question": "Het kerstpreset toepassen?",

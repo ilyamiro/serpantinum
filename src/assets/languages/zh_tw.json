@@ -3129,11 +3129,10 @@
     "title": "新功能",
     "exit": "退出",
     "notes": {
-      "prism_focus": "專注模組新增 Prism 外觀",
-      "preset_leaderboard": "預設作者排行榜，可依下載量、按讚數或熱門程度排序",
-      "dock_reorder": "拖曳以重新排列列 Dock 中的應用程式",
-      "gallery_drag": "圖庫桌布選擇器支援拖曳捲動",
-      "performance": "效能改進：降低整個 Shell 的 CPU 與記憶體用量"
+      "cli_timers": "CLI 新增計時器、碼錶和番茄鐘指令",
+      "cli_help": "所有 serpantinum 指令的 --help 皆已翻譯",
+      "bangla": "孟加拉語翻譯",
+      "fixes": "錯誤修正與效能改善"
     },
     "christmas": {
       "question": "套用聖誕預設?",

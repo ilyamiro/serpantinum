@@ -3129,11 +3129,10 @@
     "title": "새로운 기능",
     "exit": "나가기",
     "notes": {
-      "prism_focus": "포커스 모듈의 새로운 Prism 스타일",
-      "preset_leaderboard": "다운로드, 좋아요, 트렌드순으로 정렬되는 프리셋 작성자 순위",
-      "dock_reorder": "드래그하여 바 독의 앱 순서 변경",
-      "gallery_drag": "갤러리 배경화면 선택기에서 드래그 스크롤",
-      "performance": "성능 개선: 셸 전체의 CPU 및 메모리 사용량 감소"
+      "cli_timers": "CLI에 타이머, 스톱워치, 뽀모도로 명령 추가",
+      "cli_help": "모든 serpantinum 명령의 --help 번역",
+      "bangla": "벵골어 번역",
+      "fixes": "버그 수정 및 성능 개선"
     },
     "christmas": {
       "question": "크리스마스 프리셋을 적용할까요?",

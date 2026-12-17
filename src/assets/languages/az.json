@@ -3129,11 +3129,10 @@
     "title": "Yeniliklər",
     "exit": "Çıx",
     "notes": {
-      "prism_focus": "Fokus modulu üçün yeni Prism görünüşü",
-      "preset_leaderboard": "Yükləmə, bəyənmə və ya trendə görə sıralanan preset müəllifləri reytinqi",
-      "dock_reorder": "Panel dokundakı tətbiqləri sürükləyərək yenidən sıralayın",
-      "gallery_drag": "Qalereya divar kağızı seçicisində sürükləyərək sürüşdürmə",
-      "performance": "Performans təkmilləşdirmələri: bütün qabıqda daha az CPU və yaddaş istifadəsi"
+      "cli_timers": "CLI-da taymer, saniyəölçən və Pomodoro əmrləri",
+      "cli_help": "Hər serpantinum əmri üçün tərcümə olunmuş --help",
+      "bangla": "Benqal dilinə tərcümə",
+      "fixes": "Xəta düzəlişləri və performans təkmilləşdirmələri"
     },
     "christmas": {
       "question": "Yeni il hazır parametri tətbiq edilsin?",

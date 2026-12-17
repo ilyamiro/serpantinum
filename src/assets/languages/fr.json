@@ -3129,11 +3129,10 @@
     "title": "Nouveautés",
     "exit": "Quitter",
     "notes": {
-      "prism_focus": "Nouveau style Prism pour le module de focus",
-      "preset_leaderboard": "Classement des auteurs de presets, trié par téléchargements, j'aime ou tendances",
-      "dock_reorder": "Glisser pour réorganiser les applications du dock de la barre",
-      "gallery_drag": "Défilement par glisser dans le sélecteur de fonds d'écran en galerie",
-      "performance": "Améliorations des performances : moins de CPU et de mémoire utilisés dans tout le shell"
+      "cli_timers": "Commandes minuteur, chronomètre et Pomodoro dans la CLI",
+      "cli_help": "--help traduit pour chaque commande serpantinum",
+      "bangla": "Traduction en bengali",
+      "fixes": "Corrections de bugs et améliorations des performances"
     },
     "christmas": {
       "question": "Appliquer le préréglage de Noël ?",

@@ -3130,11 +3130,10 @@
     "title": "Was ist neu",
     "exit": "Beenden",
     "notes": {
-      "prism_focus": "Neuer Prism-Look für das Fokusmodul",
-      "preset_leaderboard": "Bestenliste der Preset-Autoren, sortiert nach Downloads, Likes oder Trends",
-      "dock_reorder": "Apps im Leisten-Dock per Ziehen neu anordnen",
-      "gallery_drag": "Ziehen zum Scrollen in der Galerie-Hintergrundauswahl",
-      "performance": "Leistungsverbesserungen: weniger CPU- und Speicherverbrauch in der ganzen Shell"
+      "cli_timers": "Timer-, Stoppuhr- und Pomodoro-Befehle in der CLI",
+      "cli_help": "Übersetztes --help für jeden serpantinum-Befehl",
+      "bangla": "Bengalische Übersetzung",
+      "fixes": "Fehlerbehebungen und Leistungsverbesserungen"
     },
     "christmas": {
       "question": "Weihnachts-Preset anwenden?",

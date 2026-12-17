@@ -3129,11 +3129,10 @@
     "title": "新機能",
     "exit": "終了",
     "notes": {
-      "prism_focus": "フォーカスモジュールに新しい Prism スタイル",
-      "preset_leaderboard": "ダウンロード数、いいね、トレンドで並べ替えできるプリセット作者ランキング",
-      "dock_reorder": "ドラッグでバーのドック内のアプリを並べ替え",
-      "gallery_drag": "ギャラリー壁紙ピッカーでドラッグスクロール",
-      "performance": "パフォーマンス改善：シェル全体で CPU とメモリの使用量を削減"
+      "cli_timers": "CLI にタイマー、ストップウォッチ、ポモドーロのコマンドを追加",
+      "cli_help": "すべての serpantinum コマンドの --help を翻訳",
+      "bangla": "ベンガル語の翻訳",
+      "fixes": "バグ修正とパフォーマンスの改善"
     },
     "christmas": {
       "question": "クリスマスのプリセットを適用しますか?",

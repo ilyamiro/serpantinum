@@ -3129,11 +3129,10 @@
     "title": "Có gì mới",
     "exit": "Thoát",
     "notes": {
-      "prism_focus": "Giao diện Prism mới cho mô-đun tập trung",
-      "preset_leaderboard": "Bảng xếp hạng tác giả preset, sắp xếp theo lượt tải, lượt thích hoặc xu hướng",
-      "dock_reorder": "Kéo để sắp xếp lại ứng dụng trong dock của thanh",
-      "gallery_drag": "Cuộn bằng cách kéo trong trình chọn hình nền dạng thư viện",
-      "performance": "Cải thiện hiệu năng: giảm mức dùng CPU và bộ nhớ trên toàn bộ shell"
+      "cli_timers": "Lệnh hẹn giờ, bấm giờ và Pomodoro trong CLI",
+      "cli_help": "--help được dịch cho mọi lệnh serpantinum",
+      "bangla": "Bản dịch tiếng Bengal",
+      "fixes": "Sửa lỗi và cải thiện hiệu năng"
     },
     "christmas": {
       "question": "Áp dụng bộ cài sẵn Giáng sinh?",

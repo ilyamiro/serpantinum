@@ -3130,11 +3130,10 @@
     "title": "Novedades",
     "exit": "Salir",
     "notes": {
-      "prism_focus": "Nuevo aspecto Prism para el módulo de enfoque",
-      "preset_leaderboard": "Clasificación de autores de presets, ordenada por descargas, me gusta o tendencias",
-      "dock_reorder": "Arrastra para reordenar las apps en el dock de la barra",
-      "gallery_drag": "Desplazamiento por arrastre en el selector de fondos en galería",
-      "performance": "Mejoras de rendimiento: menor uso de CPU y memoria en todo el shell"
+      "cli_timers": "Comandos de temporizador, cronómetro y Pomodoro en la CLI",
+      "cli_help": "--help traducido para cada comando de serpantinum",
+      "bangla": "Traducción al bengalí",
+      "fixes": "Corrección de errores y mejoras de rendimiento"
     },
     "christmas": {
       "question": "¿Aplicar el preajuste navideño?",

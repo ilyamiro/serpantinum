@@ -3129,11 +3129,10 @@
     "title": "Novidades",
     "exit": "Sair",
     "notes": {
-      "prism_focus": "Novo visual Prism para o módulo de foco",
-      "preset_leaderboard": "Ranking de autores de presets, ordenado por downloads, curtidas ou tendências",
-      "dock_reorder": "Arraste para reordenar apps no dock da barra",
-      "gallery_drag": "Rolagem por arrasto no seletor de papéis de parede em galeria",
-      "performance": "Melhorias de desempenho: menos uso de CPU e memória em todo o shell"
+      "cli_timers": "Comandos de temporizador, cronômetro e Pomodoro na CLI",
+      "cli_help": "--help traduzido para todos os comandos do serpantinum",
+      "bangla": "Tradução para bengali",
+      "fixes": "Correções de bugs e melhorias de desempenho"
     },
     "christmas": {
       "question": "Aplicar a predefinição de Natal?",

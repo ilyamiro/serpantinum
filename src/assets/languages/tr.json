@@ -3129,11 +3129,10 @@
     "title": "Yenilikler",
     "exit": "Çık",
     "notes": {
-      "prism_focus": "Odak modülü için yeni Prism görünümü",
-      "preset_leaderboard": "İndirme, beğeni veya trende göre sıralanan hazır ayar yazarları sıralaması",
-      "dock_reorder": "Çubuk dock'undaki uygulamaları sürükleyerek yeniden sıralayın",
-      "gallery_drag": "Galeri duvar kâğıdı seçicide sürükleyerek kaydırma",
-      "performance": "Performans iyileştirmeleri: tüm kabukta daha az CPU ve bellek kullanımı"
+      "cli_timers": "CLI'da zamanlayıcı, kronometre ve Pomodoro komutları",
+      "cli_help": "Her serpantinum komutu için çevrilmiş --help",
+      "bangla": "Bengalce çeviri",
+      "fixes": "Hata düzeltmeleri ve performans iyileştirmeleri"
     },
     "christmas": {
       "question": "Noel ön ayarı uygulansın mı?",

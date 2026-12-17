@@ -3129,11 +3129,10 @@
     "title": "Шта је ново",
     "exit": "Изађи",
     "notes": {
-      "prism_focus": "Novi Prism izgled za modul fokusa",
-      "preset_leaderboard": "Rang lista autora preseta, sortirana po preuzimanjima, lajkovima ili popularnosti",
-      "dock_reorder": "Prevucite da promenite redosled aplikacija u doku trake",
-      "gallery_drag": "Skrolovanje prevlačenjem u galeriji pozadina",
-      "performance": "Poboljšanja performansi: manja potrošnja CPU-a i memorije u celoj ljusci"
+      "cli_timers": "Команде за тајмер, штоперицу и Pomodoro у CLI-ју",
+      "cli_help": "Преведен --help за сваку serpantinum команду",
+      "bangla": "Превод на бенгалски",
+      "fixes": "Исправке грешака и побољшања перформанси"
     },
     "christmas": {
       "question": "Применити божићни шаблон?",
