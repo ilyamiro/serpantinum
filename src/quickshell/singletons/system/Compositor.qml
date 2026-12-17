@@ -92,10 +92,6 @@ Item {
         return String(screenName || "").trim().replace(/[^a-zA-Z0-9_-]/g, "_");
     }
 
-    function _shellQuote(val) {
-        return "'" + String(val || "").replace(/'/g, "'\\''") + "'";
-    }
-
     function subscribe() {
         let s = _stateSingleton();
         if (s) s.subscribe();
@@ -464,20 +460,24 @@ Item {
         return "echo '[]'";
     }
 
+    function _hyprMonitorCommand(luaCmd, keyword) {
+        return ["bash", "-c", "hyprctl eval \"$1\" 2>/dev/null || hyprctl keyword monitor \"$2\"", "_", luaCmd, keyword];
+    }
+
     function outputEnableCommand(name, enabled, modeStr, scaleVal) {
-        if (!name) return "";
+        if (!name) return [];
         if (root.name === "niri") {
-            return "niri msg output " + _shellQuote(name) + (enabled ? " on" : " off");
+            return ["niri", "msg", "output", name, enabled ? "on" : "off"];
         }
         if (root.name === "sway") {
-            return "swaymsg output " + _shellQuote(name) + (enabled ? " enable" : " disable");
+            return ["swaymsg", "output", name, enabled ? "enable" : "disable"];
         }
         if (root.name === "mango") {
-            return "mmsg dispatch " + _shellQuote((enabled ? "wakeup_monitor," : "sleep_monitor,") + name);
+            return ["mmsg", "dispatch", (enabled ? "wakeup_monitor," : "sleep_monitor,") + name];
         }
         if (root.name === "umbriel") {
             let act = enabled ? "output-enable" : "output-disable";
-            return "umbriel msg " + act + " " + _shellQuote(name) + " 2>/dev/null || umbriel msg " + _shellQuote(act + ":" + name);
+            return ["bash", "-c", "umbriel msg \"$1\" \"$2\" 2>/dev/null || umbriel msg \"$1:$2\"", "_", act, name];
         }
         if (root.name === "hyprland") {
             let safeName = String(name).replace(/"/g, '\\"');
@@ -486,34 +486,34 @@ Item {
                 let sc = (scaleVal !== undefined && scaleVal !== null) ? Number(scaleVal) : 1.0;
                 let safeMode = String(mode).replace(/"/g, '\\"');
                 let luaCmd = 'hl.monitor({ output = "' + safeName + '", mode = "' + safeMode + '", position = "auto", scale = ' + sc.toString() + ', disabled = false })';
-                return "hyprctl eval " + _shellQuote(luaCmd) + " 2>/dev/null || hyprctl keyword monitor " + _shellQuote(name + "," + mode + ",auto," + sc.toString());
+                return _hyprMonitorCommand(luaCmd, name + "," + mode + ",auto," + sc.toString());
             }
             let luaCmd = 'hl.monitor({ output = "' + safeName + '", disabled = true })';
-            return "hyprctl eval " + _shellQuote(luaCmd) + " 2>/dev/null || hyprctl keyword monitor " + _shellQuote(name + ",disable");
+            return _hyprMonitorCommand(luaCmd, name + ",disable");
         }
-        return "";
+        return [];
     }
 
     function outputScaleCommand(name, scale, modeStr) {
-        if (!name || !scale) return "";
+        if (!name || !scale) return [];
         let sc = String(scale);
         if (root.name === "niri") {
-            return "niri msg output " + _shellQuote(name) + " scale " + _shellQuote(sc);
+            return ["niri", "msg", "output", name, "scale", sc];
         }
         if (root.name === "sway") {
-            return "swaymsg output " + _shellQuote(name) + " scale " + _shellQuote(sc);
+            return ["swaymsg", "output", name, "scale", sc];
         }
         if (root.name === "umbriel") {
-            return "umbriel config set " + _shellQuote('output."' + name + '".scale') + " " + _shellQuote(sc);
+            return ["umbriel", "config", "set", 'output."' + name + '".scale', sc];
         }
         if (root.name === "hyprland") {
             let mode = modeStr || "preferred";
             let safeName = String(name).replace(/"/g, '\\"');
             let safeMode = String(mode).replace(/"/g, '\\"');
             let luaCmd = 'hl.monitor({ output = "' + safeName + '", mode = "' + safeMode + '", position = "auto", scale = ' + sc + ' })';
-            return "hyprctl eval " + _shellQuote(luaCmd) + " 2>/dev/null || hyprctl keyword monitor " + _shellQuote(name + "," + mode + ",auto," + sc);
+            return _hyprMonitorCommand(luaCmd, name + "," + mode + ",auto," + sc);
         }
-        return "";
+        return [];
     }
 
     function switchKeyboardLayout() {

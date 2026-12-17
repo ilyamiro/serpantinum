@@ -385,8 +385,8 @@ GuideTab {
         let modeStr = mon ? (mon.dimensions + "@" + mon.framerate) : "preferred";
         let scaleVal = mon ? mon.scale : 1.0;
         let cmd = Compositor.outputEnableCommand(monName, enabled, modeStr, scaleVal);
-        if (cmd !== "") {
-            Quickshell.execDetached(["bash", "-c", cmd]);
+        if (cmd.length > 0) {
+            Quickshell.execDetached(cmd);
         }
     }
 
@@ -395,8 +395,8 @@ GuideTab {
         let mon = displayTabRoot.monitorsList.find(m => m.name === monName);
         let modeStr = mon ? (mon.dimensions + "@" + mon.framerate) : "preferred";
         let cmd = Compositor.outputScaleCommand(monName, scaleVal, modeStr);
-        if (cmd !== "") {
-            Quickshell.execDetached(["bash", "-c", cmd]);
+        if (cmd.length > 0) {
+            Quickshell.execDetached(cmd);
         }
     }
 

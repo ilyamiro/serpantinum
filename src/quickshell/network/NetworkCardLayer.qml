@@ -204,7 +204,6 @@ Item {
 
             function handleTrigger() {
                 let currentCmd = typeof cmdStr !== "undefined" ? cmdStr : "";
-                let currentAction = typeof action !== "undefined" ? action : "";
                 let currentSsid = typeof ssid !== "undefined" ? ssid : "";
                 let currentMac = typeof mac !== "undefined" ? mac : "";
                 let currentIsInfoNode = typeof isInfoNode !== "undefined" ? isInfoNode : false;
@@ -213,12 +212,6 @@ Item {
                     floatCardDelegateContainer.isCardHovered = false;
                     window.hoveredCardCount = 0;
                     window.showInfoView = !window.showInfoView;
-                } else if (currentIsInfoNode && currentAction === "IP Address") {
-                    let itemName = myButtonText;
-                    if (itemName && itemName !== "No IP" && itemName !== "Unknown") {
-                        Sounds.playSfx("network/switch.wav");
-                        Quickshell.execDetached(["bash", "-c", currentCmd]);
-                    }
                 } else if (currentIsInfoNode && currentCmd) {
                     if (currentCmd.indexOf("BT_FORGET_") === 0) {
                         let macToForget = currentCmd.substring(10);
@@ -242,8 +235,10 @@ Item {
                             devToForget.forget();
                             window.requestBtRebuild();
                         });
-                    } else {
-                        AppMatcher.execDetached(["sh", "-c", currentCmd]);
+                    } else if (currentCmd.indexOf("COPY:") === 0) {
+                        Quickshell.execDetached(["bash", "-c", "printf '%s' \"$1\" | wl-copy", "_", currentCmd.substring(5)]);
+                    } else if (currentCmd.indexOf("OPEN:") === 0) {
+                        AppMatcher.execDetached(["xdg-open", currentCmd.substring(5)]);
                     }
                 } else {
                     let sec = typeof security !== "undefined" && security ? security.trim().toLowerCase() : "";

@@ -71,10 +71,6 @@ Item {
         cur[parts[parts.length - 1]] = value;
     }
 
-    function sh(cmd) {
-        Quickshell.execDetached(["bash", "-c", cmd]);
-    }
-
     function cloneValue(val) {
         if (val === null || typeof val !== "object") return val;
         if (Array.isArray(val)) {
