@@ -540,7 +540,10 @@
             "morph": "Expressive morphing shapes",
             "trace": "Connected nodes with traveling pulse",
             "christmas": "Garland of glowing Christmas bulbs",
-            "christmas_2": "Wrapped gifts that open on the active workspace"
+            "christmas_2": "Wrapped gifts that open on the active workspace",
+            "pills": "Minimal pill indicators",
+            "numbers": "Numbered indices",
+            "pacman": "Animated arcade dots"
           },
           "name": "Workspaces"
         },
@@ -564,7 +567,11 @@
               "pill": "Pill",
               "christmas": "Christmas"
             },
-            "christmas": "Festive clock with holly and snowfall"
+            "christmas": "Festive clock with holly and snowfall",
+            "classic": "Clean stacked time and date",
+            "material": "Diagonal bold accent numbers",
+            "badge": "Pill-capsule segmented cards",
+            "pill": "Compact colored time pill"
           }
         },
         "info": "Recording/timer",
@@ -1000,6 +1007,10 @@
           "default": "Star icon button with the active window title",
           "prism": "Dichroic glass capsule with spectral caustics and a refraction sweep"
         }
+      },
+      "height": {
+        "title": "Bar height",
+        "desc": "Set the height of the bar as a percentage"
       }
     },
     "theme": {
@@ -1140,7 +1151,8 @@
           "classic": "Classic",
           "grid": "Grid",
           "gallery": "Gallery"
-        }
+        },
+        "none": "No wallpaper selected"
       },
       "apps": {
         "loading": "Looking for installed apps...",
@@ -1262,7 +1274,8 @@
         "pink": "Pink",
         "flamingo": "Flamingo",
         "rosewater": "Rosewater"
-      }
+      },
+      "edit_title": "Edit custom theme"
     },
     "wellbeing": {
       "desktop": "Desktop",
@@ -1430,7 +1443,8 @@
         "shuffle": "Shuffle Apps",
         "empty": "No applications configured for the dock",
         "enter_edit": "Edit",
-        "exit_edit": "Exit edit mode"
+        "exit_edit": "Exit edit mode",
+        "desc": "Configure and organize applications displayed on the dock"
       },
       "picker": {
         "search": "Search apps...",
@@ -1702,7 +1716,11 @@
     "search_hint": "Type to search with {provider}",
     "tab_windows": "Windows",
     "placeholder_windows": "Search open windows...",
-    "window_workspace": "Workspace {ws}"
+    "window_workspace": "Workspace {ws}",
+    "calc_result": "Calculation result (Enter to copy)",
+    "command_hint": "Type a command to execute",
+    "command_run": "Execute command: {cmd}",
+    "no_emojis_found": "No emojis found"
   },
   "calendar": {
     "loading": "Loading...",
@@ -2149,7 +2167,8 @@
       "green": "Green",
       "blue": "Blue",
       "purple": "Purple",
-      "pink": "Pink"
+      "pink": "Pink",
+      "history": "History"
     }
   },
   "weather": {
@@ -3099,7 +3118,12 @@
     }
   },
   "osd": {
-    "keyboard_layout": "Keyboard layout"
+    "keyboard_layout": "Keyboard layout",
+    "airplane_mode": "Airplane mode",
+    "capslock": "Caps lock",
+    "numlock": "Num lock",
+    "on": "On",
+    "off": "Off"
   },
   "whatsnew": {
     "title": "What's new",
@@ -3110,6 +3134,14 @@
       "dock_reorder": "Drag to reorder apps in the bar dock",
       "gallery_drag": "Drag scrolling in the gallery wallpaper picker",
       "performance": "Performance improvements: lower CPU and memory use across the shell"
+    },
+    "christmas": {
+      "question": "Apply the Christmas preset?",
+      "description": "Festive colors, a snowy wallpaper and decorations across the whole shell. You can switch back anytime in Settings.",
+      "applied": "Merry Christmas!",
+      "yes": "Yes, make it festive",
+      "title": "Christmas update",
+      "no": "No thanks"
     }
   }
 }

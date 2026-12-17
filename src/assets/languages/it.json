@@ -540,7 +540,10 @@
             "morph": "Forme espressive mutevoli",
             "trace": "Nodi collegati con impulso scorrevole",
             "christmas": "Ghirlanda di lucine natalizie",
-            "christmas_2": "Regali incartati che si aprono sull'area di lavoro attiva"
+            "christmas_2": "Regali incartati che si aprono sull'area di lavoro attiva",
+            "pills": "Indicatori a pillola minimali",
+            "numbers": "Indici numerati",
+            "pacman": "Puntini arcade animati"
           },
           "name": "Spazi di lavoro"
         },
@@ -564,7 +567,11 @@
               "pill": "Pillola",
               "christmas": "Natale"
             },
-            "christmas": "Orologio festivo con agrifoglio e neve"
+            "christmas": "Orologio festivo con agrifoglio e neve",
+            "classic": "Ora e data impilate in modo pulito",
+            "material": "Numeri d'accento diagonali in grassetto",
+            "badge": "Schede segmentate a forma di capsula",
+            "pill": "Pillola dell'ora compatta e colorata"
           }
         },
         "info": "Registratore/Timer",
@@ -1000,6 +1007,10 @@
           "default": "Pulsante con icona stella e titolo della finestra attiva",
           "prism": "Capsula in vetro dicroico con caustiche spettrali e onda di rifrazione"
         }
+      },
+      "height": {
+        "title": "Altezza della barra",
+        "desc": "Imposta l'altezza della barra come percentuale"
       }
     },
     "theme": {
@@ -1124,7 +1135,8 @@
           "classic": "Classico",
           "grid": "Griglia",
           "gallery": "Galleria"
-        }
+        },
+        "none": "Nessuno sfondo selezionato"
       },
       "element_opacity": {
         "title": "Opacità degli elementi",
@@ -1262,7 +1274,8 @@
         "pink": "Rosa",
         "flamingo": "Fenicottero",
         "rosewater": "Rosa Pallido"
-      }
+      },
+      "edit_title": "Modifica tema personalizzato"
     },
     "wellbeing": {
       "desktop": "Desktop",
@@ -1422,7 +1435,8 @@
         "shuffle": "Mescola app",
         "empty": "Nessuna applicazione configurata per la dock",
         "enter_edit": "Modalità modifica",
-        "exit_edit": "Esci da modifica"
+        "exit_edit": "Esci da modifica",
+        "desc": "Configura e organizza le applicazioni mostrate nel dock"
       },
       "picker": {
         "search": "Cerca applicazioni...",
@@ -1702,7 +1716,11 @@
     "search_hint": "Digita per cercare con {provider}",
     "tab_windows": "Finestre",
     "placeholder_windows": "Cerca finestre aperte...",
-    "window_workspace": "Area di lavoro {ws}"
+    "window_workspace": "Area di lavoro {ws}",
+    "calc_result": "Risultato del calcolo (Invio per copiare)",
+    "command_hint": "Digita un comando da eseguire",
+    "command_run": "Esegui comando: {cmd}",
+    "no_emojis_found": "Nessuna emoji trovata"
   },
   "calendar": {
     "loading": "Caricamento...",
@@ -2149,7 +2167,8 @@
       "green": "Verde",
       "blue": "Blu",
       "purple": "Viola",
-      "pink": "Rosa"
+      "pink": "Rosa",
+      "history": "Cronologia"
     }
   },
   "weather": {
@@ -3099,7 +3118,12 @@
     "cancel": "Annulla"
   },
   "osd": {
-    "keyboard_layout": "Layout tastiera"
+    "keyboard_layout": "Layout tastiera",
+    "airplane_mode": "Modalità aereo",
+    "capslock": "Bloc Maiusc",
+    "numlock": "Bloc Num",
+    "on": "Attivo",
+    "off": "Disattivo"
   },
   "whatsnew": {
     "title": "Novità",
@@ -3110,6 +3134,14 @@
       "dock_reorder": "Trascina per riordinare le app nel dock della barra",
       "gallery_drag": "Scorrimento con trascinamento nel selettore di sfondi a galleria",
       "performance": "Miglioramenti delle prestazioni: meno CPU e memoria usate in tutta la shell"
+    },
+    "christmas": {
+      "question": "Applicare il preset natalizio?",
+      "description": "Colori festivi, uno sfondo innevato e decorazioni in tutta la shell. Puoi tornare indietro in qualsiasi momento dalle impostazioni.",
+      "applied": "Buon Natale!",
+      "yes": "Sì, rendilo festivo",
+      "title": "Aggiornamento natalizio",
+      "no": "No, grazie"
     }
   }
 }

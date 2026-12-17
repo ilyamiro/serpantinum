@@ -540,7 +540,10 @@
             "morph": "Bentuk ekspresif yang berubah",
             "trace": "Simpul terhubung dengan pulsa bergerak",
             "christmas": "Untaian lampu Natal yang menyala",
-            "christmas_2": "Hadiah terbungkus yang terbuka di ruang kerja aktif"
+            "christmas_2": "Hadiah terbungkus yang terbuka di ruang kerja aktif",
+            "pills": "Indikator pil minimalis",
+            "numbers": "Indeks bernomor",
+            "pacman": "Titik arcade beranimasi"
           },
           "name": "Ruang kerja"
         },
@@ -564,7 +567,11 @@
               "pill": "Pil",
               "christmas": "Natal"
             },
-            "christmas": "Jam meriah dengan holly dan hujan salju"
+            "christmas": "Jam meriah dengan holly dan hujan salju",
+            "classic": "Waktu dan tanggal bertumpuk yang rapi",
+            "material": "Angka aksen tebal diagonal",
+            "badge": "Kartu tersegmentasi berbentuk kapsul",
+            "pill": "Pil waktu berwarna yang ringkas"
           }
         },
         "info": "Perekaman/timer",
@@ -1000,6 +1007,10 @@
           "default": "Tombol ikon bintang dengan judul jendela aktif",
           "prism": "Kapsul kaca dikroik dengan kaustik spektral dan sapuan refraksi"
         }
+      },
+      "height": {
+        "title": "Tinggi bilah",
+        "desc": "Atur tinggi bilah sebagai persentase"
       }
     },
     "theme": {
@@ -1124,7 +1135,8 @@
           "classic": "Klasik",
           "grid": "Kisi",
           "gallery": "Galeri"
-        }
+        },
+        "none": "Tidak ada wallpaper yang dipilih"
       },
       "element_opacity": {
         "title": "Opasitas elemen",
@@ -1262,7 +1274,8 @@
         "pink": "Merah Muda",
         "flamingo": "Flamingo",
         "rosewater": "Air Mawar"
-      }
+      },
+      "edit_title": "Edit tema kustom"
     },
     "wellbeing": {
       "desktop": "Desktop",
@@ -1422,7 +1435,8 @@
         "shuffle": "Acak Aplikasi",
         "empty": "Tidak ada aplikasi yang dikonfigurasikan untuk dok",
         "enter_edit": "Edit",
-        "exit_edit": "Keluar dari mode edit"
+        "exit_edit": "Keluar dari mode edit",
+        "desc": "Konfigurasikan dan atur aplikasi yang ditampilkan di dock"
       },
       "picker": {
         "search": "Cari aplikasi...",
@@ -1702,7 +1716,11 @@
     "search_hint": "Ketik untuk mencari dengan {provider}",
     "tab_windows": "Jendela",
     "placeholder_windows": "Cari jendela yang terbuka...",
-    "window_workspace": "Ruang kerja {ws}"
+    "window_workspace": "Ruang kerja {ws}",
+    "calc_result": "Hasil perhitungan (Enter untuk menyalin)",
+    "command_hint": "Ketik perintah untuk dijalankan",
+    "command_run": "Jalankan perintah: {cmd}",
+    "no_emojis_found": "Emoji tidak ditemukan"
   },
   "calendar": {
     "loading": "Memuat...",
@@ -2149,7 +2167,8 @@
       "green": "Hijau",
       "blue": "Biru",
       "purple": "Ungu",
-      "pink": "Merah Muda"
+      "pink": "Merah Muda",
+      "history": "Riwayat"
     }
   },
   "weather": {
@@ -3099,7 +3118,12 @@
     "cancel": "Batal"
   },
   "osd": {
-    "keyboard_layout": "Tata letak papan ketik"
+    "keyboard_layout": "Tata letak papan ketik",
+    "airplane_mode": "Mode pesawat",
+    "capslock": "Caps lock",
+    "numlock": "Num lock",
+    "on": "Nyala",
+    "off": "Mati"
   },
   "whatsnew": {
     "title": "Yang baru",
@@ -3110,6 +3134,14 @@
       "dock_reorder": "Seret untuk mengubah urutan aplikasi di dock bilah",
       "gallery_drag": "Gulir dengan menyeret di pemilih wallpaper galeri",
       "performance": "Peningkatan performa: penggunaan CPU dan memori lebih rendah di seluruh shell"
+    },
+    "christmas": {
+      "question": "Terapkan preset Natal?",
+      "description": "Warna meriah, wallpaper bersalju, dan dekorasi di seluruh shell. Kamu bisa kembali kapan saja di Pengaturan.",
+      "applied": "Selamat Natal!",
+      "yes": "Ya, buat meriah",
+      "title": "Pembaruan Natal",
+      "no": "Tidak, terima kasih"
     }
   }
 }

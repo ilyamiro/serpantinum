@@ -540,7 +540,10 @@
             "morph": "Hình dạng biến đổi sống động",
             "trace": "Các nút nối liền với xung chạy",
             "christmas": "Dây đèn Giáng sinh lấp lánh",
-            "christmas_2": "Những món quà được gói sẽ mở ra ở không gian làm việc đang hoạt động"
+            "christmas_2": "Những món quà được gói sẽ mở ra ở không gian làm việc đang hoạt động",
+            "pills": "Chỉ báo dạng viên tối giản",
+            "numbers": "Chỉ số được đánh số",
+            "pacman": "Chấm arcade có hoạt ảnh"
           },
           "name": "Không gian làm việc"
         },
@@ -564,7 +567,11 @@
               "pill": "Viên thuốc",
               "christmas": "Giáng sinh"
             },
-            "christmas": "Đồng hồ lễ hội với nhựa ruồi và tuyết rơi"
+            "christmas": "Đồng hồ lễ hội với nhựa ruồi và tuyết rơi",
+            "classic": "Giờ và ngày xếp chồng gọn gàng",
+            "material": "Chữ số nhấn chéo in đậm",
+            "badge": "Thẻ phân đoạn dạng viên nang",
+            "pill": "Viên giờ nhỏ gọn có màu"
           }
         },
         "info": "Ghi hình/Hẹn giờ",
@@ -1000,6 +1007,10 @@
           "default": "Nút biểu tượng ngôi sao cùng tiêu đề cửa sổ đang hoạt động",
           "prism": "Viên nang kính lưỡng sắc với vân sáng phổ và sóng khúc xạ"
         }
+      },
+      "height": {
+        "title": "Chiều cao thanh",
+        "desc": "Đặt chiều cao của thanh theo phần trăm"
       }
     },
     "theme": {
@@ -1124,7 +1135,8 @@
           "classic": "Cổ điển",
           "grid": "Lưới",
           "gallery": "Thư viện"
-        }
+        },
+        "none": "Chưa chọn hình nền"
       },
       "element_opacity": {
         "title": "Độ mờ của phần tử",
@@ -1262,7 +1274,8 @@
         "pink": "Hồng",
         "flamingo": "Hồng hạc",
         "rosewater": "Hồng phấn"
-      }
+      },
+      "edit_title": "Chỉnh sửa giao diện tùy chỉnh"
     },
     "wellbeing": {
       "desktop": "Máy tính để bàn",
@@ -1422,7 +1435,8 @@
         "shuffle": "Xáo trộn ứng dụng",
         "empty": "Không có ứng dụng nào được cấu hình cho dock",
         "enter_edit": "Chế độ chỉnh sửa",
-        "exit_edit": "Thoát chỉnh sửa"
+        "exit_edit": "Thoát chỉnh sửa",
+        "desc": "Cấu hình và sắp xếp các ứng dụng hiển thị trên dock"
       },
       "picker": {
         "search": "Tìm kiếm ứng dụng...",
@@ -1702,7 +1716,11 @@
     "search_hint": "Nhập để tìm kiếm với {provider}",
     "tab_windows": "Cửa sổ",
     "placeholder_windows": "Tìm cửa sổ đang mở...",
-    "window_workspace": "Không gian làm việc {ws}"
+    "window_workspace": "Không gian làm việc {ws}",
+    "calc_result": "Kết quả phép tính (nhấn Enter để sao chép)",
+    "command_hint": "Nhập lệnh để thực thi",
+    "command_run": "Thực thi lệnh: {cmd}",
+    "no_emojis_found": "Không tìm thấy emoji"
   },
   "calendar": {
     "loading": "Đang tải...",
@@ -2149,7 +2167,8 @@
       "green": "Xanh lá",
       "blue": "Xanh dương",
       "purple": "Tím",
-      "pink": "Hồng"
+      "pink": "Hồng",
+      "history": "Lịch sử"
     }
   },
   "weather": {
@@ -3099,7 +3118,12 @@
     "cancel": "Hủy"
   },
   "osd": {
-    "keyboard_layout": "Bố cục bàn phím"
+    "keyboard_layout": "Bố cục bàn phím",
+    "airplane_mode": "Chế độ máy bay",
+    "capslock": "Caps lock",
+    "numlock": "Num lock",
+    "on": "Bật",
+    "off": "Tắt"
   },
   "whatsnew": {
     "title": "Có gì mới",
@@ -3110,6 +3134,14 @@
       "dock_reorder": "Kéo để sắp xếp lại ứng dụng trong dock của thanh",
       "gallery_drag": "Cuộn bằng cách kéo trong trình chọn hình nền dạng thư viện",
       "performance": "Cải thiện hiệu năng: giảm mức dùng CPU và bộ nhớ trên toàn bộ shell"
+    },
+    "christmas": {
+      "question": "Áp dụng bộ cài sẵn Giáng sinh?",
+      "description": "Màu sắc lễ hội, hình nền phủ tuyết và đồ trang trí trên toàn bộ shell. Bạn có thể chuyển lại bất cứ lúc nào trong Cài đặt.",
+      "applied": "Giáng sinh vui vẻ!",
+      "yes": "Có, hãy làm cho lễ hội",
+      "title": "Bản cập nhật Giáng sinh",
+      "no": "Không, cảm ơn"
     }
   }
 }

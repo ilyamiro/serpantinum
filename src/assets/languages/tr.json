@@ -540,7 +540,10 @@
             "morph": "Dönüşen ifadeli şekiller",
             "trace": "Hareketli nabızlı bağlı düğümler",
             "christmas": "Parlayan Noel ampullerinden çelenk",
-            "christmas_2": "Etkin çalışma alanında açılan paketli hediyeler"
+            "christmas_2": "Etkin çalışma alanında açılan paketli hediyeler",
+            "pills": "Minimal hap göstergeleri",
+            "numbers": "Numaralı dizinler",
+            "pacman": "Animasyonlu arcade noktaları"
           },
           "name": "Çalışma alanları"
         },
@@ -564,7 +567,11 @@
               "pill": "Hap",
               "christmas": "Noel"
             },
-            "christmas": "Çobanpüskülü ve kar yağışlı şenlikli saat"
+            "christmas": "Çobanpüskülü ve kar yağışlı şenlikli saat",
+            "classic": "Düzenli şekilde üst üste dizilmiş saat ve tarih",
+            "material": "Çapraz kalın vurgu rakamları",
+            "badge": "Hap biçimli bölümlü kartlar",
+            "pill": "Kompakt renkli saat hapı"
           }
         },
         "info": "Kayıt/zamanlayıcı",
@@ -1000,6 +1007,10 @@
           "default": "Etkin pencere başlığıyla yıldız simgesi düğmesi",
           "prism": "Spektral kostikler ve kırılma dalgalı dikroik cam kapsül"
         }
+      },
+      "height": {
+        "title": "Çubuk yüksekliği",
+        "desc": "Çubuğun yüksekliğini yüzde olarak ayarlayın"
       }
     },
     "theme": {
@@ -1124,7 +1135,8 @@
           "classic": "Klasik",
           "grid": "Izgara",
           "gallery": "Galeri"
-        }
+        },
+        "none": "Duvar kâğıdı seçilmedi"
       },
       "element_opacity": {
         "title": "Öğe opaklığı",
@@ -1262,7 +1274,8 @@
         "pink": "Pembe",
         "flamingo": "Flamingo",
         "rosewater": "Gül Suyu"
-      }
+      },
+      "edit_title": "Özel temayı düzenle"
     },
     "wellbeing": {
       "desktop": "Masaüstü",
@@ -1422,7 +1435,8 @@
         "shuffle": "Uygulamaları Karıştır",
         "empty": "Dock için yapılandırılmış uygulama yok",
         "enter_edit": "Düzenle",
-        "exit_edit": "Düzenleme modundan çık"
+        "exit_edit": "Düzenleme modundan çık",
+        "desc": "Dock'ta görüntülenen uygulamaları yapılandırın ve düzenleyin"
       },
       "picker": {
         "search": "Uygulamalarda ara...",
@@ -1702,7 +1716,11 @@
     "search_hint": "{provider} ile aramak için yazın",
     "tab_windows": "Pencereler",
     "placeholder_windows": "Açık pencerelerde ara...",
-    "window_workspace": "Çalışma alanı {ws}"
+    "window_workspace": "Çalışma alanı {ws}",
+    "calc_result": "Hesaplama sonucu (Kopyalamak için Enter)",
+    "command_hint": "Çalıştırmak için bir komut yazın",
+    "command_run": "Komutu çalıştır: {cmd}",
+    "no_emojis_found": "Emoji bulunamadı"
   },
   "calendar": {
     "loading": "Yükleniyor...",
@@ -2149,7 +2167,8 @@
       "green": "Yeşil",
       "blue": "Mavi",
       "purple": "Mor",
-      "pink": "Pembe"
+      "pink": "Pembe",
+      "history": "Geçmiş"
     }
   },
   "weather": {
@@ -3099,7 +3118,12 @@
     "cancel": "İptal"
   },
   "osd": {
-    "keyboard_layout": "Klavye düzeni"
+    "keyboard_layout": "Klavye düzeni",
+    "airplane_mode": "Uçak modu",
+    "capslock": "Caps Lock",
+    "numlock": "Num Lock",
+    "on": "Açık",
+    "off": "Kapalı"
   },
   "whatsnew": {
     "title": "Yenilikler",
@@ -3110,6 +3134,14 @@
       "dock_reorder": "Çubuk dock'undaki uygulamaları sürükleyerek yeniden sıralayın",
       "gallery_drag": "Galeri duvar kâğıdı seçicide sürükleyerek kaydırma",
       "performance": "Performans iyileştirmeleri: tüm kabukta daha az CPU ve bellek kullanımı"
+    },
+    "christmas": {
+      "question": "Noel ön ayarı uygulansın mı?",
+      "description": "Tüm kabuk boyunca şenlikli renkler, karlı bir duvar kâğıdı ve süslemeler. İstediğiniz zaman ayarlardan geri dönebilirsiniz.",
+      "applied": "Mutlu Noeller!",
+      "yes": "Evet, şenlendir",
+      "title": "Noel güncellemesi",
+      "no": "Hayır, teşekkürler"
     }
   }
 }

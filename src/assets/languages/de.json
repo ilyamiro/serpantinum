@@ -540,7 +540,10 @@
             "morph": "Ausdrucksstarke wandelbare Formen",
             "trace": "Verbundene Knoten mit wanderndem Impuls",
             "christmas": "Girlande aus leuchtenden Weihnachtslichtern",
-            "christmas_2": "Verpackte Geschenke, die sich auf dem aktiven Arbeitsbereich öffnen"
+            "christmas_2": "Verpackte Geschenke, die sich auf dem aktiven Arbeitsbereich öffnen",
+            "pills": "Minimale Pillen-Anzeigen",
+            "numbers": "Nummerierte Indizes",
+            "pacman": "Animierte Arcade-Punkte"
           },
           "name": "Arbeitsbereiche"
         },
@@ -564,7 +567,11 @@
               "pill": "Pille",
               "christmas": "Weihnachten"
             },
-            "christmas": "Festliche Uhr mit Stechpalme und Schneefall"
+            "christmas": "Festliche Uhr mit Stechpalme und Schneefall",
+            "classic": "Übersichtlich gestapelte Uhrzeit und Datum",
+            "material": "Diagonale, fette Akzentziffern",
+            "badge": "Kapselförmige, unterteilte Karten",
+            "pill": "Kompakte farbige Uhrzeit-Pille"
           }
         },
         "info": "Aufnahme/Timer",
@@ -1000,6 +1007,10 @@
           "default": "Stern-Symbolbutton mit dem Titel des aktiven Fensters",
           "prism": "Dichroitische Glaskapsel mit Spektralkaustik und Brechungswelle"
         }
+      },
+      "height": {
+        "title": "Leistenhöhe",
+        "desc": "Lege die Höhe der Leiste in Prozent fest"
       }
     },
     "theme": {
@@ -1124,7 +1135,8 @@
           "classic": "Klassisch",
           "grid": "Raster",
           "gallery": "Galerie"
-        }
+        },
+        "none": "Kein Hintergrundbild ausgewählt"
       },
       "element_opacity": {
         "title": "Elementdeckkraft",
@@ -1262,7 +1274,8 @@
         "pink": "Pink",
         "flamingo": "Flamingo",
         "rosewater": "Rosenwasser"
-      }
+      },
+      "edit_title": "Eigenes Theme bearbeiten"
     },
     "wellbeing": {
       "desktop": "Desktop",
@@ -1423,7 +1436,8 @@
         "shuffle": "Apps mischen",
         "empty": "Keine Anwendungen für das Dock konfiguriert",
         "enter_edit": "Bearbeitungsmodus aktivieren",
-        "exit_edit": "Bearbeitungsmodus beenden"
+        "exit_edit": "Bearbeitungsmodus beenden",
+        "desc": "Auf dem Dock angezeigte Anwendungen konfigurieren und organisieren"
       },
       "picker": {
         "search": "Apps durchsuchen...",
@@ -1703,7 +1717,11 @@
     "search_hint": "Tippen, um mit {provider} zu suchen",
     "tab_windows": "Fenster",
     "placeholder_windows": "Offene Fenster durchsuchen...",
-    "window_workspace": "Arbeitsbereich {ws}"
+    "window_workspace": "Arbeitsbereich {ws}",
+    "calc_result": "Rechenergebnis (Eingabetaste zum Kopieren)",
+    "command_hint": "Gib einen Befehl zum Ausführen ein",
+    "command_run": "Befehl ausführen: {cmd}",
+    "no_emojis_found": "Keine Emojis gefunden"
   },
   "calendar": {
     "loading": "Laden...",
@@ -2150,7 +2168,8 @@
       "green": "Grün",
       "blue": "Blau",
       "purple": "Violett",
-      "pink": "Pink"
+      "pink": "Pink",
+      "history": "Verlauf"
     }
   },
   "weather": {
@@ -3100,7 +3119,12 @@
     "cancel": "Abbrechen"
   },
   "osd": {
-    "keyboard_layout": "Tastaturlayout"
+    "keyboard_layout": "Tastaturlayout",
+    "airplane_mode": "Flugmodus",
+    "capslock": "Feststelltaste",
+    "numlock": "Num-Taste",
+    "on": "An",
+    "off": "Aus"
   },
   "whatsnew": {
     "title": "Was ist neu",
@@ -3111,6 +3135,14 @@
       "dock_reorder": "Apps im Leisten-Dock per Ziehen neu anordnen",
       "gallery_drag": "Ziehen zum Scrollen in der Galerie-Hintergrundauswahl",
       "performance": "Leistungsverbesserungen: weniger CPU- und Speicherverbrauch in der ganzen Shell"
+    },
+    "christmas": {
+      "question": "Weihnachts-Preset anwenden?",
+      "description": "Festliche Farben, ein verschneites Hintergrundbild und Dekorationen für die gesamte Shell. Du kannst jederzeit in den Einstellungen zurückwechseln.",
+      "applied": "Frohe Weihnachten!",
+      "yes": "Ja, festlich gestalten",
+      "title": "Weihnachts-Update",
+      "no": "Nein, danke"
     }
   }
 }

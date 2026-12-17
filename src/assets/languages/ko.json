@@ -540,7 +540,10 @@
             "morph": "표현력 있게 변형되는 도형",
             "trace": "펄스가 흐르는 연결된 노드",
             "christmas": "빛나는 크리스마스 전구 가랜드",
-            "christmas_2": "활성 작업 공간에서 열리는 포장된 선물"
+            "christmas_2": "활성 작업 공간에서 열리는 포장된 선물",
+            "pills": "미니멀한 알약 표시기",
+            "numbers": "번호가 매겨진 인덱스",
+            "pacman": "애니메이션 아케이드 점"
           },
           "name": "작업 공간"
         },
@@ -564,7 +567,11 @@
               "pill": "알약",
               "christmas": "크리스마스"
             },
-            "christmas": "호랑가시나무와 눈이 내리는 축제 시계"
+            "christmas": "호랑가시나무와 눈이 내리는 축제 시계",
+            "classic": "깔끔하게 쌓인 시간과 날짜",
+            "material": "대각선 굵은 강조 숫자",
+            "badge": "알약 모양의 분할 카드",
+            "pill": "간결한 컬러 시간 알약"
           }
         },
         "info": "녹화/타이머",
@@ -1000,6 +1007,10 @@
           "default": "별 아이콘 버튼과 활성 창 제목",
           "prism": "스펙트럼 커스틱과 굴절 파동이 흐르는 다이크로익 유리 캡슐"
         }
+      },
+      "height": {
+        "title": "바 높이",
+        "desc": "바의 높이를 백분율로 설정합니다"
       }
     },
     "theme": {
@@ -1124,7 +1135,8 @@
           "classic": "클래식",
           "grid": "그리드",
           "gallery": "갤러리"
-        }
+        },
+        "none": "선택된 배경화면 없음"
       },
       "element_opacity": {
         "title": "요소 불투명도",
@@ -1262,7 +1274,8 @@
         "pink": "Pink",
         "flamingo": "Flamingo",
         "rosewater": "Rosewater"
-      }
+      },
+      "edit_title": "사용자 지정 테마 편집"
     },
     "wellbeing": {
       "desktop": "데스크톱",
@@ -1422,7 +1435,8 @@
         "shuffle": "앱 셔플",
         "empty": "독에 구성된 애플리케이션이 없습니다",
         "enter_edit": "편집 모드 시작",
-        "exit_edit": "편집 모드 종료"
+        "exit_edit": "편집 모드 종료",
+        "desc": "독에 표시되는 애플리케이션을 설정하고 정리합니다"
       },
       "picker": {
         "search": "앱 검색...",
@@ -1702,7 +1716,11 @@
     "search_hint": "입력하여 {provider}에서 검색",
     "tab_windows": "창",
     "placeholder_windows": "열린 창 검색...",
-    "window_workspace": "작업 공간 {ws}"
+    "window_workspace": "작업 공간 {ws}",
+    "calc_result": "계산 결과 (Enter를 눌러 복사)",
+    "command_hint": "실행할 명령어를 입력하세요",
+    "command_run": "명령어 실행: {cmd}",
+    "no_emojis_found": "이모지를 찾을 수 없습니다"
   },
   "calendar": {
     "loading": "불러오는 중...",
@@ -2149,7 +2167,8 @@
       "green": "초록",
       "blue": "파랑",
       "purple": "보라",
-      "pink": "분홍"
+      "pink": "분홍",
+      "history": "기록"
     }
   },
   "weather": {
@@ -3099,7 +3118,12 @@
     "cancel": "취소"
   },
   "osd": {
-    "keyboard_layout": "키보드 레이아웃"
+    "keyboard_layout": "키보드 레이아웃",
+    "airplane_mode": "비행기 모드",
+    "capslock": "Caps Lock",
+    "numlock": "Num Lock",
+    "on": "켜짐",
+    "off": "꺼짐"
   },
   "whatsnew": {
     "title": "새로운 기능",
@@ -3110,6 +3134,14 @@
       "dock_reorder": "드래그하여 바 독의 앱 순서 변경",
       "gallery_drag": "갤러리 배경화면 선택기에서 드래그 스크롤",
       "performance": "성능 개선: 셸 전체의 CPU 및 메모리 사용량 감소"
+    },
+    "christmas": {
+      "question": "크리스마스 프리셋을 적용할까요?",
+      "description": "셸 전체에 적용되는 축제 분위기의 색상, 눈 덮인 배경화면, 장식입니다. 설정에서 언제든지 되돌릴 수 있습니다.",
+      "applied": "메리 크리스마스!",
+      "yes": "네, 축제 분위기로 만들기",
+      "title": "크리스마스 업데이트",
+      "no": "괜찮아요"
     }
   }
 }

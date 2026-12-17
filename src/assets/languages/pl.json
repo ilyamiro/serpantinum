@@ -87,7 +87,11 @@
     "search_hint": "Wpisz, aby szukać w {provider}",
     "tab_windows": "Okna",
     "placeholder_windows": "Szukaj otwartych okien...",
-    "window_workspace": "Obszar roboczy {ws}"
+    "window_workspace": "Obszar roboczy {ws}",
+    "calc_result": "Wynik obliczenia (Enter, aby skopiować)",
+    "command_hint": "Wpisz polecenie do wykonania",
+    "command_run": "Wykonaj polecenie: {cmd}",
+    "no_emojis_found": "Nie znaleziono emoji"
   },
   "calendar": {
     "loading": "Ładowanie...",
@@ -534,7 +538,8 @@
       "green": "Zielony",
       "blue": "Niebieski",
       "purple": "Fioletowy",
-      "pink": "Różowy"
+      "pink": "Różowy",
+      "history": "Historia"
     }
   },
   "weather": {
@@ -1872,7 +1877,10 @@
             "morph": "Wyraziste zmieniające się kształty",
             "trace": "Połączone węzły z wędrującym impulsem",
             "christmas": "Girlanda świecących choinkowych lampek",
-            "christmas_2": "Zapakowane prezenty, które otwierają się na aktywnym obszarze roboczym"
+            "christmas_2": "Zapakowane prezenty, które otwierają się na aktywnym obszarze roboczym",
+            "pills": "Minimalistyczne wskaźniki w kształcie pigułek",
+            "numbers": "Numerowane indeksy",
+            "pacman": "Animowane kropki w stylu arcade"
           },
           "name": "Obszary robocze"
         },
@@ -1896,7 +1904,11 @@
               "pill": "Pigułka",
               "christmas": "Boże Narodzenie"
             },
-            "christmas": "Świąteczny zegar z ostrokrzewem i śniegiem"
+            "christmas": "Świąteczny zegar z ostrokrzewem i śniegiem",
+            "classic": "Czysto ułożone w stos godzina i data",
+            "material": "Ukośne, pogrubione cyfry akcentu",
+            "badge": "Segmentowane karty w kształcie kapsuły",
+            "pill": "Kompaktowa kolorowa pigułka z godziną"
           }
         },
         "info": "Nagrywanie/minutnik",
@@ -2332,6 +2344,10 @@
           "default": "Przycisk z ikoną gwiazdki i tytułem aktywnego okna",
           "prism": "Dichroiczna szklana kapsuła ze spektralną kaustyką i falą załamania"
         }
+      },
+      "height": {
+        "title": "Wysokość paska",
+        "desc": "Ustaw wysokość paska jako wartość procentową"
       }
     },
     "theme": {
@@ -2456,7 +2472,8 @@
           "classic": "Klasyczny",
           "grid": "Siatka",
           "gallery": "Galeria"
-        }
+        },
+        "none": "Nie wybrano tapety"
       },
       "element_opacity": {
         "title": "Przezroczystość elementów",
@@ -2594,7 +2611,8 @@
         "pink": "Różowy",
         "flamingo": "Flaming",
         "rosewater": "Różana woda"
-      }
+      },
+      "edit_title": "Edytuj własny motyw"
     },
     "wellbeing": {
       "desktop": "Pulpit",
@@ -2754,7 +2772,8 @@
         "shuffle": "Wymieszaj aplikacje",
         "empty": "Brak skonfigurowanych aplikacji w doku",
         "enter_edit": "Edytuj",
-        "exit_edit": "Zakończ edycję"
+        "exit_edit": "Zakończ edycję",
+        "desc": "Skonfiguruj i uporządkuj aplikacje wyświetlane w docku"
       },
       "picker": {
         "search": "Szukaj aplikacji...",
@@ -3099,7 +3118,12 @@
     "cancel": "Anuluj"
   },
   "osd": {
-    "keyboard_layout": "Układ klawiatury"
+    "keyboard_layout": "Układ klawiatury",
+    "airplane_mode": "Tryb samolotowy",
+    "capslock": "Caps Lock",
+    "numlock": "Num Lock",
+    "on": "Wł.",
+    "off": "Wył."
   },
   "whatsnew": {
     "title": "Co nowego",
@@ -3110,6 +3134,14 @@
       "dock_reorder": "Przeciągnij, aby zmienić kolejność aplikacji w doku paska",
       "gallery_drag": "Przewijanie przeciąganiem w galerii tapet",
       "performance": "Poprawa wydajności: mniejsze zużycie CPU i pamięci w całej powłoce"
+    },
+    "christmas": {
+      "question": "Zastosować świąteczny preset?",
+      "description": "Świąteczne kolory, zaśnieżona tapeta i dekoracje w całej powłoce. Możesz wrócić w dowolnym momencie w ustawieniach.",
+      "applied": "Wesołych Świąt!",
+      "yes": "Tak, dodaj świątecznego nastroju",
+      "title": "Aktualizacja świąteczna",
+      "no": "Nie, dziękuję"
     }
   }
 }

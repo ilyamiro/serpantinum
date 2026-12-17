@@ -81,7 +81,11 @@
     "search_hint": "入力して {provider} で検索",
     "tab_windows": "ウィンドウ",
     "placeholder_windows": "開いているウィンドウを検索...",
-    "window_workspace": "ワークスペース {ws}"
+    "window_workspace": "ワークスペース {ws}",
+    "calc_result": "計算結果(Enterでコピー)",
+    "command_hint": "実行するコマンドを入力",
+    "command_run": "コマンドを実行: {cmd}",
+    "no_emojis_found": "絵文字が見つかりません"
   },
   "calendar": {
     "loading": "読み込み中...",
@@ -528,7 +532,8 @@
       "green": "緑",
       "blue": "青",
       "purple": "紫",
-      "pink": "ピンク"
+      "pink": "ピンク",
+      "history": "履歴"
     }
   },
   "weather": {
@@ -1872,7 +1877,10 @@
             "morph": "表情豊かに変形するシェイプ",
             "trace": "パルスが走る接続ノード",
             "christmas": "光るクリスマス電球のガーランド",
-            "christmas_2": "アクティブなワークスペースで開くラッピングされたギフト"
+            "christmas_2": "アクティブなワークスペースで開くラッピングされたギフト",
+            "pills": "ミニマルなピル型インジケーター",
+            "numbers": "番号付きインデックス",
+            "pacman": "アニメーションするアーケードドット"
           },
           "name": "ワークスペース"
         },
@@ -1896,7 +1904,11 @@
               "pill": "ピル",
               "christmas": "クリスマス"
             },
-            "christmas": "ヒイラギと雪が舞うお祝い時計"
+            "christmas": "ヒイラギと雪が舞うお祝い時計",
+            "classic": "すっきり縦に並んだ時刻と日付",
+            "material": "斜めの太字アクセント数字",
+            "badge": "カプセル型に分割されたカード",
+            "pill": "コンパクトな色付きの時刻ピル"
           }
         },
         "info": "録画/タイマー",
@@ -2332,6 +2344,10 @@
           "default": "星アイコンボタンとアクティブウィンドウのタイトル",
           "prism": "分光コースティクスと屈折スイープを備えたダイクロイックガラスカプセル"
         }
+      },
+      "height": {
+        "title": "バーの高さ",
+        "desc": "バーの高さをパーセンテージで設定します"
       }
     },
     "theme": {
@@ -2456,7 +2472,8 @@
           "classic": "クラシック",
           "grid": "グリッド",
           "gallery": "ギャラリー"
-        }
+        },
+        "none": "壁紙が選択されていません"
       },
       "element_opacity": {
         "title": "要素の不透明度",
@@ -2594,7 +2611,8 @@
         "pink": "ピンク",
         "flamingo": "フラミンゴ",
         "rosewater": "ローズウォーター"
-      }
+      },
+      "edit_title": "カスタムテーマを編集"
     },
     "wellbeing": {
       "desktop": "デスクトップ",
@@ -2754,7 +2772,8 @@
         "shuffle": "アプリをシャッフル",
         "empty": "ドックに設定されたアプリケーションがありません",
         "enter_edit": "編集",
-        "exit_edit": "編集モードを終了"
+        "exit_edit": "編集モードを終了",
+        "desc": "ドックに表示するアプリケーションを設定・整理します"
       },
       "picker": {
         "search": "アプリを検索...",
@@ -3099,7 +3118,12 @@
     "cancel": "キャンセル"
   },
   "osd": {
-    "keyboard_layout": "キーボード配列"
+    "keyboard_layout": "キーボード配列",
+    "airplane_mode": "機内モード",
+    "capslock": "Caps Lock",
+    "numlock": "Num Lock",
+    "on": "オン",
+    "off": "オフ"
   },
   "whatsnew": {
     "title": "新機能",
@@ -3110,6 +3134,14 @@
       "dock_reorder": "ドラッグでバーのドック内のアプリを並べ替え",
       "gallery_drag": "ギャラリー壁紙ピッカーでドラッグスクロール",
       "performance": "パフォーマンス改善：シェル全体で CPU とメモリの使用量を削減"
+    },
+    "christmas": {
+      "question": "クリスマスのプリセットを適用しますか?",
+      "description": "華やかな色、雪景色の壁紙、シェル全体の装飾。設定からいつでも元に戻せます。",
+      "applied": "メリークリスマス!",
+      "yes": "はい、華やかにする",
+      "title": "クリスマスアップデート",
+      "no": "いいえ、結構です"
     }
   }
 }

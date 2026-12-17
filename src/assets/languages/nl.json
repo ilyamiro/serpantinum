@@ -540,7 +540,10 @@
             "morph": "Expressieve veranderende vormen",
             "trace": "Verbonden knooppunten met lopende puls",
             "christmas": "Slinger van gloeiende kerstlampjes",
-            "christmas_2": "Ingepakte cadeaus die opengaan op de actieve werkruimte"
+            "christmas_2": "Ingepakte cadeaus die opengaan op de actieve werkruimte",
+            "pills": "Minimale pilindicatoren",
+            "numbers": "Genummerde indices",
+            "pacman": "Geanimeerde arcade-stippen"
           },
           "name": "Werkbladen"
         },
@@ -564,7 +567,11 @@
               "pill": "Pil",
               "christmas": "Kerst"
             },
-            "christmas": "Feestelijke klok met hulst en sneeuwval"
+            "christmas": "Feestelijke klok met hulst en sneeuwval",
+            "classic": "Nette gestapelde tijd en datum",
+            "material": "Diagonale vetgedrukte accentcijfers",
+            "badge": "Gesegmenteerde kaarten in capsulevorm",
+            "pill": "Compacte gekleurde tijdpil"
           }
         },
         "info": "Opname/timer",
@@ -1000,6 +1007,10 @@
           "default": "Sterpictogramknop met de titel van het actieve venster",
           "prism": "Dichroïsche glazen capsule met spectrale caustics en brekingsgolf"
         }
+      },
+      "height": {
+        "title": "Hoogte van de balk",
+        "desc": "Stel de hoogte van de balk in als percentage"
       }
     },
     "theme": {
@@ -1124,7 +1135,8 @@
           "classic": "Klassiek",
           "grid": "Raster",
           "gallery": "Galerij"
-        }
+        },
+        "none": "Geen achtergrond geselecteerd"
       },
       "element_opacity": {
         "title": "Elementdekking",
@@ -1262,7 +1274,8 @@
         "pink": "Roze",
         "flamingo": "Flamingo",
         "rosewater": "Rozenwater"
-      }
+      },
+      "edit_title": "Aangepast thema bewerken"
     },
     "wellbeing": {
       "desktop": "Bureaublad",
@@ -1422,7 +1435,8 @@
         "shuffle": "Apps willekeurig rangschikken",
         "empty": "Geen applicaties geconfigureerd voor het dock",
         "enter_edit": "Bewerken",
-        "exit_edit": "Bewerkingsmodus sluiten"
+        "exit_edit": "Bewerkingsmodus sluiten",
+        "desc": "Configureer en organiseer de apps die in het dock worden getoond"
       },
       "picker": {
         "search": "Apps zoeken...",
@@ -1702,7 +1716,11 @@
     "search_hint": "Typ om te zoeken met {provider}",
     "tab_windows": "Vensters",
     "placeholder_windows": "Zoek in geopende vensters...",
-    "window_workspace": "Werkruimte {ws}"
+    "window_workspace": "Werkruimte {ws}",
+    "calc_result": "Berekeningsresultaat (Enter om te kopiëren)",
+    "command_hint": "Typ een opdracht om uit te voeren",
+    "command_run": "Opdracht uitvoeren: {cmd}",
+    "no_emojis_found": "Geen emoji's gevonden"
   },
   "calendar": {
     "loading": "Laden...",
@@ -2149,7 +2167,8 @@
       "green": "Groen",
       "blue": "Blauw",
       "purple": "Paars",
-      "pink": "Roze"
+      "pink": "Roze",
+      "history": "Geschiedenis"
     }
   },
   "weather": {
@@ -3099,7 +3118,12 @@
     "cancel": "Annuleren"
   },
   "osd": {
-    "keyboard_layout": "Toetsenbordindeling"
+    "keyboard_layout": "Toetsenbordindeling",
+    "airplane_mode": "Vliegtuigmodus",
+    "capslock": "Caps Lock",
+    "numlock": "Num Lock",
+    "on": "Aan",
+    "off": "Uit"
   },
   "whatsnew": {
     "title": "Wat is er nieuw",
@@ -3110,6 +3134,14 @@
       "dock_reorder": "Sleep om apps in het balkdock te herschikken",
       "gallery_drag": "Sleepscrollen in de galerij-achtergrondkiezer",
       "performance": "Prestatieverbeteringen: minder CPU- en geheugengebruik in de hele shell"
+    },
+    "christmas": {
+      "question": "Het kerstpreset toepassen?",
+      "description": "Feestelijke kleuren, een besneeuwde achtergrond en versieringen in de hele shell. Je kunt op elk moment terugschakelen in de instellingen.",
+      "applied": "Fijne kerstdagen!",
+      "yes": "Ja, maak het feestelijk",
+      "title": "Kerstupdate",
+      "no": "Nee, bedankt"
     }
   }
 }

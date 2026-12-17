@@ -540,7 +540,10 @@
             "morph": "Formes expressives évolutives",
             "trace": "Nœuds reliés avec impulsion mobile",
             "christmas": "Guirlande d'ampoules de Noël lumineuses",
-            "christmas_2": "Cadeaux emballés qui s'ouvrent sur l'espace de travail actif"
+            "christmas_2": "Cadeaux emballés qui s'ouvrent sur l'espace de travail actif",
+            "pills": "Indicateurs en pastilles minimalistes",
+            "numbers": "Indices numérotés",
+            "pacman": "Points d'arcade animés"
           },
           "name": "Espaces de travail"
         },
@@ -564,7 +567,11 @@
               "pill": "Pilule",
               "christmas": "Noël"
             },
-            "christmas": "Horloge festive avec houx et chute de neige"
+            "christmas": "Horloge festive avec houx et chute de neige",
+            "classic": "Heure et date empilées, épurées",
+            "material": "Chiffres d'accent en gras et en diagonale",
+            "badge": "Cartes segmentées en forme de capsule",
+            "pill": "Pastille d'heure colorée et compacte"
           }
         },
         "info": "Enregistrement / minuteur",
@@ -1000,6 +1007,10 @@
           "default": "Bouton icône étoile avec le titre de la fenêtre active",
           "prism": "Capsule en verre dichroïque à caustiques spectrales et onde de réfraction"
         }
+      },
+      "height": {
+        "title": "Hauteur de la barre",
+        "desc": "Définir la hauteur de la barre en pourcentage"
       }
     },
     "theme": {
@@ -1124,7 +1135,8 @@
           "classic": "Classique",
           "grid": "Grille",
           "gallery": "Galerie"
-        }
+        },
+        "none": "Aucun fond d'écran sélectionné"
       },
       "element_opacity": {
         "title": "Opacité des éléments",
@@ -1262,7 +1274,8 @@
         "pink": "Rose",
         "flamingo": "Flamant",
         "rosewater": "Eau de rose"
-      }
+      },
+      "edit_title": "Modifier le thème personnalisé"
     },
     "wellbeing": {
       "desktop": "Bureau",
@@ -1422,7 +1435,8 @@
         "shuffle": "Mélanger les applications",
         "empty": "Aucune application configurée pour le dock",
         "enter_edit": "Modifier",
-        "exit_edit": "Quitter le mode édition"
+        "exit_edit": "Quitter le mode édition",
+        "desc": "Configurer et organiser les applications affichées dans le dock"
       },
       "picker": {
         "search": "Rechercher des applications...",
@@ -1702,7 +1716,11 @@
     "search_hint": "Saisissez pour rechercher avec {provider}",
     "tab_windows": "Fenêtres",
     "placeholder_windows": "Rechercher les fenêtres ouvertes...",
-    "window_workspace": "Espace de travail {ws}"
+    "window_workspace": "Espace de travail {ws}",
+    "calc_result": "Résultat du calcul (Entrée pour copier)",
+    "command_hint": "Saisissez une commande à exécuter",
+    "command_run": "Exécuter la commande : {cmd}",
+    "no_emojis_found": "Aucun emoji trouvé"
   },
   "calendar": {
     "loading": "Chargement...",
@@ -2149,7 +2167,8 @@
       "green": "Vert",
       "blue": "Bleu",
       "purple": "Violet",
-      "pink": "Rose"
+      "pink": "Rose",
+      "history": "Historique"
     }
   },
   "weather": {
@@ -3099,7 +3118,12 @@
     "cancel": "Annuler"
   },
   "osd": {
-    "keyboard_layout": "Disposition du clavier"
+    "keyboard_layout": "Disposition du clavier",
+    "airplane_mode": "Mode avion",
+    "capslock": "Verr. maj.",
+    "numlock": "Verr. num.",
+    "on": "Activé",
+    "off": "Désactivé"
   },
   "whatsnew": {
     "title": "Nouveautés",
@@ -3110,6 +3134,14 @@
       "dock_reorder": "Glisser pour réorganiser les applications du dock de la barre",
       "gallery_drag": "Défilement par glisser dans le sélecteur de fonds d'écran en galerie",
       "performance": "Améliorations des performances : moins de CPU et de mémoire utilisés dans tout le shell"
+    },
+    "christmas": {
+      "question": "Appliquer le préréglage de Noël ?",
+      "description": "Des couleurs festives, un fond d'écran enneigé et des décorations dans tout le shell. Vous pouvez revenir en arrière à tout moment dans les paramètres.",
+      "applied": "Joyeux Noël !",
+      "yes": "Oui, rendre festif",
+      "title": "Mise à jour de Noël",
+      "no": "Non merci"
     }
   }
 }

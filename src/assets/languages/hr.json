@@ -540,7 +540,10 @@
             "morph": "Izražajni oblici koji se mijenjaju",
             "trace": "Povezani čvorovi s putujućim impulsom",
             "christmas": "Girlanda svjetlećih božićnih žaruljica",
-            "christmas_2": "Zamotani pokloni koji se otvaraju na aktivnom radnom prostoru"
+            "christmas_2": "Zamotani pokloni koji se otvaraju na aktivnom radnom prostoru",
+            "pills": "Minimalni pokazatelji u obliku pilule",
+            "numbers": "Numerirani indeksi",
+            "pacman": "Animirane arkadne točkice"
           },
           "name": "Radni prostori"
         },
@@ -564,7 +567,11 @@
               "pill": "Kapsula",
               "christmas": "Božić"
             },
-            "christmas": "Blagdanski sat s božikovinom i snijegom"
+            "christmas": "Blagdanski sat s božikovinom i snijegom",
+            "classic": "Uredno složeni sat i datum",
+            "material": "Dijagonalne podebljane naglašene brojke",
+            "badge": "Segmentirane kartice u obliku kapsule",
+            "pill": "Kompaktna obojena pilula sa satom"
           }
         },
         "info": "Snimanje/mjerač vremena",
@@ -1000,6 +1007,10 @@
           "default": "Gumb sa zvjezdicom i naslovom aktivnog prozora",
           "prism": "Dikroična staklena kapsula sa spektralnim odsjajima i valom loma"
         }
+      },
+      "height": {
+        "title": "Visina trake",
+        "desc": "Postavite visinu trake kao postotak"
       }
     },
     "theme": {
@@ -1140,7 +1151,8 @@
           "classic": "Klasičan",
           "grid": "Mreža",
           "gallery": "Galerija"
-        }
+        },
+        "none": "Nije odabrana pozadina"
       },
       "apps": {
         "loading": "Traženje instaliranih aplikacija...",
@@ -1262,7 +1274,8 @@
         "pink": "Ružičasta",
         "flamingo": "Flamingo",
         "rosewater": "Ružina vodica"
-      }
+      },
+      "edit_title": "Uredi prilagođenu temu"
     },
     "wellbeing": {
       "desktop": "Radna površina",
@@ -1430,7 +1443,8 @@
         "shuffle": "Nasumično promiješaj aplikacije",
         "empty": "Nijedna aplikacija nije konfigurirana za dock",
         "enter_edit": "Uredi",
-        "exit_edit": "Zatvori način uređivanja"
+        "exit_edit": "Zatvori način uređivanja",
+        "desc": "Podesite i organizirajte aplikacije prikazane na docku"
       },
       "picker": {
         "search": "Pretraži aplikacije...",
@@ -1702,7 +1716,11 @@
     "search_hint": "Upišite za pretraživanje pomoću {provider}",
     "tab_windows": "Prozori",
     "placeholder_windows": "Pretraži otvorene prozore...",
-    "window_workspace": "Radni prostor {ws}"
+    "window_workspace": "Radni prostor {ws}",
+    "calc_result": "Rezultat izračuna (Enter za kopiranje)",
+    "command_hint": "Upišite naredbu za izvršavanje",
+    "command_run": "Izvrši naredbu: {cmd}",
+    "no_emojis_found": "Nema pronađenih emojija"
   },
   "calendar": {
     "loading": "Učitavanje...",
@@ -2149,7 +2167,8 @@
       "green": "Zelena",
       "blue": "Plava",
       "purple": "Ljubičasta",
-      "pink": "Ružičasta"
+      "pink": "Ružičasta",
+      "history": "Povijest"
     }
   },
   "weather": {
@@ -3099,7 +3118,12 @@
     }
   },
   "osd": {
-    "keyboard_layout": "Raspored tipkovnice"
+    "keyboard_layout": "Raspored tipkovnice",
+    "airplane_mode": "Način rada u zrakoplovu",
+    "capslock": "Caps Lock",
+    "numlock": "Num Lock",
+    "on": "Uključeno",
+    "off": "Isključeno"
   },
   "whatsnew": {
     "title": "Što je novo",
@@ -3110,6 +3134,14 @@
       "dock_reorder": "Povucite za promjenu redoslijeda aplikacija u doku trake",
       "gallery_drag": "Pomicanje povlačenjem u galeriji pozadina",
       "performance": "Poboljšanja performansi: manja potrošnja CPU-a i memorije u cijeloj ljusci"
+    },
+    "christmas": {
+      "question": "Primijeniti božićni predložak?",
+      "description": "Svečane boje, snježna pozadina i ukrasi u cijeloj ljusci. Možete se vratiti u bilo kojem trenutku u postavkama.",
+      "applied": "Sretan Božić!",
+      "yes": "Da, učini je svečanom",
+      "title": "Božićno ažuriranje",
+      "no": "Ne, hvala"
     }
   }
 }

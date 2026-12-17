@@ -540,7 +540,10 @@
             "morph": "Formas expresivas cambiantes",
             "trace": "Nodos conectados con pulso móvil",
             "christmas": "Guirnalda de bombillas navideñas brillantes",
-            "christmas_2": "Regalos envueltos que se abren en el espacio de trabajo activo"
+            "christmas_2": "Regalos envueltos que se abren en el espacio de trabajo activo",
+            "pills": "Indicadores de píldora minimalistas",
+            "numbers": "Índices numerados",
+            "pacman": "Puntos de arcade animados"
           },
           "name": "Espacios de trabajo"
         },
@@ -564,7 +567,11 @@
               "pill": "Píldora",
               "christmas": "Navidad"
             },
-            "christmas": "Reloj festivo con acebo y nevada"
+            "christmas": "Reloj festivo con acebo y nevada",
+            "classic": "Hora y fecha apiladas y limpias",
+            "material": "Números de acento diagonales en negrita",
+            "badge": "Tarjetas segmentadas en forma de cápsula",
+            "pill": "Píldora de hora compacta y coloreada"
           }
         },
         "info": "Grabación/temporizador",
@@ -1000,6 +1007,10 @@
           "default": "Botón con icono de estrella y el título de la ventana activa",
           "prism": "Cápsula de vidrio dicroico con cáusticas espectrales y barrido de refracción"
         }
+      },
+      "height": {
+        "title": "Altura de la barra",
+        "desc": "Define la altura de la barra como porcentaje"
       }
     },
     "theme": {
@@ -1124,7 +1135,8 @@
           "classic": "Clásico",
           "grid": "Cuadrícula",
           "gallery": "Galería"
-        }
+        },
+        "none": "Ningún fondo de pantalla seleccionado"
       },
       "element_opacity": {
         "title": "Opacidad de los elementos",
@@ -1262,7 +1274,8 @@
         "pink": "Rosa",
         "flamingo": "Flamenco",
         "rosewater": "Agua de rosas"
-      }
+      },
+      "edit_title": "Editar tema personalizado"
     },
     "wellbeing": {
       "desktop": "Escritorio",
@@ -1423,7 +1436,8 @@
         "shuffle": "Mezclar apps",
         "empty": "No hay aplicaciones configuradas para el dock",
         "enter_edit": "Modo de edición",
-        "exit_edit": "Salir de edición"
+        "exit_edit": "Salir de edición",
+        "desc": "Configura y organiza las aplicaciones que se muestran en el dock"
       },
       "picker": {
         "search": "Buscar aplicaciones...",
@@ -1703,7 +1717,11 @@
     "search_hint": "Escribe para buscar con {provider}",
     "tab_windows": "Ventanas",
     "placeholder_windows": "Buscar ventanas abiertas...",
-    "window_workspace": "Espacio de trabajo {ws}"
+    "window_workspace": "Espacio de trabajo {ws}",
+    "calc_result": "Resultado del cálculo (Enter para copiar)",
+    "command_hint": "Escribe un comando para ejecutar",
+    "command_run": "Ejecutar comando: {cmd}",
+    "no_emojis_found": "No se encontraron emojis"
   },
   "calendar": {
     "loading": "Cargando...",
@@ -2150,7 +2168,8 @@
       "green": "Verde",
       "blue": "Azul",
       "purple": "Morado",
-      "pink": "Rosa"
+      "pink": "Rosa",
+      "history": "Historial"
     }
   },
   "weather": {
@@ -3100,7 +3119,12 @@
     "cancel": "Cancelar"
   },
   "osd": {
-    "keyboard_layout": "Distribución del teclado"
+    "keyboard_layout": "Distribución del teclado",
+    "airplane_mode": "Modo avión",
+    "capslock": "Bloq Mayús",
+    "numlock": "Bloq Num",
+    "on": "Activado",
+    "off": "Desactivado"
   },
   "whatsnew": {
     "title": "Novedades",
@@ -3111,6 +3135,14 @@
       "dock_reorder": "Arrastra para reordenar las apps en el dock de la barra",
       "gallery_drag": "Desplazamiento por arrastre en el selector de fondos en galería",
       "performance": "Mejoras de rendimiento: menor uso de CPU y memoria en todo el shell"
+    },
+    "christmas": {
+      "question": "¿Aplicar el preajuste navideño?",
+      "description": "Colores festivos, un fondo de pantalla nevado y decoraciones en todo el shell. Puedes volver atrás en cualquier momento desde los ajustes.",
+      "applied": "¡Feliz Navidad!",
+      "yes": "Sí, hazlo festivo",
+      "title": "Actualización navideña",
+      "no": "No, gracias"
     }
   }
 }

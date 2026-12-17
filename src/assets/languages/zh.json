@@ -540,7 +540,10 @@
             "morph": "富有表现力的变形图形",
             "trace": "带流动脉冲的连接节点",
             "christmas": "闪亮圣诞彩灯花环",
-            "christmas_2": "在当前工作区打开的包装礼物"
+            "christmas_2": "在当前工作区打开的包装礼物",
+            "pills": "极简胶囊指示器",
+            "numbers": "带编号的索引",
+            "pacman": "动画街机圆点"
           },
           "name": "工作区"
         },
@@ -564,7 +567,11 @@
               "pill": "胶囊",
               "christmas": "圣诞"
             },
-            "christmas": "带冬青和飘雪的节日时钟"
+            "christmas": "带冬青和飘雪的节日时钟",
+            "classic": "整洁堆叠的时间和日期",
+            "material": "斜向粗体强调数字",
+            "badge": "胶囊形分段卡片",
+            "pill": "紧凑的彩色时间胶囊"
           }
         },
         "info": "录制/计时器",
@@ -1000,6 +1007,10 @@
           "default": "星形图标按钮与当前活动窗口标题",
           "prism": "带有光谱焦散与折射光波的二向色玻璃胶囊"
         }
+      },
+      "height": {
+        "title": "栏高度",
+        "desc": "以百分比设置栏的高度"
       }
     },
     "theme": {
@@ -1124,7 +1135,8 @@
           "classic": "经典",
           "grid": "网格",
           "gallery": "画廊"
-        }
+        },
+        "none": "未选择壁纸"
       },
       "element_opacity": {
         "title": "元素不透明度",
@@ -1262,7 +1274,8 @@
         "pink": "粉红",
         "flamingo": "火烈鸟粉",
         "rosewater": "玫瑰水"
-      }
+      },
+      "edit_title": "编辑自定义主题"
     },
     "wellbeing": {
       "desktop": "桌面",
@@ -1422,7 +1435,8 @@
         "shuffle": "随机排列应用",
         "empty": "未配置程序坞应用",
         "enter_edit": "编辑",
-        "exit_edit": "退出编辑模式"
+        "exit_edit": "退出编辑模式",
+        "desc": "配置并整理显示在程序坞中的应用程序"
       },
       "picker": {
         "search": "搜索应用...",
@@ -1702,7 +1716,11 @@
     "search_hint": "输入内容以使用 {provider} 搜索",
     "tab_windows": "窗口",
     "placeholder_windows": "搜索已打开的窗口...",
-    "window_workspace": "工作区 {ws}"
+    "window_workspace": "工作区 {ws}",
+    "calc_result": "计算结果(按 Enter 复制)",
+    "command_hint": "输入要执行的命令",
+    "command_run": "执行命令:{cmd}",
+    "no_emojis_found": "未找到表情符号"
   },
   "calendar": {
     "loading": "正在加载...",
@@ -2149,7 +2167,8 @@
       "green": "绿色",
       "blue": "蓝色",
       "purple": "紫色",
-      "pink": "粉色"
+      "pink": "粉色",
+      "history": "历史记录"
     }
   },
   "weather": {
@@ -3099,7 +3118,12 @@
     "cancel": "取消"
   },
   "osd": {
-    "keyboard_layout": "键盘布局"
+    "keyboard_layout": "键盘布局",
+    "airplane_mode": "飞行模式",
+    "capslock": "大写锁定",
+    "numlock": "数字锁定",
+    "on": "开",
+    "off": "关"
   },
   "whatsnew": {
     "title": "新功能",
@@ -3110,6 +3134,14 @@
       "dock_reorder": "拖动以重新排列栏 Dock 中的应用",
       "gallery_drag": "图库壁纸选择器支持拖动滚动",
       "performance": "性能改进：降低整个 Shell 的 CPU 和内存占用"
+    },
+    "christmas": {
+      "question": "应用圣诞预设?",
+      "description": "整个 Shell 都会呈现节日色彩、雪景壁纸和装饰。你可以随时在设置中切换回来。",
+      "applied": "圣诞快乐!",
+      "yes": "是,换上节日氛围",
+      "title": "圣诞更新",
+      "no": "不用了"
     }
   }
 }

@@ -540,7 +540,10 @@
             "morph": "Formas expressivas mutáveis",
             "trace": "Nós conectados com pulso deslizante",
             "christmas": "Guirlanda de lâmpadas natalinas brilhantes",
-            "christmas_2": "Presentes embrulhados que se abrem no espaço de trabalho ativo"
+            "christmas_2": "Presentes embrulhados que se abrem no espaço de trabalho ativo",
+            "pills": "Indicadores de pílula minimalistas",
+            "numbers": "Índices numerados",
+            "pacman": "Pontos de arcade animados"
           },
           "name": "Espaços de trabalho"
         },
@@ -564,7 +567,11 @@
               "pill": "Pílula",
               "christmas": "Natal"
             },
-            "christmas": "Relógio festivo com azevinho e neve"
+            "christmas": "Relógio festivo com azevinho e neve",
+            "classic": "Hora e data empilhadas de forma limpa",
+            "material": "Números de destaque diagonais em negrito",
+            "badge": "Cartões segmentados em forma de cápsula",
+            "pill": "Pílula de hora compacta e colorida"
           }
         },
         "info": "Gravação/timer",
@@ -1000,6 +1007,10 @@
           "default": "Botão com ícone de estrela e o título da janela ativa",
           "prism": "Cápsula de vidro dicroico com cáusticas espectrais e onda de refração"
         }
+      },
+      "height": {
+        "title": "Altura da barra",
+        "desc": "Defina a altura da barra como porcentagem"
       }
     },
     "theme": {
@@ -1124,7 +1135,8 @@
           "classic": "Clássico",
           "grid": "Grade",
           "gallery": "Galeria"
-        }
+        },
+        "none": "Nenhum papel de parede selecionado"
       },
       "element_opacity": {
         "title": "Opacidade dos elementos",
@@ -1262,7 +1274,8 @@
         "pink": "Rosa",
         "flamingo": "Flamingo",
         "rosewater": "Água de rosas"
-      }
+      },
+      "edit_title": "Editar tema personalizado"
     },
     "wellbeing": {
       "desktop": "Desktop",
@@ -1422,7 +1435,8 @@
         "shuffle": "Embaralhar apps",
         "empty": "Nenhum aplicativo na dock",
         "enter_edit": "Editar",
-        "exit_edit": "Sair do modo de edição"
+        "exit_edit": "Sair do modo de edição",
+        "desc": "Configure e organize os aplicativos exibidos no dock"
       },
       "picker": {
         "search": "Pesquisar apps...",
@@ -1702,7 +1716,11 @@
     "search_hint": "Digite para pesquisar com {provider}",
     "tab_windows": "Janelas",
     "placeholder_windows": "Pesquisar janelas abertas...",
-    "window_workspace": "Área de trabalho {ws}"
+    "window_workspace": "Área de trabalho {ws}",
+    "calc_result": "Resultado do cálculo (Enter para copiar)",
+    "command_hint": "Digite um comando para executar",
+    "command_run": "Executar comando: {cmd}",
+    "no_emojis_found": "Nenhum emoji encontrado"
   },
   "calendar": {
     "loading": "Carregando...",
@@ -2149,7 +2167,8 @@
       "green": "Verde",
       "blue": "Azul",
       "purple": "Roxo",
-      "pink": "Rosa"
+      "pink": "Rosa",
+      "history": "Histórico"
     }
   },
   "weather": {
@@ -3099,7 +3118,12 @@
     "cancel": "Cancelar"
   },
   "osd": {
-    "keyboard_layout": "Layout do teclado"
+    "keyboard_layout": "Layout do teclado",
+    "airplane_mode": "Modo avião",
+    "capslock": "Caps Lock",
+    "numlock": "Num Lock",
+    "on": "Ativado",
+    "off": "Desativado"
   },
   "whatsnew": {
     "title": "Novidades",
@@ -3110,6 +3134,14 @@
       "dock_reorder": "Arraste para reordenar apps no dock da barra",
       "gallery_drag": "Rolagem por arrasto no seletor de papéis de parede em galeria",
       "performance": "Melhorias de desempenho: menos uso de CPU e memória em todo o shell"
+    },
+    "christmas": {
+      "question": "Aplicar a predefinição de Natal?",
+      "description": "Cores festivas, um papel de parede com neve e decorações em todo o shell. Você pode voltar atrás a qualquer momento nas configurações.",
+      "applied": "Feliz Natal!",
+      "yes": "Sim, deixe festivo",
+      "title": "Atualização de Natal",
+      "no": "Não, obrigado"
     }
   }
 }
