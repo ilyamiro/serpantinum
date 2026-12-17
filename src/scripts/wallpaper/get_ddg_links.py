@@ -344,7 +344,7 @@ class DdgHttpClient:
                         except (OSError, EOFError, zlib.error):
                             pass
                     return status, raw.decode("utf-8", errors="replace")
-                except (OSError, http.client.HTTPException):
+                except (OSError, http.client.HTTPException, ValueError):
                     self._drop_conn(parsed.scheme, parsed.hostname, parsed.port)
                     if attempt == 1:
                         return 0, ""
