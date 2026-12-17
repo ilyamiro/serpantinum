@@ -399,7 +399,7 @@ Item {
                     Hyprland.dispatch("workspace " + wsId);
                 }
             } else {
-                Quickshell.execDetached(["sh", "-c", "[ \"$(hyprctl dispatch 'hl.dsp.focus({ workspace = " + wsId + " })' 2>/dev/null)\" = ok ] || hyprctl dispatch workspace " + wsId]);
+                Quickshell.execDetached(["bash", "-c", "[ \"$(hyprctl dispatch \"$1\" 2>/dev/null)\" = ok ] || hyprctl dispatch workspace \"$2\"", "_", "hl.dsp.focus({ workspace = " + wsId + " })", String(wsId)]);
             }
         }
     }

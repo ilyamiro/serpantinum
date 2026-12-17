@@ -55,7 +55,7 @@ Item {
         let propsJson = "{\"application.id\":\"serpantinum-sfx\",\"application.name\":\"serpantinum-sfx\",\"media.role\":\"event\"}";
         try {
             if (dur > 0) {
-                Quickshell.execDetached(["sh", "-c",
+                Quickshell.execDetached(["bash", "-c",
                     "exec timeout \"$1\" pw-play -P \"$2\" \"$3\" \"$4\" >/dev/null 2>&1",
                     "_", String(dur), propsJson, "--volume=" + vol.toString(), cleanPath]);
             } else {
@@ -95,7 +95,7 @@ Item {
         }
 
         let proc = stoppableProcess.createObject(root, {
-            "command": ["sh", "-c", script, "_", cleanPath, volFlag, propsJson],
+            "command": ["bash", "-c", script, "_", cleanPath, volFlag, propsJson],
             "handleId": id
         });
         proc.running = true;

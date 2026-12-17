@@ -801,7 +801,7 @@ Item {
                     var tempPath = Caching.getRunDir("quickactions") + "/drawing_clip.png";
                     root.exportDrawing(tempPath, function(success) {
                         if (success) {
-                            Quickshell.execDetached(["sh", "-c", "if command -v wl-copy >/dev/null 2>&1; then wl-copy --type image/png < '" + tempPath + "'; fi"]);
+                            Quickshell.execDetached(["bash", "-c", "if command -v wl-copy >/dev/null 2>&1; then wl-copy --type image/png < \"$1\"; fi", "_", tempPath]);
                             Quickshell.execDetached(["serpantinum-core", "notify", "--app", I18n.t("quickactions.draw.notification.app_name") || "DrawAction", "--", I18n.t("quickactions.draw.notification.copied_title") || "Drawing copied", I18n.t("quickactions.draw.notification.copied_body") || "Drawing copied to clipboard"]);
                         } else {
                             Quickshell.execDetached(["serpantinum-core", "notify", "--app", I18n.t("quickactions.draw.notification.app_name") || "DrawAction", "--", I18n.t("quickactions.draw.notification.failed_title") || "Export failed", I18n.t("quickactions.draw.notification.failed_body") || "Could not save drawing"]);

@@ -205,7 +205,7 @@ ShellRoot {
                             barWindow.originalFileName = "";
                             barWindow.stopA();
                             barWindow.stopB();
-                            Quickshell.execDetached(["bash", "-c", "rm -f '" + barWindow.wpStatePath + "' '" + barWindow.wpStatePath + "_name'"]);
+                            Quickshell.execDetached(["rm", "-f", barWindow.wpStatePath, barWindow.wpStatePath + "_name"]);
                         }
                     }
                 }

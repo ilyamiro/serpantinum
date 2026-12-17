@@ -356,7 +356,7 @@ Item {
                 dir = decodeURIComponent(id.substring(12));
             } catch (e) {}
             if (dir !== "") {
-                AppMatcher.execDetached(["sh", "-c", "if command -v ski >/dev/null 2>&1; then exec ski \"$1\"; else exec xdg-open \"$1\"; fi", "sh", dir + "/"]);
+                AppMatcher.execDetached(["bash", "-c", "if command -v ski >/dev/null 2>&1; then exec ski \"$1\"; else exec xdg-open \"$1\"; fi", "_", dir + "/"]);
             }
         } else if (id.startsWith("open-settings:")) {
             Quickshell.execDetached(["bash", Caching.serpantinumDir + "/scripts/settings.sh", "open", id.substring(14)]);

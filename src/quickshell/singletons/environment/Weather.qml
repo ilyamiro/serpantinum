@@ -206,16 +206,12 @@ Item {
             if (!Caching.serpantinumDir) return [];
             let locObj = root.activeLocation || {};
             let locJson = JSON.stringify(locObj);
-            let locEscaped = locJson.replace(/'/g, "'\\''");
             let curUnit = root.unit || "metric";
-            let cmd = "";
             if (root._forceFetchMode) {
                 let cacheFile = (Caching.getCacheDir("weather") || (Caching.cacheDir + "/weather")) + "/weather.json";
-                cmd = Caching.serpantinumDir + "/scripts/weather.sh --getdata --location '" + locEscaped + "' --unit '" + curUnit + "' && cat \"" + cacheFile + "\"";
-            } else {
-                cmd = Caching.serpantinumDir + "/scripts/weather.sh --json --location '" + locEscaped + "' --unit '" + curUnit + "'";
+                return ["bash", "-c", "\"$1\" --getdata --location \"$2\" --unit \"$3\" && cat \"$4\"", "_", Caching.serpantinumDir + "/scripts/weather.sh", locJson, curUnit, cacheFile];
             }
-            return ["bash", "-c", cmd];
+            return [Caching.serpantinumDir + "/scripts/weather.sh", "--json", "--location", locJson, "--unit", curUnit];
         }
         stdout: StdioCollector {
             id: fetchOut

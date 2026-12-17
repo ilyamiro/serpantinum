@@ -203,8 +203,8 @@ Item {
             cursorShape: Qt.PointingHandCursor
             onClicked: {
                 if (wpPreviewContainer.tab.currentWallpaperPath && wpPreviewContainer.tab.currentWallpaperPath !== "") {
-                    let escapeBash = function(str) { return String(str).replace(/(["\\$`])/g, '\\$1'); };
-                    AppMatcher.execDetached(["bash", "-c", "xdg-open \"$(dirname \"" + escapeBash(wpPreviewContainer.tab.currentWallpaperPath) + "\")\""]);
+                    let wpPath = String(wpPreviewContainer.tab.currentWallpaperPath);
+                    AppMatcher.execDetached(["xdg-open", wpPath.substring(0, wpPath.lastIndexOf("/"))]);
                 }
             }
 

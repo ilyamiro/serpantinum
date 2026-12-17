@@ -434,9 +434,7 @@ GuideTab {
         let userPath = Caching.stateDir + "/widgets/presets";
         let sanitizeName = String(presetName).replace(/[^a-zA-Z0-9_\- ]/g, "").trim();
         let filePath = userPath + "/" + sanitizeName + ".json";
-        let escapeBash = function(str) { return String(str).replace(/(["\\$`])/g, '\\$1'); };
-        let cmd = "rm -f \"" + escapeBash(filePath) + "\"";
-        Quickshell.execDetached(["bash", "-c", cmd]);
+        Quickshell.execDetached(["rm", "-f", filePath]);
 
         displayWidgetsRoot.lastPresetsJson = "";
         displayWidgetsRoot.applyUserPresetsList(displayWidgetsRoot.userPresets.filter(p => p.name !== presetName && p.id !== presetName && p.name !== sanitizeName && p.id !== sanitizeName));
@@ -566,12 +564,7 @@ GuideTab {
             monitorNames = displayWidgetsRoot.monitorsList.map(m => m.name);
             displayWidgetsRoot.widgetsReadKey = JSON.stringify(monitorNames);
 
-            let script = "";
-            for (let i = 0; i < paths.length; i++) {
-                script += "echo '___WSPLIT___'; cat '" + paths[i] + "' 2>/dev/null || echo '[]'; ";
-            }
-
-            command = ["bash", "-c", script];
+            command = ["bash", "-c", "for f in \"$@\"; do echo '___WSPLIT___'; cat \"$f\" 2>/dev/null || echo '[]'; done", "_"].concat(paths);
             running = true;
         }
 

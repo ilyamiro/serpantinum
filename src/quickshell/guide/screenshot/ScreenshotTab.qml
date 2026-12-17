@@ -268,8 +268,7 @@ GuideTab {
                     textColor: isHoveredOrHighlighted ? ThemeBackend.text : ThemeBackend.overlay2
                     onClicked: {
                         if (screenshotTabRoot.currentScreenshotDir !== "") {
-                            let escapeBash = function(str) { return String(str).replace(/(["\\$`])/g, '\\$1'); };
-                            AppMatcher.execDetached(["bash", "-c", "mkdir -p \"" + escapeBash(screenshotTabRoot.currentScreenshotDir) + "\" && xdg-open \"" + escapeBash(screenshotTabRoot.currentScreenshotDir) + "\""]);
+                            AppMatcher.execDetached(["bash", "-c", "mkdir -p \"$1\" && xdg-open \"$1\"", "_", screenshotTabRoot.currentScreenshotDir]);
                         }
                     }
                 }

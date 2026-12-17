@@ -3206,7 +3206,7 @@ HostedPanel {
     }
 
     Component.onCompleted: {
-        Quickshell.execDetached(["bash", "-c", "mkdir -p '" + decodeURIComponent(window.searchDir.replace("file://", "")) + "'"]);
+        Quickshell.execDetached(["mkdir", "-p", decodeURIComponent(window.searchDir.replace("file://", ""))]);
 
         searchStateReader.path = Caching.getCacheDir("wallpaper") + "/search_state.json";
         searchMetaReader.path = window.searchRunDir + "/search_meta.json";

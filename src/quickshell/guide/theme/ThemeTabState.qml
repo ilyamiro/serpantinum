@@ -310,9 +310,7 @@ GuideTab {
         let userPath = Caching.stateDir + "/themes";
         let sanitizeName = themeName.replace(/[^a-zA-Z0-9_\- ]/g, "").trim();
         let filePath = userPath + "/" + sanitizeName + ".json";
-        let escapeBash = function(str) { return String(str).replace(/(["\\$`])/g, '\\$1'); };
-        let cmd = "rm -f \"" + escapeBash(filePath) + "\"";
-        Quickshell.execDetached(["bash", "-c", cmd]);
+        Quickshell.execDetached(["rm", "-f", filePath]);
 
         themeTabRoot.userPresets = themeTabRoot.userPresets.filter(t => t.name !== themeName);
         PresetCache.userPresets = themeTabRoot.userPresets;
@@ -498,12 +496,10 @@ GuideTab {
         }
 
         let userFontsPath = Caching.stateDir + "/fonts";
-        let escapeBash = function(str) { return String(str).replace(/(["\\$`])/g, '\\$1'); };
-
         let script = 
-            "D=\"" + escapeBash(userFontsPath) + "\"; " +
-            "B=\"" + escapeBash(fileName) + "\"; " +
-            "S=\"" + escapeBash(filePath) + "\"; " +
+            "D=\"$1\"; " +
+            "B=\"$2\"; " +
+            "S=\"$3\"; " +
             "mkdir -p \"$D\"; " +
             "if [ ! -f \"$D/$B\" ]; then cp \"$S\" \"$D/$B\"; fi; " +
             "F=\"$D/$B\"; " +
@@ -516,7 +512,7 @@ GuideTab {
                 "echo \"$FAM|$F\"; " +
             "fi;";
 
-        fontInstallProcess.command = ["bash", "-c", script];
+        fontInstallProcess.command = ["bash", "-c", script, "_", userFontsPath, fileName, filePath];
         fontInstallProcess.running = true;
     }
 

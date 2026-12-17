@@ -1637,7 +1637,7 @@ ShellOverlayWindow {
                         accentColor: ThemeBackend.surface0
                         textColor: ThemeBackend.text
                         onClicked: {
-                            Quickshell.execDetached(["bash", "-c", `echo -n '${model.qText.replace(/'/g, "'\\''")}' | wl-copy`]);
+                            Quickshell.execDetached(["bash", "-c", "printf '%s' \"$1\" | wl-copy", "_", model.qText]);
                             root.showQrPopup = false;
                         }
                     }
@@ -1807,9 +1807,8 @@ ShellOverlayWindow {
     function performQrScan() {
         Quickshell.execDetached(["rm", "-f", Caching.getRunDir("screenshot") + "/qr_result"]);
         root.isScanningQr = true; root.showQrPopup = false; qrModel.clear();
-        let cmd = `bash ${Caching.serpantinumDir}/scripts/screenshot.sh --geometry "${root.geometryString}" --scan-qr`;
-        cmd += root.frozenSourceArgs();
-        Quickshell.execDetached(["bash", "-c", cmd]);
+        let cmd = ["bash", `${Caching.serpantinumDir}/scripts/screenshot.sh`, "--geometry", root.geometryString, "--scan-qr"].concat(root.frozenSourceArgs());
+        Quickshell.execDetached(cmd);
         qrWaitTimer.start();
     }   
 
@@ -1852,15 +1851,15 @@ ShellOverlayWindow {
     }
 
     function performOcr() {
-        let cmd = `bash ${Caching.serpantinumDir}/scripts/screenshot.sh --geometry "${root.geometryString}" --ocr`;
-        let useFrozen = root.frozenSourceArgs() !== "";
+        let cmd = ["bash", `${Caching.serpantinumDir}/scripts/screenshot.sh`, "--geometry", root.geometryString, "--ocr"];
+        let useFrozen = root.frozenSourceArgs().length > 0;
         if (useFrozen) {
-            cmd += root.frozenSourceArgs();
+            cmd = cmd.concat(root.frozenSourceArgs());
             root.freezeImg = "";
         }
         root.animateChanges = false;
         if (useFrozen) {
-            Quickshell.execDetached(["bash", "-c", cmd]);
+            Quickshell.execDetached(cmd);
         } else {
             captureTimer.pendingCmd = cmd;
             captureTimer.start();
@@ -1870,41 +1869,40 @@ ShellOverlayWindow {
 
     Timer {
         id: captureTimer
-        property string pendingCmd: ""
+        property var pendingCmd: []
         interval: 200
         repeat: false
         onTriggered: {
-            Quickshell.execDetached(["bash", "-c", pendingCmd]);
+            Quickshell.execDetached(pendingCmd);
         }
     }
 
     function frozenSourceArgs() {
-        if (root.freezeImg === "" || root.isVideoMode || root.isRefreezing) return "";
+        if (root.freezeImg === "" || root.isVideoMode || root.isRefreezing) return [];
         let rect = `${Math.round(root.selX)},${Math.round(root.selY)} ${Math.round(root.selW)}x${Math.round(root.selH)}`;
-        return ` --source "${root.freezeImg}" --crop "${rect}" --logical-size "${Math.round(root.width)}x${Math.round(root.height)}"`;
+        return ["--source", root.freezeImg, "--crop", rect, "--logical-size", `${Math.round(root.width)}x${Math.round(root.height)}`];
     }
 
     function executeCapture(openEditor, isRecord) {
         root.flushAudioPrefs();
-        let cmd = `bash ${Caching.serpantinumDir}/scripts/screenshot.sh --geometry "${root.geometryString}"`;
-        let useFrozen = !isRecord && root.frozenSourceArgs() !== "";
+        let cmd = ["bash", `${Caching.serpantinumDir}/scripts/screenshot.sh`, "--geometry", root.geometryString];
+        let useFrozen = !isRecord && root.frozenSourceArgs().length > 0;
         if (useFrozen) {
-            cmd += root.frozenSourceArgs();
+            cmd = cmd.concat(root.frozenSourceArgs());
             root.freezeImg = "";
         }
         if (isRecord) {
-            if (root.targetMonitorName !== "") cmd += ` --monitor "${root.targetMonitorName}"`;
-            cmd += " --record";
-            cmd += ` --backend "${root.videoBackend}"`;
-            cmd += ` --desk-vol ${root.deskVol} --desk-mute ${root.deskMute}`;
-            cmd += ` --mic-vol ${root.micVol} --mic-mute ${root.micMute}`;
-            if (root.micDevice !== "") cmd += ` --mic-dev "${root.micDevice}"`;
+            if (root.targetMonitorName !== "") cmd.push("--monitor", root.targetMonitorName);
+            cmd.push("--record", "--backend", String(root.videoBackend));
+            cmd.push("--desk-vol", String(root.deskVol), "--desk-mute", String(root.deskMute));
+            cmd.push("--mic-vol", String(root.micVol), "--mic-mute", String(root.micMute));
+            if (root.micDevice !== "") cmd.push("--mic-dev", root.micDevice);
         }
-        if (openEditor) cmd += " --edit";
+        if (openEditor) cmd.push("--edit");
 
         root.animateChanges = false;
         if (useFrozen) {
-            Quickshell.execDetached(["bash", "-c", cmd]);
+            Quickshell.execDetached(cmd);
         } else {
             captureTimer.pendingCmd = cmd;
             captureTimer.start();

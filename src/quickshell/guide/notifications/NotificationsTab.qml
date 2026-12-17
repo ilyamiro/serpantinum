@@ -188,7 +188,7 @@ GuideTab {
             let assetsPath = Caching.serpantinumDir ? (Caching.serpantinumDir + "/assets/sounds/notifications") : (Caching.qsDir ? (Caching.qsDir + "/../assets/sounds/notifications") : "");
             let userPath = Caching.stateDir + "/sounds/notifications";
             let script =
-                "mkdir -p \"" + userPath + "\"; " +
+                "mkdir -p \"$2\"; " +
                 "python3 -c '\n" +
                 "import os, json, sys\n" +
                 "assets = sys.argv[1]\n" +
@@ -203,8 +203,8 @@ GuideTab {
                 "                res[name] = os.path.join(p, f)\n" +
                 "out = [{\"name\": k, \"path\": v} for k, v in sorted(res.items(), key=lambda x: x[0].lower())]\n" +
                 "print(json.dumps(out))\n" +
-                "' \"" + assetsPath + "\" \"" + userPath + "\"";
-            return ["bash", "-c", script];
+                "' \"$1\" \"$2\"";
+            return ["bash", "-c", script, "_", assetsPath, userPath];
         }
         stdout: StdioCollector {
             onStreamFinished: {
@@ -242,18 +242,16 @@ GuideTab {
     function installSound(filePath, fileName) {
         if (!filePath || filePath.trim() === "" || !fileName || fileName.trim() === "") return;
         let userSoundsPath = Caching.stateDir + "/sounds/notifications";
-        let escapeBash = function(str) { return String(str).replace(/(["\\$`])/g, '\\$1'); };
-
         let script =
-            "D=\"" + escapeBash(userSoundsPath) + "\"; " +
-            "B=\"" + escapeBash(fileName) + "\"; " +
-            "S=\"" + escapeBash(filePath) + "\"; " +
+            "D=\"$1\"; " +
+            "B=\"$2\"; " +
+            "S=\"$3\"; " +
             "mkdir -p \"$D\"; " +
             "if [ ! -f \"$D/$B\" ]; then cp \"$S\" \"$D/$B\"; fi; " +
             "NAME=$(basename \"$B\" | sed 's/\\.[^.]*$//'); " +
             "echo \"$NAME|$D/$B\";";
 
-        soundInstallProcess.command = ["bash", "-c", script];
+        soundInstallProcess.command = ["bash", "-c", script, "_", userSoundsPath, fileName, filePath];
         soundInstallProcess.running = true;
     }
 

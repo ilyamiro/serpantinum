@@ -32,12 +32,12 @@ CompositorStateBase {
 
     function dispatch(action, args) {
         let list = args || [];
-        Quickshell.execDetached(["sh", "-c", 'umbriel msg "$@" 2>/dev/null || umbriel msg "$1:$2"', "sh", action].concat(list));
+        Quickshell.execDetached(["bash", "-c", 'umbriel msg "$@" 2>/dev/null || umbriel msg "$1:$2"', "_", action].concat(list));
     }
 
     function focusWorkspace(wsId, outputName) {
         let out = outputName ? ["--output", outputName] : [];
-        Quickshell.execDetached(["sh", "-c", 'n=$1; shift; umbriel msg workspace-switch --index "$n" "$@" 2>/dev/null || umbriel msg workspace-switch "$n" "$@" 2>/dev/null || umbriel msg "workspace-switch:$n"', "sh", String(wsId)].concat(out));
+        Quickshell.execDetached(["bash", "-c", 'n=$1; shift; umbriel msg workspace-switch --index "$n" "$@" 2>/dev/null || umbriel msg workspace-switch "$n" "$@" 2>/dev/null || umbriel msg "workspace-switch:$n"', "_", String(wsId)].concat(out));
     }
 
     onCoreState: state => {

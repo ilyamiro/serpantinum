@@ -71,8 +71,7 @@ SettingsBlob {
             textColor: isHoveredOrHighlighted ? ThemeBackend.text : ThemeBackend.overlay2
             onClicked: {
                 let userFontsPath = Caching.stateDir + "/fonts";
-                let escapeBash = function(str) { return String(str).replace(/(["\\$`])/g, '\\$1'); };
-                AppMatcher.execDetached(["bash", "-c", "mkdir -p \"" + escapeBash(userFontsPath) + "\" && xdg-open \"" + escapeBash(userFontsPath) + "\""]);
+                AppMatcher.execDetached(["bash", "-c", "mkdir -p \"$1\" && xdg-open \"$1\"", "_", userFontsPath]);
             }
         }
 
