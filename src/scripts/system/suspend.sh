@@ -13,11 +13,14 @@ fi
 
 if [ -f "$LOCK_SCRIPT" ]; then
     LOCK_MARKER="${QS_RUN_LOCK:-${QS_RUN_DIR:-${XDG_RUNTIME_DIR:-/tmp}/serpantinum}/lock}/locked"
-    ( source "$LOCK_SCRIPT" ) &
-    for _ in {1..5}; do
-        [ -f "$LOCK_MARKER" ] && break
-        sleep 0.1
-    done
+    if [ ! -f "$LOCK_MARKER" ]; then
+        ( source "$LOCK_SCRIPT" ) &
+        for _ in {1..30}; do
+            [ -f "$LOCK_MARKER" ] && break
+            sleep 0.1
+        done
+        [ -f "$LOCK_MARKER" ] || exit 1
+    fi
 fi
 
 if command -v systemctl &>/dev/null && [ -d /run/systemd/system ]; then
