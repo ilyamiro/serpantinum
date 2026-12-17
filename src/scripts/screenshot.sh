@@ -809,7 +809,7 @@ if [ "$FULL_MODE" = true ] || [ -n "$GEOMETRY" ]; then
         exit 0
     fi
 
-    TMP_SCREENSHOT="$(mktemp -p "$CACHE_DIR" instant_snap_XXXXXX.png 2>/dev/null || mktemp --suffix=.png)"
+    TMP_SCREENSHOT="$(mktemp -p "$CACHE_DIR" instant_snap_XXXXXX.png 2>/dev/null || mktemp --suffix=.png 2>/dev/null || printf "/tmp/instant_snap_%s.png" "$$")"
     trap 'rm -f "$TMP_SCREENSHOT"' EXIT
     if [ -n "$GEOMETRY" ]; then
         capture_region "$TMP_SCREENSHOT"
