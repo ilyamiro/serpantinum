@@ -1,3 +1,89 @@
+### 2.7.4
+
+- feat(whatsnew): add 2.7.4 release notes
+- fix(screenshot): fall back to the old temp path when mktemp is unavailable
+- fix(wallpaper): retry DDG requests that fail with a ValueError like before
+- refactor(shell): drop typeof guards on singletons, log swallowed errors and play sounds without a shell
+- fix(scripts): catch specific exceptions and report unexpected failures instead of swallowing everything
+- refactor(shell): build compositor output and network actions as argv and drop unused shell helpers
+- refactor(power): share one fallback chain between poweroff and reboot
+- fix(i18n): add 28 missing translation keys to every language and drop unused Serbian extras
+- fix(shell): pass runtime values to shell commands as arguments instead of splicing them into scripts
+- fix(screenshot): never overwrite captures taken in the same second and use a private temp file
+- fix(suspend): wait for the lock screen and refuse to suspend if it never appears
+- chore: pin serpantinum-core 0.12.0
+- fix(install): keep the keyboard layouts in use when writing compositor configs
+- fix(notifications): take over from mako, dunst and other standalone daemons while the shell runs
+- fix(brightness): hide the slider when no display can be controlled
+- fix(presets): make the video wallpaper still in the shell when sharing instead of decoding it in the browser
+- feat(cli): add translated --help to every command that never runs the command
+- fix(eq): stop only the channel test process the script started
+- chore: pin serpantinum-audio 0.4.2
+- chore(install): require Ski 0.7.12
+- chore(aur): bundle Ski 0.7.12
+- fix(bar): position workspaces and focus content by x/y so switching bar sides can't freeze their size (#714)
+- refactor(lock): remove unused disk label properties
+- fix(sysinfo): scale disk sizes past 1 TB (#713)
+- feat: add timer, stopwatch and pomodoro CLI commands
+- docs: restore Ko-fi button to native size in README
+- docs: move Ko-fi button above banner and center Trendshift badge
+- docs: move and resize README badges below banner
+- docs: add Trendshift and GitHub stats badges to README
+- feat(website): add hand-drawn Christmas decorations to the homepage logo
+- perf(notifications): cap the history at 150 and stop serializing live notifications
+- fix(lock): shrink the lock panel to fit portrait and small screens
+- perf(lock): decode the freeze screenshot once per monitor
+- fix(lock): lock once per request, clean up freeze screenshots and relock after an unlock that was interrupted by a lock request
+- chore(audio): remove the EasyEffects migration
+- chore(tests): remove the EasyEffects migration test
+- fix(shell): skip the first launch on installs that were already used but never got its marker
+- fix(shell): load the first-launch and what's new markers so both run on startup again
+- fix(update): stop counting deliberate stops as failed starts and name commits and exit codes in rollbacks
+- fix(updater): load lazy state files so builds get confirmed and background checks run again
+- perf(bar): pause all festive animations once the bar is fully hidden
+- perf(bar): pause christmas menu animations while the bar is auto-hidden
+- perf(bar): pause recording pulse animation when InfoFace is hidden (#707)
+- perf(bar): lazy-load xmas subtree and gate timelines on visibility in ActionsFace (#706)
+- fix(wallpaper): make the grid scrollbar draggable (#702)
+- fix(christmas): drop integer min/max from festive bulbs shader so NVIDIA's GLSL 1.20 path compiles instead of leaking (#704)
+- chore(install): require Ski 0.7.11
+- chore(aur): bundle Ski 0.7.11
+- fix(tray): position icons by x/y so an alignment flip can't freeze the row width (#701)
+- chore(github): bump bug report version placeholder to 2.7.3
+- fix(calendar): keep hour pills on their slots so the strip doesn't flash a stale highlight
+- chore(install): require Ski 0.7.10
+- chore(aur): bundle Ski 0.7.10
+- fix(website): keep author sort labels inside their buttons on mobile
+- fix(glass): track ancestor movement so liquid glass follows the wallpaper behind it
+- docs: drop the Umbriel note from the Arch section
+- fix(install): install Umbriel from Arch extra instead of umbriel-git
+- fix(umbriel): switch workspaces by --index on Umbriel 1.0
+- chore: pin serpantinum-core 0.11.1
+- chore: pin serpantinum-core 0.11.0
+- refactor(lyrics): search and parse lyrics with serpantinum-core lyrics instead of in QML
+- fix(screenshot): let the shell open the folder or settings from toast clicks so unclicked toasts no longer leave processes running (#698)
+- fix(lyrics): no spaces between CJK syllables in word-timed lines (#693)
+- perf(lock): cut shatter, burn and christmas intro shader cost up to 2.4x with a coherent shard flow, 3x3 shard search and lighter noise
+- perf(cli): cut command dispatch latency 2-4x with fork-free path resolution, a wider fast path, lock-marker suspend wait and fewer jq calls
+- fix(tests): sandbox XDG_RUNTIME_DIR in installer integration tests so uninstall stops wiping the live run dir
+- fix(wellbeing): retry reading focus time after the state file disappears instead of staying at 0
+- perf(scripts): cache the update manifest, move temp files to the runtime dir, and cut weather, theming and migration overhead
+- perf(shell): gate idle loaders, timers and subscriptions, drop redundant repaints and spawns, and cheapen festive shaders
+- fix(lyrics): replace the WeakMap word cache that segfaulted Qt 6.12 on word-synced lyrics (#691)
+- fix(i18n): add missing Bangla update requirements string
+- feat(i18n): add Bangla translation (#689)
+- fix(widgets): apply downloaded presets and open the widget editor on the focused monitor instead of the first one
+- fix(wallpapers): install into the saved wallpaper dir, list localized XDG picture dirs, and stop counting failed copies
+- fix(daemon): move the lock and pid files to XDG_RUNTIME_DIR and take over from daemons that still use /tmp
+- fix(daemon): keep one daemon across update restarts and reloads by never deleting a held lock (#690)
+- fix(update): fetch Ski past GitHub API rate limits and stop calling a blocked update ready
+- perf(cli): fast-path hot subcommands and skip needless update-check fsyncs and status rewrites
+- perf(shell): debounce settings and audio pref writes, skip unchanged state writes, watch focus time instead of polling, and dedupe wallpaper matugen runs
+- perf(shell): fix stuck button flash, stop pixmap cache leaks, and gate idle timers, loaders and subscriptions
+- chore(install): require Ski 0.7.9
+- chore(aur): bundle Ski 0.7.9
+- fix(theme): rerun matugen only when theme settings change, not on every config save
+
 ### 2.7.3
 
 - feat(whatsnew): add 2.7.3 release notes
