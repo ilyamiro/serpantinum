@@ -431,6 +431,7 @@ setup_sddm() {
     sudo rm -rf /usr/share/sddm/themes/material-you
     sudo rm -f /etc/sddm.conf.d/*matugen*.conf
     sudo rm -f /etc/sddm.conf.d/*material-you*.conf
+    sudo rm -f /etc/X11/xorg.conf.d/*material-you*.conf
 
     if [ "$is_update" != true ] && [ -f /etc/sddm.conf ]; then
         sudo cp -a /etc/sddm.conf "/etc/sddm.conf.backup.$(date +%Y%m%d_%H%M%S)" 2>/dev/null || true
@@ -476,10 +477,12 @@ ThemeDir=/usr/share/sddm/themes
 [General]
 DisplayServer=x11
 InputMethod=
-
-[X11]
-ServerArguments=-nolisten tcp -configdir /usr/share/sddm/themes/material-you/xorg.conf.d
 EOF
+        if [ -f "$sddm_theme_dest/xorg.conf.d/30-material-you-touchpad.conf" ]; then
+            sudo mkdir -p /etc/X11/xorg.conf.d
+            sudo cp "$sddm_theme_dest/xorg.conf.d/30-material-you-touchpad.conf" /etc/X11/xorg.conf.d/
+            sudo chmod 644 /etc/X11/xorg.conf.d/30-material-you-touchpad.conf
+        fi
     fi
 
     if [ "$PM_SDDM_CURSOR_FIX" = true ]; then
