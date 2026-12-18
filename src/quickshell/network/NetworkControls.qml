@@ -17,6 +17,183 @@ Item {
     anchors.fill: parent
     z: 100
 
+    // Wi-Fi search field (opened with the search button or "/")
+    Rectangle {
+        id: wifiSearchBar
+        anchors.top: parent.top
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.topMargin: window.s(12)
+        width: window.s(330)
+        height: window.s(34)
+        radius: ThemeBackend.borderRadius
+        color: ThemeBackend.surface0
+        border.width: 1
+        border.color: wifiSearchField.activeFocus ? window.activeColor : "transparent"
+        Behavior on border.color { enabled: window.visible; ColorAnimation { duration: 250 } }
+
+        readonly property bool shown: window.visible && window.wifiSearchOpen
+        opacity: shown ? 1.0 : 0.0
+        scale: shown ? 1.0 : 0.92
+        visible: opacity > 0.01
+        enabled: shown
+        Behavior on opacity { enabled: window.visible; NumberAnimation { duration: 200; easing.type: Easing.OutSine } }
+        Behavior on scale { enabled: window.visible; NumberAnimation { duration: 300; easing.type: Easing.OutBack; easing.overshoot: 1.3 } }
+
+        onShownChanged: {
+            if (shown) { wifiSearchField.text = window.wifiSearchQuery; searchFocusTimer.restart(); }
+        }
+        Timer { id: searchFocusTimer; interval: 30; onTriggered: wifiSearchField.forceActiveFocus() }
+
+        Text {
+            id: searchIcon
+            anchors.left: parent.left
+            anchors.leftMargin: window.s(12)
+            anchors.verticalCenter: parent.verticalCenter
+            font.family: ThemeBackend.fontFamily
+            font.pixelSize: window.s(14)
+            color: ThemeBackend.subtext0
+            text: "󰍉"
+        }
+
+        TextInput {
+            id: wifiSearchField
+            anchors.left: searchIcon.right
+            anchors.right: searchMeta.left
+            anchors.leftMargin: window.s(8)
+            anchors.rightMargin: window.s(8)
+            anchors.verticalCenter: parent.verticalCenter
+            verticalAlignment: TextInput.AlignVCenter
+            font.family: ThemeBackend.fontFamily
+            font.pixelSize: window.s(12)
+            color: ThemeBackend.text
+            selectionColor: window.activeColor
+            clip: true
+            onTextEdited: window.wifiSearchQuery = text
+            Keys.onEscapePressed: window.closeWifiSearch()
+            onAccepted: {
+                // Enter connects to the single remaining match
+                let list = window.wifiList;
+                let nets = [];
+                for (let i = 0; i < list.length; i++) if (list[i] && list[i].id !== "action_settings") nets.push(list[i]);
+                if (nets.length === 1) {
+                    let n = nets[0];
+                    let sec = n.security ? n.security.trim().toLowerCase() : "";
+                    let isSecure = sec !== "" && sec !== "open" && sec !== "owe" && sec !== "--" && sec !== "none";
+                    let isSaved = n.action !== "Connect";
+                    window.closeWifiSearch();
+                    if (isSecure && !isSaved) {
+                        window.pendingWifiSsid = n.ssid;
+                        window.pendingWifiId = n.id;
+                    } else {
+                        window.connectDevice("wifi", n.id, n.ssid, "");
+                    }
+                }
+            }
+
+            Text {
+                anchors.fill: parent
+                verticalAlignment: Text.AlignVCenter
+                font: wifiSearchField.font
+                color: ThemeBackend.overlay0
+                text: "Search Wi-Fi…"
+                visible: wifiSearchField.text === ""
+            }
+        }
+
+        Text {
+            id: searchMeta
+            anchors.right: searchClose.left
+            anchors.rightMargin: window.s(8)
+            anchors.verticalCenter: parent.verticalCenter
+            font.family: ThemeBackend.fontFamily
+            font.pixelSize: window.s(11)
+            color: shownCount === 0 ? ThemeBackend.red : ThemeBackend.overlay0
+            readonly property int shownCount: {
+                let c = 0;
+                let list = window.wifiList;
+                for (let i = 0; i < list.length; i++) if (list[i] && list[i].id !== "action_settings") c++;
+                return c;
+            }
+            text: window.wifiSearchQuery === "" ? "" : (shownCount === 0 ? "No match" : (shownCount + "/" + window.wifiNetworkCount))
+        }
+
+        Text {
+            id: searchClose
+            anchors.right: parent.right
+            anchors.rightMargin: window.s(12)
+            anchors.verticalCenter: parent.verticalCenter
+            font.family: ThemeBackend.fontFamily
+            font.pixelSize: window.s(14)
+            color: closeMa.containsMouse ? ThemeBackend.text : ThemeBackend.subtext0
+            text: "󰅖"
+            MouseArea {
+                id: closeMa
+                anchors.fill: parent
+                anchors.margins: -window.s(6)
+                hoverEnabled: true
+                cursorShape: Qt.PointingHandCursor
+                onClicked: window.closeWifiSearch()
+            }
+        }
+    }
+
+    // Search button, mirrors the power button in the bottom-left corner
+    Item {
+        id: wifiSearchButton
+        z: 100
+        width: window.s(42)
+        height: width
+        x: window.s(24)
+        y: parent.height - window.s(24) - height
+
+        readonly property bool shown: window.visible && window.wifiSearchAvailable
+        opacity: shown ? 1.0 : 0.0
+        scale: shown ? (searchBtnMa.pressed ? 0.95 : (searchBtnMa.containsMouse ? 1.05 : 1.0)) : 0.6
+        visible: opacity > 0.01
+        enabled: shown
+        Behavior on opacity { enabled: window.visible; NumberAnimation { duration: 250; easing.type: Easing.OutSine } }
+        Behavior on scale { enabled: window.visible; NumberAnimation { duration: 300; easing.type: Easing.OutBack; easing.overshoot: 1.3 } }
+
+        GlassFill {
+            id: searchGlass
+            anchors.fill: parent
+            radius: width / 2
+            shadow: 1
+            tintColor: window.wifiSearchOpen ? window.activeColor : ThemeBackend.surface0
+            tintAmount: window.wifiSearchOpen ? 0.45 : 0.3
+            press: searchBtnMa.pressed ? 0.8 : (searchBtnMa.containsMouse ? 0.25 : 0)
+        }
+
+        Rectangle {
+            anchors.fill: parent
+            radius: width / 2
+            visible: !searchGlass.active
+            color: window.wifiSearchOpen
+                ? window.activeColor
+                : Qt.alpha(searchBtnMa.containsMouse ? Qt.lighter(ThemeBackend.base, 1.6) : Qt.lighter(ThemeBackend.base, 1.3), ThemeBackend.elementOpacity)
+            Behavior on color { enabled: window.visible; ColorAnimation { duration: 250 } }
+        }
+
+        Text {
+            anchors.centerIn: parent
+            font.family: ThemeBackend.fontFamily
+            font.pixelSize: window.s(20)
+            color: (window.wifiSearchOpen && !searchGlass.active) ? ThemeBackend.crust : ThemeBackend.text
+            text: "󰍉"
+        }
+
+        MouseArea {
+            id: searchBtnMa
+            anchors.fill: parent
+            hoverEnabled: true
+            cursorShape: Qt.PointingHandCursor
+            onClicked: {
+                if (window.wifiSearchOpen) window.closeWifiSearch();
+                else window.openWifiSearch();
+            }
+        }
+    }
+
     Switch {
         id: bottomSwitch
         anchors.bottom: parent.bottom
