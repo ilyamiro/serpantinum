@@ -310,25 +310,44 @@ Item {
                 }
             }
 
+            function alignToRef() {
+                if (!proxy.scaled || proxy.refH <= 0 || model.iw <= 0 || model.ih <= 0) return;
+                proxy.scaleMem = model.ih / proxy.refH;
+                let targetIW = proxy.refW * proxy.scaleMem;
+                let delta = targetIW - model.iw;
+                if (Math.abs(delta) <= 0.5) return;
+                if (proxy.rot90) model.iy = model.iy - delta / 2;
+                else model.ix = model.ix - delta / 2;
+                model.iw = targetIW;
+                proxy.triggerSync();
+            }
+
             function settleScaled() {
-                if (!proxy.scaled || !proxy.needsRef || proxy.faceIW <= 0 || proxy.faceIH <= 0) return;
-                proxy.needsRef = false;
-                proxy.refW = proxy.faceIW;
-                proxy.refH = proxy.faceIH;
-                if (model.iw <= 0 || model.ih <= 0) {
-                    model.ix = model.ix - proxy.refW / 2;
-                    model.iy = model.iy - proxy.refH / 2;
-                    model.iw = proxy.refW;
-                    model.ih = proxy.refH;
-                    proxy.scaleMem = 1;
-                    proxy.finalizeSync();
-                } else if (proxy.variantSwitch) {
-                    model.iw = proxy.refW * proxy.scaleMem;
-                    model.ih = proxy.refH * proxy.scaleMem;
-                    proxy.variantSwitch = false;
-                    proxy.finalizeSync();
-                } else {
-                    proxy.scaleMem = model.iw / proxy.refW;
+                if (!proxy.scaled || proxy.faceIW <= 0 || proxy.faceIH <= 0) return;
+                let changed = Math.abs(proxy.refW - proxy.faceIW) > 0.01 || Math.abs(proxy.refH - proxy.faceIH) > 0.01;
+                if (proxy.needsRef) {
+                    proxy.needsRef = false;
+                    proxy.refW = proxy.faceIW;
+                    proxy.refH = proxy.faceIH;
+                    if (model.iw <= 0 || model.ih <= 0) {
+                        model.ix = model.ix - proxy.refW / 2;
+                        model.iy = model.iy - proxy.refH / 2;
+                        model.iw = proxy.refW;
+                        model.ih = proxy.refH;
+                        proxy.scaleMem = 1;
+                        proxy.finalizeSync();
+                    } else if (proxy.variantSwitch) {
+                        model.iw = proxy.refW * proxy.scaleMem;
+                        model.ih = proxy.refH * proxy.scaleMem;
+                        proxy.variantSwitch = false;
+                        proxy.finalizeSync();
+                    } else {
+                        proxy.alignToRef();
+                    }
+                } else if (changed) {
+                    proxy.refW = proxy.faceIW;
+                    proxy.refH = proxy.faceIH;
+                    if (!proxy.variantSwitch) proxy.alignToRef();
                 }
             }
 
@@ -346,7 +365,7 @@ Item {
                 scene.clearOverlay();
                 syncTimer.stop();
                 proxy.hasUnsynced = false;
-                if (proxy.scaled && proxy.refW > 0) proxy.scaleMem = model.iw / proxy.refW;
+                if (proxy.scaled && proxy.refH > 0) proxy.scaleMem = model.ih / proxy.refH;
                 LockLayoutStore.touch();
             }
 
@@ -378,7 +397,7 @@ Item {
             function applyVariant(variantId) {
                 if (proxy.pVariant === variantId) return;
                 if (proxy.scaled) {
-                    proxy.scaleMem = proxy.refW > 0 ? model.iw / proxy.refW : 1;
+                    proxy.scaleMem = proxy.refH > 0 ? model.ih / proxy.refH : 1;
                     proxy.variantSwitch = true;
                     proxy.needsRef = true;
                 } else {
@@ -527,7 +546,9 @@ Item {
 
                 Loader {
                     id: faceLoader
-                    readonly property real factor: proxy.scaled && proxy.refW > 0 ? rotatable.width / proxy.refW : 1
+                    readonly property real factor: proxy.scaled && proxy.refH > 0 ? rotatable.height / proxy.refH : 1
+                    x: (rotatable.width - width * factor) / 2
+                    y: (rotatable.height - height * factor) / 2
                     width: proxy.scaled && proxy.refW > 0 ? proxy.refW : rotatable.width
                     height: proxy.scaled && proxy.refH > 0 ? proxy.refH : rotatable.height
                     scale: faceLoader.factor
