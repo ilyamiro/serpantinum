@@ -18,6 +18,57 @@ Item {
     z: 100
 
     Switch {
+        id: wifiAdapterSwitch
+        anchors.top: parent.top
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.topMargin: window.s(12)
+        implicitWidth: window.s(330)
+        implicitHeight: window.s(34)
+        opacity: window.easeOut(window.animWin(window.introState, 0.20, 0.45))
+        scale: 0.92 + 0.08 * window.easeBack(window.animWin(window.introState, 0.20, 0.45))
+        transform: Translate { y: -(1 - window.easeOut(window.animWin(window.introState, 0.20, 0.45))) * window.s(20) }
+        fontPixelSize: window.s(12)
+        cornerRadius: ThemeBackend.borderRadius
+        accentColor: window.activeColor
+        baseColor: "#1affffff"
+        textColor: ThemeBackend.text
+        activeTextColor: ThemeBackend.crust
+        switchSound: "network/switch.wav"
+        // Only meaningful with an external (USB) adapter plugged in.
+        visible: window.visible && window.activeMode === "wifi" && window.wifiPresent && window.hasExternalWifi
+        enabled: visible
+
+        readonly property var viewModes: [
+            { view: "system", label: "󰌢  System" },
+            { view: "external", label: "󰕓  External" },
+            { view: "both", label: "󰒍  Both" }
+        ]
+
+        options: [
+            viewModes[0].label,
+            viewModes[1].label,
+            viewModes[2].label
+        ]
+
+        Binding on currentIndex {
+            value: {
+                if (window.wifiAdapterView === "external") return 1;
+                if (window.wifiAdapterView === "both") return 2;
+                return 0;
+            }
+        }
+
+        onToggled: val => {
+            let chosen = "system";
+            if (val === 1) chosen = "external";
+            else if (val === 2) chosen = "both";
+            if (window.wifiAdapterView !== chosen) {
+                window.wifiAdapterView = chosen;
+            }
+        }
+    }
+
+    Switch {
         id: bottomSwitch
         anchors.bottom: parent.bottom
         anchors.horizontalCenter: parent.horizontalCenter
