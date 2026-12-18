@@ -333,7 +333,7 @@ resolve_sddm_backend() {
     local wayland_cmd="" bin
 
     if bin="$(find_sddm_binary weston)"; then
-        wayland_cmd="$bin --shell=kiosk"
+        wayland_cmd="$bin --shell=kiosk --config=/usr/share/sddm/themes/material-you/weston.ini"
     elif bin="$(find_sddm_binary kwin_wayland)"; then
         wayland_cmd="$bin --no-global-shortcuts --no-lockscreen --locale1"
     fi
@@ -476,6 +476,9 @@ ThemeDir=/usr/share/sddm/themes
 [General]
 DisplayServer=x11
 InputMethod=
+
+[X11]
+ServerArguments=-nolisten tcp -configdir /usr/share/sddm/themes/material-you/xorg.conf.d
 EOF
     fi
 
