@@ -21,6 +21,7 @@ HostedPanel {
         if (popupWindowRoot.pendingWifiId !== "") {
             popupWindowRoot.pendingWifiId = "";
             popupWindowRoot.pendingWifiSsid = "";
+            popupWindowRoot.pendingWifiIface = "";
             return true;
         }
         return false;
@@ -74,19 +75,93 @@ HostedPanel {
         return !!dev && dev.type === DeviceType.Wifi;
     }
 
+    function getDeviceName(dev) {
+        if (!dev) return "";
+        return dev.name || dev.interfaceName || dev.interface || "";
+    }
+
+    function wifiKindFor(dev) {
+        let iface = popupWindowRoot.getDeviceName(dev);
+        if (iface !== "" && popupWindowRoot.wifiDeviceKinds[iface]) {
+            return popupWindowRoot.wifiDeviceKinds[iface];
+        }
+        if (popupWindowRoot.wifiDevices.length > 0 && popupWindowRoot.wifiDevices[0] === dev) {
+            return "system";
+        }
+        return "external";
+    }
+
+    function getSystemWifiDevice() {
+        for (let i = 0; i < popupWindowRoot.wifiDevices.length; i++) {
+            let d = popupWindowRoot.wifiDevices[i];
+            if (d && popupWindowRoot.wifiKindFor(d) === "system") return d;
+        }
+        return popupWindowRoot.wifiDevices.length > 0 ? popupWindowRoot.wifiDevices[0] : null;
+    }
+
+    function getExternalWifiDevices() {
+        let sysDev = popupWindowRoot.getSystemWifiDevice();
+        let list = [];
+        for (let i = 0; i < popupWindowRoot.wifiDevices.length; i++) {
+            let d = popupWindowRoot.wifiDevices[i];
+            if (d && d !== sysDev) list.push(d);
+        }
+        return list;
+    }
+
+    function getActiveWifiDevices() {
+        if (popupWindowRoot.wifiAdapterView === "system") {
+            let sysDev = popupWindowRoot.getSystemWifiDevice();
+            return sysDev ? [sysDev] : [];
+        }
+        if (popupWindowRoot.wifiAdapterView === "external") {
+            return popupWindowRoot.getExternalWifiDevices();
+        }
+        return popupWindowRoot.wifiDevices.slice();
+    }
+
+    function findWifiDeviceByName(ifaceName) {
+        if (ifaceName && ifaceName !== "") {
+            for (let i = 0; i < popupWindowRoot.wifiDevices.length; i++) {
+                let d = popupWindowRoot.wifiDevices[i];
+                if (d && popupWindowRoot.getDeviceName(d) === ifaceName) return d;
+            }
+        }
+        let active = popupWindowRoot.getActiveWifiDevices();
+        return active.length > 0 ? active[0] : popupWindowRoot.wifiDevice;
+    }
+
+    function disconnectWifiDevice(ifaceName) {
+        let dev = popupWindowRoot.findWifiDeviceByName(ifaceName);
+        if (dev) dev.disconnect();
+    }
+
+    function refreshWifiDeviceKinds() {
+        if (!wifiKindDetector.running) wifiKindDetector.running = true;
+    }
+
     function findDevices() {
         if (!Networking || !Networking.devices) return;
         let devs = Networking.devices.values || Networking.devices;
         let count = devs.length !== undefined ? devs.length : (devs.count !== undefined ? devs.count : 0);
+        let foundEth = null;
+        let foundWifis = [];
         for (let i = 0; i < count; i++) {
             let d = devs[i] !== undefined ? devs[i] : (devs.get ? devs.get(i) : null);
             if (!d) continue;
-            if (!popupWindowRoot.ethDevice && popupWindowRoot.isEthDevice(d)) {
-                popupWindowRoot.ethDevice = d;
-            } else if (!popupWindowRoot.wifiDevice && popupWindowRoot.isWifiDevice(d)) {
-                popupWindowRoot.wifiDevice = d;
-                popupWindowRoot.startWifiScan();
+            if (!foundEth && popupWindowRoot.isEthDevice(d)) {
+                foundEth = d;
+            } else if (popupWindowRoot.isWifiDevice(d)) {
+                foundWifis.push(d);
             }
+        }
+        popupWindowRoot.ethDevice = foundEth;
+        popupWindowRoot.wifiDevices = foundWifis;
+        let activeWifis = popupWindowRoot.getActiveWifiDevices();
+        popupWindowRoot.wifiDevice = activeWifis.length > 0 ? activeWifis[0] : (foundWifis.length > 0 ? foundWifis[0] : null);
+        if (foundWifis.length > 0) {
+            popupWindowRoot.refreshWifiDeviceKinds();
+            popupWindowRoot.startWifiScan();
         }
     }
 
@@ -190,6 +265,7 @@ HostedPanel {
             popupWindowRoot.stopFocusTimer();
             popupWindowRoot.pendingWifiId = "";
             popupWindowRoot.pendingWifiSsid = "";
+            popupWindowRoot.pendingWifiIface = "";
             popupWindowRoot.pendingPairThenConnect = "";
             popupWindowRoot.connectAfterLinkDrop = "";
             popupWindowRoot.btOpsInFlight = ({});
@@ -348,6 +424,77 @@ HostedPanel {
 
     property var ethDevice: null
     property var wifiDevice: null
+    property var wifiDevices: []
+    property var wifiDeviceKinds: ({})
+    property string wifiAdapterView: "system"
+    readonly property bool hasExternalWifi: {
+        let _devs = popupWindowRoot.wifiDevices;
+        let _kinds = popupWindowRoot.wifiDeviceKinds;
+        return popupWindowRoot.getExternalWifiDevices().length > 0;
+    }
+    readonly property string systemWifiName: {
+        let _devs = popupWindowRoot.wifiDevices;
+        let _kinds = popupWindowRoot.wifiDeviceKinds;
+        return popupWindowRoot.getDeviceName(popupWindowRoot.getSystemWifiDevice());
+    }
+    readonly property string externalWifiName: {
+        let _devs = popupWindowRoot.wifiDevices;
+        let _kinds = popupWindowRoot.wifiDeviceKinds;
+        let exts = popupWindowRoot.getExternalWifiDevices();
+        return exts.length > 0 ? popupWindowRoot.getDeviceName(exts[0]) : "";
+    }
+
+    // The System/External/Both switch only exists while an external adapter is plugged in;
+    // fall back to the system adapter when it is removed so the list never gets stuck empty.
+    onHasExternalWifiChanged: {
+        if (!popupWindowRoot.hasExternalWifi && popupWindowRoot.wifiAdapterView !== "system") {
+            popupWindowRoot.wifiAdapterView = "system";
+        }
+    }
+
+    onWifiAdapterViewChanged: {
+        popupWindowRoot.pendingWifiId = "";
+        popupWindowRoot.pendingWifiSsid = "";
+        popupWindowRoot.pendingWifiIface = "";
+        popupWindowRoot.hoveredCardCount = 0;
+        popupWindowRoot.disconnectHoverCount = 0;
+        popupWindowRoot.nextWifiList = null;
+        popupWindowRoot.nextInfoList = null;
+        let activeWifis = popupWindowRoot.getActiveWifiDevices();
+        popupWindowRoot.wifiDevice = activeWifis.length > 0 ? activeWifis[0] : (popupWindowRoot.wifiDevices.length > 0 ? popupWindowRoot.wifiDevices[0] : null);
+        popupWindowRoot.currentCores = [null, null, null, null, null];
+        popupWindowRoot.coreVisualIndices = [0, 0, 0, 0, 0];
+        popupWindowRoot.activeCoreCount = 0;
+        popupWindowRoot.rebuildWifiData();
+        popupWindowRoot.syncCores();
+        popupWindowRoot.showInfoView = popupWindowRoot.isWifiConn;
+        if (popupWindowRoot.showInfoView) popupWindowRoot.updateInfoNodes();
+        popupWindowRoot.refreshOrbitDisplay();
+    }
+
+    Process {
+        id: wifiKindDetector
+        command: ["bash", "-c", "printf '{'; first=1; for p in /sys/class/net/*; do n=$(basename \"$p\"); [ -d \"$p/wireless\" ] || continue; dev=$(readlink -f \"$p/device\" 2>/dev/null || echo ''); kind=system; case \"$dev\" in */usb*) kind=external ;; esac; [ $first -eq 0 ] && printf ','; first=0; printf '\"%s\":\"%s\"' \"$n\" \"$kind\"; done; printf '}\n'"]
+        running: false
+        stdout: StdioCollector {
+            onStreamFinished: {
+                try {
+                    let parsed = JSON.parse(this.text.trim());
+                    let hasSys = false;
+                    for (let k in parsed) {
+                        if (parsed[k] === "system") {
+                            if (hasSys) parsed[k] = "external";
+                            else hasSys = true;
+                        }
+                    }
+                    if (!popupWindowRoot.deepEqual(popupWindowRoot.wifiDeviceKinds, parsed)) {
+                        popupWindowRoot.wifiDeviceKinds = parsed;
+                        popupWindowRoot.rebuildWifiData();
+                    }
+                } catch (e) {}
+            }
+        }
+    }
 
     function scheduleEthRebuild() {
         if (popupWindowRoot._destroyed || popupWindowRoot._ethRebuildPending) return;
@@ -389,12 +536,7 @@ HostedPanel {
 
                 function syncDevice() {
                     if (!device) return;
-                    if (popupWindowRoot.isEthDevice(device)) {
-                        popupWindowRoot.ethDevice = device;
-                    } else if (popupWindowRoot.isWifiDevice(device)) {
-                        popupWindowRoot.wifiDevice = device;
-                        popupWindowRoot.startWifiScan();
-                    }
+                    popupWindowRoot.findDevices();
                     popupWindowRoot.scheduleEthRebuild();
                     popupWindowRoot.scheduleWifiRebuild();
                 }
@@ -419,26 +561,35 @@ HostedPanel {
             }
         }
         Repeater {
-            id: wifiNetworkRepeater
-            model: (popupWindowRoot.visible && popupWindowRoot.wifiDevice) ? popupWindowRoot.wifiDevice.networks : null
+            id: wifiDevicesNetworkWatcher
+            model: popupWindowRoot.visible ? popupWindowRoot.wifiDevices : null
             Item {
-                property var network: modelData
-                Connections {
-                    target: network || null
-                    enabled: popupWindowRoot.visible
-                    ignoreUnknownSignals: true
-                    function onSignalStrengthChanged() { popupWindowRoot.scheduleWifiRebuild(); }
-                    function onStateChanged() { popupWindowRoot.scheduleWifiRebuild(); }
-                    function onConnectedChanged() { popupWindowRoot.scheduleWifiRebuild(); }
-                    function onKnownChanged() { popupWindowRoot.scheduleWifiRebuild(); }
-                    function onConnectionFailed(reason) {
-                        popupWindowRoot.failedId = network.name || "";
-                        failClearTimer.restart();
-                        Sounds.playSfx("network/error.wav");
-                        let bt = popupWindowRoot.busyTasks;
-                        if (network.name) delete bt[network.name];
-                        popupWindowRoot.busyTasks = Object.assign({}, bt);
-                        popupWindowRoot.connectingId = "";
+                property var wifiDev: modelData
+                Repeater {
+                    model: (popupWindowRoot.visible && wifiDev) ? wifiDev.networks : null
+                    Item {
+                        property var network: modelData
+                        Connections {
+                            target: network || null
+                            enabled: popupWindowRoot.visible
+                            ignoreUnknownSignals: true
+                            function onSignalStrengthChanged() { popupWindowRoot.scheduleWifiRebuild(); }
+                            function onStateChanged() { popupWindowRoot.scheduleWifiRebuild(); }
+                            function onConnectedChanged() { popupWindowRoot.scheduleWifiRebuild(); }
+                            function onKnownChanged() { popupWindowRoot.scheduleWifiRebuild(); }
+                            function onConnectionFailed(reason) {
+                                let devName = popupWindowRoot.getDeviceName(wifiDev);
+                                let netId = devName !== "" ? (devName + "::" + (network.name || "")) : (network.name || "");
+                                popupWindowRoot.failedId = netId;
+                                failClearTimer.restart();
+                                Sounds.playSfx("network/error.wav");
+                                let bt = popupWindowRoot.busyTasks;
+                                if (netId) delete bt[netId];
+                                if (network.name) delete bt[network.name];
+                                popupWindowRoot.busyTasks = Object.assign({}, bt);
+                                popupWindowRoot.connectingId = "";
+                            }
+                        }
                     }
                 }
             }
@@ -490,14 +641,18 @@ HostedPanel {
     }
 
     function startWifiScan() {
-        if (popupWindowRoot.wifiDevice && popupWindowRoot.visible && popupWindowRoot.activeMode === "wifi" && popupWindowRoot.wifiPower === "on") {
-            popupWindowRoot.wifiDevice.scannerEnabled = true;
+        if (popupWindowRoot.visible && popupWindowRoot.activeMode === "wifi" && popupWindowRoot.wifiPower === "on") {
+            for (let i = 0; i < popupWindowRoot.wifiDevices.length; i++) {
+                let d = popupWindowRoot.wifiDevices[i];
+                if (d) d.scannerEnabled = true;
+            }
         }
     }
 
     function stopWifiScan() {
-        if (popupWindowRoot.wifiDevice) {
-            popupWindowRoot.wifiDevice.scannerEnabled = false;
+        for (let i = 0; i < popupWindowRoot.wifiDevices.length; i++) {
+            let d = popupWindowRoot.wifiDevices[i];
+            if (d) d.scannerEnabled = false;
         }
     }
 
@@ -734,6 +889,7 @@ HostedPanel {
 
     property string pendingWifiSsid: ""
     property string pendingWifiId: ""
+    property string pendingWifiIface: ""
 
     function wifiSecurityLabel(type) {
         switch (type) {
@@ -754,7 +910,7 @@ HostedPanel {
 
     property int activeConnectId: 0
 
-    function connectDevice(mode, id, macOrSsid, password) {
+    function connectDevice(mode, id, macOrSsid, password, ifaceName) {
         popupWindowRoot.activeConnectId++;
         popupWindowRoot.connectingId = id || "";
         popupWindowRoot.failedId = "";
@@ -768,9 +924,10 @@ HostedPanel {
                 popupWindowRoot.ethDevice.network.connect();
             }
         } else if (mode === "wifi") {
-            if (popupWindowRoot.wifiDevice && popupWindowRoot.wifiDevice.networks) {
+            let targetDev = popupWindowRoot.findWifiDeviceByName(ifaceName || "");
+            if (targetDev && targetDev.networks) {
                 let targetNet = null;
-                let nets = popupWindowRoot.wifiDevice.networks.values;
+                let nets = targetDev.networks.values;
                 for (let i = 0; i < nets.length; i++) {
                     let net = nets[i];
                     if (net && net.name === macOrSsid) { targetNet = net; break; }
@@ -805,8 +962,7 @@ HostedPanel {
         if (activeMode === "eth") {
             list = popupWindowRoot.ethConnected ? [popupWindowRoot.ethConnected] : [];
         } else if (activeMode === "wifi") {
-            let wValid = !!popupWindowRoot.wifiConnected && popupWindowRoot.wifiConnected.ssid !== undefined;
-            list = wValid ? [popupWindowRoot.wifiConnected] : [];
+            list = popupWindowRoot.wifiConnectedList || [];
         } else {
             list = popupWindowRoot.btConnected || [];
         }
@@ -820,11 +976,11 @@ HostedPanel {
         for (let i = 0; i < list.length && i < 5; i++) {
             let dev = list[i];
             if (!dev) continue;
-            let id = activeMode === "wifi" ? dev.ssid : (activeMode === "eth" ? dev.id : dev.mac);
+            let id = activeMode === "wifi" ? (dev.id || dev.ssid) : (activeMode === "eth" ? dev.id : dev.mac);
             if (!id) continue;
             for (let c = 0; c < 5; c++) {
                 if (newCores[c]) {
-                    let cId = activeMode === "wifi" ? newCores[c].ssid : (activeMode === "eth" ? newCores[c].id : newCores[c].mac);
+                    let cId = activeMode === "wifi" ? (newCores[c].id || newCores[c].ssid) : (activeMode === "eth" ? newCores[c].id : newCores[c].mac);
                     if (cId === id) { found[c] = true; newCores[c] = dev; break; }
                 }
             }
@@ -835,12 +991,12 @@ HostedPanel {
         for (let i = 0; i < list.length && i < 5; i++) {
             let dev = list[i];
             if (!dev) continue;
-            let id = activeMode === "wifi" ? dev.ssid : (activeMode === "eth" ? dev.id : dev.mac);
+            let id = activeMode === "wifi" ? (dev.id || dev.ssid) : (activeMode === "eth" ? dev.id : dev.mac);
             if (!id) continue;
             let isFound = false;
             for (let c = 0; c < 5; c++) {
                 if (newCores[c]) {
-                    let cId = activeMode === "wifi" ? newCores[c].ssid : (activeMode === "eth" ? newCores[c].id : newCores[c].mac);
+                    let cId = activeMode === "wifi" ? (newCores[c].id || newCores[c].ssid) : (activeMode === "eth" ? newCores[c].id : newCores[c].mac);
                     if (cId === id) { isFound = true; break; }
                 }
             }
@@ -957,6 +1113,7 @@ HostedPanel {
 
             let obj = {
                 id: d.id || "", ssid: d.ssid || "", mac: d.mac || "",
+                ifaceName: d.ifaceName || "", adapterLabel: d.adapterLabel || "",
                 name: d.name || d.ssid || "", icon: d.icon || "", security: d.security || "", action: d.action || "",
                 isInfoNode: d.isInfoNode || false, isActionable: d.isActionable !== undefined ? d.isActionable : true,
                 cmdStr: d.cmdStr || "", parentIndex: pIdx,
@@ -1011,23 +1168,26 @@ HostedPanel {
     property bool wifiPowerPending: false
     property string expectedWifiPower: ""
     property string wifiPower: "off"
+    property var wifiConnectedList: []
     property var wifiConnected: null
     property var wifiList: []
     property string strongestWifiSsid: ""
-    readonly property bool isWifiConn: !!popupWindowRoot.wifiConnected && popupWindowRoot.wifiConnected.ssid !== undefined
+    readonly property bool isWifiConn: popupWindowRoot.wifiConnectedList.length > 0
 
     readonly property string targetWifiSsid: {
         let found = false;
         if (cache.lastWifiSsid !== "") {
             for (let i = 0; i < wifiList.length; i++) {
-                if (wifiList[i] && wifiList[i].id === cache.lastWifiSsid) { found = true; break; }
+                if (wifiList[i] && (wifiList[i].id === cache.lastWifiSsid || wifiList[i].ssid === cache.lastWifiSsid)) { found = true; break; }
             }
         }
         return found ? cache.lastWifiSsid : strongestWifiSsid;
     }
 
-    onWifiConnectedChanged: {
-        if (popupWindowRoot.wifiConnected && popupWindowRoot.wifiConnected.ssid) { cache.lastWifiSsid = popupWindowRoot.wifiConnected.ssid; }
+    onWifiConnectedListChanged: {
+        if (popupWindowRoot.wifiConnectedList.length > 0 && popupWindowRoot.wifiConnectedList[0].ssid) {
+            cache.lastWifiSsid = popupWindowRoot.wifiConnectedList[0].ssid;
+        }
         syncCores();
         if (popupWindowRoot.currentConn && popupWindowRoot.activeMode === "wifi") updateInfoNodes();
     }
@@ -1053,17 +1213,17 @@ HostedPanel {
     readonly property bool currentPowerPending: activeMode === "eth" ? popupWindowRoot.ethPowerPending : (activeMode === "wifi" ? popupWindowRoot.wifiPowerPending : popupWindowRoot.btPowerPending)
     readonly property bool currentConn: activeMode === "eth" ? popupWindowRoot.isEthConn : (activeMode === "wifi" ? popupWindowRoot.isWifiConn : popupWindowRoot.isBtConn)
 
-    readonly property var currentObjList: activeMode === "eth" ? (popupWindowRoot.isEthConn ? [popupWindowRoot.ethConnected] : []) : (activeMode === "wifi" ? (popupWindowRoot.isWifiConn ? [popupWindowRoot.wifiConnected] : []) : popupWindowRoot.btConnected)
+    readonly property var currentObjList: activeMode === "eth" ? (popupWindowRoot.isEthConn ? [popupWindowRoot.ethConnected] : []) : (activeMode === "wifi" ? popupWindowRoot.wifiConnectedList : popupWindowRoot.btConnected)
 
     readonly property string orbitSourceKey: (popupWindowRoot.currentConn && popupWindowRoot.showInfoView)
-        ? ("info_" + popupWindowRoot.activeMode)
-        : (popupWindowRoot.activeMode === "wifi" ? "wifi" : (popupWindowRoot.activeMode === "bt" ? "bt" : (popupWindowRoot.activeMode === "eth" ? "eth" : "none")))
+        ? ("info_" + popupWindowRoot.activeMode + "_" + popupWindowRoot.wifiAdapterView)
+        : (popupWindowRoot.activeMode === "wifi" ? ("wifi_" + popupWindowRoot.wifiAdapterView) : (popupWindowRoot.activeMode === "bt" ? "bt" : (popupWindowRoot.activeMode === "eth" ? "eth" : "none")))
     onOrbitSourceKeyChanged: {
         popupWindowRoot.hoveredCardCount = 0;
         popupWindowRoot.refreshOrbitDisplay();
     }
 
-    readonly property bool isLogicMultiState: popupWindowRoot.activeMode === "bt" && popupWindowRoot.activeCoreCount > 1
+    readonly property bool isLogicMultiState: (popupWindowRoot.activeMode === "bt" || popupWindowRoot.activeMode === "wifi") && popupWindowRoot.activeCoreCount > 1
 
     property real multiTransitionState: (isLogicMultiState && popupWindowRoot.currentPower) ? 1.0 : 0.0
     Behavior on multiTransitionState { enabled: popupWindowRoot.visible; NumberAnimation { duration: 1200; easing.type: Easing.InOutExpo } }
@@ -1075,9 +1235,7 @@ HostedPanel {
         if (popupWindowRoot.activeMode === "eth") {
             cList = popupWindowRoot.ethConnected ? [popupWindowRoot.ethConnected] : [];
         } else if (popupWindowRoot.activeMode === "wifi") {
-            let wConn = popupWindowRoot.wifiConnected;
-            if (Array.isArray(wConn)) wConn = wConn[0];
-            cList = (!!wConn && wConn.ssid !== undefined) ? [wConn] : [];
+            cList = popupWindowRoot.wifiConnectedList || [];
         } else {
             cList = popupWindowRoot.btConnected || [];
         }
@@ -1092,6 +1250,11 @@ HostedPanel {
                     for (let c = 0; c < 5; c++) {
                         if (popupWindowRoot.currentCores[c] && popupWindowRoot.currentCores[c].mac === obj.mac) { cIndex = c; break; }
                     }
+                } else if (popupWindowRoot.activeMode === "wifi" && (obj.id || obj.ssid)) {
+                    let targetId = obj.id || obj.ssid;
+                    for (let c = 0; c < 5; c++) {
+                        if (popupWindowRoot.currentCores[c] && (popupWindowRoot.currentCores[c].id || popupWindowRoot.currentCores[c].ssid) === targetId) { cIndex = c; break; }
+                    }
                 }
 
                 if (popupWindowRoot.activeMode === "eth") {
@@ -1100,11 +1263,14 @@ HostedPanel {
                     nodes.push({ id: "mac", name: obj.mac || I18n.t("network.status.unknown") || "Unknown", icon: "󰒋", action: "", isInfoNode: true, isActionable: false, parentIndex: cIndex });
                 } else if (popupWindowRoot.activeMode === "wifi") {
                     let sigValue = obj.signal !== undefined ? obj.signal + "%" : (I18n.t("network.status.calculating") || "Calculating...");
+                    if (obj.adapterLabel) {
+                        nodes.push({ id: "iface_" + i, name: obj.adapterLabel, icon: obj.adapterKind === "external" ? "󰕓" : "󰌢", action: "", isInfoNode: true, isActionable: false, parentIndex: cIndex });
+                    }
                     nodes.push({ id: "sig_" + i, name: sigValue, icon: obj.icon || "󰤨", action: "", isInfoNode: true, isActionable: false, parentIndex: cIndex });
                     nodes.push({ id: "sec_" + i, name: obj.security || I18n.t("network.status.open") || "Open", icon: "󰦝", action: "", isInfoNode: true, isActionable: false, parentIndex: cIndex });
                     if (obj.ip) nodes.push({ id: "ip_" + i, name: obj.ip, icon: "󰩟", action: "", isInfoNode: true, isActionable: true, cmdStr: "COPY:" + obj.ip, parentIndex: cIndex });
                     if (obj.freq) nodes.push({ id: "freq_" + i, name: obj.freq, icon: "󰖧", action: "", isInfoNode: true, isActionable: false, parentIndex: cIndex });
-                    if (popupWindowRoot.connectivityState === "portal") nodes.push({ id: "action_portal", name: I18n.t("network.actions.sign_in") || "Sign in", icon: "󰖟", action: "", isInfoNode: true, isActionable: true, cmdStr: "OPEN:" + popupWindowRoot.portalProbeUrl, parentIndex: cIndex });
+                    if (popupWindowRoot.connectivityState === "portal") nodes.push({ id: "action_portal_" + i, name: I18n.t("network.actions.sign_in") || "Sign in", icon: "󰖟", action: "", isInfoNode: true, isActionable: true, cmdStr: "OPEN:" + popupWindowRoot.portalProbeUrl, parentIndex: cIndex });
                 } else if (obj.mac) {
                     nodes.push({ id: "bat_" + obj.mac, name: (obj.battery || "0") + "%", icon: "󰥉", action: "", isInfoNode: true, isActionable: false, parentIndex: cIndex });
                     if (obj.profile) {
@@ -1184,11 +1350,18 @@ HostedPanel {
     }
 
     function rebuildWifiData() {
-        if (!popupWindowRoot.wifiDevice) popupWindowRoot.findDevices();
-        popupWindowRoot.wifiPresent = !!popupWindowRoot.wifiDevice;
-        if (!popupWindowRoot.wifiPresent) { popupWindowRoot.wifiConnected = null; popupWindowRoot.validateActiveMode(); return; }
+        if (popupWindowRoot.wifiDevices.length === 0) popupWindowRoot.findDevices();
+        popupWindowRoot.wifiPresent = popupWindowRoot.wifiDevices.length > 0;
+        if (!popupWindowRoot.wifiPresent) {
+            popupWindowRoot.wifiConnectedList = [];
+            popupWindowRoot.wifiConnected = null;
+            popupWindowRoot.validateActiveMode();
+            return;
+        }
 
-        popupWindowRoot.wifiDeviceName = (popupWindowRoot.wifiDevice && (popupWindowRoot.wifiDevice.name || popupWindowRoot.wifiDevice.interfaceName || popupWindowRoot.wifiDevice.interface)) ? (popupWindowRoot.wifiDevice.name || popupWindowRoot.wifiDevice.interfaceName || popupWindowRoot.wifiDevice.interface) : "";
+        let activeDevs = popupWindowRoot.getActiveWifiDevices();
+        popupWindowRoot.wifiDevice = activeDevs.length > 0 ? activeDevs[0] : popupWindowRoot.wifiDevices[0];
+        popupWindowRoot.wifiDeviceName = popupWindowRoot.getDeviceName(popupWindowRoot.wifiDevice);
         let fetchedPower = Networking.wifiEnabled ? "on" : "off";
 
         if (popupWindowRoot.wifiPowerPending) {
@@ -1202,28 +1375,39 @@ HostedPanel {
             popupWindowRoot.expectedWifiPower = "";
         }
 
-        let newConnected = null;
+        let newConnectedList = [];
         let newNetworks = [];
         let maxSig = -1;
-        let bestSsid = "";
+        let bestId = "";
+        let tagWithAdapter = popupWindowRoot.wifiAdapterView === "both" && popupWindowRoot.wifiDevices.length > 1;
 
-        if (popupWindowRoot.wifiDevice && popupWindowRoot.wifiDevice.networks) {
-            let nets = popupWindowRoot.wifiDevice.networks.values;
+        for (let dIdx = 0; dIdx < activeDevs.length; dIdx++) {
+            let dev = activeDevs[dIdx];
+            if (!dev || !dev.networks) continue;
+            let iface = popupWindowRoot.getDeviceName(dev);
+            let kind = popupWindowRoot.wifiKindFor(dev);
+            let shortTag = kind === "external" ? "EXT" : "SYS";
+            let adapterLabel = (kind === "external" ? "External" : "System") + (iface !== "" ? (" · " + iface) : "");
+
+            let nets = dev.networks.values;
             for (let i = 0; i < nets.length; i++) {
                 let net = nets[i];
                 if (!net || !net.name) continue;
 
                 let secStr = popupWindowRoot.wifiSecurityLabel(net.security);
-
                 let sig = net.signalStrength !== undefined ? Math.round(net.signalStrength * 100) : 0;
-                if (sig > maxSig) { maxSig = sig; bestSsid = net.name; }
+                let entryId = iface !== "" ? (iface + "::" + net.name) : net.name;
+                if (sig > maxSig) { maxSig = sig; bestId = entryId; }
 
                 let nObj = {
-                    id: net.name,
+                    id: entryId,
                     ssid: net.name,
                     mac: "",
-                    name: net.name,
-                    icon: "󰤨",
+                    ifaceName: iface,
+                    adapterKind: kind,
+                    adapterLabel: adapterLabel,
+                    name: tagWithAdapter ? (shortTag + " · " + net.name) : net.name,
+                    icon: kind === "external" ? "󰕓" : "󰤨",
                     security: secStr,
                     signal: sig.toString(),
                     action: net.known ? "" : "Connect",
@@ -1231,28 +1415,30 @@ HostedPanel {
                 };
 
                 if (net.connected) {
-                    nObj.ip = popupWindowRoot.interfaceIp(popupWindowRoot.wifiDeviceName);
-                    nObj.freq = popupWindowRoot.interfaceFreq(popupWindowRoot.wifiDeviceName);
-                    newConnected = nObj;
+                    nObj.ip = popupWindowRoot.interfaceIp(iface);
+                    nObj.freq = popupWindowRoot.interfaceFreq(iface);
+                    newConnectedList.push(nObj);
                 } else {
                     newNetworks.push(nObj);
                 }
             }
         }
 
-        popupWindowRoot.strongestWifiSsid = bestSsid;
+        popupWindowRoot.strongestWifiSsid = bestId;
 
-        let isNowWifiConn = !!newConnected;
-        let wasWifiConn = !!popupWindowRoot.wifiConnected;
+        let newPrimaryConnected = newConnectedList.length > 0 ? newConnectedList[0] : null;
+        let isNowWifiConn = newConnectedList.length > 0;
+        let wasWifiConn = popupWindowRoot.wifiConnectedList.length > 0;
 
-        if (!popupWindowRoot.deepEqual(popupWindowRoot.wifiConnected, newConnected)) {
-            popupWindowRoot.wifiConnected = newConnected;
+        if (!popupWindowRoot.deepEqual(popupWindowRoot.wifiConnectedList, newConnectedList)) {
+            popupWindowRoot.wifiConnectedList = newConnectedList;
+            popupWindowRoot.wifiConnected = newPrimaryConnected;
         }
 
         newNetworks.sort((a, b) => (a && b && a.id && b.id) ? a.id.localeCompare(b.id) : 0);
 
         if (isNowWifiConn && popupWindowRoot.activeMode === "wifi") {
-            newNetworks.push({ id: "action_settings", ssid: I18n.t("network.status.current_device") || "Current Device", mac: "", name: I18n.t("network.status.current_device") || "Current Device", icon: "󰒓", action: "", isInfoNode: false, isActionable: true, cmdStr: "TOGGLE_VIEW", parentIndex: -1 });
+            newNetworks.push({ id: "action_settings", ssid: I18n.t("network.status.current_device") || "Current Device", mac: "", ifaceName: "", adapterLabel: "", name: I18n.t("network.status.current_device") || "Current Device", icon: "󰒓", action: "", isInfoNode: false, isActionable: true, cmdStr: "TOGGLE_VIEW", parentIndex: -1 });
         }
 
         if (!popupWindowRoot.deepEqual(popupWindowRoot.wifiList, newNetworks)) {
@@ -1261,7 +1447,7 @@ HostedPanel {
                 popupWindowRoot.syncModel(wifiListModel, newNetworks);
                 popupWindowRoot.wifiList = newNetworks;
                 popupWindowRoot.nextWifiList = null;
-                if (popupWindowRoot.orbitSourceKey === "wifi") popupWindowRoot.refreshOrbitDisplay();
+                if (popupWindowRoot.orbitSourceKey.indexOf("wifi_") === 0) popupWindowRoot.refreshOrbitDisplay();
             }
         }
 
@@ -1270,9 +1456,13 @@ HostedPanel {
 
             let dd = popupWindowRoot.disconnectingDevices;
             let ddChanged = false;
-            for (let ssid in dd) {
-                if (!isNowWifiConn || (newConnected && newConnected.ssid !== ssid)) {
-                    delete dd[ssid];
+            for (let key in dd) {
+                let stillConn = false;
+                for (let j = 0; j < newConnectedList.length; j++) {
+                    if (newConnectedList[j] && (newConnectedList[j].id === key || newConnectedList[j].ssid === key)) { stillConn = true; break; }
+                }
+                if (!stillConn) {
+                    delete dd[key];
                     ddChanged = true;
                 }
             }
@@ -1283,10 +1473,15 @@ HostedPanel {
 
             let newlyConnected = false;
             let bt = popupWindowRoot.busyTasks;
-            if (isNowWifiConn && newConnected && bt[newConnected.ssid]) {
-                newlyConnected = true;
-                delete bt[newConnected.ssid];
-                popupWindowRoot.connectingId = "";
+            for (let j = 0; j < newConnectedList.length; j++) {
+                let cObj = newConnectedList[j];
+                if (!cObj) continue;
+                if (bt[cObj.id] || bt[cObj.ssid]) {
+                    newlyConnected = true;
+                    delete bt[cObj.id];
+                    delete bt[cObj.ssid];
+                    popupWindowRoot.connectingId = "";
+                }
             }
             if (newlyConnected) {
                 Sounds.playSfx("network/connect.wav");
