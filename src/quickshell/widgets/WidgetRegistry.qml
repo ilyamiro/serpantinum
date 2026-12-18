@@ -488,6 +488,54 @@ QtObject {
                 "default": { file: "faces/notes/NotesFace.qml", icon: "1", label: I18n.t("widgets.variants.default", "Default") }
             }
         },
+        "goal": {
+            name: I18n.t("widgets.types.goal", "Goal"),
+            icon: String.fromCodePoint(0xF08C9),
+            category: "time",
+            defaultWidth: 340,
+            defaultHeight: 150,
+            defaultVariant: "default",
+            variants: {
+                "default": { file: "faces/goal/GoalFace.qml", icon: "1", label: I18n.t("widgets.variants.default", "Default") }
+            },
+            additionalSettings: [
+                {
+                    id: "done",
+                    type: "toggle",
+                    property: "done",
+                    label: I18n.t("widgets.goal.completed", "Completed"),
+                    row: "top",
+                    defaultValue: false
+                },
+                {
+                    id: "goalTitle",
+                    type: "text",
+                    property: "goalTitle",
+                    placeholder: I18n.t("widgets.goal.titlePlaceholder", "Goal"),
+                    row: "bottom",
+                    defaultValue: "",
+                    width: 200
+                },
+                {
+                    id: "deadline",
+                    type: "text",
+                    property: "deadline",
+                    placeholder: I18n.t("widgets.goal.deadlinePlaceholder", "Deadline 2027-03-01 18:00"),
+                    row: "bottom",
+                    defaultValue: "",
+                    width: 190
+                },
+                {
+                    id: "startDate",
+                    type: "text",
+                    property: "startDate",
+                    placeholder: I18n.t("widgets.goal.startPlaceholder", "Started (empty = now)"),
+                    row: "bottom",
+                    defaultValue: "",
+                    width: 170
+                }
+            ]
+        },
         "timer": {
             name: I18n.t("quickactions.tabs.timer", "Timer"),
             icon: String.fromCodePoint(0xF051B),
