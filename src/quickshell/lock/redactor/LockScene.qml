@@ -328,7 +328,7 @@ Item {
                     proxy.variantSwitch = false;
                     proxy.finalizeSync();
                 } else {
-                    proxy.scaleMem = model.iw / proxy.refW;
+                    proxy.scaleMem = model.ih / proxy.refH;
                 }
             }
 
@@ -346,7 +346,7 @@ Item {
                 scene.clearOverlay();
                 syncTimer.stop();
                 proxy.hasUnsynced = false;
-                if (proxy.scaled && proxy.refW > 0) proxy.scaleMem = model.iw / proxy.refW;
+                if (proxy.scaled && proxy.refH > 0) proxy.scaleMem = model.ih / proxy.refH;
                 LockLayoutStore.touch();
             }
 
@@ -378,7 +378,7 @@ Item {
             function applyVariant(variantId) {
                 if (proxy.pVariant === variantId) return;
                 if (proxy.scaled) {
-                    proxy.scaleMem = proxy.refW > 0 ? model.iw / proxy.refW : 1;
+                    proxy.scaleMem = proxy.refH > 0 ? model.ih / proxy.refH : 1;
                     proxy.variantSwitch = true;
                     proxy.needsRef = true;
                 } else {
@@ -527,7 +527,9 @@ Item {
 
                 Loader {
                     id: faceLoader
-                    readonly property real factor: proxy.scaled && proxy.refW > 0 ? rotatable.width / proxy.refW : 1
+                    readonly property real factor: proxy.scaled && proxy.refH > 0 ? rotatable.height / proxy.refH : 1
+                    x: (rotatable.width - width * factor) / 2
+                    y: (rotatable.height - height * factor) / 2
                     width: proxy.scaled && proxy.refW > 0 ? proxy.refW : rotatable.width
                     height: proxy.scaled && proxy.refH > 0 ? proxy.refH : rotatable.height
                     scale: faceLoader.factor
