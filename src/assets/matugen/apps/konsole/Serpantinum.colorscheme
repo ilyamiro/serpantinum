@@ -35,49 +35,49 @@ Color={{colors.error.default.red}},{{colors.error.default.green}},{{colors.error
 Color={{colors.error_container.default.red}},{{colors.error_container.default.green}},{{colors.error_container.default.blue}}
 
 [Color2]
-Color={{colors.primary.default.red}},{{colors.primary.default.green}},{{colors.primary.default.blue}}
+Color={{colors.term_green.default.red}},{{colors.term_green.default.green}},{{colors.term_green.default.blue}}
 
 [Color2Faint]
-Color={{colors.primary.default.red}},{{colors.primary.default.green}},{{colors.primary.default.blue}}
+Color={{colors.term_green.default.red}},{{colors.term_green.default.green}},{{colors.term_green.default.blue}}
 
 [Color2Intense]
-Color={{colors.primary_fixed.default.red}},{{colors.primary_fixed.default.green}},{{colors.primary_fixed.default.blue}}
+Color={{colors.term_bright_green.default.red}},{{colors.term_bright_green.default.green}},{{colors.term_bright_green.default.blue}}
 
 [Color3]
-Color={{colors.tertiary.default.red}},{{colors.tertiary.default.green}},{{colors.tertiary.default.blue}}
+Color={{colors.term_yellow.default.red}},{{colors.term_yellow.default.green}},{{colors.term_yellow.default.blue}}
 
 [Color3Faint]
-Color={{colors.tertiary.default.red}},{{colors.tertiary.default.green}},{{colors.tertiary.default.blue}}
+Color={{colors.term_yellow.default.red}},{{colors.term_yellow.default.green}},{{colors.term_yellow.default.blue}}
 
 [Color3Intense]
-Color={{colors.tertiary_fixed.default.red}},{{colors.tertiary_fixed.default.green}},{{colors.tertiary_fixed.default.blue}}
+Color={{colors.term_bright_yellow.default.red}},{{colors.term_bright_yellow.default.green}},{{colors.term_bright_yellow.default.blue}}
 
 [Color4]
-Color={{colors.secondary.default.red}},{{colors.secondary.default.green}},{{colors.secondary.default.blue}}
+Color={{colors.term_blue.default.red}},{{colors.term_blue.default.green}},{{colors.term_blue.default.blue}}
 
 [Color4Faint]
-Color={{colors.secondary.default.red}},{{colors.secondary.default.green}},{{colors.secondary.default.blue}}
+Color={{colors.term_blue.default.red}},{{colors.term_blue.default.green}},{{colors.term_blue.default.blue}}
 
 [Color4Intense]
-Color={{colors.secondary_fixed.default.red}},{{colors.secondary_fixed.default.green}},{{colors.secondary_fixed.default.blue}}
+Color={{colors.term_bright_blue.default.red}},{{colors.term_bright_blue.default.green}},{{colors.term_bright_blue.default.blue}}
 
 [Color5]
-Color={{colors.primary_container.default.red}},{{colors.primary_container.default.green}},{{colors.primary_container.default.blue}}
+Color={{colors.term_magenta.default.red}},{{colors.term_magenta.default.green}},{{colors.term_magenta.default.blue}}
 
 [Color5Faint]
-Color={{colors.primary_container.default.red}},{{colors.primary_container.default.green}},{{colors.primary_container.default.blue}}
+Color={{colors.term_magenta.default.red}},{{colors.term_magenta.default.green}},{{colors.term_magenta.default.blue}}
 
 [Color5Intense]
-Color={{colors.inverse_primary.default.red}},{{colors.inverse_primary.default.green}},{{colors.inverse_primary.default.blue}}
+Color={{colors.term_bright_magenta.default.red}},{{colors.term_bright_magenta.default.green}},{{colors.term_bright_magenta.default.blue}}
 
 [Color6]
-Color={{colors.secondary_container.default.red}},{{colors.secondary_container.default.green}},{{colors.secondary_container.default.blue}}
+Color={{colors.term_cyan.default.red}},{{colors.term_cyan.default.green}},{{colors.term_cyan.default.blue}}
 
 [Color6Faint]
-Color={{colors.secondary_container.default.red}},{{colors.secondary_container.default.green}},{{colors.secondary_container.default.blue}}
+Color={{colors.term_cyan.default.red}},{{colors.term_cyan.default.green}},{{colors.term_cyan.default.blue}}
 
 [Color6Intense]
-Color={{colors.tertiary_container.default.red}},{{colors.tertiary_container.default.green}},{{colors.tertiary_container.default.blue}}
+Color={{colors.term_bright_cyan.default.red}},{{colors.term_bright_cyan.default.green}},{{colors.term_bright_cyan.default.blue}}
 
 [Color7]
 Color={{colors.on_surface_variant.default.red}},{{colors.on_surface_variant.default.green}},{{colors.on_surface_variant.default.blue}}

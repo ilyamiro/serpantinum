@@ -179,6 +179,23 @@ Item {
             md3["on_" + role] = onColorFor(md3[role]);
             md3["on_" + role + "_container"] = onColorFor(md3[role + "_container"]);
         }
+        let terminalColors = {
+            term_green:          ["green", "primary"],
+            term_yellow:         ["yellow", "tertiary"],
+            term_blue:           ["blue", "secondary"],
+            term_magenta:        ["pink", "primary_container"],
+            term_cyan:           ["teal", "secondary_container"],
+            term_bright_green:   ["green", "primary_fixed"],
+            term_bright_yellow:  ["yellow", "tertiary_fixed"],
+            term_bright_blue:    ["blue", "secondary_fixed"],
+            term_bright_magenta: ["mauve", "inverse_primary"],
+            term_bright_cyan:    ["teal", "tertiary_container"]
+        };
+        let terminalKeys = Object.keys(terminalColors);
+        for (let i = 0; i < terminalKeys.length; i++) {
+            let pair = terminalColors[terminalKeys[i]];
+            md3[terminalKeys[i]] = colorsObj[pair[0]] !== undefined ? colorsObj[pair[0]] : md3[pair[1]];
+        }
         let fixedRoles = ["primary", "secondary", "tertiary"];
         for (let i = 0; i < fixedRoles.length; i++) {
             let role = fixedRoles[i];

@@ -331,7 +331,7 @@ class CatalogTests(Sandbox):
         if not REAL_NODE:
             self.skipTest("node is not available")
         dump = json.loads(generate_palette(self.tmp, "dark"))
-        expected = set(dump["colors"])
+        expected = set(dump["colors"]) | set(apptheme.TERMINAL_FALLBACKS)
         presets = []
         for p in sorted(THEMES.glob("*.json")):
             try:
@@ -362,6 +362,26 @@ class IntegrationTests(Sandbox):
         apptheme.apply(self.ctx, [])
         self.assertFalse(self.cfg("kitty/kitty.conf").exists())
         self.assertFalse(self.cfg("kitty/themes/serpantinum.conf").exists())
+
+    def test_kitty_ansi_uses_static_theme_hues(self):
+        if not REAL_NODE:
+            self.skipTest("node is not available")
+        self.ctx.palette.write_bytes(static_palette(THEMES / "Solarized.json", "dark"))
+        self.install("kitty")
+        self.assertTrue(self.apply(["kitty"])["apps"]["kitty"]["ok"])
+        conf = self.cfg("kitty/themes/serpantinum.conf").read_text()
+        for slot, value in [("color2", "#859900"), ("color3", "#b58900"), ("color4", "#268bd2"), ("color6", "#2aa198")]:
+            self.assertRegex(conf, r"(?mi)^%s\s+%s$" % (slot, value))
+
+    def test_kitty_ansi_falls_back_to_roles_for_wallpaper_palettes(self):
+        self.set_palette("dark")
+        colors = json.loads(self.ctx.palette.read_text())["colors"]
+        self.install("kitty")
+        self.assertTrue(self.apply(["kitty"])["apps"]["kitty"]["ok"])
+        conf = self.cfg("kitty/themes/serpantinum.conf").read_text()
+        for slot, role in [("color2", "primary"), ("color3", "tertiary"), ("color4", "secondary"), ("color13", "inverse_primary")]:
+            entry = colors[role]["default"]
+            self.assertRegex(conf, r"(?mi)^%s\s+%s$" % (slot, entry.get("color") or entry.get("hex")))
 
     def test_kitty_existing_config_roundtrip_and_legacy_include(self):
         self.install("kitty")
