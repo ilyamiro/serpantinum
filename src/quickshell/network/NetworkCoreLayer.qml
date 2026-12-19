@@ -98,7 +98,7 @@ Item {
                             MultiEffect {
                                 source: centralCore
                                 anchors.fill: parent
-                                shadowEnabled: window.visible && window.currentPower
+                                shadowEnabled: window.visible
                                 shadowColor: "#000000"
                                 shadowOpacity: window.currentPower ? 0.5 : 0.0
                                 shadowBlur: 1.2
