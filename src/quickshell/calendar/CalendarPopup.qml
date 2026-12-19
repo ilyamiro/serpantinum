@@ -221,12 +221,6 @@ Item {
         return ThemeBackend.text;
     }
 
-    readonly property string heroIcon: {
-        if (!window.weatherData) return "";
-        if (window.weatherView === 0 && window.weatherData.current_icon) return window.weatherData.current_icon;
-        return window.dayData ? window.dayData.icon : "";
-    }
-
     readonly property color heroHex: {
         if (!window.weatherData) return ThemeBackend.mauve;
         if (window.weatherView === 0 && window.weatherData.current_hex) return window.weatherData.current_hex;
@@ -551,29 +545,6 @@ Item {
                 fx: 0.5; fy: 0.5; sizeFactor: 0.45; strength: 0.007
                 rangeX: window.s(300); rangeY: window.s(240); period: 25000
                 color: window.timeAccent
-            }
-
-            Text {
-                anchors.centerIn: parent
-                text: window.heroIcon
-                font.family: ThemeBackend.fontFamily
-                font.pixelSize: window.s(400)
-                color: window.heroHex
-                opacity: 0.015 * window.introAmbient * window.dayOpacity
-                visible: opacity > 0
-                Behavior on color { ColorAnimation { duration: 1500 } }
-
-                transform: [
-                    Translate {
-                        SequentialAnimation on y {
-                            loops: Animation.Infinite
-                            running: window.visible && window.startupComplete
-                            NumberAnimation { to: -window.s(8); duration: 6000; easing.type: Easing.InOutSine }
-                            NumberAnimation { to: 0; duration: 6000; easing.type: Easing.InOutSine }
-                        }
-                    },
-                    Translate { x: window.dayOffset * 2 }
-                ]
             }
 
             Loader {
