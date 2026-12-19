@@ -68,14 +68,6 @@ Item {
         if (m !== window.currentMinute) window.currentMinute = m;
     }
 
-    readonly property color timeColor: {
-        let h = window.currentHour;
-        if (h >= 5 && h < 12) return ThemeBackend.peach;
-        if (h >= 12 && h < 17) return ThemeBackend.sapphire;
-        if (h >= 17 && h < 21) return ThemeBackend.mauve;
-        return ThemeBackend.blue;
-    }
-
     readonly property color timeAccent: {
         let h = window.currentHour;
         if (h >= 5 && h < 12) return ThemeBackend.yellow;
@@ -87,7 +79,6 @@ Item {
     readonly property color textAccent: Qt.tint(window.timeAccent, Qt.alpha(ThemeBackend.text, 0.35))
 
     property bool startupComplete: false
-    property real introAmbient: 0
     property real introClock: 0
     property real introCalendar: 0
     property real introWeather: 0
@@ -99,7 +90,6 @@ Item {
         pulseReset.stop();
         secondPulse = 1.0;
         startupComplete = false;
-        introAmbient = 0;
         introClock = 0;
         introCalendar = 0;
         introWeather = 0;
@@ -134,11 +124,6 @@ Item {
         id: introAnim
 
         ParallelAnimation {
-            SequentialAnimation {
-                PauseAnimation { duration: 40 }
-                NumberAnimation { target: window; property: "introAmbient"; from: 0; to: 1.0; duration: 560; easing.type: Easing.OutSine }
-            }
-
             SequentialAnimation {
                 PauseAnimation { duration: 60 }
                 NumberAnimation { target: window; property: "introClock"; from: 0; to: 1.0; duration: 520; easing.type: Easing.OutBack; easing.overshoot: 1.15 }
@@ -219,12 +204,6 @@ Item {
         if (window.targetTemp > window.displayedTemp) return ThemeBackend.red;
         if (window.targetTemp < window.displayedTemp) return ThemeBackend.blue;
         return ThemeBackend.text;
-    }
-
-    readonly property color heroHex: {
-        if (!window.weatherData) return ThemeBackend.mauve;
-        if (window.weatherView === 0 && window.weatherData.current_hex) return window.weatherData.current_hex;
-        return window.dayData && window.dayData.hex ? window.dayData.hex : ThemeBackend.mauve;
     }
 
     readonly property string cityName: (Location.city && Location.city !== "") ? Location.city : (window.weatherData && window.weatherData.city ? window.weatherData.city : "")
@@ -469,41 +448,6 @@ Item {
         }
     }
 
-    component Blob: Rectangle {
-        id: blob
-        property real fx: 0.5
-        property real fy: 0.5
-        property real sizeFactor: 0.5
-        property real strength: 0.01
-        property real rangeX: 0
-        property real rangeY: 0
-        property int period: 30000
-
-        width: parent.width * sizeFactor
-        height: width
-        radius: width / 2
-        x: parent.width * fx - width / 2
-        y: parent.height * fy - height / 2
-        opacity: strength * window.introAmbient
-        visible: opacity > 0
-        Behavior on color { ColorAnimation { duration: 1000 } }
-
-        transform: Translate {
-            SequentialAnimation on x {
-                loops: Animation.Infinite
-                running: window.visible && window.startupComplete
-                NumberAnimation { from: blob.rangeX; to: -blob.rangeX; duration: blob.period; easing.type: Easing.InOutSine }
-                NumberAnimation { from: -blob.rangeX; to: blob.rangeX; duration: blob.period; easing.type: Easing.InOutSine }
-            }
-            SequentialAnimation on y {
-                loops: Animation.Infinite
-                running: window.visible && window.startupComplete
-                NumberAnimation { from: -blob.rangeY; to: blob.rangeY; duration: blob.period * 0.75; easing.type: Easing.InOutSine }
-                NumberAnimation { from: blob.rangeY; to: -blob.rangeY; duration: blob.period * 0.75; easing.type: Easing.InOutSine }
-            }
-        }
-    }
-
     Loader {
         id: bodyLoader
         anchors.fill: parent
@@ -528,24 +472,6 @@ Item {
             bottomRightRadius: window.cornerBottomRight
             color: window.backgroundColor
             clip: true
-
-            Blob {
-                fx: 0.75; fy: 0.3; sizeFactor: 0.5; strength: 0.012
-                rangeX: window.s(260); rangeY: window.s(150); period: 30000
-                color: window.heroHex
-            }
-
-            Blob {
-                fx: 0.25; fy: 0.7; sizeFactor: 0.6; strength: 0.01
-                rangeX: window.s(220); rangeY: window.s(180); period: 37500
-                color: window.timeColor
-            }
-
-            Blob {
-                fx: 0.5; fy: 0.5; sizeFactor: 0.45; strength: 0.007
-                rangeX: window.s(300); rangeY: window.s(240); period: 25000
-                color: window.timeAccent
-            }
 
             Loader {
                 z: 0
