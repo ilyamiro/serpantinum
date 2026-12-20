@@ -570,6 +570,7 @@ FocusScope {
 
     SequentialAnimation {
         id: introSequence
+        onFinished: lockScreenRoot.root.introFinished()
 
         PropertyAction { target: lockScreenRoot; property: "contentReveal"; value: 1.0 }
         NumberAnimation {

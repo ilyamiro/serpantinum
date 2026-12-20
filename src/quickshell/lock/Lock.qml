@@ -19,6 +19,7 @@ Scope {
     property bool isUnlocking: false
     property int resumeRevision: 0
     property int shownSurfaces: 0
+    property int finishedIntros: 0
 
     property int connectedScreenCount: 1
     property bool fingerprintAvailable: false
@@ -278,6 +279,7 @@ Scope {
         fingerprintSettleTimer.stop();
         passwordStartTimer.stop();
         passwordRetryTimer.stop();
+        pamActionTimer.stop();
         root.clearPendingPassword();
         root.fpAborting = true;
         root.fpHolding = false;
@@ -294,7 +296,7 @@ Scope {
         root.fpResumeRetries = 5;
         root.fingerprintAvailable = root.fpBlocked;
         if (lockUI.fpState !== "success" && !root.fpBlocked) lockUI.fpState = "ready";
-        pamActionTimer.restart();
+        pamActionTimer.schedule(350, false);
     }
 
     function blockFingerprint() {
@@ -424,8 +426,16 @@ Scope {
         root.fingerprintAvailable = false;
         fingerprintUnlockTimer.stop();
         root.shownSurfaces = 0;
+        root.finishedIntros = 0;
         rootLock.locked = true;
-        pamActionTimer.start();
+        if (root.staticLock) pamActionTimer.schedule(350, false);
+        else pamActionTimer.schedule(LockIntro.duration(root.introAnimation) + 500, true);
+    }
+
+    function introFinished() {
+        root.finishedIntros++;
+        if (root.finishedIntros >= root.connectedScreenCount && pamActionTimer.running && pamActionTimer.waitingForIntro)
+            pamActionTimer.schedule(32, false);
     }
 
     function surfaceShown() {
@@ -508,6 +518,12 @@ Scope {
     Timer {
         id: pamActionTimer
         interval: 350
+        property bool waitingForIntro: false
+        function schedule(delay, waitForIntro) {
+            waitingForIntro = waitForIntro;
+            interval = delay;
+            restart();
+        }
         onTriggered: {
             root.beginAuth();
         }
