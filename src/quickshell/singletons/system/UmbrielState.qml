@@ -40,7 +40,8 @@ CompositorStateBase {
         Quickshell.execDetached(["bash", "-c", 'n=$1; shift; umbriel msg workspace-switch --index "$n" "$@" 2>/dev/null || umbriel msg workspace-switch "$n" "$@" 2>/dev/null || umbriel msg "workspace-switch:$n"', "_", String(wsId)].concat(out));
     }
 
-    onCoreState: state => {
+    onCoreState: json => {
+        let state = JSON.parse(json);
         let ws = state.workspaces || {};
         root.applyWorkspaces(ws);
         root.assign("occupiedByOutput", ws.occupiedByOutput || {});

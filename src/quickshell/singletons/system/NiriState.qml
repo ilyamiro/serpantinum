@@ -20,7 +20,8 @@ CompositorStateBase {
 
     watching: Compositor.name === "niri" && active
 
-    onCoreState: state => {
+    onCoreState: json => {
+        let state = JSON.parse(json);
         let ws = state.workspaces || {};
         root.applyWorkspaces(ws);
         root.assign("existingMap", ws.existingMap || {});

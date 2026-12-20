@@ -9,7 +9,7 @@ RefCountedService {
     property var occupiedMap: ({})
 
     property bool watching: false
-    signal coreState(var state)
+    signal coreState(string json)
 
     function subscribeWindows() {
         subscribe();
@@ -60,6 +60,6 @@ RefCountedService {
         active: base.watching
         command: ["serpantinum-core", "watch", "compositor"]
         restartInterval: 1000
-        onMessage: json => base.coreState(JSON.parse(json))
+        onMessage: json => base.coreState(json)
     }
 }
