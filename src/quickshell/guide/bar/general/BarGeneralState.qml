@@ -699,8 +699,8 @@ GuideTab {
     }
 
     function setBarMonitors(selected) {
-        if (Array.isArray(selected)) {
-            barCfg.set("monitors", selected.slice());
+        if (selected) {
+            barCfg.set("monitors", Array.from(selected));
             return;
         }
         let current = Object.assign({}, barTabRoot.barSettings);
