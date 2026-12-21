@@ -384,14 +384,23 @@ expect_eq "hidden again" "$(req GET "/v1/presets/$ID2" '')" 404
 expect_eq "admin unhide unknown" "$(req POST "/v1/admin/presets/zzzzzzzzzz/unhide" "$TOKEN_ADMIN")" 404
 
 echo "ban"
+status=$(upload "$TOKEN_CAROL" "Carol preset" 13 14)
+expect_eq "carol upload before ban" "$status" 201
+ID_CAROL=$(jq -r .id "$BODY")
+CAROL_PRESET_URL=$(jq -r .presetUrl "$BODY")
 expect_eq "non-admin cannot ban" "$(req POST /v1/admin/users/bob/ban "$TOKEN_ALICE")" 403
-expect_eq "admin bans carol" "$(req POST /v1/admin/users/carol/ban "$TOKEN_ADMIN")" 204
+expect_eq "admin cannot ban admin" "$(req POST /v1/admin/users/admin/ban "$TOKEN_ADMIN")" 403
+expect_eq "admin bans carol" "$(req POST /v1/admin/users/carol/ban "$TOKEN_ADMIN")/$(jq -c '[.banned, .deleted, .remaining]' "$BODY")" "200/[true,1,0]"
+expect_eq "carol preset detail gone after ban" "$(req GET "/v1/presets/$ID_CAROL" '')" 404
+expect_eq "carol preset file gone after ban" "$(curl -s -o /dev/null -w '%{http_code}' "$CAROL_PRESET_URL")" 404
 expect_eq "banned user cannot comment" "$(comment "$ID1" "$TOKEN_CAROL" '{"body":"hey"}')/$(jq -r .error "$BODY")" "403/banned"
 req GET "/v1/presets/$ID1/comments" '' >/dev/null
 expect_eq "banned user's comments are hidden" "$(jq '.comments | length' "$BODY")" 0
 expect_eq "banned user's comments leave the count" "$(req GET "/v1/presets/$ID1" '')/$(jq .comments "$BODY")" "200/0"
 expect_eq "banned user cannot like" "$(req PUT "/v1/presets/$ID1/like" "$TOKEN_CAROL")/$(jq -r .error "$BODY")" "403/banned"
 expect_eq "banned user cannot upload" "$(upload "$TOKEN_CAROL" "Carol" 11 12)/$(jq -r .error "$BODY")" "403/banned"
+expect_eq "banned user can still view presets" "$(req GET "/v1/presets/$ID1" "$TOKEN_CAROL")" 200
+expect_eq "banned user can still record download" "$(curl -s -o /dev/null -w '%{http_code}' -X POST -H 'CF-Connecting-IP: 203.0.113.9' "$BASE/v1/presets/$ID1/download")" 204
 req GET /v1/me "$TOKEN_CAROL" >/dev/null
 expect_eq "banned flag in /v1/me" "$(jq .banned "$BODY")" true
 expect_eq "admin unbans carol" "$(req POST /v1/admin/users/carol/unban "$TOKEN_ADMIN")" 204

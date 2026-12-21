@@ -737,7 +737,11 @@ function Upload(): ReactNode {
         </p>
       )}
 
-      {session.me?.banned && <div className={styles.notice}>This account is not allowed to use the preset store.</div>}
+      {session.me?.banned && (
+        <div className={styles.notice}>
+          Your account is banned from posting presets. You can still browse and download presets.
+        </div>
+      )}
 
       <label
         className={`${styles.dropZone} ${dragging ? styles.dropZoneActive : ''}`}

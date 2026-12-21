@@ -12,6 +12,7 @@ import { isValidTag, TAG_LIMIT } from "./tags";
 import { ipPrefix, sha256Hex, utcDay } from "./util";
 
 export const PAGE_SIZE = 24;
+export const BAN_DELETE_BATCH = 6;
 const LIST_TTL = 300;
 const DETAIL_TTL = 60;
 const AUTO_HIDE_REPORTS = 3;
@@ -482,15 +483,54 @@ export async function setHidden(ctx: Ctx, hidden: boolean): Promise<Response> {
 
 export async function setBanned(ctx: Ctx, banned: boolean): Promise<Response> {
   await requireAdmin(ctx);
-  const result = await ctx.env.DB.prepare("UPDATE users SET banned = ? WHERE login = ? COLLATE NOCASE")
-    .bind(banned ? 1 : 0, ctx.params.login)
-    .run();
-  if (result.meta.changes === 0) throw new ApiError(404, "not_found", "User not found.");
+  const target = await ctx.env.DB.prepare("SELECT id, login FROM users WHERE login = ? COLLATE NOCASE")
+    .bind(ctx.params.login)
+    .first<{ id: number; login: string }>();
+  if (!target) throw new ApiError(404, "not_found", "User not found.");
+  if (banned && adminLogins(ctx).includes(target.login.toLowerCase())) {
+    throw new ApiError(403, "forbidden", "Admins cannot be banned.");
+  }
+  if (!banned) {
+    await ctx.env.DB.batch([
+      ctx.env.DB.prepare("UPDATE users SET banned = 0 WHERE id = ?").bind(target.id),
+      ctx.env.DB.prepare(
+        "UPDATE presets SET comment_version = comment_version + 1, comments = (SELECT COUNT(*) FROM comments c JOIN users u ON u.id = c.user_id WHERE c.preset_id = presets.id AND u.banned = 0) WHERE id IN (SELECT DISTINCT preset_id FROM comments WHERE user_id = ?)",
+      ).bind(target.id),
+      bumpCountsVersionStatement(ctx.env),
+    ]);
+    return noContent();
+  }
   await ctx.env.DB.batch([
+    ctx.env.DB.prepare("UPDATE users SET banned = 1 WHERE id = ?").bind(target.id),
+    ctx.env.DB.prepare("UPDATE presets SET hidden = 1 WHERE author_id = ?").bind(target.id),
     ctx.env.DB.prepare(
-      "UPDATE presets SET comment_version = comment_version + 1, comments = (SELECT COUNT(*) FROM comments c JOIN users u ON u.id = c.user_id WHERE c.preset_id = presets.id AND u.banned = 0) WHERE id IN (SELECT DISTINCT c.preset_id FROM comments c JOIN users u ON u.id = c.user_id WHERE u.login = ? COLLATE NOCASE)",
-    ).bind(ctx.params.login),
+      "UPDATE presets SET comment_version = comment_version + 1, comments = (SELECT COUNT(*) FROM comments c JOIN users u ON u.id = c.user_id WHERE c.preset_id = presets.id AND u.banned = 0) WHERE id IN (SELECT DISTINCT preset_id FROM comments WHERE user_id = ?)",
+    ).bind(target.id),
+    bumpListVersionStatement(ctx.env),
     bumpCountsVersionStatement(ctx.env),
   ]);
-  return noContent();
+  const rows = await ctx.env.DB.prepare("SELECT id FROM presets WHERE author_id = ? ORDER BY created DESC")
+    .bind(target.id)
+    .all<{ id: string }>();
+  const allIds = rows.results.map((row) => row.id);
+  const batchIds = allIds.slice(0, BAN_DELETE_BATCH);
+  if (batchIds.length > 0) {
+    try {
+      await storageFor(ctx.env, ctx.url).removeMany(batchIds);
+    } catch (error) {
+      if (error instanceof GitHubError) throw new ApiError(502, "github_failed", "Could not delete the preset files.");
+      throw error;
+    }
+    const placeholders = batchIds.map(() => "?").join(", ");
+    await ctx.env.DB.batch([
+      ctx.env.DB.prepare(`DELETE FROM presets WHERE id IN (${placeholders})`).bind(...batchIds),
+      ctx.env.DB.prepare(`DELETE FROM likes WHERE preset_id IN (${placeholders})`).bind(...batchIds),
+      ctx.env.DB.prepare(`DELETE FROM reports WHERE preset_id IN (${placeholders})`).bind(...batchIds),
+      ctx.env.DB.prepare(`DELETE FROM comments WHERE preset_id IN (${placeholders})`).bind(...batchIds),
+      ctx.env.DB.prepare(`DELETE FROM downloads_daily WHERE preset_id IN (${placeholders})`).bind(...batchIds),
+      bumpListVersionStatement(ctx.env),
+    ]);
+    for (const id of batchIds) evictDetailCache(ctx, id);
+  }
+  return json({ banned: true, deleted: batchIds.length, remaining: Math.max(0, allIds.length - batchIds.length) });
 }

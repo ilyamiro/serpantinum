@@ -5,10 +5,12 @@ import BrowserOnly from '@docusaurus/BrowserOnly';
 import AuthBar from '@site/src/components/Presets/AuthBar';
 import AuthorLeaderboard from '@site/src/components/Presets/AuthorLeaderboard';
 import FreshPicks, {useFreshPicks} from '@site/src/components/Presets/FreshPicks';
+import Modal from '@site/src/components/Presets/Modal';
 import PresetCard from '@site/src/components/Presets/PresetCard';
 import {useExploreGaps, useExplorePicks, withExplorePicks} from '@site/src/components/Presets/explore';
 import {
   apiFetch,
+  banUser,
   errorText,
   usePresetsApi,
   useTopTags,
@@ -19,6 +21,7 @@ import {
 import {
   fetchBrowsePage,
   getCachedBrowsePage,
+  invalidateBrowseCaches,
   preloadViewRoute,
   rememberSummaries,
 } from '@site/src/components/Presets/cache';
@@ -115,6 +118,9 @@ function Browse(): ReactNode {
   const [loading, setLoading] = useState(!restored);
   const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
+  const [banTarget, setBanTarget] = useState<string | null>(null);
+  const [banning, setBanning] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
   const requestRef = useRef(0);
   const skipFetchRef = useRef<string | null>(null);
@@ -263,7 +269,28 @@ function Browse(): ReactNode {
     syncParam('by', nextSort === 'downloads' ? '' : nextSort);
   }, []);
 
-  const mine = Boolean(session.me && author === session.me.login);
+  const mine = Boolean(session.me && author.toLowerCase() === session.me.login.toLowerCase());
+
+  const submitBan = async () => {
+    if (!banTarget) return;
+    setBanning(true);
+    setNotice('');
+    setError('');
+    try {
+      const result = await banUser(base, banTarget);
+      invalidateBrowseCaches();
+      setNotice(
+        result.deleted > 0
+          ? `Banned ${banTarget} and deleted ${result.deleted} ${result.deleted === 1 ? 'preset' : 'presets'}.`
+          : `Banned ${banTarget}.`,
+      );
+      setReloadKey((key) => key + 1);
+    } catch (err) {
+      setError(errorText(err));
+    }
+    setBanTarget(null);
+    setBanning(false);
+  };
 
   const toggleMine = () => {
     if (!session.signedIn || !session.me) {
@@ -501,12 +528,19 @@ function Browse(): ReactNode {
         />
       ) : (
         <>
+          {notice && <div className={`${styles.notice} ${styles.noticeOk}`}>{notice}</div>}
+
           {author && !mine && (
             <div className={styles.filterNote}>
               <span>Showing presets by {author}</span>
               <button type="button" className={styles.button} onClick={() => selectAuthor('')}>
                 Clear
               </button>
+              {session.me?.isAdmin && (
+                <button type="button" className={styles.buttonDanger} onClick={() => setBanTarget(author)}>
+                  Ban user
+                </button>
+              )}
             </div>
           )}
 
@@ -554,6 +588,22 @@ function Browse(): ReactNode {
             {fresh.length > 0 && <FreshPicks base={base} items={fresh} />}
           </div>
         </>
+      )}
+      {banTarget && (
+        <Modal title={`Ban ${banTarget}?`} onClose={() => setBanTarget(null)}>
+          <p className={styles.meta}>
+            {banTarget} will be blocked from posting new presets, liking, and commenting, and all of their existing
+            presets will be deleted permanently. They will still be able to browse and download presets.
+          </p>
+          <div className={styles.modalActions}>
+            <button type="button" className={styles.button} onClick={() => setBanTarget(null)}>
+              Cancel
+            </button>
+            <button type="button" className={styles.buttonDanger} disabled={banning} onClick={submitBan}>
+              Ban user
+            </button>
+          </div>
+        </Modal>
       )}
     </div>
   );

@@ -192,4 +192,25 @@ describe("GitHubStorage", () => {
     await storage().remove("abc123def4");
     expect(calls.some((c) => c.url.endsWith("/git/commits") && c.method === "POST")).toBe(true);
   });
+
+  it("removes multiple presets in a single commit", async () => {
+    const calls = mockGitHub((c) => {
+      if (c.method === "GET" && c.url.endsWith("/releases/tags/p-first12345")) return jsonResponse({ id: 11 });
+      if (c.method === "GET" && c.url.endsWith("/releases/tags/p-second6789")) return jsonResponse({ id: 22 });
+      return happyPath(c, null, { refCalls: 0, failPatches: 0 });
+    });
+    await storage().removeMany(["first12345", "second6789"]);
+    const commits = calls.filter((c) => c.method === "POST" && c.url.endsWith("/git/commits"));
+    expect(commits).toHaveLength(1);
+    const tree = calls.find((c) => c.url.endsWith("/git/trees"))!;
+    expect(tree.body.tree.map((t: any) => t.path)).toEqual([
+      "presets/first12345/preset.json",
+      "presets/first12345/preview.jpg",
+      "presets/second6789/preset.json",
+      "presets/second6789/preview.jpg",
+    ]);
+    expect(tree.body.tree.every((t: any) => t.sha === null)).toBe(true);
+    expect(calls.some((c) => c.method === "DELETE" && c.url.endsWith("/releases/11"))).toBe(true);
+    expect(calls.some((c) => c.method === "DELETE" && c.url.endsWith("/releases/22"))).toBe(true);
+  });
 });
