@@ -1,9 +1,16 @@
 {
   "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",
   "logo": {
-    "type": "command-raw",
-    "source": "/bin/sh -c 'python3 \"$HOME/.config/fastfetch/logo.py\" --raw'",
-    "height": 22
+    "type": "file",
+    "source": "$HOME/.config/fastfetch/serpantinum.txt",
+    "color": {
+      "1": "{{colors.primary.default.hex}}"
+    },
+    "padding": {
+      "top": 1,
+      "left": 2,
+      "right": 2
+    }
   },
   "display": {
     "separator": " : "
@@ -17,41 +24,41 @@
       "type": "chassis",
       "key": "  󰇺 Chassis",
       "format": "{1} {2} {3}",
-      "keyColor": "blue"
+      "keyColor": "{{colors.primary.default.hex}}"
     },
     {
       "type": "os",
-      "key": "   Distribution",
+      "key": "  \uf17c Distribution",
       "format": "{2}",
-      "keyColor": "cyan"
+      "keyColor": "{{colors.primary.default.hex}}"
     },
     {
       "type": "kernel",
-      "key": "   Kernel",
+      "key": "  \uf013 Kernel",
       "format": "{2}",
-      "keyColor": "red"
+      "keyColor": "{{colors.tertiary.default.hex}}"
     },
     {
       "type": "packages",
       "key": "  󰏗 Packages",
-      "keyColor": "green"
+      "keyColor": "{{colors.secondary.default.hex}}"
     },
     {
       "type": "display",
       "key": "  󰍹 Display",
       "format": "{1}x{2} @ {3}Hz [{7}]",
-      "keyColor": "green"
+      "keyColor": "{{colors.secondary.default.hex}}"
     },
     {
       "type": "terminal",
-      "key": "   Terminal",
-      "keyColor": "yellow"
+      "key": "  \uf120 Terminal",
+      "keyColor": "{{colors.inverse_primary.default.hex}}"
     },
     {
       "type": "wm",
-      "key": "   Compositor",
+      "key": "  \uf2d0 Compositor",
       "format": "{2}",
-      "keyColor": "yellow"
+      "keyColor": "{{colors.inverse_primary.default.hex}}"
     },
     {
       "type": "custom",
@@ -60,8 +67,11 @@
     "break",
     {
       "type": "title",
-      "key": "  ",
-      "format": "{6} {7} {8}"
+      "key": "  \uf007 ",
+      "format": "{6} {7} {8}",
+      "color": {
+        "user": "{{colors.primary.default.hex}}"
+      }
     },
     {
       "type": "custom",
@@ -70,29 +80,29 @@
     {
       "type": "cpu",
       "format": "{1}",
-      "key": "   Processor",
-      "keyColor": "blue"
+      "key": "  \uf2db Processor",
+      "keyColor": "{{colors.primary.default.hex}}"
     },
     {
       "type": "gpu",
       "format": "{1} {2}",
       "key": "  󰊴 Graphics",
-      "keyColor": "cyan"
+      "keyColor": "{{colors.tertiary.default.hex}}"
     },
     {
       "type": "memory",
       "key": "  󰍛 Memory ",
-      "keyColor": "magenta"
+      "keyColor": "{{colors.secondary.default.hex}}"
     },
     {
       "type": "battery",
-      "key": "   Battery ",
-      "keyColor": "yellow"
+      "key": "  \uf240 Battery ",
+      "keyColor": "{{colors.inverse_primary.default.hex}}"
     },
     {
       "type": "uptime",
       "key": "  󱫐 Uptime ",
-      "keyColor": "red"
+      "keyColor": "{{colors.primary.default.hex}}"
     },
     {
       "type": "custom",
