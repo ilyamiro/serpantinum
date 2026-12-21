@@ -14,8 +14,8 @@
       "output": "$XDG_CONFIG_HOME/fastfetch/serpantinum.jsonc"
     },
     {
-      "input": "logo.py",
-      "output": "$XDG_CONFIG_HOME/fastfetch/logo.py"
+      "input": "serpantinum.txt",
+      "output": "$XDG_CONFIG_HOME/fastfetch/serpantinum.txt"
     }
   ]
 }
