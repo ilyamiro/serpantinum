@@ -15,7 +15,6 @@ Scope {
         opacity: 0.55
         blockInput: true
         namespace: "serpantinum-polkit-dim"
-        onClicked: PolkitService.cancel()
     }
 
     ShellOverlayWindow {
@@ -28,9 +27,7 @@ Scope {
         overlayOpen: PolkitService.isActive
         visible: PolkitService.isActive
         exclusiveKeyboardFocus: true
-        dismissOnOutsideClick: true
         focusTarget: passwordInput
-        onOutsideClicked: PolkitService.cancel()
         onEscapeDismissed: PolkitService.cancel()
         onOverlayOpenChanged: {
             if (overlayOpen) {
