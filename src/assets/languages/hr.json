@@ -414,7 +414,8 @@
       },
       "temperature": {
         "title": "Temperatura boje",
-        "desc": "Prilagodite intenzitet temperature boje"
+        "desc": "Prilagodite intenzitet temperature boje",
+        "desc_auto": "Postavite koliko topao zaslon postaje noću"
       },
       "uiscale": {
         "title": "Skaliranje sučelja",

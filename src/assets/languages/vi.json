@@ -414,7 +414,8 @@
       },
       "temperature": {
         "title": "Nhiệt độ màu",
-        "desc": "Điều chỉnh độ mạnh của nhiệt độ màu"
+        "desc": "Điều chỉnh độ mạnh của nhiệt độ màu",
+        "desc_auto": "Đặt mức độ ấm của màn hình vào ban đêm"
       },
       "uiscale": {
         "title": "Tỷ lệ giao diện",

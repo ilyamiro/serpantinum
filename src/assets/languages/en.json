@@ -414,7 +414,8 @@
       },
       "temperature": {
         "title": "Color temperature",
-        "desc": "Adjust the color temperature strength"
+        "desc": "Adjust the color temperature strength",
+        "desc_auto": "Set how warm the screen gets at night"
       },
       "uiscale": {
         "title": "UI scale",

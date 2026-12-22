@@ -414,7 +414,8 @@
       },
       "temperature": {
         "title": "Temperatura de color",
-        "desc": "Ajustar la intensidad de la temperatura de color"
+        "desc": "Ajustar la intensidad de la temperatura de color",
+        "desc_auto": "Ajustar la calidez de la pantalla por la noche"
       },
       "uiscale": {
         "title": "Escala de la interfaz",

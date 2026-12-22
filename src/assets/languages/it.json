@@ -414,7 +414,8 @@
       },
       "temperature": {
         "title": "Temperatura colore",
-        "desc": "Modifica la temperatura del colore"
+        "desc": "Modifica la temperatura del colore",
+        "desc_auto": "Imposta quanto diventa calda la tonalità dello schermo di notte"
       },
       "uiscale": {
         "title": "Scala UI",

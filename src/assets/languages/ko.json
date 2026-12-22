@@ -414,7 +414,8 @@
       },
       "temperature": {
         "title": "색온도",
-        "desc": "색온도 강도를 조절합니다"
+        "desc": "색온도 강도를 조절합니다",
+        "desc_auto": "밤에 화면 색이 얼마나 따뜻해질지 설정합니다"
       },
       "uiscale": {
         "title": "UI 배율",

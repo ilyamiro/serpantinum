@@ -216,7 +216,7 @@ Rectangle {
                     baseColor: Qt.alpha(ThemeBackend.surface1, 0.35)
                     icon: "󰔏"
                     title: I18n.t("guide.display.temperature.title")
-                    description: I18n.t("guide.display.temperature.desc")
+                    description: monDelegate.filterAuto ? I18n.t("guide.display.temperature.desc_auto") : I18n.t("guide.display.temperature.desc")
 
                     Draggable {
                         id: temperatureSlider

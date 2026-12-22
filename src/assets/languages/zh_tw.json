@@ -414,7 +414,8 @@
       },
       "temperature": {
         "title": "色溫",
-        "desc": "調整色溫強度"
+        "desc": "調整色溫強度",
+        "desc_auto": "設定夜間螢幕的暖色程度"
       },
       "uiscale": {
         "title": "UI 縮放",
