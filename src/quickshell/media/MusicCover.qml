@@ -201,6 +201,8 @@ Item {
                         layer.effect: MultiEffect {
                             maskEnabled: true
                             maskSource: maskRect
+                            maskThresholdMin: 0.5
+                            maskSpreadAtMin: 1.0
                         }
 
                         Item {
