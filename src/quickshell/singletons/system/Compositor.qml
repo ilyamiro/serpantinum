@@ -348,8 +348,6 @@ Item {
         return false;
     }
 
-    // indexOffset: workspaces before this output's block when numbering per monitor,
-    // so ids are compared against the count as positions inside the block
     function workspaceCountFor(outputName, fallbackCount, indexOffset) {
         let rev = root.workspacesRevision;
         if (rev < 0) return 2;
