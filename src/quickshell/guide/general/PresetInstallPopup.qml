@@ -28,6 +28,7 @@ ShellOverlayWindow {
     property bool applyAfterInstall: false
     property bool applying: false
     readonly property bool working: popup.busy || popup.applying
+    readonly property bool showProgress: CommunityPresets.installProgress >= 0
 
     function cancel() {
         if (popup.working) return;
@@ -568,9 +569,12 @@ ShellOverlayWindow {
 
                 RowLayout {
                     anchors.centerIn: parent
+                    width: popup.showProgress ? parent.width : implicitWidth
+                    layoutDirection: I18n.layoutDirection
                     spacing: popup.s(12)
                     opacity: popup.working ? 1.0 : 0.0
                     visible: opacity > 0.01
+                    Behavior on width { NumberAnimation { duration: 420; easing.type: Easing.OutCubic } }
                     Behavior on opacity { NumberAnimation { duration: 260; easing.type: Easing.OutCubic } }
 
                     LoaderIcon {
@@ -581,12 +585,54 @@ ShellOverlayWindow {
                         morphSpeed: 1.2
                     }
 
-                    Text {
-                        text: popup.applying ? I18n.t("guide.general.presets.community.install.applying", "Applying preset") : I18n.t("guide.general.presets.community.installing", "Installing")
-                        color: ThemeBackend.text
-                        font.family: ThemeBackend.fontFamily
-                        font.pixelSize: popup.s(14)
-                        font.bold: true
+                    ColumnLayout {
+                        Layout.fillWidth: true
+                        spacing: popup.s(6)
+
+                        RowLayout {
+                            Layout.fillWidth: true
+                            layoutDirection: I18n.layoutDirection
+                            spacing: popup.s(12)
+
+                            Text {
+                                Layout.fillWidth: true
+                                text: popup.applying ? I18n.t("guide.general.presets.community.install.applying", "Applying preset") : I18n.t("guide.general.presets.community.installing", "Installing")
+                                color: ThemeBackend.text
+                                font.family: ThemeBackend.fontFamily
+                                font.pixelSize: popup.s(14)
+                                font.bold: true
+                                horizontalAlignment: I18n.textAlignment
+                            }
+
+                            Text {
+                                visible: popup.showProgress
+                                text: Math.round(CommunityPresets.installProgress * 100) + "%"
+                                color: ThemeBackend.subtext0
+                                font.family: ThemeBackend.fontFamily
+                                font.pixelSize: popup.s(12)
+                                font.features: { "tnum": 1 }
+                            }
+                        }
+
+                        Rectangle {
+                            Layout.fillWidth: true
+                            Layout.preferredHeight: popup.s(8)
+                            visible: popup.showProgress
+                            radius: height / 2
+                            color: ThemeBackend.surface0
+
+                            Rectangle {
+                                anchors.left: I18n.rtl ? undefined : parent.left
+                                anchors.right: I18n.rtl ? parent.right : undefined
+                                height: parent.height
+                                width: Math.max(height, parent.width * fraction)
+                                radius: parent.radius
+                                color: ThemeBackend.mauve
+
+                                property real fraction: Math.max(0, CommunityPresets.installProgress)
+                                Behavior on fraction { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
+                            }
+                        }
                     }
                 }
             }
