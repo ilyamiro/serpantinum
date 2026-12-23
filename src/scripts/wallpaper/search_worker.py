@@ -268,6 +268,9 @@ def iter_wallhaven_results(query, run_dir, status_out, max_results=0):
                 "height": 0,
                 "title": "",
             }
+        else:
+            if proc.wait() != 0 and emitted == 0:
+                status_out["state"] = "error"
     except (OSError, ValueError):
         if emitted == 0:
             status_out["state"] = "error"
