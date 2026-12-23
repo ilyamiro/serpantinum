@@ -1751,7 +1751,8 @@
       },
       "temperature": {
         "title": "Temperatura barwowa",
-        "desc": "Dostosuj intensywność temperatury barwowej"
+        "desc": "Dostosuj intensywność temperatury barwowej",
+        "desc_auto": "Ustaw, jak ciepłe barwy ma ekran w nocy"
       },
       "uiscale": {
         "title": "Skalowanie interfejsu",

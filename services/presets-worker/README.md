@@ -73,7 +73,7 @@ Base `/v1`, JSON, CORS for `ALLOWED_ORIGINS`. Auth: `Authorization: Bearer <sess
 | `GET /auth/callback` | - | Creates a 30-day session (SHA-256 stored), redirects to `return#session=<token>` |
 | `POST /auth/logout` | yes | |
 | `GET /auth/dev-login?login=&return=` | - | dev only |
-| `POST /admin/presets/:id/hide\|unhide`, `POST /admin/users/:login/ban\|unban` | admin | |
+| `POST /admin/presets/:id/hide\|unhide`, `POST /admin/users/:login/ban\|unban` | admin | `ban` also hides and deletes the user's presets in batches of 6, returning `{ banned, deleted, remaining }`; repeat while `remaining > 0` |
 
 Uploads are limited to: JPEG preview <= 600 KB and <= 1920x1200, font <= 10 MB (TrueType, OpenType or a collection, checked by header), JPEG wallpaper <= 10 MB and <= 3840x3840, `preset` <= 256 KB, video <= 50 MB (MP4, MOV, WebM or MKV, checked by header), transparent PNG overlay <= 1.5 MB and no larger than the preview. Video widget clips (`clip-0`..`clip-9`, referenced by `wClip` on `video` widgets) are <= 10 MB each (MP4, MOV, WebM or MKV, checked by header) and have their own quota of 100 MB per rolling 24 h (`quota_clip`, tracked in `uploads.clip_bytes`). Image and video presets have separate quotas per author: 100 live image presets and 10 image uploads per rolling 24 h; 25 live video presets, 2 video uploads and 100 MB of video per rolling 24 h (`quota_video`, tracked in `uploads.video_bytes`). `/me` reports `live`/`today`, `liveVideo`/`videosToday`/`videoToday`, `clipToday` and their `max*` limits. Uploads also require GitHub accounts at least 30 days old. The stored `preset.json` is always the re-sanitized version.
 

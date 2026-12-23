@@ -11,6 +11,7 @@ import MoreFromAuthor from '@site/src/components/Presets/MoreFromAuthor';
 import PreviewCarousel from '@site/src/components/Presets/PreviewCarousel';
 import {
   apiFetch,
+  banUser,
   errorText,
   formatCount,
   personalizeDetail,
@@ -62,7 +63,7 @@ function View(): ReactNode {
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
   const [hint, setHint] = useState(false);
-  const [dialog, setDialog] = useState<'report' | 'delete' | null>(null);
+  const [dialog, setDialog] = useState<'report' | 'delete' | 'ban' | null>(null);
   const [reason, setReason] = useState('');
   const [busy, setBusy] = useState(false);
   const [burst, setBurst] = useState(0);
@@ -255,7 +256,31 @@ function View(): ReactNode {
     setBusy(false);
   };
 
+  const submitBan = async () => {
+    if (!detail) return;
+    const login = detail.author.login;
+    setBusy(true);
+    try {
+      const result = await banUser(base, login);
+      invalidatePresetDetail(detail.id);
+      invalidateBrowseCaches();
+      setDetail(null);
+      setSummary(null);
+      setMessage(
+        result.deleted > 0
+          ? `Banned ${login} and deleted ${result.deleted} ${result.deleted === 1 ? 'preset' : 'presets'}.`
+          : `Banned ${login}.`,
+      );
+      setError(`This preset was removed because ${login} was banned.`);
+    } catch (err) {
+      setMessage(errorText(err));
+    }
+    setDialog(null);
+    setBusy(false);
+  };
+
   const canDelete = !!detail && (detail.mine || !!session.me?.isAdmin);
+  const canBan = !!detail && !!session.me?.isAdmin && !detail.mine;
   const isVideo = Boolean(detail ? detail.videoUrl : display?.video);
 
   const sideRef = useRef<HTMLDivElement>(null);
@@ -485,6 +510,11 @@ function View(): ReactNode {
                       Delete
                     </button>
                   )}
+                  {canBan && (
+                    <button type="button" className={styles.buttonDanger} onClick={() => setDialog('ban')}>
+                      Ban user
+                    </button>
+                  )}
                 </div>
               )}
             </div>
@@ -531,6 +561,23 @@ function View(): ReactNode {
             </button>
             <button type="button" className={styles.buttonDanger} disabled={busy} onClick={submitDelete}>
               Delete
+            </button>
+          </div>
+        </Modal>
+      )}
+
+      {dialog === 'ban' && display && (
+        <Modal title={`Ban ${display.author.login}?`} onClose={() => setDialog(null)}>
+          <p className={styles.meta}>
+            {display.author.login} will be blocked from posting new presets, liking, and commenting, and all of their
+            existing presets will be deleted permanently. They will still be able to browse and download presets.
+          </p>
+          <div className={styles.modalActions}>
+            <button type="button" className={styles.button} onClick={() => setDialog(null)}>
+              Cancel
+            </button>
+            <button type="button" className={styles.buttonDanger} disabled={busy} onClick={submitBan}>
+              Ban user
             </button>
           </div>
         </Modal>

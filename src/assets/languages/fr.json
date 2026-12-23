@@ -414,7 +414,8 @@
       },
       "temperature": {
         "title": "Température de couleur",
-        "desc": "Ajuster l'intensité de la température de couleur"
+        "desc": "Ajuster l'intensité de la température de couleur",
+        "desc_auto": "Définir la chaleur des couleurs de l'écran la nuit"
       },
       "uiscale": {
         "title": "Échelle de l'interface",

@@ -19,7 +19,8 @@ CompositorStateBase {
         Quickshell.execDetached(["swaymsg", "workspace", "number", String(index + 1)]);
     }
 
-    onCoreState: state => {
+    onCoreState: json => {
+        let state = JSON.parse(json);
         root.applyWorkspaces(state.workspaces);
         if (root.assign("windows", Array.isArray(state.windows) ? state.windows : [])) root.windowsUpdated();
         if (state.keyboard) {

@@ -414,7 +414,8 @@
       },
       "temperature": {
         "title": "色温",
-        "desc": "调整色温强度"
+        "desc": "调整色温强度",
+        "desc_auto": "设置夜间屏幕的暖色程度"
       },
       "uiscale": {
         "title": "界面缩放",

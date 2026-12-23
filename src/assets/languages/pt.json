@@ -414,7 +414,8 @@
       },
       "temperature": {
         "title": "Temperatura de cor",
-        "desc": "Ajusta a intensidade da temperatura de cor"
+        "desc": "Ajusta a intensidade da temperatura de cor",
+        "desc_auto": "Define o quão quente a tela fica à noite"
       },
       "uiscale": {
         "title": "Escala da UI",

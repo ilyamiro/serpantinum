@@ -414,7 +414,8 @@
       },
       "temperature": {
         "title": "Farbtemperatur",
-        "desc": "Stärke der Farbtemperatur anpassen"
+        "desc": "Stärke der Farbtemperatur anpassen",
+        "desc_auto": "Festlegen, wie warm der Bildschirm nachts wird"
       },
       "uiscale": {
         "title": "UI-Skalierung",

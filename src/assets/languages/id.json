@@ -414,7 +414,8 @@
       },
       "temperature": {
         "title": "Suhu warna",
-        "desc": "Sesuaikan kekuatan suhu warna"
+        "desc": "Sesuaikan kekuatan suhu warna",
+        "desc_auto": "Atur seberapa hangat warna layar pada malam hari"
       },
       "uiscale": {
         "title": "Skala antarmuka",

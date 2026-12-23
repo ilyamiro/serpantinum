@@ -208,60 +208,42 @@ Rectangle {
                     }
                 },
 
-                Item {
-                    id: tempSectionWrapper
-                    Layout.fillWidth: true
-                    property bool isOpen: !monDelegate.filterAuto
-                    clip: true
-                    visible: implicitHeight > 0
-                    opacity: isOpen ? 1.0 : 0.0
-                    property real openProgress: isOpen ? 1 : 0
-                    implicitHeight: tempInnerBox.implicitHeight * openProgress
+                SettingsRow {
+                    rootObj: monDelegate.rootObj
+                    settingId: "display_gamma_temp_" + monDelegate.monName
+                    section: monDelegate.monName
+                    searchKeywords: "display color temperature kelvin warm night light blue light gamma " + monDelegate.monName
+                    baseColor: Qt.alpha(ThemeBackend.surface1, 0.35)
+                    icon: "󰔏"
+                    title: I18n.t("guide.display.temperature.title")
+                    description: monDelegate.filterAuto ? I18n.t("guide.display.temperature.desc_auto") : I18n.t("guide.display.temperature.desc")
 
-                    Behavior on opacity { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
-                    Behavior on openProgress { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
-
-                    SettingsRow {
-                        id: tempInnerBox
-                        anchors.left: parent.left
-                        anchors.right: parent.right
-                        anchors.top: parent.top
-                        rootObj: monDelegate.rootObj
-                        settingId: "display_gamma_temp_" + monDelegate.monName
-                        section: monDelegate.monName
-                        searchKeywords: "display color temperature kelvin warm night light blue light gamma " + monDelegate.monName
-                        baseColor: Qt.alpha(ThemeBackend.surface1, 0.35)
-                        icon: "󰔏"
-                        title: I18n.t("guide.display.temperature.title")
-                        description: I18n.t("guide.display.temperature.desc")
-
-                        Draggable {
-                            id: temperatureSlider
-                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            Layout.rightMargin: rootObj.s(8)
-                            implicitWidth: rootObj.s(220)
-                            implicitHeight: rootObj.s(18)
-                            from: 0
-                            to: 100
-                            stepSize: 1
-                            defaultValue: 50
-                            showValueBubble: true
-                            valueFormatter: function(v) { return Math.round(v).toString() }
-                            value: monDelegate.currentTemp
-                            backgroundColor: ThemeBackend.surface0
-                            accentColor: ThemeBackend.mauve
-                            handleColor: ThemeBackend.text
-                            handleBorderColor: ThemeBackend.mantle
-                            onMoved: function(val) {
-                                let rounded = Math.round(val);
-                                if (monDelegate.currentTemp !== rounded) {
-                                    monDelegate.currentTemp = rounded;
-                                    monDelegate.tab.updateMonitorSettingDebounced(monDelegate.monName, rounded);
-                                }
+                    Draggable {
+                        id: temperatureSlider
+                        Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                        Layout.rightMargin: rootObj.s(8)
+                        implicitWidth: rootObj.s(220)
+                        implicitHeight: rootObj.s(18)
+                        from: 0
+                        to: 100
+                        stepSize: 1
+                        defaultValue: 50
+                        showValueBubble: true
+                        valueFormatter: function(v) { return Math.round(v).toString() }
+                        value: monDelegate.currentTemp
+                        backgroundColor: ThemeBackend.surface0
+                        accentColor: ThemeBackend.mauve
+                        handleColor: ThemeBackend.text
+                        handleBorderColor: ThemeBackend.mantle
+                        onMoved: function(val) {
+                            let rounded = Math.round(val);
+                            if (monDelegate.currentTemp !== rounded) {
+                                monDelegate.currentTemp = rounded;
+                                monDelegate.tab.updateMonitorSettingDebounced(monDelegate.monName, rounded);
                             }
-                            onDragFinished: {
-                                monDelegate.tab.flushMonitorSetting(monDelegate.monName);
-                            }
+                        }
+                        onDragFinished: {
+                            monDelegate.tab.flushMonitorSetting(monDelegate.monName);
                         }
                     }
                 }

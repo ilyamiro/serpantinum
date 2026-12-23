@@ -21,6 +21,18 @@ MARK_DISABLED = "serpantinum-disabled: "
 HEADER_RE = re.compile(r"^\[(.*)\]\s*(?:[#;].*)?$")
 STATE_VERSION = 1
 MATUGEN_TIMEOUT = 60
+TERMINAL_FALLBACKS = {
+    "term_green": "primary",
+    "term_yellow": "tertiary",
+    "term_blue": "secondary",
+    "term_magenta": "primary_container",
+    "term_cyan": "secondary_container",
+    "term_bright_green": "primary_fixed",
+    "term_bright_yellow": "tertiary_fixed",
+    "term_bright_blue": "secondary_fixed",
+    "term_bright_magenta": "inverse_primary",
+    "term_bright_cyan": "tertiary_container",
+}
 EXTRA_BIN_DIRS = (
     "~/.local/bin",
     "~/.nix-profile/bin",
@@ -1032,7 +1044,18 @@ def toml_str(value):
     return json.dumps(str(value), ensure_ascii=False)
 
 
-def render(ctx, jobs, stage):
+def render_palette(ctx, palette):
+    colors = palette["colors"]
+    missing = {k: colors[v] for k, v in TERMINAL_FALLBACKS.items() if k not in colors and v in colors}
+    if not missing:
+        return ctx.palette
+    path = ctx.run_work / "render-palette.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    atomic_write(path, json.dumps(dict(palette, colors=dict(colors, **missing))).encode(), sync=False)
+    return path
+
+
+def render(ctx, jobs, stage, palette):
     if not jobs:
         return {}
     if stage.exists():
@@ -1048,7 +1071,7 @@ def render(ctx, jobs, stage):
     config_path.write_text("\n".join(config), encoding="utf-8")
     try:
         proc = subprocess.run(
-            [ctx.matugen, "-c", str(config_path), "json", str(ctx.palette)],
+            [ctx.matugen, "-c", str(config_path), "json", str(palette)],
             stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT,
             timeout=MATUGEN_TIMEOUT,
@@ -1064,7 +1087,7 @@ def render(ctx, jobs, stage):
     app_ids = sorted({j["app"] for j in jobs})
     if code != 0 and len(app_ids) > 1:
         for app_id in app_ids:
-            errors.update(render(ctx, [j for j in jobs if j["app"] == app_id], stage / ("isolate-" + app_id)))
+            errors.update(render(ctx, [j for j in jobs if j["app"] == app_id], stage / ("isolate-" + app_id), palette))
         return errors
     if code != 0:
         errors[jobs[0]["app"]] = summarize_error(message)
@@ -1237,7 +1260,7 @@ def _apply(ctx, enabled_override, mode, force, only, color_scheme=False):
             jobs.append(job)
             plans[app.id]["jobs"].append(job)
     try:
-        errors = render(ctx, jobs, stage) if jobs else {}
+        errors = render(ctx, jobs, stage, render_palette(ctx, palette)) if jobs else {}
     except AppError as exc:
         errors = {job["app"]: str(exc) for job in jobs}
     for app in targets:

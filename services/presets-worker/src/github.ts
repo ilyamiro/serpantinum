@@ -131,20 +131,26 @@ export class GitHubStorage implements Storage {
   }
 
   async remove(id: string): Promise<void> {
-    const tag = `p-${id}`;
-    const release = await this.call("GET", this.repoUrl(`/releases/tags/${tag}`), undefined, [404]);
-    if (release.status !== 404 && typeof release.id === "number") {
-      await this.deleteRelease(release.id, tag);
-    } else {
-      await this.call("DELETE", this.repoUrl(`/git/refs/tags/${tag}`), undefined, [404, 422]);
+    await this.removeMany([id]);
+  }
+
+  async removeMany(ids: string[]): Promise<void> {
+    if (ids.length === 0) return;
+    for (const id of ids) {
+      const tag = `p-${id}`;
+      const release = await this.call("GET", this.repoUrl(`/releases/tags/${tag}`), undefined, [404]);
+      if (release.status !== 404 && typeof release.id === "number") {
+        await this.deleteRelease(release.id, tag);
+      } else {
+        await this.call("DELETE", this.repoUrl(`/git/refs/tags/${tag}`), undefined, [404, 422]);
+      }
     }
-    await this.commit(
-      [
-        { path: `presets/${id}/preset.json`, content: null },
-        { path: `presets/${id}/preview.jpg`, content: null },
-      ],
-      `remove preset ${id}`,
-    );
+    const changes = ids.flatMap((id) => [
+      { path: `presets/${id}/preset.json`, content: null },
+      { path: `presets/${id}/preview.jpg`, content: null },
+    ]);
+    const message = ids.length === 1 ? `remove preset ${ids[0]}` : `remove ${ids.length} presets`;
+    await this.commit(changes, message);
   }
 
   private async commit(changes: FileChange[], message: string): Promise<void> {

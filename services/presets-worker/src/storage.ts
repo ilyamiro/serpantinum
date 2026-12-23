@@ -34,6 +34,7 @@ export interface Storage {
   assetUrl(id: string, file: string): string;
   publish(input: PublishInput): Promise<void>;
   remove(id: string): Promise<void>;
+  removeMany(ids: string[]): Promise<void>;
 }
 
 export class LocalStorage implements Storage {
@@ -81,6 +82,10 @@ export class LocalStorage implements Storage {
     for (const file of [...IMAGE_FILES, ...CLIP_FILES, OVERLAY_FILE, ...LOCK_PREVIEW_FILES, ...FONT_FILES]) await this.kv.delete(`releases/p-${id}/${file}`);
     await this.kv.delete(`presets/${id}/preset.json`);
     await this.kv.delete(`presets/${id}/preview.jpg`);
+  }
+
+  async removeMany(ids: string[]): Promise<void> {
+    for (const id of ids) await this.remove(id);
   }
 
   private async putLarge(key: string, data: Uint8Array): Promise<void> {

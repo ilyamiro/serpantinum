@@ -414,7 +414,8 @@
       },
       "temperature": {
         "title": "Rəng temperaturu",
-        "desc": "Rəng temperaturunun təsir gücünü tənzimlə"
+        "desc": "Rəng temperaturunun təsir gücünü tənzimlə",
+        "desc_auto": "Gecə ekranın nə qədər isti rəngə keçəcəyini tənzimlə"
       },
       "uiscale": {
         "title": "İnterfeysin miqyası",

@@ -731,7 +731,7 @@ GuideTab {
     }
 
     function applyPreset(preset) {
-        if (preset && !preset.isSystem) preset = presets.find(p => p.id === preset.id) || preset;
+        if (preset) preset = (preset.isSystem ? systemPresets : presets).find(p => p.id === preset.id) || preset;
         if (!preset || !preset.settings) return;
         abortAllCaptures();
         let settings = preset.isSystem ? CommunityPresets.mergeSettings(Config.rawSettings || {}, preset.settings) : preset.settings;

@@ -414,7 +414,8 @@
       },
       "temperature": {
         "title": "Kleurtemperatuur",
-        "desc": "Pas de sterkte van de kleurtemperatuur aan"
+        "desc": "Pas de sterkte van de kleurtemperatuur aan",
+        "desc_auto": "Stel in hoe warm het scherm 's nachts wordt"
       },
       "uiscale": {
         "title": "UI-schaal",

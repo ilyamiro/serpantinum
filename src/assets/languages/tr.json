@@ -414,7 +414,8 @@
       },
       "temperature": {
         "title": "Renk sıcaklığı",
-        "desc": "Renk sıcaklığı yoğunluğunu ayarlayın"
+        "desc": "Renk sıcaklığı yoğunluğunu ayarlayın",
+        "desc_auto": "Ekranın gece ne kadar sıcak tonlara geçeceğini ayarlayın"
       },
       "uiscale": {
         "title": "Arayüz ölçeği",

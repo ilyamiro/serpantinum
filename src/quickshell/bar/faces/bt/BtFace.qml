@@ -21,11 +21,11 @@ BarPillFaceBase {
     property bool showName: Boolean(readSetting("btShowName", "bt.showName", true))
 
     pillStyle: btStyle
-    pillVisibleCondition: !isDesktop
+    pillVisibleCondition: hasAdapter
     pillSourceComponent: root.isVertical ? sideButtonComponent : topButtonComponent
 
-    readonly property bool isDesktop: !SystemInfo.hasBatSupply
-    readonly property bool btWatchActive: !root.isDesktop && root.moduleActive
+    readonly property bool hasAdapter: isPreview || !!Bluetooth.defaultAdapter
+    readonly property bool btWatchActive: root.hasAdapter && root.moduleActive
     property string btStatus: isPreview ? "On" : "Off"
     property string btIcon: isPreview ? "🎧" : "󰂲"
     property string btDevice: isPreview ? "Headphones" : "Off"
@@ -207,7 +207,7 @@ BarPillFaceBase {
             accentColor: root.festiveFill(isActive ? (root.isCompact ? Qt.lighter(root.moduleAccent, 1.08) : root.moduleAccent) : (root.isCompact ? Qt.lighter(ThemeBackend.surface0, 1.18) : ThemeBackend.surface0), isActive)
             textColor: isActive ? ThemeBackend.base : (root.isCompact ? Qt.lighter(ThemeBackend.text, 1.05) : ThemeBackend.text)
 
-            property real targetWidth: (root.isDesktop || (!root.showIcon && !root.showName)) ? 0 : implicitWidth
+            property real targetWidth: (!root.hasAdapter || (!root.showIcon && !root.showName)) ? 0 : implicitWidth
             width: targetWidth
             Behavior on width { NumberAnimation { duration: 480; easing.type: Easing.OutQuint } }
 

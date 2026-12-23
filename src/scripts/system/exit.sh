@@ -1,5 +1,9 @@
 #!/usr/bin/env bash
 
+if [ "$1" != --detached ] && systemd-run --user --scope --quiet true &>/dev/null; then
+    exec systemd-run --user --scope --quiet bash "$0" --detached
+fi
+
 rm -f "${XDG_RUNTIME_DIR:-/tmp}/serpantinumd.lock" "${XDG_RUNTIME_DIR:-/tmp}/serpantinumd.pid" /tmp/serpantinumd.lock /tmp/serpantinumd.pid 2>/dev/null
 
 if command -v systemctl &>/dev/null; then
