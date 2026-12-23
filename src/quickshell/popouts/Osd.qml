@@ -236,8 +236,7 @@ PanelWindow {
     readonly property real menuMargin: isAttached ? 0 : s(20)
 
     readonly property real osdWidth: isVerticalLayout ? s(58) : s(296)
-    readonly property real verticalToggleHeight: Math.min(s(296), Math.ceil(verticalToggleTitle.implicitWidth) + verticalToggleControl.height + s(82))
-    property real osdHeight: isVerticalLayout ? (isToggleKind ? verticalToggleHeight : s(296)) : s(58)
+    property real osdHeight: isVerticalLayout ? (isToggleKind ? s(144) : s(296)) : s(58)
     Behavior on osdHeight {
         enabled: osdWindow.isVisible && osdContainer.animProgress > 0.5
         NumberAnimation { duration: 300; easing.type: Easing.OutQuint }
@@ -444,7 +443,6 @@ PanelWindow {
                 anchors.fill: parent
 
                 OsdIconButton {
-                    id: verticalToggleIcon
                     anchors.top: parent.top
                     anchors.topMargin: osdWindow.s(14)
                     anchors.horizontalCenter: parent.horizontalCenter
@@ -452,33 +450,8 @@ PanelWindow {
                 }
 
                 Item {
-                    anchors.top: verticalToggleIcon.bottom
-                    anchors.topMargin: osdWindow.s(12)
-                    anchors.bottom: verticalToggleControl.top
-                    anchors.bottomMargin: osdWindow.s(12)
-                    anchors.left: parent.left
-                    anchors.right: parent.right
-                    opacity: verticalToggleControl.opacity
-                    clip: true
-
-                    Text {
-                        id: verticalToggleTitle
-                        anchors.centerIn: parent
-                        width: Math.max(0, Math.min(implicitWidth, parent.height))
-                        rotation: -90
-                        text: osdWindow.toggleTitle
-                        font.family: ThemeBackend.fontFamily
-                        font.pixelSize: osdWindow.s(14)
-                        font.bold: true
-                        color: ThemeBackend.text
-                        elide: Text.ElideRight
-                    }
-                }
-
-                Item {
-                    id: verticalToggleControl
                     width: osdWindow.s(38)
-                    height: osdWindow.kind === "layout" ? osdWindow.s(26) : osdWindow.s(44)
+                    height: osdWindow.s(74)
                     anchors.bottom: parent.bottom
                     anchors.bottomMargin: osdWindow.s(14)
                     anchors.horizontalCenter: parent.horizontalCenter
@@ -490,7 +463,7 @@ PanelWindow {
                         cornerRadius: osdWindow.s(7)
                         horizontalPadding: osdWindow.s(4)
                         buttonText: osdWindow.toggleStatus
-                        textFontSize: osdWindow.s(12)
+                        textFontSize: osdWindow.s(14)
                         accentColor: osdWindow.toggleActiveColor
                         textColor: ThemeBackend.base
                         onClicked: osdWindow.triggerPrimaryAction()
