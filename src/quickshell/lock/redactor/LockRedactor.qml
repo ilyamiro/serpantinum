@@ -83,7 +83,7 @@ Scope {
                 readonly property string videoPath: win.backgroundIsVideo ? win.backgroundPath : ""
                 readonly property string wallpaperSource: {
                     if (win.customBackgroundActive && !win.backgroundIsVideo) {
-                        return "file://" + win.customBackgroundPath;
+                        return Caching.fileUrl(win.customBackgroundPath);
                     }
                     if (win.customBackgroundActive) {
                         return "";

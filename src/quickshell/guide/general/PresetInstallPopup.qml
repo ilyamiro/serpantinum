@@ -453,7 +453,7 @@ ShellOverlayWindow {
                     Image {
                         anchors.fill: parent
                         visible: popup.fileMode
-                        source: (popup.fileMode && popup.fileInfo && popup.fileInfo.wallpaper !== "") ? ("file://" + popup.fileInfo.dir + "/" + popup.fileInfo.wallpaper) : ""
+                        source: (popup.fileMode && popup.fileInfo && popup.fileInfo.wallpaper !== "") ? Caching.fileUrl(popup.fileInfo.dir + "/" + popup.fileInfo.wallpaper) : ""
                         sourceSize.width: 1200
                         sourceSize.height: 1200
                         fillMode: Image.PreserveAspectCrop
@@ -476,7 +476,7 @@ ShellOverlayWindow {
                                 y: modelData.y
                                 width: modelData.w
                                 height: modelData.h
-                                source: "file://" + popup.fileInfo.dir + "/" + modelData.file
+                                source: Caching.fileUrl(popup.fileInfo.dir + "/" + modelData.file)
                                 fillMode: Image.Stretch
                                 asynchronous: true
                                 cache: false

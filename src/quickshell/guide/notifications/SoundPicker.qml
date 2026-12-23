@@ -83,16 +83,7 @@ FilePicker {
                         Text {
                             Layout.fillWidth: true
                             horizontalAlignment: Text.AlignHCenter
-                            text: {
-                                if (soundPickerRoot.selectedFileName !== "") {
-                                    try {
-                                        return decodeURIComponent(soundPickerRoot.selectedFileName);
-                                    } catch (e) {
-                                        return soundPickerRoot.selectedFileName;
-                                    }
-                                }
-                                return I18n.t("guide.sound_picker.no_sound_selected", "No sound selected");
-                            }
+                            text: soundPickerRoot.selectedFileName !== "" ? soundPickerRoot.selectedFileName : I18n.t("guide.sound_picker.no_sound_selected", "No sound selected")
                             font.family: ThemeBackend.fontFamily
                             font.weight: Font.Bold
                             font.pixelSize: Scaler.s(14)

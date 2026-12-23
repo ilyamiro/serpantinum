@@ -1251,7 +1251,7 @@ HostedPanel {
 
     FolderListModel {
         id: srcModel
-        folder: "file://" + window.srcDir
+        folder: Caching.fileUrl(window.srcDir)
         nameFilters: ["*.jpg", "*.jpeg", "*.png", "*.webp", "*.gif", "*.bmp", "*.mp4", "*.mkv", "*.mov", "*.webm", "*.JPG", "*.JPEG", "*.PNG", "*.WEBP", "*.GIF", "*.BMP", "*.MP4", "*.MKV", "*.MOV", "*.WEBM"]
         caseSensitive: true
         showDirs: false
@@ -2279,7 +2279,7 @@ HostedPanel {
                         let player = window.ensurePreviewPlayer();
                         isPlayingVideo = true;
                         player.videoOutput = cardBodyLoader.item ? cardBodyLoader.item.previewOutput : null;
-                        player.source = delegateRoot.itemFileUrl !== "" ? delegateRoot.itemFileUrl : ("file://" + window.srcDir + "/" + window.getOriginalFileName(delegateRoot.safeFileName));
+                        player.source = delegateRoot.itemFileUrl !== "" ? delegateRoot.itemFileUrl : Caching.fileUrl(window.srcDir + "/" + window.getOriginalFileName(delegateRoot.safeFileName));
                         player.play();
                     }
                 }

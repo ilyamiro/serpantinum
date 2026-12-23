@@ -84,7 +84,7 @@ GuideModal {
             if (genSnap) return "file://" + genSnap;
         }
         if (p) {
-            return p.indexOf("://") !== -1 ? p : ("file://" + p);
+            return Caching.fileUrl(p);
         }
         return "";
     }

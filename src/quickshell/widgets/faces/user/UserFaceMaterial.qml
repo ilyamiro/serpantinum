@@ -146,7 +146,7 @@ Item {
                     size: width
                     cornerRadius: width / 2
                     imageRadius: width / 2
-                    source: SystemInfo.avatarPath !== "" ? "file://" + SystemInfo.avatarPath : ""
+                    source: Caching.fileUrl(SystemInfo.avatarPath)
                     backgroundColor: SystemInfo.avatarPath === "" ? ThemeBackend.surface1 : "transparent"
                     borderColor: Festive.decorations ? Qt.alpha(Festive.gold, 0.8) : Qt.alpha(ThemeBackend.text, 0.18)
                     borderWidth: Festive.decorations ? Math.max(1.5, root.u(2)) : 1

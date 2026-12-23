@@ -30,7 +30,7 @@ Item {
     readonly property bool isEmpty: root.textContent.trim() === ""
 
     FontLoader {
-        source: root.fontPath !== "" ? ("file://" + root.fontPath) : ""
+        source: Caching.fileUrl(root.fontPath)
     }
 
     Text {

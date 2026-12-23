@@ -29,7 +29,7 @@ Item {
     property real maxAspect: root.roundShape ? 1.0 : 50.0
     property bool isRound: root.roundShape
 
-    readonly property string videoSource: root.imagePath !== "" ? (root.imagePath.startsWith("file://") ? root.imagePath : "file://" + root.imagePath) : ""
+    readonly property string videoSource: Caching.fileUrl(root.imagePath)
     readonly property real cornerRadius: root.roundShape ? (width / 2) : (root.roundedShape ? (ThemeBackend.borderRadius !== undefined ? ThemeBackend.borderRadius : 12) : 0)
     readonly property bool effectiveMuted: root.muted || root.previewMode
     readonly property bool hasContentRect: videoOut.contentRect.width > 0 && videoOut.contentRect.height > 0

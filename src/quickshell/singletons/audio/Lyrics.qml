@@ -484,11 +484,10 @@ Item {
         if (!filePath || filePath.trim() === "" || !root.isMediaActive) return;
         let cleanPath = filePath.toString();
         if (cleanPath.startsWith("file://")) {
-            cleanPath = cleanPath.substring(7);
+            try {
+                cleanPath = decodeURIComponent(cleanPath.substring(7));
+            } catch (e) { console.warn("Lyrics: decoding the lyrics path failed", e); }
         }
-        try {
-            cleanPath = decodeURIComponent(cleanPath);
-        } catch (e) { console.warn("Lyrics: decoding the lyrics path failed", e); }
 
         stopFileRead();
         fileProcess.pendingKey = root.currentTrackKey;

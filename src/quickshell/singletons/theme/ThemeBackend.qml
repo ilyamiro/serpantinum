@@ -108,7 +108,7 @@ Item {
 
     FontLoader {
         id: staticFontLoader
-        source: (root.activeFontPath && root.activeFontPath !== "") ? ("file://" + root.activeFontPath) : ""
+        source: Caching.fileUrl(root.activeFontPath)
         onStatusChanged: {
             if (status === FontLoader.Ready) {
                 let cur = root.fontFamily;

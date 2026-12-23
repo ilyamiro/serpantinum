@@ -118,7 +118,7 @@ Item {
         BoundedImage {
             id: wpCardImage
             anchors.fill: parent
-            source: wpPreviewContainer.tab.isWallpaperVideo ? ("file://" + Caching.getCacheDir("wallpaper") + "/current_wallpaper.png?rev=" + wpPreviewContainer.tab.wallpaperRevision) : (wpPreviewContainer.tab.currentWallpaperPath ? "file://" + wpPreviewContainer.tab.currentWallpaperPath : "")
+            source: wpPreviewContainer.tab.isWallpaperVideo ? ("file://" + Caching.getCacheDir("wallpaper") + "/current_wallpaper.png?rev=" + wpPreviewContainer.tab.wallpaperRevision) : Caching.fileUrl(wpPreviewContainer.tab.currentWallpaperPath)
             fillMode: Image.PreserveAspectCrop
             asynchronous: true
             smooth: true

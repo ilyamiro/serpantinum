@@ -69,7 +69,7 @@ Rectangle {
                 id: avatarImage
                 anchors.fill: parent
                 visible: false
-                source: avatarPreviewRect.tab.currentAvatarSourcePath !== "" ? "file://" + avatarPreviewRect.tab.currentAvatarSourcePath : ""
+                source: Caching.fileUrl(avatarPreviewRect.tab.currentAvatarSourcePath)
                 fillMode: Image.PreserveAspectCrop
                 cache: false
                 asynchronous: true

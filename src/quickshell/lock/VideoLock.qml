@@ -1,5 +1,6 @@
 import QtQuick
 import QtMultimedia
+import "../"
 
 Item {
     id: videoRoot
@@ -15,7 +16,7 @@ Item {
 
     MediaPlayer {
         id: lockVideoPlayer
-        source: videoRoot.wallpaperPath ? (videoRoot.wallpaperPath.startsWith("file://") ? videoRoot.wallpaperPath : "file://" + videoRoot.wallpaperPath) : ""
+        source: Caching.fileUrl(videoRoot.wallpaperPath)
         videoOutput: lockVideoOutput
         loops: MediaPlayer.Infinite
 

@@ -22,7 +22,7 @@ Notification {
         let p = getImagePath();
         if (!p || p === "") return "";
         if (p.startsWith("file://") || p.startsWith("http://") || p.startsWith("https://") || p.startsWith("image://")) return p;
-        if (p.startsWith("/")) return "file://" + p;
+        if (p.startsWith("/")) return Caching.fileUrl(p);
         return "image://icon/" + p;
     }
 

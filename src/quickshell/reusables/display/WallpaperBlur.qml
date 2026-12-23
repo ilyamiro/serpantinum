@@ -199,10 +199,10 @@ Item {
         const e = root.engine;
         if (slot === 0) {
             if (e.isVideoA) return e.snapReadyA ? "file://" + e.layerSnapshotPathA + "?rev=" + e.snapRevA : "";
-            return e.pathA !== "" ? "file://" + e.pathA : "";
+            return Caching.fileUrl(e.pathA);
         }
         if (e.isVideoB) return e.snapReadyB ? "file://" + e.layerSnapshotPathB + "?rev=" + e.snapRevB : "";
-        return e.pathB !== "" ? "file://" + e.pathB : "";
+        return Caching.fileUrl(e.pathB);
     }
 
     readonly property int incomingSlot: engine ? engine.activeLayer : 0

@@ -1,5 +1,6 @@
 import QtQuick
 import QtMultimedia
+import "../../"
 
 Item {
     id: videoRoot
@@ -7,7 +8,7 @@ Item {
 
     MediaPlayer {
         id: previewPlayer
-        source: videoRoot.picker && videoRoot.picker.selectedIsVideo ? "file://" + videoRoot.picker.selectedFilePath : ""
+        source: videoRoot.picker && videoRoot.picker.selectedIsVideo ? Caching.fileUrl(videoRoot.picker.selectedFilePath) : ""
         videoOutput: previewVideoOutput
         loops: MediaPlayer.Infinite
         audioOutput: null

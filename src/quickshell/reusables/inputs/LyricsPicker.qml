@@ -178,16 +178,7 @@ QtObject {
                                     Text {
                                         Layout.fillWidth: true
                                         horizontalAlignment: Text.AlignHCenter
-                                        text: {
-                                            if (filePicker.selectedFileName !== "") {
-                                                try {
-                                                    return decodeURIComponent(filePicker.selectedFileName);
-                                                } catch (e) {
-                                                    return filePicker.selectedFileName;
-                                                }
-                                            }
-                                            return I18n.t("guide.lyrics_picker.no_lyrics_selected", "No lyrics selected");
-                                        }
+                                        text: filePicker.selectedFileName !== "" ? filePicker.selectedFileName : I18n.t("guide.lyrics_picker.no_lyrics_selected", "No lyrics selected")
                                         font.family: ThemeBackend.fontFamily
                                         font.weight: Font.Bold
                                         font.pixelSize: Scaler.s(14)

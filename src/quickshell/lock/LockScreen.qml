@@ -57,7 +57,7 @@ FocusScope {
 
     property string wallpaperSource: {
         if (customBackgroundActive && !isVideoPath(customBackgroundPath)) {
-            return "file://" + customBackgroundPath;
+            return Caching.fileUrl(customBackgroundPath);
         }
         let cacheDir = Caching.getCacheDir("wallpaper");
         if (safeScreenName !== "" && safeScreenName !== "default") {
@@ -90,7 +90,7 @@ FocusScope {
     }
 
     property string currentUser: SystemInfo.username !== "" ? SystemInfo.username : I18n.t("lock.default_user")
-    property string faceIconPath: SystemInfo.avatarPath !== "" ? (SystemInfo.avatarPath.startsWith("file://") ? SystemInfo.avatarPath : "file://" + SystemInfo.avatarPath) : ""
+    property string faceIconPath: Caching.fileUrl(SystemInfo.avatarPath)
     property string weatherIcon: Weather.currentIcon
     property string weatherTemp: Weather.currentTempFormatted
 

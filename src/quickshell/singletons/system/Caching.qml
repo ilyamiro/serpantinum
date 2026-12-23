@@ -32,6 +32,12 @@ QtObject {
         printErrors: false
     }
 
+    function fileUrl(path) {
+        let p = String(path || "");
+        if (p === "" || /^[a-z]+:/.test(p)) return p;
+        return "file://" + p.split("/").map(encodeURIComponent).join("/");
+    }
+
     function xdgUserDir(kind, fallback) {
         let name = "XDG_" + kind + "_DIR";
         let dir = Quickshell.env(name) || "";
