@@ -1638,7 +1638,7 @@
     "battery": {
       "app_name": "Systeem",
       "full_title": "Batterij vol",
-      "full_body": "Batterij is volledig opgeladen (100%).",
+      "full_body": "Batterij is volledig opgeladen ({pct}%).",
       "low_title": "Batterij bijna leeg",
       "low_body": "Batterijniveau is {pct}%. Sluit uw oplader aan.",
       "critical_title": "Batterijniveau kritiek",
@@ -1888,7 +1888,10 @@
       "disconnected": "Verbinding verbroken",
       "disconnecting": "Verbinding verbreken...",
       "hold": "Wachten...",
-      "connected": "Verbonden"
+      "connected": "Verbonden",
+      "secured": "Beveiligd",
+      "enterprise": "{protocol} Enterprise",
+      "headset": "Headset (HFP)"
     },
     "actions": {
       "unpair": "Ontkoppelen",

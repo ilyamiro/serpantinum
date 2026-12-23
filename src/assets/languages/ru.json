@@ -1639,7 +1639,7 @@
     "battery": {
       "app_name": "Система",
       "full_title": "Батарея заряжена",
-      "full_body": "Аккумулятор полностью заряжен (100%).",
+      "full_body": "Аккумулятор полностью заряжен ({pct}%).",
       "low_title": "Низкий заряд батареи",
       "low_body": "Уровень заряда: {pct}%. Подключите зарядное устройство.",
       "critical_title": "Критический уровень заряда",
@@ -1889,7 +1889,10 @@
       "disconnected": "Отключено",
       "disconnecting": "Отключение...",
       "hold": "Удержание...",
-      "connected": "Подключено"
+      "connected": "Подключено",
+      "secured": "Защищена",
+      "enterprise": "{protocol} Enterprise",
+      "headset": "Гарнитура (HFP)"
     },
     "actions": {
       "unpair": "Забыть",

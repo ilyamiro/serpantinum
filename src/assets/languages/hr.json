@@ -1638,7 +1638,7 @@
     "battery": {
       "app_name": "Sustav",
       "full_title": "Baterija je napunjena",
-      "full_body": "Baterija je potpuno napunjena (100 %).",
+      "full_body": "Baterija je potpuno napunjena ({pct} %).",
       "low_title": "Baterija je pri kraju",
       "low_body": "Razina baterije iznosi {pct} %. Priključite punjač.",
       "critical_title": "Kritično niska razina baterije",
@@ -1888,7 +1888,10 @@
       "disconnected": "Odspojeno",
       "disconnecting": "Odspajanje...",
       "hold": "Pričekajte...",
-      "connected": "Povezano"
+      "connected": "Povezano",
+      "secured": "Zaštićena",
+      "enterprise": "{protocol} Enterprise",
+      "headset": "Slušalice s mikrofonom (HFP)"
     },
     "actions": {
       "unpair": "Ukloni uparivanje",

@@ -10,12 +10,17 @@ Item {
     readonly property bool wifiEnabled: Networking.wifiEnabled
     property bool _bluetoothEnabled: Boolean(Bluetooth.defaultAdapter && Bluetooth.defaultAdapter.enabled)
     readonly property bool bluetoothEnabled: _bluetoothEnabled
-    readonly property bool airplaneMode: !wifiEnabled && !bluetoothEnabled
+    property bool _airplaneRequested: false
+    property bool _bluetoothSeen: Boolean(Bluetooth.defaultAdapter)
+    readonly property bool airplaneMode: !wifiEnabled && !bluetoothEnabled && (_airplaneRequested || _bluetoothSeen)
+
+    onWifiEnabledChanged: if (wifiEnabled) _airplaneRequested = false
 
     property bool wifiBeforeAirplane: true
     property bool btBeforeAirplane: true
 
     function _syncBluetooth() {
+        if (Bluetooth.defaultAdapter) root._bluetoothSeen = true;
         root._bluetoothEnabled = Boolean(Bluetooth.defaultAdapter && Bluetooth.defaultAdapter.enabled);
     }
 
@@ -31,6 +36,7 @@ Item {
 
     function setAirplaneMode(enabled) {
         let target = Boolean(enabled);
+        root._airplaneRequested = target;
         if (target) {
             if (root.wifiEnabled || root.bluetoothEnabled) {
                 root.wifiBeforeAirplane = root.wifiEnabled;

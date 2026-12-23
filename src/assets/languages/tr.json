@@ -1638,7 +1638,7 @@
     "battery": {
       "app_name": "Sistem",
       "full_title": "Pil dolu",
-      "full_body": "Pil tamamen şarj oldu (%100).",
+      "full_body": "Pil tamamen şarj oldu (%{pct}).",
       "low_title": "Pil zayıf",
       "low_body": "Pil seviyesi %{pct}. Lütfen şarj cihazınızı bağlayın.",
       "critical_title": "Pil kritik seviyede",
@@ -1888,7 +1888,10 @@
       "disconnected": "Bağlantı kesildi",
       "disconnecting": "Bağlantı kesiliyor...",
       "hold": "Bekleyin...",
-      "connected": "Bağlandı"
+      "connected": "Bağlandı",
+      "secured": "Güvenli",
+      "enterprise": "{protocol} Kurumsal",
+      "headset": "Kulaklık seti (HFP)"
     },
     "actions": {
       "unpair": "Eşleşmeyi kaldır",

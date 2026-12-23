@@ -3,7 +3,7 @@
     "battery": {
       "app_name": "システム",
       "full_title": "バッテリー満充電",
-      "full_body": "バッテリーが完全に充電されました (100%)。",
+      "full_body": "バッテリーが完全に充電されました ({pct}%)。",
       "low_title": "バッテリー残量低下",
       "low_body": "バッテリー残量が{pct}%です。充電器を接続してください。",
       "critical_title": "バッテリー残量警告",
@@ -253,7 +253,10 @@
       "disconnected": "切断済み",
       "disconnecting": "切断中...",
       "hold": "保留中...",
-      "connected": "接続済み"
+      "connected": "接続済み",
+      "secured": "保護あり",
+      "enterprise": "{protocol} エンタープライズ",
+      "headset": "ヘッドセット (HFP)"
     },
     "actions": {
       "unpair": "ペアリング解除",

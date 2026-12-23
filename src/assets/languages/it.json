@@ -1638,7 +1638,7 @@
     "battery": {
       "app_name": "Sistema",
       "full_title": "Batteria completamente carica",
-      "full_body": "La batteria è completamente carica (100%).",
+      "full_body": "La batteria è completamente carica ({pct}%).",
       "low_title": "Batteria scarica",
       "low_body": "La batteria è al {pct}%. Si prega di caricare il dispositivo.",
       "critical_title": "Livello batteria critico!",
@@ -1888,7 +1888,10 @@
       "disconnected": "Disconnesso",
       "disconnecting": "Disconnessione...",
       "hold": "Mantieni...",
-      "connected": "Connesso"
+      "connected": "Connesso",
+      "secured": "Protetta",
+      "enterprise": "{protocol} Enterprise",
+      "headset": "Cuffie con microfono (HFP)"
     },
     "actions": {
       "unpair": "Scollega",

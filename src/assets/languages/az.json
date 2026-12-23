@@ -1638,7 +1638,7 @@
     "battery": {
       "app_name": "Sistem",
       "full_title": "Batareya doludur",
-      "full_body": "Batareya tam doludur (100%).",
+      "full_body": "Batareya tam doludur ({pct}%).",
       "low_title": "Batareya zəifdir",
       "low_body": "Batareyanın səviyyəsi: {pct}%. Şarj cihazını qoşun.",
       "critical_title": "Batareyanın səviyyəsi çox aşağıdır",
@@ -1888,7 +1888,10 @@
       "disconnected": "Əlaqə kəsilib",
       "disconnecting": "Əlaqə kəsilir...",
       "hold": "Gözləyin...",
-      "connected": "Əlaqə qurulub"
+      "connected": "Əlaqə qurulub",
+      "secured": "Qorunur",
+      "enterprise": "{protocol} korporativ",
+      "headset": "Qarnitura (HFP)"
     },
     "actions": {
       "unpair": "Cütləşdirməni ləğv et",

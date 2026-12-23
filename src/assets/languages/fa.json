@@ -1638,7 +1638,7 @@
     "battery": {
       "app_name": "سامانه",
       "full_title": "باتری پر شد",
-      "full_body": "باتری کاملاً شارژ شده است (۱۰۰٪).",
+      "full_body": "باتری کاملاً شارژ شده است ({pct}٪).",
       "low_title": "باتری کم است",
       "low_body": "سطح باتری {pct}٪ است. لطفاً شارژر خود را وصل کنید.",
       "critical_title": "باتری در وضعیت بحرانی",
@@ -1888,7 +1888,10 @@
       "disconnected": "قطع شد",
       "disconnecting": "در حال قطع اتصال...",
       "hold": "نگه‌داشتن...",
-      "connected": "متصل"
+      "connected": "متصل",
+      "secured": "ایمن",
+      "enterprise": "{protocol} سازمانی",
+      "headset": "هدست (HFP)"
     },
     "actions": {
       "unpair": "لغو جفت‌سازی",

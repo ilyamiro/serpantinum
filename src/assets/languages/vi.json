@@ -1638,7 +1638,7 @@
     "battery": {
       "app_name": "Hệ thống",
       "full_title": "Đã sạc đầy",
-      "full_body": "Pin đã được sạc đầy (100%).",
+      "full_body": "Pin đã được sạc đầy ({pct}%).",
       "low_title": "Pin yếu",
       "low_body": "Mức pin còn {pct}%. Vui lòng kết nối bộ sạc.",
       "critical_title": "Pin cạn kiệt",
@@ -1888,7 +1888,10 @@
       "disconnected": "Đã ngắt kết nối",
       "disconnecting": "Đang ngắt kết nối...",
       "hold": "Giữ...",
-      "connected": "Đã kết nối"
+      "connected": "Đã kết nối",
+      "secured": "Được bảo mật",
+      "enterprise": "{protocol} Enterprise",
+      "headset": "Tai nghe có mic (HFP)"
     },
     "actions": {
       "unpair": "Hủy ghép nối",

@@ -1638,7 +1638,7 @@
     "battery": {
       "app_name": "System",
       "full_title": "Battery full",
-      "full_body": "Battery is fully charged (100%).",
+      "full_body": "Battery is fully charged ({pct}%).",
       "low_title": "Battery low",
       "low_body": "Battery level is at {pct}%. Please connect your charger.",
       "critical_title": "Battery critical",
@@ -1888,7 +1888,10 @@
       "disconnected": "Disconnected",
       "disconnecting": "Disconnecting...",
       "hold": "Hold...",
-      "connected": "Connected"
+      "connected": "Connected",
+      "secured": "Secured",
+      "enterprise": "{protocol} Enterprise",
+      "headset": "Headset (HFP)"
     },
     "actions": {
       "unpair": "Unpair",

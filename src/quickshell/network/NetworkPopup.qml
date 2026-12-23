@@ -747,9 +747,22 @@ HostedPanel {
         case WifiSecurityType.WpaEap: return "WPA Enterprise";
         case WifiSecurityType.Wpa2Eap: return "WPA2 Enterprise";
         case WifiSecurityType.Wpa3SuiteB192: return "WPA3 Enterprise";
-        case WifiSecurityType.Leap: return "Enterprise";
+        case WifiSecurityType.Leap: return "LEAP";
         default: return "Secure";
         }
+    }
+
+    function wifiSecurityText(label) {
+        if (!label || label === "Open") return I18n.t("network.status.open", "Open");
+        if (label === "Secure") return I18n.t("network.status.secured", "Secured");
+        if (label.endsWith(" Enterprise")) return I18n.t("network.status.enterprise", { protocol: label.split(" ")[0] });
+        return label;
+    }
+
+    function btProfileText(profile) {
+        if (profile === "Connected") return I18n.t("network.status.connected", "Connected");
+        if (profile === "Headset (HFP)") return I18n.t("network.status.headset", "Headset (HFP)");
+        return profile;
     }
 
     property int activeConnectId: 0
@@ -1101,14 +1114,14 @@ HostedPanel {
                 } else if (popupWindowRoot.activeMode === "wifi") {
                     let sigValue = obj.signal !== undefined ? obj.signal + "%" : (I18n.t("network.status.calculating") || "Calculating...");
                     nodes.push({ id: "sig_" + i, name: sigValue, icon: obj.icon || "󰤨", action: "", isInfoNode: true, isActionable: false, parentIndex: cIndex });
-                    nodes.push({ id: "sec_" + i, name: obj.security || I18n.t("network.status.open") || "Open", icon: "󰦝", action: "", isInfoNode: true, isActionable: false, parentIndex: cIndex });
+                    nodes.push({ id: "sec_" + i, name: popupWindowRoot.wifiSecurityText(obj.security), icon: "󰦝", action: "", isInfoNode: true, isActionable: false, parentIndex: cIndex });
                     if (obj.ip) nodes.push({ id: "ip_" + i, name: obj.ip, icon: "󰩟", action: "", isInfoNode: true, isActionable: true, cmdStr: "COPY:" + obj.ip, parentIndex: cIndex });
                     if (obj.freq) nodes.push({ id: "freq_" + i, name: obj.freq, icon: "󰖧", action: "", isInfoNode: true, isActionable: false, parentIndex: cIndex });
                     if (popupWindowRoot.connectivityState === "portal") nodes.push({ id: "action_portal", name: I18n.t("network.actions.sign_in") || "Sign in", icon: "󰖟", action: "", isInfoNode: true, isActionable: true, cmdStr: "OPEN:" + popupWindowRoot.portalProbeUrl, parentIndex: cIndex });
                 } else if (obj.mac) {
-                    nodes.push({ id: "bat_" + obj.mac, name: (obj.battery || "0") + "%", icon: "󰥉", action: "", isInfoNode: true, isActionable: false, parentIndex: cIndex });
+                    if (obj.battery) nodes.push({ id: "bat_" + obj.mac, name: obj.battery + "%", icon: "󰥉", action: "", isInfoNode: true, isActionable: false, parentIndex: cIndex });
                     if (obj.profile) {
-                        nodes.push({ id: "prof_" + obj.mac, name: obj.profile, icon: (obj.profile === "Hi-Fi (A2DP)" ? "󰓃" : "󰋎"), action: "", isInfoNode: true, isActionable: false, parentIndex: cIndex });
+                        nodes.push({ id: "prof_" + obj.mac, name: popupWindowRoot.btProfileText(obj.profile), icon: (obj.profile === "Hi-Fi (A2DP)" ? "󰓃" : "󰋎"), action: "", isInfoNode: true, isActionable: false, parentIndex: cIndex });
                     }
                     nodes.push({ id: "mac_" + obj.mac, name: obj.mac || I18n.t("network.status.unknown") || "Unknown", icon: "󰒋", action: "", isInfoNode: true, isActionable: false, parentIndex: cIndex });
                     nodes.push({ id: "forget_" + obj.mac, name: I18n.t("network.actions.unpair") || "Unpair", icon: "󰆴", action: "", isInfoNode: true, isActionable: true, cmdStr: "BT_FORGET_" + obj.mac, parentIndex: cIndex });
@@ -1351,7 +1364,7 @@ HostedPanel {
             let name = hasName ? deviceName : (alias !== "" ? alias : mac);
 
             let connected = d.connected;
-            let battery = d.batteryAvailable ? Math.round(d.battery * 100) : 0;
+            let battery = d.batteryAvailable ? String(Math.round(d.battery * 100)) : "";
             let iconType = d.icon || "";
 
             let icon = "";
@@ -1370,7 +1383,7 @@ HostedPanel {
                     name: name,
                     mac: mac,
                     icon: icon,
-                    battery: battery.toString(),
+                    battery: battery,
                     profile: popupWindowRoot.btAudioProfiles[mac.toLowerCase()] || "Connected"
                 });
             } else {

@@ -9,7 +9,7 @@
     "battery": {
       "app_name": "System",
       "full_title": "Bateria naładowana",
-      "full_body": "Bateria jest w pełni naładowana (100%).",
+      "full_body": "Bateria jest w pełni naładowana ({pct}%).",
       "low_title": "Niski poziom baterii",
       "low_body": "Poziom baterii wynosi {pct}%. Podłącz ładowarkę.",
       "critical_title": "Krytyczny poziom baterii",
@@ -259,7 +259,10 @@
       "disconnected": "Rozłączono",
       "disconnecting": "Rozłączanie...",
       "hold": "Czekaj...",
-      "connected": "Połączono"
+      "connected": "Połączono",
+      "secured": "Zabezpieczona",
+      "enterprise": "{protocol} Enterprise",
+      "headset": "Zestaw słuchawkowy (HFP)"
     },
     "actions": {
       "unpair": "Rozparuj",
