@@ -41,6 +41,8 @@ QtObject {
 
     readonly property real noFingerprintShift: 69
     property bool fingerprintSupported: true
+    readonly property bool batteryDetected: !SysData.isDesktop
+    property bool batteryAvailable: true
     readonly property real defaultScale: Math.min(1, root.refW / root.defaultPanelW, root.refH / root.defaultPanelH)
 
     property real panelW: root.defaultPanelW
@@ -98,8 +100,9 @@ QtObject {
         ];
     }
 
-    function defaultPanelItems(supported) {
-        let hasFingerprint = supported === undefined ? root.fingerprintSupported : supported;
+    function defaultPanelItems(fingerprint, battery) {
+        let hasFingerprint = fingerprint === undefined ? root.fingerprintSupported : fingerprint;
+        let hasBattery = battery === undefined ? root.batteryAvailable : battery;
         let dy = hasFingerprint ? 0 : root.noFingerprintShift;
         return [
             root.makeEntry("widget:weather", "full", 20, 20, 380, 190),
@@ -111,7 +114,7 @@ QtObject {
             root.makeEntry("user", "filled", 450, 236 + dy, 185, 44),
             root.makeEntry("lockstatus", "filled", 645, 236 + dy, 185, 44),
             root.makeEntry("password", "filled", 450, 288 + dy, 380, 44),
-            root.makeEntry("keyboard", "button", 600, 364 + dy, 0, 0),
+            root.makeEntry("keyboard", "button", hasBattery ? 600 : 640, 364 + dy, 0, 0),
             root.makeEntry("battery", "button", 685, 364 + dy, 0, 0),
             root.makeEntry("fingerprint", "classic", 640, 450, 0, 0),
             root.makeEntry("notifications", "card", 860, 20, 400, 422),
@@ -119,13 +122,13 @@ QtObject {
         ];
     }
 
-    function scaledPanelItems(supported) {
+    function scaledPanelItems(fingerprint, battery) {
         let s = root.defaultScale;
-        return root.defaultPanelItems(supported).map(e => Object.assign(e, { ix: e.ix * s, iy: e.iy * s, iw: e.iw * s, ih: e.ih * s }));
+        return root.defaultPanelItems(fingerprint, battery).map(e => Object.assign(e, { ix: e.ix * s, iy: e.iy * s, iw: e.iw * s, ih: e.ih * s }));
     }
 
-    function panelMatchesDefaults(supported) {
-        let defaults = root.scaledPanelItems(supported);
+    function panelMatchesDefaults(fingerprint, battery) {
+        let defaults = root.scaledPanelItems(fingerprint, battery);
         if (Math.abs(root.panelW - root.defaultPanelW * root.defaultScale) > 0.5 || Math.abs(root.panelH - root.defaultPanelH * root.defaultScale) > 0.5) return false;
         if (root.panelItems.count !== defaults.length) return false;
         for (let i = 0; i < defaults.length; i++) {
@@ -136,10 +139,11 @@ QtObject {
         return true;
     }
 
-    function setFingerprintSupported(supported) {
-        if (supported === root.fingerprintSupported) return;
-        let followsDefaults = root.panelMatchesDefaults(root.fingerprintSupported);
-        root.fingerprintSupported = supported;
+    function setHardware(fingerprint, battery) {
+        root.fingerprintSupported = fingerprint;
+        root.batteryAvailable = battery;
+        if (root.panelMatchesDefaults(fingerprint, battery)) return;
+        let followsDefaults = [true, false].some(f => [true, false].some(b => root.panelMatchesDefaults(f, b)));
         if (!followsDefaults) return;
         root.applying = true;
         root.fill(root.panelItems, root.scaledPanelItems());
@@ -472,7 +476,7 @@ QtObject {
     property Process fingerprintProbe: Process {
         command: ["serpantinum-core", "system", "fingerprint"]
         running: true
-        onExited: (exitCode) => root.setFingerprintSupported(exitCode === 0)
+        onExited: (exitCode) => root.setHardware(exitCode === 0, root.batteryAvailable)
     }
 
     property Timer saveTimer: Timer {
@@ -493,12 +497,16 @@ QtObject {
                 root.applyDefaults();
             }
             root.loaded = true;
+            root.setHardware(root.fingerprintSupported, root.batteryDetected);
         }
         onLoadFailed: {
             if (!root.loaded) root.applyDefaults();
             root.loaded = true;
+            root.setHardware(root.fingerprintSupported, root.batteryDetected);
         }
     }
+
+    onBatteryDetectedChanged: if (root.loaded) root.setHardware(root.fingerprintSupported, root.batteryDetected)
 
     Component.onCompleted: root.applyDefaults()
 }
