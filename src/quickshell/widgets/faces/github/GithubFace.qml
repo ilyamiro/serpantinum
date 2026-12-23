@@ -64,6 +64,11 @@ Item {
         onContributionsProcessed: Qt.callLater(() => { if (!root._destroyed) root.scrollToLatest(); })
     }
 
+    HoverHandler {
+        enabled: !root.previewMode
+        onHoveredChanged: if (hovered) githubData.refreshIfStale()
+    }
+
     Timer {
         id: resizeSettledTimer
         interval: 150
