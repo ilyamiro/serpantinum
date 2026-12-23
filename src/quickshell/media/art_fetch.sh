@@ -172,16 +172,16 @@ if ! $CACHE_VALID && [ -n "$trackHash" ]; then
                 candidates=("$RAW_URL")
             fi
         elif [[ "$RAW_URL" =~ mzstatic\.com ]]; then
-            if [[ "$RAW_URL" =~ ^(.*)[0-9]+x[0-9]+[a-z0-9-]*\.(jpg|jpeg|png|webp)(.*)$ ]]; then
+            if [[ "$RAW_URL" =~ ^(.*/)[0-9]+x[0-9]+[a-z0-9-]*\.(jpg|jpeg|png|webp)(.*)$ ]]; then
                 p1="${BASH_REMATCH[1]}"; p2="${BASH_REMATCH[2]}"; p3="${BASH_REMATCH[3]}"
-                candidates=("${p1}1400x1400bb.${p2}${p3}" "${p1}1000x1000bb.${p2}${p3}")
+                candidates=("${p1}1400x1400bb.${p2}${p3}" "${p1}1000x1000bb.${p2}${p3}" "$RAW_URL")
             else
                 candidates=("$RAW_URL")
             fi
         elif [[ "$RAW_URL" =~ dzcdn\.net ]]; then
-            if [[ "$RAW_URL" =~ ^(.*)[0-9]+x[0-9]+-000000(.*)$ ]]; then
+            if [[ "$RAW_URL" =~ ^(.*/)[0-9]+x[0-9]+-000000(.*)$ ]]; then
                 p1="${BASH_REMATCH[1]}"; p2="${BASH_REMATCH[2]}"
-                candidates=("${p1}1000x1000-000000${p2}" "${p1}500x500-000000${p2}")
+                candidates=("${p1}1000x1000-000000${p2}" "${p1}500x500-000000${p2}" "$RAW_URL")
             else
                 candidates=("$RAW_URL")
             fi
@@ -193,7 +193,7 @@ if ! $CACHE_VALID && [ -n "$trackHash" ]; then
                 candidates=("$RAW_URL")
             fi
         elif [[ "$RAW_URL" =~ resources\.tidal\.com ]]; then
-            if [[ "$RAW_URL" =~ ^(.*)[0-9]+x[0-9]+\.jpg$ ]]; then
+            if [[ "$RAW_URL" =~ ^(.*/)[0-9]+x[0-9]+\.jpg$ ]]; then
                 p1="${BASH_REMATCH[1]}"
                 candidates=("${p1}1280x1280.jpg" "${p1}640x640.jpg" "$RAW_URL")
             else

@@ -87,7 +87,7 @@ Item {
         if (doLoop) {
             let script =
                 "trap 'kill $CPID 2>/dev/null; exit' TERM; " +
-                "while :; do pw-play -P \"$3\" \"$2\" \"$1\" & CPID=$!; wait $CPID; done";
+                "while :; do pw-play -P \"$3\" \"$2\" \"$1\" & CPID=$!; wait $CPID || break; done";
             command = ["bash", "-c", script, "_", cleanPath, volFlag, propsJson];
         } else {
             command = ["pw-play", "-P", propsJson, volFlag, cleanPath];
