@@ -581,7 +581,8 @@
         "usage": "Korištenje sustava",
         "clock": "Sat",
         "microphone": "Mikrofon",
-        "dock": "Dock"
+        "dock": "Dock",
+        "privacy": "Pokazatelj privatnosti"
       },
       "position": {
         "title": "Položaj trake",

@@ -628,6 +628,19 @@ QtObject {
                 }
             }
         },
+        "privacy": {
+            name: I18n.t("guide.bar.modules.privacy", "Privacy indicator"),
+            icon: "󰕧",
+            defaultVariant: "default",
+            styleKey: "",
+            accent: "green",
+            z: 1,
+            aliases: [],
+            groupable: true,
+            defaultZone: "right",
+            expandGroupCross: true,
+            face: "faces/privacy/PrivacyFace.qml"
+        },
         "bat": {
             name: I18n.t("guide.bar.modules.battery", "Battery"),
             icon: "󰁹",

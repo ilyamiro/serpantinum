@@ -25,6 +25,7 @@ Osd 1.0 popouts/Osd.qml
 PopoutManager 1.0 popouts/PopoutManager.qml
 SideMusicPopout 1.0 popouts/SideMusicPopout.qml
 TrayBase 1.0 popouts/TrayBase.qml
+PrivacyPopout 1.0 popouts/PrivacyPopout.qml
 DesktopMenu 1.0 popouts/DesktopMenu.qml
 DockAppMenu 1.0 popouts/DockAppMenu.qml
 
@@ -80,6 +81,7 @@ singleton UmbrielState 1.0 singletons/system/UmbrielState.qml
 singleton NiriState 1.0 singletons/system/NiriState.qml
 singleton SwayState 1.0 singletons/system/SwayState.qml
 singleton RecordingState 1.0 singletons/system/RecordingState.qml
+singleton Privacy 1.0 singletons/system/Privacy.qml
 singleton SysNotif 1.0 singletons/system/SysNotif.qml
 singleton TimerState 1.0 singletons/system/TimerState.qml
 singleton FocusTimer 1.0 singletons/system/FocusTimer.qml
@@ -104,6 +106,7 @@ singleton LauncherController 1.0 singletons/widgetcontrols/LauncherController.qm
 singleton OsdController 1.0 singletons/widgetcontrols/OsdController.qml
 singleton SideMusicController 1.0 singletons/widgetcontrols/SideMusicController.qml
 singleton TrayMenuController 1.0 singletons/widgetcontrols/TrayMenuController.qml
+singleton PrivacyMenuController 1.0 singletons/widgetcontrols/PrivacyMenuController.qml
 singleton WidgetSync 1.0 singletons/widgetcontrols/WidgetSync.qml
 singleton DesktopMenuController 1.0 singletons/widgetcontrols/DesktopMenuController.qml
 singleton DockAppMenuController 1.0 singletons/widgetcontrols/DockAppMenuController.qml

@@ -581,7 +581,8 @@
         "notifications": "通知",
         "usage": "系統使用情況",
         "microphone": "麥克風",
-        "dock": "Dock"
+        "dock": "Dock",
+        "privacy": "隱私指示器"
       },
       "position": {
         "title": "狀態列位置",

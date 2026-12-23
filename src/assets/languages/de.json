@@ -581,7 +581,8 @@
         "notifications": "Benachrichtigungen",
         "usage": "Systemauslastung",
         "microphone": "Mikrofon",
-        "dock": "Dock"
+        "dock": "Dock",
+        "privacy": "Datenschutzanzeige"
       },
       "position": {
         "title": "Leistenposition",

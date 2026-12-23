@@ -581,7 +581,8 @@
         "notifications": "Bildirimler",
         "usage": "Sistem kullanımı",
         "microphone": "Mikrofon",
-        "dock": "Dock"
+        "dock": "Dock",
+        "privacy": "Gizlilik göstergesi"
       },
       "position": {
         "title": "Çubuk konumu",

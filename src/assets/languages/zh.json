@@ -581,7 +581,8 @@
         "notifications": "通知",
         "usage": "系统使用情况",
         "microphone": "麦克风",
-        "dock": "程序坞"
+        "dock": "程序坞",
+        "privacy": "隐私指示器"
       },
       "position": {
         "title": "顶栏位置",

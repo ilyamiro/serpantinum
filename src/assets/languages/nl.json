@@ -581,7 +581,8 @@
         "notifications": "Meldingen",
         "usage": "Systeemgebruik",
         "microphone": "Microfoon",
-        "dock": "Dock"
+        "dock": "Dock",
+        "privacy": "Privacy-indicator"
       },
       "position": {
         "title": "Positie van balk",

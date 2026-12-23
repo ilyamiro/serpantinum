@@ -15,6 +15,10 @@ Scope {
         TrayBase {}
     }
     IdleLazyLoader {
+        wanted: PrivacyMenuController.isVisible
+        PrivacyPopout {}
+    }
+    IdleLazyLoader {
         wanted: SideMusicController.isVisible
         SideMusicPopout {}
     }

@@ -581,7 +581,8 @@
         "notifications": "Notifikasi",
         "usage": "Penggunaan sistem",
         "microphone": "Mikrofon",
-        "dock": "Dok"
+        "dock": "Dok",
+        "privacy": "Indikator privasi"
       },
       "position": {
         "title": "Posisi bilah",

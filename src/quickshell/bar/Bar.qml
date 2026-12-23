@@ -186,8 +186,9 @@ Scope {
                         }
 
                         readonly property bool trayMenuHovered: TrayMenuController.isVisible && TrayMenuController.menuHovered && TrayMenuController.screen === barWindowRoot.screen
+                        readonly property bool privacyMenuHovered: PrivacyMenuController.isVisible && PrivacyMenuController.menuHovered && PrivacyMenuController.screen === barWindowRoot.screen
                         readonly property bool barDockMenuOpen: DockAppMenuController.isVisible && DockAppMenuController.source === "bardock" && (!DockAppMenuController.screen || !barWindowRoot.screen || DockAppMenuController.screen.name === barWindowRoot.screen.name)
-                        readonly property bool pointerInside: barHover.hovered || trayMenuHovered || barDockMenuOpen
+                        readonly property bool pointerInside: barHover.hovered || trayMenuHovered || privacyMenuHovered || barDockMenuOpen
 
                         EdgeAutohideController {
                             id: autohideCtrl

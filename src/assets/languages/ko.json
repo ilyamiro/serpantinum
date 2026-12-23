@@ -581,7 +581,8 @@
         "notifications": "알림",
         "usage": "시스템 사용량",
         "microphone": "마이크",
-        "dock": "도크"
+        "dock": "도크",
+        "privacy": "개인정보 보호 표시기"
       },
       "position": {
         "title": "바 위치",

@@ -581,7 +581,8 @@
         "usage": "System usage",
         "clock": "Clock",
         "microphone": "Microphone",
-        "dock": "Dock"
+        "dock": "Dock",
+        "privacy": "Privacy indicator"
       },
       "position": {
         "title": "Bar position",

@@ -200,6 +200,7 @@ GuideTab {
             "bt": I18n.t("guide.bar.modules.bluetooth"),
             "vol": I18n.t("guide.bar.modules.volume"),
             "mic": I18n.t("guide.bar.modules.microphone"),
+            "privacy": I18n.t("guide.bar.modules.privacy"),
             "bat": I18n.t("guide.bar.modules.battery")
         };
         let icons = {
@@ -220,6 +221,7 @@ GuideTab {
             "bt": "󰂲",
             "vol": "󰕾",
             "mic": "󰍬",
+            "privacy": "󰕧",
             "bat": "󰁹"
         };
         let colors = {

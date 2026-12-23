@@ -1921,7 +1921,8 @@
         "notifications": "Powiadomienia",
         "usage": "Użycie systemu",
         "microphone": "Mikrofon",
-        "dock": "Dok"
+        "dock": "Dok",
+        "privacy": "Wskaźnik prywatności"
       },
       "position": {
         "title": "Pozycja paska",

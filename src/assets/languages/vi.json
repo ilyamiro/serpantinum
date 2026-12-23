@@ -581,7 +581,8 @@
         "notifications": "Thông báo",
         "usage": "Mức sử dụng hệ thống",
         "microphone": "Micrô",
-        "dock": "Dock"
+        "dock": "Dock",
+        "privacy": "Chỉ báo quyền riêng tư"
       },
       "position": {
         "title": "Vị trí thanh tác vụ",

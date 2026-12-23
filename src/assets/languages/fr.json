@@ -581,7 +581,8 @@
         "notifications": "Notifications",
         "usage": "Utilisation du système",
         "microphone": "Microphone",
-        "dock": "Dock"
+        "dock": "Dock",
+        "privacy": "Indicateur de confidentialité"
       },
       "position": {
         "title": "Position de la barre",

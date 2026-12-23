@@ -539,7 +539,8 @@
         "notifications": "الإشعارات",
         "usage": "استخدام النظام",
         "microphone": "الميكروفون",
-        "dock": "الرصيف (Dock)"
+        "dock": "الرصيف (Dock)",
+        "privacy": "مؤشر الخصوصية"
       },
       "position": {
         "bottom": "أسفل",

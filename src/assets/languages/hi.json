@@ -581,7 +581,8 @@
         "notifications": "सूचनाएँ",
         "usage": "सिस्टम उपयोग",
         "microphone": "माइक्रोफ़ोन",
-        "dock": "डॉक"
+        "dock": "डॉक",
+        "privacy": "गोपनीयता संकेतक"
       },
       "position": {
         "title": "बार की स्थिति",

@@ -581,7 +581,8 @@
         "notifications": "Bildirişlər",
         "usage": "Sistem istifadəsi",
         "microphone": "Mikrofon",
-        "dock": "Tətbiq rəfi"
+        "dock": "Tətbiq rəfi",
+        "privacy": "Məxfilik göstəricisi"
       },
       "position": {
         "title": "Zolağın mövqeyi",

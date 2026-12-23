@@ -1921,7 +1921,8 @@
         "notifications": "通知",
         "usage": "システム使用状況",
         "microphone": "マイク",
-        "dock": "ドック"
+        "dock": "ドック",
+        "privacy": "プライバシーインジケーター"
       },
       "position": {
         "title": "バーの位置",
