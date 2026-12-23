@@ -38,9 +38,12 @@ Item {
     readonly property real trackStart: sunUp ? angle - gap : Math.PI
     readonly property string arcRadii: (arcW / 2) + " " + arcRy
 
+    readonly property bool shapeActive: root.visible && root.opacity > 0.01 && root.width > 0 && root.height > 0
+
     Shape {
         anchors.fill: parent
-        layer.enabled: true
+        visible: root.shapeActive
+        layer.enabled: root.shapeActive
         layer.samples: 4
 
         ShapePath {
@@ -52,7 +55,7 @@ Item {
                 GradientStop { position: 1.0; color: Qt.alpha(root.progressColor, 0.0) }
             }
             PathSvg {
-                path: root.sunUp && root.shownProgress > 0.001
+                path: root.shapeActive && root.sunUp && root.shownProgress > 0.001
                     ? "M " + root.inset + " " + root.arcH + " A " + root.arcRadii + " 0 0 1 " + root.sunX + " " + root.sunY + " L " + root.sunX + " " + root.arcH + " Z"
                     : ""
             }
@@ -64,7 +67,7 @@ Item {
             fillColor: "transparent"
             capStyle: ShapePath.RoundCap
             PathSvg {
-                path: root.trackStart > 0.02
+                path: root.shapeActive && root.trackStart > 0.02
                     ? "M " + root.px(root.trackStart) + " " + root.py(root.trackStart) + " A " + root.arcRadii + " 0 0 1 " + (root.inset + root.arcW) + " " + root.arcH
                     : ""
             }
@@ -76,7 +79,7 @@ Item {
             fillColor: "transparent"
             capStyle: ShapePath.RoundCap
             PathSvg {
-                path: root.activeEnd < Math.PI - 0.02
+                path: root.shapeActive && root.activeEnd < Math.PI - 0.02
                     ? "M " + root.inset + " " + root.arcH + " A " + root.arcRadii + " 0 0 1 " + root.px(root.activeEnd) + " " + root.py(root.activeEnd)
                     : ""
             }

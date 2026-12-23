@@ -1,9 +1,50 @@
 #!/usr/bin/env bash
 
-BIN_DIR="$(dirname "$(realpath "${BASH_SOURCE[0]}")")"
-if [ -z "$SERPANTINUM_DIR" ]; then
-    export SERPANTINUM_DIR="$(dirname "$BIN_DIR")/src"
+_src="${BASH_SOURCE[0]}"
+if [[ "$_src" == /* && ! -L "$_src" && "$_src" != *//* && "$_src" != */./* && "$_src" != */../* && "$_src" != */. && "$_src" != */.. ]]; then
+    BIN_DIR="${_src%/*}"
+    : "${BIN_DIR:=/}"
+    TREE_ROOT="${BIN_DIR%/*}"
+    : "${TREE_ROOT:=/}"
+    if [[ -L "$BIN_DIR" || -L "$TREE_ROOT" ]]; then
+        BIN_DIR="$(cd -P -- "$BIN_DIR" && pwd -P)"
+        TREE_ROOT="${BIN_DIR%/*}"
+        : "${TREE_ROOT:=/}"
+    fi
+elif [[ "$_src" == */* && ! -L "$_src" ]]; then
+    BIN_DIR="$(cd -P -- "${_src%/*}" && pwd -P)"
+    TREE_ROOT="${BIN_DIR%/*}"
+    : "${TREE_ROOT:=/}"
+else
+    _src="$(realpath "$_src")"
+    BIN_DIR="${_src%/*}"
+    : "${BIN_DIR:=/}"
+    TREE_ROOT="${BIN_DIR%/*}"
+    : "${TREE_ROOT:=/}"
 fi
+_parent="${TREE_ROOT%/*}"
+if [[ "${_parent##*/}" == "versions" ]]; then
+    _base="${_parent%/*}"
+    if [[ -n "$SERPANTINUM_DIR" && "$SERPANTINUM_DIR" != "${_base}"/* ]]; then
+        BIN_DIR="$(cd -P -- "$BIN_DIR" && pwd -P)"
+        TREE_ROOT="${BIN_DIR%/*}"
+        : "${TREE_ROOT:=/}"
+        _parent="${TREE_ROOT%/*}"
+        _base="${_parent%/*}"
+    fi
+    case "$SERPANTINUM_DIR" in
+        "${_base}"/*) unset SERPANTINUM_DIR ;;
+    esac
+fi
+unset _src _parent _base
+if [ -z "$SERPANTINUM_DIR" ] || [ ! -f "$SERPANTINUM_DIR/scripts/caching.sh" ]; then
+    export SERPANTINUM_DIR="$TREE_ROOT/src"
+fi
+
+DAEMON_RUN_DIR="${XDG_RUNTIME_DIR:-/tmp}"
+[ -d "$DAEMON_RUN_DIR" ] || DAEMON_RUN_DIR="/tmp"
+DAEMON_PID_FILE="$DAEMON_RUN_DIR/serpantinumd.pid"
+LEGACY_PID_FILE="/tmp/serpantinumd.pid"
 
 is_alive() {
     local pid="$1"
@@ -15,20 +56,25 @@ is_alive() {
     return 0
 }
 
+legacy_daemon_pid() {
+    [ "$LEGACY_PID_FILE" != "$DAEMON_PID_FILE" ] || return 0
+    local pid
+    pid="$(cat "$LEGACY_PID_FILE" 2>/dev/null)"
+    is_alive "$pid" && [[ "$(tr '\0' ' ' < "/proc/$pid/cmdline" 2>/dev/null)" == *serpantinumd* ]] && echo "$pid"
+}
+
 ensure_daemon() {
     local pid=""
-    [ -f "/tmp/serpantinumd.pid" ] && read -r pid < "/tmp/serpantinumd.pid" 2>/dev/null
+    [ -f "$DAEMON_PID_FILE" ] && read -r pid < "$DAEMON_PID_FILE" 2>/dev/null
+    is_alive "$pid" || pid="$(legacy_daemon_pid)"
 
     if [ -z "$pid" ] || ! is_alive "$pid"; then
-        rm -f "/tmp/serpantinumd.pid" 2>/dev/null
-        rm -f "/tmp/serpantinumd.lock" 2>/dev/null
-
         [ "$VERBOSE" = true ] && echo "$(t "cli.starting_daemon")"
         "$BIN_DIR/serpantinumd" start > /dev/null 2>&1 &
 
         local count=0
         while [ "$count" -lt 15 ]; do
-            if [ -f "/tmp/serpantinumd.pid" ] && is_alive "$(cat "/tmp/serpantinumd.pid" 2>/dev/null)"; then
+            if [ -f "$DAEMON_PID_FILE" ] && is_alive "$(cat "$DAEMON_PID_FILE" 2>/dev/null)"; then
                 break
             fi
             sleep 0.1
@@ -37,16 +83,101 @@ ensure_daemon() {
     fi
 }
 
-if [[ "$1" == "msg" && -n "$2" && "$2" != "-h" && "$2" != "--help" ]]; then
+_hargs=("$@")
+while [[ "${_hargs[0]}" == "-v" || "${_hargs[0]}" == "--verbose" ]]; do
+    _hargs=("${_hargs[@]:1}")
+done
+_want_help=false
+case "${_hargs[0]}" in
+    ""|-*|update) ;;
+    ipc) [[ "${_hargs[1]}" == "-h" || "${_hargs[1]}" == "--help" ]] && _want_help=true ;;
+    *)
+        for _a in "${_hargs[@]:1}"; do
+            if [[ "$_a" == "-h" || "$_a" == "--help" ]]; then
+                _want_help=true
+                break
+            fi
+        done
+        ;;
+esac
+if [ "$_want_help" = true ]; then
+    QS_CACHE_FAST=1 source "$SERPANTINUM_DIR/scripts/caching.sh"
+    source "$SERPANTINUM_DIR/scripts/config.sh"
+    source "$SERPANTINUM_DIR/scripts/i18n.sh"
+    source "$SERPANTINUM_DIR/scripts/cli_help.sh"
+    cli_help "${_hargs[0]}" "${_hargs[1]}" && exit 0
+    echo "$(t "cli.error_unknown_command" CMD="${_hargs[0]}")" >&2
+    exit 1
+fi
+unset _hargs _want_help _a
+
+if [[ "$1" == "msg" && -n "$2" ]]; then
     ensure_daemon
     shift
     [[ "$1" == "workspace" ]] && shift
-    exec "$SERPANTINUM_DIR/scripts/qs_manager.sh" "$@"
+    source "$SERPANTINUM_DIR/scripts/qs_manager.sh" "$@"
+    exit $?
 fi
 
-source "$SERPANTINUM_DIR/scripts/caching.sh"
+case "$1" in
+    brightness)
+        shift
+        exec serpantinum-core brightness "$@"
+        ;;
+    volume)
+        shift
+        source "$SERPANTINUM_DIR/scripts/volume.sh" "$@"
+        exit $?
+        ;;
+    lock)
+        shift
+        source "$SERPANTINUM_DIR/scripts/lock.sh" "$@"
+        exit $?
+        ;;
+    reload)
+        shift
+        source "$SERPANTINUM_DIR/scripts/reload.sh" "$@"
+        exit $?
+        ;;
+    exit|suspend|hibernate|reboot|poweroff)
+        if [ -f "$SERPANTINUM_DIR/scripts/system/$1.sh" ]; then
+            _cmd="$1"
+            shift
+            source "$SERPANTINUM_DIR/scripts/system/${_cmd}.sh" "$@"
+            exit $?
+        fi
+        ;;
+    redactor|weather|location|screenshot|location_manual|gamma|settings)
+        if [ -f "$SERPANTINUM_DIR/scripts/$1.sh" ]; then
+            _cmd="$1"
+            shift
+            source "$SERPANTINUM_DIR/scripts/${_cmd}.sh" "$@"
+            exit $?
+        fi
+        ;;
+    colorpicker)
+        ensure_daemon
+        shift
+        source "$SERPANTINUM_DIR/scripts/screenshot.sh" --color-picker "$@"
+        exit $?
+        ;;
+    update)
+        shift
+        exec python3 -I "$SERPANTINUM_DIR/scripts/update/engine.py" cli "$@"
+        ;;
+    ipc)
+        if [[ "$2" != "-h" && "$2" != "--help" && -f "$SERPANTINUM_DIR/quickshell/Shell.qml" ]]; then
+            ensure_daemon
+            shift
+            exec quickshell -p "$SERPANTINUM_DIR/quickshell/Shell.qml" ipc "$@"
+        fi
+        ;;
+esac
+
+QS_CACHE_FAST=1 source "$SERPANTINUM_DIR/scripts/caching.sh"
 source "$SERPANTINUM_DIR/scripts/config.sh"
 source "$SERPANTINUM_DIR/scripts/i18n.sh"
+source "$SERPANTINUM_DIR/scripts/cli_help.sh"
 
 if [ -z "$MAIN_QML" ]; then
     export MAIN_QML="$(find "$SERPANTINUM_DIR/quickshell" -type f \( -name "Shell.qml" -o -name "Bar.qml" \) 2>/dev/null | head -n 1)"
@@ -98,10 +229,10 @@ get_installed_version() {
     echo "$ver"
 }
 
-current_lang_setting="$(get_setting "general" '{}' | jq -r '.language // empty')"
+_config_ensure_settings
+current_lang_setting="$(jq -r '.general.language // empty' "$CONFIG_SETTINGS_JSON" 2>/dev/null)"
 if [ -z "$current_lang_setting" ]; then
-    env_lang="${LANGUAGE:-${LANG:-en}}"
-    env_lang_short="${env_lang:0:2}"
+    env_lang_short="$(detect_system_language)"
     current_general="$(get_setting "general" '{}')"
     new_general="$(printf '%s' "$current_general" | jq -c --arg lang "$env_lang_short" '. + {language: $lang}')"
     set_setting "general" "$new_general"
@@ -113,40 +244,47 @@ show_help() {
     echo "$(t "cli.description")"
     echo ""
     echo "$(t "cli.commands")"
-    echo "  launch <target> [args...]   $(t "cli.launch_desc")"
+    echo "  launch <target> [args...]    $(t "cli.launch_desc")"
     echo "  settings [tab]               $(t "cli.settings_desc")"
-    echo "  msg <action|workspace> ...  $(t "cli.msg_desc")"
-    echo "  ipc ...                      $(t "cli.ipc_desc")"
+    echo "  msg <action> [target]        $(t "cli.msg_desc")"
+    echo "  ipc <call|show> [args...]    $(t "cli.ipc_desc")"
     echo "  kill                         $(t "cli.kill_desc")"
     echo "  restart                      $(t "cli.restart_desc")"
+    echo "  update [check|status|rollback] $(t "cli.update_desc")"
     echo "  config <action> [args]       $(t "cli.config_desc")"
     echo "  info <topic>                 $(t "cli.info_desc")"
     echo "  set <topic> [value]          $(t "cli.set_desc")"
     echo "  trigger <action> [args]      $(t "cli.trigger_desc")"
     echo "  plugin <command> [args]      $(t "cli.plugin.desc")"
+    echo "  timer <action> [duration]    $(t "cli.timer_desc")"
+    echo "  stopwatch <action>           $(t "cli.stopwatch_desc")"
+    echo "  pomodoro <action> [args]     $(t "cli.pomodoro_desc")"
     echo ""
     echo "$(t "cli.script_commands")"
     echo "  exit                         $(t "cli.scripts.exit")"
-    echo "  lock                         $(t "cli.scripts.lock")"
+    echo "  lock [--static|--reauth]     $(t "cli.scripts.lock")"
     echo "  suspend                      $(t "cli.scripts.suspend")"
     echo "  hibernate                    $(t "cli.scripts.hibernate")"
     echo "  reboot                       $(t "cli.scripts.reboot")"
     echo "  poweroff                     $(t "cli.scripts.poweroff")"
     echo "  redactor [monitor] [widget]  $(t "cli.scripts.redactor")"
     echo "  lock-redactor [action]       $(t "cli.scripts.lock_redactor")"
-    echo "  volume                       $(t "cli.scripts.volume")"
+    echo "  volume <action>              $(t "cli.scripts.volume")"
     echo "  reload                       $(t "cli.scripts.reload")"
-    echo "  weather                      $(t "cli.scripts.weather")"
-    echo "  location                     $(t "cli.scripts.location")"
-    echo "  screenshot                   $(t "cli.scripts.screenshot")"
-    echo "  brightness                   $(t "cli.scripts.brightness")"
-    echo "  location_manual              $(t "cli.scripts.location_manual")"
-    echo "  gamma                        $(t "cli.scripts.gamma")"
+    echo "  weather <option>             $(t "cli.scripts.weather")"
+    echo "  location [--refresh]         $(t "cli.scripts.location")"
+    echo "  screenshot [options]         $(t "cli.scripts.screenshot")"
+    echo "  colorpicker [--monitor <m>]  $(t "cli.scripts.colorpicker")"
+    echo "  brightness [action]          $(t "cli.scripts.brightness")"
+    echo "  location_manual <lat> <lon>  $(t "cli.scripts.location_manual")"
+    echo "  gamma <action> [args]        $(t "cli.scripts.gamma")"
     echo ""
     echo "$(t "cli.options")"
     echo "  -v, --verbose                $(t "cli.verbose_desc")"
     echo "  -V, --version                $(t "cli.version_desc")"
     echo "  -h, --help                   $(t "cli.help_desc")"
+    echo ""
+    echo "$(t "cli.help.details")"
     echo ""
     echo "$(t "cli.examples")"
     echo "  serpantinum launch start"
@@ -156,48 +294,13 @@ show_help() {
     echo "  serpantinum msg open network wifi"
     echo "  serpantinum msg toggle launcher"
     echo "  serpantinum msg toggle clipboard"
+    echo "  serpantinum timer start 25m"
+    echo "  serpantinum pomodoro toggle"
     echo "  serpantinum weather --current-temp"
     echo "  serpantinum kill"
     echo "  serpantinum restart"
-    echo ""
-}
-
-show_launch_help() {
-    echo "$(t "cli.launch_help.usage")"
-    echo ""
-    echo "$(t "cli.launch_help.description")"
-    echo ""
-    echo "$(t "cli.launch_help.available_targets")"
-    echo "  start            $(t "cli.launch_help.target_start")"
-    echo ""
-    echo "$(t "cli.options")"
-    echo "  -h, --help      $(t "cli.help_desc")"
-    echo ""
-}
-
-show_msg_help() {
-    echo "$(t "cli.msg_help.usage")"
-    echo ""
-    echo "$(t "cli.msg_help.description")"
-    echo ""
-    echo "$(t "cli.msg_help.available_commands")"
-    echo "  workspace <num> [move]   $(t "cli.msg_help.cmd_workspace")"
-    echo "  open <target> [sub]      $(t "cli.msg_help.cmd_open")"
-    echo "  toggle <target> [sub]    $(t "cli.msg_help.cmd_toggle")"
-    echo "  close                    $(t "cli.msg_help.cmd_close")"
-    echo ""
-    echo "$(t "cli.options")"
-    echo "  -h, --help               $(t "cli.help_desc")"
-    echo ""
-}
-
-show_ipc_help() {
-    echo "$(t "cli.ipc_help.usage")"
-    echo ""
-    echo "$(t "cli.ipc_help.description")"
-    echo ""
-    echo "$(t "cli.options")"
-    echo "  -h, --help               $(t "cli.help_desc")"
+    echo "  serpantinum update"
+    echo "  serpantinum set wallpaper --help"
     echo ""
 }
 
@@ -260,9 +363,10 @@ if [ $# -eq 0 ]; then
 fi
 
 stop_daemon() {
+    terminate_and_wait "$(legacy_daemon_pid)" 3
     local pid=""
-    if [ -f "/tmp/serpantinumd.pid" ]; then
-        pid="$(cat "/tmp/serpantinumd.pid" 2>/dev/null)"
+    if [ -f "$DAEMON_PID_FILE" ]; then
+        pid="$(cat "$DAEMON_PID_FILE" 2>/dev/null)"
     fi
 
     if [ -n "$pid" ] && is_alive "$pid"; then
@@ -283,12 +387,12 @@ stop_daemon() {
     command -v serpantinum-core >/dev/null 2>&1 && serpantinum-core quit >/dev/null 2>&1
     command -v serpantinum-audio >/dev/null 2>&1 && serpantinum-audio ctl quit >/dev/null 2>&1
 
-    rm -f "/tmp/serpantinumd.pid" 2>/dev/null
-    rm -f "/tmp/serpantinumd.lock" 2>/dev/null
+    rm -f "$DAEMON_PID_FILE" 2>/dev/null
 }
 
 cli_usage() {
     echo "$(t "cli.usage_label") serpantinum $*" >&2
+    echo "$(t "cli.help.more" CMD="${1%% *}")" >&2
     exit 1
 }
 
@@ -311,8 +415,8 @@ cli_cfg_apply() {
     shift
     _config_ensure_settings
     local tmp="${CONFIG_SETTINGS_JSON}.tmp"
-    if jq "$@" "$filter" "$CONFIG_SETTINGS_JSON" > "$tmp" 2>/dev/null && jq . "$tmp" >/dev/null 2>&1; then
-        mv "$tmp" "$CONFIG_SETTINGS_JSON"
+    if jq "$@" "$filter" "$CONFIG_SETTINGS_JSON" > "$tmp" 2>/dev/null && [ -s "$tmp" ]; then
+        _config_replace "$tmp"
     else
         rm -f "$tmp"
         return 1
@@ -327,13 +431,7 @@ cli_cfg_get() {
 }
 
 cli_cfg_set() {
-    local value
-    if [ -n "$2" ] && printf '%s' "$2" | jq . >/dev/null 2>&1; then
-        value="$2"
-    else
-        value="$(jq -Rn --arg v "$2" '$v')"
-    fi
-    cli_cfg_apply 'setpath($p | split("."); $v)' --arg p "$1" --argjson v "$value"
+    cli_cfg_apply 'setpath($p | split("."); (if $raw == "" then "" else (try ($raw | fromjson) catch $raw) end))' --arg p "$1" --arg raw "$2"
 }
 
 cli_config() {
@@ -420,8 +518,10 @@ cli_monitors() {
 }
 
 cli_check_updates() {
-    local out
-    out="$(python3 "$SERPANTINUM_DIR/scripts/updater.py")"
+    local status_json out
+    status_json="$(python3 -I "$SERPANTINUM_DIR/scripts/update/engine.py" status --json)"
+    [ -n "$status_json" ] || exit 1
+    out="$(jq -c '{local: (.current // "2.0.0"), remote: (.target // .current // "2.0.0"), has_update: ((.target != null) and (.target != .current))}' <<< "$status_json")"
     [ -n "$out" ] || exit 1
     if [[ "$1" == "--json" ]]; then
         echo "$out"
@@ -1235,6 +1335,106 @@ cli_plugin() {
     esac
 }
 
+cli_duration_ms() {
+    local value="${1,,}" h=0 m=0 s=0
+    if [[ "$value" =~ ^[0-9]+$ ]]; then
+        m=$((10#$value))
+    elif [[ "$value" =~ ^(([0-9]+):)?([0-9]+):([0-9]{2})$ ]]; then
+        h=$((10#${BASH_REMATCH[2]:-0})); m=$((10#${BASH_REMATCH[3]})); s=$((10#${BASH_REMATCH[4]}))
+    elif [[ -n "$value" && "$value" =~ ^(([0-9]+)h)?(([0-9]+)m)?(([0-9]+)s)?$ ]]; then
+        h=$((10#${BASH_REMATCH[2]:-0})); m=$((10#${BASH_REMATCH[4]:-0})); s=$((10#${BASH_REMATCH[6]:-0}))
+    else
+        return 1
+    fi
+    local total=$(( h * 3600 + m * 60 + s ))
+    (( total > 0 && total < 360000 )) || return 1
+    echo $(( total * 1000 ))
+}
+
+cli_require_duration() {
+    if ! cli_duration_ms "$1"; then
+        echo "$(t "cli.error_invalid_duration" VALUE="$1")" >&2
+        exit 1
+    fi
+}
+
+cli_focus_status() {
+    local json
+    json="$(cli_ipc timer status)" || exit 1
+    json="$(jq -c --arg s "$1" '.[$s]' <<< "$json")"
+    if [ -z "$2" ]; then
+        jq . <<< "$json"
+    elif jq -e --arg k "$2" 'has($k)' <<< "$json" >/dev/null 2>&1; then
+        jq -r --arg k "$2" '.[$k] | if type == "array" then .[] | tojson else . end' <<< "$json"
+    else
+        cli_usage "$1 status [$(jq -r 'keys_unsorted | join("|")' <<< "$json")]"
+    fi
+}
+
+cli_timer() {
+    local ms
+    case "${1:-}" in
+        start)
+            if [ -n "$2" ]; then
+                ms="$(cli_require_duration "$2")" || exit 1
+            fi
+            cli_ipc timer timerStart "${ms:-0}"
+            ;;
+        set)
+            [ -n "$2" ] || cli_usage "timer set <duration>"
+            ms="$(cli_require_duration "$2")" || exit 1
+            cli_ipc timer timerSet "$ms"
+            ;;
+        pause) cli_ipc timer timerPause ;;
+        toggle) cli_ipc timer timerToggle ;;
+        reset) cli_ipc timer timerReset ;;
+        status) cli_focus_status timer "$2" ;;
+        *) cli_usage "timer <start [duration]|pause|toggle|reset|set <duration>|status [key]>" ;;
+    esac
+}
+
+cli_stopwatch() {
+    case "${1:-}" in
+        start) cli_ipc timer stopwatchStart ;;
+        pause) cli_ipc timer stopwatchPause ;;
+        toggle) cli_ipc timer stopwatchToggle ;;
+        reset) cli_ipc timer stopwatchReset ;;
+        lap)
+            if [ "$(cli_ipc timer stopwatchLap)" != "true" ]; then
+                echo "$(t "cli.error_stopwatch_not_running")" >&2
+                exit 1
+            fi
+            ;;
+        status) cli_focus_status stopwatch "$2" ;;
+        *) cli_usage "stopwatch <start|pause|toggle|lap|reset|status [key]>" ;;
+    esac
+}
+
+cli_pomodoro() {
+    case "${1:-}" in
+        start) cli_ipc timer pomodoroStart ;;
+        pause) cli_ipc timer pomodoroPause ;;
+        toggle) cli_ipc timer pomodoroToggle ;;
+        skip) cli_ipc timer pomodoroSkip ;;
+        set)
+            local min max
+            case "${2:-}" in
+                work) min=5; max=60 ;;
+                short) min=1; max=15 ;;
+                long) min=5; max=45 ;;
+                sessions) min=1; max=10 ;;
+                *) cli_usage "pomodoro set <work|short|long|sessions> <value>" ;;
+            esac
+            if [[ ! "$3" =~ ^[0-9]+$ ]] || (( 10#$3 < min || 10#$3 > max )) || [ "$(cli_ipc timer pomodoroSet "$2" "$((10#$3))")" != "true" ]; then
+                echo "$(t "cli.error_value_range" VALUE="$3" MIN="$min" MAX="$max")" >&2
+                exit 1
+            fi
+            ;;
+        status) cli_focus_status pomodoro "$2" ;;
+        *) cli_usage "pomodoro <start|pause|toggle|skip|set <work|short|long|sessions> <value>|status [key]>" ;;
+    esac
+}
+
 if [[ "$1" == "kill" ]]; then
     stop_daemon
     echo "$(t "cli.daemon_stopped")"
@@ -1248,11 +1448,12 @@ if [[ "$1" == "restart" ]]; then
     exit 0
 fi
 
+if [[ "$1" == "update" ]]; then
+    shift
+    exec python3 -I "$SERPANTINUM_DIR/scripts/update/engine.py" cli "$@"
+fi
+
 if [[ "$1" == "launch" ]]; then
-    if [[ "$2" == "-h" || "$2" == "--help" ]]; then
-        show_launch_help
-        exit 0
-    fi
     if [ -z "$2" ]; then
         echo "$(t "cli.error_missing_qml")"
         echo "$(t "cli.launch_usage")"
@@ -1266,7 +1467,7 @@ if [[ "$1" == "launch" ]]; then
             ;;
         *)
             echo "$(t "cli.error_unknown_target" TARGET="$2")"
-            show_launch_help
+            cli_help launch
             exit 1
             ;;
     esac
@@ -1279,7 +1480,9 @@ if [[ "$1" == "launch" ]]; then
     if [ -n "$QML_FILE" ]; then
         ensure_daemon
         export SERPANTINUM_TARGET_FILE="$QML_FILE"
-        exec quickshell -p "$SERPANTINUM_DIR/quickshell/Runner.qml"
+        QS_LOG_RULES="quickshell.dbus.properties.warning=false;quickshell.service.sni.watcher.warning=false"
+        [ -n "${QT_LOGGING_RULES:-}" ] && QS_LOG_RULES="${QS_LOG_RULES};${QT_LOGGING_RULES}"
+        exec quickshell --log-rules "$QS_LOG_RULES" -p "$SERPANTINUM_DIR/quickshell/Runner.qml"
     else
         echo "$(t "cli.error_qml_not_found" NAME="${QML_NAME}" DIR="$SERPANTINUM_DIR/quickshell/")"
         exit 1
@@ -1298,8 +1501,8 @@ if [[ "$1" == "settings" ]]; then
 fi
 
 if [[ "$1" == "msg" ]]; then
-    if [[ "$2" == "-h" || "$2" == "--help" || -z "$2" ]]; then
-        show_msg_help
+    if [ -z "$2" ]; then
+        cli_help msg
         exit 0
     fi
     ensure_daemon
@@ -1311,11 +1514,6 @@ if [[ "$1" == "msg" ]]; then
 fi
 
 if [[ "$1" == "ipc" ]]; then
-    if [[ "$2" == "-h" || "$2" == "--help" ]]; then
-        show_ipc_help
-        exit 0
-    fi
-
     ensure_daemon
 
     SHELL_QML=$(find "$SERPANTINUM_DIR/quickshell" -type f -name "Shell.qml" 2>/dev/null | head -n 1)
@@ -1359,9 +1557,20 @@ case "$1" in
         cli_plugin "$@"
         exit $?
         ;;
+    timer|stopwatch|pomodoro)
+        _cmd="$1"
+        shift
+        "cli_${_cmd}" "$@"
+        exit $?
+        ;;
     brightness)
         shift
         exec serpantinum-core brightness "$@"
+        ;;
+    colorpicker)
+        ensure_daemon
+        shift
+        exec "$SERPANTINUM_DIR/scripts/screenshot.sh" --color-picker "$@"
         ;;
 esac
 
@@ -1398,7 +1607,7 @@ fi
 
 if [ "$IS_ALLOWED" = true ] && [ -f "$SCRIPT_PATH" ]; then
     shift
-    if [ "$VERBOSE" = true ]; then
+    if [ "$VERBOSE" = true ] && [[ "$COMMAND" =~ ^(weather|location|gamma)$ ]]; then
         exec "$SCRIPT_PATH" --verbose "$@"
     else
         exec "$SCRIPT_PATH" "$@"

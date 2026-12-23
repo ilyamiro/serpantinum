@@ -10,22 +10,17 @@ import Quickshell.Services.Pipewire
 import "../reusables"
 import "../"
 
-PanelWindow {
+ShellOverlayWindow {
     id: root
-    color: "transparent"
 
     WlrLayershell.namespace: "qs-screenshot-overlay"
-    WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.keyboardFocus: root.isActive ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
-
-    exclusionMode: ExclusionMode.Ignore
+    overlayOpen: root.isActive
+    exclusiveKeyboardFocus: true
     focusable: root.isActive
     visible: root.isActive
 
     property string targetMonitorName: ""
 
-    // Take the shot as soon as the region drag ends, instead of requiring a
-    // second click on the toolbar shutter. Off by default.
     property var generalSettings: Config.getSetting("general", { "screenshotCaptureOnRelease": false })
     readonly property bool captureOnRelease: generalSettings && generalSettings.screenshotCaptureOnRelease === true
 
@@ -36,25 +31,22 @@ PanelWindow {
         }
     }
 
-    property var targetScreen: {
-        if (targetMonitorName !== "") {
-            for (let i = 0; i < Quickshell.screens.length; i++) {
-                if (Quickshell.screens[i].name === targetMonitorName) {
-                    return Quickshell.screens[i];
-                }
-            }
+    property var _resolvedScreen: null
+    screen: _resolvedScreen
+
+    function _updateTargetScreen() {
+        root._resolvedScreen = Compositor.resolveTargetScreen(root.targetMonitorName);
+    }
+
+    function handleEscape() {
+        if (root.isColorPickerMode && !root.standaloneColorPicker) {
+            root.isColorPickerMode = false;
+            return true;
         }
-        return Quickshell.cursorScreen ?? (Quickshell.screens.length > 0 ? Quickshell.screens[0] : null);
+        return false;
     }
 
-    screen: targetScreen
-
-    anchors {
-        top: true
-        bottom: true
-        left: true
-        right: true
-    }
+    onEscapeDismissed: root.deactivate()
 
     property bool isActive: false
     property bool isLoading: false
@@ -64,13 +56,15 @@ PanelWindow {
     property bool isRefreezing: false
     property string videoBackend: "gpu-screen-recorder"
 
-    function s(val) { return Scaler.s(val); }
-
     property color dimColor: Qt.alpha(ThemeBackend.crust, 0.72)
 
     property bool isEditMode: false
     property string cachedMode: "false"
     property bool isVideoMode: false
+    property bool isColorPickerMode: false
+    property bool pendingColorPicker: false
+    property bool standaloneColorPicker: false
+    property int colorFormatIndex: 0
 
     function toggleOverlay(img, editMode, audioPrefs, cGeom, cGeomVideo, cMode, cBackend, targetMon) {
         if (root.isActive) {
@@ -81,22 +75,52 @@ PanelWindow {
         }
     }
 
-    onIsActiveChanged: {
-        if (root.isActive) {
-            root.grabKeyboardFocus();
-            Qt.callLater(root.grabKeyboardFocus);
-        } else {
-            if (root.freezeImg !== "") Quickshell.execDetached(["rm", "-f", root.freezeImg]);
+    function toggleColorPicker(img, targetMon) {
+        if (root.isActive && root.isColorPickerMode) {
+            if (img && img !== "") Quickshell.execDetached(["rm", "-f", img]);
+            root.deactivate();
+            return;
         }
+        if (root.isActive) {
+            if (img && img !== "") {
+                if (root.freezeImg !== "" && root.freezeImg !== img) {
+                    Quickshell.execDetached(["rm", "-f", root.freezeImg]);
+                }
+                root.freezeImg = img;
+            }
+            root.isVideoMode = false;
+            root.standaloneColorPicker = true;
+            root.enterColorPicker();
+            return;
+        }
+        root.targetMonitorName = (targetMon !== undefined && targetMon !== null) ? String(targetMon) : "";
+        root._updateTargetScreen();
+        root.isLoading = true;
+        root.animateChanges = false;
+        root.isRefreezing = false;
+        root.pendingColorPicker = false;
+        root.isEditMode = false;
+        root.isVideoMode = false;
+        root.hasSelection = false;
+        root.isSelecting = false;
+        root.isMaximized = false;
+        root.showQrPopup = false;
+        root.isScanningQr = false;
+        root.freezeImg = img || "";
+        root.standaloneColorPicker = true;
+        root.isColorPickerMode = true;
+        root.isActive = true;
+        root.isLoading = false;
+        Qt.callLater(() => {
+            root.animateChanges = true;
+        });
     }
 
-    function grabKeyboardFocus() {
-        if (!root.isActive) return;
-        if (typeof root.requestActivate === "function") {
-            root.requestActivate();
-        }
-        if (root.contentItem) {
-            root.contentItem.forceActiveFocus();
+    onIsActiveChanged: {
+        if (root.isActive) {
+            Qt.callLater(root.acquireFocus);
+        } else {
+            if (root.freezeImg !== "") Quickshell.execDetached(["rm", "-f", root.freezeImg]);
         }
     }
 
@@ -112,6 +136,12 @@ PanelWindow {
                 root.freezeImg = targetFile;
             }
             root.isRefreezing = false;
+            if (root.pendingColorPicker) {
+                root.pendingColorPicker = false;
+                if (root.freezeImg !== "" && !root.isVideoMode) {
+                    root.isColorPickerMode = true;
+                }
+            }
             Qt.callLater(() => {
                 root.animateChanges = true;
             });
@@ -148,23 +178,14 @@ PanelWindow {
 
     function activate(img, editMode, audioPrefs, cGeom, cGeomVideo, cMode, cBackend, targetMon) {
         root.targetMonitorName = (targetMon !== undefined && targetMon !== null) ? String(targetMon) : "";
-        let resolved = null;
-        if (root.targetMonitorName !== "") {
-            for (let i = 0; i < Quickshell.screens.length; i++) {
-                if (Quickshell.screens[i].name === root.targetMonitorName) {
-                    resolved = Quickshell.screens[i];
-                    break;
-                }
-            }
-        }
-        if (!resolved) {
-            resolved = Quickshell.cursorScreen ?? (Quickshell.screens.length > 0 ? Quickshell.screens[0] : null);
-        }
-        root.screen = resolved;
+        root._updateTargetScreen();
 
         root.isLoading = true;
         root.animateChanges = false;
         root.isRefreezing = false;
+        root.isColorPickerMode = false;
+        root.pendingColorPicker = false;
+        root.standaloneColorPicker = false;
         root.isEditMode = (editMode === "true");
 
         let aParts = (audioPrefs || "").split(",");
@@ -245,9 +266,14 @@ PanelWindow {
     }
 
     function deactivate() {
+        root.flushAudioPrefs();
         refreezeTimer.stop();
         refreezeProcess.running = false;
         root.isRefreezing = false;
+        root.pendingColorPicker = false;
+        root.standaloneColorPicker = false;
+        root.isColorPickerMode = false;
+        colorPickerOverlay.reset();
         root.animateChanges = false;
         if (root.freezeImg !== "") Quickshell.execDetached(["rm", "-f", root.freezeImg]);
         root.freezeImg = "";
@@ -265,6 +291,8 @@ PanelWindow {
 
     onIsVideoModeChanged: {
         if (!root.isInitialized || root.isLoading) return;
+        root.isColorPickerMode = false;
+        root.pendingColorPicker = false;
         videoModeFile.setText((root.isVideoMode ? "true" : "false") + "\n");
 
         root.isMaximized = false;
@@ -385,6 +413,7 @@ PanelWindow {
                 root.micVol = parts[2] !== undefined && parts[2] !== "" ? parseFloat(parts[2]) : 1.0;
                 root.micMute = parts[3] === "true";
                 root.micDevice = parts.length > 4 ? parts.slice(4).join(",") : "";
+                root._lastAudioPrefs = `${root.deskVol},${root.deskMute},${root.micVol},${root.micMute},${root.micDevice}`;
             }
             root.finishAudioInit();
         }
@@ -402,34 +431,74 @@ PanelWindow {
         }
     }
 
+    property bool _audioPrefsDirty: false
+    property string _lastAudioPrefs: ""
+
+    Timer {
+        id: audioPrefsSaveTimer
+        interval: 250
+        repeat: false
+        onTriggered: root.flushAudioPrefs()
+    }
+
     function saveAudioPrefs() {
+        root._audioPrefsDirty = true;
+        audioPrefsSaveTimer.restart();
+    }
+
+    function flushAudioPrefs() {
+        audioPrefsSaveTimer.stop();
+        if (!root._audioPrefsDirty) return;
+        root._audioPrefsDirty = false;
         let data = `${root.deskVol},${root.deskMute},${root.micVol},${root.micMute},${root.micDevice}`;
+        if (data === root._lastAudioPrefs) return;
+        root._lastAudioPrefs = data;
         audioPrefsWriter.setText(data + "\n");
     }
+
+    Component.onDestruction: root.flushAudioPrefs()
 
     FileView {
         id: audioPrefsWriter
         path: Caching.getStateDir("screenshot") + "/audio_prefs"
+        preload: false
     }
 
     FileView {
         id: videoModeFile
         path: Caching.getCacheDir("screenshot") + "/video_mode"
+        preload: false
     }
 
     FileView {
         id: videoBackendFile
         path: Caching.getCacheDir("screenshot") + "/video_backend"
+        preload: false
     }
 
     FileView {
         id: geometryFile
         path: Caching.getCacheDir("screenshot") + "/geometry"
+        preload: false
     }
 
     FileView {
         id: geometryVideoFile
         path: Caching.getCacheDir("screenshot") + "/geometry_video"
+        preload: false
+    }
+
+    FileView {
+        id: colorFormatFile
+        path: Caching.getCacheDir("screenshot") + "/color_format"
+        printErrors: false
+        onLoaded: {
+            let val = (typeof text === "function" ? text() : "").trim();
+            let parsed = parseInt(val);
+            if (!isNaN(parsed) && parsed >= 0 && parsed <= 2) {
+                root.colorFormatIndex = parsed;
+            }
+        }
     }
 
     Connections {
@@ -444,6 +513,7 @@ PanelWindow {
     }
 
     Component.onCompleted: {
+        root._updateTargetScreen();
         root.isInitialized = true;
     }
 
@@ -520,12 +590,78 @@ PanelWindow {
         root.saveCache();
     }
 
-    Shortcut { sequence: "Escape"; onActivated: root.deactivate() }
-    Shortcut { sequence: "Return"; onActivated: { if (root.hasSelection) root.executeCapture(root.isEditMode && !root.isVideoMode, root.isVideoMode) } }
-    Shortcut { sequence: "Tab"; onActivated: root.isVideoMode = !root.isVideoMode }
-    Shortcut { sequence: "Left"; onActivated: root.isVideoMode = false }
-    Shortcut { sequence: "Right"; onActivated: root.isVideoMode = true }
-    Shortcut { sequence: "F11"; onActivated: root.toggleMaximize() }
+    Shortcut {
+        sequence: "Return"
+        onActivated: {
+            if (root.isColorPickerMode) {
+                colorPickerOverlay.pickCurrent(false);
+            } else if (root.hasSelection) {
+                root.executeCapture(root.isEditMode && !root.isVideoMode, root.isVideoMode);
+            }
+        }
+    }
+    Shortcut {
+        sequence: "Space"
+        onActivated: {
+            if (root.isColorPickerMode) {
+                colorPickerOverlay.pickCurrent(false);
+            }
+        }
+    }
+    Shortcut {
+        sequence: "Tab"
+        onActivated: {
+            if (root.isColorPickerMode) {
+                colorPickerOverlay.cycleFormat(1);
+            } else {
+                root.isVideoMode = !root.isVideoMode;
+            }
+        }
+    }
+    Shortcut {
+        sequences: ["Backtab", "Shift+Tab"]
+        onActivated: {
+            if (root.isColorPickerMode) {
+                colorPickerOverlay.cycleFormat(-1);
+            } else {
+                root.isVideoMode = !root.isVideoMode;
+            }
+        }
+    }
+    Shortcut {
+        sequence: "Left"
+        onActivated: {
+            if (root.isColorPickerMode) {
+                colorPickerOverlay.cycleFormat(-1);
+            } else {
+                root.isVideoMode = false;
+            }
+        }
+    }
+    Shortcut {
+        sequence: "Right"
+        onActivated: {
+            if (root.isColorPickerMode) {
+                colorPickerOverlay.cycleFormat(1);
+            } else {
+                root.isVideoMode = true;
+            }
+        }
+    }
+    Shortcut {
+        sequence: "F11"
+        onActivated: {
+            if (!root.isColorPickerMode) root.toggleMaximize();
+        }
+    }
+    Shortcut {
+        sequence: "C"
+        onActivated: {
+            if (!root.isVideoMode && !root.isColorPickerMode && !root.isScanningQr && !root.showQrPopup) {
+                root.enterColorPicker();
+            }
+        }
+    }
 
     component AnimWrap: Item {
         property bool isShown: false
@@ -584,7 +720,7 @@ PanelWindow {
             Rectangle {
                 anchors.fill: parent
                 color: root.dimColor
-                opacity: (!root.isSelecting && !root.hasSelection) ? 1.0 : 0.0
+                opacity: (!root.isColorPickerMode && !root.isSelecting && !root.hasSelection) ? 1.0 : 0.0
                 Behavior on opacity { enabled: root.animateChanges && !root.isRefreezing; NumberAnimation { duration: 150 } }
                 Text {
                     anchors.centerIn: parent
@@ -594,7 +730,7 @@ PanelWindow {
             }
             Item {
                 anchors.fill: parent
-                opacity: (root.isSelecting || root.hasSelection) ? 1.0 : 0.0
+                opacity: (!root.isColorPickerMode && (root.isSelecting || root.hasSelection)) ? 1.0 : 0.0
                 Behavior on opacity { enabled: root.animateChanges && !root.isRefreezing; NumberAnimation { duration: 150 } }
                 Rectangle { x: 0; y: 0; width: parent.width; height: root.selY; color: root.dimColor } 
                 Rectangle { x: 0; y: root.selY + root.selH; width: parent.width; height: parent.height - (root.selY + root.selH); color: root.dimColor }
@@ -621,7 +757,8 @@ PanelWindow {
 
         Rectangle {
             id: selectionFrame
-            opacity: (!root.isRefreezing && (root.isSelecting || root.hasSelection)) ? 1.0 : 0.0
+            opacity: (!root.isRefreezing && !root.isColorPickerMode && (root.isSelecting || root.hasSelection)) ? 1.0 : 0.0
+            Behavior on opacity { enabled: root.animateChanges && !root.isRefreezing; NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
             x: root.selX; y: root.selY; width: root.selW; height: root.selH
             color: "transparent"
             border.color: (root.showQrPopup && root.isQrSuccess) ? ThemeBackend.green : (root.isVideoMode ? ThemeBackend.red : ThemeBackend.mauve)
@@ -652,7 +789,8 @@ PanelWindow {
 
         MouseArea {
             anchors.fill: parent
-            hoverEnabled: true
+            enabled: !root.isColorPickerMode
+            hoverEnabled: !root.isColorPickerMode
             acceptedButtons: Qt.LeftButton | Qt.RightButton
             z: 20
 
@@ -775,7 +913,7 @@ PanelWindow {
             property real totalHeight: s(120)
             property bool fitsOutsideBottom: (root.selY + root.selH + totalHeight + s(15)) <= root.height
 
-            property bool shouldShow: root.hasSelection && !root.isSelecting && !root.isScanningQr && !root.showQrPopup
+            property bool shouldShow: root.hasSelection && !root.isSelecting && !root.isScanningQr && !root.showQrPopup && !root.isColorPickerMode
             opacity: (!root.isRefreezing && shouldShow && !root.isSelecting) ? 1.0 : 0.0
             Behavior on opacity {
                 enabled: root.animateChanges && !root.isSelecting && !root.isRefreezing
@@ -1009,7 +1147,7 @@ PanelWindow {
                                 spacing: 0
 
                                 Text {
-                                    text: (typeof Audio !== "undefined" && Audio.getNodeName) ? Audio.getNodeName(modelData) : (modelData.description || modelData.name)
+                                    text: Audio.getNodeName ? Audio.getNodeName(modelData) : (modelData.description || modelData.name)
                                     color: root.micDevice === modelData.name ? ThemeBackend.mauve : ThemeBackend.text
                                     font.family: ThemeBackend.fontFamily
                                     font.pixelSize: s(12)
@@ -1019,7 +1157,7 @@ PanelWindow {
                                 }
                                 Text {
                                     visible: text !== ""
-                                    text: (typeof Audio !== "undefined" && Audio.getNodeSubDesc) ? Audio.getNodeSubDesc(modelData) : ""
+                                    text: Audio.getNodeSubDesc ? Audio.getNodeSubDesc(modelData) : ""
                                     color: ThemeBackend.subtext0
                                     font.family: ThemeBackend.fontFamily
                                     font.pixelSize: s(10)
@@ -1319,6 +1457,11 @@ PanelWindow {
 
                 AnimWrap {
                     isShown: !root.isVideoMode; contentWidth: s(36)
+                    IconButton { size: s(36); cornerRadius: ThemeBackend.borderRadius; buttonIcon: "󰈋"; iconFontSize: s(18); accentColor: ThemeBackend.surface0; textColor: ThemeBackend.text; onClicked: root.enterColorPicker() }
+                }
+
+                AnimWrap {
+                    isShown: !root.isVideoMode; contentWidth: s(36)
                     IconButton { size: s(36); cornerRadius: ThemeBackend.borderRadius; buttonIcon: root.isMaximized ? "" : ""; iconFontSize: s(18); accentColor: ThemeBackend.surface0; textColor: ThemeBackend.text; onClicked: root.toggleMaximize() }
                 }
 
@@ -1494,7 +1637,7 @@ PanelWindow {
                         accentColor: ThemeBackend.surface0
                         textColor: ThemeBackend.text
                         onClicked: {
-                            Quickshell.execDetached(["bash", "-c", `echo -n '${model.qText.replace(/'/g, "'\\''")}' | wl-copy`]);
+                            Quickshell.execDetached(["bash", "-c", "printf '%s' \"$1\" | wl-copy", "_", model.qText]);
                             root.showQrPopup = false;
                         }
                     }
@@ -1508,7 +1651,7 @@ PanelWindow {
                         accentColor: ThemeBackend.surface0
                         textColor: ThemeBackend.text
                         onClicked: {
-                            Quickshell.execDetached(["xdg-open", model.qText]);
+                            AppMatcher.execDetached(["xdg-open", model.qText]);
                             root.deactivate();
                         }
                     }
@@ -1516,6 +1659,37 @@ PanelWindow {
                     Rectangle { width: s(2); Layout.fillHeight: true; Layout.topMargin: s(10); Layout.bottomMargin: s(10); color: ThemeBackend.surface0; radius: s(1) }
                     CloseButton { size: s(36); cornerRadius: ThemeBackend.borderRadius; iconFontSize: s(18); accentColor: ThemeBackend.red; textColor: ThemeBackend.crust; onClicked: root.showQrPopup = false }
                 }
+            }
+        }
+
+        ColorPickerOverlay {
+            id: colorPickerOverlay
+            anchors.fill: parent
+            z: 60
+            active: root.isColorPickerMode
+            freezeImg: root.freezeImg
+            imageWidth: freezeBackground.sourceSize.width
+            imageHeight: freezeBackground.sourceSize.height
+            initialX: root.hasSelection ? (root.selX + root.selW / 2) : (root.width / 2)
+            initialY: root.hasSelection ? (root.selY + root.selH / 2) : (root.height / 2)
+            animateChanges: root.animateChanges && !root.isRefreezing
+            formatIndex: root.colorFormatIndex
+
+            onFormatChanged: (idx) => {
+                root.colorFormatIndex = idx;
+                colorFormatFile.setText(idx + "\n");
+            }
+
+            onExited: {
+                if (root.standaloneColorPicker) {
+                    root.deactivate();
+                } else {
+                    root.isColorPickerMode = false;
+                }
+            }
+
+            onColorPicked: (formatted, hex, rgb, hsl, r, g, b, keepOpen) => {
+                root.handleColorPicked(formatted, hex, rgb, hsl, r, g, b, keepOpen);
             }
         }
     }
@@ -1633,22 +1807,59 @@ PanelWindow {
     function performQrScan() {
         Quickshell.execDetached(["rm", "-f", Caching.getRunDir("screenshot") + "/qr_result"]);
         root.isScanningQr = true; root.showQrPopup = false; qrModel.clear();
-        let cmd = `bash ${Caching.serpantinumDir}/scripts/screenshot.sh --geometry "${root.geometryString}" --scan-qr`;
-        cmd += root.frozenSourceArgs();
-        Quickshell.execDetached(["bash", "-c", cmd]);
+        let cmd = ["bash", `${Caching.serpantinumDir}/scripts/screenshot.sh`, "--geometry", root.geometryString, "--scan-qr"].concat(root.frozenSourceArgs());
+        Quickshell.execDetached(cmd);
         qrWaitTimer.start();
     }   
 
+    function enterColorPicker() {
+        if (root.isVideoMode) return;
+        micDropdown.showMenu = false;
+        backendDropdown.showMenu = false;
+        deskAudio.sliderOpen = false;
+        micAudio.sliderOpen = false;
+        root.showQrPopup = false;
+        root.isScanningQr = false;
+        qrWaitTimer.stop();
+        if (root.freezeImg === "" || root.isRefreezing) {
+            root.pendingColorPicker = true;
+            if (!root.isRefreezing) {
+                root.triggerRefreeze();
+            }
+            return;
+        }
+        root.isColorPickerMode = true;
+    }
+
+    function handleColorPicked(formatted, hex, rgb, hsl, r, g, b, keepOpen) {
+        let args = [
+            "bash",
+            `${Caching.serpantinumDir}/scripts/screenshot.sh`,
+            "--copy-color", formatted,
+            "--color-hex", hex,
+            "--color-rgb", rgb,
+            "--color-hsl", hsl
+        ];
+        if (keepOpen) {
+            args.push("--quiet");
+        }
+        Quickshell.execDetached(args);
+        if (!keepOpen) {
+            root.animateChanges = false;
+            root.deactivate();
+        }
+    }
+
     function performOcr() {
-        let cmd = `bash ${Caching.serpantinumDir}/scripts/screenshot.sh --geometry "${root.geometryString}" --ocr`;
-        let useFrozen = root.frozenSourceArgs() !== "";
+        let cmd = ["bash", `${Caching.serpantinumDir}/scripts/screenshot.sh`, "--geometry", root.geometryString, "--ocr"];
+        let useFrozen = root.frozenSourceArgs().length > 0;
         if (useFrozen) {
-            cmd += root.frozenSourceArgs();
+            cmd = cmd.concat(root.frozenSourceArgs());
             root.freezeImg = "";
         }
         root.animateChanges = false;
         if (useFrozen) {
-            Quickshell.execDetached(["bash", "-c", cmd]);
+            Quickshell.execDetached(cmd);
         } else {
             captureTimer.pendingCmd = cmd;
             captureTimer.start();
@@ -1658,40 +1869,40 @@ PanelWindow {
 
     Timer {
         id: captureTimer
-        property string pendingCmd: ""
+        property var pendingCmd: []
         interval: 200
         repeat: false
         onTriggered: {
-            Quickshell.execDetached(["bash", "-c", pendingCmd]);
+            Quickshell.execDetached(pendingCmd);
         }
     }
 
     function frozenSourceArgs() {
-        if (root.freezeImg === "" || root.isVideoMode || root.isRefreezing) return "";
+        if (root.freezeImg === "" || root.isVideoMode || root.isRefreezing) return [];
         let rect = `${Math.round(root.selX)},${Math.round(root.selY)} ${Math.round(root.selW)}x${Math.round(root.selH)}`;
-        return ` --source "${root.freezeImg}" --crop "${rect}" --logical-size "${Math.round(root.width)}x${Math.round(root.height)}"`;
+        return ["--source", root.freezeImg, "--crop", rect, "--logical-size", `${Math.round(root.width)}x${Math.round(root.height)}`];
     }
 
     function executeCapture(openEditor, isRecord) {
-        let cmd = `bash ${Caching.serpantinumDir}/scripts/screenshot.sh --geometry "${root.geometryString}"`;
-        let useFrozen = !isRecord && root.frozenSourceArgs() !== "";
+        root.flushAudioPrefs();
+        let cmd = ["bash", `${Caching.serpantinumDir}/scripts/screenshot.sh`, "--geometry", root.geometryString];
+        let useFrozen = !isRecord && root.frozenSourceArgs().length > 0;
         if (useFrozen) {
-            cmd += root.frozenSourceArgs();
+            cmd = cmd.concat(root.frozenSourceArgs());
             root.freezeImg = "";
         }
         if (isRecord) {
-            if (root.targetMonitorName !== "") cmd += ` --monitor "${root.targetMonitorName}"`;
-            cmd += " --record";
-            cmd += ` --backend "${root.videoBackend}"`;
-            cmd += ` --desk-vol ${root.deskVol} --desk-mute ${root.deskMute}`;
-            cmd += ` --mic-vol ${root.micVol} --mic-mute ${root.micMute}`;
-            if (root.micDevice !== "") cmd += ` --mic-dev "${root.micDevice}"`;
+            if (root.targetMonitorName !== "") cmd.push("--monitor", root.targetMonitorName);
+            cmd.push("--record", "--backend", String(root.videoBackend));
+            cmd.push("--desk-vol", String(root.deskVol), "--desk-mute", String(root.deskMute));
+            cmd.push("--mic-vol", String(root.micVol), "--mic-mute", String(root.micMute));
+            if (root.micDevice !== "") cmd.push("--mic-dev", root.micDevice);
         }
-        if (openEditor) cmd += " --edit";
+        if (openEditor) cmd.push("--edit");
 
         root.animateChanges = false;
         if (useFrozen) {
-            Quickshell.execDetached(["bash", "-c", cmd]);
+            Quickshell.execDetached(cmd);
         } else {
             captureTimer.pendingCmd = cmd;
             captureTimer.start();

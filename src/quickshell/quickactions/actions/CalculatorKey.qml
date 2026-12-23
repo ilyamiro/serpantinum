@@ -2,6 +2,8 @@ import QtQuick
 import QtQuick.Layouts
 import "../../reusables"
 import "../../"
+import ".."
+import "../../widgets/faces/christmas"
 
 ClickButton {
     id: key
@@ -13,6 +15,7 @@ ClickButton {
     property int columnSpan: 1
     property real cellWidth: 0
     property real cellHeight: 0
+    property bool christmasRunning: false
 
     Layout.fillWidth: false
     Layout.fillHeight: false
@@ -26,14 +29,61 @@ ClickButton {
     action_highlight: key.active
 
     accentColor: {
+        if (Festive.decorations) {
+            if (key.kind === "primary") return Festive.red;
+            if (key.alt) return Qt.tint(ThemeBackend.surface0, Qt.alpha(Festive.gold, 0.28));
+            if (key.kind === "operator") return Qt.tint(ThemeBackend.surface1, Qt.alpha(Festive.green, 0.24));
+            if (key.kind === "danger") return Qt.tint(ThemeBackend.surface0, Qt.alpha(Festive.red, 0.2));
+            return Qt.tint(ThemeBackend.surface0, Qt.alpha(Festive.green, 0.1));
+        }
         if (key.kind === "primary") return ThemeBackend.blue;
         if (key.alt) return Qt.tint(ThemeBackend.surface0, Qt.alpha(ThemeBackend.blue, 0.24));
         return key.kind === "operator" ? ThemeBackend.surface1 : ThemeBackend.surface0;
     }
     textColor: {
+        if (Festive.decorations) {
+            if (key.kind === "primary") return Festive.cream;
+            if (key.kind === "operator" || key.active) return Festive.gold;
+            if (key.kind === "danger") return Festive.red;
+            return ThemeBackend.text;
+        }
         if (key.kind === "primary") return ThemeBackend.mantle;
         if (key.kind === "operator" || key.active) return ThemeBackend.blue;
         if (key.kind === "danger") return ThemeBackend.red;
         return ThemeBackend.text;
+    }
+
+    Loader {
+        anchors.centerIn: parent
+        z: -1
+        active: Festive.decorations && key.kind === "primary"
+        sourceComponent: Component {
+            FloatingControlGlow {
+                readonly property real cu: Math.max(0.5, key.height / 32)
+                targetWidth: key.width
+                targetHeight: key.height
+                padX: 22 * cu
+                padY: 16 * cu
+                tintColor: key.isHoveredOrHighlighted ? Festive.gold : Festive.red
+                active: true
+                running: key.christmasRunning
+                peakAlpha: 0.42
+                midAlpha: 0.18
+            }
+        }
+    }
+
+    Loader {
+        anchors.fill: parent
+        z: 3
+        active: Festive.decorations && key.kind === "primary"
+        sourceComponent: Component {
+            WidgetControlOver {
+                detailKind: "star"
+                accentColor: Festive.red
+                running: key.christmasRunning
+                seed: 6181
+            }
+        }
     }
 }

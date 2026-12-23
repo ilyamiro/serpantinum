@@ -26,6 +26,8 @@ Rectangle {
     property string styleIcon: "󰒓"
     property string styleTitle
     property string styleDescription
+    property bool stylesFirst: false
+    property bool showAccent: BarModuleRegistry.defaultAccent(moduleId) !== ""
 
     signal styleSelected(string id)
 
@@ -64,12 +66,23 @@ Rectangle {
             color: ThemeBackend.text
         }
 
-        BarModulePreview {
-            visible: card.showPreview
-            tab: card.tab
-            source: BarModuleRegistry.faceFile(card.moduleId)
-            widgetComponent: card.widgetComponent
-            sideHeight: card.previewSideHeight
+        Loader {
+            Layout.fillWidth: true
+            active: card.showPreview
+            visible: active
+            sourceComponent: BarModulePreview {
+                tab: card.tab
+                source: BarModuleRegistry.faceFile(card.moduleId)
+                widgetComponent: card.widgetComponent
+                sideHeight: card.previewSideHeight
+            }
+        }
+
+        Loader {
+            Layout.fillWidth: true
+            active: card.stylesFirst && card.styles.length > 0
+            visible: active
+            sourceComponent: styleRow
         }
 
         ColumnLayout {
@@ -80,9 +93,57 @@ Rectangle {
 
         Loader {
             Layout.fillWidth: true
-            active: card.styles.length > 0
+            active: card.showAccent
+            visible: active
+            sourceComponent: accentRow
+        }
+
+        Loader {
+            Layout.fillWidth: true
+            active: !card.stylesFirst && card.styles.length > 0
             visible: active
             sourceComponent: styleRow
+        }
+    }
+
+    Component {
+        id: accentRow
+
+        SettingsRow {
+            rootObj: card.rootObj
+            settingId: "bar_" + card.moduleId + "_accent"
+            searchKeywords: "accent color colour theme highlight palette " + card.title
+            baseColor: Qt.alpha(ThemeBackend.surface1, 0.35)
+            icon: "󰏘"
+            title: I18n.t("guide.bar.accent.title", "Accent color")
+            description: I18n.t("guide.bar.accent.desc", "Choose which theme color this module uses")
+
+            ClickButton {
+                Layout.alignment: Qt.AlignVCenter
+                implicitHeight: rootObj.s(32)
+                buttonText: I18n.t("guide.bar.accent.custom", "Custom")
+                buttonIcon: "\uF040"
+                accentColor: ThemeBackend.mauve
+                textColor: ThemeBackend.crust
+                cornerRadius: ThemeBackend.borderRadius
+                horizontalPadding: rootObj.s(14)
+                iconFontSize: rootObj.s(14)
+                textFontSize: rootObj.s(12)
+                onTriggered: accentSelector.openCustomPicker()
+            }
+
+            bottomContent: AccentSelector {
+                id: accentSelector
+                Layout.fillWidth: true
+                scaleFunc: (v) => rootObj.s(v)
+                rootObj: card.rootObj
+                names: {
+                    let first = BarModuleRegistry.defaultAccent(card.moduleId);
+                    return [first].concat(ThemeBackend.accentNames.filter(n => n !== first));
+                }
+                value: card.tab.accentFor(card.moduleId)
+                onSelected: (v) => card.tab.setModuleAccent(card.moduleId, v)
+            }
         }
     }
 

@@ -9,6 +9,8 @@ import "../battery"
 
 Notification {
     id: faceRoot
+    styleType: "battery"
+    materialIconFrame: false
 
     function iconValue() {
         var n = delegateWrapper ? delegateWrapper.realNotif : null;

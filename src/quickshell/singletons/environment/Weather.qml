@@ -8,25 +8,25 @@ Item {
     id: root
 
     property int refreshInterval: {
-        let gs = (typeof Config !== "undefined" && typeof Config.getSetting === "function")
-            ? Config.getSetting("general", {})
-            : ((typeof Config !== "undefined" && Config.rawSettings) ? Config.rawSettings.general : null);
+        let gs = (typeof Config.peekSetting === "function")
+            ? Config.peekSetting("general", {})
+            : (Config.rawSettings ? Config.rawSettings.general : null);
         let mins = (gs && gs.weatherInterval !== undefined) ? Number(gs.weatherInterval) : 30;
         return (!isNaN(mins) && mins > 0 ? mins : 30) * 60000;
     }
     property string unit: {
-        let gs = (typeof Config !== "undefined" && typeof Config.getSetting === "function")
-            ? Config.getSetting("general", {})
-            : ((typeof Config !== "undefined" && Config.rawSettings) ? Config.rawSettings.general : null);
+        let gs = (typeof Config.peekSetting === "function")
+            ? Config.peekSetting("general", {})
+            : (Config.rawSettings ? Config.rawSettings.general : null);
         return (gs && gs.weatherUnit !== undefined) ? gs.weatherUnit : "metric";
     }
     property var customLocation: null
 
     readonly property var activeLocation: customLocation !== null 
         ? customLocation 
-        : ((typeof Location !== "undefined" && Location.locationData && Object.keys(Location.locationData).length > 0) 
+        : ((Location.locationData && Object.keys(Location.locationData).length > 0) 
             ? Location.locationData 
-            : ((typeof Config !== "undefined" && Config.rawSettings && Config.rawSettings.general && Config.rawSettings.general.location) 
+            : ((Config.rawSettings && Config.rawSettings.general && Config.rawSettings.general.location) 
                 ? Config.rawSettings.general.location 
                 : null))
 
@@ -37,7 +37,7 @@ Item {
     property int currentIsDay: 1
     property string currentTemp: ""
     property string currentTempFormatted: "--°"
-    property string currentHex: (typeof ThemeBackend !== "undefined" && ThemeBackend.yellow) ? ThemeBackend.yellow.toString() : "#f9e2af"
+    property string currentHex: ThemeBackend.yellow ? ThemeBackend.yellow.toString() : "#f9e2af"
     property string unitSym: "°C"
     property real latitude: 0.0
     property real longitude: 0.0
@@ -66,19 +66,19 @@ Item {
     }
 
     Connections {
-        target: typeof Location !== "undefined" ? Location : null
+        target: Location
         function onLocationUpdated() {
             root.checkLocationUpdate();
         }
     }
 
     Connections {
-        target: typeof Config !== "undefined" ? Config : null
+        target: Config
         function onSettingsLoaded() {
             root.checkLocationUpdate();
-            let gs = (typeof Config !== "undefined" && typeof Config.getSetting === "function")
-                ? Config.getSetting("general", {})
-                : ((typeof Config !== "undefined" && Config.rawSettings) ? Config.rawSettings.general : null);
+            let gs = (typeof Config.peekSetting === "function")
+                ? Config.peekSetting("general", {})
+                : (Config.rawSettings ? Config.rawSettings.general : null);
             if (gs) {
                 if (gs.weatherInterval !== undefined) {
                     let mins = Number(gs.weatherInterval);
@@ -94,8 +94,18 @@ Item {
         }
     }
 
+    function currentLocationFingerprint() {
+        if (root.customLocation !== null) {
+            return JSON.stringify(root.customLocation);
+        }
+        if (Location.hasValidCoordinates) {
+            return Location.fingerprint;
+        }
+        return JSON.stringify(root.activeLocation || {});
+    }
+
     function checkLocationUpdate() {
-        let fp = JSON.stringify(root.activeLocation || {});
+        let fp = root.currentLocationFingerprint();
         if (root._lastLocationFingerprint !== "" && root._lastLocationFingerprint !== fp) {
             root._lastLocationFingerprint = fp;
             root.refresh(true);
@@ -196,16 +206,12 @@ Item {
             if (!Caching.serpantinumDir) return [];
             let locObj = root.activeLocation || {};
             let locJson = JSON.stringify(locObj);
-            let locEscaped = locJson.replace(/'/g, "'\\''");
             let curUnit = root.unit || "metric";
-            let cmd = "";
             if (root._forceFetchMode) {
                 let cacheFile = (Caching.getCacheDir("weather") || (Caching.cacheDir + "/weather")) + "/weather.json";
-                cmd = Caching.serpantinumDir + "/scripts/weather.sh --getdata --location '" + locEscaped + "' --unit '" + curUnit + "' && cat \"" + cacheFile + "\"";
-            } else {
-                cmd = Caching.serpantinumDir + "/scripts/weather.sh --json --location '" + locEscaped + "' --unit '" + curUnit + "'";
+                return ["bash", "-c", "\"$1\" --getdata --location \"$2\" --unit \"$3\" && cat \"$4\"", "_", Caching.serpantinumDir + "/scripts/weather.sh", locJson, curUnit, cacheFile];
             }
-            return ["bash", "-c", cmd];
+            return [Caching.serpantinumDir + "/scripts/weather.sh", "--json", "--location", locJson, "--unit", curUnit];
         }
         stdout: StdioCollector {
             id: fetchOut
@@ -224,7 +230,9 @@ Item {
         path: Caching.cacheDir ? (Caching.getCacheDir("weather") + "/weather.json") : ""
         watchChanges: true
         onLoaded: root.parseJson(typeof weatherWatcher.text === "function" ? weatherWatcher.text() : weatherWatcher.text)
-        onFileChanged: root.parseJson(typeof weatherWatcher.text === "function" ? weatherWatcher.text() : weatherWatcher.text)
+        onFileChanged: {
+            if (!fetchProcess.running) weatherWatcher.reload();
+        }
     }
 
     Timer {
@@ -237,9 +245,13 @@ Item {
     }
 
     Component.onCompleted: {
-        root._lastLocationFingerprint = JSON.stringify(root.activeLocation || {});
+        root._lastLocationFingerprint = root.currentLocationFingerprint();
+        if (Location.hasValidCoordinates) {
+            root.latitude = Location.coordinates.lat;
+            root.longitude = Location.coordinates.lon;
+        }
         root._lastUnit = root.unit;
-        if (typeof Config !== "undefined" && Config.dataReady) {
+        if (Config.dataReady) {
             root.refresh(false);
         }
     }

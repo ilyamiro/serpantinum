@@ -12,7 +12,7 @@ Item {
     property string _lastLang: ""
 
     readonly property string timeFormat: {
-        if (typeof Config !== "undefined" && Config.rawSettings) {
+        if (Config.rawSettings) {
             if (Config.rawSettings.bar && Config.rawSettings.bar.time && Config.rawSettings.bar.time.format !== undefined) {
                 return Config.rawSettings.bar.time.format;
             }
@@ -62,9 +62,16 @@ Item {
     property string minute: ""
     property string second: ""
     property string amPm: ""
+    property int currentHour24: 0
+    property int currentMinuteInt: 0
+    property real minuteEpochMs: 0
+    readonly property alias hours: root.hour
+    readonly property alias minutes: root.minute
+    readonly property alias seconds: root.second
+    readonly property string ampm: root.amPm.toUpperCase().replace(/\./g, "")
 
     readonly property string fullDatePattern: {
-        if (typeof I18n === "undefined" || !I18n.isReady) return "dddd, MMMM dd";
+        if (!I18n.isReady) return "dddd, MMMM dd";
         let pattern = I18n.t("datetime.full_date");
         return (pattern && pattern !== "datetime.full_date") ? pattern : "dddd, MMMM dd";
     }
@@ -77,9 +84,11 @@ Item {
     property string dayName: ""
     property string dayNameShort: ""
     readonly property alias dayOfWeekShort: root.dayNameShort
+    readonly property alias weekdayShort: root.dayNameShort
     property string month: ""
     property string monthShort: ""
     property string year: ""
+    property string dateKey: ""
 
     function format(pattern, dateObj) {
         return Qt.formatDateTime(dateObj || now, pattern);
@@ -112,11 +121,18 @@ Item {
         let minuteKey = d.getHours() * 60 + d.getMinutes();
         if (forceAll || root._lastMinuteKey !== minuteKey) {
             root._lastMinuteKey = minuteKey;
+            root.currentHour24 = d.getHours();
+            root.currentMinuteInt = d.getMinutes();
+            root.minuteEpochMs = d.getTime();
 
             let curMin = Qt.formatDateTime(d, minuteFormat);
             if (root.minute !== curMin) root.minute = curMin;
 
             let curHour = Qt.formatDateTime(d, hourFormat);
+            if (amPmFormat !== "" && hourFormat.charAt(0) === "h") {
+                let h12 = String(d.getHours() % 12 || 12);
+                curHour = hourFormat === "hh" ? h12.padStart(2, "0") : h12;
+            }
             if (root.hour !== curHour) root.hour = curHour;
 
             let curAmPm = amPmFormat !== "" ? Qt.formatDateTime(d, amPmFormat) : "";
@@ -127,11 +143,11 @@ Item {
         }
 
         let curDay = d.getDate();
-        let curLang = (typeof I18n !== "undefined" && I18n.currentLang) ? I18n.currentLang : "en";
+        let curLang = I18n.currentLang ? I18n.currentLang : "en";
         if (forceAll || root._lastDay !== curDay || root._lastLang !== curLang) {
             root._lastDay = curDay;
             root._lastLang = curLang;
-            let loc = Qt.locale(typeof I18n !== "undefined" ? I18n.qtLocaleName : curLang);
+            let loc = Qt.locale(I18n.qtLocaleName);
             root.fullDate = d.toLocaleDateString(loc, fullDatePattern);
             root.shortDate = d.toLocaleDateString(loc, "d MMM");
             root.dateBadge = d.toLocaleDateString(loc, "d MMM").toUpperCase();
@@ -142,6 +158,7 @@ Item {
             root.month = d.toLocaleDateString(loc, "MMMM");
             root.monthShort = d.toLocaleDateString(loc, "MMM");
             root.year = Qt.formatDateTime(d, "yyyy");
+            root.dateKey = Qt.formatDate(d, "yyyy-MM-dd");
         }
 
         syncTimer(d);
@@ -160,17 +177,14 @@ Item {
     }
 
     Connections {
-        target: typeof Config !== "undefined" ? Config : null
+        target: Config
         function onSettingsLoaded() {
-            root.updateTime(true);
-        }
-        function onRawSettingsChanged() {
             root.updateTime(true);
         }
     }
 
     Connections {
-        target: typeof I18n !== "undefined" ? I18n : null
+        target: I18n
         function onLanguageChanged() {
             root.updateTime(true);
         }

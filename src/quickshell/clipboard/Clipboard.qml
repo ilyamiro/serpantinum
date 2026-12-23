@@ -3,73 +3,61 @@ import QtQuick.Window
 import QtQuick.Layouts
 import QtQuick.Controls
 import QtQuick.Shapes
-import QtQuick.Effects
 import Quickshell
 import Quickshell.Wayland
-import Quickshell.Hyprland
 import Quickshell.Io
 import "../"
 import "../reusables"
+import "../bar/faces/christmas"
+import "."
 
-PanelWindow {
+ShellOverlayWindow {
     id: clipboardWindow
 
     screen: ClipboardController.screen
 
     WlrLayershell.namespace: "qs-clipboard"
-    WlrLayershell.layer: WlrLayer.Overlay
-    focusable: clipboardWindow.isVisible
-    exclusionMode: ExclusionMode.Ignore
-    color: "transparent"
+    overlayOpen: ClipboardController.isVisible
+    carveBarHole: true
+    barHoleThickness: SurfaceRegistry.barThickness
+    dismissOnOutsideClick: true
+    focusTarget: searchInput
+    focusRetryInterval: 80
+    maxFocusRetries: 3
 
-    mask: Region { item: topBarHole; intersection: Intersection.Xor }
-
-    anchors {
-        top: true
-        bottom: true
-        left: true
-        right: true
-    }
-
-    function s(val) {
-        return (typeof Scaler !== "undefined" && Scaler.s) ? Scaler.s(val) : val;
-    }
+    onOutsideClicked: closeClipboard()
+    onEscapeDismissed: closeClipboard()
 
     function closeClipboard() {
         ClipboardController.hide();
     }
 
-    property bool isVisible: ClipboardController.isVisible
-    property int configRevision: 0
+    readonly property bool isVisible: ClipboardController.isVisible
+    readonly property bool christmasRunning: Festive.decorations && clipboardWindow.visible && container.animProgress > 0.01
+    readonly property real panelRadius: container.dynamicCornerRadius
+    readonly property real cornerTopLeft: bgCard.topLeftRadius
+    readonly property real cornerTopRight: bgCard.topRightRadius
+    readonly property real cornerBottomLeft: bgCard.bottomLeftRadius
+    readonly property real cornerBottomRight: bgCard.bottomRightRadius
     property bool isDirty: true
+    property bool _destroyed: false
+
+    Component.onDestruction: {
+        _destroyed = true;
+    }
 
     Connections {
-        target: (typeof Config !== "undefined") ? Config : null
+        target: Config
         function onSettingsLoaded() {
-            ClipboardController.hide();
-            clipboardWindow.configRevision++;
+            if (clipboardWindow.isVisible) {
+                ClipboardController.hide();
+            }
         }
     }
 
-    property var rawBarSettings: {
-        let dummy = configRevision;
-        return (typeof Config !== "undefined" && Config.rawSettings && Config.rawSettings.bar) ? Config.rawSettings.bar : ({});
-    }
-    property string barPosition: (rawBarSettings && rawBarSettings.position !== undefined) ? rawBarSettings.position : "top"
-    property bool barAutohide: (rawBarSettings && rawBarSettings.autohide !== undefined) ? Boolean(rawBarSettings.autohide) : false
+    readonly property string barPosition: SurfaceRegistry.barPosition
 
-    readonly property bool isFullscreenActive: {
-        try {
-            if (typeof Hyprland !== "undefined" && Hyprland.focusedWorkspace) {
-                return Boolean(Hyprland.focusedWorkspace.hasFullscreen || (Hyprland.activeToplevel && Hyprland.activeToplevel.fullscreen));
-            }
-        } catch (e) {}
-        return false;
-    }
-
-    readonly property bool isBarEffectivelyHidden: barAutohide || isFullscreenActive
-
-    property string attachEdge: {
+    readonly property string attachEdge: {
         if (barPosition === "bottom") return "top";
         if (barPosition === "left") return "right";
         if (barPosition === "right") return "left";
@@ -77,7 +65,7 @@ PanelWindow {
     }
 
     onBarPositionChanged: {
-        ClipboardController.hide();
+        if (mountedReady) ClipboardController.hide();
     }
 
     property bool isSideAttached: attachEdge === "left" || attachEdge === "right"
@@ -109,6 +97,7 @@ PanelWindow {
 
     property real animatedLauncherHeight: targetLauncherHeight
     Behavior on animatedLauncherHeight {
+        enabled: clipboardWindow.visible
         NumberAnimation {
             duration: 250
             easing.type: Easing.OutCubic
@@ -116,6 +105,14 @@ PanelWindow {
     }
 
     visible: clipboardReveal.active
+    onVisibleChanged: {
+        if (!visible) {
+            clipboardWindow.expandedClipFullText = "";
+            Qt.callLater(function() {
+                if (!clipboardWindow._destroyed) gc();
+            });
+        }
+    }
 
     property var allFetchedClips: []
     property int clipPageSize: 60
@@ -148,17 +145,13 @@ PanelWindow {
         id: clipBoxModel
     }
 
-    Process {
-        id: clipWatcher
-        running: true
-        command: ["wl-paste", "--watch", "sh", "-c", "trap '' PIPE; echo 1 2>/dev/null || kill \"$PPID\""]
-        stdout: SplitParser {
-            onRead: (data) => {
-                if (clipboardWindow.isVisible) {
-                    clipWatchDebounce.restart();
-                } else {
-                    clipboardWindow.isDirty = true;
-                }
+    Connections {
+        target: ClipboardController
+        function onRevisionChanged() {
+            if (clipboardWindow.isVisible) {
+                clipWatchDebounce.restart();
+            } else {
+                clipboardWindow.isDirty = true;
             }
         }
     }
@@ -177,6 +170,7 @@ PanelWindow {
         running: false
         stdout: StdioCollector {
             onStreamFinished: {
+                if (clipboardWindow._destroyed) return;
                 let t = this.text;
                 clipboardWindow.expandedClipFullText = (t && t.length > 0) ? t : "";
             }
@@ -187,7 +181,7 @@ PanelWindow {
         clipboardWindow.expandedClipFullText = "";
         clipboardWindow.expandedClipId = id ? id.toString() : "";
         if (clipboardWindow.expandedClipId !== "") {
-            fullTextFetcher.command = ["cliphist", "decode", clipboardWindow.expandedClipId];
+            fullTextFetcher.command = ["serpantinum-core", "clipboard", "text", clipboardWindow.expandedClipId];
             fullTextFetcher.running = true;
         }
     }
@@ -230,12 +224,12 @@ PanelWindow {
         let q = rawTrimmed.toLowerCase();
         let filtered = [];
 
-        let pinnedLabel = typeof I18n !== "undefined" ? I18n.t("clipboard.pinned", "Pinned") : "Pinned";
-        let recentLabel = typeof I18n !== "undefined" ? I18n.t("clipboard.recent", "Recent") : "Recent";
+        let pinnedLabel = I18n.t("clipboard.pinned", "Pinned");
+        let recentLabel = I18n.t("clipboard.recent", "Recent");
 
         for (let i = 0; i < clipboardWindow.allFetchedClips.length; i++) {
             let item = clipboardWindow.allFetchedClips[i];
-            let contentLower = (item.content || "").toLowerCase();
+            let contentLower = item.contentLower !== undefined ? item.contentLower : (item.content || "").toLowerCase();
             let matchQuality = 0;
             let matches = false;
 
@@ -316,6 +310,7 @@ PanelWindow {
         running: false
         stdout: StdioCollector {
             onStreamFinished: {
+                if (clipboardWindow._destroyed) return;
                 if (clipboardWindow.fetchPending) {
                     clipboardWindow.fetchPending = false;
                     clipboardWindow.clipOffset = 0;
@@ -328,6 +323,9 @@ PanelWindow {
                     let txt = this.text.trim();
                     if (txt.length > 0) {
                         let items = JSON.parse(txt);
+                        for (let i = 0; i < items.length; i++) {
+                            items[i].contentLower = (items[i].content || "").toLowerCase();
+                        }
                         if (items.length < clipboardWindow.clipPageSize) {
                             clipboardWindow.hasMoreClips = false;
                         }
@@ -362,11 +360,6 @@ PanelWindow {
         }
     }
 
-    Process {
-        id: clipActionProc
-        running: false
-    }
-
     function refreshClips() {
         clipboardWindow.clipOffset = 0;
         clipboardWindow.hasMoreClips = true;
@@ -379,25 +372,22 @@ PanelWindow {
 
     function fetchNextClipPage() {
         if (clipFetcherProc.running || !clipboardWindow.hasMoreClips) return;
-        let cacheDir = (typeof Caching !== "undefined" && Caching.getCacheDir) ? Caching.getCacheDir("clipboard") : "";
+        let cacheDir = Caching.getCacheDir ? Caching.getCacheDir("clipboard") : "";
         let command = ["serpantinum-core", "clipboard", "list", clipboardWindow.clipOffset.toString(), clipboardWindow.clipPageSize.toString()];
         clipFetcherProc.command = cacheDir ? command.concat(["--cache-dir", cacheDir]) : command;
         clipFetcherProc.running = true;
     }
 
-    function copyClip(id, isPinned) {
-        if (typeof Sounds !== "undefined") Sounds.playSfx("system/quick_click.wav");
-        if (isPinned) {
-            Quickshell.execDetached(["bash", "-c", "cliphist decode " + id + " | wl-copy && (sleep 0.15; NEW_ID=$(cliphist list | head -n 1 | awk '{print $1}'); serpantinum-core clipboard pin $NEW_ID --cache-dir " + Caching.getCacheDir("clipboard") + ") &"]);
-        } else {
-            Quickshell.execDetached(["bash", "-c", "cliphist decode " + id + " | wl-copy"]);
-        }
+    function copyClip(id) {
+        Sounds.playSfx("system/quick_click.wav");
+        Quickshell.execDetached(["serpantinum-core", "clipboard", "copy", id.toString()]);
         closeClipboard();
     }
 
     function pinClip(id, index) {
-        clipActionProc.command = ["serpantinum-core", "clipboard", "pin", id.toString(), "--cache-dir", Caching.getCacheDir("clipboard")];
-        clipActionProc.running = true;
+        let cacheDir = Caching.getCacheDir ? Caching.getCacheDir("clipboard") : "";
+        let cmd = ["serpantinum-core", "clipboard", "pin", id.toString()];
+        Quickshell.execDetached(cacheDir ? cmd.concat(["--cache-dir", cacheDir]) : cmd);
         for (let i = 0; i < clipboardWindow.allFetchedClips.length; i++) {
             if (clipboardWindow.allFetchedClips[i].id.toString() === id.toString()) {
                 clipboardWindow.allFetchedClips[i].pinned = !clipboardWindow.allFetchedClips[i].pinned;
@@ -407,19 +397,26 @@ PanelWindow {
         clipboardWindow.executeClipFilter(searchInput.text);
     }
 
-    function deleteClip(id, index) {
-        clipActionProc.command = ["serpantinum-core", "clipboard", "delete", id.toString(), "--cache-dir", Caching.getCacheDir("clipboard")];
-        clipActionProc.running = true;
+    function deleteClip(id) {
+        let cacheDir = Caching.getCacheDir ? Caching.getCacheDir("clipboard") : "";
+        let cmd = ["serpantinum-core", "clipboard", "delete", id.toString()];
+        Quickshell.execDetached(cacheDir ? cmd.concat(["--cache-dir", cacheDir]) : cmd);
         clipboardWindow.allFetchedClips = clipboardWindow.allFetchedClips.filter(item => item.id.toString() !== id.toString());
-        clipBoxModel.remove(index);
+        for (let i = clipBoxModel.count - 1; i >= 0; i--) {
+            if (clipBoxModel.get(i).id.toString() === id.toString()) {
+                clipBoxModel.remove(i);
+                break;
+            }
+        }
     }
 
     function clearAllClips() {
         clipboardWindow.allFetchedClips = [];
         clipBoxModel.clear();
         clipList.resetScroll();
-        clipActionProc.command = ["serpantinum-core", "clipboard", "wipe", "--cache-dir", Caching.getCacheDir("clipboard")];
-        clipActionProc.running = true;
+        let cacheDir = Caching.getCacheDir ? Caching.getCacheDir("clipboard") : "";
+        let cmd = ["serpantinum-core", "clipboard", "wipe"];
+        Quickshell.execDetached(cacheDir ? cmd.concat(["--cache-dir", cacheDir]) : cmd);
     }
 
     Timer {
@@ -470,55 +467,7 @@ PanelWindow {
         if (index < 0 || index >= clipBoxModel.count) return;
         let item = clipBoxModel.get(index);
         if (!item) return;
-        copyClip(item.id, item.pinned);
-    }
-
-    Item {
-        id: topBarHole
-
-        property real thicknessRatio: {
-            let h = (clipboardWindow.rawBarSettings && clipboardWindow.rawBarSettings.height !== undefined) ? Number(clipboardWindow.rawBarSettings.height) : 40;
-            if (isNaN(h)) h = 40;
-            return Math.max(28, Math.min(48, h)) / 40;
-        }
-        property int barThickness: Math.round(48 * thicknessRatio)
-        property string bp: clipboardWindow.barPosition
-        property bool activeBar: !clipboardWindow.isBarEffectivelyHidden
-
-        x: {
-            if (!activeBar) return 0;
-            if (bp === "left") return 0;
-            if (bp === "right") return clipboardWindow.width - barThickness;
-            return 0;
-        }
-
-        y: {
-            if (!activeBar) return 0;
-            if (bp === "top") return 0;
-            if (bp === "bottom") return clipboardWindow.height - barThickness;
-            return 0;
-        }
-
-        width: {
-            if (!activeBar) return 0;
-            if (bp === "left" || bp === "right") return barThickness;
-            return clipboardWindow.width;
-        }
-
-        height: {
-            if (!activeBar) return 0;
-            if (bp === "top" || bp === "bottom") return barThickness;
-            return clipboardWindow.height;
-        }
-    }
-
-    Timer {
-        id: focusTimer
-        interval: 80
-        repeat: false
-        onTriggered: {
-            clipboardWindow.grabInputFocus();
-        }
+        copyClip(item.id);
     }
 
     Timer {
@@ -530,7 +479,7 @@ PanelWindow {
         }
     }
 
-    onIsVisibleChanged: {
+    function applyVisibleState() {
         if (isVisible) {
             searchInput.clear();
             filterDebounceTimer.stop();
@@ -540,23 +489,31 @@ PanelWindow {
             } else {
                 executeClipFilter("");
             }
-            focusTimer.restart();
+            clipboardWindow.acquireFocus();
         } else {
+            if (clipWatchDebounce.running) {
+                clipWatchDebounce.stop();
+                clipboardWindow.isDirty = true;
+            }
             clipList.resetScroll();
             clipboardWindow.expandedClipId = "";
             filterDebounceTimer.stop();
-            focusTimer.stop();
+            clipboardWindow.stopFocusAcquire();
+            searchInput.releaseFocus();
             keyboardNavTimer.stop();
         }
     }
 
-    MouseArea {
-        anchors.fill: parent
-        enabled: clipboardWindow.isVisible
-        onClicked: closeClipboard()
+    onIsVisibleChanged: {
+        if (mountedReady) applyVisibleState();
+    }
+
+    onMountedReadyChanged: {
+        if (mountedReady && clipboardWindow.isVisible) clipboardWindow.applyVisibleState();
     }
 
     AttachedSurface {
+        id: clipboardSurface
         kind: "clipboard"
         visible: container.animProgress > 0.001 && container.width > 0 && container.height > 0
         opacity: container.opacity
@@ -567,6 +524,7 @@ PanelWindow {
 
     Item {
         id: container
+        readonly property Item glassBackdropItem: clipboardSurface.backdrop
 
         MouseArea {
             anchors.fill: parent
@@ -574,7 +532,7 @@ PanelWindow {
 
         SpringProgress {
             id: clipboardReveal
-            open: clipboardWindow.isVisible
+            open: clipboardWindow.mountedReady && clipboardWindow.isVisible
             openDuration: 520
             closeDuration: 200
         }
@@ -613,8 +571,76 @@ PanelWindow {
             color: "transparent"
             clip: true
 
+            Loader {
+                id: christmasUnderLoader
+                anchors.fill: parent
+                z: 0
+                active: Festive.decorations && clipboardWindow.visible
+                sourceComponent: Component {
+                    ClipboardChristmasUnder {
+                        host: clipboardWindow
+                    }
+                }
+            }
+
+            Loader {
+                id: searchGlowLoader
+                z: 1
+                active: Festive.decorations && clipboardWindow.visible
+                visible: contentContainer.height >= searchRow.height && searchInput.width > 0
+                readonly property real cu: Math.max(0.5, searchInput.height / 36)
+                width: searchInput.width + 44 * cu
+                height: searchInput.height + 28 * cu
+                x: contentContainer.x + searchRow.x + searchInput.x + (searchInput.width - width) / 2
+                y: contentContainer.y + searchRow.y + searchInput.y + (searchInput.height - height) / 2
+                sourceComponent: Component {
+                    ClipboardControlGlow {
+                        anchors.fill: parent
+                        targetWidth: searchInput.width
+                        targetHeight: searchInput.height
+                        padX: 44 * searchGlowLoader.cu
+                        padY: 28 * searchGlowLoader.cu
+                        tintColor: searchInput.hasFocus
+                            ? Qt.tint(Festive.gold, Qt.rgba(Festive.red.r, Festive.red.g, Festive.red.b, 0.22))
+                            : Festive.green
+                        active: searchInput.hasFocus
+                        running: clipboardWindow.christmasRunning
+                        peakAlpha: 0.36
+                        midAlpha: 0.16
+                    }
+                }
+            }
+
+            Loader {
+                id: clearGlowLoader
+                z: 1
+                active: Festive.decorations && clipboardWindow.visible
+                visible: contentContainer.height >= searchRow.height && clearBtn.width > 0 && clearBtn.enabled
+                readonly property real cu: Math.max(0.5, clearBtn.height / 36)
+                width: clearBtn.width + 36 * cu
+                height: clearBtn.height + 26 * cu
+                x: contentContainer.x + searchRow.x + clearBtn.x + (clearBtn.width - width) / 2
+                y: contentContainer.y + searchRow.y + clearBtn.y + (clearBtn.height - height) / 2
+                sourceComponent: Component {
+                    ClipboardControlGlow {
+                        anchors.fill: parent
+                        targetWidth: clearBtn.width
+                        targetHeight: clearBtn.height
+                        padX: 36 * clearGlowLoader.cu
+                        padY: 26 * clearGlowLoader.cu
+                        tintColor: clearBtn.isHoveredOrHighlighted ? Festive.red : Qt.darker(Festive.red, 1.35)
+                        active: clearBtn.isHoveredOrHighlighted
+                        running: clipboardWindow.christmasRunning
+                        peakAlpha: 0.34
+                        midAlpha: 0.15
+                        inactiveOpacity: 0.48
+                    }
+                }
+            }
+
             Item {
                 id: contentContainer
+                z: 2
                 x: clipboardWindow.attachEdge === "right" ? (parent.width - width - clipboardWindow.s(14)) : clipboardWindow.s(14)
                 y: clipboardWindow.s(14)
                 width: clipboardWindow.baseLauncherWidth - (clipboardWindow.s(14) * 2)
@@ -634,21 +660,22 @@ PanelWindow {
                     Input {
                         id: searchInput
                         focus: true
+                        isWidgetVisible: clipboardWindow.visible
                         Layout.fillWidth: true
                         Layout.minimumWidth: 0
                         Layout.preferredHeight: clipboardWindow.s(36)
 
-                        baseColor: ThemeBackend.surface0
+                        baseColor: Festive.decorations ? Qt.tint(ThemeBackend.surface0, Qt.rgba(Festive.green.r, Festive.green.g, Festive.green.b, 0.16)) : ThemeBackend.surface0
                         bgOpacity: ThemeBackend.glassActive ? 0.0 : 1.0
-                        accentColor: ThemeBackend.mauve
+                        accentColor: Festive.decorations ? Festive.gold : ThemeBackend.mauve
                         textColor: ThemeBackend.text
                         subTextColor: ThemeBackend.subtext0
-                        borderColor: Qt.alpha(ThemeBackend.surface2, 0.6)
+                        borderColor: Festive.decorations ? Qt.alpha(Festive.gold, 0.45) : Qt.alpha(ThemeBackend.surface2, 0.6)
                         cornerRadius: Math.min(ThemeBackend.borderRadius, clipboardWindow.s(10))
                         fontPixelSize: clipboardWindow.s(12)
                         charSpacing: 1
 
-                        placeholderText: typeof I18n !== "undefined" ? I18n.t("clipboard.search", "Search clipboard") : "Search clipboard"
+                        placeholderText: I18n.t("clipboard.search", "Search clipboard")
                         showClearButton: true
 
                         onHasFocusChanged: {
@@ -694,7 +721,7 @@ PanelWindow {
                             if (clipList.currentIndex >= 0 && clipList.currentIndex < clipBoxModel.count) {
                                 let item = clipBoxModel.get(clipList.currentIndex);
                                 if (item) {
-                                    deleteClip(item.id, clipList.currentIndex);
+                                    deleteClip(item.id);
                                 }
                             }
                             event.accepted = true;
@@ -712,11 +739,11 @@ PanelWindow {
                         Layout.preferredHeight: clipboardWindow.s(36)
                         horizontalPadding: clipboardWindow.s(10)
                         cornerRadius: Math.min(ThemeBackend.borderRadius, clipboardWindow.s(10))
-                        buttonText: typeof I18n !== "undefined" ? (I18n.t("clipboard.clear") || "Clear") : "Clear"
+                        buttonText: (I18n.t("clipboard.clear") || "Clear")
                         textFontSize: clipboardWindow.s(11)
                         buttonIcon: "󰆴"
                         iconFontSize: clipboardWindow.s(14)
-                        accentColor: ThemeBackend.surface0
+                        accentColor: Festive.decorations ? Qt.tint(ThemeBackend.surface0, Qt.rgba(Festive.red.r, Festive.red.g, Festive.red.b, clearBtn.enabled ? 0.22 : 0.08)) : ThemeBackend.surface0
                         bgOpacity: ThemeBackend.glassActive ? 0.0 : 1.0
                         textColor: ThemeBackend.text
                         visible: true
@@ -744,15 +771,210 @@ PanelWindow {
                         easing.type: Easing.OutCubic
                     }
 
+                    Text {
+                        id: sharedTextMeasure
+                        visible: false
+                        width: Math.max(10, clipboardWindow.baseLauncherWidth - clipboardWindow.s(96))
+                        font.family: ThemeBackend.fontFamily
+                        font.pixelSize: clipboardWindow.s(12)
+                        wrapMode: Text.Wrap
+                        textFormat: Text.PlainText
+                    }
+
+                    function textNeedsExpand(str) {
+                        if (!str || str.length === 0) return false;
+                        if (str.indexOf("\n") !== -1 || str.length > 45) return true;
+                        sharedTextMeasure.text = str;
+                        return sharedTextMeasure.lineCount >= 2 || sharedTextMeasure.paintedHeight > clipboardWindow.s(18);
+                    }
+
+                    Component {
+                        id: rowGlassComp
+                        GlassFill {
+                            anchors.fill: parent
+                            radius: parent ? parent.cardRadius : 0
+                            allowed: true
+                            forceClear: parent ? parent.selected : false
+                            tintColor: (parent && parent.selected) ? (Festive.decorations ? Festive.green : ThemeBackend.text) : ThemeBackend.surface1
+                            tintAmount: (parent && parent.selected) ? (Festive.decorations ? 0.2 : 0.1) : 0.3
+                            tintStrength: 1.0
+                            press: parent ? (parent.pressed ? 0.8 : (parent.selected ? 0.6 : (parent.hovered ? 0.25 : 0))) : 0
+                            pulse: parent ? parent.flash : 0
+                        }
+                    }
+
+                    Component {
+                        id: iconGlassComp
+                        GlassFill {
+                            anchors.fill: parent
+                            radius: parent ? parent.iconRadius : 0
+                            allowed: true
+                            forceClear: parent ? parent.selected : false
+                            tintColor: (parent && parent.selected) ? ThemeBackend.text : ThemeBackend.surface2
+                            tintAmount: (parent && parent.selected) ? 0.1 : 0.3
+                            tintStrength: 1.0
+                        }
+                    }
+
+                    Component {
+                        id: imageCardComp
+                        Item {
+                            id: imgHost
+                            anchors.fill: parent
+                            readonly property var hostLoader: parent
+
+                            Image {
+                                id: clipCardImgSource
+                                anchors.centerIn: parent
+                                width: 1
+                                height: 1
+                                opacity: 0.001
+                                source: (imgHost.hostLoader && imgHost.hostLoader.imgContent && (imgHost.hostLoader.imgContent.startsWith("file://") || imgHost.hostLoader.imgContent.startsWith("/"))) ? (imgHost.hostLoader.imgContent.startsWith("file://") ? imgHost.hostLoader.imgContent : "file://" + imgHost.hostLoader.imgContent) : ""
+                                asynchronous: true
+                                smooth: true
+                                cache: false
+                                sourceSize: Qt.size(Math.round(clipboardWindow.baseLauncherWidth * (Screen.devicePixelRatio || 1)), Math.round(clipboardWindow.s(250) * (Screen.devicePixelRatio || 1)))
+                            }
+
+                            ShaderEffect {
+                                anchors.fill: parent
+                                visible: clipCardImgSource.status === Image.Ready && clipCardImgSource.implicitWidth > 0 && clipCardImgSource.implicitHeight > 0
+                                property variant src: clipCardImgSource
+                                property vector2d itemSize: Qt.vector2d(width, height)
+                                property vector2d texSize: Qt.vector2d(clipCardImgSource.implicitWidth, clipCardImgSource.implicitHeight)
+                                property real radius: imgHost.hostLoader ? imgHost.hostLoader.cardRadius : 0
+                                property real expandProgress: imgHost.hostLoader ? imgHost.hostLoader.expandProgress : 0
+                                property real fitMargin: clipboardWindow.s(6) * expandProgress
+                                property real dpr: Screen.devicePixelRatio || 1
+                                fragmentShader: "file://" + Caching.serpantinumDir + "/assets/shaders/ui/rounded_image.frag.qsb"
+                            }
+
+                            Rectangle {
+                                anchors.fill: parent
+                                radius: imgHost.hostLoader ? imgHost.hostLoader.cardRadius : 0
+                                color: Qt.rgba(0, 0, 0, (imgHost.hostLoader && imgHost.hostLoader.hovered) ? 0.15 : 0.0)
+                                Behavior on color { enabled: clipboardWindow.visible; ColorAnimation { duration: 150 } }
+                            }
+                        }
+                    }
+
+                    Component {
+                        id: imageSelectBorderComp
+                        Rectangle {
+                            anchors.fill: parent
+                            radius: parent ? parent.cardRadius : 0
+                            color: (parent && parent.selected) ? Qt.alpha(Qt.tint(Festive.decorations ? Festive.green : ThemeBackend.mauve, Qt.alpha(ThemeBackend.text, 0.22)), 0.10) : "transparent"
+                            Behavior on color { enabled: clipboardWindow.visible; ColorAnimation { duration: 150 } }
+                        }
+                    }
+
+                    Component {
+                        id: clipSantaHatComp
+                        SantaHat {
+                            u: clipboardWindow.s(0.4)
+                            swaying: clipboardWindow.christmasRunning
+                            baseRotation: I18n.rtl ? -16 : 16
+                            x: parent ? (I18n.rtl ? (parent.iconX - width * 0.22) : (parent.iconX + parent.iconW - width * 0.72)) : 0
+                            y: parent ? (parent.iconY - clipboardWindow.s(5.0)) : 0
+                            enabled: false
+                        }
+                    }
+
+                    Component {
+                        id: clipExpandIconComp
+                        FlipIcon {
+                            readonly property var hostLoader: parent
+                            size: hostLoader ? hostLoader.iconSize : clipboardWindow.s(26.4)
+                            cornerRadius: clipboardWindow.s(6.6)
+                            accentColor: ThemeBackend.surface2
+                            iconColor: isHoveredOrHighlighted ? ThemeBackend.text : ThemeBackend.subtext1
+                            autoToggle: false
+                            glassAllowed: hostLoader ? hostLoader.allowGlass : false
+                            flipped: hostLoader ? hostLoader.isFlipped : false
+                            onClicked: {
+                                if (hostLoader) hostLoader.triggerExpand();
+                            }
+                        }
+                    }
+
+                    Component {
+                        id: clipSummaryComp
+                        Text {
+                            anchors.fill: parent
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: parent ? parent.summaryText : ""
+                            font.family: ThemeBackend.fontFamily
+                            font.pixelSize: clipboardWindow.s(12)
+                            font.weight: (parent && parent.selected) ? Font.Bold : Font.Normal
+                            color: ThemeBackend.text
+                            horizontalAlignment: I18n.textAlignment
+                            elide: Text.ElideRight
+                            maximumLineCount: 2
+                            wrapMode: Text.Wrap
+                            textFormat: Text.PlainText
+                            verticalAlignment: Text.AlignVCenter
+                        }
+                    }
+
+                    Component {
+                        id: clipExpandAreaComp
+                        Flickable {
+                            id: clipFlickable
+                            anchors.fill: parent
+                            readonly property var hostLoader: parent
+                            contentWidth: width
+                            contentHeight: clipPreviewText.implicitHeight
+                            boundsBehavior: Flickable.StopAtBounds
+                            interactive: contentHeight > height
+                            clip: true
+
+                            ScrollBar.vertical: ScrollBar {
+                                width: clipboardWindow.s(3)
+                                policy: ScrollBar.AsNeeded
+                                contentItem: Rectangle { radius: clipboardWindow.s(1.5); color: ThemeBackend.surface2 }
+                            }
+
+                            MouseArea {
+                                anchors.fill: parent
+                                cursorShape: Qt.PointingHandCursor
+                                acceptedButtons: Qt.LeftButton | Qt.RightButton
+                                onClicked: (mouse) => {
+                                    if (!clipFlickable.hostLoader) return;
+                                    let idx = clipFlickable.hostLoader.delegateIndex;
+                                    let cid = clipFlickable.hostLoader.clipId;
+                                    clipList.currentIndex = idx;
+                                    if (mouse.button === Qt.RightButton) {
+                                        clipboardWindow.pinClip(cid, idx);
+                                    } else {
+                                        clipboardWindow.copyClip(cid);
+                                    }
+                                }
+                            }
+
+                            Text {
+                                id: clipPreviewText
+                                width: clipFlickable.width
+                                horizontalAlignment: I18n.textAlignment
+                                text: clipFlickable.hostLoader ? ((clipboardWindow.expandedClipId === clipFlickable.hostLoader.clipId && clipboardWindow.expandedClipFullText !== "") ? clipboardWindow.expandedClipFullText : clipFlickable.hostLoader.fallbackContent) : ""
+                                font.family: ThemeBackend.fontFamily
+                                font.pixelSize: clipboardWindow.s(12)
+                                font.weight: Font.Normal
+                                color: ThemeBackend.text
+                                wrapMode: Text.Wrap
+                                textFormat: Text.PlainText
+                            }
+                        }
+                    }
+
                     ListView {
                         id: clipList
                         anchors.fill: parent
                         clip: true
-                        model: clipBoxModel
+                        model: (clipboardWindow.visible || clipboardWindow.isVisible) ? clipBoxModel : null
                         spacing: clipboardWindow.s(4)
                         currentIndex: 0
                         boundsBehavior: Flickable.StopAtBounds
-                        cacheBuffer: clipboardWindow.s(600)
+                        cacheBuffer: clipboardWindow.s(260)
                         interactive: !clipboardWindow.isClearingClips && (contentHeight > height)
 
                         highlightFollowsCurrentItem: false
@@ -832,7 +1054,7 @@ PanelWindow {
                         }
 
                         function ensureVisible(idx, animated) {
-                            if (idx < 0 || clipBoxModel.count === 0) return;
+                            if (idx < 0 || clipBoxModel.count === 0 || height <= 0) return;
                             let bounds = getItemBounds(idx);
                             if (!bounds) return;
 
@@ -840,7 +1062,7 @@ PanelWindow {
                             let maxScroll = Math.max(0, Math.max(contentHeight, bounds.bottom) - height);
                             let newContentY = curContentY;
 
-                            if (bounds.top < curContentY) {
+                            if (bounds.top < curContentY || (bounds.bottom - bounds.top) > height) {
                                 newContentY = bounds.top;
                             } else if (bounds.bottom > curContentY + height) {
                                 newContentY = bounds.bottom - height;
@@ -893,13 +1115,6 @@ PanelWindow {
 
                         add: Transition {
                             NumberAnimation {
-                                property: "opacity"
-                                from: 0.0
-                                to: 1.0
-                                duration: 250
-                                easing.type: Easing.OutCubic
-                            }
-                            NumberAnimation {
                                 property: "scale"
                                 from: 0.96
                                 to: 1.0
@@ -926,6 +1141,9 @@ PanelWindow {
                         displaced: null
 
                         onContentYChanged: {
+                            if (ThemeBackend.liquidGlass && clipboardSurface.backdrop) {
+                                clipboardSurface.backdrop.pokeTrack();
+                            }
                             if (contentY < 0 && !moving && !flicking) {
                                 contentY = 0;
                             }
@@ -951,9 +1169,23 @@ PanelWindow {
 
                             property bool isSelected: index === clipList.currentIndex
                             property real selectFlash: 0.0
+                            readonly property real effectiveViewH: Math.max(clipList.height, clipboardWindow.targetLauncherHeight - searchRow.height - clipboardWindow.s(38))
+                            readonly property bool inViewport: clipboardWindow.visible && effectiveViewH > 0 && (y + height) > clipList.contentY && y < (clipList.contentY + effectiveViewH)
+
+                            opacity: 0.0
+                            Component.onCompleted: appearAnim.start()
+
+                            NumberAnimation {
+                                id: appearAnim
+                                target: clipDelegateWrapper
+                                property: "opacity"
+                                to: 1.0
+                                duration: 250
+                                easing.type: Easing.OutCubic
+                            }
 
                             onIsSelectedChanged: {
-                                if (isSelected && rowGlass.active) selectFlashAnim.restart();
+                                if (isSelected && rowGlassLoader.item && rowGlassLoader.item.active) selectFlashAnim.restart();
                             }
 
                             NumberAnimation {
@@ -967,10 +1199,15 @@ PanelWindow {
                             }
 
                             scale: clipCardMa.pressed ? 0.98 : 1.0
-                            Behavior on scale { NumberAnimation { duration: 250; easing.type: Easing.OutQuint } }
+                            Behavior on scale { enabled: clipboardWindow.visible && clipDelegateWrapper.inViewport; NumberAnimation { duration: 250; easing.type: Easing.OutQuint } }
 
                             property bool itemExpanded: false
                             property real itemExpandProgress: itemExpanded ? 1.0 : 0.0
+                            onItemExpandProgressChanged: {
+                                if (ThemeBackend.liquidGlass && clipboardSurface.backdrop) {
+                                    clipboardSurface.backdrop.pokeTrack();
+                                }
+                            }
                             Behavior on itemExpandProgress {
                                 enabled: !clipCardMa.draggingV
                                 NumberAnimation {
@@ -995,33 +1232,20 @@ PanelWindow {
                             property bool isDismissing: false
 
                             property real clearDelay: 0
-                            NumberAnimation {
+                            SequentialAnimation {
                                 id: clearSlideAnim
-                                target: clipDelegateWrapper
-                                property: "dragX"
-                                to: clipList.width * 1.2
-                                duration: 250
-                                easing.type: Easing.OutQuad
-                            }
-                            Timer {
-                                id: clearSlideTimer
-                                interval: clipDelegateWrapper.clearDelay
-                                onTriggered: clearSlideAnim.start()
+                                PauseAnimation { duration: clipDelegateWrapper.clearDelay }
+                                NumberAnimation {
+                                    target: clipDelegateWrapper
+                                    property: "dragX"
+                                    to: clipList.width * 1.2
+                                    duration: 250
+                                    easing.type: Easing.OutQuad
+                                }
                             }
                             function triggerClearSlide(delayMs) {
                                 clearDelay = delayMs;
-                                clearSlideTimer.start();
-                            }
-
-                            Text {
-                                id: textMeasure
-                                visible: false
-                                width: Math.max(10, clipboardWindow.baseLauncherWidth - clipboardWindow.s(96))
-                                text: (model && model.content) ? model.content : ""
-                                font.family: ThemeBackend.fontFamily
-                                font.pixelSize: clipboardWindow.s(12)
-                                wrapMode: Text.Wrap
-                                textFormat: Text.PlainText
+                                clearSlideAnim.restart();
                             }
 
                             function toggleExpand() {
@@ -1044,33 +1268,15 @@ PanelWindow {
                             }
 
                             NumberAnimation {
-                                id: clipResetAnim
+                                id: clipDragAnim
                                 target: clipDelegateWrapper
                                 property: "dragX"
-                                from: clipDelegateWrapper.dragX
-                                to: 0
                                 duration: 250
-                                easing.type: Easing.OutCubic
-                            }
-
-                            NumberAnimation {
-                                id: clipDismissAnim
-                                target: clipDelegateWrapper
-                                property: "dragX"
-                                from: clipDelegateWrapper.dragX
-                                to: 0
-                                duration: 250
-                                easing.type: Easing.OutQuad
-                                onFinished: clipboardWindow.deleteClip(clipDelegateWrapper.clipIdString, index)
-                            }
-
-                            Rectangle {
-                                id: cardMask
-                                width: clipDelegateCard.width
-                                height: clipDelegateCard.height
-                                radius: clipDelegateCard.radius
-                                visible: false
-                                layer.enabled: clipDelegateCard.isImage
+                                onFinished: {
+                                    if (clipDelegateWrapper.isDismissing) {
+                                        clipboardWindow.deleteClip(clipDelegateWrapper.clipIdString);
+                                    }
+                                }
                             }
 
                             Rectangle {
@@ -1079,21 +1285,14 @@ PanelWindow {
                                 anchors.right: parent.right
                                 anchors.top: parent.top
 
-                                layer.enabled: clipDelegateCard.isImage
-                                layer.effect: MultiEffect {
-                                    maskEnabled: true
-                                    maskSource: cardMask
-                                }
-
                                 readonly property bool isImage: model.type === "image"
                                 readonly property bool canExpand: {
                                     if (isImage) return true;
+                                    let _w = clipboardWindow.baseLauncherWidth;
+                                    let _f = ThemeBackend.fontFamily;
+                                    let _s = clipboardWindow.s(12);
                                     let c = (model && model.content) ? model.content : "";
-                                    if (c.indexOf("\n") !== -1) return true;
-                                    if (c.length > 45) return true;
-                                    if (textMeasure.lineCount >= 2) return true;
-                                    if (textMeasure.paintedHeight > clipboardWindow.s(18)) return true;
-                                    return false;
+                                    return listContainer.textNeedsExpand(c);
                                 }
                                 readonly property real baseH: clipboardWindow.s(52)
                                 readonly property real expandedH: isImage ? clipboardWindow.s(250) : clipboardWindow.s(172)
@@ -1107,71 +1306,46 @@ PanelWindow {
                                 color: {
                                     if (glassRow) return "transparent";
                                     if (clipDelegateWrapper.isSelected) {
-                                        return isImage ? ThemeBackend.surface0 : Qt.tint(ThemeBackend.surface1, Qt.alpha(Qt.tint(ThemeBackend.mauve, Qt.alpha(ThemeBackend.text, 0.22)), 0.15));
+                                        let accent = Festive.decorations ? Festive.green : ThemeBackend.mauve;
+                                        return isImage ? ThemeBackend.surface0 : Qt.tint(ThemeBackend.surface1, Qt.alpha(Qt.tint(accent, Qt.alpha(ThemeBackend.text, 0.22)), 0.15));
                                     }
                                     return isImage ? ThemeBackend.surface0 : (clipCardMa.containsMouse ? Qt.lighter(ThemeBackend.surface1, 1.04) : ThemeBackend.surface1);
                                 }
                                 clip: true
 
-                                Behavior on color { ColorAnimation { duration: 150; easing.type: Easing.OutCubic } }
+                                Behavior on color { enabled: clipboardWindow.visible && clipDelegateWrapper.inViewport; ColorAnimation { duration: 150; easing.type: Easing.OutCubic } }
 
-                                GlassFill {
-                                    id: rowGlass
+                                Loader {
+                                    id: rowGlassLoader
                                     anchors.fill: parent
-                                    radius: parent.radius
-                                    allowed: !clipDelegateCard.isImage
-                                    forceClear: clipDelegateWrapper.isSelected
-                                    tintColor: clipDelegateWrapper.isSelected ? ThemeBackend.text : ThemeBackend.surface1
-                                    tintAmount: clipDelegateWrapper.isSelected ? 0.1 : 0.3
-                                    tintStrength: 1.0
-                                    press: clipCardMa.pressed ? 0.8 : (clipDelegateWrapper.isSelected ? 0.6 : (clipCardMa.containsMouse ? 0.25 : 0))
-                                    pulse: clipDelegateWrapper.selectFlash
+                                    active: clipDelegateCard.glassRow && clipDelegateWrapper.inViewport
+                                    readonly property real cardRadius: clipDelegateCard.radius
+                                    readonly property bool selected: clipDelegateWrapper.isSelected
+                                    readonly property bool pressed: clipCardMa.pressed
+                                    readonly property bool hovered: clipCardMa.containsMouse
+                                    readonly property real flash: clipDelegateWrapper.selectFlash
+                                    sourceComponent: rowGlassComp
                                 }
 
-                                Image {
-                                    id: clipCardCropImg
+                                Loader {
+                                    id: imageCardLoader
                                     anchors.fill: parent
-                                    source: (clipDelegateCard.isImage && model.content) ? (model.content.startsWith("file://") ? model.content : "file://" + model.content) : ""
-                                    fillMode: Image.PreserveAspectCrop
-                                    asynchronous: true
-                                    smooth: true
-                                    cache: false
-                                    sourceSize: Qt.size(Math.round(clipboardWindow.baseLauncherWidth * (Screen.devicePixelRatio || 1)), Math.round(clipboardWindow.s(250) * (Screen.devicePixelRatio || 1)))
-                                    visible: clipDelegateCard.isImage && opacity > 0.01
-                                    opacity: 1.0 - (clipDelegateWrapper.itemExpandProgress * 0.85)
+                                    active: clipDelegateCard.isImage
+                                    readonly property string imgContent: (clipDelegateCard.isImage && model && model.content) ? model.content : ""
+                                    readonly property real cardRadius: clipDelegateCard.radius
+                                    readonly property real expandProgress: clipDelegateWrapper.itemExpandProgress
+                                    readonly property bool hovered: clipCardMa.containsMouse
+                                    sourceComponent: imageCardComp
                                 }
 
-                                Image {
-                                    id: clipCardFitImg
+                                Loader {
+                                    id: imageSelectBorderLoader
                                     anchors.fill: parent
-                                    anchors.margins: clipboardWindow.s(6) * clipDelegateWrapper.itemExpandProgress
-                                    source: (clipDelegateCard.isImage && model.content && clipDelegateWrapper.itemExpandProgress > 0.01) ? (model.content.startsWith("file://") ? model.content : "file://" + model.content) : ""
-                                    fillMode: Image.PreserveAspectFit
-                                    asynchronous: true
-                                    smooth: true
-                                    cache: false
-                                    sourceSize: Qt.size(Math.round(clipboardWindow.baseLauncherWidth * (Screen.devicePixelRatio || 1)), Math.round(clipboardWindow.s(250) * (Screen.devicePixelRatio || 1)))
-                                    visible: clipDelegateCard.isImage && clipDelegateWrapper.itemExpandProgress > 0.01
-                                    opacity: clipDelegateWrapper.itemExpandProgress
-                                }
-
-                                Rectangle {
-                                    anchors.fill: parent
-                                    radius: clipDelegateCard.radius
-                                    color: Qt.rgba(0, 0, 0, clipCardMa.containsMouse ? 0.15 : 0.0)
-                                    visible: clipDelegateCard.isImage
-                                    Behavior on color { ColorAnimation { duration: 150 } }
-                                }
-
-                                Rectangle {
-                                    id: imageSelectionBorder
-                                    anchors.fill: parent
-                                    radius: clipDelegateCard.radius
-                                    color: (clipDelegateWrapper.isSelected && clipDelegateCard.isImage) ? Qt.alpha(Qt.tint(ThemeBackend.mauve, Qt.alpha(ThemeBackend.text, 0.22)), 0.10) : "transparent"
                                     z: 10
-                                    visible: clipDelegateCard.isImage
-
-                                    Behavior on color { ColorAnimation { duration: 150 } }
+                                    active: clipDelegateCard.isImage
+                                    readonly property real cardRadius: clipDelegateCard.radius
+                                    readonly property bool selected: clipDelegateWrapper.isSelected
+                                    sourceComponent: imageSelectBorderComp
                                 }
 
                                 MouseArea {
@@ -1194,10 +1368,8 @@ PanelWindow {
                                         startRootY = pt.y;
                                         draggingH = false;
                                         draggingV = false;
-                                        clipResetAnim.stop();
-                                        if (model.type !== "image" && clipDelegateCard.canExpand) {
-                                            clipboardWindow.fetchFullText(clipDelegateWrapper.clipIdString);
-                                        }
+                                        clipDragAnim.stop();
+                                        clipDelegateWrapper.isDismissing = false;
                                     }
 
                                     onPositionChanged: (mouse) => {
@@ -1236,12 +1408,16 @@ PanelWindow {
                                             let threshold = clipDelegateCard.width * 0.25;
                                             if (Math.abs(clipDelegateWrapper.dragX) > threshold) {
                                                 clipDelegateWrapper.isDismissing = true;
-                                                clipDismissAnim.from = clipDelegateWrapper.dragX;
-                                                clipDismissAnim.to = clipDelegateWrapper.dragX > 0 ? clipDelegateCard.width * 1.2 : -clipDelegateCard.width * 1.2;
-                                                clipDismissAnim.start();
+                                                clipDragAnim.easing.type = Easing.OutQuad;
+                                                clipDragAnim.from = clipDelegateWrapper.dragX;
+                                                clipDragAnim.to = clipDelegateWrapper.dragX > 0 ? clipDelegateCard.width * 1.2 : -clipDelegateCard.width * 1.2;
+                                                clipDragAnim.start();
                                             } else {
-                                                clipResetAnim.from = clipDelegateWrapper.dragX;
-                                                clipResetAnim.start();
+                                                clipDelegateWrapper.isDismissing = false;
+                                                clipDragAnim.easing.type = Easing.OutCubic;
+                                                clipDragAnim.from = clipDelegateWrapper.dragX;
+                                                clipDragAnim.to = 0;
+                                                clipDragAnim.start();
                                             }
                                             draggingH = false;
                                         } else if (draggingV && clipDelegateCard.canExpand) {
@@ -1253,13 +1429,17 @@ PanelWindow {
                                             clipDelegateWrapper.itemExpandProgress = Qt.binding(() => clipDelegateWrapper.itemExpanded ? 1.0 : 0.0);
                                             draggingV = false;
                                         } else {
-                                            let ptE = mapToItem(clipItemExpandIcon, mouse.x, mouse.y);
-                                            let inE = clipItemExpandIcon.visible && ptE.x >= 0 && ptE.y >= 0 && ptE.x <= clipItemExpandIcon.width && ptE.y <= clipItemExpandIcon.height;
+                                            let expandItem = clipExpandIconLoader.item;
+                                            let inE = false;
+                                            if (expandItem && expandItem.visible) {
+                                                let ptE = mapToItem(expandItem, mouse.x, mouse.y);
+                                                inE = ptE.x >= 0 && ptE.y >= 0 && ptE.x <= expandItem.width && ptE.y <= expandItem.height;
+                                            }
                                             if (!inE) {
                                                 if (mouse.button === Qt.RightButton) {
                                                     clipboardWindow.pinClip(clipDelegateWrapper.clipIdString, index);
                                                 } else {
-                                                    clipboardWindow.copyClip(clipDelegateWrapper.clipIdString, model.pinned);
+                                                    clipboardWindow.copyClip(clipDelegateWrapper.clipIdString);
                                                 }
                                             }
                                         }
@@ -1268,8 +1448,11 @@ PanelWindow {
                                     onCanceled: {
                                         clipCardMa.preventStealing = false;
                                         if (draggingH) {
-                                            clipResetAnim.from = clipDelegateWrapper.dragX;
-                                            clipResetAnim.start();
+                                            clipDelegateWrapper.isDismissing = false;
+                                            clipDragAnim.easing.type = Easing.OutCubic;
+                                            clipDragAnim.from = clipDelegateWrapper.dragX;
+                                            clipDragAnim.to = 0;
+                                            clipDragAnim.start();
                                             draggingH = false;
                                         }
                                         if (draggingV && clipDelegateCard.canExpand) {
@@ -1292,29 +1475,15 @@ PanelWindow {
                                     visible: (clipDelegateCard.isImage || clipDelegateWrapper.itemExpandProgress < 0.99) && opacity > 0.001
                                     opacity: clipDelegateCard.isImage ? 1.0 : Math.max(0.0, 1.0 - clipDelegateWrapper.itemExpandProgress * 2.0)
 
-                                    Behavior on color { ColorAnimation { duration: 150; easing.type: Easing.OutCubic } }
+                                    Behavior on color { enabled: clipboardWindow.visible && clipDelegateWrapper.inViewport; ColorAnimation { duration: 150; easing.type: Easing.OutCubic } }
 
-                                    GlassFill {
+                                    Loader {
+                                        id: iconGlassLoader
                                         anchors.fill: parent
-                                        radius: parent.radius
-                                        allowed: clipDelegateCard.glassRow
-                                        forceClear: clipDelegateWrapper.isSelected
-                                        tintColor: clipDelegateWrapper.isSelected ? ThemeBackend.text : ThemeBackend.surface2
-                                        tintAmount: clipDelegateWrapper.isSelected ? 0.1 : 0.3
-                                        tintStrength: 1.0
-                                    }
-
-                                    Image {
-                                        id: clipThumbImg
-                                        anchors.fill: parent
-                                        anchors.margins: clipboardWindow.s(2)
-                                        source: (!clipDelegateCard.isImage && model.type === "image" && model.content) ? (model.content.startsWith("file://") ? model.content : "file://" + model.content) : ""
-                                        fillMode: Image.PreserveAspectCrop
-                                        asynchronous: true
-                                        smooth: true
-                                        cache: false
-                                        sourceSize: Qt.size(Math.round(clipboardWindow.s(60) * (Screen.devicePixelRatio || 1)), Math.round(clipboardWindow.s(60) * (Screen.devicePixelRatio || 1)))
-                                        visible: model.type === "image" && status === Image.Ready
+                                        active: rowGlassLoader.item !== null && clipTypeIcon.visible
+                                        readonly property real iconRadius: clipTypeIcon.radius
+                                        readonly property bool selected: clipDelegateWrapper.isSelected
+                                        sourceComponent: iconGlassComp
                                     }
 
                                     Text {
@@ -1324,63 +1493,57 @@ PanelWindow {
                                         font.pixelSize: clipboardWindow.s(14)
                                         color: (!clipDelegateCard.isImage && clipDelegateWrapper.isSelected) || ThemeBackend.liquidGlass ? ThemeBackend.text : ThemeBackend.subtext0
                                         text: model.type === "image" ? "󰋩" : "󰈙"
-                                        visible: model.type !== "image" || (!model.content || clipThumbImg.status !== Image.Ready)
 
-                                        Behavior on color { ColorAnimation { duration: 150; easing.type: Easing.OutCubic } }
+                                        Behavior on color { enabled: clipboardWindow.visible && clipDelegateWrapper.inViewport; ColorAnimation { duration: 150; easing.type: Easing.OutCubic } }
                                     }
                                 }
 
-                                FlipIcon {
-                                    id: clipItemExpandIcon
+                                Loader {
+                                    z: 5
+                                    active: Festive.decorations && clipDelegateWrapper.isSelected && !clipDelegateCard.isImage && clipDelegateWrapper.itemExpandProgress < 0.05
+                                    readonly property real iconX: clipTypeIcon.x
+                                    readonly property real iconY: clipTypeIcon.y
+                                    readonly property real iconW: clipTypeIcon.width
+                                    sourceComponent: clipSantaHatComp
+                                }
+
+                                Loader {
+                                    id: clipExpandIconLoader
                                     z: 4
-                                    x: I18n.rtl ? clipboardWindow.s(8) : (parent.width - width - clipboardWindow.s(8))
+                                    active: clipDelegateCard.canExpand
+                                    readonly property int iconSize: clipboardWindow.s(26.4)
+                                    x: I18n.rtl ? clipboardWindow.s(8) : (parent.width - iconSize - clipboardWindow.s(8))
                                     y: clipboardWindow.s(12.8)
-                                    size: clipboardWindow.s(26.4)
-                                    cornerRadius: clipboardWindow.s(6.6)
-                                    accentColor: ThemeBackend.surface2
-                                    iconColor: isHoveredOrHighlighted ? ThemeBackend.text : ThemeBackend.subtext1
-                                    autoToggle: false
-                                    visible: clipDelegateCard.canExpand
-                                    flipped: clipDelegateWrapper.itemExpandProgress > 0.5
-                                    onClicked: {
+                                    readonly property bool allowGlass: clipDelegateWrapper.inViewport && (!clipDelegateCard.glassRow || rowGlassLoader.item !== null)
+                                    readonly property bool isFlipped: clipDelegateWrapper.itemExpandProgress > 0.5
+                                    function triggerExpand() {
                                         clipList.currentIndex = index;
                                         clipDelegateWrapper.toggleExpand();
                                     }
+                                    sourceComponent: clipExpandIconComp
                                 }
 
-                                Item {
-                                    id: clipSummaryContainer
+                                Loader {
+                                    id: clipSummaryLoader
                                     z: 2
                                     x: !I18n.rtl ? (clipTypeIcon.x + clipTypeIcon.width + clipboardWindow.s(8)) : (clipDelegateCard.canExpand ? clipboardWindow.s(38) : clipboardWindow.s(12))
                                     width: Math.max(0, parent.width - x - (!I18n.rtl ? (clipDelegateCard.canExpand ? clipboardWindow.s(38) : clipboardWindow.s(12)) : (clipTypeIcon.width + clipboardWindow.s(16))))
                                     y: clipboardWindow.s(10)
                                     height: clipboardWindow.s(32)
-                                    visible: !clipDelegateCard.isImage && clipDelegateWrapper.itemExpandProgress < 0.99 && opacity > 0.001
+                                    active: !clipDelegateCard.isImage
+                                    visible: active && clipDelegateWrapper.itemExpandProgress < 0.99 && opacity > 0.001
                                     opacity: Math.max(0.0, 1.0 - clipDelegateWrapper.itemExpandProgress * 2.0)
                                     clip: true
-
-                                    Text {
-                                        id: clipSummaryText
-                                        anchors.fill: parent
-                                        anchors.verticalCenter: parent.verticalCenter
-                                        text: model.content || ""
-                                        font.family: ThemeBackend.fontFamily
-                                        font.pixelSize: clipboardWindow.s(12)
-                                        font.weight: clipDelegateWrapper.isSelected ? Font.Bold : Font.Normal
-                                        color: ThemeBackend.text
-                                        horizontalAlignment: I18n.textAlignment
-                                        elide: Text.ElideRight
-                                        maximumLineCount: 2
-                                        wrapMode: Text.Wrap
-                                        textFormat: Text.PlainText
-                                        verticalAlignment: Text.AlignVCenter
-                                    }
+                                    readonly property string summaryText: model.content || ""
+                                    readonly property bool selected: clipDelegateWrapper.isSelected
+                                    sourceComponent: clipSummaryComp
                                 }
 
-                                Item {
-                                    id: clipTextExpandArea
+                                Loader {
+                                    id: clipExpandAreaLoader
                                     z: 3
-                                    visible: !clipDelegateCard.isImage && clipDelegateWrapper.itemExpandProgress > 0.01
+                                    active: !clipDelegateCard.isImage && clipDelegateWrapper.itemExpandProgress > 0.01
+                                    visible: active
                                     anchors.left: parent.left
                                     anchors.right: parent.right
                                     anchors.top: parent.top
@@ -1391,52 +1554,60 @@ PanelWindow {
                                     anchors.rightMargin: I18n.rtl ? clipboardWindow.s(10) : (clipDelegateCard.canExpand ? clipboardWindow.s(42) : clipboardWindow.s(10))
                                     clip: true
                                     opacity: Math.max(0.0, (clipDelegateWrapper.itemExpandProgress - 0.15) / 0.85)
-
-                                    Flickable {
-                                        id: clipFlickable
-                                        anchors.fill: parent
-                                        contentWidth: width
-                                        contentHeight: clipPreviewText.implicitHeight
-                                        boundsBehavior: Flickable.StopAtBounds
-                                        interactive: contentHeight > height
-                                        clip: true
-
-                                        ScrollBar.vertical: ScrollBar {
-                                            width: clipboardWindow.s(3)
-                                            policy: ScrollBar.AsNeeded
-                                            contentItem: Rectangle { radius: clipboardWindow.s(1.5); color: ThemeBackend.surface2 }
-                                        }
-
-                                        MouseArea {
-                                            anchors.fill: parent
-                                            cursorShape: Qt.PointingHandCursor
-                                            acceptedButtons: Qt.LeftButton | Qt.RightButton
-                                            onClicked: (mouse) => {
-                                                clipList.currentIndex = index;
-                                                if (mouse.button === Qt.RightButton) {
-                                                    clipboardWindow.pinClip(clipDelegateWrapper.clipIdString, index);
-                                                } else {
-                                                    clipboardWindow.copyClip(clipDelegateWrapper.clipIdString, model.pinned);
-                                                }
-                                            }
-                                        }
-
-                                        Text {
-                                            id: clipPreviewText
-                                            width: clipFlickable.width
-                                            horizontalAlignment: I18n.textAlignment
-                                            text: clipDelegateWrapper.itemExpandProgress > 0.01 ? ((clipboardWindow.expandedClipId === clipDelegateWrapper.clipIdString && clipboardWindow.expandedClipFullText !== "") ? clipboardWindow.expandedClipFullText : ((model && model.content) ? model.content : "")) : ""
-                                            font.family: ThemeBackend.fontFamily
-                                            font.pixelSize: clipboardWindow.s(12)
-                                            font.weight: Font.Normal
-                                            color: ThemeBackend.text
-                                            wrapMode: Text.Wrap
-                                            textFormat: Text.PlainText
-                                        }
-                                    }
+                                    readonly property int delegateIndex: index
+                                    readonly property string clipId: clipDelegateWrapper.clipIdString
+                                    readonly property string fallbackContent: (model && model.content) ? model.content : ""
+                                    sourceComponent: clipExpandAreaComp
                                 }
                             }
                         }
+                    }
+                }
+            }
+
+            Loader {
+                id: searchOverLoader
+                z: 15
+                active: Festive.decorations && clipboardWindow.visible
+                visible: contentContainer.height >= searchRow.height && searchInput.width > 0
+                x: contentContainer.x + searchRow.x + searchInput.x
+                y: contentContainer.y + searchRow.y + searchInput.y
+                width: searchInput.width
+                height: searchInput.height
+                sourceComponent: Component {
+                    ClipboardInputChristmasDecor {
+                        anchors.fill: parent
+                        cornerRadius: searchInput.cornerRadius
+                    }
+                }
+            }
+
+            Loader {
+                id: clearOverLoader
+                z: 15
+                active: Festive.decorations && clipboardWindow.visible
+                visible: contentContainer.height >= searchRow.height && clearBtn.width > 0
+                x: contentContainer.x + searchRow.x + clearBtn.x
+                y: contentContainer.y + searchRow.y + clearBtn.y
+                width: clearBtn.width
+                height: clearBtn.height
+                sourceComponent: Component {
+                    ClipboardButtonChristmasDecor {
+                        anchors.fill: parent
+                        cornerRadius: clearBtn.cornerRadius
+                        outerOnLeft: clearBtn.x < searchInput.x
+                    }
+                }
+            }
+
+            Loader {
+                id: christmasOverLoader
+                anchors.fill: parent
+                z: 20
+                active: Festive.decorations && clipboardWindow.visible
+                sourceComponent: Component {
+                    ClipboardChristmasOver {
+                        host: clipboardWindow
                     }
                 }
             }

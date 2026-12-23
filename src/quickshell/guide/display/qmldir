@@ -10,3 +10,4 @@ WidgetItemCard 1.0 WidgetItemCard.qml
 DisplayLockscreenState 1.0 DisplayLockscreenState.qml
 LockBackgroundPreview 1.0 LockBackgroundPreview.qml
 singleton DisplayCache 1.0 DisplayCache.qml
+LockIntroTile 1.0 LockIntroTile.qml

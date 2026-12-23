@@ -1,13 +1,15 @@
 import QtQuick
 import QtQuick.Layouts
+import "../../reusables"
 
 ThemeTabState {
     id: themeTabRoot
 
     property alias fontDropdown: appearanceSection.fontDropdown
+    property alias scrollView: scrollView
 
-    property real gridAvailableWidth: Math.max(0, settingsCol.width - rootObj.s(24))
-    property real tileWidth: Math.max(rootObj.s(80), (gridAvailableWidth - 2 * rootObj.s(10)) / 3)
+    property real gridAvailableWidth: Math.max(0, scrollView.contentColumn.width - rootObj.s(24))
+    property real tileWidth: Math.max(rootObj.s(80), (gridAvailableWidth - 3 * rootObj.s(10)) / 4)
 
     onVisibleChanged: {
         if (!visible) {
@@ -31,28 +33,22 @@ ThemeTabState {
                 themeTabRoot.saveCustomTheme(themeObj);
                 themeTabRoot.applyPreset(themeObj);
             }
+            onClosed: Qt.callLater(function() {
+                if (!opened) themeEditorLoader.active = false;
+            })
         }
     }
 
-    Flickable {
-        anchors.fill: parent
-        anchors.topMargin: rootObj.s(8)
-        anchors.leftMargin: rootObj.s(8)
-        anchors.rightMargin: rootObj.s(8)
-        anchors.bottomMargin: rootObj.s(4)
-        contentHeight: settingsCol.implicitHeight
-        contentWidth: width
-        clip: true
-        boundsBehavior: Flickable.StopAtBounds
+    GuideScrollView {
+        id: scrollView
+        rootObj: themeTabRoot.rootObj
 
-        ColumnLayout {
-            id: settingsCol
-            width: parent.width
-            spacing: rootObj.s(6)
+        ThemeCommunityBanner { tab: themeTabRoot; scrollView: scrollView }
 
-            ThemeAppearanceSection { id: appearanceSection; tab: themeTabRoot }
+        ThemeAppearanceSection { id: appearanceSection; tab: themeTabRoot }
 
-            ThemePresetsSection { tab: themeTabRoot }
-        }
+        ThemeChristmasRow { tab: themeTabRoot; scrollView: scrollView }
+
+        ThemePresetsSection { tab: themeTabRoot; scrollView: scrollView }
     }
 }

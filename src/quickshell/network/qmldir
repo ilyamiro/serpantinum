@@ -3,3 +3,7 @@ NetworkCoreLayer 1.0 NetworkCoreLayer.qml
 NetworkCardLayer 1.0 NetworkCardLayer.qml
 NetworkControls 1.0 NetworkControls.qml
 LoadingDots 1.0 LoadingDots.qml
+NetworkChristmasUnder 1.0 NetworkChristmasUnder.qml
+NetworkChristmasOver 1.0 NetworkChristmasOver.qml
+NetworkCoreChristmasDecor 1.0 NetworkCoreChristmasDecor.qml
+NetworkPowerChristmasDecor 1.0 NetworkPowerChristmasDecor.qml

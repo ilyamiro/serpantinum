@@ -17,7 +17,18 @@ Item {
     readonly property bool tintGlyph: look === "ring" || look === "pulse" || shaderLook
     readonly property bool halted: status === "blocked" || status === "error"
     readonly property bool pulsing: status === "ready" || status === "hold"
+    readonly property bool christmasRunning: Festive.decorations && fp.visible
     readonly property color accent: {
+        if (Festive.decorations) {
+            switch (status) {
+            case "success": return Festive.green;
+            case "failed":
+            case "blocked":
+            case "error": return Festive.red;
+            case "hold": return Festive.blue;
+            default: return Festive.gold;
+            }
+        }
         switch (status) {
         case "success": return ThemeBackend.green;
         case "failed":
@@ -159,7 +170,7 @@ Item {
             width: restRing.width
             height: width
             radius: width / 2
-            color: ThemeBackend.red
+            color: Festive.decorations ? Festive.red : ThemeBackend.red
             opacity: 0
             visible: fp.look !== "scanner"
 
@@ -389,6 +400,18 @@ Item {
                 NumberAnimation { target: shakeShift; property: "x"; to: 0; duration: 60; easing.type: Easing.InQuad }
             }
         }
+        Loader {
+            active: Festive.decorations
+            anchors.fill: parent
+            z: 5
+            sourceComponent: FingerprintChristmasDecor {
+                look: fp.look
+                glyphSize: fp.glyphSize
+                running: fp.christmasRunning
+                shakeOffsetX: shakeShift.x
+            }
+        }
+
         ShaderEffect {
             anchors.centerIn: parent
             width: fp.stageSize * 2.0
@@ -397,7 +420,7 @@ Item {
             z: 10
 
             property vector2d itemSize: Qt.vector2d(width, height)
-            property color accentColor: ThemeBackend.green
+            property color accentColor: Festive.decorations ? Festive.green : ThemeBackend.green
             property vector4d params: Qt.vector4d(fp.successT, 2.0, 0.0, 0.0)
 
             fragmentShader: "file://" + Caching.serpantinumDir + "/assets/shaders/lock/fingerprint_success.frag.qsb"
@@ -450,7 +473,7 @@ Item {
                 width: fp.glyphSize * 0.1
                 height: width
                 radius: width / 2
-                color: used ? ThemeBackend.red : ThemeBackend.surface2
+                color: used ? (Festive.decorations ? Festive.red : ThemeBackend.red) : ThemeBackend.surface2
                 opacity: used ? 1.0 : 0.55
                 scale: used ? 1.0 : 0.8
 

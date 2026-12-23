@@ -18,15 +18,13 @@ Configuration is stored in `~/.config/niri`. The main file is `config.kdl`, whic
 
 ## Autostart
 
-The shell daemon and clipboard history are launched from `config/autostart.kdl`:
+The shell daemon is launched from `config/autostart.kdl`:
 
 ```kdl
-spawn-at-startup "bash" "-c" "wl-paste --type text --watch cliphist store"
-spawn-at-startup "bash" "-c" "wl-paste --type image --watch cliphist store"
 spawn-at-startup "serpantinumd" "start"
 ```
 
-`serpantinumd start` also starts the [audio engine](/audio).
+`serpantinumd start` also starts the [audio engine](/audio). The shell keeps the clipboard history through [serpantinum-core](/core#clipboard), so no `wl-paste` or cliphist watcher is needed. When you update, the two cliphist lines older versions put here are removed once, with a `.pre-clipboard.bak` copy of the file kept next to it.
 
 ## Keybindings
 

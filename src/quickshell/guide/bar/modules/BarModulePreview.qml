@@ -32,19 +32,21 @@ Rectangle {
     color: ThemeBackend.glassActive ? ThemeBackend.faded(ThemeBackend.base) : Qt.darker(ThemeBackend.mantle, 1.1)
     clip: true
 
+    readonly property bool onScreen: box.tab.inView(box)
+
     WallpaperBlur {
         z: -1
         anchors.fill: parent
         radius: parent.radius
         standalone: true
-        surfaceEnabled: !ThemeBackend.liquidGlass && tab.inView(parent)
+        surfaceEnabled: !ThemeBackend.liquidGlass && box.onScreen
     }
 
     GlassFill {
         z: -1
         anchors.fill: parent
         radius: parent.radius
-        allowed: tab.inView(parent)
+        allowed: box.onScreen
         tintColor: ThemeBackend.base
     }
 
@@ -59,11 +61,7 @@ Rectangle {
             height: item ? item.implicitHeight : 0
             scale: Math.min(1.0, Math.min((box.width - rootObj.s(16)) / Math.max(1, width), (box.height - rootObj.s(16)) / Math.max(1, height)))
             asynchronous: false
-            property bool seen: false
-            readonly property bool wanted: box.tab.inView(parent)
-            active: seen || wanted
-            onWantedChanged: if (wanted) seen = true
-            Component.onCompleted: if (wanted) seen = true
+            active: box.onScreen
             source: box.source
 
             onLoaded: {
@@ -77,8 +75,8 @@ Rectangle {
 
         Loader {
             anchors.fill: parent
-            active: box.fallback !== null
-            visible: box.faceMissing
+            active: box.fallback !== null && box.onScreen && box.faceMissing
+            visible: active
             sourceComponent: box.fallback
             onLoaded: item.variantId = box.variantId
         }

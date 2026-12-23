@@ -1,12 +1,24 @@
-<div align="center">
-  <a href="https://ko-fi.com/ilyamiro">
-    <img src="https://ko-fi.com/img/githubbutton_sm.svg" alt="ko-fi" />
-  </a>
-</div>
+<p align="center">
+  <a href="https://ko-fi.com/ilyamiro"><img src="https://ko-fi.com/img/githubbutton_sm.svg" alt="Support me on Ko-fi" width="223" height="30" /></a>
+</p>
 
 <div align="center">
   <img src="docs/assets/banner.png" alt="Serpantinum" width="850" />
 </div>
+
+<br />
+
+<p align="center">
+  <a href="https://trendshift.io/repositories/24767"><img src="https://trendshift.io/api/badge/trendshift/repositories/24767/monthly?language=QML" alt="ilyamiro/serpantinum | Trendshift" width="250" height="53" /></a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/ilyamiro/serpantinum/stargazers"><img src="https://badgen.net/github/stars/ilyamiro/serpantinum?icon=github" alt="GitHub stars" /></a>
+  &nbsp;
+  <a href="https://github.com/ilyamiro/serpantinum/releases/latest"><img src="https://badgen.net/github/release/ilyamiro/serpantinum?icon=github" alt="Latest release" /></a>
+  &nbsp;
+  <a href="https://github.com/ilyamiro/serpantinum/blob/master/LICENSE.md"><img src="https://badgen.net/github/license/ilyamiro/serpantinum" alt="License" /></a>
+</p>
 
 ## Previews
 
@@ -30,14 +42,14 @@
 > [!IMPORTANT]
 > **Migrating from v1:** All previous configuration will be backed up and unused. Configuration of compositor settings such as monitors, keybinds, and autostart is now up to you, as the project migrated from being dotfiles to being a shell.
 
-### Arch Linux, Fedora, Void Linux and their derivatives
+### Arch Linux, Fedora, Void Linux, Gentoo and their derivatives
 
-For Arch-based distributions (including systemd, OpenRC, and other init systems), for Fedora-based distributions such as Nobara and Ultramarine, and for Void Linux (glibc and musl), run the automated installation script. It detects your distribution and uses `pacman`, `dnf` or `xbps`.
+For Arch-based distributions (including systemd, OpenRC, and other init systems), for Fedora-based distributions such as Nobara and Ultramarine, for Void Linux (glibc and musl), and for Gentoo-based distributions (systemd and OpenRC), run the automated installation script. It detects your distribution and uses `pacman`, `dnf`, `xbps` or `emerge`.
 
 Use this installer:
 
 ```bash
-curl -fsSL install.serpantinum.dev | bash
+curl -fsSL https://install.serpantinum.dev | bash
 ```
 
 If this doesn't work, use:
@@ -47,7 +59,7 @@ bash -c "$(curl -fsSL https://raw.githubusercontent.com/ilyamiro/serpantinum/mas
 ```
 
 > [!NOTE]
-> To update, run the script again and choose "update".
+> Once installed, Serpantinum checks for releases automatically and asks you to restart when an update is ready. You can also run `serpantinum update` from a terminal (or `serpantinum update rollback` to revert to the previous version). The installer script still works for fresh installs and for upgrading older installs onto the self-updating layout.
 
 ---
 
@@ -59,7 +71,7 @@ See the [NixOS installation guide](https://serpantinum.dev/installation/nixos) f
 
 ## Audio engine
 
-The equalizer, balance, mono, channel swap, dynamic range modes and the dynamic EQ run on [serpantinum-audio](https://github.com/ilyamiro/serpantinum-audio), a small PipeWire processor that replaces EasyEffects. The installer and the packages install it, and on the first start after updating, Serpantinum hands your audio over from EasyEffects. See the [audio engine guide](https://serpantinum.dev/audio).
+The equalizer, balance, mono, channel swap, dynamic range modes and the dynamic EQ run on [serpantinum-audio](https://github.com/ilyamiro/serpantinum-audio), a small PipeWire processor that replaces EasyEffects. The installer and the packages install it. See the [audio engine guide](https://serpantinum.dev/audio).
 
 ---
 
@@ -71,7 +83,7 @@ The blue light filter and its day and night schedule run on [serpantinum-gamma](
 
 ## Supported compositors
 
-Hyprland, Niri, Sway, Mango and Umbriel. The installer detects the running compositor and deploys its configuration. On Arch, Umbriel is installed from the AUR. On Fedora, Mango and Umbriel are installed from the Terra repository. On Void Linux, Hyprland is installed from the third-party black-hole.dev repository and Umbriel from the third-party UniversalRepository.
+Hyprland, Niri, Sway, Mango and Umbriel. The installer detects the running compositor and deploys its configuration. On Arch, Umbriel is installed from the AUR. On Fedora, Mango and Umbriel are installed from the Terra repository. On Void Linux, Hyprland is installed from the third-party black-hole.dev repository and Umbriel from the third-party UniversalRepository. On Gentoo, Sway comes from the main tree, Niri, Mango and Umbriel come from the GURU overlay, and Hyprland comes from hyproverlay.
 
 ---
 

@@ -6,9 +6,7 @@ else
     SCRIPT_DIR="$(pwd -P)"
 fi
 
-source "$SCRIPT_DIR/caching.sh" 2>/dev/null || true
-source "$SCRIPT_DIR/config.sh" 2>/dev/null || true
-source "$SCRIPT_DIR/i18n.sh" 2>/dev/null || true
+QS_CACHE_FAST=1 source "$SCRIPT_DIR/caching.sh" 2>/dev/null || true
 
 ACTION="$1"
 TARGET="$2"
@@ -27,20 +25,27 @@ log_widget_launch() {
     [[ -z "$target" ]] && return
 
     local app_name="$target"
-    if command -v t &>/dev/null; then
-        case "$target" in
-            wallpaper) app_name="$(t "widgets.wallpaper.name")" ;;
-            network) app_name="$(t "widgets.network.name")" ;;
-            volume) app_name="$(t "widgets.volume.name")" ;;
-            settings) app_name="$(t "widgets.guide.name")" ;;
-            calendar) app_name="$(t "widgets.calendar.name")" ;;
-            music) app_name="$(t "widgets.music.name")" ;;
-            notifications) app_name="$(t "widgets.notifications.name")" ;;
-            system) app_name="$(t "widgets.system.name")" ;;
-        esac
-    fi
-
     if command -v serpantinum-core &>/dev/null; then
+        case "$target" in
+            wallpaper|network|volume|settings|calendar|music|notifications|system)
+                if ! command -v t &>/dev/null; then
+                    source "$SCRIPT_DIR/config.sh" 2>/dev/null || true
+                    source "$SCRIPT_DIR/i18n.sh" 2>/dev/null || true
+                fi
+                if command -v t &>/dev/null; then
+                    case "$target" in
+                        wallpaper) app_name="$(t "widgets.wallpaper.name")" ;;
+                        network) app_name="$(t "widgets.network.name")" ;;
+                        volume) app_name="$(t "widgets.volume.name")" ;;
+                        settings) app_name="$(t "widgets.guide.name")" ;;
+                        calendar) app_name="$(t "widgets.calendar.name")" ;;
+                        music) app_name="$(t "widgets.music.name")" ;;
+                        notifications) app_name="$(t "widgets.notifications.name")" ;;
+                        system) app_name="$(t "widgets.system.name")" ;;
+                    esac
+                fi
+                ;;
+        esac
         serpantinum-core launcher log "$target" >/dev/null 2>&1 &
         if [[ -n "$app_name" && "$app_name" != "$target" && "$app_name" != "widgets."* ]]; then
             serpantinum-core launcher log "$app_name" >/dev/null 2>&1 &
@@ -90,9 +95,9 @@ if [[ "$ACTION" =~ ^[0-9]+$ ]]; then
         fi
     elif [[ "$DE" == *"umbriel"* ]] || [[ -n "${UMBRIEL_SOCKET:-}" ]]; then
         if [[ "$TARGET" == "move" ]]; then
-            { umbriel msg window-move-to-workspace "$ACTION" 2>/dev/null || umbriel msg "window-move-to-workspace:$ACTION"; } >/dev/null 2>&1 &
+            { umbriel msg window-move-to-workspace --index "$ACTION" 2>/dev/null || umbriel msg window-move-to-workspace "$ACTION" 2>/dev/null || umbriel msg "window-move-to-workspace:$ACTION"; } >/dev/null 2>&1 &
         else
-            { umbriel msg workspace-switch "$ACTION" 2>/dev/null || umbriel msg "workspace-switch:$ACTION"; } >/dev/null 2>&1 &
+            { umbriel msg workspace-switch --index "$ACTION" 2>/dev/null || umbriel msg workspace-switch "$ACTION" 2>/dev/null || umbriel msg "workspace-switch:$ACTION"; } >/dev/null 2>&1 &
         fi
     elif [[ "$DE" == *"sway"* ]] || [[ -n "${SWAYSOCK:-}" ]]; then
         if [[ "$TARGET" == "move" ]]; then
@@ -102,9 +107,9 @@ if [[ "$ACTION" =~ ^[0-9]+$ ]]; then
         fi
     else
         if [[ "$TARGET" == "move" ]]; then
-            hyprctl dispatch movetoworkspace "$ACTION" >/dev/null 2>&1 || hyprctl dispatch 'hl.dsp.window.move({ workspace = "'"$ACTION"'" })' >/dev/null 2>&1 &
+            { [ "$(hyprctl dispatch movetoworkspace "$ACTION" 2>/dev/null)" = ok ] || hyprctl dispatch 'hl.dsp.window.move({ workspace = "'"$ACTION"'" })' >/dev/null 2>&1; } &
         else
-            hyprctl dispatch workspace "$ACTION" >/dev/null 2>&1 || hyprctl dispatch 'hl.dsp.focus({ workspace = "'"$ACTION"'" })' >/dev/null 2>&1 &
+            { [ "$(hyprctl dispatch workspace "$ACTION" 2>/dev/null)" = ok ] || hyprctl dispatch 'hl.dsp.focus({ workspace = "'"$ACTION"'" })' >/dev/null 2>&1; } &
         fi
     fi
 
@@ -113,98 +118,14 @@ if [[ "$ACTION" =~ ^[0-9]+$ ]]; then
     exit 0
 fi
 
-SRC_DIR="${WALLPAPER_DIR:-${srcdir:-$HOME/Pictures/Wallpapers}}"
-THUMB_DIR="$QS_CACHE_WALLPAPER/thumbs"
-PREP_LOCK="$QS_RUN_DIR/wallpaper_prep.lock"
-
-export MAGICK_THREAD_LIMIT=1
-
-QS_NETWORK_CACHE="$QS_CACHE_NETWORK"
-NETWORK_MODE_FILE="$QS_NETWORK_CACHE/mode"
-
-
-MANIFEST="$THUMB_DIR/.manifest"
-
-build_manifest() {
-    find "$THUMB_DIR" -maxdepth 1 -type f ! -name '.source_dir' ! -name '.manifest' \
-        -printf "%f\n" | sort > "$MANIFEST"
-}
-
-handle_wallpaper_prep() {
-    [[ -d "$THUMB_DIR" ]] || mkdir -p "$THUMB_DIR"
-
-    (
-        if [[ -f "$PREP_LOCK" ]]; then
-            if kill -0 "$(cat "$PREP_LOCK")" 2>/dev/null; then
-                exit 0
-            fi
-        fi
-        echo $BASHPID > "$PREP_LOCK"
-
-        export THUMB_DIR SRC_DIR MANIFEST MAGICK_THREAD_LIMIT=1
-
-        THUMB_SOURCE_FILE="$THUMB_DIR/.source_dir"
-        if [[ -f "$THUMB_SOURCE_FILE" ]]; then
-            read -r CACHED_SRC < "$THUMB_SOURCE_FILE"
-            if [[ "$CACHED_SRC" != "$SRC_DIR" ]]; then
-                find "$THUMB_DIR" -maxdepth 1 -type f \
-                    ! -name '.source_dir' ! -name '.manifest' -delete
-                echo "$SRC_DIR" > "$THUMB_SOURCE_FILE"
-                > "$MANIFEST"
-            fi
-        else
-            echo "$SRC_DIR" > "$THUMB_SOURCE_FILE"
-            > "$MANIFEST"
-        fi
-
-        [[ ! -f "$MANIFEST" ]] && build_manifest
-
-        SRC_LIST=$(mktemp)
-        find "$SRC_DIR" -maxdepth 1 -type f \
-            \( -iname "*.jpg" -o -iname "*.jpeg" -o -iname "*.png" \
-               -o -iname "*.gif" -o -iname "*.mp4" -o -iname "*.mkv" \
-               -o -iname "*.mov" -o -iname "*.webm" \) \
-            -printf "%f\n" | sort > "$SRC_LIST"
-
-        comm -23 <(sed 's/^000_//' "$MANIFEST" | sort) "$SRC_LIST" | while read -r orphan; do
-            rm -f "$THUMB_DIR/$orphan" "$THUMB_DIR/000_$orphan"
-            sed -i "/^${orphan}$/d;/^000_${orphan}$/d" "$MANIFEST"
-        done
-
-        while IFS= read -r filename; do
-            img="$SRC_DIR/$filename"
-            [[ -f "$img" ]] || continue
-
-            extension="${filename##*.}"
-
-            if [[ "${extension,,}" == "webp" ]]; then
-                new_img="${img%.*}.jpg"
-                magick "$img" "$new_img" && rm -f "$img"
-                img="$new_img"
-                filename="$(basename "$img")"
-                extension="jpg"
-            fi
-
-            if [[ "${extension,,}" =~ ^(mp4|mkv|mov|webm)$ ]]; then
-                thumb="$THUMB_DIR/000_$filename"
-                [[ -f "$THUMB_DIR/$filename" ]] && rm -f "$THUMB_DIR/$filename"
-                if [[ ! -f "$thumb" ]]; then
-                    ffmpeg -y -ss 00:00:05 -i "$img" -vframes 1 \
-                        -threads 1 -f image2 -q:v 2 "$thumb" >/dev/null 2>&1 || rm -f "$thumb"
-                    [[ -f "$thumb" ]] && echo "000_$filename" >> "$MANIFEST"
-                fi
-            else
-                thumb="$THUMB_DIR/$filename"
-                if [[ ! -f "$thumb" ]]; then
-                    magick "$img" -resize x420 -quality 70 "$thumb" >/dev/null 2>&1 || rm -f "$thumb"
-                    [[ -f "$thumb" ]] && echo "$filename" >> "$MANIFEST"
-                fi
-            fi
-        done < <(comm -23 "$SRC_LIST" <(sed 's/^000_//' "$MANIFEST" | sort))
-
-        rm -f "$SRC_LIST" "$PREP_LOCK"
-    ) </dev/null >/dev/null 2>&1 &
-}
+if [ -n "${QS_RUN_NETWORK:-}" ]; then
+    QS_NETWORK_RUN="$QS_RUN_NETWORK"
+elif [ -n "${XDG_RUNTIME_DIR:-}" ]; then
+    QS_NETWORK_RUN="$QS_RUN_DIR/network"
+else
+    QS_NETWORK_RUN="${QS_CACHE_NETWORK:-$QS_CACHE_DIR/network}"
+fi
+NETWORK_MODE_FILE="$QS_NETWORK_RUN/mode"
 
 if [[ "$ACTION" == "close" ]]; then
     send_qs_ipc "close" "" ""
@@ -240,11 +161,12 @@ if [[ "$ACTION" == "open" || "$ACTION" == "toggle" ]]; then
     log_widget_launch "$TARGET" &
     case "$TARGET" in
         network)
-            [[ -d "$QS_NETWORK_CACHE" ]] || mkdir -p "$QS_NETWORK_CACHE"
+            [[ -d "$QS_NETWORK_RUN" ]] || mkdir -p "$QS_NETWORK_RUN"
             [[ -n "$SUBTARGET" ]] && echo "$SUBTARGET" > "$NETWORK_MODE_FILE"
             ;;
         wallpaper)
-            handle_wallpaper_prep
+            WP_CACHE="${QS_CACHE_WALLPAPER:-$QS_CACHE_DIR/wallpaper}"
+            [[ -n "$WP_CACHE" && -d "$WP_CACHE/thumbs" ]] && rm -rf "$WP_CACHE/thumbs" &
             SUBTARGET=""
             ;;
     esac

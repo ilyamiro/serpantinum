@@ -2,7 +2,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Services.Polkit
-import "."
+import "../"
 
 Item {
     id: root
@@ -46,7 +46,7 @@ Item {
             if (agent.flow && agent.flow.supplementaryMessage) {
                 root.errorMessage = agent.flow.supplementaryMessage;
             } else {
-                root.errorMessage = typeof I18n !== "undefined" ? I18n.t("polkit.error_failed") : "Authentication failed. Please try again.";
+                root.errorMessage = I18n.t("polkit.error_failed");
             }
             root.authenticationFailed();
         }

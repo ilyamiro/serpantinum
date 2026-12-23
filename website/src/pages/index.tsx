@@ -9,17 +9,34 @@ import SupportedPlatforms from '@site/src/components/SupportedPlatforms';
 import StarHistory from '@site/src/components/StarHistory';
 import AnimatedLogo from '@site/src/components/AnimatedLogo';
 import FluidBackground from '@site/src/components/FluidBackground';
+import Snowfall from '@site/src/components/Snowfall';
+import {FESTIVE} from '@site/src/festive';
 import Heading from '@theme/Heading';
 
 import styles from './index.module.css';
 
-const INSTALL_COMMAND = 'curl -fsSL install.serpantinum.dev | bash';
+const INSTALL_COMMAND = 'curl -fsSL https://install.serpantinum.dev | bash';
 
 function HomepageHeader() {
   const {siteConfig} = useDocusaurusContext();
   const titleText = siteConfig.title;
   const [copied, setCopied] = useState(false);
+  const [heroVisible, setHeroVisible] = useState(true);
+  const heroRef = useRef<HTMLElement>(null);
   const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    const el = heroRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        setHeroVisible(entry.isIntersecting);
+      },
+      {threshold: 0},
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     return () => {
@@ -59,8 +76,9 @@ function HomepageHeader() {
   };
 
   return (
-    <header className={clsx('hero', styles.heroBanner)}>
-      <div className="container">
+    <header ref={heroRef} className={clsx('hero', styles.heroBanner, !heroVisible && styles.heroOffscreen)}>
+      {FESTIVE && <Snowfall />}
+      <div className={clsx('container', styles.heroContent)}>
         <AnimatedLogo />
         <Heading as="h1" className={clsx('hero__title', styles.waveTitle)}>
           {Array.from(titleText).map((char, index) => (
@@ -121,6 +139,9 @@ function HomepageHeader() {
             Get started
           </Link>
         </div>
+        <p className={styles.heroNote}>
+          Stuck or have a question? Read the <Link to="/faq">FAQ</Link>.
+        </p>
       </div>
     </header>
   );
@@ -137,19 +158,25 @@ export default function Home(): ReactNode {
         <meta property="og:title" content="Serpantinum - a desktop shell built for YOU" />
         <link
           rel="preload"
-          href="/img/previews/preview_4.webp"
+          href="/img/logo.svg"
+          as="image"
+          type="image/svg+xml"
+          fetchPriority="high"
+        />
+        {FESTIVE && (
+          <link rel="preload" href="/img/logo-festive.webp" as="image" type="image/webp" />
+        )}
+        <link
+          rel="preload"
+          href="/img/previews/preview_4-1280.webp"
+          imageSrcSet="/img/previews/preview_4-800.webp 800w, /img/previews/preview_4-1280.webp 1280w, /img/previews/preview_4.webp 1920w"
+          imageSizes="(max-width: 768px) calc(100vw - 1.5rem), (max-width: 1380px) calc(100vw - 12rem), 1200px"
           as="image"
           type="image/webp"
           fetchPriority="high"
         />
-        <link
-          rel="preload"
-          href="/img/logo.svg"
-          as="image"
-          type="image/svg+xml"
-        />
       </Head>
-      <div className={styles.pageWrapper}>
+      <div className={clsx(styles.pageWrapper, FESTIVE && styles.festive)}>
         <FluidBackground />
         <HomepageHeader />
         <main className={styles.mainContent}>

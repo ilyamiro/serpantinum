@@ -132,6 +132,12 @@ in
       '';
     };
 
+    vulkan = mkOption {
+      type = types.bool;
+      default = false;
+      description = "Whether to render the shell with Vulkan instead of OpenGL (passes `--vulkan` to serpantinumd).";
+    };
+
     systemd = {
       enable = mkOption {
         type = types.bool;
@@ -184,7 +190,7 @@ in
       };
 
       Service = {
-        ExecStart = "${cfg.package}/bin/serpantinumd start";
+        ExecStart = "${cfg.package}/bin/serpantinumd ${optionalString cfg.vulkan "--vulkan "}start";
         Restart = "on-failure";
         KillMode = "mixed";
         TimeoutStopSec = "5s";

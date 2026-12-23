@@ -2,3 +2,11 @@ SystemPanel 1.0 SystemPanel.qml
 SystemPanelSliders 1.0 SystemPanelSliders.qml
 SystemPanelQuickActions 1.0 SystemPanelQuickActions.qml
 SystemPanelPowerActions 1.0 SystemPanelPowerActions.qml
+SystemPanelChristmasUnder 1.0 SystemPanelChristmasUnder.qml
+SystemPanelChristmasOver 1.0 SystemPanelChristmasOver.qml
+SystemPanelSliderChristmasDecor 1.0 SystemPanelSliderChristmasDecor.qml
+SystemPanelQuickActionChristmasDecor 1.0 SystemPanelQuickActionChristmasDecor.qml
+SystemPanelPowerChristmasDecor 1.0 SystemPanelPowerChristmasDecor.qml
+SystemPanelControlGlow 1.0 SystemPanelControlGlow.qml
+SystemPanelButtonChristmasDecor 1.0 SystemPanelButtonChristmasDecor.qml
+SystemPanelSwitchChristmasDecor 1.0 SystemPanelSwitchChristmasDecor.qml

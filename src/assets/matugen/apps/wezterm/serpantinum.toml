@@ -10,5 +10,5 @@ cursor_border = "{{colors.primary.default.hex}}"
 selection_fg = "{{colors.on_secondary_container.default.hex}}"
 selection_bg = "{{colors.secondary_container.default.hex}}"
 split = "{{colors.outline_variant.default.hex}}"
-ansi = ["{{colors.surface_variant.default.hex}}", "{{colors.error.default.hex}}", "{{colors.primary.default.hex}}", "{{colors.tertiary.default.hex}}", "{{colors.secondary.default.hex}}", "{{colors.primary_container.default.hex}}", "{{colors.secondary_container.default.hex}}", "{{colors.on_surface_variant.default.hex}}"]
-brights = ["{{colors.outline.default.hex}}", "{{colors.error_container.default.hex}}", "{{colors.primary_fixed.default.hex}}", "{{colors.tertiary_fixed.default.hex}}", "{{colors.secondary_fixed.default.hex}}", "{{colors.inverse_primary.default.hex}}", "{{colors.tertiary_container.default.hex}}", "{{colors.on_surface.default.hex}}"]
+ansi = ["{{colors.surface_variant.default.hex}}", "{{colors.error.default.hex}}", "{{colors.term_green.default.hex}}", "{{colors.term_yellow.default.hex}}", "{{colors.term_blue.default.hex}}", "{{colors.term_magenta.default.hex}}", "{{colors.term_cyan.default.hex}}", "{{colors.on_surface_variant.default.hex}}"]
+brights = ["{{colors.outline.default.hex}}", "{{colors.error_container.default.hex}}", "{{colors.term_bright_green.default.hex}}", "{{colors.term_bright_yellow.default.hex}}", "{{colors.term_bright_blue.default.hex}}", "{{colors.term_bright_magenta.default.hex}}", "{{colors.term_bright_cyan.default.hex}}", "{{colors.on_surface.default.hex}}"]

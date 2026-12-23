@@ -27,11 +27,13 @@ Column {
         visible: presetsContainerCol.tab.userPresets.length > 0
 
         Repeater {
-            model: presetsContainerCol.tab.userPresets
+            model: presetsContainerCol.tab.userPresetsModel
             delegate: WidgetPresetCard {
+                required property string presetKey
                 tab: presetsContainerCol.tab
                 monName: presetsContainerCol.monName
                 tileWidth: presetsContainerCol.presetTileWidth
+                modelData: presetsContainerCol.tab.userPresetsByKey[presetKey] || ({})
             }
         }
     }
@@ -52,11 +54,13 @@ Column {
         visible: presetsContainerCol.tab.systemPresets.length > 0
 
         Repeater {
-            model: presetsContainerCol.tab.systemPresets
+            model: presetsContainerCol.tab.systemPresetsModel
             delegate: WidgetPresetCard {
+                required property string presetKey
                 tab: presetsContainerCol.tab
                 monName: presetsContainerCol.monName
                 tileWidth: presetsContainerCol.presetTileWidth
+                modelData: presetsContainerCol.tab.systemPresetsByKey[presetKey] || ({})
             }
         }
     }

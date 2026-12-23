@@ -18,15 +18,13 @@ The bundled files use the option names of Mango 0.18. Older releases used differ
 
 ## Autostart
 
-The shell daemon and clipboard history are launched from `config/autostart.conf`:
+The shell daemon is launched from `config/autostart.conf`:
 
 ```ini
-exec_once=wl-paste --type text --watch cliphist store
-exec_once=wl-paste --type image --watch cliphist store
 exec_once=serpantinumd start
 ```
 
-`serpantinumd start` also starts the [audio engine](/audio).
+`serpantinumd start` also starts the [audio engine](/audio). The shell keeps the clipboard history through [serpantinum-core](/core#clipboard), so no `wl-paste` or cliphist watcher is needed. When you update, the two cliphist lines older versions put here are removed once, with a `.pre-clipboard.bak` copy of the file kept next to it.
 
 ## Keybindings
 

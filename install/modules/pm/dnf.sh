@@ -1,6 +1,10 @@
 #!/usr/bin/env bash
 
-PM_BOOTSTRAP_TOOLS=(fzf jq curl git pciutils unzip fontconfig)
+if ! declare -f os_release_get >/dev/null; then
+    source "$(dirname "$(realpath "${BASH_SOURCE[0]}")")/../os_release.sh"
+fi
+
+PM_BOOTSTRAP_TOOLS=(python3 jq curl git pciutils unzip fontconfig)
 
 PM_EXTRA_PKGS=(jetbrains-mono-fonts fontawesome-6-free-fonts xdg-user-dirs xwayland-satellite pipewire-utils)
 PM_SDDM_EXTRA_PKGS=(sddm-wayland-generic adwaita-cursor-theme)
@@ -15,7 +19,6 @@ declare -A PM_PKG_MAP=(
     [tesseract-data-eng]="tesseract-langpack-eng"
     [wl-clipboard]="wl-clipboard"
     [qt6-multimedia]="qt6-qtmultimedia"
-    [cliphist]="cliphist"
     [jq]="jq"
     [git]="git"
     [ddcutil]="ddcutil"
@@ -57,7 +60,6 @@ declare -A PM_PKG_MAP=(
 declare -A PM_COPR_MAP=(
     [quickshell]="errornointernet/quickshell"
     [hyprland]="mineiro/hyprland"
-    [cliphist]="mecattaf/duoRPM"
     [gpu-screen-recorder]="arabianq/gpu-screen-recorder"
 )
 
@@ -75,15 +77,17 @@ declare -A PM_RELEASE_MAP=(
 )
 
 pm_supports_os() {
-    [ -f /etc/os-release ] || return 1
+    local os_release
+    os_release="$(os_release_path)"
+    [ -f "$os_release" ] || return 1
     [ -e /run/ostree-booted ] && return 1
     local id like
-    id=$(awk -F= '/^ID=/{gsub(/"/, "", $2); print $2}' /etc/os-release)
-    like=$(awk -F= '/^ID_LIKE=/{gsub(/"/, "", $2); print $2}' /etc/os-release)
-    case "$id" in
+    id="$(os_release_get ID "$os_release")"
+    like="$(os_release_get ID_LIKE "$os_release")"
+    case "${id,,}" in
         rhel|centos|rocky|almalinux|ol|scientific|amzn) return 1 ;;
     esac
-    case " $id $like " in
+    case " ${id,,} ${like,,} " in
         *" fedora "*) return 0 ;;
     esac
     return 1

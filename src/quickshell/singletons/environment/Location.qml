@@ -7,16 +7,24 @@ import "../../"
 Item {
     id: root
 
-    property var locationData: (typeof Config !== "undefined" && Config.rawSettings && Config.rawSettings.general && Config.rawSettings.general.location) ? Config.rawSettings.general.location : ({})
+    property var locationData: (Config.rawSettings && Config.rawSettings.general && Config.rawSettings.general.location) ? Config.rawSettings.general.location : ({})
     property bool isDetecting: false
+
+    function cleanPlace(value) {
+        let text = String(value !== undefined && value !== null ? value : "").trim();
+        return text.toLowerCase() === "unknown" ? "" : text;
+    }
 
     readonly property string ip: locationData.ip || ""
     readonly property real latitude: locationData.latitude !== undefined ? Number(locationData.latitude) : 0.0
     readonly property real longitude: locationData.longitude !== undefined ? Number(locationData.longitude) : 0.0
-    readonly property string city: locationData.city || "Unknown"
-    readonly property string region: locationData.region || "Unknown"
+    readonly property bool hasValidCoordinates: isFinite(latitude) && isFinite(longitude) && !(latitude === 0 && longitude === 0)
+    readonly property var coordinates: ({ "lat": latitude, "lon": longitude })
+    readonly property string fingerprint: hasValidCoordinates ? (latitude.toFixed(2) + "," + longitude.toFixed(2) + "," + String(countryCode || "").toUpperCase()) : ""
+    readonly property string city: cleanPlace(locationData.city)
+    readonly property string region: cleanPlace(locationData.region)
     readonly property string regionCode: locationData.region_code || ""
-    readonly property string countryName: locationData.country_name || locationData.country || "Unknown"
+    readonly property string countryName: cleanPlace(locationData.country_name || locationData.country)
     readonly property string countryCode: locationData.country_code || ""
     readonly property string postal: locationData.postal || locationData.zip || ""
     readonly property string timezone: locationData.timezone || "UTC"
@@ -45,7 +53,7 @@ Item {
     signal locationUpdated()
 
     Connections {
-        target: typeof Config !== "undefined" ? Config : null
+        target: Config
         function onSettingsLoaded() {
             let gs = Config.getSetting("general", {});
             root.locationData = gs && gs.location ? gs.location : {};
@@ -83,7 +91,7 @@ Item {
 
     Process {
         id: autoProcess
-        command: ["bash", "-c", Caching.serpantinumDir + "/scripts/location.sh --refresh"]
+        command: ["bash", Caching.serpantinumDir + "/scripts/location.sh", "--refresh"]
         onExited: {
             root.isDetecting = false;
         }
@@ -93,14 +101,14 @@ Item {
         id: manualProcess
         property string lat: ""
         property string lon: ""
-        command: ["bash", "-c", Caching.serpantinumDir + "/scripts/location_manual.sh '" + lat + "' '" + lon + "'"]
+        command: ["bash", Caching.serpantinumDir + "/scripts/location_manual.sh", String(lat), String(lon)]
         onExited: {
             root.isDetecting = false;
         }
     }
 
     Component.onCompleted: {
-        if (typeof Config !== "undefined" && Config.dataReady) {
+        if (Config.dataReady) {
             let gs = Config.getSetting("general", {});
             if (gs && gs.location) {
                 root.locationData = gs.location;

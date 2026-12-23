@@ -5,6 +5,12 @@ FULL_MODE=false
 RECORD_MODE=false
 SCAN_QR_MODE=false
 OCR_MODE=false
+COLOR_PICKER_MODE=false
+COPY_COLOR=""
+COLOR_HEX=""
+COLOR_RGB=""
+COLOR_HSL=""
+QUIET_MODE=false
 GEOMETRY=""
 SOURCE_IMG=""
 CROP_RECT=""
@@ -24,17 +30,23 @@ while [[ "$#" -gt 0 ]]; do
         --record) RECORD_MODE=true; shift ;;
         --scan-qr) SCAN_QR_MODE=true; shift ;;
         --ocr) OCR_MODE=true; shift ;;
-        --geometry) GEOMETRY="$2"; shift 2 ;;
-        --source) SOURCE_IMG="$2"; shift 2 ;;
-        --crop) CROP_RECT="$2"; shift 2 ;;
-        --logical-size) LOGICAL_SIZE="$2"; shift 2 ;;
-        --desk-vol) DESK_VOL="$2"; shift 2 ;;
-        --desk-mute) DESK_MUTE="$2"; shift 2 ;;
-        --mic-vol) MIC_VOL="$2"; shift 2 ;;
-        --mic-mute) MIC_MUTE="$2"; shift 2 ;;
-        --mic-dev) MIC_DEVICE="$2"; shift 2 ;;
-        --backend) VIDEO_BACKEND="$2"; shift 2 ;;
-        --monitor) TARGET_MON="$2"; shift 2 ;;
+        --color-picker) COLOR_PICKER_MODE=true; shift ;;
+        --copy-color) COPY_COLOR="$2"; shift 2 || shift ;;
+        --color-hex) COLOR_HEX="$2"; shift 2 || shift ;;
+        --color-rgb) COLOR_RGB="$2"; shift 2 || shift ;;
+        --color-hsl) COLOR_HSL="$2"; shift 2 || shift ;;
+        --quiet) QUIET_MODE=true; shift ;;
+        --geometry) GEOMETRY="$2"; shift 2 || shift ;;
+        --source) SOURCE_IMG="$2"; shift 2 || shift ;;
+        --crop) CROP_RECT="$2"; shift 2 || shift ;;
+        --logical-size) LOGICAL_SIZE="$2"; shift 2 || shift ;;
+        --desk-vol) DESK_VOL="$2"; shift 2 || shift ;;
+        --desk-mute) DESK_MUTE="$2"; shift 2 || shift ;;
+        --mic-vol) MIC_VOL="$2"; shift 2 || shift ;;
+        --mic-mute) MIC_MUTE="$2"; shift 2 || shift ;;
+        --mic-dev) MIC_DEVICE="$2"; shift 2 || shift ;;
+        --backend) VIDEO_BACKEND="$2"; shift 2 || shift ;;
+        --monitor) TARGET_MON="$2"; shift 2 || shift ;;
         *) shift ;;
     esac
 done
@@ -42,24 +54,236 @@ done
 is_zero_volume() {
     [[ "$1" =~ ^-?[0-9]*\.?[0-9]+$ ]] && awk -v v="$1" 'BEGIN { exit !(v + 0 <= 0) }'
 }
+
+xdg_user_dir() {
+    local kind="$1"
+    local fallback="$2"
+    local var="XDG_${kind}_DIR"
+    local dir="${!var:-}"
+    local line=""
+
+    if [ -z "$dir" ] && command -v xdg-user-dir &>/dev/null; then
+        dir="$(xdg-user-dir "$kind" 2>/dev/null)"
+    fi
+
+    if [ -z "${dir%/}" ] || [ "${dir%/}" = "$HOME" ]; then
+        local dirs_file="${XDG_CONFIG_HOME:-$HOME/.config}/user-dirs.dirs"
+        if [ -f "$dirs_file" ]; then
+            line="$(grep -m1 "^[[:space:]]*${var}[[:space:]]*=" "$dirs_file" 2>/dev/null || true)"
+        fi
+        if [ -n "$line" ]; then
+            dir="${line#*=}"
+            dir="${dir#\"}"
+            dir="${dir%\"}"
+            dir="${dir//\$\{HOME\}/$HOME}"
+            dir="${dir//\$HOME/$HOME}"
+        fi
+    fi
+
+    # xdg-user-dirs writes "$HOME/" when the Videos folder is disabled, and an
+    # explicitly set XDG_VIDEOS_DIR may also carry a trailing slash. Normalize
+    # it so both are treated as HOME and fall back to the usable folder.
+    dir="${dir%/}"
+
+    if [ -z "$dir" ] || [ "$dir" = "$HOME" ]; then
+        dir="$HOME/$fallback"
+    fi
+
+    printf '%s\n' "$dir"
+}
+
 if [ "$VIDEO_BACKEND" = "wf-recorder" ]; then
     is_zero_volume "$DESK_VOL" && DESK_MUTE="true"
     is_zero_volume "$MIC_VOL" && MIC_MUTE="true"
 fi
 
 export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
-SCRIPT_DIR="$(dirname "$(realpath "${BASH_SOURCE[0]}")")"
-source "$SCRIPT_DIR/caching.sh"
-source "$SCRIPT_DIR/i18n.sh"
+if [ -n "${SERPANTINUM_DIR:-}" ] && [ -f "$SERPANTINUM_DIR/scripts/caching.sh" ]; then
+    SCRIPT_DIR="$SERPANTINUM_DIR/scripts"
+elif [[ "${BASH_SOURCE[0]}" == /* && ! -L "${BASH_SOURCE[0]}" ]]; then
+    SCRIPT_DIR="${BASH_SOURCE[0]%/*}"
+else
+    SCRIPT_DIR="$(dirname "$(realpath "${BASH_SOURCE[0]}")")"
+fi
+QS_CACHE_FAST=1 source "$SCRIPT_DIR/caching.sh"
 source "$SCRIPT_DIR/config.sh"
+source "$SCRIPT_DIR/i18n.sh"
+[ "${SERPANTINUM_SET_RHI_BACKEND:-}" = "1" ] && unset QSG_RHI_BACKEND SERPANTINUM_SET_RHI_BACKEND
+[ "${SERPANTINUM_SET_VK_DISABLE:-}" = "1" ] && unset VK_LOADER_DRIVERS_DISABLE SERPANTINUM_SET_VK_DISABLE
 qs_ensure_cache "screenshot"
 qs_ensure_cache "recording"
 
-CACHE_DIR="$QS_CACHE_RECORDING"
-SAVE_DIR="$(get_setting "screenshotDir" "")"
-[ -z "$SAVE_DIR" ] && SAVE_DIR="${XDG_PICTURES_DIR:-$HOME/Pictures}/Screenshots"
-RECORD_DIR="${XDG_VIDEOS_DIR:-$HOME/Videos}/Recordings"
-mkdir -p "$SAVE_DIR" "$RECORD_DIR"
+if [ -n "$COPY_COLOR" ]; then
+    if ! command -v wl-copy &>/dev/null; then
+        notif_app="$(t "screenshot.notifications.system_app_name")"
+        notif_title="$(t "screenshot.notifications.missing_deps_title")"
+        notif_body="$(t "screenshot.notifications.missing_deps_body" "cmds=wl-copy")"
+        serpantinum-core notify --urgency critical --app "$notif_app" -- "$notif_title" "$notif_body"
+        exit 1
+    fi
+    printf '%s' "$COPY_COLOR" | wl-copy
+    if [ "$QUIET_MODE" = false ] && command -v serpantinum-core &>/dev/null; then
+        SWATCH_PNG=""
+        if [[ "$COLOR_HEX" =~ ^#[0-9A-Fa-f]{6}$ ]] && command -v python3 &>/dev/null; then
+            rm -f "$QS_RUN_SCREENSHOT"/color_swatch_*.png
+            SWATCH_PNG="$QS_RUN_SCREENSHOT/color_swatch_$$.png"
+            python3 - "$COLOR_HEX" "$SWATCH_PNG" << 'EOF' 2>/dev/null
+import math, struct, sys, zlib
+
+hex_col = sys.argv[1].lstrip("#")
+out_path = sys.argv[2]
+r = int(hex_col[0:2], 16)
+g = int(hex_col[2:4], 16)
+b = int(hex_col[4:6], 16)
+luma = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255.0
+br, bg, bb = (0, 0, 0) if luma > 0.6 else (255, 255, 255)
+ba = 0.28
+
+w = h = 64
+rad = 14.0
+pad = 2.0
+inner_w = w / 2.0 - pad - rad
+inner_h = h / 2.0 - pad - rad
+cx = (w - 1) / 2.0
+cy = (h - 1) / 2.0
+
+rows = bytearray()
+for y in range(h):
+    rows.append(0)
+    dy = abs(y - cy) - inner_h
+    for x in range(w):
+        dx = abs(x - cx) - inner_w
+        ox = max(dx, 0.0)
+        oy = max(dy, 0.0)
+        dist = math.hypot(ox, oy) + min(max(dx, dy), 0.0) - rad
+        cov = max(0.0, min(1.0, 0.5 - dist))
+        if cov <= 0.0:
+            rows.extend((0, 0, 0, 0))
+        elif dist > -1.5:
+            pr = int(r * (1.0 - ba) + br * ba + 0.5)
+            pg = int(g * (1.0 - ba) + bg * ba + 0.5)
+            pb = int(b * (1.0 - ba) + bb * ba + 0.5)
+            rows.extend((pr, pg, pb, int(cov * 255 + 0.5)))
+        else:
+            rows.extend((r, g, b, int(cov * 255 + 0.5)))
+
+def chunk(tag, data):
+    return struct.pack(">I", len(data)) + tag + data + struct.pack(">I", zlib.crc32(tag + data) & 0xFFFFFFFF)
+
+ihdr = struct.pack(">IIBBBBB", w, h, 8, 6, 0, 0, 0)
+png = b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", ihdr) + chunk(b"IDAT", zlib.compress(bytes(rows), 6)) + chunk(b"IEND", b"")
+with open(out_path, "wb") as f:
+    f.write(png)
+EOF
+            [ -s "$SWATCH_PNG" ] || SWATCH_PNG=""
+        fi
+        notif_app="$(t "screenshot.notifications.screenshot_app_name")"
+        notif_title="$(t "screenshot.notifications.color_copied_title")"
+        extras=()
+        [ -n "$COLOR_HEX" ] && [ "$COLOR_HEX" != "$COPY_COLOR" ] && extras+=("$COLOR_HEX")
+        [ -n "$COLOR_RGB" ] && [ "$COLOR_RGB" != "$COPY_COLOR" ] && extras+=("$COLOR_RGB")
+        [ -n "$COLOR_HSL" ] && [ "$COLOR_HSL" != "$COPY_COLOR" ] && extras+=("$COLOR_HSL")
+        if [ "${#extras[@]}" -gt 0 ]; then
+            extra_line="${extras[0]}"
+            for ((i = 1; i < ${#extras[@]}; i++)); do
+                extra_line+=" · ${extras[$i]}"
+            done
+            notif_body="${COPY_COLOR}"$'\n'"${extra_line}"
+        else
+            notif_body="$COPY_COLOR"
+        fi
+        if [ -n "$SWATCH_PNG" ]; then
+            serpantinum-core notify --app "$notif_app" --icon "$SWATCH_PNG" -- "$notif_title" "$notif_body"
+        else
+            serpantinum-core notify --app "$notif_app" -- "$notif_title" "$notif_body"
+        fi
+    fi
+    exit 0
+fi
+
+get_active_monitor() {
+    local mon=""
+    if command -v hyprctl &>/dev/null; then
+        mon=$(hyprctl monitors -j 2>/dev/null | jq -r '.[] | select(.focused == true) | .name' 2>/dev/null)
+        if [ -z "$mon" ] || [ "$mon" = "null" ]; then
+            mon=$(hyprctl activeworkspace -j 2>/dev/null | jq -r '.monitor // empty' 2>/dev/null)
+        fi
+    fi
+    if [ -z "$mon" ] && command -v niri &>/dev/null; then
+        mon=$(niri msg -j focused-output 2>/dev/null | jq -r '.name // empty' 2>/dev/null)
+        if [ -z "$mon" ] || [ "$mon" = "null" ]; then
+            mon=$(niri msg -j outputs 2>/dev/null | jq -r 'to_entries[]? | select(.value.is_focused == true) | .value.name // .key' 2>/dev/null)
+        fi
+    fi
+    if [ -z "$mon" ] && command -v swaymsg &>/dev/null; then
+        mon=$(swaymsg -t get_outputs 2>/dev/null | jq -r '.[] | select(.focused == true) | .name' 2>/dev/null)
+    fi
+    if [ -z "$mon" ] && [ -n "${MANGO_INSTANCE_SIGNATURE:-}" ] && command -v mmsg &>/dev/null; then
+        mon=$(mmsg get cursorpos 2>/dev/null | jq -r '.monitor // empty' 2>/dev/null)
+    fi
+    if [ -z "$mon" ] && [ -n "${UMBRIEL_SOCKET:-}" ] && command -v umbriel &>/dev/null; then
+        mon=$(umbriel workspaces --json 2>/dev/null | jq -r '.[] | select(.focused) | .output' 2>/dev/null | head -n1)
+    fi
+    if [ -z "$mon" ] || [ "$mon" = "null" ]; then
+        if command -v serpantinum-core &>/dev/null; then
+            mon=$(serpantinum-core monitors 2>/dev/null | jq -r '.[0].name // empty' 2>/dev/null)
+        fi
+    fi
+    echo "$mon"
+}
+
+if [ "$COLOR_PICKER_MODE" = true ]; then
+    MISSING_CP=()
+    for cmd in grim wl-copy quickshell; do
+        if ! command -v "$cmd" &>/dev/null; then
+            MISSING_CP+=("$cmd")
+        fi
+    done
+    if [ ${#MISSING_CP[@]} -ne 0 ]; then
+        notif_app="$(t "screenshot.notifications.system_app_name")"
+        notif_title="$(t "screenshot.notifications.missing_deps_title")"
+        notif_body="$(t "screenshot.notifications.missing_deps_body" "cmds=${MISSING_CP[*]}")"
+        serpantinum-core notify --urgency critical --app "$notif_app" -- "$notif_title" "$notif_body"
+        exit 1
+    fi
+    if [ -z "$TARGET_MON" ]; then
+        TARGET_MON=$(get_active_monitor)
+    fi
+    FREEZE_IMG="$QS_RUN_SCREENSHOT/freeze_$$.png"
+    if [ -n "$TARGET_MON" ]; then
+        grim -o "$TARGET_MON" -l 0 "$FREEZE_IMG" 2>/dev/null || grim -l 0 "$FREEZE_IMG"
+    else
+        grim -l 0 "$FREEZE_IMG"
+    fi
+    exec quickshell ${MAIN_QML:+-p "$MAIN_QML"} ipc call screenshotOverlay colorPicker "$FREEZE_IMG" "$TARGET_MON"
+fi
+
+if [ -n "${XDG_RUNTIME_DIR:-}" ] && [ -n "${QS_RUN_RECORDING:-}" ]; then
+    CACHE_DIR="$QS_RUN_RECORDING"
+else
+    CACHE_DIR="$QS_CACHE_RECORDING"
+fi
+[[ -d "$CACHE_DIR" ]] || mkdir -p "$CACHE_DIR"
+
+resolve_save_dir() {
+    SAVE_DIR="$(get_setting "screenshotDir" "")"
+    [ -z "$SAVE_DIR" ] && SAVE_DIR="$(xdg_user_dir PICTURES Pictures)/Screenshots"
+    [[ -d "$SAVE_DIR" ]] || mkdir -p "$SAVE_DIR"
+}
+
+unique_path() {
+    local base="${1%.*}" ext="${1##*.}" candidate="$1" n=1
+    while [ -e "$candidate" ]; do
+        candidate="$base-$n.$ext"
+        n=$((n + 1))
+    done
+    printf '%s' "$candidate"
+}
+
+resolve_record_dir() {
+    RECORD_DIR="$(xdg_user_dir VIDEOS Videos)/Recordings"
+    [[ -d "$RECORD_DIR" ]] || mkdir -p "$RECORD_DIR"
+}
 
 REQUIRED_CMDS=("grim" "wl-copy" "quickshell")
 [ "$EDIT_MODE" = true ] && REQUIRED_CMDS+=("satty")
@@ -108,7 +332,9 @@ if [ -f "$CACHE_DIR/rec_pid" ]; then
         kill -9 "$REC_PID" 2>/dev/null
         
         if [ -f "$FINAL_FILE" ]; then
+            resolve_record_dir
             (
+                find "$QS_RUN_SCREENSHOT" -maxdepth 1 -name 'thumb_*.png' -mmin +10 -delete 2>/dev/null
                 VIDEO_THUMB="$QS_RUN_SCREENSHOT/thumb_$$.png"
                 if command -v ffmpeg &> /dev/null; then
                     ffmpeg -ss 00:00:00.500 -i "$FINAL_FILE" -vframes 1 "$VIDEO_THUMB" -y &>/dev/null
@@ -120,15 +346,7 @@ if [ -f "$CACHE_DIR/rec_pid" ]; then
                 notif_action="$(t "screenshot.notifications.open_folder")"
                 notif_title="$(t "screenshot.notifications.recording_saved_title")"
                 notif_body="$(t "screenshot.notifications.recording_saved_body" "file=$(basename "$FINAL_FILE")" "folder=$RECORD_DIR")"
-                ACTION=$(serpantinum-core notify --app "$notif_app" --icon "$NOTIF_ICON" --action "default=$notif_action" -- "$notif_title" "$notif_body")
-                rm -f "$VIDEO_THUMB"
-                if [ "$ACTION" = "default" ]; then
-                    if command -v ski &> /dev/null; then
-                        ski "$RECORD_DIR"
-                    else
-                        xdg-open "$RECORD_DIR"
-                    fi
-                fi
+                serpantinum-core notify --no-wait --app "$notif_app" --icon "$NOTIF_ICON" --action "open-folder:$(jq -rn --arg p "$RECORD_DIR" '$p | @uri')=$notif_action" -- "$notif_title" "$notif_body"
             ) &
         else
             notif_app="$(t "screenshot.notifications.recorder_app_name")"
@@ -156,12 +374,12 @@ if [ -f "$CACHE_DIR/rec_pid" ]; then
 fi
 
 crop_source() {
-    local dst="$1" magick_bin img_w img_h x y w h lw lh
+    local dst="$1" magick_bin identify_bin img_w img_h x y w h lw lh
     [ -s "$SOURCE_IMG" ] && [ -n "$CROP_RECT" ] && [ -n "$LOGICAL_SIZE" ] || return 1
-    if command -v magick &>/dev/null; then magick_bin="magick"
-    elif command -v convert &>/dev/null; then magick_bin="convert"
+    if command -v magick &>/dev/null; then magick_bin="magick"; identify_bin="magick identify"
+    elif command -v convert &>/dev/null; then magick_bin="convert"; identify_bin="identify"
     else return 1; fi
-    read -r img_w img_h < <($magick_bin identify -format '%w %h' "$SOURCE_IMG" 2>/dev/null)
+    read -r img_w img_h < <($identify_bin -format '%w %h' "$SOURCE_IMG" 2>/dev/null)
     [ -n "$img_w" ] && [ -n "$img_h" ] || return 1
     IFS=', x' read -r x y w h <<< "$CROP_RECT"
     IFS='x' read -r lw lh <<< "$LOGICAL_SIZE"
@@ -177,6 +395,22 @@ crop_source() {
         printf "%dx%d+%d+%d", x1 - x0, y1 - y0, x0, y0
     }') || return 1
     $magick_bin "$SOURCE_IMG" -crop "$rect" +repage "$dst" 2>/dev/null && [ -s "$dst" ]
+}
+
+is_full_volume() {
+    awk -v v="${1:-1}" 'BEGIN { exit !(v == 1) }'
+}
+
+add_loopback() {
+    local mod
+    mod=$(pactl load-module module-loopback source="$1" sink="$NULL_SINK" 2>/dev/null)
+    [ -n "$mod" ] || return
+    REC_MODS+=("$mod")
+    pactl -f json list sink-inputs 2>/dev/null |
+        jq -r --arg mod "$mod" '.[] | select((.owner_module | tostring) == $mod) | .index' |
+        while read -r input; do
+            pactl set-sink-input-volume "$input" "$(awk -v v="${2:-1}" 'BEGIN { printf "%d", v * 65536 }')"
+        done
 }
 
 capture_region() {
@@ -335,37 +569,6 @@ ocr_recognize() {
     ocr_run "$img" "$base" "$use"
 }
 
-get_active_monitor() {
-    local mon=""
-    if command -v hyprctl &>/dev/null; then
-        mon=$(hyprctl monitors -j 2>/dev/null | jq -r '.[] | select(.focused == true) | .name' 2>/dev/null)
-        if [ -z "$mon" ] || [ "$mon" = "null" ]; then
-            mon=$(hyprctl activeworkspace -j 2>/dev/null | jq -r '.monitor // empty' 2>/dev/null)
-        fi
-    fi
-    if [ -z "$mon" ] && command -v niri &>/dev/null; then
-        mon=$(niri msg -j focused-output 2>/dev/null | jq -r '.name // empty' 2>/dev/null)
-        if [ -z "$mon" ] || [ "$mon" = "null" ]; then
-            mon=$(niri msg -j outputs 2>/dev/null | jq -r 'to_entries[]? | select(.value.is_focused == true) | .value.name // .key' 2>/dev/null)
-        fi
-    fi
-    if [ -z "$mon" ] && command -v swaymsg &>/dev/null; then
-        mon=$(swaymsg -t get_outputs 2>/dev/null | jq -r '.[] | select(.focused == true) | .name' 2>/dev/null)
-    fi
-    if [ -z "$mon" ] && [ -n "${MANGO_INSTANCE_SIGNATURE:-}" ] && command -v mmsg &>/dev/null; then
-        mon=$(mmsg get cursorpos 2>/dev/null | jq -r '.monitor // empty' 2>/dev/null)
-    fi
-    if [ -z "$mon" ] && [ -n "${UMBRIEL_SOCKET:-}" ] && command -v umbriel &>/dev/null; then
-        mon=$(umbriel workspaces --json 2>/dev/null | jq -r '.[] | select(.focused) | .output' 2>/dev/null | head -n1)
-    fi
-    if [ -z "$mon" ] || [ "$mon" = "null" ]; then
-        if command -v serpantinum-core &>/dev/null; then
-            mon=$(serpantinum-core monitors 2>/dev/null | jq -r '.[0].name // empty' 2>/dev/null)
-        fi
-    fi
-    echo "$mon"
-}
-
 if [ -z "$TARGET_MON" ]; then
     TARGET_MON=$(get_active_monitor)
 fi
@@ -496,23 +699,21 @@ if [ "$OCR_MODE" = true ]; then
         printf '%s' "$OCR_TEXT" | wl-copy
         notif_preview=$(printf '%s' "${OCR_TEXT:0:200}" | sed 's/&/\&amp;/g; s/</\&lt;/g; s/>/\&gt;/g')
         if [ "$OCR_CONF" -lt 65 ]; then
-            ACTION=$(serpantinum-core notify --app "$notif_app" --action "default=$notif_action" -- "$(t "screenshot.notifications.ocr_uncertain_title")" "$notif_hint"$'\n'"$notif_preview")
+            serpantinum-core notify --no-wait --app "$notif_app" --action "open-settings:screenshot=$notif_action" -- "$(t "screenshot.notifications.ocr_uncertain_title")" "$notif_hint"$'\n'"$notif_preview"
         else
             serpantinum-core notify --app "$notif_app" -- "$(t "screenshot.notifications.ocr_copied_title")" "$notif_preview"
         fi
     else
-        ACTION=$(serpantinum-core notify --app "$notif_app" --action "default=$notif_action" -- "$(t "screenshot.notifications.ocr_empty_title")" "$(t "screenshot.notifications.ocr_empty_body") $notif_hint")
+        serpantinum-core notify --no-wait --app "$notif_app" --action "open-settings:screenshot=$notif_action" -- "$(t "screenshot.notifications.ocr_empty_title")" "$(t "screenshot.notifications.ocr_empty_body") $notif_hint"
     fi
-    [ "$ACTION" = "default" ] && bash "$SCRIPT_DIR/qs_manager.sh" open settings screenshot
     exit 0
 fi
 
-time=$(date +'%Y-%m-%d-%H%M%S')
-FILENAME="$SAVE_DIR/Screenshot_$time.png"
-VID_FILENAME="$RECORD_DIR/Recording_$time.mp4"
-
 if [ "$FULL_MODE" = true ] || [ -n "$GEOMETRY" ]; then
     if [ "$RECORD_MODE" = true ]; then
+        resolve_record_dir
+        time=$(date +'%Y-%m-%d-%H%M%S')
+        VID_FILENAME="$(unique_path "$RECORD_DIR/Recording_$time.mp4")"
         if [ "$VIDEO_BACKEND" = "wf-recorder" ]; then
             WF_ARGS=(-f "$VID_FILENAME")
             if [ -n "$GEOMETRY" ]; then
@@ -521,55 +722,37 @@ if [ "$FULL_MODE" = true ] || [ -n "$GEOMETRY" ]; then
                 WF_ARGS+=(-o "$TARGET_MON")
             fi
 
-            REC_MODS=()
-            if [ "$DESK_MUTE" != "true" ] && [ "$MIC_MUTE" != "true" ]; then
+            DESK_SOURCE=""
+            MIC_SOURCE=""
+            if [ "$DESK_MUTE" != "true" ]; then
                 DESK_SINK=$(pactl get-default-sink 2>/dev/null)
                 DESK_SOURCE="${DESK_SINK:+$DESK_SINK.monitor}"
-                if [ -z "$DESK_SOURCE" ]; then
-                    DESK_SOURCE="default_output"
-                fi
-
+            fi
+            if [ "$MIC_MUTE" != "true" ]; then
                 if [ -n "$MIC_DEVICE" ] && [ "$MIC_DEVICE" != "null" ]; then
                     MIC_SOURCE="$MIC_DEVICE"
                 else
                     MIC_SOURCE=$(pactl get-default-source 2>/dev/null)
                 fi
-                if [ -z "$MIC_SOURCE" ]; then
-                    MIC_SOURCE="default_input"
-                fi
+            fi
 
+            REC_MODS=()
+            if { [ "$DESK_MUTE" != "true" ] && [ "$MIC_MUTE" != "true" ]; } ||
+                { [ -n "$DESK_SOURCE" ] && ! is_full_volume "$DESK_VOL"; } ||
+                { [ -n "$MIC_SOURCE" ] && ! is_full_volume "$MIC_VOL"; }; then
                 NULL_SINK="qs_rec_mix_$$"
                 M_NULL=$(pactl load-module module-null-sink sink_name="$NULL_SINK" sink_properties=device.description="$NULL_SINK" 2>/dev/null)
                 if [ -n "$M_NULL" ]; then
                     REC_MODS+=("$M_NULL")
-                    DESK_PA_VOL=$(awk -v v="$DESK_VOL" 'BEGIN { printf "%d", (v > 0 ? v : 1.0) * 65536 }')
-                    MIC_PA_VOL=$(awk -v v="$MIC_VOL" 'BEGIN { printf "%d", (v > 0 ? v : 1.0) * 65536 }')
-                    M_LOOP1=$(pactl load-module module-loopback source="$DESK_SOURCE" sink="$NULL_SINK" volume="$DESK_PA_VOL" 2>/dev/null)
-                    [ -n "$M_LOOP1" ] && REC_MODS+=("$M_LOOP1")
-                    M_LOOP2=$(pactl load-module module-loopback source="$MIC_SOURCE" sink="$NULL_SINK" volume="$MIC_PA_VOL" 2>/dev/null)
-                    [ -n "$M_LOOP2" ] && REC_MODS+=("$M_LOOP2")
+                    [ "$DESK_MUTE" != "true" ] && add_loopback "${DESK_SOURCE:-default_output}" "$DESK_VOL"
+                    [ "$MIC_MUTE" != "true" ] && add_loopback "${MIC_SOURCE:-default_input}" "$MIC_VOL"
                     WF_ARGS+=(--audio="${NULL_SINK}.monitor")
                 else
                     WF_ARGS+=(--audio)
                 fi
-            elif [ "$DESK_MUTE" != "true" ]; then
-                DESK_SINK=$(pactl get-default-sink 2>/dev/null)
-                if [ -n "$DESK_SINK" ]; then
-                    WF_ARGS+=(--audio="${DESK_SINK}.monitor")
-                else
-                    WF_ARGS+=(--audio)
-                fi
-            elif [ "$MIC_MUTE" != "true" ]; then
-                if [ -n "$MIC_DEVICE" ] && [ "$MIC_DEVICE" != "null" ]; then
-                    MIC_DEV="$MIC_DEVICE"
-                else
-                    MIC_DEV=$(pactl get-default-source 2>/dev/null)
-                fi
-                if [ -n "$MIC_DEV" ]; then
-                    WF_ARGS+=(--audio="$MIC_DEV")
-                else
-                    WF_ARGS+=(--audio)
-                fi
+            elif [ "$DESK_MUTE" != "true" ] || [ "$MIC_MUTE" != "true" ]; then
+                REC_SOURCE="${DESK_SOURCE:-$MIC_SOURCE}"
+                WF_ARGS+=(--audio${REC_SOURCE:+="$REC_SOURCE"})
             fi
 
             if [ ${#REC_MODS[@]} -gt 0 ]; then
@@ -624,7 +807,8 @@ if [ "$FULL_MODE" = true ] || [ -n "$GEOMETRY" ]; then
         exit 0
     fi
 
-    TMP_SCREENSHOT="/tmp/instant_snap_$$.png"
+    TMP_SCREENSHOT="$(mktemp -p "$CACHE_DIR" instant_snap_XXXXXX.png 2>/dev/null || mktemp --suffix=.png 2>/dev/null || printf "/tmp/instant_snap_%s.png" "$$")"
+    trap 'rm -f "$TMP_SCREENSHOT"' EXIT
     if [ -n "$GEOMETRY" ]; then
         capture_region "$TMP_SCREENSHOT"
     elif [ -n "$TARGET_MON" ]; then
@@ -632,6 +816,10 @@ if [ "$FULL_MODE" = true ] || [ -n "$GEOMETRY" ]; then
     else
         grim -l 0 "$TMP_SCREENSHOT"
     fi
+
+    resolve_save_dir
+    time=$(date +'%Y-%m-%d-%H%M%S')
+    FILENAME="$(unique_path "$SAVE_DIR/Screenshot_$time.png")"
 
     if [ "$EDIT_MODE" = true ]; then
         GSK_RENDERER=gl satty --filename "$TMP_SCREENSHOT" --output-filename "$FILENAME" --init-tool brush --copy-command "wl-copy --type image/png"
@@ -643,20 +831,11 @@ if [ "$FULL_MODE" = true ] || [ -n "$GEOMETRY" ]; then
 
     if [ -s "$FILENAME" ]; then
         wl-copy --type image/png < "$FILENAME"
-        (
-            notif_app="$(t "screenshot.notifications.screenshot_app_name")"
-            notif_action="$(t "screenshot.notifications.open_folder")"
-            notif_title="$(t "screenshot.notifications.screenshot_saved_title")"
-            notif_body="$(t "screenshot.notifications.screenshot_saved_body" "file=Screenshot_$time.png" "folder=$SAVE_DIR")"
-            ACTION=$(serpantinum-core notify --app "$notif_app" --icon "$FILENAME" --action "default=$notif_action" -- "$notif_title" "$notif_body")
-            if [ "$ACTION" = "default" ]; then
-                if command -v ski &> /dev/null; then
-                    ski "$SAVE_DIR"
-                else
-                    xdg-open "$SAVE_DIR"
-                fi
-            fi
-        ) &
+        notif_app="$(t "screenshot.notifications.screenshot_app_name")"
+        notif_action="$(t "screenshot.notifications.open_folder")"
+        notif_title="$(t "screenshot.notifications.screenshot_saved_title")"
+        notif_body="$(t "screenshot.notifications.screenshot_saved_body" "file=${FILENAME##*/}" "folder=$SAVE_DIR")"
+        serpantinum-core notify --no-wait --app "$notif_app" --icon "$FILENAME" --action "open-folder:$(jq -rn --arg p "$SAVE_DIR" '$p | @uri')=$notif_action" -- "$notif_title" "$notif_body"
     fi
     exit 0
 fi

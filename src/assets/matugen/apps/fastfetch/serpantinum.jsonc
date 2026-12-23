@@ -1,11 +1,10 @@
 {
   "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/master/doc/json_schema.json",
   "logo": {
-    "type": "small",
+    "type": "data",
+    "source": "   ▗████▄▄ ▗▄▄▄▖\n   ▐█  ▝▜█▀█▖  ▜▖\n    ▜▙  ▗▛▀▜█▙▄▟▙▄▄\n     ▜█▟█▟▀▀▀  ▟  ▝█\n  ▗▄▟▀█▜█▄    ▟▘ ▗▟▘\n▗▞▀ ▗▞▘  ▀█▄▖▟▙▄▀▀\n█   ▛   ▗▄▄▟██▄\n▝▀▀█▀▀▀▀▘ ▗▛  ▝█▖\n  ▗█    ▄▟█▙▄   █▙\n   █▙▟█▛▀▀▀▀██▙▄██▖\n             ▀▜██▛",
     "color": {
-      "1": "{{colors.primary.default.hex}}",
-      "2": "{{colors.tertiary.default.hex}}",
-      "3": "{{colors.secondary.default.hex}}"
+      "1": "{{colors.primary.default.hex}}"
     },
     "padding": {
       "top": 1,
@@ -20,6 +19,7 @@
     }
   },
   "modules": [
+    "break",
     "break",
     {
       "type": "title",

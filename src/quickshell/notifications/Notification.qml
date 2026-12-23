@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls
+import QtQuick.Effects
 import Quickshell
 import "../"
 import "../reusables"
@@ -22,22 +23,52 @@ Rectangle {
     }
 
     property bool showIcon: true
-    readonly property color mutedText: ThemeBackend.liquidGlass ? ThemeBackend.text : ThemeBackend.subtext1
-    readonly property color bodyText: ThemeBackend.liquidGlass ? ThemeBackend.text : ThemeBackend.subtext0
+    readonly property color mutedText: ThemeBackend.blurBackground ? ThemeBackend.text : ThemeBackend.subtext1
+    readonly property color bodyText: ThemeBackend.blurBackground ? ThemeBackend.text : ThemeBackend.subtext0
     property int urgency: model && typeof model.urgency !== "undefined" ? model.urgency : 1
 
     readonly property bool isDragging: cardHover.draggingH || cardHover.draggingV
     readonly property bool isHovered: cardHover.containsMouse || cardHover.pressed || isDragging
     readonly property bool isPopup: delegateWrapper && delegateWrapper.isPopupContext ? true : false
 
-    property color accentColor: urgency === 2 ? ThemeBackend.red : ThemeBackend.blue
+    property string styleType: "default"
+    property string cardStyle: {
+        let n = Config.rawSettings ? Config.rawSettings.notifications : null;
+        let v = n ? n[styleType + "Style"] : undefined;
+        return v ? String(v) : "classic";
+    }
+    readonly property bool isChristmas: cardStyle === "christmas"
+    readonly property bool isMaterial: cardStyle === "material"
+    readonly property bool decorActive: visible && (!Window.window || Window.window.visible)
+
+    property color accentColor: isChristmas ? (urgency === 2 ? Festive.red : Festive.green) : (urgency === 2 ? ThemeBackend.red : (isMaterial ? ThemeBackend.mauve : ThemeBackend.blue))
+    property real cardRadius: isChristmas ? Math.max(ThemeBackend.borderRadius, s(16)) : (isMaterial ? Math.max(ThemeBackend.borderRadius, s(20)) : ThemeBackend.borderRadius)
+    property real contentTopPad: isChristmas ? s(20) : (isMaterial ? s(12) : s(10))
+    property real contentBottomPad: isChristmas ? s(18) : (isMaterial ? s(12) : s(10))
+    property color cardSurface: isChristmas ? Qt.tint(ThemeBackend.surface1, Qt.rgba(Festive.green.r, Festive.green.g, Festive.green.b, 0.08)) : (isMaterial ? Qt.tint(ThemeBackend.surface1, Qt.rgba(ThemeBackend.mauve.r, ThemeBackend.mauve.g, ThemeBackend.mauve.b, 0.07)) : ThemeBackend.surface1)
+    property bool roundClip: isChristmas || isMaterial
+    property bool iconBoxVisible: !isMaterial
+    property bool materialIconFrame: true
+    property string dotGlyph: isChristmas ? "\uf2dc" : "•"
+    property string dotFont: isChristmas ? ThemeBackend.iconFont : ThemeBackend.fontFamily
+    property real dotSize: isChristmas ? s(9) : s(10)
+    property color dotColor: isChristmas ? Festive.gold : (isMaterial ? accentColor : mutedText)
+    property string decorUnderFile: isChristmas ? "ChristmasUnder.qml" : (isMaterial ? "MaterialDecor.qml" : "")
+    property string decorOverFile: isChristmas ? "ChristmasOver.qml" : ""
+
+    function loadStyleDecor(loader, file) {
+        if (file === "") loader.source = "";
+        else loader.setSource(Qt.resolvedUrl("styles/" + file), { card: typeRoot });
+    }
     property string fullSummary: ""
     property string fullBody: ""
     property string combinedBodyText: fullBody
     property int msgCount: 1
-    readonly property bool canExpand: fullBody.length > 50 || fullBody.indexOf("\n") !== -1 || (delegateWrapper && delegateWrapper.actionArray && delegateWrapper.actionArray.length > 0)
+    readonly property bool canExpand: fullBody.length > 50 || fullBody.indexOf("\n") !== -1 || !!(delegateWrapper && delegateWrapper.actionArray && delegateWrapper.actionArray.length > 0)
 
     property alias bgContent: bgContainer.data
+    property alias decorUnder: decorUnderContainer.data
+    property alias decorOver: decorOverContainer.data
     property bool iconFullBleed: false
     property alias iconArea: iconContainer.data
     property alias headerArea: headerContentContainer.data
@@ -58,9 +89,12 @@ Rectangle {
     }
 
     property bool _soundPlayed: false
+    property bool _destroyed: false
+
+    Component.onDestruction: _destroyed = true
 
     function playPopupSound() {
-        if (_soundPlayed) return;
+        if (_destroyed || _soundPlayed) return;
         if (!typeRoot.isPopup) return;
         if (Math.abs(Date.now() - typeRoot.timestamp) > 3000) return;
         let cfg = Config.getSetting("notifications", { "sound": true, "soundFile": "", "dnd": false });
@@ -69,10 +103,8 @@ Rectangle {
         let soundFile = cfg.soundFile !== undefined ? cfg.soundFile : "";
         if (!soundEnabled || soundFile === "") return;
 
-        if (typeof Sounds !== "undefined") {
-            _soundPlayed = true;
-            Sounds.play(soundFile);
-        }
+        _soundPlayed = true;
+        Sounds.play(soundFile);
     }
 
     onDelegateWrapperChanged: Qt.callLater(playPopupSound)
@@ -85,7 +117,7 @@ Rectangle {
         let notifDate = new Date(timestamp);
         let diffSec = Math.floor((now.getTime() - notifDate.getTime()) / 1000);
 
-        let fmt = (typeof Config !== "undefined" && Config.rawSettings && Config.rawSettings.bar && Config.rawSettings.bar.time && Config.rawSettings.bar.time.format !== undefined) ? Config.rawSettings.bar.time.format : "HH:mm";
+        let fmt = (Config.rawSettings && Config.rawSettings.bar && Config.rawSettings.bar.time && Config.rawSettings.bar.time.format !== undefined) ? Config.rawSettings.bar.time.format : "HH:mm";
         let timePart = "HH:mm";
         if (fmt.includes("hh:")) {
             timePart = Qt.formatDateTime(notifDate, "hh:mm AP");
@@ -121,7 +153,7 @@ Rectangle {
         } else if (isYesterday) {
             timeText = I18n.t("datetime.yesterday", { time: timePart });
         } else if (diffDays < 7) {
-            let dayName = Qt.formatDateTime(notifDate, "dddd");
+            let dayName = notifDate.toLocaleDateString(Qt.locale(I18n.qtLocaleName), "dddd");
             timeText = dayName + " " + timePart;
         } else {
             timeText = Qt.formatDateTime(notifDate, "yyyy-MM-dd ") + timePart;
@@ -129,7 +161,7 @@ Rectangle {
     }
 
     Connections {
-        target: typeof Config !== "undefined" ? Config : null
+        target: Config
         function onSettingsLoaded() { updateTimeText(); }
     }
 
@@ -170,7 +202,7 @@ Rectangle {
         if (i.includes("close") || t.includes("close") || i.includes("dismiss") || t.includes("dismiss")) return "󰅖";
         if (i.includes("default")) return "󰍜";
         if (i.includes("accept") || t.includes("accept") || i.includes("join") || t.includes("join")) return "󰄬";
-        if (i.includes("decline") || t.includes("decline")) return "󰅖";
+        if (i.includes("decline") || t.includes("decline") || i.includes("reject") || t.includes("reject")) return "󰅖";
         return "󰅂";
     }
 
@@ -339,8 +371,8 @@ Rectangle {
                         if (!mainAction && n.actions.length > 0) {
                             mainAction = n.actions[0];
                         }
-                        if (mainAction && typeof mainAction.invoke === "function") {
-                            mainAction.invoke();
+                        if (mainAction) {
+                            NotificationManager.invokeAction(n, mainAction.identifier);
                         }
                     }
                 }
@@ -417,22 +449,48 @@ Rectangle {
     }
 
     Rectangle {
-        id: visualItem
-        anchors.fill: parent
-        radius: ThemeBackend.borderRadius
-        clip: true
-        implicitHeight: cardContent.implicitHeight + s(20)
+        id: cardMask
+        width: visualItem.width
+        height: visualItem.height
+        radius: visualItem.radius
+        visible: false
+        layer.enabled: typeRoot.roundClip && typeRoot.visible
+    }
 
-        property color baseColor: typeRoot.readState === false ? Qt.lighter(ThemeBackend.surface1, 1.05) : ThemeBackend.surface1
+    Rectangle {
+        id: visualItem
+        readonly property Item glassBackdropItem: notifBlur
+        readonly property color urgentDeepRed: {
+            let h = ThemeBackend.red.hsvHue;
+            let sVal = Math.min(0.95, Math.max(0.80, ThemeBackend.red.hsvSaturation * 2.0));
+            let vVal = Math.min(0.85, ThemeBackend.red.hsvValue * 0.88);
+            return Qt.hsva(h, sVal, vVal, 1.0);
+        }
+        anchors.fill: parent
+        radius: typeRoot.cardRadius
+        clip: true
+        layer.enabled: typeRoot.roundClip && typeRoot.visible
+        layer.smooth: true
+        layer.effect: MultiEffect {
+            maskEnabled: true
+            maskSource: cardMask
+            maskThresholdMin: 0.5
+            maskSpreadAtMin: 1.0
+        }
+        implicitHeight: cardContent.implicitHeight + typeRoot.contentTopPad + typeRoot.contentBottomPad
+
+        property color baseColor: typeRoot.readState === false ? Qt.lighter(typeRoot.cardSurface, 1.05) : typeRoot.cardSurface
         color: ThemeBackend.faded((cardHover.pressed && !cardHover.draggingH && !cardHover.draggingV) ? Qt.darker(baseColor, 1.1) : (cardHover.containsMouse && !cardHover.draggingH && !cardHover.draggingV ? Qt.lighter(baseColor, 1.05) : baseColor))
 
         scale: (cardHover.pressed && !cardHover.draggingH && !cardHover.draggingV) ? 0.98 : 1.0
 
         WallpaperBlur {
+            id: notifBlur
             z: -1
             anchors.fill: parent
             radius: visualItem.radius
             standalone: true
+            surfaceEnabled: typeRoot.visible && (!typeRoot.Window.window || typeRoot.Window.window.visible)
             screenOverride: (typeRoot.root && typeRoot.root.glassScreen) ? typeRoot.root.glassScreen : null
             useSnapshot: !!(typeRoot.root && typeRoot.root.glassScreen)
         }
@@ -459,91 +517,106 @@ Rectangle {
         ]
         opacity: Math.max(0.0, 1.0 - (Math.abs(typeRoot.dragX) / (typeRoot.width * 0.75)))
 
-        Item {
-            id: urgencyGlow
+        Loader {
+            id: urgencyGlowLoader
             anchors.fill: parent
-            visible: opacity > 0
-            opacity: typeRoot.urgency === 2 ? pulseFactor : 0.0
+            active: typeRoot.urgency === 2
+            sourceComponent: Component {
+                Item {
+                    id: urgencyGlow
+                    anchors.fill: parent
+                    visible: opacity > 0
+                    opacity: typeRoot.urgency === 2 ? pulseFactor : 0.0
 
-            Behavior on opacity {
-                enabled: !pulseAnim.running
-                NumberAnimation { duration: 250; easing.type: Easing.OutCubic }
+                    Behavior on opacity {
+                        enabled: !pulseAnim.running
+                        NumberAnimation { duration: 250; easing.type: Easing.OutCubic }
+                    }
+
+                    property real pulseFactor: 1.0
+                    SequentialAnimation on pulseFactor {
+                        id: pulseAnim
+                        running: typeRoot.urgency === 2 && typeRoot.decorActive
+                        loops: Animation.Infinite
+                        NumberAnimation { to: 0.40; duration: 1800; easing.type: Easing.InOutSine }
+                        NumberAnimation { to: 1.0; duration: 1800; easing.type: Easing.InOutSine }
+                    }
+
+                    readonly property color deepRed: visualItem.urgentDeepRed
+
+                    Rectangle {
+                        anchors.fill: parent
+                        radius: visualItem.radius
+                        color: Qt.rgba(urgencyGlow.deepRed.r, urgencyGlow.deepRed.g, urgencyGlow.deepRed.b, 0.025)
+                    }
+
+                    Rectangle {
+                        anchors.top: parent.top
+                        anchors.left: parent.left
+                        anchors.right: parent.right
+                        height: parent.height * 0.55
+                        radius: visualItem.radius
+                        color: "transparent"
+                        gradient: Gradient {
+                            GradientStop { position: 0.0; color: Qt.rgba(urgencyGlow.deepRed.r, urgencyGlow.deepRed.g, urgencyGlow.deepRed.b, 0.11) }
+                            GradientStop { position: 1.0; color: "transparent" }
+                        }
+                    }
+
+                    Rectangle {
+                        anchors.bottom: parent.bottom
+                        anchors.left: parent.left
+                        anchors.right: parent.right
+                        height: parent.height * 0.55
+                        radius: visualItem.radius
+                        color: "transparent"
+                        gradient: Gradient {
+                            GradientStop { position: 0.0; color: "transparent" }
+                            GradientStop { position: 1.0; color: Qt.rgba(urgencyGlow.deepRed.r, urgencyGlow.deepRed.g, urgencyGlow.deepRed.b, 0.11) }
+                        }
+                    }
+
+                    Rectangle {
+                        anchors.top: parent.top
+                        anchors.bottom: parent.bottom
+                        anchors.left: parent.left
+                        width: parent.width * 0.35
+                        radius: visualItem.radius
+                        color: "transparent"
+                        gradient: Gradient {
+                            orientation: Gradient.Horizontal
+                            GradientStop { position: 0.0; color: Qt.rgba(urgencyGlow.deepRed.r, urgencyGlow.deepRed.g, urgencyGlow.deepRed.b, 0.11) }
+                            GradientStop { position: 1.0; color: "transparent" }
+                        }
+                    }
+
+                    Rectangle {
+                        anchors.top: parent.top
+                        anchors.bottom: parent.bottom
+                        anchors.right: parent.right
+                        width: parent.width * 0.35
+                        radius: visualItem.radius
+                        color: "transparent"
+                        gradient: Gradient {
+                            orientation: Gradient.Horizontal
+                            GradientStop { position: 0.0; color: "transparent" }
+                            GradientStop { position: 1.0; color: Qt.rgba(urgencyGlow.deepRed.r, urgencyGlow.deepRed.g, urgencyGlow.deepRed.b, 0.11) }
+                        }
+                    }
+                }
             }
+        }
 
-            property real pulseFactor: 1.0
-            SequentialAnimation on pulseFactor {
-                id: pulseAnim
-                running: typeRoot.urgency === 2
-                loops: Animation.Infinite
-                NumberAnimation { to: 0.40; duration: 1800; easing.type: Easing.InOutSine }
-                NumberAnimation { to: 1.0; duration: 1800; easing.type: Easing.InOutSine }
-            }
+        Item {
+            id: decorUnderContainer
+            anchors.fill: parent
 
-            readonly property color deepRed: {
-                let h = ThemeBackend.red.hsvHue;
-                let sVal = Math.min(0.95, Math.max(0.80, ThemeBackend.red.hsvSaturation * 2.0));
-                let vVal = Math.min(0.85, ThemeBackend.red.hsvValue * 0.88);
-                return Qt.hsva(h, sVal, vVal, 1.0);
-            }
-
-            Rectangle {
+            Loader {
+                id: styleUnderLoader
                 anchors.fill: parent
-                radius: visualItem.radius
-                color: Qt.rgba(urgencyGlow.deepRed.r, urgencyGlow.deepRed.g, urgencyGlow.deepRed.b, 0.025)
-            }
-
-            Rectangle {
-                anchors.top: parent.top
-                anchors.left: parent.left
-                anchors.right: parent.right
-                height: parent.height * 0.55
-                radius: visualItem.radius
-                color: "transparent"
-                gradient: Gradient {
-                    GradientStop { position: 0.0; color: Qt.rgba(urgencyGlow.deepRed.r, urgencyGlow.deepRed.g, urgencyGlow.deepRed.b, 0.11) }
-                    GradientStop { position: 1.0; color: "transparent" }
-                }
-            }
-
-            Rectangle {
-                anchors.bottom: parent.bottom
-                anchors.left: parent.left
-                anchors.right: parent.right
-                height: parent.height * 0.55
-                radius: visualItem.radius
-                color: "transparent"
-                gradient: Gradient {
-                    GradientStop { position: 0.0; color: "transparent" }
-                    GradientStop { position: 1.0; color: Qt.rgba(urgencyGlow.deepRed.r, urgencyGlow.deepRed.g, urgencyGlow.deepRed.b, 0.11) }
-                }
-            }
-
-            Rectangle {
-                anchors.top: parent.top
-                anchors.bottom: parent.bottom
-                anchors.left: parent.left
-                width: parent.width * 0.35
-                radius: visualItem.radius
-                color: "transparent"
-                gradient: Gradient {
-                    orientation: Gradient.Horizontal
-                    GradientStop { position: 0.0; color: Qt.rgba(urgencyGlow.deepRed.r, urgencyGlow.deepRed.g, urgencyGlow.deepRed.b, 0.11) }
-                    GradientStop { position: 1.0; color: "transparent" }
-                }
-            }
-
-            Rectangle {
-                anchors.top: parent.top
-                anchors.bottom: parent.bottom
-                anchors.right: parent.right
-                width: parent.width * 0.35
-                radius: visualItem.radius
-                color: "transparent"
-                gradient: Gradient {
-                    orientation: Gradient.Horizontal
-                    GradientStop { position: 0.0; color: "transparent" }
-                    GradientStop { position: 1.0; color: Qt.rgba(urgencyGlow.deepRed.r, urgencyGlow.deepRed.g, urgencyGlow.deepRed.b, 0.11) }
-                }
+                readonly property string file: typeRoot.decorUnderFile
+                onFileChanged: typeRoot.loadStyleDecor(styleUnderLoader, file)
+                Component.onCompleted: typeRoot.loadStyleDecor(styleUnderLoader, file)
             }
         }
 
@@ -558,6 +631,7 @@ Rectangle {
             anchors.right: parent.right
             anchors.top: parent.top
             anchors.margins: s(10)
+            anchors.topMargin: typeRoot.contentTopPad
             spacing: s(4)
 
             RowLayout {
@@ -581,13 +655,14 @@ Rectangle {
                         anchors.bottomMargin: -s(1.5)
                         radius: parent.boxRadius
                         color: Qt.rgba(0, 0, 0, 0.12)
-                        visible: !ThemeBackend.glassActive
+                        visible: !ThemeBackend.glassActive && typeRoot.iconBoxVisible
                     }
 
                     Rectangle {
                         anchors.fill: parent
                         radius: parent.boxRadius
-                        color: iconBoxGlass.active ? "transparent" : ThemeBackend.faded(typeRoot.urgency === 2 ? Qt.tint(ThemeBackend.surface2, Qt.rgba(urgencyGlow.deepRed.r, urgencyGlow.deepRed.g, urgencyGlow.deepRed.b, 0.12)) : ThemeBackend.surface2)
+                        visible: typeRoot.iconBoxVisible
+                        color: iconBoxGlass.active ? "transparent" : ThemeBackend.faded(typeRoot.urgency === 2 ? Qt.tint(ThemeBackend.surface2, Qt.rgba(visualItem.urgentDeepRed.r, visualItem.urgentDeepRed.g, visualItem.urgentDeepRed.b, 0.12)) : ThemeBackend.surface2)
 
                         Behavior on color { ColorAnimation { duration: 250 } }
 
@@ -624,7 +699,7 @@ Rectangle {
                         Layout.preferredHeight: {
                             let singleH = s(28);
                             if (typeRoot.timeOnNextRowCollapsed && typeRoot.expandProgress < 1.0) {
-                                let twoLineH = collapsedTwoLineContainer.implicitHeight + s(4);
+                                let twoLineH = (collapsedTwoLineLoader.item ? collapsedTwoLineLoader.item.implicitHeight : 0) + s(4);
                                 return Math.max(singleH, twoLineH) * (1.0 - typeRoot.expandProgress) + singleH * typeRoot.expandProgress;
                             }
                             return singleH;
@@ -661,10 +736,10 @@ Rectangle {
                             id: dotLabel
                             x: I18n.rtl ? (collapsedSummary.x - implicitWidth - s(6)) : (collapsedSummary.x + collapsedSummary.width + s(6))
                             anchors.verticalCenter: parent.verticalCenter
-                            text: "•"
-                            font.family: ThemeBackend.fontFamily
-                            font.pixelSize: s(10)
-                            color: typeRoot.mutedText
+                            text: typeRoot.dotGlyph
+                            font.family: typeRoot.dotFont
+                            font.pixelSize: typeRoot.dotSize
+                            color: typeRoot.dotColor
                             opacity: (!typeRoot.timeOnNextRowCollapsed) ? Math.max(0.0, 1.0 - typeRoot.expandProgress * 3.0) : 0.0
                             visible: opacity > 0.0
                         }
@@ -685,73 +760,85 @@ Rectangle {
                             visible: opacity > 0.0 && text !== ""
                         }
 
-                        Column {
-                            id: collapsedTwoLineContainer
-                            x: I18n.rtl ? (expandButton.visible ? expandButton.width + s(6) : 0) : 0
-                            width: parent.width - (expandButton.visible ? expandButton.width + s(6) : 0)
+                        Loader {
+                            id: collapsedTwoLineLoader
+                            x: I18n.rtl ? (typeRoot.canExpand ? s(28) + s(6) : 0) : 0
+                            width: parent.width - (typeRoot.canExpand ? s(28) + s(6) : 0)
                             anchors.verticalCenter: parent.verticalCenter
-                            spacing: s(1)
+                            active: typeRoot.timeOnNextRowCollapsed && typeRoot.expandProgress < 1.0
                             opacity: typeRoot.timeOnNextRowCollapsed ? Math.max(0.0, 1.0 - typeRoot.expandProgress * 3.0) : 0.0
-                            visible: opacity > 0.0
+                            visible: active && opacity > 0.0
+                            sourceComponent: Component {
+                                Column {
+                                    spacing: s(1)
 
-                            Text {
-                                width: parent.width
-                                horizontalAlignment: I18n.textAlignment
-                                text: typeRoot.summaryPrefix
-                                font.family: ThemeBackend.fontFamily
-                                font.weight: Font.Bold
-                                font.pixelSize: typeRoot.isPopup ? s(13) : s(12)
-                                color: ThemeBackend.text
-                                elide: Text.ElideRight
-                                maximumLineCount: 1
-                            }
+                                    Text {
+                                        width: parent.width
+                                        horizontalAlignment: I18n.textAlignment
+                                        text: typeRoot.summaryPrefix
+                                        font.family: ThemeBackend.fontFamily
+                                        font.weight: Font.Bold
+                                        font.pixelSize: typeRoot.isPopup ? s(13) : s(12)
+                                        color: ThemeBackend.text
+                                        elide: Text.ElideRight
+                                        maximumLineCount: 1
+                                    }
 
-                            Row {
-                                spacing: s(5)
-                                width: parent.width
-                                layoutDirection: I18n.layoutDirection
+                                    Row {
+                                        spacing: s(5)
+                                        width: parent.width
+                                        layoutDirection: I18n.layoutDirection
 
-                                Text {
-                                    text: typeRoot.summaryLastWord
-                                    font.family: ThemeBackend.fontFamily
-                                    font.weight: Font.Bold
-                                    font.pixelSize: typeRoot.isPopup ? s(13) : s(12)
-                                    color: ThemeBackend.text
-                                    visible: typeRoot.summaryLastWord !== ""
-                                }
+                                        Text {
+                                            text: typeRoot.summaryLastWord
+                                            font.family: ThemeBackend.fontFamily
+                                            font.weight: Font.Bold
+                                            font.pixelSize: typeRoot.isPopup ? s(13) : s(12)
+                                            color: ThemeBackend.text
+                                            visible: typeRoot.summaryLastWord !== ""
+                                        }
 
-                                Text {
-                                    text: "•"
-                                    font.family: ThemeBackend.fontFamily
-                                    font.pixelSize: s(10)
-                                    color: typeRoot.mutedText
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    visible: typeRoot.summaryLastWord !== ""
-                                }
+                                        Text {
+                                            text: typeRoot.dotGlyph
+                                            font.family: typeRoot.dotFont
+                                            font.pixelSize: typeRoot.dotSize
+                                            color: typeRoot.dotColor
+                                            anchors.verticalCenter: parent.verticalCenter
+                                            visible: typeRoot.summaryLastWord !== ""
+                                        }
 
-                                Text {
-                                    text: typeRoot.timeText
-                                    font.family: ThemeBackend.fontFamily
-                                    font.pixelSize: s(11)
-                                    color: typeRoot.mutedText
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    visible: typeRoot.timeText !== ""
+                                        Text {
+                                            text: typeRoot.timeText
+                                            font.family: ThemeBackend.fontFamily
+                                            font.pixelSize: s(11)
+                                            color: typeRoot.mutedText
+                                            anchors.verticalCenter: parent.verticalCenter
+                                            visible: typeRoot.timeText !== ""
+                                        }
+                                    }
                                 }
                             }
                         }
 
-                        FlipIcon {
-                            id: expandButton
+                        Loader {
+                            id: expandButtonLoader
                             x: I18n.rtl ? 0 : (parent.width - width)
                             anchors.verticalCenter: parent.verticalCenter
-                            visible: typeRoot.canExpand
-                            size: s(28)
-                            cornerRadius: s(7)
-                            accentColor: ThemeBackend.surface2
-                            iconColor: isHoveredOrHighlighted ? ThemeBackend.text : typeRoot.mutedText
-                            autoToggle: false
-                            flipped: typeRoot.expandProgress > 0.5
-                            onClicked: typeRoot.expanded = !typeRoot.expanded
+                            width: typeRoot.canExpand ? s(28) : 0
+                            height: typeRoot.canExpand ? s(28) : 0
+                            active: typeRoot.canExpand
+                            visible: active
+                            sourceComponent: Component {
+                                FlipIcon {
+                                    size: s(28)
+                                    cornerRadius: s(7)
+                                    accentColor: ThemeBackend.surface2
+                                    iconColor: isHoveredOrHighlighted ? ThemeBackend.text : typeRoot.mutedText
+                                    autoToggle: false
+                                    flipped: typeRoot.expandProgress > 0.5
+                                    onClicked: typeRoot.expanded = !typeRoot.expanded
+                                }
+                            }
                         }
                     }
 
@@ -759,23 +846,28 @@ Rectangle {
                         id: expandedSummaryContainer
                         Layout.fillWidth: true
                         Layout.topMargin: -s(2) * typeRoot.expandProgress
-                        Layout.preferredHeight: (typeRoot.fullSummary !== "") ? expandedSummary.implicitHeight * Math.min(1.0, typeRoot.expandProgress * 1.1) : 0
+                        Layout.preferredHeight: (typeRoot.fullSummary !== "" && expandedSummaryLoader.item) ? expandedSummaryLoader.item.implicitHeight * Math.min(1.0, typeRoot.expandProgress * 1.1) : 0
                         opacity: Math.max(0.0, (typeRoot.expandProgress - 0.15) / 0.85)
                         visible: opacity > 0.001
                         clip: true
 
-                        Text {
-                            id: expandedSummary
+                        Loader {
+                            id: expandedSummaryLoader
                             anchors.top: parent.top
                             anchors.left: parent.left
                             anchors.right: parent.right
-                            horizontalAlignment: I18n.textAlignment
-                            text: typeRoot.fullSummary
-                            font.family: ThemeBackend.fontFamily
-                            font.weight: Font.Bold
-                            font.pixelSize: typeRoot.isPopup ? s(13) : s(12)
-                            color: ThemeBackend.text
-                            wrapMode: Text.Wrap
+                            active: typeRoot.fullSummary !== "" && (typeRoot.expanded || typeRoot.expandProgress > 0.001)
+                            sourceComponent: Component {
+                                Text {
+                                    horizontalAlignment: I18n.textAlignment
+                                    text: typeRoot.fullSummary
+                                    font.family: ThemeBackend.fontFamily
+                                    font.weight: Font.Bold
+                                    font.pixelSize: typeRoot.isPopup ? s(13) : s(12)
+                                    color: ThemeBackend.text
+                                    wrapMode: Text.Wrap
+                                }
+                            }
                         }
                     }
 
@@ -785,7 +877,8 @@ Rectangle {
                         Layout.preferredHeight: {
                             if (typeRoot.fullBody === "") return 0;
                             let cH = collapsedBody.implicitHeight;
-                            let eH = expandedBody.implicitHeight;
+                            if (typeRoot.expandProgress <= 0.001) return cH;
+                            let eH = expandedBodyLoader.item ? expandedBodyLoader.item.implicitHeight : cH;
                             return cH + (eH - cH) * typeRoot.expandProgress;
                         }
                         clip: true
@@ -808,21 +901,26 @@ Rectangle {
                             visible: opacity > 0.001
                         }
 
-                        Text {
-                            id: expandedBody
+                        Loader {
+                            id: expandedBodyLoader
                             anchors.top: parent.top
                             anchors.left: parent.left
                             anchors.right: parent.right
-                            horizontalAlignment: I18n.textAlignment
-                            text: typeRoot.fullBody
-                            font.family: ThemeBackend.fontFamily
-                            font.weight: Font.Normal
-                            font.pixelSize: typeRoot.isPopup ? s(12) : s(11)
-                            color: typeRoot.bodyText
-                            wrapMode: Text.Wrap
-                            textFormat: Text.StyledText
+                            active: typeRoot.fullBody !== "" && (typeRoot.expanded || typeRoot.expandProgress > 0.001)
                             opacity: Math.max(0.0, (typeRoot.expandProgress - 0.2) / 0.8)
-                            visible: opacity > 0.001
+                            visible: active && opacity > 0.001
+                            sourceComponent: Component {
+                                Text {
+                                    horizontalAlignment: I18n.textAlignment
+                                    text: typeRoot.fullBody
+                                    font.family: ThemeBackend.fontFamily
+                                    font.weight: Font.Normal
+                                    font.pixelSize: typeRoot.isPopup ? s(12) : s(11)
+                                    color: typeRoot.bodyText
+                                    wrapMode: Text.Wrap
+                                    textFormat: Text.StyledText
+                                }
+                            }
                         }
                     }
 
@@ -844,52 +942,50 @@ Rectangle {
 
                     Item {
                         Layout.fillWidth: true
-                        Layout.preferredHeight: (delegateWrapper && delegateWrapper.actionArray && delegateWrapper.actionArray.length > 0) ? (actionLayout.implicitHeight + s(12)) * typeRoot.expandProgress : 0
+                        Layout.preferredHeight: (actionLayoutLoader.item && delegateWrapper && delegateWrapper.actionArray && delegateWrapper.actionArray.length > 0) ? (actionLayoutLoader.item.implicitHeight + s(12)) * typeRoot.expandProgress : 0
                         opacity: Math.max(0.0, (typeRoot.expandProgress - 0.2) / 0.8)
                         visible: opacity > 0.001
                         clip: true
 
-                        RowLayout {
-                            id: actionLayout
+                        Loader {
+                            id: actionLayoutLoader
                             anchors.top: parent.top
                             anchors.left: parent.left
                             anchors.right: parent.right
                             anchors.topMargin: s(10)
                             anchors.leftMargin: I18n.rtl ? s(8) : 0
                             anchors.rightMargin: I18n.rtl ? 0 : s(8)
-                            spacing: s(8)
-                            layoutDirection: I18n.layoutDirection
+                            active: (typeRoot.expanded || typeRoot.expandProgress > 0.001) && Boolean(delegateWrapper && delegateWrapper.actionArray && delegateWrapper.actionArray.length > 0)
+                            sourceComponent: Component {
+                                RowLayout {
+                                    spacing: s(8)
+                                    layoutDirection: I18n.layoutDirection
 
-                            Item {
-                                Layout.fillWidth: true
-                            }
+                                    Item {
+                                        Layout.fillWidth: true
+                                    }
 
-                            Repeater {
-                                model: delegateWrapper ? delegateWrapper.actionArray : []
-                                delegate: ClickButton {
-                                    readonly property bool isPrimary: index === 0
-                                    Layout.minimumWidth: s(84)
-                                    Layout.preferredHeight: s(28)
-                                    cornerRadius: s(6)
-                                    horizontalPadding: s(12)
-                                    buttonText: modelData.text || I18n.t("notifications.types.default.action")
-                                    textFontSize: typeRoot.isPopup ? s(12) : s(11)
-                                    buttonIcon: typeRoot.getActionIcon(modelData.id, modelData.text)
-                                    iconFontSize: s(11)
-                                    accentColor: isPrimary ? typeRoot.accentColor : ThemeBackend.surface2
-                                    textColor: isPrimary ? ThemeBackend.crust : typeRoot.mutedText
-                                    onTriggered: {
-                                        var n = delegateWrapper ? delegateWrapper.realNotif : null;
-                                        if (n && n.actions) {
-                                            for (var i = 0; i < n.actions.length; i++) {
-                                                if (n.actions[i].identifier === modelData.id) {
-                                                    n.actions[i].invoke();
-                                                    break;
+                                    Repeater {
+                                        model: delegateWrapper ? delegateWrapper.actionArray : []
+                                        delegate: ClickButton {
+                                            readonly property bool isPrimary: index === 0
+                                            Layout.minimumWidth: s(84)
+                                            Layout.preferredHeight: s(28)
+                                            cornerRadius: s(6)
+                                            horizontalPadding: s(12)
+                                            buttonText: modelData.text || I18n.t("notifications.types.default.action")
+                                            textFontSize: typeRoot.isPopup ? s(12) : s(11)
+                                            buttonIcon: typeRoot.getActionIcon(modelData.id, modelData.text)
+                                            iconFontSize: s(11)
+                                            accentColor: isPrimary ? typeRoot.accentColor : ThemeBackend.surface2
+                                            textColor: isPrimary ? ThemeBackend.crust : typeRoot.mutedText
+                                            onTriggered: {
+                                                var n = delegateWrapper ? delegateWrapper.realNotif : null;
+                                                NotificationManager.invokeAction(n, modelData.id);
+                                                if (delegateWrapper && typeof delegateWrapper.removeThisNotif === "function") {
+                                                    delegateWrapper.removeThisNotif();
                                                 }
                                             }
-                                        }
-                                        if (delegateWrapper && typeof delegateWrapper.removeThisNotif === "function") {
-                                            delegateWrapper.removeThisNotif();
                                         }
                                     }
                                 }
@@ -897,6 +993,19 @@ Rectangle {
                         }
                     }
                 }
+            }
+        }
+
+        Item {
+            id: decorOverContainer
+            anchors.fill: parent
+
+            Loader {
+                id: styleOverLoader
+                anchors.fill: parent
+                readonly property string file: typeRoot.decorOverFile
+                onFileChanged: typeRoot.loadStyleDecor(styleOverLoader, file)
+                Component.onCompleted: typeRoot.loadStyleDecor(styleOverLoader, file)
             }
         }
     }

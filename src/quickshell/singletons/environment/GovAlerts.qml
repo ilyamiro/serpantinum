@@ -59,28 +59,26 @@ Item {
     readonly property string stateDir: Caching.cacheDir ? Caching.getCacheDir("weather") : ""
 
     function _locationValid() {
-        if (typeof Location === "undefined") return false;
-        let lat = Number(Location.latitude), lon = Number(Location.longitude);
-        return isFinite(lat) && isFinite(lon) && !(lat === 0 && lon === 0);
+        return Location.hasValidCoordinates;
     }
 
     function _context() {
+        let coords = Location.coordinates ? Location.coordinates : { lat: 0, lon: 0 };
         return {
-            lat: Number(Location.latitude),
-            lon: Number(Location.longitude),
+            lat: coords.lat,
+            lon: coords.lon,
             country: String(Location.countryCode || "").toUpperCase(),
-            lang: (typeof I18n !== "undefined" && I18n.currentLang) ? I18n.currentLang : "en",
+            lang: I18n.currentLang ? I18n.currentLang : "en",
             now: Date.now()
         };
     }
 
     function _fingerprint() {
-        if (typeof Location === "undefined") return "";
-        return Number(Location.latitude).toFixed(2) + "," + Number(Location.longitude).toFixed(2) + "," + String(Location.countryCode || "").toUpperCase();
+        return Location.fingerprint;
     }
 
     function _syncEnabled() {
-        if (typeof Config === "undefined" || !Config.dataReady) return;
+        if (!Config.dataReady) return;
         let s = Config.getSetting("weatherAlerts", {}) || {};
         let on = s.enabled !== false && s.governmentWarnings !== false;
         if (on === root._enabled && (on || root._status === "disabled")) return;
@@ -101,7 +99,7 @@ Item {
 
     function _tryStart() {
         if (root._started || !root._enabled || !root._fileDone) return;
-        if (typeof Config === "undefined" || !Config.dataReady || !root._locationValid()) return;
+        if (!Config.dataReady || !root._locationValid()) return;
         root._started = true;
         root._lastTick = Date.now();
         root._fp = root._fingerprint();
@@ -356,7 +354,7 @@ Item {
             all = all.concat(r.alerts || []);
             cancels = cancels.concat(r.cancels || []);
         }
-        let merged = Lib.mergeAlerts(all, cancels, { threads: root._threads }, now);
+        let merged = Lib.mergeAlerts(all, cancels, { threads: root._threads, lang: root._context().lang }, now);
         root._threads = merged.threads;
         let sameIds = merged.active.length === root._active.length && merged.active.every((a, i) => a.id === root._active[i].id);
         if (!sameIds) root._active = merged.active;
@@ -376,7 +374,7 @@ Item {
 
     function _deliver() {
         if (!root._enabled || !root._deliverable) return;
-        if (typeof WeatherAlerts === "undefined" || typeof WeatherAlerts.enqueue !== "function") return;
+        if (typeof WeatherAlerts.enqueue !== "function") return;
         let now = Date.now();
         for (let i = 0; i < root._active.length; i++) {
             let a = root._active[i];
@@ -400,7 +398,7 @@ Item {
             let r = root._results[ids[i]];
             results[ids[i]] = Object.assign({}, r, { alerts: (r.alerts || []).slice(0, 40).map(root._trimAlert) });
         }
-        stateFile.setText(JSON.stringify({
+        stateFile.save({
             version: 1,
             fp: root._fp,
             savedAt: Date.now(),
@@ -408,18 +406,12 @@ Item {
             results: results,
             threads: root._threads,
             registry: root._registry
-        }) + "\n");
+        });
     }
 
-    function _loadFile(raw) {
+    function _loadFile(data) {
         root._fileDone = true;
-        let data = null;
-        try {
-            data = JSON.parse(String(raw || ""));
-        } catch (e) {
-            data = null;
-        }
-        if (data && data.version === 1) root._persisted = data;
+        if (data && typeof data === "object" && data.version === 1) root._persisted = data;
         root._tryStart();
     }
 
@@ -500,14 +492,14 @@ Item {
     }
 
     Connections {
-        target: typeof Location !== "undefined" ? Location : null
+        target: Location
         function onLocationUpdated() {
             locationDebounce.restart();
         }
     }
 
     Connections {
-        target: typeof Config !== "undefined" ? Config : null
+        target: Config
         function onSettingsLoaded() {
             root._syncEnabled();
             root._tryStart();
@@ -515,7 +507,7 @@ Item {
     }
 
     Connections {
-        target: typeof WeatherAlerts !== "undefined" ? WeatherAlerts : null
+        target: WeatherAlerts
         function onStateLoadedChanged() {
             if (WeatherAlerts.stateLoaded) root._deliver();
         }
@@ -544,7 +536,7 @@ Item {
 
     Timer {
         id: refreshTimer
-        interval: Math.max(3600000, (typeof Weather !== "undefined" && Weather.refreshInterval > 0) ? Weather.refreshInterval : 3600000)
+        interval: Math.max(3600000, (Weather.refreshInterval > 0) ? Weather.refreshInterval : 3600000)
         running: root._enabled && root._started
         repeat: true
         onTriggered: root.refresh()
@@ -573,14 +565,13 @@ Item {
         }
     }
 
-    FileView {
+    JsonStateFile {
         id: stateFile
         path: root.stateDir ? root.stateDir + "/gov_alerts.json" : ""
         watchChanges: false
         printErrors: false
-        atomicWrites: true
-        onLoaded: root._loadFile(typeof stateFile.text === "function" ? stateFile.text() : stateFile.text)
-        onLoadFailed: root._loadFile("")
+        onLoaded: function(json) { root._loadFile(JSON.parse(json)); }
+        onLoadFailed: root._loadFile(null)
     }
 
     Component.onCompleted: {

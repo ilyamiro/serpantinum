@@ -4,29 +4,18 @@ import Quickshell
 import Quickshell.Io
 import "../../"
 
-Singleton {
+RefCountedService {
     id: root
 
     property bool isRecording: false
     property int recSeconds: 0
     property real recStartEpoch: 0
     readonly property string recTimeFormatted: String(Math.floor(recSeconds / 60)).padStart(2, "0") + ":" + String(recSeconds % 60).padStart(2, "0")
-    readonly property string recCacheDir: Caching.cacheDir ? Caching.getCacheDir("recording") : ""
-
-    property int subscribers: 0
-    readonly property bool active: subscribers > 0 && recCacheDir !== ""
-
-    function subscribe() {
-        subscribers++;
-        checkRecording();
-    }
-
-    function unsubscribe() {
-        if (subscribers > 0) subscribers--;
-    }
+    readonly property string recCacheDir: Caching.xdgRuntimeDir !== "" ? Caching.getRunDir("recording") : (Caching.cacheDir ? Caching.getCacheDir("recording") : "")
+    readonly property bool watching: active && recCacheDir !== ""
 
     function checkRecording() {
-        if (!active) return;
+        if (!watching) return;
         recCheckProc.running = false;
         recCheckProc.running = true;
     }
@@ -38,8 +27,8 @@ Singleton {
         }
     }
 
-    onActiveChanged: {
-        if (active) {
+    onWatchingChanged: {
+        if (watching) {
             checkRecording();
         } else {
             recCheckProc.running = false;
@@ -50,7 +39,8 @@ Singleton {
         id: recCheckProc
         command: root.recCacheDir ? [
             "bash", "-c",
-            "d='" + root.recCacheDir + "'; if [ -f \"$d/rec_pid\" ] && [ -f \"$d/rec_start_epoch\" ]; then p=$(cat \"$d/rec_pid\" 2>/dev/null); if [ -n \"$p\" ] && kill -0 \"$p\" 2>/dev/null; then cat \"$d/rec_start_epoch\" 2>/dev/null; else echo 'NONE'; fi; else echo 'NONE'; fi"
+            "d=\"$1\"; if [ -f \"$d/rec_pid\" ] && [ -f \"$d/rec_start_epoch\" ]; then p=$(cat \"$d/rec_pid\" 2>/dev/null); if [ -n \"$p\" ] && kill -0 \"$p\" 2>/dev/null; then cat \"$d/rec_start_epoch\" 2>/dev/null; else echo 'NONE'; fi; else echo 'NONE'; fi",
+            "_", root.recCacheDir
         ] : []
         stdout: StdioCollector {
             id: recCheckOut
@@ -70,14 +60,14 @@ Singleton {
 
     FileView {
         path: root.recCacheDir ? root.recCacheDir + "/rec_pid" : ""
-        watchChanges: root.active
+        watchChanges: root.watching
         printErrors: false
         onFileChanged: root.checkRecording()
     }
 
     Timer {
         interval: 1000
-        running: root.active && root.isRecording
+        running: root.watching && root.isRecording
         repeat: true
         onTriggered: {
             root.recSeconds = Math.max(0, Math.floor(Date.now() / 1000 - root.recStartEpoch));

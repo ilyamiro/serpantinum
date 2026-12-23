@@ -1,7 +1,5 @@
 #!/usr/bin/env bash
 
-source "$(dirname "$(realpath "${BASH_SOURCE[0]}")")/caching.sh"
-
 ACTION=$1
 
 case $ACTION in
@@ -22,5 +20,13 @@ case $ACTION in
         ;;
     mic-lower)
         wpctl set-volume @DEFAULT_AUDIO_SOURCE@ 5%-
+        ;;
+    *)
+        _help_dir="${SERPANTINUM_DIR:+$SERPANTINUM_DIR/scripts}"
+        [ -f "$_help_dir/cli_help.sh" ] || _help_dir="$(dirname "$(realpath "${BASH_SOURCE[0]}")")"
+        source "$_help_dir/i18n.sh"
+        source "$_help_dir/cli_help.sh"
+        cli_help volume >&2
+        exit 1
         ;;
 esac

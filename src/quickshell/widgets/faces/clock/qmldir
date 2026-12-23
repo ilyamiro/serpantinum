@@ -1,0 +1,12 @@
+ClockFaceAnalog 1.0 ClockFaceAnalog.qml
+ClockFaceDigital 1.0 ClockFaceDigital.qml
+ClockFaceLockscreen 1.0 ClockFaceLockscreen.qml
+ClockFaceMaterial 1.0 ClockFaceMaterial.qml
+ClockFaceMaterialAnalog 1.0 ClockFaceMaterialAnalog.qml
+ClockFaceMaterialLumen 1.0 ClockFaceMaterialLumen.qml
+ClockFaceMinimal 1.0 ClockFaceMinimal.qml
+ClockFaceStretched 1.0 ClockFaceStretched.qml
+ClockDigitHat 1.0 ClockDigitHat.qml
+ClockMaterialAnalogChristmasDecor 1.0 ClockMaterialAnalogChristmasDecor.qml
+ClockMaterialLumenChristmasDecor 1.0 ClockMaterialLumenChristmasDecor.qml
+ClockStretchedChristmasDecor 1.0 ClockStretchedChristmasDecor.qml

@@ -8,12 +8,18 @@ import Quickshell.Services.Mpris
 import "../../../reusables"
 import "../../../reusables/inputs"
 import "../../../"
+import "../christmas"
+import "../../../bar/faces/christmas"
 
 Item {
     id: root
     anchors.fill: parent
 
     property bool previewMode: false
+    property real surfaceOpacity: 1.0
+
+    readonly property bool christmasRunning: Festive.decorations && root.visible && !root.previewMode
+    readonly property real decorU: Math.max(0.5, Math.min(root.width, root.height) / 140)
 
     property real minWidth: 150
     property real minHeight: 64
@@ -33,21 +39,16 @@ Item {
     property bool showTime: true
     property bool showArtist: true
     property bool showBars: true
+    property bool showVisualizer: true
 
-    property bool isVisVisible: visible && showBars
+    property bool isVisVisible: visible && showBars && showVisualizer && !previewMode
 
-    property bool isSubscribed: false
-
-    onIsVisVisibleChanged: updateSubscription()
-
-    function updateSubscription() {
-        if (isVisVisible && !isSubscribed) {
-            isSubscribed = true;
-            Spectrum.registerConsumer();
-        } else if (!isVisVisible && isSubscribed) {
-            isSubscribed = false;
-            Spectrum.unregisterConsumer();
-        }
+    SubscriptionGate {
+        id: spectrumGate
+        target: Spectrum
+        acquire: "registerConsumer"
+        release: "unregisterConsumer"
+        wanted: root.isVisVisible
     }
 
     function updateVisibility() {
@@ -64,17 +65,7 @@ Item {
         else if (height <= 48) showBars = false;
     }
 
-    Component.onCompleted: {
-        updateVisibility();
-        updateSubscription();
-    }
-
-    Component.onDestruction: {
-        if (isSubscribed) {
-            isSubscribed = false;
-            Spectrum.unregisterConsumer();
-        }
-    }
+    Component.onCompleted: updateVisibility()
 
     onHeightChanged: updateVisibility()
     onWidthChanged: updateVisibility()
@@ -96,13 +87,30 @@ Item {
     Rectangle {
         id: bgContainer
         anchors.fill: parent
-        color: Qt.alpha(ThemeBackend.surface0, ThemeBackend.elementOpacity)
+        color: Qt.alpha(ThemeBackend.surface0, ThemeBackend.elementOpacity * root.surfaceOpacity)
         radius: ThemeBackend.borderRadius
 
         WallpaperBlur {
             z: -1
+            opacity: root.surfaceOpacity
             anchors.fill: parent
             radius: parent.radius
+        }
+
+        Loader {
+            active: Festive.decorations
+            opacity: root.surfaceOpacity
+            anchors.fill: parent
+            sourceComponent: Rectangle {
+                radius: bgContainer.radius
+                enabled: false
+                gradient: Gradient {
+                    orientation: Gradient.Horizontal
+                    GradientStop { position: 0.0; color: Qt.rgba(Festive.green.r, Festive.green.g, Festive.green.b, 0.08) }
+                    GradientStop { position: 0.5; color: Qt.rgba(Festive.gold.r, Festive.gold.g, Festive.gold.b, 0.04) }
+                    GradientStop { position: 1.0; color: Qt.rgba(Festive.red.r, Festive.red.g, Festive.red.b, 0.08) }
+                }
+            }
         }
 
         Rectangle {
@@ -110,16 +118,18 @@ Item {
             anchors.fill: parent
             radius: bgContainer.radius
             visible: false
-            layer.enabled: true
+            layer.enabled: root.visible && root.showBars && root.showVisualizer && width > 0 && height > 0
         }
 
         Item {
             anchors.fill: parent
-            visible: root.showBars
-            layer.enabled: true
+            visible: root.showBars && root.showVisualizer
+            layer.enabled: bgMask.layer.enabled
             layer.effect: MultiEffect {
                 maskEnabled: true
                 maskSource: bgMask
+                maskThresholdMin: 0.5
+                maskSpreadAtMin: 1.0
             }
 
             Visualizer {
@@ -127,13 +137,13 @@ Item {
                 anchors.right: parent.right
                 anchors.bottom: parent.bottom
                 height: Math.max(20, parent.height * 0.55)
-                active: root.isSubscribed
+                active: spectrumGate.active
                 count: root.activeBars
                 spacing: root.barSpacing
                 rise: 0.5
                 fall: 0.5
+                color: Festive.decorations ? Festive.red : ThemeBackend.mauve
 
-                // Levels only reach 55% here, so the bars stay a quiet background
                 maxLength: height * 0.85 * 0.55
                 opacityBase: 0.08
                 opacityRange: 0.12 * 0.55
@@ -168,16 +178,19 @@ Item {
                     anchors.fill: parent
                     radius: artRect.radius
                     visible: false
-                    layer.enabled: true
+                    layer.enabled: root.visible && root.showArt && artImg.opacity > 0.001 && width > 0 && height > 0
                 }
 
                 Item {
                     id: artMaskedContainer
                     anchors.fill: parent
-                    layer.enabled: true
+                    visible: artImg.opacity > 0.001
+                    layer.enabled: artMask.layer.enabled
                     layer.effect: MultiEffect {
                         maskEnabled: true
                         maskSource: artMask
+                        maskThresholdMin: 0.5
+                        maskSpreadAtMin: 1.0
                     }
 
                     BoundedImage {
@@ -187,6 +200,39 @@ Item {
                         fillMode: Image.PreserveAspectCrop
                         opacity: (root.isMediaActive && status === Image.Ready && MprisController.artUrl !== "") ? 1.0 : 0.0
                         Behavior on opacity { NumberAnimation { duration: 250 } }
+                    }
+                }
+
+                Loader {
+                    active: Festive.decorations
+                    anchors.fill: parent
+                    z: 5
+                    sourceComponent: Item {
+                        anchors.fill: parent
+                        enabled: false
+
+                        Rectangle {
+                            anchors.fill: parent
+                            radius: artRect.radius
+                            color: "transparent"
+                            border.width: Math.max(1, 1.4 * root.decorU)
+                            border.color: Qt.rgba(Festive.gold.r, Festive.gold.g, Festive.gold.b, 0.72)
+                        }
+
+                        SantaHat {
+                            id: artSantaHat
+                            u: Math.max(0.45, Math.min(1.05, artRect.width / 58))
+                            swaying: root.christmasRunning && artRect.visible
+                            baseRotation: I18n.rtl ? 16 : -16
+                            x: I18n.rtl
+                                ? Math.min(parent.width + root.dynMargin - width, parent.width - width * 0.78)
+                                : Math.max(-root.dynMargin, -width * 0.22)
+                            y: Math.max(-root.dynMargin, -height * 0.34)
+                            transform: Scale {
+                                origin.x: artSantaHat.width / 2
+                                xScale: I18n.rtl ? -1 : 1
+                            }
+                        }
                     }
                 }
             }
@@ -248,18 +294,48 @@ Item {
                         onClicked: if (root.player && root.player.canGoPrevious) root.player.previous()
                     }
 
-                    IconButton {
+                    Item {
                         Layout.preferredWidth: root.btnSize
                         Layout.preferredHeight: root.btnSize
                         Layout.minimumWidth: 0
                         Layout.minimumHeight: 0
-                        cornerRadius: Math.max(4, root.btnSize * 0.2)
-                        buttonIcon: (root.isMediaActive && MprisController.isPlaying) ? "󰏤" : "󰐊"
-                        iconFontSize: root.iconSize
-                        accentColor: ThemeBackend.surface1
-                        bgOpacity: ThemeBackend.liquidGlass ? 1.0 : ThemeBackend.elementOpacity
-                        textColor: isHoveredOrHighlighted ? ThemeBackend.green : ThemeBackend.text
-                        onClicked: if (root.player && root.player.canTogglePlaying) root.player.togglePlaying()
+
+                        Loader {
+                            active: Festive.decorations
+                            anchors.fill: parent
+                            z: -1
+                            sourceComponent: WidgetControlGlow {
+                                glowColor: Festive.red
+                                activeGlow: root.isMediaActive && MprisController.isPlaying
+                                running: root.christmasRunning
+                                spreadX: 18
+                                spreadY: 16
+                            }
+                        }
+
+                        IconButton {
+                            anchors.fill: parent
+                            cornerRadius: Math.max(4, root.btnSize * 0.2)
+                            buttonIcon: (root.isMediaActive && MprisController.isPlaying) ? "󰏤" : "󰐊"
+                            iconFontSize: root.iconSize
+                            accentColor: Festive.decorations ? Qt.tint(ThemeBackend.surface1, Qt.rgba(Festive.red.r, Festive.red.g, Festive.red.b, 0.35)) : ThemeBackend.surface1
+                            bgOpacity: ThemeBackend.liquidGlass ? 1.0 : ThemeBackend.elementOpacity
+                            textColor: Festive.decorations ? (isHoveredOrHighlighted ? Festive.gold : ((root.isMediaActive && MprisController.isPlaying) ? Festive.gold : Festive.snow)) : (isHoveredOrHighlighted ? ThemeBackend.green : ThemeBackend.text)
+                            onClicked: if (root.player && root.player.canTogglePlaying) root.player.togglePlaying()
+                        }
+
+                        Loader {
+                            active: Festive.decorations
+                            anchors.fill: parent
+                            z: 10
+                            sourceComponent: WidgetControlOver {
+                                detailKind: "bow"
+                                showSnowCap: true
+                                running: root.christmasRunning
+                                accentColor: Festive.red
+                                seed: 161
+                            }
+                        }
                     }
 
                     IconButton {
@@ -314,7 +390,19 @@ Item {
                             to: root.player ? root.player.length : 100.0
                             value: MprisController.livePosition
                             playing: root.player ? root.player.isPlaying : false
-                            waveColor: ThemeBackend.mauve
+                            waveColor: Festive.decorations ? Festive.red : ThemeBackend.mauve
+
+                            Loader {
+                                active: Festive.decorations
+                                anchors.fill: parent
+                                z: 10
+                                sourceComponent: MusicSeekCapDecor {
+                                    cy: progBar.cy
+                                    progressX: progBar.progressX
+                                    handleSize: progBar.handleSize
+                                    dragging: progBar.isDragging
+                                }
+                            }
 
                             property bool seekPending: false
 
@@ -353,6 +441,39 @@ Item {
                             Layout.alignment: Qt.AlignVCenter
                         }
                     }
+                }
+            }
+        }
+
+        Loader {
+            active: Festive.decorations
+            anchors.fill: parent
+            z: 20
+            sourceComponent: Item {
+                anchors.fill: parent
+                enabled: false
+                clip: true
+
+                WidgetSnowCap {
+                    anchors.fill: parent
+                    u: root.decorU
+                    radius: bgContainer.radius
+                    thickness: 0.9
+                    showIcicles: true
+                    seed: 141
+                }
+
+                WidgetGarland {
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.top: parent.top
+                    u: root.decorU
+                    running: root.christmasRunning
+                    inset: Math.max(bgContainer.radius * 0.85, 14 * root.decorU)
+                    hookY: 2.5 * root.decorU
+                    sag: 3.5 * root.decorU
+                    bulbScale: 0.66
+                    seed: 241
                 }
             }
         }

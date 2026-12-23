@@ -1,0 +1,150 @@
+:root {
+  --festive-snow-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='11'%3E%3Cpath d='M0,0H60V4.5C57,4.5 56,8.5 52.5,8.5C49,8.5 49,5 45,5C41,5 40,4.5 36,4.5C32,4.5 31,10 27,10C23,10 23,5.5 19,5.5C15,5.5 13,4.5 10,4.5C7,4.5 6.5,7.5 4,7.5C1.5,7.5 1.5,4.5 0,4.5Z'/%3E%3C/svg%3E");
+  --festive-snow-fill: linear-gradient(to bottom, #fbfdff 0%, #f1f5fb 55%, #c9d8ee 100%);
+  --festive-snow-fill-light: linear-gradient(to bottom, #ffffff 0%, #eef3fa 50%, #b4c6df 100%);
+  --festive-sparkle-gold: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath fill='%23facb46' d='M10,0C10.8,6 14,9.2 20,10C14,10.8 10.8,14 10,20C9.2,14 6,10.8 0,10C6,9.2 9.2,6 10,0Z'/%3E%3C/svg%3E");
+  --festive-sparkle-snow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath fill='%23fbfdff' d='M10,0C10.8,6 14,9.2 20,10C14,10.8 10.8,14 10,20C9.2,14 6,10.8 0,10C6,9.2 9.2,6 10,0Z'/%3E%3C/svg%3E");
+  --festive-sparkle-ice: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath fill='%2364aafa' d='M10,0C10.8,6 14,9.2 20,10C14,10.8 10.8,14 10,20C9.2,14 6,10.8 0,10C6,9.2 9.2,6 10,0Z'/%3E%3C/svg%3E");
+  --festive-holly: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 16'%3E%3Cpath fill='%232c8a3e' stroke='%231d5e2a' stroke-width='.6' d='M11,9C8.5,5.5 4.5,4 0.8,5.2C2,6.4 1.4,8 2.8,8.8C5,10.2 8.4,10.4 11,9Z'/%3E%3Cpath fill='%2337a04a' stroke='%231d5e2a' stroke-width='.6' d='M11,9C13.5,5.5 17.5,4 21.2,5.2C20,6.4 20.6,8 19.2,8.8C17,10.2 13.6,10.4 11,9Z'/%3E%3Ccircle cx='9.4' cy='8.4' r='2.3' fill='%23d8293a' stroke='%238f1520' stroke-width='.5'/%3E%3Ccircle cx='12.6' cy='8.4' r='2.3' fill='%23d8293a' stroke='%238f1520' stroke-width='.5'/%3E%3Ccircle cx='11' cy='6' r='2.1' fill='%23e33a4a' stroke='%238f1520' stroke-width='.5'/%3E%3C/svg%3E");
+}
+
+html[data-festive] .navbar__item.navbar-github-link::after,
+html[data-festive] .navbar__item.navbar-reddit-link::after,
+html[data-festive] .navbar__item.navbar-telegram-link::after,
+html[data-festive] .navbar__item.navbar-kofi-link::after {
+  content: '';
+  position: absolute;
+  top: -2px;
+  left: 1px;
+  right: 1px;
+  height: 9px;
+  border-radius: 10px 10px 0 0;
+  background: var(--festive-snow-fill);
+  -webkit-mask: var(--festive-snow-mask) repeat-x 0 0 / 50px 9px;
+  mask: var(--festive-snow-mask) repeat-x 0 0 / 50px 9px;
+  pointer-events: none;
+}
+
+html[data-festive][data-theme='light'] .navbar__item.navbar-github-link::after,
+html[data-festive][data-theme='light'] .navbar__item.navbar-reddit-link::after,
+html[data-festive][data-theme='light'] .navbar__item.navbar-telegram-link::after,
+html[data-festive][data-theme='light'] .navbar__item.navbar-kofi-link::after {
+  background: var(--festive-snow-fill-light);
+}
+
+html[data-festive] .navbar__item.navbar-reddit-link::after {
+  -webkit-mask-position: -17px 0;
+  mask-position: -17px 0;
+}
+
+html[data-festive] .navbar__item.navbar-telegram-link::after {
+  -webkit-mask-position: -33px 0;
+  mask-position: -33px 0;
+}
+
+html[data-festive] .navbar__item.navbar-kofi-link {
+  position: relative;
+}
+
+html[data-festive] .navbar__item.navbar-kofi-link::after {
+  -webkit-mask-position: -8px 0;
+  mask-position: -8px 0;
+}
+
+html[data-festive] .navbar__item.navbar-kofi-link > svg {
+  display: block;
+  position: absolute;
+  top: -7px;
+  right: -6px;
+  width: 20px;
+  height: 15px;
+  margin: 0;
+  opacity: 1;
+  background: var(--festive-holly) center / contain no-repeat;
+  transform: rotate(14deg);
+  pointer-events: none;
+  z-index: 1;
+}
+
+html[data-festive] .navbar__item.navbar-kofi-link > svg > * {
+  display: none;
+}
+
+html[data-festive] .navbar__brand {
+  position: relative;
+}
+
+html[data-festive] .navbar__brand::before,
+html[data-festive] .navbar__brand::after {
+  content: '';
+  position: absolute;
+  inset: -9px -12px -7px -10px;
+  background-repeat: no-repeat;
+  pointer-events: none;
+  will-change: opacity;
+  animation: festiveSparkle 3.2s ease-in-out infinite;
+}
+
+html[data-festive] .navbar__brand::before {
+  background-image: var(--festive-sparkle-gold), var(--festive-sparkle-snow), var(--festive-sparkle-gold);
+  background-size: 10px 10px, 7px 7px, 8px 8px;
+  background-position: 0 2px, 52% 0, 100% 100%;
+}
+
+html[data-festive] .navbar__brand::after {
+  background-image: var(--festive-sparkle-snow), var(--festive-sparkle-ice), var(--festive-sparkle-gold);
+  background-size: 6px 6px, 7px 7px, 6px 6px;
+  background-position: 24% 100%, 96% 2px, 74% 4px;
+  animation-duration: 2.6s;
+  animation-delay: -1.3s;
+}
+
+html[data-festive][data-theme='light'] .navbar__brand::before {
+  background-image: var(--festive-sparkle-gold), var(--festive-sparkle-ice), var(--festive-sparkle-gold);
+}
+
+html[data-festive][data-theme='light'] .navbar__brand::after {
+  background-image: var(--festive-sparkle-ice), var(--festive-sparkle-ice), var(--festive-sparkle-gold);
+}
+
+@keyframes festiveSparkle {
+  0%,
+  100% {
+    opacity: 0.15;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@media (min-width: 997px) {
+  html[data-festive] .navbar__search {
+    position: relative;
+  }
+
+  html[data-festive] .navbar__search::after {
+    content: '';
+    position: absolute;
+    top: -2px;
+    left: 1px;
+    right: 1px;
+    height: 9px;
+    border-radius: 10px 10px 0 0;
+    background: var(--festive-snow-fill);
+    -webkit-mask: var(--festive-snow-mask) repeat-x -21px 0 / 50px 9px;
+    mask: var(--festive-snow-mask) repeat-x -21px 0 / 50px 9px;
+    pointer-events: none;
+  }
+
+  html[data-festive][data-theme='light'] .navbar__search::after {
+    background: var(--festive-snow-fill-light);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-festive] .navbar__brand::before,
+  html[data-festive] .navbar__brand::after {
+    animation: none;
+    opacity: 0.7;
+  }
+}

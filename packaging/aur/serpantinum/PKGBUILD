@@ -8,7 +8,7 @@ license=('AGPL-3.0-only')
 depends=(
     'kitty' 'zbar' 'tesseract' 'tesseract-data-eng'
     'wl-clipboard' 'qt6-multimedia'
-    'cliphist' 'jq' 'git' 'ddcutil'
+    'jq' 'git' 'ddcutil'
     'bluez' 'networkmanager' 'matugen'
     'pipewire' 'wireplumber' 'pipewire-pulse' 'pipewire-alsa' 'libpulse' 'python'
     'imagemagick' 'file'
@@ -23,7 +23,7 @@ optdepends=(
     'niri: Niri compositor'
     'sway: Sway compositor'
     'mangowm: Mango compositor'
-    'umbriel-git: Umbriel compositor'
+    'umbriel: Umbriel compositor'
     'sddm: Login screen theme'
     'qt6-declarative: Login screen theme'
     'qt6-svg: Login screen theme'
@@ -31,20 +31,20 @@ optdepends=(
 conflicts=('quickshell-git')
 backup=('etc/pam.d/serpantinum')
 install=serpantinum.install
-_skiver=0.6.4
-_audiover=0.4.0
-_gammaver=0.7.0
-_corever=0.8.0
+_skiver=0.7.14
+_audiover=0.4.2
+_gammaver=0.7.1
+_corever=0.12.0
 source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz"
         "ski-$_skiver-x86_64-linux.tar.gz::https://github.com/ilyamiro/Ski/releases/download/v$_skiver/ski-$_skiver-x86_64-linux.tar.gz"
         "serpantinum-audio-$_audiover-x86_64-linux.tar.gz::https://github.com/ilyamiro/serpantinum-audio/releases/download/v$_audiover/serpantinum-audio-$_audiover-x86_64-linux.tar.gz"
         "serpantinum-gamma-$_gammaver-x86_64-linux.tar.gz::https://github.com/ilyamiro/serpantinum-gamma/releases/download/v$_gammaver/serpantinum-gamma-$_gammaver-x86_64-linux.tar.gz"
         "serpantinum-core-$_corever-x86_64-linux.tar.gz::https://github.com/ilyamiro/serpantinum-core/releases/download/v$_corever/serpantinum-core-$_corever-x86_64-linux.tar.gz")
 sha256sums=('63dde78567668c0882b6da28f5f310179f2ccb21991dbd136551c6ae473f08d6'
-            '3066f07b535825598bec1559401f3949b9e8cea4003654b3cc95096c9d7d42eb'
-            '8c1ac960b3bf6a6f06ac9d0ffb6a7a92ef32b06be7aec28de5d915db6b46f28d'
-            '942ba54eab4ad7fdce634e61b6c212bbfc14c2771115f4f1b2d370f32646ae04'
-            'd7435e1243dc3d18bda474127aea4ad5f1bd52b4f6ad607892e362e00df8bc1a')
+            '35a5c42ce04c3c4ec6cd9f43c2f0ef460236c5e38a34913a2e7df0cce5e9e265'
+            'f7088df94572338631697394c255360ac0e2b3254e984011c0627334ccc9bbd1'
+            '55e52fcb891f26c33795d7c84a8f8cb3a609f78a2682fc0ccbc0c1d6ca6baf7f'
+            'a9e4824c72742fef992517d269eff292c9d26f1e7f9f45dee49203b3a9985d3a')
 
 package() {
     cd "$pkgname-$pkgver"

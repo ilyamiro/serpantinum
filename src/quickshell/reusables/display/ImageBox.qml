@@ -60,54 +60,51 @@ Item {
         Behavior on scale { NumberAnimation { duration: 250; easing.type: Easing.OutQuint } }
 
         Item {
+            id: mediaWrap
             anchors.fill: parent
             anchors.margins: root.borderWidth
+            clip: !useMask
+
+            readonly property int effectiveRadius: root.imageRadius >= 0 ? root.imageRadius : Math.max(0, root.cornerRadius - root.borderWidth)
+            readonly property bool hasSource: root.source !== ""
+            readonly property bool useMask: hasSource && effectiveRadius > 0
+            readonly property bool maskActive: useMask && root.visible && width > 0 && height > 0
 
             Rectangle {
                 id: maskRect
                 anchors.fill: parent
-                radius: root.imageRadius >= 0 ? root.imageRadius : Math.max(0, root.cornerRadius - root.borderWidth)
+                radius: mediaWrap.effectiveRadius
                 color: "black"
                 visible: false
-                layer.enabled: true
+                layer.enabled: mediaWrap.maskActive
             }
 
-            Loader {
-                id: mediaLoader
-                anchors.fill: parent
-                sourceComponent: root.isGif ? gifComponent : staticComponent
-                visible: false
-            }
-
-            MultiEffect {
-                anchors.fill: parent
-                source: mediaLoader
-                maskEnabled: true
-                maskSource: maskRect
-            }
-        }
-
-        Component {
-            id: staticComponent
             BoundedImage {
+                id: mediaImage
                 anchors.fill: parent
                 source: root.source
                 fillMode: root.fillMode
                 asynchronous: true
-                horizontalAlignment: Image.AlignHCenter
-                verticalAlignment: Image.AlignVCenter
-            }
-        }
-
-        Component {
-            id: gifComponent
-            AnimatedImage {
-                anchors.fill: parent
-                source: root.source
-                fillMode: root.fillMode
+                allowAnimation: root.isGif || /\.(gif|webp)$/i.test(root.source)
                 playing: root.playing && root.visible
                 horizontalAlignment: Image.AlignHCenter
                 verticalAlignment: Image.AlignVCenter
+                visible: mediaWrap.hasSource && !mediaWrap.useMask
+            }
+
+            Loader {
+                anchors.fill: parent
+                active: mediaWrap.maskActive
+                sourceComponent: Component {
+                    MultiEffect {
+                        anchors.fill: parent
+                        source: mediaImage
+                        maskEnabled: true
+                        maskSource: maskRect
+                        maskThresholdMin: 0.5
+                        maskSpreadAtMin: 1.0
+                    }
+                }
             }
         }
 
@@ -117,8 +114,16 @@ Item {
             radius: root.imageRadius >= 0 ? root.imageRadius : Math.max(0, root.cornerRadius - root.borderWidth)
             color: "#ffffff"
             opacity: root.flashOpacity
-            visible: !glass.active
-            PropertyAnimation on opacity { id: btnFlashAnim; to: 0; duration: 400; easing.type: Easing.OutExpo }
+            visible: !glass.active && root.flashOpacity > 0.001
+        }
+
+        NumberAnimation {
+            id: btnFlashAnim
+            target: root
+            property: "flashOpacity"
+            to: 0
+            duration: 400
+            easing.type: Easing.OutExpo
         }
     }
 
@@ -140,9 +145,7 @@ Item {
             btnPopAnim.start();
             root.flashOpacity = 0.3;
             btnFlashAnim.start();
-            if (typeof Sounds !== "undefined") {
-                Sounds.playSfx(root.clickSound);
-            }
+            Sounds.playSfx(root.clickSound);
             root.clicked();
         }
 

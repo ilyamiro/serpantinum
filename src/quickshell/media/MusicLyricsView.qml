@@ -8,16 +8,8 @@ import "../reusables/media"
 Item {
     id: lyricsView
     required property var root
-    anchors.top: parent.top
-    anchors.bottom: parent.bottom
-    width: parent.width
-    x: root.bottomSectionSwitch.currentIndex === 2 ? 0 : parent.width + root.s(24)
-    opacity: root.bottomSectionSwitch.currentIndex === 2 ? 1.0 : 0.0
-    visible: opacity > 0.0
+    anchors.fill: parent
     clip: true
-
-    Behavior on x { NumberAnimation { duration: 400; easing.type: Easing.OutQuart } }
-    Behavior on opacity { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
 
     LyricsView {
         id: popupLyricsViewport
@@ -27,7 +19,7 @@ Item {
         baseActiveFont: root.s(18)
         lineHeight: Math.max(root.s(30), baseActiveFont * 1.4)
         lineSpacing: Math.max(root.s(6), baseActiveFont * 0.25)
-        activeLineColor: ThemeBackend.mauve || root.dynamicTextColor
+        activeLineColor: Festive.decorations ? Festive.red : (ThemeBackend.mauve || root.dynamicTextColor)
         inactiveLineColor: ThemeBackend.text || "#cdd6f4"
         fontFamily: ThemeBackend.fontFamily
     }

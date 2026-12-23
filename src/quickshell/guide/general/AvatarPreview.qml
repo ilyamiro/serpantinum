@@ -69,10 +69,11 @@ Rectangle {
                 id: avatarImage
                 anchors.fill: parent
                 visible: false
-                source: avatarPreviewRect.tab.currentAvatarSourcePath !== "" ? "file://" + avatarPreviewRect.tab.currentAvatarSourcePath : ""
+                source: Caching.fileUrl(avatarPreviewRect.tab.currentAvatarSourcePath)
                 fillMode: Image.PreserveAspectCrop
                 cache: false
                 asynchronous: true
+                sourceSize: Qt.size(Math.max(1, Math.ceil(Math.max(width, avatarPreviewRect.Layout.preferredWidth) * 2 * (Screen.devicePixelRatio || 1))), Math.max(1, Math.ceil(Math.max(height, avatarPreviewRect.Layout.preferredHeight) * 2 * (Screen.devicePixelRatio || 1))))
             }
 
             MultiEffect {
@@ -80,6 +81,8 @@ Rectangle {
                 source: avatarImage
                 maskEnabled: true
                 maskSource: maskRect
+                maskThresholdMin: 0.5
+                maskSpreadAtMin: 1.0
             }
         }
     }

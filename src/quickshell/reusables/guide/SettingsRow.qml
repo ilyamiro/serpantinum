@@ -10,20 +10,11 @@ Rectangle {
 
     property var rootObj: null
 
-    readonly property var effectiveRootObj: {
-        if (rootObj) return rootObj;
-        let p = root.parent;
-        while (p) {
-            if (p.rootObj) return p.rootObj;
-            if (p.isGuidePopup) return p;
-            p = p.parent;
-        }
-        return null;
-    }
+    readonly property var effectiveRootObj: searchAnchor.effectiveRootObj
 
     function s(val) {
         let dummy = effectiveRootObj;
-        return (dummy && typeof dummy.s === "function") ? dummy.s(val) : val;
+        return (dummy && typeof dummy.s === "function") ? dummy.s(val) : Scaler.s(val);
     }
 
     property string settingId: ""
@@ -32,15 +23,7 @@ Rectangle {
     property string searchKeywords: ""
     property string section: ""
 
-    readonly property string effectiveSection: {
-        if (section !== "") return section;
-        let p = root.parent;
-        while (p) {
-            if (p.searchSection !== undefined && p.searchSection !== "") return p.searchSection;
-            p = p.parent;
-        }
-        return "";
-    }
+    readonly property string effectiveSection: searchAnchor.effectiveSection
     property bool searchable: true
 
     property bool hiddenByConfig: false
@@ -57,23 +40,36 @@ Rectangle {
     property var heldGroups: []
     property int highlightLeadInMs: 0
 
-    readonly property string effectiveSettingId: {
-        if (settingId && settingId !== "") return settingId;
-        if (title && title !== "") {
-            return title.toLowerCase().replace(/[\x00-\x2f\x3a-\x5e\x60\x7b-\x7f\s]/g, "_");
-        }
-        return "";
-    }
+    readonly property string effectiveSettingId: searchAnchor.effectiveSettingId
 
     property real highlightFlash: 0.0
     property int handledHighlightToken: -1
-    property string registeredSearchKey: ""
+    property alias registeredSearchKey: searchAnchor.registeredSearchKey
+    property bool _highlightActive: false
+    property bool _highlightDelayed: false
+
+    GuideSearchAnchor {
+        id: searchAnchor
+        targetItem: root
+        rootObj: root.rootObj
+        settingId: root.settingId
+        title: root.title
+        description: root.description
+        icon: root.icon
+        searchTab: root.searchTab
+        searchSubTab: root.searchSubTab
+        searchKeywords: root.searchKeywords
+        section: root.section
+        searchable: root.searchable
+        unavailable: root.hiddenByConfig
+        indexableCheck: function() { return root.isIndexable(); }
+    }
 
     function _releaseGroupList(groups) {
         for (let i = 0; i < groups.length; i++) {
             try {
                 if (groups[i] && typeof groups[i].releaseOpen === "function") groups[i].releaseOpen();
-            } catch (e) {}
+            } catch (e) { console.warn("SettingsRow: releasing a group failed", e); }
         }
     }
 
@@ -114,22 +110,7 @@ Rectangle {
     }
 
     function isOwnTabLive() {
-        let r = effectiveRootObj;
-        if (!r || r.visible !== true) return false;
-        let tabIdx = -1;
-        let subIdx = -1;
-        let p = root.parent;
-        while (p) {
-            if (subIdx === -1 && p.subTabIndex !== undefined && p.subTabIndex !== null && p.subTabIndex >= 0)
-                subIdx = p.subTabIndex;
-            if (tabIdx === -1 && p.tabIndex !== undefined && p.tabIndex !== null && p.tabIndex >= 0)
-                tabIdx = p.tabIndex;
-            p = p.parent;
-        }
-        if (tabIdx < 0) return false;
-        if (tabIdx !== r.currentTab) return false;
-        if (subIdx >= 0 && subIdx !== r.currentSubTab) return false;
-        return true;
+        return searchAnchor.isOwnTabLive();
     }
 
     function isIndexable() {
@@ -165,32 +146,28 @@ Rectangle {
     }
 
     function ensureVisibleInFlickable() {
-        let p = root.parent;
-        let flick = null;
-        while (p) {
-            if (p.contentY !== undefined && p.contentHeight !== undefined) {
-                flick = p;
-                break;
-            }
-            p = p.parent;
-        }
-        if (flick) {
-            let targetPos = root.mapToItem(flick.contentItem, 0, 0);
-            if (targetPos) {
-                let viewTop = flick.contentY;
-                let viewBottom = flick.contentY + flick.height;
-                if (targetPos.y < viewTop || targetPos.y + root.height > viewBottom) {
-                    flick.contentY = Math.max(0, Math.min(targetPos.y - flick.height / 2 + root.height / 2, flick.contentHeight - flick.height));
-                }
-            }
+        searchAnchor.ensureVisibleInFlickable();
+    }
+
+    signal highlightTriggered()
+
+    function scheduleHighlight() {
+        root._highlightDelayed = true;
+        root._highlightActive = true;
+        if (highlightLoader.item) {
+            highlightLoader.item.scheduleDelay();
         }
     }
 
     function triggerHighlightAnimation() {
+        root.highlightTriggered();
         root.acquireRevealHolds();
-        highlightAnimation.restart();
+        root._highlightDelayed = false;
+        root._highlightActive = true;
+        if (highlightLoader.item) {
+            highlightLoader.item.runNow();
+        }
         root.ensureVisibleInFlickable();
-        ensureVisibleTimer.restart();
     }
 
     function checkHighlight() {
@@ -201,7 +178,7 @@ Rectangle {
             if (!root.isSettingAvailable()) return;
             root.handledHighlightToken = r.highlightToken;
             r.highlightedSettingId = "";
-            highlightDelayTimer.restart();
+            root.scheduleHighlight();
         }
     }
 
@@ -214,143 +191,78 @@ Rectangle {
     }
 
     onVisibleChanged: {
-        searchRegTimer.restart();
+        searchAnchor.scheduleRegister();
         if (visible) {
             root.checkHighlight();
         }
     }
 
-    Timer {
-        id: ensureVisibleTimer
-        interval: 320
-        repeat: false
-        onTriggered: root.ensureVisibleInFlickable()
-    }
-
-    Timer {
-        id: highlightDelayTimer
-        interval: 80
-        repeat: false
-        onTriggered: root.triggerHighlightAnimation()
-    }
-
-    SequentialAnimation {
-        id: highlightAnimation
-        PropertyAction { target: root; property: "highlightFlash"; value: 0.0 }
-        PauseAnimation { duration: root.highlightLeadInMs }
-        NumberAnimation { target: root; property: "highlightFlash"; from: 0.0; to: 1.0; duration: 400; easing.type: Easing.OutCubic }
-        PauseAnimation { duration: 1500 }
-        NumberAnimation { target: root; property: "highlightFlash"; from: 1.0; to: 0.0; duration: 900; easing.type: Easing.InOutSine }
-        ScriptAction { script: root.releaseRevealHolds() }
+    Loader {
+        id: highlightLoader
+        active: root._highlightActive
+        sourceComponent: Item {
+            function scheduleDelay() {
+                highlightDelayTimer.restart();
+            }
+            function runNow() {
+                highlightDelayTimer.stop();
+                highlightAnimation.restart();
+                ensureVisibleTimer.restart();
+            }
+            Component.onCompleted: {
+                if (root._highlightDelayed) {
+                    scheduleDelay();
+                } else {
+                    runNow();
+                }
+            }
+            Timer {
+                id: ensureVisibleTimer
+                interval: 320
+                repeat: false
+                onTriggered: root.ensureVisibleInFlickable()
+            }
+            Timer {
+                id: highlightDelayTimer
+                interval: 80
+                repeat: false
+                onTriggered: root.triggerHighlightAnimation()
+            }
+            SequentialAnimation {
+                id: highlightAnimation
+                PropertyAction { target: root; property: "highlightFlash"; value: 0.0 }
+                PauseAnimation { duration: root.highlightLeadInMs }
+                NumberAnimation { target: root; property: "highlightFlash"; from: 0.0; to: 1.0; duration: 400; easing.type: Easing.OutCubic }
+                PauseAnimation { duration: 1500 }
+                NumberAnimation { target: root; property: "highlightFlash"; from: 1.0; to: 0.0; duration: 900; easing.type: Easing.InOutSine }
+                ScriptAction {
+                    script: {
+                        root.releaseRevealHolds();
+                        root._highlightActive = false;
+                    }
+                }
+            }
+        }
     }
 
     function resolveTabInfo() {
-        let tab = searchTab;
-        let subtab = searchSubTab;
-
-        if (tab !== "" && subtab !== "") {
-            return { tab: tab, subtab: subtab };
-        }
-
-        let p = root.parent;
-        let targetTabIdx = -1;
-        let targetSubTabIdx = -1;
-
-        while (p) {
-            if (targetSubTabIdx === -1 && p.subTabIndex !== undefined && p.subTabIndex !== null && p.subTabIndex >= 0) {
-                targetSubTabIdx = p.subTabIndex;
-            }
-            if (targetTabIdx === -1 && p.tabIndex !== undefined && p.tabIndex !== null && p.tabIndex >= 0) {
-                targetTabIdx = p.tabIndex;
-            }
-            p = p.parent;
-        }
-
-        let r = effectiveRootObj;
-        if (r && r.tabsModel && targetTabIdx >= 0 && targetTabIdx < r.tabsModel.length) {
-            let tModel = r.tabsModel[targetTabIdx];
-            if (tab === "") {
-                tab = tModel.key || tModel.id || "";
-            }
-            if (subtab === "" && tModel.subtabs && targetSubTabIdx >= 0 && targetSubTabIdx < tModel.subtabs.length) {
-                subtab = tModel.subtabs[targetSubTabIdx].key || tModel.subtabs[targetSubTabIdx].id || "";
-            }
-        }
-
-        return { tab: tab, subtab: subtab };
+        return searchAnchor.resolveTabInfo();
     }
 
     function registerWithSearch() {
-        let r = effectiveRootObj;
-        if (!r || typeof r.registerSearchItem !== "function") return;
-        if (!root.isIndexable()) {
-            unregisterFromSearch();
-            return;
-        }
-
-        let info = resolveTabInfo();
-        let searchKey = info.tab + "|" + info.subtab + "|" + root.effectiveSettingId;
-
-        if (root.registeredSearchKey !== "" && root.registeredSearchKey !== searchKey) {
-            r.unregisterSearchItem(root.registeredSearchKey);
-        }
-        root.registeredSearchKey = searchKey;
-
-        r.registerSearchItem({
-            key: searchKey,
-            id: root.effectiveSettingId,
-            title: root.title,
-            desc: root.description,
-            tab: info.tab,
-            subtab: info.subtab,
-            icon: root.icon,
-            keywords: root.searchKeywords,
-            section: root.effectiveSection,
-            target: root,
-            unavailable: root.hiddenByConfig
-        });
+        searchAnchor.registerWithSearch();
     }
 
     function unregisterFromSearch() {
-        let r = effectiveRootObj;
-        if (!r || typeof r.unregisterSearchItem !== "function") return;
-        let keyToUnregister = root.registeredSearchKey;
-        if (!keyToUnregister || keyToUnregister === "") {
-            let info = resolveTabInfo();
-            if (root.effectiveSettingId !== "") {
-                keyToUnregister = info.tab + "|" + info.subtab + "|" + root.effectiveSettingId;
-            }
-        }
-        if (keyToUnregister && keyToUnregister !== "") {
-            r.unregisterSearchItem(keyToUnregister);
-            root.registeredSearchKey = "";
-        }
-    }
-
-    Timer {
-        id: searchRegTimer
-        interval: 10
-        repeat: false
-        onTriggered: root.registerWithSearch()
+        searchAnchor.unregisterFromSearch();
     }
 
     Component.onCompleted: {
-        searchRegTimer.restart();
         checkHighlight();
     }
     Component.onDestruction: {
         releaseRevealHolds();
-        unregisterFromSearch();
     }
-
-    onTitleChanged: searchRegTimer.restart()
-    onDescriptionChanged: searchRegTimer.restart()
-    onIconChanged: searchRegTimer.restart()
-    onSearchableChanged: searchRegTimer.restart()
-    onSearchTabChanged: searchRegTimer.restart()
-    onSearchSubTabChanged: searchRegTimer.restart()
-    onSettingIdChanged: searchRegTimer.restart()
-    onHiddenByConfigChanged: searchRegTimer.restart()
 
     readonly property var blobPlacement: {
         let child = root;
@@ -429,9 +341,11 @@ Rectangle {
     default property alias content: controlRow.data
     property alias bottomContent: bottomCol.data
 
+    readonly property bool _cardHovered: cardMaLoader.item ? cardMaLoader.item.containsMouse : false
+
     radius: root.cornerRadius
     readonly property color stateColor: {
-        let base = (root.clickable && cardMa.containsMouse) ? root.hoverColor : root.baseColor;
+        let base = (root.clickable && root._cardHovered) ? root.hoverColor : root.baseColor;
         if (root.dimmed) base = Qt.alpha(base, base.a * 0.5);
         if (root.highlightFlash > 0.001) {
             let k = root.dimmed ? 0.2 : 0.16;
@@ -457,30 +371,87 @@ Rectangle {
     Loader {
         id: rowGlassLoader
         anchors.fill: parent
-        active: !root.inBlob || root.blobPlacement.nested
+        active: ThemeBackend.liquidGlass && (!root.inBlob || root.blobPlacement.nested)
         sourceComponent: GlassFill {
             radius: root.cornerRadius
             tintColor: ThemeBackend.surface0
-            tintAmount: (root.clickable && cardMa.containsMouse ? 0.34 : 0.26) * (root.dimmed ? 0.5 : 1.0)
-            press: root.clickable && cardMa.containsMouse ? 0.2 : 0
+            tintAmount: (root.clickable && root._cardHovered ? 0.34 : 0.26) * (root.dimmed ? 0.5 : 1.0)
+            press: root.clickable && root._cardHovered ? 0.2 : 0
             Behavior on press { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
             Behavior on tintAmount { NumberAnimation { duration: 150 } }
         }
     }
 
-    MouseArea {
-        id: cardMa
+    Loader {
+        id: cardMaLoader
         anchors.fill: parent
-        enabled: root.clickable && root.enabled
-        hoverEnabled: root.clickable && root.enabled
-        cursorShape: (root.clickable && root.enabled) ? Qt.PointingHandCursor : Qt.ArrowCursor
-        acceptedButtons: Qt.LeftButton | Qt.RightButton
         z: -1
-        onClicked: function(mouse) {
-            if (mouse.button === Qt.RightButton) {
-                root.rightClicked();
-            } else {
-                root.clicked();
+        active: root.clickable && root.enabled
+        sourceComponent: MouseArea {
+            anchors.fill: parent
+            hoverEnabled: true
+            cursorShape: Qt.PointingHandCursor
+            acceptedButtons: Qt.LeftButton | Qt.RightButton
+            onClicked: function(mouse) {
+                if (mouse.button === Qt.RightButton) {
+                    root.rightClicked();
+                } else {
+                    root.clicked();
+                }
+            }
+        }
+    }
+
+    readonly property color _effectiveIconAccent: root.dimmed ? ThemeBackend.surface1 : root.iconAccentColor
+    readonly property color _effectiveIconText: root.dimmed ? ThemeBackend.subtext0 : root.iconTextColor
+    readonly property bool _useSimpleIcon: !root.iconInteractive && _effectiveIconAccent.a <= 0.02
+
+    Component {
+        id: simpleIconComp
+        Text {
+            width: root.s(root.iconSize)
+            height: root.s(root.iconSize)
+            horizontalAlignment: Text.AlignHCenter
+            verticalAlignment: Text.AlignVCenter
+            text: root.icon
+            font.family: ThemeBackend.iconFont
+            font.pixelSize: root.s(root.iconFontSize)
+            color: {
+                let tc = root._effectiveIconText;
+                return (ThemeBackend.liquidGlass && (0.2126 * tc.r + 0.7152 * tc.g + 0.0722 * tc.b) < 0.5) ? ThemeBackend.text : tc;
+            }
+            opacity: 0.5
+        }
+    }
+
+    Component {
+        id: interactiveIconComp
+        IconButton {
+            enabled: root.iconInteractive
+            size: root.s(root.iconSize)
+            cornerRadius: root.iconCornerRadius
+            buttonIcon: root.icon
+            iconFontSize: root.s(root.iconFontSize)
+            accentColor: root._effectiveIconAccent
+            textColor: root._effectiveIconText
+            onClicked: root.iconClicked()
+        }
+    }
+
+    Component {
+        id: titleOnlyMetricsComp
+        Item {
+            readonly property real minHeight: Math.ceil(tm.height + root.textSpacing + dm.height)
+            FontMetrics {
+                id: tm
+                font.family: root.fontFamily
+                font.pixelSize: root.s(root.titlePixelSize)
+                font.bold: root.titleBold
+            }
+            FontMetrics {
+                id: dm
+                font.family: root.fontFamily
+                font.pixelSize: root.s(root.descriptionPixelSize)
             }
         }
     }
@@ -512,16 +483,7 @@ Rectangle {
                 Layout.preferredWidth: active ? root.s(root.iconSize) : 0
                 Layout.preferredHeight: active ? root.s(root.iconSize) : 0
                 Layout.alignment: Qt.AlignVCenter
-                sourceComponent: IconButton {
-                    enabled: root.iconInteractive
-                    size: root.s(root.iconSize)
-                    cornerRadius: root.iconCornerRadius
-                    buttonIcon: root.icon
-                    iconFontSize: root.s(root.iconFontSize)
-                    accentColor: root.dimmed ? ThemeBackend.surface1 : root.iconAccentColor
-                    textColor: root.dimmed ? ThemeBackend.subtext0 : root.iconTextColor
-                    onClicked: root.iconClicked()
-                }
+                sourceComponent: root._useSimpleIcon ? simpleIconComp : interactiveIconComp
             }
 
             Loader {
@@ -535,15 +497,25 @@ Rectangle {
 
             ColumnLayout {
                 id: textCol
+                readonly property bool titleOnly: root.effectiveDescription === ""
                 visible: !leftCustomLoader.active && (root.title !== "" || root.effectiveDescription !== "" || titleBadgeLoader.active)
                 Layout.fillWidth: true
                 Layout.minimumWidth: 0
+                Layout.minimumHeight: titleOnly && titleOnlyMetricsLoader.item ? titleOnlyMetricsLoader.item.minHeight : 0
                 Layout.alignment: Qt.AlignVCenter
                 spacing: root.textSpacing
+
+                Loader {
+                    id: titleOnlyMetricsLoader
+                    active: textCol.titleOnly
+                    visible: false
+                    sourceComponent: titleOnlyMetricsComp
+                }
 
                 RowLayout {
                     layoutDirection: I18n.layoutDirection
                     Layout.fillWidth: true
+                    Layout.fillHeight: textCol.titleOnly
                     spacing: root.s(6)
                     visible: root.title !== "" || titleBadgeLoader.active
 
@@ -631,14 +603,16 @@ Rectangle {
         visible: root.blobDividerVisible
     }
 
-    MouseArea {
-        id: unavailableBlocker
+    Loader {
+        id: unavailableBlockerLoader
         anchors.fill: parent
         z: 50
-        visible: root.dimmed
-        enabled: root.dimmed
-        hoverEnabled: true
-        acceptedButtons: Qt.AllButtons
-        cursorShape: Qt.ForbiddenCursor
+        active: root.dimmed
+        sourceComponent: MouseArea {
+            anchors.fill: parent
+            hoverEnabled: true
+            acceptedButtons: Qt.AllButtons
+            cursorShape: Qt.ForbiddenCursor
+        }
     }
 }

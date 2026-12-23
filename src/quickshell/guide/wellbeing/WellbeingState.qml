@@ -13,10 +13,10 @@ GuideTab {
     property alias weekAppListModel: weekAppListModel
     property alias weekListModel: weekListModel
 
-    readonly property color textMain: ThemeBackend.liquidGlass ? "#ffffff" : ThemeBackend.text
-    readonly property color textSub: ThemeBackend.liquidGlass ? "#ffffff" : ThemeBackend.subtext0
-    readonly property color textDim: ThemeBackend.liquidGlass ? "#ffffff" : ThemeBackend.overlay0
-    readonly property color textAccent: ThemeBackend.liquidGlass ? "#ffffff" : ThemeBackend.mauve
+    readonly property color textMain: ThemeBackend.text
+    readonly property color textSub: ThemeBackend.subtext0
+    readonly property color textDim: ThemeBackend.overlay0
+    readonly property color textAccent: ThemeBackend.mauve
 
     readonly property var monthNames: [
         I18n.t("guide.wellbeing.months.january"),
@@ -86,7 +86,9 @@ GuideTab {
         NumberAnimation { duration: 850; easing.type: Easing.OutQuint }
     }
     onTotalSecondsChanged: {
-        animatedTotalSeconds = totalSeconds;
+        if (Math.floor(totalSeconds / 60) !== Math.floor(animatedTotalSeconds / 60) || animatedTotalSeconds === 0 || totalSeconds === 0) {
+            animatedTotalSeconds = totalSeconds;
+        }
     }
 
     property real weekViewFocus: tabRoot.isWeekView && !tabRoot.isSettingsView ? 1.0 : 0.0
@@ -140,13 +142,71 @@ GuideTab {
         }
     }
 
+    property var _resolvedAppCache: ({})
+    property var _pendingWeekApps: null
+    property var _pendingWeekHeatmap: null
+
+    onIsWeekViewChanged: {
+        if (isWeekView) {
+            flushPendingWeekData();
+        }
+    }
+
+    function flushPendingWeekData() {
+        if (_pendingWeekApps !== null) {
+            tabRoot.weekAppsData = tabRoot.enrichApps(_pendingWeekApps);
+            syncWeekAppsModel();
+            _pendingWeekApps = null;
+        }
+        if (_pendingWeekHeatmap !== null) {
+            applyWeekHeatmap(_pendingWeekHeatmap);
+            _pendingWeekHeatmap = null;
+        }
+    }
+
+    function applyWeekHeatmap(hm) {
+        tabRoot.weekHeatmapData = hm || [[],[],[],[],[],[],[]];
+        let mwh = 1;
+        let hourSums = new Array(24).fill(0);
+
+        for (let i = 0; i < 7; i++) {
+            if (!tabRoot.weekHeatmapData[i]) continue;
+            for (let j = 0; j < 24; j++) {
+                if (tabRoot.weekHeatmapData[i][j] > mwh) mwh = tabRoot.weekHeatmapData[i][j];
+                hourSums[j] += tabRoot.weekHeatmapData[i][j];
+            }
+        }
+        tabRoot.maxWeekHour = mwh;
+
+        let max2HourVal = -1;
+        let peakStart = 0;
+        for (let h = 0; h < 23; h++) {
+            let current2H = hourSums[h] + hourSums[h+1];
+            if (current2H > max2HourVal) {
+                max2HourVal = current2H;
+                peakStart = h;
+            }
+        }
+
+        if (max2HourVal > 0) {
+            tabRoot.peakUsageHours = ScreenTime.formatHour(peakStart) + " - " + ScreenTime.formatHour(peakStart + 2);
+        } else {
+            tabRoot.peakUsageHours = I18n.t("guide.wellbeing.not_available");
+        }
+    }
+
     function resolveApp(appClass, fallbackName) {
         if (!appClass) return { class: appClass, name: fallbackName || appClass, icon: "" };
-        let entry = DesktopEntries.heuristicLookup(appClass);
-        if (entry) {
-            return { class: appClass, name: entry.name || fallbackName || appClass, icon: entry.icon || "" };
+        let cached = _resolvedAppCache[appClass];
+        if (cached) {
+            return { class: appClass, name: cached.name || fallbackName || appClass, icon: cached.icon };
         }
-        return { class: appClass, name: fallbackName || appClass, icon: "" };
+        let entry = DesktopEntries.heuristicLookup(appClass);
+        let res = entry
+            ? { name: entry.name || "", icon: entry.icon || "" }
+            : { name: "", icon: "" };
+        _resolvedAppCache[appClass] = res;
+        return { class: appClass, name: res.name || fallbackName || appClass, icon: res.icon };
     }
 
     function enrichApps(list) {
@@ -224,14 +284,6 @@ GuideTab {
         if (visible) activateTab();
     }
 
-    function formatHour(hour) {
-        let h = ((hour % 24) + 24) % 24;
-        let ampm = h >= 12 ? I18n.t("guide.wellbeing.pm") : I18n.t("guide.wellbeing.am");
-        let h12 = h % 12;
-        h12 = h12 ? h12 : 12;
-        return h12 + ' ' + ampm;
-    }
-
     function updateFromData(data) {
         tabRoot.selectedDateStr = data.selected_date;
         tabRoot.totalSeconds = data.total || 0;
@@ -245,39 +297,18 @@ GuideTab {
         tabRoot.topApps = tabRoot.enrichApps(data.apps || []);
         syncAppsModel();
 
-        tabRoot.weekAppsData = tabRoot.enrichApps(data.week_apps || []);
-        syncWeekAppsModel();
+        if (tabRoot.isWeekView || tabRoot.weekViewFocus > 0.001) {
+            tabRoot.weekAppsData = tabRoot.enrichApps(data.week_apps || []);
+            syncWeekAppsModel();
+            applyWeekHeatmap(data.week_heatmap);
+            _pendingWeekApps = null;
+            _pendingWeekHeatmap = null;
+        } else {
+            _pendingWeekApps = data.week_apps || [];
+            _pendingWeekHeatmap = data.week_heatmap || [[],[],[],[],[],[],[]];
+        }
 
         tabRoot.allKnownApps = tabRoot.enrichApps(data.all_known_apps || []);
-
-        tabRoot.weekHeatmapData = data.week_heatmap || [[],[],[],[],[],[],[]];
-        let mwh = 1;
-        let hourSums = new Array(24).fill(0);
-
-        for (let i = 0; i < 7; i++) {
-            if (!tabRoot.weekHeatmapData[i]) continue;
-            for (let j = 0; j < 24; j++) {
-                if (tabRoot.weekHeatmapData[i][j] > mwh) mwh = tabRoot.weekHeatmapData[i][j];
-                hourSums[j] += tabRoot.weekHeatmapData[i][j];
-            }
-        }
-        tabRoot.maxWeekHour = mwh;
-
-        let max2HourVal = -1;
-        let peakStart = 0;
-        for (let h = 0; h < 23; h++) {
-            let current2H = hourSums[h] + hourSums[h+1];
-            if (current2H > max2HourVal) {
-                max2HourVal = current2H;
-                peakStart = h;
-            }
-        }
-
-        if (max2HourVal > 0) {
-            tabRoot.peakUsageHours = tabRoot.formatHour(peakStart) + " - " + tabRoot.formatHour(peakStart + 2);
-        } else {
-            tabRoot.peakUsageHours = I18n.t("guide.wellbeing.not_available");
-        }
 
         let parsedWeek = data.week || [];
         if (JSON.stringify(tabRoot.weekData) !== JSON.stringify(parsedWeek)) {
@@ -292,20 +323,23 @@ GuideTab {
         }
 
         tabRoot.hourlyCleared = false;
-        tabRoot.hourlyData = data.hourly || new Array(48).fill(0);
-        let currentMaxHour = 1;
-        for(let i=0; i<48; i++) {
-            if (tabRoot.hourlyData[i] > currentMaxHour) currentMaxHour = tabRoot.hourlyData[i];
+        let rawHourly = data.hourly || new Array(48).fill(0);
+        if (tabRoot.selectedAppClass !== "" || tabRoot.appViewFocus > 0.001) {
+            tabRoot.hourlyData = rawHourly;
+            let currentMaxHour = 1;
+            for (let i = 0; i < 48; i++) {
+                if (rawHourly[i] > currentMaxHour) currentMaxHour = rawHourly[i];
+            }
+            tabRoot.maxHourlyTotal = currentMaxHour;
         }
-        tabRoot.maxHourlyTotal = currentMaxHour;
 
         let bestHour = -1;
         let bestVal = 0;
         for (let h = 0; h < 24; h++) {
-            let v = (tabRoot.hourlyData[h * 2] || 0) + (tabRoot.hourlyData[h * 2 + 1] || 0);
+            let v = (rawHourly[h * 2] || 0) + (rawHourly[h * 2 + 1] || 0);
             if (v > bestVal) { bestVal = v; bestHour = h; }
         }
-        tabRoot.peakHourToday = bestHour >= 0 ? (tabRoot.formatHour(bestHour) + " - " + tabRoot.formatHour(bestHour + 1)) : I18n.t("guide.wellbeing.not_available");
+        tabRoot.peakHourToday = bestHour >= 0 ? (ScreenTime.formatHour(bestHour) + " - " + ScreenTime.formatHour(bestHour + 1)) : I18n.t("guide.wellbeing.not_available");
 
         let wk = 0;
         for (let i = 0; i < tabRoot.weekData.length; i++) wk += tabRoot.weekData[i].total || 0;
@@ -331,11 +365,20 @@ GuideTab {
     }
 
     property bool liveReadPending: false
+    readonly property bool watchLiveFile: tabRoot.isTodaySelected && tabRoot.visible && tabRoot.selectedAppClass === ""
 
     FileView {
         id: liveFileReader
         path: tabRoot.stateFilePath
+        watchChanges: tabRoot.watchLiveFile
+        printErrors: false
+        onFileChanged: {
+            if (!tabRoot.watchLiveFile) return;
+            tabRoot.liveReadPending = true;
+            liveFileReader.reload();
+        }
         onLoaded: {
+            liveRetryTimer.stop();
             if (!tabRoot.liveReadPending) return;
             tabRoot.liveReadPending = false;
             let raw = liveFileReader.text().trim();
@@ -349,12 +392,25 @@ GuideTab {
                 tabRoot.lastLiveRaw = "";
             }
         }
-        onLoadFailed: tabRoot.liveReadPending = false
+        onLoadFailed: {
+            tabRoot.liveReadPending = false;
+            if (tabRoot.watchLiveFile) liveRetryTimer.restart();
+        }
     }
 
     Timer {
-        interval: tabRoot.selectedAppClass === "" ? 1000 : 15000
-        running: tabRoot.isTodaySelected && tabRoot.visible
+        id: liveRetryTimer
+        interval: 2000
+        onTriggered: {
+            if (!tabRoot.watchLiveFile) return;
+            tabRoot.liveReadPending = true;
+            liveFileReader.reload();
+        }
+    }
+
+    Timer {
+        interval: 15000
+        running: tabRoot.isTodaySelected && tabRoot.visible && tabRoot.selectedAppClass !== ""
         repeat: true
         onTriggered: tabRoot.requestDataUpdate()
     }
@@ -369,7 +425,7 @@ GuideTab {
                 try {
                     let data = JSON.parse(raw);
                     tabRoot.updateFromData(data);
-                } catch(e) {}
+                } catch (e) { console.warn("WellbeingState: parsing live usage failed", e); }
             }
         }
     }
@@ -577,7 +633,7 @@ GuideTab {
             let a = allKnownApps[i];
             add(a.class, a.name, a.icon, a.class);
         }
-        if (typeof DesktopEntries !== "undefined" && DesktopEntries.applications && DesktopEntries.applications.values) {
+        if (DesktopEntries.applications && DesktopEntries.applications.values) {
             let entries = DesktopEntries.applications.values;
             for (let i = 0; i < entries.length; i++) {
                 let e = entries[i];
@@ -591,9 +647,7 @@ GuideTab {
     }
 
     function iconSource(ic) {
-        if (!ic) return "";
-        if (ic.startsWith("file://") || ic.startsWith("image://") || ic.startsWith("http://") || ic.startsWith("https://")) return ic;
-        return ic.startsWith("/") ? "file://" + ic : "image://icon/" + ic;
+        return AppMatcher.iconSource(ic);
     }
 
     function appInfo(appClass) {

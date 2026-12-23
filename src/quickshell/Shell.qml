@@ -1,15 +1,23 @@
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import "reusables"
 import "widgets"
-import "plugins"
 import "notifications/weather"
 import "notifications/battery"
 
 ShellRoot {
-    readonly property bool performanceMode: !!(Config.getSetting("general", {}).performance)
-    readonly property bool quickactionsEnabled: Config.getSetting("general", {}).quickactions !== false
-    readonly property bool dockEnabled: Config.getSetting("dock", {}).enabled !== false
+    id: shellRoot
+
+    readonly property bool performanceMode: !!(Config.getSetting("general.performance", false))
+    readonly property bool quickactionsEnabled: Config.getSetting("general.quickactions", true) !== false
+    readonly property bool dockEnabled: Config.getSetting("dock.enabled", true) !== false
+    readonly property bool bluetoothPairingAgentEnabled: Config.getSetting("network.bluetooth.pairingAgent", true) !== false
+    readonly property bool focusTimerLoaded: FocusTimer.stateLoaded
+
+    onBluetoothPairingAgentEnabledChanged: {
+        if (!bluetoothPairingAgentEnabled) btAgentRestartTimer.stop();
+    }
 
     Connections {
         target: Quickshell
@@ -43,6 +51,11 @@ ShellRoot {
         function deactivate(): void {
             if (screenshotLoader.item) screenshotLoader.item.deactivate();
         }
+
+        function colorPicker(img: string, targetMon: string): void {
+            let overlay = ensureScreenshotOverlay();
+            if (overlay) overlay.toggleColorPicker(img, targetMon);
+        }
     }
 
     Main {}
@@ -51,12 +64,32 @@ ShellRoot {
     WidgetRedactor {}
     LockRedactor {}
 
-    Launcher {}
-    Clipboard {}    
-    Dashboard {}
+    IdleLazyLoader {
+        wanted: LauncherController.isVisible
+        Launcher {}
+    }
+    IdleLazyLoader {
+        wanted: ClipboardController.isVisible
+        Clipboard {}
+    }
+    IdleLazyLoader {
+        wanted: DashboardController.isVisible
+        Dashboard {}
+    }
 
-    Polkit {}
+    LazyLoader {
+        active: PolkitService.isActive
+        Polkit {}
+    }
     WellbeingLimitOverlay {}
+    LazyLoader {
+        active: WhatsNew.isOpen
+        WhatsNewPopup {}
+    }
+    LazyLoader {
+        active: CommunityPresets.popupOpen
+        PresetInstallPopup {}
+    }
     PopoutManager {}
 
     Loader {
@@ -64,9 +97,26 @@ ShellRoot {
         sourceComponent: Dock {}
     }
 
-    Idle {}
-    PluginWindows {}
-    PluginIpc {}
+    Idle {
+        id: idleService
+        Component.onCompleted: ShellRouter.registerIdle(idleService)
+        Component.onDestruction: ShellRouter.unregisterIdle(idleService)
+    }
+
+    Process {
+        id: btAgentProc
+        running: shellRoot.bluetoothPairingAgentEnabled && !btAgentRestartTimer.running
+        command: ["serpantinum-core", "bluetooth", "agent"]
+        onExited: {
+            if (shellRoot.bluetoothPairingAgentEnabled) btAgentRestartTimer.restart();
+        }
+    }
+
+    Timer {
+        id: btAgentRestartTimer
+        interval: 10000
+        repeat: false
+    }
     Variants {
         model: performanceMode ? [] : Quickshell.screens
         delegate: WidgetLoader {
@@ -92,6 +142,10 @@ ShellRoot {
         SysNotif.checkBattery();
         WeatherAlerts.isQuietNow();
         GovAlerts.refresh();
-        PluginManager.start();
+        DailyPing.start();
+        Updater.start();
+        CommunityPresets.registerUrlHandler();
     }
+
+    Component.onDestruction: Config.flushOnExit()
 }

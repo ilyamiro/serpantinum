@@ -4,7 +4,7 @@ import Quickshell
 import Quickshell.Hyprland
 import "../../"
 
-Item {
+RefCountedService {
     id: root
 
     property string appClass: "Desktop"
@@ -14,6 +14,22 @@ Item {
     readonly property string displayText: appTitle !== "" ? appTitle : appClass
     readonly property bool isFocused: displayText !== ""
 
+    property bool hyprlandEmpty: false
+
+    onActivated: {
+        Compositor.subscribe();
+        if (Compositor.name === "hyprland" && typeof Hyprland !== "undefined") {
+            root.hyprlandEmpty = false;
+            _syncHyprlandToplevelTarget();
+            Hyprland.refreshToplevels();
+        }
+        update();
+    }
+
+    onDeactivated: {
+        hyprlandToplevelConn.target = null;
+        Compositor.unsubscribe();
+    }
 
     function setWindow(cls, title) {
         cls = String(cls || "").trim();
@@ -33,8 +49,6 @@ Item {
         root.appClass = "Desktop";
     }
 
-    property bool hyprlandEmpty: false
-
     function updateHyprland() {
         let t = Hyprland.activeToplevel;
         if (root.hyprlandEmpty || !t || !t.address) {
@@ -43,7 +57,7 @@ Item {
         }
         let ipc = t.lastIpcObject || {};
         let cls = ipc.initialClass || ipc["class"] || (t.wayland ? t.wayland.appId : "");
-        let title = ipc.initialTitle || ipc.title || t.title;
+        let title = t.title || ipc.title || ipc.initialTitle;
         setWindow(cls, title);
     }
 
@@ -101,9 +115,17 @@ Item {
         else setDesktop();
     }
 
+    function _syncHyprlandToplevelTarget() {
+        let raw = (Compositor.name === "hyprland" && typeof Hyprland !== "undefined") ? Hyprland.activeToplevel : null;
+        let t = (raw !== undefined && raw !== null) ? raw : null;
+        if (hyprlandToplevelConn.target !== t) hyprlandToplevelConn.target = t;
+    }
+
     Connections {
-        target: Compositor.name === "hyprland" ? Hyprland : null
+        target: (Compositor.name === "hyprland" && typeof Hyprland !== "undefined") ? Hyprland : null
+        enabled: root.active
         function onActiveToplevelChanged() {
+            root._syncHyprlandToplevelTarget();
             Hyprland.refreshToplevels();
             root.updateHyprland();
         }
@@ -115,36 +137,45 @@ Item {
     }
 
     Connections {
-        target: Compositor.name === "hyprland" ? Hyprland.activeToplevel : null
+        id: hyprlandToplevelConn
+        target: null
+        enabled: root.active
         function onLastIpcObjectChanged() { root.updateHyprland(); }
         function onTitleChanged() { root.updateHyprland(); }
     }
 
     Connections {
         target: Compositor.name === "niri" ? NiriState : null
+        enabled: root.active
         function onWindowsUpdated() { root.updateNiri(); }
     }
 
     Connections {
         target: Compositor.name === "sway" ? SwayState : null
+        enabled: root.active
         function onWindowsUpdated() { root.updateSway(); }
     }
 
     Connections {
         target: Compositor.name === "mango" ? MangoState : null
+        enabled: root.active
         function onClientsUpdated() { root.updateMango(); }
     }
 
     Connections {
         target: Compositor.name === "umbriel" ? UmbrielState : null
+        enabled: root.active
         function onWindowsUpdated() { root.updateUmbriel(); }
     }
 
     Component.onCompleted: {
-        if (Compositor.name === "niri") NiriState.subscribe();
-        else if (Compositor.name === "mango") MangoState.subscribeClients();
-        else if (Compositor.name === "umbriel") UmbrielState.subscribeClients();
-        else if (Compositor.name === "sway") SwayState.subscribeWindows();
-        update();
+        if (root.active) {
+            _syncHyprlandToplevelTarget();
+            update();
+        }
+    }
+
+    Component.onDestruction: {
+        hyprlandToplevelConn.target = null;
     }
 }

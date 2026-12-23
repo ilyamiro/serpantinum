@@ -23,7 +23,7 @@ Item {
     property color handleHoverColor: Qt.lighter(waveColor, 1.15)
 
     function s(val) {
-        return (typeof Scaler !== "undefined") ? Scaler.s(val) : val;
+        return Scaler.s(val);
     }
 
     property real handleSize: height < 30 ? Math.max(8, Math.min(14, height * 0.75)) : bar.s(17)
@@ -54,16 +54,18 @@ Item {
 
     readonly property real progressX: pad + shownFraction * (width - 2 * pad)
 
-    // sin(phase * mult) with mult 1.0, 2.2 and their halves repeats every 20 pi,
-    // so the phase loops over 10 cycles without a jump.
     property real phase: 0
-    NumberAnimation on phase {
-        running: bar.active
-        paused: running && !(bar.playing || bar.ampFactor > 0.001)
-        from: 0
-        to: Math.PI * 20
-        duration: bar.cycleMs * 10
-        loops: Animation.Infinite
+    property real _frameAccum: 0
+    FrameAnimation {
+        running: bar.active && bar.visible && (bar.playing || bar.ampFactor > 0.001)
+        onTriggered: {
+            bar._frameAccum += Math.min(frameTime, 0.1);
+            if (bar._frameAccum < 0.015) return;
+            let dt = bar._frameAccum;
+            bar._frameAccum = 0;
+            let period = Math.max(1, bar.cycleMs);
+            bar.phase = (bar.phase + dt * (Math.PI * 2000.0 / period)) % (Math.PI * 20);
+        }
     }
 
     property real startTaperMax: height < 30 ? 32 : bar.s(64)
@@ -71,13 +73,12 @@ Item {
     readonly property real trackWidth: Math.max(10, bar.width - 2 * bar.pad)
     readonly property real baseLen: (trackWidth > 0 ? (trackWidth / 3.0) : bar.s(65))
 
-    // Drawn by assets/shaders/seekbar_wave.frag: the track, two wave layers and the progress line.
     ShaderEffect {
         id: wave
         anchors.fill: parent
 
-        opacity: (bar.isDragging || mouseArea.containsMouse) ? 1.0 : (bar.playing ? 1.0 : 0.55)
-        Behavior on opacity {
+        property real trackDim: (bar.isDragging || mouseArea.containsMouse || bar.playing) ? 1.0 : 0.55
+        Behavior on trackDim {
             NumberAnimation { duration: 400; easing.type: Easing.OutQuad }
         }
 
@@ -88,7 +89,7 @@ Item {
         property real endX: Math.max(bar.pad, bar.progressX)
         property real strokeWidth: bar.strokeWidth
         property real amplitude: bar.amplitude * bar.liveAmp
-        property real trackAlpha: bar.trackAlpha
+        property real trackAlpha: bar.trackAlpha * trackDim
         property real startTaper: bar.startTaperMax
         property real phase: bar.phase
         property vector4d shape0: Qt.vector4d(0.65, 0.50, bar.s(130) * bar.scaleFactor, bar.baseLen * 1.75)
@@ -116,7 +117,7 @@ Item {
             ColorAnimation { duration: 150 }
         }
 
-        layer.enabled: true
+        layer.enabled: bar.active && bar.visible && width > 0 && height > 0
         layer.effect: MultiEffect {
             shadowEnabled: true
             shadowColor: "#000000"

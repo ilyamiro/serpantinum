@@ -10,19 +10,8 @@ Item {
     id: audioView
     required property var root
     property alias balanceSlider: balanceSlider
-    anchors.top: parent.top
-    anchors.bottom: parent.bottom
-    width: parent.width
-    x: {
-        if (root.bottomSectionSwitch.currentIndex === 1) return 0;
-        return root.bottomSectionSwitch.currentIndex < 1 ? parent.width + root.s(24) : -parent.width - root.s(24);
-    }
-    opacity: root.bottomSectionSwitch.currentIndex === 1 ? 1.0 : 0.0
-    visible: opacity > 0.0
+    anchors.fill: parent
     clip: true
-
-    Behavior on x { NumberAnimation { duration: 400; easing.type: Easing.OutQuart } }
-    Behavior on opacity { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
 
     ColumnLayout {
         anchors.top: parent.top
@@ -95,6 +84,7 @@ Item {
                     }
                 }
 
+                    onValueChanged: root.liveBalance = value
                     onPressedChanged: if (!pressed) root.setBalance(value)
 
                     background: Rectangle {
@@ -130,7 +120,7 @@ Item {
                                 height: balanceFillRect.height
                                 radius: balanceFillRect.radius
                                 forceClear: true
-                                tintColor: ThemeBackend.mauve
+                                tintColor: Festive.decorations ? Festive.green : ThemeBackend.mauve
                                 tintAmount: 0.6
                                 tintStrength: 1.0
                                 press: balanceSlider.pressed ? 0.5 : (balanceSlider.hovered ? 0.2 : 0)
@@ -144,12 +134,13 @@ Item {
                                 width: parent.width + height / 2
                                 height: parent.height
                                 radius: height / 2
+                                readonly property color fillAccent: Festive.decorations ? Festive.green : (ThemeBackend.mauve || "#cba6f7")
 
                                 gradient: Gradient {
                                     orientation: Gradient.Horizontal
-                                    GradientStop { position: 0.0; color: balanceSlider.value < 0 ? Qt.lighter(ThemeBackend.mauve || "#cba6f7", 1.10) : (ThemeBackend.mauve || "#cba6f7") }
-                                    GradientStop { position: 0.5; color: Qt.lighter(ThemeBackend.mauve || "#cba6f7", 1.05) }
-                                    GradientStop { position: 1.0; color: balanceSlider.value < 0 ? (ThemeBackend.mauve || "#cba6f7") : Qt.lighter(ThemeBackend.mauve || "#cba6f7", 1.10) }
+                                    GradientStop { position: 0.0; color: balanceSlider.value < 0 ? Qt.lighter(balanceFillRect.fillAccent, 1.10) : balanceFillRect.fillAccent }
+                                    GradientStop { position: 0.5; color: Qt.lighter(balanceFillRect.fillAccent, 1.05) }
+                                    GradientStop { position: 1.0; color: balanceSlider.value < 0 ? balanceFillRect.fillAccent : Qt.lighter(balanceFillRect.fillAccent, 1.10) }
                                 }
                             }
                         }
@@ -157,20 +148,21 @@ Item {
 
                     handle: Rectangle {
                         id: balanceHandle
+                        readonly property color handleAccent: Festive.decorations ? Festive.red : (ThemeBackend.mauve || "#cba6f7")
                         x: balanceSlider.leftPadding + balanceSlider.visualPosition * (balanceSlider.availableWidth - width)
                         y: balanceSlider.topPadding + balanceSlider.availableHeight / 2 - height / 2
                         width: balanceSlider.handleSize
                         height: balanceSlider.handleSize
                         radius: height / 2
                         color: balanceHandleGlass.active ? "transparent" : (balanceSlider.pressed
-                            ? Qt.lighter(ThemeBackend.mauve || "#cba6f7", 1.30)
-                            : (balanceSlider.hovered ? Qt.lighter(ThemeBackend.mauve || "#cba6f7", 1.15) : (ThemeBackend.mauve || "#cba6f7")))
+                            ? Qt.lighter(handleAccent, 1.30)
+                            : (balanceSlider.hovered ? Qt.lighter(handleAccent, 1.15) : handleAccent))
 
                         GlassFill {
                             id: balanceHandleGlass
                             anchors.fill: parent
                             radius: parent.radius
-                            tintColor: ThemeBackend.mauve
+                            tintColor: balanceHandle.handleAccent
                             tintAmount: 0.45
                             shadow: 1
                             press: balanceSlider.pressed ? 1 : (balanceSlider.hovered ? 0.3 : 0)
@@ -206,18 +198,18 @@ Item {
                 Text {
                     text: Math.abs(balanceSlider.value) >= 0.995
                         ? (balanceSlider.value < 0
-                            ? (typeof I18n !== "undefined" ? I18n.t("music.audio.left_only", "Left only") : "Left only")
-                            : (typeof I18n !== "undefined" ? I18n.t("music.audio.right_only", "Right only") : "Right only"))
+                            ? (I18n.t("music.audio.left_only", "Left only"))
+                            : (I18n.t("music.audio.right_only", "Right only")))
                         : (Math.abs(balanceSlider.value) < 0.005
-                            ? (typeof I18n !== "undefined" ? I18n.t("music.audio.centered", "Centered") : "Centered")
+                            ? (I18n.t("music.audio.centered", "Centered"))
                             : (Math.abs(balanceSlider.value) < 0.25
                                 ? (balanceSlider.value < 0
-                                    ? (typeof I18n !== "undefined" ? I18n.t("music.audio.left_slightly_favored", "Slightly left favored") : "Slightly left favored")
-                                    : (typeof I18n !== "undefined" ? I18n.t("music.audio.right_slightly_favored", "Slightly right favored") : "Slightly right favored"))
+                                    ? (I18n.t("music.audio.left_slightly_favored", "Slightly left favored"))
+                                    : (I18n.t("music.audio.right_slightly_favored", "Slightly right favored")))
                                 : (balanceSlider.value < 0
-                                    ? (typeof I18n !== "undefined" ? I18n.t("music.audio.left_favored", "Left favored") : "Left favored")
-                                    : (typeof I18n !== "undefined" ? I18n.t("music.audio.right_favored", "Right favored") : "Right favored"))))
-                    color: ThemeBackend.mauve || "#cba6f7"
+                                    ? (I18n.t("music.audio.left_favored", "Left favored"))
+                                    : (I18n.t("music.audio.right_favored", "Right favored")))))
+                    color: Festive.decorations ? Festive.green : (ThemeBackend.mauve || "#cba6f7")
                     font.family: ThemeBackend.fontFamily
                     font.pixelSize: root.s(11.5)
                     font.bold: true
@@ -243,8 +235,8 @@ Item {
 
             Repeater {
                 model: [
-                    { key: "mono", label: typeof I18n !== "undefined" ? I18n.t("music.audio.mono", "Mono audio") : "Mono audio" },
-                    { key: "swap", label: typeof I18n !== "undefined" ? I18n.t("music.audio.swap", "Swap L/R") : "Swap L/R" }
+                    { key: "mono", label: I18n.t("music.audio.mono", "Mono audio")},
+                    { key: "swap", label: I18n.t("music.audio.swap", "Swap L/R")}
                 ]
 
                 delegate: SettingsRow {
@@ -267,10 +259,12 @@ Item {
                         Layout.preferredHeight: root.s(24)
                         horizontalPadding: 0
                         checked: root.eqData[modelData.key] === true
-                        accentColor: ThemeBackend.mauve || "#cba6f7"
-                        baseColor: Qt.alpha(ThemeBackend.surface2 || "#585b70", ThemeBackend.elementOpacity)
-                        handleColor: ThemeBackend.base || "#1e1e2e"
-                        handleOffColor: ThemeBackend.text || "#cdd6f4"
+                        accentColor: Festive.decorations ? Festive.green : (ThemeBackend.mauve || "#cba6f7")
+                        baseColor: Festive.decorations
+                            ? Qt.alpha(Qt.darker(Festive.red, 1.7), ThemeBackend.elementOpacity)
+                            : Qt.alpha(ThemeBackend.surface2 || "#585b70", ThemeBackend.elementOpacity)
+                        handleColor: Festive.decorations ? Festive.cream : (ThemeBackend.base || "#1e1e2e")
+                        handleOffColor: Festive.decorations ? Festive.cream : (ThemeBackend.text || "#cdd6f4")
                         onToggled: checked => root.setAudioFlag(modelData.key, checked)
 
                         Connections {
@@ -290,7 +284,7 @@ Item {
             opacity: root.audioIntroDynamics
             transform: Translate { y: root.s(14) * (1 - root.audioIntroDynamics) }
             baseColor: Qt.alpha(ThemeBackend.surface0 || "#313244", ThemeBackend.elementOpacity)
-            title: typeof I18n !== "undefined" ? I18n.t("music.audio.dynamic_range", "Dynamic range") : "Dynamic range"
+            title: I18n.t("music.audio.dynamic_range", "Dynamic range")
             titlePixelSize: 12
             titleBold: true
             verticalPadding: root.s(9)
@@ -302,16 +296,16 @@ Item {
                 Layout.preferredWidth: root.s(210)
                 Layout.preferredHeight: root.s(28)
                 options: [
-                    typeof I18n !== "undefined" ? I18n.t("music.audio.off", "Off") : "Off",
-                    typeof I18n !== "undefined" ? I18n.t("music.audio.balanced", "Balanced") : "Balanced",
-                    typeof I18n !== "undefined" ? I18n.t("music.audio.night", "Night") : "Night"
+                    I18n.t("music.audio.off", "Off"),
+                    I18n.t("music.audio.balanced", "Balanced"),
+                    I18n.t("music.audio.night", "Night")
                 ]
                 currentIndex: String(root.eqData.dynamics || "off") === "night" ? 2
                     : (String(root.eqData.dynamics || "off") === "balanced" ? 1 : 0)
-                accentColor: ThemeBackend.mauve || "#cba6f7"
+                accentColor: Festive.decorations ? Festive.green : (ThemeBackend.mauve || "#cba6f7")
                 baseColor: Qt.alpha(ThemeBackend.surface2 || "#585b70", ThemeBackend.elementOpacity)
                 textColor: ThemeBackend.subtext0 || "#a6adc8"
-                activeTextColor: ThemeBackend.base || "#1e1e2e"
+                activeTextColor: Festive.decorations ? Festive.cream : (ThemeBackend.base || "#1e1e2e")
                 cornerRadius: ThemeBackend.borderRadius
                 fontPixelSize: root.s(10.5)
                 minFontPixelSize: root.s(7)

@@ -8,14 +8,21 @@ FilePicker {
 
     preferredWidth: Scaler.s(1180)
     previewWidth: Scaler.s(440)
-    titleText: typeof I18n !== "undefined" ? I18n.t("guide.file_picker.title") : "Choose image"
-    nameFilters: ["*.png", "*.jpg", "*.jpeg", "*.webp", "*.svg", "*.gif"]
+    titleText: videoOnly
+        ? (I18n.t("guide.file_picker.video_title", "Choose video"))
+        : (I18n.t("guide.file_picker.title"))
+    fileIcon: videoOnly ? "󰕧" : "󰋩"
+    property bool allowVideo: false
+    property bool videoOnly: false
+    property var imageFilters: ["*.png", "*.jpg", "*.jpeg", "*.webp", "*.svg", "*.gif"]
+    readonly property var videoFilters: ["*.mp4", "*.mkv", "*.webm", "*.mov"]
+    nameFilters: videoOnly ? videoFilters : (allowVideo ? imageFilters.concat(videoFilters) : imageFilters)
     showPreview: true
-    
-    places: [
-        { name: typeof I18n !== "undefined" ? I18n.t("guide.file_picker.places.home") : "Home", icon: "󰋜", path: "file://" + (Quickshell.env("HOME") || "") },
-        { name: typeof I18n !== "undefined" ? I18n.t("guide.file_picker.places.downloads") : "Downloads", icon: "󰇚", path: "file://" + (Quickshell.env("HOME") || "") + "/Downloads" },
-        { name: typeof I18n !== "undefined" ? I18n.t("guide.file_picker.places.pictures") : "Pictures", icon: "󰋩", path: "file://" + (Quickshell.env("HOME") || "") + "/Pictures" }
+
+    extraPlaces: videoOnly ? [
+        { name: I18n.t("guide.file_picker.places.videos", "Videos"), icon: "󰕧", path: "file://" + Caching.xdgVideosDir }
+    ] : [
+        { name: I18n.t("guide.file_picker.places.pictures", "Pictures"), icon: "󰋩", path: "file://" + Caching.xdgPicturesDir }
     ]
 
     property bool showCircleMask: false
@@ -49,7 +56,7 @@ FilePicker {
                 BoundedImage {
                     anchors.fill: parent
                     visible: !imagePickerRoot.selectedIsVideo
-                    source: imagePickerRoot.selectedFilePath !== "" && !imagePickerRoot.selectedIsVideo ? "file://" + imagePickerRoot.selectedFilePath : ""
+                    source: imagePickerRoot.selectedFilePath !== "" && !imagePickerRoot.selectedIsVideo ? Caching.fileUrl(imagePickerRoot.selectedFilePath) : ""
                     fillMode: imagePickerRoot.showCircleMask ? Image.PreserveAspectCrop : Image.PreserveAspectFit
                     asynchronous: true
                     cache: false
@@ -59,7 +66,7 @@ FilePicker {
 
                 Loader {
                     anchors.fill: parent
-                    active: imagePickerRoot.selectedIsVideo
+                    active: imagePickerRoot.opened && imagePickerRoot.selectedIsVideo
                     source: "ImagePickerVideo.qml"
                     onLoaded: item.picker = imagePickerRoot
                 }

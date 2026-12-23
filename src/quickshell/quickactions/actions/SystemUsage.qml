@@ -104,8 +104,8 @@ Item {
     property real diskUsagePercent: rawDisk
     Behavior on diskUsagePercent { enabled: root.widgetVisible; NumberAnimation { duration: 800; easing.type: Easing.OutQuint } }
 
-    property string diskUsedText: SysData.diskGb > 0 ? (SysData.diskGb.toFixed(1) + "G") : "..."
-    property string diskTotalText: SysData.diskTotalGb > 0 ? (SysData.diskTotalGb.toFixed(1) + "G") : ""
+    property string diskUsedText: SysData.diskGb > 0 ? SysData.formatGb(SysData.diskGb) : "..."
+    property string diskTotalText: SysData.diskTotalGb > 0 ? SysData.formatGb(SysData.diskTotalGb) : ""
 
     function formatBytes(bytes) {
         if (!(bytes >= 1)) return "0 B/s";

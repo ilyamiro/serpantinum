@@ -1,0 +1,270 @@
+import QtQuick
+import QtQuick.Layouts
+import QtQuick.Controls
+import "../../../"
+import "../../../reusables"
+import "../../../reusables/guide"
+
+BarModuleCard {
+    id: card
+    title: I18n.t("guide.bar.modules.dock", "Dock")
+    moduleId: "dock"
+    previewSideHeight: 160
+
+    widgetComponent: Component {
+        BarPreviewWidget {
+            property bool distinctPills: tab.distinctPills
+            property var dockApps: tab.dockApps
+            property bool dockIconsOnly: tab.dockIconsOnly
+            property bool dockEnableScrolling: tab.dockEnableScrolling
+            property int dockVisibleElements: tab.dockVisibleElements
+            property bool dockShowRunningIndicators: tab.dockShowRunningIndicators
+            property bool dockShowRunningApps: tab.dockShowRunningApps
+            property string dockAccent: tab.accentFor("dock")
+        }
+    }
+
+    onVisibleChanged: {
+        if (!visible && scopeDropdown.isOpen) {
+            scopeDropdown.closePopup();
+        }
+    }
+
+    Connections {
+        target: card.tab
+        function onVisibleChanged() {
+            if (!card.tab.visible && scopeDropdown.isOpen) {
+                scopeDropdown.closePopup();
+            }
+        }
+    }
+
+    SettingsRow {
+        id: appsRow
+        rootObj: card.rootObj
+        settingId: "bar_dock_apps"
+        searchKeywords: "bar dock bardock applications apps pins shortcuts favorites add remove edit"
+        baseColor: Qt.alpha(ThemeBackend.surface1, 0.35)
+        icon: "󰀻"
+        title: I18n.t("guide.bar.dock.apps.title", "Applications")
+        description: I18n.t("guide.bar.dock.apps.desc", "Add, remove or reorder applications displayed in the bar dock")
+
+        Text {
+            Layout.alignment: Qt.AlignVCenter
+            text: "(" + card.tab.dockApps.length + " " + (card.tab.dockApps.length === 1 ? I18n.t("guide.dock.apps.singular", "app") : I18n.t("guide.dock.apps.plural", "apps")) + ")"
+            font.family: ThemeBackend.fontFamily
+            font.pixelSize: rootObj.s(11)
+            color: ThemeBackend.subtext0
+        }
+
+        ClickButton {
+            Layout.alignment: Qt.AlignVCenter
+            implicitHeight: rootObj.s(32)
+            horizontalPadding: rootObj.s(14)
+            cornerRadius: ThemeBackend.borderRadius
+            buttonText: I18n.t("guide.dock.apps.enter_edit", "Edit")
+            buttonIcon: "󰏫"
+            iconFontSize: rootObj.s(14)
+            textFontSize: rootObj.s(12)
+            accentColor: ThemeBackend.mauve
+            textColor: ThemeBackend.crust
+            onClicked: card.tab.openDockAppPicker()
+        }
+
+        bottomContent: BarDockAppsEditor {
+            tab: card.tab
+        }
+    }
+
+    SettingsRow {
+        readonly property bool hideRow: !card.tab.distinctPills
+
+        rootObj: card.rootObj
+        settingId: "bar_dock_icons_only"
+        searchKeywords: "bar dock bardock icons only minimal transparent tiles boxes"
+        baseColor: Qt.alpha(ThemeBackend.surface1, 0.35)
+        icon: "󰀻"
+        title: I18n.t("guide.dock.icons_only.title", "Icons only")
+        description: I18n.t("guide.dock.icons_only.desc", "Hide the box behind each app and show only its icon")
+        visible: !hideRow
+        searchable: !hideRow
+        hiddenByConfig: hideRow
+
+        Toggle {
+            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+            checked: card.tab.dockIconsOnly
+            accentColor: ThemeBackend.mauve
+            baseColor: ThemeBackend.surface1
+            handleColor: ThemeBackend.crust
+            handleOffColor: ThemeBackend.text
+            onToggled: function(val) { card.tab.setBarProp("dockIconsOnly", val); }
+        }
+    }
+
+    SettingsRow {
+        rootObj: card.rootObj
+        settingId: "bar_dock_scrolling"
+        searchKeywords: "bar dock bardock scroll wheel touchpad pagination overflow items"
+        baseColor: Qt.alpha(ThemeBackend.surface1, 0.35)
+        icon: "󰍽"
+        title: I18n.t("guide.dock.scrolling.title", "Enable element scrolling")
+        description: I18n.t("guide.dock.scrolling.desc", "Limit visible elements and allow mouse wheel or touchpad scrolling")
+
+        Toggle {
+            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+            checked: card.tab.dockEnableScrolling
+            accentColor: ThemeBackend.mauve
+            baseColor: ThemeBackend.surface1
+            handleColor: ThemeBackend.crust
+            handleOffColor: ThemeBackend.text
+            onToggled: function(val) { card.tab.setBarProp("dockEnableScrolling", val); }
+        }
+    }
+
+    SettingsRow {
+        readonly property bool hideRow: !card.tab.dockEnableScrolling
+
+        rootObj: card.rootObj
+        settingId: "bar_dock_visible_elements"
+        searchKeywords: "bar dock bardock visible items count limit scroll max icons"
+        baseColor: Qt.alpha(ThemeBackend.surface1, 0.35)
+        icon: "󰅫"
+        title: I18n.t("guide.dock.visible_elements.title", "Visible elements")
+        description: I18n.t("guide.dock.visible_elements.desc", "Number of dock items visible at the same time")
+        visible: !hideRow
+        searchable: !hideRow
+        hiddenByConfig: hideRow
+
+        NumberSelector {
+            id: visibleElementsSelector
+            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+            implicitWidth: rootObj.s(120)
+            implicitHeight: rootObj.s(32)
+            from: 1
+            to: 20
+            stepSize: 1
+            decimals: 0
+            value: card.tab.dockVisibleElements
+            baseColor: ThemeBackend.surface0
+            accentColor: ThemeBackend.mauve
+            buttonColor: ThemeBackend.surface1
+            buttonTextColor: ThemeBackend.text
+            textColor: ThemeBackend.text
+            subTextColor: ThemeBackend.subtext0
+            borderColor: Qt.alpha(ThemeBackend.surface2, 0.6)
+            cornerRadius: ThemeBackend.borderRadius
+            fontFamily: ThemeBackend.fontFamily
+            fontPixelSize: rootObj.s(11)
+            onValueChanged: {
+                let v = Math.round(visibleElementsSelector.value);
+                if (!isNaN(v) && v > 0 && card.tab.dockVisibleElements !== v) {
+                    card.tab.setBarProp("dockVisibleElements", v);
+                }
+            }
+        }
+    }
+
+    SettingsRow {
+        rootObj: card.rootObj
+        settingId: "bar_dock_focus_running"
+        searchKeywords: "bar dock bardock focus raise switch existing running window click activate"
+        baseColor: Qt.alpha(ThemeBackend.surface1, 0.35)
+        icon: "󱂬"
+        title: I18n.t("guide.dock.focus_running.title", "Focus existing window")
+        description: I18n.t("guide.dock.focus_running.desc", "Clicking an app icon activates its open window instead of launching a new instance")
+
+        Toggle {
+            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+            checked: card.tab.dockFocusRunning
+            accentColor: ThemeBackend.mauve
+            baseColor: ThemeBackend.surface1
+            handleColor: ThemeBackend.crust
+            handleOffColor: ThemeBackend.text
+            onToggled: function(val) { card.tab.setBarProp("dockFocusRunning", val); }
+        }
+    }
+
+    SettingsRow {
+        rootObj: card.rootObj
+        settingId: "bar_dock_show_running_indicators"
+        searchKeywords: "bar dock bardock running indicators dots pills open apps active"
+        baseColor: Qt.alpha(ThemeBackend.surface1, 0.35)
+        icon: "󰄯"
+        title: I18n.t("guide.dock.show_running_indicators.title", "Running indicators")
+        description: I18n.t("guide.dock.show_running_indicators.desc", "Show dot or pill indicators on open application icons")
+
+        Toggle {
+            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+            checked: card.tab.dockShowRunningIndicators
+            accentColor: ThemeBackend.mauve
+            baseColor: ThemeBackend.surface1
+            handleColor: ThemeBackend.crust
+            handleOffColor: ThemeBackend.text
+            onToggled: function(val) { card.tab.setBarProp("dockShowRunningIndicators", val); }
+        }
+    }
+
+    SettingsRow {
+        rootObj: card.rootObj
+        settingId: "bar_dock_show_running_apps"
+        searchKeywords: "bar dock bardock running open unpinned apps taskbar windows"
+        baseColor: Qt.alpha(ThemeBackend.surface1, 0.35)
+        icon: "󰘓"
+        title: I18n.t("guide.dock.show_running_apps.title", "Show open applications")
+        description: I18n.t("guide.dock.show_running_apps.desc", "Display unpinned open applications in the dock")
+
+        Toggle {
+            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+            checked: card.tab.dockShowRunningApps
+            accentColor: ThemeBackend.mauve
+            baseColor: ThemeBackend.surface1
+            handleColor: ThemeBackend.crust
+            handleOffColor: ThemeBackend.text
+            onToggled: function(val) { card.tab.setBarProp("dockShowRunningApps", val); }
+        }
+    }
+
+    SettingsRow {
+        rootObj: card.rootObj
+        settingId: "bar_dock_running_scope"
+        searchKeywords: "bar dock bardock scope filter monitor workspace output active windows"
+        baseColor: Qt.alpha(ThemeBackend.surface1, 0.35)
+        icon: "󰍹"
+        title: I18n.t("guide.dock.running_scope.title", "Active window scope")
+        description: I18n.t("guide.dock.running_scope.desc", "Filter running windows displayed and controlled by the dock")
+
+        Dropdown {
+            id: scopeDropdown
+            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+            implicitWidth: rootObj.s(220)
+            implicitHeight: rootObj.s(32)
+            options: [
+                I18n.t("guide.dock.running_scope.auto", "Automatic (compositor default)"),
+                I18n.t("guide.dock.running_scope.all", "All workspaces & monitors"),
+                I18n.t("guide.dock.running_scope.output", "Current monitor only"),
+                I18n.t("guide.dock.running_scope.workspace", "Active workspace only")
+            ]
+            currentIndex: {
+                if (card.tab.dockRunningScope === "all") return 1;
+                if (card.tab.dockRunningScope === "output") return 2;
+                if (card.tab.dockRunningScope === "workspace") return 3;
+                return 0;
+            }
+            accentColor: ThemeBackend.mauve
+            baseColor: ThemeBackend.surface0
+            hoverColor: ThemeBackend.surface1
+            dropdownColor: ThemeBackend.surface0
+            borderColor: Qt.alpha(ThemeBackend.surface2, 0.6)
+            textColor: ThemeBackend.text
+            activeTextColor: ThemeBackend.crust
+            fontPixelSize: rootObj.s(11)
+            onValueChanged: function(index, value) {
+                let sc = "auto";
+                if (index === 1) sc = "all";
+                else if (index === 2) sc = "output";
+                else if (index === 3) sc = "workspace";
+                card.tab.setBarProp("dockRunningScope", sc);
+            }
+        }
+    }
+}

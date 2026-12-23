@@ -8,7 +8,6 @@ import "../../reusables/guide"
 
 GuideTab {
     id: appsTabRoot
-    subTabIndex: 2
 
     readonly property var themedApps: AppTheming.apps.filter(a => a.installed && a.enabled).sort((a, b) => a.name.localeCompare(b.name))
 
@@ -21,38 +20,49 @@ GuideTab {
         if (visible) {
             AppTheming.refresh();
         } else {
-            issuePopup.close();
-            pickerPopup.close();
+            if (issuePopupLoader.item) issuePopupLoader.item.close();
+            if (pickerPopupLoader.item) pickerPopupLoader.item.close();
         }
     }
 
-    AppIssuePopup {
-        id: issuePopup
-        rootObj: appsTabRoot.rootObj
+    function openIssuePopup(app) {
+        issuePopupLoader.active = true;
+        if (issuePopupLoader.item) issuePopupLoader.item.openFor(app);
     }
 
-    AppPickerPopup {
-        id: pickerPopup
-        rootObj: appsTabRoot.rootObj
+    function openPickerPopup() {
+        pickerPopupLoader.active = true;
+        if (pickerPopupLoader.item) pickerPopupLoader.item.openPicker();
     }
 
-    Component.onCompleted: AppTheming.refresh()
+    Loader {
+        id: issuePopupLoader
+        active: false
+        sourceComponent: AppIssuePopup {
+            rootObj: appsTabRoot.rootObj
+            onClosed: Qt.callLater(function() {
+                if (!opened) issuePopupLoader.active = false;
+            })
+        }
+    }
 
-    Flickable {
-        anchors.fill: parent
-        anchors.topMargin: rootObj.s(8)
-        anchors.leftMargin: rootObj.s(8)
-        anchors.rightMargin: rootObj.s(8)
-        anchors.bottomMargin: rootObj.s(4)
-        contentHeight: appsCol.implicitHeight
-        contentWidth: width
-        clip: true
-        boundsBehavior: Flickable.StopAtBounds
+    Loader {
+        id: pickerPopupLoader
+        active: false
+        sourceComponent: AppPickerPopup {
+            rootObj: appsTabRoot.rootObj
+            onClosed: Qt.callLater(function() {
+                if (!opened) pickerPopupLoader.active = false;
+            })
+        }
+    }
 
-        ColumnLayout {
-            id: appsCol
-            width: parent.width
-            spacing: rootObj.s(6)
+    Component.onCompleted: {
+        if (visible) AppTheming.refresh();
+    }
+
+    GuideScrollView {
+        rootObj: appsTabRoot.rootObj
 
             Rectangle {
                 id: appsCard
@@ -122,7 +132,7 @@ GuideTab {
                             textFontSize: rootObj.s(12)
                             accentColor: ThemeBackend.mauve
                             textColor: ThemeBackend.crust
-                            onClicked: pickerPopup.openPicker()
+                            onClicked: appsTabRoot.openPickerPopup()
                         }
                     }
 
@@ -219,7 +229,7 @@ GuideTab {
                                         accentColor: Qt.alpha(ThemeBackend.red, 0.15)
                                         textColor: ThemeBackend.red
                                         Layout.alignment: Qt.AlignVCenter
-                                        onClicked: issuePopup.openFor(appTile.modelData)
+                                        onClicked: appsTabRoot.openIssuePopup(appTile.modelData)
                                     }
 
                                     IconButton {
@@ -278,4 +288,3 @@ GuideTab {
             }
         }
     }
-}

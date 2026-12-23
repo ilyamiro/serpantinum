@@ -13,10 +13,11 @@ SettingsBlob {
 
     SettingsRow {
         rootObj: section.tab.rootObj
+        settingId: "general_location"
         icon: "󰍎"
         title: I18n.t("guide.general.location.title")
         description: I18n.t("guide.general.location.desc")
-        searchKeywords: "location coordinates city latitude longitude gps"
+        searchKeywords: "location coordinates city latitude longitude gps weather sunset"
         showDivider: section.tab.isLocEditOpen
         dividerColor: Qt.alpha(ThemeBackend.surface1, 0.2)
         innerSpacing: section.tab.isLocEditOpen ? rootObj.s(12) : 0
@@ -61,7 +62,7 @@ SettingsBlob {
 
         ClickButton {
             implicitHeight: rootObj.s(32)
-            buttonText: Location.city
+            buttonText: Location.city || (Location.hasValidCoordinates ? Location.latitude.toFixed(2) + ", " + Location.longitude.toFixed(2) : I18n.t("guide.about.unknown", "Unknown"))
             buttonIcon: "󰍎"
             accentColor: ThemeBackend.surface0
             textColor: ThemeBackend.text

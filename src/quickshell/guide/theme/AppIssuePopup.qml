@@ -1,22 +1,18 @@
 import QtQuick
 import QtQuick.Layouts
-import QtQuick.Controls
 import Quickshell
 import "../../"
 import "../../reusables"
 
-Popup {
+GuideModal {
     id: issuePopup
-    parent: rootObj ? rootObj : undefined
-    x: parent && parent.width > 0 ? Math.max(0, Math.round((parent.width - width) / 2)) : 0
-    y: parent && parent.height > 0 ? Math.max(0, Math.round((parent.height - height) / 2)) : 0
-    modal: true
-    dim: true
-    width: rootObj ? Math.min(rootObj.width - rootObj.s(32), rootObj.s(520)) : 520
-    padding: rootObj ? rootObj.s(20) : 20
-    closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutsideParent
 
-    property var rootObj
+    preferredWidth: s(520)
+    padding: 0
+    cornerRadius: ThemeBackend.clampedBorderRadius
+    contentSpacing: 0
+    showHeader: false
+
     property var app: null
     property int copiedIndex: -1
 
@@ -47,14 +43,6 @@ Popup {
     }
 
     Connections {
-        target: issuePopup.rootObj ? issuePopup.rootObj : null
-
-        function onVisibleChanged() {
-            if (issuePopup.rootObj && !issuePopup.rootObj.visible) issuePopup.close();
-        }
-    }
-
-    Connections {
         target: AppTheming
 
         function onAppsChanged() {
@@ -68,50 +56,74 @@ Popup {
         }
     }
 
-    background: Rectangle {
-        radius: ThemeBackend.clampedBorderRadius
-        color: popupGlass.active ? "transparent" : ThemeBackend.base
+    Item {
+        Layout.fillWidth: true
+        implicitHeight: heroRow.implicitHeight + issuePopup.s(20) * 2
 
-        GlassFill {
-            id: popupGlass
+        Rectangle {
             anchors.fill: parent
-            radius: parent.radius
-            tintColor: ThemeBackend.base
-            tintAmount: 0.25
+            topLeftRadius: issuePopup.cornerRadius
+            topRightRadius: issuePopup.cornerRadius
+            color: Qt.alpha(ThemeBackend.red, 0.12)
         }
-    }
-
-    contentItem: ColumnLayout {
-        spacing: rootObj ? rootObj.s(14) : 14
 
         RowLayout {
-            Layout.fillWidth: true
-            spacing: rootObj ? rootObj.s(10) : 10
+            id: heroRow
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.verticalCenter: parent.verticalCenter
+            anchors.leftMargin: I18n.rtl ? issuePopup.s(16) : issuePopup.s(28)
+            anchors.rightMargin: I18n.rtl ? issuePopup.s(28) : issuePopup.s(16)
+            layoutDirection: I18n.layoutDirection
+            spacing: issuePopup.s(18)
 
-            Text {
-                text: "󰀦"
-                color: ThemeBackend.red
-                font.family: ThemeBackend.fontFamily
-                font.pixelSize: rootObj ? rootObj.s(18) : 18
+            Item {
+                Layout.preferredWidth: issuePopup.s(40)
+                Layout.preferredHeight: issuePopup.s(40)
+
+                LoaderIcon {
+                    anchors.centerIn: parent
+                    width: parent.width / 0.72
+                    height: width
+                    accentColor: ThemeBackend.red
+                    running: issuePopup.visible
+                    morphSpeed: 0.3
+                }
+
+                Text {
+                    anchors.centerIn: parent
+                    text: "󰀦"
+                    color: ThemeBackend.crust
+                    font.family: ThemeBackend.iconFont
+                    font.pixelSize: issuePopup.s(18)
+                }
             }
 
             Text {
+                Layout.fillWidth: true
                 text: issuePopup.app ? issuePopup.app.name : ""
                 color: ThemeBackend.text
                 font.family: ThemeBackend.fontFamily
-                font.pixelSize: rootObj ? rootObj.s(16) : 16
-                font.bold: true
+                font.pixelSize: issuePopup.s(20)
+                font.weight: Font.DemiBold
+                horizontalAlignment: I18n.textAlignment
                 elide: Text.ElideRight
-                Layout.fillWidth: true
             }
 
             CloseButton {
-                size: rootObj ? rootObj.s(30) : 30
-                cornerRadius: rootObj ? rootObj.s(8) : 8
-                iconFontSize: rootObj ? rootObj.s(14) : 14
+                size: issuePopup.s(30)
+                cornerRadius: issuePopup.s(8)
+                iconFontSize: issuePopup.s(14)
                 onClicked: issuePopup.close()
             }
         }
+    }
+
+    ColumnLayout {
+        Layout.fillWidth: true
+        Layout.margins: issuePopup.s(20)
+        Layout.topMargin: issuePopup.s(18)
+        spacing: issuePopup.s(18)
 
         Repeater {
             model: issuePopup.entries
@@ -121,66 +133,68 @@ Popup {
                 required property var modelData
                 required property int index
                 Layout.fillWidth: true
-                spacing: rootObj ? rootObj.s(8) : 8
+                spacing: issuePopup.s(10)
 
                 Text {
                     Layout.fillWidth: true
                     text: entryCol.modelData.text
                     textFormat: Text.PlainText
                     wrapMode: Text.Wrap
-                    color: ThemeBackend.text
+                    color: ThemeBackend.subtext1
                     font.family: ThemeBackend.fontFamily
-                    font.pixelSize: rootObj ? rootObj.s(12) : 12
+                    font.pixelSize: issuePopup.s(13)
+                    horizontalAlignment: I18n.textAlignment
                 }
 
                 Rectangle {
                     Layout.fillWidth: true
                     visible: entryCol.modelData.code !== ""
-                    implicitHeight: codeRow.implicitHeight + (rootObj ? rootObj.s(16) : 16)
+                    implicitHeight: codeText.implicitHeight + issuePopup.s(14) * 2
                     radius: ThemeBackend.borderRadius
                     color: Qt.alpha(ThemeBackend.surface0, 0.6)
 
-                    RowLayout {
-                        id: codeRow
+                    Text {
+                        id: codeText
                         anchors.left: parent.left
                         anchors.right: parent.right
                         anchors.verticalCenter: parent.verticalCenter
-                        anchors.leftMargin: rootObj ? rootObj.s(12) : 12
-                        anchors.rightMargin: rootObj ? rootObj.s(8) : 8
-                        spacing: rootObj ? rootObj.s(8) : 8
+                        anchors.margins: issuePopup.s(14)
+                        text: entryCol.modelData.code
+                        textFormat: Text.PlainText
+                        wrapMode: Text.WrapAnywhere
+                        color: ThemeBackend.mauve
+                        font.family: ThemeBackend.fontFamily
+                        font.pixelSize: issuePopup.s(11)
+                    }
+                }
 
-                        Text {
-                            Layout.fillWidth: true
-                            text: entryCol.modelData.code
-                            textFormat: Text.PlainText
-                            wrapMode: Text.WrapAnywhere
-                            color: ThemeBackend.mauve
-                            font.family: ThemeBackend.fontFamily
-                            font.pixelSize: rootObj ? rootObj.s(11) : 11
-                        }
+                RowLayout {
+                    visible: entryCol.modelData.code !== ""
+                    Layout.alignment: I18n.rtl ? Qt.AlignLeft : Qt.AlignRight
+                    layoutDirection: I18n.layoutDirection
+                    spacing: issuePopup.s(6)
 
-                        IconButton {
-                            visible: entryCol.modelData.file !== ""
-                            size: rootObj ? rootObj.s(28) : 28
-                            cornerRadius: rootObj ? rootObj.s(6) : 6
-                            buttonIcon: "󰉋"
-                            iconFontSize: rootObj ? rootObj.s(13) : 13
-                            accentColor: ThemeBackend.surface1
-                            textColor: ThemeBackend.text
-                            onClicked: AppTheming.openFolder(entryCol.modelData.file.replace(/\/[^\/]*$/, ""))
-                        }
+                    IconButton {
+                        visible: entryCol.modelData.file !== ""
+                        size: issuePopup.s(30)
+                        cornerRadius: issuePopup.s(8)
+                        buttonIcon: "󰉋"
+                        iconFontSize: issuePopup.s(14)
+                        accentColor: ThemeBackend.surface1
+                        textColor: ThemeBackend.text
+                        onClicked: AppTheming.openFolder(entryCol.modelData.file.replace(/\/[^\/]*$/, ""))
+                    }
 
-                        IconButton {
-                            size: rootObj ? rootObj.s(28) : 28
-                            cornerRadius: rootObj ? rootObj.s(6) : 6
-                            buttonIcon: issuePopup.copiedIndex === entryCol.index ? "󰄬" : "󰆏"
-                            iconFontSize: rootObj ? rootObj.s(13) : 13
-                            accentColor: ThemeBackend.surface1
-                            textColor: issuePopup.copiedIndex === entryCol.index ? ThemeBackend.green : ThemeBackend.text
-                            onClicked: {
-                                Quickshell.execDetached(["wl-copy", "--", entryCol.modelData.code]);
-                                issuePopup.copiedIndex = entryCol.index;
-                            }
+                    IconButton {
+                        size: issuePopup.s(30)
+                        cornerRadius: issuePopup.s(8)
+                        buttonIcon: issuePopup.copiedIndex === entryCol.index ? "󰄬" : "󰆏"
+                        iconFontSize: issuePopup.s(14)
+                        accentColor: issuePopup.copiedIndex === entryCol.index ? Qt.alpha(ThemeBackend.green, 0.25) : ThemeBackend.mauve
+                        textColor: issuePopup.copiedIndex === entryCol.index ? ThemeBackend.green : ThemeBackend.crust
+                        onClicked: {
+                            Quickshell.execDetached(["wl-copy", "--", entryCol.modelData.code]);
+                            issuePopup.copiedIndex = entryCol.index;
                         }
                     }
                 }

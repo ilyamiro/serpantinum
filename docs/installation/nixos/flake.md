@@ -35,7 +35,7 @@ Add Serpantinum to your `flake.nix`:
 
 ## Enable the system module
 
-Enable the NixOS module to configure system prerequisites:
+Enable the NixOS module to install Serpantinum and configure system prerequisites:
 
 ```nix
 {

@@ -8,7 +8,7 @@ Item {
     id: root
 
     readonly property string serpantinumDir: {
-        if (typeof Caching !== "undefined" && Caching.serpantinumDir) {
+        if (Caching.serpantinumDir) {
             return Caching.serpantinumDir;
         }
         return "";
@@ -21,6 +21,7 @@ Item {
     property string pendingStartQml: ""
 
     signal firstLaunchStarted()
+    signal firstLaunchSkipped()
     signal startAnimations()
     signal firstLaunchFinished()
 
@@ -29,7 +30,12 @@ Item {
         interval: 350
         repeat: false
         onTriggered: {
-            initProcess.running = true;
+            if (doneMarkerView.path !== "") {
+                doneMarkerView.reload();
+                doneMarkerView.text();
+            } else {
+                initProcess.running = true;
+            }
         }
     }
 
@@ -44,7 +50,7 @@ Item {
             if (root.pendingStartQml.length > 0) {
                 startLoader.source = "file://" + root.pendingStartQml;
             } else {
-                startLoader.source = Qt.resolvedUrl("../serp/Start.qml");
+                startLoader.source = Qt.resolvedUrl("../../serp/Start.qml");
             }
             startLoader.active = true;
         }
@@ -83,10 +89,10 @@ Item {
 
         if (wp.length > 0) {
             try {
-                if (typeof Matugen !== "undefined" && typeof Matugen.generate === "function") {
+                if (typeof Matugen.generate === "function") {
                     Matugen.generate(wp, "", "");
                 }
-            } catch (e) {}
+            } catch (e) { console.warn("FirstLaunch: generating colors failed", e); }
 
             Wallpaper.setWallpaper("all", wp, "fade");
             launchStageTimer.interval = 900;
@@ -124,6 +130,15 @@ Item {
         }
     }
 
+    FileView {
+        id: doneMarkerView
+        path: Caching.stateDir ? (Caching.stateDir + "/first_launch.done") : ""
+        preload: false
+        printErrors: false
+        onLoaded: root.firstLaunchSkipped()
+        onLoadFailed: initProcess.running = true
+    }
+
     Process {
         id: initProcess
         running: false
@@ -139,9 +154,10 @@ Item {
                         let wp = parts.length > 1 ? parts[1] : "";
                         let startQml = parts.length > 2 ? parts[2] : "";
                         root.runSetup(wp, startQml);
-                        break;
+                        return;
                     }
                 }
+                root.firstLaunchSkipped();
             }
         }
     }

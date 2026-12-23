@@ -30,22 +30,13 @@ Rectangle {
     function s(val) {
         if (barWindow && typeof barWindow.cs === "function") return barWindow.cs(val);
         if (barWindow && typeof barWindow.s === "function") return barWindow.s(val);
-        if (typeof Scaler !== "undefined" && typeof Scaler.s === "function") return Math.round(Scaler.s(val));
+        if (typeof Scaler.s === "function") return Math.round(Scaler.s(val));
         return val;
     }
 
     property Item providedBackdrop: null
     property Item glassBackdropItem: null
     readonly property alias faceItem: faceLoader.item
-
-    readonly property var helpButton: (faceLoader.item && faceLoader.item.helpButton) ? faceLoader.item.helpButton : null
-    readonly property var volPill: (faceLoader.item && faceLoader.item.volPill) ? faceLoader.item.volPill : null
-    readonly property var kbPill: (faceLoader.item && faceLoader.item.kbPill) ? faceLoader.item.kbPill : null
-    readonly property var wifiPill: (faceLoader.item && faceLoader.item.wifiPill) ? faceLoader.item.wifiPill : null
-    readonly property var btPill: (faceLoader.item && faceLoader.item.btPill) ? faceLoader.item.btPill : null
-    readonly property var batPill: (faceLoader.item && faceLoader.item.batPill) ? faceLoader.item.batPill : null
-    readonly property var recRow: (faceLoader.item && faceLoader.item.recRow) ? faceLoader.item.recRow : null
-    readonly property var recCol: (faceLoader.item && faceLoader.item.recCol) ? faceLoader.item.recCol : null
 
     property real targetX: isVertical ? (barWindow ? ((barWindow.baseOffsetX !== undefined ? barWindow.baseOffsetX : 0) + (barWindow.barHeight - width) / 2) : 0) : 0
     property real targetY: 0
@@ -62,11 +53,11 @@ Rectangle {
         if (implicitLength !== undefined && implicitLength > 0) {
             return implicitLength;
         }
-        return (isVertical ? faceLoader.item.height : faceLoader.item.width) || 0;
+        return 0;
     }
 
-    property real targetWidth: isVertical ? width : effectiveTargetLength
-    property real targetHeight: isVertical ? effectiveTargetLength : height
+    property real targetWidth: isVertical ? thickness : effectiveTargetLength
+    property real targetHeight: isVertical ? effectiveTargetLength : thickness
 
     x: targetX
     Behavior on x {
@@ -96,13 +87,15 @@ Rectangle {
     color: isGrouped || pillGlass.active ? "transparent" : (isSolid ? (distinctPills ? Qt.alpha(Qt.darker(ThemeBackend.surface0, 1.15), root.barOpacity) : "transparent") : Qt.alpha(ThemeBackend.base, root.barOpacity))
     clip: true
 
-    WallpaperBlur {
-        id: ownBlur
+    Loader {
+        id: ownBlurLoader
         z: -1
         anchors.fill: parent
-        radius: root.radius
-        surfaceEnabled: !root.isGrouped && !root.isSolid
-        standalone: true
+        active: !root.providedBackdrop && !root.isGrouped && !root.isSolid
+        sourceComponent: WallpaperBlur {
+            radius: root.radius
+            standalone: true
+        }
     }
 
     GlassFill {
@@ -158,7 +151,7 @@ Rectangle {
     onFaceSourceChanged: loadFace()
     onFaceWantedChanged: loadFace()
     Component.onCompleted: {
-        glassBackdropItem = Qt.binding(() => providedBackdrop ? providedBackdrop : ((!isGrouped && !isSolid) ? ownBlur : null));
+        glassBackdropItem = Qt.binding(() => providedBackdrop ? providedBackdrop : ((!isGrouped && !isSolid) ? ownBlurLoader.item : null));
         loadFace();
         updateVisible();
     }

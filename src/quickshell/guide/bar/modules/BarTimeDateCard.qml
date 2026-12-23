@@ -12,7 +12,7 @@ BarModuleCard {
     styles: card.tab.timeStyles
     currentStyle: card.tab.timeStyle
     styleSettingId: "bar_timedate_style"
-    styleKeywords: "classic material badge time date clock style"
+    styleKeywords: "classic material badge pill christmas festive time date clock style"
     styleIcon: "󰥔"
     styleTitle: I18n.t("guide.bar.timedate.style.title", "Time & date style")
     styleDescription: I18n.t("guide.bar.timedate.style.desc", "Choose the visual style for the clock and date display")
@@ -22,14 +22,15 @@ BarModuleCard {
         BarPreviewWidget {
             isPreview: false
             property bool showDate: tab.timeShowDate
-            property string timeStr: (typeof DateTime !== "undefined" && DateTime.time) ? DateTime.time : "14:28"
-            property string hourStr: (typeof DateTime !== "undefined" && DateTime.hour) ? DateTime.hour : "14"
-            property string minuteStr: (typeof DateTime !== "undefined" && DateTime.minute) ? DateTime.minute : "28"
-            property string secondStr: (typeof DateTime !== "undefined" && DateTime.second) ? DateTime.second : "00"
-            property string dayStr: (typeof DateTime !== "undefined" && DateTime.day) ? DateTime.day : "18"
-            property string monthStr: (typeof DateTime !== "undefined" && DateTime.monthShort) ? DateTime.monthShort : "Sep"
-            property string fullDateStr: (typeof DateTime !== "undefined" && DateTime.fullDate) ? DateTime.fullDate : "Fri, Sep 18"
-            property string dateStr: (typeof DateTime !== "undefined" && DateTime.fullDate) ? DateTime.fullDate : "Fri, Sep 18"
+            property string timeStr: DateTime.time ? DateTime.time : "14:28"
+            property string hourStr: DateTime.hour ? DateTime.hour : "14"
+            property string minuteStr: DateTime.minute ? DateTime.minute : "28"
+            property string secondStr: DateTime.second ? DateTime.second : ""
+            property string ampmStr: DateTime.ampm ? DateTime.ampm : ""
+            property string dayStr: DateTime.day ? DateTime.day : "18"
+            property string monthStr: DateTime.monthShort ? DateTime.monthShort : "Sep"
+            property string fullDateStr: DateTime.fullDate ? DateTime.fullDate : "Fri, Sep 18"
+            property string dateStr: DateTime.fullDate ? DateTime.fullDate : "Fri, Sep 18"
         }
     }
 
@@ -105,6 +106,8 @@ BarModuleCard {
 
     SettingsRow {
         rootObj: card.rootObj
+        settingId: "bar_timedate_show_date"
+        searchKeywords: "bar clock time date calendar day month show"
         baseColor: Qt.alpha(ThemeBackend.surface1, 0.35)
         icon: "󰃭"
         title: I18n.t("guide.bar.timedate.show_date.title", "Show date")

@@ -13,8 +13,21 @@ GuideTab {
     id: screenshotTabRoot
 
     readonly property string scriptPath: Caching.serpantinumDir + "/scripts/ocr_langs.sh"
+    primaryFlickable: languageList
 
-    property bool captureOnRelease: false
+    ConfigSection {
+        id: generalCfg
+        section: "general"
+        defaults: ({ "screenshotCaptureOnRelease": false })
+    }
+
+    ConfigSection {
+        id: rootCfg
+        section: ""
+        defaults: ({ "screenshotDir": "" })
+    }
+
+    readonly property bool captureOnRelease: Boolean(generalCfg.values.screenshotCaptureOnRelease)
     property var allLanguages: []
     property bool online: true
     property bool loaded: false
@@ -23,24 +36,37 @@ GuideTab {
     property string busyCode: ""
     property string busyAction: ""
     property string search: ""
-    readonly property string defaultScreenshotDir: (Quickshell.env("XDG_PICTURES_DIR") || (Quickshell.env("HOME") + "/Pictures")) + "/Screenshots"
-    property string currentScreenshotDir: defaultScreenshotDir
+    readonly property string defaultScreenshotDir: Caching.xdgPicturesDir + "/Screenshots"
+    readonly property string currentScreenshotDir: {
+        let dir = String(rootCfg.values.screenshotDir || "");
+        return dir !== "" ? dir : defaultScreenshotDir;
+    }
     property var availableScreenshotDirs: [defaultScreenshotDir]
 
+    property bool _dirsScanned: false
     ListModel { id: languageModel }
 
-    onSearchChanged: rebuildModel()
+    Timer {
+        id: searchDebounce
+        interval: 80
+        repeat: false
+        onTriggered: screenshotTabRoot.rebuildModel()
+    }
+
+    onSearchChanged: searchDebounce.restart()
 
     function rebuildModel() {
         let q = screenshotTabRoot.search.trim().toLowerCase();
         languageModel.clear();
         let items = screenshotTabRoot.allLanguages;
+        let rows = [];
         for (let i = 0; i < items.length; i++) {
             let l = items[i];
             if (q === "" || l.name.toLowerCase().indexOf(q) !== -1 || l.code.indexOf(q) !== -1) {
-                languageModel.append({ code: l.code, name: l.name, size: l.size, installed: l.installed });
+                rows.push({ code: l.code, name: l.name, size: l.size, installed: l.installed });
             }
         }
+        if (rows.length > 0) languageModel.append(rows);
     }
 
     function syncInstalled() {
@@ -81,14 +107,6 @@ GuideTab {
         screenshotTabRoot.syncInstalled();
     }
 
-    function syncSettings() {
-        let gs = (typeof Config !== "undefined" && typeof Config.getSetting === "function") ? Config.getSetting("general", {}) : {};
-        screenshotTabRoot.captureOnRelease = gs && gs.screenshotCaptureOnRelease === true;
-        let dir = Config.getSetting("screenshotDir", "");
-        screenshotTabRoot.currentScreenshotDir = dir && dir !== "" ? dir : screenshotTabRoot.defaultScreenshotDir;
-        screenshotTabRoot.listCurrentScreenshotDir();
-    }
-
     function listCurrentScreenshotDir() {
         let cur = screenshotTabRoot.currentScreenshotDir;
         if (cur && screenshotTabRoot.availableScreenshotDirs.indexOf(cur) === -1) {
@@ -96,10 +114,11 @@ GuideTab {
         }
     }
 
+    onCurrentScreenshotDirChanged: listCurrentScreenshotDir()
+
     function updateScreenshotDir(value) {
-        if (typeof Config !== "undefined" && !Config.dataReady) return;
-        screenshotTabRoot.currentScreenshotDir = value;
-        Config.setSetting("screenshotDir", value);
+        if (!Config.dataReady) return;
+        rootCfg.set("screenshotDir", value);
     }
 
     function scanScreenshotDirs() {
@@ -108,11 +127,8 @@ GuideTab {
     }
 
     function updateCaptureOnRelease(value) {
-        if (typeof Config !== "undefined" && !Config.dataReady) return;
-        let current = Object.assign({}, Config.getSetting("general", {}));
-        current.screenshotCaptureOnRelease = value;
-        Config.setSetting("general", current);
-        screenshotTabRoot.captureOnRelease = value;
+        if (!Config.dataReady) return;
+        generalCfg.set("screenshotCaptureOnRelease", value);
     }
 
     function loadLanguages() {
@@ -137,7 +153,14 @@ GuideTab {
         id: screenshotDirScanner
         command: [
             "bash", "-c",
-            "for d in \"${XDG_PICTURES_DIR:-$HOME/Pictures}\" \"${XDG_PICTURES_DIR:-$HOME/Pictures}/Screenshots\" \"$HOME/Screenshots\" \"${XDG_DESKTOP_DIR:-$HOME/Desktop}\" \"${XDG_DOCUMENTS_DIR:-$HOME/Documents}\" \"${XDG_DOWNLOAD_DIR:-$HOME/Downloads}\"; do [ -d \"$d\" ] && printf '%s\\n' \"$d\"; done"
+            "for d in \"$@\"; do [ -d \"$d\" ] && printf '%s\\n' \"$d\"; done",
+            "_",
+            Caching.xdgPicturesDir,
+            Caching.xdgPicturesDir + "/Screenshots",
+            Caching.home + "/Screenshots",
+            Caching.xdgUserDir("DESKTOP", "Desktop"),
+            Caching.xdgUserDir("DOCUMENTS", "Documents"),
+            Caching.xdgUserDir("DOWNLOAD", "Downloads")
         ]
         stdout: StdioCollector {
             onStreamFinished: {
@@ -145,6 +168,7 @@ GuideTab {
                 let cur = screenshotTabRoot.currentScreenshotDir;
                 if (cur && lines.indexOf(cur) === -1) lines.unshift(cur);
                 screenshotTabRoot.availableScreenshotDirs = lines;
+                screenshotTabRoot._dirsScanned = true;
             }
         }
     }
@@ -152,19 +176,21 @@ GuideTab {
     Process {
         id: listProc
         command: ["bash", screenshotTabRoot.scriptPath, "list"]
-        stdout: StdioCollector {
-            id: listOut
-            onStreamFinished: {
+        stdout: SplitParser {
+            onRead: function(line) {
                 try {
-                    let data = JSON.parse(listOut.text);
+                    let data = JSON.parse(line);
                     screenshotTabRoot.applyList(data.languages || []);
                     screenshotTabRoot.online = data.online === true;
+                    if (data.pending !== true || data.online === true) screenshotTabRoot.loaded = true;
                 } catch (e) {
                     screenshotTabRoot.online = false;
                 }
-                screenshotTabRoot.loaded = true;
-                screenshotTabRoot.lastLoadMs = Date.now();
             }
+        }
+        onExited: {
+            screenshotTabRoot.loaded = true;
+            screenshotTabRoot.lastLoadMs = Date.now();
         }
     }
 
@@ -182,18 +208,17 @@ GuideTab {
 
     onVisibleChanged: {
         if (visible) {
-            syncSettings();
-            scanScreenshotDirs();
+            listCurrentScreenshotDir();
+            if (!_dirsScanned) scanScreenshotDirs();
             if (!screenshotTabRoot.loaded || Date.now() - screenshotTabRoot.lastLoadMs > 60000) loadLanguages();
         }
     }
 
-    Component.onCompleted: syncSettings()
-
-    Connections {
-        target: typeof Config !== "undefined" ? Config : null
-        function onSettingsLoaded() {
-            screenshotTabRoot.syncSettings();
+    Component.onCompleted: {
+        listCurrentScreenshotDir();
+        if (isCurrent) {
+            scanScreenshotDirs();
+            loadLanguages();
         }
     }
 
@@ -243,18 +268,16 @@ GuideTab {
                     textColor: isHoveredOrHighlighted ? ThemeBackend.text : ThemeBackend.overlay2
                     onClicked: {
                         if (screenshotTabRoot.currentScreenshotDir !== "") {
-                            let escapeBash = function(str) { return String(str).replace(/(["\\$`])/g, '\\$1'); };
-                            Quickshell.execDetached(["bash", "-c", "mkdir -p \"" + escapeBash(screenshotTabRoot.currentScreenshotDir) + "\" && xdg-open \"" + escapeBash(screenshotTabRoot.currentScreenshotDir) + "\""]);
+                            AppMatcher.execDetached(["bash", "-c", "mkdir -p \"$1\" && xdg-open \"$1\"", "_", screenshotTabRoot.currentScreenshotDir]);
                         }
                     }
                 }
 
-                Dropdown {
+                PathDropdown {
                     Layout.preferredWidth: rootObj.s(260)
                     Layout.preferredHeight: rootObj.s(32)
                     Layout.alignment: Qt.AlignVCenter
                     options: screenshotTabRoot.availableScreenshotDirs
-                    isPathSelector: true
                     fuzzySearch: true
                     currentIndex: options.indexOf(screenshotTabRoot.currentScreenshotDir) >= 0 ? options.indexOf(screenshotTabRoot.currentScreenshotDir) : 0
                     placeholderText: I18n.t("guide.screenshot.directory.select_dir", "Select directory...")
@@ -340,15 +363,10 @@ GuideTab {
                     id: listHover
                 }
 
-                ScrollBar.vertical: ScrollBar {
-                    active: listHover.hovered
-                    width: rootObj.s(4)
-                    policy: listHover.hovered ? ScrollBar.AsNeeded : ScrollBar.AlwaysOff
-                    contentItem: Rectangle {
-                        implicitWidth: rootObj.s(4)
-                        radius: rootObj.s(2)
-                        color: ThemeBackend.surface2
-                    }
+                ScrollBar.vertical: StyledScrollBar {
+                    policy: ScrollBar.AlwaysOff
+                    rootObj: screenshotTabRoot.rootObj
+                    hoveredActive: listHover.hovered
                 }
 
                 delegate: Rectangle {

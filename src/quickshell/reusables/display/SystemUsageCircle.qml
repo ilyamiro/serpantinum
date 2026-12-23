@@ -19,7 +19,7 @@ Item {
 
     property var scaleFunc: null
     function s(val) {
-        return typeof scaleFunc === "function" ? scaleFunc(val) : (typeof Scaler !== "undefined" ? Scaler.s(val) : val);
+        return typeof scaleFunc === "function" ? scaleFunc(val) : (Scaler.s(val));
     }
 
     property string fontFamily: ThemeBackend.fontFamily
@@ -40,7 +40,7 @@ Item {
         width: root.diameter
         height: root.diameter
 
-        layer.enabled: true
+        layer.enabled: root.visible && root.diameter > 0
         layer.effect: MultiEffect {
             shadowEnabled: true
             shadowColor: "#000000"

@@ -1,6 +1,10 @@
 #!/usr/bin/env bash
 
-WORKER_URL="https://dots-telemetry.ilyamiro-work.workers.dev"
+if ! declare -f os_release_get >/dev/null; then
+    source "$(dirname "$(realpath "${BASH_SOURCE[0]}")")/os_release.sh"
+fi
+
+WORKER_URL="${SERPANTINUM_TELEMETRY_URL:-https://dots-telemetry.ilyamiro-work.workers.dev}"
 
 MODE=""
 VERSION=""
@@ -18,6 +22,7 @@ RAM_INFO=""
 DE_INFO=""
 ARCH_INFO=""
 SESSION_INFO=""
+METHOD=""
 
 format_uuid() {
     local raw
@@ -47,6 +52,7 @@ while [[ "$#" -gt 0 ]]; do
         --de) DE_INFO="$2"; shift 2 ;;
         --arch) ARCH_INFO="$2"; shift 2 ;;
         --session) SESSION_INFO="$2"; shift 2 ;;
+        --method) METHOD="$2"; shift 2 ;;
         *) shift ;;
     esac
 done
@@ -61,12 +67,9 @@ fi
 
 TELEMETRY_ID=$(format_uuid "$TELEMETRY_ID")
 
-if [[ -z "$OS_NAME" && -f /etc/os-release ]]; then
-    OS_NAME=$(grep '^PRETTY_NAME=' /etc/os-release | cut -d= -f2 | tr -d '"')
-fi
-
-if [[ "$OS_NAME" =~ "Fedora" ]]; then
-    exit 0
+if [[ -z "$OS_NAME" ]]; then
+    OS_NAME="$(os_release_get PRETTY_NAME || true)"
+    [[ -z "$OS_NAME" ]] && OS_NAME="$(os_release_get NAME || true)"
 fi
 
 if [[ -z "$WORKER_URL" || "$WORKER_URL" == *"YOUR_USERNAME"* ]]; then
@@ -86,6 +89,15 @@ if [[ "$MODE" == "init" || "$MODE" == "full" ]]; then
 EOF
 )
 elif [[ "$MODE" == "done" ]]; then
+    if [[ "$INSTALL_STATE" == "fresh" ]]; then
+        OLD_VERSION=""
+    elif [[ "$INSTALL_STATE" == "legacy" ]]; then
+        OLD_VERSION="${OLD_VERSION#v}"
+        if [[ ! "$OLD_VERSION" =~ ^1(\.|$) || "$OLD_VERSION" == "$VERSION" ]]; then
+            OLD_VERSION=""
+        fi
+    fi
+
     [[ -z "$RAM_INFO" ]] && RAM_INFO=$(awk '/MemTotal/ {printf "%.1f GB", $2/1024/1024}' /proc/meminfo 2>/dev/null || echo "Unknown")
     [[ -z "$KERNEL_INFO" ]] && KERNEL_INFO=$(uname -r 2>/dev/null || echo "Unknown")
     [[ -z "$DE_INFO" ]] && DE_INFO=${XDG_CURRENT_DESKTOP:-"TTY / Unknown"}
@@ -96,6 +108,11 @@ elif [[ "$MODE" == "done" ]]; then
         GPU_RAW=$(lspci -nn 2>/dev/null | grep -iE 'vga|3d|display')
         GPU_INFO=$(echo "$GPU_RAW" | cut -d: -f3 | sed -E 's/ \(rev [0-9a-f]+\)//g' | xargs)
         [[ -z "$GPU_INFO" ]] && GPU_INFO="Unknown / Virtual Machine"
+    fi
+
+    method_line=""
+    if [[ -n "$METHOD" ]]; then
+        method_line=$(printf ',\n  "method": "%s"' "${METHOD//\"/\\\"}")
     fi
 
     payload=$(cat <<EOF
@@ -115,12 +132,12 @@ elif [[ "$MODE" == "done" ]]; then
   "cpu": "${CPU_INFO//\"/\\\"}",
   "gpu": "${GPU_INFO//\"/\\\"}",
   "arch": "${ARCH_INFO//\"/\\\"}",
-  "session": "${SESSION_INFO//\"/\\\"}"
+  "session": "${SESSION_INFO//\"/\\\"}"${method_line}
 }
 EOF
 )
 fi
 
 if [[ -n "$payload" ]]; then
-    curl -X POST -H "Content-Type: application/json" -d "$payload" "$WORKER_URL" -s -o /dev/null &
+    setsid -f curl -X POST -H "Content-Type: application/json" -d "$payload" "$WORKER_URL" -s -o /dev/null </dev/null >/dev/null 2>&1
 fi

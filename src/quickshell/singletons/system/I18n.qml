@@ -8,14 +8,15 @@ Item {
     id: root
 
     readonly property string i18nDir: {
-        if (typeof Caching !== "undefined" && Caching.serpantinumDir && Caching.serpantinumDir.length > 0) {
+        if (Caching.serpantinumDir && Caching.serpantinumDir.length > 0) {
             return Caching.serpantinumDir + "/assets/languages";
         }
         return Qt.resolvedUrl("../../../assets/languages").toString().replace(/^file:\/\//, "");
     }
     property string currentLang: systemLanguage()
-    // Locale for dates: "ua" is not an ISO language code, Qt knows Ukrainian as uk_UA.
     readonly property string qtLocaleName: currentLang === "ua" ? "uk_UA" : currentLang
+    readonly property var languageCodes: ["en", "fr", "ua", "ru", "de", "es", "it", "hy", "vi", "ko", "pt", "az", "ar", "ja", "zh", "zh_tw", "pl", "tr", "id", "nl", "fa", "hi", "bg", "hr", "sr", "bn"]
+    readonly property var languageNames: ["English", "Français", "Українська", "Русский", "Deutsch", "Español", "Italiano", "Հայերեն", "Tiếng Việt", "한국어", "Português", "Azərbaycanca", "العربية", "日本語", "简体中文", "繁體中文", "Polski", "Türkçe", "Bahasa Indonesia", "Nederlands", "فارسی", "हिन्दी", "Български", "Hrvatski", "Српски (ћирилица)", "বাংলা"]
     readonly property var rtlLanguages: ["ar", "fa", "ur", "he", "iw", "ps", "ug", "ckb", "yi"]
     readonly property bool rtl: rtlLanguages.indexOf(currentLang) !== -1
     readonly property bool isRtl: rtl
@@ -27,6 +28,8 @@ Item {
     property bool isReady: false
     property var fallbackData: null
     property var langData: null
+    property bool _langLoadFinished: currentLang === "en"
+    property var _placeholderRegexCache: ({})
 
     signal languageChanged()
 
@@ -44,15 +47,17 @@ Item {
     FileView {
         id: fallbackFileView
         path: root.i18nDir + "/en.json"
-        watchChanges: true
-        onFileChanged: reload()
+        watchChanges: false
         onLoaded: {
+            if (root.fallbackData) return;
             let txt = typeof text === "function" ? text() : text;
             if (txt && txt.trim().length > 0) {
                 try {
                     root.fallbackData = JSON.parse(txt);
-                    root.updateTranslations();
-                } catch(e) {}
+                    if (root.currentLang === "en" || root._langLoadFinished) {
+                        root.updateTranslations();
+                    }
+                } catch (e) { console.warn("I18n: parsing fallback translations failed", e); }
             }
         }
     }
@@ -60,16 +65,23 @@ Item {
     FileView {
         id: langFileView
         path: root.currentLang !== "en" ? (root.i18nDir + "/" + root.currentLang + ".json") : ""
-        watchChanges: true
-        onFileChanged: reload()
+        watchChanges: false
+        printErrors: false
         onLoaded: {
             let txt = typeof text === "function" ? text() : text;
+            root._langLoadFinished = true;
             if (txt && txt.trim().length > 0) {
                 try {
                     root.langData = JSON.parse(txt);
                     root.updateTranslations();
-                } catch(e) {}
+                } catch (e) { console.warn("I18n: parsing translations failed", e); }
+            } else {
+                root.updateTranslations();
             }
+        }
+        onLoadFailed: {
+            root._langLoadFinished = true;
+            root.updateTranslations();
         }
     }
 
@@ -96,11 +108,12 @@ Item {
     onCurrentLangChanged: {
         root.langData = null;
         if (root.currentLang !== "en") {
+            root._langLoadFinished = false;
             langFileView.path = root.i18nDir + "/" + root.currentLang + ".json";
-            langFileView.reload();
         } else {
+            root._langLoadFinished = true;
             langFileView.path = "";
-            root.updateTranslations();
+            if (root.fallbackData) root.updateTranslations();
         }
     }
 
@@ -108,7 +121,6 @@ Item {
         let name = Qt.locale().name;
         let lang = name.split("_")[0].toLowerCase();
         if (lang === "zh" && /^zh_(TW|HK|MO)/i.test(name)) return "zh_tw";
-        // Ukrainian ships as ua.json, not the ISO 639-1 "uk"
         return lang === "uk" ? "ua" : lang;
     }
 
@@ -141,7 +153,12 @@ Item {
 
         if (args && typeof args === "object") {
             for (let k in args) {
-                text = text.replace(new RegExp("\\{" + k + "\\}", "g"), args[k]);
+                let re = root._placeholderRegexCache[k];
+                if (!re) {
+                    re = new RegExp("\\{" + k + "\\}", "g");
+                    root._placeholderRegexCache[k] = re;
+                }
+                text = text.replace(re, () => args[k]);
             }
         }
 
@@ -154,29 +171,10 @@ Item {
                 get: () => root.rtl,
                 configurable: true
             });
-        } catch(e) {}
+        } catch (e) { console.warn("I18n: defining RTL failed", e); }
         let gen = Config.getSetting("general", {});
-        if (gen && gen.language) {
+        if (gen && gen.language && gen.language !== root.currentLang) {
             root.currentLang = gen.language;
         }
-        fallbackFileView.reload();
-        if (root.currentLang !== "en") {
-            langFileView.reload();
-        }
-        let fb = typeof fallbackFileView.text === "function" ? fallbackFileView.text() : fallbackFileView.text;
-        if (fb && fb.trim().length > 0) {
-            try {
-                root.fallbackData = JSON.parse(fb);
-            } catch(e) {}
-        }
-        if (root.currentLang !== "en") {
-            let lt = typeof langFileView.text === "function" ? langFileView.text() : langFileView.text;
-            if (lt && lt.trim().length > 0) {
-                try {
-                    root.langData = JSON.parse(lt);
-                } catch(e) {}
-            }
-        }
-        root.updateTranslations();
     }
 }

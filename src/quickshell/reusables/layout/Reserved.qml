@@ -24,7 +24,8 @@ Item {
             Layout.alignment: Qt.AlignHCenter
             Layout.preferredWidth: root.imageSize
             Layout.preferredHeight: root.imageSize
-            source: root.imageSource !== "" ? root.imageSource : (Caching.serpantinumDir ? ("file://" + Caching.serpantinumDir + "/assets/pushy2.gif") : Qt.resolvedUrl("../assets/pushy2.gif"))
+            readonly property string defaultGif: Festive.decorations ? "pushy2-christmas.gif" : "pushy2.gif"
+            source: root.imageSource !== "" ? root.imageSource : (Caching.serpantinumDir ? ("file://" + Caching.serpantinumDir + "/assets/" + defaultGif) : Qt.resolvedUrl("../assets/" + defaultGif))
             isGif: true
             playing: true
             fillMode: Image.PreserveAspectFit

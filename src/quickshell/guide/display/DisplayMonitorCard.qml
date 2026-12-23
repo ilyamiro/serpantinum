@@ -18,7 +18,7 @@ Rectangle {
     property string monName: modelData.name
     property var monSettings: (monDelegate.tab && monDelegate.tab.displaySettings && monDelegate.tab.displaySettings.monitors && monDelegate.tab.displaySettings.monitors[monName]) ? monDelegate.tab.displaySettings.monitors[monName] : ({})
 
-    property bool monitorPowered: monSettings && monSettings.powerEnabled !== undefined ? monSettings.powerEnabled : (modelData && modelData.active !== undefined ? modelData.active : true)
+    property bool monitorPowered: modelData && modelData.active !== undefined ? modelData.active : true
     property bool filterEnabled: monSettings && monSettings.enabled !== undefined ? monSettings.enabled : false
     property bool filterAuto: monSettings && monSettings.auto !== undefined ? monSettings.auto : false
     property real currentTemp: monSettings && monSettings.temperature !== undefined ? monSettings.temperature : 50
@@ -64,9 +64,6 @@ Rectangle {
 
     onMonSettingsChanged: {
         if (!monSettings) return;
-        if (monSettings.powerEnabled !== undefined) {
-            monitorPowered = monSettings.powerEnabled;
-        }
         filterEnabled = monSettings.enabled !== undefined ? monSettings.enabled : false;
         filterAuto = monSettings.auto !== undefined ? monSettings.auto : false;
         if (monDelegate.tab.pendingMonName !== monName && !temperatureSlider.pressed) {
@@ -75,7 +72,7 @@ Rectangle {
     }
 
     onModelDataChanged: {
-        if (monSettings.powerEnabled === undefined && modelData.active !== undefined) {
+        if (modelData.active !== undefined) {
             monitorPowered = modelData.active;
         }
         if (monDelegate.tab.pendingMonScaleName !== monName) {
@@ -119,6 +116,9 @@ Rectangle {
         SettingsRow {
             visible: monDelegate.tab.monitorsList.length > 1
             rootObj: monDelegate.rootObj
+            settingId: "display_monitor_enable_" + monDelegate.monName
+            section: monDelegate.monName
+            searchKeywords: "display monitor screen output enable disable power on off " + monDelegate.monName
             baseColor: Qt.alpha(ThemeBackend.surface1, 0.35)
             icon: "󰐥"
             title: I18n.t("guide.display.enable.title", "Enable Monitor")
@@ -133,7 +133,6 @@ Rectangle {
                 handleOffColor: ThemeBackend.text
                 onToggled: function(c) {
                     monDelegate.monitorPowered = c;
-                    monDelegate.tab.updateMonitorSetting(monDelegate.monName, "powerEnabled", c);
                     monDelegate.tab.applyMonitorPower(monDelegate.monName, c);
                 }
 
@@ -147,6 +146,9 @@ Rectangle {
 
         SettingsGroup {
             rootObj: monDelegate.rootObj
+            settingId: "display_gamma_" + monDelegate.monName
+            section: monDelegate.monName
+            searchKeywords: "display night light blue light filter gamma redshift warm eye care " + monDelegate.monName
             icon: "󰖔"
             title: I18n.t("guide.display.gamma.title")
             description: I18n.t("guide.display.gamma.desc")
@@ -176,6 +178,9 @@ Rectangle {
             subSettings: [
                 SettingsRow {
                     rootObj: monDelegate.rootObj
+                    settingId: "display_gamma_schedule_" + monDelegate.monName
+                    section: monDelegate.monName
+                    searchKeywords: "display night light blue light gamma schedule sunset sunrise automatic " + monDelegate.monName
                     baseColor: Qt.alpha(ThemeBackend.surface1, 0.35)
                     icon: "󰥔"
                     title: I18n.t("guide.display.schedule.title")
@@ -203,57 +208,42 @@ Rectangle {
                     }
                 },
 
-                Item {
-                    id: tempSectionWrapper
-                    Layout.fillWidth: true
-                    property bool isOpen: !monDelegate.filterAuto
-                    clip: true
-                    visible: implicitHeight > 0
-                    opacity: isOpen ? 1.0 : 0.0
-                    property real openProgress: isOpen ? 1 : 0
-                    implicitHeight: tempInnerBox.implicitHeight * openProgress
+                SettingsRow {
+                    rootObj: monDelegate.rootObj
+                    settingId: "display_gamma_temp_" + monDelegate.monName
+                    section: monDelegate.monName
+                    searchKeywords: "display color temperature kelvin warm night light blue light gamma " + monDelegate.monName
+                    baseColor: Qt.alpha(ThemeBackend.surface1, 0.35)
+                    icon: "󰔏"
+                    title: I18n.t("guide.display.temperature.title")
+                    description: monDelegate.filterAuto ? I18n.t("guide.display.temperature.desc_auto") : I18n.t("guide.display.temperature.desc")
 
-                    Behavior on opacity { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
-                    Behavior on openProgress { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
-
-                    SettingsRow {
-                        id: tempInnerBox
-                        anchors.left: parent.left
-                        anchors.right: parent.right
-                        anchors.top: parent.top
-                        rootObj: monDelegate.rootObj
-                        baseColor: Qt.alpha(ThemeBackend.surface1, 0.35)
-                        icon: "󰔏"
-                        title: I18n.t("guide.display.temperature.title")
-                        description: I18n.t("guide.display.temperature.desc")
-
-                        Draggable {
-                            id: temperatureSlider
-                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            Layout.rightMargin: rootObj.s(8)
-                            implicitWidth: rootObj.s(220)
-                            implicitHeight: rootObj.s(18)
-                            from: 0
-                            to: 100
-                            stepSize: 1
-                            defaultValue: 50
-                            showValueBubble: true
-                            valueFormatter: function(v) { return Math.round(v).toString() }
-                            value: monDelegate.currentTemp
-                            backgroundColor: ThemeBackend.surface0
-                            accentColor: ThemeBackend.mauve
-                            handleColor: ThemeBackend.text
-                            handleBorderColor: ThemeBackend.mantle
-                            onMoved: function(val) {
-                                let rounded = Math.round(val);
-                                if (monDelegate.currentTemp !== rounded) {
-                                    monDelegate.currentTemp = rounded;
-                                    monDelegate.tab.updateMonitorSettingDebounced(monDelegate.monName, rounded);
-                                }
+                    Draggable {
+                        id: temperatureSlider
+                        Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                        Layout.rightMargin: rootObj.s(8)
+                        implicitWidth: rootObj.s(220)
+                        implicitHeight: rootObj.s(18)
+                        from: 0
+                        to: 100
+                        stepSize: 1
+                        defaultValue: 50
+                        showValueBubble: true
+                        valueFormatter: function(v) { return Math.round(v).toString() }
+                        value: monDelegate.currentTemp
+                        backgroundColor: ThemeBackend.surface0
+                        accentColor: ThemeBackend.mauve
+                        handleColor: ThemeBackend.text
+                        handleBorderColor: ThemeBackend.mantle
+                        onMoved: function(val) {
+                            let rounded = Math.round(val);
+                            if (monDelegate.currentTemp !== rounded) {
+                                monDelegate.currentTemp = rounded;
+                                monDelegate.tab.updateMonitorSettingDebounced(monDelegate.monName, rounded);
                             }
-                            onDragFinished: {
-                                monDelegate.tab.flushMonitorSetting(monDelegate.monName);
-                            }
+                        }
+                        onDragFinished: {
+                            monDelegate.tab.flushMonitorSetting(monDelegate.monName);
                         }
                     }
                 }
@@ -263,6 +253,9 @@ Rectangle {
         SettingsRow {
             visible: monDelegate.tab.compositor !== "mango"
             rootObj: monDelegate.rootObj
+            settingId: "display_uiscale_" + monDelegate.monName
+            section: monDelegate.monName
+            searchKeywords: "display ui scale scaling hidpi dpi fractional zoom monitor " + monDelegate.monName
             baseColor: Qt.alpha(ThemeBackend.surface1, 0.35)
             icon: "󰍍"
             title: I18n.t("guide.display.uiscale.title")

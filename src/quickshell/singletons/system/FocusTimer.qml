@@ -8,6 +8,8 @@ Item {
     id: root
 
     property bool stateLoaded: false
+    property var entries: []
+    readonly property bool isActive: entries.length > 0
 
     property int activeMode: 0
 
@@ -59,7 +61,7 @@ Item {
     }
 
     function getStorageDir() {
-        return Quickshell.env("QS_RUN_FOCUSTIME") || ((Quickshell.env("XDG_RUNTIME_DIR") || "/tmp") + "/serpantinum/focustime");
+        return Caching.getRunDir("focustime");
     }
 
     function formatTime(ms, includeMs) {
@@ -80,14 +82,13 @@ Item {
         return out;
     }
 
-    Process {
-        id: notifyProc
-    }
-
     function notify(title, message, icon) {
-        notifyProc.running = false;
-        notifyProc.command = ["serpantinum-core", "notify", "--app", I18n.t("quickactions.timer.notification.app_name"), "--icon", icon, "--", title, message];
-        notifyProc.running = true;
+        SysNotif.send({
+            app: I18n.t("quickactions.timer.notification.app_name"),
+            title: title,
+            body: message,
+            icon: icon
+        });
     }
 
     function notifyTimerFinished() {
@@ -116,7 +117,7 @@ Item {
 
     function saveState() {
         if (!stateLoaded) return;
-        stateFile.setText(JSON.stringify({
+        stateFile.save({
             activeMode: activeMode,
             timerTargetEpoch: timerTargetEpoch,
             timerRemainingMs: timerRemainingMs,
@@ -132,78 +133,81 @@ Item {
             pomoLongBreakLimit: pomoLongBreakLimit,
             pomoTargetSessions: pomoTargetSessions,
             pomoSessionsCount: pomoSessionsCount
-        }));
+        });
     }
 
-    function restoreState(rawText) {
-        let txt = (rawText || "").trim();
-        if (txt !== "") {
-            try {
-                let data = JSON.parse(txt);
-                if (data) {
-                    if (data.activeMode !== undefined) activeMode = data.activeMode;
-                    if (data.timerPresetMs !== undefined) timerPresetMs = data.timerPresetMs;
-                    if (data.pomoWorkLimit !== undefined) pomoWorkLimit = data.pomoWorkLimit;
-                    if (data.pomoShortBreakLimit !== undefined) pomoShortBreakLimit = data.pomoShortBreakLimit;
-                    if (data.pomoLongBreakLimit !== undefined) pomoLongBreakLimit = data.pomoLongBreakLimit;
-                    if (data.pomoTargetSessions !== undefined) pomoTargetSessions = data.pomoTargetSessions;
-                    if (data.pomoSessionsCount !== undefined) pomoSessionsCount = data.pomoSessionsCount;
-                    if (data.pomoState !== undefined) pomoState = data.pomoState;
-                    if (data.swLapData !== undefined && Array.isArray(data.swLapData)) swLapData = data.swLapData;
-                    if (data.swAccumulatedMs !== undefined) swAccumulatedMs = data.swAccumulatedMs;
+    function restoreState(rawData) {
+        let data = null;
+        if (typeof rawData === "string") {
+            let txt = rawData.trim();
+            if (txt !== "") {
+                try { data = JSON.parse(txt); } catch (e) { console.warn("FocusTimer: parsing saved state failed", e); }
+            }
+        } else if (rawData && typeof rawData === "object") {
+            data = rawData;
+        }
+        if (data) {
+            if (data.activeMode !== undefined) activeMode = data.activeMode;
+            if (data.timerPresetMs !== undefined) timerPresetMs = data.timerPresetMs;
+            if (data.pomoWorkLimit !== undefined) pomoWorkLimit = data.pomoWorkLimit;
+            if (data.pomoShortBreakLimit !== undefined) pomoShortBreakLimit = data.pomoShortBreakLimit;
+            if (data.pomoLongBreakLimit !== undefined) pomoLongBreakLimit = data.pomoLongBreakLimit;
+            if (data.pomoTargetSessions !== undefined) pomoTargetSessions = data.pomoTargetSessions;
+            if (data.pomoSessionsCount !== undefined) pomoSessionsCount = data.pomoSessionsCount;
+            if (data.pomoState !== undefined) pomoState = data.pomoState;
+            if (data.swLapData !== undefined && Array.isArray(data.swLapData)) swLapData = data.swLapData;
+            if (data.swAccumulatedMs !== undefined) swAccumulatedMs = data.swAccumulatedMs;
 
-                    let now = Date.now();
+            let now = Date.now();
 
-                    if (data.timerTargetEpoch && data.timerTargetEpoch > 0) {
-                        if (now >= data.timerTargetEpoch) {
-                            timerTargetEpoch = 0;
-                            timerRemainingMs = 0;
-                            notifyTimerFinished();
-                        } else {
-                            timerTargetEpoch = data.timerTargetEpoch;
-                            timerRemainingMs = Math.max(0, data.timerTargetEpoch - now);
-                        }
-                    } else if (data.timerRemainingMs !== undefined) {
-                        timerRemainingMs = data.timerRemainingMs;
-                        timerTargetEpoch = 0;
-                    }
-
-                    if (data.swStartEpoch && data.swStartEpoch > 0) {
-                        swStartEpoch = data.swStartEpoch;
-                        swDisplayMs = swAccumulatedMs + (now - data.swStartEpoch);
-                    } else {
-                        swStartEpoch = 0;
-                        swDisplayMs = swAccumulatedMs;
-                    }
-
-                    if (data.pomoTargetEpoch && data.pomoTargetEpoch > 0) {
-                        if (now >= data.pomoTargetEpoch) {
-                            pomoTargetEpoch = 0;
-                            pomoRemainingMs = 0;
-                            notifyPomoPhaseEnded();
-                            completePomoSession();
-                        } else {
-                            pomoTargetEpoch = data.pomoTargetEpoch;
-                            pomoRemainingMs = Math.max(0, data.pomoTargetEpoch - now);
-                        }
-                    } else if (data.pomoRemainingMs !== undefined) {
-                        pomoRemainingMs = data.pomoRemainingMs;
-                        pomoTargetEpoch = 0;
-                    }
+            if (data.timerTargetEpoch && data.timerTargetEpoch > 0) {
+                if (now >= data.timerTargetEpoch) {
+                    timerTargetEpoch = 0;
+                    timerRemainingMs = 0;
+                    notifyTimerFinished();
+                } else {
+                    timerTargetEpoch = data.timerTargetEpoch;
+                    timerRemainingMs = Math.max(0, data.timerTargetEpoch - now);
                 }
-            } catch(e) {}
+            } else if (data.timerRemainingMs !== undefined) {
+                timerRemainingMs = data.timerRemainingMs;
+                timerTargetEpoch = 0;
+            }
+
+            if (data.swStartEpoch && data.swStartEpoch > 0) {
+                swStartEpoch = data.swStartEpoch;
+                swDisplayMs = swAccumulatedMs + (now - data.swStartEpoch);
+            } else {
+                swStartEpoch = 0;
+                swDisplayMs = swAccumulatedMs;
+            }
+
+            if (data.pomoTargetEpoch && data.pomoTargetEpoch > 0) {
+                if (now >= data.pomoTargetEpoch) {
+                    pomoTargetEpoch = 0;
+                    pomoRemainingMs = 0;
+                    notifyPomoPhaseEnded();
+                    completePomoSession();
+                } else {
+                    pomoTargetEpoch = data.pomoTargetEpoch;
+                    pomoRemainingMs = Math.max(0, data.pomoTargetEpoch - now);
+                }
+            } else if (data.pomoRemainingMs !== undefined) {
+                pomoRemainingMs = data.pomoRemainingMs;
+                pomoTargetEpoch = 0;
+            }
         }
         stateLoaded = true;
         updateExportedState();
         saveState();
     }
 
-    FileView {
+    JsonStateFile {
         id: stateFile
         printErrors: false
         path: root.getStorageDir() + "/saved_state.json"
-        onLoaded: root.restoreState(text())
-        onLoadFailed: root.restoreState("")
+        onLoaded: function(json) { root.restoreState(JSON.parse(json)); }
+        onLoadFailed: root.restoreState(null)
     }
 
     property string exportedStateKey: ""
@@ -224,7 +228,7 @@ Item {
         let key = JSON.stringify(list);
         if (key === exportedStateKey) return;
         exportedStateKey = key;
-        TimerState.entries = list;
+        root.entries = list;
     }
 
     function setActiveMode(mode) {
@@ -328,6 +332,115 @@ Item {
     function adjustPomoSetting(key, delta, min, max) {
         root[key] = Math.max(min, Math.min(max, root[key] + delta));
         saveState();
+    }
+
+    readonly property var pomoSettingLimits: ({
+        work: { key: "pomoWorkLimit", min: 5, max: 60 },
+        short: { key: "pomoShortBreakLimit", min: 1, max: 15 },
+        long: { key: "pomoLongBreakLimit", min: 5, max: 45 },
+        sessions: { key: "pomoTargetSessions", min: 1, max: 10 }
+    })
+
+    function isModeRunning(mode) {
+        return [isTimerRunning, isStopwatchRunning, isPomoRunning][mode];
+    }
+
+    function startMode(mode) {
+        if (!isModeRunning(mode)) toggleMode(mode);
+    }
+
+    function pauseMode(mode) {
+        if (isModeRunning(mode)) toggleMode(mode);
+    }
+
+    function setTimer(ms) {
+        timerTargetEpoch = 0;
+        setTimerPreset(ms);
+        updateExportedState();
+    }
+
+    function resetStopwatch() {
+        swStartEpoch = 0;
+        stopwatchLapOrReset();
+    }
+
+    function statusJson() {
+        let now = Date.now();
+        let timerMs = timerTargetEpoch > 0 ? Math.max(0, timerTargetEpoch - now) : timerRemainingMs;
+        let swMs = swStartEpoch > 0 ? swAccumulatedMs + (now - swStartEpoch) : swAccumulatedMs;
+        let pomoMs = pomoTargetEpoch > 0 ? Math.max(0, pomoTargetEpoch - now) : pomoRemainingMs;
+        return JSON.stringify({
+            timer: {
+                running: isTimerRunning,
+                remaining: formatTime(timerMs, false),
+                remainingMs: timerMs,
+                preset: formatTime(timerPresetMs, false),
+                presetMs: timerPresetMs
+            },
+            stopwatch: {
+                running: isStopwatchRunning,
+                elapsed: formatTime(swMs, true),
+                elapsedMs: swMs,
+                laps: swLapData.map(l => ({ total: formatTime(l.total, true), lap: formatTime(l.diff, true) }))
+            },
+            pomodoro: {
+                running: isPomoRunning,
+                phase: ["focus", "short_break", "long_break"][pomoState],
+                remaining: formatTime(pomoMs, false),
+                remainingMs: pomoMs,
+                session: pomoSessionsCount,
+                work: pomoWorkLimit,
+                short: pomoShortBreakLimit,
+                long: pomoLongBreakLimit,
+                sessions: pomoTargetSessions
+            }
+        });
+    }
+
+    IpcHandler {
+        target: "timer"
+
+        function status(): string { return root.statusJson(); }
+
+        function timerStart(ms: int): void {
+            if (ms > 0) root.setTimer(ms);
+            root.startMode(0);
+        }
+        function timerPause(): void { root.pauseMode(0); }
+        function timerToggle(): void {
+            if (root.isTimerRunning) root.pauseMode(0);
+            else root.startMode(0);
+        }
+        function timerReset(): void { root.resetTimer(); }
+        function timerSet(ms: int): void { root.setTimer(ms); }
+
+        function stopwatchStart(): void { root.startMode(1); }
+        function stopwatchPause(): void { root.pauseMode(1); }
+        function stopwatchToggle(): void {
+            if (root.isStopwatchRunning) root.pauseMode(1);
+            else root.startMode(1);
+        }
+        function stopwatchLap(): bool {
+            if (!root.isStopwatchRunning) return false;
+            root.stopwatchLapOrReset();
+            return true;
+        }
+        function stopwatchReset(): void { root.resetStopwatch(); }
+
+        function pomodoroStart(): void { root.startMode(2); }
+        function pomodoroPause(): void { root.pauseMode(2); }
+        function pomodoroToggle(): void {
+            if (root.isPomoRunning) root.pauseMode(2);
+            else root.startMode(2);
+        }
+        function pomodoroSkip(): void { root.skipPomoPhase(); }
+        function pomodoroSet(setting: string, value: int): bool {
+            let limit = root.pomoSettingLimits[setting];
+            if (!limit || value < limit.min || value > limit.max) return false;
+            root[limit.key] = value;
+            root.saveState();
+            return true;
+        }
     }
 
     Timer {

@@ -9,37 +9,36 @@ Item {
 
     signal settingsChanged()
 
-    readonly property string compositor: Compositor.name
-
     property var defaultDisplaySettings: ({ "monitors": {} })
     property var pendingTargets: ({})
     property var appliedStates: ({})
-    property var currentJob: null
+    property var currentBatch: []
     property bool isBusy: false
     property bool initialSettingsApplied: false
+    property int _stateRevision: 0
+
+    readonly property bool anyEnabled: {
+        let _rev = _stateRevision;
+        let _raw = Config.rawSettings;
+        return isAnyEnabled();
+    }
+
+    onSettingsChanged: _stateRevision++
 
     function getCoordinates() {
+        if (Location.hasValidCoordinates) {
+            return Location.coordinates;
+        }
         let lat = 0;
         let lon = 0;
-        if (typeof Location !== "undefined") {
-            if (Location.latitude !== undefined && Location.latitude !== 0) lat = Number(Location.latitude);
-            if (Location.longitude !== undefined && Location.longitude !== 0) lon = Number(Location.longitude);
-            if (lat === 0 && lon === 0 && Location.locationData) {
-                if (Location.locationData.latitude !== undefined) lat = Number(Location.locationData.latitude);
-                if (Location.locationData.longitude !== undefined) lon = Number(Location.locationData.longitude);
-            }
-        }
-        if (lat === 0 && lon === 0) {
-            let genSet = typeof Config !== "undefined" ? Config.getSetting("general", {}) : {};
-            let loc = genSet.location || {};
-            if (loc.latitude !== undefined) lat = Number(loc.latitude);
-            if (loc.longitude !== undefined) lon = Number(loc.longitude);
-        }
+        let genSet = Config.getSetting("general", {});
+        let loc = genSet.location || {};
+        if (loc.latitude !== undefined) lat = Number(loc.latitude);
+        if (loc.longitude !== undefined) lon = Number(loc.longitude);
         return { "lat": lat, "lon": lon };
     }
 
     function getSavedTemperature(monName) {
-        if (typeof Config === "undefined") return 50;
         let ds = Config.getSetting("display", defaultDisplaySettings);
         if (!ds) return 50;
         if (monName && ds.monitors && ds.monitors[monName] && ds.monitors[monName].temperature !== undefined) {
@@ -61,7 +60,6 @@ Item {
     }
 
     function getSavedAuto(monName) {
-        if (typeof Config === "undefined") return false;
         let ds = Config.getSetting("display", defaultDisplaySettings);
         if (!ds) return false;
         if (monName && ds.monitors && ds.monitors[monName] && ds.monitors[monName].auto !== undefined) {
@@ -96,12 +94,12 @@ Item {
         let keys = Object.keys(pendingTargets);
         if (keys.length === 0) return;
 
-        let scriptPath = (typeof Caching !== "undefined" && Caching.serpantinumDir)
+        let scriptPath = Caching.serpantinumDir
             ? Caching.serpantinumDir + "/scripts/gamma.sh"
             : "";
 
         if (!scriptPath) {
-            let resolved = Qt.resolvedUrl("../../scripts/gamma.sh").toString();
+            let resolved = Qt.resolvedUrl("../../../scripts/gamma.sh").toString();
             if (resolved.indexOf("file://") === 0) {
                 resolved = resolved.substring(7);
             }
@@ -114,22 +112,33 @@ Item {
             return;
         }
 
-        let key = keys[0];
-        let target = pendingTargets[key];
-        delete pendingTargets[key];
+        let batch = [];
+        let specs = [];
+        for (let i = 0; i < keys.length; i++) {
+            let key = keys[i];
+            let target = pendingTargets[key];
+            delete pendingTargets[key];
+            if (!target) continue;
+            batch.push({ "key": key, "target": target });
+            let prefix = target.monName ? (target.monName + "=") : "";
+            if (target.enabled) {
+                let kelvin = kelvinFromTemp(target.temp);
+                if (target.autoMode) {
+                    specs.push(prefix + "auto:6500:" + kelvin.toString());
+                } else {
+                    specs.push(prefix + kelvin.toString());
+                }
+            } else {
+                specs.push(prefix + "reset");
+            }
+        }
+        if (batch.length === 0) return;
 
-        currentJob = target;
+        currentBatch = batch;
         isBusy = true;
 
-        let cmd = ["bash", scriptPath];
-        if (target.enabled) {
-            let kelvin = kelvinFromTemp(target.temp);
-            let modeStr = target.autoMode ? "auto" : "manual";
-            let coords = getCoordinates();
-            cmd.push("set", kelvin.toString(), target.monName, modeStr, coords.lat.toString(), coords.lon.toString());
-        } else {
-            cmd.push("reset", target.monName);
-        }
+        let coords = getCoordinates();
+        let cmd = ["bash", scriptPath, "apply", coords.lat.toString(), coords.lon.toString()].concat(specs);
 
         runnerProcess.command = cmd;
         runnerProcess.running = true;
@@ -137,30 +146,36 @@ Item {
 
     function onJobFinished(exitCode) {
         isBusy = false;
-        if (!currentJob) {
+        let finishedBatch = currentBatch || [];
+        currentBatch = [];
+        if (finishedBatch.length === 0) {
             scheduleNext();
             return;
         }
 
-        let finishedJob = currentJob;
-        let key = finishedJob.monName || "global";
-
         if (exitCode !== 0) {
-            if (finishedJob.retries > 0) {
-                finishedJob.retries -= 1;
-                currentJob = null;
-                if (!pendingTargets[key]) {
-                    pendingTargets[key] = finishedJob;
+            let shouldRetry = false;
+            for (let i = 0; i < finishedBatch.length; i++) {
+                let item = finishedBatch[i];
+                let job = item.target;
+                let key = item.key;
+                if (job.retries > 0) {
+                    job.retries -= 1;
+                    if (!pendingTargets[key]) {
+                        pendingTargets[key] = job;
+                    }
+                    shouldRetry = true;
+                } else {
+                    delete appliedStates[key];
                 }
+            }
+            if (shouldRetry) {
                 retryTimer.interval = 200;
                 retryTimer.restart();
                 return;
-            } else {
-                delete appliedStates[key];
             }
         }
 
-        currentJob = null;
         scheduleNext();
     }
 
@@ -182,23 +197,23 @@ Item {
     }
 
     function isConnected(monName) {
-        if (!monName || typeof Quickshell === "undefined" || !Quickshell.screens || Quickshell.screens.length === 0) return true;
+        if (!monName || !Quickshell.screens || Quickshell.screens.length === 0) return true;
         for (let i = 0; i < Quickshell.screens.length; i++) {
             if (Quickshell.screens[i] && Quickshell.screens[i].name === monName) return true;
         }
         return false;
     }
 
-    function apply(monName, enabled, temp, autoMode) {
-        if (!isConnected(monName)) return;
+    function queueApply(monName, enabled, temp, autoMode) {
+        if (!isConnected(monName)) return false;
         let key = monName || "global";
         let normEn = !!enabled;
         let normAu = !!autoMode;
-        let normTemp = normAu ? 100 : ((temp !== undefined && temp !== null) ? Number(temp) : getSavedTemperature(monName));
+        let normTemp = (temp !== undefined && temp !== null) ? Number(temp) : getSavedTemperature(monName);
 
         let prev = appliedStates[key];
         if (prev && prev.enabled === normEn && prev.temp === normTemp && prev.autoMode === normAu) {
-            return;
+            return false;
         }
 
         appliedStates[key] = {
@@ -214,12 +229,18 @@ Item {
             "autoMode": normAu,
             "retries": 3
         };
-        scheduleNext();
+        return true;
+    }
+
+    function apply(monName, enabled, temp, autoMode) {
+        if (queueApply(monName, enabled, temp, autoMode)) {
+            scheduleNext();
+        }
     }
 
     function applyForMonitor(monName) {
         if (!monName) return;
-        let ds = typeof Config !== "undefined" ? Config.getSetting("display", defaultDisplaySettings) : defaultDisplaySettings;
+        let ds = Config.getSetting("display", defaultDisplaySettings);
         let mSet = (ds && ds.monitors && ds.monitors[monName]) ? ds.monitors[monName] : {};
         let isEn = mSet.enabled !== undefined ? mSet.enabled : false;
         let isAu = mSet.auto !== undefined ? mSet.auto : false;
@@ -235,21 +256,20 @@ Item {
         if (!monName) {
             let temp = getSavedTemperature("");
             let autoMode = getSavedAuto("");
-            if (typeof Config !== "undefined") {
-                let current = Config.getSetting("display", defaultDisplaySettings);
-                current.enabled = enabled;
-                if (current.monitors) {
-                    let keys = Object.keys(current.monitors);
-                    for (let i = 0; i < keys.length; i++) {
-                        current.monitors[keys[i]].enabled = enabled;
-                        let mTemp = current.monitors[keys[i]].temperature !== undefined ? current.monitors[keys[i]].temperature : temp;
-                        let mAuto = current.monitors[keys[i]].auto !== undefined ? current.monitors[keys[i]].auto : autoMode;
-                        apply(keys[i], enabled, mTemp, mAuto);
-                    }
+            let current = Config.getSetting("display", defaultDisplaySettings);
+            current.enabled = enabled;
+            if (current.monitors) {
+                let keys = Object.keys(current.monitors);
+                for (let i = 0; i < keys.length; i++) {
+                    current.monitors[keys[i]].enabled = enabled;
+                    let mTemp = current.monitors[keys[i]].temperature !== undefined ? current.monitors[keys[i]].temperature : temp;
+                    let mAuto = current.monitors[keys[i]].auto !== undefined ? current.monitors[keys[i]].auto : autoMode;
+                    queueApply(keys[i], enabled, mTemp, mAuto);
                 }
-                Config.setSetting("display", current);
             }
-            apply("", enabled, temp, autoMode);
+            Config.setSetting("display", current);
+            queueApply("", enabled, temp, autoMode);
+            scheduleNext();
             root.settingsChanged();
             return;
         }
@@ -264,21 +284,20 @@ Item {
         if (!monName) {
             let temp = getSavedTemperature("");
             let anyEnabled = isAnyEnabled();
-            if (typeof Config !== "undefined") {
-                let current = Config.getSetting("display", defaultDisplaySettings);
-                current.auto = autoMode;
-                if (current.monitors) {
-                    let keys = Object.keys(current.monitors);
-                    for (let i = 0; i < keys.length; i++) {
-                        current.monitors[keys[i]].auto = autoMode;
-                        let mEn = current.monitors[keys[i]].enabled !== undefined ? current.monitors[keys[i]].enabled : anyEnabled;
-                        let mTemp = current.monitors[keys[i]].temperature !== undefined ? current.monitors[keys[i]].temperature : temp;
-                        apply(keys[i], mEn, mTemp, autoMode);
-                    }
+            let current = Config.getSetting("display", defaultDisplaySettings);
+            current.auto = autoMode;
+            if (current.monitors) {
+                let keys = Object.keys(current.monitors);
+                for (let i = 0; i < keys.length; i++) {
+                    current.monitors[keys[i]].auto = autoMode;
+                    let mEn = current.monitors[keys[i]].enabled !== undefined ? current.monitors[keys[i]].enabled : anyEnabled;
+                    let mTemp = current.monitors[keys[i]].temperature !== undefined ? current.monitors[keys[i]].temperature : temp;
+                    queueApply(keys[i], mEn, mTemp, autoMode);
                 }
-                Config.setSetting("display", current);
             }
-            apply("", anyEnabled, temp, autoMode);
+            Config.setSetting("display", current);
+            queueApply("", anyEnabled, temp, autoMode);
+            scheduleNext();
             root.settingsChanged();
             return;
         }
@@ -294,21 +313,20 @@ Item {
         if (!monName) {
             let autoMode = getSavedAuto("");
             let anyEnabled = isAnyEnabled();
-            if (typeof Config !== "undefined") {
-                let current = Config.getSetting("display", defaultDisplaySettings);
-                current.temperature = numTemp;
-                if (current.monitors) {
-                    let keys = Object.keys(current.monitors);
-                    for (let i = 0; i < keys.length; i++) {
-                        current.monitors[keys[i]].temperature = numTemp;
-                        let mEn = current.monitors[keys[i]].enabled !== undefined ? current.monitors[keys[i]].enabled : anyEnabled;
-                        let mAuto = current.monitors[keys[i]].auto !== undefined ? current.monitors[keys[i]].auto : autoMode;
-                        apply(keys[i], mEn, numTemp, mAuto);
-                    }
+            let current = Config.getSetting("display", defaultDisplaySettings);
+            current.temperature = numTemp;
+            if (current.monitors) {
+                let keys = Object.keys(current.monitors);
+                for (let i = 0; i < keys.length; i++) {
+                    current.monitors[keys[i]].temperature = numTemp;
+                    let mEn = current.monitors[keys[i]].enabled !== undefined ? current.monitors[keys[i]].enabled : anyEnabled;
+                    let mAuto = current.monitors[keys[i]].auto !== undefined ? current.monitors[keys[i]].auto : autoMode;
+                    queueApply(keys[i], mEn, numTemp, mAuto);
                 }
-                Config.setSetting("display", current);
             }
-            apply("", anyEnabled, numTemp, autoMode);
+            Config.setSetting("display", current);
+            queueApply("", anyEnabled, numTemp, autoMode);
+            scheduleNext();
             root.settingsChanged();
             return;
         }
@@ -339,7 +357,6 @@ Item {
     }
 
     function isAnyEnabled() {
-        if (typeof Config === "undefined") return false;
         let ds = Config.getSetting("display", defaultDisplaySettings);
         if (ds && ds.enabled) return true;
         if (!ds || !ds.monitors) return false;
@@ -351,8 +368,103 @@ Item {
         return false;
     }
 
+    function toggleAll() {
+        let target = !root.isAnyEnabled();
+        let monNames = [];
+        let hasConfig = typeof Config.getSetting === "function";
+        let current = hasConfig ? Config.getSetting("display", defaultDisplaySettings) : ({ "monitors": {} });
+        if (!current || typeof current !== "object") current = ({ "monitors": {} });
+        if (!current.monitors || typeof current.monitors !== "object") current.monitors = {};
+
+        for (let m in current.monitors) {
+            if (monNames.indexOf(m) === -1) {
+                monNames.push(m);
+            }
+        }
+        if (Quickshell.screens) {
+            for (let i = 0; i < Quickshell.screens.length; i++) {
+                let scr = Quickshell.screens[i];
+                if (scr && scr.name && monNames.indexOf(scr.name) === -1) {
+                    monNames.push(scr.name);
+                }
+            }
+        }
+        if (monNames.length > 0) {
+            let changed = false;
+            if (current.enabled !== undefined && current.enabled !== target) {
+                current.enabled = target;
+                changed = true;
+            }
+            for (let i = 0; i < monNames.length; i++) {
+                let m = monNames[i];
+                if (!current.monitors[m] || typeof current.monitors[m] !== "object") {
+                    current.monitors[m] = {};
+                }
+                if (current.monitors[m].enabled !== target) {
+                    current.monitors[m].enabled = target;
+                    changed = true;
+                }
+            }
+            if (hasConfig && changed) {
+                Config.setSetting("display", current);
+            }
+
+            if (!target) {
+                let fallbackTemp = getSavedTemperature("");
+                let anyConnectedReset = false;
+                for (let i = 0; i < monNames.length; i++) {
+                    let m = monNames[i];
+                    if (!isConnected(m)) continue;
+                    let mSet = current.monitors[m] || {};
+                    let mTemp = mSet.temperature !== undefined ? Number(mSet.temperature) : fallbackTemp;
+                    let prev = appliedStates[m];
+                    if (!prev || prev.enabled) {
+                        anyConnectedReset = true;
+                    }
+                    appliedStates[m] = {
+                        "enabled": false,
+                        "temp": mTemp,
+                        "autoMode": false
+                    };
+                    delete pendingTargets[m];
+                }
+                let prevGlobal = appliedStates["global"];
+                if (anyConnectedReset || !prevGlobal || prevGlobal.enabled) {
+                    appliedStates["global"] = {
+                        "enabled": false,
+                        "temp": fallbackTemp,
+                        "autoMode": false
+                    };
+                    pendingTargets["global"] = {
+                        "monName": "",
+                        "enabled": false,
+                        "temp": fallbackTemp,
+                        "autoMode": false,
+                        "retries": 3
+                    };
+                    scheduleNext();
+                }
+            } else {
+                let fallbackTemp = getSavedTemperature("");
+                delete pendingTargets["global"];
+                for (let i = 0; i < monNames.length; i++) {
+                    let m = monNames[i];
+                    let mSet = current.monitors[m] || {};
+                    let isAu = mSet.auto !== undefined ? Boolean(mSet.auto) : false;
+                    let mTemp = mSet.temperature !== undefined ? Number(mSet.temperature) : fallbackTemp;
+                    queueApply(m, true, mTemp, isAu);
+                }
+                scheduleNext();
+            }
+            root.settingsChanged();
+        } else {
+            setEnabled("", target);
+        }
+        return target;
+    }
+
     function updateMonitorSetting(monName, key, value) {
-        if (!monName || typeof Config === "undefined") return;
+        if (!monName) return;
         let current = Config.getSetting("display", defaultDisplaySettings);
         if (!current.monitors) current.monitors = {};
         if (!current.monitors[monName]) current.monitors[monName] = {};
@@ -372,7 +484,6 @@ Item {
     }
 
     function applyAll() {
-        if (typeof Config === "undefined") return;
         let ds = Config.getSetting("display", defaultDisplaySettings);
         if (!ds) return;
 
@@ -388,10 +499,11 @@ Item {
                     let prev = appliedStates[mName];
 
                     if (isEn || (prev && prev.enabled)) {
-                        apply(mName, isEn, temp, isAu);
+                        queueApply(mName, isEn, temp, isAu);
                     }
                 }
             }
+            scheduleNext();
         } else if (ds.enabled !== undefined) {
             let temp = ds.temperature !== undefined ? ds.temperature : getSavedTemperature("");
             let autoMode = ds.auto !== undefined ? ds.auto : false;
@@ -401,7 +513,6 @@ Item {
     }
 
     function ensureInitialApply() {
-        if (typeof Config === "undefined") return;
         let ds = Config.getSetting("display", null);
         if (!ds) return;
         if ((!ds.monitors || Object.keys(ds.monitors).length === 0) && ds.enabled === undefined) return;
@@ -410,7 +521,6 @@ Item {
     }
 
     function applyAllAutoOnly() {
-        if (typeof Config === "undefined") return;
         let ds = Config.getSetting("display", defaultDisplaySettings);
         if (!ds || !ds.monitors) return;
         let keys = Object.keys(ds.monitors);
@@ -421,9 +531,10 @@ Item {
                 let temp = mSet.temperature !== undefined ? mSet.temperature : getSavedTemperature(mName);
                 let prev = appliedStates[mName];
                 if (prev) delete appliedStates[mName];
-                apply(mName, true, temp, true);
+                queueApply(mName, true, temp, true);
             }
         }
+        scheduleNext();
     }
 
     Timer {
@@ -434,7 +545,7 @@ Item {
     }
 
     Connections {
-        target: typeof Config !== "undefined" ? Config : null
+        target: Config
         ignoreUnknownSignals: true
         function onSettingsLoaded() {
             root.ensureInitialApply();
@@ -442,7 +553,7 @@ Item {
     }
 
     Connections {
-        target: typeof Location !== "undefined" ? Location : null
+        target: Location
         ignoreUnknownSignals: true
         function onLocationUpdated() {
             locationDebounce.restart();
@@ -450,7 +561,7 @@ Item {
     }
 
     Connections {
-        target: typeof Quickshell !== "undefined" ? Quickshell : null
+        target: Quickshell
         ignoreUnknownSignals: true
         function onScreensChanged() {
             root.appliedStates = ({});

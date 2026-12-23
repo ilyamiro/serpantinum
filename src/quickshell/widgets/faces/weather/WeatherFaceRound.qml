@@ -1,7 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
-import Quickshell.Io
 import "../../../reusables"
 import "../../../"
 
@@ -11,6 +10,7 @@ Item {
     clip: true
 
     property bool previewMode: false
+    property real surfaceOpacity: 1.0
 
     property real minWidth: 90
     property real minHeight: 90
@@ -26,8 +26,6 @@ Item {
     property real pillRadius: root.pillWidth / 2
     property real iconHorizontalOffset: -12
 
-    property var weatherData: Weather.data
-    property bool hasLoadedOnce: Weather.isReady
     property bool isLoading: Weather.isLoading || !Weather.isReady
 
     property string currentHex: Weather.currentHex
@@ -46,7 +44,7 @@ Item {
         return String(num);
     }
 
-    property string formattedTemp: root.tempNumber + "°"
+    readonly property bool christmasRunning: Festive.decorations && root.visible && !root.previewMode
 
     Rectangle {
         id: pillBackground
@@ -55,27 +53,44 @@ Item {
         height: root.pillLength
         radius: root.pillRadius
         rotation: 45
-        color: Qt.alpha(ThemeBackend.surface0, ThemeBackend.elementOpacity)
+        color: Qt.alpha(ThemeBackend.surface0, ThemeBackend.elementOpacity * root.surfaceOpacity)
         antialiasing: true
 
         WallpaperBlur {
             z: -1
+            opacity: root.surfaceOpacity
             anchors.fill: parent
             radius: parent.radius
         }
 
-        Item {
+        Loader {
+            active: Festive.decorations
             anchors.fill: parent
-            rotation: -45
-            visible: root.isLoading
+            enabled: false
+            sourceComponent: Component {
+                WeatherRoundChristmasDecor {
+                    mode: "pill"
+                    faceSize: root.faceSize
+                    pillRadius: root.pillRadius
+                    running: root.christmasRunning
+                    surfaceOpacity: root.surfaceOpacity
+                }
+            }
+        }
 
-            LoaderIcon {
-                anchors.centerIn: parent
-                width: root.pillWidth * 0.45
-                height: width
-                accentColor: ThemeBackend.mauve
-                running: root.isLoading
-                visible: root.isLoading
+        Loader {
+            active: root.isLoading
+            anchors.fill: parent
+            sourceComponent: Item {
+                anchors.fill: parent
+                rotation: -45
+                LoaderIcon {
+                    anchors.centerIn: parent
+                    width: root.pillWidth * 0.45
+                    height: width
+                    accentColor: ThemeBackend.mauve
+                    running: root.isLoading
+                }
             }
         }
 
@@ -147,6 +162,21 @@ Item {
                         font.pixelSize: tempContainer.height * 0.30
                     }
                 }
+            }
+        }
+    }
+
+    Loader {
+        active: Festive.decorations
+        anchors.fill: parent
+        enabled: false
+        z: 5
+        sourceComponent: Component {
+            WeatherRoundChristmasDecor {
+                mode: "overlay"
+                faceSize: root.faceSize
+                pillRadius: root.pillRadius
+                running: root.christmasRunning
             }
         }
     }

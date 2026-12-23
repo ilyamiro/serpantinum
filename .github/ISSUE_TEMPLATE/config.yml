@@ -1,0 +1,14 @@
+blank_issues_enabled: true
+contact_links:
+  - name: FAQ
+    url: https://serpantinum.dev/faq
+    about: Answers to the most common questions and problems. Please read this before opening an issue.
+  - name: Documentation
+    url: https://serpantinum.dev/overview
+    about: Installation, configuration, compositors and CLI reference.
+  - name: Telegram group
+    url: https://t.me/serpantinum_git
+    about: Ask the community for help.
+  - name: Reddit
+    url: https://www.reddit.com/r/serpantinum
+    about: Share your setup and ask questions.
