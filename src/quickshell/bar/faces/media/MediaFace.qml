@@ -360,6 +360,8 @@ BarFaceBase {
                                     source: mediaArtImg
                                     maskEnabled: true
                                     maskSource: mediaArtMask
+                                    maskThresholdMin: 0.5
+                                    maskSpreadAtMin: 1.0
                                     visible: root.hasArt && mediaArtImg.status === Image.Ready
                                 }
 
@@ -567,6 +569,8 @@ BarFaceBase {
                         source: sideArtImg
                         maskEnabled: true
                         maskSource: sideArtMask
+                        maskThresholdMin: 0.5
+                        maskSpreadAtMin: 1.0
                         visible: isMediaActive && root.activeArtUrl !== "" && sideArtImg.status === Image.Ready
                     }
 
@@ -748,6 +752,8 @@ BarFaceBase {
                             source: miniArtImg
                             maskEnabled: true
                             maskSource: miniArtMask
+                            maskThresholdMin: 0.5
+                            maskSpreadAtMin: 1.0
                             visible: root.ambientArtUrl !== "" && miniArtImg.status === Image.Ready
                         }
 

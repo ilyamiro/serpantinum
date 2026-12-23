@@ -128,6 +128,8 @@ Item {
             layer.effect: MultiEffect {
                 maskEnabled: true
                 maskSource: bgMask
+                maskThresholdMin: 0.5
+                maskSpreadAtMin: 1.0
             }
 
             Visualizer {
@@ -187,6 +189,8 @@ Item {
                     layer.effect: MultiEffect {
                         maskEnabled: true
                         maskSource: artMask
+                        maskThresholdMin: 0.5
+                        maskSpreadAtMin: 1.0
                     }
 
                     BoundedImage {
