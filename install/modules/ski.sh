@@ -29,10 +29,6 @@ ski_stage_install() {
     for name in org.freedesktop.impl.portal.desktop.ski org.freedesktop.FileManager1; do
         sed "s|/usr/bin/ski|$prefix/bin/ski|" "$stage/usr/share/dbus-1/services/$name.service" >"$tmp" || { rm -f "$tmp"; return 1; }
         if ! sudo install -Dm644 "$tmp" "$svc_dir/$name.service" 2>/dev/null; then
-            # Bedrock Linux: $prefix/share/dbus-1/services can be a read-only
-            # fuse.crossfs view, where writes fail with ENOSYS/EROFS and can
-            # truncate the existing activation file to zero bytes. D-Bus also
-            # scans /usr/share/dbus-1/services, so install the file there.
             if [ "$svc_dir" = /usr/share/dbus-1/services ]; then
                 rm -f "$tmp"
                 return 1
