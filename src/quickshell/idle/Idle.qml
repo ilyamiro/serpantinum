@@ -438,6 +438,7 @@ Item {
             },
             resume: function(actionObj) {
                 suspendTimer.stop();
+                idleRoot.isLocked = false;
             }
         }
     })
