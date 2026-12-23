@@ -284,12 +284,12 @@ QtObject {
     function resetScope(scope) {
         root.applying = true;
         if (scope === "panel") {
-            root.panelW = root.defaultPanelW;
-            root.panelH = root.defaultPanelH;
+            root.panelW = root.defaultPanelW * root.defaultScale;
+            root.panelH = root.defaultPanelH * root.defaultScale;
             root.panelX = -1;
             root.panelY = -1;
             root.panelOpacity = 1.0;
-            root.fill(root.panelItems, root.defaultPanelItems());
+            root.fill(root.panelItems, root.scaledPanelItems());
         } else {
             root.fill(root.screenItems, root.defaultScreenItems());
         }
