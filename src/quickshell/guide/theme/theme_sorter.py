@@ -171,11 +171,13 @@ def sort_themes(sys_dir, user_dir, cache_path):
             if not filename.endswith(".json"):
                 continue
             path = os.path.join(directory, filename)
-            with open(path, "rb") as f:
-                raw_bytes = f.read()
             try:
+                with open(path, "rb") as f:
+                    raw_bytes = f.read()
                 data = json.loads(raw_bytes)
-            except json.JSONDecodeError:
+            except (OSError, ValueError):
+                continue
+            if not isinstance(data, dict) or not isinstance(data.get("colors", {}), dict) or not isinstance(data.get("name", ""), str):
                 continue
 
             data["category"] = cat
