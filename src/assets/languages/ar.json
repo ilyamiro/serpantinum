@@ -885,8 +885,7 @@
       }
     },
     "common": {
-      "show_bar": "إظهار الشريط",
-      "unavailable": "غير متوفر"
+      "show_bar": "إظهار الشريط"
     },
     "display": {
       "gamma": {

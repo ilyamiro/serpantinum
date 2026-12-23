@@ -1386,8 +1386,7 @@
       }
     },
     "common": {
-      "show_bar": "Balk tonen",
-      "unavailable": "Niet beschikbaar"
+      "show_bar": "Balk tonen"
     },
     "position": {
       "custom": "Aangepast"

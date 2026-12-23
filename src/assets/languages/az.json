@@ -1386,8 +1386,7 @@
       }
     },
     "common": {
-      "show_bar": "Zolağı göstər",
-      "unavailable": "Mövcud deyil"
+      "show_bar": "Zolağı göstər"
     },
     "position": {
       "custom": "Xüsusi"

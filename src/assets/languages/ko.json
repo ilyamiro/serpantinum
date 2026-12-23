@@ -1386,8 +1386,7 @@
       }
     },
     "common": {
-      "show_bar": "바 표시",
-      "unavailable": "사용 불가"
+      "show_bar": "바 표시"
     },
     "position": {
       "custom": "사용자 지정"

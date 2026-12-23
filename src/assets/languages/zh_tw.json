@@ -1386,8 +1386,7 @@
       }
     },
     "common": {
-      "show_bar": "顯示狀態列",
-      "unavailable": "無法使用"
+      "show_bar": "顯示狀態列"
     },
     "position": {
       "custom": "自訂"

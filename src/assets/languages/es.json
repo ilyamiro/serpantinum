@@ -1387,8 +1387,7 @@
       }
     },
     "common": {
-      "show_bar": "Mostrar barra",
-      "unavailable": "No disponible"
+      "show_bar": "Mostrar barra"
     },
     "position": {
       "custom": "Personalizado"

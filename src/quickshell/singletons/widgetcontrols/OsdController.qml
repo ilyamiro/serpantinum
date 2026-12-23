@@ -59,8 +59,7 @@ Item {
         if (!osd && typeof Config.getSetting === "function") {
             osd = Config.getSetting("osd", null);
         }
-        if (!osd || osd.showKeyboardLayout !== true) return false;
-        return osd.orientation !== "vertical";
+        return Boolean(osd) && osd.showKeyboardLayout === true;
     }
 
     function syncKeyboardLayoutSetting() {

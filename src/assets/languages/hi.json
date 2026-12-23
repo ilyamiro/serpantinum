@@ -1386,8 +1386,7 @@
       }
     },
     "common": {
-      "show_bar": "बार दिखाएं",
-      "unavailable": "अनुपलब्ध"
+      "show_bar": "बार दिखाएं"
     },
     "position": {
       "custom": "कस्टम"

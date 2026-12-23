@@ -2723,8 +2723,7 @@
       }
     },
     "common": {
-      "show_bar": "Pokaż pasek",
-      "unavailable": "Niedostępne"
+      "show_bar": "Pokaż pasek"
     },
     "position": {
       "custom": "Własna"

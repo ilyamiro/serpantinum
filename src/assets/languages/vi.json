@@ -1386,8 +1386,7 @@
       }
     },
     "common": {
-      "show_bar": "Hiện thanh bar",
-      "unavailable": "Không khả dụng"
+      "show_bar": "Hiện thanh bar"
     },
     "position": {
       "custom": "Tùy chỉnh"
