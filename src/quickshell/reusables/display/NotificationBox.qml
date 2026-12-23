@@ -341,7 +341,7 @@ Item {
                         let canReuse = (arr.length === memberList.length);
                         if (canReuse) {
                             for (let i = 0; i < arr.length; i++) {
-                                if (arr[i].uid !== memberList[i].uid) { canReuse = false; break; }
+                                if (arr[i].uid !== memberList[i].uid || arr[i].timestamp !== memberList[i].timestamp) { canReuse = false; break; }
                             }
                         }
 

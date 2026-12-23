@@ -12,7 +12,6 @@ Item {
     property int popupCounter: 0
     property bool isStartup: true
     property bool sysPanelOpen: false
-    property real lastNotifTime: 0
     property bool _isBatchUpdating: false
     readonly property int maxHistory: 150
 
@@ -82,13 +81,14 @@ Item {
     function resolveApp(n) {
         if (!n) return { groupKey: "system", displayName: "System", icon: "", desktopEntry: null };
 
+        let withIcon = app => Object.assign({}, app, { icon: n.appIcon || n.iconPath || app.icon });
         let rawAppName = n.appName || "";
         let appName = rawAppName.toLowerCase().trim();
         appName = appName.replace(/\s*(canary|beta|nightly|-git|git|dev|development)\s*$/g, "");
 
         let desktopEntry = (n.desktopEntry || "").trim();
         let key = (desktopEntry + "|" + appName);
-        if (_resolveCache[key] !== undefined) return _resolveCache[key];
+        if (_resolveCache[key] !== undefined) return withIcon(_resolveCache[key]);
 
         let entry = null;
         if (desktopEntry) {
@@ -106,11 +106,11 @@ Item {
         let resolved = {
             groupKey: entry ? entry.id : (appName || "system"),
             displayName: entry ? entry.name : (rawAppName || "System"),
-            icon: n.appIcon || (entry ? entry.icon : ""),
+            icon: entry ? entry.icon : "",
             desktopEntry: entry
         };
         _resolveCache[key] = resolved;
-        return resolved;
+        return withIcon(resolved);
     }
 
     function markGroupRead(groupKey) {
@@ -363,6 +363,94 @@ Item {
         }
     }
 
+    function notificationData(n, uid) {
+        let extractedActions = [];
+        if (n.actions) {
+            for (let i = 0; i < n.actions.length; i++) {
+                extractedActions.push({
+                    "id": n.actions[i].identifier || "",
+                    "text": n.actions[i].text || n.actions[i].name || I18n.t("notifications.types.default.action", "Action")
+                });
+            }
+        }
+
+        let imageVal = (n.image ? n.image.toString() : "") || (n.imagePath ? n.imagePath.toString() : "") || (n.appIcon ? n.appIcon.toString() : "");
+
+        return {
+            "appName":     n.appName !== "" ? n.appName : "System",
+            "summary":     n.summary !== "" ? n.summary : I18n.t("notifications.types.default.fallback_summary", "Notification"),
+            "body":        n.body !== "" ? n.body : "",
+            "iconPath":    n.appIcon !== "" ? n.appIcon : "",
+            "image":       imageVal,
+            "imagePath":   imageVal,
+            "actionsJson": JSON.stringify(extractedActions),
+            "hasActions":  extractedActions.length > 0,
+            "uid":         uid,
+            "notif":       n,
+            "timestamp":   Date.now(),
+            "urgency":     n.urgency,
+            "read":        false
+        };
+    }
+
+    function popupData(notifData) {
+        let resolved = resolveApp(notifData.notif);
+        return {
+            "uid":           notifData.uid,
+            "latestUid":     notifData.uid,
+            "uidsJson":      JSON.stringify([notifData.uid]),
+            "groupKey":      resolved.groupKey,
+            "appName":       resolved.displayName,
+            "displayName":   resolved.displayName,
+            "icon":          resolved.icon || notifData.iconPath,
+            "image":         notifData.image,
+            "imagePath":     notifData.imagePath,
+            "summary":       notifData.summary,
+            "body":          notifData.body,
+            "combinedBody":  notifData.body,
+            "messagesJson":  JSON.stringify(notifData.body !== "" ? [notifData.body] : []),
+            "messagesCount": 1,
+            "iconPath":      notifData.iconPath,
+            "actionsJson":   notifData.actionsJson,
+            "hasActions":    notifData.hasActions,
+            "notif":         notifData.notif,
+            "urgency":       notifData.urgency,
+            "timestamp":     notifData.timestamp
+        };
+    }
+
+    function showPopup(notifData) {
+        if (root.isStartup || root.sysPanelOpen) return;
+        popupsModel.insert(0, root.popupData(notifData));
+        root.popupAdded(notifData.uid, notifData.notif);
+    }
+
+    function indexOfUid(model, uid) {
+        for (let i = 0; i < model.count; i++) {
+            if (model.get(i).uid === uid) return i;
+        }
+        return -1;
+    }
+
+    function refreshNotification(uid) {
+        let n = root.liveNotifs[uid];
+        let index = root.indexOfUid(historyModel, uid);
+        if (!n || index === -1) return;
+
+        let notifData = root.notificationData(n, uid);
+        let textChanged = historyModel.get(index).summary !== notifData.summary || historyModel.get(index).body !== notifData.body;
+        historyModel.set(index, notifData);
+        historyModel.move(index, 0, 1);
+        root.rebuildGroups();
+
+        let popupIndex = root.indexOfUid(popupsModel, uid);
+        if (popupIndex !== -1) {
+            popupsModel.set(popupIndex, root.popupData(notifData));
+        } else if (textChanged) {
+            root.showPopup(notifData);
+        }
+    }
+
     function removePopup(uid) {
         if (!popupsModel || popupsModel.count === 0) return;
         for (let i = popupsModel.count - 1; i >= 0; i--) {
@@ -398,27 +486,14 @@ Item {
         imageSupported: true
 
         onNotification: (n) => {
-            let now = Date.now();
-            if (n.urgency !== 2 && now - root.lastNotifTime < 100) {
-                return;
-            }
-            root.lastNotifTime = now;
-
             n.tracked = true;
-
-            let extractedActions = [];
-            if (n.actions) {
-                for (let i = 0; i < n.actions.length; i++) {
-                    extractedActions.push({
-                        "id": n.actions[i].identifier || "",
-                        "text": n.actions[i].text || n.actions[i].name || "Action"
-                    });
-                }
-            }
 
             root.popupCounter++;
             let currentUid = root.popupCounter;
             root.liveNotifs[currentUid] = n;
+
+            let refresh = () => root.refreshNotification(currentUid);
+            [n.summaryChanged, n.bodyChanged, n.imageChanged, n.appIconChanged, n.actionsChanged, n.urgencyChanged].forEach(changed => changed.connect(() => Qt.callLater(refresh)));
 
             if (n.closed) {
                 n.closed.connect(() => {
@@ -435,28 +510,7 @@ Item {
                 });
             }
 
-            let hasAct = extractedActions.length > 0;
-            let resolved = resolveApp(n);
-
-            let summaryText = n.summary !== "" ? n.summary : "No Title";
-            let bodyText = n.body !== "" ? n.body : "";
-            let imageVal = (n.image ? n.image.toString() : "") || (n.imagePath ? n.imagePath.toString() : "") || (n.appIcon ? n.appIcon.toString() : "");
-
-            let notifData = {
-                "appName":     n.appName !== "" ? n.appName : "System",
-                "summary":     summaryText,
-                "body":        bodyText,
-                "iconPath":    n.appIcon !== "" ? n.appIcon : "",
-                "image":       imageVal,
-                "imagePath":   imageVal,
-                "actionsJson": JSON.stringify(extractedActions),
-                "hasActions":  hasAct,
-                "uid":         currentUid,
-                "notif":       n,
-                "timestamp":   now,
-                "urgency":     n.urgency,
-                "read":        false
-            };
+            let notifData = root.notificationData(n, currentUid);
 
             root._isBatchUpdating = true;
             historyModel.insert(0, notifData);
@@ -464,32 +518,7 @@ Item {
             root._isBatchUpdating = false;
             root.rebuildGroups();
 
-            if (!root.isStartup && !root.sysPanelOpen) {
-                let newPopup = {
-                    "uid":           currentUid,
-                    "latestUid":     currentUid,
-                    "uidsJson":      JSON.stringify([currentUid]),
-                    "groupKey":      resolved.groupKey,
-                    "appName":       resolved.displayName,
-                    "displayName":   resolved.displayName,
-                    "icon":          resolved.icon || notifData.iconPath,
-                    "image":         imageVal,
-                    "imagePath":     imageVal,
-                    "summary":       summaryText,
-                    "body":          bodyText,
-                    "combinedBody":  bodyText,
-                    "messagesJson":  JSON.stringify(bodyText !== "" ? [bodyText] : []),
-                    "messagesCount": 1,
-                    "iconPath":      notifData.iconPath,
-                    "actionsJson":   JSON.stringify(extractedActions),
-                    "hasActions":    hasAct,
-                    "notif":         n,
-                    "urgency":       n.urgency,
-                    "timestamp":     now
-                };
-                popupsModel.insert(0, newPopup);
-                root.popupAdded(currentUid, n);
-            }
+            root.showPopup(notifData);
         }
     }
 }
