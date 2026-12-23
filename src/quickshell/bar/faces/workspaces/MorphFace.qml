@@ -18,7 +18,10 @@ Item {
     property int activeShapeIdx: 0
     readonly property real motionStep: 0.25 / (slotSize * 0.62)
     readonly property real spinStep: motionStep * 180.0 / Math.PI
-    readonly property int spinStepMs: Math.max(1, Math.round(spinStep * 18000.0 / 360.0))
+    readonly property real activeBlendStep: 0.25 / (slotSize * 0.18)
+    readonly property real blendStep: 0.25 / (slotSize * 0.37)
+    readonly property real idleSpinStep: 0.25 / (slotSize * 0.31) * 180.0 / Math.PI
+    readonly property int idleSpinStepMs: Math.max(1, Math.round(idleSpinStep * 18000.0 / 360.0))
 
     readonly property int shownCount: widget ? widget.shownCount : 0
     readonly property real settledLength: shownCount > 0 ? shownCount * slotSize + (shownCount - 1) * slotSpacing : 0
@@ -72,7 +75,7 @@ Item {
                     spring: 4.4
                     damping: 0.56
                     epsilon: 0.0008
-                    quantum: morphFaceRoot.motionStep
+                    quantum: wsSlot.isActive ? morphFaceRoot.activeBlendStep : morphFaceRoot.blendStep
                 }
 
                 SteppedMotion {
@@ -88,8 +91,8 @@ Item {
                     PropertyAction { target: wsSlot; property: "idleSpin"; value: 0.0 }
                     SequentialAnimation {
                         loops: Animation.Infinite
-                        PauseAnimation { duration: morphFaceRoot.spinStepMs }
-                        ScriptAction { script: wsSlot.idleSpin = (wsSlot.idleSpin + morphFaceRoot.spinStep) % 360.0 }
+                        PauseAnimation { duration: morphFaceRoot.idleSpinStepMs }
+                        ScriptAction { script: wsSlot.idleSpin = (wsSlot.idleSpin + morphFaceRoot.idleSpinStep) % 360.0 }
                     }
                 }
 
