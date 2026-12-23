@@ -87,13 +87,15 @@ Rectangle {
     color: isGrouped || pillGlass.active ? "transparent" : (isSolid ? (distinctPills ? Qt.alpha(Qt.darker(ThemeBackend.surface0, 1.15), root.barOpacity) : "transparent") : Qt.alpha(ThemeBackend.base, root.barOpacity))
     clip: true
 
-    WallpaperBlur {
-        id: ownBlur
+    Loader {
+        id: ownBlurLoader
         z: -1
         anchors.fill: parent
-        radius: root.radius
-        surfaceEnabled: !root.isGrouped && !root.isSolid
-        standalone: true
+        active: !root.providedBackdrop && !root.isGrouped && !root.isSolid
+        sourceComponent: WallpaperBlur {
+            radius: root.radius
+            standalone: true
+        }
     }
 
     GlassFill {
@@ -139,7 +141,7 @@ Rectangle {
     onFaceSourceChanged: loadFace()
     onFaceWantedChanged: loadFace()
     Component.onCompleted: {
-        glassBackdropItem = Qt.binding(() => providedBackdrop ? providedBackdrop : ((!isGrouped && !isSolid) ? ownBlur : null));
+        glassBackdropItem = Qt.binding(() => providedBackdrop ? providedBackdrop : ((!isGrouped && !isSolid) ? ownBlurLoader.item : null));
         loadFace();
         updateVisible();
     }
