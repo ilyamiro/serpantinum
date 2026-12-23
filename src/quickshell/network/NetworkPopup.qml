@@ -18,6 +18,10 @@ HostedPanel {
     property bool _wifiRebuildPending: false
 
     function handleEscape() {
+        if (popupWindowRoot.wifiSearchOpen) {
+            popupWindowRoot.closeWifiSearch();
+            return true;
+        }
         if (popupWindowRoot.pendingWifiId !== "") {
             popupWindowRoot.pendingWifiId = "";
             popupWindowRoot.pendingWifiSsid = "";
@@ -199,6 +203,8 @@ HostedPanel {
             popupWindowRoot.failedId = "";
             popupWindowRoot.hoveredCardCount = 0;
             popupWindowRoot.disconnectHoverCount = 0;
+            popupWindowRoot.wifiSearchOpen = false;
+            popupWindowRoot.wifiSearchQuery = "";
             popupWindowRoot.introState = 0.0;
             Qt.callLater(function() {
                 if (!popupWindowRoot._destroyed && !popupWindowRoot.visible) gc();
@@ -348,6 +354,33 @@ HostedPanel {
 
     property var ethDevice: null
     property var wifiDevice: null
+
+    // Wi-Fi search: offered once more than wifiSearchThreshold networks are visible.
+    readonly property int wifiSearchThreshold: 7
+    property int wifiNetworkCount: 0
+    property bool wifiSearchOpen: false
+    property string wifiSearchQuery: ""
+    readonly property bool wifiSearchAvailable: popupWindowRoot.activeMode === "wifi"
+        && popupWindowRoot.currentPower
+        && !(popupWindowRoot.currentConn && popupWindowRoot.showInfoView)
+        && popupWindowRoot.pendingWifiId === ""
+        && (popupWindowRoot.wifiNetworkCount > popupWindowRoot.wifiSearchThreshold || popupWindowRoot.wifiSearchQuery !== "")
+
+    function openWifiSearch() {
+        if (!popupWindowRoot.wifiSearchAvailable) return;
+        popupWindowRoot.wifiSearchOpen = true;
+    }
+
+    function closeWifiSearch() {
+        popupWindowRoot.wifiSearchOpen = false;
+        popupWindowRoot.wifiSearchQuery = "";
+        popupWindowRoot.forceActiveFocus();
+    }
+
+    onWifiSearchQueryChanged: popupWindowRoot.rebuildWifiData()
+    onWifiSearchAvailableChanged: {
+        if (!popupWindowRoot.wifiSearchAvailable && popupWindowRoot.wifiSearchOpen) popupWindowRoot.closeWifiSearch();
+    }
 
     function scheduleEthRebuild() {
         if (popupWindowRoot._destroyed || popupWindowRoot._ethRebuildPending) return;
@@ -538,6 +571,13 @@ HostedPanel {
                     popupWindowRoot.activeMode = nextMode;
                 }
             }
+        }
+    }
+
+    Keys.onPressed: (event) => {
+        if (event.text === "/" && popupWindowRoot.wifiSearchAvailable) {
+            popupWindowRoot.openWifiSearch();
+            event.accepted = true;
         }
     }
 
@@ -1250,6 +1290,12 @@ HostedPanel {
         }
 
         newNetworks.sort((a, b) => (a && b && a.id && b.id) ? a.id.localeCompare(b.id) : 0);
+
+        popupWindowRoot.wifiNetworkCount = newNetworks.length;
+        let searchQ = popupWindowRoot.wifiSearchQuery.trim().toLowerCase();
+        if (searchQ !== "") {
+            newNetworks = newNetworks.filter(n => n && n.ssid && n.ssid.toLowerCase().indexOf(searchQ) !== -1);
+        }
 
         if (isNowWifiConn && popupWindowRoot.activeMode === "wifi") {
             newNetworks.push({ id: "action_settings", ssid: I18n.t("network.status.current_device") || "Current Device", mac: "", name: I18n.t("network.status.current_device") || "Current Device", icon: "󰒓", action: "", isInfoNode: false, isActionable: true, cmdStr: "TOGGLE_VIEW", parentIndex: -1 });
