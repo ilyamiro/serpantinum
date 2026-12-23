@@ -182,7 +182,7 @@ class TestDaemonSingleInstance(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             lock = Path(tmp) / "serpantinumd.lock"
             fake_daemon = Path(tmp) / "serpantinumd"
-            fake_daemon.write_text('exec 9>"$1"\nflock -n 9 || exit 1\nwhile :; do sleep 0.1; done\n', encoding="utf-8")
+            fake_daemon.write_text('exec 9>"$1"\nflock -n 9 || exit 1\nwhile :; do sleep 0.1 9>&-; done\n', encoding="utf-8")
             holder = subprocess.Popen(["bash", str(fake_daemon), str(lock)])
             opener = None
             try:
