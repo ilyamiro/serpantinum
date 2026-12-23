@@ -1077,9 +1077,10 @@ ShellOverlayWindow {
         case "command":
             if (item.payload && item.payload.trim().length > 0) {
                 let term = launcherWindow.terminalCommand ? launcherWindow.terminalCommand.trim() : "";
-                let fullCmd = term !== "" ? (term + " " + item.payload) : item.payload;
+                let needsShell = /[&|;<>()\n]/.test(item.payload);
+                let fullCmd = term === "" ? item.payload : (term + (needsShell ? " bash -c \"$1\"" : " " + item.payload));
                 Quickshell.execDetached({
-                    command: ["bash", "-c", fullCmd],
+                    command: ["bash", "-c", fullCmd, "_", item.payload],
                     environment: AppMatcher.launchEnvironment
                 });
             }
