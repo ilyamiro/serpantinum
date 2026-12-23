@@ -260,14 +260,23 @@ ThemeDir=/usr/share/sddm/themes
 [General]
 InputMethod=
 CONF
+
+sudo install -Dm644 /usr/share/sddm/themes/material-you/xorg.conf.d/30-material-you-touchpad.conf /etc/X11/xorg.conf.d/30-material-you-touchpad.conf
 ```
 
-`/etc/sddm.conf` overrides the files in `/etc/sddm.conf.d`, so it is moved aside. To run the greeter on Wayland, add these two lines under `[General]`:
+`/etc/sddm.conf` overrides the files in `/etc/sddm.conf.d`, so it is moved aside. The Xorg file turns on touchpad tap-to-click in the greeter. It only sets the default, so desktops that have their own touchpad settings keep them.
+
+To run the greeter on Wayland instead, skip the Xorg file and add these lines to `10-material-you.conf`, the first two under `[General]`:
 
 ```ini
 DisplayServer=wayland
 GreeterEnvironment=QT_WAYLAND_DISABLE_WINDOWDECORATION=1
+
+[Wayland]
+CompositorCommand=weston --shell=kiosk --config=/usr/share/sddm/themes/material-you/weston.ini
 ```
+
+The theme's Weston config turns on tap-to-click and tap-and-drag in the greeter.
 
 If another display manager is enabled, disable it before enabling SDDM, for example `sudo systemctl disable gdm`. Then enable SDDM:
 

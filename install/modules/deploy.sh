@@ -333,7 +333,7 @@ resolve_sddm_backend() {
     local wayland_cmd="" bin
 
     if bin="$(find_sddm_binary weston)"; then
-        wayland_cmd="$bin --shell=kiosk"
+        wayland_cmd="$bin --shell=kiosk --config=/usr/share/sddm/themes/material-you/weston.ini"
     elif bin="$(find_sddm_binary kwin_wayland)"; then
         wayland_cmd="$bin --no-global-shortcuts --no-lockscreen --locale1"
     fi
@@ -431,6 +431,7 @@ setup_sddm() {
     sudo rm -rf /usr/share/sddm/themes/material-you
     sudo rm -f /etc/sddm.conf.d/*matugen*.conf
     sudo rm -f /etc/sddm.conf.d/*material-you*.conf
+    sudo rm -f /etc/X11/xorg.conf.d/*material-you*.conf
 
     if [ "$is_update" != true ] && [ -f /etc/sddm.conf ]; then
         sudo cp -a /etc/sddm.conf "/etc/sddm.conf.backup.$(date +%Y%m%d_%H%M%S)" 2>/dev/null || true
@@ -477,6 +478,11 @@ ThemeDir=/usr/share/sddm/themes
 DisplayServer=x11
 InputMethod=
 EOF
+        if [ -f "$sddm_theme_dest/xorg.conf.d/30-material-you-touchpad.conf" ]; then
+            sudo mkdir -p /etc/X11/xorg.conf.d
+            sudo cp "$sddm_theme_dest/xorg.conf.d/30-material-you-touchpad.conf" /etc/X11/xorg.conf.d/
+            sudo chmod 644 /etc/X11/xorg.conf.d/30-material-you-touchpad.conf
+        fi
     fi
 
     if [ "$PM_SDDM_CURSOR_FIX" = true ]; then
