@@ -1,7 +1,6 @@
 import QtQuick
 import Quickshell
 import Quickshell.Io
-import "../../../reusables"
 import "../../../"
 
 Item {
@@ -13,8 +12,7 @@ Item {
     property bool previewMode: false
     property bool _destroyed: false
     property var _activeXhr: null
-    property real _fetchedAt: 0
-    property real _lastAttempt: 0
+    readonly property real _loadedAt: Date.now()
     property string _defaultDate: ""
 
     Component.onDestruction: {
@@ -28,48 +26,15 @@ Item {
         if (xhr) xhr.abort();
     }
 
-    SubscriptionGate {
-        target: Compositor
-        wanted: !dataRoot.previewMode
+    Timer {
+        id: refreshTimer
+        interval: 10000
+        onTriggered: dataRoot.requestContributions(dataRoot.username, dataRoot.selectedYear, true, false)
     }
 
-    Connections {
-        target: dataRoot.previewMode ? null : Compositor
-        function onWorkspacesRevisionChanged() {
-            if (dataRoot.isDesktopShown()) dataRoot.refreshIfStale();
-        }
-    }
-
-    function isDesktopShown() {
-        let win = dataRoot.QsWindow.window;
-        if (!win || !win.visible || !win.screen) return false;
-        let output = win.screen.name;
-        return !Compositor.isWorkspaceOccupied(output, Compositor.activeWorkspaceIndexFor(output));
-    }
-
-    function isStale() {
-        if (dataRoot.hasError) return true;
-        if (dataRoot.selectedYear < dataRoot.currentYear) {
-            return dataRoot._fetchedAt < new Date(dataRoot.selectedYear + 1, 0, 1).getTime();
-        }
-        return Date.now() - dataRoot._fetchedAt >= 3600000;
-    }
-
-    function syncCurrentYear() {
-        let year = new Date().getFullYear();
-        if (year === dataRoot.currentYear) return;
-        let followsCurrent = dataRoot.selectedYear === dataRoot.currentYear;
-        dataRoot.maxYear = Math.max(dataRoot.maxYear, year);
-        dataRoot.currentYear = year;
-        if (followsCurrent) dataRoot.selectedYear = year;
-    }
-
-    function refreshIfStale() {
-        if (dataRoot.previewMode || dataRoot.username === "" || dataRoot._activeXhr) return;
-        if (Date.now() - dataRoot._lastAttempt < 60000) return;
-        dataRoot.syncCurrentYear();
-        if (!dataRoot.isStale()) return;
-        dataRoot.requestContributions(dataRoot.username, dataRoot.selectedYear, !dataRoot.hasError && dataRoot.weeks.length > 0, false);
+    function needsRefresh(year, fetchedAt) {
+        let freshSince = year < dataRoot.currentYear ? new Date(year + 1, 0, 1).getTime() : dataRoot._loadedAt;
+        return fetchedAt < freshSince;
     }
 
     property string username: ""
@@ -213,8 +178,7 @@ Item {
         dataRoot.contributionsProcessed();
     }
 
-    function applyFetched(user, year, list, total, fetchedAt, quiet) {
-        dataRoot._fetchedAt = fetchedAt;
+    function applyFetched(user, year, list, total, quiet) {
         let unchanged = quiet && total === dataRoot.totalContributions
             && JSON.stringify(list) === JSON.stringify(dataRoot.rawContributionsList);
         if (!unchanged) {
@@ -223,7 +187,7 @@ Item {
             let day = picked !== "" ? list.find(d => d.date === picked) : null;
             if (day) dataRoot.selectedDay = day;
         }
-        dataRoot.saveCachedData(user, year, list, total, fetchedAt);
+        dataRoot.saveCachedData(user, year, list, total);
     }
 
     function clearData() {
@@ -262,13 +226,13 @@ Item {
         else cacheReadProcess.path = cacheFile;
     }
 
-    function saveCachedData(user, year, list, totalVal, fetchedAt) {
+    function saveCachedData(user, year, list, totalVal) {
         try {
             let obj = {
                 user: user,
                 year: year,
                 total: totalVal,
-                fetchedAt: fetchedAt,
+                fetchedAt: Date.now(),
                 contributions: list
             };
             cacheSaveProcess.path = dataRoot.cacheFilePath(user, year);
@@ -287,11 +251,11 @@ Item {
         }
         let cleanUser = user.trim();
         dataRoot.abortActive();
-        dataRoot._lastAttempt = Date.now();
+        refreshTimer.stop();
         dataRoot.loading = !quiet;
         dataRoot.hasError = false;
 
-        let queryParam = (year === dataRoot.currentYear) ? "y=last" : ("y=" + year);
+        let queryParam = (year === new Date().getFullYear()) ? "y=last" : ("y=" + year);
         let url = "https://github-contributions-api.jogruber.de/v4/" + encodeURIComponent(cleanUser) + "?" + queryParam;
         let xhr = new XMLHttpRequest();
         dataRoot._activeXhr = xhr;
@@ -325,8 +289,7 @@ Item {
                                 tot = resp.total[year];
                             }
                         }
-                        let age = parseInt(xhr.getResponseHeader("age")) || 0;
-                        dataRoot.applyFetched(cleanUser, year, resp.contributions, tot, Date.now() - age * 1000, quiet);
+                        dataRoot.applyFetched(cleanUser, year, resp.contributions, tot, quiet);
                         return;
                     }
                 } catch (e) { console.warn("GithubData: parsing API response failed", e); }
@@ -392,7 +355,7 @@ Item {
                         if (totMatch) {
                             totalVal = parseInt(totMatch[1].replace(/,/g, ""));
                         }
-                        dataRoot.applyFetched(cleanUser, year, list, totalVal, Date.now(), false);
+                        dataRoot.applyFetched(cleanUser, year, list, totalVal, false);
                         return;
                     }
                 } catch (e) { console.warn("GithubData: parsing contributions page failed", e); }
@@ -447,14 +410,13 @@ Item {
                     let parsed = JSON.parse(content);
                     if (parsed && parsed.contributions && parsed.contributions.length > 0) {
                         dataRoot.abortActive();
-                        dataRoot._fetchedAt = parsed.fetchedAt || 0;
                         dataRoot.processContributions(parsed.contributions, parsed.total);
-                        if (dataRoot.isStale()) dataRoot.requestContributions(u, yr, true, false);
+                        if (dataRoot.needsRefresh(yr, parsed.fetchedAt || 0)) refreshTimer.restart();
+                        else refreshTimer.stop();
                         return;
                     }
                 } catch (e) { console.warn("GithubData: parsing cached data failed", e); }
             }
-            dataRoot._fetchedAt = 0;
             dataRoot.requestContributions(u, yr, false, false);
         }
 

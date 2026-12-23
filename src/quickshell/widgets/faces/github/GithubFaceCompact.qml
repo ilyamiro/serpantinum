@@ -162,11 +162,6 @@ Item {
         onContributionsProcessed: Qt.callLater(() => { if (!root._destroyed) root.scrollToLatest(); })
     }
 
-    HoverHandler {
-        enabled: !root.previewMode
-        onHoveredChanged: if (hovered) githubData.refreshIfStale()
-    }
-
     Rectangle {
         id: cardBg
         anchors.fill: parent
