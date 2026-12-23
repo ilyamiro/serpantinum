@@ -493,6 +493,7 @@ function evalCap(cap, opts) {
         if (!categoryOk(info, hazard, info.senderName)) return;
         res.alerts.push({
             identifier: cap.identifier + (groups.length > 1 ? "#" + gi : ""),
+            capId: cap.identifier,
             refs: cap.refs.slice(),
             sent: !isNaN(sent) ? sent : start,
             start: start,
@@ -945,7 +946,7 @@ function mergeAlerts(inputs, cancels, state, now) {
     var superseded = {};
     var cands = inputs.filter(function (a) { return a.end > now && now >= a.start - LEAD_MS; });
     cands.forEach(function (a) { a.refs.forEach(function (r) { superseded[r] = true; }); });
-    cands = cands.filter(function (a) { return !cancelled[a.identifier] && !superseded[a.identifier]; });
+    cands = cands.filter(function (a) { var id = a.capId || a.identifier; return !cancelled[id] && !superseded[id]; });
     var parent = cands.map(function (_, i) { return i; });
     function find(i) {
         while (parent[i] !== i) {

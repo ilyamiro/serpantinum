@@ -39,11 +39,11 @@ while [[ $# -gt 0 ]]; do
             ;;
         --location)
             LOC_ARG="$2"
-            shift 2
+            shift 2 || shift
             ;;
         --unit)
             UNIT_ARG="$2"
-            shift 2
+            shift 2 || shift
             ;;
         --getdata|--json|--view-listener|--icon|--temp|--hex|--current-icon|--current-temp|--current-hex)
             ACTION="$1"
@@ -52,7 +52,7 @@ while [[ $# -gt 0 ]]; do
         --nav)
             ACTION="$1"
             DIRECTION="$2"
-            shift 2
+            shift 2 || shift
             ;;
         *)
             if [[ -z "$ACTION" ]]; then
@@ -68,15 +68,6 @@ log_debug() {
         echo -e "\e[1;34m[WEATHER-DEBUG]\e[0m $1" >&2
     fi
 }
-
-UNIT="${UNIT_ARG:-${WEATHER_UNIT:-${OPENWEATHER_UNIT:-metric}}}"
-log_debug "Using weather unit profile: $UNIT"
-
-case "$UNIT" in
-    "imperial") UNIT_SYM="°F" ;;
-    "standard") UNIT_SYM="K" ;;
-    *) UNIT_SYM="°C" ;;
-esac
 
 mkdir -p "${cache_dir}"
 
@@ -98,6 +89,7 @@ keep_mtime() {
 SETTINGS_LOADED=false
 SETTINGS_INTERVAL=1800
 SETTINGS_LANG=""
+SETTINGS_UNIT=""
 SETTINGS_LOC_JSON=""
 SETTINGS_LOC_LAT=""
 SETTINGS_LOC_LON=""
@@ -117,6 +109,7 @@ load_general_settings() {
         [
             ((($g.weatherInterval // 30) | tonumber? // 30) * 60 | if . < 60 then 1800 else floor end | tostring),
             ($g.language // ""),
+            ($g.weatherUnit // ""),
             (if $l != null then ($l.latitude // "" | tostring) else "" end),
             (if $l != null then ($l.longitude // "" | tostring) else "" end),
             (if $l != null then ($l.timezone // "") else "" end),
@@ -125,10 +118,23 @@ load_general_settings() {
         ] | join("\u001f")
     ' "$CONFIG_SETTINGS_JSON" 2>/dev/null)
     if [[ -n "$parsed" ]]; then
-        IFS=$'\x1f' read -r SETTINGS_INTERVAL SETTINGS_LANG SETTINGS_LOC_LAT SETTINGS_LOC_LON SETTINGS_LOC_TZ SETTINGS_LOC_TS SETTINGS_LOC_JSON <<< "$parsed"
+        IFS=$'\x1f' read -r SETTINGS_INTERVAL SETTINGS_LANG SETTINGS_UNIT SETTINGS_LOC_LAT SETTINGS_LOC_LON SETTINGS_LOC_TZ SETTINGS_LOC_TS SETTINGS_LOC_JSON <<< "$parsed"
     fi
     [[ "$SETTINGS_INTERVAL" =~ ^[0-9]+$ ]] || SETTINGS_INTERVAL=1800
 }
+
+UNIT="${UNIT_ARG:-${WEATHER_UNIT:-}}"
+if [[ -z "$UNIT" ]]; then
+    load_general_settings
+    UNIT="${SETTINGS_UNIT:-${OPENWEATHER_UNIT:-metric}}"
+fi
+log_debug "Using weather unit profile: $UNIT"
+
+case "$UNIT" in
+    "imperial") UNIT_SYM="°F" ;;
+    "standard") UNIT_SYM="K" ;;
+    *) UNIT_SYM="°C" ;;
+esac
 
 current_lang() {
     if [[ "${SERPANTINUM_INSTALLER:-0}" == "1" && -n "${_I18N_INSTALLER_LANG:-}" ]]; then
