@@ -325,7 +325,7 @@ Item {
             return;
         }
         installedProc.command = ["bash", "-c",
-            "for f in \"$1\"/*/preset.json; do [ -f \"$f\" ] && jq -c . \"$f\" 2>/dev/null; done | jq -s .",
+            "for f in \"$1\"/*/preset.json; do [[ -f \"$f\" && \"$f\" != *.part/preset.json ]] && jq -c . \"$f\" 2>/dev/null; done | jq -s .",
             "_", root.communityDir];
         installedProc.running = true;
     }
@@ -1352,5 +1352,8 @@ Item {
         }
     }
 
-    Component.onCompleted: root.reloadInstalled()
+    Component.onCompleted: {
+        Quickshell.execDetached(["bash", "-c", "rm -rf -- \"$1\"/*.part", "_", root.communityDir]);
+        root.reloadInstalled();
+    }
 }
