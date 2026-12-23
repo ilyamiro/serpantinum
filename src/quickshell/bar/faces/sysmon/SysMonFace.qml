@@ -95,8 +95,39 @@ BarFaceBase {
         property int sparkleIndex: 0
         property bool initAnimTrigger: (!barWindow || root.isPreview)
 
-        property real animValue: initAnimTrigger ? value : 0
-        Behavior on animValue { NumberAnimation { duration: 600; easing.type: Easing.OutQuint } }
+        readonly property real targetValue: initAnimTrigger ? value : 0
+        property real animValue: 0
+
+        function isSettled() {
+            return Math.abs(targetValue - animValue) * Math.PI * root.circleSize < 0.05;
+        }
+
+        NumberAnimation {
+            id: valueAnim
+            target: circleRoot
+            property: "animValue"
+            duration: 600
+            easing.type: Easing.OutQuint
+        }
+
+        onTargetValueChanged: {
+            valueAnim.stop();
+            if (isSettled()) {
+                animValue = targetValue;
+                return;
+            }
+            valueAnim.to = targetValue;
+            valueAnim.start();
+        }
+
+        onAnimValueChanged: {
+            if (valueAnim.running && isSettled()) valueAnim.complete();
+        }
+
+        Component.onCompleted: {
+            valueAnim.stop();
+            animValue = targetValue;
+        }
 
         property real fillRatio: Math.max(0.0, Math.min(1.0, isNaN(animValue) ? 0.0 : animValue))
 
