@@ -31,22 +31,22 @@ while [[ "$#" -gt 0 ]]; do
         --scan-qr) SCAN_QR_MODE=true; shift ;;
         --ocr) OCR_MODE=true; shift ;;
         --color-picker) COLOR_PICKER_MODE=true; shift ;;
-        --copy-color) COPY_COLOR="$2"; shift 2 ;;
-        --color-hex) COLOR_HEX="$2"; shift 2 ;;
-        --color-rgb) COLOR_RGB="$2"; shift 2 ;;
-        --color-hsl) COLOR_HSL="$2"; shift 2 ;;
+        --copy-color) COPY_COLOR="$2"; shift 2 || shift ;;
+        --color-hex) COLOR_HEX="$2"; shift 2 || shift ;;
+        --color-rgb) COLOR_RGB="$2"; shift 2 || shift ;;
+        --color-hsl) COLOR_HSL="$2"; shift 2 || shift ;;
         --quiet) QUIET_MODE=true; shift ;;
-        --geometry) GEOMETRY="$2"; shift 2 ;;
-        --source) SOURCE_IMG="$2"; shift 2 ;;
-        --crop) CROP_RECT="$2"; shift 2 ;;
-        --logical-size) LOGICAL_SIZE="$2"; shift 2 ;;
-        --desk-vol) DESK_VOL="$2"; shift 2 ;;
-        --desk-mute) DESK_MUTE="$2"; shift 2 ;;
-        --mic-vol) MIC_VOL="$2"; shift 2 ;;
-        --mic-mute) MIC_MUTE="$2"; shift 2 ;;
-        --mic-dev) MIC_DEVICE="$2"; shift 2 ;;
-        --backend) VIDEO_BACKEND="$2"; shift 2 ;;
-        --monitor) TARGET_MON="$2"; shift 2 ;;
+        --geometry) GEOMETRY="$2"; shift 2 || shift ;;
+        --source) SOURCE_IMG="$2"; shift 2 || shift ;;
+        --crop) CROP_RECT="$2"; shift 2 || shift ;;
+        --logical-size) LOGICAL_SIZE="$2"; shift 2 || shift ;;
+        --desk-vol) DESK_VOL="$2"; shift 2 || shift ;;
+        --desk-mute) DESK_MUTE="$2"; shift 2 || shift ;;
+        --mic-vol) MIC_VOL="$2"; shift 2 || shift ;;
+        --mic-mute) MIC_MUTE="$2"; shift 2 || shift ;;
+        --mic-dev) MIC_DEVICE="$2"; shift 2 || shift ;;
+        --backend) VIDEO_BACKEND="$2"; shift 2 || shift ;;
+        --monitor) TARGET_MON="$2"; shift 2 || shift ;;
         *) shift ;;
     esac
 done
@@ -374,12 +374,12 @@ if [ -f "$CACHE_DIR/rec_pid" ]; then
 fi
 
 crop_source() {
-    local dst="$1" magick_bin img_w img_h x y w h lw lh
+    local dst="$1" magick_bin identify_bin img_w img_h x y w h lw lh
     [ -s "$SOURCE_IMG" ] && [ -n "$CROP_RECT" ] && [ -n "$LOGICAL_SIZE" ] || return 1
-    if command -v magick &>/dev/null; then magick_bin="magick"
-    elif command -v convert &>/dev/null; then magick_bin="convert"
+    if command -v magick &>/dev/null; then magick_bin="magick"; identify_bin="magick identify"
+    elif command -v convert &>/dev/null; then magick_bin="convert"; identify_bin="identify"
     else return 1; fi
-    read -r img_w img_h < <($magick_bin identify -format '%w %h' "$SOURCE_IMG" 2>/dev/null)
+    read -r img_w img_h < <($identify_bin -format '%w %h' "$SOURCE_IMG" 2>/dev/null)
     [ -n "$img_w" ] && [ -n "$img_h" ] || return 1
     IFS=', x' read -r x y w h <<< "$CROP_RECT"
     IFS='x' read -r lw lh <<< "$LOGICAL_SIZE"
@@ -395,6 +395,22 @@ crop_source() {
         printf "%dx%d+%d+%d", x1 - x0, y1 - y0, x0, y0
     }') || return 1
     $magick_bin "$SOURCE_IMG" -crop "$rect" +repage "$dst" 2>/dev/null && [ -s "$dst" ]
+}
+
+is_full_volume() {
+    awk -v v="${1:-1}" 'BEGIN { exit !(v == 1) }'
+}
+
+add_loopback() {
+    local mod
+    mod=$(pactl load-module module-loopback source="$1" sink="$NULL_SINK" 2>/dev/null)
+    [ -n "$mod" ] || return
+    REC_MODS+=("$mod")
+    pactl -f json list sink-inputs 2>/dev/null |
+        jq -r --arg mod "$mod" '.[] | select((.owner_module | tostring) == $mod) | .index' |
+        while read -r input; do
+            pactl set-sink-input-volume "$input" "$(awk -v v="${2:-1}" 'BEGIN { printf "%d", v * 65536 }')"
+        done
 }
 
 capture_region() {
@@ -706,55 +722,37 @@ if [ "$FULL_MODE" = true ] || [ -n "$GEOMETRY" ]; then
                 WF_ARGS+=(-o "$TARGET_MON")
             fi
 
-            REC_MODS=()
-            if [ "$DESK_MUTE" != "true" ] && [ "$MIC_MUTE" != "true" ]; then
+            DESK_SOURCE=""
+            MIC_SOURCE=""
+            if [ "$DESK_MUTE" != "true" ]; then
                 DESK_SINK=$(pactl get-default-sink 2>/dev/null)
                 DESK_SOURCE="${DESK_SINK:+$DESK_SINK.monitor}"
-                if [ -z "$DESK_SOURCE" ]; then
-                    DESK_SOURCE="default_output"
-                fi
-
+            fi
+            if [ "$MIC_MUTE" != "true" ]; then
                 if [ -n "$MIC_DEVICE" ] && [ "$MIC_DEVICE" != "null" ]; then
                     MIC_SOURCE="$MIC_DEVICE"
                 else
                     MIC_SOURCE=$(pactl get-default-source 2>/dev/null)
                 fi
-                if [ -z "$MIC_SOURCE" ]; then
-                    MIC_SOURCE="default_input"
-                fi
+            fi
 
+            REC_MODS=()
+            if { [ "$DESK_MUTE" != "true" ] && [ "$MIC_MUTE" != "true" ]; } ||
+                { [ -n "$DESK_SOURCE" ] && ! is_full_volume "$DESK_VOL"; } ||
+                { [ -n "$MIC_SOURCE" ] && ! is_full_volume "$MIC_VOL"; }; then
                 NULL_SINK="qs_rec_mix_$$"
                 M_NULL=$(pactl load-module module-null-sink sink_name="$NULL_SINK" sink_properties=device.description="$NULL_SINK" 2>/dev/null)
                 if [ -n "$M_NULL" ]; then
                     REC_MODS+=("$M_NULL")
-                    DESK_PA_VOL=$(awk -v v="$DESK_VOL" 'BEGIN { printf "%d", (v > 0 ? v : 1.0) * 65536 }')
-                    MIC_PA_VOL=$(awk -v v="$MIC_VOL" 'BEGIN { printf "%d", (v > 0 ? v : 1.0) * 65536 }')
-                    M_LOOP1=$(pactl load-module module-loopback source="$DESK_SOURCE" sink="$NULL_SINK" volume="$DESK_PA_VOL" 2>/dev/null)
-                    [ -n "$M_LOOP1" ] && REC_MODS+=("$M_LOOP1")
-                    M_LOOP2=$(pactl load-module module-loopback source="$MIC_SOURCE" sink="$NULL_SINK" volume="$MIC_PA_VOL" 2>/dev/null)
-                    [ -n "$M_LOOP2" ] && REC_MODS+=("$M_LOOP2")
+                    [ "$DESK_MUTE" != "true" ] && add_loopback "${DESK_SOURCE:-default_output}" "$DESK_VOL"
+                    [ "$MIC_MUTE" != "true" ] && add_loopback "${MIC_SOURCE:-default_input}" "$MIC_VOL"
                     WF_ARGS+=(--audio="${NULL_SINK}.monitor")
                 else
                     WF_ARGS+=(--audio)
                 fi
-            elif [ "$DESK_MUTE" != "true" ]; then
-                DESK_SINK=$(pactl get-default-sink 2>/dev/null)
-                if [ -n "$DESK_SINK" ]; then
-                    WF_ARGS+=(--audio="${DESK_SINK}.monitor")
-                else
-                    WF_ARGS+=(--audio)
-                fi
-            elif [ "$MIC_MUTE" != "true" ]; then
-                if [ -n "$MIC_DEVICE" ] && [ "$MIC_DEVICE" != "null" ]; then
-                    MIC_DEV="$MIC_DEVICE"
-                else
-                    MIC_DEV=$(pactl get-default-source 2>/dev/null)
-                fi
-                if [ -n "$MIC_DEV" ]; then
-                    WF_ARGS+=(--audio="$MIC_DEV")
-                else
-                    WF_ARGS+=(--audio)
-                fi
+            elif [ "$DESK_MUTE" != "true" ] || [ "$MIC_MUTE" != "true" ]; then
+                REC_SOURCE="${DESK_SOURCE:-$MIC_SOURCE}"
+                WF_ARGS+=(--audio${REC_SOURCE:+="$REC_SOURCE"})
             fi
 
             if [ ${#REC_MODS[@]} -gt 0 ]; then
