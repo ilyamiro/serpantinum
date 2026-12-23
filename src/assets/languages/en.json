@@ -1013,6 +1013,22 @@
       "height": {
         "title": "Bar height",
         "desc": "Set the height of the bar as a percentage"
+      },
+      "privacy": {
+        "style": {
+          "title": "Style",
+          "desc": "Choose the visual appearance of the privacy indicator",
+          "name": {
+            "icon": "Icon",
+            "button": "Button",
+            "pill": "Pill",
+            "dot": "Dot"
+          },
+          "icon": "Plain icons without background",
+          "button": "Separate filled button for each device",
+          "pill": "Both icons in one filled pill",
+          "dot": "Small colored dot for each device"
+        }
       }
     },
     "theme": {

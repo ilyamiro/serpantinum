@@ -1013,6 +1013,22 @@
       "height": {
         "title": "Hauteur de la barre",
         "desc": "Définir la hauteur de la barre en pourcentage"
+      },
+      "privacy": {
+        "style": {
+          "title": "Style",
+          "desc": "Choisissez l'apparence de l'indicateur de confidentialité",
+          "name": {
+            "icon": "Icône",
+            "button": "Bouton",
+            "pill": "Pilule",
+            "dot": "Point"
+          },
+          "icon": "Icônes simples sans arrière-plan",
+          "button": "Un bouton plein pour chaque appareil",
+          "pill": "Les deux icônes dans une seule pilule pleine",
+          "dot": "Un petit point coloré pour chaque appareil"
+        }
       }
     },
     "theme": {

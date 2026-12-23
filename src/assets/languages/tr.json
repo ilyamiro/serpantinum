@@ -1013,6 +1013,22 @@
       "height": {
         "title": "Çubuk yüksekliği",
         "desc": "Çubuğun yüksekliğini yüzde olarak ayarlayın"
+      },
+      "privacy": {
+        "style": {
+          "title": "Stil",
+          "desc": "Gizlilik göstergesinin görünümünü seçin",
+          "name": {
+            "icon": "Simge",
+            "button": "Düğme",
+            "pill": "Hap",
+            "dot": "Nokta"
+          },
+          "icon": "Arka plansız sade simgeler",
+          "button": "Her aygıt için ayrı dolgulu düğme",
+          "pill": "Tek bir dolgulu hapta iki simge",
+          "dot": "Her aygıt için küçük renkli nokta"
+        }
       }
     },
     "theme": {

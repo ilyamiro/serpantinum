@@ -46,6 +46,7 @@ GuideTab {
             "micShowIcon": true,
             "micShowPercent": true,
             "micLineThickness": 2,
+            "privacyStyle": "icon",
             "kbStyle": "button",
             "kbShowIcon": true,
             "mediaInfoMode": "duration",
@@ -88,6 +89,7 @@ GuideTab {
         "bt": "btStyle",
         "vol": "volStyle",
         "mic": "micStyle",
+        "privacy": "privacyStyle",
         "kb": "kbStyle",
         "media": "mediaStyle",
         "weather": "weatherStyle",
@@ -197,6 +199,8 @@ GuideTab {
     readonly property bool micShowPercent: Boolean(barValues.micShowPercent !== undefined ? barValues.micShowPercent : true)
     readonly property real micLineThickness: Number(barValues.micLineThickness !== undefined ? barValues.micLineThickness : 2)
     readonly property bool micShowIcon: (!micShowPercent) ? true : Boolean(barValues.micShowIcon !== undefined ? barValues.micShowIcon : true)
+
+    readonly property string privacyStyle: String(barValues.privacyStyle || "icon")
 
     readonly property string kbStyle: String(barValues.kbStyle || "button")
     readonly property bool kbShowIcon: Boolean(barValues.kbShowIcon !== undefined ? barValues.kbShowIcon : true)

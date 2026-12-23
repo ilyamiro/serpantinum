@@ -1013,6 +1013,22 @@
       "height": {
         "title": "Altura da barra",
         "desc": "Defina a altura da barra como porcentagem"
+      },
+      "privacy": {
+        "style": {
+          "title": "Estilo",
+          "desc": "Escolha a aparência do indicador de privacidade",
+          "name": {
+            "icon": "Ícone",
+            "button": "Botão",
+            "pill": "Pílula",
+            "dot": "Ponto"
+          },
+          "icon": "Ícones simples sem fundo",
+          "button": "Um botão preenchido para cada dispositivo",
+          "pill": "Os dois ícones em uma única pílula preenchida",
+          "dot": "Um pequeno ponto colorido para cada dispositivo"
+        }
       }
     },
     "theme": {

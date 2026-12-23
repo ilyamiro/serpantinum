@@ -78,6 +78,7 @@ let
     micShowIcon = mkOpt types.bool "Show the microphone icon.";
     micShowPercent = mkOpt types.bool "Show the microphone volume percentage.";
     micLineThickness = mkOpt (types.numbers.between 1 5) "Line thickness of the microphone ring (circle and wave styles).";
+    privacyStyle = mkOpt (types.enum [ "icon" "button" "pill" "dot" ]) "Privacy indicator module display style.";
     kbStyle = mkOpt (types.enum [ "button" "text" "christmas" ]) "Keyboard layout module display style.";
     kbShowIcon = mkOpt types.bool "Show the keyboard layout icon.";
     mediaInfoMode = mkOpt (types.enum [ "duration" "author" ]) "Secondary line of the media module: song duration or author.";

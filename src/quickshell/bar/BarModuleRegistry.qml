@@ -631,15 +631,45 @@ QtObject {
         "privacy": {
             name: I18n.t("guide.bar.modules.privacy", "Privacy indicator"),
             icon: "󰕧",
-            defaultVariant: "default",
-            styleKey: "",
+            defaultVariant: "icon",
+            styleKey: "privacyStyle",
             accent: "green",
             z: 1,
             aliases: [],
             groupable: true,
             defaultZone: "right",
             expandGroupCross: true,
-            face: "faces/privacy/PrivacyFace.qml"
+            face: "faces/privacy/PrivacyFace.qml",
+            variants: {
+                "icon": {
+                    id: "icon",
+                    name: I18n.t("guide.bar.privacy.style.name.icon", "Icon"),
+                    desc: I18n.t("guide.bar.privacy.style.icon", "Plain icons without background"),
+                    icon: "󰕧",
+                    face: "faces/privacy/PrivacyFace.qml"
+                },
+                "button": {
+                    id: "button",
+                    name: I18n.t("guide.bar.privacy.style.name.button", "Button"),
+                    desc: I18n.t("guide.bar.privacy.style.button", "Separate filled button for each device"),
+                    icon: "󰍬",
+                    face: "faces/privacy/PrivacyFace.qml"
+                },
+                "pill": {
+                    id: "pill",
+                    name: I18n.t("guide.bar.privacy.style.name.pill", "Pill"),
+                    desc: I18n.t("guide.bar.privacy.style.pill", "Both icons in one filled pill"),
+                    icon: "󰔟",
+                    face: "faces/privacy/PrivacyFace.qml"
+                },
+                "dot": {
+                    id: "dot",
+                    name: I18n.t("guide.bar.privacy.style.name.dot", "Dot"),
+                    desc: I18n.t("guide.bar.privacy.style.dot", "Small colored dot for each device"),
+                    icon: "󰝥",
+                    face: "faces/privacy/PrivacyFace.qml"
+                }
+            }
         },
         "bat": {
             name: I18n.t("guide.bar.modules.battery", "Battery"),

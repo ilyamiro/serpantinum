@@ -2353,6 +2353,22 @@
       "height": {
         "title": "Wysokość paska",
         "desc": "Ustaw wysokość paska jako wartość procentową"
+      },
+      "privacy": {
+        "style": {
+          "title": "Styl",
+          "desc": "Wybierz wygląd wskaźnika prywatności",
+          "name": {
+            "icon": "Ikona",
+            "button": "Przycisk",
+            "pill": "Pigułka",
+            "dot": "Kropka"
+          },
+          "icon": "Proste ikony bez tła",
+          "button": "Osobny wypełniony przycisk dla każdego urządzenia",
+          "pill": "Obie ikony w jednej wypełnionej pigułce",
+          "dot": "Mała kolorowa kropka dla każdego urządzenia"
+        }
       }
     },
     "theme": {

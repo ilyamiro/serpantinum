@@ -1013,6 +1013,22 @@
       "height": {
         "title": "Panel hündürlüyü",
         "desc": "Panelin hündürlüyünü faizlə təyin edin"
+      },
+      "privacy": {
+        "style": {
+          "title": "Stil",
+          "desc": "Məxfilik göstəricisinin görünüşünü seçin",
+          "name": {
+            "icon": "İkon",
+            "button": "Düymə",
+            "pill": "Kapsul",
+            "dot": "Nöqtə"
+          },
+          "icon": "Arxa plansız sadə ikonlar",
+          "button": "Hər cihaz üçün ayrıca rəngli düymə",
+          "pill": "Hər iki ikon bir rəngli kapsulda",
+          "dot": "Hər cihaz üçün kiçik rəngli nöqtə"
+        }
       }
     },
     "theme": {

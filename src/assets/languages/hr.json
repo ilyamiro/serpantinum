@@ -1013,6 +1013,22 @@
       "height": {
         "title": "Visina trake",
         "desc": "Postavite visinu trake kao postotak"
+      },
+      "privacy": {
+        "style": {
+          "title": "Stil",
+          "desc": "Odaberite izgled pokazatelja privatnosti",
+          "name": {
+            "icon": "Ikona",
+            "button": "Gumb",
+            "pill": "Kapsula",
+            "dot": "Točka"
+          },
+          "icon": "Jednostavne ikone bez pozadine",
+          "button": "Zaseban ispunjeni gumb za svaki uređaj",
+          "pill": "Obje ikone u jednoj ispunjenoj kapsuli",
+          "dot": "Mala obojena točka za svaki uređaj"
+        }
       }
     },
     "theme": {

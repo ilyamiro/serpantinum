@@ -1013,6 +1013,22 @@
       "height": {
         "title": "Leistenhöhe",
         "desc": "Lege die Höhe der Leiste in Prozent fest"
+      },
+      "privacy": {
+        "style": {
+          "title": "Stil",
+          "desc": "Wähle das Aussehen der Datenschutzanzeige",
+          "name": {
+            "icon": "Symbol",
+            "button": "Schaltfläche",
+            "pill": "Pille",
+            "dot": "Punkt"
+          },
+          "icon": "Einfache Symbole ohne Hintergrund",
+          "button": "Eigene gefüllte Schaltfläche für jedes Gerät",
+          "pill": "Beide Symbole in einer gefüllten Pille",
+          "dot": "Kleiner farbiger Punkt für jedes Gerät"
+        }
       }
     },
     "theme": {

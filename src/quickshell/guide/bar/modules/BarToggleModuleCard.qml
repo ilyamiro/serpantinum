@@ -33,6 +33,7 @@ BarModuleCard {
             property bool micShowIcon: tab.micShowIcon
             property bool micShowPercent: tab.micShowPercent
             property real micLineThickness: tab.micLineThickness
+            property string privacyStyle: variantId !== "" ? variantId : tab.privacyStyle
             property string batStyle: variantId !== "" ? variantId : tab.batStyle
             property bool batShowPercent: tab.batShowPercent
             property bool batShowIcon: tab.batShowIcon
@@ -46,6 +47,7 @@ BarModuleCard {
             property string btAccent: tab.accentFor("bt")
             property string volAccent: tab.accentFor("vol")
             property string micAccent: tab.accentFor("mic")
+            property string privacyAccent: tab.accentFor("privacy")
             property string trayAccent: tab.accentFor("tray")
             property string batAccent: tab.accentFor("bat")
             property string focusAccent: tab.accentFor("focus")

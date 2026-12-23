@@ -1013,6 +1013,22 @@
       "height": {
         "title": "Chiều cao thanh",
         "desc": "Đặt chiều cao của thanh theo phần trăm"
+      },
+      "privacy": {
+        "style": {
+          "title": "Kiểu dáng",
+          "desc": "Chọn giao diện của chỉ báo quyền riêng tư",
+          "name": {
+            "icon": "Biểu tượng",
+            "button": "Nút bấm",
+            "pill": "Viên thuốc",
+            "dot": "Chấm"
+          },
+          "icon": "Biểu tượng đơn giản không có nền",
+          "button": "Nút tô màu riêng cho từng thiết bị",
+          "pill": "Cả hai biểu tượng trong một viên thuốc tô màu",
+          "dot": "Chấm màu nhỏ cho từng thiết bị"
+        }
       }
     },
     "theme": {

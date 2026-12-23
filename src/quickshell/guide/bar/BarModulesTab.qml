@@ -47,7 +47,7 @@ BarModulesSettings {
         return "";
     }
 
-    readonly property var configurableModules: ["left", "workspaces", "focus", "dock", "timedate", "vis", "sysmon", "wellbeing", "bat", "wifi", "bt", "vol", "mic", "kb", "media", "weather", "tray"]
+    readonly property var configurableModules: ["left", "workspaces", "focus", "dock", "timedate", "vis", "sysmon", "wellbeing", "bat", "wifi", "bt", "vol", "mic", "privacy", "kb", "media", "weather", "tray"]
     readonly property var moduleOrder: {
         let regIds = BarModuleRegistry.moduleIds();
         return configurableModules.filter(id => regIds.indexOf(id) !== -1);
@@ -486,6 +486,20 @@ BarModulesSettings {
                         onTriggered: barModulesRoot.setBarProp("micLineThickness", Math.round(micLineThicknessSelector.value * 10) / 10)
                     }
                 }
+            }
+        }
+        ModuleSlot {
+            moduleId: "privacy"
+            stage: 8
+            sourceComponent: BarToggleModuleCard {
+                tab: barModulesRoot
+                moduleId: "privacy"
+                title: I18n.t("guide.bar.modules.privacy", "Privacy indicator")
+                styleSettingId: "bar_privacy_style"
+                styleKeywords: "privacy camera webcam microphone mic in use recording indicator style look icon button pill dot"
+                styleIcon: "󰕧"
+                styleTitle: I18n.t("guide.bar.privacy.style.title", "Style")
+                styleDescription: I18n.t("guide.bar.privacy.style.desc", "Choose the visual appearance of the privacy indicator")
             }
         }
         ModuleSlot {

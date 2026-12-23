@@ -1013,6 +1013,22 @@
       "height": {
         "title": "Tinggi bilah",
         "desc": "Atur tinggi bilah sebagai persentase"
+      },
+      "privacy": {
+        "style": {
+          "title": "Gaya",
+          "desc": "Pilih tampilan visual indikator privasi",
+          "name": {
+            "icon": "Ikon",
+            "button": "Tombol",
+            "pill": "Pil",
+            "dot": "Titik"
+          },
+          "icon": "Ikon polos tanpa latar belakang",
+          "button": "Tombol berwarna terpisah untuk setiap perangkat",
+          "pill": "Kedua ikon dalam satu pil berwarna",
+          "dot": "Titik kecil berwarna untuk setiap perangkat"
+        }
       }
     },
     "theme": {
