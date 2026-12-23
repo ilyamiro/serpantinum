@@ -3,12 +3,16 @@
 function formatInlineMarkdown(text) {
     if (!text) return "";
     var s = text;
-    s = s.replace(/`([^`]+)`/g, "<font color=\"#fab387\" face=\"monospace\"><b>$1</b></font>");
+    var kept = [];
+    function keep(html) { kept.push(html); return "\u0000" + (kept.length - 1) + "\u0000"; }
+    s = s.replace(/`([^`]+)`/g, function (m, c) { return keep("<font color=\"#fab387\" face=\"monospace\"><b>" + c + "</b></font>"); });
+    s = s.replace(/https?:\/\/[^\s]*[^\s*_~]/g, keep);
     s = s.replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>");
     s = s.replace(/__([^_]+)__/g, "<b>$1</b>");
-    s = s.replace(/\*([^*]+)\*/g, "<i>$1</i>");
-    s = s.replace(/_([^_]+)_/g, "<i>$1</i>");
+    s = s.replace(/(^|[^\w*])\*([^*\s](?:[^*]*[^*\s])?)\*(?![\w*])/g, "$1<i>$2</i>");
+    s = s.replace(/(^|[^\w])_([^_\s](?:[^_]*[^_\s])?)_(?!\w)/g, "$1<i>$2</i>");
     s = s.replace(/~~([^~]+)~~/g, "<s>$1</s>");
+    s = s.replace(/\u0000(\d+)\u0000/g, function (m, i) { return kept[i]; });
     return s;
 }
 

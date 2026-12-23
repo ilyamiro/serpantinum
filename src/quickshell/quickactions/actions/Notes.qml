@@ -175,6 +175,13 @@ Item {
     }
 
     FileView {
+        id: brokenNotes
+        path: notesStore.path + ".broken"
+        preload: false
+        printErrors: false
+    }
+
+    FileView {
         id: notesStore
         printErrors: false
         path: root.getStorageDir() + "/notes.json"
@@ -190,7 +197,7 @@ Item {
                 if (Array.isArray(data)) {
                     root.notesList = data;
                 }
-            } catch (e) { console.warn("Notes: parsing notes failed", e); }
+            } catch (e) { console.warn("Notes: parsing notes failed", e); brokenNotes.setText(rawText); }
         }
         root.stateLoaded = true;
     }

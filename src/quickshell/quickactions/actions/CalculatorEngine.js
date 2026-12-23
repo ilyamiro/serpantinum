@@ -332,7 +332,13 @@ function hasOperation(expr) {
 
 function normalizeClipboard(text) {
     var s = String(text).split("=")[0].replace(/\u00a0/g, " ").trim();
-    s = s.replace(/,/g, ".");
+    s = s.replace(/[\d.,]*\d/g, function (num) {
+        var decimal = Math.max(num.lastIndexOf(","), num.lastIndexOf("."));
+        if (decimal < 0) return num;
+        if (num.replace(/[^.,]/g, "").length > 1 && num.indexOf(num[decimal]) !== decimal) decimal = num.length;
+        return num.slice(0, decimal).replace(/[.,]/g, "") + num.slice(decimal).replace(",", ".");
+    });
+    s = s.replace(/(\d\.?)e([+\-]?\d)/g, "$1E$2");
     s = s.replace(/\*/g, "×").replace(/\//g, "÷").replace(/[-–]/g, "−");
     s = s.replace(/sqrt/gi, "√").replace(/cbrt/gi, "∛").replace(/pi/gi, "π");
     s = s.replace(/(?:arc|a)(sinh|cosh|tanh|sin|cos|tan)/gi, function (m, fn) { return fn.toLowerCase() + "⁻¹"; });
