@@ -87,6 +87,13 @@ Item {
     }
 
     FileView {
+        id: brokenCopy
+        path: root.path + ".broken"
+        preload: false
+        printErrors: false
+    }
+
+    FileView {
         id: fileView
         path: root.path
         watchChanges: root.watchChanges
@@ -122,6 +129,7 @@ Item {
                         parsed = JSON.parse(trimmed);
                     } catch (e) {
                         ok = false;
+                        brokenCopy.setText(raw);
                     }
                     if (ok) {
                         root._lastSyncedText = trimmed;

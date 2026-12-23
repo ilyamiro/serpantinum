@@ -232,8 +232,7 @@ get_installed_version() {
 _config_ensure_settings
 current_lang_setting="$(jq -r '.general.language // empty' "$CONFIG_SETTINGS_JSON" 2>/dev/null)"
 if [ -z "$current_lang_setting" ]; then
-    env_lang="${LANGUAGE:-${LANG:-en}}"
-    env_lang_short="${env_lang:0:2}"
+    env_lang_short="$(detect_system_language)"
     current_general="$(get_setting "general" '{}')"
     new_general="$(printf '%s' "$current_general" | jq -c --arg lang "$env_lang_short" '. + {language: $lang}')"
     set_setting "general" "$new_general"
@@ -386,7 +385,7 @@ cli_cfg_apply() {
     _config_ensure_settings
     local tmp="${CONFIG_SETTINGS_JSON}.tmp"
     if jq "$@" "$filter" "$CONFIG_SETTINGS_JSON" > "$tmp" 2>/dev/null && [ -s "$tmp" ]; then
-        mv "$tmp" "$CONFIG_SETTINGS_JSON"
+        _config_replace "$tmp"
     else
         rm -f "$tmp"
         return 1
@@ -1023,7 +1022,7 @@ fi
 
 if [ "$IS_ALLOWED" = true ] && [ -f "$SCRIPT_PATH" ]; then
     shift
-    if [ "$VERBOSE" = true ]; then
+    if [ "$VERBOSE" = true ] && [[ "$COMMAND" =~ ^(weather|location|gamma)$ ]]; then
         exec "$SCRIPT_PATH" --verbose "$@"
     else
         exec "$SCRIPT_PATH" "$@"

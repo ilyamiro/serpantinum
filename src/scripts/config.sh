@@ -22,6 +22,15 @@ _config_ensure_settings() {
     [[ -s "$CONFIG_SETTINGS_JSON" ]] || echo '{}' > "$CONFIG_SETTINGS_JSON"
 }
 
+_config_replace() {
+    local target="$CONFIG_SETTINGS_JSON"
+    if [[ -L "$target" ]]; then
+        target="$(readlink -f "$target")"
+        [[ -n "$target" && -w "${target%/*}" ]] || target="$CONFIG_SETTINGS_JSON"
+    fi
+    mv "$1" "$target"
+}
+
 get_setting() {
     local key="$1"
     local fallback="${2:-}"
@@ -50,7 +59,7 @@ set_setting() {
     local tmp="${CONFIG_SETTINGS_JSON}.tmp"
     if jq --arg k "$key" --argjson v "$json_value" '. + {($k): $v}' "$CONFIG_SETTINGS_JSON" > "$tmp" 2>/dev/null; then
         if jq -e . "$tmp" > /dev/null 2>&1; then
-            mv "$tmp" "$CONFIG_SETTINGS_JSON"
+            _config_replace "$tmp"
         fi
     fi
 }
@@ -61,7 +70,7 @@ update_settings_bulk() {
     local tmp="${CONFIG_SETTINGS_JSON}.tmp"
     if jq --argjson patch "$json_obj" '. + $patch' "$CONFIG_SETTINGS_JSON" > "$tmp" 2>/dev/null; then
         if jq -e . "$tmp" > /dev/null 2>&1; then
-            mv "$tmp" "$CONFIG_SETTINGS_JSON"
+            _config_replace "$tmp"
         fi
     fi
 }
