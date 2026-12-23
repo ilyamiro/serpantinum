@@ -121,7 +121,20 @@ Item {
                     visible: materialFaceRoot.hasSeconds
                     x: hourText.width + (widget ? widget.s(4) : 4)
                     anchors.verticalCenter: parent.verticalCenter
+                    width: Math.max(implicitWidth, secondsText.x + widestSeconds)
                     spacing: 0
+
+                    readonly property real widestSeconds: {
+                        let font = secondsMetrics.font;
+                        let widest = 0;
+                        for (let d = 0; d < 10; d++) widest = Math.max(widest, secondsMetrics.advanceWidth(String(d) + d));
+                        return Math.ceil(widest);
+                    }
+
+                    FontMetrics {
+                        id: secondsMetrics
+                        font: secondsText.font
+                    }
 
                     Row {
                         spacing: widget ? widget.s(2) : 2
@@ -149,6 +162,7 @@ Item {
                     }
 
                     Text {
+                        id: secondsText
                         x: widget ? widget.s(2) : 2
                         text: materialFaceRoot.seconds
                         font.family: materialFaceRoot.clockFont
