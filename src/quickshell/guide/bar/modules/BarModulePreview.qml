@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import "../../../"
+import "../../../bar"
 import "../../../reusables"
 
 Rectangle {
@@ -14,6 +15,8 @@ Rectangle {
     property string variantId: ""
     property real sideHeight: 120
     property var widget: null
+    property string moduleId: ""
+    readonly property bool isPlugin: BarModuleRegistry.isPluginModule(moduleId)
 
     readonly property bool faceMissing: faceLoader.status === Loader.Error || !faceLoader.item
 
@@ -24,7 +27,19 @@ Rectangle {
 
     onWidgetComponentChanged: rebuildWidget()
     onWidgetChanged: if (faceLoader.item) faceLoader.item.widget = widget
-    Component.onCompleted: rebuildWidget()
+    Component.onCompleted: {
+        rebuildWidget();
+        loadPluginFace();
+    }
+
+    function loadPluginFace() {
+        if (!isPlugin) return;
+        if (onScreen) BarModuleRegistry.applyFace(faceLoader, moduleId, source, { "module": widget, "widget": widget });
+        else faceLoader.source = "";
+    }
+
+    onSourceChanged: loadPluginFace()
+    onOnScreenChanged: loadPluginFace()
 
     Layout.fillWidth: true
     implicitHeight: rootObj.s(tab.isSideBar ? sideHeight : 72)
@@ -61,14 +76,17 @@ Rectangle {
             height: item ? item.implicitHeight : 0
             scale: Math.min(1.0, Math.min((box.width - rootObj.s(16)) / Math.max(1, width), (box.height - rootObj.s(16)) / Math.max(1, height)))
             asynchronous: false
-            active: box.onScreen
-            source: box.source
+            active: box.isPlugin || box.onScreen
+            source: box.isPlugin ? "" : box.source
 
             onLoaded: {
                 if (item) {
                     item.width = Qt.binding(function() { return item.implicitWidth; });
                     item.height = Qt.binding(function() { return item.implicitHeight; });
                     item.widget = box.widget;
+                    if (box.isPlugin && item.variant !== undefined) {
+                        item.variant = Qt.binding(() => box.variantId || BarModuleRegistry.getModuleVariant(box.moduleId));
+                    }
                 }
             }
         }

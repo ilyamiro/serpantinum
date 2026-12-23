@@ -870,7 +870,114 @@ ShellOverlayWindow {
         return i === sub.length;
     }
 
+    property var pluginBase: []
+    property var pluginTargets: []
+    property string pluginText: ""
+    property int pluginLimit: 5
+    property var pluginRows: ({})
+    property var pluginEntries: ({})
+
+    function reportPluginError(provider, error) {
+        let ctx = PluginManager.contextFor(provider.pluginId);
+        if (ctx) ctx.log.error("launcher provider " + provider.id + " failed: " + error);
+    }
+
+    function pluginMatch(query) {
+        let lead = String(query).replace(/^\s+/, "");
+        let providers = PluginManager.launcherProviders;
+        for (let p of providers) {
+            if (p.prefix !== "" && lead.startsWith(p.prefix)) return { "prefixed": true, "text": lead.slice(p.prefix.length), "providers": [p] };
+        }
+        let text = lead.trim();
+        let special = text === "" || text.startsWith(">") || text.startsWith("?");
+        return { "prefixed": false, "text": text, "providers": special ? [] : providers.filter(p => p.global) };
+    }
+
+    function showPluginItems(base, match) {
+        pluginBase = base;
+        pluginTargets = match.providers;
+        pluginText = match.text;
+        pluginLimit = match.prefixed ? 50 : 5;
+        pluginRows = ({});
+        pluginEntries = ({});
+        for (let p of match.providers) {
+            try {
+                let result = p.obj.query(match.text);
+                if (result) storePluginItems(p, result);
+            } catch (e) {
+                reportPluginError(p, e);
+            }
+        }
+        applyModelItems(mergedPluginItems());
+    }
+
+    function storePluginItems(provider, items) {
+        let rows = [];
+        try {
+            for (let i = 0; i < items.length && rows.length < pluginLimit; i++) {
+                let item = items[i];
+                if (!item) continue;
+                let icon = String(item.iconPath || item.icon || "");
+                let glyph = !item.iconPath && icon !== "" && !/^[A-Za-z0-9_.\/-]+$/.test(icon);
+                let payload = provider.key + " " + (item.id !== undefined && item.id !== null ? item.id : i);
+                pluginEntries[payload] = { "provider": provider, "item": item };
+                rows.push(makeItem("plugin", String(item.title || ""), String(item.subtitle || ""), glyph ? "" : icon, glyph ? icon : (icon === "" ? provider.icon : ""), 0, payload));
+            }
+        } catch (e) {
+            reportPluginError(provider, e);
+        }
+        pluginRows[provider.key] = rows;
+    }
+
+    function mergedPluginItems() {
+        let out = pluginBase;
+        for (let p of pluginTargets) {
+            if (pluginRows[p.key]) out = out.concat(pluginRows[p.key]);
+        }
+        return out;
+    }
+
+    function acceptPluginResults(provider, text, items) {
+        if (currentTabIndex !== 0 || text !== pluginText || !items || !pluginTargets.some(p => p.key === provider.key)) return;
+        storePluginItems(provider, items);
+        syncModelItems(mergedPluginItems());
+        if (selectedAppIndex < 0 || selectedAppIndex >= appModel.count) selectedAppIndex = appModel.count > 0 ? 0 : -1;
+    }
+
+    function activatePluginItem(payload) {
+        let entry = pluginEntries[payload];
+        let keepOpen = false;
+        if (entry && entry.provider.obj) {
+            try {
+                keepOpen = entry.provider.obj.activate(entry.item) === false;
+            } catch (e) {
+                reportPluginError(entry.provider, e);
+            }
+        }
+        if (!keepOpen) closeLauncher();
+    }
+
+    Instantiator {
+        model: PluginManager.launcherProviders
+        delegate: Connections {
+            required property var modelData
+            target: modelData.obj
+            function onResultsReady(text, items) {
+                launcherWindow.acceptPluginResults(modelData, text, items);
+            }
+        }
+    }
+
     function applyModelItems(filtered) {
+        syncModelItems(filtered);
+
+        if (appListLoader.item) appListLoader.item.resetScroll();
+        if (appGridLoader.item) appGridLoader.item.resetScroll();
+
+        launcherWindow.selectedAppIndex = appModel.count > 0 ? 0 : -1;
+    }
+
+    function syncModelItems(filtered) {
         let minCount = Math.min(appModel.count, filtered.length);
         for (let i = 0; i < minCount; i++) {
             let cur = appModel.get(i);
@@ -893,11 +1000,6 @@ ShellOverlayWindow {
                 appModel.append(filtered[i]);
             }
         }
-
-        if (appListLoader.item) appListLoader.item.resetScroll();
-        if (appGridLoader.item) appGridLoader.item.resetScroll();
-
-        launcherWindow.selectedAppIndex = appModel.count > 0 ? 0 : -1;
     }
 
     function executeFilter(query) {
@@ -908,6 +1010,13 @@ ShellOverlayWindow {
         let q = query.toLowerCase().trim();
         let filtered = [];
         launcherWindow.specialQuery = rawTrimmed.startsWith(">") || rawTrimmed.startsWith("?");
+
+        let plugins = PluginManager.launcherProviders.length > 0 ? pluginMatch(query) : null;
+        if (plugins && plugins.prefixed) {
+            launcherWindow.specialQuery = true;
+            showPluginItems([], plugins);
+            return;
+        }
 
         if (rawTrimmed.startsWith(">")) {
             let cmd = rawTrimmed.substring(1).trim();
@@ -948,6 +1057,7 @@ ShellOverlayWindow {
                 10000000,
                 term.length > 0 ? SearchProviders.urlFor(launcherWindow.searchProvider, term) : ""
             ));
+            pluginTargets = [];
             applyModelItems(filtered);
             return;
         }
@@ -1021,7 +1131,8 @@ ShellOverlayWindow {
             });
         }
 
-        applyModelItems(filtered);
+        if (plugins) showPluginItems(filtered, plugins);
+        else applyModelItems(filtered);
     }
 
     function activateIndex(index) {
@@ -1089,6 +1200,9 @@ ShellOverlayWindow {
         case "calc":
             Quickshell.execDetached(["wl-copy", "--", item.payload]);
             closeLauncher();
+            return;
+        case "plugin":
+            activatePluginItem(item.payload);
             return;
         case "widget":
             launchWidget(item.name, item.payload);

@@ -77,10 +77,6 @@ QtObject {
         return _ensureSubdir(dataDir, "QS_DATA", widgetName);
     }
 
-    readonly property string xdgDataHome: Quickshell.env("XDG_DATA_HOME") ? Quickshell.env("XDG_DATA_HOME") : (home + "/.local/share")
-    readonly property string xdgCacheHome: Quickshell.env("XDG_CACHE_HOME") ? Quickshell.env("XDG_CACHE_HOME") : (home + "/.cache")
-    readonly property string xdgConfigHome: Quickshell.env("XDG_CONFIG_HOME") ? Quickshell.env("XDG_CONFIG_HOME") : (home + "/.config")
-    readonly property string xdgStateHome: Quickshell.env("XDG_STATE_HOME") ? Quickshell.env("XDG_STATE_HOME") : (home + "/.local/state")
 
     readonly property string pluginsDir: xdgDataHome + "/serpantinum/plugins"
     readonly property string pluginsLock: xdgStateHome + "/serpantinum/plugins.lock.json"
@@ -88,6 +84,7 @@ QtObject {
     readonly property string pluginsStaging: xdgCacheHome + "/serpantinum/plugin-staging"
     readonly property string pluginDataRoot: xdgDataHome + "/serpantinum/plugin-data"
     readonly property string pluginCacheRoot: xdgCacheHome + "/serpantinum/plugins"
+    readonly property string pluginRegistryCache: xdgCacheHome + "/serpantinum/plugin-registries"
     readonly property string pluginRunRoot: runDir + "/plugins"
     readonly property string coreBinary: Quickshell.env("SERPANTINUM_CORE") ? Quickshell.env("SERPANTINUM_CORE") : "serpantinum-core"
 

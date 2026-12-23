@@ -19,16 +19,28 @@ percent_decode() {
 
 ipc() {
     if [[ -n "$MAIN_QML" ]]; then
-        exec "$qs" -p "$MAIN_QML" ipc call presets "$@" >/dev/null 2>&1
+        exec "$qs" -p "$MAIN_QML" ipc call "$@" >/dev/null 2>&1
     fi
-    exec "$qs" ipc call presets "$@" >/dev/null 2>&1
+    exec "$qs" ipc call "$@" >/dev/null 2>&1
 }
+
+valid_plugin_id() {
+    local LC_ALL=C
+    [[ ${#1} -ge 3 && ${#1} -le 64 && "$1" =~ ^[a-z0-9-]+(\.[a-z0-9-]+)+$ ]]
+}
+
+if [[ "$arg" == serpantinum://plugin/* ]]; then
+    id="${arg#serpantinum://plugin/}"
+    id="${id%%[/?#]*}"
+    valid_plugin_id "$id" || exit 1
+    ipc plugins install "$id"
+fi
 
 if [[ "$arg" == serpantinum://preset/* ]]; then
     id="${arg#serpantinum://preset/}"
     id="${id%%[/?#]*}"
     [[ "$id" =~ ^[a-z0-9]{6,32}$ ]] || exit 1
-    ipc install "$id"
+    ipc presets install "$id"
 fi
 
 path="$arg"
@@ -42,4 +54,4 @@ fi
 [[ "${path,,}" == *.serp.zip ]] || exit 1
 path="$(realpath -e -- "$path" 2>/dev/null)" || exit 1
 [[ -f "$path" ]] || exit 1
-ipc installFile "$path"
+ipc presets installFile "$path"

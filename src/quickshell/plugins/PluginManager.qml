@@ -19,20 +19,27 @@ Singleton {
     readonly property bool busy: _busy
     readonly property string lastError: _lastError
     readonly property var registry: _registry
-    readonly property var registrySources: _registrySources
     readonly property bool registryLoading: _registryLoading
+    readonly property bool registryStale: _registryStale
+    readonly property string registryError: _registryError
+    readonly property var updates: _updates
+    readonly property string registrySource: Quickshell.env("SERPANTINUM_PLUGIN_REGISTRY") ? Quickshell.env("SERPANTINUM_PLUGIN_REGISTRY") : "https://raw.githubusercontent.com/ilyamiro/serpantinum-plugins/HEAD/registry.json"
 
     signal operationFinished(string op, string id, bool ok, string message)
 
     property var windowsHost: null
     property var popupHost: null
+    property var popupAnchor: null
     property var launcherProviders: []
     property var quickActionTabs: []
 
     property var _plugins: []
     property var _registry: []
-    property var _registrySources: []
     property bool _registryLoading: false
+    property bool _registryStale: false
+    property string _registryError: ""
+    property var _updates: ({})
+    property var _revokedList: []
     property bool _busy: false
     property string _lastError: ""
     property var _entries: ({})
@@ -40,7 +47,6 @@ Singleton {
     property var _runtimeProblems: ({})
     property int _revision: 0
     property bool _started: false
-    property bool _gateForced: false
     property bool _rediscover: false
     property bool _reconciling: false
     property bool _reconcileAgain: false
@@ -50,21 +56,14 @@ Singleton {
     property var _ctxComponent: null
     property bool _nixLockExists: false
     property var _pending: ({})
-    property var _polling: ({})
     property var _forceReload: ({})
     property var _justReloaded: ({})
     property var _revNext: ({})
-    property bool _hasLinked: false
+    property var _watched: []
 
     property var _queue: []
     property var _job: null
-    property string _out: ""
-    property string _err: ""
-    property int _code: -1
     property bool _exited: false
-    property int _streams: 0
-
-    readonly property bool _gateOpen: Config.dataReady || _gateForced
 
     function _cfg() {
         let raw = Config.rawSettings;
@@ -85,6 +84,26 @@ Singleton {
     function contextFor(id) {
         let rev = _revision;
         return _loaded[id] ? _loaded[id].ctx : null;
+    }
+
+    function faceProps(key) {
+        let match = /^p:([^/]+)\//.exec(String(key));
+        let ctx = match ? contextFor(match[1]) : null;
+        return ctx ? { "plugin": ctx } : null;
+    }
+
+    function _revocation(entry) {
+        if (entry.source === "link" || entry.source === "bundled") return null;
+        for (let r of _revokedList) {
+            if (r && r.id === entry.id && (!r.commit || r.commit === entry.commit)) return r;
+        }
+        return null;
+    }
+
+    function _revokedReason(entry) {
+        let found = _revocation(entry);
+        if (!found) return "";
+        return typeof found.reason === "string" && found.reason !== "" ? found.reason : _msg("plugins.problem.revoked", "Removed from the marketplace");
     }
 
     function pluginInfo(id) {
@@ -200,6 +219,7 @@ Singleton {
             "repo": item.repo || "",
             "ref": item.ref || "",
             "commit": item.commit || "",
+            "approved": item.approved === true,
             "manifest": manifest,
             "catalogue": item.catalogue || null,
             "problems": result.problems,
@@ -209,7 +229,7 @@ Singleton {
     }
 
     function _emptyContributes() {
-        return { "barModules": [], "widgets": [], "windows": [], "popups": [], "launcher": [], "quickActions": [], "menuItems": [], "settings": "" };
+        return { "barModules": [], "widgets": [], "windows": [], "popups": [], "launcher": [], "quickActions": [], "menuItems": [], "settings": "", "settingsSchema": [] };
     }
 
     function _inspectManifest(item, manifest, id) {
@@ -233,7 +253,7 @@ Singleton {
     }
 
     function _validId(value) {
-        return typeof value === "string" && /^[A-Za-z0-9_-]+$/.test(value);
+        return typeof value === "string" && /^[a-z0-9_-]+$/.test(value);
     }
 
     function _qmlFile(value) {
@@ -242,6 +262,44 @@ Singleton {
 
     function _skip(problems, section, index) {
         problems.push(_msg("plugins.problem.badEntry", "Skipped invalid {section} entry {index}", { "section": section, "index": index + 1 }));
+    }
+
+    function _normalizeSettings(raw, problems) {
+        let out = [];
+        let seen = {};
+        for (let i = 0; i < raw.length; i++) {
+            let e = raw[i];
+            let options = e ? Util.toArray(e.options).filter(o => o && o.value !== undefined) : [];
+            if (!e || typeof e.key !== "string" || !/^[a-zA-Z][a-zA-Z0-9_]*$/.test(e.key) || seen[e.key] || ["switch", "number", "text", "select"].indexOf(e.type) < 0 || (e.type === "select" && options.length === 0)) {
+                _skip(problems, "settings", i);
+                continue;
+            }
+            seen[e.key] = true;
+            out.push(Object.assign({}, e, { "options": options }));
+        }
+        return out;
+    }
+
+    function _translateSettings(entry, ctx, list) {
+        return list.map(e => Object.assign({}, e, {
+            "label": _resolveText(entry, ctx, e.label, e.key),
+            "description": _resolveText(entry, ctx, e.description, ""),
+            "suffix": _resolveText(entry, ctx, e.suffix, ""),
+            "options": e.options.map(o => ({ "value": o.value, "label": _resolveText(entry, ctx, o.label, String(o.value)) }))
+        }));
+    }
+
+    function _editorSettings(list) {
+        let types = { "switch": "toggle", "select": "dropdown", "number": "number", "text": "text" };
+        return list.map(e => {
+            let out = { "id": e.key, "type": types[e.type], "property": e.key, "label": e.label, "row": "bottom", "defaultValue": e.default };
+            for (let key of ["min", "max", "step", "decimals", "suffix", "variants", "width"]) {
+                if (e[key] !== undefined && e[key] !== "") out[key] = e[key];
+            }
+            if (e.type === "select") out.options = e.options;
+            if (e.type === "text") out.placeholder = e.label;
+            return out;
+        });
     }
 
     function _normalizeContributes(raw, problems) {
@@ -309,7 +367,8 @@ Singleton {
                 "defaultWidth": Number(e.defaultWidth) > 0 ? Number(e.defaultWidth) : 250,
                 "defaultHeight": Number(e.defaultHeight) > 0 ? Number(e.defaultHeight) : 120,
                 "variants": variants,
-                "defaultVariant": e.defaultVariant
+                "defaultVariant": e.defaultVariant,
+                "settings": Array.isArray(e.settings) ? _normalizeSettings(e.settings, problems) : []
             });
         }
         seen = {};
@@ -380,6 +439,7 @@ Singleton {
         }
         if (raw.settings !== undefined) {
             if (_qmlFile(raw.settings)) out.settings = raw.settings;
+            else if (Array.isArray(raw.settings)) out.settingsSchema = _normalizeSettings(raw.settings, problems);
             else _skip(problems, "settings", 0);
         }
         return out;
@@ -429,6 +489,8 @@ Singleton {
             "repo": entry.repo,
             "ref": entry.ref,
             "commit": entry.commit,
+            "approved": entry.approved,
+            "revokedReason": _revokedReason(entry),
             "dir": entry.dir,
             "enabled": _isEnabled(id),
             "loaded": !!rec,
@@ -444,7 +506,8 @@ Singleton {
                 "menuItems": c.menuItems.map(x => x.id),
                 "ipc": ipcNames
             },
-            "settingsUrl": c.settings !== "" ? Util.fileUrl(_rootOf(id) + "/" + c.settings) : ""
+            "settingsUrl": c.settings !== "" ? Util.fileUrl(_rootOf(id) + "/" + c.settings) : "",
+            "settingsSchema": _translateSettings(entry, ctx, c.settingsSchema)
         };
     }
 
@@ -462,7 +525,7 @@ Singleton {
 
     function _wanted(id) {
         let entry = _entries[id];
-        return !!entry && !entry.blocking && _started && _gateOpen && !safeMode && _cfg().disabled !== true && _isEnabled(id);
+        return !!entry && !entry.blocking && _revocation(entry) === null && _started && Config.dataReady && !safeMode && _cfg().disabled !== true && _isEnabled(id);
     }
 
     function _onSettings() {
@@ -470,7 +533,7 @@ Singleton {
         if (sig === _settingsSig) return;
         _settingsSig = sig;
         for (let id in _cfg()) {
-            if (id !== "disabled" && id !== "registries" && !_entries[id]) {
+            if (id !== "disabled" && !_entries[id]) {
                 discover();
                 break;
             }
@@ -494,7 +557,6 @@ Singleton {
                         let marks = Object.assign({}, _justReloaded);
                         marks[id] = true;
                         _justReloaded = marks;
-                        delete _forceReload[id];
                     }
                     _unload(id);
                 }
@@ -515,6 +577,7 @@ Singleton {
             }
             _rebuildPlugins();
         } while (_reconcileAgain);
+        _syncWatcher();
         _reconciling = false;
     }
 
@@ -528,6 +591,7 @@ Singleton {
         let entry = _entries[id];
         if (!entry) return;
         if (entry.source !== "link") {
+            delete _forceReload[id];
             _loadFrom(id, entry.dir);
             return;
         }
@@ -536,6 +600,7 @@ Singleton {
         let dest = Caching.pluginRunRoot + "/" + id + "/rev-" + n;
         let sig = _entrySig(entry);
         _pending[id] = true;
+        delete _forceReload[id];
         _run(["bash", "-c", 'rm -rf "$2" && mkdir -p "$(dirname "$2")" && cp -r "$1" "$2"', "_", entry.realDir, dest], (code, out, err) => {
             delete _pending[id];
             let current = _entries[id];
@@ -544,7 +609,7 @@ Singleton {
                 _rebuildPlugins();
                 return;
             }
-            if (!current || !_wanted(id) || _loaded[id] || _entrySig(current) !== sig) {
+            if (!current || !_wanted(id) || _loaded[id] || _entrySig(current) !== sig || _forceReload[id]) {
                 _reconcile();
                 return;
             }
@@ -572,6 +637,7 @@ Singleton {
         if (!ctx) return;
         let rec = { "ctx": ctx, "root": rootPath, "main": null, "bar": [], "widgets": [], "popups": [], "menu": [], "providers": [], "tabs": [], "sig": _entrySig(entry), "settingsJson": JSON.stringify(settings) };
         _loaded[id] = rec;
+        _revision++;
         let cleared = Object.assign({}, _runtimeProblems);
         delete cleared[id];
         _runtimeProblems = cleared;
@@ -615,7 +681,7 @@ Singleton {
         if (windowsHost) windowsHost.removePlugin(id);
         for (let key of rec.bar) BarModuleRegistry.unregisterModule(key);
         for (let key of rec.widgets) WidgetRegistry.unregisterType(key);
-        for (let key of rec.popups) WindowRegistry.unregisterLayout(key);
+        for (let key of rec.popups) WindowRegistry.unregisterSurface(key);
         for (let key of rec.menu) BarModuleRegistry.unregisterMenuItem(key);
         if (popupHost) popupHost.dropPluginPopups(id);
         for (let provider of rec.providers) {
@@ -700,6 +766,7 @@ Singleton {
                 "defaultHeight": wd.defaultHeight,
                 "defaultVariant": defaultVariant,
                 "variants": variants,
+                "additionalSettings": _editorSettings(_translateSettings(entry, ctx, wd.settings)),
                 "pluginId": id
             });
             if (rec.widgets.indexOf(key) < 0) rec.widgets.push(key);
@@ -707,15 +774,7 @@ Singleton {
 
         for (let pd of c.popups) {
             let key = "p:" + id + "/" + pd.id;
-            let pos = pd.anchor === "center"
-                ? { "top": { "anchor": "center" }, "bottom": { "anchor": "center" }, "left": { "anchor": "center" }, "right": { "anchor": "center" } }
-                : {
-                    "top": { "anchor": "top-right", "mt": 52, "mr": 4 },
-                    "bottom": { "anchor": "bottom-right", "mb": 52, "mr": 4 },
-                    "left": { "anchor": "bottom-left", "ml": 52, "mb": 4 },
-                    "right": { "anchor": "bottom-right", "mr": 52, "mb": 4 }
-                };
-            WindowRegistry.registerLayout(key, { "w": pd.width, "h": pd.height, "comp": Util.fileUrl(rec.root + "/" + pd.file), "pos": pos });
+            WindowRegistry.registerSurface(key, { "w": pd.width, "h": pd.height, "comp": Util.fileUrl(rec.root + "/" + pd.file), "anchor": pd.anchor });
             if (rec.popups.indexOf(key) < 0) rec.popups.push(key);
         }
 
@@ -780,15 +839,14 @@ Singleton {
         }
         launcherProviders = providers;
         quickActionTabs = tabs;
-        _hasLinked = Object.keys(_loaded).some(id => _entries[id] && _entries[id].source === "link");
     }
 
-    function popupAction(pluginId, popupId, action) {
-        let rec = _loaded[pluginId];
-        if (!rec || !popupHost) return false;
-        if (["open", "close", "toggle"].indexOf(action) < 0) return false;
-        if (!_entries[pluginId].contributes.popups.some(p => p.id === popupId)) return false;
-        popupHost.handlePluginPopup(action, "p:" + pluginId + "/" + popupId);
+    function popupAction(pluginId, popupId, action, anchor) {
+        let entry = _entries[pluginId];
+        if (!_loaded[pluginId] || ["open", "close", "toggle"].indexOf(action) < 0) return false;
+        if (!entry.contributes.popups.some(p => p.id === popupId)) return false;
+        if (anchor || action !== "close") popupAnchor = anchor || null;
+        ShellRouter[action]("p:" + pluginId + "/" + popupId, "", anchor ? anchor.screen : null);
         return true;
     }
 
@@ -818,19 +876,25 @@ Singleton {
         proc.running = true;
     }
 
-    function _pollLinked() {
-        for (let id of Object.keys(_loaded)) {
-            let entry = _entries[id];
-            if (!entry || entry.source !== "link" || _polling[id]) continue;
-            _polling[id] = true;
-            _run(["bash", "-c", 'mkdir -p "$(dirname "$2")"; if [ -f "$2" ]; then find -L "$1" -type f -not -path "*/.git/*" -newer "$2" -print -quit; fi; touch "$2"', "_", entry.realDir, Caching.pluginRunRoot + "/" + id + "/.stamp"], (code, out, err) => {
-                delete _polling[id];
-                if (code === 0 && out.trim() !== "" && _loaded[id]) {
-                    _forceReload[id] = true;
-                    discover();
-                }
-            });
+    function _syncWatcher() {
+        let watched = [];
+        if (!globallyDisabled) {
+            for (let id of Object.keys(_entries).sort()) {
+                if (_entries[id].source === "link" && _isEnabled(id)) watched.push(id + "=" + _entries[id].realDir);
+            }
         }
+        if (JSON.stringify(watched) === JSON.stringify(_watched)) return;
+        _watched = watched;
+        watchProc.running = false;
+        if (watched.length === 0) return;
+        watchProc.command = ["python3", "-I", Util.localPath(Qt.resolvedUrl("watch.py"))].concat(watched);
+        watchProc.running = true;
+    }
+
+    function _onLinkedChange(id) {
+        if (!_entries[id]) return;
+        _forceReload[id] = true;
+        discover();
     }
 
     onWindowsHostChanged: {
@@ -893,7 +957,8 @@ Singleton {
 
     function _coreArgs(sub, extra) {
         let args = [Caching.coreBinary, "plugins", sub].concat(extra || []);
-        args = args.concat(["--plugins-dir", Caching.pluginsDir, "--lock", Caching.pluginsLock, "--staging-dir", Caching.pluginsStaging, "--data-dir", Caching.pluginDataRoot, "--cache-dir", Caching.pluginCacheRoot]);
+        args = args.concat(["--plugins-dir", Caching.pluginsDir, "--lock", Caching.pluginsLock, "--staging-dir", Caching.pluginsStaging, "--data-dir", Caching.pluginDataRoot, "--cache-dir", Caching.pluginCacheRoot, "--registry-cache", Caching.pluginRegistryCache]);
+        if (["registry", "inspect", "install", "update"].indexOf(sub) >= 0) args = args.concat(["--registry", registrySource]);
         if (_version !== "") args = args.concat(["--serpantinum-version", _version]);
         if (_nixLockExists) args = args.concat(["--extra-lock", Caching.pluginsNixLock]);
         return args;
@@ -909,30 +974,20 @@ Singleton {
         if (_job !== null || _queue.length === 0) return;
         _job = _queue[0];
         _queue = _queue.slice(1);
-        _out = "";
-        _err = "";
-        _code = -1;
         _exited = false;
-        _streams = 0;
         _lastError = "";
         coreProc.command = _coreArgs(_job.sub, _job.extra);
         coreProc.running = true;
     }
 
-    function _tryFinish() {
-        if (_job === null || !_exited || _streams < 2) return;
-        _finishJob();
-    }
-
-    function _finishJob() {
+    function _finishJob(code, out, errText) {
         let job = _job;
-        startFailureTimer.stop();
         _job = null;
-        let ok = _code === 0;
+        let ok = code === 0;
         let json = null;
-        let err = _err.trim();
+        let err = errText.trim();
         if (ok) {
-            try { json = JSON.parse(_out.trim()); } catch (e) { ok = false; err = String(e); }
+            try { json = JSON.parse(out.trim()); } catch (e) { ok = false; err = String(e); }
         }
         if (!ok && err === "") err = _msg("plugins.error.core", "Could not run serpantinum-core");
         if (!ok) _lastError = err;
@@ -963,14 +1018,13 @@ Singleton {
         });
     }
 
-    function install(source, revoked, cb) {
-        if (_badArgument(source)) {
+    function installApproved(id, commit, revoked, cb) {
+        if (!/^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(String(id)) || !/^[0-9a-f]{40}$/.test(String(commit))) {
             _reject("install", "", cb, [false]);
             return;
         }
-        _core("install", [source], (ok, json, err) => {
-            let id = ok && json && json.installed ? String(json.installed.id) : "";
-            if (ok && id !== "") {
+        _core("install", [id, "--commit", commit], (ok, json, err) => {
+            if (ok && json && json.installed) {
                 let revokedList = Util.toArray(revoked);
                 _writePlugins(all => { all[id] = Object.assign({}, all[id] || {}, { "enabled": true, "revoked": revokedList }); });
                 discover();
@@ -985,45 +1039,20 @@ Singleton {
         });
     }
 
-    function _registryList() {
-        let list = _cfg().registries;
-        return Util.toArray(list).filter(r => typeof r === "string" && r !== "");
-    }
-
     function refreshRegistry(force, cb) {
-        let extra = ["--registry", Caching.serpantinumDir + "/plugins/registry.json"];
-        for (let source of _registryList()) extra = extra.concat(["--registry", source]);
-        if (force) extra.push("--refresh");
         _registryLoading = true;
-        _core("registry", extra, (ok, json, err) => {
+        _core("registry", force ? ["--refresh"] : [], (ok, json, err) => {
             _registryLoading = false;
             if (ok && json) {
                 _registry = Array.isArray(json.plugins) ? json.plugins : [];
-                _registrySources = Array.isArray(json.sources) ? json.sources : [];
+                _registryStale = json.stale === true;
+                ok = json.ok === true;
+                err = json.error ? String(json.error) : "";
             }
+            _registryError = err;
             if (cb) cb(ok, ok ? "" : err);
             operationFinished("registry", "", ok, ok ? "" : err);
         });
-    }
-
-    function addRegistry(source) {
-        if (_badArgument(source)) {
-            _reject("registry", "", null, []);
-            return;
-        }
-        _writePlugins(all => {
-            let list = Util.toArray(all.registries).filter(r => typeof r === "string");
-            if (list.indexOf(source) < 0) list.push(source);
-            all.registries = list;
-        });
-        refreshRegistry(true);
-    }
-
-    function removeRegistry(source) {
-        _writePlugins(all => {
-            all.registries = Util.toArray(all.registries).filter(r => r !== source);
-        });
-        refreshRegistry(true);
     }
 
     function _refreshRegistryAfterChange() {
@@ -1032,7 +1061,12 @@ Singleton {
 
     function checkUpdates(cb) {
         _core("update", ["--check"], (ok, json, err) => {
-            if (cb) cb(ok && json && Array.isArray(json.updates) ? json.updates : null, ok ? "" : err);
+            if (ok) {
+                let map = {};
+                for (let u of Util.toArray(json.updates)) map[u.id] = u;
+                _updates = map;
+            }
+            if (cb) cb(ok, ok ? "" : err);
             operationFinished("checkUpdates", "", ok, ok ? "" : err);
         });
     }
@@ -1042,14 +1076,15 @@ Singleton {
             _reject("update", String(id), cb, [false]);
             return;
         }
-        _core("update", id ? [id] : [], (ok, json, err) => {
+        _core("update", id ? [id, "--approved"] : [], (ok, json, err) => {
             if (ok && json && Array.isArray(json.failed) && json.failed.length > 0) {
                 ok = false;
                 err = json.failed.map(f => f.id + ": " + f.error).join("; ");
                 _lastError = err;
             }
             discover();
-            if (ok) _refreshRegistryAfterChange();
+            _refreshRegistryAfterChange();
+            checkUpdates();
             if (cb) cb(ok, ok ? "" : err);
             operationFinished("update", id ? String(id) : "", ok, ok ? "" : err);
         });
@@ -1081,43 +1116,45 @@ Singleton {
         Process {
             id: proc
             property var callback: null
-            property int code: -1
             property bool exited: false
-            property int streamsDone: 0
 
-            function tryDone() {
-                if (!exited || streamsDone < 2) return;
+            function finish(code) {
+                exited = true;
                 if (callback) callback(code, outCollector.text, errCollector.text);
                 destroy();
             }
 
-            stdout: StdioCollector {
-                id: outCollector
-                onStreamFinished: {
-                    proc.streamsDone++;
-                    proc.tryDone();
-                }
-            }
-            stderr: StdioCollector {
-                id: errCollector
-                onStreamFinished: {
-                    proc.streamsDone++;
-                    proc.tryDone();
-                }
-            }
-            onExited: (exitCode) => {
-                proc.code = exitCode;
-                proc.exited = true;
-                proc.tryDone();
-            }
+            stdout: StdioCollector { id: outCollector }
+            stderr: StdioCollector { id: errCollector }
+            onExited: (exitCode) => proc.finish(exitCode)
+            onRunningChanged: if (!running && !exited) finish(-1)
+        }
+    }
+
+    Process {
+        id: watchProc
+        stdout: SplitParser {
+            onRead: id => root._onLinkedChange(id)
         }
     }
 
     Timer {
-        interval: 1500
+        interval: 24 * 60 * 60 * 1000
         repeat: true
-        running: root._hasLinked
-        onTriggered: root._pollLinked()
+        triggeredOnStart: true
+        running: root._started && !root.globallyDisabled && root._plugins.some(p => p.source === "github" || p.source === "url")
+        onTriggered: root.refreshRegistry(false)
+    }
+
+    FileView {
+        path: Caching.pluginRegistryCache + "/revoked.json"
+        watchChanges: true
+        printErrors: false
+        onFileChanged: reload()
+        onLoaded: {
+            try { root._revokedList = Util.toArray(JSON.parse(text())); } catch (e) { return; }
+            root._reconcile();
+        }
     }
 
     FileView {
@@ -1148,51 +1185,13 @@ Singleton {
 
     Process {
         id: coreProc
-        stdout: StdioCollector {
-            onStreamFinished: {
-                root._out = text;
-                root._streams++;
-                root._tryFinish();
-            }
-        }
-        stderr: StdioCollector {
-            onStreamFinished: {
-                root._err = text;
-                root._streams++;
-                root._tryFinish();
-            }
-        }
+        stdout: StdioCollector { id: coreOut }
+        stderr: StdioCollector { id: coreErr }
         onExited: (exitCode) => {
-            root._code = exitCode;
             root._exited = true;
-            root._tryFinish();
+            root._finishJob(exitCode, coreOut.text, coreErr.text);
         }
-        onRunningChanged: {
-            if (!running && root._job !== null && !root._exited) startFailureTimer.restart();
-        }
-    }
-
-    Timer {
-        id: startFailureTimer
-        interval: 750
-        repeat: false
-        onTriggered: {
-            if (root._job !== null && !root._exited) {
-                root._exited = true;
-                root._streams = 2;
-                root._finishJob();
-            }
-        }
-    }
-
-    Timer {
-        interval: 3000
-        running: root._started && !Config.dataReady && !root._gateForced
-        repeat: false
-        onTriggered: {
-            root._gateForced = true;
-            root._reconcile();
-        }
+        onRunningChanged: if (!running && root._job !== null && !root._exited) root._finishJob(-1, "", "")
     }
 
     FileView {

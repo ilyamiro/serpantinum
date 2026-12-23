@@ -3,29 +3,33 @@ import "../"
 import "../reusables"
 import "SettingsBinding.js" as SettingsBinding
 
-SliderProgress {
+Draggable {
     id: root
 
     property var plugin: null
     property string settingKey: ""
-    property real defaultValue: 0
     readonly property bool bound: plugin !== null && settingKey !== ""
 
     function load() {
-        if (bound && !isDragging) value = Number(plugin.setting(settingKey, defaultValue));
+        if (!bound || isDragging) return;
+        const stored = plugin.setting(settingKey, defaultValue !== from ? defaultValue : undefined);
+        value = Number(stored !== undefined ? stored : defaultValue);
     }
 
     function save() {
         if (bound) plugin.setSetting(settingKey, value);
     }
 
-    implicitHeight: Math.round(Scaler.s(12))
-    backgroundColor: ThemeBackend.surface1
-    gradColor1: ThemeBackend.mauve
+    implicitHeight: Math.round(Scaler.s(18))
+    backgroundColor: ThemeBackend.surface0
+    accentColor: ThemeBackend.mauve
+    handleColor: ThemeBackend.text
+    handleBorderColor: ThemeBackend.mantle
 
     onPluginChanged: load()
     onSettingKeyChanged: load()
-    onMoved: {
+    onMoved: function(val) {
+        value = val;
         if (!isDragging) save();
     }
     onDragFinished: save()

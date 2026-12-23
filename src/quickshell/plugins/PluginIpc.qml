@@ -39,6 +39,10 @@ IpcHandler {
         }
     }
 
+    function install(id: string): string {
+        return PluginInstaller.open(id) ? "ok" : "error: not a plugin id";
+    }
+
     function rescan(): string {
         PluginManager.discover();
         return "ok";

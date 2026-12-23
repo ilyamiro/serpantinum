@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls
+import Quickshell
 import "../"
 import "../../"
 import "../../reusables"
@@ -11,26 +12,31 @@ GuideTab {
     id: pluginsTabRoot
     subTabIndex: 0
 
-    readonly property bool managerReady: typeof PluginManager !== "undefined"
-    readonly property var pluginList: managerReady ? PluginManager.plugins : []
-    readonly property bool busy: managerReady && PluginManager.busy
-    readonly property string managerError: managerReady ? PluginManager.lastError : ""
-    readonly property bool safeMode: managerReady && PluginManager.safeMode
-    readonly property bool globallyDisabled: managerReady && PluginManager.globallyDisabled
+    readonly property var pluginList: PluginManager.plugins
+    readonly property bool busy: PluginManager.busy
+    readonly property string managerError: PluginManager.lastError
+    readonly property bool safeMode: PluginManager.safeMode
+    readonly property bool globallyDisabled: PluginManager.globallyDisabled
 
-    property string installSource: ""
-    property string installError: ""
+    property string actionError: ""
     property string dismissedManagerError: ""
     property string filterQuery: ""
-    property var updates: []
     property bool updatesChecked: false
     property string expandedId: ""
 
     readonly property string visibleError: {
-        if (installError !== "") return installError;
+        if (actionError !== "") return actionError;
         if (managerError !== "" && managerError !== dismissedManagerError) return managerError;
         return "";
     }
+
+    readonly property var infoById: {
+        let map = {};
+        for (let i = 0; i < pluginList.length; i++) map[pluginList[i].id] = pluginList[i];
+        return map;
+    }
+
+    readonly property int updateCount: pluginList.filter(function(info) { return pluginsTabRoot.hasUpdate(info); }).length
 
     readonly property var filteredPlugins: {
         let q = filterQuery.trim().toLowerCase();
@@ -51,71 +57,45 @@ GuideTab {
         return (desc !== "" && desc.charAt(0) !== "@") ? desc : info.id;
     }
 
-    function sourceIcon(source) {
-        if (source === "github") return "󰊤";
-        if (source === "link") return "󰉋";
-        if (source === "nix") return "󱄅";
-        if (source === "bundled") return "󰏗";
-        return "󰖟";
+    function trustBadge(info) {
+        if (info.source === "bundled") return { icon: "󰏗", label: I18n.t("guide.plugins.source.bundled", "Bundled"), tint: ThemeBackend.subtext0 };
+        if (info.source === "nix") return { icon: "󱄅", label: I18n.t("guide.plugins.source.nix", "Nix"), tint: ThemeBackend.blue };
+        if (info.source === "link") return { icon: "󰉋", label: I18n.t("guide.plugins.badge.local", "Local"), tint: ThemeBackend.subtext0 };
+        if (info.approved) return { icon: "󰄬", label: I18n.t("guide.plugins.badge.checked", "Checked"), tint: ThemeBackend.green };
+        return { icon: "󰀦", label: I18n.t("guide.plugins.badge.unchecked", "Unchecked"), tint: ThemeBackend.peach };
     }
 
-    function updateFor(id) {
-        for (let i = 0; i < updates.length; i++) {
-            if (updates[i].id === id) return updates[i];
-        }
-        return null;
+    function hasUpdate(info) {
+        let update = PluginManager.updates[info.id];
+        return update !== undefined && update.approved === true && update.latest !== info.commit
+            && (info.source === "github" || info.source === "url");
     }
 
     function checkUpdates() {
-        if (!managerReady || pluginList.length === 0) return;
-        installError = "";
-        PluginManager.checkUpdates(function(list, error) {
-            updates = list || [];
-            updatesChecked = list !== null;
-            if (!list && error) installError = error;
+        actionError = "";
+        PluginManager.checkUpdates(function(ok, error) {
+            updatesChecked = ok;
+            if (!ok && error) actionError = error;
         });
     }
 
     function runUpdate(id) {
-        if (!managerReady) return;
-        installError = "";
+        actionError = "";
         PluginManager.update(id, function(ok, error) {
-            if (ok) {
-                if (id === "") updates = [];
-                else updates = updates.filter(function(u) { return u.id !== id; });
-            } else if (error) {
-                installError = error;
-            }
+            if (!ok && error) actionError = error;
         });
     }
 
     function dismissError() {
-        installError = "";
+        actionError = "";
         dismissedManagerError = managerError;
     }
 
-    function startInstall() {
-        if (busy) return;
-        let value = installSource.trim();
-        if (value === "") {
-            installInput.triggerShake();
-            return;
-        }
-        installError = "";
-        installFlow.start(value);
-    }
-
     onVisibleChanged: {
-        if (!visible) installFlow.cancel();
+        if (visible) checkUpdates();
     }
-
-    PluginInstallFlow {
-        id: installFlow
-        rootObj: pluginsTabRoot.rootObj
-        onInstalled: function(id) {
-            pluginsTabRoot.installSource = "";
-            pluginsTabRoot.expandedId = id;
-        }
+    Component.onCompleted: {
+        if (visible) checkUpdates();
     }
 
     Flickable {
@@ -247,73 +227,13 @@ GuideTab {
             SettingsBlob {
                 SettingsRow {
                     rootObj: pluginsTabRoot.rootObj
-                    settingId: "plugins_install"
-                    searchKeywords: "install plugin github repository owner repo add extension"
-                    icon: "󰇚"
-                    iconAccentColor: Qt.alpha(ThemeBackend.mauve, 0.14)
-                    iconTextColor: ThemeBackend.mauve
-                    stackBelowWidth: 0
-                    title: I18n.t("guide.plugins.install.title", "Install plugin")
-                    description: I18n.t("guide.plugins.install.desc", "Enter a GitHub repository as owner/repo or owner/repo@ref")
-                    showDivider: true
-                    bottomSpacing: rootObj.s(10)
-
-                    bottomContent: RowLayout {
-                        layoutDirection: I18n.layoutDirection
-                        Layout.fillWidth: true
-                        spacing: rootObj.s(8)
-
-                        Input {
-                            id: installInput
-                            Layout.fillWidth: true
-                            implicitHeight: rootObj.s(34)
-                            text: pluginsTabRoot.installSource
-                            leadingIcon: "󰊤"
-                            showClearButton: true
-                            placeholderText: I18n.t("guide.plugins.install.placeholder", "owner/repo")
-                            baseColor: ThemeBackend.surface0
-                            accentColor: ThemeBackend.mauve
-                            textColor: ThemeBackend.text
-                            subTextColor: ThemeBackend.subtext0
-                            borderColor: Qt.alpha(ThemeBackend.surface2, 0.6)
-                            cornerRadius: ThemeBackend.borderRadius
-                            fontPixelSize: rootObj.s(12)
-                            onTextEdited: function(newText) { pluginsTabRoot.installSource = newText; }
-                            onCleared: pluginsTabRoot.installSource = ""
-                            onAccepted: function(finalText) {
-                                pluginsTabRoot.installSource = finalText;
-                                pluginsTabRoot.startInstall();
-                            }
-                        }
-
-                        ClickButton {
-                            implicitHeight: rootObj.s(34)
-                            horizontalPadding: rootObj.s(16)
-                            enabled: !pluginsTabRoot.busy && pluginsTabRoot.installSource.trim() !== ""
-                            opacity: enabled ? 1.0 : 0.5
-                            buttonText: I18n.t("guide.plugins.install.button", "Install")
-                            buttonIcon: "󰇚"
-                            iconFontSize: rootObj.s(15)
-                            textFontSize: rootObj.s(12)
-                            accentColor: ThemeBackend.mauve
-                            textColor: ThemeBackend.crust
-                            cornerRadius: ThemeBackend.borderRadius
-                            onClicked: pluginsTabRoot.startInstall()
-                        }
-                    }
-                }
-            }
-
-            SettingsBlob {
-                SettingsRow {
-                    rootObj: pluginsTabRoot.rootObj
                     settingId: "plugins_installed"
                     searchKeywords: "installed plugins list updates check manage"
                     icon: "󰏔"
                     title: I18n.t("guide.plugins.installed.title", "Installed plugins")
                     description: pluginsTabRoot.updatesChecked
-                        ? (pluginsTabRoot.updates.length > 0
-                            ? I18n.t("guide.plugins.update.available", { count: pluginsTabRoot.updates.length })
+                        ? (pluginsTabRoot.updateCount > 0
+                            ? I18n.t("guide.plugins.update.available", { count: pluginsTabRoot.updateCount })
                             : I18n.t("guide.plugins.update.none", "All plugins are up to date"))
                         : I18n.t("guide.plugins.installed.count", { count: pluginsTabRoot.pluginList.length })
 
@@ -338,7 +258,7 @@ GuideTab {
 
                     ClickButton {
                         Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                        visible: pluginsTabRoot.updates.length > 1
+                        visible: pluginsTabRoot.updateCount > 0
                         implicitHeight: rootObj.s(32)
                         horizontalPadding: rootObj.s(12)
                         enabled: !pluginsTabRoot.busy
@@ -429,7 +349,7 @@ GuideTab {
                         Text {
                             Layout.fillWidth: true
                             horizontalAlignment: Text.AlignHCenter
-                            text: I18n.t("guide.plugins.installed.empty_hint", "Install a plugin from GitHub above or browse the registry")
+                            text: I18n.t("guide.plugins.installed.empty_marketplace", "Find plugins in the marketplace")
                             color: ThemeBackend.subtext0
                             font.family: ThemeBackend.fontFamily
                             font.pixelSize: rootObj.s(11)
@@ -465,16 +385,21 @@ GuideTab {
                     }
 
                     Repeater {
-                        model: pluginsTabRoot.filteredPlugins
+                        model: ScriptModel {
+                            values: pluginsTabRoot.filteredPlugins.map(info => info.id)
+                        }
 
                         delegate: Rectangle {
                             id: pluginCard
-                            required property var modelData
-                            readonly property string pluginId: modelData.id
+                            required property string modelData
+                            readonly property string pluginId: modelData
+                            readonly property var info: pluginsTabRoot.infoById[pluginId] || ({})
+                            readonly property bool revoked: Boolean(info.revokedReason)
+                            readonly property var trust: pluginsTabRoot.trustBadge(info)
                             readonly property bool expanded: pluginsTabRoot.expandedId === pluginId
-                            readonly property var pendingUpdate: pluginsTabRoot.updateFor(pluginId)
-                            readonly property int problemCount: modelData.problems ? modelData.problems.length : 0
-                            readonly property bool inactive: !modelData.enabled || pluginsTabRoot.globallyDisabled
+                            readonly property bool pendingUpdate: pluginsTabRoot.hasUpdate(info)
+                            readonly property int problemCount: info.problems ? info.problems.length : 0
+                            readonly property bool inactive: !info.enabled || revoked || pluginsTabRoot.globallyDisabled
 
                             Layout.fillWidth: true
                             implicitHeight: cardCol.implicitHeight
@@ -486,7 +411,7 @@ GuideTab {
                                     ? Qt.alpha(ThemeBackend.surface1, 0.36)
                                     : (headerMa.containsMouse ? Qt.alpha(ThemeBackend.surface1, 0.34) : Qt.alpha(ThemeBackend.surface1, 0.22)))
                             border.width: 1
-                            border.color: problemCount > 0
+                            border.color: problemCount > 0 || revoked
                                 ? Qt.alpha(ThemeBackend.red, 0.5)
                                 : (expanded ? Qt.alpha(ThemeBackend.mauve, 0.4) : Qt.alpha(ThemeBackend.surface2, 0.25))
 
@@ -533,8 +458,8 @@ GuideTab {
 
                                         PluginIconBox {
                                             rootObj: pluginsTabRoot.rootObj
-                                            icon: pluginCard.modelData.icon || ""
-                                            pluginDir: pluginCard.modelData.dir || ""
+                                            icon: pluginCard.info.icon || ""
+                                            pluginDir: pluginCard.info.dir || ""
                                             boxSize: 36
                                             glyphSize: 18
                                             muted: pluginCard.inactive
@@ -554,7 +479,7 @@ GuideTab {
                                                 spacing: rootObj.s(6)
 
                                                 Text {
-                                                    text: pluginsTabRoot.displayName(pluginCard.modelData)
+                                                    text: pluginsTabRoot.displayName(pluginCard.info)
                                                     color: pluginCard.inactive ? ThemeBackend.subtext0 : ThemeBackend.text
                                                     font.family: ThemeBackend.fontFamily
                                                     font.pixelSize: rootObj.s(13)
@@ -569,7 +494,7 @@ GuideTab {
                                                     spacing: rootObj.s(5)
 
                                                     Rectangle {
-                                                        visible: Boolean(pluginCard.modelData.version)
+                                                        visible: Boolean(pluginCard.info.version)
                                                         implicitWidth: versionPillText.implicitWidth + rootObj.s(10)
                                                         implicitHeight: rootObj.s(18)
                                                         radius: rootObj.s(5)
@@ -578,7 +503,7 @@ GuideTab {
                                                         Text {
                                                             id: versionPillText
                                                             anchors.centerIn: parent
-                                                            text: "v" + (pluginCard.modelData.version || "")
+                                                            text: "v" + (pluginCard.info.version || "")
                                                             color: ThemeBackend.subtext1
                                                             font.family: ThemeBackend.fontFamily
                                                             font.pixelSize: rootObj.s(10)
@@ -598,18 +523,36 @@ GuideTab {
                                                             spacing: rootObj.s(4)
 
                                                             Text {
-                                                                text: pluginsTabRoot.sourceIcon(pluginCard.modelData.source)
-                                                                color: ThemeBackend.subtext0
+                                                                text: pluginCard.trust.icon
+                                                                color: pluginCard.trust.tint
                                                                 font.family: ThemeBackend.iconFont
                                                                 font.pixelSize: rootObj.s(10)
                                                             }
 
                                                             Text {
-                                                                text: I18n.t("guide.plugins.source." + pluginCard.modelData.source, pluginCard.modelData.source)
-                                                                color: ThemeBackend.subtext0
+                                                                text: pluginCard.trust.label
+                                                                color: pluginCard.trust.tint
                                                                 font.family: ThemeBackend.fontFamily
                                                                 font.pixelSize: rootObj.s(10)
                                                             }
+                                                        }
+                                                    }
+
+                                                    Rectangle {
+                                                        visible: pluginCard.revoked
+                                                        implicitWidth: revokedText.implicitWidth + rootObj.s(10)
+                                                        implicitHeight: rootObj.s(18)
+                                                        radius: rootObj.s(5)
+                                                        color: Qt.alpha(ThemeBackend.red, 0.16)
+
+                                                        Text {
+                                                            id: revokedText
+                                                            anchors.centerIn: parent
+                                                            text: I18n.t("guide.plugins.badge.revoked", "Revoked")
+                                                            color: ThemeBackend.red
+                                                            font.family: ThemeBackend.fontFamily
+                                                            font.pixelSize: rootObj.s(10)
+                                                            font.weight: Font.Medium
                                                         }
                                                     }
 
@@ -649,7 +592,7 @@ GuideTab {
 
                                             Text {
                                                 Layout.fillWidth: true
-                                                text: pluginsTabRoot.plainDescription(pluginCard.modelData)
+                                                text: pluginsTabRoot.plainDescription(pluginCard.info)
                                                 color: ThemeBackend.subtext0
                                                 font.family: ThemeBackend.fontFamily
                                                 font.pixelSize: rootObj.s(11)
@@ -660,7 +603,7 @@ GuideTab {
 
                                         ClickButton {
                                             Layout.alignment: Qt.AlignVCenter
-                                            visible: pluginCard.pendingUpdate !== null
+                                            visible: pluginCard.pendingUpdate
                                             implicitHeight: rootObj.s(28)
                                             horizontalPadding: rootObj.s(10)
                                             enabled: !pluginsTabRoot.busy
@@ -677,7 +620,7 @@ GuideTab {
 
                                         Toggle {
                                             Layout.alignment: Qt.AlignVCenter
-                                            checked: pluginCard.modelData.enabled
+                                            Binding on checked { value: pluginCard.info.enabled === true }
                                             accentColor: ThemeBackend.mauve
                                             baseColor: ThemeBackend.surface1
                                             handleColor: ThemeBackend.crust
@@ -695,6 +638,43 @@ GuideTab {
                                             flipped: pluginCard.expanded
                                             onClicked: pluginsTabRoot.expandedId = pluginCard.expanded ? "" : pluginCard.pluginId
                                         }
+                                    }
+                                }
+
+                                RowLayout {
+                                    Layout.fillWidth: true
+                                    Layout.leftMargin: rootObj.s(12)
+                                    Layout.rightMargin: rootObj.s(10)
+                                    Layout.bottomMargin: rootObj.s(10)
+                                    visible: pluginCard.revoked
+                                    layoutDirection: I18n.layoutDirection
+                                    spacing: rootObj.s(10)
+
+                                    Text {
+                                        Layout.fillWidth: true
+                                        text: I18n.t("guide.plugins.revoked_notice", "Not loaded, this plugin was revoked") + ": " + (pluginCard.info.revokedReason || "")
+                                        textFormat: Text.PlainText
+                                        color: ThemeBackend.red
+                                        font.family: ThemeBackend.fontFamily
+                                        font.pixelSize: rootObj.s(11)
+                                        horizontalAlignment: I18n.textAlignment
+                                        wrapMode: Text.Wrap
+                                    }
+
+                                    ClickButton {
+                                        visible: pluginCard.info.source !== "bundled" && pluginCard.info.source !== "nix"
+                                        implicitHeight: rootObj.s(28)
+                                        horizontalPadding: rootObj.s(10)
+                                        enabled: !pluginsTabRoot.busy
+                                        opacity: enabled ? 1.0 : 0.5
+                                        buttonText: I18n.t("guide.plugins.remove", "Remove")
+                                        buttonIcon: "󰆴"
+                                        iconFontSize: rootObj.s(13)
+                                        textFontSize: rootObj.s(11)
+                                        accentColor: ThemeBackend.red
+                                        textColor: ThemeBackend.crust
+                                        cornerRadius: Math.min(ThemeBackend.borderRadius, rootObj.s(8))
+                                        onClicked: PluginManager.remove(pluginCard.pluginId, false, function() {})
                                     }
                                 }
 
@@ -718,7 +698,7 @@ GuideTab {
                                             width: detailsLoader.width
                                             rootObj: pluginsTabRoot.rootObj
                                             pluginId: pluginCard.pluginId
-                                            hasUpdate: pluginCard.pendingUpdate !== null
+                                            hasUpdate: pluginCard.pendingUpdate
                                             onUpdateRequested: function(id) { pluginsTabRoot.runUpdate(id); }
                                         }
                                     }
@@ -743,7 +723,7 @@ GuideTab {
                     Toggle {
                         Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                         enabled: !pluginsTabRoot.safeMode
-                        checked: pluginsTabRoot.globallyDisabled
+                        Binding on checked { value: pluginsTabRoot.globallyDisabled }
                         accentColor: ThemeBackend.mauve
                         baseColor: ThemeBackend.surface1
                         handleColor: ThemeBackend.crust

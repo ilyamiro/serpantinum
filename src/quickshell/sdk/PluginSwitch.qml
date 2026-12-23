@@ -8,7 +8,7 @@ Toggle {
 
     property var plugin: null
     property string settingKey: ""
-    property bool defaultValue: false
+    property var defaultValue: undefined
     readonly property bool bound: plugin !== null && settingKey !== ""
 
     accentColor: ThemeBackend.mauve

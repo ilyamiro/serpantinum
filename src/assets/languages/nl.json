@@ -1030,6 +1030,12 @@
           "button": "Aparte gevulde knop voor elk apparaat",
           "pill": "Beide pictogrammen in één gevulde pil"
         }
+      },
+      "plugin": {
+        "style": {
+          "title": "Stijl",
+          "desc": "Kies het uiterlijk van deze module"
+        }
       }
     },
     "theme": {
@@ -1653,24 +1659,18 @@
     },
     "plugins": {
       "install": {
-        "title": "Plug-in installeren",
-        "desc": "Voer een GitHub-repository in als owner/repo of owner/repo@ref",
-        "placeholder": "owner/repo",
         "button": "Installeren",
-        "confirm": "Bevestigen",
         "cancel": "Annuleren",
         "permissions": "Deze plug-in vraagt toegang tot",
         "no_permissions": "Deze plug-in vraagt geen rechten",
         "failed": "De plug-in kon niet worden gelezen",
-        "inspecting": "Plug-ingegevens lezen...",
-        "installing": "Plug-in installeren...",
-        "retry": "Opnieuw proberen"
+        "installing": "Plug-in installeren..."
       },
       "installed": {
         "title": "Geïnstalleerde plug-ins",
         "count": "{count} geïnstalleerd",
         "empty": "Nog geen plug-ins geïnstalleerd",
-        "empty_hint": "Installeer hierboven een plug-in vanaf GitHub of blader door het register",
+        "empty_marketplace": "Vind plug-ins in de marktplaats",
         "browse": "Plug-ins bekijken",
         "filter": "Geïnstalleerde plug-ins filteren"
       },
@@ -1683,9 +1683,6 @@
       },
       "source": {
         "bundled": "Meegeleverd",
-        "github": "GitHub",
-        "url": "Git-URL",
-        "link": "Lokale map",
         "nix": "Nix"
       },
       "problems_count": "{count} problemen",
@@ -1696,9 +1693,9 @@
         "paused_notice": "Alle plug-ins zijn gepauzeerd",
         "reenable": "Opnieuw inschakelen"
       },
-      "repo": "Repository",
-      "commit": "Commit",
       "problems": "Problemen",
+      "revoked_notice": "Niet geladen, deze plug-in is ingetrokken",
+      "unchecked_notice": "Niet gecontroleerd door Serpantinum. Bijwerken kan alleen in de terminal",
       "permissions": "Rechten",
       "unknown_permission": "Onbekend recht",
       "reload": "Herladen",
@@ -1713,22 +1710,15 @@
         "search": "Plug-ins zoeken",
         "refresh": "Vernieuwen",
         "loading": "Register laden",
+        "stale": "Vernieuwen mislukt, de laatst opgeslagen lijst wordt getoond",
         "empty": "Nog geen plug-ins in het register",
         "no_results": "Geen plug-ins komen overeen met je zoekopdracht",
+        "empty_marketplace_hint": "Controleer je verbinding en probeer te vernieuwen",
         "installed": "Geïnstalleerd",
-        "source_count": "{count} plug-ins",
-        "sources_title": "Registerbronnen",
-        "sources_desc": "Waar de plug-inlijst vandaan komt",
-        "builtin": "Ingebouwd",
-        "add_title": "Een register toevoegen",
-        "add_desc": "Een pad naar een JSON-bestand, of een GitHub-repository met een registry.json in de hoofdmap",
-        "add_button": "Toevoegen",
-        "add_placeholder": "owner/repo",
         "all_tags": "Alle",
-        "empty_hint": "Voeg hieronder een registerbron toe of installeer een plug-in vanaf GitHub",
         "no_results_hint": "Probeer een andere zoekterm of wis het actieve filter",
         "clear_filters": "Filters wissen",
-        "install_github": "Installeren vanaf GitHub"
+        "terminal_hint": "Plug-ins van buiten de marktplaats kun je op eigen risico in de terminal installeren met serpantinum plugin install owner/repo"
       },
       "contributions": "Levert",
       "contrib": {
@@ -1742,7 +1732,27 @@
         "ipc": "IPC-methoden"
       },
       "managed_nix": "Beheerd door Nix",
-      "live_reload": "Live herladen"
+      "live_reload": "Live herladen",
+      "badge": {
+        "checked": "Gecontroleerd",
+        "local": "Lokaal",
+        "unchecked": "Niet gecontroleerd",
+        "revoked": "Ingetrokken"
+      },
+      "popup": {
+        "title": "Deze plug-in installeren?",
+        "update_title": "Deze plug-in bijwerken?",
+        "already": "Deze plug-in is al geïnstalleerd",
+        "done": "Plug-in geïnstalleerd",
+        "checked": "Gecontroleerd door Serpantinum",
+        "adds": "Wat het toevoegt",
+        "no_sandbox": "Plug-ins draaien niet in een sandbox. Ze hebben jouw volledige toegang, en een recht uitschakelen zet alleen de bijbehorende hulpfunctie van de shell uit.",
+        "open_settings": "Instellingen openen",
+        "close": "Sluiten",
+        "failed": "De plug-in kon niet worden geïnstalleerd",
+        "not_approved": "Hier kunnen alleen plug-ins uit de marktplaats worden geïnstalleerd",
+        "revoked": "Deze plug-in is uit de marktplaats ingetrokken"
+      }
     }
   },
   "sysnotif": {
@@ -2803,11 +2813,10 @@
     "plugin": {
       "desc": "Plug-ins installeren, beheren en ontwikkelen",
       "help": {
-        "usage": "Gebruik: serpantinum plugin <opdracht> [argumenten...]",
         "description": "Shell-plug-ins installeren, beheren en ontwikkelen.",
         "list": "Geïnstalleerde en meegeleverde plug-ins tonen",
         "info": "De details van een plug-in tonen",
-        "install": "Een plug-in installeren vanaf GitHub (owner/repo[@ref])",
+        "install": "Een plug-in installeren via marktplaats-id, owner/repo[@ref] of GitHub-URL",
         "update": "Plug-ins bijwerken of op updates controleren",
         "remove": "Een plug-in verwijderen (--purge wist ook de gegevens)",
         "enable": "Een plug-in inschakelen",
@@ -2820,8 +2829,8 @@
         "validate": "Een plug-inmap op problemen controleren",
         "new": "Een plug-in maken op basis van de sjabloon",
         "logs": "Het logboek van een plug-in tonen",
-        "search": "Het plug-inregister doorzoeken",
-        "registry": "Registerbronnen tonen, toevoegen of verwijderen",
+        "search": "De plug-inmarktplaats doorzoeken",
+        "unchecked_note": "Plug-ins van buiten de marktplaats worden niet door Serpantinum gecontroleerd en vragen je twee keer te bevestigen.",
         "popup": "Een plug-inpop-up openen, sluiten of omschakelen"
       },
       "core_missing": "serpantinum-core is niet gevonden.",
@@ -2830,6 +2839,7 @@
       "col_version": "Versie",
       "col_source": "Bron",
       "col_enabled": "Ingeschakeld",
+      "col_status": "Status",
       "yes": "ja",
       "no": "nee",
       "label_name": "Naam",
@@ -2839,6 +2849,8 @@
       "label_repo": "Repository",
       "label_ref": "Ref",
       "label_commit": "Commit",
+      "label_current_commit": "Huidige commit",
+      "label_new_commit": "Nieuwe commit",
       "label_dir": "Map",
       "label_permissions": "Rechten:",
       "label_problems": "Problemen:",
@@ -2846,10 +2858,23 @@
       "label_warnings": "Waarschuwingen:",
       "granted": "verleend",
       "revoked": "ingetrokken",
+      "status_checked": "gecontroleerd",
+      "status_unchecked": "niet gecontroleerd",
+      "status_local": "lokaal",
+      "status_revoked": "ingetrokken: {REASON}",
       "not_found": "Plug-in '{ID}' is niet gevonden.",
       "validation_failed": "De plug-in heeft de validatie niet doorstaan:",
       "permissions_none": "Deze plug-in vraagt geen rechten.",
       "confirm": "Deze plug-in installeren?",
+      "checked_notice": "Door Serpantinum gecontroleerd op deze commit.",
+      "checked_available": "Er bestaat een door Serpantinum gecontroleerde versie ({REPO}). Om die te installeren: serpantinum plugin install {ID}",
+      "unchecked_title": "WAARSCHUWING: deze plug-in is van een derde partij en is niet gecontroleerd door Serpantinum.",
+      "unchecked_review": "Niemand van Serpantinum heeft deze code beoordeeld.",
+      "unchecked_access": "Plug-ins draaien niet in een sandbox en hebben jouw volledige toegang. Deze kan dus schadelijke code bevatten en je bestanden lezen of verwijderen, of je wachtwoorden stelen.",
+      "unchecked_responsibility": "Je neemt de volledige verantwoordelijkheid voor alles wat er gebeurt.",
+      "unchecked_continue": "Typ yes om door te gaan:",
+      "unchecked_sure": "Weet je zeker dat je dit wilt doorzetten? Typ yes om {REPO} te installeren:",
+      "unchecked_no_terminal": "Deze plug-in is niet gecontroleerd door Serpantinum. Installeren of bijwerken kan alleen in een terminal, waar je het zelf kunt bevestigen.",
       "aborted": "Installatie geannuleerd.",
       "installed": "{NAME} {VERSION} ({ID}) geïnstalleerd.",
       "enabled": "{ID} ingeschakeld.",
@@ -2859,6 +2884,7 @@
       "unlinked": "{ID} ontkoppeld.",
       "updates_none": "Alle plug-ins zijn up-to-date.",
       "update_available": "{ID}: update beschikbaar ({CURRENT} -> {LATEST})",
+      "update_unchecked": "{ID}: nieuwere niet-gecontroleerde code ({CURRENT} -> {LATEST}). Om bij te werken: serpantinum plugin update {ID}",
       "updated": "{ID} bijgewerkt naar {VERSION}.",
       "update_failed": "{ID} kon niet worden bijgewerkt: {ERROR}",
       "valid": "Geldige plug-in: {ID} {VERSION}",
@@ -2873,12 +2899,8 @@
       "no_logs": "Er is nog geen logboek voor {ID}.",
       "search_none": "Geen plug-ins gevonden.",
       "col_installed": "Geïnstalleerd",
-      "registry_error": "Register {SOURCE} kon niet worden gelezen: {ERROR}",
-      "registry_builtin": "ingebouwd",
-      "registry_added": "Register {SOURCE} toegevoegd.",
-      "registry_removed": "Register {SOURCE} verwijderd.",
-      "registry_exists": "Register {SOURCE} is al toegevoegd.",
-      "registry_missing": "Register {SOURCE} staat niet in de lijst.",
+      "registry_stale": "De marktplaats kon niet worden vernieuwd, de laatst opgeslagen lijst wordt getoond.",
+      "registry_error": "De marktplaats kon niet worden geladen: {ERROR}",
       "label_contributes": "Levert:"
     }
   },
@@ -3417,7 +3439,8 @@
       "manifestMissing": "Manifest ontbreekt",
       "newerApi": "Vereist een nieuwere Serpantinum",
       "unknownContribution": "Niet-ondersteunde bijdrage: {name}",
-      "copyFailed": "De plug-in kon niet worden voorbereid voor live herladen: {error}"
+      "copyFailed": "De plug-in kon niet worden voorbereid voor live herladen: {error}",
+      "revoked": "Uit de marktplaats verwijderd"
     }
   }
 }

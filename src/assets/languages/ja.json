@@ -1057,11 +1057,10 @@
     "plugin": {
       "desc": "プラグインのインストール、管理、開発",
       "help": {
-        "usage": "使い方: serpantinum plugin <コマンド> [引数...]",
         "description": "シェルプラグインのインストール、管理、開発を行います。",
         "list": "インストール済みと同梱のプラグインを一覧表示",
         "info": "プラグインの詳細を表示",
-        "install": "GitHub からプラグインをインストール (owner/repo[@ref])",
+        "install": "マーケットプレイスの ID、owner/repo[@ref]、または GitHub の URL でプラグインをインストール",
         "update": "プラグインを更新、またはアップデートを確認",
         "remove": "プラグインを削除 (--purge でデータも削除)",
         "enable": "プラグインを有効にする",
@@ -1074,8 +1073,8 @@
         "validate": "プラグインフォルダーに問題がないか確認",
         "new": "テンプレートからプラグインを作成",
         "logs": "プラグインのログを表示",
-        "search": "プラグインレジストリを検索",
-        "registry": "レジストリのソースを一覧表示、追加、削除",
+        "search": "プラグインマーケットプレイスを検索",
+        "unchecked_note": "マーケットプレイスにないプラグインは Serpantinum の確認を受けていないため、2 回の確認が必要です。",
         "popup": "プラグインのポップアップを開く、閉じる、切り替える"
       },
       "core_missing": "serpantinum-core が見つかりません。",
@@ -1084,6 +1083,7 @@
       "col_version": "バージョン",
       "col_source": "ソース",
       "col_enabled": "有効",
+      "col_status": "状態",
       "yes": "はい",
       "no": "いいえ",
       "label_name": "名前",
@@ -1093,6 +1093,8 @@
       "label_repo": "リポジトリ",
       "label_ref": "参照",
       "label_commit": "コミット",
+      "label_current_commit": "現在のコミット",
+      "label_new_commit": "新しいコミット",
       "label_dir": "ディレクトリ",
       "label_permissions": "権限:",
       "label_problems": "問題:",
@@ -1100,10 +1102,23 @@
       "label_warnings": "警告:",
       "granted": "付与済み",
       "revoked": "取り消し済み",
+      "status_checked": "確認済み",
+      "status_unchecked": "未確認",
+      "status_local": "ローカル",
+      "status_revoked": "取り消し済み: {REASON}",
       "not_found": "プラグイン '{ID}' が見つかりません。",
       "validation_failed": "プラグインの検証に失敗しました:",
       "permissions_none": "このプラグインは権限を必要としません。",
       "confirm": "このプラグインをインストールしますか?",
+      "checked_notice": "このコミットは Serpantinum が確認済みです。",
+      "checked_available": "Serpantinum が確認したバージョンがあります ({REPO})。インストールするには: serpantinum plugin install {ID}",
+      "unchecked_title": "警告: これはサードパーティ製のプラグインで、Serpantinum の確認を受けていません。",
+      "unchecked_review": "Serpantinum の誰もこのコードをレビューしていません。",
+      "unchecked_access": "プラグインはサンドボックス化されておらず、あなたと同じ完全なアクセス権で実行されます。そのため悪意のあるコードが含まれている可能性があり、ファイルを読み取ったり削除したり、パスワードを盗んだりするおそれがあります。",
+      "unchecked_responsibility": "何が起きても、すべての責任はあなたが負います。",
+      "unchecked_continue": "続行するには yes と入力してください:",
+      "unchecked_sure": "本当に実行してもよろしいですか? {REPO} をインストールするには yes と入力してください:",
+      "unchecked_no_terminal": "このプラグインは Serpantinum の確認を受けていません。インストールや更新は、あなた自身が確認できるターミナルからのみ行えます。",
       "aborted": "インストールをキャンセルしました。",
       "installed": "{NAME} {VERSION} ({ID}) をインストールしました。",
       "enabled": "{ID} を有効にしました。",
@@ -1113,6 +1128,7 @@
       "unlinked": "{ID} のリンクを解除しました。",
       "updates_none": "すべてのプラグインは最新です。",
       "update_available": "{ID}: アップデートがあります ({CURRENT} -> {LATEST})",
+      "update_unchecked": "{ID}: 未確認の新しいコードがあります ({CURRENT} -> {LATEST})。更新するには: serpantinum plugin update {ID}",
       "updated": "{ID} を {VERSION} に更新しました。",
       "update_failed": "{ID} を更新できませんでした: {ERROR}",
       "valid": "有効なプラグイン: {ID} {VERSION}",
@@ -1127,12 +1143,8 @@
       "no_logs": "{ID} のログはまだありません。",
       "search_none": "プラグインが見つかりません。",
       "col_installed": "インストール済み",
-      "registry_error": "レジストリ {SOURCE} を読み取れませんでした: {ERROR}",
-      "registry_builtin": "組み込み",
-      "registry_added": "レジストリ {SOURCE} を追加しました。",
-      "registry_removed": "レジストリ {SOURCE} を削除しました。",
-      "registry_exists": "レジストリ {SOURCE} はすでに追加されています。",
-      "registry_missing": "レジストリ {SOURCE} はリストにありません。",
+      "registry_stale": "マーケットプレイスを更新できなかったため、前回保存した一覧を表示しています。",
+      "registry_error": "マーケットプレイスを読み込めませんでした: {ERROR}",
       "label_contributes": "提供するもの:"
     }
   },
@@ -2452,6 +2464,12 @@
           "button": "デバイスごとに独立した塗りつぶしボタン",
           "pill": "両方のアイコンを1つの塗りつぶしピルに表示"
         }
+      },
+      "plugin": {
+        "style": {
+          "title": "スタイル",
+          "desc": "このモジュールの外観を選択します"
+        }
       }
     },
     "theme": {
@@ -3075,24 +3093,18 @@
     },
     "plugins": {
       "install": {
-        "title": "プラグインをインストール",
-        "desc": "GitHub リポジトリを owner/repo または owner/repo@ref の形式で入力してください",
-        "placeholder": "owner/repo",
         "button": "インストール",
-        "confirm": "確認",
         "cancel": "キャンセル",
         "permissions": "このプラグインは次へのアクセスを求めています",
         "no_permissions": "このプラグインは権限を必要としません",
         "failed": "プラグインを読み取れませんでした",
-        "inspecting": "プラグイン情報を読み込み中...",
-        "installing": "プラグインをインストール中...",
-        "retry": "再試行"
+        "installing": "プラグインをインストール中..."
       },
       "installed": {
         "title": "インストール済みのプラグイン",
         "count": "{count} 件インストール済み",
         "empty": "インストール済みのプラグインはまだありません",
-        "empty_hint": "上のGitHub欄からプラグインをインストールするか、レジストリを参照してください",
+        "empty_marketplace": "マーケットプレイスでプラグインを探す",
         "browse": "プラグインを探す",
         "filter": "インストール済みプラグインを絞り込む"
       },
@@ -3105,9 +3117,6 @@
       },
       "source": {
         "bundled": "同梱",
-        "github": "GitHub",
-        "url": "Git URL",
-        "link": "ローカルフォルダー",
         "nix": "Nix"
       },
       "problems_count": "{count} 件の問題",
@@ -3118,9 +3127,9 @@
         "paused_notice": "すべてのプラグインが一時停止中です",
         "reenable": "再び有効化"
       },
-      "repo": "リポジトリ",
-      "commit": "コミット",
       "problems": "問題",
+      "revoked_notice": "このプラグインは取り消されたため、読み込まれていません",
+      "unchecked_notice": "Serpantinum による確認がされていません。更新はターミナルからのみ可能です",
       "permissions": "権限",
       "unknown_permission": "不明な権限",
       "reload": "再読み込み",
@@ -3135,22 +3144,15 @@
         "search": "プラグインを検索",
         "refresh": "更新",
         "loading": "レジストリを読み込み中",
+        "stale": "更新できなかったため、前回保存した一覧を表示しています",
         "empty": "レジストリにはまだプラグインがありません",
         "no_results": "検索に一致するプラグインはありません",
+        "empty_marketplace_hint": "接続を確認して、更新してみてください",
         "installed": "インストール済み",
-        "source_count": "{count} 個のプラグイン",
-        "sources_title": "レジストリのソース",
-        "sources_desc": "プラグイン一覧の取得元",
-        "builtin": "組み込み",
-        "add_title": "レジストリを追加",
-        "add_desc": "JSON ファイルのパス、またはルートに registry.json がある GitHub リポジトリ",
-        "add_button": "追加",
-        "add_placeholder": "owner/repo",
         "all_tags": "すべて",
-        "empty_hint": "下にレジストリソースを追加するか、GitHubからインストールしてください",
         "no_results_hint": "別の検索語を試すか、フィルターを解除してください",
         "clear_filters": "フィルターを解除",
-        "install_github": "GitHubからインストール"
+        "terminal_hint": "マーケットプレイスにないプラグインは、自己責任でターミナルから serpantinum plugin install owner/repo を使ってインストールできます"
       },
       "contributions": "提供するもの",
       "contrib": {
@@ -3164,7 +3166,27 @@
         "ipc": "IPC メソッド"
       },
       "managed_nix": "Nix で管理",
-      "live_reload": "ライブリロード"
+      "live_reload": "ライブリロード",
+      "badge": {
+        "checked": "確認済み",
+        "local": "ローカル",
+        "unchecked": "未確認",
+        "revoked": "取り消し済み"
+      },
+      "popup": {
+        "title": "このプラグインをインストールしますか?",
+        "update_title": "このプラグインを更新しますか?",
+        "already": "このプラグインはすでにインストールされています",
+        "done": "プラグインをインストールしました",
+        "checked": "Serpantinum 確認済み",
+        "adds": "追加されるもの",
+        "no_sandbox": "プラグインはサンドボックス化されていません。あなたと同じ完全なアクセス権で実行され、権限をオフにしてもシェルの対応する補助機能が無効になるだけです。",
+        "open_settings": "設定を開く",
+        "close": "閉じる",
+        "failed": "プラグインをインストールできませんでした",
+        "not_approved": "ここからインストールできるのはマーケットプレイスのプラグインのみです",
+        "revoked": "このプラグインはマーケットプレイスから取り消されました"
+      }
     }
   },
   "gov_alerts": {
@@ -3417,7 +3439,8 @@
       "manifestMissing": "マニフェストがありません",
       "newerApi": "より新しい Serpantinum が必要です",
       "unknownContribution": "サポートされていない拡張: {name}",
-      "copyFailed": "ライブリロードのためにプラグインを準備できませんでした: {error}"
+      "copyFailed": "ライブリロードのためにプラグインを準備できませんでした: {error}",
+      "revoked": "マーケットプレイスから削除されました"
     }
   }
 }

@@ -1030,6 +1030,12 @@
           "button": "Hər cihaz üçün ayrıca rəngli düymə",
           "pill": "Hər iki ikon bir rəngli kapsulda"
         }
+      },
+      "plugin": {
+        "style": {
+          "title": "Stil",
+          "desc": "Bu modulun görünüşünü seçin"
+        }
       }
     },
     "theme": {
@@ -1653,24 +1659,18 @@
     },
     "plugins": {
       "install": {
-        "title": "Plagin quraşdır",
-        "desc": "GitHub depozitoriyasını owner/repo və ya owner/repo@ref formatında daxil edin",
-        "placeholder": "owner/repo",
         "button": "Quraşdır",
-        "confirm": "Təsdiqlə",
         "cancel": "Ləğv et",
         "permissions": "Bu plagin bunlara giriş istəyir",
         "no_permissions": "Bu plagin icazə istəmir",
         "failed": "Plagini oxumaq mümkün olmadı",
-        "inspecting": "Plagin məlumatları oxunur...",
-        "installing": "Plagin quraşdırılır...",
-        "retry": "Yenidən cəhd et"
+        "installing": "Plagin quraşdırılır..."
       },
       "installed": {
         "title": "Quraşdırılmış plaginlər",
         "count": "{count} quraşdırılıb",
         "empty": "Hələ plagin quraşdırılmayıb",
-        "empty_hint": "Yuxarıda GitHub-dan plagin quraşdırın və ya reyestrə baxın",
+        "empty_marketplace": "Mağazada plaginlər tapın",
         "browse": "Plaginlərə bax",
         "filter": "Quraşdırılmış plaginləri süz"
       },
@@ -1683,9 +1683,6 @@
       },
       "source": {
         "bundled": "Daxili",
-        "github": "GitHub",
-        "url": "Git URL",
-        "link": "Yerli qovluq",
         "nix": "Nix"
       },
       "problems_count": "{count} problem",
@@ -1696,9 +1693,9 @@
         "paused_notice": "Bütün plaginlər dayandırılıb",
         "reenable": "Yenidən aktiv et"
       },
-      "repo": "Depozitoriya",
-      "commit": "Commit",
       "problems": "Problemlər",
+      "revoked_notice": "Yüklənməyib, bu plagin geri çağırılıb",
+      "unchecked_notice": "Serpantinum tərəfindən yoxlanılmayıb. Yalnız terminaldan yenilənə bilər",
       "permissions": "İcazələr",
       "unknown_permission": "Naməlum icazə",
       "reload": "Yenidən yüklə",
@@ -1713,22 +1710,15 @@
         "search": "Plaginləri axtar",
         "refresh": "Yenilə",
         "loading": "Reyestr yüklənir",
+        "stale": "Yeniləmək mümkün olmadı, son saxlanmış siyahı göstərilir",
         "empty": "Reyestrdə hələ plagin yoxdur",
         "no_results": "Axtarışa uyğun plagin yoxdur",
+        "empty_marketplace_hint": "Bağlantınızı yoxlayın və yeniləməyə cəhd edin",
         "installed": "Quraşdırılıb",
-        "source_count": "{count} plagin",
-        "sources_title": "Reyestr mənbələri",
-        "sources_desc": "Plagin siyahısının haradan gəldiyi",
-        "builtin": "Daxili",
-        "add_title": "Reyestr əlavə et",
-        "add_desc": "JSON faylına yol və ya kökündə registry.json olan GitHub depozitoriyası",
-        "add_button": "Əlavə et",
-        "add_placeholder": "owner/repo",
         "all_tags": "Hamısı",
-        "empty_hint": "Aşağıda reyestr mənbəyi əlavə edin və ya GitHub-dan plagin quraşdırın",
         "no_results_hint": "Başqa axtarış sözü sınayın və ya aktiv süzgəci təmizləyin",
         "clear_filters": "Süzgəcləri təmizlə",
-        "install_github": "GitHub-dan quraşdır"
+        "terminal_hint": "Mağazadan kənar plaginləri terminalda serpantinum plugin install owner/repo ilə quraşdırmaq olar, riski öz üzərinizdədir"
       },
       "contributions": "Təmin edir",
       "contrib": {
@@ -1742,7 +1732,27 @@
         "ipc": "IPC metodları"
       },
       "managed_nix": "Nix tərəfindən idarə olunur",
-      "live_reload": "Canlı yeniləmə"
+      "live_reload": "Canlı yeniləmə",
+      "badge": {
+        "checked": "Yoxlanılıb",
+        "local": "Lokal",
+        "unchecked": "Yoxlanılmayıb",
+        "revoked": "Geri çağırılıb"
+      },
+      "popup": {
+        "title": "Bu plagin quraşdırılsın?",
+        "update_title": "Bu plagin yenilənsin?",
+        "already": "Bu plagin artıq quraşdırılıb",
+        "done": "Plagin quraşdırıldı",
+        "checked": "Serpantinum tərəfindən yoxlanılıb",
+        "adds": "Nə əlavə edir",
+        "no_sandbox": "Plaginlər təcrid olunmuş mühitdə işləmir. Onlar sizin tam girişinizlə işləyir, icazəni söndürmək isə yalnız qabığın müvafiq köməkçisini söndürür.",
+        "open_settings": "Ayarları aç",
+        "close": "Bağla",
+        "failed": "Plagini quraşdırmaq mümkün olmadı",
+        "not_approved": "Burada yalnız mağazadakı plaginlər quraşdırıla bilər",
+        "revoked": "Bu plagin mağazadan geri çağırılıb"
+      }
     }
   },
   "sysnotif": {
@@ -2803,11 +2813,10 @@
     "plugin": {
       "desc": "Plaginləri quraşdırın, idarə edin və hazırlayın",
       "help": {
-        "usage": "İstifadə: serpantinum plugin <əmr> [arqumentlər...]",
         "description": "Qabıq plaginlərini quraşdırın, idarə edin və hazırlayın.",
         "list": "Quraşdırılmış və daxili plaginləri siyahıla",
         "info": "Plaginin təfərrüatlarını göstər",
-        "install": "GitHub-dan plagin quraşdır (owner/repo[@ref])",
+        "install": "Plagini mağaza id-si, owner/repo[@ref] və ya GitHub URL-i ilə quraşdır",
         "update": "Plaginləri yenilə və ya yenilikləri yoxla",
         "remove": "Plagini sil (--purge məlumatlarını da silir)",
         "enable": "Plagini aktivləşdir",
@@ -2820,8 +2829,8 @@
         "validate": "Plagin qovluğunda problem olub-olmadığını yoxla",
         "new": "Şablondan plagin yarat",
         "logs": "Plaginin jurnalını göstər",
-        "search": "Plagin reyestrində axtar",
-        "registry": "Reyestr mənbələrini siyahıla, əlavə et və ya sil",
+        "search": "Plagin mağazasında axtar",
+        "unchecked_note": "Mağazadan kənar plaginlər Serpantinum tərəfindən yoxlanılmır və iki dəfə təsdiq istəyir.",
         "popup": "Plagin qalxan pəncərəsini aç, bağla və ya dəyiş"
       },
       "core_missing": "serpantinum-core tapılmadı.",
@@ -2830,6 +2839,7 @@
       "col_version": "Versiya",
       "col_source": "Mənbə",
       "col_enabled": "Aktiv",
+      "col_status": "Vəziyyət",
       "yes": "bəli",
       "no": "xeyr",
       "label_name": "Ad",
@@ -2839,6 +2849,8 @@
       "label_repo": "Depozitoriya",
       "label_ref": "Ref",
       "label_commit": "Commit",
+      "label_current_commit": "Cari commit",
+      "label_new_commit": "Yeni commit",
       "label_dir": "Qovluq",
       "label_permissions": "İcazələr:",
       "label_problems": "Problemlər:",
@@ -2846,10 +2858,23 @@
       "label_warnings": "Xəbərdarlıqlar:",
       "granted": "verilib",
       "revoked": "geri alınıb",
+      "status_checked": "yoxlanılıb",
+      "status_unchecked": "yoxlanılmayıb",
+      "status_local": "lokal",
+      "status_revoked": "geri çağırılıb: {REASON}",
       "not_found": "'{ID}' plagini tapılmadı.",
       "validation_failed": "Plagin yoxlamadan keçmədi:",
       "permissions_none": "Bu plagin icazə istəmir.",
       "confirm": "Bu plagin quraşdırılsın?",
+      "checked_notice": "Serpantinum tərəfindən bu commit-də yoxlanılıb.",
+      "checked_available": "Serpantinum tərəfindən yoxlanılmış versiya var ({REPO}). Quraşdırmaq üçün: serpantinum plugin install {ID}",
+      "unchecked_title": "XƏBƏRDARLIQ: bu plagin üçüncü tərəfə aiddir və Serpantinum tərəfindən yoxlanılmayıb.",
+      "unchecked_review": "Serpantinum-dan heç kim bu kodu nəzərdən keçirməyib.",
+      "unchecked_access": "Plaginlər təcrid olunmuş mühitdə işləmir və sizin tam girişinizlə işləyir, ona görə də bunda zərərli kod ola bilər, fayllarınızı oxuya və ya silə, parollarınızı oğurlaya bilər.",
+      "unchecked_responsibility": "Baş verəcək hər şeyə görə tam məsuliyyəti siz daşıyırsınız.",
+      "unchecked_continue": "Davam etmək üçün yes yazın:",
+      "unchecked_sure": "Bunu etmək istədiyinizə əminsiniz? {REPO} quraşdırmaq üçün yes yazın:",
+      "unchecked_no_terminal": "Bu plagin Serpantinum tərəfindən yoxlanılmayıb. Onu yalnız özünüz təsdiq edə biləcəyiniz terminaldan quraşdırmaq və ya yeniləmək olar.",
       "aborted": "Quraşdırma ləğv edildi.",
       "installed": "{NAME} {VERSION} ({ID}) quraşdırıldı.",
       "enabled": "{ID} aktivləşdirildi.",
@@ -2859,6 +2884,7 @@
       "unlinked": "{ID} əlaqəsi kəsildi.",
       "updates_none": "Bütün plaginlər aktualdır.",
       "update_available": "{ID}: yenilik mövcuddur ({CURRENT} -> {LATEST})",
+      "update_unchecked": "{ID}: daha yeni yoxlanılmamış kod var ({CURRENT} -> {LATEST}). Yeniləmək üçün: serpantinum plugin update {ID}",
       "updated": "{ID} {VERSION} versiyasına yeniləndi.",
       "update_failed": "{ID} yenilənə bilmədi: {ERROR}",
       "valid": "Düzgün plagin: {ID} {VERSION}",
@@ -2873,12 +2899,8 @@
       "no_logs": "{ID} üçün hələ jurnal yoxdur.",
       "search_none": "Plagin tapılmadı.",
       "col_installed": "Quraşdırılıb",
-      "registry_error": "{SOURCE} reyestrini oxumaq mümkün olmadı: {ERROR}",
-      "registry_builtin": "daxili",
-      "registry_added": "{SOURCE} reyestri əlavə edildi.",
-      "registry_removed": "{SOURCE} reyestri silindi.",
-      "registry_exists": "{SOURCE} reyestri artıq əlavə edilib.",
-      "registry_missing": "{SOURCE} reyestri siyahıda yoxdur.",
+      "registry_stale": "Mağazanı yeniləmək mümkün olmadı, son saxlanmış siyahı göstərilir.",
+      "registry_error": "Mağazanı yükləmək mümkün olmadı: {ERROR}",
       "label_contributes": "Təmin edir:"
     }
   },
@@ -3417,7 +3439,8 @@
       "manifestMissing": "Manifest çatışmır",
       "newerApi": "Daha yeni Serpantinum tələb olunur",
       "unknownContribution": "Dəstəklənməyən töhfə: {name}",
-      "copyFailed": "Plagini canlı yenidən yükləmə üçün hazırlamaq mümkün olmadı: {error}"
+      "copyFailed": "Plagini canlı yenidən yükləmə üçün hazırlamaq mümkün olmadı: {error}",
+      "revoked": "Mağazadan silinib"
     }
   }
 }

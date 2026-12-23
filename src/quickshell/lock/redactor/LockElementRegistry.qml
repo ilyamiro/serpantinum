@@ -114,7 +114,7 @@ QtObject {
     }
 
     function hasType(type) {
-        if (registry.isWidget(type)) return WidgetRegistry.types[registry.widgetKey(type)] !== undefined;
+        if (registry.isWidget(type)) return WidgetRegistry.builtinTypes[registry.widgetKey(type)] !== undefined;
         return registry.types[type] !== undefined;
     }
 

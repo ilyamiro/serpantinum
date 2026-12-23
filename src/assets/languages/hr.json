@@ -1030,6 +1030,12 @@
           "button": "Zaseban ispunjeni gumb za svaki uređaj",
           "pill": "Obje ikone u jednoj ispunjenoj kapsuli"
         }
+      },
+      "plugin": {
+        "style": {
+          "title": "Stil",
+          "desc": "Odaberite vizualni izgled ovog modula"
+        }
       }
     },
     "theme": {
@@ -1653,24 +1659,18 @@
     },
     "plugins": {
       "install": {
-        "title": "Instaliraj dodatak",
-        "desc": "Unesite GitHub repozitorij kao owner/repo ili owner/repo@ref",
-        "placeholder": "owner/repo",
         "button": "Instaliraj",
-        "confirm": "Potvrdi",
         "cancel": "Odustani",
         "permissions": "Ovaj dodatak traži pristup za",
         "no_permissions": "Ovaj dodatak ne traži dopuštenja",
         "failed": "Dodatak nije moguće pročitati",
-        "inspecting": "Čitanje pojedinosti dodatka...",
-        "installing": "Instaliranje dodatka...",
-        "retry": "Pokušaj ponovno"
+        "installing": "Instaliranje dodatka..."
       },
       "installed": {
         "title": "Instalirani dodaci",
         "count": "Instalirano: {count}",
         "empty": "Još nema instaliranih dodataka",
-        "empty_hint": "Instaliraj dodatak s GitHuba iznad ili pregledaj registar",
+        "empty_marketplace": "Pronađite dodatke na tržnici",
         "browse": "Pregledaj dodatke",
         "filter": "Filtriraj instalirane dodatke"
       },
@@ -1683,9 +1683,6 @@
       },
       "source": {
         "bundled": "Ugrađen",
-        "github": "GitHub",
-        "url": "Git URL",
-        "link": "Lokalna mapa",
         "nix": "Nix"
       },
       "problems_count": "Problema: {count}",
@@ -1696,9 +1693,9 @@
         "paused_notice": "Svi dodaci su pauzirani",
         "reenable": "Ponovno omogući"
       },
-      "repo": "Repozitorij",
-      "commit": "Commit",
       "problems": "Problemi",
+      "revoked_notice": "Nije učitan, ovaj je dodatak opozvan",
+      "unchecked_notice": "Serpantinum ga nije provjerio. Može se ažurirati samo iz terminala",
       "permissions": "Dopuštenja",
       "unknown_permission": "Nepoznato dopuštenje",
       "reload": "Ponovno učitaj",
@@ -1713,22 +1710,15 @@
         "search": "Traži dodatke",
         "refresh": "Osvježi",
         "loading": "Učitavanje registra",
+        "stale": "Osvježavanje nije uspjelo, prikazuje se zadnji spremljeni popis",
         "empty": "U registru još nema dodataka",
         "no_results": "Nijedan dodatak ne odgovara pretrazi",
+        "empty_marketplace_hint": "Provjerite vezu i pokušajte osvježiti",
         "installed": "Instaliran",
-        "source_count": "Dodataka: {count}",
-        "sources_title": "Izvori registra",
-        "sources_desc": "Odakle dolazi popis dodataka",
-        "builtin": "Ugrađen",
-        "add_title": "Dodaj registar",
-        "add_desc": "Putanja do JSON datoteke ili GitHub repozitorij s registry.json u korijenu",
-        "add_button": "Dodaj",
-        "add_placeholder": "owner/repo",
         "all_tags": "Sve",
-        "empty_hint": "Dodaj izvor registra ispod ili instaliraj dodatak s GitHuba",
         "no_results_hint": "Pokušaj s drugim pojmom pretrage ili očisti aktivni filtar",
         "clear_filters": "Očisti filtre",
-        "install_github": "Instaliraj s GitHuba"
+        "terminal_hint": "Dodaci izvan tržnice mogu se instalirati iz terminala naredbom serpantinum plugin install owner/repo, na vlastiti rizik"
       },
       "contributions": "Pruža",
       "contrib": {
@@ -1742,7 +1732,27 @@
         "ipc": "IPC metode"
       },
       "managed_nix": "Upravlja Nix",
-      "live_reload": "Ponovno učitavanje uživo"
+      "live_reload": "Ponovno učitavanje uživo",
+      "badge": {
+        "checked": "Provjeren",
+        "local": "Lokalni",
+        "unchecked": "Neprovjeren",
+        "revoked": "Opozvan"
+      },
+      "popup": {
+        "title": "Instalirati ovaj dodatak?",
+        "update_title": "Ažurirati ovaj dodatak?",
+        "already": "Ovaj je dodatak već instaliran",
+        "done": "Dodatak je instaliran",
+        "checked": "Provjerio Serpantinum",
+        "adds": "Što dodaje",
+        "no_sandbox": "Dodaci nisu izolirani u sandboxu. Rade s vašim punim pristupom, a isključivanje dopuštenja gasi samo odgovarajuću pomoćnu funkciju ljuske.",
+        "open_settings": "Otvori postavke",
+        "close": "Zatvori",
+        "failed": "Dodatak nije moguće instalirati",
+        "not_approved": "Ovdje se mogu instalirati samo dodaci s tržnice",
+        "revoked": "Ovaj je dodatak opozvan s tržnice"
+      }
     }
   },
   "sysnotif": {
@@ -2803,11 +2813,10 @@
     "plugin": {
       "desc": "Instalirajte, upravljajte i razvijajte dodatke",
       "help": {
-        "usage": "Upotreba: serpantinum plugin <naredba> [argumenti...]",
         "description": "Instalirajte, upravljajte i razvijajte dodatke za ljusku.",
         "list": "Prikaži instalirane i ugrađene dodatke",
         "info": "Prikaži pojedinosti o dodatku",
-        "install": "Instaliraj dodatak s GitHuba (owner/repo[@ref])",
+        "install": "Instaliraj dodatak po id-u s tržnice, owner/repo[@ref] ili GitHub URL-u",
         "update": "Ažuriraj dodatke ili provjeri ažuriranja",
         "remove": "Ukloni dodatak (--purge briše i njegove podatke)",
         "enable": "Uključi dodatak",
@@ -2820,8 +2829,8 @@
         "validate": "Provjeri ima li problema u mapi dodatka",
         "new": "Izradi dodatak iz predloška",
         "logs": "Prikaži dnevnik dodatka",
-        "search": "Pretraži registar dodataka",
-        "registry": "Prikaži, dodaj ili ukloni izvore registra",
+        "search": "Pretraži tržnicu dodataka",
+        "unchecked_note": "Serpantinum ne provjerava dodatke izvan tržnice i za njih traži dvostruku potvrdu.",
         "popup": "Otvori, zatvori ili prebaci skočni prozor dodatka"
       },
       "core_missing": "serpantinum-core nije pronađen.",
@@ -2830,6 +2839,7 @@
       "col_version": "Verzija",
       "col_source": "Izvor",
       "col_enabled": "Uključen",
+      "col_status": "Status",
       "yes": "da",
       "no": "ne",
       "label_name": "Naziv",
@@ -2839,6 +2849,8 @@
       "label_repo": "Repozitorij",
       "label_ref": "Ref",
       "label_commit": "Commit",
+      "label_current_commit": "Trenutačni commit",
+      "label_new_commit": "Novi commit",
       "label_dir": "Direktorij",
       "label_permissions": "Dopuštenja:",
       "label_problems": "Problemi:",
@@ -2846,10 +2858,23 @@
       "label_warnings": "Upozorenja:",
       "granted": "dodijeljeno",
       "revoked": "opozvano",
+      "status_checked": "provjeren",
+      "status_unchecked": "neprovjeren",
+      "status_local": "lokalni",
+      "status_revoked": "opozvan: {REASON}",
       "not_found": "Dodatak '{ID}' nije pronađen.",
       "validation_failed": "Dodatak nije prošao provjeru:",
       "permissions_none": "Ovaj dodatak ne traži dopuštenja.",
       "confirm": "Instalirati ovaj dodatak?",
+      "checked_notice": "Serpantinum je provjerio ovaj commit.",
+      "checked_available": "Postoji verzija koju je provjerio Serpantinum ({REPO}). Za instalaciju: serpantinum plugin install {ID}",
+      "unchecked_title": "UPOZORENJE: ovaj dodatak dolazi od treće strane i Serpantinum ga nije provjerio.",
+      "unchecked_review": "Nitko iz Serpantinuma nije pregledao ovaj kôd.",
+      "unchecked_access": "Dodaci nisu izolirani u sandboxu i rade s vašim punim pristupom, pa ovaj može sadržavati zlonamjerni kôd te čitati ili brisati vaše datoteke ili ukrasti vaše lozinke.",
+      "unchecked_responsibility": "Preuzimate punu odgovornost za sve što se dogodi.",
+      "unchecked_continue": "Upišite yes za nastavak:",
+      "unchecked_sure": "Jeste li sigurni da to želite učiniti? Upišite yes za instalaciju {REPO}:",
+      "unchecked_no_terminal": "Serpantinum nije provjerio ovaj dodatak. Može se instalirati ili ažurirati samo iz terminala, gdje ga sami možete potvrditi.",
       "aborted": "Instalacija je otkazana.",
       "installed": "Instaliran je {NAME} {VERSION} ({ID}).",
       "enabled": "{ID} je uključen.",
@@ -2859,6 +2884,7 @@
       "unlinked": "{ID} je odspojen.",
       "updates_none": "Svi su dodaci ažurni.",
       "update_available": "{ID}: dostupno je ažuriranje ({CURRENT} -> {LATEST})",
+      "update_unchecked": "{ID}: postoji noviji neprovjereni kôd ({CURRENT} -> {LATEST}). Za ažuriranje: serpantinum plugin update {ID}",
       "updated": "{ID} je ažuriran na {VERSION}.",
       "update_failed": "Nije moguće ažurirati {ID}: {ERROR}",
       "valid": "Ispravan dodatak: {ID} {VERSION}",
@@ -2873,12 +2899,8 @@
       "no_logs": "Za {ID} još nema dnevnika.",
       "search_none": "Nisu pronađeni dodaci.",
       "col_installed": "Instaliran",
-      "registry_error": "Nije moguće pročitati registar {SOURCE}: {ERROR}",
-      "registry_builtin": "ugrađen",
-      "registry_added": "Registar {SOURCE} je dodan.",
-      "registry_removed": "Registar {SOURCE} je uklonjen.",
-      "registry_exists": "Registar {SOURCE} već je dodan.",
-      "registry_missing": "Registar {SOURCE} nije na popisu.",
+      "registry_stale": "Tržnicu nije moguće osvježiti, prikazuje se zadnji spremljeni popis.",
+      "registry_error": "Tržnicu nije moguće učitati: {ERROR}",
       "label_contributes": "Pruža:"
     }
   },
@@ -3417,7 +3439,8 @@
       "manifestMissing": "Manifest nedostaje",
       "newerApi": "Potrebna je novija verzija Serpantinuma",
       "unknownContribution": "Nepodržan prilog: {name}",
-      "copyFailed": "Nije moguće pripremiti dodatak za ponovno učitavanje uživo: {error}"
+      "copyFailed": "Nije moguće pripremiti dodatak za ponovno učitavanje uživo: {error}",
+      "revoked": "Uklonjen s tržnice"
     }
   }
 }

@@ -8,11 +8,13 @@ Input {
 
     property var plugin: null
     property string settingKey: ""
-    property string defaultValue: ""
+    property var defaultValue: undefined
     readonly property bool bound: plugin !== null && settingKey !== ""
 
     function load() {
-        if (bound && !hasFocus) text = String(plugin.setting(settingKey, defaultValue));
+        if (!bound || hasFocus) return;
+        const stored = plugin.setting(settingKey, defaultValue);
+        text = stored === undefined ? "" : String(stored);
     }
 
     function save(value) {
@@ -37,6 +39,11 @@ Input {
     onAccepted: function(finalText) {
         saveTimer.stop();
         save(finalText);
+    }
+
+    onCleared: {
+        saveTimer.stop();
+        save("");
     }
 
     Timer {

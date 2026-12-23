@@ -1030,6 +1030,12 @@
           "button": "每个设备使用单独的填充按钮",
           "pill": "两个图标合并在一个填充胶囊中"
         }
+      },
+      "plugin": {
+        "style": {
+          "title": "样式",
+          "desc": "选择此模块的外观"
+        }
       }
     },
     "theme": {
@@ -1653,24 +1659,18 @@
     },
     "plugins": {
       "install": {
-        "title": "安装插件",
-        "desc": "输入 GitHub 仓库，格式为 owner/repo 或 owner/repo@ref",
-        "placeholder": "owner/repo",
         "button": "安装",
-        "confirm": "确认",
         "cancel": "取消",
         "permissions": "此插件请求访问",
         "no_permissions": "此插件不需要任何权限",
         "failed": "无法读取该插件",
-        "inspecting": "正在读取插件信息...",
-        "installing": "正在安装插件...",
-        "retry": "重试"
+        "installing": "正在安装插件..."
       },
       "installed": {
         "title": "已安装的插件",
         "count": "已安装 {count} 个",
         "empty": "尚未安装任何插件",
-        "empty_hint": "在上方从 GitHub 安装插件，或浏览插件仓库",
+        "empty_marketplace": "在市场中查找插件",
         "browse": "浏览插件",
         "filter": "筛选已安装的插件"
       },
@@ -1683,9 +1683,6 @@
       },
       "source": {
         "bundled": "内置",
-        "github": "GitHub",
-        "url": "Git 地址",
-        "link": "本地文件夹",
         "nix": "Nix"
       },
       "problems_count": "{count} 个问题",
@@ -1696,9 +1693,9 @@
         "paused_notice": "所有插件均已暂停",
         "reenable": "重新启用"
       },
-      "repo": "仓库",
-      "commit": "提交",
       "problems": "问题",
+      "revoked_notice": "未加载，此插件已被撤销",
+      "unchecked_notice": "未经 Serpantinum 审核。只能在终端中更新",
       "permissions": "权限",
       "unknown_permission": "未知权限",
       "reload": "重新加载",
@@ -1713,22 +1710,15 @@
         "search": "搜索插件",
         "refresh": "刷新",
         "loading": "正在加载注册表",
+        "stale": "刷新失败，正在显示上次保存的列表",
         "empty": "注册表中暂无插件",
         "no_results": "没有与搜索匹配的插件",
+        "empty_marketplace_hint": "请检查网络连接后尝试刷新",
         "installed": "已安装",
-        "source_count": "{count} 个插件",
-        "sources_title": "注册表来源",
-        "sources_desc": "插件列表的来源",
-        "builtin": "内置",
-        "add_title": "添加注册表",
-        "add_desc": "JSON 文件的路径，或根目录包含 registry.json 的 GitHub 仓库",
-        "add_button": "添加",
-        "add_placeholder": "owner/repo",
         "all_tags": "全部",
-        "empty_hint": "在下方添加仓库源，或从 GitHub 安装插件",
         "no_results_hint": "尝试其他搜索词或清除当前筛选条件",
         "clear_filters": "清除筛选",
-        "install_github": "从 GitHub 安装"
+        "terminal_hint": "市场之外的插件可以在终端中使用 serpantinum plugin install owner/repo 安装，风险自负"
       },
       "contributions": "提供",
       "contrib": {
@@ -1742,7 +1732,27 @@
         "ipc": "IPC 方法"
       },
       "managed_nix": "由 Nix 管理",
-      "live_reload": "热重载"
+      "live_reload": "热重载",
+      "badge": {
+        "checked": "已审核",
+        "local": "本地",
+        "unchecked": "未审核",
+        "revoked": "已撤销"
+      },
+      "popup": {
+        "title": "安装此插件？",
+        "update_title": "更新此插件？",
+        "already": "此插件已安装",
+        "done": "插件已安装",
+        "checked": "已通过 Serpantinum 审核",
+        "adds": "它会添加的内容",
+        "no_sandbox": "插件不在沙箱中运行。它们以你的完整访问权限运行，关闭某项权限只会关闭 Shell 中对应的辅助功能。",
+        "open_settings": "打开设置",
+        "close": "关闭",
+        "failed": "无法安装该插件",
+        "not_approved": "此处只能安装市场中的插件",
+        "revoked": "此插件已从市场撤销"
+      }
     }
   },
   "sysnotif": {
@@ -2803,11 +2813,10 @@
     "plugin": {
       "desc": "安装、管理和开发插件",
       "help": {
-        "usage": "用法：serpantinum plugin <命令> [参数...]",
         "description": "安装、管理和开发 shell 插件。",
         "list": "列出已安装和内置的插件",
         "info": "显示插件的详细信息",
-        "install": "从 GitHub 安装插件 (owner/repo[@ref])",
+        "install": "通过市场 ID、owner/repo[@ref] 或 GitHub URL 安装插件",
         "update": "更新插件或检查更新",
         "remove": "移除插件（--purge 同时删除其数据）",
         "enable": "启用插件",
@@ -2820,8 +2829,8 @@
         "validate": "检查插件文件夹是否有问题",
         "new": "根据模板创建插件",
         "logs": "显示插件的日志",
-        "search": "搜索插件注册表",
-        "registry": "列出、添加或移除注册表来源",
+        "search": "搜索插件市场",
+        "unchecked_note": "市场之外的插件未经 Serpantinum 审核，需要你确认两次。",
         "popup": "打开、关闭或切换插件弹出窗口"
       },
       "core_missing": "未找到 serpantinum-core。",
@@ -2830,6 +2839,7 @@
       "col_version": "版本",
       "col_source": "来源",
       "col_enabled": "已启用",
+      "col_status": "状态",
       "yes": "是",
       "no": "否",
       "label_name": "名称",
@@ -2839,6 +2849,8 @@
       "label_repo": "仓库",
       "label_ref": "引用",
       "label_commit": "提交",
+      "label_current_commit": "当前提交",
+      "label_new_commit": "新提交",
       "label_dir": "目录",
       "label_permissions": "权限：",
       "label_problems": "问题：",
@@ -2846,10 +2858,23 @@
       "label_warnings": "警告：",
       "granted": "已授予",
       "revoked": "已撤销",
+      "status_checked": "已审核",
+      "status_unchecked": "未审核",
+      "status_local": "本地",
+      "status_revoked": "已撤销：{REASON}",
       "not_found": "未找到插件“{ID}”。",
       "validation_failed": "插件未通过验证：",
       "permissions_none": "此插件不需要任何权限。",
       "confirm": "安装此插件？",
+      "checked_notice": "Serpantinum 已审核此提交。",
+      "checked_available": "存在经 Serpantinum 审核的版本（{REPO}）。安装方法：serpantinum plugin install {ID}",
+      "unchecked_title": "警告：此插件来自第三方，未经 Serpantinum 审核。",
+      "unchecked_review": "Serpantinum 没有任何人审查过这些代码。",
+      "unchecked_access": "插件不在沙箱中运行，而是拥有你的完整访问权限，因此它可能包含恶意代码，可能读取或删除你的文件，或窃取你的密码。",
+      "unchecked_responsibility": "由此发生的一切后果由你自行承担全部责任。",
+      "unchecked_continue": "输入 yes 继续：",
+      "unchecked_sure": "确定要继续执行吗？输入 yes 安装 {REPO}：",
+      "unchecked_no_terminal": "此插件未经 Serpantinum 审核。只能在终端中安装或更新，以便由你本人确认。",
       "aborted": "已取消安装。",
       "installed": "已安装 {NAME} {VERSION} ({ID})。",
       "enabled": "已启用 {ID}。",
@@ -2859,6 +2884,7 @@
       "unlinked": "已取消链接 {ID}。",
       "updates_none": "所有插件均为最新。",
       "update_available": "{ID}：有可用更新 ({CURRENT} -> {LATEST})",
+      "update_unchecked": "{ID}：有更新的未审核代码（{CURRENT} -> {LATEST}）。更新方法：serpantinum plugin update {ID}",
       "updated": "已将 {ID} 更新到 {VERSION}。",
       "update_failed": "无法更新 {ID}：{ERROR}",
       "valid": "有效的插件：{ID} {VERSION}",
@@ -2873,12 +2899,8 @@
       "no_logs": "{ID} 还没有日志。",
       "search_none": "未找到插件。",
       "col_installed": "已安装",
-      "registry_error": "无法读取注册表 {SOURCE}：{ERROR}",
-      "registry_builtin": "内置",
-      "registry_added": "已添加注册表 {SOURCE}。",
-      "registry_removed": "已移除注册表 {SOURCE}。",
-      "registry_exists": "注册表 {SOURCE} 已添加。",
-      "registry_missing": "注册表 {SOURCE} 不在列表中。",
+      "registry_stale": "无法刷新市场，正在显示上次保存的列表。",
+      "registry_error": "无法加载市场：{ERROR}",
       "label_contributes": "提供："
     }
   },
@@ -3417,7 +3439,8 @@
       "manifestMissing": "缺少清单",
       "newerApi": "需要更新版本的 Serpantinum",
       "unknownContribution": "不支持的贡献项：{name}",
-      "copyFailed": "无法为实时重载准备插件：{error}"
+      "copyFailed": "无法为实时重载准备插件：{error}",
+      "revoked": "已从市场移除"
     }
   }
 }

@@ -1030,6 +1030,12 @@
           "button": "每個裝置使用獨立的填色按鈕",
           "pill": "兩個圖示合併在一個填色膠囊中"
         }
+      },
+      "plugin": {
+        "style": {
+          "title": "樣式",
+          "desc": "選擇此模組的外觀"
+        }
       }
     },
     "theme": {
@@ -1653,24 +1659,18 @@
     },
     "plugins": {
       "install": {
-        "title": "安裝外掛",
-        "desc": "輸入 GitHub 儲存庫，格式為 owner/repo 或 owner/repo@ref",
-        "placeholder": "owner/repo",
         "button": "安裝",
-        "confirm": "確認",
         "cancel": "取消",
         "permissions": "此外掛要求存取",
         "no_permissions": "此外掛不需要任何權限",
         "failed": "無法讀取該外掛",
-        "inspecting": "正在讀取外掛資訊...",
-        "installing": "正在安裝外掛...",
-        "retry": "重試"
+        "installing": "正在安裝外掛..."
       },
       "installed": {
         "title": "已安裝的外掛",
         "count": "已安裝 {count} 個",
         "empty": "尚未安裝任何外掛",
-        "empty_hint": "在上方從 GitHub 安裝外掛，或瀏覽外掛登錄檔",
+        "empty_marketplace": "在市集中尋找外掛",
         "browse": "瀏覽外掛",
         "filter": "篩選已安裝的外掛"
       },
@@ -1683,9 +1683,6 @@
       },
       "source": {
         "bundled": "內建",
-        "github": "GitHub",
-        "url": "Git 網址",
-        "link": "本機資料夾",
         "nix": "Nix"
       },
       "problems_count": "{count} 個問題",
@@ -1696,9 +1693,9 @@
         "paused_notice": "所有外掛皆已暫停",
         "reenable": "重新啟用"
       },
-      "repo": "儲存庫",
-      "commit": "提交",
       "problems": "問題",
+      "revoked_notice": "未載入，此外掛已被撤銷",
+      "unchecked_notice": "未經 Serpantinum 審核。只能在終端機中更新",
       "permissions": "權限",
       "unknown_permission": "未知權限",
       "reload": "重新載入",
@@ -1713,22 +1710,15 @@
         "search": "搜尋外掛",
         "refresh": "重新整理",
         "loading": "正在載入登錄庫",
+        "stale": "無法重新整理，目前顯示上次儲存的清單",
         "empty": "登錄庫中尚無外掛",
         "no_results": "沒有符合搜尋的外掛",
+        "empty_marketplace_hint": "請檢查網路連線後嘗試重新整理",
         "installed": "已安裝",
-        "source_count": "{count} 個外掛",
-        "sources_title": "登錄庫來源",
-        "sources_desc": "外掛清單的來源",
-        "builtin": "內建",
-        "add_title": "新增登錄庫",
-        "add_desc": "JSON 檔案的路徑，或根目錄含有 registry.json 的 GitHub 儲存庫",
-        "add_button": "新增",
-        "add_placeholder": "owner/repo",
         "all_tags": "全部",
-        "empty_hint": "在下方新增登錄檔來源，或從 GitHub 安裝外掛",
         "no_results_hint": "嘗試其他搜尋字詞或清除目前的篩選條件",
         "clear_filters": "清除篩選",
-        "install_github": "從 GitHub 安裝"
+        "terminal_hint": "市集以外的外掛可在終端機中使用 serpantinum plugin install owner/repo 安裝，風險自負"
       },
       "contributions": "提供",
       "contrib": {
@@ -1742,7 +1732,27 @@
         "ipc": "IPC 方法"
       },
       "managed_nix": "由 Nix 管理",
-      "live_reload": "即時重載"
+      "live_reload": "即時重載",
+      "badge": {
+        "checked": "已審核",
+        "local": "本機",
+        "unchecked": "未審核",
+        "revoked": "已撤銷"
+      },
+      "popup": {
+        "title": "安裝此外掛？",
+        "update_title": "要更新此外掛嗎？",
+        "already": "此外掛已安裝",
+        "done": "外掛已安裝",
+        "checked": "已通過 Serpantinum 審核",
+        "adds": "它會新增的內容",
+        "no_sandbox": "外掛不會在沙箱中執行。它們以你的完整存取權限執行，關閉某項權限只會停用 Shell 中對應的輔助功能。",
+        "open_settings": "開啟設定",
+        "close": "關閉",
+        "failed": "無法安裝該外掛",
+        "not_approved": "這裡只能安裝市集中的外掛",
+        "revoked": "此外掛已從市集撤銷"
+      }
     }
   },
   "sysnotif": {
@@ -2803,11 +2813,10 @@
     "plugin": {
       "desc": "安裝、管理與開發外掛",
       "help": {
-        "usage": "用法：serpantinum plugin <指令> [引數...]",
         "description": "安裝、管理與開發 shell 外掛。",
         "list": "列出已安裝與內建的外掛",
         "info": "顯示外掛的詳細資訊",
-        "install": "從 GitHub 安裝外掛 (owner/repo[@ref])",
+        "install": "透過市集 ID、owner/repo[@ref] 或 GitHub URL 安裝外掛",
         "update": "更新外掛或檢查更新",
         "remove": "移除外掛（--purge 會一併刪除其資料）",
         "enable": "啟用外掛",
@@ -2820,8 +2829,8 @@
         "validate": "檢查外掛資料夾是否有問題",
         "new": "依範本建立外掛",
         "logs": "顯示外掛的記錄檔",
-        "search": "搜尋外掛登錄庫",
-        "registry": "列出、新增或移除登錄庫來源",
+        "search": "搜尋外掛市集",
+        "unchecked_note": "市集以外的外掛未經 Serpantinum 審核，需要你確認兩次。",
         "popup": "開啟、關閉或切換外掛彈出視窗"
       },
       "core_missing": "找不到 serpantinum-core。",
@@ -2830,6 +2839,7 @@
       "col_version": "版本",
       "col_source": "來源",
       "col_enabled": "已啟用",
+      "col_status": "狀態",
       "yes": "是",
       "no": "否",
       "label_name": "名稱",
@@ -2839,6 +2849,8 @@
       "label_repo": "儲存庫",
       "label_ref": "參照",
       "label_commit": "提交",
+      "label_current_commit": "目前的提交",
+      "label_new_commit": "新的提交",
       "label_dir": "目錄",
       "label_permissions": "權限：",
       "label_problems": "問題：",
@@ -2846,10 +2858,23 @@
       "label_warnings": "警告：",
       "granted": "已授予",
       "revoked": "已撤銷",
+      "status_checked": "已審核",
+      "status_unchecked": "未審核",
+      "status_local": "本機",
+      "status_revoked": "已撤銷：{REASON}",
       "not_found": "找不到外掛「{ID}」。",
       "validation_failed": "外掛未通過驗證：",
       "permissions_none": "此外掛不需要任何權限。",
       "confirm": "安裝此外掛？",
+      "checked_notice": "Serpantinum 已審核此提交。",
+      "checked_available": "有經 Serpantinum 審核的版本（{REPO}）。安裝方式：serpantinum plugin install {ID}",
+      "unchecked_title": "警告：此外掛來自第三方，未經 Serpantinum 審核。",
+      "unchecked_review": "Serpantinum 沒有任何人審查過這些程式碼。",
+      "unchecked_access": "外掛不會在沙箱中執行，而是擁有你的完整存取權限，因此它可能含有惡意程式碼，可能讀取或刪除你的檔案，或竊取你的密碼。",
+      "unchecked_responsibility": "由此發生的一切後果由你自行承擔全部責任。",
+      "unchecked_continue": "輸入 yes 繼續：",
+      "unchecked_sure": "確定要繼續執行嗎？輸入 yes 安裝 {REPO}：",
+      "unchecked_no_terminal": "此外掛未經 Serpantinum 審核。只能在終端機中安裝或更新，以便由你本人確認。",
       "aborted": "已取消安裝。",
       "installed": "已安裝 {NAME} {VERSION} ({ID})。",
       "enabled": "已啟用 {ID}。",
@@ -2859,6 +2884,7 @@
       "unlinked": "已取消連結 {ID}。",
       "updates_none": "所有外掛皆為最新。",
       "update_available": "{ID}：有可用更新 ({CURRENT} -> {LATEST})",
+      "update_unchecked": "{ID}：有更新的未審核程式碼（{CURRENT} -> {LATEST}）。更新方式：serpantinum plugin update {ID}",
       "updated": "已將 {ID} 更新至 {VERSION}。",
       "update_failed": "無法更新 {ID}：{ERROR}",
       "valid": "有效的外掛：{ID} {VERSION}",
@@ -2873,12 +2899,8 @@
       "no_logs": "{ID} 還沒有記錄檔。",
       "search_none": "找不到外掛。",
       "col_installed": "已安裝",
-      "registry_error": "無法讀取登錄庫 {SOURCE}：{ERROR}",
-      "registry_builtin": "內建",
-      "registry_added": "已新增登錄庫 {SOURCE}。",
-      "registry_removed": "已移除登錄庫 {SOURCE}。",
-      "registry_exists": "登錄庫 {SOURCE} 已新增。",
-      "registry_missing": "登錄庫 {SOURCE} 不在清單中。",
+      "registry_stale": "無法重新整理市集，目前顯示上次儲存的清單。",
+      "registry_error": "無法載入市集：{ERROR}",
       "label_contributes": "提供："
     }
   },
@@ -3417,7 +3439,8 @@
       "manifestMissing": "缺少資訊清單",
       "newerApi": "需要較新版本的 Serpantinum",
       "unknownContribution": "不支援的貢獻項目：{name}",
-      "copyFailed": "無法為即時重新載入準備外掛：{error}"
+      "copyFailed": "無法為即時重新載入準備外掛：{error}",
+      "revoked": "已從市集移除"
     }
   }
 }

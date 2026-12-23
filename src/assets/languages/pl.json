@@ -1063,11 +1063,10 @@
     "plugin": {
       "desc": "Instaluj, zarządzaj i twórz wtyczki",
       "help": {
-        "usage": "Użycie: serpantinum plugin <polecenie> [argumenty...]",
         "description": "Instaluj, zarządzaj i twórz wtyczki powłoki.",
         "list": "Wyświetl zainstalowane i wbudowane wtyczki",
         "info": "Pokaż szczegóły wtyczki",
-        "install": "Zainstaluj wtyczkę z GitHuba (owner/repo[@ref])",
+        "install": "Zainstaluj wtyczkę po identyfikatorze ze sklepu, owner/repo[@ref] lub adresie URL z GitHuba",
         "update": "Zaktualizuj wtyczki lub sprawdź aktualizacje",
         "remove": "Usuń wtyczkę (--purge usuwa też jej dane)",
         "enable": "Włącz wtyczkę",
@@ -1080,8 +1079,8 @@
         "validate": "Sprawdź folder wtyczki pod kątem problemów",
         "new": "Utwórz wtyczkę z szablonu",
         "logs": "Pokaż dziennik wtyczki",
-        "search": "Przeszukaj rejestr wtyczek",
-        "registry": "Wyświetl, dodaj lub usuń źródła rejestru",
+        "search": "Przeszukaj sklep z wtyczkami",
+        "unchecked_note": "Wtyczki spoza sklepu nie są sprawdzane przez Serpantinum i wymagają dwukrotnego potwierdzenia.",
         "popup": "Otwórz, zamknij lub przełącz wyskakujące okno wtyczki"
       },
       "core_missing": "Nie znaleziono serpantinum-core.",
@@ -1090,6 +1089,7 @@
       "col_version": "Wersja",
       "col_source": "Źródło",
       "col_enabled": "Włączona",
+      "col_status": "Stan",
       "yes": "tak",
       "no": "nie",
       "label_name": "Nazwa",
@@ -1099,6 +1099,8 @@
       "label_repo": "Repozytorium",
       "label_ref": "Ref",
       "label_commit": "Commit",
+      "label_current_commit": "Obecny commit",
+      "label_new_commit": "Nowy commit",
       "label_dir": "Katalog",
       "label_permissions": "Uprawnienia:",
       "label_problems": "Problemy:",
@@ -1106,10 +1108,23 @@
       "label_warnings": "Ostrzeżenia:",
       "granted": "nadane",
       "revoked": "cofnięte",
+      "status_checked": "sprawdzona",
+      "status_unchecked": "niesprawdzona",
+      "status_local": "lokalna",
+      "status_revoked": "wycofana: {REASON}",
       "not_found": "Nie znaleziono wtyczki '{ID}'.",
       "validation_failed": "Wtyczka nie przeszła walidacji:",
       "permissions_none": "Ta wtyczka nie prosi o żadne uprawnienia.",
       "confirm": "Zainstalować tę wtyczkę?",
+      "checked_notice": "Sprawdzona przez Serpantinum w tym commicie.",
+      "checked_available": "Istnieje wersja sprawdzona przez Serpantinum ({REPO}). Aby ją zainstalować: serpantinum plugin install {ID}",
+      "unchecked_title": "OSTRZEŻENIE: to wtyczka innej firmy lub osoby i nie została sprawdzona przez Serpantinum.",
+      "unchecked_review": "Nikt z Serpantinum nie przejrzał tego kodu.",
+      "unchecked_access": "Wtyczki nie działają w piaskownicy i mają Twój pełny dostęp, więc ta może zawierać złośliwy kod oraz odczytać lub usunąć Twoje pliki albo ukraść Twoje hasła.",
+      "unchecked_responsibility": "Bierzesz pełną odpowiedzialność za wszystko, co się stanie.",
+      "unchecked_continue": "Wpisz yes, aby kontynuować:",
+      "unchecked_sure": "Czy na pewno chcesz to zrobić? Wpisz yes, aby zainstalować {REPO}:",
+      "unchecked_no_terminal": "Ta wtyczka nie została sprawdzona przez Serpantinum. Można ją zainstalować lub zaktualizować tylko z terminala, gdzie możesz to samodzielnie potwierdzić.",
       "aborted": "Instalację anulowano.",
       "installed": "Zainstalowano {NAME} {VERSION} ({ID}).",
       "enabled": "Włączono {ID}.",
@@ -1119,6 +1134,7 @@
       "unlinked": "Odłączono {ID}.",
       "updates_none": "Wszystkie wtyczki są aktualne.",
       "update_available": "{ID}: dostępna aktualizacja ({CURRENT} -> {LATEST})",
+      "update_unchecked": "{ID}: nowszy niesprawdzony kod ({CURRENT} -> {LATEST}). Aby zaktualizować: serpantinum plugin update {ID}",
       "updated": "Zaktualizowano {ID} do wersji {VERSION}.",
       "update_failed": "Nie udało się zaktualizować {ID}: {ERROR}",
       "valid": "Poprawna wtyczka: {ID} {VERSION}",
@@ -1133,12 +1149,8 @@
       "no_logs": "Dla {ID} nie ma jeszcze dziennika.",
       "search_none": "Nie znaleziono wtyczek.",
       "col_installed": "Zainstalowana",
-      "registry_error": "Nie udało się odczytać rejestru {SOURCE}: {ERROR}",
-      "registry_builtin": "wbudowane",
-      "registry_added": "Dodano rejestr {SOURCE}.",
-      "registry_removed": "Usunięto rejestr {SOURCE}.",
-      "registry_exists": "Rejestr {SOURCE} został już dodany.",
-      "registry_missing": "Rejestru {SOURCE} nie ma na liście.",
+      "registry_stale": "Nie udało się odświeżyć sklepu, wyświetlana jest ostatnio zapisana lista.",
+      "registry_error": "Nie udało się wczytać sklepu: {ERROR}",
       "label_contributes": "Dodaje:"
     }
   },
@@ -2452,6 +2464,12 @@
           "button": "Osobny wypełniony przycisk dla każdego urządzenia",
           "pill": "Obie ikony w jednej wypełnionej pigułce"
         }
+      },
+      "plugin": {
+        "style": {
+          "title": "Styl",
+          "desc": "Wybierz wygląd tego modułu"
+        }
       }
     },
     "theme": {
@@ -3075,24 +3093,18 @@
     },
     "plugins": {
       "install": {
-        "title": "Zainstaluj wtyczkę",
-        "desc": "Wpisz repozytorium GitHub jako owner/repo lub owner/repo@ref",
-        "placeholder": "owner/repo",
         "button": "Zainstaluj",
-        "confirm": "Potwierdź",
         "cancel": "Anuluj",
         "permissions": "Ta wtyczka prosi o dostęp do",
         "no_permissions": "Ta wtyczka nie prosi o żadne uprawnienia",
         "failed": "Nie udało się odczytać wtyczki",
-        "inspecting": "Odczytywanie szczegółów wtyczki...",
-        "installing": "Instalowanie wtyczki...",
-        "retry": "Spróbuj ponownie"
+        "installing": "Instalowanie wtyczki..."
       },
       "installed": {
         "title": "Zainstalowane wtyczki",
         "count": "Zainstalowano: {count}",
         "empty": "Nie zainstalowano jeszcze żadnych wtyczek",
-        "empty_hint": "Zainstaluj wtyczkę z GitHub powyżej lub przeglądaj rejestr",
+        "empty_marketplace": "Znajdź wtyczki w sklepie",
         "browse": "Przeglądaj wtyczki",
         "filter": "Filtruj zainstalowane wtyczki"
       },
@@ -3105,9 +3117,6 @@
       },
       "source": {
         "bundled": "Wbudowana",
-        "github": "GitHub",
-        "url": "Adres URL Git",
-        "link": "Folder lokalny",
         "nix": "Nix"
       },
       "problems_count": "Problemy: {count}",
@@ -3118,9 +3127,9 @@
         "paused_notice": "Wszystkie wtyczki są wstrzymane",
         "reenable": "Włącz ponownie"
       },
-      "repo": "Repozytorium",
-      "commit": "Commit",
       "problems": "Problemy",
+      "revoked_notice": "Nie wczytano, ta wtyczka została wycofana",
+      "unchecked_notice": "Niesprawdzona przez Serpantinum. Można ją zaktualizować tylko z terminala",
       "permissions": "Uprawnienia",
       "unknown_permission": "Nieznane uprawnienie",
       "reload": "Załaduj ponownie",
@@ -3135,22 +3144,15 @@
         "search": "Szukaj wtyczek",
         "refresh": "Odśwież",
         "loading": "Wczytywanie rejestru",
+        "stale": "Nie udało się odświeżyć, wyświetlana jest ostatnio zapisana lista",
         "empty": "W rejestrze nie ma jeszcze wtyczek",
         "no_results": "Żadna wtyczka nie pasuje do wyszukiwania",
+        "empty_marketplace_hint": "Sprawdź połączenie i spróbuj odświeżyć",
         "installed": "Zainstalowana",
-        "source_count": "Wtyczki: {count}",
-        "sources_title": "Źródła rejestru",
-        "sources_desc": "Skąd pochodzi lista wtyczek",
-        "builtin": "Wbudowane",
-        "add_title": "Dodaj rejestr",
-        "add_desc": "Ścieżka do pliku JSON lub repozytorium GitHub z plikiem registry.json w katalogu głównym",
-        "add_button": "Dodaj",
-        "add_placeholder": "owner/repo",
         "all_tags": "Wszystkie",
-        "empty_hint": "Dodaj źródło rejestru poniżej lub zainstaluj wtyczkę z GitHub",
         "no_results_hint": "Spróbuj innego hasła lub wyczyść aktywny filtr",
         "clear_filters": "Wyczyść filtry",
-        "install_github": "Zainstaluj z GitHub"
+        "terminal_hint": "Wtyczki spoza sklepu można zainstalować z terminala poleceniem serpantinum plugin install owner/repo na własne ryzyko"
       },
       "contributions": "Dodaje",
       "contrib": {
@@ -3164,7 +3166,27 @@
         "ipc": "Metody IPC"
       },
       "managed_nix": "Zarządzane przez Nix",
-      "live_reload": "Przeładowanie na żywo"
+      "live_reload": "Przeładowanie na żywo",
+      "badge": {
+        "checked": "Sprawdzona",
+        "local": "Lokalna",
+        "unchecked": "Niesprawdzona",
+        "revoked": "Wycofana"
+      },
+      "popup": {
+        "title": "Zainstalować tę wtyczkę?",
+        "update_title": "Zaktualizować tę wtyczkę?",
+        "already": "Ta wtyczka jest już zainstalowana",
+        "done": "Wtyczka zainstalowana",
+        "checked": "Sprawdzona przez Serpantinum",
+        "adds": "Co dodaje",
+        "no_sandbox": "Wtyczki nie działają w piaskownicy. Mają Twój pełny dostęp, a wyłączenie uprawnienia wyłącza tylko odpowiednią funkcję pomocniczą powłoki.",
+        "open_settings": "Otwórz ustawienia",
+        "close": "Zamknij",
+        "failed": "Nie udało się zainstalować wtyczki",
+        "not_approved": "Tutaj można instalować tylko wtyczki ze sklepu",
+        "revoked": "Ta wtyczka została wycofana ze sklepu"
+      }
     }
   },
   "gov_alerts": {
@@ -3417,7 +3439,8 @@
       "manifestMissing": "Brak manifestu",
       "newerApi": "Wymaga nowszej wersji Serpantinum",
       "unknownContribution": "Nieobsługiwany element: {name}",
-      "copyFailed": "Nie udało się przygotować wtyczki do przeładowania na żywo: {error}"
+      "copyFailed": "Nie udało się przygotować wtyczki do przeładowania na żywo: {error}",
+      "revoked": "Usunięta ze sklepu"
     }
   }
 }

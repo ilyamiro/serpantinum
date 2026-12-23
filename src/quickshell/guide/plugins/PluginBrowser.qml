@@ -13,21 +13,15 @@ GuideTab {
     id: browserRoot
     subTabIndex: 1
 
-    readonly property bool managerReady: typeof PluginManager !== "undefined"
-    readonly property var registry: managerReady && PluginManager.registry ? PluginManager.registry : []
-    readonly property var sources: managerReady && PluginManager.registrySources ? PluginManager.registrySources : []
-    readonly property bool loading: managerReady && Boolean(PluginManager.registryLoading)
-    readonly property bool busy: managerReady && PluginManager.busy
+    readonly property var registry: PluginManager.registry || []
+    readonly property bool loading: PluginManager.registryLoading
+    readonly property string loadError: PluginManager.registryError
+    readonly property bool stale: PluginManager.registryStale
+    readonly property bool busy: PluginManager.busy
     readonly property var sensitivePermissions: ["exec", "power", "shell-settings"]
-    readonly property var extraSources: {
-        let raw = (typeof Config !== "undefined" && Config.rawSettings) ? Config.rawSettings.plugins : null;
-        return raw && Array.isArray(raw.registries) ? raw.registries : [];
-    }
 
     property string query: ""
     property string activeTag: ""
-    property string newSource: ""
-    property bool requested: false
 
     readonly property var allTags: {
         let seen = {};
@@ -54,46 +48,8 @@ GuideTab {
         });
     }
 
-    readonly property var failedSources: sources.filter(function(src) { return src.ok === false; })
-
     function refresh(force) {
-        if (managerReady) PluginManager.refreshRegistry(force, function() {});
-    }
-
-    function requestOnce() {
-        if (requested || !visible) return;
-        requested = true;
-        refresh(false);
-    }
-
-    function sourceInfo(source) {
-        for (let i = 0; i < sources.length; i++) {
-            if (sources[i].source === source) return sources[i];
-        }
-        return null;
-    }
-
-    function sourceFailed(source) {
-        let info = sourceInfo(source);
-        return info !== null && info.ok === false;
-    }
-
-    function sourceDescription(source) {
-        let info = sourceInfo(source);
-        if (!info) return "";
-        if (info.ok === false) return info.error || "";
-        return I18n.t("guide.plugins.browse.source_count", { count: info.count });
-    }
-
-    function addSource() {
-        let value = newSource.trim();
-        if (value === "") {
-            addRegistryInput.triggerShake();
-            return;
-        }
-        if (!managerReady) return;
-        PluginManager.addRegistry(value);
-        newSource = "";
+        PluginManager.refreshRegistry(force, function() {});
     }
 
     function permissionLabel(id) {
@@ -112,20 +68,15 @@ GuideTab {
     function actionState(entry) {
         if (!entry.installed) return "install";
         let source = entry.installed.source;
-        if ((source === "github" || source === "url") && entry.version && entry.version !== entry.installed.version) return "update";
+        if ((source === "github" || source === "url") && entry.commit !== entry.installed.commit) return "update";
         return "installed";
     }
 
     onVisibleChanged: {
-        if (visible) requestOnce();
-        else installFlow.cancel();
+        if (visible) refresh(false);
     }
-    Component.onCompleted: requestOnce()
-
-    PluginInstallFlow {
-        id: installFlow
-        rootObj: browserRoot.rootObj
-        onInstalled: browserRoot.refresh(false)
+    Component.onCompleted: {
+        if (visible) refresh(false);
     }
 
     component Chip: Rectangle {
@@ -157,7 +108,7 @@ GuideTab {
             hoverEnabled: true
             cursorShape: Qt.PointingHandCursor
             onClicked: {
-                if (typeof Sounds !== "undefined") Sounds.playSfx("reusables/iconbutton/click.wav");
+                Sounds.playSfx("reusables/iconbutton/click.wav");
                 chip.clicked();
             }
         }
@@ -261,50 +212,48 @@ GuideTab {
             }
 
             Rectangle {
-                Layout.fillWidth: true
-                visible: browserRoot.failedSources.length > 0
-                implicitHeight: failedCol.implicitHeight + rootObj.s(20)
-                radius: ThemeBackend.borderRadius
-                color: Qt.alpha(ThemeBackend.red, 0.14)
-                border.width: 1
-                border.color: Qt.alpha(ThemeBackend.red, 0.35)
+                id: notice
+                readonly property color tint: browserRoot.loadError !== "" && !browserRoot.stale ? ThemeBackend.red : ThemeBackend.peach
 
-                ColumnLayout {
-                    id: failedCol
+                Layout.fillWidth: true
+                visible: !browserRoot.loading && (browserRoot.loadError !== "" || browserRoot.stale)
+                implicitHeight: noticeRow.implicitHeight + rootObj.s(20)
+                radius: ThemeBackend.borderRadius
+                color: Qt.alpha(tint, 0.14)
+                border.width: 1
+                border.color: Qt.alpha(tint, 0.35)
+
+                RowLayout {
+                    id: noticeRow
                     anchors.left: parent.left
                     anchors.right: parent.right
                     anchors.verticalCenter: parent.verticalCenter
                     anchors.leftMargin: rootObj.s(14)
                     anchors.rightMargin: rootObj.s(14)
-                    spacing: rootObj.s(4)
+                    layoutDirection: I18n.layoutDirection
+                    spacing: rootObj.s(8)
 
-                    Repeater {
-                        model: browserRoot.failedSources
+                    Text {
+                        text: "󰀦"
+                        color: notice.tint
+                        font.family: ThemeBackend.iconFont
+                        font.pixelSize: rootObj.s(14)
+                    }
 
-                        delegate: RowLayout {
-                            id: failRow
-                            required property var modelData
-                            layoutDirection: I18n.layoutDirection
-                            Layout.fillWidth: true
-                            spacing: rootObj.s(8)
-
-                            Text {
-                                text: "󰀦"
-                                color: ThemeBackend.red
-                                font.family: ThemeBackend.iconFont
-                                font.pixelSize: rootObj.s(14)
-                            }
-
-                            Text {
-                                Layout.fillWidth: true
-                                text: failRow.modelData.source + ": " + (failRow.modelData.error || "")
-                                color: ThemeBackend.red
-                                font.family: ThemeBackend.fontFamily
-                                font.pixelSize: rootObj.s(11)
-                                horizontalAlignment: I18n.textAlignment
-                                wrapMode: Text.WordWrap
-                            }
+                    Text {
+                        Layout.fillWidth: true
+                        text: {
+                            let lines = [];
+                            if (browserRoot.stale) lines.push(I18n.t("guide.plugins.browse.stale", "Could not refresh, showing the last saved list"));
+                            if (browserRoot.loadError !== "") lines.push(browserRoot.loadError);
+                            return lines.join("\n");
                         }
+                        textFormat: Text.PlainText
+                        color: notice.tint
+                        font.family: ThemeBackend.fontFamily
+                        font.pixelSize: rootObj.s(11)
+                        horizontalAlignment: I18n.textAlignment
+                        wrapMode: Text.Wrap
                     }
                 }
             }
@@ -375,7 +324,7 @@ GuideTab {
                         Layout.fillWidth: true
                         horizontalAlignment: Text.AlignHCenter
                         text: browserRoot.registry.length === 0
-                            ? I18n.t("guide.plugins.browse.empty_hint", "Add a registry source below or install a plugin from GitHub")
+                            ? I18n.t("guide.plugins.browse.empty_marketplace_hint", "Check your connection and try refreshing")
                             : I18n.t("guide.plugins.browse.no_results_hint", "Try another search term or clear the active filter")
                         color: ThemeBackend.subtext0
                         font.family: ThemeBackend.fontFamily
@@ -386,24 +335,19 @@ GuideTab {
                     ClickButton {
                         Layout.alignment: Qt.AlignHCenter
                         Layout.topMargin: rootObj.s(4)
+                        visible: browserRoot.registry.length > 0
                         implicitHeight: rootObj.s(32)
                         horizontalPadding: rootObj.s(14)
-                        buttonText: browserRoot.registry.length === 0
-                            ? I18n.t("guide.plugins.browse.install_github", "Install from GitHub")
-                            : I18n.t("guide.plugins.browse.clear_filters", "Clear filters")
-                        buttonIcon: browserRoot.registry.length === 0 ? "󰇚" : "󰅖"
+                        buttonText: I18n.t("guide.plugins.browse.clear_filters", "Clear filters")
+                        buttonIcon: "󰅖"
                         iconFontSize: rootObj.s(14)
                         textFontSize: rootObj.s(12)
                         accentColor: ThemeBackend.surface1
                         textColor: ThemeBackend.text
                         cornerRadius: ThemeBackend.borderRadius
                         onClicked: {
-                            if (browserRoot.registry.length === 0) {
-                                browserRoot.rootObj.gotoTab("plugins", "plugins_installed");
-                            } else {
-                                browserRoot.query = "";
-                                browserRoot.activeTag = "";
-                            }
+                            browserRoot.query = "";
+                            browserRoot.activeTag = "";
                         }
                     }
                 }
@@ -426,7 +370,6 @@ GuideTab {
                         id: card
                         required property var modelData
                         readonly property string actionKind: browserRoot.actionState(modelData)
-                        readonly property string installTarget: modelData.repo + (modelData.ref ? "@" + modelData.ref : "")
 
                         width: cardsGrid.cardWidth
                         implicitHeight: cardCol.implicitHeight
@@ -741,10 +684,7 @@ GuideTab {
                                         accentColor: ThemeBackend.mauve
                                         textColor: ThemeBackend.crust
                                         cornerRadius: Math.min(ThemeBackend.borderRadius, browserRoot.rootObj.s(8))
-                                        onClicked: {
-                                            if (card.actionKind === "update") PluginManager.update(card.modelData.id, function() { browserRoot.refresh(false); });
-                                            else installFlow.start(card.installTarget);
-                                        }
+                                        onClicked: PluginInstaller.open(card.modelData.id)
                                     }
                                 }
                             }
@@ -753,105 +693,16 @@ GuideTab {
                 }
             }
 
-            SettingsBlob {
-                SettingsRow {
-                    rootObj: browserRoot.rootObj
-                    settingId: "plugins_registries"
-                    searchKeywords: "plugin registry sources browse custom json github"
-                    icon: "󰒍"
-                    stackBelowWidth: 0
-                    title: I18n.t("guide.plugins.browse.sources_title", "Registry sources")
-                    description: I18n.t("guide.plugins.browse.sources_desc", "Where the plugin list comes from")
-                }
-
-                SettingsRow {
-                    rootObj: browserRoot.rootObj
-                    searchable: false
-                    icon: "󰏗"
-                    stackBelowWidth: 0
-                    title: I18n.t("guide.plugins.browse.builtin", "Built-in")
-                    description: browserRoot.sources.length > 0 ? I18n.t("guide.plugins.browse.source_count", { count: browserRoot.sources[0].count }) : ""
-                }
-
-                Repeater {
-                    model: browserRoot.extraSources
-
-                    delegate: SettingsRow {
-                        id: srcRow
-                        required property string modelData
-                        rootObj: browserRoot.rootObj
-                        searchable: false
-                        icon: modelData.charAt(0) === "/" ? "󰈙" : "󰊤"
-                        title: modelData
-                        description: browserRoot.sourceDescription(modelData)
-                        descriptionColor: browserRoot.sourceFailed(modelData) ? ThemeBackend.red : ThemeBackend.subtext0
-
-                        DeleteButton {
-                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            size: browserRoot.rootObj.s(30)
-                            cornerRadius: Math.min(ThemeBackend.borderRadius, browserRoot.rootObj.s(8))
-                            iconFontSize: browserRoot.rootObj.s(14)
-                            accentColor: Qt.alpha(ThemeBackend.red, 0.14)
-                            onClicked: PluginManager.removeRegistry(srcRow.modelData)
-                        }
-                    }
-                }
-
-                SettingsRow {
-                    rootObj: browserRoot.rootObj
-                    settingId: "plugins_add_registry"
-                    searchKeywords: "add registry source json github"
-                    icon: "󰐕"
-                    stackBelowWidth: 0
-                    title: I18n.t("guide.plugins.browse.add_title", "Add a registry")
-                    description: I18n.t("guide.plugins.browse.add_desc", "A path to a JSON file, or a GitHub repository with a registry.json at its root")
-                    showDivider: true
-                    bottomSpacing: rootObj.s(10)
-
-                    bottomContent: RowLayout {
-                        layoutDirection: I18n.layoutDirection
-                        Layout.fillWidth: true
-                        spacing: rootObj.s(8)
-
-                        Input {
-                            id: addRegistryInput
-                            Layout.fillWidth: true
-                            implicitHeight: rootObj.s(34)
-                            text: browserRoot.newSource
-                            leadingIcon: "󰒍"
-                            showClearButton: true
-                            placeholderText: I18n.t("guide.plugins.browse.add_placeholder", "owner/repo")
-                            baseColor: ThemeBackend.surface0
-                            accentColor: ThemeBackend.mauve
-                            textColor: ThemeBackend.text
-                            subTextColor: ThemeBackend.subtext0
-                            borderColor: Qt.alpha(ThemeBackend.surface2, 0.6)
-                            cornerRadius: ThemeBackend.borderRadius
-                            fontPixelSize: rootObj.s(12)
-                            onTextEdited: function(newText) { browserRoot.newSource = newText; }
-                            onCleared: browserRoot.newSource = ""
-                            onAccepted: function(finalText) {
-                                browserRoot.newSource = finalText;
-                                browserRoot.addSource();
-                            }
-                        }
-
-                        ClickButton {
-                            implicitHeight: rootObj.s(34)
-                            horizontalPadding: rootObj.s(16)
-                            enabled: browserRoot.newSource.trim() !== ""
-                            opacity: enabled ? 1.0 : 0.5
-                            buttonText: I18n.t("guide.plugins.browse.add_button", "Add")
-                            buttonIcon: "󰐕"
-                            iconFontSize: rootObj.s(15)
-                            textFontSize: rootObj.s(12)
-                            accentColor: ThemeBackend.mauve
-                            textColor: ThemeBackend.crust
-                            cornerRadius: ThemeBackend.borderRadius
-                            onClicked: browserRoot.addSource()
-                        }
-                    }
-                }
+            Text {
+                Layout.fillWidth: true
+                Layout.topMargin: rootObj.s(8)
+                Layout.bottomMargin: rootObj.s(8)
+                text: I18n.t("guide.plugins.browse.terminal_hint", "Plugins outside the marketplace can be installed from the terminal with serpantinum plugin install owner/repo, at your own risk")
+                color: ThemeBackend.subtext0
+                font.family: ThemeBackend.fontFamily
+                font.pixelSize: rootObj.s(11)
+                horizontalAlignment: Text.AlignHCenter
+                wrapMode: Text.WordWrap
             }
         }
     }

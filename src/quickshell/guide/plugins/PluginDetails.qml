@@ -15,19 +15,13 @@ Item {
 
     signal updateRequested(string pluginId)
 
-    readonly property bool managerReady: typeof PluginManager !== "undefined"
-    readonly property var info: {
-        if (!managerReady) return null;
-        let list = PluginManager.plugins;
-        for (let i = 0; i < list.length; i++) {
-            if (list[i].id === pluginId) return list[i];
-        }
-        return null;
-    }
+    readonly property var info: PluginManager.plugins.find(plugin => plugin.id === root.pluginId) || null
     readonly property var context: (info && info.loaded) ? PluginManager.contextFor(pluginId) : null
-    readonly property bool busy: managerReady && PluginManager.busy
+    readonly property bool busy: PluginManager.busy
     readonly property bool removable: info !== null && info.source !== "bundled" && info.source !== "nix"
-    readonly property bool updatable: info !== null && (info.source === "github" || info.source === "url")
+    readonly property bool unchecked: info !== null && !info.approved && (info.source === "github" || info.source === "url")
+    readonly property bool revoked: info !== null && Boolean(info.revokedReason)
+    readonly property bool formSettings: info !== null && info.settingsSchema !== undefined && info.settingsSchema.length > 0
     readonly property string description: (info && info.description && info.description.charAt(0) !== "@") ? info.description : ""
     readonly property var sensitivePermissions: ["exec", "power", "shell-settings"]
 
@@ -297,6 +291,29 @@ Item {
             }
         }
 
+        Text {
+            Layout.fillWidth: true
+            visible: root.revoked
+            text: root.revoked ? I18n.t("guide.plugins.revoked_notice", "Not loaded, this plugin was revoked") + ": " + root.info.revokedReason : ""
+            textFormat: Text.PlainText
+            color: ThemeBackend.red
+            font.family: ThemeBackend.fontFamily
+            font.pixelSize: root.s(11)
+            horizontalAlignment: I18n.textAlignment
+            wrapMode: Text.Wrap
+        }
+
+        Text {
+            Layout.fillWidth: true
+            visible: root.unchecked
+            text: I18n.t("guide.plugins.unchecked_notice", "Not checked by Serpantinum. It can only be updated from the terminal") + ": serpantinum plugin update " + root.pluginId
+            color: ThemeBackend.peach
+            font.family: ThemeBackend.fontFamily
+            font.pixelSize: root.s(11)
+            horizontalAlignment: I18n.textAlignment
+            wrapMode: Text.Wrap
+        }
+
         ColumnLayout {
             Layout.fillWidth: true
             spacing: root.s(6)
@@ -508,7 +525,7 @@ Item {
         ColumnLayout {
             Layout.fillWidth: true
             spacing: root.s(6)
-            visible: root.info !== null && root.info.settingsUrl !== ""
+            visible: root.info !== null && (root.info.settingsUrl !== "" || root.formSettings)
 
             SectionLabel {
                 text: I18n.t("guide.plugins.settings", "Plugin settings")
@@ -516,7 +533,8 @@ Item {
 
             Rectangle {
                 Layout.fillWidth: true
-                implicitHeight: (root.context === null ? unavailRow.implicitHeight : (settingsLoader.item ? settingsLoader.item.implicitHeight : 0)) + root.s(24)
+                implicitHeight: (root.context === null ? unavailRow.implicitHeight
+                    : (root.formSettings ? settingsForm.implicitHeight : (settingsLoader.item ? settingsLoader.item.implicitHeight : 0))) + root.s(24)
                 radius: Math.min(ThemeBackend.borderRadius, root.s(10))
                 color: Qt.alpha(ThemeBackend.surface0, 0.5)
 
@@ -547,6 +565,18 @@ Item {
                         horizontalAlignment: I18n.textAlignment
                         wrapMode: Text.WordWrap
                     }
+                }
+
+                PluginSettingsForm {
+                    id: settingsForm
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.top: parent.top
+                    anchors.margins: root.s(12)
+                    visible: root.formSettings && root.context !== null
+                    rootObj: root.rootObj
+                    context: root.context
+                    schema: root.formSettings ? root.info.settingsSchema : []
                 }
 
                 Loader {
@@ -587,7 +617,7 @@ Item {
             spacing: root.s(6)
 
             DetailButton {
-                visible: root.updatable && root.hasUpdate
+                visible: root.hasUpdate
                 buttonText: I18n.t("guide.plugins.update.button", "Update")
                 buttonIcon: "󰚰"
                 accentColor: ThemeBackend.mauve
@@ -596,6 +626,7 @@ Item {
             }
 
             DetailButton {
+                visible: !root.revoked
                 buttonText: I18n.t("guide.plugins.reload", "Reload")
                 buttonIcon: "󰑓"
                 onClicked: PluginManager.reload(root.pluginId)

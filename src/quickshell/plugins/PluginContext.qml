@@ -29,6 +29,12 @@ Scope {
     readonly property string runDir: Caching.pluginRunRoot + "/" + pluginId
     readonly property string logPath: Caching.logDir + "/plugins/" + pluginId + ".log"
     readonly property var settings: settingsData
+    readonly property var settingDefaults: {
+        let out = {};
+        let list = manifest.contributes ? Util.toArray(manifest.contributes.settings) : [];
+        for (let e of list) if (e && e.default !== undefined) out[e.key] = e.default;
+        return out;
+    }
     readonly property var theme: ThemeBackend
     readonly property var main: _main
     readonly property var grantedList: {
@@ -69,9 +75,9 @@ Scope {
     })
 
     readonly property var popups: ({
-        "open": function (popup) { return PluginManager.popupAction(root.pluginId, popup, "open"); },
+        "open": function (popup, anchor) { return PluginManager.popupAction(root.pluginId, popup, "open", anchor); },
         "close": function (popup) { return PluginManager.popupAction(root.pluginId, popup, "close"); },
-        "toggle": function (popup) { return PluginManager.popupAction(root.pluginId, popup, "toggle"); }
+        "toggle": function (popup, anchor) { return PluginManager.popupAction(root.pluginId, popup, "toggle", anchor); }
     })
 
     readonly property var facadeTable: ({
@@ -126,7 +132,9 @@ Scope {
 
     function setting(key, fallback) {
         let value = settings ? settings[key] : undefined;
-        return value !== undefined ? value : fallback;
+        if (value !== undefined) return value;
+        let declared = settingDefaults[key];
+        return declared !== undefined ? declared : fallback;
     }
 
     function setSetting(key, value) {
@@ -284,35 +292,18 @@ Scope {
         Process {
             id: proc
             property var callback: null
-            property int code: -1
             property bool exited: false
-            property int streamsDone: 0
 
-            function tryDone() {
-                if (!exited || streamsDone < 2) return;
+            function finish(code) {
+                exited = true;
                 if (callback) callback(code, outCollector.text, errCollector.text);
                 destroy();
             }
 
-            stdout: StdioCollector {
-                id: outCollector
-                onStreamFinished: {
-                    proc.streamsDone++;
-                    proc.tryDone();
-                }
-            }
-            stderr: StdioCollector {
-                id: errCollector
-                onStreamFinished: {
-                    proc.streamsDone++;
-                    proc.tryDone();
-                }
-            }
-            onExited: (exitCode) => {
-                proc.code = exitCode;
-                proc.exited = true;
-                proc.tryDone();
-            }
+            stdout: StdioCollector { id: outCollector }
+            stderr: StdioCollector { id: errCollector }
+            onExited: (exitCode) => proc.finish(exitCode)
+            onRunningChanged: if (!running && !exited) finish(-1)
         }
     }
 

@@ -387,6 +387,7 @@ BarFaceBase {
                     else if (itemId === "shuffle") root.shuffleWallpaper(menuItem);
                     else if (itemId === "colorpicker") root.openColorPicker();
                     else if (itemId === "clipboard") root.togglePanel("clipboard");
+                    else if (itemId.indexOf("p:") === 0) PluginManager.runMenuItem(itemId);
                 }
             }
         }

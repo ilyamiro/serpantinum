@@ -1030,6 +1030,12 @@
           "button": "دکمهٔ رنگی جداگانه برای هر دستگاه",
           "pill": "هر دو نماد در یک کپسول رنگی"
         }
+      },
+      "plugin": {
+        "style": {
+          "title": "سبک",
+          "desc": "ظاهر این ماژول را انتخاب کنید"
+        }
       }
     },
     "theme": {
@@ -1653,24 +1659,18 @@
     },
     "plugins": {
       "install": {
-        "title": "نصب افزونه",
-        "desc": "مخزن GitHub را به شکل owner/repo یا owner/repo@ref وارد کنید",
-        "placeholder": "owner/repo",
         "button": "نصب",
-        "confirm": "تأیید",
         "cancel": "لغو",
         "permissions": "این افزونه دسترسی به این موارد را می‌خواهد",
         "no_permissions": "این افزونه هیچ مجوزی نمی‌خواهد",
         "failed": "خواندن افزونه ممکن نبود",
-        "inspecting": "در حال خواندن جزئیات افزونه...",
-        "installing": "در حال نصب افزونه...",
-        "retry": "تلاش دوباره"
+        "installing": "در حال نصب افزونه..."
       },
       "installed": {
         "title": "افزونه‌های نصب‌شده",
         "count": "{count} نصب‌شده",
         "empty": "هنوز افزونه‌ای نصب نشده است",
-        "empty_hint": "یک افزونه از GitHub در بالا نصب کنید یا فهرست را مرور کنید",
+        "empty_marketplace": "افزونه‌ها را در بازارچه پیدا کنید",
         "browse": "مرور افزونه‌ها",
         "filter": "فیلتر افزونه‌های نصب‌شده"
       },
@@ -1683,9 +1683,6 @@
       },
       "source": {
         "bundled": "همراه برنامه",
-        "github": "GitHub",
-        "url": "نشانی Git",
-        "link": "پوشه محلی",
         "nix": "Nix"
       },
       "problems_count": "{count} مشکل",
@@ -1696,9 +1693,9 @@
         "paused_notice": "همه افزونه‌ها متوقف شده‌اند",
         "reenable": "فعال‌سازی دوباره"
       },
-      "repo": "مخزن",
-      "commit": "کامیت",
       "problems": "مشکلات",
+      "revoked_notice": "بارگذاری نشد، این افزونه لغو شده است",
+      "unchecked_notice": "توسط Serpantinum بررسی نشده است. فقط از ترمینال قابل به‌روزرسانی است",
       "permissions": "مجوزها",
       "unknown_permission": "مجوز ناشناخته",
       "reload": "بارگذاری مجدد",
@@ -1713,22 +1710,15 @@
         "search": "جستجوی افزونه‌ها",
         "refresh": "تازه‌سازی",
         "loading": "در حال بارگذاری فهرست",
+        "stale": "تازه‌سازی ممکن نشد، آخرین فهرست ذخیره‌شده نمایش داده می‌شود",
         "empty": "هنوز افزونه‌ای در فهرست نیست",
         "no_results": "هیچ افزونه‌ای با جستجوی شما مطابقت ندارد",
+        "empty_marketplace_hint": "اتصال خود را بررسی کنید و دوباره تازه‌سازی کنید",
         "installed": "نصب‌شده",
-        "source_count": "{count} افزونه",
-        "sources_title": "منابع فهرست",
-        "sources_desc": "فهرست افزونه‌ها از کجا می‌آید",
-        "builtin": "داخلی",
-        "add_title": "افزودن فهرست",
-        "add_desc": "مسیر یک فایل JSON، یا یک مخزن GitHub که registry.json در ریشه آن باشد",
-        "add_button": "افزودن",
-        "add_placeholder": "owner/repo",
         "all_tags": "همه",
-        "empty_hint": "یک منبع فهرست در پایین اضافه کنید یا افزونه‌ای از GitHub نصب کنید",
         "no_results_hint": "عبارت جستجوی دیگری امتحان کنید یا فیلتر فعال را پاک کنید",
         "clear_filters": "پاک کردن فیلترها",
-        "install_github": "نصب از GitHub"
+        "terminal_hint": "افزونه‌های خارج از بازارچه را می‌توان از ترمینال با serpantinum plugin install owner/repo و با مسئولیت خودتان نصب کرد"
       },
       "contributions": "ارائه می‌دهد",
       "contrib": {
@@ -1742,7 +1732,27 @@
         "ipc": "متدهای IPC"
       },
       "managed_nix": "مدیریت‌شده توسط Nix",
-      "live_reload": "بارگذاری زنده"
+      "live_reload": "بارگذاری زنده",
+      "badge": {
+        "checked": "بررسی‌شده",
+        "local": "محلی",
+        "unchecked": "بررسی‌نشده",
+        "revoked": "لغوشده"
+      },
+      "popup": {
+        "title": "این افزونه نصب شود؟",
+        "update_title": "این افزونه به‌روزرسانی شود؟",
+        "already": "این افزونه از قبل نصب شده است",
+        "done": "افزونه نصب شد",
+        "checked": "بررسی‌شده توسط Serpantinum",
+        "adds": "چه چیزهایی اضافه می‌کند",
+        "no_sandbox": "افزونه‌ها در محیط ایزوله اجرا نمی‌شوند. آن‌ها با دسترسی کامل شما اجرا می‌شوند و خاموش کردن یک مجوز فقط تابع کمکی متناظر پوسته را خاموش می‌کند.",
+        "open_settings": "باز کردن تنظیمات",
+        "close": "بستن",
+        "failed": "نصب افزونه ممکن نبود",
+        "not_approved": "در اینجا فقط افزونه‌های بازارچه را می‌توان نصب کرد",
+        "revoked": "این افزونه از بازارچه لغو شده است"
+      }
     }
   },
   "sysnotif": {
@@ -2803,11 +2813,10 @@
     "plugin": {
       "desc": "نصب، مدیریت و توسعه افزونه‌ها",
       "help": {
-        "usage": "استفاده: serpantinum plugin <دستور> [آرگومان‌ها...]",
         "description": "نصب، مدیریت و توسعه افزونه‌های پوسته.",
         "list": "فهرست افزونه‌های نصب‌شده و همراه برنامه",
         "info": "نمایش جزئیات یک افزونه",
-        "install": "نصب افزونه از GitHub (owner/repo[@ref])",
+        "install": "نصب افزونه با شناسه بازارچه، owner/repo[@ref] یا نشانی GitHub",
         "update": "به‌روزرسانی افزونه‌ها یا بررسی به‌روزرسانی‌ها",
         "remove": "حذف یک افزونه (--purge داده‌های آن را هم پاک می‌کند)",
         "enable": "فعال کردن یک افزونه",
@@ -2820,8 +2829,8 @@
         "validate": "بررسی مشکلات پوشه افزونه",
         "new": "ساخت افزونه از روی الگو",
         "logs": "نمایش گزارش یک افزونه",
-        "search": "جستجو در فهرست افزونه‌ها",
-        "registry": "نمایش، افزودن یا حذف منابع فهرست",
+        "search": "جستجو در بازارچه افزونه‌ها",
+        "unchecked_note": "افزونه‌های خارج از بازارچه توسط Serpantinum بررسی نمی‌شوند و از شما دو بار تأیید می‌خواهند.",
         "popup": "باز کردن، بستن یا تغییر وضعیت پنجره بازشوی افزونه"
       },
       "core_missing": "serpantinum-core پیدا نشد.",
@@ -2830,6 +2839,7 @@
       "col_version": "نسخه",
       "col_source": "منبع",
       "col_enabled": "فعال",
+      "col_status": "وضعیت",
       "yes": "بله",
       "no": "خیر",
       "label_name": "نام",
@@ -2839,6 +2849,8 @@
       "label_repo": "مخزن",
       "label_ref": "مرجع",
       "label_commit": "کامیت",
+      "label_current_commit": "کامیت فعلی",
+      "label_new_commit": "کامیت جدید",
       "label_dir": "پوشه",
       "label_permissions": "مجوزها:",
       "label_problems": "مشکلات:",
@@ -2846,10 +2858,23 @@
       "label_warnings": "هشدارها:",
       "granted": "اعطا شده",
       "revoked": "لغو شده",
+      "status_checked": "بررسی‌شده",
+      "status_unchecked": "بررسی‌نشده",
+      "status_local": "محلی",
+      "status_revoked": "لغوشده: {REASON}",
       "not_found": "افزونه '{ID}' پیدا نشد.",
       "validation_failed": "افزونه اعتبارسنجی را نگذراند:",
       "permissions_none": "این افزونه هیچ مجوزی نمی‌خواهد.",
       "confirm": "این افزونه نصب شود؟",
+      "checked_notice": "توسط Serpantinum در این کامیت بررسی شده است.",
+      "checked_available": "نسخه‌ای بررسی‌شده توسط Serpantinum وجود دارد ({REPO}). برای نصب آن: serpantinum plugin install {ID}",
+      "unchecked_title": "هشدار: این افزونه متعلق به شخص ثالث است و توسط Serpantinum بررسی نشده است.",
+      "unchecked_review": "هیچ‌کس از Serpantinum این کد را بازبینی نکرده است.",
+      "unchecked_access": "افزونه‌ها در محیط ایزوله اجرا نمی‌شوند و با دسترسی کامل شما اجرا می‌شوند، بنابراین ممکن است کد مخرب داشته باشد و فایل‌هایتان را بخواند یا حذف کند، یا گذرواژه‌هایتان را بدزدد.",
+      "unchecked_responsibility": "مسئولیت کامل هر اتفاقی که بیفتد بر عهده شماست.",
+      "unchecked_continue": "برای ادامه yes را تایپ کنید:",
+      "unchecked_sure": "آیا مطمئنید که می‌خواهید این کار را انجام دهید؟ برای نصب {REPO} عبارت yes را تایپ کنید:",
+      "unchecked_no_terminal": "این افزونه توسط Serpantinum بررسی نشده است. فقط از ترمینال قابل نصب یا به‌روزرسانی است، جایی که خودتان می‌توانید آن را تأیید کنید.",
       "aborted": "نصب لغو شد.",
       "installed": "{NAME} {VERSION} ({ID}) نصب شد.",
       "enabled": "{ID} فعال شد.",
@@ -2859,6 +2884,7 @@
       "unlinked": "پیوند {ID} برداشته شد.",
       "updates_none": "همه افزونه‌ها به‌روز هستند.",
       "update_available": "{ID}: به‌روزرسانی در دسترس است ({CURRENT} -> {LATEST})",
+      "update_unchecked": "{ID}: کد جدیدتر بررسی‌نشده موجود است ({CURRENT} -> {LATEST}). برای به‌روزرسانی: serpantinum plugin update {ID}",
       "updated": "{ID} به {VERSION} به‌روزرسانی شد.",
       "update_failed": "به‌روزرسانی {ID} ممکن نبود: {ERROR}",
       "valid": "افزونه معتبر: {ID} {VERSION}",
@@ -2873,12 +2899,8 @@
       "no_logs": "هنوز گزارشی برای {ID} وجود ندارد.",
       "search_none": "افزونه‌ای پیدا نشد.",
       "col_installed": "نصب‌شده",
-      "registry_error": "خواندن فهرست {SOURCE} ممکن نبود: {ERROR}",
-      "registry_builtin": "داخلی",
-      "registry_added": "فهرست {SOURCE} افزوده شد.",
-      "registry_removed": "فهرست {SOURCE} حذف شد.",
-      "registry_exists": "فهرست {SOURCE} قبلاً افزوده شده است.",
-      "registry_missing": "فهرست {SOURCE} در لیست نیست.",
+      "registry_stale": "تازه‌سازی بازارچه ممکن نشد، آخرین فهرست ذخیره‌شده نمایش داده می‌شود.",
+      "registry_error": "بارگذاری بازارچه ممکن نبود: {ERROR}",
       "label_contributes": "ارائه می‌دهد:"
     }
   },
@@ -3417,7 +3439,8 @@
       "manifestMissing": "مانیفست وجود ندارد",
       "newerApi": "به نسخه جدیدتر Serpantinum نیاز دارد",
       "unknownContribution": "مشارکت پشتیبانی‌نشده: {name}",
-      "copyFailed": "آماده‌سازی افزونه برای بارگذاری مجدد زنده ممکن نبود: {error}"
+      "copyFailed": "آماده‌سازی افزونه برای بارگذاری مجدد زنده ممکن نبود: {error}",
+      "revoked": "از بازارچه حذف شده است"
     }
   }
 }

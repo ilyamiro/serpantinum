@@ -330,11 +330,10 @@
     "plugin": {
       "desc": "تثبيت الإضافات وإدارتها وتطويرها",
       "help": {
-        "usage": "الاستخدام: serpantinum plugin <أمر> [وسائط...]",
         "description": "تثبيت إضافات الصدف وإدارتها وتطويرها.",
         "list": "عرض الإضافات المثبّتة والمضمّنة",
         "info": "عرض تفاصيل إضافة",
-        "install": "تثبيت إضافة من GitHub (owner/repo[@ref])",
+        "install": "تثبيت إضافة بمعرّفها في المتجر أو owner/repo[@ref] أو رابط GitHub",
         "update": "تحديث الإضافات أو التحقق من التحديثات",
         "remove": "إزالة إضافة (--purge يحذف بياناتها أيضًا)",
         "enable": "تفعيل إضافة",
@@ -347,8 +346,8 @@
         "validate": "فحص مجلد إضافة بحثًا عن مشكلات",
         "new": "إنشاء إضافة من القالب",
         "logs": "عرض سجل إضافة",
-        "search": "البحث في سجل الإضافات",
-        "registry": "عرض مصادر السجل أو إضافتها أو إزالتها",
+        "search": "البحث في متجر الإضافات",
+        "unchecked_note": "لا يفحص Serpantinum الإضافات من خارج المتجر، وتطلب منك التأكيد مرتين.",
         "popup": "فتح نافذة إضافة منبثقة أو إغلاقها أو تبديلها"
       },
       "core_missing": "لم يتم العثور على serpantinum-core.",
@@ -357,6 +356,7 @@
       "col_version": "الإصدار",
       "col_source": "المصدر",
       "col_enabled": "مفعّلة",
+      "col_status": "الحالة",
       "yes": "نعم",
       "no": "لا",
       "label_name": "الاسم",
@@ -366,6 +366,8 @@
       "label_repo": "المستودع",
       "label_ref": "المرجع",
       "label_commit": "الإيداع",
+      "label_current_commit": "الإيداع الحالي",
+      "label_new_commit": "الإيداع الجديد",
       "label_dir": "المجلد",
       "label_permissions": "الأذونات:",
       "label_problems": "المشكلات:",
@@ -373,10 +375,23 @@
       "label_warnings": "التحذيرات:",
       "granted": "ممنوح",
       "revoked": "مسحوب",
+      "status_checked": "مفحوصة",
+      "status_unchecked": "غير مفحوصة",
+      "status_local": "محلية",
+      "status_revoked": "مسحوبة: {REASON}",
       "not_found": "لم يتم العثور على الإضافة '{ID}'.",
       "validation_failed": "لم تجتز الإضافة التحقق:",
       "permissions_none": "لا تطلب هذه الإضافة أي أذونات.",
       "confirm": "هل تريد تثبيت هذه الإضافة؟",
+      "checked_notice": "فحصها Serpantinum عند هذا الإيداع.",
+      "checked_available": "توجد نسخة فحصها Serpantinum ({REPO}). لتثبيتها: serpantinum plugin install {ID}",
+      "unchecked_title": "تحذير: هذه الإضافة من طرف ثالث ولم يفحصها Serpantinum.",
+      "unchecked_review": "لم يراجع أحد من Serpantinum هذه الشيفرة.",
+      "unchecked_access": "لا تعمل الإضافات في بيئة معزولة بل بكامل صلاحياتك، لذا قد تحتوي على شيفرة خبيثة وقد تقرأ ملفاتك أو تحذفها، أو تسرق كلمات مرورك.",
+      "unchecked_responsibility": "أنت تتحمل المسؤولية الكاملة عن كل ما يحدث.",
+      "unchecked_continue": "اكتب yes للمتابعة:",
+      "unchecked_sure": "هل أنت متأكد من أنك تريد المضي في هذا؟ اكتب yes لتثبيت {REPO}:",
+      "unchecked_no_terminal": "لم يفحص Serpantinum هذه الإضافة. لا يمكن تثبيتها أو تحديثها إلا من طرفية حيث يمكنك تأكيد ذلك بنفسك.",
       "aborted": "تم إلغاء التثبيت.",
       "installed": "تم تثبيت {NAME} {VERSION} ({ID}).",
       "enabled": "تم تفعيل {ID}.",
@@ -386,6 +401,7 @@
       "unlinked": "تم فك ربط {ID}.",
       "updates_none": "جميع الإضافات محدّثة.",
       "update_available": "{ID}: يتوفر تحديث ({CURRENT} -> {LATEST})",
+      "update_unchecked": "{ID}: توجد شيفرة أحدث غير مفحوصة ({CURRENT} -> {LATEST}). لتحديثها: serpantinum plugin update {ID}",
       "updated": "تم تحديث {ID} إلى {VERSION}.",
       "update_failed": "تعذّر تحديث {ID}: {ERROR}",
       "valid": "إضافة صالحة: {ID} {VERSION}",
@@ -400,12 +416,8 @@
       "no_logs": "لا يوجد سجل لـ {ID} بعد.",
       "search_none": "لم يتم العثور على إضافات.",
       "col_installed": "مثبّتة",
-      "registry_error": "تعذّرت قراءة السجل {SOURCE}: {ERROR}",
-      "registry_builtin": "مضمّن",
-      "registry_added": "تمت إضافة السجل {SOURCE}.",
-      "registry_removed": "تمت إزالة السجل {SOURCE}.",
-      "registry_exists": "السجل {SOURCE} مضاف بالفعل.",
-      "registry_missing": "السجل {SOURCE} غير موجود في القائمة.",
+      "registry_stale": "تعذّر تحديث المتجر، تُعرض آخر قائمة محفوظة.",
+      "registry_error": "تعذّر تحميل المتجر: {ERROR}",
       "label_contributes": "يوفّر:"
     }
   },
@@ -977,6 +989,12 @@
           "icon": "أيقونات بسيطة بدون خلفية",
           "button": "زر ملوّن منفصل لكل جهاز",
           "pill": "كلتا الأيقونتين في كبسولة ملوّنة واحدة"
+        }
+      },
+      "plugin": {
+        "style": {
+          "title": "النمط",
+          "desc": "اختر المظهر المرئي لهذه الوحدة"
         }
       }
     },
@@ -2100,24 +2118,18 @@
     },
     "plugins": {
       "install": {
-        "title": "تثبيت إضافة",
-        "desc": "أدخل مستودع GitHub بصيغة owner/repo أو owner/repo@ref",
-        "placeholder": "owner/repo",
         "button": "تثبيت",
-        "confirm": "تأكيد",
         "cancel": "إلغاء",
         "permissions": "تطلب هذه الإضافة الوصول إلى",
         "no_permissions": "لا تطلب هذه الإضافة أي أذونات",
         "failed": "تعذّرت قراءة الإضافة",
-        "inspecting": "جارٍ قراءة تفاصيل الإضافة...",
-        "installing": "جارٍ تثبيت الإضافة...",
-        "retry": "حاول مجددًا"
+        "installing": "جارٍ تثبيت الإضافة..."
       },
       "installed": {
         "title": "الإضافات المثبّتة",
         "count": "المثبّت: {count}",
         "empty": "لا توجد إضافات مثبّتة بعد",
-        "empty_hint": "ثبّت إضافة من GitHub أعلاه أو تصفّح السجل",
+        "empty_marketplace": "ابحث عن إضافات في المتجر",
         "browse": "تصفّح الإضافات",
         "filter": "تصفية الإضافات المثبّتة"
       },
@@ -2130,9 +2142,6 @@
       },
       "source": {
         "bundled": "مضمّنة",
-        "github": "GitHub",
-        "url": "عنوان Git",
-        "link": "مجلد محلي",
         "nix": "Nix"
       },
       "problems_count": "المشكلات: {count}",
@@ -2143,9 +2152,9 @@
         "paused_notice": "جميع الإضافات متوقفة مؤقتًا",
         "reenable": "إعادة التفعيل"
       },
-      "repo": "المستودع",
-      "commit": "الإيداع",
       "problems": "المشكلات",
+      "revoked_notice": "لم تُحمّل، فقد سُحبت هذه الإضافة",
+      "unchecked_notice": "لم يفحصها Serpantinum. لا يمكن تحديثها إلا من الطرفية",
       "permissions": "الأذونات",
       "unknown_permission": "إذن غير معروف",
       "reload": "إعادة التحميل",
@@ -2160,22 +2169,15 @@
         "search": "البحث عن إضافات",
         "refresh": "تحديث",
         "loading": "جارٍ تحميل السجل",
+        "stale": "تعذّر التحديث، تُعرض آخر قائمة محفوظة",
         "empty": "لا توجد إضافات في السجل بعد",
         "no_results": "لا توجد إضافات تطابق بحثك",
+        "empty_marketplace_hint": "تحقق من اتصالك وحاول التحديث",
         "installed": "مثبّتة",
-        "source_count": "{count} إضافات",
-        "sources_title": "مصادر السجل",
-        "sources_desc": "من أين تأتي قائمة الإضافات",
-        "builtin": "مضمّن",
-        "add_title": "إضافة سجل",
-        "add_desc": "مسار ملف JSON، أو مستودع GitHub يحتوي registry.json في جذره",
-        "add_button": "إضافة",
-        "add_placeholder": "owner/repo",
         "all_tags": "الكل",
-        "empty_hint": "أضف مصدر سجل أدناه أو ثبّت إضافة من GitHub",
         "no_results_hint": "جرّب عبارة بحث أخرى أو امسح عامل التصفية النشط",
         "clear_filters": "مسح الفلاتر",
-        "install_github": "تثبيت من GitHub"
+        "terminal_hint": "يمكن تثبيت الإضافات من خارج المتجر من الطرفية باستخدام serpantinum plugin install owner/repo على مسؤوليتك الخاصة"
       },
       "contributions": "يوفّر",
       "contrib": {
@@ -2189,7 +2191,27 @@
         "ipc": "طرق IPC"
       },
       "managed_nix": "تُدار بواسطة Nix",
-      "live_reload": "إعادة تحميل فورية"
+      "live_reload": "إعادة تحميل فورية",
+      "badge": {
+        "checked": "مفحوصة",
+        "local": "محلية",
+        "unchecked": "غير مفحوصة",
+        "revoked": "مسحوبة"
+      },
+      "popup": {
+        "title": "هل تريد تثبيت هذه الإضافة؟",
+        "update_title": "هل تريد تحديث هذه الإضافة؟",
+        "already": "هذه الإضافة مثبّتة بالفعل",
+        "done": "تم تثبيت الإضافة",
+        "checked": "فحصها Serpantinum",
+        "adds": "ما تضيفه",
+        "no_sandbox": "لا تعمل الإضافات في بيئة معزولة. إنها تعمل بكامل صلاحياتك، وإيقاف أحد الأذونات لا يوقف سوى وظيفة الصدف المساعدة المقابلة له.",
+        "open_settings": "فتح الإعدادات",
+        "close": "إغلاق",
+        "failed": "تعذّر تثبيت الإضافة",
+        "not_approved": "لا يمكن هنا تثبيت سوى إضافات المتجر",
+        "revoked": "سُحبت هذه الإضافة من المتجر"
+      }
     }
   },
   "installer": {
@@ -3418,7 +3440,8 @@
       "manifestMissing": "الملف التعريفي مفقود",
       "newerApi": "يتطلب إصدارًا أحدث من Serpantinum",
       "unknownContribution": "مساهمة غير مدعومة: {name}",
-      "copyFailed": "تعذّر تجهيز الإضافة لإعادة التحميل المباشر: {error}"
+      "copyFailed": "تعذّر تجهيز الإضافة لإعادة التحميل المباشر: {error}",
+      "revoked": "أُزيلت من المتجر"
     }
   }
 }

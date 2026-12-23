@@ -9,7 +9,7 @@ Dropdown {
     property var plugin: null
     property string settingKey: ""
     property var values: []
-    property string defaultValue: ""
+    property var defaultValue: undefined
     readonly property bool bound: plugin !== null && settingKey !== ""
     readonly property var storedValues: values.length > 0 ? values : options
 
@@ -33,6 +33,7 @@ Dropdown {
 
     onPluginChanged: load()
     onSettingKeyChanged: load()
+    onStoredValuesChanged: load()
     onValueChanged: function(index) {
         if (bound) plugin.setSetting(settingKey, storedValues[index]);
     }

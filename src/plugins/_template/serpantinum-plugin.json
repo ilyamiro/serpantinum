@@ -4,88 +4,36 @@
   "name": "@name",
   "version": "0.1.0",
   "description": "@description",
-  "authors": [
-    "Serpantinum"
-  ],
+  "authors": ["your name"],
   "license": "MIT",
   "api": 1,
-  "icon": "󰏗",
+  "icon": "󰐕",
   "i18n": "i18n",
-  "permissions": [
-    "system"
-  ],
   "main": "Main.qml",
   "contributes": {
     "barModules": [
-      {
-        "id": "clock",
-        "name": "@bar_name",
-        "icon": "󰥔",
-        "face": "BarClock.qml"
-      }
+      { "id": "counter", "name": "@name", "icon": "󰐕", "face": "BarCounter.qml" }
+    ],
+    "popups": [
+      { "id": "counter", "file": "CounterPopup.qml", "width": 280, "height": 180, "anchor": "bar" }
     ],
     "widgets": [
       {
-        "id": "stats",
-        "name": "@widget_name",
-        "icon": "󰍛",
-        "category": "system",
-        "defaultWidth": 260,
-        "defaultHeight": 120,
-        "variants": {
-          "default": {
-            "file": "WidgetStats.qml",
-            "label": "@widget_default"
-          }
-        },
-        "defaultVariant": "default"
-      }
-    ],
-    "windows": [
-      {
-        "id": "panel",
-        "file": "Panel.qml",
-        "autostart": false,
-        "perScreen": false
-      }
-    ],
-    "popups": [
-      {
-        "id": "stats",
-        "file": "StatsPopup.qml",
-        "width": 320,
-        "height": 200,
-        "anchor": "bar"
-      }
-    ],
-    "launcher": [
-      {
-        "id": "items",
-        "name": "@launcher_name",
-        "icon": "󰎞",
-        "prefix": "t ",
-        "file": "TemplateProvider.qml",
-        "global": false
-      }
-    ],
-    "quickActions": [
-      {
         "id": "counter",
-        "name": "@qa_name",
+        "name": "@name",
         "icon": "󰐕",
-        "file": "CounterTab.qml"
+        "category": "info",
+        "file": "CounterWidget.qml",
+        "defaultWidth": 220,
+        "defaultHeight": 140,
+        "settings": [
+          { "key": "showTitle", "type": "switch", "label": "@set_show_title", "default": true }
+        ]
       }
     ],
-    "menuItems": [
-      {
-        "id": "panel",
-        "name": "@menu_name",
-        "icon": "󰍜",
-        "action": {
-          "window": "panel"
-        }
-      }
-    ],
-    "settings": "Settings.qml"
+    "settings": [
+      { "key": "title", "type": "text", "label": "@set_title", "description": "@set_title_desc", "default": "" },
+      { "key": "step", "type": "number", "label": "@set_step", "default": 1, "min": 1, "max": 10, "step": 1 }
+    ]
   }
 }

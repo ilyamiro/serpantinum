@@ -1030,6 +1030,12 @@
           "button": "Nút tô màu riêng cho từng thiết bị",
           "pill": "Cả hai biểu tượng trong một viên thuốc tô màu"
         }
+      },
+      "plugin": {
+        "style": {
+          "title": "Kiểu dáng",
+          "desc": "Chọn giao diện cho mô-đun này"
+        }
       }
     },
     "theme": {
@@ -1653,24 +1659,18 @@
     },
     "plugins": {
       "install": {
-        "title": "Cài đặt plugin",
-        "desc": "Nhập kho GitHub dưới dạng owner/repo hoặc owner/repo@ref",
-        "placeholder": "owner/repo",
         "button": "Cài đặt",
-        "confirm": "Xác nhận",
         "cancel": "Hủy",
         "permissions": "Plugin này yêu cầu quyền truy cập vào",
         "no_permissions": "Plugin này không yêu cầu quyền nào",
         "failed": "Không thể đọc plugin",
-        "inspecting": "Đang đọc thông tin plugin...",
-        "installing": "Đang cài đặt plugin...",
-        "retry": "Thử lại"
+        "installing": "Đang cài đặt plugin..."
       },
       "installed": {
         "title": "Plugin đã cài",
         "count": "Đã cài {count}",
         "empty": "Chưa cài plugin nào",
-        "empty_hint": "Cài đặt plugin từ GitHub ở trên hoặc duyệt kho đăng ký",
+        "empty_marketplace": "Tìm plugin trong chợ",
         "browse": "Duyệt plugin",
         "filter": "Lọc plugin đã cài đặt"
       },
@@ -1683,9 +1683,6 @@
       },
       "source": {
         "bundled": "Đi kèm",
-        "github": "GitHub",
-        "url": "URL Git",
-        "link": "Thư mục cục bộ",
         "nix": "Nix"
       },
       "problems_count": "{count} vấn đề",
@@ -1696,9 +1693,9 @@
         "paused_notice": "Tất cả plugin đang tạm dừng",
         "reenable": "Bật lại"
       },
-      "repo": "Kho",
-      "commit": "Commit",
       "problems": "Vấn đề",
+      "revoked_notice": "Không được tải, plugin này đã bị thu hồi",
+      "unchecked_notice": "Chưa được Serpantinum kiểm tra. Chỉ có thể cập nhật từ terminal",
       "permissions": "Quyền",
       "unknown_permission": "Quyền không xác định",
       "reload": "Tải lại",
@@ -1713,22 +1710,15 @@
         "search": "Tìm plugin",
         "refresh": "Làm mới",
         "loading": "Đang tải sổ đăng ký",
+        "stale": "Không thể làm mới, đang hiển thị danh sách đã lưu gần nhất",
         "empty": "Chưa có plugin nào trong sổ đăng ký",
         "no_results": "Không có plugin nào khớp với tìm kiếm",
+        "empty_marketplace_hint": "Kiểm tra kết nối và thử làm mới",
         "installed": "Đã cài",
-        "source_count": "{count} plugin",
-        "sources_title": "Nguồn sổ đăng ký",
-        "sources_desc": "Nơi danh sách plugin được lấy",
-        "builtin": "Tích hợp sẵn",
-        "add_title": "Thêm sổ đăng ký",
-        "add_desc": "Đường dẫn tới tệp JSON, hoặc kho GitHub có registry.json ở thư mục gốc",
-        "add_button": "Thêm",
-        "add_placeholder": "owner/repo",
         "all_tags": "Tất cả",
-        "empty_hint": "Thêm nguồn đăng ký bên dưới hoặc cài đặt plugin từ GitHub",
         "no_results_hint": "Thử từ khóa khác hoặc xóa bộ lọc đang chọn",
         "clear_filters": "Xóa bộ lọc",
-        "install_github": "Cài từ GitHub"
+        "terminal_hint": "Plugin ngoài chợ có thể được cài từ terminal bằng serpantinum plugin install owner/repo, bạn tự chịu rủi ro"
       },
       "contributions": "Cung cấp",
       "contrib": {
@@ -1742,7 +1732,27 @@
         "ipc": "Phương thức IPC"
       },
       "managed_nix": "Do Nix quản lý",
-      "live_reload": "Tải lại trực tiếp"
+      "live_reload": "Tải lại trực tiếp",
+      "badge": {
+        "checked": "Đã kiểm tra",
+        "local": "Cục bộ",
+        "unchecked": "Chưa kiểm tra",
+        "revoked": "Đã thu hồi"
+      },
+      "popup": {
+        "title": "Cài đặt plugin này?",
+        "update_title": "Cập nhật plugin này?",
+        "already": "Plugin này đã được cài đặt",
+        "done": "Đã cài đặt plugin",
+        "checked": "Đã được Serpantinum kiểm tra",
+        "adds": "Những gì được thêm",
+        "no_sandbox": "Plugin không chạy trong sandbox. Chúng chạy với toàn bộ quyền truy cập của bạn, và việc tắt một quyền chỉ tắt chức năng hỗ trợ tương ứng của shell.",
+        "open_settings": "Mở cài đặt",
+        "close": "Đóng",
+        "failed": "Không thể cài đặt plugin",
+        "not_approved": "Ở đây chỉ có thể cài plugin từ chợ",
+        "revoked": "Plugin này đã bị thu hồi khỏi chợ"
+      }
     }
   },
   "sysnotif": {
@@ -2803,11 +2813,10 @@
     "plugin": {
       "desc": "Cài đặt, quản lý và phát triển plugin",
       "help": {
-        "usage": "Cách dùng: serpantinum plugin <lệnh> [đối số...]",
         "description": "Cài đặt, quản lý và phát triển plugin của shell.",
         "list": "Liệt kê plugin đã cài và đi kèm",
         "info": "Hiển thị chi tiết của một plugin",
-        "install": "Cài đặt plugin từ GitHub (owner/repo[@ref])",
+        "install": "Cài đặt plugin bằng id trong chợ, owner/repo[@ref] hoặc URL GitHub",
         "update": "Cập nhật plugin hoặc kiểm tra bản cập nhật",
         "remove": "Gỡ bỏ một plugin (--purge cũng xóa dữ liệu của nó)",
         "enable": "Bật một plugin",
@@ -2820,8 +2829,8 @@
         "validate": "Kiểm tra thư mục plugin xem có vấn đề không",
         "new": "Tạo plugin từ mẫu",
         "logs": "Hiển thị nhật ký của plugin",
-        "search": "Tìm trong sổ đăng ký plugin",
-        "registry": "Liệt kê, thêm hoặc xóa nguồn sổ đăng ký",
+        "search": "Tìm kiếm trong chợ plugin",
+        "unchecked_note": "Plugin ngoài chợ không được Serpantinum kiểm tra và yêu cầu bạn xác nhận hai lần.",
         "popup": "Mở, đóng hoặc chuyển đổi cửa sổ bật lên của plugin"
       },
       "core_missing": "Không tìm thấy serpantinum-core.",
@@ -2830,6 +2839,7 @@
       "col_version": "Phiên bản",
       "col_source": "Nguồn",
       "col_enabled": "Đã bật",
+      "col_status": "Trạng thái",
       "yes": "có",
       "no": "không",
       "label_name": "Tên",
@@ -2839,6 +2849,8 @@
       "label_repo": "Kho",
       "label_ref": "Ref",
       "label_commit": "Commit",
+      "label_current_commit": "Commit hiện tại",
+      "label_new_commit": "Commit mới",
       "label_dir": "Thư mục",
       "label_permissions": "Quyền:",
       "label_problems": "Vấn đề:",
@@ -2846,10 +2858,23 @@
       "label_warnings": "Cảnh báo:",
       "granted": "đã cấp",
       "revoked": "đã thu hồi",
+      "status_checked": "đã kiểm tra",
+      "status_unchecked": "chưa kiểm tra",
+      "status_local": "cục bộ",
+      "status_revoked": "đã thu hồi: {REASON}",
       "not_found": "Không tìm thấy plugin '{ID}'.",
       "validation_failed": "Plugin không vượt qua bước xác thực:",
       "permissions_none": "Plugin này không yêu cầu quyền nào.",
       "confirm": "Cài đặt plugin này?",
+      "checked_notice": "Đã được Serpantinum kiểm tra tại commit này.",
+      "checked_available": "Có phiên bản đã được Serpantinum kiểm tra ({REPO}). Để cài đặt: serpantinum plugin install {ID}",
+      "unchecked_title": "CẢNH BÁO: đây là plugin của bên thứ ba và chưa được Serpantinum kiểm tra.",
+      "unchecked_review": "Không ai ở Serpantinum đã xem xét mã này.",
+      "unchecked_access": "Plugin không chạy trong sandbox và chạy với toàn bộ quyền truy cập của bạn, vì vậy plugin này có thể chứa mã độc, đọc hoặc xóa tệp của bạn, hoặc đánh cắp mật khẩu của bạn.",
+      "unchecked_responsibility": "Bạn hoàn toàn chịu trách nhiệm về mọi điều xảy ra.",
+      "unchecked_continue": "Gõ yes để tiếp tục:",
+      "unchecked_sure": "Bạn có chắc muốn thực hiện việc này không? Gõ yes để cài đặt {REPO}:",
+      "unchecked_no_terminal": "Plugin này chưa được Serpantinum kiểm tra. Chỉ có thể cài đặt hoặc cập nhật nó từ terminal, nơi bạn có thể tự xác nhận.",
       "aborted": "Đã hủy cài đặt.",
       "installed": "Đã cài {NAME} {VERSION} ({ID}).",
       "enabled": "Đã bật {ID}.",
@@ -2859,6 +2884,7 @@
       "unlinked": "Đã hủy liên kết {ID}.",
       "updates_none": "Tất cả plugin đã được cập nhật.",
       "update_available": "{ID}: có bản cập nhật ({CURRENT} -> {LATEST})",
+      "update_unchecked": "{ID}: có mã mới hơn chưa được kiểm tra ({CURRENT} -> {LATEST}). Để cập nhật: serpantinum plugin update {ID}",
       "updated": "Đã cập nhật {ID} lên {VERSION}.",
       "update_failed": "Không thể cập nhật {ID}: {ERROR}",
       "valid": "Plugin hợp lệ: {ID} {VERSION}",
@@ -2873,12 +2899,8 @@
       "no_logs": "Chưa có nhật ký cho {ID}.",
       "search_none": "Không tìm thấy plugin.",
       "col_installed": "Đã cài",
-      "registry_error": "Không thể đọc sổ đăng ký {SOURCE}: {ERROR}",
-      "registry_builtin": "tích hợp sẵn",
-      "registry_added": "Đã thêm sổ đăng ký {SOURCE}.",
-      "registry_removed": "Đã xóa sổ đăng ký {SOURCE}.",
-      "registry_exists": "Sổ đăng ký {SOURCE} đã được thêm.",
-      "registry_missing": "Sổ đăng ký {SOURCE} không có trong danh sách.",
+      "registry_stale": "Không thể làm mới chợ, đang hiển thị danh sách đã lưu gần nhất.",
+      "registry_error": "Không thể tải chợ plugin: {ERROR}",
       "label_contributes": "Cung cấp:"
     }
   },
@@ -3417,7 +3439,8 @@
       "manifestMissing": "Thiếu manifest",
       "newerApi": "Cần Serpantinum phiên bản mới hơn",
       "unknownContribution": "Đóng góp không được hỗ trợ: {name}",
-      "copyFailed": "Không thể chuẩn bị plugin để tải lại trực tiếp: {error}"
+      "copyFailed": "Không thể chuẩn bị plugin để tải lại trực tiếp: {error}",
+      "revoked": "Đã bị gỡ khỏi chợ"
     }
   }
 }

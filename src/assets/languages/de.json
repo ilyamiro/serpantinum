@@ -1030,6 +1030,12 @@
           "button": "Eigene gefüllte Schaltfläche für jedes Gerät",
           "pill": "Beide Symbole in einer gefüllten Pille"
         }
+      },
+      "plugin": {
+        "style": {
+          "title": "Stil",
+          "desc": "Wähle das Aussehen dieses Moduls"
+        }
       }
     },
     "theme": {
@@ -1654,24 +1660,18 @@
     },
     "plugins": {
       "install": {
-        "title": "Plugin installieren",
-        "desc": "GitHub-Repository als owner/repo oder owner/repo@ref eingeben",
-        "placeholder": "owner/repo",
         "button": "Installieren",
-        "confirm": "Bestätigen",
         "cancel": "Abbrechen",
         "permissions": "Dieses Plugin fragt Zugriff an auf",
         "no_permissions": "Dieses Plugin benötigt keine Berechtigungen",
         "failed": "Das Plugin konnte nicht gelesen werden",
-        "inspecting": "Plugin-Details werden gelesen...",
-        "installing": "Plugin wird installiert...",
-        "retry": "Erneut versuchen"
+        "installing": "Plugin wird installiert..."
       },
       "installed": {
         "title": "Installierte Plugins",
         "count": "{count} installiert",
         "empty": "Noch keine Plugins installiert",
-        "empty_hint": "Installiere oben ein Plugin von GitHub oder durchsuche die Registry",
+        "empty_marketplace": "Plugins findest du im Marktplatz",
         "browse": "Plugins durchsuchen",
         "filter": "Installierte Plugins filtern"
       },
@@ -1684,9 +1684,6 @@
       },
       "source": {
         "bundled": "Mitgeliefert",
-        "github": "GitHub",
-        "url": "Git-URL",
-        "link": "Lokaler Ordner",
         "nix": "Nix"
       },
       "problems_count": "{count} Probleme",
@@ -1697,9 +1694,9 @@
         "paused_notice": "Alle Plugins sind pausiert",
         "reenable": "Wieder aktivieren"
       },
-      "repo": "Repository",
-      "commit": "Commit",
       "problems": "Probleme",
+      "revoked_notice": "Nicht geladen, dieses Plugin wurde widerrufen",
+      "unchecked_notice": "Nicht von Serpantinum geprüft. Es kann nur im Terminal aktualisiert werden",
       "permissions": "Berechtigungen",
       "unknown_permission": "Unbekannte Berechtigung",
       "reload": "Neu laden",
@@ -1714,22 +1711,15 @@
         "search": "Plugins suchen",
         "refresh": "Aktualisieren",
         "loading": "Verzeichnis wird geladen",
+        "stale": "Aktualisierung fehlgeschlagen, die zuletzt gespeicherte Liste wird angezeigt",
         "empty": "Noch keine Plugins im Verzeichnis",
         "no_results": "Keine Plugins entsprechen deiner Suche",
+        "empty_marketplace_hint": "Prüfe deine Verbindung und versuche zu aktualisieren",
         "installed": "Installiert",
-        "source_count": "{count} Plugins",
-        "sources_title": "Verzeichnisquellen",
-        "sources_desc": "Woher die Plugin-Liste stammt",
-        "builtin": "Integriert",
-        "add_title": "Verzeichnis hinzufügen",
-        "add_desc": "Ein Pfad zu einer JSON-Datei oder ein GitHub-Repository mit einer registry.json im Hauptverzeichnis",
-        "add_button": "Hinzufügen",
-        "add_placeholder": "owner/repo",
         "all_tags": "Alle",
-        "empty_hint": "Füge unten eine Registry-Quelle hinzu oder installiere ein Plugin von GitHub",
         "no_results_hint": "Versuche einen anderen Suchbegriff oder setze den aktiven Filter zurück",
         "clear_filters": "Filter zurücksetzen",
-        "install_github": "Von GitHub installieren"
+        "terminal_hint": "Plugins außerhalb des Marktplatzes können auf eigene Gefahr im Terminal mit serpantinum plugin install owner/repo installiert werden"
       },
       "contributions": "Stellt bereit",
       "contrib": {
@@ -1743,7 +1733,27 @@
         "ipc": "IPC-Methoden"
       },
       "managed_nix": "Von Nix verwaltet",
-      "live_reload": "Live-Reload"
+      "live_reload": "Live-Reload",
+      "badge": {
+        "checked": "Geprüft",
+        "local": "Lokal",
+        "unchecked": "Ungeprüft",
+        "revoked": "Widerrufen"
+      },
+      "popup": {
+        "title": "Dieses Plugin installieren?",
+        "update_title": "Dieses Plugin aktualisieren?",
+        "already": "Dieses Plugin ist bereits installiert",
+        "done": "Plugin installiert",
+        "checked": "Von Serpantinum geprüft",
+        "adds": "Was es hinzufügt",
+        "no_sandbox": "Plugins laufen nicht in einer Sandbox. Sie haben deinen vollen Zugriff, und das Abschalten einer Berechtigung deaktiviert nur die entsprechende Hilfsfunktion der Shell.",
+        "open_settings": "Einstellungen öffnen",
+        "close": "Schließen",
+        "failed": "Das Plugin konnte nicht installiert werden",
+        "not_approved": "Hier können nur Plugins aus dem Marktplatz installiert werden",
+        "revoked": "Dieses Plugin wurde im Marktplatz widerrufen"
+      }
     }
   },
   "sysnotif": {
@@ -2804,11 +2814,10 @@
     "plugin": {
       "desc": "Plugins installieren, verwalten und entwickeln",
       "help": {
-        "usage": "Verwendung: serpantinum plugin <Befehl> [Argumente...]",
         "description": "Shell-Plugins installieren, verwalten und entwickeln.",
         "list": "Installierte und mitgelieferte Plugins auflisten",
         "info": "Details eines Plugins anzeigen",
-        "install": "Ein Plugin von GitHub installieren (owner/repo[@ref])",
+        "install": "Ein Plugin per Marktplatz-ID, owner/repo[@ref] oder GitHub-URL installieren",
         "update": "Plugins aktualisieren oder nach Updates suchen",
         "remove": "Ein Plugin entfernen (--purge löscht auch seine Daten)",
         "enable": "Ein Plugin aktivieren",
@@ -2821,8 +2830,8 @@
         "validate": "Einen Plugin-Ordner auf Probleme prüfen",
         "new": "Ein Plugin aus der Vorlage erstellen",
         "logs": "Das Protokoll eines Plugins anzeigen",
-        "search": "Das Plugin-Verzeichnis durchsuchen",
-        "registry": "Verzeichnisquellen auflisten, hinzufügen oder entfernen",
+        "search": "Den Plugin-Marktplatz durchsuchen",
+        "unchecked_note": "Plugins außerhalb des Marktplatzes werden nicht von Serpantinum geprüft und müssen zweimal bestätigt werden.",
         "popup": "Ein Plugin-Popup öffnen, schließen oder umschalten"
       },
       "core_missing": "serpantinum-core wurde nicht gefunden.",
@@ -2831,6 +2840,7 @@
       "col_version": "Version",
       "col_source": "Quelle",
       "col_enabled": "Aktiviert",
+      "col_status": "Status",
       "yes": "ja",
       "no": "nein",
       "label_name": "Name",
@@ -2840,6 +2850,8 @@
       "label_repo": "Repository",
       "label_ref": "Ref",
       "label_commit": "Commit",
+      "label_current_commit": "Aktueller Commit",
+      "label_new_commit": "Neuer Commit",
       "label_dir": "Verzeichnis",
       "label_permissions": "Berechtigungen:",
       "label_problems": "Probleme:",
@@ -2847,10 +2859,23 @@
       "label_warnings": "Warnungen:",
       "granted": "erteilt",
       "revoked": "entzogen",
+      "status_checked": "geprüft",
+      "status_unchecked": "ungeprüft",
+      "status_local": "lokal",
+      "status_revoked": "widerrufen: {REASON}",
       "not_found": "Plugin '{ID}' wurde nicht gefunden.",
       "validation_failed": "Das Plugin hat die Prüfung nicht bestanden:",
       "permissions_none": "Dieses Plugin benötigt keine Berechtigungen.",
       "confirm": "Dieses Plugin installieren?",
+      "checked_notice": "Von Serpantinum bei diesem Commit geprüft.",
+      "checked_available": "Es gibt eine von Serpantinum geprüfte Version ({REPO}). Zum Installieren: serpantinum plugin install {ID}",
+      "unchecked_title": "WARNUNG: Dieses Plugin stammt von Dritten und wurde nicht von Serpantinum geprüft.",
+      "unchecked_review": "Niemand von Serpantinum hat diesen Code überprüft.",
+      "unchecked_access": "Plugins laufen nicht in einer Sandbox und haben deinen vollen Zugriff. Es kann also Schadcode enthalten, der deine Dateien lesen oder löschen oder deine Passwörter stehlen könnte.",
+      "unchecked_responsibility": "Du übernimmst die volle Verantwortung für alles, was passiert.",
+      "unchecked_continue": "Gib zum Fortfahren yes ein:",
+      "unchecked_sure": "Bist du sicher, dass du das wirklich tun willst? Gib yes ein, um {REPO} zu installieren:",
+      "unchecked_no_terminal": "Dieses Plugin wurde nicht von Serpantinum geprüft. Es kann nur in einem Terminal installiert oder aktualisiert werden, wo du es selbst bestätigen kannst.",
       "aborted": "Installation abgebrochen.",
       "installed": "{NAME} {VERSION} ({ID}) installiert.",
       "enabled": "{ID} aktiviert.",
@@ -2860,6 +2885,7 @@
       "unlinked": "Verknüpfung von {ID} aufgehoben.",
       "updates_none": "Alle Plugins sind aktuell.",
       "update_available": "{ID}: Update verfügbar ({CURRENT} -> {LATEST})",
+      "update_unchecked": "{ID}: neuerer ungeprüfter Code ({CURRENT} -> {LATEST}). Zum Aktualisieren: serpantinum plugin update {ID}",
       "updated": "{ID} auf {VERSION} aktualisiert.",
       "update_failed": "{ID} konnte nicht aktualisiert werden: {ERROR}",
       "valid": "Gültiges Plugin: {ID} {VERSION}",
@@ -2874,12 +2900,8 @@
       "no_logs": "Für {ID} gibt es noch kein Protokoll.",
       "search_none": "Keine Plugins gefunden.",
       "col_installed": "Installiert",
-      "registry_error": "Verzeichnis {SOURCE} konnte nicht gelesen werden: {ERROR}",
-      "registry_builtin": "integriert",
-      "registry_added": "Verzeichnis {SOURCE} hinzugefügt.",
-      "registry_removed": "Verzeichnis {SOURCE} entfernt.",
-      "registry_exists": "Verzeichnis {SOURCE} wurde bereits hinzugefügt.",
-      "registry_missing": "Verzeichnis {SOURCE} steht nicht in der Liste.",
+      "registry_stale": "Der Marktplatz konnte nicht aktualisiert werden, die zuletzt gespeicherte Liste wird angezeigt.",
+      "registry_error": "Der Marktplatz konnte nicht geladen werden: {ERROR}",
       "label_contributes": "Stellt bereit:"
     }
   },
@@ -3418,7 +3440,8 @@
       "manifestMissing": "Manifest fehlt",
       "newerApi": "Erfordert ein neueres Serpantinum",
       "unknownContribution": "Nicht unterstützter Beitrag: {name}",
-      "copyFailed": "Das Plugin konnte nicht für das Live-Neuladen vorbereitet werden: {error}"
+      "copyFailed": "Das Plugin konnte nicht für das Live-Neuladen vorbereitet werden: {error}",
+      "revoked": "Aus dem Marktplatz entfernt"
     }
   }
 }

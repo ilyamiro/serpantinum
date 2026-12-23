@@ -1030,6 +1030,12 @@
           "button": "Un botón relleno para cada dispositivo",
           "pill": "Ambos iconos en una sola píldora rellena"
         }
+      },
+      "plugin": {
+        "style": {
+          "title": "Estilo",
+          "desc": "Elige la apariencia visual de este módulo"
+        }
       }
     },
     "theme": {
@@ -1654,24 +1660,18 @@
     },
     "plugins": {
       "install": {
-        "title": "Instalar plugin",
-        "desc": "Introduce un repositorio de GitHub como owner/repo o owner/repo@ref",
-        "placeholder": "owner/repo",
         "button": "Instalar",
-        "confirm": "Confirmar",
         "cancel": "Cancelar",
         "permissions": "Este plugin solicita acceso a",
         "no_permissions": "Este plugin no solicita permisos",
         "failed": "No se pudo leer el plugin",
-        "inspecting": "Leyendo detalles del plugin...",
-        "installing": "Instalando plugin...",
-        "retry": "Intentar de nuevo"
+        "installing": "Instalando plugin..."
       },
       "installed": {
         "title": "Plugins instalados",
         "count": "{count} instalados",
         "empty": "Aún no hay plugins instalados",
-        "empty_hint": "Instala un plugin desde GitHub arriba o explora el registro",
+        "empty_marketplace": "Encuentra plugins en el mercado",
         "browse": "Explorar plugins",
         "filter": "Filtrar plugins instalados"
       },
@@ -1684,9 +1684,6 @@
       },
       "source": {
         "bundled": "Incluido",
-        "github": "GitHub",
-        "url": "URL de Git",
-        "link": "Carpeta local",
         "nix": "Nix"
       },
       "problems_count": "{count} problemas",
@@ -1697,9 +1694,9 @@
         "paused_notice": "Todos los plugins están pausados",
         "reenable": "Reactivar"
       },
-      "repo": "Repositorio",
-      "commit": "Commit",
       "problems": "Problemas",
+      "revoked_notice": "No se ha cargado, este plugin fue revocado",
+      "unchecked_notice": "Serpantinum no lo ha revisado. Solo se puede actualizar desde la terminal",
       "permissions": "Permisos",
       "unknown_permission": "Permiso desconocido",
       "reload": "Recargar",
@@ -1714,22 +1711,15 @@
         "search": "Buscar plugins",
         "refresh": "Actualizar",
         "loading": "Cargando el registro",
+        "stale": "No se pudo actualizar, se muestra la última lista guardada",
         "empty": "Aún no hay plugins en el registro",
         "no_results": "Ningún plugin coincide con tu búsqueda",
+        "empty_marketplace_hint": "Comprueba tu conexión e intenta actualizar",
         "installed": "Instalado",
-        "source_count": "{count} plugins",
-        "sources_title": "Fuentes del registro",
-        "sources_desc": "De dónde viene la lista de plugins",
-        "builtin": "Integrada",
-        "add_title": "Añadir un registro",
-        "add_desc": "Una ruta a un archivo JSON, o un repositorio de GitHub con un registry.json en su raíz",
-        "add_button": "Añadir",
-        "add_placeholder": "owner/repo",
         "all_tags": "Todos",
-        "empty_hint": "Agrega una fuente de registro abajo o instala un plugin desde GitHub",
         "no_results_hint": "Prueba con otro término de búsqueda o limpia el filtro activo",
         "clear_filters": "Limpiar filtros",
-        "install_github": "Instalar desde GitHub"
+        "terminal_hint": "Los plugins que no están en el mercado se pueden instalar desde la terminal con serpantinum plugin install owner/repo, bajo tu propia responsabilidad"
       },
       "contributions": "Aporta",
       "contrib": {
@@ -1743,7 +1733,27 @@
         "ipc": "Métodos IPC"
       },
       "managed_nix": "Gestionado por Nix",
-      "live_reload": "Recarga en vivo"
+      "live_reload": "Recarga en vivo",
+      "badge": {
+        "checked": "Revisado",
+        "local": "Local",
+        "unchecked": "Sin revisar",
+        "revoked": "Revocado"
+      },
+      "popup": {
+        "title": "¿Instalar este plugin?",
+        "update_title": "¿Actualizar este plugin?",
+        "already": "Este plugin ya está instalado",
+        "done": "Plugin instalado",
+        "checked": "Revisado por Serpantinum",
+        "adds": "Lo que añade",
+        "no_sandbox": "Los plugins no se ejecutan en un entorno aislado. Tienen todos tus permisos de acceso, y desactivar un permiso solo desactiva la función auxiliar del shell correspondiente.",
+        "open_settings": "Abrir ajustes",
+        "close": "Cerrar",
+        "failed": "No se pudo instalar el plugin",
+        "not_approved": "Aquí solo se pueden instalar plugins del mercado",
+        "revoked": "Este plugin fue revocado del mercado"
+      }
     }
   },
   "sysnotif": {
@@ -2804,11 +2814,10 @@
     "plugin": {
       "desc": "Instalar, gestionar y desarrollar plugins",
       "help": {
-        "usage": "Uso: serpantinum plugin <comando> [argumentos...]",
         "description": "Instala, gestiona y desarrolla plugins del shell.",
         "list": "Listar los plugins instalados e incluidos",
         "info": "Mostrar los detalles de un plugin",
-        "install": "Instalar un plugin desde GitHub (owner/repo[@ref])",
+        "install": "Instalar un plugin por id del mercado, owner/repo[@ref] o URL de GitHub",
         "update": "Actualizar plugins o buscar actualizaciones",
         "remove": "Quitar un plugin (--purge también borra sus datos)",
         "enable": "Activar un plugin",
@@ -2821,8 +2830,8 @@
         "validate": "Comprobar si una carpeta de plugin tiene problemas",
         "new": "Crear un plugin a partir de la plantilla",
         "logs": "Mostrar el registro de un plugin",
-        "search": "Buscar en el registro de plugins",
-        "registry": "Listar, añadir o quitar fuentes del registro",
+        "search": "Buscar en el mercado de plugins",
+        "unchecked_note": "Serpantinum no revisa los plugins que no están en el mercado, y para ellos pide confirmar dos veces.",
         "popup": "Abrir, cerrar o alternar una ventana emergente de plugin"
       },
       "core_missing": "No se encontró serpantinum-core.",
@@ -2831,6 +2840,7 @@
       "col_version": "Versión",
       "col_source": "Origen",
       "col_enabled": "Activado",
+      "col_status": "Estado",
       "yes": "sí",
       "no": "no",
       "label_name": "Nombre",
@@ -2840,6 +2850,8 @@
       "label_repo": "Repositorio",
       "label_ref": "Ref",
       "label_commit": "Commit",
+      "label_current_commit": "Commit actual",
+      "label_new_commit": "Commit nuevo",
       "label_dir": "Directorio",
       "label_permissions": "Permisos:",
       "label_problems": "Problemas:",
@@ -2847,10 +2859,23 @@
       "label_warnings": "Advertencias:",
       "granted": "concedido",
       "revoked": "revocado",
+      "status_checked": "revisado",
+      "status_unchecked": "sin revisar",
+      "status_local": "local",
+      "status_revoked": "revocado: {REASON}",
       "not_found": "No se encontró el plugin '{ID}'.",
       "validation_failed": "El plugin no superó la validación:",
       "permissions_none": "Este plugin no solicita permisos.",
       "confirm": "¿Instalar este plugin?",
+      "checked_notice": "Revisado por Serpantinum en este commit.",
+      "checked_available": "Existe una versión revisada por Serpantinum ({REPO}). Para instalarla: serpantinum plugin install {ID}",
+      "unchecked_title": "ADVERTENCIA: este plugin es de terceros y Serpantinum no lo ha revisado.",
+      "unchecked_review": "Nadie de Serpantinum ha revisado este código.",
+      "unchecked_access": "Los plugins no se ejecutan en un entorno aislado y tienen todos tus permisos de acceso, así que puede contener código malicioso y podría leer o borrar tus archivos o robar tus contraseñas.",
+      "unchecked_responsibility": "Asumes toda la responsabilidad de lo que pueda pasar.",
+      "unchecked_continue": "Escribe yes para continuar:",
+      "unchecked_sure": "¿Seguro que quieres seguir adelante? Escribe yes para instalar {REPO}:",
+      "unchecked_no_terminal": "Serpantinum no ha revisado este plugin. Solo se puede instalar o actualizar desde una terminal, donde puedes confirmarlo tú mismo.",
       "aborted": "Instalación cancelada.",
       "installed": "Instalado {NAME} {VERSION} ({ID}).",
       "enabled": "{ID} activado.",
@@ -2860,6 +2885,7 @@
       "unlinked": "{ID} desenlazado.",
       "updates_none": "Todos los plugins están actualizados.",
       "update_available": "{ID}: actualización disponible ({CURRENT} -> {LATEST})",
+      "update_unchecked": "{ID}: hay código más reciente sin revisar ({CURRENT} -> {LATEST}). Para actualizarlo: serpantinum plugin update {ID}",
       "updated": "{ID} actualizado a {VERSION}.",
       "update_failed": "No se pudo actualizar {ID}: {ERROR}",
       "valid": "Plugin válido: {ID} {VERSION}",
@@ -2874,12 +2900,8 @@
       "no_logs": "Aún no hay registro para {ID}.",
       "search_none": "No se encontraron plugins.",
       "col_installed": "Instalado",
-      "registry_error": "No se pudo leer el registro {SOURCE}: {ERROR}",
-      "registry_builtin": "integrada",
-      "registry_added": "Registro {SOURCE} añadido.",
-      "registry_removed": "Registro {SOURCE} quitado.",
-      "registry_exists": "El registro {SOURCE} ya está añadido.",
-      "registry_missing": "El registro {SOURCE} no está en la lista.",
+      "registry_stale": "No se pudo actualizar el mercado, se muestra la última lista guardada.",
+      "registry_error": "No se pudo cargar el mercado: {ERROR}",
       "label_contributes": "Aporta:"
     }
   },
@@ -3418,7 +3440,8 @@
       "manifestMissing": "Falta el manifiesto",
       "newerApi": "Requiere una versión más reciente de Serpantinum",
       "unknownContribution": "Contribución no admitida: {name}",
-      "copyFailed": "No se pudo preparar el plugin para la recarga en vivo: {error}"
+      "copyFailed": "No se pudo preparar el plugin para la recarga en vivo: {error}",
+      "revoked": "Retirado del mercado"
     }
   }
 }

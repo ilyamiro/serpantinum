@@ -413,7 +413,9 @@ Variants {
 
             property int hoveredBars: 0
 
-            readonly property var tabModules: [
+            readonly property var tabModules: PluginManager.quickActionTabs.length === 0 ? builtinTabModules : builtinTabModules.concat(PluginManager.quickActionTabs.map(t => ({ id: t.key, source: t.url, name: t.name, icon: t.icon, eager: false, tabId: t.id })))
+
+            readonly property var builtinTabModules: [
                 { id: "draw", source: "actions/DrawAction.qml", labelKey: "quickactions.tabs.draw", icon: "󰽉", eager: false },
                 { id: "system", source: "actions/SystemUsage.qml", labelKey: "quickactions.tabs.system", icon: "󰍛", eager: false },
                 { id: "timer", source: "actions/Timer.qml", labelKey: "quickactions.tabs.timer", icon: "󰔛", eager: true },
@@ -423,9 +425,13 @@ Variants {
 
             property int tabCount: Math.max(1, tabModules.length)
 
+            onTabCountChanged: {
+                if (activeIndex >= tabCount) activeIndex = 0;
+            }
+
             function getTabInfo(index) {
                 let mod = (index >= 0 && index < tabModules.length) ? tabModules[index] : null;
-                if (mod) return { name: I18n.t(mod.labelKey), icon: mod.icon };
+                if (mod) return { name: mod.tabId !== undefined ? mod.name : I18n.t(mod.labelKey), icon: mod.icon };
                 return { name: I18n.t("quickactions.tabs.tab"), icon: "󰍜" };
             }
 
@@ -476,7 +482,7 @@ Variants {
                 let tabIndex = fallbackIndex !== undefined ? fallbackIndex : 0;
                 for (let i = 0; i < floatingWidget.tabModules.length; i++) {
                     let mod = floatingWidget.tabModules[i];
-                    if (mod.id === needle || mod.source.toLowerCase().indexOf(needle) !== -1) {
+                    if (mod.id === needle || (mod.tabId === undefined && mod.source.toLowerCase().indexOf(needle) !== -1)) {
                         tabIndex = i;
                         break;
                     }
@@ -1589,11 +1595,25 @@ Variants {
                                 anchors.rightMargin: floatingWidget.s(4)
 
                                 readonly property bool isEager: Boolean(modelData.eager)
+                                readonly property bool isPluginTab: modelData.tabId !== undefined
 
                                 visible: index === floatingWidget.activeIndex && floatingWidget.expandProgress > 0.01
                                 active: isEager || floatingWidget.modulesWarm || (isCurrentTarget && floatingWidget.isExpanded)
-                                source: modelData.source
+                                source: isPluginTab ? "" : modelData.source
                                 asynchronous: !isEager
+
+                                function loadPluginTab() {
+                                    let props = PluginManager.faceProps(modelData.id);
+                                    if (!props) return;
+                                    props.tabId = modelData.tabId;
+                                    setSource(modelData.source, props);
+                                }
+
+                                onActiveChanged: {
+                                    if (!isPluginTab) return;
+                                    if (active) loadPluginTab();
+                                    else source = "";
+                                }
 
                                 property var scaleFunc: floatingWidget.s
                                 property var mochaColors: ThemeBackend
@@ -1627,12 +1647,18 @@ Variants {
                                     }
                                 }
 
-                                onLoaded: updateSizes()
+                                onLoaded: {
+                                    if (isPluginTab && item.active !== undefined) item.active = Qt.binding(() => contentLoader.visible);
+                                    updateSizes();
+                                }
                                 onIsCurrentTargetChanged: updateSizes()
                                 onModWidthChanged: updateSizes()
                                 onModExtChanged: updateSizes()
                                 onModLayoutChanged: updateSizes()
-                                Component.onCompleted: updateSizes()
+                                Component.onCompleted: {
+                                    if (isPluginTab && active) loadPluginTab();
+                                    updateSizes();
+                                }
                             }
                         }
 

@@ -181,6 +181,11 @@ GuideTab {
         }
     }
 
+    Connections {
+        target: BarModuleRegistry
+        function onPluginIdsChanged() { barTabRoot.loadModuleModels(); }
+    }
+
     function getModuleInfo(id) {
         let labels = {
             "left": I18n.t("guide.bar.modules.actions"),

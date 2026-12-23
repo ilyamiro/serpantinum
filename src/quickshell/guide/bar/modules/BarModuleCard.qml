@@ -72,6 +72,7 @@ Rectangle {
             visible: active
             sourceComponent: BarModulePreview {
                 tab: card.tab
+                moduleId: card.moduleId
                 source: BarModuleRegistry.faceFile(card.moduleId)
                 widgetComponent: card.widgetComponent
                 sideHeight: card.previewSideHeight

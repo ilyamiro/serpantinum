@@ -4,26 +4,27 @@ import qs.sdk
 PluginMain {
     id: root
 
-    property int count: 0
+    readonly property int count: plugin ? plugin.setting("count", 0) : 0
 
-    Timer {
-        interval: 1000
-        running: true
-        repeat: true
-        onTriggered: root.count++
+    function add() {
+        plugin.setSetting("count", count + plugin.setting("step"));
+    }
+
+    function reset() {
+        plugin.setSetting("count", 0);
     }
 
     Ipc {
-        function toggle() {
-            plugin.windows.toggle("panel");
+        function add() {
+            root.add();
         }
 
-        function increment(by: int) {
-            root.count += by;
+        function reset() {
+            root.reset();
         }
 
         function status(): string {
-            return plugin.t("status", "Count") + ": " + root.count;
+            return String(root.count);
         }
     }
 }
