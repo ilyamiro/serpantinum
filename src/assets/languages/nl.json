@@ -1021,13 +1021,11 @@
           "name": {
             "icon": "Pictogram",
             "button": "Knop",
-            "pill": "Pil",
-            "dot": "Stip"
+            "pill": "Pil"
           },
           "icon": "Eenvoudige pictogrammen zonder achtergrond",
           "button": "Aparte gevulde knop voor elk apparaat",
-          "pill": "Beide pictogrammen in één gevulde pil",
-          "dot": "Kleine gekleurde stip voor elk apparaat"
+          "pill": "Beide pictogrammen in één gevulde pil"
         }
       }
     },

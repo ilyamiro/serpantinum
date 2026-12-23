@@ -1021,13 +1021,11 @@
           "name": {
             "icon": "Biểu tượng",
             "button": "Nút bấm",
-            "pill": "Viên thuốc",
-            "dot": "Chấm"
+            "pill": "Viên thuốc"
           },
           "icon": "Biểu tượng đơn giản không có nền",
           "button": "Nút tô màu riêng cho từng thiết bị",
-          "pill": "Cả hai biểu tượng trong một viên thuốc tô màu",
-          "dot": "Chấm màu nhỏ cho từng thiết bị"
+          "pill": "Cả hai biểu tượng trong một viên thuốc tô màu"
         }
       }
     },

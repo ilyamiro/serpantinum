@@ -15,13 +15,12 @@ BarFaceBase {
     readonly property string privacyStyle: String(readSetting("privacyStyle", "", "icon"))
     readonly property bool isButton: privacyStyle === "button"
     readonly property bool isPill: privacyStyle === "pill"
-    readonly property bool isDot: privacyStyle === "dot"
 
     readonly property color fillColor: isCompact ? Qt.lighter(moduleAccent, 1.08) : moduleAccent
     readonly property real buttonSize: s(isCompact ? 28 : 30)
     readonly property real buttonRadius: Math.max(0, ThemeBackend.borderRadius - s(2))
     readonly property real iconSize: isButton || isPill ? s(isCompact ? 14 : 15) : s(isCompact ? 15 : 16)
-    readonly property real itemSize: isButton ? buttonSize : (isDot ? s(isCompact ? 8 : 9) : iconSize)
+    readonly property real itemSize: isButton ? buttonSize : iconSize
     readonly property real itemSpacing: isButton ? s(4) : s(isCompact ? 8 : 10)
     readonly property real pillPadding: isPill ? s(isCompact ? 8 : 9) : 0
     readonly property real iconPadding: isButton || isPill ? s(isCompact ? 4 : 5) : s(isCompact ? 10 : 12)
@@ -96,9 +95,9 @@ BarFaceBase {
                 Behavior on scale { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
 
                 Rectangle {
-                    visible: root.isButton || root.isDot
+                    visible: root.isButton
                     anchors.fill: parent
-                    radius: root.isDot ? width / 2 : root.buttonRadius
+                    radius: root.buttonRadius
                     color: root.fillColor
                 }
 
@@ -109,7 +108,6 @@ BarFaceBase {
                     height: root.iconSize
 
                     Text {
-                        visible: !root.isDot
                         anchors.centerIn: parent
                         text: indicator.modelData === "camera" ? "󰕧" : "󰍬"
                         font.family: ThemeBackend.iconFont

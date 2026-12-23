@@ -1021,13 +1021,11 @@
           "name": {
             "icon": "Ikon",
             "button": "Tombol",
-            "pill": "Pil",
-            "dot": "Titik"
+            "pill": "Pil"
           },
           "icon": "Ikon polos tanpa latar belakang",
           "button": "Tombol berwarna terpisah untuk setiap perangkat",
-          "pill": "Kedua ikon dalam satu pil berwarna",
-          "dot": "Titik kecil berwarna untuk setiap perangkat"
+          "pill": "Kedua ikon dalam satu pil berwarna"
         }
       }
     },

@@ -1021,13 +1021,11 @@
           "name": {
             "icon": "Ícone",
             "button": "Botão",
-            "pill": "Pílula",
-            "dot": "Ponto"
+            "pill": "Pílula"
           },
           "icon": "Ícones simples sem fundo",
           "button": "Um botão preenchido para cada dispositivo",
-          "pill": "Os dois ícones em uma única pílula preenchida",
-          "dot": "Um pequeno ponto colorido para cada dispositivo"
+          "pill": "Os dois ícones em uma única pílula preenchida"
         }
       }
     },

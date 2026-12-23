@@ -1021,13 +1021,11 @@
           "name": {
             "icon": "İkon",
             "button": "Düymə",
-            "pill": "Kapsul",
-            "dot": "Nöqtə"
+            "pill": "Kapsul"
           },
           "icon": "Arxa plansız sadə ikonlar",
           "button": "Hər cihaz üçün ayrıca rəngli düymə",
-          "pill": "Hər iki ikon bir rəngli kapsulda",
-          "dot": "Hər cihaz üçün kiçik rəngli nöqtə"
+          "pill": "Hər iki ikon bir rəngli kapsulda"
         }
       }
     },

@@ -496,7 +496,7 @@ BarModulesSettings {
                 moduleId: "privacy"
                 title: I18n.t("guide.bar.modules.privacy", "Privacy indicator")
                 styleSettingId: "bar_privacy_style"
-                styleKeywords: "privacy camera webcam microphone mic in use recording indicator style look icon button pill dot"
+                styleKeywords: "privacy camera webcam microphone mic in use recording indicator style look icon button pill"
                 styleIcon: "󰕧"
                 styleTitle: I18n.t("guide.bar.privacy.style.title", "Style")
                 styleDescription: I18n.t("guide.bar.privacy.style.desc", "Choose the visual appearance of the privacy indicator")

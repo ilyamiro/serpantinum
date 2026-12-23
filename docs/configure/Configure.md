@@ -146,7 +146,7 @@ The configuration file is located at `~/.config/serpantinum/settings.json` (or `
 | `bar.micShowIcon` | `boolean` | `true` | Displays microphone icon. |
 | `bar.micShowPercent` | `boolean` | `true` | Displays numeric microphone volume percentage. |
 | `bar.micLineThickness` | `number` | `2` | Ring line thickness for the `"circle"` and `"wave"` styles (`1` to `5`). |
-| `bar.privacyStyle` | `string` | `"icon"` | Privacy indicator (camera and microphone in use) visual style: `"icon"`, `"button"`, `"pill"`, or `"dot"`. |
+| `bar.privacyStyle` | `string` | `"icon"` | Privacy indicator (camera and microphone in use) visual style: `"icon"`, `"button"`, or `"pill"`. |
 | `bar.kbStyle` | `string` | `"button"` | Keyboard layout module visual style: `"button"`, `"text"`, or `"christmas"`. |
 | `bar.kbShowIcon` | `boolean` | `true` | Displays keyboard glyph. |
 | `bar.mediaInfoMode` | `string` | `"duration"` | Secondary line of the media module: `"duration"` or `"author"` (top and bottom bars). |

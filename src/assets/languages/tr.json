@@ -1021,13 +1021,11 @@
           "name": {
             "icon": "Simge",
             "button": "Düğme",
-            "pill": "Hap",
-            "dot": "Nokta"
+            "pill": "Hap"
           },
           "icon": "Arka plansız sade simgeler",
           "button": "Her aygıt için ayrı dolgulu düğme",
-          "pill": "Tek bir dolgulu hapta iki simge",
-          "dot": "Her aygıt için küçük renkli nokta"
+          "pill": "Tek bir dolgulu hapta iki simge"
         }
       }
     },

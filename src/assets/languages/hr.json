@@ -1021,13 +1021,11 @@
           "name": {
             "icon": "Ikona",
             "button": "Gumb",
-            "pill": "Kapsula",
-            "dot": "Točka"
+            "pill": "Kapsula"
           },
           "icon": "Jednostavne ikone bez pozadine",
           "button": "Zaseban ispunjeni gumb za svaki uređaj",
-          "pill": "Obje ikone u jednoj ispunjenoj kapsuli",
-          "dot": "Mala obojena točka za svaki uređaj"
+          "pill": "Obje ikone u jednoj ispunjenoj kapsuli"
         }
       }
     },

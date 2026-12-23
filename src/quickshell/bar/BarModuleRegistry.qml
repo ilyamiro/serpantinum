@@ -661,13 +661,6 @@ QtObject {
                     desc: I18n.t("guide.bar.privacy.style.pill", "Both icons in one filled pill"),
                     icon: "󰔟",
                     face: "faces/privacy/PrivacyFace.qml"
-                },
-                "dot": {
-                    id: "dot",
-                    name: I18n.t("guide.bar.privacy.style.name.dot", "Dot"),
-                    desc: I18n.t("guide.bar.privacy.style.dot", "Small colored dot for each device"),
-                    icon: "󰝥",
-                    face: "faces/privacy/PrivacyFace.qml"
                 }
             }
         },

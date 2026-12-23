@@ -2361,13 +2361,11 @@
           "name": {
             "icon": "Ikona",
             "button": "Przycisk",
-            "pill": "Pigułka",
-            "dot": "Kropka"
+            "pill": "Pigułka"
           },
           "icon": "Proste ikony bez tła",
           "button": "Osobny wypełniony przycisk dla każdego urządzenia",
-          "pill": "Obie ikony w jednej wypełnionej pigułce",
-          "dot": "Mała kolorowa kropka dla każdego urządzenia"
+          "pill": "Obie ikony w jednej wypełnionej pigułce"
         }
       }
     },

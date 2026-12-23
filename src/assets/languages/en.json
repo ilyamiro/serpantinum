@@ -1021,13 +1021,11 @@
           "name": {
             "icon": "Icon",
             "button": "Button",
-            "pill": "Pill",
-            "dot": "Dot"
+            "pill": "Pill"
           },
           "icon": "Plain icons without background",
           "button": "Separate filled button for each device",
-          "pill": "Both icons in one filled pill",
-          "dot": "Small colored dot for each device"
+          "pill": "Both icons in one filled pill"
         }
       }
     },

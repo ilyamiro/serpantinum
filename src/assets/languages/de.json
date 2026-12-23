@@ -1021,13 +1021,11 @@
           "name": {
             "icon": "Symbol",
             "button": "Schaltfläche",
-            "pill": "Pille",
-            "dot": "Punkt"
+            "pill": "Pille"
           },
           "icon": "Einfache Symbole ohne Hintergrund",
           "button": "Eigene gefüllte Schaltfläche für jedes Gerät",
-          "pill": "Beide Symbole in einer gefüllten Pille",
-          "dot": "Kleiner farbiger Punkt für jedes Gerät"
+          "pill": "Beide Symbole in einer gefüllten Pille"
         }
       }
     },
