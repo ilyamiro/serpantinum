@@ -223,6 +223,10 @@ Item {
         watchChanges: true
         onFileChanged: reload()
 
+        onLoadFailed: error => {
+            if (error === FileViewError.FileNotFound) config.dataReady = true;
+        }
+
         onLoaded: {
             try {
                 let raw = typeof text === "function" ? text() : text;
