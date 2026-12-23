@@ -189,7 +189,7 @@ GuideTab {
         }
 
         if (max2HourVal > 0) {
-            tabRoot.peakUsageHours = tabRoot.formatHour(peakStart) + " - " + tabRoot.formatHour(peakStart + 2);
+            tabRoot.peakUsageHours = ScreenTime.formatHour(peakStart) + " - " + ScreenTime.formatHour(peakStart + 2);
         } else {
             tabRoot.peakUsageHours = I18n.t("guide.wellbeing.not_available");
         }
@@ -284,14 +284,6 @@ GuideTab {
         if (visible) activateTab();
     }
 
-    function formatHour(hour) {
-        let h = ((hour % 24) + 24) % 24;
-        let ampm = h >= 12 ? I18n.t("guide.wellbeing.pm") : I18n.t("guide.wellbeing.am");
-        let h12 = h % 12;
-        h12 = h12 ? h12 : 12;
-        return h12 + ' ' + ampm;
-    }
-
     function updateFromData(data) {
         tabRoot.selectedDateStr = data.selected_date;
         tabRoot.totalSeconds = data.total || 0;
@@ -347,7 +339,7 @@ GuideTab {
             let v = (rawHourly[h * 2] || 0) + (rawHourly[h * 2 + 1] || 0);
             if (v > bestVal) { bestVal = v; bestHour = h; }
         }
-        tabRoot.peakHourToday = bestHour >= 0 ? (tabRoot.formatHour(bestHour) + " - " + tabRoot.formatHour(bestHour + 1)) : I18n.t("guide.wellbeing.not_available");
+        tabRoot.peakHourToday = bestHour >= 0 ? (ScreenTime.formatHour(bestHour) + " - " + ScreenTime.formatHour(bestHour + 1)) : I18n.t("guide.wellbeing.not_available");
 
         let wk = 0;
         for (let i = 0; i < tabRoot.weekData.length; i++) wk += tabRoot.weekData[i].total || 0;
