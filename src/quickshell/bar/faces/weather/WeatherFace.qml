@@ -58,6 +58,7 @@ BarFaceBase {
         implicitHeight: label.implicitHeight
 
         Text {
+            renderType: Text.NativeRendering
             id: label
             width: gradText.width
             height: gradText.height
@@ -135,6 +136,7 @@ BarFaceBase {
             }
 
             Text {
+                renderType: Text.NativeRendering
                 id: iconText
                 text: root.weatherIcon
                 font.family: ThemeBackend.iconFont
