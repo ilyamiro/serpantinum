@@ -1677,7 +1677,7 @@
       "update": {
         "check": "Controleren op updates",
         "none": "Alle plug-ins zijn up-to-date",
-        "available": "{count} updates beschikbaar",
+        "available": "Beschikbare updates: {count}",
         "button": "Bijwerken",
         "all": "Alles bijwerken"
       },

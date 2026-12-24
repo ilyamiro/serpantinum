@@ -1678,7 +1678,7 @@
       "update": {
         "check": "Buscar actualizaciones",
         "none": "Todos los plugins están actualizados",
-        "available": "{count} actualizaciones disponibles",
+        "available": "Actualizaciones disponibles: {count}",
         "button": "Actualizar",
         "all": "Actualizar todo"
       },
