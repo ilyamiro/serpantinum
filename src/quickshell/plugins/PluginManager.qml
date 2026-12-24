@@ -516,13 +516,13 @@ Singleton {
             "problems": entry.problems.concat(_runtimeProblems[id] || []),
             "permissions": perms,
             "contributions": {
-                "barModules": c.barModules.map(x => x.id),
-                "widgets": c.widgets.map(x => x.id),
+                "barModules": c.barModules.map(x => _resolveText(entry, ctx, x.name, x.id)),
+                "widgets": c.widgets.map(x => _resolveText(entry, ctx, x.name, x.id)),
                 "windows": c.windows.map(x => x.id),
                 "popups": c.popups.map(x => x.id),
-                "launcher": c.launcher.map(x => x.id),
-                "quickActions": c.quickActions.map(x => x.id),
-                "menuItems": c.menuItems.map(x => x.id),
+                "launcher": c.launcher.map(x => _resolveText(entry, ctx, x.name, x.id)),
+                "quickActions": c.quickActions.map(x => _resolveText(entry, ctx, x.name, x.id)),
+                "menuItems": c.menuItems.map(x => _resolveText(entry, ctx, x.name, x.id)),
                 "ipc": ipcNames
             },
             "settingsUrl": c.settings !== "" ? Util.fileUrl(_rootOf(id) + "/" + c.settings) : "",

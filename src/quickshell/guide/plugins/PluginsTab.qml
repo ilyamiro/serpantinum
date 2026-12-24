@@ -22,7 +22,11 @@ GuideTab {
     property string dismissedManagerError: ""
     property string filterQuery: ""
     property bool updatesChecked: false
-    property string expandedId: ""
+    property string pickedId: ""
+    readonly property string selectedId: {
+        let ids = filteredPlugins.map(info => info.id);
+        return ids.indexOf(pickedId) >= 0 ? pickedId : (ids[0] || "");
+    }
 
     readonly property string visibleError: {
         if (actionError !== "") return actionError;
@@ -54,17 +58,22 @@ GuideTab {
         return (name === "" || name.charAt(0) === "@") ? info.id : name;
     }
 
-    function plainDescription(info) {
-        let desc = info.description || "";
-        return (desc !== "" && desc.charAt(0) !== "@") ? desc : info.id;
+    function statusText(info) {
+        let status = I18n.t("guide.plugins.badge.unchecked", "Unchecked");
+        if (info.revokedReason) status = I18n.t("guide.plugins.badge.revoked", "Revoked");
+        else if (info.problems && info.problems.length > 0) status = I18n.t("guide.plugins.problems_count", { count: info.problems.length });
+        else if (hasUpdate(info)) status = I18n.t("guide.plugins.update.button", "Update");
+        else if (info.source === "bundled") status = I18n.t("guide.plugins.source.bundled", "Bundled");
+        else if (info.source === "nix") status = I18n.t("guide.plugins.source.nix", "Nix");
+        else if (info.source === "link") status = I18n.t("guide.plugins.badge.local", "Local");
+        else if (info.approved) status = I18n.t("guide.plugins.badge.checked", "Checked");
+        return (info.version ? "v" + info.version + "  •  " : "") + status;
     }
 
-    function trustBadge(info) {
-        if (info.source === "bundled") return { label: I18n.t("guide.plugins.source.bundled", "Bundled"), tint: ThemeBackend.subtext0 };
-        if (info.source === "nix") return { label: I18n.t("guide.plugins.source.nix", "Nix"), tint: ThemeBackend.subtext0 };
-        if (info.source === "link") return { label: I18n.t("guide.plugins.badge.local", "Local"), tint: ThemeBackend.subtext0 };
-        if (info.approved) return { label: I18n.t("guide.plugins.badge.checked", "Checked"), tint: ThemeBackend.subtext0 };
-        return { label: I18n.t("guide.plugins.badge.unchecked", "Unchecked"), tint: ThemeBackend.peach };
+    function statusColor(info) {
+        if (info.revokedReason || (info.problems && info.problems.length > 0)) return ThemeBackend.red;
+        if (hasUpdate(info)) return ThemeBackend.mauve;
+        return !info.approved && (info.source === "github" || info.source === "url") ? ThemeBackend.peach : ThemeBackend.subtext0;
     }
 
     function hasUpdate(info) {
@@ -113,13 +122,6 @@ GuideTab {
     function dismissError() {
         actionError = "";
         dismissedManagerError = managerError;
-    }
-
-    component HeaderFact: Text {
-        visible: text !== ""
-        color: ThemeBackend.subtext0
-        font.family: ThemeBackend.fontFamily
-        font.pixelSize: rootObj.s(11)
     }
 
     onVisibleChanged: {
@@ -409,188 +411,53 @@ GuideTab {
                 }
             }
 
-            Repeater {
-                model: ScriptModel {
-                    values: pluginsTabRoot.filteredPlugins.map(info => info.id)
-                }
+            GridLayout {
+                Layout.fillWidth: true
+                visible: pluginsTabRoot.filteredPlugins.length > 0
+                columns: 3
+                rowSpacing: rootObj.s(8)
+                columnSpacing: rootObj.s(8)
 
-                delegate: SettingsBlob {
-                    id: pluginCard
-                    required property string modelData
-                    readonly property string pluginId: modelData
-                    readonly property var info: pluginsTabRoot.infoById[pluginId] || ({})
-                    readonly property bool revoked: Boolean(info.revokedReason)
-                    readonly property var trust: pluginsTabRoot.trustBadge(info)
-                    readonly property bool expanded: pluginsTabRoot.expandedId === pluginId
-                    readonly property bool pendingUpdate: pluginsTabRoot.hasUpdate(info)
-                    readonly property int problemCount: info.problems ? info.problems.length : 0
-                    readonly property bool inactive: !info.enabled || revoked || pluginsTabRoot.globallyDisabled
-
-                    function flip() {
-                        pluginsTabRoot.expandedId = expanded ? "" : pluginId;
+                Repeater {
+                    model: ScriptModel {
+                        values: pluginsTabRoot.filteredPlugins.map(info => info.id)
                     }
 
-                    SettingsGroup {
-                        id: pluginGroup
+                    delegate: PluginTile {
+                        required property string modelData
+                        readonly property var info: pluginsTabRoot.infoById[modelData] || ({})
+
                         rootObj: pluginsTabRoot.rootObj
-                        searchable: false
-                        expanded: pluginCard.expanded
-
-                        customLeftContent: Component {
-                            Item {
-                                implicitHeight: pluginHeader.implicitHeight
-
-                                MouseArea {
-                                    anchors.fill: parent
-                                    cursorShape: Qt.PointingHandCursor
-                                    onClicked: pluginCard.flip()
-                                }
-
-                                RowLayout {
-                                    id: pluginHeader
-                                    anchors.left: parent.left
-                                    anchors.right: parent.right
-                                    layoutDirection: I18n.layoutDirection
-                                    spacing: rootObj.s(14)
-
-                                    PluginPreview {
-                                        id: thumbnail
-                                        Layout.preferredWidth: rootObj.s(80)
-                                        Layout.preferredHeight: rootObj.s(50)
-                                        visible: ready
-                                        radius: Math.min(ThemeBackend.borderRadius, rootObj.s(8))
-                                        source: pluginCard.info.preview || ""
-                                        muted: pluginCard.inactive
-                                    }
-
-                                    PluginIconBox {
-                                        visible: !thumbnail.ready
-                                        rootObj: pluginsTabRoot.rootObj
-                                        icon: pluginCard.info.icon || ""
-                                        pluginDir: pluginCard.info.dir || ""
-                                        muted: true
-                                    }
-
-                                    ColumnLayout {
-                                        Layout.fillWidth: true
-                                        Layout.minimumWidth: 0
-                                        spacing: rootObj.s(3)
-
-                                        RowLayout {
-                                            id: titleLine
-                                            Layout.fillWidth: true
-                                            layoutDirection: I18n.layoutDirection
-                                            spacing: rootObj.s(8)
-
-                                            Text {
-                                                Layout.maximumWidth: Math.max(0, titleLine.width - facts.width - titleLine.spacing)
-                                                text: pluginsTabRoot.displayName(pluginCard.info)
-                                                textFormat: Text.PlainText
-                                                color: pluginCard.inactive ? ThemeBackend.subtext0 : ThemeBackend.text
-                                                font.family: ThemeBackend.fontFamily
-                                                font.pixelSize: rootObj.s(13)
-                                                elide: Text.ElideRight
-                                            }
-
-                                            Row {
-                                                id: facts
-                                                layoutDirection: I18n.layoutDirection
-                                                spacing: rootObj.s(8)
-
-                                                HeaderFact { text: pluginCard.info.version ? "v" + pluginCard.info.version : "" }
-                                                HeaderFact { text: pluginCard.trust.label; color: pluginCard.trust.tint }
-                                                HeaderFact {
-                                                    text: pluginCard.revoked ? I18n.t("guide.plugins.badge.revoked", "Revoked") : ""
-                                                    color: ThemeBackend.red
-                                                }
-                                                HeaderFact {
-                                                    text: pluginCard.problemCount > 0 ? I18n.t("guide.plugins.problems_count", { count: pluginCard.problemCount }) : ""
-                                                    color: ThemeBackend.red
-                                                }
-                                            }
-
-                                            Item { Layout.fillWidth: true }
-                                        }
-
-                                        Text {
-                                            Layout.fillWidth: true
-                                            text: pluginCard.revoked
-                                                ? I18n.t("guide.plugins.revoked_notice", "Not loaded, this plugin was revoked") + ": " + pluginCard.info.revokedReason
-                                                : pluginsTabRoot.plainDescription(pluginCard.info)
-                                            textFormat: Text.PlainText
-                                            color: pluginCard.revoked ? ThemeBackend.red : ThemeBackend.subtext0
-                                            font.family: ThemeBackend.fontFamily
-                                            font.pixelSize: rootObj.s(11)
-                                            horizontalAlignment: I18n.textAlignment
-                                            elide: Text.ElideRight
-                                            wrapMode: Text.Wrap
-                                            maximumLineCount: pluginCard.expanded || pluginCard.revoked ? 99 : 1
-                                        }
-                                    }
-                                }
-                            }
-                        }
-
-                        ClickButton {
-                            visible: pluginCard.pendingUpdate && !pluginCard.revoked
-                            implicitHeight: rootObj.s(32)
-                            horizontalPadding: rootObj.s(12)
-                            enabled: !pluginsTabRoot.busy
-                            opacity: enabled ? 1.0 : 0.5
-                            buttonText: I18n.t("guide.plugins.update.button", "Update")
-                            textFontSize: rootObj.s(12)
-                            accentColor: ThemeBackend.mauve
-                            textColor: ThemeBackend.crust
-                            cornerRadius: ThemeBackend.borderRadius
-                            onClicked: pluginsTabRoot.runUpdate(pluginCard.pluginId)
-                        }
-
-                        ClickButton {
-                            visible: pluginCard.revoked && pluginCard.info.source !== "bundled" && pluginCard.info.source !== "nix"
-                            implicitHeight: rootObj.s(32)
-                            horizontalPadding: rootObj.s(12)
-                            enabled: !pluginsTabRoot.busy
-                            opacity: enabled ? 1.0 : 0.5
-                            buttonText: I18n.t("guide.plugins.remove", "Remove")
-                            textFontSize: rootObj.s(12)
-                            accentColor: ThemeBackend.red
-                            textColor: ThemeBackend.crust
-                            cornerRadius: ThemeBackend.borderRadius
-                            onClicked: PluginManager.remove(pluginCard.pluginId, false, function() {})
-                        }
-
-                        Toggle {
-                            visible: !pluginCard.revoked
-                            Binding on checked { value: pluginCard.info.enabled === true }
-                            accentColor: ThemeBackend.mauve
-                            baseColor: ThemeBackend.surface1
-                            handleColor: ThemeBackend.crust
-                            handleOffColor: ThemeBackend.text
-                            onToggled: function(val) { PluginManager.setEnabled(pluginCard.pluginId, val); }
-                        }
-
-                        FlipIcon {
-                            size: rootObj.s(32)
-                            cornerRadius: ThemeBackend.borderRadius
-                            accentColor: ThemeBackend.surface0
-                            iconColor: ThemeBackend.subtext0
-                            autoToggle: false
-                            flipped: pluginCard.expanded
-                            onClicked: pluginCard.flip()
-                        }
-
-                        subSettings: Loader {
-                            Layout.fillWidth: true
-                            Layout.rightMargin: rootObj.s(12)
-                            Layout.bottomMargin: rootObj.s(8)
-                            active: pluginGroup.expandProgress > 0.001
-                            sourceComponent: PluginDetails {
-                                rootObj: pluginsTabRoot.rootObj
-                                pluginId: pluginCard.pluginId
-                            }
-                        }
+                        title: pluginsTabRoot.displayName(info)
+                        subtitle: pluginsTabRoot.statusText(info)
+                        subtitleColor: pluginsTabRoot.statusColor(info)
+                        preview: info.preview || ""
+                        icon: info.icon || ""
+                        pluginDir: info.dir || ""
+                        muted: !info.enabled || Boolean(info.revokedReason) || pluginsTabRoot.globallyDisabled
+                        selectable: true
+                        selected: pluginsTabRoot.selectedId === modelData
+                        onPicked: pluginsTabRoot.pickedId = modelData
                     }
                 }
+
+                Repeater {
+                    model: Math.max(0, 3 - pluginsTabRoot.filteredPlugins.length)
+
+                    delegate: Item {
+                        Layout.fillWidth: true
+                        Layout.preferredWidth: 1
+                    }
+                }
+            }
+
+            PluginDetails {
+                Layout.fillWidth: true
+                visible: pluginsTabRoot.selectedId !== ""
+                rootObj: pluginsTabRoot.rootObj
+                pluginId: pluginsTabRoot.selectedId
+                hasUpdate: info !== null && pluginsTabRoot.hasUpdate(info)
+                onUpdateRequested: pluginsTabRoot.runUpdate(pluginId)
             }
 
             SettingsBlob {

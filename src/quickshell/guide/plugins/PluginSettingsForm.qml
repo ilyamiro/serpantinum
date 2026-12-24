@@ -51,6 +51,7 @@ ColumnLayout {
             rootObj: form.rootObj
             searchable: false
             wrapText: true
+            baseColor: Qt.alpha(ThemeBackend.base, 0.7)
             title: field.label || modelData
             description: field.description || ""
 
@@ -93,7 +94,7 @@ ColumnLayout {
                     stepSize: row.field.step || 1
                     decimals: row.field.decimals !== undefined ? row.field.decimals : form.decimalsOf(row.field.step || 1)
                     suffix: row.field.suffix || ""
-                    baseColor: ThemeBackend.base
+                    baseColor: ThemeBackend.surface0
                     accentColor: ThemeBackend.mauve
                     buttonColor: ThemeBackend.surface1
                     buttonTextColor: ThemeBackend.text
@@ -121,9 +122,9 @@ ColumnLayout {
                     fontPixelSize: form.s(11)
                     cornerRadius: ThemeBackend.borderRadius
                     accentColor: ThemeBackend.mauve
-                    baseColor: ThemeBackend.base
+                    baseColor: ThemeBackend.surface0
                     hoverColor: ThemeBackend.surface1
-                    dropdownColor: ThemeBackend.base
+                    dropdownColor: ThemeBackend.surface0
                     borderColor: Qt.alpha(ThemeBackend.surface2, 0.6)
                     textColor: ThemeBackend.text
                     activeTextColor: ThemeBackend.crust
@@ -150,7 +151,7 @@ ColumnLayout {
                     fontPixelSize: form.s(12)
                     cornerRadius: ThemeBackend.borderRadius
                     showClearButton: true
-                    baseColor: ThemeBackend.base
+                    baseColor: ThemeBackend.surface0
                     accentColor: ThemeBackend.mauve
                     textColor: ThemeBackend.text
                     subTextColor: ThemeBackend.subtext0
