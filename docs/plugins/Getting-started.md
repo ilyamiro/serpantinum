@@ -7,82 +7,194 @@ slug: /plugins/getting-started
 
 # Getting started
 
-This page creates a plugin from the template, loads it into the running shell, and edits it with live reload.
+You will make a bar module that says hello, make it react to a click, give it a setting, and publish it.
 
-## Create a plugin
+You need:
 
-```sh
-serpantinum plugin new yourname.hello
-```
+- Serpantinum running, and a terminal and a text editor.
+- A little QML: items, properties and signal handlers such as `onClicked`. Qt's [introduction to QML](https://doc.qt.io/qt-6/qmlapplications.html) covers this.
+- A GitHub account, for the last step.
 
-This copies the bundled template to `./yourname.hello` and sets its manifest `id`. Pass a second argument to use another folder:
-
-```sh
-serpantinum plugin new yourname.hello ~/dev/hello
-```
-
-The id is lowercase words joined by dots, such as `yourname.hello`. It must be unique, so start it with your own name.
-
-The template is a complete plugin with one of everything: a bar module, a widget, a window, a popup, a launcher provider, a quick actions tab, a menu item, a settings page and a main component. Delete what you do not need, both the files and their entries in the manifest.
-
-```text
-yourname.hello/
-├── serpantinum-plugin.json
-├── Main.qml
-├── BarClock.qml
-├── WidgetStats.qml
-├── Panel.qml
-├── StatsPopup.qml
-├── TemplateProvider.qml
-├── CounterTab.qml
-├── Settings.qml
-├── i18n/en.json
-└── README.md
-```
-
-## Link it
+## 1. Create the folder
 
 ```sh
-serpantinum plugin link ~/dev/hello
+serpantinum plugin new yourname.hello ./hello
+cd hello
+rm BarCounter.qml CounterPopup.qml CounterWidget.qml Main.qml
 ```
 
-Linking checks the manifest, then points the plugins folder at yours with a symlink, so the shell loads the plugin from where you edit it. Nothing is copied. The plugin appears in **Settings → Plugins → Installed** with the source `link`.
+`plugin new` copies a template to `./hello` and sets the plugin's id. We removed its files to start small. Keep them if you would rather read a finished example.
 
-Add its bar module in the bar settings, or its widget from the widget picker, to see it. Its window opens with `serpantinum plugin window yourname.hello panel toggle`.
+The id is two or more words joined by dots, using lowercase letters, digits and hyphens. Start it with your own name so nobody else has the same one.
 
-## Live reload
+Replace `serpantinum-plugin.json`:
 
-For linked plugins, the shell watches the folder and reloads the plugin when a file changes, within about two seconds. It loads each revision from a fresh copy, because Qt caches compiled QML by file name and would otherwise show the old code. The log says "Reloaded after file change" each time.
+```json
+{
+  "schema": 1,
+  "id": "yourname.hello",
+  "name": "Hello",
+  "version": "0.1.0",
+  "description": "Says hello on the bar",
+  "api": 1,
+  "contributes": {
+    "barModules": [
+      { "id": "hello", "name": "Hello", "icon": "󰙃", "face": "BarHello.qml" }
+    ]
+  }
+}
+```
 
-Reloading restarts the plugin, so state kept in memory is lost. Data saved with `plugin.setSetting` and the files in `plugin.dataDir` stay.
+The `icon` is a single character from a [Nerd Font](https://www.nerdfonts.com/cheat-sheet). Find one there and copy it.
 
-## Look at the log
+Create `BarHello.qml`:
+
+```qml
+import QtQuick
+import qs.sdk
+
+BarFace {
+    id: root
+
+    PluginText {
+        text: "Hello"
+        font.pixelSize: root.s(13)
+    }
+}
+```
+
+`BarFace` is the box on the bar. It grows to fit what you put inside it. `PluginText` is a `Text` in the shell's font and colour, and `root.s(13)` scales the size 13 to match the bar.
+
+## 2. Link it
+
+```sh
+serpantinum plugin link .
+```
+
+The shell now loads the plugin from your folder. Nothing is copied into place, so you keep editing here.
+
+Open **Settings → Bar → General**. Under **Bar configuration**, drag **Hello** from **Available** to **Left**, **Center** or **Right**.
+
+## 3. Edit and watch it reload
+
+Change the text and save. The bar updates by itself.
+
+```qml
+import QtQuick
+import qs.sdk
+
+BarFace {
+    id: root
+
+    PluginText {
+        text: "Hello there"
+        font.pixelSize: root.s(13)
+    }
+}
+```
+
+A reload starts the plugin again, so values held in memory are lost. If nothing changes, see [Troubleshooting](./Troubleshooting.md).
+
+## 4. Add a click
+
+```qml
+import QtQuick
+import qs.sdk
+
+BarFace {
+    id: root
+
+    property int clicks: 0
+
+    tooltip: "Click me"
+    onClicked: clicks++
+
+    PluginText {
+        text: root.clicks === 0 ? "Hello there" : "Hello x" + root.clicks
+        font.pixelSize: root.s(13)
+    }
+}
+```
+
+## 5. Add a setting
+
+List the setting in the manifest and the shell builds the settings page for you.
+
+`serpantinum-plugin.json`:
+
+```json
+{
+  "schema": 1,
+  "id": "yourname.hello",
+  "name": "Hello",
+  "version": "0.1.0",
+  "description": "Says hello on the bar",
+  "api": 1,
+  "contributes": {
+    "barModules": [
+      { "id": "hello", "name": "Hello", "icon": "󰙃", "face": "BarHello.qml" }
+    ],
+    "settings": [
+      { "key": "who", "type": "text", "label": "Who to greet", "default": "there" }
+    ]
+  }
+}
+```
+
+`BarHello.qml`:
+
+```qml
+import QtQuick
+import qs.sdk
+
+BarFace {
+    id: root
+
+    property int clicks: 0
+
+    tooltip: "Click me"
+    onClicked: clicks++
+
+    PluginText {
+        text: "Hello " + root.plugin.setting("who") + (root.clicks > 0 ? " x" + root.clicks : "")
+        font.pixelSize: root.s(13)
+    }
+}
+```
+
+`plugin` is the [object](./Plugin-object.md) the shell gives every plugin file. `plugin.setting("who")` returns what the user typed, or the default from the manifest. Open **Settings → Plugins**, pick your plugin and change the name.
+
+## 6. Check it
+
+```sh
+serpantinum plugin validate .
+```
+
+It prints errors and warnings. Fix all errors before you publish. A warning about the preview image is normal for now: you add the image when you publish. Also look at the log:
 
 ```sh
 serpantinum plugin logs yourname.hello -f
 ```
 
-`plugin.log.info`, `plugin.log.warn` and `plugin.log.error` write there. Problems with the manifest show in the plugin's details in the settings.
+`plugin.log.info("text")` writes there. The file appears after the first message.
 
-## Check before you publish
+## 7. Publish
 
-```sh
-serpantinum plugin validate ~/dev/hello
-```
+1. Take a picture of your plugin and save it as `preview.png` in the folder. It is required: see [Preview image](./Publishing.md#preview-image).
+2. Put the folder in a public GitHub repository, with `serpantinum-plugin.json` at its root.
+3. Open a [submission](https://github.com/ilyamiro/serpantinum-plugins/issues/new?template=submit.yml) with your `owner/repo`.
 
-It prints the errors and warnings of the manifest and exits with 1 when there are errors. It checks the generic rules: the required fields, the id and version formats, that every file the manifest names exists inside the folder, that there are no links leading out of it, and that the folder is smaller than 50 MB.
+A bot checks it, then the maintainer reads it. Once approved it is listed in the marketplace. See [Publishing](./Publishing.md).
 
-## Unlink
+When you are done working on it locally:
 
 ```sh
 serpantinum plugin unlink yourname.hello
 ```
 
-This removes the symlink and the lock entry. Your folder is not touched.
+Your folder is not touched.
 
-## Next steps
+## Next
 
-- [Manifest](./Manifest.md) for every field and contribution.
-- [SDK](./SDK.md) for the QML types and what `plugin` gives you.
-- [IPC](./IPC.md) to control a plugin from a keybinding or a script.
-- [Publishing](./Publishing.md) to share it.
+- [Bar modules](./Bar-modules.md) and the other pages under **Building**.
+- [Guidelines](./Guidelines.md) before you publish.

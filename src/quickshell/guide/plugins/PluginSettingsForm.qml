@@ -19,7 +19,7 @@ ColumnLayout {
         return map;
     }
 
-    spacing: s(4)
+    spacing: s(6)
 
     function s(val) {
         return rootObj ? rootObj.s(val) : Math.round(Scaler.s(val));
@@ -93,7 +93,7 @@ ColumnLayout {
                     stepSize: row.field.step || 1
                     decimals: row.field.decimals !== undefined ? row.field.decimals : form.decimalsOf(row.field.step || 1)
                     suffix: row.field.suffix || ""
-                    baseColor: ThemeBackend.surface0
+                    baseColor: ThemeBackend.base
                     accentColor: ThemeBackend.mauve
                     buttonColor: ThemeBackend.surface1
                     buttonTextColor: ThemeBackend.text
@@ -121,9 +121,9 @@ ColumnLayout {
                     fontPixelSize: form.s(11)
                     cornerRadius: ThemeBackend.borderRadius
                     accentColor: ThemeBackend.mauve
-                    baseColor: ThemeBackend.surface0
+                    baseColor: ThemeBackend.base
                     hoverColor: ThemeBackend.surface1
-                    dropdownColor: ThemeBackend.surface0
+                    dropdownColor: ThemeBackend.base
                     borderColor: Qt.alpha(ThemeBackend.surface2, 0.6)
                     textColor: ThemeBackend.text
                     activeTextColor: ThemeBackend.crust
@@ -141,8 +141,8 @@ ColumnLayout {
 
                     function commit() {
                         if (!edited) return;
-                        edited = false;
                         row.save(text);
+                        edited = false;
                     }
 
                     implicitWidth: form.s(220)
@@ -150,7 +150,7 @@ ColumnLayout {
                     fontPixelSize: form.s(12)
                     cornerRadius: ThemeBackend.borderRadius
                     showClearButton: true
-                    baseColor: ThemeBackend.surface0
+                    baseColor: ThemeBackend.base
                     accentColor: ThemeBackend.mauve
                     textColor: ThemeBackend.text
                     subTextColor: ThemeBackend.subtext0

@@ -3,11 +3,9 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls
-import QtQuick.Effects
 import "../"
 import "../../"
 import "../../reusables"
-import "../../plugins/Permissions.js" as Permissions
 
 GuideTab {
     id: browserRoot
@@ -18,7 +16,6 @@ GuideTab {
     readonly property string loadError: PluginManager.registryError
     readonly property bool stale: PluginManager.registryStale
     readonly property bool busy: PluginManager.busy
-    readonly property var sensitivePermissions: ["exec", "power", "shell-settings"]
 
     property string query: ""
     property string activeTag: ""
@@ -52,19 +49,6 @@ GuideTab {
         PluginManager.refreshRegistry(force, function() {});
     }
 
-    function permissionLabel(id) {
-        return I18n.t("plugins.permissions." + id + ".label", id);
-    }
-
-    function permissionIcon(id) {
-        let p = Permissions.find(id);
-        return p ? p.icon : "󰋗";
-    }
-
-    function isSensitive(id) {
-        return sensitivePermissions.indexOf(id) >= 0;
-    }
-
     function actionState(entry) {
         if (!entry.installed) return "install";
         let source = entry.installed.source;
@@ -77,6 +61,15 @@ GuideTab {
     }
     Component.onCompleted: {
         if (visible) refresh(false);
+    }
+
+    component CardText: Text {
+        Layout.fillWidth: true
+        textFormat: Text.PlainText
+        color: ThemeBackend.subtext0
+        font.family: ThemeBackend.fontFamily
+        font.pixelSize: rootObj.s(11)
+        horizontalAlignment: I18n.textAlignment
     }
 
     component Chip: Rectangle {
@@ -220,8 +213,6 @@ GuideTab {
                 implicitHeight: noticeRow.implicitHeight + rootObj.s(20)
                 radius: ThemeBackend.borderRadius
                 color: Qt.alpha(tint, 0.14)
-                border.width: 1
-                border.color: Qt.alpha(tint, 0.35)
 
                 RowLayout {
                     id: noticeRow
@@ -280,7 +271,7 @@ GuideTab {
                     Text {
                         Layout.fillWidth: true
                         horizontalAlignment: Text.AlignHCenter
-                        text: I18n.t("guide.plugins.browse.loading", "Loading the registry")
+                        text: I18n.t("guide.plugins.browse.loading", "Loading the marketplace")
                         color: ThemeBackend.subtext0
                         font.family: ThemeBackend.fontFamily
                         font.pixelSize: rootObj.s(12)
@@ -312,7 +303,7 @@ GuideTab {
                         Layout.fillWidth: true
                         horizontalAlignment: Text.AlignHCenter
                         text: browserRoot.registry.length === 0
-                            ? I18n.t("guide.plugins.browse.empty", "No plugins in the registry yet")
+                            ? I18n.t("guide.plugins.browse.empty", "No plugins in the marketplace yet")
                             : I18n.t("guide.plugins.browse.no_results", "No plugins match your search")
                         color: ThemeBackend.text
                         font.family: ThemeBackend.fontFamily
@@ -372,15 +363,12 @@ GuideTab {
                         readonly property string actionKind: browserRoot.actionState(modelData)
 
                         width: cardsGrid.cardWidth
-                        implicitHeight: cardCol.implicitHeight
+                        implicitHeight: cardCol.implicitHeight + browserRoot.rootObj.s(24)
                         radius: ThemeBackend.borderRadius
                         clip: true
                         color: cardGlass.active ? "transparent" : (cardHover.hovered ? Qt.alpha(ThemeBackend.surface0, 0.55) : Qt.alpha(ThemeBackend.surface0, 0.4))
-                        border.width: 1
-                        border.color: cardHover.hovered ? Qt.alpha(ThemeBackend.surface2, 0.45) : Qt.alpha(ThemeBackend.surface1, 0.3)
 
                         Behavior on color { ColorAnimation { duration: 150 } }
-                        Behavior on border.color { ColorAnimation { duration: 150 } }
 
                         HoverHandler {
                             id: cardHover
@@ -400,293 +388,73 @@ GuideTab {
                             anchors.left: parent.left
                             anchors.right: parent.right
                             anchors.top: parent.top
-                            spacing: 0
+                            anchors.margins: browserRoot.rootObj.s(12)
+                            spacing: browserRoot.rootObj.s(10)
 
-                            Rectangle {
-                                id: shotBox
+                            PluginPreview {
                                 Layout.fillWidth: true
-                                Layout.preferredHeight: visible ? browserRoot.rootObj.s(128) : 0
-                                visible: shotImg.status === Image.Ready
-                                color: Qt.alpha(ThemeBackend.mantle, 0.6)
+                                Layout.preferredHeight: Math.round(width * 0.625)
+                                source: card.modelData.preview || ""
+                            }
 
-                                layer.enabled: true
-                                layer.effect: MultiEffect {
-                                    maskEnabled: true
-                                    maskSource: shotMask
-                                }
+                            RowLayout {
+                                Layout.fillWidth: true
+                                layoutDirection: I18n.layoutDirection
+                                spacing: browserRoot.rootObj.s(8)
 
-                                Item {
-                                    id: shotMask
-                                    anchors.fill: parent
-                                    visible: false
-                                    layer.enabled: true
+                                ColumnLayout {
+                                    Layout.fillWidth: true
+                                    Layout.minimumWidth: 0
+                                    spacing: browserRoot.rootObj.s(2)
 
-                                    Rectangle {
-                                        width: parent.width
-                                        height: parent.height + ThemeBackend.borderRadius * 2
-                                        radius: ThemeBackend.borderRadius
-                                        color: "white"
+                                    CardText {
+                                        text: card.modelData.name || card.modelData.id
+                                        color: ThemeBackend.text
+                                        font.pixelSize: browserRoot.rootObj.s(13)
+                                        elide: Text.ElideRight
+                                    }
+
+                                    CardText {
+                                        text: ["v" + card.modelData.version, (card.modelData.authors || []).join(", ")].filter(part => part !== "").join("  •  ")
+                                        elide: Text.ElideRight
                                     }
                                 }
 
-                                Image {
-                                    id: shotImg
-                                    anchors.fill: parent
-                                    source: card.modelData.screenshot || ""
-                                    asynchronous: true
-                                    fillMode: Image.PreserveAspectCrop
-                                    smooth: true
-                                    mipmap: true
+                                IconButton {
+                                    size: browserRoot.rootObj.s(32)
+                                    cornerRadius: ThemeBackend.borderRadius
+                                    buttonIcon: "󰖟"
+                                    iconFontSize: browserRoot.rootObj.s(15)
+                                    accentColor: ThemeBackend.surface1
+                                    textColor: ThemeBackend.text
+                                    onClicked: Qt.openUrlExternally(card.modelData.homepage || "https://github.com/" + card.modelData.repo)
+                                }
+
+                                ClickButton {
+                                    readonly property bool installed: card.actionKind === "installed"
+                                    implicitHeight: browserRoot.rootObj.s(32)
+                                    horizontalPadding: browserRoot.rootObj.s(14)
+                                    enabled: !browserRoot.busy && !installed
+                                    opacity: enabled ? 1.0 : 0.6
+                                    buttonText: installed
+                                        ? I18n.t("guide.plugins.browse.installed", "Installed")
+                                        : (card.actionKind === "update"
+                                            ? I18n.t("guide.plugins.update.button", "Update")
+                                            : I18n.t("guide.plugins.install.button", "Install"))
+                                    textFontSize: browserRoot.rootObj.s(12)
+                                    accentColor: installed ? ThemeBackend.surface1 : ThemeBackend.mauve
+                                    textColor: installed ? ThemeBackend.text : ThemeBackend.crust
+                                    cornerRadius: ThemeBackend.borderRadius
+                                    onClicked: PluginInstaller.open(card.modelData.id)
                                 }
                             }
 
-                            ColumnLayout {
-                                Layout.fillWidth: true
-                                Layout.margins: browserRoot.rootObj.s(12)
-                                spacing: browserRoot.rootObj.s(8)
-
-                                RowLayout {
-                                    layoutDirection: I18n.layoutDirection
-                                    Layout.fillWidth: true
-                                    spacing: browserRoot.rootObj.s(10)
-
-                                    PluginIconBox {
-                                        rootObj: browserRoot.rootObj
-                                        icon: card.modelData.icon || ""
-                                        boxSize: 36
-                                        glyphSize: 18
-                                        Layout.alignment: Qt.AlignVCenter
-                                    }
-
-                                    ColumnLayout {
-                                        Layout.fillWidth: true
-                                        Layout.minimumWidth: 0
-                                        spacing: browserRoot.rootObj.s(2)
-
-                                        RowLayout {
-                                            id: cardTitleRow
-                                            layoutDirection: I18n.layoutDirection
-                                            Layout.fillWidth: true
-                                            spacing: browserRoot.rootObj.s(6)
-
-                                            Text {
-                                                text: card.modelData.name || card.modelData.id
-                                                color: ThemeBackend.text
-                                                font.family: ThemeBackend.fontFamily
-                                                font.pixelSize: browserRoot.rootObj.s(13)
-                                                font.bold: true
-                                                elide: Text.ElideRight
-                                                Layout.maximumWidth: Math.max(0, cardTitleRow.width - (cardVerPill.visible ? cardVerPill.implicitWidth + cardTitleRow.spacing : 0))
-                                            }
-
-                                            Rectangle {
-                                                id: cardVerPill
-                                                visible: Boolean(card.modelData.version)
-                                                implicitWidth: cardVerText.implicitWidth + browserRoot.rootObj.s(8)
-                                                implicitHeight: browserRoot.rootObj.s(18)
-                                                radius: browserRoot.rootObj.s(5)
-                                                color: Qt.alpha(ThemeBackend.surface1, 0.7)
-
-                                                Text {
-                                                    id: cardVerText
-                                                    anchors.centerIn: parent
-                                                    text: "v" + (card.modelData.version || "")
-                                                    color: ThemeBackend.subtext1
-                                                    font.family: ThemeBackend.fontFamily
-                                                    font.pixelSize: browserRoot.rootObj.s(10)
-                                                }
-                                            }
-
-                                            Item { Layout.fillWidth: true }
-                                        }
-
-                                        Text {
-                                            Layout.fillWidth: true
-                                            visible: text !== ""
-                                            text: (card.modelData.authors || []).join(", ")
-                                            color: ThemeBackend.subtext0
-                                            font.family: ThemeBackend.fontFamily
-                                            font.pixelSize: browserRoot.rootObj.s(11)
-                                            horizontalAlignment: I18n.textAlignment
-                                            elide: Text.ElideRight
-                                        }
-                                    }
-
-                                    IconButton {
-                                        visible: Boolean(card.modelData.homepage)
-                                        size: browserRoot.rootObj.s(28)
-                                        cornerRadius: Math.min(ThemeBackend.borderRadius, browserRoot.rootObj.s(8))
-                                        buttonIcon: "󰖟"
-                                        iconFontSize: browserRoot.rootObj.s(14)
-                                        accentColor: ThemeBackend.surface1
-                                        textColor: ThemeBackend.text
-                                        Layout.alignment: Qt.AlignVCenter
-                                        onClicked: Qt.openUrlExternally(card.modelData.homepage)
-                                    }
-                                }
-
-                                Text {
-                                    Layout.fillWidth: true
-                                    visible: text !== ""
-                                    text: card.modelData.description || ""
-                                    color: ThemeBackend.subtext0
-                                    font.family: ThemeBackend.fontFamily
-                                    font.pixelSize: browserRoot.rootObj.s(12)
-                                    horizontalAlignment: I18n.textAlignment
-                                    wrapMode: Text.WordWrap
-                                    maximumLineCount: 2
-                                    elide: Text.ElideRight
-                                }
-
-                                Flow {
-                                    Layout.fillWidth: true
-                                    spacing: browserRoot.rootObj.s(5)
-                                    visible: (card.modelData.tags || []).length > 0
-
-                                    Repeater {
-                                        model: card.modelData.tags || []
-
-                                        delegate: Rectangle {
-                                            id: tagPill
-                                            required property string modelData
-                                            implicitWidth: tagText.implicitWidth + browserRoot.rootObj.s(12)
-                                            implicitHeight: browserRoot.rootObj.s(20)
-                                            radius: browserRoot.rootObj.s(5)
-                                            color: browserRoot.activeTag === modelData
-                                                ? Qt.alpha(ThemeBackend.mauve, 0.25)
-                                                : Qt.alpha(ThemeBackend.mauve, tagMa.containsMouse ? 0.18 : 0.1)
-
-                                            Text {
-                                                id: tagText
-                                                anchors.centerIn: parent
-                                                text: "#" + tagPill.modelData
-                                                color: ThemeBackend.mauve
-                                                font.family: ThemeBackend.fontFamily
-                                                font.pixelSize: browserRoot.rootObj.s(10)
-                                            }
-
-                                            MouseArea {
-                                                id: tagMa
-                                                anchors.fill: parent
-                                                hoverEnabled: true
-                                                cursorShape: Qt.PointingHandCursor
-                                                onClicked: browserRoot.activeTag = browserRoot.activeTag === tagPill.modelData ? "" : tagPill.modelData
-                                            }
-                                        }
-                                    }
-                                }
-
-                                Flow {
-                                    Layout.fillWidth: true
-                                    spacing: browserRoot.rootObj.s(5)
-                                    visible: (card.modelData.permissions || []).length > 0
-
-                                    Repeater {
-                                        model: card.modelData.permissions || []
-
-                                        delegate: Rectangle {
-                                            id: badge
-                                            required property string modelData
-                                            readonly property bool sensitive: browserRoot.isSensitive(modelData)
-
-                                            implicitWidth: badgeRow.implicitWidth + browserRoot.rootObj.s(12)
-                                            implicitHeight: browserRoot.rootObj.s(20)
-                                            radius: height / 2
-                                            color: sensitive ? Qt.alpha(ThemeBackend.peach, 0.14) : Qt.alpha(ThemeBackend.surface1, 0.6)
-
-                                            RowLayout {
-                                                id: badgeRow
-                                                layoutDirection: I18n.layoutDirection
-                                                anchors.centerIn: parent
-                                                spacing: browserRoot.rootObj.s(4)
-
-                                                Text {
-                                                    text: browserRoot.permissionIcon(badge.modelData)
-                                                    color: badge.sensitive ? ThemeBackend.peach : ThemeBackend.subtext0
-                                                    font.family: ThemeBackend.iconFont
-                                                    font.pixelSize: browserRoot.rootObj.s(10)
-                                                }
-
-                                                Text {
-                                                    text: browserRoot.permissionLabel(badge.modelData)
-                                                    color: badge.sensitive ? ThemeBackend.peach : ThemeBackend.subtext0
-                                                    font.family: ThemeBackend.fontFamily
-                                                    font.pixelSize: browserRoot.rootObj.s(10)
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
-
-                                Rectangle {
-                                    Layout.fillWidth: true
-                                    height: 1
-                                    color: Qt.alpha(ThemeBackend.surface1, 0.35)
-                                }
-
-                                RowLayout {
-                                    layoutDirection: I18n.layoutDirection
-                                    Layout.fillWidth: true
-                                    spacing: browserRoot.rootObj.s(8)
-
-                                    Text {
-                                        Layout.fillWidth: true
-                                        text: card.modelData.repo || ""
-                                        color: ThemeBackend.subtext0
-                                        font.family: ThemeBackend.fontFamily
-                                        font.pixelSize: browserRoot.rootObj.s(10)
-                                        horizontalAlignment: I18n.textAlignment
-                                        elide: Text.ElideMiddle
-                                    }
-
-                                    Rectangle {
-                                        visible: card.actionKind === "installed"
-                                        implicitWidth: installedRow.implicitWidth + browserRoot.rootObj.s(16)
-                                        implicitHeight: browserRoot.rootObj.s(30)
-                                        radius: Math.min(ThemeBackend.borderRadius, browserRoot.rootObj.s(8))
-                                        color: Qt.alpha(ThemeBackend.green, 0.14)
-
-                                        RowLayout {
-                                            id: installedRow
-                                            layoutDirection: I18n.layoutDirection
-                                            anchors.centerIn: parent
-                                            spacing: browserRoot.rootObj.s(5)
-
-                                            Text {
-                                                text: "󰄬"
-                                                color: ThemeBackend.green
-                                                font.family: ThemeBackend.iconFont
-                                                font.pixelSize: browserRoot.rootObj.s(13)
-                                            }
-
-                                            Text {
-                                                text: I18n.t("guide.plugins.browse.installed", "Installed")
-                                                color: ThemeBackend.green
-                                                font.family: ThemeBackend.fontFamily
-                                                font.pixelSize: browserRoot.rootObj.s(11)
-                                                font.weight: Font.Medium
-                                            }
-                                        }
-                                    }
-
-                                    ClickButton {
-                                        visible: card.actionKind !== "installed"
-                                        implicitHeight: browserRoot.rootObj.s(30)
-                                        horizontalPadding: browserRoot.rootObj.s(14)
-                                        enabled: !browserRoot.busy
-                                        opacity: enabled ? 1.0 : 0.5
-                                        buttonText: card.actionKind === "update"
-                                            ? I18n.t("guide.plugins.update.button", "Update")
-                                            : I18n.t("guide.plugins.install.button", "Install")
-                                        buttonIcon: card.actionKind === "update" ? "󰚰" : "󰇚"
-                                        iconFontSize: browserRoot.rootObj.s(14)
-                                        textFontSize: browserRoot.rootObj.s(11)
-                                        accentColor: ThemeBackend.mauve
-                                        textColor: ThemeBackend.crust
-                                        cornerRadius: Math.min(ThemeBackend.borderRadius, browserRoot.rootObj.s(8))
-                                        onClicked: PluginInstaller.open(card.modelData.id)
-                                    }
-                                }
+                            CardText {
+                                visible: text !== ""
+                                text: card.modelData.description || ""
+                                wrapMode: Text.Wrap
+                                maximumLineCount: 3
+                                elide: Text.ElideRight
                             }
                         }
                     }

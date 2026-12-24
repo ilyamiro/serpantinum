@@ -137,9 +137,9 @@ def entry_for(report, tree, repo, previous):
         if manifest.get(key):
             entry[key] = text(manifest[key])
     entry["contributes"] = sorted(manifest.get("contributes") or {})
-    for name in ("screenshot.png", "screenshot.jpg", "screenshot.webp"):
+    for name in ("preview.png", "preview.jpg", "preview.jpeg", "preview.webp"):
         if (tree / name).is_file():
-            entry["screenshot"] = f"https://raw.githubusercontent.com/{repo}/{commit}/{name}"
+            entry["preview"] = f"https://raw.githubusercontent.com/{repo}/{commit}/{name}"
             break
     entry["addedAt"] = previous["addedAt"] if previous else now
     entry["approvedAt"] = now
@@ -187,8 +187,6 @@ def render(report, tree, registry, repo, author):
             lines.append(f"- **New permissions:** {', '.join(code(p) for p in gained)}")
     if author.lower() != repo.split("/")[0].lower():
         lines.append("- The person who opened this issue is not the owner of the repository.")
-    if not any((tree / f"screenshot.{ext}").is_file() for ext in ("png", "jpg", "webp")):
-        lines.append("- There is no `screenshot.png` at the root.")
     for title, permission, _ in RULES:
         if permission and title in found and permission not in declared:
             lines.append(f"- **{title}, but does not ask for** {code(permission)}.")

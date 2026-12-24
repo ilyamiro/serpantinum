@@ -13,4 +13,5 @@ ClickButton {
     iconFontSize: Math.round(Scaler.s(15))
     textFontSize: Math.round(Scaler.s(12))
     cornerRadius: ThemeBackend.borderRadius
+    accentColor: ThemeBackend.surface1
 }

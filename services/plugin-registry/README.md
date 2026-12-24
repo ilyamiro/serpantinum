@@ -4,8 +4,8 @@ The plugins you see in **Settings → Plugins → Browse**. Each one was read by
 
 ## Getting your plugin listed
 
-1. Follow [the plugin guide](https://serpantinum.dev/plugins/overview) and run `serpantinum plugin validate .`.
-2. Put a `screenshot.png` at the root of the repository.
+1. Follow [the plugin guide](https://serpantinum.dev/plugins) and run `serpantinum plugin validate .`.
+2. Put a preview image you made at the root of the repository: `preview.png` (or `.jpg`, `.jpeg`, `.webp`), at most 5 MiB, about 1280x800. It is required.
 3. [Open a submission](../../issues/new?template=submit.yml).
 
 A bot checks the manifest and points out places to read. It never runs the plugin. If something needs a fix, push it and edit the issue to check again.

@@ -15,6 +15,13 @@ QtObject {
     readonly property int battery: UPower.displayDevice && UPower.displayDevice.ready && UPower.displayDevice.isLaptopBattery ? Math.round(UPower.displayDevice.percentage * 100) : -1
     readonly property bool charging: !!(UPower.displayDevice && UPower.displayDevice.ready && (UPower.displayDevice.state === UPowerDeviceState.Charging || UPower.displayDevice.state === UPowerDeviceState.FullyCharged))
 
-    Component.onCompleted: SysData.subscribe()
-    Component.onDestruction: SysData.unsubscribe()
+    Component.onCompleted: {
+        SysData.subscribe();
+        SystemInfo.registerUptime();
+    }
+
+    Component.onDestruction: {
+        SysData.unsubscribe();
+        SystemInfo.unregisterUptime();
+    }
 }

@@ -57,7 +57,6 @@ IpcHandler {
     function window(plugin: string, win: string, action: string): string {
         if (["open", "close", "toggle"].indexOf(action) < 0) return "error: unknown action";
         if (!PluginManager.contextFor(plugin)) return "error: plugin not loaded";
-        PluginManager.windowAction(plugin, win, action);
-        return "ok";
+        return PluginManager.windowAction(plugin, win, action) ? "ok" : "error: unknown window";
     }
 }

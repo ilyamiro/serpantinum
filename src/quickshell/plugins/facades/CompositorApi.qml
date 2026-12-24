@@ -1,6 +1,4 @@
 import QtQuick
-import Quickshell
-import Quickshell.Hyprland
 import "../../"
 
 QtObject {
@@ -17,7 +15,11 @@ QtObject {
         focused: w.focused
     }))
     readonly property var focusedWindow: windows.find(w => w.focused) || null
-    readonly property int activeWorkspace: focusedWindow ? focusedWindow.workspace : -1
+    readonly property int activeWorkspace: {
+        if (focusedWindow) return focusedWindow.workspace;
+        let screen = Compositor.focusedScreen();
+        return Compositor.activeWorkspaceIndexFor(screen ? screen.name : "");
+    }
     readonly property var workspaces: {
         let map = {};
         for (let w of windows) {
@@ -30,18 +32,7 @@ QtObject {
     readonly property string keyboardLayout: KeyboardLayout.layout
 
     function focusWorkspace(id) {
-        let wsId = Number(id) + 1;
-        if (Compositor.name === "niri") {
-            Quickshell.execDetached(["niri", "msg", "action", "focus-workspace", String(wsId)]);
-        } else if (Compositor.name === "sway") {
-            SwayState.focusWorkspace(Number(id));
-        } else if (Compositor.name === "mango") {
-            Quickshell.execDetached(["mmsg", "dispatch", "view," + wsId]);
-        } else if (Compositor.name === "umbriel") {
-            UmbrielState.dispatch("workspace-switch", [String(wsId)]);
-        } else if (Compositor.name === "hyprland") {
-            Hyprland.dispatch("hl.dsp.focus({ workspace = " + wsId + " })");
-        }
+        Compositor.focusWorkspace("", Number(id));
     }
 
     function focusWindow(id) {

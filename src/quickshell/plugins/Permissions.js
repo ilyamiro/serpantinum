@@ -1,9 +1,9 @@
 .pragma library
 
 var catalogue = [
-    { id: "media", icon: "󰎈", label: "Media", desc: "See the current track and control playback" },
+    { id: "media", icon: "󰎈", label: "Media", desc: "Read what's playing and control media players" },
     { id: "audio", icon: "󰕾", label: "Audio", desc: "Read and change the volume and see audio devices" },
-    { id: "system", icon: "󰍛", label: "System information", desc: "Read CPU, memory, temperature, disk and battery state" },
+    { id: "system", icon: "󰍛", label: "System info", desc: "Read CPU, memory, temperature, disk and battery state" },
     { id: "network", icon: "󰤨", label: "Network", desc: "See network state and make internet requests" },
     { id: "weather", icon: "󰖐", label: "Weather", desc: "Read the current weather" },
     { id: "location", icon: "󰍎", label: "Location", desc: "Read your approximate location" },
@@ -12,10 +12,10 @@ var catalogue = [
     { id: "clipboard", icon: "󰅍", label: "Clipboard", desc: "Read the clipboard history and copy text" },
     { id: "wallpaper", icon: "󰸉", label: "Wallpaper", desc: "See and change the wallpaper" },
     { id: "theme-control", icon: "󰏘", label: "Theme control", desc: "Switch theme presets and the Matugen colors" },
-    { id: "power", icon: "󰐥", label: "Power", desc: "Lock, suspend, restart, power off and log out" },
+    { id: "power", icon: "󰐥", label: "Power actions", desc: "Lock, suspend, restart, power off and log out" },
     { id: "shell-settings", icon: "󰒓", label: "Shell settings", desc: "Read and change the global shell settings" },
-    { id: "ipc", icon: "󰘦", label: "Shell commands", desc: "Call other IPC targets of the shell" },
-    { id: "exec", icon: "󰆍", label: "Run programs", desc: "Run any program with your user rights" }
+    { id: "ipc", icon: "󰘦", label: "Shell IPC", desc: "Call other IPC targets of the shell" },
+    { id: "exec", icon: "󰆍", label: "Run commands", desc: "Run any program with your user rights" }
 ];
 
 function list() {

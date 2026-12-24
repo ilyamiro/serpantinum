@@ -1,0 +1,81 @@
+---
+sidebar_position: 19
+title: Troubleshooting
+sidebar_label: Troubleshooting
+slug: /plugins/troubleshooting
+---
+
+# Troubleshooting
+
+## Where to look
+
+1. **Settings → Plugins**, open the plugin. **Problems** lists what the shell could not load.
+2. The log:
+
+```sh
+serpantinum plugin logs <id> -f
+```
+
+It holds your `plugin.log` messages and failures of `main` and launcher providers. The file starts again when the plugin reloads and is gone after a reboot.
+
+3. Errors inside bar faces, widgets, popups and windows go to the shell's own output. Run the shell from a terminal with `serpantinumd start` to see them, when you can afford to restart it.
+4. `serpantinum plugin info <id>` shows the source, commit, permissions and manifest errors.
+5. `serpantinum plugin validate <dir>` checks a folder.
+
+## My plugin does nothing
+
+- Is it on? `serpantinum plugin list` shows the **Enabled** column.
+- Are all plugins off? Check **Disable all plugins** and `SERPANTINUM_NO_PLUGINS`.
+- A bar module or widget appears only after you add it.
+- A window or popup appears only when opened.
+- Does every entry have its `file` or `face`? See **Problems**.
+
+## Changes do not show
+
+Only linked plugins reload on their own. Check that `plugin list` shows the source `link`. If it was installed another way, remove it and run `serpantinum plugin link <dir>`. The **Reload** button in the plugin's details also loads it again.
+
+## Warning about the preview image
+
+`validate` and `link` warn when `preview.png` (or `.jpg`, `.jpeg`, `.webp`) is missing, is not a real image or is bigger than 5 MiB. The plugin still works on your computer. Add the [preview image](./Publishing.md#preview-image) before you publish.
+
+## Problems shown in Settings
+
+| Message | Fix |
+| --- | --- |
+| Manifest is missing, or is not valid | Check the file with `validate`. |
+| Manifest id does not match the plugin folder | The `id` changed after linking. Unlink and link again. |
+| Requires a newer Serpantinum | Lower `api` or update the shell. |
+| Skipped invalid ... entry | The entry breaks a rule. Run `serpantinum plugin validate <dir>` to see which. |
+| Unsupported contribution | A spelling mistake under `contributes`. |
+| Main file failed to load | The log has the QML error. |
+
+## Errors in the terminal
+
+| Message | Fix |
+| --- | --- |
+| `... is not in the marketplace` | Check the id, or install by `owner/repo`. |
+| `the marketplace is unavailable: ...` | Check your connection and try again. |
+| `repository not found or not public` | Check the name. The repository must be public. |
+| `cannot run git` | Install `git`. |
+| `validation failed: preview: ...` | The plugin has no usable [preview image](./Publishing.md#preview-image). Its author has to add one. |
+| `validation failed: ...` | Fix the named fields. |
+| `requires Serpantinum ...` | Update the shell, or change the requirement. |
+| `... is already installed from ...` | `serpantinum plugin remove <id>` first. |
+| `... already exists in ... without being installed` | Delete that folder. |
+| `ids starting with serpantinum. are reserved` | Pick another id. |
+| `the manifest version is ..., but the marketplace lists ...` | The listing is wrong. [Report it](https://github.com/ilyamiro/serpantinum-plugins/issues/new?template=report.yml). |
+| `... is revoked: ...` | Remove it. |
+| `... is managed by Nix` | Change your Nix configuration. |
+| Unchecked install refused without a terminal | Run the command yourself in a terminal. |
+
+## IPC answers
+
+| Answer | Meaning |
+| --- | --- |
+| `error: plugin not loaded` | Off, broken or not installed. |
+| `error: unknown method` | The function is not inside `Ipc`, or starts with `_`. |
+| `error: unknown popup` | No popup with that id. |
+
+## The shell is broken
+
+Use [safe mode](./Overview.md#safe-mode), then remove the plugin.

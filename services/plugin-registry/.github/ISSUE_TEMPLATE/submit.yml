@@ -8,7 +8,7 @@ body:
       value: |
         Every plugin is read by hand before it is listed, and people get exactly the commit that was read. For a new version of a listed plugin, open this form again.
 
-        Run `serpantinum plugin validate .` in your plugin first, and put a `screenshot.png` at the root of the repository.
+        Run `serpantinum plugin validate .` in your plugin first, and put a preview image you made at the root of the repository: `preview.png` (or `.jpg`, `.jpeg`, `.webp`), at most 5 MiB, about 1280x800. It is required.
 
   - type: input
     id: repository

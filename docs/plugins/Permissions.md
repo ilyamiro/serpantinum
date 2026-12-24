@@ -1,5 +1,5 @@
 ---
-sidebar_position: 4
+sidebar_position: 15
 title: Permissions
 sidebar_label: Permissions
 slug: /plugins/permissions
@@ -7,60 +7,36 @@ slug: /plugins/permissions
 
 # Permissions
 
-A plugin lists the parts of the shell it uses in the `permissions` array of its [manifest](./Manifest.md). Each permission switches on one member of the `plugin` object the plugin gets, such as `plugin.media` or `plugin.compositor`. Without the permission, that member is `null`.
-
-:::warning[Permissions are not a sandbox]
-They are there so that you know what a plugin touches and can switch parts off. A plugin is still code running with your user rights, and can bypass them by importing Quickshell or running programs. Read [Plugins](./Overview.md) before installing anything you do not trust.
-:::
-
-## The permissions
-
-| Id | Gives the plugin |
-| --- | --- |
-| `media` | `plugin.media`: the current track and its player, with play, pause, next, previous and seek. |
-| `audio` | `plugin.audio`: the volume, mute, and the audio devices, with changing the volume. |
-| `system` | `plugin.system`: CPU, memory, temperature, disk, uptime and battery. |
-| `network` | `plugin.network` for the network state, and `plugin.fetch` for internet requests. |
-| `weather` | `plugin.weather`: the current weather. |
-| `location` | `plugin.location`: your approximate location. |
-| `compositor` | `plugin.compositor`: workspaces, windows and the keyboard layout, with switching workspaces and focusing windows. |
-| `notifications` | `plugin.notifications`: the notification list, do not disturb and clearing. |
-| `clipboard` | `plugin.clipboard`: the clipboard history and copying text. |
-| `wallpaper` | `plugin.wallpaper`: the current wallpaper and setting a new one. |
-| `theme-control` | `plugin.themeControl`: switching theme presets and the Matugen colours. |
-| `power` | `plugin.power`: lock, suspend, restart, power off and log out. |
-| `shell-settings` | `plugin.shellSettings`: reading and changing the global shell settings. |
-| `ipc` | `plugin.ipcCall`: calling other IPC targets of the shell. |
-| `exec` | `plugin.exec`: running any program with your user rights. |
-
-What the plugin always has, without any permission: its own settings, data and cache folders, translations, logging, its own windows and popups, the theme colours, `plugin.notify`, `plugin.openUrl`, and the controls of the SDK. The members of every facade are listed in the [SDK reference](./SDK.md).
-
-## At install
-
-Installing from the settings shows the plugin's name, version, description and permissions, each with a switch, before anything is installed. Switch off the ones you do not want to grant. The command line asks `Install this plugin?` after printing the same list, and `--yes` skips the question.
-
-## Revoking and granting
-
-What a plugin gets is its manifest's permissions minus the ones you revoked. In the plugin's details in the settings, each permission has a switch, and the same works on the command line:
-
-```sh
-serpantinum plugin permissions someone.pomodoro
-serpantinum plugin permissions someone.pomodoro revoke clipboard
-serpantinum plugin permissions someone.pomodoro grant clipboard
-```
-
-The revoked list is stored in `settings.json`:
+A plugin lists what it uses in `permissions` in its [manifest](./Manifest.md):
 
 ```json
-"plugins": {
-  "someone.pomodoro": { "enabled": true, "revoked": ["clipboard"] }
-}
+"permissions": ["media", "notifications"]
 ```
 
-If a change does not show, use **Reload** in the plugin's details. A call that needs a permission that was revoked logs `permission <id> not granted` to the plugin's log and returns `false`, and the facade is `null`, so plugins should check it before use:
+The user sees the list before installing and can switch each one off. If an update adds a permission, the user is asked again before it is installed.
 
-```qml
-Text { text: plugin.system ? plugin.system.cpu + "%" : "" }
-```
+:::warning[Permissions are not a sandbox]
+They give you the shell's ready-made helpers and tell the user what to expect. A plugin is still code with your user rights and can reach things without them. Read [who to trust](./Overview.md#can-i-trust-a-plugin).
+:::
 
-A new version of a plugin may ask for more permissions. The new ones are granted automatically unless you revoked them earlier, so check the permissions after an update if that matters to you.
+| Id | Shown to users as | Gives |
+| --- | --- | --- |
+| `media` | See the current track and control playback | [`plugin.media`](./Plugin-object.md#media-media) |
+| `audio` | Read and change the volume and see audio devices | [`plugin.audio`](./Plugin-object.md#audio-audio) |
+| `system` | Read CPU, memory, temperature, disk and battery state | [`plugin.system`](./Plugin-object.md#system-system) |
+| `network` | See network state and make internet requests | [`plugin.network`](./Plugin-object.md#network-network), [`plugin.fetch`](./Plugin-object.md#fetch-network) |
+| `weather` | Read the current weather | [`plugin.weather`](./Plugin-object.md#weather-weather) |
+| `location` | Read your approximate location | [`plugin.location`](./Plugin-object.md#location-location) |
+| `compositor` | See windows and workspaces and switch between them | [`plugin.compositor`](./Plugin-object.md#compositor-compositor) |
+| `notifications` | Read, clear and mute notifications | [`plugin.notifications`](./Plugin-object.md#notifications-notifications) |
+| `clipboard` | Read the clipboard history and copy text | [`plugin.clipboard`](./Plugin-object.md#clipboard-clipboard) |
+| `wallpaper` | See and change the wallpaper | [`plugin.wallpaper`](./Plugin-object.md#wallpaper-wallpaper) |
+| `theme-control` | Switch theme presets and the Matugen colors | [`plugin.themeControl`](./Plugin-object.md#themecontrol-theme-control) |
+| `power` | Lock, suspend, restart, power off and log out | [`plugin.power`](./Plugin-object.md#power-power) |
+| `shell-settings` | Read and change the global shell settings | [`plugin.shellSettings`](./Plugin-object.md#shellsettings-shell-settings) |
+| `ipc` | Call other IPC targets of the shell | [`plugin.ipcCall`](./Plugin-object.md#ipccall-ipc) |
+| `exec` | Run any program with your user rights | [`plugin.exec`](./Plugin-object.md#exec-exec) |
+
+Ask only for what you use. Sending notifications, opening links, your own settings, windows and popups need no permission.
+
+An unknown id is shown to the user as **Unknown permission** and gives nothing.

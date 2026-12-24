@@ -1,5 +1,5 @@
 ---
-sidebar_position: 8
+sidebar_position: 17
 title: Publishing
 sidebar_label: Publishing
 slug: /plugins/publishing
@@ -7,78 +7,84 @@ slug: /plugins/publishing
 
 # Publishing
 
-A plugin is published by pushing it to a git repository. Nothing else is required to install it.
+Publishing gets your plugin into the marketplace, where people install it from Settings.
 
-## Repository layout
+## Repository
 
-The manifest sits at the root of the repository, next to the files it names:
+A public GitHub repository with the plugin at its root:
 
 ```text
-pomodoro/
-├── serpantinum-plugin.json
-├── Main.qml
-├── BarTimer.qml
-├── i18n/en.json
-├── README.md
-├── LICENSE
-└── screenshot.png
+serpantinum-plugin.json
+preview.png
+README.md
+LICENSE
+BarHello.qml
+i18n/en.json
 ```
 
-Rules to keep in mind:
+## Preview image
 
-- The repository is fetched shallowly, without its history, and without `.git`. A `.gitmodules` file is refused, so do not use submodules.
-- The whole plugin must be under 50 MB, and links must not leave the repository.
-- Check it with `serpantinum plugin validate .` before every release.
+Every published plugin needs a preview image that you made yourself. It is shown in **Settings → Plugins**, under **Installed** and **Browse**, and in the install popup.
 
-## Releases
+- Name it `preview.png`, `preview.jpg`, `preview.jpeg` or `preview.webp`, and put it at the root of the plugin.
+- It must be a real PNG, JPEG or WebP image, at most 5 MiB.
+- About 1280x800 looks best.
 
-Bump `version` in the manifest, commit, and tag:
+Without it a plugin cannot be submitted, installed or updated. While you develop, `serpantinum plugin validate` and `link` only warn.
 
-```sh
-git tag v1.0.0
-git push origin v1.0.0
-```
+## Before you submit
 
-People install a tag, a branch or a commit:
+1. `serpantinum plugin validate .` passes.
+2. You tried it with `serpantinum plugin link .`, and its details show no problems.
+3. `version`, `description`, `authors` and `license` are filled in.
+4. The [preview image](#preview-image) is in the repository.
+5. You read the [guidelines](./Guidelines.md).
 
-```sh
-serpantinum plugin install someone/pomodoro            # default branch
-serpantinum plugin install someone/pomodoro@v1.0.0     # a tag
-serpantinum plugin install someone/pomodoro@main       # a branch
-serpantinum plugin install someone/pomodoro@0f3c0a2b5d1e4f7a8b9c0d1e2f3a4b5c6d7e8f90   # a commit
-```
+## Submit
 
-The full `https://github.com/someone/pomodoro` URL works too. Other hosts need a registry or a local clone that is [linked](./Getting-started.md#link-it).
+Open the [submission form](https://github.com/ilyamiro/serpantinum-plugins/issues/new?template=submit.yml) and give:
 
-What the install records decides how updates work:
+- **Repository**: `owner/repo`.
+- **Commit**: the full 40-character hash, or empty for the latest one.
+- **Notes**: what it does and why it needs each permission.
 
-| Installed from | `plugin update` |
-| --- | --- |
-| The default branch or a branch | Takes the branch's new commits. |
-| A tag | Follows the tag, so it changes only if the tag is moved. Publish a new tag and install it to move on. |
-| A commit | Never updates. |
+## What the bot does
 
-The settings install the exact commit that was shown in the confirmation, so what you were asked about is what you get.
+It reads your plugin without running it and comments on the issue:
+
+- Whether the manifest is valid, and if not, what to fix.
+- Whether there is a usable [preview image](#preview-image).
+- The permissions and what the plugin adds.
+- For an update: what changed, whether the version was raised, and new permissions.
+- An issue opened by someone other than the owner.
+- Places the reviewer should look at.
+
+To run the check again, push a fix and edit the issue.
+
+The maintainer then reads the code and approves one exact commit by commenting `/approve owner/repo@<full commit>`. That commit is listed and the issue is closed.
+
+## Updates
+
+Raise `version`, push, and open the submission form again. People keep the version they have until the new one is approved, then see **Update** in Settings. If you added a permission, they are asked to accept it. Pushing to your repository alone changes nothing for them.
+
+A version number should mean one set of files, so raise it for every submission.
+
+## Revocation
+
+The maintainer can revoke a plugin, or one commit of it, if it is harmful, broken or copied. It is removed from the list and stops loading for everyone who has it. Anyone can [report a plugin](https://github.com/ilyamiro/serpantinum-plugins/issues/new?template=report.yml).
 
 ## Compatibility
 
-- Set `api` to the SDK version you wrote against.
-- Set `serpantinum` to the versions you tested, such as `>=2.6.0`. People on older versions are refused with a clear message, instead of getting a broken plugin.
-- Ask for the fewest [permissions](./Permissions.md) you can, and say in the README why each one is needed. People read the list before they install.
+- `api` is the SDK version you wrote for. It is `1`.
+- `serpantinum` limits the shell versions, such as `">=2.8.0"`. Set it when you use something added in a certain version.
 
-## Getting into a registry
+## Sharing without the marketplace
 
-The built-in registry is curated by hand. To be listed, open a pull request to [the Serpantinum repository](https://github.com/ilyamiro/serpantinum) adding an entry to `src/plugins/registry.json`:
+People can install any public repository from the terminal:
 
-```json
-{
-  "id": "someone.pomodoro",
-  "repo": "someone/pomodoro",
-  "ref": "v1.0.0",
-  "name": "Pomodoro",
-  "description": "Focus timer with a bar module and a widget",
-  "tags": ["productivity"]
-}
+```sh
+serpantinum plugin install someone/pomodoro
+serpantinum plugin install someone/pomodoro@v1.0.0
 ```
 
-Or keep your own registry: a repository with a `registry.json` at its root, in the [registry format](./Registry.md#file-format). Anyone adds it with `serpantinum plugin registry add owner/repo`, so you can list your own plugins, or a whole collection, without asking anyone.
+It is marked **Unchecked**, and they confirm twice. An install from a branch or tag follows it on `serpantinum plugin update <id>`. An install from a commit hash never changes.

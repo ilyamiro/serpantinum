@@ -89,16 +89,18 @@ The plugin package manager. It needs no daemon, and every command prints one JSO
 
 | Command | Does |
 | --- | --- |
-| `plugins list` | The installed plugins with their manifests and problems. |
+| `plugins list` | The installed plugins with their manifests and problems. It never uses the network. |
 | `plugins validate DIR` | Checks a plugin folder. Exits with 1 when it is not valid. |
-| `plugins inspect SOURCE` | Fetches `owner/repo[@REF]` into the staging folder and prints its manifest and validation. |
-| `plugins install SOURCE [--force]` | Installs a valid plugin. `--force` replaces an installed plugin of the same id that came from elsewhere. |
-| `plugins update [ID...] [--check]` | Updates plugins, or only reports the new commits. |
+| `plugins inspect TARGET` | Fetches the plugin into the staging folder and prints its manifest, validation and whether the marketplace approved it. |
+| `plugins install TARGET [--commit SHA] [--force]` | Installs a valid plugin. `--commit` fetches exactly that commit. `--force` replaces an installed plugin of the same id that came from elsewhere. |
+| `plugins update [ID...] [--check] [--approved] [--commit SHA]` | Updates plugins. Without ids, only to commits the marketplace approved. `--approved` refuses any other update. `--commit` moves one unchecked plugin to that commit. `--check` only reports. |
 | `plugins remove ID [--purge]` | Removes a plugin and its cache, and its data with `--purge`. |
 | `plugins link DIR [--force]`, `plugins unlink ID` | Uses a folder in place through a symlink. |
-| `plugins registry [--registry SOURCE]... [--refresh]` | Merges plugin registries into one list. |
+| `plugins registry [--refresh]` | The marketplace list, with revoked plugins and what is installed. |
 
-Plugins are fetched with `git`, which must be installed, from GitHub or, with `--allow-any-host`, from other HTTPS and file URLs. Git never prompts, runs no hooks and takes no submodules, and gives up after 120 seconds. The options `--plugins-dir`, `--lock`, `--staging-dir`, `--data-dir`, `--cache-dir`, `--serpantinum-version`, `--extra-lock` and `--registry-cache` take a value, and `--force`, `--check`, `--purge`, `--refresh` and `--allow-any-host` do not. The defaults are under the XDG directories. See [Plugins](/plugins) for what it is all for.
+`TARGET` is a marketplace plugin id, `owner/repo[@REF]` or a GitHub URL. Plugins are fetched with `git`, which must be installed. With `--allow-any-host`, other HTTPS and file URLs work too. Git never prompts, runs no hooks and takes no submodules, and gives up after 120 seconds.
+
+The marketplace is one [registry](/plugins/registry). `--registry SOURCE`, an HTTPS URL or an absolute path, or `SERPANTINUM_PLUGIN_REGISTRY` replaces it. `--plugins-dir`, `--lock`, `--staging-dir`, `--data-dir`, `--cache-dir`, `--registry-cache`, `--serpantinum-version` and `--extra-lock` set where things live. Their defaults are under the XDG directories. See [Plugins](/plugins) for how it all fits together.
 
 ### Clipboard
 

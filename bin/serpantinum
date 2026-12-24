@@ -966,8 +966,17 @@ cli_plugin_info() {
     fi
 }
 
+cli_plugin_ask_yes() {
+    local answer
+    while IFS= read -r -s -t 0.05 -N 1 answer; do :; done
+    read -r -p "$1 " answer
+    [ "${answer,,}" = "yes" ] && return 0
+    echo "$(t "cli.plugin.aborted")" >&2
+    return 1
+}
+
 cli_plugin_confirm_unchecked() {
-    local repo="$1" answer red="" reset=""
+    local repo="$1" red="" reset=""
     if [ ! -t 0 ]; then
         echo "$(t "cli.plugin.unchecked_no_terminal")" >&2
         return 1
@@ -984,16 +993,7 @@ cli_plugin_confirm_unchecked() {
         printf '%s%s\n' "$(t "cli.plugin.unchecked_responsibility")" "$reset"
         echo ""
     } >&2
-    read -r -p "$(t "cli.plugin.unchecked_continue") " answer
-    if [ "${answer,,}" != "yes" ]; then
-        echo "$(t "cli.plugin.aborted")" >&2
-        return 1
-    fi
-    read -r -p "$(t "cli.plugin.unchecked_sure" REPO="$repo") " answer
-    if [ "${answer,,}" != "yes" ]; then
-        echo "$(t "cli.plugin.aborted")" >&2
-        return 1
-    fi
+    cli_plugin_ask_yes "$(t "cli.plugin.unchecked_continue")" && cli_plugin_ask_yes "$(t "cli.plugin.unchecked_sure" REPO="$repo")"
 }
 
 cli_plugin_install() {
@@ -1058,6 +1058,7 @@ cli_plugin_install() {
     echo ""
 
     if [ "$approved" = true ]; then
+        source="$id"
         echo "$(t "cli.plugin.checked_notice")"
         if [ "$yes" != true ]; then
             read -r -p "$(t "cli.plugin.confirm") [y/N] " answer
@@ -1099,13 +1100,36 @@ cli_plugin_update_unchecked() {
         LATEST="$(jq -r '(.latest // "") | .[0:7]' <<< "$1")")"
 }
 
+cli_plugin_confirm_permissions() {
+    local row="$1" yes="$2" id perm answer
+    id="$(jq -r '.id' <<< "$row")"
+    echo ""
+    printf '%s: %s\n' "$(t "cli.plugin.col_id")" "$id"
+    printf '%s: %s -> %s\n' "$(t "cli.plugin.col_version")" "$(cli_plugin_find "$id" | jq -r '.version // ""')" "$(jq -r '.version // ""' <<< "$row")"
+    echo "$(t "cli.plugin.label_new_permissions")"
+    while IFS= read -r perm; do
+        echo "  - $(cli_plugin_perm_label "$perm")"
+    done < <(jq -r '.newPermissions[]' <<< "$row")
+    [ "$yes" = true ] && return 0
+    if [ ! -t 0 ]; then
+        echo "$(t "cli.plugin.update_needs_yes" ID="$id")"
+        return 1
+    fi
+    read -r -p "$(t "cli.plugin.confirm_update") [y/N] " answer
+    if [[ ! "$answer" =~ ^[Yy]$ ]]; then
+        echo "$(t "cli.plugin.update_skipped" ID="$id")"
+        return 1
+    fi
+}
+
 cli_plugin_update() {
-    local check=false arg plan out row id repo latest failed=0 changed=false
+    local check=false yes=false arg plan out row id repo latest answer failed=0 changed=false
     local -a ids=() approved=()
     for arg in "$@"; do
         case "$arg" in
             --check) check=true ;;
-            -*) cli_usage "plugin update [<id>...] [--check]" ;;
+            -y|--yes) yes=true ;;
+            -*) cli_usage "plugin update [<id>...] [--check] [--yes]" ;;
             *) ids+=("$arg") ;;
         esac
     done
@@ -1138,7 +1162,13 @@ cli_plugin_update() {
         return $failed
     fi
 
-    mapfile -t approved < <(jq -r '.updates[] | select(.approved == true) | .id' <<< "$plan")
+    mapfile -t approved < <(jq -r '.updates[] | select(.approved == true and (.newPermissions // [] | length) == 0) | .id' <<< "$plan")
+    while IFS= read -r row <&4; do
+        id="$(jq -r '.id' <<< "$row")"
+        if cli_plugin_confirm_permissions "$row" "$yes"; then
+            approved+=("$id")
+        fi
+    done 4< <(jq -c '.updates[] | select(.approved == true and (.newPermissions // [] | length) > 0)' <<< "$plan")
     if [ ${#approved[@]} -gt 0 ]; then
         if out="$(cli_core_plugins update --approved "${approved[@]}")"; then
             changed=true
@@ -1362,7 +1392,7 @@ cli_plugin_logs() {
 
 cli_plugin_rescan() {
     local pid=""
-    [ -f "/tmp/serpantinumd.pid" ] && read -r pid < "/tmp/serpantinumd.pid" 2>/dev/null
+    [ -f "$DAEMON_PID_FILE" ] && read -r pid < "$DAEMON_PID_FILE" 2>/dev/null
     is_alive "$pid" || return 0
     quickshell -p "$MAIN_QML" ipc call plugins rescan >/dev/null 2>&1 || true
 }

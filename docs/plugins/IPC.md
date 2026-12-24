@@ -1,99 +1,142 @@
 ---
-sidebar_position: 6
-title: IPC
-sidebar_label: IPC
+sidebar_position: 11
+title: Background code and IPC
+sidebar_label: Background code and IPC
 slug: /plugins/ipc
 ---
 
-# IPC
+# Background code and IPC
 
-Plugins can expose methods that you call from the terminal, from a keybinding or from a script. Methods are plain QML functions inside an [`Ipc`](./SDK.md#ipc) object.
+`main` names a file that is created once when the plugin loads, and lives until it is unloaded. Put shared state there. Functions inside its `Ipc` object can be called from the terminal, a keybinding or a script.
+
+## Manifest entry
+
+```json
+"main": "Main.qml"
+```
+
+This is a top-level key, not part of `contributes`.
+
+## Example
+
+`serpantinum-plugin.json`:
+
+```json
+{
+  "schema": 1,
+  "id": "yourname.counter",
+  "name": "Counter",
+  "version": "0.1.0",
+  "api": 1,
+  "main": "Main.qml",
+  "contributes": {
+    "barModules": [
+      { "id": "counter", "name": "Counter", "face": "BarCounter.qml" }
+    ]
+  }
+}
+```
+
+`Main.qml`:
 
 ```qml
+import QtQuick
+import qs.sdk
+
 PluginMain {
     id: root
 
     property int count: 0
 
     Ipc {
-        function increment(by: int) { root.count += by; }
-        function status(): string { return "Count: " + root.count; }
+        function add(by: int) {
+            root.count += by;
+        }
+
+        function status(): string {
+            return "Count: " + root.count;
+        }
     }
 }
 ```
 
+`BarCounter.qml`:
+
+```qml
+import QtQuick
+import qs.sdk
+
+BarFace {
+    id: root
+
+    onClicked: if (plugin.main) plugin.main.count++
+
+    PluginText {
+        text: plugin.main ? plugin.main.count : 0
+        font.pixelSize: root.s(13)
+    }
+}
+```
+
+All other files reach the instance as `plugin.main`. It is `null` when there is no `main` or it failed to load.
+
+## Try it
+
+Save the three files in an empty folder, run `serpantinum plugin link <folder>`, and use the commands [below](#calling-a-method).
+
+## PluginMain
+
+| Member | Meaning |
+| --- | --- |
+| `plugin` | The [plugin object](./Plugin-object.md). |
+| `loaded()` | Signal. The plugin is set up. |
+| `unloading()` | Signal. The plugin is about to be removed. Save things here. |
+
 ## Calling a method
 
 ```sh
-serpantinum plugin ipc example.template                       # list methods
-serpantinum plugin ipc example.template status
-serpantinum plugin ipc example.template increment 5
+serpantinum plugin ipc yourname.counter              # list methods
+serpantinum plugin ipc yourname.counter status
+serpantinum plugin ipc yourname.counter add 5
 ```
 
-The plugin must be loaded. A disabled plugin, or one that failed to load, answers `error: plugin not loaded`.
+The plugin must be loaded. Otherwise the answer is `error: plugin not loaded`.
 
-Under the hood the client calls the shell's `plugins` IPC target:
+The same calls through the shell's `plugins` IPC target:
 
 ```sh
-serpantinum ipc plugins call example.template increment '{"args":[5]}'
-serpantinum ipc plugins list example.template
+serpantinum ipc plugins call yourname.counter add '{"args":[5]}'
+serpantinum ipc plugins list yourname.counter
 ```
 
-## Arguments
+With `serpantinum ipc`, pass the arguments as `{"args":[...]}`, or pass one plain value.
 
-The command line parser of the shell mangles values that start with `[`, so arguments travel in one of two forms:
+## Arguments and return values
 
-- An object with an `args` array: `{"args":["a",1,true]}`. This is what `serpantinum plugin ipc` sends.
-- A single plain argument: `5`, `hello`.
+Each argument is read as JSON if it can be, otherwise as a string. `5` is a number, `true` is a boolean, `hello` is a string. To send the string `5`, quote it as JSON: `'"5"'`.
 
-Each element that is a string is parsed as JSON when possible, otherwise it stays a string. So `"25"` becomes the number 25, `"true"` becomes `true`, and `"hello"` stays `"hello"`. To pass the string `"25"`, quote it as JSON: `'"25"'`.
-
-```sh
-serpantinum plugin ipc example.template increment 5
-serpantinum plugin ipc example.template greet "Ada Lovelace" '{"loud":true}'
-```
-
-Objects and arrays arrive as JavaScript values.
-
-## Return values
-
-A method returns a value to the caller:
-
-| Returned value | Printed output |
+| You return | The caller sees |
 | --- | --- |
-| A string | The string as is |
-| `undefined` or `null` | Nothing |
-| Anything else | JSON, for example `42`, `true` or `{"a":1}` |
+| A string | The string |
+| Nothing or `null` | Nothing |
+| Anything else | JSON |
 
-Errors, including an exception inside your function, print `error: <message>`. Unknown method names print `error: unknown method`.
+An exception prints `error: <message>`. A missing method prints `error: unknown method`.
 
-## Which functions count
-
-Only functions you declare inside an `Ipc` object are callable. The helpers of the type itself are hidden, and so are names that start with an underscore. Use an underscore for functions that are internal to the object.
-
-When a plugin has several `Ipc` objects, the first one that has a function with the requested name handles the call.
+Only functions declared inside an `Ipc` object can be called. Names that start with `_` or `on`, or end in `Changed`, are not listed. With several `Ipc` objects, the first one that has the function answers.
 
 ## Windows and popups
 
-The shell can open the plugin's windows and popups too:
+No code is needed to control them from outside:
 
 ```sh
-serpantinum plugin window example.template panel toggle
-serpantinum plugin popup example.template stats open
+serpantinum plugin window <id> <window> open|close|toggle
+serpantinum plugin popup <id> <popup> open|close|toggle
 ```
 
-The actions are `open`, `close` and `toggle`. Both commands print `ok`, or `error: ...` when the plugin is not loaded or the action is unknown. The same calls exist on the IPC target:
+## Calling the shell from a plugin
 
-```sh
-serpantinum ipc plugins window example.template panel toggle
-serpantinum ipc plugins popup example.template stats toggle
-```
-
-From plugin code, use `plugin.windows` and `plugin.popups` instead. Menu items in the bar can run an IPC method, open a window or open a popup with no code. See the `menuItems` section of the [manifest](./Manifest.md).
-
-## Calling other targets from a plugin
-
-A plugin with the `ipc` [permission](./Permissions.md) can call any IPC target of the shell, including other plugins:
+With the `ipc` [permission](./Permissions.md), `plugin.ipcCall(target, method, args, callback)` calls any IPC target, including other plugins:
 
 ```qml
 plugin.ipcCall("plugins", "call", ["other.plugin", "status", ""], function(ok, output) {
@@ -101,10 +144,8 @@ plugin.ipcCall("plugins", "call", ["other.plugin", "status", ""], function(ok, o
 });
 ```
 
-## Rescanning
+## Common mistakes
 
-After installing, updating or removing a plugin outside the shell, the CLI tells the running shell to look again. You can do the same yourself:
-
-```sh
-serpantinum ipc plugins rescan
-```
+- Using `plugin.main` without checking it for `null` in code that must not fail.
+- Putting functions on `PluginMain` itself and expecting to call them from the terminal. They go inside `Ipc`.
+- Timers that run all day for nothing. See [Guidelines](./Guidelines.md#performance).

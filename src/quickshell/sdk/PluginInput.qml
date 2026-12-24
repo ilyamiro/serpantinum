@@ -9,16 +9,19 @@ Input {
     property var plugin: null
     property string settingKey: ""
     property var defaultValue: undefined
+    property bool edited: false
     readonly property bool bound: plugin !== null && settingKey !== ""
 
     function load() {
-        if (!bound || hasFocus) return;
+        if (!bound || edited) return;
         const stored = plugin.setting(settingKey, defaultValue);
         text = stored === undefined ? "" : String(stored);
     }
 
-    function save(value) {
-        if (bound) plugin.setSetting(settingKey, value);
+    function commit() {
+        if (!edited) return;
+        if (bound) plugin.setSetting(settingKey, text);
+        edited = false;
     }
 
     implicitWidth: Math.round(Scaler.s(220))
@@ -33,24 +36,16 @@ Input {
 
     onPluginChanged: load()
     onSettingKeyChanged: load()
-    onTextEdited: function(newText) {
-        saveTimer.restart();
-    }
-    onAccepted: function(finalText) {
-        saveTimer.stop();
-        save(finalText);
-    }
-
+    onTextEdited: edited = true
+    onAccepted: commit()
     onCleared: {
-        saveTimer.stop();
-        save("");
+        edited = true;
+        commit();
     }
-
-    Timer {
-        id: saveTimer
-        interval: 400
-        onTriggered: root.save(root.text)
+    onHasFocusChanged: {
+        if (!hasFocus) commit();
     }
+    Component.onDestruction: commit()
 
     Component.onCompleted: {
         if (plugin === null) plugin = SettingsBinding.ancestorPlugin(root);

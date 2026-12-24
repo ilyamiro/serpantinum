@@ -4,12 +4,18 @@ bundled="$1"
 plugins_dir="$2"
 lock="$3"
 nix_lock="$4"
+registry_cache="$5"
+log_dir="$6"
+shift 6
+
+mkdir -p "$registry_cache" "$log_dir"
+storage=("$@")
 
 emit() {
     local dir="$1" entry="$2" real
     real="$(realpath "$dir" 2>/dev/null)" || real="$dir"
     local manifest_file="$dir/serpantinum-plugin.json"
-    local manifest=null error="" catalogue=null i18n
+    local manifest=null error="" catalogue=null i18n id root preview="" file
     if [ -f "$manifest_file" ]; then
         if ! manifest="$(jq -ce 'if type == "object" then . else error("not an object") end' "$manifest_file" 2>/dev/null)"; then
             manifest=null
@@ -19,7 +25,10 @@ emit() {
         error="missing manifest"
     fi
     if [ "$manifest" != null ]; then
-        i18n="$(jq -r 'if (.i18n | type) == "string" then .i18n else empty end' <<< "$manifest")"
+        { read -r id; read -r i18n; } < <(jq -r '(.id, .i18n) | strings // ""' <<< "$manifest")
+        if [[ "$id" =~ ^[a-z0-9-]+(\.[a-z0-9-]+)+$ ]]; then
+            for root in "${storage[@]}"; do mkdir -p "$root/$id"; done
+        fi
         case "$i18n" in
             ""|/*|*..*) ;;
             *)
@@ -30,14 +39,18 @@ emit() {
         esac
     fi
     [ -n "$catalogue" ] || catalogue=null
+    for file in preview.png preview.jpg preview.jpeg preview.webp; do
+        [ -f "$dir/$file" ] && { preview="$file"; break; }
+    done
     jq -nc \
         --arg dir "$dir" \
         --arg real "$real" \
         --argjson entry "$entry" \
         --argjson manifest "$manifest" \
         --arg error "$error" \
+        --arg preview "$preview" \
         --argjson catalogue "$catalogue" \
-        '$entry + {dir: $dir, realDir: $real, manifest: $manifest, error: $error, catalogue: $catalogue}'
+        '$entry + {dir: $dir, realDir: $real, manifest: $manifest, error: $error, preview: $preview, catalogue: $catalogue}'
 }
 
 {

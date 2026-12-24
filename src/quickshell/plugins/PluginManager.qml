@@ -92,6 +92,17 @@ Singleton {
         return ctx ? { "plugin": ctx } : null;
     }
 
+    function _readRevoked() {
+        try { _applyRevoked(JSON.parse(revokedFile.text())); } catch (e) { return; }
+    }
+
+    function _applyRevoked(list) {
+        list = Util.toArray(list);
+        if (JSON.stringify(list) === JSON.stringify(_revokedList)) return;
+        _revokedList = list;
+        _reconcile();
+    }
+
     function _revocation(entry) {
         if (entry.source === "link" || entry.source === "bundled") return null;
         for (let r of _revokedList) {
@@ -129,7 +140,9 @@ Singleton {
     }
 
     function windowAction(pluginId, win, action) {
-        if (windowsHost && typeof windowsHost[action] === "function") windowsHost[action](pluginId, String(win));
+        if (!windowsHost || !windowsHost.hasWindow(pluginId, String(win))) return false;
+        windowsHost[action](pluginId, String(win));
+        return true;
     }
 
     function windowIsOpen(pluginId, win) {
@@ -188,7 +201,7 @@ Singleton {
             _rediscover = true;
             return;
         }
-        discoverProc.command = ["bash", Util.localPath(Qt.resolvedUrl("discover.sh")), Caching.serpantinumDir ? Caching.serpantinumDir + "/plugins" : "", Caching.pluginsDir, Caching.pluginsLock, Caching.pluginsNixLock];
+        discoverProc.command = ["bash", Util.localPath(Qt.resolvedUrl("discover.sh")), Caching.serpantinumDir ? Caching.serpantinumDir + "/plugins" : "", Caching.pluginsDir, Caching.pluginsLock, Caching.pluginsNixLock, Caching.pluginRegistryCache, Caching.logDir + "/plugins", Caching.pluginDataRoot, Caching.pluginCacheRoot, Caching.pluginRunRoot];
         discoverProc.running = true;
     }
 
@@ -200,6 +213,10 @@ Singleton {
         for (let i = 0; i < items.length; i++) {
             let entry = _resolveItem(items[i]);
             if (entry) map[entry.id] = entry;
+        }
+        if (revokedFile.path === "") {
+            revokedFile.path = Caching.pluginRegistryCache + "/revoked.json";
+            _readRevoked();
         }
         _entries = map;
         _rebuildPlugins();
@@ -220,6 +237,7 @@ Singleton {
             "ref": item.ref || "",
             "commit": item.commit || "",
             "approved": item.approved === true,
+            "preview": item.preview ? Util.fileUrl(item.dir + "/" + item.preview) : "",
             "manifest": manifest,
             "catalogue": item.catalogue || null,
             "problems": result.problems,
@@ -492,6 +510,7 @@ Singleton {
             "approved": entry.approved,
             "revokedReason": _revokedReason(entry),
             "dir": entry.dir,
+            "preview": entry.preview,
             "enabled": _isEnabled(id),
             "loaded": !!rec,
             "problems": entry.problems.concat(_runtimeProblems[id] || []),
@@ -1026,7 +1045,7 @@ Singleton {
         _core("install", [id, "--commit", commit], (ok, json, err) => {
             if (ok && json && json.installed) {
                 let revokedList = Util.toArray(revoked);
-                _writePlugins(all => { all[id] = Object.assign({}, all[id] || {}, { "enabled": true, "revoked": revokedList }); });
+                _writePlugins(all => { all[id] = Object.assign({ "enabled": true }, all[id] || {}, { "revoked": revokedList }); });
                 discover();
                 _refreshRegistryAfterChange();
             } else if (ok) {
@@ -1046,6 +1065,7 @@ Singleton {
             if (ok && json) {
                 _registry = Array.isArray(json.plugins) ? json.plugins : [];
                 _registryStale = json.stale === true;
+                _applyRevoked(json.revoked);
                 ok = json.ok === true;
                 err = json.error ? String(json.error) : "";
             }
@@ -1147,14 +1167,12 @@ Singleton {
     }
 
     FileView {
-        path: Caching.pluginRegistryCache + "/revoked.json"
+        id: revokedFile
         watchChanges: true
+        blockLoading: true
         printErrors: false
         onFileChanged: reload()
-        onLoaded: {
-            try { root._revokedList = Util.toArray(JSON.parse(text())); } catch (e) { return; }
-            root._reconcile();
-        }
+        onLoaded: root._readRevoked()
     }
 
     FileView {

@@ -46,7 +46,7 @@ cli.plugin.help.description
 list	cli.plugin.help.list
 info <id>	cli.plugin.help.info
 install <id|owner/repo[@ref]|url> [--yes]	cli.plugin.help.install
-update [<id>...] [--check]	cli.plugin.help.update
+update [<id>...] [--check] [--yes]	cli.plugin.help.update
 remove <id> [--purge]	cli.plugin.help.remove
 enable <id>	cli.plugin.help.enable
 disable <id>	cli.plugin.help.disable

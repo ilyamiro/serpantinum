@@ -7,59 +7,91 @@ slug: /plugins
 
 # Plugins
 
-Plugins add things to the shell that it does not ship with: bar modules, widgets, windows and popups, launcher providers, quick actions tabs and bar menu items. A plugin is a folder of QML and JavaScript files with a `serpantinum-plugin.json` manifest, usually kept in a GitHub repository.
+Plugins add things to the shell that it does not ship with. A plugin is a folder of QML files with a `serpantinum-plugin.json` manifest, usually kept in a GitHub repository.
 
-## What a plugin can do
+To write one, start with [Getting started](./Getting-started.md).
 
-| Contribution | What it adds |
+## What a plugin can add
+
+| Addition | What you get |
 | --- | --- |
-| Bar modules | A module for the bar, with optional variants. |
-| Widgets | A desktop widget with optional variants. |
-| Windows | A panel or overlay on its own layer, on one screen or on every screen. |
-| Popups | A popup that opens next to the bar or in the centre of the screen. |
-| Launcher providers | Results in the launcher, for a prefix or for every query. |
-| Quick actions | A tab in the floating quick actions panel. |
-| Menu items | A button for the bar's menu module. |
-| Settings page | A page shown in the plugin's details in the settings. |
-| Main | A background component that runs while the plugin is loaded. |
-| IPC | Methods that `serpantinum plugin ipc` and keybindings can call. |
+| [Bar modules](./Bar-modules.md) | A module on the bar. |
+| [Desktop widgets](./Desktop-widgets.md) | A widget you place on the desktop. |
+| [Popups](./Popups.md) | A popup next to the bar or in the middle of the screen. |
+| [Windows](./Windows.md) | A panel or overlay of its own. |
+| [Launcher results](./Launcher.md) | Extra results in the launcher. |
+| [Quick action tabs](./Quick-actions.md) | A tab in the quick actions panel. |
+| [Menu buttons](./Menu-buttons.md) | A button in the bar's menu module. |
+| [Settings](./Settings.md) | Options in Settings, under the plugin. |
+| [Background code and IPC](./IPC.md) | Code that keeps running, and commands for the terminal and keybindings. |
 
-Each of them is described in the [manifest](./Manifest.md). The QML types plugins are written with are in the [SDK reference](./SDK.md), and the commands are in [IPC](./IPC.md).
+Plugins cannot add anything to the lock screen.
 
-## Plugins are plain code
+## Can I trust a plugin?
 
-:::warning[Plugins are not sandboxed]
-A plugin runs inside the shell with your user rights. [Permissions](./Permissions.md) decide which parts of the shell's API the plugin gets, so that you can see what it touches and switch parts off, but nothing stops a plugin from importing Quickshell directly or running programs. Install plugins from people you trust, and read the code of the ones you do not know.
+There are two kinds.
+
+**Marketplace plugins** are listed in Settings and on the website. The maintainer read each one by hand, and the shell installs exactly the commit that was read. A new version is not offered until it has been read too.
+
+**Unchecked plugins** are any other GitHub repository. Nobody has read them. They can only be installed and updated from the terminal, and you have to type `yes` twice. Settings shows them with an **Unchecked** badge.
+
+:::warning[There is no sandbox]
+A plugin runs inside the shell with your user rights, checked or not. [Permissions](./Permissions.md) tell you what a plugin says it uses and let you switch off the shell's helper for it. They do not stop a plugin from doing something on its own.
 :::
 
-## Where things live
+The marketplace can also **revoke** a plugin, or one version of it. A revoked plugin stops loading the next time your shell refreshes the marketplace list, which it does at start and then once a day. Settings and the terminal show the reason.
+
+## Install
+
+- In **Settings → Plugins → Browse**, choose **Install**, check what the plugin asks for, and confirm.
+- On the website, the install button opens a `serpantinum://plugin/<id>` link. The shell opens the same confirmation window. A link can only install marketplace plugins, and nothing happens until you confirm.
+- In the terminal:
+
+```sh
+serpantinum plugin search timer
+serpantinum plugin install someone.pomodoro     # from the marketplace, by id
+serpantinum plugin install someone/pomodoro     # by GitHub repository
+```
+
+A repository that is in the marketplace installs the checked commit. Any other repository is unchecked. Installing needs `git`.
+
+On NixOS you can also list plugins in the [Home Manager module](/installation/nixos/home-manager#plugins). They show as **Nix** and cannot be removed from the shell.
+
+## Update, turn off, remove
+
+| What | In Settings → Plugins | In the terminal |
+| --- | --- | --- |
+| Check for updates | **Check for updates** | `serpantinum plugin update --check` |
+| Update | **Update** or **Update all** | `serpantinum plugin update [<id>]` |
+| Turn off or on | The switch on the plugin | `serpantinum plugin disable <id>`, `enable <id>` |
+| Switch off a permission | The plugin's details | `serpantinum plugin permissions <id> revoke <permission>` |
+| Remove | **Remove** | `serpantinum plugin remove <id>` |
+| Remove and delete its data | **Remove with data** | `serpantinum plugin remove <id> --purge` |
+
+Plugins do not update by themselves. When a new version asks for more [permissions](./Permissions.md), you are asked first: Settings opens the install window again, and the terminal asks `[y/N]`. `plugin update --yes` accepts without asking. Settings and `plugin update` without an id only update to checked versions. To update an unchecked plugin, name it: `serpantinum plugin update <id>`. It asks for the two confirmations again.
+
+## Where files live
 
 | What | Where |
 | --- | --- |
-| Installed plugins | `$XDG_DATA_HOME/serpantinum/plugins/<id>` |
-| What was installed from where | `$XDG_STATE_HOME/serpantinum/plugins.lock.json` |
-| Plugin data | `$XDG_DATA_HOME/serpantinum/plugin-data/<id>` |
-| Plugin cache | `$XDG_CACHE_HOME/serpantinum/plugins/<id>` |
-| Plugins installed by Nix | `$XDG_CONFIG_HOME/serpantinum/plugins.nix.json` |
-| Per-plugin state | `plugins` in `settings.json` |
-| Logs | `plugins/<id>.log` in the shell's log directory |
+| Installed plugins | `~/.local/share/serpantinum/plugins/<id>` |
+| What was installed from where | `~/.local/state/serpantinum/plugins.lock.json` |
+| A plugin's data | `~/.local/share/serpantinum/plugin-data/<id>` |
+| A plugin's cache | `~/.cache/serpantinum/plugins/<id>` |
+| Settings, on/off and permissions | `plugins` in `~/.config/serpantinum/settings.json` |
+| Plugins from Nix | `~/.config/serpantinum/plugins.nix.json` |
+| Logs | `$XDG_RUNTIME_DIR/serpantinum/logs/plugins/<id>.log` |
 
-The defaults of the XDG variables are `~/.local/share`, `~/.local/state`, `~/.cache` and `~/.config`. Plugin ids always contain a dot, such as `someone.pomodoro`, so they cannot collide with the other keys under `plugins` in `settings.json`.
-
-## Managing plugins
-
-- In the settings, the **Plugins** tab has an **Installed** page and a **Browse** page for the [registry](./Registry.md). It installs plugins, shows their permissions, and enables, disables, updates and removes them.
-- On the command line, `serpantinum plugin` does the same, and also helps with development. See [the client reference](/cli/client#plugin).
-- On NixOS, plugins can be declared in the [Home Manager module](/installation/nixos/home-manager#plugins). They show as managed by Nix and cannot be removed from the shell.
-
-Installing needs `git`. Plugins are fetched with it, over HTTPS, and nothing is run from them while they are fetched.
+The paths follow `XDG_DATA_HOME`, `XDG_STATE_HOME`, `XDG_CACHE_HOME` and `XDG_CONFIG_HOME` when you set them.
 
 ## Safe mode
 
-If a plugin breaks the shell, turn plugins off for one start with `SERPANTINUM_NO_PLUGINS=1`, or for good with `"plugins": { "disabled": true }` in `settings.json`. The **Disable all plugins** switch in the settings does the same. Then remove or disable the plugin that caused it.
+If a plugin breaks the shell, start the shell with `SERPANTINUM_NO_PLUGINS=1` in its environment. No plugin is loaded.
 
-## Next steps
+To turn all plugins off until you turn them on again, use **Disable all plugins** in Settings, or:
 
-1. [Getting started](./Getting-started.md) to write your first plugin.
-2. [Manifest](./Manifest.md) and [SDK](./SDK.md) while you build it.
-3. [Publishing](./Publishing.md) to share it.
+```sh
+serpantinum config set plugins.disabled true
+```
+
+Then remove or disable the plugin that caused it.

@@ -15,5 +15,4 @@ Item {
     property real maxHeight: 800
     property real minAspect: 0.2
     property real maxAspect: 20.0
-    property bool isRound: false
 }

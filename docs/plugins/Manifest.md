@@ -1,5 +1,5 @@
 ---
-sidebar_position: 3
+sidebar_position: 12
 title: Manifest
 sidebar_label: Manifest
 slug: /plugins/manifest
@@ -7,7 +7,7 @@ slug: /plugins/manifest
 
 # Manifest
 
-Every plugin has a `serpantinum-plugin.json` at its root. It names the plugin, says what it needs and lists what it contributes.
+`serpantinum-plugin.json` sits at the root of the plugin. It names the plugin and lists what it adds.
 
 ```json
 {
@@ -15,156 +15,101 @@ Every plugin has a `serpantinum-plugin.json` at its root. It names the plugin, s
   "id": "someone.pomodoro",
   "name": "@name",
   "version": "1.2.0",
-  "description": "Focus timer with a bar module, a widget and a panel",
+  "description": "@description",
   "authors": ["someone"],
   "license": "MIT",
   "homepage": "https://github.com/someone/pomodoro",
-  "serpantinum": ">=2.6.0",
+  "tags": ["productivity"],
+  "serpantinum": ">=2.8.0",
   "api": 1,
   "icon": "󰔟",
   "i18n": "i18n",
-  "permissions": ["media", "notifications"],
+  "permissions": ["notifications"],
   "main": "Main.qml",
   "contributes": {
-    "barModules": [{ "id": "timer", "name": "@bar_name", "icon": "󰔟", "face": "BarTimer.qml" }],
-    "settings": "Settings.qml"
+    "barModules": [{ "id": "timer", "name": "@bar_name", "face": "BarTimer.qml" }]
   }
 }
 ```
 
 ## Fields
 
-| Field | Required | Meaning |
+| Field | Required | Rule |
 | --- | --- | --- |
-| `schema` | yes | The manifest format. Always `1`. |
-| `id` | yes | Lowercase letters, digits and hyphens in words joined by dots, with at least two words and 3 to 64 characters: `someone.pomodoro`. |
-| `name` | yes | The display name. A non-empty string, or an `@key` from the plugin's catalogue. |
+| `schema` | yes | The number `1`. |
+| `id` | yes | 3 to 64 characters: lowercase letters, digits and hyphens in words joined by dots, at least two words. |
+| `name` | yes | A string that is not empty, or an `@key`. |
 | `version` | yes | A [semantic version](https://semver.org), such as `1.2.0`. |
-| `api` | yes | The SDK version the plugin is written for, a positive integer. Currently `1`. The shell refuses plugins that ask for a newer one. |
-| `description` | no | One sentence. A string or an `@key`. |
-| `authors` | no | An array of names. |
-| `license` | no | A license name, such as `MIT`. |
-| `homepage` | no | A URL. |
-| `serpantinum` | no | The Serpantinum versions it works with, as a [semver requirement](https://docs.rs/semver/latest/semver/struct.VersionReq.html): `>=2.6.0`, `^2.6`. Installing fails on other versions with "requires Serpantinum …". |
-| `icon` | no | A Nerd Font glyph, or a relative path to an image. |
-| `i18n` | no | A folder of translations. It must hold a valid `en.json`, and may hold `<language>.json` files. |
-| `permissions` | no | An array of [permission ids](./Permissions.md). |
-| `main` | no | A QML file whose root is a `PluginMain`. It is created when the plugin loads. |
-| `contributes` | no | What the plugin adds. See below. |
+| `api` | yes | A positive integer: the SDK version you wrote for. It is `1`. A shell with an older SDK will not load the plugin. |
+| `description` | no | String. |
+| `authors` | no | Array of strings. |
+| `license` | no | String. |
+| `homepage` | no | String. |
+| `tags` | no | Array of strings. Copied to the marketplace, where search looks at them. |
+| `serpantinum` | no | A [version requirement](https://docs.rs/semver/latest/semver/struct.VersionReq.html) such as `>=2.8.0`. Installing on another version fails. |
+| `icon` | no | A Nerd Font glyph, or a path to an image. A value with a dot is read as a path. |
+| `i18n` | no | A folder with a valid `en.json`, and optionally `<language>.json` files. |
+| `permissions` | no | Array of [permission ids](./Permissions.md). |
+| `main` | no | A QML file whose root is a [`PluginMain`](./IPC.md). |
+| `contributes` | no | Object: what the plugin adds. |
 
-Other top-level keys are allowed and only produce a warning.
+Other top-level keys give a warning.
 
-### Files
-
-Everything that names a file must name one inside the plugin folder: `main`, the `i18n` folder, `icon` when it contains a dot, and every string under `contributes` that ends in `.qml`, `.js`, `.svg`, `.png`, `.jpg`, `.jpeg` or `.webp`. Paths are relative, contain no `..`, point at existing files, and may not leave the folder through a link. The folder as a whole may not contain links that leave it, a `.gitmodules` file, or more than 50 MB.
-
-### Translations
-
-A value that starts with `@` is a key in the plugin's catalogue: `"name": "@bar_name"` shows `bar_name` from `i18n/<language>.json`, then from `i18n/en.json`. A plain string is shown as it is. In QML, `plugin.t("key", "Fallback")` reads the same catalogue.
-
-```json
-{
-  "name": "Pomodoro",
-  "bar_name": "Timer"
-}
-```
+Ids starting with `serpantinum.` are reserved. Installing one from someone else's repository fails.
 
 ## Contributions
 
-Core checks only the generic rules above and the files named under `contributes`. The shell reads `contributes` itself, skipping with a warning what it does not know, so a plugin written for a newer `api` still loads on an older shell. Contribution ids are local to the plugin: the shell registers them as `p:<plugin id>/<local id>`.
+| Key | Value | Page |
+| --- | --- | --- |
+| `barModules` | array | [Bar modules](./Bar-modules.md) |
+| `widgets` | array | [Desktop widgets](./Desktop-widgets.md) |
+| `popups` | array | [Popups](./Popups.md) |
+| `windows` | array | [Windows](./Windows.md) |
+| `launcher` | array | [Launcher results](./Launcher.md) |
+| `quickActions` | array | [Quick action tabs](./Quick-actions.md) |
+| `menuItems` | array | [Menu buttons](./Menu-buttons.md) |
+| `settings` | a `.qml` path or an array | [Settings](./Settings.md) |
 
-### Bar modules
+Every entry in the arrays needs an `id` made of lowercase letters, digits, `_` and `-`, used once per array. Use the same rule for variant ids. Capital letters are not allowed.
 
-```json
-"barModules": [
-  {
-    "id": "timer",
-    "name": "@bar_name",
-    "icon": "󰔟",
-    "face": "BarTimer.qml",
-    "variants": { "pill": { "name": "@bar_pill", "face": "BarTimerPill.qml" } },
-    "defaultVariant": "pill"
-  }
-]
-```
+A key the shell does not know is skipped and reported as a problem of the plugin.
 
-The face's root is a `BarFace`. Users add the module in the bar settings.
+## Settings entries
 
-### Widgets
+For `contributes.settings` and for `widgets[].settings`:
 
-```json
-"widgets": [
-  {
-    "id": "timer",
-    "name": "@widget_name",
-    "icon": "󰔟",
-    "category": "time",
-    "defaultWidth": 260,
-    "defaultHeight": 120,
-    "variants": { "ring": { "file": "WidgetRing.qml", "label": "@widget_ring" } },
-    "defaultVariant": "ring"
-  }
-]
-```
-
-Each variant's file has a `Widget` as its root. Sizes are unscaled pixels.
-
-### Windows
-
-```json
-"windows": [{ "id": "panel", "file": "Panel.qml", "autostart": false, "perScreen": false }]
-```
-
-The root is a `PluginWindow`. `autostart` opens it when the plugin loads, and `perScreen` creates one for every screen. Open it from QML with `plugin.windows.toggle("panel")`, or from a shell with `serpantinum plugin window <id> panel toggle`.
-
-### Popups
-
-```json
-"popups": [{ "id": "stats", "file": "StatsPopup.qml", "width": 420, "height": 360, "anchor": "bar" }]
-```
-
-The root is a `Popup`. `anchor` is `bar` (the default, next to the bar like the network and volume popups) or `center`. `width` and `height` are unscaled pixels and default to 420 and 360.
-
-### Launcher providers
-
-```json
-"launcher": [
-  { "id": "notes", "name": "@launcher_name", "icon": "󰎞", "prefix": "n ", "file": "NotesProvider.qml", "global": false }
-]
-```
-
-The root is a `LauncherProvider`. With a `prefix`, typing it in the launcher shows only this provider's results, and the prefix is removed before the query reaches the provider. With `global: true` the provider also answers queries without its prefix, with at most 5 results after the apps.
-
-### Quick actions
-
-```json
-"quickActions": [{ "id": "counter", "name": "@qa_name", "icon": "󰐕", "file": "CounterTab.qml" }]
-```
-
-The root is a `QuickActionTab`. It becomes a tab of the floating quick actions panel.
-
-### Menu items
-
-```json
-"menuItems": [{ "id": "panel", "name": "@menu_name", "icon": "󰍜", "action": { "window": "panel" } }]
-```
-
-A button for the bar's menu module. It shows up in the bar menu editor, and appears in the bar once the user adds it, like the built-in items. The `action` has exactly one of:
-
-| Action | Does |
+| Field | Rule |
 | --- | --- |
-| `{ "ipc": "method", "args": [] }` | Calls a method of the plugin's `Ipc`. |
-| `{ "window": "id" }` | Toggles one of its windows. |
-| `{ "popup": "id" }` | Toggles one of its popups. |
+| `key` | Required. Starts with a letter, then letters, digits and `_`. Used once. |
+| `type` | Required. `switch`, `number`, `text` or `select`. |
+| `label` | Required string. |
+| `default` | Required. A boolean, number or string to match the type, or one of the option values. |
+| `min`, `max` | Required numbers for `number`. |
+| `options` | Required for `select`: a list that is not empty, each with a `value` (string, number or boolean) and a string `label`. |
 
-### Settings page
+## Files
 
-```json
-"settings": "Settings.qml"
+`main`, `i18n`, an `icon` with a dot, and every string under `contributes` ending in `.qml`, `.js`, `.svg`, `.png`, `.jpg`, `.jpeg` or `.webp` must name something that exists inside the plugin. Paths are relative and have no `..`.
+
+The folder must be smaller than 50 MB, have no `.gitmodules` file, and have no links that point outside it or nowhere.
+
+## Translated values
+
+A value starting with `@` is a key in the `i18n` folder. `"name": "@name"` shows the `name` entry of the user's language, or the one from `en.json`.
+
+## What validate checks
+
+```sh
+serpantinum plugin validate .
 ```
 
-The root is a `SettingsPage`. It is shown in the plugin's details in the settings while the plugin is loaded.
+It checks the rules on this page, except the reserved prefix. Among them:
 
-## Versions
+- Every bar module has a `face`, and every widget a `file`, on the entry or in its `variants`. Popups, windows, launcher providers and quick action tabs have a `file`.
+- A menu button's `action` has exactly one of `ipc`, `window` or `popup`.
+- Variant ids follow the id rule above.
+- Widget setting keys are not [names the shell uses](./Desktop-widgets.md#settings-of-one-widget).
 
-Bump `version` for every release and tag it, as described in [Publishing](./Publishing.md). Updates compare commits, not versions, but the version is what people see.
+It also warns when there is no usable [preview image](./Publishing.md#preview-image). You can develop without one, but you cannot publish.
+
+It does not run your QML, so still try the plugin before you publish.

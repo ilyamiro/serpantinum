@@ -121,6 +121,7 @@ Item {
         let vProps = WidgetRegistry.variantProps(widgetProxy.wType, widgetProxy.wVariant, widgetProxy.wProps);
         if (vProps) CanvasGeometry.applyCustomProps(item, vProps);
         CanvasGeometry.applyCustomProps(item, widgetProxy.wProps);
+        if (widgetProxy.isSelected) redactorMode.propsRevision++;
     }
 
     onWPropsChanged: applyVariantAndCustomProps()

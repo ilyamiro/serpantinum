@@ -30,13 +30,16 @@ BarFaceBase {
         if (plugin && !isPreview) plugin.popups.toggle(id, screenAnchorFor(root));
     }
 
+    property bool _pressedSinceHover: false
+
     HoverHandler {
         id: hover
         enabled: !root.isPreview
+        onHoveredChanged: root._pressedSinceHover = false
     }
 
     LazyLoader {
-        active: hover.hovered && root.tooltip !== "" && root.barWindow !== null
+        active: hover.hovered && !root._pressedSinceHover && root.tooltip !== "" && root.barWindow !== null
 
         PopupWindow {
             readonly property string barPosition: root.barWindow.barPosition
@@ -87,6 +90,7 @@ BarFaceBase {
         enabled: !root.isPreview
         acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
         cursorShape: Qt.PointingHandCursor
+        onPressed: root._pressedSinceHover = true
         onClicked: function(mouse) {
             if (mouse.button === Qt.RightButton) root.rightClicked(mouse);
             else if (mouse.button === Qt.MiddleButton) root.middleClicked(mouse);

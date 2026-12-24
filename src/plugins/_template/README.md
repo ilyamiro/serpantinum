@@ -31,6 +31,8 @@ in place. It reloads by itself when you save a file.
 - `serpantinum plugin ipc yourname.counter add`
 - `serpantinum plugin popup yourname.counter counter toggle`
 
-Before you publish, change the name, description and author, and add a `screenshot.png`.
+Before you publish, change the name, description and author, and add a `preview.png`
+(or `.jpg`, `.jpeg`, `.webp`) that you made, at most 5 MiB and about 1280x800. Without it the plugin
+cannot be published. Until then `validate` and `link` warn about it.
 
 The full guide is at https://serpantinum.dev/plugins

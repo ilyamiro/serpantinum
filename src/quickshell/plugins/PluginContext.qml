@@ -173,7 +173,6 @@ Scope {
     }
 
     function prepare() {
-        Quickshell.execDetached(["mkdir", "-p", dataDir, cacheDir, runDir, Caching.logDir + "/plugins"]);
         rebuildTranslations();
         syncFacades();
     }

@@ -108,27 +108,36 @@ Stops the daemon and starts it again.
 
 ### `plugin`
 
-Installs, manages and develops [plugins](/plugins). Installing and updating need `git` and call [`serpantinum-core plugins`](/core#plugins).
+Installs, manages and develops [plugins](/plugins). It calls [`serpantinum-core plugins`](/core#plugins), and installing needs `git`.
 
-- `serpantinum plugin list`: List installed and bundled plugins with their version, source and whether they are enabled.
-- `serpantinum plugin info <id>`: Show the manifest and state of a plugin, with its contributions and permissions.
-- `serpantinum plugin install <source> [--yes]`: Fetch a plugin from `owner/repo[@ref]` or a GitHub URL, print its name, version and permissions, and install it after you confirm. `--yes` skips the question.
-- `serpantinum plugin update [<id>...] [--check]`: Update the given plugins, or all of them. `--check` only lists the available updates.
+Manage:
+
+- `serpantinum plugin list`: List installed plugins with version, source, whether they are on, and whether they are checked.
+- `serpantinum plugin info <id>`: Show one plugin: source, commit, what it adds, permissions and manifest errors.
+- `serpantinum plugin search [query]`: Search the marketplace.
+- `serpantinum plugin install <id|owner/repo[@ref]|url> [--yes]`: Install a plugin. A marketplace plugin asks once, and `--yes` skips the question. Any other source is unchecked and needs a terminal and two typed `yes` answers, which `--yes` does not skip.
+- `serpantinum plugin update [<id>...] [--check] [--yes]`: Without ids, update the plugins that have a checked update. Name an unchecked plugin to update it, after two confirmations. An update that asks for new permissions asks `[y/N]` first, and `--yes` accepts. `--check` only lists updates.
 - `serpantinum plugin remove <id> [--purge]`: Remove a plugin. `--purge` also deletes its data.
 - `serpantinum plugin enable <id>`, `serpantinum plugin disable <id>`: Turn a plugin on or off.
-- `serpantinum plugin permissions <id> [grant|revoke <permission>]`: Show the granted and revoked [permissions](/plugins/permissions), or change one.
-- `serpantinum plugin ipc <id> [<method> [args...]]`: List the IPC methods of a plugin, or call one. See [IPC](/plugins/ipc).
-- `serpantinum plugin window <id> <window> open|close|toggle`: Control a plugin window.
-- `serpantinum plugin popup <id> <popup> open|close|toggle`: Control a plugin popup.
-- `serpantinum plugin search [query]`: Search the plugin [registry](/plugins/registry).
-- `serpantinum plugin registry list|add <source>|remove <source>`: Manage your registry sources.
+- `serpantinum plugin permissions <id> [grant|revoke <permission>]`: Show or change [permissions](/plugins/permissions).
+
+Control:
+
+- `serpantinum plugin ipc <id> [<method> [args...]]`: List a plugin's methods or call one. See [IPC](/plugins/ipc).
+- `serpantinum plugin window <id> <window> <open|close|toggle>`: Control a plugin window.
+- `serpantinum plugin popup <id> <popup> <open|close|toggle>`: Control a plugin popup.
+
+Develop:
+
 - `serpantinum plugin new <id> [dir]`: Create a plugin from the template.
-- `serpantinum plugin link <dir>`, `serpantinum plugin unlink <id>`: Load a local plugin folder in place, with live reload, or stop loading it.
-- `serpantinum plugin validate <dir>`: Check a plugin folder and print its problems.
-- `serpantinum plugin logs <id> [-f]`: Show the log of a plugin, and follow it with `-f`.
+- `serpantinum plugin link <dir>`, `serpantinum plugin unlink <id>`: Load a local folder with live reload, or stop loading it.
+- `serpantinum plugin validate <dir>`: Check a plugin folder.
+
+`link` and `validate` warn when there is no usable [preview image](/plugins/publishing#preview-image). Publishing, installing and updating require one.
+- `serpantinum plugin logs <id> [-f]`: Show a plugin's log, and follow it with `-f`.
 
 ```sh
-serpantinum plugin install someone/pomodoro@v1.2.0
+serpantinum plugin install someone.pomodoro
 serpantinum plugin permissions someone.pomodoro revoke clipboard
 serpantinum plugin window someone.pomodoro panel toggle
 ```
