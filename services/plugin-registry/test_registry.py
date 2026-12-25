@@ -56,6 +56,43 @@ class Commands(unittest.TestCase):
             registry.revoke(data, "c.d")
 
 
+class Command(unittest.TestCase):
+    A, B = "a/b@" + "1" * 40, "c/d@" + "2" * 40
+
+    def run_command(self, comment, label="updates", plugins=()):
+        sent = []
+
+        def one(data, repo, commit):
+            data["plugins"].append({"id": repo.replace("/", "."), "repo": repo, "commit": commit})
+            return f"add {repo}", f"{repo} is listed."
+
+        event = {
+            "repository": {"full_name": "me/list", "owner": {"login": "me"}},
+            "issue": {"number": 7, "body": f"/approve {self.A} {self.B}\n\n### `a.b`\n\n- `x/y@{'3' * 40}`", "labels": [{"name": label}]},
+            "comment": {"user": {"login": "me"}, "body": comment},
+        }
+        with mock.patch.object(registry, "gh", lambda *args, data=None: sent.append(json.loads(data)["body"] if data else args[-1])), \
+                mock.patch.object(registry, "load", lambda: {"plugins": list(plugins), "revoked": []}), \
+                mock.patch.object(registry, "save"), mock.patch.object(registry, "push"), \
+                mock.patch.object(registry, "approve_one", one):
+            registry.command(event)
+        return sent
+
+    def test_names_the_updates_left_out(self):
+        reply, closed = self.run_command(f"/approve {self.A}")
+        self.assertEqual(closed, "state=closed")
+        self.assertNotIn(self.A, reply)
+        self.assertIn(self.B, reply)
+        self.assertNotIn("x/y", reply)
+        self.assertEqual(self.run_command(f"/approve {self.A} {self.B}")[0], "a/b is listed.\n\nc/d is listed.")
+        before = [{"id": "a.b", "repo": "a/b", "commit": "1" * 40}]
+        self.assertEqual(self.run_command(f"/approve {self.B}", plugins=before)[0], "c/d is listed.")
+
+    def test_revoking_keeps_the_updates_issue_open(self):
+        self.assertEqual(len(self.run_command("/revoke a.b broken")), 1)
+        self.assertEqual(self.run_command("/revoke a.b broken", "report")[1], "state=closed")
+
+
 class Updates(unittest.TestCase):
     OLD, NEW = "1" * 40, "2" * 40
 
@@ -95,7 +132,7 @@ class Updates(unittest.TestCase):
 
     def test_nothing_to_do(self):
         self.assertEqual(self.run_updates("1.9.0"), [])
-        self.assertEqual(self.run_updates("1.8.0", [self.existing("open", "")]), [("PATCH", "repos/me/list/issues/7", "state=closed")])
+        self.assertEqual(self.run_updates("1.8.0", [self.existing("open", "")]), [("PATCH", "repos/me/list/issues/7", "body=Nothing to review any more.")])
 
     def test_a_closed_version_is_not_shown_again(self):
         self.assertEqual(self.run_updates("1.10.0", [self.existing("closed", f"/approve a/b@{self.NEW}")]), [])

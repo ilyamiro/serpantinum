@@ -315,9 +315,14 @@ def push(message):
     git("push")
 
 
+def listed(issue):
+    return set(re.findall(rf"{REPO}@{COMMIT}", (issue["body"] or "").split("\n### ")[0]))
+
+
 def command(event):
     slug = event["repository"]["full_name"]
-    number = event["issue"]["number"]
+    issue = event["issue"]
+    number = issue["number"]
     if event["comment"]["user"]["login"] != event["repository"]["owner"]["login"]:
         return
     name, _, argument = event["comment"]["body"].strip().splitlines()[0].partition(" ")
@@ -329,6 +334,11 @@ def command(event):
         message, reply, finished = actions[name](registry, argument.strip())
         save(registry)
         push(message)
+        if any(label["name"] == "updates" for label in issue["labels"]):
+            left = sorted(listed(issue) - {f"{p['repo']}@{p['commit']}" for p in registry["plugins"]})
+            finished = finished and name == "/approve"
+            if finished and left:
+                reply += "\n\nLeft out, and not shown again until their authors push something new. To list one after all, approve it here:\n\n" + "\n".join(f"- {code(target)}" for target in left)
     except Refused as e:
         gh("api", "-X", "POST", f"repos/{slug}/issues/{number}/comments", "--input", "-", data=json.dumps({"body": str(e)}))
         return
@@ -390,7 +400,7 @@ def render_updates(ready, broken):
         lines += [
             "These plugins have a newer version than the one in the marketplace. Read what changed, remove the ones you do not want from the line below, and reply with it:",
             "", "```", "/approve " + " ".join(item[0] for item in ready), "```", "",
-            "A version you leave out, or close this issue on, is not shown again. The next version of that plugin is.",
+            "A version you leave out, or close this issue on, is not shown again until its author pushes something new.",
         ]
     if broken:
         lines += ["", "**These need a fix by their author first**", ""] + [f"- {code(target)}: {reason}" for target, reason in broken]
@@ -409,14 +419,13 @@ def render_updates(ready, broken):
 def updates(slug):
     issues = json.loads(gh("api", f"repos/{slug}/issues?labels=updates&state=all&per_page=100"))
     issues = [i for i in issues if i["user"]["login"] == "github-actions[bot]"]
-    listed = lambda issue: set(re.findall(rf"{REPO}@{COMMIT}", issue["body"] or ""))
     current = next((i for i in issues if i["state"] == "open"), None)
     seen = set().union(*(listed(i) for i in issues if i["state"] == "closed"))
     ready, broken = find_updates(load(), seen)
     targets = {item[0] for item in ready + broken}
     if not targets:
         if current:
-            gh("api", "-X", "PATCH", f"repos/{slug}/issues/{current['number']}", "-f", "state=closed")
+            gh("api", "-X", "PATCH", f"repos/{slug}/issues/{current['number']}", "-f", "state=closed", "-f", "body=Nothing to review any more.")
         return
     data = {"title": f"Plugin updates to review: {len(targets)}", "body": render_updates(ready, broken)}
     if not current:
