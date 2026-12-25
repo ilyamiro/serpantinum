@@ -871,8 +871,12 @@ cli_plugin_columns() {
     fi
 }
 
+cli_plugin_shell() {
+    [ "$(quickshell -p "$MAIN_QML" ipc call plugins "$@" 2>/dev/null)" = "ok" ]
+}
+
 cli_plugin_enable_entry() {
-    cli_cfg_apply '.plugins[$id].enabled = true' --arg id "$1"
+    cli_plugin_shell enable "$1" true || cli_cfg_apply '.plugins[$id].enabled = true' --arg id "$1"
 }
 
 cli_plugin_status() {
@@ -1215,7 +1219,7 @@ cli_plugin_remove() {
     else
         cli_core_plugins remove "$id" >/dev/null || return 1
     fi
-    cli_cfg_apply 'del(.plugins[$id])' --arg id "$id"
+    cli_plugin_shell forget "$id" || cli_cfg_apply 'del(.plugins[$id])' --arg id "$id"
     cli_plugin_rescan
     echo "$(t "cli.plugin.removed" ID="$id")"
 }
@@ -1224,7 +1228,7 @@ cli_plugin_set_enabled() {
     local id="$1" value="$2"
     [ -n "$id" ] || cli_usage "plugin $([ "$value" = true ] && echo enable || echo disable) <id>"
     cli_plugin_find "$id" >/dev/null || return 1
-    cli_cfg_apply '.plugins[$id].enabled = $v' --arg id "$id" --argjson v "$value"
+    cli_plugin_shell enable "$id" "$value" || cli_cfg_apply '.plugins[$id].enabled = $v' --arg id "$id" --argjson v "$value"
     if [ "$value" = true ]; then
         echo "$(t "cli.plugin.enabled" ID="$id")"
     else
@@ -1251,10 +1255,10 @@ cli_plugin_permissions() {
                 return 1
             fi
             if [ "$action" = grant ]; then
-                cli_cfg_apply '.plugins[$id].revoked = ((.plugins[$id].revoked // []) - [$p])' --arg id "$id" --arg p "$perm"
+                cli_plugin_shell allow "$id" "$perm" true || cli_cfg_apply '.plugins[$id].revoked = ((.plugins[$id].revoked // []) - [$p])' --arg id "$id" --arg p "$perm"
                 echo "$(t "cli.plugin.permission_granted" ID="$id" PERM="$perm")"
             else
-                cli_cfg_apply '.plugins[$id].revoked = (((.plugins[$id].revoked // []) + [$p]) | unique)' --arg id "$id" --arg p "$perm"
+                cli_plugin_shell allow "$id" "$perm" false || cli_cfg_apply '.plugins[$id].revoked = (((.plugins[$id].revoked // []) + [$p]) | unique)' --arg id "$id" --arg p "$perm"
                 echo "$(t "cli.plugin.permission_revoked" ID="$id" PERM="$perm")"
             fi
             ;;
@@ -1312,7 +1316,7 @@ cli_plugin_unlink() {
     local id="$1"
     [ -n "$id" ] || cli_usage "plugin unlink <id>"
     cli_core_plugins unlink "$id" >/dev/null || return 1
-    cli_cfg_apply 'del(.plugins[$id])' --arg id "$id"
+    cli_plugin_shell forget "$id" || cli_cfg_apply 'del(.plugins[$id])' --arg id "$id"
     cli_plugin_rescan
     echo "$(t "cli.plugin.unlinked" ID="$id")"
 }

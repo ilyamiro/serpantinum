@@ -43,6 +43,27 @@ IpcHandler {
         return PluginInstaller.open(id) ? "ok" : "error: not a plugin id";
     }
 
+    function enable(id: string, on: bool): string {
+        if (!Config.dataReady) return "error: not ready";
+        PluginManager.setEnabled(id, on);
+        Config.flushWrite();
+        return "ok";
+    }
+
+    function allow(id: string, permission: string, on: bool): string {
+        if (!Config.dataReady) return "error: not ready";
+        PluginManager.setPermission(id, permission, on);
+        Config.flushWrite();
+        return "ok";
+    }
+
+    function forget(id: string): string {
+        if (!Config.dataReady) return "error: not ready";
+        PluginManager.forget(id);
+        Config.flushWrite();
+        return "ok";
+    }
+
     function rescan(): string {
         PluginManager.discover();
         return "ok";

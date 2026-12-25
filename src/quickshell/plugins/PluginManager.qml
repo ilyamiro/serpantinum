@@ -226,6 +226,10 @@ Singleton {
         });
     }
 
+    function forget(id) {
+        _writePlugins(all => { delete all[id]; });
+    }
+
     function setGloballyDisabled(disabled) {
         _writePlugins(all => { all.disabled = !!disabled; });
     }
@@ -1183,7 +1187,7 @@ Singleton {
         }
         _core("remove", purge ? [id, "--purge"] : [id], (ok, json, err) => {
             if (ok) {
-                _writePlugins(all => { delete all[id]; });
+                forget(id);
                 discover();
             }
             if (cb) cb(ok, ok ? "" : err);
