@@ -53,9 +53,7 @@
       "general_weather": "Weather",
       "notifications_main": "Notifications",
       "notifications_styles": "Styles",
-      "plugins": "Plugins",
-      "plugins_installed": "Installed",
-      "plugins_browse": "Browse"
+      "plugins": "Plugins"
     },
     "launcher": {
       "position": {
@@ -1035,7 +1033,8 @@
         "style": {
           "title": "Style",
           "desc": "Choose the visual appearance of this module"
-        }
+        },
+        "label": "Plugin: {name}"
       }
     },
     "theme": {
@@ -1664,7 +1663,8 @@
         "permissions": "This plugin asks for access to",
         "no_permissions": "This plugin asks for no permissions",
         "failed": "Could not read the plugin",
-        "installing": "Installing plugin..."
+        "installing": "Installing plugin...",
+        "updating": "Updating plugin..."
       },
       "installed": {
         "title": "Installed plugins",
@@ -1672,20 +1672,23 @@
         "empty": "No plugins installed yet",
         "empty_marketplace": "Find plugins in the marketplace",
         "browse": "Browse plugins",
-        "filter": "Filter installed plugins"
+        "filter": "Filter installed plugins",
+        "no_results": "No plugins match your search"
       },
       "update": {
         "check": "Check for updates",
         "none": "All plugins are up to date",
         "available": "Updates available: {count}",
         "button": "Update",
-        "all": "Update all"
+        "all": "Update all",
+        "new_permissions": "Some updates ask for new permissions",
+        "others": "Update the others"
       },
       "source": {
         "bundled": "Bundled",
         "nix": "Nix"
       },
-      "problems_count": "{count} problems",
+      "problems_count": "Problems: {count}",
       "safe": {
         "title": "Disable all plugins",
         "desc": "Load no plugins, useful when the shell misbehaves",
@@ -1706,20 +1709,6 @@
       "confirm_click": "Click again to confirm",
       "settings": "Plugin settings",
       "settings_unavailable": "Enable the plugin to see its settings",
-      "browse": {
-        "search": "Search plugins",
-        "refresh": "Refresh",
-        "loading": "Loading the marketplace",
-        "stale": "Could not refresh, showing the last saved list",
-        "empty": "No plugins in the marketplace yet",
-        "no_results": "No plugins match your search",
-        "empty_marketplace_hint": "Check your connection and try refreshing",
-        "installed": "Installed",
-        "all_tags": "All",
-        "no_results_hint": "Try another search term or clear the active filter",
-        "clear_filters": "Clear filters",
-        "terminal_hint": "Plugins outside the marketplace can be installed from the terminal with serpantinum plugin install owner/repo, at your own risk"
-      },
       "contributions": "Contributes",
       "contrib": {
         "barModules": "Bar modules",
@@ -1752,7 +1741,10 @@
         "close": "Close",
         "failed": "Could not install the plugin",
         "not_approved": "Only plugins from the marketplace can be installed here",
-        "revoked": "This plugin was revoked from the marketplace"
+        "revoked": "This plugin was revoked from the marketplace",
+        "updated": "Plugin updated",
+        "updated_many": "Plugins updated",
+        "reloading": "Reloading the shell..."
       }
     }
   },
@@ -1842,7 +1834,8 @@
     "calc_result": "Calculation result (Enter to copy)",
     "command_hint": "Type a command to execute",
     "command_run": "Execute command: {cmd}",
-    "no_emojis_found": "No emojis found"
+    "no_emojis_found": "No emojis found",
+    "placeholder_plugin": "Search in {name}..."
   },
   "calendar": {
     "loading": "Loading...",
@@ -3445,7 +3438,8 @@
       "newerApi": "Requires a newer Serpantinum",
       "unknownContribution": "Unsupported contribution: {name}",
       "copyFailed": "Could not prepare the plugin for live reload: {error}",
-      "revoked": "Removed from the marketplace"
+      "revoked": "Removed from the marketplace",
+      "partFailed": "{file} failed to load: {error}"
     }
   }
 }

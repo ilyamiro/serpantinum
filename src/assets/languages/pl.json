@@ -91,7 +91,8 @@
     "calc_result": "Wynik obliczenia (Enter, aby skopiować)",
     "command_hint": "Wpisz polecenie do wykonania",
     "command_run": "Wykonaj polecenie: {cmd}",
-    "no_emojis_found": "Nie znaleziono emoji"
+    "no_emojis_found": "Nie znaleziono emoji",
+    "placeholder_plugin": "Szukaj w {name}..."
   },
   "calendar": {
     "loading": "Ładowanie...",
@@ -1491,9 +1492,7 @@
       "general_weather": "Pogoda",
       "notifications_main": "Powiadomienia",
       "notifications_styles": "Style",
-      "plugins": "Wtyczki",
-      "plugins_installed": "Zainstalowane",
-      "plugins_browse": "Przeglądaj"
+      "plugins": "Wtyczki"
     },
     "launcher": {
       "position": {
@@ -2473,7 +2472,8 @@
         "style": {
           "title": "Styl",
           "desc": "Wybierz wygląd tego modułu"
-        }
+        },
+        "label": "Wtyczka: {name}"
       }
     },
     "theme": {
@@ -3102,7 +3102,8 @@
         "permissions": "Ta wtyczka prosi o dostęp do",
         "no_permissions": "Ta wtyczka nie prosi o żadne uprawnienia",
         "failed": "Nie udało się odczytać wtyczki",
-        "installing": "Instalowanie wtyczki..."
+        "installing": "Instalowanie wtyczki...",
+        "updating": "Aktualizowanie wtyczki..."
       },
       "installed": {
         "title": "Zainstalowane wtyczki",
@@ -3110,14 +3111,17 @@
         "empty": "Nie zainstalowano jeszcze żadnych wtyczek",
         "empty_marketplace": "Znajdź wtyczki w sklepie",
         "browse": "Przeglądaj wtyczki",
-        "filter": "Filtruj zainstalowane wtyczki"
+        "filter": "Filtruj zainstalowane wtyczki",
+        "no_results": "Żadna wtyczka nie pasuje do wyszukiwania"
       },
       "update": {
         "check": "Sprawdź aktualizacje",
         "none": "Wszystkie wtyczki są aktualne",
         "available": "Dostępne aktualizacje: {count}",
         "button": "Aktualizuj",
-        "all": "Zaktualizuj wszystkie"
+        "all": "Zaktualizuj wszystkie",
+        "new_permissions": "Niektóre aktualizacje proszą o nowe uprawnienia",
+        "others": "Zaktualizuj pozostałe"
       },
       "source": {
         "bundled": "Wbudowana",
@@ -3144,20 +3148,6 @@
       "confirm_click": "Kliknij ponownie, aby potwierdzić",
       "settings": "Ustawienia wtyczki",
       "settings_unavailable": "Włącz wtyczkę, aby zobaczyć jej ustawienia",
-      "browse": {
-        "search": "Szukaj wtyczek",
-        "refresh": "Odśwież",
-        "loading": "Wczytywanie sklepu",
-        "stale": "Nie udało się odświeżyć, wyświetlana jest ostatnio zapisana lista",
-        "empty": "W sklepie nie ma jeszcze wtyczek",
-        "no_results": "Żadna wtyczka nie pasuje do wyszukiwania",
-        "empty_marketplace_hint": "Sprawdź połączenie i spróbuj odświeżyć",
-        "installed": "Zainstalowana",
-        "all_tags": "Wszystkie",
-        "no_results_hint": "Spróbuj innego hasła lub wyczyść aktywny filtr",
-        "clear_filters": "Wyczyść filtry",
-        "terminal_hint": "Wtyczki spoza sklepu można zainstalować z terminala poleceniem serpantinum plugin install owner/repo na własne ryzyko"
-      },
       "contributions": "Dodaje",
       "contrib": {
         "barModules": "Moduły paska",
@@ -3190,7 +3180,10 @@
         "close": "Zamknij",
         "failed": "Nie udało się zainstalować wtyczki",
         "not_approved": "Tutaj można instalować tylko wtyczki ze sklepu",
-        "revoked": "Ta wtyczka została wycofana ze sklepu"
+        "revoked": "Ta wtyczka została wycofana ze sklepu",
+        "updated": "Wtyczka zaktualizowana",
+        "updated_many": "Wtyczki zaktualizowane",
+        "reloading": "Przeładowywanie powłoki..."
       }
     }
   },
@@ -3445,7 +3438,8 @@
       "newerApi": "Wymaga nowszej wersji Serpantinum",
       "unknownContribution": "Nieobsługiwany element: {name}",
       "copyFailed": "Nie udało się przygotować wtyczki do przeładowania na żywo: {error}",
-      "revoked": "Usunięta ze sklepu"
+      "revoked": "Usunięta ze sklepu",
+      "partFailed": "Nie udało się wczytać {file}: {error}"
     }
   }
 }

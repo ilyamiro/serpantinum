@@ -7,10 +7,10 @@ import Quickshell
 import "../"
 import "../../"
 import "../../reusables"
+import "../../plugins/Permissions.js" as Permissions
 
 GuideTab {
     id: pluginsTabRoot
-    subTabIndex: 0
 
     readonly property var pluginList: PluginManager.plugins
     readonly property bool busy: PluginManager.busy
@@ -42,7 +42,9 @@ GuideTab {
 
     readonly property var updatableIds: pluginList.filter(function(info) { return pluginsTabRoot.hasUpdate(info); }).map(info => info.id)
     readonly property var plainUpdates: updatableIds.filter(function(id) { return !pluginsTabRoot.gainsPermissions(id); })
+    readonly property var askingUpdates: updatableIds.filter(function(id) { return pluginsTabRoot.gainsPermissions(id); })
     readonly property int updateCount: updatableIds.length
+    property bool confirmingAll: false
 
     readonly property var filteredPlugins: {
         let q = filterQuery.trim().toLowerCase();
@@ -100,23 +102,51 @@ GuideTab {
             PluginInstaller.open(id);
             return;
         }
+        runUpdates([id]);
+    }
+
+    function runUpdates(ids) {
         actionError = "";
-        PluginManager.update(id, function(ok, error) {
+        confirmingAll = false;
+        PluginManager.update(ids, function(ok, error) {
             if (!ok && error) actionError = error;
         });
     }
 
-    function runUpdates(ids) {
-        if (ids.length === 0) return;
-        PluginManager.update(ids[0], function(ok, error) {
-            if (!ok && error) actionError = actionError === "" ? error : actionError + "\n" + error;
-            runUpdates(ids.slice(1));
-        });
+    function updateAll() {
+        if (askingUpdates.length > 0) confirmingAll = true;
+        else runUpdates(updatableIds);
     }
 
-    function updateAll() {
-        actionError = "";
-        runUpdates(plainUpdates);
+    function newPermissionsText(id) {
+        let names = PluginManager.updates[id].newPermissions.map(function(permission) {
+            let known = Permissions.find(permission);
+            return known ? I18n.t(known.labelKey, known.label) : permission;
+        });
+        return displayName(infoById[id]) + ": " + names.join(", ");
+    }
+
+    function openMarketplace() {
+        Qt.openUrlExternally(CommunityPresets.siteBase + "/marketplace");
+    }
+
+    function pick(id) {
+        pickedId = id;
+        Qt.callLater(showDetails);
+    }
+
+    function showDetails() {
+        detailsScroll.stop();
+        detailsScroll.to = Math.max(0, Math.min(pluginDetails.y, pluginsFlick.contentHeight - pluginsFlick.height));
+        detailsScroll.start();
+    }
+
+    NumberAnimation {
+        id: detailsScroll
+        target: pluginsFlick
+        property: "contentY"
+        duration: 250
+        easing.type: Easing.OutCubic
     }
 
     function dismissError() {
@@ -132,6 +162,7 @@ GuideTab {
     }
 
     Flickable {
+        id: pluginsFlick
         anchors.fill: parent
         anchors.topMargin: rootObj.s(8)
         anchors.leftMargin: rootObj.s(8)
@@ -139,6 +170,7 @@ GuideTab {
         anchors.bottomMargin: rootObj.s(8)
         contentWidth: width
         contentHeight: pluginsCol.implicitHeight
+        onContentHeightChanged: if (detailsScroll.running) pluginsTabRoot.showDetails()
         clip: true
         boundsBehavior: Flickable.StopAtBounds
 
@@ -260,7 +292,7 @@ GuideTab {
                     searchKeywords: "installed plugins list updates check manage"
                     icon: "󰏔"
                     title: I18n.t("guide.plugins.installed.title", "Installed plugins")
-                    description: pluginsTabRoot.updatesChecked
+                    description: pluginsTabRoot.updatesChecked && pluginsTabRoot.pluginList.length > 0
                         ? (pluginsTabRoot.updateCount > 0
                             ? I18n.t("guide.plugins.update.available", { count: pluginsTabRoot.updateCount })
                             : I18n.t("guide.plugins.update.none", "All plugins are up to date"))
@@ -287,7 +319,7 @@ GuideTab {
 
                     ClickButton {
                         Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                        visible: pluginsTabRoot.plainUpdates.length > 0
+                        visible: pluginsTabRoot.updateCount > 0 && !pluginsTabRoot.confirmingAll
                         implicitHeight: rootObj.s(32)
                         horizontalPadding: rootObj.s(12)
                         enabled: !pluginsTabRoot.busy
@@ -304,9 +336,25 @@ GuideTab {
 
                     ClickButton {
                         Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                        visible: pluginsTabRoot.pluginList.length > 0
                         implicitHeight: rootObj.s(32)
-                        horizontalPadding: rootObj.s(14)
-                        enabled: !pluginsTabRoot.busy && pluginsTabRoot.pluginList.length > 0
+                        horizontalPadding: rootObj.s(12)
+                        buttonText: I18n.t("guide.plugins.installed.browse", "Browse plugins")
+                        buttonIcon: "󰖟"
+                        iconFontSize: rootObj.s(14)
+                        textFontSize: rootObj.s(12)
+                        accentColor: ThemeBackend.surface1
+                        textColor: ThemeBackend.text
+                        cornerRadius: ThemeBackend.borderRadius
+                        onClicked: pluginsTabRoot.openMarketplace()
+                    }
+
+                    ClickButton {
+                        Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                        visible: pluginsTabRoot.pluginList.length > 0 && pluginsTabRoot.updateCount === 0
+                        implicitHeight: rootObj.s(32)
+                        horizontalPadding: rootObj.s(12)
+                        enabled: !pluginsTabRoot.busy
                         opacity: enabled ? 1.0 : 0.5
                         buttonText: I18n.t("guide.plugins.update.check", "Check for updates")
                         buttonIcon: "󰚰"
@@ -316,6 +364,44 @@ GuideTab {
                         textColor: ThemeBackend.text
                         cornerRadius: ThemeBackend.borderRadius
                         onClicked: pluginsTabRoot.checkUpdates()
+                    }
+                }
+
+                SettingsRow {
+                    rootObj: pluginsTabRoot.rootObj
+                    searchable: false
+                    wrapText: true
+                    visible: pluginsTabRoot.confirmingAll && pluginsTabRoot.askingUpdates.length > 0
+                    icon: "󰒃"
+                    iconTextColor: ThemeBackend.peach
+                    title: I18n.t("guide.plugins.update.new_permissions", "Some updates ask for new permissions")
+                    description: pluginsTabRoot.askingUpdates.map(function(id) { return pluginsTabRoot.newPermissionsText(id); }).join("\n")
+
+                    ClickButton {
+                        visible: pluginsTabRoot.plainUpdates.length > 0
+                        implicitHeight: rootObj.s(32)
+                        horizontalPadding: rootObj.s(12)
+                        enabled: !pluginsTabRoot.busy
+                        opacity: enabled ? 1.0 : 0.5
+                        buttonText: I18n.t("guide.plugins.update.others", "Update the others")
+                        textFontSize: rootObj.s(12)
+                        accentColor: ThemeBackend.surface1
+                        textColor: ThemeBackend.text
+                        cornerRadius: ThemeBackend.borderRadius
+                        onClicked: pluginsTabRoot.runUpdates(pluginsTabRoot.plainUpdates)
+                    }
+
+                    ClickButton {
+                        implicitHeight: rootObj.s(32)
+                        horizontalPadding: rootObj.s(12)
+                        enabled: !pluginsTabRoot.busy
+                        opacity: enabled ? 1.0 : 0.5
+                        buttonText: I18n.t("guide.plugins.update.all", "Update all")
+                        textFontSize: rootObj.s(12)
+                        accentColor: ThemeBackend.mauve
+                        textColor: ThemeBackend.crust
+                        cornerRadius: ThemeBackend.borderRadius
+                        onClicked: pluginsTabRoot.runUpdates(pluginsTabRoot.updatableIds)
                     }
                 }
 
@@ -387,13 +473,13 @@ GuideTab {
                             implicitHeight: rootObj.s(32)
                             horizontalPadding: rootObj.s(14)
                             buttonText: I18n.t("guide.plugins.installed.browse", "Browse plugins")
-                            buttonIcon: "󰀻"
+                            buttonIcon: "󰖟"
                             iconFontSize: rootObj.s(14)
                             textFontSize: rootObj.s(12)
                             accentColor: ThemeBackend.surface1
                             textColor: ThemeBackend.text
                             cornerRadius: ThemeBackend.borderRadius
-                            onClicked: pluginsTabRoot.rootObj.gotoTab("plugins", "plugins_browse")
+                            onClicked: pluginsTabRoot.openMarketplace()
                         }
                     }
 
@@ -403,7 +489,7 @@ GuideTab {
                         Layout.bottomMargin: rootObj.s(12)
                         visible: pluginsTabRoot.pluginList.length > 0 && pluginsTabRoot.filteredPlugins.length === 0
                         horizontalAlignment: Text.AlignHCenter
-                        text: I18n.t("guide.plugins.browse.no_results", "No plugins match your search")
+                        text: I18n.t("guide.plugins.installed.no_results", "No plugins match your search")
                         color: ThemeBackend.subtext0
                         font.family: ThemeBackend.fontFamily
                         font.pixelSize: rootObj.s(12)
@@ -425,7 +511,7 @@ GuideTab {
 
                     delegate: PluginTile {
                         required property string modelData
-                        readonly property var info: pluginsTabRoot.infoById[modelData] || ({})
+                        readonly property var info: pluginsTabRoot.infoById[modelData] || ({ "id": modelData })
 
                         rootObj: pluginsTabRoot.rootObj
                         title: pluginsTabRoot.displayName(info)
@@ -437,7 +523,7 @@ GuideTab {
                         muted: !info.enabled || Boolean(info.revokedReason) || pluginsTabRoot.globallyDisabled
                         selectable: true
                         selected: pluginsTabRoot.selectedId === modelData
-                        onPicked: pluginsTabRoot.pickedId = modelData
+                        onPicked: pluginsTabRoot.pick(modelData)
                     }
                 }
 
@@ -452,6 +538,7 @@ GuideTab {
             }
 
             PluginDetails {
+                id: pluginDetails
                 Layout.fillWidth: true
                 visible: pluginsTabRoot.selectedId !== ""
                 rootObj: pluginsTabRoot.rootObj

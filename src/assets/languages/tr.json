@@ -53,9 +53,7 @@
       "general_weather": "Hava durumu",
       "notifications_main": "Bildirimler",
       "notifications_styles": "Stiller",
-      "plugins": "Eklentiler",
-      "plugins_installed": "Yüklü",
-      "plugins_browse": "Göz at"
+      "plugins": "Eklentiler"
     },
     "launcher": {
       "position": {
@@ -1035,7 +1033,8 @@
         "style": {
           "title": "Stil",
           "desc": "Bu modülün görünümünü seçin"
-        }
+        },
+        "label": "Eklenti: {name}"
       }
     },
     "theme": {
@@ -1664,7 +1663,8 @@
         "permissions": "Bu eklenti şunlara erişim istiyor",
         "no_permissions": "Bu eklenti izin istemiyor",
         "failed": "Eklenti okunamadı",
-        "installing": "Eklenti kuruluyor..."
+        "installing": "Eklenti kuruluyor...",
+        "updating": "Eklenti güncelleniyor..."
       },
       "installed": {
         "title": "Yüklü eklentiler",
@@ -1672,14 +1672,17 @@
         "empty": "Henüz eklenti yüklenmedi",
         "empty_marketplace": "Mağazada eklenti bulun",
         "browse": "Eklentilere göz at",
-        "filter": "Kurulu eklentileri filtrele"
+        "filter": "Kurulu eklentileri filtrele",
+        "no_results": "Aramanızla eşleşen eklenti yok"
       },
       "update": {
         "check": "Güncellemeleri denetle",
         "none": "Tüm eklentiler güncel",
         "available": "{count} güncelleme var",
         "button": "Güncelle",
-        "all": "Tümünü güncelle"
+        "all": "Tümünü güncelle",
+        "new_permissions": "Bazı güncellemeler yeni izinler istiyor",
+        "others": "Diğerlerini güncelle"
       },
       "source": {
         "bundled": "Dahili",
@@ -1706,20 +1709,6 @@
       "confirm_click": "Onaylamak için tekrar tıklayın",
       "settings": "Eklenti ayarları",
       "settings_unavailable": "Ayarlarını görmek için eklentiyi etkinleştirin",
-      "browse": {
-        "search": "Eklenti ara",
-        "refresh": "Yenile",
-        "loading": "Mağaza yükleniyor",
-        "stale": "Yenilenemedi, son kaydedilen liste gösteriliyor",
-        "empty": "Mağazada henüz eklenti yok",
-        "no_results": "Aramanızla eşleşen eklenti yok",
-        "empty_marketplace_hint": "Bağlantınızı kontrol edip yenilemeyi deneyin",
-        "installed": "Yüklü",
-        "all_tags": "Tümü",
-        "no_results_hint": "Başka bir arama terimi deneyin veya etkin filtreyi temizleyin",
-        "clear_filters": "Filtreleri temizle",
-        "terminal_hint": "Mağaza dışındaki eklentiler, sorumluluğu size ait olmak üzere terminalden serpantinum plugin install owner/repo ile yüklenebilir"
-      },
       "contributions": "Sağladıkları",
       "contrib": {
         "barModules": "Çubuk modülleri",
@@ -1752,7 +1741,10 @@
         "close": "Kapat",
         "failed": "Eklenti yüklenemedi",
         "not_approved": "Buradan yalnızca mağazadaki eklentiler yüklenebilir",
-        "revoked": "Bu eklenti mağazadan geri çekildi"
+        "revoked": "Bu eklenti mağazadan geri çekildi",
+        "updated": "Eklenti güncellendi",
+        "updated_many": "Eklentiler güncellendi",
+        "reloading": "Kabuk yeniden yükleniyor..."
       }
     }
   },
@@ -1842,7 +1834,8 @@
     "calc_result": "Hesaplama sonucu (Kopyalamak için Enter)",
     "command_hint": "Çalıştırmak için bir komut yazın",
     "command_run": "Komutu çalıştır: {cmd}",
-    "no_emojis_found": "Emoji bulunamadı"
+    "no_emojis_found": "Emoji bulunamadı",
+    "placeholder_plugin": "{name} içinde ara..."
   },
   "calendar": {
     "loading": "Yükleniyor...",
@@ -3445,7 +3438,8 @@
       "newerApi": "Daha yeni bir Serpantinum gerektirir",
       "unknownContribution": "Desteklenmeyen katkı: {name}",
       "copyFailed": "Eklenti canlı yeniden yükleme için hazırlanamadı: {error}",
-      "revoked": "Mağazadan kaldırıldı"
+      "revoked": "Mağazadan kaldırıldı",
+      "partFailed": "{file} yüklenemedi: {error}"
     }
   }
 }

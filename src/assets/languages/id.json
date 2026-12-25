@@ -53,9 +53,7 @@
       "general_weather": "Cuaca",
       "notifications_main": "Notifikasi",
       "notifications_styles": "Gaya",
-      "plugins": "Plugin",
-      "plugins_installed": "Terpasang",
-      "plugins_browse": "Jelajahi"
+      "plugins": "Plugin"
     },
     "launcher": {
       "position": {
@@ -1035,7 +1033,8 @@
         "style": {
           "title": "Gaya",
           "desc": "Pilih tampilan visual modul ini"
-        }
+        },
+        "label": "Plugin: {name}"
       }
     },
     "theme": {
@@ -1664,7 +1663,8 @@
         "permissions": "Plugin ini meminta akses ke",
         "no_permissions": "Plugin ini tidak meminta izin",
         "failed": "Plugin tidak dapat dibaca",
-        "installing": "Memasang plugin..."
+        "installing": "Memasang plugin...",
+        "updating": "Memperbarui plugin..."
       },
       "installed": {
         "title": "Plugin terpasang",
@@ -1672,14 +1672,17 @@
         "empty": "Belum ada plugin yang terpasang",
         "empty_marketplace": "Temukan plugin di pasar",
         "browse": "Jelajahi plugin",
-        "filter": "Filter plugin terpasang"
+        "filter": "Filter plugin terpasang",
+        "no_results": "Tidak ada plugin yang cocok dengan pencarian"
       },
       "update": {
         "check": "Periksa pembaruan",
         "none": "Semua plugin sudah terbaru",
         "available": "{count} pembaruan tersedia",
         "button": "Perbarui",
-        "all": "Perbarui semua"
+        "all": "Perbarui semua",
+        "new_permissions": "Beberapa pembaruan meminta izin baru",
+        "others": "Perbarui yang lain"
       },
       "source": {
         "bundled": "Bawaan",
@@ -1706,20 +1709,6 @@
       "confirm_click": "Klik lagi untuk mengonfirmasi",
       "settings": "Pengaturan plugin",
       "settings_unavailable": "Aktifkan plugin untuk melihat pengaturannya",
-      "browse": {
-        "search": "Cari plugin",
-        "refresh": "Segarkan",
-        "loading": "Memuat pasar",
-        "stale": "Gagal menyegarkan, menampilkan daftar tersimpan terakhir",
-        "empty": "Belum ada plugin di pasar",
-        "no_results": "Tidak ada plugin yang cocok dengan pencarian",
-        "empty_marketplace_hint": "Periksa koneksi Anda dan coba segarkan",
-        "installed": "Terpasang",
-        "all_tags": "Semua",
-        "no_results_hint": "Coba kata pencarian lain atau hapus filter aktif",
-        "clear_filters": "Hapus filter",
-        "terminal_hint": "Plugin di luar pasar dapat dipasang dari terminal dengan serpantinum plugin install owner/repo, dengan risiko Anda sendiri"
-      },
       "contributions": "Menyediakan",
       "contrib": {
         "barModules": "Modul bar",
@@ -1752,7 +1741,10 @@
         "close": "Tutup",
         "failed": "Plugin tidak dapat dipasang",
         "not_approved": "Hanya plugin dari pasar yang dapat dipasang di sini",
-        "revoked": "Plugin ini telah dicabut dari pasar"
+        "revoked": "Plugin ini telah dicabut dari pasar",
+        "updated": "Plugin diperbarui",
+        "updated_many": "Semua plugin diperbarui",
+        "reloading": "Memuat ulang shell..."
       }
     }
   },
@@ -1842,7 +1834,8 @@
     "calc_result": "Hasil perhitungan (Enter untuk menyalin)",
     "command_hint": "Ketik perintah untuk dijalankan",
     "command_run": "Jalankan perintah: {cmd}",
-    "no_emojis_found": "Emoji tidak ditemukan"
+    "no_emojis_found": "Emoji tidak ditemukan",
+    "placeholder_plugin": "Cari di {name}..."
   },
   "calendar": {
     "loading": "Memuat...",
@@ -3445,7 +3438,8 @@
       "newerApi": "Memerlukan Serpantinum yang lebih baru",
       "unknownContribution": "Kontribusi tidak didukung: {name}",
       "copyFailed": "Plugin tidak dapat disiapkan untuk pemuatan ulang langsung: {error}",
-      "revoked": "Dihapus dari pasar"
+      "revoked": "Dihapus dari pasar",
+      "partFailed": "{file} gagal dimuat: {error}"
     }
   }
 }

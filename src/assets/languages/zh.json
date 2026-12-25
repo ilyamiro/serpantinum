@@ -53,9 +53,7 @@
       "general_weather": "天气",
       "notifications_main": "通知",
       "notifications_styles": "样式",
-      "plugins": "插件",
-      "plugins_installed": "已安装",
-      "plugins_browse": "浏览"
+      "plugins": "插件"
     },
     "launcher": {
       "position": {
@@ -1035,7 +1033,8 @@
         "style": {
           "title": "样式",
           "desc": "选择此模块的外观"
-        }
+        },
+        "label": "插件：{name}"
       }
     },
     "theme": {
@@ -1664,7 +1663,8 @@
         "permissions": "此插件请求访问",
         "no_permissions": "此插件不需要任何权限",
         "failed": "无法读取该插件",
-        "installing": "正在安装插件..."
+        "installing": "正在安装插件...",
+        "updating": "正在更新插件..."
       },
       "installed": {
         "title": "已安装的插件",
@@ -1672,14 +1672,17 @@
         "empty": "尚未安装任何插件",
         "empty_marketplace": "在市场中查找插件",
         "browse": "浏览插件",
-        "filter": "筛选已安装的插件"
+        "filter": "筛选已安装的插件",
+        "no_results": "没有与搜索匹配的插件"
       },
       "update": {
         "check": "检查更新",
         "none": "所有插件均为最新",
         "available": "有 {count} 个可用更新",
         "button": "更新",
-        "all": "全部更新"
+        "all": "全部更新",
+        "new_permissions": "部分更新需要新的权限",
+        "others": "更新其他插件"
       },
       "source": {
         "bundled": "内置",
@@ -1706,20 +1709,6 @@
       "confirm_click": "再次点击以确认",
       "settings": "插件设置",
       "settings_unavailable": "启用插件后才能查看其设置",
-      "browse": {
-        "search": "搜索插件",
-        "refresh": "刷新",
-        "loading": "正在加载市场",
-        "stale": "刷新失败，正在显示上次保存的列表",
-        "empty": "市场中暂无插件",
-        "no_results": "没有与搜索匹配的插件",
-        "empty_marketplace_hint": "请检查网络连接后尝试刷新",
-        "installed": "已安装",
-        "all_tags": "全部",
-        "no_results_hint": "尝试其他搜索词或清除当前筛选条件",
-        "clear_filters": "清除筛选",
-        "terminal_hint": "市场之外的插件可以在终端中使用 serpantinum plugin install owner/repo 安装，风险自负"
-      },
       "contributions": "提供",
       "contrib": {
         "barModules": "栏模块",
@@ -1752,7 +1741,10 @@
         "close": "关闭",
         "failed": "无法安装该插件",
         "not_approved": "此处只能安装市场中的插件",
-        "revoked": "此插件已从市场撤销"
+        "revoked": "此插件已从市场撤销",
+        "updated": "插件已更新",
+        "updated_many": "多个插件已更新",
+        "reloading": "正在重新加载 Shell..."
       }
     }
   },
@@ -1842,7 +1834,8 @@
     "calc_result": "计算结果(按 Enter 复制)",
     "command_hint": "输入要执行的命令",
     "command_run": "执行命令:{cmd}",
-    "no_emojis_found": "未找到表情符号"
+    "no_emojis_found": "未找到表情符号",
+    "placeholder_plugin": "在 {name} 中搜索..."
   },
   "calendar": {
     "loading": "正在加载...",
@@ -3445,7 +3438,8 @@
       "newerApi": "需要更新版本的 Serpantinum",
       "unknownContribution": "不支持的贡献项：{name}",
       "copyFailed": "无法为实时重载准备插件：{error}",
-      "revoked": "已从市场移除"
+      "revoked": "已从市场移除",
+      "partFailed": "{file} 加载失败：{error}"
     }
   }
 }

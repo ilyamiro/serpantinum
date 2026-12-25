@@ -53,9 +53,7 @@
       "general_weather": "Wetter",
       "notifications_main": "Benachrichtigungen",
       "notifications_styles": "Stile",
-      "plugins": "Plugins",
-      "plugins_installed": "Installiert",
-      "plugins_browse": "Entdecken"
+      "plugins": "Plugins"
     },
     "launcher": {
       "position": {
@@ -1035,7 +1033,8 @@
         "style": {
           "title": "Stil",
           "desc": "Wähle das Aussehen dieses Moduls"
-        }
+        },
+        "label": "Plugin: {name}"
       }
     },
     "theme": {
@@ -1665,7 +1664,8 @@
         "permissions": "Dieses Plugin fragt Zugriff an auf",
         "no_permissions": "Dieses Plugin benötigt keine Berechtigungen",
         "failed": "Das Plugin konnte nicht gelesen werden",
-        "installing": "Plugin wird installiert..."
+        "installing": "Plugin wird installiert...",
+        "updating": "Plugin wird aktualisiert..."
       },
       "installed": {
         "title": "Installierte Plugins",
@@ -1673,20 +1673,23 @@
         "empty": "Noch keine Plugins installiert",
         "empty_marketplace": "Plugins findest du im Marktplatz",
         "browse": "Plugins durchsuchen",
-        "filter": "Installierte Plugins filtern"
+        "filter": "Installierte Plugins filtern",
+        "no_results": "Keine Plugins entsprechen deiner Suche"
       },
       "update": {
         "check": "Nach Updates suchen",
         "none": "Alle Plugins sind aktuell",
         "available": "Verfügbare Updates: {count}",
         "button": "Aktualisieren",
-        "all": "Alle aktualisieren"
+        "all": "Alle aktualisieren",
+        "new_permissions": "Einige Updates verlangen neue Berechtigungen",
+        "others": "Die anderen aktualisieren"
       },
       "source": {
         "bundled": "Mitgeliefert",
         "nix": "Nix"
       },
-      "problems_count": "{count} Probleme",
+      "problems_count": "Probleme: {count}",
       "safe": {
         "title": "Alle Plugins deaktivieren",
         "desc": "Keine Plugins laden, nützlich wenn sich die Shell seltsam verhält",
@@ -1707,20 +1710,6 @@
       "confirm_click": "Zum Bestätigen erneut klicken",
       "settings": "Plugin-Einstellungen",
       "settings_unavailable": "Aktiviere das Plugin, um seine Einstellungen zu sehen",
-      "browse": {
-        "search": "Plugins suchen",
-        "refresh": "Aktualisieren",
-        "loading": "Marktplatz wird geladen",
-        "stale": "Aktualisierung fehlgeschlagen, die zuletzt gespeicherte Liste wird angezeigt",
-        "empty": "Noch keine Plugins im Marktplatz",
-        "no_results": "Keine Plugins entsprechen deiner Suche",
-        "empty_marketplace_hint": "Prüfe deine Verbindung und versuche zu aktualisieren",
-        "installed": "Installiert",
-        "all_tags": "Alle",
-        "no_results_hint": "Versuche einen anderen Suchbegriff oder setze den aktiven Filter zurück",
-        "clear_filters": "Filter zurücksetzen",
-        "terminal_hint": "Plugins außerhalb des Marktplatzes können auf eigene Gefahr im Terminal mit serpantinum plugin install owner/repo installiert werden"
-      },
       "contributions": "Stellt bereit",
       "contrib": {
         "barModules": "Leistenmodule",
@@ -1753,7 +1742,10 @@
         "close": "Schließen",
         "failed": "Das Plugin konnte nicht installiert werden",
         "not_approved": "Hier können nur Plugins aus dem Marktplatz installiert werden",
-        "revoked": "Dieses Plugin wurde im Marktplatz widerrufen"
+        "revoked": "Dieses Plugin wurde im Marktplatz widerrufen",
+        "updated": "Plugin aktualisiert",
+        "updated_many": "Plugins aktualisiert",
+        "reloading": "Shell wird neu geladen..."
       }
     }
   },
@@ -1843,7 +1835,8 @@
     "calc_result": "Rechenergebnis (Eingabetaste zum Kopieren)",
     "command_hint": "Gib einen Befehl zum Ausführen ein",
     "command_run": "Befehl ausführen: {cmd}",
-    "no_emojis_found": "Keine Emojis gefunden"
+    "no_emojis_found": "Keine Emojis gefunden",
+    "placeholder_plugin": "In {name} suchen..."
   },
   "calendar": {
     "loading": "Laden...",
@@ -3446,7 +3439,8 @@
       "newerApi": "Erfordert ein neueres Serpantinum",
       "unknownContribution": "Nicht unterstützter Beitrag: {name}",
       "copyFailed": "Das Plugin konnte nicht für das Live-Neuladen vorbereitet werden: {error}",
-      "revoked": "Aus dem Marktplatz entfernt"
+      "revoked": "Aus dem Marktplatz entfernt",
+      "partFailed": "{file} konnte nicht geladen werden: {error}"
     }
   }
 }

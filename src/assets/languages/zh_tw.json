@@ -53,9 +53,7 @@
       "general_weather": "天氣",
       "notifications_main": "通知",
       "notifications_styles": "樣式",
-      "plugins": "外掛",
-      "plugins_installed": "已安裝",
-      "plugins_browse": "瀏覽"
+      "plugins": "外掛"
     },
     "launcher": {
       "position": {
@@ -1035,7 +1033,8 @@
         "style": {
           "title": "樣式",
           "desc": "選擇此模組的外觀"
-        }
+        },
+        "label": "外掛：{name}"
       }
     },
     "theme": {
@@ -1664,7 +1663,8 @@
         "permissions": "此外掛要求存取",
         "no_permissions": "此外掛不需要任何權限",
         "failed": "無法讀取該外掛",
-        "installing": "正在安裝外掛..."
+        "installing": "正在安裝外掛...",
+        "updating": "正在更新外掛..."
       },
       "installed": {
         "title": "已安裝的外掛",
@@ -1672,14 +1672,17 @@
         "empty": "尚未安裝任何外掛",
         "empty_marketplace": "在市集中尋找外掛",
         "browse": "瀏覽外掛",
-        "filter": "篩選已安裝的外掛"
+        "filter": "篩選已安裝的外掛",
+        "no_results": "沒有符合搜尋的外掛"
       },
       "update": {
         "check": "檢查更新",
         "none": "所有外掛皆為最新",
         "available": "有 {count} 個可用更新",
         "button": "更新",
-        "all": "全部更新"
+        "all": "全部更新",
+        "new_permissions": "部分更新需要新的權限",
+        "others": "更新其他外掛"
       },
       "source": {
         "bundled": "內建",
@@ -1706,20 +1709,6 @@
       "confirm_click": "再次點擊以確認",
       "settings": "外掛設定",
       "settings_unavailable": "啟用外掛後才能檢視其設定",
-      "browse": {
-        "search": "搜尋外掛",
-        "refresh": "重新整理",
-        "loading": "正在載入市集",
-        "stale": "無法重新整理，目前顯示上次儲存的清單",
-        "empty": "市集中尚無外掛",
-        "no_results": "沒有符合搜尋的外掛",
-        "empty_marketplace_hint": "請檢查網路連線後嘗試重新整理",
-        "installed": "已安裝",
-        "all_tags": "全部",
-        "no_results_hint": "嘗試其他搜尋字詞或清除目前的篩選條件",
-        "clear_filters": "清除篩選",
-        "terminal_hint": "市集以外的外掛可在終端機中使用 serpantinum plugin install owner/repo 安裝，風險自負"
-      },
       "contributions": "提供",
       "contrib": {
         "barModules": "列模組",
@@ -1752,7 +1741,10 @@
         "close": "關閉",
         "failed": "無法安裝該外掛",
         "not_approved": "這裡只能安裝市集中的外掛",
-        "revoked": "此外掛已從市集撤銷"
+        "revoked": "此外掛已從市集撤銷",
+        "updated": "外掛已更新",
+        "updated_many": "多個外掛已更新",
+        "reloading": "正在重新載入 Shell..."
       }
     }
   },
@@ -1842,7 +1834,8 @@
     "calc_result": "計算結果(按 Enter 複製)",
     "command_hint": "輸入要執行的指令",
     "command_run": "執行指令:{cmd}",
-    "no_emojis_found": "找不到表情符號"
+    "no_emojis_found": "找不到表情符號",
+    "placeholder_plugin": "在 {name} 中搜尋..."
   },
   "calendar": {
     "loading": "載入中...",
@@ -3445,7 +3438,8 @@
       "newerApi": "需要較新版本的 Serpantinum",
       "unknownContribution": "不支援的貢獻項目：{name}",
       "copyFailed": "無法為即時重新載入準備外掛：{error}",
-      "revoked": "已從市集移除"
+      "revoked": "已從市集移除",
+      "partFailed": "{file} 載入失敗：{error}"
     }
   }
 }

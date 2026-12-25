@@ -53,9 +53,7 @@
       "general_weather": "Weer",
       "notifications_main": "Meldingen",
       "notifications_styles": "Stijlen",
-      "plugins": "Plug-ins",
-      "plugins_installed": "Geïnstalleerd",
-      "plugins_browse": "Verkennen"
+      "plugins": "Plug-ins"
     },
     "launcher": {
       "position": {
@@ -1035,7 +1033,8 @@
         "style": {
           "title": "Stijl",
           "desc": "Kies het uiterlijk van deze module"
-        }
+        },
+        "label": "Plug-in: {name}"
       }
     },
     "theme": {
@@ -1664,7 +1663,8 @@
         "permissions": "Deze plug-in vraagt toegang tot",
         "no_permissions": "Deze plug-in vraagt geen rechten",
         "failed": "De plug-in kon niet worden gelezen",
-        "installing": "Plug-in installeren..."
+        "installing": "Plug-in installeren...",
+        "updating": "Plug-in bijwerken..."
       },
       "installed": {
         "title": "Geïnstalleerde plug-ins",
@@ -1672,20 +1672,23 @@
         "empty": "Nog geen plug-ins geïnstalleerd",
         "empty_marketplace": "Vind plug-ins in de marktplaats",
         "browse": "Plug-ins bekijken",
-        "filter": "Geïnstalleerde plug-ins filteren"
+        "filter": "Geïnstalleerde plug-ins filteren",
+        "no_results": "Geen plug-ins komen overeen met je zoekopdracht"
       },
       "update": {
         "check": "Controleren op updates",
         "none": "Alle plug-ins zijn up-to-date",
         "available": "Beschikbare updates: {count}",
         "button": "Bijwerken",
-        "all": "Alles bijwerken"
+        "all": "Alles bijwerken",
+        "new_permissions": "Sommige updates vragen om nieuwe machtigingen",
+        "others": "De andere bijwerken"
       },
       "source": {
         "bundled": "Meegeleverd",
         "nix": "Nix"
       },
-      "problems_count": "{count} problemen",
+      "problems_count": "Problemen: {count}",
       "safe": {
         "title": "Alle plug-ins uitschakelen",
         "desc": "Laad geen plug-ins, handig als de shell zich vreemd gedraagt",
@@ -1706,20 +1709,6 @@
       "confirm_click": "Klik nogmaals om te bevestigen",
       "settings": "Plug-in-instellingen",
       "settings_unavailable": "Schakel de plug-in in om de instellingen te zien",
-      "browse": {
-        "search": "Plug-ins zoeken",
-        "refresh": "Vernieuwen",
-        "loading": "Marktplaats laden",
-        "stale": "Vernieuwen mislukt, de laatst opgeslagen lijst wordt getoond",
-        "empty": "Nog geen plug-ins in de marktplaats",
-        "no_results": "Geen plug-ins komen overeen met je zoekopdracht",
-        "empty_marketplace_hint": "Controleer je verbinding en probeer te vernieuwen",
-        "installed": "Geïnstalleerd",
-        "all_tags": "Alle",
-        "no_results_hint": "Probeer een andere zoekterm of wis het actieve filter",
-        "clear_filters": "Filters wissen",
-        "terminal_hint": "Plug-ins van buiten de marktplaats kun je op eigen risico in de terminal installeren met serpantinum plugin install owner/repo"
-      },
       "contributions": "Levert",
       "contrib": {
         "barModules": "Balkmodules",
@@ -1752,7 +1741,10 @@
         "close": "Sluiten",
         "failed": "De plug-in kon niet worden geïnstalleerd",
         "not_approved": "Hier kunnen alleen plug-ins uit de marktplaats worden geïnstalleerd",
-        "revoked": "Deze plug-in is uit de marktplaats ingetrokken"
+        "revoked": "Deze plug-in is uit de marktplaats ingetrokken",
+        "updated": "Plug-in bijgewerkt",
+        "updated_many": "Plug-ins bijgewerkt",
+        "reloading": "Shell herladen..."
       }
     }
   },
@@ -1842,7 +1834,8 @@
     "calc_result": "Berekeningsresultaat (Enter om te kopiëren)",
     "command_hint": "Typ een opdracht om uit te voeren",
     "command_run": "Opdracht uitvoeren: {cmd}",
-    "no_emojis_found": "Geen emoji's gevonden"
+    "no_emojis_found": "Geen emoji's gevonden",
+    "placeholder_plugin": "Zoeken in {name}..."
   },
   "calendar": {
     "loading": "Laden...",
@@ -3445,7 +3438,8 @@
       "newerApi": "Vereist een nieuwere Serpantinum",
       "unknownContribution": "Niet-ondersteunde bijdrage: {name}",
       "copyFailed": "De plug-in kon niet worden voorbereid voor live herladen: {error}",
-      "revoked": "Uit de marktplaats verwijderd"
+      "revoked": "Uit de marktplaats verwijderd",
+      "partFailed": "{file} kon niet worden geladen: {error}"
     }
   }
 }

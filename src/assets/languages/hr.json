@@ -53,9 +53,7 @@
       "general_weather": "Vrijeme",
       "notifications_main": "Obavijesti",
       "notifications_styles": "Stilovi",
-      "plugins": "Dodaci",
-      "plugins_installed": "Instalirani",
-      "plugins_browse": "Pregledaj"
+      "plugins": "Dodaci"
     },
     "launcher": {
       "position": {
@@ -1035,7 +1033,8 @@
         "style": {
           "title": "Stil",
           "desc": "Odaberite vizualni izgled ovog modula"
-        }
+        },
+        "label": "Dodatak: {name}"
       }
     },
     "theme": {
@@ -1664,7 +1663,8 @@
         "permissions": "Ovaj dodatak traži pristup za",
         "no_permissions": "Ovaj dodatak ne traži dopuštenja",
         "failed": "Dodatak nije moguće pročitati",
-        "installing": "Instaliranje dodatka..."
+        "installing": "Instaliranje dodatka...",
+        "updating": "Ažuriranje dodatka..."
       },
       "installed": {
         "title": "Instalirani dodaci",
@@ -1672,14 +1672,17 @@
         "empty": "Još nema instaliranih dodataka",
         "empty_marketplace": "Pronađite dodatke na tržnici",
         "browse": "Pregledaj dodatke",
-        "filter": "Filtriraj instalirane dodatke"
+        "filter": "Filtriraj instalirane dodatke",
+        "no_results": "Nijedan dodatak ne odgovara pretrazi"
       },
       "update": {
         "check": "Provjeri ažuriranja",
         "none": "Svi su dodaci ažurni",
         "available": "Dostupna ažuriranja: {count}",
         "button": "Ažuriraj",
-        "all": "Ažuriraj sve"
+        "all": "Ažuriraj sve",
+        "new_permissions": "Neka ažuriranja traže nova dopuštenja",
+        "others": "Ažuriraj ostale"
       },
       "source": {
         "bundled": "Ugrađen",
@@ -1706,20 +1709,6 @@
       "confirm_click": "Kliknite ponovno za potvrdu",
       "settings": "Postavke dodatka",
       "settings_unavailable": "Uključite dodatak da biste vidjeli njegove postavke",
-      "browse": {
-        "search": "Traži dodatke",
-        "refresh": "Osvježi",
-        "loading": "Učitavanje tržnice",
-        "stale": "Osvježavanje nije uspjelo, prikazuje se zadnji spremljeni popis",
-        "empty": "Na tržnici još nema dodataka",
-        "no_results": "Nijedan dodatak ne odgovara pretrazi",
-        "empty_marketplace_hint": "Provjerite vezu i pokušajte osvježiti",
-        "installed": "Instaliran",
-        "all_tags": "Sve",
-        "no_results_hint": "Pokušaj s drugim pojmom pretrage ili očisti aktivni filtar",
-        "clear_filters": "Očisti filtre",
-        "terminal_hint": "Dodaci izvan tržnice mogu se instalirati iz terminala naredbom serpantinum plugin install owner/repo, na vlastiti rizik"
-      },
       "contributions": "Pruža",
       "contrib": {
         "barModules": "Moduli trake",
@@ -1752,7 +1741,10 @@
         "close": "Zatvori",
         "failed": "Dodatak nije moguće instalirati",
         "not_approved": "Ovdje se mogu instalirati samo dodaci s tržnice",
-        "revoked": "Ovaj je dodatak opozvan s tržnice"
+        "revoked": "Ovaj je dodatak opozvan s tržnice",
+        "updated": "Dodatak je ažuriran",
+        "updated_many": "Dodaci su ažurirani",
+        "reloading": "Ponovno učitavanje ljuske..."
       }
     }
   },
@@ -1842,7 +1834,8 @@
     "calc_result": "Rezultat izračuna (Enter za kopiranje)",
     "command_hint": "Upišite naredbu za izvršavanje",
     "command_run": "Izvrši naredbu: {cmd}",
-    "no_emojis_found": "Nema pronađenih emojija"
+    "no_emojis_found": "Nema pronađenih emojija",
+    "placeholder_plugin": "Pretraži {name}..."
   },
   "calendar": {
     "loading": "Učitavanje...",
@@ -3445,7 +3438,8 @@
       "newerApi": "Potrebna je novija verzija Serpantinuma",
       "unknownContribution": "Nepodržan prilog: {name}",
       "copyFailed": "Nije moguće pripremiti dodatak za ponovno učitavanje uživo: {error}",
-      "revoked": "Uklonjen s tržnice"
+      "revoked": "Uklonjen s tržnice",
+      "partFailed": "{file} nije moguće učitati: {error}"
     }
   }
 }

@@ -53,9 +53,7 @@
       "general_weather": "날씨",
       "notifications_main": "알림",
       "notifications_styles": "스타일",
-      "plugins": "플러그인",
-      "plugins_installed": "설치됨",
-      "plugins_browse": "둘러보기"
+      "plugins": "플러그인"
     },
     "launcher": {
       "position": {
@@ -1035,7 +1033,8 @@
         "style": {
           "title": "스타일",
           "desc": "이 모듈의 모양을 선택하세요"
-        }
+        },
+        "label": "플러그인: {name}"
       }
     },
     "theme": {
@@ -1664,7 +1663,8 @@
         "permissions": "이 플러그인이 접근을 요청하는 항목",
         "no_permissions": "이 플러그인은 권한을 요청하지 않습니다",
         "failed": "플러그인을 읽을 수 없습니다",
-        "installing": "플러그인을 설치하는 중..."
+        "installing": "플러그인을 설치하는 중...",
+        "updating": "플러그인 업데이트 중..."
       },
       "installed": {
         "title": "설치된 플러그인",
@@ -1672,14 +1672,17 @@
         "empty": "아직 설치된 플러그인이 없습니다",
         "empty_marketplace": "마켓플레이스에서 플러그인 찾기",
         "browse": "플러그인 둘러보기",
-        "filter": "설치된 플러그인 필터링"
+        "filter": "설치된 플러그인 필터링",
+        "no_results": "검색과 일치하는 플러그인이 없습니다"
       },
       "update": {
         "check": "업데이트 확인",
         "none": "모든 플러그인이 최신 상태입니다",
         "available": "업데이트 {count}개 사용 가능",
         "button": "업데이트",
-        "all": "모두 업데이트"
+        "all": "모두 업데이트",
+        "new_permissions": "일부 업데이트가 새 권한을 요청합니다",
+        "others": "나머지만 업데이트"
       },
       "source": {
         "bundled": "기본 제공",
@@ -1706,20 +1709,6 @@
       "confirm_click": "확인하려면 다시 클릭하세요",
       "settings": "플러그인 설정",
       "settings_unavailable": "설정을 보려면 플러그인을 켜세요",
-      "browse": {
-        "search": "플러그인 검색",
-        "refresh": "새로 고침",
-        "loading": "마켓플레이스 불러오는 중",
-        "stale": "새로고침하지 못해 마지막으로 저장한 목록을 표시합니다",
-        "empty": "마켓플레이스에 아직 플러그인이 없습니다",
-        "no_results": "검색과 일치하는 플러그인이 없습니다",
-        "empty_marketplace_hint": "연결을 확인하고 새로고침해 보세요",
-        "installed": "설치됨",
-        "all_tags": "전체",
-        "no_results_hint": "다른 검색어를 시도하거나 활성 필터를 초기화하세요",
-        "clear_filters": "필터 초기화",
-        "terminal_hint": "마켓플레이스에 없는 플러그인은 본인 책임하에 터미널에서 serpantinum plugin install owner/repo 명령으로 설치할 수 있습니다"
-      },
       "contributions": "제공 항목",
       "contrib": {
         "barModules": "바 모듈",
@@ -1752,7 +1741,10 @@
         "close": "닫기",
         "failed": "플러그인을 설치할 수 없습니다",
         "not_approved": "여기서는 마켓플레이스의 플러그인만 설치할 수 있습니다",
-        "revoked": "이 플러그인은 마켓플레이스에서 철회되었습니다"
+        "revoked": "이 플러그인은 마켓플레이스에서 철회되었습니다",
+        "updated": "플러그인이 업데이트됨",
+        "updated_many": "플러그인들이 업데이트됨",
+        "reloading": "셸 다시 불러오는 중..."
       }
     }
   },
@@ -1842,7 +1834,8 @@
     "calc_result": "계산 결과 (Enter를 눌러 복사)",
     "command_hint": "실행할 명령어를 입력하세요",
     "command_run": "명령어 실행: {cmd}",
-    "no_emojis_found": "이모지를 찾을 수 없습니다"
+    "no_emojis_found": "이모지를 찾을 수 없습니다",
+    "placeholder_plugin": "{name}에서 검색..."
   },
   "calendar": {
     "loading": "불러오는 중...",
@@ -3445,7 +3438,8 @@
       "newerApi": "더 최신 버전의 Serpantinum이 필요합니다",
       "unknownContribution": "지원되지 않는 기여 항목: {name}",
       "copyFailed": "실시간 다시 불러오기를 위해 플러그인을 준비할 수 없습니다: {error}",
-      "revoked": "마켓플레이스에서 제거됨"
+      "revoked": "마켓플레이스에서 제거됨",
+      "partFailed": "{file}을(를) 불러오지 못했습니다: {error}"
     }
   }
 }

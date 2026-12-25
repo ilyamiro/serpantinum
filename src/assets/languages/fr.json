@@ -53,9 +53,7 @@
       "general_weather": "Météo",
       "notifications_main": "Notifications",
       "notifications_styles": "Styles",
-      "plugins": "Plugins",
-      "plugins_installed": "Installés",
-      "plugins_browse": "Parcourir"
+      "plugins": "Plugins"
     },
     "launcher": {
       "position": {
@@ -1035,7 +1033,8 @@
         "style": {
           "title": "Style",
           "desc": "Choisissez l’apparence de ce module"
-        }
+        },
+        "label": "Plugin : {name}"
       }
     },
     "theme": {
@@ -1664,7 +1663,8 @@
         "permissions": "Ce plugin demande l'accès à",
         "no_permissions": "Ce plugin ne demande aucune permission",
         "failed": "Impossible de lire le plugin",
-        "installing": "Installation du plugin..."
+        "installing": "Installation du plugin...",
+        "updating": "Mise à jour du plugin..."
       },
       "installed": {
         "title": "Plugins installés",
@@ -1672,20 +1672,23 @@
         "empty": "Aucun plugin installé pour le moment",
         "empty_marketplace": "Trouvez des plugins sur la place de marché",
         "browse": "Parcourir les plugins",
-        "filter": "Filtrer les plugins installés"
+        "filter": "Filtrer les plugins installés",
+        "no_results": "Aucun plugin ne correspond à votre recherche"
       },
       "update": {
         "check": "Rechercher des mises à jour",
         "none": "Tous les plugins sont à jour",
         "available": "{count} mise(s) à jour disponible(s)",
         "button": "Mettre à jour",
-        "all": "Tout mettre à jour"
+        "all": "Tout mettre à jour",
+        "new_permissions": "Certaines mises à jour demandent de nouvelles autorisations",
+        "others": "Mettre à jour les autres"
       },
       "source": {
         "bundled": "Intégré",
         "nix": "Nix"
       },
-      "problems_count": "{count} problème(s)",
+      "problems_count": "Problèmes : {count}",
       "safe": {
         "title": "Désactiver tous les plugins",
         "desc": "Ne charger aucun plugin, utile quand le shell se comporte mal",
@@ -1706,20 +1709,6 @@
       "confirm_click": "Cliquez à nouveau pour confirmer",
       "settings": "Paramètres du plugin",
       "settings_unavailable": "Activez le plugin pour voir ses paramètres",
-      "browse": {
-        "search": "Rechercher des plugins",
-        "refresh": "Actualiser",
-        "loading": "Chargement de la place de marché",
-        "stale": "Actualisation impossible, affichage de la dernière liste enregistrée",
-        "empty": "Aucun plugin sur la place de marché pour le moment",
-        "no_results": "Aucun plugin ne correspond à votre recherche",
-        "empty_marketplace_hint": "Vérifiez votre connexion et essayez d’actualiser",
-        "installed": "Installé",
-        "all_tags": "Tous",
-        "no_results_hint": "Essayez un autre terme de recherche ou effacez le filtre actif",
-        "clear_filters": "Effacer les filtres",
-        "terminal_hint": "Les plugins hors de la place de marché peuvent être installés depuis le terminal avec serpantinum plugin install owner/repo, à vos risques et périls"
-      },
       "contributions": "Apporte",
       "contrib": {
         "barModules": "Modules de barre",
@@ -1752,7 +1741,10 @@
         "close": "Fermer",
         "failed": "Impossible d’installer le plugin",
         "not_approved": "Seuls les plugins de la place de marché peuvent être installés ici",
-        "revoked": "Ce plugin a été révoqué de la place de marché"
+        "revoked": "Ce plugin a été révoqué de la place de marché",
+        "updated": "Plugin mis à jour",
+        "updated_many": "Plugins mis à jour",
+        "reloading": "Rechargement du shell..."
       }
     }
   },
@@ -1842,7 +1834,8 @@
     "calc_result": "Résultat du calcul (Entrée pour copier)",
     "command_hint": "Saisissez une commande à exécuter",
     "command_run": "Exécuter la commande : {cmd}",
-    "no_emojis_found": "Aucun emoji trouvé"
+    "no_emojis_found": "Aucun emoji trouvé",
+    "placeholder_plugin": "Rechercher dans {name}..."
   },
   "calendar": {
     "loading": "Chargement...",
@@ -3445,7 +3438,8 @@
       "newerApi": "Nécessite une version plus récente de Serpantinum",
       "unknownContribution": "Contribution non prise en charge : {name}",
       "copyFailed": "Impossible de préparer le plugin pour le rechargement à chaud : {error}",
-      "revoked": "Retiré de la place de marché"
+      "revoked": "Retiré de la place de marché",
+      "partFailed": "Échec du chargement de {file} : {error}"
     }
   }
 }

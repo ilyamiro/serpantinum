@@ -53,9 +53,7 @@
       "general_weather": "Hava",
       "notifications_main": "Bildirişlər",
       "notifications_styles": "Üslublar",
-      "plugins": "Plaginlər",
-      "plugins_installed": "Quraşdırılmış",
-      "plugins_browse": "Araşdır"
+      "plugins": "Plaginlər"
     },
     "launcher": {
       "position": {
@@ -1035,7 +1033,8 @@
         "style": {
           "title": "Stil",
           "desc": "Bu modulun görünüşünü seçin"
-        }
+        },
+        "label": "Plagin: {name}"
       }
     },
     "theme": {
@@ -1664,7 +1663,8 @@
         "permissions": "Bu plagin bunlara giriş istəyir",
         "no_permissions": "Bu plagin icazə istəmir",
         "failed": "Plagini oxumaq mümkün olmadı",
-        "installing": "Plagin quraşdırılır..."
+        "installing": "Plagin quraşdırılır...",
+        "updating": "Plagin yenilənir..."
       },
       "installed": {
         "title": "Quraşdırılmış plaginlər",
@@ -1672,14 +1672,17 @@
         "empty": "Hələ plagin quraşdırılmayıb",
         "empty_marketplace": "Mağazada plaginlər tapın",
         "browse": "Plaginlərə bax",
-        "filter": "Quraşdırılmış plaginləri süz"
+        "filter": "Quraşdırılmış plaginləri süz",
+        "no_results": "Axtarışa uyğun plagin yoxdur"
       },
       "update": {
         "check": "Yenilikləri yoxla",
         "none": "Bütün plaginlər aktualdır",
         "available": "{count} yenilik mövcuddur",
         "button": "Yenilə",
-        "all": "Hamısını yenilə"
+        "all": "Hamısını yenilə",
+        "new_permissions": "Bəzi yeniliklər yeni icazələr istəyir",
+        "others": "Qalanlarını yenilə"
       },
       "source": {
         "bundled": "Daxili",
@@ -1706,20 +1709,6 @@
       "confirm_click": "Təsdiq üçün yenidən klikləyin",
       "settings": "Plagin parametrləri",
       "settings_unavailable": "Parametrlərini görmək üçün plagini aktivləşdirin",
-      "browse": {
-        "search": "Plaginləri axtar",
-        "refresh": "Yenilə",
-        "loading": "Mağaza yüklənir",
-        "stale": "Yeniləmək mümkün olmadı, son saxlanmış siyahı göstərilir",
-        "empty": "Mağazada hələ plagin yoxdur",
-        "no_results": "Axtarışa uyğun plagin yoxdur",
-        "empty_marketplace_hint": "Bağlantınızı yoxlayın və yeniləməyə cəhd edin",
-        "installed": "Quraşdırılıb",
-        "all_tags": "Hamısı",
-        "no_results_hint": "Başqa axtarış sözü sınayın və ya aktiv süzgəci təmizləyin",
-        "clear_filters": "Süzgəcləri təmizlə",
-        "terminal_hint": "Mağazadan kənar plaginləri terminalda serpantinum plugin install owner/repo ilə quraşdırmaq olar, riski öz üzərinizdədir"
-      },
       "contributions": "Təmin edir",
       "contrib": {
         "barModules": "Panel modulları",
@@ -1752,7 +1741,10 @@
         "close": "Bağla",
         "failed": "Plagini quraşdırmaq mümkün olmadı",
         "not_approved": "Burada yalnız mağazadakı plaginlər quraşdırıla bilər",
-        "revoked": "Bu plagin mağazadan geri çağırılıb"
+        "revoked": "Bu plagin mağazadan geri çağırılıb",
+        "updated": "Plagin yeniləndi",
+        "updated_many": "Plaginlər yeniləndi",
+        "reloading": "Qabıq yenidən yüklənir..."
       }
     }
   },
@@ -1842,7 +1834,8 @@
     "calc_result": "Hesablama nəticəsi (köçürmək üçün Enter)",
     "command_hint": "İcra etmək üçün əmr yazın",
     "command_run": "Əmri icra et: {cmd}",
-    "no_emojis_found": "Emoji tapılmadı"
+    "no_emojis_found": "Emoji tapılmadı",
+    "placeholder_plugin": "{name} içində axtar..."
   },
   "calendar": {
     "loading": "Yüklənir...",
@@ -3445,7 +3438,8 @@
       "newerApi": "Daha yeni Serpantinum tələb olunur",
       "unknownContribution": "Dəstəklənməyən töhfə: {name}",
       "copyFailed": "Plagini canlı yenidən yükləmə üçün hazırlamaq mümkün olmadı: {error}",
-      "revoked": "Mağazadan silinib"
+      "revoked": "Mağazadan silinib",
+      "partFailed": "{file} yüklənmədi: {error}"
     }
   }
 }

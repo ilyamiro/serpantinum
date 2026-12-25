@@ -15,7 +15,8 @@
     "calc_result": "نتيجة الحساب (اضغط Enter للنسخ)",
     "command_hint": "اكتب أمرًا لتنفيذه",
     "command_run": "تنفيذ الأمر: {cmd}",
-    "no_emojis_found": "لم يتم العثور على رموز تعبيرية"
+    "no_emojis_found": "لم يتم العثور على رموز تعبيرية",
+    "placeholder_plugin": "ابحث في {name}..."
   },
   "calendar": {
     "days": {
@@ -999,7 +1000,8 @@
         "style": {
           "title": "النمط",
           "desc": "اختر المظهر المرئي لهذه الوحدة"
-        }
+        },
+        "label": "إضافة: {name}"
       }
     },
     "common": {
@@ -1695,9 +1697,7 @@
       "general_weather": "الطقس",
       "notifications_main": "الإشعارات",
       "notifications_styles": "الأنماط",
-      "plugins": "الإضافات",
-      "plugins_installed": "المثبّتة",
-      "plugins_browse": "تصفّح"
+      "plugins": "الإضافات"
     },
     "theme": {
       "colors": {
@@ -2127,7 +2127,8 @@
         "permissions": "تطلب هذه الإضافة الوصول إلى",
         "no_permissions": "لا تطلب هذه الإضافة أي أذونات",
         "failed": "تعذّرت قراءة الإضافة",
-        "installing": "جارٍ تثبيت الإضافة..."
+        "installing": "جارٍ تثبيت الإضافة...",
+        "updating": "جارٍ تحديث الإضافة..."
       },
       "installed": {
         "title": "الإضافات المثبّتة",
@@ -2135,14 +2136,17 @@
         "empty": "لا توجد إضافات مثبّتة بعد",
         "empty_marketplace": "ابحث عن إضافات في المتجر",
         "browse": "تصفّح الإضافات",
-        "filter": "تصفية الإضافات المثبّتة"
+        "filter": "تصفية الإضافات المثبّتة",
+        "no_results": "لا توجد إضافات تطابق بحثك"
       },
       "update": {
         "check": "التحقق من التحديثات",
         "none": "جميع الإضافات محدّثة",
         "available": "تحديثات متاحة: {count}",
         "button": "تحديث",
-        "all": "تحديث الكل"
+        "all": "تحديث الكل",
+        "new_permissions": "بعض التحديثات تطلب أذونات جديدة",
+        "others": "تحديث البقية"
       },
       "source": {
         "bundled": "مضمّنة",
@@ -2169,20 +2173,6 @@
       "confirm_click": "انقر مرة أخرى للتأكيد",
       "settings": "إعدادات الإضافة",
       "settings_unavailable": "فعّل الإضافة لعرض إعداداتها",
-      "browse": {
-        "search": "البحث عن إضافات",
-        "refresh": "تحديث",
-        "loading": "جارٍ تحميل المتجر",
-        "stale": "تعذّر التحديث، تُعرض آخر قائمة محفوظة",
-        "empty": "لا توجد إضافات في المتجر بعد",
-        "no_results": "لا توجد إضافات تطابق بحثك",
-        "empty_marketplace_hint": "تحقق من اتصالك وحاول التحديث",
-        "installed": "مثبّتة",
-        "all_tags": "الكل",
-        "no_results_hint": "جرّب عبارة بحث أخرى أو امسح عامل التصفية النشط",
-        "clear_filters": "مسح الفلاتر",
-        "terminal_hint": "يمكن تثبيت الإضافات من خارج المتجر من الطرفية باستخدام serpantinum plugin install owner/repo على مسؤوليتك الخاصة"
-      },
       "contributions": "يوفّر",
       "contrib": {
         "barModules": "وحدات الشريط",
@@ -2215,7 +2205,10 @@
         "close": "إغلاق",
         "failed": "تعذّر تثبيت الإضافة",
         "not_approved": "لا يمكن هنا تثبيت سوى إضافات المتجر",
-        "revoked": "سُحبت هذه الإضافة من المتجر"
+        "revoked": "سُحبت هذه الإضافة من المتجر",
+        "updated": "تم تحديث الإضافة",
+        "updated_many": "تم تحديث الإضافات",
+        "reloading": "جارٍ إعادة تحميل الواجهة..."
       }
     }
   },
@@ -3446,7 +3439,8 @@
       "newerApi": "يتطلب إصدارًا أحدث من Serpantinum",
       "unknownContribution": "مساهمة غير مدعومة: {name}",
       "copyFailed": "تعذّر تجهيز الإضافة لإعادة التحميل المباشر: {error}",
-      "revoked": "أُزيلت من المتجر"
+      "revoked": "أُزيلت من المتجر",
+      "partFailed": "تعذر تحميل {file}: {error}"
     }
   }
 }

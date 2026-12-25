@@ -85,7 +85,8 @@
     "calc_result": "計算結果(Enterでコピー)",
     "command_hint": "実行するコマンドを入力",
     "command_run": "コマンドを実行: {cmd}",
-    "no_emojis_found": "絵文字が見つかりません"
+    "no_emojis_found": "絵文字が見つかりません",
+    "placeholder_plugin": "{name} を検索..."
   },
   "calendar": {
     "loading": "読み込み中...",
@@ -1491,9 +1492,7 @@
       "general_weather": "天気",
       "notifications_main": "通知",
       "notifications_styles": "スタイル",
-      "plugins": "プラグイン",
-      "plugins_installed": "インストール済み",
-      "plugins_browse": "探す"
+      "plugins": "プラグイン"
     },
     "launcher": {
       "position": {
@@ -2473,7 +2472,8 @@
         "style": {
           "title": "スタイル",
           "desc": "このモジュールの外観を選択します"
-        }
+        },
+        "label": "プラグイン: {name}"
       }
     },
     "theme": {
@@ -3102,7 +3102,8 @@
         "permissions": "このプラグインは次へのアクセスを求めています",
         "no_permissions": "このプラグインは権限を必要としません",
         "failed": "プラグインを読み取れませんでした",
-        "installing": "プラグインをインストール中..."
+        "installing": "プラグインをインストール中...",
+        "updating": "プラグインを更新中..."
       },
       "installed": {
         "title": "インストール済みのプラグイン",
@@ -3110,14 +3111,17 @@
         "empty": "インストール済みのプラグインはまだありません",
         "empty_marketplace": "マーケットプレイスでプラグインを探す",
         "browse": "プラグインを探す",
-        "filter": "インストール済みプラグインを絞り込む"
+        "filter": "インストール済みプラグインを絞り込む",
+        "no_results": "検索に一致するプラグインはありません"
       },
       "update": {
         "check": "アップデートを確認",
         "none": "すべてのプラグインは最新です",
         "available": "{count} 件のアップデートがあります",
         "button": "更新",
-        "all": "すべて更新"
+        "all": "すべて更新",
+        "new_permissions": "一部のアップデートが新しい権限を求めています",
+        "others": "その他を更新"
       },
       "source": {
         "bundled": "同梱",
@@ -3144,20 +3148,6 @@
       "confirm_click": "もう一度クリックして確認",
       "settings": "プラグインの設定",
       "settings_unavailable": "設定を表示するにはプラグインを有効にしてください",
-      "browse": {
-        "search": "プラグインを検索",
-        "refresh": "更新",
-        "loading": "マーケットプレイスを読み込み中",
-        "stale": "更新できなかったため、前回保存した一覧を表示しています",
-        "empty": "マーケットプレイスにはまだプラグインがありません",
-        "no_results": "検索に一致するプラグインはありません",
-        "empty_marketplace_hint": "接続を確認して、更新してみてください",
-        "installed": "インストール済み",
-        "all_tags": "すべて",
-        "no_results_hint": "別の検索語を試すか、フィルターを解除してください",
-        "clear_filters": "フィルターを解除",
-        "terminal_hint": "マーケットプレイスにないプラグインは、自己責任でターミナルから serpantinum plugin install owner/repo を使ってインストールできます"
-      },
       "contributions": "提供するもの",
       "contrib": {
         "barModules": "バーモジュール",
@@ -3190,7 +3180,10 @@
         "close": "閉じる",
         "failed": "プラグインをインストールできませんでした",
         "not_approved": "ここからインストールできるのはマーケットプレイスのプラグインのみです",
-        "revoked": "このプラグインはマーケットプレイスから取り消されました"
+        "revoked": "このプラグインはマーケットプレイスから取り消されました",
+        "updated": "プラグインを更新しました",
+        "updated_many": "複数のプラグインを更新しました",
+        "reloading": "シェルを再読み込み中..."
       }
     }
   },
@@ -3445,7 +3438,8 @@
       "newerApi": "より新しい Serpantinum が必要です",
       "unknownContribution": "サポートされていない拡張: {name}",
       "copyFailed": "ライブリロードのためにプラグインを準備できませんでした: {error}",
-      "revoked": "マーケットプレイスから削除されました"
+      "revoked": "マーケットプレイスから削除されました",
+      "partFailed": "{file} を読み込めませんでした: {error}"
     }
   }
 }

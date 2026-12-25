@@ -54,17 +54,26 @@ ShellOverlayWindow {
     property int selectedAppIndex: 0
     property int selectedEmojiIndex: 0
 
-    readonly property var tabs: [
+    readonly property var builtinTabs: [
         { id: "apps", labelKey: "applauncher.tab_applications", fallback: "Applications", placeholderKey: "applauncher.placeholder", placeholderFallback: "Start with > for a command...", debounce: 80, run: q => launcherWindow.executeFilter(q) },
         { id: "files", labelKey: "applauncher.tab_files", fallback: "Files", placeholderKey: "applauncher.placeholder_files", placeholderFallback: "Search files or enter path...", debounce: 80, run: q => launcherWindow.executeFileSearch(q) },
         { id: "emojis", labelKey: "applauncher.tab_emojis", fallback: "Emojis", placeholderKey: "applauncher.placeholder_emojis", placeholderFallback: "Search emojis by name or keyword...", debounce: 60, run: q => launcherWindow.executeEmojiFilter(q) },
         { id: "windows", labelKey: "applauncher.tab_windows", fallback: "Windows", placeholderKey: "applauncher.placeholder_windows", placeholderFallback: "Search open windows...", debounce: 60, run: q => launcherWindow.executeWindowFilter(q) }
     ]
+    readonly property var pluginTabs: PluginManager.launcherProviders.filter(p => p.tab).map(p => ({ id: p.key, title: p.name, placeholder: p.placeholder, debounce: 80, run: q => launcherWindow.showPluginItems([], { "text": q, "providers": [p], "limit": 200 }) }))
+    readonly property var tabs: pluginTabs.length === 0 ? builtinTabs : builtinTabs.concat(pluginTabs)
+    property string currentTabId: "apps"
+
+    onTabsChanged: {
+        let idx = Math.max(0, tabs.findIndex(t => t.id === currentTabId));
+        if (idx !== currentTabIndex) currentTabIndex = idx;
+        else if (isVisible && idx >= builtinTabs.length) runCurrentTabFilter(searchInput.text);
+    }
 
     readonly property var activeTab: tabs[currentTabIndex] || tabs[0]
     readonly property var tabTitles: {
         let _lang = I18n.currentLang;
-        return tabs.map(t => I18n.t(t.labelKey, t.fallback));
+        return tabs.map(t => t.title || I18n.t(t.labelKey, t.fallback));
     }
 
     function runCurrentTabFilter(query) {
@@ -82,7 +91,7 @@ ShellOverlayWindow {
     property string _lastSavedTab: ""
 
     function saveLastTab() {
-        let next = String(currentTabIndex);
+        let next = currentTabIndex < builtinTabs.length ? String(currentTabIndex) : currentTabId;
         if (lastTabWatcher.path !== "" && next !== launcherWindow._lastSavedTab) {
             launcherWindow._lastSavedTab = next;
             lastTabWatcher.setText(next + "\n");
@@ -90,6 +99,7 @@ ShellOverlayWindow {
     }
 
     onCurrentTabIndexChanged: {
+        currentTabId = tabs[currentTabIndex].id;
         if (tabSwitch.currentIndex !== currentTabIndex) {
             tabSwitch.currentIndex = currentTabIndex;
         }
@@ -120,9 +130,9 @@ ShellOverlayWindow {
         try {
             let val = lastTabWatcher.text().trim();
             if (val !== "") {
-                let idx = parseInt(val);
-                if (!isNaN(idx) && (idx >= 0 && idx <= 3)) {
-                    launcherWindow._lastSavedTab = String(idx);
+                let idx = val.indexOf("p:") === 0 ? tabs.findIndex(t => t.id === val) : parseInt(val);
+                if (!isNaN(idx) && idx >= 0 && (idx < builtinTabs.length || tabs[idx]?.id === val)) {
+                    launcherWindow._lastSavedTab = val;
                     launcherWindow._applyingSavedTab = true;
                     launcherWindow.currentTabIndex = idx;
                     tabSwitch.currentIndex = idx;
@@ -886,18 +896,18 @@ ShellOverlayWindow {
         let lead = String(query).replace(/^\s+/, "");
         let providers = PluginManager.launcherProviders;
         for (let p of providers) {
-            if (p.prefix !== "" && lead.startsWith(p.prefix)) return { "prefixed": true, "text": lead.slice(p.prefix.length), "providers": [p] };
+            if (p.prefix !== "" && lead.startsWith(p.prefix)) return { "prefixed": true, "text": lead.slice(p.prefix.length), "providers": [p], "limit": 50 };
         }
         let text = lead.trim();
         let special = text === "" || text.startsWith(">") || text.startsWith("?");
-        return { "prefixed": false, "text": text, "providers": special ? [] : providers.filter(p => p.global) };
+        return { "prefixed": false, "text": text, "providers": special ? [] : providers.filter(p => p.global), "limit": 5 };
     }
 
     function showPluginItems(base, match) {
         pluginBase = base;
         pluginTargets = match.providers;
         pluginText = match.text;
-        pluginLimit = match.prefixed ? 50 : 5;
+        pluginLimit = match.limit;
         pluginRows = ({});
         pluginEntries = ({});
         for (let p of match.providers) {
@@ -938,7 +948,7 @@ ShellOverlayWindow {
     }
 
     function acceptPluginResults(provider, text, items) {
-        if (currentTabIndex !== 0 || text !== pluginText || !items || !pluginTargets.some(p => p.key === provider.key)) return;
+        if ((currentTabIndex !== 0 && currentTabId !== provider.key) || text !== pluginText || !items || !pluginTargets.some(p => p.key === provider.key)) return;
         storePluginItems(provider, items);
         syncModelItems(mergedPluginItems());
         if (selectedAppIndex < 0 || selectedAppIndex >= appModel.count) selectedAppIndex = appModel.count > 0 ? 0 : -1;
@@ -1453,6 +1463,7 @@ ShellOverlayWindow {
                     placeholderText: {
                         let _lang = I18n.currentLang;
                         let t = launcherWindow.activeTab;
+                        if (t.title) return t.placeholder || I18n.t("applauncher.placeholder_plugin", { name: t.title });
                         return I18n.t(t.placeholderKey, t.placeholderFallback);
                     }
                     showClearButton: true
@@ -1478,12 +1489,12 @@ ShellOverlayWindow {
                     }
 
                     Keys.onTabPressed: function(event) {
-                        launcherWindow.currentTabIndex = (launcherWindow.currentTabIndex + 1) % 4;
+                        launcherWindow.currentTabIndex = (launcherWindow.currentTabIndex + 1) % launcherWindow.tabs.length;
                         tabSwitch.currentIndex = launcherWindow.currentTabIndex;
                         event.accepted = true;
                     }
                     Keys.onBacktabPressed: function(event) {
-                        launcherWindow.currentTabIndex = (launcherWindow.currentTabIndex + 3) % 4;
+                        launcherWindow.currentTabIndex = (launcherWindow.currentTabIndex + launcherWindow.tabs.length - 1) % launcherWindow.tabs.length;
                         tabSwitch.currentIndex = launcherWindow.currentTabIndex;
                         event.accepted = true;
                     }
@@ -1807,7 +1818,7 @@ ShellOverlayWindow {
                                         if (itemTop < curContentY) {
                                             newContentY = itemTop;
                                         } else if (itemBottom > curContentY + height) {
-                                            newContentY = itemBottom - height;
+                                            newContentY = Math.min(itemTop, itemBottom - height);
                                         }
 
                                         newContentY = Math.max(0, Math.min(maxScroll, newContentY));
@@ -2221,7 +2232,7 @@ ShellOverlayWindow {
                                         if (itemTop < curContentY) {
                                             newContentY = itemTop;
                                         } else if (itemBottom > curContentY + height) {
-                                            newContentY = itemBottom - height;
+                                            newContentY = Math.min(itemTop, itemBottom - height);
                                         }
 
                                         newContentY = Math.max(0, Math.min(maxScroll, newContentY));
@@ -2521,7 +2532,7 @@ ShellOverlayWindow {
                                         if (itemTop < curContentY) {
                                             newContentY = itemTop;
                                         } else if (itemBottom > curContentY + height) {
-                                            newContentY = itemBottom - height;
+                                            newContentY = Math.min(itemTop, itemBottom - height);
                                         }
 
                                         newContentY = Math.max(0, Math.min(maxScroll, newContentY));

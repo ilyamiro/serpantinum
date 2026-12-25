@@ -53,9 +53,7 @@
       "general_weather": "Meteo",
       "notifications_main": "Notifiche",
       "notifications_styles": "Stili",
-      "plugins": "Plugin",
-      "plugins_installed": "Installati",
-      "plugins_browse": "Esplora"
+      "plugins": "Plugin"
     },
     "launcher": {
       "position": {
@@ -1035,7 +1033,8 @@
         "style": {
           "title": "Stile",
           "desc": "Scegli l’aspetto visivo di questo modulo"
-        }
+        },
+        "label": "Plugin: {name}"
       }
     },
     "theme": {
@@ -1664,7 +1663,8 @@
         "permissions": "Questo plugin richiede l'accesso a",
         "no_permissions": "Questo plugin non richiede permessi",
         "failed": "Impossibile leggere il plugin",
-        "installing": "Installazione del plugin..."
+        "installing": "Installazione del plugin...",
+        "updating": "Aggiornamento del plugin..."
       },
       "installed": {
         "title": "Plugin installati",
@@ -1672,20 +1672,23 @@
         "empty": "Nessun plugin installato",
         "empty_marketplace": "Trova plugin nel marketplace",
         "browse": "Sfoglia plugin",
-        "filter": "Filtra plugin installati"
+        "filter": "Filtra plugin installati",
+        "no_results": "Nessun plugin corrisponde alla ricerca"
       },
       "update": {
         "check": "Cerca aggiornamenti",
         "none": "Tutti i plugin sono aggiornati",
         "available": "Aggiornamenti disponibili: {count}",
         "button": "Aggiorna",
-        "all": "Aggiorna tutto"
+        "all": "Aggiorna tutto",
+        "new_permissions": "Alcuni aggiornamenti chiedono nuovi permessi",
+        "others": "Aggiorna gli altri"
       },
       "source": {
         "bundled": "Incluso",
         "nix": "Nix"
       },
-      "problems_count": "{count} problemi",
+      "problems_count": "Problemi: {count}",
       "safe": {
         "title": "Disattiva tutti i plugin",
         "desc": "Non carica alcun plugin, utile quando la shell si comporta male",
@@ -1706,20 +1709,6 @@
       "confirm_click": "Clicca di nuovo per confermare",
       "settings": "Impostazioni del plugin",
       "settings_unavailable": "Attiva il plugin per vedere le sue impostazioni",
-      "browse": {
-        "search": "Cerca plugin",
-        "refresh": "Aggiorna",
-        "loading": "Caricamento del marketplace",
-        "stale": "Impossibile aggiornare, viene mostrato l’ultimo elenco salvato",
-        "empty": "Ancora nessun plugin nel marketplace",
-        "no_results": "Nessun plugin corrisponde alla ricerca",
-        "empty_marketplace_hint": "Controlla la connessione e prova ad aggiornare",
-        "installed": "Installato",
-        "all_tags": "Tutti",
-        "no_results_hint": "Prova un altro termine di ricerca o rimuovi il filtro attivo",
-        "clear_filters": "Cancella filtri",
-        "terminal_hint": "I plugin esterni al marketplace si possono installare dal terminale con serpantinum plugin install owner/repo, a tuo rischio e pericolo"
-      },
       "contributions": "Fornisce",
       "contrib": {
         "barModules": "Moduli della barra",
@@ -1752,7 +1741,10 @@
         "close": "Chiudi",
         "failed": "Impossibile installare il plugin",
         "not_approved": "Qui si possono installare solo plugin del marketplace",
-        "revoked": "Questo plugin è stato revocato dal marketplace"
+        "revoked": "Questo plugin è stato revocato dal marketplace",
+        "updated": "Plugin aggiornato",
+        "updated_many": "Plugin aggiornati",
+        "reloading": "Ricaricamento della shell..."
       }
     }
   },
@@ -1842,7 +1834,8 @@
     "calc_result": "Risultato del calcolo (Invio per copiare)",
     "command_hint": "Digita un comando da eseguire",
     "command_run": "Esegui comando: {cmd}",
-    "no_emojis_found": "Nessuna emoji trovata"
+    "no_emojis_found": "Nessuna emoji trovata",
+    "placeholder_plugin": "Cerca in {name}..."
   },
   "calendar": {
     "loading": "Caricamento...",
@@ -3445,7 +3438,8 @@
       "newerApi": "Richiede una versione più recente di Serpantinum",
       "unknownContribution": "Contributo non supportato: {name}",
       "copyFailed": "Impossibile preparare il plugin per il ricaricamento dal vivo: {error}",
-      "revoked": "Rimosso dal marketplace"
+      "revoked": "Rimosso dal marketplace",
+      "partFailed": "Impossibile caricare {file}: {error}"
     }
   }
 }

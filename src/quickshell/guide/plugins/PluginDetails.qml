@@ -93,6 +93,41 @@ Rectangle {
         baseColor: Qt.alpha(ThemeBackend.surface1, 0.35)
     }
 
+    component SectionHeader: ColumnLayout {
+        id: section
+        property string title: ""
+        property string description: ""
+
+        Layout.fillWidth: true
+        Layout.leftMargin: root.s(4)
+        Layout.rightMargin: root.s(4)
+        Layout.topMargin: root.s(10)
+        Layout.bottomMargin: root.s(2)
+        spacing: root.s(3)
+
+        Text {
+            Layout.fillWidth: true
+            text: section.title
+            color: ThemeBackend.text
+            font.family: ThemeBackend.fontFamily
+            font.pixelSize: root.s(13)
+            font.bold: true
+            horizontalAlignment: I18n.textAlignment
+            elide: Text.ElideRight
+        }
+
+        Text {
+            Layout.fillWidth: true
+            visible: text !== ""
+            text: section.description
+            color: ThemeBackend.subtext0
+            font.family: ThemeBackend.fontFamily
+            font.pixelSize: root.s(11)
+            horizontalAlignment: I18n.textAlignment
+            wrapMode: Text.Wrap
+        }
+    }
+
     component DetailButton: ClickButton {
         implicitHeight: root.s(32)
         horizontalPadding: root.s(12)
@@ -193,114 +228,112 @@ Rectangle {
             description: I18n.t("guide.plugins.unchecked_notice", "Not checked by Serpantinum. It can only be updated from the terminal") + ": serpantinum plugin update " + root.pluginId
         }
 
-        DetailRow {
+        SectionHeader {
             visible: root.info !== null && (root.info.settingsUrl !== "" || root.formSettings)
-            icon: "󰒓"
             title: I18n.t("guide.plugins.settings", "Plugin settings")
             description: root.context === null ? I18n.t("guide.plugins.settings_unavailable", "Enable the plugin to see its settings") : ""
-
-            bottomContent: [
-                PluginSettingsForm {
-                    Layout.fillWidth: true
-                    visible: root.formSettings && root.context !== null
-                    rootObj: root.rootObj
-                    context: root.context
-                    schema: root.formSettings ? root.info.settingsSchema : []
-                },
-                Loader {
-                    id: settingsLoader
-                    Layout.fillWidth: true
-                    visible: item !== null
-
-                    function sync() {
-                        if (root.info && root.info.settingsUrl !== "" && root.context !== null) {
-                            setSource(root.info.settingsUrl, { plugin: root.context });
-                        } else {
-                            source = "";
-                        }
-                    }
-
-                    Component.onCompleted: sync()
-
-                    Connections {
-                        target: root
-                        function onContextChanged() { settingsLoader.sync(); }
-                    }
-                }
-            ]
         }
 
-        DetailRow {
+        PluginSettingsForm {
+            Layout.fillWidth: true
+            visible: root.formSettings && root.context !== null
+            rootObj: root.rootObj
+            context: root.context
+            schema: root.formSettings ? root.info.settingsSchema : []
+        }
+
+        Loader {
+            id: settingsLoader
+            Layout.fillWidth: true
+            visible: item !== null
+
+            function sync() {
+                if (root.info && root.info.settingsUrl !== "" && root.context !== null) {
+                    setSource(root.info.settingsUrl, { plugin: root.context });
+                } else {
+                    source = "";
+                }
+            }
+
+            Component.onCompleted: sync()
+
+            Connections {
+                target: root
+                function onContextChanged() { settingsLoader.sync(); }
+            }
+        }
+
+        SectionHeader {
             visible: root.permissions.length > 0
-            icon: "󰒃"
             title: I18n.t("guide.plugins.permissions", "Permissions")
             description: I18n.t("guide.plugins.popup.no_sandbox", "Plugins are not sandboxed. They run with your full access, and switching a permission off only turns off the shell's helper for it.")
+        }
 
-            bottomContent: GridLayout {
-                Layout.fillWidth: true
-                columns: 2
-                rowSpacing: root.s(6)
-                columnSpacing: root.s(6)
+        GridLayout {
+            Layout.fillWidth: true
+            visible: root.permissions.length > 0
+            columns: 2
+            rowSpacing: root.s(6)
+            columnSpacing: root.s(6)
 
-                Repeater {
-                    model: root.permissions
+            Repeater {
+                model: root.permissions
 
-                    delegate: DetailRow {
-                        id: permissionRow
-                        required property var modelData
+                delegate: DetailRow {
+                    id: permissionRow
+                    required property var modelData
 
-                        Layout.preferredWidth: 1
-                        Layout.fillHeight: true
-                        stackBelowWidth: 0
-                        baseColor: Qt.alpha(ThemeBackend.base, 0.7)
-                        icon: modelData.icon
-                        title: modelData.known ? modelData.label : (I18n.t("guide.plugins.unknown_permission", "Unknown permission") + ": " + modelData.id)
-                        description: modelData.description || ""
+                    Layout.preferredWidth: 1
+                    Layout.fillHeight: true
+                    stackBelowWidth: 0
+                    icon: modelData.icon
+                    title: modelData.known ? modelData.label : (I18n.t("guide.plugins.unknown_permission", "Unknown permission") + ": " + modelData.id)
+                    description: modelData.description || ""
 
-                        Toggle {
-                            enabled: permissionRow.modelData.known
-                            Binding on checked { value: permissionRow.modelData.granted }
-                            accentColor: ThemeBackend.mauve
-                            baseColor: ThemeBackend.surface1
-                            handleColor: ThemeBackend.crust
-                            handleOffColor: ThemeBackend.text
-                            onToggled: function(val) { PluginManager.setPermission(root.pluginId, permissionRow.modelData.id, val); }
-                        }
+                    Toggle {
+                        enabled: permissionRow.modelData.known
+                        Binding on checked { value: permissionRow.modelData.granted }
+                        accentColor: ThemeBackend.mauve
+                        baseColor: ThemeBackend.surface1
+                        handleColor: ThemeBackend.crust
+                        handleOffColor: ThemeBackend.text
+                        onToggled: function(val) { PluginManager.setPermission(root.pluginId, permissionRow.modelData.id, val); }
                     }
                 }
             }
         }
 
-        DetailRow {
+        SectionHeader {
             visible: root.contributions.length > 0
-            icon: "󰏗"
             title: I18n.t("guide.plugins.contributions", "Contributes")
+        }
 
-            bottomContent: GridLayout {
-                Layout.fillWidth: true
-                columns: 2
-                rowSpacing: root.s(6)
-                columnSpacing: root.s(6)
+        GridLayout {
+            Layout.fillWidth: true
+            visible: root.contributions.length > 0
+            columns: 2
+            rowSpacing: root.s(6)
+            columnSpacing: root.s(6)
 
-                Repeater {
-                    model: root.contributions
+            Repeater {
+                model: root.contributions
 
-                    delegate: DetailRow {
-                        required property var modelData
+                delegate: DetailRow {
+                    required property var modelData
 
-                        Layout.preferredWidth: 1
-                        Layout.fillHeight: true
-                        baseColor: Qt.alpha(ThemeBackend.base, 0.7)
-                        icon: modelData.icon
-                        title: I18n.t("guide.plugins.contrib." + modelData.key, modelData.key)
-                        description: root.info.contributions[modelData.key].join(", ")
-                    }
+                    Layout.preferredWidth: 1
+                    Layout.fillHeight: true
+                    stackBelowWidth: 0
+                    icon: modelData.icon
+                    title: I18n.t("guide.plugins.contrib." + modelData.key, modelData.key)
+                    description: root.info ? root.info.contributions[modelData.key].join(", ") : ""
                 }
             }
         }
 
         DetailRow {
             visible: root.info !== null
+            Layout.topMargin: root.s(10)
             icon: "󰀄"
             title: root.info ? root.info.authors.join(", ") : ""
             description: root.origin

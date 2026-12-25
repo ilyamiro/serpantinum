@@ -22,8 +22,8 @@ ShellOverlayWindow {
     readonly property var manifest: (detail && detail.manifest) ? detail.manifest : ({})
     readonly property var entry: (detail && detail.registry) ? detail.registry : ({})
     readonly property bool loading: viewState === "loading"
-    readonly property bool working: viewState === "installing"
     readonly property bool finished: viewState === "done"
+    readonly property bool working: viewState === "installing" || finished
     readonly property var installedEntry: (detail && detail.installed) ? detail.installed : null
     readonly property bool sameCommit: installedEntry !== null && installedEntry.commit === detail.commit
     readonly property bool isUpdate: installedEntry !== null && !sameCommit
@@ -51,7 +51,6 @@ ShellOverlayWindow {
     }
 
     readonly property string heading: {
-        if (viewState === "done") return I18n.t("guide.plugins.popup.done", "Plugin installed");
         if (sameCommit) return I18n.t("guide.plugins.popup.already", "This plugin is already installed");
         if (isUpdate) return I18n.t("guide.plugins.popup.update_title", "Update this plugin?");
         return I18n.t("guide.plugins.popup.title", "Install this plugin?");
@@ -333,7 +332,7 @@ ShellOverlayWindow {
                 spacing: popup.s(8)
 
                 PopupButton {
-                    buttonText: popup.finished || popup.sameCommit || popup.viewState === "error"
+                    buttonText: popup.sameCommit || popup.viewState === "error"
                         ? I18n.t("guide.plugins.popup.close", "Close")
                         : I18n.t("guide.plugins.install.cancel", "Cancel")
                     onTriggered: popup.cancel()
@@ -342,7 +341,7 @@ ShellOverlayWindow {
                 Item { Layout.fillWidth: true }
 
                 PopupButton {
-                    visible: popup.finished || (popup.viewState === "ready" && popup.sameCommit)
+                    visible: popup.viewState === "ready" && popup.sameCommit
                     buttonText: I18n.t("guide.plugins.popup.open_settings", "Open settings")
                     buttonIcon: "󰒓"
                     accentColor: ThemeBackend.mauve
@@ -379,7 +378,11 @@ ShellOverlayWindow {
                 }
 
                 Text {
-                    text: I18n.t("guide.plugins.install.installing", "Installing plugin...")
+                    text: popup.finished
+                        ? I18n.t("guide.plugins.popup.reloading", "Reloading the shell...")
+                        : (popup.isUpdate
+                            ? I18n.t("guide.plugins.install.updating", "Updating plugin...")
+                            : I18n.t("guide.plugins.install.installing", "Installing plugin..."))
                     color: ThemeBackend.text
                     font.family: ThemeBackend.fontFamily
                     font.pixelSize: popup.s(14)

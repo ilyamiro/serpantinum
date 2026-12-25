@@ -18,10 +18,6 @@ Singleton {
     readonly property var plugins: _plugins
     readonly property bool busy: _busy
     readonly property string lastError: _lastError
-    readonly property var registry: _registry
-    readonly property bool registryLoading: _registryLoading
-    readonly property bool registryStale: _registryStale
-    readonly property string registryError: _registryError
     readonly property var updates: _updates
     readonly property string registrySource: Quickshell.env("SERPANTINUM_PLUGIN_REGISTRY") ? Quickshell.env("SERPANTINUM_PLUGIN_REGISTRY") : "https://raw.githubusercontent.com/ilyamiro/serpantinum-plugins/HEAD/registry.json"
 
@@ -34,10 +30,6 @@ Singleton {
     property var quickActionTabs: []
 
     property var _plugins: []
-    property var _registry: []
-    property bool _registryLoading: false
-    property bool _registryStale: false
-    property string _registryError: ""
     property var _updates: ({})
     property var _revokedList: []
     property bool _busy: false
@@ -48,6 +40,9 @@ Singleton {
     property int _revision: 0
     property bool _started: false
     property bool _rediscover: false
+    property bool _discovered: false
+    property var _reloadNote: null
+    property string _updateError: ""
     property bool _reconciling: false
     property bool _reconcileAgain: false
     property string _settingsSig: ""
@@ -79,6 +74,42 @@ Singleton {
         if (_started) return;
         _started = true;
         discover();
+    }
+
+    function _mutating() {
+        return _queue.concat(_job ? [_job] : []).some(j => j.sub === "install" || j.sub === "remove" || (j.sub === "update" && j.extra.indexOf("--check") < 0));
+    }
+
+    function _noteReload(before, after) {
+        let changed = Object.keys(after).filter(id => after[id].source !== "link" && (!before[id] || before[id].code !== after[id].code));
+        if (changed.length === 0) return;
+        let updated = changed.some(id => before[id] !== undefined);
+        let title = !updated ? _msg("guide.plugins.popup.done", "Plugin installed")
+            : (changed.length > 1 ? _msg("guide.plugins.popup.updated_many", "Plugins updated") : _msg("guide.plugins.popup.updated", "Plugin updated"));
+        let names = changed.map(id => _resolveText(after[id], null, (after[id].manifest || {}).name, id)).join(", ");
+        _reloadNote = { "title": title, "body": names };
+    }
+
+    function _reloadShell() {
+        if (!_reloadNote || _mutating()) return;
+        Config.flushWrite();
+        if (Config.isWriting) return;
+        let master = ShellRouter.masterWindow;
+        reloadFile.setText(JSON.stringify({
+            "title": _reloadNote.title,
+            "body": _reloadNote.body + (_updateError !== "" ? "\n" + _updateError : ""),
+            "settings": master !== null && master.targetActive === "guide"
+        }));
+        _reloadNote = null;
+        ShellRouter.reload();
+    }
+
+    function _finishReload() {
+        let note = null;
+        try { note = JSON.parse(reloadFile.text()); } catch (e) { return; }
+        reloadFile.setText("");
+        SysNotif.send({ "app": "Serpantinum", "title": note.title, "body": note.body });
+        if (note.settings) ShellRouter.open("guide", "plugins");
     }
 
     function contextFor(id) {
@@ -218,6 +249,12 @@ Singleton {
             revokedFile.path = Caching.pluginRegistryCache + "/revoked.json";
             _readRevoked();
         }
+        if (_discovered) _noteReload(_entries, map);
+        _discovered = true;
+        if (_reloadNote) {
+            _reloadShell();
+            return;
+        }
         _entries = map;
         _rebuildPlugins();
         _reconcile();
@@ -236,6 +273,7 @@ Singleton {
             "repo": item.repo || "",
             "ref": item.ref || "",
             "commit": item.commit || "",
+            "code": JSON.stringify([item.dir, item.commit, item.updatedAt]),
             "approved": item.approved === true,
             "preview": item.preview ? Util.fileUrl(item.dir + "/" + item.preview) : "",
             "manifest": manifest,
@@ -426,7 +464,7 @@ Singleton {
                 continue;
             }
             seen[e.id] = true;
-            out.launcher.push({ "id": e.id, "file": e.file, "name": e.name, "icon": e.icon, "prefix": typeof e.prefix === "string" ? e.prefix : "", "global": e.global === true });
+            out.launcher.push({ "id": e.id, "file": e.file, "name": e.name, "icon": e.icon, "prefix": typeof e.prefix === "string" ? e.prefix : "", "global": e.global === true, "tab": e.tab === true, "placeholder": e.placeholder });
         }
         seen = {};
         list = Util.toArray(raw.quickActions);
@@ -539,7 +577,7 @@ Singleton {
     }
 
     function _entrySig(entry) {
-        return JSON.stringify([entry.dir, entry.manifest]);
+        return JSON.stringify([entry.source, entry.dir, entry.manifest]);
     }
 
     function _wanted(id) {
@@ -677,6 +715,7 @@ Singleton {
         _register(id);
         _syncWindows(id);
         _createProviders(id);
+        _checkFiles(id);
         ctx.translationsChanged.connect(() => root._register(id));
         _rebuildLists();
         _revision++;
@@ -688,6 +727,30 @@ Singleton {
         }
         if (rec.main) {
             try { rec.main.loaded(); } catch (e) { ctx.log.error("loaded handler failed: " + e); }
+        }
+    }
+
+    function _checkFiles(id) {
+        let rec = _loaded[id];
+        let c = _entries[id].contributes;
+        let files = c.windows.concat(c.popups, c.launcher, c.quickActions).map(x => x.file);
+        for (let x of c.barModules) files = files.concat([x.face], Object.keys(x.variants).map(v => x.variants[v].face));
+        for (let x of c.widgets) files = files.concat(Object.keys(x.variants).map(v => x.variants[v].file));
+        files.push(c.settings);
+        for (let file of files.filter((f, i) => f && files.indexOf(f) === i)) {
+            let comp = Qt.createComponent(Util.fileUrl(rec.root + "/" + file), Component.Asynchronous, host);
+            let check = () => {
+                if (comp.status === Component.Loading) return;
+                if (comp.status === Component.Error && _loaded[id] === rec) {
+                    let text = comp.errorString().trim();
+                    rec.ctx.log.error(file + " failed to load: " + text);
+                    _problem(id, _msg("plugins.problem.partFailed", "{file} failed to load: {error}", { "file": file, "error": text }));
+                    _rebuildPlugins();
+                }
+                comp.destroy();
+            };
+            if (comp.status === Component.Loading) comp.statusChanged.connect(check);
+            else check();
         }
     }
 
@@ -753,7 +816,7 @@ Singleton {
             }
             let defaultVariant = (bm.defaultVariant && variants[bm.defaultVariant]) ? bm.defaultVariant : (Object.keys(variants)[0] || "default");
             BarModuleRegistry.registerModule(key, {
-                "name": ctx._resolve(bm.name, bm.id),
+                "name": _msg("guide.bar.plugin.label", "Plugin: {name}", { "name": ctx._resolve(bm.name, bm.id) }),
                 "icon": typeof bm.icon === "string" ? bm.icon : fallbackIcon,
                 "defaultVariant": defaultVariant,
                 "face": bm.face !== "" ? Util.fileUrl(rec.root + "/" + bm.face) : "",
@@ -821,7 +884,13 @@ Singleton {
             });
             if (rec.menu.indexOf(key) < 0) rec.menu.push(key);
         }
+        for (let provider of rec.providers) _nameProvider(provider, ctx);
         _rebuildLists();
+    }
+
+    function _nameProvider(provider, ctx) {
+        provider.name = ctx._resolve(provider.def.name, provider.id);
+        provider.placeholder = ctx._resolve(provider.def.placeholder, "");
     }
 
     function _createProviders(id) {
@@ -833,19 +902,22 @@ Singleton {
             let comp = Qt.createComponent(Util.fileUrl(rec.root + "/" + lp.file));
             let obj = comp.status === Component.Ready ? comp.createObject(host, { "plugin": ctx, "providerId": lp.id }) : null;
             if (!obj) {
-                ctx.log.error("launcher provider " + lp.id + " failed to load: " + comp.errorString());
+                if (comp.status === Component.Ready) ctx.log.error("launcher provider " + lp.id + " could not be created");
                 continue;
             }
-            rec.providers.push({
+            let provider = {
+                "def": lp,
                 "key": "p:" + id + "/" + lp.id,
                 "pluginId": id,
                 "id": lp.id,
-                "name": ctx._resolve(lp.name, lp.id),
                 "icon": typeof lp.icon === "string" ? lp.icon : fallbackIcon,
                 "prefix": lp.prefix,
                 "global": lp.global,
+                "tab": lp.tab,
                 "obj": obj
-            });
+            };
+            _nameProvider(provider, ctx);
+            rec.providers.push(provider);
         }
     }
 
@@ -1013,6 +1085,7 @@ Singleton {
         job.handler(ok, json, err);
         _busy = _job !== null || _queue.length > 0;
         _pump();
+        _reloadShell();
     }
 
     function _badArgument(value) {
@@ -1047,7 +1120,6 @@ Singleton {
                 let revokedList = Util.toArray(revoked);
                 _writePlugins(all => { all[id] = Object.assign({ "enabled": true }, all[id] || {}, { "revoked": revokedList }); });
                 discover();
-                _refreshRegistryAfterChange();
             } else if (ok) {
                 ok = false;
                 err = _msg("plugins.error.core", "Could not run serpantinum-core");
@@ -1058,25 +1130,10 @@ Singleton {
         });
     }
 
-    function refreshRegistry(force, cb) {
-        _registryLoading = true;
-        _core("registry", force ? ["--refresh"] : [], (ok, json, err) => {
-            _registryLoading = false;
-            if (ok && json) {
-                _registry = Array.isArray(json.plugins) ? json.plugins : [];
-                _registryStale = json.stale === true;
-                _applyRevoked(json.revoked);
-                ok = json.ok === true;
-                err = json.error ? String(json.error) : "";
-            }
-            _registryError = err;
-            if (cb) cb(ok, ok ? "" : err);
-            operationFinished("registry", "", ok, ok ? "" : err);
+    function _refreshRevoked() {
+        _core("registry", [], (ok, json) => {
+            if (ok) _applyRevoked(json.revoked);
         });
-    }
-
-    function _refreshRegistryAfterChange() {
-        if (_registry.length > 0) refreshRegistry(false);
     }
 
     function checkUpdates(cb) {
@@ -1091,22 +1148,23 @@ Singleton {
         });
     }
 
-    function update(id, cb) {
-        if (id !== "" && _badArgument(id)) {
-            _reject("update", String(id), cb, [false]);
+    function update(ids, cb) {
+        if (ids.length === 0 || ids.some(_badArgument)) {
+            _reject("update", ids.join(" "), cb, [false]);
             return;
         }
-        _core("update", id ? [id, "--approved"] : [], (ok, json, err) => {
+        _updateError = "";
+        _core("update", ids.concat(["--approved"]), (ok, json, err) => {
             if (ok && json && Array.isArray(json.failed) && json.failed.length > 0) {
                 ok = false;
                 err = json.failed.map(f => f.id + ": " + f.error).join("; ");
                 _lastError = err;
+                _updateError = err;
             }
             discover();
-            _refreshRegistryAfterChange();
             checkUpdates();
             if (cb) cb(ok, ok ? "" : err);
-            operationFinished("update", id ? String(id) : "", ok, ok ? "" : err);
+            operationFinished("update", ids.join(" "), ok, ok ? "" : err);
         });
     }
 
@@ -1119,7 +1177,6 @@ Singleton {
             if (ok) {
                 _writePlugins(all => { delete all[id]; });
                 discover();
-                _refreshRegistryAfterChange();
             }
             if (cb) cb(ok, ok ? "" : err);
             operationFinished("remove", id, ok, ok ? "" : err);
@@ -1163,7 +1220,7 @@ Singleton {
         repeat: true
         triggeredOnStart: true
         running: root._started && !root.globallyDisabled && root._plugins.some(p => p.source === "github" || p.source === "url")
-        onTriggered: root.refreshRegistry(false)
+        onTriggered: root._refreshRevoked()
     }
 
     FileView {
@@ -1222,10 +1279,12 @@ Singleton {
     }
 
     FileView {
-        path: Caching.pluginsLock
-        watchChanges: true
+        id: reloadFile
+        path: Caching.runDir + "/plugin_reload.json"
+        preload: false
+        blockLoading: true
+        blockWrites: true
         printErrors: false
-        onFileChanged: root.discover()
     }
 
     Connections {
@@ -1235,10 +1294,19 @@ Singleton {
             root._onSettings();
             root._reconcile();
         }
+        function onSettingsLoaded() { root._reloadShell(); }
+    }
+
+    Connections {
+        target: NotificationManager
+        function onIsStartupChanged() { root._finishReload(); }
     }
 
     Connections {
         target: I18n
-        function onLanguageChanged() { root._rebuildPlugins(); }
+        function onLanguageChanged() {
+            for (let id of Object.keys(root._loaded)) root._register(id);
+            root._rebuildPlugins();
+        }
     }
 }

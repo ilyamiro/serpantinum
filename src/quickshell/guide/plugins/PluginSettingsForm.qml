@@ -51,7 +51,7 @@ ColumnLayout {
             rootObj: form.rootObj
             searchable: false
             wrapText: true
-            baseColor: Qt.alpha(ThemeBackend.base, 0.7)
+            baseColor: Qt.alpha(ThemeBackend.surface1, 0.35)
             title: field.label || modelData
             description: field.description || ""
 
@@ -151,6 +151,7 @@ ColumnLayout {
                     fontPixelSize: form.s(12)
                     cornerRadius: ThemeBackend.borderRadius
                     showClearButton: true
+                    restAtStart: true
                     baseColor: ThemeBackend.surface0
                     accentColor: ThemeBackend.mauve
                     textColor: ThemeBackend.text

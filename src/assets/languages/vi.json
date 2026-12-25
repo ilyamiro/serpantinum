@@ -53,9 +53,7 @@
       "general_weather": "Thời tiết",
       "notifications_main": "Thông báo",
       "notifications_styles": "Kiểu",
-      "plugins": "Plugin",
-      "plugins_installed": "Đã cài",
-      "plugins_browse": "Duyệt"
+      "plugins": "Plugin"
     },
     "launcher": {
       "position": {
@@ -1035,7 +1033,8 @@
         "style": {
           "title": "Kiểu dáng",
           "desc": "Chọn giao diện cho mô-đun này"
-        }
+        },
+        "label": "Plugin: {name}"
       }
     },
     "theme": {
@@ -1664,7 +1663,8 @@
         "permissions": "Plugin này yêu cầu quyền truy cập vào",
         "no_permissions": "Plugin này không yêu cầu quyền nào",
         "failed": "Không thể đọc plugin",
-        "installing": "Đang cài đặt plugin..."
+        "installing": "Đang cài đặt plugin...",
+        "updating": "Đang cập nhật plugin..."
       },
       "installed": {
         "title": "Plugin đã cài",
@@ -1672,14 +1672,17 @@
         "empty": "Chưa cài plugin nào",
         "empty_marketplace": "Tìm plugin trong chợ",
         "browse": "Duyệt plugin",
-        "filter": "Lọc plugin đã cài đặt"
+        "filter": "Lọc plugin đã cài đặt",
+        "no_results": "Không có plugin nào khớp với tìm kiếm"
       },
       "update": {
         "check": "Kiểm tra bản cập nhật",
         "none": "Tất cả plugin đã được cập nhật",
         "available": "Có {count} bản cập nhật",
         "button": "Cập nhật",
-        "all": "Cập nhật tất cả"
+        "all": "Cập nhật tất cả",
+        "new_permissions": "Một số bản cập nhật yêu cầu quyền mới",
+        "others": "Cập nhật các plugin còn lại"
       },
       "source": {
         "bundled": "Đi kèm",
@@ -1706,20 +1709,6 @@
       "confirm_click": "Nhấp lại để xác nhận",
       "settings": "Cài đặt plugin",
       "settings_unavailable": "Bật plugin để xem cài đặt của nó",
-      "browse": {
-        "search": "Tìm plugin",
-        "refresh": "Làm mới",
-        "loading": "Đang tải chợ plugin",
-        "stale": "Không thể làm mới, đang hiển thị danh sách đã lưu gần nhất",
-        "empty": "Chưa có plugin nào trong chợ",
-        "no_results": "Không có plugin nào khớp với tìm kiếm",
-        "empty_marketplace_hint": "Kiểm tra kết nối và thử làm mới",
-        "installed": "Đã cài",
-        "all_tags": "Tất cả",
-        "no_results_hint": "Thử từ khóa khác hoặc xóa bộ lọc đang chọn",
-        "clear_filters": "Xóa bộ lọc",
-        "terminal_hint": "Plugin ngoài chợ có thể được cài từ terminal bằng serpantinum plugin install owner/repo, bạn tự chịu rủi ro"
-      },
       "contributions": "Cung cấp",
       "contrib": {
         "barModules": "Mô-đun thanh",
@@ -1752,7 +1741,10 @@
         "close": "Đóng",
         "failed": "Không thể cài đặt plugin",
         "not_approved": "Ở đây chỉ có thể cài plugin từ chợ",
-        "revoked": "Plugin này đã bị thu hồi khỏi chợ"
+        "revoked": "Plugin này đã bị thu hồi khỏi chợ",
+        "updated": "Đã cập nhật plugin",
+        "updated_many": "Đã cập nhật các plugin",
+        "reloading": "Đang tải lại shell..."
       }
     }
   },
@@ -1842,7 +1834,8 @@
     "calc_result": "Kết quả phép tính (nhấn Enter để sao chép)",
     "command_hint": "Nhập lệnh để thực thi",
     "command_run": "Thực thi lệnh: {cmd}",
-    "no_emojis_found": "Không tìm thấy emoji"
+    "no_emojis_found": "Không tìm thấy emoji",
+    "placeholder_plugin": "Tìm trong {name}..."
   },
   "calendar": {
     "loading": "Đang tải...",
@@ -3445,7 +3438,8 @@
       "newerApi": "Cần Serpantinum phiên bản mới hơn",
       "unknownContribution": "Đóng góp không được hỗ trợ: {name}",
       "copyFailed": "Không thể chuẩn bị plugin để tải lại trực tiếp: {error}",
-      "revoked": "Đã bị gỡ khỏi chợ"
+      "revoked": "Đã bị gỡ khỏi chợ",
+      "partFailed": "Không thể tải {file}: {error}"
     }
   }
 }
