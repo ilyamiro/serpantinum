@@ -1076,7 +1076,7 @@ Singleton {
         _job = null;
         let ok = code === 0;
         let json = null;
-        let err = errText.trim();
+        let err = errText.trim().replace(/^serpantinum-core: /, "");
         if (ok) {
             try { json = JSON.parse(out.trim()); } catch (e) { ok = false; err = String(e); }
         }
@@ -1104,7 +1104,7 @@ Singleton {
             _reject("inspect", "", cb, [null]);
             return;
         }
-        _core("inspect", [source], (ok, json, err) => {
+        _core("inspect", [source, "--refresh"], (ok, json, err) => {
             if (cb) cb(ok ? json : null, ok ? "" : err);
             operationFinished("inspect", ok && json && json.id ? String(json.id) : "", ok, ok ? "" : err);
         });
@@ -1136,8 +1136,8 @@ Singleton {
         });
     }
 
-    function checkUpdates(cb) {
-        _core("update", ["--check"], (ok, json, err) => {
+    function checkUpdates(cb, refresh) {
+        _core("update", refresh ? ["--check", "--refresh"] : ["--check"], (ok, json, err) => {
             if (ok) {
                 let map = {};
                 for (let u of Util.toArray(json.updates)) map[u.id] = u;

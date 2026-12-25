@@ -1008,7 +1008,7 @@ cli_plugin_install() {
     [ -n "$source" ] || cli_usage "plugin install <id|owner/repo[@ref]|url> [--yes]"
 
     local info id commit dir name version desc repo approved perm kind value answer result
-    info="$(cli_core_plugins inspect "$source")" || return 1
+    info="$(cli_core_plugins inspect "$source" --refresh)" || return 1
     info="$(cli_plugin_clean_json <<< "$info")"
     [ -n "$info" ] || return 1
     if [ "$(jq -r '.validation.ok' <<< "$info")" != "true" ]; then
@@ -1134,7 +1134,7 @@ cli_plugin_update() {
         esac
     done
 
-    plan="$(cli_core_plugins update --check "${ids[@]}")" || return 1
+    plan="$(cli_core_plugins update --check --refresh "${ids[@]}")" || return 1
     plan="$(cli_plugin_clean_json <<< "$plan")"
     [ -n "$plan" ] || return 1
     while IFS= read -r row; do
@@ -1399,7 +1399,7 @@ cli_plugin_rescan() {
 
 cli_plugin_search() {
     local query="$*" out found
-    out="$(cli_core_plugins registry)" || return 1
+    out="$(cli_core_plugins registry --refresh)" || return 1
     out="$(cli_plugin_clean_json <<< "$out")"
     [ -n "$out" ] || return 1
     if [ "$(jq -r '.stale == true' <<< "$out")" = "true" ]; then

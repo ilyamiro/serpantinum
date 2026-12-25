@@ -94,9 +94,9 @@ ColumnLayout {
                     stepSize: row.field.step || 1
                     decimals: row.field.decimals !== undefined ? row.field.decimals : form.decimalsOf(row.field.step || 1)
                     suffix: row.field.suffix || ""
-                    baseColor: ThemeBackend.surface0
+                    baseColor: ThemeBackend.surface1
                     accentColor: ThemeBackend.mauve
-                    buttonColor: ThemeBackend.surface1
+                    buttonColor: ThemeBackend.surface2
                     buttonTextColor: ThemeBackend.text
                     textColor: ThemeBackend.text
                     subTextColor: ThemeBackend.subtext0
@@ -122,8 +122,8 @@ ColumnLayout {
                     fontPixelSize: form.s(11)
                     cornerRadius: ThemeBackend.borderRadius
                     accentColor: ThemeBackend.mauve
-                    baseColor: ThemeBackend.surface0
-                    hoverColor: ThemeBackend.surface1
+                    baseColor: ThemeBackend.surface1
+                    hoverColor: ThemeBackend.surface2
                     dropdownColor: ThemeBackend.surface0
                     borderColor: Qt.alpha(ThemeBackend.surface2, 0.6)
                     textColor: ThemeBackend.text
@@ -152,7 +152,7 @@ ColumnLayout {
                     cornerRadius: ThemeBackend.borderRadius
                     showClearButton: true
                     restAtStart: true
-                    baseColor: ThemeBackend.surface0
+                    baseColor: ThemeBackend.surface1
                     accentColor: ThemeBackend.mauve
                     textColor: ThemeBackend.text
                     subTextColor: ThemeBackend.subtext0

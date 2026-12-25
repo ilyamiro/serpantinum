@@ -204,6 +204,13 @@ ShellOverlayWindow {
                 ].filter(part => part !== "").join("  •  ")
                 color: ThemeBackend.subtext0
             }
+
+            BodyText {
+                Layout.topMargin: popup.s(12)
+                visible: popup.viewState === "error"
+                text: PluginInstaller.error
+                color: ThemeBackend.red
+            }
         }
 
         LoaderIcon {
@@ -252,12 +259,6 @@ ShellOverlayWindow {
                     visible: popup.additions !== ""
                     text: I18n.t("guide.plugins.popup.adds", "What it adds") + ": " + popup.additions
                     color: ThemeBackend.subtext0
-                }
-
-                BodyText {
-                    visible: popup.viewState === "error"
-                    text: PluginInstaller.error
-                    color: ThemeBackend.red
                 }
             }
 

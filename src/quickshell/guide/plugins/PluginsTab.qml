@@ -80,16 +80,16 @@ GuideTab {
 
     function hasUpdate(info) {
         let update = PluginManager.updates[info.id];
-        return update !== undefined && update.approved === true && update.latest !== info.commit
+        return update !== undefined && update.approved === true && (update.latest !== info.commit || !info.approved)
             && (info.source === "github" || info.source === "url");
     }
 
-    function checkUpdates() {
+    function checkUpdates(refresh) {
         actionError = "";
         PluginManager.checkUpdates(function(ok, error) {
             updatesChecked = ok;
             if (!ok && error) actionError = error;
-        });
+        }, refresh);
     }
 
     function gainsPermissions(id) {
@@ -155,10 +155,10 @@ GuideTab {
     }
 
     onVisibleChanged: {
-        if (visible) checkUpdates();
+        if (visible) checkUpdates(false);
     }
     Component.onCompleted: {
-        if (visible) checkUpdates();
+        if (visible) checkUpdates(false);
     }
 
     Flickable {
@@ -363,7 +363,7 @@ GuideTab {
                         accentColor: ThemeBackend.surface1
                         textColor: ThemeBackend.text
                         cornerRadius: ThemeBackend.borderRadius
-                        onClicked: pluginsTabRoot.checkUpdates()
+                        onClicked: pluginsTabRoot.checkUpdates(true)
                     }
                 }
 
