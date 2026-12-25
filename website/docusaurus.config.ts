@@ -35,6 +35,8 @@ const config: Config = {
       process.env.NODE_ENV === 'development'
         ? 'http://localhost:8787'
         : 'https://api.serpantinum.dev',
+    pluginRegistry:
+      process.env.PLUGIN_REGISTRY ?? 'https://raw.githubusercontent.com/ilyamiro/serpantinum-plugins/HEAD/registry.json',
   },
 
   plugins: [changelogPlugin],
@@ -157,6 +159,11 @@ const config: Config = {
         {
           to: '/presets',
           label: 'Presets',
+          position: 'left',
+        },
+        {
+          to: '/marketplace',
+          label: 'Plugins',
           position: 'left',
         },
         {
