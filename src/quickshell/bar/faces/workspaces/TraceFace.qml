@@ -14,7 +14,7 @@ Item {
 
     readonly property real slotSize: widget ? widget.s(widget.isCompact ? 19 : 22) : 22
     readonly property real slotSpacing: widget ? widget.s(widget.isCompact ? 6 : 8) : 8
-    readonly property real stepSize: slotSize + slotSpacing
+    readonly property real pitch: slotSize + slotSpacing
     readonly property real railThickness: widget ? widget.s(widget.isCompact ? 3 : 3.5) : 3.5
     readonly property real ripplePad: widget ? widget.s(3) : 3
 
@@ -31,7 +31,7 @@ Item {
     property int prevSlot: 0
     property bool animReady: false
 
-    readonly property real targetBeamPos: activeShownSlot >= 0 ? (activeShownSlot * stepSize + slotSize * 0.5) : 0
+    readonly property real targetBeamPos: activeShownSlot >= 0 ? (activeShownSlot * pitch + slotSize * 0.5) : 0
     property real beamStart: targetBeamPos
     property real beamEnd: targetBeamPos
 
@@ -72,7 +72,7 @@ Item {
         id: baseRail
         z: 0
         visible: traceFaceRoot.shownCount > 1
-        readonly property real railLen: Math.max(0, (traceFaceRoot.shownCount - 1) * traceFaceRoot.stepSize)
+        readonly property real railLen: Math.max(0, (traceFaceRoot.shownCount - 1) * traceFaceRoot.pitch)
         x: traceFaceRoot.isVertical ? (parent.width - width) / 2 : wsLayout.x + traceFaceRoot.slotSize * 0.5
         y: traceFaceRoot.isVertical ? wsLayout.y + traceFaceRoot.slotSize * 0.5 : (parent.height - height) / 2
         width: traceFaceRoot.isVertical ? traceFaceRoot.railThickness : railLen
@@ -105,7 +105,7 @@ Item {
         property real rippleOpacity: 0.0
 
         readonly property real activeCenter: traceFaceRoot.activeShownSlot >= 0
-            ? (traceFaceRoot.activeShownSlot * traceFaceRoot.stepSize + traceFaceRoot.slotSize * 0.5)
+            ? (traceFaceRoot.activeShownSlot * traceFaceRoot.pitch + traceFaceRoot.slotSize * 0.5)
             : 0
         readonly property real baseDim: traceFaceRoot.slotSize
 
@@ -353,12 +353,12 @@ Item {
 
                 x: traceFaceRoot.isVertical
                     ? (parent.width - width) / 2
-                    : wsLayout.x + traceFaceRoot.slotSize * 0.5 + index * traceFaceRoot.stepSize
+                    : wsLayout.x + traceFaceRoot.slotSize * 0.5 + index * traceFaceRoot.pitch
                 y: traceFaceRoot.isVertical
-                    ? wsLayout.y + traceFaceRoot.slotSize * 0.5 + index * traceFaceRoot.stepSize
+                    ? wsLayout.y + traceFaceRoot.slotSize * 0.5 + index * traceFaceRoot.pitch
                     : (parent.height - height) / 2
-                width: traceFaceRoot.isVertical ? traceFaceRoot.railThickness * 1.15 : traceFaceRoot.stepSize
-                height: traceFaceRoot.isVertical ? traceFaceRoot.stepSize : traceFaceRoot.railThickness * 1.15
+                width: traceFaceRoot.isVertical ? traceFaceRoot.railThickness * 1.15 : traceFaceRoot.pitch
+                height: traceFaceRoot.isVertical ? traceFaceRoot.pitch : traceFaceRoot.railThickness * 1.15
                 radius: traceFaceRoot.railThickness / 2
                 color: Qt.alpha(ThemeBackend.surface2, ThemeBackend.elementOpacity)
                 opacity: linked ? 0.85 : 0.0
