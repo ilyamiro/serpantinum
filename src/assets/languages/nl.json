@@ -1033,8 +1033,7 @@
         "style": {
           "title": "Stijl",
           "desc": "Kies het uiterlijk van deze module"
-        },
-        "label": "Plug-in: {name}"
+        }
       }
     },
     "theme": {

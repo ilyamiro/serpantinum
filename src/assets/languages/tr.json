@@ -1033,8 +1033,7 @@
         "style": {
           "title": "Stil",
           "desc": "Bu modülün görünümünü seçin"
-        },
-        "label": "Eklenti: {name}"
+        }
       }
     },
     "theme": {

@@ -42,15 +42,13 @@ emit() {
     for file in preview.png preview.jpg preview.jpeg preview.webp; do
         [ -f "$dir/$file" ] && { preview="$file"; break; }
     done
-    jq -nc \
+    printf '%s\n%s\n' "$manifest" "$catalogue" | jq -nc \
         --arg dir "$dir" \
         --arg real "$real" \
         --argjson entry "$entry" \
-        --argjson manifest "$manifest" \
         --arg error "$error" \
         --arg preview "$preview" \
-        --argjson catalogue "$catalogue" \
-        '$entry + {dir: $dir, realDir: $real, manifest: $manifest, error: $error, preview: $preview, catalogue: $catalogue}'
+        '$entry + {dir: $dir, realDir: $real, manifest: input, error: $error, preview: $preview, catalogue: input}'
 }
 
 {

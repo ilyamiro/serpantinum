@@ -1033,8 +1033,7 @@
         "style": {
           "title": "Stil",
           "desc": "Bu modulun görünüşünü seçin"
-        },
-        "label": "Plagin: {name}"
+        }
       }
     },
     "theme": {

@@ -10,6 +10,14 @@ QtObject {
         Process {
             id: proc
             property var callback: null
+            property bool exited: false
+
+            function finish(items) {
+                exited = true;
+                if (callback) callback(items);
+                destroy();
+            }
+
             stdout: StdioCollector {
                 id: collector
             }
@@ -18,9 +26,9 @@ QtObject {
                 if (code === 0) {
                     try { items = JSON.parse(collector.text.trim()); } catch (e) { items = null; }
                 }
-                if (proc.callback) proc.callback(items);
-                proc.destroy();
+                proc.finish(items);
             }
+            onRunningChanged: if (!running && !exited) finish(null)
         }
     }
 

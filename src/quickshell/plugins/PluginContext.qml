@@ -138,6 +138,7 @@ Scope {
     }
 
     function setSetting(key, value) {
+        if (!PluginManager.pluginInfo(pluginId)) return;
         let all = Config.getSetting("plugins", {});
         let entry = Object.assign({}, all[pluginId] || {});
         let next = Object.assign({}, entry.settings || {});
@@ -270,9 +271,11 @@ Scope {
     function ipcCall(target, fn, args, cb) {
         if (!_need("ipc")) return false;
         let mainQml = Quickshell.env("MAIN_QML") ? Quickshell.env("MAIN_QML") : (Caching.qsDir + "/Shell.qml");
-        let argv = ["quickshell", "-p", mainQml, "ipc", "call", String(target), String(fn)].concat((args || []).map(a => String(a)));
+        let argv = ["quickshell", "-p", mainQml, "ipc", "call", "--", String(target), String(fn)].concat((args || []).map(a => String(a)));
         _run(argv, (code, out, err) => {
-            if (cb) cb(code === 0, code === 0 ? out.trim() : (err.trim() !== "" ? err.trim() : out.trim()));
+            let text = out.trim() !== "" ? out.trim() : err.trim();
+            let refused = /^(Target not found|Function not found|Too (few|many) arguments provided)/.test(text);
+            if (cb) cb(code === 0 && !refused, text);
         });
         return true;
     }

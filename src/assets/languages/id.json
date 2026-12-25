@@ -1033,8 +1033,7 @@
         "style": {
           "title": "Gaya",
           "desc": "Pilih tampilan visual modul ini"
-        },
-        "label": "Plugin: {name}"
+        }
       }
     },
     "theme": {

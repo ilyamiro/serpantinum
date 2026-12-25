@@ -1033,8 +1033,7 @@
         "style": {
           "title": "Stile",
           "desc": "Scegli l’aspetto visivo di questo modulo"
-        },
-        "label": "Plugin: {name}"
+        }
       }
     },
     "theme": {

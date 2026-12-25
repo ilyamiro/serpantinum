@@ -1033,8 +1033,7 @@
         "style": {
           "title": "Kiểu dáng",
           "desc": "Chọn giao diện cho mô-đun này"
-        },
-        "label": "Plugin: {name}"
+        }
       }
     },
     "theme": {

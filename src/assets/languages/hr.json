@@ -1033,8 +1033,7 @@
         "style": {
           "title": "Stil",
           "desc": "Odaberite vizualni izgled ovog modula"
-        },
-        "label": "Dodatak: {name}"
+        }
       }
     },
     "theme": {

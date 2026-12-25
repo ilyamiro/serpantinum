@@ -155,5 +155,8 @@ ShellRoot {
         PluginManager.start();
     }
 
-    Component.onDestruction: Config.flushOnExit()
+    Component.onDestruction: {
+        PluginManager.stop();
+        Config.flushOnExit();
+    }
 }

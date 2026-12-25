@@ -24,9 +24,9 @@ Dropdown {
     fontPixelSize: Math.round(Scaler.s(11))
     cornerRadius: ThemeBackend.borderRadius
     accentColor: ThemeBackend.mauve
-    baseColor: ThemeBackend.surface0
-    hoverColor: ThemeBackend.surface1
-    dropdownColor: ThemeBackend.surface0
+    baseColor: ThemeBackend.surface1
+    hoverColor: ThemeBackend.surface2
+    dropdownColor: ThemeBackend.surface1
     borderColor: Qt.alpha(ThemeBackend.surface2, 0.6)
     textColor: ThemeBackend.text
     activeTextColor: ThemeBackend.crust

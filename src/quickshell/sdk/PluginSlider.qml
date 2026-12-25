@@ -21,7 +21,7 @@ Draggable {
     }
 
     implicitHeight: Math.round(Scaler.s(18))
-    backgroundColor: ThemeBackend.surface0
+    backgroundColor: ThemeBackend.surface1
     accentColor: ThemeBackend.mauve
     handleColor: ThemeBackend.text
     handleBorderColor: ThemeBackend.mantle

@@ -5,6 +5,8 @@ import Quickshell.Wayland
 PanelWindow {
     id: root
 
+    default property alias content: contentArea.data
+
     property var plugin: null
     property string windowId: ""
     property string layer: "top"
@@ -27,4 +29,10 @@ PanelWindow {
         }
     }
     WlrLayershell.keyboardFocus: root.keyboardFocus ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
+
+    Item {
+        id: contentArea
+        property var plugin: root.plugin
+        anchors.fill: parent
+    }
 }

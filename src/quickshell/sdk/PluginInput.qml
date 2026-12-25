@@ -28,7 +28,7 @@ Input {
     implicitHeight: Math.round(Scaler.s(32))
     fontPixelSize: Math.round(Scaler.s(12))
     cornerRadius: ThemeBackend.borderRadius
-    baseColor: ThemeBackend.surface0
+    baseColor: ThemeBackend.surface1
     accentColor: ThemeBackend.mauve
     textColor: ThemeBackend.text
     subTextColor: ThemeBackend.subtext0

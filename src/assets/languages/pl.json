@@ -2472,8 +2472,7 @@
         "style": {
           "title": "Styl",
           "desc": "Wybierz wygląd tego modułu"
-        },
-        "label": "Wtyczka: {name}"
+        }
       }
     },
     "theme": {

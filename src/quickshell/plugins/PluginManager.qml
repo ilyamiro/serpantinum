@@ -76,6 +76,16 @@ Singleton {
         discover();
     }
 
+    function stop() {
+        _started = false;
+        for (let id of Object.keys(_loaded)) _notifyUnloading(_loaded[id]);
+    }
+
+    function _notifyUnloading(rec) {
+        if (!rec.main) return;
+        try { rec.main.unloading(); } catch (e) { rec.ctx.log.error("unloading handler failed: " + e); }
+    }
+
     function _mutating() {
         return _queue.concat(_job ? [_job] : []).some(j => j.sub === "install" || j.sub === "remove" || (j.sub === "update" && j.extra.indexOf("--check") < 0));
     }
@@ -757,9 +767,7 @@ Singleton {
     function _unload(id) {
         let rec = _loaded[id];
         if (!rec) return;
-        if (rec.main) {
-            try { rec.main.unloading(); } catch (e) { rec.ctx.log.error("unloading handler failed: " + e); }
-        }
+        _notifyUnloading(rec);
         if (windowsHost) windowsHost.removePlugin(id);
         for (let key of rec.bar) BarModuleRegistry.unregisterModule(key);
         for (let key of rec.widgets) WidgetRegistry.unregisterType(key);
@@ -816,7 +824,7 @@ Singleton {
             }
             let defaultVariant = (bm.defaultVariant && variants[bm.defaultVariant]) ? bm.defaultVariant : (Object.keys(variants)[0] || "default");
             BarModuleRegistry.registerModule(key, {
-                "name": _msg("guide.bar.plugin.label", "Plugin: {name}", { "name": ctx._resolve(bm.name, bm.id) }),
+                "name": ctx.name + ": " + ctx._resolve(bm.name, bm.id),
                 "icon": typeof bm.icon === "string" ? bm.icon : fallbackIcon,
                 "defaultVariant": defaultVariant,
                 "face": bm.face !== "" ? Util.fileUrl(rec.root + "/" + bm.face) : "",
