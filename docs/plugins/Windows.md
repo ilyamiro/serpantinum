@@ -7,7 +7,7 @@ slug: /plugins/windows
 
 # Windows
 
-A window of your own on the desktop: a side panel, an overlay, a floating card. Its root is a `PluginWindow`, which is a Quickshell `PanelWindow` with a transparent background.
+A window of your own on the desktop: a side panel, a floating card, or something that covers the whole screen. Its root is a `PluginWindow`, which is a Quickshell `PanelWindow` with a transparent background.
 
 ## Manifest entry
 
@@ -85,6 +85,62 @@ serpantinum plugin window yourname.panel panel toggle
 
 Save both files in an empty folder, run `serpantinum plugin link <folder>`, then run the command above.
 
+## Over the whole screen
+
+A cat that walks along the bottom of every screen, over the bar, the popups and your apps. The window is transparent, and only the cat takes clicks. Everything around it works as if the window was not there.
+
+```json
+"windows": [
+  { "id": "cat", "file": "Walk.qml", "autostart": true, "perScreen": true }
+]
+```
+
+`Walk.qml`, with your own `cat.gif` next to it:
+
+```qml
+import QtQuick
+import Quickshell
+import qs.sdk
+
+PluginWindow {
+    id: root
+
+    layer: "overlay"
+    exclusiveZone: -1
+    anchors {
+        top: true
+        bottom: true
+        left: true
+        right: true
+    }
+    mask: Region { item: cat }
+
+    MouseArea {
+        id: cat
+        width: plugin.s(140)
+        height: plugin.s(90)
+        y: root.height - height
+        onClicked: root.close()
+
+        AnimatedImage {
+            anchors.fill: parent
+            source: "cat.gif"
+        }
+
+        NumberAnimation on x {
+            loops: Animation.Infinite
+            from: -cat.width
+            to: root.width
+            duration: 20000
+        }
+    }
+}
+```
+
+- `exclusiveZone: -1` lets the window cover the bar instead of stopping at it.
+- `layer: "overlay"` puts it above the bar and other windows. Use `"bottom"` to keep it behind your apps.
+- `mask` is the part that takes clicks. Use `mask: Region {}` to let every click through. Without a `mask`, the window takes every click on the screen.
+
 ## Reference
 
 | Member | Meaning |
@@ -95,7 +151,7 @@ Save both files in an empty folder, run `serpantinum plugin link <folder>`, then
 | `keyboardFocus` | `true` lets the window take the keyboard when clicked. |
 | `close()` | Closes the window, on all screens. |
 
-`anchors`, `margins`, `implicitWidth`, `implicitHeight`, `screen` and `exclusiveZone` work as on any `PanelWindow`. `exclusiveZone` is 0.
+`anchors`, `margins`, `implicitWidth`, `implicitHeight`, `screen`, `mask` and `exclusiveZone` work as on any `PanelWindow`. `exclusiveZone` is 0. `Region` comes from `import Quickshell`.
 
 From QML use `plugin.windows.open`, `close`, `toggle` and `isOpen`.
 
@@ -103,4 +159,5 @@ From QML use `plugin.windows.open`, `close`, `toggle` and `isOpen`.
 
 - Expecting the window to remember things. It is destroyed when closed. Keep state in [`PluginMain`](./IPC.md) or in settings.
 - Forgetting a way to close it.
-- An `autostart` window that covers the screen and takes clicks from other apps.
+- A window that covers the screen without a [`mask`](#over-the-whole-screen). It takes every click from other apps.
+- An animation that never stops. The screen is redrawn for it all the time, so keep it small and give people a way to turn it off.

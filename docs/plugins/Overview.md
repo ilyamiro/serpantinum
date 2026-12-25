@@ -18,8 +18,8 @@ To write one, start with [Getting started](./Getting-started.md).
 | [Bar modules](./Bar-modules.md) | A module on the bar. |
 | [Desktop widgets](./Desktop-widgets.md) | A widget you place on the desktop. |
 | [Popups](./Popups.md) | A popup next to the bar or in the middle of the screen. |
-| [Windows](./Windows.md) | A panel or overlay of its own. |
-| [Launcher results](./Launcher.md) | Extra results in the launcher. |
+| [Windows](./Windows.md) | A panel of its own, or something over the whole screen. |
+| [Launcher results and tabs](./Launcher.md) | Extra results in the launcher, or a tab of its own. |
 | [Quick action tabs](./Quick-actions.md) | A tab in the quick actions panel. |
 | [Menu buttons](./Menu-buttons.md) | A button in the bar's menu module. |
 | [Settings](./Settings.md) | Options in Settings, under the plugin. |
@@ -31,7 +31,7 @@ Plugins cannot add anything to the lock screen.
 
 There are two kinds.
 
-**Marketplace plugins** are listed in Settings and on the website. The maintainer read each one by hand, and the shell installs exactly the commit that was read. A new version is not offered until it has been read too.
+**Marketplace plugins** are listed in the [marketplace](/marketplace) on the website. The maintainer read each one by hand, and the shell installs exactly the commit that was read. A new version is not offered until it has been read too.
 
 **Unchecked plugins** are any other GitHub repository. Nobody has read them. They can only be installed and updated from the terminal, and you have to type `yes` twice. Settings shows them with an **Unchecked** badge.
 
@@ -43,8 +43,7 @@ The marketplace can also **revoke** a plugin, or one version of it. A revoked pl
 
 ## Install
 
-- In **Settings → Plugins → Browse**, choose **Install**, check what the plugin asks for, and confirm.
-- On the website, the install button opens a `serpantinum://plugin/<id>` link. The shell opens the same confirmation window. A link can only install marketplace plugins, and nothing happens until you confirm.
+- In the [marketplace](/marketplace), open a plugin and choose **Install**. The shell shows what the plugin asks for, and nothing happens until you confirm. **Browse plugins** in **Settings → Plugins** opens the same page. The button is a `serpantinum://plugin/<id>` link, which can only install marketplace plugins.
 - In the terminal:
 
 ```sh
@@ -55,6 +54,8 @@ serpantinum plugin install someone/pomodoro     # by GitHub repository
 
 A repository that is in the marketplace installs the checked commit. Any other repository is unchecked. Installing needs `git`.
 
+The shell reloads after an install or an update, and the plugin is active right away.
+
 On NixOS you can also list plugins in the [Home Manager module](/installation/nixos/home-manager#plugins). They show as **Nix** and cannot be removed from the shell.
 
 ## Update, turn off, remove
@@ -62,13 +63,14 @@ On NixOS you can also list plugins in the [Home Manager module](/installation/ni
 | What | In Settings → Plugins | In the terminal |
 | --- | --- | --- |
 | Check for updates | **Check for updates** | `serpantinum plugin update --check` |
-| Update | **Update** or **Update all** | `serpantinum plugin update [<id>]` |
+| Update one | **Update** | `serpantinum plugin update <id>` |
+| Update all | **Update all** | `serpantinum plugin update` |
 | Turn off or on | The switch on the plugin | `serpantinum plugin disable <id>`, `enable <id>` |
 | Switch off a permission | The plugin's details | `serpantinum plugin permissions <id> revoke <permission>` |
 | Remove | **Remove** | `serpantinum plugin remove <id>` |
 | Remove and delete its data | **Remove with data** | `serpantinum plugin remove <id> --purge` |
 
-Plugins do not update by themselves. When a new version asks for more [permissions](./Permissions.md), you are asked first: Settings opens the install window again, and the terminal asks `[y/N]`. `plugin update --yes` accepts without asking. Settings and `plugin update` without an id only update to checked versions. To update an unchecked plugin, name it: `serpantinum plugin update <id>`. It asks for the two confirmations again.
+Plugins do not update by themselves. When a new version asks for more [permissions](./Permissions.md), you are asked first: Settings shows the new permissions before it updates, and the terminal asks `[y/N]`. `plugin update --yes` accepts without asking. Settings and `plugin update` without an id only update to checked versions. To update an unchecked plugin, name it: `serpantinum plugin update <id>`. It asks for the two confirmations again.
 
 ## Where files live
 

@@ -7,7 +7,7 @@ slug: /plugins/publishing
 
 # Publishing
 
-Publishing gets your plugin into the marketplace, where people install it from Settings.
+Publishing gets your plugin into the marketplace, where people install it from the [website](/marketplace).
 
 ## Repository
 
@@ -24,7 +24,7 @@ i18n/en.json
 
 ## Preview image
 
-Every published plugin needs a preview image that you made yourself. It is shown in **Settings → Plugins**, under **Installed** and **Browse**, and in the install popup.
+Every published plugin needs a preview image that you made yourself. It is shown in the marketplace, in **Settings → Plugins** and in the install popup.
 
 - Name it `preview.png`, `preview.jpg`, `preview.jpeg` or `preview.webp`, and put it at the root of the plugin.
 - It must be a real PNG, JPEG or WebP image, at most 5 MiB.
@@ -61,13 +61,13 @@ It reads your plugin without running it and comments on the issue:
 
 To run the check again, push a fix and edit the issue.
 
-The maintainer then reads the code and approves one exact commit by commenting `/approve owner/repo@<full commit>`. That commit is listed and the issue is closed.
+The maintainer then reads the code and approves that exact commit with a comment. That commit is listed and the issue is closed.
 
 ## Updates
 
-Raise `version`, push, and open the submission form again. People keep the version they have until the new one is approved, then see **Update** in Settings. If you added a permission, they are asked to accept it. Pushing to your repository alone changes nothing for them.
+Raise `version` and push to the default branch. Nothing else is needed: once a day the bot looks for raised versions and shows them to the maintainer, who reads what changed and approves them. People keep the version they have until then, and see **Update** in Settings afterwards. If you added a permission, they are asked to accept it. Pushing to your repository alone changes nothing for them.
 
-A version number should mean one set of files, so raise it for every submission.
+Raise the version only when the new one is ready, because that is what asks for a review. If the update was not listed, fix it and raise the version again, or open the submission form for it.
 
 ## Revocation
 

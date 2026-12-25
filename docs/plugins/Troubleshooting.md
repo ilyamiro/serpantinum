@@ -9,16 +9,16 @@ slug: /plugins/troubleshooting
 
 ## Where to look
 
-1. **Settings → Plugins**, open the plugin. **Problems** lists what the shell could not load.
+1. **Settings → Plugins**, open the plugin. **Problems** lists what the shell could not load, including files with errors in them.
 2. The log:
 
 ```sh
 serpantinum plugin logs <id> -f
 ```
 
-It holds your `plugin.log` messages and failures of `main` and launcher providers. The file starts again when the plugin reloads and is gone after a reboot.
+It holds your `plugin.log` messages and the errors of files that could not be loaded. The file starts again when the plugin reloads and is gone after a reboot.
 
-3. Errors inside bar faces, widgets, popups and windows go to the shell's own output. Run the shell from a terminal with `serpantinumd start` to see them, when you can afford to restart it.
+3. Errors that happen while a bar face, widget, popup or window is running go to the shell's own output. Run the shell from a terminal with `serpantinumd start` to see them, when you can afford to restart it.
 4. `serpantinum plugin info <id>` shows the source, commit, permissions and manifest errors.
 5. `serpantinum plugin validate <dir>` checks a folder.
 
@@ -48,6 +48,7 @@ Only linked plugins reload on their own. Check that `plugin list` shows the sour
 | Skipped invalid ... entry | The entry breaks a rule. Run `serpantinum plugin validate <dir>` to see which. |
 | Unsupported contribution | A spelling mistake under `contributes`. |
 | Main file failed to load | The log has the QML error. |
+| `<file>` failed to load | That file has an error. The message names the line. |
 
 ## Errors in the terminal
 
