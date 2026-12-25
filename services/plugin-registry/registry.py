@@ -128,10 +128,11 @@ def entry_for(report, tree, repo, previous):
 
     def text(value):
         if isinstance(value, str) and value.startswith("@"):
-            node = catalogue.get(value[1:])
-            for part in [] if isinstance(node, str) else value[1:].split("."):
-                node = (catalogue if node is None else node).get(part, {})
-            return node if isinstance(node, str) else value[1:]
+            key = value[1:]
+            node = catalogue
+            for part in [key] if isinstance(catalogue, dict) and isinstance(catalogue.get(key), str) else key.split("."):
+                node = node.get(part) if isinstance(node, dict) else None
+            return node if isinstance(node, str) else key
         return value
 
     now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
@@ -299,6 +300,8 @@ def revoke(registry, argument):
     if not match:
         raise Refused("Use `/revoke <id> <reason>` or `/revoke <id>@<full commit> <reason>`.")
     plugin, commit, reason = match.groups()
+    if plugin not in {p["id"] for p in registry["plugins"] + registry["revoked"]}:
+        raise Refused(f"There is no plugin {code(plugin)} in the marketplace.")
     registry["plugins"] = [p for p in registry["plugins"] if p["id"] != plugin or (commit and p["commit"] != commit)]
     now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     registry["revoked"].append({"id": plugin, "commit": commit, "reason": reason, "at": now})

@@ -52,8 +52,9 @@ class Commands(unittest.TestCase):
         self.assertEqual((data["revoked"][0]["commit"], data["revoked"][0]["reason"]), (None, "steals things"))
         registry.revoke(data, "c.d@" + "3" * 40 + " old version")
         self.assertEqual([p["id"] for p in data["plugins"]], ["c.d"])
-        with self.assertRaises(registry.Refused):
-            registry.revoke(data, "c.d")
+        for text in ("c.d", "c.dd a typo"):
+            with self.assertRaises(registry.Refused):
+                registry.revoke(data, text)
 
 
 class Command(unittest.TestCase):
@@ -89,8 +90,9 @@ class Command(unittest.TestCase):
         self.assertEqual(self.run_command(f"/approve {self.B}", plugins=before)[0], "c/d is listed.")
 
     def test_revoking_keeps_the_updates_issue_open(self):
-        self.assertEqual(len(self.run_command("/revoke a.b broken")), 1)
-        self.assertEqual(self.run_command("/revoke a.b broken", "report")[1], "state=closed")
+        listed = [{"id": "a.b", "repo": "a/b", "commit": "1" * 40}]
+        self.assertEqual(len(self.run_command("/revoke a.b broken", plugins=listed)), 1)
+        self.assertEqual(self.run_command("/revoke a.b broken", "report", listed)[1], "state=closed")
 
 
 class Updates(unittest.TestCase):
@@ -142,6 +144,21 @@ class Updates(unittest.TestCase):
         self.assertEqual([s[:2] for s in sent], [("PATCH", "repos/me/list/issues/7")])
         sent = self.run_updates("1.10.0", [self.existing("open", "/approve c/d@" + "3" * 40)])
         self.assertEqual([s[:2] for s in sent], [("PATCH", "repos/me/list/issues/7"), ("POST", "repos/me/list/issues/7/comments")])
+
+
+class Entry(unittest.TestCase):
+    def name(self, catalogue, key):
+        with tempfile.TemporaryDirectory() as root:
+            tree = Path(root)
+            (tree / "en.json").write_text(json.dumps(catalogue))
+            manifest = {"id": "a.b", "version": "1.0.0", "name": key, "i18n": "."}
+            return registry.entry_for({"manifest": manifest, "commit": "1" * 40}, tree, "a/b", None)["name"]
+
+    def test_translated_names(self):
+        self.assertEqual(self.name({"a": {"b": "Nested"}}, "@a.b"), "Nested")
+        self.assertEqual(self.name({"a.b": "Flat"}, "@a.b"), "Flat")
+        for catalogue in ([], {"a": "text"}, {"a": 5}, {"a": None}, {}):
+            self.assertEqual(self.name(catalogue, "@a.b"), "a.b")
 
 
 class Scan(unittest.TestCase):
