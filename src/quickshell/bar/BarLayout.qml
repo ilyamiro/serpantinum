@@ -259,9 +259,10 @@ Item {
         return false;
     }
 
-    function getModuleLength(moduleId) {
-        let dummy = moduleSizesRev + modulesRev;
+    function getModuleLength(moduleId, fixedId, fixedLength) {
+        let dummy = modulesRev + (fixedId === undefined ? moduleSizesRev : 0);
         let norm = BarModuleRegistry.normalizeId(moduleId);
+        if (norm === fixedId) return fixedLength;
         let w = moduleInstances[norm];
         if (!w || !isModuleActive(norm)) return 0;
         return w.effectiveTargetLength || 0;
@@ -272,7 +273,7 @@ Item {
     property real gap8: barWindow ? barWindow.s(10) : 10
     property real groupPad: (!isSolid || distinctPills) ? (barWindow ? barWindow.s(4) : 4) : 0
 
-    function calcZoneLength(arr) {
+    function calcZoneLength(arr, fixedId, fixedLength) {
         let total = 0;
         let groupCount = 0;
         for (let i = 0; i < arr.length; i++) {
@@ -280,7 +281,7 @@ Item {
                 let gl = 0;
                 let gItems = 0;
                 for (let j = 0; j < arr[i].length; j++) {
-                    let len = getModuleLength(arr[i][j]);
+                    let len = getModuleLength(arr[i][j], fixedId, fixedLength);
                     if (len > 0) {
                         if (gItems > 0) gl += groupGap;
                         gl += len;
@@ -292,7 +293,7 @@ Item {
                     groupCount++;
                 }
             } else {
-                let len = getModuleLength(arr[i]);
+                let len = getModuleLength(arr[i], fixedId, fixedLength);
                 if (len > 0) { total += len; groupCount++; }
             }
         }
@@ -341,6 +342,18 @@ Item {
     property real sysMaxEnd: isFill ? (mainSize - fillInset) : Math.max(screenMinStart, sysBoundary - (barWindow ? barWindow.s(1) : 0) - distinctEdgePadding)
     property real sysEffectiveMaxEnd: Math.min(baseMaxEnd, sysMaxEnd)
     property real effectiveMaxEnd: (!isVertical && layoutState === "sys") ? sysEffectiveMaxEnd : screenMaxEnd
+
+    property real workspacesMaxLength: {
+        if (!isModuleActive("workspaces")) return Infinity;
+        let used = 0;
+        let zones = [startArr, centerArr, endArr];
+        for (let i = 0; i < zones.length; i++) {
+            let len = calcZoneLength(zones[i], "workspaces", 1);
+            if (len > 0) used += len + (used > 0 ? gap8 : 0);
+        }
+        let span = centerByEdges ? (mainSize - edgeInset * 2) : (screenMaxEnd - screenMinStart);
+        return Math.max(barWindow ? barWindow.s(60) : 60, Math.floor(span - used + 1));
+    }
 
     property real rawCNaturalPos: {
         if (!isVertical && layoutState === "settings") return screenMaxEnd - eLenTarget - ceGap - cLenTarget;
@@ -730,6 +743,7 @@ Item {
             providedBackdrop: { void groupBgRepeater.count; void contentWrapper.groupRev; return contentWrapper ? contentWrapper.backdropFor(modelData) : null; }
             targetX: contentWrapper.isVertical ? contentWrapper.getCrossX(barMod) : contentWrapper.getModuleAxisPos(modelData, contentWrapper.layoutState)
             targetY: contentWrapper.isVertical ? contentWrapper.getModuleAxisPos(modelData, contentWrapper.layoutState) : 0
+            maxLength: modelData === "workspaces" ? contentWrapper.workspacesMaxLength : Infinity
             suppressAnimation: contentWrapper.suppressAnimation
             layoutAnimationsEnabled: contentWrapper.layoutAnimationsEnabled
             isRightAligned: (modelData === "tray") ? contentWrapper.trayAlignEnd : false

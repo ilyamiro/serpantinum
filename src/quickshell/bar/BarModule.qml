@@ -25,6 +25,7 @@ Rectangle {
     property bool isRightAligned: false
     readonly property bool isRightBar: barWindow ? (barWindow.barPosition === "right") : false
     property real contentWrapperWidth: 0
+    property real maxLength: Infinity
     readonly property real barOpacity: ThemeBackend.elementOpacity
 
     function s(val) {

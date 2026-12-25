@@ -121,7 +121,23 @@ BarFaceBase {
         Compositor.focusWorkspace(myOutput, (perMonitorNumbering ? hyprBase : 0) + index);
     }
 
-    property real targetLength: (moduleActive && workspaceCount > 0 && faceLoader.item) ? (isVertical ? faceLoader.item.implicitHeight : faceLoader.item.implicitWidth) + s(isCompact ? 18 : 22) : 0
+    readonly property real edgePad: s(isCompact ? 18 : 22)
+    readonly property real contentLength: faceLoader.item ? (isVertical ? faceLoader.item.implicitHeight : faceLoader.item.implicitWidth) : 0
+    readonly property real maxLength: (module && module.maxLength !== undefined) ? module.maxLength : Infinity
+    readonly property real viewLength: Math.min(contentLength, maxLength - edgePad)
+    readonly property bool overflowing: contentLength > viewLength
+    readonly property real scrollTarget: {
+        if (!overflowing) return 0;
+        let center = (shownIndices.indexOf(activeIndex) + 0.5) / shownCount * contentLength;
+        return Math.round(Math.max(0, Math.min(contentLength - viewLength, center - viewLength / 2)));
+    }
+    property real scrollPos: scrollTarget
+    Behavior on scrollPos {
+        enabled: !root.barWindow || root.barWindow.startupCascadeFinished
+        NumberAnimation { duration: 250; easing.type: Easing.OutCubic }
+    }
+
+    property real targetLength: (moduleActive && workspaceCount > 0 && faceLoader.item) ? viewLength + edgePad : 0
     implicitWidth: isVertical ? (parent ? parent.width : 0) : targetLength
     implicitHeight: isVertical ? targetLength : (parent ? parent.height : 0)
 
@@ -154,14 +170,23 @@ BarFaceBase {
         onWheel: wheel => wsWheel.feed(wheel.angleDelta.y)
     }
 
-    Loader {
-        id: faceLoader
+    Item {
         z: 2
-        x: root.isVertical ? Math.round((parent.width - width) / 2) : s(isCompact ? 18 : 22) / 2
-        y: root.isVertical ? s(isCompact ? 18 : 22) / 2 : Math.round((parent.height - height) / 2)
-        source: BarModuleRegistry.variantFaceFile("workspaces", root.workspacesStyle)
-        onLoaded: {
-            if (item) item.widget = root;
+        anchors.fill: parent
+        anchors.leftMargin: root.isVertical ? 0 : root.edgePad / 2
+        anchors.rightMargin: anchors.leftMargin
+        anchors.topMargin: root.isVertical ? root.edgePad / 2 : 0
+        anchors.bottomMargin: anchors.topMargin
+        clip: root.overflowing
+
+        Loader {
+            id: faceLoader
+            x: root.isVertical ? Math.round((parent.width - width) / 2) : -root.scrollPos
+            y: root.isVertical ? -root.scrollPos : Math.round((parent.height - height) / 2)
+            source: BarModuleRegistry.variantFaceFile("workspaces", root.workspacesStyle)
+            onLoaded: {
+                if (item) item.widget = root;
+            }
         }
     }
 
