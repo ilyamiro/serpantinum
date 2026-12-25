@@ -341,7 +341,8 @@
         "empty": "Belum ada preset. Simpan pengaturan saat ini untuk membuatnya",
         "missing_plugins": {
           "title": "Beberapa plugin tidak ada",
-          "body": "Tidak terpasang: {names}. Pasang lalu terapkan preset ini lagi untuk mendapatkan tampilan lengkap"
+          "body": "Tidak terpasang atau dimatikan: {names}. Pasang atau nyalakan, lalu terapkan preset ini lagi untuk mendapatkan tampilan lengkap",
+          "before": "Dibuat dengan plugin yang tidak terpasang atau dimatikan di sini: {names}. Dapatkan dulu, atau sebagian preset ini akan hilang"
         },
         "confirm": {
           "title": "Terapkan preset?",
@@ -367,6 +368,10 @@
         "share": {
           "done": "Preset diekspor",
           "saved": "Disimpan di {path}",
+          "left_out": {
+            "title": "Beberapa plugin tidak disertakan",
+            "body": "{names}: tidak ada di marketplace. Masih bisa terlihat di gambar"
+          },
           "failed": "Tidak dapat mengekspor preset",
           "button": "Bagikan",
           "too_many_images": "Preset yang dibagikan dapat berisi paling banyak {max} gambar. Preset ini berisi {count}"

@@ -341,7 +341,8 @@
         "empty": "Hələ hazır ayar yoxdur. Yaratmaq üçün cari quruluşunuzu saxlayın",
         "missing_plugins": {
           "title": "Bəzi plaginlər çatışmır",
-          "body": "Quraşdırılmayıb: {names}. Tam görünüş üçün onları quraşdırın və bu preseti yenidən tətbiq edin"
+          "body": "Quraşdırılmayıb və ya söndürülüb: {names}. Tam görünüş üçün onları quraşdırın və ya yandırın və bu hazır ayarı yenidən tətbiq edin",
+          "before": "Burada quraşdırılmayan və ya söndürülmüş plaginlərlə hazırlanıb: {names}. Əvvəlcə onları əldə edin, yoxsa bu hazır ayarın bəzi hissələri olmayacaq"
         },
         "confirm": {
           "title": "Hazır ayar tətbiq edilsin?",
@@ -367,6 +368,10 @@
         "share": {
           "done": "Hazır ayar ixrac edildi",
           "saved": "{path} ünvanında saxlanıldı",
+          "left_out": {
+            "title": "Bəzi plaginlər daxil edilmədi",
+            "body": "{names}: mağazada yoxdur. Şəkildə hələ də görünə bilərlər"
+          },
           "failed": "Hazır ayarı ixrac etmək mümkün olmadı",
           "button": "Paylaş",
           "too_many_images": "Paylaşılan presetlərdə ən çox {max} şəkil ola bilər. Bunda {count} var"

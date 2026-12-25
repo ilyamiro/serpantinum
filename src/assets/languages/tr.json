@@ -341,7 +341,8 @@
         "empty": "Henüz ön ayar yok. Oluşturmak için mevcut kurulumunu kaydet",
         "missing_plugins": {
           "title": "Bazı eklentiler eksik",
-          "body": "Yüklü değil: {names}. Tam görünüm için bunları yükleyin ve bu ön ayarı yeniden uygulayın"
+          "body": "Yüklü değil veya kapalı: {names}. Tam görünüm için bunları yükleyin veya açın ve bu ön ayarı yeniden uygulayın",
+          "before": "Burada yüklü olmayan veya kapalı eklentilerle yapıldı: {names}. Önce bunları edinin, yoksa bu ön ayarın bazı kısımları eksik olur"
         },
         "confirm": {
           "title": "Ön ayar uygulansın mı?",
@@ -367,6 +368,10 @@
         "share": {
           "done": "Hazır ayar dışa aktarıldı",
           "saved": "{path} konumuna kaydedildi",
+          "left_out": {
+            "title": "Bazı eklentiler dışarıda bırakıldı",
+            "body": "{names}: mağazada yok. Görselde hâlâ görünebilirler"
+          },
           "failed": "Hazır ayar dışa aktarılamadı",
           "button": "Paylaş",
           "too_many_images": "Paylaşılan ön ayarlar en fazla {max} görsel içerebilir. Bunda {count} var"

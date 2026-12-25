@@ -341,7 +341,8 @@
         "empty": "Noch keine Voreinstellungen. Speichere dein aktuelles Setup, um eine zu erstellen",
         "missing_plugins": {
           "title": "Einige Plugins fehlen",
-          "body": "Nicht installiert: {names}. Installiere sie und wende diese Voreinstellung erneut an, um das vollständige Aussehen zu erhalten"
+          "body": "Nicht installiert oder ausgeschaltet: {names}. Installiere sie oder schalte sie ein und wende diese Voreinstellung erneut an, um das vollständige Aussehen zu erhalten",
+          "before": "Erstellt mit Plugins, die hier nicht installiert oder ausgeschaltet sind: {names}. Hole sie dir zuerst, sonst fehlen Teile dieser Voreinstellung"
         },
         "confirm": {
           "title": "Voreinstellung anwenden?",
@@ -367,6 +368,10 @@
         "share": {
           "done": "Preset exportiert",
           "saved": "Gespeichert unter {path}",
+          "left_out": {
+            "title": "Einige Plugins wurden weggelassen",
+            "body": "{names}: nicht im Marktplatz. Auf dem Bild können sie noch zu sehen sein"
+          },
           "failed": "Preset konnte nicht exportiert werden",
           "button": "Teilen",
           "too_many_images": "Geteilte Presets dürfen höchstens {max} Bilder enthalten. Dieses hat {count}"

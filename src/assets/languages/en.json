@@ -341,7 +341,8 @@
         "empty": "No presets yet. Save your current setup to create one",
         "missing_plugins": {
           "title": "Some plugins are missing",
-          "body": "Not installed: {names}. Install them and apply this preset again to get the full look"
+          "body": "Not installed or turned off: {names}. Install or turn them on, then apply this preset again to get the full look",
+          "before": "Made with plugins that are not installed or turned off here: {names}. Get them first, or parts of this preset will be missing"
         },
         "confirm": {
           "title": "Apply preset?",
@@ -367,6 +368,10 @@
         "share": {
           "done": "Preset exported",
           "saved": "Saved to {path}",
+          "left_out": {
+            "title": "Some plugins were left out",
+            "body": "{names}: not in the marketplace. The picture can still show them"
+          },
           "failed": "Could not export preset",
           "button": "Share",
           "too_many_images": "Shared presets can have up to {max} images. This one has {count}"

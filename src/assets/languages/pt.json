@@ -341,7 +341,8 @@
         "empty": "Ainda não há predefinições. Salve sua configuração atual para criar uma",
         "missing_plugins": {
           "title": "Alguns plugins estão faltando",
-          "body": "Não instalados: {names}. Instale-os e aplique esta predefinição novamente para obter o visual completo"
+          "body": "Não instalados ou desativados: {names}. Instale-os ou ative-os e aplique esta predefinição novamente para obter o visual completo",
+          "before": "Feito com plugins que não estão instalados ou estão desativados aqui: {names}. Obtenha-os primeiro ou partes desta predefinição faltarão"
         },
         "confirm": {
           "title": "Aplicar predefinição?",
@@ -367,6 +368,10 @@
         "share": {
           "done": "Predefinição exportada",
           "saved": "Guardado em {path}",
+          "left_out": {
+            "title": "Alguns plugins ficaram de fora",
+            "body": "{names}: não estão na loja. Ainda podem aparecer na imagem"
+          },
           "failed": "Não foi possível exportar a predefinição",
           "button": "Compartilhar",
           "too_many_images": "Presets compartilhados podem ter no máximo {max} imagens. Este tem {count}"

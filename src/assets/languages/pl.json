@@ -1780,7 +1780,8 @@
         "empty": "Brak presetów. Zapisz bieżącą konfigurację, aby utworzyć preset",
         "missing_plugins": {
           "title": "Brakuje niektórych wtyczek",
-          "body": "Niezainstalowane: {names}. Zainstaluj je i zastosuj ten preset ponownie, aby uzyskać pełny wygląd"
+          "body": "Niezainstalowane lub wyłączone: {names}. Zainstaluj je lub włącz i zastosuj ten preset ponownie, aby uzyskać pełny wygląd",
+          "before": "Utworzono z wtyczkami, które nie są tu zainstalowane lub są wyłączone: {names}. Najpierw je dodaj, inaczej części tego presetu będzie brakować"
         },
         "confirm": {
           "title": "Zastosować preset?",
@@ -1806,6 +1807,10 @@
         "share": {
           "done": "Preset wyeksportowany",
           "saved": "Zapisano w {path}",
+          "left_out": {
+            "title": "Pominięto niektóre wtyczki",
+            "body": "{names}: brak w sklepie. Nadal mogą być widoczne na obrazie"
+          },
           "failed": "Nie udało się wyeksportować presetu",
           "button": "Udostępnij",
           "too_many_images": "Udostępniane presety mogą mieć maksymalnie {max} obrazów. Ten ma {count}"

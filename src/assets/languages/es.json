@@ -341,7 +341,8 @@
         "empty": "Aún no hay preajustes. Guarda tu configuración actual para crear uno",
         "missing_plugins": {
           "title": "Faltan algunos plugins",
-          "body": "No instalados: {names}. Instálalos y vuelve a aplicar este preajuste para obtener el aspecto completo"
+          "body": "No instalados o desactivados: {names}. Instálalos o actívalos y vuelve a aplicar este preajuste para obtener el aspecto completo",
+          "before": "Hecho con plugins que aquí no están instalados o están desactivados: {names}. Consíguelos primero o faltarán partes de este preajuste"
         },
         "confirm": {
           "title": "¿Aplicar preajuste?",
@@ -367,6 +368,10 @@
         "share": {
           "done": "Preajuste exportado",
           "saved": "Guardado en {path}",
+          "left_out": {
+            "title": "Se omitieron algunos plugins",
+            "body": "{names}: no están en la tienda. Aún pueden verse en la imagen"
+          },
           "failed": "No se pudo exportar el preajuste",
           "button": "Compartir",
           "too_many_images": "Los presets compartidos pueden tener como máximo {max} imágenes. Este tiene {count}"

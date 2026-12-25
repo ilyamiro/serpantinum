@@ -126,9 +126,10 @@ A plugin from Nix is removed in your Nix configuration.
 ## Plugins and presets
 
 - **Your own presets** remember which plugins were on, their settings, and where their bar modules, menu buttons and widgets were. Applying one brings that back for every plugin you still have. Permissions stay as they are now, and so do plugins you installed after saving the preset.
-- **A plugin you removed since** is not installed again. Its place stays empty and a notification names it. Install it and apply the preset again to get everything back, settings included.
-- **Shared and exported presets** leave out everything that belongs to a plugin, so its settings never leave your computer. The preview picture is a photo of the setup, so plugins can still be visible in it.
-- **A preset from someone else** replaces your bar and widgets, as always. Your plugins stay installed, and their modules are back under **Available**.
+- **A plugin you removed since** is not installed again. Nothing of it is put on the bar or the desktop, and the shell names it before and after applying. Install it and apply the preset again to get everything back, settings included.
+- **A preset you share** never contains a plugin's code, its settings from **Settings → Plugins** or its permissions. It lists the marketplace plugins its look needs, and where their parts go. Plugins that are not in the marketplace are left out, and the shell tells you which. The preview picture is a photo of your setup, so they can still be visible in it.
+- **A preset from someone else** says on its page, and again when you click **Install**, which plugins it was made with. Install those first. When you open the preset in the shell, it names the ones you do not have or have turned off, with a button to install each. If you apply it anyway, their parts are simply not there. Apply it again after installing them.
+- **Export** to a JSON file leaves out everything that belongs to a plugin.
 
 ## When a plugin is revoked
 

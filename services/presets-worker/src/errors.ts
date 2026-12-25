@@ -16,6 +16,7 @@ export type ErrorCode =
   | "not_found"
   | "rate_limited"
   | "github_failed"
+  | "registry_failed"
   | "invalid_comment"
   | "comment_limit"
   | "comment_cooldown";

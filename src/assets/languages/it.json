@@ -341,7 +341,8 @@
         "empty": "Nessuna preimpostazione. Salva la configurazione attuale per crearne una",
         "missing_plugins": {
           "title": "Mancano alcuni plugin",
-          "body": "Non installati: {names}. Installali e applica di nuovo questo preset per ottenere l’aspetto completo"
+          "body": "Non installati o disattivati: {names}. Installali o attivali e applica di nuovo questo preset per ottenere l’aspetto completo",
+          "before": "Creato con plugin non installati o disattivati qui: {names}. Aggiungili prima, altrimenti mancheranno parti di questo preset"
         },
         "confirm": {
           "title": "Applicare la preimpostazione?",
@@ -367,6 +368,10 @@
         "share": {
           "done": "Preset esportato",
           "saved": "Salvato in {path}",
+          "left_out": {
+            "title": "Alcuni plugin sono stati esclusi",
+            "body": "{names}: non sono nel marketplace. Possono essere ancora visibili nell’immagine"
+          },
           "failed": "Impossibile esportare il preset",
           "button": "Condividi",
           "too_many_images": "I preset condivisi possono avere al massimo {max} immagini. Questo ne ha {count}"

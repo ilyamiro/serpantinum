@@ -1148,6 +1148,13 @@ Singleton {
         });
     }
 
+    function marketplace(cb) {
+        _core("registry", [], (ok, json) => {
+            if (ok) _applyRevoked(json.revoked);
+            cb(ok && json.ok ? Util.toArray(json.plugins) : null);
+        });
+    }
+
     function checkUpdates(cb, refresh) {
         _core("update", refresh ? ["--check", "--refresh"] : ["--check"], (ok, json, err) => {
             if (ok) {

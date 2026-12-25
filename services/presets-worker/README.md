@@ -25,7 +25,7 @@ In `dev`:
 - `LocalStorage` keeps files in the `DEV_FILES` KV namespace and serves them at `/dev-files/...` (same URL shapes as GitHub, rooted at the worker origin).
 - `GET /v1/auth/dev-login?login=<name>[&return=<url>]` creates a fake user (account age 1 year) and a session. It returns 404 outside dev. The login `admin` is an admin (`ADMIN_LOGINS=admin` in `env.dev`).
 - `wrangler dev --test-scheduled` exposes `GET /cdn-cgi/handler/scheduled` to run the hourly cron.
-- Nothing contacts GitHub or Cloudflare. The dev script passes throwaway `SESSION_SECRET` and `IP_SALT` with `--var`.
+- Nothing contacts GitHub or Cloudflare, except that an upload naming plugins reads `PLUGIN_REGISTRY` (the e2e script serves its own). The dev script passes throwaway `SESSION_SECRET` and `IP_SALT` with `--var`.
 
 `scripts/e2e-local.sh` applies migrations to a temporary persist dir, starts `wrangler dev` on port 8787 (override with `PORT=`), generates JPEGs with ImageMagick, then exercises auth, upload validation, sanitizing, duplicates, quotas, list/filters, detail, downloads, likes, cron trending, reports, admin, bans, delete and `/dev-files`. It stops the server it started (by process group of the PID it launched) and removes its temp dir.
 
@@ -39,7 +39,8 @@ src/auth.ts             OAuth, dev-login, sessions, /v1/me
 src/presets.ts          list (cache), suggestions, detail, download, like, report, delete, admin
 src/comments.ts         comment list, post (cooldown and limits), delete
 src/upload.ts           multipart validation and publish pipeline
-src/safety.ts           sanitize / sanitizeWidgets (imports src/assets/community/allowlist.json)
+src/safety.ts           sanitize / sanitizeWidgets (imports src/assets/community/allowlist.json), keepPlugins
+src/plugins.ts          plugins of an upload, checked against the marketplace registry
 src/jpeg.ts             JPEG magic + SOF marker walk
 src/palette.ts          palette validation and color filters
 src/storage.ts          Storage interface, LocalStorage
@@ -52,7 +53,7 @@ scripts/e2e-local.sh
 
 ## API summary
 
-Base `/v1`, JSON, CORS for `ALLOWED_ORIGINS`. Auth: `Authorization: Bearer <session>`. Errors: `{ "error": "<code>", "message": "..." }` with codes `unauthorized, forbidden, banned, account_too_new, quota_live, quota_daily, duplicate, invalid_preset, invalid_image, invalid_font, too_large, not_found, rate_limited, github_failed`.
+Base `/v1`, JSON, CORS for `ALLOWED_ORIGINS`. Auth: `Authorization: Bearer <session>`. Errors: `{ "error": "<code>", "message": "..." }` with codes `unauthorized, forbidden, banned, account_too_new, quota_live, quota_daily, duplicate, invalid_preset, invalid_image, invalid_font, too_large, not_found, rate_limited, github_failed, registry_failed`.
 
 | Method and path | Auth | Notes |
 |---|---|---|
@@ -75,7 +76,7 @@ Base `/v1`, JSON, CORS for `ALLOWED_ORIGINS`. Auth: `Authorization: Bearer <sess
 | `GET /auth/dev-login?login=&return=` | - | dev only |
 | `POST /admin/presets/:id/hide\|unhide`, `POST /admin/users/:login/ban\|unban` | admin | `ban` also hides and deletes the user's presets in batches of 6, returning `{ banned, deleted, remaining }`; repeat while `remaining > 0` |
 
-Uploads are limited to: JPEG preview <= 600 KB and <= 1920x1200, font <= 10 MB (TrueType, OpenType or a collection, checked by header), JPEG wallpaper <= 10 MB and <= 3840x3840, `preset` <= 256 KB, video <= 50 MB (MP4, MOV, WebM or MKV, checked by header), transparent PNG overlay <= 1.5 MB and no larger than the preview. Video widget clips (`clip-0`..`clip-9`, referenced by `wClip` on `video` widgets) are <= 10 MB each (MP4, MOV, WebM or MKV, checked by header) and have their own quota of 100 MB per rolling 24 h (`quota_clip`, tracked in `uploads.clip_bytes`). Image and video presets have separate quotas per author: 100 live image presets and 10 image uploads per rolling 24 h; 25 live video presets, 2 video uploads and 100 MB of video per rolling 24 h (`quota_video`, tracked in `uploads.video_bytes`). `/me` reports `live`/`today`, `liveVideo`/`videosToday`/`videoToday`, `clipToday` and their `max*` limits. Uploads also require GitHub accounts at least 30 days old. The stored `preset.json` is always the re-sanitized version.
+Uploads are limited to: JPEG preview <= 600 KB and <= 1920x1200, font <= 10 MB (TrueType, OpenType or a collection, checked by header), JPEG wallpaper <= 10 MB and <= 3840x3840, `preset` <= 256 KB, video <= 50 MB (MP4, MOV, WebM or MKV, checked by header), transparent PNG overlay <= 1.5 MB and no larger than the preview. Video widget clips (`clip-0`..`clip-9`, referenced by `wClip` on `video` widgets) are <= 10 MB each (MP4, MOV, WebM or MKV, checked by header) and have their own quota of 100 MB per rolling 24 h (`quota_clip`, tracked in `uploads.clip_bytes`). Image and video presets have separate quotas per author: 100 live image presets and 10 image uploads per rolling 24 h; 25 live video presets, 2 video uploads and 100 MB of video per rolling 24 h (`quota_video`, tracked in `uploads.video_bytes`). `/me` reports `live`/`today`, `liveVideo`/`videosToday`/`videoToday`, `clipToday` and their `max*` limits. Uploads also require GitHub accounts at least 30 days old. The stored `preset.json` is always the re-sanitized version. When `preset` names `plugins` (`[{ id }]`), the marketplace registry at `PLUGIN_REGISTRY` decides which of them stay: the listed ones are stored with the name the registry gives them and returned as `plugins` in the detail, and bar modules, menu buttons and widgets of any other plugin are dropped.
 
 Cron `0 * * * *`: recompute `trending` and `rising`, only changed rows are written. Each day's activity is its downloads plus 3 per like (likes by the preset's author do not count). The score is that activity weighted by 0.82^age over 21 days, times a growth factor: activity in the last 3 days against the rate of the 11 days before them (scaled to the part of today that has passed, plus a prior of 3), clamped to 0.75 to 2. A steady preset keeps its score, a fast riser gets up to twice its weight and a fading one loses at most a quarter on top of the decay, purge `download_seen` older than today, purge expired sessions, and trim old `downloads_daily` and `uploads` rows.
 

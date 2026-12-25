@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { allowlist, sanitize, sanitizeWidgets } from "../src/safety";
+import { usedPlugins } from "../src/plugins";
+import { allowlist, keepPlugins, sanitize, sanitizeWidgets } from "../src/safety";
 
 describe("sanitize", () => {
   it("keeps cosmetic keys in allowed trees", () => {
@@ -27,13 +28,28 @@ describe("sanitize", () => {
     expect(sanitizeWidgets([{ type: "clock", wX: null, a: { b: null } }])).toEqual([{ type: "clock" }]);
   });
 
-  it("leaves out everything that belongs to a plugin", () => {
+  it("keeps only the entries of listed plugins", () => {
     const settings = {
       plugins: { "a.cat": { enabled: true, settings: { apiKey: "x" } } },
-      bar: { modules: { left: ["left", "p:a.cat/whiskas", ["p:a.cat/paw", "clock"]] }, menuItems: ["settings", "p:a.cat/open"], moduleStyles: { "p:a.cat/whiskas": "dot" } },
+      bar: { modules: { left: ["left", "p:a.cat/whiskas", ["p:b.dog/paw", "clock"]] }, menuItems: ["settings", "p:b.dog/open"], moduleStyles: { "p:a.cat/whiskas": "dot", "p:b.dog/paw": "x" } },
     };
-    expect(sanitize(settings)).toEqual({ bar: { modules: { left: ["left", ["clock"]] }, menuItems: ["settings"] } });
-    expect(sanitizeWidgets([{ type: "p:a.cat/bed", wX: 1 }, { type: "text", text: "p: hello" }])).toEqual([{ type: "text", text: "p: hello" }]);
+    expect(sanitize(keepPlugins(settings, ["a.cat"]))).toEqual({
+      bar: { modules: { left: ["left", "p:a.cat/whiskas", ["clock"]] }, menuItems: ["settings"], moduleStyles: { "p:a.cat/whiskas": "dot" } },
+    });
+    expect(sanitize(keepPlugins(settings, []))).toEqual({ bar: { modules: { left: ["left", ["clock"]] }, menuItems: ["settings"] } });
+    expect(keepPlugins([{ type: "p:a.cat/bed" }, { type: "p:b.dog/bed" }, { type: "text", text: "p: hello" }], ["a.cat"])).toEqual([
+      { type: "p:a.cat/bed" },
+      { type: "text", text: "p: hello" },
+    ]);
+  });
+
+  it("names a plugin only when the marketplace lists it", () => {
+    const registry = {
+      plugins: [{ id: "a.cat", name: "Cat" }, { id: "c.bad", name: "Bad" }],
+      revoked: [{ id: "c.bad" }, { id: "a.cat", commit: "1" }],
+    };
+    expect(usedPlugins([{ id: "a.cat", name: "<b>x</b>" }, { id: "b.dog" }, { id: "c.bad" }, null], registry)).toEqual([{ id: "a.cat", name: "Cat" }]);
+    expect(usedPlugins(undefined, registry)).toEqual([]);
   });
 
   it("strips top-level sections that are not allowed", () => {

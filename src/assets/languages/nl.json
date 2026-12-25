@@ -341,7 +341,8 @@
         "empty": "Nog geen voorinstellingen. Sla je huidige opstelling op om er een te maken",
         "missing_plugins": {
           "title": "Sommige plug-ins ontbreken",
-          "body": "Niet geïnstalleerd: {names}. Installeer ze en pas deze voorinstelling opnieuw toe voor het volledige uiterlijk"
+          "body": "Niet geïnstalleerd of uitgeschakeld: {names}. Installeer ze of zet ze aan en pas deze voorinstelling opnieuw toe voor het volledige uiterlijk",
+          "before": "Gemaakt met plug-ins die hier niet geïnstalleerd of uitgeschakeld zijn: {names}. Voeg ze eerst toe, anders ontbreken delen van deze voorinstelling"
         },
         "confirm": {
           "title": "Voorinstelling toepassen?",
@@ -367,6 +368,10 @@
         "share": {
           "done": "Preset geëxporteerd",
           "saved": "Opgeslagen in {path}",
+          "left_out": {
+            "title": "Sommige plug-ins zijn weggelaten",
+            "body": "{names}: niet in de marktplaats. Ze kunnen nog zichtbaar zijn op de afbeelding"
+          },
           "failed": "Kan preset niet exporteren",
           "button": "Delen",
           "too_many_images": "Gedeelde presets mogen maximaal {max} afbeeldingen bevatten. Deze heeft er {count}"

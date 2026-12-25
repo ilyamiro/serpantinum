@@ -746,16 +746,18 @@ GuideTab {
             settings = CommunityPresets.mergeSettings(settings, { "notifications": { "soundFile":systemAssetsDir + "/" + preset.notificationSound } });
         }
         let finalSettings = CommunityPresets.withLocalMachineSettings(CommunityPresets.withInstalledDockApps(settings));
-        let missingPlugins = [];
+        let installedPlugins = PluginManager.plugins.map(p => p.id);
         for (let id in preset.plugins || {}) {
+            if (installedPlugins.indexOf(id) === -1) continue;
             let saved = preset.plugins[id];
-            if (PluginManager.pluginInfo(id)) {
-                if (!finalSettings.plugins) finalSettings.plugins = {};
-                finalSettings.plugins[id] = Object.assign({}, finalSettings.plugins[id], { enabled: saved.enabled, settings: JSON.parse(JSON.stringify(saved.settings)) });
-            } else if (saved.enabled) {
-                missingPlugins.push(saved.name);
-            }
+            if (!finalSettings.plugins) finalSettings.plugins = {};
+            finalSettings.plugins[id] = Object.assign({}, finalSettings.plugins[id], { enabled: saved.enabled, settings: JSON.parse(JSON.stringify(saved.settings)) });
         }
+        let pluginState = finalSettings.plugins;
+        delete finalSettings.plugins;
+        finalSettings = CommunityPresets.keepPlugins(finalSettings, installedPlugins);
+        if (pluginState !== undefined) finalSettings.plugins = pluginState;
+        let missingPlugins = CommunityPresets.missingPlugins(preset);
 
         let wallEntries = [];
         let walls = preset.wallpapers || {};
@@ -771,7 +773,7 @@ GuideTab {
         }
 
         let widgetEntries = [];
-        let widgets = preset.widgets || {};
+        let widgets = CommunityPresets.keepPlugins(preset.widgets || {}, installedPlugins);
         let snapshot = preset.snapshot || null;
         let snapshotMon = snapshot && snapshot.screen ? String(snapshot.screen).replace(/[^a-zA-Z0-9_-]/g, "_") : "";
         for (let mon in widgets) {
@@ -811,16 +813,7 @@ GuideTab {
                 CommunityPresets.applyLockscreen(lockData);
             });
         }
-        if (missingPlugins.length > 0) {
-            stages.push(function() {
-                SysNotif.send({
-                    app: "Serpantinum",
-                    title: I18n.t("guide.general.presets.missing_plugins.title", "Some plugins are missing"),
-                    body: I18n.t("guide.general.presets.missing_plugins.body", { names: missingPlugins.join(", ") }),
-                    icon: "dialog-information"
-                });
-            });
-        }
+        stages.push(function() { CommunityPresets.notifyMissing(missingPlugins); });
         CommunityPresets.runStaged(stages);
     }
 

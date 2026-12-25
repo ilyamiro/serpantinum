@@ -341,7 +341,8 @@
         "empty": "Još nema predložaka. Spremite trenutačnu postavku da biste izradili prvi predložak.",
         "missing_plugins": {
           "title": "Neki dodaci nedostaju",
-          "body": "Nije instalirano: {names}. Instalirajte ih i ponovno primijenite ovaj predložak za potpuni izgled"
+          "body": "Nije instalirano ili je isključeno: {names}. Instalirajte ih ili uključite i ponovno primijenite ovaj predložak za potpuni izgled",
+          "before": "Izrađeno s dodacima koji ovdje nisu instalirani ili su isključeni: {names}. Prvo ih dodajte, inače će dijelovi ovog predloška nedostajati"
         },
         "confirm": {
           "title": "Primijeniti predložak?",
@@ -367,6 +368,10 @@
         "share": {
           "done": "Predložak izvezen",
           "saved": "Spremljeno u {path}",
+          "left_out": {
+            "title": "Neki dodaci su izostavljeni",
+            "body": "{names}: nije u trgovini. Možda se i dalje vide na slici"
+          },
           "failed": "Izvoz predloška nije uspio",
           "button": "Podijeli",
           "too_many_images": "Dijeljeni predlošci mogu imati najviše {max} slika. Ovaj ima {count}"

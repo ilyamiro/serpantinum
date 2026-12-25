@@ -341,7 +341,8 @@
         "empty": "Chưa có cấu hình sẵn nào. Hãy lưu thiết lập hiện tại để tạo một cấu hình",
         "missing_plugins": {
           "title": "Thiếu một số plugin",
-          "body": "Chưa cài đặt: {names}. Hãy cài đặt rồi áp dụng lại cấu hình này để có giao diện đầy đủ"
+          "body": "Chưa cài đặt hoặc đang tắt: {names}. Hãy cài đặt hoặc bật chúng rồi áp dụng lại cấu hình sẵn này để có giao diện đầy đủ",
+          "before": "Được tạo với các plugin chưa cài đặt hoặc đang tắt ở đây: {names}. Hãy thêm chúng trước, nếu không một số phần của cấu hình sẵn này sẽ bị thiếu"
         },
         "confirm": {
           "title": "Áp dụng cấu hình sẵn?",
@@ -367,6 +368,10 @@
         "share": {
           "done": "Đã xuất cài đặt sẵn",
           "saved": "Đã lưu vào {path}",
+          "left_out": {
+            "title": "Một số plugin đã bị bỏ ra",
+            "body": "{names}: không có trên chợ plugin. Chúng vẫn có thể hiện trong ảnh"
+          },
           "failed": "Không thể xuất cài đặt sẵn",
           "button": "Chia sẻ",
           "too_many_images": "Preset được chia sẻ chỉ có thể chứa tối đa {max} hình ảnh. Preset này có {count}"

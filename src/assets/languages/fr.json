@@ -341,7 +341,8 @@
         "empty": "Aucun préréglage pour l'instant. Enregistrez votre configuration actuelle pour en créer un",
         "missing_plugins": {
           "title": "Certains plugins sont manquants",
-          "body": "Non installés : {names}. Installez-les et appliquez à nouveau ce préréglage pour obtenir l’apparence complète"
+          "body": "Non installés ou désactivés : {names}. Installez-les ou activez-les, puis appliquez à nouveau ce préréglage pour obtenir l’apparence complète",
+          "before": "Créé avec des plugins non installés ou désactivés ici : {names}. Ajoutez-les d’abord, sinon des parties de ce préréglage manqueront"
         },
         "confirm": {
           "title": "Appliquer le préréglage ?",
@@ -367,6 +368,10 @@
         "share": {
           "done": "Préréglage exporté",
           "saved": "Enregistré dans {path}",
+          "left_out": {
+            "title": "Certains plugins ont été omis",
+            "body": "{names} : absents de la boutique. L’image peut encore les montrer"
+          },
           "failed": "Impossible d'exporter le préréglage",
           "button": "Partager",
           "too_many_images": "Les presets partagés peuvent contenir au plus {max} images. Celui-ci en a {count}"

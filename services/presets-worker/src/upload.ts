@@ -5,6 +5,7 @@ import { json } from "./http";
 import { parseJpeg } from "./jpeg";
 import { accentOf, normalizePalette, paletteColors } from "./palette";
 import type { Palette } from "./palette";
+import { pluginsOf } from "./plugins";
 import { bumpListVersionStatement, detailOf } from "./presets";
 import type { PresetRow } from "./presets";
 import { isValidTag, MAX_TAGS } from "./tags";
@@ -23,7 +24,7 @@ import {
   usageOf,
 } from "./quota";
 import type { Usage } from "./quota";
-import { type Lockscreen, sanitize, sanitizeLockscreen, sanitizeWidgets } from "./safety";
+import { keepPlugins, type Lockscreen, sanitize, sanitizeLockscreen, sanitizeWidgets } from "./safety";
 import { LOCK_PREVIEW_FILES, OVERLAY_FILE, storageFor } from "./storage";
 import { canonicalJson, randomId, sha256Hex } from "./util";
 import { allowedOrigins } from "./http";
@@ -118,6 +119,7 @@ export interface ParsedPreset {
   palette: Palette;
   settings: Record<string, unknown>;
   widgets: Record<string, unknown>[];
+  plugins: unknown;
   canvas: { width: number; height: number };
   lockscreen: Lockscreen | null;
   images: string[];
@@ -144,6 +146,14 @@ function canvasSize(data: any): { width: number; height: number } {
   return { width: 1920, height: 1080 };
 }
 
+export function withPlugins(parsed: ParsedPreset, ids: string[]): ParsedPreset {
+  return {
+    ...parsed,
+    settings: keepPlugins(parsed.settings, ids) as Record<string, unknown>,
+    widgets: keepPlugins(parsed.widgets, ids) as Record<string, unknown>[],
+  };
+}
+
 export function parsePresetText(text: string): ParsedPreset {
   if (text.length > MAX_PRESET_BYTES) throw new ApiError(413, "too_large", "preset.json is too large.");
   let data: any;
@@ -166,6 +176,7 @@ export function parsePresetText(text: string): ParsedPreset {
     palette,
     settings: sanitize(data.settings),
     widgets,
+    plugins: data.plugins,
     canvas: canvasSize(data),
     lockscreen,
     images: [...new Set([...widgets.filter((w) => w.type === "image").map((w) => String(w.wImage)), ...lockImages])],
@@ -254,7 +265,9 @@ export async function uploadPreset(ctx: Ctx): Promise<Response> {
   const fields = validateFields(form);
   const presetText = form.get("preset");
   if (typeof presetText !== "string") throw invalid("Missing preset.");
-  const parsed = parsePresetText(presetText);
+  const manifest = parsePresetText(presetText);
+  const plugins = await pluginsOf(ctx.env, manifest.plugins);
+  const parsed = withPlugins(manifest, plugins.map((plugin) => plugin.id));
 
   const previewBlob = asBlob(form.get("preview"));
   const wallpaperBlob = asBlob(form.get("wallpaper"));
@@ -378,6 +391,7 @@ export async function uploadPreset(ctx: Ctx): Promise<Response> {
     palette: parsed.palette,
     settings: parsed.settings,
     widgets,
+    ...(plugins.length > 0 ? { plugins } : {}),
     canvas: parsed.canvas,
     ...(lockscreen ? { lockscreen } : {}),
     images: Object.fromEntries(
@@ -434,7 +448,7 @@ export async function uploadPreset(ctx: Ctx): Promise<Response> {
   try {
     await ctx.env.DB.batch([
       ctx.env.DB.prepare(
-        "INSERT INTO presets(id, author_id, name, name_lower, description, tags, created, palette_json, accent_json, wallpaper_sha256, wallpaper_url, wallpaper_w, wallpaper_h, preview_url, preset_url, shell_version, colors, widgets_sha256, video_url, video_sha256, overlay_url, lock_preview_urls) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        "INSERT INTO presets(id, author_id, name, name_lower, description, tags, created, palette_json, accent_json, wallpaper_sha256, wallpaper_url, wallpaper_w, wallpaper_h, preview_url, preset_url, shell_version, colors, widgets_sha256, video_url, video_sha256, overlay_url, lock_preview_urls, plugins) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
       ).bind(
         id,
         user.id,
@@ -458,6 +472,7 @@ export async function uploadPreset(ctx: Ctx): Promise<Response> {
         video ? video.sha256 : null,
         overlay ? storage.assetUrl(id, OVERLAY_FILE) : null,
         lockPreviews.length > 0 ? JSON.stringify(lockPreviews.map((image) => storage.assetUrl(id, image.file))) : null,
+        plugins.length > 0 ? JSON.stringify(plugins) : null,
       ),
       ctx.env.DB.prepare("INSERT INTO uploads(user_id, created, video_bytes, clip_bytes) VALUES (?, ?, ?, ?)").bind(
         user.id,

@@ -1,9 +1,40 @@
 .pragma library
 
-const PLUGIN_REF = /^p:[a-z0-9-]+(\.[a-z0-9-]+)+\//;
+const PLUGIN_REF = /^p:([a-z0-9-]+(?:\.[a-z0-9-]+)+)\//;
 
 function isPlainObject(value) {
     return Object.prototype.toString.call(value) === "[object Object]";
+}
+
+function pluginOf(value) {
+    let match = typeof value === "string" ? PLUGIN_REF.exec(value) : null;
+    return match ? match[1] : "";
+}
+
+function pluginsIn(value) {
+    if (typeof value === "string") return pluginOf(value) === "" ? [] : [pluginOf(value)];
+    if (Array.isArray(value)) return value.reduce((ids, item) => ids.concat(pluginsIn(item)), []);
+    if (!isPlainObject(value)) return [];
+    return Object.keys(value).reduce((ids, key) => ids.concat(pluginsIn(key), pluginsIn(value[key])), []);
+}
+
+function keepPlugins(value, ids) {
+    let gone = v => pluginOf(v) !== "" && ids.indexOf(pluginOf(v)) === -1;
+    if (Array.isArray(value)) {
+        return value.filter(v => !gone(v) && !(isPlainObject(v) && (gone(v.type) || gone(v.wType)))).map(v => keepPlugins(v, ids));
+    }
+    if (!isPlainObject(value)) return value;
+    let result = {};
+    for (let key in value) {
+        if (!gone(key) && !gone(value[key])) result[key] = keepPlugins(value[key], ids);
+    }
+    return result;
+}
+
+function pluginList(list) {
+    if (!Array.isArray(list)) return [];
+    return list.filter(p => isPlainObject(p) && /^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(p.id)).slice(0, 50)
+        .map(p => ({ id: p.id, name: String(p.name || p.id).slice(0, 60) }));
 }
 
 function pathMatches(path, entries) {
@@ -36,7 +67,7 @@ function makeContext(allowlist, gated) {
 
 function walk(value, path, depth, ctx) {
     if (depth > ctx.maxDepth) return undefined;
-    if (typeof value === "string") return value.length > ctx.maxString || PLUGIN_REF.test(value) ? undefined : value;
+    if (typeof value === "string") return value.length > ctx.maxString ? undefined : value;
     if (typeof value === "boolean") return value;
     if (typeof value === "number") return isFinite(value) ? value : undefined;
     if (Array.isArray(value)) {
@@ -53,7 +84,7 @@ function walk(value, path, depth, ctx) {
     let keys = Object.keys(value);
     for (let i = 0; i < keys.length; i++) {
         let key = keys[i];
-        if (key === "__proto__" || ctx.keyPattern.test(key) || PLUGIN_REF.test(key)) continue;
+        if (key === "__proto__" || ctx.keyPattern.test(key)) continue;
         let childPath = path === "" ? key : path + "." + key;
         let child = value[key];
         if (ctx.gated) {

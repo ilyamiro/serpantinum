@@ -10,7 +10,7 @@ export interface Allowlist {
 
 export const allowlist: Allowlist = allowlistJson as Allowlist;
 
-const PLUGIN_REF = /^p:[a-z0-9-]+(\.[a-z0-9-]+)+\//;
+const PLUGIN_REF = /^p:([a-z0-9-]+(?:\.[a-z0-9-]+)+)\//;
 
 type Json = unknown;
 type PathCheck = (segments: string[], value: unknown) => boolean;
@@ -53,7 +53,7 @@ function walk(
   if (value === null) return undefined;
   switch (typeof value) {
     case "string":
-      return value.length > list.limits.maxString || PLUGIN_REF.test(value) ? undefined : value;
+      return value.length > list.limits.maxString ? undefined : value;
     case "boolean":
       return value;
     case "number":
@@ -75,7 +75,7 @@ function walk(
   const out: Record<string, Json> = {};
   for (const key of Object.keys(value)) {
     if (key === "__proto__") continue;
-    if (keyPattern.test(key) || PLUGIN_REF.test(key)) continue;
+    if (keyPattern.test(key)) continue;
     const childSegments = [...segments, key];
     if (!check(childSegments, value[key])) continue;
     const cleaned = walk(value[key], childSegments, depth + 1, list, keyPattern, check);
@@ -84,6 +84,20 @@ function walk(
     out[key] = cleaned;
   }
   return out;
+}
+
+export function keepPlugins(value: Json, ids: string[]): Json {
+  const gone = (v: Json) => {
+    const match = typeof v === "string" ? PLUGIN_REF.exec(v) : null;
+    return !!match && !ids.includes(match[1]);
+  };
+  if (Array.isArray(value)) return value.filter((v) => !gone(v) && !(isPlainObject(v) && gone(v.type))).map((v) => keepPlugins(v, ids));
+  if (!isPlainObject(value)) return value;
+  return Object.fromEntries(
+    Object.entries(value)
+      .filter(([key, v]) => !gone(key) && !gone(v))
+      .map(([key, v]) => [key, keepPlugins(v, ids)]),
+  );
 }
 
 export function sanitize(settings: unknown, list: Allowlist = allowlist): Record<string, Json> {

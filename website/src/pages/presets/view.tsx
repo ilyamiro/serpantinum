@@ -63,7 +63,7 @@ function View(): ReactNode {
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
   const [hint, setHint] = useState(false);
-  const [dialog, setDialog] = useState<'report' | 'delete' | 'ban' | null>(null);
+  const [dialog, setDialog] = useState<'plugins' | 'report' | 'delete' | 'ban' | null>(null);
   const [reason, setReason] = useState('');
   const [busy, setBusy] = useState(false);
   const [burst, setBurst] = useState(0);
@@ -174,6 +174,7 @@ function View(): ReactNode {
 
   const install = () => {
     if (!display) return;
+    setDialog(null);
     setHint(false);
     if (hintTimer.current) clearTimeout(hintTimer.current);
     window.location.href = `serpantinum://preset/${display.id}`;
@@ -278,6 +279,19 @@ function View(): ReactNode {
     setDialog(null);
     setBusy(false);
   };
+
+  const pluginLinks = (
+    <div className={styles.tagRow}>
+      {(detail?.plugins ?? []).map((plugin) => (
+        <Link
+          key={plugin.id}
+          to={`/marketplace/view?id=${encodeURIComponent(plugin.id)}`}
+          className={`${styles.tag} ${styles.tagLink}`}>
+          {plugin.name}
+        </Link>
+      ))}
+    </div>
+  );
 
   const canDelete = !!detail && (detail.mine || !!session.me?.isAdmin);
   const canBan = !!detail && !!session.me?.isAdmin && !detail.mine;
@@ -401,8 +415,21 @@ function View(): ReactNode {
                   </div>
                 )}
 
+                {!!detail?.plugins?.length && (
+                  <div className={styles.panel}>
+                    <h2 className={styles.panelTitle}>Made with plugins</h2>
+                    <p className={styles.description} style={{marginBottom: '0.7rem'}}>
+                      Install these before you apply the preset. Without them, parts of it will be missing.
+                    </p>
+                    {pluginLinks}
+                  </div>
+                )}
+
                 <div className={styles.actions}>
-                  <button type="button" className={styles.buttonPrimary} onClick={install}>
+                  <button
+                    type="button"
+                    className={styles.buttonPrimary}
+                    onClick={() => (detail?.plugins?.length ? setDialog('plugins') : install())}>
                     Install
                   </button>
                   <button
@@ -521,6 +548,24 @@ function View(): ReactNode {
           </div>
         )}
       </div>
+
+      {dialog === 'plugins' && (
+        <Modal title="This preset needs plugins" onClose={() => setDialog(null)}>
+          <p className={styles.meta} style={{margin: 0}}>
+            It was made with the plugins below. If you do not have them yet, install them first, or parts of the preset
+            will be missing.
+          </p>
+          {pluginLinks}
+          <div className={styles.modalActions}>
+            <button type="button" className={styles.button} onClick={() => setDialog(null)}>
+              Cancel
+            </button>
+            <button type="button" className={styles.buttonPrimary} onClick={install}>
+              Install preset
+            </button>
+          </div>
+        </Modal>
+      )}
 
       {dialog === 'report' && (
         <Modal title="Report this preset" onClose={() => setDialog(null)}>
