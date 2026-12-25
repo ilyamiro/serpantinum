@@ -4,6 +4,7 @@ import Layout from '@theme/Layout';
 import BrowserOnly from '@docusaurus/BrowserOnly';
 import Link from '@docusaurus/Link';
 import {useLocation} from '@docusaurus/router';
+import UsedPlugins from '@site/src/components/Marketplace/UsedPlugins';
 import AuthBar from '@site/src/components/Presets/AuthBar';
 import Comments from '@site/src/components/Presets/Comments';
 import Modal from '@site/src/components/Presets/Modal';
@@ -280,19 +281,6 @@ function View(): ReactNode {
     setBusy(false);
   };
 
-  const pluginLinks = (
-    <div className={styles.tagRow}>
-      {(detail?.plugins ?? []).map((plugin) => (
-        <Link
-          key={plugin.id}
-          to={`/marketplace/view?id=${encodeURIComponent(plugin.id)}`}
-          className={`${styles.tag} ${styles.tagLink}`}>
-          {plugin.name}
-        </Link>
-      ))}
-    </div>
-  );
-
   const canDelete = !!detail && (detail.mine || !!session.me?.isAdmin);
   const canBan = !!detail && !!session.me?.isAdmin && !detail.mine;
   const isVideo = Boolean(detail ? detail.videoUrl : display?.video);
@@ -421,7 +409,7 @@ function View(): ReactNode {
                     <p className={styles.description} style={{marginBottom: '0.7rem'}}>
                       Install these before you apply the preset. Without them, parts of it will be missing.
                     </p>
-                    {pluginLinks}
+                    <UsedPlugins plugins={detail.plugins} />
                   </div>
                 )}
 
@@ -549,13 +537,13 @@ function View(): ReactNode {
         )}
       </div>
 
-      {dialog === 'plugins' && (
+      {dialog === 'plugins' && detail?.plugins && (
         <Modal title="This preset needs plugins" onClose={() => setDialog(null)}>
           <p className={styles.meta} style={{margin: 0}}>
             It was made with the plugins below. If you do not have them yet, install them first, or parts of the preset
             will be missing.
           </p>
-          {pluginLinks}
+          <UsedPlugins plugins={detail.plugins} />
           <div className={styles.modalActions}>
             <button type="button" className={styles.button} onClick={() => setDialog(null)}>
               Cancel
