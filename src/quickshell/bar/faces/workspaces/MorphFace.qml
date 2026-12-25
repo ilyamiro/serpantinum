@@ -15,6 +15,7 @@ Item {
 
     readonly property real slotSize: widget ? widget.s(widget.isCompact ? 20 : 24) : 24
     readonly property real slotSpacing: widget ? widget.s(widget.isCompact ? 4 : 5) : 5
+    readonly property real pitch: slotSize + slotSpacing
     property int activeShapeIdx: 0
     readonly property real motionStep: 0.25 / (slotSize * 0.62)
     readonly property real spinStep: motionStep * 180.0 / Math.PI

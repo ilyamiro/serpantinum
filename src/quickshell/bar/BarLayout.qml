@@ -352,7 +352,7 @@ Item {
             if (len > 0) used += len + (used > 0 ? gap8 : 0);
         }
         let span = centerByEdges ? (mainSize - edgeInset * 2) : (screenMaxEnd - screenMinStart);
-        return Math.max(barWindow ? barWindow.s(60) : 60, Math.floor(span - used + 1));
+        return Math.floor(span - used + 1);
     }
 
     property real rawCNaturalPos: {

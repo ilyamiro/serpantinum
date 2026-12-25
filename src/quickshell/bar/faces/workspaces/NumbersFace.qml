@@ -13,6 +13,7 @@ Item {
     property real pillSize: widget ? widget.s(widget.isCompact ? 20 : 24) : 24
     property real pillRadius: widget ? widget.s(widget.isCompact ? 6 : 7) : 7
     property real layoutSpacing: widget ? widget.s(widget.isCompact ? 5 : 6) : 6
+    readonly property real pitch: pillSize + layoutSpacing
 
     readonly property var shownIndices: widget ? widget.shownIndices : []
 

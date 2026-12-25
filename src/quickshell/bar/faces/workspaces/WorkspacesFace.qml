@@ -124,7 +124,8 @@ BarFaceBase {
     readonly property real edgePad: s(isCompact ? 18 : 22)
     readonly property real contentLength: faceLoader.item ? (isVertical ? faceLoader.item.implicitHeight : faceLoader.item.implicitWidth) : 0
     readonly property real maxLength: (module && module.maxLength !== undefined) ? module.maxLength : Infinity
-    readonly property real viewLength: Math.min(contentLength, maxLength - edgePad)
+    readonly property real configuredLength: faceLoader.item ? contentLength - Math.max(0, shownCount - baseWorkspaceCount) * faceLoader.item.pitch : 0
+    readonly property real viewLength: Math.min(contentLength, Math.max(configuredLength, maxLength - edgePad))
     readonly property bool overflowing: contentLength > viewLength
     readonly property real scrollTarget: {
         if (!overflowing) return 0;
