@@ -85,7 +85,7 @@ SettingsPage {
 }
 ```
 
-`PluginDropdown` saves the entry of `values` at the picked position, or the text of the option when `values` is empty. `PluginInput` saves shortly after you stop typing, and on Enter.
+`PluginDropdown` saves the entry of `values` at the picked position, or the text of the option when `values` is empty. `PluginInput` saves on Enter, when it loses focus and when it is cleared.
 
 ## Theme colours
 

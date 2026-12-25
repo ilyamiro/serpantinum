@@ -87,7 +87,7 @@ The callback gets `(status, text, json)`. `status` is `0` when the request faile
 
 ### `ipcCall` (`ipc`)
 
-`plugin.ipcCall(target, method, args, callback)`. The callback gets `(ok, output)`.
+`plugin.ipcCall(target, method, args, callback)`. The callback gets `(ok, output)`. `ok` is false when the target or the method does not exist, or the number of arguments is wrong.
 
 ### `media` (`media`)
 

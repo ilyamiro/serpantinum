@@ -90,7 +90,7 @@ Save the three files in an empty folder, run `serpantinum plugin link <folder>`,
 | --- | --- |
 | `plugin` | The [plugin object](./Plugin-object.md). |
 | `loaded()` | Signal. The plugin is set up. |
-| `unloading()` | Signal. The plugin is about to be removed. Save things here. |
+| `unloading()` | Signal. The plugin is about to stop: it was turned off, removed or updated, or the shell reloads. Save things here. |
 
 ## Calling a method
 
@@ -120,6 +120,8 @@ Each argument is read as JSON if it can be, otherwise as a string. `5` is a numb
 | A string | The string |
 | Nothing or `null` | Nothing |
 | Anything else | JSON |
+
+Keep arguments under 16 KB and answers under 64 KB. Larger ones can hang or fail. For more data, pass the path of a file.
 
 An exception prints `error: <message>`. A missing method prints `error: unknown method`.
 
