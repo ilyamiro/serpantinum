@@ -39,6 +39,8 @@ const sidebars: SidebarsConfig = {
       collapsible: false,
       items: [
         'plugins/Overview',
+        'plugins/Using-plugins',
+        'plugins/Commands',
         'plugins/Getting-started',
         {
           type: 'category',
@@ -67,6 +69,7 @@ const sidebars: SidebarsConfig = {
         },
         'plugins/Guidelines',
         'plugins/Publishing',
+        'plugins/How-it-works',
         'plugins/Registry',
         'plugins/Troubleshooting',
       ],

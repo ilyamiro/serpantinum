@@ -1,5 +1,5 @@
 ---
-sidebar_position: 4
+sidebar_position: 6
 title: Desktop widgets
 sidebar_label: Desktop widgets
 slug: /plugins/desktop-widgets

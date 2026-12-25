@@ -1,5 +1,5 @@
 ---
-sidebar_position: 2
+sidebar_position: 4
 title: Getting started
 sidebar_label: Getting started
 slug: /plugins/getting-started

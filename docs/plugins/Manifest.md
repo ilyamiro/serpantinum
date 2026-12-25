@@ -1,5 +1,5 @@
 ---
-sidebar_position: 12
+sidebar_position: 14
 title: Manifest
 sidebar_label: Manifest
 slug: /plugins/manifest

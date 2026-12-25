@@ -1,5 +1,5 @@
 ---
-sidebar_position: 9
+sidebar_position: 11
 title: Menu buttons
 sidebar_label: Menu buttons
 slug: /plugins/menu-buttons

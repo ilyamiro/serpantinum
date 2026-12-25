@@ -1,5 +1,5 @@
 ---
-sidebar_position: 8
+sidebar_position: 10
 title: Quick action tabs
 sidebar_label: Quick action tabs
 slug: /plugins/quick-actions

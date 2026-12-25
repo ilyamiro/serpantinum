@@ -1,5 +1,5 @@
 ---
-sidebar_position: 11
+sidebar_position: 13
 title: Background code and IPC
 sidebar_label: Background code and IPC
 slug: /plugins/ipc
@@ -105,11 +105,11 @@ The plugin must be loaded. Otherwise the answer is `error: plugin not loaded`.
 The same calls through the shell's `plugins` IPC target:
 
 ```sh
-serpantinum ipc plugins call yourname.counter add '{"args":[5]}'
-serpantinum ipc plugins list yourname.counter
+serpantinum ipc call plugins call yourname.counter add '{"args":[5]}'
+serpantinum ipc call plugins list yourname.counter
 ```
 
-With `serpantinum ipc`, pass the arguments as `{"args":[...]}`, or pass one plain value.
+With `serpantinum ipc call`, pass the arguments as `{"args":[...]}`, or pass one plain value.
 
 ## Arguments and return values
 

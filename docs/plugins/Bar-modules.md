@@ -1,5 +1,5 @@
 ---
-sidebar_position: 3
+sidebar_position: 5
 title: Bar modules
 sidebar_label: Bar modules
 slug: /plugins/bar-modules

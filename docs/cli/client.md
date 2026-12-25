@@ -132,9 +132,11 @@ Develop:
 - `serpantinum plugin new <id> [dir]`: Create a plugin from the template.
 - `serpantinum plugin link <dir>`, `serpantinum plugin unlink <id>`: Load a local folder with live reload, or stop loading it.
 - `serpantinum plugin validate <dir>`: Check a plugin folder.
+- `serpantinum plugin logs <id> [-f]`: Show a plugin's log, and follow it with `-f`.
 
 `link` and `validate` warn when there is no usable [preview image](/plugins/publishing#preview-image). Publishing, installing and updating require one.
-- `serpantinum plugin logs <id> [-f]`: Show a plugin's log, and follow it with `-f`.
+
+Every command is explained in [Commands](/plugins/commands).
 
 ```sh
 serpantinum plugin install someone.pomodoro

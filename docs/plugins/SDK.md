@@ -1,5 +1,5 @@
 ---
-sidebar_position: 13
+sidebar_position: 15
 title: SDK
 sidebar_label: SDK
 slug: /plugins/sdk

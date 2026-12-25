@@ -1,5 +1,5 @@
 ---
-sidebar_position: 16
+sidebar_position: 18
 title: Guidelines
 sidebar_label: Guidelines
 slug: /plugins/guidelines

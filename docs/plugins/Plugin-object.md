@@ -1,5 +1,5 @@
 ---
-sidebar_position: 14
+sidebar_position: 16
 title: The plugin object
 sidebar_label: The plugin object
 slug: /plugins/plugin-object

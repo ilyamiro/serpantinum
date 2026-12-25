@@ -1,5 +1,5 @@
 ---
-sidebar_position: 19
+sidebar_position: 22
 title: Troubleshooting
 sidebar_label: Troubleshooting
 slug: /plugins/troubleshooting
@@ -21,6 +21,26 @@ It holds your `plugin.log` messages and the errors of files that could not be lo
 3. Errors that happen while a bar face, widget, popup or window is running go to the shell's own output. Run the shell from a terminal with `serpantinumd start` to see them, when you can afford to restart it.
 4. `serpantinum plugin info <id>` shows the source, commit, permissions and manifest errors.
 5. `serpantinum plugin validate <dir>` checks a folder.
+
+## The Install button does nothing
+
+The button on the website opens a `serpantinum://` link, which your browser hands to the shell.
+
+- The shell must be running.
+- Allow the link if the browser asks. If you once chose to block it, allow it again in the browser's site settings.
+- Your Serpantinum may be older than plugins. Run the installer or `serpantinum update`, then restart the shell.
+- Browsers from Flatpak or Snap may not pass the link on. Use the command shown under the button: `serpantinum plugin install <id>`.
+
+## The install window shows an error
+
+The red text is the reason, and it is the same as in the [terminal](#errors-in-the-terminal). Nothing was installed.
+
+## An update does not appear
+
+- Press **Check for updates**. Opening the page can show a list that is up to 6 hours old.
+- Your plugin was approved a moment ago: GitHub may need up to 5 minutes to show the new list.
+- The author raised the version, but it was not approved yet. Compare with the version on the [marketplace](/marketplace) page.
+- Unchecked plugins are only updated by name: `serpantinum plugin update <id>`.
 
 ## My plugin does nothing
 
@@ -62,10 +82,14 @@ Only linked plugins reload on their own. Check that `plugin list` shows the sour
 | `validation failed: ...` | Fix the named fields. |
 | `requires Serpantinum ...` | Update the shell, or change the requirement. |
 | `... is already installed from ...` | `serpantinum plugin remove <id>` first. |
-| `... already exists in ... without being installed` | Delete that folder. |
+| `... exists without being installed` | Something else put a folder there. Delete it. |
 | `ids starting with serpantinum. are reserved` | Pick another id. |
 | `the manifest version is ..., but the marketplace lists ...` | The listing is wrong. [Report it](https://github.com/ilyamiro/serpantinum-plugins/issues/new?template=report.yml). |
-| `... is revoked: ...` | Remove it. |
+| `... is revoked: ...` | It was pulled from the marketplace for that reason. Remove it. |
+| `... has a newer checked version, try again` | A new version was approved while the question was open. Run the command again. |
+| `... is not a commit of ...` | The author deleted that commit from the repository. Ask them, or wait for the next version. |
+| `git ... timed out after 120 seconds` | Check your connection and try again. |
+| `only GitHub repositories are accepted ...` | Plugins from other sites cannot be installed. Clone it and use `serpantinum plugin link <dir>`. |
 | `... is managed by Nix` | Change your Nix configuration. |
 | Unchecked install refused without a terminal | Run the command yourself in a terminal. |
 
@@ -79,4 +103,4 @@ Only linked plugins reload on their own. Check that `plugin list` shows the sour
 
 ## The shell is broken
 
-Use [safe mode](./Overview.md#safe-mode), then remove the plugin.
+Use [safe mode](./Using-plugins.md#safe-mode), then remove the plugin.

@@ -1,5 +1,5 @@
 ---
-sidebar_position: 15
+sidebar_position: 17
 title: Permissions
 sidebar_label: Permissions
 slug: /plugins/permissions
