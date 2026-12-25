@@ -67,10 +67,13 @@ def inspect(repo, commit, work):
     dirs = []
     for name in ("plugins-dir", "staging-dir", "data-dir", "cache-dir", "registry-cache"):
         dirs += [f"--{name}", str(staging if name == "staging-dir" else Path(work) / name)]
-    result = subprocess.run(
-        [CORE, "plugins", "inspect", target, "--registry", str(empty), "--lock", str(Path(work) / "lock.json"), *dirs],
-        capture_output=True, text=True, timeout=300, env={"PATH": os.environ["PATH"], "HOME": str(work)},
-    )
+    try:
+        result = subprocess.run(
+            [CORE, "plugins", "inspect", target, "--registry", str(empty), "--lock", str(Path(work) / "lock.json"), *dirs],
+            capture_output=True, text=True, timeout=300, env={"PATH": os.environ["PATH"], "HOME": str(work)},
+        )
+    except subprocess.TimeoutExpired:
+        raise Refused(f"{code(target)} took too long to download.")
     if result.returncode != 0:
         raise Refused(f"{code(target)} could not be read: {code(result.stderr.strip())}")
     report = json.loads(result.stdout)
@@ -160,21 +163,13 @@ def problems(report, registry, repo):
     return out
 
 
-def render(report, tree, registry, repo, author):
+def review(report, tree, previous, repo):
     commit = report["commit"]
     base = f"https://github.com/{repo}/blob/{commit}/"
-    lines = [MARKER]
-    bad = problems(report, registry, repo)
-    if bad:
-        return "\n".join(lines + ["**This needs a fix before it can be reviewed.** Push the fix, then edit this issue to check it again.", ""] + [f"- {p}" for p in bad])
-
     manifest = report["manifest"]
-    previous = next((p for p in registry["plugins"] if p["id"] == manifest["id"]), None)
     found, unreadable, urls = scan(tree)
     declared = [p for p in manifest.get("permissions") or [] if isinstance(p, str)]
-    lines += [
-        f"**The manifest is valid.** Waiting for the review of {code(manifest['id'])} {code(manifest['version'])} at [{commit[:12]}](https://github.com/{repo}/tree/{commit}).",
-        "",
+    lines = [
         f"- Permissions: {', '.join(code(p) for p in declared) or 'none'}",
         f"- Adds: {', '.join(code(c) for c in sorted(manifest.get('contributes') or {})) or 'nothing'}",
     ]
@@ -185,31 +180,47 @@ def render(report, tree, registry, repo, author):
         gained = [p for p in declared if p not in previous.get("permissions", [])]
         if gained:
             lines.append(f"- **New permissions:** {', '.join(code(p) for p in gained)}")
-    if author.lower() != repo.split("/")[0].lower():
-        lines.append("- The person who opened this issue is not the owner of the repository.")
     for title, permission, _ in RULES:
         if permission and title in found and permission not in declared:
             lines.append(f"- **{title}, but does not ask for** {code(permission)}.")
 
-    lines += ["", "<details><summary>What to look at</summary>", ""]
+    details = ["", "<details><summary>What to look at</summary>", ""]
     for name, reason in unreadable:
-        lines.append(f"- {code(name)}: {reason}")
+        details.append(f"- {code(name)}: {reason}")
     if urls:
-        lines += ["- Addresses in the code: " + ", ".join(code(u) for u in urls[:40])]
+        details += ["- Addresses in the code: " + ", ".join(code(u) for u in urls[:40])]
     for title in [r[0] for r in RULES] + ["Hard to read"]:
         hits = found.get(title, [])
         if not hits:
             continue
-        lines += ["", f"**{title}** ({len(hits)})", ""]
+        details += ["", f"**{title}** ({len(hits)})", ""]
         for name, number, line in hits[:MAX_PER_RULE]:
             where = base + "/".join(quote(part, safe='') for part in name.split("/"))
-            lines.append(f"- [line {number}]({where}#L{number}) of {code(name)}: {code(line)}")
+            details.append(f"- [line {number}]({where}#L{number}) of {code(name)}: {code(line)}")
         if len(hits) > MAX_PER_RULE:
-            lines.append(f"- and {len(hits) - MAX_PER_RULE} more")
+            details.append(f"- and {len(hits) - MAX_PER_RULE} more")
+    details += ["", "This scan only points at places to read. It cannot tell whether a plugin is safe.", "", "</details>"]
+    return lines, details
+
+
+def render(report, tree, registry, repo, author):
+    commit = report["commit"]
+    lines = [MARKER]
+    bad = problems(report, registry, repo)
+    if bad:
+        return "\n".join(lines + ["**This needs a fix before it can be reviewed.** Push the fix, then edit this issue to check it again.", ""] + [f"- {p}" for p in bad])
+
+    manifest = report["manifest"]
+    previous = next((p for p in registry["plugins"] if p["id"] == manifest["id"]), None)
+    summary, details = review(report, tree, previous, repo)
     lines += [
-        "", "This scan only points at places to read. It cannot tell whether a plugin is safe.", "", "</details>", "",
-        "To list exactly this commit, the maintainer replies:", "", "```", f"/approve {repo}@{commit}", "```",
+        f"**The manifest is valid.** Waiting for the review of {code(manifest['id'])} {code(manifest['version'])} at [{commit[:12]}](https://github.com/{repo}/tree/{commit}).",
+        "",
+        *summary,
     ]
+    if author.lower() != repo.split("/")[0].lower():
+        lines.append("- The person who opened this issue is not the owner of the repository.")
+    lines += [*details, "", "To list exactly this commit, the maintainer replies:", "", "```", f"/approve {repo}@{commit}", "```"]
     text = "\n".join(lines)
     return text if len(text) < 60000 else text[:text.rfind("\n", 0, 58000)] + f"\n\n</details>\n\n```\n/approve {repo}@{commit}\n```"
 
@@ -253,11 +264,7 @@ def check(event):
     post(slug, issue["number"], body)
 
 
-def approve(registry, argument):
-    match = re.fullmatch(rf"({REPO})@({COMMIT})", argument)
-    if not match:
-        raise Refused("Use `/approve owner/repo@<full commit>`.")
-    repo, commit = match.groups()
+def approve_one(registry, repo, commit):
     with tempfile.TemporaryDirectory() as work:
         report, tree = inspect(repo, commit, work)
         if report["commit"] != commit:
@@ -272,6 +279,21 @@ def approve(registry, argument):
     return f"{verb} {entry['id']} {entry['version']}", f"{code(entry['id'])} {code(entry['version'])} is in the marketplace, at `{commit}`."
 
 
+def approve(registry, argument):
+    targets = [re.fullmatch(rf"({REPO})@({COMMIT})", target) for target in argument.split()]
+    if not targets or not all(targets):
+        raise Refused("Use `/approve owner/repo@<full commit>`, with a space between several.")
+    done, failed = [], []
+    for target in targets:
+        try:
+            done.append(approve_one(registry, *target.groups()))
+        except Refused as e:
+            failed.append(f"**{code(target.group(1))} was not listed.** {e}")
+    if not done:
+        raise Refused("\n\n".join(failed))
+    return ", ".join(message for message, _ in done), "\n\n".join([reply for _, reply in done] + failed), not failed
+
+
 def revoke(registry, argument):
     match = re.fullmatch(rf"({PLUGIN_ID})(?:@({COMMIT}))?\s+(\S.*)", argument)
     if not match:
@@ -280,7 +302,7 @@ def revoke(registry, argument):
     registry["plugins"] = [p for p in registry["plugins"] if p["id"] != plugin or (commit and p["commit"] != commit)]
     now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     registry["revoked"].append({"id": plugin, "commit": commit, "reason": reason, "at": now})
-    return f"revoke {plugin}", f"{code(plugin)} is revoked. It stops loading for everyone who has it once their shell refreshes the marketplace."
+    return f"revoke {plugin}", f"{code(plugin)} is revoked. It stops loading for everyone who has it once their shell refreshes the marketplace.", True
 
 
 def push(message):
@@ -304,17 +326,113 @@ def command(event):
         return
     try:
         registry = load()
-        message, reply = actions[name](registry, argument.strip())
+        message, reply, finished = actions[name](registry, argument.strip())
         save(registry)
         push(message)
     except Refused as e:
         gh("api", "-X", "POST", f"repos/{slug}/issues/{number}/comments", "--input", "-", data=json.dumps({"body": str(e)}))
         return
     gh("api", "-X", "POST", f"repos/{slug}/issues/{number}/comments", "--input", "-", data=json.dumps({"body": reply}))
-    gh("api", "-X", "PATCH", f"repos/{slug}/issues/{number}", "-f", "state=closed")
+    if finished:
+        gh("api", "-X", "PATCH", f"repos/{slug}/issues/{number}", "-f", "state=closed")
+
+
+def order(version):
+    match = re.fullmatch(r"(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?(?:\+.*)?", version if isinstance(version, str) else "")
+    if not match:
+        return ()
+    label = [(0, int(p), "") if p.isdigit() else (1, 0, p) for p in (match[4] or "").split(".") if p]
+    return tuple(map(int, match.group(1, 2, 3))), not label, label
+
+
+def raised(entry):
+    repo = entry["repo"]
+    commit = gh("api", f"repos/{repo}/commits/HEAD", "--jq", ".sha").strip()
+    if commit == entry["commit"] or not re.fullmatch(COMMIT, commit):
+        return None
+    manifest = gh("api", "-H", "Accept: application/vnd.github.raw", f"repos/{repo}/contents/serpantinum-plugin.json?ref={commit}")
+    try:
+        version = json.loads(manifest)["version"]
+    except (ValueError, KeyError, TypeError):
+        return None
+    return commit if order(version) > order(entry["version"]) else None
+
+
+def find_updates(registry, seen):
+    ready, broken = [], []
+    for entry in registry["plugins"]:
+        repo = entry["repo"]
+        try:
+            commit = raised(entry)
+        except Refused as e:
+            print(f"{repo}: {e}")
+            continue
+        target = f"{repo}@{commit}"
+        if not commit or target in seen:
+            continue
+        try:
+            with tempfile.TemporaryDirectory() as work:
+                report, tree = inspect(repo, commit, work)
+                bad = problems(report, registry, repo)
+                if not bad and report["manifest"]["id"] != entry["id"]:
+                    bad = [f"The id changed to {code(report['manifest']['id'])}."]
+                if bad:
+                    raise Refused(" ".join(bad))
+                ready.append((target, entry, report["manifest"]["version"], *review(report, tree, entry, repo)))
+        except Refused as e:
+            broken.append((target, str(e)))
+    return ready, broken
+
+
+def render_updates(ready, broken):
+    lines = []
+    if ready:
+        lines += [
+            "These plugins have a newer version than the one in the marketplace. Read what changed, remove the ones you do not want from the line below, and reply with it:",
+            "", "```", "/approve " + " ".join(item[0] for item in ready), "```", "",
+            "A version you leave out, or close this issue on, is not shown again. The next version of that plugin is.",
+        ]
+    if broken:
+        lines += ["", "**These need a fix by their author first**", ""] + [f"- {code(target)}: {reason}" for target, reason in broken]
+    size = len("\n".join(lines)) + sum(len("\n".join(item[3])) + 300 for item in ready)
+    for target, entry, version, summary, details in ready:
+        lines += ["", f"### {code(entry['id'])} {code(entry['version'])} → {code(version)}", "", *summary]
+        size += len("\n".join(details))
+        if size < 60000:
+            lines += details
+        else:
+            size -= len("\n".join(details))
+            lines.append("- The list of places to look at does not fit here. Run `registry.py preview " + target + "` to see it.")
+    return "\n".join(lines)
+
+
+def updates(slug):
+    issues = json.loads(gh("api", f"repos/{slug}/issues?labels=updates&state=all&per_page=100"))
+    issues = [i for i in issues if i["user"]["login"] == "github-actions[bot]"]
+    listed = lambda issue: set(re.findall(rf"{REPO}@{COMMIT}", issue["body"] or ""))
+    current = next((i for i in issues if i["state"] == "open"), None)
+    seen = set().union(*(listed(i) for i in issues if i["state"] == "closed"))
+    ready, broken = find_updates(load(), seen)
+    targets = {item[0] for item in ready + broken}
+    if not targets:
+        if current:
+            gh("api", "-X", "PATCH", f"repos/{slug}/issues/{current['number']}", "-f", "state=closed")
+        return
+    data = {"title": f"Plugin updates to review: {len(targets)}", "body": render_updates(ready, broken)}
+    if not current:
+        gh("api", "-X", "POST", f"repos/{slug}/issues", "--input", "-", data=json.dumps({**data, "labels": ["updates"]}))
+        return
+    gh("api", "-X", "PATCH", f"repos/{slug}/issues/{current['number']}", "--input", "-", data=json.dumps(data))
+    new = sorted(targets - listed(current))
+    if new:
+        note = "New here since the last check:\n\n" + "\n".join(f"- {code(target)}" for target in new)
+        gh("api", "-X", "POST", f"repos/{slug}/issues/{current['number']}/comments", "--input", "-", data=json.dumps({"body": note}))
 
 
 def main():
+    if sys.argv[1:] == ["updates"]:
+        updates(os.environ["GITHUB_REPOSITORY"])
+        return
     if len(sys.argv) == 3 and sys.argv[1] == "preview":
         repo, _, commit = sys.argv[2].partition("@")
         with tempfile.TemporaryDirectory() as work:
@@ -322,7 +440,7 @@ def main():
             print(render(report, tree, load(), repo, repo.split("/")[0]))
         return
     if len(sys.argv) != 2 or sys.argv[1] not in ("check", "command"):
-        sys.exit("usage: registry.py check | command | preview owner/repo[@commit]")
+        sys.exit("usage: registry.py check | command | updates | preview owner/repo[@commit]")
     event = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text())
     (check if sys.argv[1] == "check" else command)(event)
 

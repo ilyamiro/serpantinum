@@ -15,7 +15,7 @@ jobs:
   command:
     if: github.event.comment.user.login == github.repository_owner && startsWith(github.event.comment.body, '/') && !github.event.issue.pull_request
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
         with:

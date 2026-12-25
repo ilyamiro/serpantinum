@@ -1,6 +1,8 @@
+import json
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 import registry
 
@@ -24,9 +26,24 @@ class Submission(unittest.TestCase):
 
 class Commands(unittest.TestCase):
     def test_approve_needs_the_full_commit(self):
-        for text in ("a/b", "a/b@main", "a/b@abc1234", "a/b@" + "0" * 40 + " extra"):
+        for text in ("", "a/b", "a/b@main", "a/b@abc1234", "a/b@" + "0" * 40 + " extra"):
             with self.assertRaises(registry.Refused):
                 registry.approve({"plugins": [], "revoked": []}, text)
+
+    def test_approve_several(self):
+        def one(data, repo, commit):
+            if repo == "c/d":
+                raise registry.Refused("broken")
+            return f"add {repo}", f"{repo} is listed."
+
+        good, bad = "a/b@" + "0" * 40, "c/d@" + "1" * 40
+        with mock.patch.object(registry, "approve_one", one):
+            self.assertEqual(registry.approve({}, good), ("add a/b", "a/b is listed.", True))
+            message, reply, finished = registry.approve({}, f"{good} {bad}")
+            self.assertEqual((message, finished), ("add a/b", False))
+            self.assertIn("broken", reply)
+            with self.assertRaises(registry.Refused):
+                registry.approve({}, bad)
 
     def test_revoke(self):
         data = {"plugins": [{"id": "a.b", "commit": "1" * 40}, {"id": "c.d", "commit": "2" * 40}], "revoked": []}
@@ -37,6 +54,57 @@ class Commands(unittest.TestCase):
         self.assertEqual([p["id"] for p in data["plugins"]], ["c.d"])
         with self.assertRaises(registry.Refused):
             registry.revoke(data, "c.d")
+
+
+class Updates(unittest.TestCase):
+    OLD, NEW = "1" * 40, "2" * 40
+
+    def run_updates(self, version, issues=()):
+        entry = {"id": "a.b", "repo": "a/b", "commit": self.OLD, "version": "1.9.0", "permissions": []}
+        report = {"commit": self.NEW, "manifest": {"id": "a.b", "version": version, "permissions": ["network"]}, "validation": {}}
+        sent = []
+
+        def gh(*args, data=None):
+            if args[1].startswith("repos/a/b/commits"):
+                return self.NEW + "\n"
+            if any("contents/serpantinum-plugin.json" in a for a in args):
+                return json.dumps({"version": version})
+            if "labels=updates" in args[1]:
+                return json.dumps(list(issues))
+            sent.append((args[2], args[3], json.loads(data) if data else args[-1]))
+            return ""
+
+        with tempfile.TemporaryDirectory() as tree, mock.patch.object(registry, "gh", gh), \
+                mock.patch.object(registry, "load", lambda: {"plugins": [entry], "revoked": []}), \
+                mock.patch.object(registry, "inspect", lambda repo, commit, work: (report, Path(tree))):
+            registry.updates("me/list")
+        return sent
+
+    def existing(self, state, body):
+        return {"number": 7, "state": state, "body": body, "user": {"login": "github-actions[bot]"}}
+
+    def test_versions(self):
+        ordered = ["", "1.0.0-beta.2", "1.0.0-beta.10", "1.0.0", "1.9.0", "1.10.0"]
+        self.assertEqual(sorted(reversed(ordered), key=registry.order), ordered)
+
+    def test_opens_one_issue(self):
+        (method, path, data), = self.run_updates("1.10.0")
+        self.assertEqual((method, path, data["labels"]), ("POST", "repos/me/list/issues", ["updates"]))
+        self.assertIn(f"\n/approve a/b@{self.NEW}\n", data["body"])
+        self.assertIn("**New permissions:** `network`", data["body"])
+
+    def test_nothing_to_do(self):
+        self.assertEqual(self.run_updates("1.9.0"), [])
+        self.assertEqual(self.run_updates("1.8.0", [self.existing("open", "")]), [("PATCH", "repos/me/list/issues/7", "state=closed")])
+
+    def test_a_closed_version_is_not_shown_again(self):
+        self.assertEqual(self.run_updates("1.10.0", [self.existing("closed", f"/approve a/b@{self.NEW}")]), [])
+
+    def test_refreshes_the_open_issue(self):
+        sent = self.run_updates("1.10.0", [self.existing("open", f"/approve a/b@{self.NEW}")])
+        self.assertEqual([s[:2] for s in sent], [("PATCH", "repos/me/list/issues/7")])
+        sent = self.run_updates("1.10.0", [self.existing("open", "/approve c/d@" + "3" * 40)])
+        self.assertEqual([s[:2] for s in sent], [("PATCH", "repos/me/list/issues/7"), ("POST", "repos/me/list/issues/7/comments")])
 
 
 class Scan(unittest.TestCase):
