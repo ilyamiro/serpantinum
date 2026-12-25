@@ -382,14 +382,7 @@ cli_lock_redactor() {
 cli_cfg_apply() {
     local filter="$1"
     shift
-    _config_ensure_settings
-    local tmp="${CONFIG_SETTINGS_JSON}.tmp"
-    if jq "$@" "$filter" "$CONFIG_SETTINGS_JSON" > "$tmp" 2>/dev/null && [ -s "$tmp" ]; then
-        _config_replace "$tmp"
-    else
-        rm -f "$tmp"
-        return 1
-    fi
+    _config_apply "$@" "$filter"
 }
 
 cli_cfg_get() {

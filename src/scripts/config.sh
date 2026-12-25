@@ -31,6 +31,20 @@ _config_replace() {
     mv "$1" "$target"
 }
 
+_config_apply() {
+    _config_ensure_settings
+    local tmp="${CONFIG_SETTINGS_JSON}.tmp.$BASHPID"
+    (
+        flock 9
+        if jq "$@" "$CONFIG_SETTINGS_JSON" > "$tmp" 2>/dev/null && [[ -s "$tmp" ]]; then
+            _config_replace "$tmp"
+        else
+            rm -f "$tmp"
+            exit 1
+        fi
+    ) 9>>"$QS_RUN_DIR/settings.lock"
+}
+
 get_setting() {
     local key="$1"
     local fallback="${2:-}"
@@ -47,7 +61,6 @@ get_setting() {
 set_setting() {
     local key="$1"
     local value="$2"
-    _config_ensure_settings
 
     local json_value
     if echo "$value" | jq -e . > /dev/null 2>&1; then
@@ -56,21 +69,9 @@ set_setting() {
         json_value="$(jq -Rn --arg v "$value" '$v')"
     fi
 
-    local tmp="${CONFIG_SETTINGS_JSON}.tmp"
-    if jq --arg k "$key" --argjson v "$json_value" '. + {($k): $v}' "$CONFIG_SETTINGS_JSON" > "$tmp" 2>/dev/null; then
-        if jq -e . "$tmp" > /dev/null 2>&1; then
-            _config_replace "$tmp"
-        fi
-    fi
+    _config_apply --arg k "$key" --argjson v "$json_value" '. + {($k): $v}'
 }
 
 update_settings_bulk() {
-    local json_obj="$1"
-    _config_ensure_settings
-    local tmp="${CONFIG_SETTINGS_JSON}.tmp"
-    if jq --argjson patch "$json_obj" '. + $patch' "$CONFIG_SETTINGS_JSON" > "$tmp" 2>/dev/null; then
-        if jq -e . "$tmp" > /dev/null 2>&1; then
-            _config_replace "$tmp"
-        fi
-    fi
+    _config_apply --argjson patch "$1" '. + $patch'
 }
