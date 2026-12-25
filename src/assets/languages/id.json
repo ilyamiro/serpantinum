@@ -339,6 +339,10 @@
           "button": "Simpan preset"
         },
         "empty": "Belum ada preset. Simpan pengaturan saat ini untuk membuatnya",
+        "missing_plugins": {
+          "title": "Beberapa plugin tidak ada",
+          "body": "Tidak terpasang: {names}. Pasang lalu terapkan preset ini lagi untuk mendapatkan tampilan lengkap"
+        },
         "confirm": {
           "title": "Terapkan preset?",
           "desc": "Yakin ingin menerapkan preset ini tanpa menyimpan pengaturan Anda terlebih dahulu? Pengaturan Anda saat ini akan ditimpa dan tidak dapat dipulihkan.",

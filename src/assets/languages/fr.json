@@ -339,6 +339,10 @@
           "button": "Enregistrer le préréglage"
         },
         "empty": "Aucun préréglage pour l'instant. Enregistrez votre configuration actuelle pour en créer un",
+        "missing_plugins": {
+          "title": "Certains plugins sont manquants",
+          "body": "Non installés : {names}. Installez-les et appliquez à nouveau ce préréglage pour obtenir l’apparence complète"
+        },
         "confirm": {
           "title": "Appliquer le préréglage ?",
           "desc": "Voulez-vous vraiment appliquer ce préréglage sans enregistrer d'abord vos propres paramètres ? Il remplacera vos paramètres actuels et vous ne pourrez pas les récupérer.",

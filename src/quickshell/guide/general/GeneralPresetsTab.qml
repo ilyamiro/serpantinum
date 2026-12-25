@@ -142,7 +142,7 @@ GuideTab {
 
     readonly property string stripSettingsFilter: "del(.general.location, .general.avatarPath, .notifications.soundFile, .notifications.emptyGraphicPath, .wallpaperDir, .wallpaper_dir, .screenshotDir, .plugins)"
     readonly property string stripPluginsFilter: "def ref: type == \"string\" and test(\"^p:[a-z0-9-]+([.][a-z0-9-]+)+/\"); walk(if type == \"array\" then map(select((ref or (type == \"object\" and (.type | ref))) | not)) elif type == \"object\" then with_entries(select(.key | ref | not)) else . end)"
-    readonly property string stripPresetFilter: "del(.wallpapers) | if (.settings | type) == \"object\" then .settings |= " + stripSettingsFilter + " else . end | " + stripPluginsFilter
+    readonly property string stripPresetFilter: "del(.wallpapers, .plugins) | if (.settings | type) == \"object\" then .settings |= " + stripSettingsFilter + " else . end | " + stripPluginsFilter
 
     function startProcessRun(run) {
         if (destroyed) return;
@@ -626,7 +626,12 @@ GuideTab {
             settings: JSON.parse(JSON.stringify(Config.rawSettings || {})),
             wallpapers: Object.assign({}, Wallpaper.screenWallpaperPaths)
         };
+        let pluginSettings = payload.settings.plugins || {};
         delete payload.settings.plugins;
+        payload.plugins = {};
+        for (let info of PluginManager.plugins) {
+            payload.plugins[info.id] = { name: info.name, enabled: info.enabled, settings: (pluginSettings[info.id] || {}).settings || {} };
+        }
         if (lockLayoutLoaded) payload.lockscreen = LockLayoutStore.toData();
         abortCapture(id);
         let gen = captureGen[id];
@@ -741,6 +746,16 @@ GuideTab {
             settings = CommunityPresets.mergeSettings(settings, { "notifications": { "soundFile":systemAssetsDir + "/" + preset.notificationSound } });
         }
         let finalSettings = CommunityPresets.withLocalMachineSettings(CommunityPresets.withInstalledDockApps(settings));
+        let missingPlugins = [];
+        for (let id in preset.plugins || {}) {
+            let saved = preset.plugins[id];
+            if (PluginManager.pluginInfo(id)) {
+                if (!finalSettings.plugins) finalSettings.plugins = {};
+                finalSettings.plugins[id] = Object.assign({}, finalSettings.plugins[id], { enabled: saved.enabled, settings: JSON.parse(JSON.stringify(saved.settings)) });
+            } else if (saved.enabled) {
+                missingPlugins.push(saved.name);
+            }
+        }
 
         let wallEntries = [];
         let walls = preset.wallpapers || {};
@@ -794,6 +809,16 @@ GuideTab {
         if (lockData) {
             stages.push(function() {
                 CommunityPresets.applyLockscreen(lockData);
+            });
+        }
+        if (missingPlugins.length > 0) {
+            stages.push(function() {
+                SysNotif.send({
+                    app: "Serpantinum",
+                    title: I18n.t("guide.general.presets.missing_plugins.title", "Some plugins are missing"),
+                    body: I18n.t("guide.general.presets.missing_plugins.body", { names: missingPlugins.join(", ") }),
+                    icon: "dialog-information"
+                });
             });
         }
         CommunityPresets.runStaged(stages);

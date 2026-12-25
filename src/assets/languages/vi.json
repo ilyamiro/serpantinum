@@ -339,6 +339,10 @@
           "button": "Lưu cấu hình sẵn"
         },
         "empty": "Chưa có cấu hình sẵn nào. Hãy lưu thiết lập hiện tại để tạo một cấu hình",
+        "missing_plugins": {
+          "title": "Thiếu một số plugin",
+          "body": "Chưa cài đặt: {names}. Hãy cài đặt rồi áp dụng lại cấu hình này để có giao diện đầy đủ"
+        },
         "confirm": {
           "title": "Áp dụng cấu hình sẵn?",
           "desc": "Bạn có chắc muốn áp dụng cấu hình sẵn này mà không lưu cài đặt của mình trước không? Nó sẽ ghi đè cài đặt hiện tại và bạn sẽ không thể khôi phục chúng.",

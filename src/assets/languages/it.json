@@ -339,6 +339,10 @@
           "button": "Salva preimpostazione"
         },
         "empty": "Nessuna preimpostazione. Salva la configurazione attuale per crearne una",
+        "missing_plugins": {
+          "title": "Mancano alcuni plugin",
+          "body": "Non installati: {names}. Installali e applica di nuovo questo preset per ottenere l’aspetto completo"
+        },
         "confirm": {
           "title": "Applicare la preimpostazione?",
           "desc": "Vuoi davvero applicare questa preimpostazione senza prima salvare le tue impostazioni? Sostituirà le impostazioni attuali e non potrai recuperarle.",

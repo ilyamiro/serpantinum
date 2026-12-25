@@ -339,6 +339,10 @@
           "button": "Salvar predefinição"
         },
         "empty": "Ainda não há predefinições. Salve sua configuração atual para criar uma",
+        "missing_plugins": {
+          "title": "Alguns plugins estão faltando",
+          "body": "Não instalados: {names}. Instale-os e aplique esta predefinição novamente para obter o visual completo"
+        },
         "confirm": {
           "title": "Aplicar predefinição?",
           "desc": "Tem certeza de que deseja aplicar esta predefinição sem salvar suas configurações primeiro? Ela substituirá suas configurações atuais e você não poderá recuperá-las.",

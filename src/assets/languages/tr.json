@@ -339,6 +339,10 @@
           "button": "Ön ayarı kaydet"
         },
         "empty": "Henüz ön ayar yok. Oluşturmak için mevcut kurulumunu kaydet",
+        "missing_plugins": {
+          "title": "Bazı eklentiler eksik",
+          "body": "Yüklü değil: {names}. Tam görünüm için bunları yükleyin ve bu ön ayarı yeniden uygulayın"
+        },
         "confirm": {
           "title": "Ön ayar uygulansın mı?",
           "desc": "Kendi ayarlarını önce kaydetmeden bu ön ayarı uygulamak istediğine emin misin? Mevcut ayarlarının üzerine yazılacak ve onları geri alamayacaksın.",

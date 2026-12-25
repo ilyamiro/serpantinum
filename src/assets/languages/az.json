@@ -339,6 +339,10 @@
           "button": "Hazır ayarı saxla"
         },
         "empty": "Hələ hazır ayar yoxdur. Yaratmaq üçün cari quruluşunuzu saxlayın",
+        "missing_plugins": {
+          "title": "Bəzi plaginlər çatışmır",
+          "body": "Quraşdırılmayıb: {names}. Tam görünüş üçün onları quraşdırın və bu preseti yenidən tətbiq edin"
+        },
         "confirm": {
           "title": "Hazır ayar tətbiq edilsin?",
           "desc": "Öz ayarlarınızı əvvəlcə saxlamadan bu hazır ayarı tətbiq etmək istədiyinizə əminsiniz? Mövcud ayarlarınız əvəz olunacaq və onları bərpa edə bilməyəcəksiniz.",

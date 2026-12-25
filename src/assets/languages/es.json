@@ -339,6 +339,10 @@
           "button": "Guardar preajuste"
         },
         "empty": "Aún no hay preajustes. Guarda tu configuración actual para crear uno",
+        "missing_plugins": {
+          "title": "Faltan algunos plugins",
+          "body": "No instalados: {names}. Instálalos y vuelve a aplicar este preajuste para obtener el aspecto completo"
+        },
         "confirm": {
           "title": "¿Aplicar preajuste?",
           "desc": "¿Seguro que quieres aplicar este preajuste sin guardar antes tu configuración? Sobrescribirá tu configuración actual y no podrás recuperarla.",

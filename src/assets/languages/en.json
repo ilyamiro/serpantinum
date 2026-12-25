@@ -339,6 +339,10 @@
           "button": "Save preset"
         },
         "empty": "No presets yet. Save your current setup to create one",
+        "missing_plugins": {
+          "title": "Some plugins are missing",
+          "body": "Not installed: {names}. Install them and apply this preset again to get the full look"
+        },
         "confirm": {
           "title": "Apply preset?",
           "desc": "Are you sure you want to apply this preset without saving your own settings first? It will override your existing settings, and you won't be able to recover them.",

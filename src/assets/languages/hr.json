@@ -339,6 +339,10 @@
           "button": "Spremi predložak"
         },
         "empty": "Još nema predložaka. Spremite trenutačnu postavku da biste izradili prvi predložak.",
+        "missing_plugins": {
+          "title": "Neki dodaci nedostaju",
+          "body": "Nije instalirano: {names}. Instalirajte ih i ponovno primijenite ovaj predložak za potpuni izgled"
+        },
         "confirm": {
           "title": "Primijeniti predložak?",
           "desc": "Želite li doista primijeniti ovaj predložak prije nego što spremite vlastite postavke? Time ćete prebrisati postojeće postavke i nećete ih moći vratiti.",

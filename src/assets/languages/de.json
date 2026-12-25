@@ -339,6 +339,10 @@
           "button": "Voreinstellung speichern"
         },
         "empty": "Noch keine Voreinstellungen. Speichere dein aktuelles Setup, um eine zu erstellen",
+        "missing_plugins": {
+          "title": "Einige Plugins fehlen",
+          "body": "Nicht installiert: {names}. Installiere sie und wende diese Voreinstellung erneut an, um das vollständige Aussehen zu erhalten"
+        },
         "confirm": {
           "title": "Voreinstellung anwenden?",
           "desc": "Möchtest du diese Voreinstellung wirklich anwenden, ohne zuerst deine eigenen Einstellungen zu speichern? Sie überschreibt deine aktuellen Einstellungen, die du dann nicht wiederherstellen kannst.",

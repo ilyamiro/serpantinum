@@ -339,6 +339,10 @@
           "button": "Voorinstelling opslaan"
         },
         "empty": "Nog geen voorinstellingen. Sla je huidige opstelling op om er een te maken",
+        "missing_plugins": {
+          "title": "Sommige plug-ins ontbreken",
+          "body": "Niet geïnstalleerd: {names}. Installeer ze en pas deze voorinstelling opnieuw toe voor het volledige uiterlijk"
+        },
         "confirm": {
           "title": "Voorinstelling toepassen?",
           "desc": "Weet je zeker dat je deze voorinstelling wilt toepassen zonder eerst je eigen instellingen op te slaan? Je huidige instellingen worden overschreven en kunnen niet worden hersteld.",

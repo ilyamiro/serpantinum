@@ -1778,6 +1778,10 @@
           "button": "Zapisz preset"
         },
         "empty": "Brak presetów. Zapisz bieżącą konfigurację, aby utworzyć preset",
+        "missing_plugins": {
+          "title": "Brakuje niektórych wtyczek",
+          "body": "Niezainstalowane: {names}. Zainstaluj je i zastosuj ten preset ponownie, aby uzyskać pełny wygląd"
+        },
         "confirm": {
           "title": "Zastosować preset?",
           "desc": "Czy na pewno chcesz zastosować ten preset bez wcześniejszego zapisania własnych ustawień? Zastąpi on bieżące ustawienia i nie będzie można ich odzyskać.",
