@@ -10,6 +10,8 @@ export interface Allowlist {
 
 export const allowlist: Allowlist = allowlistJson as Allowlist;
 
+const PLUGIN_REF = /^p:[a-z0-9-]+(\.[a-z0-9-]+)+\//;
+
 type Json = unknown;
 type PathCheck = (segments: string[], value: unknown) => boolean;
 
@@ -51,7 +53,7 @@ function walk(
   if (value === null) return undefined;
   switch (typeof value) {
     case "string":
-      return value.length > list.limits.maxString ? undefined : value;
+      return value.length > list.limits.maxString || PLUGIN_REF.test(value) ? undefined : value;
     case "boolean":
       return value;
     case "number":
@@ -73,7 +75,7 @@ function walk(
   const out: Record<string, Json> = {};
   for (const key of Object.keys(value)) {
     if (key === "__proto__") continue;
-    if (keyPattern.test(key)) continue;
+    if (keyPattern.test(key) || PLUGIN_REF.test(key)) continue;
     const childSegments = [...segments, key];
     if (!check(childSegments, value[key])) continue;
     const cleaned = walk(value[key], childSegments, depth + 1, list, keyPattern, check);

@@ -56,7 +56,7 @@ Some additions are there at once, others wait until you place them:
 
 | Addition | Where to find it |
 | --- | --- |
-| Bar module | **Settings → Bar → General**. Drag **Plugin: name** from **Available** to a side of the bar. |
+| Bar module | **Settings → Bar → General**. Drag it from **Available** to a side of the bar. It is named after the plugin and the module, for example **Cat: Whiskas**. |
 | Desktop widget | Right click the desktop, then add it in the widget editor. |
 | Menu button | **Settings → Bar → Modules**, on the menu module's card. |
 | Launcher tab, quick action tab | Already there. |
@@ -122,6 +122,14 @@ These work at once, without a reload.
 **Remove** deletes the plugin, its cache, its settings and your permission choices. Files it saved for itself stay, so that a later install finds them. **Remove with data** deletes those too. If it was on your bar or desktop, its place is remembered, and it comes back there if you install it again.
 
 A plugin from Nix is removed in your Nix configuration.
+
+## Plugins and presets
+
+A preset never contains a plugin, its settings or its permissions.
+
+- **Your own presets** remember where your plugins' bar modules, menu buttons and widgets were. Applying one does not install, remove, turn on or turn off any plugin. The place of a plugin you no longer have stays empty.
+- **Shared and exported presets** leave out everything that belongs to a plugin. The preview picture is a photo of the setup, so plugins can still be visible in it.
+- **A preset from someone else** replaces your bar and widgets, as always. Your plugins stay installed, and their modules are back under **Available**.
 
 ## When a plugin is revoked
 

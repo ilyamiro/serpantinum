@@ -1,5 +1,7 @@
 .pragma library
 
+const PLUGIN_REF = /^p:[a-z0-9-]+(\.[a-z0-9-]+)+\//;
+
 function isPlainObject(value) {
     return Object.prototype.toString.call(value) === "[object Object]";
 }
@@ -34,7 +36,7 @@ function makeContext(allowlist, gated) {
 
 function walk(value, path, depth, ctx) {
     if (depth > ctx.maxDepth) return undefined;
-    if (typeof value === "string") return value.length > ctx.maxString ? undefined : value;
+    if (typeof value === "string") return value.length > ctx.maxString || PLUGIN_REF.test(value) ? undefined : value;
     if (typeof value === "boolean") return value;
     if (typeof value === "number") return isFinite(value) ? value : undefined;
     if (Array.isArray(value)) {
@@ -51,7 +53,7 @@ function walk(value, path, depth, ctx) {
     let keys = Object.keys(value);
     for (let i = 0; i < keys.length; i++) {
         let key = keys[i];
-        if (key === "__proto__" || ctx.keyPattern.test(key)) continue;
+        if (key === "__proto__" || ctx.keyPattern.test(key) || PLUGIN_REF.test(key)) continue;
         let childPath = path === "" ? key : path + "." + key;
         let child = value[key];
         if (ctx.gated) {

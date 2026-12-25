@@ -171,6 +171,8 @@ Item {
             }
             if (dst[key] === undefined) dst[key] = src[key];
         }
+        delete result.plugins;
+        if (current.plugins !== undefined) result.plugins = JSON.parse(JSON.stringify(current.plugins));
         return result;
     }
 

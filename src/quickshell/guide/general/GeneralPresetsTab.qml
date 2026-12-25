@@ -140,8 +140,9 @@ GuideTab {
     property var pendingRuns: []
     readonly property bool lockLayoutLoaded: LockLayoutStore.loaded
 
-    readonly property string stripSettingsFilter: "del(.general.location, .general.avatarPath, .notifications.soundFile, .notifications.emptyGraphicPath, .wallpaperDir, .wallpaper_dir, .screenshotDir)"
-    readonly property string stripPresetFilter: "del(.wallpapers) | if (.settings | type) == \"object\" then .settings |= " + stripSettingsFilter + " else . end"
+    readonly property string stripSettingsFilter: "del(.general.location, .general.avatarPath, .notifications.soundFile, .notifications.emptyGraphicPath, .wallpaperDir, .wallpaper_dir, .screenshotDir, .plugins)"
+    readonly property string stripPluginsFilter: "def ref: type == \"string\" and test(\"^p:[a-z0-9-]+([.][a-z0-9-]+)+/\"); walk(if type == \"array\" then map(select((ref or (type == \"object\" and (.type | ref))) | not)) elif type == \"object\" then with_entries(select(.key | ref | not)) else . end)"
+    readonly property string stripPresetFilter: "del(.wallpapers) | if (.settings | type) == \"object\" then .settings |= " + stripSettingsFilter + " else . end | " + stripPluginsFilter
 
     function startProcessRun(run) {
         if (destroyed) return;
@@ -625,6 +626,7 @@ GuideTab {
             settings: JSON.parse(JSON.stringify(Config.rawSettings || {})),
             wallpapers: Object.assign({}, Wallpaper.screenWallpaperPaths)
         };
+        delete payload.settings.plugins;
         if (lockLayoutLoaded) payload.lockscreen = LockLayoutStore.toData();
         abortCapture(id);
         let gen = captureGen[id];

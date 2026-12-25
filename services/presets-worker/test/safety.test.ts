@@ -27,6 +27,15 @@ describe("sanitize", () => {
     expect(sanitizeWidgets([{ type: "clock", wX: null, a: { b: null } }])).toEqual([{ type: "clock" }]);
   });
 
+  it("leaves out everything that belongs to a plugin", () => {
+    const settings = {
+      plugins: { "a.cat": { enabled: true, settings: { apiKey: "x" } } },
+      bar: { modules: { left: ["left", "p:a.cat/whiskas", ["p:a.cat/paw", "clock"]] }, menuItems: ["settings", "p:a.cat/open"], moduleStyles: { "p:a.cat/whiskas": "dot" } },
+    };
+    expect(sanitize(settings)).toEqual({ bar: { modules: { left: ["left", ["clock"]] }, menuItems: ["settings"] } });
+    expect(sanitizeWidgets([{ type: "p:a.cat/bed", wX: 1 }, { type: "text", text: "p: hello" }])).toEqual([{ type: "text", text: "p: hello" }]);
+  });
+
   it("strips top-level sections that are not allowed", () => {
     const out = sanitize({
       general: { language: "en" },
