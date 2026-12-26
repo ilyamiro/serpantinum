@@ -136,54 +136,6 @@ GuideTab {
         let hide = selectedId === id;
         pickedId = id;
         deselected = hide;
-        detailsHide.stop();
-        if (hide) {
-            hideDetails();
-        } else {
-            pluginDetails.reveal = 1;
-            Qt.callLater(showDetails);
-        }
-    }
-
-    function hideDetails() {
-        detailsScroll.stop();
-        let remaining = pluginsFlick.contentHeight - pluginDetails.height - pluginsCol.spacing;
-        hideScroll.to = Math.max(0, Math.min(pluginsFlick.contentY, remaining - pluginsFlick.height));
-        detailsHide.start();
-    }
-
-    function showDetails() {
-        detailsScroll.stop();
-        detailsScroll.to = Math.max(0, Math.min(pluginDetails.y, pluginsFlick.contentHeight - pluginsFlick.height));
-        detailsScroll.start();
-    }
-
-    NumberAnimation {
-        id: detailsScroll
-        target: pluginsFlick
-        property: "contentY"
-        duration: 250
-        easing.type: Easing.OutCubic
-    }
-
-    ParallelAnimation {
-        id: detailsHide
-
-        NumberAnimation {
-            id: hideScroll
-            target: pluginsFlick
-            property: "contentY"
-            duration: 250
-            easing.type: Easing.OutCubic
-        }
-
-        NumberAnimation {
-            target: pluginDetails
-            property: "reveal"
-            to: 0
-            duration: 250
-            easing.type: Easing.OutCubic
-        }
     }
 
     function dismissError() {
@@ -207,7 +159,6 @@ GuideTab {
         anchors.bottomMargin: rootObj.s(8)
         contentWidth: width
         contentHeight: pluginsCol.implicitHeight
-        onContentHeightChanged: if (detailsScroll.running) pluginsTabRoot.showDetails()
         clip: true
         boundsBehavior: Flickable.StopAtBounds
 
@@ -575,8 +526,8 @@ GuideTab {
             }
 
             PluginDetails {
-                id: pluginDetails
-                property real reveal: 1
+                property real reveal: pluginsTabRoot.deselected ? 0 : 1
+                Behavior on reveal { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
                 Layout.fillWidth: true
                 Layout.preferredHeight: implicitHeight * reveal
                 Layout.bottomMargin: -pluginsCol.spacing * (1 - reveal)
