@@ -1,3 +1,132 @@
+### 2.8.0
+
+- fix(nix): provide git for the serpantinum-core tests
+- Merge branch 'feat/plugins'
+- docs(plugins): keep only the submission guide in the marketplace readme
+- feat(whatsnew): add 2.8.0 release notes
+- chore(nix): update flake inputs
+- chore: pin serpantinum-core 0.13.1
+- Merge branch 'master' into feat/plugins
+- fix(plugins): use the same gap between all rows of the plugin details
+- fix(plugins): keep the quick actions panel open while typing in a plugin tab
+- feat(plugins): offer the shell's number selector to plugins
+- fix(plugins): keep quick action tabs upright on the right, top and bottom edges
+- feat(screenshot): add quality and frame rate options for screen recordings
+- feat(screenshot): attach the tool panels to the toolbar like the widget toolbar's drawer
+- chore(plugins): check marketplace plugins with core 0.13.1
+- feat(screenshot): group drawing tools into menus with a size slider and use the draw widget's color picker
+- feat(screenshot): draw on captures inside the overlay instead of Satty and slim the toolbar to one row
+- fix(website): make the changelog plugin pass the type check
+- fix(plugins): show names from plugins and presets as plain text
+- fix(plugins): run every maintainer command when several are sent at once
+- fix(plugins): check for revoked plugins when the computer gets back online
+- fix(plugins): follow logs with -f and write the log of plugins that log often
+- fix(cli): fail when a plugin call fails and say only once that a plugin is not valid
+- fix(plugins): keep off and removed plugins out of layouts, presets and the widget editor, and notice recreated linked folders
+- fix(launcher): stay open on unrelated settings writes and skip plugin results without a title
+- fix(lock): hold shell reloads until the screen is unlocked
+- fix(plugins): do not list an approved plugin's older commit as left out
+- fix(plugins): take a removed or switched off plugin out of the layout and put it back where it was when it returns
+- fix(plugins): say when only one version of a plugin was revoked
+- fix(settings): stop two settings writes at once from corrupting settings.json
+- feat(website): show the plugins of a preset with their previews
+- feat(presets): shared presets name the marketplace plugins they were made with
+- feat(presets): bring plugins back with your own presets and name the ones that are gone
+- fix(plugins): let the running shell apply plugin commands so a busy plugin cannot undo them
+- fix(plugins): name bar modules after their plugin, save on reload and repair controls in windows and on cards
+- docs(plugins): correct input saving, ipcCall results, unloading and IPC limits
+- fix(plugins): refuse to revoke an unknown plugin and survive odd translation files in the registry bot
+- fix(presets): keep plugins out of presets and leave them alone when one is applied
+- fix(settings): stop two settings writes at once from corrupting settings.json
+- docs(plugins): describe using plugins, every command and the whole pipeline
+- fix(registry): keep pending updates visible after a revoke or partial approval, and document the bot
+- fix(plugins): fetch a fresh marketplace list when installing or checking for updates, and always show install errors
+- feat(plugins): reload after installs and updates, add launcher tabs, move browsing to the website and rework plugin settings
+- docs(plugins): cover launcher tabs, full-screen windows, reloads and the website marketplace
+- feat(website): add the plugin marketplace
+- feat(plugins): look for plugin updates daily and approve several at once
+- chore: merge master into feat/plugins
+- fix(bar): never scroll away the configured number of workspaces (#744)
+- fix(bar): scroll the workspaces module instead of overlapping when the bar runs out of space (#744)
+- chore(install): require Ski 0.7.15
+- chore(aur): bundle Ski 0.7.15
+- fix: clearer plugin update count text
+- feat: plugin preview tiles and structured plugin settings
+- feat: plugin previews, update permission prompts, plugin settings polish and docs
+- feat: reviewed plugin marketplace, install popup and plugin hooks (work in progress)
+- chore: merge master into feat/plugins
+- perf(workspaces): size morph steps by how far the outline really moves
+- perf(bar): end system monitor gauge animations once further frames are invisible
+- perf(bar): update the Prism focus shader 30 times a second instead of every frame
+- perf(bar): keep the Material clock width fixed so seconds stop re-animating the bar
+- refactor(widgets): refresh the GitHub widget once after it loads instead of tracking the desktop
+- fix(widgets): refresh the GitHub widget when it comes into view with data over an hour old
+- refactor(bar): drop the dot style of the privacy indicator
+- feat(bar): style and accent color settings for the privacy indicator
+- feat(bar): privacy indicator module showing which apps use the camera and microphone (#741)
+- fix(apps): resolve app icons given as absolute paths
+- chore(nix): update flake inputs
+- fix(nix): install the serpantinum package from the NixOS module
+- fix(dock): show the default apps when none are saved and start without a settings file
+- fix(files): support special characters in wallpaper, avatar, font and lyrics file names
+- fix(lock): reset the lock panel to its real default size
+- fix(theme): skip broken theme files instead of losing the whole list
+- fix(media): keep the original cover as a fallback and stop looping failed sounds
+- test(install): update outdated expectations
+- fix(wellbeing): follow the chosen time format
+- fix(wallpaper): show search errors instead of an empty result
+- fix(launcher): run whole commands with shell operators inside the terminal
+- fix(quickactions): correct number parsing and note formatting, keep unreadable notes
+- fix(weather): honor the chosen unit and drop cancelled government warnings
+- fix(compositor): switch workspaces on the right monitor in Niri and Mango
+- fix(network): translate connection labels, hide unknown battery and correct airplane mode; report a full battery below 100%
+- fix(screenshot): correct recording volumes, missing option values and ImageMagick 7 cropping
+- fix(session): log out of only the current session and suspend again after waking
+- fix(notifications): stop dropping bursts, show updated text and use the right icon
+- fix(settings): keep unreadable settings, large settings and symlinked settings files safe when saving
+- fix(presets): ignore and clean up presets left half-downloaded by an interrupted install
+- fix(ui): preserve antialiased edges on avatars and music artwork (#739)
+- fix(lyrics): stop every second line from jumping after the view is reopened
+- fix(lock): center the keyboard button on the default lock screen when there is no battery
+- perf(bar): create the module blur only when it is shown (#705)
+- perf(quickactions): keep notes layout fixed while the panel animates (#599)
+- fix(ski): install D-Bus activation files without crossfs tee (#669)
+- fix(bar): count workspaces per monitor block when numbering per monitor (#699)
+- fix(focus): show the live window title on Hyprland instead of the initial one (#709)
+- fix(polkit): keep the authentication prompt open on outside clicks (#731)
+- fix(presets): only stop stalled preset downloads instead of slow ones
+- style(presets): make the header icon in the preset install popup static
+- feat(presets): show download progress in the preset install popup
+- style(osd): replace the sideways title in the vertical OSD with a longer switch
+- feat(osd): show caps lock, num lock, airplane mode and keyboard layout in the vertical OSD
+- feat(i18n): describe the temperature slider as night warmth in auto mode in every language
+- feat(gamma): keep the temperature slider visible in auto mode so the night temperature can be adjusted
+- Merge pull request #736 from Claniel/fix/gamma-auto-night-temperature
+- feat(theme): show a compact Serpantinum logo in the fastfetch theme
+- fix(gamma): use the temperature slider as the night temperature in auto mode
+- fix(logout): run exit.sh in its own systemd scope so stopping the session target no longer kills it before the compositor exits
+- fix(bar): show bluetooth module whenever an adapter exists instead of hiding it on desktops
+- chore: drop codebase-memory from gitignore
+- feat(presets): delete user presets on ban and add admin ban UI
+- fix(presets): apply system presets from the loaded list so Qt 6.12 keeps their widgets and lockscreen
+- fix(guide): keep the bar's selected monitors on Qt 6.12 instead of resetting to all
+- fix(compositor): pass core state as JSON text so Qt 6.12 keeps Sway, Mango and Umbriel window lists
+- fix(guide): save dragged menu buttons and sysmon stats as arrays so the order doesn't reset
+- chore(install): require Ski 0.7.14
+- chore(aur): bundle Ski 0.7.14
+- chore(install): require Ski 0.7.13
+- chore(aur): bundle Ski 0.7.13
+- perf(lock): start PAM after the intro animation so its fork doesn't stutter the lock animation
+- fix(network): keep the core shadow enabled while it fades so power-off doesn't crop it into a square
+- fix(presets): quote preset link handler Exec arguments only when needed so openers that keep the quotes can run it (#728)
+- style(calendar): remove the floating background blobs from the calendar popup
+- style(calendar): remove the big background weather icon from the calendar popup
+- style(network): remove the floating background orbs from the network popup
+- chore: update flake.lock
+- fix(theme): fill in the empty Nightfox theme with its upstream palette
+- fix(lock): scale text widgets by height so a wider battery label doesn't shrink them
+- fix(theme): give terminals the theme's real ANSI hues instead of Material roles (#721)
+
 ### 2.7.4
 
 - feat(whatsnew): add 2.7.4 release notes
