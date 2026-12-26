@@ -89,7 +89,7 @@ Rectangle {
         rootObj: root.rootObj
         searchable: false
         wrapText: true
-        bottomSpacing: root.s(6)
+        bottomSpacing: 0
         baseColor: Qt.alpha(ThemeBackend.surface1, 0.35)
     }
 
@@ -333,7 +333,6 @@ Rectangle {
 
         DetailRow {
             visible: root.info !== null
-            Layout.topMargin: root.s(10)
             icon: "󰀄"
             title: root.info ? root.info.authors.join(", ") : ""
             description: root.origin
@@ -352,7 +351,6 @@ Rectangle {
 
         Flow {
             Layout.fillWidth: true
-            Layout.topMargin: root.s(6)
             layoutDirection: I18n.layoutDirection
             spacing: root.s(6)
 
