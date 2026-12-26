@@ -240,8 +240,16 @@ QtObject {
         }
     }
 
+    property bool sessionLocked: false
+    property bool reloadPending: false
+
+    onSessionLockedChanged: {
+        if (!sessionLocked && reloadPending) Qt.callLater(reload);
+    }
+
     function reload() {
-        Quickshell.reload(true);
+        reloadPending = sessionLocked;
+        if (!sessionLocked) Quickshell.reload(true);
     }
 
     function clearNotifications() {

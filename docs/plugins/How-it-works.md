@@ -44,7 +44,7 @@ The terminal takes the same steps. An unchecked plugin skips the list, not the c
 
 ## 3. Loading
 
-After an install or an update the shell reloads itself, the way your reload shortcut does, so that no old code stays in memory. Your settings are saved first. The notification after it says what was installed or updated.
+After an install or an update the shell reloads itself, the way your reload shortcut does, so that no old code stays in memory. Your settings are saved first. The notification after it says what was installed or updated. If the screen is locked, the reload waits until you unlock it.
 
 At every start the shell reads the lock file and the manifests, and loads each plugin that:
 
