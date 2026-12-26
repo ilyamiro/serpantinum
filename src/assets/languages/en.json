@@ -3363,9 +3363,10 @@
     "title": "What's new",
     "exit": "Exit",
     "notes": {
-      "cli_timers": "Timer, stopwatch and Pomodoro commands in the CLI",
-      "cli_help": "Translated --help for every serpantinum command",
-      "bangla": "Bangla translation",
+      "plugins": "Plugins: add bar modules, widgets and more from the marketplace on serpantinum.dev",
+      "draw": "Draw on screenshots right in the overlay",
+      "recording": "Quality and frame rate options for screen recordings",
+      "privacy": "Privacy indicator: see which apps use your camera or microphone",
       "fixes": "Bug fixes and performance improvements"
     },
     "christmas": {

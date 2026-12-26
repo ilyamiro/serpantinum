@@ -3364,9 +3364,10 @@
     "title": "Was ist neu",
     "exit": "Beenden",
     "notes": {
-      "cli_timers": "Timer-, Stoppuhr- und Pomodoro-Befehle in der CLI",
-      "cli_help": "Übersetztes --help für jeden serpantinum-Befehl",
-      "bangla": "Bengalische Übersetzung",
+      "plugins": "Plugins: Leistenmodule, Widgets und mehr aus dem Marktplatz auf serpantinum.dev",
+      "draw": "Direkt beim Aufnehmen auf Screenshots zeichnen",
+      "recording": "Qualität und Bildrate für Bildschirmaufnahmen wählbar",
+      "privacy": "Datenschutzanzeige: sehen, welche Apps Kamera oder Mikrofon nutzen",
       "fixes": "Fehlerbehebungen und Leistungsverbesserungen"
     },
     "christmas": {

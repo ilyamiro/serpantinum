@@ -3364,9 +3364,10 @@
     "title": "Novedades",
     "exit": "Salir",
     "notes": {
-      "cli_timers": "Comandos de temporizador, cronómetro y Pomodoro en la CLI",
-      "cli_help": "--help traducido para cada comando de serpantinum",
-      "bangla": "Traducción al bengalí",
+      "plugins": "Plugins: añade módulos de barra, widgets y más desde el catálogo de serpantinum.dev",
+      "draw": "Dibuja en las capturas mientras las haces",
+      "recording": "Opciones de calidad y fotogramas por segundo para grabar la pantalla",
+      "privacy": "Indicador de privacidad: mira qué aplicaciones usan la cámara o el micrófono",
       "fixes": "Corrección de errores y mejoras de rendimiento"
     },
     "christmas": {

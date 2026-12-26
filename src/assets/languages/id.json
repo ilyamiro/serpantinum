@@ -3363,9 +3363,10 @@
     "title": "Yang baru",
     "exit": "Keluar",
     "notes": {
-      "cli_timers": "Perintah timer, stopwatch, dan Pomodoro di CLI",
-      "cli_help": "--help terjemahan untuk setiap perintah serpantinum",
-      "bangla": "Terjemahan bahasa Bengali",
+      "plugins": "Plugin: tambahkan modul bar, widget, dan lainnya dari marketplace di serpantinum.dev",
+      "draw": "Gambar langsung di tangkapan layar saat mengambilnya",
+      "recording": "Pilihan kualitas dan frame rate untuk rekaman layar",
+      "privacy": "Indikator privasi: lihat aplikasi yang memakai kamera atau mikrofon",
       "fixes": "Perbaikan bug dan peningkatan performa"
     },
     "christmas": {

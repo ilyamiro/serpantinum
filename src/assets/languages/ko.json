@@ -3363,9 +3363,10 @@
     "title": "새로운 기능",
     "exit": "나가기",
     "notes": {
-      "cli_timers": "CLI에 타이머, 스톱워치, 뽀모도로 명령 추가",
-      "cli_help": "모든 serpantinum 명령의 --help 번역",
-      "bangla": "벵골어 번역",
+      "plugins": "플러그인: serpantinum.dev 마켓플레이스에서 바 모듈, 위젯 등을 추가하세요",
+      "draw": "스크린샷을 찍으면서 바로 그리기",
+      "recording": "화면 녹화의 품질 및 프레임 속도 옵션",
+      "privacy": "개인정보 표시기: 카메라나 마이크를 사용하는 앱 확인",
       "fixes": "버그 수정 및 성능 개선"
     },
     "christmas": {

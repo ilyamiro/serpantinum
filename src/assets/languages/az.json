@@ -3363,9 +3363,10 @@
     "title": "Yeniliklər",
     "exit": "Çıx",
     "notes": {
-      "cli_timers": "CLI-da taymer, saniyəölçən və Pomodoro əmrləri",
-      "cli_help": "Hər serpantinum əmri üçün tərcümə olunmuş --help",
-      "bangla": "Benqal dilinə tərcümə",
+      "plugins": "Plaginlər: serpantinum.dev saytındakı mağazadan panel modulları, vidjetlər və daha çoxunu əlavə edin",
+      "draw": "Ekran görüntüsünün üzərində birbaşa çəkin",
+      "recording": "Ekran yazıları üçün keyfiyyət və kadr tezliyi seçimləri",
+      "privacy": "Məxfilik göstəricisi: hansı tətbiqlərin kamera və ya mikrofondan istifadə etdiyini görün",
       "fixes": "Xəta düzəlişləri və performans təkmilləşdirmələri"
     },
     "christmas": {

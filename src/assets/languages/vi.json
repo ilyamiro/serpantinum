@@ -3363,9 +3363,10 @@
     "title": "Có gì mới",
     "exit": "Thoát",
     "notes": {
-      "cli_timers": "Lệnh hẹn giờ, bấm giờ và Pomodoro trong CLI",
-      "cli_help": "--help được dịch cho mọi lệnh serpantinum",
-      "bangla": "Bản dịch tiếng Bengal",
+      "plugins": "Plugin: thêm mô-đun thanh, widget và nhiều thứ khác từ kho trên serpantinum.dev",
+      "draw": "Vẽ lên ảnh chụp màn hình ngay khi chụp",
+      "recording": "Tùy chọn chất lượng và tốc độ khung hình khi quay màn hình",
+      "privacy": "Chỉ báo quyền riêng tư: xem ứng dụng nào đang dùng camera hoặc micro",
       "fixes": "Sửa lỗi và cải thiện hiệu năng"
     },
     "christmas": {

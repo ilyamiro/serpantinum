@@ -3363,9 +3363,10 @@
     "title": "Novità",
     "exit": "Esci",
     "notes": {
-      "cli_timers": "Comandi timer, cronometro e Pomodoro nella CLI",
-      "cli_help": "--help tradotto per ogni comando serpantinum",
-      "bangla": "Traduzione in bengalese",
+      "plugins": "Plugin: aggiungi moduli della barra, widget e altro dal marketplace su serpantinum.dev",
+      "draw": "Disegna sugli screenshot mentre li fai",
+      "recording": "Opzioni di qualità e fotogrammi al secondo per le registrazioni dello schermo",
+      "privacy": "Indicatore della privacy: scopri quali app usano la fotocamera o il microfono",
       "fixes": "Correzioni di bug e miglioramenti delle prestazioni"
     },
     "christmas": {

@@ -3363,9 +3363,10 @@
     "title": "Wat is er nieuw",
     "exit": "Afsluiten",
     "notes": {
-      "cli_timers": "Timer-, stopwatch- en Pomodoro-commando's in de CLI",
-      "cli_help": "Vertaalde --help voor elk serpantinum-commando",
-      "bangla": "Bengaalse vertaling",
+      "plugins": "Plug-ins: voeg balkmodules, widgets en meer toe vanuit de marktplaats op serpantinum.dev",
+      "draw": "Teken direct op screenshots tijdens het maken",
+      "recording": "Opties voor kwaliteit en framesnelheid van schermopnamen",
+      "privacy": "Privacy-indicator: zie welke apps je camera of microfoon gebruiken",
       "fixes": "Bugfixes en prestatieverbeteringen"
     },
     "christmas": {

@@ -3363,9 +3363,10 @@
     "title": "Što je novo",
     "exit": "Izlaz",
     "notes": {
-      "cli_timers": "Naredbe za mjerač vremena, štopericu i Pomodoro u CLI-ju",
-      "cli_help": "Prevedeni --help za svaku serpantinum naredbu",
-      "bangla": "Prijevod na bengalski",
+      "plugins": "Dodaci: dodajte module trake, widgete i još mnogo toga iz trgovine na serpantinum.dev",
+      "draw": "Crtajte po snimkama zaslona već pri snimanju",
+      "recording": "Opcije kvalitete i broja sličica za snimanje zaslona",
+      "privacy": "Pokazatelj privatnosti: vidite koje aplikacije koriste kameru ili mikrofon",
       "fixes": "Ispravci grešaka i poboljšanja performansi"
     },
     "christmas": {

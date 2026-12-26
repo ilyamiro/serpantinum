@@ -3363,9 +3363,10 @@
     "title": "Yenilikler",
     "exit": "Çık",
     "notes": {
-      "cli_timers": "CLI'da zamanlayıcı, kronometre ve Pomodoro komutları",
-      "cli_help": "Her serpantinum komutu için çevrilmiş --help",
-      "bangla": "Bengalce çeviri",
+      "plugins": "Eklentiler: serpantinum.dev'deki mağazadan çubuk modülleri, widget'lar ve daha fazlasını ekleyin",
+      "draw": "Ekran görüntüsünü alırken üzerine çizin",
+      "recording": "Ekran kayıtları için kalite ve kare hızı seçenekleri",
+      "privacy": "Gizlilik göstergesi: hangi uygulamaların kamera veya mikrofonu kullandığını görün",
       "fixes": "Hata düzeltmeleri ve performans iyileştirmeleri"
     },
     "christmas": {
