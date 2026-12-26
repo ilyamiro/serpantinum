@@ -34,7 +34,7 @@ install=serpantinum.install
 _skiver=0.7.15
 _audiover=0.4.2
 _gammaver=0.7.1
-_corever=0.12.0
+_corever=0.13.1
 source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz"
         "ski-$_skiver-x86_64-linux.tar.gz::https://github.com/ilyamiro/Ski/releases/download/v$_skiver/ski-$_skiver-x86_64-linux.tar.gz"
         "serpantinum-audio-$_audiover-x86_64-linux.tar.gz::https://github.com/ilyamiro/serpantinum-audio/releases/download/v$_audiover/serpantinum-audio-$_audiover-x86_64-linux.tar.gz"
@@ -44,7 +44,7 @@ sha256sums=('63dde78567668c0882b6da28f5f310179f2ccb21991dbd136551c6ae473f08d6'
             'c3b245fc8217a8f5d8ade4926f7d0ffcd78b7dd73ba7c137a00c98e679cb0e54'
             'f7088df94572338631697394c255360ac0e2b3254e984011c0627334ccc9bbd1'
             '55e52fcb891f26c33795d7c84a8f8cb3a609f78a2682fc0ccbc0c1d6ca6baf7f'
-            'a9e4824c72742fef992517d269eff292c9d26f1e7f9f45dee49203b3a9985d3a')
+            '555fce3ed8b9c954a8de11986b89755bbfbec5cbeb65f9fbb97e7a7d2b988b92')
 
 package() {
     cd "$pkgname-$pkgver"
