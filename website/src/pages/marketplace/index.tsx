@@ -136,9 +136,6 @@ export default function Marketplace(): ReactNode {
         <div className={styles.header}>
           <div>
             <h1 className={styles.title}>Plugins</h1>
-            <p className={styles.subtitle}>
-              Every plugin here was read by hand, and you install exactly the version that was read.
-            </p>
           </div>
           <Link to="/plugins/getting-started" className={styles.button}>
             Make a plugin
