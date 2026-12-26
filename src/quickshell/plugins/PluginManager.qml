@@ -7,6 +7,7 @@ import "../bar"
 import "../widgets"
 import "../WindowRegistry.js" as WindowRegistry
 import "Permissions.js" as Permissions
+import "PluginPlaces.js" as Places
 import "PluginUtil.js" as Util
 
 Singleton {
@@ -42,6 +43,7 @@ Singleton {
     property bool _rediscover: false
     property bool _discovered: false
     property var _reloadNote: null
+    property string _widgetPlacesSig: ""
     property string _updateError: ""
     property bool _reconciling: false
     property bool _reconcileAgain: false
@@ -650,6 +652,29 @@ Singleton {
         } while (_reconcileAgain);
         _syncWatcher();
         _reconciling = false;
+        Qt.callLater(_syncPlaces);
+    }
+
+    function _syncPlaces() {
+        if (!_discovered || !Config.dataReady || safeMode) return;
+        let known = { "barModules": [], "menuItems": [], "widgets": [] };
+        for (let id of Object.keys(_entries).sort()) {
+            if (!_wanted(id)) continue;
+            for (let kind in known) known[kind] = known[kind].concat(_entries[id].contributes[kind].map(x => "p:" + id + "/" + x.id));
+        }
+
+        let places = {};
+        try { places = JSON.parse(placesFile.text()); } catch (e) {}
+        let bar = Config.getSetting("bar", {});
+        let synced = Places.sync(bar, places, known.barModules.concat(known.menuItems));
+        if (JSON.stringify(synced.places) !== JSON.stringify(places)) placesFile.setText(JSON.stringify(synced.places));
+        if (JSON.stringify(synced.bar) !== JSON.stringify(bar)) Config.setSetting("bar", synced.bar);
+
+        let sig = JSON.stringify(known.widgets);
+        if (sig === _widgetPlacesSig || widgetPlacesProc.running) return;
+        _widgetPlacesSig = sig;
+        widgetPlacesProc.command = ["bash", Util.localPath(Qt.resolvedUrl("widget_places.sh")), Caching.getStateDir("widgets"), Caching.pluginWidgetPlaces, sig];
+        widgetPlacesProc.running = true;
     }
 
     function _problem(id, text) {
@@ -1275,6 +1300,19 @@ Singleton {
                 root.discover();
             }
         }
+    }
+
+    FileView {
+        id: placesFile
+        path: Caching.pluginPlaces
+        blockLoading: true
+        blockWrites: true
+        printErrors: false
+    }
+
+    Process {
+        id: widgetPlacesProc
+        onExited: root._syncPlaces()
     }
 
     Process {

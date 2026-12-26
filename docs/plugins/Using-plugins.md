@@ -119,7 +119,7 @@ If a new version asks for a permission the old one did not have, it is never ins
 
 These work at once, without a reload.
 
-**Remove** deletes the plugin, its cache, its settings and your permission choices. Files it saved for itself stay, so that a later install finds them. **Remove with data** deletes those too. If it was on your bar or desktop, its place is remembered, and it comes back there if you install it again.
+**Remove** deletes the plugin, its cache, its settings and your permission choices. Files it saved for itself stay, so that a later install finds them. **Remove with data** deletes those too. Its bar modules, menu buttons and widgets leave your layout at once, and nothing of them stays in **Settings → Bar**. The shell remembers where they were, and puts them back there if you install the plugin again. Switching a plugin off and on works the same way.
 
 A plugin from Nix is removed in your Nix configuration.
 

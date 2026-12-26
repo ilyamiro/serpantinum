@@ -80,6 +80,8 @@ QtObject {
 
     readonly property string pluginsDir: xdgDataHome + "/serpantinum/plugins"
     readonly property string pluginsLock: xdgStateHome + "/serpantinum/plugins.lock.json"
+    readonly property string pluginPlaces: xdgStateHome + "/serpantinum/plugin-places.json"
+    readonly property string pluginWidgetPlaces: xdgStateHome + "/serpantinum/plugin-widget-places.json"
     readonly property string pluginsNixLock: xdgConfigHome + "/serpantinum/plugins.nix.json"
     readonly property string pluginsStaging: xdgCacheHome + "/serpantinum/plugin-staging"
     readonly property string pluginDataRoot: xdgDataHome + "/serpantinum/plugin-data"
