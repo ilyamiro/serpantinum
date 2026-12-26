@@ -27,7 +27,7 @@ You work with comments. Only comments from the owner of this repository count, a
 
 The commit is part of the command on purpose: an issue that is edited while you read it cannot change what you approve.
 
-Wait for the bot's answer before you send the next command. GitHub keeps only one command waiting and drops older ones.
+You can send several commands in a row. The bot runs them one after another.
 
 ### New plugins
 

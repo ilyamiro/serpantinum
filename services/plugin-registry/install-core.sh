@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-version="0.13.0"
+version="0.13.1"
 archive="serpantinum-core-$version-x86_64-linux.tar.gz"
 
 mkdir -p .core
