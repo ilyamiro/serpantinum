@@ -43,6 +43,10 @@ ShellOverlayWindow {
             root.isColorPickerMode = false;
             return true;
         }
+        if (root.toolMenu !== "") {
+            root.closeToolMenu();
+            return true;
+        }
         if (annotations.editingText) {
             annotations.commitText();
             return true;
@@ -309,7 +313,7 @@ ShellOverlayWindow {
         root.isMaximized = false;
         micDropdown.showMenu = false;
         backendDropdown.showMenu = false;
-        styleDropdown.showMenu = false;
+        root.closeToolMenu();
         deskAudio.sliderOpen = false;
         micAudio.sliderOpen = false;
     }
@@ -319,6 +323,7 @@ ShellOverlayWindow {
         root.isColorPickerMode = false;
         root.pendingColorPicker = false;
         annotations.reset();
+        root.closeToolMenu();
         videoModeFile.setText((root.isVideoMode ? "true" : "false") + "\n");
 
         root.isMaximized = false;
@@ -618,7 +623,7 @@ ShellOverlayWindow {
 
     Shortcut {
         sequence: "Return"
-        enabled: !annotations.editingText
+        enabled: !root.typing
         onActivated: {
             if (root.isColorPickerMode) {
                 colorPickerOverlay.pickCurrent(false);
@@ -629,7 +634,7 @@ ShellOverlayWindow {
     }
     Shortcut {
         sequence: "Space"
-        enabled: !annotations.editingText
+        enabled: !root.typing
         onActivated: {
             if (root.isColorPickerMode) {
                 colorPickerOverlay.pickCurrent(false);
@@ -638,7 +643,7 @@ ShellOverlayWindow {
     }
     Shortcut {
         sequence: "Tab"
-        enabled: !annotations.editingText
+        enabled: !root.typing
         onActivated: {
             if (root.isColorPickerMode) {
                 colorPickerOverlay.cycleFormat(1);
@@ -649,7 +654,7 @@ ShellOverlayWindow {
     }
     Shortcut {
         sequences: ["Backtab", "Shift+Tab"]
-        enabled: !annotations.editingText
+        enabled: !root.typing
         onActivated: {
             if (root.isColorPickerMode) {
                 colorPickerOverlay.cycleFormat(-1);
@@ -660,7 +665,7 @@ ShellOverlayWindow {
     }
     Shortcut {
         sequence: "Left"
-        enabled: !annotations.editingText
+        enabled: !root.typing
         onActivated: {
             if (root.isColorPickerMode) {
                 colorPickerOverlay.cycleFormat(-1);
@@ -671,7 +676,7 @@ ShellOverlayWindow {
     }
     Shortcut {
         sequence: "Right"
-        enabled: !annotations.editingText
+        enabled: !root.typing
         onActivated: {
             if (root.isColorPickerMode) {
                 colorPickerOverlay.cycleFormat(1);
@@ -682,14 +687,14 @@ ShellOverlayWindow {
     }
     Shortcut {
         sequence: "F11"
-        enabled: !annotations.editingText
+        enabled: !root.typing
         onActivated: {
             if (!root.isColorPickerMode) root.toggleMaximize();
         }
     }
     Shortcut {
         sequence: "C"
-        enabled: !annotations.editingText
+        enabled: !root.typing
         onActivated: {
             if (!root.isVideoMode && !root.isColorPickerMode && !root.isScanningQr && !root.showQrPopup) {
                 root.enterColorPicker();
@@ -699,40 +704,110 @@ ShellOverlayWindow {
 
     Shortcut {
         sequence: "Ctrl+Z"
-        enabled: root.canAnnotate && !annotations.editingText
+        enabled: root.canAnnotate && !root.typing
         onActivated: annotations.undo()
     }
     Shortcut {
         sequences: ["Ctrl+Y", "Ctrl+Shift+Z"]
-        enabled: root.canAnnotate && !annotations.editingText
+        enabled: root.canAnnotate && !root.typing
         onActivated: annotations.redo()
     }
     Shortcut {
         sequences: ["Delete", "Backspace"]
-        enabled: root.canAnnotate && !annotations.editingText
+        enabled: root.canAnnotate && !root.typing
         onActivated: annotations.removeSelected()
     }
 
     readonly property bool canAnnotate: root.isActive && root.hasSelection && !root.isVideoMode && !root.isColorPickerMode && root.freezeImg !== ""
+    readonly property bool typing: {
+        let item = overlayContent.Window.activeFocusItem;
+        return Boolean(item) && item.cursorPosition !== undefined;
+    }
     readonly property var annotationTools: [
-        { id: "", icon: "󰇀", key: "P" },
-        { id: "brush", icon: "󰏫", key: "B" },
-        { id: "line", icon: "󰕞", key: "I" },
-        { id: "arrow", icon: "󰁜", key: "Z" },
-        { id: "rect", icon: "󰝣", key: "R" },
-        { id: "ellipse", icon: "󰝦", key: "E" },
-        { id: "text", icon: "󰊄", key: "T" },
-        { id: "marker", icon: "󰲡", key: "M" },
-        { id: "highlight", icon: "󰙒", key: "G" },
-        { id: "blur", icon: "󰂵", key: "U" }
+        { id: "", group: "", icon: "󰇀", key: "P" },
+        { id: "brush", group: "pen", icon: "󰏫", key: "B" },
+        { id: "highlight", group: "pen", icon: "󰙒", key: "G" },
+        { id: "arrow", group: "shape", icon: "󰁜", key: "Z" },
+        { id: "line", group: "shape", icon: "󰕞", key: "I" },
+        { id: "rect", group: "shape", icon: "󰝣", key: "R" },
+        { id: "ellipse", group: "shape", icon: "󰝦", key: "E" },
+        { id: "text", group: "text", icon: "󰊄", key: "T" },
+        { id: "marker", group: "text", icon: "󰲡", key: "M" },
+        { id: "blur", group: "blur", icon: "󰂵", key: "U" }
     ]
+    readonly property var activeTool: annotationTools.find(tool => tool.id === annotations.tool)
+    property var groupTools: ({ pen: "brush", shape: "arrow", text: "text", blur: "blur" })
+    property string toolMenu: ""
+
+    onActiveToolChanged: {
+        if (activeTool.id !== "") groupTools = Object.assign({}, groupTools, { [activeTool.group]: activeTool.id });
+        if (toolMenu !== "" && toolMenu !== "color") closeToolMenu();
+    }
+
+    function closeToolMenu() {
+        if (root.toolMenu === "") return;
+        root.toolMenu = "";
+        if (annotations.editingText) annotations.focusText();
+        else overlayContent.forceActiveFocus();
+    }
+
+    function toggleToolMenu(menu) {
+        if (root.toolMenu === menu) root.closeToolMenu();
+        else root.toolMenu = menu;
+    }
+
+    function chooseGroup(group) {
+        if (root.activeTool.group === group) {
+            root.toggleToolMenu(group);
+            return;
+        }
+        annotations.tool = root.groupTools[group];
+        root.toolMenu = group;
+    }
+
+    property var colorPalettes: [
+        {
+            name: "Default",
+            colors: [
+                ThemeBackend.red.toString(),
+                ThemeBackend.peach.toString(),
+                ThemeBackend.yellow.toString(),
+                ThemeBackend.green.toString(),
+                ThemeBackend.sapphire.toString(),
+                ThemeBackend.blue.toString(),
+                ThemeBackend.mauve.toString(),
+                ThemeBackend.text.toString()
+            ]
+        }
+    ]
+
+    FileView {
+        id: palettesFile
+        path: Caching.getStateDir("quickactions") + "/palettes.json"
+        printErrors: false
+        watchChanges: true
+        onFileChanged: reload()
+        onLoaded: {
+            try {
+                let parsed = text().trim() !== "" ? JSON.parse(text()) : null;
+                if (parsed && parsed.length > 0) root.colorPalettes = parsed;
+            } catch (e) { console.warn("Screenshot: parsing palettes failed", e); }
+        }
+    }
+
+    function addPaletteColor(color) {
+        root.colorPalettes = root.colorPalettes.map((palette, index) => index === 0
+            ? Object.assign({}, palette, { colors: palette.colors.concat([color]) })
+            : palette);
+        palettesFile.setText(JSON.stringify(root.colorPalettes) + "\n");
+    }
 
     Instantiator {
         model: root.annotationTools
         delegate: Shortcut {
             required property var modelData
             sequence: modelData.key
-            enabled: root.canAnnotate && !annotations.editingText
+            enabled: root.canAnnotate && !root.typing
             onActivated: annotations.tool = modelData.id
         }
     }
@@ -944,7 +1019,7 @@ ShellOverlayWindow {
             onPressed: (mouse) => {
                 micDropdown.showMenu = false;
                 backendDropdown.showMenu = false;
-                styleDropdown.showMenu = false;
+                root.closeToolMenu();
                 deskAudio.sliderOpen = false;
                 micAudio.sliderOpen = false;
 
@@ -1286,28 +1361,44 @@ ShellOverlayWindow {
             }
 
             Rectangle {
-                id: styleDropdown
-                property bool showMenu: false
+                id: toolPopup
+                property string shownMenu: ""
+                readonly property bool open: root.toolMenu !== ""
+                readonly property bool isColor: shownMenu === "color"
+                readonly property bool isMore: shownMenu === "more"
+                readonly property var choices: root.annotationTools.filter(tool => tool.group === shownMenu)
+                readonly property Item anchorItem: {
+                    if (isColor) return colorWrap;
+                    if (isMore) return moreWrap;
+                    for (let i = 0; i < groupButtons.count; i++) {
+                        let item = groupButtons.itemAt(i);
+                        if (item && item.modelData === shownMenu) return item;
+                    }
+                    return colorWrap;
+                }
+                readonly property real spaceBelow: root.height - toolbar.y - toolbar.height - s(12)
+                readonly property real spaceAbove: toolbar.y - s(12)
+                readonly property real fullHeight: popupContent.height + s(36)
+                readonly property bool below: toolbar.fitsOutsideBottom ? (fullHeight <= spaceBelow || spaceBelow >= spaceAbove) : spaceAbove < fullHeight && spaceBelow > spaceAbove
 
-                width: styleColumn.width + s(20)
-                height: showMenu ? (styleColumn.height + s(20)) : 0
-                x: Math.max(s(8), Math.min(toolbar.width - width - s(8), toolbarRow.x + styleWrap.x + (styleWrap.width / 2) - (width / 2)))
+                Connections {
+                    target: root
+                    function onToolMenuChanged() {
+                        if (root.toolMenu !== "") toolPopup.shownMenu = root.toolMenu;
+                    }
+                }
 
-                anchors.bottom: toolbar.fitsOutsideBottom ? undefined : parent.top
-                anchors.bottomMargin: toolbar.fitsOutsideBottom ? 0 : s(4)
-                anchors.top: toolbar.fitsOutsideBottom ? parent.bottom : undefined
-                anchors.topMargin: toolbar.fitsOutsideBottom ? s(4) : 0
-
+                width: popupContent.width + s(36)
+                height: fullHeight
+                x: Math.max(s(10) - toolbar.x, Math.min(root.width - toolbar.x - width - s(10), toolbarRow.x + anchorItem.x + s(18) - width / 2))
+                y: below ? toolbar.height + s(4) : -height - s(4)
+                z: 50
                 color: ThemeBackend.liquidGlass ? Qt.alpha(ThemeBackend.base, ThemeBackend.elementOpacity) : ThemeBackend.base
                 radius: ThemeBackend.borderRadius
-                z: 50
-                opacity: showMenu ? 1.0 : 0.0
-                clip: true
-
-                Behavior on height { NumberAnimation { duration: 250; easing.type: Easing.OutQuint } }
-                Behavior on opacity { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
-
+                opacity: open ? 1.0 : 0.0
                 visible: opacity > 0
+
+                Behavior on opacity { NumberAnimation { duration: 250; easing.type: Easing.OutExpo } }
 
                 WallpaperBlur {
                     z: -1
@@ -1325,59 +1416,41 @@ ShellOverlayWindow {
                 }
 
                 Column {
-                    id: styleColumn
-                    x: s(10)
-                    y: s(10)
-                    spacing: s(8)
+                    id: popupContent
+                    x: s(18)
+                    y: s(18)
+                    spacing: s(14)
+                    enabled: toolPopup.open
+
+                    Keys.onReturnPressed: root.closeToolMenu()
+                    Keys.onEnterPressed: root.closeToolMenu()
 
                     Row {
-                        spacing: s(4)
+                        visible: toolPopup.choices.length > 1
+                        spacing: s(8)
+
                         Repeater {
-                            model: annotations.palette
-                            delegate: Rectangle {
-                                required property string modelData
-                                readonly property bool chosen: Qt.colorEqual(annotations.strokeColor, modelData)
-                                width: s(28)
-                                height: s(28)
-                                radius: width / 2
-                                color: chosen || swatchMa.containsMouse ? ThemeBackend.surface1 : "transparent"
-
-                                Rectangle {
-                                    anchors.centerIn: parent
-                                    width: s(20)
-                                    height: s(20)
-                                    radius: width / 2
-                                    color: parent.modelData
-                                }
-
-                                MouseArea {
-                                    id: swatchMa
-                                    anchors.fill: parent
-                                    hoverEnabled: true
-                                    cursorShape: Qt.PointingHandCursor
-                                    onClicked: annotations.strokeColor = parent.modelData
-                                }
-                            }
-                        }
-                    }
-
-                    Row {
-                        spacing: s(6)
-                        Repeater {
-                            model: [14, 20, 28]
+                            model: toolPopup.choices
                             delegate: IconButton {
-                                required property int modelData
-                                required property int index
+                                required property var modelData
+                                readonly property bool chosen: annotations.tool === modelData.id
                                 size: s(36)
                                 cornerRadius: ThemeBackend.borderRadius
-                                buttonIcon: "󰝥"
-                                iconFontSize: s(modelData)
-                                accentColor: annotations.sizeIndex === index ? ThemeBackend.surface1 : ThemeBackend.surface0
-                                textColor: annotations.sizeIndex === index ? ThemeBackend.mauve : ThemeBackend.text
-                                onClicked: annotations.sizeIndex = index
+                                buttonIcon: modelData.icon
+                                iconFontSize: s(18)
+                                accentColor: chosen ? ThemeBackend.surface1 : ThemeBackend.surface0
+                                textColor: chosen ? ThemeBackend.mauve : ThemeBackend.text
+                                onClicked: {
+                                    let menu = root.toolMenu;
+                                    annotations.tool = modelData.id;
+                                    root.toolMenu = menu;
+                                }
                             }
                         }
+
                         IconButton {
+                            visible: toolPopup.shownMenu === "shape"
+                            enabled: annotations.tool === "rect" || annotations.tool === "ellipse"
                             size: s(36)
                             cornerRadius: ThemeBackend.borderRadius
                             buttonIcon: "󰉦"
@@ -1386,6 +1459,171 @@ ShellOverlayWindow {
                             textColor: annotations.fillShapes ? ThemeBackend.mauve : ThemeBackend.text
                             onClicked: annotations.fillShapes = !annotations.fillShapes
                         }
+                    }
+
+                    RowLayout {
+                        id: sizeRow
+                        readonly property var range: annotations.sizeRanges[annotations.sizeKey(annotations.tool)]
+                        readonly property real size: annotations.sizes[annotations.sizeKey(annotations.tool)]
+                        readonly property real ratio: (size - range[0]) / (range[1] - range[0])
+                        visible: toolPopup.choices.length > 0
+                        width: s(224)
+                        height: s(32)
+                        spacing: s(14)
+
+                        Rectangle {
+                            Layout.fillWidth: true
+                            height: s(6)
+                            radius: s(3)
+                            color: Qt.alpha(ThemeBackend.text, 0.1)
+
+                            Rectangle {
+                                width: parent.width * sizeRow.ratio
+                                height: parent.height
+                                radius: parent.radius
+                                color: ThemeBackend.mauve
+                            }
+
+                            Rectangle {
+                                width: s(18)
+                                height: s(18)
+                                radius: width / 2
+                                color: ThemeBackend.mauve
+                                x: parent.width * sizeRow.ratio - width / 2
+                                anchors.verticalCenter: parent.verticalCenter
+                            }
+
+                            MouseArea {
+                                anchors.fill: parent
+                                anchors.topMargin: -s(13)
+                                anchors.bottomMargin: -s(13)
+                                cursorShape: Qt.PointingHandCursor
+                                preventStealing: true
+
+                                function updateSize(mouse) {
+                                    annotations.setSize(annotations.tool, sizeRow.range[0] + mouse.x / width * (sizeRow.range[1] - sizeRow.range[0]));
+                                }
+
+                                onPressed: (mouse) => updateSize(mouse)
+                                onPositionChanged: (mouse) => { if (pressed) updateSize(mouse) }
+                            }
+                        }
+
+                        Rectangle {
+                            Layout.preferredWidth: s(40)
+                            Layout.preferredHeight: s(28)
+                            color: ThemeBackend.surface0
+                            radius: ThemeBackend.borderRadius
+
+                            TextInput {
+                                anchors.fill: parent
+                                anchors.margins: s(2)
+                                color: ThemeBackend.text
+                                text: sizeRow.size
+                                font.family: ThemeBackend.fontFamily
+                                font.pixelSize: s(13)
+                                selectByMouse: true
+                                verticalAlignment: TextInput.AlignVCenter
+                                horizontalAlignment: TextInput.AlignHCenter
+                                validator: IntValidator { bottom: 1; top: 999 }
+                                onEditingFinished: {
+                                    annotations.setSize(annotations.tool, parseInt(text));
+                                    text = Qt.binding(() => sizeRow.size);
+                                }
+                            }
+                        }
+
+                        Item {
+                            Layout.preferredWidth: s(32)
+                            Layout.preferredHeight: s(32)
+
+                            Rectangle {
+                                anchors.centerIn: parent
+                                width: s(4) + sizeRow.ratio * s(28)
+                                height: width
+                                radius: width / 2
+                                color: annotations.tool === "blur" ? ThemeBackend.surface2 : annotations.strokeColor
+                            }
+                        }
+                    }
+
+                    Column {
+                        visible: toolPopup.isColor
+                        spacing: s(20)
+
+                        ColorPicker {
+                            width: s(260)
+                            areaHeight: Math.max(s(60), Math.min(s(200), Math.max(toolPopup.spaceAbove, toolPopup.spaceBelow) - s(180) - paletteGrid.height))
+                            scaleFunc: (v) => root.s(v)
+                            hsv: annotations.strokeHsv
+                            onHsvEdited: (next) => annotations.strokeHsv = next
+                        }
+
+                        RowLayout {
+                            width: s(260)
+                            spacing: s(10)
+                            layoutDirection: I18n.layoutDirection
+
+                            Text {
+                                text: {
+                                    let name = root.colorPalettes[0].name;
+                                    if (name === "Default") return I18n.t("quickactions.draw.palette_default", "Default");
+                                    return name || I18n.t("quickactions.draw.palette", "Palette");
+                                }
+                                color: ThemeBackend.text
+                                font.family: ThemeBackend.fontFamily
+                                font.pixelSize: s(14)
+                                font.bold: true
+                                Layout.fillWidth: true
+                                horizontalAlignment: I18n.textAlignment
+                            }
+
+                            IconButton {
+                                size: s(24)
+                                buttonIcon: "\uF067"
+                                iconFontSize: s(12)
+                                accentColor: isHoveredOrHighlighted ? ThemeBackend.surface0 : "transparent"
+                                textColor: ThemeBackend.text
+                                onClicked: root.addPaletteColor(annotations.strokeColor.toString())
+                            }
+                        }
+
+                        Grid {
+                            id: paletteGrid
+                            columns: 8
+                            spacing: s(12)
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            layoutDirection: I18n.layoutDirection
+
+                            Repeater {
+                                model: root.colorPalettes[0].colors
+                                delegate: Rectangle {
+                                    required property string modelData
+                                    width: s(20)
+                                    height: s(20)
+                                    radius: width / 2
+                                    color: modelData
+
+                                    MouseArea {
+                                        anchors.fill: parent
+                                        cursorShape: Qt.PointingHandCursor
+                                        onClicked: {
+                                            let c = parent.color;
+                                            annotations.strokeHsv = { h: Math.max(0, c.hsvHue), s: c.hsvSaturation, v: c.hsvValue };
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    Row {
+                        visible: toolPopup.isMore
+                        spacing: s(8)
+
+                        IconButton { size: s(36); cornerRadius: ThemeBackend.borderRadius; buttonIcon: "⿻"; iconFontSize: s(18); accentColor: ThemeBackend.surface0; textColor: ThemeBackend.text; onClicked: { root.closeToolMenu(); root.performQrScan(); } }
+                        IconButton { size: s(36); cornerRadius: ThemeBackend.borderRadius; buttonIcon: "󱄽"; iconFontSize: s(18); accentColor: ThemeBackend.surface0; textColor: ThemeBackend.text; onClicked: root.performOcr() }
+                        IconButton { size: s(36); cornerRadius: ThemeBackend.borderRadius; buttonIcon: "󰈋"; iconFontSize: s(18); accentColor: ThemeBackend.surface0; textColor: ThemeBackend.text; onClicked: root.enterColorPicker() }
                     }
                 }
             }
@@ -1648,43 +1886,54 @@ ShellOverlayWindow {
                     }
                 }
 
+                AnimWrap {
+                    isShown: !root.isVideoMode; contentWidth: s(36)
+                    IconButton {
+                        size: s(36)
+                        cornerRadius: ThemeBackend.borderRadius
+                        buttonIcon: root.annotationTools[0].icon
+                        iconFontSize: s(18)
+                        accentColor: annotations.tool === "" ? ThemeBackend.surface1 : ThemeBackend.surface0
+                        textColor: annotations.tool === "" ? ThemeBackend.mauve : ThemeBackend.text
+                        onClicked: annotations.tool = ""
+                    }
+                }
+
                 Repeater {
-                    model: root.annotationTools
+                    id: groupButtons
+                    model: ["pen", "shape", "text", "blur"]
                     delegate: AnimWrap {
-                        id: toolWrap
-                        required property var modelData
-                        readonly property bool chosen: annotations.tool === modelData.id
+                        id: groupWrap
+                        required property string modelData
+                        readonly property bool chosen: root.activeTool.group === modelData
                         isShown: !root.isVideoMode; contentWidth: s(36)
                         IconButton {
                             size: s(36)
                             cornerRadius: ThemeBackend.borderRadius
-                            buttonIcon: toolWrap.modelData.icon
+                            buttonIcon: root.annotationTools.find(tool => tool.id === root.groupTools[groupWrap.modelData]).icon
                             iconFontSize: s(18)
                             enabled: root.canAnnotate
-                            accentColor: toolWrap.chosen ? ThemeBackend.surface1 : ThemeBackend.surface0
-                            textColor: toolWrap.chosen ? ThemeBackend.mauve : ThemeBackend.text
-                            onClicked: annotations.tool = toolWrap.modelData.id
+                            accentColor: groupWrap.chosen ? ThemeBackend.surface1 : ThemeBackend.surface0
+                            textColor: groupWrap.chosen ? ThemeBackend.mauve : ThemeBackend.text
+                            onClicked: root.chooseGroup(groupWrap.modelData)
                         }
                     }
                 }
 
                 AnimWrap {
-                    id: styleWrap
+                    id: colorWrap
                     isShown: !root.isVideoMode; contentWidth: s(36)
-                    IconButton {
-                        size: s(36)
-                        cornerRadius: ThemeBackend.borderRadius
-                        accentColor: styleDropdown.showMenu ? ThemeBackend.surface1 : ThemeBackend.surface0
-                        onClicked: styleDropdown.showMenu = !styleDropdown.showMenu
+                    Rectangle {
+                        anchors.centerIn: parent
+                        width: s(26)
+                        height: s(26)
+                        radius: width / 2
+                        color: annotations.strokeColor
 
-                        Rectangle {
-                            anchors.centerIn: parent
-                            width: s([10, 14, 20][annotations.sizeIndex])
-                            height: width
-                            radius: width / 2
-                            color: annotations.strokeColor
-                            border.color: ThemeBackend.text
-                            border.width: s(2)
+                        MouseArea {
+                            anchors.fill: parent
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: root.toggleToolMenu("color")
                         }
                     }
                 }
@@ -1701,22 +1950,21 @@ ShellOverlayWindow {
 
                 AnimWrap {
                     isShown: !root.isVideoMode; contentWidth: s(36)
-                    IconButton { size: s(36); cornerRadius: ThemeBackend.borderRadius; buttonIcon: "⿻"; iconFontSize: s(18); accentColor: ThemeBackend.surface0; textColor: ThemeBackend.text; onClicked: root.performQrScan() }
-                }
-
-                AnimWrap {
-                    isShown: !root.isVideoMode; contentWidth: s(36)
-                    IconButton { size: s(36); cornerRadius: ThemeBackend.borderRadius; buttonIcon: "󱄽"; iconFontSize: s(18); accentColor: ThemeBackend.surface0; textColor: ThemeBackend.text; onClicked: root.performOcr() }
-                }
-
-                AnimWrap {
-                    isShown: !root.isVideoMode; contentWidth: s(36)
-                    IconButton { size: s(36); cornerRadius: ThemeBackend.borderRadius; buttonIcon: "󰈋"; iconFontSize: s(18); accentColor: ThemeBackend.surface0; textColor: ThemeBackend.text; onClicked: root.enterColorPicker() }
-                }
-
-                AnimWrap {
-                    isShown: !root.isVideoMode; contentWidth: s(36)
                     IconButton { size: s(36); cornerRadius: ThemeBackend.borderRadius; buttonIcon: root.isMaximized ? "" : ""; iconFontSize: s(18); accentColor: ThemeBackend.surface0; textColor: ThemeBackend.text; onClicked: root.toggleMaximize() }
+                }
+
+                AnimWrap {
+                    id: moreWrap
+                    isShown: !root.isVideoMode; contentWidth: s(36)
+                    IconButton {
+                        size: s(36)
+                        cornerRadius: ThemeBackend.borderRadius
+                        buttonIcon: "󰇘"
+                        iconFontSize: s(18)
+                        accentColor: root.toolMenu === "more" ? ThemeBackend.surface1 : ThemeBackend.surface0
+                        textColor: root.toolMenu === "more" ? ThemeBackend.mauve : ThemeBackend.text
+                        onClicked: root.toggleToolMenu("more")
+                    }
                 }
 
                 Item {
@@ -1982,7 +2230,7 @@ ShellOverlayWindow {
         if (root.isVideoMode) return;
         micDropdown.showMenu = false;
         backendDropdown.showMenu = false;
-        styleDropdown.showMenu = false;
+        root.closeToolMenu();
         deskAudio.sliderOpen = false;
         micAudio.sliderOpen = false;
         root.showQrPopup = false;

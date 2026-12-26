@@ -9,17 +9,11 @@ Item {
     property Item background: null
     property rect region: Qt.rect(0, 0, 0, 0)
     property string tool: ""
-    property color strokeColor: palette[0]
-    property int sizeIndex: 1
+    property var strokeHsv: ({ h: 0.994, s: 0.75, v: 0.9 })
+    readonly property color strokeColor: Qt.hsva(strokeHsv.h, strokeHsv.s, strokeHsv.v, 1.0)
     property bool fillShapes: false
-
-    readonly property var palette: ["#e5383b", "#f77f00", "#ffd60a", "#38b000", "#1e88e5", "#9d4edd", "#ffffff", "#000000"]
-    readonly property var strokeSizes: ({
-        text: [18, 26, 40],
-        marker: [13, 17, 24],
-        highlight: [14, 22, 34],
-        blur: [6, 10, 16]
-    })
+    property var sizes: ({ stroke: 5, text: 26, marker: 17, highlight: 22, blur: 10 })
+    readonly property var sizeRanges: ({ stroke: [1, 30], text: [12, 96], marker: [10, 48], highlight: [8, 64], blur: [4, 32] })
 
     readonly property bool busy: draft !== null || moveIndex >= 0
     readonly property bool editingText: textEditor.visible
@@ -46,7 +40,22 @@ Item {
     }
 
     function sizeFor(type) {
-        return (strokeSizes[type] || [3, 5, 9])[sizeIndex];
+        return sizes[sizeKey(type)];
+    }
+
+    function sizeKey(type) {
+        return sizes[type] !== undefined ? type : "stroke";
+    }
+
+    function setSize(type, value) {
+        let range = sizeRanges[sizeKey(type)];
+        let next = Object.assign({}, sizes);
+        next[sizeKey(type)] = Math.round(Math.max(range[0], Math.min(range[1], value)));
+        sizes = next;
+    }
+
+    function focusText() {
+        textEditor.forceActiveFocus();
     }
 
     function reset() {
