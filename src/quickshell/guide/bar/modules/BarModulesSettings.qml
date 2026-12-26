@@ -310,9 +310,7 @@ GuideTab {
     function setWellbeingStyle(styleName) { barCfg.set("wellbeingStyle", styleName); }
     function setMenuStyle(styleName) { barCfg.set("menuStyle", styleName); }
     function setMenuItems(list) {
-        if (!list || list.length === 0) return;
-        let missing = Array.from(barValues.menuItems || []).filter(id => String(id).indexOf("p:") === 0 && !BarModuleRegistry.pluginMenuItems[id]);
-        barCfg.set("menuItems", Array.from(list).concat(missing));
+        if (list && list.length > 0) barCfg.set("menuItems", Array.from(list));
     }
     function setMediaInfoMode(val) { barCfg.set("mediaInfoMode", val); }
     function setMediaWidth(val) { barCfg.set("mediaWidth", val); }

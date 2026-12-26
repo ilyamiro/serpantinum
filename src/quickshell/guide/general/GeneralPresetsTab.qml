@@ -753,9 +753,10 @@ GuideTab {
             if (!finalSettings.plugins) finalSettings.plugins = {};
             finalSettings.plugins[id] = Object.assign({}, finalSettings.plugins[id], { enabled: saved.enabled, settings: JSON.parse(JSON.stringify(saved.settings)) });
         }
+        let runningPlugins = installedPlugins.filter(id => preset.plugins && preset.plugins[id] ? preset.plugins[id].enabled : PluginManager.isActive(id));
         let pluginState = finalSettings.plugins;
         delete finalSettings.plugins;
-        finalSettings = CommunityPresets.keepPlugins(finalSettings, installedPlugins);
+        finalSettings = CommunityPresets.keepPlugins(finalSettings, runningPlugins);
         if (pluginState !== undefined) finalSettings.plugins = pluginState;
         let missingPlugins = CommunityPresets.missingPlugins(preset);
 
@@ -773,7 +774,7 @@ GuideTab {
         }
 
         let widgetEntries = [];
-        let widgets = CommunityPresets.keepPlugins(preset.widgets || {}, installedPlugins);
+        let widgets = CommunityPresets.keepPlugins(preset.widgets || {}, runningPlugins);
         let snapshot = preset.snapshot || null;
         let snapshotMon = snapshot && snapshot.screen ? String(snapshot.screen).replace(/[^a-zA-Z0-9_-]/g, "_") : "";
         for (let mon in widgets) {

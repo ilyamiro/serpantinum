@@ -111,12 +111,9 @@ Item {
     function missingPlugins(preset) {
         let used = preset ? root.plain(preset.plugins) : null;
         if (Array.isArray(used)) {
-            return Safety.pluginList(used).filter(p => {
-                let info = PluginManager.pluginInfo(p.id);
-                return !info || !info.enabled;
-            });
+            return Safety.pluginList(used).filter(p => !PluginManager.pluginInfo(p.id) || !PluginManager.isActive(p.id));
         }
-        return Object.keys(used || {}).filter(id => used[id].enabled && !PluginManager.pluginInfo(id)).map(id => ({ id: id, name: used[id].name }));
+        return Object.keys(used || {}).filter(id => used[id].enabled && (!PluginManager.pluginInfo(id) || !PluginManager.canRun(id))).map(id => ({ id: id, name: used[id].name }));
     }
 
     function notifyMissing(plugins) {

@@ -68,7 +68,7 @@ emit() {
             case "$id" in
                 ""|*/*|.*) continue ;;
             esac
-            [ -f "$plugins_dir/$id/serpantinum-plugin.json" ] || continue
+            [ -f "$plugins_dir/$id/serpantinum-plugin.json" ] || [ "$(jq -r '.source' <<< "$entry")" = link ] || continue
             emit "$plugins_dir/$id" "$entry"
         done < <(jq -c '(.plugins // {}) | to_entries[] | .value + {id: .key}' "$lock" 2>/dev/null)
     fi

@@ -21,6 +21,7 @@ def main():
         sys.exit(1)
 
     owners = {}
+    parents = {}
 
     def watch(plugin, root):
         for path, dirs, _ in os.walk(root):
@@ -32,6 +33,8 @@ def main():
     for arg in sys.argv[1:]:
         plugin, _, root = arg.partition("=")
         watch(plugin, root)
+        parent, name = os.path.split(root)
+        parents.setdefault(libc.inotify_add_watch(fd, os.fsencode(parent), MASK), {})[name] = (plugin, root)
 
     poller = select.poll()
     poller.register(fd, select.POLLIN)
@@ -46,6 +49,10 @@ def main():
             wd, mask, _, length = struct.unpack_from("iIII", data, pos)
             name = os.fsdecode(data[pos + 16:pos + 16 + length].rstrip(b"\0"))
             pos += 16 + length
+            if name in parents.get(wd, {}) and mask & (IN_CREATE | IN_MOVED):
+                plugin, root = parents[wd][name]
+                watch(plugin, root)
+                changed.add(plugin)
             if wd not in owners or name == ".git":
                 continue
             plugin, path = owners[wd]

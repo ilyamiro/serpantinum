@@ -229,6 +229,9 @@ Singleton {
     }
 
     function forget(id) {
+        _unload(id);
+        delete _entries[id];
+        _rebuildPlugins();
         _writePlugins(all => { delete all[id]; });
     }
 
@@ -596,9 +599,13 @@ Singleton {
         return JSON.stringify([entry.source, entry.dir, entry.manifest]);
     }
 
-    function _wanted(id) {
+    function canRun(id) {
         let entry = _entries[id];
-        return !!entry && !entry.blocking && _revocation(entry) === null && _started && Config.dataReady && !safeMode && _cfg().disabled !== true && _isEnabled(id);
+        return !!entry && !entry.blocking && _revocation(entry) === null && _started && Config.dataReady && !globallyDisabled;
+    }
+
+    function isActive(id) {
+        return canRun(id) && _isEnabled(id);
     }
 
     function _onSettings() {
@@ -625,7 +632,7 @@ Singleton {
             _reconcileAgain = false;
             for (let id of Object.keys(_loaded)) {
                 let forced = _forceReload[id] === true;
-                if (!_wanted(id) || _loaded[id].sig !== _entrySig(_entries[id]) || forced) {
+                if (!isActive(id) || _loaded[id].sig !== _entrySig(_entries[id]) || forced) {
                     if (forced) {
                         let marks = Object.assign({}, _justReloaded);
                         marks[id] = true;
@@ -635,7 +642,7 @@ Singleton {
                 }
             }
             for (let id of Object.keys(_entries)) {
-                if (_wanted(id) && !_loaded[id] && !_pending[id]) _load(id);
+                if (isActive(id) && !_loaded[id] && !_pending[id]) _load(id);
             }
             for (let id of Object.keys(_loaded)) {
                 let rec = _loaded[id];
@@ -655,22 +662,31 @@ Singleton {
         Qt.callLater(_syncPlaces);
     }
 
-    function _syncPlaces() {
-        if (!_discovered || !Config.dataReady || safeMode) return;
-        let known = { "barModules": [], "menuItems": [], "widgets": [] };
+    function _activeParts(kind) {
+        let parts = [];
         for (let id of Object.keys(_entries).sort()) {
-            if (!_wanted(id)) continue;
-            for (let kind in known) known[kind] = known[kind].concat(_entries[id].contributes[kind].map(x => "p:" + id + "/" + x.id));
+            if (isActive(id)) parts = parts.concat(_entries[id].contributes[kind].map(x => "p:" + id + "/" + x.id));
         }
+        return parts;
+    }
 
+    function cleanWidgets(types) {
+        let known = _activeParts("widgets");
+        if (!types.some(type => WidgetRegistry.isPluginType(type) && known.indexOf(type) < 0)) return;
+        _widgetPlacesSig = "";
+        _syncPlaces();
+    }
+
+    function _syncPlaces() {
+        if (!_discovered || !Config.dataReady) return;
         let places = {};
         try { places = JSON.parse(placesFile.text()); } catch (e) {}
         let bar = Config.getSetting("bar", {});
-        let synced = Places.sync(bar, places, known.barModules.concat(known.menuItems));
+        let synced = Places.sync(bar, places, _activeParts("barModules").concat(_activeParts("menuItems")));
         if (JSON.stringify(synced.places) !== JSON.stringify(places)) placesFile.setText(JSON.stringify(synced.places));
         if (JSON.stringify(synced.bar) !== JSON.stringify(bar)) Config.setSetting("bar", synced.bar);
 
-        let sig = JSON.stringify(known.widgets);
+        let sig = JSON.stringify(_activeParts("widgets"));
         if (sig === _widgetPlacesSig || widgetPlacesProc.running) return;
         _widgetPlacesSig = sig;
         widgetPlacesProc.command = ["bash", Util.localPath(Qt.resolvedUrl("widget_places.sh")), Caching.getStateDir("widgets"), Caching.pluginWidgetPlaces, sig];
@@ -705,7 +721,7 @@ Singleton {
                 _rebuildPlugins();
                 return;
             }
-            if (!current || !_wanted(id) || _loaded[id] || _entrySig(current) !== sig || _forceReload[id]) {
+            if (!current || !isActive(id) || _loaded[id] || _entrySig(current) !== sig || _forceReload[id]) {
                 _reconcile();
                 return;
             }
@@ -1291,13 +1307,13 @@ Singleton {
 
     Process {
         id: discoverProc
-        stdout: StdioCollector {
-            onStreamFinished: root._onDiscovered(text)
-        }
+        stdout: StdioCollector { id: discoverOut }
         onExited: {
             if (root._rediscover) {
                 root._rediscover = false;
                 root.discover();
+            } else {
+                root._onDiscovered(discoverOut.text);
             }
         }
     }
@@ -1346,7 +1362,10 @@ Singleton {
 
     Connections {
         target: Config
-        function onRawSettingsChanged() { root._onSettings(); }
+        function onRawSettingsChanged() {
+            root._onSettings();
+            Qt.callLater(root._syncPlaces);
+        }
         function onDataReadyChanged() {
             root._onSettings();
             root._reconcile();

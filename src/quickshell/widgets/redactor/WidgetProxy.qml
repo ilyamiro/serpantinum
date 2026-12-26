@@ -103,6 +103,9 @@ Item {
         widgetProxy.triggerSync();
     }
 
+    readonly property bool faceMissing: WidgetRegistry.isPluginType(widgetProxy.wType) && !WidgetRegistry.types[widgetProxy.wType]
+    visible: !faceMissing
+
     property bool isSelected: redactorMode.selectedId === widgetProxy.wId
     property bool hasUnsyncedChanges: false
     property bool resizing: false
