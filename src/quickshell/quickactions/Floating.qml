@@ -1588,14 +1588,14 @@ Variants {
                             delegate: Loader {
                                 id: contentLoader
                                 z: 10
-                                anchors.fill: parent
-                                anchors.topMargin: floatingWidget.s(4)
-                                anchors.bottomMargin: floatingWidget.s(4)
-                                anchors.leftMargin: floatingWidget.s(4)
-                                anchors.rightMargin: floatingWidget.s(4)
+                                anchors.centerIn: parent
+                                width: (isSideways ? parent.height : parent.width) - floatingWidget.s(8)
+                                height: (isSideways ? parent.width : parent.height) - floatingWidget.s(8)
+                                rotation: isPluginTab ? -floatingWidget.targetRotation : 0
 
                                 readonly property bool isEager: Boolean(modelData.eager)
                                 readonly property bool isPluginTab: modelData.tabId !== undefined
+                                readonly property bool isSideways: isPluginTab && (activeEdge === "top" || activeEdge === "bottom")
 
                                 visible: index === floatingWidget.activeIndex && floatingWidget.expandProgress > 0.01
                                 active: isEager || floatingWidget.modulesWarm || (isCurrentTarget && floatingWidget.isExpanded)
@@ -1621,8 +1621,10 @@ Variants {
 
                                 property bool isCurrentTarget: index === floatingWidget.activeIndex
                                 property bool isExpandedState: floatingWidget.isExpanded
-                                property real modWidth: (status === Loader.Ready && item && item.preferredWidth !== undefined) ? item.preferredWidth : floatingWidget.baseExpandedWidth
-                                property real modExt: (status === Loader.Ready && item && item.preferredExtraLength !== undefined) ? item.preferredExtraLength : floatingWidget.baseExpandedExtraLength
+                                property real itemWidth: (status === Loader.Ready && item && item.preferredWidth !== undefined) ? item.preferredWidth : floatingWidget.baseExpandedWidth
+                                property real itemExt: (status === Loader.Ready && item && item.preferredExtraLength !== undefined) ? item.preferredExtraLength : floatingWidget.baseExpandedExtraLength
+                                property real modWidth: isSideways ? floatingWidget.baseSidebarH + itemExt - floatingWidget.expandedPadding : itemWidth
+                                property real modExt: isSideways ? Math.max(0, itemWidth + floatingWidget.expandedPadding - floatingWidget.baseSidebarH) : itemExt
                                 property real restWidth: floatingWidget.expandProgress < 1 ? modWidth + floatingWidget.expandedPadding - floatingWidget.s(8) : 0
                                 property real restLength: floatingWidget.expandProgress < 1 ? floatingWidget.baseSidebarH + modExt - floatingWidget.s(8) : 0
 
