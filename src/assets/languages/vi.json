@@ -52,7 +52,8 @@
       "general_presets_community": "Cộng đồng",
       "general_weather": "Thời tiết",
       "notifications_main": "Thông báo",
-      "notifications_styles": "Kiểu"
+      "notifications_styles": "Kiểu",
+      "plugins": "Plugin"
     },
     "launcher": {
       "position": {
@@ -338,6 +339,11 @@
           "button": "Lưu cấu hình sẵn"
         },
         "empty": "Chưa có cấu hình sẵn nào. Hãy lưu thiết lập hiện tại để tạo một cấu hình",
+        "missing_plugins": {
+          "title": "Thiếu một số plugin",
+          "body": "Chưa cài đặt hoặc đang tắt: {names}. Hãy cài đặt hoặc bật chúng rồi áp dụng lại cấu hình sẵn này để có giao diện đầy đủ",
+          "before": "Được tạo với các plugin chưa cài đặt hoặc đang tắt ở đây: {names}. Hãy thêm chúng trước, nếu không một số phần của cấu hình sẵn này sẽ bị thiếu"
+        },
         "confirm": {
           "title": "Áp dụng cấu hình sẵn?",
           "desc": "Bạn có chắc muốn áp dụng cấu hình sẵn này mà không lưu cài đặt của mình trước không? Nó sẽ ghi đè cài đặt hiện tại và bạn sẽ không thể khôi phục chúng.",
@@ -362,6 +368,10 @@
         "share": {
           "done": "Đã xuất cài đặt sẵn",
           "saved": "Đã lưu vào {path}",
+          "left_out": {
+            "title": "Một số plugin đã bị bỏ ra",
+            "body": "{names}: không có trên chợ plugin. Chúng vẫn có thể hiện trong ảnh"
+          },
           "failed": "Không thể xuất cài đặt sẵn",
           "button": "Chia sẻ",
           "too_many_images": "Preset được chia sẻ chỉ có thể chứa tối đa {max} hình ảnh. Preset này có {count}"
@@ -1027,6 +1037,12 @@
           "button": "Nút tô màu riêng cho từng thiết bị",
           "pill": "Cả hai biểu tượng trong một viên thuốc tô màu"
         }
+      },
+      "plugin": {
+        "style": {
+          "title": "Kiểu dáng",
+          "desc": "Chọn giao diện cho mô-đun này"
+        }
       }
     },
     "theme": {
@@ -1647,6 +1663,97 @@
           "desc": "Dự báo chất lượng không khí kém"
         }
       }
+    },
+    "plugins": {
+      "install": {
+        "button": "Cài đặt",
+        "cancel": "Hủy",
+        "permissions": "Plugin này yêu cầu quyền truy cập vào",
+        "no_permissions": "Plugin này không yêu cầu quyền nào",
+        "failed": "Không thể đọc plugin",
+        "installing": "Đang cài đặt plugin...",
+        "updating": "Đang cập nhật plugin..."
+      },
+      "installed": {
+        "title": "Plugin đã cài",
+        "count": "Đã cài {count}",
+        "empty": "Chưa cài plugin nào",
+        "empty_marketplace": "Tìm plugin trong chợ",
+        "browse": "Duyệt plugin",
+        "filter": "Lọc plugin đã cài đặt",
+        "no_results": "Không có plugin nào khớp với tìm kiếm"
+      },
+      "update": {
+        "check": "Kiểm tra bản cập nhật",
+        "none": "Tất cả plugin đã được cập nhật",
+        "available": "Có {count} bản cập nhật",
+        "button": "Cập nhật",
+        "all": "Cập nhật tất cả",
+        "new_permissions": "Một số bản cập nhật yêu cầu quyền mới",
+        "others": "Cập nhật các plugin còn lại"
+      },
+      "source": {
+        "bundled": "Đi kèm",
+        "nix": "Nix"
+      },
+      "problems_count": "{count} vấn đề",
+      "safe": {
+        "title": "Tắt tất cả plugin",
+        "desc": "Không tải plugin nào, hữu ích khi shell hoạt động bất thường",
+        "env_notice": "Chế độ an toàn đang bật qua SERPANTINUM_NO_PLUGINS=1",
+        "paused_notice": "Tất cả plugin đang tạm dừng",
+        "reenable": "Bật lại"
+      },
+      "problems": "Vấn đề",
+      "revoked_notice": "Không được tải, plugin này đã bị thu hồi",
+      "unchecked_notice": "Chưa được Serpantinum kiểm tra. Chỉ có thể cập nhật từ terminal",
+      "permissions": "Quyền",
+      "unknown_permission": "Quyền không xác định",
+      "reload": "Tải lại",
+      "open_folder": "Mở thư mục",
+      "open_log": "Mở nhật ký",
+      "remove": "Gỡ bỏ",
+      "remove_data": "Gỡ bỏ cùng dữ liệu",
+      "confirm_click": "Nhấp lại để xác nhận",
+      "settings": "Cài đặt plugin",
+      "settings_unavailable": "Bật plugin để xem cài đặt của nó",
+      "contributions": "Cung cấp",
+      "contrib": {
+        "barModules": "Mô-đun thanh",
+        "widgets": "Widget",
+        "windows": "Cửa sổ",
+        "popups": "Cửa sổ bật lên",
+        "launcher": "Nhà cung cấp trình khởi chạy",
+        "quickActions": "Thao tác nhanh",
+        "menuItems": "Mục menu",
+        "ipc": "Phương thức IPC"
+      },
+      "managed_nix": "Do Nix quản lý",
+      "live_reload": "Tải lại trực tiếp",
+      "badge": {
+        "checked": "Đã kiểm tra",
+        "local": "Cục bộ",
+        "unchecked": "Chưa kiểm tra",
+        "revoked": "Đã thu hồi"
+      },
+      "popup": {
+        "title": "Cài đặt plugin này?",
+        "update_title": "Cập nhật plugin này?",
+        "already": "Plugin này đã được cài đặt",
+        "done": "Đã cài đặt plugin",
+        "checked": "Đã được Serpantinum kiểm tra",
+        "adds": "Những gì được thêm",
+        "new": "Mới",
+        "no_sandbox": "Plugin không chạy trong sandbox. Chúng chạy với toàn bộ quyền truy cập của bạn, và việc tắt một quyền chỉ tắt chức năng hỗ trợ tương ứng của shell.",
+        "open_settings": "Mở cài đặt",
+        "close": "Đóng",
+        "failed": "Không thể cài đặt plugin",
+        "not_approved": "Ở đây chỉ có thể cài plugin từ chợ",
+        "revoked": "Plugin này đã bị thu hồi khỏi chợ",
+        "updated": "Đã cập nhật plugin",
+        "updated_many": "Đã cập nhật các plugin",
+        "reloading": "Đang tải lại shell..."
+      }
     }
   },
   "sysnotif": {
@@ -1735,7 +1842,8 @@
     "calc_result": "Kết quả phép tính (nhấn Enter để sao chép)",
     "command_hint": "Nhập lệnh để thực thi",
     "command_run": "Thực thi lệnh: {cmd}",
-    "no_emojis_found": "Không tìm thấy emoji"
+    "no_emojis_found": "Không tìm thấy emoji",
+    "placeholder_plugin": "Tìm trong {name}..."
   },
   "calendar": {
     "loading": "Đang tải...",
@@ -2284,7 +2392,8 @@
         "media": "Đa phương tiện",
         "system": "Hệ thống",
         "info": "Thông tin",
-        "other": "Khác"
+        "other": "Khác",
+        "plugins": "Plugin"
       },
       "search": "Tìm tiện ích",
       "results": "Kết quả",
@@ -2712,6 +2821,103 @@
         "note_output": "Không có đầu ra thì mọi đầu ra đều thay đổi.",
         "note_schedule": "Không có tọa độ, hoặc với 0 0, lịch chuyển sang đêm lúc 19:00 và sang ngày lúc 06:30."
       }
+    },
+    "plugin": {
+      "desc": "Cài đặt, quản lý và phát triển plugin",
+      "help": {
+        "description": "Cài đặt, quản lý và phát triển plugin của shell.",
+        "list": "Liệt kê plugin đã cài và đi kèm",
+        "info": "Hiển thị chi tiết của một plugin",
+        "install": "Cài đặt plugin bằng id trong chợ, owner/repo[@ref] hoặc URL GitHub",
+        "update": "Cập nhật plugin hoặc kiểm tra bản cập nhật",
+        "remove": "Gỡ bỏ một plugin (--purge cũng xóa dữ liệu của nó)",
+        "enable": "Bật một plugin",
+        "disable": "Tắt một plugin",
+        "permissions": "Hiển thị, cấp hoặc thu hồi quyền",
+        "ipc": "Liệt kê hoặc gọi các phương thức IPC của plugin",
+        "window": "Mở, đóng hoặc chuyển đổi cửa sổ của plugin",
+        "link": "Tải thư mục plugin cục bộ tại chỗ",
+        "unlink": "Ngừng tải plugin đã liên kết",
+        "validate": "Kiểm tra thư mục plugin xem có vấn đề không",
+        "new": "Tạo plugin từ mẫu",
+        "logs": "Hiển thị nhật ký của plugin",
+        "search": "Tìm kiếm trong chợ plugin",
+        "unchecked_note": "Plugin ngoài chợ không được Serpantinum kiểm tra và yêu cầu bạn xác nhận hai lần.",
+        "popup": "Mở, đóng hoặc chuyển đổi cửa sổ bật lên của plugin"
+      },
+      "core_missing": "Không tìm thấy serpantinum-core.",
+      "none": "Chưa cài plugin nào.",
+      "col_id": "ID",
+      "col_version": "Phiên bản",
+      "col_source": "Nguồn",
+      "col_enabled": "Đã bật",
+      "col_status": "Trạng thái",
+      "yes": "có",
+      "no": "không",
+      "label_name": "Tên",
+      "label_description": "Mô tả",
+      "label_authors": "Tác giả",
+      "label_homepage": "Trang chủ",
+      "label_repo": "Kho",
+      "label_ref": "Ref",
+      "label_commit": "Commit",
+      "label_current_commit": "Commit hiện tại",
+      "label_new_commit": "Commit mới",
+      "label_dir": "Thư mục",
+      "label_permissions": "Quyền:",
+      "label_new_permissions": "Quyền mới:",
+      "label_problems": "Vấn đề:",
+      "label_errors": "Lỗi:",
+      "label_warnings": "Cảnh báo:",
+      "granted": "đã cấp",
+      "revoked": "đã thu hồi",
+      "status_checked": "đã kiểm tra",
+      "status_unchecked": "chưa kiểm tra",
+      "status_local": "cục bộ",
+      "status_revoked": "đã thu hồi: {REASON}",
+      "not_found": "Không tìm thấy plugin '{ID}'.",
+      "validation_failed": "Plugin không vượt qua bước xác thực:",
+      "permissions_none": "Plugin này không yêu cầu quyền nào.",
+      "confirm": "Cài đặt plugin này?",
+      "confirm_update": "Cập nhật plugin này?",
+      "checked_notice": "Đã được Serpantinum kiểm tra tại commit này.",
+      "checked_available": "Có phiên bản đã được Serpantinum kiểm tra ({REPO}). Để cài đặt: serpantinum plugin install {ID}",
+      "unchecked_title": "CẢNH BÁO: đây là plugin của bên thứ ba và chưa được Serpantinum kiểm tra.",
+      "unchecked_review": "Không ai ở Serpantinum đã xem xét mã này.",
+      "unchecked_access": "Plugin không chạy trong sandbox và chạy với toàn bộ quyền truy cập của bạn, vì vậy plugin này có thể chứa mã độc, đọc hoặc xóa tệp của bạn, hoặc đánh cắp mật khẩu của bạn.",
+      "unchecked_responsibility": "Bạn hoàn toàn chịu trách nhiệm về mọi điều xảy ra.",
+      "unchecked_continue": "Gõ yes để tiếp tục:",
+      "unchecked_sure": "Bạn có chắc muốn thực hiện việc này không? Gõ yes để cài đặt {REPO}:",
+      "unchecked_no_terminal": "Plugin này chưa được Serpantinum kiểm tra. Chỉ có thể cài đặt hoặc cập nhật nó từ terminal, nơi bạn có thể tự xác nhận.",
+      "aborted": "Đã hủy cài đặt.",
+      "installed": "Đã cài {NAME} {VERSION} ({ID}).",
+      "enabled": "Đã bật {ID}.",
+      "disabled": "Đã tắt {ID}.",
+      "removed": "Đã gỡ {ID}.",
+      "linked": "Đã liên kết {ID} từ {DIR}.",
+      "unlinked": "Đã hủy liên kết {ID}.",
+      "updates_none": "Tất cả plugin đã được cập nhật.",
+      "update_available": "{ID}: có bản cập nhật ({CURRENT} -> {LATEST})",
+      "update_unchecked": "{ID}: có mã mới hơn chưa được kiểm tra ({CURRENT} -> {LATEST}). Để cập nhật: serpantinum plugin update {ID}",
+      "update_needs_yes": "Đã bỏ qua {ID}: plugin yêu cầu quyền mới. Hãy chạy lệnh này trong terminal hoặc thêm --yes.",
+      "update_skipped": "Đã bỏ qua {ID}.",
+      "updated": "Đã cập nhật {ID} lên {VERSION}.",
+      "update_failed": "Không thể cập nhật {ID}: {ERROR}",
+      "valid": "Plugin hợp lệ: {ID} {VERSION}",
+      "invalid": "Plugin không hợp lệ.",
+      "permission_granted": "Đã cấp {PERM} cho {ID}.",
+      "permission_revoked": "Đã thu hồi {PERM} của {ID}.",
+      "unknown_permission": "{ID} không yêu cầu quyền '{PERM}'.",
+      "invalid_id": "'{ID}' không phải là id plugin hợp lệ. Dùng chữ thường, chữ số và dấu gạch ngang, ví dụ yourname.yourplugin.",
+      "template_missing": "Thiếu mẫu plugin: {DIR}",
+      "dir_exists": "Thư mục '{DIR}' đã tồn tại và không trống.",
+      "created": "Đã tạo plugin {ID} trong {DIR}.",
+      "no_logs": "Chưa có nhật ký cho {ID}.",
+      "search_none": "Không tìm thấy plugin.",
+      "col_installed": "Đã cài",
+      "registry_stale": "Không thể làm mới chợ, đang hiển thị danh sách đã lưu gần nhất.",
+      "registry_error": "Không thể tải chợ plugin: {ERROR}",
+      "label_contributes": "Cung cấp:"
     }
   },
   "daemon": {
@@ -3157,9 +3363,10 @@
     "title": "Có gì mới",
     "exit": "Thoát",
     "notes": {
-      "cli_timers": "Lệnh hẹn giờ, bấm giờ và Pomodoro trong CLI",
-      "cli_help": "--help được dịch cho mọi lệnh serpantinum",
-      "bangla": "Bản dịch tiếng Bengal",
+      "plugins": "Plugin: thêm mô-đun thanh, widget và nhiều thứ khác từ kho trên serpantinum.dev",
+      "draw": "Vẽ lên ảnh chụp màn hình ngay khi chụp",
+      "recording": "Tùy chọn chất lượng và tốc độ khung hình khi quay màn hình",
+      "privacy": "Chỉ báo quyền riêng tư: xem ứng dụng nào đang dùng camera hoặc micro",
       "fixes": "Sửa lỗi và cải thiện hiệu năng"
     },
     "christmas": {
@@ -3169,6 +3376,89 @@
       "yes": "Có, hãy làm cho lễ hội",
       "title": "Bản cập nhật Giáng sinh",
       "no": "Không, cảm ơn"
+    }
+  },
+  "plugins": {
+    "permissions": {
+      "media": {
+        "label": "Phương tiện",
+        "desc": "Đọc nội dung đang phát và điều khiển trình phát media"
+      },
+      "audio": {
+        "label": "Âm thanh",
+        "desc": "Đọc và thay đổi âm lượng, xem các thiết bị âm thanh"
+      },
+      "system": {
+        "label": "Thông tin hệ thống",
+        "desc": "Đọc trạng thái CPU, bộ nhớ, nhiệt độ, ổ đĩa và pin"
+      },
+      "network": {
+        "label": "Mạng",
+        "desc": "Xem trạng thái mạng và gửi yêu cầu internet"
+      },
+      "weather": {
+        "label": "Thời tiết",
+        "desc": "Đọc thời tiết hiện tại"
+      },
+      "location": {
+        "label": "Vị trí",
+        "desc": "Đọc vị trí gần đúng của bạn"
+      },
+      "compositor": {
+        "label": "Cửa sổ và không gian làm việc",
+        "desc": "Xem cửa sổ và không gian làm việc và chuyển đổi giữa chúng"
+      },
+      "notifications": {
+        "label": "Thông báo",
+        "desc": "Đọc, xóa và tắt tiếng thông báo"
+      },
+      "clipboard": {
+        "label": "Bộ nhớ tạm",
+        "desc": "Đọc lịch sử bộ nhớ tạm và sao chép văn bản"
+      },
+      "wallpaper": {
+        "label": "Hình nền",
+        "desc": "Xem và thay đổi hình nền"
+      },
+      "theme-control": {
+        "label": "Điều khiển giao diện",
+        "desc": "Chuyển đổi các thiết lập sẵn của giao diện và màu Matugen"
+      },
+      "power": {
+        "label": "Hành động nguồn",
+        "desc": "Khóa, ngủ, khởi động lại, tắt máy và đăng xuất"
+      },
+      "shell-settings": {
+        "label": "Cài đặt shell",
+        "desc": "Đọc và thay đổi cài đặt chung của shell"
+      },
+      "ipc": {
+        "label": "IPC của shell",
+        "desc": "Gọi các đích IPC khác của shell"
+      },
+      "exec": {
+        "label": "Chạy lệnh",
+        "desc": "Chạy bất kỳ chương trình nào với quyền người dùng của bạn"
+      },
+      "unknown": {
+        "label": "Quyền không xác định"
+      }
+    },
+    "error": {
+      "badArgument": "Đối số không hợp lệ",
+      "core": "Không thể chạy serpantinum-core"
+    },
+    "problem": {
+      "badEntry": "Đã bỏ qua mục {index} không hợp lệ trong {section}",
+      "idMismatch": "Id trong manifest không khớp với thư mục plugin",
+      "mainFailed": "Không tải được tệp chính: {error}",
+      "manifestInvalid": "Manifest không hợp lệ",
+      "manifestMissing": "Thiếu manifest",
+      "newerApi": "Cần Serpantinum phiên bản mới hơn",
+      "unknownContribution": "Đóng góp không được hỗ trợ: {name}",
+      "copyFailed": "Không thể chuẩn bị plugin để tải lại trực tiếp: {error}",
+      "revoked": "Đã bị gỡ khỏi chợ",
+      "partFailed": "Không thể tải {file}: {error}"
     }
   }
 }

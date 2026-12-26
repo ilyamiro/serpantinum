@@ -85,7 +85,8 @@
     "calc_result": "計算結果(Enterでコピー)",
     "command_hint": "実行するコマンドを入力",
     "command_run": "コマンドを実行: {cmd}",
-    "no_emojis_found": "絵文字が見つかりません"
+    "no_emojis_found": "絵文字が見つかりません",
+    "placeholder_plugin": "{name} を検索..."
   },
   "calendar": {
     "loading": "読み込み中...",
@@ -634,7 +635,8 @@
         "media": "メディア",
         "system": "システム",
         "info": "情報",
-        "other": "その他"
+        "other": "その他",
+        "plugins": "プラグイン"
       },
       "search": "ウィジェットを検索",
       "results": "結果",
@@ -1062,6 +1064,103 @@
         "note_output": "出力を省略するとすべての出力が変わります。",
         "note_schedule": "座標がない場合や 0 0 の場合、スケジュールは 19:00 に夜、06:30 に昼へ切り替わります。"
       }
+    },
+    "plugin": {
+      "desc": "プラグインのインストール、管理、開発",
+      "help": {
+        "description": "シェルプラグインのインストール、管理、開発を行います。",
+        "list": "インストール済みと同梱のプラグインを一覧表示",
+        "info": "プラグインの詳細を表示",
+        "install": "マーケットプレイスの ID、owner/repo[@ref]、または GitHub の URL でプラグインをインストール",
+        "update": "プラグインを更新、またはアップデートを確認",
+        "remove": "プラグインを削除 (--purge でデータも削除)",
+        "enable": "プラグインを有効にする",
+        "disable": "プラグインを無効にする",
+        "permissions": "権限の表示、付与、取り消し",
+        "ipc": "プラグインの IPC メソッドを一覧表示または呼び出し",
+        "window": "プラグインのウィンドウを開く、閉じる、切り替える",
+        "link": "ローカルのプラグインフォルダーをそのまま読み込む",
+        "unlink": "リンクしたプラグインの読み込みを止める",
+        "validate": "プラグインフォルダーに問題がないか確認",
+        "new": "テンプレートからプラグインを作成",
+        "logs": "プラグインのログを表示",
+        "search": "プラグインマーケットプレイスを検索",
+        "unchecked_note": "マーケットプレイスにないプラグインは Serpantinum の確認を受けていないため、2 回の確認が必要です。",
+        "popup": "プラグインのポップアップを開く、閉じる、切り替える"
+      },
+      "core_missing": "serpantinum-core が見つかりません。",
+      "none": "インストール済みのプラグインはありません。",
+      "col_id": "ID",
+      "col_version": "バージョン",
+      "col_source": "ソース",
+      "col_enabled": "有効",
+      "col_status": "状態",
+      "yes": "はい",
+      "no": "いいえ",
+      "label_name": "名前",
+      "label_description": "説明",
+      "label_authors": "作者",
+      "label_homepage": "ホームページ",
+      "label_repo": "リポジトリ",
+      "label_ref": "参照",
+      "label_commit": "コミット",
+      "label_current_commit": "現在のコミット",
+      "label_new_commit": "新しいコミット",
+      "label_dir": "ディレクトリ",
+      "label_permissions": "権限:",
+      "label_new_permissions": "新しい権限:",
+      "label_problems": "問題:",
+      "label_errors": "エラー:",
+      "label_warnings": "警告:",
+      "granted": "付与済み",
+      "revoked": "取り消し済み",
+      "status_checked": "確認済み",
+      "status_unchecked": "未確認",
+      "status_local": "ローカル",
+      "status_revoked": "取り消し済み: {REASON}",
+      "not_found": "プラグイン '{ID}' が見つかりません。",
+      "validation_failed": "プラグインの検証に失敗しました:",
+      "permissions_none": "このプラグインは権限を必要としません。",
+      "confirm": "このプラグインをインストールしますか?",
+      "confirm_update": "このプラグインを更新しますか?",
+      "checked_notice": "このコミットは Serpantinum が確認済みです。",
+      "checked_available": "Serpantinum が確認したバージョンがあります ({REPO})。インストールするには: serpantinum plugin install {ID}",
+      "unchecked_title": "警告: これはサードパーティ製のプラグインで、Serpantinum の確認を受けていません。",
+      "unchecked_review": "Serpantinum の誰もこのコードをレビューしていません。",
+      "unchecked_access": "プラグインはサンドボックス化されておらず、あなたと同じ完全なアクセス権で実行されます。そのため悪意のあるコードが含まれている可能性があり、ファイルを読み取ったり削除したり、パスワードを盗んだりするおそれがあります。",
+      "unchecked_responsibility": "何が起きても、すべての責任はあなたが負います。",
+      "unchecked_continue": "続行するには yes と入力してください:",
+      "unchecked_sure": "本当に実行してもよろしいですか? {REPO} をインストールするには yes と入力してください:",
+      "unchecked_no_terminal": "このプラグインは Serpantinum の確認を受けていません。インストールや更新は、あなた自身が確認できるターミナルからのみ行えます。",
+      "aborted": "インストールをキャンセルしました。",
+      "installed": "{NAME} {VERSION} ({ID}) をインストールしました。",
+      "enabled": "{ID} を有効にしました。",
+      "disabled": "{ID} を無効にしました。",
+      "removed": "{ID} を削除しました。",
+      "linked": "{DIR} から {ID} をリンクしました。",
+      "unlinked": "{ID} のリンクを解除しました。",
+      "updates_none": "すべてのプラグインは最新です。",
+      "update_available": "{ID}: アップデートがあります ({CURRENT} -> {LATEST})",
+      "update_unchecked": "{ID}: 未確認の新しいコードがあります ({CURRENT} -> {LATEST})。更新するには: serpantinum plugin update {ID}",
+      "update_needs_yes": "{ID} をスキップしました: 新しい権限を要求しています。ターミナルで実行するか、--yes を追加してください。",
+      "update_skipped": "{ID} をスキップしました。",
+      "updated": "{ID} を {VERSION} に更新しました。",
+      "update_failed": "{ID} を更新できませんでした: {ERROR}",
+      "valid": "有効なプラグイン: {ID} {VERSION}",
+      "invalid": "プラグインが無効です。",
+      "permission_granted": "{ID} に {PERM} を付与しました。",
+      "permission_revoked": "{ID} の {PERM} を取り消しました。",
+      "unknown_permission": "{ID} は '{PERM}' 権限を求めていません。",
+      "invalid_id": "'{ID}' は有効なプラグイン ID ではありません。小文字、数字、ハイフンを使ってください (例: yourname.yourplugin)。",
+      "template_missing": "プラグインテンプレートが見つかりません: {DIR}",
+      "dir_exists": "ディレクトリ '{DIR}' はすでに存在し、空ではありません。",
+      "created": "{DIR} にプラグイン {ID} を作成しました。",
+      "no_logs": "{ID} のログはまだありません。",
+      "search_none": "プラグインが見つかりません。",
+      "col_installed": "インストール済み",
+      "registry_stale": "マーケットプレイスを更新できなかったため、前回保存した一覧を表示しています。",
+      "registry_error": "マーケットプレイスを読み込めませんでした: {ERROR}",
+      "label_contributes": "提供するもの:"
     }
   },
   "daemon": {
@@ -1402,7 +1501,8 @@
       "general_presets_community": "コミュニティ",
       "general_weather": "天気",
       "notifications_main": "通知",
-      "notifications_styles": "スタイル"
+      "notifications_styles": "スタイル",
+      "plugins": "プラグイン"
     },
     "launcher": {
       "position": {
@@ -1688,6 +1788,11 @@
           "button": "プリセットを保存"
         },
         "empty": "プリセットはまだありません。現在の設定を保存して作成しましょう",
+        "missing_plugins": {
+          "title": "一部のプラグインがありません",
+          "body": "未インストールまたはオフ: {names}。インストールするかオンにしてからこのプリセットをもう一度適用すると、完全な見た目になります",
+          "before": "ここでは未インストールまたはオフのプラグインで作られています: {names}。先に用意しないと、このプリセットの一部が欠けます"
+        },
         "confirm": {
           "title": "プリセットを適用しますか？",
           "desc": "現在の設定を保存せずにこのプリセットを適用してもよろしいですか？既存の設定は上書きされ、復元できなくなります。",
@@ -1712,6 +1817,10 @@
         "share": {
           "done": "プリセットをエクスポートしました",
           "saved": "{path} に保存しました",
+          "left_out": {
+            "title": "一部のプラグインを除外しました",
+            "body": "{names}: マーケットプレイスにありません。画像にはまだ写っている場合があります"
+          },
           "failed": "プリセットをエクスポートできませんでした",
           "button": "共有",
           "too_many_images": "共有するプリセットに含められる画像は最大 {max} 枚です。このプリセットには {count} 枚あります"
@@ -2377,6 +2486,12 @@
           "button": "デバイスごとに独立した塗りつぶしボタン",
           "pill": "両方のアイコンを1つの塗りつぶしピルに表示"
         }
+      },
+      "plugin": {
+        "style": {
+          "title": "スタイル",
+          "desc": "このモジュールの外観を選択します"
+        }
       }
     },
     "theme": {
@@ -2997,6 +3112,97 @@
           "desc": "空気質の悪化が予想されます"
         }
       }
+    },
+    "plugins": {
+      "install": {
+        "button": "インストール",
+        "cancel": "キャンセル",
+        "permissions": "このプラグインは次へのアクセスを求めています",
+        "no_permissions": "このプラグインは権限を必要としません",
+        "failed": "プラグインを読み取れませんでした",
+        "installing": "プラグインをインストール中...",
+        "updating": "プラグインを更新中..."
+      },
+      "installed": {
+        "title": "インストール済みのプラグイン",
+        "count": "{count} 件インストール済み",
+        "empty": "インストール済みのプラグインはまだありません",
+        "empty_marketplace": "マーケットプレイスでプラグインを探す",
+        "browse": "プラグインを探す",
+        "filter": "インストール済みプラグインを絞り込む",
+        "no_results": "検索に一致するプラグインはありません"
+      },
+      "update": {
+        "check": "アップデートを確認",
+        "none": "すべてのプラグインは最新です",
+        "available": "{count} 件のアップデートがあります",
+        "button": "更新",
+        "all": "すべて更新",
+        "new_permissions": "一部のアップデートが新しい権限を求めています",
+        "others": "その他を更新"
+      },
+      "source": {
+        "bundled": "同梱",
+        "nix": "Nix"
+      },
+      "problems_count": "{count} 件の問題",
+      "safe": {
+        "title": "すべてのプラグインを無効にする",
+        "desc": "プラグインを読み込みません。シェルの調子が悪いときに便利です",
+        "env_notice": "SERPANTINUM_NO_PLUGINS=1 によりセーフモードが有効です",
+        "paused_notice": "すべてのプラグインが一時停止中です",
+        "reenable": "再び有効化"
+      },
+      "problems": "問題",
+      "revoked_notice": "このプラグインは取り消されたため、読み込まれていません",
+      "unchecked_notice": "Serpantinum による確認がされていません。更新はターミナルからのみ可能です",
+      "permissions": "権限",
+      "unknown_permission": "不明な権限",
+      "reload": "再読み込み",
+      "open_folder": "フォルダーを開く",
+      "open_log": "ログを開く",
+      "remove": "削除",
+      "remove_data": "データごと削除",
+      "confirm_click": "もう一度クリックして確認",
+      "settings": "プラグインの設定",
+      "settings_unavailable": "設定を表示するにはプラグインを有効にしてください",
+      "contributions": "提供するもの",
+      "contrib": {
+        "barModules": "バーモジュール",
+        "widgets": "ウィジェット",
+        "windows": "ウィンドウ",
+        "popups": "ポップアップ",
+        "launcher": "ランチャープロバイダー",
+        "quickActions": "クイックアクション",
+        "menuItems": "メニュー項目",
+        "ipc": "IPC メソッド"
+      },
+      "managed_nix": "Nix で管理",
+      "live_reload": "ライブリロード",
+      "badge": {
+        "checked": "確認済み",
+        "local": "ローカル",
+        "unchecked": "未確認",
+        "revoked": "取り消し済み"
+      },
+      "popup": {
+        "title": "このプラグインをインストールしますか?",
+        "update_title": "このプラグインを更新しますか?",
+        "already": "このプラグインはすでにインストールされています",
+        "done": "プラグインをインストールしました",
+        "checked": "Serpantinum 確認済み",
+        "adds": "追加されるもの",
+        "new": "新規",
+        "no_sandbox": "プラグインはサンドボックス化されていません。あなたと同じ完全なアクセス権で実行され、権限をオフにしてもシェルの対応する補助機能が無効になるだけです。",
+        "open_settings": "設定を開く",
+        "close": "閉じる",
+        "failed": "プラグインをインストールできませんでした",
+        "not_approved": "ここからインストールできるのはマーケットプレイスのプラグインのみです",
+        "revoked": "このプラグインはマーケットプレイスから取り消されました",
+        "updated": "プラグインを更新しました",
+        "updated_many": "複数のプラグインを更新しました",
+        "reloading": "シェルを再読み込み中..."
+      }
     }
   },
   "gov_alerts": {
@@ -3157,9 +3363,10 @@
     "title": "新機能",
     "exit": "終了",
     "notes": {
-      "cli_timers": "CLI にタイマー、ストップウォッチ、ポモドーロのコマンドを追加",
-      "cli_help": "すべての serpantinum コマンドの --help を翻訳",
-      "bangla": "ベンガル語の翻訳",
+      "plugins": "プラグイン: serpantinum.dev のマーケットプレイスからバーモジュールやウィジェットなどを追加",
+      "draw": "スクリーンショットの撮影中にそのまま描き込み",
+      "recording": "画面録画の画質とフレームレートの設定",
+      "privacy": "プライバシーインジケーター: カメラやマイクを使っているアプリを表示",
       "fixes": "バグ修正とパフォーマンスの改善"
     },
     "christmas": {
@@ -3169,6 +3376,89 @@
       "yes": "はい、華やかにする",
       "title": "クリスマスアップデート",
       "no": "いいえ、結構です"
+    }
+  },
+  "plugins": {
+    "permissions": {
+      "media": {
+        "label": "メディア",
+        "desc": "再生中の内容を読み取り、メディアプレーヤーを操作"
+      },
+      "audio": {
+        "label": "オーディオ",
+        "desc": "音量の読み取りと変更、オーディオデバイスの確認"
+      },
+      "system": {
+        "label": "システム情報",
+        "desc": "CPU、メモリ、温度、ディスク、バッテリーの状態を読み取り"
+      },
+      "network": {
+        "label": "ネットワーク",
+        "desc": "ネットワークの状態を確認し、インターネットへリクエストを送信"
+      },
+      "weather": {
+        "label": "天気",
+        "desc": "現在の天気を読み取り"
+      },
+      "location": {
+        "label": "位置情報",
+        "desc": "おおよその位置を読み取り"
+      },
+      "compositor": {
+        "label": "ウィンドウとワークスペース",
+        "desc": "ウィンドウとワークスペースの確認と切り替え"
+      },
+      "notifications": {
+        "label": "通知",
+        "desc": "通知の読み取り、消去、ミュート"
+      },
+      "clipboard": {
+        "label": "クリップボード",
+        "desc": "クリップボード履歴の読み取りとテキストのコピー"
+      },
+      "wallpaper": {
+        "label": "壁紙",
+        "desc": "壁紙の確認と変更"
+      },
+      "theme-control": {
+        "label": "テーマ制御",
+        "desc": "テーマプリセットと Matugen カラーの切り替え"
+      },
+      "power": {
+        "label": "電源操作",
+        "desc": "ロック、スリープ、再起動、シャットダウン、ログアウト"
+      },
+      "shell-settings": {
+        "label": "シェル設定",
+        "desc": "シェル全体の設定の読み取りと変更"
+      },
+      "ipc": {
+        "label": "シェル IPC",
+        "desc": "シェルの他の IPC ターゲットを呼び出し"
+      },
+      "exec": {
+        "label": "コマンドの実行",
+        "desc": "ユーザー権限で任意のプログラムを実行"
+      },
+      "unknown": {
+        "label": "不明な権限"
+      }
+    },
+    "error": {
+      "badArgument": "無効な引数です",
+      "core": "serpantinum-core を実行できませんでした"
+    },
+    "problem": {
+      "badEntry": "{section} の無効な項目 {index} をスキップしました",
+      "idMismatch": "マニフェストの ID がプラグインのフォルダーと一致しません",
+      "mainFailed": "メインファイルを読み込めませんでした: {error}",
+      "manifestInvalid": "マニフェストが無効です",
+      "manifestMissing": "マニフェストがありません",
+      "newerApi": "より新しい Serpantinum が必要です",
+      "unknownContribution": "サポートされていない拡張: {name}",
+      "copyFailed": "ライブリロードのためにプラグインを準備できませんでした: {error}",
+      "revoked": "マーケットプレイスから削除されました",
+      "partFailed": "{file} を読み込めませんでした: {error}"
     }
   }
 }

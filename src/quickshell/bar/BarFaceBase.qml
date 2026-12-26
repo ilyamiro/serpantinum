@@ -87,6 +87,16 @@ Item {
         return Qt.point(globX, globY);
     }
 
+    function screenAnchorFor(item) {
+        let pt = anchorPointFor(item);
+        if (!barWindow || !barWindow.screen) return { "x": pt.x, "y": pt.y, "screen": null };
+        let scr = barWindow.screen;
+        let pos = barWindow.barPosition;
+        let x = pt.x + (pos === "right" ? scr.width - barWindow.width - barWindow.margins.right : barWindow.margins.left);
+        let y = pt.y + (pos === "bottom" ? scr.height - barWindow.height - barWindow.margins.bottom : barWindow.margins.top);
+        return { "x": x, "y": y, "screen": scr };
+    }
+
     property int configRevision: 0
 
     Connections {

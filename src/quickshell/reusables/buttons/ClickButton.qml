@@ -142,6 +142,7 @@ Item {
                                 id: mainLabel
                                 visible: root.buttonText !== ""
                                 text: root.buttonText
+                                textFormat: Text.PlainText
                                 font.family: ThemeBackend.fontFamily
                                 font.weight: Font.Bold
                                 font.pixelSize: root.textFontSize

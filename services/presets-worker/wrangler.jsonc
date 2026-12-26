@@ -17,6 +17,7 @@
     "ENVIRONMENT": "production",
     "GITHUB_REPO": "ilyamiro/serpantinum-presets",
     "GITHUB_BRANCH": "main",
+    "PLUGIN_REGISTRY": "https://raw.githubusercontent.com/ilyamiro/serpantinum-plugins/HEAD/registry.json",
     "ADMIN_LOGINS": "ilyamiro",
     "ALLOWED_ORIGINS": "https://serpantinum.dev"
   },
@@ -27,6 +28,7 @@
         "ENVIRONMENT": "dev",
         "GITHUB_REPO": "ilyamiro/serpantinum-presets",
         "GITHUB_BRANCH": "main",
+        "PLUGIN_REGISTRY": "https://raw.githubusercontent.com/ilyamiro/serpantinum-plugins/HEAD/registry.json",
         "ADMIN_LOGINS": "admin",
         "ALLOWED_ORIGINS": "https://serpantinum.dev,http://localhost:3000"
       },

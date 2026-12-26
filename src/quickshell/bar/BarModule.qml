@@ -136,7 +136,8 @@ Rectangle {
         if (!faceWanted) return;
         if (loadedFaceSource === faceSource && faceLoader.item) return;
         loadedFaceSource = faceSource;
-        faceLoader.setSource(faceSource, { "module": root });
+        if (BarModuleRegistry.isPluginModule(moduleId)) BarModuleRegistry.applyFace(faceLoader, moduleId, faceSource, { "module": root });
+        else faceLoader.setSource(faceSource, { "module": root });
     }
 
     onFaceSourceChanged: loadFace()
@@ -156,6 +157,9 @@ Rectangle {
                 if (item.module !== undefined) item.module = root;
                 if (item.widget !== undefined) item.widget = root;
                 if (item.barModule !== undefined) item.barModule = root;
+                if (BarModuleRegistry.isPluginModule(root.moduleId) && item.variant !== undefined) {
+                    item.variant = Qt.binding(() => root.variant || BarModuleRegistry.getModuleVariant(root.moduleId));
+                }
             }
         }
     }

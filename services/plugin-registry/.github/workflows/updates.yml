@@ -1,0 +1,28 @@
+name: Look for plugin updates
+
+on:
+  schedule:
+    - cron: "17 5 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: updates
+
+jobs:
+  updates:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: ./install-core.sh
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - run: python3 -I registry.py updates
+        env:
+          GH_TOKEN: ${{ github.token }}

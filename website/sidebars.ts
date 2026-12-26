@@ -35,6 +35,47 @@ const sidebars: SidebarsConfig = {
     },
     {
       type: 'category',
+      label: 'Plugins',
+      collapsible: false,
+      items: [
+        'plugins/Overview',
+        'plugins/Using-plugins',
+        'plugins/Commands',
+        'plugins/Getting-started',
+        {
+          type: 'category',
+          label: 'Building',
+          items: [
+            'plugins/Bar-modules',
+            'plugins/Desktop-widgets',
+            'plugins/Popups',
+            'plugins/Windows',
+            'plugins/Launcher',
+            'plugins/Quick-actions',
+            'plugins/Menu-buttons',
+            'plugins/Settings',
+            'plugins/IPC',
+          ],
+        },
+        {
+          type: 'category',
+          label: 'Reference',
+          items: [
+            'plugins/Manifest',
+            'plugins/SDK',
+            'plugins/Plugin-object',
+            'plugins/Permissions',
+          ],
+        },
+        'plugins/Guidelines',
+        'plugins/Publishing',
+        'plugins/How-it-works',
+        'plugins/Registry',
+        'plugins/Troubleshooting',
+      ],
+    },
+    {
+      type: 'category',
       label: 'Components',
       collapsible: false,
       items: [

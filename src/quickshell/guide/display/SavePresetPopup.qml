@@ -231,7 +231,9 @@ GuideModal {
                                 height: curMiniContainer.resolvedH
                                 rotation: curMiniContainer.faceRotation
                                 asynchronous: true
-                                source: savePresetPopup.getFaceUrl(curMiniContainer.typeStr, curMiniContainer.variantStr)
+                                property url faceUrl: savePresetPopup.getFaceUrl(curMiniContainer.typeStr, curMiniContainer.variantStr)
+                                onFaceUrlChanged: WidgetRegistry.applyFace(curFaceLoader, curMiniContainer.typeStr, faceUrl)
+                                Component.onCompleted: WidgetRegistry.applyFace(curFaceLoader, curMiniContainer.typeStr, faceUrl)
                                 onLoaded: {
                                     if (item) {
                                         if ("variant" in item) item.variant = curMiniContainer.variantStr;

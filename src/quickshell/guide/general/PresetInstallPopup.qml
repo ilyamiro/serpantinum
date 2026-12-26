@@ -19,6 +19,8 @@ ShellOverlayWindow {
     readonly property bool fileMode: CommunityPresets.popupMode === "file"
     readonly property var fileInfo: CommunityPresets.popupFile
     readonly property var fileLayers: popup.fileInfo ? popup.fileInfo.snapshot.layers : []
+    readonly property var usedPlugins: popup.fileMode ? (popup.fileInfo ? popup.fileInfo.doc.plugins : []) : (popup.detail ? popup.detail.plugins : [])
+    readonly property var missing: CommunityPresets.missingPlugins({ plugins: popup.usedPlugins || [] })
     readonly property bool busy: CommunityPresets.installingId !== ""
     readonly property bool installed: CommunityPresets.isInstalled(CommunityPresets.popupId)
     readonly property bool canAct: popup.viewState === "ready" && !popup.busy && !popup.applying
@@ -253,6 +255,7 @@ ShellOverlayWindow {
                     Layout.topMargin: popup.s(4)
                     visible: popup.detail !== null
                     text: popup.detail ? popup.detail.name : ""
+                    textFormat: Text.PlainText
                     color: ThemeBackend.text
                     font.family: ThemeBackend.fontFamily
                     font.pixelSize: popup.s(26)
@@ -519,6 +522,47 @@ ShellOverlayWindow {
                         font.pixelSize: popup.s(12)
                         horizontalAlignment: I18n.textAlignment
                         wrapMode: Text.WordWrap
+                    }
+
+                    Text {
+                        Layout.fillWidth: true
+                        visible: popup.missing.length > 0
+                        text: I18n.t("guide.general.presets.missing_plugins.before", { names: popup.missing.map(p => p.name).join(", ") })
+                        textFormat: Text.PlainText
+                        color: ThemeBackend.peach
+                        font.family: ThemeBackend.fontFamily
+                        font.pixelSize: popup.s(13)
+                        horizontalAlignment: I18n.textAlignment
+                        wrapMode: Text.WordWrap
+                    }
+
+                    Flow {
+                        Layout.fillWidth: true
+                        visible: missingButtons.count > 0
+                        layoutDirection: I18n.layoutDirection
+                        spacing: popup.s(8)
+
+                        Repeater {
+                            id: missingButtons
+                            model: popup.missing.filter(p => !PluginManager.pluginInfo(p.id))
+                            delegate: ClickButton {
+                                required property var modelData
+                                implicitHeight: popup.s(34)
+                                buttonText: modelData.name
+                                buttonIcon: "󰇚"
+                                accentColor: ThemeBackend.surface1
+                                textColor: ThemeBackend.text
+                                cornerRadius: ThemeBackend.clampedBorderRadius
+                                horizontalPadding: popup.s(16)
+                                iconFontSize: popup.s(15)
+                                textFontSize: popup.s(12)
+                                onTriggered: {
+                                    let id = modelData.id;
+                                    CommunityPresets.closePopup();
+                                    PluginInstaller.open(id);
+                                }
+                            }
+                        }
                     }
 
                     RowLayout {

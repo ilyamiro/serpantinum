@@ -23,7 +23,9 @@ if (exec 3<>"/dev/tcp/127.0.0.1/${PORT}") 2>/dev/null; then
 fi
 
 SERVER_PID=""
+REGISTRY_PID=""
 cleanup() {
+  [ -n "$REGISTRY_PID" ] && kill "$REGISTRY_PID" 2>/dev/null
   if [ -n "$SERVER_PID" ] && kill -0 "$SERVER_PID" 2>/dev/null; then
     kill -TERM -- "-$SERVER_PID" 2>/dev/null || kill -TERM "$SERVER_PID" 2>/dev/null
     for _ in 1 2 3 4 5 6 7 8 9 10; do
@@ -51,9 +53,14 @@ echo "applying local migrations"
 npx wrangler d1 migrations apply presets_db --env dev --local --persist-to "$STATE" >"$WORK/migrate.log" 2>&1 \
   || { cat "$WORK/migrate.log"; exit 1; }
 
+mkdir -p "$WORK/registry"
+echo '{"plugins":[{"id":"a.cat","name":"Cat"}],"revoked":[]}' >"$WORK/registry/registry.json"
+python3 -m http.server "$((PORT + 1))" --bind 127.0.0.1 --directory "$WORK/registry" >/dev/null 2>&1 &
+REGISTRY_PID=$!
+
 echo "starting wrangler dev on port ${PORT}"
 setsid npx wrangler dev --env dev --local --port "$PORT" --ip 127.0.0.1 --persist-to "$STATE" --test-scheduled \
-  --var SESSION_SECRET:e2e-session-secret IP_SALT:e2e-ip-salt >"$LOG" 2>&1 &
+  --var SESSION_SECRET:e2e-session-secret IP_SALT:e2e-ip-salt "PLUGIN_REGISTRY:http://127.0.0.1:$((PORT + 1))/registry.json" >"$LOG" 2>&1 &
 SERVER_PID=$!
 
 for _ in $(seq 1 120); do
@@ -102,6 +109,10 @@ preset = {
   "snapshot": {"width": 1920, "height": 1080},
   "wallpaper": "wallpaper.jpg"
 }
+if os.environ.get("WITH_PLUGINS"):
+    preset["plugins"] = [{"id": "a.cat", "name": "Not its name"}, {"id": "b.dog", "name": "Dog"}]
+    preset["settings"]["bar"]["modules"] = {"left": ["left", "p:a.cat/whiskas", "p:b.dog/paw"]}
+    preset["widgets"] += [{"type": "p:a.cat/bed", "x": 1}, {"type": "p:b.dog/bed", "x": 1}]
 json.dump(preset, open(sys.argv[2], "w"))
 PY
 }
@@ -528,6 +539,16 @@ expect_eq "daily video widget quota" "$status/$(jq -r .error "$BODY")" "429/quot
 expect_eq "me reports clip bytes" "$(req GET /v1/me "$TOKEN_CLARA" >/dev/null; jq -c '[.quota.clipToday, .quota.maxClipPerDay, .quota.videoToday]' "$BODY")" "[$((4112 + 10 * (9 * 1024 * 1024 + 16))),$((100 * 1024 * 1024)),0]"
 expect_eq "delete preset with clip" "$(req DELETE "/v1/presets/$CLIPPED" "$TOKEN_CLARA")" 204
 expect_eq "clip gone" "$(curl -s -o /dev/null -w '%{http_code}' "$BASE/dev-files/releases/p-$CLIPPED/clip-0.mp4")" 404
+
+echo "plugins"
+TOKEN_PAULA=$(login_as paula)
+expect_eq "upload with plugins" "$(WITH_PLUGINS=1 upload "$TOKEN_PAULA" "With plugins" 70 70)" 201
+expect_eq "detail names listed plugins" "$(jq -c .plugins "$BODY")" '[{"id":"a.cat","name":"Cat"}]'
+curl -s -o "$WORK/stored.json" "$(jq -r .presetUrl "$BODY")"
+expect_eq "stored preset keeps only listed plugins" "$(jq -c '[.plugins, .settings.bar.modules.left, [.widgets[].type]]' "$WORK/stored.json")" '[[{"id":"a.cat","name":"Cat"}],["left","p:a.cat/whiskas"],["clock","notes","p:a.cat/bed"]]'
+kill "$REGISTRY_PID"; wait "$REGISTRY_PID" 2>/dev/null; REGISTRY_PID=""
+expect_eq "unreachable registry stops an upload with plugins" "$(WITH_PLUGINS=1 upload "$TOKEN_PAULA" "No registry" 71 71)/$(jq -r .error "$BODY")" "502/registry_failed"
+expect_eq "upload without plugins needs no registry" "$(upload "$TOKEN_PAULA" "Plain" 72 72)/$(jq -c .plugins "$BODY")" "201/[]"
 
 echo
 echo "passed: $PASS  failed: $FAIL"

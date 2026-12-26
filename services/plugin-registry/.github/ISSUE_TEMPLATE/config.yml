@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Plugin documentation
+    url: https://serpantinum.dev/plugins
+    about: How to write a plugin and get it ready for the marketplace

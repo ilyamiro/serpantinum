@@ -1,0 +1,20 @@
+module qs.sdk
+BarFace 1.0 BarFace.qml
+Widget 1.0 Widget.qml
+PluginWindow 1.0 PluginWindow.qml
+PluginMain 1.0 PluginMain.qml
+Ipc 1.0 Ipc.qml
+SettingsPage 1.0 SettingsPage.qml
+PluginText 1.0 PluginText.qml
+PluginIcon 1.0 PluginIcon.qml
+PluginButton 1.0 PluginButton.qml
+PluginIconButton 1.0 PluginIconButton.qml
+PluginSwitch 1.0 PluginSwitch.qml
+PluginSlider 1.0 PluginSlider.qml
+PluginNumber 1.0 PluginNumber.qml
+PluginDropdown 1.0 PluginDropdown.qml
+PluginInput 1.0 PluginInput.qml
+PluginCard 1.0 PluginCard.qml
+Popup 1.0 Popup.qml
+LauncherProvider 1.0 LauncherProvider.qml
+QuickActionTab 1.0 QuickActionTab.qml

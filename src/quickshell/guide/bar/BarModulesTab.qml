@@ -50,7 +50,10 @@ BarModulesSettings {
     readonly property var configurableModules: ["left", "workspaces", "focus", "dock", "timedate", "vis", "sysmon", "wellbeing", "bat", "wifi", "bt", "vol", "mic", "privacy", "kb", "media", "weather", "tray"]
     readonly property var moduleOrder: {
         let regIds = BarModuleRegistry.moduleIds();
-        return configurableModules.filter(id => regIds.indexOf(id) !== -1);
+        return configurableModules.filter(id => regIds.indexOf(id) !== -1).concat(BarModuleRegistry.pluginIds);
+    }
+    onModuleOrderChanged: {
+        if (selectionRestored && moduleOrder.indexOf(selectedModule) === -1) selectedModule = "left";
     }
     property string selectedModule: "left"
     property bool selectionRestored: false
@@ -221,6 +224,18 @@ BarModulesSettings {
         anchors.topMargin: moduleHeader.y + moduleHeader.height + rootObj.s(10)
 
         ModuleSlot { moduleId: "left"; sourceComponent: BarMenuCard { tab: barModulesRoot } }
+        Repeater {
+            model: BarModuleRegistry.pluginIds
+            delegate: ModuleSlot {
+                id: pluginSlot
+                required property string modelData
+                moduleId: modelData
+                sourceComponent: BarPluginCard {
+                    tab: barModulesRoot
+                    moduleId: pluginSlot.moduleId
+                }
+            }
+        }
         ModuleSlot { moduleId: "workspaces"; stage: 1; sourceComponent: BarWorkspacesCard { tab: barModulesRoot } }
         ModuleSlot {
             moduleId: "focus"

@@ -1,0 +1,100 @@
+---
+sidebar_position: 15
+title: SDK
+sidebar_label: SDK
+slug: /plugins/sdk
+---
+
+# SDK
+
+Plugin files import one module:
+
+```qml
+import QtQuick
+import qs.sdk
+```
+
+Every root type has a `plugin` property, the [plugin object](./Plugin-object.md). The shell sets it for you.
+
+## Root types
+
+| Type | For | Page |
+| --- | --- | --- |
+| `PluginMain` | Background code | [Background code and IPC](./IPC.md) |
+| `Ipc` | Methods callable from outside, inside `PluginMain` | [Background code and IPC](./IPC.md) |
+| `BarFace` | A bar module | [Bar modules](./Bar-modules.md) |
+| `Widget` | A desktop widget | [Desktop widgets](./Desktop-widgets.md) |
+| `Popup` | A popup | [Popups](./Popups.md) |
+| `PluginWindow` | A window | [Windows](./Windows.md) |
+| `LauncherProvider` | Launcher results | [Launcher results](./Launcher.md) |
+| `QuickActionTab` | A quick actions tab | [Quick action tabs](./Quick-actions.md) |
+| `SettingsPage` | Your own settings page | [Settings](./Settings.md) |
+
+## Controls
+
+They look like the rest of the shell and follow the theme.
+
+| Control | Is | Use |
+| --- | --- | --- |
+| `PluginText` | a `Text` with the shell's font and colour | any text |
+| `PluginIcon` | a `Text` with the icon font | Nerd Font glyphs |
+| `PluginCard` | a rounded surface | backgrounds. `baseColor` sets the colour |
+| `PluginButton` | a button | `text`, `icon`, `clicked()`, `rightClicked()` |
+| `PluginIconButton` | a square button | `icon`, `clicked()` |
+| `PluginSwitch` | an on and off switch | `checked`, `toggled(checked)` |
+| `PluginSlider` | a slider | `from`, `to`, `stepSize`, `value` |
+| `PluginNumber` | a number with arrows, that can also be typed | `from`, `to`, `stepSize`, `decimals`, `suffix`, `value`, `triggered()` |
+| `PluginDropdown` | a list | `options`, `values`, `currentIndex` |
+| `PluginInput` | a text field | `text`, `placeholderText`, `accepted(text)` |
+
+### Saving by itself
+
+`PluginSwitch`, `PluginSlider`, `PluginNumber`, `PluginDropdown` and `PluginInput` take a `settingKey`. They then show the saved value and save changes. They find `plugin` from the file they are in.
+
+```qml
+import QtQuick
+import QtQuick.Layouts
+import qs.sdk
+
+SettingsPage {
+    PluginSwitch {
+        settingKey: "compact"
+        defaultValue: false
+    }
+
+    PluginSlider {
+        Layout.fillWidth: true
+        settingKey: "opacity"
+        from: 0
+        to: 100
+        stepSize: 5
+        defaultValue: 80
+    }
+
+    PluginDropdown {
+        settingKey: "unit"
+        options: ["Celsius", "Fahrenheit"]
+        values: ["c", "f"]
+        defaultValue: "c"
+    }
+
+    PluginInput {
+        Layout.fillWidth: true
+        settingKey: "city"
+        placeholderText: "City"
+    }
+}
+```
+
+`PluginDropdown` saves the entry of `values` at the picked position, or the text of the option when `values` is empty. `PluginInput` saves on Enter, when it loses focus and when it is cleared.
+
+## Theme colours
+
+`plugin.theme` has `base`, `mantle`, `crust`, `text`, `subtext0`, `subtext1`, `surface0`, `surface1`, `surface2`, `overlay0`, `overlay1`, `overlay2`, `blue`, `sapphire`, `peach`, `green`, `red`, `mauve`, `pink`, `yellow`, `maroon`, `teal`, and `borderRadius`, `fontFamily` and `iconFont`.
+
+```qml
+Rectangle {
+    color: plugin.theme.surface0
+    radius: plugin.theme.borderRadius
+}
+```

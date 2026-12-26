@@ -432,6 +432,13 @@ Scope {
         else pamActionTimer.schedule(LockIntro.duration(root.introAnimation) + 500, true);
     }
 
+    onCapturingChanged: syncSessionLocked()
+    onRelockModeChanged: syncSessionLocked()
+
+    function syncSessionLocked() {
+        ShellRouter.sessionLocked = rootLock.locked || root.capturing || root.relockMode !== "";
+    }
+
     function introFinished() {
         root.finishedIntros++;
         if (root.finishedIntros >= root.connectedScreenCount && pamActionTimer.running && pamActionTimer.waitingForIntro)
@@ -474,6 +481,7 @@ Scope {
             root.removeFreezeFiles(root.freezeTimestamp);
             root.freezeTimestamp = "";
         }
+        root.syncSessionLocked();
         if (root.relockMode !== "") Qt.callLater(root.relock);
     }
 
@@ -592,6 +600,7 @@ Scope {
         onSecureChanged: root.markLockedWhenShown()
         onLockedChanged: {
             if (!locked) Quickshell.execDetached(["rm", "-f", Caching.getRunDir("lock") + "/locked"]);
+            root.syncSessionLocked();
         }
 
         surface: Component {

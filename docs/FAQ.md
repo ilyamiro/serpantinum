@@ -262,7 +262,7 @@ The installer menu has an **Uninstall** option. To simply go back to KDE/GNOME, 
 - Full details: [Telemetry](/telemetry).
 
 ### 33. Will you add a keybind editor, display settings, VPN toggle, AI chat, Ubuntu support, your own distro…?
-No. Keybinds, monitors, keyboard and input belong to the compositor. A VPN toggle, AI assistant widget, own distro and apt-based distros are out of scope. **Plugins** are planned, and niche features will be able to live there.
+No. Keybinds, monitors, keyboard and input belong to the compositor. A VPN toggle, AI assistant widget, own distro and apt-based distros are out of scope. Niche features belong in [plugins](/plugins). You can install them from the [marketplace](/marketplace), or [write your own](/plugins/getting-started).
 
 ### 34. Where do I report bugs, suggest features or contribute?
 - **Bugs:** open an issue with the [bug report form](https://github.com/ilyamiro/serpantinum/issues/new?template=bug_report.yml). Fill in every field: your version (`serpantinum -V`), distro, compositor, GPU, exact steps, and logs from running `serpantinumd start` in a terminal. Reports without these details usually can't be fixed.

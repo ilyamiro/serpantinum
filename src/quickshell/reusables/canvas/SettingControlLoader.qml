@@ -102,6 +102,17 @@ Loader {
     onSettingChanged: syncControl()
     onRevisionChanged: syncControl()
 
+    component SettingLabel: Text {
+        anchors.verticalCenter: parent.verticalCenter
+        rightPadding: text !== "" ? Scaler.s(8) : 0
+        text: (loader.setting && loader.setting.label) ? loader.setting.label : ""
+        textFormat: Text.PlainText
+        font.family: ThemeBackend.fontFamily
+        font.pixelSize: Scaler.s(11)
+        font.bold: true
+        color: ThemeBackend.text
+    }
+
     Component {
         id: actionButtonEditor
         IconButton {
@@ -123,8 +134,10 @@ Loader {
         id: numberEditor
         Item {
             id: numRoot
-            implicitWidth: numSel.implicitWidth
+            implicitWidth: numLabel.width + numSel.implicitWidth
             implicitHeight: numSel.implicitHeight
+
+            SettingLabel { id: numLabel }
 
             function syncFromTarget() {
                 let raw = loader.readValue();
@@ -136,7 +149,8 @@ Loader {
 
             NumberSelector {
                 id: numSel
-                anchors.centerIn: parent
+                anchors.right: parent.right
+                anchors.verticalCenter: parent.verticalCenter
                 implicitWidth: Scaler.s((loader.setting && loader.setting.width) ? loader.setting.width : 120)
                 implicitHeight: Scaler.s((loader.setting && loader.setting.height) ? loader.setting.height : 32)
                 from: (loader.setting && loader.setting.min !== undefined) ? loader.setting.min : 0
@@ -256,6 +270,7 @@ Loader {
                 Text {
                     anchors.verticalCenter: parent.verticalCenter
                     text: (loader.setting && loader.setting.label) ? loader.setting.label : ""
+                    textFormat: Text.PlainText
                     font.family: ThemeBackend.fontFamily
                     font.pixelSize: Scaler.s(11)
                     font.bold: true
@@ -287,7 +302,7 @@ Loader {
             readonly property string suffix: (loader.setting && loader.setting.suffix) ? loader.setting.suffix : ""
             readonly property bool matchNearest: !!(loader.setting && loader.setting.matchNearest)
 
-            implicitWidth: Scaler.s((loader.setting && loader.setting.width) ? loader.setting.width : 120)
+            implicitWidth: ddLabel.width + Scaler.s((loader.setting && loader.setting.width) ? loader.setting.width : 120)
             implicitHeight: Scaler.s((loader.setting && loader.setting.height) ? loader.setting.height : 34)
 
             function optionValue(opt) {
@@ -327,9 +342,12 @@ Loader {
 
             Component.onCompleted: syncFromTarget()
 
+            SettingLabel { id: ddLabel }
+
             Dropdown {
                 id: ddCtrl
                 anchors.fill: parent
+                anchors.leftMargin: ddLabel.width
                 options: ddRoot.entries.map(o => ddRoot.optionLabel(o))
                 fuzzySearch: false
                 accentColor: ThemeBackend.mauve

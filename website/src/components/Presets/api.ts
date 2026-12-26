@@ -140,6 +140,7 @@ export interface PresetDetail extends PresetSummary {
   videoUrl?: string | null;
   overlayUrl?: string | null;
   lockPreviewUrls?: string[];
+  plugins?: {id: string; name: string}[];
   shellVersion: string;
   hidden?: boolean;
   likedByMe: boolean;

@@ -5,9 +5,10 @@ Item {
     id: root
 
     readonly property var notes: [
-        I18n.t("whatsnew.notes.cli_timers", "Timer, stopwatch and Pomodoro commands in the CLI"),
-        I18n.t("whatsnew.notes.cli_help", "Translated --help for every serpantinum command"),
-        I18n.t("whatsnew.notes.bangla", "Bangla translation"),
+        I18n.t("whatsnew.notes.plugins", "Plugins: add bar modules, widgets and more from the marketplace on serpantinum.dev"),
+        I18n.t("whatsnew.notes.draw", "Draw on screenshots right in the overlay"),
+        I18n.t("whatsnew.notes.recording", "Quality and frame rate options for screen recordings"),
+        I18n.t("whatsnew.notes.privacy", "Privacy indicator: see which apps use your camera or microphone"),
         I18n.t("whatsnew.notes.fixes", "Bug fixes and performance improvements")
     ]
 

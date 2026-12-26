@@ -1,0 +1,8 @@
+PluginsTab 1.0 PluginsTab.qml
+PluginInstallPopup 1.0 PluginInstallPopup.qml
+PluginSettingsForm 1.0 PluginSettingsForm.qml
+PluginDetails 1.0 PluginDetails.qml
+PluginIconBox 1.0 PluginIconBox.qml
+PluginPermissionRow 1.0 PluginPermissionRow.qml
+PluginPreview 1.0 PluginPreview.qml
+PluginTile 1.0 PluginTile.qml

@@ -45,6 +45,7 @@ export interface PresetRow {
   video_sha256: string | null;
   overlay_url: string | null;
   lock_preview_urls: string | null;
+  plugins: string | null;
   shell_version: string;
   downloads: number;
   likes: number;
@@ -91,6 +92,7 @@ function formatDetail(row: PresetRow, user: User | null, likedByMe: boolean) {
     videoSha256: row.video_sha256 ?? null,
     overlayUrl: row.overlay_url ?? null,
     lockPreviewUrls: row.lock_preview_urls ? (JSON.parse(row.lock_preview_urls) as string[]) : [],
+    plugins: row.plugins ? JSON.parse(row.plugins) : [],
     shellVersion: row.shell_version,
     hidden: !!row.hidden,
     likedByMe,

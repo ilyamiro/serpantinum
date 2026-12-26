@@ -482,6 +482,7 @@ Scope {
                         z: 50
                         maxWidth: ui.width - Scaler.s(48)
                         redactor: widgetAdder
+                        excludePlugins: true
                         leadingSections: [{
                             id: "lockscreen",
                             name: I18n.t("lock.redactor.category.lockscreen", "Lock screen"),

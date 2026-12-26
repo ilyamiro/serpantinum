@@ -5,18 +5,18 @@
 }:
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "serpantinum-core";
-  version = "0.12.0";
+  version = "0.13.1";
 
   src = fetchFromGitHub {
     owner = "ilyamiro";
     repo = "serpantinum-core";
     rev = "v${finalAttrs.version}";
-    hash = "sha256-aq2WOC/iIwj96Fo41HnvjSgxgsPMGRrmqlVghc4WbAw=";
+    hash = "sha256-b5c7w+ViGvNov5PZVBrQJjcwReQpDyZgf8NLiqRFMVs=";
   };
 
   buildInputs = [ sqlite ];
 
-  cargoHash = "sha256-oy0HdMfkx0Ef7KfLkcUHNtJgk81mUGMvhHO/mwHGGNY=";
+  cargoHash = "sha256-LVUVpNikCPEoLxoQuWcUWNUC+ADBl8qN5J6GjhoEVlw=";
 
   meta = {
     description = "A core of services for Serpantinum shell in Rust";

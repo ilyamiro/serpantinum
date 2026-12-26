@@ -1,0 +1,40 @@
+import QtQuick
+import QtQuick.Effects
+import "../../"
+
+Item {
+    id: root
+
+    property string source: ""
+    property bool muted: false
+    property real radius: ThemeBackend.borderRadius
+    readonly property bool ready: image.status === Image.Ready
+    readonly property real aspect: image.implicitHeight > 0 ? image.implicitWidth / image.implicitHeight : 1.6
+
+    Rectangle {
+        id: mask
+        anchors.fill: parent
+        radius: root.radius
+        visible: false
+        layer.enabled: true
+    }
+
+    Image {
+        id: image
+        anchors.fill: parent
+        source: root.source
+        asynchronous: true
+        cache: false
+        fillMode: Image.PreserveAspectCrop
+        sourceSize.width: 1280
+        mipmap: true
+        opacity: root.muted ? 0.5 : 1.0
+        layer.enabled: true
+        layer.effect: MultiEffect {
+            maskEnabled: true
+            maskSource: mask
+            maskThresholdMin: 0.5
+            maskSpreadAtMin: 1.0
+        }
+    }
+}

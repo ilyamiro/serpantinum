@@ -40,6 +40,29 @@ notifications	cli.help.msg.t_notifications
 system	cli.help.msg.t_system
 EOF
             ;;
+        plugin) cat <<'EOF'
+<command> [args...]
+cli.plugin.help.description
+list	cli.plugin.help.list
+info <id>	cli.plugin.help.info
+install <id|owner/repo[@ref]|url> [--yes]	cli.plugin.help.install
+update [<id>...] [--check] [--yes]	cli.plugin.help.update
+remove <id> [--purge]	cli.plugin.help.remove
+enable <id>	cli.plugin.help.enable
+disable <id>	cli.plugin.help.disable
+permissions <id> [grant|revoke <perm>]	cli.plugin.help.permissions
+ipc <id> [<method> [args...]]	cli.plugin.help.ipc
+window <id> <window> <open|close|toggle>	cli.plugin.help.window
+popup <id> <popup> <open|close|toggle>	cli.plugin.help.popup
+link <dir>	cli.plugin.help.link
+unlink <id>	cli.plugin.help.unlink
+validate <dir>	cli.plugin.help.validate
+new <id> [dir]	cli.plugin.help.new
+logs <id> [-f]	cli.plugin.help.logs
+search [query]	cli.plugin.help.search
+!	cli.plugin.help.unchecked_note
+EOF
+            ;;
         ipc) cat <<'EOF'
 <call|show> [args...]
 cli.ipc_desc

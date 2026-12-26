@@ -241,6 +241,7 @@ Item {
         }
 
         if (needSave) loaderRoot.saveNow();
+        PluginManager.cleanWidgets(records.map(record => record.wType));
     }
 
     function saveNow() {
@@ -255,6 +256,7 @@ Item {
             data.push(loaderRoot.toJson(loaderRoot._pendingWidgets[i]));
         }
         layoutFile.save(data);
+        PluginManager.cleanWidgets(data.map(item => item.wType));
     }
 
     JsonStateFile {

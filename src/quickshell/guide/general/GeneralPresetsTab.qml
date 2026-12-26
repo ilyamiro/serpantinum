@@ -140,8 +140,9 @@ GuideTab {
     property var pendingRuns: []
     readonly property bool lockLayoutLoaded: LockLayoutStore.loaded
 
-    readonly property string stripSettingsFilter: "del(.general.location, .general.avatarPath, .notifications.soundFile, .notifications.emptyGraphicPath, .wallpaperDir, .wallpaper_dir, .screenshotDir)"
-    readonly property string stripPresetFilter: "del(.wallpapers) | if (.settings | type) == \"object\" then .settings |= " + stripSettingsFilter + " else . end"
+    readonly property string stripSettingsFilter: "del(.general.location, .general.avatarPath, .notifications.soundFile, .notifications.emptyGraphicPath, .wallpaperDir, .wallpaper_dir, .screenshotDir, .plugins)"
+    readonly property string stripPluginsFilter: "def ref: type == \"string\" and test(\"^p:[a-z0-9-]+([.][a-z0-9-]+)+/\"); walk(if type == \"array\" then map(select((ref or (type == \"object\" and (.type | ref))) | not)) elif type == \"object\" then with_entries(select(.key | ref | not)) else . end)"
+    readonly property string stripPresetFilter: "del(.wallpapers, .plugins) | if (.settings | type) == \"object\" then .settings |= " + stripSettingsFilter + " else . end | " + stripPluginsFilter
 
     function startProcessRun(run) {
         if (destroyed) return;
@@ -625,6 +626,12 @@ GuideTab {
             settings: JSON.parse(JSON.stringify(Config.rawSettings || {})),
             wallpapers: Object.assign({}, Wallpaper.screenWallpaperPaths)
         };
+        let pluginSettings = payload.settings.plugins || {};
+        delete payload.settings.plugins;
+        payload.plugins = {};
+        for (let info of PluginManager.plugins) {
+            payload.plugins[info.id] = { name: info.name, enabled: info.enabled, settings: (pluginSettings[info.id] || {}).settings || {} };
+        }
         if (lockLayoutLoaded) payload.lockscreen = LockLayoutStore.toData();
         abortCapture(id);
         let gen = captureGen[id];
@@ -739,6 +746,19 @@ GuideTab {
             settings = CommunityPresets.mergeSettings(settings, { "notifications": { "soundFile":systemAssetsDir + "/" + preset.notificationSound } });
         }
         let finalSettings = CommunityPresets.withLocalMachineSettings(CommunityPresets.withInstalledDockApps(settings));
+        let installedPlugins = PluginManager.plugins.map(p => p.id);
+        for (let id in preset.plugins || {}) {
+            if (installedPlugins.indexOf(id) === -1) continue;
+            let saved = preset.plugins[id];
+            if (!finalSettings.plugins) finalSettings.plugins = {};
+            finalSettings.plugins[id] = Object.assign({}, finalSettings.plugins[id], { enabled: saved.enabled, settings: JSON.parse(JSON.stringify(saved.settings)) });
+        }
+        let runningPlugins = installedPlugins.filter(id => preset.plugins && preset.plugins[id] ? preset.plugins[id].enabled : PluginManager.isActive(id));
+        let pluginState = finalSettings.plugins;
+        delete finalSettings.plugins;
+        finalSettings = CommunityPresets.keepPlugins(finalSettings, runningPlugins);
+        if (pluginState !== undefined) finalSettings.plugins = pluginState;
+        let missingPlugins = CommunityPresets.missingPlugins(preset);
 
         let wallEntries = [];
         let walls = preset.wallpapers || {};
@@ -754,7 +774,7 @@ GuideTab {
         }
 
         let widgetEntries = [];
-        let widgets = preset.widgets || {};
+        let widgets = CommunityPresets.keepPlugins(preset.widgets || {}, runningPlugins);
         let snapshot = preset.snapshot || null;
         let snapshotMon = snapshot && snapshot.screen ? String(snapshot.screen).replace(/[^a-zA-Z0-9_-]/g, "_") : "";
         for (let mon in widgets) {
@@ -794,6 +814,7 @@ GuideTab {
                 CommunityPresets.applyLockscreen(lockData);
             });
         }
+        stages.push(function() { CommunityPresets.notifyMissing(missingPlugins); });
         CommunityPresets.runStaged(stages);
     }
 

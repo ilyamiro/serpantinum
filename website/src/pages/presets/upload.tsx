@@ -58,7 +58,7 @@ interface Snapshot {
 
 interface Bundle {
   text: string;
-  manifest: {name?: string; snapshot: Snapshot; palette: Record<string, string>; wallpaper?: string; widgets?: unknown; settings?: unknown; lockscreen?: unknown};
+  manifest: {name?: string; snapshot: Snapshot; palette: Record<string, string>; wallpaper?: string; widgets?: unknown; settings?: unknown; lockscreen?: unknown; plugins?: {name: string}[]};
   files: Record<string, Uint8Array>;
 }
 
@@ -777,6 +777,12 @@ function Upload(): ReactNode {
           <div>
             <canvas ref={canvasRef} className={styles.canvas} />
             {composing && <p className={styles.meta}>Composing preview</p>}
+            {!!bundle.manifest.plugins?.length && (
+              <p className={styles.meta}>
+                Made with {bundle.manifest.plugins.map((plugin) => plugin.name).join(', ')}. The preset page will tell people to install
+                these first.
+              </p>
+            )}
           </div>
 
           <div className={styles.form}>

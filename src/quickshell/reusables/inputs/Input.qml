@@ -67,6 +67,7 @@ FocusScope {
     property bool isHoveredOrHighlighted: mainHover.hovered || root.action_highlight
     property bool isWidgetVisible: true
     property bool showCaret: true
+    property bool restAtStart: false
 
     property bool unfocusOnOutsideClick: true
     property alias loseFocusOnOutsideClick: root.unfocusOnOutsideClick
@@ -287,6 +288,7 @@ FocusScope {
                     enabled: root.enabled && !root.isBusy
                     inputFocus: true
                     showCaret: root.showCaret
+                    restAtStart: root.restAtStart
                     actionHighlight: root.action_highlight
                     isWidgetVisible: root.isWidgetVisible
 

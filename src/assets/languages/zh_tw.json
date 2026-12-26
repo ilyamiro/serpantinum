@@ -52,7 +52,8 @@
       "general_presets_community": "社群",
       "general_weather": "天氣",
       "notifications_main": "通知",
-      "notifications_styles": "樣式"
+      "notifications_styles": "樣式",
+      "plugins": "外掛"
     },
     "launcher": {
       "position": {
@@ -338,6 +339,11 @@
           "button": "儲存預設集"
         },
         "empty": "尚無預設集。儲存目前配置即可建立一個",
+        "missing_plugins": {
+          "title": "缺少部分外掛",
+          "body": "未安裝或已關閉：{names}。安裝或開啟後再次套用此預設即可獲得完整外觀",
+          "before": "製作時使用了此處未安裝或已關閉的外掛：{names}。請先取得它們，否則此預設會缺少部分內容"
+        },
         "confirm": {
           "title": "套用預設集？",
           "desc": "確定要在未儲存目前設定的情況下套用此預設集嗎？它將覆寫你現有的設定，且無法復原。",
@@ -362,6 +368,10 @@
         "share": {
           "done": "預設已匯出",
           "saved": "已儲存至 {path}",
+          "left_out": {
+            "title": "部分外掛未包含",
+            "body": "{names}：不在外掛市集中。圖片中可能仍會看到它們"
+          },
           "failed": "無法匯出預設",
           "button": "分享",
           "too_many_images": "分享的預設最多可包含 {max} 張圖片。此預設有 {count} 張"
@@ -1027,6 +1037,12 @@
           "button": "每個裝置使用獨立的填色按鈕",
           "pill": "兩個圖示合併在一個填色膠囊中"
         }
+      },
+      "plugin": {
+        "style": {
+          "title": "樣式",
+          "desc": "選擇此模組的外觀"
+        }
       }
     },
     "theme": {
@@ -1647,6 +1663,97 @@
           "desc": "預報空氣品質不佳"
         }
       }
+    },
+    "plugins": {
+      "install": {
+        "button": "安裝",
+        "cancel": "取消",
+        "permissions": "此外掛要求存取",
+        "no_permissions": "此外掛不需要任何權限",
+        "failed": "無法讀取該外掛",
+        "installing": "正在安裝外掛...",
+        "updating": "正在更新外掛..."
+      },
+      "installed": {
+        "title": "已安裝的外掛",
+        "count": "已安裝 {count} 個",
+        "empty": "尚未安裝任何外掛",
+        "empty_marketplace": "在市集中尋找外掛",
+        "browse": "瀏覽外掛",
+        "filter": "篩選已安裝的外掛",
+        "no_results": "沒有符合搜尋的外掛"
+      },
+      "update": {
+        "check": "檢查更新",
+        "none": "所有外掛皆為最新",
+        "available": "有 {count} 個可用更新",
+        "button": "更新",
+        "all": "全部更新",
+        "new_permissions": "部分更新需要新的權限",
+        "others": "更新其他外掛"
+      },
+      "source": {
+        "bundled": "內建",
+        "nix": "Nix"
+      },
+      "problems_count": "{count} 個問題",
+      "safe": {
+        "title": "停用所有外掛",
+        "desc": "不載入任何外掛，適用於 shell 運作異常時",
+        "env_notice": "已透過 SERPANTINUM_NO_PLUGINS=1 啟用安全模式",
+        "paused_notice": "所有外掛皆已暫停",
+        "reenable": "重新啟用"
+      },
+      "problems": "問題",
+      "revoked_notice": "未載入，此外掛已被撤銷",
+      "unchecked_notice": "未經 Serpantinum 審核。只能在終端機中更新",
+      "permissions": "權限",
+      "unknown_permission": "未知權限",
+      "reload": "重新載入",
+      "open_folder": "開啟資料夾",
+      "open_log": "開啟記錄檔",
+      "remove": "移除",
+      "remove_data": "連同資料一起移除",
+      "confirm_click": "再次點擊以確認",
+      "settings": "外掛設定",
+      "settings_unavailable": "啟用外掛後才能檢視其設定",
+      "contributions": "提供",
+      "contrib": {
+        "barModules": "列模組",
+        "widgets": "小工具",
+        "windows": "視窗",
+        "popups": "彈出視窗",
+        "launcher": "啟動器提供者",
+        "quickActions": "快速動作",
+        "menuItems": "選單項目",
+        "ipc": "IPC 方法"
+      },
+      "managed_nix": "由 Nix 管理",
+      "live_reload": "即時重載",
+      "badge": {
+        "checked": "已審核",
+        "local": "本機",
+        "unchecked": "未審核",
+        "revoked": "已撤銷"
+      },
+      "popup": {
+        "title": "安裝此外掛？",
+        "update_title": "要更新此外掛嗎？",
+        "already": "此外掛已安裝",
+        "done": "外掛已安裝",
+        "checked": "已通過 Serpantinum 審核",
+        "adds": "它會新增的內容",
+        "new": "新增",
+        "no_sandbox": "外掛不會在沙箱中執行。它們以你的完整存取權限執行，關閉某項權限只會停用 Shell 中對應的輔助功能。",
+        "open_settings": "開啟設定",
+        "close": "關閉",
+        "failed": "無法安裝該外掛",
+        "not_approved": "這裡只能安裝市集中的外掛",
+        "revoked": "此外掛已從市集撤銷",
+        "updated": "外掛已更新",
+        "updated_many": "多個外掛已更新",
+        "reloading": "正在重新載入 Shell..."
+      }
     }
   },
   "sysnotif": {
@@ -1735,7 +1842,8 @@
     "calc_result": "計算結果(按 Enter 複製)",
     "command_hint": "輸入要執行的指令",
     "command_run": "執行指令:{cmd}",
-    "no_emojis_found": "找不到表情符號"
+    "no_emojis_found": "找不到表情符號",
+    "placeholder_plugin": "在 {name} 中搜尋..."
   },
   "calendar": {
     "loading": "載入中...",
@@ -2284,7 +2392,8 @@
         "media": "媒體",
         "system": "系統",
         "info": "資訊",
-        "other": "其他"
+        "other": "其他",
+        "plugins": "外掛"
       },
       "search": "搜尋小工具",
       "results": "結果",
@@ -2712,6 +2821,103 @@
         "note_output": "未指定輸出時，所有輸出都會變更。",
         "note_schedule": "沒有座標或為 0 0 時，排程在 19:00 切換到夜間，06:30 切換到白天。"
       }
+    },
+    "plugin": {
+      "desc": "安裝、管理與開發外掛",
+      "help": {
+        "description": "安裝、管理與開發 shell 外掛。",
+        "list": "列出已安裝與內建的外掛",
+        "info": "顯示外掛的詳細資訊",
+        "install": "透過市集 ID、owner/repo[@ref] 或 GitHub URL 安裝外掛",
+        "update": "更新外掛或檢查更新",
+        "remove": "移除外掛（--purge 會一併刪除其資料）",
+        "enable": "啟用外掛",
+        "disable": "停用外掛",
+        "permissions": "顯示、授予或撤銷權限",
+        "ipc": "列出或呼叫外掛的 IPC 方法",
+        "window": "開啟、關閉或切換外掛視窗",
+        "link": "就地載入本機外掛資料夾",
+        "unlink": "停止載入已連結的外掛",
+        "validate": "檢查外掛資料夾是否有問題",
+        "new": "依範本建立外掛",
+        "logs": "顯示外掛的記錄檔",
+        "search": "搜尋外掛市集",
+        "unchecked_note": "市集以外的外掛未經 Serpantinum 審核，需要你確認兩次。",
+        "popup": "開啟、關閉或切換外掛彈出視窗"
+      },
+      "core_missing": "找不到 serpantinum-core。",
+      "none": "尚未安裝任何外掛。",
+      "col_id": "ID",
+      "col_version": "版本",
+      "col_source": "來源",
+      "col_enabled": "已啟用",
+      "col_status": "狀態",
+      "yes": "是",
+      "no": "否",
+      "label_name": "名稱",
+      "label_description": "說明",
+      "label_authors": "作者",
+      "label_homepage": "首頁",
+      "label_repo": "儲存庫",
+      "label_ref": "參照",
+      "label_commit": "提交",
+      "label_current_commit": "目前的提交",
+      "label_new_commit": "新的提交",
+      "label_dir": "目錄",
+      "label_permissions": "權限：",
+      "label_new_permissions": "新增的權限：",
+      "label_problems": "問題：",
+      "label_errors": "錯誤：",
+      "label_warnings": "警告：",
+      "granted": "已授予",
+      "revoked": "已撤銷",
+      "status_checked": "已審核",
+      "status_unchecked": "未審核",
+      "status_local": "本機",
+      "status_revoked": "已撤銷：{REASON}",
+      "not_found": "找不到外掛「{ID}」。",
+      "validation_failed": "外掛未通過驗證：",
+      "permissions_none": "此外掛不需要任何權限。",
+      "confirm": "安裝此外掛？",
+      "confirm_update": "要更新此外掛嗎？",
+      "checked_notice": "Serpantinum 已審核此提交。",
+      "checked_available": "有經 Serpantinum 審核的版本（{REPO}）。安裝方式：serpantinum plugin install {ID}",
+      "unchecked_title": "警告：此外掛來自第三方，未經 Serpantinum 審核。",
+      "unchecked_review": "Serpantinum 沒有任何人審查過這些程式碼。",
+      "unchecked_access": "外掛不會在沙箱中執行，而是擁有你的完整存取權限，因此它可能含有惡意程式碼，可能讀取或刪除你的檔案，或竊取你的密碼。",
+      "unchecked_responsibility": "由此發生的一切後果由你自行承擔全部責任。",
+      "unchecked_continue": "輸入 yes 繼續：",
+      "unchecked_sure": "確定要繼續執行嗎？輸入 yes 安裝 {REPO}：",
+      "unchecked_no_terminal": "此外掛未經 Serpantinum 審核。只能在終端機中安裝或更新，以便由你本人確認。",
+      "aborted": "已取消安裝。",
+      "installed": "已安裝 {NAME} {VERSION} ({ID})。",
+      "enabled": "已啟用 {ID}。",
+      "disabled": "已停用 {ID}。",
+      "removed": "已移除 {ID}。",
+      "linked": "已從 {DIR} 連結 {ID}。",
+      "unlinked": "已取消連結 {ID}。",
+      "updates_none": "所有外掛皆為最新。",
+      "update_available": "{ID}：有可用更新 ({CURRENT} -> {LATEST})",
+      "update_unchecked": "{ID}：有更新的未審核程式碼（{CURRENT} -> {LATEST}）。更新方式：serpantinum plugin update {ID}",
+      "update_needs_yes": "已略過 {ID}：它要求新的權限。請在終端機中執行此指令，或加上 --yes。",
+      "update_skipped": "已略過 {ID}。",
+      "updated": "已將 {ID} 更新至 {VERSION}。",
+      "update_failed": "無法更新 {ID}：{ERROR}",
+      "valid": "有效的外掛：{ID} {VERSION}",
+      "invalid": "該外掛無效。",
+      "permission_granted": "已向 {ID} 授予 {PERM}。",
+      "permission_revoked": "已撤銷 {ID} 的 {PERM}。",
+      "unknown_permission": "{ID} 未要求「{PERM}」權限。",
+      "invalid_id": "「{ID}」不是有效的外掛 ID。請使用小寫字母、數字與連字號，例如 yourname.yourplugin。",
+      "template_missing": "缺少外掛範本：{DIR}",
+      "dir_exists": "目錄「{DIR}」已存在且不是空的。",
+      "created": "已在 {DIR} 中建立外掛 {ID}。",
+      "no_logs": "{ID} 還沒有記錄檔。",
+      "search_none": "找不到外掛。",
+      "col_installed": "已安裝",
+      "registry_stale": "無法重新整理市集，目前顯示上次儲存的清單。",
+      "registry_error": "無法載入市集：{ERROR}",
+      "label_contributes": "提供："
     }
   },
   "daemon": {
@@ -3157,9 +3363,10 @@
     "title": "新功能",
     "exit": "退出",
     "notes": {
-      "cli_timers": "CLI 新增計時器、碼錶和番茄鐘指令",
-      "cli_help": "所有 serpantinum 指令的 --help 皆已翻譯",
-      "bangla": "孟加拉語翻譯",
+      "plugins": "外掛：從 serpantinum.dev 的外掛市集新增列模組、小工具等",
+      "draw": "截圖時直接在畫面上繪製",
+      "recording": "螢幕錄影的畫質和影格率選項",
+      "privacy": "隱私指示器：查看哪些應用程式正在使用相機或麥克風",
       "fixes": "錯誤修正與效能改善"
     },
     "christmas": {
@@ -3169,6 +3376,89 @@
       "yes": "是,換上節慶氛圍",
       "title": "聖誕更新",
       "no": "不用了"
+    }
+  },
+  "plugins": {
+    "permissions": {
+      "media": {
+        "label": "媒體",
+        "desc": "讀取正在播放的內容並控制媒體播放器"
+      },
+      "audio": {
+        "label": "音訊",
+        "desc": "讀取與變更音量，檢視音訊裝置"
+      },
+      "system": {
+        "label": "系統資訊",
+        "desc": "讀取 CPU、記憶體、溫度、磁碟與電池狀態"
+      },
+      "network": {
+        "label": "網路",
+        "desc": "檢視網路狀態並發出網際網路請求"
+      },
+      "weather": {
+        "label": "天氣",
+        "desc": "讀取目前天氣"
+      },
+      "location": {
+        "label": "位置",
+        "desc": "讀取你的大致位置"
+      },
+      "compositor": {
+        "label": "視窗與工作區",
+        "desc": "檢視視窗與工作區並在它們之間切換"
+      },
+      "notifications": {
+        "label": "通知",
+        "desc": "讀取、清除與靜音通知"
+      },
+      "clipboard": {
+        "label": "剪貼簿",
+        "desc": "讀取剪貼簿歷史並複製文字"
+      },
+      "wallpaper": {
+        "label": "桌布",
+        "desc": "檢視並變更桌布"
+      },
+      "theme-control": {
+        "label": "主題控制",
+        "desc": "切換主題預設與 Matugen 色彩"
+      },
+      "power": {
+        "label": "電源操作",
+        "desc": "鎖定、暫停、重新啟動、關機與登出"
+      },
+      "shell-settings": {
+        "label": "Shell 設定",
+        "desc": "讀取並變更全域 shell 設定"
+      },
+      "ipc": {
+        "label": "Shell IPC",
+        "desc": "呼叫 shell 的其他 IPC 目標"
+      },
+      "exec": {
+        "label": "執行指令",
+        "desc": "以你的使用者權限執行任何程式"
+      },
+      "unknown": {
+        "label": "未知權限"
+      }
+    },
+    "error": {
+      "badArgument": "參數無效",
+      "core": "無法執行 serpantinum-core"
+    },
+    "problem": {
+      "badEntry": "已略過 {section} 中無效的第 {index} 項",
+      "idMismatch": "資訊清單中的 ID 與外掛資料夾不符",
+      "mainFailed": "主檔案載入失敗：{error}",
+      "manifestInvalid": "資訊清單無效",
+      "manifestMissing": "缺少資訊清單",
+      "newerApi": "需要較新版本的 Serpantinum",
+      "unknownContribution": "不支援的貢獻項目：{name}",
+      "copyFailed": "無法為即時重新載入準備外掛：{error}",
+      "revoked": "已從市集移除",
+      "partFailed": "{file} 載入失敗：{error}"
     }
   }
 }

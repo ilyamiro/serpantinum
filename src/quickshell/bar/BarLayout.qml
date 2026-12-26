@@ -214,6 +214,12 @@ Item {
         modulesRev++;
     }
 
+    function unregisterModuleInstance(id, inst) {
+        if (moduleInstances[id] !== inst) return;
+        delete moduleInstances[id];
+        modulesRev++;
+    }
+
     function getModuleItem(id) {
         let dummy = modulesRev;
         let norm = BarModuleRegistry.normalizeId(id);
@@ -727,10 +733,10 @@ Item {
         }
     }
 
-    Repeater {
-        id: moduleRepeater
-        model: BarModuleRegistry.moduleIds()
-        delegate: BarModule {
+    Component {
+        id: moduleDelegate
+
+        BarModule {
             id: barMod
             orientation: contentWrapper.isVertical ? "vertical" : "horizontal"
             moduleId: modelData
@@ -753,6 +759,19 @@ Item {
             Component.onCompleted: {
                 contentWrapper.registerModuleInstance(modelData, barMod);
             }
+            Component.onDestruction: {
+                if (BarModuleRegistry.isPluginModule(barMod.moduleId)) contentWrapper.unregisterModuleInstance(barMod.moduleId, barMod);
+            }
         }
+    }
+
+    Repeater {
+        model: BarModuleRegistry.builtinIds
+        delegate: moduleDelegate
+    }
+
+    Repeater {
+        model: BarModuleRegistry.pluginIds
+        delegate: moduleDelegate
     }
 }

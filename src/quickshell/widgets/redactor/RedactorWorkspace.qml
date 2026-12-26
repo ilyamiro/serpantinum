@@ -86,7 +86,7 @@ Item {
         let count = widgetRepeater.count;
         for (let i = 0; i < count; i++) {
             let p = widgetRepeater.itemAt(i);
-            if (p && String(p.wId) === String(selectedId)) return p;
+            if (p && String(p.wId) === String(selectedId)) return p.faceMissing ? null : p;
         }
         return null;
     }

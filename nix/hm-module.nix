@@ -14,7 +14,27 @@ let
 
   userSettings = lib.filterAttrsRecursive (_: v: v != null) cfg.settings;
 
-  mergedSettings = lib.recursiveUpdate templateSettings userSettings;
+  pluginManifests = mapAttrs (_: plugin: builtins.fromJSON (builtins.readFile "${plugin.src}/serpantinum-plugin.json")) cfg.plugins;
+
+  pluginSettings = optionalAttrs (cfg.plugins != { }) {
+    plugins = mapAttrs (_: plugin: {
+      enabled = plugin.enable;
+      inherit (plugin) revoked settings;
+    }) cfg.plugins;
+  };
+
+  pluginsNixLock = {
+    schema = 1;
+    plugins = mapAttrs (name: plugin: {
+      source = "nix";
+      dir = "${plugin.src}";
+      version = pluginManifests.${name}.version or "0.0.0";
+      installedAt = "1970-01-01T00:00:00Z";
+      updatedAt = "1970-01-01T00:00:00Z";
+    }) cfg.plugins;
+  };
+
+  mergedSettings = lib.recursiveUpdate (lib.recursiveUpdate templateSettings pluginSettings) userSettings;
   settingsFile = jsonFormat.generate "serpantinum-settings.json" mergedSettings;
 
   settingsTarget = "${config.xdg.configHome}/serpantinum/settings.json";
@@ -51,6 +71,67 @@ in
       '';
     };
 
+    plugins = mkOption {
+      type = types.attrsOf (types.submodule {
+        options = {
+          src = mkOption {
+            type = types.path;
+            description = ''
+              Plugin source: a directory holding `serpantinum-plugin.json`,
+              for example a `pkgs.fetchFromGitHub { ... }` result or a local path.
+            '';
+          };
+
+          enable = mkOption {
+            type = types.bool;
+            default = true;
+            description = "Whether the plugin is loaded.";
+          };
+
+          revoked = mkOption {
+            type = types.listOf types.str;
+            default = [ ];
+            example = [ "clipboard" ];
+            description = "Permissions withheld from the plugin. Everything else it asks for is granted.";
+          };
+
+          settings = mkOption {
+            type = jsonFormat.type;
+            default = { };
+            description = "The plugin's own settings, read by the plugin as `plugin.setting(key, fallback)`.";
+          };
+        };
+      });
+      default = { };
+      example = literalExpression ''
+        {
+          "someone.pomodoro" = {
+            src = pkgs.fetchFromGitHub {
+              owner = "someone";
+              repo = "pomodoro";
+              rev = "v1.2.0";
+              hash = "sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=";
+            };
+            revoked = [ "notifications" ];
+            settings.minutes = 25;
+          };
+        }
+      '';
+      description = ''
+        Plugins installed by Nix, by plugin id. The attribute name must
+        equal the `id` in the plugin's `serpantinum-plugin.json`, which is
+        checked when the configuration is evaluated, and the manifest is
+        read at evaluation time.
+
+        The plugin list is written to
+        `$XDG_CONFIG_HOME/serpantinum/plugins.nix.json` and always follows
+        this option. These plugins show as managed by Nix and cannot be
+        removed from the shell. `enable`, `revoked` and `settings` are
+        merged into the default settings, so, like every other setting,
+        they apply when `settings.json` is first created.
+      '';
+    };
+
     vulkan = mkOption {
       type = types.bool;
       default = false;
@@ -81,6 +162,15 @@ in
 
   config = mkIf cfg.enable {
     home.packages = [ cfg.package ];
+
+    assertions = mapAttrsToList (name: manifest: {
+      assertion = (manifest.id or null) == name;
+      message = "programs.serpantinum.plugins.\"${name}\": the plugin's serpantinum-plugin.json has id \"${manifest.id or "(none)"}\", which must equal the attribute name.";
+    }) pluginManifests;
+
+    xdg.configFile."serpantinum/plugins.nix.json" = mkIf (cfg.plugins != { }) {
+      source = jsonFormat.generate "serpantinum-plugins-nix.json" pluginsNixLock;
+    };
 
     programs.serpantinum.settings.wallpaperDir = mkDefault "${config.home.homeDirectory}/Pictures/Wallpapers";
 

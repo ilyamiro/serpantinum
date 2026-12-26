@@ -247,6 +247,12 @@ GuideTab {
         if (k) barCfg.set(k, styleName);
     }
 
+    function setPluginModuleStyle(moduleId, styleName) {
+        let styles = Object.assign({}, barValues.moduleStyles || {});
+        styles[moduleId] = styleName;
+        barCfg.set("moduleStyles", styles);
+    }
+
     function accentFor(moduleId) {
         let name = String(barValues[moduleId + "Accent"] || "");
         return ThemeBackend.isAccentValue(name) ? name : BarModuleRegistry.defaultAccent(moduleId);
@@ -303,7 +309,9 @@ GuideTab {
     function setSysmonStats(list) { barCfg.set("sysmonStats", Array.from(list)); }
     function setWellbeingStyle(styleName) { barCfg.set("wellbeingStyle", styleName); }
     function setMenuStyle(styleName) { barCfg.set("menuStyle", styleName); }
-    function setMenuItems(list) { if (list && list.length > 0) barCfg.set("menuItems", Array.from(list)); }
+    function setMenuItems(list) {
+        if (list && list.length > 0) barCfg.set("menuItems", Array.from(list));
+    }
     function setMediaInfoMode(val) { barCfg.set("mediaInfoMode", val); }
     function setMediaWidth(val) { barCfg.set("mediaWidth", val); }
     function setMediaShowIcon(val) { barCfg.set("mediaShowIcon", val); }

@@ -52,7 +52,8 @@
       "general_presets_community": "Comunidade",
       "general_weather": "Clima",
       "notifications_main": "Notificações",
-      "notifications_styles": "Estilos"
+      "notifications_styles": "Estilos",
+      "plugins": "Plugins"
     },
     "launcher": {
       "position": {
@@ -338,6 +339,11 @@
           "button": "Salvar predefinição"
         },
         "empty": "Ainda não há predefinições. Salve sua configuração atual para criar uma",
+        "missing_plugins": {
+          "title": "Alguns plugins estão faltando",
+          "body": "Não instalados ou desativados: {names}. Instale-os ou ative-os e aplique esta predefinição novamente para obter o visual completo",
+          "before": "Feito com plugins que não estão instalados ou estão desativados aqui: {names}. Obtenha-os primeiro ou partes desta predefinição faltarão"
+        },
         "confirm": {
           "title": "Aplicar predefinição?",
           "desc": "Tem certeza de que deseja aplicar esta predefinição sem salvar suas configurações primeiro? Ela substituirá suas configurações atuais e você não poderá recuperá-las.",
@@ -362,6 +368,10 @@
         "share": {
           "done": "Predefinição exportada",
           "saved": "Guardado em {path}",
+          "left_out": {
+            "title": "Alguns plugins ficaram de fora",
+            "body": "{names}: não estão na loja. Ainda podem aparecer na imagem"
+          },
           "failed": "Não foi possível exportar a predefinição",
           "button": "Compartilhar",
           "too_many_images": "Presets compartilhados podem ter no máximo {max} imagens. Este tem {count}"
@@ -1027,6 +1037,12 @@
           "button": "Um botão preenchido para cada dispositivo",
           "pill": "Os dois ícones em uma única pílula preenchida"
         }
+      },
+      "plugin": {
+        "style": {
+          "title": "Estilo",
+          "desc": "Escolha a aparência visual deste módulo"
+        }
       }
     },
     "theme": {
@@ -1647,6 +1663,97 @@
           "desc": "Previsão de má qualidade do ar"
         }
       }
+    },
+    "plugins": {
+      "install": {
+        "button": "Instalar",
+        "cancel": "Cancelar",
+        "permissions": "Este plugin pede acesso a",
+        "no_permissions": "Este plugin não pede permissões",
+        "failed": "Não foi possível ler o plugin",
+        "installing": "Instalando plugin...",
+        "updating": "Atualizando o plugin..."
+      },
+      "installed": {
+        "title": "Plugins instalados",
+        "count": "{count} instalados",
+        "empty": "Nenhum plugin instalado ainda",
+        "empty_marketplace": "Encontre plugins no mercado",
+        "browse": "Explorar plugins",
+        "filter": "Filtrar plugins instalados",
+        "no_results": "Nenhum plugin corresponde à sua pesquisa"
+      },
+      "update": {
+        "check": "Verificar atualizações",
+        "none": "Todos os plugins estão atualizados",
+        "available": "Atualizações disponíveis: {count}",
+        "button": "Atualizar",
+        "all": "Atualizar tudo",
+        "new_permissions": "Algumas atualizações pedem novas permissões",
+        "others": "Atualizar os outros"
+      },
+      "source": {
+        "bundled": "Incluído",
+        "nix": "Nix"
+      },
+      "problems_count": "Problemas: {count}",
+      "safe": {
+        "title": "Desativar todos os plugins",
+        "desc": "Não carrega nenhum plugin, útil quando o shell se comporta mal",
+        "env_notice": "O modo seguro está ativo via SERPANTINUM_NO_PLUGINS=1",
+        "paused_notice": "Todos os plugins estão pausados",
+        "reenable": "Reativar"
+      },
+      "problems": "Problemas",
+      "revoked_notice": "Não carregado, este plugin foi revogado",
+      "unchecked_notice": "Não verificado pelo Serpantinum. Só pode ser atualizado pelo terminal",
+      "permissions": "Permissões",
+      "unknown_permission": "Permissão desconhecida",
+      "reload": "Recarregar",
+      "open_folder": "Abrir pasta",
+      "open_log": "Abrir registro",
+      "remove": "Remover",
+      "remove_data": "Remover com dados",
+      "confirm_click": "Clique novamente para confirmar",
+      "settings": "Configurações do plugin",
+      "settings_unavailable": "Ative o plugin para ver as configurações dele",
+      "contributions": "Fornece",
+      "contrib": {
+        "barModules": "Módulos da barra",
+        "widgets": "Widgets",
+        "windows": "Janelas",
+        "popups": "Popups",
+        "launcher": "Provedores do lançador",
+        "quickActions": "Ações rápidas",
+        "menuItems": "Itens de menu",
+        "ipc": "Métodos IPC"
+      },
+      "managed_nix": "Gerenciado pelo Nix",
+      "live_reload": "Recarga ao vivo",
+      "badge": {
+        "checked": "Verificado",
+        "local": "Pasta local",
+        "unchecked": "Não verificado",
+        "revoked": "Revogado"
+      },
+      "popup": {
+        "title": "Instalar este plugin?",
+        "update_title": "Atualizar este plugin?",
+        "already": "Este plugin já está instalado",
+        "done": "Plugin instalado",
+        "checked": "Verificado pelo Serpantinum",
+        "adds": "O que ele adiciona",
+        "new": "Nova",
+        "no_sandbox": "Os plugins não são executados em sandbox. Eles rodam com todo o seu acesso, e desativar uma permissão apenas desliga o auxiliar correspondente do shell.",
+        "open_settings": "Abrir configurações",
+        "close": "Fechar",
+        "failed": "Não foi possível instalar o plugin",
+        "not_approved": "Somente plugins do mercado podem ser instalados aqui",
+        "revoked": "Este plugin foi revogado do mercado",
+        "updated": "Plugin atualizado",
+        "updated_many": "Plugins atualizados",
+        "reloading": "Recarregando o shell..."
+      }
     }
   },
   "sysnotif": {
@@ -1735,7 +1842,8 @@
     "calc_result": "Resultado do cálculo (Enter para copiar)",
     "command_hint": "Digite um comando para executar",
     "command_run": "Executar comando: {cmd}",
-    "no_emojis_found": "Nenhum emoji encontrado"
+    "no_emojis_found": "Nenhum emoji encontrado",
+    "placeholder_plugin": "Pesquisar em {name}..."
   },
   "calendar": {
     "loading": "Carregando...",
@@ -2284,7 +2392,8 @@
         "media": "Mídia",
         "system": "Sistema",
         "info": "Informações",
-        "other": "Outros"
+        "other": "Outros",
+        "plugins": "Plugins"
       },
       "search": "Pesquisar widgets",
       "results": "Resultados",
@@ -2712,6 +2821,103 @@
         "note_output": "Sem saída, todas as saídas mudam.",
         "note_schedule": "Sem coordenadas, ou com 0 0, a programação passa para noite às 19:00 e para dia às 06:30."
       }
+    },
+    "plugin": {
+      "desc": "Instalar, gerenciar e desenvolver plugins",
+      "help": {
+        "description": "Instala, gerencia e desenvolve plugins do shell.",
+        "list": "Lista os plugins instalados e incluídos",
+        "info": "Mostra os detalhes de um plugin",
+        "install": "Instalar um plugin por id do mercado, owner/repo[@ref] ou URL do GitHub",
+        "update": "Atualiza plugins ou verifica atualizações",
+        "remove": "Remove um plugin (--purge também apaga os dados dele)",
+        "enable": "Ativa um plugin",
+        "disable": "Desativa um plugin",
+        "permissions": "Mostra, concede ou revoga permissões",
+        "ipc": "Lista ou chama os métodos IPC de um plugin",
+        "window": "Abre, fecha ou alterna uma janela de plugin",
+        "link": "Carrega uma pasta de plugin local no próprio lugar",
+        "unlink": "Deixa de carregar um plugin vinculado",
+        "validate": "Verifica se uma pasta de plugin tem problemas",
+        "new": "Cria um plugin a partir do modelo",
+        "logs": "Mostra o registro de um plugin",
+        "search": "Pesquisar no mercado de plugins",
+        "unchecked_note": "Plugins fora do mercado não são verificados pelo Serpantinum e pedem que você confirme duas vezes.",
+        "popup": "Abre, fecha ou alterna um popup de plugin"
+      },
+      "core_missing": "serpantinum-core não foi encontrado.",
+      "none": "Nenhum plugin instalado.",
+      "col_id": "ID",
+      "col_version": "Versão",
+      "col_source": "Origem",
+      "col_enabled": "Ativado",
+      "col_status": "Situação",
+      "yes": "sim",
+      "no": "não",
+      "label_name": "Nome",
+      "label_description": "Descrição",
+      "label_authors": "Autores",
+      "label_homepage": "Página inicial",
+      "label_repo": "Repositório",
+      "label_ref": "Ref",
+      "label_commit": "Commit",
+      "label_current_commit": "Commit atual",
+      "label_new_commit": "Novo commit",
+      "label_dir": "Diretório",
+      "label_permissions": "Permissões:",
+      "label_new_permissions": "Novas permissões:",
+      "label_problems": "Problemas:",
+      "label_errors": "Erros:",
+      "label_warnings": "Avisos:",
+      "granted": "concedida",
+      "revoked": "revogada",
+      "status_checked": "verificado",
+      "status_unchecked": "não verificado",
+      "status_local": "pasta local",
+      "status_revoked": "revogado: {REASON}",
+      "not_found": "Plugin '{ID}' não encontrado.",
+      "validation_failed": "O plugin não passou na validação:",
+      "permissions_none": "Este plugin não pede permissões.",
+      "confirm": "Instalar este plugin?",
+      "confirm_update": "Atualizar este plugin?",
+      "checked_notice": "Verificado pelo Serpantinum neste commit.",
+      "checked_available": "Existe uma versão verificada pelo Serpantinum ({REPO}). Para instalá-la: serpantinum plugin install {ID}",
+      "unchecked_title": "AVISO: este plugin é de terceiros e não foi verificado pelo Serpantinum.",
+      "unchecked_review": "Ninguém do Serpantinum revisou este código.",
+      "unchecked_access": "Os plugins não são executados em sandbox e rodam com todo o seu acesso, portanto este pode conter código malicioso e ler ou apagar seus arquivos, ou roubar suas senhas.",
+      "unchecked_responsibility": "Você assume total responsabilidade por qualquer coisa que aconteça.",
+      "unchecked_continue": "Digite yes para continuar:",
+      "unchecked_sure": "Tem certeza de que quer ir em frente? Digite yes para instalar {REPO}:",
+      "unchecked_no_terminal": "Este plugin não foi verificado pelo Serpantinum. Ele só pode ser instalado ou atualizado por um terminal, onde você mesmo pode confirmar.",
+      "aborted": "Instalação cancelada.",
+      "installed": "{NAME} {VERSION} ({ID}) instalado.",
+      "enabled": "{ID} ativado.",
+      "disabled": "{ID} desativado.",
+      "removed": "{ID} removido.",
+      "linked": "{ID} vinculado a partir de {DIR}.",
+      "unlinked": "{ID} desvinculado.",
+      "updates_none": "Todos os plugins estão atualizados.",
+      "update_available": "{ID}: atualização disponível ({CURRENT} -> {LATEST})",
+      "update_unchecked": "{ID}: há código mais novo não verificado ({CURRENT} -> {LATEST}). Para atualizar: serpantinum plugin update {ID}",
+      "update_needs_yes": "{ID} ignorado: ele pede novas permissões. Execute isto em um terminal ou adicione --yes.",
+      "update_skipped": "{ID} ignorado.",
+      "updated": "{ID} atualizado para {VERSION}.",
+      "update_failed": "Não foi possível atualizar {ID}: {ERROR}",
+      "valid": "Plugin válido: {ID} {VERSION}",
+      "invalid": "O plugin não é válido.",
+      "permission_granted": "{PERM} concedida a {ID}.",
+      "permission_revoked": "{PERM} revogada de {ID}.",
+      "unknown_permission": "{ID} não pede a permissão '{PERM}'.",
+      "invalid_id": "'{ID}' não é um id de plugin válido. Use letras minúsculas, dígitos e hífens, por exemplo seunome.seuplugin.",
+      "template_missing": "O modelo de plugin está ausente: {DIR}",
+      "dir_exists": "O diretório '{DIR}' já existe e não está vazio.",
+      "created": "Plugin {ID} criado em {DIR}.",
+      "no_logs": "Ainda não há registro para {ID}.",
+      "search_none": "Nenhum plugin encontrado.",
+      "col_installed": "Instalado",
+      "registry_stale": "Não foi possível atualizar o mercado, mostrando a última lista salva.",
+      "registry_error": "Não foi possível carregar o mercado: {ERROR}",
+      "label_contributes": "Fornece:"
     }
   },
   "daemon": {
@@ -3157,9 +3363,10 @@
     "title": "Novidades",
     "exit": "Sair",
     "notes": {
-      "cli_timers": "Comandos de temporizador, cronômetro e Pomodoro na CLI",
-      "cli_help": "--help traduzido para todos os comandos do serpantinum",
-      "bangla": "Tradução para bengali",
+      "plugins": "Plugins: adicione módulos da barra, widgets e mais pela loja em serpantinum.dev",
+      "draw": "Desenhe nas capturas de tela enquanto as faz",
+      "recording": "Opções de qualidade e taxa de quadros para gravações de tela",
+      "privacy": "Indicador de privacidade: veja quais apps usam a câmera ou o microfone",
       "fixes": "Correções de bugs e melhorias de desempenho"
     },
     "christmas": {
@@ -3169,6 +3376,89 @@
       "yes": "Sim, deixe festivo",
       "title": "Atualização de Natal",
       "no": "Não, obrigado"
+    }
+  },
+  "plugins": {
+    "permissions": {
+      "media": {
+        "label": "Mídia",
+        "desc": "Ler o que está tocando e controlar os players de mídia"
+      },
+      "audio": {
+        "label": "Áudio",
+        "desc": "Ler e alterar o volume e ver os dispositivos de áudio"
+      },
+      "system": {
+        "label": "Informações do sistema",
+        "desc": "Ler o estado de CPU, memória, temperatura, disco e bateria"
+      },
+      "network": {
+        "label": "Rede",
+        "desc": "Ver o estado da rede e fazer requisições à internet"
+      },
+      "weather": {
+        "label": "Clima",
+        "desc": "Ler o clima atual"
+      },
+      "location": {
+        "label": "Localização",
+        "desc": "Ler sua localização aproximada"
+      },
+      "compositor": {
+        "label": "Janelas e áreas de trabalho",
+        "desc": "Ver janelas e áreas de trabalho e alternar entre elas"
+      },
+      "notifications": {
+        "label": "Notificações",
+        "desc": "Ler, limpar e silenciar notificações"
+      },
+      "clipboard": {
+        "label": "Área de transferência",
+        "desc": "Ler o histórico da área de transferência e copiar texto"
+      },
+      "wallpaper": {
+        "label": "Papel de parede",
+        "desc": "Ver e alterar o papel de parede"
+      },
+      "theme-control": {
+        "label": "Controle do tema",
+        "desc": "Trocar as predefinições de tema e as cores do Matugen"
+      },
+      "power": {
+        "label": "Ações de energia",
+        "desc": "Bloquear, suspender, reiniciar, desligar e encerrar a sessão"
+      },
+      "shell-settings": {
+        "label": "Configurações do shell",
+        "desc": "Ler e alterar as configurações globais do shell"
+      },
+      "ipc": {
+        "label": "IPC do shell",
+        "desc": "Chamar outros alvos IPC do shell"
+      },
+      "exec": {
+        "label": "Executar comandos",
+        "desc": "Executar qualquer programa com os seus direitos de usuário"
+      },
+      "unknown": {
+        "label": "Permissão desconhecida"
+      }
+    },
+    "error": {
+      "badArgument": "Argumento inválido",
+      "core": "Não foi possível executar o serpantinum-core"
+    },
+    "problem": {
+      "badEntry": "Entrada {index} inválida ignorada em {section}",
+      "idMismatch": "O id do manifesto não corresponde à pasta do plugin",
+      "mainFailed": "Falha ao carregar o arquivo principal: {error}",
+      "manifestInvalid": "O manifesto não é válido",
+      "manifestMissing": "O manifesto está ausente",
+      "newerApi": "Requer uma versão mais recente do Serpantinum",
+      "unknownContribution": "Contribuição não suportada: {name}",
+      "copyFailed": "Não foi possível preparar o plugin para o recarregamento ao vivo: {error}",
+      "revoked": "Removido do mercado",
+      "partFailed": "Não foi possível carregar {file}: {error}"
     }
   }
 }

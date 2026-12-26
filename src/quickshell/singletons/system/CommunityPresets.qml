@@ -92,16 +92,38 @@ Item {
         }
     }
 
-    function sanitize(settings) {
-        let clean = Safety.sanitize(root.allowlist, root.plain(settings));
+    function sanitize(settings, plugins) {
+        let clean = Safety.sanitize(root.allowlist, root.keepPlugins(settings, plugins));
         if (Object.keys(clean).length === 0) return clean;
         if (!clean.theme || typeof clean.theme !== "object") clean.theme = {};
         if (clean.theme.christmasDecorations === undefined) clean.theme.christmasDecorations = false;
         return clean;
     }
 
-    function sanitizeWidgets(list) {
-        return Safety.sanitizeWidgets(root.allowlist, root.plain(list));
+    function sanitizeWidgets(list, plugins) {
+        return Safety.sanitizeWidgets(root.allowlist, root.keepPlugins(list, plugins));
+    }
+
+    function keepPlugins(value, ids) {
+        return Safety.keepPlugins(root.plain(value), ids);
+    }
+
+    function missingPlugins(preset) {
+        let used = preset ? root.plain(preset.plugins) : null;
+        if (Array.isArray(used)) {
+            return Safety.pluginList(used).filter(p => !PluginManager.pluginInfo(p.id) || !PluginManager.isActive(p.id));
+        }
+        return Object.keys(used || {}).filter(id => used[id].enabled && (!PluginManager.pluginInfo(id) || !PluginManager.canRun(id))).map(id => ({ id: id, name: used[id].name }));
+    }
+
+    function notifyMissing(plugins) {
+        if (plugins.length === 0) return;
+        SysNotif.send({
+            app: "Serpantinum",
+            title: I18n.t("guide.general.presets.missing_plugins.title", "Some plugins are missing"),
+            body: I18n.t("guide.general.presets.missing_plugins.body", { names: plugins.map(p => p.name).join(", ") }),
+            icon: "dialog-information"
+        });
     }
 
     function sanitizeLockscreen(data) {
@@ -171,6 +193,8 @@ Item {
             }
             if (dst[key] === undefined) dst[key] = src[key];
         }
+        delete result.plugins;
+        if (current.plugins !== undefined) result.plugins = JSON.parse(JSON.stringify(current.plugins));
         return result;
     }
 
@@ -385,9 +409,11 @@ Item {
 
     function apply(preset) {
         if (!root.ready || !preset || !root.validId(preset.id)) return false;
-        let settings = root.sanitize(preset.settings);
+        let missing = root.missingPlugins(preset);
+        let ready = Safety.pluginList(root.plain(preset.plugins)).map(p => p.id).filter(id => !missing.some(p => p.id === id));
+        let settings = root.sanitize(preset.settings, ready);
         let finalSettings = Object.keys(settings).length > 0 ? root.withInstalledDockApps(root.withPresetVisuals(settings)) : null;
-        let widgets = root.withWidgetImages(root.sanitizeWidgets(preset.widgets), preset);
+        let widgets = root.withWidgetImages(root.sanitizeWidgets(preset.widgets, ready), preset);
         let screen = Compositor.focusedScreen();
         let monKey = screen ? screen.name.replace(/[^a-zA-Z0-9_-]/g, "_") : "";
         let fittedWidgets = screen ? root.fitWidgets(widgets, preset, settings, screen) : null;
@@ -430,6 +456,7 @@ Item {
                 root.applyLockscreen(lockData);
             });
         }
+        stages.push(function() { root.notifyMissing(missing); });
         root.runStaged(stages);
         return true;
     }
@@ -576,7 +603,9 @@ Item {
         let file = root.popupFile;
         if (root.installingId !== "" || !file || !root.validId(file.id)) return false;
         let doc = file.doc;
-        let settings = root.sanitize(doc.settings);
+        let plugins = Safety.pluginList(root.plain(doc.plugins));
+        let pluginIds = plugins.map(p => p.id);
+        let settings = root.sanitize(doc.settings, pluginIds);
         let source = (doc.palette && typeof doc.palette === "object") ? doc.palette : ((settings.theme || {}).colors || {});
         let palette = {};
         for (let key in source) {
@@ -600,7 +629,7 @@ Item {
             clips[name] = { file: source.slice(6) };
             clipSpec.push(name + " " + source);
         }
-        let widgets = root.sanitizeWidgets(doc.widgets).filter(w => w.type !== "image" || !!images[w.wImage]);
+        let widgets = root.sanitizeWidgets(doc.widgets, pluginIds).filter(w => w.type !== "image" || !!images[w.wImage]);
         widgets.forEach(function(w) {
             if (w.wClip !== undefined && !clips[w.wClip]) delete w.wClip;
         });
@@ -626,6 +655,7 @@ Item {
             palette: palette,
             settings: settings,
             widgets: widgets,
+            plugins: plugins,
             canvas: Layout.sourceCanvas(doc),
             lockscreen: lockscreen || undefined,
             images: images,
@@ -657,8 +687,45 @@ Item {
         return true;
     }
 
+    property bool sharing: false
+    property string shareLeftOut: ""
+
     function shareBundle(preset, dir, widgetsLayer) {
-        if (!root.ready || !preset || shareProc.running) return;
+        if (!root.ready || !preset || shareProc.running || root.sharing) return;
+        let saved = preset.plugins || {};
+        let placed = Safety.pluginsIn(root.plain([(preset.settings || {}).bar, preset.widgets]));
+        let ids = placed.concat(Object.keys(saved).filter(id => saved[id].enabled)).filter((id, i, all) => all.indexOf(id) === i);
+        if (ids.length === 0) {
+            root.shareLeftOut = "";
+            root.bundle(preset, dir, widgetsLayer, []);
+            return;
+        }
+        root.sharing = true;
+        PluginManager.marketplace(function(listed) {
+            root.sharing = false;
+            if (!listed) {
+                root.notifyShareFailed();
+                return;
+            }
+            let entry = id => listed.find(p => p.id === id);
+            let plugins = ids.filter(id => entry(id) && (placed.indexOf(id) !== -1 || (entry(id).contributes || []).indexOf("windows") !== -1))
+                .map(id => ({ id: id, name: entry(id).name }));
+            root.shareLeftOut = placed.filter((id, i) => !entry(id) && placed.indexOf(id) === i).map(id => saved[id] ? saved[id].name : id).join(", ");
+            root.bundle(preset, dir, widgetsLayer, plugins);
+        });
+    }
+
+    function notifyShareFailed() {
+        SysNotif.send({
+            app: "Serpantinum",
+            title: I18n.t("guide.general.presets.share.failed", "Could not export preset"),
+            icon: "dialog-error",
+            urgency: "critical"
+        });
+    }
+
+    function bundle(preset, dir, widgetsLayer, plugins) {
+        let pluginIds = plugins.map(p => p.id);
         shareServerProc.opened = true;
         shareServerProc.running = false;
         let snapshot = preset.snapshot || null;
@@ -742,8 +809,9 @@ Item {
             name: String(preset.name || preset.id || ""),
             shellVersion: root.shellVersion,
             palette: preset.palette || ((preset.settings || {}).theme || {}).colors || {},
-            settings: root.sanitize(preset.settings),
-            widgets: root.sanitizeWidgets(entries),
+            settings: root.sanitize(preset.settings, pluginIds),
+            widgets: root.sanitizeWidgets(entries, pluginIds),
+            plugins: plugins,
             canvas: { width: layout.width, height: layout.height },
             snapshot: layout
         };
@@ -1306,19 +1374,21 @@ Item {
                     body: I18n.t("guide.general.presets.share.saved", { path: path }),
                     icon: "document-save"
                 });
+                if (root.shareLeftOut !== "") {
+                    SysNotif.send({
+                        app: "Serpantinum",
+                        title: I18n.t("guide.general.presets.share.left_out.title", "Some plugins were left out"),
+                        body: I18n.t("guide.general.presets.share.left_out.body", { names: root.shareLeftOut }),
+                        icon: "dialog-information"
+                    });
+                }
                 shareServerProc.opened = false;
                 shareServerProc.command = ["python3", "-I", "-c", root.shareServerScript, path, root.siteOrigin];
                 shareServerProc.running = true;
             }
         }
         onExited: function(exitCode) {
-            if (exitCode === 0) return;
-            SysNotif.send({
-                app: "Serpantinum",
-                title: I18n.t("guide.general.presets.share.failed", "Could not export preset"),
-                icon: "dialog-error",
-                urgency: "critical"
-            });
+            if (exitCode !== 0) root.notifyShareFailed();
         }
     }
 

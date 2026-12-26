@@ -3,6 +3,7 @@ import Quickshell
 import Quickshell.Io
 import "reusables"
 import "widgets"
+import "plugins"
 import "notifications/weather"
 import "notifications/battery"
 
@@ -90,6 +91,12 @@ ShellRoot {
         active: CommunityPresets.popupOpen
         PresetInstallPopup {}
     }
+    LazyLoader {
+        active: PluginInstaller.popupOpen
+        PluginInstallPopup {}
+    }
+    PluginWindows {}
+    PluginIpc {}
     PopoutManager {}
 
     Loader {
@@ -145,7 +152,11 @@ ShellRoot {
         DailyPing.start();
         Updater.start();
         CommunityPresets.registerUrlHandler();
+        PluginManager.start();
     }
 
-    Component.onDestruction: Config.flushOnExit()
+    Component.onDestruction: {
+        PluginManager.stop();
+        Config.flushOnExit();
+    }
 }

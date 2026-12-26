@@ -52,7 +52,8 @@
       "general_presets_community": "Community",
       "general_weather": "Wetter",
       "notifications_main": "Benachrichtigungen",
-      "notifications_styles": "Stile"
+      "notifications_styles": "Stile",
+      "plugins": "Plugins"
     },
     "launcher": {
       "position": {
@@ -338,6 +339,11 @@
           "button": "Voreinstellung speichern"
         },
         "empty": "Noch keine Voreinstellungen. Speichere dein aktuelles Setup, um eine zu erstellen",
+        "missing_plugins": {
+          "title": "Einige Plugins fehlen",
+          "body": "Nicht installiert oder ausgeschaltet: {names}. Installiere sie oder schalte sie ein und wende diese Voreinstellung erneut an, um das vollständige Aussehen zu erhalten",
+          "before": "Erstellt mit Plugins, die hier nicht installiert oder ausgeschaltet sind: {names}. Hole sie dir zuerst, sonst fehlen Teile dieser Voreinstellung"
+        },
         "confirm": {
           "title": "Voreinstellung anwenden?",
           "desc": "Möchtest du diese Voreinstellung wirklich anwenden, ohne zuerst deine eigenen Einstellungen zu speichern? Sie überschreibt deine aktuellen Einstellungen, die du dann nicht wiederherstellen kannst.",
@@ -362,6 +368,10 @@
         "share": {
           "done": "Preset exportiert",
           "saved": "Gespeichert unter {path}",
+          "left_out": {
+            "title": "Einige Plugins wurden weggelassen",
+            "body": "{names}: nicht im Marktplatz. Auf dem Bild können sie noch zu sehen sein"
+          },
           "failed": "Preset konnte nicht exportiert werden",
           "button": "Teilen",
           "too_many_images": "Geteilte Presets dürfen höchstens {max} Bilder enthalten. Dieses hat {count}"
@@ -1027,6 +1037,12 @@
           "button": "Eigene gefüllte Schaltfläche für jedes Gerät",
           "pill": "Beide Symbole in einer gefüllten Pille"
         }
+      },
+      "plugin": {
+        "style": {
+          "title": "Stil",
+          "desc": "Wähle das Aussehen dieses Moduls"
+        }
       }
     },
     "theme": {
@@ -1648,6 +1664,97 @@
           "desc": "Schlechte Luftqualität wird vorhergesagt"
         }
       }
+    },
+    "plugins": {
+      "install": {
+        "button": "Installieren",
+        "cancel": "Abbrechen",
+        "permissions": "Dieses Plugin fragt Zugriff an auf",
+        "no_permissions": "Dieses Plugin benötigt keine Berechtigungen",
+        "failed": "Das Plugin konnte nicht gelesen werden",
+        "installing": "Plugin wird installiert...",
+        "updating": "Plugin wird aktualisiert..."
+      },
+      "installed": {
+        "title": "Installierte Plugins",
+        "count": "{count} installiert",
+        "empty": "Noch keine Plugins installiert",
+        "empty_marketplace": "Plugins findest du im Marktplatz",
+        "browse": "Plugins durchsuchen",
+        "filter": "Installierte Plugins filtern",
+        "no_results": "Keine Plugins entsprechen deiner Suche"
+      },
+      "update": {
+        "check": "Nach Updates suchen",
+        "none": "Alle Plugins sind aktuell",
+        "available": "Verfügbare Updates: {count}",
+        "button": "Aktualisieren",
+        "all": "Alle aktualisieren",
+        "new_permissions": "Einige Updates verlangen neue Berechtigungen",
+        "others": "Die anderen aktualisieren"
+      },
+      "source": {
+        "bundled": "Mitgeliefert",
+        "nix": "Nix"
+      },
+      "problems_count": "Probleme: {count}",
+      "safe": {
+        "title": "Alle Plugins deaktivieren",
+        "desc": "Keine Plugins laden, nützlich wenn sich die Shell seltsam verhält",
+        "env_notice": "Abgesicherter Modus ist über SERPANTINUM_NO_PLUGINS=1 aktiv",
+        "paused_notice": "Alle Plugins sind pausiert",
+        "reenable": "Wieder aktivieren"
+      },
+      "problems": "Probleme",
+      "revoked_notice": "Nicht geladen, dieses Plugin wurde widerrufen",
+      "unchecked_notice": "Nicht von Serpantinum geprüft. Es kann nur im Terminal aktualisiert werden",
+      "permissions": "Berechtigungen",
+      "unknown_permission": "Unbekannte Berechtigung",
+      "reload": "Neu laden",
+      "open_folder": "Ordner öffnen",
+      "open_log": "Protokoll öffnen",
+      "remove": "Entfernen",
+      "remove_data": "Mit Daten entfernen",
+      "confirm_click": "Zum Bestätigen erneut klicken",
+      "settings": "Plugin-Einstellungen",
+      "settings_unavailable": "Aktiviere das Plugin, um seine Einstellungen zu sehen",
+      "contributions": "Stellt bereit",
+      "contrib": {
+        "barModules": "Leistenmodule",
+        "widgets": "Widgets",
+        "windows": "Fenster",
+        "popups": "Popups",
+        "launcher": "Launcher-Anbieter",
+        "quickActions": "Schnellaktionen",
+        "menuItems": "Menüeinträge",
+        "ipc": "IPC-Methoden"
+      },
+      "managed_nix": "Von Nix verwaltet",
+      "live_reload": "Live-Reload",
+      "badge": {
+        "checked": "Geprüft",
+        "local": "Lokal",
+        "unchecked": "Ungeprüft",
+        "revoked": "Widerrufen"
+      },
+      "popup": {
+        "title": "Dieses Plugin installieren?",
+        "update_title": "Dieses Plugin aktualisieren?",
+        "already": "Dieses Plugin ist bereits installiert",
+        "done": "Plugin installiert",
+        "checked": "Von Serpantinum geprüft",
+        "adds": "Was es hinzufügt",
+        "new": "Neu",
+        "no_sandbox": "Plugins laufen nicht in einer Sandbox. Sie haben deinen vollen Zugriff, und das Abschalten einer Berechtigung deaktiviert nur die entsprechende Hilfsfunktion der Shell.",
+        "open_settings": "Einstellungen öffnen",
+        "close": "Schließen",
+        "failed": "Das Plugin konnte nicht installiert werden",
+        "not_approved": "Hier können nur Plugins aus dem Marktplatz installiert werden",
+        "revoked": "Dieses Plugin wurde im Marktplatz widerrufen",
+        "updated": "Plugin aktualisiert",
+        "updated_many": "Plugins aktualisiert",
+        "reloading": "Shell wird neu geladen..."
+      }
     }
   },
   "sysnotif": {
@@ -1736,7 +1843,8 @@
     "calc_result": "Rechenergebnis (Eingabetaste zum Kopieren)",
     "command_hint": "Gib einen Befehl zum Ausführen ein",
     "command_run": "Befehl ausführen: {cmd}",
-    "no_emojis_found": "Keine Emojis gefunden"
+    "no_emojis_found": "Keine Emojis gefunden",
+    "placeholder_plugin": "In {name} suchen..."
   },
   "calendar": {
     "loading": "Laden...",
@@ -2285,7 +2393,8 @@
         "media": "Medien",
         "system": "System",
         "info": "Info",
-        "other": "Sonstiges"
+        "other": "Sonstiges",
+        "plugins": "Plugins"
       },
       "search": "Widgets suchen",
       "results": "Ergebnisse",
@@ -2713,6 +2822,103 @@
         "note_output": "Ohne Ausgang ändern sich alle Ausgänge.",
         "note_schedule": "Ohne Koordinaten oder mit 0 0 wechselt der Zeitplan um 19:00 zur Nacht und um 06:30 zum Tag."
       }
+    },
+    "plugin": {
+      "desc": "Plugins installieren, verwalten und entwickeln",
+      "help": {
+        "description": "Shell-Plugins installieren, verwalten und entwickeln.",
+        "list": "Installierte und mitgelieferte Plugins auflisten",
+        "info": "Details eines Plugins anzeigen",
+        "install": "Ein Plugin per Marktplatz-ID, owner/repo[@ref] oder GitHub-URL installieren",
+        "update": "Plugins aktualisieren oder nach Updates suchen",
+        "remove": "Ein Plugin entfernen (--purge löscht auch seine Daten)",
+        "enable": "Ein Plugin aktivieren",
+        "disable": "Ein Plugin deaktivieren",
+        "permissions": "Berechtigungen anzeigen, erteilen oder entziehen",
+        "ipc": "IPC-Methoden eines Plugins auflisten oder aufrufen",
+        "window": "Ein Plugin-Fenster öffnen, schließen oder umschalten",
+        "link": "Einen lokalen Plugin-Ordner direkt einbinden",
+        "unlink": "Ein verknüpftes Plugin nicht mehr laden",
+        "validate": "Einen Plugin-Ordner auf Probleme prüfen",
+        "new": "Ein Plugin aus der Vorlage erstellen",
+        "logs": "Das Protokoll eines Plugins anzeigen",
+        "search": "Den Plugin-Marktplatz durchsuchen",
+        "unchecked_note": "Plugins außerhalb des Marktplatzes werden nicht von Serpantinum geprüft und müssen zweimal bestätigt werden.",
+        "popup": "Ein Plugin-Popup öffnen, schließen oder umschalten"
+      },
+      "core_missing": "serpantinum-core wurde nicht gefunden.",
+      "none": "Keine Plugins installiert.",
+      "col_id": "ID",
+      "col_version": "Version",
+      "col_source": "Quelle",
+      "col_enabled": "Aktiviert",
+      "col_status": "Status",
+      "yes": "ja",
+      "no": "nein",
+      "label_name": "Name",
+      "label_description": "Beschreibung",
+      "label_authors": "Autoren",
+      "label_homepage": "Webseite",
+      "label_repo": "Repository",
+      "label_ref": "Ref",
+      "label_commit": "Commit",
+      "label_current_commit": "Aktueller Commit",
+      "label_new_commit": "Neuer Commit",
+      "label_dir": "Verzeichnis",
+      "label_permissions": "Berechtigungen:",
+      "label_new_permissions": "Neue Berechtigungen:",
+      "label_problems": "Probleme:",
+      "label_errors": "Fehler:",
+      "label_warnings": "Warnungen:",
+      "granted": "erteilt",
+      "revoked": "entzogen",
+      "status_checked": "geprüft",
+      "status_unchecked": "ungeprüft",
+      "status_local": "lokal",
+      "status_revoked": "widerrufen: {REASON}",
+      "not_found": "Plugin '{ID}' wurde nicht gefunden.",
+      "validation_failed": "Das Plugin hat die Prüfung nicht bestanden:",
+      "permissions_none": "Dieses Plugin benötigt keine Berechtigungen.",
+      "confirm": "Dieses Plugin installieren?",
+      "confirm_update": "Dieses Plugin aktualisieren?",
+      "checked_notice": "Von Serpantinum bei diesem Commit geprüft.",
+      "checked_available": "Es gibt eine von Serpantinum geprüfte Version ({REPO}). Zum Installieren: serpantinum plugin install {ID}",
+      "unchecked_title": "WARNUNG: Dieses Plugin stammt von Dritten und wurde nicht von Serpantinum geprüft.",
+      "unchecked_review": "Niemand von Serpantinum hat diesen Code überprüft.",
+      "unchecked_access": "Plugins laufen nicht in einer Sandbox und haben deinen vollen Zugriff. Es kann also Schadcode enthalten, der deine Dateien lesen oder löschen oder deine Passwörter stehlen könnte.",
+      "unchecked_responsibility": "Du übernimmst die volle Verantwortung für alles, was passiert.",
+      "unchecked_continue": "Gib zum Fortfahren yes ein:",
+      "unchecked_sure": "Bist du sicher, dass du das wirklich tun willst? Gib yes ein, um {REPO} zu installieren:",
+      "unchecked_no_terminal": "Dieses Plugin wurde nicht von Serpantinum geprüft. Es kann nur in einem Terminal installiert oder aktualisiert werden, wo du es selbst bestätigen kannst.",
+      "aborted": "Installation abgebrochen.",
+      "installed": "{NAME} {VERSION} ({ID}) installiert.",
+      "enabled": "{ID} aktiviert.",
+      "disabled": "{ID} deaktiviert.",
+      "removed": "{ID} entfernt.",
+      "linked": "{ID} aus {DIR} verknüpft.",
+      "unlinked": "Verknüpfung von {ID} aufgehoben.",
+      "updates_none": "Alle Plugins sind aktuell.",
+      "update_available": "{ID}: Update verfügbar ({CURRENT} -> {LATEST})",
+      "update_unchecked": "{ID}: neuerer ungeprüfter Code ({CURRENT} -> {LATEST}). Zum Aktualisieren: serpantinum plugin update {ID}",
+      "update_needs_yes": "{ID} übersprungen: Es verlangt neue Berechtigungen. Führe dies in einem Terminal aus oder füge --yes hinzu.",
+      "update_skipped": "{ID} übersprungen.",
+      "updated": "{ID} auf {VERSION} aktualisiert.",
+      "update_failed": "{ID} konnte nicht aktualisiert werden: {ERROR}",
+      "valid": "Gültiges Plugin: {ID} {VERSION}",
+      "invalid": "Das Plugin ist ungültig.",
+      "permission_granted": "{PERM} für {ID} erteilt.",
+      "permission_revoked": "{PERM} für {ID} entzogen.",
+      "unknown_permission": "{ID} fragt die Berechtigung '{PERM}' nicht an.",
+      "invalid_id": "'{ID}' ist keine gültige Plugin-ID. Verwende Kleinbuchstaben, Ziffern und Bindestriche, zum Beispiel deinname.deinplugin.",
+      "template_missing": "Die Plugin-Vorlage fehlt: {DIR}",
+      "dir_exists": "Das Verzeichnis '{DIR}' existiert bereits und ist nicht leer.",
+      "created": "Plugin {ID} in {DIR} erstellt.",
+      "no_logs": "Für {ID} gibt es noch kein Protokoll.",
+      "search_none": "Keine Plugins gefunden.",
+      "col_installed": "Installiert",
+      "registry_stale": "Der Marktplatz konnte nicht aktualisiert werden, die zuletzt gespeicherte Liste wird angezeigt.",
+      "registry_error": "Der Marktplatz konnte nicht geladen werden: {ERROR}",
+      "label_contributes": "Stellt bereit:"
     }
   },
   "daemon": {
@@ -3158,9 +3364,10 @@
     "title": "Was ist neu",
     "exit": "Beenden",
     "notes": {
-      "cli_timers": "Timer-, Stoppuhr- und Pomodoro-Befehle in der CLI",
-      "cli_help": "Übersetztes --help für jeden serpantinum-Befehl",
-      "bangla": "Bengalische Übersetzung",
+      "plugins": "Plugins: Leistenmodule, Widgets und mehr aus dem Marktplatz auf serpantinum.dev",
+      "draw": "Direkt beim Aufnehmen auf Screenshots zeichnen",
+      "recording": "Qualität und Bildrate für Bildschirmaufnahmen wählbar",
+      "privacy": "Datenschutzanzeige: sehen, welche Apps Kamera oder Mikrofon nutzen",
       "fixes": "Fehlerbehebungen und Leistungsverbesserungen"
     },
     "christmas": {
@@ -3170,6 +3377,89 @@
       "yes": "Ja, festlich gestalten",
       "title": "Weihnachts-Update",
       "no": "Nein, danke"
+    }
+  },
+  "plugins": {
+    "permissions": {
+      "media": {
+        "label": "Medien",
+        "desc": "Lesen, was gerade läuft, und Mediaplayer steuern"
+      },
+      "audio": {
+        "label": "Audio",
+        "desc": "Lautstärke lesen und ändern und Audiogeräte sehen"
+      },
+      "system": {
+        "label": "Systeminfo",
+        "desc": "CPU-, Speicher-, Temperatur-, Datenträger- und Akkustatus lesen"
+      },
+      "network": {
+        "label": "Netzwerk",
+        "desc": "Netzwerkstatus sehen und Internetanfragen senden"
+      },
+      "weather": {
+        "label": "Wetter",
+        "desc": "Das aktuelle Wetter lesen"
+      },
+      "location": {
+        "label": "Standort",
+        "desc": "Deinen ungefähren Standort lesen"
+      },
+      "compositor": {
+        "label": "Fenster und Arbeitsbereiche",
+        "desc": "Fenster und Arbeitsbereiche sehen und zwischen ihnen wechseln"
+      },
+      "notifications": {
+        "label": "Benachrichtigungen",
+        "desc": "Benachrichtigungen lesen, löschen und stummschalten"
+      },
+      "clipboard": {
+        "label": "Zwischenablage",
+        "desc": "Den Verlauf der Zwischenablage lesen und Text kopieren"
+      },
+      "wallpaper": {
+        "label": "Hintergrundbild",
+        "desc": "Das Hintergrundbild sehen und ändern"
+      },
+      "theme-control": {
+        "label": "Designsteuerung",
+        "desc": "Design-Voreinstellungen und Matugen-Farben wechseln"
+      },
+      "power": {
+        "label": "Energieaktionen",
+        "desc": "Sperren, Standby, Neustart, Ausschalten und Abmelden"
+      },
+      "shell-settings": {
+        "label": "Shell-Einstellungen",
+        "desc": "Die globalen Shell-Einstellungen lesen und ändern"
+      },
+      "ipc": {
+        "label": "Shell-IPC",
+        "desc": "Andere IPC-Ziele der Shell aufrufen"
+      },
+      "exec": {
+        "label": "Befehle ausführen",
+        "desc": "Beliebige Programme mit deinen Benutzerrechten ausführen"
+      },
+      "unknown": {
+        "label": "Unbekannte Berechtigung"
+      }
+    },
+    "error": {
+      "badArgument": "Ungültiges Argument",
+      "core": "serpantinum-core konnte nicht ausgeführt werden"
+    },
+    "problem": {
+      "badEntry": "Ungültigen Eintrag {index} in {section} übersprungen",
+      "idMismatch": "Die Manifest-ID stimmt nicht mit dem Plugin-Ordner überein",
+      "mainFailed": "Hauptdatei konnte nicht geladen werden: {error}",
+      "manifestInvalid": "Manifest ist ungültig",
+      "manifestMissing": "Manifest fehlt",
+      "newerApi": "Erfordert ein neueres Serpantinum",
+      "unknownContribution": "Nicht unterstützter Beitrag: {name}",
+      "copyFailed": "Das Plugin konnte nicht für das Live-Neuladen vorbereitet werden: {error}",
+      "revoked": "Aus dem Marktplatz entfernt",
+      "partFailed": "{file} konnte nicht geladen werden: {error}"
     }
   }
 }

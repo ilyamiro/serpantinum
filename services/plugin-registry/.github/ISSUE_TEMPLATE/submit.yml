@@ -1,0 +1,46 @@
+name: Submit or update a plugin
+description: Add your plugin to the marketplace, or publish a new version of it
+title: "Plugin: "
+labels: ["submission"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Every plugin is read by hand before it is listed, and people get exactly the commit that was read. For a new version of a listed plugin, open this form again.
+
+        Run `serpantinum plugin validate .` in your plugin first, and put a preview image you made at the root of the repository: `preview.png` (or `.jpg`, `.jpeg`, `.webp`), at most 5 MiB, about 1280x800. It is required.
+
+  - type: input
+    id: repository
+    attributes:
+      label: Repository
+      description: A public GitHub repository with `serpantinum-plugin.json` at its root
+      placeholder: owner/repo
+    validations:
+      required: true
+
+  - type: input
+    id: commit
+    attributes:
+      label: Commit
+      description: The full 40-character commit to review. Leave empty for the latest commit of the default branch.
+    validations:
+      required: false
+
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes for the review
+      description: What it does, and why it needs each of its permissions. For an update, what changed.
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before submitting
+      options:
+        - label: I wrote this plugin, or I have the author's permission to submit it.
+          required: true
+        - label: It does not hide what it does, and it does not download code to run.
+          required: true

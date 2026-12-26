@@ -52,7 +52,8 @@
       "general_presets_community": "Komunitas",
       "general_weather": "Cuaca",
       "notifications_main": "Notifikasi",
-      "notifications_styles": "Gaya"
+      "notifications_styles": "Gaya",
+      "plugins": "Plugin"
     },
     "launcher": {
       "position": {
@@ -338,6 +339,11 @@
           "button": "Simpan preset"
         },
         "empty": "Belum ada preset. Simpan pengaturan saat ini untuk membuatnya",
+        "missing_plugins": {
+          "title": "Beberapa plugin tidak ada",
+          "body": "Tidak terpasang atau dimatikan: {names}. Pasang atau nyalakan, lalu terapkan preset ini lagi untuk mendapatkan tampilan lengkap",
+          "before": "Dibuat dengan plugin yang tidak terpasang atau dimatikan di sini: {names}. Dapatkan dulu, atau sebagian preset ini akan hilang"
+        },
         "confirm": {
           "title": "Terapkan preset?",
           "desc": "Yakin ingin menerapkan preset ini tanpa menyimpan pengaturan Anda terlebih dahulu? Pengaturan Anda saat ini akan ditimpa dan tidak dapat dipulihkan.",
@@ -362,6 +368,10 @@
         "share": {
           "done": "Preset diekspor",
           "saved": "Disimpan di {path}",
+          "left_out": {
+            "title": "Beberapa plugin tidak disertakan",
+            "body": "{names}: tidak ada di marketplace. Masih bisa terlihat di gambar"
+          },
           "failed": "Tidak dapat mengekspor preset",
           "button": "Bagikan",
           "too_many_images": "Preset yang dibagikan dapat berisi paling banyak {max} gambar. Preset ini berisi {count}"
@@ -1027,6 +1037,12 @@
           "button": "Tombol berwarna terpisah untuk setiap perangkat",
           "pill": "Kedua ikon dalam satu pil berwarna"
         }
+      },
+      "plugin": {
+        "style": {
+          "title": "Gaya",
+          "desc": "Pilih tampilan visual modul ini"
+        }
       }
     },
     "theme": {
@@ -1647,6 +1663,97 @@
           "desc": "Kualitas udara buruk diperkirakan"
         }
       }
+    },
+    "plugins": {
+      "install": {
+        "button": "Pasang",
+        "cancel": "Batal",
+        "permissions": "Plugin ini meminta akses ke",
+        "no_permissions": "Plugin ini tidak meminta izin",
+        "failed": "Plugin tidak dapat dibaca",
+        "installing": "Memasang plugin...",
+        "updating": "Memperbarui plugin..."
+      },
+      "installed": {
+        "title": "Plugin terpasang",
+        "count": "{count} terpasang",
+        "empty": "Belum ada plugin yang terpasang",
+        "empty_marketplace": "Temukan plugin di pasar",
+        "browse": "Jelajahi plugin",
+        "filter": "Filter plugin terpasang",
+        "no_results": "Tidak ada plugin yang cocok dengan pencarian"
+      },
+      "update": {
+        "check": "Periksa pembaruan",
+        "none": "Semua plugin sudah terbaru",
+        "available": "{count} pembaruan tersedia",
+        "button": "Perbarui",
+        "all": "Perbarui semua",
+        "new_permissions": "Beberapa pembaruan meminta izin baru",
+        "others": "Perbarui yang lain"
+      },
+      "source": {
+        "bundled": "Bawaan",
+        "nix": "Nix"
+      },
+      "problems_count": "{count} masalah",
+      "safe": {
+        "title": "Nonaktifkan semua plugin",
+        "desc": "Tidak memuat plugin apa pun, berguna saat shell bermasalah",
+        "env_notice": "Mode aman aktif melalui SERPANTINUM_NO_PLUGINS=1",
+        "paused_notice": "Semua plugin dijeda",
+        "reenable": "Aktifkan kembali"
+      },
+      "problems": "Masalah",
+      "revoked_notice": "Tidak dimuat, plugin ini telah dicabut",
+      "unchecked_notice": "Belum diperiksa oleh Serpantinum. Hanya dapat diperbarui dari terminal",
+      "permissions": "Izin",
+      "unknown_permission": "Izin tidak dikenal",
+      "reload": "Muat ulang",
+      "open_folder": "Buka folder",
+      "open_log": "Buka log",
+      "remove": "Hapus",
+      "remove_data": "Hapus beserta data",
+      "confirm_click": "Klik lagi untuk mengonfirmasi",
+      "settings": "Pengaturan plugin",
+      "settings_unavailable": "Aktifkan plugin untuk melihat pengaturannya",
+      "contributions": "Menyediakan",
+      "contrib": {
+        "barModules": "Modul bar",
+        "widgets": "Widget",
+        "windows": "Jendela",
+        "popups": "Popup",
+        "launcher": "Penyedia peluncur",
+        "quickActions": "Aksi cepat",
+        "menuItems": "Item menu",
+        "ipc": "Metode IPC"
+      },
+      "managed_nix": "Dikelola oleh Nix",
+      "live_reload": "Muat ulang langsung",
+      "badge": {
+        "checked": "Diperiksa",
+        "local": "Lokal",
+        "unchecked": "Belum diperiksa",
+        "revoked": "Dicabut"
+      },
+      "popup": {
+        "title": "Pasang plugin ini?",
+        "update_title": "Perbarui plugin ini?",
+        "already": "Plugin ini sudah terpasang",
+        "done": "Plugin terpasang",
+        "checked": "Diperiksa oleh Serpantinum",
+        "adds": "Yang ditambahkan",
+        "new": "Baru",
+        "no_sandbox": "Plugin tidak dijalankan dalam sandbox. Plugin berjalan dengan akses penuh Anda, dan mematikan sebuah izin hanya mematikan fungsi bantu shell yang terkait.",
+        "open_settings": "Buka pengaturan",
+        "close": "Tutup",
+        "failed": "Plugin tidak dapat dipasang",
+        "not_approved": "Hanya plugin dari pasar yang dapat dipasang di sini",
+        "revoked": "Plugin ini telah dicabut dari pasar",
+        "updated": "Plugin diperbarui",
+        "updated_many": "Semua plugin diperbarui",
+        "reloading": "Memuat ulang shell..."
+      }
     }
   },
   "sysnotif": {
@@ -1735,7 +1842,8 @@
     "calc_result": "Hasil perhitungan (Enter untuk menyalin)",
     "command_hint": "Ketik perintah untuk dijalankan",
     "command_run": "Jalankan perintah: {cmd}",
-    "no_emojis_found": "Emoji tidak ditemukan"
+    "no_emojis_found": "Emoji tidak ditemukan",
+    "placeholder_plugin": "Cari di {name}..."
   },
   "calendar": {
     "loading": "Memuat...",
@@ -2284,7 +2392,8 @@
         "media": "Media",
         "system": "Sistem",
         "info": "Info",
-        "other": "Lainnya"
+        "other": "Lainnya",
+        "plugins": "Plugin"
       },
       "search": "Cari widget",
       "results": "Hasil",
@@ -2712,6 +2821,103 @@
         "note_output": "Tanpa keluaran, semua keluaran berubah.",
         "note_schedule": "Tanpa koordinat, atau dengan 0 0, jadwal beralih ke malam pukul 19:00 dan ke siang pukul 06:30."
       }
+    },
+    "plugin": {
+      "desc": "Pasang, kelola, dan kembangkan plugin",
+      "help": {
+        "description": "Pasang, kelola, dan kembangkan plugin shell.",
+        "list": "Tampilkan plugin terpasang dan bawaan",
+        "info": "Tampilkan detail plugin",
+        "install": "Pasang plugin lewat id pasar, owner/repo[@ref], atau URL GitHub",
+        "update": "Perbarui plugin atau periksa pembaruan",
+        "remove": "Hapus plugin (--purge juga menghapus datanya)",
+        "enable": "Aktifkan plugin",
+        "disable": "Nonaktifkan plugin",
+        "permissions": "Tampilkan, berikan, atau cabut izin",
+        "ipc": "Tampilkan atau panggil metode IPC plugin",
+        "window": "Buka, tutup, atau alihkan jendela plugin",
+        "link": "Muat folder plugin lokal di tempatnya",
+        "unlink": "Berhenti memuat plugin yang ditautkan",
+        "validate": "Periksa masalah pada folder plugin",
+        "new": "Buat plugin dari templat",
+        "logs": "Tampilkan log plugin",
+        "search": "Cari di pasar plugin",
+        "unchecked_note": "Plugin di luar pasar tidak diperiksa oleh Serpantinum dan meminta Anda mengonfirmasi dua kali.",
+        "popup": "Buka, tutup, atau alihkan popup plugin"
+      },
+      "core_missing": "serpantinum-core tidak ditemukan.",
+      "none": "Tidak ada plugin terpasang.",
+      "col_id": "ID",
+      "col_version": "Versi",
+      "col_source": "Sumber",
+      "col_enabled": "Aktif",
+      "col_status": "Keadaan",
+      "yes": "ya",
+      "no": "tidak",
+      "label_name": "Nama",
+      "label_description": "Deskripsi",
+      "label_authors": "Penulis",
+      "label_homepage": "Beranda",
+      "label_repo": "Repositori",
+      "label_ref": "Ref",
+      "label_commit": "Commit",
+      "label_current_commit": "Commit saat ini",
+      "label_new_commit": "Commit baru",
+      "label_dir": "Direktori",
+      "label_permissions": "Izin:",
+      "label_new_permissions": "Izin baru:",
+      "label_problems": "Masalah:",
+      "label_errors": "Kesalahan:",
+      "label_warnings": "Peringatan:",
+      "granted": "diberikan",
+      "revoked": "dicabut",
+      "status_checked": "diperiksa",
+      "status_unchecked": "belum diperiksa",
+      "status_local": "lokal",
+      "status_revoked": "dicabut: {REASON}",
+      "not_found": "Plugin '{ID}' tidak ditemukan.",
+      "validation_failed": "Plugin tidak lolos validasi:",
+      "permissions_none": "Plugin ini tidak meminta izin.",
+      "confirm": "Pasang plugin ini?",
+      "confirm_update": "Perbarui plugin ini?",
+      "checked_notice": "Diperiksa oleh Serpantinum pada commit ini.",
+      "checked_available": "Tersedia versi yang diperiksa oleh Serpantinum ({REPO}). Untuk memasangnya: serpantinum plugin install {ID}",
+      "unchecked_title": "PERINGATAN: plugin ini dari pihak ketiga dan belum diperiksa oleh Serpantinum.",
+      "unchecked_review": "Tidak ada seorang pun dari Serpantinum yang meninjau kode ini.",
+      "unchecked_access": "Plugin tidak dijalankan dalam sandbox dan berjalan dengan akses penuh Anda, sehingga plugin ini bisa saja berisi kode berbahaya dan dapat membaca atau menghapus file Anda, atau mencuri kata sandi Anda.",
+      "unchecked_responsibility": "Anda bertanggung jawab penuh atas apa pun yang terjadi.",
+      "unchecked_continue": "Ketik yes untuk melanjutkan:",
+      "unchecked_sure": "Apakah Anda yakin ingin melanjutkannya? Ketik yes untuk memasang {REPO}:",
+      "unchecked_no_terminal": "Plugin ini belum diperiksa oleh Serpantinum. Plugin hanya dapat dipasang atau diperbarui dari terminal, tempat Anda dapat mengonfirmasinya sendiri.",
+      "aborted": "Pemasangan dibatalkan.",
+      "installed": "{NAME} {VERSION} ({ID}) terpasang.",
+      "enabled": "{ID} diaktifkan.",
+      "disabled": "{ID} dinonaktifkan.",
+      "removed": "{ID} dihapus.",
+      "linked": "{ID} ditautkan dari {DIR}.",
+      "unlinked": "Tautan {ID} dilepas.",
+      "updates_none": "Semua plugin sudah terbaru.",
+      "update_available": "{ID}: pembaruan tersedia ({CURRENT} -> {LATEST})",
+      "update_unchecked": "{ID}: ada kode lebih baru yang belum diperiksa ({CURRENT} -> {LATEST}). Untuk memperbaruinya: serpantinum plugin update {ID}",
+      "update_needs_yes": "{ID} dilewati: plugin ini meminta izin baru. Jalankan ini di terminal atau tambahkan --yes.",
+      "update_skipped": "{ID} dilewati.",
+      "updated": "{ID} diperbarui ke {VERSION}.",
+      "update_failed": "Tidak dapat memperbarui {ID}: {ERROR}",
+      "valid": "Plugin valid: {ID} {VERSION}",
+      "invalid": "Plugin tidak valid.",
+      "permission_granted": "{PERM} diberikan ke {ID}.",
+      "permission_revoked": "{PERM} dicabut dari {ID}.",
+      "unknown_permission": "{ID} tidak meminta izin '{PERM}'.",
+      "invalid_id": "'{ID}' bukan id plugin yang valid. Gunakan huruf kecil, angka, dan tanda hubung, misalnya namaanda.pluginanda.",
+      "template_missing": "Templat plugin tidak ada: {DIR}",
+      "dir_exists": "Direktori '{DIR}' sudah ada dan tidak kosong.",
+      "created": "Plugin {ID} dibuat di {DIR}.",
+      "no_logs": "Belum ada log untuk {ID}.",
+      "search_none": "Plugin tidak ditemukan.",
+      "col_installed": "Terpasang",
+      "registry_stale": "Pasar tidak dapat disegarkan, menampilkan daftar tersimpan terakhir.",
+      "registry_error": "Pasar tidak dapat dimuat: {ERROR}",
+      "label_contributes": "Menyediakan:"
     }
   },
   "daemon": {
@@ -3157,9 +3363,10 @@
     "title": "Yang baru",
     "exit": "Keluar",
     "notes": {
-      "cli_timers": "Perintah timer, stopwatch, dan Pomodoro di CLI",
-      "cli_help": "--help terjemahan untuk setiap perintah serpantinum",
-      "bangla": "Terjemahan bahasa Bengali",
+      "plugins": "Plugin: tambahkan modul bar, widget, dan lainnya dari marketplace di serpantinum.dev",
+      "draw": "Gambar langsung di tangkapan layar saat mengambilnya",
+      "recording": "Pilihan kualitas dan frame rate untuk rekaman layar",
+      "privacy": "Indikator privasi: lihat aplikasi yang memakai kamera atau mikrofon",
       "fixes": "Perbaikan bug dan peningkatan performa"
     },
     "christmas": {
@@ -3169,6 +3376,89 @@
       "yes": "Ya, buat meriah",
       "title": "Pembaruan Natal",
       "no": "Tidak, terima kasih"
+    }
+  },
+  "plugins": {
+    "permissions": {
+      "media": {
+        "label": "Media",
+        "desc": "Membaca apa yang sedang diputar dan mengontrol pemutar media"
+      },
+      "audio": {
+        "label": "Audio",
+        "desc": "Membaca dan mengubah volume serta melihat perangkat audio"
+      },
+      "system": {
+        "label": "Info sistem",
+        "desc": "Membaca status CPU, memori, suhu, disk, dan baterai"
+      },
+      "network": {
+        "label": "Jaringan",
+        "desc": "Melihat status jaringan dan membuat permintaan internet"
+      },
+      "weather": {
+        "label": "Cuaca",
+        "desc": "Membaca cuaca saat ini"
+      },
+      "location": {
+        "label": "Lokasi",
+        "desc": "Membaca perkiraan lokasi Anda"
+      },
+      "compositor": {
+        "label": "Jendela dan ruang kerja",
+        "desc": "Melihat jendela dan ruang kerja serta beralih di antaranya"
+      },
+      "notifications": {
+        "label": "Notifikasi",
+        "desc": "Membaca, menghapus, dan membisukan notifikasi"
+      },
+      "clipboard": {
+        "label": "Papan klip",
+        "desc": "Membaca riwayat papan klip dan menyalin teks"
+      },
+      "wallpaper": {
+        "label": "Wallpaper",
+        "desc": "Melihat dan mengubah wallpaper"
+      },
+      "theme-control": {
+        "label": "Kontrol tema",
+        "desc": "Beralih preset tema dan warna Matugen"
+      },
+      "power": {
+        "label": "Aksi daya",
+        "desc": "Mengunci, tidur, memulai ulang, mematikan, dan keluar"
+      },
+      "shell-settings": {
+        "label": "Pengaturan shell",
+        "desc": "Membaca dan mengubah pengaturan shell global"
+      },
+      "ipc": {
+        "label": "IPC shell",
+        "desc": "Memanggil target IPC shell lainnya"
+      },
+      "exec": {
+        "label": "Jalankan perintah",
+        "desc": "Menjalankan program apa pun dengan hak pengguna Anda"
+      },
+      "unknown": {
+        "label": "Izin tidak dikenal"
+      }
+    },
+    "error": {
+      "badArgument": "Argumen tidak valid",
+      "core": "serpantinum-core tidak dapat dijalankan"
+    },
+    "problem": {
+      "badEntry": "Entri {index} yang tidak valid di {section} dilewati",
+      "idMismatch": "Id manifes tidak cocok dengan folder plugin",
+      "mainFailed": "Berkas utama gagal dimuat: {error}",
+      "manifestInvalid": "Manifes tidak valid",
+      "manifestMissing": "Manifes tidak ada",
+      "newerApi": "Memerlukan Serpantinum yang lebih baru",
+      "unknownContribution": "Kontribusi tidak didukung: {name}",
+      "copyFailed": "Plugin tidak dapat disiapkan untuk pemuatan ulang langsung: {error}",
+      "revoked": "Dihapus dari pasar",
+      "partFailed": "{file} gagal dimuat: {error}"
     }
   }
 }

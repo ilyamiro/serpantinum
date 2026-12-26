@@ -20,11 +20,13 @@ Item {
 
     property var customProps: ({})
 
-    readonly property Item inputTarget: (faceLoader.item && faceLoader.item.inputPassthrough === true)
+    readonly property bool faceMissing: WidgetRegistry.isPluginType(root.wType) && !WidgetRegistry.types[root.wType]
+
+    readonly property Item inputTarget: root.faceMissing ? null : (faceLoader.item && faceLoader.item.inputPassthrough === true)
         ? (faceLoader.item.inputItem ? faceLoader.item.inputItem : null)
         : root
     readonly property Region inputMaskRegion: Region {
-        item: root.visible ? root.inputTarget : null
+        item: root.visible && !root.faceMissing ? root.inputTarget : null
     }
 
     readonly property real auraMargin: 8
@@ -37,7 +39,7 @@ Item {
     function applyVariantAndCustomProps() {
         let it = faceLoader.item;
         if (!it) return;
-        let vProps = WidgetRegistry.variantProps(root.wType, root.wVariant);
+        let vProps = WidgetRegistry.variantProps(root.wType, root.wVariant, root.customProps);
         if (vProps) CanvasGeometry.applyCustomProps(it, vProps);
         CanvasGeometry.applyCustomProps(it, root.customProps);
     }
@@ -118,7 +120,9 @@ Item {
     Loader {
         id: faceLoader
         visible: root.visible
-        source: WidgetRegistry.faceFile(root.wType, root.wVariant)
+        property url faceUrl: WidgetRegistry.faceFile(root.wType, root.wVariant)
+        onFaceUrlChanged: WidgetRegistry.applyFace(faceLoader, root.wType, faceUrl)
+        Component.onCompleted: WidgetRegistry.applyFace(faceLoader, root.wType, faceUrl)
         width: root.effectiveWidth
         height: root.effectiveHeight
         anchors.centerIn: parent
@@ -137,6 +141,10 @@ Item {
                 }
                 if (item.surfaceOpacity !== undefined) {
                     item.surfaceOpacity = Qt.binding(() => root.wOpacity);
+                }
+                if (WidgetRegistry.isPluginType(root.wType)) {
+                    if (item.variant !== undefined) item.variant = Qt.binding(() => root.wVariant);
+                    if (item.editing !== undefined) item.editing = Qt.binding(() => root.isRedacting);
                 }
             }
             root.applyVariantAndCustomProps();
@@ -191,7 +199,7 @@ Item {
         id: widgetMenuArea
         anchors.fill: parent
         acceptedButtons: Qt.RightButton | (DesktopMenuController.isVisible ? Qt.LeftButton : 0)
-        enabled: !root.isRedacting
+        enabled: !root.isRedacting && !root.faceMissing
         onClicked: mouse => {
             if (mouse.button === Qt.RightButton) {
                 DesktopMenuController.toggle(root.screen, (root.placedX - root.auraMargin) + mouse.x, (root.placedY - root.auraMargin) + mouse.y, "widget", root.wId);

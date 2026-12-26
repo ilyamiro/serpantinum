@@ -8,6 +8,7 @@ Item {
     id: root
 
     property var leadingSections: []
+    property bool excludePlugins: false
     property var redactor: null
     property real maxWidth: 0
     default property alias actions: actionsRow.data
@@ -44,7 +45,7 @@ Item {
     function keyOf(entry) { return entry.kind + ":" + entry.id; }
 
     readonly property var sections: {
-        let types = WidgetRegistry.types;
+        let types = root.excludePlugins ? WidgetRegistry.builtinTypes : WidgetRegistry.types;
         let placed = {};
         let out = [];
 
@@ -353,6 +354,7 @@ Item {
                                     Layout.fillWidth: true
                                     horizontalAlignment: Text.AlignHCenter
                                     text: tile.modelData.name || ""
+                                    textFormat: Text.PlainText
                                     elide: Text.ElideRight
                                     maximumLineCount: 1
                                     font.family: ThemeBackend.fontFamily

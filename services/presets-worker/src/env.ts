@@ -5,6 +5,7 @@ export interface Env {
   DEV_FILES?: KVNamespace;
   ENVIRONMENT: string;
   GITHUB_REPO: string;
+  PLUGIN_REGISTRY: string;
   GITHUB_BRANCH?: string;
   ADMIN_LOGINS: string;
   ALLOWED_ORIGINS: string;

@@ -1,0 +1,4 @@
+PluginContext 1.0 PluginContext.qml
+PluginWindows 1.0 PluginWindows.qml
+PluginIpc 1.0 PluginIpc.qml
+singleton PluginInstaller 1.0 PluginInstaller.qml

@@ -77,6 +77,19 @@ QtObject {
         return _ensureSubdir(dataDir, "QS_DATA", widgetName);
     }
 
+
+    readonly property string pluginsDir: xdgDataHome + "/serpantinum/plugins"
+    readonly property string pluginsLock: xdgStateHome + "/serpantinum/plugins.lock.json"
+    readonly property string pluginPlaces: xdgStateHome + "/serpantinum/plugin-places.json"
+    readonly property string pluginWidgetPlaces: xdgStateHome + "/serpantinum/plugin-widget-places.json"
+    readonly property string pluginsNixLock: xdgConfigHome + "/serpantinum/plugins.nix.json"
+    readonly property string pluginsStaging: xdgCacheHome + "/serpantinum/plugin-staging"
+    readonly property string pluginDataRoot: xdgDataHome + "/serpantinum/plugin-data"
+    readonly property string pluginCacheRoot: xdgCacheHome + "/serpantinum/plugins"
+    readonly property string pluginRegistryCache: xdgCacheHome + "/serpantinum/plugin-registries"
+    readonly property string pluginRunRoot: runDir + "/plugins"
+    readonly property string coreBinary: Quickshell.env("SERPANTINUM_CORE") ? Quickshell.env("SERPANTINUM_CORE") : "serpantinum-core"
+
     function getCacheDir(widgetName) {
         return _ensureSubdir(cacheDir, "QS_CACHE", widgetName);
     }

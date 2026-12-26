@@ -40,7 +40,7 @@ BarModuleCard {
                 id: id,
                 icon: BarModuleRegistry.menuItemIcon(id),
                 label: I18n.t("guide.bar.menu.items." + (id === "nightlight" ? "night_light" : (id === "colorpicker" ? "color_picker" : id)))
-            }))
+            })).concat(BarModuleRegistry.pluginMenuItemList())
             lists: [
                 { key: "shown", title: I18n.t("guide.bar.config.shown", "Shown"), ids: card.tab.menuItems, minCount: 1 },
                 { key: "available", title: I18n.t("guide.bar.config.available", "Available") }

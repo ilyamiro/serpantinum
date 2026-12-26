@@ -52,7 +52,8 @@
       "general_presets_community": "Community",
       "general_weather": "Weer",
       "notifications_main": "Meldingen",
-      "notifications_styles": "Stijlen"
+      "notifications_styles": "Stijlen",
+      "plugins": "Plug-ins"
     },
     "launcher": {
       "position": {
@@ -338,6 +339,11 @@
           "button": "Voorinstelling opslaan"
         },
         "empty": "Nog geen voorinstellingen. Sla je huidige opstelling op om er een te maken",
+        "missing_plugins": {
+          "title": "Sommige plug-ins ontbreken",
+          "body": "Niet geïnstalleerd of uitgeschakeld: {names}. Installeer ze of zet ze aan en pas deze voorinstelling opnieuw toe voor het volledige uiterlijk",
+          "before": "Gemaakt met plug-ins die hier niet geïnstalleerd of uitgeschakeld zijn: {names}. Voeg ze eerst toe, anders ontbreken delen van deze voorinstelling"
+        },
         "confirm": {
           "title": "Voorinstelling toepassen?",
           "desc": "Weet je zeker dat je deze voorinstelling wilt toepassen zonder eerst je eigen instellingen op te slaan? Je huidige instellingen worden overschreven en kunnen niet worden hersteld.",
@@ -362,6 +368,10 @@
         "share": {
           "done": "Preset geëxporteerd",
           "saved": "Opgeslagen in {path}",
+          "left_out": {
+            "title": "Sommige plug-ins zijn weggelaten",
+            "body": "{names}: niet in de marktplaats. Ze kunnen nog zichtbaar zijn op de afbeelding"
+          },
           "failed": "Kan preset niet exporteren",
           "button": "Delen",
           "too_many_images": "Gedeelde presets mogen maximaal {max} afbeeldingen bevatten. Deze heeft er {count}"
@@ -1027,6 +1037,12 @@
           "button": "Aparte gevulde knop voor elk apparaat",
           "pill": "Beide pictogrammen in één gevulde pil"
         }
+      },
+      "plugin": {
+        "style": {
+          "title": "Stijl",
+          "desc": "Kies het uiterlijk van deze module"
+        }
       }
     },
     "theme": {
@@ -1647,6 +1663,97 @@
           "desc": "Slechte luchtkwaliteit wordt verwacht"
         }
       }
+    },
+    "plugins": {
+      "install": {
+        "button": "Installeren",
+        "cancel": "Annuleren",
+        "permissions": "Deze plug-in vraagt toegang tot",
+        "no_permissions": "Deze plug-in vraagt geen rechten",
+        "failed": "De plug-in kon niet worden gelezen",
+        "installing": "Plug-in installeren...",
+        "updating": "Plug-in bijwerken..."
+      },
+      "installed": {
+        "title": "Geïnstalleerde plug-ins",
+        "count": "{count} geïnstalleerd",
+        "empty": "Nog geen plug-ins geïnstalleerd",
+        "empty_marketplace": "Vind plug-ins in de marktplaats",
+        "browse": "Plug-ins bekijken",
+        "filter": "Geïnstalleerde plug-ins filteren",
+        "no_results": "Geen plug-ins komen overeen met je zoekopdracht"
+      },
+      "update": {
+        "check": "Controleren op updates",
+        "none": "Alle plug-ins zijn up-to-date",
+        "available": "Beschikbare updates: {count}",
+        "button": "Bijwerken",
+        "all": "Alles bijwerken",
+        "new_permissions": "Sommige updates vragen om nieuwe machtigingen",
+        "others": "De andere bijwerken"
+      },
+      "source": {
+        "bundled": "Meegeleverd",
+        "nix": "Nix"
+      },
+      "problems_count": "Problemen: {count}",
+      "safe": {
+        "title": "Alle plug-ins uitschakelen",
+        "desc": "Laad geen plug-ins, handig als de shell zich vreemd gedraagt",
+        "env_notice": "Veilige modus is actief via SERPANTINUM_NO_PLUGINS=1",
+        "paused_notice": "Alle plug-ins zijn gepauzeerd",
+        "reenable": "Opnieuw inschakelen"
+      },
+      "problems": "Problemen",
+      "revoked_notice": "Niet geladen, deze plug-in is ingetrokken",
+      "unchecked_notice": "Niet gecontroleerd door Serpantinum. Bijwerken kan alleen in de terminal",
+      "permissions": "Rechten",
+      "unknown_permission": "Onbekend recht",
+      "reload": "Herladen",
+      "open_folder": "Map openen",
+      "open_log": "Logboek openen",
+      "remove": "Verwijderen",
+      "remove_data": "Verwijderen met gegevens",
+      "confirm_click": "Klik nogmaals om te bevestigen",
+      "settings": "Plug-in-instellingen",
+      "settings_unavailable": "Schakel de plug-in in om de instellingen te zien",
+      "contributions": "Levert",
+      "contrib": {
+        "barModules": "Balkmodules",
+        "widgets": "Widgets",
+        "windows": "Vensters",
+        "popups": "Pop-ups",
+        "launcher": "Launcher-providers",
+        "quickActions": "Snelle acties",
+        "menuItems": "Menu-items",
+        "ipc": "IPC-methoden"
+      },
+      "managed_nix": "Beheerd door Nix",
+      "live_reload": "Live herladen",
+      "badge": {
+        "checked": "Gecontroleerd",
+        "local": "Lokaal",
+        "unchecked": "Niet gecontroleerd",
+        "revoked": "Ingetrokken"
+      },
+      "popup": {
+        "title": "Deze plug-in installeren?",
+        "update_title": "Deze plug-in bijwerken?",
+        "already": "Deze plug-in is al geïnstalleerd",
+        "done": "Plug-in geïnstalleerd",
+        "checked": "Gecontroleerd door Serpantinum",
+        "adds": "Wat het toevoegt",
+        "new": "Nieuw",
+        "no_sandbox": "Plug-ins draaien niet in een sandbox. Ze hebben jouw volledige toegang, en een recht uitschakelen zet alleen de bijbehorende hulpfunctie van de shell uit.",
+        "open_settings": "Instellingen openen",
+        "close": "Sluiten",
+        "failed": "De plug-in kon niet worden geïnstalleerd",
+        "not_approved": "Hier kunnen alleen plug-ins uit de marktplaats worden geïnstalleerd",
+        "revoked": "Deze plug-in is uit de marktplaats ingetrokken",
+        "updated": "Plug-in bijgewerkt",
+        "updated_many": "Plug-ins bijgewerkt",
+        "reloading": "Shell herladen..."
+      }
     }
   },
   "sysnotif": {
@@ -1735,7 +1842,8 @@
     "calc_result": "Berekeningsresultaat (Enter om te kopiëren)",
     "command_hint": "Typ een opdracht om uit te voeren",
     "command_run": "Opdracht uitvoeren: {cmd}",
-    "no_emojis_found": "Geen emoji's gevonden"
+    "no_emojis_found": "Geen emoji's gevonden",
+    "placeholder_plugin": "Zoeken in {name}..."
   },
   "calendar": {
     "loading": "Laden...",
@@ -2284,7 +2392,8 @@
         "media": "Media",
         "system": "Systeem",
         "info": "Info",
-        "other": "Overig"
+        "other": "Overig",
+        "plugins": "Plug-ins"
       },
       "search": "Widgets zoeken",
       "results": "Resultaten",
@@ -2712,6 +2821,103 @@
         "note_output": "Zonder uitgang veranderen alle uitgangen.",
         "note_schedule": "Zonder coördinaten, of met 0 0, schakelt het schema om 19:00 naar nacht en om 06:30 naar dag."
       }
+    },
+    "plugin": {
+      "desc": "Plug-ins installeren, beheren en ontwikkelen",
+      "help": {
+        "description": "Shell-plug-ins installeren, beheren en ontwikkelen.",
+        "list": "Geïnstalleerde en meegeleverde plug-ins tonen",
+        "info": "De details van een plug-in tonen",
+        "install": "Een plug-in installeren via marktplaats-id, owner/repo[@ref] of GitHub-URL",
+        "update": "Plug-ins bijwerken of op updates controleren",
+        "remove": "Een plug-in verwijderen (--purge wist ook de gegevens)",
+        "enable": "Een plug-in inschakelen",
+        "disable": "Een plug-in uitschakelen",
+        "permissions": "Rechten tonen, verlenen of intrekken",
+        "ipc": "De IPC-methoden van een plug-in tonen of aanroepen",
+        "window": "Een plug-invenster openen, sluiten of omschakelen",
+        "link": "Een lokale plug-inmap ter plekke laden",
+        "unlink": "Een gekoppelde plug-in niet meer laden",
+        "validate": "Een plug-inmap op problemen controleren",
+        "new": "Een plug-in maken op basis van de sjabloon",
+        "logs": "Het logboek van een plug-in tonen",
+        "search": "De plug-inmarktplaats doorzoeken",
+        "unchecked_note": "Plug-ins van buiten de marktplaats worden niet door Serpantinum gecontroleerd en vragen je twee keer te bevestigen.",
+        "popup": "Een plug-inpop-up openen, sluiten of omschakelen"
+      },
+      "core_missing": "serpantinum-core is niet gevonden.",
+      "none": "Geen plug-ins geïnstalleerd.",
+      "col_id": "ID",
+      "col_version": "Versie",
+      "col_source": "Bron",
+      "col_enabled": "Ingeschakeld",
+      "col_status": "Status",
+      "yes": "ja",
+      "no": "nee",
+      "label_name": "Naam",
+      "label_description": "Beschrijving",
+      "label_authors": "Auteurs",
+      "label_homepage": "Website",
+      "label_repo": "Repository",
+      "label_ref": "Ref",
+      "label_commit": "Commit",
+      "label_current_commit": "Huidige commit",
+      "label_new_commit": "Nieuwe commit",
+      "label_dir": "Map",
+      "label_permissions": "Rechten:",
+      "label_new_permissions": "Nieuwe rechten:",
+      "label_problems": "Problemen:",
+      "label_errors": "Fouten:",
+      "label_warnings": "Waarschuwingen:",
+      "granted": "verleend",
+      "revoked": "ingetrokken",
+      "status_checked": "gecontroleerd",
+      "status_unchecked": "niet gecontroleerd",
+      "status_local": "lokaal",
+      "status_revoked": "ingetrokken: {REASON}",
+      "not_found": "Plug-in '{ID}' is niet gevonden.",
+      "validation_failed": "De plug-in heeft de validatie niet doorstaan:",
+      "permissions_none": "Deze plug-in vraagt geen rechten.",
+      "confirm": "Deze plug-in installeren?",
+      "confirm_update": "Deze plug-in bijwerken?",
+      "checked_notice": "Door Serpantinum gecontroleerd op deze commit.",
+      "checked_available": "Er bestaat een door Serpantinum gecontroleerde versie ({REPO}). Om die te installeren: serpantinum plugin install {ID}",
+      "unchecked_title": "WAARSCHUWING: deze plug-in is van een derde partij en is niet gecontroleerd door Serpantinum.",
+      "unchecked_review": "Niemand van Serpantinum heeft deze code beoordeeld.",
+      "unchecked_access": "Plug-ins draaien niet in een sandbox en hebben jouw volledige toegang. Deze kan dus schadelijke code bevatten en je bestanden lezen of verwijderen, of je wachtwoorden stelen.",
+      "unchecked_responsibility": "Je neemt de volledige verantwoordelijkheid voor alles wat er gebeurt.",
+      "unchecked_continue": "Typ yes om door te gaan:",
+      "unchecked_sure": "Weet je zeker dat je dit wilt doorzetten? Typ yes om {REPO} te installeren:",
+      "unchecked_no_terminal": "Deze plug-in is niet gecontroleerd door Serpantinum. Installeren of bijwerken kan alleen in een terminal, waar je het zelf kunt bevestigen.",
+      "aborted": "Installatie geannuleerd.",
+      "installed": "{NAME} {VERSION} ({ID}) geïnstalleerd.",
+      "enabled": "{ID} ingeschakeld.",
+      "disabled": "{ID} uitgeschakeld.",
+      "removed": "{ID} verwijderd.",
+      "linked": "{ID} gekoppeld vanuit {DIR}.",
+      "unlinked": "{ID} ontkoppeld.",
+      "updates_none": "Alle plug-ins zijn up-to-date.",
+      "update_available": "{ID}: update beschikbaar ({CURRENT} -> {LATEST})",
+      "update_unchecked": "{ID}: nieuwere niet-gecontroleerde code ({CURRENT} -> {LATEST}). Om bij te werken: serpantinum plugin update {ID}",
+      "update_needs_yes": "{ID} overgeslagen: de plug-in vraagt nieuwe rechten. Voer dit uit in een terminal of voeg --yes toe.",
+      "update_skipped": "{ID} overgeslagen.",
+      "updated": "{ID} bijgewerkt naar {VERSION}.",
+      "update_failed": "{ID} kon niet worden bijgewerkt: {ERROR}",
+      "valid": "Geldige plug-in: {ID} {VERSION}",
+      "invalid": "De plug-in is niet geldig.",
+      "permission_granted": "{PERM} verleend aan {ID}.",
+      "permission_revoked": "{PERM} ingetrokken voor {ID}.",
+      "unknown_permission": "{ID} vraagt het recht '{PERM}' niet aan.",
+      "invalid_id": "'{ID}' is geen geldige plug-in-id. Gebruik kleine letters, cijfers en koppeltekens, bijvoorbeeld jouwnaam.jouwplugin.",
+      "template_missing": "De plug-insjabloon ontbreekt: {DIR}",
+      "dir_exists": "De map '{DIR}' bestaat al en is niet leeg.",
+      "created": "Plug-in {ID} gemaakt in {DIR}.",
+      "no_logs": "Er is nog geen logboek voor {ID}.",
+      "search_none": "Geen plug-ins gevonden.",
+      "col_installed": "Geïnstalleerd",
+      "registry_stale": "De marktplaats kon niet worden vernieuwd, de laatst opgeslagen lijst wordt getoond.",
+      "registry_error": "De marktplaats kon niet worden geladen: {ERROR}",
+      "label_contributes": "Levert:"
     }
   },
   "daemon": {
@@ -3157,9 +3363,10 @@
     "title": "Wat is er nieuw",
     "exit": "Afsluiten",
     "notes": {
-      "cli_timers": "Timer-, stopwatch- en Pomodoro-commando's in de CLI",
-      "cli_help": "Vertaalde --help voor elk serpantinum-commando",
-      "bangla": "Bengaalse vertaling",
+      "plugins": "Plug-ins: voeg balkmodules, widgets en meer toe vanuit de marktplaats op serpantinum.dev",
+      "draw": "Teken direct op screenshots tijdens het maken",
+      "recording": "Opties voor kwaliteit en framesnelheid van schermopnamen",
+      "privacy": "Privacy-indicator: zie welke apps je camera of microfoon gebruiken",
       "fixes": "Bugfixes en prestatieverbeteringen"
     },
     "christmas": {
@@ -3169,6 +3376,89 @@
       "yes": "Ja, maak het feestelijk",
       "title": "Kerstupdate",
       "no": "Nee, bedankt"
+    }
+  },
+  "plugins": {
+    "permissions": {
+      "media": {
+        "label": "Media",
+        "desc": "Lezen wat er speelt en mediaspelers bedienen"
+      },
+      "audio": {
+        "label": "Audio",
+        "desc": "Het volume lezen en wijzigen en audioapparaten zien"
+      },
+      "system": {
+        "label": "Systeeminfo",
+        "desc": "De status van cpu, geheugen, temperatuur, schijf en accu lezen"
+      },
+      "network": {
+        "label": "Netwerk",
+        "desc": "De netwerkstatus zien en internetverzoeken doen"
+      },
+      "weather": {
+        "label": "Weer",
+        "desc": "Het huidige weer lezen"
+      },
+      "location": {
+        "label": "Locatie",
+        "desc": "Je geschatte locatie lezen"
+      },
+      "compositor": {
+        "label": "Vensters en werkruimtes",
+        "desc": "Vensters en werkruimtes zien en ertussen wisselen"
+      },
+      "notifications": {
+        "label": "Meldingen",
+        "desc": "Meldingen lezen, wissen en dempen"
+      },
+      "clipboard": {
+        "label": "Klembord",
+        "desc": "De klembordgeschiedenis lezen en tekst kopiëren"
+      },
+      "wallpaper": {
+        "label": "Achtergrond",
+        "desc": "De achtergrond zien en wijzigen"
+      },
+      "theme-control": {
+        "label": "Themabeheer",
+        "desc": "Themavoorinstellingen en Matugen-kleuren wisselen"
+      },
+      "power": {
+        "label": "Energieacties",
+        "desc": "Vergrendelen, slaapstand, herstarten, uitschakelen en afmelden"
+      },
+      "shell-settings": {
+        "label": "Shell-instellingen",
+        "desc": "De globale shell-instellingen lezen en wijzigen"
+      },
+      "ipc": {
+        "label": "Shell-IPC",
+        "desc": "Andere IPC-doelen van de shell aanroepen"
+      },
+      "exec": {
+        "label": "Opdrachten uitvoeren",
+        "desc": "Elk programma uitvoeren met jouw gebruikersrechten"
+      },
+      "unknown": {
+        "label": "Onbekend recht"
+      }
+    },
+    "error": {
+      "badArgument": "Ongeldig argument",
+      "core": "serpantinum-core kon niet worden uitgevoerd"
+    },
+    "problem": {
+      "badEntry": "Ongeldig item {index} in {section} overgeslagen",
+      "idMismatch": "De manifest-id komt niet overeen met de plug-inmap",
+      "mainFailed": "Hoofdbestand kon niet worden geladen: {error}",
+      "manifestInvalid": "Manifest is ongeldig",
+      "manifestMissing": "Manifest ontbreekt",
+      "newerApi": "Vereist een nieuwere Serpantinum",
+      "unknownContribution": "Niet-ondersteunde bijdrage: {name}",
+      "copyFailed": "De plug-in kon niet worden voorbereid voor live herladen: {error}",
+      "revoked": "Uit de marktplaats verwijderd",
+      "partFailed": "{file} kon niet worden geladen: {error}"
     }
   }
 }

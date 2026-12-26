@@ -56,7 +56,9 @@ Item {
         height: miniWidgetContainer.resolvedH
         rotation: miniWidgetContainer.faceRotation
         asynchronous: true
-        source: miniWidgetContainer.tab.getFaceUrl(miniWidgetContainer.typeStr, miniWidgetContainer.variantStr)
+        property url faceUrl: miniWidgetContainer.tab.getFaceUrl(miniWidgetContainer.typeStr, miniWidgetContainer.variantStr)
+        onFaceUrlChanged: WidgetRegistry.applyFace(widgetFaceLoader, miniWidgetContainer.typeStr, faceUrl)
+        Component.onCompleted: WidgetRegistry.applyFace(widgetFaceLoader, miniWidgetContainer.typeStr, faceUrl)
 
         onLoaded: {
             if (item) {

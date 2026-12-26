@@ -52,7 +52,8 @@
       "general_presets_community": "社区",
       "general_weather": "天气",
       "notifications_main": "通知",
-      "notifications_styles": "样式"
+      "notifications_styles": "样式",
+      "plugins": "插件"
     },
     "launcher": {
       "position": {
@@ -338,6 +339,11 @@
           "button": "保存预设"
         },
         "empty": "暂无预设。保存当前配置即可创建一个",
+        "missing_plugins": {
+          "title": "缺少部分插件",
+          "body": "未安装或已关闭：{names}。安装或开启后再次应用此预设即可获得完整外观",
+          "before": "制作时使用了此处未安装或已关闭的插件：{names}。请先获取它们，否则此预设会缺少部分内容"
+        },
         "confirm": {
           "title": "应用预设？",
           "desc": "确定要在未保存当前设置的情况下应用此预设吗？它将覆盖你现有的设置，且无法恢复。",
@@ -362,6 +368,10 @@
         "share": {
           "done": "预设已导出",
           "saved": "已保存到 {path}",
+          "left_out": {
+            "title": "部分插件未包含",
+            "body": "{names}：不在插件市场中。图片中可能仍会看到它们"
+          },
           "failed": "无法导出预设",
           "button": "分享",
           "too_many_images": "共享的预设最多可包含 {max} 张图片。此预设有 {count} 张"
@@ -1027,6 +1037,12 @@
           "button": "每个设备使用单独的填充按钮",
           "pill": "两个图标合并在一个填充胶囊中"
         }
+      },
+      "plugin": {
+        "style": {
+          "title": "样式",
+          "desc": "选择此模块的外观"
+        }
       }
     },
     "theme": {
@@ -1647,6 +1663,97 @@
           "desc": "预报空气质量较差"
         }
       }
+    },
+    "plugins": {
+      "install": {
+        "button": "安装",
+        "cancel": "取消",
+        "permissions": "此插件请求访问",
+        "no_permissions": "此插件不需要任何权限",
+        "failed": "无法读取该插件",
+        "installing": "正在安装插件...",
+        "updating": "正在更新插件..."
+      },
+      "installed": {
+        "title": "已安装的插件",
+        "count": "已安装 {count} 个",
+        "empty": "尚未安装任何插件",
+        "empty_marketplace": "在市场中查找插件",
+        "browse": "浏览插件",
+        "filter": "筛选已安装的插件",
+        "no_results": "没有与搜索匹配的插件"
+      },
+      "update": {
+        "check": "检查更新",
+        "none": "所有插件均为最新",
+        "available": "有 {count} 个可用更新",
+        "button": "更新",
+        "all": "全部更新",
+        "new_permissions": "部分更新需要新的权限",
+        "others": "更新其他插件"
+      },
+      "source": {
+        "bundled": "内置",
+        "nix": "Nix"
+      },
+      "problems_count": "{count} 个问题",
+      "safe": {
+        "title": "禁用所有插件",
+        "desc": "不加载任何插件，适用于 shell 出现异常时",
+        "env_notice": "已通过 SERPANTINUM_NO_PLUGINS=1 启用安全模式",
+        "paused_notice": "所有插件均已暂停",
+        "reenable": "重新启用"
+      },
+      "problems": "问题",
+      "revoked_notice": "未加载，此插件已被撤销",
+      "unchecked_notice": "未经 Serpantinum 审核。只能在终端中更新",
+      "permissions": "权限",
+      "unknown_permission": "未知权限",
+      "reload": "重新加载",
+      "open_folder": "打开文件夹",
+      "open_log": "打开日志",
+      "remove": "移除",
+      "remove_data": "连同数据一起移除",
+      "confirm_click": "再次点击以确认",
+      "settings": "插件设置",
+      "settings_unavailable": "启用插件后才能查看其设置",
+      "contributions": "提供",
+      "contrib": {
+        "barModules": "栏模块",
+        "widgets": "小部件",
+        "windows": "窗口",
+        "popups": "弹出窗口",
+        "launcher": "启动器提供者",
+        "quickActions": "快捷操作",
+        "menuItems": "菜单项",
+        "ipc": "IPC 方法"
+      },
+      "managed_nix": "由 Nix 管理",
+      "live_reload": "热重载",
+      "badge": {
+        "checked": "已审核",
+        "local": "本地",
+        "unchecked": "未审核",
+        "revoked": "已撤销"
+      },
+      "popup": {
+        "title": "安装此插件？",
+        "update_title": "更新此插件？",
+        "already": "此插件已安装",
+        "done": "插件已安装",
+        "checked": "已通过 Serpantinum 审核",
+        "adds": "它会添加的内容",
+        "new": "新增",
+        "no_sandbox": "插件不在沙箱中运行。它们以你的完整访问权限运行，关闭某项权限只会关闭 Shell 中对应的辅助功能。",
+        "open_settings": "打开设置",
+        "close": "关闭",
+        "failed": "无法安装该插件",
+        "not_approved": "此处只能安装市场中的插件",
+        "revoked": "此插件已从市场撤销",
+        "updated": "插件已更新",
+        "updated_many": "多个插件已更新",
+        "reloading": "正在重新加载 Shell..."
+      }
     }
   },
   "sysnotif": {
@@ -1735,7 +1842,8 @@
     "calc_result": "计算结果(按 Enter 复制)",
     "command_hint": "输入要执行的命令",
     "command_run": "执行命令:{cmd}",
-    "no_emojis_found": "未找到表情符号"
+    "no_emojis_found": "未找到表情符号",
+    "placeholder_plugin": "在 {name} 中搜索..."
   },
   "calendar": {
     "loading": "正在加载...",
@@ -2284,7 +2392,8 @@
         "media": "媒体",
         "system": "系统",
         "info": "信息",
-        "other": "其他"
+        "other": "其他",
+        "plugins": "插件"
       },
       "search": "搜索小组件",
       "results": "结果",
@@ -2712,6 +2821,103 @@
         "note_output": "不指定输出时，所有输出都会更改。",
         "note_schedule": "没有坐标或为 0 0 时，计划在 19:00 切换到夜间，06:30 切换到白天。"
       }
+    },
+    "plugin": {
+      "desc": "安装、管理和开发插件",
+      "help": {
+        "description": "安装、管理和开发 shell 插件。",
+        "list": "列出已安装和内置的插件",
+        "info": "显示插件的详细信息",
+        "install": "通过市场 ID、owner/repo[@ref] 或 GitHub URL 安装插件",
+        "update": "更新插件或检查更新",
+        "remove": "移除插件（--purge 同时删除其数据）",
+        "enable": "启用插件",
+        "disable": "禁用插件",
+        "permissions": "显示、授予或撤销权限",
+        "ipc": "列出或调用插件的 IPC 方法",
+        "window": "打开、关闭或切换插件窗口",
+        "link": "就地加载本地插件文件夹",
+        "unlink": "停止加载已链接的插件",
+        "validate": "检查插件文件夹是否有问题",
+        "new": "根据模板创建插件",
+        "logs": "显示插件的日志",
+        "search": "搜索插件市场",
+        "unchecked_note": "市场之外的插件未经 Serpantinum 审核，需要你确认两次。",
+        "popup": "打开、关闭或切换插件弹出窗口"
+      },
+      "core_missing": "未找到 serpantinum-core。",
+      "none": "尚未安装任何插件。",
+      "col_id": "ID",
+      "col_version": "版本",
+      "col_source": "来源",
+      "col_enabled": "已启用",
+      "col_status": "状态",
+      "yes": "是",
+      "no": "否",
+      "label_name": "名称",
+      "label_description": "描述",
+      "label_authors": "作者",
+      "label_homepage": "主页",
+      "label_repo": "仓库",
+      "label_ref": "引用",
+      "label_commit": "提交",
+      "label_current_commit": "当前提交",
+      "label_new_commit": "新提交",
+      "label_dir": "目录",
+      "label_permissions": "权限：",
+      "label_new_permissions": "新增权限：",
+      "label_problems": "问题：",
+      "label_errors": "错误：",
+      "label_warnings": "警告：",
+      "granted": "已授予",
+      "revoked": "已撤销",
+      "status_checked": "已审核",
+      "status_unchecked": "未审核",
+      "status_local": "本地",
+      "status_revoked": "已撤销：{REASON}",
+      "not_found": "未找到插件“{ID}”。",
+      "validation_failed": "插件未通过验证：",
+      "permissions_none": "此插件不需要任何权限。",
+      "confirm": "安装此插件？",
+      "confirm_update": "更新此插件？",
+      "checked_notice": "Serpantinum 已审核此提交。",
+      "checked_available": "存在经 Serpantinum 审核的版本（{REPO}）。安装方法：serpantinum plugin install {ID}",
+      "unchecked_title": "警告：此插件来自第三方，未经 Serpantinum 审核。",
+      "unchecked_review": "Serpantinum 没有任何人审查过这些代码。",
+      "unchecked_access": "插件不在沙箱中运行，而是拥有你的完整访问权限，因此它可能包含恶意代码，可能读取或删除你的文件，或窃取你的密码。",
+      "unchecked_responsibility": "由此发生的一切后果由你自行承担全部责任。",
+      "unchecked_continue": "输入 yes 继续：",
+      "unchecked_sure": "确定要继续执行吗？输入 yes 安装 {REPO}：",
+      "unchecked_no_terminal": "此插件未经 Serpantinum 审核。只能在终端中安装或更新，以便由你本人确认。",
+      "aborted": "已取消安装。",
+      "installed": "已安装 {NAME} {VERSION} ({ID})。",
+      "enabled": "已启用 {ID}。",
+      "disabled": "已禁用 {ID}。",
+      "removed": "已移除 {ID}。",
+      "linked": "已从 {DIR} 链接 {ID}。",
+      "unlinked": "已取消链接 {ID}。",
+      "updates_none": "所有插件均为最新。",
+      "update_available": "{ID}：有可用更新 ({CURRENT} -> {LATEST})",
+      "update_unchecked": "{ID}：有更新的未审核代码（{CURRENT} -> {LATEST}）。更新方法：serpantinum plugin update {ID}",
+      "update_needs_yes": "已跳过 {ID}：它请求新的权限。请在终端中运行此命令，或添加 --yes。",
+      "update_skipped": "已跳过 {ID}。",
+      "updated": "已将 {ID} 更新到 {VERSION}。",
+      "update_failed": "无法更新 {ID}：{ERROR}",
+      "valid": "有效的插件：{ID} {VERSION}",
+      "invalid": "该插件无效。",
+      "permission_granted": "已向 {ID} 授予 {PERM}。",
+      "permission_revoked": "已撤销 {ID} 的 {PERM}。",
+      "unknown_permission": "{ID} 未请求“{PERM}”权限。",
+      "invalid_id": "“{ID}”不是有效的插件 ID。请使用小写字母、数字和连字符，例如 yourname.yourplugin。",
+      "template_missing": "缺少插件模板：{DIR}",
+      "dir_exists": "目录“{DIR}”已存在且不为空。",
+      "created": "已在 {DIR} 中创建插件 {ID}。",
+      "no_logs": "{ID} 还没有日志。",
+      "search_none": "未找到插件。",
+      "col_installed": "已安装",
+      "registry_stale": "无法刷新市场，正在显示上次保存的列表。",
+      "registry_error": "无法加载市场：{ERROR}",
+      "label_contributes": "提供："
     }
   },
   "daemon": {
@@ -3157,9 +3363,10 @@
     "title": "新功能",
     "exit": "退出",
     "notes": {
-      "cli_timers": "CLI 新增计时器、秒表和番茄钟命令",
-      "cli_help": "所有 serpantinum 命令的 --help 均已翻译",
-      "bangla": "孟加拉语翻译",
+      "plugins": "插件：从 serpantinum.dev 的插件市场添加栏模块、小组件等",
+      "draw": "截图时直接在画面上绘制",
+      "recording": "屏幕录制的画质和帧率选项",
+      "privacy": "隐私指示器：查看哪些应用正在使用摄像头或麦克风",
       "fixes": "错误修复和性能改进"
     },
     "christmas": {
@@ -3169,6 +3376,89 @@
       "yes": "是,换上节日氛围",
       "title": "圣诞更新",
       "no": "不用了"
+    }
+  },
+  "plugins": {
+    "permissions": {
+      "media": {
+        "label": "媒体",
+        "desc": "读取正在播放的内容并控制媒体播放器"
+      },
+      "audio": {
+        "label": "音频",
+        "desc": "读取和更改音量，查看音频设备"
+      },
+      "system": {
+        "label": "系统信息",
+        "desc": "读取 CPU、内存、温度、磁盘和电池状态"
+      },
+      "network": {
+        "label": "网络",
+        "desc": "查看网络状态并发起互联网请求"
+      },
+      "weather": {
+        "label": "天气",
+        "desc": "读取当前天气"
+      },
+      "location": {
+        "label": "位置",
+        "desc": "读取你的大致位置"
+      },
+      "compositor": {
+        "label": "窗口和工作区",
+        "desc": "查看窗口和工作区并在它们之间切换"
+      },
+      "notifications": {
+        "label": "通知",
+        "desc": "读取、清除和静音通知"
+      },
+      "clipboard": {
+        "label": "剪贴板",
+        "desc": "读取剪贴板历史并复制文本"
+      },
+      "wallpaper": {
+        "label": "壁纸",
+        "desc": "查看和更改壁纸"
+      },
+      "theme-control": {
+        "label": "主题控制",
+        "desc": "切换主题预设和 Matugen 颜色"
+      },
+      "power": {
+        "label": "电源操作",
+        "desc": "锁定、挂起、重启、关机和注销"
+      },
+      "shell-settings": {
+        "label": "Shell 设置",
+        "desc": "读取和更改全局 shell 设置"
+      },
+      "ipc": {
+        "label": "Shell IPC",
+        "desc": "调用 shell 的其他 IPC 目标"
+      },
+      "exec": {
+        "label": "运行命令",
+        "desc": "以你的用户权限运行任何程序"
+      },
+      "unknown": {
+        "label": "未知权限"
+      }
+    },
+    "error": {
+      "badArgument": "参数无效",
+      "core": "无法运行 serpantinum-core"
+    },
+    "problem": {
+      "badEntry": "已跳过 {section} 中无效的第 {index} 项",
+      "idMismatch": "清单中的 ID 与插件文件夹不匹配",
+      "mainFailed": "主文件加载失败：{error}",
+      "manifestInvalid": "清单无效",
+      "manifestMissing": "缺少清单",
+      "newerApi": "需要更新版本的 Serpantinum",
+      "unknownContribution": "不支持的贡献项：{name}",
+      "copyFailed": "无法为实时重载准备插件：{error}",
+      "revoked": "已从市场移除",
+      "partFailed": "{file} 加载失败：{error}"
     }
   }
 }

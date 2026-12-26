@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "id": "example.template",
+  "name": "@name",
+  "version": "0.1.0",
+  "description": "@description",
+  "authors": ["your name"],
+  "license": "MIT",
+  "api": 1,
+  "icon": "󰐕",
+  "i18n": "i18n",
+  "main": "Main.qml",
+  "contributes": {
+    "barModules": [
+      { "id": "counter", "name": "@name", "icon": "󰐕", "face": "BarCounter.qml" }
+    ],
+    "popups": [
+      { "id": "counter", "file": "CounterPopup.qml", "width": 280, "height": 180, "anchor": "bar" }
+    ],
+    "widgets": [
+      {
+        "id": "counter",
+        "name": "@name",
+        "icon": "󰐕",
+        "category": "info",
+        "file": "CounterWidget.qml",
+        "defaultWidth": 220,
+        "defaultHeight": 140,
+        "settings": [
+          { "key": "showTitle", "type": "switch", "label": "@set_show_title", "default": true }
+        ]
+      }
+    ],
+    "settings": [
+      { "key": "title", "type": "text", "label": "@set_title", "description": "@set_title_desc", "default": "" },
+      { "key": "step", "type": "number", "label": "@set_step", "default": 1, "min": 1, "max": 10, "step": 1 }
+    ]
+  }
+}
