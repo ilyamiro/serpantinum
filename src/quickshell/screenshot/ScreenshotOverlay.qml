@@ -1106,25 +1106,31 @@ ShellOverlayWindow {
             y: fitsOutsideBottom ? (root.selY + root.selH + s(15)) : 
                ((root.selY - height - s(15)) >= 0 ? (root.selY - height - s(15)) : (root.height - height - s(15)))
 
-            Rectangle {
-                anchors.fill: parent
+            property Item glassBackdropItem: toolbarSurface.backdrop
+
+            AttachedSurface {
+                id: toolbarSurface
+                readonly property real corner: ThemeBackend.borderRadius
+                kind: "screenshot"
                 color: ThemeBackend.liquidGlass ? Qt.alpha(ThemeBackend.base, ThemeBackend.elementOpacity) : ThemeBackend.base
-                radius: ThemeBackend.borderRadius
-
-                WallpaperBlur {
-                    z: -1
-                    anchors.fill: parent
-                    surfaceEnabled: ThemeBackend.liquidGlass
-                    topLeftRadius: parent.radius
-                    topRightRadius: parent.radius
-                    bottomLeftRadius: parent.radius
-                    bottomRightRadius: parent.radius
+                blur: ThemeBackend.liquidGlass
+                offset: {
+                    toolbar.x;
+                    toolbar.y;
+                    toolbar.width;
+                    toolbar.height;
+                    return toolbar.mapToItem(null, 0, 0);
                 }
+                rects: [
+                    { x: 0, y: 0, w: toolbar.width, h: toolbar.height, r: [corner, corner, corner, corner] },
+                    { x: toolPopup.x, y: toolPopup.y, w: toolPopup.width, h: toolPopup.height, r: toolPopup.below ? [0, 0, corner, corner] : [corner, corner, 0, 0] }
+                ]
+                filletRadius: toolPopup.visible ? Math.min(corner, toolPopup.height) : 0
+            }
 
-                MouseArea {
-                    anchors.fill: parent
-                    acceptedButtons: Qt.LeftButton | Qt.RightButton
-                }
+            MouseArea {
+                anchors.fill: parent
+                acceptedButtons: Qt.LeftButton | Qt.RightButton
             }
 
             Rectangle {
@@ -1360,7 +1366,7 @@ ShellOverlayWindow {
                 }
             }
 
-            Rectangle {
+            Item {
                 id: toolPopup
                 property string shownMenu: ""
                 readonly property bool open: root.toolMenu !== ""
@@ -1376,9 +1382,9 @@ ShellOverlayWindow {
                     }
                     return colorWrap;
                 }
-                readonly property real spaceBelow: root.height - toolbar.y - toolbar.height - s(12)
-                readonly property real spaceAbove: toolbar.y - s(12)
-                readonly property real fullHeight: popupContent.height + s(36)
+                readonly property real spaceBelow: root.height - toolbar.y - toolbar.height - s(10)
+                readonly property real spaceAbove: toolbar.y - s(10)
+                readonly property real fullHeight: popupContent.height + s(30)
                 readonly property bool below: toolbar.fitsOutsideBottom ? (fullHeight <= spaceBelow || spaceBelow >= spaceAbove) : spaceAbove < fullHeight && spaceBelow > spaceAbove
 
                 Connections {
@@ -1389,241 +1395,239 @@ ShellOverlayWindow {
                 }
 
                 width: popupContent.width + s(36)
-                height: fullHeight
-                x: Math.max(s(10) - toolbar.x, Math.min(root.width - toolbar.x - width - s(10), toolbarRow.x + anchorItem.x + s(18) - width / 2))
-                y: below ? toolbar.height + s(4) : -height - s(4)
-                z: 50
-                color: ThemeBackend.liquidGlass ? Qt.alpha(ThemeBackend.base, ThemeBackend.elementOpacity) : ThemeBackend.base
-                radius: ThemeBackend.borderRadius
-                opacity: open ? 1.0 : 0.0
-                visible: opacity > 0
-
-                Behavior on opacity { NumberAnimation { duration: 250; easing.type: Easing.OutExpo } }
-
-                WallpaperBlur {
-                    z: -1
-                    anchors.fill: parent
-                    surfaceEnabled: ThemeBackend.liquidGlass
-                    topLeftRadius: parent.radius
-                    topRightRadius: parent.radius
-                    bottomLeftRadius: parent.radius
-                    bottomRightRadius: parent.radius
+                height: open ? fullHeight : 0
+                x: {
+                    let inset = ThemeBackend.borderRadius * 2;
+                    return Math.round(Math.max(inset, Math.min(toolbar.width - width - inset, toolbarRow.x + anchorItem.x + s(18) - width / 2)));
                 }
+                y: below ? toolbar.height : -height
+                visible: height > 0.5
+
+                Behavior on height { NumberAnimation { duration: 240; easing.type: Easing.OutCubic } }
+                Behavior on width { enabled: toolPopup.visible; NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
+                Behavior on x { enabled: toolPopup.visible; NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
 
                 MouseArea {
                     anchors.fill: parent
                     acceptedButtons: Qt.LeftButton | Qt.RightButton
                 }
 
-                Column {
-                    id: popupContent
-                    x: s(18)
-                    y: s(18)
-                    spacing: s(14)
-                    enabled: toolPopup.open
-
-                    Keys.onReturnPressed: root.closeToolMenu()
-                    Keys.onEnterPressed: root.closeToolMenu()
-
-                    Row {
-                        visible: toolPopup.choices.length > 1
-                        spacing: s(8)
-
-                        Repeater {
-                            model: toolPopup.choices
-                            delegate: IconButton {
-                                required property var modelData
-                                readonly property bool chosen: annotations.tool === modelData.id
-                                size: s(36)
-                                cornerRadius: ThemeBackend.borderRadius
-                                buttonIcon: modelData.icon
-                                iconFontSize: s(18)
-                                accentColor: chosen ? ThemeBackend.surface1 : ThemeBackend.surface0
-                                textColor: chosen ? ThemeBackend.mauve : ThemeBackend.text
-                                onClicked: {
-                                    let menu = root.toolMenu;
-                                    annotations.tool = modelData.id;
-                                    root.toolMenu = menu;
-                                }
-                            }
-                        }
-
-                        IconButton {
-                            visible: toolPopup.shownMenu === "shape"
-                            enabled: annotations.tool === "rect" || annotations.tool === "ellipse"
-                            size: s(36)
-                            cornerRadius: ThemeBackend.borderRadius
-                            buttonIcon: "󰉦"
-                            iconFontSize: s(18)
-                            accentColor: annotations.fillShapes ? ThemeBackend.surface1 : ThemeBackend.surface0
-                            textColor: annotations.fillShapes ? ThemeBackend.mauve : ThemeBackend.text
-                            onClicked: annotations.fillShapes = !annotations.fillShapes
-                        }
-                    }
-
-                    RowLayout {
-                        id: sizeRow
-                        readonly property var range: annotations.sizeRanges[annotations.sizeKey(annotations.tool)]
-                        readonly property real size: annotations.sizes[annotations.sizeKey(annotations.tool)]
-                        readonly property real ratio: (size - range[0]) / (range[1] - range[0])
-                        visible: toolPopup.choices.length > 0
-                        width: s(224)
-                        height: s(32)
-                        spacing: s(14)
-
-                        Rectangle {
-                            Layout.fillWidth: true
-                            height: s(6)
-                            radius: s(3)
-                            color: Qt.alpha(ThemeBackend.text, 0.1)
-
-                            Rectangle {
-                                width: parent.width * sizeRow.ratio
-                                height: parent.height
-                                radius: parent.radius
-                                color: ThemeBackend.mauve
-                            }
-
-                            Rectangle {
-                                width: s(18)
-                                height: s(18)
-                                radius: width / 2
-                                color: ThemeBackend.mauve
-                                x: parent.width * sizeRow.ratio - width / 2
-                                anchors.verticalCenter: parent.verticalCenter
-                            }
-
-                            MouseArea {
-                                anchors.fill: parent
-                                anchors.topMargin: -s(13)
-                                anchors.bottomMargin: -s(13)
-                                cursorShape: Qt.PointingHandCursor
-                                preventStealing: true
-
-                                function updateSize(mouse) {
-                                    annotations.setSize(annotations.tool, sizeRow.range[0] + mouse.x / width * (sizeRow.range[1] - sizeRow.range[0]));
-                                }
-
-                                onPressed: (mouse) => updateSize(mouse)
-                                onPositionChanged: (mouse) => { if (pressed) updateSize(mouse) }
-                            }
-                        }
-
-                        Rectangle {
-                            Layout.preferredWidth: s(40)
-                            Layout.preferredHeight: s(28)
-                            color: ThemeBackend.surface0
-                            radius: ThemeBackend.borderRadius
-
-                            TextInput {
-                                anchors.fill: parent
-                                anchors.margins: s(2)
-                                color: ThemeBackend.text
-                                text: sizeRow.size
-                                font.family: ThemeBackend.fontFamily
-                                font.pixelSize: s(13)
-                                selectByMouse: true
-                                verticalAlignment: TextInput.AlignVCenter
-                                horizontalAlignment: TextInput.AlignHCenter
-                                validator: IntValidator { bottom: 1; top: 999 }
-                                onEditingFinished: {
-                                    annotations.setSize(annotations.tool, parseInt(text));
-                                    text = Qt.binding(() => sizeRow.size);
-                                }
-                            }
-                        }
-
-                        Item {
-                            Layout.preferredWidth: s(32)
-                            Layout.preferredHeight: s(32)
-
-                            Rectangle {
-                                anchors.centerIn: parent
-                                width: s(4) + sizeRow.ratio * s(28)
-                                height: width
-                                radius: width / 2
-                                color: annotations.tool === "blur" ? ThemeBackend.surface2 : annotations.strokeColor
-                            }
-                        }
-                    }
+                Item {
+                    anchors.fill: parent
+                    clip: true
 
                     Column {
-                        visible: toolPopup.isColor
-                        spacing: s(20)
+                        id: popupContent
+                        x: s(18)
+                        y: toolPopup.below ? toolPopup.height - height - s(18) : s(18)
+                        spacing: s(14)
+                        enabled: toolPopup.open
+                        opacity: toolPopup.open ? 1.0 : 0.0
+                        Behavior on opacity { NumberAnimation { duration: 180; easing.type: Easing.OutQuad } }
 
-                        ColorPicker {
-                            width: s(260)
-                            areaHeight: Math.max(s(60), Math.min(s(200), Math.max(toolPopup.spaceAbove, toolPopup.spaceBelow) - s(180) - paletteGrid.height))
-                            scaleFunc: (v) => root.s(v)
-                            hsv: annotations.strokeHsv
-                            onHsvEdited: (next) => annotations.strokeHsv = next
-                        }
+                        Keys.onReturnPressed: root.closeToolMenu()
+                        Keys.onEnterPressed: root.closeToolMenu()
 
-                        RowLayout {
-                            width: s(260)
-                            spacing: s(10)
-                            layoutDirection: I18n.layoutDirection
+                        Row {
+                            visible: toolPopup.choices.length > 1
+                            spacing: s(8)
 
-                            Text {
-                                text: {
-                                    let name = root.colorPalettes[0].name;
-                                    if (name === "Default") return I18n.t("quickactions.draw.palette_default", "Default");
-                                    return name || I18n.t("quickactions.draw.palette", "Palette");
+                            Repeater {
+                                model: toolPopup.choices
+                                delegate: IconButton {
+                                    required property var modelData
+                                    readonly property bool chosen: annotations.tool === modelData.id
+                                    size: s(36)
+                                    cornerRadius: ThemeBackend.borderRadius
+                                    buttonIcon: modelData.icon
+                                    iconFontSize: s(18)
+                                    accentColor: chosen ? ThemeBackend.surface1 : ThemeBackend.surface0
+                                    textColor: chosen ? ThemeBackend.mauve : ThemeBackend.text
+                                    onClicked: {
+                                        let menu = root.toolMenu;
+                                        annotations.tool = modelData.id;
+                                        root.toolMenu = menu;
+                                    }
                                 }
-                                color: ThemeBackend.text
-                                font.family: ThemeBackend.fontFamily
-                                font.pixelSize: s(14)
-                                font.bold: true
-                                Layout.fillWidth: true
-                                horizontalAlignment: I18n.textAlignment
                             }
 
                             IconButton {
-                                size: s(24)
-                                buttonIcon: "\uF067"
-                                iconFontSize: s(12)
-                                accentColor: isHoveredOrHighlighted ? ThemeBackend.surface0 : "transparent"
-                                textColor: ThemeBackend.text
-                                onClicked: root.addPaletteColor(annotations.strokeColor.toString())
+                                visible: toolPopup.shownMenu === "shape"
+                                enabled: annotations.tool === "rect" || annotations.tool === "ellipse"
+                                size: s(36)
+                                cornerRadius: ThemeBackend.borderRadius
+                                buttonIcon: "󰉦"
+                                iconFontSize: s(18)
+                                accentColor: annotations.fillShapes ? ThemeBackend.surface1 : ThemeBackend.surface0
+                                textColor: annotations.fillShapes ? ThemeBackend.mauve : ThemeBackend.text
+                                onClicked: annotations.fillShapes = !annotations.fillShapes
                             }
                         }
 
-                        Grid {
-                            id: paletteGrid
-                            columns: 8
-                            spacing: s(12)
-                            anchors.horizontalCenter: parent.horizontalCenter
-                            layoutDirection: I18n.layoutDirection
+                        RowLayout {
+                            id: sizeRow
+                            readonly property var range: annotations.sizeRanges[annotations.sizeKey(annotations.tool)]
+                            readonly property real size: annotations.sizes[annotations.sizeKey(annotations.tool)]
+                            readonly property real ratio: (size - range[0]) / (range[1] - range[0])
+                            visible: toolPopup.choices.length > 0
+                            width: s(224)
+                            height: s(32)
+                            spacing: s(14)
 
-                            Repeater {
-                                model: root.colorPalettes[0].colors
-                                delegate: Rectangle {
-                                    required property string modelData
-                                    width: s(20)
-                                    height: s(20)
+                            Rectangle {
+                                Layout.fillWidth: true
+                                height: s(6)
+                                radius: s(3)
+                                color: Qt.alpha(ThemeBackend.text, 0.1)
+
+                                Rectangle {
+                                    width: parent.width * sizeRow.ratio
+                                    height: parent.height
+                                    radius: parent.radius
+                                    color: ThemeBackend.mauve
+                                }
+
+                                Rectangle {
+                                    width: s(18)
+                                    height: s(18)
                                     radius: width / 2
-                                    color: modelData
+                                    color: ThemeBackend.mauve
+                                    x: parent.width * sizeRow.ratio - width / 2
+                                    anchors.verticalCenter: parent.verticalCenter
+                                }
 
-                                    MouseArea {
-                                        anchors.fill: parent
-                                        cursorShape: Qt.PointingHandCursor
-                                        onClicked: {
-                                            let c = parent.color;
-                                            annotations.strokeHsv = { h: Math.max(0, c.hsvHue), s: c.hsvSaturation, v: c.hsvValue };
+                                MouseArea {
+                                    anchors.fill: parent
+                                    anchors.topMargin: -s(13)
+                                    anchors.bottomMargin: -s(13)
+                                    cursorShape: Qt.PointingHandCursor
+                                    preventStealing: true
+
+                                    function updateSize(mouse) {
+                                        annotations.setSize(annotations.tool, sizeRow.range[0] + mouse.x / width * (sizeRow.range[1] - sizeRow.range[0]));
+                                    }
+
+                                    onPressed: (mouse) => updateSize(mouse)
+                                    onPositionChanged: (mouse) => { if (pressed) updateSize(mouse) }
+                                }
+                            }
+
+                            Rectangle {
+                                Layout.preferredWidth: s(40)
+                                Layout.preferredHeight: s(28)
+                                color: ThemeBackend.surface0
+                                radius: ThemeBackend.borderRadius
+
+                                TextInput {
+                                    anchors.fill: parent
+                                    anchors.margins: s(2)
+                                    color: ThemeBackend.text
+                                    text: sizeRow.size
+                                    font.family: ThemeBackend.fontFamily
+                                    font.pixelSize: s(13)
+                                    selectByMouse: true
+                                    verticalAlignment: TextInput.AlignVCenter
+                                    horizontalAlignment: TextInput.AlignHCenter
+                                    validator: IntValidator { bottom: 1; top: 999 }
+                                    onEditingFinished: {
+                                        annotations.setSize(annotations.tool, parseInt(text));
+                                        text = Qt.binding(() => sizeRow.size);
+                                    }
+                                }
+                            }
+
+                            Item {
+                                Layout.preferredWidth: s(32)
+                                Layout.preferredHeight: s(32)
+
+                                Rectangle {
+                                    anchors.centerIn: parent
+                                    width: s(4) + sizeRow.ratio * s(28)
+                                    height: width
+                                    radius: width / 2
+                                    color: annotations.tool === "blur" ? ThemeBackend.surface2 : annotations.strokeColor
+                                }
+                            }
+                        }
+
+                        Column {
+                            visible: toolPopup.isColor
+                            spacing: s(20)
+
+                            ColorPicker {
+                                width: s(260)
+                                areaHeight: Math.max(s(60), Math.min(s(200), Math.max(toolPopup.spaceAbove, toolPopup.spaceBelow) - s(150) - paletteGrid.height))
+                                scaleFunc: (v) => root.s(v)
+                                hsv: annotations.strokeHsv
+                                onHsvEdited: (next) => annotations.strokeHsv = next
+                            }
+
+                            RowLayout {
+                                width: s(260)
+                                spacing: s(10)
+                                layoutDirection: I18n.layoutDirection
+
+                                Text {
+                                    text: {
+                                        let name = root.colorPalettes[0].name;
+                                        if (name === "Default") return I18n.t("quickactions.draw.palette_default", "Default");
+                                        return name || I18n.t("quickactions.draw.palette", "Palette");
+                                    }
+                                    color: ThemeBackend.text
+                                    font.family: ThemeBackend.fontFamily
+                                    font.pixelSize: s(14)
+                                    font.bold: true
+                                    Layout.fillWidth: true
+                                    horizontalAlignment: I18n.textAlignment
+                                }
+
+                                IconButton {
+                                    size: s(24)
+                                    buttonIcon: "\uF067"
+                                    iconFontSize: s(12)
+                                    accentColor: isHoveredOrHighlighted ? ThemeBackend.surface0 : "transparent"
+                                    textColor: ThemeBackend.text
+                                    onClicked: root.addPaletteColor(annotations.strokeColor.toString())
+                                }
+                            }
+
+                            Grid {
+                                id: paletteGrid
+                                columns: 8
+                                spacing: s(12)
+                                anchors.horizontalCenter: parent.horizontalCenter
+                                layoutDirection: I18n.layoutDirection
+
+                                Repeater {
+                                    model: root.colorPalettes[0].colors
+                                    delegate: Rectangle {
+                                        required property string modelData
+                                        width: s(20)
+                                        height: s(20)
+                                        radius: width / 2
+                                        color: modelData
+
+                                        MouseArea {
+                                            anchors.fill: parent
+                                            cursorShape: Qt.PointingHandCursor
+                                            onClicked: {
+                                                let c = parent.color;
+                                                annotations.strokeHsv = { h: Math.max(0, c.hsvHue), s: c.hsvSaturation, v: c.hsvValue };
+                                            }
                                         }
                                     }
                                 }
                             }
                         }
-                    }
 
-                    Row {
-                        visible: toolPopup.isMore
-                        spacing: s(8)
+                        Row {
+                            visible: toolPopup.isMore
+                            spacing: s(8)
 
-                        IconButton { size: s(36); cornerRadius: ThemeBackend.borderRadius; buttonIcon: "⿻"; iconFontSize: s(18); accentColor: ThemeBackend.surface0; textColor: ThemeBackend.text; onClicked: { root.closeToolMenu(); root.performQrScan(); } }
-                        IconButton { size: s(36); cornerRadius: ThemeBackend.borderRadius; buttonIcon: "󱄽"; iconFontSize: s(18); accentColor: ThemeBackend.surface0; textColor: ThemeBackend.text; onClicked: root.performOcr() }
-                        IconButton { size: s(36); cornerRadius: ThemeBackend.borderRadius; buttonIcon: "󰈋"; iconFontSize: s(18); accentColor: ThemeBackend.surface0; textColor: ThemeBackend.text; onClicked: root.enterColorPicker() }
+                            IconButton { size: s(36); cornerRadius: ThemeBackend.borderRadius; buttonIcon: "⿻"; iconFontSize: s(18); accentColor: ThemeBackend.surface0; textColor: ThemeBackend.text; onClicked: { root.closeToolMenu(); root.performQrScan(); } }
+                            IconButton { size: s(36); cornerRadius: ThemeBackend.borderRadius; buttonIcon: "󱄽"; iconFontSize: s(18); accentColor: ThemeBackend.surface0; textColor: ThemeBackend.text; onClicked: root.performOcr() }
+                            IconButton { size: s(36); cornerRadius: ThemeBackend.borderRadius; buttonIcon: "󰈋"; iconFontSize: s(18); accentColor: ThemeBackend.surface0; textColor: ThemeBackend.text; onClicked: root.enterColorPicker() }
+                        }
                     }
                 }
             }
