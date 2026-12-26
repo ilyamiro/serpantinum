@@ -96,7 +96,7 @@ Save both files in an empty folder and run `serpantinum plugin link <folder>`. T
 | `rightClicked(mouse)` | Right button. |
 | `middleClicked(mouse)` | Middle button. |
 | `scrolled(delta)` | Mouse wheel. Positive is up. |
-| `tooltip` | Text shown on hover, hidden after a click. Empty means no tooltip. |
+| `tooltip` | Text shown on hover, hidden after a click. Empty means no tooltip. For more than text, see [Hover menus](#hover-menus). |
 | `togglePopup(id)` | Opens or closes one of your [popups](./Popups.md), centred on this module. |
 | `toggleWindow(id)` | Opens or closes one of your [windows](./Windows.md). |
 | `isVertical` | `true` on a left or right bar. |
@@ -112,6 +112,113 @@ To hide the module when it has nothing to show, declare `property bool isFaceVis
 ## Vertical bars
 
 On a left or right bar the module is as wide as the bar and as tall as its content. Test both. Put items in a `Grid` whose `columns` depends on `isVertical`, as above, and keep texts short.
+
+## Hover menus
+
+`tooltip` only shows text. For a menu that opens on hover like the tray's, use the shell's `HoverMenuController`. It remembers where the menu belongs and keeps it open while the pointer moves from the bar to the menu. You draw the menu yourself.
+
+`BarTally.qml` with a hover menu:
+
+```qml
+import QtQuick
+import Quickshell
+import qs as Shell
+import qs.sdk
+
+BarFace {
+    id: root
+
+    readonly property int count: plugin.setting("count", 0)
+
+    onClicked: hoverMenu.hide()
+
+    PluginText {
+        text: root.count
+        font.pixelSize: root.s(13)
+        font.bold: true
+    }
+
+    Shell.HoverMenuController {
+        id: hoverMenu
+
+        function hide() {
+            resetHover();
+            isVisible = false;
+        }
+    }
+
+    Item {
+        parent: root
+        anchors.fill: parent
+
+        HoverHandler {
+            enabled: !root.isPreview
+            onHoveredChanged: {
+                if (!hovered) {
+                    hoverMenu.itemExited();
+                    return;
+                }
+                const point = root.anchorPointFor(root);
+                const position = root.barWindow.barPosition;
+                hoverMenu.hoveredItems++;
+                hoverMenu.place(root.barWindow.screen, point.x, point.y, position === "right", position === "bottom", root.isVertical);
+                hoverMenu.isVisible = true;
+            }
+        }
+    }
+
+    LazyLoader {
+        active: hoverMenu.isVisible
+
+        PopupWindow {
+            readonly property int side: hoverMenu.isSideBar ? (hoverMenu.alignRight ? Edges.Left : Edges.Right) : (hoverMenu.alignBottom ? Edges.Top : Edges.Bottom)
+
+            anchor.window: root.barWindow
+            anchor.rect.x: hoverMenu.targetX
+            anchor.rect.y: hoverMenu.targetY
+            anchor.rect.width: 1
+            anchor.rect.height: 1
+            anchor.edges: side
+            anchor.gravity: side
+            implicitWidth: root.s(180)
+            implicitHeight: root.s(60)
+            color: "transparent"
+            visible: true
+
+            PluginCard {
+                anchors.fill: parent
+                baseColor: root.plugin.theme.base
+
+                HoverHandler {
+                    onHoveredChanged: {
+                        hoverMenu.menuHovered = hovered;
+                        if (!hovered) hoverMenu.requestHide();
+                    }
+                }
+
+                PluginButton {
+                    anchors.centerIn: parent
+                    text: "Add one"
+                    onClicked: root.plugin.setSetting("count", root.count + 1)
+                }
+            }
+        }
+    }
+}
+```
+
+| Member | Meaning |
+| --- | --- |
+| `isVisible` | Whether the menu is open. Set it to `true` to open. The controller sets it to `false` half a second after the pointer has left both the module and the menu. |
+| `hoveredItems` | How many bar items the pointer is on. Add one when it enters yours. |
+| `itemExited()` | Call when the pointer leaves your module. |
+| `menuHovered` | Set to `true` while the pointer is on the menu. |
+| `requestHide()` | Call when the pointer leaves the menu. |
+| `place(screen, x, y, alignRight, alignBottom, isSideBar)` | Stores where the menu belongs. `anchorPointFor(root)` gives the point at the edge of your module. |
+| `resetHover()` | Forgets the pointer. Use it when you close the menu yourself. |
+| `targetX`, `targetY`, `screen`, `alignRight`, `alignBottom`, `isSideBar` | The values from `place`. |
+
+Leave `tooltip` empty when you use a hover menu, or both show at once.
 
 ## Variants
 
