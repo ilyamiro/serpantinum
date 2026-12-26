@@ -11,6 +11,7 @@ PluginButton 1.0 PluginButton.qml
 PluginIconButton 1.0 PluginIconButton.qml
 PluginSwitch 1.0 PluginSwitch.qml
 PluginSlider 1.0 PluginSlider.qml
+PluginNumber 1.0 PluginNumber.qml
 PluginDropdown 1.0 PluginDropdown.qml
 PluginInput 1.0 PluginInput.qml
 PluginCard 1.0 PluginCard.qml

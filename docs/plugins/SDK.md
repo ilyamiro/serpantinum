@@ -43,12 +43,13 @@ They look like the rest of the shell and follow the theme.
 | `PluginIconButton` | a square button | `icon`, `clicked()` |
 | `PluginSwitch` | an on and off switch | `checked`, `toggled(checked)` |
 | `PluginSlider` | a slider | `from`, `to`, `stepSize`, `value` |
+| `PluginNumber` | a number with arrows, that can also be typed | `from`, `to`, `stepSize`, `decimals`, `suffix`, `value`, `triggered()` |
 | `PluginDropdown` | a list | `options`, `values`, `currentIndex` |
 | `PluginInput` | a text field | `text`, `placeholderText`, `accepted(text)` |
 
 ### Saving by itself
 
-`PluginSwitch`, `PluginSlider`, `PluginDropdown` and `PluginInput` take a `settingKey`. They then show the saved value and save changes. They find `plugin` from the file they are in.
+`PluginSwitch`, `PluginSlider`, `PluginNumber`, `PluginDropdown` and `PluginInput` take a `settingKey`. They then show the saved value and save changes. They find `plugin` from the file they are in.
 
 ```qml
 import QtQuick
