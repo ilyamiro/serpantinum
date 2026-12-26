@@ -2673,7 +2673,7 @@
       },
       "screenshot": {
         "full": "Capturar al instante el monitor enfocado",
-        "edit": "Abrir la captura en el editor Satty",
+        "edit": "Abrir la superposición de selección con las herramientas de dibujo listas",
         "record": "Iniciar o detener una grabación de pantalla",
         "scan_qr": "Buscar códigos QR en el área seleccionada",
         "ocr": "Copiar el texto del área seleccionada",

@@ -286,7 +286,6 @@ resolve_record_dir() {
 }
 
 REQUIRED_CMDS=("grim" "wl-copy" "quickshell")
-[ "$EDIT_MODE" = true ] && REQUIRED_CMDS+=("satty")
 [ "$SCAN_QR_MODE" = true ] && REQUIRED_CMDS+=("zbarimg" "python3")
 [ "$OCR_MODE" = true ] && REQUIRED_CMDS+=("python3")
 [ "$RECORD_MODE" = true ] && REQUIRED_CMDS+=("pactl")
@@ -415,6 +414,10 @@ add_loopback() {
 
 capture_region() {
     local dst="$1"
+    if [ -s "$SOURCE_IMG" ] && [ -z "$CROP_RECT" ]; then
+        cp "$SOURCE_IMG" "$dst"
+        return
+    fi
     if crop_source "$dst"; then
         return 0
     fi
@@ -573,7 +576,8 @@ if [ -z "$TARGET_MON" ]; then
     TARGET_MON=$(get_active_monitor)
 fi
 
-if [ "$SCAN_QR_MODE" = false ] && [ "$OCR_MODE" = false ] && [ "$RECORD_MODE" = false ] && [ "$FULL_MODE" = false ] && [ -z "$GEOMETRY" ]; then
+if [ "$SCAN_QR_MODE" = false ] && [ "$OCR_MODE" = false ] && [ "$RECORD_MODE" = false ] &&
+    { [ "$EDIT_MODE" = true ] || { [ "$FULL_MODE" = false ] && [ -z "$GEOMETRY" ]; }; }; then
     PREFS="$QS_STATE_SCREENSHOT/audio_prefs"
     if [ -f "$PREFS" ]; then
         IFS=',' read -r QS_DESK_VOL QS_DESK_MUTE QS_MIC_VOL QS_MIC_MUTE QS_MIC_DEV < "$PREFS"
@@ -592,6 +596,11 @@ if [ "$SCAN_QR_MODE" = false ] && [ "$OCR_MODE" = false ] && [ "$RECORD_MODE" = 
 
     if [ "$EDIT_MODE" = true ]; then
         QS_CACHED_MODE="false"
+        if [ -n "$GEOMETRY" ]; then
+            EDIT_MODE="$GEOMETRY"
+        elif [ "$FULL_MODE" = true ]; then
+            EDIT_MODE="full"
+        fi
     fi
 
     if [ "$QS_CACHED_MODE" = "true" ]; then
@@ -821,11 +830,7 @@ if [ "$FULL_MODE" = true ] || [ -n "$GEOMETRY" ]; then
     time=$(date +'%Y-%m-%d-%H%M%S')
     FILENAME="$(unique_path "$SAVE_DIR/Screenshot_$time.png")"
 
-    if [ "$EDIT_MODE" = true ]; then
-        GSK_RENDERER=gl satty --filename "$TMP_SCREENSHOT" --output-filename "$FILENAME" --init-tool brush --copy-command "wl-copy --type image/png"
-    else
-        cp "$TMP_SCREENSHOT" "$FILENAME"
-    fi
+    cp "$TMP_SCREENSHOT" "$FILENAME"
     rm -f "$TMP_SCREENSHOT"
     [ -n "$SOURCE_IMG" ] && rm -f "$SOURCE_IMG"
 

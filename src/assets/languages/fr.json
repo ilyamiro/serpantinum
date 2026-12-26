@@ -2672,7 +2672,7 @@
       },
       "screenshot": {
         "full": "Capturer tout de suite l'écran actif",
-        "edit": "Ouvrir la capture dans l'éditeur Satty",
+        "edit": "Ouvrir l'écran de sélection avec les outils de dessin prêts",
         "record": "Démarrer ou arrêter un enregistrement d'écran",
         "scan_qr": "Chercher des codes QR dans la zone sélectionnée",
         "ocr": "Copier le texte de la zone sélectionnée",

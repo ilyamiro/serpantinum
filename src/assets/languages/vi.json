@@ -2672,7 +2672,7 @@
       },
       "screenshot": {
         "full": "Chụp ngay màn hình đang được chọn",
-        "edit": "Mở ảnh chụp trong trình chỉnh sửa Satty",
+        "edit": "Mở lớp phủ chọn vùng với các công cụ vẽ sẵn sàng",
         "record": "Bắt đầu hoặc dừng quay màn hình",
         "scan_qr": "Quét mã QR trong vùng đã chọn",
         "ocr": "Sao chép văn bản trong vùng đã chọn",

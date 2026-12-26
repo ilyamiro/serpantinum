@@ -37,7 +37,6 @@ declare -A PM_PKG_MAP=(
     [quickshell]="quickshell"
     [grim]="grim"
     [playerctl]="playerctl"
-    [satty]="satty"
     [xdg-desktop-portal-gtk]="xdg-desktop-portal-gtk"
     [power-profiles-daemon]="ppd-service"
     [qt6-wayland]="qt6-qtwayland"
@@ -72,7 +71,6 @@ PM_MATUGEN_REPO="InioX/matugen"
 
 declare -A PM_RELEASE_MAP=(
     [matugen]="https://github.com/InioX/matugen/releases/download/v4.2.0/matugen-4.2.0-x86_64.tar.gz"
-    [satty]="https://github.com/gabm/Satty/releases/latest/download/satty-x86_64-unknown-linux-gnu.tar.gz"
 )
 
 pm_supports_os() {

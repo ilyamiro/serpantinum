@@ -212,7 +212,7 @@ Captures screen images, records video, or decodes QR codes:
 
 - `serpantinum screenshot`: Open interactive selection and recording overlay.
 - `serpantinum screenshot --full`: Capture focused monitor immediately.
-- `serpantinum screenshot --edit`: Open screenshot in Satty image editor.
+- `serpantinum screenshot --edit`: Open the overlay with the drawing tools ready. Add `--full` to start with the whole monitor selected.
 - `serpantinum screenshot --record`: Toggle screen video recording (start or stop).
 - `serpantinum screenshot --scan-qr`: Scan selected region for QR codes.
 - `serpantinum screenshot --ocr`: Copy the text in the selected region.

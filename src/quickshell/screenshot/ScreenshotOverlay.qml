@@ -43,6 +43,10 @@ ShellOverlayWindow {
             root.isColorPickerMode = false;
             return true;
         }
+        if (annotations.editingText) {
+            annotations.commitText();
+            return true;
+        }
         return false;
     }
 
@@ -186,7 +190,8 @@ ShellOverlayWindow {
         root.isColorPickerMode = false;
         root.pendingColorPicker = false;
         root.standaloneColorPicker = false;
-        root.isEditMode = (editMode === "true");
+        annotations.reset();
+        root.isEditMode = Boolean(editMode) && editMode !== "false";
 
         let aParts = (audioPrefs || "").split(",");
         let dVol = aParts[0] !== undefined && aParts[0] !== "" ? aParts[0] : "1.0";
@@ -257,6 +262,24 @@ ShellOverlayWindow {
         root.preEndX = root.imgEndX;
         root.preEndY = root.imgEndY;
 
+        if (root.isEditMode) {
+            annotations.tool = "brush";
+            let area = editMode.match(/^(-?\d+),(-?\d+) (\d+)x(\d+)$/);
+            if (editMode === "full") {
+                root.startX = 0; root.startY = 0; root.endX = screenW; root.endY = screenH;
+                root.hasSelection = true;
+                root.isMaximized = root.imgHasSelection;
+            } else if (area) {
+                let left = parseInt(area[1]) - (root.screen ? root.screen.x : 0);
+                let top = parseInt(area[2]) - (root.screen ? root.screen.y : 0);
+                root.startX = Math.max(0, Math.min(screenW, left));
+                root.startY = Math.max(0, Math.min(screenH, top));
+                root.endX = Math.max(0, Math.min(screenW, left + parseInt(area[3])));
+                root.endY = Math.max(0, Math.min(screenH, top + parseInt(area[4])));
+                root.hasSelection = root.selW > 0 && root.selH > 0;
+            }
+        }
+
         root.isActive = true;
         root.isLoading = false;
 
@@ -267,6 +290,7 @@ ShellOverlayWindow {
 
     function deactivate() {
         root.flushAudioPrefs();
+        annotations.reset();
         refreezeTimer.stop();
         refreezeProcess.running = false;
         root.isRefreezing = false;
@@ -285,6 +309,7 @@ ShellOverlayWindow {
         root.isMaximized = false;
         micDropdown.showMenu = false;
         backendDropdown.showMenu = false;
+        styleDropdown.showMenu = false;
         deskAudio.sliderOpen = false;
         micAudio.sliderOpen = false;
     }
@@ -293,6 +318,7 @@ ShellOverlayWindow {
         if (!root.isInitialized || root.isLoading) return;
         root.isColorPickerMode = false;
         root.pendingColorPicker = false;
+        annotations.reset();
         videoModeFile.setText((root.isVideoMode ? "true" : "false") + "\n");
 
         root.isMaximized = false;
@@ -592,16 +618,18 @@ ShellOverlayWindow {
 
     Shortcut {
         sequence: "Return"
+        enabled: !annotations.editingText
         onActivated: {
             if (root.isColorPickerMode) {
                 colorPickerOverlay.pickCurrent(false);
             } else if (root.hasSelection) {
-                root.executeCapture(root.isEditMode && !root.isVideoMode, root.isVideoMode);
+                root.executeCapture(root.isVideoMode);
             }
         }
     }
     Shortcut {
         sequence: "Space"
+        enabled: !annotations.editingText
         onActivated: {
             if (root.isColorPickerMode) {
                 colorPickerOverlay.pickCurrent(false);
@@ -610,6 +638,7 @@ ShellOverlayWindow {
     }
     Shortcut {
         sequence: "Tab"
+        enabled: !annotations.editingText
         onActivated: {
             if (root.isColorPickerMode) {
                 colorPickerOverlay.cycleFormat(1);
@@ -620,6 +649,7 @@ ShellOverlayWindow {
     }
     Shortcut {
         sequences: ["Backtab", "Shift+Tab"]
+        enabled: !annotations.editingText
         onActivated: {
             if (root.isColorPickerMode) {
                 colorPickerOverlay.cycleFormat(-1);
@@ -630,6 +660,7 @@ ShellOverlayWindow {
     }
     Shortcut {
         sequence: "Left"
+        enabled: !annotations.editingText
         onActivated: {
             if (root.isColorPickerMode) {
                 colorPickerOverlay.cycleFormat(-1);
@@ -640,6 +671,7 @@ ShellOverlayWindow {
     }
     Shortcut {
         sequence: "Right"
+        enabled: !annotations.editingText
         onActivated: {
             if (root.isColorPickerMode) {
                 colorPickerOverlay.cycleFormat(1);
@@ -650,16 +682,58 @@ ShellOverlayWindow {
     }
     Shortcut {
         sequence: "F11"
+        enabled: !annotations.editingText
         onActivated: {
             if (!root.isColorPickerMode) root.toggleMaximize();
         }
     }
     Shortcut {
         sequence: "C"
+        enabled: !annotations.editingText
         onActivated: {
             if (!root.isVideoMode && !root.isColorPickerMode && !root.isScanningQr && !root.showQrPopup) {
                 root.enterColorPicker();
             }
+        }
+    }
+
+    Shortcut {
+        sequence: "Ctrl+Z"
+        enabled: root.canAnnotate && !annotations.editingText
+        onActivated: annotations.undo()
+    }
+    Shortcut {
+        sequences: ["Ctrl+Y", "Ctrl+Shift+Z"]
+        enabled: root.canAnnotate && !annotations.editingText
+        onActivated: annotations.redo()
+    }
+    Shortcut {
+        sequences: ["Delete", "Backspace"]
+        enabled: root.canAnnotate && !annotations.editingText
+        onActivated: annotations.removeSelected()
+    }
+
+    readonly property bool canAnnotate: root.isActive && root.hasSelection && !root.isVideoMode && !root.isColorPickerMode && root.freezeImg !== ""
+    readonly property var annotationTools: [
+        { id: "", icon: "󰇀", key: "P" },
+        { id: "brush", icon: "󰏫", key: "B" },
+        { id: "line", icon: "󰕞", key: "I" },
+        { id: "arrow", icon: "󰁜", key: "Z" },
+        { id: "rect", icon: "󰝣", key: "R" },
+        { id: "ellipse", icon: "󰝦", key: "E" },
+        { id: "text", icon: "󰊄", key: "T" },
+        { id: "marker", icon: "󰲡", key: "M" },
+        { id: "highlight", icon: "󰙒", key: "G" },
+        { id: "blur", icon: "󰂵", key: "U" }
+    ]
+
+    Instantiator {
+        model: root.annotationTools
+        delegate: Shortcut {
+            required property var modelData
+            sequence: modelData.key
+            enabled: root.canAnnotate && !annotations.editingText
+            onActivated: annotations.tool = modelData.id
         }
     }
 
@@ -739,6 +813,15 @@ ShellOverlayWindow {
             }
         }
 
+        AnnotationLayer {
+            id: annotations
+            anchors.fill: parent
+            z: 3
+            visible: !root.isVideoMode
+            background: freezeBackground
+            region: Qt.rect(root.selX, root.selY, root.selW, root.selH)
+        }
+
         MultiEffect {
             id: structuralGlow
             source: selectionFrame
@@ -796,8 +879,12 @@ ShellOverlayWindow {
 
             function getInteractionMode(mx, my, mods) {
                 if (!root.hasSelection) return 1;
-                if (mods & Qt.ShiftModifier) return 2;
-                let margin = s(24);
+                let drawing = annotations.tool !== "";
+                if (!drawing) {
+                    if (mods & Qt.ShiftModifier) return 2;
+                    if (annotations.hitAt(mx, my) >= 0) return 21;
+                }
+                let margin = drawing ? s(6) : s(24);
                 let onLeftLine = Math.abs(mx - root.selX) <= margin;
                 let onRightLine = Math.abs(mx - (root.selX + root.selW)) <= margin;
                 let onTopLine = Math.abs(my - root.selY) <= margin;
@@ -813,24 +900,31 @@ ShellOverlayWindow {
                 if (onBottomLine && widthCheck) return 9;
                 if (onLeftLine && heightCheck) return 6;
                 if (onRightLine && heightCheck) return 7;
+                if (drawing && widthCheck && heightCheck) return 20;
                 return 1;
             }
 
             onPositionChanged: (mouse) => {
                 if (root.isVideoMode && root.videoBackend === "gpu-screen-recorder") { cursorShape = Qt.ArrowCursor; return; }
-                let mode = root.isSelecting ? root.interactionMode : getInteractionMode(mouse.x, mouse.y, mouse.modifiers);
+                let mode = (root.isSelecting || annotations.busy) ? root.interactionMode : getInteractionMode(mouse.x, mouse.y, mouse.modifiers);
                 switch(mode) {
                     case 2: cursorShape = Qt.ClosedHandCursor; break;
                     case 3: case 10: cursorShape = Qt.SizeFDiagCursor; break;
                     case 5: case 8: cursorShape = Qt.SizeBDiagCursor; break;
                     case 4: case 9: cursorShape = Qt.SizeVerCursor; break;
                     case 6: case 7: cursorShape = Qt.SizeHorCursor; break;
+                    case 20: cursorShape = annotations.tool === "text" ? Qt.IBeamCursor : Qt.CrossCursor; break;
+                    case 21: cursorShape = annotations.busy ? Qt.ClosedHandCursor : Qt.OpenHandCursor; break;
                     default: cursorShape = Qt.CrossCursor; break;
                 }
 
+                let clamp = (val, min, max) => Math.max(min, Math.min(max, val));
+                if (annotations.busy) {
+                    annotations.update(clamp(mouse.x, 0, root.width), clamp(mouse.y, 0, root.height), Boolean(mouse.modifiers & Qt.ShiftModifier));
+                    return;
+                }
                 if (!root.isSelecting) return;
                 let dx = mouse.x - root.anchorX; let dy = mouse.y - root.anchorY;
-                let clamp = (val, min, max) => Math.max(min, Math.min(max, val));
 
                 if (root.interactionMode === 1) {
                     root.endX = clamp(mouse.x, 0, root.width); root.endY = clamp(mouse.y, 0, root.height);
@@ -850,6 +944,7 @@ ShellOverlayWindow {
             onPressed: (mouse) => {
                 micDropdown.showMenu = false;
                 backendDropdown.showMenu = false;
+                styleDropdown.showMenu = false;
                 deskAudio.sliderOpen = false;
                 micAudio.sliderOpen = false;
 
@@ -860,7 +955,12 @@ ShellOverlayWindow {
                 root.showQrPopup = false;
                 qrWaitTimer.stop();
 
+                if (annotations.editingText) { annotations.commitText(); return; }
+
                 root.interactionMode = getInteractionMode(mouse.x, mouse.y, mouse.modifiers);
+                if (root.interactionMode === 20) { annotations.begin(mouse.x, mouse.y); return; }
+                if (root.interactionMode === 21) { annotations.beginMove(annotations.hitAt(mouse.x, mouse.y), mouse.x, mouse.y); return; }
+                annotations.selectedIndex = -1;
                 root.isSelecting = true;
                 if (root.interactionMode !== 1) root.isMaximized = false;
                 root.anchorX = mouse.x; root.anchorY = mouse.y;
@@ -875,7 +975,9 @@ ShellOverlayWindow {
             }
 
             onReleased: {
-                if (root.isSelecting) {
+                if (annotations.busy) {
+                    annotations.end();
+                } else if (root.isSelecting) {
                     root.isSelecting = false;
                     if (root.selW > 10 && root.selH > 10) {
                         root.hasSelection = true;
@@ -885,8 +987,8 @@ ShellOverlayWindow {
                         // interactionMode === 1 means drawing a new rectangle (not
                         // moving/resizing an existing one), and video mode stays
                         // manual because the audio source is still to be picked.
-                        if (root.captureOnRelease && root.interactionMode === 1 && !root.isVideoMode) {
-                            root.executeCapture(false, false);
+                        if (root.captureOnRelease && root.interactionMode === 1 && !root.isVideoMode && annotations.tool === "" && annotations.isEmpty) {
+                            root.executeCapture(false);
                             return;
                         }
                     } else if (root.interactionMode === 1) {
@@ -910,10 +1012,11 @@ ShellOverlayWindow {
             id: toolbar
             z: 30
 
-            property real totalHeight: s(120)
+            property real totalHeight: s(48)
             property bool fitsOutsideBottom: (root.selY + root.selH + totalHeight + s(15)) <= root.height
 
-            property bool shouldShow: root.hasSelection && !root.isSelecting && !root.isScanningQr && !root.showQrPopup && !root.isColorPickerMode
+            property bool coversDrawing: annotations.busy && !fitsOutsideBottom && y + height > root.selY
+            property bool shouldShow: !coversDrawing && root.hasSelection && !root.isSelecting && !root.isScanningQr && !root.showQrPopup && !root.isColorPickerMode
             opacity: (!root.isRefreezing && shouldShow && !root.isSelecting) ? 1.0 : 0.0
             Behavior on opacity {
                 enabled: root.animateChanges && !root.isSelecting && !root.isRefreezing
@@ -921,7 +1024,7 @@ ShellOverlayWindow {
             }
             visible: opacity > 0
 
-            width: toolbarRow.width + s(20)
+            width: toolbarRow.width + s(12)
             height: totalHeight
 
             x: Math.max(s(10), Math.min(parent.width - width - s(10), root.selX + (root.selW / 2) - (width / 2)))
@@ -1182,6 +1285,111 @@ ShellOverlayWindow {
                 }
             }
 
+            Rectangle {
+                id: styleDropdown
+                property bool showMenu: false
+
+                width: styleColumn.width + s(20)
+                height: showMenu ? (styleColumn.height + s(20)) : 0
+                x: Math.max(s(8), Math.min(toolbar.width - width - s(8), toolbarRow.x + styleWrap.x + (styleWrap.width / 2) - (width / 2)))
+
+                anchors.bottom: toolbar.fitsOutsideBottom ? undefined : parent.top
+                anchors.bottomMargin: toolbar.fitsOutsideBottom ? 0 : s(4)
+                anchors.top: toolbar.fitsOutsideBottom ? parent.bottom : undefined
+                anchors.topMargin: toolbar.fitsOutsideBottom ? s(4) : 0
+
+                color: ThemeBackend.liquidGlass ? Qt.alpha(ThemeBackend.base, ThemeBackend.elementOpacity) : ThemeBackend.base
+                radius: ThemeBackend.borderRadius
+                z: 50
+                opacity: showMenu ? 1.0 : 0.0
+                clip: true
+
+                Behavior on height { NumberAnimation { duration: 250; easing.type: Easing.OutQuint } }
+                Behavior on opacity { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
+
+                visible: opacity > 0
+
+                WallpaperBlur {
+                    z: -1
+                    anchors.fill: parent
+                    surfaceEnabled: ThemeBackend.liquidGlass
+                    topLeftRadius: parent.radius
+                    topRightRadius: parent.radius
+                    bottomLeftRadius: parent.radius
+                    bottomRightRadius: parent.radius
+                }
+
+                MouseArea {
+                    anchors.fill: parent
+                    acceptedButtons: Qt.LeftButton | Qt.RightButton
+                }
+
+                Column {
+                    id: styleColumn
+                    x: s(10)
+                    y: s(10)
+                    spacing: s(8)
+
+                    Row {
+                        spacing: s(4)
+                        Repeater {
+                            model: annotations.palette
+                            delegate: Rectangle {
+                                required property string modelData
+                                readonly property bool chosen: Qt.colorEqual(annotations.strokeColor, modelData)
+                                width: s(28)
+                                height: s(28)
+                                radius: width / 2
+                                color: chosen || swatchMa.containsMouse ? ThemeBackend.surface1 : "transparent"
+
+                                Rectangle {
+                                    anchors.centerIn: parent
+                                    width: s(20)
+                                    height: s(20)
+                                    radius: width / 2
+                                    color: parent.modelData
+                                }
+
+                                MouseArea {
+                                    id: swatchMa
+                                    anchors.fill: parent
+                                    hoverEnabled: true
+                                    cursorShape: Qt.PointingHandCursor
+                                    onClicked: annotations.strokeColor = parent.modelData
+                                }
+                            }
+                        }
+                    }
+
+                    Row {
+                        spacing: s(6)
+                        Repeater {
+                            model: [14, 20, 28]
+                            delegate: IconButton {
+                                required property int modelData
+                                required property int index
+                                size: s(36)
+                                cornerRadius: ThemeBackend.borderRadius
+                                buttonIcon: "󰝥"
+                                iconFontSize: s(modelData)
+                                accentColor: annotations.sizeIndex === index ? ThemeBackend.surface1 : ThemeBackend.surface0
+                                textColor: annotations.sizeIndex === index ? ThemeBackend.mauve : ThemeBackend.text
+                                onClicked: annotations.sizeIndex = index
+                            }
+                        }
+                        IconButton {
+                            size: s(36)
+                            cornerRadius: ThemeBackend.borderRadius
+                            buttonIcon: "󰉦"
+                            iconFontSize: s(18)
+                            accentColor: annotations.fillShapes ? ThemeBackend.surface1 : ThemeBackend.surface0
+                            textColor: annotations.fillShapes ? ThemeBackend.mauve : ThemeBackend.text
+                            onClicked: annotations.fillShapes = !annotations.fillShapes
+                        }
+                    }
+                }
+            }
+
             component AudioControl: Item {
                 id: audioCtrl
                 property string iconOn: ""
@@ -1296,7 +1504,7 @@ ShellOverlayWindow {
             Row {
                 id: toolbarRow
                 anchors.top: parent.top
-                anchors.topMargin: s(10)
+                anchors.topMargin: s(6)
                 anchors.horizontalCenter: parent.horizontalCenter
                 height: root.s(36)
                 spacing: 0
@@ -1440,9 +1648,55 @@ ShellOverlayWindow {
                     }
                 }
 
+                Repeater {
+                    model: root.annotationTools
+                    delegate: AnimWrap {
+                        id: toolWrap
+                        required property var modelData
+                        readonly property bool chosen: annotations.tool === modelData.id
+                        isShown: !root.isVideoMode; contentWidth: s(36)
+                        IconButton {
+                            size: s(36)
+                            cornerRadius: ThemeBackend.borderRadius
+                            buttonIcon: toolWrap.modelData.icon
+                            iconFontSize: s(18)
+                            enabled: root.canAnnotate
+                            accentColor: toolWrap.chosen ? ThemeBackend.surface1 : ThemeBackend.surface0
+                            textColor: toolWrap.chosen ? ThemeBackend.mauve : ThemeBackend.text
+                            onClicked: annotations.tool = toolWrap.modelData.id
+                        }
+                    }
+                }
+
+                AnimWrap {
+                    id: styleWrap
+                    isShown: !root.isVideoMode; contentWidth: s(36)
+                    IconButton {
+                        size: s(36)
+                        cornerRadius: ThemeBackend.borderRadius
+                        accentColor: styleDropdown.showMenu ? ThemeBackend.surface1 : ThemeBackend.surface0
+                        onClicked: styleDropdown.showMenu = !styleDropdown.showMenu
+
+                        Rectangle {
+                            anchors.centerIn: parent
+                            width: s([10, 14, 20][annotations.sizeIndex])
+                            height: width
+                            radius: width / 2
+                            color: annotations.strokeColor
+                            border.color: ThemeBackend.text
+                            border.width: s(2)
+                        }
+                    }
+                }
+
                 AnimWrap {
                     isShown: !root.isVideoMode; contentWidth: s(36)
-                    IconButton { size: s(36); cornerRadius: ThemeBackend.borderRadius; buttonIcon: "󰏫"; iconFontSize: s(18); accentColor: ThemeBackend.surface0; textColor: ThemeBackend.text; onClicked: root.executeCapture(true, false) }
+                    IconButton { size: s(36); cornerRadius: ThemeBackend.borderRadius; buttonIcon: "󰕌"; iconFontSize: s(18); accentColor: ThemeBackend.surface0; textColor: ThemeBackend.text; enabled: annotations.canUndo; onClicked: annotations.undo() }
+                }
+
+                AnimWrap {
+                    isShown: !root.isVideoMode; contentWidth: s(36)
+                    IconButton { size: s(36); cornerRadius: ThemeBackend.borderRadius; buttonIcon: "󰑎"; iconFontSize: s(18); accentColor: ThemeBackend.surface0; textColor: ThemeBackend.text; enabled: annotations.canRedo; onClicked: annotations.redo() }
                 }
 
                 AnimWrap {
@@ -1466,109 +1720,21 @@ ShellOverlayWindow {
                 }
 
                 Item {
-                    width: s(36); height: parent.height
+                    width: s(36) + s(6); height: parent.height
                     CloseButton { 
                         anchors.verticalCenter: parent.verticalCenter
                         size: s(36); cornerRadius: ThemeBackend.borderRadius; iconFontSize: s(18); accentColor: ThemeBackend.red; textColor: ThemeBackend.crust; onClicked: root.deactivate() 
                     }
                 }
-            }
 
-            Item {
-                id: captureSection
-                anchors.bottom: parent.bottom
-                anchors.bottomMargin: s(12)
-                anchors.horizontalCenter: parent.horizontalCenter
-                width: parent.width
-                height: s(56)
-                z: 10
-
-                Rectangle {
-                    id: leftLineBase
-                    height: s(4)
-                    radius: s(2)
-                    color: Qt.rgba(ThemeBackend.text.r, ThemeBackend.text.g, ThemeBackend.text.b, 0.1)
-                    anchors.left: parent.left
-                    anchors.leftMargin: s(24)
-                    anchors.right: actionBtnContainer.left
-                    anchors.rightMargin: s(16)
-                    anchors.verticalCenter: parent.verticalCenter
-                    clip: true
-
-                    Rectangle {
-                        anchors.right: parent.right
-                        anchors.top: parent.top
-                        anchors.bottom: parent.bottom
-                        width: actionArea.containsMouse ? parent.width : 0
-                        radius: s(2)
-                        Behavior on width { enabled: root.animateChanges && !root.isRefreezing; NumberAnimation { duration: 500; easing.type: Easing.InOutExpo } }
-
-                        gradient: Gradient {
-                            orientation: Gradient.Horizontal
-                            GradientStop { position: 0.0; color: root.isVideoMode ? ThemeBackend.red : ThemeBackend.mauve }
-                            GradientStop { position: 1.0; color: "transparent" }
-                        }
-                    }
-                }
-
-                Item {
-                    id: actionBtnContainer
-                    width: s(56)
-                    height: width
-                    anchors.centerIn: parent
-                    z: 20
-
-                    Rectangle {
-                        anchors.fill: parent
-                        radius: width / 2
-                        color: "transparent"
-                    }
-
-                    Rectangle {
-                        width: actionArea.pressed ? s(32) : (actionArea.containsMouse ? s(40) : s(36))
-                        height: width
-                        radius: width / 2
-                        anchors.centerIn: parent
-                        color: root.isVideoMode ? ThemeBackend.red : ThemeBackend.mauve
-                        Behavior on color { enabled: root.animateChanges && !root.isRefreezing; ColorAnimation { duration: 250 } }
-                        Behavior on width { enabled: root.animateChanges && !root.isRefreezing; NumberAnimation { duration: 400; easing.type: Easing.OutBack } }
-                    }
-
-                    MouseArea {
-                        id: actionArea
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: root.executeCapture(false, root.isVideoMode)
-                    }
-                }
-
-                Rectangle {
-                    id: rightLineBase
-                    height: s(4)
-                    radius: s(2)
-                    color: Qt.rgba(ThemeBackend.text.r, ThemeBackend.text.g, ThemeBackend.text.b, 0.1)
-                    anchors.right: parent.right
-                    anchors.rightMargin: s(24)
-                    anchors.left: actionBtnContainer.right
-                    anchors.leftMargin: s(16)
-                    anchors.verticalCenter: parent.verticalCenter
-                    clip: true
-
-                    Rectangle {
-                        anchors.left: parent.left
-                        anchors.top: parent.top
-                        anchors.bottom: parent.bottom
-                        width: actionArea.containsMouse ? parent.width : 0
-                        radius: s(2)
-                        Behavior on width { enabled: root.animateChanges && !root.isRefreezing; NumberAnimation { duration: 500; easing.type: Easing.InOutExpo } }
-
-                        gradient: Gradient {
-                            orientation: Gradient.Horizontal
-                            GradientStop { position: 0.0; color: "transparent" }
-                            GradientStop { position: 1.0; color: root.isVideoMode ? ThemeBackend.red : ThemeBackend.mauve }
-                        }
-                    }
+                IconButton {
+                    size: s(36)
+                    cornerRadius: ThemeBackend.borderRadius
+                    buttonIcon: root.isVideoMode ? "󰑊" : "󰄀"
+                    iconFontSize: s(18)
+                    accentColor: root.isVideoMode ? ThemeBackend.red : ThemeBackend.mauve
+                    textColor: ThemeBackend.crust
+                    onClicked: root.executeCapture(root.isVideoMode)
                 }
             }
         }
@@ -1816,6 +1982,7 @@ ShellOverlayWindow {
         if (root.isVideoMode) return;
         micDropdown.showMenu = false;
         backendDropdown.showMenu = false;
+        styleDropdown.showMenu = false;
         deskAudio.sliderOpen = false;
         micAudio.sliderOpen = false;
         root.showQrPopup = false;
@@ -1883,7 +2050,30 @@ ShellOverlayWindow {
         return ["--source", root.freezeImg, "--crop", rect, "--logical-size", `${Math.round(root.width)}x${Math.round(root.height)}`];
     }
 
-    function executeCapture(openEditor, isRecord) {
+    function exportAnnotated() {
+        if (annotations.exporting) return;
+        let imageSize = freezeBackground.sourceSize;
+        let area = Qt.rect(Math.round(root.selX), Math.round(root.selY), Math.round(root.selW), Math.round(root.selH));
+        let started = annotations.exportImage(area, imageSize, result => {
+            if (!root.isActive) return;
+            let target = Caching.getRunDir("screenshot") + "/annotated_" + Date.now() + ".png";
+            if (!result.saveToFile(target)) {
+                console.warn("Screenshot: could not save the annotated image to " + target);
+                return;
+            }
+            Quickshell.execDetached(["bash", `${Caching.serpantinumDir}/scripts/screenshot.sh`, "--geometry", root.geometryString, "--source", target]);
+            root.animateChanges = false;
+            root.deactivate();
+        });
+        if (!started) console.warn("Screenshot: could not render the annotated image");
+    }
+
+    function executeCapture(isRecord) {
+        annotations.commitText();
+        if (!isRecord && !annotations.isEmpty) {
+            root.exportAnnotated();
+            return;
+        }
         root.flushAudioPrefs();
         let cmd = ["bash", `${Caching.serpantinumDir}/scripts/screenshot.sh`, "--geometry", root.geometryString];
         let useFrozen = !isRecord && root.frozenSourceArgs().length > 0;
@@ -1898,7 +2088,6 @@ ShellOverlayWindow {
             cmd.push("--mic-vol", String(root.micVol), "--mic-mute", String(root.micMute));
             if (root.micDevice !== "") cmd.push("--mic-dev", root.micDevice);
         }
-        if (openEditor) cmd.push("--edit");
 
         root.animateChanges = false;
         if (useFrozen) {

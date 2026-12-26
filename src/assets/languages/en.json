@@ -2672,7 +2672,7 @@
       },
       "screenshot": {
         "full": "Capture the focused monitor right away",
-        "edit": "Open the capture in the Satty editor",
+        "edit": "Open the overlay with the drawing tools ready",
         "record": "Start or stop a screen recording",
         "scan_qr": "Scan the selected area for QR codes",
         "ocr": "Copy the text in the selected area",

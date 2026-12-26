@@ -2672,7 +2672,7 @@
       },
       "screenshot": {
         "full": "De actieve monitor meteen vastleggen",
-        "edit": "De opname openen in de Satty-editor",
+        "edit": "De selectie-overlay openen met de tekengereedschappen gereed",
         "record": "Een schermopname starten of stoppen",
         "scan_qr": "Het gekozen gebied scannen op QR-codes",
         "ocr": "De tekst in het gekozen gebied kopiëren",
