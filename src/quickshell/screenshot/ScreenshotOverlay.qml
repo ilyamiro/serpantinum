@@ -127,6 +127,7 @@ ShellOverlayWindow {
     onIsActiveChanged: {
         if (root.isActive) {
             Qt.callLater(root.acquireFocus);
+            root.updateRefreshRates();
         } else {
             if (root.freezeImg !== "") Quickshell.execDetached(["rm", "-f", root.freezeImg]);
         }
@@ -324,6 +325,7 @@ ShellOverlayWindow {
         root.pendingColorPicker = false;
         annotations.reset();
         root.closeToolMenu();
+        root.updateRefreshRates();
         videoModeFile.setText((root.isVideoMode ? "true" : "false") + "\n");
 
         root.isMaximized = false;
@@ -493,6 +495,52 @@ ShellOverlayWindow {
         id: audioPrefsWriter
         path: Caching.getStateDir("screenshot") + "/audio_prefs"
         preload: false
+    }
+
+    readonly property var recordQualities: ["medium", "high", "very_high", "ultra"]
+    property string recordQuality: "very_high"
+    property int preferredFps: 60
+    property var refreshRates: ({})
+    readonly property int refreshRate: Math.round((root.screen && root.refreshRates[root.screen.name]) || 0)
+    readonly property var recordFpsChoices: {
+        let highest = root.refreshRate > 0 ? root.refreshRate : Math.max(60, root.preferredFps);
+        let choices = [24, 30, 60, 120].filter(fps => fps < highest);
+        return choices.concat([highest]);
+    }
+    readonly property int recordFps: root.recordFpsChoices.filter(fps => fps <= root.preferredFps).pop() || root.recordFpsChoices[0]
+
+    function updateRefreshRates() {
+        if (root.isActive && root.isVideoMode) refreshRateProcess.running = true;
+    }
+
+    function saveRecordPrefs() {
+        recordPrefsFile.setText(root.preferredFps + "," + root.recordQuality + "\n");
+    }
+
+    Process {
+        id: refreshRateProcess
+        command: ["serpantinum-core", "monitors"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                try {
+                    let rates = {};
+                    for (const monitor of JSON.parse(text)) rates[monitor.name] = monitor.refreshRate;
+                    root.refreshRates = rates;
+                } catch (e) { console.warn("Screenshot: reading refresh rates failed", e); }
+            }
+        }
+    }
+
+    FileView {
+        id: recordPrefsFile
+        path: Caching.getStateDir("screenshot") + "/record_prefs"
+        printErrors: false
+        onLoaded: {
+            let parts = text().trim().split(",");
+            let fps = parseInt(parts[0]);
+            if (fps >= 1 && fps <= 1000) root.preferredFps = fps;
+            if (root.recordQualities.includes(parts[1])) root.recordQuality = parts[1];
+        }
     }
 
     FileView {
@@ -1372,10 +1420,12 @@ ShellOverlayWindow {
                 readonly property bool open: root.toolMenu !== ""
                 readonly property bool isColor: shownMenu === "color"
                 readonly property bool isMore: shownMenu === "more"
+                readonly property bool isRecording: shownMenu === "recording"
                 readonly property var choices: root.annotationTools.filter(tool => tool.group === shownMenu)
                 readonly property Item anchorItem: {
                     if (isColor) return colorWrap;
                     if (isMore) return moreWrap;
+                    if (isRecording) return recordingWrap;
                     for (let i = 0; i < groupButtons.count; i++) {
                         let item = groupButtons.itemAt(i);
                         if (item && item.modelData === shownMenu) return item;
@@ -1620,6 +1670,64 @@ ShellOverlayWindow {
                             }
                         }
 
+                        Column {
+                            visible: toolPopup.isRecording
+                            spacing: s(8)
+
+                            component OptionLabel: Text {
+                                width: s(320)
+                                color: ThemeBackend.text
+                                font.family: ThemeBackend.fontFamily
+                                font.pixelSize: s(12)
+                                font.weight: Font.DemiBold
+                                horizontalAlignment: I18n.textAlignment
+                            }
+
+                            component OptionSwitch: Switch {
+                                width: s(320)
+                                height: s(36)
+                                accentColor: ThemeBackend.mauve
+                                baseColor: ThemeBackend.surface0
+                                textColor: ThemeBackend.text
+                                activeTextColor: ThemeBackend.crust
+                                cornerRadius: ThemeBackend.borderRadius
+                                fontPixelSize: s(12)
+                            }
+
+                            OptionLabel { text: I18n.t("screenshot.recording.quality", "Quality") }
+
+                            OptionSwitch {
+                                readonly property int chosen: root.recordQualities.indexOf(root.recordQuality)
+                                options: [
+                                    I18n.t("screenshot.recording.medium", "Medium"),
+                                    I18n.t("screenshot.recording.high", "High"),
+                                    I18n.t("screenshot.recording.very_high", "Very high"),
+                                    I18n.t("screenshot.recording.ultra", "Ultra")
+                                ]
+                                currentIndex: chosen
+                                onToggled: (index) => {
+                                    root.recordQuality = root.recordQualities[index];
+                                    root.saveRecordPrefs();
+                                    currentIndex = Qt.binding(() => chosen);
+                                }
+                            }
+
+                            Item { width: 1; height: s(2) }
+
+                            OptionLabel { text: I18n.t("screenshot.recording.frame_rate", "Frame rate") }
+
+                            OptionSwitch {
+                                readonly property int chosen: root.recordFpsChoices.indexOf(root.recordFps)
+                                options: root.recordFpsChoices.map(fps => String(fps))
+                                currentIndex: chosen
+                                onToggled: (index) => {
+                                    root.preferredFps = root.recordFpsChoices[index];
+                                    root.saveRecordPrefs();
+                                    currentIndex = Qt.binding(() => chosen);
+                                }
+                            }
+                        }
+
                         Row {
                             visible: toolPopup.isMore
                             spacing: s(8)
@@ -1844,6 +1952,7 @@ ShellOverlayWindow {
                             cursorShape: Qt.PointingHandCursor
                             onClicked: {
                                 micDropdown.showMenu = false;
+                                root.closeToolMenu();
                                 backendDropdown.showMenu = !backendDropdown.showMenu;
                             }
                         }
@@ -1885,7 +1994,26 @@ ShellOverlayWindow {
                         }
                         onDropdownClicked: { 
                             backendDropdown.showMenu = false;
+                            root.closeToolMenu();
                             micDropdown.showMenu = !micDropdown.showMenu;
+                        }
+                    }
+                }
+
+                AnimWrap {
+                    id: recordingWrap
+                    isShown: root.isVideoMode; contentWidth: s(36)
+                    IconButton {
+                        size: s(36)
+                        cornerRadius: ThemeBackend.borderRadius
+                        buttonIcon: "󰒓"
+                        iconFontSize: s(18)
+                        accentColor: root.toolMenu === "recording" ? ThemeBackend.surface1 : ThemeBackend.surface0
+                        textColor: root.toolMenu === "recording" ? ThemeBackend.mauve : ThemeBackend.text
+                        onClicked: {
+                            backendDropdown.showMenu = false;
+                            micDropdown.showMenu = false;
+                            root.toggleToolMenu("recording");
                         }
                     }
                 }
@@ -2336,6 +2464,7 @@ ShellOverlayWindow {
         if (isRecord) {
             if (root.targetMonitorName !== "") cmd.push("--monitor", root.targetMonitorName);
             cmd.push("--record", "--backend", String(root.videoBackend));
+            cmd.push("--fps", String(root.recordFps), "--quality", root.recordQuality);
             cmd.push("--desk-vol", String(root.deskVol), "--desk-mute", String(root.deskMute));
             cmd.push("--mic-vol", String(root.micVol), "--mic-mute", String(root.micMute));
             if (root.micDevice !== "") cmd.push("--mic-dev", root.micDevice);

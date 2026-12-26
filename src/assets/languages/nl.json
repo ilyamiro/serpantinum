@@ -2077,6 +2077,14 @@
     "no_microphones": "Geen microfoons (installeer pulseaudio)",
     "qr_timeout": "Scannen is verlopen of mislukt.",
     "qr_not_found": "Geen QR-code gevonden.",
+    "recording": {
+      "quality": "Kwaliteit",
+      "medium": "Gemiddeld",
+      "high": "Hoog",
+      "very_high": "Zeer hoog",
+      "ultra": "Ultra",
+      "frame_rate": "Framesnelheid"
+    },
     "notifications": {
       "screenshot_app_name": "Schermafbeelding",
       "recorder_app_name": "Schermrecorder",
@@ -2679,6 +2687,8 @@
         "color_picker": "De kleurkiezer openen",
         "geometry": "Vast te leggen gebied",
         "backend": "Opname-backend",
+        "fps": "Framesnelheid van de opname",
+        "quality": "Kwaliteit van de opname",
         "desk_vol": "Volume van bureaubladgeluid in opnames",
         "desk_mute": "Bureaubladgeluid dempen in opnames",
         "mic_vol": "Microfoonvolume in opnames",

@@ -433,6 +433,14 @@
     "no_microphones": "Brak mikrofonów (zainstaluj pulseaudio)",
     "qr_timeout": "Przekroczono limit czasu skanowania lub wystąpił błąd.",
     "qr_not_found": "Nie znaleziono kodu QR.",
+    "recording": {
+      "quality": "Jakość",
+      "medium": "Średnia",
+      "high": "Wysoka",
+      "very_high": "Bardzo wysoka",
+      "ultra": "Ultra",
+      "frame_rate": "Liczba klatek na sekundę"
+    },
     "notifications": {
       "screenshot_app_name": "Zrzut ekranu",
       "recorder_app_name": "Rejestrator ekranu",
@@ -1035,6 +1043,8 @@
         "color_picker": "Otwórz próbnik kolorów",
         "geometry": "Obszar do przechwycenia",
         "backend": "Backend nagrywania",
+        "fps": "Liczba klatek na sekundę nagrania",
+        "quality": "Jakość nagrania",
         "desk_vol": "Głośność dźwięku pulpitu w nagraniach",
         "desk_mute": "Wycisz dźwięk pulpitu w nagraniach",
         "mic_vol": "Głośność mikrofonu w nagraniach",

@@ -21,6 +21,8 @@ MIC_VOL="1.0"
 MIC_MUTE="false"
 MIC_DEVICE=""
 VIDEO_BACKEND="gpu-screen-recorder"
+VIDEO_FPS="60"
+VIDEO_QUALITY="very_high"
 TARGET_MON=""
 
 while [[ "$#" -gt 0 ]]; do
@@ -46,10 +48,15 @@ while [[ "$#" -gt 0 ]]; do
         --mic-mute) MIC_MUTE="$2"; shift 2 || shift ;;
         --mic-dev) MIC_DEVICE="$2"; shift 2 || shift ;;
         --backend) VIDEO_BACKEND="$2"; shift 2 || shift ;;
+        --fps) VIDEO_FPS="$2"; shift 2 || shift ;;
+        --quality) VIDEO_QUALITY="$2"; shift 2 || shift ;;
         --monitor) TARGET_MON="$2"; shift 2 || shift ;;
         *) shift ;;
     esac
 done
+
+[[ "$VIDEO_FPS" =~ ^[1-9][0-9]{0,2}$ ]] || VIDEO_FPS="60"
+case "$VIDEO_QUALITY" in medium|high|very_high|ultra) ;; *) VIDEO_QUALITY="very_high" ;; esac
 
 is_zero_volume() {
     [[ "$1" =~ ^-?[0-9]*\.?[0-9]+$ ]] && awk -v v="$1" 'BEGIN { exit !(v + 0 <= 0) }'
@@ -724,12 +731,18 @@ if [ "$FULL_MODE" = true ] || [ -n "$GEOMETRY" ]; then
         time=$(date +'%Y-%m-%d-%H%M%S')
         VID_FILENAME="$(unique_path "$RECORD_DIR/Recording_$time.mp4")"
         if [ "$VIDEO_BACKEND" = "wf-recorder" ]; then
-            WF_ARGS=(-f "$VID_FILENAME")
+            WF_ARGS=(-f "$VID_FILENAME" -r "$VIDEO_FPS")
             if [ -n "$GEOMETRY" ]; then
                 WF_ARGS+=(-g "$GEOMETRY")
             elif [ -n "$TARGET_MON" ]; then
                 WF_ARGS+=(-o "$TARGET_MON")
             fi
+
+            case "$VIDEO_QUALITY" in
+                medium) WF_ARGS+=(-p "crf=28") ;;
+                high) WF_ARGS+=(-p "crf=24") ;;
+                ultra) WF_ARGS+=(-p "crf=16") ;;
+            esac
 
             DESK_SOURCE=""
             MIC_SOURCE=""
@@ -771,7 +784,7 @@ if [ "$FULL_MODE" = true ] || [ -n "$GEOMETRY" ]; then
             wf-recorder "${WF_ARGS[@]}" > /dev/null 2>&1 &
             REC_PID=$!
         else
-            GSR_ARGS=(-w "${TARGET_MON:-screen}" -c "mp4" -f "60" -ac "aac")
+            GSR_ARGS=(-w "${TARGET_MON:-screen}" -c "mp4" -f "$VIDEO_FPS" -q "$VIDEO_QUALITY" -ac "aac")
             DESK_DEV=""
             MIC_DEV=""
 

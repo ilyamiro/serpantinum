@@ -2077,6 +2077,14 @@
     "no_microphones": "Tidak ada mikrofon (pasang pulseaudio)",
     "qr_timeout": "Waktu pemindaian habis atau gagal.",
     "qr_not_found": "Kode QR tidak ditemukan.",
+    "recording": {
+      "quality": "Kualitas",
+      "medium": "Sedang",
+      "high": "Tinggi",
+      "very_high": "Sangat tinggi",
+      "ultra": "Ultra",
+      "frame_rate": "Laju bingkai"
+    },
     "notifications": {
       "screenshot_app_name": "Tangkapan Layar",
       "recorder_app_name": "Perekam Layar",
@@ -2679,6 +2687,8 @@
         "color_picker": "Buka pemilih warna",
         "geometry": "Area yang ditangkap",
         "backend": "Backend perekaman",
+        "fps": "Laju bingkai perekaman",
+        "quality": "Kualitas perekaman",
         "desk_vol": "Volume audio desktop dalam rekaman",
         "desk_mute": "Bisukan audio desktop dalam rekaman",
         "mic_vol": "Volume mikrofon dalam rekaman",

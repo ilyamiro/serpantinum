@@ -2077,6 +2077,14 @@
     "no_microphones": "میکروفونی پیدا نشد (pulseaudio را نصب کنید)",
     "qr_timeout": "مهلت پویش به پایان رسید یا ناموفق بود.",
     "qr_not_found": "هیچ کد QR پیدا نشد.",
+    "recording": {
+      "quality": "کیفیت",
+      "medium": "متوسط",
+      "high": "بالا",
+      "very_high": "خیلی بالا",
+      "ultra": "فوق‌العاده",
+      "frame_rate": "نرخ فریم"
+    },
     "notifications": {
       "screenshot_app_name": "نماگرفت",
       "recorder_app_name": "ضبط صفحه",
@@ -2679,6 +2687,8 @@
         "color_picker": "باز کردن انتخابگر رنگ",
         "geometry": "ناحیه‌ای که گرفته می‌شود",
         "backend": "پشتیبان ضبط",
+        "fps": "نرخ فریم ضبط",
+        "quality": "کیفیت ضبط",
         "desk_vol": "حجم صدای دسکتاپ در ضبط‌ها",
         "desk_mute": "بی‌صدا کردن صدای دسکتاپ در ضبط‌ها",
         "mic_vol": "حجم صدای میکروفون در ضبط‌ها",

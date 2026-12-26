@@ -2077,6 +2077,14 @@
     "no_microphones": "Sem microfones (instale o pulseaudio)",
     "qr_timeout": "Leitura esgotou o tempo ou falhou.",
     "qr_not_found": "Nenhum QR code encontrado.",
+    "recording": {
+      "quality": "Qualidade",
+      "medium": "Média",
+      "high": "Alta",
+      "very_high": "Muito alta",
+      "ultra": "Ultra",
+      "frame_rate": "Quadros por segundo"
+    },
     "notifications": {
       "screenshot_app_name": "Captura de tela",
       "recorder_app_name": "Gravador de tela",
@@ -2679,6 +2687,8 @@
         "color_picker": "Abrir o seletor de cores",
         "geometry": "Área a capturar",
         "backend": "Backend de gravação",
+        "fps": "Quadros por segundo da gravação",
+        "quality": "Qualidade da gravação",
         "desk_vol": "Volume do áudio da área de trabalho nas gravações",
         "desk_mute": "Silenciar o áudio da área de trabalho nas gravações",
         "mic_vol": "Volume do microfone nas gravações",

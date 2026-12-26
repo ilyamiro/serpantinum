@@ -2077,6 +2077,14 @@
     "no_microphones": "Nessun microfono (installa pulseaudio)",
     "qr_timeout": "Scansione scaduta o fallita.",
     "qr_not_found": "Nessun QR Code trovato.",
+    "recording": {
+      "quality": "Qualità",
+      "medium": "Media",
+      "high": "Alta",
+      "very_high": "Molto alta",
+      "ultra": "Ultra",
+      "frame_rate": "Fotogrammi al secondo"
+    },
     "notifications": {
       "screenshot_app_name": "Screenshot",
       "recorder_app_name": "Registrazione Schermo",
@@ -2679,6 +2687,8 @@
         "color_picker": "Apri il selettore di colore",
         "geometry": "Area da catturare",
         "backend": "Backend di registrazione",
+        "fps": "Fotogrammi al secondo della registrazione",
+        "quality": "Qualità della registrazione",
         "desk_vol": "Volume dell'audio del desktop nelle registrazioni",
         "desk_mute": "Disattiva l'audio del desktop nelle registrazioni",
         "mic_vol": "Volume del microfono nelle registrazioni",

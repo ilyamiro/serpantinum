@@ -2077,6 +2077,14 @@
     "no_microphones": "未检测到麦克风（请安装 pulseaudio）",
     "qr_timeout": "扫描超时或失败。",
     "qr_not_found": "未找到二维码。",
+    "recording": {
+      "quality": "画质",
+      "medium": "中",
+      "high": "高",
+      "very_high": "很高",
+      "ultra": "极高",
+      "frame_rate": "帧率"
+    },
     "notifications": {
       "screenshot_app_name": "屏幕截图",
       "recorder_app_name": "屏幕录制",
@@ -2679,6 +2687,8 @@
         "color_picker": "打开取色器",
         "geometry": "要截取的区域",
         "backend": "录制后端",
+        "fps": "录制帧率",
+        "quality": "录制画质",
         "desk_vol": "录制中的桌面音频音量",
         "desk_mute": "录制时静音桌面音频",
         "mic_vol": "录制中的麦克风音量",

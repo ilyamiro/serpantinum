@@ -2077,6 +2077,14 @@
     "no_microphones": "無麥克風（請安裝 pulseaudio）",
     "qr_timeout": "掃描逾時或失敗。",
     "qr_not_found": "未找到 QR Code。",
+    "recording": {
+      "quality": "畫質",
+      "medium": "中",
+      "high": "高",
+      "very_high": "很高",
+      "ultra": "極高",
+      "frame_rate": "影格率"
+    },
     "notifications": {
       "screenshot_app_name": "螢幕擷圖",
       "recorder_app_name": "螢幕錄影",
@@ -2679,6 +2687,8 @@
         "color_picker": "開啟取色器",
         "geometry": "要擷取的區域",
         "backend": "錄影後端",
+        "fps": "錄影影格率",
+        "quality": "錄影畫質",
         "desk_vol": "錄影中的桌面音訊音量",
         "desk_mute": "錄影時將桌面音訊靜音",
         "mic_vol": "錄影中的麥克風音量",

@@ -2077,6 +2077,14 @@
     "no_microphones": "Aucun microphone (installez pulseaudio)",
     "qr_timeout": "Délai d'attente dépassé ou échec de l'analyse.",
     "qr_not_found": "Aucun code QR trouvé.",
+    "recording": {
+      "quality": "Qualité",
+      "medium": "Moyenne",
+      "high": "Élevée",
+      "very_high": "Très élevée",
+      "ultra": "Ultra",
+      "frame_rate": "Images par seconde"
+    },
     "notifications": {
       "screenshot_app_name": "Capture d'écran",
       "recorder_app_name": "Enregistreur d'écran",
@@ -2679,6 +2687,8 @@
         "color_picker": "Ouvrir la pipette",
         "geometry": "Zone à capturer",
         "backend": "Backend d'enregistrement",
+        "fps": "Images par seconde de l'enregistrement",
+        "quality": "Qualité de l'enregistrement",
         "desk_vol": "Volume du son du bureau dans les enregistrements",
         "desk_mute": "Couper le son du bureau dans les enregistrements",
         "mic_vol": "Volume du micro dans les enregistrements",

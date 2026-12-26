@@ -2077,6 +2077,14 @@
     "no_microphones": "Nema mikrofona (instalirajte pulseaudio)",
     "qr_timeout": "Skeniranje je isteklo ili nije uspjelo.",
     "qr_not_found": "QR kod nije pronađen.",
+    "recording": {
+      "quality": "Kvaliteta",
+      "medium": "Srednja",
+      "high": "Visoka",
+      "very_high": "Vrlo visoka",
+      "ultra": "Ultra",
+      "frame_rate": "Broj sličica u sekundi"
+    },
     "notifications": {
       "screenshot_app_name": "Snimka zaslona",
       "recorder_app_name": "Snimač zaslona",
@@ -2679,6 +2687,8 @@
         "color_picker": "Otvori birač boja",
         "geometry": "Područje za snimanje",
         "backend": "Pozadinski sustav snimanja",
+        "fps": "Broj sličica u sekundi snimke",
+        "quality": "Kvaliteta snimke",
         "desk_vol": "Glasnoća zvuka radne površine u snimkama",
         "desk_mute": "Utišaj zvuk radne površine u snimkama",
         "mic_vol": "Glasnoća mikrofona u snimkama",
