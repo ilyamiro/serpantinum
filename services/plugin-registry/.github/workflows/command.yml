@@ -10,6 +10,7 @@ permissions:
 
 concurrency:
   group: registry
+  queue: max
 
 jobs:
   command:
