@@ -139,7 +139,7 @@ If a listed plugin turns out to be harmful or broken, the maintainer revokes it,
 - cannot be installed or updated to any more,
 - stops loading for everyone who has it, with the reason shown in Settings and in `plugin list`.
 
-Your shell learns about it at its next start, once a day while it runs, and whenever you install, search or check for updates. The list is saved, so a revoked plugin also stays off without internet. It is not deleted: that is up to you.
+Your shell learns about it at its next start, once a day while it runs, when the computer gets back online, and whenever you install, search or check for updates. The list is saved, so a revoked plugin also stays off without internet. It is not deleted: that is up to you.
 
 ## Without internet
 

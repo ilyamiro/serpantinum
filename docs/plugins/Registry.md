@@ -56,7 +56,7 @@ An install is checked only when the repository, the commit and the manifest id a
 - When the download fails, the last copy is used.
 - GitHub itself may serve the old file for up to 5 minutes after an approval.
 - The revoked list is saved there as `revoked.json`, so it also works offline.
-- While you have plugins from GitHub installed, the shell loads the registry at start and once a day.
+- While you have plugins from GitHub installed, the shell loads the registry at start, once a day and when the computer gets back online.
 
 `serpantinum plugin list` never uses the network.
 

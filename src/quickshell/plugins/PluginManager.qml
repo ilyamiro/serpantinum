@@ -2,6 +2,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import Quickshell.Networking
 import "../"
 import "../bar"
 import "../widgets"
@@ -57,6 +58,9 @@ Singleton {
     property var _justReloaded: ({})
     property var _revNext: ({})
     property var _watched: []
+
+    readonly property bool _online: Networking.devices.values.some(d => d.connected)
+    readonly property bool _followsRegistry: _started && !globallyDisabled && _plugins.some(p => p.source === "github" || p.source === "url")
 
     property var _queue: []
     property var _job: null
@@ -1041,6 +1045,8 @@ Singleton {
         discover();
     }
 
+    on_OnlineChanged: if (_online && _followsRegistry) _refreshRevoked()
+
     onWindowsHostChanged: {
         if (!windowsHost) return;
         for (let id of Object.keys(_loaded)) _syncWindows(id);
@@ -1279,7 +1285,7 @@ Singleton {
         interval: 24 * 60 * 60 * 1000
         repeat: true
         triggeredOnStart: true
-        running: root._started && !root.globallyDisabled && root._plugins.some(p => p.source === "github" || p.source === "url")
+        running: root._followsRegistry
         onTriggered: root._refreshRevoked()
     }
 
