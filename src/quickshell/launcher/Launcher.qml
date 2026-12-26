@@ -2084,6 +2084,7 @@ ShellOverlayWindow {
                                                         id: delegateText
                                                         Layout.fillWidth: true
                                                         text: model.name
+                                                        textFormat: Text.PlainText
                                                         font.family: ThemeBackend.fontFamily
                                                         font.pixelSize: launcherWindow.s(12)
                                                         font.weight: delegateRoot.isSelected ? Font.Bold : Font.Medium
@@ -2100,6 +2101,7 @@ ShellOverlayWindow {
                                                         Layout.fillWidth: true
                                                         visible: model.description !== undefined && model.description !== null && model.description !== ""
                                                         text: model.description || ""
+                                                        textFormat: Text.PlainText
                                                         font.family: ThemeBackend.fontFamily
                                                         font.pixelSize: launcherWindow.s(10)
                                                         font.weight: Font.Normal
@@ -2396,6 +2398,7 @@ ShellOverlayWindow {
                                                 anchors.rightMargin: launcherWindow.s(4)
                                                 anchors.bottomMargin: launcherWindow.s(6)
                                                 text: model.name
+                                                textFormat: Text.PlainText
                                                 font.family: ThemeBackend.fontFamily
                                                 font.pixelSize: launcherWindow.s(10)
                                                 font.weight: appGridDelegateRoot.isSelected ? Font.Bold : Font.Medium
@@ -2665,6 +2668,7 @@ ShellOverlayWindow {
                                                 anchors.rightMargin: launcherWindow.s(4)
                                                 anchors.bottomMargin: launcherWindow.s(4)
                                                 text: model.name
+                                                textFormat: Text.PlainText
                                                 font.family: ThemeBackend.fontFamily
                                                 font.pixelSize: launcherWindow.s(9)
                                                 font.weight: emojiDelegateRoot.isSelected ? Font.Bold : Font.Normal

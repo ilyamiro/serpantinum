@@ -60,6 +60,7 @@ Rectangle {
             Layout.leftMargin: rootObj.s(4)
             Layout.rightMargin: rootObj.s(4)
             text: card.title
+            textFormat: Text.PlainText
             font.family: ThemeBackend.fontFamily
             font.pixelSize: rootObj.s(16)
             font.bold: true

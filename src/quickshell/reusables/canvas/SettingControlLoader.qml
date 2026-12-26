@@ -106,6 +106,7 @@ Loader {
         anchors.verticalCenter: parent.verticalCenter
         rightPadding: text !== "" ? Scaler.s(8) : 0
         text: (loader.setting && loader.setting.label) ? loader.setting.label : ""
+        textFormat: Text.PlainText
         font.family: ThemeBackend.fontFamily
         font.pixelSize: Scaler.s(11)
         font.bold: true
@@ -269,6 +270,7 @@ Loader {
                 Text {
                     anchors.verticalCenter: parent.verticalCenter
                     text: (loader.setting && loader.setting.label) ? loader.setting.label : ""
+                    textFormat: Text.PlainText
                     font.family: ThemeBackend.fontFamily
                     font.pixelSize: Scaler.s(11)
                     font.bold: true

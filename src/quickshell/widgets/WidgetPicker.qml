@@ -354,6 +354,7 @@ Item {
                                     Layout.fillWidth: true
                                     horizontalAlignment: Text.AlignHCenter
                                     text: tile.modelData.name || ""
+                                    textFormat: Text.PlainText
                                     elide: Text.ElideRight
                                     maximumLineCount: 1
                                     font.family: ThemeBackend.fontFamily

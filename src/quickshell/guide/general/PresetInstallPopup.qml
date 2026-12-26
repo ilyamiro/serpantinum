@@ -255,6 +255,7 @@ ShellOverlayWindow {
                     Layout.topMargin: popup.s(4)
                     visible: popup.detail !== null
                     text: popup.detail ? popup.detail.name : ""
+                    textFormat: Text.PlainText
                     color: ThemeBackend.text
                     font.family: ThemeBackend.fontFamily
                     font.pixelSize: popup.s(26)
@@ -527,6 +528,7 @@ ShellOverlayWindow {
                         Layout.fillWidth: true
                         visible: popup.missing.length > 0
                         text: I18n.t("guide.general.presets.missing_plugins.before", { names: popup.missing.map(p => p.name).join(", ") })
+                        textFormat: Text.PlainText
                         color: ThemeBackend.peach
                         font.family: ThemeBackend.fontFamily
                         font.pixelSize: popup.s(13)

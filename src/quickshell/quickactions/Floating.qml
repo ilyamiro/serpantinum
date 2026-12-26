@@ -2097,6 +2097,7 @@ Variants {
                                         Text {
                                             anchors.centerIn: parent
                                             text: floatingWidget.getTabName(index)
+                                            textFormat: Text.PlainText
                                             font.family: ThemeBackend.fontFamily
                                             font.pixelSize: floatingWidget.s(10)
                                             font.weight: Font.Bold
