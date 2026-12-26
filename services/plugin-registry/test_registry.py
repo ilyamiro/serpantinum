@@ -87,6 +87,7 @@ class Command(unittest.TestCase):
         self.assertIn(self.B, reply)
         self.assertNotIn("x/y", reply)
         self.assertEqual(self.run_command(f"/approve {self.A} {self.B}")[0], "a/b is listed.\n\nc/d is listed.")
+        self.assertNotIn("a/b@", self.run_command("/approve a/b@" + "2" * 40)[0])
         before = [{"id": "a.b", "repo": "a/b", "commit": "1" * 40}]
         self.assertEqual(self.run_command(f"/approve {self.B}", plugins=before)[0], "c/d is listed.")
 

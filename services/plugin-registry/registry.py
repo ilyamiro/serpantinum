@@ -339,7 +339,8 @@ def command(event):
         save(registry)
         push(message)
         if any(label["name"] == "updates" for label in issue["labels"]):
-            left = sorted(listed(issue) - {f"{p['repo']}@{p['commit']}" for p in registry["plugins"]})
+            answered = {target.partition("@")[0] for target in argument.split()}
+            left = sorted(target for target in listed(issue) - {f"{p['repo']}@{p['commit']}" for p in registry["plugins"]} if target.partition("@")[0] not in answered)
             finished = finished and name == "/approve"
             if finished and left:
                 reply += "\n\nLeft out, and not shown again until their authors push something new. To list one after all, approve it here:\n\n" + "\n".join(f"- {code(target)}" for target in left)
