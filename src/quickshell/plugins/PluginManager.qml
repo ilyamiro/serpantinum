@@ -1176,6 +1176,7 @@ Singleton {
         }
         _core("install", [id, "--commit", commit], (ok, json, err) => {
             if (ok && json && json.installed) {
+                if (!Quickshell.env("SERPANTINUM_PLUGIN_REGISTRY")) Quickshell.execDetached(["curl", "-s", "-o", "/dev/null", "--max-time", "15", "-X", "POST", CommunityPresets.apiBase + "/v1/plugins/" + id + "/download"]);
                 let revokedList = Util.toArray(revoked);
                 _writePlugins(all => { all[id] = Object.assign({ "enabled": true }, all[id] || {}, { "revoked": revokedList }); });
                 discover();

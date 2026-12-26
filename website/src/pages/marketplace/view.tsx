@@ -6,14 +6,17 @@ import Link from '@docusaurus/Link';
 import CodeBlock from '@theme/CodeBlock';
 import Layout from '@theme/Layout';
 import LoadFailed from '@site/src/components/Marketplace/LoadFailed';
-import {kindsOf, PERMISSIONS, useRegistry, webUrl, type Plugin} from '@site/src/components/Marketplace/registry';
+import {kindsOf, PERMISSIONS, useDownloads, useRegistry, webUrl, type Plugin} from '@site/src/components/Marketplace/registry';
 import own from '@site/src/components/Marketplace/styles.module.css';
+import {formatCount} from '@site/src/components/Presets/api';
 import PresetImage from '@site/src/components/Presets/PresetImage';
 import styles from '@site/src/components/Presets/styles.module.css';
 
 function Details({plugin}: {plugin: Plugin}): ReactNode {
   const [hint, setHint] = useState(false);
   const hintTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const downloads = useDownloads();
+  const count = downloads?.[plugin.id] ?? 0;
   const permissions = plugin.permissions ?? [];
   const homepage = webUrl(plugin.homepage);
   const source = `https://github.com/${plugin.repo}/tree/${plugin.commit}`;
@@ -48,6 +51,11 @@ function Details({plugin}: {plugin: Plugin}): ReactNode {
         <div className={styles.statRow}>
           <span>{plugin.authors?.join(', ') ?? plugin.repo.split('/')[0]}</span>
           <span>v{plugin.version}</span>
+          {downloads && (
+            <span>
+              {formatCount(count)} {count === 1 ? 'install' : 'installs'}
+            </span>
+          )}
           {plugin.license && <span>{plugin.license}</span>}
         </div>
         <div className={styles.tagRow}>

@@ -8,7 +8,7 @@ slug: /telemetry
 
 Serpantinum collects a small amount of anonymous data. Nothing it collects can identify you, your machine, or your activity. The only goal is to understand the userbase: how many people use the project, and which distros and compositors it runs on, so development time goes where it matters.
 
-There are two separate sources, and both can be turned off.
+There are two separate sources, and both can be turned off. The website also shows [install counts](#install-counts).
 
 ## Daily ping
 
@@ -52,6 +52,12 @@ When the installer finishes, it sends the report below. Automatic updates and `s
 These reports are tied to a random ID generated on your machine at first install. It is not derived from your hardware or accounts, and it only exists to link the start and finish of one install, and later updates, together.
 
 To turn it off, disable **Anonymous telemetry** in the installer menu. The choice is remembered for future updates, and with it off neither the installer nor updates send anything at all.
+
+## Install counts
+
+When you install a community preset or a marketplace plugin, a request with its public id goes to `https://api.serpantinum.dev`, which adds one to the number on its page. It carries nothing about you or your system. Plugins from outside the marketplace are never reported.
+
+The server counts one install per network, preset or plugin, and day. It recognizes repeats by the same kind of one-way hash as the daily ping, deleted after the day ends, and never stores the address.
 
 ## What is never stored
 

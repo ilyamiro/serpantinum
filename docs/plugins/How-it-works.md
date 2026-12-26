@@ -39,6 +39,7 @@ Once a day the bot compares every listed plugin with its repository and shows ra
 5. The shell shows you the result.
 6. When you confirm, the same downloaded files are moved into place. The old version, if there is one, is put aside first and comes back if the last step fails.
 7. The [lock file](#the-lock-file) records the repository, the commit and whether it was checked.
+8. For a marketplace plugin, its id is sent once to add to the [install count](/telemetry#install-counts) on its page.
 
 The terminal takes the same steps. An unchecked plugin skips the list, not the checks in step 4.
 

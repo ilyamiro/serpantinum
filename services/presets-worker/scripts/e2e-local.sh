@@ -299,6 +299,14 @@ req GET "/v1/presets/$ID_BOB" '' >/dev/null
 expect_eq "download counter" "$(jq .downloads "$BODY")" 3
 expect_eq "download unknown preset" "$(curl -s -o /dev/null -w '%{http_code}' -X POST "$BASE/v1/presets/zzzzzzzzzz/download")" 404
 
+echo "plugin downloads"
+pdl() { curl -s -o /dev/null -w '%{http_code}' -X POST -H "CF-Connecting-IP: $2" "$BASE/v1/plugins/$1/download"; }
+expect_eq "plugin download" "$(pdl a.cat 203.0.113.5)" 204
+expect_eq "plugin download same ip deduped" "$(pdl a.cat 203.0.113.5)" 204
+expect_eq "plugin download other ip" "$(pdl a.cat 203.0.113.6)" 204
+expect_eq "unlisted plugin is not counted" "$(pdl b.dog 203.0.113.5)" 404
+expect_eq "plugin counts" "$(req GET /v1/plugins '')/$(jq -c .downloads "$BODY")" '200/{"a.cat":2}'
+
 echo "likes"
 expect_eq "like needs auth" "$(req PUT "/v1/presets/$ID1/like" '')" 401
 expect_eq "like" "$(req PUT "/v1/presets/$ID1/like" "$TOKEN_BOB")/$(jq .likes "$BODY")" "200/1"

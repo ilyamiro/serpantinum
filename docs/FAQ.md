@@ -259,6 +259,7 @@ The installer menu has an **Uninstall** option. To simply go back to KDE/GNOME, 
 ### 32. What does telemetry collect? Can I turn it off?
 - **Daily ping:** once a day the shell sends one **empty** request that only increments a counter. It carries no ID, version or system info. Turn it off in **Settings → General → Daily ping**.
 - **Installer report:** the installer and updates report version, distro, compositor and hardware model, plus any failed packages, so broken installs can be found. Turn it off with **Anonymous telemetry** in the installer menu.
+- **Install counts:** installing a community preset or marketplace plugin adds one to the number on its page. Only its id is sent.
 - Full details: [Telemetry](/telemetry).
 
 ### 33. Will you add a keybind editor, display settings, VPN toggle, AI chat, Ubuntu support, your own distro…?

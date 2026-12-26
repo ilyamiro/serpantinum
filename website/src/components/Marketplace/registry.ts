@@ -1,5 +1,6 @@
 import {useCallback, useEffect, useState} from 'react';
 import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
+import {apiFetch, usePresetsApi} from '@site/src/components/Presets/api';
 
 export interface Plugin {
   id: string;
@@ -104,4 +105,18 @@ export function useRegistry(): {registry: Registry | null; failed: boolean; retr
   }, [retry]);
 
   return {registry, failed, retry};
+}
+
+export function useDownloads(): Record<string, number> | null {
+  const base = usePresetsApi();
+  const [downloads, setDownloads] = useState<Record<string, number> | null>(null);
+
+  useEffect(() => {
+    apiFetch<{downloads: Record<string, number>}>(base, '/v1/plugins', {auth: false}).then(
+      (data) => setDownloads(data.downloads),
+      () => {},
+    );
+  }, [base]);
+
+  return downloads;
 }

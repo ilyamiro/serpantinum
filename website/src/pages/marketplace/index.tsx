@@ -3,8 +3,9 @@ import BrowserOnly from '@docusaurus/BrowserOnly';
 import Link from '@docusaurus/Link';
 import Layout from '@theme/Layout';
 import LoadFailed from '@site/src/components/Marketplace/LoadFailed';
-import {kindsOf, useRegistry, type Plugin} from '@site/src/components/Marketplace/registry';
+import {kindsOf, useDownloads, useRegistry, type Plugin} from '@site/src/components/Marketplace/registry';
 import own from '@site/src/components/Marketplace/styles.module.css';
+import {formatCount} from '@site/src/components/Presets/api';
 import PresetImage from '@site/src/components/Presets/PresetImage';
 import styles from '@site/src/components/Presets/styles.module.css';
 
@@ -23,7 +24,7 @@ function matches(plugin: Plugin, words: string[]): boolean {
   return words.every((word) => text.includes(word));
 }
 
-function Card({plugin}: {plugin: Plugin}): ReactNode {
+function Card({plugin, downloads}: {plugin: Plugin; downloads?: number}): ReactNode {
   const target = `/marketplace/view?id=${encodeURIComponent(plugin.id)}`;
   return (
     <article className={styles.card}>
@@ -48,7 +49,17 @@ function Card({plugin}: {plugin: Plugin}): ReactNode {
         </div>
         <div className={`${styles.cardMeta} ${own.cardFooter}`}>
           <span>{plugin.authors?.[0] ?? plugin.repo.split('/')[0]}</span>
-          <span>v{plugin.version}</span>
+          <span className={styles.stats}>
+            {downloads !== undefined && (
+              <span title="Installs">
+                <svg viewBox="0 0 24 24" className={styles.statIcon} aria-hidden="true">
+                  <path d="M12 3v12m0 0l-4.5-4.5M12 15l4.5-4.5M5 19h14" />
+                </svg>
+                {formatCount(downloads)}
+              </span>
+            )}
+            <span>v{plugin.version}</span>
+          </span>
         </div>
       </div>
     </article>
@@ -57,6 +68,7 @@ function Card({plugin}: {plugin: Plugin}): ReactNode {
 
 function Browse(): ReactNode {
   const {registry, failed, retry} = useRegistry();
+  const downloads = useDownloads();
   const [params] = useState(() => new URLSearchParams(window.location.search));
   const [query, setQuery] = useState(params.get('q') ?? '');
   const [tag, setTag] = useState(params.get('tag') ?? '');
@@ -122,7 +134,7 @@ function Browse(): ReactNode {
           </div>
         )}
         {shown.map((plugin) => (
-          <Card key={plugin.id} plugin={plugin} />
+          <Card key={plugin.id} plugin={plugin} downloads={downloads ? (downloads[plugin.id] ?? 0) : undefined} />
         ))}
       </div>
     </>

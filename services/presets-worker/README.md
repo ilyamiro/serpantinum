@@ -25,7 +25,7 @@ In `dev`:
 - `LocalStorage` keeps files in the `DEV_FILES` KV namespace and serves them at `/dev-files/...` (same URL shapes as GitHub, rooted at the worker origin).
 - `GET /v1/auth/dev-login?login=<name>[&return=<url>]` creates a fake user (account age 1 year) and a session. It returns 404 outside dev. The login `admin` is an admin (`ADMIN_LOGINS=admin` in `env.dev`).
 - `wrangler dev --test-scheduled` exposes `GET /cdn-cgi/handler/scheduled` to run the hourly cron.
-- Nothing contacts GitHub or Cloudflare, except that an upload naming plugins reads `PLUGIN_REGISTRY` (the e2e script serves its own). The dev script passes throwaway `SESSION_SECRET` and `IP_SALT` with `--var`.
+- Nothing contacts GitHub or Cloudflare, except that an upload naming plugins or a plugin download reads `PLUGIN_REGISTRY` (the e2e script serves its own). The dev script passes throwaway `SESSION_SECRET` and `IP_SALT` with `--var`.
 
 `scripts/e2e-local.sh` applies migrations to a temporary persist dir, starts `wrangler dev` on port 8787 (override with `PORT=`), generates JPEGs with ImageMagick, then exercises auth, upload validation, sanitizing, duplicates, quotas, list/filters, detail, downloads, likes, cron trending, reports, admin, bans, delete and `/dev-files`. It stops the server it started (by process group of the PID it launched) and removes its temp dir.
 
@@ -40,7 +40,7 @@ src/presets.ts          list (cache), suggestions, detail, download, like, repor
 src/comments.ts         comment list, post (cooldown and limits), delete
 src/upload.ts           multipart validation and publish pipeline
 src/safety.ts           sanitize / sanitizeWidgets (imports src/assets/community/allowlist.json), keepPlugins
-src/plugins.ts          plugins of an upload, checked against the marketplace registry
+src/plugins.ts          plugins of an upload, checked against the marketplace registry, and plugin download counts
 src/jpeg.ts             JPEG magic + SOF marker walk
 src/palette.ts          palette validation and color filters
 src/storage.ts          Storage interface, LocalStorage
@@ -62,6 +62,8 @@ Base `/v1`, JSON, CORS for `ALLOWED_ORIGINS`. Auth: `Authorization: Bearer <sess
 | `GET /explore?n=&exclude=` | - | Up to `n` (default 8, max 12) new presets for the slots the site puts after every 2 to 5 cards, at random, on the Trending tab, marked New: under 7 days old, under 30 downloads, outside the first trending page, and shown fewer than 400 times (`presets.exposure`). Picked at random, weighted by the square of the views they have left, so the least shown come first; `exclude` takes ids the page already has. The pool is stored in `snapshots` under `list_version` and rebuilt at most every hour, and kept in the edge cache for 60 s. One request in 4 adds 4 to `exposure` of every pick, behind the per-IP `EXPLORE_LIMITER` (10 per 60 s), so counting costs about 2 rows written per page. Never cached; returns `{ presets }` |
 | `GET /presets/:id?comments=1` | optional | Detail, plus `palette` and `hidden`. Without a token it is the same for everyone (`likedByMe` and `mine` false) and kept in the edge cache for 60 s; uploads, deletes, likes, comments, reports and hide or unhide evict it. `comments=1` adds `commentPage`, the first page of `/comments`, and is sent with `Cache-Control: no-cache`; the site opens a preset with that one request and takes the like state from `/me`. With a token the row is read fresh and `comments` is ignored: the site only does this when the anonymous request returns 404, so owners and admins can open hidden presets |
 | `POST /presets/:id/download` | - | 204, deduped per salted IP (/64 for IPv6) per preset per UTC day |
+| `GET /plugins` | - | `{ downloads: { "<plugin id>": count } }`, only plugins with at least one download |
+| `POST /plugins/:id/download` | - | 204, deduped like preset downloads, 404 unless `PLUGIN_REGISTRY` lists the plugin |
 | `PUT` / `DELETE /presets/:id/like` | yes | `{ likes }` |
 | `POST /presets/:id/report` `{reason}` | yes | 204, hidden at 3 distinct reports, 20 reports per user per day |
 | `GET /presets/:id/comments?before=` | optional | Newest first, 20 per page, `{ comments: [{ id, body, created, author }], next }`. Comments by banned users are left out. Pages are kept in the edge cache for 5 min under `presets.comment_version`, which posting, deleting and banning bump. `presets.comments` holds the visible count (Summary `comments`), kept in step by the same writes and recounted for a banned user's presets, so a hit costs only the preset row read |

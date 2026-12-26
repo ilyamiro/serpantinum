@@ -1073,6 +1073,9 @@ cli_plugin_install() {
     result="$(cli_core_plugins install "$source" --commit "$commit")" || return 1
     id="$(jq -r '.installed.id // empty' <<< "$result")"
     [ -n "$id" ] || return 1
+    if [ "$approved" = true ] && [ -z "$SERPANTINUM_PLUGIN_REGISTRY" ]; then
+        (curl -s -o /dev/null --max-time 15 -X POST "${SERPANTINUM_PRESETS_API:-https://api.serpantinum.dev}/v1/plugins/$id/download" &) >/dev/null 2>&1
+    fi
     cli_plugin_enable_entry "$id"
     cli_plugin_rescan
     echo "$(t "cli.plugin.installed" NAME="$name" VERSION="$version" ID="$id")"
