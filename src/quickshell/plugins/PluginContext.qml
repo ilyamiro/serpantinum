@@ -162,7 +162,7 @@ Scope {
         else console.log(prefix + text);
         let lines = logLines.concat([new Date().toISOString() + " " + level + " " + text]);
         logLines = lines.length > 500 ? lines.slice(lines.length - 500) : lines;
-        flushTimer.restart();
+        flushTimer.start();
     }
 
     function logText() {

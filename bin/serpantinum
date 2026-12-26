@@ -1395,7 +1395,7 @@ cli_plugin_logs() {
         return 1
     fi
     if [ "$follow" = true ]; then
-        tail -f "$file"
+        tail -n +1 -F "$file" 2>/dev/null | awk '/^[0-9-]+T/ { entry = $0; part = 0 } !seen[entry, part++]++ { print; fflush() }'
     else
         cat "$file"
     fi
