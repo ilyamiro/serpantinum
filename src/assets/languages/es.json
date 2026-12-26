@@ -2186,6 +2186,14 @@
     "no_microphones": "Sin micrófonos (instalar PulseAudio)",
     "qr_timeout": "El escaneo caducó o falló.",
     "qr_not_found": "No se encontró ningún código QR.",
+    "recording": {
+      "quality": "Calidad",
+      "medium": "Media",
+      "high": "Alta",
+      "very_high": "Muy alta",
+      "ultra": "Ultra",
+      "frame_rate": "Fotogramas por segundo"
+    },
     "notifications": {
       "screenshot_app_name": "Captura de pantalla",
       "recorder_app_name": "Grabador de pantalla",
@@ -2782,13 +2790,15 @@
       },
       "screenshot": {
         "full": "Capturar al instante el monitor enfocado",
-        "edit": "Abrir la captura en el editor Satty",
+        "edit": "Abrir la superposición de selección con las herramientas de dibujo listas",
         "record": "Iniciar o detener una grabación de pantalla",
         "scan_qr": "Buscar códigos QR en el área seleccionada",
         "ocr": "Copiar el texto del área seleccionada",
         "color_picker": "Abrir el selector de color",
         "geometry": "Área que se capturará",
         "backend": "Backend de grabación",
+        "fps": "Fotogramas por segundo de la grabación",
+        "quality": "Calidad de la grabación",
         "desk_vol": "Volumen del audio del escritorio en las grabaciones",
         "desk_mute": "Silenciar el audio del escritorio en las grabaciones",
         "mic_vol": "Volumen del micrófono en las grabaciones",

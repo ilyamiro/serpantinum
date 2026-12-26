@@ -21,6 +21,8 @@ MIC_VOL="1.0"
 MIC_MUTE="false"
 MIC_DEVICE=""
 VIDEO_BACKEND="gpu-screen-recorder"
+VIDEO_FPS="60"
+VIDEO_QUALITY="very_high"
 TARGET_MON=""
 
 while [[ "$#" -gt 0 ]]; do
@@ -46,10 +48,15 @@ while [[ "$#" -gt 0 ]]; do
         --mic-mute) MIC_MUTE="$2"; shift 2 || shift ;;
         --mic-dev) MIC_DEVICE="$2"; shift 2 || shift ;;
         --backend) VIDEO_BACKEND="$2"; shift 2 || shift ;;
+        --fps) VIDEO_FPS="$2"; shift 2 || shift ;;
+        --quality) VIDEO_QUALITY="$2"; shift 2 || shift ;;
         --monitor) TARGET_MON="$2"; shift 2 || shift ;;
         *) shift ;;
     esac
 done
+
+[[ "$VIDEO_FPS" =~ ^[1-9][0-9]{0,2}$ ]] || VIDEO_FPS="60"
+case "$VIDEO_QUALITY" in medium|high|very_high|ultra) ;; *) VIDEO_QUALITY="very_high" ;; esac
 
 is_zero_volume() {
     [[ "$1" =~ ^-?[0-9]*\.?[0-9]+$ ]] && awk -v v="$1" 'BEGIN { exit !(v + 0 <= 0) }'
@@ -286,7 +293,6 @@ resolve_record_dir() {
 }
 
 REQUIRED_CMDS=("grim" "wl-copy" "quickshell")
-[ "$EDIT_MODE" = true ] && REQUIRED_CMDS+=("satty")
 [ "$SCAN_QR_MODE" = true ] && REQUIRED_CMDS+=("zbarimg" "python3")
 [ "$OCR_MODE" = true ] && REQUIRED_CMDS+=("python3")
 [ "$RECORD_MODE" = true ] && REQUIRED_CMDS+=("pactl")
@@ -415,6 +421,10 @@ add_loopback() {
 
 capture_region() {
     local dst="$1"
+    if [ -s "$SOURCE_IMG" ] && [ -z "$CROP_RECT" ]; then
+        cp "$SOURCE_IMG" "$dst"
+        return
+    fi
     if crop_source "$dst"; then
         return 0
     fi
@@ -573,7 +583,8 @@ if [ -z "$TARGET_MON" ]; then
     TARGET_MON=$(get_active_monitor)
 fi
 
-if [ "$SCAN_QR_MODE" = false ] && [ "$OCR_MODE" = false ] && [ "$RECORD_MODE" = false ] && [ "$FULL_MODE" = false ] && [ -z "$GEOMETRY" ]; then
+if [ "$SCAN_QR_MODE" = false ] && [ "$OCR_MODE" = false ] && [ "$RECORD_MODE" = false ] &&
+    { [ "$EDIT_MODE" = true ] || { [ "$FULL_MODE" = false ] && [ -z "$GEOMETRY" ]; }; }; then
     PREFS="$QS_STATE_SCREENSHOT/audio_prefs"
     if [ -f "$PREFS" ]; then
         IFS=',' read -r QS_DESK_VOL QS_DESK_MUTE QS_MIC_VOL QS_MIC_MUTE QS_MIC_DEV < "$PREFS"
@@ -592,6 +603,11 @@ if [ "$SCAN_QR_MODE" = false ] && [ "$OCR_MODE" = false ] && [ "$RECORD_MODE" = 
 
     if [ "$EDIT_MODE" = true ]; then
         QS_CACHED_MODE="false"
+        if [ -n "$GEOMETRY" ]; then
+            EDIT_MODE="$GEOMETRY"
+        elif [ "$FULL_MODE" = true ]; then
+            EDIT_MODE="full"
+        fi
     fi
 
     if [ "$QS_CACHED_MODE" = "true" ]; then
@@ -715,12 +731,18 @@ if [ "$FULL_MODE" = true ] || [ -n "$GEOMETRY" ]; then
         time=$(date +'%Y-%m-%d-%H%M%S')
         VID_FILENAME="$(unique_path "$RECORD_DIR/Recording_$time.mp4")"
         if [ "$VIDEO_BACKEND" = "wf-recorder" ]; then
-            WF_ARGS=(-f "$VID_FILENAME")
+            WF_ARGS=(-f "$VID_FILENAME" -r "$VIDEO_FPS")
             if [ -n "$GEOMETRY" ]; then
                 WF_ARGS+=(-g "$GEOMETRY")
             elif [ -n "$TARGET_MON" ]; then
                 WF_ARGS+=(-o "$TARGET_MON")
             fi
+
+            case "$VIDEO_QUALITY" in
+                medium) WF_ARGS+=(-p "crf=28") ;;
+                high) WF_ARGS+=(-p "crf=24") ;;
+                ultra) WF_ARGS+=(-p "crf=16") ;;
+            esac
 
             DESK_SOURCE=""
             MIC_SOURCE=""
@@ -762,7 +784,7 @@ if [ "$FULL_MODE" = true ] || [ -n "$GEOMETRY" ]; then
             wf-recorder "${WF_ARGS[@]}" > /dev/null 2>&1 &
             REC_PID=$!
         else
-            GSR_ARGS=(-w "${TARGET_MON:-screen}" -c "mp4" -f "60" -ac "aac")
+            GSR_ARGS=(-w "${TARGET_MON:-screen}" -c "mp4" -f "$VIDEO_FPS" -q "$VIDEO_QUALITY" -ac "aac")
             DESK_DEV=""
             MIC_DEV=""
 
@@ -821,11 +843,7 @@ if [ "$FULL_MODE" = true ] || [ -n "$GEOMETRY" ]; then
     time=$(date +'%Y-%m-%d-%H%M%S')
     FILENAME="$(unique_path "$SAVE_DIR/Screenshot_$time.png")"
 
-    if [ "$EDIT_MODE" = true ]; then
-        GSK_RENDERER=gl satty --filename "$TMP_SCREENSHOT" --output-filename "$FILENAME" --init-tool brush --copy-command "wl-copy --type image/png"
-    else
-        cp "$TMP_SCREENSHOT" "$FILENAME"
-    fi
+    cp "$TMP_SCREENSHOT" "$FILENAME"
     rm -f "$TMP_SCREENSHOT"
     [ -n "$SOURCE_IMG" ] && rm -f "$SOURCE_IMG"
 

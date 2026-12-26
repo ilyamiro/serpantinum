@@ -2185,6 +2185,14 @@
     "no_microphones": "No microphones (install pulseaudio)",
     "qr_timeout": "Scan timed out or failed.",
     "qr_not_found": "No QR code found.",
+    "recording": {
+      "quality": "Quality",
+      "medium": "Medium",
+      "high": "High",
+      "very_high": "Very high",
+      "ultra": "Ultra",
+      "frame_rate": "Frame rate"
+    },
     "notifications": {
       "screenshot_app_name": "Screenshot",
       "recorder_app_name": "Screen recorder",
@@ -2781,13 +2789,15 @@
       },
       "screenshot": {
         "full": "Capture the focused monitor right away",
-        "edit": "Open the capture in the Satty editor",
+        "edit": "Open the overlay with the drawing tools ready",
         "record": "Start or stop a screen recording",
         "scan_qr": "Scan the selected area for QR codes",
         "ocr": "Copy the text in the selected area",
         "color_picker": "Open the color picker",
         "geometry": "Area to capture",
         "backend": "Recording backend",
+        "fps": "Recording frame rate",
+        "quality": "Recording quality",
         "desk_vol": "Desktop audio volume in recordings",
         "desk_mute": "Mute desktop audio in recordings",
         "mic_vol": "Microphone volume in recordings",

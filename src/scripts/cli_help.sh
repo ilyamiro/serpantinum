@@ -251,6 +251,8 @@ cli.scripts.screenshot
 --geometry <X,Y WxH>	cli.help.screenshot.geometry
 --monitor <name>	cli.help.monitor
 --backend <gpu-screen-recorder|wf-recorder>	cli.help.screenshot.backend
+--fps <number>	cli.help.screenshot.fps
+--quality <medium|high|very_high|ultra>	cli.help.screenshot.quality
 --desk-vol <0.0-1.0>	cli.help.screenshot.desk_vol
 --desk-mute <true|false>	cli.help.screenshot.desk_mute
 --mic-vol <0.0-1.0>	cli.help.screenshot.mic_vol

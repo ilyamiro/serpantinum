@@ -2185,6 +2185,14 @@
     "no_microphones": "Không tìm thấy micro (hãy cài pulseaudio)",
     "qr_timeout": "Quét hết thời gian hoặc thất bại.",
     "qr_not_found": "Không tìm thấy mã QR nào.",
+    "recording": {
+      "quality": "Chất lượng",
+      "medium": "Trung bình",
+      "high": "Cao",
+      "very_high": "Rất cao",
+      "ultra": "Siêu cao",
+      "frame_rate": "Tốc độ khung hình"
+    },
     "notifications": {
       "screenshot_app_name": "Chụp màn hình",
       "recorder_app_name": "Trình ghi màn hình",
@@ -2781,13 +2789,15 @@
       },
       "screenshot": {
         "full": "Chụp ngay màn hình đang được chọn",
-        "edit": "Mở ảnh chụp trong trình chỉnh sửa Satty",
+        "edit": "Mở lớp phủ chọn vùng với các công cụ vẽ sẵn sàng",
         "record": "Bắt đầu hoặc dừng quay màn hình",
         "scan_qr": "Quét mã QR trong vùng đã chọn",
         "ocr": "Sao chép văn bản trong vùng đã chọn",
         "color_picker": "Mở trình chọn màu",
         "geometry": "Vùng cần chụp",
         "backend": "Backend quay",
+        "fps": "Tốc độ khung hình khi quay",
+        "quality": "Chất lượng quay",
         "desk_vol": "Âm lượng âm thanh màn hình trong bản quay",
         "desk_mute": "Tắt âm thanh màn hình trong bản quay",
         "mic_vol": "Âm lượng micrô trong bản quay",

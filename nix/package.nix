@@ -22,7 +22,6 @@
 , pciutils
 , playerctl
 , power-profiles-daemon
-, satty
 , util-linux
 , wf-recorder
 , wireplumber
@@ -60,7 +59,6 @@ let
     playerctl
     power-profiles-daemon
     python3
-    satty
     util-linux
     wf-recorder
     wireplumber

@@ -428,6 +428,14 @@
     "no_microphones": "マイクがありません (PulseAudioをインストールしてください)",
     "qr_timeout": "スキャンがタイムアウトしたか、失敗しました。",
     "qr_not_found": "QRコードが見つかりません。",
+    "recording": {
+      "quality": "画質",
+      "medium": "中",
+      "high": "高",
+      "very_high": "最高",
+      "ultra": "ウルトラ",
+      "frame_rate": "フレームレート"
+    },
     "notifications": {
       "screenshot_app_name": "スクリーンショット",
       "recorder_app_name": "画面録画",
@@ -1024,13 +1032,15 @@
       },
       "screenshot": {
         "full": "フォーカス中のモニターをすぐにキャプチャ",
-        "edit": "キャプチャを Satty エディターで開く",
+        "edit": "描画ツールを有効にして選択オーバーレイを開く",
         "record": "画面録画を開始または停止",
         "scan_qr": "選択範囲の QR コードを読み取る",
         "ocr": "選択範囲のテキストをコピー",
         "color_picker": "カラーピッカーを開く",
         "geometry": "キャプチャする範囲",
         "backend": "録画のバックエンド",
+        "fps": "録画のフレームレート",
+        "quality": "録画の画質",
         "desk_vol": "録画中のデスクトップ音声の音量",
         "desk_mute": "録画中のデスクトップ音声をミュート",
         "mic_vol": "録画中のマイク音量",

@@ -2185,6 +2185,14 @@
     "no_microphones": "Mikrofon yoxdur (pulseaudio quraşdırın)",
     "qr_timeout": "Kodun oxunması üçün ayrılan vaxt bitdi və ya kodu oxumaq mümkün olmadı.",
     "qr_not_found": "QR kod tapılmadı.",
+    "recording": {
+      "quality": "Keyfiyyət",
+      "medium": "Orta",
+      "high": "Yüksək",
+      "very_high": "Çox yüksək",
+      "ultra": "Ultra",
+      "frame_rate": "Kadr tezliyi"
+    },
     "notifications": {
       "screenshot_app_name": "Ekran şəkli",
       "recorder_app_name": "Ekrandan video çəkmə aləti",
@@ -2781,13 +2789,15 @@
       },
       "screenshot": {
         "full": "Fokusdakı monitoru dərhal çək",
-        "edit": "Çəkilişi Satty redaktorunda aç",
+        "edit": "Seçim pəncərəsini rəsm alətləri hazır halda aç",
         "record": "Ekran yazısını başlat və ya dayandır",
         "scan_qr": "Seçilmiş sahədə QR kod axtar",
         "ocr": "Seçilmiş sahədəki mətni kopyala",
         "color_picker": "Rəng seçicini aç",
         "geometry": "Çəkiləcək sahə",
         "backend": "Yazı arxa ucu",
+        "fps": "Yazının kadr tezliyi",
+        "quality": "Yazının keyfiyyəti",
         "desk_vol": "Yazılarda iş masası səsinin səviyyəsi",
         "desk_mute": "Yazılarda iş masası səsini söndür",
         "mic_vol": "Yazılarda mikrofon səviyyəsi",

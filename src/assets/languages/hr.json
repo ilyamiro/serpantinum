@@ -2185,6 +2185,14 @@
     "no_microphones": "Nema mikrofona (instalirajte pulseaudio)",
     "qr_timeout": "Skeniranje je isteklo ili nije uspjelo.",
     "qr_not_found": "QR kod nije pronađen.",
+    "recording": {
+      "quality": "Kvaliteta",
+      "medium": "Srednja",
+      "high": "Visoka",
+      "very_high": "Vrlo visoka",
+      "ultra": "Ultra",
+      "frame_rate": "Broj sličica u sekundi"
+    },
     "notifications": {
       "screenshot_app_name": "Snimka zaslona",
       "recorder_app_name": "Snimač zaslona",
@@ -2781,13 +2789,15 @@
       },
       "screenshot": {
         "full": "Odmah snimi monitor u fokusu",
-        "edit": "Otvori snimku u uređivaču Satty",
+        "edit": "Otvori prekrivač za odabir sa spremnim alatima za crtanje",
         "record": "Pokreni ili zaustavi snimanje zaslona",
         "scan_qr": "Traži QR kodove u odabranom području",
         "ocr": "Kopiraj tekst iz odabranog područja",
         "color_picker": "Otvori birač boja",
         "geometry": "Područje za snimanje",
         "backend": "Pozadinski sustav snimanja",
+        "fps": "Broj sličica u sekundi snimke",
+        "quality": "Kvaliteta snimke",
         "desk_vol": "Glasnoća zvuka radne površine u snimkama",
         "desk_mute": "Utišaj zvuk radne površine u snimkama",
         "mic_vol": "Glasnoća mikrofona u snimkama",

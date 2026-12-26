@@ -2185,6 +2185,14 @@
     "no_microphones": "Mikrofon yok (pulseaudio yükleyin)",
     "qr_timeout": "Tarama zaman aşımına uğradı veya başarısız oldu.",
     "qr_not_found": "QR kodu bulunamadı.",
+    "recording": {
+      "quality": "Kalite",
+      "medium": "Orta",
+      "high": "Yüksek",
+      "very_high": "Çok yüksek",
+      "ultra": "Ultra",
+      "frame_rate": "Kare hızı"
+    },
     "notifications": {
       "screenshot_app_name": "Ekran görüntüsü",
       "recorder_app_name": "Ekran kaydedici",
@@ -2781,13 +2789,15 @@
       },
       "screenshot": {
         "full": "Odaktaki monitörü hemen yakala",
-        "edit": "Yakalamayı Satty düzenleyicisinde aç",
+        "edit": "Seçim ekranını çizim araçları hazır şekilde aç",
         "record": "Ekran kaydını başlat veya durdur",
         "scan_qr": "Seçili alanda QR kodu ara",
         "ocr": "Seçili alandaki metni kopyala",
         "color_picker": "Renk seçiciyi aç",
         "geometry": "Yakalanacak alan",
         "backend": "Kayıt arka ucu",
+        "fps": "Kayıt kare hızı",
+        "quality": "Kayıt kalitesi",
         "desk_vol": "Kayıtlarda masaüstü sesinin düzeyi",
         "desk_mute": "Kayıtlarda masaüstü sesini kapat",
         "mic_vol": "Kayıtlarda mikrofon düzeyi",

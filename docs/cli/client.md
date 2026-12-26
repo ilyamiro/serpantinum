@@ -251,7 +251,7 @@ Captures screen images, records video, or decodes QR codes:
 
 - `serpantinum screenshot`: Open interactive selection and recording overlay.
 - `serpantinum screenshot --full`: Capture focused monitor immediately.
-- `serpantinum screenshot --edit`: Open screenshot in Satty image editor.
+- `serpantinum screenshot --edit`: Open the overlay with the drawing tools ready. Add `--full` to start with the whole monitor selected.
 - `serpantinum screenshot --record`: Toggle screen video recording (start or stop).
 - `serpantinum screenshot --scan-qr`: Scan selected region for QR codes.
 - `serpantinum screenshot --ocr`: Copy the text in the selected region.
@@ -259,6 +259,8 @@ Captures screen images, records video, or decodes QR codes:
 - `serpantinum screenshot --geometry <X,Y WxH>`: Set capture crop region.
 - `serpantinum screenshot --monitor <name>`: Set target monitor output.
 - `serpantinum screenshot --backend <gpu-screen-recorder|wf-recorder>`: Set recording backend.
+- `serpantinum screenshot --fps <number>`: Set recording frame rate (default `60`).
+- `serpantinum screenshot --quality <medium|high|very_high|ultra>`: Set recording quality (default `very_high`).
 - `serpantinum screenshot --desk-vol <0.0-1.0>`: Set desktop audio volume multiplier.
 - `serpantinum screenshot --desk-mute <true|false>`: Mute desktop audio in recording.
 - `serpantinum screenshot --mic-vol <0.0-1.0>`: Set microphone audio volume multiplier.

@@ -2186,6 +2186,14 @@
     "no_microphones": "Keine Mikrofone (PulseAudio installieren)",
     "qr_timeout": "Scan abgelaufen oder fehlgeschlagen.",
     "qr_not_found": "Kein QR-Code gefunden.",
+    "recording": {
+      "quality": "Qualität",
+      "medium": "Mittel",
+      "high": "Hoch",
+      "very_high": "Sehr hoch",
+      "ultra": "Ultra",
+      "frame_rate": "Bildrate"
+    },
     "notifications": {
       "screenshot_app_name": "Screenshot",
       "recorder_app_name": "Bildschirmaufnahme",
@@ -2782,13 +2790,15 @@
       },
       "screenshot": {
         "full": "Den fokussierten Monitor sofort aufnehmen",
-        "edit": "Die Aufnahme im Satty-Editor öffnen",
+        "edit": "Das Auswahl-Overlay mit aktivierten Zeichenwerkzeugen öffnen",
         "record": "Eine Bildschirmaufnahme starten oder beenden",
         "scan_qr": "Den gewählten Bereich nach QR-Codes durchsuchen",
         "ocr": "Den Text im gewählten Bereich kopieren",
         "color_picker": "Die Farbpipette öffnen",
         "geometry": "Aufzunehmender Bereich",
         "backend": "Aufnahme-Backend",
+        "fps": "Bildrate der Aufnahme",
+        "quality": "Qualität der Aufnahme",
         "desk_vol": "Lautstärke des Desktop-Tons in Aufnahmen",
         "desk_mute": "Desktop-Ton in Aufnahmen stummschalten",
         "mic_vol": "Mikrofonlautstärke in Aufnahmen",

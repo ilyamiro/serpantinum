@@ -2185,6 +2185,14 @@
     "no_microphones": "Geen microfoons (installeer pulseaudio)",
     "qr_timeout": "Scannen is verlopen of mislukt.",
     "qr_not_found": "Geen QR-code gevonden.",
+    "recording": {
+      "quality": "Kwaliteit",
+      "medium": "Gemiddeld",
+      "high": "Hoog",
+      "very_high": "Zeer hoog",
+      "ultra": "Ultra",
+      "frame_rate": "Framesnelheid"
+    },
     "notifications": {
       "screenshot_app_name": "Schermafbeelding",
       "recorder_app_name": "Schermrecorder",
@@ -2781,13 +2789,15 @@
       },
       "screenshot": {
         "full": "De actieve monitor meteen vastleggen",
-        "edit": "De opname openen in de Satty-editor",
+        "edit": "De selectie-overlay openen met de tekengereedschappen gereed",
         "record": "Een schermopname starten of stoppen",
         "scan_qr": "Het gekozen gebied scannen op QR-codes",
         "ocr": "De tekst in het gekozen gebied kopiëren",
         "color_picker": "De kleurkiezer openen",
         "geometry": "Vast te leggen gebied",
         "backend": "Opname-backend",
+        "fps": "Framesnelheid van de opname",
+        "quality": "Kwaliteit van de opname",
         "desk_vol": "Volume van bureaubladgeluid in opnames",
         "desk_mute": "Bureaubladgeluid dempen in opnames",
         "mic_vol": "Microfoonvolume in opnames",

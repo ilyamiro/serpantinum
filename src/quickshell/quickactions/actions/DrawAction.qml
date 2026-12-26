@@ -125,6 +125,8 @@ Item {
         id: palettesFile
         path: Caching.getStateDir("quickactions") + "/palettes.json"
         printErrors: false
+        watchChanges: true
+        onFileChanged: reload()
         onLoaded: {
             try {
                 let parsed = text().trim() !== "" ? JSON.parse(text()) : null;

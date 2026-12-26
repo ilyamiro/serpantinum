@@ -2185,6 +2185,14 @@
     "no_microphones": "마이크 없음 (pulseaudio를 설치하세요)",
     "qr_timeout": "스캔 시간이 초과되었거나 실패했습니다.",
     "qr_not_found": "QR 코드를 찾을 수 없습니다.",
+    "recording": {
+      "quality": "화질",
+      "medium": "보통",
+      "high": "높음",
+      "very_high": "매우 높음",
+      "ultra": "울트라",
+      "frame_rate": "프레임 속도"
+    },
     "notifications": {
       "screenshot_app_name": "스크린샷",
       "recorder_app_name": "화면 녹화",
@@ -2781,13 +2789,15 @@
       },
       "screenshot": {
         "full": "포커스된 모니터를 바로 캡처",
-        "edit": "캡처를 Satty 편집기로 열기",
+        "edit": "그리기 도구를 준비한 상태로 선택 오버레이 열기",
         "record": "화면 녹화 시작 또는 중지",
         "scan_qr": "선택 영역에서 QR 코드 스캔",
         "ocr": "선택 영역의 텍스트 복사",
         "color_picker": "색상 선택기 열기",
         "geometry": "캡처할 영역",
         "backend": "녹화 백엔드",
+        "fps": "녹화 프레임 속도",
+        "quality": "녹화 화질",
         "desk_vol": "녹화 시 데스크톱 오디오 볼륨",
         "desk_mute": "녹화 시 데스크톱 오디오 음소거",
         "mic_vol": "녹화 시 마이크 볼륨",
