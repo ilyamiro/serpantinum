@@ -111,7 +111,7 @@ Shows the [permissions](./Permissions.md) a plugin asks for, or switches one off
 
 ## Control
 
-These talk to the running shell. The plugin must be on. They print `ok`, the plugin's answer, or a line that starts with `error:`. Such an answer still exits with `0`, so read the text in scripts.
+These talk to the running shell. The plugin must be on. They print `ok` or the plugin's answer. An answer that starts with `error:` goes to the error output and gives exit code `1`.
 
 ### `ipc`
 

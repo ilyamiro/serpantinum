@@ -123,7 +123,7 @@ Each argument is read as JSON if it can be, otherwise as a string. `5` is a numb
 
 Keep arguments under 16 KB and answers under 64 KB. Larger ones can hang or fail. For more data, pass the path of a file.
 
-An exception prints `error: <message>`. A missing method prints `error: unknown method`.
+An exception prints `error: <message>`. A missing method prints `error: unknown method`. From `serpantinum plugin ipc`, any answer that starts with `error:` gives exit code `1`, so a method of yours can report a failure the same way.
 
 Only functions declared inside an `Ipc` object can be called. Names that start with `_` or `on`, or end in `Changed`, are not listed. With several `Ipc` objects, the first one that has the function answers.
 

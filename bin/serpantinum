@@ -1268,17 +1268,28 @@ cli_plugin_permissions() {
     esac
 }
 
+cli_plugin_call() {
+    local out
+    ensure_daemon
+    out="$(quickshell -p "$MAIN_QML" ipc call plugins "$@")" || return 1
+    if [[ "$out" == "error:"* ]]; then
+        printf '%s\n' "$out" >&2
+        return 1
+    fi
+    printf '%s\n' "$out"
+}
+
 cli_plugin_ipc() {
     local id="$1"
     [ -n "$id" ] || cli_usage "plugin ipc <id> [<method> [args...]]"
     shift
     if [ $# -eq 0 ]; then
-        cli_ipc plugins list "$id"
+        cli_plugin_call list "$id"
         return $?
     fi
     local method="$1"
     shift
-    cli_ipc plugins call "$id" "$method" "$(jq -cn '{args: $ARGS.positional}' --args -- "$@")"
+    cli_plugin_call call "$id" "$method" "$(jq -cn '{args: $ARGS.positional}' --args -- "$@")"
 }
 
 cli_plugin_window() {
@@ -1288,7 +1299,7 @@ cli_plugin_window() {
         *) cli_usage "plugin window <id> <window> <open|close|toggle>" ;;
     esac
     [ -n "$id" ] && [ -n "$win" ] || cli_usage "plugin window <id> <window> <open|close|toggle>"
-    cli_ipc plugins window "$id" "$win" "$action"
+    cli_plugin_call window "$id" "$win" "$action"
 }
 
 cli_plugin_popup() {
@@ -1298,7 +1309,7 @@ cli_plugin_popup() {
         *) cli_usage "plugin popup <id> <popup> <open|close|toggle>" ;;
     esac
     [ -n "$id" ] && [ -n "$name" ] || cli_usage "plugin popup <id> <popup> <open|close|toggle>"
-    cli_ipc plugins popup "$id" "$name" "$action"
+    cli_plugin_call popup "$id" "$name" "$action"
 }
 
 cli_plugin_link() {
@@ -1324,9 +1335,12 @@ cli_plugin_unlink() {
 cli_plugin_validate() {
     local dir="$1" out rc
     [ -n "$dir" ] || cli_usage "plugin validate <dir>"
-    out="$(cli_core_plugins validate "$dir")"
+    out="$(cli_core_plugins validate "$dir" 2>/dev/null)"
     rc=$?
-    [ -n "$out" ] || return 1
+    if [ -z "$out" ]; then
+        cli_core_plugins validate "$dir"
+        return 1
+    fi
     if [ "$(jq -r '.ok' <<< "$out")" = "true" ]; then
         echo "$(t "cli.plugin.valid" ID="$(jq -r '.manifest.id' <<< "$out")" VERSION="$(jq -r '.manifest.version' <<< "$out")")"
     else
