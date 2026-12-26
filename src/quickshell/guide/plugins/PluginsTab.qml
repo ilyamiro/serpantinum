@@ -133,13 +133,23 @@ GuideTab {
     }
 
     function pick(id) {
-        deselected = selectedId === id;
-        if (deselected) {
-            detailsScroll.stop();
-            return;
-        }
+        let hide = selectedId === id;
         pickedId = id;
-        Qt.callLater(showDetails);
+        deselected = hide;
+        detailsHide.stop();
+        if (hide) {
+            hideDetails();
+        } else {
+            pluginDetails.reveal = 1;
+            Qt.callLater(showDetails);
+        }
+    }
+
+    function hideDetails() {
+        detailsScroll.stop();
+        let remaining = pluginsFlick.contentHeight - pluginDetails.height - pluginsCol.spacing;
+        hideScroll.to = Math.max(0, Math.min(pluginsFlick.contentY, remaining - pluginsFlick.height));
+        detailsHide.start();
     }
 
     function showDetails() {
@@ -154,6 +164,26 @@ GuideTab {
         property: "contentY"
         duration: 250
         easing.type: Easing.OutCubic
+    }
+
+    ParallelAnimation {
+        id: detailsHide
+
+        NumberAnimation {
+            id: hideScroll
+            target: pluginsFlick
+            property: "contentY"
+            duration: 250
+            easing.type: Easing.OutCubic
+        }
+
+        NumberAnimation {
+            target: pluginDetails
+            property: "reveal"
+            to: 0
+            duration: 250
+            easing.type: Easing.OutCubic
+        }
     }
 
     function dismissError() {
@@ -546,10 +576,14 @@ GuideTab {
 
             PluginDetails {
                 id: pluginDetails
+                property real reveal: 1
                 Layout.fillWidth: true
-                visible: pluginsTabRoot.selectedId !== ""
+                Layout.preferredHeight: implicitHeight * reveal
+                Layout.bottomMargin: -pluginsCol.spacing * (1 - reveal)
+                visible: reveal > 0 && pluginId !== ""
+                clip: reveal < 1
                 rootObj: pluginsTabRoot.rootObj
-                pluginId: pluginsTabRoot.selectedId
+                pluginId: pluginsTabRoot.deselected ? pluginsTabRoot.pickedId : pluginsTabRoot.selectedId
                 hasUpdate: info !== null && pluginsTabRoot.hasUpdate(info)
                 onUpdateRequested: pluginsTabRoot.runUpdate(pluginId)
             }
