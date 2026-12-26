@@ -305,7 +305,8 @@ def revoke(registry, argument):
     registry["plugins"] = [p for p in registry["plugins"] if p["id"] != plugin or (commit and p["commit"] != commit)]
     now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     registry["revoked"].append({"id": plugin, "commit": commit, "reason": reason, "at": now})
-    return f"revoke {plugin}", f"{code(plugin)} is revoked. It stops loading for everyone who has it once their shell refreshes the marketplace.", True
+    what, who = (f"{code(plugin)} at {code(commit)}", "has this version") if commit else (code(plugin), "has it")
+    return f"revoke {plugin}", f"{what} is revoked. It stops loading for everyone who {who} once their shell refreshes the marketplace.", True
 
 
 def push(message):

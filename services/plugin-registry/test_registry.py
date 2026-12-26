@@ -50,7 +50,8 @@ class Commands(unittest.TestCase):
         registry.revoke(data, "a.b steals things")
         self.assertEqual([p["id"] for p in data["plugins"]], ["c.d"])
         self.assertEqual((data["revoked"][0]["commit"], data["revoked"][0]["reason"]), (None, "steals things"))
-        registry.revoke(data, "c.d@" + "3" * 40 + " old version")
+        _, reply, _ = registry.revoke(data, "c.d@" + "3" * 40 + " old version")
+        self.assertIn("`c.d` at `" + "3" * 40 + "` is revoked", reply)
         self.assertEqual([p["id"] for p in data["plugins"]], ["c.d"])
         for text in ("c.d", "c.dd a typo"):
             with self.assertRaises(registry.Refused):
