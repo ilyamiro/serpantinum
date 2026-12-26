@@ -23,7 +23,9 @@ GuideTab {
     property string filterQuery: ""
     property bool updatesChecked: false
     property string pickedId: ""
+    property bool deselected: false
     readonly property string selectedId: {
+        if (deselected) return "";
         let ids = filteredPlugins.map(info => info.id);
         return ids.indexOf(pickedId) >= 0 ? pickedId : (ids[0] || "");
     }
@@ -131,6 +133,11 @@ GuideTab {
     }
 
     function pick(id) {
+        deselected = selectedId === id;
+        if (deselected) {
+            detailsScroll.stop();
+            return;
+        }
         pickedId = id;
         Qt.callLater(showDetails);
     }
