@@ -204,11 +204,9 @@ ShellOverlayWindow {
     Connections {
         target: Config
         function onSettingsLoaded() {
-            if (launcherWindow.isVisible) {
-                LauncherController.hide();
-            }
             let nextJson = JSON.stringify((Config.rawSettings && Config.rawSettings.launcher) ? Config.rawSettings.launcher : null);
             if (nextJson !== launcherWindow._lastLauncherConfigJson) {
+                if (launcherWindow.isVisible) LauncherController.hide();
                 launcherWindow._lastLauncherConfigJson = nextJson;
                 launcherWindow.configRevision++;
             }
@@ -926,7 +924,7 @@ ShellOverlayWindow {
         try {
             for (let i = 0; i < items.length && rows.length < pluginLimit; i++) {
                 let item = items[i];
-                if (!item) continue;
+                if (!item || !item.title) continue;
                 let icon = String(item.iconPath || item.icon || "");
                 let glyph = !item.iconPath && icon !== "" && !/^[A-Za-z0-9_.\/-]+$/.test(icon);
                 let payload = provider.key + " " + (item.id !== undefined && item.id !== null ? item.id : i);

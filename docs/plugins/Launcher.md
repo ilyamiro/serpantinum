@@ -21,7 +21,7 @@ Your plugin can answer what the user types in the launcher, or add a tab of its 
 | --- | --- | --- |
 | `id` | yes | Lowercase letters, digits, `_` or `-`. |
 | `file` | yes | The QML file. |
-| `prefix` | no | Typing it shows only your results. |
+| `prefix` | no | Typing it in the Applications tab shows only your results. |
 | `global` | no | Also answer searches without the prefix. |
 | `tab` | no | `true` adds a tab named `name` that shows only your results. |
 | `placeholder` | no | The hint in the empty search field while your tab is open. |
