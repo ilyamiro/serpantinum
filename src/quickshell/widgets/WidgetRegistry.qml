@@ -129,6 +129,30 @@ QtObject {
         else loader.setSource(url, props);
     }
 
+    function loadImagesInBackground(type, face) {
+        let changed = [];
+        if (!isPluginType(type) || !face) return changed;
+        let pending = [face];
+        while (pending.length > 0) {
+            let item = pending.pop();
+            if (item.asynchronous === false && item.retainWhileLoading !== undefined) {
+                changed.push({ image: item, retain: item.retainWhileLoading });
+                item.asynchronous = true;
+                item.retainWhileLoading = true;
+            }
+            for (let i = 0; i < item.children.length; i++) pending.push(item.children[i]);
+        }
+        return changed;
+    }
+
+    function restoreImageLoading(changed) {
+        for (let entry of changed) {
+            if (!entry.image || entry.image.asynchronous === undefined) continue;
+            entry.image.asynchronous = false;
+            entry.image.retainWhileLoading = entry.retain;
+        }
+    }
+
     readonly property var builtinTypes: ({
         "visualizer": {
             name: I18n.t("widgets.types.visualizer"),

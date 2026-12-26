@@ -51,6 +51,14 @@ Item {
     }
 
     property bool isRedacting: false
+    property var _backgroundImages: []
+
+    function updateImageLoading() {
+        WidgetRegistry.restoreImageLoading(root._backgroundImages);
+        root._backgroundImages = root.isRedacting ? WidgetRegistry.loadImagesInBackground(root.wType, faceLoader.item) : [];
+    }
+
+    onIsRedactingChanged: updateImageLoading()
     property bool initialized: false
 
     property bool wantsKeyboardFocus: false
@@ -148,6 +156,7 @@ Item {
                 }
             }
             root.applyVariantAndCustomProps();
+            root.updateImageLoading();
             root.updateEffectiveSize();
         }
     }

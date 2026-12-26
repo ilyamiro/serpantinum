@@ -73,9 +73,11 @@ Item {
     property bool previewSettled: false
 
     property var _cachedOtherBoxes: null
+    property var _backgroundImages: []
 
     function startResize() {
         widgetProxy.resizing = true;
+        widgetProxy._backgroundImages = WidgetRegistry.loadImagesInBackground(widgetProxy.wType, preview.item);
         widgetProxy.bringToFront();
         widgetProxy._cachedOtherBoxes = redactorMode.otherBoxes(widgetProxy);
         widgetProxy.resizeStartW = model.wWidth;
@@ -86,6 +88,8 @@ Item {
 
     function finishResize() {
         widgetProxy.resizing = false;
+        WidgetRegistry.restoreImageLoading(widgetProxy._backgroundImages);
+        widgetProxy._backgroundImages = [];
         widgetProxy._cachedOtherBoxes = null;
         widgetProxy.finalizeSync();
     }
