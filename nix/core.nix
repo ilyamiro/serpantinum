@@ -2,6 +2,7 @@
 , rustPlatform
 , sqlite
 , fetchFromGitHub
+, gitMinimal
 }:
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "serpantinum-core";
@@ -15,6 +16,8 @@ rustPlatform.buildRustPackage (finalAttrs: {
   };
 
   buildInputs = [ sqlite ];
+
+  nativeCheckInputs = [ gitMinimal ];
 
   cargoHash = "sha256-LVUVpNikCPEoLxoQuWcUWNUC+ADBl8qN5J6GjhoEVlw=";
 
