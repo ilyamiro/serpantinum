@@ -74,8 +74,10 @@ GridLayout {
             RowLayout {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
+                Layout.leftMargin: -rootObj.s(4)
+                Layout.rightMargin: -rootObj.s(4)
                 uniformCellSizes: true
-                spacing: rootObj.s(8)
+                spacing: 0
 
                 Repeater {
                     model: middleSection.tab.weekListModel
@@ -83,8 +85,8 @@ GridLayout {
                         id: barCol
                         readonly property bool isFuture: model.dateStr > middleSection.tab.todayIso
                         readonly property bool highlighted: barMa.containsMouse || barCol.activeFocus
-                        readonly property bool lit: weekCard.hovered === index || (weekCard.hovered < 0 && model.total > 0)
-                        readonly property color barColor: lit ? ThemeBackend.mauve : ThemeBackend.surface2
+                        readonly property bool lit: highlighted || (model.isTarget && model.total > 0)
+                        readonly property color barColor: lit ? ThemeBackend.mauve : (model.total > 0 ? Qt.alpha(ThemeBackend.mauve, 0.45) : ThemeBackend.surface2)
 
                         Layout.fillHeight: true
                         Layout.fillWidth: true
@@ -115,7 +117,10 @@ GridLayout {
                             anchors.top: parent.top
                             anchors.bottom: dayLbl.top
                             anchors.bottomMargin: rootObj.s(6)
-                            width: parent.width
+                            anchors.left: parent.left
+                            anchors.right: parent.right
+                            anchors.leftMargin: rootObj.s(4)
+                            anchors.rightMargin: rootObj.s(4)
 
                             Rectangle {
                                 id: bar
@@ -132,7 +137,7 @@ GridLayout {
                                     id: weekBarGlass
                                     anchors.fill: parent
                                     radius: parent.radius
-                                    forceClear: barCol.lit
+                                    forceClear: barCol.lit || model.total > 0
                                     tintColor: barCol.barColor
                                     tintAmount: barCol.lit ? 0.6 : 0.22
                                     tintStrength: 1.0
