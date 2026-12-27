@@ -17,6 +17,7 @@ GuideTab {
     readonly property color textSub: ThemeBackend.subtext0
     readonly property color textDim: ThemeBackend.subtext0
     readonly property color textAccent: ThemeBackend.mauve
+    readonly property color barHover: Qt.alpha(ThemeBackend.mauve, 0.7)
 
     readonly property var monthNames: [
         I18n.t("guide.wellbeing.months.january"),
@@ -720,6 +721,23 @@ GuideTab {
     function formatTooltipTime(secs) {
         if (secs > 0 && secs < 60) return "<" + I18n.t("guide.wellbeing.time_m", { "m": 1 });
         return formatTimeList(secs);
+    }
+
+    function formatHalfHourMark(slotIndex) {
+        let totalMins = slotIndex * 30;
+        let h = Math.floor(totalMins / 60) % 24;
+        let m = totalMins % 60;
+        if (DateTime.is12Hour) {
+            let ampm = h >= 12 ? I18n.t("guide.wellbeing.pm") : I18n.t("guide.wellbeing.am");
+            let h12 = h % 12;
+            let hh = h12 ? h12 : 12;
+            return m === 0 ? (hh + " " + ampm) : (hh + ":" + String(m).padStart(2, "0") + " " + ampm);
+        }
+        return String(h).padStart(2, "0") + ":" + String(m).padStart(2, "0");
+    }
+
+    function formatHalfHourRange(slotIndex) {
+        return formatHalfHourMark(slotIndex) + " - " + formatHalfHourMark(slotIndex + 1);
     }
 
     readonly property bool shortcutsActive: tabRoot.visible

@@ -282,6 +282,8 @@ Item {
                 radius: ThemeBackend.borderRadius
                 color: gf7.active ? "transparent" : Qt.alpha(ThemeBackend.surface0, 0.4)
 
+                property int hoverSlot: -1
+
                 GlassFill {
                     id: gf7
                     anchors.fill: parent
@@ -312,7 +314,9 @@ Item {
                             font.weight: Font.DemiBold
                             font.pixelSize: rootObj.s(13)
                             color: bottomPanel.tab.textMain
-                            text: I18n.t("guide.wellbeing.daily_usage")
+                            text: appChartCard.hoverSlot >= 0
+                                ? bottomPanel.tab.formatHalfHourRange(appChartCard.hoverSlot)
+                                : I18n.t("guide.wellbeing.daily_usage")
                         }
 
                         Text {
@@ -321,7 +325,9 @@ Item {
                             font.pixelSize: rootObj.s(13)
                             font.features: ({ "tnum": 1 })
                             color: bottomPanel.tab.textMain
-                            text: bottomPanel.tab.formatTooltipTime(bottomPanel.tab.totalSeconds)
+                            text: bottomPanel.tab.formatTooltipTime(appChartCard.hoverSlot >= 0
+                                ? (bottomPanel.tab.hourlyData[appChartCard.hoverSlot] || 0)
+                                : bottomPanel.tab.totalSeconds)
                         }
                     }
 
@@ -343,7 +349,8 @@ Item {
 
                                     readonly property real hourValue: bottomPanel.tab.hourlyData[index] || 0
                                     readonly property real fill: hourValue > 0 ? (hourValue / Math.max(bottomPanel.tab.maxHourlyTotal, 1)) : 0
-                                    readonly property color barColor: hourValue > 0 ? ThemeBackend.mauve : ThemeBackend.surface1
+                                    readonly property bool hovered: appChartCard.hoverSlot === index
+                                    readonly property color barColor: hovered ? bottomPanel.tab.barHover : (hourValue > 0 ? ThemeBackend.mauve : ThemeBackend.surface1)
 
                                     Rectangle {
                                         anchors.bottom: parent.bottom
@@ -351,15 +358,15 @@ Item {
                                         height: hourSlot.hourValue > 0 ? Math.max(rootObj.s(5), parent.height * hourSlot.fill) : rootObj.s(2)
                                         radius: hourSlot.hourValue > 0 ? rootObj.s(2) : rootObj.s(1)
                                         color: hourGlass.active ? "transparent" : hourSlot.barColor
-                                        opacity: hourSlot.hourValue > 0 ? 1.0 : 0.7
+                                        opacity: hourSlot.hovered || hourSlot.hourValue > 0 ? 1.0 : 0.7
 
                                         GlassFill {
                                             id: hourGlass
                                             anchors.fill: parent
                                             radius: parent.radius
-                                            forceClear: hourSlot.hourValue > 0
+                                            forceClear: hourSlot.hovered || hourSlot.hourValue > 0
                                             tintColor: hourSlot.barColor
-                                            tintAmount: hourSlot.hourValue > 0 ? 0.6 : 0.22
+                                            tintAmount: hourSlot.hovered || hourSlot.hourValue > 0 ? 0.6 : 0.22
                                             tintStrength: 1.0
                                         }
 
@@ -368,6 +375,18 @@ Item {
                                     }
                                 }
                             }
+                        }
+
+                        MouseArea {
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            function track(mx) {
+                                let slot = Math.floor((mx / Math.max(1, width)) * 48);
+                                appChartCard.hoverSlot = (slot >= 0 && slot < 48) ? slot : -1;
+                            }
+                            onPositionChanged: function(m) { track(m.x); }
+                            onEntered: track(mouseX)
+                            onExited: appChartCard.hoverSlot = -1
                         }
                     }
 

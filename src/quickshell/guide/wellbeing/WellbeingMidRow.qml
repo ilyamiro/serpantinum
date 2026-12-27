@@ -85,8 +85,8 @@ GridLayout {
                         id: barCol
                         readonly property bool isFuture: model.dateStr > middleSection.tab.todayIso
                         readonly property bool highlighted: barMa.containsMouse || barCol.activeFocus
-                        readonly property bool lit: highlighted || (model.isTarget && model.total > 0)
-                        readonly property color barColor: lit ? ThemeBackend.mauve : (model.total > 0 ? Qt.alpha(ThemeBackend.mauve, 0.45) : ThemeBackend.surface2)
+                        readonly property bool lit: model.isTarget && model.total > 0
+                        readonly property color barColor: highlighted ? middleSection.tab.barHover : lit ? ThemeBackend.mauve : (model.total > 0 ? Qt.alpha(ThemeBackend.mauve, 0.45) : ThemeBackend.surface2)
 
                         Layout.fillHeight: true
                         Layout.fillWidth: true
@@ -137,9 +137,9 @@ GridLayout {
                                     id: weekBarGlass
                                     anchors.fill: parent
                                     radius: parent.radius
-                                    forceClear: barCol.lit || model.total > 0
+                                    forceClear: barCol.highlighted || model.total > 0
                                     tintColor: barCol.barColor
-                                    tintAmount: barCol.lit ? 0.6 : 0.22
+                                    tintAmount: barCol.highlighted || barCol.lit ? 0.6 : 0.22
                                     tintStrength: 1.0
                                 }
                             }
