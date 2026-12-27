@@ -269,7 +269,11 @@
     "welcome": {
       "by_author": "por @{author}",
       "about": "Sobre",
-      "start_tutorial": "Iniciar tutorial"
+      "start_tutorial": "Iniciar tutorial",
+      "plugins": {
+        "title": "Experimente os plugins da comunidade",
+        "desc": "Adicione módulos da barra, widgets e mais criados por outras pessoas"
+      }
     },
     "tutorial": {
       "start": "Iniciar"

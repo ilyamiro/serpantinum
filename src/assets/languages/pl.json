@@ -1718,7 +1718,11 @@
     "welcome": {
       "by_author": "autor: @{author}",
       "about": "O programie",
-      "start_tutorial": "Rozpocznij samouczek"
+      "start_tutorial": "Rozpocznij samouczek",
+      "plugins": {
+        "title": "Wypróbuj wtyczki społeczności",
+        "desc": "Dodaj moduły paska, widżety i nie tylko, stworzone przez innych"
+      }
     },
     "tutorial": {
       "start": "Rozpocznij"

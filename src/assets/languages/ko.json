@@ -269,7 +269,11 @@
     "welcome": {
       "by_author": "@{author} 제작",
       "about": "정보",
-      "start_tutorial": "튜토리얼 시작"
+      "start_tutorial": "튜토리얼 시작",
+      "plugins": {
+        "title": "커뮤니티 플러그인 사용해 보기",
+        "desc": "다른 사람이 만든 바 모듈, 위젯 등을 추가하세요"
+      }
     },
     "tutorial": {
       "start": "시작"

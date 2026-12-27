@@ -269,7 +269,11 @@
     "welcome": {
       "by_author": "@{author} tarafından",
       "about": "Hakkında",
-      "start_tutorial": "Tanıtımı başlat"
+      "start_tutorial": "Tanıtımı başlat",
+      "plugins": {
+        "title": "Topluluk eklentilerini deneyin",
+        "desc": "Başkalarının hazırladığı çubuk modüllerini, widget'ları ve daha fazlasını ekleyin"
+      }
     },
     "tutorial": {
       "start": "Başlat"

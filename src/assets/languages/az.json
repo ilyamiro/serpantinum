@@ -269,7 +269,11 @@
     "welcome": {
       "by_author": "Müəllif: @{author}",
       "about": "Haqqında",
-      "start_tutorial": "Təlimatı başlat"
+      "start_tutorial": "Təlimatı başlat",
+      "plugins": {
+        "title": "İcma plaginlərini sınayın",
+        "desc": "Başqalarının hazırladığı panel modulları, vidjetlər və daha çoxunu əlavə edin"
+      }
     },
     "tutorial": {
       "start": "Başlat"

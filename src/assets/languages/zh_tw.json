@@ -269,7 +269,11 @@
     "welcome": {
       "by_author": "由 @{author} 製作",
       "about": "關於",
-      "start_tutorial": "開始教學"
+      "start_tutorial": "開始教學",
+      "plugins": {
+        "title": "試試社群外掛",
+        "desc": "新增他人製作的列模組、小工具等"
+      }
     },
     "tutorial": {
       "start": "開始"

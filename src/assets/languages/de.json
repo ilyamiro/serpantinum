@@ -269,7 +269,11 @@
     "welcome": {
       "by_author": "von @{author}",
       "about": "Über",
-      "start_tutorial": "Tutorial starten"
+      "start_tutorial": "Tutorial starten",
+      "plugins": {
+        "title": "Community-Plugins ausprobieren",
+        "desc": "Füge Leistenmodule, Widgets und mehr von anderen Nutzern hinzu"
+      }
     },
     "tutorial": {
       "start": "Starten"

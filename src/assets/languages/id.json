@@ -269,7 +269,11 @@
     "welcome": {
       "by_author": "oleh @{author}",
       "about": "Tentang",
-      "start_tutorial": "Mulai tutorial"
+      "start_tutorial": "Mulai tutorial",
+      "plugins": {
+        "title": "Coba plugin komunitas",
+        "desc": "Tambahkan modul bar, widget, dan lainnya buatan orang lain"
+      }
     },
     "tutorial": {
       "start": "Mulai"

@@ -269,7 +269,11 @@
     "welcome": {
       "by_author": "autor: @{author}",
       "about": "O programu",
-      "start_tutorial": "Pokreni vodič"
+      "start_tutorial": "Pokreni vodič",
+      "plugins": {
+        "title": "Isprobajte dodatke zajednice",
+        "desc": "Dodajte module trake, widgete i još mnogo toga što su izradili drugi"
+      }
     },
     "tutorial": {
       "start": "Pokreni"

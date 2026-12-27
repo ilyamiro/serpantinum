@@ -195,4 +195,76 @@ GuideTab {
             }
         }
     }
+
+    Rectangle {
+        id: pluginsCard
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.bottom: parent.bottom
+        anchors.bottomMargin: rootObj.s(24)
+        width: Math.min(parent.width - rootObj.s(48), pluginsRow.implicitWidth + rootObj.s(28))
+        height: pluginsRow.implicitHeight + rootObj.s(20)
+        radius: Math.min(ThemeBackend.borderRadius, height / 2)
+        color: Qt.alpha(ThemeBackend.surface0, pluginsMouse.containsMouse ? 0.8 : 0.45)
+        Behavior on color { ColorAnimation { duration: 160 } }
+
+        MouseArea {
+            id: pluginsMouse
+            anchors.fill: parent
+            hoverEnabled: true
+            cursorShape: Qt.PointingHandCursor
+            onClicked: {
+                Sounds.playSfx("reusables/clickbutton/click.wav");
+                rootObj.gotoTab("Plugins");
+            }
+        }
+
+        RowLayout {
+            id: pluginsRow
+            anchors.fill: parent
+            anchors.leftMargin: rootObj.s(14)
+            anchors.rightMargin: rootObj.s(14)
+            spacing: rootObj.s(12)
+            layoutDirection: I18n.layoutDirection
+
+            Text {
+                text: "󰏗"
+                color: ThemeBackend.mauve
+                font.family: ThemeBackend.iconFont
+                font.pixelSize: rootObj.s(20)
+            }
+
+            ColumnLayout {
+                Layout.fillWidth: true
+                spacing: rootObj.s(2)
+
+                Text {
+                    Layout.fillWidth: true
+                    text: I18n.t("guide.welcome.plugins.title", "Try community plugins")
+                    color: ThemeBackend.text
+                    font.family: ThemeBackend.fontFamily
+                    font.pixelSize: rootObj.s(13)
+                    font.weight: Font.DemiBold
+                    horizontalAlignment: I18n.textAlignment
+                    elide: Text.ElideRight
+                }
+
+                Text {
+                    Layout.fillWidth: true
+                    text: I18n.t("guide.welcome.plugins.desc", "Add bar modules, widgets and more made by other people")
+                    color: ThemeBackend.subtext0
+                    font.family: ThemeBackend.fontFamily
+                    font.pixelSize: rootObj.s(11)
+                    horizontalAlignment: I18n.textAlignment
+                    elide: Text.ElideRight
+                }
+            }
+
+            Text {
+                text: I18n.rtl ? "󰅁" : "󰅂"
+                color: ThemeBackend.subtext0
+                font.family: ThemeBackend.iconFont
+                font.pixelSize: rootObj.s(16)
+            }
+        }
+    }
 }

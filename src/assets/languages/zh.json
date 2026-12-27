@@ -269,7 +269,11 @@
     "welcome": {
       "by_author": "作者 @{author}",
       "about": "关于",
-      "start_tutorial": "开始教程"
+      "start_tutorial": "开始教程",
+      "plugins": {
+        "title": "试试社区插件",
+        "desc": "添加他人制作的栏模块、小组件等"
+      }
     },
     "tutorial": {
       "start": "开始"

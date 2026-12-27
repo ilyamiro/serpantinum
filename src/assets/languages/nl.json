@@ -269,7 +269,11 @@
     "welcome": {
       "by_author": "door @{author}",
       "about": "Over",
-      "start_tutorial": "Zelfstudie starten"
+      "start_tutorial": "Zelfstudie starten",
+      "plugins": {
+        "title": "Probeer community-plug-ins",
+        "desc": "Voeg balkmodules, widgets en meer van anderen toe"
+      }
     },
     "tutorial": {
       "start": "Starten"

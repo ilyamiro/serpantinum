@@ -1718,7 +1718,11 @@
     "welcome": {
       "by_author": "by @{author}",
       "about": "概要",
-      "start_tutorial": "チュートリアルを開始"
+      "start_tutorial": "チュートリアルを開始",
+      "plugins": {
+        "title": "コミュニティプラグインを試す",
+        "desc": "他のユーザーが作ったバーモジュールやウィジェットなどを追加"
+      }
     },
     "tutorial": {
       "start": "開始"

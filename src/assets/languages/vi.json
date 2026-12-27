@@ -269,7 +269,11 @@
     "welcome": {
       "by_author": "bởi @{author}",
       "about": "Giới thiệu",
-      "start_tutorial": "Bắt đầu hướng dẫn"
+      "start_tutorial": "Bắt đầu hướng dẫn",
+      "plugins": {
+        "title": "Thử các plugin của cộng đồng",
+        "desc": "Thêm mô-đun thanh, widget và nhiều thứ khác do người khác tạo"
+      }
     },
     "tutorial": {
       "start": "Bắt đầu"
