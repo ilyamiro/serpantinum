@@ -26,8 +26,6 @@ Scope {
 
         WlrLayershell.namespace: "serpantinum-polkit"
         screen: _resolvedScreen
-        // Same-layer Wayland surfaces have no guaranteed stacking order.
-        // Draw the backdrop behind the card in this window on the active screen.
         color: polkitDim.backdropColor
         overlayOpen: PolkitService.isActive
         visible: PolkitService.isActive
