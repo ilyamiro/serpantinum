@@ -246,8 +246,6 @@ GridLayout {
                         readonly property bool interactiveCell: !isPad && !isFuture
                         readonly property bool highlighted: cellMa.containsMouse || dayCell.activeFocus
                         readonly property real intensity: model.total > 0 ? Math.min(1.0, 0.28 + 0.72 * (model.total / Math.max(middleSection.tab.maxMonthTotal, 1))) : 0
-                        readonly property string dayNumber: (!isPad && model.dateStr && model.dateStr.length >= 10) ? String(parseInt(model.dateStr.slice(8, 10), 10)) : ""
-                        readonly property bool darkNumeral: model.isTarget || intensity >= 0.55
 
                         width: rootObj.s(24)
                         height: rootObj.s(24)
@@ -273,17 +271,6 @@ GridLayout {
                             tintColor: (model.total > 0 || model.isTarget) ? ThemeBackend.mauve : ThemeBackend.surface1
                             tintAmount: model.isTarget ? 0.7 : (model.total > 0 ? 0.25 + 0.45 * dayCell.intensity : 0.22)
                             tintStrength: 1.0
-                        }
-
-                        Text {
-                            anchors.centerIn: parent
-                            visible: !dayCell.isPad
-                            font.family: ThemeBackend.fontFamily
-                            font.weight: (model.isTarget || dayCell.highlighted) ? Font.Bold : Font.Medium
-                            font.pixelSize: rootObj.s(10)
-                            font.features: ({ "tnum": 1 })
-                            color: dayCell.darkNumeral && !monthGlass.active ? ThemeBackend.crust : ThemeBackend.text
-                            text: dayCell.dayNumber
                         }
 
                         Keys.onPressed: function(event) {
