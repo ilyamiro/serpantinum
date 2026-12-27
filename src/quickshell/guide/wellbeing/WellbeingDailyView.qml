@@ -104,8 +104,6 @@ Flickable {
             opacity: dailyViewWrapper.tab.loadingData ? 0.6 : 1.0
             Behavior on opacity { NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
 
-            WellbeingStatsRow { tab: dailyViewWrapper.tab }
-
             WellbeingMidRow { tab: dailyViewWrapper.tab }
 
             WellbeingBottomPanel { tab: dailyViewWrapper.tab }

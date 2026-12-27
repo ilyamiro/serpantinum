@@ -7,18 +7,28 @@ GridLayout {
     id: middleSection
     required property var tab
     readonly property var rootObj: tab.rootObj
-    readonly property bool stacked: width < rootObj.s(620)
+    readonly property bool stacked: width < rootObj.s(840)
 
     Layout.fillWidth: true
-    columns: stacked ? 1 : 2
+    columns: stacked ? 1 : 3
     columnSpacing: rootObj.s(8)
     rowSpacing: rootObj.s(8)
 
+    WellbeingStatsRow {
+        tab: middleSection.tab
+        stacked: !middleSection.stacked || width < rootObj.s(540)
+        Layout.fillHeight: !middleSection.stacked
+    }
+
     Rectangle {
         id: weekCard
-        Layout.fillWidth: true
-        Layout.preferredWidth: rootObj.s(420)
-        Layout.preferredHeight: middleSection.stacked ? rootObj.s(200) : Math.max(rootObj.s(216), monthCard.implicitHeight)
+        property int hovered: -1
+        readonly property var hoveredDay: hovered >= 0 ? (middleSection.tab.weekData[hovered] || null) : null
+
+        Layout.fillWidth: middleSection.stacked
+        Layout.fillHeight: !middleSection.stacked
+        Layout.preferredWidth: rootObj.s(330)
+        Layout.preferredHeight: rootObj.s(200)
         radius: ThemeBackend.borderRadius
         color: gf4.active ? "transparent" : Qt.alpha(ThemeBackend.surface0, 0.4)
 
@@ -33,7 +43,7 @@ GridLayout {
         ColumnLayout {
             anchors.fill: parent
             anchors.margins: rootObj.s(12)
-            spacing: rootObj.s(8)
+            spacing: rootObj.s(10)
 
             RowLayout {
                 Layout.fillWidth: true
@@ -43,26 +53,28 @@ GridLayout {
                     Layout.fillWidth: true
                     elide: Text.ElideRight
                     font.family: ThemeBackend.fontFamily
-                    font.weight: Font.DemiBold
+                    font.weight: Font.Bold
                     font.pixelSize: rootObj.s(13)
                     color: middleSection.tab.textMain
-                    text: middleSection.tab.weekRangeStr
+                    text: weekCard.hoveredDay
+                        ? new Date(weekCard.hoveredDay.date + "T12:00").toLocaleDateString(Qt.locale(I18n.qtLocaleName), "dddd, d MMMM")
+                        : middleSection.tab.weekRangeStr
                 }
 
                 Text {
-                    visible: middleSection.tab.maxWeekTotal > 1
                     font.family: ThemeBackend.fontFamily
-                    font.weight: Font.Medium
-                    font.pixelSize: rootObj.s(11)
+                    font.weight: Font.Bold
+                    font.pixelSize: rootObj.s(13)
                     font.features: ({ "tnum": 1 })
-                    color: middleSection.tab.textSub
-                    text: middleSection.tab.formatTimeList(middleSection.tab.maxWeekTotal)
+                    color: middleSection.tab.textMain
+                    text: middleSection.tab.formatTooltipTime(weekCard.hoveredDay ? weekCard.hoveredDay.total : middleSection.tab.weekTotalSeconds)
                 }
             }
 
             RowLayout {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
+                uniformCellSizes: true
                 spacing: rootObj.s(8)
 
                 Repeater {
@@ -71,24 +83,23 @@ GridLayout {
                         id: barCol
                         readonly property bool isFuture: model.dateStr > middleSection.tab.todayIso
                         readonly property bool highlighted: barMa.containsMouse || barCol.activeFocus
+                        readonly property bool lit: weekCard.hovered === index || (weekCard.hovered < 0 && model.total > 0)
+                        readonly property color barColor: lit ? ThemeBackend.mauve : ThemeBackend.surface2
 
                         Layout.fillHeight: true
                         Layout.fillWidth: true
                         activeFocusOnTab: !isFuture
+
+                        onHighlightedChanged: {
+                            if (highlighted) weekCard.hovered = index;
+                            else if (weekCard.hovered === index) weekCard.hovered = -1;
+                        }
 
                         Keys.onPressed: function(event) {
                             if (!isFuture && (event.key === Qt.Key_Return || event.key === Qt.Key_Enter || event.key === Qt.Key_Space)) {
                                 middleSection.tab.changeToDate(model.dateStr);
                                 event.accepted = true;
                             }
-                        }
-
-                        Rectangle {
-                            anchors.fill: parent
-                            radius: Math.min(ThemeBackend.borderRadius, rootObj.s(8))
-                            color: ThemeBackend.surface1
-                            opacity: barCol.highlighted && !barCol.isFuture ? 0.35 : 0.0
-                            Behavior on opacity { NumberAnimation { duration: 150 } }
                         }
 
                         MouseArea {
@@ -101,65 +112,44 @@ GridLayout {
                         }
 
                         Item {
+                            anchors.top: parent.top
                             anchors.bottom: dayLbl.top
                             anchors.bottomMargin: rootObj.s(6)
-                            anchors.left: parent.left
-                            anchors.right: parent.right
-                            anchors.leftMargin: rootObj.s(4)
-                            anchors.rightMargin: rootObj.s(4)
-                            readonly property real maxBarH: Math.max(rootObj.s(20), parent.height - rootObj.s(42))
-                            height: model.total > 0
-                                ? Math.max(rootObj.s(6), maxBarH * (model.total / Math.max(middleSection.tab.maxWeekTotal, 1)))
-                                : rootObj.s(3)
-                            Behavior on height { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
+                            width: parent.width
 
                             Rectangle {
-                                anchors.fill: parent
-                                radius: rootObj.s(4)
-                                visible: !weekBarGlass.active
-                                color: model.total <= 0
-                                    ? Qt.alpha(ThemeBackend.surface1, 0.7)
-                                    : (model.isTarget ? ThemeBackend.mauve : ThemeBackend.surface1)
-                                opacity: barCol.isFuture ? 0.35 : (barCol.highlighted ? 0.8 : 1.0)
-                                Behavior on color { ColorAnimation { duration: 180; easing.type: Easing.OutCubic } }
-                            }
+                                id: bar
+                                anchors.bottom: parent.bottom
+                                width: parent.width
+                                height: Math.max(rootObj.s(4), parent.height * model.total / Math.max(middleSection.tab.maxWeekTotal, 1))
+                                radius: Math.min(ThemeBackend.borderRadius, width / 2, height / 2)
+                                color: weekBarGlass.active ? "transparent" : barCol.barColor
+                                opacity: barCol.isFuture ? 0.35 : 1.0
+                                Behavior on height { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
+                                Behavior on color { ColorAnimation { duration: 150 } }
 
-                            GlassFill {
-                                id: weekBarGlass
-                                anchors.fill: parent
-                                radius: rootObj.s(4)
-                                forceClear: model.isTarget && model.total > 0
-                                tintColor: (model.isTarget && model.total > 0) ? ThemeBackend.mauve : ThemeBackend.surface1
-                                tintAmount: (model.isTarget && model.total > 0) ? 0.6 : 0.22
-                                tintStrength: 1.0
-                                opacity: barCol.isFuture ? 0.35 : (barCol.highlighted ? 0.8 : 1.0)
-                            }
-
-                            Text {
-                                anchors.horizontalCenter: parent.horizontalCenter
-                                anchors.bottom: parent.top
-                                anchors.bottomMargin: rootObj.s(4)
-                                visible: model.total > 0 && (barCol.highlighted || model.isTarget)
-                                font.family: ThemeBackend.fontFamily
-                                font.weight: Font.DemiBold
-                                font.pixelSize: rootObj.s(11)
-                                font.features: ({ "tnum": 1 })
-                                color: model.isTarget ? middleSection.tab.textMain : middleSection.tab.textSub
-                                text: middleSection.tab.formatTooltipTime(model.total)
+                                GlassFill {
+                                    id: weekBarGlass
+                                    anchors.fill: parent
+                                    radius: parent.radius
+                                    forceClear: barCol.lit
+                                    tintColor: barCol.barColor
+                                    tintAmount: barCol.lit ? 0.6 : 0.22
+                                    tintStrength: 1.0
+                                }
                             }
                         }
 
                         Text {
                             id: dayLbl
                             anchors.bottom: parent.bottom
-                            anchors.bottomMargin: rootObj.s(2)
                             anchors.horizontalCenter: parent.horizontalCenter
                             font.family: ThemeBackend.fontFamily
-                            font.weight: (model.isTarget || barCol.highlighted) ? Font.Bold : Font.Medium
+                            font.weight: model.isTarget ? Font.Bold : Font.Medium
                             font.pixelSize: rootObj.s(11)
                             color: barCol.isFuture
                                 ? Qt.alpha(ThemeBackend.subtext0, 0.45)
-                                : ((model.isTarget || barCol.highlighted) ? ThemeBackend.text : ThemeBackend.subtext0)
+                                : (model.isTarget ? ThemeBackend.text : ThemeBackend.subtext0)
                             text: ScreenTime.dayLabelFor({ date: model.dateStr }, index)
                             Behavior on color { ColorAnimation { duration: 150 } }
                         }
@@ -171,10 +161,10 @@ GridLayout {
 
     Rectangle {
         id: monthCard
-        Layout.fillWidth: true
-        Layout.preferredWidth: rootObj.s(260)
+        Layout.fillWidth: middleSection.stacked
+        Layout.preferredWidth: rootObj.s(240)
         implicitHeight: monthCol.implicitHeight + rootObj.s(24)
-        Layout.preferredHeight: middleSection.stacked ? implicitHeight : Math.max(rootObj.s(216), implicitHeight)
+        Layout.fillHeight: !middleSection.stacked
         radius: ThemeBackend.borderRadius
         color: gf5.active ? "transparent" : Qt.alpha(ThemeBackend.surface0, 0.4)
 
