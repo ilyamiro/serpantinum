@@ -1354,7 +1354,7 @@
         "overall_limit": "전체 일일 한도",
         "off": "끔",
         "app_limits": "앱 사용 한도",
-        "app_limits_desc": "애플리케이션별 일일 최대 사용 시간을 설정합니다",
+        "app_limits_desc": "앱의 일일 사용 시간이 제한에 도달하면 일시 정지 오버레이를 표시합니다",
         "excluded_apps": "제외된 앱",
         "excluded_apps_desc": "앞으로 전체 사용량 집계에서 제외할 앱을 지정합니다",
         "overall_limit_desc": "총 화면 시간이 이 값에 도달하면 알림",
@@ -1363,7 +1363,12 @@
         "picker_search": "앱 검색...",
         "picker_empty": "일치하는 앱이 없습니다",
         "picker_apply": "적용",
-        "picker_cancel": "취소"
+        "picker_cancel": "취소",
+        "picker_limit_title": "앱 제한 추가",
+        "picker_exclude_title": "앱 제외",
+        "removed_limit": "{app}의 제한을 제거했습니다",
+        "removed_excluded": "{app}의 추적을 복원했습니다",
+        "undo": "실행 취소"
       },
       "notify": {
         "title": "디지털 웰빙"
@@ -1382,7 +1387,15 @@
       "peak_hour": "피크 시간",
       "same_as_prev": "전날과 동일",
       "week": "주",
-      "week_total": "주간 합계"
+      "week_total": "주간 합계",
+      "unit_min": "분",
+      "load_error": "스크린 타임 데이터를 불러올 수 없습니다",
+      "retry": "다시 시도",
+      "empty_day_hint": "이 날짜의 스크린 타임이 기록되면 여기에 활동이 표시됩니다",
+      "empty_week_hint": "이번 주에 기록된 스크린 타임이 없습니다",
+      "app_limit": "일일 제한",
+      "app_limit_desc": "이 앱의 일일 사용 시간이 제한에 도달하면 일시 정지 오버레이를 표시합니다",
+      "app_excluded_note": "추적에서 제외됨"
     },
     "update_available": "업데이트 있음",
     "osd": {

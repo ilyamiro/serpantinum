@@ -2803,7 +2803,7 @@
         "overall_limit": "1日の全体制限",
         "off": "オフ",
         "app_limits": "アプリ使用制限",
-        "app_limits_desc": "アプリケーションごとの1日の最大許容量を設定します",
+        "app_limits_desc": "アプリの1日の使用時間が制限に達すると一時停止オーバーレイを表示します",
         "excluded_apps": "除外アプリ",
         "excluded_apps_desc": "今後の全体トラッキングからアプリを除外します",
         "overall_limit_desc": "合計の画面使用時間がこの値に達したら通知する",
@@ -2812,7 +2812,12 @@
         "picker_search": "アプリを検索...",
         "picker_empty": "一致するアプリはありません",
         "picker_apply": "適用",
-        "picker_cancel": "キャンセル"
+        "picker_cancel": "キャンセル",
+        "picker_limit_title": "アプリの制限を追加",
+        "picker_exclude_title": "アプリを除外",
+        "removed_limit": "{app} の制限を削除しました",
+        "removed_excluded": "{app} の計測を再開しました",
+        "undo": "元に戻す"
       },
       "notify": {
         "title": "デジタルウェルビーイング"
@@ -2831,7 +2836,15 @@
       "peak_hour": "ピーク時間",
       "same_as_prev": "前日と同じ",
       "week": "週",
-      "week_total": "週の合計"
+      "week_total": "週の合計",
+      "unit_min": "分",
+      "load_error": "スクリーンタイムのデータを読み込めませんでした",
+      "retry": "再試行",
+      "empty_day_hint": "この日のスクリーンタイムが記録されると、ここに表示されます",
+      "empty_week_hint": "今週のスクリーンタイム記録はありません",
+      "app_limit": "1日の制限",
+      "app_limit_desc": "このアプリの1日の使用時間が制限に達すると一時停止オーバーレイを表示します",
+      "app_excluded_note": "計測から除外されています"
     },
     "update_available": "アップデートが利用可能です",
     "osd": {

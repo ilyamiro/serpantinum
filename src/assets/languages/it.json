@@ -1354,7 +1354,7 @@
         "overall_limit": "Limite giornaliero generale",
         "off": "Off",
         "app_limits": "Limiti utilizzo app",
-        "app_limits_desc": "Imposta il tempo di utilizzo massimo per applicazione",
+        "app_limits_desc": "Mostra una schermata di pausa quando l'utilizzo giornaliero di un'app raggiunge il suo limite",
         "excluded_apps": "App escluse",
         "excluded_apps_desc": "Escludi le app dal tracciamento complessivo da ora in poi",
         "overall_limit_desc": "Avvisami quando il tempo totale di utilizzo raggiunge questo valore",
@@ -1363,7 +1363,12 @@
         "picker_search": "Cerca app...",
         "picker_empty": "Nessuna app corrispondente",
         "picker_apply": "Applica",
-        "picker_cancel": "Annulla"
+        "picker_cancel": "Annulla",
+        "picker_limit_title": "Aggiungi limite app",
+        "picker_exclude_title": "Escludi app",
+        "removed_limit": "Limite rimosso per {app}",
+        "removed_excluded": "Monitoraggio ripristinato per {app}",
+        "undo": "Annulla"
       },
       "notify": {
         "title": "Benessere digitale"
@@ -1382,7 +1387,15 @@
       "peak_hour": "Ora di punta",
       "same_as_prev": "Uguale al giorno prima",
       "week": "Settimana",
-      "week_total": "Totale settimanale"
+      "week_total": "Totale settimanale",
+      "unit_min": " min",
+      "load_error": "Impossibile caricare i dati del tempo di utilizzo",
+      "retry": "Riprova",
+      "empty_day_hint": "Le attività appariranno qui quando verrà registrato tempo di utilizzo per questo giorno",
+      "empty_week_hint": "Nessun tempo di utilizzo registrato per questa settimana",
+      "app_limit": "Limite giornaliero",
+      "app_limit_desc": "Mostra una schermata di pausa quando l'utilizzo giornaliero di questa app raggiunge il limite",
+      "app_excluded_note": "Esclusa dal monitoraggio"
     },
     "update_available": "Aggiornamento disponibile",
     "osd": {

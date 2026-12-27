@@ -17,7 +17,11 @@ Item {
 
     readonly property bool isGuidePopup: true
     property int openModalCount: 0
-    readonly property bool handlesEscape: searchActive || openModalCount > 0 || focusInContent()
+    readonly property bool activeTabHandlesEscape: {
+        let cur = contentArea ? contentArea.currentActiveItem() : null;
+        return !!(cur && cur.handlesEscape === true);
+    }
+    readonly property bool handlesEscape: searchActive || openModalCount > 0 || focusInContent() || activeTabHandlesEscape
     readonly property bool compact: width < s(780)
 
     signal requestLoad(int order)
@@ -855,6 +859,10 @@ Item {
             } else {
                 root.closeSearch();
             }
+            return true;
+        }
+        let cur = contentArea ? contentArea.currentActiveItem() : null;
+        if (cur && typeof cur.handleEscape === "function" && cur.handleEscape()) {
             return true;
         }
         if (root.focusInContent()) {

@@ -1315,7 +1315,7 @@
     },
     "wellbeing": {
       "desktop": "Desktop",
-      "not_available": "N/a",
+      "not_available": "N/A",
       "am": "AM",
       "pm": "PM",
       "today": "Today",
@@ -1354,7 +1354,7 @@
         "overall_limit": "Overall daily limit",
         "off": "Off",
         "app_limits": "App usage limits",
-        "app_limits_desc": "Set maximum daily allowance per application",
+        "app_limits_desc": "Show a pause overlay when daily usage for an app reaches its limit",
         "excluded_apps": "Excluded apps",
         "excluded_apps_desc": "Exclude apps from overall tracking going forward",
         "overall_limit_desc": "Notify me when total screen time reaches this amount",
@@ -1363,7 +1363,12 @@
         "picker_search": "Search apps...",
         "picker_empty": "No matching applications",
         "picker_apply": "Apply",
-        "picker_cancel": "Cancel"
+        "picker_cancel": "Cancel",
+        "picker_limit_title": "Add app limit",
+        "picker_exclude_title": "Exclude app",
+        "removed_limit": "Removed limit for {app}",
+        "removed_excluded": "Restored tracking for {app}",
+        "undo": "Undo"
       },
       "day": "Day",
       "week": "Week",
@@ -1382,7 +1387,15 @@
       "limit_overlay": {
         "title": "Daily limit reached",
         "hold": "Hold to continue"
-      }
+      },
+      "unit_min": " min",
+      "load_error": "Could not load screen time data",
+      "retry": "Retry",
+      "empty_day_hint": "Activity appears here once screen time is recorded for this day",
+      "empty_week_hint": "No screen time recorded for this week",
+      "app_limit": "Daily limit",
+      "app_limit_desc": "Show a pause overlay when daily usage for this app reaches this limit",
+      "app_excluded_note": "Excluded from tracking"
     },
     "update_available": "Update available",
     "osd": {

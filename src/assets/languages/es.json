@@ -1354,7 +1354,7 @@
         "overall_limit": "Límite diario general",
         "off": "Desactivado",
         "app_limits": "Límites de uso de aplicaciones",
-        "app_limits_desc": "Establecer límite diario máximo por aplicación",
+        "app_limits_desc": "Mostrar una pantalla de pausa cuando el uso diario de una aplicación alcance su límite",
         "excluded_apps": "Aplicaciones excluidas",
         "excluded_apps_desc": "Excluir aplicaciones del seguimiento general de ahora en adelante",
         "overall_limit_desc": "Avisarme cuando el tiempo total de pantalla alcance este valor",
@@ -1363,7 +1363,12 @@
         "picker_search": "Buscar aplicaciones...",
         "picker_empty": "No hay aplicaciones coincidentes",
         "picker_apply": "Aplicar",
-        "picker_cancel": "Cancelar"
+        "picker_cancel": "Cancelar",
+        "picker_limit_title": "Añadir límite de aplicación",
+        "picker_exclude_title": "Excluir aplicación",
+        "removed_limit": "Límite eliminado para {app}",
+        "removed_excluded": "Seguimiento restaurado para {app}",
+        "undo": "Deshacer"
       },
       "notify": {
         "title": "Bienestar digital"
@@ -1382,7 +1387,15 @@
       "peak_hour": "Hora pico",
       "same_as_prev": "Igual que el día anterior",
       "week": "Semana",
-      "week_total": "Total de la semana"
+      "week_total": "Total de la semana",
+      "unit_min": " min",
+      "load_error": "No se pudieron cargar los datos de tiempo de pantalla",
+      "retry": "Reintentar",
+      "empty_day_hint": "La actividad aparecerá aquí cuando se registre tiempo de pantalla para este día",
+      "empty_week_hint": "No hay tiempo de pantalla registrado para esta semana",
+      "app_limit": "Límite diario",
+      "app_limit_desc": "Mostrar una pantalla de pausa cuando el uso diario de esta aplicación alcance este límite",
+      "app_excluded_note": "Excluida del seguimiento"
     },
     "update_available": "Actualización disponible",
     "autostart": {},

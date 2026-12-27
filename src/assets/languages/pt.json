@@ -1354,7 +1354,7 @@
         "overall_limit": "Limite diário geral",
         "off": "Desligado",
         "app_limits": "Limites de uso por app",
-        "app_limits_desc": "Define o máximo diário por aplicativo",
+        "app_limits_desc": "Mostrar uma tela de pausa quando o uso diário de um aplicativo atingir o limite",
         "excluded_apps": "Apps excluídos",
         "excluded_apps_desc": "Exclui apps do rastreio geral daqui pra frente",
         "overall_limit_desc": "Avisar-me quando o tempo total de ecrã atingir este valor",
@@ -1363,7 +1363,12 @@
         "picker_search": "Pesquisar aplicações...",
         "picker_empty": "Nenhuma aplicação correspondente",
         "picker_apply": "Aplicar",
-        "picker_cancel": "Cancelar"
+        "picker_cancel": "Cancelar",
+        "picker_limit_title": "Adicionar limite de aplicativo",
+        "picker_exclude_title": "Excluir aplicativo",
+        "removed_limit": "Limite removido para {app}",
+        "removed_excluded": "Rastreamento restaurado para {app}",
+        "undo": "Desfazer"
       },
       "notify": {
         "title": "Bem-estar digital"
@@ -1382,7 +1387,15 @@
       "peak_hour": "Hora de pico",
       "same_as_prev": "Igual ao dia anterior",
       "week": "Semana",
-      "week_total": "Total da semana"
+      "week_total": "Total da semana",
+      "unit_min": " min",
+      "load_error": "Não foi possível carregar os dados de tempo de tela",
+      "retry": "Tentar novamente",
+      "empty_day_hint": "A atividade aparece aqui quando o tempo de tela for registrado para este dia",
+      "empty_week_hint": "Nenhum tempo de tela registrado nesta semana",
+      "app_limit": "Limite diário",
+      "app_limit_desc": "Mostrar uma tela de pausa quando o uso diário deste aplicativo atingir este limite",
+      "app_excluded_note": "Excluído do rastreamento"
     },
     "update_available": "Atualização disponível",
     "osd": {

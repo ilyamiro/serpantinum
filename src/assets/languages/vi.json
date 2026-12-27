@@ -1354,7 +1354,7 @@
         "overall_limit": "Giới hạn tổng mỗi ngày",
         "off": "Tắt",
         "app_limits": "Giới hạn sử dụng ứng dụng",
-        "app_limits_desc": "Đặt mức sử dụng tối đa hàng ngày cho mỗi ứng dụng",
+        "app_limits_desc": "Hiển thị màn hình tạm dừng khi thời gian dùng ứng dụng trong ngày đạt giới hạn",
         "excluded_apps": "Ứng dụng bị loại trừ",
         "excluded_apps_desc": "Loại trừ ứng dụng khỏi việc theo dõi tổng thể từ bây giờ",
         "overall_limit_desc": "Thông báo khi tổng thời gian sử dụng màn hình đạt mức này",
@@ -1363,7 +1363,12 @@
         "picker_search": "Tìm ứng dụng...",
         "picker_empty": "Không có ứng dụng phù hợp",
         "picker_apply": "Áp dụng",
-        "picker_cancel": "Hủy"
+        "picker_cancel": "Hủy",
+        "picker_limit_title": "Thêm giới hạn ứng dụng",
+        "picker_exclude_title": "Loại trừ ứng dụng",
+        "removed_limit": "Đã xóa giới hạn cho {app}",
+        "removed_excluded": "Đã khôi phục theo dõi cho {app}",
+        "undo": "Hoàn tác"
       },
       "notify": {
         "title": "Sức khỏe kỹ thuật số"
@@ -1382,7 +1387,15 @@
       "peak_hour": "Giờ cao điểm",
       "same_as_prev": "Bằng hôm trước",
       "week": "Tuần",
-      "week_total": "Tổng cả tuần"
+      "week_total": "Tổng cả tuần",
+      "unit_min": " phút",
+      "load_error": "Không thể tải dữ liệu thời gian sử dụng",
+      "retry": "Thử lại",
+      "empty_day_hint": "Hoạt động sẽ xuất hiện tại đây khi có thời gian sử dụng được ghi lại cho ngày này",
+      "empty_week_hint": "Không có thời gian sử dụng nào được ghi lại trong tuần này",
+      "app_limit": "Giới hạn hằng ngày",
+      "app_limit_desc": "Hiển thị màn hình tạm dừng khi thời gian dùng ứng dụng này trong ngày đạt giới hạn",
+      "app_excluded_note": "Đã loại trừ khỏi theo dõi"
     },
     "update_available": "Có bản cập nhật mới",
     "osd": {

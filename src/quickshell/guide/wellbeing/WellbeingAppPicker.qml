@@ -1,6 +1,7 @@
 import QtQuick
 import "../../"
 import "../../reusables"
+import "../../reusables/inputs"
 
 SearchableListPicker {
     id: picker
@@ -8,6 +9,10 @@ SearchableListPicker {
 
     rootObj: tab.rootObj
     multiSelect: false
+    showHeader: true
+    title: tab.appPickerMode === "limit"
+        ? I18n.t("guide.wellbeing.settings.picker_limit_title", "Add app limit")
+        : I18n.t("guide.wellbeing.settings.picker_exclude_title", "Exclude app")
     maxRows: 6
     placeholderText: I18n.t("guide.wellbeing.settings.picker_search", "Search apps...")
     emptyText: I18n.t("guide.wellbeing.settings.picker_empty", "No matching applications")

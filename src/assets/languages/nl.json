@@ -1354,7 +1354,7 @@
         "overall_limit": "Totale dagelijkse limiet",
         "off": "Uit",
         "app_limits": "App-gebruikslimieten",
-        "app_limits_desc": "Stel maximale dagelijkse limiet per applicatie in",
+        "app_limits_desc": "Toon een pauze-overlay wanneer het dagelijkse gebruik van een app de limiet bereikt",
         "excluded_apps": "Uitgesloten apps",
         "excluded_apps_desc": "Sluit apps voortaan uit van algemene registratie",
         "overall_limit_desc": "Waarschuw me wanneer de totale schermtijd deze waarde bereikt",
@@ -1363,7 +1363,12 @@
         "picker_search": "Apps zoeken...",
         "picker_empty": "Geen overeenkomende apps",
         "picker_apply": "Toepassen",
-        "picker_cancel": "Annuleren"
+        "picker_cancel": "Annuleren",
+        "picker_limit_title": "App-limiet toevoegen",
+        "picker_exclude_title": "App uitsluiten",
+        "removed_limit": "Limiet verwijderd voor {app}",
+        "removed_excluded": "Bijhouden hersteld voor {app}",
+        "undo": "Ongedaan maken"
       },
       "notify": {
         "title": "Digitaal welzijn"
@@ -1382,7 +1387,15 @@
       "peak_hour": "Piekuur",
       "same_as_prev": "Hetzelfde als de dag ervoor",
       "week": "Week",
-      "week_total": "Weektotaal"
+      "week_total": "Weektotaal",
+      "unit_min": " min",
+      "load_error": "Kan schermtijdgegevens niet laden",
+      "retry": "Opnieuw proberen",
+      "empty_day_hint": "Activiteit verschijnt hier zodra er schermtijd voor deze dag is vastgelegd",
+      "empty_week_hint": "Geen schermtijd vastgelegd voor deze week",
+      "app_limit": "Dagelijkse limiet",
+      "app_limit_desc": "Toon een pauze-overlay wanneer het dagelijkse gebruik van deze app de limiet bereikt",
+      "app_excluded_note": "Uitgesloten van bijhouden"
     },
     "update_available": "Update beschikbaar",
     "osd": {

@@ -22,12 +22,13 @@ GuideScrollView {
 
     opacity: tab.settingsViewFocus
     visible: opacity > 0
-    transform: Translate { y: rootObj.s(40) * (1 - sv.tab.settingsViewFocus) }
+    transform: Translate { y: rootObj.s(16) * (1 - sv.tab.settingsViewFocus) }
 
     component AppLabel: RowLayout {
         required property var view
         id: appLabel
         property string appClass: ""
+        property string detail: ""
         readonly property var info: view.tab.appInfo(appClass)
         spacing: view.rootObj.s(10)
 
@@ -35,7 +36,7 @@ GuideScrollView {
             Layout.preferredWidth: view.rootObj.s(32)
             Layout.preferredHeight: view.rootObj.s(32)
             radius: Math.round(view.rootObj.s(32) * 0.28)
-            color: ThemeBackend.surface0
+            color: ThemeBackend.surface1
 
             Image {
                 id: settingsAppIcon
@@ -63,13 +64,30 @@ GuideScrollView {
             }
         }
 
-        Text {
+        ColumnLayout {
             Layout.fillWidth: true
-            elide: Text.ElideRight
-            font.family: ThemeBackend.fontFamily
-            font.pixelSize: view.rootObj.s(13)
-            color: ThemeBackend.text
-            text: appLabel.info.name
+            spacing: view.rootObj.s(1)
+
+            Text {
+                Layout.fillWidth: true
+                elide: Text.ElideRight
+                font.family: ThemeBackend.fontFamily
+                font.weight: Font.Medium
+                font.pixelSize: view.rootObj.s(13)
+                color: ThemeBackend.text
+                text: appLabel.info.name
+            }
+
+            Text {
+                Layout.fillWidth: true
+                visible: appLabel.detail !== ""
+                elide: Text.ElideRight
+                font.family: ThemeBackend.fontFamily
+                font.pixelSize: view.rootObj.s(11)
+                font.features: ({ "tnum": 1 })
+                color: ThemeBackend.subtext0
+                text: appLabel.detail
+            }
         }
     }
 
@@ -79,14 +97,13 @@ GuideScrollView {
         implicitHeight: view.rootObj.s(32)
         stepSize: 15
         decimals: 0
-        suffix: " min"
-        baseColor: ThemeBackend.surface0
+        suffix: I18n.t("guide.wellbeing.unit_min", " min")
+        baseColor: ThemeBackend.surface1
         accentColor: ThemeBackend.mauve
-        buttonColor: ThemeBackend.surface1
+        buttonColor: ThemeBackend.surface2
         buttonTextColor: ThemeBackend.text
         textColor: ThemeBackend.text
         subTextColor: ThemeBackend.subtext0
-        borderColor: Qt.alpha(ThemeBackend.surface2, 0.6)
         cornerRadius: ThemeBackend.borderRadius
         fontPixelSize: view.rootObj.s(11)
     }
@@ -99,16 +116,19 @@ GuideScrollView {
         iconFontSize: view.rootObj.s(15)
         accentColor: ThemeBackend.mauve
         textColor: ThemeBackend.crust
+        action_highlight: activeFocus
     }
 
     component RemoveButton: DeleteButton {
         required property var view
         Layout.preferredWidth: view.rootObj.s(32)
         Layout.preferredHeight: view.rootObj.s(32)
+        Layout.leftMargin: view.rootObj.s(4)
         size: view.rootObj.s(32)
         cornerRadius: ThemeBackend.borderRadius
         iconFontSize: view.rootObj.s(15)
         accentColor: ThemeBackend.surface1
+        action_highlight: activeFocus
     }
 
     component EmptyHint: Item {
@@ -127,6 +147,66 @@ GuideScrollView {
         }
     }
 
+    Rectangle {
+        Layout.fillWidth: true
+        visible: sv.tab.lastRemovedEntry !== null
+        implicitHeight: undoRow.implicitHeight + sv.rootObj.s(18)
+        radius: ThemeBackend.borderRadius
+        color: undoGlass.active ? "transparent" : Qt.alpha(ThemeBackend.surface0, 0.4)
+
+        GlassFill {
+            id: undoGlass
+            anchors.fill: parent
+            radius: parent.radius
+            tintColor: Qt.alpha(ThemeBackend.surface0, 0.4)
+            tintAmount: 0.25
+        }
+
+        RowLayout {
+            id: undoRow
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.verticalCenter: parent.verticalCenter
+            anchors.leftMargin: sv.rootObj.s(14)
+            anchors.rightMargin: sv.rootObj.s(10)
+            spacing: sv.rootObj.s(8)
+
+            Text {
+                Layout.fillWidth: true
+                elide: Text.ElideRight
+                font.family: ThemeBackend.fontFamily
+                font.pixelSize: sv.rootObj.s(12)
+                color: ThemeBackend.text
+                text: {
+                    let e = sv.tab.lastRemovedEntry;
+                    if (!e) return "";
+                    return e.type === "limit"
+                        ? I18n.t("guide.wellbeing.settings.removed_limit", { "app": e.name })
+                        : I18n.t("guide.wellbeing.settings.removed_excluded", { "app": e.name });
+                }
+            }
+
+            ClickButton {
+                height: sv.rootObj.s(28)
+                horizontalPadding: sv.rootObj.s(10)
+                cornerRadius: Math.min(ThemeBackend.borderRadius, sv.rootObj.s(6))
+                textFontSize: sv.rootObj.s(12)
+                accentColor: ThemeBackend.mauve
+                textColor: ThemeBackend.crust
+                action_highlight: activeFocus
+                buttonText: I18n.t("guide.wellbeing.settings.undo", "Undo")
+                onClicked: sv.tab.undoLastRemoval()
+            }
+
+            CloseButton {
+                size: sv.rootObj.s(26)
+                cornerRadius: Math.min(ThemeBackend.borderRadius, sv.rootObj.s(6))
+                iconFontSize: sv.rootObj.s(11)
+                onClicked: sv.tab.lastRemovedEntry = null
+            }
+        }
+    }
+
     SettingsBlob {
         SettingsRow {
             rootObj: sv.rootObj
@@ -134,12 +214,15 @@ GuideScrollView {
             searchKeywords: "wellbeing screen time daily overall limit budget minutes usage"
             icon: "󰔛"
             title: I18n.t("guide.wellbeing.settings.overall_limit")
-            description: I18n.t("guide.wellbeing.settings.overall_limit_desc")
+            description: sv.tab.overallLimitSeconds >= 3600
+                ? (I18n.t("guide.wellbeing.settings.overall_limit_desc") + " (" + sv.tab.formatTimeLarge(sv.tab.overallLimitSeconds) + ")")
+                : I18n.t("guide.wellbeing.settings.overall_limit_desc")
 
             LimitStepper {
                 view: sv
                 from: 0
                 to: 1440
+                stepSize: 15
                 specialZeroText: I18n.t("guide.wellbeing.settings.off")
                 value: Math.round(sv.tab.overallLimitSeconds / 60)
                 onValueChanged: sv.tab.setOverallLimit(Math.round(value) * 60)
@@ -173,20 +256,28 @@ GuideScrollView {
                 rootObj: sv.rootObj
                 searchable: false
                 required property string modelData
-                customLeftContent: Component { AppLabel { view: sv; appClass: limitRow.modelData } }
+                readonly property int currentSecs: Number(sv.tab.appLimits[limitRow.modelData]) || 0
+                customLeftContent: Component {
+                    AppLabel {
+                        view: sv
+                        appClass: limitRow.modelData
+                        detail: limitRow.currentSecs >= 3600 ? sv.tab.formatTimeLarge(limitRow.currentSecs) : ""
+                    }
+                }
 
                 LimitStepper {
                     view: sv
                     from: 5
                     to: 1440
-                    value: Math.round((Number(sv.tab.appLimits[limitRow.modelData]) || 0) / 60)
+                    stepSize: 5
+                    value: Math.round(limitRow.currentSecs / 60)
                     onValueChanged: {
                         let secs = Math.round(value) * 60;
                         if (secs >= 300 && secs !== Number(sv.tab.appLimits[limitRow.modelData])) sv.tab.setAppLimit(limitRow.modelData, secs);
                     }
                 }
 
-                RemoveButton { view: sv; onClicked: sv.tab.setAppLimit(limitRow.modelData, 0) }
+                RemoveButton { view: sv; onClicked: sv.tab.removeAppLimit(limitRow.modelData) }
             }
         }
     }
@@ -219,7 +310,7 @@ GuideScrollView {
                 required property string modelData
                 customLeftContent: Component { AppLabel { view: sv; appClass: excludedRow.modelData } }
 
-                RemoveButton { view: sv; onClicked: sv.tab.setAppExcluded(excludedRow.modelData, false) }
+                RemoveButton { view: sv; onClicked: sv.tab.removeExcludedApp(excludedRow.modelData) }
             }
         }
     }

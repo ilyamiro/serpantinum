@@ -1354,7 +1354,7 @@
         "overall_limit": "Genel günlük sınır",
         "off": "Kapalı",
         "app_limits": "Uygulama kullanım sınırları",
-        "app_limits_desc": "Uygulama başına günlük maksimum kullanım süresi belirleyin",
+        "app_limits_desc": "Bir uygulamanın günlük kullanımı sınırına ulaştığında duraklatma ekranı göster",
         "excluded_apps": "Hariç tutulan uygulamalar",
         "excluded_apps_desc": "Bundan sonra uygulamaları genel takipten hariç tutun",
         "overall_limit_desc": "Toplam ekran süresi bu değere ulaştığında bildir",
@@ -1363,7 +1363,12 @@
         "picker_search": "Uygulama ara...",
         "picker_empty": "Eşleşen uygulama yok",
         "picker_apply": "Uygula",
-        "picker_cancel": "İptal"
+        "picker_cancel": "İptal",
+        "picker_limit_title": "Uygulama sınırı ekle",
+        "picker_exclude_title": "Uygulamayı hariç tut",
+        "removed_limit": "{app} için sınır kaldırıldı",
+        "removed_excluded": "{app} için izleme geri yüklendi",
+        "undo": "Geri al"
       },
       "notify": {
         "title": "Dijital refah"
@@ -1382,7 +1387,15 @@
       "peak_hour": "Yoğun saat",
       "same_as_prev": "Önceki günle aynı",
       "week": "Hafta",
-      "week_total": "Hafta toplamı"
+      "week_total": "Hafta toplamı",
+      "unit_min": " dk",
+      "load_error": "Ekran süresi verileri yüklenemedi",
+      "retry": "Yeniden dene",
+      "empty_day_hint": "Bu gün için ekran süresi kaydedildiğinde etkinlik burada görünür",
+      "empty_week_hint": "Bu hafta için kayıtlı ekran süresi yok",
+      "app_limit": "Günlük sınır",
+      "app_limit_desc": "Bu uygulamanın günlük kullanımı sınıra ulaştığında duraklatma ekranı göster",
+      "app_excluded_note": "İzlemeden hariç tutuldu"
     },
     "update_available": "Güncelleme mevcut",
     "osd": {

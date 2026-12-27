@@ -1354,7 +1354,7 @@
         "overall_limit": "每日总限额",
         "off": "已关闭",
         "app_limits": "应用使用限额",
-        "app_limits_desc": "设置各应用程序的每日使用时长上限",
+        "app_limits_desc": "应用每日使用时间达到限额时显示暂停界面",
         "excluded_apps": "已排除应用",
         "excluded_apps_desc": "后续将这些应用排除在总体统计之外",
         "overall_limit_desc": "总屏幕使用时间达到此值时通知我",
@@ -1363,7 +1363,12 @@
         "picker_search": "搜索应用...",
         "picker_empty": "没有匹配的应用",
         "picker_apply": "应用",
-        "picker_cancel": "取消"
+        "picker_cancel": "取消",
+        "picker_limit_title": "添加应用限额",
+        "picker_exclude_title": "排除应用",
+        "removed_limit": "已移除 {app} 的限额",
+        "removed_excluded": "已恢复追踪 {app}",
+        "undo": "撤销"
       },
       "notify": {
         "title": "数字健康"
@@ -1382,7 +1387,15 @@
       "peak_hour": "高峰时段",
       "same_as_prev": "与前一天相同",
       "week": "周",
-      "week_total": "本周总计"
+      "week_total": "本周总计",
+      "unit_min": " 分钟",
+      "load_error": "无法加载屏幕使用时间数据",
+      "retry": "重试",
+      "empty_day_hint": "记录当天的屏幕使用时间后，活动将显示在此处",
+      "empty_week_hint": "本周暂无屏幕使用时间记录",
+      "app_limit": "每日限额",
+      "app_limit_desc": "此应用每日使用时间达到限额时显示暂停界面",
+      "app_excluded_note": "已排除追踪"
     },
     "update_available": "有可用更新",
     "osd": {

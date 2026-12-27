@@ -1354,7 +1354,7 @@
         "overall_limit": "Gesamtes Tageslimit",
         "off": "Aus",
         "app_limits": "App-Nutzungslimits",
-        "app_limits_desc": "Maximale Nutzungsdauer pro Anwendung und Tag festlegen",
+        "app_limits_desc": "Pausen-Overlay anzeigen, wenn die tägliche Nutzung einer App ihr Limit erreicht",
         "excluded_apps": "Ausgenommene Apps",
         "excluded_apps_desc": "Apps künftig von der Gesamterfassung ausschließen",
         "overall_limit_desc": "Benachrichtige mich, wenn die gesamte Bildschirmzeit diesen Wert erreicht",
@@ -1363,7 +1363,12 @@
         "picker_search": "Apps suchen...",
         "picker_empty": "Keine passenden Apps",
         "picker_apply": "Anwenden",
-        "picker_cancel": "Abbrechen"
+        "picker_cancel": "Abbrechen",
+        "picker_limit_title": "App-Limit hinzufügen",
+        "picker_exclude_title": "App ausschließen",
+        "removed_limit": "Limit für {app} entfernt",
+        "removed_excluded": "Erfassung für {app} wiederhergestellt",
+        "undo": "Rückgängig"
       },
       "notify": {
         "title": "Digitales Wohlbefinden"
@@ -1382,7 +1387,15 @@
       "peak_hour": "Spitzenstunde",
       "same_as_prev": "Wie am Vortag",
       "week": "Woche",
-      "week_total": "Wochensumme"
+      "week_total": "Wochensumme",
+      "unit_min": " Min.",
+      "load_error": "Bildschirmzeitdaten konnten nicht geladen werden",
+      "retry": "Erneut versuchen",
+      "empty_day_hint": "Aktivitäten erscheinen hier, sobald Bildschirmzeit für diesen Tag erfasst wird",
+      "empty_week_hint": "Keine Bildschirmzeit für diese Woche erfasst",
+      "app_limit": "Tageslimit",
+      "app_limit_desc": "Pausen-Overlay anzeigen, wenn die tägliche Nutzung dieser App das Limit erreicht",
+      "app_excluded_note": "Von der Erfassung ausgeschlossen"
     },
     "update_available": "Update verfügbar",
     "autostart": {},

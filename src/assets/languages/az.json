@@ -1354,7 +1354,7 @@
         "overall_limit": "Ümumi gündəlik hədd",
         "off": "Sönülü",
         "app_limits": "Tətbiq istifadəsi hədləri",
-        "app_limits_desc": "Hər tətbiq üçün gündəlik istifadə müddətinin yuxarı həddini təyin edin",
+        "app_limits_desc": "Tətbiqin gündəlik istifadəsi limitə çatdıqda fasilə ekranı göstər",
         "excluded_apps": "İstisna edilmiş tətbiqlər",
         "excluded_apps_desc": "Seçilmiş tətbiqlərin bundan sonrakı istifadəsini ümumi hesablamaya daxil etmə",
         "overall_limit_desc": "Ümumi ekran vaxtı bu həddə çatanda mənə bildir",
@@ -1363,7 +1363,12 @@
         "picker_search": "Tətbiq axtar...",
         "picker_empty": "Uyğun tətbiq yoxdur",
         "picker_apply": "Tətbiq et",
-        "picker_cancel": "Ləğv et"
+        "picker_cancel": "Ləğv et",
+        "picker_limit_title": "Tətbiq limiti əlavə et",
+        "picker_exclude_title": "Tətbiqi istisna et",
+        "removed_limit": "{app} üçün limit silindi",
+        "removed_excluded": "{app} üçün izləmə bərpa edildi",
+        "undo": "Geri al"
       },
       "notify": {
         "title": "Rəqəmsal rifah"
@@ -1382,7 +1387,15 @@
       "peak_hour": "Pik saat",
       "same_as_prev": "Əvvəlki gün ilə eyni",
       "week": "Həftə",
-      "week_total": "Həftəlik cəm"
+      "week_total": "Həftəlik cəm",
+      "unit_min": " dəq",
+      "load_error": "Ekran vaxtı məlumatları yüklənə bilmədi",
+      "retry": "Yenidən cəhd et",
+      "empty_day_hint": "Bu gün üçün ekran vaxtı qeydə alındıqda fəaliyyət burada görünəcək",
+      "empty_week_hint": "Bu həftə üçün ekran vaxtı qeydə alınmayıb",
+      "app_limit": "Gündəlik limit",
+      "app_limit_desc": "Bu tətbiqin gündəlik istifadəsi limitə çatdıqda fasilə ekranı göstər",
+      "app_excluded_note": "İzləmədən istisna edilib"
     },
     "update_available": "Yeniləmə mövcuddur",
     "osd": {

@@ -2803,7 +2803,7 @@
         "overall_limit": "Ogólny dzienny limit",
         "off": "Wył.",
         "app_limits": "Limity użycia aplikacji",
-        "app_limits_desc": "Ustaw maksymalny dzienny czas dla aplikacji",
+        "app_limits_desc": "Wyświetl ekran przerwy, gdy dzienne użycie aplikacji osiągnie jej limit",
         "excluded_apps": "Wykluczone aplikacje",
         "excluded_apps_desc": "Wyklucz aplikacje ze śledzenia",
         "overall_limit_desc": "Powiadom mnie, gdy łączny czas przed ekranem osiągnie tę wartość",
@@ -2812,7 +2812,12 @@
         "picker_search": "Szukaj aplikacji...",
         "picker_empty": "Brak pasujących aplikacji",
         "picker_apply": "Zastosuj",
-        "picker_cancel": "Anuluj"
+        "picker_cancel": "Anuluj",
+        "picker_limit_title": "Dodaj limit aplikacji",
+        "picker_exclude_title": "Wyklucz aplikację",
+        "removed_limit": "Usunięto limit dla {app}",
+        "removed_excluded": "Przywrócono śledzenie dla {app}",
+        "undo": "Cofnij"
       },
       "notify": {
         "title": "Cyfrowa równowaga"
@@ -2831,7 +2836,15 @@
       "peak_hour": "Godzina szczytu",
       "same_as_prev": "Tyle samo co dzień wcześniej",
       "week": "Tydzień",
-      "week_total": "Suma tygodnia"
+      "week_total": "Suma tygodnia",
+      "unit_min": " min",
+      "load_error": "Nie udało się wczytać danych czasu przed ekranem",
+      "retry": "Spróbuj ponownie",
+      "empty_day_hint": "Aktywność pojawi się tutaj po zarejestrowaniu czasu przed ekranem w tym dniu",
+      "empty_week_hint": "Brak zarejestrowanego czasu przed ekranem w tym tygodniu",
+      "app_limit": "Dzienny limit",
+      "app_limit_desc": "Wyświetl ekran przerwy, gdy dzienne użycie tej aplikacji osiągnie limit",
+      "app_excluded_note": "Wykluczona ze śledzenia"
     },
     "update_available": "Dostępna aktualizacja",
     "osd": {

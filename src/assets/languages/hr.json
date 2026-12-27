@@ -1354,7 +1354,7 @@
         "overall_limit": "Ukupno dnevno ograničenje",
         "off": "Isključeno",
         "app_limits": "Ograničenja korištenja aplikacija",
-        "app_limits_desc": "Postavite najveće dopušteno dnevno vrijeme za svaku aplikaciju",
+        "app_limits_desc": "Prikaži zaslon za pauzu kada dnevno korištenje aplikacije dosegne ograničenje",
         "excluded_apps": "Isključene aplikacije",
         "excluded_apps_desc": "Isključi aplikacije iz budućeg ukupnog praćenja",
         "overall_limit_desc": "Obavijesti me kada ukupno vrijeme pred zaslonom dosegne ovu vrijednost",
@@ -1363,7 +1363,12 @@
         "picker_search": "Pretraži aplikacije...",
         "picker_empty": "Nema odgovarajućih aplikacija",
         "picker_apply": "Primijeni",
-        "picker_cancel": "Odustani"
+        "picker_cancel": "Odustani",
+        "picker_limit_title": "Dodaj ograničenje aplikacije",
+        "picker_exclude_title": "Izuzmi aplikaciju",
+        "removed_limit": "Uklonjeno ograničenje za {app}",
+        "removed_excluded": "Vraćeno praćenje za {app}",
+        "undo": "Poništi"
       },
       "day": "Dan",
       "week": "Tjedan",
@@ -1382,7 +1387,15 @@
       "limit_overlay": {
         "title": "Dosegnuto je dnevno ograničenje",
         "hold": "Drži za nastavak"
-      }
+      },
+      "unit_min": " min",
+      "load_error": "Nije moguće učitati podatke o vremenu zaslona",
+      "retry": "Pokušaj ponovno",
+      "empty_day_hint": "Aktivnost će se pojaviti ovdje čim se zabilježi vrijeme zaslona za ovaj dan",
+      "empty_week_hint": "Nema zabilježenog vremena zaslona za ovaj tjedan",
+      "app_limit": "Dnevno ograničenje",
+      "app_limit_desc": "Prikaži zaslon za pauzu kada dnevno korištenje ove aplikacije dosegne ograničenje",
+      "app_excluded_note": "Izuzeto iz praćenja"
     },
     "update_available": "Dostupno je ažuriranje",
     "osd": {
