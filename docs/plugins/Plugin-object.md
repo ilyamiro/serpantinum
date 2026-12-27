@@ -85,6 +85,18 @@ The callback gets `(status, text, json)`. `status` is `0` when the request faile
 
 `plugin.exec(argv, callback)` runs a program. `argv` is a list, such as `["uname", "-r"]`. No shell is involved. The callback gets `(exitCode, stdout, stderr)`.
 
+- If the program is not installed, `exitCode` is `-1`.
+- Without the permission `exec` returns `false` and the callback never comes. Do not wait for it:
+
+```qml
+loading = plugin.exec(["checkupdates"], (code, out) => {
+    loading = false;
+});
+```
+
+- The program is stopped when your plugin is turned off or the shell restarts. What it leaves in the background is stopped too, as soon as it prints something.
+- To start an app or anything else that has to go on, use `Quickshell.execDetached(argv)` from `import Quickshell`. Check `plugin.permissions.has("exec")` first.
+
 ### `ipcCall` (`ipc`)
 
 `plugin.ipcCall(target, method, args, callback)`. The callback gets `(ok, output)`. `ok` is false when the target or the method does not exist, or the number of arguments is wrong.

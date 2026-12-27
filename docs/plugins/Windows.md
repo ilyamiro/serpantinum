@@ -141,6 +141,24 @@ PluginWindow {
 - `layer: "overlay"` puts it above the bar and other windows. Use `"bottom"` to keep it behind your apps.
 - `mask` is the part that takes clicks. Use `mask: Region {}` to let every click through. Without a `mask`, the window takes every click on the screen.
 
+## Keyboard
+
+With `keyboardFocus: true` the window gets the keyboard when it is clicked. On Sway, what people type before that goes to the app below. If they should be able to type at once, take the keyboard while it is needed:
+
+```qml
+import Quickshell.Wayland
+
+PluginWindow {
+    id: root
+
+    property bool typing: false
+
+    WlrLayershell.keyboardFocus: typing ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+}
+```
+
+No other app gets any keys while it is `Exclusive`, so let Escape end it.
+
 ## Reference
 
 | Member | Meaning |
@@ -158,6 +176,7 @@ From QML use `plugin.windows.open`, `close`, `toggle` and `isOpen`.
 ## Common mistakes
 
 - Expecting the window to remember things. It is destroyed when closed. Keep state in [`PluginMain`](./IPC.md) or in settings.
-- Forgetting a way to close it.
+- Forgetting a way to close it. A hint such as "Super + I to close" is only true for people who set up that shortcut.
+- A `ToolTip` in a small window. It cannot leave the window, so it covers the buttons and takes their clicks.
 - A window that covers the screen without a [`mask`](#over-the-whole-screen). It takes every click from other apps.
 - An animation that never stops. The screen is redrawn for it all the time, so keep it small and give people a way to turn it off.
