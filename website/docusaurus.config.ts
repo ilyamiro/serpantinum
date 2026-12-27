@@ -198,6 +198,13 @@ const config: Config = {
           'aria-label': 'Telegram channel',
         },
         {
+          href: 'https://discord.gg/5MgShdKbSv',
+          label: 'Discord',
+          position: 'right',
+          className: 'navbar-discord-link',
+          'aria-label': 'Discord server',
+        },
+        {
           href: 'https://ko-fi.com/ilyamiro',
           label: 'Support',
           position: 'right',
@@ -239,6 +246,10 @@ const config: Config = {
             {
               label: 'Telegram',
               href: 'https://t.me/serpantinum_git',
+            },
+            {
+              label: 'Discord',
+              href: 'https://discord.gg/5MgShdKbSv',
             },
             {
               label: 'Support on Ko-fi',

@@ -267,7 +267,7 @@ No. Keybinds, monitors, keyboard and input belong to the compositor. A VPN toggl
 
 ### 34. Where do I report bugs, suggest features or contribute?
 - **Bugs:** open an issue with the [bug report form](https://github.com/ilyamiro/serpantinum/issues/new?template=bug_report.yml). Fill in every field: your version (`serpantinum -V`), distro, compositor, GPU, exact steps, and logs from running `serpantinumd start` in a terminal. Reports without these details usually can't be fixed.
-- **Community:** this Telegram group and **r/serpantinum**. There's no Discord.
+- **Community:** this Telegram group, the [Discord server](https://discord.gg/5MgShdKbSv) and **r/serpantinum**.
 - **PRs:** welcome, but keep them small and focused. Translations are a single `src/assets/languages/<code>.json` file.
 - **Reusing the design:** allowed under AGPL-3.0, with credit.
 - **Support:** Ko-fi (ko-fi.com/ilyamiro).
