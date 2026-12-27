@@ -178,12 +178,6 @@ GridLayout {
         radius: ThemeBackend.borderRadius
         color: gf5.active ? "transparent" : Qt.alpha(ThemeBackend.surface0, 0.4)
 
-        property int hoverIndex: -1
-        property string hoverDateStr: ""
-        property real hoverTotal: 0
-        property real hoverX: 0
-        property real hoverY: 0
-
         GlassFill {
             id: gf5
             anchors.fill: parent
@@ -286,48 +280,10 @@ GridLayout {
                             hoverEnabled: dayCell.interactiveCell
                             enabled: dayCell.interactiveCell
                             cursorShape: dayCell.interactiveCell ? Qt.PointingHandCursor : Qt.ArrowCursor
-                            onEntered: {
-                                let pos = dayCell.mapToItem(monthCard, dayCell.width / 2, 0);
-                                monthCard.hoverIndex = index;
-                                monthCard.hoverDateStr = model.dateStr;
-                                monthCard.hoverTotal = model.total;
-                                monthCard.hoverX = pos.x;
-                                monthCard.hoverY = pos.y;
-                            }
-                            onExited: {
-                                if (monthCard.hoverIndex === index) monthCard.hoverIndex = -1;
-                            }
                             onClicked: middleSection.tab.changeToDate(model.dateStr)
                         }
                     }
                 }
-            }
-        }
-
-        Rectangle {
-            id: monthTip
-            visible: monthCard.hoverIndex >= 0
-            z: 5
-            width: monthTipText.implicitWidth + rootObj.s(16)
-            height: monthTipText.implicitHeight + rootObj.s(10)
-            radius: rootObj.s(8)
-            color: ThemeBackend.base
-            x: Math.max(rootObj.s(6), Math.min(monthCard.width - width - rootObj.s(6), monthCard.hoverX - width / 2))
-            y: monthCard.hoverY - height - rootObj.s(6) < rootObj.s(4)
-                ? monthCard.hoverY + rootObj.s(30)
-                : monthCard.hoverY - height - rootObj.s(6)
-
-            Text {
-                id: monthTipText
-                anchors.centerIn: parent
-                font.family: ThemeBackend.fontFamily
-                font.weight: Font.DemiBold
-                font.pixelSize: rootObj.s(11)
-                font.features: ({ "tnum": 1 })
-                color: ThemeBackend.text
-                text: monthCard.hoverIndex >= 0
-                    ? (middleSection.tab.formatDateFromIso(monthCard.hoverDateStr) + "  " + middleSection.tab.formatTooltipTime(monthCard.hoverTotal))
-                    : ""
             }
         }
     }

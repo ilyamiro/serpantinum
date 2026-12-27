@@ -439,17 +439,6 @@ GuideTab {
         return isToday ? I18n.t("guide.wellbeing.today") : `${monthName} ${dateNum}`;
     }
 
-    function formatDateFromIso(isoStr) {
-        if (!isoStr || isoStr.length < 10) return "";
-        if (isoStr === tabRoot.todayIso) return I18n.t("guide.wellbeing.today");
-        let parts = isoStr.split("-");
-        if (parts.length !== 3) return isoStr;
-        let mIdx = parseInt(parts[1], 10) - 1;
-        let dNum = parseInt(parts[2], 10);
-        if (isNaN(mIdx) || mIdx < 0 || mIdx > 11 || isNaN(dNum)) return isoStr;
-        return `${tabRoot.monthNames[mIdx]} ${dNum}`;
-    }
-
     function changeDay(offsetDays) {
         let d = new Date(tabRoot.activeDate);
         d.setDate(d.getDate() + offsetDays);
