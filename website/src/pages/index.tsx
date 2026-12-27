@@ -93,6 +93,23 @@ function HomepageHeader() {
         <p className={clsx('hero__subtitle', styles.heroSubtitle)}>
           {siteConfig.tagline}
         </p>
+        <Link className={styles.pluginsBanner} to="/marketplace">
+          <span className={styles.pluginsBadge}>New</span>
+          Plugins are now available
+          <svg
+            className={styles.pluginsArrow}
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true">
+            <path d="M5 12h14M13 6l6 6-6 6" />
+          </svg>
+        </Link>
         <div className={styles.heroActions}>
           <div className={styles.installBox}>
             <span className={styles.installPrompt} aria-hidden="true">

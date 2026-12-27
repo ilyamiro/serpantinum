@@ -70,6 +70,53 @@
   transition: color 550ms ease;
 }
 
+.pluginsBanner {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: fit-content;
+  margin: 0 auto 1.25rem;
+  padding: 0.3rem 0.8rem 0.3rem 0.35rem;
+  border-radius: 10px;
+  background-color: var(--homepage-input-bar-hover);
+  color: var(--ifm-font-color-base);
+  font-size: 0.92rem;
+  font-weight: 500;
+  text-decoration: none !important;
+  transition:
+    background-color 550ms ease,
+    color 550ms ease;
+}
+
+[data-theme='dark'] .pluginsBanner {
+  background-color: var(--homepage-footer-bg);
+}
+
+.pluginsBanner:hover {
+  color: var(--ifm-font-color-base);
+}
+
+.pluginsBadge {
+  padding: 0.1rem 0.5rem;
+  border-radius: 7px;
+  background-color: var(--homepage-hero-btn-bg);
+  color: var(--homepage-hero-btn-text);
+  font-size: 0.8rem;
+  font-weight: 600;
+  transition:
+    background-color 550ms ease,
+    color 550ms ease;
+}
+
+.pluginsArrow {
+  color: var(--ifm-color-primary);
+  transition: transform 160ms ease;
+}
+
+.pluginsBanner:hover .pluginsArrow {
+  transform: translateX(3px);
+}
+
 .heroActions {
   display: flex;
   align-items: stretch;
