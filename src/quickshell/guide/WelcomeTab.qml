@@ -201,10 +201,10 @@ GuideTab {
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: parent.bottom
         anchors.bottomMargin: rootObj.s(24)
-        width: Math.min(parent.width - rootObj.s(48), pluginsRow.implicitWidth + rootObj.s(28))
-        height: pluginsRow.implicitHeight + rootObj.s(20)
+        width: Math.min(parent.width - rootObj.s(48), pluginsRow.implicitWidth + rootObj.s(32))
+        height: pluginsRow.implicitHeight + rootObj.s(24)
         radius: Math.min(ThemeBackend.borderRadius, height / 2)
-        color: Qt.alpha(ThemeBackend.surface0, pluginsMouse.containsMouse ? 0.8 : 0.45)
+        color: Qt.alpha(ThemeBackend.mauve, pluginsMouse.containsMouse ? 0.2 : 0.14)
         Behavior on color { ColorAnimation { duration: 160 } }
 
         MouseArea {
@@ -221,31 +221,69 @@ GuideTab {
         RowLayout {
             id: pluginsRow
             anchors.fill: parent
-            anchors.leftMargin: rootObj.s(14)
-            anchors.rightMargin: rootObj.s(14)
+            anchors.leftMargin: rootObj.s(16)
+            anchors.rightMargin: rootObj.s(16)
             spacing: rootObj.s(12)
             layoutDirection: I18n.layoutDirection
 
-            Text {
-                text: "󰏗"
-                color: ThemeBackend.mauve
-                font.family: ThemeBackend.iconFont
-                font.pixelSize: rootObj.s(20)
+            Item {
+                Layout.preferredWidth: rootObj.s(40)
+                Layout.preferredHeight: rootObj.s(40)
+
+                LoaderIcon {
+                    anchors.centerIn: parent
+                    width: parent.width / 0.72
+                    height: width
+                    accentColor: ThemeBackend.mauve
+                    running: welcomeTabRoot.visible
+                    morphSpeed: 0.3
+                }
+
+                Text {
+                    anchors.centerIn: parent
+                    text: "󰏗"
+                    color: ThemeBackend.crust
+                    font.family: ThemeBackend.iconFont
+                    font.pixelSize: rootObj.s(18)
+                }
             }
 
             ColumnLayout {
                 Layout.fillWidth: true
                 spacing: rootObj.s(2)
 
-                Text {
+                RowLayout {
                     Layout.fillWidth: true
-                    text: I18n.t("guide.welcome.plugins.title", "Try community plugins")
-                    color: ThemeBackend.text
-                    font.family: ThemeBackend.fontFamily
-                    font.pixelSize: rootObj.s(13)
-                    font.weight: Font.DemiBold
-                    horizontalAlignment: I18n.textAlignment
-                    elide: Text.ElideRight
+                    spacing: rootObj.s(8)
+                    layoutDirection: I18n.layoutDirection
+
+                    Rectangle {
+                        implicitWidth: pluginsNewLabel.implicitWidth + rootObj.s(14)
+                        implicitHeight: pluginsNewLabel.implicitHeight + rootObj.s(4)
+                        radius: height / 2
+                        color: Qt.alpha(ThemeBackend.mauve, 0.22)
+
+                        Text {
+                            id: pluginsNewLabel
+                            anchors.centerIn: parent
+                            text: I18n.t("guide.theme.community_banner.new", "New")
+                            color: ThemeBackend.mauve
+                            font.family: ThemeBackend.fontFamily
+                            font.pixelSize: rootObj.s(10)
+                            font.weight: Font.DemiBold
+                        }
+                    }
+
+                    Text {
+                        Layout.fillWidth: true
+                        text: I18n.t("guide.welcome.plugins.title", "Try community plugins")
+                        color: ThemeBackend.text
+                        font.family: ThemeBackend.fontFamily
+                        font.pixelSize: rootObj.s(15)
+                        font.bold: true
+                        horizontalAlignment: I18n.textAlignment
+                        elide: Text.ElideRight
+                    }
                 }
 
                 Text {
@@ -253,7 +291,7 @@ GuideTab {
                     text: I18n.t("guide.welcome.plugins.desc", "Add bar modules, widgets and more made by other people")
                     color: ThemeBackend.subtext0
                     font.family: ThemeBackend.fontFamily
-                    font.pixelSize: rootObj.s(11)
+                    font.pixelSize: rootObj.s(12)
                     horizontalAlignment: I18n.textAlignment
                     elide: Text.ElideRight
                 }
@@ -261,7 +299,7 @@ GuideTab {
 
             Text {
                 text: I18n.rtl ? "󰅁" : "󰅂"
-                color: ThemeBackend.subtext0
+                color: ThemeBackend.mauve
                 font.family: ThemeBackend.iconFont
                 font.pixelSize: rootObj.s(16)
             }
