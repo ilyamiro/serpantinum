@@ -356,9 +356,9 @@ function View(): ReactNode {
               </PreviewCarousel>
               <Comments
                 base={base}
-                presetId={display.id}
-                presetMine={Boolean(detail?.mine)}
-                presetHidden={Boolean(detail?.hidden)}
+                id={display.id}
+                mine={Boolean(detail?.mine)}
+                hidden={Boolean(detail?.hidden)}
                 total={display.comments ?? 0}
                 session={session}
               />

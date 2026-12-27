@@ -16,21 +16,34 @@ export function usedPlugins(declared: unknown, registry: any): UsedPlugin[] {
   return registry.plugins.filter((plugin: any) => ids.has(plugin.id) && !revoked.has(plugin.id)).map((plugin: any) => ({ id: plugin.id, name: plugin.name }));
 }
 
-export async function pluginsOf(env: Env, declared: unknown): Promise<UsedPlugin[]> {
-  if (!Array.isArray(declared) || declared.length === 0) return [];
+async function withRegistry<T>(env: Env, read: (registry: any) => T): Promise<T> {
   try {
     const response = await fetch(env.PLUGIN_REGISTRY);
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    return usedPlugins(declared, await response.json());
+    return read(await response.json());
   } catch (error) {
     console.error("plugin registry", error);
-    throw new ApiError(502, "registry_failed", "Could not check the plugins of this preset. Try again later.");
+    throw new ApiError(502, "registry_failed", "Could not reach the plugin registry. Try again later.");
   }
+}
+
+export async function pluginsOf(env: Env, declared: unknown): Promise<UsedPlugin[]> {
+  if (!Array.isArray(declared) || declared.length === 0) return [];
+  return withRegistry(env, (registry) => usedPlugins(declared, registry));
+}
+
+export async function assertListed(env: Env, id: string): Promise<void> {
+  if ((await pluginsOf(env, [{ id }])).length === 0) throw new ApiError(404, "not_found", "Plugin not found.");
+}
+
+export async function ownsPlugin(env: Env, id: string, login: string): Promise<boolean> {
+  const repo = await withRegistry(env, (registry) => registry.plugins.find((plugin: any) => plugin.id === id)?.repo);
+  return typeof repo === "string" && repo.split("/")[0].toLowerCase() === login.toLowerCase();
 }
 
 export async function recordPluginDownload(ctx: Ctx): Promise<Response> {
   const id = ctx.params.id;
-  if ((await pluginsOf(ctx.env, [{ id }])).length === 0) throw new ApiError(404, "not_found", "Plugin not found.");
+  await assertListed(ctx.env, id);
   const day = utcDay(Date.now());
   const ip = ipPrefix(ctx.req.headers.get("CF-Connecting-IP") ?? "unknown");
   const key = await sha256Hex(`${ctx.env.IP_SALT}|${ip}|${id}|${day}`);

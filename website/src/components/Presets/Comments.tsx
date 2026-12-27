@@ -2,6 +2,7 @@ import {useCallback, useEffect, useState, type FormEvent, type ReactNode} from '
 import Link from '@docusaurus/Link';
 import {ApiError, apiFetch, errorText, type SessionState} from './api';
 import {
+  commentsPath,
   fetchCommentsPage,
   getCachedComments,
   invalidateComments,
@@ -16,10 +17,10 @@ const COOLDOWN_SECONDS = 60;
 
 interface Props {
   base: string;
-  presetId: string;
-  presetMine: boolean;
-  presetHidden?: boolean;
-  total: number;
+  id: string;
+  mine: boolean;
+  hidden?: boolean;
+  total?: number;
   session: SessionState;
 }
 
@@ -50,13 +51,13 @@ function commentError(error: unknown): string {
 
 export default function Comments({
   base,
-  presetId,
-  presetMine,
-  presetHidden = false,
-  total,
+  id,
+  mine,
+  hidden = false,
+  total = 0,
   session,
 }: Props): ReactNode {
-  const initialCached = getCachedComments(presetId);
+  const initialCached = getCachedComments(id);
   const [comments, setComments] = useState<CommentItem[]>(() => initialCached?.comments ?? []);
   const [next, setNext] = useState<number | null>(() => initialCached?.next ?? null);
   const [loading, setLoading] = useState(!initialCached);
@@ -68,32 +69,34 @@ export default function Comments({
 
   useEffect(() => {
     setCount(total);
-  }, [presetId, total]);
+  }, [id, total]);
 
   const load = useCallback(
     async (before: number | null) => {
-      const page = await fetchCommentsPage(base, presetId, before, presetHidden);
+      const page = await fetchCommentsPage(base, id, before, hidden);
       setComments((current) => (before ? [...current, ...page.comments] : page.comments));
       setNext(page.next);
     },
-    [base, presetId, presetHidden],
+    [base, id, hidden],
   );
 
   useEffect(() => {
-    const cached = getCachedComments(presetId);
+    const cached = getCachedComments(id);
     if (cached) {
       setComments(cached.comments);
       setNext(cached.next);
+      if (cached.total !== undefined) setCount(cached.total);
       setLoading(false);
       return;
     }
     let cancelled = false;
     setLoading(true);
-    fetchCommentsPage(base, presetId, null, presetHidden)
+    fetchCommentsPage(base, id, null, hidden)
       .then((page) => {
         if (cancelled) return;
         setComments(page.comments);
         setNext(page.next);
+        if (page.total !== undefined) setCount(page.total);
       })
       .catch(() => {
         if (!cancelled) setComments([]);
@@ -104,7 +107,7 @@ export default function Comments({
     return () => {
       cancelled = true;
     };
-  }, [base, presetId, presetHidden]);
+  }, [base, id, hidden]);
 
   useEffect(() => {
     if (cooldown <= 0) return undefined;
@@ -121,13 +124,13 @@ export default function Comments({
     setBusy(true);
     setError('');
     try {
-      const comment = await apiFetch<CommentItem>(base, `/v1/presets/${presetId}/comments`, {
+      const comment = await apiFetch<CommentItem>(base, commentsPath(id), {
         method: 'POST',
         headers: {'Content-Type': 'application/json'},
         body: JSON.stringify({body}),
       });
-      invalidateComments(presetId);
-      invalidatePresetDetail(presetId);
+      invalidateComments(id);
+      invalidatePresetDetail(id);
       setComments((current) => [comment, ...current]);
       setCount((value) => value + 1);
       setText('');
@@ -139,13 +142,13 @@ export default function Comments({
     setBusy(false);
   };
 
-  const remove = async (id: number) => {
+  const remove = async (commentId: number) => {
     setError('');
     try {
-      await apiFetch<void>(base, `/v1/presets/${presetId}/comments/${id}`, {method: 'DELETE'});
-      invalidateComments(presetId);
-      invalidatePresetDetail(presetId);
-      setComments((current) => current.filter((comment) => comment.id !== id));
+      await apiFetch<void>(base, `${commentsPath(id)}/${commentId}`, {method: 'DELETE'});
+      invalidateComments(id);
+      invalidatePresetDetail(id);
+      setComments((current) => current.filter((comment) => comment.id !== commentId));
       setCount((value) => Math.max(0, value - 1));
     } catch (err) {
       setError(errorText(err));
@@ -154,7 +157,7 @@ export default function Comments({
 
   const me = session.me;
   const canDelete = (comment: CommentItem) =>
-    !!me && (presetMine || me.isAdmin || me.login.toLowerCase() === comment.author.login.toLowerCase());
+    !!me && (mine || me.isAdmin || me.login.toLowerCase() === comment.author.login.toLowerCase());
 
   return (
     <section className={`${styles.panel} ${styles.comments}`}>

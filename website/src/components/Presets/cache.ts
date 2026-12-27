@@ -31,6 +31,7 @@ export interface CommentItem {
 export interface CommentPage {
   comments: CommentItem[];
   next: number | null;
+  total?: number;
 }
 
 interface DetailResponse extends PresetDetail {
@@ -334,52 +335,60 @@ export function fetchFreshPicks(base: string): Promise<PresetSummary[]> {
   return promise;
 }
 
-export function getCachedComments(presetId: string): CommentPage | null {
-  const entry = commentsCache.get(presetId);
+export function isPluginId(id: string): boolean {
+  return id.includes('.');
+}
+
+export function commentsPath(id: string): string {
+  return `/v1/${isPluginId(id) ? 'plugins' : 'presets'}/${encodeURIComponent(id)}/comments`;
+}
+
+export function getCachedComments(id: string): CommentPage | null {
+  const entry = commentsCache.get(id);
   if (!entry) return null;
   if (Date.now() > entry.expires) {
-    commentsCache.delete(presetId);
+    commentsCache.delete(id);
     return null;
   }
   return entry.value;
 }
 
-export function invalidateComments(presetId: string): void {
-  commentsCache.delete(presetId);
+export function invalidateComments(id: string): void {
+  commentsCache.delete(id);
 }
 
 export function fetchCommentsPage(
   base: string,
-  presetId: string,
+  id: string,
   before: number | null,
   useAuth = false,
 ): Promise<CommentPage> {
   if (before === null) {
-    const cached = getCachedComments(presetId);
+    const cached = getCachedComments(id);
     if (cached) return Promise.resolve(cached);
-    const inflight = commentsInflight.get(presetId);
+    const inflight = commentsInflight.get(id);
     if (inflight) return inflight;
   }
   const query = before ? `?before=${before}` : '';
-  const path = `/v1/presets/${encodeURIComponent(presetId)}/comments${query}`;
+  const path = `${commentsPath(id)}${query}`;
   const request = () => apiFetch<CommentPage>(base, path, {auth: useAuth});
   const loader =
-    before === null && !useAuth
-      ? fetchPresetDetail(base, presetId)
+    before === null && !useAuth && !isPluginId(id)
+      ? fetchPresetDetail(base, id)
           .catch(() => null)
-          .then(() => getCachedComments(presetId) ?? request())
+          .then(() => getCachedComments(id) ?? request())
       : request();
   const promise = loader
     .then((page) => {
       if (before === null) {
-        commentsCache.set(presetId, {value: page, expires: Date.now() + COMMENTS_TTL_MS});
+        commentsCache.set(id, {value: page, expires: Date.now() + COMMENTS_TTL_MS});
       }
       return page;
     })
     .finally(() => {
-      if (before === null) commentsInflight.delete(presetId);
+      if (before === null) commentsInflight.delete(id);
     });
-  if (before === null) commentsInflight.set(presetId, promise);
+  if (before === null) commentsInflight.set(id, promise);
   return promise;
 }
 

@@ -54,7 +54,7 @@ npx wrangler d1 migrations apply presets_db --env dev --local --persist-to "$STA
   || { cat "$WORK/migrate.log"; exit 1; }
 
 mkdir -p "$WORK/registry"
-echo '{"plugins":[{"id":"a.cat","name":"Cat"}],"revoked":[]}' >"$WORK/registry/registry.json"
+echo '{"plugins":[{"id":"a.cat","name":"Cat","repo":"Alice/cat"}],"revoked":[]}' >"$WORK/registry/registry.json"
 python3 -m http.server "$((PORT + 1))" --bind 127.0.0.1 --directory "$WORK/registry" >/dev/null 2>&1 &
 REGISTRY_PID=$!
 
@@ -354,6 +354,24 @@ expect_eq "other users cannot delete a comment" "$(req DELETE "/v1/presets/$ID1/
 expect_eq "author deletes own comment" "$(req DELETE "/v1/presets/$ID1/comments/$BOB_COMMENT" "$TOKEN_BOB")" 204
 expect_eq "preset owner deletes a comment" "$(req DELETE "/v1/presets/$ID1/comments/$DAVE_COMMENT" "$TOKEN_ALICE")" 204
 expect_eq "deleted comment is gone" "$(req DELETE "/v1/presets/$ID1/comments/$DAVE_COMMENT" "$TOKEN_ADMIN")" 404
+plugin_comment() { req POST "/v1/plugins/$1/comments" "$2" -H 'Content-Type: application/json' -d "$3"; }
+plugin_comments() { req GET "/v1/plugins/a.cat/comments" '' >/dev/null; jq -r '([.comments[].body] | join(",")) + "/" + (.total | tostring)' "$BODY"; }
+TOKEN_PIA=$(login_as pia)
+TOKEN_PETE=$(login_as pete)
+TOKEN_PAM=$(login_as pam)
+expect_eq "plugin without comments" "$(plugin_comments)" "/0"
+expect_eq "plugin comment needs auth" "$(plugin_comment a.cat '' '{"body":"cool"}')" 401
+expect_eq "comment on unlisted plugin" "$(plugin_comment b.dog "$TOKEN_PAM" '{"body":"cool"}')" 404
+expect_eq "pia comments on a plugin" "$(plugin_comment a.cat "$TOKEN_PIA" '{"body":"cute"}')" 201
+PIA_COMMENT=$(jq -r .id "$BODY")
+expect_eq "cooldown is shared with presets" "$(comment "$ID1" "$TOKEN_PIA" '{"body":"again"}')/$(jq -r .error "$BODY")" "429/comment_cooldown"
+expect_eq "pete comments on a plugin" "$(plugin_comment a.cat "$TOKEN_PETE" '{"body":"meow"}')" 201
+PETE_COMMENT=$(jq -r .id "$BODY")
+expect_eq "plugin comments newest first" "$(plugin_comments)" "meow,cute/2"
+expect_eq "others cannot delete a plugin comment" "$(req DELETE "/v1/plugins/a.cat/comments/$PIA_COMMENT" "$TOKEN_PETE")" 403
+expect_eq "author deletes own plugin comment" "$(req DELETE "/v1/plugins/a.cat/comments/$PETE_COMMENT" "$TOKEN_PETE")" 204
+expect_eq "plugin owner deletes a comment" "$(req DELETE "/v1/plugins/a.cat/comments/$PIA_COMMENT" "$TOKEN_ALICE")" 204
+expect_eq "plugin comments are gone" "$(plugin_comments)" "/0"
 expect_eq "comment on another preset's path" "$(req DELETE "/v1/presets/$ID3/comments/$CAROL_COMMENT" "$TOKEN_ADMIN")" 404
 req GET "/v1/presets/$ID1/comments" '' >/dev/null
 expect_eq "remaining comments" "$(jq -r '[.comments[].body] | join(",")' "$BODY")" "nice"

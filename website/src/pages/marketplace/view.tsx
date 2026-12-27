@@ -8,11 +8,14 @@ import Layout from '@theme/Layout';
 import LoadFailed from '@site/src/components/Marketplace/LoadFailed';
 import {kindsOf, PERMISSIONS, useDownloads, useRegistry, webUrl, type Plugin} from '@site/src/components/Marketplace/registry';
 import own from '@site/src/components/Marketplace/styles.module.css';
-import {formatCount} from '@site/src/components/Presets/api';
+import {formatCount, usePresetsApi, useSession, type SessionState} from '@site/src/components/Presets/api';
+import AuthBar from '@site/src/components/Presets/AuthBar';
+import Comments from '@site/src/components/Presets/Comments';
 import PresetImage from '@site/src/components/Presets/PresetImage';
 import styles from '@site/src/components/Presets/styles.module.css';
 
-function Details({plugin}: {plugin: Plugin}): ReactNode {
+function Details({plugin, session}: {plugin: Plugin; session: SessionState}): ReactNode {
+  const base = usePresetsApi();
   const [hint, setHint] = useState(false);
   const hintTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const downloads = useDownloads();
@@ -40,8 +43,16 @@ function Details({plugin}: {plugin: Plugin}): ReactNode {
       <Head>
         <title>{`${plugin.name} | Serpantinum`}</title>
       </Head>
-      <div className={`${styles.previewFrame} ${own.preview}`}>
-        {plugin.preview && <PresetImage src={plugin.preview} variant="detail" alt={`Preview of ${plugin.name}`} />}
+      <div className={styles.viewMain}>
+        <div className={`${styles.previewFrame} ${own.preview}`}>
+          {plugin.preview && <PresetImage src={plugin.preview} variant="detail" alt={`Preview of ${plugin.name}`} />}
+        </div>
+        <Comments
+          base={base}
+          id={plugin.id}
+          mine={session.me?.login.toLowerCase() === plugin.repo.split('/')[0].toLowerCase()}
+          session={session}
+        />
       </div>
       <div className={`${styles.side} ${own.side}`}>
         <div>
@@ -119,7 +130,7 @@ function Details({plugin}: {plugin: Plugin}): ReactNode {
   );
 }
 
-function View(): ReactNode {
+function View({session}: {session: SessionState}): ReactNode {
   const {registry, failed, retry} = useRegistry();
   const id = new URLSearchParams(useLocation().search).get('id');
   const plugin = registry?.plugins.find((entry) => entry.id === id);
@@ -145,22 +156,32 @@ function View(): ReactNode {
       </div>
     );
   }
-  return <Details key={plugin.id} plugin={plugin} />;
+  return <Details key={plugin.id} plugin={plugin} session={session} />;
+}
+
+function Content(): ReactNode {
+  const session = useSession();
+  return (
+    <>
+      <div className={styles.header}>
+        <Link to="/marketplace" className={styles.button}>
+          <svg viewBox="0 0 24 24" className={styles.backIcon} aria-hidden="true">
+            <path d="M19 12H5m0 0l6-6m-6 6l6 6" />
+          </svg>
+          All plugins
+        </Link>
+        <AuthBar session={session} showUpload={false} />
+      </div>
+      <View session={session} />
+    </>
+  );
 }
 
 export default function PluginViewPage(): ReactNode {
   return (
     <Layout title="Plugin" description="Install a Serpantinum plugin">
       <div className={`${styles.page} ${styles.pageWide}`}>
-        <div className={styles.header}>
-          <Link to="/marketplace" className={styles.button}>
-            <svg viewBox="0 0 24 24" className={styles.backIcon} aria-hidden="true">
-              <path d="M19 12H5m0 0l6-6m-6 6l6 6" />
-            </svg>
-            All plugins
-          </Link>
-        </div>
-        <BrowserOnly>{() => <View />}</BrowserOnly>
+        <BrowserOnly>{() => <Content />}</BrowserOnly>
       </div>
     </Layout>
   );

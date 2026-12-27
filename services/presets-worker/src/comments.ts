@@ -1,9 +1,11 @@
 import { authenticate, requireActive } from "./auth";
+import type { User } from "./auth";
 import type { Env } from "./env";
 import { ApiError } from "./errors";
 import type { ErrorCode } from "./errors";
 import type { Ctx } from "./http";
 import { json, noContent } from "./http";
+import { assertListed, ownsPlugin } from "./plugins";
 import { assertVisible, bumpCountsVersionStatement, evictDetailCache, loadRow, visibleRow } from "./presets";
 import { checkAccountAge } from "./quota";
 
@@ -74,6 +76,19 @@ export async function listComments(ctx: Ctx): Promise<Response> {
   return new Response(body, { headers });
 }
 
+const COUNT_COMMENTS_SQL =
+  "SELECT COUNT(*) AS n FROM comments c JOIN users u ON u.id = c.user_id WHERE c.preset_id = ? AND u.banned = 0";
+
+export async function listPluginComments(ctx: Ctx): Promise<Response> {
+  const before = Number(ctx.url.searchParams.get("before"));
+  const cursor = Number.isSafeInteger(before) && before > 0 ? before : Number.MAX_SAFE_INTEGER;
+  const [page, count] = await Promise.all([
+    commentPage(ctx.env, ctx.params.id, cursor),
+    ctx.env.DB.prepare(COUNT_COMMENTS_SQL).bind(ctx.params.id).first<{ n: number }>(),
+  ]);
+  return json({ ...page, total: count?.n ?? 0 }, 200, { "Cache-Control": "no-cache" });
+}
+
 function bumpComments(env: Env, presetId: string, delta: number): D1PreparedStatement {
   return env.DB.prepare("UPDATE presets SET comment_version = comment_version + 1, comments = MAX(comments + ?, 0) WHERE id = ?").bind(
     delta,
@@ -95,7 +110,7 @@ const QUOTA_MESSAGES: Partial<Record<ErrorCode, string>> = {
   comment_cooldown: "Wait a minute before posting another comment.",
 };
 
-export async function postComment(ctx: Ctx): Promise<Response> {
+async function addComment(ctx: Ctx, assertTarget: (user: User) => Promise<unknown>, updates: D1PreparedStatement[]): Promise<Response> {
   const user = await requireActive(ctx);
   const now = Date.now();
   if (checkAccountAge(user.github_created, now)) {
@@ -108,7 +123,7 @@ export async function postComment(ctx: Ctx): Promise<Response> {
   if (!body) throw new ApiError(400, "invalid_comment", `Comments must be 1 to ${COMMENT_MAX_LENGTH} characters.`);
   const { success } = await ctx.env.COMMENT_LIMITER.limit({ key: String(user.id) });
   if (!success) throw new ApiError(429, "comment_cooldown", "Wait a minute before posting another comment.");
-  await visibleRow(ctx.env, ctx.params.id, user);
+  await assertTarget(user);
   const quota = checkCommentQuota(await commentUsage(ctx.env, user.id, ctx.params.id, now), now);
   if (quota) throw new ApiError(429, quota, QUOTA_MESSAGES[quota] ?? "Too many comments.");
   const [inserted] = await ctx.env.DB.batch<{ id: number }>([
@@ -118,22 +133,38 @@ export async function postComment(ctx: Ctx): Promise<Response> {
       body,
       now,
     ),
+    ...updates,
+  ]);
+  return json(commentOf({ id: inserted.results[0]?.id ?? 0, body, created: now, login: user.login, avatar: user.avatar }), 201);
+}
+
+export async function postComment(ctx: Ctx): Promise<Response> {
+  const response = await addComment(ctx, (user) => visibleRow(ctx.env, ctx.params.id, user), [
     bumpComments(ctx.env, ctx.params.id, 1),
     bumpCountsVersionStatement(ctx.env),
   ]);
   evictDetailCache(ctx, ctx.params.id);
-  return json(commentOf({ id: inserted.results[0]?.id ?? 0, body, created: now, login: user.login, avatar: user.avatar }), 201);
+  return response;
 }
 
-export async function deleteComment(ctx: Ctx): Promise<Response> {
-  const user = await requireActive(ctx);
-  const preset = await visibleRow(ctx.env, ctx.params.id, user);
+export async function postPluginComment(ctx: Ctx): Promise<Response> {
+  return addComment(ctx, () => assertListed(ctx.env, ctx.params.id), []);
+}
+
+async function loadComment(ctx: Ctx): Promise<{ user_id: number; banned: number }> {
   const comment = await ctx.env.DB.prepare(
     "SELECT c.user_id, u.banned FROM comments c JOIN users u ON u.id = c.user_id WHERE c.id = ? AND c.preset_id = ?",
   )
     .bind(Number(ctx.params.comment), ctx.params.id)
     .first<{ user_id: number; banned: number }>();
   if (!comment) throw new ApiError(404, "not_found", "Comment not found.");
+  return comment;
+}
+
+export async function deleteComment(ctx: Ctx): Promise<Response> {
+  const user = await requireActive(ctx);
+  const preset = await visibleRow(ctx.env, ctx.params.id, user);
+  const comment = await loadComment(ctx);
   if (!user.isAdmin && user.id !== comment.user_id && user.id !== preset.author_id) {
     throw new ApiError(403, "forbidden", "You cannot delete this comment.");
   }
@@ -143,5 +174,15 @@ export async function deleteComment(ctx: Ctx): Promise<Response> {
     bumpCountsVersionStatement(ctx.env),
   ]);
   evictDetailCache(ctx, ctx.params.id);
+  return noContent();
+}
+
+export async function deletePluginComment(ctx: Ctx): Promise<Response> {
+  const user = await requireActive(ctx);
+  const comment = await loadComment(ctx);
+  if (!user.isAdmin && user.id !== comment.user_id && !(await ownsPlugin(ctx.env, ctx.params.id, user.login))) {
+    throw new ApiError(403, "forbidden", "You cannot delete this comment.");
+  }
+  await ctx.env.DB.prepare("DELETE FROM comments WHERE id = ?").bind(Number(ctx.params.comment)).run();
   return noContent();
 }

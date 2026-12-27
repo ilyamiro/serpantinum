@@ -200,7 +200,7 @@ const ERROR_TEXT: Record<string, string> = {
   rate_limited: 'Too many requests. Wait a moment and try again.',
   invalid_comment: 'Comments must be 1 to 200 characters long.',
   comment_cooldown: 'You are commenting too often. Wait a minute and try again.',
-  comment_limit: 'You have reached the comment limit for this preset or for today.',
+  comment_limit: 'You have reached the comment limit for this page or for today.',
   github_failed: 'Storing the preset failed. Try again in a few minutes.',
   network: 'Could not reach the preset server. Check your connection and try again.',
 };
