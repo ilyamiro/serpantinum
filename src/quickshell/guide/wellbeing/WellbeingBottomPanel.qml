@@ -175,6 +175,7 @@ Item {
                     ColumnLayout {
                         Layout.fillWidth: true
                         Layout.alignment: Qt.AlignVCenter
+                        Layout.bottomMargin: rootObj.s(4)
                         spacing: rootObj.s(6)
 
                         RowLayout {

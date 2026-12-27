@@ -45,66 +45,35 @@ GridLayout {
             anchors.margins: rootObj.s(14)
             spacing: rootObj.s(4)
 
-            RowLayout {
+            Text {
                 Layout.fillWidth: true
-                spacing: rootObj.s(10)
-
-                Text {
-                    Layout.fillWidth: true
-                    font.family: ThemeBackend.fontFamily
-                    font.weight: Font.Bold
-                    font.pixelSize: rootObj.s(36)
-                    fontSizeMode: Text.HorizontalFit
-                    minimumPixelSize: rootObj.s(20)
-                    font.features: ({ "tnum": 1 })
-                    color: stats.tab.textMain
-                    text: stats.tab.formatTimeLarge(stats.tab.animatedTotalSeconds)
-                }
-
-                Rectangle {
-                    visible: Math.abs(stats.diff) >= 60
-                    implicitWidth: deltaRow.implicitWidth + rootObj.s(16)
-                    implicitHeight: rootObj.s(26)
-                    radius: Math.min(ThemeBackend.borderRadius, height / 2)
-                    color: deltaGlass.active ? "transparent" : ThemeBackend.surface1
-
-                    GlassFill {
-                        id: deltaGlass
-                        anchors.fill: parent
-                        radius: parent.radius
-                        tintColor: ThemeBackend.surface1
-                        tintAmount: 0.25
-                    }
-
-                    RowLayout {
-                        id: deltaRow
-                        anchors.centerIn: parent
-                        spacing: rootObj.s(4)
-
-                        Text {
-                            font.family: ThemeBackend.iconFont
-                            font.pixelSize: rootObj.s(14)
-                            color: stats.deltaColor
-                            text: stats.diff > 0 ? "󰁝" : "󰁅"
-                        }
-
-                        Text {
-                            font.family: ThemeBackend.fontFamily
-                            font.weight: Font.Bold
-                            font.pixelSize: rootObj.s(12)
-                            font.features: ({ "tnum": 1 })
-                            color: stats.tab.textMain
-                            text: stats.tab.formatTimeList(Math.abs(stats.diff))
-                        }
-                    }
-                }
+                Layout.rightMargin: deltaChip.visible ? deltaChip.width : 0
+                font.family: ThemeBackend.fontFamily
+                font.weight: Font.Bold
+                font.pixelSize: rootObj.s(36)
+                fontSizeMode: Text.HorizontalFit
+                minimumPixelSize: rootObj.s(20)
+                font.features: ({ "tnum": 1 })
+                color: stats.tab.textMain
+                text: stats.tab.formatTimeLarge(stats.tab.animatedTotalSeconds)
             }
 
             ColumnLayout {
                 visible: stats.limit > 0
                 Layout.fillWidth: true
-                Layout.topMargin: rootObj.s(6)
-                spacing: rootObj.s(4)
+                spacing: rootObj.s(10)
+
+                Text {
+                    Layout.fillWidth: true
+                    elide: Text.ElideRight
+                    font.family: ThemeBackend.fontFamily
+                    font.weight: Font.Medium
+                    font.pixelSize: rootObj.s(12)
+                    color: stats.overLimit ? ThemeBackend.red : stats.tab.textSub
+                    text: stats.overLimit
+                        ? I18n.t("guide.wellbeing.limit_reached", { "limit": stats.tab.formatTimeList(stats.limit) })
+                        : I18n.t("guide.wellbeing.limit_progress", { "used": stats.tab.formatTimeList(stats.tab.totalSeconds), "limit": stats.tab.formatTimeList(stats.limit) })
+                }
 
                 Rectangle {
                     Layout.fillWidth: true
@@ -120,17 +89,47 @@ GridLayout {
                         Behavior on width { NumberAnimation { duration: 240; easing.type: Easing.OutCubic } }
                     }
                 }
+            }
+        }
+
+        Rectangle {
+            id: deltaChip
+            anchors.top: parent.top
+            anchors.right: parent.right
+            anchors.margins: rootObj.s(12)
+            visible: Math.abs(stats.diff) >= 60
+            width: deltaRow.implicitWidth + rootObj.s(16)
+            height: rootObj.s(26)
+            radius: Math.min(ThemeBackend.borderRadius, height / 2)
+            color: deltaGlass.active ? "transparent" : ThemeBackend.surface1
+
+            GlassFill {
+                id: deltaGlass
+                anchors.fill: parent
+                radius: parent.radius
+                tintColor: ThemeBackend.surface1
+                tintAmount: 0.25
+            }
+
+            RowLayout {
+                id: deltaRow
+                anchors.centerIn: parent
+                spacing: rootObj.s(4)
 
                 Text {
-                    Layout.fillWidth: true
-                    elide: Text.ElideRight
+                    font.family: ThemeBackend.iconFont
+                    font.pixelSize: rootObj.s(14)
+                    color: stats.deltaColor
+                    text: stats.diff > 0 ? "󰔵" : "󰔳"
+                }
+
+                Text {
                     font.family: ThemeBackend.fontFamily
-                    font.weight: Font.Medium
+                    font.weight: Font.Bold
                     font.pixelSize: rootObj.s(12)
-                    color: stats.overLimit ? ThemeBackend.red : stats.tab.textSub
-                    text: stats.overLimit
-                        ? I18n.t("guide.wellbeing.limit_reached", { "limit": stats.tab.formatTimeList(stats.limit) })
-                        : I18n.t("guide.wellbeing.limit_progress", { "used": stats.tab.formatTimeList(stats.tab.totalSeconds), "limit": stats.tab.formatTimeList(stats.limit) })
+                    font.features: ({ "tnum": 1 })
+                    color: stats.tab.textMain
+                    text: stats.tab.formatTimeList(Math.abs(stats.diff))
                 }
             }
         }
