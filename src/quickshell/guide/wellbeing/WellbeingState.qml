@@ -232,7 +232,11 @@ GuideTab {
 
     Connections {
         target: DesktopEntries.applications
-        function onValuesChanged() { tabRoot.lastLiveRaw = ""; }
+        function onValuesChanged() {
+            tabRoot._resolvedAppCache = ({});
+            tabRoot.allKnownApps = tabRoot.enrichApps(tabRoot.allKnownApps);
+            tabRoot.lastLiveRaw = "";
+        }
     }
 
     function activateTab() {
@@ -584,7 +588,7 @@ GuideTab {
     readonly property int overallLimitSeconds: Number(wellbeingSettings.overallDailyLimit) || 0
     readonly property var appLimits: wellbeingSettings.appLimits || {}
     readonly property var excludedApps: wellbeingSettings.excludedApps || []
-    readonly property int selectedAppLimitSeconds: selectedAppClass !== "" ? (Number(appLimits[selectedAppClass]) || 0) : 0
+    readonly property int selectedAppLimitSeconds: selectedAppClass !== "" ? (Number(appLimits[appLimitKey(selectedAppClass)]) || 0) : 0
     readonly property int activeLimitSeconds: selectedAppClass !== "" ? selectedAppLimitSeconds : overallLimitSeconds
 
     function isAppExcluded(appClass) {
@@ -603,15 +607,26 @@ GuideTab {
         updateWellbeingSetting("overallDailyLimit", seconds);
     }
 
+    function appLimitKey(appClass) {
+        if (appLimits[appClass] !== undefined) return appClass;
+        let key = String(appClass || "").toLowerCase();
+        return Object.keys(appLimits).find(function(c) { return c.toLowerCase() === key; }) || appClass;
+    }
+
     function setAppLimit(appClass, seconds) {
         let limits = JSON.parse(JSON.stringify(appLimits));
-        if (seconds > 0) limits[appClass] = seconds;
-        else delete limits[appClass];
+        let target = appLimitKey(appClass);
+        let key = String(appClass).toLowerCase();
+        for (let c of Object.keys(limits)) {
+            if (c.toLowerCase() === key && (c !== target || seconds <= 0)) delete limits[c];
+        }
+        if (seconds > 0) limits[target] = seconds;
         updateWellbeingSetting("appLimits", limits);
     }
 
     function setAppExcluded(appClass, excluded) {
-        let list = excludedApps.filter(function(c) { return c !== appClass; });
+        let key = String(appClass).toLowerCase();
+        let list = excludedApps.filter(function(c) { return String(c).toLowerCase() !== key; });
         if (excluded) list.push(appClass);
         updateWellbeingSetting("excludedApps", list);
     }

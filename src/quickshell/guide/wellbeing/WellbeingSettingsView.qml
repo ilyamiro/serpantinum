@@ -92,7 +92,9 @@ GuideScrollView {
     }
 
     component LimitStepper: NumberSelector {
+        id: stepper
         required property var view
+        property int minutes: 0
         implicitWidth: view.rootObj.s(150)
         implicitHeight: view.rootObj.s(32)
         stepSize: 15
@@ -106,6 +108,13 @@ GuideScrollView {
         subTextColor: ThemeBackend.subtext0
         cornerRadius: ThemeBackend.borderRadius
         fontPixelSize: view.rootObj.s(11)
+
+        Binding {
+            target: stepper
+            property: "value"
+            value: stepper.minutes
+            restoreMode: Binding.RestoreNone
+        }
     }
 
     component AddButton: IconButton {
@@ -147,66 +156,6 @@ GuideScrollView {
         }
     }
 
-    Rectangle {
-        Layout.fillWidth: true
-        visible: sv.tab.lastRemovedEntry !== null
-        implicitHeight: undoRow.implicitHeight + sv.rootObj.s(18)
-        radius: ThemeBackend.borderRadius
-        color: undoGlass.active ? "transparent" : Qt.alpha(ThemeBackend.surface0, 0.4)
-
-        GlassFill {
-            id: undoGlass
-            anchors.fill: parent
-            radius: parent.radius
-            tintColor: Qt.alpha(ThemeBackend.surface0, 0.4)
-            tintAmount: 0.25
-        }
-
-        RowLayout {
-            id: undoRow
-            anchors.left: parent.left
-            anchors.right: parent.right
-            anchors.verticalCenter: parent.verticalCenter
-            anchors.leftMargin: sv.rootObj.s(14)
-            anchors.rightMargin: sv.rootObj.s(10)
-            spacing: sv.rootObj.s(8)
-
-            Text {
-                Layout.fillWidth: true
-                elide: Text.ElideRight
-                font.family: ThemeBackend.fontFamily
-                font.pixelSize: sv.rootObj.s(12)
-                color: ThemeBackend.text
-                text: {
-                    let e = sv.tab.lastRemovedEntry;
-                    if (!e) return "";
-                    return e.type === "limit"
-                        ? I18n.t("guide.wellbeing.settings.removed_limit", { "app": e.name })
-                        : I18n.t("guide.wellbeing.settings.removed_excluded", { "app": e.name });
-                }
-            }
-
-            ClickButton {
-                height: sv.rootObj.s(28)
-                horizontalPadding: sv.rootObj.s(10)
-                cornerRadius: Math.min(ThemeBackend.borderRadius, sv.rootObj.s(6))
-                textFontSize: sv.rootObj.s(12)
-                accentColor: ThemeBackend.mauve
-                textColor: ThemeBackend.crust
-                action_highlight: activeFocus
-                buttonText: I18n.t("guide.wellbeing.settings.undo", "Undo")
-                onClicked: sv.tab.undoLastRemoval()
-            }
-
-            CloseButton {
-                size: sv.rootObj.s(26)
-                cornerRadius: Math.min(ThemeBackend.borderRadius, sv.rootObj.s(6))
-                iconFontSize: sv.rootObj.s(11)
-                onClicked: sv.tab.lastRemovedEntry = null
-            }
-        }
-    }
-
     SettingsBlob {
         SettingsRow {
             rootObj: sv.rootObj
@@ -224,7 +173,7 @@ GuideScrollView {
                 to: 1440
                 stepSize: 15
                 specialZeroText: I18n.t("guide.wellbeing.settings.off")
-                value: Math.round(sv.tab.overallLimitSeconds / 60)
+                minutes: Math.round(sv.tab.overallLimitSeconds / 60)
                 onValueChanged: sv.tab.setOverallLimit(Math.round(value) * 60)
             }
         }
@@ -270,7 +219,7 @@ GuideScrollView {
                     from: 5
                     to: 1440
                     stepSize: 5
-                    value: Math.round(limitRow.currentSecs / 60)
+                    minutes: Math.round(limitRow.currentSecs / 60)
                     onValueChanged: {
                         let secs = Math.round(value) * 60;
                         if (secs >= 300 && secs !== Number(sv.tab.appLimits[limitRow.modelData])) sv.tab.setAppLimit(limitRow.modelData, secs);

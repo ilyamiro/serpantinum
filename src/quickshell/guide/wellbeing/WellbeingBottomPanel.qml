@@ -456,7 +456,7 @@ Item {
                             target: appLimitSelector
                             property: "value"
                             value: Math.round(bottomPanel.tab.selectedAppLimitSeconds / 60)
-                            when: !appLimitSelector.isEditing
+                            restoreMode: Binding.RestoreNone
                         }
                     }
                 }
