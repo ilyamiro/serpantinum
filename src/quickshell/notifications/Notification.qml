@@ -197,7 +197,7 @@ Rectangle {
     function getActionIcon(idStr, textStr) {
         let i = (idStr || "").toLowerCase();
         let t = (textStr || "").toLowerCase();
-        if (i.includes("reply") || t.includes("reply")) return "󰗊";
+        if (i.includes("reply") || t.includes("reply")) return "󰑚";
         if (i.includes("open") || t.includes("open")) return "󰏔";
         if (i.includes("close") || t.includes("close") || i.includes("dismiss") || t.includes("dismiss")) return "󰅖";
         if (i.includes("default")) return "󰍜";
