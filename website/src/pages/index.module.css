@@ -91,10 +91,11 @@
   position: relative;
   display: flex;
   align-items: center;
-  gap: 1.5rem;
-  width: fit-content;
-  height: 46px;
-  margin: 3rem auto 0;
+  gap: 0.9rem;
+  width: 100%;
+  max-width: 692px;
+  height: 42px;
+  margin: 1rem auto 0;
   padding: 0 1.1rem;
   border-radius: 10px;
   background-color: var(--homepage-input-bar-hover);
@@ -119,9 +120,9 @@
 .pluginsCat {
   position: absolute;
   z-index: 2;
-  top: -39px;
-  right: 0.75rem;
-  width: 86px;
+  top: -37px;
+  right: 1rem;
+  width: 82px;
   aspect-ratio: 355 / 210;
   pointer-events: none;
 }
@@ -154,10 +155,17 @@
   }
 }
 
+.pluginsSummary {
+  font-size: 0.92rem;
+  font-weight: 400;
+  opacity: 0.75;
+}
+
 .pluginsAction {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
+  margin-left: auto;
   color: var(--ifm-color-primary);
   transition: color 550ms ease;
 }
@@ -337,6 +345,10 @@
     width: 100%;
     max-width: 320px;
   }
+
+  .pluginsBanner {
+    max-width: 320px;
+  }
 }
 
 @media screen and (max-width: 768px) {
@@ -346,6 +358,14 @@
 
   .heroSubtitle {
     margin-bottom: 1.25rem;
+  }
+
+  .pluginsBanner {
+    margin-top: 2.6rem;
+  }
+
+  .pluginsSummary {
+    display: none;
   }
 }
 

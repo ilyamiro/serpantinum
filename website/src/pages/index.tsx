@@ -148,6 +148,7 @@ function HomepageHeader() {
             <img src="/img/bongo-cat/right.svg" alt="" />
           </span>
           Plugins are here
+          <span className={styles.pluginsSummary}>Games, widgets and more, made by the community</span>
           <span className={styles.pluginsAction}>
             Browse
             <svg
