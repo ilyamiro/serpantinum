@@ -47,7 +47,7 @@ GridLayout {
 
             Text {
                 Layout.fillWidth: true
-                Layout.rightMargin: deltaChip.visible ? deltaChip.width : 0
+                Layout.rightMargin: deltaLabel.visible ? deltaLabel.width : 0
                 font.family: ThemeBackend.fontFamily
                 font.weight: Font.Bold
                 font.pixelSize: rootObj.s(36)
@@ -92,45 +92,28 @@ GridLayout {
             }
         }
 
-        Rectangle {
-            id: deltaChip
+        RowLayout {
+            id: deltaLabel
             anchors.top: parent.top
             anchors.right: parent.right
-            anchors.margins: rootObj.s(12)
+            anchors.margins: rootObj.s(14)
             visible: Math.abs(stats.diff) >= 60
-            width: deltaRow.implicitWidth + rootObj.s(16)
-            height: rootObj.s(26)
-            radius: Math.min(ThemeBackend.borderRadius, height / 2)
-            color: deltaGlass.active ? "transparent" : ThemeBackend.surface1
+            spacing: rootObj.s(4)
 
-            GlassFill {
-                id: deltaGlass
-                anchors.fill: parent
-                radius: parent.radius
-                tintColor: ThemeBackend.surface1
-                tintAmount: 0.25
+            Text {
+                font.family: ThemeBackend.iconFont
+                font.pixelSize: rootObj.s(14)
+                color: stats.deltaColor
+                text: stats.diff > 0 ? "󰔵" : "󰔳"
             }
 
-            RowLayout {
-                id: deltaRow
-                anchors.centerIn: parent
-                spacing: rootObj.s(4)
-
-                Text {
-                    font.family: ThemeBackend.iconFont
-                    font.pixelSize: rootObj.s(14)
-                    color: stats.deltaColor
-                    text: stats.diff > 0 ? "󰔵" : "󰔳"
-                }
-
-                Text {
-                    font.family: ThemeBackend.fontFamily
-                    font.weight: Font.Bold
-                    font.pixelSize: rootObj.s(12)
-                    font.features: ({ "tnum": 1 })
-                    color: stats.tab.textMain
-                    text: stats.tab.formatTimeList(Math.abs(stats.diff))
-                }
+            Text {
+                font.family: ThemeBackend.fontFamily
+                font.weight: Font.Bold
+                font.pixelSize: rootObj.s(12)
+                font.features: ({ "tnum": 1 })
+                color: stats.tab.textMain
+                text: stats.tab.formatTimeList(Math.abs(stats.diff))
             }
         }
     }
