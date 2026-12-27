@@ -57,6 +57,11 @@
   margin: 0;
 }
 
+.facts {
+  display: grid;
+  gap: 0.4rem;
+}
+
 .used {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr));

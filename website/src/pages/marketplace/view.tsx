@@ -120,13 +120,17 @@ function Details({plugin, session}: {plugin: Plugin; session: SessionState}): Re
             Plugins are not sandboxed. <Link to="/plugins/permissions">What permissions mean</Link>
           </p>
         </div>
-        {plugin.serpantinum && (
-          <p className={`${styles.meta} ${own.note}`}>Needs Serpantinum {plugin.serpantinum}</p>
-        )}
-        {plugin.approvedAt && (
-          <p className={`${styles.meta} ${own.note}`}>
-            Checked on {new Date(plugin.approvedAt).toLocaleDateString()} at commit {plugin.commit.slice(0, 7)}
-          </p>
+        {(plugin.serpantinum || plugin.approvedAt) && (
+          <div className={`${styles.panel} ${own.facts}`}>
+            {plugin.serpantinum && (
+              <p className={`${styles.meta} ${own.note}`}>Needs Serpantinum {plugin.serpantinum}</p>
+            )}
+            {plugin.approvedAt && (
+              <p className={`${styles.meta} ${own.note}`}>
+                Checked on {new Date(plugin.approvedAt).toLocaleDateString()} at commit {plugin.commit.slice(0, 7)}
+              </p>
+            )}
+          </div>
         )}
         <p className={`${styles.meta} ${own.note}`}>
           <a
