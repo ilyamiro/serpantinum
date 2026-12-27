@@ -133,6 +133,7 @@ Notification {
             Layout.fillWidth: true
             horizontalAlignment: I18n.textAlignment
             text: model ? (model.displayName || model.appName || I18n.t("notifications.types.screenshot.badge")) : I18n.t("notifications.types.screenshot.badge")
+            textFormat: Text.PlainText
             font.family: ThemeBackend.fontFamily
             font.weight: Font.Bold
             font.pixelSize: s(11)

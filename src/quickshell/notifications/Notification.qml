@@ -722,6 +722,7 @@ Rectangle {
                             width: Math.max(0, Math.min(implicitWidth, parent.width - typeRoot.expandBtnSpace - timeMetrics.width - typeRoot.dotSpace))
                             horizontalAlignment: I18n.textAlignment
                             text: typeRoot.fullSummary
+                            textFormat: Text.PlainText
                             font.family: ThemeBackend.fontFamily
                             font.weight: Font.Bold
                             font.pixelSize: typeRoot.isPopup ? s(13) : s(12)
@@ -776,6 +777,7 @@ Rectangle {
                                         width: parent.width
                                         horizontalAlignment: I18n.textAlignment
                                         text: typeRoot.summaryPrefix
+                                        textFormat: Text.PlainText
                                         font.family: ThemeBackend.fontFamily
                                         font.weight: Font.Bold
                                         font.pixelSize: typeRoot.isPopup ? s(13) : s(12)
@@ -791,6 +793,7 @@ Rectangle {
 
                                         Text {
                                             text: typeRoot.summaryLastWord
+                                            textFormat: Text.PlainText
                                             font.family: ThemeBackend.fontFamily
                                             font.weight: Font.Bold
                                             font.pixelSize: typeRoot.isPopup ? s(13) : s(12)
@@ -861,6 +864,7 @@ Rectangle {
                                 Text {
                                     horizontalAlignment: I18n.textAlignment
                                     text: typeRoot.fullSummary
+                                    textFormat: Text.PlainText
                                     font.family: ThemeBackend.fontFamily
                                     font.weight: Font.Bold
                                     font.pixelSize: typeRoot.isPopup ? s(13) : s(12)
