@@ -24,6 +24,8 @@ Your plugin runs inside the desktop shell. If it is slow or odd, the whole deskt
 
 - Use [theme colours](./SDK.md#theme-colours). No fixed colours.
 - Use the [SDK controls](./SDK.md#controls).
+- Put everything on a `PluginCard`, solid and without an outline. A see-through card gets another colour than the ones next to it.
+- If the shell already has something like it, such as a usage card or a battery, match its sizes, its fill and the meaning of its colours. Put yours next to it and compare.
 - Give sizes through `s()`: `root.s()` in a bar face, `plugin.s()` elsewhere.
 - Solid colours, not gradients. Few borders.
 - Sentence case: `Show title`, not `Show Title`.
