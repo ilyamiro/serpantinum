@@ -34,10 +34,25 @@ RowLayout {
         }
     }
 
+    TextMetrics {
+        id: dayMetrics
+        font.family: ThemeBackend.fontFamily
+        font.pixelSize: rootObj.s(12)
+        text: I18n.t("guide.wellbeing.day")
+    }
+
+    TextMetrics {
+        id: weekMetrics
+        font.family: ThemeBackend.fontFamily
+        font.pixelSize: rootObj.s(12)
+        text: I18n.t("guide.wellbeing.week")
+    }
+
     Switch {
         id: modeSwitch
         visible: !header.tab.isSettingsView && !header.inApp
-        Layout.preferredWidth: Math.max(rootObj.s(140), implicitWidth)
+        implicitWidth: Math.max(rootObj.s(150), Math.ceil(Math.max(dayMetrics.width, weekMetrics.width)) * 2 + rootObj.s(44))
+        Layout.preferredWidth: implicitWidth
         Layout.preferredHeight: rootObj.s(32)
         activeFocusOnTab: visible
         options: [I18n.t("guide.wellbeing.day"), I18n.t("guide.wellbeing.week")]
