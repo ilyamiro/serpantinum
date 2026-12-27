@@ -368,6 +368,11 @@ expect_eq "cooldown is shared with presets" "$(comment "$ID1" "$TOKEN_PIA" '{"bo
 expect_eq "pete comments on a plugin" "$(plugin_comment a.cat "$TOKEN_PETE" '{"body":"meow"}')" 201
 PETE_COMMENT=$(jq -r .id "$BODY")
 expect_eq "plugin comments newest first" "$(plugin_comments)" "meow,cute/2"
+plugin_counts() { req GET /v1/plugins '' >/dev/null; jq -c .comments "$BODY"; }
+expect_eq "plugin comment counts" "$(plugin_counts)" '{"a.cat":2}'
+req POST /v1/admin/users/pete/ban "$TOKEN_ADMIN" >/dev/null
+expect_eq "banned user leaves the plugin comment count" "$(plugin_counts)" '{"a.cat":1}'
+req POST /v1/admin/users/pete/unban "$TOKEN_ADMIN" >/dev/null
 expect_eq "others cannot delete a plugin comment" "$(req DELETE "/v1/plugins/a.cat/comments/$PIA_COMMENT" "$TOKEN_PETE")" 403
 expect_eq "author deletes own plugin comment" "$(req DELETE "/v1/plugins/a.cat/comments/$PETE_COMMENT" "$TOKEN_PETE")" 204
 expect_eq "plugin owner deletes a comment" "$(req DELETE "/v1/plugins/a.cat/comments/$PIA_COMMENT" "$TOKEN_ALICE")" 204

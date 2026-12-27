@@ -7,7 +7,7 @@ import { ApiError } from "./errors";
 import { listExplore } from "./explore";
 import type { Ctx } from "./http";
 import { corsHeaders, errorResponse, json } from "./http";
-import { listPluginDownloads, recordPluginDownload } from "./plugins";
+import { listPluginStats, recordPluginDownload } from "./plugins";
 import { deletePreset, getPreset, like, listFresh, listPresets, listTags, recordDownload, report, setBanned, setHidden, unlike } from "./presets";
 import { contentTypeFor, readDevFile } from "./storage";
 import { uploadPreset } from "./upload";
@@ -33,7 +33,7 @@ const routes: [string, RegExp, Handler][] = [
   ["GET", new RegExp(`^/v1/presets/${ID}/comments$`), listComments],
   ["POST", new RegExp(`^/v1/presets/${ID}/comments$`), postComment],
   ["DELETE", new RegExp(`^/v1/presets/${ID}/comments/([0-9]{1,15})$`), deleteComment],
-  ["GET", /^\/v1\/plugins$/, listPluginDownloads],
+  ["GET", /^\/v1\/plugins$/, listPluginStats],
   ["POST", new RegExp(`^/v1/plugins/${PLUGIN_ID}/download$`), recordPluginDownload],
   ["GET", new RegExp(`^/v1/plugins/${PLUGIN_ID}/comments$`), listPluginComments],
   ["POST", new RegExp(`^/v1/plugins/${PLUGIN_ID}/comments$`), postPluginComment],

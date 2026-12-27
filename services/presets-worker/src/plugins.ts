@@ -56,8 +56,13 @@ export async function recordPluginDownload(ctx: Ctx): Promise<Response> {
   return noContent();
 }
 
-export async function listPluginDownloads(ctx: Ctx): Promise<Response> {
-  const result = await ctx.env.DB.prepare("SELECT plugin_id, count FROM plugin_downloads").all<{ plugin_id: string; count: number }>();
-  const downloads = Object.fromEntries(result.results.map((row) => [row.plugin_id, row.count]));
-  return json({ downloads }, 200, { "Cache-Control": "public, max-age=60" });
+export async function listPluginStats(ctx: Ctx): Promise<Response> {
+  const [downloads, comments] = await ctx.env.DB.batch<{ plugin_id: string; count: number }>([
+    ctx.env.DB.prepare("SELECT plugin_id, count FROM plugin_downloads"),
+    ctx.env.DB.prepare(
+      "SELECT c.preset_id AS plugin_id, COUNT(*) AS count FROM comments c JOIN users u ON u.id = c.user_id WHERE instr(c.preset_id, '.') > 0 AND u.banned = 0 GROUP BY c.preset_id",
+    ),
+  ]);
+  const counts = (result: typeof downloads) => Object.fromEntries(result.results.map((row) => [row.plugin_id, row.count]));
+  return json({ downloads: counts(downloads), comments: counts(comments) }, 200, { "Cache-Control": "public, max-age=60" });
 }

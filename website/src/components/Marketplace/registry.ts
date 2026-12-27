@@ -107,16 +107,18 @@ export function useRegistry(): {registry: Registry | null; failed: boolean; retr
   return {registry, failed, retry};
 }
 
-export function useDownloads(): Record<string, number> | null {
+export interface PluginStats {
+  downloads: Record<string, number>;
+  comments?: Record<string, number>;
+}
+
+export function usePluginStats(): PluginStats | null {
   const base = usePresetsApi();
-  const [downloads, setDownloads] = useState<Record<string, number> | null>(null);
+  const [stats, setStats] = useState<PluginStats | null>(null);
 
   useEffect(() => {
-    apiFetch<{downloads: Record<string, number>}>(base, '/v1/plugins', {auth: false}).then(
-      (data) => setDownloads(data.downloads),
-      () => {},
-    );
+    apiFetch<PluginStats>(base, '/v1/plugins', {auth: false}).then(setStats, () => {});
   }, [base]);
 
-  return downloads;
+  return stats;
 }

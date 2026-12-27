@@ -6,7 +6,7 @@ import Link from '@docusaurus/Link';
 import CodeBlock from '@theme/CodeBlock';
 import Layout from '@theme/Layout';
 import LoadFailed from '@site/src/components/Marketplace/LoadFailed';
-import {kindsOf, PERMISSIONS, useDownloads, useRegistry, webUrl, type Plugin} from '@site/src/components/Marketplace/registry';
+import {kindsOf, PERMISSIONS, usePluginStats, useRegistry, webUrl, type Plugin} from '@site/src/components/Marketplace/registry';
 import own from '@site/src/components/Marketplace/styles.module.css';
 import {formatCount, usePresetsApi, useSession, type SessionState} from '@site/src/components/Presets/api';
 import AuthBar from '@site/src/components/Presets/AuthBar';
@@ -18,7 +18,7 @@ function Details({plugin, session}: {plugin: Plugin; session: SessionState}): Re
   const base = usePresetsApi();
   const [hint, setHint] = useState(false);
   const hintTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const downloads = useDownloads();
+  const downloads = usePluginStats()?.downloads;
   const count = downloads?.[plugin.id] ?? 0;
   const permissions = plugin.permissions ?? [];
   const homepage = webUrl(plugin.homepage);
