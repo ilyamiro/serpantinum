@@ -10,6 +10,15 @@ Scope {
     property bool blockInput: false
     property int duration: 250
     property string namespace: "serpantinum-dim"
+    property ShellScreen excludedScreen: null
+    property color backdropColor: Qt.rgba(0, 0, 0, active && _fadedIn ? opacity : 0)
+
+    Behavior on backdropColor {
+        ColorAnimation {
+            duration: dimScope.duration
+            easing.type: Easing.InOutQuad
+        }
+    }
 
     signal clicked()
 
@@ -60,8 +69,8 @@ Scope {
             required property var modelData
 
             screen: modelData
-            visible: dimRect.opacity > 0
-            color: "transparent"
+            visible: modelData !== dimScope.excludedScreen && dimScope.backdropColor.a > 0
+            color: dimScope.backdropColor
 
             anchors {
                 top: true
@@ -79,20 +88,6 @@ Scope {
 
             Region {
                 id: emptyMask
-            }
-
-            Rectangle {
-                id: dimRect
-                anchors.fill: parent
-                color: "black"
-                opacity: (dimScope.active && dimScope._fadedIn) ? dimScope.opacity : 0.0
-
-                Behavior on opacity {
-                    NumberAnimation {
-                        duration: dimScope.duration
-                        easing.type: Easing.InOutQuad
-                    }
-                }
             }
 
             MouseArea {
