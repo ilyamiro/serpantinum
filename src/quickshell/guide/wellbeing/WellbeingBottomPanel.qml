@@ -350,7 +350,7 @@ Item {
                                     readonly property real hourValue: bottomPanel.tab.hourlyData[index] || 0
                                     readonly property real fill: hourValue > 0 ? (hourValue / Math.max(bottomPanel.tab.maxHourlyTotal, 1)) : 0
                                     readonly property bool hovered: appChartCard.hoverSlot === index
-                                    readonly property color barColor: hovered ? ThemeBackend.mauve : (hourValue > 0 ? Qt.alpha(ThemeBackend.mauve, 0.45) : ThemeBackend.surface1)
+                                    readonly property color barColor: hovered ? Qt.tint(ThemeBackend.mauve, Qt.alpha(ThemeBackend.text, 0.6)) : (hourValue > 0 ? ThemeBackend.mauve : ThemeBackend.surface1)
 
                                     Rectangle {
                                         anchors.bottom: parent.bottom
@@ -366,7 +366,7 @@ Item {
                                             radius: parent.radius
                                             forceClear: hourSlot.hovered || hourSlot.hourValue > 0
                                             tintColor: hourSlot.barColor
-                                            tintAmount: hourSlot.hovered ? 0.6 : 0.22
+                                            tintAmount: hourSlot.hovered || hourSlot.hourValue > 0 ? 0.6 : 0.22
                                             tintStrength: 1.0
                                         }
 
@@ -390,30 +390,22 @@ Item {
                         }
                     }
 
-                    RowLayout {
+                    Item {
+                        id: hourTicks
                         Layout.fillWidth: true
+                        implicitHeight: childrenRect.height
 
                         Repeater {
                             model: [0, 6, 12, 18, 24]
-                            delegate: Item {
+                            delegate: Text {
                                 required property int modelData
-                                required property int index
-                                Layout.fillWidth: index < 4
-                                implicitHeight: tickLbl.implicitHeight
-                                implicitWidth: tickLbl.implicitWidth
-
-                                Text {
-                                    id: tickLbl
-                                    anchors.left: index === 0 ? parent.left : undefined
-                                    anchors.right: index === 4 ? parent.right : undefined
-                                    anchors.horizontalCenter: (index > 0 && index < 4) ? parent.horizontalCenter : undefined
-                                    font.family: ThemeBackend.fontFamily
-                                    font.weight: Font.Medium
-                                    font.pixelSize: rootObj.s(11)
-                                    font.features: ({ "tnum": 1 })
-                                    color: bottomPanel.tab.textSub
-                                    text: ScreenTime.formatHour(modelData)
-                                }
+                                x: Math.max(0, Math.min(hourTicks.width - width, hourTicks.width * modelData / 24 - width / 2))
+                                font.family: ThemeBackend.fontFamily
+                                font.weight: Font.Medium
+                                font.pixelSize: rootObj.s(11)
+                                font.features: ({ "tnum": 1 })
+                                color: bottomPanel.tab.textSub
+                                text: ScreenTime.formatHour(modelData)
                             }
                         }
                     }
