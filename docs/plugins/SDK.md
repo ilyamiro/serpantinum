@@ -32,7 +32,7 @@ Every root type has a `plugin` property, the [plugin object](./Plugin-object.md)
 
 ## Controls
 
-They look like the rest of the shell and follow the theme.
+They look like the rest of the shell and follow the theme. Use them instead of drawing your own: `PluginSlider`, for example, is the slider the shell uses everywhere.
 
 | Control | Is | Use |
 | --- | --- | --- |
@@ -87,6 +87,46 @@ SettingsPage {
 ```
 
 `PluginDropdown` saves the entry of `values` at the picked position, or the text of the option when `values` is empty. `PluginInput` saves on Enter, when it loses focus and when it is cleared.
+
+### Settings rows
+
+Settings look best in the rows the shell's own settings use, in a popup too. `SettingsRow` comes from `qs.reusables`. Put the control inside it:
+
+```qml
+import QtQuick
+import QtQuick.Layouts
+import qs.sdk
+import qs.reusables
+
+SettingsPage {
+    SettingsRow {
+        searchable: false
+        title: "Compact"
+        description: "Show only the icon"
+        icon: "󰘕"
+
+        PluginSwitch {
+            settingKey: "compact"
+            defaultValue: false
+        }
+    }
+
+    SettingsRow {
+        searchable: false
+        title: "Opacity"
+
+        PluginSlider {
+            Layout.preferredWidth: 180
+            settingKey: "opacity"
+            defaultValue: 80
+        }
+    }
+}
+```
+
+`searchable: false` keeps the row out of the search in the shell's settings. In a row narrower than 560 the control goes below the title. Set `stackBelowWidth: 0` to keep it beside it.
+
+`qs.reusables` has the rest of the shell's parts as well. They can change between versions, so take the one from `qs.sdk` where there is one.
 
 ## Theme colours
 

@@ -23,7 +23,7 @@ Your plugin runs inside the desktop shell. If it is slow or odd, the whole deskt
 ## Looks
 
 - Use [theme colours](./SDK.md#theme-colours). No fixed colours.
-- Use the [SDK controls](./SDK.md#controls).
+- **Build from the shell's own parts instead of drawing your own.** This is very much preferred. Take every button, switch, slider, list and text field from the [SDK controls](./SDK.md#controls), and put settings in the shell's [settings rows](./SDK.md#settings-rows). They look and move like the rest of the shell, and stay that way when it changes.
 - Put everything on a `PluginCard`, solid and without an outline. A see-through card gets another colour than the ones next to it.
 - If the shell already has something like it, such as a usage card or a battery, match its sizes, its fill and the meaning of its colours. Put yours next to it and compare.
 - Give sizes through `s()`: `root.s()` in a bar face, `plugin.s()` elsewhere.
@@ -79,7 +79,7 @@ The maintainer reads the code. A [bot](./Publishing.md#what-the-bot-does) first 
 
 - Programs run, internet use and shell commands, above all without the matching permission.
 - Files read or written.
-- Imports other than `qs.sdk`, such as `Quickshell` or the shell's own folders.
+- Imports other than `qs.sdk`, such as `Quickshell` or the shell's own folders. `qs.reusables` is fine for [settings rows](./SDK.md#settings-rows) and other parts the SDK does not have.
 - Code built while running, encoded strings, code loaded from the internet.
 - Anything near private data: keys, passwords, tokens, cookies, wallets.
 - Changes to the system: `sudo`, services, shell startup files, deleting.

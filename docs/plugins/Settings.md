@@ -138,7 +138,7 @@ SettingsPage {
 }
 ```
 
-A control with a `settingKey` loads and saves by itself. See the [SDK controls](./SDK.md#controls). With your own page there are no manifest defaults, so pass the same default everywhere you call `plugin.setting(key, default)`.
+A control with a `settingKey` loads and saves by itself. See the [SDK controls](./SDK.md#controls), and put them in [settings rows](./SDK.md#settings-rows) so the page looks like the shell's own. With your own page there are no manifest defaults, so pass the same default everywhere you call `plugin.setting(key, default)`.
 
 ## Common mistakes
 
