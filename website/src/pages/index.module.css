@@ -95,13 +95,14 @@
   width: 100%;
   max-width: 692px;
   height: 42px;
-  margin: 1rem auto 0;
-  padding: 0 1.1rem;
+  margin: 2.1rem auto 0;
+  padding: 0 1.1rem 0 0.75rem;
   border-radius: 10px;
   background-color: var(--homepage-input-bar-hover);
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
   color: var(--ifm-font-color-base);
   font-weight: 600;
+  white-space: nowrap;
   text-decoration: none !important;
   transition:
     background-color 550ms ease,
@@ -120,9 +121,9 @@
 .pluginsCat {
   position: absolute;
   z-index: 2;
-  top: -37px;
+  top: -31px;
   right: 1rem;
-  width: 82px;
+  width: 70px;
   aspect-ratio: 355 / 210;
   pointer-events: none;
 }
@@ -153,6 +154,19 @@
   50% {
     opacity: 0;
   }
+}
+
+.pluginsBadge {
+  padding: 0.2rem 0.5rem;
+  border-radius: 7px;
+  background-color: var(--homepage-action-btn-bg);
+  color: var(--homepage-action-btn-icon);
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.2;
+  transition:
+    background-color 550ms ease,
+    color 550ms ease;
 }
 
 .pluginsSummary {
@@ -348,6 +362,7 @@
 
   .pluginsBanner {
     max-width: 320px;
+    gap: 0.6rem;
   }
 }
 
@@ -358,10 +373,6 @@
 
   .heroSubtitle {
     margin-bottom: 1.25rem;
-  }
-
-  .pluginsBanner {
-    margin-top: 2.6rem;
   }
 
   .pluginsSummary {

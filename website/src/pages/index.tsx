@@ -139,14 +139,12 @@ function HomepageHeader() {
             Get started
           </Link>
         </div>
-        <p className={styles.heroNote}>
-          Stuck or have a question? Read the <Link to="/faq">FAQ</Link>.
-        </p>
         <Link className={styles.pluginsBanner} to="/marketplace">
           <span className={styles.pluginsCat} aria-hidden="true">
             <img src="/img/bongo-cat/left.svg" alt="" />
             <img src="/img/bongo-cat/right.svg" alt="" />
           </span>
+          <span className={styles.pluginsBadge}>NEW</span>
           Plugins are here
           <span className={styles.pluginsSummary}>Games, widgets and more, made by the community</span>
           <span className={styles.pluginsAction}>
@@ -165,6 +163,9 @@ function HomepageHeader() {
             </svg>
           </span>
         </Link>
+        <p className={styles.heroNote}>
+          Stuck or have a question? Read the <Link to="/faq">FAQ</Link>.
+        </p>
       </div>
     </header>
   );
