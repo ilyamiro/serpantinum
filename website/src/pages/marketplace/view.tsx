@@ -22,6 +22,7 @@ function Details({plugin, session}: {plugin: Plugin; session: SessionState}): Re
   const count = downloads?.[plugin.id] ?? 0;
   const permissions = plugin.permissions ?? [];
   const homepage = webUrl(plugin.homepage);
+  const owner = plugin.repo.split('/')[0];
   const source = `https://github.com/${plugin.repo}/tree/${plugin.commit}`;
 
   useEffect(
@@ -50,7 +51,7 @@ function Details({plugin, session}: {plugin: Plugin; session: SessionState}): Re
         <Comments
           base={base}
           id={plugin.id}
-          mine={session.me?.login.toLowerCase() === plugin.repo.split('/')[0].toLowerCase()}
+          mine={session.me?.login.toLowerCase() === owner.toLowerCase()}
           session={session}
         />
       </div>
@@ -59,8 +60,18 @@ function Details({plugin, session}: {plugin: Plugin; session: SessionState}): Re
           <h1 className={styles.sideTitle}>{plugin.name}</h1>
           {plugin.description && <p className={styles.description}>{plugin.description}</p>}
         </div>
+        <a href={`https://github.com/${owner}`} target="_blank" rel="noopener noreferrer" className={styles.authorLink}>
+          <img
+            src={`https://github.com/${owner}.png?size=48`}
+            alt=""
+            width={20}
+            height={20}
+            decoding="async"
+            className={styles.avatar}
+          />
+          {plugin.authors?.join(', ') ?? owner}
+        </a>
         <div className={styles.statRow}>
-          <span>{plugin.authors?.join(', ') ?? plugin.repo.split('/')[0]}</span>
           <span>v{plugin.version}</span>
           {downloads && (
             <span>
