@@ -747,10 +747,10 @@ Singleton {
             "pluginId": id,
             "manifest": entry.manifest,
             "rootPath": rootPath,
-            "revoked": _revoked(id),
-            "settingsData": settings
+            "revoked": _revoked(id)
         });
         if (!ctx) return;
+        ctx.settingsData = settings;
         let rec = { "ctx": ctx, "root": rootPath, "main": null, "bar": [], "widgets": [], "popups": [], "menu": [], "providers": [], "tabs": [], "sig": _entrySig(entry), "settingsJson": JSON.stringify(settings) };
         _loaded[id] = rec;
         _revision++;
