@@ -204,19 +204,7 @@ GuideTab {
         width: Math.min(parent.width - rootObj.s(48), pluginsRow.implicitWidth + rootObj.s(32))
         height: pluginsRow.implicitHeight + rootObj.s(24)
         radius: Math.min(ThemeBackend.borderRadius, height / 2)
-        color: Qt.alpha(ThemeBackend.mauve, pluginsMouse.containsMouse ? 0.2 : 0.14)
-        Behavior on color { ColorAnimation { duration: 160 } }
-
-        MouseArea {
-            id: pluginsMouse
-            anchors.fill: parent
-            hoverEnabled: true
-            cursorShape: Qt.PointingHandCursor
-            onClicked: {
-                Sounds.playSfx("reusables/clickbutton/click.wav");
-                rootObj.gotoTab("Plugins");
-            }
-        }
+        color: Qt.alpha(ThemeBackend.mauve, 0.08)
 
         RowLayout {
             id: pluginsRow
@@ -297,11 +285,17 @@ GuideTab {
                 }
             }
 
-            Text {
-                text: I18n.rtl ? "󰅁" : "󰅂"
-                color: ThemeBackend.mauve
-                font.family: ThemeBackend.iconFont
-                font.pixelSize: rootObj.s(16)
+            ClickButton {
+                implicitHeight: rootObj.s(32)
+                buttonText: I18n.t("guide.theme.community_banner.website", "Visit website")
+                buttonIcon: "󰏌"
+                accentColor: ThemeBackend.mauve
+                textColor: ThemeBackend.crust
+                cornerRadius: Math.min(ThemeBackend.borderRadius, rootObj.s(8))
+                horizontalPadding: rootObj.s(14)
+                iconFontSize: rootObj.s(13)
+                textFontSize: rootObj.s(12)
+                onTriggered: Qt.openUrlExternally(CommunityPresets.siteBase + "/marketplace")
             }
         }
     }
