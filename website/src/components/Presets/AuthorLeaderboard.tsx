@@ -6,6 +6,7 @@ import {
   type AuthorSort,
 } from './api';
 import {fetchAuthorsLeaderboard, getCachedAuthorsLeaderboard} from './cache';
+import BookmarkIcon from '../Marketplace/BookmarkIcon';
 import {avatarUrl} from './media';
 import PresetImage from './PresetImage';
 import styles from './styles.module.css';
@@ -18,11 +19,19 @@ interface Props {
   onAuthor: (login: string) => void;
 }
 
-const AUTHOR_SORTS: {id: AuthorSort; label: string}[] = [
-  {id: 'downloads', label: 'Most downloads'},
-  {id: 'likes', label: 'Most likes'},
-  {id: 'trending', label: 'Trending authors'},
-];
+interface RankingProps extends Omit<Props, 'base'> {
+  kind: 'preset' | 'plugin';
+  authors: AuthorLeaderboardEntry[];
+  loading: boolean;
+  error?: string;
+  onRetry?: () => void;
+}
+
+const LIKE_WORD = {preset: 'like', plugin: 'bookmark'};
+
+function plural(count: number, word: string): string {
+  return count === 1 ? word : `${word}s`;
+}
 
 type MedalTier = 'gold' | 'silver' | 'bronze';
 
@@ -66,14 +75,14 @@ function formatTrending(value: number): string {
   return value.toFixed(1).replace(/\.0$/, '');
 }
 
-function primaryMetric(entry: AuthorLeaderboardEntry, sort: AuthorSort): {value: string; unit: string} {
+function primaryMetric(entry: AuthorLeaderboardEntry, sort: AuthorSort, likeWord: string): {value: string; unit: string} {
   if (sort === 'likes') {
-    return {value: formatCount(entry.likes), unit: entry.likes === 1 ? 'like' : 'likes'};
+    return {value: formatCount(entry.likes), unit: plural(entry.likes, likeWord)};
   }
   if (sort === 'trending') {
     return {value: formatTrending(entry.trending), unit: 'momentum'};
   }
-  return {value: formatCount(entry.downloads), unit: entry.downloads === 1 ? 'download' : 'downloads'};
+  return {value: formatCount(entry.downloads), unit: plural(entry.downloads, 'download')};
 }
 
 function DownloadIcon(): ReactNode {
@@ -108,43 +117,24 @@ function LayersIcon(): ReactNode {
   );
 }
 
-export default function AuthorLeaderboard({
-  base,
+export function AuthorRanking({
+  kind,
+  authors,
+  loading,
+  error = '',
+  onRetry,
   sort,
   onSortChange,
   query,
   onAuthor,
-}: Props): ReactNode {
-  const [authors, setAuthors] = useState<AuthorLeaderboardEntry[]>(() => getCachedAuthorsLeaderboard(base, sort) ?? []);
-  const [loading, setLoading] = useState(() => !getCachedAuthorsLeaderboard(base, sort));
-  const [error, setError] = useState('');
-  const [reloadKey, setReloadKey] = useState(0);
-  const requestRef = useRef(0);
-
-  useEffect(() => {
-    const id = ++requestRef.current;
-    const cached = reloadKey === 0 ? getCachedAuthorsLeaderboard(base, sort) : null;
-    if (cached) {
-      setAuthors(cached);
-      setError('');
-      setLoading(false);
-      return;
-    }
-    setLoading(true);
-    setError('');
-    fetchAuthorsLeaderboard(base, sort, reloadKey > 0)
-      .then((list) => {
-        if (id !== requestRef.current) return;
-        setAuthors(list);
-        setLoading(false);
-      })
-      .catch((err) => {
-        if (id !== requestRef.current) return;
-        setAuthors([]);
-        setError(errorText(err));
-        setLoading(false);
-      });
-  }, [base, sort, reloadKey]);
+}: RankingProps): ReactNode {
+  const likeWord = LIKE_WORD[kind];
+  const likeIcon = kind === 'plugin' ? <BookmarkIcon className={styles.statIcon} /> : <HeartIcon />;
+  const sorts: {id: AuthorSort; label: string}[] = [
+    {id: 'downloads', label: 'Most downloads'},
+    {id: 'likes', label: `Most ${likeWord}s`},
+    {id: 'trending', label: 'Trending authors'},
+  ];
 
   const ranked = useMemo(
     () => authors.map((entry, index) => ({entry, rank: index + 1})),
@@ -164,7 +154,7 @@ export default function AuthorLeaderboard({
     <section className={styles.leaderboard} aria-label="Author leaderboard">
       <div className={styles.leaderboardHeader}>
         <div className={styles.tabs} role="tablist" aria-label="Sort authors">
-          {AUTHOR_SORTS.map((entry) => (
+          {sorts.map((entry) => (
             <button
               key={entry.id}
               type="button"
@@ -198,7 +188,7 @@ export default function AuthorLeaderboard({
         <div className={styles.state}>
           <p className={styles.stateTitle}>Could not load authors</p>
           <p>{error}</p>
-          <button type="button" className={styles.button} onClick={() => setReloadKey((key) => key + 1)}>
+          <button type="button" className={styles.button} onClick={onRetry}>
             Try again
           </button>
         </div>
@@ -207,7 +197,7 @@ export default function AuthorLeaderboard({
       {!loading && !error && filtered.length === 0 && (
         <div className={styles.state}>
           <p className={styles.stateTitle}>No authors found</p>
-          <p>{needle ? 'Try a different username.' : 'Published preset creators will appear here.'}</p>
+          <p>{needle ? 'Try a different username.' : `Published ${kind} creators will appear here.`}</p>
         </div>
       )}
 
@@ -216,7 +206,7 @@ export default function AuthorLeaderboard({
           {podium.map(({entry, rank}) => {
             const place = rank as 1 | 2 | 3;
             const medal = MEDAL_META[place];
-            const highlight = primaryMetric(entry, sort);
+            const highlight = primaryMetric(entry, sort, likeWord);
             const tierClass =
               place === 1 ? styles.podiumGold : place === 2 ? styles.podiumSilver : styles.podiumBronze;
             return (
@@ -232,7 +222,7 @@ export default function AuthorLeaderboard({
                   </span>
                   <span className={styles.podiumPresetCount}>
                     <LayersIcon />
-                    {entry.presets} {entry.presets === 1 ? 'preset' : 'presets'}
+                    {entry.presets} {plural(entry.presets, kind)}
                   </span>
                 </div>
 
@@ -257,8 +247,8 @@ export default function AuthorLeaderboard({
                     <DownloadIcon />
                     {formatCount(entry.downloads)}
                   </span>
-                  <span className={sort === 'likes' ? styles.leaderboardStatActive : undefined} title="Total likes">
-                    <HeartIcon />
+                  <span className={sort === 'likes' ? styles.leaderboardStatActive : undefined} title={`Total ${likeWord}s`}>
+                    {likeIcon}
                     {formatCount(entry.likes)}
                   </span>
                   {sort === 'trending' && (
@@ -320,7 +310,7 @@ export default function AuthorLeaderboard({
                   <span className={styles.leaderboardAuthorText}>
                     <span className={styles.leaderboardName}>{entry.login}</span>
                     <span className={styles.leaderboardSub}>
-                      {entry.presets} {entry.presets === 1 ? 'preset' : 'presets'}
+                      {entry.presets} {plural(entry.presets, kind)}
                     </span>
                   </span>
                 </span>
@@ -350,8 +340,8 @@ export default function AuthorLeaderboard({
                   </span>
                   <span
                     className={`${styles.leaderboardMetric} ${sort === 'likes' ? styles.leaderboardStatActive : ''}`}
-                    title="Total likes">
-                    <HeartIcon />
+                    title={`Total ${likeWord}s`}>
+                    {likeIcon}
                     {formatCount(entry.likes)}
                   </span>
                   {sort === 'trending' && (
@@ -373,5 +363,58 @@ export default function AuthorLeaderboard({
       )}
       </div>
     </section>
+  );
+}
+
+export default function AuthorLeaderboard({
+  base,
+  sort,
+  onSortChange,
+  query,
+  onAuthor,
+}: Props): ReactNode {
+  const [authors, setAuthors] = useState<AuthorLeaderboardEntry[]>(() => getCachedAuthorsLeaderboard(base, sort) ?? []);
+  const [loading, setLoading] = useState(() => !getCachedAuthorsLeaderboard(base, sort));
+  const [error, setError] = useState('');
+  const [reloadKey, setReloadKey] = useState(0);
+  const requestRef = useRef(0);
+
+  useEffect(() => {
+    const id = ++requestRef.current;
+    const cached = reloadKey === 0 ? getCachedAuthorsLeaderboard(base, sort) : null;
+    if (cached) {
+      setAuthors(cached);
+      setError('');
+      setLoading(false);
+      return;
+    }
+    setLoading(true);
+    setError('');
+    fetchAuthorsLeaderboard(base, sort, reloadKey > 0)
+      .then((list) => {
+        if (id !== requestRef.current) return;
+        setAuthors(list);
+        setLoading(false);
+      })
+      .catch((err) => {
+        if (id !== requestRef.current) return;
+        setAuthors([]);
+        setError(errorText(err));
+        setLoading(false);
+      });
+  }, [base, sort, reloadKey]);
+
+  return (
+    <AuthorRanking
+      kind="preset"
+      authors={authors}
+      loading={loading}
+      error={error}
+      onRetry={() => setReloadKey((key) => key + 1)}
+      sort={sort}
+      onSortChange={onSortChange}
+      query={query}
+      onAuthor={onAuthor}
+    />
   );
 }

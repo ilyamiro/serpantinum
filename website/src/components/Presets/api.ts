@@ -35,6 +35,12 @@ export function rememberLike(id: string, liked: boolean): void {
   else likedIds.delete(id);
 }
 
+export function rememberBookmark(id: string, bookmarked: boolean): void {
+  if (!cachedSession) return;
+  const others = (cachedSession.me.bookmarks ?? []).filter((entry) => entry !== id);
+  cachedSession.me = {...cachedSession.me, bookmarks: bookmarked ? [...others, id] : others};
+}
+
 export function personalizeDetail(detail: PresetDetail, me: Me | null): PresetDetail {
   if (!me || !likedIds) return detail;
   const likedByMe = likedIds.has(detail.id);
@@ -153,6 +159,7 @@ export interface Me {
   isAdmin: boolean;
   banned: boolean;
   liked?: string[];
+  bookmarks?: string[];
   quota: {
     live: number;
     maxLive: number;

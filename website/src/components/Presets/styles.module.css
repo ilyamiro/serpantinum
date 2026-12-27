@@ -1500,6 +1500,20 @@
   animation: heartPop 520ms cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
 }
 
+.bookmarkActive {
+  background-color: rgba(var(--theme-primary-rgb), 0.18);
+  color: var(--ifm-color-primary) !important;
+}
+
+.likeButton.bookmarkActive:hover:not(:disabled) {
+  background-color: rgba(var(--theme-primary-rgb), 0.28);
+}
+
+.bookmarkOn {
+  fill: currentColor;
+  animation: heartPop 520ms cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+
 .burst {
   position: absolute;
   inset: 0;
@@ -1533,6 +1547,7 @@
 @media (prefers-reduced-motion: reduce) {
   .heart,
   .heartOn,
+  .bookmarkOn,
   .likeCount {
     animation: none;
   }

@@ -6,9 +6,20 @@ import Link from '@docusaurus/Link';
 import CodeBlock from '@theme/CodeBlock';
 import Layout from '@theme/Layout';
 import LoadFailed from '@site/src/components/Marketplace/LoadFailed';
-import {kindsOf, PERMISSIONS, usePluginStats, useRegistry, webUrl, type Plugin} from '@site/src/components/Marketplace/registry';
+import BookmarkIcon from '@site/src/components/Marketplace/BookmarkIcon';
+import {
+  kindsOf,
+  ownerAvatar,
+  ownerOf,
+  PERMISSIONS,
+  setBookmark,
+  usePluginStats,
+  useRegistry,
+  webUrl,
+  type Plugin,
+} from '@site/src/components/Marketplace/registry';
 import own from '@site/src/components/Marketplace/styles.module.css';
-import {formatCount, usePresetsApi, useSession, type SessionState} from '@site/src/components/Presets/api';
+import {errorText, formatCount, usePresetsApi, useSession, type SessionState} from '@site/src/components/Presets/api';
 import AuthBar from '@site/src/components/Presets/AuthBar';
 import Comments from '@site/src/components/Presets/Comments';
 import PresetImage from '@site/src/components/Presets/PresetImage';
@@ -18,11 +29,17 @@ function Details({plugin, session}: {plugin: Plugin; session: SessionState}): Re
   const base = usePresetsApi();
   const [hint, setHint] = useState(false);
   const hintTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const downloads = usePluginStats()?.downloads;
+  const [saved, setSaved] = useState<{on: boolean; count: number} | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState('');
+  const stats = usePluginStats();
+  const downloads = stats?.downloads;
+  const bookmarked = session.signedIn && (saved?.on ?? session.me?.bookmarks?.includes(plugin.id) ?? false);
+  const bookmarks = saved?.count ?? stats?.bookmarks?.[plugin.id] ?? 0;
   const count = downloads?.[plugin.id] ?? 0;
   const permissions = plugin.permissions ?? [];
   const homepage = webUrl(plugin.homepage);
-  const owner = plugin.repo.split('/')[0];
+  const owner = ownerOf(plugin);
   const source = `https://github.com/${plugin.repo}/tree/${plugin.commit}`;
 
   useEffect(
@@ -37,6 +54,24 @@ function Details({plugin, session}: {plugin: Plugin; session: SessionState}): Re
     if (hintTimer.current) clearTimeout(hintTimer.current);
     window.location.href = `serpantinum://plugin/${plugin.id}`;
     hintTimer.current = setTimeout(() => setHint(true), 1500);
+  };
+
+  const toggleBookmark = async () => {
+    if (!session.signedIn) {
+      session.signIn();
+      return;
+    }
+    const on = !bookmarked;
+    setBusy(true);
+    setMessage('');
+    setSaved({on, count: Math.max(0, bookmarks + (on ? 1 : -1))});
+    try {
+      setSaved({on, count: await setBookmark(base, plugin.id, on)});
+    } catch (err) {
+      setSaved(saved);
+      setMessage(errorText(err));
+    }
+    setBusy(false);
   };
 
   return (
@@ -62,7 +97,7 @@ function Details({plugin, session}: {plugin: Plugin; session: SessionState}): Re
         </div>
         <a href={`https://github.com/${owner}`} target="_blank" rel="noopener noreferrer" className={styles.authorLink}>
           <img
-            src={`https://github.com/${owner}.png?size=48`}
+            src={ownerAvatar(owner, 48)}
             alt=""
             width={20}
             height={20}
@@ -91,6 +126,19 @@ function Details({plugin, session}: {plugin: Plugin; session: SessionState}): Re
           <button type="button" className={styles.buttonPrimary} onClick={install}>
             Install
           </button>
+          <button
+            type="button"
+            className={`${styles.button} ${styles.likeButton} ${bookmarked ? styles.bookmarkActive : ''}`}
+            aria-pressed={bookmarked}
+            aria-label={bookmarked ? 'Remove bookmark' : 'Bookmark'}
+            title={session.signedIn ? undefined : 'Sign in to bookmark this plugin'}
+            disabled={busy || !session.ready}
+            onClick={toggleBookmark}>
+            <BookmarkIcon className={`${styles.heart} ${bookmarked ? styles.bookmarkOn : ''}`} />
+            <span key={bookmarks} className={styles.likeCount}>
+              {formatCount(bookmarks)}
+            </span>
+          </button>
           <a className={styles.button} href={source} target="_blank" rel="noopener noreferrer">
             Source
           </a>
@@ -100,6 +148,7 @@ function Details({plugin, session}: {plugin: Plugin; session: SessionState}): Re
             </a>
           )}
         </div>
+        {message && <div className={styles.hint}>{message}</div>}
         {hint && (
           <div className={styles.hint}>
             Nothing happened, or your system said no app can open this link? Make sure Serpantinum is running and up to
@@ -179,7 +228,7 @@ function Content(): ReactNode {
   return (
     <>
       <div className={styles.header}>
-        <Link to="/marketplace" className={styles.button}>
+        <Link to={`/marketplace${sessionStorage.getItem('marketplace:search') ?? ''}`} className={styles.button}>
           <svg viewBox="0 0 24 24" className={styles.backIcon} aria-hidden="true">
             <path d="M19 12H5m0 0l6-6m-6 6l6 6" />
           </svg>

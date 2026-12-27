@@ -307,6 +307,23 @@ expect_eq "plugin download other ip" "$(pdl a.cat 203.0.113.6)" 204
 expect_eq "unlisted plugin is not counted" "$(pdl b.dog 203.0.113.5)" 404
 expect_eq "plugin counts" "$(req GET /v1/plugins '')/$(jq -c .downloads "$BODY")" '200/{"a.cat":2}'
 
+echo "plugin bookmarks"
+plugin_bookmark() { req "$1" "/v1/plugins/$2/bookmark" "$3"; }
+expect_eq "bookmark needs auth" "$(plugin_bookmark PUT a.cat '')" 401
+expect_eq "bookmark on unlisted plugin" "$(plugin_bookmark PUT b.dog "$TOKEN_BOB")" 404
+expect_eq "bookmark" "$(plugin_bookmark PUT a.cat "$TOKEN_BOB")/$(jq .bookmarks "$BODY")" "200/1"
+expect_eq "bookmark twice is idempotent" "$(plugin_bookmark PUT a.cat "$TOKEN_BOB")/$(jq .bookmarks "$BODY")" "200/1"
+expect_eq "owner bookmarks own plugin" "$(plugin_bookmark PUT a.cat "$TOKEN_ALICE")/$(jq .bookmarks "$BODY")" "200/2"
+expect_eq "bookmark counts" "$(req GET /v1/plugins '')/$(jq -c .bookmarks "$BODY")" '200/{"a.cat":2}'
+expect_eq "own bookmark is marked" "$(npx wrangler d1 execute presets_db --env dev --local --persist-to "$STATE" --json --command "SELECT SUM(own) AS n FROM plugin_bookmarks" 2>/dev/null | jq '.[0].results[0].n')" 1
+req GET /v1/me "$TOKEN_BOB" >/dev/null
+expect_eq "bookmarks in /v1/me" "$(jq -c '[.bookmarks, .liked]' "$BODY")" '[["a.cat"],[]]'
+expect_eq "remove bookmark" "$(plugin_bookmark DELETE a.cat "$TOKEN_BOB")/$(jq .bookmarks "$BODY")" "200/1"
+expect_eq "remove bookmark twice is idempotent" "$(plugin_bookmark DELETE a.cat "$TOKEN_BOB")/$(jq .bookmarks "$BODY")" "200/1"
+req GET /v1/me "$TOKEN_BOB" >/dev/null
+expect_eq "removed bookmark leaves /v1/me" "$(jq -c .bookmarks "$BODY")" '[]'
+expect_eq "plugin has a trending score" "$(req GET /v1/plugins '')/$(jq '.trending["a.cat"] > 0' "$BODY")" "200/true"
+
 echo "likes"
 expect_eq "like needs auth" "$(req PUT "/v1/presets/$ID1/like" '')" 401
 expect_eq "like" "$(req PUT "/v1/presets/$ID1/like" "$TOKEN_BOB")/$(jq .likes "$BODY")" "200/1"
