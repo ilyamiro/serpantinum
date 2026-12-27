@@ -722,23 +722,6 @@ GuideTab {
         return formatTimeList(secs);
     }
 
-    function formatHalfHourMark(slotIndex) {
-        let totalMins = slotIndex * 30;
-        let h = Math.floor(totalMins / 60) % 24;
-        let m = totalMins % 60;
-        if (DateTime.is12Hour) {
-            let ampm = h >= 12 ? I18n.t("guide.wellbeing.pm") : I18n.t("guide.wellbeing.am");
-            let h12 = h % 12;
-            let hh = h12 ? h12 : 12;
-            return m === 0 ? (hh + " " + ampm) : (hh + ":" + String(m).padStart(2, "0") + " " + ampm);
-        }
-        return String(h).padStart(2, "0") + ":" + String(m).padStart(2, "0");
-    }
-
-    function formatHalfHourRange(slotIndex) {
-        return formatHalfHourMark(slotIndex) + " - " + formatHalfHourMark(slotIndex + 1);
-    }
-
     readonly property bool shortcutsActive: tabRoot.visible
         && !tabRoot.isSettingsView
         && tabRoot.appPickerMode === ""
