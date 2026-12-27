@@ -314,17 +314,20 @@ Item {
                             font.weight: Font.DemiBold
                             font.pixelSize: rootObj.s(13)
                             color: bottomPanel.tab.textMain
-                            text: I18n.t("guide.wellbeing.daily_usage")
+                            text: appChartCard.hoverSlot >= 0
+                                ? bottomPanel.tab.formatHalfHourRange(appChartCard.hoverSlot)
+                                : I18n.t("guide.wellbeing.daily_usage")
                         }
 
                         Text {
-                            visible: bottomPanel.tab.maxHourlyTotal > 1
                             font.family: ThemeBackend.fontFamily
-                            font.weight: Font.Medium
-                            font.pixelSize: rootObj.s(11)
+                            font.weight: Font.DemiBold
+                            font.pixelSize: rootObj.s(13)
                             font.features: ({ "tnum": 1 })
-                            color: bottomPanel.tab.textSub
-                            text: bottomPanel.tab.formatTooltipTime(bottomPanel.tab.maxHourlyTotal)
+                            color: bottomPanel.tab.textMain
+                            text: bottomPanel.tab.formatTooltipTime(appChartCard.hoverSlot >= 0
+                                ? (bottomPanel.tab.hourlyData[appChartCard.hoverSlot] || 0)
+                                : bottomPanel.tab.totalSeconds)
                         }
                     }
 
@@ -347,22 +350,23 @@ Item {
                                     readonly property real hourValue: bottomPanel.tab.hourlyData[index] || 0
                                     readonly property real fill: hourValue > 0 ? (hourValue / Math.max(bottomPanel.tab.maxHourlyTotal, 1)) : 0
                                     readonly property bool hovered: appChartCard.hoverSlot === index
+                                    readonly property color barColor: hovered ? ThemeBackend.mauve : (hourValue > 0 ? Qt.alpha(ThemeBackend.mauve, 0.45) : ThemeBackend.surface1)
 
                                     Rectangle {
                                         anchors.bottom: parent.bottom
                                         width: parent.width
                                         height: hourSlot.hourValue > 0 ? Math.max(rootObj.s(5), parent.height * hourSlot.fill) : rootObj.s(2)
                                         radius: hourSlot.hourValue > 0 ? rootObj.s(2) : rootObj.s(1)
-                                        color: hourGlass.active ? "transparent" : (hourSlot.hourValue > 0 ? ThemeBackend.mauve : ThemeBackend.surface1)
-                                        opacity: hourSlot.hovered ? 0.72 : (hourSlot.hourValue > 0 ? 1.0 : 0.7)
+                                        color: hourGlass.active ? "transparent" : hourSlot.barColor
+                                        opacity: hourSlot.hovered || hourSlot.hourValue > 0 ? 1.0 : 0.7
 
                                         GlassFill {
                                             id: hourGlass
                                             anchors.fill: parent
                                             radius: parent.radius
-                                            forceClear: hourSlot.hourValue > 0
-                                            tintColor: hourSlot.hourValue > 0 ? ThemeBackend.mauve : ThemeBackend.surface1
-                                            tintAmount: hourSlot.hourValue > 0 ? 0.6 : 0.22
+                                            forceClear: hourSlot.hovered || hourSlot.hourValue > 0
+                                            tintColor: hourSlot.barColor
+                                            tintAmount: hourSlot.hovered ? 0.6 : 0.22
                                             tintStrength: 1.0
                                         }
 
@@ -383,33 +387,6 @@ Item {
                             onPositionChanged: function(m) { track(m.x); }
                             onEntered: track(mouseX)
                             onExited: appChartCard.hoverSlot = -1
-                        }
-
-                        Rectangle {
-                            id: hourlyTip
-                            readonly property bool active: appChartCard.hoverSlot >= 0
-                            readonly property real val: active ? (bottomPanel.tab.hourlyData[appChartCard.hoverSlot] || 0) : 0
-                            visible: active
-                            z: 5
-                            width: hourlyTipText.implicitWidth + rootObj.s(16)
-                            height: hourlyTipText.implicitHeight + rootObj.s(10)
-                            radius: rootObj.s(8)
-                            color: ThemeBackend.base
-                            x: Math.max(0, Math.min(hourlyPlot.width - width, ((appChartCard.hoverSlot + 0.5) / 48) * hourlyPlot.width - width / 2))
-                            y: rootObj.s(2)
-
-                            Text {
-                                id: hourlyTipText
-                                anchors.centerIn: parent
-                                font.family: ThemeBackend.fontFamily
-                                font.weight: Font.DemiBold
-                                font.pixelSize: rootObj.s(11)
-                                font.features: ({ "tnum": 1 })
-                                color: ThemeBackend.text
-                                text: hourlyTip.active
-                                    ? (bottomPanel.tab.formatHalfHourRange(appChartCard.hoverSlot) + "  " + bottomPanel.tab.formatTooltipTime(hourlyTip.val))
-                                    : ""
-                            }
                         }
                     }
 
