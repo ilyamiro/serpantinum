@@ -28,6 +28,8 @@ Your plugin runs inside the desktop shell. If it is slow or odd, the whole deskt
 - If the shell already has something like it, such as a usage card or a battery, match its sizes, its fill and the meaning of its colours. Put yours next to it and compare.
 - Give sizes through `s()`: `root.s()` in a bar face, `plugin.s()` elsewhere.
 - Solid colours, not gradients.
+- Use the surface colours in order. A popup or window is `base`, the cards and rows in it are `surface0`, and what is inside those, hovered or a bar track is `surface1`. A widget starts at `surface0`. `PluginCard` is `surface0`, so set `baseColor: plugin.theme.base` in a popup.
+- Check it with Matugen on. `yellow`, `pink`, `sapphire` and `maroon` are close to the background there, so don't use them for text or icons.
 - No borders, almost nothing in the shell has one. Show what is selected with a fill.
 - Sentence case: `Show title`, not `Show Title`.
 - Check a vertical bar, a light theme and a narrow widget.

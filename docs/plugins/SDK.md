@@ -38,7 +38,7 @@ They look like the rest of the shell and follow the theme.
 | --- | --- | --- |
 | `PluginText` | a `Text` with the shell's font and colour | any text |
 | `PluginIcon` | a `Text` with the icon font | Nerd Font glyphs |
-| `PluginCard` | a rounded surface | backgrounds. `baseColor` sets the colour |
+| `PluginCard` | a rounded surface | backgrounds. `baseColor` sets the colour: `surface0` by default, use `base` for a popup |
 | `PluginButton` | a button | `text`, `icon`, `clicked()`, `rightClicked()` |
 | `PluginIconButton` | a square button | `icon`, `clicked()` |
 | `PluginSwitch` | an on and off switch | `checked`, `toggled(checked)` |

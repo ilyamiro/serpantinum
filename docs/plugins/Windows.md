@@ -65,6 +65,7 @@ PluginWindow {
 
     PluginCard {
         anchors.fill: parent
+        baseColor: plugin.theme.base
 
         PluginButton {
             anchors.centerIn: parent

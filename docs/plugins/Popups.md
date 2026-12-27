@@ -76,6 +76,7 @@ Popup {
 
     PluginCard {
         anchors.fill: parent
+        baseColor: plugin.theme.base
 
         Column {
             anchors.centerIn: parent
