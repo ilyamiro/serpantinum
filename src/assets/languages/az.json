@@ -3379,10 +3379,9 @@
     "title": "Yeniliklər",
     "exit": "Çıx",
     "notes": {
-      "plugins": "Plaginlər: serpantinum.dev saytındakı mağazadan panel modulları, vidjetlər və daha çoxunu əlavə edin",
-      "draw": "Ekran görüntüsünün üzərində birbaşa çəkin",
-      "recording": "Ekran yazıları üçün keyfiyyət və kadr tezliyi seçimləri",
-      "privacy": "Məxfilik göstəricisi: hansı tətbiqlərin kamera və ya mikrofondan istifadə etdiyini görün",
+      "wellbeing": "Yenilənmiş rəqəmsal rifah: daha aydın qrafiklər, daha asan naviqasiya və silinmiş limitləri geri qaytarmaq imkanı",
+      "settings_tabs": "Plaginlər parametrlərə öz vərəqlərini əlavə edə bilər",
+      "marketplace": "Plagin mağazasını birbaşa salamlama vərəqindən açın",
       "fixes": "Xəta düzəlişləri və performans təkmilləşdirmələri"
     },
     "christmas": {

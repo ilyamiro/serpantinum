@@ -3379,10 +3379,9 @@
     "title": "Yang baru",
     "exit": "Keluar",
     "notes": {
-      "plugins": "Plugin: tambahkan modul bar, widget, dan lainnya dari marketplace di serpantinum.dev",
-      "draw": "Gambar langsung di tangkapan layar saat mengambilnya",
-      "recording": "Pilihan kualitas dan frame rate untuk rekaman layar",
-      "privacy": "Indikator privasi: lihat aplikasi yang memakai kamera atau mikrofon",
+      "wellbeing": "Kebugaran digital dengan desain baru: grafik lebih jelas, navigasi lebih mudah, dan urungkan penghapusan batas",
+      "settings_tabs": "Plugin dapat menambahkan tab sendiri ke pengaturan",
+      "marketplace": "Buka marketplace plugin langsung dari tab selamat datang",
       "fixes": "Perbaikan bug dan peningkatan performa"
     },
     "christmas": {

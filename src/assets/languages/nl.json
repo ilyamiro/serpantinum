@@ -3379,10 +3379,9 @@
     "title": "Wat is er nieuw",
     "exit": "Afsluiten",
     "notes": {
-      "plugins": "Plug-ins: voeg balkmodules, widgets en meer toe vanuit de marktplaats op serpantinum.dev",
-      "draw": "Teken direct op screenshots tijdens het maken",
-      "recording": "Opties voor kwaliteit en framesnelheid van schermopnamen",
-      "privacy": "Privacy-indicator: zie welke apps je camera of microfoon gebruiken",
+      "wellbeing": "Digitaal welzijn vernieuwd: duidelijkere grafieken, eenvoudigere navigatie en verwijderde limieten ongedaan maken",
+      "settings_tabs": "Plug-ins kunnen eigen tabbladen aan de instellingen toevoegen",
+      "marketplace": "Open de plug-inmarktplaats direct vanaf het welkomsttabblad",
       "fixes": "Bugfixes en prestatieverbeteringen"
     },
     "christmas": {

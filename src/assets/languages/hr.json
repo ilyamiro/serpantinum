@@ -3379,10 +3379,9 @@
     "title": "Što je novo",
     "exit": "Izlaz",
     "notes": {
-      "plugins": "Dodaci: dodajte module trake, widgete i još mnogo toga iz trgovine na serpantinum.dev",
-      "draw": "Crtajte po snimkama zaslona već pri snimanju",
-      "recording": "Opcije kvalitete i broja sličica za snimanje zaslona",
-      "privacy": "Pokazatelj privatnosti: vidite koje aplikacije koriste kameru ili mikrofon",
+      "wellbeing": "Redizajnirana digitalna dobrobit: jasniji grafikoni, lakša navigacija i vraćanje uklonjenih ograničenja",
+      "settings_tabs": "Dodaci mogu dodati vlastite kartice u postavke",
+      "marketplace": "Otvorite trgovinu dodataka izravno s kartice dobrodošlice",
       "fixes": "Ispravci grešaka i poboljšanja performansi"
     },
     "christmas": {

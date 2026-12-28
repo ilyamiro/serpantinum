@@ -3379,10 +3379,9 @@
     "title": "What's new",
     "exit": "Exit",
     "notes": {
-      "plugins": "Plugins: add bar modules, widgets and more from the marketplace on serpantinum.dev",
-      "draw": "Draw on screenshots right in the overlay",
-      "recording": "Quality and frame rate options for screen recordings",
-      "privacy": "Privacy indicator: see which apps use your camera or microphone",
+      "wellbeing": "Redesigned digital wellbeing: clearer charts, easier navigation, and undo for removed limits",
+      "settings_tabs": "Plugins can add their own tabs to the settings",
+      "marketplace": "Open the plugin marketplace right from the welcome tab",
       "fixes": "Bug fixes and performance improvements"
     },
     "christmas": {

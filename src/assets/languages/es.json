@@ -3380,10 +3380,9 @@
     "title": "Novedades",
     "exit": "Salir",
     "notes": {
-      "plugins": "Plugins: añade módulos de barra, widgets y más desde el catálogo de serpantinum.dev",
-      "draw": "Dibuja en las capturas mientras las haces",
-      "recording": "Opciones de calidad y fotogramas por segundo para grabar la pantalla",
-      "privacy": "Indicador de privacidad: mira qué aplicaciones usan la cámara o el micrófono",
+      "wellbeing": "Bienestar digital rediseñado: gráficos más claros, navegación más fácil y opción de deshacer al quitar límites",
+      "settings_tabs": "Los plugins pueden añadir sus propias pestañas a los ajustes",
+      "marketplace": "Abre el catálogo de plugins directamente desde la pestaña de bienvenida",
       "fixes": "Corrección de errores y mejoras de rendimiento"
     },
     "christmas": {

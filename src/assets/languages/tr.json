@@ -3379,10 +3379,9 @@
     "title": "Yenilikler",
     "exit": "Çık",
     "notes": {
-      "plugins": "Eklentiler: serpantinum.dev'deki mağazadan çubuk modülleri, widget'lar ve daha fazlasını ekleyin",
-      "draw": "Ekran görüntüsünü alırken üzerine çizin",
-      "recording": "Ekran kayıtları için kalite ve kare hızı seçenekleri",
-      "privacy": "Gizlilik göstergesi: hangi uygulamaların kamera veya mikrofonu kullandığını görün",
+      "wellbeing": "Yenilenen dijital denge: daha anlaşılır grafikler, daha kolay gezinme ve kaldırılan sınırları geri alma",
+      "settings_tabs": "Eklentiler ayarlara kendi sekmelerini ekleyebilir",
+      "marketplace": "Eklenti mağazasını doğrudan karşılama sekmesinden açın",
       "fixes": "Hata düzeltmeleri ve performans iyileştirmeleri"
     },
     "christmas": {

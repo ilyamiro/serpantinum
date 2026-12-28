@@ -3379,10 +3379,9 @@
     "title": "Co nowego",
     "exit": "Wyjdź",
     "notes": {
-      "plugins": "Wtyczki: dodawaj moduły paska, widżety i nie tylko ze sklepu na serpantinum.dev",
-      "draw": "Rysuj na zrzutach ekranu już podczas ich robienia",
-      "recording": "Opcje jakości i liczby klatek dla nagrań ekranu",
-      "privacy": "Wskaźnik prywatności: sprawdź, które aplikacje używają kamery lub mikrofonu",
+      "wellbeing": "Odświeżona cyfrowa równowaga: czytelniejsze wykresy, łatwiejsza nawigacja i cofanie usunięcia limitów",
+      "settings_tabs": "Wtyczki mogą dodawać własne karty do ustawień",
+      "marketplace": "Otwórz sklep z wtyczkami prosto z karty powitalnej",
       "fixes": "Poprawki błędów i wydajności"
     },
     "christmas": {

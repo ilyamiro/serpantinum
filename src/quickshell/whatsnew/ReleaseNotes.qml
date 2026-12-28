@@ -5,10 +5,9 @@ Item {
     id: root
 
     readonly property var notes: [
-        I18n.t("whatsnew.notes.plugins", "Plugins: add bar modules, widgets and more from the marketplace on serpantinum.dev"),
-        I18n.t("whatsnew.notes.draw", "Draw on screenshots right in the overlay"),
-        I18n.t("whatsnew.notes.recording", "Quality and frame rate options for screen recordings"),
-        I18n.t("whatsnew.notes.privacy", "Privacy indicator: see which apps use your camera or microphone"),
+        I18n.t("whatsnew.notes.wellbeing", "Redesigned digital wellbeing: clearer charts, easier navigation, and undo for removed limits"),
+        I18n.t("whatsnew.notes.settings_tabs", "Plugins can add their own tabs to the settings"),
+        I18n.t("whatsnew.notes.marketplace", "Open the plugin marketplace right from the welcome tab"),
         I18n.t("whatsnew.notes.fixes", "Bug fixes and performance improvements")
     ]
 
