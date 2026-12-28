@@ -135,7 +135,7 @@ Item {
         if (ic === "") return "";
         if (ic.startsWith("file://") || ic.startsWith("image://") || ic.startsWith("http://") || ic.startsWith("https://")) return ic;
         if (ic.startsWith("/")) return Caching.fileUrl(ic);
-        return "image://icon/" + ic.replace(/\.(png|svg|xpm|ico)$/i, "");
+        return "image://icon/" + ic.replace(/\.(png|svg|xpm|ico)$/i, "") + "?fallback=application-x-executable";
     }
 
     property var missingIconCache: ({})
