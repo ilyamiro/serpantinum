@@ -64,6 +64,7 @@ Dispatches layout, workspace, and overlay actions to the shell:
   - `settings appearance`: Open appearance and styling tab.
   - `guide` is a deprecated alias for `settings` and prints a warning.
 - `calendar`: Calendar, clock, and schedule panel.
+- `prayer`: Prayer times popover (`serpantinum msg toggle prayer`).
 - `music`: Media player controls and track artwork.
 - `wallpaper`: Wallpaper picker and live preview.
 - `notifications`: Notification history center.

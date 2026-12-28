@@ -54,7 +54,8 @@
       "notifications_main": "Notifications",
       "notifications_styles": "Styles",
       "plugins": "Plugins",
-      "plugins_installed": "Installed"
+      "plugins_installed": "Installed",
+      "general_prayer": "Prayer"
     },
     "launcher": {
       "position": {
@@ -412,6 +413,33 @@
       "bluetooth_pairing_agent": {
         "title": "Bluetooth pairing agent",
         "desc": "Show notifications to confirm Bluetooth pairing requests and passkeys"
+      },
+      "prayer": {
+        "location": {
+          "title": "Prayer location",
+          "edit": "Edit location",
+          "system_timezone": "System timezone"
+        },
+        "method": {
+          "title": "Calculation method",
+          "desc": "Authority whose angles are used for the prayer times"
+        },
+        "madhab": {
+          "title": "Madhab",
+          "desc": "Decides when Asr begins"
+        },
+        "offset": {
+          "title": "Reminder time",
+          "desc": "Minutes before each prayer to send a notification; 0 notifies at prayer time"
+        },
+        "enabled": {
+          "title": "Enable Prayer Times",
+          "desc": "Show prayer times in the bar and send reminders"
+        },
+        "open_on_hover": {
+          "title": "Open popover on hover",
+          "desc": "When off, the popover opens only on click"
+        }
       }
     },
     "display": {
@@ -592,6 +620,7 @@
         },
         "info": "Recording/timer",
         "weather": "Weather",
+        "prayer": "Prayer times",
         "notifications": "Notifications",
         "usage": "System usage",
         "clock": "Clock",
@@ -960,6 +989,18 @@
         "show_icon": {
           "title": "Show icon",
           "desc": "Display the weather condition icon next to the temperature"
+        }
+      },
+      "prayer": {
+        "style": {
+          "title": "Prayer style",
+          "desc": "Choose the visual appearance of the prayer module",
+          "name": {
+            "default": "Default",
+            "minimal": "Minimal"
+          },
+          "default": "Prayer icon with the next prayer name and countdown",
+          "minimal": "Compact prayer icon with next prayer and countdown"
         }
       },
       "tray": {
@@ -3220,6 +3261,65 @@
     "just_now": "Just now",
     "minutes_ago": "{mins} min ago",
     "yesterday": "Yesterday {time}"
+  },
+  "prayer": {
+    "title": "Prayer times",
+    "fajr": "Fajr",
+    "dhuhr": "Dhuhr",
+    "asr": "Asr",
+    "maghrib": "Maghrib",
+    "isha": "Isha",
+    "next": "Next",
+    "in": "in {time}",
+    "now": "now",
+    "tomorrow": "Tomorrow",
+    "less_than_minute": "<1m",
+    "notify_before": "Notifications {minutes} min before",
+    "am": "AM",
+    "pm": "PM",
+    "countdown": {
+      "hours_minutes": "{hours}h {minutes}m",
+      "hours": "{hours}h",
+      "minutes": "{minutes}m",
+      "less_than_minute": "<1m"
+    },
+    "error": {
+      "missing_location": "Set your location to calculate prayer times",
+      "invalid_location": "The saved location is invalid",
+      "invalid_timezone": "The saved timezone is invalid",
+      "calculation_failed": "Could not calculate prayer times",
+      "unavailable": "Prayer times are unavailable"
+    },
+    "location": {
+      "setup": "Set your location to calculate prayer times",
+      "short": "No location",
+      "button": "Set location"
+    },
+    "method": {
+      "muslim_world_league": "Muslim World League",
+      "egyptian": "Egyptian General Authority",
+      "karachi": "University of Islamic Sciences, Karachi",
+      "umm_al_qura": "Umm al-Qura University, Makkah",
+      "dubai": "Dubai",
+      "moonsighting_committee": "Moonsighting Committee",
+      "north_america": "ISNA (North America)",
+      "kuwait": "Kuwait",
+      "qatar": "Qatar",
+      "singapore": "Singapore",
+      "tehran": "University of Tehran",
+      "turkey": "Diyanet (Turkey)"
+    },
+    "madhab": {
+      "shafi": "Shafi (Maliki/Hanbali)",
+      "hanafi": "Hanafi"
+    },
+    "retry": "Retry",
+    "notify": {
+      "title": "{prayer} prayer",
+      "body": "At {time}",
+      "body_before": "{prayer} in {minutes} minutes"
+    },
+    "night": "Night"
   },
   "common": {
     "select": "Select...",

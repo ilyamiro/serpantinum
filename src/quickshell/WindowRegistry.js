@@ -215,6 +215,16 @@ var SURFACES = {
         preservePosition: false,
         exclusiveGroup: "popover"
     },
+    "prayer": {
+        id: "prayer",
+        aliases: [],
+        host: "standalone",
+        comp: "popouts/PrayerPopover.qml",
+        barRelative: true,
+        draggable: false,
+        preservePosition: false,
+        exclusiveGroup: "popover"
+    },
     "floating": {
         id: "floating",
         aliases: ["quickactions"],

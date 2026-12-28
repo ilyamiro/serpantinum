@@ -62,6 +62,7 @@ GuideTab {
             "batShowIcon": true,
             "weatherStyle": "default",
             "weatherShowIcon": true,
+            "prayerStyle": "default",
             "trayStyle": "default",
             "dockApps": [
                 { "name": "Kitty", "comment": "Fast, feature-rich, GPU based terminal", "desktop_id": "kitty.desktop", "icon": "kitty" },
@@ -93,6 +94,7 @@ GuideTab {
         "kb": "kbStyle",
         "media": "mediaStyle",
         "weather": "weatherStyle",
+        "prayer": "prayerStyle",
         "tray": "trayStyle"
     })
 
@@ -178,6 +180,7 @@ GuideTab {
     readonly property var wellbeingStyles: BarModuleRegistry.variantList("wellbeing")
     readonly property var mediaStyles: BarModuleRegistry.variantList("media")
     readonly property var weatherStyles: BarModuleRegistry.variantList("weather")
+    readonly property var prayerStyles: BarModuleRegistry.variantList("prayer")
 
     readonly property string menuStyle: String(barValues.menuStyle || "button")
     readonly property var menuItems: BarModuleRegistry.menuItemsFromSettings(barValues)
@@ -220,6 +223,7 @@ GuideTab {
 
     readonly property string weatherStyle: String(barValues.weatherStyle || "default")
     readonly property bool weatherShowIcon: Boolean(barValues.weatherShowIcon !== undefined ? barValues.weatherShowIcon : true)
+    readonly property string prayerStyle: String(barValues.prayerStyle || "default")
     readonly property string trayStyle: String(barValues.trayStyle || "default")
     readonly property string focusStyle: String(barValues.focusStyle || "default")
 

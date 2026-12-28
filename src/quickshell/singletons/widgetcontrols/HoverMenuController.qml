@@ -11,6 +11,7 @@ Item {
     property bool isSideBar: false
     property var screen: null
     property bool menuHovered: false
+    property bool pinned: false
     property int hoveredItems: 0
     readonly property bool itemHovered: hoveredItems > 0
 
@@ -19,7 +20,7 @@ Item {
         interval: 500
         repeat: false
         onTriggered: {
-            if (!controller.menuHovered && controller.hoveredItems <= 0) {
+            if (!controller.pinned && !controller.menuHovered && controller.hoveredItems <= 0) {
                 controller.isVisible = false;
             }
         }
@@ -48,7 +49,7 @@ Item {
     }
 
     function requestHide() {
-        if (!controller.menuHovered && controller.hoveredItems <= 0) {
+        if (!controller.pinned && !controller.menuHovered && controller.hoveredItems <= 0) {
             hideTimer.restart();
         }
     }

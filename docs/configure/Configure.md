@@ -60,6 +60,18 @@ The configuration file is located at `~/.config/serpantinum/settings.json` (or `
 | `general.weatherUnit` | `string` | `"metric"` | Temperature unit: `"metric"`, `"imperial"`, or `"standard"`. |
 | `general.location` | `object` | `{}` | Geographic coordinates cache (`latitude`, `longitude`, `city`, `timezone`). |
 
+### Prayer
+
+Prayer times are calculated offline from the coordinates and timezone in `general.location`; there are no separate prayer coordinates. They can be changed in **Settings → General → Prayer**. Add the `prayer` module to a bar section to show the next prayer and its countdown. This needs a `serpantinum-core` build that provides `watch prayer`.
+
+| Key | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `prayer.enabled` | `boolean` | `false` | Master switch; Prayer Times is off until turned on. When `false` the bar module is hidden, the popover does not open and no reminders are sent. |
+| `prayer.open_on_hover` | `boolean` | `true` | Opens the popover when the pointer is over the bar module. A click then keeps it open until the next click. When `false` only a click or `serpantinum msg` opens it. |
+| `prayer.calculation_method` | `string` | `"muslim_world_league"` | One of `muslim_world_league`, `egyptian`, `karachi`, `umm_al_qura`, `dubai`, `moonsighting_committee`, `north_america`, `kuwait`, `qatar`, `singapore`, `tehran`, `turkey`. |
+| `prayer.madhab` | `string` | `"shafi"` | Asr calculation: `"shafi"` (also Maliki and Hanbali) or `"hanafi"`. |
+| `prayer.notification_offset_minutes` | `integer` | `10` | Minutes before each prayer to send a notification (`0` to `180`); `0` notifies at prayer time. |
+
 ### Theme
 
 | Key | Type | Default | Description |
@@ -159,6 +171,7 @@ The configuration file is located at `~/.config/serpantinum/settings.json` (or `
 | `bar.mediaTimeMode` | `string` | `"elapsed"` | Time shown by the `"mini"` media style: `"elapsed"` or `"remaining"`. |
 | `bar.weatherStyle` | `string` | `"default"` | Weather module visual style: `"default"` or `"christmas"`. |
 | `bar.weatherShowIcon` | `boolean` | `true` | Displays the weather condition icon next to the temperature. |
+| `bar.prayerStyle` | `string` | `"default"` | Prayer module visual style: `"default"` or `"minimal"`. |
 | `bar.dockApps` | `array` | `[Kitty, Files]` | Pinned application entries (`{ name, comment, desktop_id, icon }`) shown in the bar dock module. |
 | `bar.dockIconsOnly` | `boolean` | `false` | Hides the tile background behind each app icon in the bar dock. |
 | `bar.dockEnableScrolling` | `boolean` | `false` | Limits visible bar dock items and enables wheel/touchpad scrolling. |

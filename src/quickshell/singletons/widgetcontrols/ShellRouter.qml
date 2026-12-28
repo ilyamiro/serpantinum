@@ -39,6 +39,7 @@ QtObject {
         case "dockappmenu": return DockAppMenuController;
         case "traymenu": return TrayMenuController;
         case "sidemusic": return SideMusicController;
+        case "prayer": return PrayerController;
         case "floating": return FloatingController;
         default: return null;
         }

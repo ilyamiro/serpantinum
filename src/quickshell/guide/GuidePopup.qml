@@ -791,7 +791,8 @@ Item {
                         { id: "GeneralPresetsCommunity", key: "general_presets_community", name: "Community", icon: "󰡉", file: "general/CommunityPresetsTab.qml" }
                     ]
                 },
-                { id: "GeneralWeather", key: "general_weather", name: "Weather", icon: "󰖕", file: "general/GeneralWeatherTab.qml" }
+                { id: "GeneralWeather", key: "general_weather", name: "Weather", icon: "󰖕", file: "general/GeneralWeatherTab.qml" },
+                { id: "GeneralPrayer", key: "general_prayer", name: "Prayer", icon: "󱠧", file: "general/GeneralPrayerTab.qml" }
             ]
         },
         {

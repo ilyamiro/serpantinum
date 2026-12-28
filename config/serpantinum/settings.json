@@ -7,6 +7,13 @@
     "weatherInterval": 30,
     "weatherUnit": "metric"
   },
+  "prayer": {
+    "enabled": false,
+    "open_on_hover": true,
+    "calculation_method": "muslim_world_league",
+    "madhab": "shafi",
+    "notification_offset_minutes": 10
+  },
   "syspanel": {
     "clipExpandProgress": 0,
     "clipExpanded": false,
@@ -18,6 +25,7 @@
     "height": 40,
     "opacity": 100,
     "style": "fill", 
+    "prayerStyle": "default",
     "time": {
       "format": "HH:mm:ss"
     },

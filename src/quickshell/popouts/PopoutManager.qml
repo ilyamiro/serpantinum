@@ -23,6 +23,10 @@ Scope {
         SideMusicPopout {}
     }
     IdleLazyLoader {
+        wanted: PrayerController.isVisible
+        PrayerPopover {}
+    }
+    IdleLazyLoader {
         wanted: DesktopMenuController.isVisible
         DesktopMenu {}
     }

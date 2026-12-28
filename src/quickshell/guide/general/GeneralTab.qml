@@ -8,12 +8,41 @@ import "../../reusables/guide"
 GuideTab {
     id: generalTabRoot
 
+    function consumeLocationTarget() {
+        if (!generalTabRoot.visible || !generalTabRoot.isCurrent) return false;
+        if (!generalTabRoot.rootObj) return false;
+        if (String(generalTabRoot.rootObj.pendingTabTarget || "") !== "general_location") return false;
+        generalTabRoot.rootObj.pendingTabTarget = "";
+        generalTabRoot.isLocEditOpen = true;
+        let targetRoot = generalTabRoot.rootObj;
+        Qt.callLater(function() {
+            if (targetRoot && typeof targetRoot.triggerHighlight === "function") {
+                targetRoot.triggerHighlight("general_location", "");
+            }
+        });
+        return true;
+    }
+
     onVisibleChanged: {
         if (!visible) {
             generalCfg.flush();
             if (langDropdown.isOpen) langDropdown.closePopup();
             if (locationPopupLoader.item) locationPopupLoader.item.close();
             isLocEditOpen = false;
+        } else {
+            Qt.callLater(function() { generalTabRoot.consumeLocationTarget(); });
+        }
+    }
+
+    Component.onCompleted: {
+        Qt.callLater(function() { generalTabRoot.consumeLocationTarget(); });
+    }
+
+    Connections {
+        target: generalTabRoot.rootObj || null
+        ignoreUnknownSignals: true
+        function onTabTargetTokenChanged() {
+            Qt.callLater(function() { generalTabRoot.consumeLocationTarget(); });
         }
     }
 

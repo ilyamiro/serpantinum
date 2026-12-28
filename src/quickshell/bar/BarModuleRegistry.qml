@@ -347,6 +347,35 @@ QtObject {
                 }
             }
         },
+        "prayer": {
+            name: I18n.t("guide.bar.modules.prayer", "Prayer times"),
+            icon: "󱠧",
+            defaultVariant: "default",
+            styleKey: "prayerStyle",
+            accent: "teal",
+            z: 11,
+            aliases: [],
+            groupable: true,
+            defaultZone: "center",
+            expandGroupCross: false,
+            face: "faces/prayer/PrayerFace.qml",
+            variants: {
+                "default": {
+                    id: "default",
+                    name: I18n.t("guide.bar.prayer.style.name.default", "Default"),
+                    desc: I18n.t("guide.bar.prayer.style.default", "Prayer icon with the next prayer name and countdown"),
+                    icon: "󱠧",
+                    face: "faces/prayer/PrayerFace.qml"
+                },
+                "minimal": {
+                    id: "minimal",
+                    name: I18n.t("guide.bar.prayer.style.name.minimal", "Minimal"),
+                    desc: I18n.t("guide.bar.prayer.style.minimal", "Compact prayer icon with next prayer and countdown"),
+                    icon: "󱠧",
+                    face: "faces/prayer/PrayerFace.qml"
+                }
+            }
+        },
         "sysmon": {
             name: I18n.t("guide.bar.modules.sysmon", "System monitor"),
             icon: "󰍛",

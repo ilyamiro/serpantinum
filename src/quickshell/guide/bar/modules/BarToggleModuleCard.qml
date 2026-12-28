@@ -41,6 +41,7 @@ BarModuleCard {
             property bool kbShowIcon: tab.kbShowIcon
             property string weatherStyle: variantId !== "" ? variantId : tab.weatherStyle
             property bool weatherShowIcon: tab.weatherShowIcon
+            property string prayerStyle: variantId !== "" ? variantId : tab.prayerStyle
             property string trayStyle: variantId !== "" ? variantId : tab.trayStyle
             property string focusStyle: variantId !== "" ? variantId : tab.focusStyle
             property string wifiAccent: tab.accentFor("wifi")
@@ -50,6 +51,7 @@ BarModuleCard {
             property string privacyAccent: tab.accentFor("privacy")
             property string trayAccent: tab.accentFor("tray")
             property string batAccent: tab.accentFor("bat")
+            property string prayerAccent: tab.accentFor("prayer")
             property string focusAccent: tab.accentFor("focus")
         }
     }

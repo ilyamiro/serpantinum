@@ -24,6 +24,7 @@ Serpantinum 1.0 serp/Serpantinum.qml
 Osd 1.0 popouts/Osd.qml
 PopoutManager 1.0 popouts/PopoutManager.qml
 SideMusicPopout 1.0 popouts/SideMusicPopout.qml
+PrayerPopover 1.0 popouts/PrayerPopover.qml
 TrayBase 1.0 popouts/TrayBase.qml
 PrivacyPopout 1.0 popouts/PrivacyPopout.qml
 DesktopMenu 1.0 popouts/DesktopMenu.qml
@@ -58,6 +59,7 @@ singleton Wallpaper 1.0 singletons/theme/Wallpaper.qml
 
 singleton Gamma 1.0 singletons/environment/Gamma.qml
 singleton Location 1.0 singletons/environment/Location.qml
+singleton Prayer 1.0 singletons/environment/Prayer.qml
 singleton Weather 1.0 singletons/environment/Weather.qml
 singleton WeatherAlerts 1.0 singletons/environment/WeatherAlerts.qml
 singleton GovAlerts 1.0 singletons/environment/GovAlerts.qml
@@ -108,6 +110,7 @@ singleton FloatingController 1.0 singletons/widgetcontrols/FloatingController.qm
 singleton LauncherController 1.0 singletons/widgetcontrols/LauncherController.qml
 singleton OsdController 1.0 singletons/widgetcontrols/OsdController.qml
 singleton SideMusicController 1.0 singletons/widgetcontrols/SideMusicController.qml
+singleton PrayerController 1.0 singletons/widgetcontrols/PrayerController.qml
 singleton TrayMenuController 1.0 singletons/widgetcontrols/TrayMenuController.qml
 singleton PrivacyMenuController 1.0 singletons/widgetcontrols/PrivacyMenuController.qml
 singleton WidgetSync 1.0 singletons/widgetcontrols/WidgetSync.qml

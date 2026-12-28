@@ -37,6 +37,27 @@ let
     };
   };
 
+  prayerSubmodule = freeform {
+    enabled = mkOpt types.bool "Show prayer times and send reminders.";
+    open_on_hover = mkOpt types.bool "Open the prayer popover when hovering over the bar module.";
+    calculation_method = mkOpt (types.enum [
+      "muslim_world_league"
+      "egyptian"
+      "karachi"
+      "umm_al_qura"
+      "dubai"
+      "moonsighting_committee"
+      "north_america"
+      "kuwait"
+      "qatar"
+      "singapore"
+      "tehran"
+      "turkey"
+    ]) "Prayer time calculation method.";
+    madhab = mkOpt (types.enum [ "shafi" "hanafi" ]) "Madhab used for Asr calculation.";
+    notification_offset_minutes = mkOpt (types.ints.between 0 180) "Minutes before prayer time to send a notification.";
+  };
+
   barSubmodule = freeform {
     position = mkOpt (types.enum [ "left" "right" "top" "bottom" ]) "Which screen edge the bar docks to.";
     monitors = mkOpt (types.listOf types.str) "Monitor output names on which to display the bar. Null or unset shows the bar on all monitors; an empty list hides it on all monitors.";
@@ -91,6 +112,7 @@ let
     mediaTimeMode = mkOpt (types.enum [ "elapsed" "remaining" ]) "Time shown by the mini media style: time passed or time left.";
     weatherStyle = mkOpt (types.enum [ "default" "christmas" ]) "Weather module display style.";
     weatherShowIcon = mkOpt types.bool "Show the weather condition icon next to the temperature.";
+    prayerStyle = mkOpt (types.enum [ "default" "minimal" ]) "Prayer module display style.";
     dockApps = mkOpt (types.listOf (types.attrsOf types.anything)) "Pinned applications displayed in the bar dock module.";
     dockIconsOnly = mkOpt types.bool "Hide the background tile behind each app icon in the bar dock.";
     dockEnableScrolling = mkOpt types.bool "Limit visible items and allow scrolling in the bar dock.";
@@ -255,6 +277,7 @@ in
 {
   settingsSubmodule = freeform {
     general = mkOption { type = generalSubmodule; default = { }; };
+    prayer = mkOption { type = prayerSubmodule; default = { }; };
     bar = mkOption { type = barSubmodule; default = { }; };
     dock = mkOption { type = dockSubmodule; default = { }; };
     launcher = mkOption { type = launcherSubmodule; default = { }; };

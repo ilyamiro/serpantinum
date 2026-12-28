@@ -47,7 +47,7 @@ BarModulesSettings {
         return "";
     }
 
-    readonly property var configurableModules: ["left", "workspaces", "focus", "dock", "timedate", "vis", "sysmon", "wellbeing", "bat", "wifi", "bt", "vol", "mic", "privacy", "kb", "media", "weather", "tray"]
+    readonly property var configurableModules: ["left", "workspaces", "focus", "dock", "timedate", "vis", "sysmon", "wellbeing", "bat", "wifi", "bt", "vol", "mic", "privacy", "kb", "media", "weather", "prayer", "tray"]
     readonly property var moduleOrder: {
         let regIds = BarModuleRegistry.moduleIds();
         return configurableModules.filter(id => regIds.indexOf(id) !== -1).concat(BarModuleRegistry.pluginIds);
@@ -565,6 +565,20 @@ BarModulesSettings {
                         desc: I18n.t("guide.bar.weather.show_icon.desc", "Display the weather condition icon next to the temperature")
                     }
                 ]
+            }
+        }
+        ModuleSlot {
+            moduleId: "prayer"
+            stage: 11
+            sourceComponent: BarToggleModuleCard {
+                tab: barModulesRoot
+                moduleId: "prayer"
+                title: I18n.t("guide.bar.modules.prayer", "Prayer times")
+                styleSettingId: "bar_prayer_style"
+                styleKeywords: "prayer salah namaz fajr dhuhr asr maghrib isha countdown style look default minimal"
+                styleIcon: "󱠧"
+                styleTitle: I18n.t("guide.bar.prayer.style.title", "Prayer style")
+                styleDescription: I18n.t("guide.bar.prayer.style.desc", "Choose the visual appearance of the prayer module")
             }
         }
         ModuleSlot {
