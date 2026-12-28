@@ -305,6 +305,10 @@
         "title": "Hızlı işlemler",
         "desc": "Kayan hızlı işlemler katmanını etkinleştirin"
       },
+      "quickactions_fullscreen": {
+        "title": "Tam ekranda kenarları serbest bırak",
+        "desc": "Bir pencere tam ekrandayken hızlı işlemleri ekran kenarlarından açma"
+      },
       "daily_ping": {
         "title": "Günlük ping",
         "desc": "Aktif kullanıcıları saymak için günde bir boş istek gönderir. Hiçbir veri eklenmez"

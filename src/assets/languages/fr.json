@@ -305,6 +305,10 @@
         "title": "Actions rapides",
         "desc": "Activer le volet flottant d'actions rapides"
       },
+      "quickactions_fullscreen": {
+        "title": "Libérer les bords en plein écran",
+        "desc": "Ne pas ouvrir les actions rapides depuis les bords de l'écran quand une fenêtre est en plein écran"
+      },
       "daily_ping": {
         "title": "Ping quotidien",
         "desc": "Envoie une requête vide par jour pour compter les utilisateurs actifs. Aucune donnée n'est jointe"

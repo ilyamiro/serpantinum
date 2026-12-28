@@ -25,6 +25,7 @@ let
     weatherInterval = mkOpt types.ints.positive "Minutes between weather refreshes.";
     weatherUnit = mkOpt (types.enum [ "metric" "imperial" "standard" ]) "Units for weather display.";
     quickactions = mkOpt types.bool "Show the quick actions panel.";
+    quickactionsFreeFullscreenEdges = mkOpt types.bool "Turn off the quick actions edge triggers while a window is fullscreen.";
     autoUpdate = mkOpt types.bool "Download updates in the background and install them when the shell restarts.";
     location = mkOption {
       type = freeform {

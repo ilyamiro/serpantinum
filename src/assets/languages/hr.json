@@ -305,6 +305,10 @@
         "title": "Brze radnje",
         "desc": "Omogući plutajući sloj brzih radnji"
       },
+      "quickactions_fullscreen": {
+        "title": "Oslobodi rubove na cijelom zaslonu",
+        "desc": "Ne otvaraj brze radnje s rubova zaslona dok je prozor na cijelom zaslonu"
+      },
       "daily_ping": {
         "title": "Dnevni ping",
         "desc": "Šalje jedan prazan zahtjev dnevno radi brojanja aktivnih korisnika. Ne prilažu se nikakvi podaci"

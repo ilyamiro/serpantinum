@@ -305,6 +305,10 @@
         "title": "Thao tác nhanh",
         "desc": "Bật lớp phủ thao tác nhanh nổi"
       },
+      "quickactions_fullscreen": {
+        "title": "Giải phóng các cạnh khi toàn màn hình",
+        "desc": "Không mở thao tác nhanh từ các cạnh màn hình khi có cửa sổ toàn màn hình"
+      },
       "daily_ping": {
         "title": "Ping hằng ngày",
         "desc": "Gửi một yêu cầu trống mỗi ngày để đếm số người dùng hoạt động. Không kèm theo dữ liệu nào"

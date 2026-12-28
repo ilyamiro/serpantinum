@@ -305,6 +305,10 @@
         "title": "快捷操作",
         "desc": "启用悬浮快捷操作面板"
       },
+      "quickactions_fullscreen": {
+        "title": "全屏时释放屏幕边缘",
+        "desc": "有窗口全屏时，不从屏幕边缘打开快捷操作"
+      },
       "daily_ping": {
         "title": "每日 ping",
         "desc": "每天发送一次空请求以统计活跃用户。不附带任何数据"

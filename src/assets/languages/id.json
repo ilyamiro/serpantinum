@@ -305,6 +305,10 @@
         "title": "Tindakan cepat",
         "desc": "Aktifkan hamparan tindakan cepat mengambang"
       },
+      "quickactions_fullscreen": {
+        "title": "Bebaskan tepi saat layar penuh",
+        "desc": "Jangan buka tindakan cepat dari tepi layar saat ada jendela layar penuh"
+      },
       "daily_ping": {
         "title": "Ping harian",
         "desc": "Kirim satu permintaan kosong per hari untuk menghitung pengguna aktif. Tidak ada data yang dilampirkan"
