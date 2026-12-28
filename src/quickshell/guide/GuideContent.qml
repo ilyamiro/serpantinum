@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls
+import Quickshell
 import "../"
 import "../reusables"
 import "../reusables/buttons"
@@ -15,21 +16,14 @@ Item {
         return w ? w.currentItem() : null;
     }
 
-    function slotItemAtOrder(order) {
-        let n = 0;
+    function slotItem(slot) {
         for (let i = 0; i < contentRepeater.count; i++) {
             let w = contentRepeater.itemAt(i);
             if (!w) continue;
-            if (w.hasSubtabs) {
-                let count = w.subLoadersRepeater.count;
-                if (order >= n && order < n + count) {
-                    let sub = w.subLoadersRepeater.itemAt(order - n);
-                    return sub ? sub.item : null;
-                }
-                n += count;
-            } else {
-                if (order === n) return w.singleLoader.item;
-                n += 1;
+            if (w.singleLoader.slotEnabled && w.singleLoader.slot === slot) return w.singleLoader.item;
+            for (let j = 0; j < w.subLoadersRepeater.count; j++) {
+                let sub = w.subLoadersRepeater.itemAt(j);
+                if (sub && sub.slot === slot) return sub.item;
             }
         }
         return null;
@@ -51,7 +45,8 @@ Item {
 
         property int tabIndex: slotTabIndex
         property int subTabIndex: slotSubTabIndex
-        readonly property int order: popup.tabLoadOrder(slotTabIndex, slotSubTabIndex)
+        property string slotSubKey: ""
+        readonly property string slot: popup.tabsDefinition[slotTabIndex].key + "|" + slotSubKey
 
         anchors.fill: parent
         asynchronous: false
@@ -99,7 +94,7 @@ Item {
                     "tabIndex": slotTabIndex
                 };
                 if (slotSubTabIndex >= 0) {
-                    props["subTabIndex"] = slotSubTabIndex;
+                    props["subTabIndex"] = Qt.binding(() => slotLoader.slotSubTabIndex);
                 }
                 setSource(Qt.resolvedUrl(slotFile), props);
             }
@@ -107,12 +102,12 @@ Item {
 
         function release() {
             if (status === Loader.Null) return;
-            popup.setSlotLoaded(order, false);
+            popup.setSlotLoaded(slot, false);
             source = "";
         }
 
         onStatusChanged: {
-            if (status === Loader.Ready) popup.setSlotLoaded(order, true);
+            if (status === Loader.Ready) popup.setSlotLoaded(slot, true);
             if (status === Loader.Error) {
                 console.warn("Guide tab failed to load:", source);
             }
@@ -121,11 +116,11 @@ Item {
         Connections {
             target: popup
             enabled: slotLoader.slotEnabled
-            function onRequestLoad(order) {
-                if (order === slotLoader.order) slotLoader.ensureLoaded();
+            function onRequestLoad(slot) {
+                if (slot === slotLoader.slot) slotLoader.ensureLoaded();
             }
-            function onReleaseTab(order) {
-                if (order !== slotLoader.order || (popup.visible && order === popup.currentSlot)) return;
+            function onReleaseTab(slot) {
+                if (slot !== slotLoader.slot || (popup.visible && slot === popup.currentSlot)) return;
                 if (slotLoader.itemKeepAlive) {
                     slotLoader.pendingRelease = true;
                     return;
@@ -147,7 +142,7 @@ Item {
         anchors.right: parent.right
     Repeater {
         id: contentRepeater
-        model: popup.tabsModel
+        model: popup.tabsDefinition
         delegate: Item {
             id: tabContentWrapper
             x: 0
@@ -155,7 +150,7 @@ Item {
 
             property int parentTabIndex: index
             property int tabIndex: parentTabIndex
-            property var tabData: modelData
+            property var tabData: popup.tabsModel[index]
             property bool hasSubtabs: Boolean(tabData.subtabs && tabData.subtabs.length > 0)
             property alias singleLoader: singleTabLoader
             property alias subLoadersRepeater: subRepeat
@@ -203,18 +198,19 @@ Item {
 
             Repeater {
                 id: subRepeat
-                model: tabContentWrapper.hasSubtabs ? tabData.subtabs : []
+                model: ScriptModel {
+                    values: tabContentWrapper.hasSubtabs ? tabContentWrapper.tabData.subtabs.map(st => st.key) : []
+                }
 
                 delegate: TabSlotLoader {
                     id: subTabLoader
                     slotHost: tabContentWrapper
                     required property int index
-                    required property var modelData
-                    property int subIndex: index
-                    property var subData: modelData
+                    required property string modelData
                     slotTabIndex: tabContentWrapper.parentTabIndex
                     slotSubTabIndex: index
-                    slotFile: modelData.file || ""
+                    slotSubKey: modelData
+                    slotFile: (tabContentWrapper.tabData.subtabs.find(st => st.key === modelData) || {}).file || ""
                     slotEnabled: true
                     slotCurrent: popup.currentTab === tabContentWrapper.parentTabIndex && popup.currentSubTab === index
                 }

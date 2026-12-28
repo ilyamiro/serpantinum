@@ -53,7 +53,8 @@
       "general_weather": "Vrijeme",
       "notifications_main": "Obavijesti",
       "notifications_styles": "Stilovi",
-      "plugins": "Dodaci"
+      "plugins": "Dodaci",
+      "plugins_installed": "Instalirani"
     },
     "launcher": {
       "position": {
@@ -1739,6 +1740,7 @@
         "popups": "Skočni prozori",
         "launcher": "Pružatelji pokretača",
         "quickActions": "Brze radnje",
+        "settingsTabs": "Kartice postavki",
         "menuItems": "Stavke izbornika",
         "ipc": "IPC metode"
       },

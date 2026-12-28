@@ -53,7 +53,8 @@
       "general_weather": "আবহাওয়া",
       "notifications_main": "নোটিফিকেশন",
       "notifications_styles": "স্টাইল",
-      "plugins": "প্লাগইন"
+      "plugins": "প্লাগইন",
+      "plugins_installed": "ইনস্টল করা"
     },
     "launcher": {
       "position": {
@@ -1739,6 +1740,7 @@
         "popups": "পপআপ",
         "launcher": "লঞ্চার প্রোভাইডার",
         "quickActions": "কুইক অ্যাকশন",
+        "settingsTabs": "সেটিংস ট্যাব",
         "menuItems": "মেনু আইটেম",
         "ipc": "IPC মেথড"
       },

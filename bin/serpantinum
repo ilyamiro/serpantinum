@@ -945,7 +945,7 @@ cli_plugin_info() {
     printf '%s: %s\n' "$(t "cli.plugin.label_dir")" "$dir"
     local kind
     local -a contributions=()
-    for kind in barModules widgets windows popups launcher quickActions menuItems; do
+    for kind in barModules widgets windows popups launcher quickActions settingsTabs menuItems; do
         value="$(jq -r --arg k "$kind" '(.manifest.contributes[$k] // []) | map(.id) | join(", ")' <<< "$entry")"
         [ -n "$value" ] && contributions+=("  $(t "guide.plugins.contrib.$kind"): $value")
     done
@@ -1036,7 +1036,7 @@ cli_plugin_install() {
     [ -n "$desc" ] && printf '%s: %s\n' "$(t "cli.plugin.label_description")" "${desc:0:300}"
 
     local -a contributions=()
-    for kind in barModules widgets windows popups launcher quickActions menuItems; do
+    for kind in barModules widgets windows popups launcher quickActions settingsTabs menuItems; do
         value="$(jq -r --arg k "$kind" '(.manifest.contributes[$k] // []) | map(.id) | join(", ")' <<< "$info")"
         [ -n "$value" ] && contributions+=("  $(t "guide.plugins.contrib.$kind"): $value")
     done

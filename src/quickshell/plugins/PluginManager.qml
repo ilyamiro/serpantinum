@@ -30,6 +30,7 @@ Singleton {
     property var popupAnchor: null
     property var launcherProviders: []
     property var quickActionTabs: []
+    property var settingsTabs: []
 
     property var _plugins: []
     property var _updates: ({})
@@ -308,7 +309,7 @@ Singleton {
     }
 
     function _emptyContributes() {
-        return { "barModules": [], "widgets": [], "windows": [], "popups": [], "launcher": [], "quickActions": [], "menuItems": [], "settings": "", "settingsSchema": [] };
+        return { "barModules": [], "widgets": [], "windows": [], "popups": [], "launcher": [], "quickActions": [], "settingsTabs": [], "menuItems": [], "settings": "", "settingsSchema": [] };
     }
 
     function _inspectManifest(item, manifest, id) {
@@ -389,7 +390,7 @@ Singleton {
             return out;
         }
         for (let key in raw) {
-            if (["barModules", "widgets", "windows", "popups", "launcher", "quickActions", "menuItems", "settings"].indexOf(key) < 0) {
+            if (["barModules", "widgets", "windows", "popups", "launcher", "quickActions", "settingsTabs", "menuItems", "settings"].indexOf(key) < 0) {
                 problems.push(_msg("plugins.problem.unknownContribution", "Unsupported contribution: {name}", { "name": key }));
             }
         }
@@ -501,6 +502,17 @@ Singleton {
             out.quickActions.push({ "id": e.id, "file": e.file, "name": e.name, "icon": e.icon });
         }
         seen = {};
+        list = Util.toArray(raw.settingsTabs);
+        for (let i = 0; i < list.length; i++) {
+            let e = list[i];
+            if (!e || !_validId(e.id) || seen[e.id] || !_qmlFile(e.file)) {
+                _skip(problems, "settingsTabs", i);
+                continue;
+            }
+            seen[e.id] = true;
+            out.settingsTabs.push({ "id": e.id, "file": e.file, "name": e.name, "icon": e.icon, "keywords": e.keywords });
+        }
+        seen = {};
         list = Util.toArray(raw.menuItems);
         for (let i = 0; i < list.length; i++) {
             let e = list[i];
@@ -583,6 +595,7 @@ Singleton {
                 "popups": c.popups.map(x => x.id),
                 "launcher": c.launcher.map(x => _resolveText(entry, ctx, x.name, x.id)),
                 "quickActions": c.quickActions.map(x => _resolveText(entry, ctx, x.name, x.id)),
+                "settingsTabs": c.settingsTabs.map(x => _resolveText(entry, ctx, x.name, x.id)),
                 "menuItems": c.menuItems.map(x => _resolveText(entry, ctx, x.name, x.id)),
                 "ipc": ipcNames
             },
@@ -593,6 +606,43 @@ Singleton {
 
     function _rebuildPlugins() {
         _plugins = Object.keys(_entries).sort().map(id => _buildInfo(_entries[id]));
+        _rebuildSettingsTabs();
+    }
+
+    function _glyph(icons) {
+        return icons.find(icon => typeof icon === "string" && icon !== "" && !/[.\/]/.test(icon)) || "󰏗";
+    }
+
+    function _rebuildSettingsTabs() {
+        let tabs = [];
+        for (let id of Object.keys(_entries).sort().filter(isActive)) {
+            let entry = _entries[id];
+            let rec = _loaded[id];
+            let ctx = rec ? rec.ctx : null;
+            let pluginName = _resolveText(entry, ctx, entry.manifest.name, id);
+            for (let st of entry.contributes.settingsTabs) {
+                tabs.push({
+                    "key": id + "/" + st.id,
+                    "pluginId": id,
+                    "id": st.id,
+                    "name": _resolveText(entry, ctx, st.name, pluginName),
+                    "pluginName": pluginName,
+                    "icon": _glyph([st.icon, entry.manifest.icon]),
+                    "keywords": _resolveText(entry, ctx, st.keywords, ""),
+                    "url": rec ? Util.fileUrl(rec.root + "/" + st.file) : "",
+                    "context": ctx
+                });
+            }
+        }
+        let same = tabs.length === settingsTabs.length && tabs.every((tab, i) => Object.keys(tab).every(k => tab[k] === settingsTabs[i][k]));
+        if (!same) settingsTabs = tabs;
+    }
+
+    function openSettingsTab(pluginId, tabId) {
+        let entry = _entries[pluginId];
+        if (!entry || !isActive(pluginId) || !entry.contributes.settingsTabs.some(t => t.id === tabId)) return false;
+        ShellRouter.open("guide", "plugins:" + pluginId + "/" + tabId);
+        return true;
     }
 
     function _rootOf(id) {
@@ -792,7 +842,7 @@ Singleton {
     function _checkFiles(id) {
         let rec = _loaded[id];
         let c = _entries[id].contributes;
-        let files = c.windows.concat(c.popups, c.launcher, c.quickActions).map(x => x.file);
+        let files = c.windows.concat(c.popups, c.launcher, c.quickActions, c.settingsTabs).map(x => x.file);
         for (let x of c.barModules) files = files.concat([x.face], Object.keys(x.variants).map(v => x.variants[v].face));
         for (let x of c.widgets) files = files.concat(Object.keys(x.variants).map(v => x.variants[v].file));
         files.push(c.settings);

@@ -74,7 +74,7 @@ Rectangle {
 
             Text {
                 visible: !popup.compact
-                text: I18n.t("guide.tabs." + (subRow.entry.key || subRow.entry.id).toLowerCase(), subRow.entry.name || subRow.entry.id)
+                text: popup.tabTitle(subRow.entry)
                 font.family: ThemeBackend.fontFamily
                 font.weight: Font.Medium
                 font.pixelSize: popup.s(13)
@@ -256,16 +256,16 @@ Rectangle {
 
                 Repeater {
                     id: tabsRepeater
-                    model: popup.tabsModel
+                    model: popup.tabsDefinition.length
                     delegate: ColumnLayout {
                         id: tabDelegate
-                        required property var modelData
                         required property int index
 
+                        readonly property var modelData: popup.tabsModel[index]
                         readonly property int tabIndex: index
                         opacity: popup.getTabOpacity(tabIndex)
                         transform: Translate { x: (I18n.rtl ? popup.s(24) : popup.s(-24)) * (1.0 - popup.getTabProgress(tabIndex)) }
-                        readonly property bool hasSubtabs: Boolean(modelData.subtabs && modelData.subtabs.length > 0)
+                        readonly property bool hasSubtabs: Boolean(modelData.subtabs && modelData.subtabs.length > 1)
                         readonly property bool isExpanded: hasSubtabs && sidebar.expTab === tabIndex
                         readonly property var topSubs: hasSubtabs ? modelData.subtabs.filter(st => st.groupIndex < 0) : []
                         readonly property real fullSubtabsHeight: hasSubtabs ? subCol.implicitHeight + popup.s(8) : 0
@@ -346,7 +346,7 @@ Rectangle {
 
                                 Text {
                                     visible: !popup.compact
-                                    text: I18n.t("guide.tabs." + (tabDelegate.modelData.key || tabDelegate.modelData.id).toLowerCase(), tabDelegate.modelData.name || tabDelegate.modelData.id)
+                                    text: popup.tabTitle(tabDelegate.modelData)
                                     font.family: ThemeBackend.fontFamily
                                     font.weight: Font.Medium
                                     font.pixelSize: popup.s(13)

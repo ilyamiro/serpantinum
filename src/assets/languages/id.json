@@ -53,7 +53,8 @@
       "general_weather": "Cuaca",
       "notifications_main": "Notifikasi",
       "notifications_styles": "Gaya",
-      "plugins": "Plugin"
+      "plugins": "Plugin",
+      "plugins_installed": "Terpasang"
     },
     "launcher": {
       "position": {
@@ -1739,6 +1740,7 @@
         "popups": "Popup",
         "launcher": "Penyedia peluncur",
         "quickActions": "Aksi cepat",
+        "settingsTabs": "Tab pengaturan",
         "menuItems": "Item menu",
         "ipc": "Metode IPC"
       },

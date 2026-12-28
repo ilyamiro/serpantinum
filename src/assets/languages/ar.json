@@ -1707,7 +1707,8 @@
       "general_weather": "الطقس",
       "notifications_main": "الإشعارات",
       "notifications_styles": "الأنماط",
-      "plugins": "الإضافات"
+      "plugins": "الإضافات",
+      "plugins_installed": "المثبّتة"
     },
     "theme": {
       "colors": {
@@ -2205,6 +2206,7 @@
         "popups": "النوافذ المنبثقة",
         "launcher": "موفّرو المشغّل",
         "quickActions": "الإجراءات السريعة",
+        "settingsTabs": "علامات تبويب الإعدادات",
         "menuItems": "عناصر القائمة",
         "ipc": "طرق IPC"
       },

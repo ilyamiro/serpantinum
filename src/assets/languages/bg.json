@@ -53,7 +53,8 @@
       "general_weather": "Време",
       "notifications_main": "Известия",
       "notifications_styles": "Стилове",
-      "plugins": "Добавки"
+      "plugins": "Добавки",
+      "plugins_installed": "Инсталирани"
     },
     "launcher": {
       "position": {
@@ -1739,6 +1740,7 @@
         "popups": "Изскачащи прозорци",
         "launcher": "Доставчици на стартера",
         "quickActions": "Бързи действия",
+        "settingsTabs": "Раздели в настройките",
         "menuItems": "Елементи на менюто",
         "ipc": "IPC методи"
       },

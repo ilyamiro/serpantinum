@@ -1502,7 +1502,8 @@
       "general_weather": "天気",
       "notifications_main": "通知",
       "notifications_styles": "スタイル",
-      "plugins": "プラグイン"
+      "plugins": "プラグイン",
+      "plugins_installed": "インストール済み"
     },
     "launcher": {
       "position": {
@@ -3188,6 +3189,7 @@
         "popups": "ポップアップ",
         "launcher": "ランチャープロバイダー",
         "quickActions": "クイックアクション",
+        "settingsTabs": "設定タブ",
         "menuItems": "メニュー項目",
         "ipc": "IPC メソッド"
       },

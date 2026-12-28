@@ -1502,7 +1502,8 @@
       "general_weather": "Pogoda",
       "notifications_main": "Powiadomienia",
       "notifications_styles": "Style",
-      "plugins": "Wtyczki"
+      "plugins": "Wtyczki",
+      "plugins_installed": "Zainstalowane"
     },
     "launcher": {
       "position": {
@@ -3188,6 +3189,7 @@
         "popups": "Wyskakujące okna",
         "launcher": "Dostawcy launchera",
         "quickActions": "Szybkie akcje",
+        "settingsTabs": "Karty ustawień",
         "menuItems": "Pozycje menu",
         "ipc": "Metody IPC"
       },

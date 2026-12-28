@@ -53,7 +53,8 @@
       "general_weather": "Եղանակ",
       "notifications_main": "Ծանուցումներ",
       "notifications_styles": "Ոճեր",
-      "plugins": "Պլագիններ"
+      "plugins": "Պլագիններ",
+      "plugins_installed": "Տեղադրված"
     },
     "launcher": {
       "position": {
@@ -1739,6 +1740,7 @@
         "popups": "Ելնող պատուհաններ",
         "launcher": "Գործարկիչի մատակարարներ",
         "quickActions": "Արագ գործողություններ",
+        "settingsTabs": "Կարգավորումների ներդիրներ",
         "menuItems": "Ընտրացանկի տարրեր",
         "ipc": "IPC մեթոդներ"
       },

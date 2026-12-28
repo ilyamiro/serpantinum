@@ -29,6 +29,7 @@ Every root type has a `plugin` property, the [plugin object](./Plugin-object.md)
 | `LauncherProvider` | Launcher results | [Launcher results](./Launcher.md) |
 | `QuickActionTab` | A quick actions tab | [Quick action tabs](./Quick-actions.md) |
 | `SettingsPage` | Your own settings page | [Settings](./Settings.md) |
+| `SettingsTab` | A tab in the settings window | [Settings tabs](./Settings-tabs.md) |
 
 ## Controls
 
@@ -124,7 +125,7 @@ SettingsPage {
 }
 ```
 
-`searchable: false` keeps the row out of the search in the shell's settings. In a row narrower than 560 the control goes below the title. Set `stackBelowWidth: 0` to keep it beside it.
+`searchable: false` keeps the row out of the search in the shell's settings. In a [settings tab](./Settings-tabs.md) you can leave it out. In a row narrower than 560 the control goes below the title. Set `stackBelowWidth: 0` to keep it beside it.
 
 `qs.reusables` has the rest of the shell's parts as well. They can change between versions, so take the one from `qs.sdk` where there is one.
 

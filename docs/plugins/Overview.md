@@ -23,6 +23,7 @@ To install some, read [Using plugins](./Using-plugins.md). To write one, start w
 | [Quick action tabs](./Quick-actions.md) | A tab in the quick actions panel. |
 | [Menu buttons](./Menu-buttons.md) | A button in the bar's menu module. |
 | [Settings](./Settings.md) | Options in Settings, under the plugin. |
+| [Settings tabs](./Settings-tabs.md) | A page of its own in Settings. |
 | [Background code and IPC](./IPC.md) | Code that keeps running, and commands for the terminal and keybindings. |
 
 Plugins cannot add anything to the lock screen.

@@ -53,7 +53,8 @@
       "general_weather": "天气",
       "notifications_main": "通知",
       "notifications_styles": "样式",
-      "plugins": "插件"
+      "plugins": "插件",
+      "plugins_installed": "已安装"
     },
     "launcher": {
       "position": {
@@ -1739,6 +1740,7 @@
         "popups": "弹出窗口",
         "launcher": "启动器提供者",
         "quickActions": "快捷操作",
+        "settingsTabs": "设置标签页",
         "menuItems": "菜单项",
         "ipc": "IPC 方法"
       },

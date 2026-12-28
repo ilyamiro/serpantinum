@@ -54,6 +54,7 @@ const sidebars: SidebarsConfig = {
             'plugins/Quick-actions',
             'plugins/Menu-buttons',
             'plugins/Settings',
+            'plugins/Settings-tabs',
             'plugins/IPC',
           ],
         },

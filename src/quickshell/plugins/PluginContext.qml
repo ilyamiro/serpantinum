@@ -80,6 +80,10 @@ Scope {
         "toggle": function (popup, anchor) { return PluginManager.popupAction(root.pluginId, popup, "toggle", anchor); }
     })
 
+    readonly property var settingsTabs: ({
+        "open": function (tab) { return PluginManager.openSettingsTab(root.pluginId, tab); }
+    })
+
     readonly property var facadeTable: ({
         "media": { "prop": "media", "file": "facades/MediaApi.qml" },
         "audio": { "prop": "audio", "file": "facades/AudioApi.qml" },

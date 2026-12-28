@@ -53,7 +53,8 @@
       "general_weather": "آب‌وهوا",
       "notifications_main": "اعلان‌ها",
       "notifications_styles": "سبک‌ها",
-      "plugins": "افزونه‌ها"
+      "plugins": "افزونه‌ها",
+      "plugins_installed": "نصب‌شده"
     },
     "launcher": {
       "position": {
@@ -1739,6 +1740,7 @@
         "popups": "پنجره‌های بازشو",
         "launcher": "ارائه‌دهندگان راه‌انداز",
         "quickActions": "اقدام‌های سریع",
+        "settingsTabs": "زبانه‌های تنظیمات",
         "menuItems": "موارد منو",
         "ipc": "متدهای IPC"
       },

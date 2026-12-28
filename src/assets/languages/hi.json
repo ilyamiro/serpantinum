@@ -53,7 +53,8 @@
       "general_weather": "मौसम",
       "notifications_main": "सूचनाएँ",
       "notifications_styles": "शैलियाँ",
-      "plugins": "प्लगइन"
+      "plugins": "प्लगइन",
+      "plugins_installed": "इंस्टॉल किए गए"
     },
     "launcher": {
       "position": {
@@ -1739,6 +1740,7 @@
         "popups": "पॉपअप",
         "launcher": "लॉन्चर प्रदाता",
         "quickActions": "त्वरित क्रियाएँ",
+        "settingsTabs": "सेटिंग्स टैब",
         "menuItems": "मेनू आइटम",
         "ipc": "IPC मेथड"
       },

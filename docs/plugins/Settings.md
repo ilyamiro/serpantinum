@@ -9,6 +9,8 @@ slug: /plugins/settings
 
 Options for your plugin, shown at the top of its details in **Settings → Plugins**. There are two ways: list them in the manifest, or write your own page.
 
+If you need a whole page in the settings window, add a [settings tab](./Settings-tabs.md).
+
 ## From the manifest
 
 ```json

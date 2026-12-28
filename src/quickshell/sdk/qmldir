@@ -5,6 +5,7 @@ PluginWindow 1.0 PluginWindow.qml
 PluginMain 1.0 PluginMain.qml
 Ipc 1.0 Ipc.qml
 SettingsPage 1.0 SettingsPage.qml
+SettingsTab 1.0 SettingsTab.qml
 PluginText 1.0 PluginText.qml
 PluginIcon 1.0 PluginIcon.qml
 PluginButton 1.0 PluginButton.qml

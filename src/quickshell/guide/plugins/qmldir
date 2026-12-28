@@ -6,3 +6,4 @@ PluginIconBox 1.0 PluginIconBox.qml
 PluginPermissionRow 1.0 PluginPermissionRow.qml
 PluginPreview 1.0 PluginPreview.qml
 PluginTile 1.0 PluginTile.qml
+PluginTabHost 1.0 PluginTabHost.qml

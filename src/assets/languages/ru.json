@@ -53,7 +53,8 @@
       "general_weather": "Погода",
       "notifications_main": "Уведомления",
       "notifications_styles": "Стили",
-      "plugins": "Плагины"
+      "plugins": "Плагины",
+      "plugins_installed": "Установленные"
     },
     "launcher": {
       "position": {
@@ -1740,6 +1741,7 @@
         "popups": "Всплывающие окна",
         "launcher": "Поставщики лаунчера",
         "quickActions": "Быстрые действия",
+        "settingsTabs": "Вкладки настроек",
         "menuItems": "Пункты меню",
         "ipc": "Методы IPC"
       },

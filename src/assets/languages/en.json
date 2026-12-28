@@ -53,7 +53,8 @@
       "general_weather": "Weather",
       "notifications_main": "Notifications",
       "notifications_styles": "Styles",
-      "plugins": "Plugins"
+      "plugins": "Plugins",
+      "plugins_installed": "Installed"
     },
     "launcher": {
       "position": {
@@ -1739,6 +1740,7 @@
         "popups": "Popups",
         "launcher": "Launcher providers",
         "quickActions": "Quick actions",
+        "settingsTabs": "Settings tabs",
         "menuItems": "Menu items",
         "ipc": "IPC methods"
       },

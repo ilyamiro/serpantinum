@@ -53,7 +53,8 @@
       "bar_modules": "Модулі",
       "notifications_main": "Сповіщення",
       "notifications_styles": "Стилі",
-      "plugins": "Плагіни"
+      "plugins": "Плагіни",
+      "plugins_installed": "Встановлені"
     },
     "launcher": {
       "position": {
@@ -1740,6 +1741,7 @@
         "popups": "Спливні вікна",
         "launcher": "Постачальники лаунчера",
         "quickActions": "Швидкі дії",
+        "settingsTabs": "Вкладки налаштувань",
         "menuItems": "Пункти меню",
         "ipc": "Методи IPC"
       },

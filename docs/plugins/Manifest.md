@@ -69,6 +69,7 @@ Ids starting with `serpantinum.` are reserved. Installing one from someone else'
 | `quickActions` | array | [Quick action tabs](./Quick-actions.md) |
 | `menuItems` | array | [Menu buttons](./Menu-buttons.md) |
 | `settings` | a `.qml` path or an array | [Settings](./Settings.md) |
+| `settingsTabs` | array | [Settings tabs](./Settings-tabs.md) |
 
 Every entry in the arrays needs an `id` made of lowercase letters, digits, `_` and `-`, used once per array. Use the same rule for variant ids. Capital letters are not allowed.
 
@@ -105,7 +106,7 @@ serpantinum plugin validate .
 
 It checks the rules on this page, except the reserved prefix. Among them:
 
-- Every bar module has a `face`, and every widget a `file`, on the entry or in its `variants`. Popups, windows, launcher providers and quick action tabs have a `file`.
+- Every bar module has a `face`, and every widget a `file`, on the entry or in its `variants`. Popups, windows, launcher providers, quick action tabs and settings tabs have a `file`.
 - A menu button's `action` has exactly one of `ipc`, `window` or `popup`.
 - Variant ids follow the id rule above.
 - Widget setting keys are not [names the shell uses](./Desktop-widgets.md#settings-of-one-widget).

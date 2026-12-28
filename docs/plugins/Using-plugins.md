@@ -63,6 +63,7 @@ Some additions are there at once, others wait until you place them:
 | Launcher results | Type the plugin's prefix in the launcher. |
 | Popup, window | Opened by the plugin itself, or with [`plugin popup`](./Commands.md#popup) and [`plugin window`](./Commands.md#window). |
 | Its settings | **Settings → Plugins**, on the plugin's details. |
+| Settings tab | In the sidebar of the settings, under **Plugins**. |
 
 ## What the badges mean
 

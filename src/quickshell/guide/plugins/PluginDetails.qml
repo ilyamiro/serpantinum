@@ -47,6 +47,7 @@ Rectangle {
             { key: "popups", icon: "󰏌" },
             { key: "launcher", icon: "󰵆" },
             { key: "quickActions", icon: "󱐋" },
+            { key: "settingsTabs", icon: "󰒓" },
             { key: "menuItems", icon: "󰍜" },
             { key: "ipc", icon: "󰘦" }
         ].filter(kind => info.contributions[kind.key].length > 0);

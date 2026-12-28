@@ -53,7 +53,8 @@
       "general_weather": "Weer",
       "notifications_main": "Meldingen",
       "notifications_styles": "Stijlen",
-      "plugins": "Plug-ins"
+      "plugins": "Plug-ins",
+      "plugins_installed": "Geïnstalleerd"
     },
     "launcher": {
       "position": {
@@ -1739,6 +1740,7 @@
         "popups": "Pop-ups",
         "launcher": "Launcher-providers",
         "quickActions": "Snelle acties",
+        "settingsTabs": "Instellingentabbladen",
         "menuItems": "Menu-items",
         "ipc": "IPC-methoden"
       },

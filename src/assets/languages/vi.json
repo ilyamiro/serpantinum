@@ -53,7 +53,8 @@
       "general_weather": "Thời tiết",
       "notifications_main": "Thông báo",
       "notifications_styles": "Kiểu",
-      "plugins": "Plugin"
+      "plugins": "Plugin",
+      "plugins_installed": "Đã cài"
     },
     "launcher": {
       "position": {
@@ -1739,6 +1740,7 @@
         "popups": "Cửa sổ bật lên",
         "launcher": "Nhà cung cấp trình khởi chạy",
         "quickActions": "Thao tác nhanh",
+        "settingsTabs": "Thẻ cài đặt",
         "menuItems": "Mục menu",
         "ipc": "Phương thức IPC"
       },
