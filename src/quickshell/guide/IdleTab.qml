@@ -6,6 +6,7 @@ import Quickshell.Io
 import "../"
 import "../reusables"
 import "../reusables/guide"
+import "plugins"
 
 GuideTab {
     id: idleTabRoot
@@ -944,5 +945,7 @@ GuideTab {
                     }
                 }
             }
+
+            PluginCards { page: "idle"; tab: idleTabRoot }
         }
     }

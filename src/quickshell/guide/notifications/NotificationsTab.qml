@@ -5,6 +5,7 @@ import Quickshell.Io
 import "../"
 import "../../"
 import "../../reusables"
+import "../plugins"
 
 GuideTab {
     id: notificationsTabRoot
@@ -354,6 +355,8 @@ GuideTab {
         NotificationsTimeoutSection { tab: notificationsTabRoot }
 
         NotificationsSoundSection { id: soundSection; tab: notificationsTabRoot }
+
+        PluginCards { page: "notifications"; tab: notificationsTabRoot }
 
         RowLayout {
             Layout.fillWidth: true

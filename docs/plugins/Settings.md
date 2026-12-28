@@ -9,7 +9,7 @@ slug: /plugins/settings
 
 Options for your plugin, shown at the top of its details in **Settings → Plugins**. There are two ways: list them in the manifest, or write your own page.
 
-If you need a whole page in the settings window, add a [settings tab](./Settings-tabs.md).
+If you need a whole page in the settings window, add a [settings tab](./Settings-tabs.md). To add to a page the shell already has, such as **General**, use a [settings card](./Settings-cards.md).
 
 ## From the manifest
 

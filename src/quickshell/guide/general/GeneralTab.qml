@@ -4,6 +4,7 @@ import "../"
 import "../../"
 import "../../reusables"
 import "../../reusables/guide"
+import "../plugins"
 
 GuideTab {
     id: generalTabRoot
@@ -130,6 +131,8 @@ GuideTab {
         GeneralAudioSection { tab: generalTabRoot }
 
         GeneralBehaviorSection { tab: generalTabRoot }
+
+        PluginCards { page: "general"; tab: generalTabRoot }
 
         GeneralTimeSection { tab: generalTabRoot }
 

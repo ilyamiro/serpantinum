@@ -64,6 +64,7 @@ Some additions are there at once, others wait until you place them:
 | Popup, window | Opened by the plugin itself, or with [`plugin popup`](./Commands.md#popup) and [`plugin window`](./Commands.md#window). |
 | Its settings | **Settings → Plugins**, on the plugin's details. |
 | Settings tab | In the sidebar of the settings, under **Plugins**. |
+| Settings card | On one of the pages of the settings. Its README says which one. |
 
 ## What the badges mean
 

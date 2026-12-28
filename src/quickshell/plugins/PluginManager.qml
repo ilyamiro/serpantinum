@@ -31,6 +31,8 @@ Singleton {
     property var launcherProviders: []
     property var quickActionTabs: []
     property var settingsTabs: []
+    property var settingsCards: []
+    readonly property var settingsPages: ["general", "weather", "display", "lockscreen", "appearance", "wallpapers", "bar", "dock", "launcher", "osd", "notifications", "idle"]
 
     property var _plugins: []
     property var _updates: ({})
@@ -309,7 +311,7 @@ Singleton {
     }
 
     function _emptyContributes() {
-        return { "barModules": [], "widgets": [], "windows": [], "popups": [], "launcher": [], "quickActions": [], "settingsTabs": [], "menuItems": [], "settings": "", "settingsSchema": [] };
+        return { "barModules": [], "widgets": [], "windows": [], "popups": [], "launcher": [], "quickActions": [], "settingsTabs": [], "settingsCards": [], "menuItems": [], "settings": "", "settingsSchema": [] };
     }
 
     function _inspectManifest(item, manifest, id) {
@@ -390,7 +392,7 @@ Singleton {
             return out;
         }
         for (let key in raw) {
-            if (["barModules", "widgets", "windows", "popups", "launcher", "quickActions", "settingsTabs", "menuItems", "settings"].indexOf(key) < 0) {
+            if (["barModules", "widgets", "windows", "popups", "launcher", "quickActions", "settingsTabs", "settingsCards", "menuItems", "settings"].indexOf(key) < 0) {
                 problems.push(_msg("plugins.problem.unknownContribution", "Unsupported contribution: {name}", { "name": key }));
             }
         }
@@ -513,6 +515,17 @@ Singleton {
             out.settingsTabs.push({ "id": e.id, "file": e.file, "name": e.name, "icon": e.icon, "keywords": e.keywords });
         }
         seen = {};
+        list = Util.toArray(raw.settingsCards);
+        for (let i = 0; i < list.length; i++) {
+            let e = list[i];
+            if (!e || !_validId(e.id) || seen[e.id] || !_qmlFile(e.file) || settingsPages.indexOf(e.page) < 0) {
+                _skip(problems, "settingsCards", i);
+                continue;
+            }
+            seen[e.id] = true;
+            out.settingsCards.push({ "id": e.id, "file": e.file, "name": e.name, "page": e.page });
+        }
+        seen = {};
         list = Util.toArray(raw.menuItems);
         for (let i = 0; i < list.length; i++) {
             let e = list[i];
@@ -596,6 +609,7 @@ Singleton {
                 "launcher": c.launcher.map(x => _resolveText(entry, ctx, x.name, x.id)),
                 "quickActions": c.quickActions.map(x => _resolveText(entry, ctx, x.name, x.id)),
                 "settingsTabs": c.settingsTabs.map(x => _resolveText(entry, ctx, x.name, x.id)),
+                "settingsCards": c.settingsCards.map(x => _resolveText(entry, ctx, x.name, _resolveText(entry, ctx, m.name, id))),
                 "menuItems": c.menuItems.map(x => _resolveText(entry, ctx, x.name, x.id)),
                 "ipc": ipcNames
             },
@@ -607,6 +621,7 @@ Singleton {
     function _rebuildPlugins() {
         _plugins = Object.keys(_entries).sort().map(id => _buildInfo(_entries[id]));
         _rebuildSettingsTabs();
+        _rebuildSettingsCards();
     }
 
     function _glyph(icons) {
@@ -634,8 +649,29 @@ Singleton {
                 });
             }
         }
-        let same = tabs.length === settingsTabs.length && tabs.every((tab, i) => Object.keys(tab).every(k => tab[k] === settingsTabs[i][k]));
-        if (!same) settingsTabs = tabs;
+        if (!_sameEntries(tabs, settingsTabs)) settingsTabs = tabs;
+    }
+
+    function _rebuildSettingsCards() {
+        let cards = [];
+        for (let id of Object.keys(_entries).sort().filter(isActive)) {
+            let rec = _loaded[id];
+            for (let card of _entries[id].contributes.settingsCards) {
+                cards.push({
+                    "key": id + "/" + card.id,
+                    "id": card.id,
+                    "page": card.page,
+                    "version": String(_entries[id].manifest.version),
+                    "url": rec ? Util.fileUrl(rec.root + "/" + card.file) : "",
+                    "context": rec ? rec.ctx : null
+                });
+            }
+        }
+        if (!_sameEntries(cards, settingsCards)) settingsCards = cards;
+    }
+
+    function _sameEntries(a, b) {
+        return a.length === b.length && a.every((entry, i) => Object.keys(entry).every(k => entry[k] === b[i][k]));
     }
 
     function openSettingsTab(pluginId, tabId) {
@@ -842,7 +878,7 @@ Singleton {
     function _checkFiles(id) {
         let rec = _loaded[id];
         let c = _entries[id].contributes;
-        let files = c.windows.concat(c.popups, c.launcher, c.quickActions, c.settingsTabs).map(x => x.file);
+        let files = c.windows.concat(c.popups, c.launcher, c.quickActions, c.settingsTabs, c.settingsCards).map(x => x.file);
         for (let x of c.barModules) files = files.concat([x.face], Object.keys(x.variants).map(v => x.variants[v].face));
         for (let x of c.widgets) files = files.concat(Object.keys(x.variants).map(v => x.variants[v].file));
         files.push(c.settings);

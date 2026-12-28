@@ -1745,6 +1745,7 @@
         "launcher": "Launcher providers",
         "quickActions": "Quick actions",
         "settingsTabs": "Settings tabs",
+        "settingsCards": "Settings cards",
         "menuItems": "Menu items",
         "ipc": "IPC methods"
       },

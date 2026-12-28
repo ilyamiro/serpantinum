@@ -1746,6 +1746,7 @@
         "launcher": "Поставщики лаунчера",
         "quickActions": "Быстрые действия",
         "settingsTabs": "Вкладки настроек",
+        "settingsCards": "Карточки настроек",
         "menuItems": "Пункты меню",
         "ipc": "Методы IPC"
       },

@@ -64,6 +64,7 @@ const KINDS: Record<string, string> = {
   launcher: 'Launcher',
   quickActions: 'Quick action tab',
   settingsTabs: 'Settings tab',
+  settingsCards: 'Settings card',
   menuItems: 'Menu button',
   ipc: 'Commands',
 };

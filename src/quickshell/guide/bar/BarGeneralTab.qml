@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import "../../reusables"
 import "general"
+import "../plugins"
 
 BarGeneralState {
     id: barTabRoot
@@ -29,5 +30,7 @@ BarGeneralState {
         BarAutohideSection { tab: barTabRoot }
 
         BarLayoutEditor { tab: barTabRoot }
+
+        PluginCards { page: "bar"; tab: barTabRoot }
     }
 }

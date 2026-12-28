@@ -5,6 +5,7 @@ import Quickshell
 import "../"
 import "../reusables"
 import "../reusables/guide"
+import "plugins"
 
 GuideTab {
     id: dockTabRoot
@@ -980,5 +981,7 @@ GuideTab {
                     }
                 }
             }
+
+            PluginCards { page: "dock"; tab: dockTabRoot }
         }
     }

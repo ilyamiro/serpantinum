@@ -45,6 +45,7 @@ ShellOverlayWindow {
             ["launcher", "Launcher providers"],
             ["quickActions", "Quick actions"],
             ["settingsTabs", "Settings tabs"],
+            ["settingsCards", "Settings cards"],
             ["menuItems", "Menu items"]
         ];
         return kinds.filter(kind => Array.isArray(contributes[kind[0]]) && contributes[kind[0]].length > 0)

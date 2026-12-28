@@ -1745,6 +1745,7 @@
         "launcher": "Fournisseurs du lanceur",
         "quickActions": "Actions rapides",
         "settingsTabs": "Onglets des paramètres",
+        "settingsCards": "Cartes des paramètres",
         "menuItems": "Éléments de menu",
         "ipc": "Méthodes IPC"
       },

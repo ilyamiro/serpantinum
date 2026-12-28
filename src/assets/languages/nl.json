@@ -1745,6 +1745,7 @@
         "launcher": "Launcher-providers",
         "quickActions": "Snelle acties",
         "settingsTabs": "Instellingentabbladen",
+        "settingsCards": "Instellingenkaarten",
         "menuItems": "Menu-items",
         "ipc": "IPC-methoden"
       },

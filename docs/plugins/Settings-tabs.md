@@ -9,7 +9,7 @@ slug: /plugins/settings-tabs
 
 A page of your own in the shell's settings window, listed in the sidebar under **Plugins**. The root is a `SettingsTab`.
 
-Most plugins do not need one. [Plugin settings](./Settings.md) are the default place for options: they show in **Settings → Plugins**, under the plugin. Use a tab when you have a whole page to show, such as statistics, a list the user manages, or more options than fit there. You can have both.
+Most plugins do not need one. [Plugin settings](./Settings.md) are the default place for options: they show in **Settings → Plugins**, under the plugin. Use a tab when you have a whole page to show, such as statistics, a list the user manages, or more options than fit there. You can have both. For options that people look for on one of the shell's own pages there are [settings cards](./Settings-cards.md).
 
 ## Manifest entry
 

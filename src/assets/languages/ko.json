@@ -1745,6 +1745,7 @@
         "launcher": "런처 제공자",
         "quickActions": "빠른 동작",
         "settingsTabs": "설정 탭",
+        "settingsCards": "설정 카드",
         "menuItems": "메뉴 항목",
         "ipc": "IPC 메서드"
       },

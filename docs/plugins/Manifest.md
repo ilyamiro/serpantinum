@@ -70,6 +70,7 @@ Ids starting with `serpantinum.` are reserved. Installing one from someone else'
 | `menuItems` | array | [Menu buttons](./Menu-buttons.md) |
 | `settings` | a `.qml` path or an array | [Settings](./Settings.md) |
 | `settingsTabs` | array | [Settings tabs](./Settings-tabs.md) |
+| `settingsCards` | array | [Settings cards](./Settings-cards.md) |
 
 Every entry in the arrays needs an `id` made of lowercase letters, digits, `_` and `-`, used once per array. Use the same rule for variant ids. Capital letters are not allowed.
 

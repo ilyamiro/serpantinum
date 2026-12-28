@@ -5,6 +5,7 @@ import Quickshell
 import "../"
 import "../reusables"
 import "../launcher/SearchProviders.js" as SearchProviders
+import "plugins"
 
 GuideTab {
     id: launcherTabRoot
@@ -416,6 +417,8 @@ GuideTab {
                 }
             }
         }
+
+        PluginCards { page: "launcher"; tab: launcherTabRoot }
 
         RowLayout {
             Layout.fillWidth: true

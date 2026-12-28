@@ -1745,6 +1745,7 @@
         "launcher": "启动器提供者",
         "quickActions": "快捷操作",
         "settingsTabs": "设置标签页",
+        "settingsCards": "设置卡片",
         "menuItems": "菜单项",
         "ipc": "IPC 方法"
       },

@@ -110,7 +110,7 @@ Item {
     property int searchLoadCursor: 0
     property bool searchIndexReady: false
     property string searchCacheSaved: ""
-    readonly property string searchCacheStamp: Updater.packageVersion + "|" + I18n.currentLang + "|v3"
+    readonly property string searchCacheStamp: Updater.packageVersion + "|" + I18n.currentLang + "|v3|" + PluginManager.settingsCards.map(card => card.key + "@" + card.version).join(",")
 
     onSearchCacheStampChanged: {
         if (!searchIndexReady && searchCacheFile.loaded) loadSearchCache(searchCacheFile.text());
@@ -749,6 +749,7 @@ Item {
     Connections {
         target: PluginManager
         function onSettingsTabsChanged() { root.syncPluginTabs(); }
+        function onSettingsCardsChanged() { root.resetSearchIndex(); }
     }
 
     function flattenSubtabs(list) {

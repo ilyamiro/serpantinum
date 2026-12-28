@@ -1745,6 +1745,7 @@
         "launcher": "Provider del launcher",
         "quickActions": "Azioni rapide",
         "settingsTabs": "Schede delle impostazioni",
+        "settingsCards": "Riquadri delle impostazioni",
         "menuItems": "Voci di menu",
         "ipc": "Metodi IPC"
       },

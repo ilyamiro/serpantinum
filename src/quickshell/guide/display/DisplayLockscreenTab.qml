@@ -4,6 +4,7 @@ import QtQuick.Controls
 import "../../"
 import "../../reusables"
 import "../../reusables/guide"
+import "../plugins"
 
 DisplayLockscreenState {
     id: displayLockscreenRoot
@@ -285,5 +286,7 @@ DisplayLockscreenState {
                     }
                 ]
             }
+
+            PluginCards { page: "lockscreen"; tab: displayLockscreenRoot }
         }
     }
