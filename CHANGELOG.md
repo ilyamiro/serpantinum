@@ -1,3 +1,64 @@
+### 2.8.1
+
+- feat(whatsnew): add 2.8.1 release notes
+- docs(plugins): require preview images in English
+- chore(install): require Ski 0.7.17
+- chore(aur): bundle Ski 0.7.17
+- chore: pin serpantinum-core 0.13.3
+- feat(plugins): let plugins add their own tabs to the settings
+- feat(website): add sorting, bookmarks and an author leaderboard to the plugins page
+- fix: keep wellbeing limits consistent across app names, steppers and undo
+- chore: pin serpantinum-core 0.13.2
+- fix: use one hover colour for bars in both wellbeing charts
+- fix: remove hover effects from the app usage chart
+- fix: keep app usage bars bright and line up their hour labels
+- fix: show hovered app usage in the chart header instead of a tooltip
+- fix: keep the wellbeing week chart steady while hovering days
+- fix: remove the box around the wellbeing day comparison
+- fix: tidy the wellbeing total card and align app names with their icons
+- fix: make the wellbeing week chart compact and replace the day comparison text with a chip
+- fix: remove week heatmap hover tooltip and make hour cells square
+- fix: remove hover tooltip from wellbeing monthly heatmap
+- fix: break Switch implicitWidth binding loop in wellbeing header
+- fix: remove day numbers from wellbeing monthly heatmap cells
+- fix: overhaul digital wellbeing tab layout, charts, navigation, and shell consistency
+- docs(plugins): ask for the shell's own controls and settings rows
+- docs: link the Discord server in the FAQ and on the website
+- chore(install): require Ski 0.7.16
+- chore(aur): bundle Ski 0.7.16
+- feat(website): put a plugin's version and check details in their own block
+- feat(website): show the author's avatar on plugin pages
+- docs(plugins): ask for the same colours as similar parts of the shell
+- docs(plugins): explain the surface colours and use them in the examples
+- docs(plugins): ask for no borders
+- docs(plugins): say how a plugin fits in next to the shell's own parts
+- docs(plugins): list the mistakes that reviews find most often
+- feat(website): add a NEW label to the plugins banner and move the FAQ line below it
+- feat(website): widen the plugins banner and make it thinner
+- feat(website): make the plugins banner compact and move it back to the top
+- feat(website): move the plugins banner below the desktop previews
+- feat(website): turn the plugins announcement into a banner with Bongo Cat
+- feat(website): announce plugins on the main page
+- fix(wellbeing): keep the backdrop behind the daily limit popup
+- fix(polkit): keep the dimming layer behind the authentication prompt (#745)
+- feat(website): show the comment count on plugin cards
+- feat(website): add comments to plugin pages
+- fix(plugins): keep lists in plugin settings as lists, so saving them again no longer breaks them
+- fix(notifications): show titles and app names as plain text instead of HTML
+- fix(sway): include the config files from configDir so shortcuts, autostart and input settings load
+- feat(guide): open the plugin marketplace from a button on the welcome tab
+- feat(guide): make the community plugins card on the welcome tab stand out more
+- feat(guide): point to community plugins from the welcome tab
+- fix(notifications): show a reply arrow on reply buttons instead of the translate icon
+- docs(plugins): explain hover menus for bar modules
+- feat(plugins): count marketplace plugin installs and show them on the website
+- chore(website): remove the description from the plugins page
+- perf(widgets): load plugin widget images in the background while resizing so the editor doesn't stutter
+- fix(guide): keep space below nested settings so their card isn't cut off at the bottom
+- fix(plugins): unfold plugin settings in place instead of scrolling to them
+- feat(plugins): fold the settings away when a plugin is deselected
+- feat(plugins): deselect a plugin and hide its settings when it is clicked again
+
 ### 2.8.0
 
 - fix(nix): provide git for the serpantinum-core tests
