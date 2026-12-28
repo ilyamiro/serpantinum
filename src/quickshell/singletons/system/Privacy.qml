@@ -62,8 +62,7 @@ RefCountedService {
         for (let i = 0; i < known.length && !entry; i++) entry = AppMatcher.entry(AppMatcher.resolve(known[i]));
         let name = entry ? entry.name : (known[0] || names[0]);
         if (apps.some(a => a.name === name)) return;
-        let icon = entry ? AppMatcher.iconSource(entry.icon) : "";
-        apps.push({ name: name, icon: AppMatcher.iconMissing(icon) ? "" : icon });
+        apps.push({ name: name, icon: entry ? AppMatcher.iconSource(entry.icon) : "" });
     }
 
     onDeactivated: cameraProcesses = []

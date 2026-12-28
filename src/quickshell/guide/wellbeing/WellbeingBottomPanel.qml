@@ -157,7 +157,7 @@ Item {
                                 let s = Math.max(1, Math.ceil(rootObj.s(32) * (Screen.devicePixelRatio || 1)));
                                 return Qt.size(s, s);
                             }
-                            visible: model.icon !== "" && status === Image.Ready && !AppMatcher.iconMissing(source)
+                            visible: model.icon !== "" && status === Image.Ready && !AppMatcher.iconMissing(appRowIcon)
                             source: AppMatcher.iconSource(model.icon || "")
                         }
 

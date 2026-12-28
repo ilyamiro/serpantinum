@@ -166,7 +166,7 @@ Scope {
                             asynchronous: true
                             mipmap: true
                             sourceSize: Qt.size(Math.ceil(overlayScope.s(52) * (Screen.devicePixelRatio || 1)), Math.ceil(overlayScope.s(52) * (Screen.devicePixelRatio || 1)))
-                            visible: status === Image.Ready && !AppMatcher.iconMissing(source)
+                            visible: status === Image.Ready && !AppMatcher.iconMissing(appIcon)
                             source: overlayScope.iconSource(overlayScope.iconName)
                         }
 

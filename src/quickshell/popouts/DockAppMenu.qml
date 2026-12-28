@@ -180,6 +180,7 @@ PopoutMenuWindow {
                 }
 
                 Image {
+                    id: appIcon
                     anchors.left: parent.left
                     anchors.leftMargin: dockAppMenuWindow.s(10)
                     anchors.verticalCenter: parent.verticalCenter
@@ -189,7 +190,7 @@ PopoutMenuWindow {
                     sourceSize.width: width
                     sourceSize.height: height
                     fillMode: Image.PreserveAspectFit
-                    visible: status === Image.Ready && !AppMatcher.iconMissing(source)
+                    visible: status === Image.Ready && !AppMatcher.iconMissing(appIcon)
                 }
 
                 Rectangle {

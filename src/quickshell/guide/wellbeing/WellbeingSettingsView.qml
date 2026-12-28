@@ -49,7 +49,7 @@ GuideScrollView {
                     let s = Math.max(1, Math.ceil(view.rootObj.s(32) * (Screen.devicePixelRatio || 1)));
                     return Qt.size(s, s);
                 }
-                visible: status === Image.Ready && !AppMatcher.iconMissing(source)
+                visible: status === Image.Ready && !AppMatcher.iconMissing(settingsAppIcon)
                 source: view.tab.iconSource(appLabel.info.icon)
             }
 

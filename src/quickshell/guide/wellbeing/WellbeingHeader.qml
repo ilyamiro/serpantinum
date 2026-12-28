@@ -78,7 +78,8 @@ RowLayout {
     }
 
     Image {
-        visible: header.inApp && header.tab.selectedAppIcon !== "" && status === Image.Ready && !AppMatcher.iconMissing(source)
+        id: appIcon
+        visible: header.inApp && header.tab.selectedAppIcon !== "" && status === Image.Ready && !AppMatcher.iconMissing(appIcon)
         source: AppMatcher.iconSource(header.tab.selectedAppIcon)
         sourceSize: Qt.size(rootObj.s(22), rootObj.s(22))
         Layout.preferredWidth: rootObj.s(22)

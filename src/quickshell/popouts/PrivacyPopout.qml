@@ -291,13 +291,14 @@ PanelWindow {
                         spacing: privacyPopout.s(8)
 
                         Image {
+                            id: appIcon
                             anchors.verticalCenter: parent.verticalCenter
                             width: privacyPopout.s(16)
                             height: privacyPopout.s(16)
                             source: modelData.icon
                             sourceSize: Qt.size(width, height)
                             fillMode: Image.PreserveAspectFit
-                            visible: modelData.icon !== ""
+                            visible: modelData.icon !== "" && !AppMatcher.iconMissing(appIcon)
                         }
 
                         Text {
