@@ -470,7 +470,8 @@ PopoutMenuWindow {
         }
 
         if (!(endMin > startMin)) return empty;
-        nowMin = Math.max(startMin, Math.min(endMin, nowMin));
+        // Whole minutes: a per-second change would keep the arc's animation running
+        nowMin = Math.max(startMin, Math.min(endMin, Math.floor(nowMin)));
         return {
             "valid": true,
             "startMin": startMin,
@@ -532,8 +533,7 @@ PopoutMenuWindow {
                 "isPast": isPast,
                 "isNext": isNext,
                 "isTomorrow": isTomorrow,
-                "isPlaceholder": false,
-                "countdown": isNext ? popup.nextCountdownText : ""
+                "isPlaceholder": false
             });
         }
         return out;
@@ -553,8 +553,7 @@ PopoutMenuWindow {
                 "isPast": false,
                 "isNext": false,
                 "isTomorrow": false,
-                "isPlaceholder": true,
-                "countdown": ""
+                "isPlaceholder": true
             });
         }
         return out;

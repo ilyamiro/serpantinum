@@ -45,7 +45,7 @@ BarFaceBase {
 
     SubscriptionGate {
         target: Prayer
-        wanted: root.moduleActive && !root.isPreview && root.activeTarget !== null
+        wanted: root.moduleActive && !root.isPreview && root.activeTarget !== null && Prayer.prayerEnabled
     }
 
     function openPrayerPopup(action) {
