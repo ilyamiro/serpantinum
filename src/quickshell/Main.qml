@@ -614,6 +614,9 @@ ShellOverlayWindow {
             }
         } else {
             evictCacheTimer.stop();
+            if (masterWindow.isClosing && masterWindow.activeWidgetItem) {
+                masterWindow.activeWidgetItem.visible = false;
+            }
             masterWindow.isClosing = false;
             let targetScreen = Compositor.resolveTargetScreen(masterWindow.preferredScreen);
             if (targetScreen && masterWindow.screen !== targetScreen) {
