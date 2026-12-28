@@ -134,7 +134,8 @@ Variants {
             property real leftBound: barPosition === "left" ? barInset : 0
             property real rightBound: floatingWidget.screenWidth - (barPosition === "right" ? barInset : 0)
 
-            property real edgeHitSize: Math.max(2, Math.round(s(3)))
+            property bool freeFullscreenEdges: Config.getSetting("general.quickactionsFreeFullscreenEdges", false) === true
+            property real edgeHitSize: freeFullscreenEdges && Compositor.isFullscreenOn(floatingWidget.screen) ? 0 : Math.max(2, Math.round(s(3)))
 
             property var defaultDockSettings: ({
                 "enabled": true,
@@ -234,7 +235,7 @@ Variants {
                 screen: floatingWidget.screen
                 host: floatingWidget
                 edge: "top"
-                visible: !floatingWidget.visible && (lengthA > 0 || lengthB > 0)
+                visible: !floatingWidget.visible && thickness > 0 && (lengthA > 0 || lengthB > 0)
                 inset: floatingWidget.topBound
                 thickness: floatingWidget.edgeHitSize
                 startA: floatingWidget.topEdgeA_x
@@ -248,7 +249,7 @@ Variants {
                 screen: floatingWidget.screen
                 host: floatingWidget
                 edge: "bottom"
-                visible: !floatingWidget.visible && (lengthA > 0 || lengthB > 0)
+                visible: !floatingWidget.visible && thickness > 0 && (lengthA > 0 || lengthB > 0)
                 inset: floatingWidget.screenHeight - floatingWidget.bottomBound
                 thickness: floatingWidget.edgeHitSize
                 startA: floatingWidget.bottomEdgeA_x
@@ -262,7 +263,7 @@ Variants {
                 screen: floatingWidget.screen
                 host: floatingWidget
                 edge: "left"
-                visible: !floatingWidget.visible && (lengthA > 0 || lengthB > 0)
+                visible: !floatingWidget.visible && thickness > 0 && (lengthA > 0 || lengthB > 0)
                 inset: floatingWidget.leftBound
                 thickness: floatingWidget.edgeHitSize
                 startA: floatingWidget.leftEdgeA_y
@@ -276,7 +277,7 @@ Variants {
                 screen: floatingWidget.screen
                 host: floatingWidget
                 edge: "right"
-                visible: !floatingWidget.visible && (lengthA > 0 || lengthB > 0)
+                visible: !floatingWidget.visible && thickness > 0 && (lengthA > 0 || lengthB > 0)
                 inset: floatingWidget.screenWidth - floatingWidget.rightBound
                 thickness: floatingWidget.edgeHitSize
                 startA: floatingWidget.rightEdgeA_y

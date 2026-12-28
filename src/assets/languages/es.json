@@ -305,6 +305,10 @@
         "title": "Acciones rápidas",
         "desc": "Habilitar panel flotante de acciones rápidas"
       },
+      "quickactions_fullscreen": {
+        "title": "Liberar los bordes en pantalla completa",
+        "desc": "No abrir las acciones rápidas desde los bordes mientras haya una ventana en pantalla completa"
+      },
       "daily_ping": {
         "title": "Ping diario",
         "desc": "Envía una solicitud vacía al día para contar usuarios activos. No se adjuntan datos"
