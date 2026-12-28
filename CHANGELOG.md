@@ -1,3 +1,10 @@
+### 2.8.2
+
+- feat(plugins): let plugins add cards to the existing settings pages
+- feat(quickactions): translate the fullscreen edges option and add it to the Nix module
+- feat(quickactions): add an option to free the screen edges in fullscreen (#749)
+- fix(icons): find missing app icons without a second theme lookup that could crash the launcher
+
 ### 2.8.1
 
 - feat(whatsnew): add 2.8.1 release notes
