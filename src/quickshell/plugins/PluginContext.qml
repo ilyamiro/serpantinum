@@ -19,6 +19,9 @@ Scope {
     property var logLines: []
     property var _f: ({})
     property var _main: null
+    property var _notices: []
+    property var _jobs: []
+    property var _unlisted: []
 
     readonly property string id: pluginId
     readonly property string name: _resolve(manifest.name, pluginId)
@@ -61,6 +64,8 @@ Scope {
     readonly property var themeControl: _f.themeControl || null
     readonly property var power: _f.power || null
     readonly property var shellSettings: _f.shellSettings || null
+    readonly property var brightness: _f.brightness || null
+    readonly property var shell: PluginManager.shellApi
 
     readonly property var log: ({
         "info": function (msg) { root.writeLog("INFO", msg); },
@@ -117,7 +122,8 @@ Scope {
         "wallpaper": { "prop": "wallpaper", "file": "facades/WallpaperApi.qml" },
         "theme-control": { "prop": "themeControl", "file": "facades/ThemeControlApi.qml" },
         "power": { "prop": "power", "file": "facades/PowerApi.qml" },
-        "shell-settings": { "prop": "shellSettings", "file": "facades/ShellSettingsApi.qml" }
+        "shell-settings": { "prop": "shellSettings", "file": "facades/ShellSettingsApi.qml" },
+        "brightness": { "prop": "brightness", "file": "facades/BrightnessApi.qml" }
     })
 
     function _resolve(value, fallback) {
@@ -246,7 +252,28 @@ Scope {
     function notify(summary, body, opts) {
         let cmd = [Caching.coreBinary, "notify", "--app", name];
         if (opts && opts.icon) cmd = cmd.concat(["--icon", String(opts.icon)]);
+        let buttons = opts ? Util.toArray(opts.buttons).filter(b => b && b.text) : [];
+        if (buttons.length > 0) {
+            let key = "plugin:" + Math.floor(Math.random() * 1e15);
+            cmd.push("--no-wait");
+            for (let i = 0; i < buttons.length; i++) cmd.push("--action", key + ":" + i + "=" + buttons[i].text);
+            _notices = _notices.concat([{ "key": key, "buttons": buttons }]).slice(-NotificationManager.maxHistory);
+        }
         Quickshell.execDetached(cmd.concat(["--", String(summary), body ? String(body) : ""]));
+    }
+
+    function pressNotice(action) {
+        let at = action.lastIndexOf(":");
+        let notice = _notices.find(n => n.key === action.slice(0, at));
+        if (!notice) return false;
+        _notices = _notices.filter(n => n !== notice);
+        let button = notice.buttons[Number(action.slice(at + 1))];
+        try {
+            if (button && typeof button.onClicked === "function") button.onClicked();
+        } catch (e) {
+            log.error("notification button failed: " + e);
+        }
+        return true;
     }
 
     function openUrl(url) {
@@ -282,30 +309,64 @@ Scope {
         return true;
     }
 
-    function _run(argv, cb) {
-        let proc = runComp.createObject(root, { "command": argv, "callback": cb });
-        proc.running = true;
+    function _checkListed(argv) {
+        let listed = Util.programs(manifest);
+        let program = argv ? String(argv[0]) : "";
+        if (listed.length === 0 || program.indexOf("/") >= 0 || _unlisted.indexOf(program) >= 0 || listed.some(p => p.name === program)) return;
+        _unlisted.push(program);
+        writeLog("WARN", program + " is not in the programs of the manifest");
     }
 
-    function exec(argv, cb) {
+    function exec(argv, cb, opts) {
         if (!_need("exec")) return false;
-        _run(argv, cb ? (code, out, err) => cb(code, out, err) : null);
+        _checkListed(argv);
+        runComp.createObject(root, {
+            "command": argv,
+            "timeLimit": opts && opts.timeout > 0 ? opts.timeout : 0,
+            "callback": cb ? (code, out, err) => cb(code, out, err) : null
+        }).start();
         return true;
+    }
+
+    function run(argv, opts) {
+        if (!_need("exec")) return null;
+        _checkListed(argv);
+        let options = opts || {};
+        let job = jobComp.createObject(null);
+        let proc = runComp.createObject(root, {
+            "command": argv,
+            "timeLimit": options.timeout > 0 ? options.timeout : 0,
+            "input": options.input,
+            "callback": options.onExit,
+            "lineCallback": options.onLine,
+            "errorCallback": options.onErrorLine,
+            "job": job
+        });
+        job._process = proc;
+        _jobs = _jobs.concat([proc]);
+        proc.start();
+        return job;
     }
 
     function ipcCall(target, fn, args, cb) {
         if (!_need("ipc")) return false;
         let mainQml = Quickshell.env("MAIN_QML") ? Quickshell.env("MAIN_QML") : (Caching.qsDir + "/Shell.qml");
         let argv = ["quickshell", "-p", mainQml, "ipc", "call", "--", String(target), String(fn)].concat((args || []).map(a => String(a)));
-        _run(argv, (code, out, err) => {
-            let text = out.trim() !== "" ? out.trim() : err.trim();
-            let refused = /^(Target not found|Function not found|Too (few|many) arguments provided)/.test(text);
-            if (cb) cb(code === 0 && !refused, text);
-        });
+        runComp.createObject(root, {
+            "command": argv,
+            "callback": (code, out, err) => {
+                let text = out.trim() !== "" ? out.trim() : err.trim();
+                let refused = /^(Target not found|Function not found|Too (few|many) arguments provided)/.test(text);
+                if (cb) cb(code === 0 && !refused, text);
+            }
+        }).start();
         return true;
     }
 
-    onGrantedListChanged: syncFacades()
+    onGrantedListChanged: {
+        syncFacades();
+        if (grantedList.indexOf("exec") < 0) for (let proc of _jobs) proc.end();
+    }
 
     Component {
         id: timerComp
@@ -315,22 +376,85 @@ Scope {
     }
 
     Component {
+        id: jobComp
+        QtObject {
+            property var _process: null
+            readonly property bool running: _process !== null
+
+            function write(text) {
+                if (_process) _process.write(String(text));
+            }
+
+            function stop() {
+                if (_process) _process.cancel();
+            }
+        }
+    }
+
+    Component {
         id: runComp
         Process {
             id: proc
             property var callback: null
-            property bool exited: false
-
-            function finish(code) {
-                exited = true;
-                if (callback) callback(code, outCollector.text, errCollector.text);
-                destroy();
+            property var lineCallback: null
+            property var errorCallback: null
+            property var input
+            property var job: null
+            property int timeLimit: 0
+            property bool cut: false
+            property bool canceled: false
+            property bool finished: false
+            readonly property StdioCollector outText: StdioCollector {}
+            readonly property StdioCollector errText: StdioCollector {}
+            readonly property SplitParser outLines: SplitParser { onRead: line => { if (!proc.canceled) proc.lineCallback(line); } }
+            readonly property SplitParser errLines: SplitParser { onRead: line => { if (!proc.canceled) proc.errorCallback(line); } }
+            readonly property Timer limit: Timer {
+                interval: proc.timeLimit
+                running: proc.timeLimit > 0 && proc.running && !proc.cut
+                onTriggered: proc.end()
+            }
+            readonly property Timer killer: Timer {
+                interval: 3000
+                running: proc.cut
+                onTriggered: proc.signal(9)
             }
 
-            stdout: StdioCollector { id: outCollector }
-            stderr: StdioCollector { id: errCollector }
+            function start() {
+                running = true;
+                if (typeof input !== "string") return;
+                write(input);
+                stdinEnabled = false;
+            }
+
+            function end() {
+                cut = true;
+                running = false;
+            }
+
+            function cancel() {
+                canceled = true;
+                release();
+                end();
+            }
+
+            function release() {
+                if (job) job._process = null;
+                root._jobs = root._jobs.filter(p => p !== proc);
+            }
+
+            function finish(code) {
+                finished = true;
+                release();
+                destroy();
+                if (code === -1) root.writeLog("WARN", command[0] + " could not be started, is it installed?");
+                if (callback && !canceled) callback(cut ? -2 : code, outText.text, errText.text);
+            }
+
+            stdinEnabled: input !== undefined
+            stdout: lineCallback ? outLines : outText
+            stderr: errorCallback ? errLines : errText
             onExited: (exitCode) => proc.finish(exitCode)
-            onRunningChanged: if (!running && !exited) finish(-1)
+            onRunningChanged: if (!running && !finished) finish(-1)
         }
     }
 

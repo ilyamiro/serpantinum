@@ -1721,7 +1721,8 @@
         "desc": "Hiçbir eklentiyi yüklemez, kabuk düzgün çalışmadığında işe yarar",
         "env_notice": "Güvenli mod SERPANTINUM_NO_PLUGINS=1 ile etkin",
         "paused_notice": "Tüm eklentiler duraklatıldı",
-        "reenable": "Yeniden etkinleştir"
+        "reenable": "Yeniden etkinleştir",
+        "crash_notice": "Kabuk art arda iki kez çöktü, bu yüzden eklentiler siz açana veya kabuğu yeniden başlatana kadar kapalı"
       },
       "problems": "Sorunlar",
       "revoked_notice": "Yüklenmedi, bu eklenti geri çekildi",
@@ -1780,6 +1781,11 @@
         "updated": "Eklenti güncellendi",
         "updated_many": "Eklentiler güncellendi",
         "reloading": "Kabuk yeniden yükleniyor..."
+      },
+      "programs": {
+        "title": "Kullandığı programlar",
+        "missing": "yüklü değil",
+        "optional": "isteğe bağlı"
       }
     }
   },
@@ -3469,6 +3475,10 @@
       },
       "unknown": {
         "label": "Bilinmeyen izin"
+      },
+      "brightness": {
+        "label": "Parlaklık",
+        "desc": "Ekran parlaklığını görme ve değiştirme"
       }
     },
     "error": {
@@ -3485,7 +3495,8 @@
       "unknownContribution": "Desteklenmeyen katkı: {name}",
       "copyFailed": "Eklenti canlı yeniden yükleme için hazırlanamadı: {error}",
       "revoked": "Mağazadan kaldırıldı",
-      "partFailed": "{file} yüklenemedi: {error}"
+      "partFailed": "{file} yüklenemedi: {error}",
+      "programMissing": "{name} yüklü değil"
     }
   }
 }

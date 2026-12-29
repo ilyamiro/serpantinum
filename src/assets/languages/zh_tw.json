@@ -1721,7 +1721,8 @@
         "desc": "不載入任何外掛，適用於 shell 運作異常時",
         "env_notice": "已透過 SERPANTINUM_NO_PLUGINS=1 啟用安全模式",
         "paused_notice": "所有外掛皆已暫停",
-        "reenable": "重新啟用"
+        "reenable": "重新啟用",
+        "crash_notice": "Shell 連續當機兩次，因此外掛已關閉，直到您重新啟用外掛或重新啟動 Shell"
       },
       "problems": "問題",
       "revoked_notice": "未載入，此外掛已被撤銷",
@@ -1780,6 +1781,11 @@
         "updated": "外掛已更新",
         "updated_many": "多個外掛已更新",
         "reloading": "正在重新載入 Shell..."
+      },
+      "programs": {
+        "title": "使用的程式",
+        "missing": "未安裝",
+        "optional": "選用"
       }
     }
   },
@@ -3469,6 +3475,10 @@
       },
       "unknown": {
         "label": "未知權限"
+      },
+      "brightness": {
+        "label": "亮度",
+        "desc": "檢視和變更螢幕亮度"
       }
     },
     "error": {
@@ -3485,7 +3495,8 @@
       "unknownContribution": "不支援的貢獻項目：{name}",
       "copyFailed": "無法為即時重新載入準備外掛：{error}",
       "revoked": "已從市集移除",
-      "partFailed": "{file} 載入失敗：{error}"
+      "partFailed": "{file} 載入失敗：{error}",
+      "programMissing": "{name} 未安裝"
     }
   }
 }

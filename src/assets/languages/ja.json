@@ -3170,7 +3170,8 @@
         "desc": "プラグインを読み込みません。シェルの調子が悪いときに便利です",
         "env_notice": "SERPANTINUM_NO_PLUGINS=1 によりセーフモードが有効です",
         "paused_notice": "すべてのプラグインが一時停止中です",
-        "reenable": "再び有効化"
+        "reenable": "再び有効化",
+        "crash_notice": "シェルが 2 回続けてクラッシュしたため、有効にするかシェルを再起動するまでプラグインはオフです"
       },
       "problems": "問題",
       "revoked_notice": "このプラグインは取り消されたため、読み込まれていません",
@@ -3229,6 +3230,11 @@
         "updated": "プラグインを更新しました",
         "updated_many": "複数のプラグインを更新しました",
         "reloading": "シェルを再読み込み中..."
+      },
+      "programs": {
+        "title": "使用するプログラム",
+        "missing": "未インストール",
+        "optional": "任意"
       }
     }
   },
@@ -3469,6 +3475,10 @@
       },
       "unknown": {
         "label": "不明な権限"
+      },
+      "brightness": {
+        "label": "明るさ",
+        "desc": "画面の明るさの確認と変更"
       }
     },
     "error": {
@@ -3485,7 +3495,8 @@
       "unknownContribution": "サポートされていない拡張: {name}",
       "copyFailed": "ライブリロードのためにプラグインを準備できませんでした: {error}",
       "revoked": "マーケットプレイスから削除されました",
-      "partFailed": "{file} を読み込めませんでした: {error}"
+      "partFailed": "{file} を読み込めませんでした: {error}",
+      "programMissing": "{name} がインストールされていません"
     }
   }
 }

@@ -64,6 +64,12 @@ IpcHandler {
         return "ok";
     }
 
+    function log(plugin: string): string {
+        let ctx = PluginManager.contextFor(plugin);
+        if (ctx) ctx.flushLog();
+        return PluginManager.shellLog;
+    }
+
     function rescan(): string {
         PluginManager.discover();
         return "ok";

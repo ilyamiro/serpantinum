@@ -143,12 +143,14 @@ GuideTab {
         dismissedManagerError = managerError;
     }
 
-    onVisibleChanged: {
-        if (visible) checkUpdates(false);
+    function refresh() {
+        if (!visible) return;
+        checkUpdates(false);
+        if (pluginList.some(info => info.programs.some(p => !p.installed))) PluginManager.discover();
     }
-    Component.onCompleted: {
-        if (visible) checkUpdates(false);
-    }
+
+    onVisibleChanged: refresh()
+    Component.onCompleted: refresh()
 
     Flickable {
         id: pluginsFlick
@@ -250,7 +252,9 @@ GuideTab {
                         Layout.fillWidth: true
                         text: pluginsTabRoot.safeMode
                             ? I18n.t("guide.plugins.safe.env_notice", "Safe mode is active via SERPANTINUM_NO_PLUGINS=1")
-                            : I18n.t("guide.plugins.safe.paused_notice", "All plugins are paused")
+                            : PluginManager.afterCrash
+                                ? I18n.t("guide.plugins.safe.crash_notice", "The shell crashed twice in a row, so plugins are off until you turn them on or restart the shell")
+                                : I18n.t("guide.plugins.safe.paused_notice", "All plugins are paused")
                         color: ThemeBackend.peach
                         font.family: ThemeBackend.fontFamily
                         font.pixelSize: rootObj.s(12)

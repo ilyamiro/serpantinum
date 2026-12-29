@@ -1,0 +1,11 @@
+import QtQuick
+import "../../"
+
+QtObject {
+    readonly property bool available: Brightness.initialized && Brightness.available
+    readonly property int value: Brightness.value
+
+    function set(percent) {
+        if (isFinite(Number(percent))) Brightness.set(percent);
+    }
+}

@@ -1721,7 +1721,8 @@
         "desc": "Tidak memuat plugin apa pun, berguna saat shell bermasalah",
         "env_notice": "Mode aman aktif melalui SERPANTINUM_NO_PLUGINS=1",
         "paused_notice": "Semua plugin dijeda",
-        "reenable": "Aktifkan kembali"
+        "reenable": "Aktifkan kembali",
+        "crash_notice": "Shell mogok dua kali berturut-turut, jadi plugin dimatikan sampai Anda menyalakannya atau memulai ulang shell"
       },
       "problems": "Masalah",
       "revoked_notice": "Tidak dimuat, plugin ini telah dicabut",
@@ -1780,6 +1781,11 @@
         "updated": "Plugin diperbarui",
         "updated_many": "Semua plugin diperbarui",
         "reloading": "Memuat ulang shell..."
+      },
+      "programs": {
+        "title": "Program yang digunakan",
+        "missing": "tidak terpasang",
+        "optional": "opsional"
       }
     }
   },
@@ -3469,6 +3475,10 @@
       },
       "unknown": {
         "label": "Izin tidak dikenal"
+      },
+      "brightness": {
+        "label": "Kecerahan",
+        "desc": "Melihat dan mengubah kecerahan layar"
       }
     },
     "error": {
@@ -3485,7 +3495,8 @@
       "unknownContribution": "Kontribusi tidak didukung: {name}",
       "copyFailed": "Plugin tidak dapat disiapkan untuk pemuatan ulang langsung: {error}",
       "revoked": "Dihapus dari pasar",
-      "partFailed": "{file} gagal dimuat: {error}"
+      "partFailed": "{file} gagal dimuat: {error}",
+      "programMissing": "{name} tidak terpasang"
     }
   }
 }

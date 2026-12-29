@@ -81,6 +81,7 @@ const sidebars: SidebarsConfig = {
             'plugins/Manifest',
             'plugins/SDK',
             'plugins/Plugin-object',
+            'plugins/Shell-state',
             'plugins/Permissions',
           ],
         },

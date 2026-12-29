@@ -1721,7 +1721,8 @@
         "desc": "Heç bir plagini yükləmir, qabıq düzgün işləmədikdə faydalıdır",
         "env_notice": "Təhlükəsiz rejim SERPANTINUM_NO_PLUGINS=1 ilə aktivdir",
         "paused_notice": "Bütün plaginlər dayandırılıb",
-        "reenable": "Yenidən aktiv et"
+        "reenable": "Yenidən aktiv et",
+        "crash_notice": "Qabıq ardıcıl iki dəfə çökdü, ona görə plaginlər siz onları yandırana və ya qabığı yenidən başladana qədər söndürülüb"
       },
       "problems": "Problemlər",
       "revoked_notice": "Yüklənməyib, bu plagin geri çağırılıb",
@@ -1780,6 +1781,11 @@
         "updated": "Plagin yeniləndi",
         "updated_many": "Plaginlər yeniləndi",
         "reloading": "Qabıq yenidən yüklənir..."
+      },
+      "programs": {
+        "title": "İstifadə etdiyi proqramlar",
+        "missing": "quraşdırılmayıb",
+        "optional": "istəyə bağlı"
       }
     }
   },
@@ -3469,6 +3475,10 @@
       },
       "unknown": {
         "label": "Naməlum icazə"
+      },
+      "brightness": {
+        "label": "Parlaqlıq",
+        "desc": "Ekran parlaqlığını görmək və dəyişmək"
       }
     },
     "error": {
@@ -3485,7 +3495,8 @@
       "unknownContribution": "Dəstəklənməyən töhfə: {name}",
       "copyFailed": "Plagini canlı yenidən yükləmə üçün hazırlamaq mümkün olmadı: {error}",
       "revoked": "Mağazadan silinib",
-      "partFailed": "{file} yüklənmədi: {error}"
+      "partFailed": "{file} yüklənmədi: {error}",
+      "programMissing": "{name} quraşdırılmayıb"
     }
   }
 }

@@ -1721,7 +1721,8 @@
         "desc": "Không tải plugin nào, hữu ích khi shell hoạt động bất thường",
         "env_notice": "Chế độ an toàn đang bật qua SERPANTINUM_NO_PLUGINS=1",
         "paused_notice": "Tất cả plugin đang tạm dừng",
-        "reenable": "Bật lại"
+        "reenable": "Bật lại",
+        "crash_notice": "Shell bị lỗi hai lần liên tiếp nên plugin bị tắt cho đến khi bạn bật lại hoặc khởi động lại shell"
       },
       "problems": "Vấn đề",
       "revoked_notice": "Không được tải, plugin này đã bị thu hồi",
@@ -1780,6 +1781,11 @@
         "updated": "Đã cập nhật plugin",
         "updated_many": "Đã cập nhật các plugin",
         "reloading": "Đang tải lại shell..."
+      },
+      "programs": {
+        "title": "Chương trình được dùng",
+        "missing": "chưa cài đặt",
+        "optional": "tùy chọn"
       }
     }
   },
@@ -3469,6 +3475,10 @@
       },
       "unknown": {
         "label": "Quyền không xác định"
+      },
+      "brightness": {
+        "label": "Độ sáng",
+        "desc": "Xem và thay đổi độ sáng màn hình"
       }
     },
     "error": {
@@ -3485,7 +3495,8 @@
       "unknownContribution": "Đóng góp không được hỗ trợ: {name}",
       "copyFailed": "Không thể chuẩn bị plugin để tải lại trực tiếp: {error}",
       "revoked": "Đã bị gỡ khỏi chợ",
-      "partFailed": "Không thể tải {file}: {error}"
+      "partFailed": "Không thể tải {file}: {error}",
+      "programMissing": "{name} chưa được cài đặt"
     }
   }
 }

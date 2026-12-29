@@ -3170,7 +3170,8 @@
         "desc": "Nie ładuj żadnych wtyczek, przydatne gdy powłoka działa nieprawidłowo",
         "env_notice": "Tryb awaryjny jest aktywny przez SERPANTINUM_NO_PLUGINS=1",
         "paused_notice": "Wszystkie wtyczki są wstrzymane",
-        "reenable": "Włącz ponownie"
+        "reenable": "Włącz ponownie",
+        "crash_notice": "Powłoka uległa awarii dwa razy z rzędu, więc wtyczki są wyłączone, dopóki ich nie włączysz lub nie uruchomisz powłoki ponownie"
       },
       "problems": "Problemy",
       "revoked_notice": "Nie wczytano, ta wtyczka została wycofana",
@@ -3229,6 +3230,11 @@
         "updated": "Wtyczka zaktualizowana",
         "updated_many": "Wtyczki zaktualizowane",
         "reloading": "Przeładowywanie powłoki..."
+      },
+      "programs": {
+        "title": "Używane programy",
+        "missing": "nie zainstalowano",
+        "optional": "opcjonalne"
       }
     }
   },
@@ -3469,6 +3475,10 @@
       },
       "unknown": {
         "label": "Nieznane uprawnienie"
+      },
+      "brightness": {
+        "label": "Jasność",
+        "desc": "Odczyt i zmiana jasności ekranu"
       }
     },
     "error": {
@@ -3485,7 +3495,8 @@
       "unknownContribution": "Nieobsługiwany element: {name}",
       "copyFailed": "Nie udało się przygotować wtyczki do przeładowania na żywo: {error}",
       "revoked": "Usunięta ze sklepu",
-      "partFailed": "Nie udało się wczytać {file}: {error}"
+      "partFailed": "Nie udało się wczytać {file}: {error}",
+      "programMissing": "{name} nie jest zainstalowany"
     }
   }
 }

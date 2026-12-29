@@ -393,6 +393,22 @@ if [ "$COMMAND" == "start" ]; then
         : > "$UPDATE_STATE_DIR/clean_stop"
     }
 
+    update_unproven() {
+        [ "$START_COUNTED" = true ] && [ -f "$UPDATE_STATE_DIR/activation.json" ] && within_crash_window
+    }
+
+    plugins_may_crash() {
+        local last
+        case "$QS_EXIT" in
+            132|133|134|135|136|139|255) ;;
+            *) return 1 ;;
+        esac
+        [ "$STOP_REQUESTED" = false ] && ! update_unproven && session_is_alive || return 1
+        last="$(jq -ce --argjson pid "$QS_PID" --argjson now "$(date +%s%3N)" \
+            'select(.pid == $pid and .safe == false and $now - .time < 60000) | .crashed = true' "$QS_RUN_DIR/plugin_start.json" 2>/dev/null)" || return 1
+        printf '%s' "$last" > "$QS_RUN_DIR/plugin_start.json"
+    }
+
     stopped_by_signal() {
         case "$1" in
             129|130|143) return 0 ;;
@@ -453,9 +469,14 @@ if [ "$COMMAND" == "start" ]; then
     [ "$USE_VULKAN" = true ] && configure_vulkan
     QS_LOG_RULES="quickshell.dbus.properties.warning=false;quickshell.service.sni.watcher.warning=false"
     [ -n "${QT_LOGGING_RULES:-}" ] && QS_LOG_RULES="${QS_LOG_RULES};${QT_LOGGING_RULES}"
-    QS_START_TIME="$(date +%s)"
-    setsid quickshell --log-rules "$QS_LOG_RULES" -p "$MAIN_QML" 8>&- 9>&- &
-    QS_PID=$!
+
+    launch_shell() {
+        QS_START_TIME="$(date +%s)"
+        setsid quickshell --log-rules "$QS_LOG_RULES" -p "$MAIN_QML" 8>&- 9>&- &
+        QS_PID=$!
+    }
+
+    launch_shell
 
     SWEEP_PID=""
     if [ "$LEGACY_PID_FILE" != "$DAEMON_PID_FILE" ]; then
@@ -463,27 +484,32 @@ if [ "$COMMAND" == "start" ]; then
         SWEEP_PID=$!
     fi
 
-    while kill -0 "$QS_PID" 2>/dev/null; do
-        if [ -z "$SWEEP_PID" ]; then
-            wait "$QS_PID" 2>/dev/null
-            continue
-        fi
-        wait -n "$QS_PID" "$SWEEP_PID" 2>/dev/null
-        kill -0 "$SWEEP_PID" 2>/dev/null && continue
-        SWEEP_PID=""
-        for legacy_pid in $(legacy_daemon_pids); do
-            for child in $(pgrep -P "$legacy_pid"); do
-                kill -TERM -- "-$child" 2>/dev/null
+    while :; do
+        while kill -0 "$QS_PID" 2>/dev/null; do
+            if [ -z "$SWEEP_PID" ]; then
+                wait "$QS_PID" 2>/dev/null
+                continue
+            fi
+            wait -n "$QS_PID" "$SWEEP_PID" 2>/dev/null
+            kill -0 "$SWEEP_PID" 2>/dev/null && continue
+            SWEEP_PID=""
+            for legacy_pid in $(legacy_daemon_pids); do
+                for child in $(pgrep -P "$legacy_pid"); do
+                    kill -TERM -- "-$child" 2>/dev/null
+                done
+                kill -KILL "$legacy_pid" 2>/dev/null
             done
-            kill -KILL "$legacy_pid" 2>/dev/null
+            echo $$ > "$LEGACY_PID_FILE" 2>/dev/null
         done
-        echo $$ > "$LEGACY_PID_FILE" 2>/dev/null
+
+        wait "$QS_PID" 2>/dev/null
+        QS_EXIT=$?
+        plugins_may_crash || break
+        kill -KILL -- "-$QS_PID" 2>/dev/null
+        launch_shell
     done
 
-    wait "$QS_PID" 2>/dev/null
-    QS_EXIT=$?
-
-    if [ "$STOP_REQUESTED" = false ] && [ "$START_COUNTED" = true ] && [ -f "$UPDATE_STATE_DIR/activation.json" ] && within_crash_window; then
+    if [ "$STOP_REQUESTED" = false ] && update_unproven; then
         sleep "${SERPANTINUM_UPDATE_SESSION_GRACE:-2}" &
         wait $!
         if stopped_by_signal "$QS_EXIT" || ! session_is_alive; then

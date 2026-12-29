@@ -1721,7 +1721,8 @@
         "desc": "Ne učitava dodatke, korisno kada ljuska ne radi ispravno",
         "env_notice": "Sigurni način je aktivan putem SERPANTINUM_NO_PLUGINS=1",
         "paused_notice": "Svi dodaci su pauzirani",
-        "reenable": "Ponovno omogući"
+        "reenable": "Ponovno omogući",
+        "crash_notice": "Ljuska se srušila dvaput zaredom, pa su dodaci isključeni dok ih ne uključite ili ponovno ne pokrenete ljusku"
       },
       "problems": "Problemi",
       "revoked_notice": "Nije učitan, ovaj je dodatak opozvan",
@@ -1780,6 +1781,11 @@
         "updated": "Dodatak je ažuriran",
         "updated_many": "Dodaci su ažurirani",
         "reloading": "Ponovno učitavanje ljuske..."
+      },
+      "programs": {
+        "title": "Programi koje koristi",
+        "missing": "nije instalirano",
+        "optional": "neobavezno"
       }
     }
   },
@@ -3469,6 +3475,10 @@
       },
       "unknown": {
         "label": "Nepoznato dopuštenje"
+      },
+      "brightness": {
+        "label": "Svjetlina",
+        "desc": "Pregled i promjena svjetline zaslona"
       }
     },
     "error": {
@@ -3485,7 +3495,8 @@
       "unknownContribution": "Nepodržan prilog: {name}",
       "copyFailed": "Nije moguće pripremiti dodatak za ponovno učitavanje uživo: {error}",
       "revoked": "Uklonjen s tržnice",
-      "partFailed": "{file} nije moguće učitati: {error}"
+      "partFailed": "{file} nije moguće učitati: {error}",
+      "programMissing": "{name} nije instaliran"
     }
   }
 }

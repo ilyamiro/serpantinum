@@ -1721,7 +1721,8 @@
         "desc": "플러그인을 불러오지 않습니다. 셸이 제대로 동작하지 않을 때 유용합니다",
         "env_notice": "SERPANTINUM_NO_PLUGINS=1로 안전 모드가 활성화됨",
         "paused_notice": "모든 플러그인이 일시 중지됨",
-        "reenable": "다시 활성화"
+        "reenable": "다시 활성화",
+        "crash_notice": "셸이 연속으로 두 번 비정상 종료되어 플러그인을 껐습니다. 다시 켜거나 셸을 재시작할 때까지 꺼진 상태로 유지됩니다"
       },
       "problems": "문제",
       "revoked_notice": "불러오지 않음, 이 플러그인은 철회되었습니다",
@@ -1780,6 +1781,11 @@
         "updated": "플러그인이 업데이트됨",
         "updated_many": "플러그인들이 업데이트됨",
         "reloading": "셸 다시 불러오는 중..."
+      },
+      "programs": {
+        "title": "사용하는 프로그램",
+        "missing": "설치되지 않음",
+        "optional": "선택 사항"
       }
     }
   },
@@ -3469,6 +3475,10 @@
       },
       "unknown": {
         "label": "알 수 없는 권한"
+      },
+      "brightness": {
+        "label": "밝기",
+        "desc": "화면 밝기 확인 및 변경"
       }
     },
     "error": {
@@ -3485,7 +3495,8 @@
       "unknownContribution": "지원되지 않는 기여 항목: {name}",
       "copyFailed": "실시간 다시 불러오기를 위해 플러그인을 준비할 수 없습니다: {error}",
       "revoked": "마켓플레이스에서 제거됨",
-      "partFailed": "{file}을(를) 불러오지 못했습니다: {error}"
+      "partFailed": "{file}을(를) 불러오지 못했습니다: {error}",
+      "programMissing": "{name}이(가) 설치되어 있지 않습니다"
     }
   }
 }

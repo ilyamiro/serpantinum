@@ -360,6 +360,8 @@ Item {
             }
         } else if (id.startsWith("open-settings:")) {
             Quickshell.execDetached(["bash", Caching.serpantinumDir + "/scripts/settings.sh", "open", id.substring(14)]);
+        } else if (id.startsWith("plugin:")) {
+            PluginManager.pressNotice(id);
         }
     }
 

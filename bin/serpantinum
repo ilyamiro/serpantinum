@@ -957,10 +957,28 @@ cli_plugin_info() {
         echo "$(t "cli.plugin.label_permissions")"
         cli_plugin_perm_lines "$entry"
     fi
+    cli_plugin_programs "$entry"
     if [ "$(jq -r '(.problems // []) | length' <<< "$entry")" -gt 0 ]; then
         echo "$(t "cli.plugin.label_problems")"
         jq -r '.problems[] | "  \(.field): \(.message)"' <<< "$entry"
     fi
+}
+
+cli_plugin_programs() {
+    local name optional notes
+    [ "$(jq -r '(.manifest.programs // []) | length' <<< "$1")" -gt 0 ] || return 0
+    echo "$(t "guide.plugins.programs.title"):"
+    while IFS=$'\t' read -r name optional; do
+        notes=()
+        [ "$optional" = true ] && notes+=("$(t "guide.plugins.programs.optional")")
+        type -P "$name" >/dev/null || notes+=("$(t "guide.plugins.programs.missing")")
+        if [ ${#notes[@]} -gt 0 ]; then
+            printf -v notes '%s, ' "${notes[@]}"
+            echo "  - $name (${notes%, })"
+        else
+            echo "  - $name"
+        fi
+    done < <(jq -r '.manifest.programs[] | if type == "object" then [.name, .optional == true] else [., false] end | @tsv' <<< "$1")
 }
 
 cli_plugin_ask_yes() {
@@ -1052,6 +1070,7 @@ cli_plugin_install() {
     else
         echo "$(t "cli.plugin.permissions_none")"
     fi
+    cli_plugin_programs "$info"
     echo ""
 
     if [ "$approved" = true ]; then
@@ -1383,24 +1402,22 @@ cli_plugin_new() {
 }
 
 cli_plugin_logs() {
-    local id="" follow=false arg file
+    local id="" arg file shell_log
+    local -a follow=()
     for arg in "$@"; do
         case "$arg" in
-            -f|--follow) follow=true ;;
+            -f|--follow) follow=(-f) ;;
             -*) cli_usage "plugin logs <id> [-f]" ;;
             *) id="$arg" ;;
         esac
     done
     [ -n "$id" ] || cli_usage "plugin logs <id> [-f]"
     file="$QS_LOG_DIR/plugins/$id.log"
-    if [ ! -f "$file" ]; then
+    shell_log="$(quickshell -p "$MAIN_QML" ipc call plugins log "$id" 2>/dev/null)"
+    [ -f "$shell_log" ] || shell_log=""
+    if { [ ! -f "$file" ] && [ -z "$shell_log" ]; } || ! python3 -I "$SERPANTINUM_DIR/scripts/plugin_log.py" "${follow[@]}" "$id" "$file" "$shell_log"; then
         echo "$(t "cli.plugin.no_logs" ID="$id")" >&2
         return 1
-    fi
-    if [ "$follow" = true ]; then
-        tail -n +1 -F "$file" 2>/dev/null | awk '/^[0-9-]+T/ { entry = $0; part = 0 } !seen[entry, part++]++ { print; fflush() }'
-    else
-        cat "$file"
     fi
 }
 

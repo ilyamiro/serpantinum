@@ -1721,7 +1721,8 @@
         "desc": "Não carrega nenhum plugin, útil quando o shell se comporta mal",
         "env_notice": "O modo seguro está ativo via SERPANTINUM_NO_PLUGINS=1",
         "paused_notice": "Todos os plugins estão pausados",
-        "reenable": "Reativar"
+        "reenable": "Reativar",
+        "crash_notice": "O shell travou duas vezes seguidas, então os plugins ficam desativados até você ativá-los ou reiniciar o shell"
       },
       "problems": "Problemas",
       "revoked_notice": "Não carregado, este plugin foi revogado",
@@ -1780,6 +1781,11 @@
         "updated": "Plugin atualizado",
         "updated_many": "Plugins atualizados",
         "reloading": "Recarregando o shell..."
+      },
+      "programs": {
+        "title": "Programas que usa",
+        "missing": "não instalado",
+        "optional": "opcional"
       }
     }
   },
@@ -3469,6 +3475,10 @@
       },
       "unknown": {
         "label": "Permissão desconhecida"
+      },
+      "brightness": {
+        "label": "Brilho",
+        "desc": "Ver e alterar o brilho da tela"
       }
     },
     "error": {
@@ -3485,7 +3495,8 @@
       "unknownContribution": "Contribuição não suportada: {name}",
       "copyFailed": "Não foi possível preparar o plugin para o recarregamento ao vivo: {error}",
       "revoked": "Removido do mercado",
-      "partFailed": "Não foi possível carregar {file}: {error}"
+      "partFailed": "Não foi possível carregar {file}: {error}",
+      "programMissing": "{name} não está instalado"
     }
   }
 }

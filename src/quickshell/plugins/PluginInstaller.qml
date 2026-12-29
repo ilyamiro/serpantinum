@@ -2,6 +2,7 @@ pragma Singleton
 
 import QtQuick
 import "../"
+import "PluginUtil.js" as Util
 
 QtObject {
     id: root
@@ -10,6 +11,7 @@ QtObject {
     property string popupId: ""
     property string popupState: "loading"
     property var detail: null
+    property var missing: []
     property string error: ""
 
     property int _request: 0
@@ -36,8 +38,12 @@ QtObject {
             } else if (result.validation && result.validation.ok === false) {
                 root._fail((result.validation.errors || []).map(e => e.message).join("\n"));
             } else {
-                root.detail = result;
-                root.popupState = "ready";
+                PluginManager.missingPrograms(Util.programs(result.manifest).map(p => p.name), missing => {
+                    if (request !== root._request) return;
+                    root.missing = missing;
+                    root.detail = result;
+                    root.popupState = "ready";
+                });
             }
         });
         return true;

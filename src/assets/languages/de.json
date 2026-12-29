@@ -1722,7 +1722,8 @@
         "desc": "Keine Plugins laden, nützlich wenn sich die Shell seltsam verhält",
         "env_notice": "Abgesicherter Modus ist über SERPANTINUM_NO_PLUGINS=1 aktiv",
         "paused_notice": "Alle Plugins sind pausiert",
-        "reenable": "Wieder aktivieren"
+        "reenable": "Wieder aktivieren",
+        "crash_notice": "Die Shell ist zweimal hintereinander abgestürzt. Plugins bleiben aus, bis du sie einschaltest oder die Shell neu startest"
       },
       "problems": "Probleme",
       "revoked_notice": "Nicht geladen, dieses Plugin wurde widerrufen",
@@ -1781,6 +1782,11 @@
         "updated": "Plugin aktualisiert",
         "updated_many": "Plugins aktualisiert",
         "reloading": "Shell wird neu geladen..."
+      },
+      "programs": {
+        "title": "Verwendete Programme",
+        "missing": "nicht installiert",
+        "optional": "optional"
       }
     }
   },
@@ -3470,6 +3476,10 @@
       },
       "unknown": {
         "label": "Unbekannte Berechtigung"
+      },
+      "brightness": {
+        "label": "Helligkeit",
+        "desc": "Die Bildschirmhelligkeit sehen und ändern"
       }
     },
     "error": {
@@ -3486,7 +3496,8 @@
       "unknownContribution": "Nicht unterstützter Beitrag: {name}",
       "copyFailed": "Das Plugin konnte nicht für das Live-Neuladen vorbereitet werden: {error}",
       "revoked": "Aus dem Marktplatz entfernt",
-      "partFailed": "{file} konnte nicht geladen werden: {error}"
+      "partFailed": "{file} konnte nicht geladen werden: {error}",
+      "programMissing": "{name} ist nicht installiert"
     }
   }
 }

@@ -15,7 +15,7 @@ emit() {
     local dir="$1" entry="$2" real
     real="$(realpath "$dir" 2>/dev/null)" || real="$dir"
     local manifest_file="$dir/serpantinum-plugin.json"
-    local manifest=null error="" catalogue=null i18n id root preview="" file
+    local manifest=null error="" catalogue=null i18n id root preview="" file missing=() program
     if [ -f "$manifest_file" ]; then
         if ! manifest="$(jq -ce 'if type == "object" then . else error("not an object") end' "$manifest_file" 2>/dev/null)"; then
             manifest=null
@@ -28,6 +28,11 @@ emit() {
         { read -r id; read -r i18n; } < <(jq -r '(.id, .i18n) | strings // ""' <<< "$manifest")
         if [[ "$id" =~ ^[a-z0-9-]+(\.[a-z0-9-]+)+$ ]]; then
             for root in "${storage[@]}"; do mkdir -p "$root/$id"; done
+        fi
+        if [[ "$manifest" == *'"programs"'* ]]; then
+            while IFS= read -r program; do
+                type -P "$program" >/dev/null || missing+=("$program")
+            done < <(jq -r '.programs | arrays[] | if type == "object" then .name else . end | strings' <<< "$manifest")
         fi
         case "$i18n" in
             ""|/*|*..*) ;;
@@ -48,7 +53,8 @@ emit() {
         --argjson entry "$entry" \
         --arg error "$error" \
         --arg preview "$preview" \
-        '$entry + {dir: $dir, realDir: $real, manifest: input, error: $error, preview: $preview, catalogue: input}'
+        '$entry + {dir: $dir, realDir: $real, manifest: input, error: $error, preview: $preview, catalogue: input, missing: $ARGS.positional}' \
+        --args -- "${missing[@]}"
 }
 
 {

@@ -17,15 +17,21 @@ Singleton {
 
     readonly property int apiVersion: 1
     readonly property bool safeMode: Quickshell.env("SERPANTINUM_NO_PLUGINS") === "1"
-    readonly property bool globallyDisabled: safeMode || _cfg().disabled === true
+    readonly property bool globallyDisabled: safeMode || afterCrash || _cfg().disabled === true
     readonly property var plugins: _plugins
     readonly property bool busy: _busy
     readonly property string lastError: _lastError
     readonly property var updates: _updates
+    readonly property ShellApi shellApi: ShellApi {
+        version: root._version
+        used: root._revision > 0
+    }
+    readonly property string shellLog: Caching.xdgRuntimeDir + "/quickshell/by-id/" + Quickshell.instanceId + "/log.log"
     readonly property string registrySource: Quickshell.env("SERPANTINUM_PLUGIN_REGISTRY") ? Quickshell.env("SERPANTINUM_PLUGIN_REGISTRY") : "https://raw.githubusercontent.com/ilyamiro/serpantinum-plugins/HEAD/registry.json"
 
     signal operationFinished(string op, string id, bool ok, string message)
 
+    property bool afterCrash: false
     property var windowsHost: null
     property var popupHost: null
     property var popupAnchor: null
@@ -49,6 +55,9 @@ Singleton {
     property bool _rediscover: false
     property bool _discovered: false
     property var _reloadNote: null
+    property int _crashes: 0
+    property bool _startMarked: false
+    property bool _crashNotice: false
     property string _widgetPlacesSig: ""
     property string _updateError: ""
     property bool _reconciling: false
@@ -83,8 +92,27 @@ Singleton {
 
     function start() {
         if (_started) return;
+        _readLastStart();
         _started = true;
         discover();
+    }
+
+    function _readLastStart() {
+        let last = null;
+        try { last = JSON.parse(startFile.text()); } catch (e) { return; }
+        let same = last.instance === Quickshell.instanceId;
+        let crashed = !same && (last.crashed === true || last.pid === Quickshell.processId);
+        if (!same && !crashed) return;
+        if (Date.now() - last.time < 60000) _crashes = last.crashes + (crashed ? 1 : 0);
+        afterCrash = last.safe || _crashes > 1;
+        if (!afterCrash) return;
+        _crashNotice = !last.safe;
+        _markStart();
+    }
+
+    function _markStart() {
+        _startMarked = true;
+        startFile.setText(JSON.stringify({ "instance": Quickshell.instanceId, "pid": Quickshell.processId, "time": Date.now(), "crashes": _crashes, "safe": afterCrash }));
     }
 
     function stop() {
@@ -186,9 +214,17 @@ Singleton {
     }
 
     function openLog(id) {
-        let path = Caching.logDir + "/plugins/" + id + ".log";
+        let path = Caching.logDir + "/plugins/" + id;
         if (_loaded[id]) _loaded[id].ctx.flushLog();
-        Quickshell.execDetached(["xdg-open", path]);
+        Quickshell.execDetached(["bash", "-c", 'python3 -I "$1" "$2" "$3.log" "$4" > "$3.txt"; xdg-open "$3.txt"', "_", Caching.serpantinumDir + "/scripts/plugin_log.py", id, path, shellLog]);
+    }
+
+    function pressNotice(action) {
+        Object.keys(_loaded).some(id => _loaded[id].ctx.pressNotice(action));
+    }
+
+    function missingPrograms(names, cb) {
+        _run(["bash", "-c", 'for name; do type -P "$name" >/dev/null || echo "$name"; done', "_"].concat(names), (code, out) => cb(out.split("\n")));
     }
 
     function windowAction(pluginId, win, action) {
@@ -258,6 +294,12 @@ Singleton {
     }
 
     function setGloballyDisabled(disabled) {
+        if (!disabled && afterCrash) {
+            _crashes = 0;
+            _startMarked = false;
+            afterCrash = false;
+            _reconcile();
+        }
         _writePlugins(all => { all.disabled = !!disabled; });
     }
 
@@ -319,6 +361,7 @@ Singleton {
             "preview": item.preview ? Util.fileUrl(item.dir + "/" + item.preview) : "",
             "manifest": manifest,
             "catalogue": item.catalogue || null,
+            "missing": Util.toArray(item.missing),
             "problems": result.problems,
             "blocking": result.blocking,
             "contributes": result.contributes
@@ -632,6 +675,8 @@ Singleton {
                 "description": known ? I18n.t(known.descKey, known.desc) : pid
             });
         }
+        let programs = Util.programs(m).map(p => Object.assign(p, { "installed": entry.missing.indexOf(p.name) < 0 }));
+        let missing = programs.filter(p => !p.optional && !p.installed).map(p => _msg("plugins.problem.programMissing", "{name} is not installed", { "name": p.name }));
         let ipcNames = ctx ? ipcMethods(ctx) : [];
         let c = entry.contributes;
         return {
@@ -652,8 +697,9 @@ Singleton {
             "preview": entry.preview,
             "enabled": _isEnabled(id),
             "loaded": !!rec,
-            "problems": entry.problems.concat(_runtimeProblems[id] || []),
+            "problems": entry.problems.concat(missing, _runtimeProblems[id] || []),
             "permissions": perms,
+            "programs": programs,
             "contributions": {
                 "barModules": c.barModules.map(x => _resolveText(entry, ctx, x.name, x.id)),
                 "widgets": c.widgets.map(x => _resolveText(entry, ctx, x.name, x.id)),
@@ -922,6 +968,7 @@ Singleton {
             console.warn("[plugins] context failed to load: " + _ctxComponent.errorString());
             return;
         }
+        if (!_startMarked) _markStart();
         let ctx = _ctxComponent.createObject(host, {
             "pluginId": id,
             "manifest": entry.manifest,
@@ -1549,6 +1596,15 @@ Singleton {
         printErrors: false
     }
 
+    FileView {
+        id: startFile
+        path: Caching.runDir + "/plugin_start.json"
+        preload: false
+        blockLoading: true
+        blockWrites: true
+        printErrors: false
+    }
+
     Connections {
         target: Config
         function onRawSettingsChanged() {
@@ -1564,7 +1620,11 @@ Singleton {
 
     Connections {
         target: NotificationManager
-        function onIsStartupChanged() { root._finishReload(); }
+        function onIsStartupChanged() {
+            root._finishReload();
+            if (root._crashNotice) ShellRouter.open("guide", "plugins");
+            root._crashNotice = false;
+        }
     }
 
     Connections {

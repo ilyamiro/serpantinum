@@ -5,6 +5,7 @@ import QtQuick.Layouts
 import "../../"
 import "../../reusables"
 import "../../reusables/guide"
+import "../../plugins/PluginUtil.js" as Util
 
 Rectangle {
     id: root
@@ -314,6 +315,13 @@ Rectangle {
                     }
                 }
             }
+        }
+
+        DetailRow {
+            visible: root.info !== null && root.info.programs.length > 0
+            icon: "󰆍"
+            title: I18n.t("guide.plugins.programs.title", "Programs it uses")
+            description: root.info ? Util.programText(root.info.programs, I18n.t("guide.plugins.programs.optional", "optional"), I18n.t("guide.plugins.programs.missing", "not installed")) : ""
         }
 
         SectionHeader {

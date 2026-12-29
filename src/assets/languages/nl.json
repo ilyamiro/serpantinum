@@ -1721,7 +1721,8 @@
         "desc": "Laad geen plug-ins, handig als de shell zich vreemd gedraagt",
         "env_notice": "Veilige modus is actief via SERPANTINUM_NO_PLUGINS=1",
         "paused_notice": "Alle plug-ins zijn gepauzeerd",
-        "reenable": "Opnieuw inschakelen"
+        "reenable": "Opnieuw inschakelen",
+        "crash_notice": "De shell is twee keer achter elkaar gecrasht, dus plug-ins blijven uit totdat je ze aanzet of de shell herstart"
       },
       "problems": "Problemen",
       "revoked_notice": "Niet geladen, deze plug-in is ingetrokken",
@@ -1780,6 +1781,11 @@
         "updated": "Plug-in bijgewerkt",
         "updated_many": "Plug-ins bijgewerkt",
         "reloading": "Shell herladen..."
+      },
+      "programs": {
+        "title": "Gebruikte programma's",
+        "missing": "niet geïnstalleerd",
+        "optional": "optioneel"
       }
     }
   },
@@ -3469,6 +3475,10 @@
       },
       "unknown": {
         "label": "Onbekend recht"
+      },
+      "brightness": {
+        "label": "Helderheid",
+        "desc": "De schermhelderheid zien en wijzigen"
       }
     },
     "error": {
@@ -3485,7 +3495,8 @@
       "unknownContribution": "Niet-ondersteunde bijdrage: {name}",
       "copyFailed": "De plug-in kon niet worden voorbereid voor live herladen: {error}",
       "revoked": "Uit de marktplaats verwijderd",
-      "partFailed": "{file} kon niet worden geladen: {error}"
+      "partFailed": "{file} kon niet worden geladen: {error}",
+      "programMissing": "{name} is niet geïnstalleerd"
     }
   }
 }

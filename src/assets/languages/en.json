@@ -1721,7 +1721,8 @@
         "desc": "Load no plugins, useful when the shell misbehaves",
         "env_notice": "Safe mode is active via SERPANTINUM_NO_PLUGINS=1",
         "paused_notice": "All plugins are paused",
-        "reenable": "Re-enable"
+        "reenable": "Re-enable",
+        "crash_notice": "The shell crashed twice in a row, so plugins are off until you turn them on or restart the shell"
       },
       "problems": "Problems",
       "revoked_notice": "Not loaded, this plugin was revoked",
@@ -1780,6 +1781,11 @@
         "updated": "Plugin updated",
         "updated_many": "Plugins updated",
         "reloading": "Reloading the shell..."
+      },
+      "programs": {
+        "title": "Programs it uses",
+        "missing": "not installed",
+        "optional": "optional"
       }
     }
   },
@@ -3469,6 +3475,10 @@
       },
       "unknown": {
         "label": "Unknown permission"
+      },
+      "brightness": {
+        "label": "Brightness",
+        "desc": "See and change the screen brightness"
       }
     },
     "error": {
@@ -3485,7 +3495,8 @@
       "unknownContribution": "Unsupported contribution: {name}",
       "copyFailed": "Could not prepare the plugin for live reload: {error}",
       "revoked": "Removed from the marketplace",
-      "partFailed": "{file} failed to load: {error}"
+      "partFailed": "{file} failed to load: {error}",
+      "programMissing": "{name} is not installed"
     }
   }
 }
