@@ -215,7 +215,7 @@ HostedPanel {
         if (rawCol) {
             var c = String(rawCol).trim();
             var match = c.match(/^(#[0-9a-fA-F]{6})/);
-            if (match) return match[1];
+            if (match && !ThemeBackend.liquidGlass && Math.abs(Qt.color(match[1]).hslLightness - ThemeBackend.base.hslLightness) > 0.5) return match[1];
         }
         return ThemeBackend.text || "#cdd6f4";
     }
