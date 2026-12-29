@@ -315,13 +315,13 @@ fi
 printf -v NOW_TS '%(%s)T' -1
 DEVICE_CACHE_OK=false
 DEV_ICON="󰓃"
-DEV_NAME="Speaker"
+DEV_NAME=""
 
 if [ -s "$DEVICE_CACHE" ]; then
     IFS=$'\t' read -r CACHE_TS C_ICON C_NAME < "$DEVICE_CACHE"
     if [[ "$CACHE_TS" =~ ^[0-9]+$ ]] && [ $((NOW_TS - CACHE_TS)) -lt 5 ]; then
         DEV_ICON="${C_ICON:-󰓃}"
-        DEV_NAME="${C_NAME:-Speaker}"
+        DEV_NAME="$C_NAME"
         DEVICE_CACHE_OK=true
     fi
 fi
@@ -347,7 +347,7 @@ if ! $DEVICE_CACHE_OK; then
     elif [[ "$NODE_NAME" == *"usb"* ]]; then
         DEV_NAME="USB Audio"
     elif [[ "$NODE_NAME" == *"pci"* ]]; then
-        DEV_NAME="Speaker"
+        DEV_NAME=""
     elif [ -n "$NODE_DESC" ]; then
         DEV_NAME="$NODE_DESC"
     fi

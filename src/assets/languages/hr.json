@@ -319,7 +319,8 @@
         "popup_title": "Pojedinosti lokacije",
         "latitude": "Zemljopisna širina",
         "longitude": "Zemljopisna dužina",
-        "apply": "Primijeni"
+        "apply": "Primijeni",
+        "auto_detect": "Otkrij automatski"
       },
       "weatherinterval": {
         "title": "Interval dohvaćanja vremenske prognoze",
@@ -2025,7 +2026,10 @@
     "searching_lyrics": "Traženje tekstova pjesama...",
     "no_lyrics": "Nije pronađen tekst pjesme",
     "select_local_file": "Odaberi lokalnu datoteku",
-    "lyrics": "Tekst pjesme"
+    "lyrics": "Tekst pjesme",
+    "unknown_track": "Nepoznata pjesma",
+    "bluetooth_audio": "Bluetooth zvuk",
+    "usb_audio": "USB zvuk"
   },
   "network": {
     "tabs": {
@@ -2288,7 +2292,8 @@
       "discharging": "Pražnjenje",
       "left_time": "Preostalo je {hours} h {mins} min",
       "until_full": "do punjenja",
-      "remaining": "preostalo"
+      "remaining": "preostalo",
+      "not_found": "Baterija nije pronađena"
     },
     "actions": {
       "system_name": "Sustav",
@@ -2306,7 +2311,10 @@
       "outputs": "Izlazi",
       "inputs": "Ulazi",
       "streams": "Tokovi"
-    }
+    },
+    "unknown_device": "Nepoznat uređaj",
+    "unknown_app": "Nepoznata aplikacija",
+    "audio_stream": "Zvučni tok"
   },
   "wallpaper": {
     "notifications": {
@@ -2610,8 +2618,8 @@
     "error_unknown_language": "Pogreška: nepoznat jezik '{CODE}'.",
     "update_available": "Dostupno je ažuriranje: {LOCAL} -> {REMOTE}",
     "up_to_date": "Serpantinum je ažuriran ({VERSION}).",
-    "state_on": "on",
-    "state_off": "off",
+    "state_on": "uključeno",
+    "state_off": "isključeno",
     "error_unknown_theme": "Pogreška: nepoznata tema '{NAME}'.",
     "error_no_wallpapers": "Pogreška: u direktoriju pozadina nisu pronađene pozadine.",
     "error_file_not_found": "Pogreška: datoteka nije pronađena: {PATH}",

@@ -119,7 +119,7 @@ HostedPanel {
     property string localGrad: ""
     property string localTextColor: ""
     property string localDeviceIcon: "󰓃"
-    property string localDeviceName: "Speaker"
+    property string localDeviceName: ""
     property string localFetchArtUrl: ""
 
     Process {
@@ -154,7 +154,7 @@ HostedPanel {
                             root.localTextColor = d.textColor || "#cdd6f4";
                         }
                         root.localDeviceIcon = d.deviceIcon || "󰓃";
-                        root.localDeviceName = d.deviceName || "Speaker";
+                        root.localDeviceName = d.deviceName || "";
                     } catch (e) { console.warn("MusicPlayerState: parsing player art data failed", e); }
                 }
             }
@@ -189,7 +189,7 @@ HostedPanel {
     property string activeGrad: (targetPlayer && targetPlayer === MprisController.activePlayer) ? MprisController.grad : localGrad
     property string activeTextColor: (targetPlayer && targetPlayer === MprisController.activePlayer) ? MprisController.textColor : (localTextColor || "#cdd6f4")
     property string activeDeviceIcon: (targetPlayer && targetPlayer === MprisController.activePlayer) ? MprisController.deviceIcon : localDeviceIcon
-    property string activeDeviceName: (targetPlayer && targetPlayer === MprisController.activePlayer) ? MprisController.deviceName : localDeviceName
+    property string activeDeviceName: MprisController.deviceName || localDeviceName
 
     property var borderColors: {
         var defaultColors = [ThemeBackend.mauve || "#cba6f7", ThemeBackend.blue || "#89b4fa", ThemeBackend.red || "#f38ba8", ThemeBackend.mauve || "#cba6f7"];

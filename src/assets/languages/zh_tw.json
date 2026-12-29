@@ -319,7 +319,8 @@
         "popup_title": "位置詳細資訊",
         "latitude": "緯度",
         "longitude": "經度",
-        "apply": "套用"
+        "apply": "套用",
+        "auto_detect": "自動偵測"
       },
       "weatherinterval": {
         "title": "天氣輪詢間隔",
@@ -871,14 +872,14 @@
       },
       "media": {
         "info_mode": {
-          "title": "Secondary info",
-          "desc": "Choose whether to show the song duration or its author",
-          "duration": "Duration",
-          "author": "Author"
+          "title": "次要資訊",
+          "desc": "選擇顯示歌曲長度或演出者",
+          "duration": "長度",
+          "author": "演出者"
         },
         "width": {
-          "title": "Width",
-          "desc": "Width of the song title area"
+          "title": "寬度",
+          "desc": "歌曲標題區域的寬度"
         },
         "show_icon": {
           "title": "顯示圖示",
@@ -894,7 +895,7 @@
         },
         "preview": {
           "title": "歌曲標題",
-          "author": "Song author"
+          "author": "歌曲演出者"
         },
         "style": {
           "title": "媒體樣式",
@@ -1546,7 +1547,7 @@
         "workspace": "僅作用中工作區"
       },
       "window_menu": {
-        "untitled": "Untitled",
+        "untitled": "無標題",
         "new_window": "新增視窗",
         "pin": "固定到 Dock",
         "unpin": "從 Dock 取消固定"
@@ -2025,7 +2026,10 @@
       "off": "關閉",
       "balanced": "平衡",
       "night": "夜間"
-    }
+    },
+    "unknown_track": "未知曲目",
+    "bluetooth_audio": "藍牙音訊",
+    "usb_audio": "USB 音訊"
   },
   "network": {
     "tabs": {
@@ -2288,7 +2292,8 @@
       "discharging": "放電中",
       "left_time": "剩餘 {hours}小時 {mins}分鐘",
       "until_full": "直到充滿",
-      "remaining": "剩餘"
+      "remaining": "剩餘",
+      "not_found": "找不到電池"
     },
     "actions": {
       "system_name": "系統",
@@ -2306,7 +2311,10 @@
       "outputs": "輸出",
       "inputs": "輸入",
       "streams": "串流"
-    }
+    },
+    "unknown_device": "未知裝置",
+    "unknown_app": "未知應用程式",
+    "audio_stream": "音訊串流"
   },
   "wallpaper": {
     "notifications": {
@@ -2466,7 +2474,7 @@
       "material": "Material",
       "materialAnalog": "Material 類比",
       "lockscreen": "鎖定畫面",
-      "stretched": "Stretched",
+      "stretched": "延展",
       "lumen": "Lumen",
       "lyrics": "歌詞",
       "simpleLyrics": "簡約歌詞",

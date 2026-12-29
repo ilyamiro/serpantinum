@@ -319,7 +319,8 @@
         "popup_title": "Detalles de ubicación",
         "latitude": "Latitud",
         "longitude": "Longitud",
-        "apply": "Aplicar"
+        "apply": "Aplicar",
+        "auto_detect": "Detectar"
       },
       "weatherinterval": {
         "title": "Intervalo de actualización del clima",
@@ -871,14 +872,14 @@
       },
       "media": {
         "info_mode": {
-          "title": "Secondary info",
-          "desc": "Choose whether to show the song duration or its author",
-          "duration": "Duration",
-          "author": "Author"
+          "title": "Información secundaria",
+          "desc": "Elige si se muestra la duración de la canción o su autor",
+          "duration": "Duración",
+          "author": "Autor"
         },
         "width": {
-          "title": "Width",
-          "desc": "Width of the song title area"
+          "title": "Ancho",
+          "desc": "Ancho del área del título de la canción"
         },
         "show_icon": {
           "title": "Mostrar icono",
@@ -894,7 +895,7 @@
         },
         "preview": {
           "title": "Título de la canción",
-          "author": "Song author"
+          "author": "Autor de la canción"
         },
         "style": {
           "title": "Estilo de multimedia",
@@ -1547,7 +1548,7 @@
         "workspace": "Solo espacio de trabajo activo"
       },
       "window_menu": {
-        "untitled": "Untitled",
+        "untitled": "Sin título",
         "new_window": "Nueva ventana",
         "pin": "Anclar al dock",
         "unpin": "Desanclar del dock"
@@ -2026,7 +2027,10 @@
     "searching_lyrics": "Buscando letra...",
     "no_lyrics": "No se encontró la letra",
     "select_local_file": "Seleccionar un archivo local",
-    "lyrics": "Letra"
+    "lyrics": "Letra",
+    "unknown_track": "Pista desconocida",
+    "bluetooth_audio": "Audio Bluetooth",
+    "usb_audio": "Audio USB"
   },
   "network": {
     "tabs": {
@@ -2289,7 +2293,8 @@
       "discharging": "Descargando",
       "left_time": "Quedan {hours}h {mins}m",
       "until_full": "hasta carga completa",
-      "remaining": "restante"
+      "remaining": "restante",
+      "not_found": "No se encontró ninguna batería"
     },
     "actions": {
       "system_name": "Sistema",
@@ -2307,7 +2312,10 @@
       "outputs": "Salidas",
       "inputs": "Entradas",
       "streams": "Transmisiones"
-    }
+    },
+    "unknown_device": "Dispositivo desconocido",
+    "unknown_app": "Aplicación desconocida",
+    "audio_stream": "Flujo de audio"
   },
   "wallpaper": {
     "notifications": {

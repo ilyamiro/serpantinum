@@ -319,7 +319,8 @@
         "popup_title": "Параметры местоположения",
         "latitude": "Широта",
         "longitude": "Долгота",
-        "apply": "Применить"
+        "apply": "Применить",
+        "auto_detect": "Определить"
       },
       "weatherinterval": {
         "title": "Интервал обновления погоды",
@@ -1527,7 +1528,7 @@
         "desc": "Скрывать док только при открытых окнах, оставлять на рабочем столе"
       },
       "window_menu": {
-        "untitled": "Untitled",
+        "untitled": "Без названия",
         "new_window": "Новое окно",
         "pin": "Закрепить в доке",
         "unpin": "Открепить от дока"
@@ -2026,7 +2027,10 @@
     "searching_lyrics": "Поиск текста...",
     "no_lyrics": "Текст не найден",
     "select_local_file": "Выбрать локальный файл",
-    "lyrics": "Текст песни"
+    "lyrics": "Текст песни",
+    "unknown_track": "Неизвестный трек",
+    "bluetooth_audio": "Bluetooth-аудио",
+    "usb_audio": "USB-аудио"
   },
   "network": {
     "tabs": {
@@ -2289,7 +2293,8 @@
       "discharging": "Разряжается",
       "left_time": "Осталось {hours}ч {mins}м",
       "until_full": "до полной зарядки",
-      "remaining": "осталось"
+      "remaining": "осталось",
+      "not_found": "Батарея не найдена"
     },
     "actions": {
       "system_name": "Система",
@@ -2307,7 +2312,10 @@
       "outputs": "Выходы",
       "inputs": "Входы",
       "streams": "Потоки"
-    }
+    },
+    "unknown_device": "Неизвестное устройство",
+    "unknown_app": "Неизвестное приложение",
+    "audio_stream": "Аудиопоток"
   },
   "wallpaper": {
     "notifications": {

@@ -319,7 +319,8 @@
         "popup_title": "स्थान विवरण",
         "latitude": "अक्षांश",
         "longitude": "देशांतर",
-        "apply": "लागू करें"
+        "apply": "लागू करें",
+        "auto_detect": "अपने आप पता करें"
       },
       "weatherinterval": {
         "title": "मौसम पोलिंग अंतराल",
@@ -871,14 +872,14 @@
       },
       "media": {
         "info_mode": {
-          "title": "Secondary info",
-          "desc": "Choose whether to show the song duration or its author",
-          "duration": "Duration",
-          "author": "Author"
+          "title": "अतिरिक्त जानकारी",
+          "desc": "चुनें कि गाने की अवधि दिखानी है या उसका कलाकार",
+          "duration": "अवधि",
+          "author": "कलाकार"
         },
         "width": {
-          "title": "Width",
-          "desc": "Width of the song title area"
+          "title": "चौड़ाई",
+          "desc": "गाने के शीर्षक वाले हिस्से की चौड़ाई"
         },
         "show_icon": {
           "title": "आइकन दिखाएं",
@@ -894,7 +895,7 @@
         },
         "preview": {
           "title": "गाने का शीर्षक",
-          "author": "Song author"
+          "author": "गाने का कलाकार"
         },
         "style": {
           "title": "मीडिया शैली",
@@ -1546,7 +1547,7 @@
         "workspace": "केवल सक्रिय कार्यक्षेत्र"
       },
       "window_menu": {
-        "untitled": "Untitled",
+        "untitled": "बिना शीर्षक",
         "new_window": "नई विंडो",
         "pin": "डॉक में पिन करें",
         "unpin": "डॉक से अनपिन करें"
@@ -2025,7 +2026,10 @@
       "off": "बंद",
       "balanced": "संतुलित",
       "night": "रात्रि"
-    }
+    },
+    "unknown_track": "अज्ञात ट्रैक",
+    "bluetooth_audio": "ब्लूटूथ ऑडियो",
+    "usb_audio": "USB ऑडियो"
   },
   "network": {
     "tabs": {
@@ -2288,7 +2292,8 @@
       "discharging": "डिस्चार्ज हो रही है",
       "left_time": "{hours}घं {mins}मि शेष",
       "until_full": "फुल चार्ज होने तक",
-      "remaining": "बाकी"
+      "remaining": "बाकी",
+      "not_found": "कोई बैटरी नहीं मिली"
     },
     "actions": {
       "system_name": "सिस्टम",
@@ -2306,7 +2311,10 @@
       "outputs": "आउटपुट",
       "inputs": "इनपुट",
       "streams": "स्ट्रीम्स"
-    }
+    },
+    "unknown_device": "अज्ञात डिवाइस",
+    "unknown_app": "अज्ञात ऐप",
+    "audio_stream": "ऑडियो स्ट्रीम"
   },
   "wallpaper": {
     "notifications": {
@@ -2465,8 +2473,8 @@
       "default": "डिफ़ॉल्ट",
       "material": "मटीरियल",
       "materialAnalog": "मटीरियल एनालॉग",
-      "lockscreen": "Lockscreen",
-      "stretched": "Stretched",
+      "lockscreen": "लॉक स्क्रीन",
+      "stretched": "फैला हुआ",
       "lumen": "ल्यूमेन",
       "lyrics": "बोल",
       "simpleLyrics": "सरल बोल",

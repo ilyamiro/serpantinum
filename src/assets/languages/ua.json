@@ -319,7 +319,8 @@
         "popup_title": "Параметри місцезнаходження",
         "latitude": "Широта",
         "longitude": "Довгота",
-        "apply": "Застосувати"
+        "apply": "Застосувати",
+        "auto_detect": "Визначити"
       },
       "weatherinterval": {
         "title": "Інтервал оновлення погоди",
@@ -871,14 +872,14 @@
       },
       "media": {
         "info_mode": {
-          "title": "Secondary info",
-          "desc": "Choose whether to show the song duration or its author",
-          "duration": "Duration",
-          "author": "Author"
+          "title": "Додаткова інформація",
+          "desc": "Виберіть, що показувати: тривалість пісні чи її автора",
+          "duration": "Тривалість",
+          "author": "Автор"
         },
         "width": {
-          "title": "Width",
-          "desc": "Width of the song title area"
+          "title": "Ширина",
+          "desc": "Ширина області назви пісні"
         },
         "show_icon": {
           "title": "Показувати іконку",
@@ -894,7 +895,7 @@
         },
         "preview": {
           "title": "Назва треку",
-          "author": "Song author"
+          "author": "Автор пісні"
         },
         "style": {
           "title": "Стиль медіа",
@@ -1543,7 +1544,7 @@
         "workspace": "Лише активний робочий простір"
       },
       "window_menu": {
-        "untitled": "Untitled",
+        "untitled": "Без назви",
         "new_window": "Нове вікно",
         "pin": "Закріпити в доці",
         "unpin": "Відкріпити від дока"
@@ -2026,7 +2027,10 @@
     "searching_lyrics": "Пошук тексту...",
     "no_lyrics": "Текст не знайдено",
     "select_local_file": "Вибрати локальний файл",
-    "lyrics": "Текст пісні"
+    "lyrics": "Текст пісні",
+    "unknown_track": "Невідомий трек",
+    "bluetooth_audio": "Bluetooth-аудіо",
+    "usb_audio": "USB-аудіо"
   },
   "network": {
     "tabs": {
@@ -2289,7 +2293,8 @@
       "discharging": "Розряджається",
       "left_time": "Залишилось {hours}год {mins}хв",
       "until_full": "до повного заряду",
-      "remaining": "залишилось"
+      "remaining": "залишилось",
+      "not_found": "Батарею не знайдено"
     },
     "actions": {
       "system_name": "Система",
@@ -2307,7 +2312,10 @@
       "outputs": "Виходи",
       "inputs": "Входи",
       "streams": "Потоки"
-    }
+    },
+    "unknown_device": "Невідомий пристрій",
+    "unknown_app": "Невідомий застосунок",
+    "audio_stream": "Аудіопотік"
   },
   "wallpaper": {
     "notifications": {

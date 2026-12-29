@@ -235,7 +235,10 @@
       "off": "オフ",
       "balanced": "バランス",
       "night": "ナイト"
-    }
+    },
+    "unknown_track": "不明な曲",
+    "bluetooth_audio": "Bluetooth オーディオ",
+    "usb_audio": "USB オーディオ"
   },
   "network": {
     "tabs": {
@@ -498,7 +501,8 @@
       "discharging": "放電中",
       "left_time": "残り {hours}時間{mins}分",
       "until_full": "満充電まで",
-      "remaining": "残り"
+      "remaining": "残り",
+      "not_found": "バッテリーが見つかりません"
     },
     "actions": {
       "system_name": "システム",
@@ -516,7 +520,10 @@
       "outputs": "出力",
       "inputs": "入力",
       "streams": "ストリーム"
-    }
+    },
+    "unknown_device": "不明なデバイス",
+    "unknown_app": "不明なアプリ",
+    "audio_stream": "オーディオストリーム"
   },
   "wallpaper": {
     "notifications": {
@@ -676,7 +683,7 @@
       "material": "マテリアル",
       "materialAnalog": "マテリアルアナログ",
       "lockscreen": "ロック画面",
-      "stretched": "Stretched",
+      "stretched": "ワイド",
       "lumen": "ルーメン",
       "lyrics": "歌詞",
       "simpleLyrics": "シンプル歌詞",
@@ -1453,7 +1460,7 @@
       "title": "Serpantinum",
       "loading": "読み込み中...",
       "unknown": "不明",
-      "version_by": "v{version} • by {author}",
+      "version_by": "v{version} • 作者: {author}",
       "hardware": {
         "device_name": "デバイス名",
         "processor": "プロセッサ",
@@ -1717,7 +1724,7 @@
       }
     },
     "welcome": {
-      "by_author": "by @{author}",
+      "by_author": "作者: @{author}",
       "about": "概要",
       "start_tutorial": "チュートリアルを開始",
       "plugins": {
@@ -1768,7 +1775,8 @@
         "popup_title": "位置情報の詳細",
         "latitude": "緯度",
         "longitude": "経度",
-        "apply": "適用"
+        "apply": "適用",
+        "auto_detect": "自動検出"
       },
       "weatherinterval": {
         "title": "天気の更新間隔",
@@ -2320,14 +2328,14 @@
       },
       "media": {
         "info_mode": {
-          "title": "Secondary info",
-          "desc": "Choose whether to show the song duration or its author",
-          "duration": "Duration",
-          "author": "Author"
+          "title": "補助情報",
+          "desc": "曲の長さとアーティストのどちらを表示するかを選択します",
+          "duration": "長さ",
+          "author": "アーティスト"
         },
         "width": {
-          "title": "Width",
-          "desc": "Width of the song title area"
+          "title": "幅",
+          "desc": "曲名エリアの幅"
         },
         "show_icon": {
           "title": "アイコンを表示",
@@ -2343,7 +2351,7 @@
         },
         "preview": {
           "title": "曲のタイトル",
-          "author": "Song author"
+          "author": "曲のアーティスト"
         },
         "style": {
           "title": "メディアスタイル",
@@ -2995,7 +3003,7 @@
         "workspace": "アクティブなワークスペースのみ"
       },
       "window_menu": {
-        "untitled": "Untitled",
+        "untitled": "無題",
         "new_window": "新しいウィンドウ",
         "pin": "ドックにピン留め",
         "unpin": "ドックのピン留めを解除"

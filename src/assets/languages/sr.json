@@ -319,7 +319,8 @@
         "popup_title": "Појединости локације",
         "latitude": "Земљописна ширина",
         "longitude": "Земљописна дужина",
-        "apply": "Примени"
+        "apply": "Примени",
+        "auto_detect": "Откриј аутоматски"
       },
       "weatherinterval": {
         "title": "Интервал дохваћања временске прогнозе",
@@ -1390,7 +1391,7 @@
         "title": "Досегнуто је дневно ограничење",
         "hold": "Држи за наставак"
       },
-      "unit_min": " min",
+      "unit_min": " мин",
       "load_error": "Није могуће учитати податке о времену екрана",
       "retry": "Покушај поново",
       "empty_day_hint": "Активност ће се појавити овде чим се забележи време екрана за овај дан",
@@ -2025,7 +2026,10 @@
     "searching_lyrics": "Тражење текстова пјесама...",
     "no_lyrics": "Није пронађен текст песме",
     "select_local_file": "Изабери локалну датотеку",
-    "lyrics": "Текст песме"
+    "lyrics": "Текст песме",
+    "unknown_track": "Непозната песма",
+    "bluetooth_audio": "Bluetooth звук",
+    "usb_audio": "USB звук"
   },
   "network": {
     "tabs": {
@@ -2288,7 +2292,8 @@
       "discharging": "Пражњење",
       "left_time": "Преостало је {hours} х {mins} мин",
       "until_full": "до пуњења",
-      "remaining": "преостало"
+      "remaining": "преостало",
+      "not_found": "Батерија није пронађена"
     },
     "actions": {
       "system_name": "Систем",
@@ -2306,7 +2311,10 @@
       "outputs": "Излази",
       "inputs": "Улази",
       "streams": "Токови"
-    }
+    },
+    "unknown_device": "Непознат уређај",
+    "unknown_app": "Непозната апликација",
+    "audio_stream": "Аудио ток"
   },
   "wallpaper": {
     "notifications": {
@@ -2438,7 +2446,7 @@
       "music": "Глазба",
       "weather": "Време",
       "image": "Слика",
-      "video": "Video",
+      "video": "Видео",
       "visualizer": "Визуализатор",
       "user": "Корисник",
       "usage": "Коришћење",

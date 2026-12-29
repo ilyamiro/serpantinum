@@ -319,7 +319,8 @@
         "popup_title": "Standortdetails",
         "latitude": "Breitengrad",
         "longitude": "Längengrad",
-        "apply": "Anwenden"
+        "apply": "Anwenden",
+        "auto_detect": "Automatisch"
       },
       "weatherinterval": {
         "title": "Wetter-Aktualisierungsintervall",
@@ -871,14 +872,14 @@
       },
       "media": {
         "info_mode": {
-          "title": "Secondary info",
-          "desc": "Choose whether to show the song duration or its author",
-          "duration": "Duration",
-          "author": "Author"
+          "title": "Zusatzinfo",
+          "desc": "Wähle, ob die Dauer oder der Interpret des Titels angezeigt wird",
+          "duration": "Dauer",
+          "author": "Interpret"
         },
         "width": {
-          "title": "Width",
-          "desc": "Width of the song title area"
+          "title": "Breite",
+          "desc": "Breite des Bereichs für den Songtitel"
         },
         "show_icon": {
           "title": "Symbol anzeigen",
@@ -894,7 +895,7 @@
         },
         "preview": {
           "title": "Songtitel",
-          "author": "Song author"
+          "author": "Interpret"
         },
         "style": {
           "title": "Medienstil",
@@ -1547,7 +1548,7 @@
         "workspace": "Nur aktive Arbeitsfläche"
       },
       "window_menu": {
-        "untitled": "Untitled",
+        "untitled": "Ohne Titel",
         "new_window": "Neues Fenster",
         "pin": "An Dock anheften",
         "unpin": "Vom Dock lösen"
@@ -2026,7 +2027,10 @@
     "searching_lyrics": "Suche Songtext...",
     "no_lyrics": "Kein Songtext gefunden",
     "select_local_file": "Lokale Datei auswählen",
-    "lyrics": "Songtext"
+    "lyrics": "Songtext",
+    "unknown_track": "Unbekannter Titel",
+    "bluetooth_audio": "Bluetooth-Audio",
+    "usb_audio": "USB-Audio"
   },
   "network": {
     "tabs": {
@@ -2289,7 +2293,8 @@
       "discharging": "Entlädt",
       "left_time": "Noch {hours} Std. {mins} Min.",
       "until_full": "bis voll",
-      "remaining": "verbleibend"
+      "remaining": "verbleibend",
+      "not_found": "Kein Akku gefunden"
     },
     "actions": {
       "system_name": "System",
@@ -2307,7 +2312,10 @@
       "outputs": "Ausgänge",
       "inputs": "Eingänge",
       "streams": "Streams"
-    }
+    },
+    "unknown_device": "Unbekanntes Gerät",
+    "unknown_app": "Unbekannte App",
+    "audio_stream": "Audiostream"
   },
   "wallpaper": {
     "notifications": {

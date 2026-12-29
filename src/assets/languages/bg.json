@@ -319,7 +319,8 @@
         "popup_title": "Детайли за местоположението",
         "latitude": "Географска ширина",
         "longitude": "Географска дължина",
-        "apply": "Прилагане"
+        "apply": "Прилагане",
+        "auto_detect": "Автоматично"
       },
       "weatherinterval": {
         "title": "Интервал на проверка на времето",
@@ -871,14 +872,14 @@
       },
       "media": {
         "info_mode": {
-          "title": "Secondary info",
-          "desc": "Choose whether to show the song duration or its author",
-          "duration": "Duration",
-          "author": "Author"
+          "title": "Допълнителна информация",
+          "desc": "Изберете дали да се показва продължителността на песента или нейният автор",
+          "duration": "Продължителност",
+          "author": "Автор"
         },
         "width": {
-          "title": "Width",
-          "desc": "Width of the song title area"
+          "title": "Ширина",
+          "desc": "Ширина на полето със заглавието на песента"
         },
         "show_icon": {
           "title": "Показване на икона",
@@ -894,7 +895,7 @@
         },
         "preview": {
           "title": "Заглавие на песента",
-          "author": "Song author"
+          "author": "Автор на песента"
         },
         "style": {
           "title": "Стил на медията",
@@ -1292,7 +1293,7 @@
         "base": "Base",
         "mantle": "Mantle",
         "crust": "Crust",
-        "text": "Text",
+        "text": "Текст",
         "sub0": "Sub0",
         "sub1": "Sub1",
         "surf0": "Surf0",
@@ -1301,20 +1302,20 @@
         "over0": "Over0",
         "over1": "Over1",
         "over2": "Over2",
-        "blue": "Blue",
-        "lavender": "Lavender",
-        "sapphire": "Sapphire",
-        "sky": "Sky",
-        "teal": "Teal",
-        "green": "Green",
-        "yellow": "Yellow",
-        "peach": "Peach",
-        "maroon": "Maroon",
-        "red": "Red",
-        "mauve": "Mauve",
-        "pink": "Pink",
-        "flamingo": "Flamingo",
-        "rosewater": "Rosewater"
+        "blue": "Синьо",
+        "lavender": "Лавандула",
+        "sapphire": "Сапфир",
+        "sky": "Небесносиньо",
+        "teal": "Синьо-зелено",
+        "green": "Зелено",
+        "yellow": "Жълто",
+        "peach": "Прасковено",
+        "maroon": "Кестеняво",
+        "red": "Червено",
+        "mauve": "Бледолилаво",
+        "pink": "Розово",
+        "flamingo": "Фламинго",
+        "rosewater": "Розова вода"
       },
       "edit_title": "Редактиране на персонална тема"
     },
@@ -1546,7 +1547,7 @@
         "workspace": "Само активното работно пространство"
       },
       "window_menu": {
-        "untitled": "Untitled",
+        "untitled": "Без заглавие",
         "new_window": "Нов прозорец",
         "pin": "Закачи към дока",
         "unpin": "Откачи от дока"
@@ -2025,7 +2026,10 @@
       "off": "Изкл.",
       "balanced": "Балансиран",
       "night": "Нощен"
-    }
+    },
+    "unknown_track": "Неизвестна песен",
+    "bluetooth_audio": "Bluetooth аудио",
+    "usb_audio": "USB аудио"
   },
   "network": {
     "tabs": {
@@ -2288,7 +2292,8 @@
       "discharging": "Разрежда се",
       "left_time": "Остават {hours}ч {mins}м",
       "until_full": "до пълно зареждане",
-      "remaining": "оставащи"
+      "remaining": "оставащи",
+      "not_found": "Няма намерена батерия"
     },
     "actions": {
       "system_name": "Система",
@@ -2306,7 +2311,10 @@
       "outputs": "Изходи",
       "inputs": "Входове",
       "streams": "Потоци"
-    }
+    },
+    "unknown_device": "Неизвестно устройство",
+    "unknown_app": "Неизвестно приложение",
+    "audio_stream": "Аудио поток"
   },
   "wallpaper": {
     "notifications": {
@@ -2465,8 +2473,8 @@
       "default": "По подразбиране",
       "material": "Material",
       "materialAnalog": "Material Аналогов",
-      "lockscreen": "Lockscreen",
-      "stretched": "Stretched",
+      "lockscreen": "Заключен екран",
+      "stretched": "Разтегнат",
       "lumen": "Lumen",
       "lyrics": "Текст",
       "simpleLyrics": "Опростен текст",

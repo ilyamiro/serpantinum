@@ -319,7 +319,8 @@
         "popup_title": "Locatiegegevens",
         "latitude": "Breedtegraad",
         "longitude": "Lengtegraad",
-        "apply": "Toepassen"
+        "apply": "Toepassen",
+        "auto_detect": "Automatisch"
       },
       "weatherinterval": {
         "title": "Interval voor weersopvraging",
@@ -871,14 +872,14 @@
       },
       "media": {
         "info_mode": {
-          "title": "Secondary info",
-          "desc": "Choose whether to show the song duration or its author",
-          "duration": "Duration",
-          "author": "Author"
+          "title": "Extra informatie",
+          "desc": "Kies of de duur van het nummer of de artiest wordt getoond",
+          "duration": "Duur",
+          "author": "Artiest"
         },
         "width": {
-          "title": "Width",
-          "desc": "Width of the song title area"
+          "title": "Breedte",
+          "desc": "Breedte van het gebied met de songtitel"
         },
         "show_icon": {
           "title": "Pictogram tonen",
@@ -894,7 +895,7 @@
         },
         "preview": {
           "title": "Titel van het nummer",
-          "author": "Song author"
+          "author": "Artiest van het nummer"
         },
         "style": {
           "title": "Mediastijl",
@@ -1546,7 +1547,7 @@
         "workspace": "Alleen actief werkblad"
       },
       "window_menu": {
-        "untitled": "Untitled",
+        "untitled": "Naamloos",
         "new_window": "Nieuw venster",
         "pin": "Vastmaken aan dock",
         "unpin": "Losmaken van dock"
@@ -2025,7 +2026,10 @@
       "off": "Uit",
       "balanced": "Gebalanceerd",
       "night": "Nacht"
-    }
+    },
+    "unknown_track": "Onbekend nummer",
+    "bluetooth_audio": "Bluetooth-audio",
+    "usb_audio": "USB-audio"
   },
   "network": {
     "tabs": {
@@ -2288,7 +2292,8 @@
       "discharging": "Ontladen",
       "left_time": "{hours}u {mins}m resterend",
       "until_full": "tot vol",
-      "remaining": "resterend"
+      "remaining": "resterend",
+      "not_found": "Geen batterij gevonden"
     },
     "actions": {
       "system_name": "Systeem",
@@ -2306,7 +2311,10 @@
       "outputs": "Uitvoeren",
       "inputs": "Invoeren",
       "streams": "Audiostromen"
-    }
+    },
+    "unknown_device": "Onbekend apparaat",
+    "unknown_app": "Onbekende app",
+    "audio_stream": "Audiostream"
   },
   "wallpaper": {
     "notifications": {
@@ -2466,7 +2474,7 @@
       "material": "Material",
       "materialAnalog": "Material Analoog",
       "lockscreen": "Vergrendelscherm",
-      "stretched": "Stretched",
+      "stretched": "Uitgerekt",
       "lumen": "Lumen",
       "lyrics": "Songtekst",
       "simpleLyrics": "Eenvoudige songtekst",

@@ -241,7 +241,10 @@
       "off": "Wyłączony",
       "balanced": "Zrównoważony",
       "night": "Nocny"
-    }
+    },
+    "unknown_track": "Nieznany utwór",
+    "bluetooth_audio": "Dźwięk Bluetooth",
+    "usb_audio": "Dźwięk USB"
   },
   "network": {
     "tabs": {
@@ -504,7 +507,8 @@
       "discharging": "Rozładowywanie",
       "left_time": "Pozostało {hours}h {mins}m",
       "until_full": "do pełnego naładowania",
-      "remaining": "pozostało"
+      "remaining": "pozostało",
+      "not_found": "Nie znaleziono baterii"
     },
     "actions": {
       "system_name": "System",
@@ -522,7 +526,10 @@
       "outputs": "Wyjścia",
       "inputs": "Wejścia",
       "streams": "Strumienie"
-    }
+    },
+    "unknown_device": "Nieznane urządzenie",
+    "unknown_app": "Nieznana aplikacja",
+    "audio_stream": "Strumień audio"
   },
   "wallpaper": {
     "notifications": {
@@ -682,7 +689,7 @@
       "material": "Material",
       "materialAnalog": "Material Analogowy",
       "lockscreen": "Ekran blokady",
-      "stretched": "Stretched",
+      "stretched": "Rozciągnięty",
       "lumen": "Lumen",
       "lyrics": "Tekst utworu",
       "simpleLyrics": "Prosty tekst utworu",
@@ -1768,7 +1775,8 @@
         "popup_title": "Szczegóły lokalizacji",
         "latitude": "Szerokość geograficzna",
         "longitude": "Długość geograficzna",
-        "apply": "Zastosuj"
+        "apply": "Zastosuj",
+        "auto_detect": "Wykryj"
       },
       "weatherinterval": {
         "title": "Interwał odświeżania pogody",
@@ -2320,14 +2328,14 @@
       },
       "media": {
         "info_mode": {
-          "title": "Secondary info",
-          "desc": "Choose whether to show the song duration or its author",
-          "duration": "Duration",
-          "author": "Author"
+          "title": "Dodatkowe informacje",
+          "desc": "Wybierz, czy pokazywać czas trwania utworu, czy jego autora",
+          "duration": "Czas trwania",
+          "author": "Autor"
         },
         "width": {
-          "title": "Width",
-          "desc": "Width of the song title area"
+          "title": "Szerokość",
+          "desc": "Szerokość obszaru tytułu utworu"
         },
         "show_icon": {
           "title": "Pokaż ikonę",
@@ -2343,7 +2351,7 @@
         },
         "preview": {
           "title": "Tytuł utworu",
-          "author": "Song author"
+          "author": "Autor utworu"
         },
         "style": {
           "title": "Styl multimediów",
@@ -2995,7 +3003,7 @@
         "workspace": "Tylko aktywny obszar roboczy"
       },
       "window_menu": {
-        "untitled": "Untitled",
+        "untitled": "Bez tytułu",
         "new_window": "Nowe okno",
         "pin": "Przypnij do doku",
         "unpin": "Odepnij z doku"

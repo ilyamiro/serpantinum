@@ -319,7 +319,8 @@
         "popup_title": "Détails de localisation",
         "latitude": "Latitude",
         "longitude": "Longitude",
-        "apply": "Appliquer"
+        "apply": "Appliquer",
+        "auto_detect": "Détecter"
       },
       "weatherinterval": {
         "title": "Intervalle d'actualisation météo",
@@ -871,14 +872,14 @@
       },
       "media": {
         "info_mode": {
-          "title": "Secondary info",
-          "desc": "Choose whether to show the song duration or its author",
-          "duration": "Duration",
-          "author": "Author"
+          "title": "Information secondaire",
+          "desc": "Choisir d'afficher la durée du morceau ou son auteur",
+          "duration": "Durée",
+          "author": "Auteur"
         },
         "width": {
-          "title": "Width",
-          "desc": "Width of the song title area"
+          "title": "Largeur",
+          "desc": "Largeur de la zone du titre du morceau"
         },
         "show_icon": {
           "title": "Afficher l'icône",
@@ -894,7 +895,7 @@
         },
         "preview": {
           "title": "Titre du morceau",
-          "author": "Song author"
+          "author": "Auteur du morceau"
         },
         "style": {
           "title": "Style du média",
@@ -1546,7 +1547,7 @@
         "workspace": "Espace de travail actif uniquement"
       },
       "window_menu": {
-        "untitled": "Untitled",
+        "untitled": "Sans titre",
         "new_window": "Nouvelle fenêtre",
         "pin": "Épingler au dock",
         "unpin": "Détacher du dock"
@@ -2025,7 +2026,10 @@
       "off": "Désactivé",
       "balanced": "Équilibré",
       "night": "Nuit"
-    }
+    },
+    "unknown_track": "Morceau inconnu",
+    "bluetooth_audio": "Audio Bluetooth",
+    "usb_audio": "Audio USB"
   },
   "network": {
     "tabs": {
@@ -2288,7 +2292,8 @@
       "discharging": "En décharge",
       "left_time": "{hours}h {mins}m restant",
       "until_full": "jusqu'à pleine charge",
-      "remaining": "restant"
+      "remaining": "restant",
+      "not_found": "Aucune batterie trouvée"
     },
     "actions": {
       "system_name": "Système",
@@ -2306,7 +2311,10 @@
       "outputs": "Sorties",
       "inputs": "Entrées",
       "streams": "Flux"
-    }
+    },
+    "unknown_device": "Périphérique inconnu",
+    "unknown_app": "Application inconnue",
+    "audio_stream": "Flux audio"
   },
   "wallpaper": {
     "notifications": {

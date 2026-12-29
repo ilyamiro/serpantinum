@@ -157,7 +157,7 @@ Singleton {
     property string grad: ""
     property string textColor: "#cdd6f4"
     property string _fetchedDeviceIcon: "󰓃"
-    property string _fetchedDeviceName: "Speaker"
+    property string _fetchedDeviceName: ""
     readonly property string deviceIcon: {
         let sink = Audio.effectiveSink;
         if (!sink) return root._fetchedDeviceIcon;
@@ -170,10 +170,10 @@ Singleton {
         if (!sink) return root._fetchedDeviceName;
         let name = String(sink.name || "");
         let desc = String(sink.description || sink.nickname || "");
-        if (name.indexOf("bluez") !== -1) return desc || "Bluetooth Audio";
-        if (name.indexOf("usb") !== -1) return "USB Audio";
-        if (name.indexOf("pci") !== -1) return "Speaker";
-        return desc || "Speaker";
+        if (name.indexOf("bluez") !== -1) return desc || I18n.t("music.bluetooth_audio", "Bluetooth audio");
+        if (name.indexOf("usb") !== -1) return I18n.t("music.usb_audio", "USB audio");
+        if (name.indexOf("pci") !== -1) return I18n.t("music.speaker", "Speaker");
+        return desc || I18n.t("music.speaker", "Speaker");
     }
     property bool fetchPending: false
     property string fetchArtUrl: ""
@@ -265,7 +265,7 @@ Singleton {
                         let d = JSON.parse(txt);
                         root.lastCompletedFetchAt = Date.now();
                         root._fetchedDeviceIcon = d.deviceIcon || "󰓃";
-                        root._fetchedDeviceName = d.deviceName || "Speaker";
+                        root._fetchedDeviceName = d.deviceName || "";
 
                         if (d.playerId !== root.activePlayerId || d.title !== root.trackTitle || d.artist !== root.trackArtist) {
                             return;

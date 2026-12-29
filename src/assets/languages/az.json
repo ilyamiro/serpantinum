@@ -319,7 +319,8 @@
         "popup_title": "Məkan məlumatları",
         "latitude": "Coğrafi enlik",
         "longitude": "Coğrafi uzunluq",
-        "apply": "Tətbiq et"
+        "apply": "Tətbiq et",
+        "auto_detect": "Avtomatik təyin et"
       },
       "weatherinterval": {
         "title": "Hava məlumatının yenilənmə aralığı",
@@ -871,14 +872,14 @@
       },
       "media": {
         "info_mode": {
-          "title": "Secondary info",
-          "desc": "Choose whether to show the song duration or its author",
-          "duration": "Duration",
-          "author": "Author"
+          "title": "Əlavə məlumat",
+          "desc": "Mahnının müddətinin və ya müəllifinin göstərilməsini seçin",
+          "duration": "Müddət",
+          "author": "Müəllif"
         },
         "width": {
-          "title": "Width",
-          "desc": "Width of the song title area"
+          "title": "En",
+          "desc": "Mahnı adı sahəsinin eni"
         },
         "show_icon": {
           "title": "İkonu göstər",
@@ -894,7 +895,7 @@
         },
         "preview": {
           "title": "Mahnının adı",
-          "author": "Song author"
+          "author": "Mahnının müəllifi"
         },
         "style": {
           "title": "Media tərzi",
@@ -1542,7 +1543,7 @@
         "workspace": "Yalnız aktiv iş sahəsi"
       },
       "window_menu": {
-        "untitled": "Untitled",
+        "untitled": "Adsız",
         "new_window": "Yeni pəncərə",
         "pin": "Doka sancaqla",
         "unpin": "Dokdan sancağı çıxar"
@@ -2025,7 +2026,10 @@
     "searching_lyrics": "Sözlər axtarılır...",
     "no_lyrics": "Sözlər tapılmadı",
     "select_local_file": "Lokal fayl seçin",
-    "lyrics": "Mahnı sözləri"
+    "lyrics": "Mahnı sözləri",
+    "unknown_track": "Naməlum mahnı",
+    "bluetooth_audio": "Bluetooth səs",
+    "usb_audio": "USB səs"
   },
   "network": {
     "tabs": {
@@ -2140,11 +2144,11 @@
     "draw": {
       "notification": {
         "app_name": "DrawAction",
-        "saved_title": "Drawing saved",
-        "copied_title": "Drawing copied",
-        "copied_body": "Drawing copied to clipboard",
-        "failed_title": "Export failed",
-        "failed_body": "Could not save drawing"
+        "saved_title": "Rəsm saxlanıldı",
+        "copied_title": "Rəsm kopyalandı",
+        "copied_body": "Rəsm mübadilə buferinə kopyalandı",
+        "failed_title": "İxrac alınmadı",
+        "failed_body": "Rəsmi saxlamaq mümkün olmadı"
       },
       "palette": "Palitra",
       "palette_default": "Defolt"
@@ -2288,7 +2292,8 @@
       "discharging": "Enerjisi azalır",
       "left_time": "{hours} saat {mins} dəq qalıb",
       "until_full": "tam dolana qədər",
-      "remaining": "qalan"
+      "remaining": "qalan",
+      "not_found": "Batareya tapılmadı"
     },
     "actions": {
       "system_name": "Sistem",
@@ -2306,7 +2311,10 @@
       "outputs": "Çıxışlar",
       "inputs": "Girişlər",
       "streams": "Axınlar"
-    }
+    },
+    "unknown_device": "Naməlum cihaz",
+    "unknown_app": "Naməlum tətbiq",
+    "audio_stream": "Səs axını"
   },
   "wallpaper": {
     "notifications": {
@@ -2465,8 +2473,8 @@
       "default": "Standart",
       "material": "Material",
       "materialAnalog": "Material analoq",
-      "lockscreen": "Lockscreen",
-      "stretched": "Stretched",
+      "lockscreen": "Kilid ekranı",
+      "stretched": "Uzadılmış",
       "lumen": "Lümen",
       "lyrics": "Mahnı sözləri",
       "simpleLyrics": "Sadə mahnı mətni",

@@ -105,7 +105,7 @@ Item {
 
         let resolved = {
             groupKey: entry ? entry.id : (appName || "system"),
-            displayName: entry ? entry.name : (rawAppName || "System"),
+            displayName: entry ? entry.name : (rawAppName || I18n.t("notifications.types.default.system", "System")),
             icon: entry ? entry.icon : "",
             desktopEntry: entry
         };

@@ -319,7 +319,8 @@
         "popup_title": "লোকেশনের তথ্য",
         "latitude": "ল্যাটিটিউড",
         "longitude": "লঙ্গিটিউড",
-        "apply": "অ্যাপ্লাই করুন"
+        "apply": "অ্যাপ্লাই করুন",
+        "auto_detect": "স্বয়ংক্রিয় শনাক্ত"
       },
       "weatherinterval": {
         "title": "আবহাওয়া আপডেটের ইন্টারভাল",
@@ -1292,7 +1293,7 @@
         "base": "Base",
         "mantle": "Mantle",
         "crust": "Crust",
-        "text": "Text",
+        "text": "টেক্সট",
         "sub0": "Sub0",
         "sub1": "Sub1",
         "surf0": "Surf0",
@@ -2025,7 +2026,10 @@
     "searching_lyrics": "লিরিক্স খোঁজা হচ্ছে...",
     "no_lyrics": "কোনো লিরিক্স পাওয়া যায়নি",
     "select_local_file": "লোকাল ফাইল সিলেক্ট করুন",
-    "lyrics": "লিরিক্স"
+    "lyrics": "লিরিক্স",
+    "unknown_track": "অজানা ট্র্যাক",
+    "bluetooth_audio": "ব্লুটুথ অডিও",
+    "usb_audio": "USB অডিও"
   },
   "network": {
     "tabs": {
@@ -2288,7 +2292,8 @@
       "discharging": "চার্জ কমছে",
       "left_time": "{hours}ঘ {mins}মি বাকি",
       "until_full": "ফুল হতে বাকি",
-      "remaining": "বাকি"
+      "remaining": "বাকি",
+      "not_found": "কোনো ব্যাটারি পাওয়া যায়নি"
     },
     "actions": {
       "system_name": "সিস্টেম",
@@ -2306,7 +2311,10 @@
       "outputs": "আউটপুট",
       "inputs": "ইনপুট",
       "streams": "স্ট্রিম"
-    }
+    },
+    "unknown_device": "অজানা ডিভাইস",
+    "unknown_app": "অজানা অ্যাপ",
+    "audio_stream": "অডিও স্ট্রিম"
   },
   "wallpaper": {
     "notifications": {

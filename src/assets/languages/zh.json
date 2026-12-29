@@ -319,7 +319,8 @@
         "popup_title": "位置详情",
         "latitude": "纬度",
         "longitude": "经度",
-        "apply": "应用"
+        "apply": "应用",
+        "auto_detect": "自动检测"
       },
       "weatherinterval": {
         "title": "天气轮询间隔",
@@ -871,14 +872,14 @@
       },
       "media": {
         "info_mode": {
-          "title": "Secondary info",
-          "desc": "Choose whether to show the song duration or its author",
-          "duration": "Duration",
-          "author": "Author"
+          "title": "次要信息",
+          "desc": "选择显示歌曲时长还是歌手",
+          "duration": "时长",
+          "author": "歌手"
         },
         "width": {
-          "title": "Width",
-          "desc": "Width of the song title area"
+          "title": "宽度",
+          "desc": "歌曲标题区域的宽度"
         },
         "show_icon": {
           "title": "显示图标",
@@ -894,7 +895,7 @@
         },
         "preview": {
           "title": "歌曲标题",
-          "author": "Song author"
+          "author": "歌曲歌手"
         },
         "style": {
           "title": "媒体样式",
@@ -1546,7 +1547,7 @@
         "workspace": "仅当前工作区"
       },
       "window_menu": {
-        "untitled": "Untitled",
+        "untitled": "无标题",
         "new_window": "新建窗口",
         "pin": "固定到程序坞",
         "unpin": "从程序坞取消固定"
@@ -2025,7 +2026,10 @@
       "off": "关闭",
       "balanced": "均衡",
       "night": "夜间"
-    }
+    },
+    "unknown_track": "未知曲目",
+    "bluetooth_audio": "蓝牙音频",
+    "usb_audio": "USB 音频"
   },
   "network": {
     "tabs": {
@@ -2288,7 +2292,8 @@
       "discharging": "正在放电",
       "left_time": "剩余 {hours}小时 {mins}分钟",
       "until_full": "充满还需",
-      "remaining": "剩余"
+      "remaining": "剩余",
+      "not_found": "未找到电池"
     },
     "actions": {
       "system_name": "系统",
@@ -2306,7 +2311,10 @@
       "outputs": "输出",
       "inputs": "输入",
       "streams": "音频流"
-    }
+    },
+    "unknown_device": "未知设备",
+    "unknown_app": "未知应用",
+    "audio_stream": "音频流"
   },
   "wallpaper": {
     "notifications": {
@@ -2466,7 +2474,7 @@
       "material": "Material",
       "materialAnalog": "Material 模拟指针",
       "lockscreen": "锁屏",
-      "stretched": "Stretched",
+      "stretched": "拉伸",
       "lumen": "Lumen",
       "lyrics": "歌词",
       "simpleLyrics": "简易歌词",
@@ -2562,7 +2570,7 @@
     }
   },
   "cli": {
-    "usage": "Usage: serpantinum [command] [options...]",
+    "usage": "用法：serpantinum [命令] [选项...]",
     "description": "专为 Wayland 合成器打造的桌面 Shell。",
     "commands": "命令：",
     "script_commands": "脚本命令：",
@@ -2580,11 +2588,11 @@
     "daemon_restarted": "Serpantinum 守护进程已重启。",
     "starting_daemon": "守护进程未运行。正在后台启动 serpantinumd...",
     "error_missing_qml": "错误：缺少要启动的目标。",
-    "launch_usage": "Usage: serpantinum launch <start> [args...]",
-    "error_qml_not_found": "Error: could not resolve {NAME}.qml in {DIR}",
-    "error_shell_qml_not_found": "Error: could not resolve path to shell.qml in {DIR}",
-    "error_unknown_command": "Error: unknown command '{CMD}'.",
-    "error_unknown_target": "Error: unknown target '{TARGET}'.",
+    "launch_usage": "用法：serpantinum launch <start> [参数...]",
+    "error_qml_not_found": "错误：无法在 {DIR} 中找到 {NAME}.qml",
+    "error_shell_qml_not_found": "错误：无法在 {DIR} 中找到 shell.qml",
+    "error_unknown_command": "错误：未知命令 '{CMD}'。",
+    "error_unknown_target": "错误：未知目标 '{TARGET}'。",
     "scripts": {
       "exit": "终止图形会话并退出合成器",
       "lock": "激活锁屏界面",
@@ -2958,7 +2966,7 @@
     "shutting_down": "正在关闭 serpantinum 守护进程...",
     "launching": "正在启动 serpantinum 守护进程...",
     "cli": {
-      "usage": "Usage: serpantinumd <command> [options...]",
+      "usage": "用法：serpantinumd <命令> [选项...]",
       "description": "serpantinum 桌面 shell 的后台服务守护进程。",
       "commands": "命令：",
       "cmd_start": "启动守护进程服务并启动后台工作程序",

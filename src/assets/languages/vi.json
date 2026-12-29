@@ -319,7 +319,8 @@
         "popup_title": "Chi tiết vị trí",
         "latitude": "Vĩ độ",
         "longitude": "Kinh độ",
-        "apply": "Áp dụng"
+        "apply": "Áp dụng",
+        "auto_detect": "Tự phát hiện"
       },
       "weatherinterval": {
         "title": "Tần suất cập nhật thời tiết",
@@ -871,14 +872,14 @@
       },
       "media": {
         "info_mode": {
-          "title": "Secondary info",
-          "desc": "Choose whether to show the song duration or its author",
-          "duration": "Duration",
-          "author": "Author"
+          "title": "Thông tin phụ",
+          "desc": "Chọn hiển thị thời lượng bài hát hay tác giả",
+          "duration": "Thời lượng",
+          "author": "Tác giả"
         },
         "width": {
-          "title": "Width",
-          "desc": "Width of the song title area"
+          "title": "Chiều rộng",
+          "desc": "Chiều rộng của vùng tên bài hát"
         },
         "show_icon": {
           "title": "Hiển thị biểu tượng",
@@ -894,7 +895,7 @@
         },
         "preview": {
           "title": "Tên bài hát",
-          "author": "Song author"
+          "author": "Tác giả bài hát"
         },
         "style": {
           "title": "Kiểu phương tiện",
@@ -1546,7 +1547,7 @@
         "workspace": "Chỉ không gian làm việc đang hoạt động"
       },
       "window_menu": {
-        "untitled": "Untitled",
+        "untitled": "Không có tiêu đề",
         "new_window": "Cửa sổ mới",
         "pin": "Ghim vào dock",
         "unpin": "Bỏ ghim khỏi dock"
@@ -2025,7 +2026,10 @@
     "searching_lyrics": "Đang tìm lời bài hát...",
     "no_lyrics": "Không tìm thấy lời bài hát",
     "select_local_file": "Chọn tệp cục bộ",
-    "lyrics": "Lời bài hát"
+    "lyrics": "Lời bài hát",
+    "unknown_track": "Bài hát không rõ",
+    "bluetooth_audio": "Âm thanh Bluetooth",
+    "usb_audio": "Âm thanh USB"
   },
   "network": {
     "tabs": {
@@ -2140,11 +2144,11 @@
     "draw": {
       "notification": {
         "app_name": "DrawAction",
-        "saved_title": "Drawing saved",
-        "copied_title": "Drawing copied",
-        "copied_body": "Drawing copied to clipboard",
-        "failed_title": "Export failed",
-        "failed_body": "Could not save drawing"
+        "saved_title": "Đã lưu bản vẽ",
+        "copied_title": "Đã sao chép bản vẽ",
+        "copied_body": "Bản vẽ đã được sao chép vào clipboard",
+        "failed_title": "Xuất thất bại",
+        "failed_body": "Không thể lưu bản vẽ"
       },
       "palette": "Bảng màu",
       "palette_default": "Mặc định"
@@ -2288,7 +2292,8 @@
       "discharging": "Đang xả pin",
       "left_time": "Còn lại {hours}g {mins}p",
       "until_full": "cho đến khi đầy",
-      "remaining": "còn lại"
+      "remaining": "còn lại",
+      "not_found": "Không tìm thấy pin"
     },
     "actions": {
       "system_name": "Hệ thống",
@@ -2306,7 +2311,10 @@
       "outputs": "Đầu ra",
       "inputs": "Đầu vào",
       "streams": "Luồng"
-    }
+    },
+    "unknown_device": "Thiết bị không rõ",
+    "unknown_app": "Ứng dụng không rõ",
+    "audio_stream": "Luồng âm thanh"
   },
   "wallpaper": {
     "notifications": {
@@ -2465,8 +2473,8 @@
       "default": "Mặc định",
       "material": "Material",
       "materialAnalog": "Material kim",
-      "lockscreen": "Lockscreen",
-      "stretched": "Stretched",
+      "lockscreen": "Màn hình khóa",
+      "stretched": "Kéo giãn",
       "lumen": "Lumen",
       "lyrics": "Lời bài hát",
       "simpleLyrics": "Lời bài hát đơn giản",

@@ -319,7 +319,8 @@
         "popup_title": "Konum ayrıntıları",
         "latitude": "Enlem",
         "longitude": "Boylam",
-        "apply": "Uygula"
+        "apply": "Uygula",
+        "auto_detect": "Otomatik algıla"
       },
       "weatherinterval": {
         "title": "Hava durumu yoklama aralığı",
@@ -871,14 +872,14 @@
       },
       "media": {
         "info_mode": {
-          "title": "Secondary info",
-          "desc": "Choose whether to show the song duration or its author",
-          "duration": "Duration",
-          "author": "Author"
+          "title": "İkincil bilgi",
+          "desc": "Şarkının süresinin mi yoksa sanatçısının mı gösterileceğini seçin",
+          "duration": "Süre",
+          "author": "Sanatçı"
         },
         "width": {
-          "title": "Width",
-          "desc": "Width of the song title area"
+          "title": "Genişlik",
+          "desc": "Şarkı başlığı alanının genişliği"
         },
         "show_icon": {
           "title": "Simgeyi göster",
@@ -894,7 +895,7 @@
         },
         "preview": {
           "title": "Şarkı adı",
-          "author": "Song author"
+          "author": "Şarkının sanatçısı"
         },
         "style": {
           "title": "Medya stili",
@@ -1546,7 +1547,7 @@
         "workspace": "Yalnızca etkin çalışma alanı"
       },
       "window_menu": {
-        "untitled": "Untitled",
+        "untitled": "Adsız",
         "new_window": "Yeni pencere",
         "pin": "Dock'a sabitle",
         "unpin": "Dock'tan kaldır"
@@ -2025,7 +2026,10 @@
       "off": "Kapalı",
       "balanced": "Dengeli",
       "night": "Gece"
-    }
+    },
+    "unknown_track": "Bilinmeyen parça",
+    "bluetooth_audio": "Bluetooth ses",
+    "usb_audio": "USB ses"
   },
   "network": {
     "tabs": {
@@ -2288,7 +2292,8 @@
       "discharging": "Deşarj oluyor",
       "left_time": "{hours} sa {mins} dk kaldı",
       "until_full": "dolana kadar",
-      "remaining": "kaldı"
+      "remaining": "kaldı",
+      "not_found": "Pil bulunamadı"
     },
     "actions": {
       "system_name": "Sistem",
@@ -2306,7 +2311,10 @@
       "outputs": "Çıkışlar",
       "inputs": "Girişler",
       "streams": "Akışlar"
-    }
+    },
+    "unknown_device": "Bilinmeyen cihaz",
+    "unknown_app": "Bilinmeyen uygulama",
+    "audio_stream": "Ses akışı"
   },
   "wallpaper": {
     "notifications": {
@@ -2466,7 +2474,7 @@
       "material": "Material",
       "materialAnalog": "Material Analog",
       "lockscreen": "Kilit ekranı",
-      "stretched": "Stretched",
+      "stretched": "Uzatılmış",
       "lumen": "Lumen",
       "lyrics": "Şarkı Sözleri",
       "simpleLyrics": "Basit Şarkı Sözleri",

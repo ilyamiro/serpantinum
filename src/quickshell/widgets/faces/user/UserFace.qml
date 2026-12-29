@@ -116,7 +116,7 @@ Item {
                         contentAlignment: Qt.AlignLeft
                         buttonIcon: ""
                         iconFontSize: Scaler.s(15)
-                        buttonText: SystemInfo.username !== "" ? SystemInfo.username : "User"
+                        buttonText: SystemInfo.username !== "" ? SystemInfo.username : I18n.t("syspanel.user.default_name", "User")
                         textFontSize: Scaler.s(12)
                         accentColor: ThemeBackend.surface1
                         bgOpacity: ThemeBackend.elementOpacity
@@ -146,7 +146,7 @@ Item {
                             contentAlignment: Qt.AlignLeft
                             buttonIcon: ""
                             iconFontSize: Scaler.s(15)
-                            buttonText: "Lock"
+                            buttonText: I18n.t("widgets.user.lock", "Lock")
                             textFontSize: Scaler.s(12)
                             accentColor: Festive.decorations ? Qt.tint(ThemeBackend.surface1, Qt.rgba(Festive.gold.r, Festive.gold.g, Festive.gold.b, 0.22)) : ThemeBackend.surface1
                             bgOpacity: ThemeBackend.elementOpacity

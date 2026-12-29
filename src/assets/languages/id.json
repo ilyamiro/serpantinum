@@ -319,7 +319,8 @@
         "popup_title": "Detail lokasi",
         "latitude": "Garis Lintang",
         "longitude": "Garis Bujur",
-        "apply": "Terapkan"
+        "apply": "Terapkan",
+        "auto_detect": "Deteksi otomatis"
       },
       "weatherinterval": {
         "title": "Interval pembaruan cuaca",
@@ -871,14 +872,14 @@
       },
       "media": {
         "info_mode": {
-          "title": "Secondary info",
-          "desc": "Choose whether to show the song duration or its author",
-          "duration": "Duration",
-          "author": "Author"
+          "title": "Info tambahan",
+          "desc": "Pilih untuk menampilkan durasi lagu atau penciptanya",
+          "duration": "Durasi",
+          "author": "Pencipta"
         },
         "width": {
-          "title": "Width",
-          "desc": "Width of the song title area"
+          "title": "Lebar",
+          "desc": "Lebar area judul lagu"
         },
         "show_icon": {
           "title": "Tampilkan ikon",
@@ -894,7 +895,7 @@
         },
         "preview": {
           "title": "Judul lagu",
-          "author": "Song author"
+          "author": "Pencipta lagu"
         },
         "style": {
           "title": "Gaya media",
@@ -1546,7 +1547,7 @@
         "workspace": "Hanya ruang kerja aktif"
       },
       "window_menu": {
-        "untitled": "Untitled",
+        "untitled": "Tanpa judul",
         "new_window": "Jendela baru",
         "pin": "Sematkan ke dock",
         "unpin": "Lepas sematan dari dock"
@@ -2025,7 +2026,10 @@
       "off": "Mati",
       "balanced": "Seimbang",
       "night": "Malam"
-    }
+    },
+    "unknown_track": "Lagu tidak dikenal",
+    "bluetooth_audio": "Audio Bluetooth",
+    "usb_audio": "Audio USB"
   },
   "network": {
     "tabs": {
@@ -2288,7 +2292,8 @@
       "discharging": "Menggunakan baterai",
       "left_time": "Tersisa {hours}j {mins}m",
       "until_full": "hingga penuh",
-      "remaining": "tersisa"
+      "remaining": "tersisa",
+      "not_found": "Baterai tidak ditemukan"
     },
     "actions": {
       "system_name": "Sistem",
@@ -2306,7 +2311,10 @@
       "outputs": "Output",
       "inputs": "Input",
       "streams": "Aliran"
-    }
+    },
+    "unknown_device": "Perangkat tidak dikenal",
+    "unknown_app": "Aplikasi tidak dikenal",
+    "audio_stream": "Aliran audio"
   },
   "wallpaper": {
     "notifications": {
@@ -2465,8 +2473,8 @@
       "default": "Default",
       "material": "Material",
       "materialAnalog": "Material Analog",
-      "lockscreen": "Lockscreen",
-      "stretched": "Stretched",
+      "lockscreen": "Layar kunci",
+      "stretched": "Melebar",
       "lumen": "Lumen",
       "lyrics": "Lirik",
       "simpleLyrics": "Lirik Sederhana",

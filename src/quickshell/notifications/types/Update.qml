@@ -10,8 +10,8 @@ Notification {
     id: faceRoot
     styleType: "update"
 
-    fullSummary: model ? (model.summary || "Update Available") : "Update Available"
-    fullBody: model && model.body !== "" ? model.body : "A new version of Serpantinum is available."
+    fullSummary: model && model.summary ? model.summary : I18n.t("guide.notifications.style.preview_update_summary", "Update available")
+    fullBody: model && model.body !== "" ? model.body : I18n.t("guide.notifications.style.preview_update_body", "A new version of Serpantinum is ready")
     accentColor: ThemeBackend.green
     overrideClick: true
 

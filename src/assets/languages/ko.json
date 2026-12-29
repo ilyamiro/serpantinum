@@ -319,7 +319,8 @@
         "popup_title": "위치 상세 정보",
         "latitude": "위도",
         "longitude": "경도",
-        "apply": "적용"
+        "apply": "적용",
+        "auto_detect": "자동 감지"
       },
       "weatherinterval": {
         "title": "날씨 갱신 주기",
@@ -871,14 +872,14 @@
       },
       "media": {
         "info_mode": {
-          "title": "Secondary info",
-          "desc": "Choose whether to show the song duration or its author",
-          "duration": "Duration",
-          "author": "Author"
+          "title": "보조 정보",
+          "desc": "노래 길이와 아티스트 중 무엇을 표시할지 선택합니다",
+          "duration": "길이",
+          "author": "아티스트"
         },
         "width": {
-          "title": "Width",
-          "desc": "Width of the song title area"
+          "title": "너비",
+          "desc": "노래 제목 영역의 너비"
         },
         "show_icon": {
           "title": "아이콘 표시",
@@ -894,7 +895,7 @@
         },
         "preview": {
           "title": "곡 제목",
-          "author": "Song author"
+          "author": "노래 아티스트"
         },
         "style": {
           "title": "미디어 스타일",
@@ -1301,20 +1302,20 @@
         "over0": "Over0",
         "over1": "Over1",
         "over2": "Over2",
-        "blue": "Blue",
-        "lavender": "Lavender",
-        "sapphire": "Sapphire",
-        "sky": "Sky",
-        "teal": "Teal",
-        "green": "Green",
-        "yellow": "Yellow",
-        "peach": "Peach",
-        "maroon": "Maroon",
-        "red": "Red",
-        "mauve": "Mauve",
-        "pink": "Pink",
-        "flamingo": "Flamingo",
-        "rosewater": "Rosewater"
+        "blue": "블루",
+        "lavender": "라벤더",
+        "sapphire": "사파이어",
+        "sky": "스카이",
+        "teal": "틸",
+        "green": "그린",
+        "yellow": "옐로",
+        "peach": "피치",
+        "maroon": "마룬",
+        "red": "레드",
+        "mauve": "모브",
+        "pink": "핑크",
+        "flamingo": "플라밍고",
+        "rosewater": "로즈워터"
       },
       "edit_title": "사용자 지정 테마 편집"
     },
@@ -1546,7 +1547,7 @@
         "workspace": "활성 작업 공간만"
       },
       "window_menu": {
-        "untitled": "Untitled",
+        "untitled": "제목 없음",
         "new_window": "새 창",
         "pin": "독에 고정",
         "unpin": "독에서 고정 해제"
@@ -2025,7 +2026,10 @@
     "searching_lyrics": "가사 검색 중...",
     "no_lyrics": "가사를 찾을 수 없음",
     "select_local_file": "로컬 파일 선택",
-    "lyrics": "가사"
+    "lyrics": "가사",
+    "unknown_track": "알 수 없는 트랙",
+    "bluetooth_audio": "블루투스 오디오",
+    "usb_audio": "USB 오디오"
   },
   "network": {
     "tabs": {
@@ -2140,11 +2144,11 @@
     "draw": {
       "notification": {
         "app_name": "DrawAction",
-        "saved_title": "Drawing saved",
-        "copied_title": "Drawing copied",
-        "copied_body": "Drawing copied to clipboard",
-        "failed_title": "Export failed",
-        "failed_body": "Could not save drawing"
+        "saved_title": "그림 저장됨",
+        "copied_title": "그림 복사됨",
+        "copied_body": "그림이 클립보드에 복사되었습니다",
+        "failed_title": "내보내기 실패",
+        "failed_body": "그림을 저장할 수 없습니다"
       },
       "palette": "팔레트",
       "palette_default": "기본값"
@@ -2288,7 +2292,8 @@
       "discharging": "방전 중",
       "left_time": "{hours}시간 {mins}분 남음",
       "until_full": "완충까지",
-      "remaining": "남음"
+      "remaining": "남음",
+      "not_found": "배터리를 찾을 수 없음"
     },
     "actions": {
       "system_name": "시스템",
@@ -2306,7 +2311,10 @@
       "outputs": "출력",
       "inputs": "입력",
       "streams": "스트림"
-    }
+    },
+    "unknown_device": "알 수 없는 장치",
+    "unknown_app": "알 수 없는 앱",
+    "audio_stream": "오디오 스트림"
   },
   "wallpaper": {
     "notifications": {
@@ -2466,7 +2474,7 @@
       "material": "머티리얼",
       "materialAnalog": "머티리얼 아날로그",
       "lockscreen": "잠금 화면",
-      "stretched": "Stretched",
+      "stretched": "늘어남",
       "lumen": "루멘",
       "lyrics": "가사",
       "simpleLyrics": "단순 가사",
