@@ -116,6 +116,7 @@ For a program that does one thing and ends. For live output, input or stopping i
 
 - If the program is not installed, `exitCode` is `-1`, and the log says so.
 - `options.timeout` stops it after that many milliseconds. `exitCode` is then `-2`. Older versions than 2.8.3 ignore it.
+- A program that waits for input never ends. Use [`run`](#run-exec) for one that reads it.
 - Without the permission `exec` returns `false` and the callback never comes. Do not wait for it:
 
 ```qml
@@ -138,7 +139,7 @@ loading = plugin.exec(["checkupdates"], (code, out) => {
 | `onErrorLine(line)` | Called for each line of its error output. |
 | `onExit(exitCode, stdout, stderr)` | Called once when it ended. |
 | `timeout` | Stops it after that many milliseconds. |
-| `input` | A text to send to it. `true` keeps its input open, for `write`. |
+| `input` | A text to send to it. `true` keeps its input open, for `write`. Without either, the program finds its input empty. |
 
 | Job | Meaning |
 | --- | --- |

@@ -965,8 +965,10 @@ cli_plugin_info() {
 }
 
 cli_plugin_programs() {
-    local name optional notes
-    [ "$(jq -r '(.manifest.programs // []) | length' <<< "$1")" -gt 0 ] || return 0
+    local rows name optional notes
+    rows="$(jq -r '.manifest.programs | arrays[] | if type == "object" then [.name, .optional == true] else [., false] end
+        | select(.[0] | type == "string" and test("^[A-Za-z0-9_][A-Za-z0-9._+-]*$")) | @tsv' <<< "$1")"
+    [ -n "$rows" ] || return 0
     echo "$(t "guide.plugins.programs.title"):"
     while IFS=$'\t' read -r name optional; do
         notes=()
@@ -978,7 +980,7 @@ cli_plugin_programs() {
         else
             echo "  - $name"
         fi
-    done < <(jq -r '.manifest.programs[] | if type == "object" then [.name, .optional == true] else [., false] end | @tsv' <<< "$1")
+    done <<< "$rows"
 }
 
 cli_plugin_ask_yes() {

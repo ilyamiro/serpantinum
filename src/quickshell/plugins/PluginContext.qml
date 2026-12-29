@@ -336,7 +336,7 @@ Scope {
         let proc = runComp.createObject(root, {
             "command": argv,
             "timeLimit": options.timeout > 0 ? options.timeout : 0,
-            "input": options.input,
+            "input": options.input === true ? true : String(options.input || ""),
             "callback": options.onExit,
             "lineCallback": options.onLine,
             "errorCallback": options.onErrorLine,
@@ -469,6 +469,7 @@ Scope {
         id: logFile
         path: root.logPath
         preload: false
+        blockWrites: true
         printErrors: false
     }
 

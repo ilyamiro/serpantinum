@@ -6,6 +6,7 @@ QtObject {
     readonly property int value: Brightness.value
 
     function set(percent) {
-        if (isFinite(Number(percent))) Brightness.set(percent);
+        let target = parseFloat(percent);
+        if (isFinite(target)) Brightness.set(target);
     }
 }
