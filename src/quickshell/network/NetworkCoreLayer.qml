@@ -59,8 +59,10 @@ Item {
 
             property real coreOrbitAngle: (visible && multiShift > 0.001) ? (window.globalOrbitAngle * 1.5 + animatedBaseAngle) : animatedBaseAngle
 
-            property real myOrbitRadiusX: window.s(150) + (window.activeCoreCount > 2 ? window.s(15) : 0)
-            property real myOrbitRadiusY: window.s(90) + (window.activeCoreCount > 2 ? window.s(12) : 0)
+            property real myOrbitRadiusX: window.s(window.showInfoView ? 170 : 150) + (window.activeCoreCount > 2 ? window.s(17) : 0)
+            Behavior on myOrbitRadiusX { enabled: window.visible; NumberAnimation { duration: 600; easing.type: Easing.OutQuint } }
+            property real myOrbitRadiusY: window.s(window.showInfoView ? 102 : 90) + (window.activeCoreCount > 2 ? window.s(14) : 0)
+            Behavior on myOrbitRadiusY { enabled: window.visible; NumberAnimation { duration: 600; easing.type: Easing.OutQuint } }
 
             x: (window.activeMode === "eth" || multiShift <= 0.001 || !visible) ? (orbitContainer.width / 2 - width / 2) : ((orbitContainer.width / 2 - width / 2) + (Math.cos(coreOrbitAngle) * myOrbitRadiusX * multiShift * activeTransition))
             y: (window.activeMode === "eth" || multiShift <= 0.001 || !visible) ? (orbitContainer.height / 2 - height / 2) : ((orbitContainer.height / 2 - height / 2) + (Math.sin(coreOrbitAngle) * myOrbitRadiusY * multiShift * activeTransition))
@@ -238,13 +240,13 @@ Item {
 
                         Rectangle {
                             anchors.centerIn: parent
-                            width: parent.width + window.s(30)
+                            width: parent.width + window.s(24)
                             height: width
                             radius: width / 2
                             color: centralCore.isDangerState && window.currentConn && !coreContainer.showPassword ? ThemeBackend.red : window.activeColor
                             opacity: coreGlass.active ? 0.0 : ((window.currentConn || coreContainer.showPassword) && !coreContainer.isMyDisconnecting ? (centralCore.isDangerState && !coreContainer.showPassword ? 0.45 : 0.15) : 0.0)
                             visible: !coreGlass.active && opacity > 0.001
-                            scale: visible ? window.haloBreathScale : 1.0
+                            scale: visible ? 1.0 + (window.haloBreathScale - 1.0) * 0.8 : 1.0
                             z: -1
                             Behavior on color { enabled: window.visible; ColorAnimation { duration: 250 } }
                             Behavior on opacity { enabled: window.visible; NumberAnimation { duration: 250 } }
