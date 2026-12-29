@@ -12,6 +12,7 @@ Item {
     readonly property string settingsJsonPath: Quickshell.env("QS_SETTINGS") ? Quickshell.env("QS_SETTINGS") : (userConfigDir + "/settings.json")
 
     property bool dataReady: false
+    property bool _settingsMarked: false
     property var rawSettings: ({})
     readonly property var barMonitors: (rawSettings && rawSettings.bar && Array.isArray(rawSettings.bar.monitors)) ? rawSettings.bar.monitors : null
     readonly property bool autoUpdate: Boolean(_resolveSetting("general.autoUpdate", true))
@@ -20,6 +21,13 @@ Item {
     property var pendingPayload: null
     property var _debouncedPayload: null
     property string lastWrittenContent: ""
+
+    onDataReadyChanged: {
+        if (dataReady && !_settingsMarked) {
+            _settingsMarked = true;
+            StartupPerf.mark("settingsReady");
+        }
+    }
 
     function isBarEnabledOnScreen(screen) {
         let monitors = config.barMonitors;

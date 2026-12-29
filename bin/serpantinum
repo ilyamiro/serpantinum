@@ -647,6 +647,9 @@ cli_info_group() {
             json="$(jq -nc --arg c "$(get_current_language)" --argjson a "$(cli_list_json "$I18N_DIR"/*.json)" \
                 '{current: $c, available: $a}')"
             ;;
+        startup)
+            json="$(cat "$QS_STATE_DIR/startup.json" 2>/dev/null || echo '{}')"
+            ;;
     esac
     if [ -z "$2" ]; then
         jq . <<< "$json"
@@ -660,11 +663,11 @@ cli_info_group() {
 cli_info() {
     local topic="${1:-}"
     case "$topic" in
-        notifications|idle|dock|sfx|theme|lang) cli_info_group "$topic" "${2:-}" ;;
+        notifications|idle|dock|sfx|theme|lang|startup) cli_info_group "$topic" "${2:-}" ;;
         wallpaper) cli_ipc wallpaper getWallpaperPath "${2:-}" ;;
         monitors) cli_monitors "$2" ;;
         updates) cli_check_updates "$2" ;;
-        *) cli_usage "info <notifications|idle|dock|sfx|theme|lang> [key] | info <wallpaper [screen]|monitors [--json]|updates [--json]>" ;;
+        *) cli_usage "info <notifications|idle|dock|sfx|theme|lang|startup> [key] | info <wallpaper [screen]|monitors [--json]|updates [--json]>" ;;
     esac
 }
 

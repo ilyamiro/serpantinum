@@ -94,7 +94,9 @@ Singleton {
         if (_started) return;
         _readLastStart();
         _started = true;
-        discover();
+        // Plugin discovery spawns a subprocess and reads every manifest; defer it
+        // so it does not block the first paint.
+        Qt.callLater(discover);
     }
 
     function _readLastStart() {
@@ -341,6 +343,7 @@ Singleton {
         _entries = map;
         _rebuildPlugins();
         _reconcile();
+        StartupPerf.mark("pluginsDiscovered");
     }
 
     function _resolveItem(item) {

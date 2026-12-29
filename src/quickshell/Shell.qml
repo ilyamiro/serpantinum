@@ -145,14 +145,21 @@ ShellRoot {
         Qt.application.organization = "serpantinum";
         Qt.application.domain = "serpantinum.org";
         Qt.application.name = "serpantinum";
+        StartupPerf.mark("shellCompleted");
         FirstLaunch.checkFirstLaunch();
-        SysNotif.checkBattery();
-        WeatherAlerts.isQuietNow();
-        GovAlerts.refresh();
-        DailyPing.start();
-        Updater.start();
-        CommunityPresets.registerUrlHandler();
         PluginManager.start();
+        CommunityPresets.registerUrlHandler();
+        // Telemetry, update checks and weather alerts do not need to block
+        // the first paint. Defer them off the startup frame.
+        Qt.callLater(function() {
+            StartupPerf.mark("deferredStart");
+            SysNotif.checkBattery();
+            WeatherAlerts.isQuietNow();
+            GovAlerts.refresh();
+            DailyPing.start();
+            Updater.start();
+            StartupPerf.mark("deferredDone");
+        });
     }
 
     Component.onDestruction: {
