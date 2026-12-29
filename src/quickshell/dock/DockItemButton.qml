@@ -10,6 +10,7 @@ Item {
     required property var model
     required property int index
     property var part: null
+    property string partIcon: ""
 
     property bool pinned: true
     property bool draggable: pinned
@@ -253,7 +254,7 @@ Item {
             Text {
                 anchors.centerIn: parent
                 visible: !appIcon.visible && appIcon.status !== Image.Loading
-                text: dockButton.part ? dockButton.part.icon : (model.name ? model.name.charAt(0).toUpperCase() : "?")
+                text: dockButton.part ? (dockButton.part.icon || dockButton.partIcon) : (model.name ? model.name.charAt(0).toUpperCase() : "?")
                 font.family: dockButton.part ? ThemeBackend.iconFont : ThemeBackend.fontFamily
                 font.pixelSize: dockWindow.s(Math.round(dockWindow.dockElementSize * (dockButton.part ? 0.5 : 0.42)))
                 font.weight: dockButton.part ? Font.Normal : Font.Bold

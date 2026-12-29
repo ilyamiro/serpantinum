@@ -396,6 +396,7 @@ Item {
                         dockWindow: containerRoot.dockWindow
                         dockContainer: containerRoot
                         part: model.modelData.item
+                        partIcon: model.modelData.entry.icon
                         pinned: false
                     }
                 }

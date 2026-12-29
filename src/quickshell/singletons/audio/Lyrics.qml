@@ -514,7 +514,7 @@ Item {
     function sourceLines(result) {
         let lines = typeof result === "string" ? parseLrc(result) : Array.from(result || []);
         return lines.filter(line => line && typeof line.time === "number" && isFinite(line.time))
-            .map(line => Object.assign({ "time": line.time, "text": String(line.text || "") }, Array.isArray(line.words) ? { "words": line.words } : {}))
+            .map(line => Object.assign({ "time": line.time, "text": String(line.text || "") }, Array.isArray(line.words) ? { "words": line.words.filter(word => word && typeof word.time === "number" && typeof word.text === "string") } : {}))
             .sort((a, b) => a.time - b.time);
     }
 
