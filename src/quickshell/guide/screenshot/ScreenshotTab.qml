@@ -24,7 +24,7 @@ GuideTab {
     ConfigSection {
         id: rootCfg
         section: ""
-        defaults: ({ "screenshotDir": "" })
+        defaults: ({ "screenshotDir": "", "screenshotSubfolder": "" })
     }
 
     readonly property bool captureOnRelease: Boolean(generalCfg.values.screenshotCaptureOnRelease)
@@ -119,6 +119,11 @@ GuideTab {
     function updateScreenshotDir(value) {
         if (!Config.dataReady) return;
         rootCfg.set("screenshotDir", value);
+    }
+
+    function updateScreenshotSubfolder(value) {
+        if (!Config.dataReady) return;
+        rootCfg.set("screenshotSubfolder", value);
     }
 
     function scanScreenshotDirs() {
@@ -294,6 +299,34 @@ GuideTab {
                     onValueChanged: function(index, value) { screenshotTabRoot.updateScreenshotDir(value); }
                     onSelected: function(index, value) { screenshotTabRoot.updateScreenshotDir(value); }
                     onClicked: screenshotTabRoot.scanScreenshotDirs()
+                }
+            }
+        }
+
+        SettingsBlob {
+            SettingsRow {
+                rootObj: screenshotTabRoot.rootObj
+                settingId: "screenshot_subfolder"
+                searchKeywords: "screenshot subfolder date month year day organize pattern"
+                icon: "󰃭"
+                title: I18n.t("guide.screenshot.subfolder.title", "Dated subfolders")
+                description: I18n.t("guide.screenshot.subfolder.desc", "Date pattern such as %Y-%m or %Y/%m-%d. Leave empty to turn off")
+
+                Input {
+                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                    implicitWidth: rootObj.s(140)
+                    implicitHeight: rootObj.s(32)
+                    text: String(rootCfg.values.screenshotSubfolder || "")
+                    placeholderText: "%Y-%m"
+                    baseColor: ThemeBackend.surface0
+                    accentColor: ThemeBackend.mauve
+                    textColor: ThemeBackend.text
+                    subTextColor: ThemeBackend.subtext0
+                    borderColor: Qt.alpha(ThemeBackend.surface2, 0.6)
+                    cornerRadius: ThemeBackend.borderRadius
+                    fontPixelSize: rootObj.s(11)
+                    onTextEdited: function(newText) { screenshotTabRoot.updateScreenshotSubfolder(newText); }
+                    onAccepted: function(finalText) { screenshotTabRoot.updateScreenshotSubfolder(finalText); }
                 }
             }
         }

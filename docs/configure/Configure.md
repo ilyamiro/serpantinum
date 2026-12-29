@@ -74,6 +74,7 @@ The configuration file is located at `~/.config/serpantinum/settings.json` (or `
 | `theme.apps` | `string[]` | `["cava", "gtk", "kitty", "qt"]` | Apps recolored with the shell palette. See [App theming](./AppTheming.md). |
 | `theme.colors` | `object` | `{}` | Custom hex color overrides for palette roles (`base`, `surface0`, `surface1`, `surface2`, `text`, `mauve`, `blue`, `sapphire`, `green`, `peach`, `red`, `crust`, `mantle`). |
 | `wallpaperDir` | `string` | `"~/Pictures/Wallpapers"` | Directory scanned for desktop wallpapers in the wallpaper selector. |
+| `screenshotSubfolder` | `string` | `""` | `date` pattern (e.g. `"%Y-%m"`) for dated folders inside the screenshot directory. Empty turns it off. |
 
 ### Display
 
