@@ -158,6 +158,8 @@ PluginWindow {
 }
 ```
 
+With `Exclusive`, a click outside of the `mask` reaches the app below, but the typing still goes to your window. Leave out the `mask` meanwhile, let the window cover the screen, and close it when the empty part is clicked.
+
 No other app gets any keys while it is `Exclusive`, so let Escape end it.
 
 ## Reference

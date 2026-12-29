@@ -68,7 +68,7 @@ Most plugins that have to be changed before they are listed have one of these. T
 - **One language.** Every text goes through [translations](#translations): labels in the manifest, buttons and errors too. English belongs in `en.json`.
 - **Files that are not yours.** In the settings of a compositor or another app, change only the lines you wrote and leave alone what you do not understand. The file can be a link, so write to its target. Keep its mode and a backup, and say how to undo it.
 - **Something keeps running.** Turn the plugin off and restart the shell while it is busy. Nothing should be left behind, and it should start cleanly afterwards.
-- **Typing goes to another app.** A window does not get the [keyboard](./Windows.md#keyboard) by itself.
+- **Typing goes to the wrong app.** A window does not get the [keyboard](./Windows.md#keyboard) by itself. One that took it has to let go when people click somewhere else.
 - **Text from outside.** Titles, file names and answers from the internet can hold HTML, which `Text` draws, images included. Set `textFormat: Text.PlainText`.
 - **One permission for two things.** If you read the clipboard by running `wl-paste`, check `clipboard` as well as `exec`.
 - **Commands in the README that do not work.** Copy each one into a terminal, and check that it names this repository.
