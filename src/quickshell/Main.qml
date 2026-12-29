@@ -407,11 +407,18 @@ ShellOverlayWindow {
         return { x: t.rx, y: t.ry, w: t.w, h: t.h };
     }
 
+    function keepOnScreen(pos, size, space) {
+        return Math.max(Math.min(0, space - size), Math.min(Math.max(0, space - size), pos));
+    }
+
     onTargetLayoutChanged: {
         if (!targetLayout || masterWindow.currentActive === "hidden" || !masterWindow.isVisible) return;
         if (!masterWindow.userMoved || !masterWindow.isCurrentDraggable) {
             masterWindow._animX = targetLayout.x;
             masterWindow._animY = targetLayout.y;
+        } else {
+            masterWindow._animX = keepOnScreen(masterWindow._animX, targetLayout.w, masterWindow.width);
+            masterWindow._animY = keepOnScreen(masterWindow._animY, targetLayout.h, masterWindow.height);
         }
         masterWindow._animW = targetLayout.w;
         masterWindow._animH = targetLayout.h;
@@ -488,8 +495,8 @@ ShellOverlayWindow {
             onTranslationChanged: {
                 if (active) {
                     masterWindow.userMoved = true;
-                    masterWindow._animX = startX + translation.x;
-                    masterWindow._animY = startY + translation.y;
+                    masterWindow._animX = masterWindow.keepOnScreen(startX + translation.x, masterWindow._animW, masterWindow.width);
+                    masterWindow._animY = masterWindow.keepOnScreen(startY + translation.y, masterWindow._animH, masterWindow.height);
                 }
             }
         }
