@@ -453,7 +453,7 @@
       "status_stopped": "خدمة خلفية Serpantinum لا تعمل.",
       "stopped": "تم إيقاف خدمة خلفية Serpantinum.",
       "unknown_arg": "وسيطة غير معروفة: '{ARG}'",
-      "usage": "الاستخدام: serpantinumd [start|stop|restart|status]"
+      "usage": "الاستخدام: serpantinumd <الأمر> [الخيارات...]"
     },
     "launching": "جارٍ إطلاق خدمة خلفية Serpantinum...",
     "shutting_down": "جارٍ إيقاف خدمة خلفية Serpantinum..."
