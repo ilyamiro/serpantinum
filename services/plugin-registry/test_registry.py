@@ -176,6 +176,10 @@ class Scan(unittest.TestCase):
             self.assertIn(title, found)
         self.assertEqual(urls, ["https://evil.example/x"])
 
+    def test_finds_programs_that_keep_running(self):
+        found, _, _ = self.scan("Main.qml", 'property var job: plugin.run(["cat"], {})\n')
+        self.assertIn("Runs programs", found)
+
     def test_a_plain_plugin_is_quiet(self):
         self.assertEqual(self.scan("Main.qml", "import QtQuick\nimport qs.sdk\nPluginMain {}\n"), ({}, [], []))
 
