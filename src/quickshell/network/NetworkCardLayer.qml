@@ -425,6 +425,7 @@ Item {
                                                         spacing: marqueeClip.marqueeSpacing
 
                                                         Text {
+                                                            textFormat: Text.PlainText
                                                             text: floatCardDelegateContainer.myButtonText
                                                             font.family: ThemeBackend.fontFamily
                                                             font.weight: Font.Bold
@@ -433,6 +434,7 @@ Item {
                                                         }
 
                                                         Text {
+                                                            textFormat: Text.PlainText
                                                             text: floatCardDelegateContainer.myButtonText
                                                             font.family: ThemeBackend.fontFamily
                                                             font.weight: Font.Bold

@@ -338,7 +338,7 @@ Item {
                                             Text {
                                                 Layout.alignment: Qt.AlignHCenter; Layout.maximumWidth: pwdLayer.width - window.s(30)
                                                 font.family: ThemeBackend.fontFamily; font.weight: Font.Bold; font.pixelSize: window.s(12)
-                                                color: coreGlass.active ? ThemeBackend.text : ThemeBackend.crust; text: window.pendingWifiSsid; elide: Text.ElideRight
+                                                color: coreGlass.active ? ThemeBackend.text : ThemeBackend.crust; text: window.pendingWifiSsid; textFormat: Text.PlainText; elide: Text.ElideRight
                                             }
 
                                             Rectangle {
@@ -444,6 +444,7 @@ Item {
                                                 font.family: ThemeBackend.fontFamily; font.weight: Font.Black
                                                 font.pixelSize: window.s(14) - (window.s(3) * coreContainer.multiShift)
                                                 color: coreContainer.isMyDisconnecting ? ThemeBackend.overlay1 : (coreGlass.active ? ThemeBackend.text : ThemeBackend.crust)
+                                                textFormat: Text.PlainText
                                                 text: coreContainer.myDevice ? (window.activeMode === "wifi" ? (coreContainer.myDevice.ssid || "") : (coreContainer.myDevice.name || "")) : ""
                                                 elide: Text.ElideRight
                                                 Behavior on color { enabled: window.visible; ColorAnimation { duration: 250 } }
@@ -498,6 +499,7 @@ Item {
                                                             font.family: ThemeBackend.fontFamily; font.weight: Font.Black
                                                             font.pixelSize: window.s(14) - (window.s(3) * coreContainer.multiShift)
                                                             color: ThemeBackend.text
+                                                            textFormat: Text.PlainText
                                                             text: coreContainer.myDevice ? (window.activeMode === "wifi" ? (coreContainer.myDevice.ssid || "") : (coreContainer.myDevice.name || "")) : ""
                                                             elide: Text.ElideRight
                                                         }

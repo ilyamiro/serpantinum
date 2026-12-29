@@ -57,6 +57,7 @@ Item {
 
             Text {
                 id: mainText
+                textFormat: Text.PlainText
                 text: root.singleLineText
                 color: root.color
                 font.family: ThemeBackend.fontFamily
@@ -67,6 +68,7 @@ Item {
                 active: root.canMarquee
                 visible: active
                 sourceComponent: Text {
+                    textFormat: Text.PlainText
                     text: root.singleLineText
                     color: root.color
                     font.family: mainText.font.family
