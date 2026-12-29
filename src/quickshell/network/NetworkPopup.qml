@@ -1003,6 +1003,12 @@ HostedPanel {
         popupWindowRoot.syncModel(orbitDisplayModel, arr);
     }
 
+    function keepBest(list, savedAction) {
+        if (list.length < 30) return list;
+        let best = list.slice().sort((a, b) => (b.action === savedAction) - (a.action === savedAction) || (b.signal || 0) - (a.signal || 0)).slice(0, 29);
+        return list.filter(node => best.includes(node));
+    }
+
     function syncModel(listModel, dataArray) {
         if (!listModel || !dataArray) return;
         let limit = Math.min(dataArray.length, 30);
@@ -1331,6 +1337,7 @@ HostedPanel {
 
         newNetworks.sort((a, b) => (a && b && a.id && b.id) ? a.id.localeCompare(b.id) : 0);
 
+        newNetworks = popupWindowRoot.keepBest(newNetworks, "");
         if (isNowWifiConn && popupWindowRoot.activeMode === "wifi") {
             newNetworks.push({ id: "action_settings", ssid: I18n.t("network.status.current_device") || "Current Device", mac: "", name: I18n.t("network.status.current_device") || "Current Device", icon: "󰒓", action: "", isInfoNode: false, isActionable: true, cmdStr: "TOGGLE_VIEW", parentIndex: -1 });
         }
@@ -1476,6 +1483,7 @@ HostedPanel {
 
         newDevices.sort((a, b) => (a && b && a.id && b.id) ? a.id.localeCompare(b.id) : 0);
 
+        newDevices = popupWindowRoot.keepBest(newDevices, "Connect");
         if (isNowBtConn && popupWindowRoot.activeMode === "bt") {
             newDevices.push({ id: "action_settings", ssid: "", mac: "action_settings", name: I18n.t("network.status.current_device") || "Current Device", icon: "󰒓", action: "", isInfoNode: false, isActionable: true, cmdStr: "TOGGLE_VIEW", parentIndex: -1 });
         }
