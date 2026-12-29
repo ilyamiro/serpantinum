@@ -623,6 +623,7 @@ HostedPanel {
                 NotificationBox {
                     id: notifsBox
                     Layout.fillWidth: true
+                    Layout.topMargin: sectionsView.visible && sectionsView.contentHeight === 0 ? -root.s(5) : 0
                     Layout.fillHeight: true
                     Layout.minimumHeight: root.s(68)
                     cornerRadius: root.boxRadius

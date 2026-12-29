@@ -76,6 +76,7 @@ HostedPanel {
     property string activeTab: "outputs"
     property string pluginTab: ""
     readonly property var pluginTabs: PluginManager.additionsFor("volume.tab")
+    onPluginTabsChanged: if (!pluginTabs.some(tab => tab.key === pluginTab)) pluginTab = ""
     readonly property int activeTabIndex: pluginTab === "" ? tabIndexOf(activeTab) : 3 + pluginTabs.findIndex(tab => tab.key === pluginTab)
     readonly property string activeKind: kindOf(activeTab)
 
@@ -773,7 +774,6 @@ HostedPanel {
                             place: "volume.tab"
                             current: window.pluginTab
                             shown: window.visible
-                            onCurrentLost: window.selectTab(window.tabIndexOf(window.activeTab))
                         }
 
                         ListView {

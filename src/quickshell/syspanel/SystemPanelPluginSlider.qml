@@ -56,6 +56,7 @@ RowLayout {
 
         Draggable {
             id: slider
+            property bool unreleased: false
             anchors.fill: parent
             implicitHeight: row.panel.s(18)
             from: row.source.from
@@ -74,9 +75,18 @@ RowLayout {
 
             onMoved: val => {
                 value = val;
+                unreleased = true;
                 row.source.moved(val);
+                if (!isDragging) finish();
             }
-            onDragFinished: row.source.released()
+            onDragFinished: finish()
+
+            function finish() {
+                if (!unreleased) return;
+                unreleased = false;
+                row.source.released();
+                value = row.source.value;
+            }
         }
 
         Loader {

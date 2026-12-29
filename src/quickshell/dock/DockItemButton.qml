@@ -22,7 +22,7 @@ Item {
     Layout.alignment: Qt.AlignCenter
     z: (dockButton.draggable && (dockButton.isBeingDragged || dockWindow.dragSourceIndex === index)) ? 99999 : Math.round(btnShape.scale * 100)
 
-    property int itemIndex: pinned ? index : (dockWindow.dockAppsModel.count + 1 + index + (part ? dockWindow.runningAppsModel.count + 1 : 0))
+    property int itemIndex: pinned ? index : (dockWindow.dockAppsModel.count + 1 + index + (part && dockContainer.runningCount > 0 ? dockContainer.runningCount + 1 : 0))
     property real popScale: 1.0
     property real flashOpacity: 0.0
     property color btnColor: ThemeBackend.surface0

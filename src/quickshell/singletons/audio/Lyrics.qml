@@ -466,6 +466,11 @@ Item {
         id: sources
         place: "music.lyrics"
         shown: root.subscribers > 0
+        onReadyChanged: {
+            if (ready.length === 0 || root.loading) return;
+            root.lastAttemptAt = 0;
+            root.triggerSearch();
+        }
     }
 
     function trackInfo() {

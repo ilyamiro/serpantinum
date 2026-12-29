@@ -161,7 +161,7 @@ Each bubble has these:
 
 | Field | Required | Meaning |
 | --- | --- | --- |
-| `id` | yes | Tells your bubbles apart. Keep it the same when only the text changes, or the bubble is built anew. |
+| `id` | yes | Tells your bubbles apart. Use each one once in the list, also when the bubbles belong to different devices. A second bubble with the same one is left out. Keep it the same when only the text changes, or the bubble is built anew. |
 | `text` | yes | A few words. Longer text moves through the bubble. |
 | `icon` | no | A glyph. The one from the manifest if left out. |
 | `connection` | no | Which of `connections` it belongs to, counted from 0. The first if left out. |
@@ -181,10 +181,11 @@ nodes: connections.map((device, i) => ({
 }))
 ```
 
-A connection shows at most three bubbles of one addition. The shell has up to five of its own there already, so one or two look best.
+A connection shows at most three bubbles, for all plugins together. The shell has up to five of its own there already, so one or two look best.
 
 ## Common mistakes
 
+- The same `id` for every Bluetooth device. Only the first one is shown.
 - An `id` that changes with every value, such as `"ping-" + time`.
 - Measuring all the time. Do it when `active` becomes `true`, or when the user asks.
 - Bubbles that make no sense in every `mode`. Return `[]` for the others.

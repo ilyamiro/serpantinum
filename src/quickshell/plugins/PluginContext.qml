@@ -85,6 +85,7 @@ Scope {
         "show": function (spec) {
             let item = spec || {};
             OsdController.showPlugin({
+                "pluginId": root.pluginId,
                 "icon": String(item.icon || root.manifest.icon || "󰐱"),
                 "title": String(item.title || root.name),
                 "text": item.text !== undefined ? String(item.text) : "",
@@ -96,7 +97,7 @@ Scope {
                 "onClicked": item.onClicked
             });
         },
-        "hide": function () { if (OsdController.kind === "plugin") OsdController.hide(); }
+        "hide": function () { if (OsdController.kind === "plugin" && OsdController.pluginSpec.pluginId === root.pluginId) OsdController.hide(); }
     })
 
     readonly property var settingsTabs: ({
@@ -202,6 +203,7 @@ Scope {
     }
 
     function shutdown() {
+        osd.hide();
         flushTimer.stop();
         if (logLines.length > 0) flushLog();
         let current = _f;

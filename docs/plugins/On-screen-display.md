@@ -114,7 +114,7 @@ Bind that to a key in your compositor. While the box is there, drag the bar or c
 | `onMoved(value)` | The user dragged the bar. Without it the bar cannot be dragged. |
 | `onClicked()` | The user clicked the icon, or the text of a state. |
 
-`plugin.osd.hide()` hides the box if it is showing something from a plugin.
+`plugin.osd.hide()` hides the box if it is showing something from your plugin. It leaves the shell's own and those of other plugins alone.
 
 Where the box is, and whether it is horizontal or vertical, is up to the user, in **Settings → On-screen display**. A vertical one has no room for the title, and shows the text only if it has up to three characters. Longer text becomes a switch that is on when `active` is. So the `icon` has to be clear on its own.
 

@@ -576,6 +576,7 @@ HostedPanel {
 
     property string pluginTab: ""
     readonly property var pluginTabs: PluginManager.additionsFor("network.tab")
+    onPluginTabsChanged: if (!pluginTabs.some(tab => tab.key === pluginTab)) pluginTab = ""
 
     PluginParts {
         id: pluginInfo
@@ -616,10 +617,11 @@ HostedPanel {
             info.mode = mode;
             if (!popupWindowRoot.deepEqual(info.connections, connections)) info.connections = connections;
             for (let node of Array.from(info.nodes || []).filter(n => n && n.id && n.text)) {
+                let id = part.entry.key + "|" + node.id;
+                if (nodes.some(n => n.id === id)) continue;
                 let target = node.connection || 0;
                 shown[target] = (shown[target] || 0) + 1;
                 if (!list[target] || shown[target] > 3) continue;
-                let id = part.entry.key + "|" + node.id;
                 let command = node.copy ? "COPY:" + node.copy : (node.open ? "OPEN:" + node.open : (node.clickable ? "PLUGIN:" + id : ""));
                 let owner = list[target];
                 let core = popupWindowRoot.currentCores.findIndex(c => c && owner.mac && c.mac === owner.mac);
@@ -1863,7 +1865,6 @@ HostedPanel {
                     place: "network.tab"
                     current: popupWindowRoot.pluginTab
                     shown: popupWindowRoot.visible
-                    onCurrentLost: popupWindowRoot.pluginTab = ""
                 }
 
                 NetworkControls {

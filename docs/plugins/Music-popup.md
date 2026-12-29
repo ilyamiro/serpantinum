@@ -114,7 +114,7 @@ Keep the name to one or two words. When there are too many presets for the width
 
 ## Lyrics source
 
-`LyricsSource` has no looks. The shell calls `find` for a song it has no lyrics for, and shows what comes back in the music popup and everywhere else it shows lyrics.
+`LyricsSource` has no looks. The shell calls `find` for a song it has no lyrics for, also for the one that is playing when your plugin is switched on, and shows what comes back in the music popup and everywhere else it shows lyrics.
 
 | Member | Meaning |
 | --- | --- |

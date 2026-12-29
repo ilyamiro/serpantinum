@@ -85,7 +85,7 @@ The screenshot tool closes, and an `ipc` action gets this item as its last argum
 | `geometry` | The area as `x,y widthxheight`, the way `grim -g` and `slurp` write it. |
 | `monitor` | Name of the screen, such as `DP-1`. |
 
-The picture is temporary, and only for you. The shell deletes it when it is an hour old, so copy it if you want to keep it. It is not saved to the user's screenshots, and not copied to the clipboard.
+The picture is temporary, and only for you. The shell can delete it after an hour, so copy it if you want to keep it. It is not saved to the user's screenshots, and not copied to the clipboard.
 
 If your tool takes longer than a moment, tell the user that it started and how it ended, with [`plugin.osd`](./On-screen-display.md) or `plugin.notify`.
 

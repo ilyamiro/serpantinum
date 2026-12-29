@@ -176,17 +176,17 @@ serpantinum msg toggle system
 
 | Member | Meaning |
 | --- | --- |
-| `value` | The current value. |
+| `value` | The current value, bound to your own state. The slider shows it again when the user lets go. |
 | `from`, `to`, `stepSize` | 0, 100 and 1 by default. |
 | `icon` | The glyph. The one from the manifest if empty. |
 | `muted` | Greys it out, for something that is off but keeps its value. |
 | `color` | Colour of the icon and the fill. `mauve` by default. |
 | `format` | A function that turns the value into the text of the bubble shown while dragging. |
-| `moved(value)` | Signal, many times while dragging. |
-| `released()` | Signal, once when the user lets go. |
+| `moved(value)` | Signal, many times while dragging, and for every step of the mouse wheel or an arrow key. |
+| `released()` | Signal, once when the user lets go, and after every step of the mouse wheel or an arrow key. |
 | `iconClicked()` | Signal. Use it to turn the thing off and on. |
 
-If setting the value is slow, such as a program that has to run, only remember it in `moved` and do the work in `released`.
+If setting the value is slow, such as a program that has to run, only store it in `moved` and do the work in `released`. To limit a value, store the limit instead. The slider then moves there when the user lets go.
 
 ## Header button
 

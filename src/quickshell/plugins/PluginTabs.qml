@@ -8,15 +8,10 @@ Item {
     property string current: ""
     property bool shown: visible
     readonly property var tabs: PluginManager.additionsFor(place)
-    readonly property int currentIndex: tabs.findIndex(tab => tab.key === current)
-
-    signal currentLost()
 
     function labels(room) {
         return tabs.map(tab => tabs.length > room || tab.name.length > 14 ? tab.icon : tab.name);
     }
-
-    onTabsChanged: if (current !== "" && !tabs.some(tab => tab.key === current)) currentLost()
 
     Repeater {
         model: root.tabs
