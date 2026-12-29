@@ -201,14 +201,13 @@ Item {
 
             property color dynamicTextColor: {
                 if (isFailed) return ThemeBackend.red;
-                if (isViewToggle && !ThemeBackend.liquidGlass) return ThemeBackend.crust;
                 if (isHighlighted && !ThemeBackend.liquidGlass) return window.activeColor;
                 return ThemeBackend.text;
             }
 
             property bool isInfoCard: typeof isInfoNode !== "undefined" && isInfoNode
-            property color cardColor: isViewToggle ? window.activeColor : (isInfoCard ? ThemeBackend.surface0 : ThemeBackend.surface1)
-            property color cardHoverColor: isViewToggle ? Qt.lighter(window.activeColor, 1.1) : (isInfoCard ? ThemeBackend.surface1 : ThemeBackend.surface2)
+            property color cardColor: isViewToggle ? Qt.tint(ThemeBackend.surface0, Qt.alpha(window.activeColor, 0.25)) : (isInfoCard ? ThemeBackend.surface0 : ThemeBackend.surface1)
+            property color cardHoverColor: isViewToggle ? Qt.tint(ThemeBackend.surface0, Qt.alpha(window.activeColor, 0.35)) : (isInfoCard ? ThemeBackend.surface1 : ThemeBackend.surface2)
             property bool isAccentGlass: ThemeBackend.liquidGlass && (isHighlighted || isCurrentlyConnected)
             property color filledContentColor: ThemeBackend.liquidGlass ? ThemeBackend.text : ThemeBackend.crust
 
@@ -294,7 +293,7 @@ Item {
                     fillDuration: 600
                     buttonText: ""
                     buttonIcon: ""
-                    accentColor: floatCardDelegateContainer.isViewToggle && !ThemeBackend.liquidGlass ? Qt.darker(window.activeColor, 1.25) : window.activeColor
+                    accentColor: window.activeColor
                     baseColor: floatCardDelegateContainer.isAccentGlass ? window.activeColor : floatCardDelegateContainer.cardColor
                     hoverColor: floatCardDelegateContainer.isAccentGlass ? window.activeColor : (floatCardDelegateContainer.isCardHovered ? floatCardDelegateContainer.cardHoverColor : floatCardDelegateContainer.cardColor)
                     bgOpacity: floatCardDelegateContainer.isAccentGlass ? 2.0 : ThemeBackend.elementOpacity
