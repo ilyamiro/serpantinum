@@ -1592,6 +1592,10 @@
         "title": "Screenshot-Ordner",
         "desc": "Ordner, in dem Screenshots gespeichert werden",
         "select_dir": "Ordner auswählen..."
+      },
+      "subfolder": {
+        "title": "Unterordner nach Datum",
+        "desc": "Datumsmuster wie %Y-%m oder %Y/%m-%d. Zum Ausschalten leer lassen"
       }
     },
     "weather": {

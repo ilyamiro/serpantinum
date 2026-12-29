@@ -1591,6 +1591,10 @@
         "title": "Direktorij snimki zaslona",
         "desc": "Mapa u koju se spremaju snimke zaslona",
         "select_dir": "Odaberi direktorij..."
+      },
+      "subfolder": {
+        "title": "Podmape po datumu",
+        "desc": "Uzorak datuma, npr. %Y-%m ili %Y/%m-%d. Ostavite prazno za isključivanje"
       }
     },
     "weather": {

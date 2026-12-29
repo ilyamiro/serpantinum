@@ -266,6 +266,9 @@ in
     inputs = mkOption { type = inputsSubmodule; default = { }; };
     notifications = mkOption { type = notificationsSubmodule; default = { }; };
     display = mkOption { type = displaySubmodule; default = { }; };
+    screenshotSubfolder = mkOpt types.str ''
+      date(1) pattern, e.g. "%Y-%m", for dated folders inside the screenshot directory.
+    '';
     wallpaperDir = mkOpt types.str ''
       Directory Serpantinum reads wallpapers from.
     '';

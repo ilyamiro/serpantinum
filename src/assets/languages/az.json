@@ -1591,6 +1591,10 @@
         "title": "Skrinşot qovluğu",
         "desc": "Skrinşotların saxlanıldığı qovluq",
         "select_dir": "Qovluq seç..."
+      },
+      "subfolder": {
+        "title": "Tarixli alt qovluqlar",
+        "desc": "%Y-%m və ya %Y/%m-%d kimi tarix şablonu. Söndürmək üçün boş saxlayın"
       }
     },
     "weather": {

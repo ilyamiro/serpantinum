@@ -1591,6 +1591,10 @@
         "title": "Ekran görüntüsü klasörü",
         "desc": "Ekran görüntülerinin kaydedildiği klasör",
         "select_dir": "Dizin seçin..."
+      },
+      "subfolder": {
+        "title": "Tarihli alt klasörler",
+        "desc": "%Y-%m veya %Y/%m-%d gibi bir tarih deseni. Kapatmak için boş bırakın"
       }
     },
     "weather": {

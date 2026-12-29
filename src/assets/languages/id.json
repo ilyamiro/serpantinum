@@ -1591,6 +1591,10 @@
         "title": "Folder tangkapan layar",
         "desc": "Folder tempat tangkapan layar disimpan",
         "select_dir": "Pilih direktori..."
+      },
+      "subfolder": {
+        "title": "Subfolder bertanggal",
+        "desc": "Pola tanggal seperti %Y-%m atau %Y/%m-%d. Kosongkan untuk menonaktifkan"
       }
     },
     "weather": {

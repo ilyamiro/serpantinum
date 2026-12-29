@@ -1592,6 +1592,10 @@
         "title": "Carpeta de capturas de pantalla",
         "desc": "Carpeta donde se guardan las capturas de pantalla",
         "select_dir": "Seleccionar directorio..."
+      },
+      "subfolder": {
+        "title": "Subcarpetas por fecha",
+        "desc": "Patrón de fecha como %Y-%m o %Y/%m-%d. Déjalo vacío para desactivarlo"
       }
     },
     "weather": {

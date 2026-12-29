@@ -275,6 +275,15 @@ fi
 resolve_save_dir() {
     SAVE_DIR="$(get_setting "screenshotDir" "")"
     [ -z "$SAVE_DIR" ] && SAVE_DIR="$(xdg_user_dir PICTURES Pictures)/Screenshots"
+    local pattern subfolder
+    pattern="$(get_setting "screenshotSubfolder" "")"
+    if [ -n "$pattern" ]; then
+        subfolder="$(date +"$pattern")"
+        subfolder="${subfolder#"${subfolder%%[!/]*}"}"
+        if [ -n "$subfolder" ] && [[ "/$subfolder/" != */../* ]]; then
+            SAVE_DIR="${SAVE_DIR%/}/${subfolder%/}"
+        fi
+    fi
     [[ -d "$SAVE_DIR" ]] || mkdir -p "$SAVE_DIR"
 }
 

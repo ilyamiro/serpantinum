@@ -1591,6 +1591,10 @@
         "title": "Pasta de capturas de tela",
         "desc": "Pasta onde as capturas de tela são salvas",
         "select_dir": "Selecionar pasta..."
+      },
+      "subfolder": {
+        "title": "Subpastas por data",
+        "desc": "Padrão de data como %Y-%m ou %Y/%m-%d. Deixe vazio para desativar"
       }
     },
     "weather": {

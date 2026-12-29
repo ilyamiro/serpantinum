@@ -1591,6 +1591,10 @@
         "title": "Screenshot directory",
         "desc": "Folder where screenshots are saved",
         "select_dir": "Select directory..."
+      },
+      "subfolder": {
+        "title": "Dated subfolders",
+        "desc": "Date pattern such as %Y-%m or %Y/%m-%d. Leave empty to turn off"
       }
     },
     "weather": {
