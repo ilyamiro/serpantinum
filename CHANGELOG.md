@@ -1,3 +1,26 @@
+### 2.8.3
+
+- chore(plugins): check marketplace plugins with core 0.13.5 and point at programs started with plugin.run
+- chore: pin serpantinum-core 0.13.5
+- fix(i18n): correct the serpantinumd usage in Arabic and a stray space in Japanese
+- fix(plugins): end the input of plugin.run, ignore empty brightness values, save the log before showing it and skip invalid program names
+- fix(compositor): find the focused screen on Sway when no window has the focus
+- fix(i18n): translate texts that were only in English
+- fix(update): show the texts and the version of serpantinum update on Nix
+- docs(plugins): document the new plugin features and what to use instead of importing the shell
+- feat(plugins): add running jobs, notification buttons, shell state, brightness, program lists, full logs and a start without plugins after crashes
+- docs(plugins): cover the other screens too while a window holds the keyboard
+- docs(plugins): explain that an exclusive window has to let go of the keyboard
+- fix(plugins): keep window additions consistent with the shell and each other, and correct their docs
+- fix(media): keep the music popup's text readable on every theme and cover
+- docs(plugins): document additions to the shell's windows and the on-screen display
+- fix(plugins): use the manifest icon for dock items and ignore broken word timings
+- feat(plugins): let plugins add parts to the shell's own windows
+- feat(plugins): let plugins show the on-screen display
+- docs: allow drawn previews that are true to the plugin
+- docs: ask for a preview of its own and one file per widget
+- fix(shell): show popups again when they are reopened while still closing
+
 ### 2.8.2
 
 - feat(plugins): let plugins add cards to the existing settings pages
