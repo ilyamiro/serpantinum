@@ -31,6 +31,12 @@ Every root type has a `plugin` property, the [plugin object](./Plugin-object.md)
 | `SettingsPage` | Your own settings page | [Settings](./Settings.md) |
 | `SettingsTab` | A tab in the settings window | [Settings tabs](./Settings-tabs.md) |
 | `SettingsCard` | A card on one of the shell's settings pages | [Settings cards](./Settings-cards.md) |
+| `PanelSection`, `QuickToggle`, `PanelSlider` | Parts of the system panel | [System panel](./System-panel.md) |
+| `PanelTab` | A tab in the volume, network or music popup | [Volume popup](./Volume-popup.md#tab) |
+| `NetworkInfo` | Bubbles in the network popup | [Network popup](./Network-popup.md#info-bubbles) |
+| `LyricsSource` | A source of lyrics | [Music popup](./Music-popup.md#lyrics-source) |
+| `WallpaperSource`, `WallpaperFilter` | Parts of the wallpaper picker | [Wallpaper picker](./Wallpaper-picker.md) |
+| `DockItem` | An item on the dock | [Dock and desktop](./Dock-and-desktop.md#dock-item) |
 
 ## Controls
 

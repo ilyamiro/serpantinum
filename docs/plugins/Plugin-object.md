@@ -51,6 +51,7 @@ These need no permission.
 | `windows.open(id)`, `close`, `toggle`, `isOpen` | Your [windows](./Windows.md). |
 | `popups.open(id, anchor)`, `close(id)`, `toggle(id, anchor)` | Your [popups](./Popups.md). Leave `anchor` out. |
 | `settingsTabs.open(id)` | Opens one of your [settings tabs](./Settings-tabs.md). |
+| `osd.show(options)`, `osd.hide()` | Shows something in the [on-screen display](./On-screen-display.md). |
 
 ## Permissions
 

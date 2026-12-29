@@ -49,6 +49,7 @@ The red text is the reason, and it is the same as in the [terminal](#errors-in-t
 - A bar module or widget appears only after you add it.
 - A window or popup appears only when opened.
 - Does every entry have its `file` or `face`? See **Problems**.
+- A [window addition](./Window-additions.md) can be switched off on its own, in the plugin's details under **In the shell's windows**. Some places also have a [limit](./Window-additions.md#places) for all plugins together.
 
 ## Changes do not show
 
@@ -65,8 +66,8 @@ Only linked plugins reload on their own. Check that `plugin list` shows the sour
 | Manifest is missing, or is not valid | Check the file with `validate`. |
 | Manifest id does not match the plugin folder | The `id` changed after linking. Unlink and link again. |
 | Requires a newer Serpantinum | Lower `api` or update the shell. |
-| Skipped invalid ... entry | The entry breaks a rule. Run `serpantinum plugin validate <dir>` to see which. |
-| Unsupported contribution | A spelling mistake under `contributes`. |
+| Skipped invalid ... entry | The entry breaks a rule. Run `serpantinum plugin validate <dir>` to see which. For `additions`, compare it with the [table](./Window-additions.md#manifest-entry): the number is its position in the list, counted from 1. |
+| Unsupported contribution | A spelling mistake under `contributes`, or a kind this version of the shell does not have yet. |
 | Main file failed to load | The log has the QML error. |
 | `<file>` failed to load | That file has an error. The message names the line. |
 

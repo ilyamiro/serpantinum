@@ -65,6 +65,8 @@ Some additions are there at once, others wait until you place them:
 | Its settings | **Settings → Plugins**, on the plugin's details. |
 | Settings tab | In the sidebar of the settings, under **Plugins**. |
 | Settings card | On one of the pages of the settings. Its README says which one. |
+| Addition to a window, such as a quick toggle or a tab in the volume popup | Already there. **Settings → Plugins** lists them on the plugin's details, with a switch for each. |
+| Wallpaper search | **Settings → Theme → Wallpapers → Wallpaper search provider**. |
 
 ## What the badges mean
 
@@ -116,6 +118,7 @@ If a new version asks for a permission the old one did not have, it is never ins
 | --- | --- | --- |
 | Turn off or on | The switch on the plugin | `serpantinum plugin disable <id>`, `enable <id>` |
 | Switch off a permission | The switch next to it | `serpantinum plugin permissions <id> revoke <permission>` |
+| Hide one thing it adds to a window | The switch next to it, under **In the shell's windows** | - |
 | Remove | **Remove** | `serpantinum plugin remove <id>` |
 | Remove with its data | **Remove with data** | `serpantinum plugin remove <id> --purge` |
 
