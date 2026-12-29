@@ -1747,7 +1747,13 @@
         "settingsTabs": "সেটিংস ট্যাব",
         "settingsCards": "সেটিংস কার্ড",
         "menuItems": "মেনু আইটেম",
+        "additions": "উইন্ডোতে সংযোজন",
         "ipc": "IPC মেথড"
+      },
+      "additions": {
+        "title": "শেলের উইন্ডোগুলোতে",
+        "desc": "যেগুলো দেখতে চান না সেগুলো বন্ধ করুন",
+        "desktop_menu": "ডেস্কটপ মেনু"
       },
       "managed_nix": "Nix দ্বারা পরিচালিত",
       "live_reload": "লাইভ রিলোড",
@@ -3399,6 +3405,7 @@
     }
   },
   "plugins": {
+    "addition_failed": "{name} লোড করা যায়নি",
     "permissions": {
       "media": {
         "label": "মিডিয়া",

@@ -1748,7 +1748,13 @@
         "settingsTabs": "Pestañas de ajustes",
         "settingsCards": "Tarjetas de ajustes",
         "menuItems": "Elementos de menú",
+        "additions": "Añadidos a las ventanas",
         "ipc": "Métodos IPC"
+      },
+      "additions": {
+        "title": "En las ventanas del shell",
+        "desc": "Desactiva los que no quieras ver",
+        "desktop_menu": "Menú del escritorio"
       },
       "managed_nix": "Gestionado por Nix",
       "live_reload": "Recarga en vivo",
@@ -3400,6 +3406,7 @@
     }
   },
   "plugins": {
+    "addition_failed": "No se pudo cargar {name}",
     "permissions": {
       "media": {
         "label": "Multimedia",

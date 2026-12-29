@@ -6,6 +6,7 @@ import "../"
 import "../../"
 import "../../reusables"
 import "../../reusables/guide"
+import "../plugins"
 
 GuideTab {
     id: stylesTabRoot
@@ -308,5 +309,7 @@ GuideTab {
                 }
             }
         }
+
+        PluginCards { page: "notification-styles"; tab: stylesTabRoot }
     }
 }

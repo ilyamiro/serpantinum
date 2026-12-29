@@ -1747,7 +1747,13 @@
         "settingsTabs": "Abas de configurações",
         "settingsCards": "Cartões de configurações",
         "menuItems": "Itens de menu",
+        "additions": "Adições às janelas",
         "ipc": "Métodos IPC"
+      },
+      "additions": {
+        "title": "Nas janelas do shell",
+        "desc": "Desative as que não quer ver",
+        "desktop_menu": "Menu da área de trabalho"
       },
       "managed_nix": "Gerenciado pelo Nix",
       "live_reload": "Recarga ao vivo",
@@ -3399,6 +3405,7 @@
     }
   },
   "plugins": {
+    "addition_failed": "Não foi possível carregar {name}",
     "permissions": {
       "media": {
         "label": "Mídia",

@@ -434,27 +434,52 @@ Item {
             }
         }
 
-        ColumnLayout {
+        Flickable {
+            id: presetView
+            readonly property int columns: 4 + Math.ceil(root.pluginPresets.length / 2)
+
             Layout.fillWidth: true
-            spacing: root.s(7)
+            Layout.preferredHeight: presetRows.implicitHeight
+            contentWidth: Math.max(width, columns * root.s(88) + (columns - 1) * root.s(8))
+            interactive: contentWidth > width
+            clip: interactive
+            boundsBehavior: Flickable.StopAtBounds
 
             opacity: root.introPresets
             transform: Translate { y: root.s(18) * (1 - root.introPresets) }
 
-            RowLayout {
-                Layout.fillWidth: true
-                spacing: root.s(8)
-                Repeater {
-                    model: ["Flat", "Bass", "Treble", "Vocal"]
-                    delegate: MusicPresetButton { required property var modelData; root: eqView.root; name: modelData }
+            WheelHandler {
+                enabled: presetView.interactive
+                onWheel: event => {
+                    presetView.contentX = Math.max(0, Math.min(presetView.contentWidth - presetView.width, presetView.contentX - event.angleDelta.y));
                 }
             }
-            RowLayout {
-                Layout.fillWidth: true
-                spacing: root.s(8)
+
+            ColumnLayout {
+                id: presetRows
+                width: presetView.contentWidth
+                spacing: root.s(7)
+
                 Repeater {
-                    model: ["Pop", "Rock", "Jazz", "Classic"]
-                    delegate: MusicPresetButton { required property var modelData; root: eqView.root; name: modelData }
+                    model: [["Flat", "Bass", "Treble", "Vocal"], ["Pop", "Rock", "Jazz", "Classic"]]
+
+                    RowLayout {
+                        id: presetRow
+                        required property var modelData
+                        required property int index
+
+                        Layout.fillWidth: true
+                        spacing: root.s(8)
+
+                        Repeater {
+                            model: presetRow.modelData
+                            delegate: MusicPresetButton { required property var modelData; root: eqView.root; name: modelData }
+                        }
+                        Repeater {
+                            model: root.pluginPresets.filter((entry, i) => i % 2 === presetRow.index)
+                            delegate: MusicPresetButton { required property var modelData; root: eqView.root; entry: modelData }
+                        }
+                    }
                 }
             }
         }

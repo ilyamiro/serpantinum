@@ -8,6 +8,7 @@ import "../bar"
 import "../widgets"
 import "../WindowRegistry.js" as WindowRegistry
 import "Permissions.js" as Permissions
+import "PluginAdditions.js" as Additions
 import "PluginPlaces.js" as Places
 import "PluginUtil.js" as Util
 
@@ -32,7 +33,8 @@ Singleton {
     property var quickActionTabs: []
     property var settingsTabs: []
     property var settingsCards: []
-    readonly property var settingsPages: ["general", "weather", "display", "lockscreen", "appearance", "wallpapers", "bar", "dock", "launcher", "osd", "notifications", "idle"]
+    property var additions: []
+    readonly property var settingsPages: ["general", "weather", "display", "lockscreen", "appearance", "wallpapers", "bar", "dock", "launcher", "osd", "notifications", "idle", "presets", "widgets", "app-themes", "bar-modules", "screenshot", "notification-styles", "wellbeing", "about"]
 
     property var _plugins: []
     property var _updates: ({})
@@ -214,6 +216,11 @@ Singleton {
         return !(entry && typeof entry === "object" && entry.enabled === false);
     }
 
+    function _hidden(id) {
+        let entry = _cfg()[id];
+        return entry ? Util.toArray(entry.hidden) : [];
+    }
+
     function _writePlugins(mutate) {
         let all = Config.getSetting("plugins", {});
         if (!all || typeof all !== "object") all = {};
@@ -232,6 +239,14 @@ Singleton {
             if (!granted) revoked.push(perm);
             entry.revoked = revoked;
             all[id] = entry;
+        });
+    }
+
+    function setAdditionShown(id, addition, shown) {
+        _writePlugins(all => {
+            let hidden = _hidden(id).filter(x => x !== addition);
+            if (!shown) hidden.push(addition);
+            all[id] = Object.assign({}, all[id] || {}, { "hidden": hidden });
         });
     }
 
@@ -311,7 +326,7 @@ Singleton {
     }
 
     function _emptyContributes() {
-        return { "barModules": [], "widgets": [], "windows": [], "popups": [], "launcher": [], "quickActions": [], "settingsTabs": [], "settingsCards": [], "menuItems": [], "settings": "", "settingsSchema": [] };
+        return { "barModules": [], "widgets": [], "windows": [], "popups": [], "launcher": [], "quickActions": [], "settingsTabs": [], "settingsCards": [], "menuItems": [], "additions": [], "settings": "", "settingsSchema": [] };
     }
 
     function _inspectManifest(item, manifest, id) {
@@ -384,6 +399,36 @@ Singleton {
         });
     }
 
+    function _normalizeAction(raw) {
+        let kinds = raw && typeof raw === "object" ? ["ipc", "window", "popup"].filter(k => typeof raw[k] === "string" && raw[k] !== "") : [];
+        if (kinds.length !== 1) return null;
+        let action = {};
+        action[kinds[0]] = raw[kinds[0]];
+        if (kinds[0] === "ipc") action.args = Util.toArray(raw.args);
+        return action;
+    }
+
+    function _normalizeAddition(raw) {
+        let place = Additions.find(raw.place);
+        if (!place) return null;
+        let out = { "id": raw.id, "place": raw.place, "window": place.window, "name": raw.name, "icon": raw.icon, "file": "", "action": null, "bands": null, "targets": [] };
+        if (place.kind === "file") {
+            if (!_qmlFile(raw.file)) return null;
+            out.file = raw.file;
+        } else if (place.kind === "button") {
+            out.action = _normalizeAction(raw.action);
+            if (!out.action) return null;
+        } else {
+            out.bands = Additions.bands(raw.bands);
+            if (!out.bands) return null;
+        }
+        if (raw.for !== undefined) {
+            out.targets = Util.toArray(raw.for);
+            if (!place.targets || out.targets.length === 0 || out.targets.some(t => place.targets.indexOf(t) < 0)) return null;
+        }
+        return out;
+    }
+
     function _normalizeContributes(raw, problems) {
         let out = _emptyContributes();
         if (raw === undefined || raw === null) return out;
@@ -392,7 +437,7 @@ Singleton {
             return out;
         }
         for (let key in raw) {
-            if (["barModules", "widgets", "windows", "popups", "launcher", "quickActions", "settingsTabs", "settingsCards", "menuItems", "settings"].indexOf(key) < 0) {
+            if (["barModules", "widgets", "windows", "popups", "launcher", "quickActions", "settingsTabs", "settingsCards", "menuItems", "additions", "settings"].indexOf(key) < 0) {
                 problems.push(_msg("plugins.problem.unknownContribution", "Unsupported contribution: {name}", { "name": key }));
             }
         }
@@ -529,17 +574,25 @@ Singleton {
         list = Util.toArray(raw.menuItems);
         for (let i = 0; i < list.length; i++) {
             let e = list[i];
-            let a = e ? e.action : null;
-            let kinds = a && typeof a === "object" ? ["ipc", "window", "popup"].filter(k => typeof a[k] === "string" && a[k] !== "") : [];
-            if (!e || !_validId(e.id) || seen[e.id] || kinds.length !== 1) {
+            let action = e ? _normalizeAction(e.action) : null;
+            if (!e || !_validId(e.id) || seen[e.id] || !action) {
                 _skip(problems, "menuItems", i);
                 continue;
             }
             seen[e.id] = true;
-            let action = {};
-            action[kinds[0]] = a[kinds[0]];
-            if (kinds[0] === "ipc") action.args = Util.toArray(a.args);
             out.menuItems.push({ "id": e.id, "name": e.name, "icon": e.icon, "action": action });
+        }
+        seen = {};
+        list = Util.toArray(raw.additions);
+        for (let i = 0; i < list.length; i++) {
+            let e = list[i];
+            let part = e && _validId(e.id) && !seen[e.id] ? _normalizeAddition(e) : null;
+            if (!part) {
+                _skip(problems, "additions", i);
+                continue;
+            }
+            seen[e.id] = true;
+            out.additions.push(part);
         }
         if (raw.settings !== undefined) {
             if (_qmlFile(raw.settings)) out.settings = raw.settings;
@@ -613,6 +666,13 @@ Singleton {
                 "menuItems": c.menuItems.map(x => _resolveText(entry, ctx, x.name, x.id)),
                 "ipc": ipcNames
             },
+            "additions": c.additions.map(x => ({
+                "id": x.id,
+                "window": x.window,
+                "name": _resolveText(entry, ctx, x.name, _resolveText(entry, ctx, m.name, id)),
+                "icon": _glyph([x.icon, m.icon]),
+                "shown": _hidden(id).indexOf(x.id) < 0
+            })),
             "settingsUrl": c.settings !== "" ? Util.fileUrl(_rootOf(id) + "/" + c.settings) : "",
             "settingsSchema": _translateSettings(entry, ctx, c.settingsSchema)
         };
@@ -622,6 +682,7 @@ Singleton {
         _plugins = Object.keys(_entries).sort().map(id => _buildInfo(_entries[id]));
         _rebuildSettingsTabs();
         _rebuildSettingsCards();
+        _rebuildAdditions();
     }
 
     function _glyph(icons) {
@@ -668,6 +729,38 @@ Singleton {
             }
         }
         if (!_sameEntries(cards, settingsCards)) settingsCards = cards;
+    }
+
+    function _rebuildAdditions() {
+        let list = [];
+        for (let id of Object.keys(_loaded).filter(id => _entries[id]).sort()) {
+            let rec = _loaded[id];
+            let hidden = _hidden(id);
+            for (let part of _entries[id].contributes.additions.filter(x => hidden.indexOf(x.id) < 0)) {
+                list.push({
+                    "key": "p:" + id + "/" + part.id,
+                    "pluginId": id,
+                    "id": part.id,
+                    "place": part.place,
+                    "name": rec.ctx._resolve(part.name, rec.ctx.name),
+                    "icon": _glyph([part.icon, _entries[id].manifest.icon]),
+                    "url": part.file !== "" ? Util.fileUrl(rec.root + "/" + part.file) : "",
+                    "action": JSON.stringify(part.action),
+                    "bands": JSON.stringify(part.bands),
+                    "targets": part.targets.join(" "),
+                    "context": rec.ctx
+                });
+            }
+        }
+        if (!_sameEntries(list, additions)) additions = list;
+    }
+
+    function additionsFor(place, target) {
+        return additions.filter(x => x.place === place && (!target || x.targets === "" || x.targets.split(" ").indexOf(target) >= 0));
+    }
+
+    function runAddition(entry, item) {
+        _runAction(entry.context, JSON.parse(entry.action), item === undefined ? [] : [item]);
     }
 
     function _sameEntries(a, b) {
@@ -878,7 +971,7 @@ Singleton {
     function _checkFiles(id) {
         let rec = _loaded[id];
         let c = _entries[id].contributes;
-        let files = c.windows.concat(c.popups, c.launcher, c.quickActions, c.settingsTabs, c.settingsCards).map(x => x.file);
+        let files = c.windows.concat(c.popups, c.launcher, c.quickActions, c.settingsTabs, c.settingsCards, c.additions).map(x => x.file);
         for (let x of c.barModules) files = files.concat([x.face], Object.keys(x.variants).map(v => x.variants[v].face));
         for (let x of c.widgets) files = files.concat(Object.keys(x.variants).map(v => x.variants[v].file));
         files.push(c.settings);
@@ -1073,6 +1166,7 @@ Singleton {
         }
         launcherProviders = providers;
         quickActionTabs = tabs;
+        _rebuildAdditions();
     }
 
     function popupAction(pluginId, popupId, action, anchor) {
@@ -1087,21 +1181,23 @@ Singleton {
     function runMenuItem(key) {
         let def = BarModuleRegistry.pluginMenuItems[key];
         let ctx = def ? contextFor(def.pluginId) : null;
-        if (!ctx) return;
-        let action = def.action;
+        if (ctx) _runAction(ctx, def.action, []);
+    }
+
+    function _runAction(ctx, action, extra) {
         try {
             if (action.ipc !== undefined) {
                 let ex = ipcExcluded();
                 let handler = ctx.ipcObjects.find(o => typeof o[action.ipc] === "function" && !ex[action.ipc]);
-                if (handler) handler[action.ipc].apply(handler, Util.toArray(action.args));
-                else ctx.log.warn("menu item ipc method not found: " + action.ipc);
+                if (handler) handler[action.ipc].apply(handler, Util.toArray(action.args).concat(extra));
+                else ctx.log.warn("button ipc method not found: " + action.ipc);
             } else if (action.window !== undefined) {
                 ctx.windows.toggle(action.window);
             } else if (action.popup !== undefined) {
                 ctx.popups.toggle(action.popup);
             }
         } catch (e) {
-            ctx.log.error("menu item failed: " + e);
+            ctx.log.error("button failed: " + e);
         }
     }
 

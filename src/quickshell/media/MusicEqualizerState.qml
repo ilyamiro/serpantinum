@@ -18,6 +18,11 @@ MusicPlayerState {
         "Classic": [0, 1, 2, 2, 2, 2, 1, 2, 3, 4]
     })
 
+    readonly property var pluginPresets: PluginManager.additionsFor("music.preset")
+    readonly property var pluginPreset: eqData && eqData.preset === "Custom"
+        ? pluginPresets.find(entry => JSON.parse(entry.bands).every((gain, i) => Number(eqData["b" + (i + 1)]) === gain)) || null
+        : null
+
     property var eqData: {
         "b1": 0, "b2": 0, "b3": 0, "b4": 0, "b5": 0,
         "b6": 0, "b7": 0, "b8": 0, "b9": 0, "b10": 0,
@@ -109,7 +114,15 @@ MusicPlayerState {
     }
 
     function applyPresetOptimistically(presetName) {
-        var vals = root.eqPresets[presetName];
+        root.applyBands(root.eqPresets[presetName], presetName, ["preset", presetName]);
+    }
+
+    function applyPluginPreset(entry) {
+        var vals = JSON.parse(entry.bands);
+        root.applyBands(vals, "Custom", ["set_bands"].concat(vals));
+    }
+
+    function applyBands(vals, presetName, command) {
         if (vals) {
             var temp = Object.assign({}, root.eqData);
             for (var i = 0; i < 10; i++) {
@@ -123,7 +136,7 @@ MusicPlayerState {
             root.lastEqUpdate = Date.now();
 
             root.triggerEqLightning();
-            root.execEq(["preset", presetName]);
+            root.execEq(command);
         }
     }
 

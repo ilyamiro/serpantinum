@@ -1747,7 +1747,13 @@
         "settingsTabs": "زبانه‌های تنظیمات",
         "settingsCards": "کارت‌های تنظیمات",
         "menuItems": "موارد منو",
+        "additions": "افزوده‌ها به پنجره‌ها",
         "ipc": "متدهای IPC"
+      },
+      "additions": {
+        "title": "در پنجره‌های پوسته",
+        "desc": "هر کدام را که نمی‌خواهید ببینید خاموش کنید",
+        "desktop_menu": "منوی میز کار"
       },
       "managed_nix": "مدیریت‌شده توسط Nix",
       "live_reload": "بارگذاری زنده",
@@ -3399,6 +3405,7 @@
     }
   },
   "plugins": {
+    "addition_failed": "{name} بارگذاری نشد",
     "permissions": {
       "media": {
         "label": "رسانه",

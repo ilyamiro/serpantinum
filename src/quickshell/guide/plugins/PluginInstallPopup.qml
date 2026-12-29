@@ -46,7 +46,8 @@ ShellOverlayWindow {
             ["quickActions", "Quick actions"],
             ["settingsTabs", "Settings tabs"],
             ["settingsCards", "Settings cards"],
-            ["menuItems", "Menu items"]
+            ["menuItems", "Menu items"],
+            ["additions", "Additions to windows"]
         ];
         return kinds.filter(kind => Array.isArray(contributes[kind[0]]) && contributes[kind[0]].length > 0)
             .map(kind => I18n.t("guide.plugins.contrib." + kind[0], kind[1])).join(", ");

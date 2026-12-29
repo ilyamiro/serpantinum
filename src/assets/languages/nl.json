@@ -1747,7 +1747,13 @@
         "settingsTabs": "Instellingentabbladen",
         "settingsCards": "Instellingenkaarten",
         "menuItems": "Menu-items",
+        "additions": "Toevoegingen aan vensters",
         "ipc": "IPC-methoden"
+      },
+      "additions": {
+        "title": "In de vensters van de shell",
+        "desc": "Zet uit wat je niet wilt zien",
+        "desktop_menu": "Bureaubladmenu"
       },
       "managed_nix": "Beheerd door Nix",
       "live_reload": "Live herladen",
@@ -3399,6 +3405,7 @@
     }
   },
   "plugins": {
+    "addition_failed": "{name} kon niet worden geladen",
     "permissions": {
       "media": {
         "label": "Media",

@@ -1748,7 +1748,13 @@
         "settingsTabs": "Вкладки налаштувань",
         "settingsCards": "Картки налаштувань",
         "menuItems": "Пункти меню",
+        "additions": "Доповнення до вікон",
         "ipc": "Методи IPC"
+      },
+      "additions": {
+        "title": "У вікнах оболонки",
+        "desc": "Вимкніть те, що не хочете бачити",
+        "desktop_menu": "Меню робочого столу"
       },
       "managed_nix": "Керується через Nix",
       "live_reload": "Живе перезавантаження",
@@ -3400,6 +3406,7 @@
     }
   },
   "plugins": {
+    "addition_failed": "Не вдалося завантажити {name}",
     "permissions": {
       "media": {
         "label": "Медіа",

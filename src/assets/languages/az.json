@@ -1747,7 +1747,13 @@
         "settingsTabs": "Tənzimləmə vərəqləri",
         "settingsCards": "Tənzimləmə kartları",
         "menuItems": "Menyu elementləri",
+        "additions": "Pəncərələrə əlavələr",
         "ipc": "IPC metodları"
+      },
+      "additions": {
+        "title": "Örtüyün pəncərələrində",
+        "desc": "Görmək istəmədiklərinizi söndürün",
+        "desktop_menu": "İş masası menyusu"
       },
       "managed_nix": "Nix tərəfindən idarə olunur",
       "live_reload": "Canlı yeniləmə",
@@ -3399,6 +3405,7 @@
     }
   },
   "plugins": {
+    "addition_failed": "{name} yüklənə bilmədi",
     "permissions": {
       "media": {
         "label": "Media",

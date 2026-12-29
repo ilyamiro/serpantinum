@@ -4,6 +4,7 @@ import QtQuick.Controls
 import "../../"
 import "../../reusables"
 import "../../reusables/guide"
+import "../plugins"
 
 DisplayWidgetsState {
     id: displayWidgetsRoot
@@ -58,5 +59,7 @@ DisplayWidgetsState {
             model: displayWidgetsRoot.monitorsList
             delegate: WidgetMonitorCard { tab: displayWidgetsRoot }
         }
+
+        PluginCards { page: "widgets"; tab: displayWidgetsRoot }
     }
 }

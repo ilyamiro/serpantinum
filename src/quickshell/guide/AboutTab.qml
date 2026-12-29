@@ -6,6 +6,7 @@ import Quickshell
 import Quickshell.Io
 import "../"
 import "../reusables"
+import "plugins"
 
 GuideTab {
     id: aboutTabRoot
@@ -615,5 +616,7 @@ GuideTab {
                     onTriggered: AppMatcher.execDetached(["xdg-open", "https://github.com/ilyamiro/serpantinum"])
                 }
             }
+
+            PluginCards { page: "about"; tab: aboutTabRoot }
         }
     }

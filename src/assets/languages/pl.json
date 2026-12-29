@@ -3196,7 +3196,13 @@
         "settingsTabs": "Karty ustawień",
         "settingsCards": "Sekcje ustawień",
         "menuItems": "Pozycje menu",
+        "additions": "Dodatki do okien",
         "ipc": "Metody IPC"
+      },
+      "additions": {
+        "title": "W oknach powłoki",
+        "desc": "Wyłącz te, których nie chcesz widzieć",
+        "desktop_menu": "Menu pulpitu"
       },
       "managed_nix": "Zarządzane przez Nix",
       "live_reload": "Przeładowanie na żywo",
@@ -3399,6 +3405,7 @@
     }
   },
   "plugins": {
+    "addition_failed": "Nie udało się wczytać {name}",
     "permissions": {
       "media": {
         "label": "Multimedia",

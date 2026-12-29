@@ -1747,7 +1747,13 @@
         "settingsTabs": "Kartice postavki",
         "settingsCards": "Okviri u postavkama",
         "menuItems": "Stavke izbornika",
+        "additions": "Dodaci prozorima",
         "ipc": "IPC metode"
+      },
+      "additions": {
+        "title": "U prozorima ljuske",
+        "desc": "Isključite one koje ne želite vidjeti",
+        "desktop_menu": "Izbornik radne površine"
       },
       "managed_nix": "Upravlja Nix",
       "live_reload": "Ponovno učitavanje uživo",
@@ -3399,6 +3405,7 @@
     }
   },
   "plugins": {
+    "addition_failed": "{name} nije moguće učitati",
     "permissions": {
       "media": {
         "label": "Mediji",

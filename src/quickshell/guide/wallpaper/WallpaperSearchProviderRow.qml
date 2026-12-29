@@ -9,7 +9,8 @@ SettingsRow {
     required property var tab
     property alias providerDropdown: providerDropdown
 
-    readonly property var providers: ["ddg", "wallhaven"]
+    readonly property var sources: PluginManager.additionsFor("wallpaper.source")
+    readonly property var providers: ["ddg", "wallhaven"].concat(sources.map(source => source.key))
     readonly property string currentProvider: Config.getSetting("wallpaperSearchProvider", "ddg")
 
     rootObj: row.tab.rootObj
@@ -24,7 +25,7 @@ SettingsRow {
         Layout.preferredWidth: rootObj.s(200)
         Layout.preferredHeight: rootObj.s(32)
         Layout.alignment: Qt.AlignVCenter
-        options: row.providers.map(p => I18n.t("guide.theme.wallpaper.search_provider." + p))
+        options: ["ddg", "wallhaven"].map(p => I18n.t("guide.theme.wallpaper.search_provider." + p)).concat(row.sources.map(source => source.name))
         currentIndex: Math.max(0, row.providers.indexOf(row.currentProvider))
         fuzzySearch: false
         fontFamily: ThemeBackend.fontFamily

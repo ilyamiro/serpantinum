@@ -1747,7 +1747,13 @@
         "settingsTabs": "Tab pengaturan",
         "settingsCards": "Kartu pengaturan",
         "menuItems": "Item menu",
+        "additions": "Tambahan pada jendela",
         "ipc": "Metode IPC"
+      },
+      "additions": {
+        "title": "Di jendela shell",
+        "desc": "Matikan yang tidak ingin Anda lihat",
+        "desktop_menu": "Menu desktop"
       },
       "managed_nix": "Dikelola oleh Nix",
       "live_reload": "Muat ulang langsung",
@@ -3399,6 +3405,7 @@
     }
   },
   "plugins": {
+    "addition_failed": "{name} tidak dapat dimuat",
     "permissions": {
       "media": {
         "label": "Media",

@@ -4,6 +4,7 @@ import QtQuick.Layouts
 import "../../"
 import "../../reusables"
 import "../../reusables/buttons"
+import "../plugins"
 
 Flickable {
     id: dailyViewWrapper
@@ -108,6 +109,8 @@ Flickable {
 
             WellbeingBottomPanel { tab: dailyViewWrapper.tab }
         }
+
+        PluginCards { page: "wellbeing"; tab: dailyViewWrapper.tab }
 
         Item { Layout.preferredHeight: rootObj.s(4) }
     }

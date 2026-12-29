@@ -1748,7 +1748,13 @@
         "settingsTabs": "Вкладки настроек",
         "settingsCards": "Карточки настроек",
         "menuItems": "Пункты меню",
+        "additions": "Дополнения к окнам",
         "ipc": "Методы IPC"
+      },
+      "additions": {
+        "title": "В окнах оболочки",
+        "desc": "Выключите то, что не хотите видеть",
+        "desktop_menu": "Меню рабочего стола"
       },
       "managed_nix": "Управляется через Nix",
       "live_reload": "Живая перезагрузка",
@@ -3400,6 +3406,7 @@
     }
   },
   "plugins": {
+    "addition_failed": "Не удалось загрузить {name}",
     "permissions": {
       "media": {
         "label": "Медиа",

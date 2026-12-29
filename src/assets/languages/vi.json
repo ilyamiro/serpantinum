@@ -1747,7 +1747,13 @@
         "settingsTabs": "Thẻ cài đặt",
         "settingsCards": "Khung cài đặt",
         "menuItems": "Mục menu",
+        "additions": "Phần bổ sung cho cửa sổ",
         "ipc": "Phương thức IPC"
+      },
+      "additions": {
+        "title": "Trong các cửa sổ của shell",
+        "desc": "Tắt những mục bạn không muốn thấy",
+        "desktop_menu": "Menu màn hình nền"
       },
       "managed_nix": "Do Nix quản lý",
       "live_reload": "Tải lại trực tiếp",
@@ -3399,6 +3405,7 @@
     }
   },
   "plugins": {
+    "addition_failed": "Không thể tải {name}",
     "permissions": {
       "media": {
         "label": "Phương tiện",

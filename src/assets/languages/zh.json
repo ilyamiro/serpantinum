@@ -1747,7 +1747,13 @@
         "settingsTabs": "设置标签页",
         "settingsCards": "设置卡片",
         "menuItems": "菜单项",
+        "additions": "窗口附加内容",
         "ipc": "IPC 方法"
+      },
+      "additions": {
+        "title": "在 Shell 的窗口中",
+        "desc": "关闭不想看到的项目",
+        "desktop_menu": "桌面菜单"
       },
       "managed_nix": "由 Nix 管理",
       "live_reload": "热重载",
@@ -3399,6 +3405,7 @@
     }
   },
   "plugins": {
+    "addition_failed": "无法加载 {name}",
     "permissions": {
       "media": {
         "label": "媒体",

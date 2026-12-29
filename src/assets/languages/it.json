@@ -1747,7 +1747,13 @@
         "settingsTabs": "Schede delle impostazioni",
         "settingsCards": "Riquadri delle impostazioni",
         "menuItems": "Voci di menu",
+        "additions": "Aggiunte alle finestre",
         "ipc": "Metodi IPC"
+      },
+      "additions": {
+        "title": "Nelle finestre della shell",
+        "desc": "Disattiva quelle che non vuoi vedere",
+        "desktop_menu": "Menu del desktop"
       },
       "managed_nix": "Gestito da Nix",
       "live_reload": "Ricarica dal vivo",
@@ -3399,6 +3405,7 @@
     }
   },
   "plugins": {
+    "addition_failed": "Impossibile caricare {name}",
     "permissions": {
       "media": {
         "label": "Media",

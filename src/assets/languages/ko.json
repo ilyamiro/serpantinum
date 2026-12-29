@@ -1747,7 +1747,13 @@
         "settingsTabs": "설정 탭",
         "settingsCards": "설정 카드",
         "menuItems": "메뉴 항목",
+        "additions": "창에 추가되는 항목",
         "ipc": "IPC 메서드"
+      },
+      "additions": {
+        "title": "셸 창 안",
+        "desc": "보고 싶지 않은 항목을 끄세요",
+        "desktop_menu": "바탕 화면 메뉴"
       },
       "managed_nix": "Nix로 관리됨",
       "live_reload": "실시간 새로고침",
@@ -3399,6 +3405,7 @@
     }
   },
   "plugins": {
+    "addition_failed": "{name}을(를) 불러올 수 없습니다",
     "permissions": {
       "media": {
         "label": "미디어",

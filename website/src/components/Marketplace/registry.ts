@@ -66,6 +66,7 @@ const KINDS: Record<string, string> = {
   settingsTabs: 'Settings tab',
   settingsCards: 'Settings card',
   menuItems: 'Menu button',
+  additions: 'Window addition',
   ipc: 'Commands',
 };
 

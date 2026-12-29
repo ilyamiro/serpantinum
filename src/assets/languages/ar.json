@@ -2213,7 +2213,13 @@
         "settingsTabs": "علامات تبويب الإعدادات",
         "settingsCards": "بطاقات الإعدادات",
         "menuItems": "عناصر القائمة",
+        "additions": "إضافات إلى النوافذ",
         "ipc": "طرق IPC"
+      },
+      "additions": {
+        "title": "داخل نوافذ الواجهة",
+        "desc": "أوقف ما لا تريد رؤيته",
+        "desktop_menu": "قائمة سطح المكتب"
       },
       "managed_nix": "تُدار بواسطة Nix",
       "live_reload": "إعادة تحميل فورية",
@@ -3400,6 +3406,7 @@
     }
   },
   "plugins": {
+    "addition_failed": "تعذّر تحميل {name}",
     "permissions": {
       "media": {
         "label": "الوسائط",

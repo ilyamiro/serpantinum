@@ -7,6 +7,7 @@ import "../"
 import "../../"
 import "../../reusables"
 import "../../reusables/guide"
+import "../plugins"
 import "OcrLanguages.js" as OcrLanguages
 
 GuideTab {
@@ -222,232 +223,248 @@ GuideTab {
         }
     }
 
-    ColumnLayout {
+    Flickable {
+        id: page
         anchors.fill: parent
-        anchors.margins: rootObj.s(8)
-        spacing: rootObj.s(6)
+        contentWidth: width
+        contentHeight: Math.max(height, pageColumn.implicitHeight + rootObj.s(16))
+        interactive: contentHeight > height
+        boundsBehavior: Flickable.StopAtBounds
+        clip: interactive
 
-        SettingsBlob {
-            SettingsRow {
-                rootObj: screenshotTabRoot.rootObj
-                settingId: "screenshot_capture_on_release"
-                searchKeywords: "screenshot capture release mouse region shutter"
-                icon: "󰹑"
-                title: I18n.t("guide.general.screenshot_on_release.title", "Capture region on mouse release")
-                description: I18n.t("guide.general.screenshot_on_release.desc", "Take the screenshot as soon as you finish dragging, without clicking the shutter")
+        ColumnLayout {
+            id: pageColumn
+            x: rootObj.s(8)
+            y: rootObj.s(8)
+            width: page.width - rootObj.s(16)
+            height: page.contentHeight - rootObj.s(16)
+            spacing: rootObj.s(6)
 
-                Toggle {
-                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                    checked: screenshotTabRoot.captureOnRelease
-                    accentColor: ThemeBackend.mauve
-                    baseColor: ThemeBackend.surface1
-                    handleColor: ThemeBackend.crust
-                    handleOffColor: ThemeBackend.text
-                    onToggled: function(c) { screenshotTabRoot.updateCaptureOnRelease(c); }
+            SettingsBlob {
+                SettingsRow {
+                    rootObj: screenshotTabRoot.rootObj
+                    settingId: "screenshot_capture_on_release"
+                    searchKeywords: "screenshot capture release mouse region shutter"
+                    icon: "󰹑"
+                    title: I18n.t("guide.general.screenshot_on_release.title", "Capture region on mouse release")
+                    description: I18n.t("guide.general.screenshot_on_release.desc", "Take the screenshot as soon as you finish dragging, without clicking the shutter")
+
+                    Toggle {
+                        Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                        checked: screenshotTabRoot.captureOnRelease
+                        accentColor: ThemeBackend.mauve
+                        baseColor: ThemeBackend.surface1
+                        handleColor: ThemeBackend.crust
+                        handleOffColor: ThemeBackend.text
+                        onToggled: function(c) { screenshotTabRoot.updateCaptureOnRelease(c); }
+                    }
                 }
             }
-        }
 
-        SettingsBlob {
-            SettingsRow {
-                rootObj: screenshotTabRoot.rootObj
-                settingId: "screenshot_directory"
-                searchKeywords: "screenshot directory folder path save pictures location"
-                icon: "󰉋"
-                title: I18n.t("guide.screenshot.directory.title", "Screenshot directory")
-                description: I18n.t("guide.screenshot.directory.desc", "Folder where screenshots are saved")
+            SettingsBlob {
+                SettingsRow {
+                    rootObj: screenshotTabRoot.rootObj
+                    settingId: "screenshot_directory"
+                    searchKeywords: "screenshot directory folder path save pictures location"
+                    icon: "󰉋"
+                    title: I18n.t("guide.screenshot.directory.title", "Screenshot directory")
+                    description: I18n.t("guide.screenshot.directory.desc", "Folder where screenshots are saved")
 
-                IconButton {
-                    Layout.preferredWidth: rootObj.s(32)
-                    Layout.preferredHeight: rootObj.s(32)
-                    Layout.alignment: Qt.AlignVCenter
-                    cornerRadius: rootObj.s(6)
-                    buttonIcon: "󰉋"
-                    iconFontSize: rootObj.s(14)
-                    accentColor: ThemeBackend.surface0
-                    textColor: isHoveredOrHighlighted ? ThemeBackend.text : ThemeBackend.overlay2
-                    onClicked: {
-                        if (screenshotTabRoot.currentScreenshotDir !== "") {
-                            AppMatcher.execDetached(["bash", "-c", "mkdir -p \"$1\" && xdg-open \"$1\"", "_", screenshotTabRoot.currentScreenshotDir]);
+                    IconButton {
+                        Layout.preferredWidth: rootObj.s(32)
+                        Layout.preferredHeight: rootObj.s(32)
+                        Layout.alignment: Qt.AlignVCenter
+                        cornerRadius: rootObj.s(6)
+                        buttonIcon: "󰉋"
+                        iconFontSize: rootObj.s(14)
+                        accentColor: ThemeBackend.surface0
+                        textColor: isHoveredOrHighlighted ? ThemeBackend.text : ThemeBackend.overlay2
+                        onClicked: {
+                            if (screenshotTabRoot.currentScreenshotDir !== "") {
+                                AppMatcher.execDetached(["bash", "-c", "mkdir -p \"$1\" && xdg-open \"$1\"", "_", screenshotTabRoot.currentScreenshotDir]);
+                            }
                         }
+                    }
+
+                    PathDropdown {
+                        Layout.preferredWidth: rootObj.s(260)
+                        Layout.preferredHeight: rootObj.s(32)
+                        Layout.alignment: Qt.AlignVCenter
+                        options: screenshotTabRoot.availableScreenshotDirs
+                        fuzzySearch: true
+                        currentIndex: options.indexOf(screenshotTabRoot.currentScreenshotDir) >= 0 ? options.indexOf(screenshotTabRoot.currentScreenshotDir) : 0
+                        placeholderText: I18n.t("guide.screenshot.directory.select_dir", "Select directory...")
+                        fontFamily: ThemeBackend.fontFamily
+                        accentColor: ThemeBackend.mauve
+                        baseColor: ThemeBackend.surface0
+                        hoverColor: ThemeBackend.surface1
+                        dropdownColor: ThemeBackend.surface0
+                        borderColor: Qt.alpha(ThemeBackend.surface2, 0.6)
+                        textColor: ThemeBackend.text
+                        activeTextColor: ThemeBackend.crust
+                        cornerRadius: ThemeBackend.borderRadius
+                        fontPixelSize: rootObj.s(11)
+                        onValueChanged: function(index, value) { screenshotTabRoot.updateScreenshotDir(value); }
+                        onSelected: function(index, value) { screenshotTabRoot.updateScreenshotDir(value); }
+                        onClicked: screenshotTabRoot.scanScreenshotDirs()
+                    }
+                }
+            }
+
+            PluginCards { page: "screenshot"; tab: screenshotTabRoot }
+
+            SettingsBlob {
+                SettingsRow {
+                    rootObj: screenshotTabRoot.rootObj
+                    settingId: "screenshot_ocr_languages"
+                    searchKeywords: "ocr text recognition language tesseract download install"
+                    icon: "󱄽"
+                    title: I18n.t("guide.screenshot.ocr.title", "OCR languages")
+                    description: I18n.t("guide.screenshot.ocr.desc", "Text recognition detects the language automatically from the ones you install")
+
+                    Input {
+                        Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                        implicitWidth: rootObj.s(220)
+                        implicitHeight: rootObj.s(32)
+                        text: screenshotTabRoot.search
+                        placeholderText: I18n.t("guide.screenshot.ocr.search", "Search languages...")
+                        showClearButton: true
+                        baseColor: ThemeBackend.surface0
+                        accentColor: ThemeBackend.mauve
+                        textColor: ThemeBackend.text
+                        subTextColor: ThemeBackend.subtext0
+                        borderColor: Qt.alpha(ThemeBackend.surface2, 0.6)
+                        cornerRadius: ThemeBackend.borderRadius
+                        fontPixelSize: rootObj.s(11)
+                        onTextEdited: function(newText) { screenshotTabRoot.search = newText; }
+                        onCleared: screenshotTabRoot.search = ""
                     }
                 }
 
-                PathDropdown {
-                    Layout.preferredWidth: rootObj.s(260)
-                    Layout.preferredHeight: rootObj.s(32)
-                    Layout.alignment: Qt.AlignVCenter
-                    options: screenshotTabRoot.availableScreenshotDirs
-                    fuzzySearch: true
-                    currentIndex: options.indexOf(screenshotTabRoot.currentScreenshotDir) >= 0 ? options.indexOf(screenshotTabRoot.currentScreenshotDir) : 0
-                    placeholderText: I18n.t("guide.screenshot.directory.select_dir", "Select directory...")
-                    fontFamily: ThemeBackend.fontFamily
-                    accentColor: ThemeBackend.mauve
-                    baseColor: ThemeBackend.surface0
-                    hoverColor: ThemeBackend.surface1
-                    dropdownColor: ThemeBackend.surface0
-                    borderColor: Qt.alpha(ThemeBackend.surface2, 0.6)
-                    textColor: ThemeBackend.text
-                    activeTextColor: ThemeBackend.crust
-                    cornerRadius: ThemeBackend.borderRadius
-                    fontPixelSize: rootObj.s(11)
-                    onValueChanged: function(index, value) { screenshotTabRoot.updateScreenshotDir(value); }
-                    onSelected: function(index, value) { screenshotTabRoot.updateScreenshotDir(value); }
-                    onClicked: screenshotTabRoot.scanScreenshotDirs()
-                }
-            }
-        }
-
-        SettingsBlob {
-            SettingsRow {
-                rootObj: screenshotTabRoot.rootObj
-                settingId: "screenshot_ocr_languages"
-                searchKeywords: "ocr text recognition language tesseract download install"
-                icon: "󱄽"
-                title: I18n.t("guide.screenshot.ocr.title", "OCR languages")
-                description: I18n.t("guide.screenshot.ocr.desc", "Text recognition detects the language automatically from the ones you install")
-
-                Input {
-                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                    implicitWidth: rootObj.s(220)
-                    implicitHeight: rootObj.s(32)
-                    text: screenshotTabRoot.search
-                    placeholderText: I18n.t("guide.screenshot.ocr.search", "Search languages...")
-                    showClearButton: true
-                    baseColor: ThemeBackend.surface0
-                    accentColor: ThemeBackend.mauve
-                    textColor: ThemeBackend.text
-                    subTextColor: ThemeBackend.subtext0
-                    borderColor: Qt.alpha(ThemeBackend.surface2, 0.6)
-                    cornerRadius: ThemeBackend.borderRadius
-                    fontPixelSize: rootObj.s(11)
-                    onTextEdited: function(newText) { screenshotTabRoot.search = newText; }
-                    onCleared: screenshotTabRoot.search = ""
+                Text {
+                    Layout.fillWidth: true
+                    Layout.margins: rootObj.s(12)
+                    visible: !screenshotTabRoot.loaded || !screenshotTabRoot.online || screenshotTabRoot.failed
+                    wrapMode: Text.WordWrap
+                    color: (screenshotTabRoot.failed || (screenshotTabRoot.loaded && !screenshotTabRoot.online)) ? ThemeBackend.red : ThemeBackend.subtext0
+                    font.family: ThemeBackend.fontFamily
+                    font.pixelSize: rootObj.s(11)
+                    text: screenshotTabRoot.failed
+                        ? I18n.t("guide.screenshot.ocr.failed", "Download failed. Check your connection.")
+                        : (screenshotTabRoot.loaded
+                            ? I18n.t("guide.screenshot.ocr.offline", "Can't reach the language list. Showing installed languages only.")
+                            : I18n.t("guide.screenshot.ocr.loading", "Loading languages..."))
                 }
             }
 
-            Text {
+            Rectangle {
                 Layout.fillWidth: true
-                Layout.margins: rootObj.s(12)
-                visible: !screenshotTabRoot.loaded || !screenshotTabRoot.online || screenshotTabRoot.failed
-                wrapMode: Text.WordWrap
-                color: (screenshotTabRoot.failed || (screenshotTabRoot.loaded && !screenshotTabRoot.online)) ? ThemeBackend.red : ThemeBackend.subtext0
-                font.family: ThemeBackend.fontFamily
-                font.pixelSize: rootObj.s(11)
-                text: screenshotTabRoot.failed
-                    ? I18n.t("guide.screenshot.ocr.failed", "Download failed. Check your connection.")
-                    : (screenshotTabRoot.loaded
-                        ? I18n.t("guide.screenshot.ocr.offline", "Can't reach the language list. Showing installed languages only.")
-                        : I18n.t("guide.screenshot.ocr.loading", "Loading languages..."))
-            }
-        }
-
-        Rectangle {
-            Layout.fillWidth: true
-            Layout.fillHeight: true
-            radius: ThemeBackend.borderRadius
-            color: Qt.alpha(ThemeBackend.surface0, 0.4)
-            clip: true
-
-            ListView {
-                id: languageList
-                anchors.fill: parent
-                anchors.margins: rootObj.s(6)
-                spacing: rootObj.s(4)
+                Layout.fillHeight: true
+                Layout.minimumHeight: rootObj.s(200)
+                radius: ThemeBackend.borderRadius
+                color: Qt.alpha(ThemeBackend.surface0, 0.4)
                 clip: true
-                boundsBehavior: Flickable.StopAtBounds
-                cacheBuffer: rootObj.s(200)
-                model: languageModel
 
-                HoverHandler {
-                    id: listHover
-                }
+                ListView {
+                    id: languageList
+                    anchors.fill: parent
+                    anchors.margins: rootObj.s(6)
+                    spacing: rootObj.s(4)
+                    clip: true
+                    boundsBehavior: Flickable.StopAtBounds
+                    cacheBuffer: rootObj.s(200)
+                    model: languageModel
 
-                ScrollBar.vertical: StyledScrollBar {
-                    policy: ScrollBar.AlwaysOff
-                    rootObj: screenshotTabRoot.rootObj
-                    hoveredActive: listHover.hovered
-                }
+                    HoverHandler {
+                        id: listHover
+                    }
 
-                delegate: Rectangle {
-                    id: languageRow
-                    required property string code
-                    required property string name
-                    required property real size
-                    required property bool installed
+                    ScrollBar.vertical: StyledScrollBar {
+                        policy: ScrollBar.AlwaysOff
+                        rootObj: screenshotTabRoot.rootObj
+                        hoveredActive: listHover.hovered
+                    }
 
-                    readonly property bool isBusy: screenshotTabRoot.busyCode === languageRow.code
-                    readonly property bool isBase: languageRow.code === "eng" && languageRow.installed
+                    delegate: Rectangle {
+                        id: languageRow
+                        required property string code
+                        required property string name
+                        required property real size
+                        required property bool installed
 
-                    width: languageList.width
-                    height: rootObj.s(48)
-                    radius: ThemeBackend.borderRadius
-                    color: Qt.alpha(ThemeBackend.surface1, 0.35)
+                        readonly property bool isBusy: screenshotTabRoot.busyCode === languageRow.code
+                        readonly property bool isBase: languageRow.code === "eng" && languageRow.installed
 
-                    RowLayout {
-                        anchors.fill: parent
-                        anchors.leftMargin: rootObj.s(12)
-                        anchors.rightMargin: rootObj.s(10)
-                        spacing: rootObj.s(10)
+                        width: languageList.width
+                        height: rootObj.s(48)
+                        radius: ThemeBackend.borderRadius
+                        color: Qt.alpha(ThemeBackend.surface1, 0.35)
 
-                        Text {
-                            text: languageRow.installed ? "󰄬" : "󰗊"
-                            color: languageRow.installed ? ThemeBackend.green : ThemeBackend.subtext0
-                            font.family: ThemeBackend.iconFont
-                            font.pixelSize: rootObj.s(16)
-                            Layout.alignment: Qt.AlignVCenter
-                        }
-
-                        ColumnLayout {
-                            Layout.fillWidth: true
-                            Layout.alignment: Qt.AlignVCenter
-                            spacing: 0
+                        RowLayout {
+                            anchors.fill: parent
+                            anchors.leftMargin: rootObj.s(12)
+                            anchors.rightMargin: rootObj.s(10)
+                            spacing: rootObj.s(10)
 
                             Text {
+                                text: languageRow.installed ? "󰄬" : "󰗊"
+                                color: languageRow.installed ? ThemeBackend.green : ThemeBackend.subtext0
+                                font.family: ThemeBackend.iconFont
+                                font.pixelSize: rootObj.s(16)
+                                Layout.alignment: Qt.AlignVCenter
+                            }
+
+                            ColumnLayout {
                                 Layout.fillWidth: true
-                                text: languageRow.name
-                                elide: Text.ElideRight
-                                color: ThemeBackend.text
-                                font.family: ThemeBackend.fontFamily
-                                font.pixelSize: rootObj.s(12)
+                                Layout.alignment: Qt.AlignVCenter
+                                spacing: 0
+
+                                Text {
+                                    Layout.fillWidth: true
+                                    text: languageRow.name
+                                    elide: Text.ElideRight
+                                    color: ThemeBackend.text
+                                    font.family: ThemeBackend.fontFamily
+                                    font.pixelSize: rootObj.s(12)
+                                }
+
+                                Text {
+                                    Layout.fillWidth: true
+                                    text: languageRow.code + " · " + screenshotTabRoot.formatSize(languageRow.size)
+                                    elide: Text.ElideRight
+                                    color: ThemeBackend.subtext0
+                                    font.family: ThemeBackend.fontFamily
+                                    font.pixelSize: rootObj.s(10)
+                                }
                             }
 
                             Text {
-                                Layout.fillWidth: true
-                                text: languageRow.code + " · " + screenshotTabRoot.formatSize(languageRow.size)
-                                elide: Text.ElideRight
+                                visible: languageRow.isBase
+                                text: I18n.t("guide.screenshot.ocr.installed", "Installed")
                                 color: ThemeBackend.subtext0
                                 font.family: ThemeBackend.fontFamily
-                                font.pixelSize: rootObj.s(10)
+                                font.pixelSize: rootObj.s(11)
+                                Layout.alignment: Qt.AlignVCenter
                             }
-                        }
 
-                        Text {
-                            visible: languageRow.isBase
-                            text: I18n.t("guide.screenshot.ocr.installed", "Installed")
-                            color: ThemeBackend.subtext0
-                            font.family: ThemeBackend.fontFamily
-                            font.pixelSize: rootObj.s(11)
-                            Layout.alignment: Qt.AlignVCenter
-                        }
-
-                        ClickButton {
-                            visible: !languageRow.isBase
-                            enabled: screenshotTabRoot.busyCode === ""
-                            Layout.alignment: Qt.AlignVCenter
-                            implicitHeight: rootObj.s(30)
-                            implicitWidth: rootObj.s(120)
-                            cornerRadius: ThemeBackend.borderRadius
-                            textFontSize: rootObj.s(11)
-                            iconFontSize: rootObj.s(13)
-                            opacity: enabled || languageRow.isBusy ? 1.0 : 0.5
-                            buttonIcon: languageRow.isBusy ? "󰦖" : (languageRow.installed ? "󰆴" : "󰇚")
-                            buttonText: languageRow.isBusy
-                                ? (screenshotTabRoot.busyAction === "install" ? I18n.t("guide.screenshot.ocr.installing", "Installing...") : I18n.t("guide.screenshot.ocr.removing", "Removing..."))
-                                : (languageRow.installed ? I18n.t("guide.screenshot.ocr.remove", "Remove") : I18n.t("guide.screenshot.ocr.install", "Install"))
-                            accentColor: languageRow.installed ? ThemeBackend.surface0 : ThemeBackend.mauve
-                            textColor: languageRow.installed ? ThemeBackend.text : ThemeBackend.crust
-                            onClicked: screenshotTabRoot.runAction(languageRow.installed ? "remove" : "install", languageRow.code)
+                            ClickButton {
+                                visible: !languageRow.isBase
+                                enabled: screenshotTabRoot.busyCode === ""
+                                Layout.alignment: Qt.AlignVCenter
+                                implicitHeight: rootObj.s(30)
+                                implicitWidth: rootObj.s(120)
+                                cornerRadius: ThemeBackend.borderRadius
+                                textFontSize: rootObj.s(11)
+                                iconFontSize: rootObj.s(13)
+                                opacity: enabled || languageRow.isBusy ? 1.0 : 0.5
+                                buttonIcon: languageRow.isBusy ? "󰦖" : (languageRow.installed ? "󰆴" : "󰇚")
+                                buttonText: languageRow.isBusy
+                                    ? (screenshotTabRoot.busyAction === "install" ? I18n.t("guide.screenshot.ocr.installing", "Installing...") : I18n.t("guide.screenshot.ocr.removing", "Removing..."))
+                                    : (languageRow.installed ? I18n.t("guide.screenshot.ocr.remove", "Remove") : I18n.t("guide.screenshot.ocr.install", "Install"))
+                                accentColor: languageRow.installed ? ThemeBackend.surface0 : ThemeBackend.mauve
+                                textColor: languageRow.installed ? ThemeBackend.text : ThemeBackend.crust
+                                onClicked: screenshotTabRoot.runAction(languageRow.installed ? "remove" : "install", languageRow.code)
+                            }
                         }
                     }
                 }

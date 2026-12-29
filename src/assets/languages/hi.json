@@ -1747,7 +1747,13 @@
         "settingsTabs": "सेटिंग्स टैब",
         "settingsCards": "सेटिंग्स कार्ड",
         "menuItems": "मेनू आइटम",
+        "additions": "विंडो में जोड़",
         "ipc": "IPC मेथड"
+      },
+      "additions": {
+        "title": "शेल की विंडो में",
+        "desc": "जिन्हें नहीं देखना चाहते उन्हें बंद करें",
+        "desktop_menu": "डेस्कटॉप मेनू"
       },
       "managed_nix": "Nix द्वारा प्रबंधित",
       "live_reload": "लाइव रीलोड",
@@ -3399,6 +3405,7 @@
     }
   },
   "plugins": {
+    "addition_failed": "{name} लोड नहीं हो सका",
     "permissions": {
       "media": {
         "label": "मीडिया",

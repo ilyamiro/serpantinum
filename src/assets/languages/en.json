@@ -1747,7 +1747,13 @@
         "settingsTabs": "Settings tabs",
         "settingsCards": "Settings cards",
         "menuItems": "Menu items",
+        "additions": "Additions to windows",
         "ipc": "IPC methods"
+      },
+      "additions": {
+        "title": "In the shell's windows",
+        "desc": "Turn off the ones you don't want to see",
+        "desktop_menu": "Desktop menu"
       },
       "managed_nix": "Managed by Nix",
       "live_reload": "Live reload",
@@ -3399,6 +3405,7 @@
     }
   },
   "plugins": {
+    "addition_failed": "{name} could not be loaded",
     "permissions": {
       "media": {
         "label": "Media",

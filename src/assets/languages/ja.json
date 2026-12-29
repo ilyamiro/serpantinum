@@ -3196,7 +3196,13 @@
         "settingsTabs": "設定タブ",
         "settingsCards": "設定カード",
         "menuItems": "メニュー項目",
+        "additions": "ウィンドウへの追加",
         "ipc": "IPC メソッド"
+      },
+      "additions": {
+        "title": "シェルのウィンドウ内",
+        "desc": "表示したくないものをオフにします",
+        "desktop_menu": "デスクトップメニュー"
       },
       "managed_nix": "Nix で管理",
       "live_reload": "ライブリロード",
@@ -3399,6 +3405,7 @@
     }
   },
   "plugins": {
+    "addition_failed": "{name} を読み込めませんでした",
     "permissions": {
       "media": {
         "label": "メディア",

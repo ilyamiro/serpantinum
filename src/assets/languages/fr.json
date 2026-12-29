@@ -1747,7 +1747,13 @@
         "settingsTabs": "Onglets des paramètres",
         "settingsCards": "Cartes des paramètres",
         "menuItems": "Éléments de menu",
+        "additions": "Ajouts aux fenêtres",
         "ipc": "Méthodes IPC"
+      },
+      "additions": {
+        "title": "Dans les fenêtres du shell",
+        "desc": "Désactivez ceux que vous ne voulez pas voir",
+        "desktop_menu": "Menu du bureau"
       },
       "managed_nix": "Géré par Nix",
       "live_reload": "Rechargement en direct",
@@ -3399,6 +3405,7 @@
     }
   },
   "plugins": {
+    "addition_failed": "Impossible de charger {name}",
     "permissions": {
       "media": {
         "label": "Médias",

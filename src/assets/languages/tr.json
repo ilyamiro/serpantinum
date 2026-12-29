@@ -1747,7 +1747,13 @@
         "settingsTabs": "Ayar sekmeleri",
         "settingsCards": "Ayar kartları",
         "menuItems": "Menü öğeleri",
+        "additions": "Pencerelere eklenenler",
         "ipc": "IPC yöntemleri"
+      },
+      "additions": {
+        "title": "Kabuğun pencerelerinde",
+        "desc": "Görmek istemediklerinizi kapatın",
+        "desktop_menu": "Masaüstü menüsü"
       },
       "managed_nix": "Nix tarafından yönetiliyor",
       "live_reload": "Canlı yenileme",
@@ -3399,6 +3405,7 @@
     }
   },
   "plugins": {
+    "addition_failed": "{name} yüklenemedi",
     "permissions": {
       "media": {
         "label": "Medya",

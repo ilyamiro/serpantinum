@@ -1747,7 +1747,13 @@
         "settingsTabs": "Картице подешавања",
         "settingsCards": "Картице у подешавањима",
         "menuItems": "Ставке менија",
+        "additions": "Додаци прозорима",
         "ipc": "IPC методе"
+      },
+      "additions": {
+        "title": "У прозорима шкољке",
+        "desc": "Искључите оне које не желите да видите",
+        "desktop_menu": "Мени радне површине"
       },
       "managed_nix": "Управља Nix",
       "live_reload": "Освежавање уживо",
@@ -3399,6 +3405,7 @@
     }
   },
   "plugins": {
+    "addition_failed": "{name} није могуће учитати",
     "permissions": {
       "media": {
         "label": "Медији",

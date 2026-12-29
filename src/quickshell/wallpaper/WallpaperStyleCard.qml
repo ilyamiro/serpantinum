@@ -350,6 +350,19 @@ Item {
                 }
 
                 Loader {
+                    active: favoriteButtonLoader.active
+                    x: card.host.s(44)
+                    y: card.host.s(10)
+                    sourceComponent: Component {
+                        WallpaperItemButtons {
+                            host: card.host
+                            fileName: card.fileName
+                            isVideo: card.isVideo
+                        }
+                    }
+                }
+
+                Loader {
                     id: resolutionBadgeLoader
                     active: card.selected && card.host.currentFilter === "Search" && card.host.hasSearched && card.bucket === "Search"
                     x: card.host.s(10)

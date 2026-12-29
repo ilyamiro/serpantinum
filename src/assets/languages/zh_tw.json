@@ -1747,7 +1747,13 @@
         "settingsTabs": "設定分頁",
         "settingsCards": "設定卡片",
         "menuItems": "選單項目",
+        "additions": "視窗附加內容",
         "ipc": "IPC 方法"
+      },
+      "additions": {
+        "title": "在 Shell 的視窗中",
+        "desc": "關閉不想看到的項目",
+        "desktop_menu": "桌面選單"
       },
       "managed_nix": "由 Nix 管理",
       "live_reload": "即時重載",
@@ -3399,6 +3405,7 @@
     }
   },
   "plugins": {
+    "addition_failed": "無法載入 {name}",
     "permissions": {
       "media": {
         "label": "媒體",

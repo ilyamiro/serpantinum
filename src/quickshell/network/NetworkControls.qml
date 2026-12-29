@@ -22,7 +22,7 @@ Item {
         anchors.bottom: parent.bottom
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottomMargin: window.s(18)
-        implicitWidth: window.s(320)
+        implicitWidth: Math.min(window.s(560), window.s(320) + window.s(90) * window.pluginTabs.length)
         implicitHeight: window.s(42)
         opacity: window.easeOut(window.animWin(window.introState, 0.25, 0.50))
         scale: 0.9 + 0.1 * window.easeBack(window.animWin(window.introState, 0.25, 0.50))
@@ -34,7 +34,7 @@ Item {
         textColor: ThemeBackend.text
         activeTextColor: ThemeBackend.crust
         switchSound: "network/switch.wav"
-        visible: window.visible && availableModes.length > 0
+        visible: window.visible && options.length > 0
         enabled: window.visible
     
         readonly property var availableModes: {
@@ -52,22 +52,27 @@ Item {
                     opts.push(availableModes[i].label);
                 }
             }
+            for (let tab of window.pluginTabs) {
+                opts.push(window.pluginTabs.length > 2 || tab.name.length > 14 ? tab.icon : tab.icon + "  " + tab.name);
+            }
             return opts;
         }
     
         Binding on currentIndex {
             value: {
                 let modes = bottomSwitch.availableModes;
+                if (window.pluginTab !== "") return modes.length + window.pluginTabs.findIndex(tab => tab.key === window.pluginTab);
                 for (let i = 0; i < modes.length; i++) {
                     if (modes[i] && modes[i].mode === window.activeMode) return i;
                 }
-                return 0;
+                return modes.length > 0 ? 0 : -1;
             }
         }
     
         onToggled: val => {
             if (window.pendingWifiId !== "") { window.pendingWifiId = ""; window.pendingWifiSsid = ""; }
             let modes = bottomSwitch.availableModes;
+            window.pluginTab = val >= modes.length ? window.pluginTabs[val - modes.length].key : "";
             if (!modes || modes.length === 0) return;
             let chosen = "";
             if (typeof val === "number") {
@@ -118,6 +123,7 @@ Item {
     Item {
         id: powerToggleContainer
         z: 100
+        visible: window.pluginTab === ""
     
         property real pwrIntroProg: window.easeOut(window.animWin(window.introState, 0.10, 0.35))
         opacity: pwrIntroProg

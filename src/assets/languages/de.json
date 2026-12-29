@@ -1748,7 +1748,13 @@
         "settingsTabs": "Einstellungs-Tabs",
         "settingsCards": "Einstellungs-Karten",
         "menuItems": "Menüeinträge",
+        "additions": "Ergänzungen in Fenstern",
         "ipc": "IPC-Methoden"
+      },
+      "additions": {
+        "title": "In den Fenstern der Shell",
+        "desc": "Schalte aus, was du nicht sehen möchtest",
+        "desktop_menu": "Desktopmenü"
       },
       "managed_nix": "Von Nix verwaltet",
       "live_reload": "Live-Reload",
@@ -3400,6 +3406,7 @@
     }
   },
   "plugins": {
+    "addition_failed": "{name} konnte nicht geladen werden",
     "permissions": {
       "media": {
         "label": "Medien",
