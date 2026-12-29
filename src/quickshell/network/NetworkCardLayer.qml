@@ -69,12 +69,12 @@ Item {
             property int siblingsCount: (typeof model !== "undefined" && model !== null && typeof model.siblingsCount !== "undefined" && model.siblingsCount > 0) ? model.siblingsCount : 1
             property int localIndex: (typeof model !== "undefined" && model !== null && typeof model.localIndex !== "undefined") ? model.localIndex : 0
 
-            property real unifiedRatio: window.activeMode === "wifi" || window.activeMode === "eth" ? 0.0 : window.multiTransitionState
+            property real unifiedRatio: window.activeMode === "eth" ? 0.0 : window.multiTransitionState
 
             property real activeCount: (unifiedRatio > 0.5 && myParentIdx !== -1) ? siblingsCount : window.orbitModel.count
             property real dynamicScale: activeCount > 10 ? Math.max(0.6, 12.0 / activeCount) : (unifiedRatio > 0.5 ? (window.activeCoreCount > 2 ? 0.7 : 0.8) : 1.0)
 
-            property real safeMultiShift: window.activeMode === "wifi" || window.activeMode === "eth" ? 0.0 : window.multiTransitionState
+            property real safeMultiShift: window.activeMode === "eth" ? 0.0 : window.multiTransitionState
             property var pItem: (myParentIdx !== -1 && myParentIdx >= 0 && myParentIdx < coreRepeater.count) ? coreRepeater.itemAt(myParentIdx) : null
 
             property real parentBaseAngle: pItem ? pItem.animatedBaseAngle : 0
@@ -171,12 +171,18 @@ Item {
 
             property bool isPairedBT: window.activeMode === "bt" && (typeof action !== "undefined" && action === "Connect")
             property bool isTargetWifi: window.activeMode === "wifi" && !window.isWifiConn && itemId === window.targetWifiSsid
-            property bool isSpecialAction: itemId === "action_scan" || itemId === "action_settings" || itemId === "ip_0" || itemId === "action_portal" || itemId.indexOf("forget_") === 0
+            property bool isSpecialAction: itemId === "action_scan" || itemId === "action_settings" || itemId.indexOf("ip_") === 0 || itemId.indexOf("action_portal") === 0 || itemId.indexOf("forget_") === 0
             property bool isHighlighted: isPairedBT || isTargetWifi || isSpecialAction
 
             property bool isCurrentlyConnected: {
                 if (window.activeMode === "eth") return (window.ethConnected && window.ethConnected.id === itemId);
-                if (window.activeMode === "wifi") return (window.wifiConnected && window.wifiConnected.ssid === itemId);
+                if (window.activeMode === "wifi") {
+                    let wList = window.wifiConnectedList || [];
+                    for (let i = 0; i < wList.length; i++) {
+                        if (wList[i] && (wList[i].id === itemId || wList[i].ssid === itemId)) return true;
+                    }
+                    return false;
+                }
                 for (let i = 0; i < window.btConnected.length; i++) {
                     if (window.btConnected[i] && window.btConnected[i].mac === itemId) return true;
                 }
@@ -243,9 +249,11 @@ Item {
                 } else {
                     let sec = typeof security !== "undefined" && security ? security.trim().toLowerCase() : "";
                     let isSecure = sec !== "" && sec !== "open" && sec !== "owe" && sec !== "--" && sec !== "none";
+                    let currentIface = typeof ifaceName !== "undefined" && ifaceName ? ifaceName : "";
+                    let targetWifiDev = window.activeMode === "wifi" ? window.findWifiDeviceByName(currentIface) : null;
                     let isSaved = false;
-                    if (window.wifiDevice && window.wifiDevice.networks) {
-                        let nets = window.wifiDevice.networks.values;
+                    if (targetWifiDev && targetWifiDev.networks) {
+                        let nets = targetWifiDev.networks.values;
                         for (let i = 0; i < nets.length; i++) {
                             let n = nets[i];
                             if (n && n.name === currentSsid && n.known) { isSaved = true; break; }
@@ -255,8 +263,9 @@ Item {
                     if (window.activeMode === "wifi" && isSecure && !isSaved) {
                         window.pendingWifiSsid = currentSsid;
                         window.pendingWifiId = itemId;
+                        window.pendingWifiIface = currentIface;
                     } else {
-                        window.connectDevice(window.activeMode, itemId, window.activeMode === "wifi" ? currentSsid : (window.activeMode === "eth" ? itemId : currentMac), "");
+                        window.connectDevice(window.activeMode, itemId, window.activeMode === "wifi" ? currentSsid : (window.activeMode === "eth" ? itemId : currentMac), "", currentIface);
                     }
                 }
             }

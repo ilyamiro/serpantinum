@@ -48,7 +48,7 @@ Item {
                 NumberAnimation { duration: 1400; easing.type: Easing.OutExpo }
             }
 
-            property real multiShift: window.activeMode === "wifi" || window.activeMode === "eth" ? 0.0 : window.multiTransitionState
+            property real multiShift: window.activeMode === "eth" ? 0.0 : window.multiTransitionState
 
             width: window.currentPower ? (window.s(170) - (window.s(25) * multiShift) - (window.s(12) * Math.max(0, window.smoothedActiveCoreCount - 2))) : window.s(140)
             height: width
@@ -69,10 +69,11 @@ Item {
             scale: coreContainer.bumpScale * (0.8 + 0.2 * activeTransition) * coreIntroProg
             visible: opacity > 0.01
 
-            property string myId: myDevice ? (window.activeMode === "wifi" ? (myDevice.ssid || "") : (window.activeMode === "eth" ? (myDevice.id || "") : (myDevice.mac || ""))) : "unknown"
+            property string myId: myDevice ? (window.activeMode === "wifi" ? (myDevice.id || myDevice.ssid || "") : (window.activeMode === "eth" ? (myDevice.id || "") : (myDevice.mac || ""))) : "unknown"
             property bool isMyDisconnecting: !!window.disconnectingDevices[myId]
 
-            property bool showScanning: isPrimary && window.currentPower && !window.currentConn && window.pendingWifiId === "" && window.activeMode !== "eth"
+            property bool showNoExternalWifi: isPrimary && window.currentPower && window.activeMode === "wifi" && window.wifiAdapterView === "external" && !window.hasExternalWifi && window.pendingWifiId === ""
+            property bool showScanning: isPrimary && window.currentPower && !window.currentConn && window.pendingWifiId === "" && window.activeMode !== "eth" && !showNoExternalWifi
             property bool showConnected: window.currentConn && hasDevice && window.pendingWifiId === ""
             property bool showPassword: isPrimary && window.pendingWifiId !== "" && window.activeMode === "wifi"
             property bool showEthDisconnected: isPrimary && window.currentPower && !window.currentConn && window.activeMode === "eth"
@@ -311,6 +312,19 @@ Item {
                             }
                         }
 
+                        Loader {
+                            anchors.centerIn: parent
+                            active: coreContainer.showNoExternalWifi
+                            sourceComponent: Component {
+                                ColumnLayout {
+                                    spacing: window.s(6)
+                                    Text { Layout.alignment: Qt.AlignHCenter; font.family: ThemeBackend.fontFamily; font.pixelSize: window.s(36); color: ThemeBackend.overlay0; text: "󰕓" }
+                                    Text { Layout.alignment: Qt.AlignHCenter; font.family: ThemeBackend.fontFamily; font.weight: Font.Bold; font.pixelSize: window.s(12); color: ThemeBackend.overlay0; text: "No External Wi-Fi" }
+                                    Text { Layout.alignment: Qt.AlignHCenter; font.family: ThemeBackend.fontFamily; font.pixelSize: window.s(10); color: ThemeBackend.subtext0; text: "Plug in USB adapter" }
+                                }
+                            }
+                        }
+
                         Item {
                             id: pwdLayer
                             anchors.fill: parent
@@ -357,12 +371,12 @@ Item {
                                                     echoMode: TextInput.Password; clip: true
                                                     onAccepted: {
                                                         if (text.trim() !== "") {
-                                                            window.connectDevice(window.activeMode, window.pendingWifiId, window.pendingWifiSsid, text);
-                                                            window.pendingWifiId = ""; window.pendingWifiSsid = ""; text = "";
+                                                            window.connectDevice(window.activeMode, window.pendingWifiId, window.pendingWifiSsid, text, window.pendingWifiIface);
+                                                            window.pendingWifiId = ""; window.pendingWifiSsid = ""; window.pendingWifiIface = ""; text = "";
                                                             window.forceActiveFocus();
                                                         }
                                                     }
-                                                    Keys.onEscapePressed: { window.pendingWifiId = ""; window.pendingWifiSsid = ""; text = ""; window.forceActiveFocus(); }
+                                                    Keys.onEscapePressed: { window.pendingWifiId = ""; window.pendingWifiSsid = ""; window.pendingWifiIface = ""; text = ""; window.forceActiveFocus(); }
                                                 }
                                             }
                                         }
@@ -449,9 +463,12 @@ Item {
                                             Text {
                                                 id: coreStatusText
                                                 Layout.alignment: Qt.AlignHCenter
+                                                Layout.maximumWidth: window.s(130) - (window.s(36) * coreContainer.multiShift)
+                                                horizontalAlignment: Text.AlignHCenter
+                                                elide: Text.ElideRight
                                                 font.family: ThemeBackend.fontFamily; font.weight: Font.Bold; font.pixelSize: window.s(10)
                                                 color: coreContainer.isMyDisconnecting ? ThemeBackend.overlay1 : (coreGlass.active ? Qt.alpha(ThemeBackend.text, coreMa.containsMouse ? 1.0 : 0.7) : (coreMa.containsMouse ? ThemeBackend.crust : "#99000000"))
-                                                text: coreContainer.isMyDisconnecting ? (I18n.t("network.status.disconnecting") || "Disconnecting...") : (centralCore.disconnectFill > 0.01 ? (I18n.t("network.status.hold") || "Hold to Disconnect") : (I18n.t("network.status.connected") || "Connected"))
+                                                text: coreContainer.isMyDisconnecting ? (I18n.t("network.status.disconnecting") || "Disconnecting...") : (centralCore.disconnectFill > 0.01 ? (I18n.t("network.status.hold") || "Hold to Disconnect") : (window.activeMode === "wifi" && coreContainer.myDevice && coreContainer.myDevice.adapterLabel ? coreContainer.myDevice.adapterLabel : (I18n.t("network.status.connected") || "Connected")))
                                                 Behavior on color { enabled: window.visible; ColorAnimation { duration: 250 } }
                                             }
                                         }
@@ -501,9 +518,12 @@ Item {
                                                         }
                                                         Text {
                                                             Layout.alignment: Qt.AlignHCenter
+                                                            Layout.maximumWidth: window.s(130) - (window.s(36) * coreContainer.multiShift)
+                                                            horizontalAlignment: Text.AlignHCenter
+                                                            elide: Text.ElideRight
                                                             font.family: ThemeBackend.fontFamily; font.weight: Font.Bold; font.pixelSize: window.s(10)
                                                             color: ThemeBackend.text
-                                                            text: coreContainer.isMyDisconnecting ? (I18n.t("network.status.disconnecting") || "Disconnecting...") : (centralCore.disconnectFill > 0.01 ? (I18n.t("network.status.hold") || "Hold to Disconnect") : (I18n.t("network.status.connected") || "Connected"))
+                                                            text: coreContainer.isMyDisconnecting ? (I18n.t("network.status.disconnecting") || "Disconnecting...") : (centralCore.disconnectFill > 0.01 ? (I18n.t("network.status.hold") || "Hold to Disconnect") : (window.activeMode === "wifi" && coreContainer.myDevice && coreContainer.myDevice.adapterLabel ? coreContainer.myDevice.adapterLabel : (I18n.t("network.status.connected") || "Connected")))
                                                         }
                                                     }
                                                 }
@@ -581,7 +601,7 @@ Item {
                                 } else if (window.activeMode === "eth") {
                                     if (window.ethDevice) window.ethDevice.disconnect();
                                 } else if (window.activeMode === "wifi") {
-                                    if (window.wifiDevice) window.wifiDevice.disconnect();
+                                    window.disconnectWifiDevice(coreContainer.myDevice ? (coreContainer.myDevice.ifaceName || "") : "");
                                 }
 
                                 centralCore.disconnectFill = 0.0;
