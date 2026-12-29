@@ -771,7 +771,9 @@ Item {
     }
 
     Repeater {
-        model: BarModuleRegistry.pluginIds
+        model: ScriptModel {
+            values: BarModuleRegistry.pluginIds
+        }
         delegate: moduleDelegate
     }
 }
