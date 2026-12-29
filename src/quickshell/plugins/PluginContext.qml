@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import "../"
+import "../singletons/widgetcontrols"
 import "Permissions.js" as Permissions
 import "PluginUtil.js" as Util
 
@@ -78,6 +79,24 @@ Scope {
         "open": function (popup, anchor) { return PluginManager.popupAction(root.pluginId, popup, "open", anchor); },
         "close": function (popup) { return PluginManager.popupAction(root.pluginId, popup, "close"); },
         "toggle": function (popup, anchor) { return PluginManager.popupAction(root.pluginId, popup, "toggle", anchor); }
+    })
+
+    readonly property var osd: ({
+        "show": function (spec) {
+            let item = spec || {};
+            OsdController.showPlugin({
+                "icon": String(item.icon || root.manifest.icon || "󰐱"),
+                "title": String(item.title || root.name),
+                "text": item.text !== undefined ? String(item.text) : "",
+                "value": item.value,
+                "active": item.active !== false,
+                "muted": item.muted === true,
+                "color": item.color,
+                "onMoved": item.onMoved,
+                "onClicked": item.onClicked
+            });
+        },
+        "hide": function () { if (OsdController.kind === "plugin") OsdController.hide(); }
     })
 
     readonly property var settingsTabs: ({
