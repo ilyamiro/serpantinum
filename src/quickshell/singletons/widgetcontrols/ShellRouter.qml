@@ -13,7 +13,15 @@ QtObject {
     property string settingsWindowTab: ""
     readonly property bool settingsOpen: settingsWindowOpen || (masterWindow !== null && masterWindow.targetActive === "guide")
 
+    readonly property bool settingsSeparateWindow: Config.getSetting("general.settingsSeparateWindow", false) === true
+
     signal settingsWindowRequested()
+
+    onSettingsSeparateWindowChanged: {
+        if (!settingsOpen) return;
+        close("guide");
+        embeddedSettings("open", "general");
+    }
 
     function registerMaster(win) {
         if (win) router.masterWindow = win;
@@ -222,7 +230,7 @@ QtObject {
     function embeddedSettings(action, tab, screen) {
         let act = action || "toggle";
         let t = (tab !== undefined && tab !== null) ? String(tab) : "";
-        if (settingsWindowOpen || (!settingsOpen && Config.getSetting("general.settingsSeparateWindow", false) === true)) {
+        if (settingsWindowOpen || (!settingsOpen && settingsSeparateWindow)) {
             windowSettings(act, t);
             return;
         }
