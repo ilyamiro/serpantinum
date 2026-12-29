@@ -309,6 +309,10 @@
         "title": "Tam ekranda kənarları boşalt",
         "desc": "Pəncərə tam ekranda olarkən sürətli əməliyyatları ekranın kənarlarından açma"
       },
+      "separatewindow": {
+        "title": "Ayarları ayrıca pəncərədə aç",
+        "desc": "Ayarları shell daxilindəki panel əvəzinə ölçüsü dəyişdirilə bilən adi tətbiq pəncərəsi kimi aç"
+      },
       "daily_ping": {
         "title": "Gündəlik pinq",
         "desc": "Aktiv istifadəçiləri saymaq üçün gündə bir boş sorğu göndərir. Heç bir məlumat əlavə edilmir"

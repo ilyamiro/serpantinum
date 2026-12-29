@@ -309,6 +309,10 @@
         "title": "Ränder im Vollbild freigeben",
         "desc": "Schnellaktionen nicht über die Bildschirmränder öffnen, solange ein Fenster im Vollbild ist"
       },
+      "separatewindow": {
+        "title": "Einstellungen in separatem Fenster öffnen",
+        "desc": "Einstellungen als normales, skalierbares Anwendungsfenster statt als Panel in der Shell öffnen"
+      },
       "daily_ping": {
         "title": "Täglicher Ping",
         "desc": "Sendet einmal täglich eine leere Anfrage, um aktive Nutzer zu zählen. Es werden keine Daten übertragen"

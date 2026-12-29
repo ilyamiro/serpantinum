@@ -143,11 +143,10 @@ Singleton {
         if (!_reloadNote || _mutating()) return;
         Config.flushWrite();
         if (Config.isWriting) return;
-        let master = ShellRouter.masterWindow;
         reloadFile.setText(JSON.stringify({
             "title": _reloadNote.title,
             "body": _reloadNote.body + (_updateError !== "" ? "\n" + _updateError : ""),
-            "settings": master !== null && master.targetActive === "guide"
+            "settings": ShellRouter.settingsOpen
         }));
         _reloadNote = null;
         ShellRouter.reload();

@@ -309,6 +309,10 @@
         "title": "Oslobodi rubove na cijelom zaslonu",
         "desc": "Ne otvaraj brze radnje s rubova zaslona dok je prozor na cijelom zaslonu"
       },
+      "separatewindow": {
+        "title": "Otvori postavke u zasebnom prozoru",
+        "desc": "Otvori postavke kao običan prozor aplikacije promjenjive veličine umjesto ploče unutar ljuske"
+      },
       "daily_ping": {
         "title": "Dnevni ping",
         "desc": "Šalje jedan prazan zahtjev dnevno radi brojanja aktivnih korisnika. Ne prilažu se nikakvi podaci"

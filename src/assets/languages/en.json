@@ -309,6 +309,10 @@
         "title": "Free the edges in fullscreen",
         "desc": "Don't open quickactions from the screen edges while a window is fullscreen"
       },
+      "separatewindow": {
+        "title": "Make settings a separate window",
+        "desc": "Open settings as a regular resizable app window instead of a panel inside the shell"
+      },
       "daily_ping": {
         "title": "Daily ping",
         "desc": "Send one empty request a day to count active users. No data is attached"

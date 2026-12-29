@@ -309,6 +309,10 @@
         "title": "Libera i bordi a schermo intero",
         "desc": "Non aprire le azioni rapide dai bordi dello schermo mentre una finestra è a schermo intero"
       },
+      "separatewindow": {
+        "title": "Apri le impostazioni in una finestra separata",
+        "desc": "Apri le impostazioni come una normale finestra ridimensionabile invece di un pannello nella shell"
+      },
       "daily_ping": {
         "title": "Ping giornaliero",
         "desc": "Invia una richiesta vuota al giorno per contare gli utenti attivi. Nessun dato allegato"

@@ -22,7 +22,7 @@ QtObject {
     readonly property bool is12Hour: DateTime.is12Hour
     readonly property var openWindows: {
         let master = ShellRouter.masterWindow;
-        let open = _windows.filter(id => master !== null && master.targetActive === id);
+        let open = _windows.filter(id => id === "guide" ? ShellRouter.settingsOpen : master !== null && master.targetActive === id);
         if (LauncherController.isVisible) open.push("launcher");
         if (ClipboardController.isVisible) open.push("clipboard");
         if (DashboardController.isVisible) open.push("calendar");

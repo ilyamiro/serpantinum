@@ -309,6 +309,10 @@
         "title": "Liberar los bordes en pantalla completa",
         "desc": "No abrir las acciones rápidas desde los bordes mientras haya una ventana en pantalla completa"
       },
+      "separatewindow": {
+        "title": "Abrir los ajustes en una ventana separada",
+        "desc": "Abrir los ajustes como una ventana de aplicación redimensionable en lugar de un panel dentro del shell"
+      },
       "daily_ping": {
         "title": "Ping diario",
         "desc": "Envía una solicitud vacía al día para contar usuarios activos. No se adjuntan datos"

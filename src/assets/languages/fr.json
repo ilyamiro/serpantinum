@@ -309,6 +309,10 @@
         "title": "Libérer les bords en plein écran",
         "desc": "Ne pas ouvrir les actions rapides depuis les bords de l'écran quand une fenêtre est en plein écran"
       },
+      "separatewindow": {
+        "title": "Ouvrir les paramètres dans une fenêtre séparée",
+        "desc": "Ouvrir les paramètres comme une fenêtre d'application redimensionnable au lieu d'un panneau intégré au shell"
+      },
       "daily_ping": {
         "title": "Ping quotidien",
         "desc": "Envoie une requête vide par jour pour compter les utilisateurs actifs. Aucune donnée n'est jointe"

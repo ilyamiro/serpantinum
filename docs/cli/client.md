@@ -71,7 +71,7 @@ Dispatches layout, workspace, and overlay actions to the shell:
 
 ### `settings`
 
-Opens the settings as a panel inside the shell, like other popups.
+Opens the settings as a panel inside the shell, like other popups. Enable **Make settings a separate window** in **General** (`general.settingsSeparateWindow`) to open them as a regular window that can be moved between monitors and resized.
 
 - `serpantinum settings`: Open the settings.
 - `serpantinum settings <tab> [subtab]`: Open directly on a tab, for example `serpantinum settings theme`.

@@ -309,6 +309,10 @@
         "title": "Giải phóng các cạnh khi toàn màn hình",
         "desc": "Không mở thao tác nhanh từ các cạnh màn hình khi có cửa sổ toàn màn hình"
       },
+      "separatewindow": {
+        "title": "Mở cài đặt trong cửa sổ riêng",
+        "desc": "Mở cài đặt dưới dạng cửa sổ ứng dụng có thể thay đổi kích thước thay vì bảng bên trong shell"
+      },
       "daily_ping": {
         "title": "Ping hằng ngày",
         "desc": "Gửi một yêu cầu trống mỗi ngày để đếm số người dùng hoạt động. Không kèm theo dữ liệu nào"

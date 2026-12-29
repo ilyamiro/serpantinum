@@ -9,6 +9,11 @@ QtObject {
 
     property var masterWindow: null
     property var idleService: null
+    property bool settingsWindowOpen: false
+    property string settingsWindowTab: ""
+    readonly property bool settingsOpen: settingsWindowOpen || (masterWindow !== null && masterWindow.targetActive === "guide")
+
+    signal settingsWindowRequested()
 
     function registerMaster(win) {
         if (win) router.masterWindow = win;
@@ -87,6 +92,7 @@ QtObject {
     function closeAll() {
         closeGroup("popover", "");
         closeGroup("modal", "");
+        settingsWindowOpen = false;
         if (router.masterWindow && router.masterWindow.targetActive !== "hidden") {
             router.masterWindow.switchWidget("hidden", "");
         }
@@ -150,6 +156,7 @@ QtObject {
         }
         let surface = Registry.getSurface(id);
         if (!surface) return;
+        if (surface.id === "guide") settingsWindowOpen = false;
         if (surface.host === "standalone") {
             _hideStandalone(surface.id);
         } else if (surface.host === "master" && router.masterWindow) {
@@ -215,6 +222,10 @@ QtObject {
     function embeddedSettings(action, tab, screen) {
         let act = action || "toggle";
         let t = (tab !== undefined && tab !== null) ? String(tab) : "";
+        if (settingsWindowOpen || (!settingsOpen && Config.getSetting("general.settingsSeparateWindow", false) === true)) {
+            windowSettings(act, t);
+            return;
+        }
         let mw = router.masterWindow;
         if (!mw) return;
 
@@ -238,6 +249,17 @@ QtObject {
         } else if (act === "toggle") {
             mw.switchWidget("hidden", "");
         }
+    }
+
+    function windowSettings(act, tab) {
+        if (act === "close" || (act === "toggle" && settingsWindowOpen && (tab === "" || tab === settingsWindowTab))) {
+            settingsWindowOpen = false;
+            return;
+        }
+        if (!settingsWindowOpen) closeGroup("popover", "");
+        settingsWindowTab = tab;
+        settingsWindowOpen = true;
+        settingsWindowRequested();
     }
 
     property bool sessionLocked: false

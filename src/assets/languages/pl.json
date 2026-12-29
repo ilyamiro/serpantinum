@@ -1765,6 +1765,10 @@
         "title": "Zwolnij krawędzie na pełnym ekranie",
         "desc": "Nie otwieraj szybkich akcji z krawędzi ekranu, gdy okno jest na pełnym ekranie"
       },
+      "separatewindow": {
+        "title": "Otwieraj ustawienia w osobnym oknie",
+        "desc": "Otwieraj ustawienia jako zwykłe okno aplikacji o zmiennym rozmiarze zamiast panelu w powłoce"
+      },
       "daily_ping": {
         "title": "Codzienny ping",
         "desc": "Wysyła jedno puste żądanie dziennie, aby policzyć aktywnych użytkowników. Żadne dane nie są dołączane"

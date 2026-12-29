@@ -309,6 +309,10 @@
         "title": "Bebaskan tepi saat layar penuh",
         "desc": "Jangan buka tindakan cepat dari tepi layar saat ada jendela layar penuh"
       },
+      "separatewindow": {
+        "title": "Buka pengaturan di jendela terpisah",
+        "desc": "Buka pengaturan sebagai jendela aplikasi biasa yang dapat diubah ukurannya, bukan panel di dalam shell"
+      },
       "daily_ping": {
         "title": "Ping harian",
         "desc": "Kirim satu permintaan kosong per hari untuk menghitung pengguna aktif. Tidak ada data yang dilampirkan"

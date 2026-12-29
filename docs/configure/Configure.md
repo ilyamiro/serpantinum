@@ -53,6 +53,7 @@ The configuration file is located at `~/.config/serpantinum/settings.json` (or `
 | `general.avatarPath` | `string` | `""` | Absolute path to custom profile picture. |
 | `general.quickactions` | `boolean` | `true` | Enables the floating quick-actions overlay. |
 | `general.quickactionsFreeFullscreenEdges` | `boolean` | `false` | Turns off the quick-actions edge triggers on a screen while a window is fullscreen there. |
+| `general.settingsSeparateWindow` | `boolean` | `false` | Opens settings as a regular resizable window instead of a panel inside the shell. |
 | `general.muteSfx` | `boolean` | `false` | Mutes all sound effects. |
 | `general.autoUpdate` | `boolean` | `true` | Downloads new releases in the background and installs them on shell restart (script installs only). When off, the shell only notifies you, and `serpantinum update` installs the release. |
 | `general.sfxVolume` | `number` | `100` | UI sound effects volume level (`0` to `100`). |

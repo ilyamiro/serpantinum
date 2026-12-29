@@ -309,6 +309,10 @@
         "title": "Liberar as bordas em tela cheia",
         "desc": "Não abrir as ações rápidas pelas bordas da tela enquanto uma janela estiver em tela cheia"
       },
+      "separatewindow": {
+        "title": "Abrir as configurações numa janela separada",
+        "desc": "Abrir as configurações como uma janela de aplicativo redimensionável em vez de um painel dentro do shell"
+      },
       "daily_ping": {
         "title": "Ping diário",
         "desc": "Envia uma solicitação vazia por dia para contar usuários ativos. Nenhum dado é anexado"

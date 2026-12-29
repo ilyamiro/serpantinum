@@ -28,6 +28,8 @@ Item {
     signal releaseTab(string slot)
     signal dismissRequested()
 
+    property bool windowed: false
+
     property string settledSlot: ""
     property var slotLoaded: ({})
     property var slotPruneQueue: []
@@ -1239,7 +1241,7 @@ Item {
     Keys.onPressed: (event) => {
         let plain = !(event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier));
         if (event.key === Qt.Key_Escape) {
-            if (!root.handleEscape()) {
+            if (!root.handleEscape() && !root.windowed) {
                 root.dismissHost();
             }
             event.accepted = true;
@@ -1427,11 +1429,11 @@ Item {
     Item {
         anchors.fill: parent
         opacity: introBase
-        scale: 0.95 + (0.05 * introBase)
+        scale: root.windowed ? 1.0 : 0.95 + (0.05 * introBase)
 
         Rectangle {
             anchors.fill: parent
-            radius: ThemeBackend.clampedBorderRadius
+            radius: root.windowed ? 0 : ThemeBackend.clampedBorderRadius
             color: Qt.alpha(ThemeBackend.base, ThemeBackend.elementOpacity)
             property Item glassBackdropItem: mainBgBlur
 

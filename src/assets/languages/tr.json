@@ -309,6 +309,10 @@
         "title": "Tam ekranda kenarları serbest bırak",
         "desc": "Bir pencere tam ekrandayken hızlı işlemleri ekran kenarlarından açma"
       },
+      "separatewindow": {
+        "title": "Ayarları ayrı pencerede aç",
+        "desc": "Ayarları kabuk içindeki bir panel yerine yeniden boyutlandırılabilir normal bir uygulama penceresi olarak aç"
+      },
       "daily_ping": {
         "title": "Günlük ping",
         "desc": "Aktif kullanıcıları saymak için günde bir boş istek gönderir. Hiçbir veri eklenmez"

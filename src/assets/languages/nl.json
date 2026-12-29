@@ -309,6 +309,10 @@
         "title": "Randen vrijgeven bij volledig scherm",
         "desc": "Snelle acties niet openen vanaf de schermranden zolang een venster op volledig scherm staat"
       },
+      "separatewindow": {
+        "title": "Instellingen in een apart venster openen",
+        "desc": "Instellingen openen als een normaal, schaalbaar app-venster in plaats van een paneel in de shell"
+      },
       "daily_ping": {
         "title": "Dagelijkse ping",
         "desc": "Stuurt één leeg verzoek per dag om actieve gebruikers te tellen. Er worden geen gegevens meegestuurd"
