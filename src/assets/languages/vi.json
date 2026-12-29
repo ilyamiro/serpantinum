@@ -1591,6 +1591,10 @@
         "title": "Thư mục ảnh chụp màn hình",
         "desc": "Thư mục lưu ảnh chụp màn hình",
         "select_dir": "Chọn thư mục..."
+      },
+      "subfolder": {
+        "title": "Thư mục con theo ngày",
+        "desc": "Mẫu ngày như %Y-%m hoặc %Y/%m-%d. Để trống để tắt"
       }
     },
     "weather": {

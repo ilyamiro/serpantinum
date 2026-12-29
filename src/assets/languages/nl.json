@@ -1591,6 +1591,10 @@
         "title": "Screenshotmap",
         "desc": "Map waarin screenshots worden opgeslagen",
         "select_dir": "Map selecteren..."
+      },
+      "subfolder": {
+        "title": "Submappen op datum",
+        "desc": "Datumpatroon zoals %Y-%m of %Y/%m-%d. Laat leeg om uit te schakelen"
       }
     },
     "weather": {

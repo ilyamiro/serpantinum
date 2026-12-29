@@ -1591,6 +1591,10 @@
         "title": "Cartella degli screenshot",
         "desc": "Cartella in cui vengono salvati gli screenshot",
         "select_dir": "Seleziona cartella..."
+      },
+      "subfolder": {
+        "title": "Sottocartelle per data",
+        "desc": "Modello di data come %Y-%m o %Y/%m-%d. Lascia vuoto per disattivare"
       }
     },
     "weather": {

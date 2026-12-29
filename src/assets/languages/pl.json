@@ -3047,6 +3047,10 @@
         "title": "Folder zrzutów ekranu",
         "desc": "Folder, w którym zapisywane są zrzuty ekranu",
         "select_dir": "Wybierz katalog..."
+      },
+      "subfolder": {
+        "title": "Podfoldery z datą",
+        "desc": "Wzorzec daty, np. %Y-%m lub %Y/%m-%d. Pozostaw puste, aby wyłączyć"
       }
     },
     "weather": {

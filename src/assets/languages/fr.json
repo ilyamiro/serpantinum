@@ -1591,6 +1591,10 @@
         "title": "Dossier des captures d'écran",
         "desc": "Dossier où les captures d'écran sont enregistrées",
         "select_dir": "Sélectionner le dossier..."
+      },
+      "subfolder": {
+        "title": "Sous-dossiers par date",
+        "desc": "Modèle de date comme %Y-%m ou %Y/%m-%d. Laisser vide pour désactiver"
       }
     },
     "weather": {
