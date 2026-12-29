@@ -30,6 +30,7 @@ A preset, a tab with the current song in big letters, and lyrics read from a fol
   "api": 1,
   "icon": "󰍬",
   "permissions": ["media", "exec"],
+  "programs": ["cat"],
   "contributes": {
     "additions": [
       { "id": "stage", "place": "music.tab", "name": "Stage", "icon": "󰍬", "file": "StageTab.qml" },

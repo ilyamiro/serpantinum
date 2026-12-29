@@ -29,6 +29,7 @@ A tool that keeps small copies of a selection, and a button that shows the text 
   "api": 1,
   "icon": "󰆐",
   "permissions": ["exec"],
+  "programs": ["cp"],
   "main": "Main.qml",
   "contributes": {
     "additions": [

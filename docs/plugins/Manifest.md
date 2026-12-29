@@ -50,12 +50,29 @@ slug: /plugins/manifest
 | `icon` | no | A Nerd Font glyph, or a path to an image. A value with a dot is read as a path. |
 | `i18n` | no | A folder with a valid `en.json`, and optionally `<language>.json` files. |
 | `permissions` | no | Array of [permission ids](./Permissions.md). |
+| `programs` | no | Array of the [programs](#programs) it runs. |
 | `main` | no | A QML file whose root is a [`PluginMain`](./IPC.md). |
 | `contributes` | no | Object: what the plugin adds. |
 
 Other top-level keys give a warning.
 
 Ids starting with `serpantinum.` are reserved. Installing one from someone else's repository fails.
+
+## Programs
+
+A plugin with the `exec` permission should say which programs it runs:
+
+```json
+"permissions": ["exec"],
+"programs": ["python3", "nmcli", { "name": "wl-copy", "optional": true }]
+```
+
+- The user sees the list before installing and in **Settings → Plugins**, with **not installed** next to what is missing.
+- A missing program is also shown as a problem of the plugin. Write `"optional": true` for one your plugin works without.
+- Use the name alone, without a path. Do not list files that come with your plugin.
+- When a plugin with this list runs something else, its log says so.
+
+Serpantinum 2.8.2 and older ignore the list.
 
 ## Contributions
 
@@ -110,10 +127,18 @@ It checks the rules on this page, except the reserved prefix. Among them:
 
 - Every bar module has a `face`, and every widget a `file`, on the entry or in its `variants`. Popups, windows, launcher providers, quick action tabs and settings tabs have a `file`.
 - A menu button's `action` has exactly one of `ipc`, `window` or `popup`.
-- Every `.qml` file named in `additions` exists. It does not know their other rules, such as the places. The shell checks those when it loads the plugin, and lists what it skipped under **Problems** in **Settings → Plugins**.
+- Every entry of `additions` has what its place needs: a `file`, an `action` or ten `bands`, and a `for` that fits.
+- Every settings card has a `file` and a `page`.
+- The names in `programs` are plain names, each used once.
 - Variant ids follow the id rule above.
 - Widget setting keys are not [names the shell uses](./Desktop-widgets.md#settings-of-one-widget).
 
-It also warns when there is no usable [preview image](./Publishing.md#preview-image). You can develop without one, but you cannot publish.
+Some things only give a warning. The plugin works, but have a look at each one:
+
+- There is no usable [preview image](./Publishing.md#preview-image). You can develop without one, but you cannot publish.
+- A place, a settings page or a permission is not known. It may be a spelling mistake.
+- The code runs a program that is not in `programs`, or there is no such list. It finds programs written out in `plugin.exec([...])` and `plugin.run([...])`, not ones put together while running.
+- A text used with `@key` or `plugin.t("key")` is missing in `en.json`, or a text of `en.json` is missing in another language. The number behind a file is how many.
+- Something the plugin uses is newer than the oldest version in `serpantinum`.
 
 It does not run your QML, so still try the plugin before you publish.

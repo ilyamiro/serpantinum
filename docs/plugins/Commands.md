@@ -34,7 +34,7 @@ Installed plugins with their version, source, whether they are on, and their sta
 serpantinum plugin info <id>
 ```
 
-One plugin in full: repository, commit, folder, what it adds, which permissions are on, and problems in its manifest.
+One plugin in full: repository, commit, folder, what it adds, which permissions are on, which programs it uses and whether they are installed, and problems in its manifest.
 
 ### `search`
 
@@ -171,7 +171,7 @@ Checks the manifest and the files it names, as the marketplace does. Errors must
 serpantinum plugin logs <id> [-f]
 ```
 
-The plugin's messages since it was last loaded, up to 500. `-f` keeps following them. New lines appear after about a second.
+What the plugin wrote with `plugin.log` since it was last loaded, up to 500 messages, and the errors in its files since the shell started. `-f` keeps following them. New lines appear after about a second. While the shell is stopped, only the plugin's own messages are there.
 
 ## Environment
 

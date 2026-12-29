@@ -136,6 +136,8 @@ SettingsPage {
 
 `qs.reusables` has the rest of the shell's parts as well. They can change between versions, so take the one from `qs.sdk` where there is one.
 
+To know what the shell is doing, or to open one of its windows, use [`plugin.shell`](./Shell-state.md) and not an import.
+
 ## Theme colours
 
 `plugin.theme` has `base`, `mantle`, `crust`, `text`, `subtext0`, `subtext1`, `surface0`, `surface1`, `surface2`, `overlay0`, `overlay1`, `overlay2`, `blue`, `sapphire`, `peach`, `green`, `red`, `mauve`, `pink`, `yellow`, `maroon`, `teal`, and `borderRadius`, `fontFamily` and `iconFont`.

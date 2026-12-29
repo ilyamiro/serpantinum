@@ -30,6 +30,7 @@ A trash bin on the dock that shows how full it is, an entry that remembers an ap
   "api": 1,
   "icon": "󰩹",
   "permissions": ["exec"],
+  "programs": ["gio"],
   "main": "Main.qml",
   "contributes": {
     "additions": [

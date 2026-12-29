@@ -28,7 +28,7 @@ serpantinum plugin search timer    # name, id, description or tag
 ## Install from the website
 
 1. Open the plugin and press **Install**. Your browser may ask whether it can open the link: allow it.
-2. The shell downloads the plugin and shows a window with its name, version, authors, what it adds and its [permissions](./Permissions.md). Nothing is installed yet, and none of the plugin's code has run.
+2. The shell downloads the plugin and shows a window with its name, version, authors, what it adds, its [permissions](./Permissions.md) and the programs it needs, with the ones you do not have. Nothing is installed yet, and none of the plugin's code has run.
 3. Switch off any permission you do not want to give. You can change this later.
 4. Press **Install**. The shell reloads, a notification says **Plugin installed**, and the plugin is on.
 
@@ -168,7 +168,9 @@ The paths follow `XDG_DATA_HOME`, `XDG_STATE_HOME`, `XDG_CACHE_HOME` and `XDG_CO
 
 ## Safe mode
 
-If a plugin breaks the shell, start the shell with `SERPANTINUM_NO_PLUGINS=1` in its environment. No plugin is loaded.
+If the shell crashes twice in a row, each time within a minute of loading the plugins, it starts without them. It opens **Settings → Plugins** and says so there. Switch off the plugin you suspect, such as the one you installed or updated last, then press **Re-enable**. Restarting the shell brings the plugins back too.
+
+You can also start the shell with `SERPANTINUM_NO_PLUGINS=1` in its environment. No plugin is loaded then.
 
 To turn all plugins off until you turn them on again, use **Disable all plugins** in Settings, or:
 

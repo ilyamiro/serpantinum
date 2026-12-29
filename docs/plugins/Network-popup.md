@@ -29,6 +29,7 @@ Bubbles that show the answer time of a server and copy the address, and a tab wi
   "api": 1,
   "icon": "󰓅",
   "permissions": ["exec"],
+  "programs": ["ping"],
   "main": "Main.qml",
   "contributes": {
     "additions": [

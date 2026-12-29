@@ -41,7 +41,7 @@ Without it a plugin cannot be submitted, installed or updated. While you develop
 2. You tried it with `serpantinum plugin link .`, and its details show no problems.
 3. `version`, `description`, `authors` and `license` are filled in.
 4. The [preview image](#preview-image) is in the repository and in English.
-5. There is a `LICENSE` file, and the README lists the programs you need.
+5. There is a `LICENSE` file, and the README and [`programs`](./Manifest.md#programs) in the manifest list the programs you need.
 6. You read the [guidelines](./Guidelines.md) and tried the [common mistakes](./Guidelines.md#common-mistakes).
 
 ## Submit

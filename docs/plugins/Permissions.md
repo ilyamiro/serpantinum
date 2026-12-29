@@ -23,6 +23,7 @@ They give you the shell's ready-made helpers and tell the user what to expect. A
 | --- | --- | --- |
 | `media` | See the current track and control playback | [`plugin.media`](./Plugin-object.md#media-media) |
 | `audio` | Read and change the volume and see audio devices | [`plugin.audio`](./Plugin-object.md#audio-audio) |
+| `brightness` | See and change the screen brightness | [`plugin.brightness`](./Plugin-object.md#brightness-brightness) |
 | `system` | Read CPU, memory, temperature, disk and battery state | [`plugin.system`](./Plugin-object.md#system-system) |
 | `network` | See network state and make internet requests | [`plugin.network`](./Plugin-object.md#network-network), [`plugin.fetch`](./Plugin-object.md#fetch-network) |
 | `weather` | Read the current weather | [`plugin.weather`](./Plugin-object.md#weather-weather) |
@@ -35,8 +36,10 @@ They give you the shell's ready-made helpers and tell the user what to expect. A
 | `power` | Lock, suspend, restart, power off and log out | [`plugin.power`](./Plugin-object.md#power-power) |
 | `shell-settings` | Read and change the global shell settings | [`plugin.shellSettings`](./Plugin-object.md#shellsettings-shell-settings) |
 | `ipc` | Call other IPC targets of the shell | [`plugin.ipcCall`](./Plugin-object.md#ipccall-ipc) |
-| `exec` | Run any program with your user rights | [`plugin.exec`](./Plugin-object.md#exec-exec) |
+| `exec` | Run any program with your user rights | [`plugin.exec`](./Plugin-object.md#exec-exec), [`plugin.run`](./Plugin-object.md#run-exec) |
 
-Ask only for what you use. Sending notifications, opening links, your own settings, windows and popups need no permission.
+Ask only for what you use. Sending notifications, opening links, your own settings, windows and popups, and the [shell state](./Shell-state.md) need no permission.
 
-An unknown id is shown to the user as **Unknown permission** and gives nothing.
+With `exec`, also list the [programs](./Manifest.md#programs) you run. The user sees them next to the permissions.
+
+An unknown id is shown to the user as **Unknown permission** and gives nothing. The same goes for `brightness` before Serpantinum 2.8.3.
