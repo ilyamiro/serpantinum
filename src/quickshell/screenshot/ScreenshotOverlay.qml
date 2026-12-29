@@ -269,7 +269,6 @@ ShellOverlayWindow {
         root.preEndY = root.imgEndY;
 
         if (root.isEditMode) {
-            annotations.tool = "brush";
             let area = editMode.match(/^(-?\d+),(-?\d+) (\d+)x(\d+)$/);
             if (editMode === "full") {
                 root.startX = 0; root.startY = 0; root.endX = screenW; root.endY = screenH;
@@ -1111,7 +1110,7 @@ ShellOverlayWindow {
                         // interactionMode === 1 means drawing a new rectangle (not
                         // moving/resizing an existing one), and video mode stays
                         // manual because the audio source is still to be picked.
-                        if (root.captureOnRelease && root.interactionMode === 1 && !root.isVideoMode && annotations.tool === "" && annotations.isEmpty) {
+                        if (root.captureOnRelease && !root.isEditMode && root.interactionMode === 1 && !root.isVideoMode && annotations.tool === "" && annotations.isEmpty) {
                             root.executeCapture(false);
                             return;
                         }
