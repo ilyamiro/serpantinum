@@ -199,6 +199,19 @@ class TestUpdateCli(unittest.TestCase):
             self.assertEqual(p_nix.returncode, 2)
             self.assertIn("Nix", p_nix.stdout)
 
+            nix_share = root / "nix" / "share" / "serpantinum"
+            shutil.copytree(REPO / "src", nix_share, symlinks=True)
+            (nix_share / "version.txt").unlink()
+            (nix_share / "version.txt").write_text("2.7.0\n", encoding="utf-8")
+            env_store = dict(env_nix, HOME=str(root / "nix-home"), XDG_DATA_HOME=str(root / "nix-home" / "data"))
+            engine = ["python3", "-I", str(nix_share / "scripts" / "update" / "engine.py"), "cli"]
+            p_store = subprocess.run(engine, env=env_store, capture_output=True, text=True)
+            self.assertEqual(p_store.returncode, 2)
+            self.assertIn("Nix", p_store.stdout)
+            p_status = subprocess.run([*engine, "status"], env=env_store, capture_output=True, text=True)
+            self.assertIn("2.7.0", p_status.stdout)
+            self.assertNotIn("cli.update.", p_status.stdout)
+
             (upaths.system_bin_dir / "serpantinum-core").unlink()
             no_sudo_bin = root / "no_sudo_bin"
             no_sudo_bin.mkdir()

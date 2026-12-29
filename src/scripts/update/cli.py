@@ -46,7 +46,7 @@ class Translator:
             cand = base / "src" / "assets" / "languages"
             if cand.is_dir():
                 return cand
-        return paths.tree_root / "src" / "assets" / "languages"
+        return Path(__file__).resolve().parents[2] / "assets" / "languages"
 
     def _detect_lang(self, paths: UpdatePaths) -> str:
         try:
