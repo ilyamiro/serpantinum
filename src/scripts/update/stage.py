@@ -143,7 +143,7 @@ def read_current_version_and_manifest(paths: UpdatePaths) -> tuple[str | None, d
     manifest_data = read_tree_manifest(paths.tree_root)
     if isinstance(manifest_data, dict) and isinstance(manifest_data.get("version"), str):
         return manifest_data["version"], manifest_data
-    for cand in (paths.tree_root / "version.txt", paths.tree_root / "src" / "version.txt"):
+    for cand in (paths.tree_root / "version.txt", Path(__file__).resolve().parents[2] / "version.txt"):
         try:
             val = cand.read_text(encoding="utf-8").strip()
             if val:

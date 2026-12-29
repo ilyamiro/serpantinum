@@ -319,7 +319,8 @@
         "popup_title": "Konum ayrıntıları",
         "latitude": "Enlem",
         "longitude": "Boylam",
-        "apply": "Uygula"
+        "apply": "Uygula",
+        "auto_detect": "Otomatik algıla"
       },
       "weatherinterval": {
         "title": "Hava durumu yoklama aralığı",
@@ -871,14 +872,14 @@
       },
       "media": {
         "info_mode": {
-          "title": "Secondary info",
-          "desc": "Choose whether to show the song duration or its author",
-          "duration": "Duration",
-          "author": "Author"
+          "title": "İkincil bilgi",
+          "desc": "Şarkının süresinin mi yoksa sanatçısının mı gösterileceğini seçin",
+          "duration": "Süre",
+          "author": "Sanatçı"
         },
         "width": {
-          "title": "Width",
-          "desc": "Width of the song title area"
+          "title": "Genişlik",
+          "desc": "Şarkı başlığı alanının genişliği"
         },
         "show_icon": {
           "title": "Simgeyi göster",
@@ -894,7 +895,7 @@
         },
         "preview": {
           "title": "Şarkı adı",
-          "author": "Song author"
+          "author": "Şarkının sanatçısı"
         },
         "style": {
           "title": "Medya stili",
@@ -1546,7 +1547,7 @@
         "workspace": "Yalnızca etkin çalışma alanı"
       },
       "window_menu": {
-        "untitled": "Untitled",
+        "untitled": "Adsız",
         "new_window": "Yeni pencere",
         "pin": "Dock'a sabitle",
         "unpin": "Dock'tan kaldır"
@@ -1721,7 +1722,8 @@
         "desc": "Hiçbir eklentiyi yüklemez, kabuk düzgün çalışmadığında işe yarar",
         "env_notice": "Güvenli mod SERPANTINUM_NO_PLUGINS=1 ile etkin",
         "paused_notice": "Tüm eklentiler duraklatıldı",
-        "reenable": "Yeniden etkinleştir"
+        "reenable": "Yeniden etkinleştir",
+        "crash_notice": "Kabuk art arda iki kez çöktü, bu yüzden eklentiler siz açana veya kabuğu yeniden başlatana kadar kapalı"
       },
       "problems": "Sorunlar",
       "revoked_notice": "Yüklenmedi, bu eklenti geri çekildi",
@@ -1747,7 +1749,13 @@
         "settingsTabs": "Ayar sekmeleri",
         "settingsCards": "Ayar kartları",
         "menuItems": "Menü öğeleri",
+        "additions": "Pencerelere eklenenler",
         "ipc": "IPC yöntemleri"
+      },
+      "additions": {
+        "title": "Kabuğun pencerelerinde",
+        "desc": "Görmek istemediklerinizi kapatın",
+        "desktop_menu": "Masaüstü menüsü"
       },
       "managed_nix": "Nix tarafından yönetiliyor",
       "live_reload": "Canlı yenileme",
@@ -1774,6 +1782,11 @@
         "updated": "Eklenti güncellendi",
         "updated_many": "Eklentiler güncellendi",
         "reloading": "Kabuk yeniden yükleniyor..."
+      },
+      "programs": {
+        "title": "Kullandığı programlar",
+        "missing": "yüklü değil",
+        "optional": "isteğe bağlı"
       }
     }
   },
@@ -2013,7 +2026,10 @@
       "off": "Kapalı",
       "balanced": "Dengeli",
       "night": "Gece"
-    }
+    },
+    "unknown_track": "Bilinmeyen parça",
+    "bluetooth_audio": "Bluetooth ses",
+    "usb_audio": "USB ses"
   },
   "network": {
     "tabs": {
@@ -2276,7 +2292,8 @@
       "discharging": "Deşarj oluyor",
       "left_time": "{hours} sa {mins} dk kaldı",
       "until_full": "dolana kadar",
-      "remaining": "kaldı"
+      "remaining": "kaldı",
+      "not_found": "Pil bulunamadı"
     },
     "actions": {
       "system_name": "Sistem",
@@ -2294,7 +2311,10 @@
       "outputs": "Çıkışlar",
       "inputs": "Girişler",
       "streams": "Akışlar"
-    }
+    },
+    "unknown_device": "Bilinmeyen cihaz",
+    "unknown_app": "Bilinmeyen uygulama",
+    "audio_stream": "Ses akışı"
   },
   "wallpaper": {
     "notifications": {
@@ -2454,7 +2474,7 @@
       "material": "Material",
       "materialAnalog": "Material Analog",
       "lockscreen": "Kilit ekranı",
-      "stretched": "Stretched",
+      "stretched": "Uzatılmış",
       "lumen": "Lumen",
       "lyrics": "Şarkı Sözleri",
       "simpleLyrics": "Basit Şarkı Sözleri",
@@ -3399,6 +3419,7 @@
     }
   },
   "plugins": {
+    "addition_failed": "{name} yüklenemedi",
     "permissions": {
       "media": {
         "label": "Medya",
@@ -3462,6 +3483,10 @@
       },
       "unknown": {
         "label": "Bilinmeyen izin"
+      },
+      "brightness": {
+        "label": "Parlaklık",
+        "desc": "Ekran parlaklığını görme ve değiştirme"
       }
     },
     "error": {
@@ -3478,7 +3503,8 @@
       "unknownContribution": "Desteklenmeyen katkı: {name}",
       "copyFailed": "Eklenti canlı yeniden yükleme için hazırlanamadı: {error}",
       "revoked": "Mağazadan kaldırıldı",
-      "partFailed": "{file} yüklenemedi: {error}"
+      "partFailed": "{file} yüklenemedi: {error}",
+      "programMissing": "{name} yüklü değil"
     }
   }
 }

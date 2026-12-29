@@ -3,6 +3,7 @@
 var catalogue = [
     { id: "media", icon: "󰎈", label: "Media", desc: "Read what's playing and control media players" },
     { id: "audio", icon: "󰕾", label: "Audio", desc: "Read and change the volume and see audio devices" },
+    { id: "brightness", icon: "󰃠", label: "Brightness", desc: "See and change the screen brightness" },
     { id: "system", icon: "󰍛", label: "System info", desc: "Read CPU, memory, temperature, disk and battery state" },
     { id: "network", icon: "󰤨", label: "Network", desc: "See network state and make internet requests" },
     { id: "weather", icon: "󰖐", label: "Weather", desc: "Read the current weather" },

@@ -453,7 +453,7 @@
       "status_stopped": "خدمة خلفية Serpantinum لا تعمل.",
       "stopped": "تم إيقاف خدمة خلفية Serpantinum.",
       "unknown_arg": "وسيطة غير معروفة: '{ARG}'",
-      "usage": "الاستخدام: serpantinumd [start|stop|restart|status]"
+      "usage": "الاستخدام: serpantinumd <الأمر> [الخيارات...]"
     },
     "launching": "جارٍ إطلاق خدمة خلفية Serpantinum...",
     "shutting_down": "جارٍ إيقاف خدمة خلفية Serpantinum..."
@@ -822,14 +822,14 @@
       },
       "media": {
         "info_mode": {
-          "title": "Secondary info",
-          "desc": "Choose whether to show the song duration or its author",
-          "duration": "Duration",
-          "author": "Author"
+          "title": "معلومات ثانوية",
+          "desc": "اختر عرض مدة الأغنية أو مؤديها",
+          "duration": "المدة",
+          "author": "المؤدي"
         },
         "width": {
-          "title": "Width",
-          "desc": "Width of the song title area"
+          "title": "العرض",
+          "desc": "عرض منطقة عنوان الأغنية"
         },
         "show_icon": {
           "title": "عرض الأيقونة",
@@ -845,7 +845,7 @@
         },
         "preview": {
           "title": "عنوان الأغنية",
-          "author": "Song author"
+          "author": "مؤدي الأغنية"
         },
         "style": {
           "title": "نمط الوسائط",
@@ -1232,7 +1232,7 @@
         "workspace": "مساحة العمل النشطة فقط"
       },
       "window_menu": {
-        "untitled": "Untitled",
+        "untitled": "بدون عنوان",
         "new_window": "نافذة جديدة",
         "pin": "تثبيت في الشريط",
         "unpin": "إلغاء التثبيت من الشريط"
@@ -1293,7 +1293,8 @@
         "latitude": "خط العرض",
         "longitude": "خط الطول",
         "popup_title": "تفاصيل الموقع الجغرافي",
-        "title": "الموقع الجغرافي"
+        "title": "الموقع الجغرافي",
+        "auto_detect": "كشف تلقائي"
       },
       "mutesfx": {
         "desc": "كتم أصوات ومؤثرات واجهة المستخدم",
@@ -2187,7 +2188,8 @@
         "desc": "عدم تحميل أي إضافة، مفيد عندما لا يعمل الصدف بشكل صحيح",
         "env_notice": "الوضع الآمن مفعّل عبر SERPANTINUM_NO_PLUGINS=1",
         "paused_notice": "جميع الإضافات متوقفة مؤقتًا",
-        "reenable": "إعادة التفعيل"
+        "reenable": "إعادة التفعيل",
+        "crash_notice": "تعطل الصدف مرتين متتاليتين، لذلك تبقى الإضافات متوقفة حتى تفعّلها أو تعيد تشغيل الصدف"
       },
       "problems": "المشكلات",
       "revoked_notice": "لم تُحمّل، فقد سُحبت هذه الإضافة",
@@ -2213,7 +2215,13 @@
         "settingsTabs": "علامات تبويب الإعدادات",
         "settingsCards": "بطاقات الإعدادات",
         "menuItems": "عناصر القائمة",
+        "additions": "إضافات إلى النوافذ",
         "ipc": "طرق IPC"
+      },
+      "additions": {
+        "title": "داخل نوافذ الواجهة",
+        "desc": "أوقف ما لا تريد رؤيته",
+        "desktop_menu": "قائمة سطح المكتب"
       },
       "managed_nix": "تُدار بواسطة Nix",
       "live_reload": "إعادة تحميل فورية",
@@ -2240,6 +2248,11 @@
         "updated": "تم تحديث الإضافة",
         "updated_many": "تم تحديث الإضافات",
         "reloading": "جارٍ إعادة تحميل الواجهة..."
+      },
+      "programs": {
+        "title": "البرامج التي تستخدمها",
+        "missing": "غير مثبت",
+        "optional": "اختياري"
       }
     }
   },
@@ -2621,7 +2634,10 @@
     "select_local_file": "اختر ملفًا محليًا",
     "speaker": "مكبر الصوت",
     "unknown_artist": "فنان غير معروف",
-    "via_source": "عبر {source}"
+    "via_source": "عبر {source}",
+    "unknown_track": "مقطع غير معروف",
+    "bluetooth_audio": "صوت بلوتوث",
+    "usb_audio": "صوت USB"
   },
   "network": {
     "actions": {
@@ -2890,7 +2906,8 @@
       "fully_charged": "مشحونة بالكامل",
       "left_time": "متبقٍ {hours} س {mins} د",
       "remaining": "متبقٍ",
-      "until_full": "حتى الامتلاء"
+      "until_full": "حتى الامتلاء",
+      "not_found": "لم يتم العثور على بطارية"
     },
     "notifications": {
       "clear": "مسح",
@@ -2972,7 +2989,10 @@
       "inputs": "أجهزة الإدخال",
       "outputs": "أجهزة الإخراج",
       "streams": "التدفقات"
-    }
+    },
+    "unknown_device": "جهاز غير معروف",
+    "unknown_app": "تطبيق غير معروف",
+    "audio_stream": "بث صوتي"
   },
   "wallpaper": {
     "filters": {
@@ -3166,8 +3186,8 @@
       "default": "افتراضي",
       "digital": "رقمي",
       "full": "كامل",
-      "lockscreen": "Lockscreen",
-      "stretched": "Stretched",
+      "lockscreen": "شاشة القفل",
+      "stretched": "ممدود",
       "lumen": "لومن",
       "lyrics": "كلمات الأغاني",
       "material": "ماتيريال",
@@ -3400,6 +3420,7 @@
     }
   },
   "plugins": {
+    "addition_failed": "تعذّر تحميل {name}",
     "permissions": {
       "media": {
         "label": "الوسائط",
@@ -3463,6 +3484,10 @@
       },
       "unknown": {
         "label": "إذن غير معروف"
+      },
+      "brightness": {
+        "label": "السطوع",
+        "desc": "رؤية سطوع الشاشة وتغييره"
       }
     },
     "error": {
@@ -3479,7 +3504,8 @@
       "unknownContribution": "مساهمة غير مدعومة: {name}",
       "copyFailed": "تعذّر تجهيز الإضافة لإعادة التحميل المباشر: {error}",
       "revoked": "أُزيلت من المتجر",
-      "partFailed": "تعذر تحميل {file}: {error}"
+      "partFailed": "تعذر تحميل {file}: {error}",
+      "programMissing": "{name} غير مثبت"
     }
   }
 }

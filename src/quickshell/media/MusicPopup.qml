@@ -51,6 +51,15 @@ MusicEqualizerState {
         if (bottomSectionSwitch.currentIndex === 1) playAudioIntro();
     }
 
+    property string pluginTab: ""
+    readonly property var pluginTabs: PluginManager.additionsFor("music.tab")
+
+    onPluginTabsChanged: {
+        if (pluginTab === "") return;
+        let index = pluginTabs.findIndex(tab => tab.key === pluginTab);
+        bottomSectionSwitch.currentIndex = index < 0 ? 0 : 3 + index;
+    }
+
     readonly property bool lyricsWanted: popupRoot.active && (bottomSectionSwitch.currentIndex === 2)
 
     SubscriptionGate {
@@ -68,7 +77,7 @@ MusicEqualizerState {
         sequence: "Tab"
         enabled: popupRoot.active
         onActivated: {
-            bottomSectionSwitch.currentIndex = (bottomSectionSwitch.currentIndex + 1) % 3;
+            bottomSectionSwitch.currentIndex = (bottomSectionSwitch.currentIndex + 1) % bottomSectionSwitch.options.length;
         }
     }
 
@@ -76,7 +85,7 @@ MusicEqualizerState {
         sequence: "Backtab"
         enabled: popupRoot.active
         onActivated: {
-            bottomSectionSwitch.currentIndex = (bottomSectionSwitch.currentIndex + 2) % 3;
+            bottomSectionSwitch.currentIndex = (bottomSectionSwitch.currentIndex + bottomSectionSwitch.options.length - 1) % bottomSectionSwitch.options.length;
         }
     }
 
@@ -571,7 +580,10 @@ MusicEqualizerState {
                             anchors.top: parent.top
                             anchors.bottom: parent.bottom
                             width: parent.width
-                            x: popupRoot.bottomSectionSwitch.currentIndex === 2 ? 0 : parent.width + popupRoot.s(24)
+                            x: {
+                                if (popupRoot.bottomSectionSwitch.currentIndex === 2) return 0;
+                                return popupRoot.bottomSectionSwitch.currentIndex < 2 ? parent.width + popupRoot.s(24) : -parent.width - popupRoot.s(24);
+                            }
                             opacity: popupRoot.bottomSectionSwitch.currentIndex === 2 ? 1.0 : 0.0
                             visible: opacity > 0.0
                             clip: true
@@ -590,6 +602,20 @@ MusicEqualizerState {
                                     }
                                 }
                             }
+                        }
+
+                        PluginTabs {
+                            anchors.top: parent.top
+                            anchors.bottom: parent.bottom
+                            width: parent.width
+                            x: popupRoot.pluginTab !== "" ? 0 : parent.width + popupRoot.s(24)
+                            place: "music.tab"
+                            current: popupRoot.pluginTab
+                            shown: popupRoot.active
+                            clip: true
+                            onXChanged: if (ThemeBackend.liquidGlass && popupRoot.active) bgBlur.pokeTrack()
+
+                            Behavior on x { NumberAnimation { duration: 400; easing.type: Easing.OutQuart } }
                         }
                     }
                 }

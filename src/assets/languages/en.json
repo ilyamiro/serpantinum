@@ -319,7 +319,8 @@
         "popup_title": "Location details",
         "latitude": "Latitude",
         "longitude": "Longitude",
-        "apply": "Apply"
+        "apply": "Apply",
+        "auto_detect": "Auto-detect"
       },
       "weatherinterval": {
         "title": "Weather polling interval",
@@ -1725,7 +1726,8 @@
         "desc": "Load no plugins, useful when the shell misbehaves",
         "env_notice": "Safe mode is active via SERPANTINUM_NO_PLUGINS=1",
         "paused_notice": "All plugins are paused",
-        "reenable": "Re-enable"
+        "reenable": "Re-enable",
+        "crash_notice": "The shell crashed twice in a row, so plugins are off until you turn them on or restart the shell"
       },
       "problems": "Problems",
       "revoked_notice": "Not loaded, this plugin was revoked",
@@ -1751,7 +1753,13 @@
         "settingsTabs": "Settings tabs",
         "settingsCards": "Settings cards",
         "menuItems": "Menu items",
+        "additions": "Additions to windows",
         "ipc": "IPC methods"
+      },
+      "additions": {
+        "title": "In the shell's windows",
+        "desc": "Turn off the ones you don't want to see",
+        "desktop_menu": "Desktop menu"
       },
       "managed_nix": "Managed by Nix",
       "live_reload": "Live reload",
@@ -1778,6 +1786,11 @@
         "updated": "Plugin updated",
         "updated_many": "Plugins updated",
         "reloading": "Reloading the shell..."
+      },
+      "programs": {
+        "title": "Programs it uses",
+        "missing": "not installed",
+        "optional": "optional"
       }
     }
   },
@@ -2017,7 +2030,10 @@
     "searching_lyrics": "Searching lyrics...",
     "no_lyrics": "No lyrics found",
     "select_local_file": "Select a local file",
-    "lyrics": "Lyrics"
+    "lyrics": "Lyrics",
+    "unknown_track": "Unknown track",
+    "bluetooth_audio": "Bluetooth audio",
+    "usb_audio": "USB audio"
   },
   "network": {
     "tabs": {
@@ -2280,7 +2296,8 @@
       "discharging": "Discharging",
       "left_time": "{hours}h {mins}m left",
       "until_full": "until full",
-      "remaining": "remaining"
+      "remaining": "remaining",
+      "not_found": "No battery found"
     },
     "actions": {
       "system_name": "System",
@@ -2298,7 +2315,10 @@
       "outputs": "Outputs",
       "inputs": "Inputs",
       "streams": "Streams"
-    }
+    },
+    "unknown_device": "Unknown device",
+    "unknown_app": "Unknown app",
+    "audio_stream": "Audio stream"
   },
   "wallpaper": {
     "notifications": {
@@ -3403,6 +3423,7 @@
     }
   },
   "plugins": {
+    "addition_failed": "{name} could not be loaded",
     "permissions": {
       "media": {
         "label": "Media",
@@ -3466,6 +3487,10 @@
       },
       "unknown": {
         "label": "Unknown permission"
+      },
+      "brightness": {
+        "label": "Brightness",
+        "desc": "See and change the screen brightness"
       }
     },
     "error": {
@@ -3482,7 +3507,8 @@
       "unknownContribution": "Unsupported contribution: {name}",
       "copyFailed": "Could not prepare the plugin for live reload: {error}",
       "revoked": "Removed from the marketplace",
-      "partFailed": "{file} failed to load: {error}"
+      "partFailed": "{file} failed to load: {error}",
+      "programMissing": "{name} is not installed"
     }
   }
 }

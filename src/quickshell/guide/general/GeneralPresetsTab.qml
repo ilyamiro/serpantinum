@@ -10,6 +10,7 @@ import "../../reusables/guide"
 import "../../widgets"
 import "../../lock/redactor"
 import "../display"
+import "../plugins"
 
 GuideTab {
     id: presetsTabRoot
@@ -1425,5 +1426,7 @@ GuideTab {
                 }
             }
         }
+
+        PluginCards { page: "presets"; tab: presetsTabRoot }
     }
 }

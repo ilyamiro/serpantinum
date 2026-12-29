@@ -407,6 +407,35 @@ PopoutMenuWindow {
                     textColor: ThemeBackend.text
                     onClicked: desktopMenuWindow.openGuide("theme")
                 }
+
+                Repeater {
+                    model: desktopMenuWindow.isWidgetMode ? [] : PluginManager.additionsFor("desktop.menu").slice(0, 6)
+
+                    ClickButton {
+                        required property var modelData
+
+                        width: parent.width
+                        height: desktopMenuWindow.s(29)
+                        cornerRadius: desktopMenuWindow.rowButtonRadius
+                        contentAlignment: Qt.AlignLeft
+                        horizontalPadding: desktopMenuWindow.s(10)
+                        buttonIcon: modelData.icon
+                        iconFontSize: desktopMenuWindow.s(15)
+                        textFontSize: desktopMenuWindow.s(12)
+                        buttonText: modelData.name
+                        accentColor: desktopMenuWindow.buttonColor
+                        bgOpacity: ThemeBackend.elementOpacity
+                        textColor: ThemeBackend.text
+                        onClicked: {
+                            DesktopMenuController.hide();
+                            PluginManager.runAddition(modelData, {
+                                "monitor": desktopMenuWindow.screen ? desktopMenuWindow.screen.name : "",
+                                "x": Math.round(desktopMenuWindow.targetX),
+                                "y": Math.round(desktopMenuWindow.targetY)
+                            });
+                        }
+                    }
+                }
             }
         }
 

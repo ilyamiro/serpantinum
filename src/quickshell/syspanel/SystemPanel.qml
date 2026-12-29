@@ -448,26 +448,49 @@ HostedPanel {
 
                         ColumnLayout {
                             Layout.alignment: Qt.AlignTop
+                            Layout.fillWidth: true
+                            Layout.maximumWidth: implicitWidth
                             spacing: 0
 
                             Text {
+                                Layout.fillWidth: true
                                 text: SystemInfo.username !== "" ? SystemInfo.username : I18n.t("syspanel.user.default_name")
                                 font.family: ThemeBackend.fontFamily
                                 font.weight: Font.Black
                                 font.pixelSize: root.s(15)
                                 color: ThemeBackend.text
+                                elide: Text.ElideRight
                             }
 
                             Text {
+                                Layout.fillWidth: true
                                 text: SystemInfo.osName !== "" ? SystemInfo.osName : I18n.t("syspanel.user.default_os")
                                 font.family: ThemeBackend.fontFamily
                                 font.weight: Font.Medium
                                 font.pixelSize: root.s(10)
                                 color: ThemeBackend.subtext0
+                                elide: Text.ElideRight
                             }
                         }
 
                         Item { Layout.fillWidth: true }
+
+                        Repeater {
+                            model: PluginManager.additionsFor("system.header").slice(0, 4)
+
+                            IconButton {
+                                required property var modelData
+
+                                Layout.alignment: Qt.AlignTop
+                                size: root.s(34)
+                                cornerRadius: root.s(12)
+                                buttonIcon: modelData.icon
+                                iconFontSize: root.s(14)
+                                accentColor: Festive.decorations ? Qt.darker(Festive.red, 1.65) : ThemeBackend.surface2
+                                textColor: Festive.decorations ? Festive.cream : ThemeBackend.text
+                                onClicked: PluginManager.runAddition(modelData)
+                            }
+                        }
 
                         Item {
                             id: logoutBtnSlot
@@ -543,9 +566,64 @@ HostedPanel {
                     panel: root
                 }
 
+                Flickable {
+                    id: sectionsView
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: Math.min(contentHeight, sidebarPanel.height * 0.4)
+                    visible: PluginManager.additionsFor("system.section").length > 0
+                    contentHeight: sectionsColumn.height
+                    clip: contentHeight > height + 1
+                    boundsBehavior: Flickable.StopAtBounds
+                    opacity: root.introQuickActions
+                    transform: Translate { x: (root.isLeftAnchored ? -root.rowSlideDistance : root.rowSlideDistance) * (1.0 - root.introQuickActions) }
+                    ScrollBar.vertical: StyledScrollBar {
+                        rootObj: root
+                        visible: sectionsView.clip
+                    }
+
+                    Column {
+                        id: sectionsColumn
+                        width: parent.width
+                        spacing: root.s(5)
+
+                        Repeater {
+                            model: PluginManager.additionsFor("system.section")
+
+                            Rectangle {
+                                id: sectionBox
+                                required property var modelData
+
+                                width: parent.width
+                                height: section.implicitHeight > 0 ? section.implicitHeight + root.s(24) : 0
+                                radius: root.boxRadius
+                                color: sectionGlass.active ? "transparent" : ThemeBackend.faded(Qt.darker(ThemeBackend.surface0, 1.04))
+
+                                GlassFill {
+                                    id: sectionGlass
+                                    anchors.fill: parent
+                                    radius: parent.radius
+                                    tintColor: ThemeBackend.surface0
+                                    tintAmount: 0.3
+                                }
+
+                                PluginPart {
+                                    id: section
+                                    anchors.left: parent.left
+                                    anchors.right: parent.right
+                                    anchors.top: parent.top
+                                    anchors.margins: root.s(12)
+                                    entry: sectionBox.modelData
+                                    shown: root.visible
+                                }
+                            }
+                        }
+                    }
+                }
+
                 NotificationBox {
                     id: notifsBox
                     Layout.fillWidth: true
+                    Layout.topMargin: sectionsView.visible && sectionsView.contentHeight === 0 ? -root.s(5) : 0
                     Layout.fillHeight: true
                     Layout.minimumHeight: root.s(68)
                     cornerRadius: root.boxRadius

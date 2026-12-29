@@ -17,16 +17,17 @@ RowLayout {
     Switch {
         id: bottomSectionSwitch
         Layout.preferredHeight: root.s(26)
-        Layout.preferredWidth: root.s(224)
+        readonly property real fullWidth: root.s(224) + root.s(36) * Math.min(3, root.pluginTabs.length)
+        Layout.preferredWidth: fullWidth
         Layout.minimumWidth: root.s(168)
-        Layout.maximumWidth: root.s(224)
+        Layout.maximumWidth: fullWidth
         implicitHeight: root.s(26)
-        implicitWidth: root.s(224)
+        implicitWidth: fullWidth
         options: [
             I18n.t("music.equalizer", "Equalizer"),
             I18n.t("music.audio.title", "Audio"),
             I18n.t("music.lyrics", "Lyrics")
-        ]
+        ].concat(root.pluginTabs.map(tab => tab.icon))
         currentIndex: 0
         accentColor: Festive.decorations ? Festive.green : (ThemeBackend.mauve || "#cba6f7")
         baseColor: Festive.decorations
@@ -43,7 +44,8 @@ RowLayout {
                 root.toggleAudioTest();
             }
             root.updateLyricsSubscription();
-            if (currentIndex === 2) {
+            root.pluginTab = currentIndex > 2 ? root.pluginTabs[currentIndex - 3].key : "";
+            if (currentIndex >= 2) {
                 root.toEqAnim.stop();
                 root.toAudioAnim.stop();
                 root.toLyricsAnim.restart();
@@ -138,6 +140,7 @@ RowLayout {
 
     ClickButton {
         id: actionBtn
+        visible: bottomSectionSwitch.currentIndex < 3
         Layout.preferredHeight: root.s(26)
         Layout.preferredWidth: root.actionBtnCurrentWidth
         implicitWidth: root.actionBtnCurrentWidth
@@ -216,7 +219,7 @@ RowLayout {
             id: presetLabelText
             anchors.verticalCenter: parent.verticalCenter
             x: root.s(12) + (root.s(24) * root.presetSlideProgress)
-            text: root.eqData && root.eqData.preset ? I18n.t("music.presets." + root.eqData.preset.toLowerCase()) : I18n.t("music.presets.flat")
+            text: root.pluginPreset ? root.pluginPreset.name : root.eqData && root.eqData.preset ? I18n.t("music.presets." + root.eqData.preset.toLowerCase()) : I18n.t("music.presets.flat")
             color: ThemeBackend.subtext0 || "#a6adc8"
             font.family: ThemeBackend.fontFamily
             font.pixelSize: root.s(13)

@@ -16,11 +16,16 @@ slug: /plugins/troubleshooting
 serpantinum plugin logs <id> -f
 ```
 
-It holds your `plugin.log` messages and the errors of files that could not be loaded. The file starts again when the plugin reloads and is gone after a reboot.
+It shows your `plugin.log` messages, files that could not be loaded, and errors that happen while your code runs, with the file and line:
 
-3. Errors that happen while a bar face, widget, popup or window is running go to the shell's own output. Run the shell from a terminal with `serpantinumd start` to see them, when you can afford to restart it.
-4. `serpantinum plugin info <id>` shows the source, commit, permissions and manifest errors.
-5. `serpantinum plugin validate <dir>` checks a folder.
+```
+2026-12-29T12:49:18.708Z WARN Popup.qml[6:-1]: TypeError: Cannot read property 'foo' of null
+```
+
+An error that repeats is shown once. **Open log** in the plugin's details shows the same. Your own messages start again when the plugin reloads, and everything is gone after a reboot. `console.log` is not in there, so use `plugin.log`.
+
+3. `serpantinum plugin info <id>` shows the source, commit, permissions and manifest errors.
+4. `serpantinum plugin validate <dir>` checks a folder.
 
 ## The Install button does nothing
 
@@ -49,6 +54,7 @@ The red text is the reason, and it is the same as in the [terminal](#errors-in-t
 - A bar module or widget appears only after you add it.
 - A window or popup appears only when opened.
 - Does every entry have its `file` or `face`? See **Problems**.
+- A [window addition](./Window-additions.md) can be switched off on its own, in the plugin's details under **In the shell's windows**. Some places also have a [limit](./Window-additions.md#places) for all plugins together.
 
 ## Changes do not show
 
@@ -65,8 +71,9 @@ Only linked plugins reload on their own. Check that `plugin list` shows the sour
 | Manifest is missing, or is not valid | Check the file with `validate`. |
 | Manifest id does not match the plugin folder | The `id` changed after linking. Unlink and link again. |
 | Requires a newer Serpantinum | Lower `api` or update the shell. |
-| Skipped invalid ... entry | The entry breaks a rule. Run `serpantinum plugin validate <dir>` to see which. |
-| Unsupported contribution | A spelling mistake under `contributes`. |
+| Skipped invalid ... entry | The entry breaks a rule. Run `serpantinum plugin validate <dir>` to see which. For `additions`, compare it with the [table](./Window-additions.md#manifest-entry): the number is its position in the list, counted from 1. |
+| Unsupported contribution | A spelling mistake under `contributes`, or a kind this version of the shell does not have yet. |
+| `<program>` is not installed | Install that program. If the plugin works without it, its author can mark it as [optional](./Manifest.md#programs). |
 | Main file failed to load | The log has the QML error. |
 | `<file>` failed to load | That file has an error. The message names the line. |
 
@@ -100,6 +107,10 @@ Only linked plugins reload on their own. Check that `plugin list` shows the sour
 | `error: plugin not loaded` | Off, broken or not installed. |
 | `error: unknown method` | The function is not inside `Ipc`, or starts with `_`. |
 | `error: unknown popup` | No popup with that id. |
+
+## The shell started without plugins
+
+It crashed twice in a row, so it left the plugins out. See [Safe mode](./Using-plugins.md#safe-mode).
 
 ## The shell is broken
 

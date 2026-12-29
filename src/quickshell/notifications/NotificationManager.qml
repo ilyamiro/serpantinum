@@ -105,7 +105,7 @@ Item {
 
         let resolved = {
             groupKey: entry ? entry.id : (appName || "system"),
-            displayName: entry ? entry.name : (rawAppName || "System"),
+            displayName: entry ? entry.name : (rawAppName || I18n.t("notifications.types.default.system", "System")),
             icon: entry ? entry.icon : "",
             desktopEntry: entry
         };
@@ -360,6 +360,8 @@ Item {
             }
         } else if (id.startsWith("open-settings:")) {
             Quickshell.execDetached(["bash", Caching.serpantinumDir + "/scripts/settings.sh", "open", id.substring(14)]);
+        } else if (id.startsWith("plugin:")) {
+            PluginManager.pressNotice(id);
         }
     }
 

@@ -41,6 +41,7 @@ export interface Registry {
 export const PERMISSIONS: Record<string, [string, string]> = {
   media: ['Media', "Read what's playing and control media players"],
   audio: ['Audio', 'Read and change the volume and see audio devices'],
+  brightness: ['Brightness', 'See and change the screen brightness'],
   system: ['System info', 'Read CPU, memory, temperature, disk and battery state'],
   network: ['Network', 'See network state and make internet requests'],
   weather: ['Weather', 'Read the current weather'],
@@ -66,6 +67,7 @@ const KINDS: Record<string, string> = {
   settingsTabs: 'Settings tab',
   settingsCards: 'Settings card',
   menuItems: 'Menu button',
+  additions: 'Window addition',
   ipc: 'Commands',
 };
 

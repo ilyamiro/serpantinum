@@ -28,7 +28,7 @@ serpantinum plugin search timer    # name, id, description or tag
 ## Install from the website
 
 1. Open the plugin and press **Install**. Your browser may ask whether it can open the link: allow it.
-2. The shell downloads the plugin and shows a window with its name, version, authors, what it adds and its [permissions](./Permissions.md). Nothing is installed yet, and none of the plugin's code has run.
+2. The shell downloads the plugin and shows a window with its name, version, authors, what it adds, its [permissions](./Permissions.md) and the programs it needs, with the ones you do not have. Nothing is installed yet, and none of the plugin's code has run.
 3. Switch off any permission you do not want to give. You can change this later.
 4. Press **Install**. The shell reloads, a notification says **Plugin installed**, and the plugin is on.
 
@@ -65,6 +65,8 @@ Some additions are there at once, others wait until you place them:
 | Its settings | **Settings → Plugins**, on the plugin's details. |
 | Settings tab | In the sidebar of the settings, under **Plugins**. |
 | Settings card | On one of the pages of the settings. Its README says which one. |
+| Addition to a window, such as a quick toggle or a tab in the volume popup | Already there. **Settings → Plugins** lists them on the plugin's details, with a switch for each. |
+| Wallpaper search | **Settings → Theme → Wallpapers → Wallpaper search provider**. |
 
 ## What the badges mean
 
@@ -116,6 +118,7 @@ If a new version asks for a permission the old one did not have, it is never ins
 | --- | --- | --- |
 | Turn off or on | The switch on the plugin | `serpantinum plugin disable <id>`, `enable <id>` |
 | Switch off a permission | The switch next to it | `serpantinum plugin permissions <id> revoke <permission>` |
+| Hide one thing it adds to a window | The switch next to it, under **In the shell's windows** | - |
 | Remove | **Remove** | `serpantinum plugin remove <id>` |
 | Remove with its data | **Remove with data** | `serpantinum plugin remove <id> --purge` |
 
@@ -165,7 +168,9 @@ The paths follow `XDG_DATA_HOME`, `XDG_STATE_HOME`, `XDG_CACHE_HOME` and `XDG_CO
 
 ## Safe mode
 
-If a plugin breaks the shell, start the shell with `SERPANTINUM_NO_PLUGINS=1` in its environment. No plugin is loaded.
+If the shell crashes twice in a row, each time within a minute of loading the plugins, it starts without them. It opens **Settings → Plugins** and says so there. Switch off the plugin you suspect, such as the one you installed or updated last, then press **Re-enable**. Restarting the shell brings the plugins back too.
+
+You can also start the shell with `SERPANTINUM_NO_PLUGINS=1` in its environment. No plugin is loaded then.
 
 To turn all plugins off until you turn them on again, use **Disable all plugins** in Settings, or:
 

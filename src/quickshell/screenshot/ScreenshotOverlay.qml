@@ -20,6 +20,7 @@ ShellOverlayWindow {
     visible: root.isActive
 
     property string targetMonitorName: ""
+    readonly property var qrAdditions: PluginManager.additionsFor("screenshot.qr").slice(0, 3)
 
     property var generalSettings: Config.getSetting("general", { "screenshotCaptureOnRelease": false })
     readonly property bool captureOnRelease: generalSettings && generalSettings.screenshotCaptureOnRelease === true
@@ -1735,6 +1736,21 @@ ShellOverlayWindow {
                             IconButton { size: s(36); cornerRadius: ThemeBackend.borderRadius; buttonIcon: "⿻"; iconFontSize: s(18); accentColor: ThemeBackend.surface0; textColor: ThemeBackend.text; onClicked: { root.closeToolMenu(); root.performQrScan(); } }
                             IconButton { size: s(36); cornerRadius: ThemeBackend.borderRadius; buttonIcon: "󱄽"; iconFontSize: s(18); accentColor: ThemeBackend.surface0; textColor: ThemeBackend.text; onClicked: root.performOcr() }
                             IconButton { size: s(36); cornerRadius: ThemeBackend.borderRadius; buttonIcon: "󰈋"; iconFontSize: s(18); accentColor: ThemeBackend.surface0; textColor: ThemeBackend.text; onClicked: root.enterColorPicker() }
+
+                            Repeater {
+                                model: PluginManager.additionsFor("screenshot.tool").slice(0, 6)
+
+                                IconButton {
+                                    required property var modelData
+                                    size: s(36)
+                                    cornerRadius: ThemeBackend.borderRadius
+                                    buttonIcon: modelData.icon
+                                    iconFontSize: s(18)
+                                    accentColor: ThemeBackend.surface0
+                                    textColor: ThemeBackend.text
+                                    onClicked: root.runTool(modelData)
+                                }
+                            }
                         }
                     }
                 }
@@ -2123,6 +2139,8 @@ ShellOverlayWindow {
             model: qrModel
             delegate: Rectangle {
                 id: qrPopupItem
+                readonly property bool scanned: model.qSuccess
+                readonly property string scannedText: model.qText
                 opacity: (root.showQrPopup && !root.isSelecting && !root.isRefreezing) ? 1.0 : 0.0
 
                 x: model.qTargetX
@@ -2199,6 +2217,25 @@ ShellOverlayWindow {
                         onClicked: {
                             AppMatcher.execDetached(["xdg-open", model.qText]);
                             root.deactivate();
+                        }
+                    }
+
+                    Repeater {
+                        model: qrPopupItem.scanned ? root.qrAdditions : []
+
+                        IconButton {
+                            required property var modelData
+                            size: s(36)
+                            cornerRadius: ThemeBackend.borderRadius
+                            buttonIcon: modelData.icon
+                            iconFontSize: s(18)
+                            accentColor: ThemeBackend.surface0
+                            textColor: ThemeBackend.text
+                            onClicked: {
+                                let item = { "text": qrPopupItem.scannedText, "monitor": root.targetMonitorName };
+                                root.deactivate();
+                                PluginManager.runAddition(modelData, item);
+                            }
                         }
                     }
 
@@ -2291,7 +2328,7 @@ ShellOverlayWindow {
                     let cleanText = successState ? actualText.replace(/^QR-Code:/, "") : (actualText === "NOT_FOUND" ? I18n.t("screenshot.qr_not_found") : actualText);
 
                     let estTextWidth = Math.min(s(400), cleanText.length * s(8.5));
-                    let pw = estTextWidth + (successState ? s(140) : s(40)); 
+                    let pw = estTextWidth + (successState ? s(140) + s(44) * root.qrAdditions.length : s(40)); 
                     let ph = s(52);
                     let absX = root.selX + x; 
                     let absY = root.selY + y;
@@ -2430,22 +2467,35 @@ ShellOverlayWindow {
         return ["--source", root.freezeImg, "--crop", rect, "--logical-size", `${Math.round(root.width)}x${Math.round(root.height)}`];
     }
 
-    function exportAnnotated() {
+    function exportSelection(name, done) {
         if (annotations.exporting) return;
         let imageSize = freezeBackground.sourceSize;
         let area = Qt.rect(Math.round(root.selX), Math.round(root.selY), Math.round(root.selW), Math.round(root.selH));
         let started = annotations.exportImage(area, imageSize, result => {
             if (!root.isActive) return;
-            let target = Caching.getRunDir("screenshot") + "/annotated_" + Date.now() + ".png";
+            let target = Caching.getRunDir("screenshot") + "/" + name + "_" + Date.now() + ".png";
             if (!result.saveToFile(target)) {
                 console.warn("Screenshot: could not save the annotated image to " + target);
                 return;
             }
-            Quickshell.execDetached(["bash", `${Caching.serpantinumDir}/scripts/screenshot.sh`, "--geometry", root.geometryString, "--source", target]);
+            let item = { "image": target, "geometry": root.geometryString, "width": area.width, "height": area.height, "monitor": root.targetMonitorName };
             root.animateChanges = false;
             root.deactivate();
+            done(item);
         });
         if (!started) console.warn("Screenshot: could not render the annotated image");
+    }
+
+    function exportAnnotated() {
+        root.exportSelection("annotated", item => {
+            Quickshell.execDetached(["bash", `${Caching.serpantinumDir}/scripts/screenshot.sh`, "--geometry", item.geometry, "--source", item.image]);
+        });
+    }
+
+    function runTool(entry) {
+        annotations.commitText();
+        Quickshell.execDetached(["find", Caching.getRunDir("screenshot"), "-name", "tool_*.png", "-mmin", "+60", "-delete"]);
+        root.exportSelection("tool", item => PluginManager.runAddition(entry, item));
     }
 
     function executeCapture(isRecord) {

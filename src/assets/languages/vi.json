@@ -319,7 +319,8 @@
         "popup_title": "Chi tiết vị trí",
         "latitude": "Vĩ độ",
         "longitude": "Kinh độ",
-        "apply": "Áp dụng"
+        "apply": "Áp dụng",
+        "auto_detect": "Tự phát hiện"
       },
       "weatherinterval": {
         "title": "Tần suất cập nhật thời tiết",
@@ -871,14 +872,14 @@
       },
       "media": {
         "info_mode": {
-          "title": "Secondary info",
-          "desc": "Choose whether to show the song duration or its author",
-          "duration": "Duration",
-          "author": "Author"
+          "title": "Thông tin phụ",
+          "desc": "Chọn hiển thị thời lượng bài hát hay tác giả",
+          "duration": "Thời lượng",
+          "author": "Tác giả"
         },
         "width": {
-          "title": "Width",
-          "desc": "Width of the song title area"
+          "title": "Chiều rộng",
+          "desc": "Chiều rộng của vùng tên bài hát"
         },
         "show_icon": {
           "title": "Hiển thị biểu tượng",
@@ -894,7 +895,7 @@
         },
         "preview": {
           "title": "Tên bài hát",
-          "author": "Song author"
+          "author": "Tác giả bài hát"
         },
         "style": {
           "title": "Kiểu phương tiện",
@@ -1546,7 +1547,7 @@
         "workspace": "Chỉ không gian làm việc đang hoạt động"
       },
       "window_menu": {
-        "untitled": "Untitled",
+        "untitled": "Không có tiêu đề",
         "new_window": "Cửa sổ mới",
         "pin": "Ghim vào dock",
         "unpin": "Bỏ ghim khỏi dock"
@@ -1721,7 +1722,8 @@
         "desc": "Không tải plugin nào, hữu ích khi shell hoạt động bất thường",
         "env_notice": "Chế độ an toàn đang bật qua SERPANTINUM_NO_PLUGINS=1",
         "paused_notice": "Tất cả plugin đang tạm dừng",
-        "reenable": "Bật lại"
+        "reenable": "Bật lại",
+        "crash_notice": "Shell bị lỗi hai lần liên tiếp nên plugin bị tắt cho đến khi bạn bật lại hoặc khởi động lại shell"
       },
       "problems": "Vấn đề",
       "revoked_notice": "Không được tải, plugin này đã bị thu hồi",
@@ -1747,7 +1749,13 @@
         "settingsTabs": "Thẻ cài đặt",
         "settingsCards": "Khung cài đặt",
         "menuItems": "Mục menu",
+        "additions": "Phần bổ sung cho cửa sổ",
         "ipc": "Phương thức IPC"
+      },
+      "additions": {
+        "title": "Trong các cửa sổ của shell",
+        "desc": "Tắt những mục bạn không muốn thấy",
+        "desktop_menu": "Menu màn hình nền"
       },
       "managed_nix": "Do Nix quản lý",
       "live_reload": "Tải lại trực tiếp",
@@ -1774,6 +1782,11 @@
         "updated": "Đã cập nhật plugin",
         "updated_many": "Đã cập nhật các plugin",
         "reloading": "Đang tải lại shell..."
+      },
+      "programs": {
+        "title": "Chương trình được dùng",
+        "missing": "chưa cài đặt",
+        "optional": "tùy chọn"
       }
     }
   },
@@ -2013,7 +2026,10 @@
     "searching_lyrics": "Đang tìm lời bài hát...",
     "no_lyrics": "Không tìm thấy lời bài hát",
     "select_local_file": "Chọn tệp cục bộ",
-    "lyrics": "Lời bài hát"
+    "lyrics": "Lời bài hát",
+    "unknown_track": "Bài hát không rõ",
+    "bluetooth_audio": "Âm thanh Bluetooth",
+    "usb_audio": "Âm thanh USB"
   },
   "network": {
     "tabs": {
@@ -2128,11 +2144,11 @@
     "draw": {
       "notification": {
         "app_name": "DrawAction",
-        "saved_title": "Drawing saved",
-        "copied_title": "Drawing copied",
-        "copied_body": "Drawing copied to clipboard",
-        "failed_title": "Export failed",
-        "failed_body": "Could not save drawing"
+        "saved_title": "Đã lưu bản vẽ",
+        "copied_title": "Đã sao chép bản vẽ",
+        "copied_body": "Bản vẽ đã được sao chép vào clipboard",
+        "failed_title": "Xuất thất bại",
+        "failed_body": "Không thể lưu bản vẽ"
       },
       "palette": "Bảng màu",
       "palette_default": "Mặc định"
@@ -2276,7 +2292,8 @@
       "discharging": "Đang xả pin",
       "left_time": "Còn lại {hours}g {mins}p",
       "until_full": "cho đến khi đầy",
-      "remaining": "còn lại"
+      "remaining": "còn lại",
+      "not_found": "Không tìm thấy pin"
     },
     "actions": {
       "system_name": "Hệ thống",
@@ -2294,7 +2311,10 @@
       "outputs": "Đầu ra",
       "inputs": "Đầu vào",
       "streams": "Luồng"
-    }
+    },
+    "unknown_device": "Thiết bị không rõ",
+    "unknown_app": "Ứng dụng không rõ",
+    "audio_stream": "Luồng âm thanh"
   },
   "wallpaper": {
     "notifications": {
@@ -2453,8 +2473,8 @@
       "default": "Mặc định",
       "material": "Material",
       "materialAnalog": "Material kim",
-      "lockscreen": "Lockscreen",
-      "stretched": "Stretched",
+      "lockscreen": "Màn hình khóa",
+      "stretched": "Kéo giãn",
       "lumen": "Lumen",
       "lyrics": "Lời bài hát",
       "simpleLyrics": "Lời bài hát đơn giản",
@@ -3399,6 +3419,7 @@
     }
   },
   "plugins": {
+    "addition_failed": "Không thể tải {name}",
     "permissions": {
       "media": {
         "label": "Phương tiện",
@@ -3462,6 +3483,10 @@
       },
       "unknown": {
         "label": "Quyền không xác định"
+      },
+      "brightness": {
+        "label": "Độ sáng",
+        "desc": "Xem và thay đổi độ sáng màn hình"
       }
     },
     "error": {
@@ -3478,7 +3503,8 @@
       "unknownContribution": "Đóng góp không được hỗ trợ: {name}",
       "copyFailed": "Không thể chuẩn bị plugin để tải lại trực tiếp: {error}",
       "revoked": "Đã bị gỡ khỏi chợ",
-      "partFailed": "Không thể tải {file}: {error}"
+      "partFailed": "Không thể tải {file}: {error}",
+      "programMissing": "{name} chưa được cài đặt"
     }
   }
 }

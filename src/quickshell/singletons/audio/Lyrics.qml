@@ -70,7 +70,10 @@ Item {
         return idx;
     }
 
+    property var afterSources: null
+
     function stopSearch() {
+        afterSources = null;
         findProcess.startedKey = "";
         findProcess.running = false;
     }
@@ -307,9 +310,8 @@ Item {
         interval: 10000
         repeat: false
         onTriggered: {
-            if (root.loading && findProcess.running) {
-                root.loading = false;
-            }
+            if (root.afterSources) root.afterSources();
+            else if (root.loading && findProcess.running) root.loading = false;
         }
     }
 
@@ -452,30 +454,104 @@ Item {
             applyLyrics(lines, key, true);
             return;
         }
-        searchTimeoutTimer.stop();
-        root.loading = false;
-        root.hasLyrics = false;
-        root.lyrics = [];
+        askSources(false, key, () => {
+            searchTimeoutTimer.stop();
+            root.loading = false;
+            root.hasLyrics = false;
+            root.lyrics = [];
+        });
     }
 
-    function fetchLyrics(artist, title, requestKey) {
+    PluginParts {
+        id: sources
+        place: "music.lyrics"
+        shown: root.subscribers > 0
+        onReadyChanged: {
+            if (ready.length === 0 || root.loading) return;
+            root.lastAttemptAt = 0;
+            root.triggerSearch();
+        }
+    }
+
+    function trackInfo() {
+        let player = root.player;
+        return {
+            "title": root.trackTitle,
+            "artist": root.trackArtist,
+            "album": String((player && (player.trackAlbum || (player.metadata && player.metadata["xesam:album"]))) || ""),
+            "length": Number(player && player.length) || 0
+        };
+    }
+
+    function askSources(preferred, key, onNothing) {
+        let asked = sources.ready.filter(part => part.item.preferred === preferred);
+        let waiting = asked.length;
+        if (waiting === 0) {
+            onNothing();
+            return;
+        }
+        let finish = () => {
+            root.afterSources = null;
+            onNothing();
+        };
+        root.afterSources = finish;
+        searchTimeoutTimer.restart();
+        for (let part of asked) {
+            let answered = false;
+            let done = result => {
+                if (answered) return;
+                answered = true;
+                waiting--;
+                if (root.afterSources !== finish) return;
+                let lines = root.sourceLines(result);
+                if (lines.length > 0) root.applyLyrics(lines, key, true);
+                else if (waiting === 0) finish();
+            };
+            try {
+                part.item.find(root.trackInfo(), done);
+            } catch (e) {
+                part.entry.context.log.error("lyrics source " + part.entry.id + " failed: " + e);
+                done(null);
+            }
+        }
+    }
+
+    function sourceLines(result) {
+        let lines = typeof result === "string" ? parseLrc(result) : Array.from(result || []);
+        return lines.filter(line => line && typeof line.time === "number" && isFinite(line.time))
+            .map(line => Object.assign({ "time": line.time, "text": String(line.text || "") }, Array.isArray(line.words) ? { "words": line.words.filter(word => word && typeof word.time === "number" && typeof word.text === "string") } : {}))
+            .sort((a, b) => a.time - b.time);
+    }
+
+    function parseLrc(text) {
+        let lines = [];
+        for (let row of text.split(/\r?\n/)) {
+            let stamps = row.match(/^(\s*\[\d+:\d+(?:[.:]\d+)?\])+/);
+            if (!stamps) continue;
+            let words = row.substring(stamps[0].length).replace(/<\d+:\d+(?:[.:]\d+)?>/g, "").trim();
+            for (let stamp of stamps[0].match(/\d+:\d+(?:[.:]\d+)?/g)) {
+                let parts = stamp.split(":");
+                let seconds = parts.slice(1).join(".");
+                lines.push({ "time": Number(parts[0]) * 60 + Number(seconds), "text": words });
+            }
+        }
+        return lines;
+    }
+
+    function fetchLyrics(requestKey) {
         if (requestKey !== root.currentTrackKey || requestKey !== root.activeFetchKey) return;
         loading = true;
         hasLyrics = false;
         lyrics = [];
 
-        let album = "";
-        let length = 0;
-        if (root.player && root.player.trackAlbum)
-            album = String(root.player.trackAlbum || "");
-        else if (root.player && root.player.metadata && root.player.metadata["xesam:album"])
-            album = String(root.player.metadata["xesam:album"] || "");
-        if (root.player && root.player.length)
-            length = Number(root.player.length) || 0;
-
         stopSearch();
+        askSources(true, requestKey, () => root.startSearch(requestKey));
+    }
+
+    function startSearch(requestKey) {
+        let track = trackInfo();
         findProcess.pendingKey = requestKey;
-        findProcess.command = ["serpantinum-core", "lyrics", "find", "--title", title || "", "--artist", artist || "", "--album", album, "--length", String(length)];
+        findProcess.command = ["serpantinum-core", "lyrics", "find", "--title", track.title, "--artist", track.artist, "--album", track.album, "--length", String(track.length)];
         searchTimeoutTimer.restart();
         findProcess.running = true;
     }
@@ -523,7 +599,7 @@ Item {
                 return;
             }
 
-            root.fetchLyrics(root.trackArtist, root.trackTitle, key);
+            root.fetchLyrics(key);
         }
     }
 

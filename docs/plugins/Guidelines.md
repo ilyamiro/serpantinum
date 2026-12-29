@@ -35,6 +35,12 @@ Your plugin runs inside the desktop shell. If it is slow or odd, the whole deskt
 - Sentence case: `Show title`, not `Show Title`.
 - Check a vertical bar, a light theme and a narrow widget.
 
+## The inside of the shell
+
+Do not `import qs` or `qs.singletons` to read what the shell knows or to open its windows. Use [`plugin.shell`](./Shell-state.md) and the other members of [`plugin`](./Plugin-object.md). They stay the same between versions, while the shell's own files change without notice and take your plugin down with them. The [list of replacements](./Shell-state.md#instead-of-an-import) has most of what plugins import today.
+
+Never change the shell's windows from outside, by looking for their parts and adding to them. Use [window additions](./Window-additions.md).
+
 ## Translations
 
 Add an `i18n` folder with `en.json`, set `"i18n": "i18n"`, and add one file per language, named like the shell's own, such as `de.json`.
@@ -61,14 +67,14 @@ Add an `i18n` folder with `en.json`, set `"i18n": "i18n"`, and add one file per 
 
 Most plugins that have to be changed before they are listed have one of these. Try each one yourself.
 
-- **A program is missing.** Not everyone has `yay`, `kitty` or `python3`. Say which one is missing instead of loading forever, and list what you need in the README. See [`exec`](./Plugin-object.md#exec-exec).
+- **A program is missing.** Not everyone has `yay`, `kitty` or `python3`. Say which one is missing instead of loading forever, and list what you need under [`programs`](./Manifest.md#programs) in the manifest and in the README.
 - **There is no value.** While loading, without internet, after an error or with a permission off, show `—` or a message. `0` looks like a real value, and so does the last result.
 - **Text is cut off.** Try the default and the smallest size with the longest value, such as `125.4 MB/s`, and with your error messages.
 - **Colours that cannot be read.** A name that is not in the [list](./SDK.md#theme-colours) gives black, without an error. Text straight on the wallpaper needs a card behind it.
 - **One language.** Every text goes through [translations](#translations): labels in the manifest, buttons and errors too. English belongs in `en.json`.
 - **Files that are not yours.** In the settings of a compositor or another app, change only the lines you wrote and leave alone what you do not understand. The file can be a link, so write to its target. Keep its mode and a backup, and say how to undo it.
 - **Something keeps running.** Turn the plugin off and restart the shell while it is busy. Nothing should be left behind, and it should start cleanly afterwards.
-- **Typing goes to another app.** A window does not get the [keyboard](./Windows.md#keyboard) by itself.
+- **Typing goes to the wrong app.** A window does not get the [keyboard](./Windows.md#keyboard) by itself. One that took it has to let go when people click somewhere else.
 - **Text from outside.** Titles, file names and answers from the internet can hold HTML, which `Text` draws, images included. Set `textFormat: Text.PlainText`.
 - **One permission for two things.** If you read the clipboard by running `wl-paste`, check `clipboard` as well as `exec`.
 - **Commands in the README that do not work.** Copy each one into a terminal, and check that it names this repository.
@@ -79,7 +85,7 @@ The maintainer reads the code. A [bot](./Publishing.md#what-the-bot-does) first 
 
 - Programs run, internet use and shell commands, above all without the matching permission.
 - Files read or written.
-- Imports other than `qs.sdk`, such as `Quickshell` or the shell's own folders. `qs.reusables` is fine for [settings rows](./SDK.md#settings-rows) and other parts the SDK does not have.
+- Imports other than `qs.sdk`, such as `Quickshell` or [the shell's own folders](#the-inside-of-the-shell). `qs.reusables` is fine for [settings rows](./SDK.md#settings-rows) and other parts the SDK does not have.
 - Code built while running, encoded strings, code loaded from the internet.
 - Anything near private data: keys, passwords, tokens, cookies, wallets.
 - Changes to the system: `sudo`, services, shell startup files, deleting.

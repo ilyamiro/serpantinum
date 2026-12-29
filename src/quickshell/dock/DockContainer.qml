@@ -36,15 +36,37 @@ Item {
         NumberAnimation { duration: 250; easing.type: Easing.OutCubic }
     }
 
+    component DockSeparator: Item {
+        Layout.preferredWidth: visible ? (dockWindow.isVertical ? dockWindow.s(dockWindow.dockElementSize) : dockWindow.s(1)) : 0
+        Layout.preferredHeight: visible ? (dockWindow.isVertical ? dockWindow.s(1) : dockWindow.s(dockWindow.dockElementSize)) : 0
+        Layout.maximumWidth: visible ? -1 : 0
+        Layout.maximumHeight: visible ? -1 : 0
+        Layout.alignment: Qt.AlignCenter
+
+        Rectangle {
+            anchors.centerIn: parent
+            width: dockWindow.isVertical ? Math.round(dockWindow.s(dockWindow.dockElementSize) * 0.5) : 1
+            height: dockWindow.isVertical ? 1 : Math.round(dockWindow.s(dockWindow.dockElementSize) * 0.5)
+            radius: 1
+            color: Qt.alpha(ThemeBackend.surface2, 0.7)
+        }
+    }
+
+    PluginParts {
+        id: dockParts
+        place: "dock.item"
+        shown: dockWindow.visible
+    }
+
+    readonly property int runningCount: (dockWindow.showRunningApps && !dockWindow.editMode) ? dockWindow.runningAppsModel.count : 0
+    readonly property int partCount: dockWindow.editMode ? 0 : dockParts.ready.length
+    readonly property int separatorCount: (dockWindow.dockAppsModel.count > 0 && runningCount > 0 ? 1 : 0) + (partCount > 0 && dockWindow.dockAppsModel.count + runningCount > 0 ? 1 : 0)
     readonly property int placeholderCount: 6
     property int totalItemCount: {
         if (dockWindow.editMode) {
             return dockWindow.dockAppsModel.count > 0 ? dockWindow.dockAppsModel.count : placeholderCount;
         }
-        let pinned = dockWindow.dockAppsModel.count;
-        let running = dockWindow.showRunningApps ? dockWindow.runningAppsModel.count : 0;
-        let hasSep = (pinned > 0 && running > 0);
-        return pinned + (hasSep ? 1 : 0) + running;
+        return dockWindow.dockAppsModel.count + runningCount + partCount + separatorCount;
     }
     property int effectiveItemCount: {
         if (dockWindow.enableScrolling && totalItemCount > 0) {
@@ -116,19 +138,16 @@ Item {
             let cnt = dockWindow.dockAppsModel.count > 0 ? dockWindow.dockAppsModel.count : placeholderCount;
             return cnt * itemSize + Math.max(0, cnt - 1) * itemSpacing;
         }
-        let pinned = dockWindow.dockAppsModel.count;
-        let running = (dockWindow.showRunningApps && !dockWindow.editMode) ? dockWindow.runningAppsModel.count : 0;
-        let hasSep = (pinned > 0 && running > 0);
-        let totalCount = pinned + running + (hasSep ? 1 : 0);
+        let totalCount = totalItemCount;
         if (dockWindow.enableScrolling && totalCount > 0) {
             let vis = Math.min(totalCount, Math.max(1, dockWindow.dockVisibleElements));
             return vis * itemSize + Math.max(0, vis - 1) * itemSpacing;
         }
         let sepThickness = dockWindow.s(1);
-        let appCount = pinned + running;
+        let appCount = totalCount - separatorCount;
         if (appCount === 0) return 0;
         let appsLen = appCount * itemSize;
-        let sepLen = hasSep ? sepThickness : 0;
+        let sepLen = separatorCount * sepThickness;
         let spacingsLen = Math.max(0, totalCount - 1) * itemSpacing;
         return appsLen + sepLen + spacingsLen;
     }
@@ -351,22 +370,8 @@ Item {
                     }
                 }
 
-                Item {
-                    id: dockSeparator
-                    visible: dockWindow.showRunningApps && dockWindow.runningAppsModel.count > 0 && dockWindow.dockAppsModel.count > 0 && !dockWindow.editMode
-                    Layout.preferredWidth: visible ? (dockWindow.isVertical ? dockWindow.s(dockWindow.dockElementSize) : dockWindow.s(1)) : 0
-                    Layout.preferredHeight: visible ? (dockWindow.isVertical ? dockWindow.s(1) : dockWindow.s(dockWindow.dockElementSize)) : 0
-                    Layout.maximumWidth: visible ? -1 : 0
-                    Layout.maximumHeight: visible ? -1 : 0
-                    Layout.alignment: Qt.AlignCenter
-
-                    Rectangle {
-                        anchors.centerIn: parent
-                        width: dockWindow.isVertical ? Math.round(dockWindow.s(dockWindow.dockElementSize) * 0.5) : 1
-                        height: dockWindow.isVertical ? 1 : Math.round(dockWindow.s(dockWindow.dockElementSize) * 0.5)
-                        radius: 1
-                        color: Qt.alpha(ThemeBackend.surface2, 0.7)
-                    }
+                DockSeparator {
+                    visible: containerRoot.runningCount > 0 && dockWindow.dockAppsModel.count > 0
                 }
 
                 Repeater {
@@ -376,6 +381,22 @@ Item {
                     delegate: DockItemButton {
                         dockWindow: containerRoot.dockWindow
                         dockContainer: containerRoot
+                        pinned: false
+                    }
+                }
+
+                DockSeparator {
+                    visible: containerRoot.partCount > 0 && dockWindow.dockAppsModel.count + containerRoot.runningCount > 0
+                }
+
+                Repeater {
+                    model: containerRoot.partCount > 0 ? dockParts.ready : []
+
+                    delegate: DockItemButton {
+                        dockWindow: containerRoot.dockWindow
+                        dockContainer: containerRoot
+                        part: model.modelData.item
+                        partIcon: model.modelData.entry.icon
                         pinned: false
                     }
                 }

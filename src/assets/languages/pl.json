@@ -241,7 +241,10 @@
       "off": "Wyłączony",
       "balanced": "Zrównoważony",
       "night": "Nocny"
-    }
+    },
+    "unknown_track": "Nieznany utwór",
+    "bluetooth_audio": "Dźwięk Bluetooth",
+    "usb_audio": "Dźwięk USB"
   },
   "network": {
     "tabs": {
@@ -504,7 +507,8 @@
       "discharging": "Rozładowywanie",
       "left_time": "Pozostało {hours}h {mins}m",
       "until_full": "do pełnego naładowania",
-      "remaining": "pozostało"
+      "remaining": "pozostało",
+      "not_found": "Nie znaleziono baterii"
     },
     "actions": {
       "system_name": "System",
@@ -522,7 +526,10 @@
       "outputs": "Wyjścia",
       "inputs": "Wejścia",
       "streams": "Strumienie"
-    }
+    },
+    "unknown_device": "Nieznane urządzenie",
+    "unknown_app": "Nieznana aplikacja",
+    "audio_stream": "Strumień audio"
   },
   "wallpaper": {
     "notifications": {
@@ -682,7 +689,7 @@
       "material": "Material",
       "materialAnalog": "Material Analogowy",
       "lockscreen": "Ekran blokady",
-      "stretched": "Stretched",
+      "stretched": "Rozciągnięty",
       "lumen": "Lumen",
       "lyrics": "Tekst utworu",
       "simpleLyrics": "Prosty tekst utworu",
@@ -1768,7 +1775,8 @@
         "popup_title": "Szczegóły lokalizacji",
         "latitude": "Szerokość geograficzna",
         "longitude": "Długość geograficzna",
-        "apply": "Zastosuj"
+        "apply": "Zastosuj",
+        "auto_detect": "Wykryj"
       },
       "weatherinterval": {
         "title": "Interwał odświeżania pogody",
@@ -2320,14 +2328,14 @@
       },
       "media": {
         "info_mode": {
-          "title": "Secondary info",
-          "desc": "Choose whether to show the song duration or its author",
-          "duration": "Duration",
-          "author": "Author"
+          "title": "Dodatkowe informacje",
+          "desc": "Wybierz, czy pokazywać czas trwania utworu, czy jego autora",
+          "duration": "Czas trwania",
+          "author": "Autor"
         },
         "width": {
-          "title": "Width",
-          "desc": "Width of the song title area"
+          "title": "Szerokość",
+          "desc": "Szerokość obszaru tytułu utworu"
         },
         "show_icon": {
           "title": "Pokaż ikonę",
@@ -2343,7 +2351,7 @@
         },
         "preview": {
           "title": "Tytuł utworu",
-          "author": "Song author"
+          "author": "Autor utworu"
         },
         "style": {
           "title": "Styl multimediów",
@@ -2995,7 +3003,7 @@
         "workspace": "Tylko aktywny obszar roboczy"
       },
       "window_menu": {
-        "untitled": "Untitled",
+        "untitled": "Bez tytułu",
         "new_window": "Nowe okno",
         "pin": "Przypnij do doku",
         "unpin": "Odepnij z doku"
@@ -3170,7 +3178,8 @@
         "desc": "Nie ładuj żadnych wtyczek, przydatne gdy powłoka działa nieprawidłowo",
         "env_notice": "Tryb awaryjny jest aktywny przez SERPANTINUM_NO_PLUGINS=1",
         "paused_notice": "Wszystkie wtyczki są wstrzymane",
-        "reenable": "Włącz ponownie"
+        "reenable": "Włącz ponownie",
+        "crash_notice": "Powłoka uległa awarii dwa razy z rzędu, więc wtyczki są wyłączone, dopóki ich nie włączysz lub nie uruchomisz powłoki ponownie"
       },
       "problems": "Problemy",
       "revoked_notice": "Nie wczytano, ta wtyczka została wycofana",
@@ -3196,7 +3205,13 @@
         "settingsTabs": "Karty ustawień",
         "settingsCards": "Sekcje ustawień",
         "menuItems": "Pozycje menu",
+        "additions": "Dodatki do okien",
         "ipc": "Metody IPC"
+      },
+      "additions": {
+        "title": "W oknach powłoki",
+        "desc": "Wyłącz te, których nie chcesz widzieć",
+        "desktop_menu": "Menu pulpitu"
       },
       "managed_nix": "Zarządzane przez Nix",
       "live_reload": "Przeładowanie na żywo",
@@ -3223,6 +3238,11 @@
         "updated": "Wtyczka zaktualizowana",
         "updated_many": "Wtyczki zaktualizowane",
         "reloading": "Przeładowywanie powłoki..."
+      },
+      "programs": {
+        "title": "Używane programy",
+        "missing": "nie zainstalowano",
+        "optional": "opcjonalne"
       }
     }
   },
@@ -3399,6 +3419,7 @@
     }
   },
   "plugins": {
+    "addition_failed": "Nie udało się wczytać {name}",
     "permissions": {
       "media": {
         "label": "Multimedia",
@@ -3462,6 +3483,10 @@
       },
       "unknown": {
         "label": "Nieznane uprawnienie"
+      },
+      "brightness": {
+        "label": "Jasność",
+        "desc": "Odczyt i zmiana jasności ekranu"
       }
     },
     "error": {
@@ -3478,7 +3503,8 @@
       "unknownContribution": "Nieobsługiwany element: {name}",
       "copyFailed": "Nie udało się przygotować wtyczki do przeładowania na żywo: {error}",
       "revoked": "Usunięta ze sklepu",
-      "partFailed": "Nie udało się wczytać {file}: {error}"
+      "partFailed": "Nie udało się wczytać {file}: {error}",
+      "programMissing": "{name} nie jest zainstalowany"
     }
   }
 }

@@ -42,6 +42,14 @@ Use one when people would look for your options on that page. Options that are o
 | `osd` | On-screen display |
 | `notifications` | Notifications → Notifications |
 | `idle` | Idle |
+| `presets` | General → Presets → Personal |
+| `widgets` | Display → Widgets |
+| `app-themes` | Theme → App theming |
+| `bar-modules` | Bar → Modules, below the module that is open, whichever it is |
+| `screenshot` | Screenshot, before the languages for reading text |
+| `notification-styles` | Notifications → Styles |
+| `wellbeing` | Wellbeing, in the view of a day |
+| `about` | About |
 
 The card is at the end of the page unless the table says otherwise. The shell chooses the place, so it stays right when a page changes.
 
@@ -113,4 +121,5 @@ Items are placed below each other. Give one that is not a settings row `Layout.f
 - Keeping data in the card. It is unloaded when the user opens another page. Save it with `plugin.setSetting`, or keep it in [`PluginMain`](./IPC.md).
 - A card with many rows. It pushes the shell's own options down the page. Open a dialog, or use a [settings tab](./Settings-tabs.md).
 - A `page` that is not in the table. The card is skipped and the plugin's details show a problem.
+- Relying on the newer pages, from `presets` down, in older versions. Serpantinum 2.8.2 may not have them yet and skips the card.
 - Relying on the card in older versions. Up to Serpantinum 2.8.1 it is skipped, reported as an unsupported contribution, and the rest of the plugin loads. If the plugin is nothing without it, say so in the README.

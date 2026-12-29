@@ -22,7 +22,7 @@ CODE = {".qml", ".js", ".mjs", ".py", ".sh", ".bash", ".lua", ".pl", ".rb", ".fi
 MEDIA = {".png", ".jpg", ".jpeg", ".webp", ".svg", ".gif", ".ttf", ".otf", ".woff", ".woff2", ".wav", ".ogg", ".mp3", ".opus", ".qsb", ".mp4", ".webm"}
 
 RULES = [
-    ("Runs programs", "exec", r"\bplugin\.exec\s*\(|\bexecDetached\b|(?<![A-Za-z.])Process\s*\{|\bsubprocess\b|\bos\.system\b"),
+    ("Runs programs", "exec", r"\bplugin\.(?:exec|run)\s*\(|\bexecDetached\b|(?<![A-Za-z.])Process\s*\{|\bsubprocess\b|\bos\.system\b"),
     ("Uses the internet", "network", r"\bplugin\.fetch\s*\(|\bXMLHttpRequest\b|\bWebSocket\b|(?<![A-Za-z.])Socket\s*\{|\bcurl\b|\bwget\b|\burllib\b|\brequests\."),
     ("Calls the shell's commands", "ipc", r"\bplugin\.ipcCall\s*\("),
     ("Reads or writes files", None, r"(?<![A-Za-z.])FileView\s*\{|\bsetText\s*\(|\bopen\s*\("),

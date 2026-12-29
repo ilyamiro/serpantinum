@@ -5,6 +5,7 @@ import "../../"
 import "../../bar"
 import "../../reusables"
 import "modules"
+import "../plugins"
 
 BarModulesSettings {
     id: barModulesRoot
@@ -581,5 +582,7 @@ BarModulesSettings {
                 styleDescription: I18n.t("guide.bar.tray.style.desc", "Choose the visual appearance of the system tray")
             }
         }
+
+        PluginCards { page: "bar-modules"; tab: barModulesRoot }
     }
 }

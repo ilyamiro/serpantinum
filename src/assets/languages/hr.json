@@ -319,7 +319,8 @@
         "popup_title": "Pojedinosti lokacije",
         "latitude": "Zemljopisna širina",
         "longitude": "Zemljopisna dužina",
-        "apply": "Primijeni"
+        "apply": "Primijeni",
+        "auto_detect": "Otkrij automatski"
       },
       "weatherinterval": {
         "title": "Interval dohvaćanja vremenske prognoze",
@@ -1721,7 +1722,8 @@
         "desc": "Ne učitava dodatke, korisno kada ljuska ne radi ispravno",
         "env_notice": "Sigurni način je aktivan putem SERPANTINUM_NO_PLUGINS=1",
         "paused_notice": "Svi dodaci su pauzirani",
-        "reenable": "Ponovno omogući"
+        "reenable": "Ponovno omogući",
+        "crash_notice": "Ljuska se srušila dvaput zaredom, pa su dodaci isključeni dok ih ne uključite ili ponovno ne pokrenete ljusku"
       },
       "problems": "Problemi",
       "revoked_notice": "Nije učitan, ovaj je dodatak opozvan",
@@ -1747,7 +1749,13 @@
         "settingsTabs": "Kartice postavki",
         "settingsCards": "Okviri u postavkama",
         "menuItems": "Stavke izbornika",
+        "additions": "Dodaci prozorima",
         "ipc": "IPC metode"
+      },
+      "additions": {
+        "title": "U prozorima ljuske",
+        "desc": "Isključite one koje ne želite vidjeti",
+        "desktop_menu": "Izbornik radne površine"
       },
       "managed_nix": "Upravlja Nix",
       "live_reload": "Ponovno učitavanje uživo",
@@ -1774,6 +1782,11 @@
         "updated": "Dodatak je ažuriran",
         "updated_many": "Dodaci su ažurirani",
         "reloading": "Ponovno učitavanje ljuske..."
+      },
+      "programs": {
+        "title": "Programi koje koristi",
+        "missing": "nije instalirano",
+        "optional": "neobavezno"
       }
     }
   },
@@ -2013,7 +2026,10 @@
     "searching_lyrics": "Traženje tekstova pjesama...",
     "no_lyrics": "Nije pronađen tekst pjesme",
     "select_local_file": "Odaberi lokalnu datoteku",
-    "lyrics": "Tekst pjesme"
+    "lyrics": "Tekst pjesme",
+    "unknown_track": "Nepoznata pjesma",
+    "bluetooth_audio": "Bluetooth zvuk",
+    "usb_audio": "USB zvuk"
   },
   "network": {
     "tabs": {
@@ -2276,7 +2292,8 @@
       "discharging": "Pražnjenje",
       "left_time": "Preostalo je {hours} h {mins} min",
       "until_full": "do punjenja",
-      "remaining": "preostalo"
+      "remaining": "preostalo",
+      "not_found": "Baterija nije pronađena"
     },
     "actions": {
       "system_name": "Sustav",
@@ -2294,7 +2311,10 @@
       "outputs": "Izlazi",
       "inputs": "Ulazi",
       "streams": "Tokovi"
-    }
+    },
+    "unknown_device": "Nepoznat uređaj",
+    "unknown_app": "Nepoznata aplikacija",
+    "audio_stream": "Zvučni tok"
   },
   "wallpaper": {
     "notifications": {
@@ -2598,8 +2618,8 @@
     "error_unknown_language": "Pogreška: nepoznat jezik '{CODE}'.",
     "update_available": "Dostupno je ažuriranje: {LOCAL} -> {REMOTE}",
     "up_to_date": "Serpantinum je ažuriran ({VERSION}).",
-    "state_on": "on",
-    "state_off": "off",
+    "state_on": "uključeno",
+    "state_off": "isključeno",
     "error_unknown_theme": "Pogreška: nepoznata tema '{NAME}'.",
     "error_no_wallpapers": "Pogreška: u direktoriju pozadina nisu pronađene pozadine.",
     "error_file_not_found": "Pogreška: datoteka nije pronađena: {PATH}",
@@ -3399,6 +3419,7 @@
     }
   },
   "plugins": {
+    "addition_failed": "{name} nije moguće učitati",
     "permissions": {
       "media": {
         "label": "Mediji",
@@ -3462,6 +3483,10 @@
       },
       "unknown": {
         "label": "Nepoznato dopuštenje"
+      },
+      "brightness": {
+        "label": "Svjetlina",
+        "desc": "Pregled i promjena svjetline zaslona"
       }
     },
     "error": {
@@ -3478,7 +3503,8 @@
       "unknownContribution": "Nepodržan prilog: {name}",
       "copyFailed": "Nije moguće pripremiti dodatak za ponovno učitavanje uživo: {error}",
       "revoked": "Uklonjen s tržnice",
-      "partFailed": "{file} nije moguće učitati: {error}"
+      "partFailed": "{file} nije moguće učitati: {error}",
+      "programMissing": "{name} nije instaliran"
     }
   }
 }

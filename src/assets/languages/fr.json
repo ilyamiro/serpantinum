@@ -319,7 +319,8 @@
         "popup_title": "Détails de localisation",
         "latitude": "Latitude",
         "longitude": "Longitude",
-        "apply": "Appliquer"
+        "apply": "Appliquer",
+        "auto_detect": "Détecter"
       },
       "weatherinterval": {
         "title": "Intervalle d'actualisation météo",
@@ -871,14 +872,14 @@
       },
       "media": {
         "info_mode": {
-          "title": "Secondary info",
-          "desc": "Choose whether to show the song duration or its author",
-          "duration": "Duration",
-          "author": "Author"
+          "title": "Information secondaire",
+          "desc": "Choisir d'afficher la durée du morceau ou son auteur",
+          "duration": "Durée",
+          "author": "Auteur"
         },
         "width": {
-          "title": "Width",
-          "desc": "Width of the song title area"
+          "title": "Largeur",
+          "desc": "Largeur de la zone du titre du morceau"
         },
         "show_icon": {
           "title": "Afficher l'icône",
@@ -894,7 +895,7 @@
         },
         "preview": {
           "title": "Titre du morceau",
-          "author": "Song author"
+          "author": "Auteur du morceau"
         },
         "style": {
           "title": "Style du média",
@@ -1546,7 +1547,7 @@
         "workspace": "Espace de travail actif uniquement"
       },
       "window_menu": {
-        "untitled": "Untitled",
+        "untitled": "Sans titre",
         "new_window": "Nouvelle fenêtre",
         "pin": "Épingler au dock",
         "unpin": "Détacher du dock"
@@ -1721,7 +1722,8 @@
         "desc": "Ne charger aucun plugin, utile quand le shell se comporte mal",
         "env_notice": "Le mode sans échec est actif via SERPANTINUM_NO_PLUGINS=1",
         "paused_notice": "Tous les plugins sont en pause",
-        "reenable": "Réactiver"
+        "reenable": "Réactiver",
+        "crash_notice": "Le shell a planté deux fois de suite. Les plugins restent désactivés jusqu'à ce que vous les réactiviez ou redémarriez le shell"
       },
       "problems": "Problèmes",
       "revoked_notice": "Non chargé, ce plugin a été révoqué",
@@ -1747,7 +1749,13 @@
         "settingsTabs": "Onglets des paramètres",
         "settingsCards": "Cartes des paramètres",
         "menuItems": "Éléments de menu",
+        "additions": "Ajouts aux fenêtres",
         "ipc": "Méthodes IPC"
+      },
+      "additions": {
+        "title": "Dans les fenêtres du shell",
+        "desc": "Désactivez ceux que vous ne voulez pas voir",
+        "desktop_menu": "Menu du bureau"
       },
       "managed_nix": "Géré par Nix",
       "live_reload": "Rechargement en direct",
@@ -1774,6 +1782,11 @@
         "updated": "Plugin mis à jour",
         "updated_many": "Plugins mis à jour",
         "reloading": "Rechargement du shell..."
+      },
+      "programs": {
+        "title": "Programmes utilisés",
+        "missing": "non installé",
+        "optional": "facultatif"
       }
     }
   },
@@ -2013,7 +2026,10 @@
       "off": "Désactivé",
       "balanced": "Équilibré",
       "night": "Nuit"
-    }
+    },
+    "unknown_track": "Morceau inconnu",
+    "bluetooth_audio": "Audio Bluetooth",
+    "usb_audio": "Audio USB"
   },
   "network": {
     "tabs": {
@@ -2276,7 +2292,8 @@
       "discharging": "En décharge",
       "left_time": "{hours}h {mins}m restant",
       "until_full": "jusqu'à pleine charge",
-      "remaining": "restant"
+      "remaining": "restant",
+      "not_found": "Aucune batterie trouvée"
     },
     "actions": {
       "system_name": "Système",
@@ -2294,7 +2311,10 @@
       "outputs": "Sorties",
       "inputs": "Entrées",
       "streams": "Flux"
-    }
+    },
+    "unknown_device": "Périphérique inconnu",
+    "unknown_app": "Application inconnue",
+    "audio_stream": "Flux audio"
   },
   "wallpaper": {
     "notifications": {
@@ -3399,6 +3419,7 @@
     }
   },
   "plugins": {
+    "addition_failed": "Impossible de charger {name}",
     "permissions": {
       "media": {
         "label": "Médias",
@@ -3462,6 +3483,10 @@
       },
       "unknown": {
         "label": "Permission inconnue"
+      },
+      "brightness": {
+        "label": "Luminosité",
+        "desc": "Voir et modifier la luminosité de l'écran"
       }
     },
     "error": {
@@ -3478,7 +3503,8 @@
       "unknownContribution": "Contribution non prise en charge : {name}",
       "copyFailed": "Impossible de préparer le plugin pour le rechargement à chaud : {error}",
       "revoked": "Retiré de la place de marché",
-      "partFailed": "Échec du chargement de {file} : {error}"
+      "partFailed": "Échec du chargement de {file} : {error}",
+      "programMissing": "{name} n'est pas installé"
     }
   }
 }

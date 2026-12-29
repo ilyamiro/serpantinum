@@ -5,6 +5,7 @@ import QtQuick.Layouts
 import "../../"
 import "../../reusables"
 import "../../reusables/guide"
+import "../../plugins/PluginUtil.js" as Util
 
 Rectangle {
     id: root
@@ -53,6 +54,17 @@ Rectangle {
             { key: "ipc", icon: "󰘦" }
         ].filter(kind => info.contributions[kind.key].length > 0);
     }
+
+    readonly property var windowNames: ({
+        "system": I18n.t("widgets.system.name", "System controls"),
+        "network": I18n.t("widgets.network.name", "Network settings"),
+        "volume": I18n.t("widgets.volume.name", "Volume & audio"),
+        "music": I18n.t("widgets.music.name", "Media player"),
+        "wallpaper": I18n.t("widgets.wallpaper.name", "Wallpaper picker"),
+        "desktop": I18n.t("guide.plugins.additions.desktop_menu", "Desktop menu"),
+        "dock": I18n.t("guide.tabs.dock", "Dock"),
+        "screenshot": I18n.t("guide.tabs.screenshot", "Screenshot")
+    })
 
     function s(val) {
         return rootObj ? rootObj.s(val) : Math.round(Scaler.s(val));
@@ -300,6 +312,53 @@ Rectangle {
                         handleColor: ThemeBackend.crust
                         handleOffColor: ThemeBackend.text
                         onToggled: function(val) { PluginManager.setPermission(root.pluginId, permissionRow.modelData.id, val); }
+                    }
+                }
+            }
+        }
+
+        DetailRow {
+            visible: root.info !== null && root.info.programs.length > 0
+            icon: "󰆍"
+            title: I18n.t("guide.plugins.programs.title", "Programs it uses")
+            description: root.info ? Util.programText(root.info.programs, I18n.t("guide.plugins.programs.optional", "optional"), I18n.t("guide.plugins.programs.missing", "not installed")) : ""
+        }
+
+        SectionHeader {
+            visible: additionRows.count > 0
+            title: I18n.t("guide.plugins.additions.title", "In the shell's windows")
+            description: I18n.t("guide.plugins.additions.desc", "Turn off the ones you don't want to see")
+        }
+
+        GridLayout {
+            Layout.fillWidth: true
+            visible: additionRows.count > 0
+            columns: 2
+            rowSpacing: root.s(6)
+            columnSpacing: root.s(6)
+
+            Repeater {
+                id: additionRows
+                model: root.info ? root.info.additions : []
+
+                delegate: DetailRow {
+                    id: additionRow
+                    required property var modelData
+
+                    Layout.preferredWidth: 1
+                    Layout.fillHeight: true
+                    stackBelowWidth: 0
+                    icon: modelData.icon
+                    title: modelData.name
+                    description: root.windowNames[modelData.window]
+
+                    Toggle {
+                        Binding on checked { value: additionRow.modelData.shown }
+                        accentColor: ThemeBackend.mauve
+                        baseColor: ThemeBackend.surface1
+                        handleColor: ThemeBackend.crust
+                        handleOffColor: ThemeBackend.text
+                        onToggled: function(val) { PluginManager.setAdditionShown(root.pluginId, additionRow.modelData.id, val); }
                     }
                 }
             }

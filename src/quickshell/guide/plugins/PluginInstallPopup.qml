@@ -8,6 +8,7 @@ import Quickshell.Wayland
 import "../../"
 import "../../reusables"
 import "../../plugins/Permissions.js" as Permissions
+import "../../plugins/PluginUtil.js" as Util
 
 ShellOverlayWindow {
     id: popup
@@ -35,6 +36,8 @@ ShellOverlayWindow {
     readonly property string shortCommit: detail ? String(detail.commit).substring(0, 7) : ""
     readonly property var permissions: Array.isArray(manifest.permissions) ? manifest.permissions : []
 
+    readonly property var programs: Util.programs(manifest).map(p => Object.assign(p, { "installed": PluginInstaller.missing.indexOf(p.name) < 0 }))
+
     readonly property string additions: {
         let contributes = manifest.contributes || {};
         let kinds = [
@@ -46,7 +49,8 @@ ShellOverlayWindow {
             ["quickActions", "Quick actions"],
             ["settingsTabs", "Settings tabs"],
             ["settingsCards", "Settings cards"],
-            ["menuItems", "Menu items"]
+            ["menuItems", "Menu items"],
+            ["additions", "Additions to windows"]
         ];
         return kinds.filter(kind => Array.isArray(contributes[kind[0]]) && contributes[kind[0]].length > 0)
             .map(kind => I18n.t("guide.plugins.contrib." + kind[0], kind[1])).join(", ");
@@ -261,6 +265,12 @@ ShellOverlayWindow {
                     visible: popup.additions !== ""
                     text: I18n.t("guide.plugins.popup.adds", "What it adds") + ": " + popup.additions
                     color: ThemeBackend.subtext0
+                }
+
+                BodyText {
+                    visible: popup.programs.length > 0
+                    text: I18n.t("guide.plugins.programs.title", "Programs it uses") + ": " + Util.programText(popup.programs, I18n.t("guide.plugins.programs.optional", "optional"), I18n.t("guide.plugins.programs.missing", "not installed"))
+                    color: popup.programs.some(p => !p.optional && !p.installed) ? ThemeBackend.peach : ThemeBackend.subtext0
                 }
             }
 

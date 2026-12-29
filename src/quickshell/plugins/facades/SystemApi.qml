@@ -12,6 +12,8 @@ QtObject {
     readonly property real netTx: SysData.netTx
     readonly property int uptime: SystemInfo.uptimeSeconds
     readonly property string hostname: SystemInfo.hostname
+    readonly property string username: SystemInfo.username
+    readonly property string avatar: SystemInfo.avatarPath
     readonly property int battery: UPower.displayDevice && UPower.displayDevice.ready && UPower.displayDevice.isLaptopBattery ? Math.round(UPower.displayDevice.percentage * 100) : -1
     readonly property bool charging: !!(UPower.displayDevice && UPower.displayDevice.ready && (UPower.displayDevice.state === UPowerDeviceState.Charging || UPower.displayDevice.state === UPowerDeviceState.FullyCharged))
 

@@ -319,7 +319,8 @@
         "popup_title": "Տեղադրության տվյալներ",
         "latitude": "Լայնություն",
         "longitude": "Երկայնություն",
-        "apply": "Կիրառել"
+        "apply": "Կիրառել",
+        "auto_detect": "Ինքնորոշել"
       },
       "weatherinterval": {
         "title": "Եղանակի հարցման պարբերականություն",
@@ -328,9 +329,9 @@
       "weatherunit": {
         "title": "Եղանակի ջերմաստիճանի միավոր",
         "desc": "Եղանակի ցուցադրման ջերմաստիճանային սանդղակը",
-        "celsius": "Celsius",
-        "fahrenheit": "Fahrenheit",
-        "kelvin": "Kelvin"
+        "celsius": "Ցելսիուս",
+        "fahrenheit": "Ֆարենհայթ",
+        "kelvin": "Կելվին"
       },
       "copysettings": {
         "title": "Պատճենել կարգավորումները",
@@ -871,14 +872,14 @@
       },
       "media": {
         "info_mode": {
-          "title": "Secondary info",
-          "desc": "Choose whether to show the song duration or its author",
-          "duration": "Duration",
-          "author": "Author"
+          "title": "Լրացուցիչ տեղեկություն",
+          "desc": "Ընտրեք՝ ցուցադրել երգի տևողությունը, թե հեղինակին",
+          "duration": "Տևողություն",
+          "author": "Հեղինակ"
         },
         "width": {
-          "title": "Width",
-          "desc": "Width of the song title area"
+          "title": "Լայնություն",
+          "desc": "Երգի վերնագրի դաշտի լայնությունը"
         },
         "show_icon": {
           "title": "Ցուցադրել պատկերակը",
@@ -894,7 +895,7 @@
         },
         "preview": {
           "title": "Երգի վերնագիր",
-          "author": "Song author"
+          "author": "Երգի հեղինակ"
         },
         "style": {
           "title": "Մեդիայի ոճը",
@@ -1546,7 +1547,7 @@
         "workspace": "Միայն ակտիվ աշխատատարածքը"
       },
       "window_menu": {
-        "untitled": "Untitled",
+        "untitled": "Անվերնագիր",
         "new_window": "Նոր պատուհան",
         "pin": "Ամրացնել դոկին",
         "unpin": "Անջատել դոկից"
@@ -1721,7 +1722,8 @@
         "desc": "Պլագիններ չի բեռնում, օգտակար է, երբ թաղանթը սխալ է աշխատում",
         "env_notice": "Ապահով ռեժիմը միացված է SERPANTINUM_NO_PLUGINS=1-ով",
         "paused_notice": "Բոլոր հավելումները դադարեցված են",
-        "reenable": "Կրկին միացնել"
+        "reenable": "Կրկին միացնել",
+        "crash_notice": "Թաղանթը երկու անգամ անընդմեջ խափանվել է, ուստի պլագիններն անջատված են, մինչև դրանք միացնեք կամ վերագործարկեք թաղանթը"
       },
       "problems": "Խնդիրներ",
       "revoked_notice": "Չի բեռնվել, այս պլագինը հետ է կանչվել",
@@ -1747,7 +1749,13 @@
         "settingsTabs": "Կարգավորումների ներդիրներ",
         "settingsCards": "Կարգավորումների քարտեր",
         "menuItems": "Ընտրացանկի տարրեր",
+        "additions": "Հավելումներ պատուհաններում",
         "ipc": "IPC մեթոդներ"
+      },
+      "additions": {
+        "title": "Թաղանթի պատուհաններում",
+        "desc": "Անջատեք նրանք, որոնք չեք ուզում տեսնել",
+        "desktop_menu": "Աշխատասեղանի ընտրացանկ"
       },
       "managed_nix": "Կառավարվում է Nix-ով",
       "live_reload": "Ակնթարթային վերաբեռնում",
@@ -1774,6 +1782,11 @@
         "updated": "Պլագինը թարմացվեց",
         "updated_many": "Պլագինները թարմացվեցին",
         "reloading": "Թաղանթը վերաբեռնվում է..."
+      },
+      "programs": {
+        "title": "Օգտագործվող ծրագրեր",
+        "missing": "տեղադրված չէ",
+        "optional": "ոչ պարտադիր"
       }
     }
   },
@@ -2013,7 +2026,10 @@
     "searching_lyrics": "Բառերի որոնում...",
     "no_lyrics": "Բառերը չեն գտնվել",
     "select_local_file": "Ընտրել լոկալ ֆայլ",
-    "lyrics": "Երգի բառեր"
+    "lyrics": "Երգի բառեր",
+    "unknown_track": "Անհայտ երգ",
+    "bluetooth_audio": "Bluetooth ձայն",
+    "usb_audio": "USB ձայն"
   },
   "network": {
     "tabs": {
@@ -2128,11 +2144,11 @@
     "draw": {
       "notification": {
         "app_name": "DrawAction",
-        "saved_title": "Drawing saved",
-        "copied_title": "Drawing copied",
-        "copied_body": "Drawing copied to clipboard",
-        "failed_title": "Export failed",
-        "failed_body": "Could not save drawing"
+        "saved_title": "Նկարը պահպանվեց",
+        "copied_title": "Նկարը պատճենվեց",
+        "copied_body": "Նկարը պատճենվեց սեղմատախտակ",
+        "failed_title": "Արտահանումը ձախողվեց",
+        "failed_body": "Չհաջողվեց պահպանել նկարը"
       },
       "palette": "Գունապնակ",
       "palette_default": "Լռելյայն"
@@ -2276,7 +2292,8 @@
       "discharging": "Լիցքաթափվում է",
       "left_time": "Մնացել է {hours} ժ {mins} ր",
       "until_full": "մինչև լրիվ լիցքավորումը",
-      "remaining": "մնացել է"
+      "remaining": "մնացել է",
+      "not_found": "Մարտկոց չի գտնվել"
     },
     "actions": {
       "system_name": "Համակարգ",
@@ -2294,7 +2311,10 @@
       "outputs": "Ելքեր",
       "inputs": "Մուտքեր",
       "streams": "Հոսքեր"
-    }
+    },
+    "unknown_device": "Անհայտ սարք",
+    "unknown_app": "Անհայտ հավելված",
+    "audio_stream": "Ձայնային հոսք"
   },
   "wallpaper": {
     "notifications": {
@@ -2453,8 +2473,8 @@
       "default": "Լռելյայն",
       "material": "Մատերիալ",
       "materialAnalog": "Մատերիալ անալոգային",
-      "lockscreen": "Lockscreen",
-      "stretched": "Stretched",
+      "lockscreen": "Կողպման էկրան",
+      "stretched": "Ձգված",
       "lumen": "Լյումեն",
       "lyrics": "Երգի բառեր",
       "simpleLyrics": "Պարզ երգի տեքստ",
@@ -3399,6 +3419,7 @@
     }
   },
   "plugins": {
+    "addition_failed": "Չհաջողվեց բեռնել {name}",
     "permissions": {
       "media": {
         "label": "Մեդիա",
@@ -3462,6 +3483,10 @@
       },
       "unknown": {
         "label": "Անհայտ թույլտվություն"
+      },
+      "brightness": {
+        "label": "Պայծառություն",
+        "desc": "Տեսնել և փոխել էկրանի պայծառությունը"
       }
     },
     "error": {
@@ -3478,7 +3503,8 @@
       "unknownContribution": "Չաջակցվող ներդրում՝ {name}",
       "copyFailed": "Չհաջողվեց պատրաստել պլագինը կենդանի վերաբեռնման համար՝ {error}",
       "revoked": "Հեռացված է խանութից",
-      "partFailed": "Չհաջողվեց բեռնել {file}՝ {error}"
+      "partFailed": "Չհաջողվեց բեռնել {file}՝ {error}",
+      "programMissing": "{name}-ը տեղադրված չէ"
     }
   }
 }

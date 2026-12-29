@@ -5,6 +5,7 @@ import concurrent.futures
 import http.client
 import json
 import os
+import queue
 import re
 import shutil
 import signal
@@ -27,6 +28,8 @@ USER_AGENT = get_ddg_links.USER_AGENT
 STOP_EVENT = threading.Event()
 PAUSED_EVENT = threading.Event()
 WAKE_EVENT = threading.Event()
+PAGES = queue.Queue()
+PAGE_TIMEOUT = 30
 STATE_LOCK = threading.Lock()
 THREAD_LOCAL = threading.local()
 SSL_CONTEXT = ssl.create_default_context()
@@ -214,6 +217,11 @@ def start_stdin_reader(demand_state, default_batch):
                 elif cmd in ("run", "resume"):
                     PAUSED_EVENT.clear()
                     WAKE_EVENT.set()
+                elif cmd == "page":
+                    try:
+                        PAGES.put(json.loads(line[len(cmd):]))
+                    except ValueError:
+                        PAGES.put(None)
                 elif cmd == "more":
                     step = default_batch
                     if len(parts) >= 2:
@@ -286,6 +294,36 @@ def iter_wallhaven_results(query, run_dir, status_out, max_results=0):
                     pass
     if "state" not in status_out:
         status_out["state"] = "done" if emitted > 0 else "empty"
+
+
+def wait_page(control_file):
+    asked_at = time.monotonic()
+    while not is_stopped(control_file) and time.monotonic() - asked_at < PAGE_TIMEOUT:
+        try:
+            return PAGES.get(timeout=0.25)
+        except queue.Empty:
+            continue
+    return None
+
+
+def iter_plugin_results(session, control_file, status_out):
+    seen = set()
+    page = 0
+    while not is_stopped(control_file):
+        page += 1
+        emit_event({"type": "page", "page": page, "sessionId": session})
+        items = wait_page(control_file)
+        if items is None and not seen:
+            status_out["state"] = "error"
+        found = len(seen)
+        for item in items or []:
+            key = get_ddg_links.normalize_url(item["image"])
+            if key in seen:
+                continue
+            seen.add(key)
+            yield item
+        if len(seen) == found:
+            return
 
 
 def iter_web_results(query, screen_w, screen_h, max_pages, control_file, status_out):
@@ -387,7 +425,9 @@ def run_search(args):
         start_stdin_reader(demand_state, args.batch_size)
 
     status_out = {}
-    if args.provider == "wallhaven":
+    if args.provider == "plugin":
+        source_iter = iter_plugin_results(args.session, control_file, status_out)
+    elif args.provider == "wallhaven":
         source_iter = iter_wallhaven_results(args.query, args.run_dir, status_out, max_results=0)
     else:
         source_iter = iter_web_results(args.query, args.width, args.height, args.max_pages, control_file, status_out)
@@ -565,7 +605,7 @@ def parse_args():
     parser = argparse.ArgumentParser()
     parser.add_argument("--query", required=True)
     parser.add_argument("--session", type=int, default=0)
-    parser.add_argument("--provider", choices=("ddg", "wallhaven"), default="ddg")
+    parser.add_argument("--provider", choices=("ddg", "wallhaven", "plugin"), default="ddg")
     parser.add_argument("--search-dir", required=True)
     parser.add_argument("--cache-dir", required=True)
     parser.add_argument("--run-dir", required=True)

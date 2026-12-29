@@ -319,7 +319,8 @@
         "popup_title": "Detail lokasi",
         "latitude": "Garis Lintang",
         "longitude": "Garis Bujur",
-        "apply": "Terapkan"
+        "apply": "Terapkan",
+        "auto_detect": "Deteksi otomatis"
       },
       "weatherinterval": {
         "title": "Interval pembaruan cuaca",
@@ -871,14 +872,14 @@
       },
       "media": {
         "info_mode": {
-          "title": "Secondary info",
-          "desc": "Choose whether to show the song duration or its author",
-          "duration": "Duration",
-          "author": "Author"
+          "title": "Info tambahan",
+          "desc": "Pilih untuk menampilkan durasi lagu atau penciptanya",
+          "duration": "Durasi",
+          "author": "Pencipta"
         },
         "width": {
-          "title": "Width",
-          "desc": "Width of the song title area"
+          "title": "Lebar",
+          "desc": "Lebar area judul lagu"
         },
         "show_icon": {
           "title": "Tampilkan ikon",
@@ -894,7 +895,7 @@
         },
         "preview": {
           "title": "Judul lagu",
-          "author": "Song author"
+          "author": "Pencipta lagu"
         },
         "style": {
           "title": "Gaya media",
@@ -1546,7 +1547,7 @@
         "workspace": "Hanya ruang kerja aktif"
       },
       "window_menu": {
-        "untitled": "Untitled",
+        "untitled": "Tanpa judul",
         "new_window": "Jendela baru",
         "pin": "Sematkan ke dock",
         "unpin": "Lepas sematan dari dock"
@@ -1721,7 +1722,8 @@
         "desc": "Tidak memuat plugin apa pun, berguna saat shell bermasalah",
         "env_notice": "Mode aman aktif melalui SERPANTINUM_NO_PLUGINS=1",
         "paused_notice": "Semua plugin dijeda",
-        "reenable": "Aktifkan kembali"
+        "reenable": "Aktifkan kembali",
+        "crash_notice": "Shell mogok dua kali berturut-turut, jadi plugin dimatikan sampai Anda menyalakannya atau memulai ulang shell"
       },
       "problems": "Masalah",
       "revoked_notice": "Tidak dimuat, plugin ini telah dicabut",
@@ -1747,7 +1749,13 @@
         "settingsTabs": "Tab pengaturan",
         "settingsCards": "Kartu pengaturan",
         "menuItems": "Item menu",
+        "additions": "Tambahan pada jendela",
         "ipc": "Metode IPC"
+      },
+      "additions": {
+        "title": "Di jendela shell",
+        "desc": "Matikan yang tidak ingin Anda lihat",
+        "desktop_menu": "Menu desktop"
       },
       "managed_nix": "Dikelola oleh Nix",
       "live_reload": "Muat ulang langsung",
@@ -1774,6 +1782,11 @@
         "updated": "Plugin diperbarui",
         "updated_many": "Semua plugin diperbarui",
         "reloading": "Memuat ulang shell..."
+      },
+      "programs": {
+        "title": "Program yang digunakan",
+        "missing": "tidak terpasang",
+        "optional": "opsional"
       }
     }
   },
@@ -2013,7 +2026,10 @@
       "off": "Mati",
       "balanced": "Seimbang",
       "night": "Malam"
-    }
+    },
+    "unknown_track": "Lagu tidak dikenal",
+    "bluetooth_audio": "Audio Bluetooth",
+    "usb_audio": "Audio USB"
   },
   "network": {
     "tabs": {
@@ -2276,7 +2292,8 @@
       "discharging": "Menggunakan baterai",
       "left_time": "Tersisa {hours}j {mins}m",
       "until_full": "hingga penuh",
-      "remaining": "tersisa"
+      "remaining": "tersisa",
+      "not_found": "Baterai tidak ditemukan"
     },
     "actions": {
       "system_name": "Sistem",
@@ -2294,7 +2311,10 @@
       "outputs": "Output",
       "inputs": "Input",
       "streams": "Aliran"
-    }
+    },
+    "unknown_device": "Perangkat tidak dikenal",
+    "unknown_app": "Aplikasi tidak dikenal",
+    "audio_stream": "Aliran audio"
   },
   "wallpaper": {
     "notifications": {
@@ -2453,8 +2473,8 @@
       "default": "Default",
       "material": "Material",
       "materialAnalog": "Material Analog",
-      "lockscreen": "Lockscreen",
-      "stretched": "Stretched",
+      "lockscreen": "Layar kunci",
+      "stretched": "Melebar",
       "lumen": "Lumen",
       "lyrics": "Lirik",
       "simpleLyrics": "Lirik Sederhana",
@@ -3399,6 +3419,7 @@
     }
   },
   "plugins": {
+    "addition_failed": "{name} tidak dapat dimuat",
     "permissions": {
       "media": {
         "label": "Media",
@@ -3462,6 +3483,10 @@
       },
       "unknown": {
         "label": "Izin tidak dikenal"
+      },
+      "brightness": {
+        "label": "Kecerahan",
+        "desc": "Melihat dan mengubah kecerahan layar"
       }
     },
     "error": {
@@ -3478,7 +3503,8 @@
       "unknownContribution": "Kontribusi tidak didukung: {name}",
       "copyFailed": "Plugin tidak dapat disiapkan untuk pemuatan ulang langsung: {error}",
       "revoked": "Dihapus dari pasar",
-      "partFailed": "{file} gagal dimuat: {error}"
+      "partFailed": "{file} gagal dimuat: {error}",
+      "programMissing": "{name} tidak terpasang"
     }
   }
 }

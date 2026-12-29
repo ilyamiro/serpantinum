@@ -136,7 +136,7 @@ Draw from `root.width` and `root.height` so the widget looks right at any size.
 | `previewMode` | `true` when drawn as a small preview. Do not animate or fetch then. |
 | `editing` | `true` while the widget editor is open. Use it to ignore clicks or to show a sample. |
 
-Declare `property string widgetId: ""` to get an id that is different for every widget on the desktop. Declare `property bool wantsKeyboardFocus: true` if the widget has a text field.
+Declare `property string widgetId: ""` to get an id that is different for every widget on the desktop. People can add your widget more than once, so if it saves something, put this id in the file name. Declare `property bool wantsKeyboardFocus: true` if the widget has a text field.
 
 Left clicks reach your widget. A right click opens the desktop menu.
 

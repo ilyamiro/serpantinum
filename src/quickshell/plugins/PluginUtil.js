@@ -36,3 +36,20 @@ function toArray(v) {
     for (let i = 0; i < v.length; i++) out.push(v[i]);
     return out;
 }
+
+function programs(manifest) {
+    let out = [];
+    for (let entry of toArray(manifest ? manifest.programs : null)) {
+        let name = entry && typeof entry === "object" ? entry.name : entry;
+        if (typeof name !== "string" || !/^[A-Za-z0-9_][A-Za-z0-9._+-]*$/.test(name) || out.some(p => p.name === name)) continue;
+        out.push({ "name": name, "optional": typeof entry === "object" && entry.optional === true });
+    }
+    return out;
+}
+
+function programText(list, optional, missing) {
+    return list.map(p => {
+        let notes = (p.optional ? [optional] : []).concat(p.installed ? [] : [missing]);
+        return p.name + (notes.length > 0 ? " (" + notes.join(", ") + ")" : "");
+    }).join(", ");
+}

@@ -6,6 +6,7 @@ QtObject {
     readonly property string icon: Weather.currentIcon
     readonly property int code: Weather.currentCode
     readonly property bool ready: Weather.isReady
+    readonly property bool loading: Weather.isLoading
     readonly property var data: Weather.data
     readonly property var forecast: Weather.forecast
     readonly property string condition: {
@@ -18,5 +19,9 @@ QtObject {
         if ((c >= 71 && c <= 77) || c === 85 || c === 86) return I18n.t("weather.desc.snow", "Snow");
         if (c >= 95 && c <= 99) return I18n.t("weather.desc.storm", "Storm");
         return I18n.t("weather.desc.unknown", "Unknown");
+    }
+
+    function refresh() {
+        Weather.refresh();
     }
 }

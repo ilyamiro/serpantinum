@@ -89,7 +89,7 @@ Item {
 
             property real singleLiveAngle: (window.globalOrbitAngle * 1.5) + singleBaseAngle
 
-            property real arcSpread: Math.PI * 0.8
+            property real arcSpread: Math.PI * Math.min(1.4, 0.8 * Math.max(1, (siblingsCount - 1) / 3))
             property real targetNodeOffset: (siblingsCount > 1) ? ((localIndex / (siblingsCount - 1)) - 0.5) * arcSpread : 0
             property real nodeOffset: targetNodeOffset
             Behavior on nodeOffset { enabled: window.visible; NumberAnimation { duration: 800; easing.type: Easing.OutExpo } }
@@ -171,7 +171,7 @@ Item {
 
             property bool isPairedBT: window.activeMode === "bt" && (typeof action !== "undefined" && action === "Connect")
             property bool isTargetWifi: window.activeMode === "wifi" && !window.isWifiConn && itemId === window.targetWifiSsid
-            property bool isSpecialAction: itemId === "action_scan" || itemId === "action_settings" || itemId === "ip_0" || itemId === "action_portal" || itemId.indexOf("forget_") === 0
+            property bool isSpecialAction: itemId === "action_scan" || itemId === "action_settings" || itemId === "ip_0" || itemId === "action_portal" || itemId.indexOf("forget_") === 0 || (itemId.startsWith("p:") && isMyActionable)
             property bool isHighlighted: isPairedBT || isTargetWifi || isSpecialAction
 
             property bool isCurrentlyConnected: {
@@ -239,6 +239,8 @@ Item {
                         Quickshell.execDetached(["bash", "-c", "printf '%s' \"$1\" | wl-copy", "_", currentCmd.substring(5)]);
                     } else if (currentCmd.indexOf("OPEN:") === 0) {
                         AppMatcher.execDetached(["xdg-open", currentCmd.substring(5)]);
+                    } else if (currentCmd.indexOf("PLUGIN:") === 0) {
+                        window.pluginNodeClicked(currentCmd.substring(7));
                     }
                 } else {
                     let sec = typeof security !== "undefined" && security ? security.trim().toLowerCase() : "";

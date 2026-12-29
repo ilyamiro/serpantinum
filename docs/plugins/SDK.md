@@ -31,6 +31,12 @@ Every root type has a `plugin` property, the [plugin object](./Plugin-object.md)
 | `SettingsPage` | Your own settings page | [Settings](./Settings.md) |
 | `SettingsTab` | A tab in the settings window | [Settings tabs](./Settings-tabs.md) |
 | `SettingsCard` | A card on one of the shell's settings pages | [Settings cards](./Settings-cards.md) |
+| `PanelSection`, `QuickToggle`, `PanelSlider` | Parts of the system panel | [System panel](./System-panel.md) |
+| `PanelTab` | A tab in the volume, network or music popup | [Volume popup](./Volume-popup.md#tab) |
+| `NetworkInfo` | Bubbles in the network popup | [Network popup](./Network-popup.md#info-bubbles) |
+| `LyricsSource` | A source of lyrics | [Music popup](./Music-popup.md#lyrics-source) |
+| `WallpaperSource`, `WallpaperFilter` | Parts of the wallpaper picker | [Wallpaper picker](./Wallpaper-picker.md) |
+| `DockItem` | An item on the dock | [Dock and desktop](./Dock-and-desktop.md#dock-item) |
 
 ## Controls
 
@@ -129,6 +135,8 @@ SettingsPage {
 `searchable: false` keeps the row out of the search in the shell's settings. In a [settings tab](./Settings-tabs.md) or [settings card](./Settings-cards.md) you can leave it out. In a row narrower than 560 the control goes below the title. Set `stackBelowWidth: 0` to keep it beside it.
 
 `qs.reusables` has the rest of the shell's parts as well. They can change between versions, so take the one from `qs.sdk` where there is one.
+
+To know what the shell is doing, or to open one of its windows, use [`plugin.shell`](./Shell-state.md) and not an import.
 
 ## Theme colours
 

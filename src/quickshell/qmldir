@@ -40,6 +40,9 @@ PluginInstallPopup 1.0 guide/plugins/PluginInstallPopup.qml
 singleton PolkitService 1.0 polkit/PolkitService.qml
 singleton NotificationManager 1.0 notifications/NotificationManager.qml
 singleton PluginManager 1.0 plugins/PluginManager.qml
+PluginPart 1.0 plugins/PluginPart.qml
+PluginParts 1.0 plugins/PluginParts.qml
+PluginTabs 1.0 plugins/PluginTabs.qml
 singleton PluginInstaller 1.0 plugins/PluginInstaller.qml
 
 singleton Audio 1.0 singletons/audio/Audio.qml

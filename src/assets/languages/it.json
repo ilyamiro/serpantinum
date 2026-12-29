@@ -319,7 +319,8 @@
         "popup_title": "Dettagli posizione",
         "latitude": "Latitudine",
         "longitude": "Longitudine",
-        "apply": "Applica"
+        "apply": "Applica",
+        "auto_detect": "Rileva"
       },
       "weatherinterval": {
         "title": "Frequenza di aggiornamento meteo",
@@ -871,14 +872,14 @@
       },
       "media": {
         "info_mode": {
-          "title": "Secondary info",
-          "desc": "Choose whether to show the song duration or its author",
-          "duration": "Duration",
-          "author": "Author"
+          "title": "Informazioni secondarie",
+          "desc": "Scegli se mostrare la durata del brano o l'autore",
+          "duration": "Durata",
+          "author": "Autore"
         },
         "width": {
-          "title": "Width",
-          "desc": "Width of the song title area"
+          "title": "Larghezza",
+          "desc": "Larghezza dell'area del titolo del brano"
         },
         "show_icon": {
           "title": "Mostra icona",
@@ -894,7 +895,7 @@
         },
         "preview": {
           "title": "Titolo del brano",
-          "author": "Song author"
+          "author": "Autore del brano"
         },
         "style": {
           "title": "Stile media",
@@ -1357,7 +1358,7 @@
       "settings": {
         "title": "Impostazioni benessere",
         "overall_limit": "Limite giornaliero generale",
-        "off": "Off",
+        "off": "Disattivato",
         "app_limits": "Limiti utilizzo app",
         "app_limits_desc": "Mostra una schermata di pausa quando l'utilizzo giornaliero di un'app raggiunge il suo limite",
         "excluded_apps": "App escluse",
@@ -1546,7 +1547,7 @@
         "workspace": "Solo spazio di lavoro attivo"
       },
       "window_menu": {
-        "untitled": "Untitled",
+        "untitled": "Senza titolo",
         "new_window": "Nuova finestra",
         "pin": "Fissa al dock",
         "unpin": "Rimuovi dal dock"
@@ -1721,7 +1722,8 @@
         "desc": "Non carica alcun plugin, utile quando la shell si comporta male",
         "env_notice": "La modalità sicura è attiva tramite SERPANTINUM_NO_PLUGINS=1",
         "paused_notice": "Tutti i plugin sono in pausa",
-        "reenable": "Riattiva"
+        "reenable": "Riattiva",
+        "crash_notice": "La shell si è bloccata due volte di seguito, quindi i plugin restano disattivati finché non li riattivi o riavvii la shell"
       },
       "problems": "Problemi",
       "revoked_notice": "Non caricato, questo plugin è stato revocato",
@@ -1747,7 +1749,13 @@
         "settingsTabs": "Schede delle impostazioni",
         "settingsCards": "Riquadri delle impostazioni",
         "menuItems": "Voci di menu",
+        "additions": "Aggiunte alle finestre",
         "ipc": "Metodi IPC"
+      },
+      "additions": {
+        "title": "Nelle finestre della shell",
+        "desc": "Disattiva quelle che non vuoi vedere",
+        "desktop_menu": "Menu del desktop"
       },
       "managed_nix": "Gestito da Nix",
       "live_reload": "Ricarica dal vivo",
@@ -1774,6 +1782,11 @@
         "updated": "Plugin aggiornato",
         "updated_many": "Plugin aggiornati",
         "reloading": "Ricaricamento della shell..."
+      },
+      "programs": {
+        "title": "Programmi che usa",
+        "missing": "non installato",
+        "optional": "facoltativo"
       }
     }
   },
@@ -2013,7 +2026,10 @@
     "searching_lyrics": "Ricerca testo...",
     "no_lyrics": "Nessun testo trovato",
     "select_local_file": "Seleziona un file locale",
-    "lyrics": "Testo"
+    "lyrics": "Testo",
+    "unknown_track": "Brano sconosciuto",
+    "bluetooth_audio": "Audio Bluetooth",
+    "usb_audio": "Audio USB"
   },
   "network": {
     "tabs": {
@@ -2276,7 +2292,8 @@
       "discharging": "In scaricamento",
       "left_time": "{hours}h {mins}m rimasti",
       "until_full": "alla carica completa",
-      "remaining": "rimanenti"
+      "remaining": "rimanenti",
+      "not_found": "Nessuna batteria trovata"
     },
     "actions": {
       "system_name": "Sistema",
@@ -2294,7 +2311,10 @@
       "outputs": "Uscite",
       "inputs": "Ingressi",
       "streams": "Flussi"
-    }
+    },
+    "unknown_device": "Dispositivo sconosciuto",
+    "unknown_app": "App sconosciuta",
+    "audio_stream": "Flusso audio"
   },
   "wallpaper": {
     "notifications": {
@@ -2454,7 +2474,7 @@
       "material": "Material",
       "materialAnalog": "Material analogico",
       "lockscreen": "Schermata di blocco",
-      "stretched": "Stretched",
+      "stretched": "Allungato",
       "lumen": "Lumen",
       "lyrics": "Testo",
       "simpleLyrics": "Testo semplice",
@@ -3399,6 +3419,7 @@
     }
   },
   "plugins": {
+    "addition_failed": "Impossibile caricare {name}",
     "permissions": {
       "media": {
         "label": "Media",
@@ -3462,6 +3483,10 @@
       },
       "unknown": {
         "label": "Permesso sconosciuto"
+      },
+      "brightness": {
+        "label": "Luminosità",
+        "desc": "Vedere e cambiare la luminosità dello schermo"
       }
     },
     "error": {
@@ -3478,7 +3503,8 @@
       "unknownContribution": "Contributo non supportato: {name}",
       "copyFailed": "Impossibile preparare il plugin per il ricaricamento dal vivo: {error}",
       "revoked": "Rimosso dal marketplace",
-      "partFailed": "Impossibile caricare {file}: {error}"
+      "partFailed": "Impossibile caricare {file}: {error}",
+      "programMissing": "{name} non è installato"
     }
   }
 }

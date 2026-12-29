@@ -319,7 +319,8 @@
         "popup_title": "جزئیات موقعیت مکانی",
         "latitude": "عرض جغرافیایی",
         "longitude": "طول جغرافیایی",
-        "apply": "اِعمال"
+        "apply": "اِعمال",
+        "auto_detect": "تشخیص خودکار"
       },
       "weatherinterval": {
         "title": "بازه زمانی استعلام آب‌وهوا",
@@ -871,14 +872,14 @@
       },
       "media": {
         "info_mode": {
-          "title": "Secondary info",
-          "desc": "Choose whether to show the song duration or its author",
-          "duration": "Duration",
-          "author": "Author"
+          "title": "اطلاعات ثانویه",
+          "desc": "انتخاب کنید مدت آهنگ نمایش داده شود یا خواننده آن",
+          "duration": "مدت",
+          "author": "خواننده"
         },
         "width": {
-          "title": "Width",
-          "desc": "Width of the song title area"
+          "title": "عرض",
+          "desc": "عرض ناحیه عنوان آهنگ"
         },
         "show_icon": {
           "title": "نمایش نماد",
@@ -894,7 +895,7 @@
         },
         "preview": {
           "title": "عنوان آهنگ",
-          "author": "Song author"
+          "author": "خواننده آهنگ"
         },
         "style": {
           "title": "سبک رسانه",
@@ -1546,7 +1547,7 @@
         "workspace": "فقط فضای کاری فعال"
       },
       "window_menu": {
-        "untitled": "Untitled",
+        "untitled": "بدون عنوان",
         "new_window": "پنجره جدید",
         "pin": "سنجاق به داک",
         "unpin": "برداشتن سنجاق از داک"
@@ -1721,7 +1722,8 @@
         "desc": "هیچ افزونه‌ای بارگذاری نمی‌شود؛ زمانی که پوسته درست کار نمی‌کند مفید است",
         "env_notice": "حالت امن از طریق SERPANTINUM_NO_PLUGINS=1 فعال است",
         "paused_notice": "همه افزونه‌ها متوقف شده‌اند",
-        "reenable": "فعال‌سازی دوباره"
+        "reenable": "فعال‌سازی دوباره",
+        "crash_notice": "پوسته دو بار پشت سر هم از کار افتاد، بنابراین افزونه‌ها خاموش می‌مانند تا آن‌ها را روشن کنید یا پوسته را دوباره راه‌اندازی کنید"
       },
       "problems": "مشکلات",
       "revoked_notice": "بارگذاری نشد، این افزونه لغو شده است",
@@ -1747,7 +1749,13 @@
         "settingsTabs": "زبانه‌های تنظیمات",
         "settingsCards": "کارت‌های تنظیمات",
         "menuItems": "موارد منو",
+        "additions": "افزوده‌ها به پنجره‌ها",
         "ipc": "متدهای IPC"
+      },
+      "additions": {
+        "title": "در پنجره‌های پوسته",
+        "desc": "هر کدام را که نمی‌خواهید ببینید خاموش کنید",
+        "desktop_menu": "منوی میز کار"
       },
       "managed_nix": "مدیریت‌شده توسط Nix",
       "live_reload": "بارگذاری زنده",
@@ -1774,6 +1782,11 @@
         "updated": "افزونه به‌روزرسانی شد",
         "updated_many": "افزونه‌ها به‌روزرسانی شدند",
         "reloading": "در حال بارگذاری دوباره پوسته..."
+      },
+      "programs": {
+        "title": "برنامه‌های مورد استفاده",
+        "missing": "نصب نشده",
+        "optional": "اختیاری"
       }
     }
   },
@@ -2013,7 +2026,10 @@
       "off": "خاموش",
       "balanced": "متعادل",
       "night": "شب"
-    }
+    },
+    "unknown_track": "آهنگ ناشناس",
+    "bluetooth_audio": "صدای بلوتوث",
+    "usb_audio": "صدای USB"
   },
   "network": {
     "tabs": {
@@ -2276,7 +2292,8 @@
       "discharging": "در حال تخلیه",
       "left_time": "{hours}س {mins}د باقی‌مانده",
       "until_full": "تا شارژ کامل",
-      "remaining": "باقی‌مانده"
+      "remaining": "باقی‌مانده",
+      "not_found": "باتری پیدا نشد"
     },
     "actions": {
       "system_name": "سامانه",
@@ -2294,7 +2311,10 @@
       "outputs": "خروجی‌ها",
       "inputs": "ورودی‌ها",
       "streams": "جریان‌ها"
-    }
+    },
+    "unknown_device": "دستگاه ناشناخته",
+    "unknown_app": "برنامه ناشناخته",
+    "audio_stream": "جریان صوتی"
   },
   "wallpaper": {
     "notifications": {
@@ -2453,8 +2473,8 @@
       "default": "پیش‌فرض",
       "material": "متریال",
       "materialAnalog": "متریال عقربه‌ای",
-      "lockscreen": "Lockscreen",
-      "stretched": "Stretched",
+      "lockscreen": "صفحه قفل",
+      "stretched": "کشیده",
       "lumen": "لومن",
       "lyrics": "متن ترانه",
       "simpleLyrics": "متن ترانه ساده",
@@ -3399,6 +3419,7 @@
     }
   },
   "plugins": {
+    "addition_failed": "{name} بارگذاری نشد",
     "permissions": {
       "media": {
         "label": "رسانه",
@@ -3462,6 +3483,10 @@
       },
       "unknown": {
         "label": "مجوز ناشناخته"
+      },
+      "brightness": {
+        "label": "روشنایی",
+        "desc": "دیدن و تغییر روشنایی صفحه"
       }
     },
     "error": {
@@ -3478,7 +3503,8 @@
       "unknownContribution": "مشارکت پشتیبانی‌نشده: {name}",
       "copyFailed": "آماده‌سازی افزونه برای بارگذاری مجدد زنده ممکن نبود: {error}",
       "revoked": "از بازارچه حذف شده است",
-      "partFailed": "بارگذاری {file} ممکن نشد: {error}"
+      "partFailed": "بارگذاری {file} ممکن نشد: {error}",
+      "programMissing": "{name} نصب نیست"
     }
   }
 }

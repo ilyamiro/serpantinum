@@ -158,6 +158,38 @@ PluginWindow {
 }
 ```
 
+With `Exclusive`, a click outside of the `mask` reaches the app below, but the typing still goes to your window. Leave out the `mask` meanwhile, let the window cover the screen, and close it when the empty part is clicked.
+
+That covers one screen. With two, a click on the other one has the same problem, so cover the rest too. Put this into the window:
+
+```qml
+Variants {
+    model: root.typing ? Quickshell.screens.filter(s => s !== root.screen) : []
+
+    PanelWindow {
+        required property var modelData
+
+        screen: modelData
+        color: "transparent"
+        exclusiveZone: 0
+        WlrLayershell.layer: WlrLayer.Overlay
+        anchors {
+            top: true
+            bottom: true
+            left: true
+            right: true
+        }
+
+        MouseArea {
+            anchors.fill: parent
+            onClicked: root.close()
+        }
+    }
+}
+```
+
+`Variants`, `PanelWindow` and `Quickshell.screens` come from `import Quickshell`.
+
 No other app gets any keys while it is `Exclusive`, so let Escape end it.
 
 ## Reference
