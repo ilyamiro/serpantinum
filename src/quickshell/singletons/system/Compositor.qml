@@ -161,6 +161,13 @@ Item {
         } catch (e) {}
 
         try {
+            if (root.name === "sway" && SwayState.active && SwayState.focusedOutput) {
+                let s = screenByName(SwayState.focusedOutput);
+                if (s) return s;
+            }
+        } catch (e) {}
+
+        try {
             if (root.name === "niri") {
                 let wsMap = NiriState.workspacesMap || {};
                 for (let id in wsMap) {
