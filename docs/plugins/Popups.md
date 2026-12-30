@@ -24,7 +24,7 @@ A popup opens like the volume or network popup and closes when another one opens
 | `width`, `height` | no | Size in pixels. Default 420 and 360. |
 | `anchor` | no | `bar` (default) or `center`. |
 
-With `bar`, a popup opened with `togglePopup` from your bar module is centred on that module. Opened any other way, it sits in the corner next to the bar, like the built-in popups.
+With `bar`, the popup is centred on your bar module, however it is opened. If you have several modules, it is the one with the same `id` as the popup, or the one that called `togglePopup`. When none of them is on the bar, the popup sits in the corner next to the bar, like the built-in popups.
 
 ## Example
 
@@ -118,6 +118,6 @@ To open a popup:
 
 ## Common mistakes
 
-- Using `plugin.popups.toggle` from a bar module. Use `togglePopup`, or the popup is not centred on the module.
+- Using `plugin.popups.toggle` from a bar module. Use `togglePopup`, or the popup may be centred on another of your modules, or open on another screen.
 - Doing work while the popup is closed. It can stay alive for a while after closing. Start timers and requests only when `shown` is `true`.
 - Setting a size on the root. The manifest sets the size.

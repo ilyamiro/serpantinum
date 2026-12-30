@@ -1215,11 +1215,23 @@ Singleton {
         _rebuildAdditions();
     }
 
+    function _barAnchor(pluginId, popupId) {
+        let screen = Compositor.focusedScreen();
+        let bar = screen ? SurfaceRegistry.windowOf("bars", screen.name) : null;
+        if (!bar) return null;
+        let ids = _entries[pluginId].contributes.barModules.map(m => m.id);
+        for (let id of ids.filter(m => m === popupId).concat(ids.filter(m => m !== popupId))) {
+            let module = bar.snapshotItem.getModuleItem("p:" + pluginId + "/" + id);
+            if (module && module.effectiveVisible) return module.faceItem.screenAnchorFor(module.faceItem);
+        }
+        return null;
+    }
+
     function popupAction(pluginId, popupId, action, anchor) {
         let entry = _entries[pluginId];
         if (!_loaded[pluginId] || ["open", "close", "toggle"].indexOf(action) < 0) return false;
         if (!entry.contributes.popups.some(p => p.id === popupId)) return false;
-        if (anchor || action !== "close") popupAnchor = anchor || null;
+        if (anchor || action !== "close") popupAnchor = anchor || _barAnchor(pluginId, popupId);
         ShellRouter[action]("p:" + pluginId + "/" + popupId, "", anchor ? anchor.screen : null);
         return true;
     }
