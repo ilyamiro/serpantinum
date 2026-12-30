@@ -7,6 +7,7 @@ Item {
 
     property string source: ""
     property bool muted: false
+    property int decodeWidth: 1280
     property real radius: ThemeBackend.borderRadius
     readonly property bool ready: image.status === Image.Ready
     readonly property real aspect: image.implicitHeight > 0 ? image.implicitWidth / image.implicitHeight : 1.6
@@ -26,7 +27,7 @@ Item {
         asynchronous: true
         cache: false
         fillMode: Image.PreserveAspectCrop
-        sourceSize.width: 1280
+        sourceSize.width: root.decodeWidth
         mipmap: true
         opacity: root.muted ? 0.35 : 1.0
         Behavior on opacity { NumberAnimation { duration: 150 } }

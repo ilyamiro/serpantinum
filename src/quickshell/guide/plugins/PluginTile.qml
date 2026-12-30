@@ -80,6 +80,7 @@ Rectangle {
                 id: image
                 anchors.fill: parent
                 source: tile.preview
+                decodeWidth: Math.min(1280, tile.rootObj.s(560))
                 muted: tile.muted
             }
 

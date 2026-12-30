@@ -4,6 +4,7 @@ import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls
 import Quickshell
+import Quickshell.Io
 import "../"
 import "../../"
 import "../../reusables"
@@ -22,7 +23,7 @@ GuideTab {
     property string dismissedManagerError: ""
     property string filterQuery: ""
     property bool updatesChecked: false
-    property string pickedId: ""
+    property string pickedId: lastPluginFile.text().trim()
     readonly property string selectedId: {
         let ids = filteredPlugins.map(info => info.id);
         return ids.indexOf(pickedId) >= 0 ? pickedId : (ids[0] || "");
@@ -130,6 +131,11 @@ GuideTab {
         Qt.openUrlExternally(CommunityPresets.siteBase + "/marketplace");
     }
 
+    function pick(id) {
+        pickedId = id;
+        lastPluginFile.setText(id + "\n");
+    }
+
     function dismissError() {
         actionError = "";
         dismissedManagerError = managerError;
@@ -141,9 +147,17 @@ GuideTab {
         if (pluginList.some(info => info.programs.some(p => !p.installed))) PluginManager.discover();
     }
 
+    FileView {
+        id: lastPluginFile
+        path: Caching.getCacheDir("guide") + "/last_plugin.txt"
+        blockLoading: true
+        blockWrites: true
+        printErrors: false
+    }
+
     primaryFlickable: pluginsFlick
     onSelectedIdChanged: pluginsFlick.contentY = 0
-    onFilterQueryChanged: listFlick.contentY = 0
+    onFilterQueryChanged: listFlick.positionViewAtBeginning()
     onVisibleChanged: refresh()
     Component.onCompleted: refresh()
 
@@ -498,12 +512,18 @@ GuideTab {
                     wrapMode: Text.WordWrap
                 }
 
-                Flickable {
+                ListView {
                     id: listFlick
+                    property bool placed: false
+                    onHeightChanged: {
+                        if (placed || height <= 0) return;
+                        placed = true;
+                        positionViewAtIndex(pluginsTabRoot.filteredPlugins.findIndex(info => info.id === pluginsTabRoot.selectedId), ListView.Contain);
+                    }
                     Layout.fillWidth: true
                     Layout.fillHeight: true
-                    contentWidth: width
-                    contentHeight: listCol.implicitHeight
+                    spacing: rootObj.s(8)
+                    cacheBuffer: rootObj.s(400)
                     clip: true
                     boundsBehavior: Flickable.StopAtBounds
 
@@ -518,33 +538,26 @@ GuideTab {
                         }
                     }
 
-                    ColumnLayout {
-                        id: listCol
-                        width: parent.width
-                        spacing: rootObj.s(8)
+                    model: ScriptModel {
+                        values: pluginsTabRoot.filteredPlugins.map(info => info.id)
+                    }
 
-                        Repeater {
-                            model: ScriptModel {
-                                values: pluginsTabRoot.filteredPlugins.map(info => info.id)
-                            }
+                    delegate: PluginTile {
+                        required property string modelData
+                        readonly property var info: pluginsTabRoot.infoById[modelData] || ({ "id": modelData })
 
-                            delegate: PluginTile {
-                                required property string modelData
-                                readonly property var info: pluginsTabRoot.infoById[modelData] || ({ "id": modelData })
-
-                                rootObj: pluginsTabRoot.rootObj
-                                title: pluginsTabRoot.displayName(info)
-                                subtitle: pluginsTabRoot.statusText(info)
-                                subtitleColor: pluginsTabRoot.statusColor(info)
-                                preview: info.preview || ""
-                                icon: info.icon || ""
-                                pluginDir: info.dir || ""
-                                muted: !info.enabled || Boolean(info.revokedReason) || pluginsTabRoot.globallyDisabled
-                                selectable: true
-                                selected: pluginsTabRoot.selectedId === modelData
-                                onPicked: pluginsTabRoot.pickedId = modelData
-                            }
-                        }
+                        width: ListView.view.width
+                        rootObj: pluginsTabRoot.rootObj
+                        title: pluginsTabRoot.displayName(info)
+                        subtitle: pluginsTabRoot.statusText(info)
+                        subtitleColor: pluginsTabRoot.statusColor(info)
+                        preview: info.preview || ""
+                        icon: info.icon || ""
+                        pluginDir: info.dir || ""
+                        muted: !info.enabled || Boolean(info.revokedReason) || pluginsTabRoot.globallyDisabled
+                        selectable: true
+                        selected: pluginsTabRoot.selectedId === modelData
+                        onPicked: pluginsTabRoot.pick(modelData)
                     }
                 }
             }
